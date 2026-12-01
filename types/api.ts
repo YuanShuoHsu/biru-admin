@@ -4619,6 +4619,42 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/member-tiers": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 全品牌的會員等級，依門檻由低到高 */
+    get: operations["AdminMemberTiersController_findAll"];
+    put?: never;
+    /** 建立會員等級 */
+    post: operations["AdminMemberTiersController_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/member-tiers/{memberTierId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** 刪除會員等級 */
+    delete: operations["AdminMemberTiersController_remove"];
+    options?: never;
+    head?: never;
+    /** 更新會員等級 */
+    patch: operations["AdminMemberTiersController_update"];
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/operating-costs": {
     parameters: {
       query?: never;
@@ -7935,6 +7971,7 @@ export interface components {
       | "cashDevice"
       | "operatingCost"
       | "orderReview"
+      | "memberTier"
       | "employee"
       | "attendanceSetting"
       | "leaveCase"
@@ -9335,6 +9372,7 @@ export interface components {
       | "cash_device"
       | "operating_cost"
       | "store_photo"
+      | "member_tier"
       | "supplier"
       | "ingredient"
       | "recipe"
@@ -13581,6 +13619,44 @@ export interface components {
       name: string;
       address: string;
       representativeName: string;
+    };
+    MemberTierResponseDto: {
+      id: string;
+      name: components["schemas"]["LocalizedTextDto"];
+      /** @example 3000.00 */
+      threshold: string;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      updatedAt: string;
+    };
+    CreateMemberTierDto: {
+      /**
+       * @example {
+       *       "zh-TW": "銀級",
+       *       "en": "Silver"
+       *     }
+       */
+      name: components["schemas"]["LocalizedTextDto"];
+      /**
+       * @description 升到這個等級的消費門檻（NT$）
+       * @example 3000
+       */
+      threshold: number;
+    };
+    UpdateMemberTierDto: {
+      /**
+       * @example {
+       *       "zh-TW": "銀級",
+       *       "en": "Silver"
+       *     }
+       */
+      name?: components["schemas"]["LocalizedTextDto"];
+      /**
+       * @description 升到這個等級的消費門檻（NT$）
+       * @example 3000
+       */
+      threshold?: number;
     };
     /** @enum {string} */
     OperatingCostFilterField:
@@ -27485,6 +27561,120 @@ export interface operations {
       };
     };
   };
+  AdminMemberTiersController_findAll: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MemberTierResponseDto"][];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminMemberTiersController_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateMemberTierDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MemberTierResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminMemberTiersController_remove: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        memberTierId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminMemberTiersController_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        memberTierId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateMemberTierDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MemberTierResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   OperatingCostsController_findAll: {
     parameters: {
       query?: {
@@ -32220,6 +32410,7 @@ export const auditResourceValues: ReadonlyArray<
   "cashDevice",
   "operatingCost",
   "orderReview",
+  "memberTier",
   "employee",
   "attendanceSetting",
   "leaveCase",
@@ -32554,6 +32745,7 @@ export const deletedRecordTableValues: ReadonlyArray<
   "cash_device",
   "operating_cost",
   "store_photo",
+  "member_tier",
   "supplier",
   "ingredient",
   "recipe",

@@ -94,6 +94,7 @@ export const getAuditLogHref = (
     case "coupon":
     case "organization":
     case "member":
+    case "memberTier":
     case "invitation":
     case "user":
     case "team":
