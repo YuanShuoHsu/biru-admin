@@ -7,8 +7,6 @@ import {
 export type CreateOrderDto = components["schemas"]["CreateOrderDto"];
 export type CreateOrderPayment = CreateOrderDto["payment"];
 export type OrderResponse = components["schemas"]["OrderResponseDto"];
-export type UserOrderListResponse =
-  components["schemas"]["UserOrderListResponseDto"];
 export type UserOrderResponse = components["schemas"]["UserOrderResponseDto"];
 export type OrderItemResponse = components["schemas"]["OrderItemResponseDto"];
 export type MenuItemSalesResponse =
@@ -17,6 +15,13 @@ export type OrderStatsResponse = components["schemas"]["OrderStatsResponseDto"];
 export type AdminOrderBoardColumn =
   components["schemas"]["AdminOrderBoardColumnDto"];
 export type AdminOrderResponse = components["schemas"]["AdminOrderResponseDto"];
+export type AdminOrderListResponse =
+  components["schemas"]["AdminOrderListResponseDto"];
+export type KitchenOrderResponse =
+  components["schemas"]["KitchenOrderResponseDto"];
+export type KitchenOrderItem = components["schemas"]["KitchenOrderItemDto"];
+export type PrepEstimate = components["schemas"]["PrepEstimateResponseDto"];
+export type PrepTimeResponse = components["schemas"]["PrepTimeResponseDto"];
 export type OrderInvoice = components["schemas"]["OrderInvoiceDto"];
 
 export type OrderInvoicePrint = components["schemas"]["OrderInvoicePrintDto"];
@@ -28,6 +33,8 @@ export type ResolvePrintJobDto = components["schemas"]["ResolvePrintJobDto"];
 export type OrderTicketJob = components["schemas"]["OrderTicketJobDto"];
 export type CreateOrderTicketPrinterDto =
   components["schemas"]["CreateOrderTicketPrinterDto"];
+export type UpdateOrderTicketPrinterDto =
+  components["schemas"]["UpdateOrderTicketPrinterDto"];
 export type ReprintOrderTicketDto =
   components["schemas"]["ReprintOrderTicketDto"];
 export type OrderTicketPrinterOption =
@@ -37,6 +44,7 @@ export type OrderTicketPrinterStatus =
 export type ResetInvoicePrintDto =
   components["schemas"]["ResetInvoicePrintDto"];
 export type VoidInvoiceDto = components["schemas"]["VoidInvoiceDto"];
+export type OrderVoidedInvoice = components["schemas"]["VoidedInvoiceDto"];
 export type OrderPaymentNotification =
   components["schemas"]["OrderPaymentNotificationDto"];
 export type OrderRefund = components["schemas"]["OrderRefundDto"];

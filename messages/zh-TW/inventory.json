@@ -7,41 +7,69 @@
           "label": "取消批次刪除食材"
         },
         "submit": {
-          "confirm": "確定要刪除以下 <bold>{count} 筆食材</bold>嗎？",
-          "error": "批次刪除食材失敗",
+          "confirm": "確定要刪除以下 <bold>{count} 筆食材</bold>嗎？30 天內可在「最近刪除」還原。",
           "label": "刪除所選食材（{count}）",
           "success": "已刪除 {count} 筆食材"
         },
         "title": "批次刪除食材"
       },
       "createIngredient": {
-        "error": "新增食材失敗",
         "success": "已新增食材 {name}",
         "title": "新增食材"
       },
       "deleteIngredient": {
-        "confirm": "確定要刪除 <bold>{name}</bold> 嗎？此操作無法復原。",
-        "error": "刪除食材失敗",
+        "confirm": "確定要刪除 <bold>{name}</bold> 嗎？30 天內可在「最近刪除」還原。",
         "success": "已刪除食材 {name}",
         "title": "刪除食材"
       },
       "label": "操作",
+      "makeBatch": {
+        "quantity": {
+          "helperText": "請填寫這批實際做出的總量，原料會依食譜用量按比例扣除",
+          "label": "實際產量",
+          "placeholder": "請輸入您的實際產量"
+        },
+        "shortfall": "原料庫存不足：{names}。請先進貨或盤點",
+        "success": "已製作一批 {name}",
+        "title": "製作一批"
+      },
+      "recordProductWaste": {
+        "menuItemId": {
+          "label": "品項",
+          "placeholder": "請選擇您的品項"
+        },
+        "modifierIds": {
+          "label": "客製化選項",
+          "placeholder": "請選擇您的客製化選項"
+        },
+        "servings": {
+          "label": "報廢份數",
+          "placeholder": "請輸入您的報廢份數"
+        },
+        "shortfall": "報廢量超過帳上數量：{names}。請先盤點",
+        "success": "已登記 {name} 的報廢",
+        "title": "報廢成品"
+      },
+      "recordWaste": {
+        "quantity": {
+          "label": "報廢量",
+          "placeholder": "請輸入您的報廢量"
+        },
+        "success": "已登記 {name} 的報廢",
+        "title": "登記報廢"
+      },
       "reorderIngredient": {
         "cancel": {
-          "confirm": "確定要取消<bold>食材</bold>排序嗎？未儲存的變更將會遺失。",
           "label": "取消食材排序"
         },
-        "confirm": "確定要進行<bold>食材</bold>排序嗎？",
         "save": {
           "confirm": "確定要儲存<bold>食材</bold>排序嗎？",
-          "error": "排序儲存失敗",
           "label": "儲存食材排序",
           "success": "排序已儲存"
         },
         "title": "食材排序"
       },
       "updateIngredient": {
-        "error": "更新食材失敗",
         "success": "已更新食材 {name}",
         "title": "編輯食材"
       },
@@ -74,6 +102,7 @@
     },
     "label": "食材",
     "lowStock": "低庫存",
+    "lowStockReached": "{names} 已降到低庫存警示量以下",
     "lowStockThreshold": {
       "label": "低庫存警示量",
       "placeholder": "請輸入您的低庫存警示量"
@@ -87,10 +116,17 @@
       "placeholder": "請輸入您的備註"
     },
     "outOfStock": "無庫存",
+    "oversoldReached": "{names} 庫存不足，但已付款的訂單仍會成立，請確認實際庫存",
     "packageRequired": "請先填寫內容量與單位",
     "price": {
       "label": "價格",
       "placeholder": "請輸入您的價格"
+    },
+    "recipeId": {
+      "chip": "自製",
+      "helperText": "選擇後由食譜材料成本與產量推算單位成本，不需填寫價格、內容量與供應商",
+      "label": "來源食譜",
+      "placeholder": "請選擇您的來源食譜"
     },
     "supplierId": {
       "label": "供應商",
@@ -100,8 +136,17 @@
       "label": "庫存異動備註",
       "placeholder": "請輸入您的庫存異動備註"
     },
+    "unitCode": {
+      "label": "計量單位",
+      "placeholder": "請選擇您的計量單位"
+    },
     "unitPrice": {
       "label": "單位成本"
+    },
+    "unlimitedStock": {
+      "helperText": "勾選後不扣庫存，也不會因庫存不足而售完，成本照算",
+      "label": "不限量",
+      "recountHint": "不限量期間未扣庫存，請重新盤點"
     },
     "url": {
       "label": "商品連結",
@@ -112,10 +157,20 @@
   "recipes": {
     "actions": {
       "createRecipe": {
-        "error": "新增食譜失敗"
+        "success": "已新增食譜",
+        "title": "新增食譜"
       },
+      "deleteRecipe": {
+        "confirm": "確定要刪除 <bold>{name}</bold> 嗎？30 天內可在「最近刪除」還原。",
+        "success": "已刪除食譜",
+        "title": "刪除食譜"
+      },
+      "editRecipe": {
+        "success": "已更新食譜",
+        "title": "編輯食譜"
+      },
+      "label": "操作",
       "updateRecipe": {
-        "error": "更新份量失敗",
         "success": "已更新份量",
         "title": "編輯份量"
       },
@@ -140,41 +195,34 @@
             "label": "取消批次刪除材料"
           },
           "submit": {
-            "confirm": "確定要刪除以下 <bold>{count} 筆材料</bold>嗎？",
-            "error": "批次刪除材料失敗",
+            "confirm": "確定要刪除以下 <bold>{count} 筆材料</bold>嗎？30 天內可在「最近刪除」還原。",
             "label": "刪除所選材料（{count}）",
             "success": "已刪除 {count} 筆材料"
           },
           "title": "批次刪除材料"
         },
         "createRecipeIngredient": {
-          "error": "新增材料失敗",
           "success": "已新增材料",
           "title": "新增材料"
         },
         "deleteRecipeIngredient": {
-          "confirm": "確定要刪除 <bold>{name}</bold> 嗎？此操作無法復原。",
-          "error": "刪除材料失敗",
+          "confirm": "確定要刪除 <bold>{name}</bold> 嗎？30 天內可在「最近刪除」還原。",
           "success": "已刪除材料",
           "title": "刪除材料"
         },
         "label": "操作",
         "reorderRecipeIngredient": {
           "cancel": {
-            "confirm": "確定要取消<bold>材料</bold>排序嗎？未儲存的變更將會遺失。",
             "label": "取消材料排序"
           },
-          "confirm": "確定要進行<bold>材料</bold>排序嗎？",
           "save": {
             "confirm": "確定要儲存<bold>材料</bold>排序嗎？",
-            "error": "排序儲存失敗",
             "label": "儲存材料排序",
             "success": "排序已儲存"
           },
           "title": "材料排序"
         },
         "updateRecipeIngredient": {
-          "error": "更新材料失敗",
           "success": "已更新材料",
           "title": "編輯材料"
         }
@@ -199,10 +247,23 @@
     "margin": {
       "label": "毛利率"
     },
+    "name": {
+      "label": "食譜名稱",
+      "placeholder": "請輸入您的食譜名稱"
+    },
     "recipeYield": {
       "label": "份量",
       "placeholder": "請輸入您的份量",
       "unit": "份"
+    },
+    "recipeYieldQuantity": {
+      "helperText": "作為自製食材的來源食譜時，產量與產量單位需一起填寫",
+      "label": "產量",
+      "placeholder": "請輸入您的產量"
+    },
+    "recipeYieldUnitCode": {
+      "label": "產量單位",
+      "placeholder": "請選擇您的產量單位"
     }
   },
   "reorder": "排序",
@@ -213,27 +274,23 @@
           "label": "取消批次刪除供應商"
         },
         "submit": {
-          "confirm": "確定要刪除以下 <bold>{count} 家供應商</bold>嗎？",
-          "error": "批次刪除供應商失敗",
+          "confirm": "確定要刪除以下 <bold>{count} 家供應商</bold>嗎？30 天內可在「最近刪除」還原。",
           "label": "刪除所選供應商（{count}）",
           "success": "已刪除 {count} 家供應商"
         },
         "title": "批次刪除供應商"
       },
       "createSupplier": {
-        "error": "新增供應商失敗",
         "success": "已新增供應商",
         "title": "新增供應商"
       },
       "deleteSupplier": {
-        "confirm": "確定要刪除 <bold>{name}</bold> 嗎？此操作無法復原。",
-        "error": "刪除供應商失敗",
+        "confirm": "確定要刪除 <bold>{name}</bold> 嗎？30 天內可在「最近刪除」還原。",
         "success": "已刪除供應商",
         "title": "刪除供應商"
       },
       "label": "操作",
       "updateSupplier": {
-        "error": "更新供應商失敗",
         "success": "已更新供應商",
         "title": "編輯供應商"
       }
@@ -254,6 +311,13 @@
     "telephone": {
       "label": "電話",
       "placeholder": "請輸入您的電話"
+    },
+    "uniformInvoice": {
+      "column": "統一發票",
+      "hint": "勾選後，向這家進的食材以未稅進價計算成本，5% 進項稅可扣抵。",
+      "label": "開立統一發票給本店",
+      "no": "無",
+      "yes": "有"
     },
     "url": {
       "label": "網站",
@@ -280,11 +344,25 @@
       "options": {
         "count": "人工盤點",
         "consume": "訂單耗用",
-        "restore": "退單回補"
+        "restore": "退單回補",
+        "batch": "製作批次",
+        "waste": "報廢",
+        "receive": "進貨"
       }
     },
     "unitCost": {
       "label": "單位成本"
+    },
+    "wasteReason": {
+      "label": "報廢原因",
+      "options": {
+        "expired": "過期",
+        "spilled": "打翻",
+        "madeWrong": "做錯",
+        "damaged": "損壞",
+        "other": "其他"
+      },
+      "placeholder": "請選擇報廢原因"
     }
   },
   "units": {

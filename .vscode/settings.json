@@ -8,6 +8,8 @@
   "editor.formatOnPaste": true,
   "editor.formatOnSave": true,
   "editor.formatOnType": true,
+  "i18n-ally.keystyle": "nested",
   "i18n-ally.localesPaths": ["./messages"],
-  "i18n-ally.keystyle": "nested"
+  "i18n-ally.namespace": true,
+  "i18n-ally.pathMatcher": "{locale}/{namespace}.json"
 }

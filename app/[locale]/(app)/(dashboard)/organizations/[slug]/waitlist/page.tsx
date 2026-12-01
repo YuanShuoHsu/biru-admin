@@ -9,13 +9,11 @@ import ErrorAlert from "@/components/ErrorAlert";
 
 import type { Locale } from "@/i18n/routing";
 
-import { authClient } from "@/lib/auth-client";
-
 import type { WaitlistSettingsResponse } from "@/types/waitlist";
 
 import { fetcher, settle } from "@/utils/fetcher";
 import { hasRolePermission } from "@/utils/organizations";
-import { getSession } from "@/utils/session";
+import { getFullOrganization, getSession } from "@/utils/session";
 
 interface OrganizationsSlugWaitlistPageProps {
   params: Promise<{ locale: Locale; slug: string }>;
@@ -42,10 +40,7 @@ const OrganizationsSlugWaitlistPage = async ({
   const fetchOptions = { headers: { cookie: cookieStore.toString() } };
 
   const [{ data, error: organizationError }, session] = await Promise.all([
-    authClient.organization.getFullOrganization({
-      query: { organizationSlug },
-      fetchOptions,
-    }),
+    settle(getFullOrganization(organizationSlug)),
     getSession(),
   ]);
 
@@ -57,8 +52,12 @@ const OrganizationsSlugWaitlistPage = async ({
   const currentUserRole = data.members.find(
     ({ userId }) => userId === session?.user?.id,
   )?.role;
+  const isPlatformAdmin = session?.user?.role === "admin";
 
-  if (!hasRolePermission(currentUserRole, { waitlistSetting: ["read"] }))
+  if (
+    !isPlatformAdmin &&
+    !hasRolePermission(currentUserRole, { waitlistSetting: ["read"] })
+  )
     notFound();
 
   const { data: settings, error } = await settle(
@@ -72,9 +71,14 @@ const OrganizationsSlugWaitlistPage = async ({
 
   return (
     <OrganizationsSlugWaitlist
-      canUpdateWaitlist={hasRolePermission(currentUserRole, {
-        waitlistSetting: ["update"],
-      })}
+      canUpdateOrganization={
+        isPlatformAdmin ||
+        hasRolePermission(currentUserRole, { organization: ["update"] })
+      }
+      canUpdateWaitlist={
+        isPlatformAdmin ||
+        hasRolePermission(currentUserRole, { waitlistSetting: ["update"] })
+      }
       organizationName={data.name}
       organizationSlug={organizationSlug}
       settings={settings}

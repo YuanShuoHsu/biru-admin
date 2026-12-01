@@ -1,3 +1,4 @@
+import LowStockAlerts from "./LowStockAlerts";
 import { DashboardStack, HeaderStack } from "./styled";
 
 interface DashboardLayoutProps extends LayoutProps<"/[locale]"> {
@@ -12,13 +13,15 @@ const DashboardLayout = ({
   subheader,
   toolbar,
 }: DashboardLayoutProps) => (
-  <DashboardStack>
+  // https://nextjs.org/docs/app/guides/interactive-apps#step-3-filter-with-pending-feedback
+  <DashboardStack className="group">
     <HeaderStack direction="row">
       {breadcrumb}
       {toolbar}
     </HeaderStack>
     {subheader}
     {children}
+    <LowStockAlerts />
   </DashboardStack>
 );
 

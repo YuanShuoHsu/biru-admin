@@ -1,0 +1,69 @@
+{
+  "actions": {
+    "collection": {
+      "difference": "Deposited minus reported: {difference}",
+      "success": "Collection recorded. Deposited minus reported: {difference}",
+      "title": "Collect Cash"
+    },
+    "create": {
+      "success": "Device added",
+      "title": "Add Device"
+    },
+    "delete": {
+      "confirm": "Are you sure you want to delete <bold>{name}</bold>? You can restore it from Recently deleted within 30 days.",
+      "success": "Device deleted",
+      "title": "Delete Device"
+    },
+    "label": "Actions",
+    "refill": {
+      "success": "Refill recorded",
+      "title": "Refill",
+      "total": "Refill amount: {total}"
+    },
+    "update": {
+      "success": "Device updated",
+      "title": "Edit Device"
+    }
+  },
+  "createdAt": "Created At",
+  "events": {
+    "amount": "Amount",
+    "denominations": "Denominations",
+    "depositedAmount": "Deposited Amount",
+    "difference": "Difference (Deposited − Reported)",
+    "label": "Device Events",
+    "note": "Note",
+    "occurredAt": "Occurred At",
+    "reportedAmount": "Reported Amount",
+    "type": {
+      "change": "Change",
+      "collection": "Collection",
+      "error": "Error",
+      "inventorySnapshot": "Inventory Snapshot",
+      "label": "Type",
+      "payment": "Payment",
+      "refill": "Refill",
+      "refundDispense": "Refund Dispense"
+    }
+  },
+  "label": "Cash Devices",
+  "lastSeenAt": "Last Seen At",
+  "model": {
+    "label": "Model",
+    "placeholder": "Enter the device model"
+  },
+  "name": {
+    "label": "Device Name",
+    "placeholder": "Enter the device name"
+  },
+  "status": {
+    "active": "Active",
+    "inactive": "Inactive",
+    "label": "Status"
+  },
+  "updatedAt": "Updated At",
+  "vendor": {
+    "label": "Vendor",
+    "placeholder": "Enter the device vendor"
+  }
+}

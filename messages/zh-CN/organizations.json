@@ -27,6 +27,11 @@
       "title": "删除组织",
       "typeName": "请输入店名“{name}”以确认"
     },
+    "joinAsPlatformAdmin": {
+      "confirm": "确定要以平台管理员身份加入 <bold>{name}</bold> 吗？加入后可以管理这家门店的所有数据，并会写入变更记录。",
+      "success": "已以平台管理员身份加入 {name}",
+      "title": "以平台管理员身份加入"
+    },
     "label": "操作",
     "leaveOrganization": {
       "confirm": "确定要离开 <bold>{name}</bold> 吗？",
@@ -115,6 +120,8 @@
       "label": "发票打印机",
       "lastSeenAt": "最后连接",
       "neverSeen": "尚未连接",
+      "offline": "离线",
+      "online": "在线",
       "password": "密码",
       "pollInterval": "轮询间隔：约 {seconds} 秒",
       "queued": "已将 {count} 张尚未打印的发票发送到打印机",
@@ -150,6 +157,8 @@
       "remove": "移除打印机",
       "removeConfirm": "移除「{name}」后，还没送出的工作单会改送到品项现在对应的打印机，指定这台的分类与品项改回未指定。确定要移除吗？",
       "removeSuccess": "已移除「{name}」",
+      "rename": "重命名",
+      "renameSuccess": "已将打印机重命名为「{name}」",
       "reset": "重设密码",
       "resetConfirm": "重设后旧密码立即失效，打印机要填入新密码才能继续打印。确定要重设吗？",
       "setDefault": "设为默认",
@@ -159,26 +168,27 @@
       "username": "ID"
     },
     "qrSecret": {
-      "description": "仅在二维码外泄（例如被拍下来发到网上）时才需要更换。更换后，所有已打印的桌面、柜台、得来速二维码立即失效，需要重新下载换上；已扫码的顾客也要重新扫描。",
+      "description": "仅在二维码外泄（例如被拍下来发到网上）时才需要更换。更换后，所有已打印的桌面、柜台、得来速、候位入口二维码立即失效，需要重新下载换上；已扫码的顾客也要重新扫描。",
       "label": "二维码更换",
       "neverRotated": "尚未更换过",
       "restore": "换回上一组",
       "restoreConfirm": "换回后，上次更换前打印的二维码恢复有效，当前的二维码立即失效。确定要换回吗？",
       "restoreSuccess": "已换回上一组二维码",
       "rotate": "更换二维码",
-      "rotateConfirm": "更换后，所有已打印的桌面、柜台、得来速二维码立即失效，需要重新下载换上；换好之前顾客无法扫码点餐。按错可以再换回上一组。确定要更换吗？",
+      "rotateConfirm": "更换后，所有已打印的桌面、柜台、得来速、候位入口二维码立即失效，需要重新下载换上；换好之前顾客无法扫码点餐或取号。按错可以再换回上一组。确定要更换吗？",
       "rotateSuccess": "已更换二维码，请重新下载并换上",
       "rotatedAt": "上次更换"
+    },
+    "waitlist": {
+      "label": "候位入口二维码"
     }
   },
   "invitations": {
     "actions": {
       "batchCancelInvitation": {
         "cancel": {
-          "confirm": "确定要取消<bold>邀请</bold>批量取消吗？已勾选的项目将会清除。",
           "label": "取消批量取消邀请"
         },
-        "confirm": "确定要进行<bold>邀请</bold>批量取消吗？",
         "submit": {
           "confirm": "确定要取消所选的 <bold>{count} 条邀请</bold>吗？",
           "label": "取消所选邀请（{count}）",
@@ -191,9 +201,15 @@
         "success": "成功取消对 {email} 的邀请",
         "title": "取消邀请"
       },
-      "label": "操作"
+      "label": "操作",
+      "reinvite": {
+        "confirm": "确定要重新邀请 <bold>{email}</bold> 吗？系统会发送新的邀请邮件，并取消这条过期的邀请。",
+        "success": "已重新邀请 {email}",
+        "title": "重新邀请"
+      }
     },
     "email": "电子邮件",
+    "expired": "已过期",
     "expiresAt": "到期时间",
     "label": "待处理邀请",
     "role": "角色"
@@ -201,6 +217,7 @@
   "label": "组织",
   "localBusiness": {
     "hasMap": {
+      "helperText": "在 Google 地图点击「分享」→「嵌入地图」→「复制 HTML」后粘贴，或只粘贴其中的 src 网址",
       "label": "地图链接",
       "placeholder": "请输入您的 Google 地图链接"
     },
@@ -265,6 +282,11 @@
         },
         "title": "批量移除团队成员"
       },
+      "confirmOwner": {
+        "confirm": "确定要将 <bold>{email}</bold> 转为真正店主吗？角色会改为显示「拥有者」。",
+        "success": "已将 {email} 转为真正店主",
+        "title": "转为真正店主"
+      },
       "inviteMember": {
         "email": {
           "label": "电子邮件",
@@ -302,7 +324,23 @@
       "label": "角色",
       "member": "成员",
       "owner": "拥有者",
-      "placeholder": "请选择您的角色"
+      "placeholder": "请选择您的角色",
+      "platformAdmin": "平台管理员"
+    },
+    "showcase": {
+      "label": "显示在官网",
+      "selfOnly": "只有本人能开启",
+      "turnOn": {
+        "title": "显示在官网",
+        "confirm": "您的姓名、头像、自我介绍、角色与团队会显示在官网“关于我们”的团队介绍，之后可以随时关闭。"
+      },
+      "turnOff": {
+        "title": "从官网移除",
+        "confirmSelf": "确定不再在官网“关于我们”显示您的资料吗？",
+        "confirmOther": "确定不再在官网显示 <bold>{email}</bold> 吗？之后只有本人能再次开启。"
+      },
+      "turnedOn": "已显示在官网",
+      "turnedOff": "已将 {email} 从官网移除"
     },
     "userId": {
       "label": "成员",
@@ -310,9 +348,21 @@
       "placeholder": "请选择您的成员"
     }
   },
+  "membership": {
+    "joinedAsPlatformAdmin": "以平台管理员身份加入",
+    "label": "加入状态",
+    "notJoined": "未加入"
+  },
   "name": {
     "label": "组织名称",
     "placeholder": "请输入您的组织名称"
+  },
+  "operatingType": {
+    "options": {
+      "direct": "直营",
+      "franchise": "加盟",
+      "unclassified": "未分类"
+    }
   },
   "pickup": {
     "actions": {
@@ -342,31 +392,118 @@
     }
   },
   "points": {
-    "actions": {
-      "updatePoints": {
-        "success": "成功更新 {name} 的点数设置",
-        "title": "编辑点数"
-      }
-    },
-    "amountPerPoint": {
-      "empty": "未启用",
-      "hint": "未设置时不启用点数",
-      "invalid": "累积 1 点所需消费金额格式无效",
-      "label": "累积 1 点所需消费金额",
-      "placeholder": "请输入您的累积 1 点所需消费金额",
-      "value": "{value, number}"
+    "adjust": {
+      "disabled": "点数尚未启用，无法补点或扣点",
+      "email": {
+        "label": "会员 Email",
+        "placeholder": "请输入在本店消费过的会员 Email"
+      },
+      "note": {
+        "label": "调整原因",
+        "placeholder": "例如：补登漏掉的消费",
+        "required": "请输入调整原因"
+      },
+      "ownerOnly": "{points, plural, =0 {只有拥有者能补点或扣点} other {本店对同一会员当日补点与扣点合计超过 {points, number} 点时，只有拥有者能调整}}",
+      "points": {
+        "hint": "正数为补点、负数为扣点；扣点只扣本店发出且未过期的点数",
+        "invalid": "请输入 -{limit, number} 到 {limit, number} 之间、不为 0 的整数",
+        "label": "调整点数",
+        "placeholder": "请输入调整点数"
+      },
+      "success": "已调整 {email} 的点数",
+      "title": "补点／扣点"
     },
     "label": "点数",
-    "pointsValidityYears": {
-      "empty": "永久有效",
-      "label": "点数效期（年）",
-      "placeholder": "请输入您的点数效期",
-      "value": "{value} 年"
+    "transactions": {
+      "createdAt": "建立时间",
+      "expiresAt": "到期日",
+      "note": "调整原因",
+      "orderNumber": "订单编号",
+      "points": "点数",
+      "remainingPoints": "剩余点数",
+      "type": "类型",
+      "userEmail": "Email",
+      "userName": "会员"
     }
   },
   "slug": {
     "label": "标识符",
     "placeholder": "请输入您的标识符"
+  },
+  "specialHours": {
+    "actions": {
+      "create": {
+        "success": "已新增特殊营业日",
+        "title": "新增特殊营业日"
+      },
+      "label": "操作",
+      "remove": {
+        "confirm": "确定要删除 <bold>{period}</bold> 的特殊营业日吗？",
+        "success": "已删除特殊营业日",
+        "title": "删除特殊营业日"
+      },
+      "update": {
+        "success": "已更新特殊营业日",
+        "title": "编辑特殊营业日"
+      }
+    },
+    "affected": {
+      "details": "查看明细",
+      "manualRefundOrders": {
+        "hint": "这些订单不是信用卡或 Apple Pay 付款，不会自动处理，请另外退款给顾客。",
+        "label": "需另外退款的订单（{count} 笔）"
+      },
+      "process": {
+        "confirm": "确定要取消并通知以下项目吗？处理后无法恢复。",
+        "manualRefund": "{count} 笔需另外退款的订单不会处理",
+        "refund": "{count} 笔已付款订单经绿界全额退款，并发信通知顾客",
+        "tickets": "取消 {count} 个排队号码，并发信通知顾客",
+        "title": "取消并通知",
+        "unpaid": "取消 {count} 笔未付款订单"
+      },
+      "refundOrders": {
+        "label": "可经绿界退款的订单（{count} 笔）"
+      },
+      "results": {
+        "retry": "处理失败的项目维持原状，可再按一次「取消并通知」。",
+        "status": {
+          "cancelled": "已取消",
+          "failed": "处理失败",
+          "manualRefundRequired": "需另外退款",
+          "refundPending": "退款处理中，确认后发信",
+          "refunded": "已退款",
+          "skipped": "已不受影响，未处理"
+        },
+        "title": "处理结果"
+      },
+      "title": "特殊营业日影响了以下项目",
+      "unpaidOrders": {
+        "label": "未付款的订单（{count} 笔）"
+      },
+      "waitlistTickets": {
+        "label": "今天的排队号码（{count} 个）"
+      }
+    },
+    "closed": {
+      "label": "全天休息",
+      "value": "休息"
+    },
+    "label": "特殊营业日",
+    "note": {
+      "label": "备注",
+      "placeholder": "例如：台风停业"
+    },
+    "openingHours": {
+      "helperText": "期间内未设置时段的星期视为休息。",
+      "label": "营业时间"
+    },
+    "period": "期间",
+    "validFrom": {
+      "label": "开始日期"
+    },
+    "validThrough": {
+      "label": "结束日期"
+    }
   },
   "status": {
     "label": "状态",
@@ -440,6 +577,7 @@
       "off": "未开启",
       "on": "已开启"
     },
+    "entranceQrCode": "候位入口二维码请到“<link>现场点餐</link>”页下载，打印后张贴在门口",
     "graceMinutes": {
       "helperText": "保留时间到期后再等多久自动过号，已确认前往的顾客也一样；设为 0 则不自动过号，由店员手动处理",
       "label": "逾时宽限（分钟）",
@@ -468,11 +606,6 @@
       "placeholder": "请输入叫号保留时间",
       "value": "{value} 分钟"
     },
-    "label": "现场排队",
-    "qrCode": {
-      "download": "下载",
-      "helperText": "打印后张贴在门口，顾客用手机扫码即可取号",
-      "label": "门口取号二维码"
-    }
+    "label": "现场排队"
   }
 }

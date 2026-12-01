@@ -4,6 +4,8 @@ import attendance from "./en/attendance.json";
 import audit from "./en/audit.json";
 import auth from "./en/auth.json";
 import banners from "./en/banners.json";
+import cashDevices from "./en/cashDevices.json";
+import checklists from "./en/checklists.json";
 import common from "./en/common.json";
 import company from "./en/company.json";
 import coupons from "./en/coupons.json";
@@ -18,8 +20,13 @@ import metadata from "./en/metadata.json";
 import order from "./en/order.json";
 import orders from "./en/orders.json";
 import organizations from "./en/organizations.json";
+import payrollRuleSets from "./en/payrollRuleSets.json";
+import pointReports from "./en/pointReports.json";
+import pointSettings from "./en/pointSettings.json";
 import quant from "./en/quant.json";
+import reports from "./en/reports.json";
 import storeLayout from "./en/storeLayout.json";
+import storePhotos from "./en/storePhotos.json";
 import validation from "./en/validation.json";
 import waitlist from "./en/waitlist.json";
 
@@ -30,6 +37,8 @@ const messages = {
   audit,
   auth,
   banners,
+  cashDevices,
+  checklists,
   common,
   company,
   coupons,
@@ -44,8 +53,13 @@ const messages = {
   order,
   orders,
   organizations,
+  payrollRuleSets,
+  pointReports,
+  pointSettings,
   quant,
+  reports,
   storeLayout,
+  storePhotos,
   validation,
   waitlist,
 };

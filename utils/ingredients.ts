@@ -20,7 +20,7 @@ const showsPackages = (packageBaseQuantity: number) => {
   return packageMilli > 0 && packageMilli !== 1000;
 };
 
-export const packagesOf = (quantity: number, packageBaseQuantity: number) => {
+const packagesOf = (quantity: number, packageBaseQuantity: number) => {
   const quantityMilli = Math.round(quantity * 1000);
   const packageMilli = Math.round(packageBaseQuantity * 1000);
   const packages =
@@ -135,18 +135,6 @@ export const formatPackagePrice = (
   { price, priceCurrency }: Ingredient,
   { formatMoney }: IngredientPriceFormatters,
 ) => (price == null ? "" : formatMoney(Number(price), priceCurrency));
-
-export const formatPackage = (
-  ingredient: Ingredient,
-  formatters: IngredientPriceFormatters,
-) => {
-  const quantity = formatPackageQuantity(ingredient, formatters);
-  const price = formatPackagePrice(ingredient, formatters);
-
-  return quantity
-    ? withSuffix(quantity, price ? [price] : [], formatters.tCommon)
-    : "";
-};
 
 export const formatUnitPriceOf = (
   value: number,

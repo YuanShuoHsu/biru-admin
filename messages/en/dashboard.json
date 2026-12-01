@@ -6,18 +6,14 @@
     "totalOrganizations": "Total Organizations",
     "period": {
       "today": "Today",
+      "yesterday": "Yesterday",
       "7d": "Last 7 days",
       "30d": "Last 30 days",
       "90d": "Last 3 months",
-      "365d": "Last year"
+      "365d": "Last 12 months"
     },
     "revenue": "Revenue",
     "discount": "Discounts"
-  },
-  "quickActions": {
-    "label": "Quick Actions",
-    "manageUsers": "Manage Users",
-    "manageOrganizations": "Manage Organizations"
   },
   "charts": {
     "avgOrderValue": "Average Order Value",
@@ -26,7 +22,7 @@
     "orderModes": "Order Modes",
     "paymentMethods": "Payment Methods",
     "peakHours": "Peak Hours",
-    "refundRate": "{rate} of orders",
+    "refundRate": "{rate} of this period's orders refunded",
     "refundReasons": "Refund Reasons",
     "refundedItems": "Refunded Items",
     "refundedOrders": "Refunded Orders",
@@ -42,5 +38,15 @@
     "medianWaitValue": "{minutes, number} min",
     "outcomes": "Waitlist Outcomes",
     "hourlyTickets": "Tickets by Hour"
+  },
+  "checklists": {
+    "incomplete": "Incomplete Checklists",
+    "incompleteValue": "{incomplete, number} / {total, number} incomplete"
+  },
+  "breakEven": {
+    "period": "This month",
+    "reached": "{revenue} reached this month",
+    "remainingDaily": "{amount} a day over the {days, number} open days left",
+    "unavailable": "Not available yet"
   }
 }

@@ -27,6 +27,11 @@
       "title": "刪除組織",
       "typeName": "請輸入店名「{name}」以確認"
     },
+    "joinAsPlatformAdmin": {
+      "confirm": "確定要以平台管理員身分加入 <bold>{name}</bold> 嗎？加入後可以管理這間門市的所有資料，並會寫入異動紀錄。",
+      "success": "已以平台管理員身分加入 {name}",
+      "title": "以平台管理員身分加入"
+    },
     "label": "操作",
     "leaveOrganization": {
       "confirm": "確定要離開 <bold>{name}</bold> 嗎？",
@@ -115,6 +120,8 @@
       "label": "發票印表機",
       "lastSeenAt": "最後連線",
       "neverSeen": "尚未連線",
+      "offline": "離線",
+      "online": "在線",
       "password": "密碼",
       "pollInterval": "輪詢間隔：約 {seconds} 秒",
       "queued": "已將 {count} 張尚未列印的發票送到印表機",
@@ -150,6 +157,8 @@
       "remove": "移除印表機",
       "removeConfirm": "移除「{name}」後，還沒送出的工作單會改送到品項現在對應的印表機，指定這台的分類與品項改回未指定。確定要移除嗎？",
       "removeSuccess": "已移除「{name}」",
+      "rename": "重新命名",
+      "renameSuccess": "已將印表機改名為「{name}」",
       "reset": "重設密碼",
       "resetConfirm": "重設後舊密碼立即失效，印表機要填入新密碼才能繼續列印。確定要重設嗎？",
       "setDefault": "設為預設",
@@ -159,26 +168,27 @@
       "username": "ID"
     },
     "qrSecret": {
-      "description": "QR code 外流（例如被拍下來貼到網路上）時才需要更換。更換後，所有已印出的桌面、櫃台、得來速 QR code 立即失效，要重新下載換上；已掃碼的顧客也要重新掃描。",
+      "description": "QR code 外流（例如被拍下來貼到網路上）時才需要更換。更換後，所有已印出的桌面、櫃台、得來速、候位入口 QR code 立即失效，要重新下載換上；已掃碼的顧客也要重新掃描。",
       "label": "QR code 更換",
       "neverRotated": "尚未更換過",
       "restore": "換回上一組",
       "restoreConfirm": "換回後，上次更換前印出的 QR code 恢復有效，目前的 QR code 立即失效。確定要換回嗎？",
       "restoreSuccess": "已換回上一組 QR code",
       "rotate": "更換 QR code",
-      "rotateConfirm": "更換後，所有已印出的桌面、櫃台、得來速 QR code 立即失效，要重新下載換上；換好之前顧客無法掃碼點餐。按錯可以再換回上一組。確定要更換嗎？",
+      "rotateConfirm": "更換後，所有已印出的桌面、櫃台、得來速、候位入口 QR code 立即失效，要重新下載換上；換好之前顧客無法掃碼點餐或取號。按錯可以再換回上一組。確定要更換嗎？",
       "rotateSuccess": "已更換 QR code，請重新下載並換上",
       "rotatedAt": "上次更換"
+    },
+    "waitlist": {
+      "label": "候位入口 QR code"
     }
   },
   "invitations": {
     "actions": {
       "batchCancelInvitation": {
         "cancel": {
-          "confirm": "確定要取消<bold>邀請</bold>批次取消嗎？已勾選的項目將會清除。",
           "label": "取消批次取消邀請"
         },
-        "confirm": "確定要進行<bold>邀請</bold>批次取消嗎？",
         "submit": {
           "confirm": "確定要取消所選的 <bold>{count} 筆邀請</bold>嗎？",
           "label": "取消所選邀請（{count}）",
@@ -191,9 +201,15 @@
         "success": "成功取消對 {email} 的邀請",
         "title": "取消邀請"
       },
-      "label": "操作"
+      "label": "操作",
+      "reinvite": {
+        "confirm": "確定要重新邀請 <bold>{email}</bold> 嗎？系統會寄出新的邀請信，並取消這筆過期的邀請。",
+        "success": "已重新邀請 {email}",
+        "title": "重新邀請"
+      }
     },
     "email": "電子郵件",
+    "expired": "已過期",
     "expiresAt": "到期時間",
     "label": "待處理邀請",
     "role": "角色"
@@ -201,6 +217,7 @@
   "label": "組織",
   "localBusiness": {
     "hasMap": {
+      "helperText": "在 Google 地圖按「分享」→「嵌入地圖」→「複製 HTML」後貼上，或只貼上其中的 src 網址",
       "label": "地圖連結",
       "placeholder": "請輸入您的 Google 地圖連結"
     },
@@ -265,6 +282,11 @@
         },
         "title": "批次移除團隊成員"
       },
+      "confirmOwner": {
+        "confirm": "確定要將 <bold>{email}</bold> 轉為真正店主嗎？角色會改為顯示「擁有者」。",
+        "success": "已將 {email} 轉為真正店主",
+        "title": "轉為真正店主"
+      },
       "inviteMember": {
         "email": {
           "label": "電子郵件",
@@ -302,7 +324,23 @@
       "label": "角色",
       "member": "成員",
       "owner": "擁有者",
-      "placeholder": "請選擇您的角色"
+      "placeholder": "請選擇您的角色",
+      "platformAdmin": "平台管理員"
+    },
+    "showcase": {
+      "label": "顯示在官網",
+      "selfOnly": "只有本人能開啟",
+      "turnOn": {
+        "title": "顯示在官網",
+        "confirm": "您的姓名、頭像、自我介紹、角色與團隊會顯示在官網「關於我們」的團隊介紹，之後可以隨時關閉。"
+      },
+      "turnOff": {
+        "title": "從官網移除",
+        "confirmSelf": "確定不再在官網「關於我們」顯示您的資料嗎？",
+        "confirmOther": "確定不再在官網顯示 <bold>{email}</bold> 嗎？之後只有本人能再次開啟。"
+      },
+      "turnedOn": "已顯示在官網",
+      "turnedOff": "已將 {email} 從官網移除"
     },
     "userId": {
       "label": "成員",
@@ -310,9 +348,21 @@
       "placeholder": "請選擇您的成員"
     }
   },
+  "membership": {
+    "joinedAsPlatformAdmin": "以平台管理員身分加入",
+    "label": "加入狀態",
+    "notJoined": "未加入"
+  },
   "name": {
     "label": "組織名稱",
     "placeholder": "請輸入您的組織名稱"
+  },
+  "operatingType": {
+    "options": {
+      "direct": "直營",
+      "franchise": "加盟",
+      "unclassified": "未分類"
+    }
   },
   "pickup": {
     "actions": {
@@ -342,31 +392,118 @@
     }
   },
   "points": {
-    "actions": {
-      "updatePoints": {
-        "success": "成功更新 {name} 的點數設定",
-        "title": "編輯點數"
-      }
-    },
-    "amountPerPoint": {
-      "empty": "未啟用",
-      "hint": "未設定時不啟用點數",
-      "invalid": "累積 1 點所需消費金額格式無效",
-      "label": "累積 1 點所需消費金額",
-      "placeholder": "請輸入您的累積 1 點所需消費金額",
-      "value": "{value, number}"
+    "adjust": {
+      "disabled": "點數尚未啟用，無法補點或扣點",
+      "email": {
+        "label": "會員 Email",
+        "placeholder": "請輸入在本店消費過的會員 Email"
+      },
+      "note": {
+        "label": "調整原因",
+        "placeholder": "例如：補登漏掉的消費",
+        "required": "請輸入調整原因"
+      },
+      "ownerOnly": "{points, plural, =0 {只有擁有者能補點或扣點} other {本店對同一會員當日補點與扣點合計超過 {points, number} 點時，只有擁有者能調整}}",
+      "points": {
+        "hint": "正數為補點、負數為扣點；扣點只扣本店發出且未過期的點數",
+        "invalid": "請輸入 -{limit, number} 到 {limit, number} 之間、不為 0 的整數",
+        "label": "調整點數",
+        "placeholder": "請輸入調整點數"
+      },
+      "success": "已調整 {email} 的點數",
+      "title": "補點／扣點"
     },
     "label": "點數",
-    "pointsValidityYears": {
-      "empty": "永久有效",
-      "label": "點數效期（年）",
-      "placeholder": "請輸入您的點數效期",
-      "value": "{value} 年"
+    "transactions": {
+      "createdAt": "建立時間",
+      "expiresAt": "到期日",
+      "note": "調整原因",
+      "orderNumber": "訂單編號",
+      "points": "點數",
+      "remainingPoints": "剩餘點數",
+      "type": "類型",
+      "userEmail": "Email",
+      "userName": "會員"
     }
   },
   "slug": {
     "label": "識別碼",
     "placeholder": "請輸入您的識別碼"
+  },
+  "specialHours": {
+    "actions": {
+      "create": {
+        "success": "已新增特殊營業日",
+        "title": "新增特殊營業日"
+      },
+      "label": "操作",
+      "remove": {
+        "confirm": "確定要刪除 <bold>{period}</bold> 的特殊營業日嗎？",
+        "success": "已刪除特殊營業日",
+        "title": "刪除特殊營業日"
+      },
+      "update": {
+        "success": "已更新特殊營業日",
+        "title": "編輯特殊營業日"
+      }
+    },
+    "affected": {
+      "details": "查看明細",
+      "manualRefundOrders": {
+        "hint": "這些訂單不是信用卡或 Apple Pay 付款，不會自動處理，請另外退款給顧客。",
+        "label": "需另外退款的訂單（{count} 筆）"
+      },
+      "process": {
+        "confirm": "確定要取消並通知以下項目嗎？處理後無法復原。",
+        "manualRefund": "{count} 筆需另外退款的訂單不會處理",
+        "refund": "{count} 筆已付款訂單經綠界全額退款，並寄信通知顧客",
+        "tickets": "取消 {count} 個候位號碼，並寄信通知顧客",
+        "title": "取消並通知",
+        "unpaid": "取消 {count} 筆未付款訂單"
+      },
+      "refundOrders": {
+        "label": "可經綠界退款的訂單（{count} 筆）"
+      },
+      "results": {
+        "retry": "處理失敗的項目維持原狀，可再按一次「取消並通知」。",
+        "status": {
+          "cancelled": "已取消",
+          "failed": "處理失敗",
+          "manualRefundRequired": "需另外退款",
+          "refundPending": "退款處理中，確認後寄信",
+          "refunded": "已退款",
+          "skipped": "已不受影響，未處理"
+        },
+        "title": "處理結果"
+      },
+      "title": "特殊營業日影響了以下項目",
+      "unpaidOrders": {
+        "label": "未付款的訂單（{count} 筆）"
+      },
+      "waitlistTickets": {
+        "label": "今天的候位號碼（{count} 個）"
+      }
+    },
+    "closed": {
+      "label": "整天公休",
+      "value": "公休"
+    },
+    "label": "特殊營業日",
+    "note": {
+      "label": "備註",
+      "placeholder": "例如：颱風停業"
+    },
+    "openingHours": {
+      "helperText": "期間內沒有設定時段的星期視為公休。",
+      "label": "營業時間"
+    },
+    "period": "期間",
+    "validFrom": {
+      "label": "開始日期"
+    },
+    "validThrough": {
+      "label": "結束日期"
+    }
   },
   "status": {
     "label": "狀態",
@@ -440,6 +577,7 @@
       "off": "未開啟",
       "on": "已開啟"
     },
+    "entranceQrCode": "候位入口 QR code 請到「<link>現場點餐</link>」頁下載，列印後張貼在門口",
     "graceMinutes": {
       "helperText": "保留時間到期後再等多久自動過號，已確認前往的客人也一樣；設為 0 則不自動過號，由店員手動處理",
       "label": "逾時寬限（分鐘）",
@@ -468,11 +606,6 @@
       "placeholder": "請輸入叫號保留時間",
       "value": "{value} 分鐘"
     },
-    "label": "現場候位",
-    "qrCode": {
-      "download": "下載",
-      "helperText": "列印後張貼在門口，客人用手機掃碼即可取號",
-      "label": "門口取號 QR code"
-    }
+    "label": "現場候位"
   }
 }

@@ -11,19 +11,16 @@ import AuditLogButton from "@/components/AuditLogButton";
 import DataGrid from "@/components/DataGrid";
 import EmptyCell, { renderEmptyableCell } from "@/components/EmptyCell";
 
-import {
-  autosizeOptions,
-  DATA_GRID_PROPS,
-  NO_VALUE_FILTER_OPERATORS,
-} from "@/constants/dataGrid";
+import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
 import { DEFAULT_PAGE_SIZE, getPageSizeOptions } from "@/constants/pagination";
 
+import { useDataGridQueryState } from "@/hooks/useDataGridQueryState";
 import {
+  useBooleanFilterOperators,
   useDateFilterOperators,
   useStringFilterOperators,
 } from "@/hooks/useFilterOperators";
 import { useRowSelection } from "@/hooks/useRowSelection";
-import { useUpdateQuery } from "@/hooks/useUpdateQuery";
 
 import { Add, Cancel, Delete, Edit } from "@mui/icons-material";
 import {
@@ -39,27 +36,22 @@ import {
   Tooltip,
 } from "@mui/material";
 import { styled } from "@mui/material/styles";
-import type {
-  GridColDef,
-  GridFilterModel,
-  GridPaginationModel,
-  GridRenderCellParams,
-  GridSortModel,
-} from "@mui/x-data-grid";
+import type { GridColDef, GridRenderCellParams } from "@mui/x-data-grid";
 import { useGridApiRef } from "@mui/x-data-grid";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
 import type { FilterOperator, SortDirection } from "@/types/dataGrid";
 import type {
-  Ingredient,
   Supplier,
   SupplierFilterField,
+  SupplierListResponse,
   SupplierSortField,
 } from "@/types/inventory";
 import type { Organization } from "@/types/organizations";
 
-import { getDataGridSearchParams, getFilterItemParams } from "@/utils/dataGrid";
+import { getDataGridSearchParams } from "@/utils/dataGrid";
+import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
 import { localize } from "@/utils/locale";
 
@@ -91,7 +83,6 @@ interface SuppliersProps {
   filterField?: SupplierFilterField;
   filterOperator?: FilterOperator;
   filterValue?: string;
-  ingredients?: Ingredient[];
   loading?: boolean;
   organization?: Organization;
   page?: number;
@@ -106,15 +97,14 @@ interface SuppliersProps {
 const Suppliers = ({
   canViewAuditLog = false,
   canWrite = false,
-  filterField: initialFilterField,
-  filterOperator: initialFilterOperator,
-  filterValue: initialFilterValue,
-  ingredients = [],
+  filterField,
+  filterOperator,
+  filterValue,
   loading = false,
   organization,
   page = 1,
   pageSize = DEFAULT_PAGE_SIZE,
-  quickFilterValue: initialQuickFilterValue,
+  quickFilterValue,
   rowCount: initialRowCount = 0,
   rows: initialRows = [],
   sortBy,
@@ -123,35 +113,27 @@ const Suppliers = ({
   const organizationSlug = organization?.slug ?? "";
 
   const [isSelectMode, setIsSelectMode] = useState(false);
-  const [paginationModel, setPaginationModel] = useState<GridPaginationModel>({
-    page: page - 1,
+  const {
+    filterModel,
+    handleFilterModelChange,
+    handlePaginationModelChange,
+    handleSortModelChange,
+    paginationModel,
+    sortModel,
+  } = useDataGridQueryState({
+    filterField,
+    filterOperator,
+    filterValue,
+    page,
     pageSize,
-  });
-  const [sortModel, setSortModel] = useState<GridSortModel>(
-    sortBy && sortDirection ? [{ field: sortBy, sort: sortDirection }] : [],
-  );
-  const [filterModel, setFilterModel] = useState<GridFilterModel>({
-    items:
-      initialFilterField &&
-      initialFilterOperator &&
-      (initialFilterValue ||
-        NO_VALUE_FILTER_OPERATORS.includes(initialFilterOperator))
-        ? [
-            {
-              field: initialFilterField,
-              operator: initialFilterOperator,
-              value:
-                initialFilterOperator === "isAnyOf"
-                  ? initialFilterValue?.split(",")
-                  : initialFilterValue,
-            },
-          ]
-        : [],
-    quickFilterValues: initialQuickFilterValue ? [initialQuickFilterValue] : [],
+    quickFilterValue,
+    sortBy,
+    sortDirection,
   });
 
   const { setDialog } = useDialogStore((state) => state);
 
+  const booleanFilterOperators = useBooleanFilterOperators();
   const dateFilterOperators = useDateFilterOperators();
   const stringFilterOperators = useStringFilterOperators();
 
@@ -163,8 +145,6 @@ const Suppliers = ({
 
   const tCommon = useTranslations("common");
   const tInventory = useTranslations("inventory");
-
-  const updateQuery = useUpdateQuery();
 
   const {
     data: { data: rows, total: rowCount } = {
@@ -185,11 +165,12 @@ const Suppliers = ({
       sortModel,
     ],
     async () =>
-      fetcher<{ data: Supplier[]; total: number }>(
+      fetcher<SupplierListResponse>(
         `/api/organizations/${organizationSlug}/suppliers?${getDataGridSearchParams(paginationModel, filterModel, sortModel)}`,
       ),
     {
       fallbackData: { data: initialRows, total: initialRowCount },
+      keepPreviousData: true,
       onSuccess: () => {
         setTimeout(() => {
           apiRef.current?.autosizeColumns(autosizeOptions);
@@ -205,59 +186,10 @@ const Suppliers = ({
     selectedRows,
   } = useRowSelection({ enabled: isSelectMode, rows });
 
-  const handlePaginationModelChange = useCallback(
-    (newModel: GridPaginationModel) => {
-      setPaginationModel(newModel);
-
-      updateQuery({
-        page: String(newModel.page + 1),
-        pageSize: String(newModel.pageSize),
-      });
-    },
-    [updateQuery],
-  );
-
-  const handleSortModelChange = useCallback(
-    (newModel: GridSortModel) => {
-      setSortModel(newModel);
-      setPaginationModel((previous) => ({ ...previous, page: 0 }));
-
-      updateQuery({
-        page: "1",
-        sortBy: newModel[0]?.field ?? "",
-        sortDirection: newModel[0]?.sort ?? "",
-      });
-    },
-    [updateQuery],
-  );
-
-  const handleFilterModelChange = useCallback(
-    (newModel: GridFilterModel) => {
-      setFilterModel(newModel);
-      setPaginationModel((previous) => ({ ...previous, page: 0 }));
-
-      const {
-        filterField = "",
-        filterOperator = "",
-        filterValue = "",
-      } = getFilterItemParams(newModel.items[0]);
-
-      updateQuery({
-        filterField,
-        filterOperator,
-        filterValue,
-        page: "1",
-        quickFilterValue: (newModel.quickFilterValues ?? []).join(" ").trim(),
-      });
-    },
-    [updateQuery],
-  );
-
   const handleCreateSupplier = useCallback(() => {
     setDialog({
       content: (
         <SupplierDialog
-          ingredients={ingredients}
           mutate={mutate}
           organizationSlug={organizationSlug}
           supplier={null}
@@ -267,14 +199,13 @@ const Suppliers = ({
       open: true,
       title: tInventory("suppliers.actions.createSupplier.title"),
     });
-  }, [ingredients, mutate, organizationSlug, setDialog, tInventory]);
+  }, [mutate, organizationSlug, setDialog, tInventory]);
 
   const handleUpdateSupplier = useCallback(
     (supplier: Supplier) => {
       setDialog({
         content: (
           <SupplierDialog
-            ingredients={ingredients}
             mutate={mutate}
             organizationSlug={organizationSlug}
             supplier={supplier}
@@ -285,7 +216,7 @@ const Suppliers = ({
         title: tInventory("suppliers.actions.updateSupplier.title"),
       });
     },
-    [ingredients, mutate, organizationSlug, setDialog, tInventory],
+    [mutate, organizationSlug, setDialog, tInventory],
   );
 
   const handleDeleteSupplier = useCallback(
@@ -309,11 +240,8 @@ const Suppliers = ({
             );
 
             mutate();
-          } catch {
-            enqueueSnackbar(
-              tInventory("suppliers.actions.deleteSupplier.error"),
-              { variant: "error" },
-            );
+          } catch (error) {
+            enqueueSnackbar(getErrorMessage(error), { variant: "error" });
           }
         },
         open: true,
@@ -373,11 +301,8 @@ const Suppliers = ({
               variant: "success",
             },
           );
-        } catch {
-          enqueueSnackbar(
-            tInventory("suppliers.actions.batchDeleteSupplier.submit.error"),
-            { variant: "error" },
-          );
+        } catch (error) {
+          enqueueSnackbar(getErrorMessage(error), { variant: "error" });
         }
 
         mutate();
@@ -406,7 +331,7 @@ const Suppliers = ({
 
   const columns = useMemo<GridColDef[]>(
     () => [
-      ...(canWrite && !isSelectMode
+      ...((canWrite || canViewAuditLog) && !isSelectMode
         ? [
             {
               disableColumnMenu: true,
@@ -416,28 +341,36 @@ const Suppliers = ({
               headerName: tInventory("suppliers.actions.label"),
               renderCell: ({ row }: GridRenderCellParams<Supplier>) => (
                 <ActionsStack direction="row">
-                  <Tooltip
-                    title={tInventory("suppliers.actions.updateSupplier.title")}
-                  >
-                    <IconButton
-                      onClick={() => handleUpdateSupplier(row)}
-                      size="small"
+                  {canWrite && (
+                    <Tooltip
+                      title={tInventory(
+                        "suppliers.actions.updateSupplier.title",
+                      )}
                     >
-                      <Edit fontSize="small" />
-                    </IconButton>
-                  </Tooltip>
+                      <IconButton
+                        onClick={() => handleUpdateSupplier(row)}
+                        size="small"
+                      >
+                        <Edit fontSize="small" />
+                      </IconButton>
+                    </Tooltip>
+                  )}
                   {canViewAuditLog && <AuditLogButton resourceId={row.id} />}
-                  <Tooltip
-                    title={tInventory("suppliers.actions.deleteSupplier.title")}
-                  >
-                    <IconButton
-                      color="error"
-                      onClick={() => handleDeleteSupplier(row)}
-                      size="small"
+                  {canWrite && (
+                    <Tooltip
+                      title={tInventory(
+                        "suppliers.actions.deleteSupplier.title",
+                      )}
                     >
-                      <Delete fontSize="small" />
-                    </IconButton>
-                  </Tooltip>
+                      <IconButton
+                        color="error"
+                        onClick={() => handleDeleteSupplier(row)}
+                        size="small"
+                      >
+                        <Delete fontSize="small" />
+                      </IconButton>
+                    </Tooltip>
+                  )}
                 </ActionsStack>
               ),
               resizable: false,
@@ -468,6 +401,24 @@ const Suppliers = ({
           ) : (
             <EmptyCell />
           ),
+      },
+      {
+        field: "uniformInvoice",
+        filterOperators: booleanFilterOperators,
+        headerName: tInventory("suppliers.uniformInvoice.column"),
+        renderCell: ({ value }: GridRenderCellParams<Supplier>) => (
+          <Chip
+            color={value ? "success" : "default"}
+            label={tInventory(
+              value
+                ? "suppliers.uniformInvoice.yes"
+                : "suppliers.uniformInvoice.no",
+            )}
+            size="small"
+            variant="outlined"
+          />
+        ),
+        type: "boolean",
       },
       {
         field: "ingredients",
@@ -512,6 +463,7 @@ const Suppliers = ({
       },
     ],
     [
+      booleanFilterOperators,
       canViewAuditLog,
       canWrite,
       dateFilterOperators,

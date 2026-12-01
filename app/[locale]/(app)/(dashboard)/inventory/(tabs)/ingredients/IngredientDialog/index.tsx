@@ -2,7 +2,7 @@
 
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
-import { type BaseSyntheticEvent } from "react";
+import { type BaseSyntheticEvent, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { NumericFormat } from "react-number-format";
 
@@ -22,17 +22,35 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { BASE_UNIT_CODES, UNIT_FACTORS } from "@/constants/inventory";
 
 import { useFormatMoney } from "@/hooks/useFormatMoney";
+import { useServerSearchOptions } from "@/hooks/useServerSearchOptions";
 import { useUploadAvatarSrc } from "@/hooks/useUploadAvatarSrc";
 
-import { Grid, MenuItem, TextField } from "@mui/material";
+import { apiClient } from "@/lib/api-client";
+
+import {
+  Autocomplete,
+  Checkbox,
+  CircularProgress,
+  FormControl,
+  FormControlLabel,
+  FormHelperText,
+  Grid,
+  MenuItem,
+  TextField,
+} from "@mui/material";
 import { styled } from "@mui/material/styles";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
 import { unitCodeValues } from "@/types/api";
-import type { Ingredient, Supplier } from "@/types/inventory";
+import type {
+  CreateIngredientDto,
+  Ingredient,
+  Recipe,
+  Supplier,
+} from "@/types/inventory";
 
-import { fetcher } from "@/utils/fetcher";
+import { getErrorMessage } from "@/utils/errors";
 import {
   formatUnitPriceOf,
   maxPackages,
@@ -43,8 +61,18 @@ import { localize } from "@/utils/locale";
 
 const INGREDIENT_IMAGE_KEY = "ingredient-image";
 
+type RecipeOption = Pick<
+  Recipe,
+  "id" | "name" | "recipeYieldQuantity" | "recipeYieldUnitCode"
+>;
+type SupplierOption = Pick<Supplier, "id" | "name">;
+
 const StyledGrid = styled(Grid)({
   width: "100%",
+});
+
+const StyledFormControlLabel = styled(FormControlLabel)({
+  alignSelf: "flex-start",
 });
 
 const StyledTextField = styled(TextField)(({ theme }) => ({
@@ -61,7 +89,6 @@ interface IngredientDialogProps {
   ingredient: Ingredient | null;
   mutate: () => void;
   organizationSlug: string;
-  suppliers: Supplier[];
 }
 
 const IngredientDialog = ({
@@ -72,7 +99,6 @@ const IngredientDialog = ({
   ingredient,
   mutate,
   organizationSlug,
-  suppliers,
 }: IngredientDialogProps) => {
   const { closeDialog, setDialog } = useDialogStore((state) => state);
 
@@ -89,27 +115,39 @@ const IngredientDialog = ({
     ingredient?.image || null,
   );
 
+  const savedPackageBaseQuantity = ingredient?.recipeId
+    ? 1
+    : ingredient?.packageBaseQuantity;
+
   const initialStock =
-    ingredient?.packageBaseQuantity && ingredient.inventoryLevel
+    savedPackageBaseQuantity && ingredient?.inventoryLevel
       ? String(
           toPackages(
             Number(ingredient.inventoryLevel),
-            Number(ingredient.packageBaseQuantity),
+            Number(savedPackageBaseQuantity),
           ),
         )
       : "";
 
   const initialLowStockThreshold =
-    ingredient?.lowStockThreshold && ingredient.packageBaseQuantity
+    ingredient?.lowStockThreshold && savedPackageBaseQuantity
       ? String(
           toPackages(
             Number(ingredient.lowStockThreshold),
-            Number(ingredient.packageBaseQuantity),
+            Number(savedPackageBaseQuantity),
           ),
         )
       : "";
 
-  const ingredientFormSchema = useIngredientFormSchema(canViewPurchasing);
+  const savedUnlimited = !!ingredient?.unlimitedStock;
+  const editable = !ingredient || canWrite;
+  const stockEditable = !ingredient || canRecordTransaction;
+  const ingredientFormSchema = useIngredientFormSchema(
+    canViewPurchasing,
+    savedUnlimited && canRecordTransaction,
+    stockEditable,
+    editable,
+  );
   const {
     control,
     formState: { errors, isSubmitted },
@@ -126,11 +164,13 @@ const IngredientDialog = ({
       transactionNote: "",
       lowStockThreshold: initialLowStockThreshold,
       price: ingredient?.price || "",
+      recipeId: ingredient?.recipeId || "",
       url: ingredient?.url || "",
       name: ingredient?.name || {},
       supplierId: ingredient?.supplierId || "",
       unitCode:
         ingredient?.eligibleQuantityUnitCode || ingredient?.unitCode || "",
+      unlimitedStock: ingredient?.unlimitedStock ?? false,
     },
     resolver: zodResolver(ingredientFormSchema),
   });
@@ -139,15 +179,16 @@ const IngredientDialog = ({
   const inventoryLevel = useWatch({ control, name: "inventoryLevel" });
   const lowStockThreshold = useWatch({ control, name: "lowStockThreshold" });
   const price = useWatch({ control, name: "price" });
+  const recipeId = useWatch({ control, name: "recipeId" });
   const name = useWatch({ control, name: "name" });
-  const supplierId = useWatch({ control, name: "supplierId" });
   const unitCode = useWatch({ control, name: "unitCode" });
+  const unlimitedStock = useWatch({ control, name: "unlimitedStock" });
 
   const packageUnitCode =
     unitCodeValues.find((unit) => unit === unitCode) ?? null;
   const baseUnitCode = packageUnitCode && BASE_UNIT_CODES[packageUnitCode];
   const baseQuantity =
-    Number(eligibleQuantity) *
+    (recipeId ? 1 : Number(eligibleQuantity)) *
     (packageUnitCode ? UNIT_FACTORS[packageUnitCode] : 0);
   const unitCostHint =
     baseQuantity > 0 && Number(price) > 0 && baseUnitCode
@@ -203,8 +244,33 @@ const IngredientDialog = ({
       : amount;
   };
 
-  const editable = !ingredient || canWrite;
-  const stockEditable = !ingredient || canRecordTransaction;
+  const unitField = recipeId
+    ? "ingredients.unitCode"
+    : "ingredients.eligibleQuantityUnitCode";
+
+  const [supplier, setSupplier] = useState<SupplierOption | null>(
+    ingredient?.supplierId
+      ? { id: ingredient.supplierId, name: ingredient.supplierName ?? "" }
+      : null,
+  );
+  const [recipe, setRecipe] = useState<RecipeOption | null>(
+    ingredient?.recipeId
+      ? { id: ingredient.recipeId, name: ingredient.recipeName ?? {} }
+      : null,
+  );
+  const recipeSearch = useServerSearchOptions(
+    editable
+      ? `/api/organizations/${organizationSlug}/recipes?hasMenuItem=false`
+      : null,
+    recipe ? [recipe] : [],
+  );
+
+  const supplierSearch = useServerSearchOptions(
+    canViewPurchasing && editable
+      ? `/api/organizations/${organizationSlug}/suppliers`
+      : null,
+    supplier ? [supplier] : [],
+  );
 
   // 只認使用者親手改過的份數。改包裝內容量會讓同一個份數換算出不同的基準單位量，
   // 拿換算結果比對會把「只改了規格」誤判成盤點
@@ -215,7 +281,7 @@ const IngredientDialog = ({
         ? String(toBaseQuantity(Number(packages), baseQuantity))
         : null;
 
-  const stockPayload = toStockPayload(inventoryLevel);
+  const stockPayload = unlimitedStock ? null : toStockPayload(inventoryLevel);
   const stockDelta =
     ingredient && stockPayload != null
       ? Number(stockPayload) - Number(ingredient.inventoryLevel)
@@ -246,62 +312,70 @@ const IngredientDialog = ({
         return;
       }
 
-      await submit(
-        `/api/ingredients/${ingredient.id}/inventory-transactions`,
-        "POST",
-        {
-          inventoryLevel: stockPayload,
-          note: values.transactionNote || null,
-        },
+      await submit(() =>
+        apiClient.POST(
+          "/api/ingredients/{ingredientId}/inventory-transactions",
+          {
+            params: { path: { ingredientId: ingredient.id } },
+            body: {
+              inventoryLevel: stockPayload,
+              note: values.transactionNote || null,
+            },
+          },
+        ),
       );
 
       return;
     }
 
-    await submit(
-      ingredient
-        ? `/api/ingredients/${ingredient.id}`
-        : `/api/organizations/${organizationSlug}/ingredients`,
-      ingredient ? "PATCH" : "POST",
-      {
-        name: values.name,
-        brand: values.brand || null,
-        image: imageSrc || null,
+    const body: CreateIngredientDto = {
+      name: values.name,
+      brand: values.brand || null,
+      image: imageSrc || null,
+      ...(!values.recipeId && {
         eligibleQuantity: values.eligibleQuantity,
         eligibleQuantityUnitCode: values.unitCode,
-        unitCode: BASE_UNIT_CODES[values.unitCode],
-        lowStockThreshold:
-          values.lowStockThreshold && baseQuantity > 0
+        price: values.price,
+        supplierId: values.supplierId || null,
+      }),
+      recipeId: values.recipeId || null,
+      unitCode: BASE_UNIT_CODES[values.unitCode],
+      lowStockThreshold:
+        values.lowStockThreshold === initialLowStockThreshold
+          ? (ingredient?.lowStockThreshold ?? null)
+          : values.lowStockThreshold && baseQuantity > 0
             ? String(
                 toBaseQuantity(Number(values.lowStockThreshold), baseQuantity),
               )
             : null,
-        inventoryLevel: stockPayload,
-        inventoryLevelUnitText: values.inventoryLevelUnitText || null,
-        note: values.note || null,
-        ...(stockChanged && {
-          transactionNote: values.transactionNote || null,
-        }),
-        price: values.price,
-        supplierId: values.supplierId || null,
-        url: values.url || null,
-      },
+      inventoryLevel: stockPayload,
+      inventoryLevelUnitText: values.inventoryLevelUnitText || null,
+      note: values.note || null,
+      ...(stockChanged && {
+        transactionNote: values.transactionNote || null,
+      }),
+      unlimitedStock: values.unlimitedStock,
+      url: values.url || null,
+    };
+
+    await submit(() =>
+      ingredient
+        ? apiClient.PATCH("/api/ingredients/{ingredientId}", {
+            params: { path: { ingredientId: ingredient.id } },
+            body,
+          })
+        : apiClient.POST("/api/organizations/{organizationSlug}/ingredients", {
+            params: { path: { organizationSlug } },
+            body,
+          }),
     );
   };
 
-  const submit = async (
-    url: string,
-    method: string,
-    body: Record<string, unknown>,
-  ) => {
+  const submit = async (request: () => Promise<unknown>) => {
     try {
       setDialog({ confirmLoading: true });
 
-      await fetcher<Ingredient>(url, {
-        method,
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-      });
+      await request();
 
       enqueueSnackbar(
         tInventory(`${action}.success`, {
@@ -313,10 +387,8 @@ const IngredientDialog = ({
       closeDialog();
 
       mutate();
-    } catch {
-      enqueueSnackbar(tInventory(`${action}.error`), {
-        variant: "error",
-      });
+    } catch (error) {
+      enqueueSnackbar(getErrorMessage(error), { variant: "error" });
 
       setDialog({ confirmLoading: false });
     }
@@ -360,7 +432,48 @@ const IngredientDialog = ({
         placeholder={tInventory("ingredients.brand.placeholder")}
         {...register("brand")}
       />
-      {canViewPurchasing && (
+      <Autocomplete
+        {...recipeSearch}
+        disabled={!editable}
+        fullWidth
+        getOptionDisabled={({ recipeYieldQuantity }) =>
+          recipeYieldQuantity === null
+        }
+        getOptionLabel={({ name }) => localize(name, locale)}
+        isOptionEqualToValue={(option, value) => option.id === value.id}
+        onChange={(_, value) => {
+          setRecipe(value);
+          setValue("recipeId", value?.id ?? "");
+          if (value?.recipeYieldUnitCode)
+            setValue("unitCode", BASE_UNIT_CODES[value.recipeYieldUnitCode], {
+              shouldValidate: isSubmitted,
+            });
+        }}
+        renderInput={(params) => (
+          <TextField
+            {...params}
+            helperText={tInventory("ingredients.recipeId.helperText")}
+            label={`${tInventory("ingredients.recipeId.label")} ${tCommon("optional")}`}
+            placeholder={tInventory("ingredients.recipeId.placeholder")}
+            slotProps={{
+              ...params.slotProps,
+              input: {
+                ...params.slotProps.input,
+                endAdornment: (
+                  <>
+                    {recipeSearch.loading && (
+                      <CircularProgress color="inherit" size={20} />
+                    )}
+                    {params.slotProps.input.endAdornment}
+                  </>
+                ),
+              },
+            }}
+          />
+        )}
+        value={recipe}
+      />
+      {canViewPurchasing && !recipeId && (
         <NumericFormat
           allowNegative={false}
           customInput={TextField}
@@ -384,38 +497,42 @@ const IngredientDialog = ({
         />
       )}
       <StyledGrid container spacing={2}>
-        <Grid size={{ xs: 12, sm: 6 }}>
-          <NumericFormat
-            allowNegative={false}
-            customInput={TextField}
-            decimalScale={3}
-            disabled={!editable}
-            error={!!errors.eligibleQuantity}
-            fullWidth
-            helperText={errors.eligibleQuantity?.message}
-            isAllowed={({ floatValue }) =>
-              floatValue === undefined || floatValue <= 999999999.999
-            }
-            label={tInventory("ingredients.eligibleQuantity.label")}
-            onValueChange={({ value }) =>
-              setValue("eligibleQuantity", value, {
-                shouldValidate: isSubmitted,
-              })
-            }
-            placeholder={tInventory("ingredients.eligibleQuantity.placeholder")}
-            required
-            thousandSeparator=","
-            value={eligibleQuantity}
-            valueIsNumericString
-          />
-        </Grid>
-        <Grid size={{ xs: 12, sm: 6 }}>
+        {!recipeId && (
+          <Grid size={{ xs: 12, sm: 6 }}>
+            <NumericFormat
+              allowNegative={false}
+              customInput={TextField}
+              decimalScale={3}
+              disabled={!editable}
+              error={!!errors.eligibleQuantity}
+              fullWidth
+              helperText={errors.eligibleQuantity?.message}
+              isAllowed={({ floatValue }) =>
+                floatValue === undefined || floatValue <= 999999999.999
+              }
+              label={tInventory("ingredients.eligibleQuantity.label")}
+              onValueChange={({ value }) =>
+                setValue("eligibleQuantity", value, {
+                  shouldValidate: isSubmitted,
+                })
+              }
+              placeholder={tInventory(
+                "ingredients.eligibleQuantity.placeholder",
+              )}
+              required
+              thousandSeparator=","
+              value={eligibleQuantity}
+              valueIsNumericString
+            />
+          </Grid>
+        )}
+        <Grid size={{ xs: 12, sm: recipeId ? 12 : 6 }}>
           <TextField
             disabled={!editable}
             error={!!errors.unitCode}
             fullWidth
             helperText={errors.unitCode?.message}
-            label={tInventory("ingredients.eligibleQuantityUnitCode.label")}
+            label={tInventory(`${unitField}.label`)}
             required
             select
             slotProps={{
@@ -430,11 +547,7 @@ const IngredientDialog = ({
                   return value ? (
                     tInventory(`units.${value}`)
                   ) : (
-                    <em>
-                      {tInventory(
-                        "ingredients.eligibleQuantityUnitCode.placeholder",
-                      )}
-                    </em>
+                    <em>{tInventory(`${unitField}.placeholder`)}</em>
                   );
                 },
               },
@@ -443,9 +556,7 @@ const IngredientDialog = ({
             {...register("unitCode")}
           >
             <MenuItem disabled value="">
-              <em>
-                {tInventory("ingredients.eligibleQuantityUnitCode.placeholder")}
-              </em>
+              <em>{tInventory(`${unitField}.placeholder`)}</em>
             </MenuItem>
             {unitCodeValues.map((value) => (
               <MenuItem key={value} value={value}>
@@ -455,116 +566,165 @@ const IngredientDialog = ({
           </TextField>
         </Grid>
       </StyledGrid>
-      <StyledGrid container spacing={2}>
-        <Grid size={{ xs: 12, sm: 6 }}>
+      <FormControl disabled={!editable}>
+        <StyledFormControlLabel
+          control={
+            <Checkbox
+              checked={unlimitedStock}
+              onChange={(_, checked) => {
+                setValue("unlimitedStock", checked);
+                if (savedUnlimited && stockEditable)
+                  setValue("inventoryLevel", checked ? initialStock : "");
+              }}
+            />
+          }
+          label={tInventory("ingredients.unlimitedStock.label")}
+        />
+        <FormHelperText>
+          {tInventory("ingredients.unlimitedStock.helperText")}
+        </FormHelperText>
+      </FormControl>
+      {!unlimitedStock && (
+        <>
+          <StyledGrid container spacing={2}>
+            <Grid size={{ xs: 12, sm: 6 }}>
+              <NumberSpinner
+                clearable
+                disabled={!baseQuantity || !stockEditable}
+                error={!!errors.inventoryLevel}
+                format={{ maximumFractionDigits: 3 }}
+                fullWidth
+                helperText={
+                  errors.inventoryLevel?.message ||
+                  (savedUnlimited && (!inventoryLevel || !stockEditable)
+                    ? tInventory("ingredients.unlimitedStock.recountHint")
+                    : packageHint(
+                        inventoryLevel,
+                        stockDelta,
+                        stockNote ? [stockNote] : [],
+                      ))
+                }
+                label={
+                  savedUnlimited && stockEditable
+                    ? tInventory("ingredients.inventoryLevel.label")
+                    : `${tInventory("ingredients.inventoryLevel.label")} ${tCommon("optional")}`
+                }
+                max={maxPackages(baseQuantity)}
+                min={0}
+                onValueChange={(value) =>
+                  setValue(
+                    "inventoryLevel",
+                    value != null ? String(value) : "",
+                    {
+                      shouldValidate: isSubmitted,
+                    },
+                  )
+                }
+                placeholder={tInventory(
+                  "ingredients.inventoryLevel.placeholder",
+                )}
+                step="any"
+                value={inventoryLevel ? Number(inventoryLevel) : null}
+              />
+            </Grid>
+            <Grid size={{ xs: 12, sm: 6 }}>
+              <StyledTextField
+                disabled={!editable}
+                error={!!errors.inventoryLevelUnitText}
+                fullWidth
+                helperText={errors.inventoryLevelUnitText?.message}
+                label={`${tInventory("ingredients.inventoryLevelUnitText.label")} ${tCommon("optional")}`}
+                placeholder={tInventory(
+                  "ingredients.inventoryLevelUnitText.placeholder",
+                )}
+                {...register("inventoryLevelUnitText")}
+              />
+            </Grid>
+          </StyledGrid>
+          {stockEditable && stockChanged && (
+            <TextField
+              error={!!errors.transactionNote}
+              fullWidth
+              helperText={errors.transactionNote?.message}
+              label={`${tInventory("ingredients.transactionNote.label")} ${tCommon("optional")}`}
+              placeholder={tInventory(
+                "ingredients.transactionNote.placeholder",
+              )}
+              {...register("transactionNote")}
+            />
+          )}
           <NumberSpinner
             clearable
-            disabled={!baseQuantity || !stockEditable}
-            error={!!errors.inventoryLevel}
+            disabled={!baseQuantity || !editable}
+            error={!!errors.lowStockThreshold}
             format={{ maximumFractionDigits: 3 }}
             fullWidth
             helperText={
-              errors.inventoryLevel?.message ||
-              packageHint(
-                inventoryLevel,
-                stockDelta,
-                stockNote ? [stockNote] : [],
-              )
+              errors.lowStockThreshold?.message ||
+              packageHint(lowStockThreshold, lowStockThresholdDelta)
             }
-            label={`${tInventory("ingredients.inventoryLevel.label")} ${tCommon("optional")}`}
+            label={`${tInventory("ingredients.lowStockThreshold.label")} ${tCommon("optional")}`}
             max={maxPackages(baseQuantity)}
             min={0}
             onValueChange={(value) =>
-              setValue("inventoryLevel", value != null ? String(value) : "", {
-                shouldValidate: isSubmitted,
-              })
+              setValue(
+                "lowStockThreshold",
+                value != null ? String(value) : "",
+                {
+                  shouldValidate: isSubmitted,
+                },
+              )
             }
-            placeholder={tInventory("ingredients.inventoryLevel.placeholder")}
-            value={inventoryLevel ? Number(inventoryLevel) : null}
-          />
-        </Grid>
-        <Grid size={{ xs: 12, sm: 6 }}>
-          <StyledTextField
-            disabled={!editable}
-            error={!!errors.inventoryLevelUnitText}
-            fullWidth
-            helperText={errors.inventoryLevelUnitText?.message}
-            label={`${tInventory("ingredients.inventoryLevelUnitText.label")} ${tCommon("optional")}`}
             placeholder={tInventory(
-              "ingredients.inventoryLevelUnitText.placeholder",
+              "ingredients.lowStockThreshold.placeholder",
             )}
-            {...register("inventoryLevelUnitText")}
+            smallStep={1}
+            step="any"
+            value={lowStockThreshold ? Number(lowStockThreshold) : null}
           />
-        </Grid>
-      </StyledGrid>
-      {stockEditable && stockChanged && (
-        <TextField
-          error={!!errors.transactionNote}
-          fullWidth
-          helperText={errors.transactionNote?.message}
-          label={`${tInventory("ingredients.transactionNote.label")} ${tCommon("optional")}`}
-          placeholder={tInventory("ingredients.transactionNote.placeholder")}
-          {...register("transactionNote")}
-        />
+        </>
       )}
-      <NumberSpinner
-        clearable
-        disabled={!baseQuantity || !editable}
-        error={!!errors.lowStockThreshold}
-        format={{ maximumFractionDigits: 0 }}
-        fullWidth
-        helperText={
-          errors.lowStockThreshold?.message ||
-          packageHint(lowStockThreshold, lowStockThresholdDelta)
-        }
-        label={`${tInventory("ingredients.lowStockThreshold.label")} ${tCommon("optional")}`}
-        max={maxPackages(baseQuantity)}
-        min={0}
-        onValueChange={(value) =>
-          setValue("lowStockThreshold", value != null ? String(value) : "", {
-            shouldValidate: isSubmitted,
-          })
-        }
-        placeholder={tInventory("ingredients.lowStockThreshold.placeholder")}
-        smallStep={1}
-        value={lowStockThreshold ? Number(lowStockThreshold) : null}
-      />
       {canViewPurchasing && (
         <>
-          <TextField
-            disabled={!editable}
-            error={!!errors.supplierId}
-            fullWidth
-            helperText={errors.supplierId?.message}
-            label={`${tInventory("ingredients.supplierId.label")} ${tCommon("optional")}`}
-            select
-            slotProps={{
-              inputLabel: { shrink: true },
-              select: {
-                displayEmpty: true,
-                renderValue: (selected) => {
-                  const supplier = suppliers.find(({ id }) => id === selected);
-
-                  return supplier ? (
-                    supplier.name
-                  ) : (
-                    <em>{tInventory("ingredients.supplierId.placeholder")}</em>
-                  );
-                },
-              },
-            }}
-            value={supplierId}
-            {...register("supplierId")}
-          >
-            <MenuItem value="">
-              <em>{tInventory("ingredients.supplierId.placeholder")}</em>
-            </MenuItem>
-            {suppliers.map(({ id, name }) => (
-              <MenuItem key={id} value={id}>
-                {name}
-              </MenuItem>
-            ))}
-          </TextField>
+          {!recipeId && (
+            <Autocomplete
+              {...supplierSearch}
+              disabled={!editable}
+              fullWidth
+              getOptionLabel={({ name }) => name}
+              isOptionEqualToValue={(option, value) => option.id === value.id}
+              onChange={(_, value) => {
+                setSupplier(value);
+                setValue("supplierId", value?.id ?? "", {
+                  shouldValidate: isSubmitted,
+                });
+              }}
+              renderInput={(params) => (
+                <TextField
+                  {...params}
+                  error={!!errors.supplierId}
+                  helperText={errors.supplierId?.message}
+                  label={`${tInventory("ingredients.supplierId.label")} ${tCommon("optional")}`}
+                  placeholder={tInventory("ingredients.supplierId.placeholder")}
+                  slotProps={{
+                    ...params.slotProps,
+                    input: {
+                      ...params.slotProps.input,
+                      endAdornment: (
+                        <>
+                          {supplierSearch.loading && (
+                            <CircularProgress color="inherit" size={20} />
+                          )}
+                          {params.slotProps.input.endAdornment}
+                        </>
+                      ),
+                    },
+                  }}
+                />
+              )}
+              value={supplier}
+            />
+          )}
           <TextField
             disabled={!editable}
             error={!!errors.url}

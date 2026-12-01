@@ -8,6 +8,8 @@ export type Member = typeof authClient.$Infer.Member;
 export type Organization = typeof authClient.$Infer.Organization;
 export type Team = typeof authClient.$Infer.Team;
 
+export type CreateSpecialHoursDto =
+  components["schemas"]["CreateSpecialHoursDto"];
 export type InvoicePrinterSetting =
   components["schemas"]["InvoicePrinterSettingDto"];
 export type InvoicePrinterStatus =
@@ -15,9 +17,18 @@ export type InvoicePrinterStatus =
 export type MyOrganization = components["schemas"]["MyOrganizationListItemDto"];
 export type OrganizationResponse =
   components["schemas"]["OrganizationResponseDto"];
-export type OrganizationMember =
-  components["schemas"]["OrganizationMemberResponseDto"];
 export type OrganizationStats =
   components["schemas"]["OrganizationStatsResponseDto"];
 export type Printer = components["schemas"]["PrinterDto"];
 export type PrinterCredentials = components["schemas"]["PrinterCredentialsDto"];
+export type ProcessSpecialHoursAffectedDto =
+  components["schemas"]["ProcessSpecialHoursAffectedDto"];
+export type SpecialHours = components["schemas"]["SpecialHoursDto"];
+export type SpecialHoursAffected =
+  components["schemas"]["SpecialHoursAffectedDto"];
+export type SpecialHoursAffectedOrder =
+  components["schemas"]["SpecialHoursAffectedOrderDto"];
+export type SpecialHoursProcessResponse =
+  components["schemas"]["SpecialHoursProcessResponseDto"];
+export type SpecialHoursProcessStatus =
+  components["schemas"]["SpecialHoursProcessStatus"];

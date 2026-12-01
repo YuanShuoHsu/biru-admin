@@ -356,13 +356,6 @@ pnpm add react-imask
 pnpm add socket.io-client
 ```
 
-## Swiper
-
-```bash
-# https://swiperjs.com/get-started
-pnpm add swiper
-```
-
 ## dnd kit
 
 ```bash
@@ -387,7 +380,7 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load the brand font Noto Sans in each language's variant ([TC](https://fonts.google.com/noto/specimen/Noto+Sans+TC), [JP](https://fonts.google.com/noto/specimen/Noto+Sans+JP), [KR](https://fonts.google.com/noto/specimen/Noto+Sans+KR), [SC](https://fonts.google.com/noto/specimen/Noto+Sans+SC)).
 
 ## Learn More
 

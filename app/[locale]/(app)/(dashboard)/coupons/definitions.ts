@@ -9,6 +9,7 @@ import {
 
 export const useCouponFormSchema = () => {
   const tCoupons = useTranslations("coupons");
+  const tValidation = useTranslations("validation");
 
   return z
     .object({
@@ -16,7 +17,8 @@ export const useCouponFormSchema = () => {
       code: z
         .string()
         .trim()
-        .min(1, { error: tCoupons("code.required") }),
+        .min(1, { error: tCoupons("code.required") })
+        .max(64, { error: tCoupons("code.maxLength") }),
       discountType: z.enum(couponDiscountTypeValues),
       discountValue: z
         .string()
@@ -34,12 +36,35 @@ export const useCouponFormSchema = () => {
       menuItemIds: z.array(z.string()),
       menuSectionIds: z.array(z.string()),
       minSubtotal: z.string().trim(),
-      perUserLimit: z.string().trim(),
-      pointsCost: z.string().trim(),
+      perUserLimit: z
+        .string()
+        .trim()
+        .refine((value) => !value || Number.isInteger(Number(value)), {
+          error: tValidation("number.integer"),
+        }),
+      pointsCost: z
+        .string()
+        .trim()
+        .refine((value) => !value || Number.isInteger(Number(value)), {
+          error: tValidation("number.integer"),
+        }),
       scope: z.enum(couponScopeValues),
-      totalLimit: z.string().trim(),
-      validFrom: z.string(),
-      validThrough: z.string(),
+      totalLimit: z
+        .string()
+        .trim()
+        .refine((value) => !value || Number.isInteger(Number(value)), {
+          error: tValidation("number.integer"),
+        }),
+      validFrom: z
+        .string()
+        .refine((value) => !value || !Number.isNaN(Date.parse(value)), {
+          error: tValidation("dateTime.invalid"),
+        }),
+      validThrough: z
+        .string()
+        .refine((value) => !value || !Number.isNaN(Date.parse(value)), {
+          error: tValidation("dateTime.invalid"),
+        }),
     })
     .superRefine((data, ctx) => {
       if (
@@ -62,6 +87,18 @@ export const useCouponFormSchema = () => {
           code: "custom",
           message: tCoupons("issueMinSpend.required"),
           path: ["issueMinSpend"],
+        });
+      }
+
+      if (
+        data.validFrom &&
+        data.validThrough &&
+        new Date(data.validThrough) <= new Date(data.validFrom)
+      ) {
+        ctx.addIssue({
+          code: "custom",
+          message: tValidation("endsAt.afterStartsAt"),
+          path: ["validThrough"],
         });
       }
 

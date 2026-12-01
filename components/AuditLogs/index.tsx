@@ -8,11 +8,7 @@ import useSWR from "swr";
 import DataGrid from "@/components/DataGrid";
 import EmptyCell, { renderEmptyableCell } from "@/components/EmptyCell";
 
-import {
-  autosizeOptions,
-  DATA_GRID_PROPS,
-  NO_VALUE_FILTER_OPERATORS,
-} from "@/constants/dataGrid";
+import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
 import { PLATFORM_ORGANIZATION_ID } from "@/constants/organizations";
 import {
   DEFAULT_PAGE_SIZE,
@@ -22,6 +18,7 @@ import {
 
 import { useAuditLogObjectLabels } from "@/hooks/useAuditLogObjectLabels";
 import { useAuditLogValueLabels } from "@/hooks/useAuditLogValueLabels";
+import { useDataGridQueryState } from "@/hooks/useDataGridQueryState";
 import {
   useDateFilterOperators,
   useEnumFilterOperators,
@@ -29,29 +26,26 @@ import {
 } from "@/hooks/useFilterOperators";
 import { useUpdateQuery } from "@/hooks/useUpdateQuery";
 
-import { Link } from "@/i18n/navigation";
 import { routing, type Locale } from "@/i18n/routing";
 
+import { FilterAlt } from "@mui/icons-material";
 import {
   Chip,
   Divider,
+  IconButton,
   Link as MuiLink,
   Stack,
+  Tooltip,
   Typography,
 } from "@mui/material";
 import { styled } from "@mui/material/styles";
-import type {
-  GridColDef,
-  GridFilterModel,
-  GridPaginationModel,
-  GridRenderCellParams,
-  GridSortModel,
-} from "@mui/x-data-grid";
+import type { GridColDef, GridRenderCellParams } from "@mui/x-data-grid";
 import { useGridApiRef } from "@mui/x-data-grid";
 
 import type {
   AuditAction,
   AuditLogFilterField,
+  AuditLogListResponse,
   AuditLogResponse,
   AuditLogSortField,
   AuditResource,
@@ -62,8 +56,12 @@ import type { LocalizedText } from "@/types/locale";
 import type { Organization, OrganizationResponse } from "@/types/organizations";
 
 import { formatLeaveDuration, weekdayDate } from "@/utils/attendance";
-import { getAuditLogHref, getAuditLogsPath } from "@/utils/audit";
-import { getDataGridSearchParams, getFilterItemParams } from "@/utils/dataGrid";
+import {
+  ADMIN_SCOPE_AUDIT_RESOURCES,
+  getAuditLogHref,
+  getAuditLogsPath,
+} from "@/utils/audit";
+import { getDataGridSearchParams } from "@/utils/dataGrid";
 import { getAuditLogEnumOptions } from "@/utils/enumOptions";
 import { fetcher } from "@/utils/fetcher";
 import { getHref } from "@/utils/href";
@@ -125,6 +123,7 @@ const ACTION_COLORS: Record<AuditAction, "error" | "info" | "success"> = {
   consume: "info",
   create: "success",
   delete: "error",
+  export: "info",
   publish: "info",
   refund: "success",
   request: "info",
@@ -139,6 +138,7 @@ const FIELD_LABEL_KEYS = {
   displayName: "field.displayName",
   description: "field.description",
   image: "field.image",
+  alt: "field.alt",
   brand: "field.brand",
   nutrition: "field.nutrition",
   suitableForDiet: "field.suitableForDiet",
@@ -157,10 +157,13 @@ const FIELD_LABEL_KEYS = {
   priceAdjustment: "field.priceAdjustment",
   eligibleQuantity: "field.eligibleQuantity",
   eligibleQuantityUnitCode: "field.eligibleQuantityUnitCode",
+  "menuItem.eligibleQuantity": "field.offerEligibleQuantity",
   unitCode: "field.unitCode",
   inventoryLevel: "field.inventoryLevel",
   inventoryLevelUnitText: "field.inventoryLevelUnitText",
+  dailyLimit: "field.dailyLimit",
   lowStockThreshold: "field.lowStockThreshold",
+  unlimitedStock: "field.unlimitedStock",
   recipeYield: "field.recipeYield",
   recipeInstructions: "field.recipeInstructions",
   requiredQuantity: "field.requiredQuantity",
@@ -190,6 +193,8 @@ const FIELD_LABEL_KEYS = {
   confirmationNumber: "field.confirmationNumber",
   paymentMethod: "field.paymentMethod",
   paymentDate: "field.paymentDate",
+  readyAt: "field.readyAt",
+  preparedAt: "field.preparedAt",
   subtotal: "field.subtotal",
   total: "field.total",
   amount: "field.amount",
@@ -203,10 +208,24 @@ const FIELD_LABEL_KEYS = {
   allowanceNo: "field.allowanceNo",
   amountPerPoint: "field.amountPerPoint",
   pointsValidityYears: "field.pointsValidityYears",
+  accountingValuePerPoint: "field.accountingValuePerPoint",
   deliveryLeadTimeMinutes: "field.deliveryLeadTimeMinutes",
   url: "field.url",
+  "banner.url": "field.bannerUrl",
   telephone: "field.telephone",
   note: "field.note",
+  monthlyAmount: "field.monthlyAmount",
+  inputTaxDeductible: "field.inputTaxDeductible",
+  uniformInvoice: "field.uniformInvoice",
+  "operatingCost.category": "field.operatingCostCategory",
+  "order.filterField": "field.exportFilterField",
+  "order.filterOperator": "field.exportFilterOperator",
+  "order.filterValue": "field.exportFilterValue",
+  "order.quickFilterValue": "field.exportQuickFilterValue",
+  "order.quickFilterEnums": "field.exportQuickFilterEnums",
+  "order.sortBy": "field.exportSortBy",
+  "order.sortDirection": "field.exportSortDirection",
+  "order.rowCount": "field.exportRowCount",
   sortOrder: "field.sortOrder",
   slug: "field.slug",
   logo: "field.logo",
@@ -254,6 +273,7 @@ const FIELD_LABEL_KEYS = {
   revokedSessions: "field.revokedSessions",
   member: "field.member",
   closedAt: "field.closedAt",
+  operatingType: "field.operatingType",
   startTime: "field.startTime",
   endTime: "field.endTime",
   breaks: "field.breaks",
@@ -278,6 +298,7 @@ const FIELD_LABEL_KEYS = {
   printResetCount: "field.printResetCount",
   printResetReason: "field.printResetReason",
   printedAt: "field.printedAt",
+  rotatedAt: "field.rotatedAt",
   randomNumber: "field.randomNumber",
   relateNumber: "field.relateNumber",
   type: "field.type",
@@ -326,7 +347,7 @@ const ATTENDANCE_FIELD_LABEL_KEYS = {
   latitude: "latitude.label",
   longitude: "longitude.label",
   radiusMeters: "radiusMeters.label",
-  graceMinutes: "graceMinutes.label",
+  "attendanceSetting.graceMinutes": "graceMinutes.label",
   payday: "payday.label",
   paydayNextMonth: "paydayNextMonth",
   overtimeAgreedFrom: "overtimeAgreedFrom.label",
@@ -358,6 +379,7 @@ const FIELD_RANK = new Map(
 const LOCALES = new Set<string>(routing.locales);
 
 const LOCALIZED_FIELDS = new Set([
+  "alt",
   "description",
   "displayName",
   "name",
@@ -386,8 +408,11 @@ const TIMESTAMP_FIELDS = new Set([
   "invoiceDate",
   "paymentDate",
   "pointsEnabledAt",
+  "preparedAt",
   "printedAt",
+  "readyAt",
   "returnsAt",
+  "rotatedAt",
   "startsAt",
   "usedAt",
   "voidedAt",
@@ -418,6 +443,7 @@ const NUMERIC_FIELDS = new Set([
   "eligibleQuantity",
   "inventoryLevel",
   "lowStockThreshold",
+  "monthlyAmount",
   "price",
   "priceAdjustment",
   "requiredQuantity",
@@ -441,6 +467,13 @@ const getTargetLabel = (
 ): string =>
   typeof label === "string" ? label : localize(label ?? undefined, locale);
 
+const sortChanges = (changes: AuditLogResponse["changes"]) =>
+  Object.entries(changes).sort(
+    ([a], [b]) =>
+      (FIELD_RANK.get(a) ?? FIELD_RANK.size) -
+      (FIELD_RANK.get(b) ?? FIELD_RANK.size),
+  );
+
 const isLocalizedField = (
   value: object,
   field: string,
@@ -456,6 +489,7 @@ interface AuditLogsProps {
   filterOperator?: FilterOperator;
   filterValue?: string;
   ingredient?: Ingredient;
+  joinedOrganizations?: Pick<Organization, "id" | "slug">[];
   loading?: boolean;
   logs?: AuditLogResponse[];
   organization?: Organization;
@@ -472,48 +506,41 @@ interface AuditLogsProps {
 
 const AuditLogs = ({
   ancestorId,
-  filterField: initialFilterField,
-  filterOperator: initialFilterOperator,
-  filterValue: initialFilterValue,
+  filterField,
+  filterOperator,
+  filterValue,
   ingredient,
+  joinedOrganizations,
   loading = false,
   logs: initialLogs = [],
   organization,
   organizations = [],
   page = 1,
   pageSize = DEFAULT_PAGE_SIZE,
-  quickFilterValue: initialQuickFilterValue,
+  quickFilterValue,
   resource,
   resourceId,
   rowCount: initialRowCount = 0,
   sortBy,
   sortDirection,
 }: AuditLogsProps) => {
-  const [paginationModel, setPaginationModel] = useState<GridPaginationModel>({
-    page: page - 1,
+  const {
+    filterModel,
+    handleFilterModelChange,
+    handlePaginationModelChange,
+    handleSortModelChange,
+    paginationModel,
+    setPaginationModel,
+    sortModel,
+  } = useDataGridQueryState({
+    filterField,
+    filterOperator,
+    filterValue,
+    page,
     pageSize,
-  });
-  const [sortModel, setSortModel] = useState<GridSortModel>(
-    sortBy && sortDirection ? [{ field: sortBy, sort: sortDirection }] : [],
-  );
-  const [filterModel, setFilterModel] = useState<GridFilterModel>({
-    items:
-      initialFilterField &&
-      initialFilterOperator &&
-      (initialFilterValue ||
-        NO_VALUE_FILTER_OPERATORS.includes(initialFilterOperator))
-        ? [
-            {
-              field: initialFilterField,
-              operator: initialFilterOperator,
-              value:
-                initialFilterOperator === "isAnyOf"
-                  ? initialFilterValue?.split(",")
-                  : initialFilterValue,
-            },
-          ]
-        : [],
-    quickFilterValues: initialQuickFilterValue ? [initialQuickFilterValue] : [],
+    quickFilterValue,
+    sortBy,
+    sortDirection,
   });
 
   const apiRef = useGridApiRef();
@@ -523,6 +550,7 @@ const AuditLogs = ({
   const locale = useLocale();
 
   const searchParams = useSearchParams();
+  const [actorId, setActorId] = useState(searchParams.get("actorId") ?? "");
 
   const tAttendance = useTranslations("attendance");
   const tAudit = useTranslations("audit");
@@ -554,6 +582,7 @@ const AuditLogs = ({
       resource,
       resourceId,
       ancestorId,
+      actorId,
       filterModel.items[0]?.field,
       filterModel.items[0]?.operator,
       filterModel.items[0]?.value,
@@ -572,10 +601,9 @@ const AuditLogs = ({
       if (resource) params.set("resource", resource);
       if (resourceId) params.set("resourceId", resourceId);
       if (ancestorId) params.set("ancestorId", ancestorId);
+      if (actorId) params.set("actorId", actorId);
 
-      return fetcher<{ data: AuditLogResponse[]; total: number }>(
-        `${path}?${params.toString()}`,
-      );
+      return fetcher<AuditLogListResponse>(`${path}?${params.toString()}`);
     },
     {
       fallbackData: { data: initialLogs, total: initialRowCount },
@@ -588,52 +616,14 @@ const AuditLogs = ({
     },
   );
 
-  const handlePaginationModelChange = useCallback(
-    (newModel: GridPaginationModel) => {
-      setPaginationModel(newModel);
-
-      updateQuery({
-        page: String(newModel.page + 1),
-        pageSize: String(newModel.pageSize),
-      });
-    },
-    [updateQuery],
-  );
-
-  const handleSortModelChange = useCallback(
-    (newModel: GridSortModel) => {
-      setSortModel(newModel);
+  const handleActorIdChange = useCallback(
+    (newActorId: string) => {
+      setActorId(newActorId);
       setPaginationModel((previous) => ({ ...previous, page: 0 }));
 
-      updateQuery({
-        page: "1",
-        sortBy: newModel[0]?.field ?? "",
-        sortDirection: newModel[0]?.sort ?? "",
-      });
+      updateQuery({ actorId: newActorId, page: "1" });
     },
-    [updateQuery],
-  );
-
-  const handleFilterModelChange = useCallback(
-    (newModel: GridFilterModel) => {
-      setFilterModel(newModel);
-      setPaginationModel((previous) => ({ ...previous, page: 0 }));
-
-      const {
-        filterField = "",
-        filterOperator = "",
-        filterValue = "",
-      } = getFilterItemParams(newModel.items[0]);
-
-      updateQuery({
-        filterField,
-        filterOperator,
-        filterValue,
-        page: "1",
-        quickFilterValue: (newModel.quickFilterValues ?? []).join(" ").trim(),
-      });
-    },
-    [updateQuery],
+    [setPaginationModel, updateQuery],
   );
 
   const getValueText = useMemo(() => {
@@ -728,6 +718,23 @@ const AuditLogs = ({
     valueLabels,
   ]);
 
+  const getFieldLabel = useCallback(
+    (field: string, row: AuditLogResponse) => {
+      const scopedField = `${row.resource}.${field}`;
+
+      return isAttendanceField(scopedField)
+        ? tAttendance(ATTENDANCE_FIELD_LABEL_KEYS[scopedField])
+        : isTranslatableField(scopedField)
+          ? tAudit(FIELD_LABEL_KEYS[scopedField])
+          : isTranslatableField(field)
+            ? tAudit(FIELD_LABEL_KEYS[field])
+            : isAttendanceField(field)
+              ? tAttendance(ATTENDANCE_FIELD_LABEL_KEYS[field])
+              : field;
+    },
+    [tAttendance, tAudit],
+  );
+
   const columns = useMemo<GridColDef[]>(
     () => [
       ...(organizations.length
@@ -747,7 +754,28 @@ const AuditLogs = ({
         field: "actorName",
         filterOperators: stringFilterOperators,
         headerName: tAudit("actor"),
-        renderCell: renderEmptyableCell,
+        renderCell: ({
+          row,
+          value,
+        }: GridRenderCellParams<AuditLogResponse, string | null>) => (
+          <ChangesStack direction="row">
+            {value || <EmptyCell />}
+            {row.actorId && !actorId && (
+              <Tooltip title={tAudit("actorFilter.apply")}>
+                <IconButton
+                  onClick={(event) => {
+                    event.stopPropagation();
+
+                    if (row.actorId) handleActorIdChange(row.actorId);
+                  }}
+                  size="small"
+                >
+                  <FilterAlt fontSize="small" />
+                </IconButton>
+              </Tooltip>
+            )}
+          </ChangesStack>
+        ),
       },
       {
         field: "actorEmail",
@@ -789,14 +817,24 @@ const AuditLogs = ({
                   row.resource,
                   row.resourceId,
                   row.ancestorIds ?? [],
+                  row.action,
                 );
+                const targetOrganization = joinedOrganizations?.find(
+                  ({ id }) => id === row.organizationId,
+                );
+                const canOpenTarget =
+                  !joinedOrganizations ||
+                  !row.organizationId ||
+                  ADMIN_SCOPE_AUDIT_RESOURCES.includes(row.resource) ||
+                  targetOrganization;
 
-                return label && href ? (
+                return label && href && canOpenTarget ? (
                   <MuiLink
-                    component={Link}
                     href={getHref(href, {
                       ...DEFAULT_PAGINATION_QUERY,
-                      organization: searchParams.get("organization"),
+                      organization:
+                        targetOrganization?.slug ??
+                        searchParams.get("organization"),
                     })}
                   >
                     {label}
@@ -806,6 +844,8 @@ const AuditLogs = ({
                 );
               },
               sortable: false,
+              valueFormatter: (value: AuditLogResponse["resourceLabel"]) =>
+                getTargetLabel(value, locale),
             },
           ]),
       {
@@ -817,77 +857,85 @@ const AuditLogs = ({
             direction="row"
             divider={<StyledDivider flexItem orientation="vertical" />}
           >
-            {Object.entries(row.changes)
-              .sort(
-                ([a], [b]) =>
-                  (FIELD_RANK.get(a) ?? FIELD_RANK.size) -
-                  (FIELD_RANK.get(b) ?? FIELD_RANK.size),
-              )
-              .map(([field, change]) => {
-                const scopedField = `${row.resource}.${field}`;
-                const label = isAttendanceField(scopedField)
-                  ? tAttendance(ATTENDANCE_FIELD_LABEL_KEYS[scopedField])
-                  : isTranslatableField(field)
-                    ? tAudit(FIELD_LABEL_KEYS[field])
-                    : isAttendanceField(field)
-                      ? tAttendance(ATTENDANCE_FIELD_LABEL_KEYS[field])
-                      : field;
+            {sortChanges(row.changes).map(([field, change]) => {
+              const label = getFieldLabel(field, row);
 
-                const renderValue = (
-                  value: unknown,
-                  state?: "previous" | "removed",
-                ) =>
-                  isImageValue(value) ? (
-                    <ChangeImage
-                      alt={tAudit("value.image")}
-                      dimmed={!!state}
-                      src={value}
-                    />
-                  ) : isUrlValue(value) ? (
-                    <StyledLink
-                      color={state ? "textDisabled" : undefined}
-                      href={value}
-                      rel="noopener"
-                      removed={state === "removed"}
-                      target="_blank"
-                      variant="caption"
-                    >
-                      {value}
-                    </StyledLink>
-                  ) : (
-                    <StyledTypography
-                      color={state ? "textDisabled" : undefined}
-                      removed={state === "removed"}
-                      variant="caption"
-                    >
-                      {getValueText(field, value, row)}
-                    </StyledTypography>
-                  );
-
-                return (
-                  <ChangeRowStack direction="row" key={field}>
-                    <Typography color="textSecondary" variant="caption">
-                      {label}
-                    </Typography>
-                    {row.action === "delete" ? (
-                      renderValue(change.before, "removed")
-                    ) : row.action !== "update" || !("before" in change) ? (
-                      renderValue(change.after)
-                    ) : (
-                      <>
-                        {renderValue(change.before, "previous")}
-                        <Typography color="textSecondary" variant="caption">
-                          →
-                        </Typography>
-                        {renderValue(change.after)}
-                      </>
-                    )}
-                  </ChangeRowStack>
+              const renderValue = (
+                value: unknown,
+                state?: "previous" | "removed",
+              ) =>
+                isImageValue(value) ? (
+                  <ChangeImage
+                    alt={tAudit("value.image")}
+                    dimmed={!!state}
+                    src={value}
+                  />
+                ) : isUrlValue(value) ? (
+                  <StyledLink
+                    color={state ? "textDisabled" : undefined}
+                    href={value}
+                    rel="noopener"
+                    removed={state === "removed"}
+                    target="_blank"
+                    variant="caption"
+                  >
+                    {value}
+                  </StyledLink>
+                ) : (
+                  <StyledTypography
+                    color={state ? "textDisabled" : undefined}
+                    removed={state === "removed"}
+                    variant="caption"
+                  >
+                    {getValueText(field, value, row)}
+                  </StyledTypography>
                 );
-              })}
+
+              return (
+                <ChangeRowStack direction="row" key={field}>
+                  <Typography color="textSecondary" variant="caption">
+                    {label}
+                  </Typography>
+                  {row.action === "delete" ? (
+                    renderValue(change.before, "removed")
+                  ) : row.action !== "update" || !("before" in change) ? (
+                    renderValue(change.after)
+                  ) : (
+                    <>
+                      {renderValue(change.before, "previous")}
+                      <Typography color="textSecondary" variant="caption">
+                        →
+                      </Typography>
+                      {renderValue(change.after)}
+                    </>
+                  )}
+                </ChangeRowStack>
+              );
+            })}
           </ChangesStack>
         ),
         sortable: false,
+        valueFormatter: (
+          value: AuditLogResponse["changes"],
+          row: AuditLogResponse,
+        ) => {
+          const toText = (field: string, item: unknown) =>
+            isImageValue(item)
+              ? tAudit("value.image")
+              : getValueText(field, item, row);
+
+          return sortChanges(value)
+            .map(([field, change]) => {
+              const label = getFieldLabel(field, row);
+
+              return row.action === "delete"
+                ? `${label}: ${toText(field, change.before)}`
+                : row.action !== "update" || !("before" in change)
+                  ? `${label}: ${toText(field, change.after)}`
+                  : `${label}: ${toText(field, change.before)} → ${toText(field, change.after)}`;
+            })
+            .join("; ");
+        },
       },
       {
         field: "createdAt",
@@ -898,20 +946,25 @@ const AuditLogs = ({
       },
     ],
     [
+      actorId,
       dateFilterOperators,
       enumFilterOperators,
       enumOptions,
       format,
+      getFieldLabel,
       getValueText,
+      handleActorIdChange,
+      joinedOrganizations,
       locale,
       organizations,
       resource,
       searchParams,
       stringFilterOperators,
-      tAttendance,
       tAudit,
     ],
   );
+
+  const actorLog = logs.find((log) => log.actorId === actorId);
 
   return (
     <DataGrid
@@ -933,7 +986,18 @@ const AuditLogs = ({
       sortModel={sortModel}
       slotProps={{
         ...DATA_GRID_PROPS.slotProps,
-        toolbar: { exportDateField: "createdAt" },
+        toolbar: {
+          action: actorId ? (
+            <Chip
+              label={tAudit("actorFilter.label", {
+                actor: actorLog?.actorName || actorLog?.actorEmail || actorId,
+              })}
+              onDelete={() => handleActorIdChange("")}
+              size="small"
+            />
+          ) : undefined,
+          exportDateField: "createdAt",
+        },
       }}
     />
   );

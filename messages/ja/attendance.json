@@ -36,10 +36,8 @@
     "actions": {
       "batchRevokeDeferral": {
         "cancel": {
-          "confirm": "<bold>繰越協定</bold>の一括取消をキャンセルしますか？選択した項目はクリアされます。",
           "label": "繰越協定の一括取消をキャンセル"
         },
-        "confirm": "<bold>繰越協定</bold>を一括取消しますか？",
         "submit": {
           "confirm": "選択した <bold>{count} 件の繰越協定</bold>を取消しますか？",
           "label": "選択した繰越協定を取消（{count}）",
@@ -247,6 +245,7 @@
   "graceMinutes": {
     "label": "猶予時間（分）"
   },
+  "jobTitle": "職種",
   "laborInsuranceUnitCode": {
     "label": "労工保険の投保単位保険証番号",
     "none": "未設定（当店の人数のみ計算）"
@@ -362,7 +361,7 @@
           "label": "休暇区分の一括削除をキャンセル"
         },
         "submit": {
-          "confirm": "以下の <bold>{count} 件の休暇区分</bold>を削除しますか？未使用の休暇残高もすべて削除され、この操作は元に戻せません。",
+          "confirm": "以下の <bold>{count} 件の休暇区分</bold>を削除しますか？未使用の休暇残高もすべて削除されます。30 日以内であれば「最近削除した項目」から復元できます。",
           "label": "選択した休暇区分を削除（{count}）",
           "success": "休暇区分 {count} 件を削除しました"
         },
@@ -373,7 +372,7 @@
         "title": "休暇区分を追加"
       },
       "delete": {
-        "confirm": "<bold>{name}</bold> を削除しますか？未使用の休暇残高もすべて削除され、この操作は元に戻せません。",
+        "confirm": "<bold>{name}</bold> を削除しますか？未使用の休暇残高もすべて削除されます。30 日以内であれば「最近削除した項目」から復元できます。",
         "success": "休暇区分 {name} を削除しました",
         "title": "休暇区分を削除"
       },
@@ -829,10 +828,8 @@
     "actions": {
       "batchRevoke": {
         "cancel": {
-          "confirm": "<bold>振替休日</bold>の一括取消をキャンセルしますか？選択した項目はクリアされます。",
           "label": "振替休日の一括取消をキャンセル"
         },
-        "confirm": "<bold>振替休日</bold>を一括取消しますか？",
         "submit": {
           "confirm": "選択した <bold>{count} 件の振替休日</bold>を取消しますか？",
           "label": "選択した振替休日を取消（{count}）",
@@ -898,6 +895,7 @@
   "notProvided": "未入力",
   "earningCategory": {
     "label": "区分",
+    "typeOption": "{name}（{category}）",
     "options": {
       "wage": "経常的賃金",
       "bonus": "非経常的賞与"

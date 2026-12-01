@@ -1,32 +1,31 @@
 import { useTranslations } from "next-intl";
 import * as z from "zod";
 
+import { UNIT_FACTORS } from "@/constants/inventory";
+
 import { unitCodeValues } from "@/types/api";
 
+import { maxPackages } from "@/utils/ingredients";
 import { refineRequiredLocalizedText } from "@/utils/locale";
 
-export const useIngredientFormSchema = (canViewPurchasing: boolean) => {
+export const useIngredientFormSchema = (
+  canViewPurchasing: boolean,
+  recountOnTrackingRestore: boolean,
+  stockEditable: boolean,
+  editable: boolean,
+) => {
   const tValidation = useTranslations("validation");
 
-  return z.object({
+  const ingredientFormObject = z.object({
     brand: z.string().trim().optional(),
-    eligibleQuantity: z
-      .string()
-      .trim()
-      .min(1, {
-        error: tValidation("eligibleQuantity.required"),
-      }),
+    eligibleQuantity: z.string().trim(),
     inventoryLevel: z.string().trim().optional(),
     inventoryLevelUnitText: z.string().trim().optional(),
     lowStockThreshold: z.string().trim().optional(),
     note: z.string().trim().optional(),
     transactionNote: z.string().trim().optional(),
-    price: z
-      .string()
-      .trim()
-      .min(canViewPurchasing ? 1 : 0, {
-        error: tValidation("price.required"),
-      }),
+    price: z.string().trim(),
+    recipeId: z.string(),
     supplierId: z.string().trim().optional(),
     name: z
       .record(z.string(), z.string().trim())
@@ -38,6 +37,7 @@ export const useIngredientFormSchema = (canViewPurchasing: boolean) => {
         error: tValidation("unitCode.notSelected"),
       }),
     ),
+    unlimitedStock: z.boolean(),
     url: z
       .string()
       .trim()
@@ -48,6 +48,76 @@ export const useIngredientFormSchema = (canViewPurchasing: boolean) => {
       )
       .optional(),
   });
+
+  return ingredientFormObject
+    .superRefine(
+      (
+        { eligibleQuantity, inventoryLevel, price, recipeId, unlimitedStock },
+        ctx,
+      ) => {
+        if (!recipeId && !eligibleQuantity)
+          ctx.addIssue({
+            code: "custom",
+            message: tValidation("eligibleQuantity.required"),
+            path: ["eligibleQuantity"],
+          });
+
+        if (!recipeId && canViewPurchasing && !price)
+          ctx.addIssue({
+            code: "custom",
+            message: tValidation("price.required"),
+            path: ["price"],
+          });
+
+        if (recountOnTrackingRestore && !unlimitedStock && !inventoryLevel)
+          ctx.addIssue({
+            code: "custom",
+            message: tValidation("inventoryLevel.required"),
+            path: ["inventoryLevel"],
+          });
+      },
+      {
+        when: ({ value }) =>
+          ingredientFormObject
+            .pick({
+              eligibleQuantity: true,
+              inventoryLevel: true,
+              price: true,
+              recipeId: true,
+              unlimitedStock: true,
+            })
+            .safeParse(value).success,
+      },
+    )
+    .superRefine(
+      (
+        {
+          eligibleQuantity,
+          inventoryLevel,
+          lowStockThreshold,
+          recipeId,
+          unitCode,
+          unlimitedStock,
+        },
+        ctx,
+      ) => {
+        const max = maxPackages(
+          (recipeId ? 1 : Number(eligibleQuantity)) * UNIT_FACTORS[unitCode],
+        );
+        if (max === undefined || unlimitedStock) return;
+
+        for (const [field, value, checked] of [
+          ["inventoryLevel", inventoryLevel, stockEditable],
+          ["lowStockThreshold", lowStockThreshold, editable],
+        ] as const)
+          if (checked && value && Number(value) > max)
+            ctx.addIssue({
+              code: "custom",
+              message: tValidation("number.max", { max }),
+              path: [field],
+            });
+      },
+    );
 };
 
 export type IngredientFormInput = z.input<

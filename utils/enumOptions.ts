@@ -11,21 +11,26 @@ import {
   attendanceParentalReturnStatusValues,
   attendanceRequestKindValues,
   attendanceRequestStatusValues,
-  attendanceScheduledDayKindValues,
   attendanceWorkPermitStatusValues,
   auditActionValues,
   auditResourceValues,
   baseUnitCodeValues,
+  cashDeviceEventTypeValues,
+  cashDeviceStatusValues,
+  couponDiscountTypeValues,
   couponIssueTriggerValues,
   couponScopeValues,
+  deletedRecordTableValues,
   inventoryTransactionReasonValues,
   invoiceStatusValues,
   invoiceTypeValues,
   itemAvailabilityValues,
+  operatingCostCategoryValues,
   orderModeValues,
   orderResponseDtoModeValues,
   orderResponseDtoOrderStatusValues,
   orderResponseDtoPaymentMethodValues,
+  organizationPointTransactionDtoTypeValues,
   payrollEarningCategoryValues,
   payrollStatementStatusValues,
   quantBotExecutorValues,
@@ -38,6 +43,7 @@ import {
   userCouponSourceValues,
   userRoleValues,
   waitlistTicketStatusValues,
+  wasteReasonValues,
 } from "@/types/api";
 import type { OrganizationResponse } from "@/types/organizations";
 
@@ -96,6 +102,15 @@ export const getBannerEnumOptions = (
   ],
 });
 
+export const getStorePhotoEnumOptions = (
+  tStorePhotos: ReturnType<typeof useTranslations<"storePhotos">>,
+) => ({
+  isActive: [
+    { label: tStorePhotos("isActive.active"), value: "true" },
+    { label: tStorePhotos("isActive.inactive"), value: "false" },
+  ],
+});
+
 export const getCouponEnumOptions = (
   tCoupons: ReturnType<typeof useTranslations<"coupons">>,
   tCommon: ReturnType<typeof useTranslations<"common">>,
@@ -108,6 +123,10 @@ export const getCouponEnumOptions = (
       value: organization.id,
     })),
   ],
+  discountType: couponDiscountTypeValues.map((value) => ({
+    label: tCoupons(`discountType.${value}`),
+    value,
+  })),
   distribution: [
     { label: tCoupons("isPublic.label"), value: "isPublic" },
     { label: tCoupons("isClaimable.label"), value: "isClaimable" },
@@ -137,6 +156,15 @@ export const getCouponRecipientEnumOptions = (
     { label: tCoupons("recipients.used"), value: "used" },
     { label: tCoupons("recipients.unused"), value: "unused" },
   ],
+});
+
+export const getDeletedRecordEnumOptions = (
+  tDeletedRecords: ReturnType<typeof useTranslations<"deletedRecords">>,
+) => ({
+  tableName: deletedRecordTableValues.map((value) => ({
+    label: tDeletedRecords(`table.${value}`),
+    value,
+  })),
 });
 
 export const getMenuEnumOptions = (
@@ -181,10 +209,12 @@ export const getOrderEnumOptions = (
     label: tOrder(`checkout.invoice.${value}`),
     value,
   })),
-  invoiceStatus: invoiceStatusValues.map((value) => ({
-    label: tOrders(`invoiceStatusValue.${value}`),
-    value,
-  })),
+  invoiceStatus: invoiceStatusValues
+    .filter((value) => value !== "voided")
+    .map((value) => ({
+      label: tOrders(`invoiceStatusValue.${value}`),
+      value,
+    })),
 });
 
 export const getIngredientEnumOptions = (
@@ -203,21 +233,25 @@ export const getInventoryTransactionEnumOptions = (
     label: tInventory(`transactions.reason.options.${value}`),
     value,
   })),
+  wasteReason: wasteReasonValues.map((value) => ({
+    label: tInventory(`transactions.wasteReason.options.${value}`),
+    value,
+  })),
+});
+
+export const getPointTransactionEnumOptions = (
+  tAuth: ReturnType<typeof useTranslations<"auth">>,
+) => ({
+  type: organizationPointTransactionDtoTypeValues.map((value) => ({
+    label: tAuth(`points.type.${value}`),
+    value,
+  })),
 });
 
 export const getAttendanceDayKindEnumOptions = (
   tAttendance: ReturnType<typeof useTranslations<"attendance">>,
 ) => ({
   dayKind: attendanceDayKindValues.map((value) => ({
-    label: tAttendance(`dayKind.options.${value}`),
-    value,
-  })),
-});
-
-export const getAttendanceScheduledDayKindEnumOptions = (
-  tAttendance: ReturnType<typeof useTranslations<"attendance">>,
-) => ({
-  dayKind: attendanceScheduledDayKindValues.map((value) => ({
     label: tAttendance(`dayKind.options.${value}`),
     value,
   })),
@@ -340,6 +374,33 @@ export const getWaitlistEnumOptions = (
 ) => ({
   status: waitlistTicketStatusValues.map((value) => ({
     label: tWaitlist(`status.${value}`),
+    value,
+  })),
+});
+
+export const getCashDeviceEnumOptions = (
+  tCashDevices: ReturnType<typeof useTranslations<"cashDevices">>,
+) => ({
+  status: cashDeviceStatusValues.map((value) => ({
+    label: tCashDevices(`status.${value}`),
+    value,
+  })),
+});
+
+export const getCashDeviceEventEnumOptions = (
+  tCashDevices: ReturnType<typeof useTranslations<"cashDevices">>,
+) => ({
+  type: cashDeviceEventTypeValues.map((value) => ({
+    label: tCashDevices(`events.type.${value}`),
+    value,
+  })),
+});
+
+export const getOperatingCostEnumOptions = (
+  tReports: ReturnType<typeof useTranslations<"reports">>,
+) => ({
+  category: operatingCostCategoryValues.map((value) => ({
+    label: tReports(`operatingCosts.category.options.${value}`),
     value,
   })),
 });

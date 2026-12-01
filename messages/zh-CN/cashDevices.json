@@ -1,0 +1,69 @@
+{
+  "actions": {
+    "collection": {
+      "difference": "存入与回报差额：{difference}",
+      "success": "已记录收钞，存入与回报差额 {difference}",
+      "title": "收钞"
+    },
+    "create": {
+      "success": "已新增机台",
+      "title": "新增机台"
+    },
+    "delete": {
+      "confirm": "确定要删除 <bold>{name}</bold> 吗？30 天内可在「最近删除」还原。",
+      "success": "已删除机台",
+      "title": "删除机台"
+    },
+    "label": "操作",
+    "refill": {
+      "success": "已记录补币",
+      "title": "补币",
+      "total": "补币金额：{total}"
+    },
+    "update": {
+      "success": "已更新机台",
+      "title": "编辑机台"
+    }
+  },
+  "createdAt": "创建时间",
+  "events": {
+    "amount": "金额",
+    "denominations": "面额明细",
+    "depositedAmount": "实际存入金额",
+    "difference": "差额（存入 − 回报）",
+    "label": "机台记录",
+    "note": "备注",
+    "occurredAt": "发生时间",
+    "reportedAmount": "机台回报金额",
+    "type": {
+      "change": "找零",
+      "collection": "收钞",
+      "error": "错误",
+      "inventorySnapshot": "库存盘点",
+      "label": "类型",
+      "payment": "收款",
+      "refill": "补币",
+      "refundDispense": "退款出钞"
+    }
+  },
+  "label": "现金机台",
+  "lastSeenAt": "最后连接时间",
+  "model": {
+    "label": "型号",
+    "placeholder": "请输入机台型号"
+  },
+  "name": {
+    "label": "机台名称",
+    "placeholder": "请输入机台名称"
+  },
+  "status": {
+    "active": "启用",
+    "inactive": "停用",
+    "label": "状态"
+  },
+  "updatedAt": "更新时间",
+  "vendor": {
+    "label": "厂商",
+    "placeholder": "请输入机台厂商"
+  }
+}

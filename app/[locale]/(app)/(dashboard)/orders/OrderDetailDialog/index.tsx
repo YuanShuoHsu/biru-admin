@@ -5,6 +5,7 @@ import { enqueueSnackbar } from "notistack";
 import { useState } from "react";
 import useSWR from "swr";
 
+import ErrorAlert from "@/components/ErrorAlert";
 import OrderTicketJobChips from "@/components/OrderTicketJobChips";
 import PrintJobChip from "@/components/PrintJobChip";
 
@@ -28,6 +29,7 @@ import type {
   OrderPaymentNotification,
   OrderRefund,
   OrderResponse,
+  OrderVoidedInvoice,
 } from "@/types/orders";
 
 import { getErrorMessage } from "@/utils/errors";
@@ -147,12 +149,29 @@ const OrderDetailDialog = ({
   const tOrder = useTranslations("order");
   const tOrders = useTranslations("orders");
 
-  const { data: refunds } = useSWR<OrderRefund[]>(
+  const {
+    data: refunds,
+    error: refundsError,
+    mutate: mutateRefunds,
+  } = useSWR<OrderRefund[]>(
     `/api/organizations/${organizationSlug}/orders/${order.id}/refunds`,
     fetcher,
   );
 
-  const { data: notifications } = useSWR<OrderPaymentNotification[]>(
+  const {
+    data: voidedInvoices,
+    error: voidedInvoicesError,
+    mutate: mutateVoidedInvoices,
+  } = useSWR<OrderVoidedInvoice[]>(
+    `/api/organizations/${organizationSlug}/orders/${order.id}/invoice/voided`,
+    fetcher,
+  );
+
+  const {
+    data: notifications,
+    error: notificationsError,
+    mutate: mutateNotifications,
+  } = useSWR<OrderPaymentNotification[]>(
     `/api/organizations/${organizationSlug}/orders/${order.id}/payment-notifications`,
     fetcher,
   );
@@ -285,6 +304,13 @@ const OrderDetailDialog = ({
                 {choiceNames && (
                   <Typography color="textSecondary" variant="caption">
                     {choiceNames}
+                  </Typography>
+                )}
+                {item.participantNickname && (
+                  <Typography color="textSecondary" variant="caption">
+                    {tOrders("detail.items.participant", {
+                      nickname: item.participantNickname,
+                    })}
                   </Typography>
                 )}
               </Stack>
@@ -477,9 +503,60 @@ const OrderDetailDialog = ({
           )}
         </Section>
       )}
-      {!!refunds?.length && (
+      {(voidedInvoicesError || !!voidedInvoices?.length) && (
+        <Section title={tOrders("detail.voidedInvoices.title")}>
+          {voidedInvoicesError && (
+            <ErrorAlert onRetry={() => mutateVoidedInvoices()} />
+          )}
+          {voidedInvoices?.map((voidedInvoice) => (
+            <EntryStack key={voidedInvoice.id}>
+              {voidedInvoice.invoiceNumber && (
+                <InfoRow
+                  label={tOrders("detail.invoice.invoiceNumber")}
+                  value={voidedInvoice.invoiceNumber}
+                />
+              )}
+              {voidedInvoice.invoiceDate && (
+                <InfoRow
+                  label={tOrders("detail.invoice.invoiceDate")}
+                  value={format.dateTime(
+                    new Date(voidedInvoice.invoiceDate),
+                    "short",
+                  )}
+                />
+              )}
+              {voidedInvoice.voidedAt && (
+                <InfoRow
+                  label={tOrders("detail.voidedInvoices.voidedAt")}
+                  value={format.dateTime(
+                    new Date(voidedInvoice.voidedAt),
+                    "short",
+                  )}
+                />
+              )}
+              {(!!voidedInvoice.operatorName ||
+                voidedInvoice.operatorDeleted) && (
+                <InfoRow
+                  label={tOrders("detail.voidedInvoices.operator")}
+                  value={
+                    voidedInvoice.operatorName ?? tCommon("deletedAccount")
+                  }
+                />
+              )}
+              {!!voidedInvoice.reason && (
+                <InfoRow
+                  label={tOrders("detail.voidedInvoices.reason")}
+                  value={voidedInvoice.reason}
+                />
+              )}
+            </EntryStack>
+          ))}
+        </Section>
+      )}
+      {(refundsError || !!refunds?.length) && (
         <Section title={tOrders("detail.refunds.title")}>
-          {refunds.map((refund) => (
+          {refundsError && <ErrorAlert onRetry={() => mutateRefunds()} />}
+          {refunds?.map((refund) => (
             <EntryStack key={refund.id}>
               <EntryRowStack direction="row">
                 <Typography variant="body2">
@@ -553,9 +630,12 @@ const OrderDetailDialog = ({
           ))}
         </Section>
       )}
-      {!!notifications?.length && (
+      {(notificationsError || !!notifications?.length) && (
         <Section title={tOrders("detail.notifications.title")}>
-          {notifications.map((notification) => (
+          {notificationsError && (
+            <ErrorAlert onRetry={() => mutateNotifications()} />
+          )}
+          {notifications?.map((notification) => (
             <InfoRow
               key={notification.id}
               label={format.dateTime(new Date(notification.createdAt), "short")}

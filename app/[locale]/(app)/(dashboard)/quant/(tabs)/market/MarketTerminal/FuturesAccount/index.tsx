@@ -19,6 +19,7 @@ import IsolatedMarginDialog, {
 } from "./IsolatedMarginDialog";
 
 import DataGrid from "@/components/DataGrid";
+import DataGridErrorOverlay from "@/components/DataGridErrorOverlay";
 
 import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
 
@@ -112,12 +113,22 @@ const FuturesAccount = ({
   const symbolQuery = `?symbol=${market.symbol}`;
 
   const { data: account } = useSWR<QuantFuturesAccount>(url(""), fetcher);
-  const { data: positions, isLoading: positionsLoading } = useSWR<
-    QuantPosition[]
-  >(url("/positions"), fetcher, autosizeOnData);
-  const { data: openOrders, isLoading: openOrdersLoading } = useSWR<
-    QuantFuturesOrder[]
-  >(url(`/open-orders${symbolQuery}`), fetcher, autosizeOnData);
+  const {
+    data: positions,
+    error: positionsError,
+    isLoading: positionsLoading,
+    mutate: mutatePositions,
+  } = useSWR<QuantPosition[]>(url("/positions"), fetcher, autosizeOnData);
+  const {
+    data: openOrders,
+    error: openOrdersError,
+    isLoading: openOrdersLoading,
+    mutate: mutateOpenOrders,
+  } = useSWR<QuantFuturesOrder[]>(
+    url(`/open-orders${symbolQuery}`),
+    fetcher,
+    autosizeOnData,
+  );
   const ordersHistory = useAccountHistory<QuantFuturesOrder>(
     tab === "orders" ? url(`/orders${symbolQuery}`) : null,
     autosizeOnData.onSuccess,
@@ -130,18 +141,24 @@ const FuturesAccount = ({
     tab === "transfers" ? quantAccountUrl(credential.id, "transfers") : null,
     autosizeOnData.onSuccess,
   );
-  const history =
-    tab === "orders" ? ordersHistory : tab === "fills" ? fillsHistory : null;
-  const { data: positionHistory, isLoading: positionHistoryLoading } = useSWR<
-    QuantPositionHistory[]
-  >(
+  const positionHistory = useAccountHistory<QuantPositionHistory>(
     tab === "positionHistory" ? url("/position-history") : null,
-    fetcher,
-    autosizeOnData,
+    autosizeOnData.onSuccess,
   );
-  const { data: fundingFees, isLoading: fundingLoading } = useSWR<
-    QuantFundingFee[]
-  >(tab === "funding" ? url("/funding-fees") : null, fetcher, autosizeOnData);
+  const fundingHistory = useAccountHistory<QuantFundingFee>(
+    tab === "funding" ? url("/funding-fees") : null,
+    autosizeOnData.onSuccess,
+  );
+  const history =
+    tab === "orders"
+      ? ordersHistory
+      : tab === "fills"
+        ? fillsHistory
+        : tab === "positionHistory"
+          ? positionHistory
+          : tab === "funding"
+            ? fundingHistory
+            : null;
 
   const revalidate = () => mutate(isQuantAccountKey(credential.id));
 
@@ -742,17 +759,28 @@ const FuturesAccount = ({
   const grids = {
     fills: { ...fillsHistory.gridProps, columns: fillColumns },
     funding: {
+      ...fundingHistory.gridProps,
       columns: fundingColumns,
-      loading: fundingLoading,
-      rows: fundingFees?.map((fee) => ({
+      rows: fundingHistory.gridProps.rows.map((fee, index) => ({
         ...fee,
-        id: `${fee.symbol}:${fee.time}`,
+        id: `${fee.symbol}:${fee.time}:${index}`,
       })),
     },
     openOrders: {
       columns: openOrderColumns,
       loading: openOrdersLoading,
       rows: openOrders?.map((order) => ({ ...order, id: order.orderId })),
+      slots: {
+        ...DATA_GRID_PROPS.slots,
+        noRowsOverlay: DataGridErrorOverlay,
+      },
+      slotProps: {
+        ...DATA_GRID_PROPS.slotProps,
+        noRowsOverlay: {
+          error: openOrdersError,
+          onRetry: () => mutateOpenOrders(),
+        },
+      },
     },
     orders: {
       ...ordersHistory.gridProps,
@@ -763,9 +791,9 @@ const FuturesAccount = ({
       })),
     },
     positionHistory: {
+      ...positionHistory.gridProps,
       columns: positionHistoryColumns,
-      loading: positionHistoryLoading,
-      rows: positionHistory?.map((position) => ({
+      rows: positionHistory.gridProps.rows.map((position) => ({
         ...position,
         id: position.positionId,
       })),
@@ -777,6 +805,17 @@ const FuturesAccount = ({
         ...position,
         id: position.positionId,
       })),
+      slots: {
+        ...DATA_GRID_PROPS.slots,
+        noRowsOverlay: DataGridErrorOverlay,
+      },
+      slotProps: {
+        ...DATA_GRID_PROPS.slotProps,
+        noRowsOverlay: {
+          error: positionsError,
+          onRetry: () => mutatePositions(),
+        },
+      },
     },
     transfers: {
       ...transfersHistory.gridProps,
@@ -806,11 +845,11 @@ const FuturesAccount = ({
           variant="scrollable"
         >
           <Tab
-            label={`${tQuant("futures.positions")} (${positions?.length ?? 0})`}
+            label={`${tQuant("futures.positions")}${positions ? ` (${positions.length})` : ""}`}
             value="positions"
           />
           <Tab
-            label={`${tQuant("account.openOrders")} (${openOrders?.length ?? 0})`}
+            label={`${tQuant("account.openOrders")}${openOrders ? ` (${openOrders.length})` : ""}`}
             value="openOrders"
           />
           <Tab label={tQuant("account.orders")} value="orders" />

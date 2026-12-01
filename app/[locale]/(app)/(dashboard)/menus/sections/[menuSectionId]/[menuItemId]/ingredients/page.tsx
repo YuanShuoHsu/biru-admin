@@ -1,21 +1,20 @@
+// https://nextjs.org/docs/app/guides/streaming#status-codes
+
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 
-import MenuItemRecipe from ".";
+import BoundRecipe from "@/components/BoundRecipe";
 
 import ErrorAlert from "@/components/ErrorAlert";
 
 import { redirect } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 
-import { MAX_PAGE_SIZE } from "@/constants/pagination";
-
 import { isMissingResource, settle } from "@/utils/fetcher";
 import { getHref } from "@/utils/href";
-import { getIngredients, getRecipeByMenuItem } from "@/utils/inventory";
+import { getRecipeByMenuItem } from "@/utils/inventory";
 import {
   getAdminMenu,
   getAdminMenuItem,
@@ -42,7 +41,7 @@ export const generateMetadata = async ({
   return { title: tInventory("recipes.label") };
 };
 
-const MenuItemRecipeContent = async ({
+const MenuItemRecipePage = async ({
   params,
   searchParams,
 }: MenuItemRecipePageProps) => {
@@ -66,6 +65,7 @@ const MenuItemRecipeContent = async ({
   if (isMissingResource(menuError) || isMissingResource(menuItemError))
     notFound();
   if (menuError || menuItemError) return <ErrorAlert />;
+  if (menuItem.menuSectionId !== menuSectionId) notFound();
 
   const selectedOrganization = await getAdminOrganization(
     menu.organizationId,
@@ -84,24 +84,11 @@ const MenuItemRecipeContent = async ({
       locale,
     });
 
-  const [
-    memberRole,
-    { data: ingredientOptions, error: ingredientsError },
-    { data: recipe, error: recipeError },
-  ] = await Promise.all([
+  const [memberRole, { data: recipe, error: recipeError }] = await Promise.all([
     getMemberRole(selectedOrganization.id),
-    settle(
-      menuItem.recipe
-        ? Promise.resolve({ ingredients: [], total: 0 })
-        : getIngredients(
-            selectedOrganization.slug,
-            { pageSize: MAX_PAGE_SIZE },
-            fetchOptions,
-          ),
-    ),
     settle(getRecipeByMenuItem(menuItemId, fetchOptions)),
   ]);
-  if (ingredientsError || recipeError) return <ErrorAlert />;
+  if (recipeError) return <ErrorAlert />;
 
   if (menuItem.recipe && !recipe) notFound();
 
@@ -119,23 +106,16 @@ const MenuItemRecipeContent = async ({
   });
 
   return (
-    <MenuItemRecipe
+    <BoundRecipe
       canCreate={canCreate}
       canViewAuditLog={canViewAuditLog}
       canViewPurchasing={canViewPurchasing}
       canWrite={canWrite}
-      ingredients={ingredientOptions.ingredients}
       menuItem={menuItem}
       organization={selectedOrganization}
       recipe={recipe}
     />
   );
 };
-
-const MenuItemRecipePage = (props: MenuItemRecipePageProps) => (
-  <Suspense fallback={<MenuItemRecipe loading />}>
-    <MenuItemRecipeContent {...props} />
-  </Suspense>
-);
 
 export default MenuItemRecipePage;

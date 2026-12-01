@@ -4,7 +4,10 @@ import {
   useActiveMemberRole,
   useDefaultOrganizationSlug,
 } from "@/hooks/organizations";
-import { useAttendanceReviewCounts } from "@/hooks/useAttendanceReviewCounts";
+import {
+  sumReviewCountBadges,
+  useAttendanceReviewCounts,
+} from "@/hooks/useAttendanceReviewCounts";
 import { useAuthNavItems } from "@/hooks/useAuth";
 import { useRoutes } from "@/hooks/useRoutes";
 import { useSession } from "@/hooks/useSession";
@@ -24,7 +27,8 @@ export const useNavChildren = (): Record<string, NavItem[]> => {
 
   const accountChildren = useAccountNavItems();
   const authChildren = useAuthNavItems();
-  const reviewCounts = useAttendanceReviewCounts(useDefaultOrganizationSlug());
+  const { data: defaultOrganizationSlug = "" } = useDefaultOrganizationSlug();
+  const reviewCounts = useAttendanceReviewCounts(defaultOrganizationSlug);
 
   const attendanceGroups = attendanceNavGroups(memberRole);
 
@@ -42,18 +46,24 @@ export const useNavChildren = (): Record<string, NavItem[]> => {
               ? attendancePage(children[0])
               : {
                   ...navItem(path),
-                  badge: children.reduce(
-                    (sum, child) => sum + (reviewCounts[child] ?? 0),
-                    0,
+                  badge: sumReviewCountBadges(
+                    children.map((child) => reviewCounts[child]),
                   ),
                   children: children.map(attendancePage),
                 },
           ),
     "/auth": session ? accountChildren : authChildren,
+    "/checklists": [
+      navItem("/checklists/today"),
+      navItem("/checklists/history"),
+      ...(hasRolePermission(memberRole, { organization: ["update"] })
+        ? [navItem("/checklists/templates")]
+        : []),
+    ],
     "/company": [navItem("/company/terms"), navItem("/company/privacy")],
     "/inventory": [
       ...(hasRolePermission(memberRole, { inventory: ["read"] })
-        ? [navItem("/inventory/ingredients")]
+        ? [navItem("/inventory/ingredients"), navItem("/inventory/recipes")]
         : []),
       ...(hasRolePermission(memberRole, { purchasing: ["read"] })
         ? [navItem("/inventory/suppliers")]
@@ -61,6 +71,7 @@ export const useNavChildren = (): Record<string, NavItem[]> => {
     ],
     "/menus": [navItem("/menus/sections"), navItem("/menus/modifier-groups")],
     "/orders": [navItem("/orders/board"), navItem("/orders/list")],
+    "/points": [navItem("/points/settings"), navItem("/points/reports")],
     "/quant": [
       navItem("/quant/market"),
       navItem("/quant/bots"),

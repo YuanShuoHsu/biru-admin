@@ -7,41 +7,69 @@
           "label": "食材の一括削除をキャンセル"
         },
         "submit": {
-          "confirm": "以下の <bold>{count} 件の食材</bold>を削除しますか？",
-          "error": "食材の一括削除に失敗しました",
+          "confirm": "以下の <bold>{count} 件の食材</bold>を削除しますか？30 日以内であれば「最近削除した項目」から復元できます。",
           "label": "選択した食材を削除（{count}）",
           "success": "食材 {count} 件を削除しました"
         },
         "title": "食材を一括削除"
       },
       "createIngredient": {
-        "error": "食材の追加に失敗しました",
         "success": "食材 {name} を追加しました",
         "title": "食材を追加"
       },
       "deleteIngredient": {
-        "confirm": "<bold>{name}</bold> を削除しますか？この操作は取り消せません。",
-        "error": "食材の削除に失敗しました",
+        "confirm": "<bold>{name}</bold> を削除しますか？30 日以内であれば「最近削除した項目」から復元できます。",
         "success": "食材 {name} を削除しました",
         "title": "食材を削除"
       },
       "label": "操作",
+      "makeBatch": {
+        "quantity": {
+          "helperText": "このバッチで実際にできた総量を入力してください。材料はレシピの分量に応じて差し引かれます",
+          "label": "実際の出来高",
+          "placeholder": "実際の出来高を入力してください"
+        },
+        "shortfall": "材料の在庫が不足しています：{names}。先に仕入れまたは棚卸を行ってください",
+        "success": "{name} を1バッチ仕込みました",
+        "title": "1バッチ仕込む"
+      },
+      "recordProductWaste": {
+        "menuItemId": {
+          "label": "商品",
+          "placeholder": "商品を選択してください"
+        },
+        "modifierIds": {
+          "label": "カスタマイズ",
+          "placeholder": "カスタマイズを選択してください"
+        },
+        "servings": {
+          "label": "廃棄数",
+          "placeholder": "廃棄数を入力してください"
+        },
+        "shortfall": "廃棄量が帳簿上の在庫を超えています：{names}。先に棚卸ししてください",
+        "success": "{name} の廃棄を記録しました",
+        "title": "商品の廃棄を記録"
+      },
+      "recordWaste": {
+        "quantity": {
+          "label": "廃棄量",
+          "placeholder": "廃棄量を入力してください"
+        },
+        "success": "{name} の廃棄を記録しました",
+        "title": "廃棄を記録"
+      },
       "reorderIngredient": {
         "cancel": {
-          "confirm": "<bold>食材</bold>の並び替えをキャンセルしますか？保存していない変更は失われます。",
           "label": "食材の並び替えをキャンセル"
         },
-        "confirm": "<bold>食材</bold>を並び替えますか？",
         "save": {
           "confirm": "<bold>食材</bold>の並び順を保存しますか？",
-          "error": "並び順の保存に失敗しました",
           "label": "食材の並び順を保存",
           "success": "並び順を保存しました"
         },
         "title": "食材を並び替え"
       },
       "updateIngredient": {
-        "error": "食材の更新に失敗しました",
         "success": "食材 {name} を更新しました",
         "title": "食材を編集"
       },
@@ -74,6 +102,7 @@
     },
     "label": "食材",
     "lowStock": "在庫僅少",
+    "lowStockReached": "{names} が在庫僅少のしきい値を下回りました",
     "lowStockThreshold": {
       "label": "在庫僅少のしきい値",
       "placeholder": "在庫僅少のしきい値を入力してください"
@@ -87,10 +116,17 @@
       "placeholder": "備考を入力してください"
     },
     "outOfStock": "在庫切れ",
+    "oversoldReached": "{names} の在庫が不足していますが、支払い済みの注文は成立します。実際の在庫を確認してください。",
     "packageRequired": "先に内容量と単位を入力してください",
     "price": {
       "label": "価格",
       "placeholder": "価格を入力してください"
+    },
+    "recipeId": {
+      "chip": "自家製",
+      "helperText": "選択するとレシピの材料原価と出来高から単位原価を算出するため、価格・内容量・仕入先は不要です",
+      "label": "元のレシピ",
+      "placeholder": "元のレシピを選択してください"
     },
     "supplierId": {
       "label": "仕入先",
@@ -100,8 +136,17 @@
       "label": "在庫変動の備考",
       "placeholder": "在庫変動の備考を入力してください"
     },
+    "unitCode": {
+      "label": "計量単位",
+      "placeholder": "計量単位を選択してください"
+    },
     "unitPrice": {
       "label": "単位原価"
+    },
+    "unlimitedStock": {
+      "helperText": "チェックすると在庫を引かず、在庫不足で売り切れにもなりません。原価は計算されます。",
+      "label": "在庫制限なし",
+      "recountHint": "在庫制限なしの間は在庫を引いていません。棚卸しし直してください。"
     },
     "url": {
       "label": "商品リンク",
@@ -112,10 +157,20 @@
   "recipes": {
     "actions": {
       "createRecipe": {
-        "error": "レシピの追加に失敗しました"
+        "success": "レシピを追加しました",
+        "title": "レシピを追加"
       },
+      "deleteRecipe": {
+        "confirm": "<bold>{name}</bold> を削除しますか？30 日以内であれば「最近削除した項目」から復元できます。",
+        "success": "レシピを削除しました",
+        "title": "レシピを削除"
+      },
+      "editRecipe": {
+        "success": "レシピを更新しました",
+        "title": "レシピを編集"
+      },
+      "label": "操作",
       "updateRecipe": {
-        "error": "出来上がり分量の更新に失敗しました",
         "success": "出来上がり分量を更新しました",
         "title": "出来上がり分量を編集"
       },
@@ -140,41 +195,34 @@
             "label": "材料の一括削除をキャンセル"
           },
           "submit": {
-            "confirm": "以下の <bold>{count} 件の材料</bold>を削除しますか？",
-            "error": "材料の一括削除に失敗しました",
+            "confirm": "以下の <bold>{count} 件の材料</bold>を削除しますか？30 日以内であれば「最近削除した項目」から復元できます。",
             "label": "選択した材料を削除（{count}）",
             "success": "材料 {count} 件を削除しました"
           },
           "title": "材料を一括削除"
         },
         "createRecipeIngredient": {
-          "error": "材料の追加に失敗しました",
           "success": "材料を追加しました",
           "title": "材料を追加"
         },
         "deleteRecipeIngredient": {
-          "confirm": "<bold>{name}</bold> を削除しますか？この操作は取り消せません。",
-          "error": "材料の削除に失敗しました",
+          "confirm": "<bold>{name}</bold> を削除しますか？30 日以内であれば「最近削除した項目」から復元できます。",
           "success": "材料を削除しました",
           "title": "材料を削除"
         },
         "label": "操作",
         "reorderRecipeIngredient": {
           "cancel": {
-            "confirm": "<bold>材料</bold>の並び替えをキャンセルしますか？保存していない変更は失われます。",
             "label": "材料の並び替えをキャンセル"
           },
-          "confirm": "<bold>材料</bold>を並び替えますか？",
           "save": {
             "confirm": "<bold>材料</bold>の並び順を保存しますか？",
-            "error": "並び順の保存に失敗しました",
             "label": "材料の並び順を保存",
             "success": "並び順を保存しました"
           },
           "title": "材料を並び替え"
         },
         "updateRecipeIngredient": {
-          "error": "材料の更新に失敗しました",
           "success": "材料を更新しました",
           "title": "材料を編集"
         }
@@ -199,10 +247,23 @@
     "margin": {
       "label": "粗利率"
     },
+    "name": {
+      "label": "レシピ名",
+      "placeholder": "レシピ名を入力してください"
+    },
     "recipeYield": {
       "label": "出来上がり分量",
       "placeholder": "出来上がり分量を入力してください",
       "unit": "人分"
+    },
+    "recipeYieldQuantity": {
+      "helperText": "自家製食材の元レシピにする場合は、出来高と出来高の単位を一緒に入力してください",
+      "label": "出来高",
+      "placeholder": "出来高を入力してください"
+    },
+    "recipeYieldUnitCode": {
+      "label": "出来高の単位",
+      "placeholder": "出来高の単位を選択してください"
     }
   },
   "reorder": "並び替え",
@@ -213,27 +274,23 @@
           "label": "仕入先の一括削除をキャンセル"
         },
         "submit": {
-          "confirm": "以下の <bold>{count} 件の仕入先</bold>を削除しますか？",
-          "error": "仕入先の一括削除に失敗しました",
+          "confirm": "以下の <bold>{count} 件の仕入先</bold>を削除しますか？30 日以内であれば「最近削除した項目」から復元できます。",
           "label": "選択した仕入先を削除（{count}）",
           "success": "仕入先 {count} 件を削除しました"
         },
         "title": "仕入先を一括削除"
       },
       "createSupplier": {
-        "error": "仕入先の追加に失敗しました",
         "success": "仕入先を追加しました",
         "title": "仕入先を追加"
       },
       "deleteSupplier": {
-        "confirm": "<bold>{name}</bold> を削除しますか？この操作は取り消せません。",
-        "error": "仕入先の削除に失敗しました",
+        "confirm": "<bold>{name}</bold> を削除しますか？30 日以内であれば「最近削除した項目」から復元できます。",
         "success": "仕入先を削除しました",
         "title": "仕入先を削除"
       },
       "label": "操作",
       "updateSupplier": {
-        "error": "仕入先の更新に失敗しました",
         "success": "仕入先を更新しました",
         "title": "仕入先を編集"
       }
@@ -254,6 +311,13 @@
     "telephone": {
       "label": "電話番号",
       "placeholder": "電話番号を入力してください"
+    },
+    "uniformInvoice": {
+      "column": "統一発票",
+      "hint": "チェックすると、この仕入先の食材は 5% の仕入税額を控除した税抜価格で原価計算します。",
+      "label": "店宛てに統一発票を発行",
+      "no": "なし",
+      "yes": "あり"
     },
     "url": {
       "label": "ウェブサイト",
@@ -280,11 +344,25 @@
       "options": {
         "count": "棚卸",
         "consume": "注文消費",
-        "restore": "返品戻し"
+        "restore": "返品戻し",
+        "batch": "仕込み",
+        "waste": "廃棄",
+        "receive": "入荷"
       }
     },
     "unitCost": {
       "label": "単位原価"
+    },
+    "wasteReason": {
+      "label": "廃棄理由",
+      "options": {
+        "expired": "期限切れ",
+        "spilled": "こぼした",
+        "madeWrong": "作り間違い",
+        "damaged": "破損",
+        "other": "その他"
+      },
+      "placeholder": "廃棄理由を選択してください"
     }
   },
   "units": {

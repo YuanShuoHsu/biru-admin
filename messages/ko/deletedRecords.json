@@ -1,12 +1,10 @@
 {
   "batchRestore": {
     "cancel": {
-      "confirm": "<bold>데이터</bold> 일괄 복원를 취소하시겠습니까? 선택한 항목이 해제됩니다.",
       "label": "데이터 일괄 복원 취소"
     },
-    "confirm": "<bold>데이터</bold>을(를) 일괄 복원하시겠습니까?",
     "submit": {
-      "confirm": "선택한 <bold>{count}개의 데이터</bold>을(를) 복원하시겠습니까? 함께 삭제된 관련 데이터도 복원됩니다.",
+      "confirm": "선택한 <bold>{count}개의 데이터</bold>를 복원하시겠습니까? 함께 삭제된 관련 데이터도 복원됩니다.",
       "label": "선택한 데이터 복원 ({count})",
       "success": "데이터 {count}개를 복원했습니다"
     },
@@ -26,6 +24,9 @@
   "restore": {
     "closed": "매장이 폐점 중이라 이 데이터는 복원할 수 없습니다",
     "confirm": "<bold>{name}</bold>을(를) 복원하시겠습니까? {count, plural, =0 {} other {함께 삭제된 관련 데이터 #건도 복원됩니다.}}",
+    "forbidden": "이 데이터를 복원할 권한이 없습니다",
+    "ownerOnly": "소유자 멤버나 초대는 소유자만 복원할 수 있습니다",
+    "revokedPlatformAdmin": "플랫폼 관리자로 참여한 멤버이며 현재는 관리자가 아니므로 복원할 수 없습니다",
     "success": "{name}을(를) 복원했습니다",
     "title": "복원"
   },
@@ -38,6 +39,13 @@
     "attendance_parental_child": "자녀 정보",
     "attendance_shift_type": "근무 유형",
     "banner": "배너",
+    "cash_device": "현금 기기",
+    "catalog_item": "카탈로그 항목",
+    "catalog_item_add_on": "카탈로그 추가 옵션",
+    "catalog_item_modifier_group": "카탈로그 항목 옵션 그룹",
+    "catalog_modifier": "카탈로그 옵션",
+    "catalog_modifier_group": "카탈로그 옵션 그룹",
+    "catalog_section": "카탈로그 섹션",
     "coupon": "쿠폰",
     "ingredient": "식자재",
     "invitation": "멤버 초대",
@@ -49,10 +57,12 @@
     "modifier": "옵션",
     "modifier_group": "옵션 그룹",
     "offer": "항목 가격",
+    "operating_cost": "고정비",
     "organization": "매장",
     "payroll_earning_type": "급여 가산 항목",
     "recipe": "레시피",
     "recipe_ingredient": "레시피 식자재",
+    "store_photo": "매장 사진",
     "supplier": "공급업체",
     "team": "팀",
     "team_member": "팀 멤버",

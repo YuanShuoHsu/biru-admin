@@ -36,10 +36,8 @@
     "actions": {
       "batchRevokeDeferral": {
         "cancel": {
-          "confirm": "確定要取消<bold>遞延協議</bold>批次撤銷嗎？已勾選的項目將會清除。",
           "label": "取消批次撤銷遞延協議"
         },
-        "confirm": "確定要進行<bold>遞延協議</bold>批次撤銷嗎？",
         "submit": {
           "confirm": "確定要撤銷所選的 <bold>{count} 筆遞延協議</bold>嗎？",
           "label": "撤銷所選遞延協議（{count}）",
@@ -247,6 +245,7 @@
   "graceMinutes": {
     "label": "遲到早退寬限（分鐘）"
   },
+  "jobTitle": "職位",
   "laborInsuranceUnitCode": {
     "label": "勞保投保單位保險證號",
     "none": "未設定（僅計算本店人數）"
@@ -362,7 +361,7 @@
           "label": "取消批次刪除假別"
         },
         "submit": {
-          "confirm": "確定要刪除以下 <bold>{count} 筆假別</bold>嗎？尚未使用的假別額度將一併刪除，且無法復原。",
+          "confirm": "確定要刪除以下 <bold>{count} 筆假別</bold>嗎？尚未使用的假別額度將一併刪除，30 天內可在「最近刪除」還原。",
           "label": "刪除所選假別（{count}）",
           "success": "已刪除 {count} 筆假別"
         },
@@ -373,7 +372,7 @@
         "title": "新增假別"
       },
       "delete": {
-        "confirm": "確定要刪除 <bold>{name}</bold> 嗎？尚未使用的假別額度將一併刪除，且無法復原。",
+        "confirm": "確定要刪除 <bold>{name}</bold> 嗎？尚未使用的假別額度將一併刪除，30 天內可在「最近刪除」還原。",
         "success": "已刪除假別 {name}",
         "title": "刪除假別"
       },
@@ -829,10 +828,8 @@
     "actions": {
       "batchRevoke": {
         "cancel": {
-          "confirm": "確定要取消<bold>補假日</bold>批次撤銷嗎？已勾選的項目將會清除。",
           "label": "取消批次撤銷補假日"
         },
-        "confirm": "確定要進行<bold>補假日</bold>批次撤銷嗎？",
         "submit": {
           "confirm": "確定要撤銷所選的 <bold>{count} 筆補假日</bold>嗎？",
           "label": "撤銷所選補假日（{count}）",
@@ -898,6 +895,7 @@
   "notProvided": "未填",
   "earningCategory": {
     "label": "類別",
+    "typeOption": "{name}（{category}）",
     "options": {
       "wage": "經常性工資",
       "bonus": "非經常性獎金"

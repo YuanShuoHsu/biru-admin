@@ -1,79 +1,50 @@
-import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+// https://nextjs.org/docs/app/guides/streaming#status-codes
+
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
-
-import RecipeIngredients from ".";
 
 import ErrorAlert from "@/components/ErrorAlert";
+import RecipeIngredientsPage, {
+  generateRecipeIngredientsMetadata,
+  type RecipeIngredientsSearchParams,
+} from "@/components/RecipeIngredientsPage";
 
-import { redirect } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 
-import { MAX_PAGE_SIZE } from "@/constants/pagination";
-
-import {
-  filterOperatorValues,
-  recipeIngredientFilterFieldValues,
-  recipeIngredientSortFieldValues,
-} from "@/types/api";
-
-import { resolveGridSearchParams } from "@/utils/dataGrid";
 import { isMissingResource, settle } from "@/utils/fetcher";
-import {
-  getIngredients,
-  getRecipeByMenuItem,
-  getRecipeIngredients,
-} from "@/utils/inventory";
+import { getRecipeByMenuItem } from "@/utils/inventory";
 import {
   getAdminMenu,
   getAdminMenuItem,
   getAdminMenuSection,
 } from "@/utils/menus";
-import { hasRolePermission } from "@/utils/organizations";
 import { getAdminOrganization, getMemberRole } from "@/utils/session";
 
-interface RecipeIngredientsPageProps {
+interface MenuItemRecipeIngredientsPageProps {
   params: Promise<{
     locale: Locale;
     menuSectionId: string;
     menuItemId: string;
     recipeId: string;
   }>;
-  searchParams: Promise<{
-    filterField?: string;
-    filterOperator?: string;
-    filterValue?: string;
-    organization?: string;
-    page?: string;
-    pageSize?: string;
-    quickFilterValue?: string;
-    sortBy?: string;
-    sortDirection?: string;
-  }>;
+  searchParams: Promise<RecipeIngredientsSearchParams>;
 }
 
-export const generateMetadata = async ({
-  params,
-}: RecipeIngredientsPageProps): Promise<Metadata> => {
-  const { locale } = await params;
-  const tInventory = await getTranslations({ locale, namespace: "inventory" });
+export const generateMetadata = generateRecipeIngredientsMetadata;
 
-  return { title: tInventory("recipes.ingredients.label") };
-};
-
-const RecipeIngredientsContent = async ({
+const MenuItemRecipeIngredientsPage = async ({
   params,
   searchParams,
-}: RecipeIngredientsPageProps) => {
+}: MenuItemRecipeIngredientsPageProps) => {
   const [
     cookieStore,
     { locale, menuSectionId, menuItemId, recipeId },
     rawSearchParams,
   ] = await Promise.all([cookies(), params, searchParams]);
 
-  const fetchOptions = { headers: { cookie: cookieStore.toString() } };
+  const fetchOptions = {
+    headers: { "Accept-Language": locale, cookie: cookieStore.toString() },
+  };
   const { data: section, error: sectionError } = await settle(
     getAdminMenuSection(menuSectionId, fetchOptions),
   );
@@ -90,6 +61,7 @@ const RecipeIngredientsContent = async ({
   if (isMissingResource(menuError) || isMissingResource(menuItemError))
     notFound();
   if (menuError || menuItemError) return <ErrorAlert />;
+  if (menuItem.menuSectionId !== menuSectionId) notFound();
 
   const selectedOrganization = await getAdminOrganization(
     menu.organizationId,
@@ -97,109 +69,25 @@ const RecipeIngredientsContent = async ({
   );
   if (!selectedOrganization) notFound();
 
-  const [
-    memberRole,
-    { data: ingredientOptions, error: ingredientsError },
-    { data: recipe, error: recipeError },
-  ] = await Promise.all([
+  const [, { data: recipe, error: recipeError }] = await Promise.all([
     getMemberRole(selectedOrganization.id),
-    settle(
-      getIngredients(
-        selectedOrganization.slug,
-        { pageSize: MAX_PAGE_SIZE },
-        fetchOptions,
-      ),
-    ),
     settle(getRecipeByMenuItem(menuItemId, fetchOptions)),
   ]);
-  if (ingredientsError || recipeError) return <ErrorAlert />;
+  if (recipeError) return <ErrorAlert />;
 
   if (recipe?.id !== recipeId) notFound();
 
-  const {
-    filterField,
-    filterOperator,
-    filterValue,
-    page,
-    pageSize,
-    quickFilterValue,
-    redirectParams,
-    sortBy,
-    sortDirection,
-  } = resolveGridSearchParams({
-    searchParams: rawSearchParams,
-    sortFields: recipeIngredientSortFieldValues,
-    filterFields: recipeIngredientFilterFieldValues,
-    filterOperators: filterOperatorValues,
-    organizationSlug: selectedOrganization.slug,
-  });
-
-  if (redirectParams)
-    redirect({
-      href: `/menus/sections/${menuSectionId}/${menuItemId}/ingredients/${recipeId}?${redirectParams.toString()}`,
-      locale,
-    });
-
-  const { data: materials, error: materialsError } = await settle(
-    getRecipeIngredients(
-      recipe.id,
-      {
-        page,
-        pageSize,
-        filterField,
-        filterOperator,
-        filterValue,
-        quickFilterValue,
-        sortBy,
-        sortDirection,
-      },
-      fetchOptions,
-    ),
-  );
-  if (materialsError) return <ErrorAlert />;
-
-  const { materials: rows, total: rowCount } = materials;
-
-  const canCreate = hasRolePermission(memberRole, {
-    inventory: ["create"],
-  });
-  const canDelete = hasRolePermission(memberRole, {
-    inventory: ["delete"],
-  });
-  const canViewPurchasing = hasRolePermission(memberRole, {
-    purchasing: ["read"],
-  });
-  const canWrite = hasRolePermission(memberRole, {
-    inventory: ["update"],
-  });
-
   return (
-    <RecipeIngredients
-      canCreate={canCreate}
-      canDelete={canDelete}
-      canViewPurchasing={canViewPurchasing}
-      canWrite={canWrite}
-      filterField={filterField}
-      filterOperator={filterOperator}
-      filterValue={filterValue}
-      ingredients={ingredientOptions.ingredients}
-      menuItem={menuItem}
-      page={page}
-      pageSize={pageSize}
-      quickFilterValue={quickFilterValue}
+    <RecipeIngredientsPage
+      fetchOptions={fetchOptions}
+      href={`/menus/sections/${menuSectionId}/${menuItemId}/ingredients/${recipeId}`}
+      locale={locale}
+      organization={selectedOrganization}
+      priceCurrency={menuItem.offer?.priceCurrency}
       recipe={recipe}
-      rowCount={rowCount}
-      rows={rows}
-      sortBy={sortBy}
-      sortDirection={sortDirection}
+      searchParams={rawSearchParams}
     />
   );
 };
 
-const RecipeIngredientsPage = (props: RecipeIngredientsPageProps) => (
-  <Suspense fallback={<RecipeIngredients loading />}>
-    <RecipeIngredientsContent {...props} />
-  </Suspense>
-);
-
-export default RecipeIngredientsPage;
+export default MenuItemRecipeIngredientsPage;

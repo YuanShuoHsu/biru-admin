@@ -1,0 +1,27 @@
+{
+  "accountingValuePerPoint": {
+    "empty": "未设置",
+    "hint": "仅用于对账，不影响会员累点与兑换",
+    "label": "每点会计价值",
+    "placeholder": "请输入每点会计价值",
+    "value": "{value, number}"
+  },
+  "amountPerPoint": {
+    "empty": "未启用",
+    "hint": "全品牌通用；清空即停用点数",
+    "label": "累积 1 点所需消费金额",
+    "placeholder": "请输入累积 1 点所需消费金额",
+    "value": "{value, number}"
+  },
+  "label": "点数设置",
+  "pointsEnabledAt": {
+    "empty": "未启用",
+    "label": "点数启用时间"
+  },
+  "update": {
+    "disableWarning": "保存后，全品牌门店付款的订单都不再累积点数；之后重新启用时，停用期间付款的订单也不会补发点数。",
+    "disabled": "已停用点数",
+    "success": "已更新点数设置",
+    "title": "编辑点数设置"
+  }
+}

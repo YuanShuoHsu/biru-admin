@@ -8,7 +8,7 @@ import { useSWRConfig } from "swr";
 import { useOrganization } from "@/hooks/organizations";
 import { useSocketConnection } from "@/hooks/useSocketConnection";
 
-import { menuSocket } from "@/app/socket";
+import { emitMenuWithAck, menuSocket } from "@/app/socket";
 
 import RouteTabs from "@/components/RouteTabs";
 
@@ -24,27 +24,32 @@ const OrdersTabsLayout = ({ children }: { children: React.ReactNode }) => {
   useEffect(() => {
     if (!isConnected || !organization) return;
 
-    menuSocket
-      .timeout(5000)
-      .emitWithAck("joinOrdersBoard", { organizationId: organization.id })
-      .catch((error) =>
-        enqueueSnackbar(getErrorMessage(error), { variant: "error" }),
-      );
-
     const ordersUrl = `/api/organizations/${organization.slug}/orders`;
 
     const handleUpdate = () =>
       mutate(
         (key) =>
           key === `${ordersUrl}/board/admin` ||
+          (typeof key === "string" && key.startsWith(`${ordersUrl}/kitchen`)) ||
+          key === `/api/organizations/${organization.slug}/ecpay/attention` ||
+          key ===
+            `/api/organizations/${organization.slug}/special-hours/affected` ||
           (Array.isArray(key) && key[0] === ordersUrl),
+      );
+
+    emitMenuWithAck("joinOrdersBoard", {
+      organizationId: organization.id,
+    })
+      .then(handleUpdate)
+      .catch((error) =>
+        enqueueSnackbar(getErrorMessage(error), { variant: "error" }),
       );
 
     menuSocket.on("orderUpdated", handleUpdate);
 
     return () => {
       menuSocket.off("orderUpdated", handleUpdate);
-      menuSocket.volatile.emit("leaveOrdersBoard", {
+      menuSocket.emit("leaveOrdersBoard", {
         organizationId: organization.id,
       });
     };
@@ -54,7 +59,11 @@ const OrdersTabsLayout = ({ children }: { children: React.ReactNode }) => {
     <>
       <RouteTabs
         ariaLabel="orders tabs"
-        tabs={[{ path: "/orders/board" }, { path: "/orders/list" }]}
+        tabs={[
+          { path: "/orders/board" },
+          { path: "/orders/kitchen" },
+          { path: "/orders/list" },
+        ]}
       />
       {children}
     </>

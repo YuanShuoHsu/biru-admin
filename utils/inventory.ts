@@ -5,16 +5,21 @@ import { fetcher } from "./fetcher";
 import type {
   Ingredient,
   IngredientFilterField,
+  IngredientListResponse,
   IngredientSortField,
-  InventoryTransaction,
   InventoryTransactionFilterField,
+  InventoryTransactionListResponse,
   InventoryTransactionSortField,
   MenuItemRecipeDetail,
-  RecipeIngredient,
+  Recipe,
+  RecipeFilterField,
   RecipeIngredientFilterField,
+  RecipeIngredientListResponse,
   RecipeIngredientSortField,
-  Supplier,
+  RecipeListResponse,
+  RecipeSortField,
   SupplierFilterField,
+  SupplierListResponse,
   SupplierSortField,
 } from "@/types/inventory";
 
@@ -31,7 +36,7 @@ export const getIngredients = cache(
 
     if (lowStock) params.set("lowStock", "true");
 
-    const result = await fetcher<{ data: Ingredient[]; total: number }>(
+    const result = await fetcher<IngredientListResponse>(
       `/api/organizations/${organizationSlug}/ingredients?${params}`,
       init,
     );
@@ -58,10 +63,7 @@ export const getInventoryTransactions = cache(
     > = {},
     init?: RequestInit,
   ) => {
-    const result = await fetcher<{
-      data: InventoryTransaction[];
-      total: number;
-    }>(
+    const result = await fetcher<InventoryTransactionListResponse>(
       `/api/ingredients/${ingredientId}/inventory-transactions?${getGridSearchParams(query).toString()}`,
       init,
     );
@@ -79,7 +81,7 @@ export const getSuppliers = cache(
     query: GridQuery<SupplierFilterField, SupplierSortField> = {},
     init?: RequestInit,
   ) => {
-    const result = await fetcher<{ data: Supplier[]; total: number }>(
+    const result = await fetcher<SupplierListResponse>(
       `/api/organizations/${organizationSlug}/suppliers?${getGridSearchParams(query).toString()}`,
       init,
     );
@@ -100,10 +102,7 @@ export const getRecipeIngredients = cache(
     > = {},
     init?: RequestInit,
   ) => {
-    const result = await fetcher<{
-      data: RecipeIngredient[];
-      total: number;
-    }>(
+    const result = await fetcher<RecipeIngredientListResponse>(
       `/api/recipes/${recipeId}/recipe-ingredients?${getGridSearchParams(query).toString()}`,
       init,
     );
@@ -124,4 +123,41 @@ export const getRecipeByMenuItem = cache(
 
     return recipe;
   },
+);
+
+export const getRecipeByModifier = cache(
+  async (modifierId: string, init?: RequestInit) => {
+    const { recipe } = await fetcher<MenuItemRecipeDetail>(
+      `/api/modifiers/${modifierId}/recipe`,
+      init,
+    );
+
+    return recipe;
+  },
+);
+
+export const getRecipes = cache(
+  async (
+    organizationSlug: string,
+    query: GridQuery<RecipeFilterField, RecipeSortField> = {},
+    init?: RequestInit,
+  ) => {
+    const params = getGridSearchParams(query);
+
+    params.set("hasMenuItem", "false");
+
+    const result = await fetcher<RecipeListResponse>(
+      `/api/organizations/${organizationSlug}/recipes?${params}`,
+      init,
+    );
+
+    return {
+      recipes: Array.isArray(result.data) ? result.data : [],
+      total: result.total || 0,
+    };
+  },
+);
+
+export const getRecipe = cache(async (recipeId: string, init?: RequestInit) =>
+  fetcher<Recipe>(`/api/recipes/${recipeId}`, init),
 );

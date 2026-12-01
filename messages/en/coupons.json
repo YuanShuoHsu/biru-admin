@@ -5,21 +5,18 @@
         "label": "Cancel Batch Delete Coupons"
       },
       "submit": {
-        "confirm": "Are you sure you want to delete the following <bold>{count} coupons</bold>?",
-        "error": "Failed to batch delete coupons",
+        "confirm": "Are you sure you want to delete the following <bold>{count, plural, one {# coupon} other {# coupons}}</bold>? You can restore them from Recently deleted within 30 days.",
         "label": "Delete Selected Coupons ({count})",
-        "success": "Deleted {count} coupons"
+        "success": "Deleted {count, plural, one {# coupon} other {# coupons}}"
       },
       "title": "Batch Delete Coupons"
     },
     "createCoupon": {
-      "error": "Failed to create coupon",
       "success": "Coupon {code} created",
       "title": "Create coupon"
     },
     "deleteCoupon": {
-      "confirm": "Are you sure you want to delete coupon <bold>{code}</bold>? This action cannot be undone.",
-      "error": "Failed to delete coupon",
+      "confirm": "Are you sure you want to delete coupon <bold>{code}</bold>? You can restore it from Recently deleted within 30 days.",
       "success": "Coupon {code} deleted",
       "title": "Delete coupon"
     },
@@ -35,7 +32,6 @@
     },
     "label": "Actions",
     "updateCoupon": {
-      "error": "Failed to update coupon",
       "success": "Coupon {code} updated",
       "title": "Edit coupon"
     }
@@ -48,6 +44,7 @@
   },
   "code": {
     "label": "Code",
+    "maxLength": "Code cannot exceed 64 characters.",
     "placeholder": "Please enter your coupon code",
     "required": "Code is required"
   },
@@ -164,6 +161,5 @@
   },
   "validUntil": {
     "label": "Valid until"
-  },
-  "validity": "Validity"
+  }
 }

@@ -1,3 +1,5 @@
+// https://nextjs.org/docs/app/guides/streaming#status-codes
+
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { cookies } from "next/headers";
@@ -11,11 +13,13 @@ import ErrorAlert from "@/components/ErrorAlert";
 import { redirect } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 
-import { STORE_LAYOUT_ORGANIZATION_SLUG } from "@/constants/storeLayout";
+import type { Organization } from "@/types/organizations";
+import type { StoreLayoutData } from "@/types/storeLayout";
 
-import { settle } from "@/utils/fetcher";
+import { type FetchResult, settle } from "@/utils/fetcher";
 import { getAdminOrderBoard } from "@/utils/orders";
 import { getResolvedAdminOrganization, getSession } from "@/utils/session";
+import { getStoreLayout } from "@/utils/storeLayout";
 
 interface StoreLayoutPageProps {
   params: Promise<{ locale: Locale }>;
@@ -34,7 +38,36 @@ export const generateMetadata = async ({
   return { title: tStoreLayout("label") };
 };
 
+interface StoreLayoutContentProps {
+  init: RequestInit;
+  layout: Promise<FetchResult<StoreLayoutData | null>>;
+  organization: Organization;
+}
+
 const StoreLayoutContent = async ({
+  init,
+  layout: layoutResult,
+  organization,
+}: StoreLayoutContentProps) => {
+  const { data: layout, error: layoutError } = await layoutResult;
+  if (layoutError) return <ErrorAlert />;
+  if (!layout) return <StoreLayout layout={null} organization={organization} />;
+
+  const { data: columns, error } = await settle(
+    getAdminOrderBoard(organization.slug, init),
+  );
+  if (error) return <ErrorAlert />;
+
+  return (
+    <StoreLayout
+      columns={columns}
+      layout={layout}
+      organization={organization}
+    />
+  );
+};
+
+const StoreLayoutPage = async ({
   params,
   searchParams,
 }: StoreLayoutPageProps) => {
@@ -53,26 +86,19 @@ const StoreLayoutContent = async ({
     redirect({ href: `/store-layout?${params.toString()}`, locale });
   }
 
-  const empty = organization.slug !== STORE_LAYOUT_ORGANIZATION_SLUG;
+  const init = { headers: { cookie: cookieStore.toString() } };
 
-  const { data: columns, error } = await settle(
-    empty
-      ? Promise.resolve([])
-      : getAdminOrderBoard(organization.slug, {
-          headers: { cookie: cookieStore.toString() },
-        }),
-  );
-  if (error) return <ErrorAlert />;
+  const layout = settle(getStoreLayout(organization.slug, init));
 
   return (
-    <StoreLayout columns={columns} empty={empty} organization={organization} />
+    <Suspense fallback={<StoreLayout loading />} key={organization.id}>
+      <StoreLayoutContent
+        init={init}
+        layout={layout}
+        organization={organization}
+      />
+    </Suspense>
   );
 };
-
-const StoreLayoutPage = (props: StoreLayoutPageProps) => (
-  <Suspense fallback={<StoreLayout loading />}>
-    <StoreLayoutContent {...props} />
-  </Suspense>
-);
 
 export default StoreLayoutPage;

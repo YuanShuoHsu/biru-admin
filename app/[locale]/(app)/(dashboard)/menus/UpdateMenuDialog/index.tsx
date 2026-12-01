@@ -15,11 +15,12 @@ import { zodResolver } from "@hookform/resolvers/zod";
 
 import { useUploadAvatarSrc } from "@/hooks/useUploadAvatarSrc";
 
+import { apiClient } from "@/lib/api-client";
+
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
 import type { Menu } from "@/types/menus";
 
-import { fetcher } from "@/utils/fetcher";
 import { localize } from "@/utils/locale";
 
 interface UpdateMenuDialogProps {
@@ -36,7 +37,7 @@ const UpdateMenuDialog = ({ menu, mutate }: UpdateMenuDialogProps) => {
   const tMenus = useTranslations("menus");
 
   const uploadKey = `update-menu-image-${menu.id}`;
-  const imageSrc = useUploadAvatarSrc(uploadKey, menu.image);
+  const imageSrc = useUploadAvatarSrc(uploadKey, menu.imageUrl);
 
   const updateMenuFormSchema = useUpdateMenuFormSchema();
   const {
@@ -47,7 +48,7 @@ const UpdateMenuDialog = ({ menu, mutate }: UpdateMenuDialogProps) => {
   } = useForm<UpdateMenuForm>({
     defaultValues: {
       description: menu.description ?? {},
-      image: menu.image ?? "",
+      image: menu.imageUrl ?? "",
       name: menu.name ?? {},
     },
     resolver: zodResolver(updateMenuFormSchema),
@@ -62,14 +63,13 @@ const UpdateMenuDialog = ({ menu, mutate }: UpdateMenuDialogProps) => {
     try {
       setDialog({ confirmLoading: true });
 
-      await fetcher(`/api/menus/${menu.id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+      await apiClient.PATCH("/api/menus/{menuId}", {
+        params: { path: { menuId: menu.id } },
+        body: {
           name,
           description,
-          ...(imageSrc !== (menu.image || null) && { image: imageSrc }),
-        }),
+          ...(imageSrc !== (menu.imageUrl || null) && { image: imageSrc }),
+        },
       });
 
       enqueueSnackbar(
@@ -97,7 +97,7 @@ const UpdateMenuDialog = ({ menu, mutate }: UpdateMenuDialogProps) => {
       <UploadAvatars
         aspectRatio="16/9"
         fullWidth
-        initialSrc={menu.image ?? undefined}
+        initialSrc={menu.imageUrl ?? undefined}
         shape="square"
         uploadKey={uploadKey}
       />

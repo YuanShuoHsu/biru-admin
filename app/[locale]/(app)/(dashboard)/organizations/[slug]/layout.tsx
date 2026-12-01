@@ -1,10 +1,11 @@
-import { cookies } from "next/headers";
-
 import OrganizationsSlugTabs from "./OrganizationsSlugTabs";
 
-import { authClient } from "@/lib/auth-client";
-
 import { CountStoreProvider } from "@/providers/count-store-provider";
+
+import { isActiveSession } from "@/utils/auth";
+import { settle } from "@/utils/fetcher";
+import { hasRolePermission } from "@/utils/organizations";
+import { getFullOrganization, getSession } from "@/utils/session";
 
 interface OrganizationsSlugLayoutProps {
   children: React.ReactNode;
@@ -14,16 +15,39 @@ interface OrganizationsSlugLayoutProps {
 const getPendingInvitationCount = async (
   params: OrganizationsSlugLayoutProps["params"],
 ) => {
-  const [cookieStore, { slug }] = await Promise.all([cookies(), params]);
+  const { slug } = await params;
 
-  const { data } = await authClient.organization.getFullOrganization({
-    query: { organizationSlug: decodeURIComponent(slug) },
-    fetchOptions: { headers: { cookie: cookieStore.toString() } },
-  });
+  const { data } = await settle(getFullOrganization(decodeURIComponent(slug)));
 
   return (
-    data?.invitations.filter(({ status }) => status === "pending").length ?? 0
+    data?.invitations.filter(
+      (invitation) =>
+        invitation.status === "pending" && isActiveSession(invitation),
+    ).length ?? 0
   );
+};
+
+const getTabAccess = async (params: OrganizationsSlugLayoutProps["params"]) => {
+  const { slug } = await params;
+
+  const [{ data }, session] = await Promise.all([
+    settle(getFullOrganization(decodeURIComponent(slug))),
+    getSession(),
+  ]);
+
+  const currentUserRole = data?.members.find(
+    ({ userId }) => userId === session?.user?.id,
+  )?.role;
+  const isPlatformAdmin = session?.user?.role === "admin";
+
+  return {
+    canReadWaitlistSetting:
+      isPlatformAdmin ||
+      hasRolePermission(currentUserRole, { waitlistSetting: ["read"] }),
+    canUpdateOrganization:
+      isPlatformAdmin ||
+      hasRolePermission(currentUserRole, { organization: ["update"] }),
+  };
 };
 
 const OrganizationsSlugLayout = ({
@@ -33,6 +57,7 @@ const OrganizationsSlugLayout = ({
   <CountStoreProvider>
     <OrganizationsSlugTabs
       pendingInvitationCount={getPendingInvitationCount(params)}
+      tabAccess={getTabAccess(params)}
     >
       {children}
     </OrganizationsSlugTabs>

@@ -2,27 +2,19 @@ import { cache } from "react";
 
 import { fetcher } from "./fetcher";
 
-import { NO_VALUE_FILTER_OPERATORS } from "@/constants/dataGrid";
-import { DEFAULT_PAGE_SIZE } from "@/constants/pagination";
-
 import type {
+  AuditAction,
   AuditLogFilterField,
-  AuditLogResponse,
+  AuditLogListResponse,
   AuditLogSortField,
   AuditResource,
 } from "@/types/audit";
-import type { FilterOperator, SortDirection } from "@/types/dataGrid";
 
-interface GetAuditLogsQuery {
-  filterField?: AuditLogFilterField;
-  filterOperator?: FilterOperator;
-  filterValue?: string;
-  page?: number;
-  pageSize?: number;
-  quickFilterEnums?: string[];
-  quickFilterValue?: string;
-  sortBy?: AuditLogSortField;
-  sortDirection?: SortDirection;
+import { type GridQuery, getGridSearchParams } from "@/utils/dataGrid";
+
+interface GetAuditLogsQuery
+  extends GridQuery<AuditLogFilterField, AuditLogSortField> {
+  actorId?: string;
 }
 
 export const getAuditLogsPath = (organizationSlug?: string) =>
@@ -30,10 +22,17 @@ export const getAuditLogsPath = (organizationSlug?: string) =>
     ? `/api/organizations/${organizationSlug}/audit-logs`
     : "/api/audit-logs";
 
+export const ADMIN_SCOPE_AUDIT_RESOURCES: AuditResource[] = [
+  "banner",
+  "storePhoto",
+  "userCoupon",
+];
+
 export const getAuditLogHref = (
   resource: AuditResource,
   resourceId: string,
   ancestorIds: string[] = [],
+  action?: AuditAction,
 ): string | null => {
   const [rootId, parentId] = ancestorIds;
 
@@ -61,7 +60,9 @@ export const getAuditLogHref = (
         ? `/menus/modifier-groups/${rootId}/${resourceId}/audit-logs`
         : null;
     case "order":
-      return `/orders/list/${resourceId}/audit-logs`;
+      return action === "export"
+        ? "/orders/list"
+        : `/orders/list/${resourceId}/audit-logs`;
     case "invoice":
       return rootId ? `/orders/list/${rootId}/audit-logs` : null;
     case "supplier":
@@ -69,17 +70,35 @@ export const getAuditLogHref = (
     case "ingredient":
       return `/inventory/ingredients/${resourceId}/audit-logs`;
     case "recipe":
-      return `/recipes/${resourceId}/audit-logs`;
+      return rootId && parentId
+        ? `/menus/sections/${rootId}/${parentId}/ingredients/${resourceId}/audit-logs`
+        : null;
+    case "storePhoto":
+      return `/store-photos/${resourceId}/audit-logs`;
+    case "operatingCost":
+      return `/reports/operating-costs/${resourceId}/audit-logs`;
     case "userCoupon":
-    case "coupon":
+      return rootId ? `/coupons/${rootId}/audit-logs` : null;
     case "banner":
+      return `/banners/${resourceId}/audit-logs`;
     case "waitlistTicket":
       return `/waitlist/list/${resourceId}/audit-logs`;
+    case "cashDevice":
+    case "catalogSection":
+    case "catalogItem":
+    case "catalogModifierGroup":
+    case "catalogModifier":
+    case "catalogItemModifierGroup":
+    case "catalogItemAddOn":
+    case "checklistTemplate":
+    case "coupon":
     case "organization":
     case "member":
     case "invitation":
     case "user":
     case "team":
+    case "pointSetting":
+    case "pointTransaction":
     case "employee":
     case "attendanceSetting":
     case "leaveCase":
@@ -108,45 +127,22 @@ export const getAuditLogs = cache(
     resource: AuditResource | undefined,
     resourceId: string | undefined,
     ancestorId: string | undefined,
-    {
-      page = 1,
-      pageSize = DEFAULT_PAGE_SIZE,
-      filterField,
-      filterOperator,
-      filterValue,
-      quickFilterEnums,
-      quickFilterValue,
-      sortBy,
-      sortDirection,
-    }: GetAuditLogsQuery = {},
+    { actorId, ...query }: GetAuditLogsQuery = {},
     init?: RequestInit,
   ) => {
-    const isNoValueOperator =
-      filterOperator && NO_VALUE_FILTER_OPERATORS.includes(filterOperator);
-    const params = new URLSearchParams({
-      ...(resource && { resource }),
-      ...(resourceId && { resourceId }),
-      ...(ancestorId && { ancestorId }),
-      limit: String(pageSize),
-      offset: String((page - 1) * pageSize),
-      ...(sortBy && { sortBy }),
-      ...(sortDirection && { sortDirection }),
-      ...(filterField &&
-        filterOperator &&
-        (filterValue || isNoValueOperator) && {
-          filterField,
-          filterOperator,
-          ...(filterValue && { filterValue }),
-        }),
-      ...(quickFilterValue && { quickFilterValue }),
-    });
-    for (const entry of quickFilterEnums || [])
-      params.append("quickFilterEnums", entry);
+    const params = getGridSearchParams(query);
+    for (const [key, value] of Object.entries({
+      resource,
+      resourceId,
+      ancestorId,
+      actorId,
+    }))
+      if (value) params.set(key, value);
 
-    const result = await fetcher<{
-      data: AuditLogResponse[];
-      total: number;
-    }>(`${getAuditLogsPath(organizationSlug)}?${params.toString()}`, init);
+    const result = await fetcher<AuditLogListResponse>(
+      `${getAuditLogsPath(organizationSlug)}?${params.toString()}`,
+      init,
+    );
 
     return {
       logs: Array.isArray(result.data) ? result.data : [],

@@ -26,6 +26,8 @@ import {
 } from "@/constants/route";
 import { REMEMBER_ME } from "@/constants/sign-in";
 
+import { useStorefrontHref } from "@/hooks/useAuth";
+
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import { useRouter } from "@/i18n/navigation";
@@ -86,9 +88,8 @@ const AuthSignIn = ({ redirectTo, rememberMe }: AuthSignInProps) => {
     [query.redirectTo]: redirectTo,
   });
 
-  const signUpHref = getHref("/auth/sign-up", {
-    [query.redirectTo]: redirectTo,
-  });
+  const storefrontHref = useStorefrontHref();
+  const signUpHref = storefrontHref("/auth/sign-up");
 
   const { setSession } = useAuthStore((state) => state);
 
@@ -130,12 +131,17 @@ const AuthSignIn = ({ redirectTo, rememberMe }: AuthSignInProps) => {
         onError: async ({ error: { code, message } }) => {
           if (code === "EMAIL_NOT_VERIFIED") {
             if (!items["verify-email"]) {
-              await authClient.sendVerificationEmail({
-                callbackURL: redirectTo,
-                email: data.email,
-              });
-
-              startCountdown("verify-email");
+              await authClient.sendVerificationEmail(
+                { callbackURL: redirectTo, email: data.email },
+                {
+                  onError: ({ error: { message } }) => {
+                    enqueueSnackbar(message, { variant: "error" });
+                  },
+                  onSuccess: () => {
+                    startCountdown("verify-email");
+                  },
+                },
+              );
             }
 
             router.push({
@@ -153,7 +159,19 @@ const AuthSignIn = ({ redirectTo, rememberMe }: AuthSignInProps) => {
             variant: "error",
           });
         },
-        onSuccess: async () => {
+        onSuccess: async ({ data: result }) => {
+          if (result.twoFactorRedirect) {
+            router.push({
+              pathname: "/auth/two-factor",
+              query: {
+                [query.methods]: result.twoFactorMethods.join(","),
+                [query.redirectTo]: redirectTo,
+              },
+            });
+
+            return;
+          }
+
           const { data: session } = await authClient.getSession();
           setSession(session);
 

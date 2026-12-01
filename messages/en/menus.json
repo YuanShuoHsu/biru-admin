@@ -19,6 +19,8 @@
     }
   },
   "availability": {
+    "autoSoldOut": "Sold out (auto)",
+    "autoSoldOutHint": "Set to sold out automatically because the remaining quantity reached 0 or an ingredient ran short. It comes back automatically once restocked.",
     "label": "Availability",
     "options": {
       "Discontinued": "Discontinued",
@@ -58,10 +60,10 @@
           "label": "Cancel Batch Delete Items"
         },
         "submit": {
-          "confirm": "Are you sure you want to delete the following <bold>{count} items</bold>? All pricing settings will also be deleted.",
+          "confirm": "Are you sure you want to delete the following <bold>{count, plural, one {# item} other {# items}}</bold>? All pricing settings will also be deleted.",
           "error": "Failed to batch delete items",
           "label": "Delete Selected Items ({count})",
-          "success": "Deleted {count} items"
+          "success": "Deleted {count, plural, one {# item} other {# items}}"
         },
         "title": "Batch Delete Items"
       },
@@ -82,10 +84,8 @@
       },
       "reorderItem": {
         "cancel": {
-          "confirm": "Are you sure you want to cancel <bold>items</bold> reorder? Unsaved changes will be lost.",
           "label": "Cancel Items Reorder"
         },
-        "confirm": "Are you sure you want to reorder <bold>items</bold>?",
         "save": {
           "confirm": "Are you sure you want to save <bold>items</bold> reorder?",
           "error": "Failed to save reorder",
@@ -107,10 +107,10 @@
             "label": "Cancel Batch Delete Add-ons"
           },
           "submit": {
-            "confirm": "Are you sure you want to delete the following <bold>{count} add-ons</bold>?",
+            "confirm": "Are you sure you want to delete the following <bold>{count, plural, one {# add-on} other {# add-ons}}</bold>?",
             "error": "Failed to batch delete add-ons",
             "label": "Delete Selected Add-ons ({count})",
-            "success": "Deleted {count} add-ons"
+            "success": "Deleted {count, plural, one {# add-on} other {# add-ons}}"
           },
           "title": "Batch Delete Add-ons"
         },
@@ -128,10 +128,8 @@
         "label": "Actions",
         "reorderAddOn": {
           "cancel": {
-            "confirm": "Are you sure you want to cancel <bold>add-ons</bold> reorder? Unsaved changes will be lost.",
             "label": "Cancel Add-ons Reorder"
           },
-          "confirm": "Are you sure you want to reorder <bold>add-ons</bold>?",
           "save": {
             "confirm": "Are you sure you want to save <bold>add-ons</bold> reorder?",
             "error": "Failed to save reorder",
@@ -182,15 +180,13 @@
         },
         "batchDetach": {
           "cancel": {
-            "confirm": "Are you sure you want to cancel batch detach <bold>modifier group attachments</bold>? Your selection will be cleared.",
             "label": "Cancel Batch Detach Modifier Group Attachments"
           },
-          "confirm": "Are you sure you want to batch detach <bold>modifier group attachments</bold>?",
           "submit": {
-            "confirm": "Are you sure you want to detach the <bold>{count} selected modifier group attachments</bold>? This does not delete the groups themselves.",
+            "confirm": "Are you sure you want to detach the <bold>{count, plural, one {# selected modifier group attachment} other {# selected modifier group attachments}}</bold>? This does not delete the groups themselves.",
             "error": "Failed to batch detach modifier group attachments",
             "label": "Detach Selected Modifier Group Attachments ({count})",
-            "success": "Detached {count} modifier group attachments"
+            "success": "Detached {count, plural, one {# modifier group attachment} other {# modifier group attachments}}"
           },
           "title": "Batch Detach Modifier Group Attachments"
         },
@@ -203,10 +199,8 @@
         "label": "Actions",
         "reorder": {
           "cancel": {
-            "confirm": "Are you sure you want to cancel <bold>modifier groups</bold> reorder? Unsaved changes will be lost.",
             "label": "Cancel Modifier Groups Reorder"
           },
-          "confirm": "Are you sure you want to reorder <bold>modifier groups</bold>?",
           "save": {
             "confirm": "Are you sure you want to save <bold>modifier groups</bold> reorder?",
             "error": "Failed to save reorder",
@@ -226,14 +220,30 @@
       "label": "Item name",
       "placeholder": "Please enter your item name"
     },
+    "observedPrepMinutes": {
+      "description": "Median minutes per order, from payment (or ordering, if unpaid) to ready for pickup, across non-scheduled orders with this item served in the last 14 days. Includes other items in the same order and queueing. Not shown with fewer than 5 orders.",
+      "label": "Actual preparation time (14-day median)"
+    },
     "offers": {
       "availableHours": {
         "label": "Available hours"
+      },
+      "dailyLimit": {
+        "helperText": "Remaining today resets to this quantity at 04:00 every day; changing the daily limit recalculates remaining today from today's sales when saved",
+        "label": "Daily limit",
+        "placeholder": "Please enter your daily limit"
       },
       "deliveryLeadTimeMinutes": {
         "label": "Preparation time",
         "placeholder": "Please enter your preparation time",
         "unit": "min"
+      },
+      "eligibleQuantity": {
+        "maxValue": {
+          "helperText": "Signed-in members are counted per day; guests are counted per order",
+          "label": "Purchase limit",
+          "placeholder": "Please enter your purchase limit"
+        }
       },
       "inventoryLevel": {
         "maxValue": {
@@ -249,6 +259,7 @@
           "placeholder": "Please enter your inventory unit"
         },
         "value": {
+          "dailyLimitLabel": "Remaining today",
           "label": "Inventory quantity",
           "placeholder": "Please enter your inventory quantity"
         }
@@ -314,10 +325,10 @@
           "label": "Cancel Batch Delete Modifier Groups"
         },
         "submit": {
-          "confirm": "Are you sure you want to delete the following <bold>{count} modifier groups</bold>? The modifiers in these groups will also be deleted.",
+          "confirm": "Are you sure you want to delete the following <bold>{count, plural, one {# modifier group} other {# modifier groups}}</bold>? The modifiers in these groups will also be deleted.",
           "error": "Failed to batch delete modifier groups",
           "label": "Delete Selected Modifier Groups ({count})",
-          "success": "Deleted {count} modifier groups"
+          "success": "Deleted {count, plural, one {# modifier group} other {# modifier groups}}"
         },
         "title": "Batch Delete Modifier Groups"
       },
@@ -335,10 +346,8 @@
       "label": "Actions",
       "reorderGroup": {
         "cancel": {
-          "confirm": "Are you sure you want to cancel <bold>modifier groups</bold> reorder? Unsaved changes will be lost.",
           "label": "Cancel Modifier Groups Reorder"
         },
-        "confirm": "Are you sure you want to reorder <bold>modifier groups</bold>?",
         "save": {
           "confirm": "Are you sure you want to save <bold>modifier groups</bold> reorder?",
           "error": "Failed to save reorder",
@@ -378,10 +387,10 @@
           "label": "Cancel Batch Delete Modifiers"
         },
         "submit": {
-          "confirm": "Are you sure you want to delete the following <bold>{count} modifiers</bold>?",
+          "confirm": "Are you sure you want to delete the following <bold>{count, plural, one {# modifier} other {# modifiers}}</bold>?",
           "error": "Failed to batch delete modifiers",
           "label": "Delete Selected Modifiers ({count})",
-          "success": "Deleted {count} modifiers"
+          "success": "Deleted {count, plural, one {# modifier} other {# modifiers}}"
         },
         "title": "Batch Delete Modifiers"
       },
@@ -399,10 +408,8 @@
       "label": "Actions",
       "reorderModifier": {
         "cancel": {
-          "confirm": "Are you sure you want to cancel <bold>modifiers</bold> reorder? Unsaved changes will be lost.",
           "label": "Cancel Modifiers Reorder"
         },
-        "confirm": "Are you sure you want to reorder <bold>modifiers</bold>?",
         "save": {
           "confirm": "Are you sure you want to save <bold>modifiers</bold> reorder?",
           "error": "Failed to save reorder",
@@ -421,7 +428,6 @@
       "label": "Modifier name",
       "placeholder": "Please enter your modifier name"
     },
-    "label": "Modifiers",
     "priceAdjustment": {
       "label": "Price adjustment",
       "placeholder": "Please enter your price adjustment"
@@ -451,10 +457,10 @@
           "label": "Cancel Batch Delete Sections"
         },
         "submit": {
-          "confirm": "Are you sure you want to delete the following <bold>{count} sections</bold>? All subsections and items will also be deleted.",
+          "confirm": "Are you sure you want to delete the following <bold>{count, plural, one {# section} other {# sections}}</bold>? All subsections and items will also be deleted.",
           "error": "Failed to batch delete sections",
           "label": "Delete Selected Sections ({count})",
-          "success": "Deleted {count} sections"
+          "success": "Deleted {count, plural, one {# section} other {# sections}}"
         },
         "title": "Batch Delete Sections"
       },
@@ -472,10 +478,8 @@
       "label": "Actions",
       "reorderSection": {
         "cancel": {
-          "confirm": "Are you sure you want to cancel <bold>sections</bold> reorder? Unsaved changes will be lost.",
           "label": "Cancel Sections Reorder"
         },
-        "confirm": "Are you sure you want to reorder <bold>sections</bold>?",
         "save": {
           "confirm": "Are you sure you want to save <bold>sections</bold> reorder?",
           "error": "Failed to save reorder",
@@ -501,8 +505,7 @@
     "name": {
       "label": "Section name",
       "placeholder": "Please enter your section name"
-    },
-    "unassigned": "Unassigned"
+    }
   },
   "settings": {
     "actions": {

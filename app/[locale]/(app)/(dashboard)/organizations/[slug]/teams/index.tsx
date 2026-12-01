@@ -43,7 +43,7 @@ import { useDialogStore } from "@/providers/dialog-store-provider";
 
 import type { ActiveOrganization, Team } from "@/types/organizations";
 
-import { getErrorMessage } from "@/utils/errors";
+import { getErrorMessage, toFetchError } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
 import { sortByCreatedAtDesc } from "@/utils/organizations";
 
@@ -64,22 +64,20 @@ const ToolbarStack = styled(Stack)(({ theme }) => ({
 }));
 
 interface OrganizationsSlugTeamsProps {
-  activeOrganization?: ActiveOrganization;
-  canCreateTeam?: boolean;
-  canDeleteTeam?: boolean;
-  canUpdateTeam?: boolean;
-  loading?: boolean;
+  activeOrganization: ActiveOrganization;
+  canCreateTeam: boolean;
+  canDeleteTeam: boolean;
+  canUpdateTeam: boolean;
 }
 
 const OrganizationsSlugTeams = ({
   activeOrganization,
-  canCreateTeam = false,
-  canDeleteTeam = false,
-  canUpdateTeam = false,
-  loading = false,
+  canCreateTeam,
+  canDeleteTeam,
+  canUpdateTeam,
 }: OrganizationsSlugTeamsProps) => {
-  const organizationId = activeOrganization?.id ?? "";
-  const initialTeams = activeOrganization?.teams ?? [];
+  const organizationId = activeOrganization.id;
+  const initialTeams = activeOrganization.teams;
 
   const [isSelectMode, setIsSelectMode] = useState(false);
 
@@ -100,24 +98,19 @@ const OrganizationsSlugTeams = ({
     mutate,
     isValidating,
   } = useSWR(
-    !loading && ["organization-teams", slug],
+    ["organization-teams", slug],
     async () => {
       const { data, error } = await authClient.organization.getFullOrganization(
         {
           query: { organizationSlug: decodeURIComponent(slug) },
         },
       );
-      if (error) throw error;
+      if (error) throw toFetchError(error);
 
       return { rows: sortByCreatedAtDesc(data.teams) };
     },
     {
       fallbackData: { rows: initialTeams },
-      onError: ({ message }) => {
-        enqueueSnackbar(message, {
-          variant: "error",
-        });
-      },
       onSuccess: () => {
         setTimeout(() => {
           apiRef.current?.autosizeColumns(autosizeOptions);
@@ -424,7 +417,7 @@ const OrganizationsSlugTeams = ({
         {...rowSelectionProps}
         apiRef={apiRef}
         columns={columns}
-        loading={loading || isValidating}
+        loading={isValidating}
         onPaginationModelChange={() =>
           apiRef.current?.autosizeColumns(autosizeOptions)
         }

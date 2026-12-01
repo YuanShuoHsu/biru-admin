@@ -1,27 +1,49 @@
+import dayjs from "dayjs";
+import timezonePlugin from "dayjs/plugin/timezone";
+import utc from "dayjs/plugin/utc";
 import { cache } from "react";
 
 import { fetcher } from "./fetcher";
 
-import { NO_VALUE_FILTER_OPERATORS } from "@/constants/dataGrid";
-import { LOW_STOCK_THRESHOLD } from "@/constants/menus";
+import { STORE_TIMEZONE } from "@/constants/timezone";
 
 import type {
+  AddOnFilterField,
+  AddOnSortField,
   Menu,
   MenuItem,
-  MenuItemAddOn,
-  MenuItemModifierGroup,
+  MenuItemAddOnListResponse,
+  MenuItemFilterField,
+  MenuItemListResponse,
+  MenuItemModifierGroupListResponse,
+  MenuItemSortField,
   MenuSection,
+  MenuSectionFilterField,
+  MenuSectionListResponse,
+  MenuSectionSortField,
   Modifier,
+  ModifierFilterField,
   ModifierGroup,
-  OrderMenuOffer,
+  ModifierGroupFilterField,
+  ModifierGroupListResponse,
+  ModifierGroupSortField,
+  ModifierListResponse,
+  ModifierSortField,
 } from "@/types/menus";
 
-export const isLowStock = (offer?: OrderMenuOffer): boolean => {
-  const stock = offer?.inventoryLevel?.value;
-  if (stock == null || stock <= 0) return false;
-  if (offer?.availability === "SoldOut") return false;
+import { type GridQuery, getGridSearchParams } from "@/utils/dataGrid";
 
-  return stock <= LOW_STOCK_THRESHOLD;
+dayjs.extend(utc);
+dayjs.extend(timezonePlugin);
+
+// API 計價用同一個格式判斷促銷期間，改這裡要一起改
+const PROMO_DATE_PATTERN =
+  /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2}))?$/;
+
+export const storeDateOf = (value: string): string | null => {
+  if (!PROMO_DATE_PATTERN.test(value)) return null;
+  const date = dayjs.utc(value);
+  return date.isValid() ? date.tz(STORE_TIMEZONE).format("YYYY-MM-DD") : null;
 };
 
 export const getAdminMenu = cache(
@@ -33,34 +55,11 @@ export const getAdminMenu = cache(
 export const getAdminMenuSections = cache(
   async (
     menuId: string,
-    page: number,
-    pageSize: number,
-    filterField?: string,
-    filterOperator?: string,
-    filterValue?: string,
-    quickFilterValue?: string,
-    sortBy?: string,
-    sortDirection?: "asc" | "desc",
+    query: GridQuery<MenuSectionFilterField, MenuSectionSortField> = {},
     init?: RequestInit,
   ) => {
-    const offset = (page - 1) * pageSize;
-    const isNoValueOperator =
-      filterOperator && NO_VALUE_FILTER_OPERATORS.includes(filterOperator);
-    const params = new URLSearchParams({
-      limit: String(pageSize),
-      offset: String(offset),
-      ...(sortBy && { sortBy }),
-      ...(sortDirection && { sortDirection }),
-      ...(filterField &&
-        filterOperator &&
-        (filterValue || isNoValueOperator) && {
-          filterField,
-          filterOperator,
-          ...(filterValue && { filterValue }),
-        }),
-      ...(quickFilterValue && { quickFilterValue }),
-    });
-    const result = await fetcher<{ data: MenuSection[]; total: number }>(
+    const params = getGridSearchParams(query);
+    const result = await fetcher<MenuSectionListResponse>(
       `/api/menus/${menuId}/menu-sections?${params.toString()}`,
       init,
     );
@@ -86,38 +85,11 @@ export const getAdminMenuItem = cache(
 export const getAdminMenuSectionItems = cache(
   async (
     sectionId: string,
-    page: number,
-    pageSize: number,
-    filterField?: string,
-    filterOperator?: string,
-    filterValue?: string,
-    quickFilterValue?: string,
-    quickFilterEnums?: string[],
-    sortBy?: string,
-    sortDirection?: "asc" | "desc",
+    query: GridQuery<MenuItemFilterField, MenuItemSortField> = {},
     init?: RequestInit,
   ) => {
-    const offset = (page - 1) * pageSize;
-    const isNoValueOperator =
-      filterOperator && NO_VALUE_FILTER_OPERATORS.includes(filterOperator);
-    const params = new URLSearchParams({
-      limit: String(pageSize),
-      offset: String(offset),
-      ...(sortBy && { sortBy }),
-      ...(sortDirection && { sortDirection }),
-      ...(filterField &&
-        filterOperator &&
-        (filterValue || isNoValueOperator) && {
-          filterField,
-          filterOperator,
-          ...(filterValue && { filterValue }),
-        }),
-      ...(quickFilterValue && { quickFilterValue }),
-    });
-    for (const entry of quickFilterEnums || [])
-      params.append("quickFilterEnums", entry);
-
-    const result = await fetcher<{ data: MenuItem[]; total: number }>(
+    const params = getGridSearchParams(query);
+    const result = await fetcher<MenuItemListResponse>(
       `/api/menu-sections/${sectionId}/menu-items?${params.toString()}`,
       init,
     );
@@ -131,37 +103,14 @@ export const getAdminMenuSectionItems = cache(
 export const getAdminMenuItemAddOns = cache(
   async (
     menuItemId: string,
-    page: number,
-    pageSize: number,
-    filterField?: string,
-    filterOperator?: string,
-    filterValue?: string,
-    quickFilterValue?: string,
-    sortBy?: string,
-    sortDirection?: "asc" | "desc",
+    query: GridQuery<AddOnFilterField, AddOnSortField> = {},
     init?: RequestInit,
   ) => {
-    const offset = (page - 1) * pageSize;
-    const isNoValueOperator =
-      filterOperator && NO_VALUE_FILTER_OPERATORS.includes(filterOperator);
-    const params = new URLSearchParams({
-      limit: String(pageSize),
-      offset: String(offset),
-      ...(sortBy && { sortBy }),
-      ...(sortDirection && { sortDirection }),
-      ...(filterField &&
-        filterOperator &&
-        (filterValue || isNoValueOperator) && {
-          filterField,
-          filterOperator,
-          ...(filterValue && { filterValue }),
-        }),
-      ...(quickFilterValue && { quickFilterValue }),
-    });
-    const result = await fetcher<{
-      data: MenuItemAddOn[];
-      total: number;
-    }>(`/api/menu-items/${menuItemId}/add-ons?${params.toString()}`, init);
+    const params = getGridSearchParams(query);
+    const result = await fetcher<MenuItemAddOnListResponse>(
+      `/api/menu-items/${menuItemId}/add-ons?${params.toString()}`,
+      init,
+    );
     return {
       addOns: Array.isArray(result.data) ? result.data : [],
       total: result.total || 0,
@@ -172,34 +121,11 @@ export const getAdminMenuItemAddOns = cache(
 export const getAdminModifierGroups = cache(
   async (
     menuId: string,
-    page: number,
-    pageSize: number,
-    filterField?: string,
-    filterOperator?: string,
-    filterValue?: string,
-    quickFilterValue?: string,
-    sortBy?: string,
-    sortDirection?: "asc" | "desc",
+    query: GridQuery<ModifierGroupFilterField, ModifierGroupSortField> = {},
     init?: RequestInit,
   ) => {
-    const offset = (page - 1) * pageSize;
-    const isNoValueOperator =
-      filterOperator && NO_VALUE_FILTER_OPERATORS.includes(filterOperator);
-    const params = new URLSearchParams({
-      limit: String(pageSize),
-      offset: String(offset),
-      ...(sortBy && { sortBy }),
-      ...(sortDirection && { sortDirection }),
-      ...(filterField &&
-        filterOperator &&
-        (filterValue || isNoValueOperator) && {
-          filterField,
-          filterOperator,
-          ...(filterValue && { filterValue }),
-        }),
-      ...(quickFilterValue && { quickFilterValue }),
-    });
-    const result = await fetcher<{ data: ModifierGroup[]; total: number }>(
+    const params = getGridSearchParams(query);
+    const result = await fetcher<ModifierGroupListResponse>(
       `/api/menus/${menuId}/modifier-groups?${params.toString()}`,
       init,
     );
@@ -216,41 +142,20 @@ export const getAdminModifierGroup = cache(
   },
 );
 
+export const getAdminModifier = cache(
+  async (modifierId: string, init?: RequestInit) => {
+    return fetcher<Modifier>(`/api/modifiers/${modifierId}`, init);
+  },
+);
+
 export const getAdminModifiers = cache(
   async (
     groupId: string,
-    page: number,
-    pageSize: number,
-    filterField?: string,
-    filterOperator?: string,
-    filterValue?: string,
-    quickFilterValue?: string,
-    quickFilterEnums?: string[],
-    sortBy?: string,
-    sortDirection?: "asc" | "desc",
+    query: GridQuery<ModifierFilterField, ModifierSortField> = {},
     init?: RequestInit,
   ) => {
-    const offset = (page - 1) * pageSize;
-    const isNoValueOperator =
-      filterOperator && NO_VALUE_FILTER_OPERATORS.includes(filterOperator);
-    const params = new URLSearchParams({
-      limit: String(pageSize),
-      offset: String(offset),
-      ...(sortBy && { sortBy }),
-      ...(sortDirection && { sortDirection }),
-      ...(filterField &&
-        filterOperator &&
-        (filterValue || isNoValueOperator) && {
-          filterField,
-          filterOperator,
-          ...(filterValue && { filterValue }),
-        }),
-      ...(quickFilterValue && { quickFilterValue }),
-    });
-    for (const entry of quickFilterEnums || [])
-      params.append("quickFilterEnums", entry);
-
-    const result = await fetcher<{ data: Modifier[]; total: number }>(
+    const params = getGridSearchParams(query);
+    const result = await fetcher<ModifierListResponse>(
       `/api/modifier-groups/${groupId}/modifiers?${params.toString()}`,
       init,
     );
@@ -264,37 +169,11 @@ export const getAdminModifiers = cache(
 export const getAdminMenuItemModifierGroups = cache(
   async (
     menuItemId: string,
-    page: number,
-    pageSize: number,
-    filterField?: string,
-    filterOperator?: string,
-    filterValue?: string,
-    quickFilterValue?: string,
-    sortBy?: string,
-    sortDirection?: "asc" | "desc",
+    query: GridQuery<ModifierGroupFilterField, ModifierGroupSortField> = {},
     init?: RequestInit,
   ) => {
-    const offset = (page - 1) * pageSize;
-    const isNoValueOperator =
-      filterOperator && NO_VALUE_FILTER_OPERATORS.includes(filterOperator);
-    const params = new URLSearchParams({
-      limit: String(pageSize),
-      offset: String(offset),
-      ...(sortBy && { sortBy }),
-      ...(sortDirection && { sortDirection }),
-      ...(filterField &&
-        filterOperator &&
-        (filterValue || isNoValueOperator) && {
-          filterField,
-          filterOperator,
-          ...(filterValue && { filterValue }),
-        }),
-      ...(quickFilterValue && { quickFilterValue }),
-    });
-    const result = await fetcher<{
-      data: MenuItemModifierGroup[];
-      total: number;
-    }>(
+    const params = getGridSearchParams(query);
+    const result = await fetcher<MenuItemModifierGroupListResponse>(
       `/api/menu-items/${menuItemId}/modifier-groups?${params.toString()}`,
       init,
     );

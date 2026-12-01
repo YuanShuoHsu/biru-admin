@@ -4,22 +4,35 @@ import {
   ingredientSortFieldValues,
   inventoryTransactionFilterFieldValues,
   inventoryTransactionSortFieldValues,
+  recipeFilterFieldValues,
   recipeIngredientFilterFieldValues,
   recipeIngredientSortFieldValues,
+  recipeSortFieldValues,
   supplierFilterFieldValues,
   supplierSortFieldValues,
   type components,
 } from "@/types/api";
 
 export type Ingredient = components["schemas"]["IngredientResponseDto"];
+export type IngredientListResponse =
+  components["schemas"]["IngredientListResponseDto"];
 export type InventoryTransaction =
   components["schemas"]["InventoryTransactionResponseDto"];
+export type InventoryTransactionListResponse =
+  components["schemas"]["InventoryTransactionListResponseDto"];
 export type Recipe = components["schemas"]["RecipeResponseDto"];
+export type RecipeListResponse = components["schemas"]["RecipeListResponseDto"];
 export type MenuItemRecipeDetail =
   components["schemas"]["MenuItemRecipeDetailResponseDto"];
 export type RecipeIngredient =
   components["schemas"]["RecipeIngredientResponseDto"];
+export type RecipeIngredientListResponse =
+  components["schemas"]["RecipeIngredientListResponseDto"];
 export type Supplier = components["schemas"]["SupplierResponseDto"];
+export type SupplierListResponse =
+  components["schemas"]["SupplierListResponseDto"];
+
+export type CreateIngredientDto = components["schemas"]["CreateIngredientDto"];
 
 export type BaseUnitCode = (typeof baseUnitCodeValues)[number];
 export type UnitCode = components["schemas"]["UnitCode"];
@@ -31,6 +44,8 @@ export type InventoryTransactionFilterField =
   (typeof inventoryTransactionFilterFieldValues)[number];
 export type InventoryTransactionSortField =
   (typeof inventoryTransactionSortFieldValues)[number];
+export type RecipeFilterField = (typeof recipeFilterFieldValues)[number];
+export type RecipeSortField = (typeof recipeSortFieldValues)[number];
 export type RecipeIngredientFilterField =
   (typeof recipeIngredientFilterFieldValues)[number];
 export type RecipeIngredientSortField =

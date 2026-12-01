@@ -6,6 +6,7 @@
     "totalOrganizations": "总组织数",
     "period": {
       "today": "今日",
+      "yesterday": "昨日",
       "7d": "近 7 天",
       "30d": "近 30 天",
       "90d": "近 3 个月",
@@ -14,11 +15,6 @@
     "revenue": "营业额",
     "discount": "折扣金额"
   },
-  "quickActions": {
-    "label": "快速操作",
-    "manageUsers": "管理用户",
-    "manageOrganizations": "管理组织"
-  },
   "charts": {
     "avgOrderValue": "平均客单价",
     "couponUsage": "优惠券使用次数",
@@ -26,7 +22,7 @@
     "orderModes": "点餐方式",
     "paymentMethods": "付款方式",
     "peakHours": "高峰时段",
-    "refundRate": "占订单 {rate}",
+    "refundRate": "本期订单退款率 {rate}",
     "refundReasons": "退款原因",
     "refundedItems": "退款品项",
     "refundedOrders": "退款订单",
@@ -42,5 +38,15 @@
     "medianWaitValue": "{minutes, number} 分钟",
     "outcomes": "候位结果",
     "hourlyTickets": "各时段取号量"
+  },
+  "checklists": {
+    "incomplete": "未完成检查表",
+    "incompleteValue": "{incomplete, number} / {total, number} 未完成"
+  },
+  "breakEven": {
+    "period": "本月",
+    "reached": "本月已达成 {revenue}",
+    "remainingDaily": "剩余 {days, number} 个营业日，每日需 {amount}",
+    "unavailable": "暂时无法计算"
   }
 }

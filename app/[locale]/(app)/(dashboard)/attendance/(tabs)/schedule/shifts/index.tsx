@@ -14,15 +14,12 @@ import DataGrid from "@/components/DataGrid";
 import { renderEmptyableCell } from "@/components/EmptyCell";
 
 import { SHIFT_STATE_COLORS } from "@/constants/attendance";
-import {
-  autosizeOptions,
-  DATA_GRID_PROPS,
-  NO_VALUE_FILTER_OPERATORS,
-} from "@/constants/dataGrid";
+import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
 import { DEFAULT_PAGE_SIZE, getPageSizeOptions } from "@/constants/pagination";
 
 import { attendanceReviewCountsKey } from "@/hooks/useAttendanceReviewCounts";
 import { useCancelShift } from "@/hooks/useCancelShift";
+import { useDataGridQueryState } from "@/hooks/useDataGridQueryState";
 import {
   useDateFilterOperators,
   useEnumFilterOperators,
@@ -35,11 +32,8 @@ import { Button, Chip, IconButton, Stack, Tooltip } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import type {
   GridColDef,
-  GridFilterModel,
-  GridPaginationModel,
   GridRenderCellParams,
   GridRowSelectionModel,
-  GridSortModel,
 } from "@mui/x-data-grid";
 import { useGridApiRef } from "@mui/x-data-grid";
 
@@ -63,11 +57,7 @@ import {
   formatClockedShift,
   formatScheduledShift,
 } from "@/utils/attendance";
-import {
-  getDataGridSearchParams,
-  getFilterItemParams,
-  getSelectedRows,
-} from "@/utils/dataGrid";
+import { getDataGridSearchParams, getSelectedRows } from "@/utils/dataGrid";
 import { getAttendanceDayKindEnumOptions } from "@/utils/enumOptions";
 import { fetcher } from "@/utils/fetcher";
 
@@ -99,7 +89,9 @@ interface ShiftsProps {
   canCancel?: boolean;
   canCreate?: boolean;
   canReviewExtraWork?: boolean;
+  canReviewOwn?: boolean;
   canViewAuditLog?: boolean;
+  employeeId?: string;
   employees?: AttendanceEmployeeSummary[];
   filterField?: AttendanceShiftFilterField;
   filterOperator?: FilterOperator;
@@ -122,16 +114,18 @@ const Shifts = ({
   canCancel = false,
   canCreate = false,
   canReviewExtraWork = false,
+  canReviewOwn = false,
   canViewAuditLog = false,
+  employeeId,
   employees = [],
-  filterField: initialFilterField,
-  filterOperator: initialFilterOperator,
-  filterValue: initialFilterValue,
+  filterField,
+  filterOperator,
+  filterValue,
   loading = false,
   organization,
   page = 1,
   pageSize = DEFAULT_PAGE_SIZE,
-  quickFilterValue: initialQuickFilterValue,
+  quickFilterValue,
   rowCount: initialRowCount = 0,
   rows: initialRows = [],
   shiftTypes = [],
@@ -143,33 +137,23 @@ const Shifts = ({
   const openingHours = organization?.openingHours ?? "";
   const organizationSlug = organization?.slug ?? "";
 
-  const [paginationModel, setPaginationModel] = useState<GridPaginationModel>({
-    page: page - 1,
+  const {
+    filterModel,
+    handleFilterModelChange,
+    handlePaginationModelChange,
+    handleSortModelChange,
+    paginationModel,
+    setPaginationModel,
+    sortModel,
+  } = useDataGridQueryState({
+    filterField,
+    filterOperator,
+    filterValue,
+    page,
     pageSize,
-  });
-
-  const [sortModel, setSortModel] = useState<GridSortModel>(
-    sortBy && sortDirection ? [{ field: sortBy, sort: sortDirection }] : [],
-  );
-
-  const [filterModel, setFilterModel] = useState<GridFilterModel>({
-    items:
-      initialFilterField &&
-      initialFilterOperator &&
-      (initialFilterValue ||
-        NO_VALUE_FILTER_OPERATORS.includes(initialFilterOperator))
-        ? [
-            {
-              field: initialFilterField,
-              operator: initialFilterOperator,
-              value:
-                initialFilterOperator === "isAnyOf"
-                  ? initialFilterValue?.split(",")
-                  : initialFilterValue,
-            },
-          ]
-        : [],
-    quickFilterValues: initialQuickFilterValue ? [initialQuickFilterValue] : [],
+    quickFilterValue,
+    sortBy,
+    sortDirection,
   });
 
   const [shiftFilter, setShiftFilter] = useState(initialShiftFilter);
@@ -221,6 +205,7 @@ const Shifts = ({
     },
     {
       fallbackData: { data: initialRows, total: initialRowCount },
+      keepPreviousData: true,
       onSuccess: () => {
         setTimeout(() => {
           apiRef.current?.autosizeColumns(autosizeOptions);
@@ -228,54 +213,6 @@ const Shifts = ({
         mutateCache(attendanceReviewCountsKey(organizationSlug));
       },
     },
-  );
-
-  const handlePaginationModelChange = useCallback(
-    (newModel: GridPaginationModel) => {
-      setPaginationModel(newModel);
-
-      updateQuery({
-        page: String(newModel.page + 1),
-        pageSize: String(newModel.pageSize),
-      });
-    },
-    [updateQuery],
-  );
-
-  const handleSortModelChange = useCallback(
-    (newModel: GridSortModel) => {
-      setSortModel(newModel);
-      setPaginationModel((previous) => ({ ...previous, page: 0 }));
-
-      updateQuery({
-        page: "1",
-        sortBy: newModel[0]?.field ?? "",
-        sortDirection: newModel[0]?.sort ?? "",
-      });
-    },
-    [updateQuery],
-  );
-
-  const handleFilterModelChange = useCallback(
-    (newModel: GridFilterModel) => {
-      setFilterModel(newModel);
-      setPaginationModel((previous) => ({ ...previous, page: 0 }));
-
-      const {
-        filterField = "",
-        filterOperator = "",
-        filterValue = "",
-      } = getFilterItemParams(newModel.items[0]);
-
-      updateQuery({
-        filterField,
-        filterOperator,
-        filterValue,
-        page: "1",
-        quickFilterValue: (newModel.quickFilterValues ?? []).join(" ").trim(),
-      });
-    },
-    [updateQuery],
   );
 
   const handleToggleShiftFilter = useCallback(
@@ -291,7 +228,7 @@ const Shifts = ({
         unreviewedOvertime: next === "unreviewedOvertime" ? "true" : "",
       });
     },
-    [shiftFilter, updateQuery],
+    [setPaginationModel, shiftFilter, updateQuery],
   );
 
   const handleCreateShift = useCallback(
@@ -365,12 +302,19 @@ const Shifts = ({
     [rows],
   );
 
+  const isReviewable = useCallback(
+    ({
+      employeeId: shiftEmployeeId,
+      unreviewedOvertime,
+    }: Pick<AttendanceShift, "employeeId" | "unreviewedOvertime">) =>
+      unreviewedOvertime.length > 0 &&
+      (canReviewOwn || shiftEmployeeId !== employeeId),
+    [canReviewOwn, employeeId],
+  );
+
   const selectedRows = useMemo(
-    () =>
-      getSelectedRows(rows, rowSelectionModel).filter(
-        ({ unreviewedOvertime }) => unreviewedOvertime.length,
-      ),
-    [rowSelectionModel, rows],
+    () => getSelectedRows(rows, rowSelectionModel).filter(isReviewable),
+    [isReviewable, rowSelectionModel, rows],
   );
 
   const handleBatchReviewExtraWork = useCallback(
@@ -438,24 +382,33 @@ const Shifts = ({
               (["approved", "rejected"] as const).map((status) => (
                 <Tooltip
                   key={status}
-                  title={tAttendance(
-                    status === "approved"
-                      ? "shifts.actions.approveExtraWork"
-                      : "shifts.actions.rejectExtraWork",
-                  )}
+                  title={
+                    row.unreviewedOvertime.length === 0
+                      ? ""
+                      : !canReviewOwn && row.employeeId === employeeId
+                        ? tAttendance("errors.cannotReviewSelf")
+                        : tAttendance(
+                            status === "approved"
+                              ? "shifts.actions.approveExtraWork"
+                              : "shifts.actions.rejectExtraWork",
+                          )
+                  }
                 >
-                  <StyledIconButton
-                    color={status === "approved" ? "success" : "error"}
-                    onClick={() => handleReviewExtraWork(row, status)}
-                    size="small"
-                    visible={row.unreviewedOvertime.length > 0}
-                  >
-                    {status === "approved" ? (
-                      <Check fontSize="small" />
-                    ) : (
-                      <Close fontSize="small" />
-                    )}
-                  </StyledIconButton>
+                  <span>
+                    <StyledIconButton
+                      color={status === "approved" ? "success" : "error"}
+                      disabled={!canReviewOwn && row.employeeId === employeeId}
+                      onClick={() => handleReviewExtraWork(row, status)}
+                      size="small"
+                      visible={row.unreviewedOvertime.length > 0}
+                    >
+                      {status === "approved" ? (
+                        <Check fontSize="small" />
+                      ) : (
+                        <Close fontSize="small" />
+                      )}
+                    </StyledIconButton>
+                  </span>
                 </Tooltip>
               ))}
             {canViewAuditLog && <AuditLogButton resourceId={row.id} />}
@@ -565,8 +518,10 @@ const Shifts = ({
     ],
     [
       canCancel,
+      canReviewOwn,
       canViewAuditLog,
       dateFilterOperators,
+      employeeId,
       enumFilterOperators,
       enumOptions.dayKind,
       format,
@@ -644,7 +599,9 @@ const Shifts = ({
         columns={columns}
         filterMode="server"
         filterModel={filterModel}
-        isRowSelectable={({ row }) => row.unreviewedOvertime.length > 0}
+        isRowSelectable={({ row: { employeeId, unreviewedOvertime } }) =>
+          isReviewable({ employeeId, unreviewedOvertime })
+        }
         loading={loading || isValidating}
         onFilterModelChange={handleFilterModelChange}
         onPaginationModelChange={handlePaginationModelChange}

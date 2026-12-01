@@ -1,0 +1,27 @@
+{
+  "accountingValuePerPoint": {
+    "empty": "未設定",
+    "hint": "只用於對帳，不影響會員累點與兌換",
+    "label": "每點會計價值",
+    "placeholder": "請輸入每點會計價值",
+    "value": "{value, number}"
+  },
+  "amountPerPoint": {
+    "empty": "未啟用",
+    "hint": "全品牌通用；清空即停用點數",
+    "label": "累積 1 點所需消費金額",
+    "placeholder": "請輸入累積 1 點所需消費金額",
+    "value": "{value, number}"
+  },
+  "label": "點數設定",
+  "pointsEnabledAt": {
+    "empty": "未啟用",
+    "label": "點數啟用時間"
+  },
+  "update": {
+    "disableWarning": "儲存後，全品牌門市付款的訂單都不再累積點數；之後重新啟用時，停用期間付款的訂單也不會補發點數。",
+    "disabled": "已停用點數",
+    "success": "已更新點數設定",
+    "title": "編輯點數設定"
+  }
+}

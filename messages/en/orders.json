@@ -52,7 +52,7 @@
         "label": "Reason for resetting",
         "placeholder": "e.g. Printer jammed, the original never came out"
       },
-      "resetCount": "This invoice has already been reset for printing {count} times",
+      "resetCount": "This invoice has already been reset for printing {count, plural, one {# time} other {# times}}",
       "success": "Invoice for order {orderNumber} reset to not printed",
       "title": "Reset to not printed"
     },
@@ -98,12 +98,12 @@
       "confirm": "Void invoice <bold>{invoiceNumber}</bold>? Voiding cannot be undone. A replacement invoice is issued right away with the buyer details below. Invoices that already have a credit note, or that fall outside the filing period, cannot be voided.",
       "customerIdentifier": {
         "helperText": "Leave blank to keep the buyer details from the voided invoice",
-        "invalid": "The tax ID must be 8 digits",
         "label": "Correct the tax ID"
       },
       "customerName": {
         "helperText": "Leave blank to keep the name from the voided invoice",
-        "label": "Correct the buyer name"
+        "label": "Correct the buyer name",
+        "requiresIdentifier": "Only applied together with a tax ID; a personal or donated invoice always uses the customer's own name"
       },
       "reason": {
         "label": "Reason for voiding",
@@ -164,6 +164,7 @@
       }
     },
     "items": {
+      "participant": "Ordered by: {nickname}",
       "title": "Order summary"
     },
     "notifications": {
@@ -204,6 +205,7 @@
         "longWait": "Long wait",
         "customerMistake": "Ordered by mistake",
         "customerCancelled": "Customer cancelled",
+        "storeClosed": "Store closed",
         "other": "Other"
       },
       "scope": {
@@ -221,6 +223,12 @@
     "total": "Total",
     "transaction": {
       "title": "Transaction"
+    },
+    "voidedInvoices": {
+      "operator": "Voided by",
+      "reason": "Reason for voiding",
+      "title": "Voided invoices",
+      "voidedAt": "Voided at"
     }
   },
   "invoiceStatus": "Invoice status",
@@ -231,6 +239,21 @@
     "voided": "Voided"
   },
   "invoiceType": "Invoice type",
+  "kitchen": {
+    "disconnected": "Live connection lost. Refreshing every {seconds} seconds…",
+    "empty": "No orders in preparation",
+    "refunded": "Refunded",
+    "serve": "Serve",
+    "sound": {
+      "hint": "Press Start to play a sound when a new order arrives",
+      "start": "Start"
+    },
+    "station": {
+      "all": "All stations",
+      "label": "Station"
+    },
+    "title": "Kitchen"
+  },
   "label": "Orders",
   "list": {
     "label": "Order List"
@@ -250,6 +273,14 @@
   "paymentDate": "Payment date",
   "paymentMethod": "Payment method",
   "pickupTime": "Pickup time",
+  "prepEstimate": {
+    "basis": {
+      "leadTime": "Estimated from item prep times",
+      "observed": "Estimated from the actual pace over the last 30 minutes"
+    },
+    "label": "Currently ready in about {minutes} min",
+    "tooltip": "{basis}; {count, plural, one {# in-progress order} other {# in-progress orders}} counted in the estimate"
+  },
   "printJobError": {
     "DeviceNotFound": "Printer not found",
     "ECPAY_REJECTED": "ECPay refused to return this invoice. It will retry automatically; if it keeps failing, cancel the print and verify with ECPay",

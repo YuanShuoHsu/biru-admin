@@ -1,7 +1,7 @@
 import { useTranslations } from "next-intl";
 import * as z from "zod";
 
-import { orderModeValues } from "@/types/api";
+import { itemAvailabilityValues, orderModeValues } from "@/types/api";
 
 import { refineRequiredLocalizedText } from "@/utils/locale";
 
@@ -14,8 +14,14 @@ export const useUpdateModifierFormSchema = () => {
       .superRefine(
         refineRequiredLocalizedText(tValidation("localizedText.required")),
       ),
-    priceAdjustment: z.string().trim().optional(),
-    availability: z.string().trim().optional(),
+    priceAdjustment: z
+      .string()
+      .trim()
+      .refine((value) => !value || Number.isInteger(Number(value)), {
+        error: tValidation("number.integer"),
+      })
+      .optional(),
+    availability: z.enum(itemAvailabilityValues),
     availableModes: z
       .array(z.enum(orderModeValues))
       .min(1, { error: tValidation("availableModes.notSelected") }),

@@ -100,6 +100,7 @@
       },
       "refusal": "模型拒答：{reason}",
       "error": "呼叫失敗：{message}",
+      "keyMissing": "請先在設定頁綁定 Claude API key",
       "subscription": "使用 Claude Code 訂閱額度判斷，不另外計費。",
       "request": {
         "title": "Claude Code 判斷",
@@ -562,6 +563,7 @@
     "webhook": {
       "actionsHint": "可用的 action：buy、sell、close；sell 可加 amount 只賣出部分",
       "copied": "已複製",
+      "copyFailed": "無法複製到剪貼簿",
       "copy": "複製",
       "regenerate": {
         "confirm": "重新產生後，舊的 token 會立即失效，TradingView 的 alert 也要一併更新。",

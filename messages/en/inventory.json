@@ -7,41 +7,69 @@
           "label": "Cancel Batch Delete Ingredients"
         },
         "submit": {
-          "confirm": "Are you sure you want to delete the following <bold>{count} ingredients</bold>?",
-          "error": "Failed to batch delete ingredients",
+          "confirm": "Are you sure you want to delete the following <bold>{count, plural, one {# ingredient} other {# ingredients}}</bold>? You can restore them from Recently deleted within 30 days.",
           "label": "Delete Selected Ingredients ({count})",
-          "success": "Deleted {count} ingredients"
+          "success": "Deleted {count, plural, one {# ingredient} other {# ingredients}}"
         },
         "title": "Batch Delete Ingredients"
       },
       "createIngredient": {
-        "error": "Failed to create ingredient",
         "success": "Ingredient {name} created",
         "title": "Create ingredient"
       },
       "deleteIngredient": {
-        "confirm": "Are you sure you want to delete <bold>{name}</bold>? This action cannot be undone.",
-        "error": "Failed to delete ingredient",
+        "confirm": "Are you sure you want to delete <bold>{name}</bold>? You can restore it from Recently deleted within 30 days.",
         "success": "Ingredient {name} deleted",
         "title": "Delete ingredient"
       },
       "label": "Actions",
+      "makeBatch": {
+        "quantity": {
+          "helperText": "Enter the total amount this batch actually made; materials are deducted in proportion to the recipe",
+          "label": "Actual yield",
+          "placeholder": "Please enter your actual yield"
+        },
+        "shortfall": "Not enough stock of: {names}. Please restock or count first",
+        "success": "Made a batch of {name}",
+        "title": "Make a batch"
+      },
+      "recordProductWaste": {
+        "menuItemId": {
+          "label": "Item",
+          "placeholder": "Please select your item"
+        },
+        "modifierIds": {
+          "label": "Modifiers",
+          "placeholder": "Please select your modifiers"
+        },
+        "servings": {
+          "label": "Servings wasted",
+          "placeholder": "Please enter the servings wasted"
+        },
+        "shortfall": "The amount wasted is more than the stock on record for: {names}. Count the stock first",
+        "success": "Recorded waste of {name}",
+        "title": "Record product waste"
+      },
+      "recordWaste": {
+        "quantity": {
+          "label": "Amount wasted",
+          "placeholder": "Please enter the amount wasted"
+        },
+        "success": "Recorded waste of {name}",
+        "title": "Record waste"
+      },
       "reorderIngredient": {
         "cancel": {
-          "confirm": "Are you sure you want to cancel <bold>ingredients</bold> reorder? Unsaved changes will be lost.",
           "label": "Cancel Ingredients Reorder"
         },
-        "confirm": "Are you sure you want to reorder <bold>ingredients</bold>?",
         "save": {
           "confirm": "Are you sure you want to save <bold>ingredients</bold> reorder?",
-          "error": "Failed to save reorder",
           "label": "Save Ingredients Reorder",
           "success": "Reorder saved"
         },
         "title": "Reorder Ingredients"
       },
       "updateIngredient": {
-        "error": "Failed to update ingredient",
         "success": "Ingredient {name} updated",
         "title": "Edit ingredient"
       },
@@ -74,6 +102,7 @@
     },
     "label": "Ingredient",
     "lowStock": "Low stock",
+    "lowStockReached": "{names} dropped to or below the low stock threshold",
     "lowStockThreshold": {
       "label": "Low stock threshold",
       "placeholder": "Please enter your Low stock threshold"
@@ -87,10 +116,17 @@
       "placeholder": "Please enter your Notes"
     },
     "outOfStock": "Out of stock",
+    "oversoldReached": "{names} ran out of stock, but paid orders still stand. Please check the actual stock.",
     "packageRequired": "Please fill in content and unit first",
     "price": {
       "label": "Price",
       "placeholder": "Please enter your price"
+    },
+    "recipeId": {
+      "chip": "House-made",
+      "helperText": "Unit cost is derived from the recipe's material cost and yield, so price, content and supplier are not needed",
+      "label": "Source recipe",
+      "placeholder": "Please select your source recipe"
     },
     "supplierId": {
       "label": "Supplier",
@@ -100,8 +136,17 @@
       "label": "Stock change notes",
       "placeholder": "Please enter your Stock change notes"
     },
+    "unitCode": {
+      "label": "Unit",
+      "placeholder": "Please select your unit"
+    },
     "unitPrice": {
       "label": "Unit cost"
+    },
+    "unlimitedStock": {
+      "helperText": "When checked, stock is not deducted and shortages never mark items as sold out. Cost still counts.",
+      "label": "Unlimited stock",
+      "recountHint": "Stock was not deducted while unlimited. Please recount."
     },
     "url": {
       "label": "Product link",
@@ -112,10 +157,20 @@
   "recipes": {
     "actions": {
       "createRecipe": {
-        "error": "Failed to create recipe"
+        "success": "Recipe added",
+        "title": "Add recipe"
       },
+      "deleteRecipe": {
+        "confirm": "Are you sure you want to delete <bold>{name}</bold>? You can restore it from Recently deleted within 30 days.",
+        "success": "Recipe deleted",
+        "title": "Delete recipe"
+      },
+      "editRecipe": {
+        "success": "Recipe updated",
+        "title": "Edit recipe"
+      },
+      "label": "Actions",
       "updateRecipe": {
-        "error": "Failed to update servings",
         "success": "Servings updated",
         "title": "Edit servings"
       },
@@ -140,41 +195,34 @@
             "label": "Cancel Batch Delete Recipe Ingredients"
           },
           "submit": {
-            "confirm": "Are you sure you want to delete the following <bold>{count} recipe ingredients</bold>?",
-            "error": "Failed to batch delete recipe ingredients",
+            "confirm": "Are you sure you want to delete the following <bold>{count, plural, one {# recipe ingredient} other {# recipe ingredients}}</bold>? You can restore them from Recently deleted within 30 days.",
             "label": "Delete Selected Recipe Ingredients ({count})",
-            "success": "Deleted {count} recipe ingredients"
+            "success": "Deleted {count, plural, one {# recipe ingredient} other {# recipe ingredients}}"
           },
           "title": "Batch Delete Recipe Ingredients"
         },
         "createRecipeIngredient": {
-          "error": "Failed to create recipe ingredient",
           "success": "Recipe ingredient created",
           "title": "Create recipe ingredient"
         },
         "deleteRecipeIngredient": {
-          "confirm": "Are you sure you want to delete <bold>{name}</bold>? This action cannot be undone.",
-          "error": "Failed to delete recipe ingredient",
+          "confirm": "Are you sure you want to delete <bold>{name}</bold>? You can restore it from Recently deleted within 30 days.",
           "success": "Recipe ingredient deleted",
           "title": "Delete recipe ingredient"
         },
         "label": "Actions",
         "reorderRecipeIngredient": {
           "cancel": {
-            "confirm": "Are you sure you want to cancel <bold>recipe ingredients</bold> reorder? Unsaved changes will be lost.",
             "label": "Cancel recipe ingredients reorder"
           },
-          "confirm": "Are you sure you want to reorder <bold>recipe ingredients</bold>?",
           "save": {
             "confirm": "Are you sure you want to save <bold>recipe ingredients</bold> reorder?",
-            "error": "Failed to save reorder",
             "label": "Save recipe ingredients reorder",
             "success": "Reorder saved"
           },
           "title": "Reorder recipe ingredients"
         },
         "updateRecipeIngredient": {
-          "error": "Failed to update recipe ingredient",
           "success": "Recipe ingredient updated",
           "title": "Edit recipe ingredient"
         }
@@ -199,10 +247,23 @@
     "margin": {
       "label": "Margin"
     },
+    "name": {
+      "label": "Recipe name",
+      "placeholder": "Please enter your recipe name"
+    },
     "recipeYield": {
       "label": "Servings",
       "placeholder": "Please enter your Servings",
       "unit": "servings"
+    },
+    "recipeYieldQuantity": {
+      "helperText": "Required together with the yield unit when this recipe is the source of a house-made ingredient",
+      "label": "Yield quantity",
+      "placeholder": "Please enter your yield quantity"
+    },
+    "recipeYieldUnitCode": {
+      "label": "Yield unit",
+      "placeholder": "Please select your yield unit"
     }
   },
   "reorder": "Order",
@@ -213,27 +274,23 @@
           "label": "Cancel Batch Delete Suppliers"
         },
         "submit": {
-          "confirm": "Are you sure you want to delete the following <bold>{count} suppliers</bold>?",
-          "error": "Failed to batch delete suppliers",
+          "confirm": "Are you sure you want to delete the following <bold>{count, plural, one {# supplier} other {# suppliers}}</bold>? You can restore them from Recently deleted within 30 days.",
           "label": "Delete Selected Suppliers ({count})",
-          "success": "Deleted {count} suppliers"
+          "success": "Deleted {count, plural, one {# supplier} other {# suppliers}}"
         },
         "title": "Batch Delete Suppliers"
       },
       "createSupplier": {
-        "error": "Failed to create supplier",
         "success": "Supplier created",
         "title": "Create supplier"
       },
       "deleteSupplier": {
-        "confirm": "Are you sure you want to delete <bold>{name}</bold>? This action cannot be undone.",
-        "error": "Failed to delete supplier",
+        "confirm": "Are you sure you want to delete <bold>{name}</bold>? You can restore it from Recently deleted within 30 days.",
         "success": "Supplier deleted",
         "title": "Delete supplier"
       },
       "label": "Actions",
       "updateSupplier": {
-        "error": "Failed to update supplier",
         "success": "Supplier updated",
         "title": "Edit supplier"
       }
@@ -254,6 +311,13 @@
     "telephone": {
       "label": "Phone",
       "placeholder": "Please enter your Phone"
+    },
+    "uniformInvoice": {
+      "column": "Tax invoice",
+      "hint": "When ticked, ingredients from this supplier are costed before tax, since the 5% input tax is deductible.",
+      "label": "Issues uniform invoices to the store",
+      "no": "No",
+      "yes": "Yes"
     },
     "url": {
       "label": "Website",
@@ -280,11 +344,25 @@
       "options": {
         "count": "Stock count",
         "consume": "Order usage",
-        "restore": "Order refund"
+        "restore": "Order refund",
+        "batch": "Batch made",
+        "waste": "Waste",
+        "receive": "Delivery received"
       }
     },
     "unitCost": {
       "label": "Unit cost"
+    },
+    "wasteReason": {
+      "label": "Waste reason",
+      "options": {
+        "expired": "Expired",
+        "spilled": "Spilled",
+        "madeWrong": "Made wrong",
+        "damaged": "Damaged",
+        "other": "Other"
+      },
+      "placeholder": "Please select a waste reason"
     }
   },
   "units": {

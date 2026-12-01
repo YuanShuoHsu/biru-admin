@@ -11,14 +11,19 @@ import { useCallback, useMemo, useState } from "react";
 import useSWR from "swr";
 
 import CreateOrganizationDialog from "./CreateOrganizationDialog";
-import DeleteOrganizationConfirm from "./DeleteOrganizationConfirm";
+import DeleteOrganizationConfirm, {
+  DELETE_ORGANIZATION_FORM_ID,
+} from "./DeleteOrganizationConfirm";
 import UpdateOrganizationDialog from "./UpdateOrganizationDialog";
 
 import DataGrid from "@/components/DataGrid";
 
 import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
 
-import { useOrganizations } from "@/hooks/organizations";
+import {
+  useDefaultOrganizationSlug,
+  useOrganizations,
+} from "@/hooks/organizations";
 import { useRowSelection } from "@/hooks/useRowSelection";
 import { useSession } from "@/hooks/useSession";
 
@@ -33,6 +38,7 @@ import {
   DoNotDisturbOn,
   Edit,
   ManageAccounts,
+  PersonAdd,
   Storefront,
 } from "@mui/icons-material";
 import {
@@ -50,7 +56,10 @@ import { useGridApiRef } from "@mui/x-data-grid";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
-import type { MyOrganization } from "@/types/organizations";
+import type {
+  MyOrganization,
+  OrganizationResponse,
+} from "@/types/organizations";
 
 import { stringAvatar } from "@/utils/avatar";
 import { getErrorMessage } from "@/utils/errors";
@@ -86,13 +95,17 @@ const ToolbarStack = styled(Stack)(({ theme }) => ({
   gap: theme.spacing(1),
 }));
 
+type OrganizationRow = MyOrganization | OrganizationResponse;
+
 interface OrganizationsProps {
   loading?: boolean;
+  organizations?: OrganizationResponse[];
   rows?: MyOrganization[];
 }
 
 const Organizations = ({
   loading = false,
+  organizations: initialOrganizations = [],
   rows: initialRows = [],
 }: OrganizationsProps) => {
   const [isSelectMode, setIsSelectMode] = useState(false);
@@ -102,6 +115,8 @@ const Organizations = ({
   const isPlatformAdmin = useSession()?.user.role === "admin";
 
   const { mutate: mutateOrganizations } = useOrganizations();
+  const { mutate: mutateDefaultOrganizationSlug } =
+    useDefaultOrganizationSlug();
 
   const {
     data: rows = initialRows,
@@ -120,10 +135,41 @@ const Organizations = ({
     },
   );
 
+  const {
+    data: organizations = initialOrganizations,
+    mutate: mutateAllOrganizations,
+  } = useSWR<OrganizationResponse[]>(
+    !loading && isPlatformAdmin
+      ? "/api/organizations?includeClosed=true"
+      : null,
+    fetcher,
+    { fallbackData: initialOrganizations },
+  );
+
+  const myOrganizationsById = useMemo(
+    () => new Map(rows.map((row) => [row.id, row])),
+    [rows],
+  );
+
+  const gridRows = useMemo<OrganizationRow[]>(
+    () => [
+      ...rows,
+      ...organizations.filter(({ id }) => !myOrganizationsById.has(id)),
+    ],
+    [myOrganizationsById, organizations, rows],
+  );
+
   const mutate = useCallback(() => {
     mutateMyOrganizations();
+    mutateAllOrganizations();
     mutateOrganizations();
-  }, [mutateMyOrganizations, mutateOrganizations]);
+    mutateDefaultOrganizationSlug();
+  }, [
+    mutateMyOrganizations,
+    mutateAllOrganizations,
+    mutateOrganizations,
+    mutateDefaultOrganizationSlug,
+  ]);
 
   const isOrganizationSelectable = useCallback(
     ({ deletable }: MyOrganization) => deletable,
@@ -178,27 +224,31 @@ const Organizations = ({
   const handleDeleteOrganization = useCallback(
     ({ id, name }: MyOrganization) => {
       setDialog({
-        confirmDisabled: true,
-        content: <DeleteOrganizationConfirm names={[name]} />,
-        onConfirm: async () => {
-          await authClient.organization.delete(
-            { organizationId: id },
-            {
-              onError: ({ error: { message } }) => {
-                enqueueSnackbar(message, { variant: "error" });
-              },
-              onSuccess: () => {
-                const message = tOrganizations(
-                  "actions.deleteOrganization.success",
-                  { name },
-                );
-                enqueueSnackbar(message, { variant: "success" });
+        content: (
+          <DeleteOrganizationConfirm
+            names={[name]}
+            onDelete={async () => {
+              await authClient.organization.delete(
+                { organizationId: id },
+                {
+                  onError: ({ error: { message } }) => {
+                    enqueueSnackbar(message, { variant: "error" });
+                  },
+                  onSuccess: () => {
+                    const message = tOrganizations(
+                      "actions.deleteOrganization.success",
+                      { name },
+                    );
+                    enqueueSnackbar(message, { variant: "success" });
 
-                mutate();
-              },
-            },
-          );
-        },
+                    mutate();
+                  },
+                },
+              );
+            }}
+          />
+        ),
+        formId: DELETE_ORGANIZATION_FORM_ID,
         open: true,
         title: tOrganizations("actions.deleteOrganization.title"),
       });
@@ -215,41 +265,47 @@ const Organizations = ({
     const count = selectedRows.length;
 
     setDialog({
-      confirmDisabled: true,
       content: (
         <DeleteOrganizationConfirm
           names={selectedRows.map(({ name }) => name)}
+          onDelete={async () => {
+            try {
+              await fetcher(`/api/organizations`, {
+                method: "DELETE",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ ids: selectedRows.map(({ id }) => id) }),
+              });
+
+              setIsSelectMode(false);
+              clearRowSelection();
+
+              setTimeout(
+                () => apiRef.current?.autosizeColumns(autosizeOptions),
+                0,
+              );
+
+              enqueueSnackbar(
+                tOrganizations(
+                  "actions.batchDeleteOrganization.submit.success",
+                  {
+                    count,
+                  },
+                ),
+                {
+                  variant: "success",
+                },
+              );
+            } catch (error) {
+              enqueueSnackbar(getErrorMessage(error), {
+                variant: "error",
+              });
+            }
+
+            mutate();
+          }}
         />
       ),
-      onConfirm: async () => {
-        try {
-          await fetcher(`/api/organizations`, {
-            method: "DELETE",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ ids: selectedRows.map(({ id }) => id) }),
-          });
-
-          setIsSelectMode(false);
-          clearRowSelection();
-
-          setTimeout(() => apiRef.current?.autosizeColumns(autosizeOptions), 0);
-
-          enqueueSnackbar(
-            tOrganizations("actions.batchDeleteOrganization.submit.success", {
-              count,
-            }),
-            {
-              variant: "success",
-            },
-          );
-        } catch (error) {
-          enqueueSnackbar(getErrorMessage(error), {
-            variant: "error",
-          });
-        }
-
-        mutate();
-      },
+      formId: DELETE_ORGANIZATION_FORM_ID,
       open: true,
       title: tOrganizations("actions.batchDeleteOrganization.submit.label", {
         count,
@@ -272,7 +328,7 @@ const Organizations = ({
   }, [apiRef, clearRowSelection]);
 
   const handleToggleClosed = useCallback(
-    ({ closedAt, id, name }: MyOrganization) => {
+    ({ closedAt, id, name }: OrganizationRow) => {
       const action = closedAt ? "reopenOrganization" : "closeOrganization";
 
       setDialog({
@@ -310,8 +366,46 @@ const Organizations = ({
     [mutate, setDialog, tOrganizations],
   );
 
+  const handleJoinOrganization = useCallback(
+    ({ id, name }: OrganizationResponse) => {
+      setDialog({
+        content: (
+          <DialogContentText>
+            {tOrganizations.rich("actions.joinAsPlatformAdmin.confirm", {
+              bold: (chunks) => <strong>{chunks}</strong>,
+              name,
+            })}
+          </DialogContentText>
+        ),
+        onConfirm: async () => {
+          try {
+            await fetcher(
+              `/api/organizations/${id}/platform-admin-membership`,
+              { method: "POST" },
+            );
+
+            enqueueSnackbar(
+              tOrganizations("actions.joinAsPlatformAdmin.success", { name }),
+              { variant: "success" },
+            );
+
+            mutate();
+          } catch (error) {
+            enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+          }
+        },
+        open: true,
+        title: tOrganizations("actions.joinAsPlatformAdmin.title"),
+      });
+    },
+    [mutate, setDialog, tOrganizations],
+  );
+
   const canUpdateOrganizations = rows.some(({ canUpdate }) => canUpdate);
   const canDeleteOrganizations = rows.some(({ deletable }) => deletable);
+  const hasMembershipColumn =
+    gridRows.length > rows.length ||
+    rows.some(({ joinedAsPlatformAdmin }) => joinedAsPlatformAdmin);
 
   const columns = useMemo<GridColDef[]>(
     () => [
@@ -323,11 +417,54 @@ const Organizations = ({
               field: "actions",
               filterable: false,
               headerName: tOrganizations("actions.label"),
-              renderCell: ({ row }: GridRenderCellParams<MyOrganization>) => {
+              renderCell: ({ row }: GridRenderCellParams<OrganizationRow>) => {
+                const myOrganization = myOrganizationsById.get(row.id);
+
+                if (!myOrganization)
+                  return (
+                    <ActionsStack direction="row">
+                      {row.closedAt ? (
+                        <Tooltip
+                          title={tOrganizations(
+                            "actions.reopenOrganization.title",
+                          )}
+                        >
+                          <IconButton
+                            onClick={(event) => {
+                              event.stopPropagation();
+
+                              handleToggleClosed(row);
+                            }}
+                            size="small"
+                          >
+                            <Storefront fontSize="small" />
+                          </IconButton>
+                        </Tooltip>
+                      ) : (
+                        <Tooltip
+                          title={tOrganizations(
+                            "actions.joinAsPlatformAdmin.title",
+                          )}
+                        >
+                          <IconButton
+                            onClick={(event) => {
+                              event.stopPropagation();
+
+                              handleJoinOrganization(row);
+                            }}
+                            size="small"
+                          >
+                            <PersonAdd fontSize="small" />
+                          </IconButton>
+                        </Tooltip>
+                      )}
+                    </ActionsStack>
+                  );
+
                 const {
                   canUpdate: canUpdateOrganization,
                   deletable: canDeleteOrganization,
-                } = row;
+                } = myOrganization;
 
                 return (
                   <ActionsStack direction="row">
@@ -355,7 +492,7 @@ const Organizations = ({
                           onClick={(event) => {
                             event.stopPropagation();
 
-                            handleUpdateOrganization(row);
+                            handleUpdateOrganization(myOrganization);
                           }}
                           size="small"
                           visible={canUpdateOrganization}
@@ -375,7 +512,7 @@ const Organizations = ({
                           onClick={(event) => {
                             event.stopPropagation();
 
-                            handleDeleteOrganization(row);
+                            handleDeleteOrganization(myOrganization);
                           }}
                           size="small"
                           visible={canDeleteOrganization}
@@ -427,6 +564,36 @@ const Organizations = ({
           />
         ),
       },
+      ...(hasMembershipColumn
+        ? [
+            {
+              field: "joinedAsPlatformAdmin",
+              headerName: tOrganizations("membership.label"),
+              renderCell: ({
+                row: { id },
+                value,
+              }: GridRenderCellParams<OrganizationRow>) =>
+                value && (
+                  <Chip
+                    color={myOrganizationsById.has(id) ? "primary" : "default"}
+                    label={value}
+                    size="small"
+                    variant="outlined"
+                  />
+                ),
+              valueGetter: (_value: unknown, { id }: OrganizationRow) => {
+                const myOrganization = myOrganizationsById.get(id);
+
+                if (!myOrganization)
+                  return tOrganizations("membership.notJoined");
+
+                return myOrganization.joinedAsPlatformAdmin
+                  ? tOrganizations("membership.joinedAsPlatformAdmin")
+                  : "";
+              },
+            },
+          ]
+        : []),
       {
         field: "logo",
         headerName: tOrganizations("logo"),
@@ -464,10 +631,13 @@ const Organizations = ({
       canUpdateOrganizations,
       format,
       handleDeleteOrganization,
+      handleJoinOrganization,
       handleToggleClosed,
       handleUpdateOrganization,
+      hasMembershipColumn,
       isPlatformAdmin,
       isSelectMode,
+      myOrganizationsById,
       router,
       tOrganizations,
     ],
@@ -539,7 +709,7 @@ const Organizations = ({
         onPaginationModelChange={() =>
           apiRef.current?.autosizeColumns(autosizeOptions)
         }
-        rows={rows}
+        rows={gridRows}
       />
     </>
   );

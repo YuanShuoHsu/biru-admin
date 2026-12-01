@@ -19,6 +19,8 @@
     }
   },
   "availability": {
+    "autoSoldOut": "售完（自动）",
+    "autoSoldOutHint": "剩余数量归零或食材不足，系统自动设为售完；补货后会自动恢复供应。",
     "label": "供应状态",
     "options": {
       "Discontinued": "已停售",
@@ -82,10 +84,8 @@
       },
       "reorderItem": {
         "cancel": {
-          "confirm": "确定要取消<bold>品项</bold>排序吗？未保存的更改将会丢失。",
           "label": "取消品项排序"
         },
-        "confirm": "确定要进行<bold>品项</bold>排序吗？",
         "save": {
           "confirm": "确定要保存<bold>品项</bold>排序吗？",
           "error": "排序保存失败",
@@ -128,10 +128,8 @@
         "label": "操作",
         "reorderAddOn": {
           "cancel": {
-            "confirm": "确定要取消<bold>加购</bold>排序吗？未保存的更改将会丢失。",
             "label": "取消加购排序"
           },
-          "confirm": "确定要进行<bold>加购</bold>排序吗？",
           "save": {
             "confirm": "确定要保存<bold>加购</bold>排序吗？",
             "error": "排序保存失败",
@@ -182,10 +180,8 @@
         },
         "batchDetach": {
           "cancel": {
-            "confirm": "确定要取消<bold>选项组挂载</bold>批量解除吗？已勾选的项目将会清除。",
             "label": "取消批量解除选项组挂载"
           },
-          "confirm": "确定要进行<bold>选项组挂载</bold>批量解除吗？",
           "submit": {
             "confirm": "确定要解除所选的 <bold>{count} 条选项组挂载</bold>吗？此操作不会删除组本身。",
             "error": "批量解除选项组挂载失败",
@@ -203,10 +199,8 @@
         "label": "操作",
         "reorder": {
           "cancel": {
-            "confirm": "确定要取消<bold>选项组</bold>排序吗？未保存的更改将会丢失。",
             "label": "取消选项组排序"
           },
-          "confirm": "确定要进行<bold>选项组</bold>排序吗？",
           "save": {
             "confirm": "确定要保存<bold>选项组</bold>排序吗？",
             "error": "排序保存失败",
@@ -226,14 +220,30 @@
       "label": "品项名称",
       "placeholder": "请输入您的品项名称"
     },
+    "observedPrepMinutes": {
+      "description": "近 14 天含此品项、非预约的已出餐订单，从付款（未付款则下单）到可取餐的整单分钟数中位数，含同单其他品项与排队等待；样本不足 5 笔时不显示",
+      "label": "实际备餐时间（近 14 天中位数）"
+    },
     "offers": {
       "availableHours": {
         "label": "可供应时段"
+      },
+      "dailyLimit": {
+        "helperText": "每天 04:00 把今日剩余恢复为此数量；保存时若每日限量有变动，今日剩余会按今日已售份数重新计算",
+        "label": "每日限量",
+        "placeholder": "请输入您的每日限量"
       },
       "deliveryLeadTimeMinutes": {
         "label": "备餐时间",
         "placeholder": "请输入您的备餐时间",
         "unit": "分钟"
+      },
+      "eligibleQuantity": {
+        "maxValue": {
+          "helperText": "登录会员按当日累计计算，未登录的客人按每笔订单计算",
+          "label": "限购",
+          "placeholder": "请输入您的限购份数"
+        }
       },
       "inventoryLevel": {
         "maxValue": {
@@ -249,6 +259,7 @@
           "placeholder": "请输入您的库存单位"
         },
         "value": {
+          "dailyLimitLabel": "今日剩余",
           "label": "库存数量",
           "placeholder": "请输入您的库存数量"
         }
@@ -335,10 +346,8 @@
       "label": "操作",
       "reorderGroup": {
         "cancel": {
-          "confirm": "确定要取消<bold>选项组</bold>排序吗？未保存的更改将会丢失。",
           "label": "取消选项组排序"
         },
-        "confirm": "确定要进行<bold>选项组</bold>排序吗？",
         "save": {
           "confirm": "确定要保存<bold>选项组</bold>排序吗？",
           "error": "排序保存失败",
@@ -399,10 +408,8 @@
       "label": "操作",
       "reorderModifier": {
         "cancel": {
-          "confirm": "确定要取消<bold>选项</bold>排序吗？未保存的更改将会丢失。",
           "label": "取消选项排序"
         },
-        "confirm": "确定要进行<bold>选项</bold>排序吗？",
         "save": {
           "confirm": "确定要保存<bold>选项</bold>排序吗？",
           "error": "排序保存失败",
@@ -421,7 +428,6 @@
       "label": "选项名称",
       "placeholder": "请输入您的选项名称"
     },
-    "label": "选项",
     "priceAdjustment": {
       "label": "加价金额",
       "placeholder": "请输入您的加价金额"
@@ -472,10 +478,8 @@
       "label": "操作",
       "reorderSection": {
         "cancel": {
-          "confirm": "确定要取消<bold>分类</bold>排序吗？未保存的更改将会丢失。",
           "label": "取消分类排序"
         },
-        "confirm": "确定要进行<bold>分类</bold>排序吗？",
         "save": {
           "confirm": "确定要保存<bold>分类</bold>排序吗？",
           "error": "排序保存失败",
@@ -501,8 +505,7 @@
     "name": {
       "label": "分类名称",
       "placeholder": "请输入您的分类名称"
-    },
-    "unassigned": "未分类"
+    }
   },
   "settings": {
     "actions": {

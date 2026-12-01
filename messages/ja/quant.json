@@ -100,6 +100,7 @@
       },
       "refusal": "モデルが回答を拒否：{reason}",
       "error": "呼び出し失敗：{message}",
+      "keyMissing": "先に設定ページで Claude API キーを連携してください",
       "subscription": "Claude Code のサブスクリプション枠で判断し、追加費用はかかりません。",
       "request": {
         "title": "Claude Code の判断",
@@ -562,6 +563,7 @@
     "webhook": {
       "actionsHint": "action は buy、sell、close が使えます。sell に amount を付けると一部だけ売却します",
       "copied": "コピーしました",
+      "copyFailed": "クリップボードにコピーできませんでした",
       "copy": "コピー",
       "regenerate": {
         "confirm": "古いトークンはすぐに無効になります。TradingView のアラートも更新してください。",

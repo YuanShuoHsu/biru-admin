@@ -38,7 +38,7 @@ interface WaitlistTicketDialogProps {
   mutate: () => void;
   organizationSlug: string;
   ticket?: WaitlistTicketListItem;
-  unavailable?: "closed" | "cutoff" | "paused" | null;
+  unavailable?: "closed" | "cutoff" | null;
 }
 
 const WaitlistTicketDialog = ({
@@ -144,7 +144,7 @@ const WaitlistTicketDialog = ({
     handleSubmit(onSubmitHandler)(event);
 
   return (
-    <FormBox id={WAITLIST_TICKET_FORM_ID} noValidate onSubmit={onSubmit}>
+    <FormBox id={WAITLIST_TICKET_FORM_ID} onSubmit={onSubmit}>
       {unavailable && (
         <Alert severity="info">
           {tWaitlist(`add.unavailable.${unavailable}`)}

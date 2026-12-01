@@ -1,8 +1,8 @@
+// https://nextjs.org/docs/app/guides/streaming#status-codes
+
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 
 import OrganizationsSlugTeams from ".";
 
@@ -10,10 +10,9 @@ import ErrorAlert from "@/components/ErrorAlert";
 
 import type { Locale } from "@/i18n/routing";
 
-import { authClient } from "@/lib/auth-client";
-
+import { settle } from "@/utils/fetcher";
 import { hasRolePermission, sortByCreatedAtDesc } from "@/utils/organizations";
-import { getSession } from "@/utils/session";
+import { getFullOrganization, getSession } from "@/utils/session";
 
 interface OrganizationsSlugTeamsPageProps {
   params: Promise<{ locale: Locale; slug: string }>;
@@ -31,18 +30,13 @@ export const generateMetadata = async ({
   return { title: tOrganizations("teams.label") };
 };
 
-const OrganizationsSlugTeamsContent = async ({
+const OrganizationsSlugTeamsPage = async ({
   params,
 }: OrganizationsSlugTeamsPageProps) => {
-  const [cookieStore, { slug }] = await Promise.all([cookies(), params]);
-
-  const cookieHeader = cookieStore.toString();
+  const { slug } = await params;
 
   const [{ data, error }, session] = await Promise.all([
-    authClient.organization.getFullOrganization({
-      query: { organizationSlug: decodeURIComponent(slug) },
-      fetchOptions: { headers: { cookie: cookieHeader } },
-    }),
+    settle(getFullOrganization(decodeURIComponent(slug))),
     getSession(),
   ]);
 
@@ -73,11 +67,5 @@ const OrganizationsSlugTeamsContent = async ({
     />
   );
 };
-
-const OrganizationsSlugTeamsPage = (props: OrganizationsSlugTeamsPageProps) => (
-  <Suspense fallback={<OrganizationsSlugTeams loading />}>
-    <OrganizationsSlugTeamsContent {...props} />
-  </Suspense>
-);
 
 export default OrganizationsSlugTeamsPage;

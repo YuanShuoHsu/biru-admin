@@ -6,7 +6,7 @@ import { NO_VALUE_FILTER_OPERATORS } from "@/constants/dataGrid";
 import {
   DEFAULT_PAGE,
   DEFAULT_PAGE_SIZE,
-  MAX_PAGE_SIZE,
+  resolvePagination,
 } from "@/constants/pagination";
 
 import { STORE_TIMEZONE } from "@/constants/timezone";
@@ -14,6 +14,8 @@ import { STORE_TIMEZONE } from "@/constants/timezone";
 import { sortDirectionValues } from "@/types/api";
 
 import type { FilterOperator, SortDirection } from "@/types/dataGrid";
+
+import { toFetchError } from "@/utils/errors";
 
 import type {
   GridFilterItem,
@@ -115,7 +117,7 @@ export const getFilterItemParams = (filterItem?: GridFilterItem) => {
   };
 };
 
-export type QuickFilterEnumOptions = Record<
+type QuickFilterEnumOptions = Record<
   string,
   { label: string; value: string }[]
 >;
@@ -148,17 +150,6 @@ interface GridSearchParams {
   sortBy?: string;
   sortDirection?: string;
 }
-
-const toBoundedInt = (
-  raw: string | undefined,
-  fallback: number,
-  max = Infinity,
-) => {
-  const value = Math.floor(Number(raw));
-  if (!Number.isSafeInteger(value) || value < 1) return fallback;
-
-  return Math.min(value, max);
-};
 
 interface ResolveGridSearchParamsOptions<
   SortField extends string,
@@ -197,8 +188,7 @@ export const resolveGridSearchParams = <
     ...restSearchParams
   } = searchParams;
 
-  const page = toBoundedInt(rawPage, DEFAULT_PAGE);
-  const pageSize = toBoundedInt(rawPageSize, DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE);
+  const { page, pageSize } = resolvePagination(rawPage, rawPageSize);
 
   const sortBy = sortFields.find((field) => field === rawSortBy);
   const sortDirection = sortDirectionValues.find(
@@ -255,8 +245,7 @@ export const resolveGridSearchParams = <
   };
 };
 
-export const getDataGridSearchParams = (
-  paginationModel: GridPaginationModel,
+export const getDataGridFilterSortParams = (
   filterModel: GridFilterModel,
   sortModel: GridSortModel,
   enumOptions?: QuickFilterEnumOptions,
@@ -266,8 +255,6 @@ export const getDataGridSearchParams = (
     .trim();
 
   const params = new URLSearchParams({
-    limit: String(paginationModel.pageSize),
-    offset: String(paginationModel.page * paginationModel.pageSize),
     ...getFilterItemParams(filterModel.items[0]),
     ...(quickFilterValue && { quickFilterValue }),
     ...(sortModel[0]?.field && { sortBy: sortModel[0].field }),
@@ -281,13 +268,25 @@ export const getDataGridSearchParams = (
   return params;
 };
 
+export const getDataGridSearchParams = (
+  paginationModel: GridPaginationModel,
+  filterModel: GridFilterModel,
+  sortModel: GridSortModel,
+  enumOptions?: QuickFilterEnumOptions,
+) =>
+  new URLSearchParams([
+    ["limit", String(paginationModel.pageSize)],
+    ["offset", String(paginationModel.page * paginationModel.pageSize)],
+    ...getDataGridFilterSortParams(filterModel, sortModel, enumOptions),
+  ]);
+
 export const getSelectedRows = <Row extends { id: string }>(
   rows: Row[],
   { ids, type }: GridRowSelectionModel,
 ) => rows.filter(({ id }) => ids.has(id) === (type === "include"));
 
 export const toExportDate = (value?: dayjs.ConfigType) =>
-  typeof value === "string" && /^\d{4}-\d{2}$/.test(value)
+  typeof value === "string" && /^\d{4}-\d{2}(-\d{2})?$/.test(value)
     ? value
     : dayjs(value).tz(STORE_TIMEZONE).format("YYYY-MM-DD");
 
@@ -307,3 +306,34 @@ export const getExportFileName = (...parts: (string | null | undefined)[]) =>
     .filter(Boolean)
     .join("_")
     .replace(/[\\/:*?"<>|]/g, "-");
+
+export const downloadCsv = async (
+  path: string,
+  fileName: string,
+  { fallbackMessage, locale }: { fallbackMessage: string; locale: string },
+) => {
+  const response = await fetch(`${process.env.NEXT_PUBLIC_NEST_URL}${path}`, {
+    credentials: "include",
+    headers: { "Accept-Language": locale },
+  });
+
+  if (!response.ok) {
+    const { message } = response.headers
+      .get("content-type")
+      ?.includes("application/json")
+      ? await response.json().catch(() => ({}))
+      : {};
+
+    throw toFetchError({
+      message: message || fallbackMessage,
+      status: response.status,
+    });
+  }
+
+  const url = URL.createObjectURL(await response.blob());
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = `${fileName}.csv`;
+  anchor.click();
+  URL.revokeObjectURL(url);
+};

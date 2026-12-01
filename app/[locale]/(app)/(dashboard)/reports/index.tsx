@@ -1,0 +1,1104 @@
+"use client";
+
+import dayjs, { type Dayjs } from "dayjs";
+import timezonePlugin from "dayjs/plugin/timezone";
+import utc from "dayjs/plugin/utc";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { useSearchParams } from "next/navigation";
+import { useMemo, useState } from "react";
+import { NumericFormat } from "react-number-format";
+import useSWR from "swr";
+
+import {
+  DATE_FORMAT,
+  getReportPath,
+  getReportQuery,
+  getSalesGroupField,
+  isItemGroupBy,
+  isValidRange,
+  MAX_RANGE_DAYS,
+  MONTH_FORMAT,
+  PERSONNEL_MONEY_FIELDS,
+  RESET_GRID_QUERY,
+  type ReportTab,
+  type ReportView,
+  SALES_GROUP_COLUMN_TYPES,
+  SALES_ITEM_FIELDS,
+  SALES_MONEY_FIELDS,
+  toReportGridQuery,
+  toStoreDate,
+} from "./definitions";
+
+import DataGrid from "@/components/DataGrid";
+import EmptyCell, { renderEmptyableCell } from "@/components/EmptyCell";
+import ErrorAlert from "@/components/ErrorAlert";
+
+import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
+import { DEFAULT_PAGE_SIZE, getPageSizeOptions } from "@/constants/pagination";
+import { STORE_TIMEZONE } from "@/constants/timezone";
+
+import { useCsvDownload } from "@/hooks/useCsvDownload";
+import { useDataGridQueryState } from "@/hooks/useDataGridQueryState";
+import {
+  useDateFilterOperators,
+  useEnumFilterOperators,
+  useNumberFilterOperators,
+  useStringFilterOperators,
+} from "@/hooks/useFilterOperators";
+import { useFormatMoney } from "@/hooks/useFormatMoney";
+import { useMonthFormat } from "@/hooks/useMonthFormat";
+import { useRoutes } from "@/hooks/useRoutes";
+import { useUpdateQuery } from "@/hooks/useUpdateQuery";
+
+import { Download, Settings } from "@mui/icons-material";
+import {
+  Alert,
+  Button,
+  MenuItem,
+  Stack,
+  Tab,
+  Tabs,
+  TextField,
+  Typography,
+} from "@mui/material";
+import { styled } from "@mui/material/styles";
+import {
+  type GridColDef,
+  useGridApiRef,
+  type ValueOptions,
+} from "@mui/x-data-grid";
+import { DatePicker } from "@mui/x-date-pickers/DatePicker";
+import type { PickerChangeHandlerContext } from "@mui/x-date-pickers/models";
+
+import { salesReportGroupByValues } from "@/types/api";
+import type { FilterOperator, SortDirection } from "@/types/dataGrid";
+import type { ApiOrderMode } from "@/types/orderMode";
+import type { OrderPaymentMethod } from "@/types/orders";
+import type { Organization } from "@/types/organizations";
+import type {
+  BreakEvenItemRow,
+  BreakEvenReportResponse,
+  InventoryReportResponse,
+  InventoryReportRow,
+  PersonnelCostReportResponse,
+  PersonnelCostReportRow,
+  SalesReportGroupBy,
+  SalesReportResponse,
+  SalesReportRow,
+} from "@/types/reports";
+
+import { fromCents } from "@/utils/attendance";
+import {
+  getDataGridSearchParams,
+  getExportDateRange,
+  getExportFileName,
+} from "@/utils/dataGrid";
+import {
+  getIngredientEnumOptions,
+  getOrderEnumOptions,
+} from "@/utils/enumOptions";
+import { fetcher } from "@/utils/fetcher";
+import { localize } from "@/utils/locale";
+
+dayjs.extend(utc);
+dayjs.extend(timezonePlugin);
+
+const ToolbarStack = styled(Stack)(({ theme }) => ({
+  alignItems: "center",
+  flexWrap: "wrap",
+  gap: theme.spacing(2),
+}));
+
+const TotalsStack = styled(Stack)(({ theme }) => ({
+  flexWrap: "wrap",
+  columnGap: theme.spacing(3),
+  rowGap: theme.spacing(0.5),
+}));
+
+const GroupByTextField = styled(TextField)({
+  minWidth: 160,
+});
+
+const SummaryStack = styled(Stack)(({ theme }) => ({
+  gap: theme.spacing(1),
+}));
+
+const PERCENT_FORMAT = {
+  maximumFractionDigits: 1,
+  style: "percent",
+} as const;
+
+const BREAK_EVEN_MONEY_FIELDS = ["revenue", "grossProfit", "cost"] as const;
+
+const BREAK_EVEN_SALES_SUMMARY = [
+  "revenue",
+  "outputTax",
+  "inputTax",
+  "businessTaxPayable",
+  "salesExcludingTax",
+  "costOfGoodsSold",
+  "paymentFees",
+] as const;
+
+const BREAK_EVEN_PROFIT_SUMMARY = [
+  "preTaxProfit",
+  "incomeTax",
+  "afterTaxProfit",
+] as const;
+
+const BREAK_EVEN_RATE_SUMMARY = [
+  "costOfGoodsSoldRate",
+  "grossMarginRate",
+  "paymentFeeRate",
+] as const;
+
+const BREAK_EVEN_TARGET_SUMMARY = [
+  "breakEvenRevenue",
+  "dailyBreakEvenRevenue",
+  "remainingDailyBreakEvenRevenue",
+  "targetRevenue",
+  "dailyTargetRevenue",
+] as const;
+
+const INVENTORY_FIELDS = [
+  "opening",
+  "received",
+  "consumed",
+  "wasted",
+  "adjusted",
+  "closing",
+  "theoreticalConsumption",
+  "actualConsumption",
+  "variance",
+] as const;
+
+const PERSONNEL_MONEY_LABELS = {
+  employerInsuranceCents: "employerInsurance",
+  employerPensionCents: "employerPension",
+  grossCents: "gross",
+  totalCents: "total",
+} as const;
+
+const REPORT_DATA_GRID_PROPS = {
+  ...DATA_GRID_PROPS,
+  slotProps: {
+    ...DATA_GRID_PROPS.slotProps,
+    toolbar: { disableExport: true },
+  },
+};
+
+interface ReportGridState {
+  breakEven?: BreakEvenReportResponse;
+  filterField?: string;
+  filterOperator?: FilterOperator;
+  filterValue?: string;
+  inventory?: InventoryReportResponse;
+  page: number;
+  pageSize: number;
+  personnel?: PersonnelCostReportResponse;
+  quickFilterValue?: string;
+  sales?: SalesReportResponse;
+  sortBy?: string;
+  sortDirection?: SortDirection;
+}
+
+interface ReportTableProps extends ReportGridState {
+  canViewWastedCost: boolean;
+  loading: boolean;
+  organization: Organization;
+  view: ReportView;
+}
+
+const ReportTable = ({
+  breakEven: initialBreakEven,
+  canViewWastedCost,
+  filterField,
+  filterOperator,
+  filterValue,
+  inventory: initialInventory,
+  loading,
+  organization,
+  page,
+  pageSize,
+  personnel: initialPersonnel,
+  quickFilterValue,
+  sales: initialSales,
+  sortBy,
+  sortDirection,
+  view,
+}: ReportTableProps) => {
+  const currency = organization.currency ?? "";
+
+  const { groupBy, tab } = view;
+
+  const {
+    filterModel,
+    handleFilterModelChange,
+    handlePaginationModelChange,
+    handleSortModelChange,
+    paginationModel,
+    sortModel,
+  } = useDataGridQueryState({
+    filterField,
+    filterOperator,
+    filterValue,
+    page,
+    pageSize,
+    quickFilterValue,
+    sortBy,
+    sortDirection,
+  });
+
+  const apiRef = useGridApiRef();
+
+  const dateFilterOperators = useDateFilterOperators();
+  const enumFilterOperators = useEnumFilterOperators();
+  const numberFilterOperators = useNumberFilterOperators();
+  const stringFilterOperators = useStringFilterOperators();
+
+  const format = useFormatter();
+
+  const formatMoney = useFormatMoney();
+
+  const locale = useLocale();
+
+  const tAttendance = useTranslations("attendance");
+  const tInventory = useTranslations("inventory");
+  const tOrder = useTranslations("order");
+  const tOrders = useTranslations("orders");
+  const tReports = useTranslations("reports");
+
+  const enumOptions = useMemo(
+    () => getIngredientEnumOptions(tInventory),
+    [tInventory],
+  );
+
+  const salesValueOptions = useMemo<
+    Partial<Record<SalesReportGroupBy, ValueOptions[]>>
+  >(() => {
+    const { mode, paymentMethod } = getOrderEnumOptions(tOrder, tOrders);
+
+    return { mode, paymentMethod };
+  }, [tOrder, tOrders]);
+
+  const reportUrl = `${getReportPath(organization.slug, tab)}?${getReportQuery(view)}&${toReportGridQuery(
+    tab,
+    getDataGridSearchParams(
+      paginationModel,
+      filterModel,
+      sortModel,
+      tab === "inventory" ? enumOptions : undefined,
+    ),
+  )}`;
+
+  const swrOptions = {
+    keepPreviousData: true,
+    onSuccess: () => {
+      setTimeout(() => {
+        apiRef.current?.autosizeColumns(autosizeOptions);
+      }, 0);
+    },
+  };
+
+  const {
+    data: sales,
+    error: salesError,
+    isValidating: isValidatingSales,
+    mutate: mutateSales,
+  } = useSWR(
+    !loading && tab === "sales" ? reportUrl : null,
+    (url: string) => fetcher<SalesReportResponse>(url),
+    { ...swrOptions, fallbackData: initialSales },
+  );
+
+  const {
+    data: inventory,
+    error: inventoryError,
+    isValidating: isValidatingInventory,
+    mutate: mutateInventory,
+  } = useSWR(
+    !loading && tab === "inventory" ? reportUrl : null,
+    (url: string) => fetcher<InventoryReportResponse>(url),
+    { ...swrOptions, fallbackData: initialInventory },
+  );
+
+  const {
+    data: personnel,
+    error: personnelError,
+    isValidating: isValidatingPersonnel,
+    mutate: mutatePersonnel,
+  } = useSWR(
+    !loading && tab === "personnel" ? reportUrl : null,
+    (url: string) => fetcher<PersonnelCostReportResponse>(url),
+    { ...swrOptions, fallbackData: initialPersonnel },
+  );
+
+  const {
+    data: breakEven,
+    error: breakEvenError,
+    isValidating: isValidatingBreakEven,
+    mutate: mutateBreakEven,
+  } = useSWR(
+    !loading && tab === "breakEven" ? reportUrl : null,
+    (url: string) => fetcher<BreakEvenReportResponse>(url),
+    { ...swrOptions, fallbackData: initialBreakEven },
+  );
+
+  const formatRate = (value: number) => format.number(value, PERCENT_FORMAT);
+
+  const salesColumns = useMemo<GridColDef[]>(() => {
+    const isItemGroup = isItemGroupBy(groupBy);
+
+    const groupLabel = ({ key, name }: SalesReportRow) => {
+      switch (groupBy) {
+        case "day":
+          return format.dateTime(
+            dayjs.tz(key, STORE_TIMEZONE).toDate(),
+            "date",
+          );
+        case "hour":
+          return `${key.padStart(2, "0")}:00`;
+        case "paymentMethod":
+          return tOrder(`checkout.payment.${key as OrderPaymentMethod}`);
+        case "mode":
+          return tOrder(`mode.${key as ApiOrderMode}.label`);
+        default:
+          return localize(name, locale) || key;
+      }
+    };
+
+    const groupType = SALES_GROUP_COLUMN_TYPES[groupBy];
+
+    return [
+      {
+        field: getSalesGroupField(groupBy),
+        filterOperators: {
+          date: dateFilterOperators,
+          number: numberFilterOperators,
+          singleSelect: enumFilterOperators,
+          string: stringFilterOperators,
+        }[groupType],
+        headerName: tReports(`groupBy.${groupBy}`),
+        type: groupType,
+        valueOptions: salesValueOptions[groupBy],
+        valueGetter: (_value: unknown, row: SalesReportRow) => {
+          switch (groupType) {
+            case "date":
+              return toStoreDate(row.key).toDate();
+            case "number":
+              return Number(row.key);
+            case "singleSelect":
+              return row.key;
+            default:
+              return groupLabel(row);
+          }
+        },
+        valueFormatter: (_value, row: SalesReportRow) => groupLabel(row),
+      },
+      {
+        field: "orders",
+        filterOperators: numberFilterOperators,
+        headerName: tReports("sales.orders"),
+        type: "number",
+      },
+      ...(isItemGroup
+        ? SALES_ITEM_FIELDS.map((field) => ({
+            field,
+            filterOperators: numberFilterOperators,
+            headerName: tReports(`sales.${field}`),
+            type: "number" as const,
+          }))
+        : []),
+      ...SALES_MONEY_FIELDS.map((field) => ({
+        field,
+        filterOperators: numberFilterOperators,
+        headerName: tReports(`sales.${field}`),
+        type: "number" as const,
+        valueFormatter: (value: number) => formatMoney(value, currency),
+      })),
+    ];
+  }, [
+    currency,
+    dateFilterOperators,
+    enumFilterOperators,
+    format,
+    formatMoney,
+    groupBy,
+    locale,
+    numberFilterOperators,
+    salesValueOptions,
+    stringFilterOperators,
+    tOrder,
+    tReports,
+  ]);
+
+  const inventoryColumns = useMemo<GridColDef[]>(
+    () => [
+      {
+        field: "name",
+        filterOperators: stringFilterOperators,
+        headerName: tReports("inventory.ingredient"),
+        valueGetter: (value: InventoryReportRow["name"]) =>
+          localize(value, locale),
+      },
+      {
+        field: "unitCode",
+        filterOperators: enumFilterOperators,
+        headerName: tReports("inventory.unit"),
+        type: "singleSelect",
+        valueOptions: enumOptions.unitCode,
+      },
+      ...INVENTORY_FIELDS.flatMap((field) => [
+        {
+          field,
+          filterOperators: numberFilterOperators,
+          headerName: tReports(`inventory.${field}`),
+          type: "number" as const,
+          valueGetter: (value: string) => Number(value),
+          valueFormatter: (value: number) =>
+            format.number(value, { maximumFractionDigits: 3 }),
+        },
+        ...(field === "wasted" && canViewWastedCost
+          ? [
+              {
+                field: "wastedCost",
+                filterOperators: numberFilterOperators,
+                headerName: tReports("inventory.wastedCost"),
+                type: "number" as const,
+                renderCell: renderEmptyableCell,
+                valueGetter: (value: InventoryReportRow["wastedCost"]) =>
+                  value == null ? null : Number(value),
+                valueFormatter: (value: number | null) =>
+                  value === null ? "" : formatMoney(value, currency),
+              },
+            ]
+          : []),
+      ]),
+    ],
+    [
+      canViewWastedCost,
+      currency,
+      enumFilterOperators,
+      enumOptions.unitCode,
+      format,
+      formatMoney,
+      locale,
+      numberFilterOperators,
+      stringFilterOperators,
+      tReports,
+    ],
+  );
+
+  const personnelColumns = useMemo<GridColDef[]>(
+    () => [
+      {
+        field: "jobTitle",
+        filterOperators: stringFilterOperators,
+        headerName: tAttendance("jobTitle"),
+        valueGetter: (value: PersonnelCostReportRow["jobTitle"]) =>
+          value ?? tReports("personnel.noJobTitle"),
+      },
+      {
+        field: "headcount",
+        filterOperators: numberFilterOperators,
+        headerName: tReports("personnel.headcount"),
+        type: "number",
+      },
+      ...PERSONNEL_MONEY_FIELDS.map((field) => ({
+        field,
+        filterOperators: numberFilterOperators,
+        headerName: tReports(`personnel.${PERSONNEL_MONEY_LABELS[field]}`),
+        type: "number" as const,
+        renderCell: renderEmptyableCell,
+        valueGetter: (value: string | null) =>
+          value === null ? null : fromCents(value),
+        valueFormatter: (value: number | null) =>
+          value === null ? "" : formatMoney(value, currency),
+      })),
+    ],
+    [
+      currency,
+      formatMoney,
+      numberFilterOperators,
+      stringFilterOperators,
+      tAttendance,
+      tReports,
+    ],
+  );
+
+  const breakEvenColumns = useMemo<GridColDef[]>(
+    () => [
+      {
+        field: "name",
+        filterOperators: stringFilterOperators,
+        headerName: tReports("breakEven.item.name"),
+      },
+      {
+        field: "quantity",
+        filterOperators: numberFilterOperators,
+        headerName: tReports("breakEven.item.quantity"),
+        type: "number",
+      },
+      ...BREAK_EVEN_MONEY_FIELDS.map((field) => ({
+        field,
+        filterOperators: numberFilterOperators,
+        headerName: tReports(`breakEven.item.${field}`),
+        type: "number" as const,
+        renderCell: renderEmptyableCell,
+        valueFormatter: (value: number | null) =>
+          value === null ? "" : formatMoney(value, currency),
+      })),
+      {
+        field: "grossMarginRate",
+        filterOperators: numberFilterOperators,
+        headerName: tReports("breakEven.item.grossMarginRate"),
+        type: "number",
+        renderCell: renderEmptyableCell,
+        valueFormatter: (value: BreakEvenItemRow["grossMarginRate"]) =>
+          value === null ? "" : format.number(value, PERCENT_FORMAT),
+      },
+    ],
+    [
+      currency,
+      format,
+      formatMoney,
+      numberFilterOperators,
+      stringFilterOperators,
+      tReports,
+    ],
+  );
+
+  const error = {
+    breakEven: breakEvenError,
+    inventory: inventoryError,
+    personnel: personnelError,
+    sales: salesError,
+  }[tab];
+  const isValidating = {
+    breakEven: isValidatingBreakEven,
+    inventory: isValidatingInventory,
+    personnel: isValidatingPersonnel,
+    sales: isValidatingSales,
+  }[tab];
+  const retry = {
+    breakEven: mutateBreakEven,
+    inventory: mutateInventory,
+    personnel: mutatePersonnel,
+    sales: mutateSales,
+  }[tab];
+
+  if (error) return <ErrorAlert onRetry={() => retry()} />;
+
+  const gridProps = {
+    ...REPORT_DATA_GRID_PROPS,
+    apiRef,
+    filterMode: "server" as const,
+    filterModel,
+    loading: loading || isValidating,
+    onFilterModelChange: handleFilterModelChange,
+    onPaginationModelChange: handlePaginationModelChange,
+    onSortModelChange: handleSortModelChange,
+    pageSizeOptions: getPageSizeOptions(paginationModel.pageSize),
+    paginationMode: "server" as const,
+    paginationModel,
+    sortingMode: "server" as const,
+    sortModel,
+  };
+
+  const formatOptionalMoney = (value: number | null) =>
+    value === null ? <EmptyCell /> : formatMoney(value, currency);
+
+  if (tab === "breakEven")
+    return (
+      <>
+        {breakEven && (
+          <SummaryStack>
+            <TotalsStack direction="row">
+              <Typography variant="subtitle2">
+                {tReports("breakEven.fixedCostTotal")}{" "}
+                {formatMoney(breakEven.fixedCostTotal, currency)}
+              </Typography>
+              {breakEven.fixedCosts.map(({ amount, category }) => (
+                <Typography key={category} variant="body2">
+                  {tReports(`operatingCosts.category.options.${category}`)}{" "}
+                  {formatMoney(amount, currency)}
+                </Typography>
+              ))}
+              <Typography variant="body2">
+                {tReports(`breakEven.personnel.${breakEven.personnel.source}`)}{" "}
+                {formatMoney(breakEven.personnel.amount, currency)}
+              </Typography>
+            </TotalsStack>
+            <TotalsStack direction="row">
+              {BREAK_EVEN_SALES_SUMMARY.map((field) => (
+                <Typography key={field} variant="body2">
+                  {tReports(`breakEven.summary.${field}`)}{" "}
+                  {formatMoney(breakEven[field], currency)}
+                </Typography>
+              ))}
+            </TotalsStack>
+            <TotalsStack direction="row">
+              {BREAK_EVEN_PROFIT_SUMMARY.map((field) => (
+                <Typography key={field} variant="body2">
+                  {tReports(`breakEven.summary.${field}`)}{" "}
+                  {formatMoney(breakEven[field], currency)}
+                </Typography>
+              ))}
+            </TotalsStack>
+            <TotalsStack direction="row">
+              {BREAK_EVEN_RATE_SUMMARY.map((field) => (
+                <Typography key={field} variant="body2">
+                  {tReports(`breakEven.summary.${field}`)}{" "}
+                  {breakEven[field] === null ? (
+                    <EmptyCell />
+                  ) : (
+                    formatRate(breakEven[field])
+                  )}
+                </Typography>
+              ))}
+              <Typography color="textSecondary" variant="body2">
+                {breakEven.costRateSource
+                  ? tReports(
+                      `breakEven.costRateSource.${breakEven.costRateSource}`,
+                      {
+                        since: format.dateTime(
+                          toStoreDate(breakEven.rateSince).toDate(),
+                          "date",
+                        ),
+                        until: format.dateTime(
+                          toStoreDate(breakEven.rateUntil).toDate(),
+                          "date",
+                        ),
+                      },
+                    )
+                  : tReports("breakEven.noCostRate")}
+              </Typography>
+            </TotalsStack>
+            <TotalsStack direction="row">
+              <Typography variant="body2">
+                {tReports("breakEven.summary.openDays", {
+                  open: breakEven.openDays,
+                  remaining: breakEven.remainingOpenDays,
+                })}
+              </Typography>
+              {BREAK_EVEN_TARGET_SUMMARY.filter(
+                (field) =>
+                  breakEven.targetProfit !== null ||
+                  (field !== "targetRevenue" && field !== "dailyTargetRevenue"),
+              ).map((field) => (
+                <Typography key={field} variant="subtitle2">
+                  {tReports(`breakEven.summary.${field}`)}{" "}
+                  {formatOptionalMoney(breakEven[field])}
+                </Typography>
+              ))}
+            </TotalsStack>
+            {breakEven.targetPreTaxProfit !== null && (
+              <Typography color="textSecondary" variant="body2">
+                {tReports("breakEven.targetPreTaxProfit", {
+                  amount: formatMoney(breakEven.targetPreTaxProfit, currency),
+                })}
+              </Typography>
+            )}
+            {breakEven.costRateSource === "menu" && (
+              <Alert severity="info">
+                {tReports("breakEven.menuEstimate")}
+              </Alert>
+            )}
+            {breakEven.paymentFeeRate === null && (
+              <Typography color="textSecondary" variant="body2">
+                {tReports("breakEven.noPaymentFeeRate")}
+              </Typography>
+            )}
+            {breakEven.unknownFeeOrders > 0 && (
+              <Typography color="textSecondary" variant="body2">
+                {tReports("breakEven.unknownFeeOrders", {
+                  count: breakEven.unknownFeeOrders,
+                })}
+              </Typography>
+            )}
+            {breakEven.unpricedItems > 0 && (
+              <Typography color="textSecondary" variant="body2">
+                {tReports("breakEven.unpricedItems", {
+                  count: breakEven.unpricedItems,
+                })}
+              </Typography>
+            )}
+            {breakEven.personnel.scheduledEmployees > 0 && (
+              <Typography color="textSecondary" variant="body2">
+                {tReports("breakEven.scheduledEmployees", {
+                  count: breakEven.personnel.scheduledEmployees,
+                })}
+              </Typography>
+            )}
+            {breakEven.personnel.unestimatedEmployees > 0 && (
+              <Typography color="textSecondary" variant="body2">
+                {tReports("breakEven.unestimatedEmployees", {
+                  count: breakEven.personnel.unestimatedEmployees,
+                })}
+              </Typography>
+            )}
+            <Typography color="textSecondary" variant="body2">
+              {tReports("breakEven.note")}
+            </Typography>
+          </SummaryStack>
+        )}
+        <DataGrid
+          {...gridProps}
+          columns={breakEvenColumns}
+          getRowId={({ menuItemId }) => menuItemId}
+          rowCount={breakEven?.total ?? 0}
+          rows={breakEven?.rows ?? []}
+        />
+      </>
+    );
+
+  return tab === "sales" ? (
+    <>
+      {sales && (
+        <TotalsStack direction="row">
+          <Typography variant="subtitle2">{tReports("sales.total")}</Typography>
+          <Typography variant="body2">
+            {tReports("sales.orders")} {format.number(sales.totals.orders)}
+          </Typography>
+          {SALES_MONEY_FIELDS.map((field) => (
+            <Typography key={field} variant="body2">
+              {tReports(`sales.${field}`)}{" "}
+              {formatMoney(sales.totals[field], currency)}
+            </Typography>
+          ))}
+        </TotalsStack>
+      )}
+      <DataGrid
+        {...gridProps}
+        columns={salesColumns}
+        getRowId={({ key }) => key}
+        rowCount={sales?.total ?? 0}
+        rows={sales?.rows ?? []}
+        slotProps={{
+          ...REPORT_DATA_GRID_PROPS.slotProps,
+          toolbar: {
+            ...REPORT_DATA_GRID_PROPS.slotProps.toolbar,
+            disableQuickFilter: !isItemGroupBy(groupBy),
+          },
+        }}
+      />
+    </>
+  ) : tab === "personnel" ? (
+    <>
+      {personnel && (
+        <>
+          <TotalsStack direction="row">
+            <Typography variant="subtitle2">
+              {tReports("sales.total")}
+            </Typography>
+            <Typography variant="body2">
+              {tReports("personnel.headcount")}{" "}
+              {format.number(personnel.totals.headcount)}
+            </Typography>
+            {PERSONNEL_MONEY_FIELDS.map((field) => (
+              <Typography key={field} variant="body2">
+                {tReports(`personnel.${PERSONNEL_MONEY_LABELS[field]}`)}{" "}
+                {personnel.totals[field] === null ? (
+                  <EmptyCell />
+                ) : (
+                  formatMoney(fromCents(personnel.totals[field]), currency)
+                )}
+              </Typography>
+            ))}
+          </TotalsStack>
+          {personnel.totals.missingEmployerInsurance > 0 && (
+            <Typography color="textSecondary" variant="body2">
+              {tReports("personnel.missingEmployerInsurance", {
+                count: personnel.totals.missingEmployerInsurance,
+              })}
+            </Typography>
+          )}
+          {personnel.unpublishedEmployees > 0 && (
+            <Typography color="textSecondary" variant="body2">
+              {tReports("personnel.unpublished", {
+                count: personnel.unpublishedEmployees,
+              })}
+            </Typography>
+          )}
+        </>
+      )}
+      <DataGrid
+        {...gridProps}
+        columns={personnelColumns}
+        getRowId={({ jobTitle }) => jobTitle ?? ""}
+        rowCount={personnel?.total ?? 0}
+        rows={personnel?.rows ?? []}
+      />
+    </>
+  ) : (
+    <>
+      {!!inventory?.wasteByReason.length && (
+        <TotalsStack direction="row">
+          <Typography variant="subtitle2">
+            {tReports("inventory.wasted")}
+          </Typography>
+          {inventory.wasteByReason.map(({ cost, occurrences, reason }) => (
+            <Typography key={reason} variant="body2">
+              {tInventory(`transactions.wasteReason.options.${reason}`)}{" "}
+              {tReports("inventory.occurrences", { count: occurrences })}
+              {cost !== undefined && (
+                <>
+                  {" "}
+                  {tReports("inventory.wastedCost")}{" "}
+                  {cost === null ? (
+                    <EmptyCell />
+                  ) : (
+                    formatMoney(Number(cost), currency)
+                  )}
+                </>
+              )}
+            </Typography>
+          ))}
+        </TotalsStack>
+      )}
+      <DataGrid
+        {...gridProps}
+        columns={inventoryColumns}
+        getRowId={({ ingredientId }) => ingredientId}
+        rowCount={inventory?.total ?? 0}
+        rows={inventory?.rows ?? []}
+      />
+    </>
+  );
+};
+
+interface ReportsProps extends Partial<ReportGridState> {
+  canManageOperatingCosts: boolean;
+  canViewBreakEven: boolean;
+  canViewInventory: boolean;
+  canViewPersonnel: boolean;
+  canViewSales: boolean;
+  canViewWastedCost: boolean;
+  loading?: boolean;
+  organization: Organization;
+  view: ReportView;
+}
+
+const Reports = ({
+  canManageOperatingCosts,
+  canViewBreakEven,
+  canViewInventory,
+  canViewPersonnel,
+  canViewSales,
+  canViewWastedCost,
+  loading = false,
+  organization,
+  page = 1,
+  pageSize = DEFAULT_PAGE_SIZE,
+  view: initialView,
+  ...initialGrid
+}: ReportsProps) => {
+  const [view, setView] = useState<ReportView>(initialView);
+  const [grid, setGrid] = useState<ReportGridState>({
+    ...initialGrid,
+    page,
+    pageSize,
+  });
+
+  const { groupBy, month, since, tab, targetProfit, until } = view;
+
+  const { download, downloading } = useCsvDownload();
+
+  const navItem = useRoutes();
+
+  const monthFormat = useMonthFormat();
+
+  const searchParams = useSearchParams();
+
+  const tReports = useTranslations("reports");
+
+  const updateQuery = useUpdateQuery();
+
+  const reportPath = getReportPath(organization.slug, tab);
+  const query = getReportQuery(view);
+
+  const updateView = (changes: Partial<ReportView>) => {
+    setView((previous) => ({ ...previous, ...changes }));
+    setGrid({
+      page: 1,
+      pageSize: Number(searchParams.get("pageSize")) || pageSize,
+    });
+    updateQuery({ ...changes, ...RESET_GRID_QUERY });
+  };
+
+  const handleSinceChange = (
+    value: Dayjs | null,
+    { validationError }: PickerChangeHandlerContext<unknown>,
+  ) => {
+    if (validationError || !value?.isValid()) return;
+
+    const nextSince = value.format(DATE_FORMAT);
+
+    updateView({
+      since: nextSince,
+      ...(!isValidRange(nextSince, until) && { until: nextSince }),
+    });
+  };
+
+  const handleUntilChange = (
+    value: Dayjs | null,
+    { validationError }: PickerChangeHandlerContext<unknown>,
+  ) => {
+    if (validationError || !value?.isValid()) return;
+
+    updateView({ until: value.format(DATE_FORMAT) });
+  };
+
+  const handleExport = () =>
+    download(
+      `${reportPath}/export.csv?${query}`,
+      getExportFileName(
+        organization.name,
+        tReports("label"),
+        tReports(`tabs.${tab}`),
+        isMonthly ? month : getExportDateRange([since, until]),
+      ),
+    );
+
+  const isSales = tab === "sales";
+  const isBreakEven = tab === "breakEven";
+  const isMonthly = tab === "personnel" || isBreakEven;
+  const startDate = toStoreDate(since);
+
+  return (
+    <>
+      <Tabs
+        aria-label="report tabs"
+        onChange={(_, value: ReportTab) => updateView({ tab: value })}
+        scrollButtons="auto"
+        value={tab}
+        variant="scrollable"
+      >
+        {canViewSales && <Tab label={tReports("tabs.sales")} value="sales" />}
+        {canViewInventory && (
+          <Tab label={tReports("tabs.inventory")} value="inventory" />
+        )}
+        {canViewPersonnel && (
+          <Tab label={tReports("tabs.personnel")} value="personnel" />
+        )}
+        {canViewBreakEven && (
+          <Tab label={tReports("tabs.breakEven")} value="breakEven" />
+        )}
+      </Tabs>
+      <ToolbarStack direction="row">
+        {isMonthly ? (
+          <DatePicker
+            disabled={loading}
+            disableFuture
+            format={monthFormat}
+            label={tReports(
+              isBreakEven ? "breakEven.month" : "personnel.month",
+            )}
+            minDate={toStoreDate("2000-01-01")}
+            onChange={(value, { validationError }) => {
+              if (!validationError && value?.isValid())
+                updateView({ month: value.format(MONTH_FORMAT) });
+            }}
+            timezone={STORE_TIMEZONE}
+            value={toStoreDate(`${month}-01`)}
+            views={["year", "month"]}
+          />
+        ) : (
+          <>
+            <DatePicker
+              disabled={loading}
+              disableFuture
+              label={tReports("since")}
+              onChange={handleSinceChange}
+              timezone={STORE_TIMEZONE}
+              value={startDate}
+            />
+            <DatePicker
+              disabled={loading}
+              disableFuture
+              label={tReports("until")}
+              maxDate={startDate.add(MAX_RANGE_DAYS - 1, "day")}
+              minDate={startDate}
+              onChange={handleUntilChange}
+              timezone={STORE_TIMEZONE}
+              value={toStoreDate(until)}
+            />
+          </>
+        )}
+        {isSales && (
+          <GroupByTextField
+            disabled={loading}
+            label={tReports("groupBy.label")}
+            onChange={({ target }) =>
+              updateView({ groupBy: target.value as SalesReportGroupBy })
+            }
+            select
+            value={groupBy}
+          >
+            {salesReportGroupByValues.map((value) => (
+              <MenuItem key={value} value={value}>
+                {tReports(`groupBy.${value}`)}
+              </MenuItem>
+            ))}
+          </GroupByTextField>
+        )}
+        {isBreakEven && (
+          <>
+            <NumericFormat
+              allowNegative={false}
+              customInput={TextField}
+              decimalScale={2}
+              defaultValue={targetProfit}
+              disabled={loading}
+              isAllowed={({ floatValue }) =>
+                floatValue === undefined || floatValue <= 9999999999.99
+              }
+              key={targetProfit}
+              label={tReports("breakEven.targetProfit")}
+              onBlur={({ target }) => {
+                const value = target.value.replaceAll(",", "");
+
+                if (value !== targetProfit) updateView({ targetProfit: value });
+              }}
+              onKeyDown={(event) => {
+                if (event.key === "Enter")
+                  (event.target as HTMLInputElement).blur();
+              }}
+              thousandSeparator=","
+              valueIsNumericString
+            />
+            {canManageOperatingCosts && (
+              <Button
+                disabled={loading}
+                href={navItem("/reports/operating-costs").to}
+                startIcon={<Settings />}
+                variant="outlined"
+              >
+                {tReports("operatingCosts.manage")}
+              </Button>
+            )}
+          </>
+        )}
+        <Button
+          disabled={loading}
+          loading={downloading}
+          onClick={handleExport}
+          startIcon={<Download />}
+          variant="contained"
+        >
+          {tReports("export")}
+        </Button>
+      </ToolbarStack>
+      <ReportTable
+        {...grid}
+        canViewWastedCost={canViewWastedCost}
+        key={[tab, since, until, groupBy, month, targetProfit].join()}
+        loading={loading}
+        organization={organization}
+        view={view}
+      />
+    </>
+  );
+};
+
+export default Reports;

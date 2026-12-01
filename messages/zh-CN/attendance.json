@@ -36,10 +36,8 @@
     "actions": {
       "batchRevokeDeferral": {
         "cancel": {
-          "confirm": "确定要取消<bold>递延协议</bold>批量撤销吗？已勾选的项目将会清除。",
           "label": "取消批量撤销递延协议"
         },
-        "confirm": "确定要进行<bold>递延协议</bold>批量撤销吗？",
         "submit": {
           "confirm": "确定要撤销所选的 <bold>{count} 条递延协议</bold>吗？",
           "label": "撤销所选递延协议（{count}）",
@@ -247,6 +245,7 @@
   "graceMinutes": {
     "label": "迟到早退宽限（分钟）"
   },
+  "jobTitle": "职位",
   "laborInsuranceUnitCode": {
     "label": "劳保投保单位保险证号",
     "none": "未设置（仅计算本店人数）"
@@ -362,7 +361,7 @@
           "label": "取消批量删除假别"
         },
         "submit": {
-          "confirm": "确定要删除以下 <bold>{count} 条假别</bold>吗？尚未使用的假别额度将一并删除，且无法撤销。",
+          "confirm": "确定要删除以下 <bold>{count} 条假别</bold>吗？尚未使用的假别额度将一并删除，30 天内可在「最近删除」还原。",
           "label": "删除所选假别（{count}）",
           "success": "已删除 {count} 条假别"
         },
@@ -373,7 +372,7 @@
         "title": "新增假别"
       },
       "delete": {
-        "confirm": "确定要删除 <bold>{name}</bold> 吗？尚未使用的假别额度将一并删除，且无法撤销。",
+        "confirm": "确定要删除 <bold>{name}</bold> 吗？尚未使用的假别额度将一并删除，30 天内可在「最近删除」还原。",
         "success": "已删除假别 {name}",
         "title": "删除假别"
       },
@@ -829,10 +828,8 @@
     "actions": {
       "batchRevoke": {
         "cancel": {
-          "confirm": "确定要取消<bold>补假日</bold>批量撤销吗？已勾选的项目将会清除。",
           "label": "取消批量撤销补假日"
         },
-        "confirm": "确定要进行<bold>补假日</bold>批量撤销吗？",
         "submit": {
           "confirm": "确定要撤销所选的 <bold>{count} 条补假日</bold>吗？",
           "label": "撤销所选补假日（{count}）",
@@ -898,6 +895,7 @@
   "notProvided": "未填",
   "earningCategory": {
     "label": "类别",
+    "typeOption": "{name}（{category}）",
     "options": {
       "wage": "经常性工资",
       "bonus": "非经常性奖金"

@@ -1,10 +1,8 @@
 {
   "batchRestore": {
     "cancel": {
-      "confirm": "確定要取消<bold>資料</bold>批次還原嗎？已勾選的項目將會清除。",
       "label": "取消批次還原資料"
     },
-    "confirm": "確定要進行<bold>資料</bold>批次還原嗎？",
     "submit": {
       "confirm": "確定要還原所選的 <bold>{count} 筆資料</bold>嗎？同一次刪除的相關資料也會一起還原。",
       "label": "還原所選資料（{count}）",
@@ -26,6 +24,9 @@
   "restore": {
     "closed": "門市停業中，無法還原這類資料",
     "confirm": "確定要還原 <bold>{name}</bold> 嗎？{count, plural, =0 {} other {同一次刪除的 # 筆相關資料也會一起還原。}}",
+    "forbidden": "您沒有權限還原這類資料",
+    "ownerOnly": "只有擁有者才能還原擁有者成員或邀請",
+    "revokedPlatformAdmin": "這位成員是以平台管理員身分加入的，且已不是平台管理員，無法還原",
     "success": "已還原 {name}",
     "title": "還原"
   },
@@ -38,6 +39,13 @@
     "attendance_parental_child": "子女資料",
     "attendance_shift_type": "班別",
     "banner": "輪播圖",
+    "cash_device": "現金機台",
+    "catalog_item": "目錄品項",
+    "catalog_item_add_on": "目錄加購",
+    "catalog_item_modifier_group": "目錄品項選項群組",
+    "catalog_modifier": "目錄選項",
+    "catalog_modifier_group": "目錄選項群組",
+    "catalog_section": "目錄分類",
     "coupon": "優惠券",
     "ingredient": "食材",
     "invitation": "成員邀請",
@@ -49,10 +57,12 @@
     "modifier": "選項",
     "modifier_group": "選項群組",
     "offer": "品項價格",
+    "operating_cost": "固定成本",
     "organization": "店家",
     "payroll_earning_type": "薪資加項",
     "recipe": "食譜",
     "recipe_ingredient": "食譜食材",
+    "store_photo": "門市照片",
     "supplier": "供應商",
     "team": "團隊",
     "team_member": "團隊成員",

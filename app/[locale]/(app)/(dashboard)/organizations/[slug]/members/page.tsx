@@ -1,21 +1,24 @@
+// https://nextjs.org/docs/app/guides/streaming#status-codes
+
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 
 import OrganizationsSlugMembers from ".";
 
 import ErrorAlert from "@/components/ErrorAlert";
 
-import { ROLE_RANK } from "@/constants/organizations";
-
 import type { Locale } from "@/i18n/routing";
 
-import { authClient } from "@/lib/auth-client";
-
-import { hasRolePermission, sortByCreatedAtDesc } from "@/utils/organizations";
-import { getSession } from "@/utils/session";
+import { settle } from "@/utils/fetcher";
+import {
+  getMemberPermissions,
+  getPlatformAdminMemberIds,
+  hasRolePermission,
+  sortByCreatedAtDesc,
+} from "@/utils/organizations";
+import { getFullOrganization, getSession } from "@/utils/session";
 
 interface OrganizationsSlugMembersPageProps {
   params: Promise<{ locale: Locale; slug: string }>;
@@ -33,18 +36,13 @@ export const generateMetadata = async ({
   return { title: tOrganizations("members.label") };
 };
 
-const OrganizationsSlugMembersContent = async ({
+const OrganizationsSlugMembersPage = async ({
   params,
 }: OrganizationsSlugMembersPageProps) => {
-  const [cookieStore, { slug }] = await Promise.all([cookies(), params]);
-
-  const cookieHeader = cookieStore.toString();
+  const { slug } = await params;
 
   const [{ data, error }, session] = await Promise.all([
-    authClient.organization.getFullOrganization({
-      query: { organizationSlug: decodeURIComponent(slug) },
-      fetchOptions: { headers: { cookie: cookieHeader } },
-    }),
+    settle(getFullOrganization(decodeURIComponent(slug))),
     getSession(),
   ]);
 
@@ -69,26 +67,31 @@ const OrganizationsSlugMembersContent = async ({
   });
 
   const members = sortByCreatedAtDesc(data.members);
-  const ownerCount = members.filter(({ role }) => role === "owner").length;
+  const isPlatformAdmin = session.user.role === "admin";
+  const { data: platformAdminMemberIds = [] } = await settle(
+    getPlatformAdminMemberIds(data.id, {
+      headers: { cookie: (await cookies()).toString() },
+    }),
+  );
 
-  const canUpdateMemberRoles =
-    canUpdateMember &&
-    members.some(({ role }) => {
-      const isOnlyOwner = role === "owner" && ownerCount === 1;
-      const isHigherRoleRank = ROLE_RANK[currentUserRole] >= ROLE_RANK[role];
-
-      return !isOnlyOwner && isHigherRoleRank;
-    });
-  const canRemoveMembers =
-    canDeleteMember &&
-    members.some(({ role, userId }) => {
-      const isOnlyOwner = role === "owner" && ownerCount === 1;
-      const isCurrentUser = userId === session.user.id;
-
-      return !isCurrentUser && !isOnlyOwner;
-    });
-  const canLeaveOrganizations = members.some(
-    ({ userId }) => userId === session.user.id && ownerCount > 1,
+  const permissions = members.map((member) =>
+    getMemberPermissions(member, {
+      canDeleteMember,
+      canUpdateMember,
+      currentUserId: session.user.id,
+      currentUserRole,
+      members,
+      platformAdminMemberIds: isPlatformAdmin ? [] : platformAdminMemberIds,
+    }),
+  );
+  const canUpdateMemberRoles = permissions.some(
+    ({ canUpdateMemberRole }) => canUpdateMemberRole,
+  );
+  const canRemoveMembers = permissions.some(
+    ({ canRemoveMember }) => canRemoveMember,
+  );
+  const canLeaveOrganizations = permissions.some(
+    ({ canLeaveOrganization }) => canLeaveOrganization,
   );
 
   return (
@@ -102,16 +105,10 @@ const OrganizationsSlugMembersContent = async ({
       canUpdateMemberRoles={canUpdateMemberRoles}
       currentUserId={session.user.id}
       currentUserRole={currentUserRole}
+      initialPlatformAdminMemberIds={platformAdminMemberIds}
+      isPlatformAdmin={isPlatformAdmin}
     />
   );
 };
-
-const OrganizationsSlugMembersPage = (
-  props: OrganizationsSlugMembersPageProps,
-) => (
-  <Suspense fallback={<OrganizationsSlugMembers loading />}>
-    <OrganizationsSlugMembersContent {...props} />
-  </Suspense>
-);
 
 export default OrganizationsSlugMembersPage;

@@ -1,6 +1,7 @@
 // https://mui.com/material-ui/react-app-bar/#MenuAppBar.tsx
 // https://mui.com/material-ui/react-app-bar/#ResponsiveAppBar.tsx
 // https://mui.com/material-ui/react-menu/#AccountMenu.tsx
+// https://mui.com/material-ui/react-menu/#grouped-menu
 // https://mui.com/material-ui/react-tooltip/#DisabledTooltips.tsx
 
 "use client";
@@ -13,8 +14,11 @@ import { useSWRConfig } from "swr";
 
 import BadgeAvatars from "@/components/BadgeAvatars";
 
-import { useAuthNavItems, useLogoutNavItem } from "@/hooks/useAuth";
-import { useRoutes } from "@/hooks/useRoutes";
+import {
+  useAuthNavItems,
+  useLogoutNavItem,
+  useStorefrontNavItem,
+} from "@/hooks/useAuth";
 
 import { Link, usePathname } from "@/i18n/navigation";
 
@@ -147,7 +151,7 @@ const AccountMenu = () => {
   const tAuth = useTranslations("auth");
   const tooltipTitle = session ? session.user.email : tAuth("label");
 
-  const navItem = useRoutes();
+  const storefrontNavItem = useStorefrontNavItem();
 
   const addAccountItem = useAddAccountNavItem();
   const authNavItems = useAuthNavItems();
@@ -254,15 +258,34 @@ const AccountMenu = () => {
           </StyledListSubheader>
         )}
         {session && <Divider />}
+        {session && (
+          <ListSubheader color="primary">
+            {tAuth("accountMenu.group.member")}
+          </ListSubheader>
+        )}
         {session &&
           renderMenuItems(pathname, [
-            navItem("/auth/orders"),
-            navItem("/auth/coupons"),
-            navItem("/auth/points"),
-            navItem("/auth/settings"),
+            storefrontNavItem("/auth/orders"),
+            storefrontNavItem("/auth/coupons"),
+            storefrontNavItem("/auth/points"),
+          ])}
+        {session && <Divider />}
+        {session && (
+          <ListSubheader color="primary">
+            {tAuth("accountMenu.group.account")}
+          </ListSubheader>
+        )}
+        {session &&
+          renderMenuItems(pathname, [
+            storefrontNavItem("/auth/settings"),
             logoutItem,
           ])}
         {session && <Divider />}
+        {session && (
+          <ListSubheader color="primary">
+            {tAuth("accountMenu.group.otherAccounts")}
+          </ListSubheader>
+        )}
         {session &&
           otherSessions.map(({ session: { token }, user }) => {
             const name = getDisplayName(user);
@@ -289,7 +312,6 @@ const AccountMenu = () => {
               </MenuItem>
             );
           })}
-        {session && otherSessions.length > 0 && <Divider />}
         {session && renderMenuItems(pathname, [addAccountItem])}
         {!session && renderMenuItems(pathname, authNavItems)}
       </StyledMenu>

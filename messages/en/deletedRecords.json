@@ -1,14 +1,12 @@
 {
   "batchRestore": {
     "cancel": {
-      "confirm": "Are you sure you want to cancel batch restore <bold>records</bold>? Your selection will be cleared.",
       "label": "Cancel Batch Restore Records"
     },
-    "confirm": "Are you sure you want to batch restore <bold>records</bold>?",
     "submit": {
-      "confirm": "Are you sure you want to restore the <bold>{count} selected records</bold>? Related records deleted with them will be restored too.",
+      "confirm": "Are you sure you want to restore the <bold>{count, plural, one {# selected record} other {# selected records}}</bold>? Related records deleted with them will be restored too.",
       "label": "Restore Selected Records ({count})",
-      "success": "Restored {count} records"
+      "success": "Restored {count, plural, one {# record} other {# records}}"
     },
     "title": "Batch Restore Records"
   },
@@ -26,18 +24,28 @@
   "restore": {
     "closed": "The store is closed, so this data can't be restored",
     "confirm": "Restore <bold>{name}</bold>?{count, plural, =0 {} one { # related record deleted with it will be restored too.} other { # related records deleted with it will be restored too.}}",
+    "forbidden": "You don't have permission to restore this data",
+    "ownerOnly": "Only an owner can restore an owner's membership or invitation",
+    "revokedPlatformAdmin": "This member joined as a platform admin and is no longer one, so the membership can't be restored",
     "success": "{name} restored",
     "title": "Restore"
   },
   "table": {
     "attendance_annual_leave_deferral": "Annual leave deferral agreement",
     "attendance_employee": "Attendance employee",
-    "attendance_holiday_substitute": "Holiday substitutes",
-    "attendance_leave_case": "Event leave allowances",
+    "attendance_holiday_substitute": "Holiday substitute",
+    "attendance_leave_case": "Event leave allowance",
     "attendance_leave_type": "Leave type",
-    "attendance_parental_child": "Children",
-    "attendance_shift_type": "Shift types",
+    "attendance_parental_child": "Child record",
+    "attendance_shift_type": "Shift type",
     "banner": "Banner",
+    "cash_device": "Cash device",
+    "catalog_item": "Catalog item",
+    "catalog_item_add_on": "Catalog add-on",
+    "catalog_item_modifier_group": "Catalog item modifier group",
+    "catalog_modifier": "Catalog modifier",
+    "catalog_modifier_group": "Catalog modifier group",
+    "catalog_section": "Catalog section",
     "coupon": "Coupon",
     "ingredient": "Ingredient",
     "invitation": "Member invitation",
@@ -49,12 +57,14 @@
     "modifier": "Modifier",
     "modifier_group": "Modifier group",
     "offer": "Item price",
+    "operating_cost": "Fixed cost",
     "organization": "Store",
-    "payroll_earning_type": "Pay items",
+    "payroll_earning_type": "Pay item",
     "recipe": "Recipe",
     "recipe_ingredient": "Recipe ingredient",
+    "store_photo": "Store photo",
     "supplier": "Supplier",
-    "team": "Teams",
+    "team": "Team",
     "team_member": "Team member",
     "user": "User account"
   }

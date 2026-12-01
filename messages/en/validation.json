@@ -2,12 +2,24 @@
   "addOnMenuSectionId": {
     "required": "Please select an add-on section."
   },
+  "addressCountry": {
+    "notSelected": "Please select a country."
+  },
+  "addressLocality": {
+    "required": "City / Town is required."
+  },
+  "addressRegion": {
+    "required": "State / Province is required."
+  },
   "allowedIps": {
     "max": "At most {max} public IPs.",
     "required": "Public IPs are required."
   },
   "availableModes": {
     "notSelected": "Please select your sold in modes."
+  },
+  "backupCode": {
+    "required": "Backup code is required."
   },
   "banReason": {
     "maxLength": "Ban reason must not exceed 160 characters."
@@ -48,10 +60,6 @@
   "clockOutAt": {
     "afterClockInAt": "Clock-out must be later than clock-in."
   },
-  "confirmNewPassword": {
-    "mismatch": "Passwords do not match.",
-    "required": "Confirm new password is required."
-  },
   "confirmPassword": {
     "mismatch": "Passwords do not match.",
     "required": "Confirm password is required."
@@ -67,15 +75,10 @@
   "currency": {
     "notSelected": "Please select your currency."
   },
-  "currentPassword": {
-    "required": "Current password is required."
-  },
   "customerAddr": {
     "required": "Company address is required."
   },
   "customerIdentifier": {
-    "invalid": "Tax ID is not valid.",
-    "notFound": "No company found for this Tax ID.",
     "required": "Tax ID is required."
   },
   "customerName": {
@@ -83,6 +86,9 @@
   },
   "cutoffMinutes": {
     "required": "Minutes before closing is required."
+  },
+  "dateTime": {
+    "invalid": "Date and time is not valid."
   },
   "description": {
     "maxLength": "Description must not exceed 160 characters."
@@ -101,6 +107,10 @@
   },
   "eligibleQuantity": {
     "required": "Package size is required."
+  },
+  "eligibleQuantityMaxValue": {
+    "dailyLimitRequired": "Set a daily limit before setting a purchase limit.",
+    "exceedsDailyLimit": "The purchase limit cannot exceed the daily limit."
   },
   "email": {
     "invalid": "Email is not valid.",
@@ -128,17 +138,29 @@
   "graceMinutes": {
     "required": "Grace period is required."
   },
+  "hasMap": {
+    "invalid": "Paste the HTML or URL from Google Maps “Embed a map”."
+  },
   "hiredAt": {
     "required": "Employment start is required."
   },
   "holdMinutes": {
     "required": "Hold time is required."
   },
+  "image": {
+    "notSelected": "Please select your image."
+  },
   "ingredientId": {
     "notSelected": "Please select your ingredient."
   },
+  "inventoryLevel": {
+    "required": "Stock is required when unchecking unlimited stock."
+  },
   "invoiceType": {
     "notSelected": "Please select your invoice type."
+  },
+  "jobTitle": {
+    "maxLength": "Job title cannot exceed 50 characters."
   },
   "laborInsuranceUnitCode": {
     "invalid": "The unit number must be 8 digits followed by 1 uppercase letter."
@@ -157,6 +179,7 @@
   },
   "localizedText": {
     "completeOrEmpty": "All language fields must be filled in or left empty together.",
+    "maxLength": "Each language must not exceed {max} characters.",
     "required": "Please fill in the localized text."
   },
   "longitude": {
@@ -176,19 +199,22 @@
   "member": {
     "required": "Please select a member."
   },
+  "menuItemId": {
+    "notSelected": "Please select your item."
+  },
   "modifierGroupId": {
     "required": "Please select a modifier group."
   },
   "name": {
+    "maxLength": "Name cannot exceed 50 characters.",
     "required": "Name is required."
   },
   "newPassword": {
     "differentFromCurrent": "Be different from your current password.",
-    "letter": "Contain at least one letter.",
-    "match": "Matches the new password.",
-    "minLength": "Be at least 8 characters long.",
-    "number": "Contain at least one number.",
-    "sameAsCurrent": "New password must be different from your current password."
+    "match": "Matches the new password."
+  },
+  "note": {
+    "maxLength": "Notes must not exceed 50 characters."
   },
   "number": {
     "integer": "Please enter a whole number.",
@@ -200,6 +226,20 @@
   "occurredAt": {
     "maxDateTime": "Please select a punch time on or before now.",
     "required": "Punch time is required."
+  },
+  "openingHours": {
+    "required": "Set the opening hours, or turn on closed all day."
+  },
+  "operatingCost": {
+    "effectiveFrom": {
+      "required": "Select the effective month."
+    },
+    "monthlyAmount": {
+      "invalid": "Enter an amount of 0 or more with at most two decimals."
+    },
+    "note": {
+      "maxLength": "The note can be at most 200 characters."
+    }
   },
   "overtimeExtensionPeriod": {
     "invalid": "Select a start month."
@@ -213,6 +253,7 @@
   "password": {
     "letter": "Contain at least one letter.",
     "match": "Matches the password.",
+    "maxLength": "Be at most 128 characters long.",
     "minLength": "Be at least 8 characters long.",
     "number": "Contain at least one number."
   },
@@ -224,10 +265,12 @@
   },
   "pickupCutoffMinutes": {
     "invalid": "Cutoff before closing is not valid.",
+    "max": "Cutoff before closing cannot exceed {minutes} minutes.",
     "required": "Cutoff before closing is required."
   },
   "pickupLeadMinutes": {
     "invalid": "Minimum lead time is not valid.",
+    "max": "Minimum lead time must be shorter than {days, plural, one {# day} other {# days}}, or customers will have no pickup times to choose from.",
     "required": "Minimum lead time is required."
   },
   "pickupMaxAdvanceDays": {
@@ -262,6 +305,9 @@
   "recipeYield": {
     "required": "Servings is required."
   },
+  "recipeYieldUnitCode": {
+    "notSelected": "Please select your yield unit."
+  },
   "remark": {
     "maxLength": "Notes must not exceed 160 characters."
   },
@@ -280,12 +326,18 @@
   "role": {
     "required": "Please select a role."
   },
+  "servings": {
+    "required": "Servings wasted is required."
+  },
   "slug": {
     "letter": "Slug must contain at least one letter.",
     "required": "Slug is required."
   },
   "startsAt": {
     "required": "Start time is required."
+  },
+  "streetAddress": {
+    "required": "Street address is required."
   },
   "studentVacation": {
     "required": "Select the vacation start and end dates.",
@@ -304,14 +356,23 @@
   "terminatedAt": {
     "afterHiredAt": "Employment end must be after employment start."
   },
+  "twoFactorCode": {
+    "invalid": "Enter the 6-digit code."
+  },
   "unitCode": {
     "notSelected": "Please select your content unit."
   },
   "url": {
-    "invalid": "URL format is invalid."
+    "invalid": "URL format is invalid.",
+    "localePrefix": "Leave the language out of site paths: use /order, not /en/order."
   },
   "validFrom": {
-    "beforeValidThrough": "Start date must be before end date."
+    "order": "The end date can't be before the start date.",
+    "required": "Start date is required."
+  },
+  "validThrough": {
+    "ended": "The end date can't be before today.",
+    "required": "End date is required."
   },
   "workPermit": {
     "required": "Select the permit start and end dates.",
@@ -353,6 +414,7 @@
     "notSelected": "Select a pay item."
   },
   "businessNumber": {
+    "checksum": "This business ID number fails the check digit. Make sure it is correct.",
     "invalid": "Enter an 8-digit business ID number."
   },
   "taxId": {
@@ -388,5 +450,79 @@
   },
   "violationsAcknowledged": {
     "required": "Acknowledge the violations above before review."
+  },
+  "printed": {
+    "notSelected": "Please select the actual print result."
+  },
+  "printerIds": {
+    "notSelected": "Please select at least one printer."
+  },
+  "resetReason": {
+    "required": "Reset reason is required."
+  },
+  "voidReason": {
+    "required": "Void reason is required."
+  },
+  "wasteReason": {
+    "notSelected": "Please select a waste reason."
+  },
+  "confirmation": {
+    "mismatch": "The input does not match “{expected}”."
+  },
+  "refundReasonCode": {
+    "notSelected": "Please select a refund reason."
+  },
+  "refundReason": {
+    "required": "Details are required when the refund reason is “Other”."
+  },
+  "printerName": {
+    "required": "Enter a name."
+  },
+  "checklistItemLabel": {
+    "maxLength": "Item name cannot exceed 100 characters.",
+    "required": "Item name is required."
+  },
+  "checklistItemRange": {
+    "order": "Max cannot be less than min."
+  },
+  "checklistItems": {
+    "required": "Add at least one item."
+  },
+  "checklistItemValue": {
+    "required": "Enter a value."
+  },
+  "checklistTemplateName": {
+    "maxLength": "Name cannot exceed 50 characters.",
+    "required": "Name is required."
+  },
+  "cashDeviceCollection": {
+    "depositedAmount": {
+      "max": "Deposited amount cannot exceed 9,999,999.",
+      "required": "Deposited amount is required."
+    },
+    "empty": "The reported and deposited amounts can't both be 0.",
+    "reportedAmount": {
+      "max": "Reported amount cannot exceed 9,999,999.",
+      "required": "Reported amount is required."
+    }
+  },
+  "cashDeviceEventNote": {
+    "maxLength": "Note cannot exceed 500 characters."
+  },
+  "cashDeviceModel": {
+    "maxLength": "Model cannot exceed 100 characters."
+  },
+  "cashDeviceName": {
+    "maxLength": "Device name cannot exceed 50 characters.",
+    "required": "Device name is required."
+  },
+  "cashDeviceRefill": {
+    "count": {
+      "max": "Each denomination count cannot exceed 9,999."
+    },
+    "required": "Enter a count for at least one denomination."
+  },
+  "cashDeviceVendor": {
+    "maxLength": "Vendor cannot exceed 100 characters."
   }
 }

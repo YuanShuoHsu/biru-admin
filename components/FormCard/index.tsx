@@ -9,7 +9,7 @@ import {
   ListItem,
   ListItemText,
 } from "@mui/material";
-import { styled } from "@mui/material/styles";
+import { styled, type Theme } from "@mui/material/styles";
 
 export const StyledCardHeader = styled(CardHeader)(({ theme }) => ({
   padding: theme.spacing(2),
@@ -27,7 +27,7 @@ export const StyledCardContent = styled(CardContent)(({ theme }) => ({
   gap: theme.spacing(2),
 }));
 
-export const StyledListItem = styled(ListItem)(({ theme }) => ({
+const listItemStyles = (theme: Theme) => ({
   gap: theme.spacing(1),
 
   "& .MuiListItemSecondaryAction-root": {
@@ -37,6 +37,30 @@ export const StyledListItem = styled(ListItem)(({ theme }) => ({
     transform: "none",
     flexShrink: 0,
   },
+});
+
+export const StyledListItem = styled(ListItem)(({ theme }) =>
+  listItemStyles(theme),
+);
+
+export const StyledStackedListItem = styled(ListItem)(({ theme }) => ({
+  ...listItemStyles(theme),
+
+  [theme.breakpoints.down("sm")]: {
+    flexDirection: "column",
+    alignItems: "stretch",
+
+    "& .MuiListItemSecondaryAction-root .MuiButton-root": {
+      width: "100%",
+    },
+  },
+}));
+
+export const StyledOutlinedListItem = styled(ListItem)(({ theme }) => ({
+  ...listItemStyles(theme),
+  padding: theme.spacing(1.5),
+  border: `1px solid ${theme.vars.palette.divider}`,
+  borderRadius: theme.shape.borderRadius,
 }));
 
 export const StyledListItemText = styled(ListItemText)({
@@ -54,8 +78,9 @@ export const StyledCardActions = styled(CardActions)(({ theme }) => ({
   gap: theme.spacing(2),
 }));
 
+// https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#attr-fs-novalidate
 const FormCard = ({ ref, ...props }: CardProps<"form">) => (
-  <Card ref={ref} component="form" {...props} />
+  <Card ref={ref} component="form" noValidate variant="outlined" {...props} />
 );
 
 FormCard.displayName = "FormCard";

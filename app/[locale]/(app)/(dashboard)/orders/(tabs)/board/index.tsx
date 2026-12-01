@@ -22,6 +22,10 @@ import {
   usePrintInvoiceBlocker,
 } from "@/hooks/useOrderActions";
 import { useOrderModeLabel } from "@/hooks/useOrderModeLabel";
+import { useSocketConnection } from "@/hooks/useSocketConnection";
+
+import { menuSocket } from "@/app/socket";
+
 import { Person, Schedule } from "@mui/icons-material";
 import {
   Button,
@@ -38,6 +42,7 @@ import PrintJobChip from "@/components/PrintJobChip";
 import SelectAllTransferList, {
   type SelectAllTransferListAction,
 } from "@/components/SelectAllTransferList";
+import SpecialHoursAffectedAlert from "@/components/SpecialHoursAffectedAlert";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
@@ -46,6 +51,8 @@ import type { AdminOrderBoardColumn, OrderStatus } from "@/types/orders";
 import type { Organization } from "@/types/organizations";
 
 import { fetcher } from "@/utils/fetcher";
+
+const POLL_INTERVAL_MS = 15_000;
 
 const StyledStack = styled(Stack)(({ theme }) => ({
   flexWrap: "wrap",
@@ -83,11 +90,15 @@ const StatusText = styled("span", {
 });
 
 interface OrdersBoardProps {
+  canCreateRefund: boolean;
+  canVoidInvoices: boolean;
   columns: AdminOrderBoardColumn[];
   organization: Organization;
 }
 
 const OrdersBoard = ({
+  canCreateRefund,
+  canVoidInvoices,
   columns: initialColumns,
   organization: { slug: organizationSlug },
 }: OrdersBoardProps) => {
@@ -100,10 +111,13 @@ const OrdersBoard = ({
 
   const tOrders = useTranslations("orders");
 
+  const { isConnected } = useSocketConnection(menuSocket);
+
   const { data: boardColumns = initialColumns, mutate } = useSWR<
     AdminOrderBoardColumn[]
   >(`/api/organizations/${organizationSlug}/orders/board/admin`, {
     fallbackData: initialColumns,
+    refreshInterval: isConnected ? 0 : POLL_INTERVAL_MS,
   });
 
   const {
@@ -119,6 +133,7 @@ const OrdersBoard = ({
     handleResolveOrderTicket,
     handleUpdateCustomer,
     handleViewOrder,
+    pendingInvoicePrintOrderIds,
   } = useOrderActions(organizationSlug, mutate);
 
   const orderTicketPrinters = useOrderTicketPrinterStatuses(organizationSlug);
@@ -143,6 +158,7 @@ const OrdersBoard = ({
             color?: "error";
             disabledReason?: string;
             label: string;
+            loading?: boolean;
             onClick: () => void;
           }[] = [
             {
@@ -175,6 +191,7 @@ const OrdersBoard = ({
                   ? "actions.printInvoice.reprintLabel"
                   : "actions.printInvoice.title",
               ),
+              loading: pendingInvoicePrintOrderIds.has(order.id),
               onClick: () => handleConfirmPrintInvoice(order),
             },
             canResolveInvoicePrint(order) && {
@@ -183,20 +200,23 @@ const OrdersBoard = ({
             },
             canCancelInvoicePrint(order) && {
               label: tOrders("actions.cancelInvoicePrint.title"),
+              loading: pendingInvoicePrintOrderIds.has(order.id),
               onClick: () => void handleCancelInvoicePrint(order),
             },
             canResetInvoicePrint(order) && {
               label: tOrders("actions.resetInvoicePrint.title"),
               onClick: () => handleConfirmResetInvoicePrint(order),
             },
-            canVoidInvoice(order) && {
-              label: tOrders("actions.voidInvoice.title"),
-              onClick: () => handleConfirmVoidInvoice(order),
-            },
-            order.refundable && {
-              label: tOrders("actions.refund.title"),
-              onClick: () => handleRefund(order),
-            },
+            canVoidInvoices &&
+              canVoidInvoice(order) && {
+                label: tOrders("actions.voidInvoice.title"),
+                onClick: () => handleConfirmVoidInvoice(order),
+              },
+            canCreateRefund &&
+              order.refundable && {
+                label: tOrders("actions.refund.title"),
+                onClick: () => handleRefund(order),
+              },
             cancelTransition && {
               color: "error" as const,
               label: tOrders("actions.updateStatus.title.cancel"),
@@ -244,12 +264,13 @@ const OrdersBoard = ({
               </Stack>
             ),
             actions: actions.map(
-              ({ color, disabledReason, label, onClick }) => (
+              ({ color, disabledReason, label, loading, onClick }) => (
                 <Tooltip key={label} title={disabledReason ?? ""}>
                   <span>
                     <Button
                       color={color || "inherit"}
                       disabled={!!disabledReason}
+                      loading={loading}
                       onClick={onClick}
                       size="small"
                       variant="outlined"
@@ -268,6 +289,8 @@ const OrdersBoard = ({
       })),
     [
       boardColumns,
+      canCreateRefund,
+      canVoidInvoices,
       format,
       getOrderModeLabel,
       handleCancelInvoicePrint,
@@ -283,6 +306,7 @@ const OrdersBoard = ({
       handleUpdateCustomer,
       handleViewOrder,
       orderTicketPrinters,
+      pendingInvoicePrintOrderIds,
       printInvoiceBlockedBy,
       printInvoiceTooltip,
       tOrders,
@@ -402,11 +426,17 @@ const OrdersBoard = ({
     );
 
   return (
-    <SelectAllTransferList
-      actionsAlign="start"
-      columns={columns}
-      transferActions={transferActions}
-    />
+    <>
+      <SpecialHoursAffectedAlert
+        onProcessed={() => mutate()}
+        organizationSlug={organizationSlug}
+      />
+      <SelectAllTransferList
+        actionsAlign="start"
+        columns={columns}
+        transferActions={transferActions}
+      />
+    </>
   );
 };
 

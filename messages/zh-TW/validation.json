@@ -2,12 +2,24 @@
   "addOnMenuSectionId": {
     "required": "請選擇加購區塊。"
   },
+  "addressCountry": {
+    "notSelected": "請選擇國家/地區。"
+  },
+  "addressLocality": {
+    "required": "城市/區鄉鎮為必填。"
+  },
+  "addressRegion": {
+    "required": "縣市/州省為必填。"
+  },
   "allowedIps": {
     "max": "最多 {max} 個固定公網 IP。",
     "required": "固定公網 IP 為必填。"
   },
   "availableModes": {
     "notSelected": "請選擇您的販售方式。"
+  },
+  "backupCode": {
+    "required": "備用碼為必填。"
   },
   "banReason": {
     "maxLength": "封禁原因不能超過 160 個字元。"
@@ -48,10 +60,6 @@
   "clockOutAt": {
     "afterClockInAt": "下班時間必須晚於上班時間。"
   },
-  "confirmNewPassword": {
-    "mismatch": "兩次輸入的密碼不一致。",
-    "required": "確認新密碼為必填。"
-  },
   "confirmPassword": {
     "mismatch": "兩次輸入的密碼不一致。",
     "required": "確認密碼為必填。"
@@ -67,15 +75,10 @@
   "currency": {
     "notSelected": "請選擇您的幣別。"
   },
-  "currentPassword": {
-    "required": "目前密碼為必填。"
-  },
   "customerAddr": {
     "required": "公司地址為必填。"
   },
   "customerIdentifier": {
-    "invalid": "統一編號格式無效。",
-    "notFound": "查無對應的公司資料。",
     "required": "統一編號為必填。"
   },
   "customerName": {
@@ -83,6 +86,9 @@
   },
   "cutoffMinutes": {
     "required": "打烊前停止取號時間為必填。"
+  },
+  "dateTime": {
+    "invalid": "日期時間格式無效。"
   },
   "description": {
     "maxLength": "描述不能超過 160 個字元。"
@@ -101,6 +107,10 @@
   },
   "eligibleQuantity": {
     "required": "包裝容量為必填。"
+  },
+  "eligibleQuantityMaxValue": {
+    "dailyLimitRequired": "設定限購前請先設定每日限量。",
+    "exceedsDailyLimit": "限購不能大於每日限量。"
   },
   "email": {
     "invalid": "電子郵件無效。",
@@ -128,17 +138,29 @@
   "graceMinutes": {
     "required": "逾時寬限時間為必填。"
   },
+  "hasMap": {
+    "invalid": "請貼上 Google 地圖「嵌入地圖」的 HTML 或網址。"
+  },
   "hiredAt": {
     "required": "到職時間為必填。"
   },
   "holdMinutes": {
     "required": "叫號保留時間為必填。"
   },
+  "image": {
+    "notSelected": "請選擇您的圖片。"
+  },
   "ingredientId": {
     "notSelected": "請選擇您的食材。"
   },
+  "inventoryLevel": {
+    "required": "不限量改回追蹤時，庫存為必填。"
+  },
   "invoiceType": {
     "notSelected": "請選擇您的發票類型。"
+  },
+  "jobTitle": {
+    "maxLength": "職位不能超過 50 個字元。"
   },
   "laborInsuranceUnitCode": {
     "invalid": "保險證號須為 8 碼數字加 1 碼大寫英文字母。"
@@ -157,6 +179,7 @@
   },
   "localizedText": {
     "completeOrEmpty": "所有語言欄位必須同時填寫或同時留空。",
+    "maxLength": "每種語言最多 {max} 個字元。",
     "required": "請填寫多語言文字。"
   },
   "longitude": {
@@ -176,19 +199,22 @@
   "member": {
     "required": "請選擇成員。"
   },
+  "menuItemId": {
+    "notSelected": "請選擇您的品項。"
+  },
   "modifierGroupId": {
     "required": "請選擇修飾組。"
   },
   "name": {
+    "maxLength": "姓名不能超過 50 個字元。",
     "required": "姓名為必填。"
   },
   "newPassword": {
     "differentFromCurrent": "與目前密碼不相同。",
-    "letter": "包含至少一個英文字母。",
-    "match": "與新密碼一致。",
-    "minLength": "至少 8 個字元長度。",
-    "number": "包含至少一個數字。",
-    "sameAsCurrent": "新密碼不能與目前密碼相同。"
+    "match": "與新密碼一致。"
+  },
+  "note": {
+    "maxLength": "備註不能超過 50 個字元。"
   },
   "number": {
     "integer": "請輸入整數。",
@@ -200,6 +226,20 @@
   "occurredAt": {
     "maxDateTime": "請選擇現在或之前的打卡時間。",
     "required": "打卡時間為必填。"
+  },
+  "openingHours": {
+    "required": "請設定營業時間，或開啟整天公休。"
+  },
+  "operatingCost": {
+    "effectiveFrom": {
+      "required": "請選擇生效月份。"
+    },
+    "monthlyAmount": {
+      "invalid": "請輸入 0 以上、最多兩位小數的金額。"
+    },
+    "note": {
+      "maxLength": "備註最多 200 個字。"
+    }
   },
   "overtimeExtensionPeriod": {
     "invalid": "請選擇起始月份。"
@@ -213,6 +253,7 @@
   "password": {
     "letter": "包含至少一個英文字母。",
     "match": "與密碼一致。",
+    "maxLength": "最多 128 個字元長度。",
     "minLength": "至少 8 個字元長度。",
     "number": "包含至少一個數字。"
   },
@@ -224,10 +265,12 @@
   },
   "pickupCutoffMinutes": {
     "invalid": "打烊前截止時間格式無效。",
+    "max": "打烊前截止時間不可超過 {minutes} 分鐘。",
     "required": "打烊前截止時間為必填。"
   },
   "pickupLeadMinutes": {
     "invalid": "最短前置時間格式無效。",
+    "max": "最短前置時間需短於 {days} 天，否則顧客沒有可預約的時段。",
     "required": "最短前置時間為必填。"
   },
   "pickupMaxAdvanceDays": {
@@ -262,6 +305,9 @@
   "recipeYield": {
     "required": "份量為必填。"
   },
+  "recipeYieldUnitCode": {
+    "notSelected": "請選擇您的產量單位。"
+  },
   "remark": {
     "maxLength": "備註不能超過 160 個字元。"
   },
@@ -280,12 +326,18 @@
   "role": {
     "required": "請選擇角色。"
   },
+  "servings": {
+    "required": "報廢份數為必填。"
+  },
   "slug": {
     "letter": "網址識別碼必須包含至少一個英文字母。",
     "required": "網址識別碼為必填。"
   },
   "startsAt": {
     "required": "開始時間為必填。"
+  },
+  "streetAddress": {
+    "required": "街道地址為必填。"
   },
   "studentVacation": {
     "required": "請選擇寒暑假起訖日。",
@@ -304,14 +356,23 @@
   "terminatedAt": {
     "afterHiredAt": "離職時間必須晚於到職時間。"
   },
+  "twoFactorCode": {
+    "invalid": "請輸入 6 位數驗證碼。"
+  },
   "unitCode": {
     "notSelected": "請選擇您的內容量單位。"
   },
   "url": {
-    "invalid": "網址格式無效。"
+    "invalid": "網址格式無效。",
+    "localePrefix": "站內路徑不可包含語系，例如請填 /order 而不是 /zh-TW/order。"
   },
   "validFrom": {
-    "beforeValidThrough": "生效日期必須早於截止日期。"
+    "order": "截止日期不可早於生效日期。",
+    "required": "開始日期為必填。"
+  },
+  "validThrough": {
+    "ended": "結束日期不可早於今天。",
+    "required": "結束日期為必填。"
   },
   "workPermit": {
     "required": "請選擇工作許可起訖日。",
@@ -353,6 +414,7 @@
     "notSelected": "請選擇加項名目。"
   },
   "businessNumber": {
+    "checksum": "統一編號檢查碼不符，請確認號碼是否正確。",
     "invalid": "請輸入 8 碼統一編號。"
   },
   "taxId": {
@@ -388,5 +450,79 @@
   },
   "violationsAcknowledged": {
     "required": "請確認上述違規後再覆核。"
+  },
+  "printed": {
+    "notSelected": "請選擇實際的列印結果。"
+  },
+  "printerIds": {
+    "notSelected": "請至少選擇一台印表機。"
+  },
+  "resetReason": {
+    "required": "重設理由為必填。"
+  },
+  "voidReason": {
+    "required": "作廢原因為必填。"
+  },
+  "wasteReason": {
+    "notSelected": "請選擇報廢原因。"
+  },
+  "confirmation": {
+    "mismatch": "輸入的內容與要確認的「{expected}」不符。"
+  },
+  "refundReasonCode": {
+    "notSelected": "請選擇退款原因。"
+  },
+  "refundReason": {
+    "required": "退款原因選擇「其他」時，補充說明為必填。"
+  },
+  "printerName": {
+    "required": "請輸入名稱。"
+  },
+  "checklistItemLabel": {
+    "maxLength": "項目名稱不能超過 100 個字元。",
+    "required": "項目名稱為必填。"
+  },
+  "checklistItemRange": {
+    "order": "上限不能小於下限。"
+  },
+  "checklistItems": {
+    "required": "請至少新增一個項目。"
+  },
+  "checklistItemValue": {
+    "required": "請輸入數值。"
+  },
+  "checklistTemplateName": {
+    "maxLength": "名稱不能超過 50 個字元。",
+    "required": "名稱為必填。"
+  },
+  "cashDeviceCollection": {
+    "depositedAmount": {
+      "max": "實際存入金額不能超過 9,999,999。",
+      "required": "實際存入金額為必填。"
+    },
+    "empty": "機台回報與實際存入金額不能都是 0。",
+    "reportedAmount": {
+      "max": "機台回報金額不能超過 9,999,999。",
+      "required": "機台回報金額為必填。"
+    }
+  },
+  "cashDeviceEventNote": {
+    "maxLength": "備註不能超過 500 個字元。"
+  },
+  "cashDeviceModel": {
+    "maxLength": "型號不能超過 100 個字元。"
+  },
+  "cashDeviceName": {
+    "maxLength": "機台名稱不能超過 50 個字元。",
+    "required": "機台名稱為必填。"
+  },
+  "cashDeviceRefill": {
+    "count": {
+      "max": "每種面額數量不能超過 9,999。"
+    },
+    "required": "請輸入至少一種面額的數量。"
+  },
+  "cashDeviceVendor": {
+    "maxLength": "廠商不能超過 100 個字元。"
   }
 }

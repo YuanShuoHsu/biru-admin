@@ -1,6 +1,6 @@
 import { useTranslations } from "next-intl";
 
-import { PASSWORD_MIN_LENGTH } from "@/constants/password";
+import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "@/constants/password";
 
 export const usePasswordValidation = (
   password: string,
@@ -29,6 +29,15 @@ export const usePasswordValidation = (
       passed: /\d/.test(password),
       label: tValidation("password.number"),
     },
+    ...(password.length > PASSWORD_MAX_LENGTH
+      ? [
+          {
+            key: "maxLength",
+            passed: false,
+            label: tValidation("password.maxLength"),
+          },
+        ]
+      : []),
     ...(currentPassword !== undefined
       ? [
           {

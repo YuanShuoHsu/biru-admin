@@ -1,0 +1,25 @@
+import type { components } from "@/types/api";
+
+export type SalesReportGroupBy = components["schemas"]["SalesReportGroupBy"];
+export type SalesReportResponse =
+  components["schemas"]["SalesReportResponseDto"];
+export type SalesReportRow = components["schemas"]["SalesReportRowDto"];
+export type InventoryReportResponse =
+  components["schemas"]["InventoryReportResponseDto"];
+export type InventoryReportRow = components["schemas"]["InventoryReportRowDto"];
+export type PersonnelCostReportResponse =
+  components["schemas"]["PersonnelCostReportResponseDto"];
+export type PersonnelCostReportRow =
+  components["schemas"]["PersonnelCostReportRowDto"];
+export type BreakEvenReportResponse =
+  components["schemas"]["BreakEvenReportResponseDto"];
+export type BreakEvenItemRow = components["schemas"]["BreakEvenItemRowDto"];
+export type OperatingCost = components["schemas"]["OperatingCostResponseDto"];
+export type OperatingCostCategory =
+  components["schemas"]["OperatingCostCategory"];
+export type OperatingCostFilterField =
+  components["schemas"]["OperatingCostFilterField"];
+export type OperatingCostListResponse =
+  components["schemas"]["OperatingCostListResponseDto"];
+export type OperatingCostSortField =
+  components["schemas"]["OperatingCostSortField"];

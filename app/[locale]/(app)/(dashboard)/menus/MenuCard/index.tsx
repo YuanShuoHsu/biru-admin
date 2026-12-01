@@ -7,7 +7,7 @@ import UpdateMenuDialog from "../UpdateMenuDialog";
 
 import { DEFAULT_PAGINATION_QUERY } from "@/constants/pagination";
 
-import { Link, useRouter } from "@/i18n/navigation";
+import { useRouter } from "@/i18n/navigation";
 
 import { Edit, History, RestaurantMenu } from "@mui/icons-material";
 import {
@@ -76,7 +76,10 @@ const NameTypography = styled(Typography)({
   fontWeight: "bold",
 });
 
-const WrapTypography = styled(Typography)(wrapStyle);
+const WrapTypography = styled(Typography)({
+  ...wrapStyle,
+  whiteSpace: "pre-line",
+});
 
 const StyledCardActions = styled(CardActions)(({ theme }) => ({
   padding: theme.spacing(2),
@@ -118,8 +121,10 @@ const MenuCard = ({
 
   return (
     <StyledCard variant="outlined">
-      <StyledCardMedia image={menu?.image || undefined}>
-        {!menu?.image && <RestaurantMenu color="disabled" fontSize="large" />}
+      <StyledCardMedia image={menu?.imageUrl || undefined}>
+        {!menu?.imageUrl && (
+          <RestaurantMenu color="disabled" fontSize="large" />
+        )}
       </StyledCardMedia>
       <InfoStack>
         <StyledCardContent>
@@ -145,7 +150,6 @@ const MenuCard = ({
           )}
           {canViewAuditLog && (
             <Button
-              component={Link}
               href={getHref("/menus/audit-logs", {
                 ...DEFAULT_PAGINATION_QUERY,
                 organization: searchParams.get("organization"),

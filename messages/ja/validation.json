@@ -2,12 +2,24 @@
   "addOnMenuSectionId": {
     "required": "アドオンセクションを選択してください。"
   },
+  "addressCountry": {
+    "notSelected": "国・地域を選択してください。"
+  },
+  "addressLocality": {
+    "required": "市区町村は必須です。"
+  },
+  "addressRegion": {
+    "required": "都道府県・州は必須です。"
+  },
   "allowedIps": {
     "max": "固定公開IPは最大 {max} 件です。",
     "required": "固定公開IPは必須です。"
   },
   "availableModes": {
     "notSelected": "提供方式を選択してください。"
+  },
+  "backupCode": {
+    "required": "バックアップコードは必須です。"
   },
   "banReason": {
     "maxLength": "BAN理由は160文字以内で入力してください。"
@@ -48,10 +60,6 @@
   "clockOutAt": {
     "afterClockInAt": "退勤時刻は出勤時刻より後にしてください。"
   },
-  "confirmNewPassword": {
-    "mismatch": "パスワードが一致しません。",
-    "required": "新しいパスワードの確認は必須です。"
-  },
   "confirmPassword": {
     "mismatch": "パスワードが一致しません。",
     "required": "確認用パスワードは必須です。"
@@ -67,15 +75,10 @@
   "currency": {
     "notSelected": "通貨を選択してください。"
   },
-  "currentPassword": {
-    "required": "現在のパスワードは必須です。"
-  },
   "customerAddr": {
     "required": "会社住所は必須です。"
   },
   "customerIdentifier": {
-    "invalid": "統一番号が無効です。",
-    "notFound": "該当する会社が見つかりません。",
     "required": "統一番号は必須です。"
   },
   "customerName": {
@@ -83,6 +86,9 @@
   },
   "cutoffMinutes": {
     "required": "閉店前の受付終了時間は必須です。"
+  },
+  "dateTime": {
+    "invalid": "日時が無効です。"
   },
   "description": {
     "maxLength": "説明は160文字以内で入力してください。"
@@ -101,6 +107,10 @@
   },
   "eligibleQuantity": {
     "required": "内容量は必須です。"
+  },
+  "eligibleQuantityMaxValue": {
+    "dailyLimitRequired": "購入制限を設定する前に1日の限定数を設定してください。",
+    "exceedsDailyLimit": "購入制限は1日の限定数を超えられません。"
   },
   "email": {
     "invalid": "メールアドレスが無効です。",
@@ -128,17 +138,29 @@
   "graceMinutes": {
     "required": "超過猶予は必須です。"
   },
+  "hasMap": {
+    "invalid": "Google マップの「地図を埋め込む」の HTML または URL を貼り付けてください。"
+  },
   "hiredAt": {
     "required": "入社日時は必須です。"
   },
   "holdMinutes": {
     "required": "呼び出し後の確保時間は必須です。"
   },
+  "image": {
+    "notSelected": "画像を選択してください。"
+  },
   "ingredientId": {
     "notSelected": "食材を選択してください。"
   },
+  "inventoryLevel": {
+    "required": "在庫制限なしを解除する場合、在庫は必須です。"
+  },
   "invoiceType": {
     "notSelected": "インボイスの種類を選択してください。"
+  },
+  "jobTitle": {
+    "maxLength": "職種は50文字以内で入力してください。"
   },
   "laborInsuranceUnitCode": {
     "invalid": "保険証番号は数字 8 桁と大文字英字 1 文字で入力してください。"
@@ -157,6 +179,7 @@
   },
   "localizedText": {
     "completeOrEmpty": "すべての言語フィールドを入力するか、すべて空白にしてください。",
+    "maxLength": "各言語{max}文字以内で入力してください。",
     "required": "多言語テキストを入力してください。"
   },
   "longitude": {
@@ -176,19 +199,22 @@
   "member": {
     "required": "メンバーを選択してください。"
   },
+  "menuItemId": {
+    "notSelected": "商品を選択してください。"
+  },
   "modifierGroupId": {
     "required": "修飾グループを選択してください。"
   },
   "name": {
+    "maxLength": "氏名は50文字以内で入力してください。",
     "required": "氏名は必須です。"
   },
   "newPassword": {
     "differentFromCurrent": "現在のパスワードと異なる。",
-    "letter": "英字を1文字以上含む。",
-    "match": "新しいパスワードと一致。",
-    "minLength": "8文字以上の長さ。",
-    "number": "数字を1文字以上含む。",
-    "sameAsCurrent": "新しいパスワードは現在のパスワードと異なる必要があります。"
+    "match": "新しいパスワードと一致。"
+  },
+  "note": {
+    "maxLength": "備考は50文字以内で入力してください。"
   },
   "number": {
     "integer": "整数を入力してください。",
@@ -200,6 +226,20 @@
   "occurredAt": {
     "maxDateTime": "現在以前の打刻時刻を選択してください。",
     "required": "打刻日時は必須です。"
+  },
+  "openingHours": {
+    "required": "営業時間を設定するか、終日休業をオンにしてください。"
+  },
+  "operatingCost": {
+    "effectiveFrom": {
+      "required": "適用開始月を選択してください。"
+    },
+    "monthlyAmount": {
+      "invalid": "0 以上、小数点以下 2 桁までの金額を入力してください。"
+    },
+    "note": {
+      "maxLength": "メモは 200 文字以内で入力してください。"
+    }
   },
   "overtimeExtensionPeriod": {
     "invalid": "開始月を選択してください。"
@@ -213,6 +253,7 @@
   "password": {
     "letter": "英字を1文字以上含む。",
     "match": "パスワードと一致。",
+    "maxLength": "128文字以下の長さ。",
     "minLength": "8文字以上の長さ。",
     "number": "数字を1文字以上含む。"
   },
@@ -224,10 +265,12 @@
   },
   "pickupCutoffMinutes": {
     "invalid": "閉店前の締め切りが無効です。",
+    "max": "閉店前の締め切りは {minutes} 分を超えることはできません。",
     "required": "閉店前の締め切りは必須です。"
   },
   "pickupLeadMinutes": {
     "invalid": "最短リードタイムが無効です。",
+    "max": "最短リードタイムは {days} 日未満にしてください。超えると予約できる時間帯がなくなります。",
     "required": "最短リードタイムは必須です。"
   },
   "pickupMaxAdvanceDays": {
@@ -262,6 +305,9 @@
   "recipeYield": {
     "required": "出来上がり分量は必須です。"
   },
+  "recipeYieldUnitCode": {
+    "notSelected": "出来高の単位を選択してください。"
+  },
   "remark": {
     "maxLength": "備考は160文字以内で入力してください。"
   },
@@ -280,12 +326,18 @@
   "role": {
     "required": "役割を選択してください。"
   },
+  "servings": {
+    "required": "廃棄数は必須です。"
+  },
   "slug": {
     "letter": "スラッグには少なくとも1つのアルファベットを含める必要があります。",
     "required": "スラッグは必須です。"
   },
   "startsAt": {
     "required": "開始日時は必須です。"
+  },
+  "streetAddress": {
+    "required": "番地は必須です。"
   },
   "studentVacation": {
     "required": "冬休み・夏休みの開始日と終了日を選択してください。",
@@ -304,14 +356,23 @@
   "terminatedAt": {
     "afterHiredAt": "退職日時は入社日時より後でなければなりません。"
   },
+  "twoFactorCode": {
+    "invalid": "6桁の認証コードを入力してください。"
+  },
   "unitCode": {
     "notSelected": "内容量の単位を選択してください。"
   },
   "url": {
-    "invalid": "URLの形式が無効です。"
+    "invalid": "URLの形式が無効です。",
+    "localePrefix": "サイト内パスに言語を含めないでください（/ja/order ではなく /order）。"
   },
   "validFrom": {
-    "beforeValidThrough": "開始日は終了日より前でなければなりません。"
+    "order": "終了日は開始日より前にできません。",
+    "required": "開始日は必須です。"
+  },
+  "validThrough": {
+    "ended": "終了日は今日より前にできません。",
+    "required": "終了日は必須です。"
   },
   "workPermit": {
     "required": "就労許可の開始日と終了日を選択してください。",
@@ -353,6 +414,7 @@
     "notSelected": "加算項目を選択してください。"
   },
   "businessNumber": {
+    "checksum": "統一番号のチェックディジットが一致しません。番号をご確認ください。",
     "invalid": "8 桁の統一番号を入力してください。"
   },
   "taxId": {
@@ -388,5 +450,79 @@
   },
   "violationsAcknowledged": {
     "required": "上記の違反を確認してから承認してください。"
+  },
+  "printed": {
+    "notSelected": "実際の印刷結果を選択してください。"
+  },
+  "printerIds": {
+    "notSelected": "プリンターを 1 台以上選択してください。"
+  },
+  "resetReason": {
+    "required": "リセット理由は必須です。"
+  },
+  "voidReason": {
+    "required": "取消理由は必須です。"
+  },
+  "wasteReason": {
+    "notSelected": "廃棄理由を選択してください。"
+  },
+  "confirmation": {
+    "mismatch": "入力内容が「{expected}」と一致しません。"
+  },
+  "refundReasonCode": {
+    "notSelected": "返金理由を選択してください。"
+  },
+  "refundReason": {
+    "required": "返金理由が「その他」の場合、補足説明は必須です。"
+  },
+  "printerName": {
+    "required": "名称を入力してください。"
+  },
+  "checklistItemLabel": {
+    "maxLength": "項目名は100文字以内で入力してください。",
+    "required": "項目名は必須です。"
+  },
+  "checklistItemRange": {
+    "order": "上限は下限以上にしてください。"
+  },
+  "checklistItems": {
+    "required": "項目を 1 つ以上追加してください。"
+  },
+  "checklistItemValue": {
+    "required": "数値を入力してください。"
+  },
+  "checklistTemplateName": {
+    "maxLength": "名前は50文字以内で入力してください。",
+    "required": "名前は必須です。"
+  },
+  "cashDeviceCollection": {
+    "depositedAmount": {
+      "max": "実際の入金額は 9,999,999 以下で入力してください。",
+      "required": "実際の入金額は必須です。"
+    },
+    "empty": "機器報告額と実際の入金額を両方 0 にはできません。",
+    "reportedAmount": {
+      "max": "機器報告額は 9,999,999 以下で入力してください。",
+      "required": "機器報告額は必須です。"
+    }
+  },
+  "cashDeviceEventNote": {
+    "maxLength": "備考は 500 文字以内で入力してください。"
+  },
+  "cashDeviceModel": {
+    "maxLength": "型番は100文字以内で入力してください。"
+  },
+  "cashDeviceName": {
+    "maxLength": "端末名は50文字以内で入力してください。",
+    "required": "端末名は必須です。"
+  },
+  "cashDeviceRefill": {
+    "count": {
+      "max": "各金種の枚数は 9,999 以下で入力してください。"
+    },
+    "required": "少なくとも1つの金種の枚数を入力してください。"
+  },
+  "cashDeviceVendor": {
+    "maxLength": "メーカーは100文字以内で入力してください。"
   }
 }

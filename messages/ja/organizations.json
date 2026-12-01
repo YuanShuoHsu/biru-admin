@@ -27,6 +27,11 @@
       "title": "組織を削除",
       "typeName": "確認のため店舗名「{name}」を入力してください"
     },
+    "joinAsPlatformAdmin": {
+      "confirm": "<bold>{name}</bold> にプラットフォーム管理者として参加しますか？参加するとこの店舗のすべてのデータを管理でき、変更履歴に記録されます。",
+      "success": "{name} にプラットフォーム管理者として参加しました",
+      "title": "プラットフォーム管理者として参加"
+    },
     "label": "操作",
     "leaveOrganization": {
       "confirm": "<bold>{name}</bold> を退出しますか？",
@@ -115,6 +120,8 @@
       "label": "インボイスプリンター",
       "lastSeenAt": "最終接続",
       "neverSeen": "未接続",
+      "offline": "オフライン",
+      "online": "オンライン",
       "password": "パスワード",
       "pollInterval": "ポーリング間隔：約 {seconds} 秒",
       "queued": "未印刷のインボイス {count} 件をプリンターに送信しました",
@@ -150,6 +157,8 @@
       "remove": "プリンターを削除",
       "removeConfirm": "「{name}」を削除すると、未送信の伝票は品目が現在対応するプリンターに送られ、このプリンターを指定したカテゴリーと品目は未指定に戻ります。削除しますか？",
       "removeSuccess": "「{name}」を削除しました",
+      "rename": "名前を変更",
+      "renameSuccess": "プリンター名を「{name}」に変更しました",
       "reset": "パスワードを再設定",
       "resetConfirm": "再設定すると旧パスワードはすぐに無効になり、新しいパスワードを入力するまでプリンターは印刷できません。再設定しますか？",
       "setDefault": "デフォルトに設定",
@@ -159,26 +168,27 @@
       "username": "ID"
     },
     "qrSecret": {
-      "description": "QR コードが流出した場合（撮影されてネットに投稿されたなど）にのみ変更してください。変更すると、印刷済みのテーブル・カウンター・ドライブスルーの QR コードはすべて即時に無効になるため、ダウンロードし直して貼り替えてください。読み取り済みのお客様も読み取り直しが必要です。",
+      "description": "QR コードが流出した場合（撮影されてネットに投稿されたなど）にのみ変更してください。変更すると、印刷済みのテーブル・カウンター・ドライブスルー・順番待ちの QR コードはすべて即時に無効になるため、ダウンロードし直して貼り替えてください。読み取り済みのお客様も読み取り直しが必要です。",
       "label": "QR コードの変更",
       "neverRotated": "未変更",
       "restore": "前の QR コードに戻す",
       "restoreConfirm": "前回の変更前に印刷した QR コードが再び有効になり、現在の QR コードは即時に無効になります。戻しますか？",
       "restoreSuccess": "前の QR コードに戻しました",
       "rotate": "QR コードを変更",
-      "rotateConfirm": "印刷済みのテーブル・カウンター・ドライブスルーの QR コードはすべて即時に無効になります。ダウンロードし直して貼り替えるまで、お客様は QR コードから注文できません。誤って変更した場合は前の QR コードに戻せます。変更しますか？",
+      "rotateConfirm": "印刷済みのテーブル・カウンター・ドライブスルー・順番待ちの QR コードはすべて即時に無効になります。ダウンロードし直して貼り替えるまで、お客様は QR コードから注文や順番待ちの受付ができません。誤って変更した場合は前の QR コードに戻せます。変更しますか？",
       "rotateSuccess": "QR コードを変更しました。ダウンロードし直して貼り替えてください",
       "rotatedAt": "前回の変更"
+    },
+    "waitlist": {
+      "label": "順番待ち受付 QR コード"
     }
   },
   "invitations": {
     "actions": {
       "batchCancelInvitation": {
         "cancel": {
-          "confirm": "<bold>招待</bold>の一括キャンセルをキャンセルしますか？選択した項目はクリアされます。",
           "label": "招待の一括キャンセルをキャンセル"
         },
-        "confirm": "<bold>招待</bold>を一括キャンセルしますか？",
         "submit": {
           "confirm": "選択した <bold>{count} 件の招待</bold>をキャンセルしますか？",
           "label": "選択した招待をキャンセル（{count}）",
@@ -191,9 +201,15 @@
         "success": "{email} への招待のキャンセルに成功しました",
         "title": "招待をキャンセル"
       },
-      "label": "操作"
+      "label": "操作",
+      "reinvite": {
+        "confirm": "<bold>{email}</bold> を再招待しますか？新しい招待メールを送信し、期限切れのこの招待はキャンセルされます。",
+        "success": "{email} を再招待しました",
+        "title": "再招待"
+      }
     },
     "email": "メール",
+    "expired": "期限切れ",
     "expiresAt": "有効期限",
     "label": "保留中の招待",
     "role": "役割"
@@ -201,6 +217,7 @@
   "label": "組織",
   "localBusiness": {
     "hasMap": {
+      "helperText": "Google マップで「共有」→「地図を埋め込む」→「HTML をコピー」を選んで貼り付けるか、その src の URL だけを貼り付けてください",
       "label": "地図リンク",
       "placeholder": "あなたのGoogle マップURLを入力してください"
     },
@@ -265,6 +282,11 @@
         },
         "title": "チームメンバーを一括削除"
       },
+      "confirmOwner": {
+        "confirm": "<bold>{email}</bold> を正式な店舗オーナーにしますか？役割は「オーナー」と表示されます。",
+        "success": "{email} を正式な店舗オーナーにしました",
+        "title": "正式な店舗オーナーにする"
+      },
       "inviteMember": {
         "email": {
           "label": "メール",
@@ -302,7 +324,23 @@
       "label": "役割",
       "member": "メンバー",
       "owner": "オーナー",
-      "placeholder": "あなたの役割を選択してください"
+      "placeholder": "あなたの役割を選択してください",
+      "platformAdmin": "プラットフォーム管理者"
+    },
+    "showcase": {
+      "label": "公式サイトに表示",
+      "selfOnly": "本人のみオンにできます",
+      "turnOn": {
+        "title": "公式サイトに表示",
+        "confirm": "氏名・写真・自己紹介・役割・チームが公式サイト「私たちについて」のチーム紹介に表示されます。いつでもオフにできます。"
+      },
+      "turnOff": {
+        "title": "公式サイトから外す",
+        "confirmSelf": "公式サイト「私たちについて」へのプロフィール表示をやめますか？",
+        "confirmOther": "<bold>{email}</bold> を公式サイトに表示しないようにしますか？再びオンにできるのは本人のみです。"
+      },
+      "turnedOn": "公式サイトに表示しました",
+      "turnedOff": "{email} を公式サイトから外しました"
     },
     "userId": {
       "label": "メンバー",
@@ -310,9 +348,21 @@
       "placeholder": "あなたのメンバーを選択してください"
     }
   },
+  "membership": {
+    "joinedAsPlatformAdmin": "プラットフォーム管理者として参加",
+    "label": "参加状況",
+    "notJoined": "未参加"
+  },
   "name": {
     "label": "組織名",
     "placeholder": "あなたの組織名を入力してください"
+  },
+  "operatingType": {
+    "options": {
+      "direct": "直営",
+      "franchise": "フランチャイズ",
+      "unclassified": "未分類"
+    }
   },
   "pickup": {
     "actions": {
@@ -342,31 +392,118 @@
     }
   },
   "points": {
-    "actions": {
-      "updatePoints": {
-        "success": "{name} のポイント設定を更新しました",
-        "title": "ポイントを編集"
-      }
-    },
-    "amountPerPoint": {
-      "empty": "無効",
-      "hint": "未設定の場合、ポイントは無効になります",
-      "invalid": "1ポイント獲得に必要な金額が無効です",
-      "label": "1ポイント獲得に必要な金額",
-      "placeholder": "1ポイント獲得に必要な金額を入力してください",
-      "value": "{value, number}"
+    "adjust": {
+      "disabled": "ポイントが有効になっていないため、付与・減算できません",
+      "email": {
+        "label": "会員のメールアドレス",
+        "placeholder": "この店舗で購入したことのある会員のメールアドレスを入力してください"
+      },
+      "note": {
+        "label": "調整理由",
+        "placeholder": "例：付与漏れの購入分",
+        "required": "調整理由を入力してください"
+      },
+      "ownerOnly": "{points, plural, =0 {ポイントの付与・減算はオーナーのみ行えます} other {この店舗で同じ会員への付与と減算が 1 日の合計で {points, number} ポイントを超える場合は、オーナーのみ調整できます}}",
+      "points": {
+        "hint": "正の数で付与、負の数で減算します。減算は当店が付与した有効期限内のポイントのみが対象です",
+        "invalid": "-{limit, number}〜{limit, number} の 0 以外の整数を入力してください",
+        "label": "調整ポイント",
+        "placeholder": "調整するポイントを入力してください"
+      },
+      "success": "{email} のポイントを調整しました",
+      "title": "ポイント付与・減算"
     },
     "label": "ポイント",
-    "pointsValidityYears": {
-      "empty": "無期限",
-      "label": "ポイント有効期限（年）",
-      "placeholder": "ポイント有効期限を入力してください",
-      "value": "{value}年"
+    "transactions": {
+      "createdAt": "作成日時",
+      "expiresAt": "有効期限",
+      "note": "調整理由",
+      "orderNumber": "注文番号",
+      "points": "ポイント",
+      "remainingPoints": "残りポイント",
+      "type": "種類",
+      "userEmail": "メール",
+      "userName": "会員"
     }
   },
   "slug": {
     "label": "スラッグ",
     "placeholder": "あなたのスラッグを入力してください"
+  },
+  "specialHours": {
+    "actions": {
+      "create": {
+        "success": "特別営業日を追加しました",
+        "title": "特別営業日を追加"
+      },
+      "label": "操作",
+      "remove": {
+        "confirm": "<bold>{period}</bold> の特別営業日を削除しますか？",
+        "success": "特別営業日を削除しました",
+        "title": "特別営業日を削除"
+      },
+      "update": {
+        "success": "特別営業日を更新しました",
+        "title": "特別営業日を編集"
+      }
+    },
+    "affected": {
+      "details": "詳細を見る",
+      "manualRefundOrders": {
+        "hint": "クレジットカード・Apple Pay 以外で支払われた注文は自動処理されません。別途お客様に返金してください。",
+        "label": "別途返金が必要な注文（{count} 件）"
+      },
+      "process": {
+        "confirm": "以下の項目をキャンセルして通知しますか？この操作は元に戻せません。",
+        "manualRefund": "別途返金が必要な注文 {count} 件は処理されません",
+        "refund": "支払い済みの注文 {count} 件を ECPay で全額返金し、お客様にメールで通知します",
+        "tickets": "順番待ち番号 {count} 件をキャンセルし、お客様にメールで通知します",
+        "title": "キャンセルして通知",
+        "unpaid": "未払いの注文 {count} 件をキャンセルします"
+      },
+      "refundOrders": {
+        "label": "ECPay で返金できる注文（{count} 件）"
+      },
+      "results": {
+        "retry": "失敗した項目はそのままです。もう一度「キャンセルして通知」を押せます。",
+        "status": {
+          "cancelled": "キャンセル済み",
+          "failed": "失敗",
+          "manualRefundRequired": "別途返金が必要",
+          "refundPending": "返金処理中（確認後にメール送信）",
+          "refunded": "返金済み",
+          "skipped": "影響がなくなったため未処理"
+        },
+        "title": "処理結果"
+      },
+      "title": "特別営業日の影響を受ける項目があります",
+      "unpaidOrders": {
+        "label": "未払いの注文（{count} 件）"
+      },
+      "waitlistTickets": {
+        "label": "本日の順番待ち番号（{count} 件）"
+      }
+    },
+    "closed": {
+      "label": "終日休業",
+      "value": "休業"
+    },
+    "label": "特別営業日",
+    "note": {
+      "label": "備考",
+      "placeholder": "例：台風のため休業"
+    },
+    "openingHours": {
+      "helperText": "期間中、時間帯を設定していない曜日は休業になります。",
+      "label": "営業時間"
+    },
+    "period": "期間",
+    "validFrom": {
+      "label": "開始日"
+    },
+    "validThrough": {
+      "label": "終了日"
+    }
   },
   "status": {
     "label": "ステータス",
@@ -440,6 +577,7 @@
       "off": "オフ",
       "on": "オン"
     },
+    "entranceQrCode": "順番待ち受付 QR コードは「<link>店頭注文</link>」ページからダウンロードし、印刷して入口に掲示してください",
     "graceMinutes": {
       "helperText": "確保時間が過ぎてから自動でスキップするまでの時間です。来店を確定したお客様も対象です。0 にすると自動スキップせず、スタッフが手動で対応します",
       "label": "超過猶予（分）",
@@ -468,11 +606,6 @@
       "placeholder": "確保時間を入力",
       "value": "{value} 分"
     },
-    "label": "順番待ち",
-    "qrCode": {
-      "download": "ダウンロード",
-      "helperText": "印刷して入口に掲示すると、お客様がスマートフォンで読み取って受付できます",
-      "label": "入口用 QR コード"
-    }
+    "label": "順番待ち"
   }
 }

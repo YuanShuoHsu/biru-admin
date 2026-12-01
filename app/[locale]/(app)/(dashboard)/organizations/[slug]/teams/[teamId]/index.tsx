@@ -12,6 +12,7 @@ import DataGrid from "@/components/DataGrid";
 import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
 import { ROLE_RANK } from "@/constants/organizations";
 
+import { usePlatformAdminMemberIds } from "@/hooks/organizations";
 import { useRowSelection } from "@/hooks/useRowSelection";
 
 import { authClient } from "@/lib/auth-client";
@@ -35,9 +36,9 @@ import { useGridApiRef } from "@mui/x-data-grid";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
-import type { ActiveOrganization, Team } from "@/types/organizations";
+import type { ActiveOrganization, Member, Team } from "@/types/organizations";
 
-import { getErrorMessage } from "@/utils/errors";
+import { getErrorMessage, toFetchError } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
 import { buildTeamMembers, type TeamMemberRow } from "@/utils/teams";
 
@@ -81,6 +82,8 @@ interface OrganizationsSlugTeamsTeamIdProps {
   activeOrganization?: ActiveOrganization;
   canUpdateTeam?: boolean;
   currentUserId?: string;
+  fetchesPlatformAdminMemberIds?: boolean;
+  initialPlatformAdminMemberIds?: Member["id"][];
   loading?: boolean;
   team?: Team;
   teamMembers?: TeamMemberRow[];
@@ -90,6 +93,8 @@ const OrganizationsSlugTeamsTeamId = ({
   activeOrganization,
   canUpdateTeam = false,
   currentUserId = "",
+  fetchesPlatformAdminMemberIds = false,
+  initialPlatformAdminMemberIds = [],
   loading = false,
   team,
   teamMembers: initialTeamMembers = [],
@@ -124,17 +129,12 @@ const OrganizationsSlugTeamsTeamId = ({
         query: { teamId },
       });
       if (error?.code === "USER_IS_NOT_A_MEMBER_OF_THE_TEAM") return [];
-      if (error) throw error;
+      if (error) throw toFetchError(error);
 
       return buildTeamMembers(data, members);
     },
     {
       fallbackData: initialTeamMembers,
-      onError: ({ message }) => {
-        enqueueSnackbar(message, {
-          variant: "error",
-        });
-      },
       onSuccess: () => {
         setTimeout(() => {
           apiRef.current?.autosizeColumns(autosizeOptions);
@@ -143,12 +143,29 @@ const OrganizationsSlugTeamsTeamId = ({
     },
   );
 
+  const platformAdminMemberIds = usePlatformAdminMemberIds(
+    activeOrganization?.id ?? "",
+    {
+      enabled: !loading && fetchesPlatformAdminMemberIds,
+      fallbackData: initialPlatformAdminMemberIds,
+    },
+  );
+
+  const isRemovable = useCallback(
+    ({ id }: TeamMemberRow) => !platformAdminMemberIds.includes(id),
+    [platformAdminMemberIds],
+  );
+
   const {
     clearRowSelection,
     hasSelectableRows,
     rowSelectionProps,
     selectedRows,
-  } = useRowSelection({ enabled: isSelectMode, rows });
+  } = useRowSelection({
+    enabled: isSelectMode,
+    isRowSelectable: isRemovable,
+    rows,
+  });
 
   const handleAddTeamMember = () => {
     if (!team) return;
@@ -309,20 +326,21 @@ const OrganizationsSlugTeamsTeamId = ({
               field: "actions",
               filterable: false,
               headerName: tTeams("actions.label"),
-              renderCell: ({ row }: GridRenderCellParams<TeamMemberRow>) => (
-                <Tooltip title={tMembers("actions.removeTeamMember.title")}>
-                  <IconButton
-                    color="error"
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      handleRemoveTeamMember(row.userId);
-                    }}
-                    size="small"
-                  >
-                    <PersonRemove fontSize="small" />
-                  </IconButton>
-                </Tooltip>
-              ),
+              renderCell: ({ row }: GridRenderCellParams<TeamMemberRow>) =>
+                isRemovable(row) && (
+                  <Tooltip title={tMembers("actions.removeTeamMember.title")}>
+                    <IconButton
+                      color="error"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        handleRemoveTeamMember(row.userId);
+                      }}
+                      size="small"
+                    >
+                      <PersonRemove fontSize="small" />
+                    </IconButton>
+                  </Tooltip>
+                ),
               resizable: false,
               sortable: false,
             },
@@ -357,7 +375,11 @@ const OrganizationsSlugTeamsTeamId = ({
         renderCell: ({ row }: GridRenderCellParams<TeamMemberRow>) => (
           <Chip
             color={ROLE_COLOR_MAP[row.role] || "default"}
-            label={tMembers(`role.${row.role as "owner" | "admin" | "member"}`)}
+            label={tMembers(
+              row.role === "owner" && row.joinedAsPlatformAdmin
+                ? "role.platformAdmin"
+                : `role.${row.role as "owner" | "admin" | "member"}`,
+            )}
             size="small"
             variant="outlined"
           />
@@ -375,6 +397,7 @@ const OrganizationsSlugTeamsTeamId = ({
       canUpdateTeam,
       format,
       handleRemoveTeamMember,
+      isRemovable,
       isSelectMode,
       tMembers,
       tTeams,

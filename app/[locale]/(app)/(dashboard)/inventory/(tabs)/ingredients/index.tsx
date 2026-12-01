@@ -7,7 +7,10 @@ import { enqueueSnackbar } from "notistack";
 import { useCallback, useMemo, useState } from "react";
 import useSWR from "swr";
 
+import IngredientBatchDialog from "./IngredientBatchDialog";
 import IngredientDialog from "./IngredientDialog";
+import IngredientWasteDialog from "./IngredientWasteDialog";
+import ProductWasteDialog from "./ProductWasteDialog";
 import StockCell from "../../StockCell";
 
 import AuditLogButton from "@/components/AuditLogButton";
@@ -15,11 +18,7 @@ import DataGrid from "@/components/DataGrid";
 import EmptyCell, { renderEmptyableCell } from "@/components/EmptyCell";
 import { DragHandle, Sortable } from "@/components/Sortable";
 
-import {
-  autosizeOptions,
-  DATA_GRID_PROPS,
-  NO_VALUE_FILTER_OPERATORS,
-} from "@/constants/dataGrid";
+import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
 import {
   DEFAULT_PAGE_SIZE,
   DEFAULT_PAGINATION_QUERY,
@@ -30,6 +29,7 @@ import { arrayMove } from "@dnd-kit/helpers";
 import { DragDropProvider, type DragEndEvent } from "@dnd-kit/react";
 import { isSortableOperation } from "@dnd-kit/react/sortable";
 
+import { useDataGridQueryState } from "@/hooks/useDataGridQueryState";
 import {
   useDateFilterOperators,
   useNumberFilterOperators,
@@ -45,10 +45,12 @@ import {
   Add,
   Cancel,
   Delete,
+  DeleteSweep,
   Edit,
   Error as ErrorIcon,
   Save,
   Sort,
+  SoupKitchen,
   SwapVert,
   Warning,
 } from "@mui/icons-material";
@@ -66,13 +68,7 @@ import {
   styled,
   Tooltip,
 } from "@mui/material";
-import type {
-  GridColDef,
-  GridFilterModel,
-  GridPaginationModel,
-  GridRenderCellParams,
-  GridSortModel,
-} from "@mui/x-data-grid";
+import type { GridColDef, GridRenderCellParams } from "@mui/x-data-grid";
 import { useGridApiRef } from "@mui/x-data-grid";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
@@ -85,17 +81,14 @@ import type {
 import type {
   Ingredient,
   IngredientFilterField,
+  IngredientListResponse,
   IngredientSortField,
-  Supplier,
 } from "@/types/inventory";
 import type { Organization } from "@/types/organizations";
 
-import {
-  getDataGridSearchParams,
-  getFilterItemParams,
-  isFilteredOrSorted,
-} from "@/utils/dataGrid";
+import { getDataGridSearchParams, isFilteredOrSorted } from "@/utils/dataGrid";
 import { getIngredientEnumOptions } from "@/utils/enumOptions";
+import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
 import {
   formatPackagePrice,
@@ -152,6 +145,12 @@ const StockStack = styled(Stack, {
   }),
 );
 
+const NameStack = styled(Stack)(({ theme }) => ({
+  height: "100%",
+  alignItems: "center",
+  gap: theme.spacing(1),
+}));
+
 const ToolbarStack = styled(Stack)(({ theme }) => ({
   flexWrap: "wrap",
   alignItems: "center",
@@ -161,7 +160,6 @@ const ToolbarStack = styled(Stack)(({ theme }) => ({
 interface IngredientsProps {
   loading?: boolean;
   organization?: Organization;
-  suppliers?: Supplier[];
   canRecordTransaction?: boolean;
   canViewAuditLog?: boolean;
   canViewPurchasing?: boolean;
@@ -184,53 +182,46 @@ const Ingredients = ({
   canViewAuditLog = false,
   canViewPurchasing = false,
   canWrite = false,
-  filterField: initialFilterField,
-  filterOperator: initialFilterOperator,
-  filterValue: initialFilterValue,
+  filterField,
+  filterOperator,
+  filterValue,
   loading = false,
   lowStock: initialLowStock = false,
   organization: currentOrganization,
   page = 1,
   pageSize = DEFAULT_PAGE_SIZE,
-  quickFilterValue: initialQuickFilterValue,
+  quickFilterValue,
   rowCount: initialRowCount = 0,
   rows: initialRows = [],
   sortBy,
   sortDirection,
-  suppliers = [],
 }: IngredientsProps) => {
   const currency = currentOrganization?.currency ?? "";
+  const organizationId = currentOrganization?.id ?? "";
   const organizationSlug = currentOrganization?.slug ?? "";
 
   const [lowStock, setLowStock] = useState(initialLowStock);
   const [toolbarMode, setToolbarMode] = useState<ToolbarMode>(null);
   const isReorderMode = toolbarMode === "reorder";
   const isSelectMode = toolbarMode === "select";
-  const [paginationModel, setPaginationModel] = useState<GridPaginationModel>({
-    page: page - 1,
+  const [draftRows, setDraftRows] = useState<Ingredient[] | null>(null);
+  const {
+    filterModel,
+    handleFilterModelChange,
+    handlePaginationModelChange,
+    handleSortModelChange,
+    paginationModel,
+    setPaginationModel,
+    sortModel,
+  } = useDataGridQueryState({
+    filterField,
+    filterOperator,
+    filterValue,
+    page,
     pageSize,
-  });
-  const [sortModel, setSortModel] = useState<GridSortModel>(
-    sortBy && sortDirection ? [{ field: sortBy, sort: sortDirection }] : [],
-  );
-  const [filterModel, setFilterModel] = useState<GridFilterModel>({
-    items:
-      initialFilterField &&
-      initialFilterOperator &&
-      (initialFilterValue ||
-        NO_VALUE_FILTER_OPERATORS.includes(initialFilterOperator))
-        ? [
-            {
-              field: initialFilterField,
-              operator: initialFilterOperator,
-              value:
-                initialFilterOperator === "isAnyOf"
-                  ? initialFilterValue?.split(",")
-                  : initialFilterValue,
-            },
-          ]
-        : [],
-    quickFilterValues: initialQuickFilterValue ? [initialQuickFilterValue] : [],
+    quickFilterValue,
+    sortBy,
+    sortDirection,
   });
 
   const { setDialog } = useDialogStore((state) => state);
@@ -262,7 +253,7 @@ const Ingredients = ({
   );
 
   const {
-    data: { data: rows, total: rowCount } = {
+    data: { data: fetchedRows, total: rowCount } = {
       data: initialRows,
       total: initialRowCount,
     },
@@ -290,18 +281,24 @@ const Ingredients = ({
 
       if (lowStock) params.set("lowStock", "true");
 
-      return fetcher<{ data: Ingredient[]; total: number }>(
+      return fetcher<IngredientListResponse>(
         `/api/organizations/${organizationSlug}/ingredients?${params}`,
       );
     },
     {
       fallbackData: { data: initialRows, total: initialRowCount },
+      keepPreviousData: true,
       onSuccess: () => {
         setTimeout(() => {
           apiRef.current?.autosizeColumns(autosizeOptions);
         }, 0);
       },
     },
+  );
+
+  const rows = draftRows ?? fetchedRows;
+  const hasReorderChanges = rows.some(
+    ({ id }, index) => id !== fetchedRows[index]?.id,
   );
 
   const {
@@ -311,54 +308,6 @@ const Ingredients = ({
     selectedRows,
   } = useRowSelection({ enabled: isSelectMode, rows });
 
-  const handlePaginationModelChange = useCallback(
-    (newModel: GridPaginationModel) => {
-      setPaginationModel(newModel);
-
-      updateQuery({
-        page: String(newModel.page + 1),
-        pageSize: String(newModel.pageSize),
-      });
-    },
-    [updateQuery],
-  );
-
-  const handleSortModelChange = useCallback(
-    (newModel: GridSortModel) => {
-      setSortModel(newModel);
-      setPaginationModel((previous) => ({ ...previous, page: 0 }));
-
-      updateQuery({
-        page: "1",
-        sortBy: newModel[0]?.field ?? "",
-        sortDirection: newModel[0]?.sort ?? "",
-      });
-    },
-    [updateQuery],
-  );
-
-  const handleFilterModelChange = useCallback(
-    (newModel: GridFilterModel) => {
-      setFilterModel(newModel);
-      setPaginationModel((previous) => ({ ...previous, page: 0 }));
-
-      const {
-        filterField = "",
-        filterOperator = "",
-        filterValue = "",
-      } = getFilterItemParams(newModel.items[0]);
-
-      updateQuery({
-        filterField,
-        filterOperator,
-        filterValue,
-        page: "1",
-        quickFilterValue: (newModel.quickFilterValues ?? []).join(" ").trim(),
-      });
-    },
-    [updateQuery],
-  );
-
   const handleToggleLowStock = useCallback(() => {
     const next = !lowStock;
 
@@ -366,29 +315,17 @@ const Ingredients = ({
     setPaginationModel((previous) => ({ ...previous, page: 0 }));
 
     updateQuery({ lowStock: next ? "true" : "", page: "1" });
-  }, [lowStock, updateQuery]);
+  }, [lowStock, setPaginationModel, updateQuery]);
 
   const isReorderDisabled =
     rowCount < 2 || lowStock || isFilteredOrSorted(filterModel, sortModel);
 
   const handleEnterReorderMode = useCallback(() => {
-    setDialog({
-      content: (
-        <DialogContentText>
-          {tInventory.rich("ingredients.actions.reorderIngredient.confirm", {
-            bold: (chunks) => <strong>{chunks}</strong>,
-          })}
-        </DialogContentText>
-      ),
-      onConfirm: async () => {
-        setToolbarMode("reorder");
+    setDraftRows(rows);
+    setToolbarMode("reorder");
 
-        setTimeout(() => apiRef.current?.autosizeColumns(autosizeOptions), 0);
-      },
-      open: true,
-      title: tInventory("ingredients.actions.reorderIngredient.title"),
-    });
-  }, [apiRef, setDialog, tInventory]);
+    setTimeout(() => apiRef.current?.autosizeColumns(autosizeOptions), 0);
+  }, [apiRef, rows]);
 
   const handleSaveReorder = useCallback(() => {
     setDialog({
@@ -409,11 +346,12 @@ const Ingredients = ({
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
                 ids: rows.map(({ id }) => id),
-                offset: paginationModel.page * paginationModel.pageSize,
               }),
             },
           );
 
+          mutate({ data: rows, total: rowCount });
+          setDraftRows(null);
           setToolbarMode(null);
 
           setTimeout(() => apiRef.current?.autosizeColumns(autosizeOptions), 0);
@@ -422,48 +360,19 @@ const Ingredients = ({
             tInventory("ingredients.actions.reorderIngredient.save.success"),
             { variant: "success" },
           );
-        } catch {
-          mutate();
-
-          enqueueSnackbar(
-            tInventory("ingredients.actions.reorderIngredient.save.error"),
-            { variant: "error" },
-          );
+        } catch (error) {
+          enqueueSnackbar(getErrorMessage(error), { variant: "error" });
         }
       },
       open: true,
       title: tInventory("ingredients.actions.reorderIngredient.save.label"),
     });
-  }, [
-    apiRef,
-    rows,
-    mutate,
-    organizationSlug,
-    paginationModel.page,
-    paginationModel.pageSize,
-    setDialog,
-    tInventory,
-  ]);
+  }, [apiRef, mutate, organizationSlug, rowCount, rows, setDialog, tInventory]);
 
   const handleCancelReorder = useCallback(() => {
-    setDialog({
-      content: (
-        <DialogContentText>
-          {tInventory.rich(
-            "ingredients.actions.reorderIngredient.cancel.confirm",
-            { bold: (chunks) => <strong>{chunks}</strong> },
-          )}
-        </DialogContentText>
-      ),
-      onConfirm: async () => {
-        setToolbarMode(null);
-
-        mutate();
-      },
-      open: true,
-      title: tInventory("ingredients.actions.reorderIngredient.cancel.label"),
-    });
-  }, [mutate, setDialog, tInventory]);
+    setDraftRows(null);
+    setToolbarMode(null);
+  }, []);
 
   const handleDragEnd = ({ operation }: DragEndEvent) => {
     if (!isSortableOperation(operation)) return;
@@ -475,10 +384,7 @@ const Ingredients = ({
     const toIndex = source.index;
     if (fromIndex === toIndex) return;
 
-    mutate(
-      { data: arrayMove(rows, fromIndex, toIndex), total: rowCount },
-      false,
-    );
+    setDraftRows(arrayMove(rows, fromIndex, toIndex));
   };
 
   const handleCreateIngredient = useCallback(() => {
@@ -492,7 +398,6 @@ const Ingredients = ({
           ingredient={null}
           mutate={mutate}
           organizationSlug={organizationSlug}
-          suppliers={suppliers}
         />
       ),
       formId: "ingredient-form",
@@ -507,7 +412,6 @@ const Ingredients = ({
     mutate,
     organizationSlug,
     setDialog,
-    suppliers,
     tInventory,
   ]);
 
@@ -523,7 +427,6 @@ const Ingredients = ({
             ingredient={ingredient}
             mutate={mutate}
             organizationSlug={organizationSlug}
-            suppliers={suppliers}
           />
         ),
         formId: "ingredient-form",
@@ -539,10 +442,56 @@ const Ingredients = ({
       mutate,
       organizationSlug,
       setDialog,
-      suppliers,
       tInventory,
     ],
   );
+
+  const handleMakeBatch = useCallback(
+    (ingredient: Ingredient) => {
+      setDialog({
+        content: (
+          <IngredientBatchDialog
+            ingredient={ingredient}
+            mutate={mutate}
+            organizationSlug={organizationSlug}
+          />
+        ),
+        formId: "ingredient-batch-form",
+        open: true,
+        title: tInventory("ingredients.actions.makeBatch.title"),
+      });
+    },
+    [mutate, organizationSlug, setDialog, tInventory],
+  );
+
+  const handleRecordWaste = useCallback(
+    (ingredient: Ingredient) => {
+      setDialog({
+        content: (
+          <IngredientWasteDialog ingredient={ingredient} mutate={mutate} />
+        ),
+        formId: "ingredient-waste-form",
+        open: true,
+        title: tInventory("ingredients.actions.recordWaste.title"),
+      });
+    },
+    [mutate, setDialog, tInventory],
+  );
+
+  const handleRecordProductWaste = useCallback(() => {
+    setDialog({
+      content: (
+        <ProductWasteDialog
+          mutate={mutate}
+          organizationId={organizationId}
+          organizationSlug={organizationSlug}
+        />
+      ),
+      formId: "product-waste-form",
+      open: true,
+      title: tInventory("ingredients.actions.recordProductWaste.title"),
+    });
+  }, [mutate, organizationId, organizationSlug, setDialog, tInventory]);
 
   const handleViewTransactions = useCallback(
     ({ id }: Ingredient) => {
@@ -583,11 +532,8 @@ const Ingredients = ({
             );
 
             mutate();
-          } catch {
-            enqueueSnackbar(
-              tInventory("ingredients.actions.deleteIngredient.error"),
-              { variant: "error" },
-            );
+          } catch (error) {
+            enqueueSnackbar(getErrorMessage(error), { variant: "error" });
           }
         },
         open: true,
@@ -648,13 +594,8 @@ const Ingredients = ({
               variant: "success",
             },
           );
-        } catch {
-          enqueueSnackbar(
-            tInventory(
-              "ingredients.actions.batchDeleteIngredient.submit.error",
-            ),
-            { variant: "error" },
-          );
+        } catch (error) {
+          enqueueSnackbar(getErrorMessage(error), { variant: "error" });
         }
 
         mutate();
@@ -698,69 +639,113 @@ const Ingredients = ({
             },
           ]
         : []),
-      {
-        disableColumnMenu: true,
-        disableExport: true,
-        field: "actions",
-        filterable: false,
-        headerName: tInventory("ingredients.actions.label"),
-        renderCell: ({ row }: GridRenderCellParams<Ingredient>) => (
-          <ActionsStack direction="row">
-            <Tooltip
-              title={tInventory("ingredients.actions.viewTransactions.title")}
-            >
-              <IconButton
-                onClick={() => handleViewTransactions(row)}
-                size="small"
-              >
-                <SwapVert fontSize="small" />
-              </IconButton>
-            </Tooltip>
-            {(canWrite || canRecordTransaction) && (
-              <Tooltip
-                title={tInventory("ingredients.actions.updateIngredient.title")}
-              >
-                <StyledIconButton
-                  onClick={() => {
-                    if (canWrite || row.packageBaseQuantity)
-                      handleUpdateIngredient(row);
-                  }}
-                  size="small"
-                  visible={canWrite || !!row.packageBaseQuantity}
-                >
-                  <Edit fontSize="small" />
-                </StyledIconButton>
-              </Tooltip>
-            )}
-            {canViewAuditLog && <AuditLogButton resourceId={row.id} />}
-            {canWrite && (
-              <Tooltip
-                title={tInventory("ingredients.actions.deleteIngredient.title")}
-              >
-                <IconButton
-                  color="error"
-                  onClick={() => handleDeleteIngredient(row)}
-                  size="small"
-                >
-                  <Delete fontSize="small" />
-                </IconButton>
-              </Tooltip>
-            )}
-          </ActionsStack>
-        ),
-        resizable: false,
-        sortable: false,
-      },
+      ...(!toolbarMode
+        ? [
+            {
+              disableColumnMenu: true,
+              disableExport: true,
+              field: "actions",
+              filterable: false,
+              headerName: tInventory("ingredients.actions.label"),
+              renderCell: ({ row }: GridRenderCellParams<Ingredient>) => (
+                <ActionsStack direction="row">
+                  <Tooltip
+                    title={tInventory(
+                      "ingredients.actions.viewTransactions.title",
+                    )}
+                  >
+                    <IconButton
+                      onClick={() => handleViewTransactions(row)}
+                      size="small"
+                    >
+                      <SwapVert fontSize="small" />
+                    </IconButton>
+                  </Tooltip>
+                  {canRecordTransaction && row.recipeId && (
+                    <Tooltip
+                      title={tInventory("ingredients.actions.makeBatch.title")}
+                    >
+                      <IconButton
+                        onClick={() => handleMakeBatch(row)}
+                        size="small"
+                      >
+                        <SoupKitchen fontSize="small" />
+                      </IconButton>
+                    </Tooltip>
+                  )}
+                  {canRecordTransaction && !row.unlimitedStock && (
+                    <Tooltip
+                      title={tInventory(
+                        "ingredients.actions.recordWaste.title",
+                      )}
+                    >
+                      <IconButton
+                        onClick={() => handleRecordWaste(row)}
+                        size="small"
+                      >
+                        <DeleteSweep fontSize="small" />
+                      </IconButton>
+                    </Tooltip>
+                  )}
+                  {(canWrite || canRecordTransaction) && (
+                    <Tooltip
+                      title={tInventory(
+                        "ingredients.actions.updateIngredient.title",
+                      )}
+                    >
+                      <StyledIconButton
+                        onClick={() => {
+                          if (
+                            canWrite ||
+                            (!row.unlimitedStock &&
+                              (row.packageBaseQuantity || row.recipeId))
+                          )
+                            handleUpdateIngredient(row);
+                        }}
+                        size="small"
+                        visible={
+                          canWrite ||
+                          (!row.unlimitedStock &&
+                            (!!row.packageBaseQuantity || !!row.recipeId))
+                        }
+                      >
+                        <Edit fontSize="small" />
+                      </StyledIconButton>
+                    </Tooltip>
+                  )}
+                  {canViewAuditLog && <AuditLogButton resourceId={row.id} />}
+                  {canWrite && (
+                    <Tooltip
+                      title={tInventory(
+                        "ingredients.actions.deleteIngredient.title",
+                      )}
+                    >
+                      <IconButton
+                        color="error"
+                        onClick={() => handleDeleteIngredient(row)}
+                        size="small"
+                      >
+                        <Delete fontSize="small" />
+                      </IconButton>
+                    </Tooltip>
+                  )}
+                </ActionsStack>
+              ),
+              resizable: false,
+              sortable: false,
+            },
+          ]
+        : []),
       {
         field: "image",
         filterable: false,
         headerName: `${tInventory("ingredients.image.label")} ${tCommon("optional")}`,
-        renderCell: ({ value }: { value?: string | null }) =>
+        renderCell: ({ row, value }: GridRenderCellParams<Ingredient>) =>
           value && (
             <ImageStack>
               <StyledBox>
                 <Image
-                  alt={value}
+                  alt={localize(row.name, locale)}
                   fill
                   sizes="32px"
                   src={value}
@@ -776,6 +761,17 @@ const Ingredients = ({
         field: "name",
         filterOperators: stringFilterOperators,
         headerName: tInventory("ingredients.name.label"),
+        renderCell: ({ row, value }: GridRenderCellParams<Ingredient>) => (
+          <NameStack direction="row">
+            {value}
+            {row.recipeId && (
+              <Chip
+                label={tInventory("ingredients.recipeId.chip")}
+                size="small"
+              />
+            )}
+          </NameStack>
+        ),
         valueGetter: (_value: unknown, row: Ingredient) =>
           localize(row.name, locale),
       },
@@ -836,7 +832,10 @@ const Ingredients = ({
         filterOperators: numberFilterOperators,
         headerName: `${tInventory("ingredients.inventoryLevel.label")} ${tCommon("optional")}`,
         renderCell: ({ row }: GridRenderCellParams<Ingredient>) => {
-          const { inventoryLevel, lowStockThreshold } = row;
+          const { inventoryLevel, lowStockThreshold, unlimitedStock } = row;
+          if (unlimitedStock)
+            return tInventory("ingredients.unlimitedStock.label");
+
           const level = Number(inventoryLevel);
           const isOutOfStock = level <= 0;
           const isLowStock =
@@ -874,7 +873,7 @@ const Ingredients = ({
         filterOperators: numberFilterOperators,
         headerName: `${tInventory("ingredients.lowStockThreshold.label")} ${tCommon("optional")}`,
         renderCell: ({ row }: GridRenderCellParams<Ingredient>) =>
-          row.lowStockThreshold == null ? (
+          row.unlimitedStock || row.lowStockThreshold == null ? (
             <EmptyCell />
           ) : (
             <StockCell
@@ -941,6 +940,8 @@ const Ingredients = ({
       format,
       formatMoney,
       handleDeleteIngredient,
+      handleMakeBatch,
+      handleRecordWaste,
       handleUpdateIngredient,
       handleViewTransactions,
       isReorderMode,
@@ -949,6 +950,7 @@ const Ingredients = ({
       stringFilterOperators,
       tCommon,
       tInventory,
+      toolbarMode,
     ],
   );
 
@@ -996,6 +998,16 @@ const Ingredients = ({
                 </Button>
               </>
             )}
+            {canRecordTransaction && (
+              <Button
+                onClick={handleRecordProductWaste}
+                size="small"
+                startIcon={<DeleteSweep />}
+                variant="outlined"
+              >
+                {tInventory("ingredients.actions.recordProductWaste.title")}
+              </Button>
+            )}
           </>
         )}
         {isReorderMode && (
@@ -1009,6 +1021,7 @@ const Ingredients = ({
               {tInventory("ingredients.actions.reorderIngredient.cancel.label")}
             </Button>
             <Button
+              disabled={!hasReorderChanges}
               onClick={handleSaveReorder}
               size="small"
               startIcon={<Save />}
@@ -1052,8 +1065,11 @@ const Ingredients = ({
           {...rowSelectionProps}
           apiRef={apiRef}
           columns={columns}
+          disableColumnFilter={isReorderMode}
+          disableColumnSorting={isReorderMode}
           filterMode="server"
           filterModel={filterModel}
+          hideFooterPagination={isReorderMode}
           loading={loading || isValidating}
           onFilterModelChange={handleFilterModelChange}
           onPaginationModelChange={handlePaginationModelChange}

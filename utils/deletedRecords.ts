@@ -3,9 +3,13 @@ import { cache } from "react";
 import { fetcher } from "./fetcher";
 
 import type {
-  DeletedRecordBatch,
+  DeletedRecordBatchListResponse,
+  DeletedRecordFilterField,
   DeletedRecordPermission,
+  DeletedRecordSortField,
 } from "@/types/deletedRecords";
+
+import { type GridQuery, getGridSearchParams } from "@/utils/dataGrid";
 
 export const getDeletedRecordsPath = (organizationSlug?: string) =>
   organizationSlug
@@ -15,19 +19,13 @@ export const getDeletedRecordsPath = (organizationSlug?: string) =>
 export const getDeletedRecords = cache(
   async (
     organizationSlug: string | undefined,
-    page: number,
-    pageSize: number,
+    query: GridQuery<DeletedRecordFilterField, DeletedRecordSortField> = {},
     init?: RequestInit,
   ) => {
-    const params = new URLSearchParams({
-      limit: String(pageSize),
-      offset: String((page - 1) * pageSize),
-    });
-
-    const result = await fetcher<{
-      data: DeletedRecordBatch[];
-      total: number;
-    }>(`${getDeletedRecordsPath(organizationSlug)}?${params.toString()}`, init);
+    const result = await fetcher<DeletedRecordBatchListResponse>(
+      `${getDeletedRecordsPath(organizationSlug)}?${getGridSearchParams(query).toString()}`,
+      init,
+    );
 
     return {
       deletedRecords: Array.isArray(result.data) ? result.data : [],

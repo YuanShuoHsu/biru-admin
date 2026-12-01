@@ -1,0 +1,78 @@
+{
+  "history": {
+    "allTemplates": "All",
+    "businessDate": "Business date",
+    "from": "Start date",
+    "label": "History",
+    "status": "Completion",
+    "template": "Checklist",
+    "to": "End date",
+    "viewItems": "View items"
+  },
+  "label": "Checklists",
+  "runs": {
+    "actionNote": "Corrective action",
+    "actionNoteHint": "Required when the value is out of range",
+    "completed": "Completed {time}",
+    "outOfRange": "Out of range",
+    "progress": "{filled}/{total} filled",
+    "range": "Acceptable range {bounds, select, min {at least {min} {unit}} max {at most {max} {unit}} other {{min}–{max} {unit}}}"
+  },
+  "templates": {
+    "actions": {
+      "create": {
+        "success": "Checklist added",
+        "title": "Add checklist"
+      },
+      "label": "Actions",
+      "remove": {
+        "confirm": "Delete <bold>{name}</bold>? Completed checklist records are kept.",
+        "success": "Checklist deleted",
+        "title": "Delete checklist"
+      },
+      "reorder": {
+        "cancel": {
+          "label": "Cancel checklists reorder"
+        },
+        "save": {
+          "confirm": "Are you sure you want to save <bold>checklists</bold> reorder?",
+          "label": "Save checklists reorder",
+          "success": "Reorder saved"
+        },
+        "title": "Reorder checklists"
+      },
+      "update": {
+        "success": "Checklist updated",
+        "title": "Edit checklist"
+      }
+    },
+    "enabled": "Enabled",
+    "items": {
+      "add": "Add item",
+      "itemLabel": "Item",
+      "label": "Items",
+      "maxValue": "Max",
+      "minValue": "Min",
+      "remove": "Remove item",
+      "type": {
+        "check": "Checkbox",
+        "label": "Type",
+        "number": "Number"
+      },
+      "unit": "Unit"
+    },
+    "label": "Templates",
+    "name": "Name",
+    "reorder": "Order",
+    "timing": {
+      "anytime": "Anytime",
+      "closing": "Closing",
+      "label": "Timing",
+      "opening": "Opening"
+    }
+  },
+  "today": {
+    "empty": "No checklists to fill in today",
+    "label": "Today"
+  }
+}

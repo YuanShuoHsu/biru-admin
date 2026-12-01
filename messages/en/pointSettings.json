@@ -1,0 +1,27 @@
+{
+  "accountingValuePerPoint": {
+    "empty": "Not set",
+    "hint": "Used for reconciliation only; does not affect earning or redeeming",
+    "label": "Accounting value per point",
+    "placeholder": "Please enter the accounting value per point",
+    "value": "{value, number}"
+  },
+  "amountPerPoint": {
+    "empty": "Disabled",
+    "hint": "Applies to all stores; clear to disable points",
+    "label": "Spend per point",
+    "placeholder": "Please enter the spend per point",
+    "value": "{value, number}"
+  },
+  "label": "Point settings",
+  "pointsEnabledAt": {
+    "empty": "Disabled",
+    "label": "Points enabled at"
+  },
+  "update": {
+    "disableWarning": "Orders paid at any store after saving won't earn points, and they won't earn them later when you enable points again.",
+    "disabled": "Points disabled",
+    "success": "Point settings updated",
+    "title": "Edit point settings"
+  }
+}

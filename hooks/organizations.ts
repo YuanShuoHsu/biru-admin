@@ -5,43 +5,40 @@ import useSWR, { type SWRConfiguration } from "swr";
 
 import { authClient } from "@/lib/auth-client";
 
-import type { Organization } from "@/types/organizations";
+import type { Member, Organization } from "@/types/organizations";
 
 import { canRestoreDeletedRecords } from "@/utils/deletedRecords";
+import { toFetchError } from "@/utils/errors";
 import {
   activeMemberRoleKey,
   defaultOrganizationSlugKey,
+  getPlatformAdminMemberIds,
   resolveDefaultOrganizationSlug,
   sortByCreatedAtDesc,
 } from "@/utils/organizations";
 
 const deletedRecordPermissionKey = "deleted-record-permission";
 const organizationsKey = "organizations";
+const platformAdminMemberIdsKey = "platform-admin-member-ids";
 
-export const useDefaultOrganizationSlug = () => {
-  const { data: defaultOrganizationSlug = "" } = useSWR<string>(
-    defaultOrganizationSlugKey,
-    async () => {
-      const [
-        { data: session, error: sessionError },
-        { data: organizations, error: organizationsError },
-      ] = await Promise.all([
-        authClient.getSession(),
-        authClient.organization.list(),
-      ]);
-      if (sessionError) throw sessionError;
-      if (organizationsError && organizationsError.status !== 401)
-        throw organizationsError;
+export const useDefaultOrganizationSlug = () =>
+  useSWR<string>(defaultOrganizationSlugKey, async () => {
+    const [
+      { data: session, error: sessionError },
+      { data: organizations, error: organizationsError },
+    ] = await Promise.all([
+      authClient.getSession(),
+      authClient.organization.list(),
+    ]);
+    if (sessionError) throw toFetchError(sessionError);
+    if (organizationsError && organizationsError.status !== 401)
+      throw toFetchError(organizationsError);
 
-      return resolveDefaultOrganizationSlug(
-        session?.session?.activeOrganizationId,
-        organizations,
-      );
-    },
-  );
-
-  return defaultOrganizationSlug;
-};
+    return resolveDefaultOrganizationSlug(
+      session?.session?.activeOrganizationId,
+      organizations,
+    );
+  });
 
 const useMemberRole = (organizationSlug: string) => {
   const { data: role } = useSWR(
@@ -51,7 +48,7 @@ const useMemberRole = (organizationSlug: string) => {
         { query: { organizationSlug: slug } },
       );
       if (error?.status === 400 || error?.status === 403) return null;
-      if (error) throw error;
+      if (error) throw toFetchError(error);
 
       return data.role;
     },
@@ -60,11 +57,14 @@ const useMemberRole = (organizationSlug: string) => {
   return role;
 };
 
-export const useActiveMemberRole = () =>
-  useMemberRole(useDefaultOrganizationSlug());
+export const useActiveMemberRole = () => {
+  const { data: defaultOrganizationSlug = "" } = useDefaultOrganizationSlug();
+
+  return useMemberRole(defaultOrganizationSlug);
+};
 
 export const useSelectedOrganizationSlug = () => {
-  const defaultOrganizationSlug = useDefaultOrganizationSlug();
+  const { data: defaultOrganizationSlug = "" } = useDefaultOrganizationSlug();
 
   return useSearchParams().get("organization") || defaultOrganizationSlug;
 };
@@ -73,7 +73,7 @@ export const useSelectedMemberRole = () =>
   useMemberRole(useSelectedOrganizationSlug());
 
 export const useCanRestoreDeletedRecords = () => {
-  const organizationSlug = useDefaultOrganizationSlug();
+  const { data: organizationSlug = "" } = useDefaultOrganizationSlug();
 
   const { data: canRestore = false } = useSWR(
     organizationSlug ? [deletedRecordPermissionKey, organizationSlug] : null,
@@ -85,7 +85,7 @@ export const useCanRestoreDeletedRecords = () => {
 
 const fetchOrganizations = async () => {
   const { data, error } = await authClient.organization.list();
-  if (error) throw error;
+  if (error) throw toFetchError(error);
 
   return sortByCreatedAtDesc(data);
 };
@@ -104,3 +104,18 @@ export const useOrganization = (organizationSlug?: string | null) => {
 
 export const useOrganizationName = (organizationSlug?: string | null) =>
   useOrganization(organizationSlug)?.name;
+
+export const usePlatformAdminMemberIds = (
+  organizationId: Organization["id"],
+  { enabled, fallbackData }: { enabled: boolean; fallbackData: Member["id"][] },
+) => {
+  const { data } = useSWR(
+    enabled && organizationId
+      ? [platformAdminMemberIdsKey, organizationId]
+      : null,
+    ([, id]: [string, string]) => getPlatformAdminMemberIds(id),
+    { fallbackData },
+  );
+
+  return data;
+};

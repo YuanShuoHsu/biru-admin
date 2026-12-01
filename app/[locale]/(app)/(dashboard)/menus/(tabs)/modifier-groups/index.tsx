@@ -6,18 +6,13 @@ import { enqueueSnackbar } from "notistack";
 import { useCallback, useMemo, useState } from "react";
 import useSWR from "swr";
 
-import CreateModifierGroupDialog from "./CreateModifierGroupDialog";
-import UpdateModifierGroupDialog from "./UpdateModifierGroupDialog";
+import ModifierGroupDialog from "./ModifierGroupDialog";
 
 import AuditLogButton from "@/components/AuditLogButton";
 import DataGrid from "@/components/DataGrid";
 import { DragHandle, Sortable } from "@/components/Sortable";
 
-import {
-  autosizeOptions,
-  DATA_GRID_PROPS,
-  NO_VALUE_FILTER_OPERATORS,
-} from "@/constants/dataGrid";
+import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
 import {
   DEFAULT_PAGE_SIZE,
   DEFAULT_PAGINATION_QUERY,
@@ -28,13 +23,13 @@ import { arrayMove } from "@dnd-kit/helpers";
 import { DragDropProvider, type DragEndEvent } from "@dnd-kit/react";
 import { isSortableOperation } from "@dnd-kit/react/sortable";
 
+import { useDataGridQueryState } from "@/hooks/useDataGridQueryState";
 import {
   useDateFilterOperators,
   useNumberFilterOperators,
   useStringFilterOperators,
 } from "@/hooks/useFilterOperators";
 import { useRowSelection } from "@/hooks/useRowSelection";
-import { useUpdateQuery } from "@/hooks/useUpdateQuery";
 
 import { useRouter } from "@/i18n/navigation";
 
@@ -58,13 +53,7 @@ import {
   Tooltip,
 } from "@mui/material";
 import { styled } from "@mui/material/styles";
-import type {
-  GridColDef,
-  GridFilterModel,
-  GridPaginationModel,
-  GridRenderCellParams,
-  GridSortModel,
-} from "@mui/x-data-grid";
+import type { GridColDef, GridRenderCellParams } from "@mui/x-data-grid";
 import { useGridApiRef } from "@mui/x-data-grid";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
@@ -78,14 +67,11 @@ import type {
   Menu,
   ModifierGroup,
   ModifierGroupFilterField,
+  ModifierGroupListResponse,
   ModifierGroupSortField,
 } from "@/types/menus";
 
-import {
-  getDataGridSearchParams,
-  getFilterItemParams,
-  isFilteredOrSorted,
-} from "@/utils/dataGrid";
+import { getDataGridSearchParams, isFilteredOrSorted } from "@/utils/dataGrid";
 import { fetcher } from "@/utils/fetcher";
 import { localize } from "@/utils/locale";
 
@@ -125,14 +111,14 @@ interface ModifierGroupsProps {
 const ModifierGroups = ({
   canViewAuditLog = false,
   canWrite = false,
-  filterField: initialFilterField,
-  filterOperator: initialFilterOperator,
-  filterValue: initialFilterValue,
+  filterField,
+  filterOperator,
+  filterValue,
   loading = false,
   menu,
   page = 1,
   pageSize = DEFAULT_PAGE_SIZE,
-  quickFilterValue: initialQuickFilterValue,
+  quickFilterValue,
   rowCount: initialRowCount = 0,
   rows: initialRows = [],
   sortBy,
@@ -143,31 +129,23 @@ const ModifierGroups = ({
   const [toolbarMode, setToolbarMode] = useState<ToolbarMode>(null);
   const isReorderMode = toolbarMode === "reorder";
   const isSelectMode = toolbarMode === "select";
-  const [paginationModel, setPaginationModel] = useState<GridPaginationModel>({
-    page: page - 1,
+  const [draftRows, setDraftRows] = useState<ModifierGroup[] | null>(null);
+  const {
+    filterModel,
+    handleFilterModelChange,
+    handlePaginationModelChange,
+    handleSortModelChange,
+    paginationModel,
+    sortModel,
+  } = useDataGridQueryState({
+    filterField,
+    filterOperator,
+    filterValue,
+    page,
     pageSize,
-  });
-  const [sortModel, setSortModel] = useState<GridSortModel>(
-    sortBy && sortDirection ? [{ field: sortBy, sort: sortDirection }] : [],
-  );
-  const [filterModel, setFilterModel] = useState<GridFilterModel>({
-    items:
-      initialFilterField &&
-      initialFilterOperator &&
-      (initialFilterValue ||
-        NO_VALUE_FILTER_OPERATORS.includes(initialFilterOperator))
-        ? [
-            {
-              field: initialFilterField,
-              operator: initialFilterOperator,
-              value:
-                initialFilterOperator === "isAnyOf"
-                  ? initialFilterValue?.split(",")
-                  : initialFilterValue,
-            },
-          ]
-        : [],
-    quickFilterValues: initialQuickFilterValue ? [initialQuickFilterValue] : [],
+    quickFilterValue,
+    sortBy,
+    sortDirection,
   });
 
   const { setDialog } = useDialogStore((state) => state);
@@ -190,10 +168,8 @@ const ModifierGroups = ({
   const tCommon = useTranslations("common");
   const tMenus = useTranslations("menus");
 
-  const updateQuery = useUpdateQuery();
-
   const {
-    data: { data: rows, total: rowCount } = {
+    data: { data: fetchedRows, total: rowCount } = {
       data: initialRows,
       total: initialRowCount,
     },
@@ -211,18 +187,24 @@ const ModifierGroups = ({
       sortModel,
     ],
     async () => {
-      return fetcher<{ data: ModifierGroup[]; total: number }>(
+      return fetcher<ModifierGroupListResponse>(
         `/api/menus/${menuId}/modifier-groups?${getDataGridSearchParams(paginationModel, filterModel, sortModel)}`,
       );
     },
     {
       fallbackData: { data: initialRows, total: initialRowCount },
+      keepPreviousData: true,
       onSuccess: () => {
         setTimeout(() => {
           apiRef.current?.autosizeColumns(autosizeOptions);
         }, 0);
       },
     },
+  );
+
+  const rows = draftRows ?? fetchedRows;
+  const hasReorderChanges = rows.some(
+    ({ id }, index) => id !== fetchedRows[index]?.id,
   );
 
   const {
@@ -235,71 +217,11 @@ const ModifierGroups = ({
   const isReorderDisabled =
     rowCount < 2 || isFilteredOrSorted(filterModel, sortModel);
 
-  const handlePaginationModelChange = useCallback(
-    (newModel: GridPaginationModel) => {
-      setPaginationModel(newModel);
-
-      updateQuery({
-        page: String(newModel.page + 1),
-        pageSize: String(newModel.pageSize),
-      });
-    },
-    [updateQuery],
-  );
-
-  const handleSortModelChange = useCallback(
-    (newModel: GridSortModel) => {
-      setSortModel(newModel);
-      setPaginationModel((previous) => ({ ...previous, page: 0 }));
-
-      updateQuery({
-        page: "1",
-        sortBy: newModel[0]?.field ?? "",
-        sortDirection: newModel[0]?.sort ?? "",
-      });
-    },
-    [updateQuery],
-  );
-
-  const handleFilterModelChange = useCallback(
-    (newModel: GridFilterModel) => {
-      setFilterModel(newModel);
-      setPaginationModel((previous) => ({ ...previous, page: 0 }));
-
-      const {
-        filterField = "",
-        filterOperator = "",
-        filterValue = "",
-      } = getFilterItemParams(newModel.items[0]);
-
-      updateQuery({
-        filterField,
-        filterOperator,
-        filterValue,
-        page: "1",
-        quickFilterValue: (newModel.quickFilterValues ?? []).join(" ").trim(),
-      });
-    },
-    [updateQuery],
-  );
-
   const handleEnterModifierGroupReorderMode = useCallback(() => {
-    setDialog({
-      content: (
-        <DialogContentText>
-          {tMenus.rich("modifierGroups.actions.reorderGroup.confirm", {
-            bold: (chunks) => <strong>{chunks}</strong>,
-          })}
-        </DialogContentText>
-      ),
-      onConfirm: async () => {
-        setToolbarMode("reorder");
-        setTimeout(() => apiRef.current?.autosizeColumns(autosizeOptions), 0);
-      },
-      open: true,
-      title: tMenus("modifierGroups.actions.reorderGroup.title"),
-    });
-  }, [apiRef, setDialog, tMenus]);
+    setDraftRows(rows);
+    setToolbarMode("reorder");
+    setTimeout(() => apiRef.current?.autosizeColumns(autosizeOptions), 0);
+  }, [apiRef, rows]);
 
   const handleSaveModifierGroupReorder = useCallback(() => {
     setDialog({
@@ -317,10 +239,11 @@ const ModifierGroups = ({
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               ids: rows.map(({ id }) => id),
-              offset: paginationModel.page * paginationModel.pageSize,
             }),
           });
 
+          mutate({ data: rows, total: rowCount });
+          setDraftRows(null);
           setToolbarMode(null);
 
           setTimeout(() => apiRef.current?.autosizeColumns(autosizeOptions), 0);
@@ -330,8 +253,6 @@ const ModifierGroups = ({
             { variant: "success" },
           );
         } catch {
-          mutate();
-
           enqueueSnackbar(
             tMenus("modifierGroups.actions.reorderGroup.save.error"),
             { variant: "error" },
@@ -341,35 +262,12 @@ const ModifierGroups = ({
       open: true,
       title: tMenus("modifierGroups.actions.reorderGroup.save.label"),
     });
-  }, [
-    apiRef,
-    rows,
-    menuId,
-    mutate,
-    paginationModel.page,
-    paginationModel.pageSize,
-    setDialog,
-    tMenus,
-  ]);
+  }, [apiRef, menuId, mutate, rowCount, rows, setDialog, tMenus]);
 
   const handleCancelModifierGroupReorder = useCallback(() => {
-    setDialog({
-      content: (
-        <DialogContentText>
-          {tMenus.rich("modifierGroups.actions.reorderGroup.cancel.confirm", {
-            bold: (chunks) => <strong>{chunks}</strong>,
-          })}
-        </DialogContentText>
-      ),
-      onConfirm: async () => {
-        setToolbarMode(null);
-
-        mutate();
-      },
-      open: true,
-      title: tMenus("modifierGroups.actions.reorderGroup.cancel.label"),
-    });
-  }, [mutate, setDialog, tMenus]);
+    setDraftRows(null);
+    setToolbarMode(null);
+  }, []);
 
   const handleModifierGroupDragEnd = ({ operation }: DragEndEvent) => {
     if (!isSortableOperation(operation)) return;
@@ -381,14 +279,13 @@ const ModifierGroups = ({
     const toIndex = source.index;
     if (fromIndex === toIndex) return;
 
-    const newGroups = arrayMove(rows, fromIndex, toIndex);
-    mutate({ data: newGroups, total: rowCount }, false);
+    setDraftRows(arrayMove(rows, fromIndex, toIndex));
   };
 
   const handleCreateModifierGroup = useCallback(() => {
     setDialog({
-      content: <CreateModifierGroupDialog menuId={menuId} mutate={mutate} />,
-      formId: "create-modifier-group-form",
+      content: <ModifierGroupDialog menuId={menuId} mutate={mutate} />,
+      formId: "modifier-group-form",
       open: true,
       title: tMenus("modifierGroups.actions.createGroup.title"),
     });
@@ -408,13 +305,15 @@ const ModifierGroups = ({
   const handleUpdateModifierGroup = useCallback(
     (group: ModifierGroup) => {
       setDialog({
-        content: <UpdateModifierGroupDialog group={group} mutate={mutate} />,
-        formId: "update-modifier-group-form",
+        content: (
+          <ModifierGroupDialog group={group} menuId={menuId} mutate={mutate} />
+        ),
+        formId: "modifier-group-form",
         open: true,
         title: tMenus("modifierGroups.actions.updateGroup.title"),
       });
     },
-    [mutate, setDialog, tMenus],
+    [menuId, mutate, setDialog, tMenus],
   );
 
   const handleDeleteModifierGroup = useCallback(
@@ -725,6 +624,7 @@ const ModifierGroups = ({
               {tMenus("modifierGroups.actions.reorderGroup.cancel.label")}
             </Button>
             <Button
+              disabled={!hasReorderChanges}
               onClick={handleSaveModifierGroupReorder}
               size="small"
               startIcon={<Save />}
@@ -765,8 +665,11 @@ const ModifierGroups = ({
           {...rowSelectionProps}
           apiRef={apiRef}
           columns={columns}
+          disableColumnFilter={isReorderMode}
+          disableColumnSorting={isReorderMode}
           filterMode="server"
           filterModel={filterModel}
+          hideFooterPagination={isReorderMode}
           loading={loading || isValidating}
           onFilterModelChange={handleFilterModelChange}
           onPaginationModelChange={handlePaginationModelChange}

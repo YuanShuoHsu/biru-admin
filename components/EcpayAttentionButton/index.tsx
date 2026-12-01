@@ -3,7 +3,7 @@
 import { useFormatter, useTranslations } from "next-intl";
 import useSWR from "swr";
 
-import { ReportProblemOutlined } from "@mui/icons-material";
+import { ErrorOutlined, ReportProblemOutlined } from "@mui/icons-material";
 import {
   Badge,
   Divider,
@@ -17,6 +17,8 @@ import { styled } from "@mui/material/styles";
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
 import type { EcpayAttentionItem } from "@/types/ecpay";
+
+const REFRESH_INTERVAL_MS = 60_000;
 
 const ListStack = styled(Stack)(({ theme }) => ({
   gap: theme.spacing(1),
@@ -39,11 +41,33 @@ const EcpayAttentionButton = ({
   const tCommon = useTranslations("common");
   const tOrders = useTranslations("orders");
 
-  const { data: items = [] } = useSWR<EcpayAttentionItem[]>(
+  const {
+    data: items = [],
+    error,
+    isValidating,
+    mutate,
+  } = useSWR<EcpayAttentionItem[]>(
     organizationSlug
       ? `/api/organizations/${organizationSlug}/ecpay/attention`
       : null,
+    { refreshInterval: REFRESH_INTERVAL_MS },
   );
+
+  if (error && !items.length)
+    return (
+      <Tooltip
+        title={`${tOrders("attention.tooltip")}${tCommon("colon")}${tCommon("error.title")}`}
+      >
+        <IconButton
+          color="error"
+          loading={isValidating}
+          onClick={() => mutate()}
+          size="small"
+        >
+          <ErrorOutlined fontSize="small" />
+        </IconButton>
+      </Tooltip>
+    );
 
   if (!items.length) return null;
 

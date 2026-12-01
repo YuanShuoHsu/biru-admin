@@ -98,12 +98,12 @@
       "confirm": "确定要作废发票 <bold>{invoiceNumber}</bold> 吗？作废后无法恢复；系统会立即以下方的买受人信息重新开立一张。已开过折让或已跨税期的发票无法作废。",
       "customerIdentifier": {
         "helperText": "留空则沿用原发票的买受人信息",
-        "invalid": "统一编号需为 8 位数字",
         "label": "更正统一编号"
       },
       "customerName": {
         "helperText": "留空则沿用原发票的抬头",
-        "label": "更正买受人抬头"
+        "label": "更正买受人抬头",
+        "requiresIdentifier": "须同时填写统一编号才会生效；个人或捐赠发票一律使用顾客本人姓名"
       },
       "reason": {
         "label": "作废原因",
@@ -164,6 +164,7 @@
       }
     },
     "items": {
+      "participant": "点餐人：{nickname}",
       "title": "订单明细"
     },
     "notifications": {
@@ -204,6 +205,7 @@
         "longWait": "等候过久",
         "customerMistake": "顾客点错",
         "customerCancelled": "顾客取消",
+        "storeClosed": "门店停业",
         "other": "其他"
       },
       "scope": {
@@ -221,6 +223,12 @@
     "total": "总计",
     "transaction": {
       "title": "交易信息"
+    },
+    "voidedInvoices": {
+      "operator": "作废人员",
+      "reason": "作废原因",
+      "title": "作废发票记录",
+      "voidedAt": "作废时间"
     }
   },
   "invoiceStatus": "发票状态",
@@ -231,6 +239,21 @@
     "voided": "已作废"
   },
   "invoiceType": "发票类型",
+  "kitchen": {
+    "disconnected": "实时连接中断，改为每 {seconds} 秒刷新…",
+    "empty": "目前没有制作中的订单",
+    "refunded": "已退款",
+    "serve": "出餐",
+    "sound": {
+      "hint": "点「开始」后，新订单进来时会播放提示音",
+      "start": "开始"
+    },
+    "station": {
+      "all": "全部工作站",
+      "label": "工作站"
+    },
+    "title": "厨房出单"
+  },
   "label": "订单",
   "list": {
     "label": "订单列表"
@@ -250,6 +273,14 @@
   "paymentDate": "付款时间",
   "paymentMethod": "付款方式",
   "pickupTime": "取餐时间",
+  "prepEstimate": {
+    "basis": {
+      "leadTime": "按品项备餐时间估算",
+      "observed": "按近 30 分钟的实际出餐速度估算"
+    },
+    "label": "目前出餐约需 {minutes} 分钟",
+    "tooltip": "{basis}，计入估算的制作中订单 {count} 张"
+  },
   "printJobError": {
     "DeviceNotFound": "找不到打印机",
     "ECPAY_REJECTED": "绿界拒绝提供这张发票的数据，会自动重试；若一直失败，可取消打印并向绿界查证",

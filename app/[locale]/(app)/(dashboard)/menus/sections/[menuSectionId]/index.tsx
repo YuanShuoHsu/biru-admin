@@ -15,11 +15,7 @@ import DataGrid from "@/components/DataGrid";
 import EmptyCell, { renderEmptyableCell } from "@/components/EmptyCell";
 import { DragHandle, Sortable } from "@/components/Sortable";
 
-import {
-  autosizeOptions,
-  DATA_GRID_PROPS,
-  NO_VALUE_FILTER_OPERATORS,
-} from "@/constants/dataGrid";
+import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
 import { ITEM_AVAILABILITY_COLOR_MAP } from "@/constants/itemAvailability";
 import {
   SERVING_TEMPERATURE_COLOR_MAP,
@@ -37,6 +33,7 @@ import { arrayMove } from "@dnd-kit/helpers";
 import { DragDropProvider, type DragEndEvent } from "@dnd-kit/react";
 import { isSortableOperation } from "@dnd-kit/react/sortable";
 
+import { useDataGridQueryState } from "@/hooks/useDataGridQueryState";
 import {
   useDateFilterOperators,
   useEnumFilterOperators,
@@ -45,7 +42,6 @@ import {
 } from "@/hooks/useFilterOperators";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 import { useRowSelection } from "@/hooks/useRowSelection";
-import { useUpdateQuery } from "@/hooks/useUpdateQuery";
 
 import { useRouter } from "@/i18n/navigation";
 
@@ -71,13 +67,7 @@ import {
   styled,
   Tooltip,
 } from "@mui/material";
-import type {
-  GridColDef,
-  GridFilterModel,
-  GridPaginationModel,
-  GridRenderCellParams,
-  GridSortModel,
-} from "@mui/x-data-grid";
+import type { GridColDef, GridRenderCellParams } from "@mui/x-data-grid";
 import { useGridApiRef } from "@mui/x-data-grid";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
@@ -91,15 +81,13 @@ import type {
 import type {
   MenuItem,
   MenuItemFilterField,
+  MenuItemListResponse,
   MenuItemSortField,
 } from "@/types/menus";
+import type { PrepTimeResponse } from "@/types/orders";
 import type { Organization } from "@/types/organizations";
 
-import {
-  getDataGridSearchParams,
-  getFilterItemParams,
-  isFilteredOrSorted,
-} from "@/utils/dataGrid";
+import { getDataGridSearchParams, isFilteredOrSorted } from "@/utils/dataGrid";
 import { getMenuEnumOptions } from "@/utils/enumOptions";
 import { fetcher } from "@/utils/fetcher";
 import { localize } from "@/utils/locale";
@@ -157,6 +145,7 @@ interface MenusMenuIdSectionIdProps {
   organization?: Organization;
   page?: number;
   pageSize?: number;
+  prepTimes?: PrepTimeResponse[];
   quickFilterValue?: string;
   rowCount?: number;
   rows?: MenuItem[];
@@ -170,14 +159,15 @@ const MenusMenuIdSectionId = ({
   canUpdateAvailability = false,
   canViewAuditLog = false,
   canWrite = false,
-  filterField: initialFilterField,
-  filterOperator: initialFilterOperator,
-  filterValue: initialFilterValue,
+  filterField,
+  filterOperator,
+  filterValue,
   loading = false,
   organization,
   page = 1,
   pageSize = DEFAULT_PAGE_SIZE,
-  quickFilterValue: initialQuickFilterValue,
+  prepTimes,
+  quickFilterValue,
   rowCount: initialRowCount = 0,
   rows: initialRows = [],
   menuId = "",
@@ -190,31 +180,23 @@ const MenusMenuIdSectionId = ({
   const [toolbarMode, setToolbarMode] = useState<ToolbarMode>(null);
   const isReorderMode = toolbarMode === "reorder";
   const isSelectMode = toolbarMode === "select";
-  const [paginationModel, setPaginationModel] = useState<GridPaginationModel>({
-    page: page - 1,
+  const [draftRows, setDraftRows] = useState<MenuItem[] | null>(null);
+  const {
+    filterModel,
+    handleFilterModelChange,
+    handlePaginationModelChange,
+    handleSortModelChange,
+    paginationModel,
+    sortModel,
+  } = useDataGridQueryState({
+    filterField,
+    filterOperator,
+    filterValue,
+    page,
     pageSize,
-  });
-  const [sortModel, setSortModel] = useState<GridSortModel>(
-    sortBy && sortDirection ? [{ field: sortBy, sort: sortDirection }] : [],
-  );
-  const [filterModel, setFilterModel] = useState<GridFilterModel>({
-    items:
-      initialFilterField &&
-      initialFilterOperator &&
-      (initialFilterValue ||
-        NO_VALUE_FILTER_OPERATORS.includes(initialFilterOperator))
-        ? [
-            {
-              field: initialFilterField,
-              operator: initialFilterOperator,
-              value:
-                initialFilterOperator === "isAnyOf"
-                  ? initialFilterValue?.split(",")
-                  : initialFilterValue,
-            },
-          ]
-        : [],
-    quickFilterValues: initialQuickFilterValue ? [initialQuickFilterValue] : [],
+    quickFilterValue,
+    sortBy,
+    sortDirection,
   });
 
   const { setDialog } = useDialogStore((state) => state);
@@ -240,15 +222,25 @@ const MenusMenuIdSectionId = ({
   const tMenus = useTranslations("menus");
   const tOrder = useTranslations("order");
 
-  const updateQuery = useUpdateQuery();
-
   const enumOptions = useMemo(
     () => getMenuEnumOptions(tMenus, tOrder),
     [tMenus, tOrder],
   );
 
+  const medianPrepMinutesOf = useMemo(
+    () =>
+      prepTimes &&
+      new Map(
+        prepTimes.map(({ medianMinutes, menuItemId }) => [
+          menuItemId,
+          medianMinutes,
+        ]),
+      ),
+    [prepTimes],
+  );
+
   const {
-    data: { data: rows, total: rowCount } = {
+    data: { data: fetchedRows, total: rowCount } = {
       data: initialRows,
       total: initialRowCount,
     },
@@ -266,18 +258,24 @@ const MenusMenuIdSectionId = ({
       sortModel,
     ],
     async () => {
-      return fetcher<{ data: MenuItem[]; total: number }>(
+      return fetcher<MenuItemListResponse>(
         `/api/menu-sections/${menuSectionId}/menu-items?${getDataGridSearchParams(paginationModel, filterModel, sortModel, enumOptions)}`,
       );
     },
     {
       fallbackData: { data: initialRows, total: initialRowCount },
+      keepPreviousData: true,
       onSuccess: () => {
         setTimeout(() => {
           apiRef.current?.autosizeColumns(autosizeOptions);
         }, 0);
       },
     },
+  );
+
+  const rows = draftRows ?? fetchedRows;
+  const hasReorderChanges = rows.some(
+    ({ id }, index) => id !== fetchedRows[index]?.id,
   );
 
   const {
@@ -290,72 +288,12 @@ const MenusMenuIdSectionId = ({
   const isReorderDisabled =
     rowCount < 2 || isFilteredOrSorted(filterModel, sortModel);
 
-  const handlePaginationModelChange = useCallback(
-    (newModel: GridPaginationModel) => {
-      setPaginationModel(newModel);
-
-      updateQuery({
-        page: String(newModel.page + 1),
-        pageSize: String(newModel.pageSize),
-      });
-    },
-    [updateQuery],
-  );
-
-  const handleSortModelChange = useCallback(
-    (newModel: GridSortModel) => {
-      setSortModel(newModel);
-      setPaginationModel((previous) => ({ ...previous, page: 0 }));
-
-      updateQuery({
-        page: "1",
-        sortBy: newModel[0]?.field ?? "",
-        sortDirection: newModel[0]?.sort ?? "",
-      });
-    },
-    [updateQuery],
-  );
-
-  const handleFilterModelChange = useCallback(
-    (newModel: GridFilterModel) => {
-      setFilterModel(newModel);
-      setPaginationModel((previous) => ({ ...previous, page: 0 }));
-
-      const {
-        filterField = "",
-        filterOperator = "",
-        filterValue = "",
-      } = getFilterItemParams(newModel.items[0]);
-
-      updateQuery({
-        filterField,
-        filterOperator,
-        filterValue,
-        page: "1",
-        quickFilterValue: (newModel.quickFilterValues ?? []).join(" ").trim(),
-      });
-    },
-    [updateQuery],
-  );
-
   const handleEnterReorderMode = useCallback(() => {
-    setDialog({
-      content: (
-        <DialogContentText>
-          {tMenus.rich("items.actions.reorderItem.confirm", {
-            bold: (chunks) => <strong>{chunks}</strong>,
-          })}
-        </DialogContentText>
-      ),
-      onConfirm: async () => {
-        setToolbarMode("reorder");
+    setDraftRows(rows);
+    setToolbarMode("reorder");
 
-        setTimeout(() => apiRef.current?.autosizeColumns(autosizeOptions), 0);
-      },
-      open: true,
-      title: tMenus("items.actions.reorderItem.title"),
-    });
-  }, [apiRef, setDialog, tMenus]);
+    setTimeout(() => apiRef.current?.autosizeColumns(autosizeOptions), 0);
+  }, [apiRef, rows]);
 
   const handleSaveReorder = useCallback(() => {
     setDialog({
@@ -375,11 +313,12 @@ const MenusMenuIdSectionId = ({
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
                 ids: rows.map(({ id }) => id),
-                offset: paginationModel.page * paginationModel.pageSize,
               }),
             },
           );
 
+          mutate({ data: rows, total: rowCount });
+          setDraftRows(null);
           setToolbarMode(null);
 
           setTimeout(() => apiRef.current?.autosizeColumns(autosizeOptions), 0);
@@ -388,8 +327,6 @@ const MenusMenuIdSectionId = ({
             variant: "success",
           });
         } catch {
-          mutate();
-
           enqueueSnackbar(tMenus("items.actions.reorderItem.save.error"), {
             variant: "error",
           });
@@ -398,35 +335,12 @@ const MenusMenuIdSectionId = ({
       open: true,
       title: tMenus("items.actions.reorderItem.save.label"),
     });
-  }, [
-    apiRef,
-    rows,
-    mutate,
-    paginationModel.page,
-    paginationModel.pageSize,
-    menuSectionId,
-    setDialog,
-    tMenus,
-  ]);
+  }, [apiRef, menuSectionId, mutate, rowCount, rows, setDialog, tMenus]);
 
   const handleCancelReorder = useCallback(() => {
-    setDialog({
-      content: (
-        <DialogContentText>
-          {tMenus.rich("items.actions.reorderItem.cancel.confirm", {
-            bold: (chunks) => <strong>{chunks}</strong>,
-          })}
-        </DialogContentText>
-      ),
-      onConfirm: async () => {
-        setToolbarMode(null);
-
-        mutate();
-      },
-      open: true,
-      title: tMenus("items.actions.reorderItem.cancel.label"),
-    });
-  }, [mutate, setDialog, tMenus]);
+    setDraftRows(null);
+    setToolbarMode(null);
+  }, []);
 
   const handleDragEnd = ({ operation }: DragEndEvent) => {
     if (!isSortableOperation(operation)) return;
@@ -438,14 +352,14 @@ const MenusMenuIdSectionId = ({
     const toIndex = source.index;
     if (fromIndex === toIndex) return;
 
-    const newItems = arrayMove(rows, fromIndex, toIndex);
-    mutate({ data: newItems, total: rowCount }, false);
+    setDraftRows(arrayMove(rows, fromIndex, toIndex));
   };
 
   const handleManageItem = useCallback(
     ({ id }: MenuItem) => {
+      const organizationQuery = searchParams.get("organization");
       const params = new URLSearchParams({
-        ...Object.fromEntries(searchParams),
+        ...(organizationQuery && { organization: organizationQuery }),
         ...DEFAULT_PAGINATION_QUERY,
       });
       router.push(
@@ -690,7 +604,7 @@ const MenusMenuIdSectionId = ({
           ]
         : []),
       {
-        field: "image",
+        field: "imageUrl",
         filterable: false,
         headerName: tMenus("items.image.label"),
         renderCell: ({ value }: { value?: string | null }) =>
@@ -802,7 +716,11 @@ const MenusMenuIdSectionId = ({
           offer?.availability ? (
             <Chip
               color={ITEM_AVAILABILITY_COLOR_MAP[offer.availability]}
-              label={tMenus(`availability.options.${offer.availability}`)}
+              label={
+                offer.autoSoldOut && offer.availability === "SoldOut"
+                  ? tMenus("availability.autoSoldOut")
+                  : tMenus(`availability.options.${offer.availability}`)
+              }
               size="small"
               variant="outlined"
             />
@@ -849,11 +767,24 @@ const MenusMenuIdSectionId = ({
           [
             offer?.inventoryLevel?.value == null
               ? ""
-              : format.number(offer.inventoryLevel.value),
+              : offer.dailyLimit == null
+                ? format.number(offer.inventoryLevel.value)
+                : `${format.number(offer.inventoryLevel.value)} / ${format.number(offer.dailyLimit)}`,
             offer?.inventoryLevel?.unitText,
           ]
             .join(" ")
             .trim(),
+      },
+      {
+        field: "eligibleQuantity",
+        filterable: false,
+        headerName: `${tMenus("items.offers.eligibleQuantity.maxValue.label")} ${tCommon("optional")}`,
+        renderCell: renderEmptyableCell,
+        sortable: false,
+        valueGetter: (_value: unknown, { offer }: MenuItem) =>
+          offer?.eligibleQuantity == null
+            ? ""
+            : format.number(offer.eligibleQuantity.maxValue),
       },
       {
         field: "deliveryLeadTimeMinutes",
@@ -865,6 +796,25 @@ const MenusMenuIdSectionId = ({
             ? ""
             : `${format.number(offer.deliveryLeadTimeMinutes)} ${tMenus("items.offers.deliveryLeadTimeMinutes.unit")}`,
       },
+      ...(medianPrepMinutesOf
+        ? [
+            {
+              description: tMenus("items.observedPrepMinutes.description"),
+              field: "observedPrepMinutes",
+              filterable: false,
+              headerName: tMenus("items.observedPrepMinutes.label"),
+              renderCell: renderEmptyableCell,
+              sortable: false,
+              valueGetter: (_value: unknown, { id }: MenuItem) => {
+                const minutes = medianPrepMinutesOf.get(id);
+
+                return minutes == null
+                  ? ""
+                  : `${format.number(minutes)} ${tMenus("items.offers.deliveryLeadTimeMinutes.unit")}`;
+              },
+            },
+          ]
+        : []),
       {
         field: "priceSpecification",
         filterOperators: numberFilterOperators,
@@ -883,6 +833,8 @@ const MenusMenuIdSectionId = ({
         filterOperators: dateFilterOperators,
         headerName: `${tMenus("items.offers.priceSpecification.validFrom.label")} ${tCommon("optional")}`,
         renderCell: renderEmptyableCell,
+        valueFormatter: (value?: string | null) =>
+          value ? format.dateTime(new Date(value), "date") : "",
         valueGetter: (_value: unknown, { offer }: MenuItem) =>
           offer?.priceSpecification?.validFrom,
       },
@@ -891,6 +843,8 @@ const MenusMenuIdSectionId = ({
         filterOperators: dateFilterOperators,
         headerName: `${tMenus("items.offers.priceSpecification.validThrough.label")} ${tCommon("optional")}`,
         renderCell: renderEmptyableCell,
+        valueFormatter: (value?: string | null) =>
+          value ? format.dateTime(new Date(value), "date") : "",
         valueGetter: (_value: unknown, { offer }: MenuItem) =>
           offer?.priceSpecification?.validThrough,
       },
@@ -925,6 +879,7 @@ const MenusMenuIdSectionId = ({
       hasUpdatableItem,
       isReorderMode,
       locale,
+      medianPrepMinutesOf,
       numberFilterOperators,
       stringFilterOperators,
       tCommon,
@@ -984,6 +939,7 @@ const MenusMenuIdSectionId = ({
               {tMenus("items.actions.reorderItem.cancel.label")}
             </Button>
             <Button
+              disabled={!hasReorderChanges}
               onClick={handleSaveReorder}
               size="small"
               startIcon={<Save />}
@@ -1024,8 +980,11 @@ const MenusMenuIdSectionId = ({
           {...rowSelectionProps}
           apiRef={apiRef}
           columns={columns}
+          disableColumnFilter={isReorderMode}
+          disableColumnSorting={isReorderMode}
           filterMode="server"
           filterModel={filterModel}
+          hideFooterPagination={isReorderMode}
           loading={loading || isValidating}
           onFilterModelChange={handleFilterModelChange}
           onPaginationModelChange={handlePaginationModelChange}

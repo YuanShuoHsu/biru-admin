@@ -100,16 +100,31 @@ const StyledInputAdornment = styled(InputAdornment)(({ theme }) => ({
 declare module "@mui/x-data-grid" {
   interface ToolbarPropsOverrides {
     action?: ReactNode;
+    disableExport?: boolean;
+    disableQuickFilter?: boolean;
     exportDateField?: string;
+    exportingCsv?: boolean;
+    onExportCsv?: (fileName: string) => void;
   }
 }
 
 interface CustomToolbarProps {
   action?: ReactNode;
+  disableExport?: boolean;
+  disableQuickFilter?: boolean;
   exportDateField?: string;
+  exportingCsv?: boolean;
+  onExportCsv?: (fileName: string) => void;
 }
 
-const CustomToolbar = ({ action, exportDateField }: CustomToolbarProps) => {
+const CustomToolbar = ({
+  action,
+  disableExport = false,
+  disableQuickFilter = false,
+  exportDateField,
+  exportingCsv = false,
+  onExportCsv,
+}: CustomToolbarProps) => {
   const apiRef = useGridApiContext();
 
   const segments = useRouteSegments();
@@ -136,6 +151,17 @@ const CustomToolbar = ({ action, exportDateField }: CustomToolbarProps) => {
       : toExportDate(),
   );
 
+  const handleExportCsv = (exportCsv: (fileName: string) => void) => {
+    setExportMenuTrigger(null);
+    exportCsv(
+      getExportFileName(
+        organizationName,
+        ...segments.map(({ label }) => label),
+        toExportDate(),
+      ),
+    );
+  };
+
   return (
     <Toolbar>
       <StyledBox>{action}</StyledBox>
@@ -159,100 +185,117 @@ const CustomToolbar = ({ action, exportDateField }: CustomToolbarProps) => {
           )}
         />
       </Tooltip>
-      <StyledDivider flexItem orientation="vertical" variant="middle" />
-      <Tooltip title={tToolbar("export.label")}>
-        <ToolbarButton
-          aria-controls="export-menu"
-          aria-expanded={exportMenuOpen ? "true" : undefined}
-          aria-haspopup="true"
-          id="export-menu-trigger"
-          onClick={({ currentTarget }) => setExportMenuTrigger(currentTarget)}
-        >
-          <FileDownload fontSize="small" />
-        </ToolbarButton>
-      </Tooltip>
-      <Menu
-        anchorEl={exportMenuTrigger}
-        anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
-        id="export-menu"
-        onClose={() => setExportMenuTrigger(null)}
-        open={exportMenuOpen}
-        slotProps={{
-          list: {
-            "aria-labelledby": "export-menu-trigger",
-          },
-        }}
-        transformOrigin={{ vertical: "top", horizontal: "right" }}
-      >
-        <ExportPrint
-          onClick={() => setExportMenuTrigger(null)}
-          options={{ fileName: exportFileName }}
-          render={<MenuItem />}
-        >
-          {tToolbar("export.print")}
-        </ExportPrint>
-        <ExportCsv
-          onClick={() => setExportMenuTrigger(null)}
-          options={{ fileName: exportFileName }}
-          render={<MenuItem />}
-        >
-          {tToolbar("export.csv")}
-        </ExportCsv>
-        {/* Available to MUI X Premium users */}
-        {/* <ExportExcel render={<MenuItem />}>
+      {!disableExport && (
+        <>
+          <StyledDivider flexItem orientation="vertical" variant="middle" />
+          <Tooltip title={tToolbar("export.label")}>
+            <ToolbarButton
+              aria-controls="export-menu"
+              aria-expanded={exportMenuOpen ? "true" : undefined}
+              aria-haspopup="true"
+              id="export-menu-trigger"
+              onClick={({ currentTarget }) =>
+                setExportMenuTrigger(currentTarget)
+              }
+            >
+              <FileDownload fontSize="small" />
+            </ToolbarButton>
+          </Tooltip>
+          <Menu
+            anchorEl={exportMenuTrigger}
+            anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+            id="export-menu"
+            onClose={() => setExportMenuTrigger(null)}
+            open={exportMenuOpen}
+            slotProps={{
+              list: {
+                "aria-labelledby": "export-menu-trigger",
+              },
+            }}
+            transformOrigin={{ vertical: "top", horizontal: "right" }}
+          >
+            <ExportPrint
+              onClick={() => setExportMenuTrigger(null)}
+              options={{ fileName: exportFileName }}
+              render={<MenuItem />}
+            >
+              {tToolbar("export.print")}
+            </ExportPrint>
+            {onExportCsv ? (
+              <MenuItem
+                disabled={exportingCsv}
+                onClick={() => handleExportCsv(onExportCsv)}
+              >
+                {tToolbar("export.csv")}
+              </MenuItem>
+            ) : (
+              <ExportCsv
+                onClick={() => setExportMenuTrigger(null)}
+                options={{ fileName: exportFileName }}
+                render={<MenuItem />}
+              >
+                {tToolbar("export.csv")}
+              </ExportCsv>
+            )}
+            {/* Available to MUI X Premium users */}
+            {/* <ExportExcel render={<MenuItem />}>
           Download as Excel
         </ExportExcel> */}
-      </Menu>
-      <StyledQuickFilter>
-        <QuickFilterTrigger
-          render={(triggerProps, state) => (
-            <Tooltip enterDelay={0} title={tToolbar("search.label")}>
-              <StyledToolbarButton
-                {...triggerProps}
-                aria-disabled={state.expanded}
-                color="default"
+          </Menu>
+        </>
+      )}
+      {!disableQuickFilter && (
+        <StyledQuickFilter>
+          <QuickFilterTrigger
+            render={(triggerProps, state) => (
+              <Tooltip enterDelay={0} title={tToolbar("search.label")}>
+                <StyledToolbarButton
+                  {...triggerProps}
+                  aria-disabled={state.expanded}
+                  color="default"
+                  ownerState={{ expanded: state.expanded }}
+                >
+                  <Search fontSize="small" />
+                </StyledToolbarButton>
+              </Tooltip>
+            )}
+          />
+          <QuickFilterControl
+            render={({ ref, ...controlProps }, state) => (
+              <StyledTextField
+                {...controlProps}
+                aria-label={tToolbar("search.label")}
+                inputRef={ref}
                 ownerState={{ expanded: state.expanded }}
-              >
-                <Search fontSize="small" />
-              </StyledToolbarButton>
-            </Tooltip>
-          )}
-        />
-        <QuickFilterControl
-          render={({ ref, ...controlProps }, state) => (
-            <StyledTextField
-              {...controlProps}
-              aria-label={tToolbar("search.label")}
-              inputRef={ref}
-              ownerState={{ expanded: state.expanded }}
-              placeholder={tToolbar("search.placeholder")}
-              size="small"
-              slotProps={{
-                input: {
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <Search fontSize="small" />
-                    </InputAdornment>
-                  ),
-                  endAdornment: state.value ? (
-                    <StyledInputAdornment position="end">
-                      <QuickFilterClear
-                        aria-label={tToolbar("search.clear")}
-                        edge="end"
-                        size="small"
-                      >
-                        <Cancel fontSize="small" />
-                      </QuickFilterClear>
-                    </StyledInputAdornment>
-                  ) : null,
-                  ...controlProps.slotProps?.input,
-                },
-                ...controlProps.slotProps,
-              }}
-            />
-          )}
-        />
-      </StyledQuickFilter>
+                placeholder={tToolbar("search.placeholder")}
+                size="small"
+                slotProps={{
+                  input: {
+                    startAdornment: (
+                      <InputAdornment position="start">
+                        <Search fontSize="small" />
+                      </InputAdornment>
+                    ),
+                    endAdornment: state.value ? (
+                      <StyledInputAdornment position="end">
+                        <QuickFilterClear
+                          aria-label={tToolbar("search.clear")}
+                          edge="end"
+                          size="small"
+                        >
+                          <Cancel fontSize="small" />
+                        </QuickFilterClear>
+                      </StyledInputAdornment>
+                    ) : null,
+                    ...controlProps.slotProps?.input,
+                  },
+                  ...controlProps.slotProps,
+                }}
+              />
+            )}
+          />
+        </StyledQuickFilter>
+      )}
     </Toolbar>
   );
 };

@@ -14,8 +14,13 @@ import CheckboxesGroup from "@/components/CheckboxesGroup";
 import FormBox from "@/components/FormBox";
 import LocalizedTextFields from "@/components/LocalizedTextFields";
 import NumberSpinner from "@/components/NumberSpinner";
+import UploadAvatars from "@/components/UploadAvatars";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+
+import { useUploadAvatarSrc } from "@/hooks/useUploadAvatarSrc";
+
+import { apiClient } from "@/lib/api-client";
 
 import { MenuItem, TextField } from "@mui/material";
 
@@ -25,7 +30,6 @@ import { itemAvailabilityValues, orderModeValues } from "@/types/api";
 import type { Modifier } from "@/types/menus";
 import type { ApiOrderMode } from "@/types/orderMode";
 
-import { fetcher } from "@/utils/fetcher";
 import { localize } from "@/utils/locale";
 
 interface UpdateModifierDialogProps {
@@ -45,6 +49,9 @@ const UpdateModifierDialog = ({
   const tCommon = useTranslations("common");
   const tMenus = useTranslations("menus");
   const tOrder = useTranslations("order");
+
+  const uploadKey = `update-modifier-image-${modifier.id}`;
+  const imageSrc = useUploadAvatarSrc(uploadKey, modifier.imageUrl);
 
   const updateModifierFormSchema = useUpdateModifierFormSchema();
   const {
@@ -66,6 +73,7 @@ const UpdateModifierDialog = ({
   const displayNameValue = useWatch({ control, name: "displayName" });
   const priceAdjustment = useWatch({ control, name: "priceAdjustment" });
   const availableModes = useWatch({ control, name: "availableModes" });
+  const listingLocked = !canWrite && modifier.availability === "Discontinued";
 
   const onSubmitHandler = async ({
     displayName,
@@ -73,31 +81,35 @@ const UpdateModifierDialog = ({
     availability,
     availableModes,
   }: UpdateModifierForm) => {
+    if (listingLocked) {
+      closeDialog();
+
+      return;
+    }
+
     try {
       setDialog({ confirmLoading: true });
 
       // 只有 itemAvailability 權限時打窄端點，整包 PATCH 會被後端的 menu:update 擋掉
-      await fetcher<Modifier>(
-        canWrite
-          ? `/api/modifiers/${modifier.id}`
-          : `/api/modifiers/${modifier.id}/availability`,
-        {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(
-            canWrite
-              ? {
-                  displayName,
-                  priceAdjustment: priceAdjustment?.trim()
-                    ? priceAdjustment
-                    : null,
-                  ...(availability && { availability }),
-                  availableModes,
-                }
-              : { availability },
-          ),
-        },
-      );
+      if (canWrite) {
+        await apiClient.PATCH("/api/modifiers/{modifierId}", {
+          params: { path: { modifierId: modifier.id } },
+          body: {
+            displayName,
+            ...(imageSrc !== (modifier.imageUrl || null) && {
+              image: imageSrc,
+            }),
+            priceAdjustment: priceAdjustment?.trim() ? priceAdjustment : null,
+            ...(availability && { availability }),
+            availableModes,
+          },
+        });
+      } else {
+        await apiClient.PATCH("/api/modifiers/{modifierId}/availability", {
+          params: { path: { modifierId: modifier.id } },
+          body: { availability },
+        });
+      }
 
       enqueueSnackbar(
         tMenus("modifiers.actions.updateModifier.success", {
@@ -123,6 +135,14 @@ const UpdateModifierDialog = ({
 
   return (
     <FormBox id="update-modifier-form" onSubmit={onSubmit}>
+      <UploadAvatars
+        aspectRatio="16/9"
+        disabled={!canWrite}
+        fullWidth
+        initialSrc={modifier.imageUrl}
+        shape="square"
+        uploadKey={uploadKey}
+      />
       <LocalizedTextFields
         fields={(lang) => [
           {
@@ -158,6 +178,7 @@ const UpdateModifierDialog = ({
         }
       />
       <TextField
+        disabled={listingLocked}
         error={!!errors.availability}
         fullWidth
         label={tMenus("availability.label")}
@@ -165,11 +186,15 @@ const UpdateModifierDialog = ({
         {...register("availability")}
         defaultValue={modifier.availability ?? "InStock"}
       >
-        {itemAvailabilityValues.map((value) => (
-          <MenuItem key={value} value={value}>
-            {tMenus(`availability.options.${value}`)}
-          </MenuItem>
-        ))}
+        {itemAvailabilityValues
+          .filter(
+            (value) => canWrite || value !== "Discontinued" || listingLocked,
+          )
+          .map((value) => (
+            <MenuItem key={value} value={value}>
+              {tMenus(`availability.options.${value}`)}
+            </MenuItem>
+          ))}
       </TextField>
       <CheckboxesGroup
         disabled={!canWrite}

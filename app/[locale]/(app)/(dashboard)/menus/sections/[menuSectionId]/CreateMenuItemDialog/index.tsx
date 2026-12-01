@@ -7,10 +7,7 @@ import { type BaseSyntheticEvent } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { NumericFormat } from "react-number-format";
 
-import {
-  type CreateMenuItemForm,
-  useCreateMenuItemFormSchema,
-} from "./definitions";
+import { type MenuItemForm, useMenuItemFormSchema } from "../definitions";
 
 import CheckboxesGroup from "@/components/CheckboxesGroup";
 import OrderTicketPrinterField from "@/app/[locale]/(app)/(dashboard)/menus/OrderTicketPrinterField";
@@ -22,10 +19,16 @@ import OpeningHoursField from "@/components/OpeningHoursField";
 import UploadAvatars from "@/components/UploadAvatars";
 
 import { SERVING_TEMPERATURE_OF_LEVEL } from "@/constants/menus";
+import {
+  getPickupMaxLeadMinutes,
+  PICKUP_MAX_ADVANCE_DAYS,
+} from "@/constants/pickup";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import { useUploadAvatarSrc } from "@/hooks/useUploadAvatarSrc";
+
+import { apiClient } from "@/lib/api-client";
 
 import { Chip, Divider, Grid, MenuItem, TextField } from "@mui/material";
 import { styled } from "@mui/material/styles";
@@ -42,14 +45,12 @@ import {
   sweetnessValues,
 } from "@/types/api";
 import type {
-  MenuItem as MenuItemType,
   ServingTemperature,
   ServingTemperatureLevel,
   SweetnessLevel,
 } from "@/types/menus";
 import type { ApiOrderMode } from "@/types/orderMode";
 
-import { fetcher } from "@/utils/fetcher";
 import { localize } from "@/utils/locale";
 
 const StyledGrid = styled(Grid)({
@@ -81,14 +82,14 @@ const CreateMenuItemDialog = ({
 
   const imageSrc = useUploadAvatarSrc(CREATE_MENU_ITEM_IMAGE_KEY);
 
-  const createMenuItemFormSchema = useCreateMenuItemFormSchema();
+  const createMenuItemFormSchema = useMenuItemFormSchema();
   const {
     control,
     formState: { errors },
     handleSubmit,
     register,
     setValue,
-  } = useForm<CreateMenuItemForm>({
+  } = useForm<MenuItemForm>({
     defaultValues: {
       name: {},
       description: {},
@@ -104,6 +105,8 @@ const CreateMenuItemDialog = ({
         availability: "InStock",
         availableHours: "",
         inventoryLevel: { value: "", unitText: "" },
+        dailyLimit: "",
+        eligibleQuantity: { maxValue: "" },
         deliveryLeadTimeMinutes: "",
         priceSpecification: { price: "", validFrom: "", validThrough: "" },
       },
@@ -150,6 +153,11 @@ const CreateMenuItemDialog = ({
     control,
     name: "offer.inventoryLevel.value",
   });
+  const dailyLimit = useWatch({ control, name: "offer.dailyLimit" });
+  const eligibleQuantityMaxValue = useWatch({
+    control,
+    name: "offer.eligibleQuantity.maxValue",
+  });
   const priceSpecificationValidFrom = useWatch({
     control,
     name: "offer.priceSpecification.validFrom",
@@ -170,61 +178,61 @@ const CreateMenuItemDialog = ({
     recommendedSweetnessLevel,
     orderTicketPrinterId,
     offer,
-  }: CreateMenuItemForm) => {
+  }: MenuItemForm) => {
     try {
       setDialog({ confirmLoading: true });
 
-      await fetcher<MenuItemType>(
-        `/api/menu-sections/${menuSectionId}/menu-items`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            name,
-            description,
-            ...(imageSrc && { image: imageSrc }),
-            availableModes,
-            servingTemperatures,
-            recommendedServingTemperatureLevel,
-            sweetness,
-            fixedSweetnessLevel:
-              sweetness === "Fixed" ? fixedSweetnessLevel : null,
-            recommendedSweetnessLevel:
-              sweetness === "Adjustable" ? recommendedSweetnessLevel : null,
-            orderTicketPrinterId,
-            offer: {
-              price: offer?.price,
-              availability: offer?.availability,
-              availableHours: offer?.availableHours || undefined,
-              deliveryLeadTimeMinutes: offer?.deliveryLeadTimeMinutes
-                ? Number(offer.deliveryLeadTimeMinutes)
-                : null,
-              inventoryLevel:
-                offer?.inventoryLevel?.value || offer?.inventoryLevel?.unitText
-                  ? {
-                      ...(offer.inventoryLevel.value && {
-                        value: Number(offer.inventoryLevel.value),
-                      }),
-                      ...(offer.inventoryLevel.unitText && {
-                        unitText: offer.inventoryLevel.unitText,
-                      }),
-                    }
-                  : null,
-              priceSpecification: offer?.priceSpecification?.price
+      await apiClient.POST("/api/menu-sections/{sectionId}/menu-items", {
+        params: { path: { sectionId: menuSectionId } },
+        body: {
+          name,
+          description,
+          ...(imageSrc && { image: imageSrc }),
+          availableModes,
+          servingTemperatures,
+          recommendedServingTemperatureLevel,
+          sweetness,
+          fixedSweetnessLevel:
+            sweetness === "Fixed" ? fixedSweetnessLevel : null,
+          recommendedSweetnessLevel:
+            sweetness === "Adjustable" ? recommendedSweetnessLevel : null,
+          orderTicketPrinterId,
+          offer: {
+            price: offer?.price,
+            availability: offer?.availability,
+            availableHours: offer?.availableHours || undefined,
+            deliveryLeadTimeMinutes: offer?.deliveryLeadTimeMinutes
+              ? Number(offer.deliveryLeadTimeMinutes)
+              : null,
+            inventoryLevel:
+              offer?.inventoryLevel?.value || offer?.inventoryLevel?.unitText
                 ? {
-                    price: offer.priceSpecification.price,
-                    ...(offer.priceSpecification.validFrom && {
-                      validFrom: offer.priceSpecification.validFrom,
+                    ...(offer.inventoryLevel.value && {
+                      value: Number(offer.inventoryLevel.value),
                     }),
-                    ...(offer.priceSpecification.validThrough && {
-                      validThrough: offer.priceSpecification.validThrough,
+                    ...(offer.inventoryLevel.unitText && {
+                      unitText: offer.inventoryLevel.unitText,
                     }),
                   }
                 : null,
-            },
-          }),
+            dailyLimit: offer?.dailyLimit ? Number(offer.dailyLimit) : null,
+            eligibleQuantity: offer?.eligibleQuantity?.maxValue
+              ? { maxValue: Number(offer.eligibleQuantity.maxValue) }
+              : null,
+            priceSpecification: offer?.priceSpecification?.price
+              ? {
+                  price: offer.priceSpecification.price,
+                  ...(offer.priceSpecification.validFrom && {
+                    validFrom: offer.priceSpecification.validFrom,
+                  }),
+                  ...(offer.priceSpecification.validThrough && {
+                    validThrough: offer.priceSpecification.validThrough,
+                  }),
+                }
+              : null,
+          },
         },
-      );
+      });
 
       enqueueSnackbar(
         tMenus("items.actions.createItem.success", {
@@ -635,7 +643,7 @@ const CreateMenuItemDialog = ({
             error={!!errors.offer?.inventoryLevel?.value}
             fullWidth
             helperText={errors.offer?.inventoryLevel?.value?.message}
-            label={`${tMenus("items.offers.inventoryLevel.value.label")} ${tCommon("optional")}`}
+            label={`${tMenus(dailyLimit ? "items.offers.inventoryLevel.value.dailyLimitLabel" : "items.offers.inventoryLevel.value.label")} ${tCommon("optional")}`}
             min={0}
             placeholder={tMenus(
               "items.offers.inventoryLevel.value.placeholder",
@@ -663,6 +671,55 @@ const CreateMenuItemDialog = ({
             {...register("offer.inventoryLevel.unitText")}
           />
         </Grid>
+        <Grid size={{ xs: 12, sm: 6 }}>
+          <NumberSpinner
+            clearable
+            error={!!errors.offer?.dailyLimit}
+            format={{ maximumFractionDigits: 0 }}
+            fullWidth
+            helperText={
+              errors.offer?.dailyLimit?.message ||
+              tMenus("items.offers.dailyLimit.helperText")
+            }
+            label={`${tMenus("items.offers.dailyLimit.label")} ${tCommon("optional")}`}
+            max={9999}
+            min={1}
+            placeholder={tMenus("items.offers.dailyLimit.placeholder")}
+            smallStep={1}
+            value={dailyLimit ? Number(dailyLimit) : null}
+            onValueChange={(value) =>
+              setValue("offer.dailyLimit", value != null ? String(value) : "")
+            }
+          />
+        </Grid>
+        <Grid size={{ xs: 12, sm: 6 }}>
+          <NumberSpinner
+            clearable
+            error={!!errors.offer?.eligibleQuantity?.maxValue}
+            format={{ maximumFractionDigits: 0 }}
+            fullWidth
+            helperText={
+              errors.offer?.eligibleQuantity?.maxValue?.message ||
+              tMenus("items.offers.eligibleQuantity.maxValue.helperText")
+            }
+            label={`${tMenus("items.offers.eligibleQuantity.maxValue.label")} ${tCommon("optional")}`}
+            max={9999}
+            min={1}
+            placeholder={tMenus(
+              "items.offers.eligibleQuantity.maxValue.placeholder",
+            )}
+            smallStep={1}
+            value={
+              eligibleQuantityMaxValue ? Number(eligibleQuantityMaxValue) : null
+            }
+            onValueChange={(value) =>
+              setValue(
+                "offer.eligibleQuantity.maxValue",
+                value != null ? String(value) : "",
+              )
+            }
+          />
+        </Grid>
         <Grid size={{ xs: 12 }}>
           <NumberSpinner
             clearable
@@ -671,6 +728,7 @@ const CreateMenuItemDialog = ({
             fullWidth
             helperText={errors.offer?.deliveryLeadTimeMinutes?.message}
             label={`${tMenus("items.offers.deliveryLeadTimeMinutes.label")}${tCommon("parenthesisOpen")}${tMenus("items.offers.deliveryLeadTimeMinutes.unit")}${tCommon("parenthesisClose")} ${tCommon("optional")}`}
+            max={getPickupMaxLeadMinutes(PICKUP_MAX_ADVANCE_DAYS)}
             min={0}
             placeholder={tMenus(
               "items.offers.deliveryLeadTimeMinutes.placeholder",

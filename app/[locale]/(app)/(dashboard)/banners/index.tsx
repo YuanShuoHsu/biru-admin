@@ -1,6 +1,6 @@
 "use client";
 
-import { useFormatter, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
 import { useCallback, useMemo, useState } from "react";
 import useSWR from "swr";
@@ -9,25 +9,23 @@ import BannerDialog from "./BannerDialog";
 
 import AuditLogButton from "@/components/AuditLogButton";
 import DataGrid from "@/components/DataGrid";
+import EmptyCell, { renderEmptyableCell } from "@/components/EmptyCell";
 import { DragHandle, Sortable } from "@/components/Sortable";
 
-import {
-  autosizeOptions,
-  DATA_GRID_PROPS,
-  NO_VALUE_FILTER_OPERATORS,
-} from "@/constants/dataGrid";
+import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
 import { DEFAULT_PAGE_SIZE, getPageSizeOptions } from "@/constants/pagination";
 
 import { arrayMove } from "@dnd-kit/helpers";
 import { DragDropProvider, type DragEndEvent } from "@dnd-kit/react";
 import { isSortableOperation } from "@dnd-kit/react/sortable";
 
+import { useDataGridQueryState } from "@/hooks/useDataGridQueryState";
 import {
   useBooleanFilterOperators,
   useDateFilterOperators,
+  useStringFilterOperators,
 } from "@/hooks/useFilterOperators";
 import { useRowSelection } from "@/hooks/useRowSelection";
-import { useUpdateQuery } from "@/hooks/useUpdateQuery";
 
 import { Add, Cancel, Delete, Edit, Save, Sort } from "@mui/icons-material";
 import {
@@ -42,13 +40,7 @@ import {
   Tooltip,
 } from "@mui/material";
 import { styled } from "@mui/material/styles";
-import type {
-  GridColDef,
-  GridFilterModel,
-  GridPaginationModel,
-  GridRenderCellParams,
-  GridSortModel,
-} from "@mui/x-data-grid";
+import type { GridColDef, GridRenderCellParams } from "@mui/x-data-grid";
 import { useGridApiRef } from "@mui/x-data-grid";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
@@ -56,6 +48,7 @@ import { useDialogStore } from "@/providers/dialog-store-provider";
 import type {
   Banner,
   BannerFilterField,
+  BannerListResponse,
   BannerSortField,
 } from "@/types/banners";
 import type {
@@ -64,13 +57,11 @@ import type {
   ToolbarMode,
 } from "@/types/dataGrid";
 
-import {
-  getDataGridSearchParams,
-  getFilterItemParams,
-  isFilteredOrSorted,
-} from "@/utils/dataGrid";
+import { getDataGridSearchParams, isFilteredOrSorted } from "@/utils/dataGrid";
 import { getBannerEnumOptions } from "@/utils/enumOptions";
+import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
+import { localize } from "@/utils/locale";
 
 const ConfirmStack = styled(Stack)(({ theme }) => ({
   gap: theme.spacing(1),
@@ -99,6 +90,16 @@ const ToolbarStack = styled(Stack)(({ theme }) => ({
   gap: theme.spacing(2),
 }));
 
+const getStatus = ({ endsAt, startsAt }: Banner) => {
+  const now = Date.now();
+
+  return startsAt && new Date(startsAt).getTime() > now
+    ? "scheduled"
+    : endsAt && new Date(endsAt).getTime() <= now
+      ? "ended"
+      : "live";
+};
+
 interface BannersProps {
   filterField?: BannerFilterField;
   filterOperator?: FilterOperator;
@@ -114,13 +115,13 @@ interface BannersProps {
 }
 
 const Banners = ({
-  filterField: initialFilterField,
-  filterOperator: initialFilterOperator,
-  filterValue: initialFilterValue,
+  filterField,
+  filterOperator,
+  filterValue,
   loading = false,
   page = 1,
   pageSize = DEFAULT_PAGE_SIZE,
-  quickFilterValue: initialQuickFilterValue,
+  quickFilterValue,
   rowCount: initialRowCount = 0,
   rows: initialRows = [],
   sortBy,
@@ -129,50 +130,43 @@ const Banners = ({
   const [toolbarMode, setToolbarMode] = useState<ToolbarMode>(null);
   const isReorderMode = toolbarMode === "reorder";
   const isSelectMode = toolbarMode === "select";
-  const [paginationModel, setPaginationModel] = useState<GridPaginationModel>({
-    page: page - 1,
+  const [draftRows, setDraftRows] = useState<Banner[] | null>(null);
+  const {
+    filterModel,
+    handleFilterModelChange,
+    handlePaginationModelChange,
+    handleSortModelChange,
+    paginationModel,
+    sortModel,
+  } = useDataGridQueryState({
+    filterField,
+    filterOperator,
+    filterValue,
+    page,
     pageSize,
-  });
-  const [sortModel, setSortModel] = useState<GridSortModel>(
-    sortBy && sortDirection ? [{ field: sortBy, sort: sortDirection }] : [],
-  );
-  const [filterModel, setFilterModel] = useState<GridFilterModel>({
-    items:
-      initialFilterField &&
-      initialFilterOperator &&
-      (initialFilterValue ||
-        NO_VALUE_FILTER_OPERATORS.includes(initialFilterOperator))
-        ? [
-            {
-              field: initialFilterField,
-              operator: initialFilterOperator,
-              value:
-                initialFilterOperator === "isAnyOf"
-                  ? initialFilterValue?.split(",")
-                  : initialFilterValue,
-            },
-          ]
-        : [],
-    quickFilterValues: initialQuickFilterValue ? [initialQuickFilterValue] : [],
+    quickFilterValue,
+    sortBy,
+    sortDirection,
   });
 
   const { setDialog } = useDialogStore((state) => state);
 
   const booleanFilterOperators = useBooleanFilterOperators();
   const dateFilterOperators = useDateFilterOperators();
+  const stringFilterOperators = useStringFilterOperators();
 
   const format = useFormatter();
+
+  const locale = useLocale();
 
   const apiRef = useGridApiRef();
 
   const tBanners = useTranslations("banners");
 
-  const updateQuery = useUpdateQuery();
-
   const enumOptions = useMemo(() => getBannerEnumOptions(tBanners), [tBanners]);
 
   const {
-    data: { data: rows, total: rowCount } = {
+    data: { data: fetchedRows, total: rowCount } = {
       data: initialRows,
       total: initialRowCount,
     },
@@ -190,17 +184,23 @@ const Banners = ({
       sortModel,
     ],
     async () =>
-      fetcher<{ data: Banner[]; total: number }>(
+      fetcher<BannerListResponse>(
         `/api/banners?${getDataGridSearchParams(paginationModel, filterModel, sortModel, enumOptions)}`,
       ),
     {
       fallbackData: { data: initialRows, total: initialRowCount },
+      keepPreviousData: true,
       onSuccess: () => {
         setTimeout(() => {
           apiRef.current?.autosizeColumns(autosizeOptions);
         }, 0);
       },
     },
+  );
+
+  const rows = draftRows ?? fetchedRows;
+  const hasReorderChanges = rows.some(
+    ({ id }, index) => id !== fetchedRows[index]?.id,
   );
 
   const {
@@ -213,71 +213,11 @@ const Banners = ({
   const isReorderDisabled =
     rowCount < 2 || isFilteredOrSorted(filterModel, sortModel);
 
-  const handlePaginationModelChange = useCallback(
-    (newModel: GridPaginationModel) => {
-      setPaginationModel(newModel);
-
-      updateQuery({
-        page: String(newModel.page + 1),
-        pageSize: String(newModel.pageSize),
-      });
-    },
-    [updateQuery],
-  );
-
-  const handleSortModelChange = useCallback(
-    (newModel: GridSortModel) => {
-      setSortModel(newModel);
-      setPaginationModel((previous) => ({ ...previous, page: 0 }));
-
-      updateQuery({
-        page: "1",
-        sortBy: newModel[0]?.field ?? "",
-        sortDirection: newModel[0]?.sort ?? "",
-      });
-    },
-    [updateQuery],
-  );
-
-  const handleFilterModelChange = useCallback(
-    (newModel: GridFilterModel) => {
-      setFilterModel(newModel);
-      setPaginationModel((previous) => ({ ...previous, page: 0 }));
-
-      const {
-        filterField = "",
-        filterOperator = "",
-        filterValue = "",
-      } = getFilterItemParams(newModel.items[0]);
-
-      updateQuery({
-        filterField,
-        filterOperator,
-        filterValue,
-        page: "1",
-        quickFilterValue: (newModel.quickFilterValues ?? []).join(" ").trim(),
-      });
-    },
-    [updateQuery],
-  );
-
   const handleEnterReorderMode = useCallback(() => {
-    setDialog({
-      content: (
-        <DialogContentText>
-          {tBanners.rich("actions.reorderBanner.confirm", {
-            bold: (chunks) => <strong>{chunks}</strong>,
-          })}
-        </DialogContentText>
-      ),
-      onConfirm: async () => {
-        setToolbarMode("reorder");
-        setTimeout(() => apiRef.current?.autosizeColumns(autosizeOptions), 0);
-      },
-      open: true,
-      title: tBanners("actions.reorderBanner.title"),
-    });
-  }, [apiRef, setDialog, tBanners]);
+    setDraftRows(rows);
+    setToolbarMode("reorder");
+    setTimeout(() => apiRef.current?.autosizeColumns(autosizeOptions), 0);
+  }, [apiRef, rows]);
 
   const handleSaveReorder = useCallback(() => {
     setDialog({
@@ -295,10 +235,11 @@ const Banners = ({
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               ids: rows.map(({ id }) => id),
-              offset: paginationModel.page * paginationModel.pageSize,
             }),
           });
 
+          mutate({ data: rows, total: rowCount });
+          setDraftRows(null);
           setToolbarMode(null);
 
           setTimeout(() => apiRef.current?.autosizeColumns(autosizeOptions), 0);
@@ -306,45 +247,19 @@ const Banners = ({
           enqueueSnackbar(tBanners("actions.reorderBanner.save.success"), {
             variant: "success",
           });
-        } catch {
-          mutate();
-
-          enqueueSnackbar(tBanners("actions.reorderBanner.save.error"), {
-            variant: "error",
-          });
+        } catch (error) {
+          enqueueSnackbar(getErrorMessage(error), { variant: "error" });
         }
       },
       open: true,
       title: tBanners("actions.reorderBanner.save.label"),
     });
-  }, [
-    apiRef,
-    rows,
-    mutate,
-    paginationModel.page,
-    paginationModel.pageSize,
-    setDialog,
-    tBanners,
-  ]);
+  }, [apiRef, mutate, rowCount, rows, setDialog, tBanners]);
 
   const handleCancelReorder = useCallback(() => {
-    setDialog({
-      content: (
-        <DialogContentText>
-          {tBanners.rich("actions.reorderBanner.cancel.confirm", {
-            bold: (chunks) => <strong>{chunks}</strong>,
-          })}
-        </DialogContentText>
-      ),
-      onConfirm: async () => {
-        setToolbarMode(null);
-
-        mutate();
-      },
-      open: true,
-      title: tBanners("actions.reorderBanner.cancel.label"),
-    });
-  }, [mutate, setDialog, tBanners]);
+    setDraftRows(null);
+    setToolbarMode(null);
+  }, []);
 
   const handleDragEnd = ({ operation }: DragEndEvent) => {
     if (!isSortableOperation(operation)) return;
@@ -356,8 +271,7 @@ const Banners = ({
     const toIndex = source.index;
     if (fromIndex === toIndex) return;
 
-    const newBanners = arrayMove(rows, fromIndex, toIndex);
-    mutate({ data: newBanners, total: rowCount }, false);
+    setDraftRows(arrayMove(rows, fromIndex, toIndex));
   };
 
   const handleCreateBanner = useCallback(() => {
@@ -400,10 +314,8 @@ const Banners = ({
             });
 
             mutate();
-          } catch {
-            enqueueSnackbar(tBanners("actions.deleteBanner.error"), {
-              variant: "error",
-            });
+          } catch (error) {
+            enqueueSnackbar(getErrorMessage(error), { variant: "error" });
           }
         },
         open: true,
@@ -431,11 +343,11 @@ const Banners = ({
             })}
           </DialogContentText>
           <List dense disablePadding>
-            {selectedRows.map(({ id, image }) => (
+            {selectedRows.map(({ alt, id, imageUrl }) => (
               <ListItem disableGutters key={id}>
                 <StyledAvatar
-                  alt={tBanners("image.label")}
-                  src={image}
+                  alt={localize(alt, locale) || tBanners("image.label")}
+                  src={imageUrl ?? undefined}
                   variant="rounded"
                 />
               </ListItem>
@@ -462,10 +374,8 @@ const Banners = ({
               variant: "success",
             },
           );
-        } catch {
-          enqueueSnackbar(tBanners("actions.batchDeleteBanner.submit.error"), {
-            variant: "error",
-          });
+        } catch (error) {
+          enqueueSnackbar(getErrorMessage(error), { variant: "error" });
         }
 
         mutate();
@@ -473,7 +383,15 @@ const Banners = ({
       open: true,
       title: tBanners("actions.batchDeleteBanner.submit.label", { count }),
     });
-  }, [apiRef, clearRowSelection, mutate, selectedRows, setDialog, tBanners]);
+  }, [
+    apiRef,
+    clearRowSelection,
+    locale,
+    mutate,
+    selectedRows,
+    setDialog,
+    tBanners,
+  ]);
 
   const handleCancelBatchDelete = useCallback(() => {
     setToolbarMode(null);
@@ -542,19 +460,35 @@ const Banners = ({
         : []),
       {
         disableColumnMenu: true,
-        field: "image",
+        field: "imageUrl",
         filterable: false,
         headerName: tBanners("image.label"),
-        renderCell: ({ row: { image } }: GridRenderCellParams<Banner>) => (
+        renderCell: ({
+          row: { alt, imageUrl },
+        }: GridRenderCellParams<Banner>) => (
           <ImageStack direction="row">
             <StyledAvatar
-              alt={tBanners("image.label")}
-              src={image}
+              alt={localize(alt, locale) || tBanners("image.label")}
+              src={imageUrl ?? undefined}
               variant="rounded"
             />
           </ImageStack>
         ),
         sortable: false,
+      },
+      {
+        field: "alt",
+        filterOperators: stringFilterOperators,
+        headerName: tBanners("alt.label"),
+        renderCell: renderEmptyableCell,
+        valueGetter: (_value: unknown, { alt }: Banner) =>
+          localize(alt, locale),
+      },
+      {
+        field: "url",
+        filterOperators: stringFilterOperators,
+        headerName: tBanners("url.label"),
+        renderCell: renderEmptyableCell,
       },
       {
         field: "isActive",
@@ -569,6 +503,44 @@ const Banners = ({
           />
         ),
         type: "boolean",
+      },
+      {
+        field: "status",
+        filterable: false,
+        headerName: tBanners("status.label"),
+        renderCell: ({ row }: GridRenderCellParams<Banner>) => {
+          if (!row.isActive) return <EmptyCell />;
+
+          const status = getStatus(row);
+
+          return (
+            <Chip
+              color={status === "live" ? "success" : "default"}
+              label={tBanners(`status.${status}`)}
+              size="small"
+              variant="outlined"
+            />
+          );
+        },
+        sortable: false,
+        valueGetter: (_value, row: Banner) =>
+          row.isActive ? tBanners(`status.${getStatus(row)}`) : "",
+      },
+      {
+        field: "startsAt",
+        filterOperators: dateFilterOperators,
+        headerName: tBanners("startsAt"),
+        renderCell: renderEmptyableCell,
+        valueFormatter: (value: string | null) =>
+          value ? format.dateTime(new Date(value), "short") : "",
+      },
+      {
+        field: "endsAt",
+        filterOperators: dateFilterOperators,
+        headerName: tBanners("endsAt"),
+        renderCell: renderEmptyableCell,
+        valueFormatter: (value: string | null) =>
+          value ? format.dateTime(new Date(value), "short") : "",
       },
       {
         field: "createdAt",
@@ -592,6 +564,8 @@ const Banners = ({
       handleDeleteBanner,
       handleUpdateBanner,
       isReorderMode,
+      locale,
+      stringFilterOperators,
       tBanners,
       toolbarMode,
     ],
@@ -642,6 +616,7 @@ const Banners = ({
               {tBanners("actions.reorderBanner.cancel.label")}
             </Button>
             <Button
+              disabled={!hasReorderChanges}
               onClick={handleSaveReorder}
               size="small"
               startIcon={<Save />}
@@ -682,8 +657,11 @@ const Banners = ({
           {...rowSelectionProps}
           apiRef={apiRef}
           columns={columns}
+          disableColumnFilter={isReorderMode}
+          disableColumnSorting={isReorderMode}
           filterMode="server"
           filterModel={filterModel}
+          hideFooterPagination={isReorderMode}
           loading={loading || isValidating}
           onFilterModelChange={handleFilterModelChange}
           onPaginationModelChange={handlePaginationModelChange}

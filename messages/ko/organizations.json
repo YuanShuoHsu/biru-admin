@@ -5,7 +5,7 @@
         "label": "조직 일괄 삭제 취소"
       },
       "submit": {
-        "confirm": "다음 <bold>{count}개의 조직</bold>을(를) 삭제하시겠습니까? 멤버, 메뉴, 재고 등의 데이터도 함께 삭제됩니다. 30일 이내에는 플랫폼 관리자가 복원할 수 있습니다.",
+        "confirm": "다음 <bold>{count}개의 조직</bold>을 삭제하시겠습니까? 멤버, 메뉴, 재고 등의 데이터도 함께 삭제됩니다. 30일 이내에는 플랫폼 관리자가 복원할 수 있습니다.",
         "label": "선택한 조직 삭제 ({count})",
         "success": "조직 {count}개를 삭제했습니다",
         "typeCount": "확인하려면 삭제할 조직 수 \"{count}\"을(를) 입력하세요"
@@ -26,6 +26,11 @@
       "success": "{name}이(가) 성공적으로 삭제되었습니다",
       "title": "조직 삭제",
       "typeName": "확인하려면 매장 이름 \"{name}\"을(를) 입력하세요"
+    },
+    "joinAsPlatformAdmin": {
+      "confirm": "<bold>{name}</bold>에 플랫폼 관리자로 참여하시겠습니까? 참여하면 이 매장의 모든 데이터를 관리할 수 있으며 변경 이력에 기록됩니다.",
+      "success": "{name}에 플랫폼 관리자로 참여했습니다",
+      "title": "플랫폼 관리자로 참여"
     },
     "label": "작업",
     "leaveOrganization": {
@@ -115,6 +120,8 @@
       "label": "세금계산서 프린터",
       "lastSeenAt": "마지막 연결",
       "neverSeen": "아직 연결되지 않음",
+      "offline": "오프라인",
+      "online": "온라인",
       "password": "비밀번호",
       "pollInterval": "폴링 간격: 약 {seconds}초",
       "queued": "인쇄되지 않은 세금계산서 {count}건을 프린터로 보냈습니다",
@@ -150,6 +157,8 @@
       "remove": "프린터 삭제",
       "removeConfirm": "'{name}'을(를) 삭제하면 아직 전송되지 않은 주문서는 품목이 현재 지정된 프린터로 보내지고, 이 프린터를 지정한 분류와 품목은 미지정으로 돌아갑니다. 삭제하시겠습니까?",
       "removeSuccess": "'{name}'을(를) 삭제했습니다",
+      "rename": "이름 변경",
+      "renameSuccess": "프린터 이름을 '{name}'(으)로 변경했습니다",
       "reset": "비밀번호 재설정",
       "resetConfirm": "재설정하면 이전 비밀번호는 즉시 무효화되며, 새 비밀번호를 입력해야 프린터가 계속 출력할 수 있습니다. 재설정하시겠습니까?",
       "setDefault": "기본으로 설정",
@@ -159,28 +168,29 @@
       "username": "ID"
     },
     "qrSecret": {
-      "description": "QR 코드가 유출된 경우(예: 사진이 찍혀 온라인에 게시된 경우)에만 변경하세요. 변경하면 인쇄된 테이블·카운터·드라이브스루 QR 코드가 모두 즉시 무효화되므로 다시 다운로드해 교체해야 합니다. 이미 스캔한 고객도 다시 스캔해야 합니다.",
+      "description": "QR 코드가 유출된 경우(예: 사진이 찍혀 온라인에 게시된 경우)에만 변경하세요. 변경하면 인쇄된 테이블·카운터·드라이브스루·대기 등록 QR 코드가 모두 즉시 무효화되므로 다시 다운로드해 교체해야 합니다. 이미 스캔한 고객도 다시 스캔해야 합니다.",
       "label": "QR 코드 변경",
       "neverRotated": "변경한 적 없음",
       "restore": "이전 QR 코드로 되돌리기",
       "restoreConfirm": "마지막 변경 전에 인쇄한 QR 코드가 다시 유효해지고 현재 QR 코드는 즉시 무효화됩니다. 되돌릴까요?",
       "restoreSuccess": "이전 QR 코드로 되돌렸습니다",
       "rotate": "QR 코드 변경",
-      "rotateConfirm": "인쇄된 테이블·카운터·드라이브스루 QR 코드가 모두 즉시 무효화됩니다. 다시 다운로드해 교체하기 전까지 고객은 QR 코드로 주문할 수 없습니다. 잘못 눌렀다면 이전 QR 코드로 되돌릴 수 있습니다. 변경할까요?",
+      "rotateConfirm": "인쇄된 테이블·카운터·드라이브스루·대기 등록 QR 코드가 모두 즉시 무효화됩니다. 다시 다운로드해 교체하기 전까지 고객은 QR 코드로 주문하거나 대기 등록할 수 없습니다. 잘못 눌렀다면 이전 QR 코드로 되돌릴 수 있습니다. 변경할까요?",
       "rotateSuccess": "QR 코드를 변경했습니다. 다시 다운로드해 교체하세요",
       "rotatedAt": "마지막 변경"
+    },
+    "waitlist": {
+      "label": "대기 등록 QR 코드"
     }
   },
   "invitations": {
     "actions": {
       "batchCancelInvitation": {
         "cancel": {
-          "confirm": "<bold>초대</bold> 일괄 취소를 취소하시겠습니까? 선택한 항목이 해제됩니다.",
           "label": "초대 일괄 취소 취소"
         },
-        "confirm": "<bold>초대</bold>을(를) 일괄 취소하시겠습니까?",
         "submit": {
-          "confirm": "선택한 <bold>{count}개의 초대</bold>을(를) 취소하시겠습니까?",
+          "confirm": "선택한 <bold>{count}개의 초대</bold>를 취소하시겠습니까?",
           "label": "선택한 초대 취소 ({count})",
           "success": "초대 {count}개를 취소했습니다"
         },
@@ -191,9 +201,15 @@
         "success": "{email} 초대가 성공적으로 취소되었습니다",
         "title": "초대 취소"
       },
-      "label": "작업"
+      "label": "작업",
+      "reinvite": {
+        "confirm": "<bold>{email}</bold>님을 다시 초대하시겠습니까? 새 초대 이메일이 발송되고 만료된 이 초대는 취소됩니다.",
+        "success": "{email}님을 다시 초대했습니다",
+        "title": "다시 초대"
+      }
     },
     "email": "이메일",
+    "expired": "만료됨",
     "expiresAt": "만료일",
     "label": "대기 중인 초대",
     "role": "역할"
@@ -201,6 +217,7 @@
   "label": "조직",
   "localBusiness": {
     "hasMap": {
+      "helperText": "Google 지도에서 「공유」→「지도 퍼가기」→「HTML 복사」를 선택해 붙여 넣거나, 그 안의 src URL만 붙여 넣어 주세요",
       "label": "지도 링크",
       "placeholder": "귀하의 Google 지도 URL을 입력해 주세요"
     },
@@ -248,7 +265,7 @@
           "label": "멤버 일괄 제거 취소"
         },
         "submit": {
-          "confirm": "다음 <bold>{count}개의 멤버</bold>을(를) 제거하시겠습니까?",
+          "confirm": "다음 <bold>{count}개의 멤버</bold>를 제거하시겠습니까?",
           "label": "선택한 멤버 제거 ({count})",
           "success": "멤버 {count}개를 제거했습니다"
         },
@@ -259,11 +276,16 @@
           "label": "팀 멤버 일괄 제거 취소"
         },
         "submit": {
-          "confirm": "다음 <bold>{count}개의 팀 멤버</bold>을(를) 제거하시겠습니까?",
+          "confirm": "다음 <bold>{count}개의 팀 멤버</bold>를 제거하시겠습니까?",
           "label": "선택한 팀 멤버 제거 ({count})",
           "success": "팀 멤버 {count}개를 제거했습니다"
         },
         "title": "팀 멤버 일괄 제거"
+      },
+      "confirmOwner": {
+        "confirm": "<bold>{email}</bold> 님을 실제 매장 소유자로 전환하시겠습니까? 역할이 \"소유자\"로 표시됩니다.",
+        "success": "{email} 님을 실제 매장 소유자로 전환했습니다",
+        "title": "실제 매장 소유자로 전환"
       },
       "inviteMember": {
         "email": {
@@ -302,7 +324,23 @@
       "label": "역할",
       "member": "멤버",
       "owner": "소유자",
-      "placeholder": "귀하의 역할을 선택해 주세요"
+      "placeholder": "귀하의 역할을 선택해 주세요",
+      "platformAdmin": "플랫폼 관리자"
+    },
+    "showcase": {
+      "label": "공식 사이트에 표시",
+      "selfOnly": "본인만 켤 수 있습니다",
+      "turnOn": {
+        "title": "공식 사이트에 표시",
+        "confirm": "이름, 사진, 자기소개, 역할과 팀이 공식 사이트 '회사 소개'의 팀 소개에 표시됩니다. 언제든지 끌 수 있습니다."
+      },
+      "turnOff": {
+        "title": "공식 사이트에서 제외",
+        "confirmSelf": "공식 사이트 '회사 소개'에 내 프로필을 더 이상 표시하지 않을까요?",
+        "confirmOther": "<bold>{email}</bold>님을 공식 사이트에 더 이상 표시하지 않을까요? 다시 켜는 것은 본인만 할 수 있습니다."
+      },
+      "turnedOn": "공식 사이트에 표시했습니다",
+      "turnedOff": "{email}님을 공식 사이트에서 제외했습니다"
     },
     "userId": {
       "label": "멤버",
@@ -310,9 +348,21 @@
       "placeholder": "귀하의 멤버를 선택해 주세요"
     }
   },
+  "membership": {
+    "joinedAsPlatformAdmin": "플랫폼 관리자로 참여",
+    "label": "참여 상태",
+    "notJoined": "미참여"
+  },
   "name": {
     "label": "조직명",
     "placeholder": "귀하의 조직명을 입력해 주세요"
+  },
+  "operatingType": {
+    "options": {
+      "direct": "직영",
+      "franchise": "가맹",
+      "unclassified": "미분류"
+    }
   },
   "pickup": {
     "actions": {
@@ -342,31 +392,118 @@
     }
   },
   "points": {
-    "actions": {
-      "updatePoints": {
-        "success": "{name}의 포인트 설정을 업데이트했습니다",
-        "title": "포인트 편집"
-      }
-    },
-    "amountPerPoint": {
-      "empty": "사용 안 함",
-      "hint": "설정하지 않으면 포인트가 비활성화됩니다",
-      "invalid": "1포인트 적립에 필요한 금액이 유효하지 않습니다",
-      "label": "1포인트 적립에 필요한 금액",
-      "placeholder": "1포인트 적립에 필요한 금액을 입력해 주세요",
-      "value": "{value, number}"
+    "adjust": {
+      "disabled": "포인트가 활성화되지 않아 적립/차감할 수 없습니다",
+      "email": {
+        "label": "회원 이메일",
+        "placeholder": "이 매장에서 구매한 적이 있는 회원의 이메일을 입력하세요"
+      },
+      "note": {
+        "label": "조정 사유",
+        "placeholder": "예: 누락된 구매 내역 반영",
+        "required": "조정 사유를 입력하세요"
+      },
+      "ownerOnly": "{points, plural, =0 {포인트 적립/차감은 소유자만 할 수 있습니다} other {이 매장에서 한 회원에 대한 하루 적립과 차감 합계가 {points, number}포인트를 초과하면 소유자만 조정할 수 있습니다}}",
+      "points": {
+        "hint": "양수는 적립, 음수는 차감입니다. 차감은 이 매장에서 적립한 만료되지 않은 포인트에서만 이루어집니다",
+        "invalid": "-{limit, number}~{limit, number} 사이의 0이 아닌 정수를 입력하세요",
+        "label": "조정 포인트",
+        "placeholder": "조정할 포인트를 입력하세요"
+      },
+      "success": "{email}의 포인트를 조정했습니다",
+      "title": "포인트 적립/차감"
     },
     "label": "포인트",
-    "pointsValidityYears": {
-      "empty": "무기한",
-      "label": "포인트 유효기간(년)",
-      "placeholder": "포인트 유효기간을 입력해 주세요",
-      "value": "{value}년"
+    "transactions": {
+      "createdAt": "생성 시간",
+      "expiresAt": "만료일",
+      "note": "조정 사유",
+      "orderNumber": "주문 번호",
+      "points": "포인트",
+      "remainingPoints": "남은 포인트",
+      "type": "유형",
+      "userEmail": "이메일",
+      "userName": "회원"
     }
   },
   "slug": {
     "label": "슬러그",
     "placeholder": "귀하의 슬러그를 입력해 주세요"
+  },
+  "specialHours": {
+    "actions": {
+      "create": {
+        "success": "특별 영업일을 추가했습니다",
+        "title": "특별 영업일 추가"
+      },
+      "label": "작업",
+      "remove": {
+        "confirm": "<bold>{period}</bold>의 특별 영업일을 삭제하시겠습니까?",
+        "success": "특별 영업일을 삭제했습니다",
+        "title": "특별 영업일 삭제"
+      },
+      "update": {
+        "success": "특별 영업일을 수정했습니다",
+        "title": "특별 영업일 수정"
+      }
+    },
+    "affected": {
+      "details": "자세히 보기",
+      "manualRefundOrders": {
+        "hint": "신용카드 또는 Apple Pay 이외의 방법으로 결제된 주문은 자동 처리되지 않습니다. 고객에게 별도로 환불해 주세요.",
+        "label": "별도 환불이 필요한 주문 ({count}건)"
+      },
+      "process": {
+        "confirm": "다음 항목을 취소하고 알리시겠습니까? 처리 후에는 되돌릴 수 없습니다.",
+        "manualRefund": "별도 환불이 필요한 주문 {count}건은 처리되지 않습니다",
+        "refund": "결제된 주문 {count}건을 ECPay로 전액 환불하고 고객에게 이메일로 알립니다",
+        "tickets": "대기 번호 {count}개를 취소하고 고객에게 이메일로 알립니다",
+        "title": "취소 및 알림",
+        "unpaid": "미결제 주문 {count}건을 취소합니다"
+      },
+      "refundOrders": {
+        "label": "ECPay로 환불 가능한 주문 ({count}건)"
+      },
+      "results": {
+        "retry": "실패한 항목은 그대로 유지됩니다. \"취소 및 알림\"을 다시 누를 수 있습니다.",
+        "status": {
+          "cancelled": "취소됨",
+          "failed": "실패",
+          "manualRefundRequired": "별도 환불 필요",
+          "refundPending": "환불 처리 중(확인 후 이메일 발송)",
+          "refunded": "환불됨",
+          "skipped": "더 이상 영향 없음, 처리 안 함"
+        },
+        "title": "처리 결과"
+      },
+      "title": "특별 영업일의 영향을 받는 항목이 있습니다",
+      "unpaidOrders": {
+        "label": "미결제 주문 ({count}건)"
+      },
+      "waitlistTickets": {
+        "label": "오늘의 대기 번호 ({count}개)"
+      }
+    },
+    "closed": {
+      "label": "종일 휴무",
+      "value": "휴무"
+    },
+    "label": "특별 영업일",
+    "note": {
+      "label": "메모",
+      "placeholder": "예: 태풍으로 휴업"
+    },
+    "openingHours": {
+      "helperText": "기간 중 시간대를 설정하지 않은 요일은 휴무로 처리됩니다.",
+      "label": "영업 시간"
+    },
+    "period": "기간",
+    "validFrom": {
+      "label": "시작일"
+    },
+    "validThrough": {
+      "label": "종료일"
+    }
   },
   "status": {
     "label": "상태",
@@ -384,7 +521,7 @@
           "label": "팀 일괄 삭제 취소"
         },
         "submit": {
-          "confirm": "다음 <bold>{count}개의 팀</bold>을(를) 삭제하시겠습니까?",
+          "confirm": "다음 <bold>{count}개의 팀</bold>을 삭제하시겠습니까?",
           "label": "선택한 팀 삭제 ({count})",
           "success": "팀 {count}개를 삭제했습니다"
         },
@@ -440,6 +577,7 @@
       "off": "꺼짐",
       "on": "켜짐"
     },
+    "entranceQrCode": "대기 등록 QR 코드는 '<link>매장 주문</link>' 페이지에서 다운로드해 인쇄한 뒤 입구에 붙여 주세요",
     "graceMinutes": {
       "helperText": "유지 시간이 지난 뒤 자동으로 건너뛰기까지의 시간입니다. 방문을 확정한 고객도 해당됩니다. 0으로 설정하면 자동으로 건너뛰지 않고 직원이 직접 처리합니다",
       "label": "초과 유예(분)",
@@ -468,11 +606,6 @@
       "placeholder": "유지 시간 입력",
       "value": "{value}분"
     },
-    "label": "현장 대기",
-    "qrCode": {
-      "download": "다운로드",
-      "helperText": "인쇄해 입구에 붙여 두면 고객이 휴대폰으로 스캔해 대기 등록할 수 있습니다",
-      "label": "입구용 QR 코드"
-    }
+    "label": "현장 대기"
   }
 }

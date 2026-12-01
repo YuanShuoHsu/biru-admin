@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
-import { type BaseSyntheticEvent } from "react";
+import { type BaseSyntheticEvent, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
 import { useSupplierFormSchema, type SupplierForm } from "./definitions";
@@ -11,24 +11,38 @@ import FormBox from "@/components/FormBox";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 
-import { Autocomplete, TextField } from "@mui/material";
+import { useServerSearchOptions } from "@/hooks/useServerSearchOptions";
+
+import {
+  Autocomplete,
+  Checkbox,
+  CircularProgress,
+  FormControl,
+  FormControlLabel,
+  FormHelperText,
+  TextField,
+} from "@mui/material";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
 import type { Ingredient, Supplier } from "@/types/inventory";
 
+import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
 import { localize } from "@/utils/locale";
 
+type IngredientOption = Pick<
+  Ingredient,
+  "id" | "name" | "recipeId" | "supplierId"
+>;
+
 interface SupplierDialogProps {
-  ingredients: Ingredient[];
   mutate: () => void;
   organizationSlug: string;
   supplier: Supplier | null;
 }
 
 const SupplierDialog = ({
-  ingredients,
   mutate,
   organizationSlug,
   supplier,
@@ -53,15 +67,26 @@ const SupplierDialog = ({
       name: supplier?.name || "",
       note: supplier?.note || "",
       telephone: supplier?.telephone || "",
+      uniformInvoice: supplier?.uniformInvoice ?? false,
       url: supplier?.url || "",
     },
     resolver: zodResolver(supplierFormSchema),
   });
 
-  const ingredientIds = useWatch({ control, name: "ingredientIds" });
+  const uniformInvoice = useWatch({ control, name: "uniformInvoice" });
 
-  const assignableIngredients = ingredients.filter(
-    ({ supplierId }) => !supplierId || supplierId === supplier?.id,
+  const [selectedIngredients, setSelectedIngredients] = useState<
+    IngredientOption[]
+  >(
+    supplier?.ingredients.map(({ id, name }) => ({
+      id,
+      name,
+      supplierId: supplier.id,
+    })) ?? [],
+  );
+  const ingredientSearch = useServerSearchOptions(
+    `/api/organizations/${organizationSlug}/ingredients`,
+    selectedIngredients,
   );
 
   const action = supplier ? "updateSupplier" : "createSupplier";
@@ -82,6 +107,7 @@ const SupplierDialog = ({
             name: values.name,
             note: values.note || null,
             telephone: values.telephone || null,
+            uniformInvoice: values.uniformInvoice,
             url: values.url || null,
           }),
         },
@@ -94,10 +120,8 @@ const SupplierDialog = ({
       closeDialog();
 
       mutate();
-    } catch {
-      enqueueSnackbar(tInventory(`suppliers.actions.${action}.error`), {
-        variant: "error",
-      });
+    } catch (error) {
+      enqueueSnackbar(getErrorMessage(error), { variant: "error" });
 
       setDialog({ confirmLoading: false });
     }
@@ -133,30 +157,60 @@ const SupplierDialog = ({
         placeholder={tInventory("suppliers.telephone.placeholder")}
         {...register("telephone")}
       />
+      <FormControl>
+        <FormControlLabel
+          control={
+            <Checkbox
+              checked={uniformInvoice}
+              onChange={(_, checked) => setValue("uniformInvoice", checked)}
+            />
+          }
+          label={tInventory("suppliers.uniformInvoice.label")}
+        />
+        <FormHelperText>
+          {tInventory("suppliers.uniformInvoice.hint")}
+        </FormHelperText>
+      </FormControl>
       <Autocomplete
+        {...ingredientSearch}
         disableCloseOnSelect
         fullWidth
+        getOptionDisabled={({ recipeId, supplierId }) =>
+          !!recipeId || (!!supplierId && supplierId !== supplier?.id)
+        }
         getOptionLabel={({ name }) => localize(name, locale)}
         isOptionEqualToValue={(option, value) => option.id === value.id}
         multiple
-        onChange={(_, value) =>
+        onChange={(_, value) => {
+          setSelectedIngredients(value);
           setValue(
             "ingredientIds",
             value.map(({ id }) => id),
             { shouldValidate: isSubmitted },
-          )
-        }
-        options={assignableIngredients}
+          );
+        }}
         renderInput={(params) => (
           <TextField
             {...params}
             label={`${tInventory("suppliers.ingredients.label")} ${tCommon("optional")}`}
             placeholder={tInventory("suppliers.ingredients.placeholder")}
+            slotProps={{
+              ...params.slotProps,
+              input: {
+                ...params.slotProps.input,
+                endAdornment: (
+                  <>
+                    {ingredientSearch.loading && (
+                      <CircularProgress color="inherit" size={20} />
+                    )}
+                    {params.slotProps.input.endAdornment}
+                  </>
+                ),
+              },
+            }}
           />
         )}
-        value={assignableIngredients.filter(({ id }) =>
-          ingredientIds.includes(id),
-        )}
+        value={selectedIngredients}
       />
       <TextField
         error={!!errors.note}

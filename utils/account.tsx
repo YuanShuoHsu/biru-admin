@@ -2,24 +2,27 @@
 
 import { useTranslations } from "next-intl";
 
-import { useLogoutNavItem } from "@/hooks/useAuth";
+import { useLogoutNavItem, useStorefrontNavItem } from "@/hooks/useAuth";
 import { useRoutes } from "@/hooks/useRoutes";
 
+import DividerSlot from "@/components/TemporaryDrawer/NestedList/DividerSlot";
+
 import { PersonAdd } from "@mui/icons-material";
-import { Divider } from "@mui/material";
 
-import type { NavItem, Slot } from "@/types/navItem";
-
-const DividerSlot: Slot = () => <Divider flexItem />;
+import type { NavItem } from "@/types/navItem";
 
 export const useAccountNavItems = (): NavItem[] => {
-  const navItem = useRoutes();
+  const storefrontNavItem = useStorefrontNavItem();
 
   const addAccountItem = useAddAccountNavItem();
   const logoutItem = useLogoutNavItem();
 
   return [
-    navItem("/auth/settings"),
+    storefrontNavItem("/auth/orders"),
+    storefrontNavItem("/auth/coupons"),
+    storefrontNavItem("/auth/points"),
+    { slot: DividerSlot },
+    storefrontNavItem("/auth/settings"),
     logoutItem,
     { slot: DividerSlot },
     addAccountItem,

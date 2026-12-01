@@ -1,3 +1,5 @@
+// https://nextjs.org/docs/app/guides/streaming#status-codes
+
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { cookies } from "next/headers";
@@ -8,8 +10,6 @@ import Ingredients from ".";
 
 import ErrorAlert from "@/components/ErrorAlert";
 
-import { MAX_PAGE_SIZE } from "@/constants/pagination";
-
 import { redirect } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 
@@ -18,11 +18,18 @@ import {
   ingredientFilterFieldValues,
   ingredientSortFieldValues,
 } from "@/types/api";
+import type { FilterOperator, SortDirection } from "@/types/dataGrid";
+import type {
+  Ingredient,
+  IngredientFilterField,
+  IngredientSortField,
+} from "@/types/inventory";
+import type { Organization } from "@/types/organizations";
 
 import { getQuickFilterEnums, resolveGridSearchParams } from "@/utils/dataGrid";
 import { getIngredientEnumOptions } from "@/utils/enumOptions";
-import { settle } from "@/utils/fetcher";
-import { getIngredients, getSuppliers } from "@/utils/inventory";
+import { type FetchResult, settle } from "@/utils/fetcher";
+import { getIngredients } from "@/utils/inventory";
 import { hasRolePermission } from "@/utils/organizations";
 import { getMemberRole, getResolvedAdminOrganization } from "@/utils/session";
 
@@ -52,7 +59,46 @@ export const generateMetadata = async ({
   return { title: tInventory("ingredients.label") };
 };
 
+interface IngredientsContentProps {
+  canRecordTransaction: boolean;
+  canViewAuditLog: boolean;
+  canViewPurchasing: boolean;
+  canWrite: boolean;
+  filterField?: IngredientFilterField;
+  filterOperator?: FilterOperator;
+  filterValue?: string;
+  ingredients: Promise<
+    FetchResult<{ ingredients: Ingredient[]; total: number }>
+  >;
+  lowStock: boolean;
+  organization: Organization;
+  page: number;
+  pageSize: number;
+  quickFilterValue?: string;
+  sortBy?: IngredientSortField;
+  sortDirection?: SortDirection;
+}
+
 const IngredientsContent = async ({
+  ingredients: ingredientsResult,
+  ...props
+}: IngredientsContentProps) => {
+  const { data: ingredients, error } = await ingredientsResult;
+  if (error) return <ErrorAlert />;
+
+  const { ingredients: rows, total: rowCount } = ingredients;
+
+  return (
+    <Ingredients
+      {...props}
+      key={props.organization.slug}
+      rowCount={rowCount}
+      rows={rows}
+    />
+  );
+};
+
+const IngredientsPage = async ({
   params,
   searchParams,
 }: IngredientsPageProps) => {
@@ -62,7 +108,9 @@ const IngredientsContent = async ({
     searchParams,
   ]);
 
-  const fetchOptions = { headers: { cookie: cookieStore.toString() } };
+  const fetchOptions = {
+    headers: { "Accept-Language": locale, cookie: cookieStore.toString() },
+  };
 
   const organization = await getResolvedAdminOrganization(
     rawSearchParams.organization,
@@ -125,69 +173,46 @@ const IngredientsContent = async ({
 
   const lowStock = rawSearchParams.lowStock === "true";
 
-  const [
-    { data: ingredients, error: ingredientsError },
-    { data: supplierOptions, error: suppliersError },
-  ] = await Promise.all([
-    settle(
-      getIngredients(
-        organization.slug,
-        {
-          page,
-          pageSize,
-          filterField,
-          filterOperator,
-          filterValue,
-          quickFilterEnums,
-          quickFilterValue,
-          sortBy,
-          sortDirection,
-        },
-        fetchOptions,
-        lowStock,
-      ),
+  const ingredients = settle(
+    getIngredients(
+      organization.slug,
+      {
+        page,
+        pageSize,
+        filterField,
+        filterOperator,
+        filterValue,
+        quickFilterEnums,
+        quickFilterValue,
+        sortBy,
+        sortDirection,
+      },
+      fetchOptions,
+      lowStock,
     ),
-    settle(
-      canViewPurchasing
-        ? getSuppliers(
-            organization.slug,
-            { pageSize: MAX_PAGE_SIZE, sortBy: "name", sortDirection: "asc" },
-            fetchOptions,
-          )
-        : Promise.resolve({ suppliers: [], total: 0 }),
-    ),
-  ]);
-  if (ingredientsError || suppliersError) return <ErrorAlert />;
-
-  const { ingredients: rows, total: rowCount } = ingredients;
+  );
 
   return (
-    <Ingredients
-      canRecordTransaction={canRecordTransaction}
-      canViewAuditLog={canViewAuditLog}
-      canViewPurchasing={canViewPurchasing}
-      canWrite={canWrite}
-      filterField={filterField}
-      filterOperator={filterOperator}
-      filterValue={filterValue}
-      lowStock={lowStock}
-      organization={organization}
-      page={page}
-      pageSize={pageSize}
-      quickFilterValue={quickFilterValue}
-      rowCount={rowCount}
-      rows={rows}
-      sortBy={sortBy}
-      sortDirection={sortDirection}
-      suppliers={supplierOptions.suppliers}
-    />
+    <Suspense fallback={<Ingredients loading />}>
+      <IngredientsContent
+        canRecordTransaction={canRecordTransaction}
+        canViewAuditLog={canViewAuditLog}
+        canViewPurchasing={canViewPurchasing}
+        canWrite={canWrite}
+        filterField={filterField}
+        filterOperator={filterOperator}
+        filterValue={filterValue}
+        ingredients={ingredients}
+        lowStock={lowStock}
+        organization={organization}
+        page={page}
+        pageSize={pageSize}
+        quickFilterValue={quickFilterValue}
+        sortBy={sortBy}
+        sortDirection={sortDirection}
+      />
+    </Suspense>
   );
 };
-
-const IngredientsPage = (props: IngredientsPageProps) => (
-  <Suspense fallback={<Ingredients loading />}>
-    <IngredientsContent {...props} />
-  </Suspense>
-);
 
 export default IngredientsPage;

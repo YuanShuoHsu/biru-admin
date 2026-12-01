@@ -12,6 +12,7 @@
 "use client";
 
 import { useFormatter, useTranslations } from "next-intl";
+import { useSearchParams } from "next/navigation";
 import { enqueueSnackbar } from "notistack";
 import { useCallback, useMemo, useState } from "react";
 import useSWR, { useSWRConfig } from "swr";
@@ -25,17 +26,19 @@ import UpdateUserDialogContent from "./UpdateUserDialogContent";
 import DataGrid from "@/components/DataGrid";
 import EmptyCell, { renderEmptyableCell } from "@/components/EmptyCell";
 
+import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
 import {
-  autosizeOptions,
-  DATA_GRID_PROPS,
-  NO_VALUE_FILTER_OPERATORS,
-} from "@/constants/dataGrid";
-import { DEFAULT_PAGE_SIZE, getPageSizeOptions } from "@/constants/pagination";
+  DEFAULT_PAGE_SIZE,
+  DEFAULT_PAGINATION_QUERY,
+  getPageSizeOptions,
+} from "@/constants/pagination";
 import {
   DEFAULT_AUTHENTICATED_ROUTE,
   IMPERSONATE_RETURN_KEY,
 } from "@/constants/route";
 
+import { useStorefrontNavItem } from "@/hooks/useAuth";
+import { useDataGridQueryState } from "@/hooks/useDataGridQueryState";
 import { deviceSessionsKey } from "@/hooks/useDeviceSessions";
 import {
   useDateFilterOperators,
@@ -44,7 +47,6 @@ import {
 } from "@/hooks/useFilterOperators";
 import { useRowSelection } from "@/hooks/useRowSelection";
 import { useSession } from "@/hooks/useSession";
-import { useUpdateQuery } from "@/hooks/useUpdateQuery";
 
 import { usePathname, useRouter } from "@/i18n/navigation";
 
@@ -79,13 +81,7 @@ import {
   Typography,
 } from "@mui/material";
 import { styled } from "@mui/material/styles";
-import type {
-  GridColDef,
-  GridFilterModel,
-  GridPaginationModel,
-  GridRenderCellParams,
-  GridSortModel,
-} from "@mui/x-data-grid";
+import type { GridColDef, GridRenderCellParams } from "@mui/x-data-grid";
 import { useGridApiRef } from "@mui/x-data-grid";
 
 import { useAuthStore } from "@/providers/auth-store-provider";
@@ -95,15 +91,17 @@ import type {
   User,
   UserFilterField,
   UserFilterOperator,
+  UserListResponse,
   UserRole,
   UserSortField,
 } from "@/types/admins";
 import type { SortDirection } from "@/types/dataGrid";
 
-import { getDataGridSearchParams, getFilterItemParams } from "@/utils/dataGrid";
+import { getDataGridSearchParams } from "@/utils/dataGrid";
 import { getAdminEnumOptions } from "@/utils/enumOptions";
 import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
+import { getHref } from "@/utils/href";
 
 const ConfirmStack = styled(Stack)(({ theme }) => ({
   gap: theme.spacing(1),
@@ -171,44 +169,35 @@ interface AdminsProps {
 }
 
 const Admins = ({
-  filterField: initialFilterField,
-  filterOperator: initialFilterOperator,
-  filterValue: initialFilterValue,
+  filterField,
+  filterOperator,
+  filterValue,
   loading = false,
   page = 1,
   pageSize = DEFAULT_PAGE_SIZE,
-  quickFilterValue: initialQuickFilterValue,
+  quickFilterValue,
   rowCount: initialRowCount = 0,
   rows: initialRows = [],
   sortBy,
   sortDirection,
 }: AdminsProps) => {
   const [isSelectMode, setIsSelectMode] = useState(false);
-  const [paginationModel, setPaginationModel] = useState<GridPaginationModel>({
-    page: page - 1,
+  const {
+    filterModel,
+    handleFilterModelChange,
+    handlePaginationModelChange,
+    handleSortModelChange,
+    paginationModel,
+    sortModel,
+  } = useDataGridQueryState({
+    filterField,
+    filterOperator,
+    filterValue,
+    page,
     pageSize,
-  });
-  const [sortModel, setSortModel] = useState<GridSortModel>(
-    sortBy && sortDirection ? [{ field: sortBy, sort: sortDirection }] : [],
-  );
-  const [filterModel, setFilterModel] = useState<GridFilterModel>({
-    items:
-      initialFilterField &&
-      initialFilterOperator &&
-      (initialFilterValue ||
-        NO_VALUE_FILTER_OPERATORS.includes(initialFilterOperator))
-        ? [
-            {
-              field: initialFilterField,
-              operator: initialFilterOperator,
-              value:
-                initialFilterOperator === "isAnyOf"
-                  ? initialFilterValue?.split(",")
-                  : initialFilterValue,
-            },
-          ]
-        : [],
-    quickFilterValues: initialQuickFilterValue ? [initialQuickFilterValue] : [],
+    quickFilterValue,
+    sortBy,
+    sortDirection,
   });
 
   const session = useSession();
@@ -220,8 +209,11 @@ const Admins = ({
   const apiRef = useGridApiRef();
 
   const pathname = usePathname();
+  const searchParams = useSearchParams();
 
   const router = useRouter();
+
+  const storefrontSettingsHref = useStorefrontNavItem()("/auth/settings").to;
 
   const { mutate } = useSWRConfig();
 
@@ -231,8 +223,6 @@ const Admins = ({
   const textFilterOperators = useStringFilterOperators();
   const enumFilterOperators = useEnumFilterOperators();
   const dateFilterOperators = useDateFilterOperators();
-
-  const updateQuery = useUpdateQuery();
 
   const enumOptions = useMemo(() => getAdminEnumOptions(tAdmins), [tAdmins]);
 
@@ -262,12 +252,11 @@ const Admins = ({
         enumOptions,
       );
 
-      return fetcher<{ data: User[]; total: number }>(
-        `/api/users/list?${params}`,
-      );
+      return fetcher<UserListResponse>(`/api/users/list?${params}`);
     },
     {
       fallbackData: { data: initialRows, total: initialRowCount },
+      keepPreviousData: true,
       onSuccess: () => {
         setTimeout(() => {
           apiRef.current?.autosizeColumns(autosizeOptions);
@@ -297,54 +286,6 @@ const Admins = ({
   const hasSessionUser = rows.some(({ hasSession }) => hasSession);
   const hasImpersonableUser = rows.some(
     (row) => row.id !== currentUserId && row.role !== "admin",
-  );
-
-  const handlePaginationModelChange = useCallback(
-    (newModel: GridPaginationModel) => {
-      setPaginationModel(newModel);
-
-      updateQuery({
-        page: String(newModel.page + 1),
-        pageSize: String(newModel.pageSize),
-      });
-    },
-    [updateQuery],
-  );
-
-  const handleSortModelChange = useCallback(
-    (newModel: GridSortModel) => {
-      setSortModel(newModel);
-      setPaginationModel((previous) => ({ ...previous, page: 0 }));
-
-      updateQuery({
-        page: "1",
-        sortBy: newModel[0]?.field ?? "",
-        sortDirection: newModel[0]?.sort ?? "",
-      });
-    },
-    [updateQuery],
-  );
-
-  const handleFilterModelChange = useCallback(
-    (newModel: GridFilterModel) => {
-      setFilterModel(newModel);
-      setPaginationModel((previous) => ({ ...previous, page: 0 }));
-
-      const {
-        filterField = "",
-        filterOperator = "",
-        filterValue = "",
-      } = getFilterItemParams(newModel.items[0]);
-
-      updateQuery({
-        filterField,
-        filterOperator,
-        filterValue,
-        page: "1",
-        quickFilterValue: (newModel.quickFilterValues ?? []).join(" ").trim(),
-      });
-    },
-    [updateQuery],
   );
 
   const handleCreateUser = () => {
@@ -477,7 +418,7 @@ const Admins = ({
 
                 sessionStorage.setItem(
                   IMPERSONATE_RETURN_KEY,
-                  `${pathname}?page=${paginationModel.page + 1}&pageSize=${paginationModel.pageSize}`,
+                  `${pathname}?${searchParams.toString()}`,
                 );
 
                 const canAccessAdmin =
@@ -487,7 +428,7 @@ const Admins = ({
                 router.replace(
                   canAccessAdmin
                     ? DEFAULT_AUTHENTICATED_ROUTE
-                    : "/auth/settings/account",
+                    : storefrontSettingsHref!,
                 );
               },
             },
@@ -497,7 +438,15 @@ const Admins = ({
         title: tAdmins("actions.impersonateUser.title"),
       });
     },
-    [paginationModel, pathname, router, setDialog, setSession, tAdmins],
+    [
+      pathname,
+      router,
+      searchParams,
+      setDialog,
+      setSession,
+      storefrontSettingsHref,
+      tAdmins,
+    ],
   );
 
   const handleRemoveUser = useCallback(
@@ -641,18 +590,21 @@ const Admins = ({
                         <ManageAccounts fontSize="small" />
                       </IconButton>
                     </Tooltip>
-                    <Tooltip title={tAdmins("actions.setRole.title")}>
-                      <IconButton
-                        onClick={(event) => {
-                          event.stopPropagation();
+                    {hasOtherUser && (
+                      <Tooltip title={tAdmins("actions.setRole.title")}>
+                        <StyledIconButton
+                          onClick={(event) => {
+                            event.stopPropagation();
 
-                          handleSetRole(row);
-                        }}
-                        size="small"
-                      >
-                        <AssignmentInd fontSize="small" />
-                      </IconButton>
-                    </Tooltip>
+                            handleSetRole(row);
+                          }}
+                          size="small"
+                          visible={!isCurrentUser}
+                        >
+                          <AssignmentInd fontSize="small" />
+                        </StyledIconButton>
+                      </Tooltip>
+                    )}
                     <Tooltip title={tAdmins("actions.setUserPassword.title")}>
                       <IconButton
                         onClick={(event) => {
@@ -701,7 +653,12 @@ const Admins = ({
                           onClick={(event) => {
                             event.stopPropagation();
 
-                            router.push(`/admins/${row.id}`);
+                            router.push(
+                              getHref(
+                                `/admins/${row.id}`,
+                                DEFAULT_PAGINATION_QUERY,
+                              ),
+                            );
                           }}
                           size="small"
                           visible={row.hasSession}
@@ -751,12 +708,14 @@ const Admins = ({
           ]
         : []),
       {
-        field: "image",
+        field: "imageUrl",
         filterable: false,
         headerName: tAdmins("image"),
-        renderCell: ({ row: { image, name } }: GridRenderCellParams<User>) => (
+        renderCell: ({
+          row: { imageUrl, name },
+        }: GridRenderCellParams<User>) => (
           <AvatarStack direction="row">
-            <StyledAvatar alt={name} src={image || undefined}>
+            <StyledAvatar alt={name} src={imageUrl || undefined}>
               {name[0]}
             </StyledAvatar>
           </AvatarStack>
@@ -773,6 +732,7 @@ const Admins = ({
         filterable: false,
         headerName: `${tAdmins("bio")} ${tCommon("optional")}`,
         renderCell: renderEmptyableCell,
+        sortable: false,
       },
       {
         field: "email",

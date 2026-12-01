@@ -1,11 +1,14 @@
+// https://nextjs.org/docs/app/guides/streaming#status-codes
+
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { cookies } from "next/headers";
+import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import Admins from ".";
 
-import { NO_VALUE_FILTER_OPERATORS } from "@/constants/dataGrid";
+import ErrorAlert from "@/components/ErrorAlert";
 
 import { redirect } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
@@ -16,11 +19,23 @@ import {
   userSortFieldValues,
 } from "@/types/api";
 
-import type { User } from "@/types/admins";
+import type {
+  User,
+  UserFilterField,
+  UserFilterOperator,
+  UserListResponse,
+  UserSortField,
+} from "@/types/admins";
+import type { SortDirection } from "@/types/dataGrid";
 
-import { getQuickFilterEnums, resolveGridSearchParams } from "@/utils/dataGrid";
+import {
+  getGridSearchParams,
+  getQuickFilterEnums,
+  resolveGridSearchParams,
+} from "@/utils/dataGrid";
 import { getAdminEnumOptions } from "@/utils/enumOptions";
-import { fetcher } from "@/utils/fetcher";
+import { type FetchResult, fetcher, settle } from "@/utils/fetcher";
+import { getSession } from "@/utils/session";
 
 interface AdminsPageProps {
   params: Promise<{ locale: Locale }>;
@@ -46,12 +61,35 @@ export const generateMetadata = async ({
   return { title: tAdmins("label") };
 };
 
-const AdminsContent = async ({ params, searchParams }: AdminsPageProps) => {
-  const [cookieStore, { locale }, rawSearchParams] = await Promise.all([
-    cookies(),
-    params,
-    searchParams,
-  ]);
+interface AdminsContentProps {
+  filterField?: UserFilterField;
+  filterOperator?: UserFilterOperator;
+  filterValue?: string;
+  page: number;
+  pageSize: number;
+  quickFilterValue?: string;
+  sortBy?: UserSortField;
+  sortDirection?: SortDirection;
+  users: Promise<FetchResult<UserListResponse>>;
+}
+
+const AdminsContent = async ({ users, ...props }: AdminsContentProps) => {
+  const { data, error } = await users;
+  if (error?.status === 403) notFound();
+  if (error) return <ErrorAlert />;
+
+  const rows: User[] = data.data || [];
+  const rowCount = data.total || 0;
+
+  return <Admins {...props} rows={rows} rowCount={rowCount} />;
+};
+
+const AdminsPage = async ({ params, searchParams }: AdminsPageProps) => {
+  const [session, cookieStore, { locale }, rawSearchParams] = await Promise.all(
+    [getSession(), cookies(), params, searchParams],
+  );
+
+  if (session?.user?.role !== "admin") notFound();
 
   const {
     filterField,
@@ -86,51 +124,40 @@ const AdminsContent = async ({ params, searchParams }: AdminsPageProps) => {
     },
   };
 
-  const queryParams = new URLSearchParams({
-    ...(filterField &&
-      filterOperator &&
-      (filterValue || NO_VALUE_FILTER_OPERATORS.includes(filterOperator)) && {
-        filterField,
-        filterOperator,
-        ...(filterValue && { filterValue }),
-      }),
-    limit: String(pageSize),
-    offset: String((page - 1) * pageSize),
-    ...(quickFilterValue && { quickFilterValue }),
-    sortBy: sortBy || "createdAt",
-    sortDirection: sortDirection || "desc",
+  const queryParams = getGridSearchParams({
+    page,
+    pageSize,
+    filterField,
+    filterOperator,
+    filterValue,
+    quickFilterEnums,
+    quickFilterValue,
+    sortBy,
+    sortDirection,
   });
-  for (const entry of quickFilterEnums)
-    queryParams.append("quickFilterEnums", entry);
 
-  const { data, total } = await fetcher<{
-    data: User[];
-    total: number;
-  }>(`/api/users/list?${queryParams}`, { headers: fetchOptions.headers });
+  const users = settle(
+    fetcher<UserListResponse>(`/api/users/list?${queryParams}`, {
+      headers: fetchOptions.headers,
+    }),
+  );
 
-  const rows: User[] = data || [];
-  const rowCount = total || 0;
+  const adminsProps = {
+    filterField,
+    filterOperator,
+    filterValue,
+    page,
+    pageSize,
+    quickFilterValue,
+    sortBy,
+    sortDirection,
+  };
 
   return (
-    <Admins
-      filterField={filterField}
-      filterOperator={filterOperator}
-      filterValue={filterValue}
-      page={page}
-      pageSize={pageSize}
-      quickFilterValue={quickFilterValue}
-      rows={rows}
-      rowCount={rowCount}
-      sortBy={sortBy}
-      sortDirection={sortDirection}
-    />
+    <Suspense fallback={<Admins {...adminsProps} loading />}>
+      <AdminsContent {...adminsProps} users={users} />
+    </Suspense>
   );
 };
-
-const AdminsPage = (props: AdminsPageProps) => (
-  <Suspense fallback={<Admins loading />}>
-    <AdminsContent {...props} />
-  </Suspense>
-);
 
 export default AdminsPage;

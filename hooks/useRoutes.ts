@@ -31,6 +31,7 @@ import {
   AddCard,
   AdminPanelSettings,
   Apartment,
+  Assessment,
   Assignment,
   AssignmentReturn,
   Badge,
@@ -42,12 +43,13 @@ import {
   Category,
   Checklist,
   ConfirmationNumber,
+  ContentPaste,
   Dashboard,
-  DeleteForever,
   Description,
   Devices,
   Email,
   EventAvailable,
+  EventBusy,
   EventNote,
   EventRepeat,
   Extension,
@@ -66,7 +68,6 @@ import {
   ListAlt,
   LocalShipping,
   LocationOn,
-  Lock,
   LockReset,
   Login,
   Mail,
@@ -79,13 +80,18 @@ import {
   People,
   Person,
   PersonAdd,
+  PhotoLibrary,
+  PlaylistAddCheck,
+  PointOfSale,
   Policy,
   PunchClock,
   ReceiptLong,
   RequestQuote,
   RestoreFromTrash,
+  Rule,
   Scale,
   Schedule,
+  Security,
   Settings,
   SmartToy,
   SoupKitchen,
@@ -94,6 +100,7 @@ import {
   Stroller,
   SwapVert,
   TableBar,
+  Today,
   Tune,
   ViewCarousel,
   ViewInAr,
@@ -102,9 +109,15 @@ import {
 } from "@mui/icons-material";
 import type { SvgIconProps } from "@mui/material";
 
+import type { CashDevice } from "@/types/cashDevices";
 import type { Coupon } from "@/types/coupons";
 import type { Ingredient, Supplier } from "@/types/inventory";
-import type { MenuItem, MenuSection, ModifierGroup } from "@/types/menus";
+import type {
+  MenuItem,
+  MenuSection,
+  Modifier,
+  ModifierGroup,
+} from "@/types/menus";
 import type { NavItem } from "@/types/navItem";
 import type { AdminOrderResponse } from "@/types/orders";
 import type { QuantBot } from "@/types/quant";
@@ -125,6 +138,7 @@ type RouteQuery =
   | "back"
   | "date"
   | "interval"
+  | "month"
   | "organization"
   | "page"
   | "pageSize"
@@ -147,6 +161,22 @@ const auditLogsRoute: Route = {
   label: "audit.title",
   query: ["organization", "page", "pageSize"],
   segment: "audit-logs",
+};
+
+const recipeRoute: Route = {
+  children: [
+    {
+      children: [auditLogsRoute],
+      icon: Scale,
+      label: "inventory.recipes.ingredients.label",
+      query: ["organization", "page", "pageSize"],
+      segment: "[recipeId]",
+    },
+  ],
+  icon: SoupKitchen,
+  label: "inventory.recipes.label",
+  query: ["organization"],
+  segment: "ingredients",
 };
 
 const routes: Route[] = [
@@ -465,6 +495,12 @@ const routes: Route[] = [
         segment: "board",
       },
       {
+        icon: SoupKitchen,
+        label: "orders.kitchen.title",
+        query: ["organization"],
+        segment: "kitchen",
+      },
+      {
         children: [
           {
             children: [auditLogsRoute],
@@ -493,9 +529,8 @@ const routes: Route[] = [
             children: [
               auditLogsRoute,
               {
-                children: [auditLogsRoute],
+                children: [auditLogsRoute, recipeRoute],
                 icon: Checklist,
-                label: "menus.modifiers.label",
                 segment: "[modifierId]",
                 to: null,
               },
@@ -532,21 +567,7 @@ const routes: Route[] = [
                     segment: "add-ons",
                   },
                   auditLogsRoute,
-                  {
-                    children: [
-                      {
-                        children: [auditLogsRoute],
-                        icon: Scale,
-                        label: "inventory.recipes.ingredients.label",
-                        query: ["organization", "page", "pageSize"],
-                        segment: "[recipeId]",
-                      },
-                    ],
-                    icon: SoupKitchen,
-                    label: "inventory.recipes.label",
-                    query: ["organization"],
-                    segment: "ingredients",
-                  },
+                  recipeRoute,
                   {
                     children: [
                       {
@@ -612,6 +633,21 @@ const routes: Route[] = [
         children: [
           {
             children: [auditLogsRoute],
+            icon: Scale,
+            label: "inventory.recipes.ingredients.label",
+            query: ["organization", "page", "pageSize"],
+            segment: "[recipeId]",
+          },
+        ],
+        icon: SoupKitchen,
+        label: "inventory.recipes.label",
+        query: ["organization", "page", "pageSize"],
+        segment: "recipes",
+      },
+      {
+        children: [
+          {
+            children: [auditLogsRoute],
             icon: LocalShipping,
             segment: "[supplierId]",
             to: null,
@@ -627,6 +663,67 @@ const routes: Route[] = [
     label: "inventory.label",
     segment: "inventory",
     to: null,
+  },
+  {
+    children: [
+      {
+        icon: Today,
+        label: "checklists.today.label",
+        query: ["organization"],
+        segment: "today",
+      },
+      {
+        icon: History,
+        label: "checklists.history.label",
+        query: ["organization", "page", "pageSize"],
+        segment: "history",
+      },
+      {
+        icon: ContentPaste,
+        label: "checklists.templates.label",
+        query: ["organization"],
+        segment: "templates",
+      },
+    ],
+    icon: PlaylistAddCheck,
+    label: "checklists.label",
+    segment: "checklists",
+    to: null,
+  },
+  {
+    children: [
+      {
+        icon: PointOfSale,
+        query: ["organization", "page", "pageSize"],
+        segment: "[cashDeviceId]",
+      },
+    ],
+    icon: PointOfSale,
+    label: "cashDevices.label",
+    query: ["organization", "page", "pageSize"],
+    segment: "cash-devices",
+  },
+  {
+    children: [
+      {
+        children: [
+          {
+            children: [auditLogsRoute],
+            icon: RequestQuote,
+            segment: "[operatingCostId]",
+            to: null,
+          },
+        ],
+        icon: RequestQuote,
+        label: "reports.operatingCosts.label",
+        query: ["organization", "page", "pageSize"],
+        segment: "operating-costs",
+      },
+    ],
+    icon: Assessment,
+    label: "reports.label",
+    query: ["organization"],
+    segment: "reports",
   },
   auditLogsRoute,
   {
@@ -662,6 +759,11 @@ const routes: Route[] = [
             icon: Stars,
             label: "organizations.points.label",
             segment: "points",
+          },
+          {
+            icon: EventBusy,
+            label: "organizations.specialHours.label",
+            segment: "special-hours",
           },
           {
             icon: HourglassTop,
@@ -720,11 +822,63 @@ const routes: Route[] = [
     segment: "banners",
   },
   {
+    children: [
+      {
+        children: [
+          {
+            icon: History,
+            label: "audit.title",
+            query: ["page", "pageSize"],
+            segment: "audit-logs",
+          },
+        ],
+        icon: PhotoLibrary,
+        segment: "[storePhotoId]",
+        to: null,
+      },
+    ],
+    icon: PhotoLibrary,
+    label: "storePhotos.label",
+    query: ["page", "pageSize"],
+    segment: "store-photos",
+  },
+  {
     children: [{ icon: Devices, segment: "[userId]" }],
     icon: AdminPanelSettings,
     label: "admins.label",
     query: ["page", "pageSize"],
     segment: "admins",
+  },
+  {
+    children: [
+      {
+        icon: Stars,
+        label: "pointSettings.label",
+        segment: "settings",
+      },
+      {
+        children: [
+          {
+            icon: Storefront,
+            label: "pointReports.detail.label",
+            segment: "[organizationId]",
+          },
+        ],
+        icon: AccountBalance,
+        label: "pointReports.label",
+        query: ["month"],
+        segment: "reports",
+      },
+    ],
+    icon: Stars,
+    label: "organizations.points.label",
+    segment: "points",
+    to: null,
+  },
+  {
+    icon: Rule,
+    label: "payrollRuleSets.label",
+    segment: "payroll-rule-sets",
   },
   {
     icon: RestoreFromTrash,
@@ -741,7 +895,32 @@ const routes: Route[] = [
         segment: "market",
       },
       {
-        children: [{ icon: SmartToy, segment: "[botId]" }],
+        children: [
+          {
+            children: [
+              {
+                icon: EventNote,
+                label: "quant.bots.detail.events",
+                query: ["page", "pageSize"],
+                segment: "events",
+              },
+              {
+                icon: SwapVert,
+                label: "quant.bots.detail.fills",
+                query: ["page", "pageSize"],
+                segment: "fills",
+              },
+              {
+                icon: ReceiptLong,
+                label: "quant.bots.detail.orders",
+                query: ["page", "pageSize"],
+                segment: "orders",
+              },
+            ],
+            icon: SmartToy,
+            segment: "[botId]",
+          },
+        ],
         icon: SmartToy,
         label: "quant.bots.label",
         query: ["page", "pageSize"],
@@ -800,11 +979,6 @@ const routes: Route[] = [
         segment: "coupons",
       },
       {
-        icon: DeleteForever,
-        label: "auth.deleteAccount.label",
-        segment: "delete-account",
-      },
-      {
         icon: HelpOutlined,
         label: "auth.forgotPassword.label",
         segment: "forgot-password",
@@ -823,7 +997,6 @@ const routes: Route[] = [
       },
       {
         children: [
-          { icon: Storefront, label: "auth.store.label", segment: "store" },
           {
             icon: Stars,
             label: "auth.points.transactions.label",
@@ -842,22 +1015,9 @@ const routes: Route[] = [
         segment: "reset-password",
       },
       {
-        children: [
-          {
-            icon: Person,
-            label: "auth.settings.account.label",
-            segment: "account",
-          },
-          {
-            icon: Lock,
-            label: "auth.settings.security.label",
-            segment: "security",
-          },
-        ],
         icon: Settings,
         label: "auth.settings.label",
         segment: "settings",
-        to: "/auth/settings/account",
       },
       {
         icon: Login,
@@ -868,8 +1028,12 @@ const routes: Route[] = [
       {
         icon: PersonAdd,
         label: "auth.signUp.label",
-        query: ["redirectTo"],
         segment: "sign-up",
+      },
+      {
+        icon: Security,
+        label: "auth.twoFactor.label",
+        segment: "two-factor",
       },
       {
         icon: Email,
@@ -933,11 +1097,13 @@ const useDynamicLabels = (): Partial<Record<string, string>> => {
 
   const {
     botId,
+    cashDeviceId,
     couponId,
     groupId,
     ingredientId,
     menuItemId,
     menuSectionId,
+    modifierId,
     orderId,
     slug,
     supplierId,
@@ -1077,6 +1243,21 @@ const useDynamicLabels = (): Partial<Record<string, string>> => {
     },
   );
 
+  const { data: cashDeviceName = "" } = useSWR(
+    cashDeviceId && organizationQuery
+      ? `/api/organizations/${organizationQuery}/cash-devices/${cashDeviceId}`
+      : null,
+    async (url) => {
+      try {
+        const { name } = await fetcher<CashDevice>(url);
+
+        return name;
+      } catch {
+        return "";
+      }
+    },
+  );
+
   const { data: modifierGroupName = "" } = useSWR(
     groupId ? `/api/modifier-groups/${groupId}` : null,
     async (url) => {
@@ -1090,13 +1271,28 @@ const useDynamicLabels = (): Partial<Record<string, string>> => {
     },
   );
 
+  const { data: modifierName = "" } = useSWR(
+    modifierId ? `/api/modifiers/${modifierId}` : null,
+    async (url) => {
+      try {
+        const { displayName } = await fetcher<Modifier>(url);
+
+        return localize(displayName, locale);
+      } catch {
+        return "";
+      }
+    },
+  );
+
   return {
     botId: botName,
+    cashDeviceId: cashDeviceName,
     couponId: couponCode,
     groupId: modifierGroupName,
     ingredientId: ingredientName,
     menuItemId: menuItemName,
     menuSectionId: menuSectionName,
+    modifierId: modifierName,
     orderId: orderNumber,
     slug: organizationSlugName,
     supplierId: supplierName,
@@ -1119,6 +1315,7 @@ export const useRoutes = () => {
     back: pathname,
     date: attendanceCalendarDate(),
     interval: resolveQuantInterval(searchParams.get("interval")),
+    month: searchParams.get("month"),
     organization: organizationSlug,
     page: DEFAULT_PAGINATION_QUERY.page,
     pageSize: DEFAULT_PAGINATION_QUERY.pageSize,

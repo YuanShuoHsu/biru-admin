@@ -9,6 +9,8 @@ export type CreateWaitlistTicketDto =
 export type UpdateWaitlistSettingsDto =
   components["schemas"]["UpdateWaitlistSettingsDto"];
 export type WaitlistGroup = components["schemas"]["WaitlistGroupDto"];
+export type WaitlistQrTokenResponse =
+  components["schemas"]["WaitlistQrTokenResponseDto"];
 export type WaitlistSettingsResponse =
   components["schemas"]["WaitlistSettingsResponseDto"];
 export type WaitlistStats = components["schemas"]["WaitlistStatsResponseDto"];
@@ -20,6 +22,8 @@ export type WaitlistTicketFilterField =
   components["schemas"]["WaitlistTicketFilterField"];
 export type WaitlistTicketListItem =
   components["schemas"]["WaitlistTicketListItemDto"];
+export type WaitlistTicketListResponse =
+  components["schemas"]["WaitlistTicketListResponseDto"];
 export type WaitlistTicketResponse =
   components["schemas"]["WaitlistTicketResponseDto"];
 export type WaitlistTicketSortField =

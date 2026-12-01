@@ -1,7 +1,7 @@
 "use client";
 
 import { useFormatter, useTranslations } from "next-intl";
-import { useCallback, useMemo, useState } from "react";
+import { useMemo } from "react";
 import useSWR from "swr";
 
 import AuditLogButton from "@/components/AuditLogButton";
@@ -10,15 +10,13 @@ import EmptyCell, { renderEmptyableCell } from "@/components/EmptyCell";
 import OrderTicketJobChips from "@/components/OrderTicketJobChips";
 import PrintJobChip from "@/components/PrintJobChip";
 
-import {
-  autosizeOptions,
-  DATA_GRID_PROPS,
-  NO_VALUE_FILTER_OPERATORS,
-} from "@/constants/dataGrid";
+import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
 import { MODE_COLORS } from "@/constants/orderMode";
 import { INVOICE_STATUS_COLORS, STATUS_COLORS } from "@/constants/orders";
 import { DEFAULT_PAGE_SIZE, getPageSizeOptions } from "@/constants/pagination";
 
+import { useCsvDownload } from "@/hooks/useCsvDownload";
+import { useDataGridQueryState } from "@/hooks/useDataGridQueryState";
 import {
   useDateFilterOperators,
   useEnumFilterOperators,
@@ -39,7 +37,6 @@ import {
   useOrderTicketPrinterStatuses,
   usePrintInvoiceBlocker,
 } from "@/hooks/useOrderActions";
-import { useUpdateQuery } from "@/hooks/useUpdateQuery";
 
 import {
   Block,
@@ -60,17 +57,12 @@ import {
 } from "@mui/icons-material";
 import { Chip, IconButton, Stack, Tooltip } from "@mui/material";
 import { styled } from "@mui/material/styles";
-import type {
-  GridColDef,
-  GridFilterModel,
-  GridPaginationModel,
-  GridRenderCellParams,
-  GridSortModel,
-} from "@mui/x-data-grid";
+import type { GridColDef, GridRenderCellParams } from "@mui/x-data-grid";
 import { useGridApiRef } from "@mui/x-data-grid";
 
 import type { FilterOperator, SortDirection } from "@/types/dataGrid";
 import type {
+  AdminOrderListResponse,
   AdminOrderResponse,
   OrderFilterField,
   OrderSortField,
@@ -78,7 +70,10 @@ import type {
 } from "@/types/orders";
 import type { Organization } from "@/types/organizations";
 
-import { getDataGridSearchParams, getFilterItemParams } from "@/utils/dataGrid";
+import {
+  getDataGridFilterSortParams,
+  getDataGridSearchParams,
+} from "@/utils/dataGrid";
 import { getOrderEnumOptions } from "@/utils/enumOptions";
 import { fetcher } from "@/utils/fetcher";
 
@@ -107,7 +102,10 @@ const TRANSITION_SLOTS: OrderTransition["direction"][][] = [
 ];
 
 interface OrdersProps {
+  canCreateRefund?: boolean;
+  canExportOrders?: boolean;
   canViewAuditLog?: boolean;
+  canVoidInvoices?: boolean;
   filterField?: OrderFilterField;
   filterOperator?: FilterOperator;
   filterValue?: string;
@@ -123,15 +121,18 @@ interface OrdersProps {
 }
 
 const Orders = ({
+  canCreateRefund = false,
+  canExportOrders = false,
   canViewAuditLog = false,
-  filterField: initialFilterField,
-  filterOperator: initialFilterOperator,
-  filterValue: initialFilterValue,
+  canVoidInvoices = false,
+  filterField,
+  filterOperator,
+  filterValue,
   loading = false,
   organization,
   page = 1,
   pageSize = DEFAULT_PAGE_SIZE,
-  quickFilterValue: initialQuickFilterValue,
+  quickFilterValue,
   rowCount: initialRowCount = 0,
   rows: initialRows = [],
   sortBy,
@@ -139,31 +140,22 @@ const Orders = ({
 }: OrdersProps) => {
   const organizationSlug = organization?.slug ?? "";
 
-  const [paginationModel, setPaginationModel] = useState<GridPaginationModel>({
-    page: page - 1,
+  const {
+    filterModel,
+    handleFilterModelChange,
+    handlePaginationModelChange,
+    handleSortModelChange,
+    paginationModel,
+    sortModel,
+  } = useDataGridQueryState({
+    filterField,
+    filterOperator,
+    filterValue,
+    page,
     pageSize,
-  });
-  const [sortModel, setSortModel] = useState<GridSortModel>(
-    sortBy && sortDirection ? [{ field: sortBy, sort: sortDirection }] : [],
-  );
-  const [filterModel, setFilterModel] = useState<GridFilterModel>({
-    items:
-      initialFilterField &&
-      initialFilterOperator &&
-      (initialFilterValue ||
-        NO_VALUE_FILTER_OPERATORS.includes(initialFilterOperator))
-        ? [
-            {
-              field: initialFilterField,
-              operator: initialFilterOperator,
-              value:
-                initialFilterOperator === "isAnyOf"
-                  ? initialFilterValue?.split(",")
-                  : initialFilterValue,
-            },
-          ]
-        : [],
-    quickFilterValues: initialQuickFilterValue ? [initialQuickFilterValue] : [],
+    quickFilterValue,
+    sortBy,
+    sortDirection,
   });
 
   const format = useFormatter();
@@ -179,6 +171,8 @@ const Orders = ({
     () => getOrderEnumOptions(tOrder, tOrders),
     [tOrder, tOrders],
   );
+
+  const { download, downloading } = useCsvDownload();
 
   const {
     data: { data: rows, total: rowCount } = {
@@ -199,7 +193,7 @@ const Orders = ({
       sortModel,
     ],
     async () =>
-      fetcher<{ data: AdminOrderResponse[]; total: number }>(
+      fetcher<AdminOrderListResponse>(
         `/api/organizations/${organizationSlug}/orders?${getDataGridSearchParams(
           paginationModel,
           filterModel,
@@ -209,6 +203,7 @@ const Orders = ({
       ),
     {
       fallbackData: { data: initialRows, total: initialRowCount },
+      keepPreviousData: true,
       onSuccess: () => {
         setTimeout(() => {
           apiRef.current?.autosizeColumns(autosizeOptions);
@@ -221,56 +216,6 @@ const Orders = ({
   const enumFilterOperators = useEnumFilterOperators();
   const dateFilterOperators = useDateFilterOperators();
   const numberFilterOperators = useNumberFilterOperators();
-
-  const updateQuery = useUpdateQuery();
-
-  const handlePaginationModelChange = useCallback(
-    (newModel: GridPaginationModel) => {
-      setPaginationModel(newModel);
-
-      updateQuery({
-        page: String(newModel.page + 1),
-        pageSize: String(newModel.pageSize),
-      });
-    },
-    [updateQuery],
-  );
-
-  const handleSortModelChange = useCallback(
-    (newModel: GridSortModel) => {
-      setSortModel(newModel);
-      setPaginationModel((previous) => ({ ...previous, page: 0 }));
-
-      updateQuery({
-        page: "1",
-        sortBy: newModel[0]?.field ?? "",
-        sortDirection: newModel[0]?.sort ?? "",
-      });
-    },
-    [updateQuery],
-  );
-
-  const handleFilterModelChange = useCallback(
-    (newModel: GridFilterModel) => {
-      setFilterModel(newModel);
-      setPaginationModel((previous) => ({ ...previous, page: 0 }));
-
-      const {
-        filterField = "",
-        filterOperator = "",
-        filterValue = "",
-      } = getFilterItemParams(newModel.items[0]);
-
-      updateQuery({
-        filterField,
-        filterOperator,
-        filterValue,
-        page: "1",
-        quickFilterValue: (newModel.quickFilterValues ?? []).join(" ").trim(),
-      });
-    },
-    [updateQuery],
-  );
 
   const {
     handleCancelInvoicePrint,
@@ -285,6 +230,7 @@ const Orders = ({
     handleResolveOrderTicket,
     handleUpdateCustomer,
     handleViewOrder,
+    pendingInvoicePrintOrderIds,
   } = useOrderActions(organizationSlug, mutate);
 
   const orderTicketPrinters = useOrderTicketPrinterStatuses(organizationSlug);
@@ -311,7 +257,10 @@ const Orders = ({
     [rows],
   );
 
-  const hasVoidableInvoice = useMemo(() => rows.some(canVoidInvoice), [rows]);
+  const hasVoidableInvoice = useMemo(
+    () => canVoidInvoices && rows.some(canVoidInvoice),
+    [canVoidInvoices, rows],
+  );
 
   const hasUnresolvedOrderTicket = useMemo(
     () => rows.some((row) => !!findUnresolvedOrderTicket(row)),
@@ -324,8 +273,8 @@ const Orders = ({
   );
 
   const hasRefundable = useMemo(
-    () => rows.some(({ refundable }) => refundable),
-    [rows],
+    () => canCreateRefund && rows.some(({ refundable }) => refundable),
+    [canCreateRefund, rows],
   );
 
   const hasTransitions = useMemo(
@@ -388,6 +337,7 @@ const Orders = ({
                 <span>
                   <StyledIconButton
                     disabled={!!printInvoiceBlockedBy(row)}
+                    loading={pendingInvoicePrintOrderIds.has(row.id)}
                     onClick={(event) => {
                       event.stopPropagation();
 
@@ -427,6 +377,7 @@ const Orders = ({
                     if (canCancelInvoicePrint(row))
                       void handleCancelInvoicePrint(row);
                   }}
+                  loading={pendingInvoicePrintOrderIds.has(row.id)}
                   size="small"
                   visible={canCancelInvoicePrint(row)}
                 >
@@ -709,6 +660,7 @@ const Orders = ({
         filterOperators: stringFilterOperators,
         headerName: tOrders("confirmationNumber"),
         renderCell: renderEmptyableCell,
+        sortable: false,
       },
     ],
     [
@@ -734,6 +686,7 @@ const Orders = ({
       hasReprintableOrderTicket,
       hasUnresolvedOrderTicket,
       orderTicketPrinters,
+      pendingInvoicePrintOrderIds,
       printInvoiceBlockedBy,
       printInvoiceTooltip,
       handleUpdateCustomer,
@@ -772,6 +725,15 @@ const Orders = ({
         ...DATA_GRID_PROPS.slotProps,
         toolbar: {
           exportDateField: "createdAt",
+          exportingCsv: downloading,
+          onExportCsv:
+            canExportOrders && organization
+              ? (fileName) =>
+                  download(
+                    `/api/organizations/${organization.slug}/orders/export.csv?${getDataGridFilterSortParams(filterModel, sortModel, enumOptions)}`,
+                    fileName,
+                  )
+              : undefined,
         },
       }}
     />

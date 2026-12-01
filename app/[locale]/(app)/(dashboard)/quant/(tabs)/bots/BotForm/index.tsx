@@ -39,7 +39,7 @@ import {
 
 import { zodResolver } from "@hookform/resolvers/zod";
 
-import { Link, useRouter } from "@/i18n/navigation";
+import { useRouter } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 
 import {
@@ -244,7 +244,6 @@ const BotFormFields = ({
     <Layout>
       <FormBox
         id={BOT_FORM_ID}
-        noValidate
         onSubmit={onSubmit}
         sx={{ flex: 1, minWidth: 0 }}
       >
@@ -386,7 +385,6 @@ const BotFormFields = ({
                   <Alert
                     action={
                       <Button
-                        component={Link}
                         href="/quant/settings"
                         onClick={closeDialog}
                         size="small"
@@ -529,9 +527,6 @@ const BotForm = ({ fromId }: BotFormProps) => {
   );
 };
 
-export default BotForm;
-
-/** 建立、複製都在同一個大對話框裡填，填完導到新機器人的詳情頁 */
 export const useBotFormDialog = () => {
   const tBots = useTranslations("quant.bots");
   const setDialog = useDialogStore((state) => state.setDialog);

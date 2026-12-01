@@ -1,3 +1,5 @@
+// https://nextjs.org/docs/app/guides/streaming#status-codes
+
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { cookies } from "next/headers";
@@ -12,19 +14,39 @@ import { redirect } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 
 import {
+  deletedRecordFilterFieldValues,
+  deletedRecordSortFieldValues,
+  filterOperatorValues,
+} from "@/types/api";
+import type { FilterOperator, SortDirection } from "@/types/dataGrid";
+import type {
+  DeletedRecordBatch,
+  DeletedRecordFilterField,
+  DeletedRecordSortField,
+} from "@/types/deletedRecords";
+
+import { getQuickFilterEnums, resolveGridSearchParams } from "@/utils/dataGrid";
+import {
   canRestoreDeletedRecords,
   getDeletedRecords,
 } from "@/utils/deletedRecords";
-import { resolveGridSearchParams } from "@/utils/dataGrid";
-import { settle } from "@/utils/fetcher";
+import { getDeletedRecordEnumOptions } from "@/utils/enumOptions";
+import { type FetchResult, settle } from "@/utils/fetcher";
 import { getResolvedAdminOrganization, getSession } from "@/utils/session";
 
 interface DeletedRecordsPageProps {
   params: Promise<{ locale: Locale }>;
   searchParams: Promise<{
+    filterField?: string;
+    filterOperator?: string;
+    filterValue?: string;
     organization?: string;
     page?: string;
     pageSize?: string;
+    quickFilterEnums?: string | string[];
+    quickFilterValue?: string;
+    sortBy?: string;
+    sortDirection?: string;
   }>;
 }
 
@@ -40,7 +62,41 @@ export const generateMetadata = async ({
   return { title: tDeletedRecords("label") };
 };
 
+interface DeletedRecordsContentProps {
+  deletedRecords: Promise<
+    FetchResult<{ deletedRecords: DeletedRecordBatch[]; total: number }>
+  >;
+  filterField?: DeletedRecordFilterField;
+  filterOperator?: FilterOperator;
+  filterValue?: string;
+  organizationSlug?: string;
+  page: number;
+  pageSize: number;
+  quickFilterValue?: string;
+  sortBy?: DeletedRecordSortField;
+  sortDirection?: SortDirection;
+}
+
 const DeletedRecordsContent = async ({
+  deletedRecords: deletedRecordsResult,
+  ...props
+}: DeletedRecordsContentProps) => {
+  const { data: deletedRecords, error } = await deletedRecordsResult;
+  if (error) return <ErrorAlert />;
+
+  const { deletedRecords: rows, total: rowCount } = deletedRecords;
+
+  return (
+    <DeletedRecords
+      {...props}
+      key={props.organizationSlug}
+      rowCount={rowCount}
+      rows={rows}
+    />
+  );
+};
+
+const DeletedRecordsPage = async ({
   params,
   searchParams,
 }: DeletedRecordsPageProps) => {
@@ -65,39 +121,80 @@ const DeletedRecordsContent = async ({
     if (!canRestore) notFound();
   }
 
-  const { page, pageSize, redirectParams } = resolveGridSearchParams({
+  const isVisibleField = (field: string) =>
+    !organization || field !== "organizationName";
+
+  const {
+    filterField,
+    filterOperator,
+    filterValue,
+    page,
+    pageSize,
+    quickFilterValue,
+    redirectParams,
+    sortBy,
+    sortDirection,
+  } = resolveGridSearchParams({
     searchParams: rawSearchParams,
-    sortFields: [],
-    filterFields: [],
-    filterOperators: [],
+    sortFields: deletedRecordSortFieldValues.filter(isVisibleField),
+    filterFields: deletedRecordFilterFieldValues.filter(isVisibleField),
+    filterOperators: filterOperatorValues,
     organizationSlug: organization?.slug,
   });
 
   if (redirectParams)
     redirect({ href: `/deleted-records?${redirectParams.toString()}`, locale });
 
-  const { data: deletedRecords, error } = await settle(
-    getDeletedRecords(organization?.slug, page, pageSize, init),
-  );
-  if (error) return <ErrorAlert />;
+  const tDeletedRecords = await getTranslations({
+    locale,
+    namespace: "deletedRecords",
+  });
 
-  const { deletedRecords: rows, total: rowCount } = deletedRecords;
+  const quickFilterEnums = quickFilterValue
+    ? getQuickFilterEnums(
+        quickFilterValue,
+        getDeletedRecordEnumOptions(tDeletedRecords),
+      )
+    : [];
+
+  const deletedRecords = settle(
+    getDeletedRecords(
+      organization?.slug,
+      {
+        page,
+        pageSize,
+        filterField,
+        filterOperator,
+        filterValue,
+        quickFilterEnums,
+        quickFilterValue,
+        sortBy,
+        sortDirection,
+      },
+      init,
+    ),
+  );
+
+  const deletedRecordsProps = {
+    filterField,
+    filterOperator,
+    filterValue,
+    organizationSlug: organization?.slug,
+    page,
+    pageSize,
+    quickFilterValue,
+    sortBy,
+    sortDirection,
+  };
 
   return (
-    <DeletedRecords
-      organizationSlug={organization?.slug}
-      page={page}
-      pageSize={pageSize}
-      rowCount={rowCount}
-      rows={rows}
-    />
+    <Suspense fallback={<DeletedRecords {...deletedRecordsProps} loading />}>
+      <DeletedRecordsContent
+        {...deletedRecordsProps}
+        deletedRecords={deletedRecords}
+      />
+    </Suspense>
   );
 };
-
-const DeletedRecordsPage = (props: DeletedRecordsPageProps) => (
-  <Suspense fallback={<DeletedRecords loading />}>
-    <DeletedRecordsContent {...props} />
-  </Suspense>
-);
 
 export default DeletedRecordsPage;

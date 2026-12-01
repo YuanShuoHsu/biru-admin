@@ -1,8 +1,10 @@
 // https://mui.com/material-ui/react-list/#NestedList.tsx
+// https://mui.com/material-ui/react-list/#PinnedSubheaderList.tsx
 // https://mui.com/material-ui/react-breadcrumbs/#RouterBreadcrumbs.tsx
 
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Fragment } from "react";
 
 import DividerSlot from "./DividerSlot";
@@ -13,25 +15,28 @@ import {
   useCanRestoreDeletedRecords,
   useDefaultOrganizationSlug,
 } from "@/hooks/organizations";
+import { sumReviewCountBadges } from "@/hooks/useAttendanceReviewCounts";
 import { useNavChildren } from "@/hooks/useNavChildren";
 import { useRoutes } from "@/hooks/useRoutes";
 import { useSession } from "@/hooks/useSession";
 
 import { List, ListSubheader, Toolbar } from "@mui/material";
 
-import type { NavItem } from "@/types/navItem";
+import type { NavGroup } from "@/types/navItem";
 
 import { hasRolePermission } from "@/utils/organizations";
 
-const useNavItems = (): NavItem[][] => {
+const useNavGroups = (): NavGroup[] => {
   const session = useSession();
 
-  const defaultOrganizationSlug = useDefaultOrganizationSlug();
+  const { data: defaultOrganizationSlug = "" } = useDefaultOrganizationSlug();
   const memberRole = useActiveMemberRole();
   const canRestoreDeletedRecords = useCanRestoreDeletedRecords();
 
   const navChildren = useNavChildren();
   const navItem = useRoutes();
+
+  const tAppBar = useTranslations("appBar");
 
   const isAdmin = session?.user?.role === "admin";
   const canAccessAdmin = isAdmin || !!defaultOrganizationSlug;
@@ -40,77 +45,113 @@ const useNavItems = (): NavItem[][] => {
   const attendanceChildren = navChildren["/attendance"];
 
   return [
-    ...(canAccessAdmin ? [[navItem("/dashboard")]] : []),
+    ...(canAccessAdmin ? [{ items: [navItem("/dashboard")] }] : []),
     ...(defaultOrganizationSlug
       ? [
-          [
-            {
-              ...navItem("/attendance"),
-              badge: attendanceChildren.reduce(
-                (sum, child) => sum + (child.badge ?? 0),
-                0,
-              ),
-              children: attendanceChildren,
-            },
-            { ...navItem("/orders"), children: navChildren["/orders"] },
-            { ...navItem("/waitlist"), children: navChildren["/waitlist"] },
-            { ...navItem("/menus"), children: navChildren["/menus"] },
-            ...(inventoryChildren.length
-              ? [{ ...navItem("/inventory"), children: inventoryChildren }]
-              : []),
-            ...(isAdmin ? [navItem("/store-layout")] : []),
-          ],
+          {
+            items: [
+              {
+                ...navItem("/attendance"),
+                badge: sumReviewCountBadges(
+                  attendanceChildren.map(({ badge }) => badge),
+                ),
+                children: attendanceChildren,
+              },
+              { ...navItem("/orders"), children: navChildren["/orders"] },
+              { ...navItem("/waitlist"), children: navChildren["/waitlist"] },
+              { ...navItem("/menus"), children: navChildren["/menus"] },
+              ...(inventoryChildren.length
+                ? [{ ...navItem("/inventory"), children: inventoryChildren }]
+                : []),
+              {
+                ...navItem("/checklists"),
+                children: navChildren["/checklists"],
+              },
+              ...(hasRolePermission(memberRole, { cashDevice: ["read"] })
+                ? [navItem("/cash-devices")]
+                : []),
+              ...(isAdmin ||
+              hasRolePermission(memberRole, { revenue: ["read"] }) ||
+              hasRolePermission(memberRole, {
+                inventoryTransaction: ["read"],
+              }) ||
+              hasRolePermission(memberRole, { payslip: ["read"] }) ||
+              hasRolePermission(memberRole, { operatingCost: ["read"] })
+                ? [navItem("/reports")]
+                : []),
+              ...(isAdmin ? [navItem("/store-layout")] : []),
+            ],
+            label: tAppBar("navGroup.store"),
+          },
         ]
       : []),
     ...(canAccessAdmin
       ? [
-          [
-            navItem("/coupons"),
-            navItem("/organizations"),
-            ...(isAdmin || hasRolePermission(memberRole, { auditLog: ["read"] })
-              ? [navItem("/audit-logs")]
-              : []),
-            ...(!isAdmin && canRestoreDeletedRecords
-              ? [navItem("/deleted-records")]
-              : []),
-          ],
+          {
+            items: [
+              navItem("/coupons"),
+              navItem("/organizations"),
+              ...(isAdmin ||
+              hasRolePermission(memberRole, { auditLog: ["read"] })
+                ? [navItem("/audit-logs")]
+                : []),
+              ...(!isAdmin && canRestoreDeletedRecords
+                ? [navItem("/deleted-records")]
+                : []),
+            ],
+            label: tAppBar("navGroup.management"),
+          },
         ]
       : []),
     ...(isAdmin
       ? [
-          [
-            navItem("/banners"),
-            navItem("/admins"),
-            navItem("/deleted-records"),
-            { ...navItem("/quant"), children: navChildren["/quant"] },
-          ],
+          {
+            items: [
+              navItem("/banners"),
+              navItem("/store-photos"),
+              navItem("/admins"),
+              { ...navItem("/points"), children: navChildren["/points"] },
+              navItem("/payroll-rule-sets"),
+              navItem("/deleted-records"),
+              { ...navItem("/quant"), children: navChildren["/quant"] },
+            ],
+            label: tAppBar("navGroup.platform"),
+          },
         ]
       : []),
-    [
-      { ...navItem("/auth"), children: navChildren["/auth"] },
-      { ...navItem("/company"), children: navChildren["/company"] },
-    ],
+    {
+      items: [
+        { ...navItem("/auth"), children: navChildren["/auth"] },
+        { ...navItem("/company"), children: navChildren["/company"] },
+      ],
+      label: tAppBar("navGroup.more"),
+    },
   ];
 };
 
 const NestedList = () => {
-  const navItems = useNavItems();
+  const navGroups = useNavGroups();
 
   return (
     <List
       aria-labelledby="nested-list-subheader"
       subheader={
-        <ListSubheader component="div" id="nested-list-subheader">
+        <ListSubheader component="div" disableSticky id="nested-list-subheader">
           <Toolbar />
         </ListSubheader>
       }
     >
-      {navItems.map((group, groupIndex) => (
-        <Fragment key={group[0]?.path || groupIndex}>
+      {navGroups.map(({ items, label }, groupIndex) => (
+        <Fragment key={label || items[0]?.path || groupIndex}>
           {groupIndex > 0 && <DividerSlot level={0} />}
-          {group.map((item, index) => (
-            <SelectedListItem item={item} key={item.path || index} />
-          ))}
+          <li>
+            <List disablePadding>
+              {label && <ListSubheader color="primary">{label}</ListSubheader>}
+              {items.map((item, index) => (
+                <SelectedListItem item={item} key={item.path || index} />
+              ))}
+            </List>
+          </li>
         </Fragment>
       ))}
     </List>

@@ -2,12 +2,24 @@
   "addOnMenuSectionId": {
     "required": "추가 섹션을 선택해 주세요."
   },
+  "addressCountry": {
+    "notSelected": "국가/지역을 선택해 주세요."
+  },
+  "addressLocality": {
+    "required": "시/군/구는 필수입니다."
+  },
+  "addressRegion": {
+    "required": "시/도는 필수입니다."
+  },
   "allowedIps": {
     "max": "고정 공인 IP는 최대 {max}개입니다.",
     "required": "고정 공인 IP는 필수입니다."
   },
   "availableModes": {
     "notSelected": "판매 방식을 선택해 주세요."
+  },
+  "backupCode": {
+    "required": "백업 코드는 필수입니다."
   },
   "banReason": {
     "maxLength": "정지 사유는 160자를 초과할 수 없습니다."
@@ -48,10 +60,6 @@
   "clockOutAt": {
     "afterClockInAt": "퇴근 시간은 출근 시간보다 늦어야 합니다."
   },
-  "confirmNewPassword": {
-    "mismatch": "비밀번호가 일치하지 않습니다.",
-    "required": "새 비밀번호 확인은 필수입니다."
-  },
   "confirmPassword": {
     "mismatch": "비밀번호가 일치하지 않습니다.",
     "required": "비밀번호 확인은 필수입니다."
@@ -67,15 +75,10 @@
   "currency": {
     "notSelected": "통화를 선택해 주세요."
   },
-  "currentPassword": {
-    "required": "현재 비밀번호는 필수입니다."
-  },
   "customerAddr": {
     "required": "회사 주소는 필수입니다."
   },
   "customerIdentifier": {
-    "invalid": "사업자 등록번호가 유효하지 않습니다.",
-    "notFound": "해당 번호의 회사를 찾을 수 없습니다.",
     "required": "사업자 등록번호는 필수입니다."
   },
   "customerName": {
@@ -83,6 +86,9 @@
   },
   "cutoffMinutes": {
     "required": "영업 종료 전 마감 시간은 필수입니다."
+  },
+  "dateTime": {
+    "invalid": "날짜와 시간이 유효하지 않습니다."
   },
   "description": {
     "maxLength": "설명은 160자를 초과할 수 없습니다."
@@ -101,6 +107,10 @@
   },
   "eligibleQuantity": {
     "required": "포장 용량은 필수입니다."
+  },
+  "eligibleQuantityMaxValue": {
+    "dailyLimitRequired": "구매 제한을 설정하기 전에 일일 한정 수량을 설정해 주세요.",
+    "exceedsDailyLimit": "구매 제한은 일일 한정 수량보다 클 수 없습니다."
   },
   "email": {
     "invalid": "이메일이 유효하지 않습니다.",
@@ -128,17 +138,29 @@
   "graceMinutes": {
     "required": "초과 유예 시간은 필수입니다."
   },
+  "hasMap": {
+    "invalid": "Google 지도 「지도 퍼가기」의 HTML 또는 URL을 붙여 넣어 주세요."
+  },
   "hiredAt": {
     "required": "입사 시간은 필수입니다."
   },
   "holdMinutes": {
     "required": "호출 후 유지 시간은 필수입니다."
   },
+  "image": {
+    "notSelected": "이미지를 선택해 주세요."
+  },
   "ingredientId": {
     "notSelected": "식자재를 선택해 주세요."
   },
+  "inventoryLevel": {
+    "required": "재고 무제한을 해제할 때는 재고가 필수입니다."
+  },
   "invoiceType": {
     "notSelected": "영수증 유형을 선택해 주세요."
+  },
+  "jobTitle": {
+    "maxLength": "직책은 50자를 초과할 수 없습니다."
   },
   "laborInsuranceUnitCode": {
     "invalid": "보험증 번호는 숫자 8자리와 대문자 영문 1자리여야 합니다."
@@ -157,6 +179,7 @@
   },
   "localizedText": {
     "completeOrEmpty": "모든 언어 필드를 함께 채우거나 비워두어야 합니다.",
+    "maxLength": "각 언어는 {max}자를 초과할 수 없습니다.",
     "required": "다국어 텍스트를 입력해 주세요."
   },
   "longitude": {
@@ -176,19 +199,22 @@
   "member": {
     "required": "멤버를 선택해 주세요."
   },
+  "menuItemId": {
+    "notSelected": "상품을 선택해 주세요."
+  },
   "modifierGroupId": {
     "required": "수정자 그룹을 선택해 주세요."
   },
   "name": {
+    "maxLength": "이름은 50자를 초과할 수 없습니다.",
     "required": "이름은 필수입니다."
   },
   "newPassword": {
     "differentFromCurrent": "현재 비밀번호와 달라야 함.",
-    "letter": "영문자를 최소 1개 포함.",
-    "match": "새 비밀번호와 일치.",
-    "minLength": "8자 이상 길이.",
-    "number": "숫자를 최소 1개 포함.",
-    "sameAsCurrent": "새 비밀번호는 현재 비밀번호와 달라야 합니다."
+    "match": "새 비밀번호와 일치."
+  },
+  "note": {
+    "maxLength": "메모는 50자를 초과할 수 없습니다."
   },
   "number": {
     "integer": "정수를 입력해 주세요.",
@@ -200,6 +226,20 @@
   "occurredAt": {
     "maxDateTime": "현재 또는 그 이전 시간을 선택해 주세요.",
     "required": "기록 시간은 필수입니다."
+  },
+  "openingHours": {
+    "required": "영업 시간을 설정하거나 종일 휴무를 켜 주세요."
+  },
+  "operatingCost": {
+    "effectiveFrom": {
+      "required": "적용 시작 월을 선택해 주세요."
+    },
+    "monthlyAmount": {
+      "invalid": "0 이상, 소수점 둘째 자리까지의 금액을 입력해 주세요."
+    },
+    "note": {
+      "maxLength": "메모는 최대 200자입니다."
+    }
   },
   "overtimeExtensionPeriod": {
     "invalid": "시작 월을 선택하세요."
@@ -213,6 +253,7 @@
   "password": {
     "letter": "영문자를 최소 1개 포함.",
     "match": "비밀번호와 일치.",
+    "maxLength": "128자 이하 길이.",
     "minLength": "8자 이상 길이.",
     "number": "숫자를 최소 1개 포함."
   },
@@ -224,10 +265,12 @@
   },
   "pickupCutoffMinutes": {
     "invalid": "마감 전 마감 시간이 유효하지 않습니다.",
+    "max": "마감 전 마감 시간은 {minutes}분을 초과할 수 없습니다.",
     "required": "마감 전 마감 시간은 필수입니다."
   },
   "pickupLeadMinutes": {
     "invalid": "최소 준비 시간이 유효하지 않습니다.",
+    "max": "최소 준비 시간은 {days}일 미만이어야 합니다. 그렇지 않으면 예약 가능한 시간대가 없습니다.",
     "required": "최소 준비 시간은 필수입니다."
   },
   "pickupMaxAdvanceDays": {
@@ -262,6 +305,9 @@
   "recipeYield": {
     "required": "분량은 필수입니다."
   },
+  "recipeYieldUnitCode": {
+    "notSelected": "생산량 단위를 선택해 주세요."
+  },
   "remark": {
     "maxLength": "메모는 160자를 초과할 수 없습니다."
   },
@@ -280,12 +326,18 @@
   "role": {
     "required": "역할을 선택해 주세요."
   },
+  "servings": {
+    "required": "폐기 수량은 필수입니다."
+  },
   "slug": {
     "letter": "슬러그에는 최소 하나의 영문자가 포함되어야 합니다.",
     "required": "슬러그는 필수입니다."
   },
   "startsAt": {
     "required": "시작 시간은 필수입니다."
+  },
+  "streetAddress": {
+    "required": "도로명 주소는 필수입니다."
   },
   "studentVacation": {
     "required": "방학 시작일과 종료일을 선택하세요.",
@@ -304,14 +356,23 @@
   "terminatedAt": {
     "afterHiredAt": "퇴사 일시는 입사 시간보다 늦어야 합니다."
   },
+  "twoFactorCode": {
+    "invalid": "6자리 인증 코드를 입력하세요."
+  },
   "unitCode": {
     "notSelected": "내용량 단위를 선택해 주세요."
   },
   "url": {
-    "invalid": "URL 형식이 올바르지 않습니다."
+    "invalid": "URL 형식이 올바르지 않습니다.",
+    "localePrefix": "사이트 내 경로에 언어를 넣지 마세요(/ko/order가 아니라 /order)."
   },
   "validFrom": {
-    "beforeValidThrough": "시작일은 종료일보다 앞서야 합니다."
+    "order": "종료일은 시작일보다 앞설 수 없습니다.",
+    "required": "시작일은 필수입니다."
+  },
+  "validThrough": {
+    "ended": "종료일은 오늘보다 앞설 수 없습니다.",
+    "required": "종료일은 필수입니다."
   },
   "workPermit": {
     "required": "취업 허가 시작일과 종료일을 선택하세요.",
@@ -353,6 +414,7 @@
     "notSelected": "가산 항목을 선택하세요."
   },
   "businessNumber": {
+    "checksum": "사업자 번호의 검증 번호가 일치하지 않습니다. 번호를 확인하세요.",
     "invalid": "8자리 사업자 번호를 입력하세요."
   },
   "taxId": {
@@ -388,5 +450,79 @@
   },
   "violationsAcknowledged": {
     "required": "위 위반을 확인한 후 검토하세요."
+  },
+  "printed": {
+    "notSelected": "실제 인쇄 결과를 선택해 주세요."
+  },
+  "printerIds": {
+    "notSelected": "프린터를 한 대 이상 선택해 주세요."
+  },
+  "resetReason": {
+    "required": "재설정 사유는 필수입니다."
+  },
+  "voidReason": {
+    "required": "작폐 사유는 필수입니다."
+  },
+  "wasteReason": {
+    "notSelected": "폐기 사유를 선택해 주세요."
+  },
+  "confirmation": {
+    "mismatch": "입력한 내용이 “{expected}”와 일치하지 않습니다."
+  },
+  "refundReasonCode": {
+    "notSelected": "환불 사유를 선택해 주세요."
+  },
+  "refundReason": {
+    "required": "환불 사유가 “기타”인 경우 보충 설명은 필수입니다."
+  },
+  "printerName": {
+    "required": "이름을 입력하세요."
+  },
+  "checklistItemLabel": {
+    "maxLength": "항목 이름은 100자를 초과할 수 없습니다.",
+    "required": "항목 이름은 필수입니다."
+  },
+  "checklistItemRange": {
+    "order": "최대값은 최소값보다 작을 수 없습니다."
+  },
+  "checklistItems": {
+    "required": "항목을 하나 이상 추가해 주세요."
+  },
+  "checklistItemValue": {
+    "required": "값을 입력하세요."
+  },
+  "checklistTemplateName": {
+    "maxLength": "이름은 50자를 초과할 수 없습니다.",
+    "required": "이름은 필수입니다."
+  },
+  "cashDeviceCollection": {
+    "depositedAmount": {
+      "max": "실제 입금 금액은 9,999,999를 초과할 수 없습니다.",
+      "required": "실제 입금 금액은 필수입니다."
+    },
+    "empty": "기기 보고 금액과 실제 입금 금액이 모두 0일 수는 없습니다.",
+    "reportedAmount": {
+      "max": "기기 보고 금액은 9,999,999를 초과할 수 없습니다.",
+      "required": "기기 보고 금액은 필수입니다."
+    }
+  },
+  "cashDeviceEventNote": {
+    "maxLength": "메모는 500자를 초과할 수 없습니다."
+  },
+  "cashDeviceModel": {
+    "maxLength": "모델은 100자를 초과할 수 없습니다."
+  },
+  "cashDeviceName": {
+    "maxLength": "기기 이름은 50자를 초과할 수 없습니다.",
+    "required": "기기 이름은 필수입니다."
+  },
+  "cashDeviceRefill": {
+    "count": {
+      "max": "각 권종 수량은 9,999를 초과할 수 없습니다."
+    },
+    "required": "최소 한 가지 권종의 수량을 입력하세요."
+  },
+  "cashDeviceVendor": {
+    "maxLength": "제조사는 100자를 초과할 수 없습니다."
   }
 }

@@ -4,13 +4,23 @@ import { useFormatter, useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
 import { QRCodeCanvas } from "qrcode.react";
 import { useCallback, useRef, useState } from "react";
+import { useForm } from "react-hook-form";
 import useSWR, { useSWRConfig } from "swr";
 
+import {
+  type OrderTicketPrinterForm,
+  useOrderTicketPrinterFormSchema,
+} from "./definitions";
+import RenameOrderTicketPrinterDialog from "./RenameOrderTicketPrinterDialog";
 import UpdateDineInTableCountDialog from "./UpdateDineInTableCountDialog";
 
+import FormBox from "@/components/FormBox";
 import { StyledCardContent } from "@/components/FormCard";
 
+import { zodResolver } from "@hookform/resolvers/zod";
+
 import { API_ORDER_MODE, ORDER_MODE } from "@/constants/orderMode";
+import { PRINTER_STATUS_REFRESH_MS } from "@/constants/orders";
 
 import { Download } from "@mui/icons-material";
 import {
@@ -39,6 +49,7 @@ import type {
   Printer,
   PrinterCredentials,
 } from "@/types/organizations";
+import type { WaitlistQrTokenResponse } from "@/types/waitlist";
 
 import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
@@ -55,6 +66,13 @@ const UrlTypography = styled(Typography)({
 });
 
 const ActionsStack = styled(Stack)(({ theme }) => ({
+  flexWrap: "wrap",
+  gap: theme.spacing(1),
+}));
+
+const AddPrinterForm = styled(FormBox)(({ theme }) => ({
+  alignItems: "flex-start",
+  flexDirection: "row",
   flexWrap: "wrap",
   gap: theme.spacing(1),
 }));
@@ -107,10 +125,12 @@ const OrderQrCode = ({ fileName, orderUrl }: OrderQrCodeProps) => {
 };
 
 interface DineInQrCodeCardProps {
+  canUpdateTableCount: boolean;
   organization: OrganizationResponse;
 }
 
 const DineInQrCodeCard = ({
+  canUpdateTableCount,
   organization: initialOrganization,
 }: DineInQrCodeCardProps) => {
   const [organization, setOrganization] = useState(initialOrganization);
@@ -118,6 +138,7 @@ const DineInQrCodeCard = ({
 
   const { setDialog } = useDialogStore((state) => state);
 
+  const tCommon = useTranslations("common");
   const tOrganizations = useTranslations("organizations");
 
   const { dineInTableCount, slug: organizationSlug } = organization;
@@ -167,7 +188,7 @@ const DineInQrCodeCard = ({
         {dineInTableCount ? (
           <Typography variant="body2">
             {tOrganizations("inStore.dineIn.tableCount.label")}
-            {": "}
+            {tCommon("colon")}
             {tOrganizations("inStore.dineIn.tableCount.value", {
               count: dineInTableCount,
             })}
@@ -177,11 +198,13 @@ const DineInQrCodeCard = ({
             {tOrganizations("inStore.dineIn.tableCount.notSet")}
           </Alert>
         )}
-        <ActionsStack direction="row">
-          <Button onClick={handleUpdateTableCount} variant="outlined">
-            {tOrganizations("inStore.dineIn.actions.updateTableCount.title")}
-          </Button>
-        </ActionsStack>
+        {canUpdateTableCount && (
+          <ActionsStack direction="row">
+            <Button onClick={handleUpdateTableCount} variant="outlined">
+              {tOrganizations("inStore.dineIn.actions.updateTableCount.title")}
+            </Button>
+          </ActionsStack>
+        )}
         {!!dineInTableCount && (
           <TextField
             error={isInvalidTableNumber}
@@ -250,6 +273,38 @@ const OrderModeQrCodeCard = ({
   );
 };
 
+interface WaitlistQrCodeCardProps {
+  organizationSlug: string;
+}
+
+const WaitlistQrCodeCard = ({ organizationSlug }: WaitlistQrCodeCardProps) => {
+  const tOrganizations = useTranslations("organizations");
+
+  const { data } = useSWR<WaitlistQrTokenResponse>(
+    `/api/organizations/${organizationSlug}/waitlist/qr-token`,
+  );
+
+  const waitlistUrl =
+    data &&
+    `${process.env.NEXT_PUBLIC_NEXT_URL}/api/organizations/${organizationSlug}/waitlist/qr?${new URLSearchParams({ token: data.token })}`;
+
+  return (
+    <Card variant="outlined">
+      <StyledCardContent>
+        <BoldTypography color="textSecondary" variant="subtitle2">
+          {tOrganizations("inStore.waitlist.label")}
+        </BoldTypography>
+        {waitlistUrl && (
+          <OrderQrCode
+            fileName={`waitlist-${organizationSlug}.png`}
+            orderUrl={waitlistUrl}
+          />
+        )}
+      </StyledCardContent>
+    </Card>
+  );
+};
+
 interface OrderQrSecretCardProps {
   organizationSlug: string;
 }
@@ -259,6 +314,7 @@ const OrderQrSecretCard = ({ organizationSlug }: OrderQrSecretCardProps) => {
 
   const format = useFormatter();
 
+  const tCommon = useTranslations("common");
   const tOrganizations = useTranslations("organizations");
 
   const { mutate: mutateTokens } = useSWRConfig();
@@ -281,7 +337,7 @@ const OrderQrSecretCard = ({ organizationSlug }: OrderQrSecretCardProps) => {
       (key) =>
         typeof key === "string" &&
         key.startsWith(`/api/organizations/${organizationSlug}/`) &&
-        key.endsWith("/token"),
+        key.endsWith("token"),
     );
     enqueueSnackbar(successMessage, { variant: "success" });
   };
@@ -331,7 +387,7 @@ const OrderQrSecretCard = ({ organizationSlug }: OrderQrSecretCardProps) => {
           <>
             <Typography color="textSecondary" variant="body2">
               {tOrganizations("inStore.qrSecret.rotatedAt")}
-              {": "}
+              {tCommon("colon")}
               {data.rotatedAt
                 ? format.dateTime(new Date(data.rotatedAt), "short")
                 : tOrganizations("inStore.qrSecret.neverRotated")}
@@ -362,11 +418,14 @@ const InvoicePrinterCard = ({ organizationSlug }: InvoicePrinterCardProps) => {
 
   const format = useFormatter();
 
+  const tCommon = useTranslations("common");
   const tOrganizations = useTranslations("organizations");
 
   const printerUrl = `/api/organizations/${organizationSlug}/invoice-printer`;
 
-  const { data, mutate } = useSWR<InvoicePrinterSetting>(printerUrl);
+  const { data, mutate } = useSWR<InvoicePrinterSetting>(printerUrl, {
+    refreshInterval: PRINTER_STATUS_REFRESH_MS,
+  });
 
   const [credentials, setCredentials] = useState<PrinterCredentials | null>(
     null,
@@ -375,21 +434,23 @@ const InvoicePrinterCard = ({ organizationSlug }: InvoicePrinterCardProps) => {
   const [settingUp, setSettingUp] = useState(false);
 
   const register = async () => {
-    const registered = await fetcher<PrinterCredentials>(printerUrl, {
-      method: "PUT",
-    });
+    try {
+      const registered = await fetcher<PrinterCredentials>(printerUrl, {
+        method: "PUT",
+      });
 
-    setCredentials(registered);
+      setCredentials(registered);
 
-    if (registered.queuedCount)
-      enqueueSnackbar(
-        tOrganizations("inStore.invoicePrinter.queued", {
-          count: registered.queuedCount,
-        }),
-        { variant: "info" },
-      );
-
-    await mutate();
+      if (registered.queuedCount)
+        enqueueSnackbar(
+          tOrganizations("inStore.invoicePrinter.queued", {
+            count: registered.queuedCount,
+          }),
+          { variant: "info" },
+        );
+    } finally {
+      await mutate();
+    }
   };
 
   const handleSetup = async () => {
@@ -424,28 +485,46 @@ const InvoicePrinterCard = ({ organizationSlug }: InvoicePrinterCardProps) => {
         </DialogContentText>
       ),
       onConfirm: async () => {
-        await fetcher(printerUrl, { method: "DELETE" });
-        setCredentials(null);
-        enqueueSnackbar(
-          tOrganizations("inStore.invoicePrinter.removeSuccess"),
-          {
-            variant: "success",
-          },
-        );
-        await mutate();
+        try {
+          await fetcher(printerUrl, { method: "DELETE" });
+          setCredentials(null);
+          enqueueSnackbar(
+            tOrganizations("inStore.invoicePrinter.removeSuccess"),
+            {
+              variant: "success",
+            },
+          );
+        } finally {
+          await mutate();
+        }
       },
       open: true,
       title: tOrganizations("inStore.invoicePrinter.remove"),
     });
 
   const printer = credentials ?? data?.printer;
+  const status = data?.printer ?? printer;
 
   return (
     <Card variant="outlined">
       <StyledCardContent>
-        <BoldTypography color="textSecondary" variant="subtitle2">
-          {tOrganizations("inStore.invoicePrinter.label")}
-        </BoldTypography>
+        <ActionsStack direction="row">
+          <BoldTypography color="textSecondary" variant="subtitle2">
+            {tOrganizations("inStore.invoicePrinter.label")}
+          </BoldTypography>
+          {status && (
+            <Chip
+              color={status.online ? "success" : "error"}
+              label={tOrganizations(
+                status.online
+                  ? "inStore.invoicePrinter.online"
+                  : "inStore.invoicePrinter.offline",
+              )}
+              size="small"
+              variant="outlined"
+            />
+          )}
+        </ActionsStack>
         <Typography variant="body2">
           {tOrganizations("inStore.invoicePrinter.description")}
         </Typography>
@@ -457,32 +536,32 @@ const InvoicePrinterCard = ({ organizationSlug }: InvoicePrinterCardProps) => {
             <Stack>
               <UrlTypography variant="body2">
                 {tOrganizations("inStore.invoicePrinter.username")}
-                {": "}
+                {tCommon("colon")}
                 {printer.username}
               </UrlTypography>
               {credentials && (
                 <UrlTypography variant="body2">
                   {tOrganizations("inStore.invoicePrinter.password")}
-                  {": "}
+                  {tCommon("colon")}
                   {credentials.password}
                 </UrlTypography>
               )}
               <UrlTypography variant="body2">
                 {tOrganizations("inStore.invoicePrinter.url")}
-                {": "}
+                {tCommon("colon")}
                 {printer.url}
               </UrlTypography>
               <Typography color="textSecondary" variant="body2">
                 {tOrganizations("inStore.invoicePrinter.lastSeenAt")}
-                {": "}
-                {printer.lastSeenAt
-                  ? format.dateTime(new Date(printer.lastSeenAt), "short")
+                {tCommon("colon")}
+                {status?.lastSeenAt
+                  ? format.dateTime(new Date(status.lastSeenAt), "short")
                   : tOrganizations("inStore.invoicePrinter.neverSeen")}
               </Typography>
-              {printer.pollIntervalMs !== null && (
+              {status?.pollIntervalMs != null && (
                 <Typography color="textSecondary" variant="body2">
                   {tOrganizations("inStore.invoicePrinter.pollInterval", {
-                    seconds: Math.round(printer.pollIntervalMs / 1000),
+                    seconds: Math.round(status.pollIntervalMs / 1000),
                   })}
                 </Typography>
               )}
@@ -540,6 +619,7 @@ const OrderTicketPrinterItem = ({
 
   const format = useFormatter();
 
+  const tCommon = useTranslations("common");
   const tOrganizations = useTranslations("organizations");
 
   const printerUrl = `/api/organizations/${organizationSlug}/order-ticket-printers/${printer.id}`;
@@ -552,12 +632,17 @@ const OrderTicketPrinterItem = ({
           {tOrganizations("inStore.orderTicketPrinters.resetConfirm")}
         </DialogContentText>
       ),
-      onConfirm: async () =>
-        onRegistered(
-          await fetcher<PrinterCredentials>(`${printerUrl}/credentials`, {
-            method: "PUT",
-          }),
-        ),
+      onConfirm: async () => {
+        try {
+          onRegistered(
+            await fetcher<PrinterCredentials>(`${printerUrl}/credentials`, {
+              method: "PUT",
+            }),
+          );
+        } finally {
+          await onChanged();
+        }
+      },
       open: true,
       title: tOrganizations("inStore.orderTicketPrinters.reset"),
     });
@@ -572,17 +657,34 @@ const OrderTicketPrinterItem = ({
         </DialogContentText>
       ),
       onConfirm: async () => {
-        await fetcher(printerUrl, { method: "DELETE" });
-        enqueueSnackbar(
-          tOrganizations("inStore.orderTicketPrinters.removeSuccess", {
-            name,
-          }),
-          { variant: "success" },
-        );
-        await onChanged();
+        try {
+          await fetcher(printerUrl, { method: "DELETE" });
+          enqueueSnackbar(
+            tOrganizations("inStore.orderTicketPrinters.removeSuccess", {
+              name,
+            }),
+            { variant: "success" },
+          );
+        } finally {
+          await onChanged();
+        }
       },
       open: true,
       title: tOrganizations("inStore.orderTicketPrinters.remove"),
+    });
+
+  const handleRename = () =>
+    setDialog({
+      content: (
+        <RenameOrderTicketPrinterDialog
+          name={name}
+          onChanged={onChanged}
+          printerUrl={printerUrl}
+        />
+      ),
+      formId: "rename-order-ticket-printer-form",
+      open: true,
+      title: tOrganizations("inStore.orderTicketPrinters.rename"),
     });
 
   const [settingDefault, setSettingDefault] = useState(false);
@@ -598,10 +700,10 @@ const OrderTicketPrinterItem = ({
         }),
         { variant: "success" },
       );
-      await onChanged();
     } catch (error) {
       enqueueSnackbar(getErrorMessage(error), { variant: "error" });
     } finally {
+      await onChanged();
       setSettingDefault(false);
     }
   };
@@ -634,24 +736,24 @@ const OrderTicketPrinterItem = ({
       <Stack>
         <UrlTypography variant="body2">
           {tOrganizations("inStore.orderTicketPrinters.username")}
-          {": "}
+          {tCommon("colon")}
           {current.username}
         </UrlTypography>
         {credentials && (
           <UrlTypography variant="body2">
             {tOrganizations("inStore.orderTicketPrinters.password")}
-            {": "}
+            {tCommon("colon")}
             {credentials.password}
           </UrlTypography>
         )}
         <UrlTypography variant="body2">
           {tOrganizations("inStore.orderTicketPrinters.url")}
-          {": "}
+          {tCommon("colon")}
           {current.url}
         </UrlTypography>
         <Typography color="textSecondary" variant="body2">
           {tOrganizations("inStore.orderTicketPrinters.lastSeenAt")}
-          {": "}
+          {tCommon("colon")}
           {printer.lastSeenAt
             ? format.dateTime(new Date(printer.lastSeenAt), "short")
             : tOrganizations("inStore.orderTicketPrinters.neverSeen")}
@@ -679,6 +781,9 @@ const OrderTicketPrinterItem = ({
             {tOrganizations("inStore.orderTicketPrinters.setDefault")}
           </Button>
         )}
+        <Button onClick={handleRename} variant="outlined">
+          {tOrganizations("inStore.orderTicketPrinters.rename")}
+        </Button>
         <Button onClick={handleReset} variant="outlined">
           {tOrganizations("inStore.orderTicketPrinters.reset")}
         </Button>
@@ -701,30 +806,38 @@ const OrderTicketPrintersCard = ({
 
   const printersUrl = `/api/organizations/${organizationSlug}/order-ticket-printers`;
 
-  const { data: printers, mutate } = useSWR<Printer[]>(printersUrl);
+  const { data: printers, mutate } = useSWR<Printer[]>(printersUrl, {
+    refreshInterval: PRINTER_STATUS_REFRESH_MS,
+  });
 
   const [credentials, setCredentials] = useState<PrinterCredentials | null>(
     null,
   );
 
-  const [name, setName] = useState("");
+  const orderTicketPrinterFormSchema = useOrderTicketPrinterFormSchema();
 
-  const [adding, setAdding] = useState(false);
+  const {
+    formState: { errors, isSubmitting },
+    handleSubmit,
+    register,
+    reset,
+  } = useForm<OrderTicketPrinterForm>({
+    defaultValues: { name: "" },
+    resolver: zodResolver(orderTicketPrinterFormSchema),
+  });
 
-  const handleAdd = async () => {
-    setAdding(true);
-
+  const onSubmit = handleSubmit(async ({ name }) => {
     try {
       const created = await fetcher<PrinterCredentials>(printersUrl, {
         body: JSON.stringify({
-          name: name.trim(),
+          name,
         } satisfies CreateOrderTicketPrinterDto),
         headers: { "Content-Type": "application/json" },
         method: "POST",
       });
 
       setCredentials(created);
-      setName("");
+      reset();
 
       if (created.queuedCount)
         enqueueSnackbar(
@@ -738,15 +851,8 @@ const OrderTicketPrintersCard = ({
       await mutate();
     } catch (error) {
       enqueueSnackbar(getErrorMessage(error), { variant: "error" });
-    } finally {
-      setAdding(false);
     }
-  };
-
-  const handleRegistered = async (registered: PrinterCredentials) => {
-    setCredentials(registered);
-    await mutate();
-  };
+  });
 
   return (
     <Card variant="outlined">
@@ -771,7 +877,7 @@ const OrderTicketPrintersCard = ({
                   key={printer.id}
                   multiple={printers.length > 1}
                   onChanged={mutate}
-                  onRegistered={handleRegistered}
+                  onRegistered={setCredentials}
                   organizationSlug={organizationSlug}
                   printer={printer}
                 />
@@ -783,26 +889,22 @@ const OrderTicketPrintersCard = ({
             </Typography>
           ))}
         {printers && (
-          <ActionsStack direction="row">
+          <AddPrinterForm onSubmit={onSubmit}>
             <TextField
+              error={!!errors.name}
+              helperText={errors.name?.message}
               label={tOrganizations("inStore.orderTicketPrinters.name.label")}
-              onChange={(event) => setName(event.target.value)}
               placeholder={tOrganizations(
                 "inStore.orderTicketPrinters.name.placeholder",
               )}
               size="small"
               slotProps={{ htmlInput: { maxLength: 50 } }}
-              value={name}
+              {...register("name")}
             />
-            <Button
-              disabled={!name.trim()}
-              loading={adding}
-              onClick={handleAdd}
-              variant="outlined"
-            >
+            <Button loading={isSubmitting} type="submit" variant="outlined">
               {tOrganizations("inStore.orderTicketPrinters.add")}
             </Button>
-          </ActionsStack>
+          </AddPrinterForm>
         )}
       </StyledCardContent>
     </Card>
@@ -810,11 +912,13 @@ const OrderTicketPrintersCard = ({
 };
 
 interface OrganizationsSlugInStoreProps {
+  canUpdateTableCount: boolean;
   organization: OrganizationResponse;
   organizationSlug: string;
 }
 
 const OrganizationsSlugInStore = ({
+  canUpdateTableCount,
   organization,
   organizationSlug,
 }: OrganizationsSlugInStoreProps) => {
@@ -822,7 +926,10 @@ const OrganizationsSlugInStore = ({
 
   return (
     <CardsStack>
-      <DineInQrCodeCard organization={organization} />
+      <DineInQrCodeCard
+        canUpdateTableCount={canUpdateTableCount}
+        organization={organization}
+      />
       <OrderModeQrCodeCard
         label={tOrganizations("inStore.counter.label")}
         mode={ORDER_MODE.Counter}
@@ -833,6 +940,7 @@ const OrganizationsSlugInStore = ({
         mode={ORDER_MODE.DriveThru}
         organizationSlug={organizationSlug}
       />
+      <WaitlistQrCodeCard organizationSlug={organizationSlug} />
       <OrderQrSecretCard organizationSlug={organizationSlug} />
       <InvoicePrinterCard organizationSlug={organizationSlug} />
       <OrderTicketPrintersCard organizationSlug={organizationSlug} />

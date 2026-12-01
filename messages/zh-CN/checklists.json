@@ -1,0 +1,78 @@
+{
+  "history": {
+    "allTemplates": "全部",
+    "businessDate": "营业日",
+    "from": "开始日期",
+    "label": "历史",
+    "status": "完成状况",
+    "template": "检查表",
+    "to": "结束日期",
+    "viewItems": "查看项目"
+  },
+  "label": "例行检查",
+  "runs": {
+    "actionNote": "处理说明",
+    "actionNoteHint": "数值超出合格范围时必填",
+    "completed": "{time} 完成",
+    "outOfRange": "超出范围",
+    "progress": "已填 {filled}/{total}",
+    "range": "合格范围 {bounds, select, min {{min} {unit} 以上} max {{max} {unit} 以下} other {{min}～{max} {unit}}}"
+  },
+  "templates": {
+    "actions": {
+      "create": {
+        "success": "已新增检查表",
+        "title": "新增检查表"
+      },
+      "label": "操作",
+      "remove": {
+        "confirm": "确定要删除 <bold>{name}</bold> 吗？已完成的检查记录会保留。",
+        "success": "已删除检查表",
+        "title": "删除检查表"
+      },
+      "reorder": {
+        "cancel": {
+          "label": "取消检查表排序"
+        },
+        "save": {
+          "confirm": "确定要保存<bold>检查表</bold>排序吗？",
+          "label": "保存检查表排序",
+          "success": "排序已保存"
+        },
+        "title": "检查表排序"
+      },
+      "update": {
+        "success": "已更新检查表",
+        "title": "编辑检查表"
+      }
+    },
+    "enabled": "启用",
+    "items": {
+      "add": "新增项目",
+      "itemLabel": "项目",
+      "label": "检查项目",
+      "maxValue": "上限",
+      "minValue": "下限",
+      "remove": "移除项目",
+      "type": {
+        "check": "勾选",
+        "label": "类型",
+        "number": "数值"
+      },
+      "unit": "单位"
+    },
+    "label": "检查表模板",
+    "name": "名称",
+    "reorder": "排序",
+    "timing": {
+      "anytime": "不限",
+      "closing": "打烊",
+      "label": "时机",
+      "opening": "开店"
+    }
+  },
+  "today": {
+    "empty": "今天没有需要填写的检查表",
+    "label": "今天"
+  }
+}

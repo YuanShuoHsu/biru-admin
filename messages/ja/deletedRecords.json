@@ -1,10 +1,8 @@
 {
   "batchRestore": {
     "cancel": {
-      "confirm": "<bold>データ</bold>の一括復元をキャンセルしますか？選択した項目はクリアされます。",
       "label": "データの一括復元をキャンセル"
     },
-    "confirm": "<bold>データ</bold>を一括復元しますか？",
     "submit": {
       "confirm": "選択した <bold>{count} 件のデータ</bold>を復元しますか？同時に削除された関連データも復元されます。",
       "label": "選択したデータを復元（{count}）",
@@ -26,6 +24,9 @@
   "restore": {
     "closed": "店舗が閉店中のため、このデータは復元できません",
     "confirm": "<bold>{name}</bold> を復元しますか？{count, plural, =0 {} other {同時に削除された関連データ # 件も復元されます。}}",
+    "forbidden": "このデータを復元する権限がありません",
+    "ownerOnly": "オーナーのメンバーや招待を復元できるのはオーナーのみです",
+    "revokedPlatformAdmin": "プラットフォーム管理者として参加したメンバーで、現在は管理者ではないため復元できません",
     "success": "{name} を復元しました",
     "title": "復元"
   },
@@ -38,6 +39,13 @@
     "attendance_parental_child": "子どもの情報",
     "attendance_shift_type": "シフト区分",
     "banner": "バナー",
+    "cash_device": "現金端末",
+    "catalog_item": "カタログ品目",
+    "catalog_item_add_on": "カタログ追加オプション",
+    "catalog_item_modifier_group": "カタログ品目オプショングループ",
+    "catalog_modifier": "カタログオプション",
+    "catalog_modifier_group": "カタログオプショングループ",
+    "catalog_section": "カタログセクション",
     "coupon": "クーポン",
     "ingredient": "食材",
     "invitation": "メンバー招待",
@@ -49,10 +57,12 @@
     "modifier": "オプション",
     "modifier_group": "オプショングループ",
     "offer": "品目の価格",
+    "operating_cost": "固定費",
     "organization": "店舗",
     "payroll_earning_type": "給与加算項目",
     "recipe": "レシピ",
     "recipe_ingredient": "レシピの食材",
+    "store_photo": "店舗写真",
     "supplier": "仕入先",
     "team": "チーム",
     "team_member": "チームメンバー",

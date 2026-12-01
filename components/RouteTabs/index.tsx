@@ -1,13 +1,23 @@
 "use client";
 
+import NavItemChip from "@/components/NavItemChip";
+
 import { useRoutes } from "@/hooks/useRoutes";
 
-import { Link, usePathname } from "@/i18n/navigation";
+import { usePathname } from "@/i18n/navigation";
 
-import { Badge, Tab, Tabs } from "@mui/material";
+import { Stack, Tab, Tabs } from "@mui/material";
+import { styled } from "@mui/material/styles";
+
+import type { NavBadge } from "@/types/navItem";
+
+const TabLabelStack = styled(Stack)(({ theme }) => ({
+  alignItems: "center",
+  gap: theme.spacing(1),
+}));
 
 interface RouteTab {
-  badge?: number;
+  badge?: NavBadge;
   label?: React.ReactNode;
   path: string;
 }
@@ -39,17 +49,20 @@ const RouteTabs = ({ ariaLabel, tabs }: RouteTabsProps) => {
 
         return (
           <Tab
-            {...(to ? { component: Link, href: to } : {})}
-            icon={
-              Icon && (
-                <Badge badgeContent={badge} color="error">
-                  <Icon fontSize="small" />
-                </Badge>
-              )
-            }
+            {...(to ? { href: to } : {})}
+            icon={Icon && <Icon fontSize="small" />}
             iconPosition="start"
             key={path}
-            label={label || routeLabel}
+            label={
+              badge ? (
+                <TabLabelStack direction="row">
+                  {label || routeLabel}
+                  <NavItemChip badge={badge} />
+                </TabLabelStack>
+              ) : (
+                label || routeLabel
+              )
+            }
             value={path}
           />
         );

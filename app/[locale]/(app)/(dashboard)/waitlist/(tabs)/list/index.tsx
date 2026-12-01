@@ -2,7 +2,7 @@
 
 import { useFormatter, useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo } from "react";
 import useSWR from "swr";
 
 import WaitlistTicketDialog, {
@@ -13,32 +13,22 @@ import AuditLogButton from "@/components/AuditLogButton";
 import DataGrid from "@/components/DataGrid";
 import { renderEmptyableCell } from "@/components/EmptyCell";
 
-import {
-  autosizeOptions,
-  DATA_GRID_PROPS,
-  NO_VALUE_FILTER_OPERATORS,
-} from "@/constants/dataGrid";
+import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
 import { DEFAULT_PAGE_SIZE, getPageSizeOptions } from "@/constants/pagination";
 import { WAITLIST_STATUS_COLORS } from "@/constants/waitlist";
 
+import { useDataGridQueryState } from "@/hooks/useDataGridQueryState";
 import {
   useDateFilterOperators,
   useEnumFilterOperators,
   useNumberFilterOperators,
   useStringFilterOperators,
 } from "@/hooks/useFilterOperators";
-import { useUpdateQuery } from "@/hooks/useUpdateQuery";
 
 import { Edit } from "@mui/icons-material";
 import { Chip, IconButton, Stack, Tooltip } from "@mui/material";
 import { styled } from "@mui/material/styles";
-import type {
-  GridColDef,
-  GridFilterModel,
-  GridPaginationModel,
-  GridRenderCellParams,
-  GridSortModel,
-} from "@mui/x-data-grid";
+import type { GridColDef, GridRenderCellParams } from "@mui/x-data-grid";
 import { useGridApiRef } from "@mui/x-data-grid";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
@@ -49,10 +39,11 @@ import type {
   AdminWaitlistResponse,
   WaitlistTicketFilterField,
   WaitlistTicketListItem,
+  WaitlistTicketListResponse,
   WaitlistTicketSortField,
 } from "@/types/waitlist";
 
-import { getDataGridSearchParams, getFilterItemParams } from "@/utils/dataGrid";
+import { getDataGridSearchParams } from "@/utils/dataGrid";
 import { getWaitlistEnumOptions } from "@/utils/enumOptions";
 import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
@@ -69,7 +60,7 @@ const StyledIconButton = styled(IconButton, {
   visibility: visible ? "visible" : "hidden",
 }));
 
-const isEditable = ({ status }: WaitlistTicketListItem) =>
+const isEditable = ({ status }: Pick<WaitlistTicketListItem, "status">) =>
   status === "waiting" || status === "called";
 
 interface WaitlistTicketsProps {
@@ -92,14 +83,14 @@ interface WaitlistTicketsProps {
 const WaitlistTickets = ({
   canUpdate = false,
   canViewAuditLog = false,
-  filterField: initialFilterField,
-  filterOperator: initialFilterOperator,
-  filterValue: initialFilterValue,
+  filterField,
+  filterOperator,
+  filterValue,
   loading = false,
   organization,
   page = 1,
   pageSize = DEFAULT_PAGE_SIZE,
-  quickFilterValue: initialQuickFilterValue,
+  quickFilterValue,
   rowCount: initialRowCount = 0,
   rows: initialRows = [],
   sortBy,
@@ -107,31 +98,22 @@ const WaitlistTickets = ({
 }: WaitlistTicketsProps) => {
   const organizationSlug = organization?.slug ?? "";
 
-  const [paginationModel, setPaginationModel] = useState<GridPaginationModel>({
-    page: page - 1,
+  const {
+    filterModel,
+    handleFilterModelChange,
+    handlePaginationModelChange,
+    handleSortModelChange,
+    paginationModel,
+    sortModel,
+  } = useDataGridQueryState({
+    filterField,
+    filterOperator,
+    filterValue,
+    page,
     pageSize,
-  });
-  const [sortModel, setSortModel] = useState<GridSortModel>(
-    sortBy && sortDirection ? [{ field: sortBy, sort: sortDirection }] : [],
-  );
-  const [filterModel, setFilterModel] = useState<GridFilterModel>({
-    items:
-      initialFilterField &&
-      initialFilterOperator &&
-      (initialFilterValue ||
-        NO_VALUE_FILTER_OPERATORS.includes(initialFilterOperator))
-        ? [
-            {
-              field: initialFilterField,
-              operator: initialFilterOperator,
-              value:
-                initialFilterOperator === "isAnyOf"
-                  ? initialFilterValue?.split(",")
-                  : initialFilterValue,
-            },
-          ]
-        : [],
-    quickFilterValues: initialQuickFilterValue ? [initialQuickFilterValue] : [],
+    quickFilterValue,
+    sortBy,
+    sortDirection,
   });
 
   const { setDialog } = useDialogStore((state) => state);
@@ -166,7 +148,7 @@ const WaitlistTickets = ({
       sortModel,
     ],
     async ([url]) =>
-      fetcher<{ data: WaitlistTicketListItem[]; total: number }>(
+      fetcher<WaitlistTicketListResponse>(
         `${url}?${getDataGridSearchParams(
           paginationModel,
           filterModel,
@@ -176,6 +158,7 @@ const WaitlistTickets = ({
       ),
     {
       fallbackData: { data: initialRows, total: initialRowCount },
+      keepPreviousData: true,
       onSuccess: () => {
         setTimeout(() => {
           apiRef.current?.autosizeColumns(autosizeOptions);
@@ -189,77 +172,31 @@ const WaitlistTickets = ({
   const dateFilterOperators = useDateFilterOperators();
   const numberFilterOperators = useNumberFilterOperators();
 
-  const updateQuery = useUpdateQuery();
-
-  const handlePaginationModelChange = useCallback(
-    (newModel: GridPaginationModel) => {
-      setPaginationModel(newModel);
-
-      updateQuery({
-        page: String(newModel.page + 1),
-        pageSize: String(newModel.pageSize),
-      });
-    },
-    [updateQuery],
-  );
-
-  const handleSortModelChange = useCallback(
-    (newModel: GridSortModel) => {
-      setSortModel(newModel);
-      setPaginationModel((previous) => ({ ...previous, page: 0 }));
-
-      updateQuery({
-        page: "1",
-        sortBy: newModel[0]?.field ?? "",
-        sortDirection: newModel[0]?.sort ?? "",
-      });
-    },
-    [updateQuery],
-  );
-
-  const handleFilterModelChange = useCallback(
-    (newModel: GridFilterModel) => {
-      setFilterModel(newModel);
-      setPaginationModel((previous) => ({ ...previous, page: 0 }));
-
-      const {
-        filterField = "",
-        filterOperator = "",
-        filterValue = "",
-      } = getFilterItemParams(newModel.items[0]);
-
-      updateQuery({
-        filterField,
-        filterOperator,
-        filterValue,
-        page: "1",
-        quickFilterValue: (newModel.quickFilterValues ?? []).join(" ").trim(),
-      });
-    },
-    [updateQuery],
-  );
-
   const handleEditDialog = useCallback(
     async (ticket: WaitlistTicketListItem) => {
-      const groups = await fetcher<AdminWaitlistResponse>(
+      const waitlist = await fetcher<AdminWaitlistResponse>(
         `/api/organizations/${organizationSlug}/waitlist/tickets`,
-      ).then(
-        (waitlist) => waitlist.groups,
-        (error) => {
-          enqueueSnackbar(getErrorMessage(error), { variant: "error" });
-        },
-      );
-      if (!groups) return;
+      ).catch((error) => {
+        enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+      });
+      if (!waitlist) return;
+
+      const current = waitlist.tickets.find(({ id }) => id === ticket.id);
+
+      if (!current || !isEditable(current)) {
+        mutate();
+        return;
+      }
 
       setDialog({
         content: (
           <WaitlistTicketDialog
             maxPartySize={Math.max(
-              ...groups.map(({ maxPartySize }) => maxPartySize),
+              ...waitlist.groups.map(({ maxPartySize }) => maxPartySize),
             )}
             mutate={() => mutate()}
             organizationSlug={organizationSlug}
-            ticket={ticket}
+            ticket={current}
           />
         ),
         formId: WAITLIST_TICKET_FORM_ID,

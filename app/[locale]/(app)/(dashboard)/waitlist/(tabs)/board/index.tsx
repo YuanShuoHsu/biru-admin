@@ -7,6 +7,10 @@ import useSWR from "swr";
 
 import { WAITLIST_STATUS_COLORS } from "@/constants/waitlist";
 
+import { useSocketConnection } from "@/hooks/useSocketConnection";
+
+import { menuSocket } from "@/app/socket";
+
 import {
   AccessTime,
   Campaign,
@@ -37,6 +41,7 @@ import WaitlistTicketDialog, {
 import SelectAllTransferList, {
   type SelectAllTransferListAction,
 } from "@/components/SelectAllTransferList";
+import SpecialHoursAffectedAlert from "@/components/SpecialHoursAffectedAlert";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
@@ -51,6 +56,8 @@ import type {
 import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
 
+const POLL_INTERVAL_MS = 15_000;
+
 const COLUMN_STATUSES = [
   "waiting",
   "called",
@@ -59,6 +66,11 @@ const COLUMN_STATUSES = [
   "cancelled",
   "expired",
 ] as const satisfies readonly WaitlistTicketStatus[];
+
+type TransferStatus = Extract<
+  WaitlistTransitionStatus,
+  "called" | "seated" | "waiting"
+>;
 
 const TRANSITION_LABELS = {
   called: "recall",
@@ -75,6 +87,9 @@ const TRANSFER_TRANSITIONS: Partial<
   seated: ["called"],
   waiting: ["called"],
 };
+
+const isEditable = ({ status }: AdminWaitlistTicket) =>
+  status === "waiting" || status === "called";
 
 const TitleStack = styled(Stack)(({ theme }) => ({
   alignItems: "center",
@@ -137,9 +152,12 @@ const AdminWaitlist = ({
 
   const waitlistUrl = `/api/organizations/${organizationSlug}/waitlist`;
 
+  const { isConnected } = useSocketConnection(menuSocket);
+
   const { data: waitlist = initialWaitlist, mutate } =
     useSWR<AdminWaitlistResponse>(`${waitlistUrl}/tickets`, {
       fallbackData: initialWaitlist,
+      refreshInterval: isConnected ? 0 : POLL_INTERVAL_MS,
     });
 
   const showError = (error: unknown) => {
@@ -200,6 +218,9 @@ const AdminWaitlist = ({
 
   const handleEditDialog = async (ticket: AdminWaitlistTicket) => {
     const latest = (await mutate()) || waitlist;
+    const current = latest.tickets.find(({ id }) => id === ticket.id);
+
+    if (!current || !isEditable(current)) return;
 
     setDialog({
       content: (
@@ -207,7 +228,7 @@ const AdminWaitlist = ({
           maxPartySize={getMaxPartySize(latest)}
           mutate={() => mutate()}
           organizationSlug={organizationSlug}
-          ticket={ticket}
+          ticket={current}
         />
       ),
       formId: WAITLIST_TICKET_FORM_ID,
@@ -218,7 +239,7 @@ const AdminWaitlist = ({
 
   const handleBatchTransition = async (
     ids: string[],
-    status: "called" | "seated" | "waiting",
+    status: TransferStatus,
   ) => {
     const tickets = waitlist.tickets.filter(({ id }) => ids.includes(id));
     const results = await Promise.allSettled(
@@ -252,7 +273,7 @@ const AdminWaitlist = ({
 
   const confirmBatchTransition = (
     ids: string[],
-    status: "called" | "seated" | "waiting",
+    status: TransferStatus,
     title: React.ReactNode,
   ) =>
     new Promise<boolean>((resolve) => {
@@ -287,7 +308,7 @@ const AdminWaitlist = ({
 
   const toTransferAction = (
     direction: "advance" | "revert",
-    status: "called" | "seated" | "waiting",
+    status: TransferStatus,
   ): SelectAllTransferListAction => {
     const key = `actions.transfer.${direction}` as const;
     const statusLabel = tWaitlist(`status.${status}`);
@@ -449,7 +470,7 @@ const AdminWaitlist = ({
     const statuses = ticket.availableTransitions.filter(
       (status) => !TRANSFER_TRANSITIONS[ticket.status]?.includes(status),
     );
-    const editable = ticket.status === "waiting" || ticket.status === "called";
+    const editable = isEditable(ticket);
 
     if (!editable && !statuses.length) return null;
 
@@ -556,6 +577,10 @@ const AdminWaitlist = ({
 
   return (
     <>
+      <SpecialHoursAffectedAlert
+        onProcessed={() => mutate()}
+        organizationSlug={organizationSlug}
+      />
       <SelectAllTransferList
         columns={columns}
         transferActions={[

@@ -98,12 +98,12 @@
       "confirm": "確定要作廢發票 <bold>{invoiceNumber}</bold> 嗎？作廢無法復原；系統會立即以下方的買受人資訊重新開立一張。已開過折讓或已跨稅期的發票無法作廢。",
       "customerIdentifier": {
         "helperText": "留空則沿用原發票的買受人資訊",
-        "invalid": "統一編號需為 8 位數字",
         "label": "更正統一編號"
       },
       "customerName": {
         "helperText": "留空則沿用原發票的抬頭",
-        "label": "更正買受人抬頭"
+        "label": "更正買受人抬頭",
+        "requiresIdentifier": "須同時填寫統一編號才會生效；個人或捐贈發票一律使用顧客本人姓名"
       },
       "reason": {
         "label": "作廢原因",
@@ -164,6 +164,7 @@
       }
     },
     "items": {
+      "participant": "點餐人：{nickname}",
       "title": "訂單明細"
     },
     "notifications": {
@@ -204,6 +205,7 @@
         "longWait": "等候過久",
         "customerMistake": "顧客點錯",
         "customerCancelled": "顧客取消",
+        "storeClosed": "門市停業",
         "other": "其他"
       },
       "scope": {
@@ -221,6 +223,12 @@
     "total": "總計",
     "transaction": {
       "title": "交易資訊"
+    },
+    "voidedInvoices": {
+      "operator": "作廢人員",
+      "reason": "作廢原因",
+      "title": "作廢發票紀錄",
+      "voidedAt": "作廢時間"
     }
   },
   "invoiceStatus": "發票狀態",
@@ -231,6 +239,21 @@
     "voided": "已作廢"
   },
   "invoiceType": "發票類型",
+  "kitchen": {
+    "disconnected": "即時連線中斷，改為每 {seconds} 秒重新整理…",
+    "empty": "目前沒有製作中的訂單",
+    "refunded": "已退款",
+    "serve": "出餐",
+    "sound": {
+      "hint": "點「開始」後，新訂單進來時會播放提示音",
+      "start": "開始"
+    },
+    "station": {
+      "all": "全部工作站",
+      "label": "工作站"
+    },
+    "title": "廚房出單"
+  },
   "label": "訂單",
   "list": {
     "label": "訂單列表"
@@ -250,6 +273,14 @@
   "paymentDate": "付款時間",
   "paymentMethod": "付款方式",
   "pickupTime": "取餐時間",
+  "prepEstimate": {
+    "basis": {
+      "leadTime": "依品項備餐時間估算",
+      "observed": "依近 30 分鐘的實際出餐速度估算"
+    },
+    "label": "目前出餐約需 {minutes} 分鐘",
+    "tooltip": "{basis}，計入估算的製作中訂單 {count} 張"
+  },
   "printJobError": {
     "DeviceNotFound": "找不到印表機",
     "ECPAY_REJECTED": "綠界拒絕提供這張發票的資料，會自動重試；若一直失敗，可取消列印並向綠界查證",

@@ -98,12 +98,12 @@
       "confirm": "세금계산서 <bold>{invoiceNumber}</bold>를 취소하시겠습니까? 취소는 되돌릴 수 없습니다. 아래 공급받는자 정보로 즉시 다시 발행됩니다. 이미 에누리를 발행했거나 신고 기간이 지난 경우에는 취소할 수 없습니다.",
       "customerIdentifier": {
         "helperText": "비워 두면 취소된 세금계산서의 공급받는자 정보를 그대로 사용합니다",
-        "invalid": "사업자번호는 8자리 숫자여야 합니다",
         "label": "사업자번호 정정"
       },
       "customerName": {
         "helperText": "비워 두면 취소된 세금계산서의 상호를 그대로 사용합니다",
-        "label": "공급받는자 상호 정정"
+        "label": "공급받는자 상호 정정",
+        "requiresIdentifier": "사업자번호와 함께 입력한 경우에만 반영됩니다. 개인 또는 기부 세금계산서는 항상 고객 본인 이름을 사용합니다"
       },
       "reason": {
         "label": "취소 사유",
@@ -164,6 +164,7 @@
       }
     },
     "items": {
+      "participant": "주문자: {nickname}",
       "title": "주문 내역"
     },
     "notifications": {
@@ -204,6 +205,7 @@
         "longWait": "대기 시간 초과",
         "customerMistake": "고객 주문 실수",
         "customerCancelled": "고객 취소",
+        "storeClosed": "매장 폐업",
         "other": "기타"
       },
       "scope": {
@@ -221,6 +223,12 @@
     "total": "합계",
     "transaction": {
       "title": "거래 정보"
+    },
+    "voidedInvoices": {
+      "operator": "취소 처리자",
+      "reason": "취소 사유",
+      "title": "취소된 세금계산서",
+      "voidedAt": "취소 일시"
     }
   },
   "invoiceStatus": "영수증 상태",
@@ -231,6 +239,21 @@
     "voided": "취소됨"
   },
   "invoiceType": "영수증 유형",
+  "kitchen": {
+    "disconnected": "실시간 연결이 끊겨 {seconds}초마다 새로고침합니다…",
+    "empty": "조리 중인 주문이 없습니다",
+    "refunded": "환불됨",
+    "serve": "제공",
+    "sound": {
+      "hint": "「시작」을 누르면 새 주문이 들어올 때 알림음이 울립니다",
+      "start": "시작"
+    },
+    "station": {
+      "all": "전체 스테이션",
+      "label": "스테이션"
+    },
+    "title": "주방"
+  },
   "label": "주문",
   "list": {
     "label": "주문 목록"
@@ -250,6 +273,14 @@
   "paymentDate": "결제 일시",
   "paymentMethod": "결제 수단",
   "pickupTime": "픽업 시간",
+  "prepEstimate": {
+    "basis": {
+      "leadTime": "메뉴 준비 시간 기준 추정",
+      "observed": "최근 30분 실제 제공 속도 기준 추정"
+    },
+    "label": "현재 준비 시간 약 {minutes}분",
+    "tooltip": "{basis} · 추정에 포함된 준비 중 주문 {count}건"
+  },
   "printJobError": {
     "DeviceNotFound": "프린터를 찾을 수 없습니다",
     "ECPAY_REJECTED": "ECPay가 이 세금계산서 데이터 제공을 거부했습니다. 자동으로 다시 시도하며, 계속 실패하면 인쇄를 취소하고 ECPay에서 확인해 주세요",

@@ -16,7 +16,7 @@ import { useRowSelection } from "@/hooks/useRowSelection";
 
 import { authClient } from "@/lib/auth-client";
 
-import { Cancel, Delete } from "@mui/icons-material";
+import { Cancel, Delete, ForwardToInbox } from "@mui/icons-material";
 import {
   Button,
   Chip,
@@ -34,9 +34,16 @@ import { useDialogStore } from "@/providers/dialog-store-provider";
 
 import type { ActiveOrganization, Invitation } from "@/types/organizations";
 
-import { getErrorMessage } from "@/utils/errors";
+import { isActiveSession } from "@/utils/auth";
+import { getErrorMessage, toFetchError } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
 import { sortByCreatedAtDesc } from "@/utils/organizations";
+
+const ExpiresAtStack = styled(Stack)(({ theme }) => ({
+  height: "100%",
+  alignItems: "center",
+  gap: theme.spacing(1),
+}));
 
 const ToolbarStack = styled(Stack)(({ theme }) => ({
   flexWrap: "wrap",
@@ -51,19 +58,19 @@ const ROLE_COLOR_MAP: Record<string, "error" | "warning" | "default"> = {
 };
 
 interface OrganizationsSlugInvitationsProps {
-  activeOrganization?: ActiveOrganization;
-  canCancelInvitation?: boolean;
-  loading?: boolean;
+  activeOrganization: ActiveOrganization;
+  canCancelInvitation: boolean;
+  canCreateInvitation: boolean;
 }
 
 const OrganizationsSlugInvitations = ({
   activeOrganization,
-  canCancelInvitation = false,
-  loading = false,
+  canCancelInvitation,
+  canCreateInvitation,
 }: OrganizationsSlugInvitationsProps) => {
-  const organizationId = activeOrganization?.id ?? "";
-  const initialInvitations = activeOrganization?.invitations ?? [];
-  const initialTeams = activeOrganization?.teams ?? [];
+  const organizationId = activeOrganization.id;
+  const initialInvitations = activeOrganization.invitations;
+  const initialTeams = activeOrganization.teams;
 
   const [isSelectMode, setIsSelectMode] = useState(false);
 
@@ -89,14 +96,14 @@ const OrganizationsSlugInvitations = ({
     mutate,
     isValidating,
   } = useSWR(
-    !loading && ["organization-invitations", slug],
+    ["organization-invitations", slug],
     async () => {
       const { data, error } = await authClient.organization.getFullOrganization(
         {
           query: { organizationSlug: decodeURIComponent(slug) },
         },
       );
-      if (error) throw error;
+      if (error) throw toFetchError(error);
 
       const pendingInvitations = sortByCreatedAtDesc(
         data.invitations.filter(
@@ -107,7 +114,8 @@ const OrganizationsSlugInvitations = ({
       return {
         rows: pendingInvitations,
         teams: data.teams,
-        pendingInvitationCount: pendingInvitations.length,
+        pendingInvitationCount:
+          pendingInvitations.filter(isActiveSession).length,
       };
     },
     {
@@ -115,11 +123,6 @@ const OrganizationsSlugInvitations = ({
         rows: initialInvitations,
         teams: initialTeams,
         pendingInvitationCount: 0,
-      },
-      onError: ({ message }) => {
-        enqueueSnackbar(message, {
-          variant: "error",
-        });
       },
       onSuccess: ({ pendingInvitationCount }) => {
         setCount(countKeys.pendingInvitations, pendingInvitationCount);
@@ -175,23 +178,54 @@ const OrganizationsSlugInvitations = ({
     [mutate, setDialog, tInvitations],
   );
 
+  const handleReinvite = useCallback(
+    ({ email, id: invitationId, role, teamId }: Invitation) => {
+      setDialog({
+        content: (
+          <DialogContentText>
+            {tInvitations.rich("actions.reinvite.confirm", {
+              bold: (chunks) => <strong>{chunks}</strong>,
+              email,
+            })}
+          </DialogContentText>
+        ),
+        onConfirm: async () => {
+          const { error: inviteError } =
+            await authClient.organization.inviteMember({
+              email,
+              organizationId,
+              role,
+              teamId: teamId || undefined,
+            });
+
+          if (inviteError) {
+            enqueueSnackbar(inviteError.message, { variant: "error" });
+
+            return;
+          }
+
+          const { error: cancelError } =
+            await authClient.organization.cancelInvitation({ invitationId });
+
+          enqueueSnackbar(
+            cancelError?.message ??
+              tInvitations("actions.reinvite.success", { email }),
+            { variant: cancelError ? "error" : "success" },
+          );
+
+          mutate();
+        },
+        open: true,
+        title: tInvitations("actions.reinvite.title"),
+      });
+    },
+    [mutate, organizationId, setDialog, tInvitations],
+  );
+
   const handleEnterInvitationBatchCancelMode = useCallback(() => {
-    setDialog({
-      content: (
-        <DialogContentText>
-          {tInvitations.rich("actions.batchCancelInvitation.confirm", {
-            bold: (chunks) => <strong>{chunks}</strong>,
-          })}
-        </DialogContentText>
-      ),
-      onConfirm: async () => {
-        setIsSelectMode(true);
-        setTimeout(() => apiRef.current?.autosizeColumns(autosizeOptions), 0);
-      },
-      open: true,
-      title: tInvitations("actions.batchCancelInvitation.title"),
-    });
-  }, [apiRef, setDialog, tInvitations]);
+    setIsSelectMode(true);
+    setTimeout(() => apiRef.current?.autosizeColumns(autosizeOptions), 0);
+  }, [apiRef]);
 
   const handleSubmitInvitationBatchCancel = useCallback(() => {
     const count = selectedRows.length;
@@ -250,24 +284,11 @@ const OrganizationsSlugInvitations = ({
   ]);
 
   const handleCancelInvitationBatchCancel = useCallback(() => {
-    setDialog({
-      content: (
-        <DialogContentText>
-          {tInvitations.rich("actions.batchCancelInvitation.cancel.confirm", {
-            bold: (chunks) => <strong>{chunks}</strong>,
-          })}
-        </DialogContentText>
-      ),
-      onConfirm: async () => {
-        setIsSelectMode(false);
-        clearRowSelection();
+    setIsSelectMode(false);
+    clearRowSelection();
 
-        setTimeout(() => apiRef.current?.autosizeColumns(autosizeOptions), 0);
-      },
-      open: true,
-      title: tInvitations("actions.batchCancelInvitation.cancel.label"),
-    });
-  }, [apiRef, clearRowSelection, setDialog, tInvitations]);
+    setTimeout(() => apiRef.current?.autosizeColumns(autosizeOptions), 0);
+  }, [apiRef, clearRowSelection]);
 
   const columns = useMemo<GridColDef[]>(
     () => [
@@ -280,18 +301,36 @@ const OrganizationsSlugInvitations = ({
               filterable: false,
               headerName: tInvitations("actions.label"),
               renderCell: ({ row }: GridRenderCellParams<Invitation>) => (
-                <Tooltip title={tInvitations("actions.cancelInvitation.title")}>
-                  <IconButton
-                    color="error"
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      handleCancelInvitation(row);
-                    }}
-                    size="small"
+                <>
+                  {canCreateInvitation && !isActiveSession(row) && (
+                    <Tooltip title={tInvitations("actions.reinvite.title")}>
+                      <IconButton
+                        color="primary"
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          handleReinvite(row);
+                        }}
+                        size="small"
+                      >
+                        <ForwardToInbox fontSize="small" />
+                      </IconButton>
+                    </Tooltip>
+                  )}
+                  <Tooltip
+                    title={tInvitations("actions.cancelInvitation.title")}
                   >
-                    <Delete fontSize="small" />
-                  </IconButton>
-                </Tooltip>
+                    <IconButton
+                      color="error"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        handleCancelInvitation(row);
+                      }}
+                      size="small"
+                    >
+                      <Delete fontSize="small" />
+                    </IconButton>
+                  </Tooltip>
+                </>
               ),
               resizable: false,
               sortable: false,
@@ -337,14 +376,31 @@ const OrganizationsSlugInvitations = ({
       {
         field: "expiresAt",
         headerName: tInvitations("expiresAt"),
+        renderCell: ({
+          formattedValue,
+          row,
+        }: GridRenderCellParams<Invitation>) => (
+          <ExpiresAtStack direction="row">
+            {formattedValue}
+            {!isActiveSession(row) && (
+              <Chip
+                label={tInvitations("expired")}
+                size="small"
+                variant="outlined"
+              />
+            )}
+          </ExpiresAtStack>
+        ),
         valueFormatter: (value: Date | string) =>
           format.dateTime(new Date(value), "short"),
       },
     ],
     [
       canCancelInvitation,
+      canCreateInvitation,
       format,
       handleCancelInvitation,
+      handleReinvite,
       isSelectMode,
       tCommon,
       teams,
@@ -400,7 +456,7 @@ const OrganizationsSlugInvitations = ({
         {...rowSelectionProps}
         apiRef={apiRef}
         columns={columns}
-        loading={loading || isValidating}
+        loading={isValidating}
         onPaginationModelChange={() =>
           apiRef.current?.autosizeColumns(autosizeOptions)
         }

@@ -14,6 +14,11 @@ import DataGrid from "@/components/DataGrid";
 import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
 import { countKeys, ROLE_RANK } from "@/constants/organizations";
 
+import {
+  useDefaultOrganizationSlug,
+  useOrganizations,
+  usePlatformAdminMemberIds,
+} from "@/hooks/organizations";
 import { useRowSelection } from "@/hooks/useRowSelection";
 import { useSession } from "@/hooks/useSession";
 
@@ -27,6 +32,7 @@ import {
   ExitToApp,
   GroupAdd,
   PersonRemove,
+  VerifiedUser,
 } from "@mui/icons-material";
 import {
   Avatar,
@@ -39,6 +45,7 @@ import {
   ListItemText,
   Stack,
   styled,
+  Switch,
   Tooltip,
 } from "@mui/material";
 import type { GridColDef, GridRenderCellParams } from "@mui/x-data-grid";
@@ -54,9 +61,13 @@ import type {
   Member,
 } from "@/types/organizations";
 
-import { getErrorMessage } from "@/utils/errors";
+import { isActiveSession } from "@/utils/auth";
+import { getErrorMessage, toFetchError } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
-import { sortByCreatedAtDesc } from "@/utils/organizations";
+import {
+  getMemberPermissions,
+  sortByCreatedAtDesc,
+} from "@/utils/organizations";
 
 const ConfirmStack = styled(Stack)(({ theme }) => ({
   gap: theme.spacing(1),
@@ -72,6 +83,12 @@ const StyledIconButton = styled(IconButton, {
   shouldForwardProp: (prop) => prop !== "visible",
 })<{ visible: boolean }>(({ visible }) => ({
   visibility: visible ? "visible" : "hidden",
+}));
+
+const RoleStack = styled(Stack)(({ theme }) => ({
+  height: "100%",
+  alignItems: "center",
+  gap: theme.spacing(0.5),
 }));
 
 const AvatarStack = styled(Stack)({
@@ -107,33 +124,35 @@ const ROLE_COLOR_MAP: Record<string, "error" | "warning" | "default"> = {
 };
 
 interface OrganizationsSlugMembersProps {
-  activeOrganization?: ActiveOrganization;
-  canCreateInvitation?: boolean;
-  canDeleteMember?: boolean;
-  canLeaveOrganizations?: boolean;
-  canRemoveMembers?: boolean;
-  canUpdateMember?: boolean;
-  canUpdateMemberRoles?: boolean;
-  currentUserId?: string;
-  currentUserRole?: string;
-  loading?: boolean;
+  activeOrganization: ActiveOrganization;
+  canCreateInvitation: boolean;
+  canDeleteMember: boolean;
+  canLeaveOrganizations: boolean;
+  canRemoveMembers: boolean;
+  canUpdateMember: boolean;
+  canUpdateMemberRoles: boolean;
+  currentUserId: string;
+  currentUserRole: string;
+  initialPlatformAdminMemberIds: Member["id"][];
+  isPlatformAdmin: boolean;
 }
 
 const OrganizationsSlugMembers = ({
   activeOrganization,
-  canCreateInvitation = false,
-  canDeleteMember = false,
-  canLeaveOrganizations = false,
-  canRemoveMembers = false,
-  canUpdateMember = false,
-  canUpdateMemberRoles = false,
-  currentUserId = "",
-  currentUserRole = "",
-  loading = false,
+  canCreateInvitation,
+  canDeleteMember,
+  canLeaveOrganizations,
+  canRemoveMembers,
+  canUpdateMember,
+  canUpdateMemberRoles,
+  currentUserId,
+  currentUserRole,
+  initialPlatformAdminMemberIds,
+  isPlatformAdmin,
 }: OrganizationsSlugMembersProps) => {
-  const organizationId = activeOrganization?.id ?? "";
-  const initialMembers = activeOrganization?.members ?? [];
-  const initialTeams = activeOrganization?.teams ?? [];
+  const organizationId = activeOrganization.id;
+  const initialMembers = activeOrganization.members;
+  const initialTeams = activeOrganization.teams;
 
   const [isSelectMode, setIsSelectMode] = useState(false);
 
@@ -150,6 +169,10 @@ const OrganizationsSlugMembers = ({
 
   const router = useRouter();
 
+  const { mutate: mutateOrganizations } = useOrganizations();
+  const { mutate: mutateDefaultOrganizationSlug } =
+    useDefaultOrganizationSlug();
+
   const tMembers = useTranslations("organizations.members");
   const tOrganizations = useTranslations("organizations");
 
@@ -161,20 +184,21 @@ const OrganizationsSlugMembers = ({
     mutate,
     isValidating,
   } = useSWR(
-    !loading && ["organization-members", slug],
+    ["organization-members", slug],
     async () => {
       const { data, error } = await authClient.organization.getFullOrganization(
         {
           query: { organizationSlug: decodeURIComponent(slug) },
         },
       );
-      if (error) throw error;
+      if (error) throw toFetchError(error);
 
       return {
         rows: sortByCreatedAtDesc(data.members),
         teams: data.teams,
         pendingInvitationCount: data.invitations.filter(
-          ({ status }: Invitation) => status === "pending",
+          (invitation: Invitation) =>
+            invitation.status === "pending" && isActiveSession(invitation),
         ).length,
       };
     },
@@ -183,11 +207,6 @@ const OrganizationsSlugMembers = ({
         rows: initialMembers,
         teams: initialTeams,
         pendingInvitationCount: 0,
-      },
-      onError: ({ message }) => {
-        enqueueSnackbar(message, {
-          variant: "error",
-        });
       },
       onSuccess: ({ pendingInvitationCount }) => {
         setCount(countKeys.pendingInvitations, pendingInvitationCount);
@@ -198,36 +217,48 @@ const OrganizationsSlugMembers = ({
     },
   );
 
-  const ownerCount = useMemo(
-    () => rows.filter(({ role }) => role === "owner").length,
-    [rows],
-  );
+  const platformAdminMemberIds = usePlatformAdminMemberIds(organizationId, {
+    enabled: true,
+    fallbackData: initialPlatformAdminMemberIds,
+  });
 
-  const getMemberPermissions = useCallback(
-    ({ role, userId }: Pick<Member, "role" | "userId">) => {
-      const isOnlyOwner = role === "owner" && ownerCount === 1;
-      const isHigherRoleRank = ROLE_RANK[currentUserRole] >= ROLE_RANK[role];
-      const isCurrentUser = userId === currentUserId;
-
-      return {
-        canUpdateMemberRole:
-          canUpdateMember && !isOnlyOwner && isHigherRoleRank,
-        canRemoveMember: canDeleteMember && !isCurrentUser && !isOnlyOwner,
-        canLeaveOrganization: isCurrentUser && !isOnlyOwner,
-      };
-    },
+  const permissionsOf = useCallback(
+    (member: Member) =>
+      getMemberPermissions(member, {
+        canDeleteMember,
+        canUpdateMember,
+        currentUserId,
+        currentUserRole,
+        members: rows,
+        platformAdminMemberIds: isPlatformAdmin ? [] : platformAdminMemberIds,
+      }),
     [
       canDeleteMember,
       canUpdateMember,
       currentUserId,
       currentUserRole,
-      ownerCount,
+      isPlatformAdmin,
+      platformAdminMemberIds,
+      rows,
     ],
   );
 
+  const canConfirmOwners =
+    (isPlatformAdmin ||
+      rows.some(
+        ({ joinedAsPlatformAdmin, role, userId }) =>
+          userId === currentUserId &&
+          role === "owner" &&
+          !joinedAsPlatformAdmin,
+      )) &&
+    rows.some(
+      ({ joinedAsPlatformAdmin, role }) =>
+        role === "owner" && joinedAsPlatformAdmin,
+    );
+
   const isMemberSelectable = useCallback(
-    (member: Member) => getMemberPermissions(member).canRemoveMember,
-    [getMemberPermissions],
+    (member: Member) => permissionsOf(member).canRemoveMember,
+    [permissionsOf],
   );
 
   const {
@@ -245,6 +276,7 @@ const OrganizationsSlugMembers = ({
     setDialog({
       content: (
         <InviteMemberDialog
+          currentUserRole={currentUserRole}
           mutate={mutate}
           organizationId={organizationId}
           teams={teams}
@@ -261,6 +293,7 @@ const OrganizationsSlugMembers = ({
       setDialog({
         content: (
           <UpdateMemberRoleDialog
+            currentUserRole={currentUserRole}
             member={member}
             mutate={mutate}
             organizationId={organizationId}
@@ -271,7 +304,7 @@ const OrganizationsSlugMembers = ({
         title: tMembers("actions.updateMemberRole.title"),
       });
     },
-    [mutate, organizationId, setDialog, tMembers],
+    [currentUserRole, mutate, organizationId, setDialog, tMembers],
   );
 
   const handleRemoveMember = useCallback(
@@ -305,6 +338,41 @@ const OrganizationsSlugMembers = ({
         },
         open: true,
         title: tMembers("actions.removeMember.title"),
+      });
+    },
+    [mutate, organizationId, setDialog, tMembers],
+  );
+
+  const handleConfirmOwner = useCallback(
+    ({ id: memberId, user: { email } }: Member) => {
+      setDialog({
+        content: (
+          <DialogContentText>
+            {tMembers.rich("actions.confirmOwner.confirm", {
+              bold: (chunks) => <strong>{chunks}</strong>,
+              email,
+            })}
+          </DialogContentText>
+        ),
+        onConfirm: async () => {
+          try {
+            await fetcher(
+              `/api/organizations/${organizationId}/members/${memberId}/confirm-owner`,
+              { method: "POST" },
+            );
+
+            enqueueSnackbar(
+              tMembers("actions.confirmOwner.success", { email }),
+              { variant: "success" },
+            );
+          } catch (error) {
+            enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+          } finally {
+            await mutate();
+          }
+        },
+        open: true,
+        title: tMembers("actions.confirmOwner.title"),
       });
     },
     [mutate, organizationId, setDialog, tMembers],
@@ -389,7 +457,7 @@ const OrganizationsSlugMembers = ({
         <DialogContentText>
           {tOrganizations.rich("actions.leaveOrganization.confirm", {
             bold: (chunks) => <strong>{chunks}</strong>,
-            name: slug,
+            name: activeOrganization.name,
           })}
         </DialogContentText>
       ),
@@ -427,6 +495,11 @@ const OrganizationsSlugMembers = ({
                 return;
               }
 
+              await Promise.all([
+                mutateOrganizations(),
+                mutateDefaultOrganizationSlug(),
+              ]);
+
               router.replace("/organizations");
             },
           },
@@ -436,18 +509,70 @@ const OrganizationsSlugMembers = ({
       title: tOrganizations("actions.leaveOrganization.title"),
     });
   }, [
+    activeOrganization.name,
+    mutateDefaultOrganizationSlug,
+    mutateOrganizations,
     organizationId,
     router,
     session,
     setDialog,
     setSession,
-    slug,
     tOrganizations,
   ]);
 
+  const handleUpdateShowcase = useCallback(
+    ({ id, showcase, user: { email }, userId }: Member) => {
+      const isCurrentUser = userId === currentUserId;
+      const confirmKey = showcase
+        ? isCurrentUser
+          ? "showcase.turnOff.confirmSelf"
+          : "showcase.turnOff.confirmOther"
+        : "showcase.turnOn.confirm";
+
+      setDialog({
+        content: (
+          <DialogContentText>
+            {tMembers.rich(confirmKey, {
+              bold: (chunks) => <strong>{chunks}</strong>,
+              email,
+            })}
+          </DialogContentText>
+        ),
+        onConfirm: async () => {
+          try {
+            await fetcher(`/api/organizations/${slug}/members/${id}/showcase`, {
+              body: JSON.stringify({ showcase: !showcase }),
+              headers: { "Content-Type": "application/json" },
+              method: "PATCH",
+            });
+
+            enqueueSnackbar(
+              tMembers(showcase ? "showcase.turnedOff" : "showcase.turnedOn", {
+                email,
+              }),
+              { variant: "success" },
+            );
+          } catch (error) {
+            enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+          } finally {
+            await mutate();
+          }
+        },
+        open: true,
+        title: tMembers(
+          showcase ? "showcase.turnOff.title" : "showcase.turnOn.title",
+        ),
+      });
+    },
+    [currentUserId, mutate, setDialog, slug, tMembers],
+  );
+
   const columns = useMemo<GridColDef[]>(
     () => [
-      ...((canUpdateMemberRoles || canRemoveMembers || canLeaveOrganizations) &&
+      ...((canUpdateMemberRoles ||
+        canRemoveMembers ||
+        canLeaveOrganizations ||
+        canConfirmOwners) &&
       !isSelectMode
         ? [
             {
@@ -461,7 +586,7 @@ const OrganizationsSlugMembers = ({
                   canUpdateMemberRole,
                   canRemoveMember,
                   canLeaveOrganization,
-                } = getMemberPermissions(row);
+                } = permissionsOf(row);
 
                 return (
                   <ActionsStack direction="row">
@@ -493,6 +618,22 @@ const OrganizationsSlugMembers = ({
                           visible={canRemoveMember}
                         >
                           <PersonRemove fontSize="small" />
+                        </StyledIconButton>
+                      </Tooltip>
+                    )}
+                    {canConfirmOwners && (
+                      <Tooltip title={tMembers("actions.confirmOwner.title")}>
+                        <StyledIconButton
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            handleConfirmOwner(row);
+                          }}
+                          size="small"
+                          visible={
+                            row.role === "owner" && !!row.joinedAsPlatformAdmin
+                          }
+                        >
+                          <VerifiedUser fontSize="small" />
                         </StyledIconButton>
                       </Tooltip>
                     )}
@@ -553,15 +694,61 @@ const OrganizationsSlugMembers = ({
       {
         field: "role",
         headerName: tMembers("role.label"),
-        renderCell: ({ row: { role } }: GridRenderCellParams<Member>) => (
-          <Chip
-            color={ROLE_COLOR_MAP[role]}
-            label={tMembers(`role.${role}`)}
-            size="small"
-            variant="outlined"
-          />
-        ),
+        renderCell: ({
+          row: { id, joinedAsPlatformAdmin, role },
+        }: GridRenderCellParams<Member>) => {
+          const isPlatformAdminOwner =
+            role === "owner" && joinedAsPlatformAdmin;
+
+          return (
+            <RoleStack direction="row">
+              <Chip
+                color={ROLE_COLOR_MAP[role]}
+                label={tMembers(
+                  isPlatformAdminOwner ? "role.platformAdmin" : `role.${role}`,
+                )}
+                size="small"
+                variant="outlined"
+              />
+              {!isPlatformAdminOwner && platformAdminMemberIds.includes(id) && (
+                <Chip
+                  label={tMembers("role.platformAdmin")}
+                  size="small"
+                  variant="outlined"
+                />
+              )}
+            </RoleStack>
+          );
+        },
         sortComparator: (a, b) => ROLE_RANK[a] - ROLE_RANK[b],
+      },
+      {
+        field: "showcase",
+        headerName: tMembers("showcase.label"),
+        type: "boolean",
+        renderCell: ({ row }: GridRenderCellParams<Member>) => {
+          const { canTurnOffShowcase, canTurnOnShowcase } = permissionsOf(row);
+          const canToggle = row.showcase
+            ? canTurnOffShowcase
+            : canTurnOnShowcase;
+
+          return (
+            <Tooltip
+              title={
+                !canToggle && !row.showcase && tMembers("showcase.selfOnly")
+              }
+            >
+              <span>
+                <Switch
+                  checked={row.showcase}
+                  disabled={isSelectMode || !canToggle}
+                  onChange={() => handleUpdateShowcase(row)}
+                  size="small"
+                />
+              </span>
+            </Tooltip>
+          );
+        },
       },
       {
         field: "createdAt",
@@ -571,15 +758,19 @@ const OrganizationsSlugMembers = ({
       },
     ],
     [
+      canConfirmOwners,
       canLeaveOrganizations,
       canRemoveMembers,
       canUpdateMemberRoles,
       format,
-      getMemberPermissions,
+      permissionsOf,
+      handleConfirmOwner,
       handleLeaveOrganization,
       handleRemoveMember,
       handleUpdateMemberRole,
+      handleUpdateShowcase,
       isSelectMode,
+      platformAdminMemberIds,
       tMembers,
       tOrganizations,
     ],
@@ -645,7 +836,7 @@ const OrganizationsSlugMembers = ({
         {...rowSelectionProps}
         apiRef={apiRef}
         columns={columns}
-        loading={loading || isValidating}
+        loading={isValidating}
         onPaginationModelChange={() =>
           apiRef.current?.autosizeColumns(autosizeOptions)
         }

@@ -7,10 +7,7 @@ import { type BaseSyntheticEvent } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { NumericFormat } from "react-number-format";
 
-import {
-  type UpdateMenuItemForm,
-  useUpdateMenuItemFormSchema,
-} from "./definitions";
+import { type MenuItemForm, useMenuItemFormSchema } from "../definitions";
 
 import CheckboxesGroup from "@/components/CheckboxesGroup";
 import OrderTicketPrinterField from "@/app/[locale]/(app)/(dashboard)/menus/OrderTicketPrinterField";
@@ -22,10 +19,16 @@ import OpeningHoursField from "@/components/OpeningHoursField";
 import UploadAvatars from "@/components/UploadAvatars";
 
 import { SERVING_TEMPERATURE_OF_LEVEL } from "@/constants/menus";
+import {
+  getPickupMaxLeadMinutes,
+  PICKUP_MAX_ADVANCE_DAYS,
+} from "@/constants/pickup";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import { useUploadAvatarSrc } from "@/hooks/useUploadAvatarSrc";
+
+import { apiClient } from "@/lib/api-client";
 
 import { Chip, Divider, Grid, MenuItem, TextField } from "@mui/material";
 import { styled } from "@mui/material/styles";
@@ -49,13 +52,16 @@ import type {
 } from "@/types/menus";
 import type { ApiOrderMode } from "@/types/orderMode";
 
-import { fetcher } from "@/utils/fetcher";
 import { localize } from "@/utils/locale";
+import { storeDateOf } from "@/utils/menus";
 
 const StyledGrid = styled(Grid)({
   width: "100%",
   alignItems: "flex-end",
 });
+
+const toFormDate = (value?: string): string =>
+  value ? (storeDateOf(value) ?? value) : "";
 
 interface UpdateMenuItemDialogProps {
   canWrite: boolean;
@@ -78,16 +84,16 @@ const UpdateMenuItemDialog = ({
   const tOrder = useTranslations("order");
 
   const uploadKey = `update-menu-item-image-${item.id}`;
-  const imageSrc = useUploadAvatarSrc(uploadKey, item.image);
+  const imageSrc = useUploadAvatarSrc(uploadKey, item.imageUrl);
 
-  const updateMenuItemFormSchema = useUpdateMenuItemFormSchema();
+  const updateMenuItemFormSchema = useMenuItemFormSchema();
   const {
     control,
     formState: { errors },
     handleSubmit,
     register,
     setValue,
-  } = useForm<UpdateMenuItemForm>({
+  } = useForm<MenuItemForm>({
     defaultValues: {
       name: item.name,
       description: item.description || {},
@@ -110,14 +116,24 @@ const UpdateMenuItemDialog = ({
               : "",
           unitText: item.offer?.inventoryLevel?.unitText || "",
         },
+        dailyLimit:
+          item.offer?.dailyLimit != null ? String(item.offer.dailyLimit) : "",
+        eligibleQuantity: {
+          maxValue:
+            item.offer?.eligibleQuantity?.maxValue != null
+              ? String(item.offer.eligibleQuantity.maxValue)
+              : "",
+        },
         deliveryLeadTimeMinutes:
           item.offer?.deliveryLeadTimeMinutes != null
             ? String(item.offer.deliveryLeadTimeMinutes)
             : "",
         priceSpecification: {
           price: item.offer?.priceSpecification?.price || "",
-          validFrom: item.offer?.priceSpecification?.validFrom || "",
-          validThrough: item.offer?.priceSpecification?.validThrough || "",
+          validFrom: toFormDate(item.offer?.priceSpecification?.validFrom),
+          validThrough: toFormDate(
+            item.offer?.priceSpecification?.validThrough,
+          ),
         },
       },
     },
@@ -132,6 +148,8 @@ const UpdateMenuItemDialog = ({
     name: "offer.priceSpecification.price",
   });
   const availability = useWatch({ control, name: "offer.availability" });
+  const listingLocked =
+    !canWrite && (!item.offer || item.offer.availability === "Discontinued");
   const availableHours = useWatch({ control, name: "offer.availableHours" });
   const availableModes = useWatch({ control, name: "availableModes" });
   const servingTemperatures = useWatch({
@@ -163,6 +181,11 @@ const UpdateMenuItemDialog = ({
     control,
     name: "offer.inventoryLevel.value",
   });
+  const dailyLimit = useWatch({ control, name: "offer.dailyLimit" });
+  const eligibleQuantityMaxValue = useWatch({
+    control,
+    name: "offer.eligibleQuantity.maxValue",
+  });
   const priceSpecificationValidFrom = useWatch({
     control,
     name: "offer.priceSpecification.validFrom",
@@ -183,22 +206,27 @@ const UpdateMenuItemDialog = ({
     recommendedSweetnessLevel,
     orderTicketPrinterId,
     offer,
-  }: UpdateMenuItemForm) => {
+  }: MenuItemForm) => {
+    if (listingLocked) {
+      closeDialog();
+
+      return;
+    }
+
     try {
       setDialog({ confirmLoading: true });
 
-      if (!canWrite) {
-        await fetcher(`/api/offers/${item.offer?.id}/availability`, {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
+      if (!canWrite && item.offer) {
+        await apiClient.PATCH("/api/offers/{offerId}/availability", {
+          params: { path: { offerId: item.offer.id } },
+          body: {
             availability: offer?.availability,
             inventoryLevel: {
               value: offer?.inventoryLevel?.value
                 ? Number(offer.inventoryLevel.value)
                 : null,
             },
-          }),
+          },
         });
 
         enqueueSnackbar(
@@ -215,13 +243,12 @@ const UpdateMenuItemDialog = ({
         return;
       }
 
-      await fetcher(`/api/menu-items/${item.id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+      await apiClient.PATCH("/api/menu-items/{menuItemId}", {
+        params: { path: { menuItemId: item.id } },
+        body: {
           name,
           description,
-          ...(imageSrc !== (item.image || null) && { image: imageSrc }),
+          ...(imageSrc !== (item.imageUrl || null) && { image: imageSrc }),
           availableModes,
           servingTemperatures,
           recommendedServingTemperatureLevel,
@@ -249,6 +276,10 @@ const UpdateMenuItemDialog = ({
                     }),
                   }
                 : null,
+            dailyLimit: offer?.dailyLimit ? Number(offer.dailyLimit) : null,
+            eligibleQuantity: offer?.eligibleQuantity?.maxValue
+              ? { maxValue: Number(offer.eligibleQuantity.maxValue) }
+              : null,
             priceSpecification: offer?.priceSpecification?.price
               ? {
                   price: offer.priceSpecification.price,
@@ -261,7 +292,7 @@ const UpdateMenuItemDialog = ({
                 }
               : null,
           },
-        }),
+        },
       });
 
       enqueueSnackbar(
@@ -293,7 +324,7 @@ const UpdateMenuItemDialog = ({
         aspectRatio="16/9"
         disabled={!canWrite}
         fullWidth
-        initialSrc={item.image}
+        initialSrc={item.imageUrl}
         shape="square"
         uploadKey={uploadKey}
       />
@@ -543,9 +574,15 @@ const UpdateMenuItemDialog = ({
       />
       <TextField
         {...register("offer.availability")}
+        disabled={listingLocked}
         error={!!errors.offer?.availability}
         fullWidth
-        helperText={errors.offer?.availability?.message}
+        helperText={
+          errors.offer?.availability?.message ||
+          (item.offer?.autoSoldOut && availability === "SoldOut"
+            ? tMenus("availability.autoSoldOutHint")
+            : undefined)
+        }
         label={tMenus("availability.label")}
         required
         select
@@ -566,11 +603,15 @@ const UpdateMenuItemDialog = ({
         <MenuItem disabled value="">
           <em>{tMenus("availability.placeholder")}</em>
         </MenuItem>
-        {itemAvailabilityValues.map((value) => (
-          <MenuItem key={value} value={value}>
-            {tMenus(`availability.options.${value}`)}
-          </MenuItem>
-        ))}
+        {itemAvailabilityValues
+          .filter(
+            (value) => canWrite || value !== "Discontinued" || listingLocked,
+          )
+          .map((value) => (
+            <MenuItem key={value} value={value}>
+              {tMenus(`availability.options.${value}`)}
+            </MenuItem>
+          ))}
       </TextField>
       <CheckboxesGroup
         disabled={!canWrite}
@@ -685,10 +726,11 @@ const UpdateMenuItemDialog = ({
         <Grid size={{ xs: 12, sm: 6 }}>
           <NumberSpinner
             clearable
+            disabled={listingLocked}
             error={!!errors.offer?.inventoryLevel?.value}
             fullWidth
             helperText={errors.offer?.inventoryLevel?.value?.message}
-            label={`${tMenus("items.offers.inventoryLevel.value.label")} ${tCommon("optional")}`}
+            label={`${tMenus(dailyLimit ? "items.offers.inventoryLevel.value.dailyLimitLabel" : "items.offers.inventoryLevel.value.label")} ${tCommon("optional")}`}
             min={0}
             placeholder={tMenus(
               "items.offers.inventoryLevel.value.placeholder",
@@ -715,6 +757,57 @@ const UpdateMenuItemDialog = ({
             {...register("offer.inventoryLevel.unitText")}
           />
         </Grid>
+        <Grid size={{ xs: 12, sm: 6 }}>
+          <NumberSpinner
+            clearable
+            disabled={!canWrite}
+            error={!!errors.offer?.dailyLimit}
+            format={{ maximumFractionDigits: 0 }}
+            fullWidth
+            helperText={
+              errors.offer?.dailyLimit?.message ||
+              tMenus("items.offers.dailyLimit.helperText")
+            }
+            label={`${tMenus("items.offers.dailyLimit.label")} ${tCommon("optional")}`}
+            max={9999}
+            min={1}
+            placeholder={tMenus("items.offers.dailyLimit.placeholder")}
+            smallStep={1}
+            value={dailyLimit ? Number(dailyLimit) : null}
+            onValueChange={(value) =>
+              setValue("offer.dailyLimit", value != null ? String(value) : "")
+            }
+          />
+        </Grid>
+        <Grid size={{ xs: 12, sm: 6 }}>
+          <NumberSpinner
+            clearable
+            disabled={!canWrite}
+            error={!!errors.offer?.eligibleQuantity?.maxValue}
+            format={{ maximumFractionDigits: 0 }}
+            fullWidth
+            helperText={
+              errors.offer?.eligibleQuantity?.maxValue?.message ||
+              tMenus("items.offers.eligibleQuantity.maxValue.helperText")
+            }
+            label={`${tMenus("items.offers.eligibleQuantity.maxValue.label")} ${tCommon("optional")}`}
+            max={9999}
+            min={1}
+            placeholder={tMenus(
+              "items.offers.eligibleQuantity.maxValue.placeholder",
+            )}
+            smallStep={1}
+            value={
+              eligibleQuantityMaxValue ? Number(eligibleQuantityMaxValue) : null
+            }
+            onValueChange={(value) =>
+              setValue(
+                "offer.eligibleQuantity.maxValue",
+                value != null ? String(value) : "",
+              )
+            }
+          />
+        </Grid>
         <Grid size={{ xs: 12 }}>
           <NumberSpinner
             clearable
@@ -724,6 +817,7 @@ const UpdateMenuItemDialog = ({
             fullWidth
             helperText={errors.offer?.deliveryLeadTimeMinutes?.message}
             label={`${tMenus("items.offers.deliveryLeadTimeMinutes.label")}${tCommon("parenthesisOpen")}${tMenus("items.offers.deliveryLeadTimeMinutes.unit")}${tCommon("parenthesisClose")} ${tCommon("optional")}`}
+            max={getPickupMaxLeadMinutes(PICKUP_MAX_ADVANCE_DAYS)}
             min={0}
             placeholder={tMenus(
               "items.offers.deliveryLeadTimeMinutes.placeholder",
