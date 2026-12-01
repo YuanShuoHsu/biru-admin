@@ -48,7 +48,14 @@
 | 蛤蠣           | [黑金文蛤 600g](https://www.hucc-coop.tw/product/content/03030110004)                                                                           | [主婦聯盟](https://www.hucc-coop.tw)                                | 199元   | 600g   | 0.332元/g     |
 | 白酒           | [CANTINE RONCO 料理白酒 250ml](https://www.theeupantry.com/products/cantine-ronco-cooking-wine-250ml)                                           | [The EU Pantry](https://www.theeupantry.com)                        | 120元   | 250ml  | 0.48元/ml     |
 | 乾辣椒片       | [乾燥辣椒片 Red chilli flakes 30g](https://www.theeupantry.com/products/red-chilli-flakes-20g)                                                  | [The EU Pantry](https://www.theeupantry.com)                        | 50元    | 30g    | 1.667元/g     |
+| 薯條           | [Lamb Weston 香酥脆薯條 2,260g（C2800 CrispyCoat 3/8" 直切）](https://www.shop.keeper.com.tw/collections/lamb-weston/products/lw-c2800l)        | [欣伯國際](https://keeper.com.tw/prokeeper/potato/)                 | 382元   | 2260g  | 0.169元/g     |
+| 洋蔥圈         | [Lamb Weston 洋蔥圈 1,000g](https://www.shop.keeper.com.tw/collections/lamb-weston/products/lw-or2)                                             | [欣伯國際](https://keeper.com.tw/prokeeper/potato/)                 | 238元   | 1000g  | 0.238元/g     |
+| 薯餅           | [Lamb Weston 四角薯餅 640g](https://www.shop.keeper.com.tw/collections/lamb-weston/products/lw-x7982s)                                          | [欣伯國際](https://keeper.com.tw/prokeeper/potato/)                 | 136元   | 640g   | 0.213元/g     |
 | 雞腿肉         | [卜蜂 台灣冷凍去骨雞腿肉 2.5公斤 X 6入](https://www.costco.com.tw/p/146146)                                                                     | [Costco](https://www.costco.com.tw)                                 | 3429元  | 15kg   | 0.229元/g     |
+| 起司條         | 欣伯營業用起司條（型錄品項，規格待詢）                                                                                                          | [欣伯國際](https://keeper.com.tw/prokeeper/potato/)                 | 待詢價  | 待定   | 待定          |
+| 鹽酥雞         | 待定，見[鹽酥雞候選](#鹽酥雞候選)                                                                                                               | 待定                                                                | 待定    | 待定   | 待定          |
+| 魷魚圈         | 待定，見[魷魚圈候選](#魷魚圈候選)                                                                                                               | 待定                                                                | 待定    | 待定   | 待定          |
+| 雞塊           | [卜蜂 冷凍經典黑胡椒雞塊 3公斤](https://www.costco.com.tw/p/224917)                                                                             | [Costco](https://www.costco.com.tw)                                 | 待定    | 3kg    | 待定          |
 | 培根           | [富統 冷藏切片培根 2公斤](https://www.costco.com.tw/p/34179)                                                                                    | [Costco](https://www.costco.com.tw)                                 | 475元   | 2kg    | 0.238元/g     |
 | 蝦仁           | [科克蘭 冷凍養殖去殼去尾大生蝦仁 907公克](https://www.costco.com.tw/p/7777001)                                                                  | [Costco](https://www.costco.com.tw)                                 | 515元   | 907g   | 0.568元/g     |
 | 濃縮鮮雞汁     | [康寶濃縮鮮雞汁 1kg](https://hocom.tw/h/ProductDetail?key=8599765828&productId=12135)                                                           | [明光行](https://hocom.tw)                                          | 405元   | 1kg    | 0.405元/g     |
@@ -62,6 +69,25 @@
 | 焙茶奶蓋       | 自製，見 [食譜](recipes.md#焙茶奶蓋)                                                                                                            | 自製                                                                | 118元   | 257g   | 0.459元/g     |
 | 咖啡奶蓋       | 自製，見 [食譜](recipes.md#咖啡奶蓋)                                                                                                            | 自製                                                                | 70元    | 285g   | 0.245元/g     |
 | 希臘優格冰淇淋 | 自製，見 [食譜](recipes.md#希臘優格冰淇淋)                                                                                                      | 自製                                                                | 230元   | 880g   | 0.261元/g     |
+
+## 炸物候選
+
+只列裹好粉、不需解凍直接下鍋的款式。
+
+### 鹽酥雞候選
+
+| 商品                                                                           | 通路                                             | 價格  | 內容量 | 特點                                                        |
+| ------------------------------------------------------------------------------ | ------------------------------------------------ | ----- | ------ | ----------------------------------------------------------- |
+| [超秦肉品 台灣鹹酥雞](https://www.cross-country.com.tw/SalePage/Index/8916258) | [全國食材廣場](https://www.cross-country.com.tw) | 340元 | 1kg    | 國產雞胸肉丁沾地瓜粉預炸，台式口味、微辣；工廠在桃園區      |
+| [大成 經典鹹酥雞](https://www.ihergo.com/store/chinabest1/product/no2348773)   | 待定                                             | 待定  | 500g   | 預炸，胡椒調味                                              |
+| [卜蜂 冷凍無骨香酥雞（800公克 X 3入）](https://www.costco.com.tw/p/125506)     | [Costco](https://www.costco.com.tw)              | 589元 | 2.4kg  | 調味偏淡（胡椒、洋蔥、大蒜），較像美式雞米花；最低訂購 2 組 |
+
+### 魷魚圈候選
+
+| 商品                                                                                                         | 通路         | 價格   | 內容量          | 特點                                      |
+| ------------------------------------------------------------------------------------------------------------ | ------------ | ------ | --------------- | ----------------------------------------- |
+| [晉宗 裹粉魷魚圈](https://www.jinzong.com.tw/jinzong/index.php?action=product_detail&prod_no=P0059200180698) | 晉宗冷凍食品 | 待詢價 | 2kg（約 80 個） | 阿根廷魷魚原肉生鮮裹粉，180°C 炸 5–6 分鐘 |
+| [中二廚 酥炸魷魚圈](https://c2k.com.tw/index.php?product_id=549&route=product%2Fproduct)                     | 中二廚       | 待定   | 750g            | 台灣製；含魚漿，為重組魷魚圈              |
 
 ## 備註
 
