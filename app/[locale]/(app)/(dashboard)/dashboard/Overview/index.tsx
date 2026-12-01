@@ -32,6 +32,7 @@ interface OverviewProps {
   range?: DashboardRange;
   stats?: {
     totalUsers: number | null;
+    subscribedUsers: number | null;
     totalOrganizations: number;
     totalOrders: number;
     ordersTrend: Trend;
@@ -85,6 +86,16 @@ const Overview = ({
             value: stats?.totalUsers ?? 0,
             href: navItem("/admins").to,
             trend: stats?.usersTrend ?? EMPTY_TREND,
+            caption:
+              stats?.totalUsers && stats.subscribedUsers !== null
+                ? tDashboard("stats.subscribedUsers", {
+                    count: format.number(stats.subscribedUsers),
+                    percent: format.number(
+                      stats.subscribedUsers / stats.totalUsers,
+                      { style: "percent" },
+                    ),
+                  })
+                : undefined,
           },
         ]
       : []),
@@ -112,7 +123,7 @@ const Overview = ({
   return (
     <>
       <Grid container spacing={2}>
-        {statCards.map(({ label, value, href, trend }, index) => {
+        {statCards.map(({ label, value, href, trend, caption }, index) => {
           const { chipColor, trendColor } = getTrendColors(trend.percent);
 
           return (
@@ -124,16 +135,23 @@ const Overview = ({
                 period={periodLabel}
                 title={label}
                 value={
-                  <StatValueStack direction="row">
-                    <Typography component="p" variant="h4">
-                      {format.number(value)}
-                    </Typography>
-                    <Chip
-                      color={chipColor}
-                      label={`${trend.percent > 0 ? "+" : ""}${trend.percent}%`}
-                      size="small"
-                    />
-                  </StatValueStack>
+                  <>
+                    <StatValueStack direction="row">
+                      <Typography component="p" variant="h4">
+                        {format.number(value)}
+                      </Typography>
+                      <Chip
+                        color={chipColor}
+                        label={`${trend.percent > 0 ? "+" : ""}${trend.percent}%`}
+                        size="small"
+                      />
+                    </StatValueStack>
+                    {caption && (
+                      <Typography color="textSecondary" variant="body2">
+                        {caption}
+                      </Typography>
+                    )}
+                  </>
                 }
               >
                 <StyledSparkLineChart

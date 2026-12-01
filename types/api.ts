@@ -8022,6 +8022,8 @@ export interface components {
     UserStatsResponseDto: {
       /** @description 平台全部使用者數 */
       total: number;
+      /** @description 訂閱行銷信（emailSubscribed）的使用者數 */
+      subscribed: number;
       buckets: components["schemas"]["UserStatsBucketDto"][];
       /** @description 上期新增使用者數 */
       previous: number;

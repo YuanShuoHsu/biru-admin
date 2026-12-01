@@ -119,6 +119,7 @@ const OverviewContent = async ({
       trendStarts={organizationStats.buckets.map(({ start }) => start)}
       stats={{
         totalUsers: userStats?.total ?? null,
+        subscribedUsers: userStats?.subscribed ?? null,
         totalOrganizations: organizationStats.total,
         totalOrders: orderStats?.lifetimeOrders ?? 0,
         ordersTrend: {
