@@ -52,6 +52,7 @@
   "list": {
     "actions": "작업",
     "calledAt": "호출 시간",
+    "confirmedAt": "방문 확정 시간",
     "createdAt": "발급 시간",
     "email": "이메일",
     "endedAt": "종료 시간",

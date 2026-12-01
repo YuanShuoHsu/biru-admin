@@ -13149,6 +13149,7 @@ export interface components {
       | "partySize"
       | "createdAt"
       | "calledAt"
+      | "confirmedAt"
       | "endedAt";
     /** @enum {string} */
     WaitlistTicketSortField:
@@ -13160,6 +13161,7 @@ export interface components {
       | "partySize"
       | "createdAt"
       | "calledAt"
+      | "confirmedAt"
       | "endedAt";
     WaitlistTicketListItemDto: {
       /** Format: date-time */
@@ -32838,6 +32840,7 @@ export const waitlistTicketFilterFieldValues: ReadonlyArray<
   "partySize",
   "createdAt",
   "calledAt",
+  "confirmedAt",
   "endedAt",
 ];
 export const waitlistTicketSortFieldValues: ReadonlyArray<
@@ -32851,6 +32854,7 @@ export const waitlistTicketSortFieldValues: ReadonlyArray<
   "partySize",
   "createdAt",
   "calledAt",
+  "confirmedAt",
   "endedAt",
 ];
 export const operatingCostFilterFieldValues: ReadonlyArray<

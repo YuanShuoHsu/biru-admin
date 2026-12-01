@@ -321,6 +321,13 @@ const WaitlistTickets = ({
         valueFormatter: formatSameDayTime,
       },
       {
+        field: "confirmedAt",
+        filterOperators: dateFilterOperators,
+        headerName: tWaitlist("list.confirmedAt"),
+        renderCell: renderEmptyableCell,
+        valueFormatter: formatSameDayTime,
+      },
+      {
         field: "endedAt",
         filterOperators: dateFilterOperators,
         headerName: tWaitlist("list.endedAt"),

@@ -52,6 +52,7 @@
   "list": {
     "actions": "操作",
     "calledAt": "叫号时间",
+    "confirmedAt": "确认前往时间",
     "createdAt": "取号时间",
     "email": "电子邮件",
     "endedAt": "结束时间",

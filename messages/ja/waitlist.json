@@ -52,6 +52,7 @@
   "list": {
     "actions": "操作",
     "calledAt": "呼び出し日時",
+    "confirmedAt": "来店確定日時",
     "createdAt": "受付日時",
     "email": "メールアドレス",
     "endedAt": "終了日時",
