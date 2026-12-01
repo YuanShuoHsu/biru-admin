@@ -28,6 +28,7 @@
   "createdAt": "创建时间",
   "events": {
     "amount": "金额",
+    "createdByName": "操作人",
     "denominations": "面额明细",
     "depositedAmount": "实际存入金额",
     "difference": "差额（存入 − 回报）",

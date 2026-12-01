@@ -275,6 +275,13 @@ const CashDeviceEvents = ({
         sortable: false,
       },
       {
+        field: "createdByName",
+        filterable: false,
+        headerName: tCashDevices("events.createdByName"),
+        renderCell: renderEmptyableCell,
+        sortable: false,
+      },
+      {
         field: "occurredAt",
         filterOperators: dateFilterOperators,
         headerName: tCashDevices("events.occurredAt"),

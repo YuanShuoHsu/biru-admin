@@ -8774,6 +8774,7 @@ export interface components {
       difference?: string | null;
       note?: string | null;
       createdBy?: string | null;
+      createdByName: string | null;
       /** Format: date-time */
       occurredAt: string;
       /** Format: date-time */

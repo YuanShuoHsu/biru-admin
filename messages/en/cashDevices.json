@@ -28,6 +28,7 @@
   "createdAt": "Created At",
   "events": {
     "amount": "Amount",
+    "createdByName": "Operator",
     "denominations": "Denominations",
     "depositedAmount": "Deposited Amount",
     "difference": "Difference (Deposited − Reported)",
