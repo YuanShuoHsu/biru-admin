@@ -1570,6 +1570,114 @@ export interface paths {
     patch: operations["AdminCatalogController_updateItem"];
     trace?: never;
   };
+  "/api/catalog/modifier-groups": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 取得所有目錄選項群組 */
+    get: operations["AdminCatalogController_findAllModifierGroups"];
+    put?: never;
+    /** 建立品牌目錄選項群組 */
+    post: operations["AdminCatalogController_createModifierGroup"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/catalog/modifier-groups/reorder": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** 重新排序目錄選項群組 */
+    patch: operations["AdminCatalogController_reorderModifierGroups"];
+    trace?: never;
+  };
+  "/api/catalog/modifier-groups/{catalogModifierGroupId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 取得目錄選項群組詳情 */
+    get: operations["AdminCatalogController_findModifierGroup"];
+    put?: never;
+    post?: never;
+    /** 刪除目錄選項群組與其選項 */
+    delete: operations["AdminCatalogController_deleteModifierGroup"];
+    options?: never;
+    head?: never;
+    /** 更新目錄選項群組 */
+    patch: operations["AdminCatalogController_updateModifierGroup"];
+    trace?: never;
+  };
+  "/api/catalog/modifier-groups/{catalogModifierGroupId}/modifiers": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 取得目錄選項群組的所有選項 */
+    get: operations["AdminCatalogController_findAllModifiers"];
+    put?: never;
+    /** 在目錄選項群組建立選項 */
+    post: operations["AdminCatalogController_createModifier"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/catalog/modifier-groups/{catalogModifierGroupId}/modifiers/reorder": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** 重新排序目錄選項群組內的選項 */
+    patch: operations["AdminCatalogController_reorderModifiers"];
+    trace?: never;
+  };
+  "/api/catalog/modifiers/{catalogModifierId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 取得目錄選項詳情 */
+    get: operations["AdminCatalogController_findModifier"];
+    put?: never;
+    post?: never;
+    /** 刪除目錄選項 */
+    delete: operations["AdminCatalogController_deleteModifier"];
+    options?: never;
+    head?: never;
+    /** 更新目錄選項 */
+    patch: operations["AdminCatalogController_updateModifier"];
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/checklists/templates": {
     parameters: {
       query?: never;
@@ -2948,6 +3056,41 @@ export interface paths {
     /** 換回上一把金鑰：更換前印出的點餐與門市現場候位 QR code 恢復有效 */
     post: operations["OrderQrController_restoreSecret"];
     delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/reviews": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 查詢門市的訂單回饋列表 */
+    get: operations["OrderReviewRepliesController_findAll"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/reviews/{reviewId}/reply": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** 回覆訂單回饋；已有回覆時取代 */
+    put: operations["OrderReviewRepliesController_reply"];
+    post?: never;
+    /** 刪除訂單回饋的店家回覆 */
+    delete: operations["OrderReviewRepliesController_removeReply"];
     options?: never;
     head?: never;
     patch?: never;
@@ -7791,6 +7934,7 @@ export interface components {
       | "checklistTemplate"
       | "cashDevice"
       | "operatingCost"
+      | "orderReview"
       | "employee"
       | "attendanceSetting"
       | "leaveCase"
@@ -8909,6 +9053,139 @@ export interface components {
         | null;
       /** @description 停止供應，所有門市一起下架 */
       discontinued?: boolean;
+    };
+    CreateCatalogModifierGroupDto: {
+      /**
+       * @description 群組名稱，如「甜度」「加料」
+       * @example {
+       *       "zh-TW": "甜度",
+       *       "en": "Sweetness"
+       *     }
+       */
+      displayName: components["schemas"]["LocalizedTextDto"];
+      /**
+       * @description 最少選擇數量；>= 1 代表必選
+       * @default 0
+       */
+      minSelectionCount: number;
+      /** @description 最多選擇數量；min=max=1 為單選，null 為不限 */
+      maxSelectionCount?: number | null;
+    };
+    CatalogModifierGroupResponseDto: {
+      id: string;
+      displayName: components["schemas"]["LocalizedTextDto"];
+      /** @description 最少選擇數量；>= 1 代表必選 */
+      minSelectionCount: number;
+      /** @description 最多選擇數量；null 為不限 */
+      maxSelectionCount?: number | null;
+      sortOrder: number;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      updatedAt: string;
+      /** @description null 為品牌群組，有值為該門市的獨家群組 */
+      ownerOrganizationId: string | null;
+    };
+    CatalogModifierGroupListResponseDto: {
+      data: components["schemas"]["CatalogModifierGroupResponseDto"][];
+      total: number;
+    };
+    UpdateCatalogModifierGroupDto: {
+      /**
+       * @description 群組名稱，如「甜度」「加料」
+       * @example {
+       *       "zh-TW": "甜度",
+       *       "en": "Sweetness"
+       *     }
+       */
+      displayName?: components["schemas"]["LocalizedTextDto"];
+      /**
+       * @description 最少選擇數量；>= 1 代表必選
+       * @default 0
+       */
+      minSelectionCount: number;
+      /** @description 最多選擇數量；min=max=1 為單選，null 為不限 */
+      maxSelectionCount?: number | null;
+    };
+    /**
+     * @description 這個選項指定的杯型；null 代表不指定
+     * @enum {string}
+     */
+    CupSize: "12oz" | "16oz";
+    /**
+     * @description 這個選項指定的封口；null 代表不指定
+     * @enum {string}
+     */
+    CupSeal: "lid" | "film";
+    CreateCatalogModifierDto: {
+      /**
+       * @description 選項名稱，如「半糖」「珍珠」
+       * @example {
+       *       "zh-TW": "半糖",
+       *       "en": "Half Sugar"
+       *     }
+       */
+      displayName: components["schemas"]["LocalizedTextDto"];
+      image?: string | null;
+      /**
+       * @description 加價金額；省略代表不影響價格
+       * @example 10.00
+       */
+      priceAdjustment?: string | null;
+      /** @description 客人自備杯：每杯扣自備杯折扣（最低 0），收杯前這杯不排工作單；省略代表否 */
+      customerProvidedCup?: boolean;
+      /** @description 這個選項指定的杯型；null 代表不指定 */
+      cupSize?: components["schemas"]["CupSize"] | null;
+      /** @description 這個選項指定的封口；null 代表不指定 */
+      cupSeal?: components["schemas"]["CupSeal"] | null;
+    };
+    CatalogModifierResponseDto: {
+      id: string;
+      displayName: components["schemas"]["LocalizedTextDto"];
+      imageUrl: string | null;
+      sortOrder: number;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      updatedAt: string;
+      catalogModifierGroupId: string;
+      /**
+       * @description 建議加價；null 代表不影響價格
+       * @example 10.00
+       */
+      priceAdjustment: string | null;
+      /** @description 客人自備杯 */
+      customerProvidedCup: boolean;
+      /** @description 這個選項指定的杯型 */
+      cupSize: components["schemas"]["CupSize"] | null;
+      /** @description 這個選項指定的封口 */
+      cupSeal: components["schemas"]["CupSeal"] | null;
+    };
+    CatalogModifierListResponseDto: {
+      data: components["schemas"]["CatalogModifierResponseDto"][];
+      total: number;
+    };
+    UpdateCatalogModifierDto: {
+      /**
+       * @description 選項名稱，如「半糖」「珍珠」
+       * @example {
+       *       "zh-TW": "半糖",
+       *       "en": "Half Sugar"
+       *     }
+       */
+      displayName?: components["schemas"]["LocalizedTextDto"];
+      image?: string | null;
+      /**
+       * @description 加價金額；省略代表不影響價格
+       * @example 10.00
+       */
+      priceAdjustment?: string | null;
+      /** @description 客人自備杯：每杯扣自備杯折扣（最低 0），收杯前這杯不排工作單；省略代表否 */
+      customerProvidedCup?: boolean;
+      /** @description 這個選項指定的杯型；null 代表不指定 */
+      cupSize?: components["schemas"]["CupSize"] | null;
+      /** @description 這個選項指定的封口；null 代表不指定 */
+      cupSeal?: components["schemas"]["CupSeal"] | null;
     };
     /** @enum {string} */
     ChecklistTiming: "opening" | "closing" | "anytime";
@@ -11070,6 +11347,43 @@ export interface components {
       /** @description 能否換回上一把，讓更換前印出的 QR code 恢復有效 */
       restorable: boolean;
     };
+    /** @enum {string} */
+    StoreOrderReviewFilterField: "rating" | "hasReply" | "createdAt";
+    /** @enum {string} */
+    StoreOrderReviewSortField: "createdAt" | "rating";
+    StoreOrderReviewItemDto: {
+      /** @description 下單當時的品項名稱 */
+      menuItemName: string;
+      /** @description true 讚，false 倒讚 */
+      liked: boolean;
+      orderItemId: string;
+    };
+    StoreOrderReviewDto: {
+      confirmationNumber: string | null;
+      /** @description 訂單個資去識別化後為 null */
+      comment: string | null;
+      reply: string | null;
+      /** Format: date-time */
+      repliedAt: string | null;
+      /** @description false 時新增或修改回覆會以 orderReviewReplyExpired 拒絕 */
+      canReply: boolean;
+      id: string;
+      orderId: string;
+      orderNumber: string;
+      rating: number;
+      items: components["schemas"]["StoreOrderReviewItemDto"][];
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      updatedAt: string;
+    };
+    StoreOrderReviewListResponseDto: {
+      data: components["schemas"]["StoreOrderReviewDto"][];
+      total: number;
+    };
+    ReplyOrderReviewDto: {
+      reply: string;
+    };
     OrderReviewItemDto: {
       /** @description true 讚，false 倒讚 */
       liked: boolean;
@@ -11290,16 +11604,6 @@ export interface components {
       pickupTime?: string;
       tableNumber?: number;
     };
-    /**
-     * @description 下單時決定的封口；內用、自備杯或不分冷熱時為 null
-     * @enum {string}
-     */
-    CupSeal: "lid" | "film";
-    /**
-     * @description 這個選項指定的杯型
-     * @enum {string}
-     */
-    CupSize: "12oz" | "16oz";
     OrderItemModifierSnapshotDto: {
       modifierGroupId: string;
       modifierGroupName: string;
@@ -18515,13 +18819,13 @@ export interface operations {
   AdminCouponsController_findAll: {
     parameters: {
       query?: {
-        filterField?: components["schemas"]["CouponFilterField"];
         filterOperator?: components["schemas"]["FilterOperator"];
         /** @description 快速搜尋命中的列舉條件,格式為 field:value1,value2 */
         quickFilterEnums?: string[];
+        sortDirection?: components["schemas"]["SortDirection"];
+        filterField?: components["schemas"]["CouponFilterField"];
         lang?: "en" | "ja" | "ko" | "zh-CN" | "zh-TW";
         sortBy?: components["schemas"]["CouponSortField"];
-        sortDirection?: components["schemas"]["SortDirection"];
         limit?: number;
         offset?: number;
         filterValue?: string;
@@ -18964,13 +19268,13 @@ export interface operations {
   OrganizationCouponsController_findAll: {
     parameters: {
       query?: {
-        filterField?: components["schemas"]["CouponFilterField"];
         filterOperator?: components["schemas"]["FilterOperator"];
         /** @description 快速搜尋命中的列舉條件,格式為 field:value1,value2 */
         quickFilterEnums?: string[];
+        sortDirection?: components["schemas"]["SortDirection"];
+        filterField?: components["schemas"]["CouponFilterField"];
         lang?: "en" | "ja" | "ko" | "zh-CN" | "zh-TW";
         sortBy?: components["schemas"]["CouponSortField"];
-        sortDirection?: components["schemas"]["SortDirection"];
         limit?: number;
         offset?: number;
         filterValue?: string;
@@ -19636,6 +19940,356 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["CatalogItemResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminCatalogController_findAllModifierGroups: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CatalogModifierGroupListResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminCatalogController_createModifierGroup: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateCatalogModifierGroupDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CatalogModifierGroupResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminCatalogController_reorderModifierGroups: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ReorderDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminCatalogController_findModifierGroup: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        catalogModifierGroupId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CatalogModifierGroupResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminCatalogController_deleteModifierGroup: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        catalogModifierGroupId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CatalogModifierGroupResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminCatalogController_updateModifierGroup: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        catalogModifierGroupId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateCatalogModifierGroupDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CatalogModifierGroupResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminCatalogController_findAllModifiers: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        catalogModifierGroupId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CatalogModifierListResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminCatalogController_createModifier: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        catalogModifierGroupId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateCatalogModifierDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CatalogModifierResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminCatalogController_reorderModifiers: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        catalogModifierGroupId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ReorderDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminCatalogController_findModifier: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        catalogModifierId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CatalogModifierResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminCatalogController_deleteModifier: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        catalogModifierId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CatalogModifierResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminCatalogController_updateModifier: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        catalogModifierId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateCatalogModifierDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CatalogModifierResponseDto"];
         };
       };
       /** @description Internal server error */
@@ -22924,6 +23578,108 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["OrderQrSecretResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  OrderReviewRepliesController_findAll: {
+    parameters: {
+      query?: {
+        filterOperator?: components["schemas"]["FilterOperator"];
+        /** @description 快速搜尋命中的列舉條件,格式為 field:value1,value2 */
+        quickFilterEnums?: string[];
+        sortDirection?: components["schemas"]["SortDirection"];
+        filterField?: components["schemas"]["StoreOrderReviewFilterField"];
+        /** @description 省略時依建立時間新到舊排序 */
+        sortBy?: components["schemas"]["StoreOrderReviewSortField"];
+        limit?: number;
+        offset?: number;
+        filterValue?: string;
+        quickFilterValue?: string;
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["StoreOrderReviewListResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  OrderReviewRepliesController_reply: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        reviewId: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ReplyOrderReviewDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["StoreOrderReviewDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  OrderReviewRepliesController_removeReply: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        reviewId: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["StoreOrderReviewDto"];
         };
       };
       /** @description Internal server error */
@@ -30649,12 +31405,12 @@ export interface operations {
   AdminStorePhotosController_findAll: {
     parameters: {
       query?: {
-        filterField?: components["schemas"]["StorePhotoFilterField"];
         filterOperator?: components["schemas"]["FilterOperator"];
         /** @description 快速搜尋命中的列舉條件,格式為 field:value1,value2 */
         quickFilterEnums?: string[];
-        sortBy?: components["schemas"]["StorePhotoSortField"];
         sortDirection?: components["schemas"]["SortDirection"];
+        filterField?: components["schemas"]["StorePhotoFilterField"];
+        sortBy?: components["schemas"]["StorePhotoSortField"];
         limit?: number;
         offset?: number;
         filterValue?: string;
@@ -31461,6 +32217,7 @@ export const auditResourceValues: ReadonlyArray<
   "checklistTemplate",
   "cashDevice",
   "operatingCost",
+  "orderReview",
   "employee",
   "attendanceSetting",
   "leaveCase",
@@ -31750,6 +32507,12 @@ export const updateCatalogItemDtoSuitableForDietValues: ReadonlyArray<
   "VeganDiet",
   "VegetarianDiet",
 ];
+export const cupSizeValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["CupSize"]
+> = ["12oz", "16oz"];
+export const cupSealValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["CupSeal"]
+> = ["lid", "film"];
 export const checklistTimingValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["ChecklistTiming"]
 > = ["opening", "closing", "anytime"];
@@ -32398,6 +33161,12 @@ export const recipeIngredientSortFieldValues: ReadonlyArray<
 export const qrOrderModeValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["QrOrderMode"]
 > = ["dineIn", "counter", "driveThru"];
+export const storeOrderReviewFilterFieldValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["StoreOrderReviewFilterField"]
+> = ["rating", "hasReply", "createdAt"];
+export const storeOrderReviewSortFieldValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["StoreOrderReviewSortField"]
+> = ["createdAt", "rating"];
 export const orderStatsModeDtoModeValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["OrderStatsModeDto"]["mode"]
 > = ["counter", "dineIn", "driveThru", "pickup"];
@@ -32419,12 +33188,6 @@ export const createOrderDtoModeValues: ReadonlyArray<
 export const createOrderDtoPaymentValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["CreateOrderDto"]["payment"]
 > = ["ApplePay", "Cash", "Credit", "iPASS", "Jkopay", "TWQR", "WeiXin"];
-export const cupSealValues: ReadonlyArray<
-  FlattenedDeepRequired<components>["schemas"]["CupSeal"]
-> = ["lid", "film"];
-export const cupSizeValues: ReadonlyArray<
-  FlattenedDeepRequired<components>["schemas"]["CupSize"]
-> = ["12oz", "16oz"];
 export const sharedCartAvatarValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["SharedCartAvatar"]
 > = [
