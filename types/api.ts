@@ -9274,7 +9274,7 @@ export interface components {
       /** @description 範本已刪除時為 null */
       templateId: string | null;
       /**
-       * @description 營業日（平台時區）
+       * @description 營業日（台灣時間 04:00 起算）
        * @example 2026-11-16
        */
       businessDate: string;
