@@ -182,7 +182,9 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
   const itemOptions = sectionOptions.flatMap(({ menuItems }) => menuItems);
   const currency =
     organizations.find(({ id }) => id === applicableOrganizationIds[0])
-      ?.currency ?? "";
+      ?.currency ??
+    coupon?.discountCurrency ??
+    "";
 
   const isPointsRedeem = pointsCost !== "";
 
