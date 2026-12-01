@@ -3,6 +3,7 @@
   "stats": {
     "totalOrders": "總訂單數",
     "totalUsers": "總使用者數",
+    "subscribedUsers": "{count} 人訂閱電子報（{percent}）",
     "totalOrganizations": "總組織數",
     "period": {
       "today": "今日",
