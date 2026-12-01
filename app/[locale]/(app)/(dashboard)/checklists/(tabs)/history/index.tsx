@@ -24,6 +24,7 @@ import { useUpdateQuery } from "@/hooks/useUpdateQuery";
 
 import { ListAlt } from "@mui/icons-material";
 import {
+  Chip,
   IconButton,
   List,
   ListItem,
@@ -195,6 +196,15 @@ const ChecklistHistory = ({
           <ChecklistRunStatusChip run={row} />
         ),
         valueGetter: (_value, row: ChecklistRun) => getStatusLabel(row),
+      },
+      {
+        field: "outOfRange",
+        headerName: tChecklists("runs.outOfRange"),
+        renderCell: ({ value }: GridRenderCellParams<ChecklistRun, number>) =>
+          value ? <Chip color="error" label={value} size="small" /> : null,
+        type: "number",
+        valueGetter: (_value, row: ChecklistRun) =>
+          row.items.filter(({ outOfRange }) => outOfRange).length,
       },
     ],
     [formatBusinessDate, getStatusLabel, handleViewItems, tChecklists],
