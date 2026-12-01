@@ -443,6 +443,11 @@
     "placeholder": "未指定",
     "sectionHelperText": "未指定时打印到默认打印机「{name}」"
   },
+  "printMenu": {
+    "download": "下载 PDF",
+    "label": "纸质菜单",
+    "title": "纸质菜单预览"
+  },
   "reorder": "排序",
   "sections": {
     "actions": {

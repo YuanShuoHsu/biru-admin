@@ -443,6 +443,11 @@
     "placeholder": "未指定",
     "sectionHelperText": "未指定の場合はデフォルトのプリンター「{name}」で印刷されます"
   },
+  "printMenu": {
+    "download": "PDF をダウンロード",
+    "label": "紙メニュー",
+    "title": "紙メニューのプレビュー"
+  },
   "reorder": "並び替え",
   "sections": {
     "actions": {

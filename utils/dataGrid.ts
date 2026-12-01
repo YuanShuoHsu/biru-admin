@@ -307,9 +307,8 @@ export const getExportFileName = (...parts: (string | null | undefined)[]) =>
     .join("_")
     .replace(/[\\/:*?"<>|]/g, "-");
 
-export const downloadCsv = async (
+export const fetchFile = async (
   path: string,
-  fileName: string,
   { fallbackMessage, locale }: { fallbackMessage: string; locale: string },
 ) => {
   const response = await fetch(`${process.env.NEXT_PUBLIC_NEST_URL}${path}`, {
@@ -330,10 +329,22 @@ export const downloadCsv = async (
     });
   }
 
-  const url = URL.createObjectURL(await response.blob());
+  return response.blob();
+};
+
+export const saveFile = (url: string, fileName: string) => {
   const anchor = document.createElement("a");
   anchor.href = url;
-  anchor.download = `${fileName}.csv`;
+  anchor.download = fileName;
   anchor.click();
+};
+
+export const downloadCsv = async (
+  path: string,
+  fileName: string,
+  options: { fallbackMessage: string; locale: string },
+) => {
+  const url = URL.createObjectURL(await fetchFile(path, options));
+  saveFile(url, `${fileName}.csv`);
   URL.revokeObjectURL(url);
 };

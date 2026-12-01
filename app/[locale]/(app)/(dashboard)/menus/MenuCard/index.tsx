@@ -2,6 +2,8 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
+import { enqueueSnackbar } from "notistack";
+import { useState } from "react";
 
 import UpdateMenuDialog from "../UpdateMenuDialog";
 
@@ -9,7 +11,12 @@ import { DEFAULT_PAGINATION_QUERY } from "@/constants/pagination";
 
 import { useRouter } from "@/i18n/navigation";
 
-import { Edit, History, RestaurantMenu } from "@mui/icons-material";
+import {
+  Edit,
+  History,
+  PictureAsPdf,
+  RestaurantMenu,
+} from "@mui/icons-material";
 import {
   Button,
   Card,
@@ -28,6 +35,8 @@ import theme from "@/theme";
 
 import type { Menu } from "@/types/menus";
 
+import { fetchFile, getExportFileName, saveFile } from "@/utils/dataGrid";
+import { getErrorMessage } from "@/utils/errors";
 import { getHref } from "@/utils/href";
 import { localize } from "@/utils/locale";
 
@@ -83,6 +92,15 @@ const WrapTypography = styled(Typography)({
 
 const StyledCardActions = styled(CardActions)(({ theme }) => ({
   padding: theme.spacing(2),
+  flexWrap: "wrap",
+  gap: theme.spacing(1),
+}));
+
+const PdfFrame = styled("iframe")(({ theme }) => ({
+  display: "block",
+  width: "100%",
+  aspectRatio: "210 / 297",
+  border: `1px solid ${theme.palette.divider}`,
 }));
 
 interface MenuCardProps {
@@ -98,6 +116,8 @@ const MenuCard = ({
   loading = false,
   menu,
 }: MenuCardProps) => {
+  const [loadingPdf, setLoadingPdf] = useState(false);
+
   const { setDialog } = useDialogStore((state) => state);
 
   const locale = useLocale();
@@ -106,6 +126,7 @@ const MenuCard = ({
   const searchParams = useSearchParams();
 
   const tAudit = useTranslations("audit");
+  const tCommon = useTranslations("common");
   const tMenus = useTranslations("menus");
 
   const handleEditMenu = () => {
@@ -117,6 +138,39 @@ const MenuCard = ({
       open: true,
       title: tMenus("settings.actions.update.title"),
     });
+  };
+
+  const handlePreviewPdf = async () => {
+    if (!menu) return;
+
+    try {
+      setLoadingPdf(true);
+
+      const url = URL.createObjectURL(
+        await fetchFile(
+          `/api/organizations/${menu.organizationId}/order-menu/pdf`,
+          { fallbackMessage: tCommon("error.title"), locale },
+        ),
+      );
+      const fileName = getExportFileName(
+        localize(menu.name, locale),
+        tMenus("printMenu.label"),
+      );
+
+      setDialog({
+        confirmText: tMenus("printMenu.download"),
+        content: <PdfFrame src={url} title={tMenus("printMenu.title")} />,
+        maxWidth: "md",
+        onConfirm: async () => saveFile(url, `${fileName}.pdf`),
+        onExited: () => URL.revokeObjectURL(url),
+        open: true,
+        title: tMenus("printMenu.title"),
+      });
+    } catch (error) {
+      enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+    } finally {
+      setLoadingPdf(false);
+    }
   };
 
   return (
@@ -137,7 +191,7 @@ const MenuCard = ({
             </WrapTypography>
           )}
         </StyledCardContent>
-        <StyledCardActions>
+        <StyledCardActions disableSpacing>
           {canWrite && (
             <Button
               onClick={handleEditMenu}
@@ -159,6 +213,18 @@ const MenuCard = ({
               variant="outlined"
             >
               {tAudit("title")}
+            </Button>
+          )}
+          {menu && (
+            <Button
+              loading={loadingPdf}
+              loadingPosition="start"
+              onClick={handlePreviewPdf}
+              size="small"
+              startIcon={<PictureAsPdf fontSize="small" />}
+              variant="outlined"
+            >
+              {tMenus("printMenu.label")}
             </Button>
           )}
         </StyledCardActions>
