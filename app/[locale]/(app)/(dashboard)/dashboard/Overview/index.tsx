@@ -92,7 +92,7 @@ const Overview = ({
                     count: format.number(stats.subscribedUsers),
                     percent: format.number(
                       stats.subscribedUsers / stats.totalUsers,
-                      { style: "percent" },
+                      { maximumFractionDigits: 1, style: "percent" },
                     ),
                   })
                 : undefined,
