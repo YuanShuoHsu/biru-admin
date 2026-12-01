@@ -393,7 +393,6 @@
   },
   "points": {
     "adjust": {
-      "disabled": "点数尚未启用，无法补点或扣点",
       "email": {
         "label": "会员 Email",
         "placeholder": "请输入在本店消费过的会员 Email"

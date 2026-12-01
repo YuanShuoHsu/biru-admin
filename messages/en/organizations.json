@@ -393,7 +393,6 @@
   },
   "points": {
     "adjust": {
-      "disabled": "Points are not enabled, so they can't be adjusted",
       "email": {
         "label": "Member email",
         "placeholder": "Enter the email of a member who has bought at this store"

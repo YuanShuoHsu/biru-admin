@@ -3573,7 +3573,7 @@ export interface paths {
     delete?: never;
     options?: never;
     head?: never;
-    /** 修改全品牌的點數規則；每點金額設為有值時自動記下啟用時間，設為 null 時停用並清空啟用時間 */
+    /** 修改全品牌的每點會計價值 */
     patch: operations["AdminPointSettingsController_update"];
     trace?: never;
   };
@@ -11733,7 +11733,7 @@ export interface components {
       createdAt: string;
       /** Format: date-time */
       updatedAt: string;
-      /** @description 這張單可得的點數，與實際入點同一算法；未付款訂單依目前點數設定、已付款訂單依付款時的快照計算。訪客訂單、終止狀態（取消／異常／退貨）或未付款且點數未啟用時為 null */
+      /** @description 這張單可得的點數，與實際入點同一算法；未付款訂單依每 50 元 1 點、已付款訂單依付款時的快照計算。訪客訂單、終止狀態（取消／異常／退貨）或點數啟用前付款的訂單為 null */
       expectedPoints: number | null;
       /** @description 查詢此訂單、訂閱狀態與付款時帶上；訪客訂單沒有登入身分，只能靠它證明是下單者 */
       accessToken: string;
@@ -11745,8 +11745,8 @@ export interface components {
       items: components["schemas"]["CreateOrderItemDto"][];
     };
     ExpectedPointsResponseDto: {
-      /** @description 登入會員下這張單可得的點數，與實際入點同一算法，依目前點數設定與優惠折抵後金額計算；點數未啟用時為 null */
-      expectedPoints: number | null;
+      /** @description 登入會員下這張單可得的點數，與實際入點同一算法，依每 50 元 1 點與優惠折抵後金額計算 */
+      expectedPoints: number;
     };
     /** @enum {string} */
     OrderFilterField:
@@ -12063,7 +12063,7 @@ export interface components {
       createdAt: string;
       /** Format: date-time */
       updatedAt: string;
-      /** @description 這張單可得的點數，與實際入點同一算法；未付款訂單依目前點數設定、已付款訂單依付款時的快照計算。訪客訂單、終止狀態（取消／異常／退貨）或未付款且點數未啟用時為 null */
+      /** @description 這張單可得的點數，與實際入點同一算法；未付款訂單依每 50 元 1 點、已付款訂單依付款時的快照計算。訪客訂單、終止狀態（取消／異常／退貨）或點數啟用前付款的訂單為 null */
       expectedPoints: number | null;
     };
     OrderResponseDto: {
@@ -12194,7 +12194,7 @@ export interface components {
       createdAt: string;
       /** Format: date-time */
       updatedAt: string;
-      /** @description 這張單可得的點數，與實際入點同一算法；未付款訂單依目前點數設定、已付款訂單依付款時的快照計算。訪客訂單、終止狀態（取消／異常／退貨）或未付款且點數未啟用時為 null */
+      /** @description 這張單可得的點數，與實際入點同一算法；未付款訂單依每 50 元 1 點、已付款訂單依付款時的快照計算。訪客訂單、終止狀態（取消／異常／退貨）或點數啟用前付款的訂單為 null */
       expectedPoints: number | null;
       seller: components["schemas"]["OrderSellerDto"];
     };
@@ -12280,16 +12280,13 @@ export interface components {
     };
     PointSettingResponseDto: {
       id: string;
-      amountPerPoint: string | null;
-      /** Format: date-time */
-      pointsEnabledAt: string | null;
+      /** @description 消費多少元換 1 點（全品牌固定） */
+      amountPerPoint: number;
       accountingValuePerPoint: string | null;
       /** Format: date-time */
       updatedAt: string;
     };
     UpdatePointSettingDto: {
-      /** @description 消費多少元換 1 點；null = 停用點數 */
-      amountPerPoint?: number | null;
       /** @description 每點的會計價值（元），只用於對帳 */
       accountingValuePerPoint?: number | null;
     };
@@ -12396,9 +12393,7 @@ export interface components {
       total: number;
     };
     PointAdjustmentLimitDto: {
-      /** @description 點數是否已啟用；未啟用時無法補點或扣點 */
-      enabled: boolean;
-      /** @description 非 owner 在本店對同一會員每個台灣日可補扣的合計點數上限（NT$3,000 依每點金額換算，補點與扣點都以絕對值累計）；超過只有 owner 能做，0 = 只有 owner 能調整；呼叫者是 owner（含平台管理員）時為 null，不受上限限制 */
+      /** @description 非 owner 在本店對同一會員每個台灣日可補扣的合計點數上限（NT$3,000 依每點金額換算，補點與扣點都以絕對值累計）；超過只有 owner 能做；呼叫者是 owner（含平台管理員）時為 null，不受上限限制 */
       ownerOnlyAbovePoints: number | null;
     };
     AdjustPointsDto: {
@@ -12413,8 +12408,8 @@ export interface components {
       note: string;
     };
     PublicPointSettingResponseDto: {
-      amountPerPoint: string | null;
-      enabled: boolean;
+      /** @description 消費多少元換 1 點（全品牌固定） */
+      amountPerPoint: number;
     };
     MenuResponseDto: {
       id: string;
