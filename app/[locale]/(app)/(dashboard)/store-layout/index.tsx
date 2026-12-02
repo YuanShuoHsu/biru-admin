@@ -839,7 +839,7 @@ const StoreLayout = ({
     // 寫實模式由後製合成輸出，再直接 render 一次會蓋掉環境光遮蔽與泛光
     if (!realistic) state.gl.render(state.scene, state.camera);
 
-    const name = `store-layout-${floors}-${view}.png`;
+    const name = `store-layout-${floors}-${view}-${organizationSlug}.png`;
     const dataUrl = state.gl.domElement.toDataURL("image/png");
     const bytes = Uint8Array.from(
       atob(dataUrl.slice(dataUrl.indexOf(",") + 1)),
