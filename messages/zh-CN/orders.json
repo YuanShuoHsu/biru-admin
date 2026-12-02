@@ -243,10 +243,12 @@
   },
   "invoiceType": "发票类型",
   "kitchen": {
+    "allDay": "待制作",
     "disconnected": "实时连接中断，改为每 {seconds} 秒刷新…",
     "empty": "目前没有制作中的订单",
+    "orderCount": "{count} 张订单",
     "refunded": "已退款",
-    "serve": "出餐",
+    "serve": "全部完成",
     "sound": {
       "hint": "点「开始」后，新订单进来时会播放提示音",
       "start": "开始"

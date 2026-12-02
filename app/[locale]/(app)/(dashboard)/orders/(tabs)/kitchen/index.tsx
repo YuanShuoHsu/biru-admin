@@ -87,6 +87,17 @@ const HeaderStack = styled(Stack)(({ theme }) => ({
   justifyContent: "space-between",
 }));
 
+const AllDayStack = styled(Stack)(({ theme }) => ({
+  alignItems: "center",
+  flexWrap: "wrap",
+  gap: theme.spacing(1),
+}));
+
+const ItemList = styled(List)({
+  maxHeight: "50vh",
+  overflowY: "auto",
+});
+
 const ItemText = styled(ListItemText, {
   shouldForwardProp: (prop) => prop !== "done",
 })<{ done: boolean }>(({ done }) => ({
@@ -245,6 +256,24 @@ const OrdersKitchen = ({
     if (waitedMinutes >= WARNING_MINUTES) return "warning";
   };
 
+  const allDayCounts = new Map<string, { label: string; quantity: number }>();
+  for (const { items } of orders)
+    for (const item of items) {
+      const remaining = item.orderQuantity - item.refundedQuantity;
+      if (item.preparedAt || remaining <= 0) continue;
+
+      const size = item.modifiers?.find(({ cupSize }) => cupSize);
+      const key = `${item.menuItemId}:${size?.cupSize ?? ""}`;
+      const label = size
+        ? `${item.menuItemName}${tCommon("parenthesisOpen")}${size.modifierName}${tCommon("parenthesisClose")}`
+        : item.menuItemName;
+
+      allDayCounts.set(key, {
+        label,
+        quantity: (allDayCounts.get(key)?.quantity ?? 0) + remaining,
+      });
+    }
+
   const renderItem = (order: KitchenOrderResponse, item: KitchenOrderItem) => {
     const refunded = item.refundedQuantity >= item.orderQuantity;
     const details = [
@@ -330,7 +359,26 @@ const OrdersKitchen = ({
           })}
         </Alert>
       )}
-      {!orders.length && (
+      {orders.length ? (
+        <HeaderStack direction="row">
+          <Typography variant="h6">
+            {tOrders("kitchen.orderCount", { count: orders.length })}
+          </Typography>
+          {!!allDayCounts.size && (
+            <AllDayStack direction="row">
+              <Typography color="textSecondary">
+                {tOrders("kitchen.allDay")}
+              </Typography>
+              {[...allDayCounts].map(([key, { label, quantity }]) => (
+                <Chip
+                  key={key}
+                  label={`${label} ${tCommon("multiply")} ${quantity}`}
+                />
+              ))}
+            </AllDayStack>
+          )}
+        </HeaderStack>
+      ) : (
         <Typography color="textSecondary">
           {tOrders("kitchen.empty")}
         </Typography>
@@ -346,7 +394,7 @@ const OrdersKitchen = ({
           );
 
           return (
-            <Grid key={order.id} size={{ xs: 12, sm: 6, lg: 4, xl: 3 }}>
+            <Grid key={order.id} size={{ xs: 12, sm: 6, md: 4, xl: 3 }}>
               <WaitCard variant="outlined" waitColor={waitColor}>
                 <CardContent>
                   <HeaderStack direction="row">
@@ -369,9 +417,9 @@ const OrdersKitchen = ({
                       {order.customer.remark}
                     </Alert>
                   )}
-                  <List>
+                  <ItemList>
                     {order.items.map((item) => renderItem(order, item))}
-                  </List>
+                  </ItemList>
                 </CardContent>
                 {serveTransition && (
                   <CardActions>

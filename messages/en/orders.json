@@ -243,10 +243,12 @@
   },
   "invoiceType": "Invoice type",
   "kitchen": {
+    "allDay": "To make",
     "disconnected": "Live connection lost. Refreshing every {seconds} seconds…",
     "empty": "No orders in preparation",
+    "orderCount": "{count, plural, one {# order} other {# orders}}",
     "refunded": "Refunded",
-    "serve": "Serve",
+    "serve": "All done",
     "sound": {
       "hint": "Press Start to play a sound when a new order arrives",
       "start": "Start"
