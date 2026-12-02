@@ -3679,6 +3679,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/users/me/member-tier": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 我的會員等級（最近 12 個月賺到的點數評定） */
+    get: operations["MyMemberTierController_getMine"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationId}/menus": {
     parameters: {
       query?: never;
@@ -12418,6 +12435,19 @@ export interface components {
     PublicPointSettingResponseDto: {
       /** @description 消費多少元換 1 點（全品牌固定） */
       amountPerPoint: number;
+    };
+    /** @enum {string} */
+    MemberTier: "starter" | "bronze" | "silver" | "gold";
+    MyMemberTierDto: {
+      tier: components["schemas"]["MemberTier"];
+      /** Format: date-time */
+      expiresAt: string | null;
+      nextTier: components["schemas"]["MemberTier"] | null;
+      nextTierName: string | null;
+      pointsToNextTier: number | null;
+      pointsToRetain: number | null;
+      name: string;
+      qualifyingPoints: number;
     };
     MenuResponseDto: {
       id: string;
@@ -24916,6 +24946,32 @@ export interface operations {
       };
     };
   };
+  MyMemberTierController_getMine: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MyMemberTierDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   MenusController_findAllMenus: {
     parameters: {
       query?: never;
@@ -33410,6 +33466,9 @@ export const pointTransactionSortFieldValues: ReadonlyArray<
 export const organizationPointTransactionDtoTypeValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["OrganizationPointTransactionDto"]["type"]
 > = ["earn", "redeem", "revoke", "adjust"];
+export const memberTierValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["MemberTier"]
+> = ["starter", "bronze", "silver", "gold"];
 export const menuSectionFilterFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["MenuSectionFilterField"]
 > = ["name", "description", "createdAt", "updatedAt"];
