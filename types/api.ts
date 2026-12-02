@@ -3696,6 +3696,95 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/equipment": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 查詢門市設備與其保養項目 */
+    get: operations["EquipmentController_findAll"];
+    put?: never;
+    /** 新增設備 */
+    post: operations["EquipmentController_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/equipment/{equipmentId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** 刪除設備，連同其保養項目與紀錄 */
+    delete: operations["EquipmentController_remove"];
+    options?: never;
+    head?: never;
+    /** 更新設備 */
+    patch: operations["EquipmentController_update"];
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/equipment/{equipmentId}/tasks": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 新增保養項目，排在最後 */
+    post: operations["EquipmentController_createTask"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/equipment/{equipmentId}/tasks/{taskId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** 刪除保養項目，連同其紀錄 */
+    delete: operations["EquipmentController_removeTask"];
+    options?: never;
+    head?: never;
+    /** 更新保養項目 */
+    patch: operations["EquipmentController_updateTask"];
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/equipment/{equipmentId}/tasks/{taskId}/logs": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 查詢保養紀錄，新的在前 */
+    get: operations["EquipmentController_findLogs"];
+    put?: never;
+    /** 記錄完成一次保養 */
+    post: operations["EquipmentController_createLog"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationId}/menus": {
     parameters: {
       query?: never;
@@ -7952,6 +8041,9 @@ export interface components {
       | "cashDevice"
       | "operatingCost"
       | "orderReview"
+      | "equipment"
+      | "equipmentMaintenanceTask"
+      | "equipmentMaintenanceLog"
       | "employee"
       | "attendanceSetting"
       | "leaveCase"
@@ -9354,6 +9446,8 @@ export interface components {
       | "coupon"
       | "banner"
       | "cash_device"
+      | "equipment"
+      | "equipment_maintenance_task"
       | "operating_cost"
       | "store_photo"
       | "supplier"
@@ -12448,6 +12542,88 @@ export interface components {
       pointsToRetain: number | null;
       name: string;
       qualifyingPoints: number;
+    };
+    EquipmentMaintenanceTaskResponseDto: {
+      id: string;
+      equipmentId: string;
+      name: string;
+      intervalDays: number;
+      sortOrder: number;
+      /** Format: date-time */
+      lastPerformedAt: string | null;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      updatedAt: string;
+    };
+    EquipmentResponseDto: {
+      id: string;
+      organizationId: string;
+      name: string;
+      brand?: string | null;
+      model?: string | null;
+      purchasedOn?: string | null;
+      note?: string | null;
+      tasks: components["schemas"]["EquipmentMaintenanceTaskResponseDto"][];
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      updatedAt: string;
+    };
+    EquipmentListResponseDto: {
+      data: components["schemas"]["EquipmentResponseDto"][];
+      total: number;
+    };
+    CreateEquipmentDto: {
+      /** @example 義式咖啡機 */
+      name: string;
+      brand?: string | null;
+      model?: string | null;
+      /** @example 2026-01-31 */
+      purchasedOn?: string | null;
+      note?: string | null;
+    };
+    UpdateEquipmentDto: {
+      /** @example 義式咖啡機 */
+      name?: string;
+      brand?: string | null;
+      model?: string | null;
+      /** @example 2026-01-31 */
+      purchasedOn?: string | null;
+      note?: string | null;
+    };
+    CreateEquipmentMaintenanceTaskDto: {
+      /** @example 清洗沖煮頭 */
+      name: string;
+      /** @description 每隔幾天保養一次 */
+      intervalDays: number;
+    };
+    UpdateEquipmentMaintenanceTaskDto: {
+      /** @example 清洗沖煮頭 */
+      name?: string;
+      /** @description 每隔幾天保養一次 */
+      intervalDays?: number;
+    };
+    EquipmentMaintenanceLogResponseDto: {
+      id: string;
+      taskId: string;
+      /** Format: date-time */
+      performedAt: string;
+      performedBy?: string | null;
+      performedByName: string | null;
+      performedByEmail: string | null;
+      note?: string | null;
+      /** Format: date-time */
+      createdAt: string;
+    };
+    EquipmentMaintenanceLogListResponseDto: {
+      data: components["schemas"]["EquipmentMaintenanceLogResponseDto"][];
+      total: number;
+    };
+    CreateEquipmentMaintenanceLogDto: {
+      /** @description 完成時間，不可晚於現在；未填為現在 */
+      performedAt?: string | null;
+      note?: string | null;
     };
     MenuResponseDto: {
       id: string;
@@ -24972,6 +25148,291 @@ export interface operations {
       };
     };
   };
+  EquipmentController_findAll: {
+    parameters: {
+      query?: {
+        limit?: number;
+        offset?: number;
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EquipmentListResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  EquipmentController_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateEquipmentDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EquipmentResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  EquipmentController_remove: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        equipmentId: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  EquipmentController_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        equipmentId: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateEquipmentDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EquipmentResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  EquipmentController_createTask: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        equipmentId: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateEquipmentMaintenanceTaskDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EquipmentMaintenanceTaskResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  EquipmentController_removeTask: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        equipmentId: string;
+        taskId: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  EquipmentController_updateTask: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        equipmentId: string;
+        taskId: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateEquipmentMaintenanceTaskDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EquipmentMaintenanceTaskResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  EquipmentController_findLogs: {
+    parameters: {
+      query?: {
+        limit?: number;
+        offset?: number;
+      };
+      header?: never;
+      path: {
+        equipmentId: string;
+        taskId: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EquipmentMaintenanceLogListResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  EquipmentController_createLog: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        equipmentId: string;
+        taskId: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateEquipmentMaintenanceLogDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EquipmentMaintenanceLogResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   MenusController_findAllMenus: {
     parameters: {
       query?: never;
@@ -32279,6 +32740,9 @@ export const auditResourceValues: ReadonlyArray<
   "cashDevice",
   "operatingCost",
   "orderReview",
+  "equipment",
+  "equipmentMaintenanceTask",
+  "equipmentMaintenanceLog",
   "employee",
   "attendanceSetting",
   "leaveCase",
@@ -32612,6 +33076,8 @@ export const deletedRecordTableValues: ReadonlyArray<
   "coupon",
   "banner",
   "cash_device",
+  "equipment",
+  "equipment_maintenance_task",
   "operating_cost",
   "store_photo",
   "supplier",
