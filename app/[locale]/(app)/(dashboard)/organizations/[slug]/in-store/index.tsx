@@ -810,9 +810,15 @@ const OrderTicketPrintersCard = ({
     refreshInterval: PRINTER_STATUS_REFRESH_MS,
   });
 
-  const [credentials, setCredentials] = useState<PrinterCredentials | null>(
-    null,
-  );
+  const [credentialsById, setCredentialsById] = useState<
+    Record<string, PrinterCredentials>
+  >({});
+
+  const addCredentials = (credentials: PrinterCredentials) =>
+    setCredentialsById((previous) => ({
+      ...previous,
+      [credentials.id]: credentials,
+    }));
 
   const orderTicketPrinterFormSchema = useOrderTicketPrinterFormSchema();
 
@@ -836,7 +842,7 @@ const OrderTicketPrintersCard = ({
         method: "POST",
       });
 
-      setCredentials(created);
+      addCredentials(created);
       reset();
 
       if (created.queuedCount)
@@ -871,13 +877,11 @@ const OrderTicketPrintersCard = ({
               </Alert>
               {printers.map((printer) => (
                 <OrderTicketPrinterItem
-                  credentials={
-                    credentials?.id === printer.id ? credentials : null
-                  }
+                  credentials={credentialsById[printer.id] ?? null}
                   key={printer.id}
                   multiple={printers.length > 1}
                   onChanged={mutate}
-                  onRegistered={setCredentials}
+                  onRegistered={addCredentials}
                   organizationSlug={organizationSlug}
                   printer={printer}
                 />
