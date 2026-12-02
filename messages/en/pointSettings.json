@@ -2,13 +2,13 @@
   "accountingValuePerPoint": {
     "empty": "Not set",
     "hint": "Used for reconciliation only; does not affect earning or redeeming",
-    "label": "Accounting value per treat",
-    "placeholder": "Please enter the accounting value per treat",
+    "label": "Accounting value per Cat Treat",
+    "placeholder": "Please enter the accounting value per Cat Treat",
     "value": "{value, number}"
   },
   "amountPerPoint": {
     "label": "Earning rate",
-    "value": "1 treat per NT${value, number} spent"
+    "value": "1 Cat Treat per NT${value, number} spent"
   },
   "label": "Cat Treat settings",
   "update": {

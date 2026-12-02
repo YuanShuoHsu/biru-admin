@@ -402,12 +402,12 @@
         "placeholder": "e.g. Add a purchase that was missed",
         "required": "Enter a reason"
       },
-      "ownerOnly": "{points, plural, one {Only owners can add and deduct more than {points, number} treat in total for one member at this store in a day} other {Only owners can add and deduct more than {points, number} treats in total for one member at this store in a day}}",
+      "ownerOnly": "{points, plural, one {Only owners can add and deduct more than {points, number} Cat Treat in total for one member at this store in a day} other {Only owners can add and deduct more than {points, number} Cat Treats in total for one member at this store in a day}}",
       "points": {
-        "hint": "Positive adds treats, negative deducts them; deductions only take unexpired Cat Treats issued by this store",
+        "hint": "Positive adds Cat Treats, negative deducts them; deductions only take unexpired Cat Treats issued by this store",
         "invalid": "Enter a whole number between -{limit, number} and {limit, number}, not 0",
         "label": "Cat Treats",
-        "placeholder": "Enter the treats to adjust"
+        "placeholder": "Enter the Cat Treats to adjust"
       },
       "success": "Adjusted Cat Treats for {email}",
       "title": "Adjust Cat Treats"
@@ -419,7 +419,7 @@
       "note": "Reason",
       "orderNumber": "Order number",
       "points": "Cat Treats",
-      "remainingPoints": "Remaining treats",
+      "remainingPoints": "Remaining Cat Treats",
       "type": "Type",
       "userEmail": "Email",
       "userName": "Member"

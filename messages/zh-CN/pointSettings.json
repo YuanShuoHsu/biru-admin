@@ -7,7 +7,7 @@
     "value": "{value, number}"
   },
   "amountPerPoint": {
-    "label": "猫罐头比例",
+    "label": "猫罐头累积比例",
     "value": "每 {value, number} 元 1 个猫罐头"
   },
   "label": "猫罐头设置",
