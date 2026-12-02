@@ -229,7 +229,7 @@
         "label": "Available hours"
       },
       "dailyLimit": {
-        "helperText": "Remaining today resets to this quantity when each business day starts (halfway between the previous day's closing and today's opening, or 04:00 if there is no closed period, such as when open 24 hours or no opening hours are set); changing the daily limit recalculates remaining today from today's sales when saved",
+        "helperText": "Remaining today resets to this at the start of each business day and is recalculated from today's sales when changed",
         "label": "Daily limit",
         "placeholder": "Please enter your daily limit"
       },
