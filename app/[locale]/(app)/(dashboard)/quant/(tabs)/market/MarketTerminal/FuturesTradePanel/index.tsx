@@ -29,6 +29,7 @@ import {
   PositionModeDialog,
 } from "./SettingsDialogs";
 
+import ErrorAlert from "@/components/ErrorAlert";
 import FormBox from "@/components/FormBox";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -127,15 +128,24 @@ const FuturesTradePanel = ({
     credential ? quantAccountUrl(credential.id, `futures${path}`) : null;
   const symbolQuery = `?symbol=${market.symbol}`;
 
-  const { data: account } = useSWR<QuantFuturesAccount>(url(""), fetcher);
-  const { data: settings } = useSWR<QuantFuturesSymbolSettings>(
+  const {
+    data: account,
+    error: accountError,
+    mutate: mutateAccount,
+  } = useSWR<QuantFuturesAccount>(url(""), fetcher);
+  const {
+    data: settings,
+    error: settingsError,
+    mutate: mutateSettings,
+  } = useSWR<QuantFuturesSymbolSettings>(
     url(`/settings${symbolQuery}`),
     fetcher,
   );
-  const { data: positions } = useSWR<QuantPosition[]>(
-    url(`/positions${symbolQuery}`),
-    fetcher,
-  );
+  const {
+    data: positions,
+    error: positionsError,
+    mutate: mutatePositions,
+  } = useSWR<QuantPosition[]>(url(`/positions${symbolQuery}`), fetcher);
 
   const type: QuantFuturesOrderType =
     priceType === "LIMIT" ? timeInForce : "MARKET_QTY";
@@ -198,7 +208,23 @@ const FuturesTradePanel = ({
   }, [market.pricePrecision, pickedPrice, setValue]);
 
   if (!credential) return <NoCredential />;
-  if (!account || !settings) return <Skeleton height={360} variant="rounded" />;
+  if (!account || !settings) {
+    if ((!account && accountError) || (!settings && settingsError))
+      return (
+        <Stack sx={{ gap: 2 }}>
+          <CredentialSelect
+            credential={credential}
+            credentials={credentials}
+            onChange={onCredentialChange}
+          />
+          <ErrorAlert
+            onRetry={() => Promise.all([mutateAccount(), mutateSettings()])}
+          />
+        </Stack>
+      );
+
+    return <Skeleton height={360} variant="rounded" />;
+  }
 
   const isHedge = account.positionMode === "OPENCLOSE";
   const available =
@@ -385,6 +411,9 @@ const FuturesTradePanel = ({
         credentials={credentials}
         onChange={onCredentialChange}
       />
+      {!positions && positionsError && (
+        <ErrorAlert onRetry={() => mutatePositions()} />
+      )}
       <ButtonGroup fullWidth size="small" variant="outlined">
         <Button onClick={() => openSettings("marginMode")}>
           {tQuant(`futures.marginModes.${settings.marginMode}`)}
