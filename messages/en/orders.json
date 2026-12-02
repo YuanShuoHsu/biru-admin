@@ -197,6 +197,7 @@
       "invoiceError": "Invoice error",
       "note": "Note",
       "operator": "Operator",
+      "operatorEmail": "Operator email",
       "reason": "Reason",
       "reasonCode": {
         "wrongItem": "Wrong item served",
@@ -226,6 +227,7 @@
     },
     "voidedInvoices": {
       "operator": "Voided by",
+      "operatorEmail": "Voided by (email)",
       "reason": "Reason for voiding",
       "title": "Voided invoices",
       "voidedAt": "Voided at"
