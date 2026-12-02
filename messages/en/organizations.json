@@ -80,10 +80,6 @@
     }
   },
   "createdAt": "Created",
-  "currency": {
-    "label": "Currency",
-    "placeholder": "Please select your currency"
-  },
   "inStore": {
     "counter": {
       "label": "Counter ordering QR code"

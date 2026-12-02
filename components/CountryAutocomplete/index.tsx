@@ -15,8 +15,6 @@ import FlagImage from "@/components/FlagImage";
 
 import { countries } from "@/constants/countries";
 
-import { useCurrencies } from "@/hooks/useCurrencies";
-
 import {
   Autocomplete,
   Box,
@@ -31,7 +29,6 @@ import {
 import { darken, lighten, styled } from "@mui/material/styles";
 
 import type { CountryType } from "@/types/countries";
-import type { CurrencyType } from "@/types/currencies";
 
 import { formatPhone } from "@/utils/countries";
 
@@ -108,30 +105,19 @@ const HighlightTypography = styled(Typography, {
 const getCountryLabel = ({ label, code, phone }: CountryType) =>
   `${label} (${code}) ${formatPhone(phone)}`;
 
-const getCurrencyLabel = ({ currency, label }: CurrencyType) =>
-  `${label} (${currency})`;
-
-const getCode = (option: CountryType | CurrencyType | null) =>
-  option && "code" in option ? option.code : undefined;
-
-const getOptionLabel = (option: CountryType | CurrencyType): string =>
-  "currency" in option ? getCurrencyLabel(option) : getCountryLabel(option);
-
-const filter = createFilterOptions<CountryType | CurrencyType>({
+const filter = createFilterOptions<CountryType>({
   // matchFrom: "start",
-  stringify: getOptionLabel,
+  stringify: getCountryLabel,
 });
 
 interface CountryAutocompleteProps
   extends Omit<TextFieldProps, "onBlur" | "onChange"> {
-  mode: "country" | "currency";
   onBlur?: React.FocusEventHandler;
   onChange?: (event: { target: { name: string; value: string } }) => void;
 }
 
 const CountryAutocomplete = ({
   disabled,
-  mode,
   name,
   onBlur,
   onChange,
@@ -140,17 +126,12 @@ const CountryAutocomplete = ({
   value: valueCode,
   ...textFieldProps
 }: CountryAutocompleteProps) => {
-  const isCurrency = mode === "currency";
-  const currencies = useCurrencies();
-  const options: (CountryType | CurrencyType)[] = isCurrency
-    ? currencies
-    : [...countries].sort((a, b) => a.label[0].localeCompare(b.label[0]));
-  const value = isCurrency
-    ? currencies.find(({ currency }) => currency === valueCode) || null
-    : countries.find(({ code }) => code === valueCode) || null;
+  const options = [...countries].sort((a, b) =>
+    a.label[0].localeCompare(b.label[0]),
+  );
+  const value = countries.find(({ code }) => code === valueCode) || null;
 
-  const valueFlagCode = getCode(value);
-  const currentInputValue = value ? getOptionLabel(value) : "";
+  const currentInputValue = value ? getCountryLabel(value) : "";
   const [inputValue, setInputValue] = useState(currentInputValue);
 
   const hint = useRef("");
@@ -166,29 +147,20 @@ const CountryAutocomplete = ({
         return filter(options, params);
       }}
       fullWidth
-      getOptionLabel={getOptionLabel}
-      groupBy={(option) => {
-        const key = "currency" in option ? option.currency : option.label;
-
-        return /[0-9]/.test(key[0]) ? "0-9" : key[0].toUpperCase();
-      }}
-      id={isCurrency ? "currency-autocomplete" : "country-autocomplete"}
-      inputValue={inputValue}
-      isOptionEqualToValue={(option, selected) =>
-        "currency" in option && "currency" in selected
-          ? option.currency === selected.currency
-          : getCode(option) === getCode(selected)
+      getOptionLabel={getCountryLabel}
+      groupBy={({ label }) =>
+        /[0-9]/.test(label[0]) ? "0-9" : label[0].toUpperCase()
       }
+      id="country-autocomplete"
+      inputValue={inputValue}
+      isOptionEqualToValue={(option, selected) => option.code === selected.code}
       onBlur={onBlur}
       onChange={(_, newValue) => {
-        setInputValue(newValue ? getOptionLabel(newValue) : "");
+        setInputValue(newValue ? getCountryLabel(newValue) : "");
 
-        const value = newValue
-          ? "currency" in newValue
-            ? newValue.currency
-            : newValue.code
-          : "";
-        onChange?.({ target: { name: name || "", value } });
+        onChange?.({
+          target: { name: name || "", value: newValue?.code ?? "" },
+        });
       }}
       onClose={() => {
         hint.current = "";
@@ -225,12 +197,12 @@ const CountryAutocomplete = ({
             {...textFieldProps}
             onChange={({ target: { value: newValue } }) => {
               const matchingOption = options.find((option) =>
-                getOptionLabel(option).startsWith(newValue),
+                getCountryLabel(option).startsWith(newValue),
               );
 
               hint.current =
                 newValue && matchingOption
-                  ? getOptionLabel(matchingOption)
+                  ? getCountryLabel(matchingOption)
                   : "";
             }}
             slotProps={{
@@ -241,9 +213,9 @@ const CountryAutocomplete = ({
               },
               input: {
                 ...params.slotProps.input,
-                startAdornment: value && valueFlagCode && (
+                startAdornment: value && (
                   <StyledInputAdornment position="start">
-                    <FlagImage code={valueFlagCode} label={value.label} />
+                    <FlagImage code={value.code} label={value.label} />
                   </StyledInputAdornment>
                 ),
               },
@@ -257,8 +229,7 @@ const CountryAutocomplete = ({
         { inputValue, selected },
         ownerState,
       ) => {
-        const { label } = option;
-        const code = getCode(option);
+        const { code, label } = option;
         const optionLabelText = ownerState.getOptionLabel(option);
         const searchValue = inputValue === currentInputValue ? "" : inputValue;
         const matches = match(optionLabelText, searchValue, {
@@ -269,7 +240,7 @@ const CountryAutocomplete = ({
 
         return (
           <CountryOption key={key} selected={selected} {...optionProps}>
-            {code && <FlagImage code={code} label={label} />}
+            <FlagImage code={code} label={label} />
             <Box component="div">
               {parts.map(({ highlight, text }, index) => (
                 <HighlightTypography

@@ -80,10 +80,6 @@
     }
   },
   "createdAt": "作成日",
-  "currency": {
-    "label": "通貨",
-    "placeholder": "あなたの通貨を選択してください"
-  },
   "inStore": {
     "counter": {
       "label": "カウンター注文 QR コード"

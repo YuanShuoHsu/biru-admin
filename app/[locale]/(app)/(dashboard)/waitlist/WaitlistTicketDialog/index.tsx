@@ -195,7 +195,6 @@ const WaitlistTicketDialog = ({
             error={!!errors.countryCode}
             helperText={errors.countryCode?.message}
             label={tOrder("checkout.customer.countryCode.label")}
-            mode="country"
             placeholder={tOrder("checkout.customer.countryCode.placeholder")}
             required
             value={countryCode}

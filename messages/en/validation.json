@@ -72,9 +72,6 @@
     "notSelected": "Please select your country code.",
     "required": "Country code is required."
   },
-  "currency": {
-    "notSelected": "Please select your currency."
-  },
   "customerAddr": {
     "required": "Company address is required."
   },

@@ -72,9 +72,6 @@
     "notSelected": "請選擇您的國碼。",
     "required": "國碼為必填。"
   },
-  "currency": {
-    "notSelected": "請選擇您的幣別。"
-  },
   "customerAddr": {
     "required": "公司地址為必填。"
   },
