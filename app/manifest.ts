@@ -1,3 +1,5 @@
+// https://nextjs.org/docs/app/guides/progressive-web-apps#creating-the-web-app-manifest
+
 import type { MetadataRoute } from "next";
 
 const APP_NAME = "Biru Coffee Admin";
