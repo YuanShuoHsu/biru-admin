@@ -185,6 +185,7 @@ const OperatingCostDialog = ({
       <DatePicker
         format={monthFormat}
         label={tReports("operatingCosts.effectiveFrom.label")}
+        minDate={toStoreDate("2000-01-01")}
         onChange={(value) =>
           setValue(
             "effectiveFrom",
