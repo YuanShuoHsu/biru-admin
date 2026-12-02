@@ -2,6 +2,8 @@ import {
   type components,
   orderFilterFieldValues,
   orderSortFieldValues,
+  storeOrderReviewFilterFieldValues,
+  storeOrderReviewSortFieldValues,
 } from "@/types/api";
 
 export type CreateOrderDto = components["schemas"]["CreateOrderDto"];
@@ -54,6 +56,10 @@ export type OrderRefundPreview = components["schemas"]["OrderRefundPreviewDto"];
 export type PreviewOrderRefundDto =
   components["schemas"]["PreviewOrderRefundDto"];
 export type OrderTransition = components["schemas"]["OrderTransitionDto"];
+export type StoreOrderReview = components["schemas"]["StoreOrderReviewDto"];
+export type StoreOrderReviewListResponse =
+  components["schemas"]["StoreOrderReviewListResponseDto"];
+export type ReplyOrderReviewDto = components["schemas"]["ReplyOrderReviewDto"];
 
 export type OrderMode = OrderResponse["mode"];
 export type OrderPaymentMethod = OrderResponse["paymentMethod"];
@@ -66,6 +72,10 @@ export type RefundStatus = components["schemas"]["RefundStatus"];
 
 export type OrderFilterField = (typeof orderFilterFieldValues)[number];
 export type OrderSortField = (typeof orderSortFieldValues)[number];
+export type StoreOrderReviewFilterField =
+  (typeof storeOrderReviewFilterFieldValues)[number];
+export type StoreOrderReviewSortField =
+  (typeof storeOrderReviewSortFieldValues)[number];
 export type DineInTableTokenResponse =
   components["schemas"]["DineInTableTokenResponseDto"];
 export type OrderModeTokenResponse =

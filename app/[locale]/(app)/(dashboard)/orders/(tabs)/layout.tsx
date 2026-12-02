@@ -63,6 +63,7 @@ const OrdersTabsLayout = ({ children }: { children: React.ReactNode }) => {
           { path: "/orders/board" },
           { path: "/orders/kitchen" },
           { path: "/orders/list" },
+          { path: "/orders/reviews" },
         ]}
       />
       {children}

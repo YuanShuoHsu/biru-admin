@@ -320,6 +320,10 @@
   "reviewReason": {
     "required": "审核说明为必填。"
   },
+  "reviewReply": {
+    "maxLength": "回复不能超过 {max} 个字符。",
+    "required": "回复为必填。"
+  },
   "role": {
     "required": "请选择角色。"
   },

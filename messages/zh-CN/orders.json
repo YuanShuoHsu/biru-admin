@@ -312,6 +312,32 @@
     "neverSeen": "尚未连接过",
     "tooltip": "最后连接：{lastSeenAt}。离线期间打印发票会改用浏览器；打印机恢复后，排队中的发票会自动打印。"
   },
+  "reviews": {
+    "actions": {
+      "deleteReply": {
+        "confirm": "确定要删除订单 <bold>{orderNumber}</bold> 反馈的回复吗？",
+        "success": "已删除订单 {orderNumber} 反馈的回复",
+        "title": "删除回复"
+      },
+      "editReply": {
+        "title": "编辑回复"
+      },
+      "label": "操作",
+      "reply": {
+        "expired": "这笔访客订单已超过个人信息保存期限，无法再回复",
+        "success": "已回复订单 {orderNumber} 的反馈",
+        "title": "回复"
+      }
+    },
+    "comment": "留言",
+    "disliked": "{name}（不喜欢）",
+    "items": "品项",
+    "label": "订单反馈",
+    "liked": "{name}（喜欢）",
+    "rating": "评分",
+    "repliedAt": "回复时间",
+    "reply": "门店回复"
+  },
   "status": {
     "OrderCancelled": "已取消",
     "OrderDelivered": "已送达",

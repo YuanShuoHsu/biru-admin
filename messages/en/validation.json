@@ -320,6 +320,10 @@
   "reviewReason": {
     "required": "Review reason is required."
   },
+  "reviewReply": {
+    "maxLength": "Reply cannot exceed {max} characters.",
+    "required": "Reply is required."
+  },
   "role": {
     "required": "Please select a role."
   },

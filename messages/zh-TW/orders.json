@@ -312,6 +312,32 @@
     "neverSeen": "尚未連線過",
     "tooltip": "最後連線：{lastSeenAt}。離線期間列印發票會改用瀏覽器；印表機恢復後，排隊中的發票會自動印出。"
   },
+  "reviews": {
+    "actions": {
+      "deleteReply": {
+        "confirm": "確定要刪除訂單 <bold>{orderNumber}</bold> 回饋的回覆嗎？",
+        "success": "已刪除訂單 {orderNumber} 回饋的回覆",
+        "title": "刪除回覆"
+      },
+      "editReply": {
+        "title": "編輯回覆"
+      },
+      "label": "操作",
+      "reply": {
+        "expired": "這筆訪客訂單已超過個資保存期限，無法再回覆",
+        "success": "已回覆訂單 {orderNumber} 的回饋",
+        "title": "回覆"
+      }
+    },
+    "comment": "留言",
+    "disliked": "{name}（不喜歡）",
+    "items": "品項",
+    "label": "訂單回饋",
+    "liked": "{name}（喜歡）",
+    "rating": "評分",
+    "repliedAt": "回覆時間",
+    "reply": "門市回覆"
+  },
   "status": {
     "OrderCancelled": "已取消",
     "OrderDelivered": "已送達",
