@@ -8409,6 +8409,7 @@ export interface components {
       | "scope"
       | "menuSectionIds"
       | "menuItemIds"
+      | "discountType"
       | "discountValue"
       | "minSubtotal"
       | "totalLimit"
@@ -32376,6 +32377,7 @@ export const couponSortFieldValues: ReadonlyArray<
   "scope",
   "menuSectionIds",
   "menuItemIds",
+  "discountType",
   "discountValue",
   "minSubtotal",
   "totalLimit",
