@@ -10,6 +10,9 @@ import type {
   OrderFilterField,
   OrderSortField,
   PrepTimeResponse,
+  StoreOrderReviewFilterField,
+  StoreOrderReviewListResponse,
+  StoreOrderReviewSortField,
 } from "@/types/orders";
 
 import { type GridQuery, getGridSearchParams } from "@/utils/dataGrid";
@@ -27,6 +30,27 @@ export const getAdminOrders = cache(
 
     return {
       orders: Array.isArray(result.data) ? result.data : [],
+      total: result.total || 0,
+    };
+  },
+);
+
+export const getStoreOrderReviews = cache(
+  async (
+    organizationSlug: string,
+    query: GridQuery<
+      StoreOrderReviewFilterField,
+      StoreOrderReviewSortField
+    > = {},
+    init?: RequestInit,
+  ) => {
+    const result = await fetcher<StoreOrderReviewListResponse>(
+      `/api/organizations/${organizationSlug}/reviews?${getGridSearchParams(query).toString()}`,
+      init,
+    );
+
+    return {
+      reviews: Array.isArray(result.data) ? result.data : [],
       total: result.total || 0,
     };
   },

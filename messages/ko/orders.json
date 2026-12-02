@@ -311,6 +311,32 @@
     "neverSeen": "연결된 적 없음",
     "tooltip": "마지막 연결: {lastSeenAt}. 오프라인 동안에는 브라우저에서 인쇄하며, 프린터가 복구되면 대기 중인 세금계산서가 자동으로 인쇄됩니다."
   },
+  "reviews": {
+    "actions": {
+      "deleteReply": {
+        "confirm": "주문 <bold>{orderNumber}</bold>의 의견에 단 답글을 삭제하시겠습니까?",
+        "success": "주문 {orderNumber}의 의견에 단 답글을 삭제했습니다",
+        "title": "답글 삭제"
+      },
+      "editReply": {
+        "title": "답글 수정"
+      },
+      "label": "작업",
+      "reply": {
+        "expired": "이 비회원 주문은 개인정보 보존 기간이 지나 더 이상 답글을 달 수 없습니다",
+        "success": "주문 {orderNumber}의 의견에 답글을 달았습니다",
+        "title": "답글"
+      }
+    },
+    "comment": "댓글",
+    "disliked": "{name} (별로예요)",
+    "items": "품목",
+    "label": "주문 의견",
+    "liked": "{name} (좋아요)",
+    "rating": "평점",
+    "repliedAt": "답글 일시",
+    "reply": "매장 답글"
+  },
   "status": {
     "OrderCancelled": "취소됨",
     "OrderDelivered": "전달 완료",

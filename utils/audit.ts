@@ -83,6 +83,8 @@ export const getAuditLogHref = (
       return `/banners/${resourceId}/audit-logs`;
     case "waitlistTicket":
       return `/waitlist/list/${resourceId}/audit-logs`;
+    case "orderReview":
+      return "/orders/reviews";
     case "cashDevice":
     case "catalogSection":
     case "catalogItem":
@@ -117,7 +119,6 @@ export const getAuditLogHref = (
     case "withholdingUnit":
     case "taxIdentity":
     case "withholdingCertificate":
-    case "orderReview":
       return null;
   }
 };

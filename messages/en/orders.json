@@ -311,6 +311,32 @@
     "neverSeen": "never connected",
     "tooltip": "Last connected: {lastSeenAt}. While offline, invoices are printed from the browser; queued invoices print automatically once the printer is back."
   },
+  "reviews": {
+    "actions": {
+      "deleteReply": {
+        "confirm": "Are you sure you want to delete the reply to the feedback on order <bold>{orderNumber}</bold>?",
+        "success": "Deleted the reply to the feedback on order {orderNumber}",
+        "title": "Delete reply"
+      },
+      "editReply": {
+        "title": "Edit reply"
+      },
+      "label": "Actions",
+      "reply": {
+        "expired": "This guest order is past its personal data retention period, so it can no longer be replied to.",
+        "success": "Replied to the feedback on order {orderNumber}",
+        "title": "Reply"
+      }
+    },
+    "comment": "Comment",
+    "disliked": "{name} (Dislike)",
+    "items": "Items",
+    "label": "Order Feedback",
+    "liked": "{name} (Like)",
+    "rating": "Rating",
+    "repliedAt": "Replied at",
+    "reply": "Reply from the store"
+  },
   "status": {
     "OrderCancelled": "Cancelled",
     "OrderDelivered": "Delivered",

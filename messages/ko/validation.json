@@ -323,6 +323,10 @@
   "reviewReason": {
     "required": "검토 사유는 필수입니다."
   },
+  "reviewReply": {
+    "maxLength": "답글은 {max}자를 초과할 수 없습니다.",
+    "required": "답글은 필수입니다."
+  },
   "role": {
     "required": "역할을 선택해 주세요."
   },

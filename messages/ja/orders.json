@@ -311,6 +311,32 @@
     "neverSeen": "未接続",
     "tooltip": "最終接続：{lastSeenAt}。オフライン中はブラウザから印刷します。プリンターが復旧すると、待機中のインボイスは自動で印刷されます。"
   },
+  "reviews": {
+    "actions": {
+      "deleteReply": {
+        "confirm": "注文 <bold>{orderNumber}</bold> のご意見への返信を削除してもよろしいですか？",
+        "success": "注文 {orderNumber} のご意見への返信を削除しました",
+        "title": "返信を削除"
+      },
+      "editReply": {
+        "title": "返信を編集"
+      },
+      "label": "操作",
+      "reply": {
+        "expired": "このゲスト注文は個人情報の保存期間を過ぎているため、返信できません",
+        "success": "注文 {orderNumber} のご意見に返信しました",
+        "title": "返信"
+      }
+    },
+    "comment": "コメント",
+    "disliked": "{name}（良くない）",
+    "items": "品目",
+    "label": "注文へのご意見",
+    "liked": "{name}（良い）",
+    "rating": "評価",
+    "repliedAt": "返信日時",
+    "reply": "店舗からの返信"
+  },
   "status": {
     "OrderCancelled": "キャンセル済み",
     "OrderDelivered": "受け渡し済み",
