@@ -1583,7 +1583,10 @@ const StoreLayout = ({
                 </TablePrompt>
               )}
               <OverlayActions>
-                <Tooltip title={tStoreLayout("export")}>
+                <Tooltip
+                  slotProps={{ popper: { container: canvasElement } }}
+                  title={tStoreLayout("export")}
+                >
                   <span>
                     <OverlayButton
                       aria-label={tStoreLayout("export")}
@@ -1596,6 +1599,7 @@ const StoreLayout = ({
                   </span>
                 </Tooltip>
                 <Tooltip
+                  slotProps={{ popper: { container: canvasElement } }}
                   title={tStoreLayout(
                     fullscreen ? "exitFullscreen" : "fullscreen",
                   )}
