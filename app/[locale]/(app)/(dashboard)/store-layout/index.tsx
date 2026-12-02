@@ -84,6 +84,7 @@ import {
   Switch,
   ToggleButton,
   ToggleButtonGroup,
+  Tooltip,
   Typography,
 } from "@mui/material";
 import { blueGrey, grey } from "@mui/material/colors";
@@ -1582,28 +1583,40 @@ const StoreLayout = ({
                 </TablePrompt>
               )}
               <OverlayActions>
-                <OverlayButton
-                  aria-label={tStoreLayout("export")}
-                  disabled={loading}
-                  onClick={handleExport}
-                  size="small"
-                >
-                  <Download fontSize="small" />
-                </OverlayButton>
-                <OverlayButton
-                  aria-label={tStoreLayout(
+                <Tooltip title={tStoreLayout("export")}>
+                  <span>
+                    <OverlayButton
+                      aria-label={tStoreLayout("export")}
+                      disabled={loading}
+                      onClick={handleExport}
+                      size="small"
+                    >
+                      <Download fontSize="small" />
+                    </OverlayButton>
+                  </span>
+                </Tooltip>
+                <Tooltip
+                  title={tStoreLayout(
                     fullscreen ? "exitFullscreen" : "fullscreen",
                   )}
-                  disabled={loading}
-                  onClick={handleFullscreen}
-                  size="small"
                 >
-                  {fullscreen ? (
-                    <FullscreenExit fontSize="small" />
-                  ) : (
-                    <Fullscreen fontSize="small" />
-                  )}
-                </OverlayButton>
+                  <span>
+                    <OverlayButton
+                      aria-label={tStoreLayout(
+                        fullscreen ? "exitFullscreen" : "fullscreen",
+                      )}
+                      disabled={loading}
+                      onClick={handleFullscreen}
+                      size="small"
+                    >
+                      {fullscreen ? (
+                        <FullscreenExit fontSize="small" />
+                      ) : (
+                        <Fullscreen fontSize="small" />
+                      )}
+                    </OverlayButton>
+                  </span>
+                </Tooltip>
               </OverlayActions>
             </CanvasOverlay>
           </>
