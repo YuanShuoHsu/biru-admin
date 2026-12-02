@@ -78,6 +78,37 @@
     "wastedCost": "Waste cost"
   },
   "label": "Reports",
+  "menuEngineering": {
+    "category": {
+      "dog": "Dog",
+      "plowhorse": "Plowhorse",
+      "puzzle": "Puzzle",
+      "star": "Star"
+    },
+    "chart": {
+      "marginThreshold": "Margin threshold",
+      "point": "{name}: {quantity, number} servings, {unitGrossProfit} per serving",
+      "popularityThreshold": "Popularity threshold"
+    },
+    "item": {
+      "category": "Category",
+      "cost": "Standard cost",
+      "grossMarginRate": "Gross margin",
+      "grossProfit": "Gross profit",
+      "name": "Item",
+      "quantity": "Net servings",
+      "revenue": "Revenue excl. tax",
+      "unitGrossProfit": "Contribution margin per serving"
+    },
+    "marginThreshold": "Margin threshold per serving",
+    "note": "Stars meet both thresholds; plowhorses sell well but earn less per serving (consider repricing or cutting cost); puzzles earn well per serving but sell less (consider promoting them); dogs are below both. The margin threshold is the classified items' total gross profit ÷ their total net servings, the serving-weighted average margin per serving; the popularity threshold is their average net servings × 70%. Revenue excludes tax and is net of discounts and refunds. Cost uses recipes at current ingredient prices, the same as break-even, including add-ons and modifiers, not the prices at the time of sale. Items with no cost or with net servings ≤ 0 are left out of the quadrants and thresholds.",
+    "popularityThreshold": "Popularity threshold (servings)",
+    "unclassified": {
+      "noNetQuantity": "Not classified: net servings ≤ 0",
+      "unpriced": "Not classified: cost not set"
+    },
+    "unpricedItems": "{count, plural, one {# item has} other {# items have}} no recipe or a recipe with unpriced ingredients, so the cost isn't set and {count, plural, one {it is} other {they are}} left out of the quadrants and thresholds."
+  },
   "operatingCosts": {
     "actions": {
       "create": {
@@ -160,6 +191,7 @@
   "tabs": {
     "breakEven": "Break-even",
     "inventory": "Inventory",
+    "menuEngineering": "Item profitability",
     "personnel": "Personnel cost",
     "sales": "Sales"
   },

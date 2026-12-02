@@ -28,6 +28,7 @@ import {
   toReportGridQuery,
   toStoreDate,
 } from "./definitions";
+import MenuEngineeringChart from "./MenuEngineeringChart";
 
 import DataGrid from "@/components/DataGrid";
 import EmptyCell, { renderEmptyableCell } from "@/components/EmptyCell";
@@ -70,7 +71,10 @@ import {
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import type { PickerChangeHandlerContext } from "@mui/x-date-pickers/models";
 
-import { salesReportGroupByValues } from "@/types/api";
+import {
+  menuEngineeringCategoryValues,
+  salesReportGroupByValues,
+} from "@/types/api";
 import type { FilterOperator, SortDirection } from "@/types/dataGrid";
 import type { ApiOrderMode } from "@/types/orderMode";
 import type { OrderPaymentMethod } from "@/types/orders";
@@ -80,6 +84,8 @@ import type {
   BreakEvenReportResponse,
   InventoryReportResponse,
   InventoryReportRow,
+  MenuEngineeringReportResponse,
+  MenuEngineeringRow,
   PersonnelCostReportResponse,
   PersonnelCostReportRow,
   SalesReportGroupBy,
@@ -95,6 +101,7 @@ import {
 } from "@/utils/dataGrid";
 import {
   getIngredientEnumOptions,
+  getMenuEngineeringEnumOptions,
   getOrderEnumOptions,
 } from "@/utils/enumOptions";
 import { fetcher } from "@/utils/fetcher";
@@ -160,6 +167,13 @@ const BREAK_EVEN_TARGET_SUMMARY = [
   "dailyTargetRevenue",
 ] as const;
 
+const MENU_ENGINEERING_MONEY_FIELDS = [
+  "revenue",
+  "cost",
+  "grossProfit",
+  "unitGrossProfit",
+] as const;
+
 const INVENTORY_FIELDS = [
   "opening",
   "received",
@@ -193,6 +207,7 @@ interface ReportGridState {
   filterOperator?: FilterOperator;
   filterValue?: string;
   inventory?: InventoryReportResponse;
+  menuEngineering?: MenuEngineeringReportResponse;
   page: number;
   pageSize: number;
   personnel?: PersonnelCostReportResponse;
@@ -217,6 +232,7 @@ const ReportTable = ({
   filterValue,
   inventory: initialInventory,
   loading,
+  menuEngineering: initialMenuEngineering,
   organization,
   page,
   pageSize,
@@ -273,6 +289,11 @@ const ReportTable = ({
     [tInventory],
   );
 
+  const menuEngineeringEnumOptions = useMemo(
+    () => getMenuEngineeringEnumOptions(tReports),
+    [tReports],
+  );
+
   const salesValueOptions = useMemo<
     Partial<Record<SalesReportGroupBy, ValueOptions[]>>
   >(() => {
@@ -287,7 +308,11 @@ const ReportTable = ({
       paginationModel,
       filterModel,
       sortModel,
-      tab === "inventory" ? enumOptions : undefined,
+      tab === "inventory"
+        ? enumOptions
+        : tab === "menuEngineering"
+          ? menuEngineeringEnumOptions
+          : undefined,
     ),
   )}`;
 
@@ -342,6 +367,17 @@ const ReportTable = ({
     !loading && tab === "breakEven" ? reportUrl : null,
     (url: string) => fetcher<BreakEvenReportResponse>(url),
     { ...swrOptions, fallbackData: initialBreakEven },
+  );
+
+  const {
+    data: menuEngineering,
+    error: menuEngineeringError,
+    isValidating: isValidatingMenuEngineering,
+    mutate: mutateMenuEngineering,
+  } = useSWR(
+    !loading && tab === "menuEngineering" ? reportUrl : null,
+    (url: string) => fetcher<MenuEngineeringReportResponse>(url),
+    { ...swrOptions, fallbackData: initialMenuEngineering },
   );
 
   const formatRate = (value: number) => format.number(value, PERCENT_FORMAT);
@@ -568,21 +604,85 @@ const ReportTable = ({
     ],
   );
 
+  const menuEngineeringColumns = useMemo<GridColDef[]>(
+    () => [
+      {
+        field: "name",
+        filterOperators: stringFilterOperators,
+        headerName: tReports("menuEngineering.item.name"),
+      },
+      {
+        field: "category",
+        filterOperators: enumFilterOperators,
+        headerName: tReports("menuEngineering.item.category"),
+        type: "singleSelect",
+        valueOptions: menuEngineeringEnumOptions.category,
+        renderCell: ({ row }: { row: MenuEngineeringRow }) =>
+          row.category === null ? (
+            <Typography color="textSecondary" component="span" variant="body2">
+              {tReports(
+                row.cost === null && row.quantity !== 0
+                  ? "menuEngineering.unclassified.unpriced"
+                  : "menuEngineering.unclassified.noNetQuantity",
+              )}
+            </Typography>
+          ) : undefined,
+      },
+      {
+        field: "quantity",
+        filterOperators: numberFilterOperators,
+        headerName: tReports("menuEngineering.item.quantity"),
+        type: "number",
+      },
+      ...MENU_ENGINEERING_MONEY_FIELDS.map((field) => ({
+        field,
+        filterOperators: numberFilterOperators,
+        headerName: tReports(`menuEngineering.item.${field}`),
+        type: "number" as const,
+        renderCell: renderEmptyableCell,
+        valueFormatter: (value: number | null) =>
+          value === null ? "" : formatMoney(value, currency),
+      })),
+      {
+        field: "grossMarginRate",
+        filterOperators: numberFilterOperators,
+        headerName: tReports("menuEngineering.item.grossMarginRate"),
+        type: "number",
+        renderCell: renderEmptyableCell,
+        valueFormatter: (value: MenuEngineeringRow["grossMarginRate"]) =>
+          value === null ? "" : format.number(value, PERCENT_FORMAT),
+      },
+    ],
+    [
+      currency,
+      enumFilterOperators,
+      format,
+      formatMoney,
+      menuEngineeringEnumOptions.category,
+      numberFilterOperators,
+      stringFilterOperators,
+      tReports,
+    ],
+  );
+
   const error = {
     breakEven: breakEvenError,
     inventory: inventoryError,
+    menuEngineering: menuEngineeringError,
     personnel: personnelError,
     sales: salesError,
   }[tab];
   const isValidating = {
     breakEven: isValidatingBreakEven,
     inventory: isValidatingInventory,
+    menuEngineering: isValidatingMenuEngineering,
     personnel: isValidatingPersonnel,
     sales: isValidatingSales,
   }[tab];
   const retry = {
     breakEven: mutateBreakEven,
     inventory: mutateInventory,
+    menuEngineering: mutateMenuEngineering,
     personnel: mutatePersonnel,
     sales: mutateSales,
   }[tab];
@@ -607,6 +707,66 @@ const ReportTable = ({
 
   const formatOptionalMoney = (value: number | null) =>
     value === null ? <EmptyCell /> : formatMoney(value, currency);
+
+  if (tab === "menuEngineering")
+    return (
+      <>
+        {menuEngineering && (
+          <SummaryStack>
+            <TotalsStack direction="row">
+              {menuEngineeringCategoryValues.map((category) => (
+                <Typography key={category} variant="subtitle2">
+                  {tReports(`menuEngineering.category.${category}`)}{" "}
+                  {format.number(menuEngineering.counts[category])}
+                </Typography>
+              ))}
+            </TotalsStack>
+            <TotalsStack direction="row">
+              <Typography variant="body2">
+                {tReports("menuEngineering.marginThreshold")}{" "}
+                {menuEngineering.marginThreshold === null ? (
+                  <EmptyCell />
+                ) : (
+                  formatMoney(menuEngineering.marginThreshold, currency)
+                )}
+              </Typography>
+              <Typography variant="body2">
+                {tReports("menuEngineering.popularityThreshold")}{" "}
+                {menuEngineering.popularityThreshold === null ? (
+                  <EmptyCell />
+                ) : (
+                  format.number(menuEngineering.popularityThreshold, {
+                    maximumFractionDigits: 2,
+                  })
+                )}
+              </Typography>
+            </TotalsStack>
+            {menuEngineering.counts.unpriced > 0 && (
+              <Typography color="textSecondary" variant="body2">
+                {tReports("menuEngineering.unpricedItems", {
+                  count: menuEngineering.counts.unpriced,
+                })}
+              </Typography>
+            )}
+            <Typography color="textSecondary" variant="body2">
+              {tReports("menuEngineering.note")}
+            </Typography>
+          </SummaryStack>
+        )}
+        <MenuEngineeringChart
+          currency={currency}
+          loading={loading}
+          report={menuEngineering}
+        />
+        <DataGrid
+          {...gridProps}
+          columns={menuEngineeringColumns}
+          getRowId={({ menuItemId }) => menuItemId}
+          rowCount={menuEngineering?.total ?? 0}
+          rows={menuEngineering?.rows ?? []}
+        />
+      </>
+    );
 
   if (tab === "breakEven")
     return (
@@ -983,6 +1143,12 @@ const Reports = ({
         )}
         {canViewBreakEven && (
           <Tab label={tReports("tabs.breakEven")} value="breakEven" />
+        )}
+        {canViewBreakEven && (
+          <Tab
+            label={tReports("tabs.menuEngineering")}
+            value="menuEngineering"
+          />
         )}
       </Tabs>
       <ToolbarStack direction="row">

@@ -78,6 +78,37 @@
     "wastedCost": "報廢成本"
   },
   "label": "報表",
+  "menuEngineering": {
+    "category": {
+      "dog": "待檢討",
+      "plowhorse": "主力",
+      "puzzle": "潛力",
+      "star": "明星"
+    },
+    "chart": {
+      "marginThreshold": "每份毛利門檻",
+      "point": "{name}：{quantity, number} 份，每份毛利 {unitGrossProfit}",
+      "popularityThreshold": "銷量門檻"
+    },
+    "item": {
+      "category": "分類",
+      "cost": "標準成本",
+      "grossMarginRate": "毛利率",
+      "grossProfit": "毛利",
+      "name": "品項",
+      "quantity": "淨份數",
+      "revenue": "未稅營收",
+      "unitGrossProfit": "每份貢獻毛利"
+    },
+    "marginThreshold": "每份毛利門檻",
+    "note": "明星：每份毛利與銷量都不低於門檻；主力：銷量高、每份毛利低（考慮調價或降低成本）；潛力：每份毛利高、銷量低（考慮推廣）；待檢討：兩者皆低。每份毛利門檻是可分類品項的毛利合計 ÷ 淨份數合計，也就是依份數加權的平均每份毛利；銷量門檻是可分類品項的平均淨份數 × 70%。營收不含稅，已扣除折扣與退款。成本依食譜以目前的食材進價計算（與損益平衡相同），含加購與客製選項，不是銷售當下的進價。成本未設定或淨份數 ≤ 0 的品項不列入四象限與門檻計算。",
+    "popularityThreshold": "銷量門檻（份）",
+    "unclassified": {
+      "noNetQuantity": "淨份數 ≤ 0，未分類",
+      "unpriced": "成本未設定，未分類"
+    },
+    "unpricedItems": "有 {count, number} 個品項沒有食譜或食譜有未定價的食材，成本未設定，未列入四象限與門檻計算。"
+  },
   "operatingCosts": {
     "actions": {
       "create": {
@@ -160,6 +191,7 @@
   "tabs": {
     "breakEven": "損益平衡",
     "inventory": "庫存",
+    "menuEngineering": "品項獲利",
     "personnel": "人事成本",
     "sales": "銷售"
   },

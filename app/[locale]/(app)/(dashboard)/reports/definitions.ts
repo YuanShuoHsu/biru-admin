@@ -17,6 +17,8 @@ import {
   breakEvenItemSortFieldValues,
   inventoryReportFilterFieldValues,
   inventoryReportSortFieldValues,
+  menuEngineeringFilterFieldValues,
+  menuEngineeringSortFieldValues,
   personnelCostReportFilterFieldValues,
   personnelCostReportSortFieldValues,
   salesReportFilterFieldValues,
@@ -40,6 +42,7 @@ export const REPORT_TABS = [
   "inventory",
   "personnel",
   "breakEven",
+  "menuEngineering",
 ] as const;
 
 export type ReportTab = (typeof REPORT_TABS)[number];
@@ -55,6 +58,10 @@ export const REPORT_GRID_FIELDS: Record<
   inventory: {
     filterFields: inventoryReportFilterFieldValues,
     sortFields: inventoryReportSortFieldValues,
+  },
+  menuEngineering: {
+    filterFields: menuEngineeringFilterFieldValues,
+    sortFields: menuEngineeringSortFieldValues,
   },
   personnel: {
     filterFields: personnelCostReportFilterFieldValues,
@@ -239,6 +246,7 @@ export const getReportQuery = ({
 const REPORT_PATHS: Record<ReportTab, string> = {
   breakEven: "break-even",
   inventory: "inventory",
+  menuEngineering: "menu-engineering",
   personnel: "personnel",
   sales: "sales",
 };
@@ -273,7 +281,11 @@ export const toReportGridQuery = (tab: ReportTab, params: URLSearchParams) => {
       scaleFilterValue(filterValue, (value) => Math.round(value * 100)),
     );
 
-  if (tab === "breakEven" && filterValue && filterField === "grossMarginRate")
+  if (
+    (tab === "breakEven" || tab === "menuEngineering") &&
+    filterValue &&
+    filterField === "grossMarginRate"
+  )
     params.set(
       "filterValue",
       scaleFilterValue(filterValue, (value) => value / 100),

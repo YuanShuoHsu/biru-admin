@@ -78,6 +78,37 @@
     "wastedCost": "廃棄コスト"
   },
   "label": "レポート",
+  "menuEngineering": {
+    "category": {
+      "dog": "ドッグ",
+      "plowhorse": "プラウホース",
+      "puzzle": "パズル",
+      "star": "スター"
+    },
+    "chart": {
+      "marginThreshold": "1食あたり粗利の基準",
+      "point": "{name}：{quantity, number} 食、1食あたり粗利 {unitGrossProfit}",
+      "popularityThreshold": "販売数の基準"
+    },
+    "item": {
+      "category": "分類",
+      "cost": "標準原価",
+      "grossMarginRate": "粗利率",
+      "grossProfit": "粗利",
+      "name": "品目",
+      "quantity": "純販売数",
+      "revenue": "税抜売上",
+      "unitGrossProfit": "1食あたり貢献粗利"
+    },
+    "marginThreshold": "1食あたり粗利の基準",
+    "note": "スター：1食あたり粗利と販売数がどちらも基準以上。プラウホース：よく売れるが1食あたり粗利が低い（価格や原価の見直しを検討）。パズル：1食あたり粗利は高いが販売数が少ない（販促を検討）。ドッグ：どちらも基準未満。1食あたり粗利の基準は、分類できる品目の粗利合計 ÷ 純販売数合計（販売数で加重した平均）、販売数の基準は分類できる品目の平均純販売数 × 70% です。売上は税抜きで、割引と返金を差し引いています。原価はレシピと現在の食材仕入価格で計算し（損益分岐と同じ）、追加品とカスタマイズを含みます。販売時点の仕入価格ではありません。原価未設定または純販売数が 0 以下の品目は 4 分類と基準の計算に含めません。",
+    "popularityThreshold": "販売数の基準（食）",
+    "unclassified": {
+      "noNetQuantity": "純販売数が 0 以下のため未分類",
+      "unpriced": "原価未設定のため未分類"
+    },
+    "unpricedItems": "{count, number} 品目はレシピがないか未設定価格の食材があるため原価が未設定で、4 分類と基準の計算に含めていません。"
+  },
   "operatingCosts": {
     "actions": {
       "create": {
@@ -160,6 +191,7 @@
   "tabs": {
     "breakEven": "損益分岐",
     "inventory": "在庫",
+    "menuEngineering": "品目別収益",
     "personnel": "人件費",
     "sales": "売上"
   },
