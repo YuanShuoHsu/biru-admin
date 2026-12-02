@@ -22,10 +22,6 @@ export const useUpdateLocationFormSchema = () => {
         .string()
         .trim()
         .min(1, { error: tValidation("addressCountry.notSelected") }),
-      currency: z
-        .string()
-        .trim()
-        .min(1, { error: tValidation("currency.notSelected") }),
       addressLocality: z
         .string()
         .trim()
