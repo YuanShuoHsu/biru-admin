@@ -26,7 +26,7 @@
 | 彈珠汽水糖漿   | [三田飲料 彈珠汽水糖漿 1000ml](https://www.mlf.com.tw/index.php?route=product/product&product_id=415&shop_type=1&path=193)                      | [三商食品](https://www.mlf.com.tw)                                  | 待詢價                                                                                | 1000ml | 待定          |
 | 哈密瓜濃縮汁   | [三田飲料 哈密瓜濃縮汁 1000ml](https://www.mlf.com.tw/index.php?route=product/product&product_id=687&shop_type=1&path=193)                      | [三商食品](https://www.mlf.com.tw)                                  | 待詢價                                                                                | 1000ml | 待定          |
 | 阿華田         | [阿華田 營養巧克力麥芽飲品經典組 1350公克 X 2入](https://www.costco.com.tw/p/358908)                                                            | [Costco](https://www.costco.com.tw)                                 | 679元                                                                                 | 2.7kg  | 0.251元/g     |
-| 蜂蜜脆片       | 雀巢蜂蜜脆片（配優格）                                                                                                                          | [全聯全電商](https://pxbox.es.pxmart.com.tw)                        | 待定                                                                                  | 待定   | 待定          |
+| 蜂蜜脆片       | [雀巢蜂蜜脆片 370g](https://pxbox.es.pxmart.com.tw/product/4456)                                                                                | [全聯全電商](https://pxbox.es.pxmart.com.tw)                        | 132元                                                                                 | 370g   | 0.357元/g     |
 | 橄欖油         | [奧利塔純橄欖油 1L](https://shop.hseiyi.com/SalePage/Index/5815098)                                                                             | [義大利廚房](https://shop.hseiyi.com)                               | 499元                                                                                 | 1L     | 0.499元/ml    |
 | 牛番茄         | [履歷牛番茄 500g/盒](https://online.uni-prosperity.com.tw/zh/2202103200101.html)                                                                | [萬家福](https://online.uni-prosperity.com.tw)                      | 69元                                                                                  | 500g   | 0.138元/g     |
 | 西芹           | [美國西芹 600g](https://online.uni-prosperity.com.tw/zh/2201039800101.html)                                                                     | [萬家福](https://online.uni-prosperity.com.tw)                      | 79元                                                                                  | 600g   | 0.132元/g     |
@@ -114,6 +114,7 @@
 - 乾辣椒片：由辣度選項的食譜扣庫存，不列進品項食譜（見 [辣度](recipes.md#辣度)）。網站只標示最低價 50 元，推定為 30g 夾鏈袋，下單前向店家確認；90g 大包裝較划算。
 - 甘蔗液糖：用於飲品甜度（見[甜度](recipes.md#甜度)）。開店初期用 5kg 瓶裝；每日用量穩定後可改 25kg 桶裝（網路約 890–970 元，每 kg 約 37 元）。
 - 綠花椰菜：IQF 冷凍青花菜，172 元是 3 包組（516 元）的每包均價，單包促銷價較高；冷凍保存，用前取需要的量。目前只用於[寵物餐](recipes.md#寵物餐)。
+- 蜂蜜脆片：用作優格配料。132 元是原價，網站常有特價（查價時 119 元，約 0.322 元/g）；另有 220g 袋裝 79 元（0.359 元/g），盒裝較划算。過敏原：含麩質的穀物；製造廠房有處理堅果、牛奶、大豆，菜單說明要標示。
 - 奶油、低筋麵粉：目前是網路零售價，開店前改找烘焙材料行報價。
 - 奶油乳酪、雞蛋：目前是網路零售價，開店前改找烘焙材料行或蛋商報價。雞蛋以去殼後的全蛋重量計，包裝重量含殼，實際成本略高。
 
