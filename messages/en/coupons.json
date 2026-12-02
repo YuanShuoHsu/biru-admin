@@ -120,10 +120,10 @@
     "placeholder": "Please enter your per-user usage limit"
   },
   "pointsCost": {
-    "exclusiveHint": "Points-redeemable coupons can only be obtained with points and cannot be claimed, public, or auto-issued",
-    "hint": "Members can redeem it to My Coupons with points on the points page",
-    "label": "Points cost",
-    "placeholder": "Please enter your points cost"
+    "exclusiveHint": "Cat Treat coupons can only be obtained with Cat Treats and cannot be claimed, public, or auto-issued",
+    "hint": "Members can redeem it to My Coupons with Cat Treats on the Cat Treats page",
+    "label": "Cat Treats cost",
+    "placeholder": "Please enter your Cat Treats cost"
   },
   "recipients": {
     "grantedBy": "Granted by",
@@ -146,7 +146,7 @@
     "birthday": "Birthday gift",
     "claimed": "Claimed",
     "granted": "Granted",
-    "redeemed": "Points redemption",
+    "redeemed": "Cat Treats redemption",
     "signup": "Sign-up gift",
     "spend": "Spend reward"
   },

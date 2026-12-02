@@ -2,17 +2,17 @@
   "accountingValuePerPoint": {
     "empty": "미설정",
     "hint": "정산용으로만 사용되며 적립·사용에는 영향을 주지 않습니다",
-    "label": "포인트당 회계 가치",
-    "placeholder": "포인트당 회계 가치를 입력해 주세요",
+    "label": "고양이 캔 1개당 회계 가치",
+    "placeholder": "고양이 캔 1개당 회계 가치를 입력해 주세요",
     "value": "{value, number}"
   },
   "amountPerPoint": {
     "label": "적립 비율",
-    "value": "NT${value, number}당 1포인트"
+    "value": "NT${value, number}당 고양이 캔 1개"
   },
-  "label": "포인트 설정",
+  "label": "고양이 캔 설정",
   "update": {
-    "success": "포인트 설정을 업데이트했습니다",
-    "title": "포인트 설정 편집"
+    "success": "고양이 캔 설정을 업데이트했습니다",
+    "title": "고양이 캔 설정 편집"
   }
 }

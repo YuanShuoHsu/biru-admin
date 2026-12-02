@@ -2,17 +2,17 @@
   "accountingValuePerPoint": {
     "empty": "未設定",
     "hint": "照合専用で、会員の獲得・交換には影響しません",
-    "label": "1ポイントの会計上の価値",
-    "placeholder": "1ポイントの会計上の価値を入力してください",
+    "label": "ねこ缶 1 個の会計上の価値",
+    "placeholder": "ねこ缶 1 個の会計上の価値を入力してください",
     "value": "{value, number}"
   },
   "amountPerPoint": {
-    "label": "ポイント付与率",
-    "value": "NT${value, number} ごとに 1 ポイント"
+    "label": "ねこ缶付与率",
+    "value": "NT${value, number} ごとにねこ缶 1 個"
   },
-  "label": "ポイント設定",
+  "label": "ねこ缶設定",
   "update": {
-    "success": "ポイント設定を更新しました",
-    "title": "ポイント設定を編集"
+    "success": "ねこ缶設定を更新しました",
+    "title": "ねこ缶設定を編集"
   }
 }

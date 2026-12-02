@@ -1,18 +1,18 @@
 {
   "accountingValuePerPoint": {
     "empty": "未設定",
-    "hint": "只用於對帳，不影響會員累點與兌換",
-    "label": "每點會計價值",
-    "placeholder": "請輸入每點會計價值",
+    "hint": "只用於對帳，不影響會員累積與兌換貓罐頭",
+    "label": "每個貓罐頭的會計價值",
+    "placeholder": "請輸入每個貓罐頭的會計價值",
     "value": "{value, number}"
   },
   "amountPerPoint": {
-    "label": "集點比例",
-    "value": "每 {value, number} 元 1 點"
+    "label": "貓罐頭比例",
+    "value": "每 {value, number} 元 1 個貓罐頭"
   },
-  "label": "點數設定",
+  "label": "貓罐頭設定",
   "update": {
-    "success": "已更新點數設定",
-    "title": "編輯點數設定"
+    "success": "已更新貓罐頭設定",
+    "title": "編輯貓罐頭設定"
   }
 }

@@ -402,24 +402,24 @@
         "placeholder": "例如：补登漏掉的消费",
         "required": "请输入调整原因"
       },
-      "ownerOnly": "{points, plural, other {本店对同一会员当日补点与扣点合计超过 {points, number} 点时，只有拥有者能调整}}",
+      "ownerOnly": "{points, plural, other {本店对同一会员当日补发与扣除的猫罐头合计超过 {points, number} 个时，只有拥有者能调整}}",
       "points": {
-        "hint": "正数为补点、负数为扣点；扣点只扣本店发出且未过期的点数",
+        "hint": "正数为补发、负数为扣除；扣除只扣本店发出且未过期的猫罐头",
         "invalid": "请输入 -{limit, number} 到 {limit, number} 之间、不为 0 的整数",
-        "label": "调整点数",
-        "placeholder": "请输入调整点数"
+        "label": "调整猫罐头数",
+        "placeholder": "请输入调整的猫罐头数"
       },
-      "success": "已调整 {email} 的点数",
-      "title": "补点／扣点"
+      "success": "已调整 {email} 的猫罐头",
+      "title": "补发／扣除猫罐头"
     },
-    "label": "点数",
+    "label": "猫罐头",
     "transactions": {
       "createdAt": "建立时间",
       "expiresAt": "到期日",
       "note": "调整原因",
       "orderNumber": "订单编号",
-      "points": "点数",
-      "remainingPoints": "剩余点数",
+      "points": "猫罐头",
+      "remainingPoints": "剩余猫罐头",
       "type": "类型",
       "userEmail": "Email",
       "userName": "会员"

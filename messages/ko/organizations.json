@@ -402,24 +402,24 @@
         "placeholder": "예: 누락된 구매 내역 반영",
         "required": "조정 사유를 입력하세요"
       },
-      "ownerOnly": "{points, plural, other {이 매장에서 한 회원에 대한 하루 적립과 차감 합계가 {points, number}포인트를 초과하면 소유자만 조정할 수 있습니다}}",
+      "ownerOnly": "{points, plural, other {이 매장에서 한 회원에 대한 하루 고양이 캔 적립과 차감 합계가 {points, number}개를 초과하면 소유자만 조정할 수 있습니다}}",
       "points": {
-        "hint": "양수는 적립, 음수는 차감입니다. 차감은 이 매장에서 적립한 만료되지 않은 포인트에서만 이루어집니다",
+        "hint": "양수는 적립, 음수는 차감입니다. 차감은 이 매장에서 적립한 만료되지 않은 고양이 캔에서만 이루어집니다",
         "invalid": "-{limit, number}~{limit, number} 사이의 0이 아닌 정수를 입력하세요",
-        "label": "조정 포인트",
-        "placeholder": "조정할 포인트를 입력하세요"
+        "label": "고양이 캔 조정 수",
+        "placeholder": "조정할 고양이 캔 수를 입력하세요"
       },
-      "success": "{email}의 포인트를 조정했습니다",
-      "title": "포인트 적립/차감"
+      "success": "{email}의 고양이 캔을 조정했습니다",
+      "title": "고양이 캔 적립/차감"
     },
-    "label": "포인트",
+    "label": "고양이 캔",
     "transactions": {
       "createdAt": "생성 시간",
       "expiresAt": "만료일",
       "note": "조정 사유",
       "orderNumber": "주문 번호",
-      "points": "포인트",
-      "remainingPoints": "남은 포인트",
+      "points": "고양이 캔",
+      "remainingPoints": "남은 고양이 캔",
       "type": "유형",
       "userEmail": "이메일",
       "userName": "회원"

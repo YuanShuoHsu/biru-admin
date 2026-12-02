@@ -120,10 +120,10 @@
     "placeholder": "請輸入您的每人使用次數上限"
   },
   "pointsCost": {
-    "exclusiveHint": "點數兌換券僅能以點數兌換取得，不開放領取、公開或自動發放",
-    "hint": "設定後會員可於點數頁以點數兌換至我的優惠券",
-    "label": "兌換所需點數",
-    "placeholder": "請輸入您的兌換所需點數"
+    "exclusiveHint": "貓罐頭兌換券僅能以貓罐頭兌換取得，不開放領取、公開或自動發放",
+    "hint": "設定後會員可於貓罐頭頁以貓罐頭兌換至我的優惠券",
+    "label": "兌換所需貓罐頭",
+    "placeholder": "請輸入您的兌換所需貓罐頭"
   },
   "recipients": {
     "grantedBy": "發放者",
@@ -146,7 +146,7 @@
     "birthday": "生日禮",
     "claimed": "會員領取",
     "granted": "後台發放",
-    "redeemed": "點數兌換",
+    "redeemed": "貓罐頭兌換",
     "signup": "註冊禮",
     "spend": "消費贈禮"
   },
