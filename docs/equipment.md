@@ -141,13 +141,13 @@
 
 ## 外場區
 
-| 品項   | 品牌  | 型號                                                                      | 單價（TWD） | 數量 | 小計（TWD） | 尺寸（mm）                                                                                                        | 淨重  | 電源                       | 功率 |
-| ------ | ----- | ------------------------------------------------------------------------- | ----------- | ---- | ----------- | ----------------------------------------------------------------------------------------------------------------- | ----- | -------------------------- | ---- |
-| 發票機 | Epson | [TM-m30III 熱感出單機](https://www.epson.com.sg/p/C31CK50302)             | 已購入      | 1    |             | [寬127×深128×高129](https://tritonstore.com.au/wp-content/uploads/Epson-TM-M30III-Receipt-Printer-Spec-Sheet.pdf) | 1.3kg |                            |      |
-| 貼標機 | Epson | [TM-L100 免底紙標籤機](https://www3.epson.com.hk/en/products/tm-l100-501) | 待詢價      | 1    |             | [寬140×深148.5×高207](https://www.epson.com.au/pos/products/Printers/DisplaySpecs.asp?id=TM-L100)                 | 1.9kg | DC 24V（附 PS-190 變壓器） |      |
+| 品項   | 品牌  | 型號                                                                      | 單價（TWD） | 數量 | 小計（TWD） | 尺寸（mm）                                                                                                        | 淨重  | 電源                 | 功率 |
+| ------ | ----- | ------------------------------------------------------------------------- | ----------- | ---- | ----------- | ----------------------------------------------------------------------------------------------------------------- | ----- | -------------------- | ---- |
+| 發票機 | Epson | [TM-m30III 熱感出單機](https://www.epson.com.sg/p/C31CK50302)             | 已購入      | 1    |             | [寬127×深128×高129](https://tritonstore.com.au/wp-content/uploads/Epson-TM-M30III-Receipt-Printer-Spec-Sheet.pdf) | 1.3kg |                      |      |
+| 貼標機 | TSC   | [DH220 熱感標籤機（乙太網路版）](https://emea.tscprinters.com/node/28952) | 待詢價      | 1    |             |                                                                                                                   |       | DC 24V（外接變壓器） |      |
 
 - 發票機：放在出餐口，出餐時把發票一起交給顧客。系統透過 Epson Server Direct Print 送單，不需要店內電腦。
-- 貼標機：外帶類訂單（現場外帶、外帶自取、貓速通）的每一杯、每一份各印一張標籤，內用不印。和發票機一樣走 Server Direct Print（[支援機型見 Epson 手冊](https://download3.ebz.epson.net/dsc/f/03/00/15/11/94/75040f7a3a4820be9d893653c34470f99b306384/ov_SDP_um_en_revU.pdf)）。用 40mm 寬（杯貼尺寸），耗材只用 [Epson 測試清單](https://cdn.pdx.stibosystems.com/submitted/assets/73fc40d2-58cf-334d-a8ab-be4ebec69b2e/5503c974-e999-5c1b-84d1-a64a03f5acae/5503c974-e999-5c1b-84d1-a64a03f5acae_m_pdf_1.pdf) 上的免底紙標籤，非測試耗材造成的損壞不在保固內：首選 Iconex 9023-2576（清單標註飲品用、可重貼），備選 UPM Raflatac RL50／RL52 OptiCut。台灣查不到公開販售，先向台灣愛普生 POS 部門確認公司貨，否則向 Epson 香港購買（[C31CJ52301，HK$4,000，含 PS-190](https://www3.epson.com.hk/en/products/tm-l100-501)）。開店前先買 1 台與 1 箱耗材，實測冰飲杯外凝結水珠時的黏性與熱飲杯的影響，通過後再決定台數。發票機 TM-m30III 是收據機，不支援免底紙標籤，不能兼用。
+- 貼標機：外帶類訂單（現場外帶、外帶自取、貓速通）的每一杯、每一份各印一張杯貼，內用不印（YuanShuoHsu/biru-api#696）。選 TSC（台灣品牌鼎翰）：同廠的 TDP-225 是台灣手搖飲與早餐店常見的杯貼機，DH220 是它的新一代，並支援 TSC CloudConnect 私有雲（[支援機型](https://usca.tscprinters.com/fr/node/29388)，韌體 B1.27.001.i01 以上、乙太網路），系統可從雲端直接送單，不需店內電腦。要買含乙太網路的 DH220／DH220T，不要買只有 USB 的 DH220E。耗材用台灣常見的有底紙預切熱感貼紙，先用 40×30mm。串接前要向 TSC 台灣（+886 2 2218 6789、apac_sales@tscprinters.com）取得 CloudConnect 私有雲的協定文件或 UniPRT SDK 說明。開店前先買 1 台實測冰飲杯外凝結水珠時的黏性與熱飲杯的影響。不選 Epson TM-L100：台灣沒有公開販售，免底紙標籤紙也不易取得；發票機 TM-m30III 是收據機，不能兼用。
 - 不另買工作單印表機：吧台與廚房用後台的廚房出單畫面（平板）看單，平板型號待選。
 
 ## 其他
