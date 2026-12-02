@@ -14,6 +14,7 @@ import {
 import RenameOrderTicketPrinterDialog from "./RenameOrderTicketPrinterDialog";
 import UpdateDineInTableCountDialog from "./UpdateDineInTableCountDialog";
 
+import ErrorAlert from "@/components/ErrorAlert";
 import FormBox from "@/components/FormBox";
 import { StyledCardContent } from "@/components/FormCard";
 
@@ -169,7 +170,7 @@ const DineInQrCodeCard = ({
       title: tOrganizations("inStore.dineIn.actions.updateTableCount.title"),
     });
 
-  const { data } = useSWR<DineInTableTokenResponse>(
+  const { data, error, mutate } = useSWR<DineInTableTokenResponse>(
     isValidTableNumber
       ? `/api/organizations/${organizationSlug}/dine-in-tables/${tableNumber}/token`
       : null,
@@ -224,6 +225,7 @@ const DineInQrCodeCard = ({
             value={tableNumber}
           />
         )}
+        {!data && error && <ErrorAlert onRetry={() => mutate()} />}
         {orderUrl && (
           <OrderQrCode
             fileName={`table-${tableNumber}-${organizationSlug}.png`}
@@ -248,7 +250,7 @@ const OrderModeQrCodeCard = ({
 }: OrderModeQrCodeCardProps) => {
   const apiMode = API_ORDER_MODE[mode];
 
-  const { data } = useSWR<OrderModeTokenResponse>(
+  const { data, error, mutate } = useSWR<OrderModeTokenResponse>(
     `/api/organizations/${organizationSlug}/order-modes/${apiMode}/token`,
   );
 
@@ -262,6 +264,7 @@ const OrderModeQrCodeCard = ({
         <BoldTypography color="textSecondary" variant="subtitle2">
           {label}
         </BoldTypography>
+        {!data && error && <ErrorAlert onRetry={() => mutate()} />}
         {orderUrl && (
           <OrderQrCode
             fileName={`${mode}-${organizationSlug}.png`}
@@ -280,7 +283,7 @@ interface WaitlistQrCodeCardProps {
 const WaitlistQrCodeCard = ({ organizationSlug }: WaitlistQrCodeCardProps) => {
   const tOrganizations = useTranslations("organizations");
 
-  const { data } = useSWR<WaitlistQrTokenResponse>(
+  const { data, error, mutate } = useSWR<WaitlistQrTokenResponse>(
     `/api/organizations/${organizationSlug}/waitlist/qr-token`,
   );
 
@@ -294,6 +297,7 @@ const WaitlistQrCodeCard = ({ organizationSlug }: WaitlistQrCodeCardProps) => {
         <BoldTypography color="textSecondary" variant="subtitle2">
           {tOrganizations("inStore.waitlist.label")}
         </BoldTypography>
+        {!data && error && <ErrorAlert onRetry={() => mutate()} />}
         {waitlistUrl && (
           <OrderQrCode
             fileName={`waitlist-${organizationSlug}.png`}
@@ -321,7 +325,7 @@ const OrderQrSecretCard = ({ organizationSlug }: OrderQrSecretCardProps) => {
 
   const secretUrl = `/api/organizations/${organizationSlug}/order-qr-secret`;
 
-  const { data, mutate } = useSWR<OrderQrSecretResponse>(secretUrl);
+  const { data, error, mutate } = useSWR<OrderQrSecretResponse>(secretUrl);
 
   const updateSecret = async (
     action: "restore" | "rotate",
@@ -383,6 +387,7 @@ const OrderQrSecretCard = ({ organizationSlug }: OrderQrSecretCardProps) => {
         <Typography variant="body2">
           {tOrganizations("inStore.qrSecret.description")}
         </Typography>
+        {!data && error && <ErrorAlert onRetry={() => mutate()} />}
         {data && (
           <>
             <Typography color="textSecondary" variant="body2">
@@ -423,7 +428,7 @@ const InvoicePrinterCard = ({ organizationSlug }: InvoicePrinterCardProps) => {
 
   const printerUrl = `/api/organizations/${organizationSlug}/invoice-printer`;
 
-  const { data, mutate } = useSWR<InvoicePrinterSetting>(printerUrl, {
+  const { data, error, mutate } = useSWR<InvoicePrinterSetting>(printerUrl, {
     refreshInterval: PRINTER_STATUS_REFRESH_MS,
   });
 
@@ -528,6 +533,7 @@ const InvoicePrinterCard = ({ organizationSlug }: InvoicePrinterCardProps) => {
         <Typography variant="body2">
           {tOrganizations("inStore.invoicePrinter.description")}
         </Typography>
+        {!data && error && <ErrorAlert onRetry={() => mutate()} />}
         {printer ? (
           <>
             <Alert severity="info">
@@ -806,7 +812,11 @@ const OrderTicketPrintersCard = ({
 
   const printersUrl = `/api/organizations/${organizationSlug}/order-ticket-printers`;
 
-  const { data: printers, mutate } = useSWR<Printer[]>(printersUrl, {
+  const {
+    data: printers,
+    error,
+    mutate,
+  } = useSWR<Printer[]>(printersUrl, {
     refreshInterval: PRINTER_STATUS_REFRESH_MS,
   });
 
@@ -863,6 +873,7 @@ const OrderTicketPrintersCard = ({
         <Typography variant="body2">
           {tOrganizations("inStore.orderTicketPrinters.description")}
         </Typography>
+        {!printers && error && <ErrorAlert onRetry={() => mutate()} />}
         {printers &&
           (printers.length ? (
             <>

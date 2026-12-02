@@ -11,6 +11,7 @@ import {
   useAttachModifierGroupFormSchema,
 } from "./definitions";
 
+import ErrorAlert from "@/components/ErrorAlert";
 import FormBox from "@/components/FormBox";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -53,15 +54,21 @@ const AttachModifierGroupDialog = ({
 
   const modifierGroupId = useWatch({ control, name: "modifierGroupId" });
 
-  const { data: groups = [] } = useSWR(
-    `/api/menus/${menuId}/modifier-groups?limit=100&offset=0`,
-    () =>
-      fetcher<{ data: ModifierGroup[] }>(
-        `/api/menus/${menuId}/modifier-groups?limit=100&offset=0`,
-      ).then(({ data }) => data || []),
+  const {
+    data: groups = [],
+    error: groupsError,
+    mutate: mutateGroups,
+  } = useSWR(`/api/menus/${menuId}/modifier-groups?limit=100&offset=0`, () =>
+    fetcher<{ data: ModifierGroup[] }>(
+      `/api/menus/${menuId}/modifier-groups?limit=100&offset=0`,
+    ).then(({ data }) => data || []),
   );
 
-  const { data: links = [] } = useSWR(
+  const {
+    data: links = [],
+    error: linksError,
+    mutate: mutateLinks,
+  } = useSWR(
     `/api/menu-items/${menuItemId}/modifier-groups?limit=100&offset=0`,
     () =>
       fetcher<{ data: MenuItemModifierGroup[] }>(
@@ -115,6 +122,11 @@ const AttachModifierGroupDialog = ({
 
   return (
     <FormBox id="attach-modifier-group-form" onSubmit={onSubmit}>
+      {(groupsError || linksError) && (
+        <ErrorAlert
+          onRetry={() => Promise.all([mutateGroups(), mutateLinks()])}
+        />
+      )}
       <TextField
         error={!!errors.modifierGroupId}
         fullWidth
