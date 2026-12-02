@@ -9,6 +9,7 @@ import useSWR from "swr";
 import { quantAccountUrl } from "../../useQuantCredentials";
 import { floorToPrecision } from "./TradePanel/definitions";
 
+import ErrorAlert from "@/components/ErrorAlert";
 import FormBox from "@/components/FormBox";
 
 import { SwapVert } from "@mui/icons-material";
@@ -57,11 +58,19 @@ const TransferDialog = ({
   const [fromAccount, setFromAccount] = useState<QuantTransferAccount>("MAIN");
   const [amount, setAmount] = useState("");
 
-  const { data: spotBalances } = useSWR<QuantBalance[]>(
+  const {
+    data: spotBalances,
+    error: spotBalancesError,
+    mutate: mutateSpotBalances,
+  } = useSWR<QuantBalance[]>(
     quantAccountUrl(credentialId, "balances"),
     fetcher,
   );
-  const { data: futuresAccount } = useSWR<QuantFuturesAccount>(
+  const {
+    data: futuresAccount,
+    error: futuresAccountError,
+    mutate: mutateFuturesAccount,
+  } = useSWR<QuantFuturesAccount>(
     quantAccountUrl(credentialId, "futures"),
     fetcher,
   );
@@ -71,6 +80,10 @@ const TransferDialog = ({
       ? spotBalances?.find(({ coin }) => coin === currency)?.free
       : futuresAccount?.balances.find(({ coin }) => coin === currency)
           ?.transferable;
+  const availableFailed =
+    fromAccount === "MAIN"
+      ? !spotBalances && !!spotBalancesError
+      : !futuresAccount && !!futuresAccountError;
   const toAccount: QuantTransferAccount =
     fromAccount === "MAIN" ? "TRADE" : "MAIN";
 
@@ -129,6 +142,15 @@ const TransferDialog = ({
           </IconButton>
         </Tooltip>
       </Stack>
+      {availableFailed && (
+        <ErrorAlert
+          onRetry={() =>
+            fromAccount === "MAIN"
+              ? mutateSpotBalances()
+              : mutateFuturesAccount()
+          }
+        />
+      )}
       <TextField
         error={amount !== "" && invalid}
         helperText={tTransfer("available", {
