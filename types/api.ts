@@ -2674,6 +2674,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/inventory/batch-suggestions": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 依過去 8 週同星期幾的訂單用量，建議今天各自製半成品要做幾批 */
+    get: operations["OrganizationInventoryController_findBatchSuggestions"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/ingredients/reorder": {
     parameters: {
       query?: never;
@@ -11019,6 +11036,25 @@ export interface components {
       createdAt: string;
       /** Format: date-time */
       updatedAt: string;
+    };
+    /** @enum {string} */
+    BatchSuggestionReason: "closed" | "insufficientData" | "yieldMissing";
+    BatchSuggestionDto: {
+      ingredientId: string;
+      name: components["schemas"]["LocalizedTextDto"];
+      unitCode: components["schemas"]["UnitCode"];
+      /** @description 目前庫存（基準單位） */
+      inventoryLevel: string;
+      /** @description 採用日用量（訂單淨消耗加上被其他批次當原料扣掉的量，基準單位）的中位數；採用日不足時為 null */
+      typicalUsage: number | null;
+      /** @description 過去 8 週同星期幾中採用的營業日數 */
+      sampleDays: number;
+      /** @description 今天營業日開始至今的用量（定義同 typicalUsage，基準單位） */
+      usedToday: number;
+      /** @description 每批產量（基準單位）；來源食譜沒有產量時為 null */
+      yieldQuantity: number | null;
+      suggestedBatches: number | null;
+      reason: components["schemas"]["BatchSuggestionReason"] | null;
     };
     /** @enum {string} */
     SupplierFilterField:
@@ -22538,6 +22574,34 @@ export interface operations {
       };
     };
   };
+  OrganizationInventoryController_findBatchSuggestions: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BatchSuggestionDto"][];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   OrganizationInventoryController_reorderIngredients: {
     parameters: {
       query?: never;
@@ -33173,6 +33237,9 @@ export const inventoryTransactionReasonValues: ReadonlyArray<
 export const wasteReasonValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["WasteReason"]
 > = ["expired", "spilled", "madeWrong", "damaged", "other"];
+export const batchSuggestionReasonValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["BatchSuggestionReason"]
+> = ["closed", "insufficientData", "yieldMissing"];
 export const supplierFilterFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["SupplierFilterField"]
 > = [

@@ -31,6 +31,13 @@
         },
         "shortfall": "Not enough stock of: {names}. Please restock or count first",
         "success": "Made a batch of {name}",
+        "suggestion": {
+          "basis": "Based on: median usage on this weekday over the last 8 weeks {typical}, used today {used}, in stock {stock}, per batch {yield}",
+          "batches": "{count, plural, =0 {Stock is enough; no more batches needed today} one {Suggested today: # batch} other {Suggested today: # batches}}",
+          "closed": "The store is closed today; no batches needed",
+          "insufficientData": "Collecting data: only {days} of the same weekdays in the last 8 weeks have records. A suggestion appears after 4",
+          "yieldMissing": "The source recipe has no yield, so no batch count can be suggested"
+        },
         "title": "Make a batch"
       },
       "recordProductWaste": {

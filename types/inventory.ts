@@ -13,6 +13,7 @@ import {
   type components,
 } from "@/types/api";
 
+export type BatchSuggestion = components["schemas"]["BatchSuggestionDto"];
 export type Ingredient = components["schemas"]["IngredientResponseDto"];
 export type IngredientListResponse =
   components["schemas"]["IngredientListResponseDto"];

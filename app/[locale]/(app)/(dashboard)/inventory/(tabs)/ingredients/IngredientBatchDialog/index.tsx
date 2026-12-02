@@ -1,10 +1,11 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
-import { type BaseSyntheticEvent } from "react";
+import { type BaseSyntheticEvent, useRef } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { NumericFormat } from "react-number-format";
+import useSWR, { useSWRConfig } from "swr";
 
 import {
   type IngredientBatchForm,
@@ -17,11 +18,11 @@ import { zodResolver } from "@hookform/resolvers/zod";
 
 import { apiClient } from "@/lib/api-client";
 
-import { TextField } from "@mui/material";
+import { Alert, TextField } from "@mui/material";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
-import type { Ingredient } from "@/types/inventory";
+import type { BatchSuggestion, Ingredient } from "@/types/inventory";
 
 import { getErrorMessage } from "@/utils/errors";
 import type { FetchError } from "@/utils/fetcher";
@@ -44,6 +45,7 @@ const IngredientBatchDialog = ({
 }: IngredientBatchDialogProps) => {
   const { closeDialog, setDialog } = useDialogStore((state) => state);
 
+  const format = useFormatter();
   const locale = useLocale();
 
   const tCommon = useTranslations("common");
@@ -53,6 +55,7 @@ const IngredientBatchDialog = ({
   const {
     control,
     formState: { errors, isSubmitted },
+    getValues,
     handleSubmit,
     register,
     setError,
@@ -63,6 +66,66 @@ const IngredientBatchDialog = ({
   });
 
   const quantity = useWatch({ control, name: "quantity" });
+
+  const { mutate: mutateCache } = useSWRConfig();
+  const suggestionsUrl = `/api/organizations/${organizationSlug}/inventory/batch-suggestions`;
+  const findSuggestion = (suggestions?: BatchSuggestion[]) =>
+    suggestions?.find(({ ingredientId }) => ingredientId === ingredient.id);
+
+  const prefilledRef = useRef(false);
+  const { data: suggestions } = useSWR<BatchSuggestion[]>(suggestionsUrl, {
+    // 快取裡的建議可能是上一批做完前的，只用這次重新抓到的結果預帶，避免重複製作
+    onSuccess: (fresh) => {
+      const found = findSuggestion(fresh);
+      if (prefilledRef.current || !found?.suggestedBatches) return;
+      if (!found.yieldQuantity) return;
+
+      prefilledRef.current = true;
+      if (!getValues("quantity"))
+        setValue(
+          "quantity",
+          String(
+            Math.round(found.suggestedBatches * found.yieldQuantity * 1000) /
+              1000,
+          ),
+        );
+    },
+  });
+  const suggestion = findSuggestion(suggestions);
+
+  const formatQuantity = (value: number | string) =>
+    `${format.number(Number(value), { maximumFractionDigits: 3 })} ${tInventory(`units.${ingredient.unitCode}`)}`;
+
+  const renderSuggestion = () => {
+    if (!suggestion) return null;
+
+    const { reason, sampleDays, suggestedBatches } = suggestion;
+    const basis =
+      !reason &&
+      suggestion.typicalUsage !== null &&
+      suggestion.yieldQuantity !== null
+        ? tInventory("ingredients.actions.makeBatch.suggestion.basis", {
+            stock: formatQuantity(suggestion.inventoryLevel),
+            typical: formatQuantity(suggestion.typicalUsage),
+            used: formatQuantity(suggestion.usedToday),
+            yield: formatQuantity(suggestion.yieldQuantity),
+          })
+        : null;
+
+    return (
+      <Alert severity="info">
+        {reason
+          ? tInventory(`ingredients.actions.makeBatch.suggestion.${reason}`, {
+              days: sampleDays,
+            })
+          : tInventory("ingredients.actions.makeBatch.suggestion.batches", {
+              count: suggestedBatches ?? 0,
+            })}
+        {basis && <br />}
+        {basis}
+      </Alert>
+    );
+  };
 
   const onSubmitHandler = async (values: IngredientBatchForm) => {
     try {
@@ -88,6 +151,7 @@ const IngredientBatchDialog = ({
       closeDialog();
 
       mutate();
+      void mutateCache(suggestionsUrl);
     } catch (error) {
       const shortfalls = (error as ShortfallError).info?.ingredients;
 
@@ -110,6 +174,7 @@ const IngredientBatchDialog = ({
 
   return (
     <FormBox id="ingredient-batch-form" onSubmit={onSubmit}>
+      {renderSuggestion()}
       <NumericFormat
         allowNegative={false}
         customInput={TextField}
