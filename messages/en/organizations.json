@@ -393,7 +393,6 @@
   },
   "points": {
     "adjust": {
-      "disabled": "Points are not enabled, so they can't be adjusted",
       "email": {
         "label": "Member email",
         "placeholder": "Enter the email of a member who has bought at this store"
@@ -403,7 +402,7 @@
         "placeholder": "e.g. Add a purchase that was missed",
         "required": "Enter a reason"
       },
-      "ownerOnly": "{points, plural, =0 {Only owners can adjust points} one {Only owners can add and deduct more than {points, number} point in total for one member at this store in a day} other {Only owners can add and deduct more than {points, number} points in total for one member at this store in a day}}",
+      "ownerOnly": "{points, plural, one {Only owners can add and deduct more than {points, number} point in total for one member at this store in a day} other {Only owners can add and deduct more than {points, number} points in total for one member at this store in a day}}",
       "points": {
         "hint": "Positive adds points, negative deducts them; deductions only take unexpired points issued by this store",
         "invalid": "Enter a whole number between -{limit, number} and {limit, number}, not 0",

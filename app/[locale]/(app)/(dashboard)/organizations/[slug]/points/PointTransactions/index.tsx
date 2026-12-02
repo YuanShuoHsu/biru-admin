@@ -21,14 +21,7 @@ import {
 } from "@/hooks/useFilterOperators";
 
 import { Add, Exposure } from "@mui/icons-material";
-import {
-  Button,
-  Chip,
-  IconButton,
-  Stack,
-  Tooltip,
-  Typography,
-} from "@mui/material";
+import { Button, Chip, IconButton, Stack, Tooltip } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import type { GridColDef, GridRenderCellParams } from "@mui/x-data-grid";
 import { useGridApiRef } from "@mui/x-data-grid";
@@ -54,7 +47,6 @@ const ToolbarStack = styled(Stack)(({ theme }) => ({
 }));
 
 interface PointTransactionsProps {
-  adjustmentEnabled: boolean;
   filterField?: PointTransactionFilterField;
   filterOperator?: FilterOperator;
   filterValue?: string;
@@ -70,7 +62,6 @@ interface PointTransactionsProps {
 }
 
 const PointTransactions = ({
-  adjustmentEnabled,
   filterField,
   filterOperator,
   filterValue,
@@ -175,32 +166,28 @@ const PointTransactions = ({
 
   const columns = useMemo<GridColDef[]>(
     () => [
-      ...(adjustmentEnabled
-        ? [
-            {
-              disableColumnMenu: true,
-              disableExport: true,
-              field: "actions",
-              filterable: false,
-              headerName: tOrganizations("actions.label"),
-              renderCell: ({
-                row: { userEmail },
-              }: GridRenderCellParams<OrganizationPointTransaction>) =>
-                userEmail && (
-                  <Tooltip title={tOrganizations("points.adjust.title")}>
-                    <IconButton
-                      onClick={() => handleAdjustPoints(userEmail)}
-                      size="small"
-                    >
-                      <Exposure fontSize="small" />
-                    </IconButton>
-                  </Tooltip>
-                ),
-              resizable: false,
-              sortable: false,
-            },
-          ]
-        : []),
+      {
+        disableColumnMenu: true,
+        disableExport: true,
+        field: "actions",
+        filterable: false,
+        headerName: tOrganizations("actions.label"),
+        renderCell: ({
+          row: { userEmail },
+        }: GridRenderCellParams<OrganizationPointTransaction>) =>
+          userEmail && (
+            <Tooltip title={tOrganizations("points.adjust.title")}>
+              <IconButton
+                onClick={() => handleAdjustPoints(userEmail)}
+                size="small"
+              >
+                <Exposure fontSize="small" />
+              </IconButton>
+            </Tooltip>
+          ),
+        resizable: false,
+        sortable: false,
+      },
       {
         field: "createdAt",
         filterOperators: dateFilterOperators,
@@ -273,7 +260,6 @@ const PointTransactions = ({
       },
     ],
     [
-      adjustmentEnabled,
       dateFilterOperators,
       enumFilterOperators,
       enumOptions,
@@ -290,7 +276,6 @@ const PointTransactions = ({
     <>
       <ToolbarStack direction="row">
         <Button
-          disabled={!adjustmentEnabled}
           onClick={() => handleAdjustPoints()}
           size="small"
           startIcon={<Add />}
@@ -298,11 +283,6 @@ const PointTransactions = ({
         >
           {tOrganizations("points.adjust.title")}
         </Button>
-        {!adjustmentEnabled && (
-          <Typography color="text.secondary" variant="body2">
-            {tOrganizations("points.adjust.disabled")}
-          </Typography>
-        )}
       </ToolbarStack>
       <DataGrid
         {...DATA_GRID_PROPS}

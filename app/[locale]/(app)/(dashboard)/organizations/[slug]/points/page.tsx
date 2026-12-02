@@ -148,7 +148,6 @@ const OrganizationsSlugPointsPage = async ({
 
   return (
     <PointTransactions
-      adjustmentEnabled={adjustmentLimit?.enabled ?? true}
       filterField={filterField}
       filterOperator={filterOperator}
       filterValue={filterValue}
