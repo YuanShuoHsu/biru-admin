@@ -2,26 +2,17 @@
   "accountingValuePerPoint": {
     "empty": "未設定",
     "hint": "照合専用で、会員の獲得・交換には影響しません",
-    "label": "1ポイントの会計上の価値",
-    "placeholder": "1ポイントの会計上の価値を入力してください",
+    "label": "ねこ缶 1 個の会計上の価値",
+    "placeholder": "ねこ缶 1 個の会計上の価値を入力してください",
     "value": "{value, number}"
   },
   "amountPerPoint": {
-    "empty": "無効",
-    "hint": "全店舗共通。空欄にするとポイントを無効にします",
-    "label": "1ポイント獲得に必要な金額",
-    "placeholder": "1ポイント獲得に必要な金額を入力してください",
-    "value": "{value, number}"
+    "label": "ねこ缶付与率",
+    "value": "NT${value, number} ごとにねこ缶 1 個"
   },
-  "label": "ポイント設定",
-  "pointsEnabledAt": {
-    "empty": "無効",
-    "label": "ポイント有効化日時"
-  },
+  "label": "ねこ缶設定",
   "update": {
-    "disableWarning": "保存後に全店舗で支払われた注文にはポイントが付与されず、再度有効にしても無効期間中の注文には付与されません。",
-    "disabled": "ポイントを無効にしました",
-    "success": "ポイント設定を更新しました",
-    "title": "ポイント設定を編集"
+    "success": "ねこ缶設定を更新しました",
+    "title": "ねこ缶設定を編集"
   }
 }

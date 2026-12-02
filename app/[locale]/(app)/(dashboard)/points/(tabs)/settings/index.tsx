@@ -1,6 +1,6 @@
 "use client";
 
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 
 import UpdatePointSettingDialog from "./UpdatePointSettingDialog";
 
@@ -15,8 +15,6 @@ interface PointSettingsProps {
 }
 
 const PointSettings = ({ pointSetting }: PointSettingsProps) => {
-  const format = useFormatter();
-
   const { setDialog } = useDialogStore((state) => state);
 
   const tPointSettings = useTranslations("pointSettings");
@@ -29,26 +27,13 @@ const PointSettings = ({ pointSetting }: PointSettingsProps) => {
       title: tPointSettings("update.title"),
     });
 
-  const { accountingValuePerPoint, amountPerPoint, pointsEnabledAt } =
-    pointSetting;
+  const { accountingValuePerPoint, amountPerPoint } = pointSetting;
 
   const items = [
     {
       key: "amountPerPoint",
       label: tPointSettings("amountPerPoint.label"),
-      value:
-        amountPerPoint != null
-          ? tPointSettings("amountPerPoint.value", {
-              value: Number(amountPerPoint),
-            })
-          : tPointSettings("amountPerPoint.empty"),
-    },
-    {
-      key: "pointsEnabledAt",
-      label: tPointSettings("pointsEnabledAt.label"),
-      value: pointsEnabledAt
-        ? format.dateTime(new Date(pointsEnabledAt), "dateTime")
-        : tPointSettings("pointsEnabledAt.empty"),
+      value: tPointSettings("amountPerPoint.value", { value: amountPerPoint }),
     },
     {
       key: "accountingValuePerPoint",

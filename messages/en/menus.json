@@ -229,7 +229,7 @@
         "label": "Available hours"
       },
       "dailyLimit": {
-        "helperText": "Remaining today resets to this quantity at 04:00 every day; changing the daily limit recalculates remaining today from today's sales when saved",
+        "helperText": "Remaining today resets to this at the start of each business day and is recalculated from today's sales when changed",
         "label": "Daily limit",
         "placeholder": "Please enter your daily limit"
       },
@@ -442,6 +442,12 @@
     "label": "Order ticket printer",
     "placeholder": "Not set",
     "sectionHelperText": "When not set, tickets print on the default printer \"{name}\""
+  },
+  "printMenu": {
+    "download": "Download PDF",
+    "label": "Printed menu",
+    "previewUnsupported": "This browser can't preview PDFs. Press \"Download PDF\" to open the file.",
+    "title": "Printed menu preview"
   },
   "reorder": "Order",
   "sections": {

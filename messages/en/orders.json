@@ -42,6 +42,7 @@
     "reprintOrderTicket": {
       "confirm": "Reprint the ticket for order <bold>{orderNumber}</bold> on the {printer} printer? Another ticket marked as a reprint will be printed.",
       "confirmMultiple": "Which printers should reprint the ticket for order <bold>{orderNumber}</bold>? Each selected printer prints another ticket for its own items, marked as a reprint.",
+      "offline": "{count, plural, one {The {printers} printer is} other {The {printers} printers are}} offline, so the ticket prints once {count, plural, one {it is} other {they are}} back; until then, prepare the order from the order board.",
       "printers": "Printers to reprint on",
       "success": "Sent the ticket for order {orderNumber} to the printer",
       "title": "Reprint ticket"
@@ -197,6 +198,7 @@
       "invoiceError": "Invoice error",
       "note": "Note",
       "operator": "Operator",
+      "operatorEmail": "Operator email",
       "reason": "Reason",
       "reasonCode": {
         "wrongItem": "Wrong item served",
@@ -226,6 +228,7 @@
     },
     "voidedInvoices": {
       "operator": "Voided by",
+      "operatorEmail": "Voided by (email)",
       "reason": "Reason for voiding",
       "title": "Voided invoices",
       "voidedAt": "Voided at"
@@ -240,10 +243,12 @@
   },
   "invoiceType": "Invoice type",
   "kitchen": {
+    "allDay": "To make",
     "disconnected": "Live connection lost. Refreshing every {seconds} seconds…",
     "empty": "No orders in preparation",
+    "orderCount": "{count, plural, one {# order} other {# orders}}",
     "refunded": "Refunded",
-    "serve": "Serve",
+    "serve": "All done",
     "sound": {
       "hint": "Press Start to play a sound when a new order arrives",
       "start": "Start"
@@ -310,6 +315,32 @@
     "label": "Invoice printer offline",
     "neverSeen": "never connected",
     "tooltip": "Last connected: {lastSeenAt}. While offline, invoices are printed from the browser; queued invoices print automatically once the printer is back."
+  },
+  "reviews": {
+    "actions": {
+      "deleteReply": {
+        "confirm": "Are you sure you want to delete the reply to the feedback on order <bold>{orderNumber}</bold>?",
+        "success": "Deleted the reply to the feedback on order {orderNumber}",
+        "title": "Delete reply"
+      },
+      "editReply": {
+        "title": "Edit reply"
+      },
+      "label": "Actions",
+      "reply": {
+        "expired": "This guest order is past its personal data retention period, so it can no longer be replied to.",
+        "success": "Replied to the feedback on order {orderNumber}",
+        "title": "Reply"
+      }
+    },
+    "comment": "Comment",
+    "disliked": "{name} (Dislike)",
+    "items": "Items",
+    "label": "Order Feedback",
+    "liked": "{name} (Like)",
+    "rating": "Rating",
+    "repliedAt": "Replied at",
+    "reply": "Reply from the store"
   },
   "status": {
     "OrderCancelled": "Cancelled",

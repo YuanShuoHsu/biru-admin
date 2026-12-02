@@ -8,7 +8,7 @@ import { NumericFormat } from "react-number-format";
 
 import {
   type UpdatePointSettingForm,
-  useUpdatePointSettingFormSchema,
+  updatePointSettingFormSchema,
 } from "./definitions";
 
 import FormBox from "@/components/FormBox";
@@ -19,7 +19,7 @@ import { useRouter } from "@/i18n/navigation";
 
 import { apiClient } from "@/lib/api-client";
 
-import { Alert, TextField } from "@mui/material";
+import { TextField } from "@mui/material";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
@@ -46,11 +46,9 @@ const UpdatePointSettingDialog = ({
   const tCommon = useTranslations("common");
   const tPointSettings = useTranslations("pointSettings");
 
-  const updatePointSettingFormSchema = useUpdatePointSettingFormSchema();
-
   const {
     control,
-    formState: { errors, isSubmitted },
+    formState: { isSubmitted },
     handleSubmit,
     setValue,
   } = useForm<UpdatePointSettingForm>({
@@ -58,18 +56,14 @@ const UpdatePointSettingDialog = ({
       accountingValuePerPoint: toFormValue(
         pointSetting.accountingValuePerPoint,
       ),
-      amountPerPoint: toFormValue(pointSetting.amountPerPoint),
     },
     resolver: zodResolver(updatePointSettingFormSchema),
   });
 
-  const [accountingValuePerPoint, amountPerPoint] = useWatch({
+  const accountingValuePerPoint = useWatch({
     control,
-    name: ["accountingValuePerPoint", "amountPerPoint"],
+    name: "accountingValuePerPoint",
   });
-
-  const disabling =
-    pointSetting.amountPerPoint != null && amountPerPoint === "";
 
   const onSubmitHandler = async (values: UpdatePointSettingForm) => {
     try {
@@ -80,14 +74,12 @@ const UpdatePointSettingDialog = ({
           accountingValuePerPoint: toNumberOrNull(
             values.accountingValuePerPoint,
           ),
-          amountPerPoint: toNumberOrNull(values.amountPerPoint),
         },
       });
 
-      enqueueSnackbar(
-        tPointSettings(disabling ? "update.disabled" : "update.success"),
-        { variant: "success" },
-      );
+      enqueueSnackbar(tPointSettings("update.success"), {
+        variant: "success",
+      });
 
       closeDialog();
 
@@ -104,34 +96,6 @@ const UpdatePointSettingDialog = ({
 
   return (
     <FormBox id="update-point-setting-form" onSubmit={onSubmit}>
-      <NumericFormat
-        allowNegative={false}
-        customInput={TextField}
-        decimalScale={2}
-        error={!!errors.amountPerPoint}
-        fullWidth
-        helperText={
-          errors.amountPerPoint?.message ||
-          tPointSettings("amountPerPoint.hint")
-        }
-        isAllowed={({ floatValue }) =>
-          floatValue === undefined || floatValue <= 99999999.99
-        }
-        label={`${tPointSettings("amountPerPoint.label")} ${tCommon("optional")}`}
-        name="amountPerPoint"
-        onValueChange={({ value }) =>
-          setValue("amountPerPoint", value, { shouldValidate: isSubmitted })
-        }
-        placeholder={tPointSettings("amountPerPoint.placeholder")}
-        thousandSeparator=","
-        value={amountPerPoint}
-        valueIsNumericString
-      />
-      {disabling && (
-        <Alert severity="warning">
-          {tPointSettings("update.disableWarning")}
-        </Alert>
-      )}
       <NumericFormat
         allowNegative={false}
         customInput={TextField}

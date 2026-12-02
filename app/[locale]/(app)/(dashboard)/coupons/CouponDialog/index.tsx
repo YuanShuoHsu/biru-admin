@@ -12,6 +12,7 @@ import useSWR from "swr";
 
 import { type CouponFormValues, useCouponFormSchema } from "../definitions";
 
+import ErrorAlert from "@/components/ErrorAlert";
 import FormBox from "@/components/FormBox";
 import NumberSpinner from "@/components/NumberSpinner";
 
@@ -172,7 +173,11 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
   // 品項券限定單一店家：菜單依所選店家載入（品項 ID 各店不同）
   const itemOrganizationId =
     scope === "item" ? applicableOrganizationIds[0] || "" : "";
-  const { data: menu = null } = useSWR<OrderMenu | null>(
+  const {
+    data: menu = null,
+    error: menuError,
+    mutate: mutateMenu,
+  } = useSWR<OrderMenu | null>(
     itemOrganizationId
       ? `/api/organizations/${itemOrganizationId}/order-menu?lang=${locale}`
       : null,
@@ -180,9 +185,13 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
 
   const sectionOptions = menu?.sections || [];
   const itemOptions = sectionOptions.flatMap(({ menuItems }) => menuItems);
-  const currency =
-    organizations.find(({ id }) => id === applicableOrganizationIds[0])
-      ?.currency ?? "";
+  const currencies = new Set(
+    (applicableOrganizationIds.length
+      ? organizations.filter(({ id }) => applicableOrganizationIds.includes(id))
+      : organizations
+    ).map(({ currency }) => currency),
+  );
+  const currency = currencies.size === 1 ? [...currencies][0] : "";
 
   const isPointsRedeem = pointsCost !== "";
 
@@ -211,7 +220,6 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
           ? values.applicableOrganizationIds
           : null,
         code: values.code,
-        ...(currency && { discountCurrency: currency }),
         discountType: values.discountType,
         discountValue: Number(values.discountValue),
         isActive: values.isActive,
@@ -362,6 +370,7 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
               ) || null
             }
           />
+          {menuError && <ErrorAlert onRetry={() => mutateMenu()} />}
           <Autocomplete
             fullWidth
             getOptionLabel={({ name }) => name}

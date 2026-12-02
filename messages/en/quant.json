@@ -499,6 +499,7 @@
       "stop_loss": "Stop loss triggered",
       "stopped_all": "Stop all",
       "stopped_by_user": "Stopped manually",
+      "symbolUnknown": "Unknown trading pair",
       "user_cancel": "Stopped in Pionex",
       "futures_position_mismatch": "The exchange position no longer matches the bot's records (possibly liquidated, or changed manually on Pionex)"
     },

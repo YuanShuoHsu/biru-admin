@@ -72,9 +72,6 @@
     "notSelected": "Please select your country code.",
     "required": "Country code is required."
   },
-  "currency": {
-    "notSelected": "Please select your currency."
-  },
   "customerAddr": {
     "required": "Company address is required."
   },
@@ -322,6 +319,10 @@
   },
   "reviewReason": {
     "required": "Review reason is required."
+  },
+  "reviewReply": {
+    "maxLength": "Reply cannot exceed {max} characters.",
+    "required": "Reply is required."
   },
   "role": {
     "required": "Please select a role."

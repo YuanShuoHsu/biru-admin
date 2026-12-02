@@ -72,9 +72,6 @@
     "notSelected": "국가 코드를 선택해 주세요.",
     "required": "국가 코드는 필수입니다."
   },
-  "currency": {
-    "notSelected": "통화를 선택해 주세요."
-  },
   "customerAddr": {
     "required": "회사 주소는 필수입니다."
   },
@@ -322,6 +319,10 @@
   },
   "reviewReason": {
     "required": "검토 사유는 필수입니다."
+  },
+  "reviewReply": {
+    "maxLength": "답글은 {max}자를 초과할 수 없습니다.",
+    "required": "답글은 필수입니다."
   },
   "role": {
     "required": "역할을 선택해 주세요."

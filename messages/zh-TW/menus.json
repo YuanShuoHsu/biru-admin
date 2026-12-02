@@ -229,7 +229,7 @@
         "label": "可供應時段"
       },
       "dailyLimit": {
-        "helperText": "每天 04:00 把今日剩餘恢復為此數量；存檔時若每日限量有變動，今日剩餘會依今日已售份數重算",
+        "helperText": "今日剩餘在每個營業日開始時恢復為此數量，修改後依今日已售重算",
         "label": "每日限量",
         "placeholder": "請輸入您的每日限量"
       },
@@ -442,6 +442,12 @@
     "label": "工作單印表機",
     "placeholder": "未指定",
     "sectionHelperText": "未指定時印到預設印表機「{name}」"
+  },
+  "printMenu": {
+    "download": "下載 PDF",
+    "label": "紙本菜單",
+    "previewUnsupported": "這個瀏覽器無法直接預覽 PDF，請按「下載 PDF」後開啟。",
+    "title": "紙本菜單預覽"
   },
   "reorder": "排序",
   "sections": {

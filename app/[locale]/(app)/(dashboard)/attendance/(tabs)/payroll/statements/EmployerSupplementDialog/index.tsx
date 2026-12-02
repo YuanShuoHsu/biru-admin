@@ -7,6 +7,8 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import useSWR from "swr";
 
+import ErrorAlert from "@/components/ErrorAlert";
+
 import { STORE_TIMEZONE } from "@/constants/timezone";
 
 import { useFormatMoney } from "@/hooks/useFormatMoney";
@@ -50,7 +52,7 @@ const EmployerSupplementDialog = ({
     dayjs().tz(STORE_TIMEZONE).subtract(1, "month").format("YYYY-MM"),
   );
 
-  const { data } = useSWR(
+  const { data, error, mutate } = useSWR(
     `${payrollPath(organizationSlug, "org", "employer-health-supplement")}?${new URLSearchParams({ month })}`,
     (url: string) => fetcher<EmployerHealthSupplement>(url),
   );
@@ -68,6 +70,7 @@ const EmployerSupplementDialog = ({
         value={dayjs.tz(`${month}-01`, STORE_TIMEZONE)}
         views={["year", "month"]}
       />
+      {error && <ErrorAlert onRetry={() => mutate()} />}
       {AMOUNT_FIELDS.map((field) => (
         <TextField
           fullWidth

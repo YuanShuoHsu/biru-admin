@@ -67,7 +67,6 @@ const CreateOrganizationDialog = ({
   } = useForm<UpdateLocationForm>({
     defaultValues: {
       addressCountry: "",
-      currency: "TWD",
       addressLocality: "",
       addressRegion: "",
       extendedAddress: "",
@@ -84,7 +83,6 @@ const CreateOrganizationDialog = ({
     { name, slug }: CreateOrganizationForm,
     {
       addressCountry,
-      currency,
       addressLocality,
       addressRegion,
       extendedAddress,
@@ -98,7 +96,6 @@ const CreateOrganizationDialog = ({
         name,
         slug,
         addressCountry,
-        currency,
         addressLocality,
         addressRegion,
         extendedAddress,

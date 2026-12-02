@@ -120,10 +120,10 @@
     "placeholder": "请输入您的每人使用次数上限"
   },
   "pointsCost": {
-    "exclusiveHint": "点数兑换券仅能以点数兑换取得，不开放领取、公开或自动发放",
-    "hint": "设置后会员可在点数页以点数兑换至我的优惠券",
-    "label": "兑换所需点数",
-    "placeholder": "请输入您的兑换所需点数"
+    "exclusiveHint": "猫罐头兑换券仅能以猫罐头兑换取得，不开放领取、公开或自动发放",
+    "hint": "设置后会员可在猫罐头页以猫罐头兑换至我的优惠券",
+    "label": "兑换所需猫罐头",
+    "placeholder": "请输入您的兑换所需猫罐头"
   },
   "recipients": {
     "grantedBy": "发放者",
@@ -146,7 +146,7 @@
     "birthday": "生日礼",
     "claimed": "会员领取",
     "granted": "后台发放",
-    "redeemed": "积分兑换",
+    "redeemed": "猫罐头兑换",
     "signup": "注册礼",
     "spend": "消费赠礼"
   },

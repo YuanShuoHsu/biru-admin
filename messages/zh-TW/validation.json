@@ -72,9 +72,6 @@
     "notSelected": "請選擇您的國碼。",
     "required": "國碼為必填。"
   },
-  "currency": {
-    "notSelected": "請選擇您的幣別。"
-  },
   "customerAddr": {
     "required": "公司地址為必填。"
   },
@@ -322,6 +319,10 @@
   },
   "reviewReason": {
     "required": "審核說明為必填。"
+  },
+  "reviewReply": {
+    "maxLength": "回覆不能超過 {max} 個字元。",
+    "required": "回覆為必填。"
   },
   "role": {
     "required": "請選擇角色。"

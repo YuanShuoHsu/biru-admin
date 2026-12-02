@@ -12,6 +12,7 @@ import {
   useProductWasteFormSchema,
 } from "./definitions";
 
+import ErrorAlert from "@/components/ErrorAlert";
 import FormBox from "@/components/FormBox";
 import NumberSpinner from "@/components/NumberSpinner";
 
@@ -78,7 +79,12 @@ const ProductWasteDialog = ({
   const servings = useWatch({ control, name: "servings" });
   const wasteReason = useWatch({ control, name: "wasteReason" });
 
-  const { data: menu = null, isLoading } = useSWR<OrderMenu | null>(
+  const {
+    data: menu = null,
+    error: menuError,
+    isLoading,
+    mutate: mutateMenu,
+  } = useSWR<OrderMenu | null>(
     organizationId
       ? `/api/organizations/${organizationId}/order-menu?lang=${locale}`
       : null,
@@ -146,6 +152,7 @@ const ProductWasteDialog = ({
 
   return (
     <FormBox id="product-waste-form" onSubmit={onSubmit}>
+      {menuError && <ErrorAlert onRetry={() => mutateMenu()} />}
       <Autocomplete
         fullWidth
         getOptionKey={({ id }) => id}

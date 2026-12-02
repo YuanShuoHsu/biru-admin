@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
 import type { BaseSyntheticEvent } from "react";
 import { useForm, useWatch } from "react-hook-form";
@@ -16,6 +16,7 @@ import StyledFormControlLabel from "@/components/StyledFormControlLabel";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import {
+  Alert,
   Checkbox,
   DialogContentText,
   FormControl,
@@ -54,6 +55,8 @@ const ReprintOrderTicketDialogContent = ({
     (state) => state,
   );
 
+  const format = useFormatter();
+
   const tOrders = useTranslations("orders");
 
   const [onlyPrinter] = printers.length === 1 ? printers : [];
@@ -72,6 +75,10 @@ const ReprintOrderTicketDialogContent = ({
   });
 
   const printerIds = useWatch({ control, name: "printerIds" });
+
+  const offlinePrinterNames = printers
+    .filter(({ id, online }) => !online && printerIds.includes(id))
+    .map(({ name }) => name ?? "");
 
   const handleToggle = (printerId: string, checked: boolean) =>
     setValue(
@@ -153,6 +160,14 @@ const ReprintOrderTicketDialogContent = ({
             <FormHelperText>{errors.printerIds.message}</FormHelperText>
           )}
         </FormControl>
+      )}
+      {offlinePrinterNames.length > 0 && (
+        <Alert severity="warning">
+          {tOrders("actions.reprintOrderTicket.offline", {
+            count: offlinePrinterNames.length,
+            printers: format.list(offlinePrinterNames),
+          })}
+        </Alert>
       )}
     </FormBox>
   );

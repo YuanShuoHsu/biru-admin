@@ -8,6 +8,7 @@ import useSWR from "swr";
 
 import { type AddOnForm, useAddOnFormSchema } from "./definitions";
 
+import ErrorAlert from "@/components/ErrorAlert";
 import FormBox from "@/components/FormBox";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -75,12 +76,14 @@ const AddOnDialog = ({
   const addOnMenuSectionId = useWatch({ control, name: "addOnMenuSectionId" });
   const addOnMenuItemId = useWatch({ control, name: "addOnMenuItemId" });
 
-  const { data: addOns = [] } = useSWR(
-    `/api/menu-items/${menuItemId}/add-ons?limit=100&offset=0`,
-    () =>
-      fetcher<MenuItemAddOnListResponse>(
-        `/api/menu-items/${menuItemId}/add-ons?limit=100&offset=0`,
-      ).then(({ data }) => data),
+  const {
+    data: addOns = [],
+    error: addOnsError,
+    mutate: mutateAddOns,
+  } = useSWR(`/api/menu-items/${menuItemId}/add-ons?limit=100&offset=0`, () =>
+    fetcher<MenuItemAddOnListResponse>(
+      `/api/menu-items/${menuItemId}/add-ons?limit=100&offset=0`,
+    ).then(({ data }) => data),
   );
 
   const otherAddOns = addOns.filter(({ id }) => id !== addOn?.id);
@@ -91,15 +94,21 @@ const AddOnDialog = ({
     otherAddOns.flatMap(({ addOnMenuItemId }) => addOnMenuItemId || []),
   );
 
-  const { data: sections = [] } = useSWR(
-    `/api/menus/${menuId}/menu-sections?limit=100&offset=0`,
-    () =>
-      fetcher<{ data: MenuSection[] }>(
-        `/api/menus/${menuId}/menu-sections?limit=100&offset=0`,
-      ).then(({ data }) => data || []),
+  const {
+    data: sections = [],
+    error: sectionsError,
+    mutate: mutateSections,
+  } = useSWR(`/api/menus/${menuId}/menu-sections?limit=100&offset=0`, () =>
+    fetcher<{ data: MenuSection[] }>(
+      `/api/menus/${menuId}/menu-sections?limit=100&offset=0`,
+    ).then(({ data }) => data || []),
   );
 
-  const { data: sectionItems = [] } = useSWR(
+  const {
+    data: sectionItems = [],
+    error: sectionItemsError,
+    mutate: mutateSectionItems,
+  } = useSWR(
     addOnMenuSectionId
       ? `/api/menu-sections/${addOnMenuSectionId}/menu-items?limit=100&offset=0`
       : null,
@@ -171,6 +180,17 @@ const AddOnDialog = ({
 
   return (
     <FormBox id="add-on-form" onSubmit={onSubmit}>
+      {(addOnsError || sectionsError || sectionItemsError) && (
+        <ErrorAlert
+          onRetry={() =>
+            Promise.all([
+              mutateAddOns(),
+              mutateSections(),
+              mutateSectionItems(),
+            ])
+          }
+        />
+      )}
       <TextField
         error={!!errors.addOnMenuSectionId}
         fullWidth

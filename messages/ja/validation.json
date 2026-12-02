@@ -72,9 +72,6 @@
     "notSelected": "国番号を選択してください。",
     "required": "国コードは必須です."
   },
-  "currency": {
-    "notSelected": "通貨を選択してください。"
-  },
   "customerAddr": {
     "required": "会社住所は必須です。"
   },
@@ -322,6 +319,10 @@
   },
   "reviewReason": {
     "required": "審査理由は必須です。"
+  },
+  "reviewReply": {
+    "maxLength": "返信は {max} 文字以内で入力してください。",
+    "required": "返信は必須です。"
   },
   "role": {
     "required": "役割を選択してください。"

@@ -52,6 +52,7 @@
   "list": {
     "actions": "Actions",
     "calledAt": "Called at",
+    "confirmedAt": "Confirmed at",
     "createdAt": "Issued at",
     "email": "Email",
     "endedAt": "Ended at",

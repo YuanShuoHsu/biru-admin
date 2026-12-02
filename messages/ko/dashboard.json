@@ -3,6 +3,7 @@
   "stats": {
     "totalOrders": "총 주문 수",
     "totalUsers": "총 사용자 수",
+    "subscribedUsers": "뉴스레터 구독 {count}명 ({percent})",
     "totalOrganizations": "총 조직 수",
     "period": {
       "today": "오늘",

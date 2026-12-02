@@ -10,6 +10,8 @@ import {
 
 import { query } from "@/constants/query";
 
+import { useStorefrontHref } from "@/hooks/useAuth";
+
 import { Button, Card, Typography } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
@@ -26,6 +28,7 @@ interface AuthNoAccessProps {
 
 const AuthNoAccess = ({ email, redirectTo }: AuthNoAccessProps) => {
   const tAuth = useTranslations("auth");
+  const storefrontHref = useStorefrontHref();
 
   const signInHref = getHref("/auth/sign-in", {
     [query.redirectTo]: redirectTo,
@@ -50,11 +53,11 @@ const AuthNoAccess = ({ email, redirectTo }: AuthNoAccessProps) => {
       </StyledCardContent>
       <StyledCardActions disableSpacing>
         <Button fullWidth href={signInHref} size="large" variant="contained">
-          {tAuth("addAccount.label")}
+          {tAuth("noAccess.signInWithAnotherAccount")}
         </Button>
         <Button
           fullWidth
-          href={process.env.NEXT_PUBLIC_NEXT_URL}
+          href={storefrontHref("")}
           size="large"
           variant="outlined"
         >

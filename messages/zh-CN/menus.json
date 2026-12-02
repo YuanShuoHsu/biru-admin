@@ -229,7 +229,7 @@
         "label": "可供应时段"
       },
       "dailyLimit": {
-        "helperText": "每天 04:00 把今日剩余恢复为此数量；保存时若每日限量有变动，今日剩余会按今日已售份数重新计算",
+        "helperText": "今日剩余在每个营业日开始时恢复为此数量，修改后按今日已售重算",
         "label": "每日限量",
         "placeholder": "请输入您的每日限量"
       },
@@ -442,6 +442,12 @@
     "label": "工作单打印机",
     "placeholder": "未指定",
     "sectionHelperText": "未指定时打印到默认打印机「{name}」"
+  },
+  "printMenu": {
+    "download": "下载 PDF",
+    "label": "纸质菜单",
+    "previewUnsupported": "此浏览器无法直接预览 PDF，请点击「下载 PDF」后打开。",
+    "title": "纸质菜单预览"
   },
   "reorder": "排序",
   "sections": {

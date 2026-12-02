@@ -42,6 +42,7 @@
     "reprintOrderTicket": {
       "confirm": "确定要在{printer}打印机重印订单 <bold>{orderNumber}</bold> 的工作单吗？会再打印一张标示「补印」的单。",
       "confirmMultiple": "要在哪几台打印机重印订单 <bold>{orderNumber}</bold> 的工作单？选择的打印机会各打印一张它负责品项的单，标示「补印」。",
+      "offline": "{printers}打印机离线中，工作单要等打印机恢复后才会打印；在那之前请看订单看板出餐。",
       "printers": "重印的打印机",
       "success": "已将订单 {orderNumber} 的工作单发送到打印机",
       "title": "重印工作单"
@@ -197,6 +198,7 @@
       "invoiceError": "发票错误",
       "note": "说明",
       "operator": "操作人员",
+      "operatorEmail": "操作人员邮箱",
       "reason": "原因",
       "reasonCode": {
         "wrongItem": "出餐错误",
@@ -226,6 +228,7 @@
     },
     "voidedInvoices": {
       "operator": "作废人员",
+      "operatorEmail": "作废人员邮箱",
       "reason": "作废原因",
       "title": "作废发票记录",
       "voidedAt": "作废时间"
@@ -240,10 +243,12 @@
   },
   "invoiceType": "发票类型",
   "kitchen": {
+    "allDay": "待制作",
     "disconnected": "实时连接中断，改为每 {seconds} 秒刷新…",
     "empty": "目前没有制作中的订单",
+    "orderCount": "{count} 张订单",
     "refunded": "已退款",
-    "serve": "出餐",
+    "serve": "全部完成",
     "sound": {
       "hint": "点「开始」后，新订单进来时会播放提示音",
       "start": "开始"
@@ -310,6 +315,32 @@
     "label": "发票打印机离线",
     "neverSeen": "尚未连接过",
     "tooltip": "最后连接：{lastSeenAt}。离线期间打印发票会改用浏览器；打印机恢复后，排队中的发票会自动打印。"
+  },
+  "reviews": {
+    "actions": {
+      "deleteReply": {
+        "confirm": "确定要删除订单 <bold>{orderNumber}</bold> 反馈的回复吗？",
+        "success": "已删除订单 {orderNumber} 反馈的回复",
+        "title": "删除回复"
+      },
+      "editReply": {
+        "title": "编辑回复"
+      },
+      "label": "操作",
+      "reply": {
+        "expired": "这笔访客订单已超过个人信息保存期限，无法再回复",
+        "success": "已回复订单 {orderNumber} 的反馈",
+        "title": "回复"
+      }
+    },
+    "comment": "留言",
+    "disliked": "{name}（不喜欢）",
+    "items": "品项",
+    "label": "订单反馈",
+    "liked": "{name}（喜欢）",
+    "rating": "评分",
+    "repliedAt": "回复时间",
+    "reply": "门店回复"
   },
   "status": {
     "OrderCancelled": "已取消",

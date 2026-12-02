@@ -42,6 +42,7 @@
     "reprintOrderTicket": {
       "confirm": "{printer}プリンターで注文 <bold>{orderNumber}</bold> の伝票を再印刷してもよろしいですか？「再印刷」と記載された伝票がもう 1 枚出ます。",
       "confirmMultiple": "注文 <bold>{orderNumber}</bold> の伝票をどのプリンターで再印刷しますか？選択したプリンターから、そのプリンターが担当する品目の伝票が「再印刷」と記載されて 1 枚ずつ出ます。",
+      "offline": "{printers}プリンターがオフラインのため、伝票はプリンターが復旧してから印刷されます。それまでは注文ボードを見て調理してください。",
       "printers": "再印刷するプリンター",
       "success": "注文 {orderNumber} の伝票をプリンターに送信しました",
       "title": "伝票を再印刷"
@@ -197,6 +198,7 @@
       "invoiceError": "インボイスエラー",
       "note": "補足",
       "operator": "担当者",
+      "operatorEmail": "担当者のメールアドレス",
       "reason": "理由",
       "reasonCode": {
         "wrongItem": "提供ミス",
@@ -226,6 +228,7 @@
     },
     "voidedInvoices": {
       "operator": "無効化した担当者",
+      "operatorEmail": "無効化した担当者のメールアドレス",
       "reason": "無効化の理由",
       "title": "無効化したインボイス",
       "voidedAt": "無効化日時"
@@ -240,10 +243,12 @@
   },
   "invoiceType": "インボイス種別",
   "kitchen": {
+    "allDay": "未調理",
     "disconnected": "リアルタイム接続が切れました。{seconds} 秒ごとに更新しています…",
     "empty": "調理中の注文はありません",
+    "orderCount": "{count} 件の注文",
     "refunded": "返金済み",
-    "serve": "提供",
+    "serve": "すべて完了",
     "sound": {
       "hint": "「開始」を押すと、新しい注文が入ったときに通知音が鳴ります",
       "start": "開始"
@@ -310,6 +315,32 @@
     "label": "インボイスプリンターがオフライン",
     "neverSeen": "未接続",
     "tooltip": "最終接続：{lastSeenAt}。オフライン中はブラウザから印刷します。プリンターが復旧すると、待機中のインボイスは自動で印刷されます。"
+  },
+  "reviews": {
+    "actions": {
+      "deleteReply": {
+        "confirm": "注文 <bold>{orderNumber}</bold> のご意見への返信を削除してもよろしいですか？",
+        "success": "注文 {orderNumber} のご意見への返信を削除しました",
+        "title": "返信を削除"
+      },
+      "editReply": {
+        "title": "返信を編集"
+      },
+      "label": "操作",
+      "reply": {
+        "expired": "このゲスト注文は個人情報の保存期間を過ぎているため、返信できません",
+        "success": "注文 {orderNumber} のご意見に返信しました",
+        "title": "返信"
+      }
+    },
+    "comment": "コメント",
+    "disliked": "{name}（良くない）",
+    "items": "品目",
+    "label": "注文へのご意見",
+    "liked": "{name}（良い）",
+    "rating": "評価",
+    "repliedAt": "返信日時",
+    "reply": "店舗からの返信"
   },
   "status": {
     "OrderCancelled": "キャンセル済み",

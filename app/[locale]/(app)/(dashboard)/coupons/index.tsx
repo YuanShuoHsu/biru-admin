@@ -10,7 +10,7 @@ import GrantCouponDialog from "./GrantCouponDialog";
 
 import AuditLogButton from "@/components/AuditLogButton";
 import DataGrid from "@/components/DataGrid";
-import { renderEmptyableCell } from "@/components/EmptyCell";
+import EmptyCell, { renderEmptyableCell } from "@/components/EmptyCell";
 
 import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
 import {
@@ -555,7 +555,9 @@ const Coupons = ({
                 <Chip key={name} label={name} size="small" variant="outlined" />
               ))}
             </ChipsStack>
-          ) : null,
+          ) : (
+            <EmptyCell />
+          ),
       },
       {
         field: "menuItemIds",
@@ -570,13 +572,14 @@ const Coupons = ({
                 <Chip key={name} label={name} size="small" variant="outlined" />
               ))}
             </ChipsStack>
-          ) : null,
+          ) : (
+            <EmptyCell />
+          ),
       },
       {
         field: "discountType",
         filterOperators: enumFilterOperators,
         headerName: tCoupons("discountType.label"),
-        sortable: false,
         type: "singleSelect",
         valueOptions: enumOptions.discountType,
       },
@@ -625,7 +628,9 @@ const Coupons = ({
         filterOperators: numberFilterOperators,
         headerName: `${tCoupons("perUserLimit.label")} ${tCommon("optional")}`,
         valueGetter: (_value: unknown, { perUserLimit }: Coupon) =>
-          perUserLimit ?? tCoupons("unlimited"),
+          perUserLimit == null
+            ? tCoupons("unlimited")
+            : format.number(perUserLimit),
       },
       {
         field: "pointsCost",

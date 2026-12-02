@@ -226,6 +226,7 @@ const FIELD_LABEL_KEYS = {
   "order.sortBy": "field.exportSortBy",
   "order.sortDirection": "field.exportSortDirection",
   "order.rowCount": "field.exportRowCount",
+  "withholdingUnit.rowCount": "field.exportRowCount",
   sortOrder: "field.sortOrder",
   slug: "field.slug",
   logo: "field.logo",
@@ -431,6 +432,7 @@ const DATE_FIELDS = new Set([
   "terminatedAt",
   "terminationNoticedAt",
   "to",
+  "withholdingUnit.paymentDate",
 ]);
 
 const MINUTE_FIELDS = new Set(["grantedMinutes", "minutes", "weeklyMinutes"]);
@@ -641,6 +643,9 @@ const AuditLogs = ({
       if (typeof value === "string") {
         const snapshot = row.changeLabels?.[field]?.[value];
         if (snapshot) return getTargetLabel(snapshot, locale);
+
+        if (DATE_FIELDS.has(`${row.resource}.${field}`))
+          return format.dateTime(new Date(value), "date");
 
         if (TIMESTAMP_FIELDS.has(field))
           return format.dateTime(new Date(value), "short");

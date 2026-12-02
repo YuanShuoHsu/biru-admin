@@ -1,3 +1,5 @@
+// https://nextjs.org/docs/app/guides/progressive-web-apps#creating-the-web-app-manifest
+
 import type { MetadataRoute } from "next";
 
 const APP_NAME = "Biru Coffee Admin";
@@ -13,21 +15,6 @@ export default function manifest(): MetadataRoute.Manifest {
     background_color: "#eceff1",
     theme_color: "#607d8b",
     icons: [
-      {
-        src: "/apple-icon.png",
-        sizes: "180x180",
-        type: "image/png",
-      },
-      {
-        src: "/favicon.ico",
-        sizes: "any",
-        type: "image/x-icon",
-      },
-      {
-        src: "/icon.svg",
-        sizes: "any",
-        type: "image/svg+xml",
-      },
       {
         src: "/icon-192x192.png",
         sizes: "192x192",

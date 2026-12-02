@@ -34,7 +34,7 @@ export const authClient = createAuthClient({
         emailSubscribed: {
           type: "boolean",
           required: true,
-          defaultValue: true,
+          defaultValue: false,
         },
         firstName: {
           type: "string",

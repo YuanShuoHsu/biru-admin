@@ -19,6 +19,7 @@ import {
   useOrderFormSchema,
 } from "./definitions";
 
+import ErrorAlert from "@/components/ErrorAlert";
 import FormBox from "@/components/FormBox";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -27,6 +28,7 @@ import {
   Button,
   ButtonGroup,
   InputAdornment,
+  Stack,
   Tab,
   Tabs,
   TextField,
@@ -77,7 +79,11 @@ const TradePanel = ({
   const [side, setSide] = useState<QuantOrderSide>("BUY");
   const [type, setType] = useState<QuantOrderType>("LIMIT");
 
-  const { data: balances } = useSWR<QuantBalance[]>(
+  const {
+    data: balances,
+    error: balancesError,
+    mutate: mutateBalances,
+  } = useSWR<QuantBalance[]>(
     credential ? quantAccountUrl(credential.id, "balances") : null,
     fetcher,
   );
@@ -117,6 +123,17 @@ const TradePanel = ({
   }, [market.pricePrecision, pickedPrice, setValue]);
 
   if (!credential) return <NoCredential />;
+  if (!balances && balancesError)
+    return (
+      <Stack sx={{ gap: 2 }}>
+        <CredentialSelect
+          credential={credential}
+          credentials={credentials}
+          onChange={onCredentialChange}
+        />
+        <ErrorAlert onRetry={() => mutateBalances()} />
+      </Stack>
+    );
 
   const setOptions = { shouldValidate: isSubmitted };
 

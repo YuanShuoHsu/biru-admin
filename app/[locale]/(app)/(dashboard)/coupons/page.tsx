@@ -162,17 +162,8 @@ const CouponsPage = async ({ params, searchParams }: CouponsPageProps) => {
     getTranslations({ locale, namespace: "common" }),
   ]);
 
-  const coupons = organizations.then(({ data, error }) => {
-    if (error) return { error };
-
-    const quickFilterEnums = quickFilterValue
-      ? getQuickFilterEnums(
-          quickFilterValue,
-          getCouponEnumOptions(tCoupons, tCommon, data),
-        )
-      : [];
-
-    return settle(
+  const fetchCoupons = (quickFilterEnums: string[]) =>
+    settle(
       isAdmin || selectedOrganization
         ? getCoupons(
             locale,
@@ -192,7 +183,19 @@ const CouponsPage = async ({ params, searchParams }: CouponsPageProps) => {
           )
         : Promise.resolve({ coupons: [], total: 0 }),
     );
-  });
+
+  const coupons = quickFilterValue
+    ? organizations.then(({ data, error }) =>
+        error
+          ? { error }
+          : fetchCoupons(
+              getQuickFilterEnums(
+                quickFilterValue,
+                getCouponEnumOptions(tCoupons, tCommon, data),
+              ),
+            ),
+      )
+    : fetchCoupons([]);
 
   const couponsProps = {
     canGrantCoupon,

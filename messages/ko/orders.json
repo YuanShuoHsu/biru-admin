@@ -42,6 +42,7 @@
     "reprintOrderTicket": {
       "confirm": "{printer} 프린터에서 주문 <bold>{orderNumber}</bold>의 주문서를 재출력하시겠습니까? '재출력'이 표시된 주문서가 한 장 더 출력됩니다.",
       "confirmMultiple": "주문 <bold>{orderNumber}</bold>의 주문서를 어느 프린터에서 재출력하시겠습니까? 선택한 프린터에서 해당 프린터가 맡은 품목의 주문서가 '재출력' 표시와 함께 한 장씩 출력됩니다.",
+      "offline": "{printers} 프린터가 오프라인이라 프린터가 복구된 후에 주문서가 출력됩니다. 그 전까지는 주문 보드를 보고 제조해 주세요.",
       "printers": "재출력할 프린터",
       "success": "주문 {orderNumber}의 주문서를 프린터로 보냈습니다",
       "title": "주문서 재출력"
@@ -197,6 +198,7 @@
       "invoiceError": "세금계산서 오류",
       "note": "추가 설명",
       "operator": "처리자",
+      "operatorEmail": "처리자 이메일",
       "reason": "사유",
       "reasonCode": {
         "wrongItem": "잘못된 메뉴 제공",
@@ -226,6 +228,7 @@
     },
     "voidedInvoices": {
       "operator": "취소 처리자",
+      "operatorEmail": "취소 처리자 이메일",
       "reason": "취소 사유",
       "title": "취소된 세금계산서",
       "voidedAt": "취소 일시"
@@ -240,10 +243,12 @@
   },
   "invoiceType": "영수증 유형",
   "kitchen": {
+    "allDay": "조리 대기",
     "disconnected": "실시간 연결이 끊겨 {seconds}초마다 새로고침합니다…",
     "empty": "조리 중인 주문이 없습니다",
+    "orderCount": "주문 {count}건",
     "refunded": "환불됨",
-    "serve": "제공",
+    "serve": "모두 완료",
     "sound": {
       "hint": "「시작」을 누르면 새 주문이 들어올 때 알림음이 울립니다",
       "start": "시작"
@@ -310,6 +315,32 @@
     "label": "세금계산서 프린터 오프라인",
     "neverSeen": "연결된 적 없음",
     "tooltip": "마지막 연결: {lastSeenAt}. 오프라인 동안에는 브라우저에서 인쇄하며, 프린터가 복구되면 대기 중인 세금계산서가 자동으로 인쇄됩니다."
+  },
+  "reviews": {
+    "actions": {
+      "deleteReply": {
+        "confirm": "주문 <bold>{orderNumber}</bold>의 의견에 단 답글을 삭제하시겠습니까?",
+        "success": "주문 {orderNumber}의 의견에 단 답글을 삭제했습니다",
+        "title": "답글 삭제"
+      },
+      "editReply": {
+        "title": "답글 수정"
+      },
+      "label": "작업",
+      "reply": {
+        "expired": "이 비회원 주문은 개인정보 보존 기간이 지나 더 이상 답글을 달 수 없습니다",
+        "success": "주문 {orderNumber}의 의견에 답글을 달았습니다",
+        "title": "답글"
+      }
+    },
+    "comment": "댓글",
+    "disliked": "{name} (별로예요)",
+    "items": "품목",
+    "label": "주문 의견",
+    "liked": "{name} (좋아요)",
+    "rating": "평점",
+    "repliedAt": "답글 일시",
+    "reply": "매장 답글"
   },
   "status": {
     "OrderCancelled": "취소됨",

@@ -229,7 +229,7 @@
         "label": "제공 시간대"
       },
       "dailyLimit": {
-        "helperText": "매일 04:00에 오늘 남은 수량을 이 수량으로 되돌립니다. 일일 한정 수량을 변경해 저장하면 오늘 남은 수량은 오늘 판매량을 기준으로 다시 계산됩니다",
+        "helperText": "오늘 남은 수량은 영업일이 시작될 때 이 수량으로 초기화되며, 변경하면 오늘 판매량을 기준으로 다시 계산됩니다",
         "label": "일일 한정 수량",
         "placeholder": "일일 한정 수량을 입력해 주세요"
       },
@@ -442,6 +442,12 @@
     "label": "주문서 프린터",
     "placeholder": "미지정",
     "sectionHelperText": "지정하지 않으면 기본 프린터 '{name}'에서 출력됩니다"
+  },
+  "printMenu": {
+    "download": "PDF 다운로드",
+    "label": "인쇄용 메뉴",
+    "previewUnsupported": "이 브라우저에서는 PDF를 미리 볼 수 없습니다. 「PDF 다운로드」를 눌러 파일을 열어 주세요.",
+    "title": "인쇄용 메뉴 미리보기"
   },
   "reorder": "순서",
   "sections": {

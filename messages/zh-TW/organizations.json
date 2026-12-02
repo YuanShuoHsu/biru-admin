@@ -80,10 +80,6 @@
     }
   },
   "createdAt": "建立時間",
-  "currency": {
-    "label": "幣別",
-    "placeholder": "請選擇您的幣別"
-  },
   "inStore": {
     "counter": {
       "label": "櫃台點餐 QR code"
@@ -121,7 +117,7 @@
       "lastSeenAt": "最後連線",
       "neverSeen": "尚未連線",
       "offline": "離線",
-      "online": "在線",
+      "online": "已連線",
       "password": "密碼",
       "pollInterval": "輪詢間隔：約 {seconds} 秒",
       "queued": "已將 {count} 張尚未列印的發票送到印表機",
@@ -140,7 +136,7 @@
       "add": "新增印表機",
       "credentialsNotice": "密碼只會顯示這一次，請現在填入印表機。",
       "default": "預設",
-      "description": "訂單付款後（現金收款或線上付款完成）會自動出工作單：品項依菜單分類或品項指定的工作單印表機分送，沒有指定的印到預設印表機。已出單的品項退款時，會在拿到那張單的印表機印退品單。印表機的結果不明時，會在訂單上請店員確認。",
+      "description": "訂單付款後（現金收款或線上付款完成）會自動出工作單：品項依菜單分類或品項指定的工作單印表機分送，沒有指定的印到預設印表機。已出單的品項退款時，會在拿到那張單的印表機印退品單。列印結果不明時，會在訂單上請店員確認。",
       "empty": "尚未設定工作單印表機",
       "label": "工作單印表機",
       "lastSeenAt": "最後連線",
@@ -150,7 +146,7 @@
       },
       "neverSeen": "尚未連線",
       "offline": "離線",
-      "online": "在線",
+      "online": "已連線",
       "password": "密碼",
       "pollInterval": "輪詢間隔：約 {seconds} 秒",
       "queued": "已將 {count} 筆製作中的訂單送到「{name}」",
@@ -393,7 +389,6 @@
   },
   "points": {
     "adjust": {
-      "disabled": "點數尚未啟用，無法補點或扣點",
       "email": {
         "label": "會員 Email",
         "placeholder": "請輸入在本店消費過的會員 Email"
@@ -403,24 +398,24 @@
         "placeholder": "例如：補登漏掉的消費",
         "required": "請輸入調整原因"
       },
-      "ownerOnly": "{points, plural, =0 {只有擁有者能補點或扣點} other {本店對同一會員當日補點與扣點合計超過 {points, number} 點時，只有擁有者能調整}}",
+      "ownerOnly": "{points, plural, other {本店對同一會員當日補發與扣除的貓罐頭合計超過 {points, number} 個時，只有擁有者能調整}}",
       "points": {
-        "hint": "正數為補點、負數為扣點；扣點只扣本店發出且未過期的點數",
+        "hint": "正數為補發、負數為扣除；扣除只扣本店發出且未過期的貓罐頭",
         "invalid": "請輸入 -{limit, number} 到 {limit, number} 之間、不為 0 的整數",
-        "label": "調整點數",
-        "placeholder": "請輸入調整點數"
+        "label": "調整貓罐頭數",
+        "placeholder": "請輸入調整的貓罐頭數"
       },
-      "success": "已調整 {email} 的點數",
-      "title": "補點／扣點"
+      "success": "已調整 {email} 的貓罐頭",
+      "title": "補發／扣除貓罐頭"
     },
-    "label": "點數",
+    "label": "貓罐頭",
     "transactions": {
       "createdAt": "建立時間",
       "expiresAt": "到期日",
       "note": "調整原因",
       "orderNumber": "訂單編號",
-      "points": "點數",
-      "remainingPoints": "剩餘點數",
+      "points": "貓罐頭",
+      "remainingPoints": "剩餘貓罐頭",
       "type": "類型",
       "userEmail": "Email",
       "userName": "會員"

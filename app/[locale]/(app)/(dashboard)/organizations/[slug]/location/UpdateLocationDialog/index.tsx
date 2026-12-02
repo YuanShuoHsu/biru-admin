@@ -49,7 +49,6 @@ const UpdateLocationDialog = ({
   } = useForm<UpdateLocationForm>({
     defaultValues: {
       addressCountry: organization.addressCountry || "",
-      currency: organization.currency || "",
       addressLocality: organization.addressLocality || "",
       addressRegion: organization.addressRegion || "",
       extendedAddress: organization.extendedAddress || "",
@@ -64,7 +63,6 @@ const UpdateLocationDialog = ({
 
   const onSubmitHandler = async ({
     addressCountry,
-    currency,
     addressLocality,
     addressRegion,
     extendedAddress,
@@ -79,7 +77,6 @@ const UpdateLocationDialog = ({
         organizationId: organization.id,
         data: {
           addressCountry,
-          currency,
           addressLocality,
           addressRegion,
           extendedAddress,

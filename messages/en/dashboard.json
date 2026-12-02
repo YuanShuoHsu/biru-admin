@@ -3,6 +3,7 @@
   "stats": {
     "totalOrders": "Total Orders",
     "totalUsers": "Total Users",
+    "subscribedUsers": "{count} subscribed to the newsletter ({percent})",
     "totalOrganizations": "Total Organizations",
     "period": {
       "today": "Today",
