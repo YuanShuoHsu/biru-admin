@@ -446,6 +446,7 @@
   "printMenu": {
     "download": "Download PDF",
     "label": "Printed menu",
+    "previewUnsupported": "This browser can't preview PDFs. Press \"Download PDF\" to open the file.",
     "title": "Printed menu preview"
   },
   "reorder": "Order",

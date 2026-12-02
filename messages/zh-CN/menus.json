@@ -446,6 +446,7 @@
   "printMenu": {
     "download": "下载 PDF",
     "label": "纸质菜单",
+    "previewUnsupported": "此浏览器无法直接预览 PDF，请点击「下载 PDF」后打开。",
     "title": "纸质菜单预览"
   },
   "reorder": "排序",

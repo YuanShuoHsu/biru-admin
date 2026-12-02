@@ -159,7 +159,12 @@ const MenuCard = ({
 
       setDialog({
         confirmText: tMenus("printMenu.download"),
-        content: <PdfFrame src={url} title={tMenus("printMenu.title")} />,
+        // https://developer.mozilla.org/docs/Web/API/Navigator/pdfViewerEnabled
+        ...(navigator.pdfViewerEnabled
+          ? {
+              content: <PdfFrame src={url} title={tMenus("printMenu.title")} />,
+            }
+          : { contentText: tMenus("printMenu.previewUnsupported") }),
         maxWidth: "md",
         onConfirm: async () => saveFile(url, `${fileName}.pdf`),
         onExited: () => URL.revokeObjectURL(url),

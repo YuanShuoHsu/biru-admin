@@ -446,6 +446,7 @@
   "printMenu": {
     "download": "PDF をダウンロード",
     "label": "紙メニュー",
+    "previewUnsupported": "このブラウザでは PDF をプレビューできません。「PDF をダウンロード」を押して開いてください。",
     "title": "紙メニューのプレビュー"
   },
   "reorder": "並び替え",
