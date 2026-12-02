@@ -543,6 +543,12 @@ const OrderDetailDialog = ({
                   }
                 />
               )}
+              {!!voidedInvoice.operatorEmail && (
+                <InfoRow
+                  label={tOrders("detail.voidedInvoices.operatorEmail")}
+                  value={voidedInvoice.operatorEmail}
+                />
+              )}
               {!!voidedInvoice.reason && (
                 <InfoRow
                   label={tOrders("detail.voidedInvoices.reason")}
@@ -598,6 +604,12 @@ const OrderDetailDialog = ({
                 <InfoRow
                   label={tOrders("detail.refunds.operator")}
                   value={refund.operatorName ?? tCommon("deletedAccount")}
+                />
+              )}
+              {!!refund.operatorEmail && (
+                <InfoRow
+                  label={tOrders("detail.refunds.operatorEmail")}
+                  value={refund.operatorEmail}
                 />
               )}
               {!!refund.reasonCode && (

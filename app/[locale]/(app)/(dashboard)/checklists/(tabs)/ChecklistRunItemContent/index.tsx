@@ -75,8 +75,11 @@ const ChecklistRunItemContent = ({ item }: ChecklistRunItemContentProps) => {
               <span>
                 {[
                   item.filledByName ?? tCommon("deletedAccount"),
+                  item.filledByEmail,
                   format.dateTime(new Date(item.filledAt), "time"),
-                ].join(tCommon("middleDot"))}
+                ]
+                  .filter(Boolean)
+                  .join(tCommon("middleDot"))}
               </span>
             )}
             {item.outOfRange && (

@@ -198,6 +198,7 @@
       "invoiceError": "发票错误",
       "note": "说明",
       "operator": "操作人员",
+      "operatorEmail": "操作人员邮箱",
       "reason": "原因",
       "reasonCode": {
         "wrongItem": "出餐错误",
@@ -227,6 +228,7 @@
     },
     "voidedInvoices": {
       "operator": "作废人员",
+      "operatorEmail": "作废人员邮箱",
       "reason": "作废原因",
       "title": "作废发票记录",
       "voidedAt": "作废时间"

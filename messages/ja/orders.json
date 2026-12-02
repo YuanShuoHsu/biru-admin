@@ -198,6 +198,7 @@
       "invoiceError": "インボイスエラー",
       "note": "補足",
       "operator": "担当者",
+      "operatorEmail": "担当者のメールアドレス",
       "reason": "理由",
       "reasonCode": {
         "wrongItem": "提供ミス",
@@ -227,6 +228,7 @@
     },
     "voidedInvoices": {
       "operator": "無効化した担当者",
+      "operatorEmail": "無効化した担当者のメールアドレス",
       "reason": "無効化の理由",
       "title": "無効化したインボイス",
       "voidedAt": "無効化日時"

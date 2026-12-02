@@ -9268,6 +9268,7 @@ export interface components {
       outOfRange: boolean;
       actionNote: string | null;
       filledByName: string | null;
+      filledByEmail: string | null;
       /** Format: date-time */
       filledAt: string | null;
     };
@@ -10544,7 +10545,9 @@ export interface components {
       reason: string | null;
       /** @description 作廢人員姓名；未記錄作廢人員（早期資料、或對帳時才發現綠界已作廢）或帳號已刪除時為 null */
       operatorName: string | null;
-      /** @description 作廢人員帳號已刪除（姓名因此為 null） */
+      /** @description 作廢人員 email；與 operatorName 同時為 null */
+      operatorEmail: string | null;
+      /** @description 作廢人員帳號已刪除（姓名與 email 因此為 null） */
       operatorDeleted: boolean;
     };
     VoidInvoiceDto: {
@@ -10647,7 +10650,9 @@ export interface components {
       reasonCode: components["schemas"]["RefundReasonCode"] | null;
       /** @description 操作人員姓名；系統自動處理或帳號已刪除時為 null */
       operatorName: string | null;
-      /** @description 經手人帳號已刪除（姓名因此為 null） */
+      /** @description 操作人員 email；與 operatorName 同時為 null */
+      operatorEmail: string | null;
+      /** @description 經手人帳號已刪除（姓名與 email 因此為 null） */
       operatorDeleted: boolean;
       /** @description 退款說明 */
       reason: string | null;

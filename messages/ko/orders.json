@@ -198,6 +198,7 @@
       "invoiceError": "세금계산서 오류",
       "note": "추가 설명",
       "operator": "처리자",
+      "operatorEmail": "처리자 이메일",
       "reason": "사유",
       "reasonCode": {
         "wrongItem": "잘못된 메뉴 제공",
@@ -227,6 +228,7 @@
     },
     "voidedInvoices": {
       "operator": "취소 처리자",
+      "operatorEmail": "취소 처리자 이메일",
       "reason": "취소 사유",
       "title": "취소된 세금계산서",
       "voidedAt": "취소 일시"
