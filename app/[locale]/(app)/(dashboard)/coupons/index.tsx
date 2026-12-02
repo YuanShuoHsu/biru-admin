@@ -580,7 +580,6 @@ const Coupons = ({
         field: "discountType",
         filterOperators: enumFilterOperators,
         headerName: tCoupons("discountType.label"),
-        sortable: false,
         type: "singleSelect",
         valueOptions: enumOptions.discountType,
       },
