@@ -499,6 +499,7 @@
       "stop_loss": "손절 도달",
       "stopped_all": "모두 중지",
       "stopped_by_user": "수동 중지",
+      "symbolUnknown": "거래쌍을 찾을 수 없습니다",
       "user_cancel": "Pionex에서 수동 중지",
       "futures_position_mismatch": "거래소 포지션이 봇의 기록과 맞지 않습니다(강제 청산되었거나 Pionex에서 수동으로 변경되었을 수 있음)"
     },
