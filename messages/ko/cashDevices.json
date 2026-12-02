@@ -29,6 +29,7 @@
   "events": {
     "amount": "금액",
     "createdByName": "담당자",
+    "createdByEmail": "담당자 이메일",
     "denominations": "권종 내역",
     "depositedAmount": "실제 입금 금액",
     "difference": "차액(입금 − 보고)",

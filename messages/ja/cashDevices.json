@@ -29,6 +29,7 @@
   "events": {
     "amount": "金額",
     "createdByName": "操作者",
+    "createdByEmail": "操作者のメールアドレス",
     "denominations": "金種内訳",
     "depositedAmount": "実際の入金額",
     "difference": "差額（入金 − 報告）",

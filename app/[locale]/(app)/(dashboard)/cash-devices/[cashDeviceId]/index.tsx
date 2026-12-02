@@ -283,6 +283,13 @@ const CashDeviceEvents = ({
           value ?? tCommon("deletedAccount"),
       },
       {
+        field: "createdByEmail",
+        filterable: false,
+        headerName: tCashDevices("events.createdByEmail"),
+        renderCell: renderEmptyableCell,
+        sortable: false,
+      },
+      {
         field: "occurredAt",
         filterOperators: dateFilterOperators,
         headerName: tCashDevices("events.occurredAt"),

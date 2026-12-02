@@ -29,6 +29,7 @@
   "events": {
     "amount": "Amount",
     "createdByName": "Operator",
+    "createdByEmail": "Operator email",
     "denominations": "Denominations",
     "depositedAmount": "Deposited Amount",
     "difference": "Difference (Deposited − Reported)",
