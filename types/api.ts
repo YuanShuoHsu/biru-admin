@@ -2664,45 +2664,10 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** 查詢進貨單列表 */
-    get: operations["OrganizationInventoryController_findAllInventoryReceipts"];
+    get?: never;
     put?: never;
     /** 點收一張進貨單 */
     post: operations["OrganizationInventoryController_createInventoryReceipt"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/organizations/{organizationSlug}/inventory/receipts/suggestions": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** 列出供應商底下低於安全庫存的食材，給點收表單預帶 */
-    get: operations["OrganizationInventoryController_findInventoryReceiptSuggestions"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/organizations/{organizationSlug}/inventory/receipts/{receiptId}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** 查詢一張進貨單 */
-    get: operations["OrganizationInventoryController_findInventoryReceipt"];
-    put?: never;
-    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -8296,7 +8261,6 @@ export interface components {
       | "alt"
       | "url"
       | "isActive"
-      | "status"
       | "startsAt"
       | "endsAt"
       | "createdAt"
@@ -8306,7 +8270,6 @@ export interface components {
       | "alt"
       | "url"
       | "isActive"
-      | "status"
       | "startsAt"
       | "endsAt"
       | "createdAt"
@@ -8463,6 +8426,7 @@ export interface components {
       | "scope"
       | "menuSectionIds"
       | "menuItemIds"
+      | "discountType"
       | "discountValue"
       | "minSubtotal"
       | "totalLimit"
@@ -9321,7 +9285,6 @@ export interface components {
       outOfRange: boolean;
       actionNote: string | null;
       filledByName: string | null;
-      filledByEmail: string | null;
       /** Format: date-time */
       filledAt: string | null;
     };
@@ -9331,7 +9294,7 @@ export interface components {
       /** @description 範本已刪除時為 null */
       templateId: string | null;
       /**
-       * @description 營業日（從門市前一天打烊到當天開店的中點起算，沒有打烊空檔時為台灣時間 04:00）
+       * @description 營業日（台灣時間 04:00 起算）
        * @example 2026-11-16
        */
       businessDate: string;
@@ -10598,9 +10561,7 @@ export interface components {
       reason: string | null;
       /** @description 作廢人員姓名；未記錄作廢人員（早期資料、或對帳時才發現綠界已作廢）或帳號已刪除時為 null */
       operatorName: string | null;
-      /** @description 作廢人員 email；與 operatorName 同時為 null */
-      operatorEmail: string | null;
-      /** @description 作廢人員帳號已刪除（姓名與 email 因此為 null） */
+      /** @description 作廢人員帳號已刪除（姓名因此為 null） */
       operatorDeleted: boolean;
     };
     VoidInvoiceDto: {
@@ -10703,9 +10664,7 @@ export interface components {
       reasonCode: components["schemas"]["RefundReasonCode"] | null;
       /** @description 操作人員姓名；系統自動處理或帳號已刪除時為 null */
       operatorName: string | null;
-      /** @description 操作人員 email；與 operatorName 同時為 null */
-      operatorEmail: string | null;
-      /** @description 經手人帳號已刪除（姓名與 email 因此為 null） */
+      /** @description 經手人帳號已刪除（姓名因此為 null） */
       operatorDeleted: boolean;
       /** @description 退款說明 */
       reason: string | null;
@@ -11045,8 +11004,6 @@ export interface components {
       organizationId: string;
       /** @description 無 purchasing 權限時不回傳 */
       supplierId?: string | null;
-      /** @description 無 purchasing 權限時不回傳 */
-      supplierName?: string | null;
       /** Format: date-time */
       receivedAt: string;
       note?: string | null;
@@ -11057,63 +11014,6 @@ export interface components {
       createdAt: string;
       /** Format: date-time */
       updatedAt: string;
-    };
-    /** @enum {string} */
-    InventoryReceiptFilterField:
-      | "supplierName"
-      | "note"
-      | "itemCount"
-      | "totalCost"
-      | "receivedAt"
-      | "createdAt";
-    /** @enum {string} */
-    InventoryReceiptSortField:
-      | "supplierName"
-      | "note"
-      | "itemCount"
-      | "totalCost"
-      | "receivedAt"
-      | "createdAt";
-    InventoryReceiptSummaryDto: {
-      id: string;
-      organizationId: string;
-      /** @description 無 purchasing 權限時不回傳 */
-      supplierId?: string | null;
-      /** @description 無 purchasing 權限時不回傳 */
-      supplierName?: string | null;
-      /** Format: date-time */
-      receivedAt: string;
-      note?: string | null;
-      /** @description 點收人 */
-      createdBy?: string | null;
-      /** Format: date-time */
-      createdAt: string;
-      /** Format: date-time */
-      updatedAt: string;
-      itemCount: number;
-      /** @description 各項數量乘進價的合計；有未定價的品項時為 null；無 purchasing 權限時不回傳 */
-      totalCost?: string | null;
-    };
-    InventoryReceiptListResponseDto: {
-      data: components["schemas"]["InventoryReceiptSummaryDto"][];
-      total: number;
-    };
-    InventoryReceiptSuggestionDto: {
-      id: string;
-      name: components["schemas"]["LocalizedTextDto"];
-      unitCode: components["schemas"]["UnitCode"];
-      inventoryLevel: string;
-      /** @description inventoryLevel 顯示用的單位；不參與 unitCode 的換算 */
-      inventoryLevelUnitText?: string | null;
-      lowStockThreshold?: string | null;
-      /** @description 每基準單位價格 */
-      unitPrice?: number | null;
-      /** @description 包裝量，與 eligibleQuantity 相同 */
-      packageQuantity?: string | null;
-      /** @description packageQuantity 的單位 */
-      packageUnitCode?: components["schemas"]["UnitCode"] | null;
-      /** @description 一個包裝換算為基準單位的量 */
-      packageBaseQuantity?: number | null;
     };
     /** @enum {string} */
     SupplierFilterField:
@@ -12656,7 +12556,7 @@ export interface components {
       deliveryLeadTimeMinutes?: number | null;
       /** @description 當日剩餘庫存數量 */
       inventoryLevel?: components["schemas"]["QuantitativeValueDto"] | null;
-      /** @description 每日限量；每個營業日開始時（門市前一天打烊到當天開店的中點，沒有打烊空檔時為台灣時間 04:00）把剩餘數量恢復為此數。null 代表非每日限量 */
+      /** @description 每日限量；每天 04:00（台灣時間）把剩餘數量恢復為此數。null 代表非每日限量 */
       dailyLimit?: number | null;
       /** @description 限購；登入會員以同門市同營業日累計，未登入以每筆訂單計。只有設了每日限量才可設，且不得大於每日限量。null 代表不限購 */
       eligibleQuantity?: components["schemas"]["EligibleQuantityDto"] | null;
@@ -12884,7 +12784,7 @@ export interface components {
       deliveryLeadTimeMinutes?: number | null;
       /** @description 當日剩餘庫存數量 */
       inventoryLevel?: components["schemas"]["QuantitativeValueDto"] | null;
-      /** @description 每日限量；每個營業日開始時（門市前一天打烊到當天開店的中點，沒有打烊空檔時為台灣時間 04:00）把剩餘數量恢復為此數。null 代表非每日限量 */
+      /** @description 每日限量；每天 04:00（台灣時間）把剩餘數量恢復為此數。null 代表非每日限量 */
       dailyLimit?: number | null;
       /** @description 限購；登入會員以同門市同營業日累計，未登入以每筆訂單計。只有設了每日限量才可設，且不得大於每日限量。null 代表不限購 */
       eligibleQuantity?: components["schemas"]["EligibleQuantityDto"] | null;
@@ -12900,7 +12800,7 @@ export interface components {
       availability: components["schemas"]["ItemAvailability"];
       /** @description 僅含數量；單位 unitText 屬菜單定義，需 menu:update 才能改 */
       inventoryLevel?: components["schemas"]["OfferInventoryLevelValueDto"];
-      /** @description 每日限量；每個營業日開始時（門市前一天打烊到當天開店的中點，沒有打烊空檔時為台灣時間 04:00）把剩餘數量恢復為此數。null 代表非每日限量；需 menu:update 才能改 */
+      /** @description 每日限量；每天 04:00（台灣時間）把剩餘數量恢復為此數。null 代表非每日限量；需 menu:update 才能改 */
       dailyLimit?: number | null;
       /** @description 限購；只有設了每日限量才可設，且不得大於每日限量。null 代表不限購；需 menu:update 才能改 */
       eligibleQuantity?: components["schemas"]["EligibleQuantityDto"] | null;
@@ -19131,12 +19031,12 @@ export interface operations {
   AdminCouponsController_findRecipients: {
     parameters: {
       query?: {
+        filterField?: components["schemas"]["CouponRecipientFilterField"];
         filterOperator?: components["schemas"]["FilterOperator"];
         /** @description 快速搜尋命中的列舉條件,格式為 field:value1,value2 */
         quickFilterEnums?: string[];
-        sortDirection?: components["schemas"]["SortDirection"];
-        filterField?: components["schemas"]["CouponRecipientFilterField"];
         sortBy?: components["schemas"]["CouponRecipientSortField"];
+        sortDirection?: components["schemas"]["SortDirection"];
         limit?: number;
         offset?: number;
         filterValue?: string;
@@ -22598,51 +22498,6 @@ export interface operations {
       };
     };
   };
-  OrganizationInventoryController_findAllInventoryReceipts: {
-    parameters: {
-      query?: {
-        filterOperator?: components["schemas"]["FilterOperator"];
-        /** @description 快速搜尋命中的列舉條件,格式為 field:value1,value2 */
-        quickFilterEnums?: string[];
-        sortDirection?: components["schemas"]["SortDirection"];
-        filterField?: components["schemas"]["InventoryReceiptFilterField"];
-        sortBy?: components["schemas"]["InventoryReceiptSortField"];
-        /** @description 需要 purchasing 讀取權限 */
-        supplierId?: string;
-        /** @description 到貨時間起（含），須帶時區 */
-        since?: string;
-        /** @description 到貨時間迄（不含），須帶時區 */
-        until?: string;
-        limit?: number;
-        offset?: number;
-        filterValue?: string;
-        quickFilterValue?: string;
-      };
-      header?: never;
-      path: {
-        organizationSlug: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["InventoryReceiptListResponseDto"];
-        };
-      };
-      /** @description Internal server error */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
   OrganizationInventoryController_createInventoryReceipt: {
     parameters: {
       query?: never;
@@ -22662,65 +22517,6 @@ export interface operations {
     };
     responses: {
       201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["InventoryReceiptResponseDto"];
-        };
-      };
-      /** @description Internal server error */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  OrganizationInventoryController_findInventoryReceiptSuggestions: {
-    parameters: {
-      query: {
-        supplierId: string;
-      };
-      header?: never;
-      path: {
-        organizationSlug: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["InventoryReceiptSuggestionDto"][];
-        };
-      };
-      /** @description Internal server error */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  OrganizationInventoryController_findInventoryReceipt: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        receiptId: string;
-        organizationSlug: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
         headers: {
           [name: string]: unknown;
         };
@@ -32582,28 +32378,10 @@ export const userSessionSortFieldValues: ReadonlyArray<
 > = ["userAgent", "ipAddress", "createdAt", "expiresAt"];
 export const bannerFilterFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["BannerFilterField"]
-> = [
-  "alt",
-  "url",
-  "isActive",
-  "status",
-  "startsAt",
-  "endsAt",
-  "createdAt",
-  "updatedAt",
-];
+> = ["alt", "url", "isActive", "startsAt", "endsAt", "createdAt", "updatedAt"];
 export const bannerSortFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["BannerSortField"]
-> = [
-  "alt",
-  "url",
-  "isActive",
-  "status",
-  "startsAt",
-  "endsAt",
-  "createdAt",
-  "updatedAt",
-];
+> = ["alt", "url", "isActive", "startsAt", "endsAt", "createdAt", "updatedAt"];
 export const imageOrphanKindDtoKindValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["ImageOrphanKindDto"]["kind"]
 > = [
@@ -32655,6 +32433,7 @@ export const couponSortFieldValues: ReadonlyArray<
   "scope",
   "menuSectionIds",
   "menuItemIds",
+  "discountType",
   "discountValue",
   "minSubtotal",
   "totalLimit",
@@ -33389,26 +33168,6 @@ export const inventoryTransactionReasonValues: ReadonlyArray<
 export const wasteReasonValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["WasteReason"]
 > = ["expired", "spilled", "madeWrong", "damaged", "other"];
-export const inventoryReceiptFilterFieldValues: ReadonlyArray<
-  FlattenedDeepRequired<components>["schemas"]["InventoryReceiptFilterField"]
-> = [
-  "supplierName",
-  "note",
-  "itemCount",
-  "totalCost",
-  "receivedAt",
-  "createdAt",
-];
-export const inventoryReceiptSortFieldValues: ReadonlyArray<
-  FlattenedDeepRequired<components>["schemas"]["InventoryReceiptSortField"]
-> = [
-  "supplierName",
-  "note",
-  "itemCount",
-  "totalCost",
-  "receivedAt",
-  "createdAt",
-];
 export const supplierFilterFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["SupplierFilterField"]
 > = [
