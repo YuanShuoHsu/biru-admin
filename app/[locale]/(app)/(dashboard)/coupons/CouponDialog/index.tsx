@@ -180,9 +180,13 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
 
   const sectionOptions = menu?.sections || [];
   const itemOptions = sectionOptions.flatMap(({ menuItems }) => menuItems);
-  const currency =
-    organizations.find(({ id }) => id === applicableOrganizationIds[0])
-      ?.currency ?? "";
+  const currencies = new Set(
+    (applicableOrganizationIds.length
+      ? organizations.filter(({ id }) => applicableOrganizationIds.includes(id))
+      : organizations
+    ).map(({ currency }) => currency),
+  );
+  const currency = currencies.size === 1 ? [...currencies][0] : "";
 
   const isPointsRedeem = pointsCost !== "";
 
@@ -211,7 +215,6 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
           ? values.applicableOrganizationIds
           : null,
         code: values.code,
-        ...(currency && { discountCurrency: currency }),
         discountType: values.discountType,
         discountValue: Number(values.discountValue),
         isActive: values.isActive,
