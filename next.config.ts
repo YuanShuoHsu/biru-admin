@@ -18,6 +18,19 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // https://nextjs.org/docs/app/guides/progressive-web-apps#8-securing-your-application
+  async headers() {
+    return [
+      {
+        source: "/(.*)",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+        ],
+      },
+    ];
+  },
   async rewrites() {
     return [
       {
