@@ -42,6 +42,7 @@
     "reprintOrderTicket": {
       "confirm": "Reprint the ticket for order <bold>{orderNumber}</bold> on the {printer} printer? Another ticket marked as a reprint will be printed.",
       "confirmMultiple": "Which printers should reprint the ticket for order <bold>{orderNumber}</bold>? Each selected printer prints another ticket for its own items, marked as a reprint.",
+      "offline": "{count, plural, one {The {printers} printer is} other {The {printers} printers are}} offline, so the ticket prints once {count, plural, one {it is} other {they are}} back; until then, prepare the order from the order board.",
       "printers": "Printers to reprint on",
       "success": "Sent the ticket for order {orderNumber} to the printer",
       "title": "Reprint ticket"
