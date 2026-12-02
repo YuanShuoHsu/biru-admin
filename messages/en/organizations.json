@@ -398,24 +398,24 @@
         "placeholder": "e.g. Add a purchase that was missed",
         "required": "Enter a reason"
       },
-      "ownerOnly": "{points, plural, one {Only owners can add and deduct more than {points, number} point in total for one member at this store in a day} other {Only owners can add and deduct more than {points, number} points in total for one member at this store in a day}}",
+      "ownerOnly": "{points, plural, one {Only owners can add and deduct more than {points, number} Cat Treat in total for one member at this store in a day} other {Only owners can add and deduct more than {points, number} Cat Treats in total for one member at this store in a day}}",
       "points": {
-        "hint": "Positive adds points, negative deducts them; deductions only take unexpired points issued by this store",
+        "hint": "Positive adds Cat Treats, negative deducts them; deductions only take unexpired Cat Treats issued by this store",
         "invalid": "Enter a whole number between -{limit, number} and {limit, number}, not 0",
-        "label": "Points",
-        "placeholder": "Enter the points to adjust"
+        "label": "Cat Treats",
+        "placeholder": "Enter the Cat Treats to adjust"
       },
-      "success": "Adjusted points for {email}",
-      "title": "Adjust points"
+      "success": "Adjusted Cat Treats for {email}",
+      "title": "Adjust Cat Treats"
     },
-    "label": "Points",
+    "label": "Cat Treats",
     "transactions": {
       "createdAt": "Created at",
       "expiresAt": "Expires at",
       "note": "Reason",
       "orderNumber": "Order number",
-      "points": "Points",
-      "remainingPoints": "Remaining points",
+      "points": "Cat Treats",
+      "remainingPoints": "Remaining Cat Treats",
       "type": "Type",
       "userEmail": "Email",
       "userName": "Member"
