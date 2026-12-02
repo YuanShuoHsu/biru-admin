@@ -14,21 +14,6 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: "#607d8b",
     icons: [
       {
-        src: "/apple-icon.png",
-        sizes: "180x180",
-        type: "image/png",
-      },
-      {
-        src: "/favicon.ico",
-        sizes: "any",
-        type: "image/x-icon",
-      },
-      {
-        src: "/icon.svg",
-        sizes: "any",
-        type: "image/svg+xml",
-      },
-      {
         src: "/icon-192x192.png",
         sizes: "192x192",
         type: "image/png",
