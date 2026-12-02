@@ -42,6 +42,7 @@
     "reprintOrderTicket": {
       "confirm": "{printer}プリンターで注文 <bold>{orderNumber}</bold> の伝票を再印刷してもよろしいですか？「再印刷」と記載された伝票がもう 1 枚出ます。",
       "confirmMultiple": "注文 <bold>{orderNumber}</bold> の伝票をどのプリンターで再印刷しますか？選択したプリンターから、そのプリンターが担当する品目の伝票が「再印刷」と記載されて 1 枚ずつ出ます。",
+      "offline": "{printers}プリンターがオフラインのため、伝票はプリンターが復旧してから印刷されます。それまでは注文ボードを見て調理してください。",
       "printers": "再印刷するプリンター",
       "success": "注文 {orderNumber} の伝票をプリンターに送信しました",
       "title": "伝票を再印刷"

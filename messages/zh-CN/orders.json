@@ -42,6 +42,7 @@
     "reprintOrderTicket": {
       "confirm": "确定要在{printer}打印机重印订单 <bold>{orderNumber}</bold> 的工作单吗？会再打印一张标示「补印」的单。",
       "confirmMultiple": "要在哪几台打印机重印订单 <bold>{orderNumber}</bold> 的工作单？选择的打印机会各打印一张它负责品项的单，标示「补印」。",
+      "offline": "{printers}打印机离线中，工作单要等打印机恢复后才会打印；在那之前请看订单看板出餐。",
       "printers": "重印的打印机",
       "success": "已将订单 {orderNumber} 的工作单发送到打印机",
       "title": "重印工作单"
