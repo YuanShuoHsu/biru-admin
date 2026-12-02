@@ -443,6 +443,12 @@
     "placeholder": "Not set",
     "sectionHelperText": "When not set, tickets print on the default printer \"{name}\""
   },
+  "printMenu": {
+    "download": "Download PDF",
+    "label": "Printed menu",
+    "previewUnsupported": "This browser can't preview PDFs. Press \"Download PDF\" to open the file.",
+    "title": "Printed menu preview"
+  },
   "reorder": "Order",
   "sections": {
     "actions": {

@@ -443,6 +443,12 @@
     "placeholder": "미지정",
     "sectionHelperText": "지정하지 않으면 기본 프린터 '{name}'에서 출력됩니다"
   },
+  "printMenu": {
+    "download": "PDF 다운로드",
+    "label": "인쇄용 메뉴",
+    "previewUnsupported": "이 브라우저에서는 PDF를 미리 볼 수 없습니다. 「PDF 다운로드」를 눌러 파일을 열어 주세요.",
+    "title": "인쇄용 메뉴 미리보기"
+  },
   "reorder": "순서",
   "sections": {
     "actions": {
