@@ -52,10 +52,12 @@ const ToolbarStack = styled(Stack)(({ theme }) => ({
 
 interface OrganizationsSlugSpecialHoursProps {
   organizationSlug: string;
+  rows: SpecialHours[];
 }
 
 const OrganizationsSlugSpecialHours = ({
   organizationSlug,
+  rows: initialRows,
 }: OrganizationsSlugSpecialHoursProps) => {
   const apiRef = useGridApiRef();
 
@@ -75,6 +77,7 @@ const OrganizationsSlugSpecialHours = ({
     isValidating,
     mutate: mutateRows,
   } = useSWR<SpecialHours[]>(specialHoursUrl, {
+    fallbackData: initialRows,
     onSuccess: () => {
       setTimeout(() => {
         apiRef.current?.autosizeColumns(autosizeOptions);
