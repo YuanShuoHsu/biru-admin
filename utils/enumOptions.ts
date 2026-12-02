@@ -25,6 +25,7 @@ import {
   invoiceStatusValues,
   invoiceTypeValues,
   itemAvailabilityValues,
+  menuEngineeringCategoryValues,
   operatingCostCategoryValues,
   orderModeValues,
   orderResponseDtoModeValues,
@@ -401,6 +402,15 @@ export const getOperatingCostEnumOptions = (
 ) => ({
   category: operatingCostCategoryValues.map((value) => ({
     label: tReports(`operatingCosts.category.options.${value}`),
+    value,
+  })),
+});
+
+export const getMenuEngineeringEnumOptions = (
+  tReports: ReturnType<typeof useTranslations<"reports">>,
+) => ({
+  category: menuEngineeringCategoryValues.map((value) => ({
+    label: tReports(`menuEngineering.category.${value}`),
     value,
   })),
 });

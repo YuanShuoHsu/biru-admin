@@ -6531,6 +6531,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/reports/menu-engineering": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 查詢品項獲利（菜單工程）報表：依每份毛利與銷量把品項分成四類 */
+    get: operations["ReportsController_findMenuEngineering"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/reports/menu-engineering/export.csv": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 匯出品項獲利（菜單工程）報表 CSV */
+    get: operations["ReportsController_exportMenuEngineering"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/store-layout": {
     parameters: {
       query?: never;
@@ -15932,6 +15966,81 @@ export interface components {
       afterTaxProfit: number;
       /** @description 品項毛利，本頁的列，套用篩選、排序與分頁後 */
       rows: components["schemas"]["BreakEvenItemRowDto"][];
+      /** @description 篩選後、分頁前的品項數 */
+      total: number;
+    };
+    /** @enum {string} */
+    MenuEngineeringFilterField:
+      | "name"
+      | "category"
+      | "quantity"
+      | "revenue"
+      | "cost"
+      | "grossProfit"
+      | "grossMarginRate"
+      | "unitGrossProfit";
+    /** @enum {string} */
+    MenuEngineeringSortField:
+      | "name"
+      | "category"
+      | "quantity"
+      | "revenue"
+      | "cost"
+      | "grossProfit"
+      | "grossMarginRate"
+      | "unitGrossProfit";
+    MenuEngineeringCountsDto: {
+      star: number;
+      plowhorse: number;
+      puzzle: number;
+      dog: number;
+      /** @description 成本未設定、淨份數不為 0 而無法分類的品項數 */
+      unpriced: number;
+    };
+    /** @enum {string} */
+    MenuEngineeringCategory: "star" | "plowhorse" | "puzzle" | "dog";
+    MenuEngineeringPointDto: {
+      menuItemId: string;
+      /** @description 品項名稱（依請求語系） */
+      name: string;
+      /** @description 淨售出份數（扣除退款份數） */
+      quantity: number;
+      /** @description 每份貢獻毛利：毛利 ÷ 淨份數 */
+      unitGrossProfit: number;
+      category: components["schemas"]["MenuEngineeringCategory"];
+    };
+    MenuEngineeringRowDto: {
+      menuItemId: string;
+      /** @description 品項名稱（依請求語系） */
+      name: string;
+      /** @description 淨售出份數（扣除退款份數） */
+      quantity: number;
+      /** @description 未稅淨營收（扣除折扣與退款） */
+      revenue: number;
+      /** @description 依食譜與目前進價算出的標準成本，含品項、加購與客製選項的食譜；品項沒有食譜或食譜有未定價的食材時為 null */
+      cost: number | null;
+      grossProfit: number | null;
+      /** @description 毛利率（0–1）；成本未知或未稅營收為 0 時為 null */
+      grossMarginRate: number | null;
+      /** @description 每份貢獻毛利：毛利 ÷ 淨份數；成本未設定或淨份數 ≤ 0 時為 null */
+      unitGrossProfit: number | null;
+      /** @description star：每份毛利與銷量都不低於門檻；plowhorse：每份毛利低、銷量高；puzzle：每份毛利高、銷量低；dog：兩者皆低；成本未設定或淨份數 ≤ 0 時為 null */
+      category: components["schemas"]["MenuEngineeringCategory"] | null;
+    };
+    MenuEngineeringReportResponseDto: {
+      /** @description 請求的 since，原樣回傳 */
+      since: string;
+      /** @description 請求的 until（不含），原樣回傳 */
+      until: string;
+      /** @description 每份毛利門檻：可分類品項（成本已設定且淨份數 > 0）的毛利合計 ÷ 淨份數合計，即依份數加權的平均每份毛利；沒有可分類品項時為 null */
+      marginThreshold: number | null;
+      /** @description 銷量門檻：可分類品項的淨份數合計 ÷ 品項數 × 70%；沒有可分類品項時為 null */
+      popularityThreshold: number | null;
+      counts: components["schemas"]["MenuEngineeringCountsDto"];
+      /** @description 所有可分類品項，供散佈圖使用；不受篩選、排序與分頁影響 */
+      points: components["schemas"]["MenuEngineeringPointDto"][];
+      /** @description 品項，本頁的列，套用篩選、排序與分頁後 */
+      rows: components["schemas"]["MenuEngineeringRowDto"][];
       /** @description 篩選後、分頁前的品項數 */
       total: number;
     };
@@ -31899,6 +32008,85 @@ export interface operations {
       };
     };
   };
+  ReportsController_findMenuEngineering: {
+    parameters: {
+      query: {
+        /** @description 統計起始時間，須帶時區 */
+        since: string;
+        /** @description 統計結束時間（不含），須帶時區；須晚於 since，區間最多 366 天 */
+        until: string;
+        filterOperator?: components["schemas"]["FilterOperator"];
+        /** @description 快速搜尋命中的列舉條件,格式為 field:value1,value2 */
+        quickFilterEnums?: string[];
+        sortDirection?: components["schemas"]["SortDirection"];
+        offset?: number;
+        filterValue?: string;
+        quickFilterValue?: string;
+        /** @description 每頁列數；省略時回傳所有列 */
+        limit?: number;
+        /** @description name 依請求語系的名稱篩選，category 依分類值（is／not／isAnyOf），其餘依數值比較 */
+        filterField?: components["schemas"]["MenuEngineeringFilterField"];
+        /** @description 省略時依未稅營收高到低 */
+        sortBy?: components["schemas"]["MenuEngineeringSortField"];
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MenuEngineeringReportResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  ReportsController_exportMenuEngineering: {
+    parameters: {
+      query: {
+        /** @description 統計起始時間，須帶時區 */
+        since: string;
+        /** @description 統計結束時間（不含），須帶時區；須晚於 since，區間最多 366 天 */
+        until: string;
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "text/csv": string;
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   StoreLayoutController_get: {
     parameters: {
       query?: never;
@@ -34572,6 +34760,33 @@ export const personnelCostSourceValues: ReadonlyArray<
 export const costRateSourceValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["CostRateSource"]
 > = ["sales", "menu"];
+export const menuEngineeringFilterFieldValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["MenuEngineeringFilterField"]
+> = [
+  "name",
+  "category",
+  "quantity",
+  "revenue",
+  "cost",
+  "grossProfit",
+  "grossMarginRate",
+  "unitGrossProfit",
+];
+export const menuEngineeringSortFieldValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["MenuEngineeringSortField"]
+> = [
+  "name",
+  "category",
+  "quantity",
+  "revenue",
+  "cost",
+  "grossProfit",
+  "grossMarginRate",
+  "unitGrossProfit",
+];
+export const menuEngineeringCategoryValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["MenuEngineeringCategory"]
+> = ["star", "plowhorse", "puzzle", "dog"];
 export const storeLayoutFloorValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["StoreLayoutFloor"]
 > = ["ground", "upper", "roof"];

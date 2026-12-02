@@ -78,6 +78,37 @@
     "wastedCost": "报废成本"
   },
   "label": "报表",
+  "menuEngineering": {
+    "category": {
+      "dog": "待检讨",
+      "plowhorse": "主力",
+      "puzzle": "潜力",
+      "star": "明星"
+    },
+    "chart": {
+      "marginThreshold": "每份毛利门槛",
+      "point": "{name}：{quantity, number} 份，每份毛利 {unitGrossProfit}",
+      "popularityThreshold": "销量门槛"
+    },
+    "item": {
+      "category": "分类",
+      "cost": "标准成本",
+      "grossMarginRate": "毛利率",
+      "grossProfit": "毛利",
+      "name": "品项",
+      "quantity": "净份数",
+      "revenue": "未税营收",
+      "unitGrossProfit": "每份贡献毛利"
+    },
+    "marginThreshold": "每份毛利门槛",
+    "note": "明星：每份毛利与销量都不低于门槛；主力：销量高、每份毛利低（考虑调价或降低成本）；潜力：每份毛利高、销量低（考虑推广）；待检讨：两者皆低。每份毛利门槛是可分类品项的毛利合计 ÷ 净份数合计，也就是按份数加权的平均每份毛利；销量门槛是可分类品项的平均净份数 × 70%。营收不含税，已扣除折扣与退款。成本按配方以当前的食材进价计算（与盈亏平衡相同），含加购与定制选项，不是销售当时的进价。成本未设置或净份数 ≤ 0 的品项不列入四象限与门槛计算。",
+    "popularityThreshold": "销量门槛（份）",
+    "unclassified": {
+      "noNetQuantity": "净份数 ≤ 0，未分类",
+      "unpriced": "成本未设置，未分类"
+    },
+    "unpricedItems": "有 {count, number} 个品项没有配方或配方有未定价的食材，成本未设置，未列入四象限与门槛计算。"
+  },
   "operatingCosts": {
     "actions": {
       "create": {
@@ -160,6 +191,7 @@
   "tabs": {
     "breakEven": "盈亏平衡",
     "inventory": "库存",
+    "menuEngineering": "品项获利",
     "personnel": "人事成本",
     "sales": "销售"
   },

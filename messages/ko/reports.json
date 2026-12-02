@@ -78,6 +78,37 @@
     "wastedCost": "폐기 비용"
   },
   "label": "보고서",
+  "menuEngineering": {
+    "category": {
+      "dog": "도그",
+      "plowhorse": "플라우호스",
+      "puzzle": "퍼즐",
+      "star": "스타"
+    },
+    "chart": {
+      "marginThreshold": "1인분 이익 기준",
+      "point": "{name}: {quantity, number}인분, 1인분당 이익 {unitGrossProfit}",
+      "popularityThreshold": "판매량 기준"
+    },
+    "item": {
+      "category": "분류",
+      "cost": "표준원가",
+      "grossMarginRate": "매출총이익률",
+      "grossProfit": "매출총이익",
+      "name": "품목",
+      "quantity": "순판매 수량",
+      "revenue": "세금 제외 매출",
+      "unitGrossProfit": "1인분당 공헌이익"
+    },
+    "marginThreshold": "1인분 이익 기준",
+    "note": "스타: 1인분 이익과 판매량이 모두 기준 이상. 플라우호스: 잘 팔리지만 1인분 이익이 낮음(가격 조정이나 원가 절감 검토). 퍼즐: 1인분 이익은 높지만 판매량이 적음(홍보 검토). 도그: 둘 다 기준 미만. 1인분 이익 기준은 분류 가능한 품목의 매출총이익 합계 ÷ 순판매 수량 합계(판매량 가중 평균)이고, 판매량 기준은 분류 가능한 품목의 평균 순판매 수량 × 70%입니다. 매출은 세금 제외이며 할인과 환불을 뺀 금액입니다. 원가는 레시피와 현재 재료 매입가로 계산하며(손익분기와 동일) 추가 품목과 옵션을 포함하고, 판매 당시의 매입가가 아닙니다. 원가가 없거나 순판매 수량이 0 이하인 품목은 4분면과 기준 계산에서 제외합니다.",
+    "popularityThreshold": "판매량 기준(인분)",
+    "unclassified": {
+      "noNetQuantity": "순판매 수량 0 이하로 미분류",
+      "unpriced": "원가 미설정으로 미분류"
+    },
+    "unpricedItems": "{count, number}개 품목은 레시피가 없거나 가격이 없는 재료가 있어 원가가 설정되지 않았으므로 4분면과 기준 계산에서 제외했습니다."
+  },
   "operatingCosts": {
     "actions": {
       "create": {
@@ -160,6 +191,7 @@
   "tabs": {
     "breakEven": "손익분기",
     "inventory": "재고",
+    "menuEngineering": "품목별 수익성",
     "personnel": "인건비",
     "sales": "매출"
   },

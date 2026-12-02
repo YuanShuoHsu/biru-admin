@@ -31,6 +31,7 @@ import type { Organization } from "@/types/organizations";
 import type {
   BreakEvenReportResponse,
   InventoryReportResponse,
+  MenuEngineeringReportResponse,
   PersonnelCostReportResponse,
   SalesReportResponse,
 } from "@/types/reports";
@@ -40,7 +41,10 @@ import {
   getQuickFilterEnums,
   resolveGridSearchParams,
 } from "@/utils/dataGrid";
-import { getIngredientEnumOptions } from "@/utils/enumOptions";
+import {
+  getIngredientEnumOptions,
+  getMenuEngineeringEnumOptions,
+} from "@/utils/enumOptions";
 import { type FetchResult, fetcher, settle } from "@/utils/fetcher";
 import { getHref } from "@/utils/href";
 import { hasRolePermission } from "@/utils/organizations";
@@ -101,6 +105,7 @@ interface ReportsContentProps {
       FetchResult<InventoryReportResponse | undefined>,
       FetchResult<PersonnelCostReportResponse | undefined>,
       FetchResult<BreakEvenReportResponse | undefined>,
+      FetchResult<MenuEngineeringReportResponse | undefined>,
     ]
   >;
   sortBy?: string;
@@ -109,14 +114,20 @@ interface ReportsContentProps {
 }
 
 const ReportsContent = async ({ reports, ...props }: ReportsContentProps) => {
-  const [salesResult, inventoryResult, personnelResult, breakEvenResult] =
-    await reports;
+  const [
+    salesResult,
+    inventoryResult,
+    personnelResult,
+    breakEvenResult,
+    menuEngineeringResult,
+  ] = await reports;
 
   if (
     salesResult.error ||
     inventoryResult.error ||
     personnelResult.error ||
-    breakEvenResult.error
+    breakEvenResult.error ||
+    menuEngineeringResult.error
   )
     return <ErrorAlert />;
 
@@ -126,6 +137,7 @@ const ReportsContent = async ({ reports, ...props }: ReportsContentProps) => {
       breakEven={breakEvenResult.data}
       inventory={inventoryResult.data}
       key={props.organization.slug}
+      menuEngineering={menuEngineeringResult.data}
       personnel={personnelResult.data}
       sales={salesResult.data}
     />
@@ -170,6 +182,7 @@ const ReportsPage = async ({ params, searchParams }: ReportsPageProps) => {
   const tabPermissions = {
     breakEven: canViewBreakEven,
     inventory: canViewInventory,
+    menuEngineering: canViewBreakEven,
     personnel: canViewPersonnel,
     sales: canViewSales,
   };
@@ -235,15 +248,23 @@ const ReportsPage = async ({ params, searchParams }: ReportsPageProps) => {
       locale,
     });
 
-  const quickFilterEnums =
-    view.tab === "inventory" && quickFilterValue
+  const quickFilterEnums = !quickFilterValue
+    ? []
+    : view.tab === "inventory"
       ? getQuickFilterEnums(
           quickFilterValue,
           getIngredientEnumOptions(
             await getTranslations({ locale, namespace: "inventory" }),
           ),
         )
-      : [];
+      : view.tab === "menuEngineering"
+        ? getQuickFilterEnums(
+            quickFilterValue,
+            getMenuEngineeringEnumOptions(
+              await getTranslations({ locale, namespace: "reports" }),
+            ),
+          )
+        : [];
 
   const fetchOptions = {
     headers: { "Accept-Language": locale, cookie: cookieStore.toString() },
@@ -282,6 +303,11 @@ const ReportsPage = async ({ params, searchParams }: ReportsPageProps) => {
     settle(
       view.tab === "breakEven"
         ? fetcher<BreakEvenReportResponse>(reportUrl, fetchOptions)
+        : Promise.resolve(undefined),
+    ),
+    settle(
+      view.tab === "menuEngineering"
+        ? fetcher<MenuEngineeringReportResponse>(reportUrl, fetchOptions)
         : Promise.resolve(undefined),
     ),
   ]);
