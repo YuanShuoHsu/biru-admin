@@ -52,7 +52,7 @@ const StyledExpandMore = styled(ExpandMore, {
   transition: theme.transitions.create("transform"),
 }));
 
-export interface ListItemLinkProps {
+interface ListItemLinkProps {
   badge?: NavBadge;
   href?: string;
   icon?: React.ComponentType<SvgIconProps>;
