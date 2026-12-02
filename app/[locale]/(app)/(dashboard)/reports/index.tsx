@@ -755,7 +755,7 @@ const ReportTable = ({
         )}
         <MenuEngineeringChart
           currency={currency}
-          loading={loading}
+          loading={loading || isValidatingMenuEngineering}
           report={menuEngineering}
         />
         <DataGrid

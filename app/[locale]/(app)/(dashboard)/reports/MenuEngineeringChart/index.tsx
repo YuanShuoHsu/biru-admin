@@ -88,6 +88,7 @@ const MenuEngineeringChart = ({
         xAxis={[
           {
             label: tReports("menuEngineering.item.quantity"),
+            min: 0,
             valueFormatter: (value: number) => format.number(value),
           },
         ]}
