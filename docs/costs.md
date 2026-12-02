@@ -2,6 +2,8 @@
 
 ## [台水](https://www.water.gov.tw/ch/Subject/Detail/1288?nodeId=813)
 
+下表是每月抄表的級距；隔月抄表時各段度數加倍（1~20、21~60、61~100、101度以上），單價相同（[台水收費標準](https://www.water.gov.tw/ch/ServerFile/Get/63fd0c5a-e3c7-42f7-9d1e-707d374ff3cd?nodeId=4571)）。
+
 | 級距     | 單價        |
 | -------- | ----------- |
 | 1~10度   | 7.35元/度   |
