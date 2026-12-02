@@ -180,17 +180,8 @@ const AuditLogsPage = async ({
     getTranslations({ locale, namespace: "common" }),
   ]);
 
-  const auditLogs = organizations.then(({ data, error }) => {
-    if (error) return { error };
-
-    const quickFilterEnums = quickFilterValue
-      ? getQuickFilterEnums(
-          quickFilterValue,
-          getAuditLogEnumOptions(tAudit, tCommon, !resource, data),
-        )
-      : [];
-
-    return settle(
+  const fetchAuditLogs = (quickFilterEnums: string[]) =>
+    settle(
       getAuditLogs(
         selectedOrganization?.slug,
         resource,
@@ -211,7 +202,19 @@ const AuditLogsPage = async ({
         fetchOptions,
       ),
     );
-  });
+
+  const auditLogs = quickFilterValue
+    ? organizations.then(({ data, error }) =>
+        error
+          ? { error }
+          : fetchAuditLogs(
+              getQuickFilterEnums(
+                quickFilterValue,
+                getAuditLogEnumOptions(tAudit, tCommon, !resource, data),
+              ),
+            ),
+      )
+    : fetchAuditLogs([]);
 
   return (
     <Suspense fallback={<AuditLogs loading resource={resource} />}>
