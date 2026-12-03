@@ -573,12 +573,6 @@
       "on": "已开启"
     },
     "entranceQrCode": "候位入口二维码请到“<link>现场点餐</link>”页下载，打印后张贴在门口",
-    "graceMinutes": {
-      "helperText": "保留时间到期后再等多久自动过号，已确认前往的顾客也一样；设为 0 则不自动过号，由店员手动处理",
-      "label": "逾时宽限（分钟）",
-      "placeholder": "请输入逾时宽限时间",
-      "value": "{value, plural, =0 {不自动过号} other {逾时 # 分钟后自动过号}}"
-    },
     "groups": {
       "add": "新增分组",
       "helperText": "各组人数须从 1 开始连续、不可重叠，号码按代号分组各自编号",
@@ -594,12 +588,6 @@
       },
       "remove": "移除分组",
       "value": "{prefix} 组：{range}"
-    },
-    "holdMinutes": {
-      "helperText": "叫号后为顾客保留的时间，逾时是否过号由店员决定",
-      "label": "叫号保留时间（分钟）",
-      "placeholder": "请输入叫号保留时间",
-      "value": "{value} 分钟"
     },
     "label": "现场排队"
   }

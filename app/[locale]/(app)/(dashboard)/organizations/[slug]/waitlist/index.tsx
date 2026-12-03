@@ -82,20 +82,6 @@ const OrganizationsSlugWaitlist = ({
         value: settings.cutoffMinutes,
       }),
     },
-    {
-      key: "graceMinutes",
-      label: tOrganizations("waitlist.graceMinutes.label"),
-      value: tOrganizations("waitlist.graceMinutes.value", {
-        value: settings.graceMinutes,
-      }),
-    },
-    {
-      key: "holdMinutes",
-      label: tOrganizations("waitlist.holdMinutes.label"),
-      value: tOrganizations("waitlist.holdMinutes.value", {
-        value: settings.holdMinutes,
-      }),
-    },
   ];
 
   return (

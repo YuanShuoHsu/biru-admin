@@ -132,17 +132,11 @@
   "gender": {
     "required": "性別為必填。"
   },
-  "graceMinutes": {
-    "required": "逾時寬限時間為必填。"
-  },
   "hasMap": {
     "invalid": "請貼上 Google 地圖「嵌入地圖」的 HTML 或網址。"
   },
   "hiredAt": {
     "required": "到職時間為必填。"
-  },
-  "holdMinutes": {
-    "required": "叫號保留時間為必填。"
   },
   "image": {
     "notSelected": "請選擇您的圖片。"
