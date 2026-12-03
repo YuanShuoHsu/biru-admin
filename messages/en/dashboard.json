@@ -47,7 +47,7 @@
   "breakEven": {
     "period": "This month",
     "reached": "{revenue} reached this month",
-    "remainingDaily": "{amount} a day over the {days, number} open days left",
+    "remainingDaily": "{amount} a day over the {days, plural, one {# open day} other {# open days}} left",
     "unavailable": "Not available yet"
   }
 }
