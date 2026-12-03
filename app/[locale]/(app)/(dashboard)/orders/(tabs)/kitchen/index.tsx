@@ -49,6 +49,7 @@ import { fetcher } from "@/utils/fetcher";
 import { getHref } from "@/utils/href";
 
 const POLL_INTERVAL_MS = 15_000;
+const RECENT_EXPIRY_POLL_MS = 60_000;
 const WARNING_MINUTES = 5;
 const ERROR_MINUTES = 10;
 
@@ -151,7 +152,7 @@ const OrdersKitchen = ({
   const { data: recentOrders = [], mutate: mutateRecent } = useSWR<
     KitchenOrderResponse[]
   >(getHref(`${ordersUrl}/kitchen/recent`, { printerId: stationId }), {
-    refreshInterval: isConnected ? 0 : POLL_INTERVAL_MS,
+    refreshInterval: isConnected ? RECENT_EXPIRY_POLL_MS : POLL_INTERVAL_MS,
   });
 
   const refresh = () => Promise.all([mutate(), mutateRecent()]);
@@ -234,6 +235,9 @@ const OrdersKitchen = ({
 
     return recallTransition ? [{ order, recallTransition }] : [];
   });
+
+  // https://react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes
+  if (recentAnchorEl && !recallableOrders.length) setRecentAnchorEl(null);
 
   const [pendingItemIds, setPendingItemIds] = useState<ReadonlySet<string>>(
     new Set(),
@@ -355,40 +359,42 @@ const OrdersKitchen = ({
           </StyledTextField>
         )}
         {!!recallableOrders.length && (
-          <>
-            <Button
-              onClick={(event) => setRecentAnchorEl(event.currentTarget)}
-              variant="outlined"
-            >
-              {tOrders("kitchen.recent", { count: recallableOrders.length })}
-            </Button>
-            <Menu
-              anchorEl={recentAnchorEl}
-              onClose={() => setRecentAnchorEl(null)}
-              open={!!recentAnchorEl}
-            >
-              {recallableOrders.map(({ order, recallTransition }) => (
-                <MenuItem
-                  key={order.id}
-                  onClick={() => {
-                    setRecentAnchorEl(null);
-                    handleConfirmStatusAction(order, recallTransition);
-                  }}
-                >
-                  <ListItemText
-                    primary={`${order.orderNumber} ${getOrderModeLabel(order.mode, order.tableNumber)}`}
-                    secondary={order.items
-                      .map(
-                        (item) =>
-                          `${item.menuItemName} ${tCommon("multiply")} ${item.orderQuantity - item.refundedQuantity}`,
-                      )
-                      .join(tCommon("delimiter"))}
-                  />
-                </MenuItem>
-              ))}
-            </Menu>
-          </>
+          <Button
+            onClick={(event) => setRecentAnchorEl(event.currentTarget)}
+            variant="outlined"
+          >
+            {tOrders("kitchen.recent", { count: recallableOrders.length })}
+          </Button>
         )}
+        <Menu
+          anchorEl={recentAnchorEl}
+          onClose={() => setRecentAnchorEl(null)}
+          open={!!recentAnchorEl}
+        >
+          {recallableOrders.map(({ order, recallTransition }) => (
+            <MenuItem
+              key={order.id}
+              onClick={() => {
+                setRecentAnchorEl(null);
+                handleConfirmStatusAction(order, recallTransition);
+              }}
+            >
+              <ListItemText
+                primary={`${order.orderNumber} ${getOrderModeLabel(order.mode, order.tableNumber)}`}
+                secondary={order.items
+                  .filter(
+                    ({ orderQuantity, refundedQuantity }) =>
+                      refundedQuantity < orderQuantity,
+                  )
+                  .map(
+                    (item) =>
+                      `${item.menuItemName} ${tCommon("multiply")} ${item.orderQuantity - item.refundedQuantity}`,
+                  )
+                  .join(tCommon("delimiter"))}
+              />
+            </MenuItem>
+          ))}
+        </Menu>
         {!audioRunning && (
           <Alert
             action={
