@@ -248,7 +248,6 @@
     "empty": "目前沒有製作中的訂單",
     "orderCount": "{count} 張訂單",
     "refunded": "已退款",
-    "serve": "全部完成",
     "sound": {
       "hint": "點「開始」後，新訂單進來時會播放提示音",
       "start": "開始"

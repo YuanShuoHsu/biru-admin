@@ -3509,23 +3509,6 @@ export interface paths {
     patch: operations["OrdersController_updateCustomer"];
     trace?: never;
   };
-  "/api/organizations/{organizationSlug}/orders/{orderId}/items/{orderItemId}/prepared": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    /** 標記品項做好或取消標記（訂單製作中才可，整張出餐仍走狀態轉換） */
-    patch: operations["OrdersController_setItemPrepared"];
-    trace?: never;
-  };
   "/api/organizations/{organizationSlug}/orders/{orderId}/items/{orderItemId}/cup-received": {
     parameters: {
       query?: never;
@@ -12475,10 +12458,6 @@ export interface components {
       createdAt: string;
       /** Format: date-time */
       updatedAt: string;
-    };
-    SetOrderItemPreparedDto: {
-      /** @description true 標記做好，false 取消標記 */
-      prepared: boolean;
     };
     ApplyTransitionsDto: {
       orderIds: string[];
@@ -25054,6 +25033,8 @@ export interface operations {
       query?: {
         /** @description 只列這台工作單印表機負責的品項，沒有品項的訂單不列 */
         printerId?: string;
+        /** @description 只列這個工作站負責的品項，沒有品項的訂單不列。目前每台工作單印表機各有一個由系統建立、id 相同的工作站，所以結果與帶 printerId 相同；兩者並用時印表機要掛在該工作站上 */
+        stationId?: string;
       };
       header?: never;
       path: {
@@ -25192,40 +25173,6 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["OrderResponseDto"];
-        };
-      };
-      /** @description Internal server error */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  OrdersController_setItemPrepared: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        organizationSlug: string;
-        orderId: string;
-        orderItemId: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["SetOrderItemPreparedDto"];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["OrderItemResponseDto"];
         };
       };
       /** @description Internal server error */
