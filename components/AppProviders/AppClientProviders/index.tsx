@@ -2,15 +2,14 @@
 
 "use client";
 
-import { closeSnackbar, SnackbarProvider } from "notistack";
+import { SnackbarProvider } from "notistack";
 import { Suspense } from "react";
 import { SWRConfiguration } from "swr";
 
 import LocaleProvider from "@/components/LocaleProvider";
 import OAuthSnackbar from "@/components/OAuthSnackbar";
+import SnackbarCloseButton from "@/components/SnackbarCloseButton";
 
-import { Close } from "@mui/icons-material";
-import { IconButton } from "@mui/material";
 import { AppRouterCacheProvider } from "@mui/material-nextjs/v15-appRouter";
 
 import { AuthStoreProvider } from "@/providers/auth-store-provider";
@@ -36,16 +35,7 @@ const AppClientProviders = ({
   <AppRouterCacheProvider options={{ enableCssLayer: true }}>
     <LocaleProvider>
       <SnackbarProvider
-        action={(snackbarId) => (
-          <IconButton
-            aria-label="close"
-            color="inherit"
-            onClick={() => closeSnackbar(snackbarId)}
-            size="small"
-          >
-            <Close fontSize="small" />
-          </IconButton>
-        )}
+        action={(snackbarId) => <SnackbarCloseButton snackbarId={snackbarId} />}
         anchorOrigin={{ vertical: "top", horizontal: "right" }}
         autoHideDuration={3000}
         classes={{
