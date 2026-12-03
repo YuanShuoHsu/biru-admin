@@ -37,7 +37,6 @@ const AppClientProviders = ({
       <SnackbarProvider
         action={(snackbarId) => <SnackbarCloseButton snackbarId={snackbarId} />}
         anchorOrigin={{ vertical: "top", horizontal: "right" }}
-        autoHideDuration={3000}
         classes={{
           containerAnchorOriginTopRight: "notistack-container-top-right-offset",
         }}
