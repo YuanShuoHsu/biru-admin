@@ -506,7 +506,6 @@
   "settings": {
     "actions": {
       "save": {
-        "error": "Failed to save {name} menu settings",
         "label": "Save settings",
         "success": "{name} menu settings saved"
       },

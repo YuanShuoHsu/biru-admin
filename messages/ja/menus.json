@@ -506,7 +506,6 @@
   "settings": {
     "actions": {
       "save": {
-        "error": "{name} のメニュー設定の保存に失敗しました",
         "label": "設定を保存",
         "success": "{name} のメニュー設定を保存しました"
       },

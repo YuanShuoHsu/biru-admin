@@ -506,7 +506,6 @@
   "settings": {
     "actions": {
       "save": {
-        "error": "{name} 메뉴 설정 저장에 실패했습니다",
         "label": "설정 저장",
         "success": "{name} 메뉴 설정이 저장되었습니다"
       },
