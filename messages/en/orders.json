@@ -248,7 +248,6 @@
     "empty": "No orders in preparation",
     "orderCount": "{count, plural, one {# order} other {# orders}}",
     "refunded": "Refunded",
-    "serve": "All done",
     "sound": {
       "hint": "Press Start to play a sound when a new order arrives",
       "start": "Start"

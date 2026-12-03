@@ -248,7 +248,6 @@
     "empty": "조리 중인 주문이 없습니다",
     "orderCount": "주문 {count}건",
     "refunded": "환불됨",
-    "serve": "모두 완료",
     "sound": {
       "hint": "「시작」을 누르면 새 주문이 들어올 때 알림음이 울립니다",
       "start": "시작"

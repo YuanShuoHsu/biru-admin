@@ -248,7 +248,6 @@
     "empty": "目前没有制作中的订单",
     "orderCount": "{count} 张订单",
     "refunded": "已退款",
-    "serve": "全部完成",
     "sound": {
       "hint": "点「开始」后，新订单进来时会播放提示音",
       "start": "开始"
