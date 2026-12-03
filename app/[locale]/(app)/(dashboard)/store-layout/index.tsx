@@ -687,6 +687,9 @@ const StoreLayout = ({
   const [emulatedFullscreen, setEmulatedFullscreen] = useState(false);
 
   const fullscreen = nativeFullscreen || emulatedFullscreen;
+  const fullscreenLabel = tStoreLayout(
+    fullscreen ? "exitFullscreen" : "fullscreen",
+  );
 
   useEffect(() => {
     if (!emulatedFullscreen) return;
@@ -1600,15 +1603,11 @@ const StoreLayout = ({
                 </Tooltip>
                 <Tooltip
                   slotProps={{ popper: { container: canvasElement } }}
-                  title={tStoreLayout(
-                    fullscreen ? "exitFullscreen" : "fullscreen",
-                  )}
+                  title={fullscreenLabel}
                 >
                   <span>
                     <OverlayButton
-                      aria-label={tStoreLayout(
-                        fullscreen ? "exitFullscreen" : "fullscreen",
-                      )}
+                      aria-label={fullscreenLabel}
                       disabled={loading}
                       onClick={handleFullscreen}
                       size="small"
