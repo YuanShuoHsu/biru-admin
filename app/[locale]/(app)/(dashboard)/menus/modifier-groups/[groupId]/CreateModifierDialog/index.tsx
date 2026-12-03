@@ -29,6 +29,7 @@ import { useDialogStore } from "@/providers/dialog-store-provider";
 import { itemAvailabilityValues, orderModeValues } from "@/types/api";
 import type { ApiOrderMode } from "@/types/orderMode";
 
+import { getErrorMessage } from "@/utils/errors";
 import { localize } from "@/utils/locale";
 
 const CREATE_MODIFIER_IMAGE_KEY = "create-modifier-image";
@@ -102,10 +103,8 @@ const CreateModifierDialog = ({
       closeDialog();
 
       mutate();
-    } catch {
-      enqueueSnackbar(tMenus("modifiers.actions.createModifier.error"), {
-        variant: "error",
-      });
+    } catch (error) {
+      enqueueSnackbar(getErrorMessage(error), { variant: "error" });
 
       setDialog({ confirmLoading: false });
     }

@@ -51,6 +51,7 @@ import type {
 } from "@/types/menus";
 import type { ApiOrderMode } from "@/types/orderMode";
 
+import { getErrorMessage } from "@/utils/errors";
 import { localize } from "@/utils/locale";
 
 const StyledGrid = styled(Grid)({
@@ -245,10 +246,8 @@ const CreateMenuItemDialog = ({
 
       closeDialog();
       mutate();
-    } catch {
-      enqueueSnackbar(tMenus("items.actions.createItem.error"), {
-        variant: "error",
-      });
+    } catch (error) {
+      enqueueSnackbar(getErrorMessage(error), { variant: "error" });
 
       setDialog({ confirmLoading: false });
     }

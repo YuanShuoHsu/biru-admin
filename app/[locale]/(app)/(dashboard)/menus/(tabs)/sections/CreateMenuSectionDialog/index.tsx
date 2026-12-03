@@ -24,6 +24,7 @@ import { apiClient } from "@/lib/api-client";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
+import { getErrorMessage } from "@/utils/errors";
 import { localize } from "@/utils/locale";
 
 const CREATE_MENU_SECTION_IMAGE_KEY = "create-menu-section-image";
@@ -91,10 +92,8 @@ const CreateMenuSectionDialog = ({
       closeDialog();
 
       mutate();
-    } catch {
-      enqueueSnackbar(tMenus("sections.actions.createSection.error"), {
-        variant: "error",
-      });
+    } catch (error) {
+      enqueueSnackbar(getErrorMessage(error), { variant: "error" });
 
       setDialog({ confirmLoading: false });
     }

@@ -30,6 +30,7 @@ import { itemAvailabilityValues, orderModeValues } from "@/types/api";
 import type { Modifier } from "@/types/menus";
 import type { ApiOrderMode } from "@/types/orderMode";
 
+import { getErrorMessage } from "@/utils/errors";
 import { localize } from "@/utils/locale";
 
 interface UpdateModifierDialogProps {
@@ -121,10 +122,8 @@ const UpdateModifierDialog = ({
       closeDialog();
 
       mutate();
-    } catch {
-      enqueueSnackbar(tMenus("modifiers.actions.updateModifier.error"), {
-        variant: "error",
-      });
+    } catch (error) {
+      enqueueSnackbar(getErrorMessage(error), { variant: "error" });
 
       setDialog({ confirmLoading: false });
     }

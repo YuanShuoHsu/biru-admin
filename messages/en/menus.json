@@ -68,7 +68,6 @@
         "title": "Batch Delete Items"
       },
       "createItem": {
-        "error": "Failed to add item",
         "success": "Item {name} created",
         "title": "Add item"
       },
@@ -95,7 +94,6 @@
         "title": "Reorder Items"
       },
       "updateItem": {
-        "error": "Failed to update item",
         "success": "Item {name} updated",
         "title": "Edit item"
       }
@@ -115,7 +113,6 @@
           "title": "Batch Delete Add-ons"
         },
         "createAddOn": {
-          "error": "Failed to add {name}",
           "success": "{name} added",
           "title": "Add add-on"
         },
@@ -139,7 +136,6 @@
           "title": "Reorder Add-ons"
         },
         "updateAddOn": {
-          "error": "Failed to update {name}",
           "success": "{name} updated",
           "title": "Edit add-on"
         }
@@ -174,7 +170,6 @@
     "modifierGroups": {
       "actions": {
         "attach": {
-          "error": "Failed to attach modifier group",
           "success": "Modifier group {name} attached",
           "title": "Attach modifier group"
         },
@@ -333,7 +328,6 @@
         "title": "Batch Delete Modifier Groups"
       },
       "createGroup": {
-        "error": "Failed to create modifier group",
         "success": "Modifier group {name} created",
         "title": "Create modifier group"
       },
@@ -357,7 +351,6 @@
         "title": "Reorder Modifier Groups"
       },
       "updateGroup": {
-        "error": "Failed to update modifier group",
         "success": "Modifier group {name} updated",
         "title": "Edit modifier group"
       },
@@ -395,7 +388,6 @@
         "title": "Batch Delete Modifiers"
       },
       "createModifier": {
-        "error": "Failed to create modifier",
         "success": "Modifier {name} created",
         "title": "Create modifier"
       },
@@ -419,7 +411,6 @@
         "title": "Reorder Modifiers"
       },
       "updateModifier": {
-        "error": "Failed to update modifier",
         "success": "Modifier {name} updated",
         "title": "Edit modifier"
       }
@@ -471,7 +462,6 @@
         "title": "Batch Delete Sections"
       },
       "createSection": {
-        "error": "Failed to create section",
         "success": "Section {name} created",
         "title": "Add section"
       },
