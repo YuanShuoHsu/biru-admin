@@ -2664,10 +2664,28 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    get?: never;
+    /** 查詢進貨單列表 */
+    get: operations["OrganizationInventoryController_findAllInventoryReceipts"];
     put?: never;
     /** 點收一張進貨單 */
     post: operations["OrganizationInventoryController_createInventoryReceipt"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/inventory/receipts/suggestions": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 列出供應商底下低於安全庫存的食材，給點收表單預帶 */
+    get: operations["OrganizationInventoryController_findInventoryReceiptSuggestions"];
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -2683,6 +2701,23 @@ export interface paths {
     };
     /** 依過去 8 週同星期幾的訂單用量，建議今天各自製半成品要做幾批 */
     get: operations["OrganizationInventoryController_findBatchSuggestions"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/inventory/receipts/{receiptId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 查詢一張進貨單 */
+    get: operations["OrganizationInventoryController_findInventoryReceipt"];
     put?: never;
     post?: never;
     delete?: never;
@@ -2942,6 +2977,23 @@ export interface paths {
     patch: operations["SuppliersController_update"];
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/dine-in-tables/pdf": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 下載內用桌卡 PDF（A6，一桌一頁） */
+    get: operations["DineInTablesController_cardsPdf"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/dine-in-tables/{tableNumber}/token": {
     parameters: {
       query?: never;
@@ -2985,6 +3037,23 @@ export interface paths {
     };
     /** 產生櫃台／得來速 QR code 的點餐方式簽章 */
     get: operations["OrderModesController_findToken"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/order-modes/{mode}/pdf": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 下載現場外帶／貓速通 QR 卡片 PDF（A6） */
+    get: operations["OrderModesController_cardPdf"];
     put?: never;
     post?: never;
     delete?: never;
@@ -4535,6 +4604,23 @@ export interface paths {
     };
     /** 產生門市現場候位 QR code 的簽章 */
     get: operations["WaitlistController_findQrToken"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/waitlist/qr-pdf": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 下載門市現場候位 QR 卡片 PDF（A6） */
+    get: operations["WaitlistController_qrPdf"];
     put?: never;
     post?: never;
     delete?: never;
@@ -6531,6 +6617,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/reports/invoices": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 查詢發票期別報表：雙月期的開立、作廢、折讓彙總，以及未開立與退款發票處理失敗的訂單 */
+    get: operations["ReportsController_findInvoices"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/reports/menu-engineering": {
     parameters: {
       query?: never;
@@ -8404,6 +8507,7 @@ export interface components {
       | "alt"
       | "url"
       | "isActive"
+      | "status"
       | "startsAt"
       | "endsAt"
       | "createdAt"
@@ -8413,6 +8517,7 @@ export interface components {
       | "alt"
       | "url"
       | "isActive"
+      | "status"
       | "startsAt"
       | "endsAt"
       | "createdAt"
@@ -8486,7 +8591,10 @@ export interface components {
       /** @description 適用店家；null = 全部店家通用，發行店永遠視為適用 */
       applicableOrganizationIds?: string[] | null;
       code: string;
-      /** @description 幣別（ISO 4217）；限定單一店家時一律採用該店設定，此欄只對跨店與全平台券生效 */
+      /**
+       * @deprecated
+       * @description 已不採用：幣別一律由後端依適用門市決定，送來的值會被忽略
+       */
       discountCurrency?: string;
       discountType: components["schemas"]["CouponDiscountType"];
       /** @description fixed: 折抵金額；percentage: 折扣百分比（0 < value ≤ 100） */
@@ -8626,7 +8734,10 @@ export interface components {
       /** @description 適用店家；null = 全部店家通用，發行店永遠視為適用 */
       applicableOrganizationIds?: string[] | null;
       code?: string;
-      /** @description 幣別（ISO 4217）；限定單一店家時一律採用該店設定，此欄只對跨店與全平台券生效 */
+      /**
+       * @deprecated
+       * @description 已不採用：幣別一律由後端依適用門市決定，送來的值會被忽略
+       */
       discountCurrency?: string;
       discountType?: components["schemas"]["CouponDiscountType"];
       /** @description fixed: 折抵金額；percentage: 折扣百分比（0 < value ≤ 100） */
@@ -9438,7 +9549,7 @@ export interface components {
       /** @description 範本已刪除時為 null */
       templateId: string | null;
       /**
-       * @description 營業日（台灣時間 04:00 起算）
+       * @description 營業日（從門市前一天打烊到當天開店的中點起算，沒有打烊空檔時為台灣時間 04:00）
        * @example 2026-11-16
        */
       businessDate: string;
@@ -11154,6 +11265,8 @@ export interface components {
       organizationId: string;
       /** @description 無 purchasing 權限時不回傳 */
       supplierId?: string | null;
+      /** @description 無 purchasing 權限時不回傳 */
+      supplierName?: string | null;
       /** Format: date-time */
       receivedAt: string;
       note?: string | null;
@@ -11164,6 +11277,63 @@ export interface components {
       createdAt: string;
       /** Format: date-time */
       updatedAt: string;
+    };
+    /** @enum {string} */
+    InventoryReceiptFilterField:
+      | "supplierName"
+      | "note"
+      | "itemCount"
+      | "totalCost"
+      | "receivedAt"
+      | "createdAt";
+    /** @enum {string} */
+    InventoryReceiptSortField:
+      | "supplierName"
+      | "note"
+      | "itemCount"
+      | "totalCost"
+      | "receivedAt"
+      | "createdAt";
+    InventoryReceiptSummaryDto: {
+      id: string;
+      organizationId: string;
+      /** @description 無 purchasing 權限時不回傳 */
+      supplierId?: string | null;
+      /** @description 無 purchasing 權限時不回傳 */
+      supplierName?: string | null;
+      /** Format: date-time */
+      receivedAt: string;
+      note?: string | null;
+      /** @description 點收人 */
+      createdBy?: string | null;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      updatedAt: string;
+      itemCount: number;
+      /** @description 各項數量乘進價的合計；有未定價的品項時為 null；無 purchasing 權限時不回傳 */
+      totalCost?: string | null;
+    };
+    InventoryReceiptListResponseDto: {
+      data: components["schemas"]["InventoryReceiptSummaryDto"][];
+      total: number;
+    };
+    InventoryReceiptSuggestionDto: {
+      id: string;
+      name: components["schemas"]["LocalizedTextDto"];
+      unitCode: components["schemas"]["UnitCode"];
+      inventoryLevel: string;
+      /** @description inventoryLevel 顯示用的單位；不參與 unitCode 的換算 */
+      inventoryLevelUnitText?: string | null;
+      lowStockThreshold?: string | null;
+      /** @description 每基準單位價格 */
+      unitPrice?: number | null;
+      /** @description 包裝量，與 eligibleQuantity 相同 */
+      packageQuantity?: string | null;
+      /** @description packageQuantity 的單位 */
+      packageUnitCode?: components["schemas"]["UnitCode"] | null;
+      /** @description 一個包裝換算為基準單位的量 */
+      packageBaseQuantity?: number | null;
     };
     /** @enum {string} */
     BatchSuggestionReason: "closed" | "insufficientData" | "yieldMissing";
@@ -12807,7 +12977,7 @@ export interface components {
       deliveryLeadTimeMinutes?: number | null;
       /** @description 當日剩餘庫存數量 */
       inventoryLevel?: components["schemas"]["QuantitativeValueDto"] | null;
-      /** @description 每日限量；每天 04:00（台灣時間）把剩餘數量恢復為此數。null 代表非每日限量 */
+      /** @description 每日限量；每個營業日開始時（門市前一天打烊到當天開店的中點，沒有打烊空檔時為台灣時間 04:00）把剩餘數量恢復為此數。null 代表非每日限量 */
       dailyLimit?: number | null;
       /** @description 限購；登入會員以同門市同營業日累計，未登入以每筆訂單計。只有設了每日限量才可設，且不得大於每日限量。null 代表不限購 */
       eligibleQuantity?: components["schemas"]["EligibleQuantityDto"] | null;
@@ -13035,7 +13205,7 @@ export interface components {
       deliveryLeadTimeMinutes?: number | null;
       /** @description 當日剩餘庫存數量 */
       inventoryLevel?: components["schemas"]["QuantitativeValueDto"] | null;
-      /** @description 每日限量；每天 04:00（台灣時間）把剩餘數量恢復為此數。null 代表非每日限量 */
+      /** @description 每日限量；每個營業日開始時（門市前一天打烊到當天開店的中點，沒有打烊空檔時為台灣時間 04:00）把剩餘數量恢復為此數。null 代表非每日限量 */
       dailyLimit?: number | null;
       /** @description 限購；登入會員以同門市同營業日累計，未登入以每筆訂單計。只有設了每日限量才可設，且不得大於每日限量。null 代表不限購 */
       eligibleQuantity?: components["schemas"]["EligibleQuantityDto"] | null;
@@ -13051,7 +13221,7 @@ export interface components {
       availability: components["schemas"]["ItemAvailability"];
       /** @description 僅含數量；單位 unitText 屬菜單定義，需 menu:update 才能改 */
       inventoryLevel?: components["schemas"]["OfferInventoryLevelValueDto"];
-      /** @description 每日限量；每天 04:00（台灣時間）把剩餘數量恢復為此數。null 代表非每日限量；需 menu:update 才能改 */
+      /** @description 每日限量；每個營業日開始時（門市前一天打烊到當天開店的中點，沒有打烊空檔時為台灣時間 04:00）把剩餘數量恢復為此數。null 代表非每日限量；需 menu:update 才能改 */
       dailyLimit?: number | null;
       /** @description 限購；只有設了每日限量才可設，且不得大於每日限量。null 代表不限購；需 menu:update 才能改 */
       eligibleQuantity?: components["schemas"]["EligibleQuantityDto"] | null;
@@ -15968,6 +16138,66 @@ export interface components {
       rows: components["schemas"]["BreakEvenItemRowDto"][];
       /** @description 篩選後、分頁前的品項數 */
       total: number;
+    };
+    InvoicePeriodTotalsDto: {
+      /** @description 含稅金額 */
+      amount: number;
+      /** @description 依含稅金額推算的稅額：開給非營業人的發票與折讓整期合計後拆稅（營業稅法施行細則第 32-1 條），打統一編號的逐張拆稅後加總 */
+      tax: number;
+      count: number;
+    };
+    InvoicePeriodAmountDto: {
+      /** @description 含稅金額 */
+      amount: number;
+      /** @description 依含稅金額推算的稅額：開給非營業人的發票與折讓整期合計後拆稅（營業稅法施行細則第 32-1 條），打統一編號的逐張拆稅後加總 */
+      tax: number;
+    };
+    /**
+     * @description notIssued：期內計入營收且未退貨，但沒有已開立的發票；refundInvoiceFailed：期末前建立、至今仍未處理好的退款發票作廢或折讓（失敗，或綠界已處理但本機未寫入）
+     * @enum {string}
+     */
+    InvoiceAnomalyKind: "notIssued" | "refundInvoiceFailed";
+    InvoiceAnomalyDto: {
+      orderId: string;
+      orderNumber: string;
+      total: number;
+      /**
+       * Format: date-time
+       * @description 計入營收的時間：付款時間，沒有時為下單時間
+       */
+      countedAt: string;
+      /** @description notIssued：期內計入營收且未退貨，但沒有已開立的發票；refundInvoiceFailed：期末前建立、至今仍未處理好的退款發票作廢或折讓（失敗，或綠界已處理但本機未寫入） */
+      kind: components["schemas"]["InvoiceAnomalyKind"];
+      /** @description 訂單最新一張發票的狀態；沒有發票時為 null */
+      invoiceStatus: components["schemas"]["InvoiceStatus"] | null;
+      /** @description 退款 id；notIssued 為 null */
+      refundId: string | null;
+      /** @description 退款的發票處理錯誤；notIssued 為 null */
+      error: string | null;
+    };
+    InvoicePeriodReportResponseDto: {
+      /** @example 2026-11 */
+      period: string;
+      /**
+       * Format: date-time
+       * @description 期間起點（含）：台灣時間首月 1 日 00:00
+       */
+      since: string;
+      /**
+       * Format: date-time
+       * @description 期間終點（不含）：台灣時間第三個月 1 日 00:00
+       */
+      until: string;
+      /** @description 期內開立的發票，含之後作廢的；申報的稅額看 net */
+      issued: components["schemas"]["InvoicePeriodTotalsDto"];
+      /** @description 期內開立的發票中已作廢的 */
+      voided: components["schemas"]["InvoicePeriodTotalsDto"];
+      /** @description 期內開立的折讓 */
+      allowances: components["schemas"]["InvoicePeriodTotalsDto"];
+      /** @description 開立 − 作廢 − 折讓；非營業人發票的稅額以未作廢的總額合計拆稅，所以可能與三者稅額相減差 1 元 */
+      net: components["schemas"]["InvoicePeriodAmountDto"];
+      /** @description 依計入營收的時間排序 */
+      anomalies: components["schemas"]["InvoiceAnomalyDto"][];
     };
     /** @enum {string} */
     MenuEngineeringFilterField:
@@ -19357,12 +19587,12 @@ export interface operations {
   AdminCouponsController_findRecipients: {
     parameters: {
       query?: {
-        filterField?: components["schemas"]["CouponRecipientFilterField"];
         filterOperator?: components["schemas"]["FilterOperator"];
         /** @description 快速搜尋命中的列舉條件,格式為 field:value1,value2 */
         quickFilterEnums?: string[];
-        sortBy?: components["schemas"]["CouponRecipientSortField"];
         sortDirection?: components["schemas"]["SortDirection"];
+        filterField?: components["schemas"]["CouponRecipientFilterField"];
+        sortBy?: components["schemas"]["CouponRecipientSortField"];
         limit?: number;
         offset?: number;
         filterValue?: string;
@@ -22824,6 +23054,51 @@ export interface operations {
       };
     };
   };
+  OrganizationInventoryController_findAllInventoryReceipts: {
+    parameters: {
+      query?: {
+        filterOperator?: components["schemas"]["FilterOperator"];
+        /** @description 快速搜尋命中的列舉條件,格式為 field:value1,value2 */
+        quickFilterEnums?: string[];
+        sortDirection?: components["schemas"]["SortDirection"];
+        filterField?: components["schemas"]["InventoryReceiptFilterField"];
+        sortBy?: components["schemas"]["InventoryReceiptSortField"];
+        /** @description 需要 purchasing 讀取權限 */
+        supplierId?: string;
+        /** @description 到貨時間起（含），須帶時區 */
+        since?: string;
+        /** @description 到貨時間迄（不含），須帶時區 */
+        until?: string;
+        limit?: number;
+        offset?: number;
+        filterValue?: string;
+        quickFilterValue?: string;
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["InventoryReceiptListResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   OrganizationInventoryController_createInventoryReceipt: {
     parameters: {
       query?: never;
@@ -22859,6 +23134,36 @@ export interface operations {
       };
     };
   };
+  OrganizationInventoryController_findInventoryReceiptSuggestions: {
+    parameters: {
+      query: {
+        supplierId: string;
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["InventoryReceiptSuggestionDto"][];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   OrganizationInventoryController_findBatchSuggestions: {
     parameters: {
       query?: never;
@@ -22876,6 +23181,35 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["BatchSuggestionDto"][];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  OrganizationInventoryController_findInventoryReceipt: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        receiptId: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["InventoryReceiptResponseDto"];
         };
       };
       /** @description Internal server error */
@@ -23736,6 +24070,39 @@ export interface operations {
       };
     };
   };
+  DineInTablesController_cardsPdf: {
+    parameters: {
+      query?: {
+        /** @description 未帶或不支援時依 x-lang、Accept-Language */
+        lang?: "en" | "ja" | "ko" | "zh-CN" | "zh-TW";
+        /** @description 未帶時印出全部桌號 */
+        tableNumber?: number;
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/pdf": string;
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   DineInTablesController_findToken: {
     parameters: {
       query?: never;
@@ -23816,6 +24183,38 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["OrderModeTokenResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  OrderModesController_cardPdf: {
+    parameters: {
+      query?: {
+        /** @description 未帶或不支援時依 x-lang、Accept-Language */
+        lang?: "en" | "ja" | "ko" | "zh-CN" | "zh-TW";
+      };
+      header?: never;
+      path: {
+        mode: "counter" | "driveThru";
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/pdf": string;
         };
       };
       /** @description Internal server error */
@@ -27722,6 +28121,37 @@ export interface operations {
       };
     };
   };
+  WaitlistController_qrPdf: {
+    parameters: {
+      query?: {
+        /** @description 未帶或不支援時依 x-lang、Accept-Language */
+        lang?: "en" | "ja" | "ko" | "zh-CN" | "zh-TW";
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/pdf": string;
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   WaitlistController_listAdmin: {
     parameters: {
       query?: never;
@@ -29062,8 +29492,8 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        organizationSlug: string;
         specialHoursId: string;
+        organizationSlug: string;
       };
       cookie?: never;
     };
@@ -29089,8 +29519,8 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        organizationSlug: string;
         specialHoursId: string;
+        organizationSlug: string;
       };
       cookie?: never;
     };
@@ -32008,6 +32438,37 @@ export interface operations {
       };
     };
   };
+  ReportsController_findInvoices: {
+    parameters: {
+      query: {
+        /** @description 期別的第一個月（台灣時間），必須是單數月 */
+        period: string;
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["InvoicePeriodReportResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   ReportsController_findMenuEngineering: {
     parameters: {
       query: {
@@ -32408,8 +32869,17 @@ export const pathsApiOrganizationsOrganizationSlugCouponsGetParametersQueryLangV
 export const pathsApiOrganizationsOrganizationSlugIngredientsGetParametersQueryLowStockValues: ReadonlyArray<
   FlattenedDeepRequired<paths>["/api/organizations/{organizationSlug}/ingredients"]["get"]["parameters"]["query"]["lowStock"]
 > = ["true"];
+export const pathsApiOrganizationsOrganizationSlugDineInTablesPdfGetParametersQueryLangValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/organizations/{organizationSlug}/dine-in-tables/pdf"]["get"]["parameters"]["query"]["lang"]
+> = ["en", "ja", "ko", "zh-CN", "zh-TW"];
 export const pathsApiOrganizationsOrganizationSlugOrderModesModeTokenGetParametersPathModeValues: ReadonlyArray<
   FlattenedDeepRequired<paths>["/api/organizations/{organizationSlug}/order-modes/{mode}/token"]["get"]["parameters"]["path"]["mode"]
+> = ["counter", "driveThru"];
+export const pathsApiOrganizationsOrganizationSlugOrderModesModePdfGetParametersQueryLangValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/organizations/{organizationSlug}/order-modes/{mode}/pdf"]["get"]["parameters"]["query"]["lang"]
+> = ["en", "ja", "ko", "zh-CN", "zh-TW"];
+export const pathsApiOrganizationsOrganizationSlugOrderModesModePdfGetParametersPathModeValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/organizations/{organizationSlug}/order-modes/{mode}/pdf"]["get"]["parameters"]["path"]["mode"]
 > = ["counter", "driveThru"];
 export const pathsApiOrganizationsOrganizationSlugOrdersTransitionsToStatusPatchParametersPathToStatusValues: ReadonlyArray<
   FlattenedDeepRequired<paths>["/api/organizations/{organizationSlug}/orders/transitions/{toStatus}"]["patch"]["parameters"]["path"]["toStatus"]
@@ -32442,6 +32912,9 @@ export const pathsApiMenuSectionsSectionIdMenuItemsGetParametersQuerySearchOpera
 > = ["contains", "startsWith", "endsWith"];
 export const pathsApiOrganizationsOrganizationIdOrderMenuGetParametersQueryLangValues: ReadonlyArray<
   FlattenedDeepRequired<paths>["/api/organizations/{organizationId}/order-menu"]["get"]["parameters"]["query"]["lang"]
+> = ["en", "ja", "ko", "zh-CN", "zh-TW"];
+export const pathsApiOrganizationsOrganizationSlugWaitlistQrPdfGetParametersQueryLangValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/organizations/{organizationSlug}/waitlist/qr-pdf"]["get"]["parameters"]["query"]["lang"]
 > = ["en", "ja", "ko", "zh-CN", "zh-TW"];
 export const pathsApiOrganizationsOrganizationSlugWaitlistTicketsTicketIdTransitionsStatusPatchParametersPathStatusValues: ReadonlyArray<
   FlattenedDeepRequired<paths>["/api/organizations/{organizationSlug}/waitlist/tickets/{ticketId}/transitions/{status}"]["patch"]["parameters"]["path"]["status"]
@@ -33099,10 +33572,28 @@ export const userSessionSortFieldValues: ReadonlyArray<
 > = ["userAgent", "ipAddress", "createdAt", "expiresAt"];
 export const bannerFilterFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["BannerFilterField"]
-> = ["alt", "url", "isActive", "startsAt", "endsAt", "createdAt", "updatedAt"];
+> = [
+  "alt",
+  "url",
+  "isActive",
+  "status",
+  "startsAt",
+  "endsAt",
+  "createdAt",
+  "updatedAt",
+];
 export const bannerSortFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["BannerSortField"]
-> = ["alt", "url", "isActive", "startsAt", "endsAt", "createdAt", "updatedAt"];
+> = [
+  "alt",
+  "url",
+  "isActive",
+  "status",
+  "startsAt",
+  "endsAt",
+  "createdAt",
+  "updatedAt",
+];
 export const imageOrphanKindDtoKindValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["ImageOrphanKindDto"]["kind"]
 > = [
@@ -33891,6 +34382,26 @@ export const inventoryTransactionReasonValues: ReadonlyArray<
 export const wasteReasonValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["WasteReason"]
 > = ["expired", "spilled", "madeWrong", "damaged", "other"];
+export const inventoryReceiptFilterFieldValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["InventoryReceiptFilterField"]
+> = [
+  "supplierName",
+  "note",
+  "itemCount",
+  "totalCost",
+  "receivedAt",
+  "createdAt",
+];
+export const inventoryReceiptSortFieldValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["InventoryReceiptSortField"]
+> = [
+  "supplierName",
+  "note",
+  "itemCount",
+  "totalCost",
+  "receivedAt",
+  "createdAt",
+];
 export const batchSuggestionReasonValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["BatchSuggestionReason"]
 > = ["closed", "insufficientData", "yieldMissing"];
@@ -34760,6 +35271,9 @@ export const personnelCostSourceValues: ReadonlyArray<
 export const costRateSourceValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["CostRateSource"]
 > = ["sales", "menu"];
+export const invoiceAnomalyKindValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["InvoiceAnomalyKind"]
+> = ["notIssued", "refundInvoiceFailed"];
 export const menuEngineeringFilterFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["MenuEngineeringFilterField"]
 > = [
