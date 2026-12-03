@@ -247,6 +247,7 @@
     "disconnected": "即時連線中斷，改為每 {seconds} 秒重新整理…",
     "empty": "目前沒有製作中的訂單",
     "orderCount": "{count} 張訂單",
+    "recent": "最近完成（{count}）",
     "refunded": "已退款",
     "serve": "全部完成",
     "sound": {

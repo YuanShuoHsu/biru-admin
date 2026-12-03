@@ -3372,6 +3372,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/orders/kitchen/recent": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 查詢最近 15 分鐘內轉為可取餐、可叫回廚房的訂單（依轉為可取餐的時間由新到舊） */
+    get: operations["OrdersController_findRecentKitchenOrders"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/orders/prep-estimate": {
     parameters: {
       query?: never;
@@ -3453,7 +3470,7 @@ export interface paths {
     delete?: never;
     options?: never;
     head?: never;
-    /** 標記品項做好或取消標記（訂單製作中才可，整張出餐仍走狀態轉換） */
+    /** 標記品項做好或取消標記（訂單製作中才可；最後一項做好時訂單自動轉為可取餐，可取餐時取消做好的品項會退回製作中） */
     patch: operations["OrdersController_setItemPrepared"];
     trace?: never;
   };
@@ -24655,6 +24672,41 @@ export interface operations {
       query?: {
         /** @description 只列這台工作單印表機負責的品項，沒有品項的訂單不列 */
         printerId?: string;
+        /** @description 只列這個工作站負責的品項，沒有品項的訂單不列。目前每台工作單印表機各有一個由系統建立、id 相同的工作站，所以結果與帶 printerId 相同；兩者並用時印表機要掛在該工作站上 */
+        stationId?: string;
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["KitchenOrderResponseDto"][];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  OrdersController_findRecentKitchenOrders: {
+    parameters: {
+      query?: {
+        /** @description 只列這台工作單印表機負責的品項，沒有品項的訂單不列 */
+        printerId?: string;
+        /** @description 只列這個工作站負責的品項，沒有品項的訂單不列。目前每台工作單印表機各有一個由系統建立、id 相同的工作站，所以結果與帶 printerId 相同；兩者並用時印表機要掛在該工作站上 */
+        stationId?: string;
       };
       header?: never;
       path: {

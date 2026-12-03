@@ -247,6 +247,7 @@
     "disconnected": "Live connection lost. Refreshing every {seconds} seconds…",
     "empty": "No orders in preparation",
     "orderCount": "{count, plural, one {# order} other {# orders}}",
+    "recent": "Recently done ({count})",
     "refunded": "Refunded",
     "serve": "All done",
     "sound": {

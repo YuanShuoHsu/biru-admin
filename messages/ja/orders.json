@@ -247,6 +247,7 @@
     "disconnected": "リアルタイム接続が切れました。{seconds} 秒ごとに更新しています…",
     "empty": "調理中の注文はありません",
     "orderCount": "{count} 件の注文",
+    "recent": "最近完了（{count}）",
     "refunded": "返金済み",
     "serve": "すべて完了",
     "sound": {

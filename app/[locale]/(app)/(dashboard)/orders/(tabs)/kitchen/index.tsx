@@ -34,6 +34,7 @@ import {
   ListItemButton,
   ListItemIcon,
   ListItemText,
+  Menu,
   MenuItem,
   Stack,
   Typography,
@@ -147,6 +148,17 @@ const OrdersKitchen = ({
     refreshInterval: isConnected ? 0 : POLL_INTERVAL_MS,
   });
 
+  const { data: recentOrders = [], mutate: mutateRecent } = useSWR<
+    KitchenOrderResponse[]
+  >(getHref(`${ordersUrl}/kitchen/recent`, { printerId: stationId }), {
+    refreshInterval: isConnected ? 0 : POLL_INTERVAL_MS,
+  });
+
+  const refresh = () => Promise.all([mutate(), mutateRecent()]);
+
+  const [recentAnchorEl, setRecentAnchorEl] =
+    useState<HTMLButtonElement | null>(null);
+
   const [audioContext, setAudioContext] = useState<AudioContext | null>(null);
   const [audioRunning, setAudioRunning] = useState(false);
   const [audioStarting, setAudioStarting] = useState(false);
@@ -212,8 +224,16 @@ const OrdersKitchen = ({
 
   const { handleConfirmStatusAction } = useOrderActions(
     organizationSlug,
-    mutate,
+    refresh,
   );
+
+  const recallableOrders = recentOrders.flatMap((order) => {
+    const recallTransition = order.availableTransitions.find(
+      ({ direction }) => direction === "revert",
+    );
+
+    return recallTransition ? [{ order, recallTransition }] : [];
+  });
 
   const [pendingItemIds, setPendingItemIds] = useState<ReadonlySet<string>>(
     new Set(),
@@ -244,7 +264,7 @@ const OrdersKitchen = ({
     } catch (error) {
       enqueueSnackbar(getErrorMessage(error), { variant: "error" });
     } finally {
-      await mutate();
+      await refresh();
       setItemPending(item.id, false);
     }
   };
@@ -333,6 +353,41 @@ const OrdersKitchen = ({
               </MenuItem>
             ))}
           </StyledTextField>
+        )}
+        {!!recallableOrders.length && (
+          <>
+            <Button
+              onClick={(event) => setRecentAnchorEl(event.currentTarget)}
+              variant="outlined"
+            >
+              {tOrders("kitchen.recent", { count: recallableOrders.length })}
+            </Button>
+            <Menu
+              anchorEl={recentAnchorEl}
+              onClose={() => setRecentAnchorEl(null)}
+              open={!!recentAnchorEl}
+            >
+              {recallableOrders.map(({ order, recallTransition }) => (
+                <MenuItem
+                  key={order.id}
+                  onClick={() => {
+                    setRecentAnchorEl(null);
+                    handleConfirmStatusAction(order, recallTransition);
+                  }}
+                >
+                  <ListItemText
+                    primary={`${order.orderNumber} ${getOrderModeLabel(order.mode, order.tableNumber)}`}
+                    secondary={order.items
+                      .map(
+                        (item) =>
+                          `${item.menuItemName} ${tCommon("multiply")} ${item.orderQuantity - item.refundedQuantity}`,
+                      )
+                      .join(tCommon("delimiter"))}
+                  />
+                </MenuItem>
+              ))}
+            </Menu>
+          </>
         )}
         {!audioRunning && (
           <Alert

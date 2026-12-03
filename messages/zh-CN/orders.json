@@ -247,6 +247,7 @@
     "disconnected": "实时连接中断，改为每 {seconds} 秒刷新…",
     "empty": "目前没有制作中的订单",
     "orderCount": "{count} 张订单",
+    "recent": "最近完成（{count}）",
     "refunded": "已退款",
     "serve": "全部完成",
     "sound": {
