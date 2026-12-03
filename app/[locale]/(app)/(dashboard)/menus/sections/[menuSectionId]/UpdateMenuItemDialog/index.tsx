@@ -52,6 +52,7 @@ import type {
 } from "@/types/menus";
 import type { ApiOrderMode } from "@/types/orderMode";
 
+import { getErrorMessage } from "@/utils/errors";
 import { localize } from "@/utils/locale";
 import { storeDateOf } from "@/utils/menus";
 
@@ -306,10 +307,8 @@ const UpdateMenuItemDialog = ({
 
       closeDialog();
       mutate();
-    } catch {
-      enqueueSnackbar(tMenus("items.actions.updateItem.error"), {
-        variant: "error",
-      });
+    } catch (error) {
+      enqueueSnackbar(getErrorMessage(error), { variant: "error" });
 
       setDialog({ confirmLoading: false });
     }

@@ -21,6 +21,7 @@ import { useDialogStore } from "@/providers/dialog-store-provider";
 
 import type { Menu } from "@/types/menus";
 
+import { getErrorMessage } from "@/utils/errors";
 import { localize } from "@/utils/locale";
 
 interface UpdateMenuDialogProps {
@@ -79,11 +80,8 @@ const UpdateMenuDialog = ({ menu, mutate }: UpdateMenuDialogProps) => {
 
       closeDialog();
       mutate();
-    } catch {
-      enqueueSnackbar(
-        tMenus("settings.actions.save.error", { name: displayName }),
-        { variant: "error" },
-      );
+    } catch (error) {
+      enqueueSnackbar(getErrorMessage(error), { variant: "error" });
 
       setDialog({ confirmLoading: false });
     }

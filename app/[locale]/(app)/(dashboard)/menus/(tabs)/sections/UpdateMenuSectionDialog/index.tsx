@@ -26,6 +26,7 @@ import { useDialogStore } from "@/providers/dialog-store-provider";
 
 import type { MenuSection } from "@/types/menus";
 
+import { getErrorMessage } from "@/utils/errors";
 import { localize } from "@/utils/locale";
 
 interface UpdateMenuSectionDialogProps {
@@ -96,10 +97,8 @@ const UpdateMenuSectionDialog = ({
       closeDialog();
 
       mutate();
-    } catch {
-      enqueueSnackbar(tMenus("sections.actions.updateSection.title"), {
-        variant: "error",
-      });
+    } catch (error) {
+      enqueueSnackbar(getErrorMessage(error), { variant: "error" });
 
       setDialog({ confirmLoading: false });
     }

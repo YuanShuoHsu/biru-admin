@@ -68,7 +68,6 @@
         "title": "批量删除品项"
       },
       "createItem": {
-        "error": "新增品项失败",
         "success": "成功新增品项 {name}",
         "title": "新增品项"
       },
@@ -95,7 +94,6 @@
         "title": "品项排序"
       },
       "updateItem": {
-        "error": "更新品项失败",
         "success": "成功更新品项 {name}",
         "title": "编辑品项"
       }
@@ -115,7 +113,6 @@
           "title": "批量删除加购"
         },
         "createAddOn": {
-          "error": "新增{name}失败",
           "success": "成功新增{name}",
           "title": "新增加购"
         },
@@ -139,7 +136,6 @@
           "title": "加购排序"
         },
         "updateAddOn": {
-          "error": "更新{name}失败",
           "success": "成功更新{name}",
           "title": "编辑加购"
         }
@@ -174,7 +170,6 @@
     "modifierGroups": {
       "actions": {
         "attach": {
-          "error": "挂载选项组失败",
           "success": "成功挂载选项组 {name}",
           "title": "挂载选项组"
         },
@@ -333,7 +328,6 @@
         "title": "批量删除选项组"
       },
       "createGroup": {
-        "error": "新增选项组失败",
         "success": "成功新增选项组 {name}",
         "title": "新增选项组"
       },
@@ -357,7 +351,6 @@
         "title": "选项组排序"
       },
       "updateGroup": {
-        "error": "更新选项组失败",
         "success": "成功更新选项组 {name}",
         "title": "编辑选项组"
       },
@@ -395,7 +388,6 @@
         "title": "批量删除选项"
       },
       "createModifier": {
-        "error": "新增选项失败",
         "success": "成功新增选项 {name}",
         "title": "新增选项"
       },
@@ -419,7 +411,6 @@
         "title": "选项排序"
       },
       "updateModifier": {
-        "error": "更新选项失败",
         "success": "成功更新选项 {name}",
         "title": "编辑选项"
       }
@@ -471,7 +462,6 @@
         "title": "批量删除分类"
       },
       "createSection": {
-        "error": "新增分类失败",
         "success": "成功新增分类 {name}",
         "title": "新增分类"
       },
@@ -516,7 +506,6 @@
   "settings": {
     "actions": {
       "save": {
-        "error": "保存 {name} 菜单设置失败",
         "label": "保存设置",
         "success": "成功保存 {name} 菜单设置"
       },
