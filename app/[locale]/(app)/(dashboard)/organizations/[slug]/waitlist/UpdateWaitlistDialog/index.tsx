@@ -42,9 +42,7 @@ import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
 
 const CUTOFF_MINUTES_MAX = 240;
-const GRACE_MINUTES_MAX = 60;
 const GROUPS_MAX = 26;
-const HOLD_MINUTES_MAX = 60;
 
 const GroupRowStack = styled(Stack)(({ theme }) => ({
   alignItems: "flex-start",
@@ -88,11 +86,9 @@ const UpdateWaitlistDialog = ({
     defaultValues: {
       cutoffMinutes: String(settings.cutoffMinutes),
       enabled: settings.enabled,
-      graceMinutes: String(settings.graceMinutes),
       groups: settings.groups.map(({ maxPartySize }) => ({
         maxPartySize: String(maxPartySize),
       })),
-      holdMinutes: String(settings.holdMinutes),
     },
     resolver: zodResolver(waitlistFormSchema),
   });
@@ -102,9 +98,9 @@ const UpdateWaitlistDialog = ({
     name: "groups",
   });
 
-  const [cutoffMinutes, enabled, graceMinutes, groups, holdMinutes] = useWatch({
+  const [cutoffMinutes, enabled, groups] = useWatch({
     control,
-    name: ["cutoffMinutes", "enabled", "graceMinutes", "groups", "holdMinutes"],
+    name: ["cutoffMinutes", "enabled", "groups"],
   });
 
   const handleMaxPartySizeChange = (index: number, value: number | null) => {
@@ -141,12 +137,10 @@ const UpdateWaitlistDialog = ({
           body: JSON.stringify({
             cutoffMinutes: Number(values.cutoffMinutes),
             enabled: values.enabled,
-            graceMinutes: Number(values.graceMinutes),
             groups: values.groups.map(({ maxPartySize }, index) => ({
               maxPartySize: Number(maxPartySize),
               minPartySize: getMinPartySize(values.groups, index),
             })),
-            holdMinutes: Number(values.holdMinutes),
           } satisfies UpdateWaitlistSettingsDto),
           headers: { "Content-Type": "application/json" },
           method: "PUT",
@@ -183,42 +177,6 @@ const UpdateWaitlistDialog = ({
           />
         }
         label={tOrganizations("waitlist.enabled.label")}
-      />
-      <NumberSpinner
-        error={!!errors.holdMinutes}
-        fullWidth
-        helperText={
-          errors.holdMinutes?.message ||
-          tOrganizations("waitlist.holdMinutes.helperText")
-        }
-        label={tOrganizations("waitlist.holdMinutes.label")}
-        max={HOLD_MINUTES_MAX}
-        min={1}
-        onValueChange={(value) =>
-          setValue("holdMinutes", value != null ? String(value) : "", {
-            shouldValidate: isSubmitted,
-          })
-        }
-        placeholder={tOrganizations("waitlist.holdMinutes.placeholder")}
-        value={holdMinutes !== "" ? Number(holdMinutes) : null}
-      />
-      <NumberSpinner
-        error={!!errors.graceMinutes}
-        fullWidth
-        helperText={
-          errors.graceMinutes?.message ||
-          tOrganizations("waitlist.graceMinutes.helperText")
-        }
-        label={tOrganizations("waitlist.graceMinutes.label")}
-        max={GRACE_MINUTES_MAX}
-        min={0}
-        onValueChange={(value) =>
-          setValue("graceMinutes", value != null ? String(value) : "", {
-            shouldValidate: isSubmitted,
-          })
-        }
-        placeholder={tOrganizations("waitlist.graceMinutes.placeholder")}
-        value={graceMinutes !== "" ? Number(graceMinutes) : null}
       />
       <NumberSpinner
         error={!!errors.cutoffMinutes}

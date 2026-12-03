@@ -20,12 +20,6 @@ export const useWaitlistFormSchema = () => {
           error: tValidation("number.integer"),
         }),
       enabled: z.boolean(),
-      graceMinutes: z
-        .string()
-        .min(1, { error: tValidation("graceMinutes.required") })
-        .refine((value) => Number.isInteger(Number(value)), {
-          error: tValidation("number.integer"),
-        }),
       groups: z
         .array(
           z.object({
@@ -41,12 +35,6 @@ export const useWaitlistFormSchema = () => {
           }),
         )
         .min(1),
-      holdMinutes: z
-        .string()
-        .min(1, { error: tValidation("holdMinutes.required") })
-        .refine((value) => Number.isInteger(Number(value)), {
-          error: tValidation("number.integer"),
-        }),
     })
     .superRefine(({ groups }, ctx) => {
       groups.forEach(({ maxPartySize }, index) => {

@@ -573,12 +573,6 @@
       "on": "On"
     },
     "entranceQrCode": "Download the waitlist entrance QR code from the <link>In-store ordering</link> page, then print and post it at the entrance",
-    "graceMinutes": {
-      "helperText": "How long to wait after the hold expires before skipping automatically, even for confirmed parties. Set to 0 to skip manually",
-      "label": "Grace period (minutes)",
-      "placeholder": "Enter the grace period",
-      "value": "{value, plural, =0 {No automatic skip} one {Skip # minute after the hold} other {Skip # minutes after the hold}}"
-    },
     "groups": {
       "add": "Add group",
       "helperText": "Groups must start at 1 and be continuous without overlaps. Each code is numbered separately",
@@ -594,12 +588,6 @@
       },
       "remove": "Remove group",
       "value": "Group {prefix}: {range}"
-    },
-    "holdMinutes": {
-      "helperText": "How long a called party's spot is held. Staff decide whether to skip them after it passes",
-      "label": "Hold time after calling (minutes)",
-      "placeholder": "Enter the hold time",
-      "value": "{value, plural, one {# minute} other {# minutes}}"
     },
     "label": "Waitlist"
   }

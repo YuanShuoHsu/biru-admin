@@ -13864,7 +13864,15 @@ export interface components {
       cutoffMinutes: number;
       enabled: boolean;
       groups: components["schemas"]["WaitlistGroupDto"][];
+      /**
+       * @deprecated
+       * @description 已停用，固定為 0
+       */
       graceMinutes: number;
+      /**
+       * @deprecated
+       * @description 已停用，固定為未保留時的叫號後保留分鐘數
+       */
       holdMinutes: number;
       /** @description 是否在營業時間內 */
       open: boolean;
@@ -13975,9 +13983,15 @@ export interface components {
       cutoffMinutes: number;
       enabled: boolean;
       groups: components["schemas"]["WaitlistGroupDto"][];
-      /** @description 保留期限過後再等幾分鐘自動過號，0 為不自動過號 */
+      /**
+       * @deprecated
+       * @description 已停用，固定為 0
+       */
       graceMinutes: number;
-      /** @description 叫號後保留分鐘數 */
+      /**
+       * @deprecated
+       * @description 已停用，固定為未保留時的叫號後保留分鐘數
+       */
       holdMinutes: number;
     };
     UpdateWaitlistGroupDto: {
@@ -13995,15 +14009,15 @@ export interface components {
       enabled: boolean;
       groups: components["schemas"]["UpdateWaitlistGroupDto"][];
       /**
-       * @description 保留期限過後再等幾分鐘自動過號，0 為不自動過號
-       * @example 10
+       * @deprecated
+       * @description 已停用，送出的值會被忽略
        */
-      graceMinutes: number;
+      graceMinutes?: number;
       /**
-       * @description 叫號後保留分鐘數
-       * @example 10
+       * @deprecated
+       * @description 已停用，送出的值會被忽略
        */
-      holdMinutes: number;
+      holdMinutes?: number;
     };
     BusinessInfoResponseDto: {
       name: string;
