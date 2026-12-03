@@ -36,7 +36,7 @@
       "grossMarginRate": "Gross margin",
       "incomeTax": "Estimated income tax",
       "inputTax": "Input tax",
-      "openDays": "{open, number} open days ({remaining, number} left)",
+      "openDays": "{open, plural, one {# open day} other {# open days}} ({remaining, number} left)",
       "outputTax": "Output tax",
       "paymentFeeRate": "Payment fee rate",
       "paymentFees": "Payment fees",
