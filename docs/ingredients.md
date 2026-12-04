@@ -60,6 +60,7 @@
 | 洋蔥           | [進口洋蔥 10公斤](https://www.costco.com.tw/Business-Delivery/Food-Beverages-Pet-Supplies/Chilled-Food/Import-Onion-10-kg/p/85744)              | [Costco](https://www.costco.com.tw)                                 | 559元                                                                                 | 10kg   | 0.056元/g     |
 | 紅蘿蔔         | [產銷履歷 VDS 活力胡蘿蔔 5公斤](https://www.costco.com.tw/Food-Dining/Frozen-Fresh-Food/Chilled-Fresh-Food/TAP-VDS-Fresh-Carrots-5-kg/p/997672) | [Costco](https://www.costco.com.tw)                                 | 385元                                                                                 | 5kg    | 0.077元/g     |
 | 綠花椰菜       | [GREENS 青花菜 1000g](https://www.momoshop.com.tw/product/8037892)                                                                              | [momo購物網](https://www.momoshop.com.tw)                           | 172元                                                                                 | 1kg    | 0.172元/g     |
+| 生菜           | 待定                                                                                                                                            | 待定                                                                | 待定                                                                                  | 待定   | 待定          |
 | 番茄糊         | [漢斯蕃茄配司 340g](https://pxbox.es.pxmart.com.tw/product/270022)                                                                              | [全聯全電商](https://pxbox.es.pxmart.com.tw)                        | 131元                                                                                 | 340g   | 0.385元/g     |
 | 番茄醬         | [亨氏 蕃茄醬 3.23公斤](https://www.costco.com.tw/p/51290)                                                                                       | [Costco](https://www.costco.com.tw)                                 | 215元                                                                                 | 3.23kg | 0.067元/g     |
 | 水             | 飲用水                                                                                                                                          | [台水](https://www.water.gov.tw/ch/Subject/Detail/1288?nodeId=813)  | 12.08元                                                                               | 1000L  | 0.000012元/ml |
@@ -168,6 +169,7 @@
 - 雞腿肉：3429 元是原價，網站常有特價（查價時 3019 元）；約 13–15 片一袋，每片約 180g。冷凍保存，前一天移到冷藏解凍。
 - 培根：賣場獨家商品，網站不標價，475 元是代購賣場的售價，實際以賣場標價為準；開封後冷藏要盡快用完。
 - 蝦仁：每磅 50–70 隻，每隻約 7.5g。不要用熱水或微波解凍，解凍後不能再冷凍。
+- 生菜：義大利麵盛盤的裝飾，每份 10g；品種與廠商待定。
 - 厚片吐司：以鮮奶吐司優先，廠商待定（見[厚片吐司候選](#厚片吐司候選)）。用於[法式吐司](recipes.md#法式吐司)；用量暫以倍銘厚片吐司每片約 80g（960g 切 12 片、2.5 公分）估算，定案後以實際重量更新。
 - 乾辣椒碎：由辣度選項的食譜扣庫存，不列進品項食譜（見 [辣度](recipes.md#辣度)）。商品名為「辣椒片」，實際是四川朝天椒烘乾研磨的粗碎片帶籽（crushed red pepper），不是辣椒粉。店家標示香氣足、辣度溫和，帶一點麻味，辣度選項的克數要試做確認。採購 300g 大包裝；其他規格為 30g 50 元（1.667元/g）、90g 120 元（1.333元/g）。2026-12-04 查看時 300g 只剩 1 包。
 - 甘蔗液糖：用於飲品甜度（見[甜度](recipes.md#甜度)）。開店初期用 5kg 瓶裝；每日用量穩定後可改 25kg 桶裝（網路約 890–970 元，每 kg 約 37 元）。
