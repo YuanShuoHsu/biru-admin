@@ -75,7 +75,7 @@
 | 雞蛋           | [御品園土雞蛋（放牧冷藏）400g](https://online.uni-prosperity.com.tw/zh/%E5%BE%A1%E5%93%81%E5%9C%92/1507007400101.html)                          | [萬家福](https://online.uni-prosperity.com.tw)                      | 130元                                                                                 | 400g   | 0.325元/g     |
 | 蛤蠣           | [黑金文蛤 600g](https://www.hucc-coop.tw/product/content/03030110004)                                                                           | [主婦聯盟](https://www.hucc-coop.tw)                                | 199元                                                                                 | 600g   | 0.332元/g     |
 | 白酒           | [班洛克 夏多內白葡萄酒 750ml](https://www.costco.com.tw/Warehouse-Only/Wine-Liquor/White-wine/BANROCK-STATION-CHARD-750-ml/p/33194)             | [Costco](https://www.costco.com.tw)                                 | 待定                                                                                  | 750ml  | 待定          |
-| 乾辣椒片       | [乾燥辣椒片 Red chilli flakes 30g](https://www.theeupantry.com/products/red-chilli-flakes-20g)                                                  | [The EU Pantry](https://www.theeupantry.com)                        | 50元                                                                                  | 30g    | 1.667元/g     |
+| 乾辣椒碎       | [乾燥辣椒片 Red chilli flakes 30g](https://www.theeupantry.com/products/red-chilli-flakes-20g)                                                  | [The EU Pantry](https://www.theeupantry.com)                        | 50元                                                                                  | 30g    | 1.667元/g     |
 | 薯條           | [Lamb Weston C2800 3/8" 調味脆薯 XL（6 包/箱）](https://drive.google.com/file/d/1y6pZm8q3y7iSSCQGsiCcRlC5ctEs-h3v/view)                         | [欣伯國際](https://keeper.com.tw/prokeeper/potato/)                 | 382元（零售價）                                                                       | 2.26kg | 0.169元/g     |
 | 洋蔥圈         | [Lamb Weston OR2 洋蔥圈（約 60 個/包，6 包/箱）](https://drive.google.com/file/d/1y6pZm8q3y7iSSCQGsiCcRlC5ctEs-h3v/view)                        | [欣伯國際](https://keeper.com.tw/prokeeper/potato/)                 | 238元（零售價）                                                                       | 1kg    | 0.238元/g     |
 | 薯餅           | [Lamb Weston G5300 四角薯餅（20 片/條，12 條/箱）](https://drive.google.com/file/d/1y6pZm8q3y7iSSCQGsiCcRlC5ctEs-h3v/view)                      | [欣伯國際](https://keeper.com.tw/prokeeper/potato/)                 | 待詢價                                                                                | 1.28kg | 待定          |
@@ -141,7 +141,7 @@
 - 雞腿肉：3429 元是原價，網站常有特價（查價時 3019 元）；約 13–15 片一袋，每片約 180g。冷凍保存，前一天移到冷藏解凍。
 - 培根：賣場獨家商品，網站不標價，475 元是代購賣場的售價，實際以賣場標價為準；開封後冷藏要盡快用完。
 - 蝦仁：每磅 50–70 隻，每隻約 7.5g。不要用熱水或微波解凍，解凍後不能再冷凍。
-- 乾辣椒片：由辣度選項的食譜扣庫存，不列進品項食譜（見 [辣度](recipes.md#辣度)）。網站只標示最低價 50 元，推定為 30g 夾鏈袋，下單前向店家確認；90g 大包裝較划算。
+- 乾辣椒碎：由辣度選項的食譜扣庫存，不列進品項食譜（見 [辣度](recipes.md#辣度)）。商品名為「辣椒片」，實際是四川朝天椒烘乾研磨的粗碎片帶籽（crushed red pepper），不是辣椒粉。店家標示香氣足、辣度溫和，帶一點麻味，辣度選項的克數要試做確認。夾鏈袋規格：30g 50 元（1.667元/g）、90g 120 元（1.333元/g）、300g 250 元（0.833元/g）。
 - 甘蔗液糖：用於飲品甜度（見[甜度](recipes.md#甜度)）。開店初期用 5kg 瓶裝；每日用量穩定後可改 25kg 桶裝（網路約 890–970 元，每 kg 約 37 元）。
 - 燕麥奶：拿鐵類[奶類](recipes.md#奶類)選項的燕麥奶。用咖啡師版（Barista Edition），熱飲打奶泡不易分離。燕麥屬麩質穀物，菜單說明要標示；常溫保存，開封後冷藏並盡快用完。799 元是 Yahoo 購物中心常態價（查價時特價 719 元），開店前再找經銷商報價。
 - 岩鹽：做[岩鹽奶蓋](recipes.md#岩鹽奶蓋)用，喜馬拉雅山粉紅岩鹽（巴基斯坦產、100% 粉紅鹽、未加碘）。研磨瓶與補充瓶各一罐，研磨瓶轉盤可調粗細：做奶蓋時調細，磨出 1.2g 秤重溶進牛奶；出餐時調粗，在奶蓋表面轉兩圈。239 元是依 Costco 每 100g 32.43 元換算。
