@@ -1,9 +1,13 @@
 "use client";
 
 import dayjs from "dayjs";
+import timezonePlugin from "dayjs/plugin/timezone";
+import utc from "dayjs/plugin/utc";
 import { useFormatter, useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
 import { Fragment } from "react";
+
+import { STORE_TIMEZONE } from "@/constants/timezone";
 
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 import { useMonthFormat } from "@/hooks/useMonthFormat";
@@ -28,6 +32,9 @@ import type { Organization } from "@/types/organizations";
 import { fromCents, payrollPath } from "@/utils/attendance";
 import { fetcher } from "@/utils/fetcher";
 import { getErrorMessage } from "@/utils/errors";
+
+dayjs.extend(utc);
+dayjs.extend(timezonePlugin);
 
 const CardsStack = styled(Stack)(({ theme }) => ({
   gap: theme.spacing(2),
@@ -74,7 +81,10 @@ const MyWithholding = ({
   const titleOf = ({ kind, paymentDate, year }: MyWithholdingCertificate) =>
     kind === "nonResident" && paymentDate
       ? tAttendance("withholding.paymentCertificateTitle", {
-          date: format.dateTime(new Date(`${paymentDate}T00:00:00`), "date"),
+          date: format.dateTime(
+            dayjs.tz(paymentDate, STORE_TIMEZONE).toDate(),
+            "date",
+          ),
         })
       : tAttendance("withholding.certificateTitle", { year });
 
