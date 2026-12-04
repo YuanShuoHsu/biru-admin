@@ -236,6 +236,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/attendance/holiday-substitutes/candidate-shifts": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 可指定為補假日的工作日班次 */
+    get: operations["AttendanceShiftsController_holidaySubstituteCandidates"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/attendance/day-kinds/calendar": {
     parameters: {
       query?: never;
@@ -7417,6 +7434,11 @@ export interface components {
     AttendanceShiftsResponseDto: {
       data: components["schemas"]["AttendanceShiftResponseDto"][];
       total: number;
+    };
+    AttendanceHolidaySubstituteCandidatesResponseDto: {
+      data: components["schemas"]["AttendanceShiftResponseDto"][];
+      /** @description 搜尋範圍的結束日（不含），台灣日期 */
+      searchUntil: string;
     };
     AttendanceCalendarHolidayResponseDto: {
       date: string;
@@ -17254,6 +17276,37 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["AttendanceShiftResponseDto"][];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AttendanceShiftsController_holidaySubstituteCandidates: {
+    parameters: {
+      query: {
+        employeeId: string;
+        holidayDate: string;
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AttendanceHolidaySubstituteCandidatesResponseDto"];
         };
       };
       /** @description Internal server error */
