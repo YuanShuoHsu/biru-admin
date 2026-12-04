@@ -72,6 +72,7 @@
 | 蛤蠣           | [黑金文蛤 600g](https://www.hucc-coop.tw/product/content/03030110004)                                                                           | [主婦聯盟](https://www.hucc-coop.tw)                                | 199元                                                                                 | 600g   | 0.332元/g     |
 | 白酒           | [CANTINE RONCO 料理白酒 250ml](https://www.theeupantry.com/products/cantine-ronco-cooking-wine-250ml)                                           | [The EU Pantry](https://www.theeupantry.com)                        | 120元                                                                                 | 250ml  | 0.48元/ml     |
 | 乾辣椒片       | [乾燥辣椒片 Red chilli flakes 30g](https://www.theeupantry.com/products/red-chilli-flakes-20g)                                                  | [The EU Pantry](https://www.theeupantry.com)                        | 50元                                                                                  | 30g    | 1.667元/g     |
+| 脫皮辣椒       | [福松脫皮辣椒 450g（12 瓶/箱）](https://www.furesong.com.tw/tw/product-detail/83)                                                               | [福松食品](https://www.furesong.com.tw)                             | 1200元                                                                                | 5.4kg  | 0.222元/g     |
 | 薯條           | [Lamb Weston C2800 3/8" 調味脆薯 XL（6 包/箱）](https://drive.google.com/file/d/1y6pZm8q3y7iSSCQGsiCcRlC5ctEs-h3v/view)                         | [欣伯國際](https://keeper.com.tw/prokeeper/potato/)                 | 382元（零售價）                                                                       | 2.26kg | 0.169元/g     |
 | 洋蔥圈         | [Lamb Weston OR2 洋蔥圈（約 60 個/包，6 包/箱）](https://drive.google.com/file/d/1y6pZm8q3y7iSSCQGsiCcRlC5ctEs-h3v/view)                        | [欣伯國際](https://keeper.com.tw/prokeeper/potato/)                 | 238元（零售價）                                                                       | 1kg    | 0.238元/g     |
 | 薯餅           | [Lamb Weston G5300 四角薯餅（20 片/條，12 條/箱）](https://drive.google.com/file/d/1y6pZm8q3y7iSSCQGsiCcRlC5ctEs-h3v/view)                      | [欣伯國際](https://keeper.com.tw/prokeeper/potato/)                 | 待詢價                                                                                | 1.28kg | 待定          |
@@ -135,6 +136,7 @@
 - 培根：賣場獨家商品，網站不標價，475 元是代購賣場的售價，實際以賣場標價為準；開封後冷藏要盡快用完。
 - 蝦仁：每磅 50–70 隻，每隻約 7.5g。不要用熱水或微波解凍，解凍後不能再冷凍。
 - 乾辣椒片：由辣度選項的食譜扣庫存，不列進品項食譜（見 [辣度](recipes.md#辣度)）。網站只標示最低價 50 元，推定為 30g 夾鏈袋，下單前向店家確認；90g 大包裝較划算。
+- 脫皮辣椒：即剝皮辣椒（青辣椒油炸剝皮去籽，以黑豆蔭油醃漬），常溫保存二年，開瓶後密蓋冷藏。1200 元是官網一箱 12 瓶的售價（每瓶 100 元），滿 1200 元免運，可開三聯式發票。每瓶內容量 450g 含醃汁（固形量 180g），食譜連醃汁一起用、以內容量扣庫存，見[剝皮辣椒雞義大利麵](recipes.md#剝皮辣椒雞義大利麵)。過敏原：黑豆（大豆）。另有營業用 3kg 袋裝（5 袋/箱，固形量 1100g、須冷藏），用量穩定後再詢價比較。
 - 甘蔗液糖：用於飲品甜度（見[甜度](recipes.md#甜度)）。開店初期用 5kg 瓶裝；每日用量穩定後可改 25kg 桶裝（網路約 890–970 元，每 kg 約 37 元）。
 - 綠花椰菜：IQF 冷凍青花菜，172 元是 3 包組（516 元）的每包均價，單包促銷價較高；冷凍保存，用前取需要的量。目前只用於[寵物餐](recipes.md#寵物餐)。
 - 蜂蜜脆片：用作優格配料。132 元是原價，網站常有特價（查價時 119 元，約 0.322 元/g）；另有 220g 袋裝 79 元（0.359 元/g），盒裝較划算。過敏原：含麩質的穀物；製造廠房有處理堅果、牛奶、大豆，菜單說明要標示。
