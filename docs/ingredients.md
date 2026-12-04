@@ -73,6 +73,7 @@
 | 低筋麵粉       | [嘉禾牌 低筋粉心麵粉 1KG](https://tw.buy.yahoo.com/brands/41237002)                                                                             | [Yahoo購物中心](https://tw.buy.yahoo.com)                           | 72元                                                                                  | 1kg    | 0.072元/g     |
 | 奶油乳酪       | [菲力鮮奶油乳酪 250G](https://online.uni-prosperity.com.tw/zh/%E8%8F%B2%E5%8A%9B/1504205400101.html)                                            | [萬家福](https://online.uni-prosperity.com.tw)                      | 139元                                                                                 | 250g   | 0.556元/g     |
 | 雞蛋           | [御品園土雞蛋（放牧冷藏）400g](https://online.uni-prosperity.com.tw/zh/%E5%BE%A1%E5%93%81%E5%9C%92/1507007400101.html)                          | [萬家福](https://online.uni-prosperity.com.tw)                      | 130元                                                                                 | 400g   | 0.325元/g     |
+| 厚片吐司       | 待定                                                                                                                                            | 待定                                                                | 待定                                                                                  | 待定   | 待定          |
 | 蛤蠣           | [黑金文蛤 600g](https://www.hucc-coop.tw/product/content/03030110004)                                                                           | [主婦聯盟](https://www.hucc-coop.tw)                                | 199元                                                                                 | 600g   | 0.332元/g     |
 | 白酒           | [班洛克 夏多內白葡萄酒 750ml](https://www.costco.com.tw/Warehouse-Only/Wine-Liquor/White-wine/BANROCK-STATION-CHARD-750-ml/p/33194)             | [Costco](https://www.costco.com.tw)                                 | 待定                                                                                  | 750ml  | 待定          |
 | 乾辣椒碎       | [乾燥辣椒片 Red chilli flakes 300g](https://www.theeupantry.com/products/red-chilli-flakes-20g)                                                 | [The EU Pantry](https://www.theeupantry.com)                        | 250元                                                                                 | 300g   | 0.833元/g     |
@@ -167,6 +168,7 @@
 - 雞腿肉：3429 元是原價，網站常有特價（查價時 3019 元）；約 13–15 片一袋，每片約 180g。冷凍保存，前一天移到冷藏解凍。
 - 培根：賣場獨家商品，網站不標價，475 元是代購賣場的售價，實際以賣場標價為準；開封後冷藏要盡快用完。
 - 蝦仁：每磅 50–70 隻，每隻約 7.5g。不要用熱水或微波解凍，解凍後不能再冷凍。
+- 厚片吐司：以鮮奶吐司優先，廠商待定（見[厚片吐司候選](#厚片吐司候選)）。用於[法式吐司](recipes.md#法式吐司)；用量暫以倍銘厚片吐司每片約 80g（960g 切 12 片、2.5 公分）估算，定案後以實際重量更新。
 - 乾辣椒碎：由辣度選項的食譜扣庫存，不列進品項食譜（見 [辣度](recipes.md#辣度)）。商品名為「辣椒片」，實際是四川朝天椒烘乾研磨的粗碎片帶籽（crushed red pepper），不是辣椒粉。店家標示香氣足、辣度溫和，帶一點麻味，辣度選項的克數要試做確認。採購 300g 大包裝；其他規格為 30g 50 元（1.667元/g）、90g 120 元（1.333元/g）。2026-12-04 查看時 300g 只剩 1 包。
 - 甘蔗液糖：用於飲品甜度（見[甜度](recipes.md#甜度)）。開店初期用 5kg 瓶裝；每日用量穩定後可改 25kg 桶裝（網路約 890–970 元，每 kg 約 37 元）。
 - 燕麥奶：拿鐵類[奶類](recipes.md#奶類)選項的燕麥奶。用咖啡師版（Barista Edition），熱飲打奶泡不易分離。燕麥屬麩質穀物，菜單說明要標示；常溫保存，開封後冷藏並盡快用完。799 元是 Yahoo 購物中心常態價（查價時特價 719 元），開店前再找經銷商報價。
