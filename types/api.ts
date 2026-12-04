@@ -2885,6 +2885,77 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/inventory/purchase-orders": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 查詢採購單列表，新的在前 */
+    get: operations["PurchaseOrdersController_findAll"];
+    put?: never;
+    /** 建立採購單草稿，單價取食材目前的包裝價格 */
+    post: operations["PurchaseOrdersController_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/inventory/purchase-orders/{purchaseOrderId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 查詢一張採購單與其明細 */
+    get: operations["PurchaseOrdersController_findOne"];
+    put?: never;
+    post?: never;
+    /** 刪除採購單草稿 */
+    delete: operations["PurchaseOrdersController_remove"];
+    options?: never;
+    head?: never;
+    /** 修改採購單草稿；帶明細時整份替換，單價重新取食材目前的包裝價格 */
+    patch: operations["PurchaseOrdersController_update"];
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/inventory/purchase-orders/{purchaseOrderId}/submit": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 送出採購單草稿 */
+    post: operations["PurchaseOrdersController_submit"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/inventory/purchase-orders/{purchaseOrderId}/cancel": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 取消尚未到貨的採購單 */
+    post: operations["PurchaseOrdersController_cancel"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/recipes/{recipeId}": {
     parameters: {
       query?: never;
@@ -8181,6 +8252,7 @@ export interface components {
       | "equipment"
       | "equipmentMaintenanceTask"
       | "equipmentMaintenanceLog"
+      | "purchaseOrder"
       | "employee"
       | "attendanceSetting"
       | "leaveCase"
@@ -11341,8 +11413,10 @@ export interface components {
     SupplierFilterField:
       | "name"
       | "telephone"
+      | "email"
       | "url"
       | "note"
+      | "leadDays"
       | "uniformInvoice"
       | "createdAt"
       | "updatedAt";
@@ -11350,8 +11424,10 @@ export interface components {
     SupplierSortField:
       | "name"
       | "telephone"
+      | "email"
       | "url"
       | "note"
+      | "leadDays"
       | "uniformInvoice"
       | "createdAt"
       | "updatedAt";
@@ -11364,6 +11440,9 @@ export interface components {
       organizationId: string;
       name: string;
       telephone?: string | null;
+      email?: string | null;
+      /** @description 叫貨到送達的天數 */
+      leadDays?: number | null;
       /** @description 這家開立統一發票給本店 */
       uniformInvoice: boolean;
       url?: string | null;
@@ -11383,6 +11462,13 @@ export interface components {
       /** @example 全國食材廣場 */
       name: string;
       telephone?: string | null;
+      /**
+       * Format: email
+       * @description 採購單寄送的對象
+       */
+      email?: string | null;
+      /** @description 叫貨到送達的天數 */
+      leadDays?: number | null;
       /**
        * @description 這家開立統一發票給本店：進價的 5% 營業稅可扣抵，損益平衡以未稅成本計算
        * @default false
@@ -11573,6 +11659,91 @@ export interface components {
     MenuItemRecipeDetailResponseDto: {
       recipe: components["schemas"]["RecipeResponseDto"] | null;
     };
+    /** @enum {string} */
+    PurchaseOrderStatus:
+      | "draft"
+      | "submitted"
+      | "partiallyReceived"
+      | "received"
+      | "cancelled";
+    PurchaseOrderSummaryDto: {
+      id: string;
+      organizationId: string;
+      supplierId: string | null;
+      supplierName: string | null;
+      status: components["schemas"]["PurchaseOrderStatus"];
+      note?: string | null;
+      /** Format: date-time */
+      submittedAt: string | null;
+      priceCurrency: string;
+      /** @description 各項包裝數乘單價的合計；有未定價的品項時為 null */
+      totalPrice: string | null;
+      createdBy: string | null;
+      createdByName: string | null;
+      createdByEmail: string | null;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      updatedAt: string;
+      itemCount: number;
+    };
+    PurchaseOrderListResponseDto: {
+      data: components["schemas"]["PurchaseOrderSummaryDto"][];
+      total: number;
+    };
+    PurchaseOrderItemResponseDto: {
+      id: string;
+      ingredientId: string;
+      ingredientName: components["schemas"]["LocalizedTextDto"];
+      unitCode: components["schemas"]["UnitCode"];
+      /** @description 一個包裝的量，取自建立或修改草稿當時的食材規格 */
+      packageQuantity: string;
+      packageUnitCode: components["schemas"]["UnitCode"];
+      /** @description 叫貨的包裝數 */
+      quantity: string;
+      /** @description 一個包裝的價格，取自建立或修改草稿當時的食材報價 */
+      unitPrice: string | null;
+    };
+    PurchaseOrderResponseDto: {
+      id: string;
+      organizationId: string;
+      supplierId: string | null;
+      supplierName: string | null;
+      status: components["schemas"]["PurchaseOrderStatus"];
+      note?: string | null;
+      /** Format: date-time */
+      submittedAt: string | null;
+      priceCurrency: string;
+      /** @description 各項包裝數乘單價的合計；有未定價的品項時為 null */
+      totalPrice: string | null;
+      createdBy: string | null;
+      createdByName: string | null;
+      createdByEmail: string | null;
+      items: components["schemas"]["PurchaseOrderItemResponseDto"][];
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      updatedAt: string;
+    };
+    PurchaseOrderItemInputDto: {
+      ingredientId: string;
+      /**
+       * @description 叫貨的包裝數
+       * @example 2
+       */
+      quantity: string;
+    };
+    CreatePurchaseOrderDto: {
+      supplierId: string;
+      note?: string | null;
+      /** @description 單價一律取食材目前的包裝價格 */
+      items: components["schemas"]["PurchaseOrderItemInputDto"][];
+    };
+    UpdatePurchaseOrderDto: {
+      note?: string | null;
+      /** @description 單價一律取食材目前的包裝價格 */
+      items?: components["schemas"]["PurchaseOrderItemInputDto"][];
+    };
     UpdateRecipeDto: {
       /**
        * @example {
@@ -11648,6 +11819,13 @@ export interface components {
       /** @example 全國食材廣場 */
       name?: string;
       telephone?: string | null;
+      /**
+       * Format: email
+       * @description 採購單寄送的對象
+       */
+      email?: string | null;
+      /** @description 叫貨到送達的天數 */
+      leadDays?: number | null;
       /**
        * @description 這家開立統一發票給本店：進價的 5% 營業稅可扣抵，損益平衡以未稅成本計算
        * @default false
@@ -23680,6 +23858,218 @@ export interface operations {
       };
     };
   };
+  PurchaseOrdersController_findAll: {
+    parameters: {
+      query?: {
+        limit?: number;
+        offset?: number;
+        supplierId?: string;
+        status?: components["schemas"]["PurchaseOrderStatus"];
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PurchaseOrderListResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  PurchaseOrdersController_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreatePurchaseOrderDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PurchaseOrderResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  PurchaseOrdersController_findOne: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        purchaseOrderId: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PurchaseOrderResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  PurchaseOrdersController_remove: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        purchaseOrderId: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  PurchaseOrdersController_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        purchaseOrderId: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdatePurchaseOrderDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PurchaseOrderResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  PurchaseOrdersController_submit: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        purchaseOrderId: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PurchaseOrderResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  PurchaseOrdersController_cancel: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        purchaseOrderId: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PurchaseOrderResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   RecipesController_findOne: {
     parameters: {
       query?: never;
@@ -33409,6 +33799,7 @@ export const auditResourceValues: ReadonlyArray<
   "equipment",
   "equipmentMaintenanceTask",
   "equipmentMaintenanceLog",
+  "purchaseOrder",
   "employee",
   "attendanceSetting",
   "leaveCase",
@@ -34351,8 +34742,10 @@ export const supplierFilterFieldValues: ReadonlyArray<
 > = [
   "name",
   "telephone",
+  "email",
   "url",
   "note",
+  "leadDays",
   "uniformInvoice",
   "createdAt",
   "updatedAt",
@@ -34362,8 +34755,10 @@ export const supplierSortFieldValues: ReadonlyArray<
 > = [
   "name",
   "telephone",
+  "email",
   "url",
   "note",
+  "leadDays",
   "uniformInvoice",
   "createdAt",
   "updatedAt",
@@ -34380,6 +34775,9 @@ export const inventoryTransactionFilterFieldValues: ReadonlyArray<
 export const inventoryTransactionSortFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["InventoryTransactionSortField"]
 > = ["note", "quantity", "unitCost", "createdAt", "reason", "wasteReason"];
+export const purchaseOrderStatusValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["PurchaseOrderStatus"]
+> = ["draft", "submitted", "partiallyReceived", "received", "cancelled"];
 export const recipeIngredientFilterFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["RecipeIngredientFilterField"]
 > = ["ingredientName", "requiredQuantity", "createdAt", "updatedAt"];

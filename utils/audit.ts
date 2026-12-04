@@ -122,6 +122,7 @@ export const getAuditLogHref = (
     case "withholdingUnit":
     case "taxIdentity":
     case "withholdingCertificate":
+    case "purchaseOrder":
       return null;
   }
 };
