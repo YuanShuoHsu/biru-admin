@@ -13864,16 +13864,6 @@ export interface components {
       cutoffMinutes: number;
       enabled: boolean;
       groups: components["schemas"]["WaitlistGroupDto"][];
-      /**
-       * @deprecated
-       * @description 已停用，固定為 0
-       */
-      graceMinutes: number;
-      /**
-       * @deprecated
-       * @description 已停用，固定為未保留時的叫號後保留分鐘數
-       */
-      holdMinutes: number;
       /** @description 是否在營業時間內 */
       open: boolean;
       /** @description 日期範圍涵蓋今天的特殊營業日（最多一筆）；open 與 cutoff 另外也套用了前一天特殊營業日延到今天凌晨的跨夜時段，該筆不列在這裡 */
@@ -13983,16 +13973,6 @@ export interface components {
       cutoffMinutes: number;
       enabled: boolean;
       groups: components["schemas"]["WaitlistGroupDto"][];
-      /**
-       * @deprecated
-       * @description 已停用，固定為 0
-       */
-      graceMinutes: number;
-      /**
-       * @deprecated
-       * @description 已停用，固定為未保留時的叫號後保留分鐘數
-       */
-      holdMinutes: number;
     };
     UpdateWaitlistGroupDto: {
       /** @example 4 */
