@@ -541,6 +541,7 @@ const Coupons = ({
                 />
               </ChipsStack>
             ),
+            sortable: false,
           },
       {
         field: "menuSectionIds",
