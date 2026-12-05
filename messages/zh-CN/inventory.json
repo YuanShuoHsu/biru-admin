@@ -84,6 +84,10 @@
         "title": "查看库存进出"
       }
     },
+    "batchSuggestion": {
+      "label": "今日建议量",
+      "value": "{count, plural, other {# 批}}"
+    },
     "brand": {
       "label": "品牌",
       "placeholder": "请输入您的品牌"

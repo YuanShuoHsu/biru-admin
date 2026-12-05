@@ -84,6 +84,10 @@
         "title": "재고 변동 보기"
       }
     },
+    "batchSuggestion": {
+      "label": "오늘 권장 제조량",
+      "value": "{count, plural, other {#배치}}"
+    },
     "brand": {
       "label": "브랜드",
       "placeholder": "브랜드를 입력해 주세요"

@@ -84,6 +84,10 @@
         "title": "在庫変動を表示"
       }
     },
+    "batchSuggestion": {
+      "label": "本日の推奨製造量",
+      "value": "{count, plural, other {# バッチ}}"
+    },
     "brand": {
       "label": "ブランド",
       "placeholder": "ブランドを入力してください"
