@@ -65,7 +65,7 @@ pre-commit hook（Husky + lint-staged）會對 staged 的檔案跑 `pnpm format`
 ### 資料抓取（Data Fetching）
 
 - **伺服器端**：用 React `cache()` 去除重複請求（見 `utils/orders.ts`）
-- **Client 端**：透過 `SWRProvider` 使用 SWR，錯誤會自動以 notistack 顯示（403／404 除外）
+- **Client 端**：透過 `SWRProvider` 使用 SWR，錯誤會自動以 notistack 顯示（403／404 除外）；`onSuccess` 只在實際發出請求的 hook 觸發（同 key 的其他 hook 在 `dedupingInterval` 內會合併到它的請求），所以依賴 `onSuccess` 的 hook 不和其他元件共用 key
 - **Fetcher**（`utils/fetcher.ts`）：兩端的相對 URL 都相對於 `NEXT_PUBLIC_NEST_URL` 解析；瀏覽器請求是跨來源、帶 `credentials: "include"`
 
 ### 表單（Forms）
