@@ -236,6 +236,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/attendance/holiday-substitutes/candidate-shifts": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 可指定為補假日的工作日班次 */
+    get: operations["AttendanceShiftsController_holidaySubstituteCandidates"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/attendance/day-kinds/calendar": {
     parameters: {
       query?: never;
@@ -1948,6 +1965,23 @@ export interface paths {
     put?: never;
     /** 試算薪資單草稿 */
     post: operations["PayrollController_draft"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/payroll/statements/export.csv": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 匯出全店薪資單 CSV */
+    get: operations["PayrollController_exportStatements"];
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -6913,6 +6947,7 @@ export interface components {
       | "parentalTotalLimit"
       | "partTimeLadderRequiresPartTime"
       | "payrollBlocked"
+      | "payrollExportTooLarge"
       | "payrollLocked"
       | "payrollRuleSetMissing"
       | "payrollSourceChanged"
@@ -7399,6 +7434,11 @@ export interface components {
     AttendanceShiftsResponseDto: {
       data: components["schemas"]["AttendanceShiftResponseDto"][];
       total: number;
+    };
+    AttendanceHolidaySubstituteCandidatesResponseDto: {
+      data: components["schemas"]["AttendanceShiftResponseDto"][];
+      /** @description 搜尋範圍的結束日（不含），台灣日期 */
+      searchUntil: string;
     };
     AttendanceCalendarHolidayResponseDto: {
       date: string;
@@ -17247,6 +17287,37 @@ export interface operations {
       };
     };
   };
+  AttendanceShiftsController_holidaySubstituteCandidates: {
+    parameters: {
+      query: {
+        employeeId: string;
+        holidayDate: string;
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AttendanceHolidaySubstituteCandidatesResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   AttendanceShiftsController_calendarDayKinds: {
     parameters: {
       query: {
@@ -21652,6 +21723,43 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["PayrollStatementResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  PayrollController_exportStatements: {
+    parameters: {
+      query?: {
+        filterOperator?: components["schemas"]["FilterOperator"];
+        /** @description 快速搜尋命中的列舉條件,格式為 field:value1,value2 */
+        quickFilterEnums?: string[];
+        sortDirection?: components["schemas"]["SortDirection"];
+        filterField?: components["schemas"]["PayrollStatementFilterField"];
+        sortBy?: components["schemas"]["PayrollStatementSortField"];
+        filterValue?: string;
+        quickFilterValue?: string;
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "text/csv": string;
         };
       };
       /** @description Internal server error */
@@ -33352,6 +33460,7 @@ export const attendanceErrorCodeValues: ReadonlyArray<
   "parentalTotalLimit",
   "partTimeLadderRequiresPartTime",
   "payrollBlocked",
+  "payrollExportTooLarge",
   "payrollLocked",
   "payrollRuleSetMissing",
   "payrollSourceChanged",

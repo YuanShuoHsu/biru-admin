@@ -170,16 +170,13 @@ const stopPropagationFromChildren = (event: React.SyntheticEvent) => {
   if (event.target !== event.currentTarget) event.stopPropagation();
 };
 
-const not = (a: readonly string[], b: readonly string[]) =>
-  a.filter((value) => !b.includes(value));
-
 const intersection = (a: readonly string[], b: readonly string[]) =>
   a.filter((value) => b.includes(value));
 
-const union = (a: readonly string[], b: readonly string[]) => [
-  ...a,
-  ...not(b, a),
-];
+const uncheck = (checkedIn: Record<string, string>, ids: readonly string[]) =>
+  Object.fromEntries(
+    Object.entries(checkedIn).filter(([id]) => !ids.includes(id)),
+  );
 
 interface SelectAllTransferListGroup {
   label: string;
@@ -232,7 +229,11 @@ const SelectAllTransferList = <
   columns,
   transferActions,
 }: SelectAllTransferListProps<T>) => {
-  const [checked, setChecked] = useState<string[]>([]);
+  const [checkedIn, setCheckedIn] = useState<Record<string, string>>({});
+  // 勾選記住所在欄，被別台裝置移到其他欄的項目就不再算勾選
+  const checked = columns.flatMap(({ items, title }) =>
+    items.filter(({ id }) => checkedIn[id] === title).map(({ id }) => id),
+  );
   const [expanded, setExpanded] = useState<Record<string, boolean>>(() =>
     Object.fromEntries(
       columns.map(({ defaultExpanded, title }) => [
@@ -244,17 +245,31 @@ const SelectAllTransferList = <
 
   const tCommon = useTranslations("common");
 
+  const check = (
+    checkedIn: Record<string, string>,
+    ids: readonly string[],
+  ) => ({
+    ...checkedIn,
+    ...Object.fromEntries(
+      columns.flatMap(({ items, title }) =>
+        items.filter(({ id }) => ids.includes(id)).map(({ id }) => [id, title]),
+      ),
+    ),
+  });
+
   const handleToggle = (id: string) => {
-    setChecked((prev) =>
-      prev.includes(id) ? prev.filter((value) => value !== id) : [...prev, id],
+    setCheckedIn((prev) =>
+      checked.includes(id) ? uncheck(prev, [id]) : check(prev, [id]),
     );
   };
 
   const numberOfChecked = (ids: string[]) => intersection(checked, ids).length;
 
   const handleToggleAll = (ids: string[]) => {
-    setChecked((prev) =>
-      numberOfChecked(ids) === ids.length ? not(prev, ids) : union(prev, ids),
+    setCheckedIn((prev) =>
+      numberOfChecked(ids) === ids.length
+        ? uncheck(prev, ids)
+        : check(prev, ids),
     );
   };
 
@@ -264,7 +279,7 @@ const SelectAllTransferList = <
   ) => {
     if (!(await action.onTransfer(ids))) return;
 
-    setChecked((prev) => not(prev, ids));
+    setCheckedIn((prev) => uncheck(prev, ids));
   };
 
   const renderList = (

@@ -14,6 +14,7 @@
 | 果凍粉         | [惠昇12倍蒟蒻高纖果凍粉1kg](https://www.cross-country.com.tw/SalePage/Index/4656671)                                                            | [全國食材廣場](https://www.cross-country.com.tw)                    | 210元                                                                                 | 1kg    | 0.21元/g      |
 | 香草精         | [美廚香草精 4oz](https://www.cross-country.com.tw/SalePage/Index/6867479?lang=zh-TW)                                                            | [全國食材廣場](https://www.cross-country.com.tw)                    | 118元                                                                                 | 113ml  | 1.044元/ml    |
 | 巧克力筆       | [仙妮貝兒 DIY 巧克力筆 巧克力味 20g](https://shopee.tw/product/1511655/19984869350)                                                             | [蝦皮（微捲烘焙）](https://shopee.tw/shop/1511655)                  | 69元                                                                                  | 20g    | 3.45元/g      |
+| 奧利奧碎屑     | [Oreo Crush 奧利奧巧克力碎屑 454g](https://www.cross-country.com.tw/SalePage/Index/6136762)                                                     | [全國食材廣場](https://www.cross-country.com.tw)                    | 150元                                                                                 | 454g   | 0.330元/g     |
 | 抹茶粉         | [森半宇治抹茶粉 PCT-2 茗（無糖）](https://shopee.tw/product/6517228/42546630)                                                                   | [蝦皮（碩田）](https://shopee.tw/shop/6517228)                      | 3800元                                                                                | 500g   | 7.6元/g       |
 | 焙茶粉         | [森半宇治莖烘焙茶粉（無糖）](https://shopee.tw/product/6517228/42545721)                                                                        | [蝦皮（碩田）](https://shopee.tw/shop/6517228)                      | 3000元                                                                                | 500g   | 6元/g         |
 | 麥茶           | [伊藤園 黑豆麥茶茶包 8公克 X 30包 X 4袋](https://www.costco.com.tw/p/214743)                                                                    | [Costco](https://www.costco.com.tw)                                 | 420元                                                                                 | 960g   | 0.438元/g     |
@@ -80,6 +81,7 @@
 | 蛤蠣           | [黑金文蛤 600g](https://www.hucc-coop.tw/product/content/03030110004)                                                                           | [主婦聯盟](https://www.hucc-coop.tw)                                | 199元                                                                                 | 600g   | 0.332元/g     |
 | 白酒           | [班洛克 夏多內白葡萄酒 750ml](https://www.costco.com.tw/Warehouse-Only/Wine-Liquor/White-wine/BANROCK-STATION-CHARD-750-ml/p/33194)             | [Costco](https://www.costco.com.tw)                                 | 待定                                                                                  | 750ml  | 待定          |
 | 乾辣椒碎       | [乾燥辣椒片 Red chilli flakes 300g](https://www.theeupantry.com/products/red-chilli-flakes-20g)                                                 | [The EU Pantry](https://www.theeupantry.com)                        | 250元                                                                                 | 300g   | 0.833元/g     |
+| 脫皮辣椒       | [福松脫皮辣椒 450g（12 瓶/箱）](https://www.furesong.com.tw/tw/product-detail/83)                                                               | [福松食品](https://www.furesong.com.tw)                             | 1200元                                                                                | 5.4kg  | 0.222元/g     |
 | 薯條           | [Lamb Weston C2800 3/8" 調味脆薯 XL（6 包/箱）](https://drive.google.com/file/d/1y6pZm8q3y7iSSCQGsiCcRlC5ctEs-h3v/view)                         | [欣伯國際](https://keeper.com.tw/prokeeper/potato/)                 | 382元（零售價）                                                                       | 2.26kg | 0.169元/g     |
 | 洋蔥圈         | [Lamb Weston OR2 洋蔥圈（約 60 個/包，6 包/箱）](https://drive.google.com/file/d/1y6pZm8q3y7iSSCQGsiCcRlC5ctEs-h3v/view)                        | [欣伯國際](https://keeper.com.tw/prokeeper/potato/)                 | 238元（零售價）                                                                       | 1kg    | 0.238元/g     |
 | 薯餅           | [Lamb Weston G5300 四角薯餅（20 片/條，12 條/箱）](https://drive.google.com/file/d/1y6pZm8q3y7iSSCQGsiCcRlC5ctEs-h3v/view)                      | [欣伯國際](https://keeper.com.tw/prokeeper/potato/)                 | 待詢價                                                                                | 1.28kg | 待定          |
@@ -174,6 +176,7 @@
 - 生菜、巴西里：義大利麵盛盤的裝飾，每份生菜 10g、乾燥巴西里 0.2g；品種與廠商待定。
 - 厚片吐司：以鮮奶吐司優先，廠商待定（見[厚片吐司候選](#厚片吐司候選)）。用於[法式吐司](recipes.md#法式吐司)；用量暫以倍銘厚片吐司每片約 80g（960g 切 12 片、2.5 公分）估算，定案後以實際重量更新。
 - 乾辣椒碎：由辣度選項的食譜扣庫存，不列進品項食譜（見 [辣度](recipes.md#辣度)）。商品名為「辣椒片」，實際是四川朝天椒烘乾研磨的粗碎片帶籽（crushed red pepper），不是辣椒粉。店家標示香氣足、辣度溫和，帶一點麻味，辣度選項的克數要試做確認。採購 300g 大包裝；其他規格為 30g 50 元（1.667元/g）、90g 120 元（1.333元/g）。2026-12-04 查看時 300g 只剩 1 包。
+- 脫皮辣椒：即剝皮辣椒（青辣椒油炸剝皮去籽，以黑豆蔭油醃漬），常溫保存二年，開瓶後密蓋冷藏。1200 元是官網一箱 12 瓶的售價（每瓶 100 元），滿 1200 元免運，可開三聯式發票。每瓶內容量 450g 含醃汁（固形量 180g），食譜連醃汁一起用、以內容量扣庫存，見[剝皮辣椒雞義大利麵](recipes.md#剝皮辣椒雞義大利麵)。過敏原：黑豆（大豆）。另有營業用 3kg 袋裝（5 袋/箱，固形量 1100g、須冷藏），用量穩定後再詢價比較。
 - 甘蔗液糖：用於飲品甜度（見[甜度](recipes.md#甜度)）。開店初期用 5kg 瓶裝；每日用量穩定後可改 25kg 桶裝（網路約 890–970 元，每 kg 約 37 元）。
 - 燕麥奶：拿鐵類[奶類](recipes.md#奶類)選項的燕麥奶。用咖啡師版（Barista Edition），熱飲打奶泡不易分離。燕麥屬麩質穀物，菜單說明要標示；常溫保存，開封後冷藏並盡快用完。799 元是 Yahoo 購物中心常態價（查價時特價 719 元），開店前再找經銷商報價。
 - 岩鹽：做[岩鹽奶蓋](recipes.md#岩鹽奶蓋)用，喜馬拉雅山粉紅岩鹽（巴基斯坦產、100% 粉紅鹽、未加碘）。研磨瓶與補充瓶各一罐，研磨瓶轉盤可調粗細：做奶蓋時調細，磨出 1.2g 秤重溶進牛奶；出餐時調粗，在奶蓋表面轉兩圈。239 元是依 Costco 每 100g 32.43 元換算。
@@ -182,6 +185,7 @@
 - 綠花椰菜：IQF 冷凍青花菜，172 元是 3 包組（516 元）的每包均價，單包促銷價較高；冷凍保存，用前取需要的量。目前只用於[寵物餐](recipes.md#寵物餐)。
 - 蜂蜜脆片：用作優格配料。132 元是原價，網站常有特價（查價時 119 元，約 0.322 元/g）；另有 220g 袋裝 79 元（0.359 元/g），盒裝較划算。過敏原：含麩質的穀物；製造廠房有處理堅果、牛奶、大豆，菜單說明要標示。
 - 巧克力筆：畫[貓咪奶酪](recipes.md#貓咪奶酪)的貓臉，用巧克力味（咖啡色）。中國製，有蓋子，沒用完蓋回放陰涼乾燥處，下次泡溫水軟化再用。商品頁的成分只寫白砂糖、乳清粉、食鹽、食品添加劑等，到貨後依包裝背面標示補齊成分與過敏原（至少含乳），菜單說明照實際標示寫。
+- 奧利奧碎屑：四款貓咪奶酪（[貓咪奶酪](recipes.md#貓咪奶酪)、抹茶、焙茶、咖啡）的杯底，每杯 16g，淋牛奶 8g 讓碎屑濕潤。巴林製，保存期限 9 個月；成分有砂糖、麵粉、植物油、減脂可可粉、大豆卵磷脂等。過敏原：含小麥（麩質）、大豆，產線也生產含牛奶的餅乾，菜單說明要標示。放陰涼乾燥處，開封後裝進密封罐，保持鬆脆。
 - 奶油、低筋麵粉：目前是網路零售價，開店前改找烘焙材料行報價。
 - 奶油乳酪、雞蛋：目前是網路零售價，開店前改找烘焙材料行或蛋商報價。雞蛋以去殼後的全蛋重量計，包裝重量含殼，實際成本略高。
 

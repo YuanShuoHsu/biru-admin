@@ -22,6 +22,7 @@ import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
 import { DEFAULT_PAGE_SIZE, getPageSizeOptions } from "@/constants/pagination";
 import { STORE_TIMEZONE } from "@/constants/timezone";
 
+import { useCsvDownload } from "@/hooks/useCsvDownload";
 import { useDataGridQueryState } from "@/hooks/useDataGridQueryState";
 import {
   useEnumFilterOperators,
@@ -61,7 +62,11 @@ import {
   getPayrollAmountColumns,
   payrollPath,
 } from "@/utils/attendance";
-import { getDataGridSearchParams, getSelectedRows } from "@/utils/dataGrid";
+import {
+  getDataGridFilterSortParams,
+  getDataGridSearchParams,
+  getSelectedRows,
+} from "@/utils/dataGrid";
 import { getPayrollStatementEnumOptions } from "@/utils/enumOptions";
 import { fetcher } from "@/utils/fetcher";
 
@@ -174,6 +179,8 @@ const Payroll = ({
       }),
     [currency, formatMoney],
   );
+
+  const { download, downloading } = useCsvDownload();
 
   const base = payrollPath(organizationSlug, "org", "statements");
 
@@ -580,6 +587,14 @@ const Payroll = ({
           ...DATA_GRID_PROPS.slotProps,
           toolbar: {
             exportDateField: "month",
+            exportingCsv: downloading,
+            onExportCsv: organization
+              ? (fileName) =>
+                  download(
+                    `${base}/export.csv?${getDataGridFilterSortParams(filterModel, sortModel, enumOptions)}`,
+                    fileName,
+                  )
+              : undefined,
           },
         }}
       />
