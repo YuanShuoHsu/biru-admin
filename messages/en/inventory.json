@@ -84,6 +84,10 @@
         "title": "View stock movements"
       }
     },
+    "batchSuggestion": {
+      "label": "Suggested today",
+      "value": "{count, plural, one {# batch} other {# batches}}"
+    },
     "brand": {
       "label": "Brand",
       "placeholder": "Please enter your Brand"
