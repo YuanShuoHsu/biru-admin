@@ -84,6 +84,9 @@
         "success": "Ingredient {name} updated",
         "title": "Edit ingredient"
       },
+      "viewLots": {
+        "title": "View lots"
+      },
       "viewTransactions": {
         "title": "View stock movements"
       }
@@ -179,6 +182,50 @@
     }
   },
   "label": "Inventory",
+  "lots": {
+    "actions": {
+      "openPackage": {
+        "confirm": "Are you sure you want to open one package of <bold>{name}</bold>? The unopened lot that expires first is opened, and its expiry date becomes the date worked out from the days kept after opening, but no later than its original expiry date.",
+        "success": "Opened one package of {name}",
+        "title": "Open one package"
+      }
+    },
+    "createdAt": {
+      "label": "Stocked at"
+    },
+    "expiresOn": {
+      "expired": "Expired",
+      "label": "Expiry date",
+      "today": "Expires today"
+    },
+    "label": "Lots",
+    "openedAt": {
+      "label": "Opened at"
+    },
+    "openedByEmail": {
+      "label": "Opened by email"
+    },
+    "openedByName": {
+      "label": "Opened by"
+    },
+    "quantity": {
+      "label": "Quantity stocked"
+    },
+    "remaining": {
+      "label": "Remaining"
+    },
+    "source": {
+      "label": "Source",
+      "options": {
+        "batch": "Made in a batch",
+        "other": "Other (opening stock, counts, etc.)",
+        "receipt": "Received"
+      }
+    },
+    "unitCost": {
+      "label": "Purchase cost"
+    }
+  },
   "recipes": {
     "actions": {
       "createRecipe": {

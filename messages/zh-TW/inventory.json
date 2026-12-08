@@ -84,6 +84,9 @@
         "success": "已更新食材 {name}",
         "title": "編輯食材"
       },
+      "viewLots": {
+        "title": "查看批次"
+      },
       "viewTransactions": {
         "title": "查看庫存進出"
       }
@@ -179,6 +182,50 @@
     }
   },
   "label": "庫存",
+  "lots": {
+    "actions": {
+      "openPackage": {
+        "confirm": "確定要開封一個 <bold>{name}</bold> 的包裝嗎？會從最早到期的未開封批次開封，到期日改為依開封後保存天數推算的日期，但不晚於原到期日。",
+        "success": "已開封一個 {name} 的包裝",
+        "title": "開封一個包裝"
+      }
+    },
+    "createdAt": {
+      "label": "入庫時間"
+    },
+    "expiresOn": {
+      "expired": "已過期",
+      "label": "到期日",
+      "today": "今天到期"
+    },
+    "label": "批次",
+    "openedAt": {
+      "label": "開封時間"
+    },
+    "openedByEmail": {
+      "label": "開封者 Email"
+    },
+    "openedByName": {
+      "label": "開封者"
+    },
+    "quantity": {
+      "label": "入庫量"
+    },
+    "remaining": {
+      "label": "剩餘量"
+    },
+    "source": {
+      "label": "來源",
+      "options": {
+        "batch": "製作批次",
+        "other": "其他（期初、盤點等）",
+        "receipt": "進貨"
+      }
+    },
+    "unitCost": {
+      "label": "進價"
+    }
+  },
   "recipes": {
     "actions": {
       "createRecipe": {

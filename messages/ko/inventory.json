@@ -84,6 +84,9 @@
         "success": "식자재 {name}이(가) 업데이트되었습니다",
         "title": "식자재 편집"
       },
+      "viewLots": {
+        "title": "로트 보기"
+      },
       "viewTransactions": {
         "title": "재고 변동 보기"
       }
@@ -179,6 +182,50 @@
     }
   },
   "label": "재고",
+  "lots": {
+    "actions": {
+      "openPackage": {
+        "confirm": "<bold>{name}</bold> 포장 하나를 개봉하시겠습니까? 유통기한이 가장 이른 미개봉 로트를 개봉하며, 유통기한은 개봉 후 보관 일수로 계산한 날짜로 바뀌지만 원래 유통기한보다 늦어지지 않습니다.",
+        "success": "{name} 포장 하나를 개봉했습니다",
+        "title": "포장 하나 개봉"
+      }
+    },
+    "createdAt": {
+      "label": "입고 일시"
+    },
+    "expiresOn": {
+      "expired": "기한 지남",
+      "label": "유통기한",
+      "today": "오늘 만료"
+    },
+    "label": "로트",
+    "openedAt": {
+      "label": "개봉 일시"
+    },
+    "openedByEmail": {
+      "label": "개봉자 이메일"
+    },
+    "openedByName": {
+      "label": "개봉자"
+    },
+    "quantity": {
+      "label": "입고량"
+    },
+    "remaining": {
+      "label": "남은 양"
+    },
+    "source": {
+      "label": "출처",
+      "options": {
+        "batch": "배치 제작",
+        "other": "기타(기초 재고, 실사 등)",
+        "receipt": "입고"
+      }
+    },
+    "unitCost": {
+      "label": "매입 단가"
+    }
+  },
   "recipes": {
     "actions": {
       "createRecipe": {
