@@ -111,10 +111,16 @@ const CashDeviceRefillDialog = ({
     } catch (error) {
       enqueueSnackbar(getErrorMessage(error), { variant: "error" });
 
-      if ((error as FetchError).info?.code === "cashDeviceInactive") {
+      const code = (error as FetchError).info?.code;
+
+      if (code === "cashDeviceInactive") {
         closeDialog();
 
         router.refresh();
+      } else if (code === "idempotencyConflict") {
+        closeDialog();
+
+        mutate();
       } else setDialog({ confirmLoading: false });
     }
   };
