@@ -26,7 +26,7 @@
       },
       "label": "操作",
       "remove": {
-        "confirm": "確定要刪除 <bold>{name}</bold> 嗎？已完成的檢查紀錄會保留。",
+        "confirm": "確定要刪除 <bold>{name}</bold> 嗎？已填寫的檢查紀錄會保留。",
         "success": "已刪除檢查表",
         "title": "刪除檢查表"
       },
