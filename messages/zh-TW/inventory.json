@@ -24,6 +24,10 @@
       },
       "label": "操作",
       "makeBatch": {
+        "expiresOn": {
+          "helperText": "未填寫時，依來源食譜的保存天數與所用原料的最早到期日推算",
+          "label": "到期日"
+        },
         "quantity": {
           "helperText": "請填寫這批實際做出的總量，原料會依食譜用量按比例扣除",
           "label": "實際產量",
@@ -126,6 +130,11 @@
       "label": "備註",
       "placeholder": "請輸入您的備註"
     },
+    "openedShelfLifeDays": {
+      "helperText": "開封當天算第 1 天，開封後的到期日不會晚於原到期日",
+      "label": "開封後保存天數",
+      "placeholder": "請輸入您的開封後保存天數"
+    },
     "outOfStock": "無庫存",
     "oversoldReached": "{names} 庫存不足，但已付款的訂單仍會成立，請確認實際庫存",
     "packageRequired": "請先填寫內容量與單位",
@@ -138,6 +147,11 @@
       "helperText": "選擇後由食譜材料成本與產量推算單位成本，不需填寫價格、內容量與供應商",
       "label": "來源食譜",
       "placeholder": "請選擇您的來源食譜"
+    },
+    "shelfLifeDays": {
+      "helperText": "收貨當天算第 1 天，進貨時據此推算到期日",
+      "label": "進貨後保存天數",
+      "placeholder": "請輸入您的進貨後保存天數"
     },
     "supplierId": {
       "label": "供應商",
@@ -275,6 +289,11 @@
     "recipeYieldUnitCode": {
       "label": "產量單位",
       "placeholder": "請選擇您的產量單位"
+    },
+    "shelfLifeDays": {
+      "helperText": "作為自製食材的來源食譜時，製作當天算第 1 天，製作批次據此推算到期日",
+      "label": "保存天數",
+      "placeholder": "請輸入您的保存天數"
     }
   },
   "reorder": "排序",

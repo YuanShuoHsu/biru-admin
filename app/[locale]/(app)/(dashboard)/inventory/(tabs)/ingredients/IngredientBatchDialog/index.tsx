@@ -1,5 +1,8 @@
 "use client";
 
+import dayjs from "dayjs";
+import timezonePlugin from "dayjs/plugin/timezone";
+import utc from "dayjs/plugin/utc";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
 import { type BaseSyntheticEvent, useRef } from "react";
@@ -14,11 +17,14 @@ import {
 
 import FormBox from "@/components/FormBox";
 
+import { PLATFORM_TIMEZONE } from "@/constants/timezone";
+
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import { apiClient } from "@/lib/api-client";
 
 import { Alert, TextField } from "@mui/material";
+import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
@@ -27,6 +33,9 @@ import type { BatchSuggestion, Ingredient } from "@/types/inventory";
 import { getErrorMessage } from "@/utils/errors";
 import type { FetchError } from "@/utils/fetcher";
 import { localize } from "@/utils/locale";
+
+dayjs.extend(utc);
+dayjs.extend(timezonePlugin);
 
 type ShortfallError = FetchError & {
   info?: { ingredients?: Pick<Ingredient, "id" | "name">[] };
@@ -61,10 +70,11 @@ const IngredientBatchDialog = ({
     setError,
     setValue,
   } = useForm<IngredientBatchForm>({
-    defaultValues: { note: "", quantity: "" },
+    defaultValues: { expiresOn: "", note: "", quantity: "" },
     resolver: zodResolver(ingredientBatchFormSchema),
   });
 
+  const expiresOn = useWatch({ control, name: "expiresOn" });
   const quantity = useWatch({ control, name: "quantity" });
 
   const { mutate: mutateCache } = useSWRConfig();
@@ -137,7 +147,11 @@ const IngredientBatchDialog = ({
           params: {
             path: { ingredientId: ingredient.id, organizationSlug },
           },
-          body: { note: values.note || null, quantity: values.quantity },
+          body: {
+            ...(values.expiresOn && { expiresOn: values.expiresOn }),
+            note: values.note || null,
+            quantity: values.quantity,
+          },
         },
       );
 
@@ -199,6 +213,32 @@ const IngredientBatchDialog = ({
         thousandSeparator=","
         value={quantity}
         valueIsNumericString
+      />
+      <DatePicker
+        label={`${tInventory("ingredients.actions.makeBatch.expiresOn.label")} ${tCommon("optional")}`}
+        onChange={(value) =>
+          setValue(
+            "expiresOn",
+            !value
+              ? ""
+              : value.isValid()
+                ? value.format("YYYY-MM-DD")
+                : "Invalid Date",
+            { shouldValidate: isSubmitted },
+          )
+        }
+        slotProps={{
+          field: { clearable: true },
+          textField: {
+            error: !!errors.expiresOn,
+            fullWidth: true,
+            helperText:
+              errors.expiresOn?.message ||
+              tInventory("ingredients.actions.makeBatch.expiresOn.helperText"),
+          },
+        }}
+        timezone={PLATFORM_TIMEZONE}
+        value={expiresOn ? dayjs.tz(expiresOn, PLATFORM_TIMEZONE) : null}
       />
       <TextField
         error={!!errors.note}

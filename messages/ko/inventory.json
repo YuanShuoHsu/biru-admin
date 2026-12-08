@@ -24,6 +24,10 @@
       },
       "label": "작업",
       "makeBatch": {
+        "expiresOn": {
+          "helperText": "입력하지 않으면 원본 레시피의 보관 일수와 사용한 재료의 가장 이른 유통기한으로 계산합니다",
+          "label": "유통기한"
+        },
         "quantity": {
           "helperText": "이번 배치에서 실제로 만든 총량을 입력해 주세요. 재료는 레시피 사용량에 비례해 차감됩니다",
           "label": "실제 생산량",
@@ -126,6 +130,11 @@
       "label": "비고",
       "placeholder": "비고를 입력해 주세요"
     },
+    "openedShelfLifeDays": {
+      "helperText": "개봉 당일을 1일째로 계산하며, 개봉 후 유통기한은 원래 유통기한보다 늦어지지 않습니다",
+      "label": "개봉 후 보관 일수",
+      "placeholder": "개봉 후 보관 일수를 입력해 주세요"
+    },
     "outOfStock": "재고 없음",
     "oversoldReached": "{names} 재고가 부족하지만 결제된 주문은 유지됩니다. 실제 재고를 확인해 주세요.",
     "packageRequired": "먼저 내용량과 단위를 입력해 주세요",
@@ -138,6 +147,11 @@
       "helperText": "선택하면 레시피 재료 원가와 생산량으로 단위 원가를 계산하므로 가격, 내용량, 공급업체는 입력하지 않아도 됩니다",
       "label": "원본 레시피",
       "placeholder": "원본 레시피를 선택해 주세요"
+    },
+    "shelfLifeDays": {
+      "helperText": "입고 당일을 1일째로 계산하며, 입고 시 이를 기준으로 유통기한을 계산합니다",
+      "label": "입고 후 보관 일수",
+      "placeholder": "입고 후 보관 일수를 입력해 주세요"
     },
     "supplierId": {
       "label": "공급업체",
@@ -275,6 +289,11 @@
     "recipeYieldUnitCode": {
       "label": "생산량 단위",
       "placeholder": "생산량 단위를 선택해 주세요"
+    },
+    "shelfLifeDays": {
+      "helperText": "자체 제작 식자재의 원본 레시피로 쓸 때 제작 당일을 1일째로 계산하며, 배치의 유통기한을 이를 기준으로 계산합니다",
+      "label": "보관 일수",
+      "placeholder": "보관 일수를 입력해 주세요"
     }
   },
   "reorder": "순서",

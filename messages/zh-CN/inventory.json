@@ -24,6 +24,10 @@
       },
       "label": "操作",
       "makeBatch": {
+        "expiresOn": {
+          "helperText": "未填写时，按来源食谱的保存天数与所用原料的最早到期日推算",
+          "label": "到期日"
+        },
         "quantity": {
           "helperText": "请填写这批实际做出的总量，原料会按食谱用量按比例扣除",
           "label": "实际产量",
@@ -126,6 +130,11 @@
       "label": "备注",
       "placeholder": "请输入您的备注"
     },
+    "openedShelfLifeDays": {
+      "helperText": "开封当天算第 1 天，开封后的到期日不会晚于原到期日",
+      "label": "开封后保存天数",
+      "placeholder": "请输入您的开封后保存天数"
+    },
     "outOfStock": "无库存",
     "oversoldReached": "{names} 库存不足，但已付款的订单仍会成立，请确认实际库存",
     "packageRequired": "请先填写内容量与单位",
@@ -138,6 +147,11 @@
       "helperText": "选择后由食谱材料成本与产量推算单位成本，无需填写价格、内容量与供应商",
       "label": "来源食谱",
       "placeholder": "请选择您的来源食谱"
+    },
+    "shelfLifeDays": {
+      "helperText": "收货当天算第 1 天，进货时据此推算到期日",
+      "label": "进货后保存天数",
+      "placeholder": "请输入您的进货后保存天数"
     },
     "supplierId": {
       "label": "供应商",
@@ -275,6 +289,11 @@
     "recipeYieldUnitCode": {
       "label": "产量单位",
       "placeholder": "请选择您的产量单位"
+    },
+    "shelfLifeDays": {
+      "helperText": "作为自制食材的来源食谱时，制作当天算第 1 天，制作批次据此推算到期日",
+      "label": "保存天数",
+      "placeholder": "请输入您的保存天数"
     }
   },
   "reorder": "排序",

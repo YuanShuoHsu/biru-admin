@@ -2885,6 +2885,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/ingredients/{ingredientId}/lots": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 列出尚有剩餘的批次（依先到期先出的扣用順序） */
+    get: operations["IngredientsController_findLots"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/ingredients/{ingredientId}/open": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 開封一個包裝 */
+    post: operations["IngredientsController_openPackage"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/menu-items/{menuItemId}/recipe": {
     parameters: {
       query?: never;
@@ -11192,6 +11226,10 @@ export interface components {
       /** @description inventoryLevel 顯示用的單位；不參與 unitCode 的換算 */
       inventoryLevelUnitText?: string | null;
       lowStockThreshold?: string | null;
+      /** @description 進貨後的保存天數，收貨當天算第 1 天 */
+      shelfLifeDays?: number | null;
+      /** @description 開封後的保存天數，開封當天算第 1 天 */
+      openedShelfLifeDays?: number | null;
       /** @description 一個包裝的價錢；無 purchasing 權限時不回傳 */
       price?: string | null;
       priceCurrency: string;
@@ -11256,6 +11294,10 @@ export interface components {
       eligibleQuantity?: string;
       /** @description eligibleQuantity 的單位，需與 unitCode 同維度；未帶 recipeId 時必填 */
       eligibleQuantityUnitCode?: components["schemas"]["UnitCode"];
+      /** @description 進貨後的保存天數，收貨當天算第 1 天；進貨時據此推算批次到期日。帶 recipeId 時不能設定，改用來源食譜的 shelfLifeDays */
+      shelfLifeDays?: number | null;
+      /** @description 開封後的保存天數，開封當天算第 1 天；開封時批次到期日改為開封推算日與原到期日較早者。帶 recipeId 時不能設定 */
+      openedShelfLifeDays?: number | null;
       /**
        * Format: uri
        * @description 採購連結
@@ -11286,6 +11328,11 @@ export interface components {
        * @example 2300.000
        */
       quantity: string;
+      /**
+       * @description 這批的到期日（YYYY-MM-DD，台灣日期）；省略時取「來源食譜的 shelfLifeDays 從製作日推算」與「這批扣用的原料批次最早到期日」中較早者，兩者皆無則不記到期日
+       * @example 2026-12-08
+       */
+      expiresOn?: string;
       /** @description 異動原因，自由填寫 */
       note?: string | null;
     };
@@ -11356,6 +11403,11 @@ export interface components {
        * @example 2000.000
        */
       quantity?: string;
+      /**
+       * @description 這批的到期日（YYYY-MM-DD，台灣日期），依包裝標示填寫；省略時由食材的 shelfLifeDays 從收貨日推算，兩者皆無則不記到期日
+       * @example 2026-12-31
+       */
+      expiresOn?: string;
     };
     CreateInventoryReceiptDto: {
       /** @description 省略表示不指定供應商 */
@@ -11562,6 +11614,8 @@ export interface components {
       recipeYieldQuantity?: string | null;
       /** @description recipeYieldQuantity 的單位 */
       recipeYieldUnitCode?: components["schemas"]["UnitCode"] | null;
+      /** @description 做好後的保存天數，製作當天算第 1 天 */
+      shelfLifeDays?: number | null;
       recipeInstructions?: components["schemas"]["LocalizedTextDto"][] | null;
       /** @description 全部材料成本合計；任一材料缺單價時為 null，無 purchasing 權限時不回傳 */
       cost?: number | null;
@@ -11601,6 +11655,8 @@ export interface components {
       recipeYieldQuantity?: string | null;
       /** @description recipeYieldQuantity 的單位 */
       recipeYieldUnitCode?: components["schemas"]["UnitCode"] | null;
+      /** @description 作為食材來源食譜時，做好後的保存天數，製作當天算第 1 天；自製批次據此推算到期日 */
+      shelfLifeDays?: number | null;
       /**
        * @example [
        *       {
@@ -11643,6 +11699,10 @@ export interface components {
       eligibleQuantity?: string;
       /** @description eligibleQuantity 的單位，需與 unitCode 同維度；未帶 recipeId 時必填 */
       eligibleQuantityUnitCode?: components["schemas"]["UnitCode"];
+      /** @description 進貨後的保存天數，收貨當天算第 1 天；進貨時據此推算批次到期日。帶 recipeId 時不能設定，改用來源食譜的 shelfLifeDays */
+      shelfLifeDays?: number | null;
+      /** @description 開封後的保存天數，開封當天算第 1 天；開封時批次到期日改為開封推算日與原到期日較早者。帶 recipeId 時不能設定 */
+      openedShelfLifeDays?: number | null;
       /**
        * Format: uri
        * @description 採購連結
@@ -11705,6 +11765,35 @@ export interface components {
       wasteReason: components["schemas"]["WasteReason"];
       /** @description 異動原因，自由填寫 */
       note?: string | null;
+    };
+    IngredientLotResponseDto: {
+      id: string;
+      /** @description 入庫時的量（基準單位） */
+      quantity: string;
+      /** @description 剩餘量（基準單位） */
+      remaining: string;
+      /** @description 到期日（YYYY-MM-DD，台灣日期） */
+      expiresOn: string | null;
+      /** @description 每基準單位進價；無 purchasing 權限時不回傳 */
+      unitCost?: string | null;
+      receiptId: string | null;
+      productionBatchId: string | null;
+      /** Format: date-time */
+      openedAt: string | null;
+      openedBy: string | null;
+      openedByName: string | null;
+      openedByEmail: string | null;
+      /** Format: date-time */
+      createdAt: string;
+    };
+    OpenedLotResponseDto: {
+      id: string;
+      /** @description 開封後的到期日（YYYY-MM-DD，台灣日期） */
+      expiresOn: string | null;
+      /** Format: date-time */
+      openedAt: string;
+      /** @description 這個開封包裝的剩餘量（基準單位） */
+      remaining: string;
     };
     MenuItemRecipeDetailResponseDto: {
       recipe: components["schemas"]["RecipeResponseDto"] | null;
@@ -11818,6 +11907,8 @@ export interface components {
       recipeYieldQuantity?: string | null;
       /** @description recipeYieldQuantity 的單位 */
       recipeYieldUnitCode?: components["schemas"]["UnitCode"] | null;
+      /** @description 作為食材來源食譜時，做好後的保存天數，製作當天算第 1 天；自製批次據此推算到期日 */
+      shelfLifeDays?: number | null;
       /**
        * @example [
        *       {
@@ -23911,6 +24002,62 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["InventoryTransactionResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  IngredientsController_findLots: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        ingredientId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["IngredientLotResponseDto"][];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  IngredientsController_openPackage: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        ingredientId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OpenedLotResponseDto"];
         };
       };
       /** @description Internal server error */

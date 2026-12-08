@@ -15,3 +15,5 @@ export const BASE_UNIT_CODES: Record<UnitCode, BaseUnitCode> = {
   LTR: "MLT",
   MLT: "MLT",
 };
+
+export const SHELF_LIFE_DAYS_MAX = 3650;

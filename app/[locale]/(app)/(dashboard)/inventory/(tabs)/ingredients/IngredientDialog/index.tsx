@@ -19,7 +19,11 @@ import UploadAvatars from "@/components/UploadAvatars";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 
-import { BASE_UNIT_CODES, UNIT_FACTORS } from "@/constants/inventory";
+import {
+  BASE_UNIT_CODES,
+  SHELF_LIFE_DAYS_MAX,
+  UNIT_FACTORS,
+} from "@/constants/inventory";
 
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 import { useServerSearchOptions } from "@/hooks/useServerSearchOptions";
@@ -161,6 +165,8 @@ const IngredientDialog = ({
       inventoryLevel: initialStock,
       inventoryLevelUnitText: ingredient?.inventoryLevelUnitText || "",
       note: ingredient?.note || "",
+      openedShelfLifeDays: String(ingredient?.openedShelfLifeDays ?? ""),
+      shelfLifeDays: String(ingredient?.shelfLifeDays ?? ""),
       transactionNote: "",
       lowStockThreshold: initialLowStockThreshold,
       price: ingredient?.price || "",
@@ -178,8 +184,13 @@ const IngredientDialog = ({
   const eligibleQuantity = useWatch({ control, name: "eligibleQuantity" });
   const inventoryLevel = useWatch({ control, name: "inventoryLevel" });
   const lowStockThreshold = useWatch({ control, name: "lowStockThreshold" });
+  const openedShelfLifeDays = useWatch({
+    control,
+    name: "openedShelfLifeDays",
+  });
   const price = useWatch({ control, name: "price" });
   const recipeId = useWatch({ control, name: "recipeId" });
+  const shelfLifeDays = useWatch({ control, name: "shelfLifeDays" });
   const name = useWatch({ control, name: "name" });
   const unitCode = useWatch({ control, name: "unitCode" });
   const unlimitedStock = useWatch({ control, name: "unlimitedStock" });
@@ -335,7 +346,13 @@ const IngredientDialog = ({
       ...(!values.recipeId && {
         eligibleQuantity: values.eligibleQuantity,
         eligibleQuantityUnitCode: values.unitCode,
+        openedShelfLifeDays: values.openedShelfLifeDays
+          ? Number(values.openedShelfLifeDays)
+          : null,
         price: values.price,
+        shelfLifeDays: values.shelfLifeDays
+          ? Number(values.shelfLifeDays)
+          : null,
         supplierId: values.supplierId || null,
       }),
       recipeId: values.recipeId || null,
@@ -566,6 +583,60 @@ const IngredientDialog = ({
           </TextField>
         </Grid>
       </StyledGrid>
+      {!recipeId && (
+        <StyledGrid container spacing={2}>
+          <Grid size={{ xs: 12, sm: 6 }}>
+            <NumberSpinner
+              clearable
+              disabled={!editable}
+              error={!!errors.shelfLifeDays}
+              fullWidth
+              helperText={
+                errors.shelfLifeDays?.message ||
+                tInventory("ingredients.shelfLifeDays.helperText")
+              }
+              label={`${tInventory("ingredients.shelfLifeDays.label")} ${tCommon("optional")}`}
+              max={SHELF_LIFE_DAYS_MAX}
+              min={1}
+              onValueChange={(value) =>
+                setValue("shelfLifeDays", value != null ? String(value) : "", {
+                  shouldValidate: isSubmitted,
+                })
+              }
+              placeholder={tInventory("ingredients.shelfLifeDays.placeholder")}
+              value={shelfLifeDays ? Number(shelfLifeDays) : null}
+            />
+          </Grid>
+          <Grid size={{ xs: 12, sm: 6 }}>
+            <NumberSpinner
+              clearable
+              disabled={!editable}
+              error={!!errors.openedShelfLifeDays}
+              fullWidth
+              helperText={
+                errors.openedShelfLifeDays?.message ||
+                tInventory("ingredients.openedShelfLifeDays.helperText")
+              }
+              label={`${tInventory("ingredients.openedShelfLifeDays.label")} ${tCommon("optional")}`}
+              max={SHELF_LIFE_DAYS_MAX}
+              min={1}
+              onValueChange={(value) =>
+                setValue(
+                  "openedShelfLifeDays",
+                  value != null ? String(value) : "",
+                  {
+                    shouldValidate: isSubmitted,
+                  },
+                )
+              }
+              placeholder={tInventory(
+                "ingredients.openedShelfLifeDays.placeholder",
+              )}
+              value={openedShelfLifeDays ? Number(openedShelfLifeDays) : null}
+            />
+          </Grid>
+        </StyledGrid>
+      )}
       <FormControl disabled={!editable}>
         <StyledFormControlLabel
           control={

@@ -24,6 +24,10 @@
       },
       "label": "Actions",
       "makeBatch": {
+        "expiresOn": {
+          "helperText": "If left blank, it's worked out from the source recipe's days kept and the earliest expiry date of the materials used",
+          "label": "Expiry date"
+        },
         "quantity": {
           "helperText": "Enter the total amount this batch actually made; materials are deducted in proportion to the recipe",
           "label": "Actual yield",
@@ -126,6 +130,11 @@
       "label": "Notes",
       "placeholder": "Please enter your Notes"
     },
+    "openedShelfLifeDays": {
+      "helperText": "The day it's opened counts as day 1; an opened package never expires later than its original expiry date",
+      "label": "Days kept after opening",
+      "placeholder": "Please enter your days kept after opening"
+    },
     "outOfStock": "Out of stock",
     "oversoldReached": "{names} ran out of stock, but paid orders still stand. Please check the actual stock.",
     "packageRequired": "Please fill in content and unit first",
@@ -138,6 +147,11 @@
       "helperText": "Unit cost is derived from the recipe's material cost and yield, so price, content and supplier are not needed",
       "label": "Source recipe",
       "placeholder": "Please select your source recipe"
+    },
+    "shelfLifeDays": {
+      "helperText": "The day it's received counts as day 1; lots received are given an expiry date from this",
+      "label": "Days kept after receiving",
+      "placeholder": "Please enter your days kept after receiving"
     },
     "supplierId": {
       "label": "Supplier",
@@ -275,6 +289,11 @@
     "recipeYieldUnitCode": {
       "label": "Yield unit",
       "placeholder": "Please select your yield unit"
+    },
+    "shelfLifeDays": {
+      "helperText": "As a house-made ingredient's source recipe, the day it's made counts as day 1; batches are given an expiry date from this",
+      "label": "Days kept",
+      "placeholder": "Please enter your days kept"
     }
   },
   "reorder": "Order",
