@@ -14,6 +14,7 @@ import {
 } from "@/types/api";
 
 export type BatchSuggestion = components["schemas"]["BatchSuggestionDto"];
+export type BusinessDay = components["schemas"]["BusinessDayResponseDto"];
 export type Ingredient = components["schemas"]["IngredientResponseDto"];
 export type IngredientListResponse =
   components["schemas"]["IngredientListResponseDto"];

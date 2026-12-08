@@ -251,6 +251,15 @@
         "title": "编辑位置"
       }
     },
+    "businessDay": {
+      "basis": {
+        "closingGap": "打烊空档的中点",
+        "storeOrders": "本店在本周开始前 90 天平均订单最少的整点",
+        "brandOrders": "全品牌在本周开始前 90 天平均订单最少的整点",
+        "default": "默认的 04:00"
+      },
+      "value": "当前营业日 {date}，自 {startsAt} 开始（换日依据：{basis}）"
+    },
     "label": "位置"
   },
   "logo": "标志",
