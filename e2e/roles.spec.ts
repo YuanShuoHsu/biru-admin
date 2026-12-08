@@ -21,7 +21,7 @@ const NAV_ITEMS: { hidden: string[]; role: Role; visible: string[] }[] = [
   {
     hidden: ["Change history", "Users", "Banners"],
     role: "MEMBER",
-    visible: ["Cash Devices"],
+    visible: ["Cash Devices", "Reports"],
   },
 ];
 
@@ -114,7 +114,7 @@ const ACTIONS: {
     open: async (page) => {
       await page.goto("/en/organizations/e2e-store/members");
 
-      return page.getByRole("gridcell", { name: "E2E member" });
+      return page.getByRole("gridcell", { name: "E2E member", exact: true });
     },
   },
   {
