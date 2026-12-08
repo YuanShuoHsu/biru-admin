@@ -12953,6 +12953,10 @@ export interface components {
       type: "earn" | "redeem" | "revoke" | "adjust";
       userEmail: string;
       userName: string;
+      /** @description 補扣點的操作者姓名；非 adjust 或帳號已刪除時為 null */
+      adjustedByName: string | null;
+      /** @description 補扣點的操作者 email；與 adjustedByName 同時為 null */
+      adjustedByEmail: string | null;
     };
     OrganizationPointTransactionListResponseDto: {
       data: components["schemas"]["OrganizationPointTransactionDto"][];
