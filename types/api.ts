@@ -9509,6 +9509,10 @@ export interface components {
       cupSize?: components["schemas"]["CupSize"] | null;
       /** @description 這個選項指定的封口；null 代表不指定 */
       cupSeal?: components["schemas"]["CupSeal"] | null;
+      /** @description 只在品項選了這些供應溫度時可選；null 代表不限，沒有供應溫度的品項一律可選 */
+      servingTemperatures?:
+        | components["schemas"]["ServingTemperature"][]
+        | null;
     };
     CatalogModifierResponseDto: {
       id: string;
@@ -9531,6 +9535,8 @@ export interface components {
       cupSize: components["schemas"]["CupSize"] | null;
       /** @description 這個選項指定的封口 */
       cupSeal: components["schemas"]["CupSeal"] | null;
+      /** @description 只在品項選了這些供應溫度時可選；null 代表不限 */
+      servingTemperatures: components["schemas"]["ServingTemperature"][] | null;
     };
     CatalogModifierListResponseDto: {
       data: components["schemas"]["CatalogModifierResponseDto"][];
@@ -9557,6 +9563,10 @@ export interface components {
       cupSize?: components["schemas"]["CupSize"] | null;
       /** @description 這個選項指定的封口；null 代表不指定 */
       cupSeal?: components["schemas"]["CupSeal"] | null;
+      /** @description 只在品項選了這些供應溫度時可選；null 代表不限，沒有供應溫度的品項一律可選 */
+      servingTemperatures?:
+        | components["schemas"]["ServingTemperature"][]
+        | null;
     };
     /** @enum {string} */
     ChecklistTiming: "opening" | "closing" | "anytime";
@@ -13657,6 +13667,8 @@ export interface components {
       availability?: components["schemas"]["ItemAvailability"] | null;
       /** @description 可販售的點餐模式 */
       availableModes: components["schemas"]["OrderMode"][];
+      /** @description 只在品項選了這些供應溫度時可選；null 代表不限，沒有供應溫度的品項一律可選 */
+      servingTemperatures: components["schemas"]["ServingTemperature"][] | null;
       sortOrder: number;
       /** Format: date-time */
       createdAt: string;
