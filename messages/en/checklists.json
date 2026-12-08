@@ -26,7 +26,7 @@
       },
       "label": "Actions",
       "remove": {
-        "confirm": "Delete <bold>{name}</bold>? Checklist records already filled in are kept.",
+        "confirm": "Delete <bold>{name}</bold>? Checklist records that have been filled in are kept.",
         "success": "Checklist deleted",
         "title": "Delete checklist"
       },
