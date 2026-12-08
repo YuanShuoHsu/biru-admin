@@ -116,7 +116,7 @@ const OrganizationsSlugPointsPage = async ({
 
   const [
     { data: transactions, error: transactionsError },
-    { data: adjustmentLimit },
+    { data: adjustmentLimit, error: adjustmentLimitError },
   ] = await Promise.all([
     settle(
       getOrganizationPointTransactions(
@@ -142,7 +142,7 @@ const OrganizationsSlugPointsPage = async ({
       ),
     ),
   ]);
-  if (transactionsError) return <ErrorAlert />;
+  if (transactionsError || adjustmentLimitError) return <ErrorAlert />;
 
   const { transactions: rows, total: rowCount } = transactions;
 
@@ -152,7 +152,7 @@ const OrganizationsSlugPointsPage = async ({
       filterOperator={filterOperator}
       filterValue={filterValue}
       organizationSlug={data.slug}
-      ownerOnlyAbovePoints={adjustmentLimit?.ownerOnlyAbovePoints ?? null}
+      ownerOnlyAbovePoints={adjustmentLimit.ownerOnlyAbovePoints}
       page={page}
       pageSize={pageSize}
       quickFilterValue={quickFilterValue}
