@@ -29,7 +29,7 @@ import type {
 
 import { getPhoneDefaults, getPhoneFormatting } from "@/utils/countries";
 import { getErrorMessage } from "@/utils/errors";
-import { fetcher } from "@/utils/fetcher";
+import { type FetchError, fetcher } from "@/utils/fetcher";
 
 export const WAITLIST_TICKET_FORM_ID = "waitlist-ticket-form";
 
@@ -136,7 +136,11 @@ const WaitlistTicketDialog = ({
     } catch (error) {
       enqueueSnackbar(getErrorMessage(error), { variant: "error" });
 
-      setDialog({ confirmLoading: false });
+      if ((error as FetchError).info?.code === "waitlistIdempotencyConflict") {
+        closeDialog();
+
+        mutate();
+      } else setDialog({ confirmLoading: false });
     }
   };
 
