@@ -88,6 +88,9 @@
       "viewLots": {
         "title": "查看批次"
       },
+      "viewPriceHistory": {
+        "title": "查看价格记录"
+      },
       "viewTransactions": {
         "title": "查看库存进出"
       }
@@ -226,6 +229,45 @@
     "unitCost": {
       "label": "进价"
     }
+  },
+  "priceHistory": {
+    "actions": {
+      "viewImpact": {
+        "title": "试算影响"
+      }
+    },
+    "createdAt": {
+      "label": "时间"
+    },
+    "createdByEmail": {
+      "label": "操作人邮箱"
+    },
+    "createdByName": {
+      "label": "操作人"
+    },
+    "impact": {
+      "changeRate": "变动率：{rate}",
+      "costAfter": "变动后成本",
+      "costBefore": "变动前成本",
+      "costNote": "成本为未税配方成本，成本率 = 未税成本 ÷ 未税售价；售价为含税金额，定制选项的售价为加价。",
+      "costRateAfter": "变动后成本率",
+      "costRateBefore": "变动前成本率",
+      "menuName": "菜单",
+      "name": "名称",
+      "noPrevious": "这是第一笔价格，没有前一笔可以比较。",
+      "price": "售价",
+      "title": "{date} 的价格影响",
+      "type": {
+        "label": "类型",
+        "options": {
+          "menuItem": "商品",
+          "modifier": "定制选项"
+        }
+      },
+      "unitPriceChange": "单位成本：{before} → {after}",
+      "unpriced": "未定价"
+    },
+    "label": "价格记录"
   },
   "recipes": {
     "actions": {

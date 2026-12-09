@@ -17,6 +17,14 @@ export type BatchSuggestion = components["schemas"]["BatchSuggestionDto"];
 export type BusinessDay = components["schemas"]["BusinessDayResponseDto"];
 export type Ingredient = components["schemas"]["IngredientResponseDto"];
 export type IngredientLot = components["schemas"]["IngredientLotResponseDto"];
+export type IngredientPriceHistory =
+  components["schemas"]["IngredientPriceHistoryResponseDto"];
+export type IngredientPriceHistoryListResponse =
+  components["schemas"]["IngredientPriceHistoryListResponseDto"];
+export type IngredientPriceImpact =
+  components["schemas"]["IngredientPriceImpactResponseDto"];
+export type IngredientPriceImpactItem =
+  components["schemas"]["IngredientPriceImpactItemDto"];
 export type IngredientListResponse =
   components["schemas"]["IngredientListResponseDto"];
 export type InventoryTransaction =

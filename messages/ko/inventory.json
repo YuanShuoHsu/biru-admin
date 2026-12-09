@@ -88,6 +88,9 @@
       "viewLots": {
         "title": "로트 보기"
       },
+      "viewPriceHistory": {
+        "title": "가격 기록 보기"
+      },
       "viewTransactions": {
         "title": "재고 변동 보기"
       }
@@ -226,6 +229,45 @@
     "unitCost": {
       "label": "매입 단가"
     }
+  },
+  "priceHistory": {
+    "actions": {
+      "viewImpact": {
+        "title": "영향 추산"
+      }
+    },
+    "createdAt": {
+      "label": "일시"
+    },
+    "createdByEmail": {
+      "label": "담당자 이메일"
+    },
+    "createdByName": {
+      "label": "담당자"
+    },
+    "impact": {
+      "changeRate": "변동률: {rate}",
+      "costAfter": "변경 후 원가",
+      "costBefore": "변경 전 원가",
+      "costNote": "원가는 세금 제외 레시피 원가이며, 원가율 = 세금 제외 원가 ÷ 세금 제외 판매가입니다. 판매가는 세금 포함 금액이며, 옵션의 판매가는 추가 요금입니다.",
+      "costRateAfter": "변경 후 원가율",
+      "costRateBefore": "변경 전 원가율",
+      "menuName": "메뉴",
+      "name": "이름",
+      "noPrevious": "첫 번째 가격이므로 비교할 이전 가격이 없습니다.",
+      "price": "판매가",
+      "title": "{date} 가격의 영향",
+      "type": {
+        "label": "유형",
+        "options": {
+          "menuItem": "상품",
+          "modifier": "옵션"
+        }
+      },
+      "unitPriceChange": "단위 원가: {before} → {after}",
+      "unpriced": "가격 미설정"
+    },
+    "label": "가격 기록"
   },
   "recipes": {
     "actions": {

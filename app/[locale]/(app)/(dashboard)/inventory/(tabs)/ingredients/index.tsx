@@ -49,6 +49,7 @@ import {
   Edit,
   Error as ErrorIcon,
   Inventory2,
+  PriceChange,
   Save,
   Sort,
   SoupKitchen,
@@ -550,6 +551,20 @@ const Ingredients = ({
     [organization, router],
   );
 
+  const handleViewPriceHistory = useCallback(
+    ({ id }: Ingredient) => {
+      const params = new URLSearchParams({
+        ...(organization && { organization }),
+        ...DEFAULT_PAGINATION_QUERY,
+      });
+
+      router.push(
+        `/inventory/ingredients/${id}/price-history?${params.toString()}`,
+      );
+    },
+    [organization, router],
+  );
+
   const handleDeleteIngredient = useCallback(
     ({ id, name }: Ingredient) => {
       const displayName = localize(name, locale);
@@ -714,6 +729,20 @@ const Ingredients = ({
                       <Inventory2 fontSize="small" />
                     </IconButton>
                   </Tooltip>
+                  {canViewPurchasing && (
+                    <Tooltip
+                      title={tInventory(
+                        "ingredients.actions.viewPriceHistory.title",
+                      )}
+                    >
+                      <IconButton
+                        onClick={() => handleViewPriceHistory(row)}
+                        size="small"
+                      >
+                        <PriceChange fontSize="small" />
+                      </IconButton>
+                    </Tooltip>
+                  )}
                   {canRecordTransaction && row.recipeId && (
                     <Tooltip
                       title={tInventory("ingredients.actions.makeBatch.title")}
@@ -1041,6 +1070,7 @@ const Ingredients = ({
       handleRecordWaste,
       handleUpdateIngredient,
       handleViewLots,
+      handleViewPriceHistory,
       handleViewTransactions,
       isReorderMode,
       locale,

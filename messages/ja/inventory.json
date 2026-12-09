@@ -88,6 +88,9 @@
       "viewLots": {
         "title": "ロットを表示"
       },
+      "viewPriceHistory": {
+        "title": "価格履歴を表示"
+      },
       "viewTransactions": {
         "title": "在庫変動を表示"
       }
@@ -226,6 +229,45 @@
     "unitCost": {
       "label": "仕入単価"
     }
+  },
+  "priceHistory": {
+    "actions": {
+      "viewImpact": {
+        "title": "影響を試算"
+      }
+    },
+    "createdAt": {
+      "label": "日時"
+    },
+    "createdByEmail": {
+      "label": "操作者のメールアドレス"
+    },
+    "createdByName": {
+      "label": "操作者"
+    },
+    "impact": {
+      "changeRate": "変動率：{rate}",
+      "costAfter": "変更後の原価",
+      "costBefore": "変更前の原価",
+      "costNote": "原価は税抜のレシピ原価です。原価率 = 税抜原価 ÷ 税抜販売価格。販売価格は税込で、カスタマイズの販売価格は追加料金です。",
+      "costRateAfter": "変更後の原価率",
+      "costRateBefore": "変更前の原価率",
+      "menuName": "メニュー",
+      "name": "名称",
+      "noPrevious": "最初の価格のため、比較できる前の価格はありません。",
+      "price": "販売価格",
+      "title": "{date} の価格の影響",
+      "type": {
+        "label": "種類",
+        "options": {
+          "menuItem": "商品",
+          "modifier": "カスタマイズ"
+        }
+      },
+      "unitPriceChange": "単位原価：{before} → {after}",
+      "unpriced": "価格未設定"
+    },
+    "label": "価格履歴"
   },
   "recipes": {
     "actions": {
