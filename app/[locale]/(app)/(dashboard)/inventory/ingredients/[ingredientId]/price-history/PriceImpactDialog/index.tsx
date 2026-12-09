@@ -7,13 +7,14 @@ import DataGrid from "@/components/DataGrid";
 import DataGridErrorOverlay from "@/components/DataGridErrorOverlay";
 import { renderEmptyableCell } from "@/components/EmptyCell";
 
-import { DATA_GRID_PROPS } from "@/constants/dataGrid";
+import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
 
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 
 import { Alert, Box, Stack, Typography } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import type { GridColDef } from "@mui/x-data-grid";
+import { useGridApiRef } from "@mui/x-data-grid";
 
 import type {
   Ingredient,
@@ -57,6 +58,8 @@ const PriceImpactDialog = ({ history, ingredient }: PriceImpactDialogProps) => {
 
   const locale = useLocale();
 
+  const apiRef = useGridApiRef();
+
   const tCommon = useTranslations("common");
   const tInventory = useTranslations("inventory");
 
@@ -68,6 +71,13 @@ const PriceImpactDialog = ({ history, ingredient }: PriceImpactDialogProps) => {
   } = useSWR(
     `/api/ingredients/${ingredient.id}/price-history/${history.id}/impact`,
     (url: string) => fetcher<IngredientPriceImpact>(url),
+    {
+      onSuccess: () => {
+        setTimeout(() => {
+          apiRef.current?.autosizeColumns(autosizeOptions);
+        }, 0);
+      },
+    },
   );
 
   const formatUnitPrice = (value: number | null) =>
@@ -174,6 +184,7 @@ const PriceImpactDialog = ({ history, ingredient }: PriceImpactDialogProps) => {
       <GridBox>
         <DataGrid
           {...DATA_GRID_PROPS}
+          apiRef={apiRef}
           columns={columns}
           disableColumnFilter
           disableColumnSorting

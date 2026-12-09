@@ -189,8 +189,6 @@ const IngredientPriceHistory = ({
         field: "createdByName",
         headerName: tInventory("priceHistory.createdByName.label"),
         renderCell: renderEmptyableCell,
-        valueGetter: (value: string | null, row: IngredientPriceHistoryRow) =>
-          row.createdBy ? (value ?? tCommon("deletedAccount")) : null,
       },
       {
         field: "createdByEmail",

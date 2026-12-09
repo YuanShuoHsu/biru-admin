@@ -249,14 +249,14 @@
       "changeRate": "變動率：{rate}",
       "costAfter": "變動後成本",
       "costBefore": "變動前成本",
-      "costNote": "成本為未稅配方成本，成本率 = 未稅成本 ÷ 未稅售價；客製化選項的售價為加價。",
+      "costNote": "成本為未稅配方成本，成本率 = 未稅成本 ÷ 未稅售價；售價為含稅金額，客製化選項的售價為加價。",
       "costRateAfter": "變動後成本率",
       "costRateBefore": "變動前成本率",
       "menuName": "菜單",
       "name": "名稱",
-      "noPrevious": "這是第一筆報價，沒有前一筆可以比較。",
+      "noPrevious": "這是第一筆價格，沒有前一筆可以比較。",
       "price": "售價",
-      "title": "{date} 的報價影響",
+      "title": "{date} 的價格影響",
       "type": {
         "label": "類型",
         "options": {

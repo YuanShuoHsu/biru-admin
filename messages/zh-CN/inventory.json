@@ -249,14 +249,14 @@
       "changeRate": "变动率：{rate}",
       "costAfter": "变动后成本",
       "costBefore": "变动前成本",
-      "costNote": "成本为未税配方成本，成本率 = 未税成本 ÷ 未税售价；定制选项的售价为加价。",
+      "costNote": "成本为未税配方成本，成本率 = 未税成本 ÷ 未税售价；售价为含税金额，定制选项的售价为加价。",
       "costRateAfter": "变动后成本率",
       "costRateBefore": "变动前成本率",
       "menuName": "菜单",
       "name": "名称",
-      "noPrevious": "这是第一笔报价，没有前一笔可以比较。",
+      "noPrevious": "这是第一笔价格，没有前一笔可以比较。",
       "price": "售价",
-      "title": "{date} 的报价影响",
+      "title": "{date} 的价格影响",
       "type": {
         "label": "类型",
         "options": {

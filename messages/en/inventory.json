@@ -249,7 +249,7 @@
       "changeRate": "Change: {rate}",
       "costAfter": "Cost after",
       "costBefore": "Cost before",
-      "costNote": "Costs are recipe costs excluding tax; cost rate = cost excluding tax ÷ price excluding tax. A modifier's price is its surcharge.",
+      "costNote": "Costs are recipe costs excluding tax; cost rate = cost excluding tax ÷ price excluding tax. Prices include tax, and a modifier's price is its surcharge.",
       "costRateAfter": "Cost rate after",
       "costRateBefore": "Cost rate before",
       "menuName": "Menu",
