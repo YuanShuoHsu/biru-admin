@@ -105,6 +105,7 @@ const PointTransactions = ({
   const { setDialog } = useDialogStore((state) => state);
 
   const tAuth = useTranslations("auth");
+  const tCommon = useTranslations("common");
   const tOrganizations = useTranslations("organizations");
 
   const enumOptions = useMemo(
@@ -251,6 +252,24 @@ const PointTransactions = ({
         sortable: false,
       },
       {
+        field: "adjustedByName",
+        filterable: false,
+        headerName: tOrganizations("points.transactions.adjustedByName"),
+        renderCell: renderEmptyableCell,
+        sortable: false,
+        valueGetter: (
+          value: string | null,
+          { type }: OrganizationPointTransaction,
+        ) => (type === "adjust" ? (value ?? tCommon("deletedAccount")) : null),
+      },
+      {
+        field: "adjustedByEmail",
+        filterable: false,
+        headerName: tOrganizations("points.transactions.adjustedByEmail"),
+        renderCell: renderEmptyableCell,
+        sortable: false,
+      },
+      {
         field: "expiresAt",
         filterOperators: dateFilterOperators,
         headerName: tOrganizations("points.transactions.expiresAt"),
@@ -268,6 +287,7 @@ const PointTransactions = ({
       numberFilterOperators,
       stringFilterOperators,
       tAuth,
+      tCommon,
       tOrganizations,
     ],
   );

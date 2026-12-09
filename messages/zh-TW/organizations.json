@@ -410,6 +410,8 @@
     },
     "label": "貓罐頭",
     "transactions": {
+      "adjustedByEmail": "調整人信箱",
+      "adjustedByName": "調整人",
       "createdAt": "建立時間",
       "expiresAt": "到期日",
       "note": "調整原因",

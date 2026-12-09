@@ -410,6 +410,8 @@
     },
     "label": "Cat Treats",
     "transactions": {
+      "adjustedByEmail": "Adjuster email",
+      "adjustedByName": "Adjusted by",
       "createdAt": "Created at",
       "expiresAt": "Expires at",
       "note": "Reason",

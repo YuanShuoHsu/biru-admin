@@ -410,6 +410,8 @@
     },
     "label": "ねこ缶",
     "transactions": {
+      "adjustedByEmail": "調整者のメールアドレス",
+      "adjustedByName": "調整者",
       "createdAt": "作成日時",
       "expiresAt": "有効期限",
       "note": "調整理由",
