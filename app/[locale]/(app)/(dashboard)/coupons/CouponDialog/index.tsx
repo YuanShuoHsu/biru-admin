@@ -651,7 +651,7 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
               )
             }
             select
-            value={issueTrigger}
+            value={isPointsRedeem ? "none" : issueTrigger}
           >
             {issueTriggerOptions.map((value) => (
               <MenuItem key={value} value={value}>
