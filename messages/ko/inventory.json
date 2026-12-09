@@ -270,6 +270,25 @@
     },
     "label": "가격 기록"
   },
+  "receipts": {
+    "itemCount": {
+      "label": "품목 수"
+    },
+    "label": "입고",
+    "note": {
+      "label": "비고"
+    },
+    "receivedAt": {
+      "label": "입고 시간"
+    },
+    "supplierName": {
+      "label": "공급업체"
+    },
+    "totalCost": {
+      "label": "합계",
+      "unavailable": "산출 불가"
+    }
+  },
   "recipes": {
     "actions": {
       "createRecipe": {

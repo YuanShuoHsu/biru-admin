@@ -270,6 +270,25 @@
     },
     "label": "価格履歴"
   },
+  "receipts": {
+    "itemCount": {
+      "label": "品目数"
+    },
+    "label": "入荷",
+    "note": {
+      "label": "備考"
+    },
+    "receivedAt": {
+      "label": "入荷日時"
+    },
+    "supplierName": {
+      "label": "仕入先"
+    },
+    "totalCost": {
+      "label": "合計",
+      "unavailable": "算出不可"
+    }
+  },
   "recipes": {
     "actions": {
       "createRecipe": {

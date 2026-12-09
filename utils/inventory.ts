@@ -9,6 +9,9 @@ import type {
   IngredientLot,
   IngredientPriceHistoryListResponse,
   IngredientSortField,
+  InventoryReceiptFilterField,
+  InventoryReceiptListResponse,
+  InventoryReceiptSortField,
   InventoryTransactionFilterField,
   InventoryTransactionListResponse,
   InventoryTransactionSortField,
@@ -89,6 +92,27 @@ export const getInventoryTransactions = cache(
 
     return {
       transactions: Array.isArray(result.data) ? result.data : [],
+      total: result.total || 0,
+    };
+  },
+);
+
+export const getInventoryReceipts = cache(
+  async (
+    organizationSlug: string,
+    query: GridQuery<
+      InventoryReceiptFilterField,
+      InventoryReceiptSortField
+    > = {},
+    init?: RequestInit,
+  ) => {
+    const result = await fetcher<InventoryReceiptListResponse>(
+      `/api/organizations/${organizationSlug}/inventory/receipts?${getGridSearchParams(query).toString()}`,
+      init,
+    );
+
+    return {
+      receipts: Array.isArray(result.data) ? result.data : [],
       total: result.total || 0,
     };
   },

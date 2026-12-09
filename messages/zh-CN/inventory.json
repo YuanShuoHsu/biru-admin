@@ -270,6 +270,25 @@
     },
     "label": "价格记录"
   },
+  "receipts": {
+    "itemCount": {
+      "label": "品项数"
+    },
+    "label": "进货",
+    "note": {
+      "label": "备注"
+    },
+    "receivedAt": {
+      "label": "到货时间"
+    },
+    "supplierName": {
+      "label": "供应商"
+    },
+    "totalCost": {
+      "label": "合计",
+      "unavailable": "无法计算"
+    }
+  },
   "recipes": {
     "actions": {
       "createRecipe": {
