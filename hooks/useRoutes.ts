@@ -85,6 +85,7 @@ import {
   PlaylistAddCheck,
   PointOfSale,
   Policy,
+  PriceChange,
   PunchClock,
   RateReview,
   ReceiptLong,
@@ -625,6 +626,12 @@ const routes: Route[] = [
                 label: "inventory.lots.label",
                 query: ["organization"],
                 segment: "lots",
+              },
+              {
+                icon: PriceChange,
+                label: "inventory.priceHistory.label",
+                query: ["organization", "page", "pageSize"],
+                segment: "price-history",
               },
               {
                 icon: SwapVert,

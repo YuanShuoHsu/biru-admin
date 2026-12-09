@@ -7,6 +7,7 @@ import type {
   IngredientFilterField,
   IngredientListResponse,
   IngredientLot,
+  IngredientPriceHistoryListResponse,
   IngredientSortField,
   InventoryTransactionFilterField,
   InventoryTransactionListResponse,
@@ -58,6 +59,18 @@ export const getIngredient = cache(
 export const getIngredientLots = cache(
   async (ingredientId: string, init?: RequestInit) =>
     fetcher<IngredientLot[]>(`/api/ingredients/${ingredientId}/lots`, init),
+);
+
+export const getIngredientPriceHistory = cache(
+  async (
+    ingredientId: string,
+    query: Pick<GridQuery<never, never>, "page" | "pageSize"> = {},
+    init?: RequestInit,
+  ) =>
+    fetcher<IngredientPriceHistoryListResponse>(
+      `/api/ingredients/${ingredientId}/price-history?${getGridSearchParams(query).toString()}`,
+      init,
+    ),
 );
 
 export const getInventoryTransactions = cache(

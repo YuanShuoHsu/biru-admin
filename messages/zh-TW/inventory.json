@@ -88,6 +88,9 @@
       "viewLots": {
         "title": "查看批次"
       },
+      "viewPriceHistory": {
+        "title": "查看價格紀錄"
+      },
       "viewTransactions": {
         "title": "查看庫存進出"
       }
@@ -226,6 +229,45 @@
     "unitCost": {
       "label": "進價"
     }
+  },
+  "priceHistory": {
+    "actions": {
+      "viewImpact": {
+        "title": "試算影響"
+      }
+    },
+    "createdAt": {
+      "label": "時間"
+    },
+    "createdByEmail": {
+      "label": "操作人信箱"
+    },
+    "createdByName": {
+      "label": "操作人"
+    },
+    "impact": {
+      "changeRate": "變動率：{rate}",
+      "costAfter": "變動後成本",
+      "costBefore": "變動前成本",
+      "costNote": "成本為未稅配方成本，成本率 = 未稅成本 ÷ 未稅售價；客製化選項的售價為加價。",
+      "costRateAfter": "變動後成本率",
+      "costRateBefore": "變動前成本率",
+      "menuName": "菜單",
+      "name": "名稱",
+      "noPrevious": "這是第一筆報價，沒有前一筆可以比較。",
+      "price": "售價",
+      "title": "{date} 的報價影響",
+      "type": {
+        "label": "類型",
+        "options": {
+          "menuItem": "品項",
+          "modifier": "客製化選項"
+        }
+      },
+      "unitPriceChange": "單位成本：{before} → {after}",
+      "unpriced": "未定價"
+    },
+    "label": "價格紀錄"
   },
   "recipes": {
     "actions": {

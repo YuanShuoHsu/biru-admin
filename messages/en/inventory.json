@@ -88,6 +88,9 @@
       "viewLots": {
         "title": "View lots"
       },
+      "viewPriceHistory": {
+        "title": "View price history"
+      },
       "viewTransactions": {
         "title": "View stock movements"
       }
@@ -226,6 +229,45 @@
     "unitCost": {
       "label": "Purchase cost"
     }
+  },
+  "priceHistory": {
+    "actions": {
+      "viewImpact": {
+        "title": "Estimate impact"
+      }
+    },
+    "createdAt": {
+      "label": "Time"
+    },
+    "createdByEmail": {
+      "label": "Operator email"
+    },
+    "createdByName": {
+      "label": "Operator"
+    },
+    "impact": {
+      "changeRate": "Change: {rate}",
+      "costAfter": "Cost after",
+      "costBefore": "Cost before",
+      "costNote": "Costs are recipe costs excluding tax; cost rate = cost excluding tax ÷ price excluding tax. A modifier's price is its surcharge.",
+      "costRateAfter": "Cost rate after",
+      "costRateBefore": "Cost rate before",
+      "menuName": "Menu",
+      "name": "Name",
+      "noPrevious": "This is the first price, so there is no earlier price to compare with.",
+      "price": "Price",
+      "title": "Impact of the {date} price",
+      "type": {
+        "label": "Type",
+        "options": {
+          "menuItem": "Item",
+          "modifier": "Modifier"
+        }
+      },
+      "unitPriceChange": "Unit cost: {before} → {after}",
+      "unpriced": "Not priced"
+    },
+    "label": "Price history"
   },
   "recipes": {
     "actions": {
