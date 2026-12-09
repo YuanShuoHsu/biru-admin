@@ -101,6 +101,10 @@ export const getBannerEnumOptions = (
     { label: tBanners("isActive.active"), value: "true" },
     { label: tBanners("isActive.inactive"), value: "false" },
   ],
+  status: (["live", "scheduled", "ended"] as const).map((value) => ({
+    label: tBanners(`status.${value}`),
+    value,
+  })),
 });
 
 export const getStorePhotoEnumOptions = (

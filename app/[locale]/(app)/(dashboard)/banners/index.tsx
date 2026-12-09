@@ -23,6 +23,7 @@ import { useDataGridQueryState } from "@/hooks/useDataGridQueryState";
 import {
   useBooleanFilterOperators,
   useDateFilterOperators,
+  useEnumFilterOperators,
   useStringFilterOperators,
 } from "@/hooks/useFilterOperators";
 import { useRowSelection } from "@/hooks/useRowSelection";
@@ -153,6 +154,7 @@ const Banners = ({
 
   const booleanFilterOperators = useBooleanFilterOperators();
   const dateFilterOperators = useDateFilterOperators();
+  const enumFilterOperators = useEnumFilterOperators();
   const stringFilterOperators = useStringFilterOperators();
 
   const format = useFormatter();
@@ -506,7 +508,7 @@ const Banners = ({
       },
       {
         field: "status",
-        filterable: false,
+        filterOperators: enumFilterOperators,
         headerName: tBanners("status.label"),
         renderCell: ({ row }: GridRenderCellParams<Banner>) => {
           if (!row.isActive) return <EmptyCell />;
@@ -522,9 +524,10 @@ const Banners = ({
             />
           );
         },
-        sortable: false,
+        type: "singleSelect",
         valueGetter: (_value, row: Banner) =>
-          row.isActive ? tBanners(`status.${getStatus(row)}`) : "",
+          row.isActive ? getStatus(row) : null,
+        valueOptions: enumOptions.status,
       },
       {
         field: "startsAt",
@@ -560,6 +563,8 @@ const Banners = ({
     [
       booleanFilterOperators,
       dateFilterOperators,
+      enumFilterOperators,
+      enumOptions,
       format,
       handleDeleteBanner,
       handleUpdateBanner,
