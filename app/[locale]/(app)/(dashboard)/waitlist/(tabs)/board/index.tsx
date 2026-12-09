@@ -510,7 +510,7 @@ const AdminWaitlist = ({
     );
   };
 
-  if (!waitlist.enabled)
+  if (!waitlist.enabled && !waitlist.tickets.length)
     return <Alert severity="info">{tWaitlist("disabled")}</Alert>;
 
   const getGroupIndex = (prefix: string) =>
@@ -577,6 +577,9 @@ const AdminWaitlist = ({
 
   return (
     <>
+      {!waitlist.enabled && (
+        <Alert severity="info">{tWaitlist("disabledWithTickets")}</Alert>
+      )}
       <SpecialHoursAffectedAlert
         onProcessed={() => mutate()}
         organizationSlug={organizationSlug}
