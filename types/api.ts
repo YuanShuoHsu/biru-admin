@@ -3973,6 +3973,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/equipment/maintenance/due": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 查詢已逾期與指定天數內到期的保養項目，依到期時間排序 */
+    get: operations["EquipmentController_findDue"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/equipment/{equipmentId}": {
     parameters: {
       query?: never;
@@ -9409,6 +9426,8 @@ export interface components {
       discontinued?: boolean;
       /** @description 在這個品項停用的目錄客製選項 id；整組取代 */
       excludedModifierIds?: string[];
+      /** @description 這個品項連結的目錄選項群組 id，依陣列順序排列；整組取代 */
+      modifierGroupIds?: string[];
     };
     CatalogItemResponseDto: {
       id: string;
@@ -9458,6 +9477,8 @@ export interface components {
       discontinued: boolean;
       /** @description 在這個品項停用的目錄客製選項 id */
       excludedModifierIds: string[];
+      /** @description 這個品項連結的目錄選項群組 id，依排列順序 */
+      modifierGroupIds: string[];
       sortOrder: number;
     };
     CatalogItemListResponseDto: {
@@ -9515,6 +9536,8 @@ export interface components {
       discontinued?: boolean;
       /** @description 在這個品項停用的目錄客製選項 id；整組取代 */
       excludedModifierIds?: string[];
+      /** @description 這個品項連結的目錄選項群組 id，依陣列順序排列；整組取代 */
+      modifierGroupIds?: string[];
     };
     CreateCatalogModifierGroupDto: {
       /**
@@ -13235,6 +13258,8 @@ export interface components {
       /** Format: date-time */
       lastPerformedAt: string | null;
       /** Format: date-time */
+      dueAt: string;
+      /** Format: date-time */
       createdAt: string;
       /** Format: date-time */
       updatedAt: string;
@@ -13256,6 +13281,18 @@ export interface components {
     EquipmentListResponseDto: {
       data: components["schemas"]["EquipmentResponseDto"][];
       total: number;
+    };
+    EquipmentMaintenanceDueResponseDto: {
+      id: string;
+      equipmentId: string;
+      equipmentName: string;
+      name: string;
+      intervalDays: number;
+      /** Format: date-time */
+      lastPerformedAt: string | null;
+      /** Format: date-time */
+      dueAt: string;
+      overdue: boolean;
     };
     CreateEquipmentDto: {
       /** @example 義式咖啡機 */
@@ -26623,6 +26660,37 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["EquipmentResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  EquipmentController_findDue: {
+    parameters: {
+      query?: {
+        /** @description 列出到台灣時間今天之後第幾天結束前到期的保養項目（含已逾期），0 為今天 */
+        withinDays?: number;
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EquipmentMaintenanceDueResponseDto"][];
         };
       };
       /** @description Internal server error */
