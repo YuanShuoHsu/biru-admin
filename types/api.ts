@@ -9407,6 +9407,8 @@ export interface components {
         | null;
       /** @description 停止供應，所有門市一起下架 */
       discontinued?: boolean;
+      /** @description 在這個品項停用的目錄客製選項 id；整組取代 */
+      excludedModifierIds?: string[];
     };
     CatalogItemResponseDto: {
       id: string;
@@ -9454,6 +9456,8 @@ export interface components {
       suggestedPrice: string | null;
       priceSpecification: components["schemas"]["PriceSpecificationDto"] | null;
       discontinued: boolean;
+      /** @description 在這個品項停用的目錄客製選項 id */
+      excludedModifierIds: string[];
       sortOrder: number;
     };
     CatalogItemListResponseDto: {
@@ -9509,6 +9513,8 @@ export interface components {
         | null;
       /** @description 停止供應，所有門市一起下架 */
       discontinued?: boolean;
+      /** @description 在這個品項停用的目錄客製選項 id；整組取代 */
+      excludedModifierIds?: string[];
     };
     CreateCatalogModifierGroupDto: {
       /**
@@ -9598,6 +9604,10 @@ export interface components {
       servingTemperatures?:
         | components["schemas"]["ServingTemperature"][]
         | null;
+      /** @description 要先選了其中任一個目錄客製選項才能選這個選項；只計算品項上有的選項，都不在品項上時不限制；整組取代 */
+      requiresModifierIds?: string[];
+      /** @description 不能和這個選項一起選的目錄客製選項，雙向生效（對方不必再設定）；整組取代 */
+      excludesModifierIds?: string[];
     };
     CatalogModifierResponseDto: {
       id: string;
@@ -9622,6 +9632,10 @@ export interface components {
       cupSeal: components["schemas"]["CupSeal"] | null;
       /** @description 只在品項選了這些供應溫度時可選；null 代表不限 */
       servingTemperatures: components["schemas"]["ServingTemperature"][] | null;
+      /** @description 要先選了其中任一個才能選這個選項的目錄客製選項 id */
+      requiresModifierIds: string[];
+      /** @description 這個選項設定為不能一起選的目錄客製選項 id（不含對方設定的反向條件） */
+      excludesModifierIds: string[];
     };
     CatalogModifierListResponseDto: {
       data: components["schemas"]["CatalogModifierResponseDto"][];
@@ -9652,6 +9666,10 @@ export interface components {
       servingTemperatures?:
         | components["schemas"]["ServingTemperature"][]
         | null;
+      /** @description 要先選了其中任一個目錄客製選項才能選這個選項；只計算品項上有的選項，都不在品項上時不限制；整組取代 */
+      requiresModifierIds?: string[];
+      /** @description 不能和這個選項一起選的目錄客製選項，雙向生效（對方不必再設定）；整組取代 */
+      excludesModifierIds?: string[];
     };
     /** @enum {string} */
     ChecklistTiming: "opening" | "closing" | "anytime";
@@ -13885,6 +13903,12 @@ export interface components {
       availableModes: components["schemas"]["OrderMode"][];
       /** @description 只在品項選了這些供應溫度時可選；null 代表不限，沒有供應溫度的品項一律可選 */
       servingTemperatures: components["schemas"]["ServingTemperature"][] | null;
+      /** @description 這個品項上（不含被這個品項停用的）、要先選了其中任一個才能選這個選項的門市客製選項（modifier）id，對應 modifierGroups 內選項的 id；全都因品項選的溫度不可選時，這個選項也不可選 */
+      requiresModifierIds: string[];
+      /** @description 設了需要先選的選項，但這個品項上一個都沒有（或都被這個品項停用），所以在這個品項不可選 */
+      requiredModifiersMissing: boolean;
+      /** @description 這個品項上、不能和這個選項一起選的門市客製選項（modifier）id，已含對方設定的反向條件 */
+      excludesModifierIds: string[];
       sortOrder: number;
       /** Format: date-time */
       createdAt: string;
@@ -13894,7 +13918,7 @@ export interface components {
     OrderMenuModifierGroupResponseDto: {
       id: string;
       displayName: string;
-      /** @description 最少選擇數量；>= 1 代表必選 */
+      /** @description 最少選擇數量；>= 1 代表必選。群組內每個選項都因溫度不符、被這個品項停用、requiredModifiersMissing，或 requiresModifierIds 全因品項選的溫度不可選而不可選時不必選；互斥與還沒選到需要的選項不算 */
       minSelectionCount: number;
       /** @description 最多選擇數量；null 為不限 */
       maxSelectionCount?: number | null;
@@ -13927,6 +13951,8 @@ export interface components {
         | null;
       offers: components["schemas"]["OrderMenuOfferResponseDto"][];
       modifierGroups: components["schemas"]["OrderMenuModifierGroupResponseDto"][];
+      /** @description 在這個品項停用的門市客製選項（modifier）id，對應 modifierGroups 內選項的 id；選項仍會列出但不可選 */
+      excludedModifierIds: string[];
     };
     OrderMenuAddOnResponseDto: {
       id: string;
@@ -13986,6 +14012,8 @@ export interface components {
       offers: components["schemas"]["OrderMenuOfferResponseDto"][];
       addOns: components["schemas"]["OrderMenuAddOnResponseDto"][];
       modifierGroups: components["schemas"]["OrderMenuModifierGroupResponseDto"][];
+      /** @description 在這個品項停用的門市客製選項（modifier）id，對應 modifierGroups 內選項的 id；選項仍會列出但不可選 */
+      excludedModifierIds: string[];
       /** Format: date-time */
       createdAt: string;
       /** Format: date-time */
