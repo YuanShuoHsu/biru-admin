@@ -13979,7 +13979,7 @@ export interface components {
         | null;
       /** @description 選擇的甜度；品項甜度可調時必填，其他情況忽略 */
       sweetnessLevel?: components["schemas"]["SweetnessLevel"] | null;
-      /** @description 每份單價，含客製選項、加購與自備杯折抵；品項或選項目前無法點選時為 null，送單會被拒絕 */
+      /** @description 每份單價，含客製選項、加購與自備杯折抵；品項或選項目前無法點選（自取以外的模式含現在不在供應時段）時為 null，送單會被拒絕。限購等跨品項的檢查在送單時才做，所以不是 null 也可能被拒絕 */
       unitPrice: string | null;
       /** @description unitPrice × quantity；unitPrice 為 null 時為 null */
       amount: string | null;
@@ -14025,10 +14025,11 @@ export interface components {
       items: components["schemas"]["SharedCartItemResponseDto"][];
       /** @description 可計價品項的 amount 合計，四捨五入到整數；不含優惠券與點數折抵。待允許或沒有品項時為 0.00 */
       subtotal: string;
+      /** @description unitPrice、amount 與 subtotal 的幣別；來自店家設定 */
+      priceCurrency: string;
       /** @description 以 joinSharedCart 的 accessToken 送出，訂閱這個裝置已加入與待允許的單的 sharedCartUpdated；2 小時後失效，之後的回應會換發新的 */
       socketToken: string;
       me: components["schemas"]["SharedCartMeResponseDto"];
-      currency: string;
     };
     JoinSharedCartDto: {
       /** @description 未帶時：登入會員為 member，其他人隨機動物；member 只限登入會員 */
