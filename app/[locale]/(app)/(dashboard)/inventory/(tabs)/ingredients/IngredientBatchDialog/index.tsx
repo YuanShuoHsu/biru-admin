@@ -121,6 +121,12 @@ const IngredientBatchDialog = ({
             yield: formatQuantity(suggestion.yieldQuantity),
           })
         : null;
+    const expired =
+      !reason && suggestion.expiredQuantity > 0
+        ? tInventory("ingredients.actions.makeBatch.suggestion.expired", {
+            expired: formatQuantity(suggestion.expiredQuantity),
+          })
+        : null;
 
     return (
       <Alert severity="info">
@@ -133,6 +139,8 @@ const IngredientBatchDialog = ({
             })}
         {basis && <br />}
         {basis}
+        {expired && <br />}
+        {expired}
       </Alert>
     );
   };
