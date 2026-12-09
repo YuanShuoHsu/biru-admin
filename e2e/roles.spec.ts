@@ -29,8 +29,6 @@ const navLink = (page: Page, name: string) =>
   page.getByRole("link", { name, exact: true });
 
 const openDrawer = async (page: Page) => {
-  await page.goto("/en/dashboard");
-
   // hydration 前點開啟按鈕不會有反應，所以重點到選單出現為止
   await expect(async () => {
     if (!(await navLink(page, "Dashboard").isVisible()))
@@ -48,6 +46,7 @@ for (const { hidden, role, visible } of NAV_ITEMS) {
     test(`${role.toLowerCase()} sees only its own menu items`, async ({
       page,
     }) => {
+      await page.goto("/en/dashboard");
       await openDrawer(page);
 
       for (const name of visible)
@@ -69,6 +68,7 @@ for (const [role, canManage] of [
     test(`${role.toLowerCase()} ${canManage ? "sees" : "does not see"} checklist templates in the menu`, async ({
       page,
     }) => {
+      await page.goto("/en/dashboard");
       await openDrawer(page);
       await expect(navLink(page, "Cash Devices")).toBeVisible();
       await page
@@ -80,6 +80,25 @@ for (const [role, canManage] of [
     });
   });
 }
+
+test.describe(() => {
+  test.use({ storageState: storageStateOf("PLATFORM_ADMIN") });
+
+  test("platform admin sees no store menu items before joining a store", async ({
+    page,
+  }) => {
+    await page.goto("/en/organizations");
+    await expect(
+      page
+        .getByRole("row", { name: /E2E Store/ })
+        .getByRole("gridcell", { name: "Not joined", exact: true }),
+    ).toBeVisible();
+
+    await openDrawer(page);
+    for (const name of ["Cash Devices", "Reports"])
+      await expect(navLink(page, name)).toHaveCount(0);
+  });
+});
 
 const ACTIONS: {
   allowed: Role;
