@@ -13934,6 +13934,8 @@ export interface components {
       | "waitlistTransitionInvalid";
     WaitlistErrorResponseDto: {
       message: components["schemas"]["WaitlistErrorCode"];
+      /** @description 只在 waitlistIdempotencyConflict 時出現：先前以同一把 Idempotency-Key 建立的號碼牌 id */
+      ticketId?: string;
       /** @example Conflict */
       error: string;
       statusCode: number;
