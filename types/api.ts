@@ -2850,6 +2850,40 @@ export interface paths {
     patch: operations["IngredientsController_update"];
     trace?: never;
   };
+  "/api/ingredients/{ingredientId}/price-history": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 查詢食材報價歷史 */
+    get: operations["IngredientsController_findPriceHistory"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/ingredients/{ingredientId}/price-history/{historyId}/impact": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 試算報價變動對配方成本與成本率的影響 */
+    get: operations["IngredientsController_findPriceImpact"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/ingredients/{ingredientId}/inventory-transactions": {
     parameters: {
       query?: never;
@@ -11758,6 +11792,61 @@ export interface components {
       inventoryLevelUnitText?: string | null;
       /** @description inventoryLevel 寫入帳本時的異動原因；不會存到 ingredient */
       transactionNote?: string | null;
+    };
+    IngredientPriceHistoryResponseDto: {
+      id: string;
+      /** @description 一個包裝的價錢 */
+      price: string;
+      priceCurrency: string;
+      packageQuantity: string | null;
+      packageUnitCode: components["schemas"]["UnitCode"] | null;
+      /** @description 一個包裝換算為基準單位的量 */
+      packageBaseQuantity: number | null;
+      /** @description 每基準單位價格 */
+      unitPrice: number | null;
+      supplierId?: string | null;
+      supplierName?: string | null;
+      /**
+       * Format: date-time
+       * @description 改報價的時間；遷移前的報價查不到異動紀錄時為食材建立時間
+       */
+      createdAt: string;
+      /** @description 改報價的使用者；遷移前的報價取自異動紀錄，查不到時為 null */
+      createdBy: string | null;
+      createdByName: string | null;
+      createdByEmail: string | null;
+    };
+    IngredientPriceHistoryListResponseDto: {
+      data: components["schemas"]["IngredientPriceHistoryResponseDto"][];
+      total: number;
+    };
+    IngredientPriceImpactItemDto: {
+      /** @enum {string} */
+      type: "menuItem" | "modifier";
+      id: string;
+      name: components["schemas"]["LocalizedTextDto"];
+      menuId: string;
+      menuName: components["schemas"]["LocalizedTextDto"];
+      /** @description 含稅售價：品項取最早的 offer 價格，選項取加價 */
+      price: number | null;
+      /** @description 變動前的未稅配方成本；沒有前一筆報價或有未定價食材時為 null */
+      costBefore: number | null;
+      /** @description 變動後的未稅配方成本；有未定價食材時為 null */
+      costAfter: number | null;
+      /** @description 未稅成本 ÷ 未稅售價 */
+      costRateBefore: number | null;
+      costRateAfter: number | null;
+    };
+    IngredientPriceImpactResponseDto: {
+      historyId: string;
+      previousHistoryId: string | null;
+      currency: string;
+      /** @description 前一筆報價的每基準單位價格 */
+      unitPriceBefore: number | null;
+      /** @description 這筆報價的每基準單位價格 */
+      unitPriceAfter: number | null;
+      changeRate: number | null;
+      items: components["schemas"]["IngredientPriceImpactItemDto"][];
     };
     /** @enum {string} */
     InventoryTransactionFilterField:
@@ -23937,6 +24026,66 @@ export interface operations {
       };
     };
   };
+  IngredientsController_findPriceHistory: {
+    parameters: {
+      query?: {
+        limit?: number;
+        offset?: number;
+      };
+      header?: never;
+      path: {
+        ingredientId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["IngredientPriceHistoryListResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  IngredientsController_findPriceImpact: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        ingredientId: string;
+        historyId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["IngredientPriceImpactResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   IngredientsController_findAllTransactions: {
     parameters: {
       query?: {
@@ -35104,6 +35253,9 @@ export const recipeFilterFieldValues: ReadonlyArray<
 export const recipeSortFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["RecipeSortField"]
 > = ["name", "recipeYield", "createdAt", "updatedAt"];
+export const ingredientPriceImpactItemDtoTypeValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["IngredientPriceImpactItemDto"]["type"]
+> = ["menuItem", "modifier"];
 export const inventoryTransactionFilterFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["InventoryTransactionFilterField"]
 > = ["note", "quantity", "unitCost", "createdAt", "reason", "wasteReason"];
