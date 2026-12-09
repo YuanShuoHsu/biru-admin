@@ -84,7 +84,6 @@ const OrderFills = ({
       <DataGrid
         {...DATA_GRID_PROPS}
         columns={columns}
-        hideFooter
         loading={isLoading}
         rows={fills ?? []}
         showToolbar={false}
