@@ -28,7 +28,7 @@ export default defineConfig({
     },
     {
       name: "tablet",
-      use: { ...devices["Galaxy Tab S4"] },
+      use: { ...devices["Galaxy Tab S4 landscape"] },
       dependencies: ["setup"],
     },
   ],
