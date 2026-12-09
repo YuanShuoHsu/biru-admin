@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
 import { type BaseSyntheticEvent } from "react";
 import { Controller, useForm } from "react-hook-form";
+import { useSWRConfig } from "swr";
 
 import { type UpdateUserForm, useUpdateUserFormSchema } from "./definitions";
 
@@ -14,6 +15,8 @@ import { LocaleEnum } from "@/enums/Locale";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 
+import { deviceSessionsKey } from "@/hooks/useDeviceSessions";
+import { useSession } from "@/hooks/useSession";
 import { useUploadAvatarSrc } from "@/hooks/useUploadAvatarSrc";
 
 import { authClient } from "@/lib/auth-client";
@@ -27,6 +30,7 @@ import {
 } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
+import { useAuthStore } from "@/providers/auth-store-provider";
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
 import type { User } from "@/types/admins";
@@ -53,7 +57,10 @@ const UpdateUserDialogContent = ({
   mutateAdmins,
   user,
 }: UpdateUserDialogContentProps) => {
+  const session = useSession();
+  const { setSession } = useAuthStore((state) => state);
   const { closeDialog, setDialog } = useDialogStore((state) => state);
+  const { mutate } = useSWRConfig();
 
   const locale = useLocale();
 
@@ -105,7 +112,7 @@ const UpdateUserDialogContent = ({
               setDialog({ confirmLoading: false });
             },
             onRequest: () => setDialog({ confirmLoading: true }),
-            onSuccess: () => {
+            onSuccess: async () => {
               enqueueSnackbar(
                 tAdmins("actions.updateUser.success", { email }),
                 {
@@ -116,6 +123,12 @@ const UpdateUserDialogContent = ({
               closeDialog();
 
               mutateAdmins();
+              mutate(deviceSessionsKey);
+
+              if (user.id === session?.user.id) {
+                const { data } = await authClient.getSession();
+                setSession(data);
+              }
             },
           },
         );
