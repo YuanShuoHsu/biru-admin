@@ -64,6 +64,7 @@ import {
   HourglassTop,
   HowToReg,
   Inventory,
+  Inventory2,
   Kitchen,
   ListAlt,
   LocalShipping,
@@ -619,6 +620,12 @@ const routes: Route[] = [
           {
             children: [
               auditLogsRoute,
+              {
+                icon: Inventory2,
+                label: "inventory.lots.label",
+                query: ["organization"],
+                segment: "lots",
+              },
               {
                 icon: SwapVert,
                 label: "inventory.transactions.label",

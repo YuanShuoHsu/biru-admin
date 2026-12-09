@@ -24,6 +24,10 @@
       },
       "label": "操作",
       "makeBatch": {
+        "expiresOn": {
+          "helperText": "未入力の場合は、元のレシピの保存日数と使用した材料の最も早い消費期限から算出します",
+          "label": "消費期限"
+        },
         "quantity": {
           "helperText": "このバッチで実際にできた総量を入力してください。材料はレシピの分量に応じて差し引かれます",
           "label": "実際の出来高",
@@ -80,6 +84,9 @@
         "success": "食材 {name} を更新しました",
         "title": "食材を編集"
       },
+      "viewLots": {
+        "title": "ロットを表示"
+      },
       "viewTransactions": {
         "title": "在庫変動を表示"
       }
@@ -126,6 +133,11 @@
       "label": "備考",
       "placeholder": "備考を入力してください"
     },
+    "openedShelfLifeDays": {
+      "helperText": "開封日を 1 日目として数えます。開封後の消費期限が元の消費期限より遅くなることはありません",
+      "label": "開封後の保存日数",
+      "placeholder": "開封後の保存日数を入力してください"
+    },
     "outOfStock": "在庫切れ",
     "oversoldReached": "{names} の在庫が不足していますが、支払い済みの注文は成立します。実際の在庫を確認してください。",
     "packageRequired": "先に内容量と単位を入力してください",
@@ -138,6 +150,11 @@
       "helperText": "選択するとレシピの材料原価と出来高から単位原価を算出するため、価格・内容量・仕入先は不要です",
       "label": "元のレシピ",
       "placeholder": "元のレシピを選択してください"
+    },
+    "shelfLifeDays": {
+      "helperText": "入荷日を 1 日目として数え、入荷時にこれをもとに消費期限を算出します",
+      "label": "入荷後の保存日数",
+      "placeholder": "入荷後の保存日数を入力してください"
     },
     "supplierId": {
       "label": "仕入先",
@@ -165,6 +182,50 @@
     }
   },
   "label": "在庫",
+  "lots": {
+    "actions": {
+      "openPackage": {
+        "confirm": "<bold>{name}</bold> を 1 パッケージ開封しますか？最も早く期限が切れる未開封のロットを開封し、消費期限を開封後の保存日数から算出した日付に変更します。ただし元の消費期限より遅くはなりません。",
+        "success": "{name} を 1 パッケージ開封しました",
+        "title": "1 パッケージ開封"
+      }
+    },
+    "createdAt": {
+      "label": "入庫日時"
+    },
+    "expiresOn": {
+      "expired": "期限切れ",
+      "label": "消費期限",
+      "today": "本日期限"
+    },
+    "label": "ロット",
+    "openedAt": {
+      "label": "開封日時"
+    },
+    "openedByEmail": {
+      "label": "開封者のメール"
+    },
+    "openedByName": {
+      "label": "開封者"
+    },
+    "quantity": {
+      "label": "入庫量"
+    },
+    "remaining": {
+      "label": "残量"
+    },
+    "source": {
+      "label": "入庫元",
+      "options": {
+        "batch": "バッチ製造",
+        "other": "その他（期首在庫、棚卸など）",
+        "receipt": "入荷"
+      }
+    },
+    "unitCost": {
+      "label": "仕入単価"
+    }
+  },
   "recipes": {
     "actions": {
       "createRecipe": {
@@ -275,6 +336,11 @@
     "recipeYieldUnitCode": {
       "label": "出来高の単位",
       "placeholder": "出来高の単位を選択してください"
+    },
+    "shelfLifeDays": {
+      "helperText": "自家製食材の元のレシピとして使う場合、製造日を 1 日目として数え、バッチの消費期限をこれをもとに算出します",
+      "label": "保存日数",
+      "placeholder": "保存日数を入力してください"
     }
   },
   "reorder": "並び替え",

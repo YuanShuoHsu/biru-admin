@@ -1,7 +1,7 @@
 import { useTranslations } from "next-intl";
 import * as z from "zod";
 
-import { UNIT_FACTORS } from "@/constants/inventory";
+import { SHELF_LIFE_DAYS_MAX, UNIT_FACTORS } from "@/constants/inventory";
 
 import { unitCodeValues } from "@/types/api";
 
@@ -16,6 +16,18 @@ export const useIngredientFormSchema = (
 ) => {
   const tValidation = useTranslations("validation");
 
+  const shelfLifeDaysSchema = z
+    .string()
+    .refine((value) => !value || Number.isInteger(Number(value)), {
+      error: tValidation("number.integer"),
+    })
+    .refine((value) => !value || Number(value) >= 1, {
+      error: tValidation("number.min", { min: 1 }),
+    })
+    .refine((value) => !value || Number(value) <= SHELF_LIFE_DAYS_MAX, {
+      error: tValidation("number.max", { max: SHELF_LIFE_DAYS_MAX }),
+    });
+
   const ingredientFormObject = z.object({
     brand: z.string().trim().optional(),
     eligibleQuantity: z.string().trim(),
@@ -23,6 +35,8 @@ export const useIngredientFormSchema = (
     inventoryLevelUnitText: z.string().trim().optional(),
     lowStockThreshold: z.string().trim().optional(),
     note: z.string().trim().optional(),
+    openedShelfLifeDays: shelfLifeDaysSchema,
+    shelfLifeDays: shelfLifeDaysSchema,
     transactionNote: z.string().trim().optional(),
     price: z.string().trim(),
     recipeId: z.string(),

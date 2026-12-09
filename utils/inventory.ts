@@ -6,6 +6,7 @@ import type {
   Ingredient,
   IngredientFilterField,
   IngredientListResponse,
+  IngredientLot,
   IngredientSortField,
   InventoryTransactionFilterField,
   InventoryTransactionListResponse,
@@ -52,6 +53,11 @@ export const getIngredient = cache(
   async (ingredientId: string, init?: RequestInit) => {
     return fetcher<Ingredient>(`/api/ingredients/${ingredientId}`, init);
   },
+);
+
+export const getIngredientLots = cache(
+  async (ingredientId: string, init?: RequestInit) =>
+    fetcher<IngredientLot[]>(`/api/ingredients/${ingredientId}/lots`, init),
 );
 
 export const getInventoryTransactions = cache(

@@ -16,6 +16,7 @@ import {
 export type BatchSuggestion = components["schemas"]["BatchSuggestionDto"];
 export type BusinessDay = components["schemas"]["BusinessDayResponseDto"];
 export type Ingredient = components["schemas"]["IngredientResponseDto"];
+export type IngredientLot = components["schemas"]["IngredientLotResponseDto"];
 export type IngredientListResponse =
   components["schemas"]["IngredientListResponseDto"];
 export type InventoryTransaction =

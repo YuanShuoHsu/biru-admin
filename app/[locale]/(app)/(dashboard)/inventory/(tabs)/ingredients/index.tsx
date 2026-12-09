@@ -48,6 +48,7 @@ import {
   DeleteSweep,
   Edit,
   Error as ErrorIcon,
+  Inventory2,
   Save,
   Sort,
   SoupKitchen,
@@ -538,6 +539,17 @@ const Ingredients = ({
     [organization, router],
   );
 
+  const handleViewLots = useCallback(
+    ({ id }: Ingredient) => {
+      const params = new URLSearchParams({
+        ...(organization && { organization }),
+      });
+
+      router.push(`/inventory/ingredients/${id}/lots?${params.toString()}`);
+    },
+    [organization, router],
+  );
+
   const handleDeleteIngredient = useCallback(
     ({ id, name }: Ingredient) => {
       const displayName = localize(name, locale);
@@ -690,6 +702,16 @@ const Ingredients = ({
                       size="small"
                     >
                       <SwapVert fontSize="small" />
+                    </IconButton>
+                  </Tooltip>
+                  <Tooltip
+                    title={tInventory("ingredients.actions.viewLots.title")}
+                  >
+                    <IconButton
+                      onClick={() => handleViewLots(row)}
+                      size="small"
+                    >
+                      <Inventory2 fontSize="small" />
                     </IconButton>
                   </Tooltip>
                   {canRecordTransaction && row.recipeId && (
@@ -1018,6 +1040,7 @@ const Ingredients = ({
       handleMakeBatch,
       handleRecordWaste,
       handleUpdateIngredient,
+      handleViewLots,
       handleViewTransactions,
       isReorderMode,
       locale,

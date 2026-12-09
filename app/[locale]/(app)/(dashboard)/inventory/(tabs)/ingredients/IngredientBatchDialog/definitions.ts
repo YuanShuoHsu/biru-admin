@@ -5,6 +5,11 @@ export const useIngredientBatchFormSchema = () => {
   const tValidation = useTranslations("validation");
 
   return z.object({
+    expiresOn: z
+      .string()
+      .refine((value) => !value || !Number.isNaN(Date.parse(value)), {
+        error: tValidation("dateTime.invalid"),
+      }),
     note: z.string().trim(),
     quantity: z
       .string()
