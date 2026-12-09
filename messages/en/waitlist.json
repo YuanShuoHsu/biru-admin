@@ -40,6 +40,7 @@
   },
   "count": "{count, plural, one {# party} other {# parties}}",
   "disabled": "The walk-in waitlist is off for this store. Turn it on from the Waitlist tab in organization settings.",
+  "disabledWithTickets": "The walk-in waitlist is off, so no new tickets can be taken. You can still handle the tickets below as usual. To take tickets again, turn it on from the Waitlist tab in organization settings.",
   "edit": {
     "action": "Edit",
     "label": "Edit waitlist entry",
