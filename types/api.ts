@@ -9604,7 +9604,7 @@ export interface components {
       servingTemperatures?:
         | components["schemas"]["ServingTemperature"][]
         | null;
-      /** @description 要先選了其中任一個目錄客製選項才能選這個選項；只計算品項上有的選項，都不在品項上時不限制；整組取代 */
+      /** @description 要先選了其中任一個目錄客製選項才能選這個選項；只計算這個品項上有、未停售、沒被這個品項停用且符合所選溫度的選項，一個都沒有時這個選項在這個品項不可選；整組取代 */
       requiresModifierIds?: string[];
       /** @description 不能和這個選項一起選的目錄客製選項，雙向生效（對方不必再設定）；整組取代 */
       excludesModifierIds?: string[];
@@ -9666,7 +9666,7 @@ export interface components {
       servingTemperatures?:
         | components["schemas"]["ServingTemperature"][]
         | null;
-      /** @description 要先選了其中任一個目錄客製選項才能選這個選項；只計算品項上有的選項，都不在品項上時不限制；整組取代 */
+      /** @description 要先選了其中任一個目錄客製選項才能選這個選項；只計算這個品項上有、未停售、沒被這個品項停用且符合所選溫度的選項，一個都沒有時這個選項在這個品項不可選；整組取代 */
       requiresModifierIds?: string[];
       /** @description 不能和這個選項一起選的目錄客製選項，雙向生效（對方不必再設定）；整組取代 */
       excludesModifierIds?: string[];
@@ -11579,6 +11579,8 @@ export interface components {
       expiredQuantity: number;
       /** @description 每批產量（基準單位）；來源食譜沒有產量時為 null */
       yieldQuantity: number | null;
+      /** @description 今天剩餘需求的上限（基準單位）：這個半成品只被每日限量品項的食譜用到時，為各品項今日剩餘份數 × 每份用量的合計；有任何不限量的用途時為 null */
+      dailyLimitCap: number | null;
       suggestedBatches: number | null;
       reason: components["schemas"]["BatchSuggestionReason"] | null;
     };

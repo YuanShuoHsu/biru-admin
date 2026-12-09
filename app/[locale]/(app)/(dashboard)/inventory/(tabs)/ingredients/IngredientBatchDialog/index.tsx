@@ -121,6 +121,15 @@ const IngredientBatchDialog = ({
             yield: formatQuantity(suggestion.yieldQuantity),
           })
         : null;
+    const capped =
+      !reason &&
+      suggestion.dailyLimitCap !== null &&
+      suggestion.typicalUsage !== null &&
+      suggestion.dailyLimitCap < suggestion.typicalUsage - suggestion.usedToday
+        ? tInventory("ingredients.actions.makeBatch.suggestion.dailyLimitCap", {
+            cap: formatQuantity(suggestion.dailyLimitCap),
+          })
+        : null;
     const expired =
       !reason && suggestion.expiredQuantity > 0
         ? tInventory("ingredients.actions.makeBatch.suggestion.expired", {
@@ -139,6 +148,8 @@ const IngredientBatchDialog = ({
             })}
         {basis && <br />}
         {basis}
+        {capped && <br />}
+        {capped}
         {expired && <br />}
         {expired}
       </Alert>

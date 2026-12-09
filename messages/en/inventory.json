@@ -39,6 +39,7 @@
           "basis": "Based on: median usage on this weekday over the last 8 weeks {typical}, used today {used}, in stock {stock}, per batch {yield}",
           "batches": "{count, plural, =0 {Stock is enough; no more batches needed today} one {Suggested today: # batch} other {Suggested today: # batches}}",
           "closed": "The store is closed today; no batches needed",
+          "dailyLimitCap": "Today's daily-limited items only have {cap} of usage left, so the suggestion is capped at that",
           "expired": "{expired} of the stock is past its expiry date and not yet wasted, so it is not counted toward the suggestion",
           "insufficientData": "Collecting data: only {days} of the same weekdays in the last 8 weeks have records. A suggestion appears after 4",
           "yieldMissing": "The source recipe has no yield, so no batch count can be suggested"

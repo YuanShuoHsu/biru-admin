@@ -39,6 +39,7 @@
           "basis": "依据：近 8 周同星期用量中位数 {typical}，今天已用 {used}，目前库存 {stock}，每批 {yield}",
           "batches": "{count, plural, =0 {目前库存足够，今天不需要再制作} other {今日建议制作 # 批}}",
           "closed": "今天公休，不需要制作",
+          "dailyLimitCap": "今天限量品项只剩下 {cap} 的用量，建议量以此为上限",
           "expired": "目前库存中有 {expired} 已过期、尚未报废，不计入建议量",
           "insufficientData": "数据累积中：近 8 周同星期只有 {days} 天的记录，满 4 天后提供建议量",
           "yieldMissing": "来源食谱没有设置产量，无法建议制作量"
