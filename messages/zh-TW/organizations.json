@@ -251,6 +251,15 @@
         "title": "編輯位置"
       }
     },
+    "businessDay": {
+      "basis": {
+        "closingGap": "打烊空檔的中點",
+        "storeOrders": "本店在本週開始前 90 天平均訂單最少的整點",
+        "brandOrders": "全品牌在本週開始前 90 天平均訂單最少的整點",
+        "default": "預設的 04:00"
+      },
+      "value": "目前營業日 {date}，自 {startsAt} 開始（換日依據：{basis}）"
+    },
     "label": "位置"
   },
   "logo": "標誌",

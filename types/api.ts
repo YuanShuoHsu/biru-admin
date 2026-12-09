@@ -2743,6 +2743,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/business-day": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 查詢門市目前的營業日與換日點的依據 */
+    get: operations["OrganizationInventoryController_findBusinessDay"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/inventory/receipts/{receiptId}": {
     parameters: {
       query?: never;
@@ -11458,6 +11475,19 @@ export interface components {
       yieldQuantity: number | null;
       suggestedBatches: number | null;
       reason: components["schemas"]["BatchSuggestionReason"] | null;
+    };
+    /**
+     * @description 換日點的依據：打烊空檔的中點、門市或全品牌前 90 天訂單最少的整點，或預設的 04:00
+     * @enum {string}
+     */
+    BusinessDayBasis: "closingGap" | "storeOrders" | "brandOrders" | "default";
+    BusinessDayResponseDto: {
+      /** @description 目前的營業日（YYYY-MM-DD，台灣日期） */
+      date: string;
+      /** @description 換日點的依據：打烊空檔的中點、門市或全品牌前 90 天訂單最少的整點，或預設的 04:00 */
+      basis: components["schemas"]["BusinessDayBasis"];
+      /** Format: date-time */
+      startsAt: string;
     };
     /** @enum {string} */
     SupplierFilterField:
@@ -23467,6 +23497,34 @@ export interface operations {
       };
     };
   };
+  OrganizationInventoryController_findBusinessDay: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BusinessDayResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   OrganizationInventoryController_findInventoryReceipt: {
     parameters: {
       query?: never;
@@ -34862,6 +34920,9 @@ export const inventoryReceiptSortFieldValues: ReadonlyArray<
 export const batchSuggestionReasonValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["BatchSuggestionReason"]
 > = ["closed", "insufficientData", "yieldMissing"];
+export const businessDayBasisValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["BusinessDayBasis"]
+> = ["closingGap", "storeOrders", "brandOrders", "default"];
 export const supplierFilterFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["SupplierFilterField"]
 > = [

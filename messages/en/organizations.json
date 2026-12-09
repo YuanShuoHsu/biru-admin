@@ -251,6 +251,15 @@
         "title": "Edit location"
       }
     },
+    "businessDay": {
+      "basis": {
+        "closingGap": "midpoint of the closing gap",
+        "storeOrders": "hour with the fewest average orders at this store in the 90 days before this week",
+        "brandOrders": "hour with the fewest average orders across all stores in the 90 days before this week",
+        "default": "default 04:00"
+      },
+      "value": "Current business day {date}, started at {startsAt} (day boundary: {basis})"
+    },
     "label": "Location"
   },
   "logo": "Logo",

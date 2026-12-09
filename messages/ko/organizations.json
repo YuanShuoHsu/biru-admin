@@ -251,6 +251,15 @@
         "title": "위치 편집"
       }
     },
+    "businessDay": {
+      "basis": {
+        "closingGap": "영업 종료부터 개점까지의 중간 시각",
+        "storeOrders": "이번 주 시작 전 90일 동안 이 매장의 평균 주문이 가장 적은 정시",
+        "brandOrders": "이번 주 시작 전 90일 동안 전체 브랜드의 평균 주문이 가장 적은 정시",
+        "default": "기본값 04:00"
+      },
+      "value": "현재 영업일 {date}, {startsAt} 시작 (날짜 전환 기준: {basis})"
+    },
     "label": "위치"
   },
   "logo": "로고",

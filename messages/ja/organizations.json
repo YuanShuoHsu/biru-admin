@@ -251,6 +251,15 @@
         "title": "所在地を編集"
       }
     },
+    "businessDay": {
+      "basis": {
+        "closingGap": "閉店から開店までの中間時刻",
+        "storeOrders": "今週開始前 90 日間の当店で平均注文数が最も少ない時刻",
+        "brandOrders": "今週開始前 90 日間の全店舗で平均注文数が最も少ない時刻",
+        "default": "既定の 04:00"
+      },
+      "value": "現在の営業日 {date}、{startsAt} 開始（日付切り替えの基準：{basis}）"
+    },
     "label": "所在地"
   },
   "logo": "ロゴ",
