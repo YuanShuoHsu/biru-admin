@@ -177,6 +177,20 @@
     },
     "waitlist": {
       "label": "Waitlist entrance QR code"
+    },
+    "wifi": {
+      "description": "Printed below the QR code on dine-in table cards so dine-in guests can connect.",
+      "label": "Wi-Fi",
+      "notSet": "Not set. Table cards won't show Wi-Fi",
+      "password": {
+        "label": "Wi-Fi password"
+      },
+      "ssid": {
+        "helperText": "Leave blank to keep Wi-Fi off the table cards",
+        "label": "Wi-Fi name"
+      },
+      "success": "Wi-Fi updated",
+      "update": "Set up Wi-Fi"
     }
   },
   "invitations": {

@@ -530,5 +530,8 @@
   },
   "maintenancePerformedAt": {
     "maxDateTime": "현재 또는 이전의 완료 시간을 선택하세요."
+  },
+  "wifiSsid": {
+    "requiredWithPassword": "비밀번호를 입력한 경우 Wi-Fi 이름을 입력하세요."
   }
 }

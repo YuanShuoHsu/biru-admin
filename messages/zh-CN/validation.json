@@ -530,5 +530,8 @@
   },
   "maintenancePerformedAt": {
     "maxDateTime": "请选择现在或之前的完成时间。"
+  },
+  "wifiSsid": {
+    "requiredWithPassword": "填写了密码时，请输入 Wi-Fi 名称。"
   }
 }

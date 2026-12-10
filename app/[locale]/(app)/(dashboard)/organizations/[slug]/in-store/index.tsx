@@ -13,6 +13,7 @@ import {
 } from "./definitions";
 import RenameOrderTicketPrinterDialog from "./RenameOrderTicketPrinterDialog";
 import UpdateDineInTableCountDialog from "./UpdateDineInTableCountDialog";
+import UpdateWifiDialog from "./UpdateWifiDialog";
 
 import ErrorAlert from "@/components/ErrorAlert";
 import FormBox from "@/components/FormBox";
@@ -47,6 +48,7 @@ import type {
 import type {
   InvoicePrinterSetting,
   OrganizationResponse,
+  OrganizationWifi,
   Printer,
   PrinterCredentials,
 } from "@/types/organizations";
@@ -303,6 +305,78 @@ const WaitlistQrCodeCard = ({ organizationSlug }: WaitlistQrCodeCardProps) => {
             fileName={`waitlist-${organizationSlug}.png`}
             orderUrl={waitlistUrl}
           />
+        )}
+      </StyledCardContent>
+    </Card>
+  );
+};
+
+interface WifiCardProps {
+  organizationSlug: string;
+}
+
+const WifiCard = ({ organizationSlug }: WifiCardProps) => {
+  const { setDialog } = useDialogStore((state) => state);
+
+  const tCommon = useTranslations("common");
+  const tOrganizations = useTranslations("organizations");
+
+  const wifiUrl = `/api/organizations/${organizationSlug}/wifi`;
+
+  const { data, error, mutate } = useSWR<OrganizationWifi>(wifiUrl);
+
+  const handleUpdate = (wifi: OrganizationWifi) =>
+    setDialog({
+      content: (
+        <UpdateWifiDialog
+          onUpdated={(updated) => mutate(updated, { revalidate: false })}
+          wifi={wifi}
+          wifiUrl={wifiUrl}
+        />
+      ),
+      formId: "update-wifi-form",
+      open: true,
+      title: tOrganizations("inStore.wifi.update"),
+    });
+
+  return (
+    <Card variant="outlined">
+      <StyledCardContent>
+        <BoldTypography color="textSecondary" variant="subtitle2">
+          {tOrganizations("inStore.wifi.label")}
+        </BoldTypography>
+        <Typography variant="body2">
+          {tOrganizations("inStore.wifi.description")}
+        </Typography>
+        {!data && error && <ErrorAlert onRetry={() => mutate()} />}
+        {data && (
+          <>
+            {data.ssid ? (
+              <Stack>
+                <UrlTypography variant="body2">
+                  {tOrganizations("inStore.wifi.ssid.label")}
+                  {tCommon("colon")}
+                  {data.ssid}
+                </UrlTypography>
+                {data.password && (
+                  <UrlTypography variant="body2">
+                    {tOrganizations("inStore.wifi.password.label")}
+                    {tCommon("colon")}
+                    {data.password}
+                  </UrlTypography>
+                )}
+              </Stack>
+            ) : (
+              <Alert severity="info">
+                {tOrganizations("inStore.wifi.notSet")}
+              </Alert>
+            )}
+            <ActionsStack direction="row">
+              <Button onClick={() => handleUpdate(data)} variant="outlined">
+                {tOrganizations("inStore.wifi.update")}
+              </Button>
+            </ActionsStack>
+          </>
         )}
       </StyledCardContent>
     </Card>
@@ -945,6 +1019,7 @@ const OrganizationsSlugInStore = ({
         canUpdateTableCount={canUpdateTableCount}
         organization={organization}
       />
+      <WifiCard organizationSlug={organizationSlug} />
       <OrderModeQrCodeCard
         label={tOrganizations("inStore.counter.label")}
         mode={ORDER_MODE.Counter}

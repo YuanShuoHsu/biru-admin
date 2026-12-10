@@ -177,6 +177,20 @@
     },
     "waitlist": {
       "label": "順番待ち受付 QR コード"
+    },
+    "wifi": {
+      "description": "店内飲食の卓上カードの QR コードの下に印刷され、店内のお客様が接続できます。",
+      "label": "Wi-Fi",
+      "notSet": "未設定のため、卓上カードに Wi-Fi は印刷されません",
+      "password": {
+        "label": "Wi-Fi パスワード"
+      },
+      "ssid": {
+        "helperText": "空欄にすると卓上カードに Wi-Fi を印刷しません",
+        "label": "Wi-Fi 名"
+      },
+      "success": "Wi-Fi を更新しました",
+      "update": "Wi-Fi を設定"
     }
   },
   "invitations": {
