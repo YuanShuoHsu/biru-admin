@@ -924,6 +924,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/attendance/return-requests/export.csv": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 匯出全店提前復職申請 CSV */
+    get: operations["AttendanceParentalController_exportReturnRequests"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/attendance/me/return-requests": {
     parameters: {
       query?: never;
@@ -7210,6 +7227,7 @@ export interface components {
       | "attendanceAnnualLeaveNoticeExportTooLarge"
       | "attendanceLeaveBalanceExportTooLarge"
       | "attendanceLeaveCaseExportTooLarge"
+      | "attendanceParentalReturnExportTooLarge"
       | "attendanceShiftExportTooLarge"
       | "belowMinimumWorkingAge"
       | "belowStatutoryPaidPercent"
@@ -19791,6 +19809,43 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["AttendanceParentalReturnsResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AttendanceParentalController_exportReturnRequests: {
+    parameters: {
+      query?: {
+        filterOperator?: components["schemas"]["FilterOperator"];
+        /** @description 快速搜尋命中的列舉條件,格式為 field:value1,value2 */
+        quickFilterEnums?: string[];
+        sortDirection?: components["schemas"]["SortDirection"];
+        filterField?: components["schemas"]["AttendanceParentalReturnFilterField"];
+        sortBy?: components["schemas"]["AttendanceParentalReturnSortField"];
+        filterValue?: string;
+        quickFilterValue?: string;
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "text/csv": string;
         };
       };
       /** @description Internal server error */
@@ -34770,6 +34825,7 @@ export const attendanceErrorCodeValues: ReadonlyArray<
   "attendanceAnnualLeaveNoticeExportTooLarge",
   "attendanceLeaveBalanceExportTooLarge",
   "attendanceLeaveCaseExportTooLarge",
+  "attendanceParentalReturnExportTooLarge",
   "attendanceShiftExportTooLarge",
   "belowMinimumWorkingAge",
   "belowStatutoryPaidPercent",
