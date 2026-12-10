@@ -535,5 +535,15 @@
   },
   "equipmentNote": {
     "maxLength": "메모는 500자를 초과할 수 없습니다."
+  },
+  "equipmentTaskInterval": {
+    "required": "유지보수 주기를 하나 이상 설정하세요."
+  },
+  "equipmentTaskMenuItems": {
+    "required": "사용량 주기를 설정할 때는 집계 메뉴 품목을 하나 이상 선택하세요."
+  },
+  "equipmentTaskName": {
+    "maxLength": "유지보수 항목 이름은 50자를 초과할 수 없습니다.",
+    "required": "유지보수 항목 이름은 필수입니다."
   }
 }

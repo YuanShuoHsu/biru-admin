@@ -36,6 +36,44 @@
   "purchasedOn": {
     "label": "购入日期"
   },
+  "task": {
+    "actions": {
+      "cancelEdit": "取消编辑",
+      "create": {
+        "success": "已新增保养项目",
+        "title": "新增保养项目"
+      },
+      "delete": {
+        "success": "已删除“{name}”，30 天内可在“最近删除”恢复",
+        "title": "删除保养项目"
+      },
+      "save": "保存",
+      "update": {
+        "success": "已更新保养项目",
+        "title": "编辑保养项目"
+      }
+    },
+    "dueAt": "下次保养 {date}",
+    "everyDays": "每 {days} 天",
+    "everyServings": "每 {servings, number} 份（本轮已出 {since, number} 份）",
+    "intervalDays": "每几天保养一次",
+    "intervalServings": "每出餐几份保养一次",
+    "label": "保养项目",
+    "menuItemIds": {
+      "hint": "这些品项（含作为加购）出餐的份数会计入使用量周期",
+      "label": "计数品项",
+      "placeholder": "选择菜单品项",
+      "unlisted": "不在点餐菜单上的品项（已下架或停售）"
+    },
+    "menuItemsDeleted": "计数品项已全部删除，使用量周期不会触发",
+    "name": {
+      "label": "保养项目名称",
+      "placeholder": "例如：清洗冲煮头"
+    },
+    "overdue": "已到期",
+    "reselectMenuItems": "重新选择品项",
+    "title": "{name}的保养项目"
+  },
   "tasks": "保养项目数",
   "updatedAt": "更新时间"
 }
