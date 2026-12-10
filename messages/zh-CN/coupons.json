@@ -108,6 +108,7 @@
     "label": "最低消费金额",
     "placeholder": "请输入您的最低消费金额"
   },
+  "notOnOrderMenu": "{name}（不在点餐菜单上）",
   "organizationScope": {
     "all": "全部店家",
     "exclusive": "本店专属",

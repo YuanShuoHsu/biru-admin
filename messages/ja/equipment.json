@@ -36,6 +36,44 @@
   "purchasedOn": {
     "label": "購入日"
   },
+  "task": {
+    "actions": {
+      "cancelEdit": "編集をキャンセル",
+      "create": {
+        "success": "メンテナンス項目を追加しました",
+        "title": "メンテナンス項目を追加"
+      },
+      "delete": {
+        "success": "「{name}」を削除しました。30 日以内なら「最近削除した項目」から復元できます。",
+        "title": "メンテナンス項目を削除"
+      },
+      "save": "保存",
+      "update": {
+        "success": "メンテナンス項目を更新しました",
+        "title": "メンテナンス項目を編集"
+      }
+    },
+    "dueAt": "次回 {date}",
+    "everyDays": "{days} 日ごと",
+    "everyServings": "{servings, number} 杯ごと（今回の周期で {since, number} 杯）",
+    "intervalDays": "何日ごとにメンテナンスするか",
+    "intervalServings": "何杯提供ごとにメンテナンスするか",
+    "label": "メンテナンス項目",
+    "menuItemIds": {
+      "hint": "これらの商品（追加オプションとしての提供を含む）の提供数が使用量の周期に加算されます",
+      "label": "カウント対象の商品",
+      "placeholder": "メニュー商品を選択",
+      "unlisted": "注文メニューにない品目（販売終了または停止中）"
+    },
+    "menuItemsDeleted": "カウント対象の商品がすべて削除されたため、使用量の周期は発生しません",
+    "name": {
+      "label": "メンテナンス項目名",
+      "placeholder": "例：グループヘッドの洗浄"
+    },
+    "overdue": "期限到来",
+    "reselectMenuItems": "商品を選び直す",
+    "title": "{name}のメンテナンス項目"
+  },
   "tasks": "メンテナンス項目数",
   "updatedAt": "更新日時"
 }

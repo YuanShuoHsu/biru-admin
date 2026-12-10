@@ -450,11 +450,21 @@
         "title": "编辑供应商"
       }
     },
+    "email": {
+      "helperText": "发送采购单时寄到这个邮箱；未填时发送只标记为已下单。",
+      "label": "电子邮件",
+      "placeholder": "请输入您的电子邮件"
+    },
     "ingredients": {
       "label": "食材",
       "placeholder": "请选择您的食材"
     },
     "label": "供应商",
+    "leadDays": {
+      "helperText": "订货到送达需要的天数，用于估算采购单的建议数量；未填视为 1 天。",
+      "label": "到货天数",
+      "placeholder": "请输入您的到货天数"
+    },
     "name": {
       "label": "供应商名称",
       "placeholder": "请输入您的供应商名称"

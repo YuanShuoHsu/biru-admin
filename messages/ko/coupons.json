@@ -108,6 +108,7 @@
     "label": "최소 주문 금액",
     "placeholder": "최소 주문 금액을 입력해 주세요"
   },
+  "notOnOrderMenu": "{name} (주문 메뉴에 없음)",
   "organizationScope": {
     "all": "전체 매장",
     "exclusive": "자기 매장 전용",

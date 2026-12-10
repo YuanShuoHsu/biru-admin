@@ -2,7 +2,10 @@ import { cache } from "react";
 
 import { fetcher } from "./fetcher";
 
-import type { EquipmentListResponse } from "@/types/equipment";
+import type {
+  EquipmentListResponse,
+  EquipmentMaintenanceTask,
+} from "@/types/equipment";
 
 import { type GridQuery, getGridSearchParams } from "@/utils/dataGrid";
 
@@ -23,3 +26,9 @@ export const getEquipment = cache(
     };
   },
 );
+
+export const hasNoCountedMenuItems = ({
+  intervalServings,
+  menuItemIds,
+}: EquipmentMaintenanceTask) =>
+  intervalServings !== null && menuItemIds.length === 0;

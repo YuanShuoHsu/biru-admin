@@ -535,5 +535,15 @@
   },
   "equipmentNote": {
     "maxLength": "Note cannot exceed 500 characters."
+  },
+  "equipmentTaskInterval": {
+    "required": "Set at least one maintenance interval."
+  },
+  "equipmentTaskMenuItems": {
+    "required": "Select at least one counted menu item when setting a usage interval."
+  },
+  "equipmentTaskName": {
+    "maxLength": "Task name cannot exceed 50 characters.",
+    "required": "Task name is required."
   }
 }

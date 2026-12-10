@@ -70,6 +70,23 @@ const issueTriggerOptions: CouponFormValues["issueTrigger"][] = [
   ...couponIssueTriggerValues,
 ];
 
+const withUnlistedOptions = (
+  options: { id: string; name: string }[],
+  selectedIds: string[],
+  savedIds: string[] | null | undefined,
+  savedNames: string[] | null | undefined,
+  toUnlistedName: (name: string) => string,
+) => [
+  ...options.map(({ id, name }) => ({ id, name })),
+  ...selectedIds
+    .filter((id) => !options.some((option) => option.id === id))
+    .map((id) => {
+      const name = savedNames?.[savedIds?.indexOf(id) ?? -1] ?? id;
+
+      return { id, name: toUnlistedName(name) };
+    }),
+];
+
 interface CouponDialogProps {
   coupon: Coupon | null;
   mutate: () => void;
@@ -176,6 +193,7 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
   const {
     data: menu = null,
     error: menuError,
+    isLoading: menuLoading,
     mutate: mutateMenu,
   } = useSWR<OrderMenu | null>(
     itemOrganizationId
@@ -183,8 +201,22 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
       : null,
   );
 
-  const sectionOptions = menu?.sections || [];
-  const itemOptions = sectionOptions.flatMap(({ menuItems }) => menuItems);
+  const toUnlistedName = (name: string) =>
+    menuLoading || menuError ? name : tCoupons("notOnOrderMenu", { name });
+  const sectionOptions = withUnlistedOptions(
+    menu?.sections || [],
+    menuSectionIds,
+    coupon?.menuSectionIds,
+    coupon?.menuSectionNames,
+    toUnlistedName,
+  );
+  const itemOptions = withUnlistedOptions(
+    (menu?.sections || []).flatMap(({ menuItems }) => menuItems),
+    menuItemIds,
+    coupon?.menuItemIds,
+    coupon?.menuItemNames,
+    toUnlistedName,
+  );
   const currencies = new Set(
     (applicableOrganizationIds.length
       ? organizations.filter(({ id }) => applicableOrganizationIds.includes(id))
@@ -373,6 +405,7 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
           {menuError && <ErrorAlert onRetry={() => mutateMenu()} />}
           <Autocomplete
             fullWidth
+            getOptionKey={({ id }) => id}
             getOptionLabel={({ name }) => name}
             isOptionEqualToValue={(option, value) => option.id === value.id}
             multiple
@@ -383,6 +416,7 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
                 { shouldValidate: isSubmitted },
               )
             }
+            loading={menuLoading}
             options={sectionOptions}
             renderInput={(params) => (
               <TextField
@@ -399,6 +433,7 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
           />
           <Autocomplete
             fullWidth
+            getOptionKey={({ id }) => id}
             getOptionLabel={({ name }) => name}
             isOptionEqualToValue={(option, value) => option.id === value.id}
             multiple
@@ -409,6 +444,7 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
                 { shouldValidate: isSubmitted },
               )
             }
+            loading={menuLoading}
             options={itemOptions}
             renderInput={(params) => (
               <TextField

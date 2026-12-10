@@ -77,6 +77,32 @@
     "wasted": "廃棄",
     "wastedCost": "廃棄コスト"
   },
+  "invoices": {
+    "amount": "金額",
+    "anomalies": "{count, plural, =0 {要確認の注文はありません} other {要確認の注文 # 件}}",
+    "anomaly": {
+      "countedAt": "計上日時",
+      "error": "エラー",
+      "invoiceStatus": "インボイス状態",
+      "kind": "問題",
+      "orderNumber": "注文番号",
+      "total": "合計"
+    },
+    "count": "{count, plural, other {# 件}}",
+    "kind": {
+      "notIssued": "インボイス未発行",
+      "refundInvoiceFailed": "返金のインボイス処理未完了"
+    },
+    "note": "純額は発行から無効と返品値引を差し引いたものです。非事業者向けインボイスの税額は期間合計から算出するため、純額の税額は 3 つの税額の差と 1 円ずれることがあります。CSV には期間内に発行したすべてのインボイス（無効を含む）と返品値引伝票が含まれます。",
+    "period": "インボイス期間",
+    "summary": {
+      "allowances": "返品値引",
+      "issued": "発行",
+      "net": "純額",
+      "voided": "無効"
+    },
+    "tax": "税額"
+  },
   "label": "レポート",
   "menuEngineering": {
     "category": {
@@ -191,6 +217,7 @@
   "tabs": {
     "breakEven": "損益分岐",
     "inventory": "在庫",
+    "invoices": "インボイス",
     "menuEngineering": "品目別収益",
     "personnel": "人件費",
     "sales": "売上"
