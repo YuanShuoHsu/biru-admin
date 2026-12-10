@@ -68,7 +68,7 @@ interface TermsContent {
 const termsByLocale: Record<Locale, TermsContent> = {
   [LocaleEnum.ZhTW]: {
     title: "Biru Coffee 會員服務條款",
-    lastUpdated: "最近更新：2024/09/01",
+    lastUpdated: "最近更新：2026/12/11",
     intro:
       "本條款（「本條款」）適用於您使用 Biru Coffee 的網站、行動裝置介面與相關服務（合稱「本服務」）。當您建立帳號、登入、下單或以其他方式使用本服務，即表示您已閱讀、理解並同意受本條款拘束。",
     tocTitle: "本頁目錄",
@@ -97,7 +97,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
         id: "orders-payments",
         heading: "3. 訂單、付款與退款",
         paragraphs: [
-          "本服務可能提供外帶、自取、內用或其他訂購方式，實際可用功能依門市與系統顯示為準。",
+          "本服務可能提供現場外帶、線上自取、內用或其他訂購方式，實際可用功能依門市與系統顯示為準。",
           "您下單後我們可能透過系統或門市確認；如遇商品售罄、設備異常、疑似不實或風險交易等情形，我們得取消或拒絕接受訂單。",
           "價格、品項、加價選項、稅費與服務費（若適用）以結帳頁面顯示為準；我們可能不定期調整。",
           "付款可能由第三方金流處理。您同意遵守該第三方之條款與規範；我們不保存或處理您的完整卡號等敏感支付資訊。",
@@ -169,7 +169,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
   },
   [LocaleEnum.ZhCN]: {
     title: "Biru Coffee 会员服务条款",
-    lastUpdated: "最近更新：2024/09/01",
+    lastUpdated: "最近更新：2026/12/11",
     intro:
       "本条款（“本条款”）适用于您使用 Biru Coffee 的网站、移动端界面与相关服务（合称“本服务”）。当您注册账号、登录、下单或以其他方式使用本服务，即表示您已阅读、理解并同意受本条款约束。",
     tocTitle: "本页目录",
@@ -198,7 +198,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
         id: "orders-payments",
         heading: "3. 订单、支付与退款",
         paragraphs: [
-          "本服务可能提供外带、自取、堂食或其他订购方式，实际可用功能以门店与系统展示为准。",
+          "本服务可能提供现场外带、线上自取、堂食或其他订购方式，实际可用功能以门店与系统展示为准。",
           "您下单后我们可能通过系统或门店确认；如遇售罄、设备异常、疑似风险交易等情况，我们可取消或拒绝接受订单。",
           "价格、品项、加价选项、税费与服务费（如适用）以结算页显示为准；我们可能不定期调整。",
           "支付可能由第三方支付机构处理。您同意遵守该第三方的条款与规范；我们不保存或处理您的完整卡号等敏感支付信息。",
@@ -270,7 +270,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
   },
   [LocaleEnum.En]: {
     title: "Biru Coffee Terms of Service",
-    lastUpdated: "Last updated: 2024/09/01",
+    lastUpdated: "Last updated: 2026/12/11",
     intro:
       "These Terms of Service (“Terms”) govern your use of Biru Coffee’s website, mobile interfaces, and related services (collectively, the “Service”). By creating an account, signing in, placing an order, or otherwise using the Service, you agree to be bound by these Terms.",
     tocTitle: "On this page",
@@ -299,7 +299,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
         id: "orders-payments",
         heading: "3. Orders, payments, and refunds",
         paragraphs: [
-          "The Service may support pickup, dine-in, or other ordering modes depending on store availability and what is displayed in the checkout flow.",
+          "The Service may support in-store takeout, online pickup, dine-in, or other ordering modes depending on store availability and what is displayed in the checkout flow.",
           "We may confirm orders through the Service or at the store. We may cancel or decline an order due to out-of-stock items, technical issues, or suspected risk/fraud.",
           "Prices, items, options, taxes, and service fees (if any) are shown at checkout and may change from time to time.",
           "Payments may be processed by third-party payment providers. You agree to their terms, and we do not store or process full card numbers or similar sensitive payment data.",
@@ -372,7 +372,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
   },
   [LocaleEnum.Ja]: {
     title: "Biru Coffee 利用規約",
-    lastUpdated: "最終更新日：2024/09/01",
+    lastUpdated: "最終更新日：2026/12/11",
     intro:
       "本利用規約（「本規約」）は、Biru Coffee のウェブサイト、モバイル画面および関連サービス（総称して「本サービス」）の利用に適用されます。アカウント作成、ログイン、注文、その他本サービスを利用することで、本規約に同意したものとみなされます。",
     tocTitle: "目次",
@@ -401,7 +401,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
         id: "orders-payments",
         heading: "3. 注文・決済・返金",
         paragraphs: [
-          "本サービスは、店舗状況や画面表示に応じて、テイクアウト、オンライン受取、店内利用等の注文形態を提供する場合があります。",
+          "本サービスは、店舗状況や画面表示に応じて、店頭お持ち帰り、オンライン受取、店内利用等の注文形態を提供する場合があります。",
           "在庫切れ、システム不具合、リスク取引の疑い等がある場合、当社は注文を取消し、または受領を拒否することがあります。",
           "価格、商品、オプション、税金および手数料（該当する場合）は決済画面の表示が優先され、予告なく変更されることがあります。",
           "決済は第三者決済事業者により処理される場合があります。お客様は当該事業者の規約に同意し、当社はカード番号等の機微情報を保存・処理しません。",
@@ -474,7 +474,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
   },
   [LocaleEnum.Ko]: {
     title: "Biru Coffee 서비스 이용약관",
-    lastUpdated: "최종 업데이트: 2024/09/01",
+    lastUpdated: "최종 업데이트: 2026/12/11",
     intro:
       "본 이용약관(“본 약관”)은 Biru Coffee 웹사이트, 모바일 인터페이스 및 관련 서비스(총칭 “본 서비스”) 이용에 적용됩니다. 계정 생성, 로그인, 주문 또는 기타 방식으로 본 서비스를 이용하는 경우 본 약관에 동의한 것으로 간주됩니다.",
     tocTitle: "목차",
@@ -503,7 +503,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
         id: "orders-payments",
         heading: "3. 주문·결제·환불",
         paragraphs: [
-          "본 서비스는 매장 및 결제 화면 표시 기준으로 픽업, 매장 이용 등 다양한 주문 방식을 제공할 수 있습니다.",
+          "본 서비스는 매장 및 결제 화면 표시 기준으로 매장 포장, 온라인 픽업, 매장 식사 등 다양한 주문 방식을 제공할 수 있습니다.",
           "품절, 시스템 문제, 위험 거래 의심 등 사유가 있는 경우 당사는 주문을 취소하거나 수락을 거부할 수 있습니다.",
           "가격, 상품, 옵션, 세금 및 수수료(해당 시)는 결제 화면 표시를 기준으로 하며, 수시로 변경될 수 있습니다.",
           "결제는 제3자 결제사가 처리할 수 있습니다. 이용자는 해당 결제사의 약관을 준수하며, 당사는 카드번호 등 민감 결제정보를 저장·처리하지 않습니다.",

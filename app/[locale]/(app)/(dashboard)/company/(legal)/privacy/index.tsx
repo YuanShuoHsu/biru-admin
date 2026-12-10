@@ -68,7 +68,7 @@ interface PrivacyContent {
 const privacyByLocale: Record<Locale, PrivacyContent> = {
   [LocaleEnum.ZhTW]: {
     title: "Biru Coffee 隱私權政策",
-    lastUpdated: "最近更新：2026/10/11",
+    lastUpdated: "最近更新：2026/12/11",
     intro:
       "我們重視您的個人資料保護。本政策說明我們如何蒐集、使用、保護及分享您的資料，適用於您使用 Biru Coffee 的線上服務與相關功能。",
     tocTitle: "本頁目錄",
@@ -122,6 +122,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "自行刪除帳號：帳號與個人資料會立即刪除，無法還原。",
           "由我們移除的帳號或其他資料：保留 30 天以便誤刪時復原，期滿後永久刪除。",
           "候位資料：候位結束 30 天後刪除姓名、電話與 Email，僅保留不含個人資料的統計。",
+          "訪客訂單（未登入會員時下的訂單）：訂單結束，且自最後一次異動起滿 30 天後，姓名只保留第一個字，並刪除電話、Email、備註，以及訂單回饋的留言與門市回覆；已付款訂單的發票尚待開立，或發票開立中、仍可作廢時，延到發票開立完成且可作廢期間結束後處理。訂單與發票（含發票上的買受人資料與收取發票的 Email）依法定期間保存。",
           "交易紀錄：訂單、發票等依法須保存的紀錄，會依法定期間保存，帳號刪除後亦同。",
           "備份：系統備份最長保存 30 天，期滿後自動清除；已刪除的資料最遲會在刪除後 30 天內從備份中消失。",
         ],
@@ -165,7 +166,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
   },
   [LocaleEnum.ZhCN]: {
     title: "Biru Coffee 隐私政策",
-    lastUpdated: "最近更新：2026/10/11",
+    lastUpdated: "最近更新：2026/12/11",
     intro:
       "我们重视您的个人信息保护。本政策说明我们如何收集、使用、保护和分享您的信息，适用于您使用 Biru Coffee 的在线服务与相关功能。",
     tocTitle: "本页目录",
@@ -219,6 +220,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "自行删除账号：账号与个人信息会立即删除，无法恢复。",
           "由我们移除的账号或其他数据：保留 30 天以便误删时恢复，期满后永久删除。",
           "候位数据：候位结束 30 天后删除姓名、电话与邮箱，仅保留不含个人信息的统计。",
+          "访客订单（未登录会员时下的订单）：订单结束，且自最后一次变动起满 30 天后，姓名仅保留第一个字，并删除电话、邮箱、备注，以及订单反馈的留言与门店回复；已付款订单的发票尚待开立，或发票开立中、仍可作废时，延到发票开立完成且可作废期间结束后处理。订单与发票（含发票上的买受人信息与接收发票的邮箱）按法定期限保存。",
           "交易记录：订单、发票等依法须保存的记录，会按法定期限保存，账号删除后亦同。",
           "备份：系统备份最长保存 30 天，期满后自动清除；已删除的数据最迟会在删除后 30 天内从备份中消失。",
         ],
@@ -262,7 +264,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
   },
   [LocaleEnum.En]: {
     title: "Biru Coffee Privacy Policy",
-    lastUpdated: "Last updated: 2026/10/11",
+    lastUpdated: "Last updated: 2026/12/11",
     intro:
       "We value your privacy. This policy explains how we collect, use, protect, and share your information when you use Biru Coffee’s online services and related features.",
     tocTitle: "On this page",
@@ -316,6 +318,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "Deleting your own account: your account and personal data are deleted immediately and can't be restored.",
           "Accounts or other data removed by us: kept for 30 days so mistakes can be undone, then permanently deleted.",
           "Waitlist data: names, phone numbers, and emails are deleted 30 days after the waitlist ends; only statistics without personal data are kept.",
+          "Guest orders (placed without signing in): once 30 days have passed since the order ended and was last updated, only the first character of the name is kept, and the phone number, email, notes, and any feedback comment and store reply are deleted. If a paid order's invoice is still pending, or the invoice is being issued or can still be voided, this happens after the invoice is issued and the voiding period ends. Orders and invoices (including the buyer details on the invoice and the email the invoice was sent to) are retained for the statutory period.",
           "Transaction records: orders, invoices, and other records we're required by law to keep are retained for the statutory period, even after an account is deleted.",
           "Backups: system backups are kept for at most 30 days and then removed automatically, so deleted data disappears from backups within 30 days of deletion.",
         ],
@@ -359,7 +362,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
   },
   [LocaleEnum.Ja]: {
     title: "Biru Coffee プライバシーポリシー",
-    lastUpdated: "最終更新日：2026/10/11",
+    lastUpdated: "最終更新日：2026/12/11",
     intro:
       "当社はお客様のプライバシーを重視しています。本ポリシーは、Biru Coffee のオンラインサービス利用時における情報の収集、利用、保護、共有について説明します。",
     tocTitle: "目次",
@@ -413,6 +416,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "ご自身でアカウントを削除した場合：アカウントと個人データは直ちに削除され、復元できません。",
           "当社が削除したアカウントやその他のデータ：誤削除に備えて 30 日間保管し、その後完全に削除します。",
           "順番待ちデータ：順番待ち終了から 30 日後に氏名、電話番号、メールアドレスを削除し、個人データを含まない統計のみを保持します。",
+          "ゲスト注文（会員ログインせずに行った注文）：注文終了後、最後の更新から 30 日が経過すると、氏名は最初の 1 文字のみを残し、電話番号、メールアドレス、備考、注文へのコメントと店舗からの返信を削除します。支払済み注文の請求書が発行待ちの場合、または請求書が発行中もしくは取消可能な期間中は、請求書の発行が完了し取消可能な期間が終了した後に処理します。注文と請求書（請求書上の購入者情報と送付先メールアドレスを含む）は法定期間保管します。",
           "取引記録：注文や請求書など法律で保存が義務付けられた記録は、アカウント削除後も法定期間保管します。",
           "バックアップ：システムバックアップの保管期間は最長 30 日で、期限後に自動で削除されます。削除したデータは、遅くとも削除から 30 日以内にバックアップからも消去されます。",
         ],
@@ -456,7 +460,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
   },
   [LocaleEnum.Ko]: {
     title: "Biru Coffee 개인정보 처리방침",
-    lastUpdated: "최종 업데이트: 2026/10/11",
+    lastUpdated: "최종 업데이트: 2026/12/11",
     intro:
       "당사는 고객의 개인정보 보호를 중시합니다. 본 방침은 Biru Coffee 온라인 서비스를 이용할 때 정보의 수집, 이용, 보호, 공유 방법을 설명합니다.",
     tocTitle: "목차",
@@ -510,6 +514,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "직접 계정을 삭제한 경우: 계정과 개인 데이터가 즉시 삭제되며 복원할 수 없습니다.",
           "당사가 삭제한 계정 또는 기타 데이터: 실수로 삭제된 경우를 대비해 30일간 보관한 후 영구 삭제합니다.",
           "대기 데이터: 대기 종료 30일 후 이름, 전화번호, 이메일을 삭제하고 개인 데이터가 없는 통계만 보관합니다.",
+          "비회원 주문(로그인하지 않고 한 주문): 주문이 종료되고 마지막 변경 후 30일이 지나면 이름은 첫 글자만 남기고 전화번호, 이메일, 메모, 주문 의견에 남긴 댓글과 매장 답글을 삭제합니다. 결제된 주문의 영수증이 발행 대기 중이거나, 영수증이 발행 중 또는 아직 취소할 수 있는 기간이면 영수증 발행이 완료되고 취소 가능 기간이 끝난 후 처리합니다. 주문과 영수증(영수증의 구매자 정보와 영수증을 받은 이메일 포함)은 법정 기간 동안 보관합니다.",
           "거래 기록: 주문, 영수증 등 법적으로 보관해야 하는 기록은 계정 삭제 후에도 법정 기간 동안 보관합니다.",
           "백업: 시스템 백업은 최대 30일간 보관된 후 자동으로 삭제되며, 삭제된 데이터는 늦어도 삭제 후 30일 이내에 백업에서도 사라집니다.",
         ],
