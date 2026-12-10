@@ -21,7 +21,7 @@ import { useFormatMoney } from "@/hooks/useFormatMoney";
 import { apiClient } from "@/lib/api-client";
 
 import { ContentCut } from "@mui/icons-material";
-import { Button, Chip, DialogContentText, Stack } from "@mui/material";
+import { Button, Chip, DialogContentText, Link, Stack } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import type { GridColDef, GridRenderCellParams } from "@mui/x-data-grid";
 
@@ -31,6 +31,7 @@ import type { Ingredient, IngredientLot } from "@/types/inventory";
 
 import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
+import { getHref } from "@/utils/href";
 import { formatUnitPriceOf } from "@/utils/ingredients";
 import { localize } from "@/utils/locale";
 
@@ -55,6 +56,7 @@ interface IngredientLotsProps {
   ingredient?: Ingredient;
   loading?: boolean;
   lots?: IngredientLot[];
+  organizationSlug?: string;
 }
 
 const IngredientLots = ({
@@ -63,6 +65,7 @@ const IngredientLots = ({
   ingredient,
   loading = false,
   lots: initialLots = [],
+  organizationSlug,
 }: IngredientLotsProps) => {
   const { setDialog } = useDialogStore((state) => state);
 
@@ -172,6 +175,19 @@ const IngredientLots = ({
       {
         field: "source",
         headerName: tInventory("lots.source.label"),
+        renderCell: ({
+          formattedValue,
+          row: { receiptId },
+        }: GridRenderCellParams<IngredientLot>) =>
+          receiptId ? (
+            <Link
+              href={getHref(`/inventory/receipts/${receiptId}`, {
+                organization: organizationSlug,
+              })}
+            >
+              {formattedValue}
+            </Link>
+          ) : undefined,
         valueGetter: (_value: unknown, row: IngredientLot) =>
           tInventory(
             row.receiptId
@@ -231,6 +247,7 @@ const IngredientLots = ({
       format,
       formatMoney,
       ingredient,
+      organizationSlug,
       tCommon,
       tInventory,
       today,

@@ -90,6 +90,7 @@ const IngredientTransactionsContent = async ({
     <IngredientTransactions
       {...props}
       key={organizationSlug}
+      organizationSlug={organizationSlug}
       rowCount={rowCount}
       rows={rows}
     />

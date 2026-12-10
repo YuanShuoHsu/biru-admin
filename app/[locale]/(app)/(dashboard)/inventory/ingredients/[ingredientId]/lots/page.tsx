@@ -38,6 +38,7 @@ interface IngredientLotsContentProps {
   canViewPurchasing: boolean;
   ingredient: Ingredient;
   lots: Promise<FetchResult<IngredientLot[]>>;
+  organizationSlug: string;
 }
 
 const IngredientLotsContent = async ({
@@ -92,6 +93,7 @@ const IngredientLotsPage = async ({
         canViewPurchasing={canViewPurchasing}
         ingredient={ingredient}
         lots={lots}
+        organizationSlug={organization.slug}
       />
     </Suspense>
   );
