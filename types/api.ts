@@ -12563,11 +12563,6 @@ export interface components {
       participantNickname?: string | null;
       /**
        * Format: date-time
-       * @description 廚房標記這個品項做好的時間；未完成為 null
-       */
-      preparedAt?: string | null;
-      /**
-       * Format: date-time
        * @description 店員收到這杯自備杯的時間；未收或不是自備杯為 null
        */
       cupReceivedAt?: string | null;
@@ -12809,11 +12804,6 @@ export interface components {
       participantAvatar?: components["schemas"]["SharedCartAvatar"] | null;
       /** @description 從共享點餐單送單時，點這個品項的參與者送單當下顯示的暱稱 */
       participantNickname?: string | null;
-      /**
-       * Format: date-time
-       * @description 廚房標記這個品項做好的時間；未完成為 null
-       */
-      preparedAt?: string | null;
       /**
        * Format: date-time
        * @description 店員收到這杯自備杯的時間；未收或不是自備杯為 null
