@@ -19,6 +19,7 @@ import { DEFAULT_PAGE_SIZE, getPageSizeOptions } from "@/constants/pagination";
 
 import { attendanceReviewCountsKey } from "@/hooks/useAttendanceReviewCounts";
 import { useCancelShift } from "@/hooks/useCancelShift";
+import { useCsvDownload } from "@/hooks/useCsvDownload";
 import { useDataGridQueryState } from "@/hooks/useDataGridQueryState";
 import {
   useDateFilterOperators,
@@ -57,7 +58,11 @@ import {
   formatClockedShift,
   formatScheduledShift,
 } from "@/utils/attendance";
-import { getDataGridSearchParams, getSelectedRows } from "@/utils/dataGrid";
+import {
+  getDataGridFilterSortParams,
+  getDataGridSearchParams,
+  getSelectedRows,
+} from "@/utils/dataGrid";
 import { getAttendanceDayKindEnumOptions } from "@/utils/enumOptions";
 import { fetcher } from "@/utils/fetcher";
 
@@ -181,6 +186,8 @@ const Shifts = ({
   );
 
   const base = attendancePath(organizationSlug, "org", "shifts");
+
+  const { download, downloading } = useCsvDownload();
 
   const {
     data: { data: rows, total: rowCount } = {
@@ -619,6 +626,15 @@ const Shifts = ({
           ...DATA_GRID_PROPS.slotProps,
           toolbar: {
             exportDateField: "startsAt",
+            exportingCsv: downloading,
+            onExportCsv:
+              organization && !shiftFilter
+                ? (fileName) =>
+                    download(
+                      `${base}/export.csv?${getDataGridFilterSortParams(filterModel, sortModel, enumOptions)}`,
+                      fileName,
+                    )
+                : undefined,
           },
         }}
       />
