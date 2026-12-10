@@ -1,11 +1,31 @@
 import { useTranslations } from "next-intl";
 import * as z from "zod";
 
+import { SUPPLIER_LEAD_DAYS_MAX } from "@/constants/inventory";
+
 export const useSupplierFormSchema = () => {
   const tValidation = useTranslations("validation");
 
   return z.object({
+    email: z
+      .string()
+      .trim()
+      .refine((value) => !value || z.email().safeParse(value).success, {
+        error: tValidation("email.invalid"),
+      })
+      .optional(),
     ingredientIds: z.array(z.string()),
+    leadDays: z
+      .string()
+      .refine((value) => !value || Number.isInteger(Number(value)), {
+        error: tValidation("number.integer"),
+      })
+      .refine((value) => !value || Number(value) >= 0, {
+        error: tValidation("number.min", { min: 0 }),
+      })
+      .refine((value) => !value || Number(value) <= SUPPLIER_LEAD_DAYS_MAX, {
+        error: tValidation("number.max", { max: SUPPLIER_LEAD_DAYS_MAX }),
+      }),
     name: z
       .string()
       .trim()

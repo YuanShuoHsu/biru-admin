@@ -450,11 +450,21 @@
         "title": "編輯供應商"
       }
     },
+    "email": {
+      "helperText": "送出採購單時寄到這個信箱；未填時送出只標記為已下單。",
+      "label": "電子郵件",
+      "placeholder": "請輸入您的電子郵件"
+    },
     "ingredients": {
       "label": "食材",
       "placeholder": "請選擇您的食材"
     },
     "label": "供應商",
+    "leadDays": {
+      "helperText": "叫貨到送達需要的天數，用來估算採購單的建議數量；未填視為 1 天。",
+      "label": "到貨天數",
+      "placeholder": "請輸入到貨天數"
+    },
     "name": {
       "label": "供應商名稱",
       "placeholder": "請輸入您的供應商名稱"
