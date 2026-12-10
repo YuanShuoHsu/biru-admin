@@ -13,6 +13,7 @@
       "90d": "최근 3개월",
       "365d": "최근 1년"
     },
+    "periodAdded": "{period} +{count, number}",
     "revenue": "매출",
     "discount": "할인 금액"
   },

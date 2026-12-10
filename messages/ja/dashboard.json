@@ -13,6 +13,7 @@
       "90d": "過去3ヶ月",
       "365d": "過去1年間"
     },
+    "periodAdded": "{period} +{count, number}",
     "revenue": "売上",
     "discount": "割引額"
   },

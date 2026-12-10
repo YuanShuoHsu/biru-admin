@@ -132,7 +132,14 @@ const Overview = ({
                 chartHeight={50}
                 href={href}
                 loading={loading}
-                period={periodLabel}
+                period={
+                  loading
+                    ? periodLabel
+                    : tDashboard("stats.periodAdded", {
+                        count: sumOf(trend.data),
+                        period: periodLabel ?? "",
+                      })
+                }
                 title={label}
                 value={
                   <>
