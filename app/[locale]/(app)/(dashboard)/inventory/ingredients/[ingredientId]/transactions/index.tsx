@@ -22,7 +22,7 @@ import {
 } from "@/hooks/useFilterOperators";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 
-import { Chip } from "@mui/material";
+import { Chip, Link } from "@mui/material";
 import type { GridColDef, GridRenderCellParams } from "@mui/x-data-grid";
 import { useGridApiRef } from "@mui/x-data-grid";
 
@@ -41,6 +41,7 @@ import {
 } from "@/utils/dataGrid";
 import { getInventoryTransactionEnumOptions } from "@/utils/enumOptions";
 import { fetcher } from "@/utils/fetcher";
+import { getHref } from "@/utils/href";
 import { formatStockDelta, formatUnitPriceOf } from "@/utils/ingredients";
 
 interface IngredientTransactionsProps {
@@ -50,6 +51,7 @@ interface IngredientTransactionsProps {
   filterValue?: string;
   ingredient?: Ingredient;
   loading?: boolean;
+  organizationSlug?: string;
   page?: number;
   pageSize?: number;
   quickFilterValue?: string;
@@ -66,6 +68,7 @@ const IngredientTransactions = ({
   filterValue,
   ingredient,
   loading = false,
+  organizationSlug,
   page = 1,
   pageSize = DEFAULT_PAGE_SIZE,
   quickFilterValue,
@@ -172,6 +175,19 @@ const IngredientTransactions = ({
         field: "reason",
         filterOperators: enumFilterOperators,
         headerName: tInventory("transactions.reason.label"),
+        renderCell: ({
+          formattedValue,
+          row: { receiptId },
+        }: GridRenderCellParams<InventoryTransaction>) =>
+          receiptId ? (
+            <Link
+              href={getHref(`/inventory/receipts/${receiptId}`, {
+                organization: organizationSlug,
+              })}
+            >
+              {formattedValue}
+            </Link>
+          ) : undefined,
         type: "singleSelect",
         valueOptions: enumOptions.reason,
       },
@@ -249,6 +265,7 @@ const IngredientTransactions = ({
     formatMoney,
     ingredient,
     numberFilterOperators,
+    organizationSlug,
     stringFilterOperators,
     tCommon,
     tInventory,
