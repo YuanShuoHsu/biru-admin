@@ -5155,7 +5155,10 @@ export interface paths {
     };
     /** 候位設定 */
     get: operations["WaitlistController_settings"];
-    /** 更新候位設定 */
+    /**
+     * 已停用：候位設定改為全品牌規則，送出的值會被忽略，回傳目前的設定
+     * @deprecated
+     */
     put: operations["WaitlistController_updateSettings"];
     post?: never;
     delete?: never;
@@ -14895,11 +14898,20 @@ export interface components {
     };
     UpdateWaitlistSettingsDto: {
       /**
-       * @description 打烊前幾分鐘停止顧客自助取號
+       * @deprecated
+       * @description 已停用，送出的值會被忽略
        * @example 60
        */
       cutoffMinutes: number;
+      /**
+       * @deprecated
+       * @description 已停用，送出的值會被忽略
+       */
       enabled: boolean;
+      /**
+       * @deprecated
+       * @description 已停用，送出的值會被忽略
+       */
       groups: components["schemas"]["UpdateWaitlistGroupDto"][];
       /**
        * @deprecated
@@ -15032,9 +15044,12 @@ export interface components {
        * @example TWD
        */
       currency: string;
-      pickupLeadMinutes: number;
-      pickupMaxAdvanceDays: number;
-      pickupCutoffMinutes: number;
+      /** @description 自取最短準備時間（分鐘），全品牌統一，不能由門市設定 */
+      readonly pickupLeadMinutes: number;
+      /** @description 自取最多可提前預約的天數，全品牌統一，不能由門市設定 */
+      readonly pickupMaxAdvanceDays: number;
+      /** @description 打烊前幾分鐘停止自取，全品牌統一，不能由門市設定 */
+      readonly pickupCutoffMinutes: number;
       /** @description 內用桌數，桌號為 1 到此數；null 代表不開放內用 */
       dineInTableCount?: number | null;
       /**
@@ -15077,9 +15092,12 @@ export interface components {
        * @example TWD
        */
       currency: string;
-      pickupLeadMinutes: number;
-      pickupMaxAdvanceDays: number;
-      pickupCutoffMinutes: number;
+      /** @description 自取最短準備時間（分鐘），全品牌統一，不能由門市設定 */
+      readonly pickupLeadMinutes: number;
+      /** @description 自取最多可提前預約的天數，全品牌統一，不能由門市設定 */
+      readonly pickupMaxAdvanceDays: number;
+      /** @description 打烊前幾分鐘停止自取，全品牌統一，不能由門市設定 */
+      readonly pickupCutoffMinutes: number;
       /** @description 內用桌數，桌號為 1 到此數；null 代表不開放內用 */
       dineInTableCount?: number | null;
       /**
@@ -15162,9 +15180,12 @@ export interface components {
        * @example TWD
        */
       currency: string;
-      pickupLeadMinutes: number;
-      pickupMaxAdvanceDays: number;
-      pickupCutoffMinutes: number;
+      /** @description 自取最短準備時間（分鐘），全品牌統一，不能由門市設定 */
+      readonly pickupLeadMinutes: number;
+      /** @description 自取最多可提前預約的天數，全品牌統一，不能由門市設定 */
+      readonly pickupMaxAdvanceDays: number;
+      /** @description 打烊前幾分鐘停止自取，全品牌統一，不能由門市設定 */
+      readonly pickupCutoffMinutes: number;
       /** @description 內用桌數，桌號為 1 到此數；null 代表不開放內用 */
       dineInTableCount?: number | null;
       /**
@@ -15178,7 +15199,7 @@ export interface components {
       allowLocalPricing: boolean;
       /** @description 顧客送出訂單回饋後看到的 Google 評論連結；null 代表不顯示 */
       googleReviewUrl: string | null;
-      /** @description 與昨天到 31 天後（含兩端）重疊的特殊營業日，不隨店家的自取預約天數設定變動；含昨天是因為前一天特殊營業日的跨夜時段會延到今天凌晨 */
+      /** @description 與昨天到 8 天後（含兩端）重疊的特殊營業日；含昨天是因為前一天特殊營業日的跨夜時段會延到今天凌晨 */
       specialHours: components["schemas"]["PublicSpecialHoursDto"][];
     };
     OrganizationMemberTeamDto: {
@@ -26731,7 +26752,7 @@ export interface operations {
   OrdersController_findPrepEstimate: {
     parameters: {
       query?: {
-        /** @description 本單品項與加購中最長的備餐時間（分鐘），會與門市備餐時間取較大者 */
+        /** @description 本單品項與加購中最長的備餐時間（分鐘），會與自取最短準備時間取較大者 */
         leadMinutes?: number;
       };
       header?: never;

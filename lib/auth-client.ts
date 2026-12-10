@@ -100,9 +100,6 @@ export const authClient = createAuthClient({
 
             closedAt: { type: "date", required: false, input: false },
 
-            pickupLeadMinutes: { type: "number", required: false },
-            pickupMaxAdvanceDays: { type: "number", required: false },
-            pickupCutoffMinutes: { type: "number", required: false },
             dineInTableCount: { type: "number", required: false },
           },
         },
