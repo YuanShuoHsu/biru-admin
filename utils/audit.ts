@@ -123,6 +123,7 @@ export const getAuditLogHref = (
     case "taxIdentity":
     case "withholdingCertificate":
     case "purchaseOrder":
+    case "kitchenStation":
       return null;
   }
 };
