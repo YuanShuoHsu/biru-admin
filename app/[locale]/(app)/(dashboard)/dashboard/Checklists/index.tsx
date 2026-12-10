@@ -46,6 +46,11 @@ const Checklists = ({ runs }: ChecklistsProps) => {
               </Typography>
             }
           >
+            {!!runs.length && !incompleteRuns.length && (
+              <Typography color="textSecondary" variant="body2">
+                {tDashboard("checklists.allCompleted")}
+              </Typography>
+            )}
             {!!incompleteRuns.length && (
               <List dense disablePadding>
                 {incompleteRuns.map((run) => (

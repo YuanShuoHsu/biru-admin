@@ -42,7 +42,8 @@
   },
   "checklists": {
     "incomplete": "미완료 체크리스트",
-    "incompleteValue": "{incomplete, number} / {total, number} 미완료"
+    "incompleteValue": "{incomplete, number} / {total, number} 미완료",
+    "allCompleted": "오늘의 체크리스트를 모두 완료했습니다"
   },
   "breakEven": {
     "period": "이번 달",
