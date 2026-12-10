@@ -78,7 +78,7 @@ React Hook Form + Zod schema（`definitions.ts` 檔）。表單 schema 與錯誤
 
 ### UI 與主題（UI & Theme）
 
-MUI v9 搭配自訂主題（`theme.ts`），透過 CSS 變數支援淺色／深色（`colorSchemeSelector: "class"`）。也可以用 Tailwind CSS v4 的 utility。所有表格資料都用 MUI DataGrid（`@mui/x-data-grid`），分頁、排序、篩選都在伺服器端。
+MUI v9 搭配自訂主題（`theme.ts`），透過 CSS 變數支援淺色／深色（`colorSchemeSelector: "class"`）。也可以用 Tailwind CSS v4 的 utility。所有表格資料都用 MUI DataGrid（`@mui/x-data-grid`），分頁、排序、篩選都在伺服器端。`styled()` 包過的 MUI 元件會失去 `href`／`component` 的型別，要傳它們時轉型成 `as typeof <元件>`（[MUI TypeScript 指南](https://mui.com/material-ui/guides/typescript/#complications-with-the-component-prop)，例如 `BlockerList`）。
 
 淺色／深色切換：`ThemeSwitcher` 用 `document.startViewTransition` + `flushSync` 讓整頁淡入淡出，`ThemeProvider` 保留 `disableTransitionOnChange`，`theme.ts` 在 view transition 進行時關掉 CSS transition。不要為主題切換加 `color`／`background-color`／`border-color`／`fill`／`box-shadow` 的 transition；transition 只用在互動狀態（hover、open、expanded、selected）。React 的 `<ViewTransition>` 取代不了這個做法：它會取消根層的淡入淡出，讓 body 與 portal 出去的 Dialog、Menu、Drawer 瞬間切換。若導覽改用 Next.js `viewTransition` 或 React `<ViewTransition>`，要把主題淡入淡出移到 React 底下，因為兩個 view transition 會互相中斷。
 
