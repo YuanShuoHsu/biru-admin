@@ -164,7 +164,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
       "如有任何隱私相關疑問或權利行使需求，請透過客服信箱或門市與我們聯繫。",
   },
   [LocaleEnum.ZhCN]: {
-    title: "Biru Coffee 隐私权政策",
+    title: "Biru Coffee 隐私政策",
     lastUpdated: "最近更新：2026/10/11",
     intro:
       "我们重视您的个人信息保护。本政策说明我们如何收集、使用、保护和分享您的信息，适用于您使用 Biru Coffee 的在线服务与相关功能。",
