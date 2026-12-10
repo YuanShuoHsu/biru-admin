@@ -732,6 +732,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/attendance/leave-balances/export.csv": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 匯出全店假別餘額 CSV */
+    get: operations["AttendanceLeavesController_exportLeaveBalances"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/attendance/annual-leave-deferrals": {
     parameters: {
       query?: never;
@@ -7143,6 +7160,7 @@ export interface components {
       | "activeShiftExists"
       | "annualLeaveDeferralInUse"
       | "annualLeaveDeferralInvalid"
+      | "attendanceLeaveBalanceExportTooLarge"
       | "attendanceLeaveCaseExportTooLarge"
       | "attendanceShiftExportTooLarge"
       | "belowMinimumWorkingAge"
@@ -19143,6 +19161,43 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["AttendanceLeaveBalanceRecordResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AttendanceLeavesController_exportLeaveBalances: {
+    parameters: {
+      query?: {
+        filterOperator?: components["schemas"]["FilterOperator"];
+        /** @description 快速搜尋命中的列舉條件,格式為 field:value1,value2 */
+        quickFilterEnums?: string[];
+        sortDirection?: components["schemas"]["SortDirection"];
+        filterField?: components["schemas"]["AttendanceLeaveBalanceFilterField"];
+        sortBy?: components["schemas"]["AttendanceLeaveBalanceSortField"];
+        filterValue?: string;
+        quickFilterValue?: string;
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "text/csv": string;
         };
       };
       /** @description Internal server error */
@@ -34585,6 +34640,7 @@ export const attendanceErrorCodeValues: ReadonlyArray<
   "activeShiftExists",
   "annualLeaveDeferralInUse",
   "annualLeaveDeferralInvalid",
+  "attendanceLeaveBalanceExportTooLarge",
   "attendanceLeaveCaseExportTooLarge",
   "attendanceShiftExportTooLarge",
   "belowMinimumWorkingAge",
