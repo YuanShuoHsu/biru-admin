@@ -13,6 +13,7 @@
       "90d": "近 3 个月",
       "365d": "近 1 年"
     },
+    "periodAdded": "{period} +{count, number}",
     "revenue": "营业额",
     "discount": "折扣金额"
   },
