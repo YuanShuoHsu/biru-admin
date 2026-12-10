@@ -132,7 +132,7 @@ const AuthSignIn = ({ redirectTo, rememberMe }: AuthSignInProps) => {
           if (code === "EMAIL_NOT_VERIFIED") {
             if (!items["verify-email"]) {
               await authClient.sendVerificationEmail(
-                { callbackURL: redirectTo, email: data.email },
+                { email: data.email },
                 {
                   onError: ({ error: { message } }) => {
                     enqueueSnackbar(message, { variant: "error" });

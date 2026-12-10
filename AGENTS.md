@@ -56,7 +56,7 @@ pre-commit hook（Husky + lint-staged）會對 staged 的檔案跑 `pnpm format`
 - 全域維護模式（`NEXT_PUBLIC_MAINTENANCE` 環境變數旗標）
 - 公開頁面：`/auth/*`（登入、雙重驗證、email 驗證、忘記與重設密碼，以及 no-access）與 `/company/*`
 
-瀏覽器的呼叫直接打 `NEXT_PUBLIC_NEST_URL`：`utils/fetcher.ts` 與 `lib/api-client.ts` 會替相對路徑 `/api/...` 加上前綴並送出 `credentials: "include"`，它也是 better-auth client 的 `baseURL`；繞過它們的瀏覽器請求必須做同樣的事。session cookie 能送到 API host 與本 app 的伺服器端請求，只是因為 biru-api 把它設在共用的上層網域（biru-api AGENTS.md「Global Setup」）。`next.config.ts` 只 rewrite API 回傳的相對圖片 URL（`/api/images/*` 與使用者頭像的 `/api/users/:id/image/*`），這些是 `<img>` 與 `next/image` 向本 app 請求的。相對的 better-auth `callbackURL`／`redirectTo` 是相對於 API 解析，不是本 app；只有在 biru-api 的信件會把它轉成 `redirectTo` query 時（驗證與重設密碼信）才傳相對路徑。
+瀏覽器的呼叫直接打 `NEXT_PUBLIC_NEST_URL`：`utils/fetcher.ts` 與 `lib/api-client.ts` 會替相對路徑 `/api/...` 加上前綴並送出 `credentials: "include"`，它也是 better-auth client 的 `baseURL`；繞過它們的瀏覽器請求必須做同樣的事。session cookie 能送到 API host 與本 app 的伺服器端請求，只是因為 biru-api 把它設在共用的上層網域（biru-api AGENTS.md「Global Setup」）。`next.config.ts` 只 rewrite API 回傳的相對圖片 URL（`/api/images/*` 與使用者頭像的 `/api/users/:id/image/*`），這些是 `<img>` 與 `next/image` 向本 app 請求的。相對的 better-auth `callbackURL`／`redirectTo` 是相對於 API 解析，不是本 app；驗證與重設密碼信一律開在前台，所以寄這兩種信時不傳 `callbackURL`／`redirectTo`：本 app 的路徑在前台會 404。
 
 ### 狀態管理（State Management）
 
