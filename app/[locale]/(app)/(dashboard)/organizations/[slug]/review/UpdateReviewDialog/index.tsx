@@ -5,7 +5,11 @@ import { enqueueSnackbar } from "notistack";
 import { type BaseSyntheticEvent } from "react";
 import { useForm } from "react-hook-form";
 
-import { type UpdateReviewForm, useReviewFormSchema } from "./definitions";
+import {
+  GOOGLE_REVIEW_URL_MAX_LENGTH,
+  type UpdateReviewForm,
+  useReviewFormSchema,
+} from "./definitions";
 
 import FormBox from "@/components/FormBox";
 
@@ -93,7 +97,9 @@ const UpdateReviewDialog = ({
         }
         label={tOrganizations("review.googleReviewUrl.label")}
         placeholder={tOrganizations("review.googleReviewUrl.placeholder")}
-        slotProps={{ htmlInput: { maxLength: 2048 } }}
+        slotProps={{
+          htmlInput: { maxLength: GOOGLE_REVIEW_URL_MAX_LENGTH },
+        }}
         {...register("googleReviewUrl")}
       />
     </FormBox>

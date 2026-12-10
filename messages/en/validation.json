@@ -133,7 +133,8 @@
     "required": "Gender is required."
   },
   "googleReviewUrl": {
-    "invalid": "Enter a URL that starts with https."
+    "invalid": "Enter a URL that starts with https.",
+    "maxLength": "The link must not exceed {max} characters."
   },
   "hasMap": {
     "invalid": "Paste the HTML or URL from Google Maps “Embed a map”."
