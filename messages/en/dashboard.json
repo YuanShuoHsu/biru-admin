@@ -50,5 +50,14 @@
     "reached": "{revenue} reached this month",
     "remainingDaily": "{amount} a day over the {days, plural, one {# open day} other {# open days}} left",
     "unavailable": "Not available yet"
+  },
+  "maintenance": {
+    "due": "Maintenance Due",
+    "dueValue": "{count, number} {count, plural, one {task} other {tasks}}",
+    "period": "Due within {days, number} days",
+    "task": "{equipment}: {task}",
+    "overdue": "Overdue",
+    "dueAt": "Due {date}",
+    "servings": "{servings, number} / {interval, number} servings since last"
   }
 }
