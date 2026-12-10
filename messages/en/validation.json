@@ -519,5 +519,18 @@
   },
   "cashDeviceVendor": {
     "maxLength": "Vendor cannot exceed 100 characters."
+  },
+  "equipmentBrand": {
+    "maxLength": "Brand cannot exceed 100 characters."
+  },
+  "equipmentModel": {
+    "maxLength": "Model cannot exceed 100 characters."
+  },
+  "equipmentName": {
+    "maxLength": "Equipment name cannot exceed 50 characters.",
+    "required": "Equipment name is required."
+  },
+  "equipmentNote": {
+    "maxLength": "Note cannot exceed 500 characters."
   }
 }

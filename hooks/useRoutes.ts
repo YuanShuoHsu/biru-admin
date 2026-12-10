@@ -42,6 +42,7 @@ import {
   CandlestickChart,
   Category,
   Checklist,
+  CoffeeMaker,
   ConfirmationNumber,
   ContentPaste,
   Dashboard,
@@ -730,6 +731,12 @@ const routes: Route[] = [
     label: "cashDevices.label",
     query: ["organization", "page", "pageSize"],
     segment: "cash-devices",
+  },
+  {
+    icon: CoffeeMaker,
+    label: "equipment.label",
+    query: ["organization", "page", "pageSize"],
+    segment: "equipment",
   },
   {
     children: [

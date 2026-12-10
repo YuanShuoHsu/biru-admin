@@ -1,0 +1,41 @@
+{
+  "actions": {
+    "create": {
+      "success": "設備を追加しました",
+      "title": "設備を追加"
+    },
+    "delete": {
+      "confirm": "<bold>{name}</bold> を削除してもよろしいですか？メンテナンス項目と記録も一緒に削除されます。30 日以内であれば「最近削除した項目」から復元できます。",
+      "success": "設備を削除しました",
+      "title": "設備を削除"
+    },
+    "label": "操作",
+    "update": {
+      "success": "設備を更新しました",
+      "title": "設備を編集"
+    }
+  },
+  "brand": {
+    "label": "ブランド",
+    "placeholder": "設備のブランドを入力してください"
+  },
+  "createdAt": "作成日時",
+  "label": "店舗設備",
+  "model": {
+    "label": "型番",
+    "placeholder": "設備の型番を入力してください"
+  },
+  "name": {
+    "label": "設備名",
+    "placeholder": "例：エスプレッソマシン"
+  },
+  "note": {
+    "label": "備考",
+    "placeholder": "備考を入力してください"
+  },
+  "purchasedOn": {
+    "label": "購入日"
+  },
+  "tasks": "メンテナンス項目数",
+  "updatedAt": "更新日時"
+}

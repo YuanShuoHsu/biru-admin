@@ -1,0 +1,41 @@
+{
+  "actions": {
+    "create": {
+      "success": "已新增设备",
+      "title": "新增设备"
+    },
+    "delete": {
+      "confirm": "确定要删除 <bold>{name}</bold> 吗？它的保养项目与保养记录会一并删除，30 天内可在「最近删除」还原。",
+      "success": "已删除设备",
+      "title": "删除设备"
+    },
+    "label": "操作",
+    "update": {
+      "success": "已更新设备",
+      "title": "编辑设备"
+    }
+  },
+  "brand": {
+    "label": "品牌",
+    "placeholder": "请输入设备品牌"
+  },
+  "createdAt": "创建时间",
+  "label": "门店设备",
+  "model": {
+    "label": "型号",
+    "placeholder": "请输入设备型号"
+  },
+  "name": {
+    "label": "设备名称",
+    "placeholder": "例如：意式咖啡机"
+  },
+  "note": {
+    "label": "备注",
+    "placeholder": "请输入备注"
+  },
+  "purchasedOn": {
+    "label": "购入日期"
+  },
+  "tasks": "保养项目数",
+  "updatedAt": "更新时间"
+}

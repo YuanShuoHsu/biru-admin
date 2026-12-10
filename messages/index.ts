@@ -13,6 +13,7 @@ import dashboard from "./en/dashboard.json";
 import dataGrid from "./en/dataGrid.json";
 import deletedRecords from "./en/deletedRecords.json";
 import dialog from "./en/dialog.json";
+import equipment from "./en/equipment.json";
 import inventory from "./en/inventory.json";
 import maintenance from "./en/maintenance.json";
 import menus from "./en/menus.json";
@@ -46,6 +47,7 @@ const messages = {
   dataGrid,
   deletedRecords,
   dialog,
+  equipment,
   inventory,
   maintenance,
   menus,

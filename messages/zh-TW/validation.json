@@ -519,5 +519,18 @@
   },
   "cashDeviceVendor": {
     "maxLength": "廠商不能超過 100 個字元。"
+  },
+  "equipmentBrand": {
+    "maxLength": "品牌不能超過 100 個字元。"
+  },
+  "equipmentModel": {
+    "maxLength": "型號不能超過 100 個字元。"
+  },
+  "equipmentName": {
+    "maxLength": "設備名稱不能超過 50 個字元。",
+    "required": "設備名稱為必填。"
+  },
+  "equipmentNote": {
+    "maxLength": "備註不能超過 500 個字元。"
   }
 }
