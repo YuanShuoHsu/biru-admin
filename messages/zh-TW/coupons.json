@@ -108,6 +108,7 @@
     "label": "最低消費金額",
     "placeholder": "請輸入您的最低消費金額"
   },
+  "notOnOrderMenu": "{name}（不在點餐菜單上）",
   "organizationScope": {
     "all": "全部店家",
     "exclusive": "本店專屬",

@@ -108,6 +108,7 @@
     "label": "Minimum order amount",
     "placeholder": "Please enter your minimum order amount"
   },
+  "notOnOrderMenu": "{name} (not on the ordering menu)",
   "organizationScope": {
     "all": "All stores",
     "exclusive": "This store only",

@@ -108,6 +108,7 @@
     "label": "最低注文金額",
     "placeholder": "最低注文金額を入力してください"
   },
+  "notOnOrderMenu": "{name}（注文メニューにありません）",
   "organizationScope": {
     "all": "全店舗",
     "exclusive": "自店舗専用",
