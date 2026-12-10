@@ -77,6 +77,32 @@
     "wasted": "폐기",
     "wastedCost": "폐기 비용"
   },
+  "invoices": {
+    "amount": "금액",
+    "anomalies": "{count, plural, =0 {확인이 필요한 주문이 없습니다} other {확인이 필요한 주문 #건}}",
+    "anomaly": {
+      "countedAt": "매출 인식 시각",
+      "error": "오류",
+      "invoiceStatus": "영수증 상태",
+      "kind": "문제",
+      "orderNumber": "주문 번호",
+      "total": "합계"
+    },
+    "count": "{count, plural, other {#건}}",
+    "kind": {
+      "notIssued": "영수증 미발행",
+      "refundInvoiceFailed": "환불 영수증 처리 미완료"
+    },
+    "note": "순액은 발행에서 취소와 에누리을 뺀 금액입니다. 비사업자에게 발행한 영수증의 세액은 기간 합계에서 산출하므로 순액의 세액이 세 세액을 뺀 값과 1원 차이 날 수 있습니다. CSV에는 기간 내 발행한 모든 영수증(취소 포함)과 에누리이 포함됩니다.",
+    "period": "영수증 기간",
+    "summary": {
+      "allowances": "에누리",
+      "issued": "발행",
+      "net": "순액",
+      "voided": "취소"
+    },
+    "tax": "세액"
+  },
   "label": "보고서",
   "menuEngineering": {
     "category": {
@@ -191,6 +217,7 @@
   "tabs": {
     "breakEven": "손익분기",
     "inventory": "재고",
+    "invoices": "영수증",
     "menuEngineering": "품목별 수익성",
     "personnel": "인건비",
     "sales": "매출"

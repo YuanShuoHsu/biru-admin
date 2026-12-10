@@ -77,6 +77,32 @@
     "wasted": "报废",
     "wastedCost": "报废成本"
   },
+  "invoices": {
+    "amount": "金额",
+    "anomalies": "{count, plural, =0 {没有需要处理的订单} other {# 笔订单需要处理}}",
+    "anomaly": {
+      "countedAt": "计入营收时间",
+      "error": "错误",
+      "invoiceStatus": "发票状态",
+      "kind": "问题",
+      "orderNumber": "订单编号",
+      "total": "总计"
+    },
+    "count": "{count, plural, other {# 张}}",
+    "kind": {
+      "notIssued": "未开立发票",
+      "refundInvoiceFailed": "退款发票未处理"
+    },
+    "note": "净额为开立减去作废与折让。开给非营业人的发票以整期合计拆税，所以净额的税额可能与三者税额相减差 1 元。CSV 列出期内开立的每张发票（含已作废）与每张折让。",
+    "period": "发票期别",
+    "summary": {
+      "allowances": "折让",
+      "issued": "开立",
+      "net": "净额",
+      "voided": "作废"
+    },
+    "tax": "税额"
+  },
   "label": "报表",
   "menuEngineering": {
     "category": {
@@ -191,6 +217,7 @@
   "tabs": {
     "breakEven": "盈亏平衡",
     "inventory": "库存",
+    "invoices": "发票",
     "menuEngineering": "品项获利",
     "personnel": "人事成本",
     "sales": "销售"

@@ -77,6 +77,32 @@
     "wasted": "Waste",
     "wastedCost": "Waste cost"
   },
+  "invoices": {
+    "amount": "Amount",
+    "anomalies": "{count, plural, =0 {No orders need attention} one {# order needs attention} other {# orders need attention}}",
+    "anomaly": {
+      "countedAt": "Counted at",
+      "error": "Error",
+      "invoiceStatus": "Invoice status",
+      "kind": "Issue",
+      "orderNumber": "Order number",
+      "total": "Total"
+    },
+    "count": "{count, plural, one {# document} other {# documents}}",
+    "kind": {
+      "notIssued": "No invoice issued",
+      "refundInvoiceFailed": "Refund invoice not processed"
+    },
+    "note": "Net is issued less voided and allowances. Tax on invoices to non-business buyers is backed out of the period total, so the net tax can differ by 1 from the three taxes subtracted. The CSV lists every invoice (including voided ones) and allowance issued in the period.",
+    "period": "Invoice period",
+    "summary": {
+      "allowances": "Allowances",
+      "issued": "Issued",
+      "net": "Net",
+      "voided": "Voided"
+    },
+    "tax": "Tax"
+  },
   "label": "Reports",
   "menuEngineering": {
     "category": {
@@ -191,6 +217,7 @@
   "tabs": {
     "breakEven": "Break-even",
     "inventory": "Inventory",
+    "invoices": "Invoices",
     "menuEngineering": "Item profitability",
     "personnel": "Personnel cost",
     "sales": "Sales"

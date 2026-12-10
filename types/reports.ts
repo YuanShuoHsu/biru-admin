@@ -14,6 +14,9 @@ export type PersonnelCostReportRow =
 export type BreakEvenReportResponse =
   components["schemas"]["BreakEvenReportResponseDto"];
 export type BreakEvenItemRow = components["schemas"]["BreakEvenItemRowDto"];
+export type InvoicePeriodReportResponse =
+  components["schemas"]["InvoicePeriodReportResponseDto"];
+export type InvoiceAnomaly = components["schemas"]["InvoiceAnomalyDto"];
 export type MenuEngineeringCategory =
   components["schemas"]["MenuEngineeringCategory"];
 export type MenuEngineeringReportResponse =

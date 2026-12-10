@@ -8,8 +8,7 @@ import { Suspense } from "react";
 
 import Reports from ".";
 import {
-  getReportPath,
-  getReportQuery,
+  getReportUrl,
   getSalesFields,
   getSalesFilterOperators,
   isItemGroupBy,
@@ -17,7 +16,6 @@ import {
   REPORT_TABS,
   type ReportView,
   resolveReportView,
-  toReportGridQuery,
 } from "./definitions";
 
 import ErrorAlert from "@/components/ErrorAlert";
@@ -31,6 +29,7 @@ import type { Organization } from "@/types/organizations";
 import type {
   BreakEvenReportResponse,
   InventoryReportResponse,
+  InvoicePeriodReportResponse,
   MenuEngineeringReportResponse,
   PersonnelCostReportResponse,
   SalesReportResponse,
@@ -65,6 +64,7 @@ interface ReportsPageProps {
     organization?: string;
     page?: string;
     pageSize?: string;
+    period?: string;
     quickFilterEnums?: string | string[];
     quickFilterValue?: string;
     since?: string;
@@ -105,6 +105,7 @@ interface ReportsContentProps {
       FetchResult<InventoryReportResponse | undefined>,
       FetchResult<PersonnelCostReportResponse | undefined>,
       FetchResult<BreakEvenReportResponse | undefined>,
+      FetchResult<InvoicePeriodReportResponse | undefined>,
       FetchResult<MenuEngineeringReportResponse | undefined>,
     ]
   >;
@@ -119,6 +120,7 @@ const ReportsContent = async ({ reports, ...props }: ReportsContentProps) => {
     inventoryResult,
     personnelResult,
     breakEvenResult,
+    invoicesResult,
     menuEngineeringResult,
   ] = await reports;
 
@@ -127,6 +129,7 @@ const ReportsContent = async ({ reports, ...props }: ReportsContentProps) => {
     inventoryResult.error ||
     personnelResult.error ||
     breakEvenResult.error ||
+    invoicesResult.error ||
     menuEngineeringResult.error
   )
     return <ErrorAlert />;
@@ -136,6 +139,7 @@ const ReportsContent = async ({ reports, ...props }: ReportsContentProps) => {
       {...props}
       breakEven={breakEvenResult.data}
       inventory={inventoryResult.data}
+      invoices={invoicesResult.data}
       key={props.organization.slug}
       menuEngineering={menuEngineeringResult.data}
       personnel={personnelResult.data}
@@ -182,6 +186,7 @@ const ReportsPage = async ({ params, searchParams }: ReportsPageProps) => {
   const tabPermissions = {
     breakEven: canViewBreakEven,
     inventory: canViewInventory,
+    invoices: canViewBreakEven,
     menuEngineering: canViewBreakEven,
     personnel: canViewPersonnel,
     sales: canViewSales,
@@ -221,6 +226,7 @@ const ReportsPage = async ({ params, searchParams }: ReportsPageProps) => {
     until: view.until,
     groupBy: view.groupBy,
     month: view.month,
+    period: view.period,
     ...(view.targetProfit && { targetProfit: view.targetProfit }),
   });
 
@@ -269,8 +275,9 @@ const ReportsPage = async ({ params, searchParams }: ReportsPageProps) => {
   const fetchOptions = {
     headers: { "Accept-Language": locale, cookie: cookieStore.toString() },
   };
-  const reportUrl = `${getReportPath(organization.slug, view.tab)}?${getReportQuery(view)}&${toReportGridQuery(
-    view.tab,
+  const reportUrl = getReportUrl(
+    organization.slug,
+    view,
     getGridSearchParams({
       filterField,
       filterOperator,
@@ -282,7 +289,7 @@ const ReportsPage = async ({ params, searchParams }: ReportsPageProps) => {
       sortBy,
       sortDirection,
     }),
-  )}`;
+  );
 
   const reports = Promise.all([
     settle(
@@ -303,6 +310,11 @@ const ReportsPage = async ({ params, searchParams }: ReportsPageProps) => {
     settle(
       view.tab === "breakEven"
         ? fetcher<BreakEvenReportResponse>(reportUrl, fetchOptions)
+        : Promise.resolve(undefined),
+    ),
+    settle(
+      view.tab === "invoices"
+        ? fetcher<InvoicePeriodReportResponse>(reportUrl, fetchOptions)
         : Promise.resolve(undefined),
     ),
     settle(
