@@ -6994,6 +6994,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/reports/invoices/export.csv": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 匯出發票期別明細 CSV：期內開立的每張發票（含已作廢）與每張折讓；稅額只列打統一編號的單據 */
+    get: operations["ReportsController_exportInvoices"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/reports/menu-engineering": {
     parameters: {
       query?: never;
@@ -34041,6 +34058,37 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["InvoicePeriodReportResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  ReportsController_exportInvoices: {
+    parameters: {
+      query: {
+        /** @description 期別的第一個月（台灣時間），必須是單數月 */
+        period: string;
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "text/csv": string;
         };
       };
       /** @description Internal server error */

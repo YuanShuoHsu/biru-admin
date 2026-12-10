@@ -1,4 +1,4 @@
-import dayjs from "dayjs";
+import dayjs, { type Dayjs } from "dayjs";
 import timezonePlugin from "dayjs/plugin/timezone";
 import utc from "dayjs/plugin/utc";
 
@@ -42,6 +42,7 @@ export const REPORT_TABS = [
   "inventory",
   "personnel",
   "breakEven",
+  "invoices",
   "menuEngineering",
 ] as const;
 
@@ -59,6 +60,7 @@ export const REPORT_GRID_FIELDS: Record<
     filterFields: inventoryReportFilterFieldValues,
     sortFields: inventoryReportSortFieldValues,
   },
+  invoices: { filterFields: [], sortFields: [] },
   menuEngineering: {
     filterFields: menuEngineeringFilterFieldValues,
     sortFields: menuEngineeringSortFieldValues,
@@ -93,6 +95,7 @@ export const PERSONNEL_MONEY_FIELDS = [
 export interface ReportView {
   groupBy: SalesReportGroupBy;
   month: string;
+  period: string;
   since: string;
   tab: ReportTab;
   targetProfit: string;
@@ -112,6 +115,25 @@ export const isReportMonth = (value: string | undefined): value is string =>
   !!value &&
   /^20\d{2}-(0[1-9]|1[0-2])$/.test(value) &&
   !toStoreDate(`${value}-01`).isAfter(storeToday(), "month");
+
+const INVOICE_PERIOD_COUNT = 30;
+
+const toInvoicePeriod = (date: Dayjs) =>
+  date.subtract(date.month() % 2, "month").format(MONTH_FORMAT);
+
+export const getInvoicePeriods = () => {
+  const latest = toStoreDate(`${toInvoicePeriod(storeToday())}-01`);
+
+  return Array.from({ length: INVOICE_PERIOD_COUNT }, (_, index) =>
+    latest.subtract(index * 2, "month").format(MONTH_FORMAT),
+  );
+};
+
+export const getInvoicePeriodMonths = (period: string) => {
+  const start = toStoreDate(`${period}-01`);
+
+  return [start, start.add(1, "month")] as const;
+};
 
 const isTargetProfit = (value: string | undefined): value is string =>
   !!value && /^\d{1,10}(\.\d{1,2})?$/.test(value);
@@ -188,6 +210,7 @@ export const resolveReportView = (
   {
     groupBy,
     month,
+    period,
     since,
     tab,
     targetProfit,
@@ -195,6 +218,7 @@ export const resolveReportView = (
   }: {
     groupBy?: string;
     month?: string;
+    period?: string;
     since?: string;
     tab?: string;
     targetProfit?: string;
@@ -216,6 +240,10 @@ export const resolveReportView = (
           ? today
           : today.subtract(1, "month")
         ).format(MONTH_FORMAT),
+    period:
+      period && getInvoicePeriods().includes(period)
+        ? period
+        : toInvoicePeriod(today.subtract(1, "month")),
     since: hasRange ? since : today.startOf("month").format(DATE_FORMAT),
     tab: resolvedTab,
     targetProfit: isTargetProfit(targetProfit) ? targetProfit : "",
@@ -226,6 +254,7 @@ export const resolveReportView = (
 export const getReportQuery = ({
   groupBy,
   month,
+  period,
   since,
   tab,
   targetProfit,
@@ -234,18 +263,21 @@ export const getReportQuery = ({
   new URLSearchParams(
     tab === "personnel"
       ? { month }
-      : tab === "breakEven"
-        ? { month, ...(targetProfit && { targetProfit }) }
-        : {
-            since: toStoreDate(since).format(),
-            until: toStoreDate(until).add(1, "day").format(),
-            ...(tab === "sales" && { groupBy }),
-          },
+      : tab === "invoices"
+        ? { period }
+        : tab === "breakEven"
+          ? { month, ...(targetProfit && { targetProfit }) }
+          : {
+              since: toStoreDate(since).format(),
+              until: toStoreDate(until).add(1, "day").format(),
+              ...(tab === "sales" && { groupBy }),
+            },
   ).toString();
 
 const REPORT_PATHS: Record<ReportTab, string> = {
   breakEven: "break-even",
   inventory: "inventory",
+  invoices: "invoices",
   menuEngineering: "menu-engineering",
   personnel: "personnel",
   sales: "sales",
@@ -267,7 +299,7 @@ const scaleFilterValue = (
     )
     .join(",");
 
-export const toReportGridQuery = (tab: ReportTab, params: URLSearchParams) => {
+const toReportGridQuery = (tab: ReportTab, params: URLSearchParams) => {
   const filterField = params.get("filterField");
   const filterValue = params.get("filterValue");
 
@@ -293,3 +325,14 @@ export const toReportGridQuery = (tab: ReportTab, params: URLSearchParams) => {
 
   return params.toString();
 };
+
+export const getReportUrl = (
+  organizationSlug: string,
+  view: ReportView,
+  gridParams: URLSearchParams,
+) =>
+  `${getReportPath(organizationSlug, view.tab)}?${
+    view.tab === "invoices"
+      ? getReportQuery(view)
+      : `${getReportQuery(view)}&${toReportGridQuery(view.tab, gridParams)}`
+  }`;

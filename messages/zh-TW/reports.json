@@ -77,6 +77,32 @@
     "wasted": "報廢",
     "wastedCost": "報廢成本"
   },
+  "invoices": {
+    "amount": "金額",
+    "anomalies": "{count, plural, =0 {沒有需要處理的訂單} other {# 筆訂單需要處理}}",
+    "anomaly": {
+      "countedAt": "計入營收時間",
+      "error": "錯誤",
+      "invoiceStatus": "發票狀態",
+      "kind": "問題",
+      "orderNumber": "訂單編號",
+      "total": "總計"
+    },
+    "count": "{count, plural, other {# 張}}",
+    "kind": {
+      "notIssued": "未開立發票",
+      "refundInvoiceFailed": "退款發票未處理"
+    },
+    "note": "淨額為開立減去作廢與折讓。開給非營業人的發票以整期合計拆稅，所以淨額的稅額可能與三者稅額相減差 1 元。CSV 列出期內開立的每張發票（含已作廢）與每張折讓。",
+    "period": "發票期別",
+    "summary": {
+      "allowances": "折讓",
+      "issued": "開立",
+      "net": "淨額",
+      "voided": "作廢"
+    },
+    "tax": "稅額"
+  },
   "label": "報表",
   "menuEngineering": {
     "category": {
@@ -191,6 +217,7 @@
   "tabs": {
     "breakEven": "損益平衡",
     "inventory": "庫存",
+    "invoices": "發票",
     "menuEngineering": "品項獲利",
     "personnel": "人事成本",
     "sales": "銷售"
