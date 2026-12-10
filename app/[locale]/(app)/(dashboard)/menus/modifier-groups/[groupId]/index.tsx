@@ -89,6 +89,12 @@ const ActionsStack = styled(Stack)(({ theme }) => ({
   gap: theme.spacing(1),
 }));
 
+const StyledIconButton = styled(IconButton, {
+  shouldForwardProp: (prop) => prop !== "visible",
+})<{ visible: boolean }>(({ visible }) => ({
+  visibility: visible ? "visible" : "hidden",
+}));
+
 const ChipsStack = styled(Stack)(({ theme }) => ({
   alignItems: "center",
   gap: theme.spacing(0.5),
@@ -332,6 +338,17 @@ const Modifiers = ({
     [canWrite, mutate, setDialog, tMenus],
   );
 
+  const canUpdateModifier = useCallback(
+    ({ availability }: Modifier) =>
+      canWrite || (canUpdateAvailability && availability !== "Discontinued"),
+    [canUpdateAvailability, canWrite],
+  );
+
+  const hasUpdatableModifier = useMemo(
+    () => rows.some(canUpdateModifier),
+    [canUpdateModifier, rows],
+  );
+
   const handleDeleteModifier = useCallback(
     ({ id, displayName }: Modifier) => {
       const name = localize(displayName, locale);
@@ -484,20 +501,21 @@ const Modifiers = ({
               headerName: tMenus("modifiers.actions.label"),
               renderCell: ({ row }: GridRenderCellParams<Modifier>) => (
                 <ActionsStack direction="row">
-                  {(canWrite || canUpdateAvailability) && (
+                  {hasUpdatableModifier && (
                     <Tooltip
                       title={tMenus("modifiers.actions.updateModifier.title")}
                     >
-                      <IconButton
+                      <StyledIconButton
                         onClick={(event) => {
                           event.stopPropagation();
 
-                          handleUpdateModifier(row);
+                          if (canUpdateModifier(row)) handleUpdateModifier(row);
                         }}
                         size="small"
+                        visible={canUpdateModifier(row)}
                       >
                         <Edit fontSize="small" />
-                      </IconButton>
+                      </StyledIconButton>
                     </Tooltip>
                   )}
                   {canViewRecipe && (
@@ -620,6 +638,7 @@ const Modifiers = ({
     ],
     [
       canUpdateAvailability,
+      canUpdateModifier,
       canViewAuditLog,
       canViewRecipe,
       canWrite,
@@ -631,6 +650,7 @@ const Modifiers = ({
       groupId,
       handleDeleteModifier,
       handleUpdateModifier,
+      hasUpdatableModifier,
       isReorderMode,
       locale,
       numberFilterOperators,

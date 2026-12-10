@@ -519,7 +519,11 @@ const MenusMenuIdSectionId = ({
   }, [apiRef, clearRowSelection]);
 
   const canUpdateItem = useCallback(
-    (item: MenuItem) => canWrite || (canUpdateAvailability && !!item.offer),
+    ({ offer }: MenuItem) =>
+      canWrite ||
+      (canUpdateAvailability &&
+        !!offer &&
+        offer.availability !== "Discontinued"),
     [canUpdateAvailability, canWrite],
   );
 
