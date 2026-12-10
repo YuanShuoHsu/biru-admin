@@ -532,5 +532,15 @@
   },
   "equipmentNote": {
     "maxLength": "备注不能超过 500 个字符。"
+  },
+  "equipmentTaskInterval": {
+    "required": "请至少设置一种保养周期。"
+  },
+  "equipmentTaskMenuItems": {
+    "required": "设置使用量周期时，请至少选择一个计数品项。"
+  },
+  "equipmentTaskName": {
+    "maxLength": "保养项目名称不能超过 50 个字符。",
+    "required": "保养项目名称为必填项。"
   }
 }

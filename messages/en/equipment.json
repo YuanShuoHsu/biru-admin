@@ -36,6 +36,43 @@
   "purchasedOn": {
     "label": "Purchase Date"
   },
+  "task": {
+    "actions": {
+      "cancelEdit": "Cancel Editing",
+      "create": {
+        "success": "Maintenance task added",
+        "title": "Add Maintenance Task"
+      },
+      "delete": {
+        "success": "Deleted {name}. You can restore it from Recently deleted within 30 days.",
+        "title": "Delete Maintenance Task"
+      },
+      "save": "Save",
+      "update": {
+        "success": "Maintenance task updated",
+        "title": "Edit Maintenance Task"
+      }
+    },
+    "dueAt": "Next due {date}",
+    "everyDays": "Every {days, plural, one {# day} other {# days}}",
+    "everyServings": "Every {servings, plural, one {# serving} other {# servings}} ({since, number} this cycle)",
+    "intervalDays": "Every how many days",
+    "intervalServings": "Every how many servings",
+    "label": "Maintenance Tasks",
+    "menuItemIds": {
+      "hint": "Servings of these items, including as add-ons, count toward the usage interval",
+      "label": "Counted Menu Items",
+      "placeholder": "Select menu items"
+    },
+    "menuItemsDeleted": "All counted menu items have been deleted, so the usage interval will never trigger",
+    "name": {
+      "label": "Task Name",
+      "placeholder": "e.g. Clean the group head"
+    },
+    "overdue": "Due",
+    "reselectMenuItems": "Reselect items",
+    "title": "Maintenance Tasks for {name}"
+  },
   "tasks": "Maintenance Tasks",
   "updatedAt": "Updated At"
 }

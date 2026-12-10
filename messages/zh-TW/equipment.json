@@ -36,6 +36,43 @@
   "purchasedOn": {
     "label": "購入日期"
   },
+  "task": {
+    "actions": {
+      "cancelEdit": "取消編輯",
+      "create": {
+        "success": "已新增保養項目",
+        "title": "新增保養項目"
+      },
+      "delete": {
+        "success": "已刪除「{name}」，30 天內可在「最近刪除」還原",
+        "title": "刪除保養項目"
+      },
+      "save": "儲存",
+      "update": {
+        "success": "已更新保養項目",
+        "title": "編輯保養項目"
+      }
+    },
+    "dueAt": "下次保養 {date}",
+    "everyDays": "每 {days} 天",
+    "everyServings": "每 {servings, number} 份（本輪已出 {since, number} 份）",
+    "intervalDays": "每幾天保養一次",
+    "intervalServings": "每出餐幾份保養一次",
+    "label": "保養項目",
+    "menuItemIds": {
+      "hint": "這些品項（含作為加購）出餐的份數會計入使用量週期",
+      "label": "計數品項",
+      "placeholder": "選擇菜單品項"
+    },
+    "menuItemsDeleted": "計數品項已全部刪除，使用量週期不會觸發",
+    "name": {
+      "label": "保養項目名稱",
+      "placeholder": "例如：清洗沖煮頭"
+    },
+    "overdue": "已到期",
+    "reselectMenuItems": "重新選擇品項",
+    "title": "{name}的保養項目"
+  },
   "tasks": "保養項目數",
   "updatedAt": "更新時間"
 }

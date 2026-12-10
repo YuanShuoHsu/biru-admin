@@ -6,6 +6,7 @@ import { useCallback, useMemo } from "react";
 import useSWR from "swr";
 
 import EquipmentDialog from "./EquipmentDialog";
+import EquipmentTasksDialog from "./EquipmentTasksDialog";
 
 import { toStoreDate } from "@/app/[locale]/(app)/(dashboard)/reports/definitions";
 
@@ -17,7 +18,7 @@ import { DEFAULT_PAGE_SIZE, getPageSizeOptions } from "@/constants/pagination";
 
 import { useDataGridQueryState } from "@/hooks/useDataGridQueryState";
 
-import { Add, Delete, Edit } from "@mui/icons-material";
+import { Add, Build, Delete, Edit, Warning } from "@mui/icons-material";
 import {
   Button,
   DialogContentText,
@@ -31,10 +32,15 @@ import { useGridApiRef } from "@mui/x-data-grid";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
-import type { Equipment, EquipmentListResponse } from "@/types/equipment";
+import type {
+  Equipment,
+  EquipmentListResponse,
+  EquipmentMaintenanceTask,
+} from "@/types/equipment";
 import type { Organization } from "@/types/organizations";
 
 import { getGridSearchParams } from "@/utils/dataGrid";
+import { hasNoCountedMenuItems } from "@/utils/equipment";
 import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
 
@@ -43,6 +49,11 @@ const ActionsStack = styled(Stack)(({ theme }) => ({
   alignItems: "center",
   gap: theme.spacing(1),
 }));
+
+const TaskCountStack = styled(ActionsStack)({
+  width: "100%",
+  justifyContent: "flex-end",
+});
 
 const ToolbarStack = styled(Stack)(({ theme }) => ({
   flexWrap: "wrap",
@@ -148,6 +159,30 @@ const EquipmentList = ({
     [mutate, organizationSlug, setDialog, tEquipment],
   );
 
+  const handleEquipmentTasks = useCallback(
+    (equipment: Equipment, editingTask?: EquipmentMaintenanceTask) => {
+      if (!organization) return;
+
+      setDialog({
+        confirmText: tEquipment(
+          editingTask ? "task.actions.save" : "task.actions.create.title",
+        ),
+        content: (
+          <EquipmentTasksDialog
+            editingTask={editingTask}
+            equipment={equipment}
+            mutate={mutate}
+            organization={organization}
+          />
+        ),
+        formId: "equipment-task-form",
+        open: true,
+        title: tEquipment("task.title", { name: equipment.name }),
+      });
+    },
+    [mutate, organization, setDialog, tEquipment],
+  );
+
   const handleDeleteEquipment = useCallback(
     ({ id, name }: Equipment) => {
       setDialog({
@@ -193,6 +228,16 @@ const EquipmentList = ({
               headerName: tEquipment("actions.label"),
               renderCell: ({ row }: GridRenderCellParams<Equipment>) => (
                 <ActionsStack direction="row">
+                  {canUpdate && (
+                    <Tooltip title={tEquipment("task.label")}>
+                      <IconButton
+                        onClick={() => handleEquipmentTasks(row)}
+                        size="small"
+                      >
+                        <Build fontSize="small" />
+                      </IconButton>
+                    </Tooltip>
+                  )}
                   {canUpdate && (
                     <Tooltip title={tEquipment("actions.update.title")}>
                       <IconButton
@@ -241,6 +286,30 @@ const EquipmentList = ({
       {
         field: "tasks",
         headerName: tEquipment("tasks"),
+        renderCell: ({ row, value }: GridRenderCellParams<Equipment>) => {
+          const orphanTask = row.tasks.find(hasNoCountedMenuItems);
+
+          return (
+            <TaskCountStack direction="row">
+              {orphanTask && (
+                <Tooltip title={tEquipment("task.menuItemsDeleted")}>
+                  {canUpdate ? (
+                    <IconButton
+                      color="warning"
+                      onClick={() => handleEquipmentTasks(row, orphanTask)}
+                      size="small"
+                    >
+                      <Warning fontSize="small" />
+                    </IconButton>
+                  ) : (
+                    <Warning color="warning" fontSize="small" />
+                  )}
+                </Tooltip>
+              )}
+              {value}
+            </TaskCountStack>
+          );
+        },
         type: "number",
         valueGetter: (_value, row: Equipment) => row.tasks.length,
       },
@@ -268,6 +337,7 @@ const EquipmentList = ({
       canUpdate,
       format,
       handleDeleteEquipment,
+      handleEquipmentTasks,
       handleUpdateEquipment,
       tCommon,
       tEquipment,

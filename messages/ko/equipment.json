@@ -36,6 +36,43 @@
   "purchasedOn": {
     "label": "구입일"
   },
+  "task": {
+    "actions": {
+      "cancelEdit": "수정 취소",
+      "create": {
+        "success": "유지보수 항목이 추가되었습니다",
+        "title": "유지보수 항목 추가"
+      },
+      "delete": {
+        "success": "{name}을(를) 삭제했습니다. 30일 이내에 최근 삭제됨에서 복원할 수 있습니다.",
+        "title": "유지보수 항목 삭제"
+      },
+      "save": "저장",
+      "update": {
+        "success": "유지보수 항목이 수정되었습니다",
+        "title": "유지보수 항목 수정"
+      }
+    },
+    "dueAt": "다음 예정 {date}",
+    "everyDays": "{days}일마다",
+    "everyServings": "{servings, number}잔마다 (이번 주기 {since, number}잔)",
+    "intervalDays": "며칠마다 유지보수할지",
+    "intervalServings": "몇 잔 제공마다 유지보수할지",
+    "label": "유지보수 항목",
+    "menuItemIds": {
+      "hint": "이 품목들(추가 옵션으로 제공된 경우 포함)의 제공 수량이 사용량 주기에 집계됩니다",
+      "label": "집계 메뉴 품목",
+      "placeholder": "메뉴 품목 선택"
+    },
+    "menuItemsDeleted": "집계 메뉴 품목이 모두 삭제되어 사용량 주기가 작동하지 않습니다",
+    "name": {
+      "label": "유지보수 항목 이름",
+      "placeholder": "예: 그룹헤드 세척"
+    },
+    "overdue": "기한 도래",
+    "reselectMenuItems": "품목 다시 선택",
+    "title": "{name}의 유지보수 항목"
+  },
   "tasks": "유지보수 항목 수",
   "updatedAt": "수정 시간"
 }
