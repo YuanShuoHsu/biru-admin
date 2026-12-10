@@ -551,5 +551,8 @@
   },
   "maintenancePerformedAt": {
     "maxDateTime": "Please choose a completion time that is now or earlier."
+  },
+  "wifiSsid": {
+    "requiredWithPassword": "Enter the Wi-Fi name when a password is set."
   }
 }

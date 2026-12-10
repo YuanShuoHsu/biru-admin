@@ -177,6 +177,20 @@
     },
     "waitlist": {
       "label": "候位入口 QR code"
+    },
+    "wifi": {
+      "description": "印在內用點餐桌卡的 QR code 下方，讓內用顧客連線。",
+      "label": "Wi-Fi",
+      "notSet": "尚未設定，桌卡不會印 Wi-Fi",
+      "password": {
+        "label": "Wi-Fi 密碼"
+      },
+      "ssid": {
+        "helperText": "留空代表桌卡不印 Wi-Fi",
+        "label": "Wi-Fi 名稱"
+      },
+      "success": "已更新 Wi-Fi",
+      "update": "設定 Wi-Fi"
     }
   },
   "invitations": {

@@ -551,5 +551,8 @@
   },
   "maintenancePerformedAt": {
     "maxDateTime": "請選擇現在或之前的完成時間。"
+  },
+  "wifiSsid": {
+    "requiredWithPassword": "有填密碼時，請輸入 Wi-Fi 名稱。"
   }
 }

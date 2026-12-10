@@ -551,5 +551,8 @@
   },
   "maintenancePerformedAt": {
     "maxDateTime": "現在以前の完了日時を選択してください。"
+  },
+  "wifiSsid": {
+    "requiredWithPassword": "パスワードを入力した場合は Wi-Fi 名を入力してください。"
   }
 }
