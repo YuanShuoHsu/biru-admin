@@ -1183,6 +1183,74 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/images/{kind}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 上傳橫幅、門市照片、品牌目錄或新門市 logo 的圖片 */
+    post: operations["ImageUploadsController_uploadAdmin"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/images/{kind}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 上傳門市菜單、分類、品項或客製選項的圖片 */
+    post: operations["ImageUploadsController_uploadMenu"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/logo": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 上傳門市 logo */
+    post: operations["ImageUploadsController_uploadLogo"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/users/me/image": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 上傳自己的頭像 */
+    post: operations["ImageUploadsController_uploadAvatar"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/coupons": {
     parameters: {
       query?: never;
@@ -3058,6 +3126,23 @@ export interface paths {
     patch: operations["PurchaseOrdersController_update"];
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/inventory/purchase-orders/{purchaseOrderId}/pdf": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 下載採購單 PDF（A4） */
+    get: operations["PurchaseOrdersController_pdf"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/inventory/purchase-orders/{purchaseOrderId}/submit": {
     parameters: {
       query?: never;
@@ -3067,7 +3152,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** 送出採購單草稿 */
+    /** 送出採購單草稿；供應商有 email 時同時寄出附 PDF 的採購單，寄送失敗則維持草稿 */
     post: operations["PurchaseOrdersController_submit"];
     delete?: never;
     options?: never;
@@ -5224,6 +5309,23 @@ export interface paths {
     options?: never;
     head?: never;
     patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationId}/menu-settings": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** 設定門市可否自建獨家品項與自訂售價（品牌商品目錄） */
+    patch: operations["OrganizationMenuSettingsController_update"];
     trace?: never;
   };
   "/api/organizations/{organizationId}/operating-type": {
@@ -8792,6 +8894,17 @@ export interface components {
     ImageOrphanSweepResponseDto: {
       applied: boolean;
       kinds: components["schemas"]["ImageOrphanKindDto"][];
+    };
+    ImageUploadDto: {
+      /**
+       * Format: binary
+       * @description 1 MB 以內的 PNG、JPEG 或 WebP
+       */
+      file: string;
+    };
+    ImageUploadResponseDto: {
+      /** @description 寫入 image／logo 欄位的網址；未設定儲存空間時是圖片的 data URL */
+      url: string;
     };
     /** @enum {string} */
     CouponDiscountType: "fixed" | "percentage";
@@ -14201,6 +14314,58 @@ export interface components {
       id: string;
       nickname: string;
     };
+    /**
+     * @description 與送單時會回的錯誤代碼相同
+     * @enum {string}
+     */
+    OrderErrorCode:
+      | "cashUnavailableForMode"
+      | "cupAlreadyReceived"
+      | "eligibleQuantityExceeded"
+      | "idempotencyConflict"
+      | "inStoreQrCodeRequired"
+      | "invalidTable"
+      | "memberEligibleQuantityExceeded"
+      | "menuChanged"
+      | "menuItemInsufficientStock"
+      | "menuItemOptionsInvalid"
+      | "menuItemUnavailable"
+      | "menuItemUnavailableAtTime"
+      | "menuItemUnavailableForMode"
+      | "modifierInsufficientStock"
+      | "modifierUnavailable"
+      | "modifierUnavailableForMode"
+      | "notAwaitingPayment"
+      | "notOwnCupItem"
+      | "onlinePaymentNotRequired"
+      | "orderExportTooLarge"
+      | "orderItemNotFound"
+      | "orderItemRefunded"
+      | "orderNotDelivered"
+      | "orderNotFound"
+      | "orderQrSecretNeverRotated"
+      | "orderQrSessionNotFound"
+      | "orderReviewLocked"
+      | "orderReviewNotFound"
+      | "orderReviewReplyExpired"
+      | "orderTotalTooLarge"
+      | "paymentAttemptsExhausted"
+      | "pickupOutsideOpeningHours"
+      | "pickupTimeInvalid"
+      | "pickupTimeUnavailableForMode"
+      | "pickupTooCloseToClosing"
+      | "pickupTooFarAhead"
+      | "pickupTooSoon"
+      | "qrCardPdfTooLong"
+      | "qrCardPdfUnsupportedCharacter"
+      | "statusChanged"
+      | "tableNumberOutOfRange";
+    SharedCartItemUnavailableDto: {
+      /** @description 與送單時會回的錯誤代碼相同 */
+      code: components["schemas"]["OrderErrorCode"];
+      /** @description 依請求語系翻譯的原因 */
+      message: string;
+    };
     SharedCartItemResponseDto: {
       menuItemId: string;
       quantity: number;
@@ -14219,6 +14384,8 @@ export interface components {
       unitPrice: string | null;
       /** @description unitPrice × quantity；unitPrice 為 null 時為 null */
       amount: string | null;
+      /** @description unitPrice 為 null 的原因；能計價時為 null */
+      unavailable: components["schemas"]["SharedCartItemUnavailableDto"] | null;
       id: string;
       participantId: string;
     };
@@ -14732,6 +14899,10 @@ export interface components {
        * @description 停業時間；營業中為 null
        */
       closedAt?: string | null;
+      /** @description 門市可自建獨家品項、分類與客製選項 */
+      allowLocalMenuItems: boolean;
+      /** @description 門市可自訂售價、促銷價與客製選項加價 */
+      allowLocalPricing: boolean;
       /** @description 目前使用者可編輯組織資料 */
       canUpdate: boolean;
       /** @description 目前使用者有刪除權限；有訂單、出勤或薪資紀錄時依法須保存，不可刪除 */
@@ -14771,6 +14942,16 @@ export interface components {
        * @description 停業時間；營業中為 null
        */
       closedAt?: string | null;
+      /** @description 門市可自建獨家品項、分類與客製選項 */
+      allowLocalMenuItems: boolean;
+      /** @description 門市可自訂售價、促銷價與客製選項加價 */
+      allowLocalPricing: boolean;
+    };
+    UpdateOrganizationMenuSettingsDto: {
+      /** @description 門市可自建獨家品項、分類與客製選項 */
+      allowLocalMenuItems?: boolean;
+      /** @description 門市可自訂售價、促銷價與客製選項加價；關閉時沿用品牌建議售價與品牌促銷 */
+      allowLocalPricing?: boolean;
     };
     /**
      * @description 尚未分類的門市為 unclassified
@@ -14837,6 +15018,10 @@ export interface components {
        * @description 停業時間；營業中為 null
        */
       closedAt?: string | null;
+      /** @description 門市可自建獨家品項、分類與客製選項 */
+      allowLocalMenuItems: boolean;
+      /** @description 門市可自訂售價、促銷價與客製選項加價 */
+      allowLocalPricing: boolean;
       /** @description 與昨天到 31 天後（含兩端）重疊的特殊營業日，不隨店家的自取預約天數設定變動；含昨天是因為前一天特殊營業日的跨夜時段會延到今天凌晨 */
       specialHours: components["schemas"]["PublicSpecialHoursDto"][];
     };
@@ -20046,6 +20231,137 @@ export interface operations {
       };
     };
   };
+  ImageUploadsController_uploadAdmin: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        kind:
+          | "banner"
+          | "storePhoto"
+          | "catalogSection"
+          | "catalogItem"
+          | "catalogModifier"
+          | "organization";
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "multipart/form-data": components["schemas"]["ImageUploadDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ImageUploadResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  ImageUploadsController_uploadMenu: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+        kind: "menu" | "menuSection" | "menuItem" | "modifier";
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "multipart/form-data": components["schemas"]["ImageUploadDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ImageUploadResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  ImageUploadsController_uploadLogo: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "multipart/form-data": components["schemas"]["ImageUploadDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ImageUploadResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  ImageUploadsController_uploadAvatar: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "multipart/form-data": components["schemas"]["ImageUploadDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ImageUploadResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   AdminCouponsController_findAll: {
     parameters: {
       query?: {
@@ -24675,6 +24991,38 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["PurchaseOrderResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  PurchaseOrdersController_pdf: {
+    parameters: {
+      query?: {
+        /** @description 未帶或不支援時依 x-lang、Accept-Language */
+        lang?: "en" | "ja" | "ko" | "zh-CN" | "zh-TW";
+      };
+      header?: never;
+      path: {
+        purchaseOrderId: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/pdf": string;
         };
       };
       /** @description Internal server error */
@@ -30099,6 +30447,38 @@ export interface operations {
       };
     };
   };
+  OrganizationMenuSettingsController_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateOrganizationMenuSettingsDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OrganizationResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   OrganizationOperatingTypeController_get: {
     parameters: {
       query?: never;
@@ -33896,6 +34276,19 @@ export const pathsApiImagesKindIdVersionExtensionGetParametersPathKindValues: Re
 export const pathsApiImagesKindIdVersionExtensionGetParametersPathExtensionValues: ReadonlyArray<
   FlattenedDeepRequired<paths>["/api/images/{kind}/{id}/{version}.{extension}"]["get"]["parameters"]["path"]["extension"]
 > = ["avif", "gif", "jpg", "png", "svg", "webp"];
+export const pathsApiImagesKindPostParametersPathKindValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/images/{kind}"]["post"]["parameters"]["path"]["kind"]
+> = [
+  "banner",
+  "storePhoto",
+  "catalogSection",
+  "catalogItem",
+  "catalogModifier",
+  "organization",
+];
+export const pathsApiOrganizationsOrganizationSlugImagesKindPostParametersPathKindValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/organizations/{organizationSlug}/images/{kind}"]["post"]["parameters"]["path"]["kind"]
+> = ["menu", "menuSection", "menuItem", "modifier"];
 export const pathsApiCouponsGetParametersQueryLangValues: ReadonlyArray<
   FlattenedDeepRequired<paths>["/api/coupons"]["get"]["parameters"]["query"]["lang"]
 > = ["en", "ja", "ko", "zh-CN", "zh-TW"];
@@ -33905,6 +34298,9 @@ export const pathsApiOrganizationsOrganizationSlugCouponsGetParametersQueryLangV
 export const pathsApiOrganizationsOrganizationSlugIngredientsGetParametersQueryLowStockValues: ReadonlyArray<
   FlattenedDeepRequired<paths>["/api/organizations/{organizationSlug}/ingredients"]["get"]["parameters"]["query"]["lowStock"]
 > = ["true"];
+export const pathsApiOrganizationsOrganizationSlugInventoryPurchaseOrdersPurchaseOrderIdPdfGetParametersQueryLangValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/organizations/{organizationSlug}/inventory/purchase-orders/{purchaseOrderId}/pdf"]["get"]["parameters"]["query"]["lang"]
+> = ["en", "ja", "ko", "zh-CN", "zh-TW"];
 export const pathsApiOrganizationsOrganizationSlugDineInTablesPdfGetParametersQueryLangValues: ReadonlyArray<
   FlattenedDeepRequired<paths>["/api/organizations/{organizationSlug}/dine-in-tables/pdf"]["get"]["parameters"]["query"]["lang"]
 > = ["en", "ja", "ko", "zh-CN", "zh-TW"];
@@ -35908,6 +36304,51 @@ export const orderMenuItemResponseDtoSuitableForDietValues: ReadonlyArray<
 export const createSharedCartDtoModeValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["CreateSharedCartDto"]["mode"]
 > = ["counter", "dineIn", "driveThru", "pickup"];
+export const orderErrorCodeValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["OrderErrorCode"]
+> = [
+  "cashUnavailableForMode",
+  "cupAlreadyReceived",
+  "eligibleQuantityExceeded",
+  "idempotencyConflict",
+  "inStoreQrCodeRequired",
+  "invalidTable",
+  "memberEligibleQuantityExceeded",
+  "menuChanged",
+  "menuItemInsufficientStock",
+  "menuItemOptionsInvalid",
+  "menuItemUnavailable",
+  "menuItemUnavailableAtTime",
+  "menuItemUnavailableForMode",
+  "modifierInsufficientStock",
+  "modifierUnavailable",
+  "modifierUnavailableForMode",
+  "notAwaitingPayment",
+  "notOwnCupItem",
+  "onlinePaymentNotRequired",
+  "orderExportTooLarge",
+  "orderItemNotFound",
+  "orderItemRefunded",
+  "orderNotDelivered",
+  "orderNotFound",
+  "orderQrSecretNeverRotated",
+  "orderQrSessionNotFound",
+  "orderReviewLocked",
+  "orderReviewNotFound",
+  "orderReviewReplyExpired",
+  "orderTotalTooLarge",
+  "paymentAttemptsExhausted",
+  "pickupOutsideOpeningHours",
+  "pickupTimeInvalid",
+  "pickupTimeUnavailableForMode",
+  "pickupTooCloseToClosing",
+  "pickupTooFarAhead",
+  "pickupTooSoon",
+  "qrCardPdfTooLong",
+  "qrCardPdfUnsupportedCharacter",
+  "statusChanged",
+  "tableNumberOutOfRange",
+];
 export const sharedCartParticipantStatusValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["SharedCartParticipantStatus"]
 > = ["pending", "active"];
