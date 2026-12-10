@@ -102,12 +102,28 @@ const { lookAhead } = STORE_LAYOUT_VIEWS.first;
 
 const START_POSITION: [number, number, number] = [start.x, 0, start.z];
 
+const IDLE_MOVE: Record<StoreLayoutMove, boolean> = {
+  backward: false,
+  forward: false,
+  jump: false,
+  left: false,
+  lookDown: false,
+  lookLeft: false,
+  lookRight: false,
+  lookUp: false,
+  right: false,
+  sprint: false,
+  zoomIn: false,
+  zoomOut: false,
+};
+
 interface AvatarProps {
   character: StoreLayoutCharacter;
   controlsRef: RefObject<ComponentRef<typeof OrbitControls> | null>;
   doorsRef: RefObject<number[]>;
   elevatorRef: RefObject<ElevatorState>;
   floor: StoreLayoutFloor;
+  keyboardTarget: HTMLElement | null;
   onFloorChange: (floor: StoreLayoutFloor) => void;
   avatarRef: RefObject<AvatarState>;
   solids: Solid[];
@@ -121,6 +137,7 @@ const Avatar = ({
   doorsRef,
   elevatorRef,
   floor,
+  keyboardTarget,
   onFloorChange,
   avatarRef,
   solids,
@@ -195,7 +212,8 @@ const Avatar = ({
     const group = groupRef.current;
     if (!group) return;
 
-    const move = getMove();
+    const move =
+      document.activeElement === keyboardTarget ? getMove() : IDLE_MOVE;
 
     heading.set(0, 0, -1).applyQuaternion(camera.quaternion);
     heading.y = 0;
