@@ -932,6 +932,14 @@ const StoreLayout = ({
     setRealistic(checked);
   };
 
+  // drei 只在這個元素上收 keyup，焦點不在這裡時放開的鍵收不到，進出時都要清掉
+  const handleFocusChange = (event: React.FocusEvent<HTMLElement>) => {
+    if (event.currentTarget.contains(event.relatedTarget)) return;
+
+    for (const code of MOVE_MAP.flatMap(({ keys }) => keys))
+      event.currentTarget.dispatchEvent(new KeyboardEvent("keyup", { code }));
+  };
+
   const handleControlsMouseDown = (event: React.MouseEvent) => {
     event.preventDefault();
     canvasElement?.focus({ preventScroll: true });
@@ -1035,6 +1043,8 @@ const StoreLayout = ({
         fullscreen={emulatedFullscreen}
         ref={setCanvasElement}
         variant="outlined"
+        onBlur={handleFocusChange}
+        onFocus={handleFocusChange}
         {...(hasBoard && { onKeyDown: handleKeyDown, tabIndex: 0 })}
       >
         {empty ? (
@@ -1465,6 +1475,7 @@ const StoreLayout = ({
                     doorsRef={doorsRef}
                     elevatorRef={elevatorRef}
                     floor={floor}
+                    keyboardTarget={canvasElement}
                     onFloorChange={showFloor}
                     avatarRef={avatarRef}
                     solids={solids}
