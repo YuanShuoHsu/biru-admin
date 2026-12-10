@@ -3567,10 +3567,16 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** 查看工作單印表機設定 */
+    /**
+     * 查看工作單印表機設定
+     * @deprecated
+     */
     get: operations["OrderTicketPrintersController_findAll"];
     put?: never;
-    /** 新增工作單印表機，並把目前製作中的訂單排進它的佇列 */
+    /**
+     * 已停用：新增工作單印表機；只把目前製作中的訂單排進它的佇列，新訂單不再排工作單
+     * @deprecated
+     */
     post: operations["OrderTicketPrintersController_create"];
     delete?: never;
     options?: never;
@@ -3585,7 +3591,10 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** 工作單印表機是否在線（訂單頁顯示離線提示用） */
+    /**
+     * 工作單印表機是否在線（訂單頁顯示離線提示用）
+     * @deprecated
+     */
     get: operations["OrderTicketPrintersController_status"];
     put?: never;
     post?: never;
@@ -3605,11 +3614,17 @@ export interface paths {
     get?: never;
     put?: never;
     post?: never;
-    /** 移除工作單印表機：還沒送出的工作單改排到品項現在對應的印表機，已送出的交給店員確認 */
+    /**
+     * 移除工作單印表機：還沒送出的工作單改排到品項現在對應的印表機，已送出的交給店員確認
+     * @deprecated
+     */
     delete: operations["OrderTicketPrintersController_remove"];
     options?: never;
     head?: never;
-    /** 重新命名工作單印表機 */
+    /**
+     * 重新命名工作單印表機
+     * @deprecated
+     */
     patch: operations["OrderTicketPrintersController_rename"];
     trace?: never;
   };
@@ -3621,7 +3636,10 @@ export interface paths {
       cookie?: never;
     };
     get?: never;
-    /** 重設工作單印表機帳密（舊帳密立即失效） */
+    /**
+     * 重設工作單印表機帳密（舊帳密立即失效）
+     * @deprecated
+     */
     put: operations["OrderTicketPrintersController_reset"];
     post?: never;
     delete?: never;
@@ -3638,7 +3656,10 @@ export interface paths {
       cookie?: never;
     };
     get?: never;
-    /** 設為預設工作單印表機：沒指定工作單印表機的品項改印到這台 */
+    /**
+     * 設為預設工作單印表機：沒指定工作單印表機的品項改印到這台
+     * @deprecated
+     */
     put: operations["OrderTicketPrintersController_setDefault"];
     post?: never;
     delete?: never;
@@ -3656,7 +3677,10 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** 重印工作單：在指定的工作單印表機各補印一張它負責的品項 */
+    /**
+     * 重印工作單：在指定的工作單印表機各補印一張它負責的品項
+     * @deprecated
+     */
     post: operations["OrderTicketPrintersController_reprint"];
     delete?: never;
     options?: never;
@@ -3673,7 +3697,10 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** 確認列印結果不明的工作單：有印出就結案，沒印出就重新排入佇列 */
+    /**
+     * 確認列印結果不明的工作單：有印出就結案，沒印出就重新排入佇列
+     * @deprecated
+     */
     post: operations["OrderTicketPrintersController_resolve"];
     delete?: never;
     options?: never;
@@ -3861,7 +3888,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** 收到客人的自備杯，把這杯排進工作單（訂單製作中才可） */
+    /** 收到客人的自備杯（訂單製作中才可） */
     post: operations["OrdersController_receiveItemCup"];
     delete?: never;
     options?: never;
@@ -9853,7 +9880,7 @@ export interface components {
        * @example 10.00
        */
       priceAdjustment?: string | null;
-      /** @description 客人自備杯：每杯扣自備杯折扣（最低 0），收杯前這杯不排工作單；省略代表否 */
+      /** @description 客人自備杯：每杯扣自備杯折扣（最低 0）；省略代表否 */
       customerProvidedCup?: boolean;
       /** @description 這個選項指定的杯型；null 代表不指定 */
       cupSize?: components["schemas"]["CupSize"] | null;
@@ -9915,7 +9942,7 @@ export interface components {
        * @example 10.00
        */
       priceAdjustment?: string | null;
-      /** @description 客人自備杯：每杯扣自備杯折扣（最低 0），收杯前這杯不排工作單；省略代表否 */
+      /** @description 客人自備杯：每杯扣自備杯折扣（最低 0）；省略代表否 */
       customerProvidedCup?: boolean;
       /** @description 這個選項指定的杯型；null 代表不指定 */
       cupSize?: components["schemas"]["CupSize"] | null;
@@ -12719,7 +12746,7 @@ export interface components {
       modifierId: string;
       modifierName: string;
       priceAdjustment?: string | null;
-      /** @description 客人自備杯；收杯前這杯不排工作單 */
+      /** @description 客人自備杯 */
       customerProvidedCup?: boolean;
       /** @description 這個選項指定的杯型 */
       cupSize?: components["schemas"]["CupSize"];
@@ -12961,11 +12988,20 @@ export interface components {
       refundable: boolean;
       /** @description ecpay：可直接透過綠界退刷；manual：綠界不支援此付款方式的退款 API，系統僅登錄，需店家自行退款 */
       refundChannel: components["schemas"]["RefundChannel"];
-      /** @description 在途（排隊、列印中、結果不明）的工作單與退品單 */
+      /**
+       * @deprecated
+       * @description 在途（排隊、列印中、結果不明）的工作單與退品單
+       */
       orderTicketJobs: components["schemas"]["OrderTicketJobDto"][];
-      /** @description 這張訂單的正本已送出的工作單印表機，重印只能選這些 */
+      /**
+       * @deprecated
+       * @description 這張訂單的正本已送出的工作單印表機，重印只能選這些
+       */
       orderTicketPrinterIds: string[];
-      /** @description 訂單狀態是否允許重印工作單；店家有沒有工作單印表機要另外看印表機清單 */
+      /**
+       * @deprecated
+       * @description 訂單狀態是否允許重印工作單；店家有沒有工作單印表機要另外看印表機清單
+       */
       orderTicketReprintable: boolean;
     };
     AdminOrderListResponseDto: {
@@ -13087,11 +13123,20 @@ export interface components {
       refundable: boolean;
       /** @description ecpay：可直接透過綠界退刷；manual：綠界不支援此付款方式的退款 API，系統僅登錄，需店家自行退款 */
       refundChannel: components["schemas"]["RefundChannel"];
-      /** @description 在途（排隊、列印中、結果不明）的工作單與退品單 */
+      /**
+       * @deprecated
+       * @description 在途（排隊、列印中、結果不明）的工作單與退品單
+       */
       orderTicketJobs: components["schemas"]["OrderTicketJobDto"][];
-      /** @description 這張訂單的正本已送出的工作單印表機，重印只能選這些 */
+      /**
+       * @deprecated
+       * @description 這張訂單的正本已送出的工作單印表機，重印只能選這些
+       */
       orderTicketPrinterIds: string[];
-      /** @description 訂單狀態是否允許重印工作單；店家有沒有工作單印表機要另外看印表機清單 */
+      /**
+       * @deprecated
+       * @description 訂單狀態是否允許重印工作單；店家有沒有工作單印表機要另外看印表機清單
+       */
       orderTicketReprintable: boolean;
       items: components["schemas"]["KitchenOrderItemDto"][];
     };
