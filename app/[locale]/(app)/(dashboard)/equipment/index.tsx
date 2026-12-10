@@ -24,6 +24,7 @@ import {
   Build,
   Delete,
   Edit,
+  ErrorOutlined,
   TaskAlt,
   Warning,
 } from "@mui/icons-material";
@@ -327,9 +328,25 @@ const EquipmentList = ({
         headerName: tEquipment("tasks"),
         renderCell: ({ row, value }: GridRenderCellParams<Equipment>) => {
           const orphanTask = row.tasks.find(hasNoCountedMenuItems);
+          const hasOverdueTask = row.tasks.some(({ overdue }) => overdue);
 
           return (
             <TaskCountStack direction="row">
+              {hasOverdueTask && (
+                <Tooltip title={tEquipment("task.overdue")}>
+                  {canMaintain ? (
+                    <IconButton
+                      color="error"
+                      onClick={() => handleMaintenanceLogs(row)}
+                      size="small"
+                    >
+                      <ErrorOutlined fontSize="small" />
+                    </IconButton>
+                  ) : (
+                    <ErrorOutlined color="error" fontSize="small" />
+                  )}
+                </Tooltip>
+              )}
               {orphanTask && (
                 <Tooltip title={tEquipment("task.menuItemsDeleted")}>
                   {canUpdate ? (
