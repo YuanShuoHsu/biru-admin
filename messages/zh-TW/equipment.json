@@ -62,7 +62,8 @@
     "menuItemIds": {
       "hint": "這些品項（含作為加購）出餐的份數會計入使用量週期",
       "label": "計數品項",
-      "placeholder": "選擇菜單品項"
+      "placeholder": "選擇菜單品項",
+      "unlisted": "不在點餐菜單上的品項（已下架或停售）"
     },
     "menuItemsDeleted": "計數品項已全部刪除，使用量週期不會觸發",
     "name": {

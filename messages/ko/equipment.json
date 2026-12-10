@@ -62,7 +62,8 @@
     "menuItemIds": {
       "hint": "이 품목들(추가 옵션으로 제공된 경우 포함)의 제공 수량이 사용량 주기에 집계됩니다",
       "label": "집계 메뉴 품목",
-      "placeholder": "메뉴 품목 선택"
+      "placeholder": "메뉴 품목 선택",
+      "unlisted": "주문 메뉴에 없는 품목(단종 또는 판매 중지)"
     },
     "menuItemsDeleted": "집계 메뉴 품목이 모두 삭제되어 사용량 주기가 작동하지 않습니다",
     "name": {

@@ -84,8 +84,8 @@ const EquipmentTasksDialog = ({
   const { data: menu = null } = useSWR<OrderMenu | null>(
     `/api/organizations/${organization.id}/order-menu?lang=${locale}`,
   );
-  const itemOptions = (menu?.sections ?? []).flatMap(
-    ({ menuItems }) => menuItems,
+  const menuItemOptions = (menu?.sections ?? []).flatMap(({ menuItems }) =>
+    menuItems.map(({ id, name }) => ({ id, name })),
   );
 
   const base = `/api/organizations/${organization.slug}/equipment/${equipment.id}/tasks`;
@@ -107,6 +107,13 @@ const EquipmentTasksDialog = ({
     control,
     name: ["intervalDays", "intervalServings", "menuItemIds", "name"],
   });
+
+  const itemOptions = [
+    ...menuItemOptions,
+    ...menuItemIds
+      .filter((id) => !menuItemOptions.some((option) => option.id === id))
+      .map((id) => ({ id, name: tEquipment("task.menuItemIds.unlisted") })),
+  ];
 
   const edit = (task?: EquipmentMaintenanceTask) => {
     setEditingId(task?.id);
@@ -313,6 +320,7 @@ const EquipmentTasksDialog = ({
             { shouldValidate: isSubmitted },
           )
         }
+        loading={!menu}
         options={itemOptions}
         renderInput={(params) => (
           <TextField

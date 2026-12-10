@@ -62,7 +62,8 @@
     "menuItemIds": {
       "hint": "这些品项（含作为加购）出餐的份数会计入使用量周期",
       "label": "计数品项",
-      "placeholder": "选择菜单品项"
+      "placeholder": "选择菜单品项",
+      "unlisted": "不在点餐菜单上的品项（已下架或停售）"
     },
     "menuItemsDeleted": "计数品项已全部删除，使用量周期不会触发",
     "name": {

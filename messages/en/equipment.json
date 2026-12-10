@@ -62,7 +62,8 @@
     "menuItemIds": {
       "hint": "Servings of these items, including as add-ons, count toward the usage interval",
       "label": "Counted Menu Items",
-      "placeholder": "Select menu items"
+      "placeholder": "Select menu items",
+      "unlisted": "Item not on the ordering menu (discontinued or unavailable)"
     },
     "menuItemsDeleted": "All counted menu items have been deleted, so the usage interval will never trigger",
     "name": {
