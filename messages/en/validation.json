@@ -134,7 +134,7 @@
   },
   "googleReviewUrl": {
     "invalid": "Enter a URL that starts with https.",
-    "maxLength": "The link must be at most {max} characters long."
+    "maxLength": "The link must not exceed {max} characters."
   },
   "hasMap": {
     "invalid": "Paste the HTML or URL from Google Maps “Embed a map”."
