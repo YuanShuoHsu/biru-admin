@@ -216,27 +216,31 @@ const AuditLogsPage = async ({
       )
     : fetchAuditLogs([]);
 
+  const auditLogsProps = {
+    ancestorId,
+    filterField,
+    filterOperator,
+    filterValue,
+    ingredient,
+    organization: selectedOrganization,
+    page,
+    pageSize,
+    quickFilterValue,
+    resource,
+    resourceId,
+    sortBy,
+    sortDirection,
+  };
+
   return (
-    <Suspense fallback={<AuditLogs loading resource={resource} />}>
+    <Suspense fallback={<AuditLogs {...auditLogsProps} loading />}>
       <AuditLogsContent
-        ancestorId={ancestorId}
+        {...auditLogsProps}
         auditLogs={auditLogs}
-        filterField={filterField}
-        filterOperator={filterOperator}
-        filterValue={filterValue}
-        ingredient={ingredient}
         joinedOrganizations={settle(
           isAdmin ? listOrganizations() : Promise.resolve(undefined),
         )}
-        organization={selectedOrganization}
         organizations={organizations}
-        page={page}
-        pageSize={pageSize}
-        quickFilterValue={quickFilterValue}
-        resource={resource}
-        resourceId={resourceId}
-        sortBy={sortBy}
-        sortDirection={sortDirection}
       />
     </Suspense>
   );
