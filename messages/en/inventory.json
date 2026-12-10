@@ -453,7 +453,7 @@
     "email": {
       "helperText": "Purchase orders are emailed here when sent; without one, sending only marks the order as placed.",
       "label": "Email",
-      "placeholder": "Enter the email"
+      "placeholder": "Please enter your Email"
     },
     "ingredients": {
       "label": "Ingredients",
@@ -463,7 +463,7 @@
     "leadDays": {
       "helperText": "Days from ordering to delivery, used to suggest purchase order quantities; treated as 1 day if empty.",
       "label": "Lead time (days)",
-      "placeholder": "Enter the lead time"
+      "placeholder": "Please enter your Lead time"
     },
     "name": {
       "label": "Supplier name",

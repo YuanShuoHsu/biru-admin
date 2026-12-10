@@ -463,7 +463,7 @@
     "leadDays": {
       "helperText": "订货到送达需要的天数，用于估算采购单的建议数量；未填视为 1 天。",
       "label": "到货天数",
-      "placeholder": "请输入到货天数"
+      "placeholder": "请输入您的到货天数"
     },
     "name": {
       "label": "供应商名称",
