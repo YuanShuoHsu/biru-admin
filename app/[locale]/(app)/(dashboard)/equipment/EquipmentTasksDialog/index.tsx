@@ -81,9 +81,10 @@ const EquipmentTasksDialog = ({
   const tEquipment = useTranslations("equipment");
   const tCommon = useTranslations("common");
 
-  const { data: menu = null } = useSWR<OrderMenu | null>(
-    `/api/organizations/${organization.id}/order-menu?lang=${locale}`,
-  );
+  const { data: menu = null, isLoading: menuLoading } =
+    useSWR<OrderMenu | null>(
+      `/api/organizations/${organization.id}/order-menu?lang=${locale}`,
+    );
   const menuItemOptions = (menu?.sections ?? []).flatMap(({ menuItems }) =>
     menuItems.map(({ id, name }) => ({ id, name })),
   );
@@ -311,6 +312,7 @@ const EquipmentTasksDialog = ({
       <Autocomplete
         fullWidth
         getOptionLabel={({ name }) => name}
+        getOptionKey={({ id }) => id}
         isOptionEqualToValue={(option, value) => option.id === value.id}
         multiple
         onChange={(_, value) =>
@@ -320,7 +322,7 @@ const EquipmentTasksDialog = ({
             { shouldValidate: isSubmitted },
           )
         }
-        loading={!menu}
+        loading={menuLoading}
         options={itemOptions}
         renderInput={(params) => (
           <TextField
