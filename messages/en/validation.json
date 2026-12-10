@@ -81,9 +81,6 @@
   "customerName": {
     "required": "Company name is required."
   },
-  "cutoffMinutes": {
-    "required": "Minutes before closing is required."
-  },
   "dateTime": {
     "invalid": "Date and time is not valid."
   },
@@ -186,10 +183,6 @@
   "makeupStartsAt": {
     "required": "Make-up rest start is required."
   },
-  "maxPartySize": {
-    "belowMin": "Maximum guests can't be less than minimum guests.",
-    "required": "Maximum guests is required."
-  },
   "member": {
     "required": "Please select a member."
   },
@@ -256,21 +249,6 @@
   },
   "payrollMonth": {
     "invalid": "Payroll month is not valid."
-  },
-  "pickupCutoffMinutes": {
-    "invalid": "Cutoff before closing is not valid.",
-    "max": "Cutoff before closing cannot exceed {minutes} minutes.",
-    "required": "Cutoff before closing is required."
-  },
-  "pickupLeadMinutes": {
-    "invalid": "Minimum lead time is not valid.",
-    "max": "Minimum lead time must be shorter than {days, plural, one {# day} other {# days}}, or customers will have no pickup times to choose from.",
-    "required": "Minimum lead time is required."
-  },
-  "pickupMaxAdvanceDays": {
-    "invalid": "Maximum days in advance is not valid.",
-    "max": "Maximum days in advance cannot exceed {days} days.",
-    "required": "Maximum days in advance is required."
   },
   "pickupTime": {
     "beforeClosing": "Please select a pickup time at least {minutes} minutes before closing.",
