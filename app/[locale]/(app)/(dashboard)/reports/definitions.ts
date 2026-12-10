@@ -148,7 +148,12 @@ export const SALES_MONEY_FIELDS = [
   "net",
 ] as const;
 
-export const SALES_ITEM_FIELDS = ["quantity", "refundedQuantity"] as const;
+export const SALES_ITEM_FIELDS = [
+  "quantity",
+  "refundedQuantity",
+  "likes",
+  "dislikes",
+] as const;
 
 export const SALES_GROUP_COLUMN_TYPES = {
   category: "string",

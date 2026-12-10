@@ -205,6 +205,8 @@
   },
   "sales": {
     "discount": "할인",
+    "dislikes": "싫어요",
+    "likes": "좋아요",
     "net": "순매출",
     "orders": "주문 수",
     "quantity": "수량",

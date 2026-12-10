@@ -16788,7 +16788,9 @@ export interface components {
       | "refunded"
       | "net"
       | "quantity"
-      | "refundedQuantity";
+      | "refundedQuantity"
+      | "likes"
+      | "dislikes";
     /** @enum {string} */
     SalesReportSortField:
       | "key"
@@ -16799,7 +16801,9 @@ export interface components {
       | "refunded"
       | "net"
       | "quantity"
-      | "refundedQuantity";
+      | "refundedQuantity"
+      | "likes"
+      | "dislikes";
     SalesReportRowDto: {
       /** @description 計入時間落在區間內的計入訂單數；menuItem／category 為含該品項或分類的訂單數，同一訂單會計入多列 */
       orders: number;
@@ -16819,6 +16823,10 @@ export interface components {
       quantity?: number;
       /** @description 僅 menuItem／category：退款時間落在區間內的退款份數 */
       refundedQuantity?: number;
+      /** @description 僅 menuItem／category：上述訂單中該品項（不含被加購）的訂單品項收到的顧客回饋讚數 */
+      likes?: number;
+      /** @description 僅 menuItem／category：上述訂單中該品項（不含被加購）的訂單品項收到的顧客回饋倒讚數 */
+      dislikes?: number;
     };
     SalesReportTotalsDto: {
       /** @description 計入時間落在區間內的計入訂單數 */
@@ -37095,6 +37103,8 @@ export const salesReportFilterFieldValues: ReadonlyArray<
   "net",
   "quantity",
   "refundedQuantity",
+  "likes",
+  "dislikes",
 ];
 export const salesReportSortFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["SalesReportSortField"]
@@ -37108,6 +37118,8 @@ export const salesReportSortFieldValues: ReadonlyArray<
   "net",
   "quantity",
   "refundedQuantity",
+  "likes",
+  "dislikes",
 ];
 export const inventoryReportFilterFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["InventoryReportFilterField"]

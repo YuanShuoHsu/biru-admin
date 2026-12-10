@@ -205,6 +205,8 @@
   },
   "sales": {
     "discount": "折扣",
+    "dislikes": "踩",
+    "likes": "赞",
     "net": "净额",
     "orders": "订单数",
     "quantity": "份数",

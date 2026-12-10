@@ -205,6 +205,8 @@
   },
   "sales": {
     "discount": "割引",
+    "dislikes": "よくないね",
+    "likes": "いいね",
     "net": "純売上",
     "orders": "注文数",
     "quantity": "数量",

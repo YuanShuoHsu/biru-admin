@@ -205,6 +205,8 @@
   },
   "sales": {
     "discount": "Discount",
+    "dislikes": "Dislikes",
+    "likes": "Likes",
     "net": "Net sales",
     "orders": "Orders",
     "quantity": "Quantity",
