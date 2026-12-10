@@ -12448,9 +12448,13 @@ export interface components {
       restorable: boolean;
     };
     /** @enum {string} */
-    StoreOrderReviewFilterField: "rating" | "hasReply" | "createdAt";
+    StoreOrderReviewFilterField:
+      | "rating"
+      | "hasReply"
+      | "createdAt"
+      | "submittedAt";
     /** @enum {string} */
-    StoreOrderReviewSortField: "createdAt" | "rating";
+    StoreOrderReviewSortField: "createdAt" | "rating" | "submittedAt";
     StoreOrderReviewItemDto: {
       /** @description 下單當時的品項名稱 */
       menuItemName: string;
@@ -12465,6 +12469,11 @@ export interface components {
       reply: string | null;
       /** Format: date-time */
       repliedAt: string | null;
+      /**
+       * Format: date-time
+       * @description 顧客最後一次改變評分或留言的時間；每日摘要以它判斷前一天的低分回饋
+       */
+      submittedAt: string;
       /** @description false 時新增或修改回覆會以 orderReviewReplyExpired 拒絕 */
       canReply: boolean;
       id: string;
@@ -36179,10 +36188,10 @@ export const qrOrderModeValues: ReadonlyArray<
 > = ["dineIn", "counter", "driveThru"];
 export const storeOrderReviewFilterFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["StoreOrderReviewFilterField"]
-> = ["rating", "hasReply", "createdAt"];
+> = ["rating", "hasReply", "createdAt", "submittedAt"];
 export const storeOrderReviewSortFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["StoreOrderReviewSortField"]
-> = ["createdAt", "rating"];
+> = ["createdAt", "rating", "submittedAt"];
 export const orderStatsModeDtoModeValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["OrderStatsModeDto"]["mode"]
 > = ["counter", "dineIn", "driveThru", "pickup"];

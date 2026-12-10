@@ -339,7 +339,8 @@
     "liked": "{name}（喜歡）",
     "rating": "評分",
     "repliedAt": "回覆時間",
-    "reply": "門市回覆"
+    "reply": "門市回覆",
+    "submittedAt": "顧客最後送出時間"
   },
   "status": {
     "OrderCancelled": "已取消",
