@@ -219,6 +219,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/attendance/shifts/export.csv": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 匯出全店班表 CSV */
+    get: operations["AttendanceShiftsController_exportShifts"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/attendance/shifts/calendar": {
     parameters: {
       query?: never;
@@ -6956,6 +6973,7 @@ export interface components {
       | "activeShiftExists"
       | "annualLeaveDeferralInUse"
       | "annualLeaveDeferralInvalid"
+      | "attendanceShiftExportTooLarge"
       | "belowMinimumWorkingAge"
       | "belowStatutoryPaidPercent"
       | "calendarLeaveInterval"
@@ -8984,8 +9002,9 @@ export interface components {
       | "redeemed";
     CouponRecipientResponseDto: {
       id: string;
+      grantedByName?: string | null;
       grantedByEmail?: string | null;
-      /** @description 發放者帳號已刪除（email 因此為 null） */
+      /** @description 發放者帳號已刪除（姓名與 email 因此為 null） */
       grantedByDeleted: boolean;
       source: components["schemas"]["UserCouponSource"];
       userEmail: string;
@@ -9375,6 +9394,12 @@ export interface components {
        */
       validThrough?: string;
     };
+    CatalogItemAddOnDto: {
+      /** @description 加購的目錄品項 id；與 catalogSectionId 擇一 */
+      catalogItemId?: string;
+      /** @description 加購的目錄分類 id；與 catalogItemId 擇一 */
+      catalogSectionId?: string;
+    };
     CreateCatalogItemDto: {
       /**
        * @example {
@@ -9428,6 +9453,12 @@ export interface components {
       excludedModifierIds?: string[];
       /** @description 這個品項連結的目錄選項群組 id，依陣列順序排列；整組取代 */
       modifierGroupIds?: string[];
+      /** @description 這個品項的加購目標，依陣列順序排列；整組取代 */
+      addOns?: components["schemas"]["CatalogItemAddOnDto"][];
+    };
+    CatalogItemAddOnResponseDto: {
+      catalogItemId: string | null;
+      catalogSectionId: string | null;
     };
     CatalogItemResponseDto: {
       id: string;
@@ -9479,6 +9510,8 @@ export interface components {
       excludedModifierIds: string[];
       /** @description 這個品項連結的目錄選項群組 id，依排列順序 */
       modifierGroupIds: string[];
+      /** @description 這個品項的加購目標，依排列順序 */
+      addOns: components["schemas"]["CatalogItemAddOnResponseDto"][];
       sortOrder: number;
     };
     CatalogItemListResponseDto: {
@@ -9538,6 +9571,8 @@ export interface components {
       excludedModifierIds?: string[];
       /** @description 這個品項連結的目錄選項群組 id，依陣列順序排列；整組取代 */
       modifierGroupIds?: string[];
+      /** @description 這個品項的加購目標，依陣列順序排列；整組取代 */
+      addOns?: components["schemas"]["CatalogItemAddOnDto"][];
     };
     CreateCatalogModifierGroupDto: {
       /**
@@ -12722,7 +12757,7 @@ export interface components {
       refundChannel: components["schemas"]["RefundChannel"];
       /** @description 在途（排隊、列印中、結果不明）的工作單與退品單 */
       orderTicketJobs: components["schemas"]["OrderTicketJobDto"][];
-      /** @description 這張訂單有分到品項的工作單印表機，重印只能選這些 */
+      /** @description 這張訂單的正本已送出的工作單印表機，重印只能選這些 */
       orderTicketPrinterIds: string[];
       /** @description 訂單狀態是否允許重印工作單；店家有沒有工作單印表機要另外看印表機清單 */
       orderTicketReprintable: boolean;
@@ -12853,7 +12888,7 @@ export interface components {
       refundChannel: components["schemas"]["RefundChannel"];
       /** @description 在途（排隊、列印中、結果不明）的工作單與退品單 */
       orderTicketJobs: components["schemas"]["OrderTicketJobDto"][];
-      /** @description 這張訂單有分到品項的工作單印表機，重印只能選這些 */
+      /** @description 這張訂單的正本已送出的工作單印表機，重印只能選這些 */
       orderTicketPrinterIds: string[];
       /** @description 訂單狀態是否允許重印工作單；店家有沒有工作單印表機要另外看印表機清單 */
       orderTicketReprintable: boolean;
@@ -13289,12 +13324,21 @@ export interface components {
       id: string;
       equipmentId: string;
       name: string;
-      intervalDays: number;
+      intervalDays: number | null;
+      intervalServings: number | null;
+      menuItemIds: string[];
       sortOrder: number;
       /** Format: date-time */
       lastPerformedAt: string | null;
-      /** Format: date-time */
-      dueAt: string;
+      /**
+       * Format: date-time
+       * @description 沒有天數週期時為 null
+       */
+      dueAt: string | null;
+      /** @description 這一輪（最近一次保養後）已出餐的計數份數；沒有使用量週期時為 null */
+      servingsSinceLast: number | null;
+      /** @description 天數到期或出餐份數已達使用量週期 */
+      overdue: boolean;
       /** Format: date-time */
       createdAt: string;
       /** Format: date-time */
@@ -13323,11 +13367,13 @@ export interface components {
       equipmentId: string;
       equipmentName: string;
       name: string;
-      intervalDays: number;
+      intervalDays: number | null;
+      intervalServings: number | null;
       /** Format: date-time */
       lastPerformedAt: string | null;
       /** Format: date-time */
-      dueAt: string;
+      dueAt: string | null;
+      servingsSinceLast: number | null;
       overdue: boolean;
     };
     CreateEquipmentDto: {
@@ -13351,14 +13397,22 @@ export interface components {
     CreateEquipmentMaintenanceTaskDto: {
       /** @example 清洗沖煮頭 */
       name: string;
-      /** @description 每隔幾天保養一次 */
-      intervalDays: number;
+      /** @description 每隔幾天保養一次；與 intervalServings 至少設定一種 */
+      intervalDays?: number | null;
+      /** @description 計數的菜單品項每出餐幾份保養一次；與 intervalDays 至少設定一種，設定時 menuItemIds 不能為空 */
+      intervalServings?: number | null;
+      /** @description 計數出餐份數的本店菜單品項，整組取代 */
+      menuItemIds?: string[];
     };
     UpdateEquipmentMaintenanceTaskDto: {
       /** @example 清洗沖煮頭 */
       name?: string;
-      /** @description 每隔幾天保養一次 */
-      intervalDays?: number;
+      /** @description 每隔幾天保養一次；與 intervalServings 至少設定一種 */
+      intervalDays?: number | null;
+      /** @description 計數的菜單品項每出餐幾份保養一次；與 intervalDays 至少設定一種，設定時 menuItemIds 不能為空 */
+      intervalServings?: number | null;
+      /** @description 計數出餐份數的本店菜單品項，整組取代 */
+      menuItemIds?: string[];
     };
     EquipmentMaintenanceLogResponseDto: {
       id: string;
@@ -17586,6 +17640,43 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["AttendanceShiftRecordResponseDto"][];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AttendanceShiftsController_exportShifts: {
+    parameters: {
+      query?: {
+        filterOperator?: components["schemas"]["FilterOperator"];
+        /** @description 快速搜尋命中的列舉條件,格式為 field:value1,value2 */
+        quickFilterEnums?: string[];
+        sortDirection?: components["schemas"]["SortDirection"];
+        filterField?: components["schemas"]["AttendanceShiftFilterField"];
+        sortBy?: components["schemas"]["AttendanceShiftSortField"];
+        filterValue?: string;
+        quickFilterValue?: string;
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "text/csv": string;
         };
       };
       /** @description Internal server error */
@@ -33883,6 +33974,7 @@ export const attendanceErrorCodeValues: ReadonlyArray<
   "activeShiftExists",
   "annualLeaveDeferralInUse",
   "annualLeaveDeferralInvalid",
+  "attendanceShiftExportTooLarge",
   "belowMinimumWorkingAge",
   "belowStatutoryPaidPercent",
   "calendarLeaveInterval",
