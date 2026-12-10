@@ -148,9 +148,7 @@ const MaintenanceLogsDialog = ({
       >
         {equipment.tasks.map((task) => (
           <MenuItem key={task.id} value={task.id}>
-            {task.overdue
-              ? `${task.name}${tCommon("middleDot")}${tEquipment("task.overdue")}`
-              : task.name}
+            {task.name}
           </MenuItem>
         ))}
       </TextField>
@@ -160,7 +158,7 @@ const MaintenanceLogsDialog = ({
         onChange={(date) =>
           setValue(
             "performedAt",
-            date ? (date.isValid() ? date.toISOString() : "") : null,
+            !date ? null : date.isValid() ? date.toISOString() : "Invalid Date",
             { shouldValidate: isSubmitted },
           )
         }
@@ -197,6 +195,7 @@ const MaintenanceLogsDialog = ({
                 ? tEquipment("log.loading")
                 : tEquipment("log.history", {
                     count: total,
+                    more: String(total > logs.length),
                     shown: logs.length,
                   })}
             </ListSubheader>
@@ -207,11 +206,8 @@ const MaintenanceLogsDialog = ({
               <ListItemText
                 primary={format.dateTime(new Date(log.performedAt), "dateTime")}
                 secondary={[
-                  log.performedByEmail
-                    ? [log.performedByName, log.performedByEmail]
-                        .filter(Boolean)
-                        .join(" ")
-                    : tEquipment("log.performedByDeleted"),
+                  log.performedByName ?? tCommon("deletedAccount"),
+                  log.performedByEmail,
                   log.note,
                 ]
                   .filter(Boolean)

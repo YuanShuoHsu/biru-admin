@@ -28,14 +28,13 @@
         "title": "メンテナンス完了"
       }
     },
-    "history": "{count, plural, =0 {メンテナンス記録はまだありません} other {メンテナンス記録 {count, number} 件（最新 {shown, number} 件を表示）}}",
+    "history": "{count, plural, =0 {メンテナンス記録はまだありません} other {メンテナンス記録 {count, number} 件{more, select, true {（最新 {shown, number} 件を表示）} other {}}}}",
     "label": "メンテナンス記録",
     "loading": "メンテナンス記録を読み込んでいます…",
     "performedAt": {
       "hint": "未入力の場合は現在の日時",
       "label": "完了日時"
     },
-    "performedByDeleted": "アカウント削除済み",
     "taskId": {
       "label": "メンテナンス項目"
     },

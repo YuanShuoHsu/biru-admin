@@ -28,14 +28,13 @@
         "title": "유지보수 완료"
       }
     },
-    "history": "{count, plural, =0 {아직 유지보수 기록이 없습니다} other {유지보수 기록 {count, number}건(최근 {shown, number}건 표시)}}",
+    "history": "{count, plural, =0 {아직 유지보수 기록이 없습니다} other {유지보수 기록 {count, number}건{more, select, true {(최근 {shown, number}건 표시)} other {}}}}",
     "label": "유지보수 기록",
     "loading": "유지보수 기록을 불러오는 중…",
     "performedAt": {
       "hint": "비워 두면 현재 시간",
       "label": "완료 시간"
     },
-    "performedByDeleted": "삭제된 계정",
     "taskId": {
       "label": "유지보수 항목"
     },

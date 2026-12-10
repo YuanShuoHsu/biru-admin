@@ -28,14 +28,13 @@
         "title": "完成保养"
       }
     },
-    "history": "{count, plural, =0 {尚无保养记录} other {保养记录共 {count, number} 条，显示最近 {shown, number} 条}}",
+    "history": "{count, plural, =0 {尚无保养记录} other {保养记录共 {count, number} 条{more, select, true {，显示最近 {shown, number} 条} other {}}}}",
     "label": "保养记录",
     "loading": "正在加载保养记录…",
     "performedAt": {
       "hint": "未填则为现在",
       "label": "完成时间"
     },
-    "performedByDeleted": "账号已删除",
     "taskId": {
       "label": "保养项目"
     },

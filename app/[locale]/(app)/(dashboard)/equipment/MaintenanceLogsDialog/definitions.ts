@@ -12,6 +12,9 @@ export const useMaintenanceLogFormSchema = () => {
     performedAt: z
       .string()
       .nullable()
+      .refine((value) => value === null || !Number.isNaN(Date.parse(value)), {
+        error: tValidation("dateTime.invalid"),
+      })
       .refine((value) => value === null || new Date(value) <= new Date(), {
         error: tValidation("maintenancePerformedAt.maxDateTime"),
       }),
