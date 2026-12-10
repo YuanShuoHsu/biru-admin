@@ -9,6 +9,7 @@ import { Suspense } from "react";
 import BreakEven from "./BreakEven";
 import Checklists from "./Checklists";
 import Coupons from "./Coupons";
+import Maintenance from "./Maintenance";
 import Menus, { type MenuItemSales } from "./Menus";
 import Orders from "./Orders";
 import Overview from "./Overview";
@@ -16,6 +17,7 @@ import Waitlist from "./Waitlist";
 import {
   DASHBOARD_RANGES,
   type DashboardRange,
+  MAINTENANCE_DUE_WITHIN_DAYS,
   resolveDashboardRange,
 } from "./definitions";
 import { SectionsStack } from "./styled";
@@ -32,6 +34,7 @@ import {
 
 import type { UserStatsResponse } from "@/types/admins";
 import type { ChecklistRun } from "@/types/checklists";
+import type { EquipmentMaintenanceDue } from "@/types/equipment";
 import type { OrderMenu } from "@/types/menus";
 import type { MenuItemSalesResponse, OrderStatsResponse } from "@/types/orders";
 import type { OrganizationStats } from "@/types/organizations";
@@ -289,6 +292,22 @@ const ChecklistsContent = async ({
   return <Checklists runs={checklistRunsResult.data} />;
 };
 
+interface MaintenanceContentProps {
+  dueTasks: Promise<FetchResult<EquipmentMaintenanceDue[]>>;
+}
+
+const MaintenanceContent = async ({
+  dueTasks: dueTasksPromise,
+}: MaintenanceContentProps) => {
+  const dueTasksResult = await dueTasksPromise;
+
+  if (dueTasksResult.error) return <ErrorAlert />;
+
+  if (!dueTasksResult.data.length) return null;
+
+  return <Maintenance dueTasks={dueTasksResult.data} />;
+};
+
 interface BreakEvenContentProps {
   breakEven: Promise<FetchResult<BreakEvenReportResponse | null>>;
   currency: string;
@@ -399,6 +418,14 @@ const DashboardContent = async ({
         )
       : Promise.resolve([]),
   );
+  const maintenanceDueTasks = settle(
+    organizationSlug && !selectedOrganization?.closedAt
+      ? fetcher<EquipmentMaintenanceDue[]>(
+          `/api/organizations/${organizationSlug}/equipment/maintenance/due?withinDays=${MAINTENANCE_DUE_WITHIN_DAYS}`,
+          fetchOptions,
+        )
+      : Promise.resolve([]),
+  );
   const memberRole = resolvedOrganizationId
     ? getMemberRole(resolvedOrganizationId)
     : Promise.resolve(null);
@@ -480,6 +507,9 @@ const DashboardContent = async ({
       </Suspense>
       <Suspense>
         <ChecklistsContent checklistRuns={checklistRuns} />
+      </Suspense>
+      <Suspense>
+        <MaintenanceContent dueTasks={maintenanceDueTasks} />
       </Suspense>
     </SectionsStack>
   );

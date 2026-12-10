@@ -5,3 +5,5 @@ export type EquipmentListResponse =
   components["schemas"]["EquipmentListResponseDto"];
 export type CreateEquipmentDto = components["schemas"]["CreateEquipmentDto"];
 export type UpdateEquipmentDto = components["schemas"]["UpdateEquipmentDto"];
+export type EquipmentMaintenanceDue =
+  components["schemas"]["EquipmentMaintenanceDueResponseDto"];
