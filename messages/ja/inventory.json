@@ -277,6 +277,12 @@
         "title": "明細を表示"
       }
     },
+    "createdByEmail": {
+      "label": "検収者のメール"
+    },
+    "createdByName": {
+      "label": "検収者"
+    },
     "itemCount": {
       "label": "品目数"
     },

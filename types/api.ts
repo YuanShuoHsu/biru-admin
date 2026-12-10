@@ -11538,6 +11538,8 @@ export interface components {
       updatedAt: string;
       ingredientName: components["schemas"]["LocalizedTextDto"];
       unitCode: components["schemas"]["UnitCode"];
+      /** @description 數量乘進價，四捨五入到小數兩位；未定價時為 null；無 purchasing 權限時不回傳 */
+      subtotal?: string | null;
     };
     InventoryReceiptResponseDto: {
       id: string;
@@ -11551,6 +11553,10 @@ export interface components {
       note?: string | null;
       /** @description 點收人 */
       createdBy?: string | null;
+      createdByName: string | null;
+      createdByEmail: string | null;
+      /** @description 各項數量乘進價、先四捨五入到小數兩位再相加；有未定價的品項時為 null；無 purchasing 權限時不回傳 */
+      totalCost?: string | null;
       inventoryTransactions: components["schemas"]["InventoryReceiptTransactionDto"][];
       /** Format: date-time */
       createdAt: string;
@@ -11585,13 +11591,13 @@ export interface components {
       note?: string | null;
       /** @description 點收人 */
       createdBy?: string | null;
+      /** @description 各項數量乘進價、先四捨五入到小數兩位再相加；有未定價的品項時為 null；無 purchasing 權限時不回傳 */
+      totalCost?: string | null;
       /** Format: date-time */
       createdAt: string;
       /** Format: date-time */
       updatedAt: string;
       itemCount: number;
-      /** @description 各項數量乘進價的合計；有未定價的品項時為 null；無 purchasing 權限時不回傳 */
-      totalCost?: string | null;
     };
     InventoryReceiptListResponseDto: {
       data: components["schemas"]["InventoryReceiptSummaryDto"][];

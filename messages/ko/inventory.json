@@ -277,6 +277,12 @@
         "title": "상세 보기"
       }
     },
+    "createdByEmail": {
+      "label": "검수자 이메일"
+    },
+    "createdByName": {
+      "label": "검수자"
+    },
     "itemCount": {
       "label": "품목 수"
     },

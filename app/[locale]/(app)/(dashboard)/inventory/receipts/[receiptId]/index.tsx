@@ -56,12 +56,32 @@ const InventoryReceiptDetail = ({
             label: tInventory("receipts.supplierName.label"),
             value: receipt.supplierName || <EmptyCell />,
           },
+          {
+            key: "totalCost",
+            label: tInventory("receipts.totalCost.label"),
+            value:
+              receipt.totalCost == null
+                ? tInventory("receipts.totalCost.unavailable")
+                : formatMoney(Number(receipt.totalCost), currency, {
+                    maximumFractionDigits: 2,
+                  }),
+          },
         ]
       : []),
     {
       key: "note",
       label: tInventory("receipts.note.label"),
       value: receipt.note || <EmptyCell />,
+    },
+    {
+      key: "createdByName",
+      label: tInventory("receipts.createdByName.label"),
+      value: receipt.createdByName ?? tCommon("deletedAccount"),
+    },
+    {
+      key: "createdByEmail",
+      label: tInventory("receipts.createdByEmail.label"),
+      value: receipt.createdByEmail || <EmptyCell />,
     },
     {
       key: "createdAt",
@@ -103,6 +123,20 @@ const InventoryReceiptDetail = ({
                       { priceCurrency: currency, unitCode: row.unitCode },
                       { format, formatMoney, tCommon, tInventory },
                     ),
+            },
+            {
+              field: "subtotal",
+              headerName: tCommon("subtotal"),
+              renderCell: renderEmptyableCell,
+              type: "number" as const,
+              valueFormatter: (
+                value: InventoryReceiptTransaction["subtotal"],
+              ) =>
+                value == null
+                  ? ""
+                  : formatMoney(Number(value), currency, {
+                      maximumFractionDigits: 2,
+                    }),
             },
           ]
         : []),

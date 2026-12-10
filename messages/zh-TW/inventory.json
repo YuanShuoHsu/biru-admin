@@ -277,6 +277,12 @@
         "title": "查看明細"
       }
     },
+    "createdByEmail": {
+      "label": "點收人 Email"
+    },
+    "createdByName": {
+      "label": "點收人"
+    },
     "itemCount": {
       "label": "品項數"
     },
