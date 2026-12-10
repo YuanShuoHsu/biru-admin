@@ -75,6 +75,7 @@ import {
   ManageAccounts,
   ManageSearch,
   MenuBook,
+  MoveToInbox,
   MyLocation,
   Payments,
   PendingActions,
@@ -664,6 +665,12 @@ const routes: Route[] = [
         label: "inventory.recipes.label",
         query: ["organization", "page", "pageSize"],
         segment: "recipes",
+      },
+      {
+        icon: MoveToInbox,
+        label: "inventory.receipts.label",
+        query: ["organization", "page", "pageSize"],
+        segment: "receipts",
       },
       {
         children: [

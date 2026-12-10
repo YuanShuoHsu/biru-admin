@@ -270,6 +270,25 @@
     },
     "label": "Price history"
   },
+  "receipts": {
+    "itemCount": {
+      "label": "Items"
+    },
+    "label": "Deliveries",
+    "note": {
+      "label": "Notes"
+    },
+    "receivedAt": {
+      "label": "Received at"
+    },
+    "supplierName": {
+      "label": "Supplier"
+    },
+    "totalCost": {
+      "label": "Total",
+      "unavailable": "Not available"
+    }
+  },
   "recipes": {
     "actions": {
       "createRecipe": {

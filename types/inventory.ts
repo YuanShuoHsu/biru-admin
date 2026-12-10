@@ -2,6 +2,8 @@ import {
   baseUnitCodeValues,
   ingredientFilterFieldValues,
   ingredientSortFieldValues,
+  inventoryReceiptFilterFieldValues,
+  inventoryReceiptSortFieldValues,
   inventoryTransactionFilterFieldValues,
   inventoryTransactionSortFieldValues,
   recipeFilterFieldValues,
@@ -27,6 +29,10 @@ export type IngredientPriceImpactItem =
   components["schemas"]["IngredientPriceImpactItemDto"];
 export type IngredientListResponse =
   components["schemas"]["IngredientListResponseDto"];
+export type InventoryReceiptListResponse =
+  components["schemas"]["InventoryReceiptListResponseDto"];
+export type InventoryReceiptSummary =
+  components["schemas"]["InventoryReceiptSummaryDto"];
 export type InventoryTransaction =
   components["schemas"]["InventoryTransactionResponseDto"];
 export type InventoryTransactionListResponse =
@@ -51,6 +57,10 @@ export type UnitCode = components["schemas"]["UnitCode"];
 export type IngredientFilterField =
   (typeof ingredientFilterFieldValues)[number];
 export type IngredientSortField = (typeof ingredientSortFieldValues)[number];
+export type InventoryReceiptFilterField =
+  (typeof inventoryReceiptFilterFieldValues)[number];
+export type InventoryReceiptSortField =
+  (typeof inventoryReceiptSortFieldValues)[number];
 export type InventoryTransactionFilterField =
   (typeof inventoryTransactionFilterFieldValues)[number];
 export type InventoryTransactionSortField =

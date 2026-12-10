@@ -270,6 +270,25 @@
     },
     "label": "價格紀錄"
   },
+  "receipts": {
+    "itemCount": {
+      "label": "品項數"
+    },
+    "label": "進貨",
+    "note": {
+      "label": "備註"
+    },
+    "receivedAt": {
+      "label": "到貨時間"
+    },
+    "supplierName": {
+      "label": "供應商"
+    },
+    "totalCost": {
+      "label": "合計",
+      "unavailable": "無法計算"
+    }
+  },
   "recipes": {
     "actions": {
       "createRecipe": {
