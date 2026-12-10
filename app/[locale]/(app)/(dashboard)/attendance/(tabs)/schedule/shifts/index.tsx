@@ -248,6 +248,7 @@ const Shifts = ({
             mutate={mutate}
             openingHours={openingHours}
             organizationSlug={organizationSlug}
+            recentShifts={rows}
             shiftTypes={shiftTypes}
             teams={teams}
           />
@@ -261,6 +262,7 @@ const Shifts = ({
       mutate,
       openingHours,
       organizationSlug,
+      rows,
       setDialog,
       shiftTypes,
       tAttendance,
