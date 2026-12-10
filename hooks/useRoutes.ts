@@ -667,6 +667,14 @@ const routes: Route[] = [
         segment: "recipes",
       },
       {
+        children: [
+          {
+            icon: MoveToInbox,
+            label: "inventory.receipts.items.label",
+            query: ["organization"],
+            segment: "[receiptId]",
+          },
+        ],
         icon: MoveToInbox,
         label: "inventory.receipts.label",
         query: ["organization", "page", "pageSize"],

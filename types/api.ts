@@ -11509,6 +11509,36 @@ export interface components {
       note?: string | null;
       items: components["schemas"]["CreateInventoryReceiptItemDto"][];
     };
+    InventoryReceiptTransactionDto: {
+      id: string;
+      ingredientId: string;
+      organizationId: string;
+      /** @description 帶正負的異動量 */
+      quantity: string;
+      /** @description 這筆異動之後的帳上結存 */
+      balance: string;
+      reason: components["schemas"]["InventoryTransactionReason"];
+      /** @description 無 purchasing 權限時不回傳 */
+      unitCost?: string | null;
+      /** @description 同一次製作批次的異動共用 */
+      productionBatchId?: string | null;
+      wasteReason?: components["schemas"]["WasteReason"] | null;
+      wasteBatchId?: string | null;
+      wasteMenuItemId?: string | null;
+      wasteServings?: number | null;
+      receiptId?: string | null;
+      orderId?: string | null;
+      orderNumber?: string | null;
+      note?: string | null;
+      /** @description 登記這筆異動的使用者；訂單扣料與還原沒有操作者 */
+      createdBy?: string | null;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      updatedAt: string;
+      ingredientName: components["schemas"]["LocalizedTextDto"];
+      unitCode: components["schemas"]["UnitCode"];
+    };
     InventoryReceiptResponseDto: {
       id: string;
       organizationId: string;
@@ -11521,7 +11551,7 @@ export interface components {
       note?: string | null;
       /** @description 點收人 */
       createdBy?: string | null;
-      inventoryTransactions: components["schemas"]["InventoryTransactionResponseDto"][];
+      inventoryTransactions: components["schemas"]["InventoryReceiptTransactionDto"][];
       /** Format: date-time */
       createdAt: string;
       /** Format: date-time */

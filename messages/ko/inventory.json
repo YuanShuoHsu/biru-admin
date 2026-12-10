@@ -271,8 +271,17 @@
     "label": "가격 기록"
   },
   "receipts": {
+    "actions": {
+      "label": "작업",
+      "viewItems": {
+        "title": "상세 보기"
+      }
+    },
     "itemCount": {
       "label": "품목 수"
+    },
+    "items": {
+      "label": "입고 상세"
     },
     "label": "입고",
     "note": {

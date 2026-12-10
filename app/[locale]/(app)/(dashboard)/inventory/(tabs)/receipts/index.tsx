@@ -1,7 +1,7 @@
 "use client";
 
 import { useFormatter, useTranslations } from "next-intl";
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import useSWR from "swr";
 
 import DataGrid from "@/components/DataGrid";
@@ -18,7 +18,12 @@ import {
 } from "@/hooks/useFilterOperators";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 
-import type { GridColDef } from "@mui/x-data-grid";
+import { useRouter } from "@/i18n/navigation";
+
+import { ListAlt } from "@mui/icons-material";
+import { IconButton, Stack, Tooltip } from "@mui/material";
+import { styled } from "@mui/material/styles";
+import type { GridColDef, GridRenderCellParams } from "@mui/x-data-grid";
 import { useGridApiRef } from "@mui/x-data-grid";
 
 import type { FilterOperator, SortDirection } from "@/types/dataGrid";
@@ -32,6 +37,13 @@ import type { Organization } from "@/types/organizations";
 
 import { getDataGridSearchParams } from "@/utils/dataGrid";
 import { fetcher } from "@/utils/fetcher";
+import { getHref } from "@/utils/href";
+
+const ActionsStack = styled(Stack)(({ theme }) => ({
+  height: "100%",
+  alignItems: "center",
+  gap: theme.spacing(1),
+}));
 
 interface InventoryReceiptsProps {
   canViewPurchasing?: boolean;
@@ -93,6 +105,8 @@ const InventoryReceipts = ({
 
   const formatMoney = useFormatMoney();
 
+  const router = useRouter();
+
   const apiRef = useGridApiRef();
 
   const tCommon = useTranslations("common");
@@ -130,8 +144,38 @@ const InventoryReceipts = ({
     },
   );
 
+  const handleViewItems = useCallback(
+    ({ id }: InventoryReceiptSummary) =>
+      router.push(
+        getHref(`/inventory/receipts/${id}`, {
+          organization: organizationSlug,
+        }),
+      ),
+    [organizationSlug, router],
+  );
+
   const columns = useMemo<GridColDef[]>(
     () => [
+      {
+        disableColumnMenu: true,
+        disableExport: true,
+        field: "actions",
+        filterable: false,
+        headerName: tInventory("receipts.actions.label"),
+        renderCell: ({
+          row,
+        }: GridRenderCellParams<InventoryReceiptSummary>) => (
+          <ActionsStack direction="row">
+            <Tooltip title={tInventory("receipts.actions.viewItems.title")}>
+              <IconButton onClick={() => handleViewItems(row)} size="small">
+                <ListAlt fontSize="small" />
+              </IconButton>
+            </Tooltip>
+          </ActionsStack>
+        ),
+        resizable: false,
+        sortable: false,
+      },
       {
         field: "receivedAt",
         filterOperators: dateFilterOperators,
@@ -192,6 +236,7 @@ const InventoryReceipts = ({
       dateFilterOperators,
       format,
       formatMoney,
+      handleViewItems,
       numberFilterOperators,
       stringFilterOperators,
       tCommon,
