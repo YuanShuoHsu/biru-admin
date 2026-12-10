@@ -42,7 +42,8 @@
   },
   "checklists": {
     "incomplete": "未完了のチェックリスト",
-    "incompleteValue": "{incomplete, number} / {total, number} 件未完了"
+    "incompleteValue": "{incomplete, number} / {total, number} 件未完了",
+    "allCompleted": "今日のチェックリストはすべて完了しました"
   },
   "breakEven": {
     "period": "今月",

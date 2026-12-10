@@ -42,7 +42,8 @@
   },
   "checklists": {
     "incomplete": "Incomplete Checklists",
-    "incompleteValue": "{incomplete, number} / {total, number} incomplete"
+    "incompleteValue": "{incomplete, number} / {total, number} incomplete",
+    "allCompleted": "All of today's checklists are done"
   },
   "breakEven": {
     "period": "This month",
