@@ -320,7 +320,9 @@ const toReportGridQuery = (tab: ReportTab, params: URLSearchParams) => {
   )
     params.set(
       "filterValue",
-      scaleFilterValue(filterValue, (value) => value / 100),
+      scaleFilterValue(filterValue, (value) =>
+        Number((value / 100).toPrecision(15)),
+      ),
     );
 
   return params.toString();
