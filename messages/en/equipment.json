@@ -1,0 +1,41 @@
+{
+  "actions": {
+    "create": {
+      "success": "Equipment added",
+      "title": "Add Equipment"
+    },
+    "delete": {
+      "confirm": "Are you sure you want to delete <bold>{name}</bold>? Its maintenance tasks and records will be deleted too. You can restore it from Recently deleted within 30 days.",
+      "success": "Equipment deleted",
+      "title": "Delete Equipment"
+    },
+    "label": "Actions",
+    "update": {
+      "success": "Equipment updated",
+      "title": "Edit Equipment"
+    }
+  },
+  "brand": {
+    "label": "Brand",
+    "placeholder": "Enter the equipment brand"
+  },
+  "createdAt": "Created At",
+  "label": "Store Equipment",
+  "model": {
+    "label": "Model",
+    "placeholder": "Enter the equipment model"
+  },
+  "name": {
+    "label": "Equipment Name",
+    "placeholder": "e.g. Espresso machine"
+  },
+  "note": {
+    "label": "Note",
+    "placeholder": "Enter a note"
+  },
+  "purchasedOn": {
+    "label": "Purchase Date"
+  },
+  "tasks": "Maintenance Tasks",
+  "updatedAt": "Updated At"
+}

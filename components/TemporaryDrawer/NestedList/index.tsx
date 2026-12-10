@@ -70,6 +70,9 @@ const useNavGroups = (): NavGroup[] => {
               ...(hasRolePermission(memberRole, { cashDevice: ["read"] })
                 ? [navItem("/cash-devices")]
                 : []),
+              ...(hasRolePermission(memberRole, { equipment: ["read"] })
+                ? [navItem("/equipment")]
+                : []),
               ...(isAdmin ||
               hasRolePermission(memberRole, { revenue: ["read"] }) ||
               hasRolePermission(memberRole, {

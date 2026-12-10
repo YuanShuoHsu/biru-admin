@@ -519,5 +519,18 @@
   },
   "cashDeviceVendor": {
     "maxLength": "제조사는 100자를 초과할 수 없습니다."
+  },
+  "equipmentBrand": {
+    "maxLength": "브랜드는 100자를 초과할 수 없습니다."
+  },
+  "equipmentModel": {
+    "maxLength": "모델은 100자를 초과할 수 없습니다."
+  },
+  "equipmentName": {
+    "maxLength": "설비 이름은 50자를 초과할 수 없습니다.",
+    "required": "설비 이름은 필수입니다."
+  },
+  "equipmentNote": {
+    "maxLength": "메모는 500자를 초과할 수 없습니다."
   }
 }

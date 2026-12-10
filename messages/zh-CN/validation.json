@@ -519,5 +519,18 @@
   },
   "cashDeviceVendor": {
     "maxLength": "厂商不能超过 100 个字符。"
+  },
+  "equipmentBrand": {
+    "maxLength": "品牌不能超过 100 个字符。"
+  },
+  "equipmentModel": {
+    "maxLength": "型号不能超过 100 个字符。"
+  },
+  "equipmentName": {
+    "maxLength": "设备名称不能超过 50 个字符。",
+    "required": "设备名称为必填。"
+  },
+  "equipmentNote": {
+    "maxLength": "备注不能超过 500 个字符。"
   }
 }

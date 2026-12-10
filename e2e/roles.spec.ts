@@ -147,6 +147,17 @@ const ACTIONS: {
       return page.getByText("No rows.");
     },
   },
+  {
+    allowed: "ADMIN",
+    denied: "MEMBER",
+    entries: (page) => [page.getByRole("button", { name: "Add Equipment" })],
+    name: "store equipment",
+    open: async (page) => {
+      await page.goto("/en/equipment");
+
+      return page.getByText("No rows.");
+    },
+  },
 ];
 
 for (const { allowed, denied, entries, name, open } of ACTIONS)

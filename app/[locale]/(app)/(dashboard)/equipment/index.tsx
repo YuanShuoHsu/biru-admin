@@ -1,0 +1,313 @@
+"use client";
+
+import { useFormatter, useTranslations } from "next-intl";
+import { enqueueSnackbar } from "notistack";
+import { useCallback, useMemo } from "react";
+import useSWR from "swr";
+
+import EquipmentDialog from "./EquipmentDialog";
+
+import { toStoreDate } from "@/app/[locale]/(app)/(dashboard)/reports/definitions";
+
+import DataGrid from "@/components/DataGrid";
+import { renderEmptyableCell } from "@/components/EmptyCell";
+
+import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
+import { DEFAULT_PAGE_SIZE, getPageSizeOptions } from "@/constants/pagination";
+
+import { useDataGridQueryState } from "@/hooks/useDataGridQueryState";
+
+import { Add, Delete, Edit } from "@mui/icons-material";
+import {
+  Button,
+  DialogContentText,
+  IconButton,
+  Stack,
+  Tooltip,
+} from "@mui/material";
+import { styled } from "@mui/material/styles";
+import type { GridColDef, GridRenderCellParams } from "@mui/x-data-grid";
+import { useGridApiRef } from "@mui/x-data-grid";
+
+import { useDialogStore } from "@/providers/dialog-store-provider";
+
+import type { Equipment, EquipmentListResponse } from "@/types/equipment";
+import type { Organization } from "@/types/organizations";
+
+import { getGridSearchParams } from "@/utils/dataGrid";
+import { getErrorMessage } from "@/utils/errors";
+import { fetcher } from "@/utils/fetcher";
+
+const ActionsStack = styled(Stack)(({ theme }) => ({
+  height: "100%",
+  alignItems: "center",
+  gap: theme.spacing(1),
+}));
+
+const ToolbarStack = styled(Stack)(({ theme }) => ({
+  flexWrap: "wrap",
+  alignItems: "center",
+  gap: theme.spacing(2),
+}));
+
+interface EquipmentListProps {
+  canCreate?: boolean;
+  canDelete?: boolean;
+  canUpdate?: boolean;
+  loading?: boolean;
+  organization?: Organization;
+  page?: number;
+  pageSize?: number;
+  rowCount?: number;
+  rows?: Equipment[];
+}
+
+const EquipmentList = ({
+  canCreate = false,
+  canDelete = false,
+  canUpdate = false,
+  loading = false,
+  organization,
+  page = 1,
+  pageSize = DEFAULT_PAGE_SIZE,
+  rowCount: initialRowCount = 0,
+  rows: initialRows = [],
+}: EquipmentListProps) => {
+  const organizationSlug = organization?.slug ?? "";
+
+  const { handlePaginationModelChange, paginationModel } =
+    useDataGridQueryState({ page, pageSize });
+
+  const { setDialog } = useDialogStore((state) => state);
+
+  const format = useFormatter();
+
+  const apiRef = useGridApiRef();
+
+  const tEquipment = useTranslations("equipment");
+  const tCommon = useTranslations("common");
+
+  const {
+    data: { data: rows, total: rowCount } = {
+      data: initialRows,
+      total: initialRowCount,
+    },
+    mutate,
+    isValidating,
+  } = useSWR(
+    !loading && [
+      `/api/organizations/${organizationSlug}/equipment`,
+      paginationModel.page,
+      paginationModel.pageSize,
+    ],
+    async () =>
+      fetcher<EquipmentListResponse>(
+        `/api/organizations/${organizationSlug}/equipment?${getGridSearchParams({ page: paginationModel.page + 1, pageSize: paginationModel.pageSize })}`,
+      ),
+    {
+      fallbackData: { data: initialRows, total: initialRowCount },
+      keepPreviousData: true,
+      onSuccess: () => {
+        setTimeout(() => {
+          apiRef.current?.autosizeColumns(autosizeOptions);
+        }, 0);
+      },
+    },
+  );
+
+  const handleCreateEquipment = useCallback(() => {
+    setDialog({
+      content: (
+        <EquipmentDialog
+          equipment={null}
+          mutate={mutate}
+          organizationSlug={organizationSlug}
+        />
+      ),
+      formId: "equipment-form",
+      open: true,
+      title: tEquipment("actions.create.title"),
+    });
+  }, [mutate, organizationSlug, setDialog, tEquipment]);
+
+  const handleUpdateEquipment = useCallback(
+    (equipment: Equipment) => {
+      setDialog({
+        content: (
+          <EquipmentDialog
+            equipment={equipment}
+            mutate={mutate}
+            organizationSlug={organizationSlug}
+          />
+        ),
+        formId: "equipment-form",
+        open: true,
+        title: tEquipment("actions.update.title"),
+      });
+    },
+    [mutate, organizationSlug, setDialog, tEquipment],
+  );
+
+  const handleDeleteEquipment = useCallback(
+    ({ id, name }: Equipment) => {
+      setDialog({
+        content: (
+          <DialogContentText>
+            {tEquipment.rich("actions.delete.confirm", {
+              bold: (chunks) => <strong>{chunks}</strong>,
+              name,
+            })}
+          </DialogContentText>
+        ),
+        onConfirm: async () => {
+          try {
+            await fetcher(
+              `/api/organizations/${organizationSlug}/equipment/${id}`,
+              { method: "DELETE" },
+            );
+
+            enqueueSnackbar(tEquipment("actions.delete.success"), {
+              variant: "success",
+            });
+
+            mutate();
+          } catch (error) {
+            enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+          }
+        },
+        open: true,
+        title: tEquipment("actions.delete.title"),
+      });
+    },
+    [mutate, organizationSlug, setDialog, tEquipment],
+  );
+
+  const columns = useMemo<GridColDef[]>(
+    () => [
+      ...(canUpdate || canDelete
+        ? [
+            {
+              disableColumnMenu: true,
+              disableExport: true,
+              field: "actions",
+              headerName: tEquipment("actions.label"),
+              renderCell: ({ row }: GridRenderCellParams<Equipment>) => (
+                <ActionsStack direction="row">
+                  {canUpdate && (
+                    <Tooltip title={tEquipment("actions.update.title")}>
+                      <IconButton
+                        onClick={() => handleUpdateEquipment(row)}
+                        size="small"
+                      >
+                        <Edit fontSize="small" />
+                      </IconButton>
+                    </Tooltip>
+                  )}
+                  {canDelete && (
+                    <Tooltip title={tEquipment("actions.delete.title")}>
+                      <IconButton
+                        color="error"
+                        onClick={() => handleDeleteEquipment(row)}
+                        size="small"
+                      >
+                        <Delete fontSize="small" />
+                      </IconButton>
+                    </Tooltip>
+                  )}
+                </ActionsStack>
+              ),
+              resizable: false,
+            },
+          ]
+        : []),
+      { field: "name", headerName: tEquipment("name.label") },
+      {
+        field: "brand",
+        headerName: `${tEquipment("brand.label")} ${tCommon("optional")}`,
+        renderCell: renderEmptyableCell,
+      },
+      {
+        field: "model",
+        headerName: `${tEquipment("model.label")} ${tCommon("optional")}`,
+        renderCell: renderEmptyableCell,
+      },
+      {
+        field: "purchasedOn",
+        headerName: `${tEquipment("purchasedOn.label")} ${tCommon("optional")}`,
+        renderCell: renderEmptyableCell,
+        valueFormatter: (value: string | null) =>
+          value ? format.dateTime(toStoreDate(value).toDate(), "date") : "",
+      },
+      {
+        field: "tasks",
+        headerName: tEquipment("tasks"),
+        type: "number",
+        valueGetter: (_value, row: Equipment) => row.tasks.length,
+      },
+      {
+        field: "note",
+        headerName: `${tEquipment("note.label")} ${tCommon("optional")}`,
+        maxWidth: 320,
+        renderCell: renderEmptyableCell,
+      },
+      {
+        field: "createdAt",
+        headerName: tEquipment("createdAt"),
+        valueFormatter: (value: string) =>
+          format.dateTime(new Date(value), "short"),
+      },
+      {
+        field: "updatedAt",
+        headerName: tEquipment("updatedAt"),
+        valueFormatter: (value: string) =>
+          format.dateTime(new Date(value), "short"),
+      },
+    ],
+    [
+      canDelete,
+      canUpdate,
+      format,
+      handleDeleteEquipment,
+      handleUpdateEquipment,
+      tCommon,
+      tEquipment,
+    ],
+  );
+
+  return (
+    <>
+      {canCreate && (
+        <ToolbarStack direction="row">
+          <Button
+            onClick={handleCreateEquipment}
+            size="small"
+            startIcon={<Add />}
+            variant="contained"
+          >
+            {tEquipment("actions.create.title")}
+          </Button>
+        </ToolbarStack>
+      )}
+      <DataGrid
+        {...DATA_GRID_PROPS}
+        apiRef={apiRef}
+        columns={columns}
+        disableColumnFilter
+        disableColumnSorting
+        loading={loading || isValidating}
+        onPaginationModelChange={handlePaginationModelChange}
+        pageSizeOptions={getPageSizeOptions(paginationModel.pageSize)}
+        paginationMode="server"
+        paginationModel={paginationModel}
+        rowCount={rowCount}
+        rows={rows}
+        slotProps={{
+          ...DATA_GRID_PROPS.slotProps,
+          toolbar: { disableQuickFilter: true },
+        }}
+      />
+    </>
+  );
+};
+
+export default EquipmentList;
