@@ -339,7 +339,8 @@
     "liked": "{name} (좋아요)",
     "rating": "평점",
     "repliedAt": "답글 일시",
-    "reply": "매장 답글"
+    "reply": "매장 답글",
+    "submittedAt": "고객 최종 제출 일시"
   },
   "status": {
     "OrderCancelled": "취소됨",

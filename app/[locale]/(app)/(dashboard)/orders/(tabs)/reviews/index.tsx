@@ -273,6 +273,13 @@ const OrderReviews = ({
           format.dateTime(new Date(value), "short"),
       },
       {
+        field: "submittedAt",
+        filterOperators: dateFilterOperators,
+        headerName: tOrders("reviews.submittedAt"),
+        valueFormatter: (value: string) =>
+          format.dateTime(new Date(value), "short"),
+      },
+      {
         field: "orderNumber",
         filterable: false,
         headerName: tOrders("orderNumber"),

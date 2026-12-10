@@ -339,7 +339,8 @@
     "liked": "{name} (Like)",
     "rating": "Rating",
     "repliedAt": "Replied at",
-    "reply": "Reply from the store"
+    "reply": "Reply from the store",
+    "submittedAt": "Last submitted at"
   },
   "status": {
     "OrderCancelled": "Cancelled",

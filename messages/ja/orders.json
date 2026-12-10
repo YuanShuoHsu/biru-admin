@@ -339,7 +339,8 @@
     "liked": "{name}（良い）",
     "rating": "評価",
     "repliedAt": "返信日時",
-    "reply": "店舗からの返信"
+    "reply": "店舗からの返信",
+    "submittedAt": "お客様の最終送信日時"
   },
   "status": {
     "OrderCancelled": "キャンセル済み",

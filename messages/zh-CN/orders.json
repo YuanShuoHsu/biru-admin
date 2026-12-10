@@ -339,7 +339,8 @@
     "liked": "{name}（喜欢）",
     "rating": "评分",
     "repliedAt": "回复时间",
-    "reply": "门店回复"
+    "reply": "门店回复",
+    "submittedAt": "顾客最后提交时间"
   },
   "status": {
     "OrderCancelled": "已取消",
