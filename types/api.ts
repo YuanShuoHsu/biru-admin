@@ -574,6 +574,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/attendance/leave-cases/export.csv": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 匯出全店請假案件 CSV */
+    get: operations["AttendanceLeavesController_exportLeaveCases"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/attendance/me/leave-cases": {
     parameters: {
       query?: never;
@@ -7092,6 +7109,7 @@ export interface components {
       | "activeShiftExists"
       | "annualLeaveDeferralInUse"
       | "annualLeaveDeferralInvalid"
+      | "attendanceLeaveCaseExportTooLarge"
       | "attendanceShiftExportTooLarge"
       | "belowMinimumWorkingAge"
       | "belowStatutoryPaidPercent"
@@ -18592,6 +18610,43 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AttendanceLeavesController_exportLeaveCases: {
+    parameters: {
+      query?: {
+        filterOperator?: components["schemas"]["FilterOperator"];
+        /** @description 快速搜尋命中的列舉條件,格式為 field:value1,value2 */
+        quickFilterEnums?: string[];
+        sortDirection?: components["schemas"]["SortDirection"];
+        filterField?: components["schemas"]["AttendanceLeaveCaseFilterField"];
+        sortBy?: components["schemas"]["AttendanceLeaveCaseSortField"];
+        filterValue?: string;
+        quickFilterValue?: string;
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "text/csv": string;
+        };
       };
       /** @description Internal server error */
       500: {
@@ -34422,6 +34477,7 @@ export const attendanceErrorCodeValues: ReadonlyArray<
   "activeShiftExists",
   "annualLeaveDeferralInUse",
   "annualLeaveDeferralInvalid",
+  "attendanceLeaveCaseExportTooLarge",
   "attendanceShiftExportTooLarge",
   "belowMinimumWorkingAge",
   "belowStatutoryPaidPercent",
