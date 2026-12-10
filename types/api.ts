@@ -714,6 +714,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/attendance/annual-leave-notices/export.csv": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 匯出全店特休年度書面通知 CSV */
+    get: operations["AttendanceLeavesController_exportAnnualLeaveNotices"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/attendance/leave-balances": {
     parameters: {
       query?: never;
@@ -5172,7 +5189,10 @@ export interface paths {
     };
     /** 候位設定 */
     get: operations["WaitlistController_settings"];
-    /** 更新候位設定 */
+    /**
+     * 已停用：候位設定改為全品牌規則，送出的值會被忽略，回傳目前的設定
+     * @deprecated
+     */
     put: operations["WaitlistController_updateSettings"];
     post?: never;
     delete?: never;
@@ -7204,6 +7224,7 @@ export interface components {
       | "activeShiftExists"
       | "annualLeaveDeferralInUse"
       | "annualLeaveDeferralInvalid"
+      | "attendanceAnnualLeaveNoticeExportTooLarge"
       | "attendanceHolidaySubstituteExportTooLarge"
       | "attendanceLeaveBalanceExportTooLarge"
       | "attendanceLeaveCaseExportTooLarge"
@@ -9291,6 +9312,8 @@ export interface components {
       /** Format: date-time */
       usedAt?: string | null;
       /** Format: date-time */
+      expiresAt: string | null;
+      /** Format: date-time */
       createdAt: string;
     };
     /**
@@ -9369,6 +9392,8 @@ export interface components {
       validThrough?: string | null;
       isActive: boolean;
       userCouponId?: string | null;
+      /** Format: date-time */
+      expiresAt: string | null;
     };
     ClaimableCouponDto: {
       id: string;
@@ -9392,6 +9417,8 @@ export interface components {
       source: components["schemas"]["UserCouponSource"];
       /** Format: date-time */
       usedAt?: string | null;
+      /** Format: date-time */
+      expiresAt: string | null;
       /** Format: date-time */
       createdAt: string;
       /** @description 限定店家的店名清單；null = 全部店家通用 */
@@ -14913,11 +14940,20 @@ export interface components {
     };
     UpdateWaitlistSettingsDto: {
       /**
-       * @description 打烊前幾分鐘停止顧客自助取號
+       * @deprecated
+       * @description 已停用，送出的值會被忽略
        * @example 60
        */
       cutoffMinutes: number;
+      /**
+       * @deprecated
+       * @description 已停用，送出的值會被忽略
+       */
       enabled: boolean;
+      /**
+       * @deprecated
+       * @description 已停用，送出的值會被忽略
+       */
       groups: components["schemas"]["UpdateWaitlistGroupDto"][];
       /**
        * @deprecated
@@ -15050,9 +15086,12 @@ export interface components {
        * @example TWD
        */
       currency: string;
-      pickupLeadMinutes: number;
-      pickupMaxAdvanceDays: number;
-      pickupCutoffMinutes: number;
+      /** @description 自取最短準備時間（分鐘），全品牌統一，不能由門市設定 */
+      readonly pickupLeadMinutes: number;
+      /** @description 自取最多可提前預約的天數，全品牌統一，不能由門市設定 */
+      readonly pickupMaxAdvanceDays: number;
+      /** @description 打烊前幾分鐘停止自取，全品牌統一，不能由門市設定 */
+      readonly pickupCutoffMinutes: number;
       /** @description 內用桌數，桌號為 1 到此數；null 代表不開放內用 */
       dineInTableCount?: number | null;
       /**
@@ -15095,9 +15134,12 @@ export interface components {
        * @example TWD
        */
       currency: string;
-      pickupLeadMinutes: number;
-      pickupMaxAdvanceDays: number;
-      pickupCutoffMinutes: number;
+      /** @description 自取最短準備時間（分鐘），全品牌統一，不能由門市設定 */
+      readonly pickupLeadMinutes: number;
+      /** @description 自取最多可提前預約的天數，全品牌統一，不能由門市設定 */
+      readonly pickupMaxAdvanceDays: number;
+      /** @description 打烊前幾分鐘停止自取，全品牌統一，不能由門市設定 */
+      readonly pickupCutoffMinutes: number;
       /** @description 內用桌數，桌號為 1 到此數；null 代表不開放內用 */
       dineInTableCount?: number | null;
       /**
@@ -15180,9 +15222,12 @@ export interface components {
        * @example TWD
        */
       currency: string;
-      pickupLeadMinutes: number;
-      pickupMaxAdvanceDays: number;
-      pickupCutoffMinutes: number;
+      /** @description 自取最短準備時間（分鐘），全品牌統一，不能由門市設定 */
+      readonly pickupLeadMinutes: number;
+      /** @description 自取最多可提前預約的天數，全品牌統一，不能由門市設定 */
+      readonly pickupMaxAdvanceDays: number;
+      /** @description 打烊前幾分鐘停止自取，全品牌統一，不能由門市設定 */
+      readonly pickupCutoffMinutes: number;
       /** @description 內用桌數，桌號為 1 到此數；null 代表不開放內用 */
       dineInTableCount?: number | null;
       /**
@@ -15196,7 +15241,7 @@ export interface components {
       allowLocalPricing: boolean;
       /** @description 顧客送出訂單回饋後看到的 Google 評論連結；null 代表不顯示 */
       googleReviewUrl: string | null;
-      /** @description 與昨天到 31 天後（含兩端）重疊的特殊營業日，不隨店家的自取預約天數設定變動；含昨天是因為前一天特殊營業日的跨夜時段會延到今天凌晨 */
+      /** @description 與昨天到 8 天後（含兩端）重疊的特殊營業日；含昨天是因為前一天特殊營業日的跨夜時段會延到今天凌晨 */
       specialHours: components["schemas"]["PublicSpecialHoursDto"][];
     };
     OrganizationMemberTeamDto: {
@@ -19153,6 +19198,43 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["AttendanceAnnualLeaveNoticesResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AttendanceLeavesController_exportAnnualLeaveNotices: {
+    parameters: {
+      query?: {
+        filterOperator?: components["schemas"]["FilterOperator"];
+        /** @description 快速搜尋命中的列舉條件,格式為 field:value1,value2 */
+        quickFilterEnums?: string[];
+        sortDirection?: components["schemas"]["SortDirection"];
+        filterField?: components["schemas"]["AttendanceAnnualLeaveNoticeFilterField"];
+        sortBy?: components["schemas"]["AttendanceAnnualLeaveNoticeSortField"];
+        filterValue?: string;
+        quickFilterValue?: string;
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "text/csv": string;
         };
       };
       /** @description Internal server error */
@@ -26787,7 +26869,7 @@ export interface operations {
   OrdersController_findPrepEstimate: {
     parameters: {
       query?: {
-        /** @description 本單品項與加購中最長的備餐時間（分鐘），會與門市備餐時間取較大者 */
+        /** @description 本單品項與加購中最長的備餐時間（分鐘），會與自取最短準備時間取較大者 */
         leadMinutes?: number;
       };
       header?: never;
@@ -34741,6 +34823,7 @@ export const attendanceErrorCodeValues: ReadonlyArray<
   "activeShiftExists",
   "annualLeaveDeferralInUse",
   "annualLeaveDeferralInvalid",
+  "attendanceAnnualLeaveNoticeExportTooLarge",
   "attendanceHolidaySubstituteExportTooLarge",
   "attendanceLeaveBalanceExportTooLarge",
   "attendanceLeaveCaseExportTooLarge",

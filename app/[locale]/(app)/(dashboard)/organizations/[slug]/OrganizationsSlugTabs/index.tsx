@@ -20,7 +20,6 @@ const ContentStack = styled(Stack)(({ theme }) => ({
 }));
 
 interface TabAccess {
-  canReadWaitlistSetting: boolean;
   canUpdateOrganization: boolean;
 }
 
@@ -55,7 +54,6 @@ const PermittedRouteTabs = ({
       path: `/organizations/${slug}/invitations`,
     },
     { path: `/organizations/${slug}/location` },
-    { path: `/organizations/${slug}/pickup` },
     { path: `/organizations/${slug}/review` },
     {
       path: `/organizations/${slug}/special-hours`,
@@ -64,10 +62,6 @@ const PermittedRouteTabs = ({
     {
       path: `/organizations/${slug}/in-store`,
       permission: "canUpdateOrganization",
-    },
-    {
-      path: `/organizations/${slug}/waitlist`,
-      permission: "canReadWaitlistSetting",
     },
     {
       path: `/organizations/${slug}/points`,

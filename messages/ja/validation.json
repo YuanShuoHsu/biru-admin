@@ -81,9 +81,6 @@
   "customerName": {
     "required": "会社名は必須です。"
   },
-  "cutoffMinutes": {
-    "required": "閉店前の受付終了時間は必須です。"
-  },
   "dateTime": {
     "invalid": "日時が無効です。"
   },
@@ -187,10 +184,6 @@
   "makeupStartsAt": {
     "required": "代休開始は必須です。"
   },
-  "maxPartySize": {
-    "belowMin": "最大人数は最小人数以上にしてください。",
-    "required": "最大人数は必須です。"
-  },
   "member": {
     "required": "メンバーを選択してください。"
   },
@@ -257,21 +250,6 @@
   },
   "payrollMonth": {
     "invalid": "給与月が無効です。"
-  },
-  "pickupCutoffMinutes": {
-    "invalid": "閉店前の締め切りが無効です。",
-    "max": "閉店前の締め切りは {minutes} 分を超えることはできません。",
-    "required": "閉店前の締め切りは必須です。"
-  },
-  "pickupLeadMinutes": {
-    "invalid": "最短リードタイムが無効です。",
-    "max": "最短リードタイムは {days} 日未満にしてください。超えると予約できる時間帯がなくなります。",
-    "required": "最短リードタイムは必須です。"
-  },
-  "pickupMaxAdvanceDays": {
-    "invalid": "予約可能な最大日数が無効です。",
-    "max": "予約可能な最大日数は {days} 日を超えることはできません。",
-    "required": "予約可能な最大日数は必須です。"
   },
   "pickupTime": {
     "beforeClosing": "閉店の {minutes} 分前までの受け取り時間を選択してください。",
@@ -552,5 +530,8 @@
   },
   "maintenancePerformedAt": {
     "maxDateTime": "現在以前の完了日時を選択してください。"
+  },
+  "wifiSsid": {
+    "requiredWithPassword": "パスワードを入力した場合は Wi-Fi 名を入力してください。"
   }
 }

@@ -177,6 +177,20 @@
     },
     "waitlist": {
       "label": "候位入口 QR code"
+    },
+    "wifi": {
+      "description": "印在內用點餐桌卡的 QR code 下方，讓內用顧客連線。",
+      "label": "Wi-Fi",
+      "notSet": "尚未設定，桌卡不會印 Wi-Fi",
+      "password": {
+        "label": "Wi-Fi 密碼"
+      },
+      "ssid": {
+        "helperText": "留空代表桌卡不印 Wi-Fi",
+        "label": "Wi-Fi 名稱"
+      },
+      "success": "已更新 Wi-Fi",
+      "update": "設定 Wi-Fi"
     }
   },
   "invitations": {
@@ -369,33 +383,6 @@
       "unclassified": "未分類"
     }
   },
-  "pickup": {
-    "actions": {
-      "updatePickup": {
-        "success": "成功更新 {name} 的預約設定",
-        "title": "編輯預約"
-      }
-    },
-    "label": "預約",
-    "pickupCutoffMinutes": {
-      "helperText": "打烊前這段時間不再接受該時段的預約",
-      "label": "打烊前截止時間（分鐘）",
-      "placeholder": "請輸入您的打烊前截止時間",
-      "value": "{value} 分鐘"
-    },
-    "pickupLeadMinutes": {
-      "helperText": "顧客下單後最快多久可以取餐",
-      "label": "最短前置時間（分鐘）",
-      "placeholder": "請輸入您的最短前置時間",
-      "value": "{value} 分鐘"
-    },
-    "pickupMaxAdvanceDays": {
-      "helperText": "設為 0 代表只能預約當日，最多 {days} 天",
-      "label": "最遠可預約天數",
-      "placeholder": "請輸入您的最遠可預約天數",
-      "value": "{value} 天"
-    }
-  },
   "points": {
     "adjust": {
       "email": {
@@ -581,28 +568,7 @@
     }
   },
   "waitlist": {
-    "actions": {
-      "updateWaitlist": {
-        "success": "成功更新 {name} 的現場候位設定",
-        "title": "編輯現場候位"
-      }
-    },
-    "cutoffMinutes": {
-      "helperText": "距離打烊不到這個時間就停止顧客自助取號，店員代客登記不受影響；設為 0 代表開放到打烊",
-      "label": "打烊前停止取號（分鐘）",
-      "placeholder": "請輸入打烊前停止取號時間",
-      "value": "{value, plural, =0 {開放到打烊} other {打烊前 # 分鐘}}"
-    },
-    "enabled": {
-      "label": "現場候位",
-      "off": "未開啟",
-      "on": "已開啟"
-    },
-    "entranceQrCode": "候位入口 QR code 請到「<link>現場點餐</link>」頁下載，列印後張貼在門口",
     "groups": {
-      "add": "新增分組",
-      "helperText": "各組人數須從 1 開始連續、不可重疊，號碼依代號分組各自編號",
-      "label": "人數分組",
       "maxPartySize": {
         "label": "最多人數"
       },
@@ -611,10 +577,7 @@
       },
       "prefix": {
         "label": "代號"
-      },
-      "remove": "移除分組",
-      "value": "{prefix} 組：{range}"
-    },
-    "label": "現場候位"
+      }
+    }
   }
 }

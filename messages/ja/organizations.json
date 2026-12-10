@@ -177,6 +177,20 @@
     },
     "waitlist": {
       "label": "順番待ち受付 QR コード"
+    },
+    "wifi": {
+      "description": "店内飲食の卓上カードの QR コードの下に印刷され、店内のお客様が接続できます。",
+      "label": "Wi-Fi",
+      "notSet": "未設定のため、卓上カードに Wi-Fi は印刷されません",
+      "password": {
+        "label": "Wi-Fi パスワード"
+      },
+      "ssid": {
+        "helperText": "空欄にすると卓上カードに Wi-Fi を印刷しません",
+        "label": "Wi-Fi 名"
+      },
+      "success": "Wi-Fi を更新しました",
+      "update": "Wi-Fi を設定"
     }
   },
   "invitations": {
@@ -369,33 +383,6 @@
       "unclassified": "未分類"
     }
   },
-  "pickup": {
-    "actions": {
-      "updatePickup": {
-        "success": "{name} の予約設定を更新しました",
-        "title": "予約を編集"
-      }
-    },
-    "label": "予約",
-    "pickupCutoffMinutes": {
-      "helperText": "閉店前のこの時間は予約を受け付けません。",
-      "label": "閉店前の締め切り（分）",
-      "placeholder": "閉店前の締め切りを入力してください",
-      "value": "{value} 分"
-    },
-    "pickupLeadMinutes": {
-      "helperText": "注文後、最短で受け取れるまでの時間です。",
-      "label": "最短リードタイム（分）",
-      "placeholder": "最短リードタイムを入力してください",
-      "value": "{value} 分"
-    },
-    "pickupMaxAdvanceDays": {
-      "helperText": "0 に設定すると当日のみ予約できます。最大 {days} 日です。",
-      "label": "予約可能な最大日数",
-      "placeholder": "予約可能な最大日数を入力してください",
-      "value": "{value} 日"
-    }
-  },
   "points": {
     "adjust": {
       "email": {
@@ -581,28 +568,7 @@
     }
   },
   "waitlist": {
-    "actions": {
-      "updateWaitlist": {
-        "success": "{name} の順番待ちの設定を更新しました",
-        "title": "順番待ちを編集"
-      }
-    },
-    "cutoffMinutes": {
-      "helperText": "閉店までの時間がこれを下回ると、お客様ご自身での受付を停止します。スタッフによる代理登録は引き続き可能です。0 にすると閉店まで受け付けます",
-      "label": "閉店前の受付終了（分）",
-      "placeholder": "閉店前の受付終了時間を入力",
-      "value": "{value, plural, =0 {閉店まで受付} other {閉店 # 分前}}"
-    },
-    "enabled": {
-      "label": "店頭の順番待ち",
-      "off": "オフ",
-      "on": "オン"
-    },
-    "entranceQrCode": "順番待ち受付 QR コードは「<link>店頭注文</link>」ページからダウンロードし、印刷して入口に掲示してください",
     "groups": {
-      "add": "区分を追加",
-      "helperText": "人数区分は 1 から連続し、重複しないように設定してください。番号は区分ごとに採番されます",
-      "label": "人数区分",
       "maxPartySize": {
         "label": "最大人数"
       },
@@ -611,10 +577,7 @@
       },
       "prefix": {
         "label": "記号"
-      },
-      "remove": "区分を削除",
-      "value": "{prefix} 区分：{range}"
-    },
-    "label": "順番待ち"
+      }
+    }
   }
 }

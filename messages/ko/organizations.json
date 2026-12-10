@@ -177,6 +177,20 @@
     },
     "waitlist": {
       "label": "대기 등록 QR 코드"
+    },
+    "wifi": {
+      "description": "매장 식사 테이블 카드의 QR 코드 아래에 인쇄되어 매장 고객이 연결할 수 있습니다.",
+      "label": "Wi-Fi",
+      "notSet": "설정되지 않아 테이블 카드에 Wi-Fi가 인쇄되지 않습니다",
+      "password": {
+        "label": "Wi-Fi 비밀번호"
+      },
+      "ssid": {
+        "helperText": "비워 두면 테이블 카드에 Wi-Fi를 인쇄하지 않습니다",
+        "label": "Wi-Fi 이름"
+      },
+      "success": "Wi-Fi를 업데이트했습니다",
+      "update": "Wi-Fi 설정"
     }
   },
   "invitations": {
@@ -369,33 +383,6 @@
       "unclassified": "미분류"
     }
   },
-  "pickup": {
-    "actions": {
-      "updatePickup": {
-        "success": "{name}의 픽업 설정을 업데이트했습니다",
-        "title": "픽업 편집"
-      }
-    },
-    "label": "픽업",
-    "pickupCutoffMinutes": {
-      "helperText": "마감 전 이 시간 동안은 예약을 받지 않습니다.",
-      "label": "마감 전 마감 시간(분)",
-      "placeholder": "마감 전 마감 시간을 입력해 주세요",
-      "value": "{value}분"
-    },
-    "pickupLeadMinutes": {
-      "helperText": "주문 후 가장 빠르게 받을 수 있는 시간입니다.",
-      "label": "최소 준비 시간(분)",
-      "placeholder": "최소 준비 시간을 입력해 주세요",
-      "value": "{value}분"
-    },
-    "pickupMaxAdvanceDays": {
-      "helperText": "0으로 설정하면 당일만 예약할 수 있습니다. 최대 {days}일입니다.",
-      "label": "최대 예약 가능 일수",
-      "placeholder": "최대 예약 가능 일수를 입력해 주세요",
-      "value": "{value}일"
-    }
-  },
   "points": {
     "adjust": {
       "email": {
@@ -581,28 +568,7 @@
     }
   },
   "waitlist": {
-    "actions": {
-      "updateWaitlist": {
-        "success": "{name}의 현장 대기 설정이 업데이트되었습니다",
-        "title": "현장 대기 편집"
-      }
-    },
-    "cutoffMinutes": {
-      "helperText": "영업 종료까지 이 시간보다 적게 남으면 고객의 직접 등록을 마감합니다. 직원 대리 등록은 계속 가능합니다. 0으로 설정하면 영업 종료까지 받습니다",
-      "label": "영업 종료 전 등록 마감(분)",
-      "placeholder": "영업 종료 전 마감 시간 입력",
-      "value": "{value, plural, =0 {영업 종료까지 등록} other {영업 종료 #분 전}}"
-    },
-    "enabled": {
-      "label": "현장 대기",
-      "off": "꺼짐",
-      "on": "켜짐"
-    },
-    "entranceQrCode": "대기 등록 QR 코드는 '<link>매장 주문</link>' 페이지에서 다운로드해 인쇄한 뒤 입구에 붙여 주세요",
     "groups": {
-      "add": "그룹 추가",
-      "helperText": "인원 그룹은 1부터 연속되고 겹치지 않아야 하며, 번호는 그룹 코드별로 매겨집니다",
-      "label": "인원 그룹",
       "maxPartySize": {
         "label": "최대 인원"
       },
@@ -611,10 +577,7 @@
       },
       "prefix": {
         "label": "코드"
-      },
-      "remove": "그룹 삭제",
-      "value": "{prefix} 그룹: {range}"
-    },
-    "label": "현장 대기"
+      }
+    }
   }
 }

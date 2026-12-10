@@ -177,6 +177,20 @@
     },
     "waitlist": {
       "label": "候位入口二维码"
+    },
+    "wifi": {
+      "description": "打印在堂食点餐桌卡的二维码下方，方便堂食顾客连接。",
+      "label": "Wi-Fi",
+      "notSet": "尚未设置，桌卡不会打印 Wi-Fi",
+      "password": {
+        "label": "Wi-Fi 密码"
+      },
+      "ssid": {
+        "helperText": "留空表示桌卡不打印 Wi-Fi",
+        "label": "Wi-Fi 名称"
+      },
+      "success": "已更新 Wi-Fi",
+      "update": "设置 Wi-Fi"
     }
   },
   "invitations": {
@@ -369,33 +383,6 @@
       "unclassified": "未分类"
     }
   },
-  "pickup": {
-    "actions": {
-      "updatePickup": {
-        "success": "成功更新 {name} 的预约设置",
-        "title": "编辑预约"
-      }
-    },
-    "label": "预约",
-    "pickupCutoffMinutes": {
-      "helperText": "打烊前这段时间不再接受该时段的预约",
-      "label": "打烊前截止时间（分钟）",
-      "placeholder": "请输入您的打烊前截止时间",
-      "value": "{value} 分钟"
-    },
-    "pickupLeadMinutes": {
-      "helperText": "顾客下单后最快多久可以取餐",
-      "label": "最短前置时间（分钟）",
-      "placeholder": "请输入您的最短前置时间",
-      "value": "{value} 分钟"
-    },
-    "pickupMaxAdvanceDays": {
-      "helperText": "设为 0 代表只能预约当日，最多 {days} 天",
-      "label": "最远可预约天数",
-      "placeholder": "请输入您的最远可预约天数",
-      "value": "{value} 天"
-    }
-  },
   "points": {
     "adjust": {
       "email": {
@@ -581,28 +568,7 @@
     }
   },
   "waitlist": {
-    "actions": {
-      "updateWaitlist": {
-        "success": "成功更新 {name} 的现场排队设置",
-        "title": "编辑现场排队"
-      }
-    },
-    "cutoffMinutes": {
-      "helperText": "距离打烊不到这个时间就停止顾客自助取号，店员代客登记不受影响；设为 0 代表开放到打烊",
-      "label": "打烊前停止取号（分钟）",
-      "placeholder": "请输入打烊前停止取号时间",
-      "value": "{value, plural, =0 {开放到打烊} other {打烊前 # 分钟}}"
-    },
-    "enabled": {
-      "label": "现场排队",
-      "off": "未开启",
-      "on": "已开启"
-    },
-    "entranceQrCode": "候位入口二维码请到“<link>现场点餐</link>”页下载，打印后张贴在门口",
     "groups": {
-      "add": "新增分组",
-      "helperText": "各组人数须从 1 开始连续、不可重叠，号码按代号分组各自编号",
-      "label": "人数分组",
       "maxPartySize": {
         "label": "最多人数"
       },
@@ -611,10 +577,7 @@
       },
       "prefix": {
         "label": "代号"
-      },
-      "remove": "移除分组",
-      "value": "{prefix} 组：{range}"
-    },
-    "label": "现场排队"
+      }
+    }
   }
 }

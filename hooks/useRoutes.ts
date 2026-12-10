@@ -794,11 +794,6 @@ const routes: Route[] = [
             segment: "members",
           },
           {
-            icon: EventAvailable,
-            label: "organizations.pickup.label",
-            segment: "pickup",
-          },
-          {
             icon: Stars,
             label: "organizations.points.label",
             segment: "points",
@@ -812,11 +807,6 @@ const routes: Route[] = [
             icon: EventBusy,
             label: "organizations.specialHours.label",
             segment: "special-hours",
-          },
-          {
-            icon: HourglassTop,
-            label: "organizations.waitlist.label",
-            segment: "waitlist",
           },
           {
             children: [{ icon: Group, segment: "[teamId]" }],
