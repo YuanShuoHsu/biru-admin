@@ -226,7 +226,7 @@ const ReportsPage = async ({ params, searchParams }: ReportsPageProps) => {
     until: view.until,
     groupBy: view.groupBy,
     month: view.month,
-    period: view.period,
+    ...(view.tab === "invoices" && { period: view.period }),
     ...(view.targetProfit && { targetProfit: view.targetProfit }),
   });
 
