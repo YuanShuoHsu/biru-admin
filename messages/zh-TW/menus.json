@@ -320,7 +320,7 @@
           "label": "取消批次刪除選項群組"
         },
         "submit": {
-          "confirm": "確定要刪除以下 <bold>{count} 筆選項群組</bold>嗎？群組底下的選項將一併刪除。",
+          "confirm": "確定要刪除以下 <bold>{count} 筆選項群組</bold>嗎？群組底下的選項將一併刪除，已套用此群組的品項也將不再提供這些選項。",
           "error": "批次刪除選項群組失敗",
           "label": "刪除所選選項群組（{count}）",
           "success": "已刪除 {count} 筆選項群組"
@@ -332,7 +332,7 @@
         "title": "新增選項群組"
       },
       "deleteGroup": {
-        "confirm": "確定要刪除 <bold>{name}</bold> 嗎？群組底下的選項將一併刪除。",
+        "confirm": "確定要刪除 <bold>{name}</bold> 嗎？群組底下的選項將一併刪除，已套用此群組的品項也將不再提供這些選項。",
         "error": "刪除選項群組 {name} 失敗",
         "success": "成功刪除選項群組 {name}",
         "title": "刪除選項群組"
