@@ -432,6 +432,21 @@
       "userName": "會員"
     }
   },
+  "review": {
+    "actions": {
+      "updateReview": {
+        "success": "成功更新 {name} 的顧客回饋設定",
+        "title": "編輯顧客回饋設定"
+      }
+    },
+    "googleReviewUrl": {
+      "empty": "未設定",
+      "helperText": "顧客送出訂單回饋後會看到這個連結；留空代表不顯示",
+      "label": "Google 評論連結",
+      "placeholder": "https://g.page/r/..."
+    },
+    "label": "顧客回饋"
+  },
   "slug": {
     "label": "識別碼",
     "placeholder": "請輸入您的識別碼"
