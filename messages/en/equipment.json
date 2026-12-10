@@ -21,6 +21,25 @@
   },
   "createdAt": "Created At",
   "label": "Store Equipment",
+  "log": {
+    "actions": {
+      "create": {
+        "success": "Maintenance recorded",
+        "title": "Complete Maintenance"
+      }
+    },
+    "history": "{count, plural, =0 {No maintenance records yet} one {# maintenance record} other {# maintenance records{more, select, true {, showing the latest {shown, number}} other {}}}}",
+    "label": "Maintenance Log",
+    "loading": "Loading maintenance records…",
+    "performedAt": {
+      "hint": "Leave blank to use the current time",
+      "label": "Completed At"
+    },
+    "taskId": {
+      "label": "Maintenance Task"
+    },
+    "title": "Maintenance Log for {name}"
+  },
   "model": {
     "label": "Model",
     "placeholder": "Enter the equipment model"

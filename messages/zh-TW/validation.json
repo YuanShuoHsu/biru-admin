@@ -536,6 +536,9 @@
   "equipmentNote": {
     "maxLength": "備註不能超過 500 個字元。"
   },
+  "equipmentTask": {
+    "required": "請選擇保養項目。"
+  },
   "equipmentTaskInterval": {
     "required": "請至少設定一種保養週期。"
   },
@@ -545,5 +548,8 @@
   "equipmentTaskName": {
     "maxLength": "保養項目名稱不能超過 50 個字元。",
     "required": "保養項目名稱為必填。"
+  },
+  "maintenancePerformedAt": {
+    "maxDateTime": "請選擇現在或之前的完成時間。"
   }
 }

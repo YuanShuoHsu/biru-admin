@@ -1,0 +1,224 @@
+"use client";
+
+import dayjs from "dayjs";
+import timezonePlugin from "dayjs/plugin/timezone";
+import utc from "dayjs/plugin/utc";
+import { useFormatter, useTranslations } from "next-intl";
+import { enqueueSnackbar } from "notistack";
+import type { BaseSyntheticEvent } from "react";
+import { useForm, useWatch } from "react-hook-form";
+import useSWR from "swr";
+
+import {
+  type MaintenanceLogForm,
+  useMaintenanceLogFormSchema,
+} from "./definitions";
+
+import FormBox from "@/components/FormBox";
+
+import { DEFAULT_PAGE_SIZE } from "@/constants/pagination";
+import { STORE_TIMEZONE } from "@/constants/timezone";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+
+import {
+  List,
+  ListItem,
+  ListItemText,
+  ListSubheader,
+  MenuItem,
+  TextField,
+} from "@mui/material";
+import { DateTimePicker } from "@mui/x-date-pickers/DateTimePicker";
+
+import { useDialogStore } from "@/providers/dialog-store-provider";
+
+import type {
+  CreateEquipmentMaintenanceLogDto,
+  Equipment,
+  EquipmentMaintenanceLogListResponse,
+} from "@/types/equipment";
+
+import { getGridSearchParams } from "@/utils/dataGrid";
+import { getErrorMessage } from "@/utils/errors";
+import { fetcher } from "@/utils/fetcher";
+
+dayjs.extend(utc);
+dayjs.extend(timezonePlugin);
+
+interface MaintenanceLogsDialogProps {
+  equipment: Equipment;
+  mutate: () => void;
+  organizationSlug: string;
+}
+
+const MaintenanceLogsDialog = ({
+  equipment,
+  mutate,
+  organizationSlug,
+}: MaintenanceLogsDialogProps) => {
+  const { setDialog } = useDialogStore((state) => state);
+
+  const format = useFormatter();
+
+  const tEquipment = useTranslations("equipment");
+  const tCommon = useTranslations("common");
+
+  const maintenanceLogFormSchema = useMaintenanceLogFormSchema();
+  const {
+    control,
+    formState: { errors, isSubmitted },
+    handleSubmit,
+    register,
+    reset,
+    setValue,
+  } = useForm<MaintenanceLogForm>({
+    defaultValues: {
+      note: "",
+      performedAt: null,
+      taskId: (
+        equipment.tasks.find(({ overdue }) => overdue) ?? equipment.tasks[0]
+      )?.id,
+    },
+    resolver: zodResolver(maintenanceLogFormSchema),
+  });
+
+  const [note, performedAt, taskId] = useWatch({
+    control,
+    name: ["note", "performedAt", "taskId"],
+  });
+
+  const logsUrl = `/api/organizations/${organizationSlug}/equipment/${equipment.id}/tasks/${taskId}/logs`;
+
+  const {
+    data: { data: logs, total } = { data: [], total: 0 },
+    isLoading: logsLoading,
+    mutate: mutateLogs,
+  } = useSWR<EquipmentMaintenanceLogListResponse>(
+    taskId &&
+      `${logsUrl}?${getGridSearchParams({ pageSize: DEFAULT_PAGE_SIZE })}`,
+  );
+
+  const onSubmitHandler = async (values: MaintenanceLogForm) => {
+    try {
+      setDialog({ confirmLoading: true });
+
+      await fetcher(logsUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          note: values.note || null,
+          performedAt: values.performedAt,
+        } satisfies CreateEquipmentMaintenanceLogDto),
+      });
+
+      enqueueSnackbar(tEquipment("log.actions.create.success"), {
+        variant: "success",
+      });
+
+      reset({ note: "", performedAt: null, taskId: values.taskId });
+
+      mutateLogs();
+      mutate();
+    } catch (error) {
+      enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+    }
+
+    setDialog({ confirmLoading: false });
+  };
+
+  const onSubmit = (event: BaseSyntheticEvent) =>
+    handleSubmit(onSubmitHandler)(event);
+
+  return (
+    <FormBox id="equipment-maintenance-log-form" onSubmit={onSubmit}>
+      <TextField
+        error={!!errors.taskId}
+        fullWidth
+        helperText={errors.taskId?.message}
+        label={tEquipment("log.taskId.label")}
+        onChange={(event) =>
+          setValue("taskId", event.target.value, {
+            shouldValidate: isSubmitted,
+          })
+        }
+        required
+        select
+        value={taskId ?? ""}
+      >
+        {equipment.tasks.map((task) => (
+          <MenuItem key={task.id} value={task.id}>
+            {task.name}
+          </MenuItem>
+        ))}
+      </TextField>
+      <DateTimePicker
+        disableFuture
+        label={`${tEquipment("log.performedAt.label")} ${tCommon("optional")}`}
+        onChange={(date) =>
+          setValue(
+            "performedAt",
+            !date ? null : date.isValid() ? date.toISOString() : "Invalid Date",
+            { shouldValidate: isSubmitted },
+          )
+        }
+        slotProps={{
+          field: { clearable: true },
+          textField: {
+            error: !!errors.performedAt,
+            fullWidth: true,
+            helperText:
+              errors.performedAt?.message ?? tEquipment("log.performedAt.hint"),
+          },
+        }}
+        timezone={STORE_TIMEZONE}
+        value={performedAt ? dayjs(performedAt) : null}
+      />
+      <TextField
+        error={!!errors.note}
+        fullWidth
+        helperText={errors.note?.message}
+        label={`${tEquipment("note.label")} ${tCommon("optional")}`}
+        minRows={2}
+        multiline
+        placeholder={tEquipment("note.placeholder")}
+        slotProps={{ inputLabel: { shrink: !!note } }}
+        {...register("note")}
+      />
+      {taskId && (
+        <List
+          dense
+          disablePadding
+          subheader={
+            <ListSubheader disableGutters>
+              {logsLoading
+                ? tEquipment("log.loading")
+                : tEquipment("log.history", {
+                    count: total,
+                    more: String(total > logs.length),
+                    shown: logs.length,
+                  })}
+            </ListSubheader>
+          }
+        >
+          {logs.map((log) => (
+            <ListItem disableGutters key={log.id}>
+              <ListItemText
+                primary={format.dateTime(new Date(log.performedAt), "dateTime")}
+                secondary={[
+                  log.performedByName ?? tCommon("deletedAccount"),
+                  log.performedByEmail,
+                  log.note,
+                ]
+                  .filter(Boolean)
+                  .join(tCommon("middleDot"))}
+              />
+            </ListItem>
+          ))}
+        </List>
+      )}
+    </FormBox>
+  );
+};
+
+export default MaintenanceLogsDialog;

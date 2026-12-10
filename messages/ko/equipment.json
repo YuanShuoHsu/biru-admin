@@ -21,6 +21,25 @@
   },
   "createdAt": "생성 시간",
   "label": "매장 설비",
+  "log": {
+    "actions": {
+      "create": {
+        "success": "유지보수 완료를 기록했습니다",
+        "title": "유지보수 완료"
+      }
+    },
+    "history": "{count, plural, =0 {아직 유지보수 기록이 없습니다} other {유지보수 기록 {count, number}건{more, select, true {(최근 {shown, number}건 표시)} other {}}}}",
+    "label": "유지보수 기록",
+    "loading": "유지보수 기록을 불러오는 중…",
+    "performedAt": {
+      "hint": "비워 두면 현재 시간",
+      "label": "완료 시간"
+    },
+    "taskId": {
+      "label": "유지보수 항목"
+    },
+    "title": "{name}의 유지보수 기록"
+  },
   "model": {
     "label": "모델",
     "placeholder": "설비 모델을 입력하세요"

@@ -536,6 +536,9 @@
   "equipmentNote": {
     "maxLength": "Note cannot exceed 500 characters."
   },
+  "equipmentTask": {
+    "required": "Please select a maintenance task."
+  },
   "equipmentTaskInterval": {
     "required": "Set at least one maintenance interval."
   },
@@ -545,5 +548,8 @@
   "equipmentTaskName": {
     "maxLength": "Task name cannot exceed 50 characters.",
     "required": "Task name is required."
+  },
+  "maintenancePerformedAt": {
+    "maxDateTime": "Please choose a completion time that is now or earlier."
   }
 }
