@@ -556,13 +556,18 @@ const Organizations = ({
       {
         field: "closedAt",
         headerName: tOrganizations("status.label"),
-        renderCell: ({ value }: GridRenderCellParams<MyOrganization>) => (
+        renderCell: ({
+          row: { closedAt },
+          value,
+        }: GridRenderCellParams<MyOrganization>) => (
           <Chip
-            color={value ? "default" : "success"}
-            label={tOrganizations(value ? "status.closed" : "status.open")}
+            color={closedAt ? "default" : "success"}
+            label={value}
             size="small"
           />
         ),
+        valueGetter: (value: MyOrganization["closedAt"]) =>
+          tOrganizations(value ? "status.closed" : "status.open"),
       },
       ...(hasMembershipColumn
         ? [
