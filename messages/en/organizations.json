@@ -181,7 +181,7 @@
     "wifi": {
       "description": "Printed below the QR code on dine-in table cards so dine-in guests can connect.",
       "label": "Wi-Fi",
-      "notSet": "Not set. Table cards won't show Wi-Fi.",
+      "notSet": "Not set. Table cards won't show Wi-Fi",
       "password": {
         "label": "Wi-Fi password"
       },

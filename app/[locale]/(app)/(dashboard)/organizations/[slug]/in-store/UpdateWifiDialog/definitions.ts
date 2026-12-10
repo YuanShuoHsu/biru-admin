@@ -6,7 +6,7 @@ export const useWifiFormSchema = () => {
 
   return z
     .object({
-      password: z.string().trim(),
+      password: z.string(),
       ssid: z.string().trim(),
     })
     .refine(({ password, ssid }) => !password || !!ssid, {

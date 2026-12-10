@@ -1019,6 +1019,7 @@ const OrganizationsSlugInStore = ({
         canUpdateTableCount={canUpdateTableCount}
         organization={organization}
       />
+      <WifiCard organizationSlug={organizationSlug} />
       <OrderModeQrCodeCard
         label={tOrganizations("inStore.counter.label")}
         mode={ORDER_MODE.Counter}
@@ -1029,7 +1030,6 @@ const OrganizationsSlugInStore = ({
         mode={ORDER_MODE.DriveThru}
         organizationSlug={organizationSlug}
       />
-      <WifiCard organizationSlug={organizationSlug} />
       <WaitlistQrCodeCard organizationSlug={organizationSlug} />
       <OrderQrSecretCard organizationSlug={organizationSlug} />
       <InvoicePrinterCard organizationSlug={organizationSlug} />

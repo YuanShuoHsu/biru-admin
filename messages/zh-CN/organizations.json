@@ -179,14 +179,14 @@
       "label": "候位入口二维码"
     },
     "wifi": {
-      "description": "印在堂食点餐桌卡的 QR code 下方，方便堂食顾客连接。",
+      "description": "打印在堂食点餐桌卡的二维码下方，方便堂食顾客连接。",
       "label": "Wi-Fi",
-      "notSet": "尚未设置，桌卡不会印 Wi-Fi",
+      "notSet": "尚未设置，桌卡不会打印 Wi-Fi",
       "password": {
         "label": "Wi-Fi 密码"
       },
       "ssid": {
-        "helperText": "留空表示桌卡不印 Wi-Fi",
+        "helperText": "留空表示桌卡不打印 Wi-Fi",
         "label": "Wi-Fi 名称"
       },
       "success": "已更新 Wi-Fi",
