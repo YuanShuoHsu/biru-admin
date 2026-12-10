@@ -271,8 +271,23 @@
     "label": "Price history"
   },
   "receipts": {
+    "actions": {
+      "label": "Actions",
+      "viewItems": {
+        "title": "View details"
+      }
+    },
+    "createdByEmail": {
+      "label": "Received by email"
+    },
+    "createdByName": {
+      "label": "Received by"
+    },
     "itemCount": {
       "label": "Items"
+    },
+    "items": {
+      "label": "Delivery details"
     },
     "label": "Deliveries",
     "note": {

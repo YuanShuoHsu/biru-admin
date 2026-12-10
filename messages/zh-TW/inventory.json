@@ -271,8 +271,23 @@
     "label": "價格紀錄"
   },
   "receipts": {
+    "actions": {
+      "label": "操作",
+      "viewItems": {
+        "title": "查看明細"
+      }
+    },
+    "createdByEmail": {
+      "label": "點收人 Email"
+    },
+    "createdByName": {
+      "label": "點收人"
+    },
     "itemCount": {
       "label": "品項數"
+    },
+    "items": {
+      "label": "進貨明細"
     },
     "label": "進貨",
     "note": {

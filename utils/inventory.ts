@@ -9,6 +9,7 @@ import type {
   IngredientLot,
   IngredientPriceHistoryListResponse,
   IngredientSortField,
+  InventoryReceipt,
   InventoryReceiptFilterField,
   InventoryReceiptListResponse,
   InventoryReceiptSortField,
@@ -116,6 +117,14 @@ export const getInventoryReceipts = cache(
       total: result.total || 0,
     };
   },
+);
+
+export const getInventoryReceipt = cache(
+  async (organizationSlug: string, receiptId: string, init?: RequestInit) =>
+    fetcher<InventoryReceipt>(
+      `/api/organizations/${organizationSlug}/inventory/receipts/${receiptId}`,
+      init,
+    ),
 );
 
 export const getSuppliers = cache(

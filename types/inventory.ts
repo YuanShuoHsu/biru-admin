@@ -29,10 +29,14 @@ export type IngredientPriceImpactItem =
   components["schemas"]["IngredientPriceImpactItemDto"];
 export type IngredientListResponse =
   components["schemas"]["IngredientListResponseDto"];
+export type InventoryReceipt =
+  components["schemas"]["InventoryReceiptResponseDto"];
 export type InventoryReceiptListResponse =
   components["schemas"]["InventoryReceiptListResponseDto"];
 export type InventoryReceiptSummary =
   components["schemas"]["InventoryReceiptSummaryDto"];
+export type InventoryReceiptTransaction =
+  components["schemas"]["InventoryReceiptTransactionDto"];
 export type InventoryTransaction =
   components["schemas"]["InventoryTransactionResponseDto"];
 export type InventoryTransactionListResponse =

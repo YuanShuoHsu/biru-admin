@@ -271,8 +271,23 @@
     "label": "価格履歴"
   },
   "receipts": {
+    "actions": {
+      "label": "操作",
+      "viewItems": {
+        "title": "明細を表示"
+      }
+    },
+    "createdByEmail": {
+      "label": "検収者のメール"
+    },
+    "createdByName": {
+      "label": "検収者"
+    },
     "itemCount": {
       "label": "品目数"
+    },
+    "items": {
+      "label": "入荷明細"
     },
     "label": "入荷",
     "note": {
