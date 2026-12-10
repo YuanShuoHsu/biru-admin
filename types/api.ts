@@ -9294,6 +9294,8 @@ export interface components {
       /** Format: date-time */
       usedAt?: string | null;
       /** Format: date-time */
+      expiresAt: string | null;
+      /** Format: date-time */
       createdAt: string;
     };
     /**
@@ -9372,6 +9374,8 @@ export interface components {
       validThrough?: string | null;
       isActive: boolean;
       userCouponId?: string | null;
+      /** Format: date-time */
+      expiresAt: string | null;
     };
     ClaimableCouponDto: {
       id: string;
@@ -9395,6 +9399,8 @@ export interface components {
       source: components["schemas"]["UserCouponSource"];
       /** Format: date-time */
       usedAt?: string | null;
+      /** Format: date-time */
+      expiresAt: string | null;
       /** Format: date-time */
       createdAt: string;
       /** @description 限定店家的店名清單；null = 全部店家通用 */
