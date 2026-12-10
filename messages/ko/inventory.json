@@ -450,11 +450,21 @@
         "title": "공급업체 편집"
       }
     },
+    "email": {
+      "helperText": "발주서를 보내면 이 주소로 이메일이 발송됩니다. 비워 두면 발주 완료로만 표시됩니다.",
+      "label": "이메일",
+      "placeholder": "이메일을 입력해 주세요"
+    },
     "ingredients": {
       "label": "식자재",
       "placeholder": "식자재를 선택해 주세요"
     },
     "label": "공급업체",
+    "leadDays": {
+      "helperText": "발주부터 입고까지 걸리는 일수로, 발주서 권장 수량 계산에 사용됩니다. 비워 두면 1일로 간주합니다.",
+      "label": "입고 소요일",
+      "placeholder": "입고 소요일을 입력해 주세요"
+    },
     "name": {
       "label": "공급업체 이름",
       "placeholder": "공급업체 이름을 입력해 주세요"

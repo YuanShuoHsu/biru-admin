@@ -18,6 +18,7 @@ import { useDataGridQueryState } from "@/hooks/useDataGridQueryState";
 import {
   useBooleanFilterOperators,
   useDateFilterOperators,
+  useNumberFilterOperators,
   useStringFilterOperators,
 } from "@/hooks/useFilterOperators";
 import { useRowSelection } from "@/hooks/useRowSelection";
@@ -135,6 +136,7 @@ const Suppliers = ({
 
   const booleanFilterOperators = useBooleanFilterOperators();
   const dateFilterOperators = useDateFilterOperators();
+  const numberFilterOperators = useNumberFilterOperators();
   const stringFilterOperators = useStringFilterOperators();
 
   const format = useFormatter();
@@ -390,6 +392,19 @@ const Suppliers = ({
         renderCell: renderEmptyableCell,
       },
       {
+        field: "email",
+        filterOperators: stringFilterOperators,
+        headerName: `${tInventory("suppliers.email.label")} ${tCommon("optional")}`,
+        renderCell: renderEmptyableCell,
+      },
+      {
+        field: "leadDays",
+        filterOperators: numberFilterOperators,
+        headerName: `${tInventory("suppliers.leadDays.label")} ${tCommon("optional")}`,
+        renderCell: renderEmptyableCell,
+        type: "number",
+      },
+      {
         field: "url",
         filterOperators: stringFilterOperators,
         headerName: `${tInventory("suppliers.url.label")} ${tCommon("optional")}`,
@@ -472,6 +487,7 @@ const Suppliers = ({
       handleUpdateSupplier,
       isSelectMode,
       locale,
+      numberFilterOperators,
       stringFilterOperators,
       tCommon,
       tInventory,
