@@ -46,6 +46,7 @@ export const generateMetadata = async ({
 interface EquipmentContentProps {
   canCreate: boolean;
   canDelete: boolean;
+  canMaintain: boolean;
   canUpdate: boolean;
   equipment: Promise<FetchResult<{ equipment: Equipment[]; total: number }>>;
   organization: Organization;
@@ -116,6 +117,9 @@ const EquipmentPage = async ({ params, searchParams }: EquipmentPageProps) => {
       <EquipmentContent
         canCreate={hasRolePermission(memberRole, { equipment: ["create"] })}
         canDelete={hasRolePermission(memberRole, { equipment: ["delete"] })}
+        canMaintain={hasRolePermission(memberRole, {
+          equipment: ["maintain"],
+        })}
         canUpdate={hasRolePermission(memberRole, { equipment: ["update"] })}
         equipment={equipment}
         organization={organization}

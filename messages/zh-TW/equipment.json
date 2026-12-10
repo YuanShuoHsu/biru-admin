@@ -21,6 +21,26 @@
   },
   "createdAt": "建立時間",
   "label": "門市設備",
+  "log": {
+    "actions": {
+      "create": {
+        "success": "已記錄完成保養",
+        "title": "完成保養"
+      }
+    },
+    "history": "{count, plural, =0 {尚無保養紀錄} other {保養紀錄共 {count, number} 筆，顯示最近 {shown, number} 筆}}",
+    "label": "保養紀錄",
+    "loading": "正在載入保養紀錄…",
+    "performedAt": {
+      "hint": "未填則為現在",
+      "label": "完成時間"
+    },
+    "performedByDeleted": "帳號已刪除",
+    "taskId": {
+      "label": "保養項目"
+    },
+    "title": "{name}的保養紀錄"
+  },
   "model": {
     "label": "型號",
     "placeholder": "請輸入設備型號"

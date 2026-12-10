@@ -7,6 +7,7 @@ import useSWR from "swr";
 
 import EquipmentDialog from "./EquipmentDialog";
 import EquipmentTasksDialog from "./EquipmentTasksDialog";
+import MaintenanceLogsDialog from "./MaintenanceLogsDialog";
 
 import { toStoreDate } from "@/app/[locale]/(app)/(dashboard)/reports/definitions";
 
@@ -18,7 +19,14 @@ import { DEFAULT_PAGE_SIZE, getPageSizeOptions } from "@/constants/pagination";
 
 import { useDataGridQueryState } from "@/hooks/useDataGridQueryState";
 
-import { Add, Build, Delete, Edit, Warning } from "@mui/icons-material";
+import {
+  Add,
+  Build,
+  Delete,
+  Edit,
+  TaskAlt,
+  Warning,
+} from "@mui/icons-material";
 import {
   Button,
   DialogContentText,
@@ -64,6 +72,7 @@ const ToolbarStack = styled(Stack)(({ theme }) => ({
 interface EquipmentListProps {
   canCreate?: boolean;
   canDelete?: boolean;
+  canMaintain?: boolean;
   canUpdate?: boolean;
   loading?: boolean;
   organization?: Organization;
@@ -76,6 +85,7 @@ interface EquipmentListProps {
 const EquipmentList = ({
   canCreate = false,
   canDelete = false,
+  canMaintain = false,
   canUpdate = false,
   loading = false,
   organization,
@@ -183,6 +193,25 @@ const EquipmentList = ({
     [mutate, organization, setDialog, tEquipment],
   );
 
+  const handleMaintenanceLogs = useCallback(
+    (equipment: Equipment) => {
+      setDialog({
+        confirmText: tEquipment("log.actions.create.title"),
+        content: (
+          <MaintenanceLogsDialog
+            equipment={equipment}
+            mutate={mutate}
+            organizationSlug={organizationSlug}
+          />
+        ),
+        formId: "equipment-maintenance-log-form",
+        open: true,
+        title: tEquipment("log.title", { name: equipment.name }),
+      });
+    },
+    [mutate, organizationSlug, setDialog, tEquipment],
+  );
+
   const handleDeleteEquipment = useCallback(
     ({ id, name }: Equipment) => {
       setDialog({
@@ -219,7 +248,7 @@ const EquipmentList = ({
 
   const columns = useMemo<GridColDef[]>(
     () => [
-      ...(canUpdate || canDelete
+      ...(canMaintain || canUpdate || canDelete
         ? [
             {
               disableColumnMenu: true,
@@ -228,6 +257,16 @@ const EquipmentList = ({
               headerName: tEquipment("actions.label"),
               renderCell: ({ row }: GridRenderCellParams<Equipment>) => (
                 <ActionsStack direction="row">
+                  {canMaintain && row.tasks.length > 0 && (
+                    <Tooltip title={tEquipment("log.label")}>
+                      <IconButton
+                        onClick={() => handleMaintenanceLogs(row)}
+                        size="small"
+                      >
+                        <TaskAlt fontSize="small" />
+                      </IconButton>
+                    </Tooltip>
+                  )}
                   {canUpdate && (
                     <Tooltip title={tEquipment("task.label")}>
                       <IconButton
@@ -334,10 +373,12 @@ const EquipmentList = ({
     ],
     [
       canDelete,
+      canMaintain,
       canUpdate,
       format,
       handleDeleteEquipment,
       handleEquipmentTasks,
+      handleMaintenanceLogs,
       handleUpdateEquipment,
       tCommon,
       tEquipment,

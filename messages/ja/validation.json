@@ -536,6 +536,9 @@
   "equipmentNote": {
     "maxLength": "備考は 500 文字以内で入力してください。"
   },
+  "equipmentTask": {
+    "required": "メンテナンス項目を選択してください。"
+  },
   "equipmentTaskInterval": {
     "required": "メンテナンス周期を少なくとも 1 つ設定してください。"
   },
@@ -545,5 +548,8 @@
   "equipmentTaskName": {
     "maxLength": "メンテナンス項目名は 50 文字以内で入力してください。",
     "required": "メンテナンス項目名は必須です。"
+  },
+  "maintenancePerformedAt": {
+    "maxDateTime": "現在以前の完了日時を選択してください。"
   }
 }

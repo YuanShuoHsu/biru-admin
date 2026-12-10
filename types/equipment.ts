@@ -13,3 +13,7 @@ export type UpdateEquipmentMaintenanceTaskDto =
   components["schemas"]["UpdateEquipmentMaintenanceTaskDto"];
 export type EquipmentMaintenanceDue =
   components["schemas"]["EquipmentMaintenanceDueResponseDto"];
+export type EquipmentMaintenanceLogListResponse =
+  components["schemas"]["EquipmentMaintenanceLogListResponseDto"];
+export type CreateEquipmentMaintenanceLogDto =
+  components["schemas"]["CreateEquipmentMaintenanceLogDto"];
