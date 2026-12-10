@@ -56,6 +56,7 @@ const PermittedRouteTabs = ({
     },
     { path: `/organizations/${slug}/location` },
     { path: `/organizations/${slug}/pickup` },
+    { path: `/organizations/${slug}/review` },
     {
       path: `/organizations/${slug}/special-hours`,
       permission: "canUpdateOrganization",

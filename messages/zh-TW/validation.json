@@ -132,6 +132,9 @@
   "gender": {
     "required": "性別為必填。"
   },
+  "googleReviewUrl": {
+    "invalid": "請輸入 https 開頭的網址。"
+  },
   "hasMap": {
     "invalid": "請貼上 Google 地圖「嵌入地圖」的 HTML 或網址。"
   },

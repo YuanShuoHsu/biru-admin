@@ -432,6 +432,21 @@
       "userName": "会员"
     }
   },
+  "review": {
+    "actions": {
+      "updateReview": {
+        "success": "成功更新 {name} 的顾客反馈设置",
+        "title": "编辑顾客反馈设置"
+      }
+    },
+    "googleReviewUrl": {
+      "empty": "未设置",
+      "helperText": "顾客提交订单反馈后会看到这个链接；留空表示不显示",
+      "label": "Google 评论链接",
+      "placeholder": "https://g.page/r/..."
+    },
+    "label": "顾客反馈"
+  },
   "slug": {
     "label": "标识符",
     "placeholder": "请输入您的标识符"

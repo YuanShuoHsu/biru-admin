@@ -132,6 +132,9 @@
   "gender": {
     "required": "性別は必須です。"
   },
+  "googleReviewUrl": {
+    "invalid": "https で始まる URL を入力してください。"
+  },
   "hasMap": {
     "invalid": "Google マップの「地図を埋め込む」の HTML または URL を貼り付けてください。"
   },

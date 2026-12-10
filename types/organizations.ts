@@ -32,3 +32,5 @@ export type SpecialHoursProcessResponse =
   components["schemas"]["SpecialHoursProcessResponseDto"];
 export type SpecialHoursProcessStatus =
   components["schemas"]["SpecialHoursProcessStatus"];
+export type UpdateOrganizationReviewSettingsDto =
+  components["schemas"]["UpdateOrganizationReviewSettingsDto"];

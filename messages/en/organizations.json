@@ -432,6 +432,21 @@
       "userName": "Member"
     }
   },
+  "review": {
+    "actions": {
+      "updateReview": {
+        "success": "Updated the customer feedback settings of {name}",
+        "title": "Edit customer feedback settings"
+      }
+    },
+    "googleReviewUrl": {
+      "empty": "Not set",
+      "helperText": "Customers see this link after they send feedback on an order; leave it blank to hide it",
+      "label": "Google review link",
+      "placeholder": "https://g.page/r/..."
+    },
+    "label": "Customer feedback"
+  },
   "slug": {
     "label": "Slug",
     "placeholder": "Please enter your slug"
