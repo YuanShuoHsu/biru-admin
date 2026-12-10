@@ -133,7 +133,8 @@
     "required": "性别为必填。"
   },
   "googleReviewUrl": {
-    "invalid": "请输入以 https 开头的网址。"
+    "invalid": "请输入以 https 开头的网址。",
+    "maxLength": "链接不可超过 {max} 个字符。"
   },
   "hasMap": {
     "invalid": "请粘贴 Google 地图「嵌入地图」的 HTML 或网址。"

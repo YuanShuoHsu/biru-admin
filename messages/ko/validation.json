@@ -133,7 +133,8 @@
     "required": "성별은 필수입니다."
   },
   "googleReviewUrl": {
-    "invalid": "https로 시작하는 URL을 입력하세요."
+    "invalid": "https로 시작하는 URL을 입력하세요.",
+    "maxLength": "링크는 {max}자를 초과할 수 없습니다."
   },
   "hasMap": {
     "invalid": "Google 지도 「지도 퍼가기」의 HTML 또는 URL을 붙여 넣어 주세요."
