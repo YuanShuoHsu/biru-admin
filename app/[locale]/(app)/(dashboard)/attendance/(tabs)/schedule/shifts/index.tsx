@@ -625,6 +625,7 @@ const Shifts = ({
         slotProps={{
           ...DATA_GRID_PROPS.slotProps,
           toolbar: {
+            disableExport: !!shiftFilter,
             exportDateField: "startsAt",
             exportingCsv: downloading,
             onExportCsv:
