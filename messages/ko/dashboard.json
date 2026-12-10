@@ -51,5 +51,14 @@
     "reached": "이번 달 달성액 {revenue}",
     "remainingDaily": "남은 영업일 {days, number}일, 하루 {amount}",
     "unavailable": "아직 계산할 수 없습니다"
+  },
+  "maintenance": {
+    "due": "정비 예정 항목",
+    "dueValue": "{count, number}건",
+    "period": "{days, number}일 이내 기한",
+    "task": "{equipment}: {task}",
+    "overdue": "기한 지남",
+    "dueAt": "{date} 기한",
+    "servings": "제공 {servings, number} / {interval, number}"
   }
 }

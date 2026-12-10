@@ -15,6 +15,7 @@ import { renderEmptyableCell } from "@/components/EmptyCell";
 import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
 import { DEFAULT_PAGE_SIZE, getPageSizeOptions } from "@/constants/pagination";
 
+import { useCsvDownload } from "@/hooks/useCsvDownload";
 import { useDataGridQueryState } from "@/hooks/useDataGridQueryState";
 import {
   useDateFilterOperators,
@@ -58,7 +59,10 @@ import {
   formatLeaveDuration,
   getStatutoryLeaveName,
 } from "@/utils/attendance";
-import { getDataGridSearchParams } from "@/utils/dataGrid";
+import {
+  getDataGridFilterSortParams,
+  getDataGridSearchParams,
+} from "@/utils/dataGrid";
 import { getAttendanceLeaveTypeNameEnumOptions } from "@/utils/enumOptions";
 import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
@@ -184,6 +188,8 @@ const LeaveCases = ({
     canViewAll ? "org" : "me",
     "leave-cases",
   );
+
+  const { download, downloading } = useCsvDownload();
 
   const {
     data: { data: rows, total: rowCount } = {
@@ -718,6 +724,20 @@ const LeaveCases = ({
         paginationModel={paginationModel}
         rowCount={rowCount}
         rows={rows}
+        slotProps={{
+          ...DATA_GRID_PROPS.slotProps,
+          toolbar: {
+            exportingCsv: downloading,
+            onExportCsv:
+              canViewAll && organization
+                ? (fileName) =>
+                    download(
+                      `${base}/export.csv?${getDataGridFilterSortParams(filterModel, sortModel, enumOptions)}`,
+                      fileName,
+                    )
+                : undefined,
+          },
+        }}
         sortingMode="server"
         sortModel={sortModel}
       />

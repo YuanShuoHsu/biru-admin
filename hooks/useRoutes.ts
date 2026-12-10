@@ -804,6 +804,11 @@ const routes: Route[] = [
             segment: "points",
           },
           {
+            icon: RateReview,
+            label: "organizations.review.label",
+            segment: "review",
+          },
+          {
             icon: EventBusy,
             label: "organizations.specialHours.label",
             segment: "special-hours",

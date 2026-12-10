@@ -432,6 +432,21 @@
       "userName": "会員"
     }
   },
+  "review": {
+    "actions": {
+      "updateReview": {
+        "success": "{name} のお客様の声の設定を更新しました",
+        "title": "お客様の声の設定を編集"
+      }
+    },
+    "googleReviewUrl": {
+      "empty": "未設定",
+      "helperText": "お客様が注文のフィードバックを送信した後に表示されます。空欄にすると表示されません",
+      "label": "Google レビューのリンク",
+      "placeholder": "https://g.page/r/..."
+    },
+    "label": "お客様の声"
+  },
   "slug": {
     "label": "スラッグ",
     "placeholder": "あなたのスラッグを入力してください"

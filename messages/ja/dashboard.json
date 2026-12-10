@@ -51,5 +51,14 @@
     "reached": "今月の達成額 {revenue}",
     "remainingDaily": "残り {days, number} 営業日、1 日あたり {amount}",
     "unavailable": "まだ計算できません"
+  },
+  "maintenance": {
+    "due": "保守予定",
+    "dueValue": "{count, number} 件",
+    "period": "{days, number} 日以内に期限",
+    "task": "{equipment}：{task}",
+    "overdue": "期限切れ",
+    "dueAt": "{date} 期限",
+    "servings": "提供数 {servings, number} / {interval, number}"
   }
 }

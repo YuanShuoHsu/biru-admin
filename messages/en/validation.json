@@ -132,6 +132,9 @@
   "gender": {
     "required": "Gender is required."
   },
+  "googleReviewUrl": {
+    "invalid": "Enter a URL that starts with https."
+  },
   "hasMap": {
     "invalid": "Paste the HTML or URL from Google Maps “Embed a map”."
   },

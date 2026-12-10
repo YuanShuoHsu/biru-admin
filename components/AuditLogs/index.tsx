@@ -243,6 +243,7 @@ const FIELD_LABEL_KEYS = {
   pickupLeadMinutes: "field.pickupLeadMinutes",
   pickupMaxAdvanceDays: "field.pickupMaxAdvanceDays",
   pickupCutoffMinutes: "field.pickupCutoffMinutes",
+  googleReviewUrl: "field.googleReviewUrl",
   dineInTableCount: "field.dineInTableCount",
   prefix: "field.prefix",
   number: "field.number",

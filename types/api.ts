@@ -574,6 +574,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/attendance/leave-cases/export.csv": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 匯出全店請假案件 CSV */
+    get: operations["AttendanceLeavesController_exportLeaveCases"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/attendance/me/leave-cases": {
     parameters: {
       query?: never;
@@ -5397,6 +5414,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/review-settings": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** 設定顧客送出訂單回饋後看到的 Google 評論連結 */
+    patch: operations["OrganizationReviewSettingsController_update"];
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/wifi": {
     parameters: {
       query?: never;
@@ -7075,6 +7109,7 @@ export interface components {
       | "activeShiftExists"
       | "annualLeaveDeferralInUse"
       | "annualLeaveDeferralInvalid"
+      | "attendanceLeaveCaseExportTooLarge"
       | "attendanceShiftExportTooLarge"
       | "belowMinimumWorkingAge"
       | "belowStatutoryPaidPercent"
@@ -14903,6 +14938,8 @@ export interface components {
       allowLocalMenuItems: boolean;
       /** @description 門市可自訂售價、促銷價與客製選項加價 */
       allowLocalPricing: boolean;
+      /** @description 顧客送出訂單回饋後看到的 Google 評論連結；null 代表不顯示 */
+      googleReviewUrl: string | null;
       /** @description 目前使用者可編輯組織資料 */
       canUpdate: boolean;
       /** @description 目前使用者有刪除權限；有訂單、出勤或薪資紀錄時依法須保存，不可刪除 */
@@ -14946,6 +14983,8 @@ export interface components {
       allowLocalMenuItems: boolean;
       /** @description 門市可自訂售價、促銷價與客製選項加價 */
       allowLocalPricing: boolean;
+      /** @description 顧客送出訂單回饋後看到的 Google 評論連結；null 代表不顯示 */
+      googleReviewUrl: string | null;
     };
     UpdateOrganizationMenuSettingsDto: {
       /** @description 門市可自建獨家品項、分類與客製選項 */
@@ -14977,6 +15016,13 @@ export interface components {
       /** @description 是否顯示在官網「關於我們」的團隊介紹 */
       showcase: boolean;
       userId: string;
+    };
+    UpdateOrganizationReviewSettingsDto: {
+      /**
+       * Format: uri
+       * @description 顧客送出訂單回饋後看到的 Google 評論連結；null 代表不顯示
+       */
+      googleReviewUrl: string | null;
     };
     OrganizationWifiResponseDto: {
       ssid: string;
@@ -15022,6 +15068,8 @@ export interface components {
       allowLocalMenuItems: boolean;
       /** @description 門市可自訂售價、促銷價與客製選項加價 */
       allowLocalPricing: boolean;
+      /** @description 顧客送出訂單回饋後看到的 Google 評論連結；null 代表不顯示 */
+      googleReviewUrl: string | null;
       /** @description 與昨天到 31 天後（含兩端）重疊的特殊營業日，不隨店家的自取預約天數設定變動；含昨天是因為前一天特殊營業日的跨夜時段會延到今天凌晨 */
       specialHours: components["schemas"]["PublicSpecialHoursDto"][];
     };
@@ -18562,6 +18610,43 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AttendanceLeavesController_exportLeaveCases: {
+    parameters: {
+      query?: {
+        filterOperator?: components["schemas"]["FilterOperator"];
+        /** @description 快速搜尋命中的列舉條件,格式為 field:value1,value2 */
+        quickFilterEnums?: string[];
+        sortDirection?: components["schemas"]["SortDirection"];
+        filterField?: components["schemas"]["AttendanceLeaveCaseFilterField"];
+        sortBy?: components["schemas"]["AttendanceLeaveCaseSortField"];
+        filterValue?: string;
+        quickFilterValue?: string;
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "text/csv": string;
+        };
       };
       /** @description Internal server error */
       500: {
@@ -30624,6 +30709,38 @@ export interface operations {
       };
     };
   };
+  OrganizationReviewSettingsController_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateOrganizationReviewSettingsDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OrganizationResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   OrganizationWifiController_get: {
     parameters: {
       query?: never;
@@ -34360,6 +34477,7 @@ export const attendanceErrorCodeValues: ReadonlyArray<
   "activeShiftExists",
   "annualLeaveDeferralInUse",
   "annualLeaveDeferralInvalid",
+  "attendanceLeaveCaseExportTooLarge",
   "attendanceShiftExportTooLarge",
   "belowMinimumWorkingAge",
   "belowStatutoryPaidPercent",

@@ -432,6 +432,21 @@
       "userName": "회원"
     }
   },
+  "review": {
+    "actions": {
+      "updateReview": {
+        "success": "{name}의 고객 피드백 설정을 업데이트했습니다",
+        "title": "고객 피드백 설정 편집"
+      }
+    },
+    "googleReviewUrl": {
+      "empty": "설정 안 됨",
+      "helperText": "고객이 주문 피드백을 보낸 후 이 링크가 표시됩니다. 비워 두면 표시되지 않습니다",
+      "label": "Google 리뷰 링크",
+      "placeholder": "https://g.page/r/..."
+    },
+    "label": "고객 피드백"
+  },
   "slug": {
     "label": "슬러그",
     "placeholder": "귀하의 슬러그를 입력해 주세요"

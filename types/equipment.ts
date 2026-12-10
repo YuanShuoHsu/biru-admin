@@ -11,3 +11,5 @@ export type CreateEquipmentMaintenanceTaskDto =
   components["schemas"]["CreateEquipmentMaintenanceTaskDto"];
 export type UpdateEquipmentMaintenanceTaskDto =
   components["schemas"]["UpdateEquipmentMaintenanceTaskDto"];
+export type EquipmentMaintenanceDue =
+  components["schemas"]["EquipmentMaintenanceDueResponseDto"];

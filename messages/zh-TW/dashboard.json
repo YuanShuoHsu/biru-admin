@@ -51,5 +51,14 @@
     "reached": "本月已達成 {revenue}",
     "remainingDaily": "剩餘 {days, number} 個營業日，每日需 {amount}",
     "unavailable": "尚無法計算"
+  },
+  "maintenance": {
+    "due": "待保養項目",
+    "dueValue": "{count, number} 項",
+    "period": "{days, number} 日內到期",
+    "task": "{equipment}：{task}",
+    "overdue": "已逾期",
+    "dueAt": "{date} 到期",
+    "servings": "已出餐 {servings, number} / {interval, number} 份"
   }
 }
