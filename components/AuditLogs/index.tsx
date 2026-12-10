@@ -742,7 +742,7 @@ const AuditLogs = ({
 
   const columns = useMemo<GridColDef[]>(
     () => [
-      ...(organizations.length
+      ...(!organization
         ? [
             {
               field: "organizationId",
@@ -961,7 +961,7 @@ const AuditLogs = ({
       handleActorIdChange,
       joinedOrganizations,
       locale,
-      organizations,
+      organization,
       resource,
       searchParams,
       stringFilterOperators,
