@@ -70,19 +70,16 @@ const AuthForgotPassword = ({ redirectTo }: AuthForgotPasswordProps) => {
   });
 
   const onSubmit = handleSubmit(async (data: ForgotPasswordForm) => {
-    await authClient.requestPasswordReset(
-      { ...data, redirectTo },
-      {
-        onError: ({ error: { message } }) => {
-          enqueueSnackbar(message, {
-            variant: "error",
-          });
-        },
-        onSuccess: () => {
-          startCountdown("forgot-password");
-        },
+    await authClient.requestPasswordReset(data, {
+      onError: ({ error: { message } }) => {
+        enqueueSnackbar(message, {
+          variant: "error",
+        });
       },
-    );
+      onSuccess: () => {
+        startCountdown("forgot-password");
+      },
+    });
   });
 
   return (
