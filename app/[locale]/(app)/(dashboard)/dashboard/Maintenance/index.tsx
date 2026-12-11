@@ -20,6 +20,7 @@ const Maintenance = ({ dueTasks }: MaintenanceProps) => {
 
   const tDashboard = useTranslations("dashboard");
   const tEquipment = useTranslations("equipment");
+  const tCommon = useTranslations("common");
 
   const navItem = useRoutes();
 
@@ -43,7 +44,7 @@ const Maintenance = ({ dueTasks }: MaintenanceProps) => {
         }),
     ]
       .filter(Boolean)
-      .join(" · ");
+      .join(tCommon("middleDot"));
 
   return (
     <>
