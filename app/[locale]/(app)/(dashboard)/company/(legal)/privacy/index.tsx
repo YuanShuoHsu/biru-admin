@@ -68,7 +68,7 @@ interface PrivacyContent {
 const privacyByLocale: Record<Locale, PrivacyContent> = {
   [LocaleEnum.ZhTW]: {
     title: "Biru Coffee 隱私權政策",
-    lastUpdated: "最近更新：2026/12/11",
+    lastUpdated: "最近更新：2026/12/12",
     intro:
       "我們依個人資料保護法第 8 條第 1 項，告知您我們如何蒐集、處理及利用您的個人資料。本政策適用於 Biru Coffee 的網站、線上點餐、候位、會員與相關服務。",
     tocTitle: "本頁目錄",
@@ -91,6 +91,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "候位叫號，以及訂單、候位與帳號相關通知（例如貓罐頭到期提醒），以推播或 Email 送出。",
           "共享點餐：讓同一張共享點餐單的參與者看到彼此的暱稱、頭像與所點品項。",
           "訂單回饋：讓門市閱讀並回覆您的意見，據以改善餐點與服務。",
+          "排行榜：依會員在各門市與全品牌的消費金額（扣除退款）與來店天數，按月與歷來排出名次。",
           "客服、錯誤排查、防止濫用與資訊安全，以及遵循法令義務（例如發票與帳簿的保存）。",
         ],
       },
@@ -153,6 +154,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "Sentry：錯誤回報；傳送錯誤內容與發生時的技術資訊（瀏覽器、作業系統、頁面路徑），最多附上會員 ID，不含 Cookie、請求內容、IP 位址與網址查詢參數。",
           "電子郵件寄送服務（SMTP）：寄送驗證信與通知信。",
           "瀏覽器廠商的推播服務：傳送推播通知；只取得推播端點與加密後的通知內容。",
+          "公開排行榜：任何人都可以看到各名次的消費金額或來店天數，但不會顯示姓名、頭像、Email 或其他足以識別您的資料。",
           "依法令、司法機關或主管機關要求而揭露。",
         ],
       },
@@ -211,7 +213,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
   },
   [LocaleEnum.ZhCN]: {
     title: "Biru Coffee 隐私政策",
-    lastUpdated: "最近更新：2026/12/11",
+    lastUpdated: "最近更新：2026/12/12",
     intro:
       "我们依台湾个人资料保护法第 8 条第 1 项，告知您我们如何收集、处理及利用您的个人资料。本政策适用于 Biru Coffee 的网站、在线点餐、候位、会员与相关服务。",
     tocTitle: "本页目录",
@@ -234,6 +236,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "候位叫号，以及订单、候位与账号相关通知（例如猫罐头到期提醒），以推送或邮件发送。",
           "共享点餐：让同一张共享点餐单的参与者看到彼此的昵称、头像与所点品项。",
           "订单反馈：让门店阅读并回复您的意见，据以改进餐点与服务。",
+          "排行榜：依会员在各门店与全品牌的消费金额（扣除退款）与来店天数，按月与历来排出名次。",
           "客服、错误排查、防止滥用与信息安全，以及遵守法律义务（例如发票与账簿的保存）。",
         ],
       },
@@ -296,6 +299,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "Sentry：错误报告；传送错误内容与发生时的技术信息（浏览器、操作系统、页面路径），最多附上会员 ID，不含 Cookie、请求内容、IP 地址与网址查询参数。",
           "电子邮件发送服务（SMTP）：发送验证邮件与通知邮件。",
           "浏览器厂商的推送服务：传送推送通知；只取得推送端点与加密后的通知内容。",
+          "公开排行榜：任何人都可以看到各名次的消费金额或来店天数，但不会显示姓名、头像、Email 或其他足以识别您的资料。",
           "依法律、司法机关或主管机关要求而披露。",
         ],
       },
@@ -354,7 +358,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
   },
   [LocaleEnum.En]: {
     title: "Biru Coffee Privacy Policy",
-    lastUpdated: "Last updated: 2026/12/11",
+    lastUpdated: "Last updated: 2026/12/12",
     intro:
       "This notice is provided under Article 8, Paragraph 1 of Taiwan's Personal Data Protection Act and explains how we collect, process, and use your personal data. It applies to Biru Coffee's website, online ordering, waitlist, membership, and related services.",
     tocTitle: "On this page",
@@ -379,6 +383,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "Calling waitlist numbers and sending order, waitlist, and account notifications (such as Cat Treats expiry reminders) by push notification or email.",
           "Shared orders: letting participants in the same shared order see each other's nicknames, avatars, and items.",
           "Order feedback: letting stores read and reply to your comments so they can improve their food and service.",
+          "Leaderboards: ranking members by spending (after refunds) and the number of days they visited, at each store and across the brand, for each month and all time.",
           "Customer support, troubleshooting, abuse prevention, and information security, and complying with legal obligations (such as keeping invoices and accounting records).",
         ],
       },
@@ -443,6 +448,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "Sentry: error reporting. We send error details and technical information from when the error occurred (browser, operating system, page path), at most with your member ID; no cookies, request bodies, IP addresses, or URL query parameters.",
           "Email delivery service (SMTP): sending verification and notification emails.",
           "Your browser vendor's push service: delivering push notifications. It only receives the push endpoint and the encrypted notification content.",
+          "Public leaderboards: anyone can see the spending or visit days at each rank, but never your name, avatar, email, or anything else that identifies you.",
           "Disclosures required by law or by courts or competent authorities.",
         ],
       },
@@ -501,7 +507,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
   },
   [LocaleEnum.Ja]: {
     title: "Biru Coffee プライバシーポリシー",
-    lastUpdated: "最終更新日：2026/12/11",
+    lastUpdated: "最終更新日：2026/12/12",
     intro:
       "本ポリシーは、台湾の個人資料保護法第 8 条第 1 項に基づき、当社がお客様の個人データをどのように収集、処理、利用するかをお知らせするものです。Biru Coffee のウェブサイト、オンライン注文、順番待ち、会員および関連サービスに適用されます。",
     tocTitle: "目次",
@@ -526,6 +532,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "順番待ちの呼び出し、および注文・順番待ち・アカウントに関するお知らせ（ねこ缶の有効期限のお知らせなど）のプッシュ通知またはメールでの送信。",
           "シェア注文：同じシェア注文の参加者がお互いのニックネーム、アバター、注文した商品を確認できるようにするため。",
           "注文へのコメント：店舗がご意見を確認・返信し、商品とサービスの改善に役立てるため。",
+          "ランキング：店舗ごとおよびブランド全体で、会員のご利用金額（返金分を除く）と来店日数をもとに、月別と累計の順位を算出するため。",
           "サポート対応、障害調査、不正利用の防止と情報セキュリティ、法令上の義務の履行（インボイスや帳簿の保存など）。",
         ],
       },
@@ -590,6 +597,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "Sentry：エラー報告。エラーの内容と発生時の技術情報（ブラウザ、OS、ページのパス）を送信し、付加するのは最大でも会員 ID のみです。Cookie、リクエスト内容、IP アドレス、URL のクエリパラメータは含みません。",
           "メール配信サービス（SMTP）：認証メールと通知メールの送信。",
           "ブラウザ提供元のプッシュサービス：プッシュ通知の配信。取得するのはプッシュのエンドポイントと暗号化された通知内容のみです。",
+          "公開ランキング：各順位のご利用金額または来店日数はどなたでもご覧いただけますが、氏名、アバター、メールアドレスなどお客様を特定できる情報は表示しません。",
           "法令、裁判所または所管官庁の要請に基づく開示。",
         ],
       },
@@ -648,7 +656,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
   },
   [LocaleEnum.Ko]: {
     title: "Biru Coffee 개인정보 처리방침",
-    lastUpdated: "최종 업데이트: 2026/12/11",
+    lastUpdated: "최종 업데이트: 2026/12/12",
     intro:
       "본 방침은 대만 개인정보보호법(個人資料保護法) 제8조 제1항에 따라 당사가 고객의 개인정보를 어떻게 수집, 처리, 이용하는지 안내합니다. Biru Coffee의 웹사이트, 온라인 주문, 대기, 회원 및 관련 서비스에 적용됩니다.",
     tocTitle: "목차",
@@ -673,6 +681,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "대기 호출, 그리고 주문·대기·계정 관련 알림(예: 고양이 캔 소멸 안내)을 푸시 알림 또는 이메일로 발송.",
           "공유 주문: 같은 공유 주문의 참여자가 서로의 닉네임, 아바타, 주문 품목을 볼 수 있도록 하기 위함.",
           "주문 의견: 매장이 의견을 확인하고 답변하여 메뉴와 서비스를 개선하기 위함.",
+          "순위표: 매장별 및 브랜드 전체에서 회원의 이용 금액(환불 제외)과 방문 일수를 기준으로 월별·누적 순위를 매기기 위함.",
           "고객 지원, 오류 조사, 남용 방지 및 정보 보안, 법적 의무 이행(영수증과 장부 보관 등).",
         ],
       },
@@ -735,6 +744,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "Sentry: 오류 보고. 오류 내용과 발생 당시의 기술 정보(브라우저, 운영체제, 페이지 경로)를 전송하며, 함께 보내는 개인 식별 정보는 많아야 회원 ID입니다. 쿠키, 요청 내용, IP 주소, URL 쿼리 매개변수는 포함하지 않습니다.",
           "이메일 발송 서비스(SMTP): 인증 메일과 알림 메일 발송.",
           "브라우저 제공업체의 푸시 서비스: 푸시 알림 전달. 푸시 엔드포인트와 암호화된 알림 내용만 받습니다.",
+          "공개 순위표: 누구나 각 순위의 이용 금액 또는 방문 일수를 볼 수 있지만, 이름, 아바타, 이메일 등 회원을 식별할 수 있는 정보는 표시하지 않습니다.",
           "법령, 법원 또는 관계 기관의 요청에 따른 공개.",
         ],
       },
