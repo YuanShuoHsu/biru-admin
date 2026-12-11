@@ -38,6 +38,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/attendance/members/export.csv": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 匯出組織成員與其出勤設定 CSV */
+    get: operations["AttendanceEmployeesController_exportMembers"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/attendance/legal-status-obligations": {
     parameters: {
       query?: never;
@@ -7242,6 +7259,7 @@ export interface components {
       | "annualLeaveDeferralInUse"
       | "annualLeaveDeferralInvalid"
       | "attendanceAnnualLeaveNoticeExportTooLarge"
+      | "attendanceEmployeeExportTooLarge"
       | "attendanceHolidaySubstituteExportTooLarge"
       | "attendanceLeaveBalanceExportTooLarge"
       | "attendanceLeaveCaseExportTooLarge"
@@ -17476,6 +17494,43 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["AttendanceMembersResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AttendanceEmployeesController_exportMembers: {
+    parameters: {
+      query?: {
+        filterOperator?: components["schemas"]["FilterOperator"];
+        /** @description 快速搜尋命中的列舉條件,格式為 field:value1,value2 */
+        quickFilterEnums?: string[];
+        sortDirection?: components["schemas"]["SortDirection"];
+        filterField?: components["schemas"]["AttendanceEmployeeFilterField"];
+        sortBy?: components["schemas"]["AttendanceEmployeeSortField"];
+        filterValue?: string;
+        quickFilterValue?: string;
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "text/csv": string;
         };
       };
       /** @description Internal server error */
@@ -34887,6 +34942,7 @@ export const attendanceErrorCodeValues: ReadonlyArray<
   "annualLeaveDeferralInUse",
   "annualLeaveDeferralInvalid",
   "attendanceAnnualLeaveNoticeExportTooLarge",
+  "attendanceEmployeeExportTooLarge",
   "attendanceHolidaySubstituteExportTooLarge",
   "attendanceLeaveBalanceExportTooLarge",
   "attendanceLeaveCaseExportTooLarge",
