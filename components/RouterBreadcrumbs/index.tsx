@@ -4,6 +4,7 @@
 
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { useRouteSegments } from "@/hooks/useRoutes";
@@ -55,6 +56,8 @@ const RouterBreadcrumbs = () => {
   const open = Boolean(anchorEl);
 
   const segments = useRouteSegments();
+
+  const tAppBar = useTranslations("appBar");
 
   const lastSegment = segments.at(-1);
   const isCollapsed = segments.length > MAX_ITEMS;
@@ -111,14 +114,14 @@ const RouterBreadcrumbs = () => {
           ))}
         </Menu>
       )}
-      <StyledBreadcrumbs aria-label="breadcrumb">
+      <StyledBreadcrumbs aria-label={tAppBar("breadcrumb")}>
         {isCollapsed
           ? [
               ...segments.slice(0, ITEMS_BEFORE_COLLAPSE).map(renderSegment),
               <IconButton
                 aria-expanded={open ? "true" : undefined}
                 aria-haspopup="true"
-                aria-label="show more breadcrumbs"
+                aria-label={tAppBar("showMoreBreadcrumbs")}
                 color="inherit"
                 id="breadcrumbs-menu-trigger"
                 key="collapsed-trigger"

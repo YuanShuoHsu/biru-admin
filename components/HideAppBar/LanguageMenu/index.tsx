@@ -98,7 +98,7 @@ const LanguageMenu = () => {
           aria-controls={open ? "language-menu" : undefined}
           aria-expanded={open ? "true" : undefined}
           aria-haspopup="true"
-          aria-label="language"
+          aria-label={tAppBar("languageSwitcher")}
           color="inherit"
           loading={isPending}
           onClick={handleClick}

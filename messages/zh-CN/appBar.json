@@ -12,5 +12,9 @@
   "switchMode": "切换模式",
   "switchThemeMode": "切换主题模式",
   "switchToDarkMode": "切换至深色模式",
-  "switchToLightMode": "切换至浅色模式"
+  "switchToLightMode": "切换至浅色模式",
+  "openNavigation": "打开菜单",
+  "scrollToTop": "回到顶部",
+  "breadcrumb": "页面路径",
+  "showMoreBreadcrumbs": "显示隐藏的路径"
 }
