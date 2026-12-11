@@ -96,6 +96,11 @@
     "spend": "Spend reward"
   },
   "label": "Coupons",
+  "maxDiscountedQuantity": {
+    "hint": "Most servings discounted per order, highest unit price first; leave blank for no limit",
+    "label": "Max discounted servings per order",
+    "placeholder": "Please enter the max discounted servings per order"
+  },
   "menuItemIds": {
     "label": "Applicable items",
     "placeholder": "Please select your applicable items"
@@ -136,6 +141,11 @@
     "unknownGranter": "Account deleted",
     "unused": "Unused",
     "used": "Used"
+  },
+  "requiredMenuSectionIds": {
+    "hint": "At least one serving not discounted by this coupon must belong to these sections (including subsections)",
+    "label": "Required sections in the same order",
+    "placeholder": "Please select the required sections"
   },
   "scope": {
     "item": "Specific items",

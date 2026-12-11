@@ -96,6 +96,11 @@
     "spend": "利用金額特典"
   },
   "label": "クーポン",
+  "maxDiscountedQuantity": {
+    "hint": "1回の注文で割引する最大数量。単価の高い順に適用されます。空欄で無制限",
+    "label": "1注文あたりの割引上限数",
+    "placeholder": "1注文あたりの割引上限数を入力してください"
+  },
   "menuItemIds": {
     "label": "適用商品",
     "placeholder": "適用商品を選択してください"
@@ -136,6 +141,11 @@
     "unknownGranter": "アカウント削除済み",
     "unused": "未使用",
     "used": "使用済み"
+  },
+  "requiredMenuSectionIds": {
+    "hint": "割引対象外の商品のうち、少なくとも1点がこれらのカテゴリ（サブカテゴリを含む）に属している必要があります",
+    "label": "同時注文が必要なカテゴリ",
+    "placeholder": "同時注文が必要なカテゴリを選択してください"
   },
   "scope": {
     "item": "指定商品",

@@ -96,6 +96,11 @@
     "spend": "滿額回饋"
   },
   "label": "優惠券",
+  "maxDiscountedQuantity": {
+    "hint": "每筆訂單最多折幾份，依單價由高到低取；空白為不限",
+    "label": "每筆最多折抵份數",
+    "placeholder": "請輸入您的每筆最多折抵份數"
+  },
   "menuItemIds": {
     "label": "適用品項",
     "placeholder": "請選擇您的適用品項"
@@ -136,6 +141,11 @@
     "unknownGranter": "帳號已刪除",
     "unused": "未使用",
     "used": "已使用"
+  },
+  "requiredMenuSectionIds": {
+    "hint": "訂單裡沒被折抵的品項中，至少要有一份屬於這些分類（含子分類）才能使用",
+    "label": "需同時點購的分類",
+    "placeholder": "請選擇您需同時點購的分類"
   },
   "scope": {
     "item": "指定品項",

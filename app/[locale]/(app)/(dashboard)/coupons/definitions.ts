@@ -33,6 +33,12 @@ export const useCouponFormSchema = () => {
       isPublic: z.boolean(),
       issueMinSpend: z.string().trim(),
       issueTrigger: z.enum(["none", ...couponIssueTriggerValues]),
+      maxDiscountedQuantity: z
+        .string()
+        .trim()
+        .refine((value) => !value || Number.isInteger(Number(value)), {
+          error: tValidation("number.integer"),
+        }),
       menuItemIds: z.array(z.string()),
       menuSectionIds: z.array(z.string()),
       minSubtotal: z.string().trim(),
@@ -48,6 +54,7 @@ export const useCouponFormSchema = () => {
         .refine((value) => !value || Number.isInteger(Number(value)), {
           error: tValidation("number.integer"),
         }),
+      requiredMenuSectionIds: z.array(z.string()),
       scope: z.enum(couponScopeValues),
       totalLimit: z
         .string()

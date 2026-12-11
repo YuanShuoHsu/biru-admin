@@ -96,6 +96,11 @@
     "spend": "满额回馈"
   },
   "label": "优惠券",
+  "maxDiscountedQuantity": {
+    "hint": "每笔订单最多折几份，按单价由高到低取；留空为不限",
+    "label": "每笔最多折抵份数",
+    "placeholder": "请输入您的每笔最多折抵份数"
+  },
   "menuItemIds": {
     "label": "适用商品",
     "placeholder": "请选择您的适用商品"
@@ -136,6 +141,11 @@
     "unknownGranter": "账号已删除",
     "unused": "未使用",
     "used": "已使用"
+  },
+  "requiredMenuSectionIds": {
+    "hint": "订单中未被折抵的商品里，至少要有一份属于这些分类（含子分类）才能使用",
+    "label": "需同时点购的分类",
+    "placeholder": "请选择您需同时点购的分类"
   },
   "scope": {
     "item": "指定商品",
