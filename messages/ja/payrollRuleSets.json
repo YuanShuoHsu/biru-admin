@@ -10,6 +10,7 @@
   "withholdingRateBp": "給与源泉徴収率",
   "checkedAt": "最終確認日時",
   "staleAlert": "給与計算ルールが今月まだ政府データと照合されていないため、今月の給与の下書きが作成できません。「{ingest}」を押してください。",
+  "unconfirmedAlert": "{periods} の時間額最低賃金がまだ確認されていません。労働部の公告に基づき入力してください。",
   "status": {
     "label": "ステータス",
     "confirmed": "確認済み",

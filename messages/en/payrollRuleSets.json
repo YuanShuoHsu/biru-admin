@@ -10,6 +10,7 @@
   "withholdingRateBp": "Salary withholding rate",
   "checkedAt": "Last checked",
   "staleAlert": "Payroll rules have not been checked against government data this month, so this month's payroll drafts are blocked. Click \"{ingest}\".",
+  "unconfirmedAlert": "The hourly minimum wage for {periods} has not been confirmed yet. Enter the amount announced by the Ministry of Labor.",
   "status": {
     "label": "Status",
     "confirmed": "Confirmed",

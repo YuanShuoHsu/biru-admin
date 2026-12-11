@@ -10,6 +10,7 @@
   "withholdingRateBp": "薪资扣缴率",
   "checkedAt": "最后检查时间",
   "staleAlert": "计薪规则本月尚未与政府数据核对，本月的计薪草稿会被拦下，请点击「{ingest}」。",
+  "unconfirmedAlert": "{periods} 的每小时最低工资尚未确认，请依劳动部公告填入。",
   "status": {
     "label": "状态",
     "confirmed": "已确认",
