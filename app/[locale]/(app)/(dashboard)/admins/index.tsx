@@ -440,6 +440,7 @@ const Admins = ({
       });
     },
     [
+      mutate,
       pathname,
       router,
       searchParams,
