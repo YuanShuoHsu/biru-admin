@@ -14176,8 +14176,11 @@ export interface components {
       /** @description priceAdjustment 的幣別；來自店家設定 */
       priceCurrency: string;
       availability?: components["schemas"]["ItemAvailability"] | null;
-      /** @description true 代表系統因食材不足而自動售完，補貨後會自動恢復供應 */
+      /** @description true 代表系統因剩餘數量歸零或食材不足而自動售完，補貨後會自動恢復供應 */
       autoSoldOut: boolean;
+      inventoryLevel?: components["schemas"]["QuantitativeValueDto"] | null;
+      /** @description 每日限量；null 代表非每日限量 */
+      dailyLimit?: number | null;
       /** @description 可販售的點餐模式 */
       availableModes: components["schemas"]["OrderMode"][];
       sortOrder: number;
@@ -14229,6 +14232,10 @@ export interface components {
       maxSelectionCount?: number | null;
     };
     CreateModifierDto: {
+      /** @description 當日剩餘數量；null 代表不限量 */
+      inventoryLevel?: components["schemas"]["QuantitativeValueDto"] | null;
+      /** @description 每日限量；每個營業日開始時（門市前一天打烊到當天開店的中點，沒有打烊空檔時為台灣時間 04:00）把剩餘數量恢復為此數。null 代表非每日限量 */
+      dailyLimit?: number | null;
       /**
        * @description 選項名稱，如「半糖」「珍珠」
        * @example {
@@ -14267,6 +14274,10 @@ export interface components {
       total: number;
     };
     UpdateModifierDto: {
+      /** @description 當日剩餘數量；null 代表不限量 */
+      inventoryLevel?: components["schemas"]["QuantitativeValueDto"] | null;
+      /** @description 每日限量；每個營業日開始時（門市前一天打烊到當天開店的中點，沒有打烊空檔時為台灣時間 04:00）把剩餘數量恢復為此數。null 代表非每日限量 */
+      dailyLimit?: number | null;
       /** @description 選項名稱 */
       displayName?: components["schemas"]["LocalizedTextDto"];
       image?: string | null;
@@ -14279,8 +14290,12 @@ export interface components {
       /** @description 可販售的點餐模式 */
       availableModes?: components["schemas"]["OrderMode"][];
     };
-    UpdateItemAvailabilityDto: {
+    UpdateModifierAvailabilityDto: {
       availability: components["schemas"]["ItemAvailability"];
+      /** @description 僅含數量；單位 unitText 屬菜單定義，需 menu:update 才能改 */
+      inventoryLevel?: components["schemas"]["OfferInventoryLevelValueDto"];
+      /** @description 每日限量；每個營業日開始時（門市前一天打烊到當天開店的中點，沒有打烊空檔時為台灣時間 04:00）把剩餘數量恢復為此數。null 代表非每日限量；需 menu:update 才能改 */
+      dailyLimit?: number | null;
     };
     CreateMenuItemModifierGroupDto: {
       /** @description 要掛到此品項的選項群組 ID */
@@ -14337,6 +14352,9 @@ export interface components {
       /** @description priceAdjustment 的幣別；來自店家設定 */
       priceCurrency: string;
       availability?: components["schemas"]["ItemAvailability"] | null;
+      inventoryLevel?: components["schemas"]["QuantitativeValueDto"] | null;
+      /** @description 每日限量；null 代表非每日限量 */
+      dailyLimit?: number | null;
       /** @description 可販售的點餐模式 */
       availableModes: components["schemas"]["OrderMode"][];
       /** @description 只在品項選了這些供應溫度時可選；null 代表不限，沒有供應溫度的品項一律可選 */
@@ -29230,7 +29248,7 @@ export interface operations {
     };
     requestBody: {
       content: {
-        "application/json": components["schemas"]["UpdateItemAvailabilityDto"];
+        "application/json": components["schemas"]["UpdateModifierAvailabilityDto"];
       };
     };
     responses: {

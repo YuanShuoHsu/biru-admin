@@ -64,6 +64,8 @@ const CreateModifierDialog = ({
       displayName: {},
       priceAdjustment: "",
       availability: "InStock",
+      inventoryLevel: { value: "" },
+      dailyLimit: "",
       availableModes: [...orderModeValues],
     },
     resolver: zodResolver(createModifierFormSchema),
@@ -72,11 +74,15 @@ const CreateModifierDialog = ({
   const displayNameValue = useWatch({ control, name: "displayName" });
   const priceAdjustment = useWatch({ control, name: "priceAdjustment" });
   const availableModes = useWatch({ control, name: "availableModes" });
+  const inventoryLevel = useWatch({ control, name: "inventoryLevel.value" });
+  const dailyLimit = useWatch({ control, name: "dailyLimit" });
 
   const onSubmitHandler = async ({
     displayName,
     priceAdjustment,
     availability,
+    inventoryLevel,
+    dailyLimit,
     availableModes,
   }: CreateModifierForm) => {
     try {
@@ -89,6 +95,10 @@ const CreateModifierDialog = ({
           ...(imageSrc && { image: imageSrc }),
           ...(priceAdjustment?.trim() && { priceAdjustment }),
           ...(availability && { availability }),
+          inventoryLevel: inventoryLevel?.value
+            ? { value: Number(inventoryLevel.value) }
+            : null,
+          dailyLimit: dailyLimit ? Number(dailyLimit) : null,
           availableModes,
         },
       });
@@ -167,6 +177,38 @@ const CreateModifierDialog = ({
           </MenuItem>
         ))}
       </TextField>
+      <NumberSpinner
+        clearable
+        error={!!errors.inventoryLevel?.value}
+        fullWidth
+        helperText={errors.inventoryLevel?.value?.message}
+        label={`${tMenus(dailyLimit ? "items.offers.inventoryLevel.value.dailyLimitLabel" : "items.offers.inventoryLevel.value.label")} ${tCommon("optional")}`}
+        min={0}
+        placeholder={tMenus("items.offers.inventoryLevel.value.placeholder")}
+        value={inventoryLevel !== "" ? Number(inventoryLevel) : null}
+        onValueChange={(value) =>
+          setValue("inventoryLevel.value", value != null ? String(value) : "")
+        }
+      />
+      <NumberSpinner
+        clearable
+        error={!!errors.dailyLimit}
+        format={{ maximumFractionDigits: 0 }}
+        fullWidth
+        helperText={
+          errors.dailyLimit?.message ||
+          tMenus("items.offers.dailyLimit.helperText")
+        }
+        label={`${tMenus("items.offers.dailyLimit.label")} ${tCommon("optional")}`}
+        max={9999}
+        min={1}
+        placeholder={tMenus("items.offers.dailyLimit.placeholder")}
+        smallStep={1}
+        value={dailyLimit ? Number(dailyLimit) : null}
+        onValueChange={(value) =>
+          setValue("dailyLimit", value != null ? String(value) : "")
+        }
+      />
       <CheckboxesGroup
         error={!!errors.availableModes}
         fullWidth

@@ -22,6 +22,22 @@ export const useCreateModifierFormSchema = () => {
       })
       .optional(),
     availability: z.enum(itemAvailabilityValues),
+    inventoryLevel: z
+      .object({
+        value: z
+          .string()
+          .refine((value) => !value || Number.isInteger(Number(value)), {
+            error: tValidation("number.integer"),
+          })
+          .optional(),
+      })
+      .optional(),
+    dailyLimit: z
+      .string()
+      .refine((value) => !value || Number.isInteger(Number(value)), {
+        error: tValidation("number.integer"),
+      })
+      .optional(),
     availableModes: z
       .array(z.enum(orderModeValues))
       .min(1, { error: tValidation("availableModes.notSelected") }),
