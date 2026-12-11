@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import CustomizedDialogs from "@/components/CustomizedDialogs";
 import HideAppBar from "@/components/HideAppBar";
 import ScrollTop from "@/components/ScrollTop";
@@ -26,20 +28,24 @@ interface AppProps {
   children: React.ReactNode;
 }
 
-const App = ({ children }: AppProps) => (
-  <StyledBox>
-    <CssBaseline />
-    <HideAppBar />
-    <TemporaryDrawer />
-    <Toolbar id="back-to-top-anchor" />
-    <StyledContainer disableGutters>{children}</StyledContainer>
-    <ScrollTop>
-      <Fab aria-label="scroll back to top" size="small">
-        <KeyboardArrowUp />
-      </Fab>
-    </ScrollTop>
-    <CustomizedDialogs />
-  </StyledBox>
-);
+const App = ({ children }: AppProps) => {
+  const tAppBar = useTranslations("appBar");
+
+  return (
+    <StyledBox>
+      <CssBaseline />
+      <HideAppBar />
+      <TemporaryDrawer />
+      <Toolbar id="back-to-top-anchor" />
+      <StyledContainer disableGutters>{children}</StyledContainer>
+      <ScrollTop>
+        <Fab aria-label={tAppBar("scrollToTop")} size="small">
+          <KeyboardArrowUp />
+        </Fab>
+      </ScrollTop>
+      <CustomizedDialogs />
+    </StyledBox>
+  );
+};
 
 export default App;

@@ -12,5 +12,9 @@
   "switchMode": "모드 전환",
   "switchThemeMode": "테마 모드 전환",
   "switchToDarkMode": "다크 모드로 전환",
-  "switchToLightMode": "라이트 모드로 전환"
+  "switchToLightMode": "라이트 모드로 전환",
+  "openNavigation": "메뉴 열기",
+  "scrollToTop": "맨 위로",
+  "breadcrumb": "이동 경로",
+  "showMoreBreadcrumbs": "숨겨진 경로 표시"
 }

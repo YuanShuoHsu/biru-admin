@@ -101,6 +101,7 @@ const HideAppBar = () => {
   const toggleDrawer = useToggleDrawer();
 
   const tAdmins = useTranslations("admins");
+  const tAppBar = useTranslations("appBar");
 
   const isMaintenanceMode = process.env.NEXT_PUBLIC_MAINTENANCE === "true";
   const showAuthControls = !isMaintenanceMode && !!session;
@@ -154,7 +155,7 @@ const HideAppBar = () => {
         <StartStack>
           {showAuthControls && (
             <IconButton
-              aria-label="open drawer"
+              aria-label={tAppBar("openNavigation")}
               color="inherit"
               edge="start"
               onClick={toggleDrawer("nav", true)}
