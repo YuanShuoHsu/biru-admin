@@ -144,11 +144,30 @@ const MaintenanceLogsDialog = ({
         }
         required
         select
+        slotProps={{
+          select: {
+            renderValue: (selected) =>
+              equipment.tasks.find(({ id }) => id === selected)?.name,
+          },
+        }}
         value={taskId ?? ""}
       >
         {equipment.tasks.map((task) => (
           <MenuItem key={task.id} value={task.id}>
-            {task.name}
+            <ListItemText
+              primary={task.name}
+              secondary={
+                task.overdue
+                  ? tEquipment("task.overdue")
+                  : task.dueAt &&
+                    tEquipment("task.dueAt", {
+                      date: format.dateTime(new Date(task.dueAt), "dateTime"),
+                    })
+              }
+              slotProps={{
+                secondary: task.overdue ? { color: "error" } : undefined,
+              }}
+            />
           </MenuItem>
         ))}
       </TextField>
