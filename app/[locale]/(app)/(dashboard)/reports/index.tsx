@@ -11,6 +11,7 @@ import useSWR from "swr";
 
 import {
   DATE_FORMAT,
+  getDefaultReportMonth,
   getInvoicePeriodMonths,
   getInvoicePeriods,
   getReportPath,
@@ -1284,7 +1285,15 @@ const Reports = ({
     <>
       <Tabs
         aria-label="report tabs"
-        onChange={(_, value: ReportTab) => updateView({ tab: value })}
+        onChange={(_, value: ReportTab) =>
+          updateView({
+            tab: value,
+            ...(!isMonthly &&
+              (value === "personnel" || value === "breakEven") && {
+                month: getDefaultReportMonth(value),
+              }),
+          })
+        }
         scrollButtons="auto"
         value={tab}
         variant="scrollable"
