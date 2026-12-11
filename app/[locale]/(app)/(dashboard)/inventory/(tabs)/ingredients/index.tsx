@@ -819,7 +819,7 @@ const Ingredients = ({
           ]
         : []),
       {
-        field: "image",
+        field: "imageUrl",
         filterable: false,
         headerName: `${tInventory("ingredients.image.label")} ${tCommon("optional")}`,
         renderCell: ({ row, value }: GridRenderCellParams<Ingredient>) =>

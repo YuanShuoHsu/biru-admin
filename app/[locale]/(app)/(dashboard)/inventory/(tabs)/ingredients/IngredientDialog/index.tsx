@@ -116,7 +116,7 @@ const IngredientDialog = ({
 
   const imageSrc = useUploadAvatarSrc(
     INGREDIENT_IMAGE_KEY,
-    ingredient?.image || null,
+    ingredient?.imageUrl || null,
   );
 
   const savedPackageBaseQuantity = ingredient?.recipeId
@@ -342,7 +342,7 @@ const IngredientDialog = ({
     const body: CreateIngredientDto = {
       name: values.name,
       brand: values.brand || null,
-      image: imageSrc || null,
+      ...(imageSrc !== (ingredient?.imageUrl || null) && { image: imageSrc }),
       ...(!values.recipeId && {
         eligibleQuantity: values.eligibleQuantity,
         eligibleQuantityUnitCode: values.unitCode,
@@ -420,7 +420,7 @@ const IngredientDialog = ({
         aspectRatio="16/9"
         disabled={!editable}
         fullWidth
-        initialSrc={ingredient?.image || null}
+        initialSrc={ingredient?.imageUrl || null}
         shape="square"
         uploadKey={INGREDIENT_IMAGE_KEY}
       />
