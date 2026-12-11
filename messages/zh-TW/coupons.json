@@ -85,7 +85,7 @@
   "issueTrigger": {
     "birthday": "生日券",
     "hint": {
-      "birthday": "會員生日當月自動獲得一張",
+      "birthday": "會員生日當月自動獲得一張，只能在生日當月使用",
       "none": "不自動發放",
       "signup": "新會員自動獲得一張",
       "spend": "單筆訂單達門檻自動獲得一張"

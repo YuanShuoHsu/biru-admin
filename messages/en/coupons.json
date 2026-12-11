@@ -85,7 +85,7 @@
   "issueTrigger": {
     "birthday": "Birthday coupon",
     "hint": {
-      "birthday": "Members automatically receive one in their birthday month",
+      "birthday": "Members automatically receive one in their birthday month, usable only in that month",
       "none": "No automatic issuance",
       "signup": "New members automatically receive one",
       "spend": "Automatically issued when a single order reaches the threshold"
@@ -97,7 +97,7 @@
   },
   "label": "Coupons",
   "maxDiscountedQuantity": {
-    "hint": "Most servings discounted per order, highest unit price first; leave blank for no limit",
+    "hint": "Maximum servings discounted per order, starting from the highest unit price; leave blank for no limit",
     "label": "Max discounted servings per order",
     "placeholder": "Please enter the max discounted servings per order"
   },
