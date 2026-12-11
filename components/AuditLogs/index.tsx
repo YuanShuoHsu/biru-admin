@@ -388,8 +388,12 @@ const LOCALIZED_FIELDS = new Set([
   "recipeInstructions",
 ]);
 
-const isImageValue = (value: unknown): value is string =>
-  typeof value === "string" && value.startsWith("data:image/");
+const IMAGE_FIELDS = new Set(["image", "logo"]);
+
+const isImageValue = (field: string, value: unknown): value is string =>
+  typeof value === "string" &&
+  (value.startsWith("data:image/") ||
+    (IMAGE_FIELDS.has(field) && value.startsWith("https://")));
 
 const isRedactedValue = (value: object) =>
   "redacted" in value && value.redacted === true;
@@ -870,7 +874,7 @@ const AuditLogs = ({
                 value: unknown,
                 state?: "previous" | "removed",
               ) =>
-                isImageValue(value) ? (
+                isImageValue(field, value) ? (
                   <ChangeImage
                     alt={tAudit("value.image")}
                     dimmed={!!state}
@@ -926,7 +930,7 @@ const AuditLogs = ({
           row: AuditLogResponse,
         ) => {
           const toText = (field: string, item: unknown) =>
-            isImageValue(item)
+            isImageValue(field, item)
               ? tAudit("value.image")
               : getValueText(field, item, row);
 
