@@ -135,7 +135,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
         id: "member-tiers",
         heading: "7. 會員等級",
         paragraphs: [
-          "會員等級依您最近 12 個月取得的貓罐頭（扣除因取消或退款收回的部分）評定；兌換優惠券用掉的貓罐頭不影響等級。各等級的門檻如下：",
+          "會員等級依您最近 12 個月下單取得的貓罐頭（扣除因取消或退款收回的部分）評定；門市手動調整的貓罐頭不計入，兌換優惠券用掉的貓罐頭也不影響等級。各等級的門檻如下：",
         ],
         bullets: [
           "奶貓：新會員的起始等級。",
@@ -149,18 +149,8 @@ const termsByLocale: Record<Locale, TermsContent> = {
         ],
       },
       {
-        id: "shared-orders",
-        heading: "8. 共享點餐",
-        paragraphs: [
-          "共享點餐讓同行的人一起點同一筆訂單：任何人都可以發起共享點餐單，並把單號告訴同行者；其他人以單號送出加入請求，經單內任一參與者允許後加入。每張共享點餐單最多 20 位參與者，並在最後一次操作 2 小時後失效。",
-          "單內每位參與者都可以新增、修改或移除單內的任何品項，也可以允許或拒絕加入請求，或將其他參與者移出（其所點的品項一併刪除，單號也會更換）。請只把單號告訴您信任的人。",
-          "您設定的暱稱與頭像會顯示給同一張共享點餐單的其他參與者；會員可選擇使用會員名字與會員頭像，未填寫暱稱的非會員顯示為「匿名＋動物」。下單後，各品項的點餐人暱稱會隨訂單保存，供門市製作與出餐。",
-          "共享點餐單由其中一位參與者結帳並支付整筆訂單；該筆訂單、付款、發票與貓罐頭都歸屬於結帳的人，參與者之間如何分攤由各自處理。結帳進行中，其他參與者暫時無法修改品項。",
-        ],
-      },
-      {
         id: "order-feedback",
-        heading: "9. 訂單回饋",
+        heading: "8. 訂單回饋",
         paragraphs: [
           "訂單完成後，下單的人可以對該筆訂單留下評分（1 至 5 分）、留言（最多 1,000 字）與對各品項的喜好，並可在首次送出後 7 天內修改。",
           "訂單回饋只提供給該訂單的門市與我們閱讀，不會公開顯示。門市可以回覆您的回饋，並可修改或刪除回覆；門市回覆時，我們會寄 email 到訂單上的信箱通知您。",
@@ -170,7 +160,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "acceptable-use",
-        heading: "10. 合理使用與禁止行為",
+        heading: "9. 合理使用與禁止行為",
         paragraphs: ["您同意不進行以下行為："],
         bullets: [
           "以任何方式干擾、破壞或過度負載本服務（例如：爬蟲、暴力嘗試登入、散佈惡意程式）。",
@@ -181,7 +171,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "ip",
-        heading: "11. 智慧財產權",
+        heading: "10. 智慧財產權",
         paragraphs: [
           "本服務與其內容之智慧財產權（包括但不限於著作權、商標、營業秘密）屬我們或授權人所有。",
           "我們授予您一個可撤回、不可轉讓、非專屬且僅供個人使用之有限授權，以使用本服務。除本條款明示允許外，您不得重製、改作、散布、公開傳輸或以其他方式利用本服務內容。",
@@ -189,14 +179,14 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "third-party",
-        heading: "12. 第三方服務與連結",
+        heading: "11. 第三方服務與連結",
         paragraphs: [
           "本服務可能包含第三方服務（如金流、分析、地圖）或外部連結。第三方服務之內容與作法由其自行負責，並受其條款與政策約束。",
         ],
       },
       {
         id: "disclaimer-liability",
-        heading: "13. 免責聲明與責任限制",
+        heading: "12. 免責聲明與責任限制",
         paragraphs: [
           "本服務依「現況」提供。我們不保證本服務不間斷、完全無誤或符合您特定需求。",
           "在法律允許的最大範圍內，對於任何間接、附帶、特殊、衍生或懲罰性損害（包括但不限於營業損失、資料遺失）我們不負責；對於直接損害之賠償責任，以相關交易中您已實際支付之金額為上限（除非法律另有強制規定）。",
@@ -204,7 +194,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "changes-termination",
-        heading: "14. 變更、終止與其他",
+        heading: "13. 變更、終止與其他",
         paragraphs: [
           "我們可能基於營運、法規或安全需要更新本條款並於本頁公告。若您於條款更新後持續使用本服務，即視為同意更新內容。",
           "若本條款任何部分被認定無效，不影響其餘部分之效力。",
@@ -283,7 +273,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
         id: "member-tiers",
         heading: "7. 会员等级",
         paragraphs: [
-          "会员等级根据您最近 12 个月获得的猫罐头（扣除因取消或退款收回的部分）评定；兑换优惠券用掉的猫罐头不影响等级。各等级的门槛如下：",
+          "会员等级根据您最近 12 个月下单获得的猫罐头（扣除因取消或退款收回的部分）评定；门店手动调整的猫罐头不计入，兑换优惠券用掉的猫罐头也不影响等级。各等级的门槛如下：",
         ],
         bullets: [
           "奶猫：新会员的起始等级。",
@@ -297,18 +287,8 @@ const termsByLocale: Record<Locale, TermsContent> = {
         ],
       },
       {
-        id: "shared-orders",
-        heading: "8. 共享点餐",
-        paragraphs: [
-          "共享点餐让同行的人一起点同一笔订单：任何人都可以发起共享点餐单，并把单号告诉同行者；其他人凭单号发送加入请求，经单内任一参与者允许后加入。每张共享点餐单最多 20 位参与者，并在最后一次操作 2 小时后失效。",
-          "单内每位参与者都可以添加、修改或移除单内的任何品项，也可以允许或拒绝加入请求，或将其他参与者移出（其所点的品项一并删除，单号也会更换）。请只把单号告诉您信任的人。",
-          "您设置的昵称与头像会显示给同一张共享点餐单的其他参与者；会员可选择使用会员名字与会员头像，未填写昵称的非会员显示为“匿名＋动物”。下单后，各品项的点餐人昵称会随订单保存，供门店制作与出餐。",
-          "共享点餐单由其中一位参与者结算并支付整笔订单；该笔订单、支付、发票与猫罐头都归属于结算的人，参与者之间如何分摊由各自处理。结算进行中，其他参与者暂时无法修改品项。",
-        ],
-      },
-      {
         id: "order-feedback",
-        heading: "9. 订单反馈",
+        heading: "8. 订单反馈",
         paragraphs: [
           "订单完成后，下单的人可以对该笔订单留下评分（1 至 5 分）、留言（最多 1,000 字）与对各品项的喜好，并可在首次提交后 7 天内修改。",
           "订单反馈仅提供给该订单的门店与我们阅读，不会公开显示。门店可以回复您的反馈，并可修改或删除回复；门店回复时，我们会发送邮件到订单上的邮箱通知您。",
@@ -318,7 +298,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "acceptable-use",
-        heading: "10. 合理使用与禁止行为",
+        heading: "9. 合理使用与禁止行为",
         paragraphs: ["您同意不进行以下行为："],
         bullets: [
           "以任何方式干扰、破坏或过度负载本服务（例如爬虫、暴力尝试登录、传播恶意程序）。",
@@ -329,7 +309,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "ip",
-        heading: "11. 知识产权",
+        heading: "10. 知识产权",
         paragraphs: [
           "本服务及其内容的知识产权（包括但不限于著作权、商标、商业秘密）归我们或授权方所有。",
           "我们授予您可撤回、不可转让、非独占且仅供个人使用的有限许可。除本条款明示允许外，您不得复制、改编、传播、公开传输或以其他方式利用本服务内容。",
@@ -337,14 +317,14 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "third-party",
-        heading: "12. 第三方服务与链接",
+        heading: "11. 第三方服务与链接",
         paragraphs: [
           "本服务可能包含第三方服务（如支付、分析、地图）或外部链接。第三方的内容与做法由其自行负责，并受其条款与政策约束。",
         ],
       },
       {
         id: "disclaimer-liability",
-        heading: "13. 免责声明与责任限制",
+        heading: "12. 免责声明与责任限制",
         paragraphs: [
           "本服务按“现状”提供。我们不保证服务不间断、完全无误或满足您的特定需求。",
           "在法律允许的最大范围内，我们不对任何间接、附带、特殊、衍生或惩罚性损失负责（包括但不限于营业损失、数据丢失）；对直接损失的赔偿责任以相关交易中您实际支付的金额为上限（法律另有强制规定的除外）。",
@@ -352,7 +332,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "changes-termination",
-        heading: "14. 变更、终止与其他",
+        heading: "13. 变更、终止与其他",
         paragraphs: [
           "我们可能因运营、法规或安全需要更新本条款并在本页公告。若您在更新后继续使用本服务，即视为同意更新内容。",
           "如本条款任何部分被认定无效，不影响其余部分效力。",
@@ -431,7 +411,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
         id: "member-tiers",
         heading: "7. Member tiers",
         paragraphs: [
-          "Your member tier is based on the Cat Treats you earned in the last 12 months (minus any taken back after a cancellation or refund). Cat Treats spent on coupons do not affect your tier. The thresholds are:",
+          "Your member tier is based on the Cat Treats you earned from orders in the last 12 months (minus any taken back after a cancellation or refund). Manual adjustments by a store do not count, and Cat Treats spent on coupons do not affect your tier. The thresholds are:",
         ],
         bullets: [
           "Kitten: the starting tier for new members.",
@@ -445,18 +425,8 @@ const termsByLocale: Record<Locale, TermsContent> = {
         ],
       },
       {
-        id: "shared-orders",
-        heading: "8. Shared orders",
-        paragraphs: [
-          "Shared orders (shown in the app as group orders) let people order together in a single order. Anyone can start one and share its code with the people they are with; others send a request to join with the code and join once any participant already in the order accepts. A shared order holds up to 20 participants and expires 2 hours after its last activity.",
-          "Every participant can add, change, or remove any item in the shared order, accept or decline requests to join, and remove other participants (their items are deleted with them and the code changes). Only share the code with people you trust.",
-          "The nickname and avatar you set are shown to the other participants in the same shared order. Members can choose to use their member name and photo; non-members who leave the nickname blank appear as “Anonymous + animal”. Once the order is placed, the nickname of whoever ordered each item is kept with the order so the store can prepare and serve it.",
-          "One participant checks out and pays for the whole order. The order, payment, invoice, and Cat Treats belong to that participant; participants settle any split among themselves. While checkout is in progress, other participants cannot change the items.",
-        ],
-      },
-      {
         id: "order-feedback",
-        heading: "9. Order feedback",
+        heading: "8. Order feedback",
         paragraphs: [
           "After an order is completed, the person who placed it can leave a rating (1 to 5), a comment (up to 1,000 characters), and whether they liked each item, and can edit it within 7 days of first submitting it.",
           "Order feedback is only available to the store that handled the order and to us; it is not shown publicly. The store can reply to your feedback and edit or delete its reply. When the store replies, we email you at the address on the order.",
@@ -466,7 +436,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "acceptable-use",
-        heading: "10. Acceptable use",
+        heading: "9. Acceptable use",
         paragraphs: ["You agree not to:"],
         bullets: [
           "Interfere with or disrupt the Service (e.g., scraping, brute-force login attempts, or malware).",
@@ -477,7 +447,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "ip",
-        heading: "11. Intellectual property",
+        heading: "10. Intellectual property",
         paragraphs: [
           "The Service and Content are owned by us or our licensors and are protected by intellectual property laws.",
           "We grant you a limited, revocable, non-exclusive, non-transferable license to use the Service for personal use only. Except as expressly permitted, you may not copy, modify, distribute, or otherwise exploit the Content.",
@@ -485,14 +455,14 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "third-party",
-        heading: "12. Third-party services",
+        heading: "11. Third-party services",
         paragraphs: [
           "The Service may rely on third-party services (such as payments, analytics, or maps) or include external links. Those third parties are responsible for their own services and policies.",
         ],
       },
       {
         id: "disclaimer-liability",
-        heading: "13. Disclaimers and limitation of liability",
+        heading: "12. Disclaimers and limitation of liability",
         paragraphs: [
           "The Service is provided “as is”. We do not guarantee uninterrupted or error-free operation or fitness for a particular purpose.",
           "To the maximum extent permitted by law, we are not liable for indirect, incidental, special, consequential, or punitive damages (including loss of profits or data). Our liability for direct damages is limited to the amount you actually paid for the relevant transaction, unless mandatory law provides otherwise.",
@@ -500,7 +470,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "changes-termination",
-        heading: "14. Changes, termination, and misc.",
+        heading: "13. Changes, termination, and misc.",
         paragraphs: [
           "We may update these Terms for operational, legal, or security reasons and post updates on this page. Continued use after updates means you accept the updated Terms.",
           "If any part of these Terms is held invalid, the remainder remains in effect.",
@@ -580,7 +550,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
         id: "member-tiers",
         heading: "7. 会員ランク",
         paragraphs: [
-          "会員ランクは、直近 12 か月に獲得したねこ缶（キャンセルまたは返金で回収された分を除く）で決まります。クーポンとの交換に使ったねこ缶はランクに影響しません。各ランクの基準は次のとおりです。",
+          "会員ランクは、直近 12 か月に注文で獲得したねこ缶（キャンセルまたは返金で回収された分を除く）で決まります。店舗による手動調整分は含まれず、クーポンとの交換に使ったねこ缶もランクに影響しません。各ランクの基準は次のとおりです。",
         ],
         bullets: [
           "子猫：新規会員の最初のランク。",
@@ -594,18 +564,8 @@ const termsByLocale: Record<Locale, TermsContent> = {
         ],
       },
       {
-        id: "shared-orders",
-        heading: "8. シェア注文",
-        paragraphs: [
-          "シェア注文（アプリ上の「みんなで注文」）では、一緒にいる方と 1 つの注文をまとめて行えます。どなたでもシェア注文を始めて、注文番号を同行者に伝えられます。他の方は注文番号で参加をリクエストし、注文内のいずれかの参加者が許可すると参加できます。1 つのシェア注文の参加者は最大 20 人で、最後の操作から 2 時間で無効になります。",
-          "参加者は全員、シェア注文内のどの商品も追加・変更・削除でき、参加リクエストの許可・拒否や、他の参加者の退出もできます（退出させた参加者の商品は削除され、注文番号も変わります）。注文番号は信頼できる方にだけ伝えてください。",
-          "設定したニックネームとアバターは、同じシェア注文の他の参加者に表示されます。会員は会員名と会員アイコンを使うこともでき、ニックネームを入力しなかった非会員は「匿名＋動物」と表示されます。注文後、各商品を注文した方のニックネームは、店舗での調理と提供のために注文とともに保存されます。",
-          "シェア注文は参加者のうち 1 人が決済し、注文全体の代金を支払います。その注文、支払い、インボイス、ねこ缶は決済した方に帰属し、参加者間の精算は各自で行ってください。決済中は、他の参加者は商品を変更できません。",
-        ],
-      },
-      {
         id: "order-feedback",
-        heading: "9. 注文へのコメント",
+        heading: "8. 注文へのコメント",
         paragraphs: [
           "注文が完了すると、注文した方はその注文に評価（1〜5）、コメント（1,000 文字まで）、各商品の好みを残すことができ、最初の送信から 7 日以内であれば修正できます。",
           "注文へのコメントは、その注文を受けた店舗と当社だけが閲覧でき、公開されません。店舗はコメントに返信し、返信を修正・削除できます。店舗が返信すると、注文に登録されたメールアドレスにお知らせを送ります。",
@@ -615,7 +575,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "acceptable-use",
-        heading: "10. 禁止事項",
+        heading: "9. 禁止事項",
         paragraphs: ["お客様は以下の行為をしないものとします。"],
         bullets: [
           "スクレイピングや不正アクセス等により本サービスを妨害・過負荷にする行為。",
@@ -626,7 +586,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "ip",
-        heading: "11. 知的財産権",
+        heading: "10. 知的財産権",
         paragraphs: [
           "本サービスおよびコンテンツに関する知的財産権は当社またはライセンサーに帰属します。",
           "当社は、個人利用に限り、撤回可能・非独占・譲渡不可の限定的利用許諾を付与します。明示的に許可されない限り、複製、改変、配布等はできません。",
@@ -634,14 +594,14 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "third-party",
-        heading: "12. 第三者サービス",
+        heading: "11. 第三者サービス",
         paragraphs: [
           "本サービスは第三者サービス（決済、分析、地図等）を利用する場合があります。第三者のサービス内容は各社の規約・方針に従います。",
         ],
       },
       {
         id: "disclaimer-liability",
-        heading: "13. 免責および責任制限",
+        heading: "12. 免責および責任制限",
         paragraphs: [
           "本サービスは現状有姿で提供されます。当社は中断や不具合がないこと等を保証しません。",
           "法令で許される最大限の範囲で、間接損害・特別損害等について当社は責任を負いません。当社の直接損害に対する責任は、当該取引でお客様が実際に支払った金額を上限とします（強行法規がある場合を除きます）。",
@@ -649,7 +609,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "changes-termination",
-        heading: "14. 改定・終了・その他",
+        heading: "13. 改定・終了・その他",
         paragraphs: [
           "当社は運営上・法令上・安全上の必要に応じて本規約を変更し、本ページに掲載します。変更後の利用継続により、変更に同意したものとみなされます。",
           "本規約の一部が無効となっても、残りは有効に存続します。",
@@ -729,7 +689,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
         id: "member-tiers",
         heading: "7. 회원 등급",
         paragraphs: [
-          "회원 등급은 최근 12개월간 적립한 고양이 캔(취소나 환불로 회수된 부분 제외)으로 정해집니다. 쿠폰 교환에 사용한 고양이 캔은 등급에 영향을 주지 않습니다. 등급별 기준은 다음과 같습니다.",
+          "회원 등급은 최근 12개월간 주문으로 적립한 고양이 캔(취소나 환불로 회수된 부분 제외)으로 정해집니다. 매장의 수동 조정분은 포함되지 않으며, 쿠폰 교환에 사용한 고양이 캔도 등급에 영향을 주지 않습니다. 등급별 기준은 다음과 같습니다.",
         ],
         bullets: [
           "아기 고양이: 신규 회원의 시작 등급.",
@@ -743,18 +703,8 @@ const termsByLocale: Record<Locale, TermsContent> = {
         ],
       },
       {
-        id: "shared-orders",
-        heading: "8. 공유 주문",
-        paragraphs: [
-          "공유 주문(앱의 '함께 주문')은 함께 있는 사람들이 하나의 주문으로 같이 주문할 수 있는 기능입니다. 누구나 공유 주문을 시작하고 주문 번호를 일행에게 알려 줄 수 있으며, 다른 사람은 주문 번호로 참여를 요청하고 주문 내 참여자 중 한 명이 허락하면 참여합니다. 공유 주문 하나의 참여자는 최대 20명이며, 마지막 활동 후 2시간이 지나면 만료됩니다.",
-          "모든 참여자는 공유 주문 내 어떤 품목이든 추가·변경·삭제할 수 있고, 참여 요청을 허락하거나 거절하며, 다른 참여자를 내보낼 수 있습니다(내보낸 참여자의 품목은 함께 삭제되고 주문 번호도 바뀝니다). 주문 번호는 신뢰하는 사람에게만 알려 주세요.",
-          "설정한 닉네임과 아바타는 같은 공유 주문의 다른 참여자에게 표시됩니다. 회원은 회원 이름과 회원 프로필 사진을 사용할 수 있으며, 닉네임을 입력하지 않은 비회원은 '익명 + 동물'로 표시됩니다. 주문 후에는 매장이 제조하고 제공할 수 있도록 각 품목을 주문한 사람의 닉네임이 주문과 함께 보관됩니다.",
-          "공유 주문은 참여자 중 한 명이 결제하여 주문 전체 금액을 지불합니다. 해당 주문, 결제, 영수증, 고양이 캔은 결제한 사람에게 귀속되며, 참여자 간 정산은 각자 처리합니다. 결제가 진행 중일 때는 다른 참여자가 품목을 변경할 수 없습니다.",
-        ],
-      },
-      {
         id: "order-feedback",
-        heading: "9. 주문 의견",
+        heading: "8. 주문 의견",
         paragraphs: [
           "주문이 완료되면 주문한 사람은 해당 주문에 평점(1~5), 댓글(최대 1,000자), 품목별 선호를 남길 수 있으며, 처음 제출한 후 7일 이내에 수정할 수 있습니다.",
           "주문 의견은 해당 주문을 처리한 매장과 당사만 볼 수 있으며 공개되지 않습니다. 매장은 의견에 답글을 달고 답글을 수정하거나 삭제할 수 있으며, 매장이 답글을 달면 주문에 기재된 이메일로 알려 드립니다.",
@@ -764,7 +714,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "acceptable-use",
-        heading: "10. 금지행위",
+        heading: "9. 금지행위",
         paragraphs: ["이용자는 다음 행위를 하지 않습니다."],
         bullets: [
           "스크래핑, 무차별 로그인 시도, 악성코드 배포 등으로 본 서비스를 방해하거나 과부하를 유발하는 행위.",
@@ -775,7 +725,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "ip",
-        heading: "11. 지식재산권",
+        heading: "10. 지식재산권",
         paragraphs: [
           "본 서비스와 콘텐츠에 대한 지식재산권은 당사 또는 라이선서에게 귀속됩니다.",
           "당사는 개인 이용 목적에 한해 철회 가능, 비독점, 양도 불가한 제한적 이용권을 부여합니다. 명시적으로 허용되지 않는 한 복제·수정·배포 등은 금지됩니다.",
@@ -783,14 +733,14 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "third-party",
-        heading: "12. 제3자 서비스",
+        heading: "11. 제3자 서비스",
         paragraphs: [
           "본 서비스는 결제, 분석, 지도 등 제3자 서비스를 사용할 수 있습니다. 제3자 서비스는 각 사의 약관과 정책이 적용됩니다.",
         ],
       },
       {
         id: "disclaimer-liability",
-        heading: "13. 면책 및 책임 제한",
+        heading: "12. 면책 및 책임 제한",
         paragraphs: [
           "본 서비스는 “있는 그대로” 제공되며, 중단 없음 또는 무오류를 보장하지 않습니다.",
           "법령이 허용하는 최대 범위에서 당사는 간접·부수·특별·결과적·징벌적 손해에 대해 책임을 지지 않습니다. 직접 손해에 대한 책임은 관련 거래에서 이용자가 실제로 지불한 금액을 한도로 합니다(강행규정이 있는 경우 제외).",
@@ -798,7 +748,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "changes-termination",
-        heading: "14. 변경·종료 및 기타",
+        heading: "13. 변경·종료 및 기타",
         paragraphs: [
           "당사는 운영, 법령, 보안상 필요에 따라 본 약관을 변경하고 본 페이지에 게시할 수 있습니다. 변경 후 계속 이용 시 변경에 동의한 것으로 봅니다.",
           "약관의 일부가 무효가 되더라도 나머지 조항은 유효합니다.",
