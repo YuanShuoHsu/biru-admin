@@ -78,7 +78,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
         heading: "1. 名詞定義",
         paragraphs: ["為便於理解，本條款中使用下列名詞時，具有以下含義："],
         bullets: [
-          "「我們」：指 Biru Coffee 及其關係企業、受託服務供應商（在提供本服務所需範圍內）。",
+          "「我們」：指碧露咖啡有限公司（Biru Coffee）及其關係企業、受託服務供應商（在提供本服務所需範圍內）。",
           "「您」：指使用本服務的任何自然人或其合法代理人。",
           "「會員帳號」：指您註冊並用於登入、下單、管理資料之帳戶。",
           "「內容」：指本服務上的文字、圖片、標誌、介面、程式、資料及其他素材。",
@@ -202,7 +202,8 @@ const termsByLocale: Record<Locale, TermsContent> = {
         ],
       },
     ],
-    contact: "如對本條款有任何疑問，請透過客服信箱或門市與我們聯繫。",
+    contact:
+      "如對本條款有任何疑問，請寄信至 contact@birucoffee.com，或透過門市與我們聯繫。",
   },
   [LocaleEnum.ZhCN]: {
     title: "Biru Coffee 会员服务条款",
@@ -216,7 +217,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
         heading: "1. 名词定义",
         paragraphs: ["为便于理解，本条款中下列名词具有如下含义："],
         bullets: [
-          "“我们”：指 Biru Coffee 及其关联方、受托服务供应商（在提供本服务所需范围内）。",
+          "“我们”：指碧露咖啡有限公司（Biru Coffee）及其关联方、受托服务供应商（在提供本服务所需范围内）。",
           "“您”：指使用本服务的任何自然人或其合法代理人。",
           "“会员账号”：指您注册并用于登录、下单、管理信息的账户。",
           "“内容”：指本服务上的文字、图片、标识、界面、程序、数据及其他素材。",
@@ -340,7 +341,8 @@ const termsByLocale: Record<Locale, TermsContent> = {
         ],
       },
     ],
-    contact: "如对本条款有任何疑问，请通过客服邮箱或门店与我们联系。",
+    contact:
+      "如对本条款有任何疑问，请发送邮件至 contact@birucoffee.com，或通过门店与我们联系。",
   },
   [LocaleEnum.En]: {
     title: "Biru Coffee Terms of Service",
@@ -354,7 +356,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
         heading: "1. Definitions",
         paragraphs: ["For clarity, the following terms have these meanings:"],
         bullets: [
-          "“Biru Coffee”, “we”, “us”, or “our” means Biru Coffee and its affiliates and service providers to the extent necessary to operate the Service.",
+          "“Biru Coffee”, “we”, “us”, or “our” means 碧露咖啡有限公司 (Biru Coffee) and its affiliates and service providers to the extent necessary to operate the Service.",
           "“you” means any user of the Service.",
           "“Account” means your registered membership account used to access and manage the Service.",
           "“Content” means text, images, logos, interfaces, software, data, and other materials on the Service.",
@@ -479,7 +481,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
     ],
     contact:
-      "If you have questions about these Terms, please contact us via our customer support email or at our stores.",
+      "If you have questions about these Terms, please email contact@birucoffee.com or contact us at our stores.",
   },
   [LocaleEnum.Ja]: {
     title: "Biru Coffee 利用規約",
@@ -493,7 +495,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
         heading: "1. 用語の定義",
         paragraphs: ["本規約における主な用語は次のとおりです。"],
         bullets: [
-          "「当社」：Biru Coffee および本サービス運営に必要な範囲での関係会社・委託先を指します。",
+          "「当社」：碧露咖啡有限公司（Biru Coffee）および本サービス運営に必要な範囲での関係会社・委託先を指します。",
           "「お客様」：本サービスを利用する方を指します。",
           "「アカウント」：ログインや注文、情報管理に使用する会員アカウントを指します。",
           "「コンテンツ」：本サービス上の文章、画像、ロゴ、UI、ソフトウェア、データ等を指します。",
@@ -618,7 +620,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
     ],
     contact:
-      "本規約に関するお問い合わせは、サポート窓口または店舗までご連絡ください。",
+      "本規約に関するお問い合わせは、contact@birucoffee.com までメールでお送りいただくか、店舗までご連絡ください。",
   },
   [LocaleEnum.Ko]: {
     title: "Biru Coffee 서비스 이용약관",
@@ -632,7 +634,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
         heading: "1. 용어 정의",
         paragraphs: ["본 약관에서 사용되는 주요 용어는 다음과 같습니다."],
         bullets: [
-          "“당사” 또는 “Biru Coffee”: 본 서비스를 운영하는 Biru Coffee 및 필요한 범위의 관계사/위탁사를 의미합니다.",
+          "“당사” 또는 “Biru Coffee”: 본 서비스를 운영하는 碧露咖啡有限公司(Biru Coffee) 및 필요한 범위의 관계사/위탁사를 의미합니다.",
           "“이용자”: 본 서비스를 이용하는 자를 의미합니다.",
           "“계정”: 로그인, 주문, 정보 관리를 위해 등록한 회원 계정을 의미합니다.",
           "“콘텐츠”: 본 서비스의 텍스트, 이미지, 로고, UI, 소프트웨어, 데이터 등을 의미합니다.",
@@ -757,7 +759,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
     ],
     contact:
-      "본 약관에 관한 문의는 고객지원 이메일 또는 매장을 통해 연락해 주세요.",
+      "본 약관에 관한 문의는 contact@birucoffee.com으로 이메일을 보내 주시거나 매장을 통해 연락해 주세요.",
   },
 };
 
