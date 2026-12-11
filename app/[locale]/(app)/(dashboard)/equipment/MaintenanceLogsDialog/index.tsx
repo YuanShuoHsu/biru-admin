@@ -5,7 +5,7 @@ import timezonePlugin from "dayjs/plugin/timezone";
 import utc from "dayjs/plugin/utc";
 import { useFormatter, useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
-import type { BaseSyntheticEvent } from "react";
+import { type BaseSyntheticEvent, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import useSWR from "swr";
 
@@ -36,7 +36,9 @@ import { useDialogStore } from "@/providers/dialog-store-provider";
 import type {
   CreateEquipmentMaintenanceLogDto,
   Equipment,
+  EquipmentListResponse,
   EquipmentMaintenanceLogListResponse,
+  EquipmentMaintenanceTask,
 } from "@/types/equipment";
 
 import { getGridSearchParams } from "@/utils/dataGrid";
@@ -48,7 +50,7 @@ dayjs.extend(timezonePlugin);
 
 interface MaintenanceLogsDialogProps {
   equipment: Equipment;
-  mutate: () => void;
+  mutate: () => Promise<EquipmentListResponse | undefined>;
   organizationSlug: string;
 }
 
@@ -58,6 +60,8 @@ const MaintenanceLogsDialog = ({
   organizationSlug,
 }: MaintenanceLogsDialogProps) => {
   const { setDialog } = useDialogStore((state) => state);
+
+  const [tasks, setTasks] = useState(equipment.tasks);
 
   const format = useFormatter();
 
@@ -76,9 +80,7 @@ const MaintenanceLogsDialog = ({
     defaultValues: {
       note: "",
       performedAt: null,
-      taskId: (
-        equipment.tasks.find(({ overdue }) => overdue) ?? equipment.tasks[0]
-      )?.id,
+      taskId: (tasks.find(({ overdue }) => overdue) ?? tasks[0])?.id,
     },
     resolver: zodResolver(maintenanceLogFormSchema),
   });
@@ -119,7 +121,13 @@ const MaintenanceLogsDialog = ({
       reset({ note: "", performedAt: null, taskId: values.taskId });
 
       mutateLogs();
-      mutate();
+
+      const updated = await mutate();
+      const updatedTasks = updated?.data.find(
+        ({ id }) => id === equipment.id,
+      )?.tasks;
+
+      if (updatedTasks) setTasks(updatedTasks);
     } catch (error) {
       enqueueSnackbar(getErrorMessage(error), { variant: "error" });
     }
@@ -129,6 +137,28 @@ const MaintenanceLogsDialog = ({
 
   const onSubmit = (event: BaseSyntheticEvent) =>
     handleSubmit(onSubmitHandler)(event);
+
+  const describeDue = ({
+    dueAt,
+    intervalServings,
+    overdue,
+    servingsSinceLast,
+  }: EquipmentMaintenanceTask) => {
+    if (overdue) return tEquipment("task.overdue");
+
+    if (dueAt)
+      return tEquipment("task.dueAt", {
+        date: format.dateTime(new Date(dueAt), "dateTime"),
+      });
+
+    return (
+      intervalServings !== null &&
+      tEquipment("task.everyServings", {
+        servings: intervalServings,
+        since: servingsSinceLast ?? 0,
+      })
+    );
+  };
 
   return (
     <FormBox id="equipment-maintenance-log-form" onSubmit={onSubmit}>
@@ -147,25 +177,21 @@ const MaintenanceLogsDialog = ({
         slotProps={{
           select: {
             renderValue: (selected) =>
-              equipment.tasks.find(({ id }) => id === selected)?.name,
+              tasks.find(({ id }) => id === selected)?.name,
           },
         }}
         value={taskId ?? ""}
       >
-        {equipment.tasks.map((task) => (
+        {tasks.map((task) => (
           <MenuItem key={task.id} value={task.id}>
             <ListItemText
               primary={task.name}
-              secondary={
-                task.overdue
-                  ? tEquipment("task.overdue")
-                  : task.dueAt &&
-                    tEquipment("task.dueAt", {
-                      date: format.dateTime(new Date(task.dueAt), "dateTime"),
-                    })
-              }
+              secondary={describeDue(task)}
               slotProps={{
-                secondary: task.overdue ? { color: "error" } : undefined,
+                secondary: {
+                  variant: "caption",
+                  ...(task.overdue && { color: "error" }),
+                },
               }}
             />
           </MenuItem>
