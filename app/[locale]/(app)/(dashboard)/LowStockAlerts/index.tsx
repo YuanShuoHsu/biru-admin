@@ -74,11 +74,12 @@ const LowStockAlerts = () => {
         );
       const urls = new Set([
         ingredientsUrl,
-        ...ingredients.map(
-          ({ id }) => `/api/ingredients/${id}/inventory-transactions`,
-        ),
+        ...ingredients.flatMap(({ id }) => [
+          `/api/ingredients/${id}/inventory-transactions`,
+          `/api/ingredients/${id}/lots`,
+        ]),
       ]);
-      mutate((key) => Array.isArray(key) && urls.has(key[0]));
+      mutate((key) => urls.has(Array.isArray(key) ? key[0] : key));
     };
 
     menuSocket.on("lowStockReached", handleLowStock);
