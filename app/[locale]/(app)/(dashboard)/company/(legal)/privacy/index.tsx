@@ -76,7 +76,9 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
       {
         id: "s1",
         heading: "1. 蒐集者",
-        paragraphs: ["蒐集、處理及利用您個人資料的是 Biru Coffee。"],
+        paragraphs: [
+          "蒐集、處理及利用您個人資料的是碧露咖啡有限公司（Biru Coffee）。",
+        ],
       },
       {
         id: "s2",
@@ -164,7 +166,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "查看與更正：會員可在「設定 → 個人檔案」查看並修改資料，以及變更是否訂閱 Email。",
           "複製本：會員可在「設定 → 隱私與資料 → 下載您的資料」下載自己的個人資料。",
           "刪除帳號：會員可在「設定 → 危險區 → 刪除使用者」申請，點擊寄到 Email 的確認連結後完成刪除。",
-          "其他請求，或您以訪客身分提供的資料：請透過門市或客服與我們聯繫，我們會在確認您的身分後處理。法令規定須保存的資料（例如發票），在保存期間內無法刪除。",
+          "其他請求，或您以訪客身分提供的資料：請寄信至 contact@birucoffee.com 或透過門市與我們聯繫，我們會在確認您的身分後處理。法令規定須保存的資料（例如發票），在保存期間內無法刪除。",
         ],
       },
       {
@@ -204,7 +206,8 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
         ],
       },
     ],
-    contact: "如需行使權利或有任何隱私相關疑問，請透過門市或客服與我們聯繫。",
+    contact:
+      "如需行使權利或有任何隱私相關疑問，請寄信至 contact@birucoffee.com，或透過門市與我們聯繫。",
   },
   [LocaleEnum.ZhCN]: {
     title: "Biru Coffee 隐私政策",
@@ -216,7 +219,9 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
       {
         id: "s1",
         heading: "1. 收集者",
-        paragraphs: ["收集、处理及利用您个人资料的是 Biru Coffee。"],
+        paragraphs: [
+          "收集、处理及利用您个人资料的是碧露咖啡有限公司（Biru Coffee）。",
+        ],
       },
       {
         id: "s2",
@@ -304,7 +309,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "查看与更正：会员可在「设置 → 个人资料」查看并修改资料，以及变更是否订阅邮件。",
           "复制本：会员可在「设置 → 隐私与数据 → 下载您的数据」下载自己的个人资料。",
           "删除账号：会员可在「设置 → 危险区域 → 删除用户」申请，点击发送到邮箱的确认链接后完成删除。",
-          "其他请求，或您以访客身份提供的资料：请通过门店或客服与我们联系，我们会在确认您的身份后处理。法律规定须保存的资料（例如发票），在保存期间内无法删除。",
+          "其他请求，或您以访客身份提供的资料：请发送邮件至 contact@birucoffee.com 或通过门店与我们联系，我们会在确认您的身份后处理。法律规定须保存的资料（例如发票），在保存期间内无法删除。",
         ],
       },
       {
@@ -344,7 +349,8 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
         ],
       },
     ],
-    contact: "如需行使权利或对本政策有任何疑问，请通过门店或客服与我们联系。",
+    contact:
+      "如需行使权利或对本政策有任何疑问，请发送邮件至 contact@birucoffee.com，或通过门店与我们联系。",
   },
   [LocaleEnum.En]: {
     title: "Biru Coffee Privacy Policy",
@@ -357,7 +363,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
         id: "s1",
         heading: "1. Who collects your data",
         paragraphs: [
-          "Your personal data is collected, processed, and used by Biru Coffee.",
+          "Your personal data is collected, processed, and used by 碧露咖啡有限公司 (Biru Coffee).",
         ],
       },
       {
@@ -450,7 +456,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "Review and correct: members can view and edit their data, and change whether they subscribe to emails, under Settings → Profile.",
           "Copy: members can download their personal data under Settings → Privacy & data → Download your data.",
           "Delete your account: members can request deletion under Settings → Danger zone → Delete user; the deletion completes when you click the confirmation link sent to your email.",
-          "Other requests, or data you provided as a guest: contact us in-store or through customer support, and we'll handle your request after verifying your identity. Data we're required by law to keep (such as invoices) can't be deleted during the retention period.",
+          "Other requests, or data you provided as a guest: email contact@birucoffee.com or contact us in-store, and we'll handle your request after verifying your identity. Data we're required by law to keep (such as invoices) can't be deleted during the retention period.",
         ],
       },
       {
@@ -491,7 +497,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
       },
     ],
     contact:
-      "To exercise your rights or ask about privacy, contact us in-store or through customer support.",
+      "To exercise your rights or ask about privacy, email contact@birucoffee.com or contact us in-store.",
   },
   [LocaleEnum.Ja]: {
     title: "Biru Coffee プライバシーポリシー",
@@ -504,7 +510,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
         id: "s1",
         heading: "1. 収集者",
         paragraphs: [
-          "お客様の個人データを収集、処理、利用するのは Biru Coffee です。",
+          "お客様の個人データを収集、処理、利用するのは碧露咖啡有限公司（Biru Coffee）です。",
         ],
       },
       {
@@ -597,7 +603,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "確認と訂正：会員は「設定 → プロフィール」で情報を確認・変更でき、メール配信の希望も変更できます。",
           "複製物：会員は「設定 → プライバシーとデータ → データをダウンロード」でご自身の個人データをダウンロードできます。",
           "アカウントの削除：会員は「設定 → 危険な操作 → ユーザーを削除」から申請し、メールで届く確認リンクをクリックすると削除が完了します。",
-          "その他のご請求、またはゲストとしてご提供いただいた情報について：店舗またはカスタマーサポートまでご連絡ください。ご本人確認の後に対応します。法令で保存が義務付けられた情報（インボイスなど）は、保存期間中は削除できません。",
+          "その他のご請求、またはゲストとしてご提供いただいた情報について：contact@birucoffee.com までメールでお送りいただくか、店舗までご連絡ください。ご本人確認の後に対応します。法令で保存が義務付けられた情報（インボイスなど）は、保存期間中は削除できません。",
         ],
       },
       {
@@ -638,7 +644,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
       },
     ],
     contact:
-      "権利の行使やプライバシーに関するお問い合わせは、店舗またはカスタマーサポートまでご連絡ください。",
+      "権利の行使やプライバシーに関するお問い合わせは、contact@birucoffee.com までメールでお送りいただくか、店舗までご連絡ください。",
   },
   [LocaleEnum.Ko]: {
     title: "Biru Coffee 개인정보 처리방침",
@@ -651,7 +657,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
         id: "s1",
         heading: "1. 수집자",
         paragraphs: [
-          "고객의 개인정보를 수집, 처리, 이용하는 주체는 Biru Coffee입니다.",
+          "고객의 개인정보를 수집, 처리, 이용하는 주체는 碧露咖啡有限公司(Biru Coffee)입니다.",
         ],
       },
       {
@@ -742,7 +748,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "확인과 정정: 회원은 「설정 → 프로필」에서 정보를 확인하고 수정할 수 있으며, 이메일 수신 여부도 변경할 수 있습니다.",
           "사본: 회원은 「설정 → 개인정보 및 데이터 → 내 데이터 다운로드」에서 본인의 개인정보를 다운로드할 수 있습니다.",
           "계정 삭제: 회원은 「설정 → 위험 구역 → 사용자 삭제」에서 신청할 수 있으며, 이메일로 받은 확인 링크를 클릭하면 삭제가 완료됩니다.",
-          "기타 요청 또는 비회원으로 제공한 정보: 매장 또는 고객지원으로 연락해 주시면 본인 확인 후 처리합니다. 법령에 따라 보관해야 하는 정보(영수증 등)는 보관 기간 동안 삭제할 수 없습니다.",
+          "기타 요청 또는 비회원으로 제공한 정보: contact@birucoffee.com으로 이메일을 보내 주시거나 매장으로 연락해 주시면 본인 확인 후 처리합니다. 법령에 따라 보관해야 하는 정보(영수증 등)는 보관 기간 동안 삭제할 수 없습니다.",
         ],
       },
       {
@@ -783,7 +789,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
       },
     ],
     contact:
-      "권리 행사나 개인정보 관련 문의는 매장 또는 고객지원을 통해 연락해 주세요.",
+      "권리 행사나 개인정보 관련 문의는 contact@birucoffee.com으로 이메일을 보내 주시거나 매장을 통해 연락해 주세요.",
   },
 };
 
