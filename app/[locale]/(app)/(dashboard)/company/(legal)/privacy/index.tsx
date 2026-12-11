@@ -202,7 +202,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
         id: "s10",
         heading: "10. 員工的個人資料",
         paragraphs: [
-          "本點適用於以本系統管理出勤與薪資的門市員工。蒐集者是您任職門市的雇主：直營門市為碧露咖啡有限公司；加盟門市為該門市的經營者，碧露咖啡有限公司受託提供並營運本系統。本點未說明的事項，適用本政策其他各點。",
+          "本點適用於以本系統管理出勤與薪資的門市員工。蒐集者是您任職門市的雇主：直營門市為碧露咖啡有限公司；加盟門市為該門市的經營者（名稱以您的勞動契約所載為準），碧露咖啡有限公司受其委託提供並營運本系統，依個人資料保護法第 4 條視同委託者，只在其指示範圍內處理您的資料。本點未說明的事項，適用本政策其他各點。",
         ],
         bullets: [
           "目的：人事管理、排班與出勤紀錄、請假與加班、計算與發放薪資，辦理勞工保險、就業保險、職業災害保險、全民健康保險、勞工退休金提繳與所得稅扣繳，以及遵循勞動基準法等法令。",
@@ -364,7 +364,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
         id: "s10",
         heading: "10. 员工的个人资料",
         paragraphs: [
-          "本点适用于以本系统管理出勤与薪资的门店员工。收集者是您任职门店的雇主：直营门店为碧露咖啡有限公司；加盟门店为该门店的经营者，碧露咖啡有限公司受托提供并运营本系统。本点未说明的事项，适用本政策其他各点。",
+          "本点适用于以本系统管理出勤与薪资的门店员工。收集者是您任职门店的雇主：直营门店为碧露咖啡有限公司；加盟门店为该门店的经营者（名称以您的劳动合同所载为准），碧露咖啡有限公司受其委托提供并运营本系统，依个人资料保护法第 4 条视同委托者，只在其指示范围内处理您的资料。本点未说明的事项，适用本政策其他各点。",
         ],
         bullets: [
           "目的：人事管理、排班与出勤记录、请假与加班、计算与发放薪资，办理劳工保险、就业保险、职业灾害保险、全民健康保险、劳工退休金提缴与所得税扣缴，以及遵循劳动基准法等法令。",
@@ -530,7 +530,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
         id: "s10",
         heading: "10. Personal data of staff",
         paragraphs: [
-          "This section applies to store staff whose attendance and pay are managed in this system. Your data is collected by the employer of the store you work at: 碧露咖啡有限公司 (Biru Coffee) for company-owned stores, or the store's operator for franchised stores, in which case 碧露咖啡有限公司 provides and operates the system on the operator's behalf. Anything this section does not cover follows the rest of this policy.",
+          "This section applies to store staff whose attendance and pay are managed in this system. Your data is collected by the employer of the store you work at: 碧露咖啡有限公司 (Biru Coffee) for company-owned stores, or the store's operator for franchised stores (as named in your employment contract), in which case 碧露咖啡有限公司 provides and operates the system on the operator's behalf, is treated as the operator under Article 4 of the Personal Data Protection Act, and handles your data only within the operator's instructions. Anything this section does not cover follows the rest of this policy.",
         ],
         bullets: [
           "Purposes: HR management, scheduling and attendance records, leave and overtime, calculating and paying wages, labor insurance, employment insurance, occupational accident insurance, National Health Insurance, labor pension contributions and income tax withholding, and compliance with the Labor Standards Act and other laws.",
@@ -696,7 +696,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
         id: "s10",
         heading: "10. 従業員の個人データ",
         paragraphs: [
-          "本項は、本システムで勤怠と給与を管理している店舗の従業員に適用されます。収集者はお勤めの店舗の雇用主です。直営店舗は碧露咖啡有限公司、加盟店舗は当該店舗の経営者であり、加盟店舗の場合は碧露咖啡有限公司が委託を受けて本システムを提供・運営しています。本項に記載のない事項は、本ポリシーの他の項目に従います。",
+          "本項は、本システムで勤怠と給与を管理している店舗の従業員に適用されます。収集者はお勤めの店舗の雇用主です。直営店舗は碧露咖啡有限公司、加盟店舗は当該店舗の経営者（名称は雇用契約の記載によります）であり、加盟店舗の場合は碧露咖啡有限公司が委託を受けて本システムを提供・運営し、個人資料保護法第 4 条により委託者とみなされ、その指示の範囲内でのみご本人のデータを取り扱います。本項に記載のない事項は、本ポリシーの他の項目に従います。",
         ],
         bullets: [
           "利用目的：人事管理、シフトと勤怠の記録、休暇と残業、給与の計算と支払い、労工保険・就業保険・職業災害保険・全民健康保険・労工退職金の拠出と所得税の源泉徴収の手続き、ならびに労働基準法その他の法令の遵守。",
@@ -860,7 +860,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
         id: "s10",
         heading: "10. 직원의 개인정보",
         paragraphs: [
-          "본 항은 본 시스템으로 근태와 급여를 관리하는 매장 직원에게 적용됩니다. 수집자는 근무하는 매장의 고용주로, 직영 매장은 碧露咖啡有限公司(Biru Coffee), 가맹 매장은 해당 매장의 운영자이며, 가맹 매장의 경우 碧露咖啡有限公司가 위탁을 받아 본 시스템을 제공·운영합니다. 본 항에 없는 사항은 본 방침의 다른 항을 따릅니다.",
+          "본 항은 본 시스템으로 근태와 급여를 관리하는 매장 직원에게 적용됩니다. 수집자는 근무하는 매장의 고용주로, 직영 매장은 碧露咖啡有限公司(Biru Coffee), 가맹 매장은 해당 매장의 운영자(명칭은 근로계약서에 기재된 바에 따름)이며, 가맹 매장의 경우 碧露咖啡有限公司가 위탁을 받아 본 시스템을 제공·운영하고, 개인자료보호법 제4조에 따라 위탁자로 간주되어 그 지시 범위 내에서만 개인정보를 처리합니다. 본 항에 없는 사항은 본 방침의 다른 항을 따릅니다.",
         ],
         bullets: [
           "목적: 인사 관리, 근무표와 근태 기록, 휴가와 초과근무, 급여 계산과 지급, 노동보험·고용보험·산업재해보험·전민건강보험·노동자 퇴직연금 적립과 소득세 원천징수 처리, 그리고 노동기준법 등 법령 준수.",
