@@ -127,7 +127,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "推播訂閱：未登入時開啟的通知，在對應的訂單或候位結束 1 天後刪除；會員的訂閱保存到您關閉通知、刪除帳號，或推播服務回報訂閱已失效為止。",
           "登入工作階段：到期後刪除。",
           "異動紀錄保存 12 個月；綠界的付款回傳紀錄保存 6 個月，其中的卡號末四碼等欄位已遮蔽。",
-          "備份：系統備份最長保存 30 天，期滿後自動清除；已刪除或遮罩的資料，最遲在刪除留存期滿（或遮罩）後 30 天內從備份中消失。",
+          "備份：系統備份最長保存 7 天，期滿後自動清除；已刪除或遮罩的資料，最遲在刪除留存期滿（或遮罩）後 7 天內從備份中消失。",
         ],
       },
       {
@@ -270,7 +270,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "推送订阅：未登录时开启的通知，在对应的订单或候位结束 1 天后删除；会员的订阅保存到您关闭通知、删除账号，或推送服务回报订阅已失效为止。",
           "登录会话：到期后删除。",
           "变动记录保存 12 个月；绿界的付款回传记录保存 6 个月，其中的卡号末四位等字段已遮蔽。",
-          "备份：系统备份最长保存 30 天，期满后自动清除；已删除或遮蔽的数据，最迟在删除留存期满（或遮蔽）后 30 天内从备份中消失。",
+          "备份：系统备份最长保存 7 天，期满后自动清除；已删除或遮蔽的数据，最迟在删除留存期满（或遮蔽）后 7 天内从备份中消失。",
         ],
       },
       {
@@ -417,7 +417,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "Push subscriptions: notifications turned on without signing in are deleted 1 day after the related order or waitlist entry ends; a member's subscriptions are kept until you turn notifications off, delete your account, or the push service reports the subscription is no longer valid.",
           "Sign-in sessions: deleted after they expire.",
           "Change logs are kept for 12 months; ECPay payment callback logs are kept for 6 months, with fields such as the last four card digits masked.",
-          "Backups: system backups are kept for at most 30 days and then removed automatically, so deleted or masked data disappears from backups within 30 days after its deletion retention period ends (or after it is masked).",
+          "Backups: system backups are kept for at most 7 days and then removed automatically, so deleted or masked data disappears from backups within 7 days after its deletion retention period ends (or after it is masked).",
         ],
       },
       {
@@ -564,7 +564,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "プッシュ通知の購読：ログインせずに有効にした通知は、対象の注文または順番待ちの終了から 1 日後に削除します。会員の購読は、通知をオフにする、アカウントを削除する、またはプッシュサービスから購読が無効になったと通知されるまで保管します。",
           "ログインセッション：有効期限が切れた後に削除します。",
           "変更履歴は 12 か月、ECPay からの決済結果の記録は 6 か月保管します（カード番号の下 4 桁などの項目はマスキング済みです）。",
-          "バックアップ：システムバックアップの保管期間は最長 30 日で、期限後に自動で削除されます。削除またはマスキングしたデータは、遅くとも削除データの保管期間の満了（またはマスキング）から 30 日以内にバックアップからも消去されます。",
+          "バックアップ：システムバックアップの保管期間は最長 7 日で、期限後に自動で削除されます。削除またはマスキングしたデータは、遅くとも削除データの保管期間の満了（またはマスキング）から 7 日以内にバックアップからも消去されます。",
         ],
       },
       {
@@ -709,7 +709,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "푸시 구독: 로그인하지 않고 켠 알림은 해당 주문 또는 대기가 종료되고 1일 후 삭제합니다. 회원의 구독은 알림을 끄거나, 계정을 삭제하거나, 푸시 서비스가 구독이 더 이상 유효하지 않다고 알릴 때까지 보관합니다.",
           "로그인 세션: 만료 후 삭제합니다.",
           "변경 기록은 12개월, ECPay 결제 결과 기록은 6개월 보관하며, 카드 번호 끝 4자리 등의 항목은 마스킹되어 있습니다.",
-          "백업: 시스템 백업은 최대 30일간 보관된 후 자동으로 삭제되며, 삭제되거나 마스킹된 데이터는 늦어도 삭제 데이터 보관 기간이 끝난(또는 마스킹된) 후 30일 이내에 백업에서도 사라집니다.",
+          "백업: 시스템 백업은 최대 7일간 보관된 후 자동으로 삭제되며, 삭제되거나 마스킹된 데이터는 늦어도 삭제 데이터 보관 기간이 끝난(또는 마스킹된) 후 7일 이내에 백업에서도 사라집니다.",
         ],
       },
       {
