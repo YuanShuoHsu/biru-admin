@@ -97,6 +97,7 @@ const SettingsDialog = ({
   const format = useFormatter();
 
   const tAttendance = useTranslations("attendance");
+  const tCommon = useTranslations("common");
 
   const monthFormat = useMonthFormat();
 
@@ -165,7 +166,7 @@ const SettingsDialog = ({
   ];
 
   const industryLabel = ({ industry, rateMicros }: OccupationalIndustryRate) =>
-    `${industry} · ${format.number(rateMicros / 1000000, {
+    `${industry}${tCommon("middleDot")}${format.number(rateMicros / 1000000, {
       maximumFractionDigits: 6,
       style: "percent",
     })}`;

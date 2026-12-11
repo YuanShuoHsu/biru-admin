@@ -29,6 +29,7 @@ const CancelShiftDialog = ({ onConfirm, shift }: CancelShiftDialogProps) => {
   const format = useFormatter();
 
   const tAttendance = useTranslations("attendance");
+  const tCommon = useTranslations("common");
 
   const cancelShiftFormSchema = useCancelShiftFormSchema();
 
@@ -55,7 +56,9 @@ const CancelShiftDialog = ({ onConfirm, shift }: CancelShiftDialogProps) => {
   return (
     <FormBox id="attendance-cancel-shift-form" onSubmit={onSubmit}>
       <Typography>
-        {shift.employeeName} · {formatScheduledShift(format, shift)}
+        {shift.employeeName}
+        {tCommon("middleDot")}
+        {formatScheduledShift(format, shift)}
       </Typography>
       <TextField
         error={!!errors.reason}

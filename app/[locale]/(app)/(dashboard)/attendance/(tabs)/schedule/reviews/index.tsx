@@ -144,6 +144,7 @@ const Reviews = ({
   const format = useFormatter();
 
   const tAttendance = useTranslations("attendance");
+  const tCommon = useTranslations("common");
 
   const enumOptions = useMemo(
     () => ({
@@ -282,7 +283,7 @@ const Reviews = ({
             labels={Object.fromEntries(
               selectedRows.map((request) => [
                 request.id,
-                `${request.employeeName} · ${requestName(request)} · ${date(request.startsAt)}`,
+                `${request.employeeName}${tCommon("middleDot")}${requestName(request)}${tCommon("middleDot")}${date(request.startsAt)}`,
               ]),
             )}
             method="PATCH"
@@ -302,7 +303,16 @@ const Reviews = ({
           { count: selectedRows.length },
         ),
       }),
-    [base, date, mutate, requestName, selectedRows, setDialog, tAttendance],
+    [
+      base,
+      date,
+      mutate,
+      requestName,
+      selectedRows,
+      setDialog,
+      tAttendance,
+      tCommon,
+    ],
   );
 
   const leaveTypeOptions = useMemo(

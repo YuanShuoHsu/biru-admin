@@ -166,6 +166,7 @@ const Payroll = ({
   const formatMoney = useFormatMoney();
 
   const tAttendance = useTranslations("attendance");
+  const tCommon = useTranslations("common");
 
   const enumOptions = useMemo(
     () => getPayrollStatementEnumOptions(tAttendance),
@@ -297,7 +298,7 @@ const Payroll = ({
             labels={Object.fromEntries(
               statements.map(({ employeeName, id, month }) => [
                 id,
-                `${employeeName} · ${dayjs(month).format(monthFormat)}`,
+                `${employeeName}${tCommon("middleDot")}${dayjs(month).format(monthFormat)}`,
               ]),
             )}
             method="PATCH"
@@ -331,7 +332,7 @@ const Payroll = ({
         open: true,
         title: tAttendance(action === "publish" ? "publish" : "approve"),
       }),
-    [base, monthFormat, mutate, setDialog, tAttendance],
+    [base, monthFormat, mutate, setDialog, tAttendance, tCommon],
   );
 
   const handleBlockersDialog = useCallback(

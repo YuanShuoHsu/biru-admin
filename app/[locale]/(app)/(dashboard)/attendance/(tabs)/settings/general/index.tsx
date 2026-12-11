@@ -64,6 +64,7 @@ const Settings = ({
   const monthFormat = useMonthFormat();
 
   const tAttendance = useTranslations("attendance");
+  const tCommon = useTranslations("common");
 
   const { setDialog } = useDialogStore((state) => state);
 
@@ -137,7 +138,7 @@ const Settings = ({
       );
 
       return industry
-        ? `${industry.industry} · ${percent(industry.rateMicros)}`
+        ? `${industry.industry}${tCommon("middleDot")}${percent(industry.rateMicros)}`
         : (occupationalIndustryCode ??
             tAttendance("occupationalIndustryCode.none"));
     }
