@@ -200,7 +200,23 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
       },
       {
         id: "s10",
-        heading: "10. 政策更新",
+        heading: "10. 員工的個人資料",
+        paragraphs: [
+          "本點適用於以本系統管理出勤與薪資的門市員工。蒐集者是您任職門市的雇主，碧露咖啡有限公司提供並營運本系統；本點未說明的事項，適用本政策其他各點。",
+        ],
+        bullets: [
+          "目的：人事管理、排班與出勤紀錄、請假與加班、計算與發放薪資，辦理勞工保險、就業保險、職業災害保險、全民健康保險、勞工退休金提繳與所得稅扣繳，以及遵循勞動基準法等法令。",
+          "資料類別：姓名、Email、職稱、生日、到職與離職日期及離職原因；在台身分、居留起算日與工作許可期間；學生寒暑假、懷孕、哺乳與育兒減少工時期間、子女的出生日期，以及原住民族歲時祭儀（用於法定工時與假別保障）；班表、打卡時間、打卡時的位置（經緯度與精確度）與 IP 位址；請假、加班與補打卡申請及其事由；薪資條件、投保薪資、眷屬人數、薪資單與扣繳資料；身分證統一編號（或外籍人士的稅籍編號）與地址。",
+          "保護措施：身分證統一編號、稅籍編號與地址加密保存；出勤與薪資資料只有具相應權限的門市人員可以查看。",
+          "利用期間：出勤、請假、薪資與扣繳紀錄依勞動基準法第 23 條、第 30 條等規定至少保存五年，離職後亦同，目前不主動刪除；出勤與薪資的異動紀錄保存 60 個月後刪除。",
+          "利用對象：依勞工保險、就業保險、全民健康保險、勞工退休金與所得稅法令，提供給勞動部勞工保險局、衛生福利部中央健康保險署與稅捐稽徵機關。",
+          "您的權利：您可以在後台「人事 → 我的」查看自己的出勤、申請、薪資單與扣繳憑單；需要更正或有其他請求時，請聯繫您任職門市的管理者，或寄信至 contact@birucoffee.com。",
+          "不提供的影響：打卡需要提供當下位置；未提供身分證統一編號（或稅籍編號）與地址時，無法辦理所得稅扣繳申報與核發扣繳憑單。",
+        ],
+      },
+      {
+        id: "s11",
+        heading: "11. 政策更新",
         paragraphs: [
           "我們可能不時更新本政策並於此頁公告；重大變更將另行通知（若法律要求）。持續使用服務即視為接受更新後的內容。",
         ],
@@ -343,7 +359,23 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
       },
       {
         id: "s10",
-        heading: "10. 政策更新",
+        heading: "10. 员工的个人资料",
+        paragraphs: [
+          "本条适用于以本系统管理考勤与薪资的门店员工。收集者是您任职门店的雇主，碧露咖啡有限公司提供并运营本系统；本条未说明的事项，适用本政策其他各条。",
+        ],
+        bullets: [
+          "目的：人事管理、排班与考勤记录、请假与加班、计算与发放薪资，办理劳工保险、就业保险、职业灾害保险、全民健康保险、劳工退休金提缴与所得税扣缴，以及遵循劳动基准法等法令。",
+          "资料类别：姓名、Email、职称、生日、入职与离职日期及离职原因；在台身份、居留起算日与工作许可期间；学生寒暑假、怀孕、哺乳与育儿减少工时期间、子女的出生日期，以及原住民族岁时祭仪（用于法定工时与假别保障）；班表、打卡时间、打卡时的位置（经纬度与精确度）与 IP 地址；请假、加班与补打卡申请及其事由；薪资条件、投保薪资、眷属人数、工资单与扣缴资料；身份证统一编号（或外籍人士的税籍编号）与地址。",
+          "保护措施：身份证统一编号、税籍编号与地址加密保存；考勤与薪资资料只有具相应权限的门店人员可以查看。",
+          "利用期间：考勤、请假、薪资与扣缴记录依劳动基准法第 23 条、第 30 条等规定至少保存五年，离职后亦同，目前不主动删除；考勤与薪资的变更记录保存 60 个月后删除。",
+          "利用对象：依劳工保险、就业保险、全民健康保险、劳工退休金与所得税法令，提供给劳动部劳工保险局、卫生福利部中央健康保险署与税捐稽征机关。",
+          "您的权利：您可以在后台「人事 → 我的」查看自己的考勤、申请、工资单与扣缴凭单；需要更正或有其他请求时，请联系您任职门店的管理者，或发送邮件至 contact@birucoffee.com。",
+          "不提供的影响：打卡需要提供当下位置；未提供身份证统一编号（或税籍编号）与地址时，无法办理所得税扣缴申报与核发扣缴凭单。",
+        ],
+      },
+      {
+        id: "s11",
+        heading: "11. 政策更新",
         paragraphs: [
           "我们可能不时更新本政策并在本页面公布；重大变更将另行通知（如法律要求）。继续使用服务即视为接受更新后的内容。",
         ],
@@ -490,7 +522,23 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
       },
       {
         id: "s10",
-        heading: "10. Updates to this policy",
+        heading: "10. Personal data of staff",
+        paragraphs: [
+          "This section applies to store staff whose attendance and pay are managed in this system. Your data is collected by the employer of the store you work at; 碧露咖啡有限公司 (Biru Coffee) provides and operates the system. Anything this section does not cover follows the rest of this policy.",
+        ],
+        bullets: [
+          "Purposes: HR management, scheduling and attendance records, leave and overtime, calculating and paying wages, labor insurance, employment insurance, occupational accident insurance, National Health Insurance, labor pension contributions and income tax withholding, and compliance with the Labor Standards Act and other laws.",
+          "Categories: name, email, job title, date of birth, hire and termination dates and the reason for leaving; residency status in Taiwan, the date your stay began and work permit periods; school vacations, pregnancy, nursing and reduced childcare hours, your children's dates of birth, and indigenous ceremonial holidays (used for statutory working hours and leave protections); shifts, clock-in and clock-out times, your location when clocking in (latitude, longitude and accuracy) and IP address; leave, overtime and punch correction requests and their reasons; pay terms, insured salary, number of dependents, payslips and withholding data; your national ID number (or tax ID for foreign nationals) and address.",
+          "Safeguards: national ID numbers, tax IDs and addresses are stored encrypted; only store staff with the matching permission can view attendance and pay data.",
+          "Retention: attendance, leave, pay and withholding records are kept for at least five years as required by Articles 23 and 30 of the Labor Standards Act and other rules, including after you leave, and are not currently deleted; the change history of attendance and pay data is deleted after 60 months.",
+          "Recipients: as required by the labor insurance, employment insurance, National Health Insurance, labor pension and income tax laws, data is provided to the Bureau of Labor Insurance, the National Health Insurance Administration and the tax authorities.",
+          "Your rights: you can view your own attendance, requests, payslips and withholding statements under HR → Mine in the admin site. For corrections or other requests, contact your store's manager or email contact@birucoffee.com.",
+          "If you choose not to provide data: clocking in requires your current location; without your national ID number (or tax ID) and address, income tax withholding cannot be filed and withholding statements cannot be issued.",
+        ],
+      },
+      {
+        id: "s11",
+        heading: "11. Updates to this policy",
         paragraphs: [
           "We may update this policy and post changes here. Material changes may be notified separately where required by law. Continued use indicates acceptance of the updated policy.",
         ],
@@ -637,7 +685,23 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
       },
       {
         id: "s10",
-        heading: "10. ポリシーの改定",
+        heading: "10. 従業員の個人データ",
+        paragraphs: [
+          "本項は、本システムで勤怠と給与を管理している店舗の従業員に適用されます。収集者はお勤めの店舗の雇用主であり、碧露咖啡有限公司が本システムを提供・運営しています。本項に記載のない事項は、本ポリシーの他の項目に従います。",
+        ],
+        bullets: [
+          "利用目的：人事管理、シフトと勤怠の記録、休暇と残業、給与の計算と支払い、労工保険・就業保険・職業災害保険・全民健康保険・労工退職金の拠出と所得税の源泉徴収の手続き、ならびに労働基準法その他の法令の遵守。",
+          "データの種類：氏名、メールアドレス、職名、生年月日、入社日・退職日と退職理由；台湾での在留資格、在留開始日と就労許可の期間；学生の長期休暇、妊娠・授乳・育児短時間勤務の期間、お子様の生年月日、原住民族の祭儀日（法定労働時間と休暇の保護に使用）；シフト、打刻時刻、打刻時の位置（緯度・経度と精度）と IP アドレス；休暇・残業・打刻修正の申請とその理由；給与条件、保険の投保給与、扶養人数、給与明細と源泉徴収データ；身分証統一番号（外国籍の方は税籍番号）と住所。",
+          "保護措置：身分証統一番号、税籍番号と住所は暗号化して保存します。勤怠と給与のデータは、該当する権限を持つ店舗スタッフのみが閲覧できます。",
+          "利用期間：勤怠、休暇、給与と源泉徴収の記録は、労働基準法第 23 条・第 30 条等の規定により少なくとも 5 年間保存し、退職後も同様で、現在は能動的に削除していません。勤怠と給与の変更履歴は 60 か月後に削除します。",
+          "提供先：労工保険、就業保険、全民健康保険、労工退職金および所得税の法令に基づき、労働部労工保険局、衛生福利部中央健康保険署および税務機関に提供します。",
+          "お客様の権利：管理画面の「人事 → 自分」で、ご自身の勤怠、申請、給与明細と源泉徴収票を確認できます。訂正その他のご請求は、お勤めの店舗の管理者にご連絡いただくか、contact@birucoffee.com までメールでお問い合わせください。",
+          "提供しない場合の影響：打刻にはその時点の位置情報が必要です。身分証統一番号（または税籍番号）と住所をご提供いただけない場合、所得税の源泉徴収の申告と源泉徴収票の発行ができません。",
+        ],
+      },
+      {
+        id: "s11",
+        heading: "11. ポリシーの改定",
         paragraphs: [
           "本ポリシーは随時更新され、本ページで告知します。法令で求められる場合、重要な変更は別途通知します。継続利用により改定に同意したものとみなされます。",
         ],
@@ -782,7 +846,23 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
       },
       {
         id: "s10",
-        heading: "10. 정책 변경",
+        heading: "10. 직원의 개인정보",
+        paragraphs: [
+          "본 조항은 본 시스템으로 근태와 급여를 관리하는 매장 직원에게 적용됩니다. 수집자는 근무하는 매장의 고용주이며, 碧露咖啡有限公司(Biru Coffee)가 본 시스템을 제공·운영합니다. 본 조항에 없는 사항은 본 방침의 다른 조항을 따릅니다.",
+        ],
+        bullets: [
+          "목적: 인사 관리, 근무표와 근태 기록, 휴가와 초과근무, 급여 계산과 지급, 노동보험·고용보험·산업재해보험·전민건강보험·노동자 퇴직연금 적립과 소득세 원천징수 처리, 그리고 노동기준법 등 법령 준수.",
+          "항목: 이름, 이메일, 직함, 생년월일, 입사일·퇴사일과 퇴사 사유; 대만 체류 자격, 체류 시작일과 취업 허가 기간; 학생 방학, 임신·수유·육아 근로시간 단축 기간, 자녀의 생년월일, 원주민족 세시 제의일(법정 근로시간과 휴가 보호에 사용); 근무표, 출퇴근 시각, 출퇴근 기록 시의 위치(위도·경도와 정확도)와 IP 주소; 휴가·초과근무·출퇴근 정정 신청과 그 사유; 급여 조건, 보험 가입 급여, 부양가족 수, 급여 명세서와 원천징수 정보; 신분증 통일번호(외국인은 세적 번호)와 주소.",
+          "보호 조치: 신분증 통일번호, 세적 번호와 주소는 암호화하여 저장하며, 근태와 급여 정보는 해당 권한이 있는 매장 직원만 볼 수 있습니다.",
+          "이용 기간: 근태, 휴가, 급여와 원천징수 기록은 노동기준법 제23조·제30조 등에 따라 최소 5년간 보관하며 퇴사 후에도 같고, 현재 별도로 삭제하지 않습니다. 근태와 급여의 변경 기록은 60개월 후 삭제합니다.",
+          "제공 대상: 노동보험, 고용보험, 전민건강보험, 노동자 퇴직연금과 소득세 법령에 따라 노동부 노동보험국, 위생복리부 중앙건강보험서와 세무 기관에 제공합니다.",
+          "이용자의 권리: 관리자 사이트의 「인사 → 내 정보」에서 본인의 근태, 신청, 급여 명세서와 원천징수영수증을 확인할 수 있습니다. 정정 또는 기타 요청은 근무하는 매장의 관리자에게 연락하거나 contact@birucoffee.com으로 이메일을 보내 주세요.",
+          "제공하지 않을 경우의 영향: 출퇴근 기록에는 현재 위치가 필요하며, 신분증 통일번호(또는 세적 번호)와 주소를 제공하지 않으면 소득세 원천징수 신고와 원천징수영수증 발급을 할 수 없습니다.",
+        ],
+      },
+      {
+        id: "s11",
+        heading: "11. 정책 변경",
         paragraphs: [
           "본 방침은 수시로 업데이트되며 본 페이지에 게시됩니다. 법령상 요구되는 경우 중요한 변경은 별도로 안내합니다. 서비스 지속 이용 시 변경에 동의한 것으로 봅니다.",
         ],
