@@ -33,7 +33,7 @@ const openDrawer = async (page: Page) => {
   await expect(async () => {
     if (!(await navLink(page, "Dashboard").isVisible()))
       await page
-        .getByRole("button", { name: "open drawer" })
+        .getByRole("button", { name: "Open menu" })
         .click({ timeout: 1_000 });
     await expect(navLink(page, "Dashboard")).toBeVisible({ timeout: 1_000 });
   }).toPass();
