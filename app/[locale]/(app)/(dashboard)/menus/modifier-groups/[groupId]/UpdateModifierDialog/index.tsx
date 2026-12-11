@@ -57,7 +57,7 @@ const UpdateModifierDialog = ({
   const updateModifierFormSchema = useUpdateModifierFormSchema();
   const {
     control,
-    formState: { errors },
+    formState: { dirtyFields, errors },
     handleSubmit,
     register,
     setValue,
@@ -114,17 +114,19 @@ const UpdateModifierDialog = ({
             }),
             priceAdjustment: priceAdjustment?.trim() ? priceAdjustment : null,
             ...(availability && { availability }),
-            inventoryLevel:
-              inventoryLevel?.value || modifier.inventoryLevel?.unitText
-                ? {
-                    ...(inventoryLevel?.value && {
-                      value: Number(inventoryLevel.value),
-                    }),
-                    ...(modifier.inventoryLevel?.unitText && {
-                      unitText: modifier.inventoryLevel.unitText,
-                    }),
-                  }
-                : null,
+            ...(dirtyFields.inventoryLevel?.value && {
+              inventoryLevel:
+                inventoryLevel?.value || modifier.inventoryLevel?.unitText
+                  ? {
+                      ...(inventoryLevel?.value && {
+                        value: Number(inventoryLevel.value),
+                      }),
+                      ...(modifier.inventoryLevel?.unitText && {
+                        unitText: modifier.inventoryLevel.unitText,
+                      }),
+                    }
+                  : null,
+            }),
             dailyLimit: dailyLimit ? Number(dailyLimit) : null,
             availableModes,
           },
@@ -134,11 +136,13 @@ const UpdateModifierDialog = ({
           params: { path: { modifierId: modifier.id } },
           body: {
             availability,
-            inventoryLevel: {
-              value: inventoryLevel?.value
-                ? Number(inventoryLevel.value)
-                : null,
-            },
+            ...(dirtyFields.inventoryLevel?.value && {
+              inventoryLevel: {
+                value: inventoryLevel?.value
+                  ? Number(inventoryLevel.value)
+                  : null,
+              },
+            }),
           },
         });
       }
@@ -237,7 +241,9 @@ const UpdateModifierDialog = ({
         placeholder={tMenus("items.offers.inventoryLevel.value.placeholder")}
         value={inventoryLevel !== "" ? Number(inventoryLevel) : null}
         onValueChange={(value) =>
-          setValue("inventoryLevel.value", value != null ? String(value) : "")
+          setValue("inventoryLevel.value", value != null ? String(value) : "", {
+            shouldDirty: true,
+          })
         }
       />
       <NumberSpinner
