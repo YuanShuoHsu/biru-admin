@@ -269,17 +269,16 @@ const UpdateMenuItemDialog = ({
               ? Number(offer.deliveryLeadTimeMinutes)
               : null,
             ...(dirtyFields.offer?.inventoryLevel && {
-              inventoryLevel:
-                offer?.inventoryLevel?.value || offer?.inventoryLevel?.unitText
-                  ? {
-                      ...(offer.inventoryLevel.value && {
-                        value: Number(offer.inventoryLevel.value),
-                      }),
-                      ...(offer.inventoryLevel.unitText && {
-                        unitText: offer.inventoryLevel.unitText,
-                      }),
-                    }
-                  : null,
+              inventoryLevel: {
+                ...(dirtyFields.offer.inventoryLevel.value && {
+                  value: offer?.inventoryLevel?.value
+                    ? Number(offer.inventoryLevel.value)
+                    : null,
+                }),
+                ...(dirtyFields.offer.inventoryLevel.unitText && {
+                  unitText: offer?.inventoryLevel?.unitText || null,
+                }),
+              },
             }),
             dailyLimit: offer?.dailyLimit ? Number(offer.dailyLimit) : null,
             eligibleQuantity: offer?.eligibleQuantity?.maxValue
