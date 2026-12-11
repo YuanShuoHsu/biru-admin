@@ -20,6 +20,7 @@ import { DEFAULT_PAGE_SIZE, getPageSizeOptions } from "@/constants/pagination";
 import { STORE_TIMEZONE } from "@/constants/timezone";
 
 import { attendanceReviewCountsKey } from "@/hooks/useAttendanceReviewCounts";
+import { useCsvDownload } from "@/hooks/useCsvDownload";
 import { useDataGridQueryState } from "@/hooks/useDataGridQueryState";
 import {
   useDateFilterOperators,
@@ -54,7 +55,10 @@ import type { FilterOperator, SortDirection } from "@/types/dataGrid";
 import type { Organization } from "@/types/organizations";
 
 import { attendancePath } from "@/utils/attendance";
-import { getDataGridSearchParams } from "@/utils/dataGrid";
+import {
+  getDataGridFilterSortParams,
+  getDataGridSearchParams,
+} from "@/utils/dataGrid";
 import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
 
@@ -148,6 +152,8 @@ const HolidaySubstitutes = ({
   const tAttendance = useTranslations("attendance");
 
   const updateQuery = useUpdateQuery();
+
+  const { download, downloading } = useCsvDownload();
 
   const {
     data: { data: rows, total: rowCount } = {
@@ -549,6 +555,27 @@ const HolidaySubstitutes = ({
         paginationModel={paginationModel}
         rowCount={rowCount}
         rows={rows}
+        slotProps={{
+          ...DATA_GRID_PROPS.slotProps,
+          toolbar: {
+            exportingCsv: downloading,
+            onExportCsv: organization
+              ? (fileName) => {
+                  const params = getDataGridFilterSortParams(
+                    filterModel,
+                    sortModel,
+                  );
+
+                  params.set("year", String(year));
+
+                  return download(
+                    `${attendancePath(organizationSlug, "org", "holiday-substitutes")}/export.csv?${params}`,
+                    fileName,
+                  );
+                }
+              : undefined,
+          },
+        }}
         sortingMode="server"
         sortModel={sortModel}
       />
