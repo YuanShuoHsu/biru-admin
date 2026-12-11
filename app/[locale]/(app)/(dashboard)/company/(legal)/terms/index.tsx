@@ -78,7 +78,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
         heading: "1. 名詞定義",
         paragraphs: ["為便於理解，本條款中使用下列名詞時，具有以下含義："],
         bullets: [
-          "「我們」：指 Biru Coffee 及其關係企業、受託服務供應商（在提供本服務所需範圍內）。",
+          "「我們」：指碧露咖啡有限公司（Biru Coffee）及其關係企業、受託服務供應商（在提供本服務所需範圍內）。",
           "「您」：指使用本服務的任何自然人或其合法代理人。",
           "「會員帳號」：指您註冊並用於登入、下單、管理資料之帳戶。",
           "「內容」：指本服務上的文字、圖片、標誌、介面、程式、資料及其他素材。",
@@ -115,15 +115,52 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "promotions",
-        heading: "5. 優惠、點數與活動",
+        heading: "5. 優惠與活動",
         paragraphs: [
-          "我們可能提供折扣碼、點數、贈品或其他促銷活動。各活動之適用範圍、期限、數量限制與使用條件，以活動頁面或結帳頁面說明為準。",
+          "我們可能提供折扣碼、優惠券、贈品或其他促銷活動。各活動之適用範圍、期限、數量限制與使用條件，以活動頁面或結帳頁面說明為準。",
           "除非另有明示，優惠不得兌換現金、不得轉讓或合併使用；若發現濫用或違規情形，我們得取消優惠資格或追回不當得利。",
         ],
       },
       {
+        id: "cat-treats",
+        heading: "6. 貓罐頭",
+        paragraphs: [
+          "貓罐頭是 Biru Coffee 的會員點數。登入會員下單並完成付款後，可取得結帳頁面顯示數量的貓罐頭；未登入時下的訂單不累積貓罐頭。",
+          "貓罐頭可用於兌換優惠券，兌換時先扣除最早到期的貓罐頭；兌換後扣除的貓罐頭無法退還。貓罐頭不得兌換現金，也不得轉讓給他人。",
+          "每批貓罐頭自取得之日起一年內有效，於取得日（以台灣時間計）次年同月同日的當天結束時到期；取得日為 2 月 29 日者，於次年 2 月 28 日結束時到期。到期未使用的貓罐頭自動失效。我們會在到期前 30 天內寄 email 提醒，未收到提醒不影響到期。",
+          "訂單取消或退款時，我們會收回該訂單給予的貓罐頭（部分退款依退款比例收回）；若這些貓罐頭已經使用，將從您現有或之後取得的貓罐頭中扣回。刪除帳號時，未使用的貓罐頭一併刪除。",
+        ],
+      },
+      {
+        id: "member-tiers",
+        heading: "7. 會員等級",
+        paragraphs: [
+          "會員等級依您最近 12 個月下單取得的貓罐頭（扣除因取消或退款收回的部分）評定；門市手動調整的貓罐頭不計入，兌換優惠券用掉的貓罐頭也不影響等級。各等級的門檻如下：",
+        ],
+        bullets: [
+          "奶貓：新會員的起始等級。",
+          "幼貓：40 個貓罐頭。",
+          "成貓：100 個貓罐頭。",
+          "貓星人：200 個貓罐頭。",
+          "累積達到更高等級的門檻時立即升級，新等級自升級當日起有效一年（到期日的算法與貓罐頭相同）。",
+          "等級到期時，若最近 12 個月的累積仍達目前等級的門檻，自動續期一年；達到更高等級的門檻則升級；未達門檻則降一級。",
+          "因取消或退款收回貓罐頭，使累積低於目前等級的門檻時，等級依收回後的累積重新評定。",
+          "等級專屬的權益（如有）以本服務當時公告的內容為準；會員等級不得轉讓。",
+        ],
+      },
+      {
+        id: "order-feedback",
+        heading: "8. 訂單回饋",
+        paragraphs: [
+          "訂單完成後，下單的人可以對該筆訂單留下評分（1 至 5 分）、留言（最多 1,000 字）與對各品項的喜好，並可在首次送出後 7 天內修改。",
+          "訂單回饋只提供給該訂單的門市與我們閱讀，不會公開顯示。門市可以回覆您的回饋，並可修改或刪除回覆；門市回覆時，我們會寄 email 到訂單上的信箱通知您。",
+          "您保有回饋內容的著作權，並同意無償授權我們與該門市在提供、維護與改善本服務及餐點的範圍內利用該內容，例如閱讀與回覆、彙整為品項喜好等內部營運報表；未經您同意，我們不會公開您的回饋。",
+          "請勿在回饋中張貼違法、侵害他人權利（包括著作權、名譽與隱私）、騷擾或與訂單無關的廣告內容；違反時，我們得依第 2 節限制您的帳號或本服務的使用。",
+        ],
+      },
+      {
         id: "acceptable-use",
-        heading: "6. 合理使用與禁止行為",
+        heading: "9. 合理使用與禁止行為",
         paragraphs: ["您同意不進行以下行為："],
         bullets: [
           "以任何方式干擾、破壞或過度負載本服務（例如：爬蟲、暴力嘗試登入、散佈惡意程式）。",
@@ -134,7 +171,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "ip",
-        heading: "7. 智慧財產權",
+        heading: "10. 智慧財產權",
         paragraphs: [
           "本服務與其內容之智慧財產權（包括但不限於著作權、商標、營業秘密）屬我們或授權人所有。",
           "我們授予您一個可撤回、不可轉讓、非專屬且僅供個人使用之有限授權，以使用本服務。除本條款明示允許外，您不得重製、改作、散布、公開傳輸或以其他方式利用本服務內容。",
@@ -142,14 +179,14 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "third-party",
-        heading: "8. 第三方服務與連結",
+        heading: "11. 第三方服務與連結",
         paragraphs: [
           "本服務可能包含第三方服務（如金流、分析、地圖）或外部連結。第三方服務之內容與作法由其自行負責，並受其條款與政策約束。",
         ],
       },
       {
         id: "disclaimer-liability",
-        heading: "9. 免責聲明與責任限制",
+        heading: "12. 免責聲明與責任限制",
         paragraphs: [
           "本服務依「現況」提供。我們不保證本服務不間斷、完全無誤或符合您特定需求。",
           "在法律允許的最大範圍內，對於任何間接、附帶、特殊、衍生或懲罰性損害（包括但不限於營業損失、資料遺失）我們不負責；對於直接損害之賠償責任，以相關交易中您已實際支付之金額為上限（除非法律另有強制規定）。",
@@ -157,7 +194,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "changes-termination",
-        heading: "10. 變更、終止與其他",
+        heading: "13. 變更、終止與其他",
         paragraphs: [
           "我們可能基於營運、法規或安全需要更新本條款並於本頁公告。若您於條款更新後持續使用本服務，即視為同意更新內容。",
           "若本條款任何部分被認定無效，不影響其餘部分之效力。",
@@ -165,7 +202,8 @@ const termsByLocale: Record<Locale, TermsContent> = {
         ],
       },
     ],
-    contact: "如對本條款有任何疑問，請透過客服信箱或門市與我們聯繫。",
+    contact:
+      "如對本條款有任何疑問，請寄信至 contact@birucoffee.com，或透過門市與我們聯繫。",
   },
   [LocaleEnum.ZhCN]: {
     title: "Biru Coffee 会员服务条款",
@@ -179,7 +217,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
         heading: "1. 名词定义",
         paragraphs: ["为便于理解，本条款中下列名词具有如下含义："],
         bullets: [
-          "“我们”：指 Biru Coffee 及其关联方、受托服务供应商（在提供本服务所需范围内）。",
+          "“我们”：指碧露咖啡有限公司（Biru Coffee）及其关联方、受托服务供应商（在提供本服务所需范围内）。",
           "“您”：指使用本服务的任何自然人或其合法代理人。",
           "“会员账号”：指您注册并用于登录、下单、管理信息的账户。",
           "“内容”：指本服务上的文字、图片、标识、界面、程序、数据及其他素材。",
@@ -216,15 +254,52 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "promotions",
-        heading: "5. 优惠、积分与活动",
+        heading: "5. 优惠与活动",
         paragraphs: [
-          "我们可能提供优惠码、积分、赠品或其他促销活动。适用范围、期限、数量限制与使用条件以活动页或结算页说明为准。",
+          "我们可能提供优惠码、优惠券、赠品或其他促销活动。适用范围、期限、数量限制与使用条件以活动页或结算页说明为准。",
           "除非另有明示，优惠不可兑换现金、不可转让或合并使用；如发现滥用或违规，我们可取消资格或追回不当得利。",
         ],
       },
       {
+        id: "cat-treats",
+        heading: "6. 猫罐头",
+        paragraphs: [
+          "猫罐头是 Biru Coffee 的会员积分。登录会员下单并完成支付后，可获得结算页显示数量的猫罐头；未登录时下的订单不累积猫罐头。",
+          "猫罐头可用于兑换优惠券，兑换时先扣除最早到期的猫罐头；兑换后扣除的猫罐头无法退还。猫罐头不可兑换现金，也不可转让给他人。",
+          "每批猫罐头自获得之日起一年内有效，于获得日（以台湾时间计）次年同月同日当天结束时到期；获得日为 2 月 29 日的，于次年 2 月 28 日结束时到期。到期未使用的猫罐头自动失效。我们会在到期前 30 天内发送邮件提醒，未收到提醒不影响到期。",
+          "订单取消或退款时，我们会收回该订单给予的猫罐头（部分退款按退款比例收回）；如这些猫罐头已经使用，将从您现有或之后获得的猫罐头中扣回。删除账号时，未使用的猫罐头一并删除。",
+        ],
+      },
+      {
+        id: "member-tiers",
+        heading: "7. 会员等级",
+        paragraphs: [
+          "会员等级根据您最近 12 个月下单获得的猫罐头（扣除因取消或退款收回的部分）评定；门店手动调整的猫罐头不计入，兑换优惠券用掉的猫罐头也不影响等级。各等级的门槛如下：",
+        ],
+        bullets: [
+          "奶猫：新会员的起始等级。",
+          "幼猫：40 个猫罐头。",
+          "成猫：100 个猫罐头。",
+          "猫星人：200 个猫罐头。",
+          "累积达到更高等级的门槛时立即升级，新等级自升级当日起有效一年（到期日的算法与猫罐头相同）。",
+          "等级到期时，如最近 12 个月的累积仍达到当前等级的门槛，自动续期一年；达到更高等级的门槛则升级；未达门槛则降一级。",
+          "因取消或退款收回猫罐头，使累积低于当前等级的门槛时，等级按收回后的累积重新评定。",
+          "等级专属权益（如有）以本服务当时公告的内容为准；会员等级不可转让。",
+        ],
+      },
+      {
+        id: "order-feedback",
+        heading: "8. 订单反馈",
+        paragraphs: [
+          "订单完成后，下单的人可以对该笔订单留下评分（1 至 5 分）、留言（最多 1,000 字）与对各品项的喜好，并可在首次提交后 7 天内修改。",
+          "订单反馈仅提供给该订单的门店与我们阅读，不会公开显示。门店可以回复您的反馈，并可修改或删除回复；门店回复时，我们会发送邮件到订单上的邮箱通知您。",
+          "您保留反馈内容的著作权，并同意无偿授权我们与该门店在提供、维护与改进本服务及餐点的范围内使用该内容，例如阅读与回复、汇总为品项喜好等内部运营报表；未经您同意，我们不会公开您的反馈。",
+          "请勿在反馈中发布违法、侵害他人权利（包括著作权、名誉与隐私）、骚扰或与订单无关的广告内容；如有违反，我们可依第 2 节限制您的账号或本服务的使用。",
+        ],
+      },
+      {
         id: "acceptable-use",
-        heading: "6. 合理使用与禁止行为",
+        heading: "9. 合理使用与禁止行为",
         paragraphs: ["您同意不进行以下行为："],
         bullets: [
           "以任何方式干扰、破坏或过度负载本服务（例如爬虫、暴力尝试登录、传播恶意程序）。",
@@ -235,7 +310,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "ip",
-        heading: "7. 知识产权",
+        heading: "10. 知识产权",
         paragraphs: [
           "本服务及其内容的知识产权（包括但不限于著作权、商标、商业秘密）归我们或授权方所有。",
           "我们授予您可撤回、不可转让、非独占且仅供个人使用的有限许可。除本条款明示允许外，您不得复制、改编、传播、公开传输或以其他方式利用本服务内容。",
@@ -243,14 +318,14 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "third-party",
-        heading: "8. 第三方服务与链接",
+        heading: "11. 第三方服务与链接",
         paragraphs: [
           "本服务可能包含第三方服务（如支付、分析、地图）或外部链接。第三方的内容与做法由其自行负责，并受其条款与政策约束。",
         ],
       },
       {
         id: "disclaimer-liability",
-        heading: "9. 免责声明与责任限制",
+        heading: "12. 免责声明与责任限制",
         paragraphs: [
           "本服务按“现状”提供。我们不保证服务不间断、完全无误或满足您的特定需求。",
           "在法律允许的最大范围内，我们不对任何间接、附带、特殊、衍生或惩罚性损失负责（包括但不限于营业损失、数据丢失）；对直接损失的赔偿责任以相关交易中您实际支付的金额为上限（法律另有强制规定的除外）。",
@@ -258,7 +333,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "changes-termination",
-        heading: "10. 变更、终止与其他",
+        heading: "13. 变更、终止与其他",
         paragraphs: [
           "我们可能因运营、法规或安全需要更新本条款并在本页公告。若您在更新后继续使用本服务，即视为同意更新内容。",
           "如本条款任何部分被认定无效，不影响其余部分效力。",
@@ -266,7 +341,8 @@ const termsByLocale: Record<Locale, TermsContent> = {
         ],
       },
     ],
-    contact: "如对本条款有任何疑问，请通过客服邮箱或门店与我们联系。",
+    contact:
+      "如对本条款有任何疑问，请发送邮件至 contact@birucoffee.com，或通过门店与我们联系。",
   },
   [LocaleEnum.En]: {
     title: "Biru Coffee Terms of Service",
@@ -280,7 +356,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
         heading: "1. Definitions",
         paragraphs: ["For clarity, the following terms have these meanings:"],
         bullets: [
-          "“Biru Coffee”, “we”, “us”, or “our” means Biru Coffee and its affiliates and service providers to the extent necessary to operate the Service.",
+          "“Biru Coffee”, “we”, “us”, or “our” means 碧露咖啡有限公司 (Biru Coffee) and its affiliates and service providers to the extent necessary to operate the Service.",
           "“you” means any user of the Service.",
           "“Account” means your registered membership account used to access and manage the Service.",
           "“Content” means text, images, logos, interfaces, software, data, and other materials on the Service.",
@@ -317,15 +393,52 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "promotions",
-        heading: "5. Promotions and rewards",
+        heading: "5. Promotions",
         paragraphs: [
-          "We may offer promo codes, rewards, freebies, or campaigns. Eligibility, limits, and conditions are described in the campaign details or at checkout.",
+          "We may offer promo codes, coupons, freebies, or campaigns. Eligibility, limits, and conditions are described in the campaign details or at checkout.",
           "Unless explicitly stated, promotions are not cash, not transferable, and may not be combined. We may revoke benefits in cases of abuse or violation.",
         ],
       },
       {
+        id: "cat-treats",
+        heading: "6. Cat Treats",
+        paragraphs: [
+          "Cat Treats are Biru Coffee’s member points. When you place an order while signed in as a member and complete payment, you earn the number of Cat Treats shown at checkout. Orders placed without signing in do not earn Cat Treats.",
+          "You can redeem Cat Treats for coupons; the Cat Treats that expire soonest are used first, and Cat Treats spent on a redemption cannot be returned. Cat Treats cannot be exchanged for cash or transferred to anyone else.",
+          "Each batch of Cat Treats is valid for one year: it expires at the end of the same month and day of the following year as the day it was earned (Taiwan time), or at the end of February 28 if it was earned on February 29. Cat Treats not used by then expire automatically. We email you a reminder within 30 days before they expire; not receiving a reminder does not change the expiry date.",
+          "If an order is cancelled or refunded, we take back the Cat Treats it earned (in proportion to the amount for a partial refund). If you have already used them, the same number is deducted from your current or future Cat Treats. When you delete your Account, any unused Cat Treats are deleted with it.",
+        ],
+      },
+      {
+        id: "member-tiers",
+        heading: "7. Member tiers",
+        paragraphs: [
+          "Your member tier is based on the Cat Treats you earned from orders in the last 12 months (minus any taken back after a cancellation or refund). Manual adjustments by a store do not count, and Cat Treats spent on coupons do not affect your tier. The thresholds are:",
+        ],
+        bullets: [
+          "Kitten: the starting tier for new members.",
+          "Young Cat: 40 Cat Treats.",
+          "Grown Cat: 100 Cat Treats.",
+          "Cat Alien: 200 Cat Treats.",
+          "You move up as soon as you reach a higher tier’s threshold, and the new tier lasts one year from that day (its expiry date is calculated the same way as for Cat Treats).",
+          "When your tier expires, it renews for another year if your last 12 months still meet its threshold, moves up if they meet a higher threshold, and otherwise moves down one tier.",
+          "If Cat Treats taken back after a cancellation or refund bring you below your tier’s threshold, your tier is reassessed based on the remaining total.",
+          "Tier-specific benefits, if any, are as announced in the Service at the time. Member tiers cannot be transferred.",
+        ],
+      },
+      {
+        id: "order-feedback",
+        heading: "8. Order feedback",
+        paragraphs: [
+          "After an order is completed, the person who placed it can leave a rating (1 to 5), a comment (up to 1,000 characters), and whether they liked each item, and can edit it within 7 days of first submitting it.",
+          "Order feedback is only available to the store that handled the order and to us; it is not shown publicly. The store can reply to your feedback and edit or delete its reply. When the store replies, we email you at the address on the order.",
+          "You keep the copyright in your feedback and grant us and the store a free license to use it to provide, maintain, and improve the Service and our food and drinks, such as reading and replying to it and including it in internal reports like item preferences. We will not make your feedback public without your consent.",
+          "Do not post feedback that is unlawful, infringes the rights of others (including copyright, reputation, and privacy), harasses anyone, or advertises anything unrelated to the order. If you do, we may restrict your Account or your use of the Service as described in section 2.",
+        ],
+      },
+      {
         id: "acceptable-use",
-        heading: "6. Acceptable use",
+        heading: "9. Acceptable use",
         paragraphs: ["You agree not to:"],
         bullets: [
           "Interfere with or disrupt the Service (e.g., scraping, brute-force login attempts, or malware).",
@@ -336,7 +449,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "ip",
-        heading: "7. Intellectual property",
+        heading: "10. Intellectual property",
         paragraphs: [
           "The Service and Content are owned by us or our licensors and are protected by intellectual property laws.",
           "We grant you a limited, revocable, non-exclusive, non-transferable license to use the Service for personal use only. Except as expressly permitted, you may not copy, modify, distribute, or otherwise exploit the Content.",
@@ -344,14 +457,14 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "third-party",
-        heading: "8. Third-party services",
+        heading: "11. Third-party services",
         paragraphs: [
           "The Service may rely on third-party services (such as payments, analytics, or maps) or include external links. Those third parties are responsible for their own services and policies.",
         ],
       },
       {
         id: "disclaimer-liability",
-        heading: "9. Disclaimers and limitation of liability",
+        heading: "12. Disclaimers and limitation of liability",
         paragraphs: [
           "The Service is provided “as is”. We do not guarantee uninterrupted or error-free operation or fitness for a particular purpose.",
           "To the maximum extent permitted by law, we are not liable for indirect, incidental, special, consequential, or punitive damages (including loss of profits or data). Our liability for direct damages is limited to the amount you actually paid for the relevant transaction, unless mandatory law provides otherwise.",
@@ -359,7 +472,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "changes-termination",
-        heading: "10. Changes, termination, and misc.",
+        heading: "13. Changes, termination, and misc.",
         paragraphs: [
           "We may update these Terms for operational, legal, or security reasons and post updates on this page. Continued use after updates means you accept the updated Terms.",
           "If any part of these Terms is held invalid, the remainder remains in effect.",
@@ -368,7 +481,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
     ],
     contact:
-      "If you have questions about these Terms, please contact us via our customer support email or at our stores.",
+      "If you have questions about these Terms, please email contact@birucoffee.com or contact us at our stores.",
   },
   [LocaleEnum.Ja]: {
     title: "Biru Coffee 利用規約",
@@ -382,7 +495,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
         heading: "1. 用語の定義",
         paragraphs: ["本規約における主な用語は次のとおりです。"],
         bullets: [
-          "「当社」：Biru Coffee および本サービス運営に必要な範囲での関係会社・委託先を指します。",
+          "「当社」：碧露咖啡有限公司（Biru Coffee）および本サービス運営に必要な範囲での関係会社・委託先を指します。",
           "「お客様」：本サービスを利用する方を指します。",
           "「アカウント」：ログインや注文、情報管理に使用する会員アカウントを指します。",
           "「コンテンツ」：本サービス上の文章、画像、ロゴ、UI、ソフトウェア、データ等を指します。",
@@ -421,13 +534,50 @@ const termsByLocale: Record<Locale, TermsContent> = {
         id: "promotions",
         heading: "5. クーポン・特典・キャンペーン",
         paragraphs: [
-          "クーポン、ポイント、景品等のキャンペーンを実施する場合があります。条件、期限、上限等は各案内または決済画面に従います。",
+          "クーポン、景品等のキャンペーンを実施する場合があります。条件、期限、上限等は各案内または決済画面に従います。",
           "特段の記載がない限り、特典は現金化・譲渡不可で、併用できない場合があります。不正利用が疑われる場合、当社は特典の取消し等を行えます。",
         ],
       },
       {
+        id: "cat-treats",
+        heading: "6. ねこ缶",
+        paragraphs: [
+          "ねこ缶は Biru Coffee の会員ポイントです。会員としてログインして注文し、お支払いが完了すると、決済画面に表示された数のねこ缶を獲得できます。ログインせずに行った注文ではねこ缶は貯まりません。",
+          "ねこ缶はクーポンと交換でき、交換時は有効期限の早いものから使われます。交換に使ったねこ缶は返還できません。ねこ缶は現金と交換できず、他の方に譲渡することもできません。",
+          "ねこ缶は獲得ごとに有効期間 1 年で、獲得日（台湾時間）の翌年の同じ月日の終わりに失効します。2 月 29 日に獲得したものは翌年 2 月 28 日の終わりに失効します。期限までに使わなかったねこ缶は自動的に失効します。失効の 30 日前以内にメールでお知らせしますが、お知らせが届かなくても有効期限は変わりません。",
+          "注文がキャンセルまたは返金された場合、その注文で付与したねこ缶を回収します（一部返金の場合は返金の割合に応じて回収します）。すでに使用済みの場合は、お持ちのねこ缶または今後獲得するねこ缶から差し引きます。アカウントを削除すると、未使用のねこ缶も削除されます。",
+        ],
+      },
+      {
+        id: "member-tiers",
+        heading: "7. 会員ランク",
+        paragraphs: [
+          "会員ランクは、直近 12 か月に注文で獲得したねこ缶（キャンセルまたは返金で回収された分を除く）で決まります。店舗による手動調整分は含まれず、クーポンとの交換に使ったねこ缶もランクに影響しません。各ランクの基準は次のとおりです。",
+        ],
+        bullets: [
+          "子猫：新規会員の最初のランク。",
+          "若猫：ねこ缶 40 個。",
+          "成猫：ねこ缶 100 個。",
+          "ネコ星人：ねこ缶 200 個。",
+          "上位ランクの基準に達した時点でランクアップし、新しいランクはその日から 1 年間有効です（有効期限の計算方法はねこ缶と同じです）。",
+          "ランクの有効期限が来たとき、直近 12 か月の獲得数が現在のランクの基準を満たしていれば 1 年間更新され、上位ランクの基準を満たしていればランクアップし、満たしていなければ 1 ランク下がります。",
+          "キャンセルまたは返金によるねこ缶の回収で現在のランクの基準を下回った場合は、回収後の獲得数でランクを判定し直します。",
+          "ランクごとの特典（ある場合）は、その時点で本サービスにて案内する内容に従います。会員ランクは譲渡できません。",
+        ],
+      },
+      {
+        id: "order-feedback",
+        heading: "8. 注文へのコメント",
+        paragraphs: [
+          "注文が完了すると、注文した方はその注文に評価（1〜5）、コメント（1,000 文字まで）、各商品の好みを残すことができ、最初の送信から 7 日以内であれば修正できます。",
+          "注文へのコメントは、その注文を受けた店舗と当社だけが閲覧でき、公開されません。店舗はコメントに返信し、返信を修正・削除できます。店舗が返信すると、注文に登録されたメールアドレスにお知らせを送ります。",
+          "コメントの著作権はお客様に留保されます。お客様は、当社および当該店舗が、本サービスおよび商品の提供・維持・改善の範囲内（閲覧と返信、商品の好みなどの社内向け運営レポートへの集計等）で、無償でこれを利用することを許諾するものとします。お客様の同意なくコメントを公開することはありません。",
+          "違法な内容、他者の権利（著作権、名誉、プライバシーを含みます）を侵害する内容、嫌がらせ、注文と無関係な広告をコメントに投稿しないでください。違反があった場合、当社は第 2 条に基づきアカウントまたは本サービスの利用を制限することがあります。",
+        ],
+      },
+      {
         id: "acceptable-use",
-        heading: "6. 禁止事項",
+        heading: "9. 禁止事項",
         paragraphs: ["お客様は以下の行為をしないものとします。"],
         bullets: [
           "スクレイピングや不正アクセス等により本サービスを妨害・過負荷にする行為。",
@@ -438,7 +588,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "ip",
-        heading: "7. 知的財産権",
+        heading: "10. 知的財産権",
         paragraphs: [
           "本サービスおよびコンテンツに関する知的財産権は当社またはライセンサーに帰属します。",
           "当社は、個人利用に限り、撤回可能・非独占・譲渡不可の限定的利用許諾を付与します。明示的に許可されない限り、複製、改変、配布等はできません。",
@@ -446,14 +596,14 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "third-party",
-        heading: "8. 第三者サービス",
+        heading: "11. 第三者サービス",
         paragraphs: [
           "本サービスは第三者サービス（決済、分析、地図等）を利用する場合があります。第三者のサービス内容は各社の規約・方針に従います。",
         ],
       },
       {
         id: "disclaimer-liability",
-        heading: "9. 免責および責任制限",
+        heading: "12. 免責および責任制限",
         paragraphs: [
           "本サービスは現状有姿で提供されます。当社は中断や不具合がないこと等を保証しません。",
           "法令で許される最大限の範囲で、間接損害・特別損害等について当社は責任を負いません。当社の直接損害に対する責任は、当該取引でお客様が実際に支払った金額を上限とします（強行法規がある場合を除きます）。",
@@ -461,7 +611,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "changes-termination",
-        heading: "10. 改定・終了・その他",
+        heading: "13. 改定・終了・その他",
         paragraphs: [
           "当社は運営上・法令上・安全上の必要に応じて本規約を変更し、本ページに掲載します。変更後の利用継続により、変更に同意したものとみなされます。",
           "本規約の一部が無効となっても、残りは有効に存続します。",
@@ -470,7 +620,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
     ],
     contact:
-      "本規約に関するお問い合わせは、サポート窓口または店舗までご連絡ください。",
+      "本規約に関するお問い合わせは、contact@birucoffee.com までメールでお送りいただくか、店舗までご連絡ください。",
   },
   [LocaleEnum.Ko]: {
     title: "Biru Coffee 서비스 이용약관",
@@ -484,7 +634,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
         heading: "1. 용어 정의",
         paragraphs: ["본 약관에서 사용되는 주요 용어는 다음과 같습니다."],
         bullets: [
-          "“당사” 또는 “Biru Coffee”: 본 서비스를 운영하는 Biru Coffee 및 필요한 범위의 관계사/위탁사를 의미합니다.",
+          "“당사” 또는 “Biru Coffee”: 본 서비스를 운영하는 碧露咖啡有限公司(Biru Coffee) 및 필요한 범위의 관계사/위탁사를 의미합니다.",
           "“이용자”: 본 서비스를 이용하는 자를 의미합니다.",
           "“계정”: 로그인, 주문, 정보 관리를 위해 등록한 회원 계정을 의미합니다.",
           "“콘텐츠”: 본 서비스의 텍스트, 이미지, 로고, UI, 소프트웨어, 데이터 등을 의미합니다.",
@@ -523,13 +673,50 @@ const termsByLocale: Record<Locale, TermsContent> = {
         id: "promotions",
         heading: "5. 프로모션 및 혜택",
         paragraphs: [
-          "당사는 쿠폰, 리워드, 증정품 등 프로모션을 제공할 수 있습니다. 적용 조건, 기간, 한도 등은 안내 또는 결제 화면을 따릅니다.",
+          "당사는 쿠폰, 증정품 등 프로모션을 제공할 수 있습니다. 적용 조건, 기간, 한도 등은 안내 또는 결제 화면을 따릅니다.",
           "별도 명시가 없는 한 현금화·양도 불가이며, 중복 사용이 제한될 수 있습니다. 오남용 또는 위반이 확인되면 혜택을 취소할 수 있습니다.",
         ],
       },
       {
+        id: "cat-treats",
+        heading: "6. 고양이 캔",
+        paragraphs: [
+          "고양이 캔은 Biru Coffee의 회원 포인트입니다. 회원으로 로그인하여 주문하고 결제를 완료하면 결제 화면에 표시된 수만큼 고양이 캔이 적립됩니다. 로그인하지 않고 한 주문에는 고양이 캔이 적립되지 않습니다.",
+          "고양이 캔은 쿠폰으로 교환할 수 있으며, 교환 시 소멸일이 가장 빠른 고양이 캔부터 차감됩니다. 교환에 사용한 고양이 캔은 돌려받을 수 없습니다. 고양이 캔은 현금으로 바꾸거나 다른 사람에게 양도할 수 없습니다.",
+          "고양이 캔은 적립분마다 1년간 유효하며, 적립일(대만 시간) 다음 해의 같은 월·일이 끝날 때 소멸합니다. 2월 29일에 적립한 경우 다음 해 2월 28일이 끝날 때 소멸합니다. 기한까지 사용하지 않은 고양이 캔은 자동으로 소멸합니다. 소멸 전 30일 이내에 이메일로 안내해 드리며, 안내를 받지 못해도 소멸일은 바뀌지 않습니다.",
+          "주문이 취소되거나 환불되면 해당 주문으로 적립된 고양이 캔을 회수합니다(부분 환불은 환불 비율에 따라 회수). 이미 사용한 경우에는 보유 중이거나 이후 적립되는 고양이 캔에서 차감합니다. 계정을 삭제하면 사용하지 않은 고양이 캔도 함께 삭제됩니다.",
+        ],
+      },
+      {
+        id: "member-tiers",
+        heading: "7. 회원 등급",
+        paragraphs: [
+          "회원 등급은 최근 12개월간 주문으로 적립한 고양이 캔(취소나 환불로 회수된 부분 제외)으로 정해집니다. 매장의 수동 조정분은 포함되지 않으며, 쿠폰 교환에 사용한 고양이 캔도 등급에 영향을 주지 않습니다. 등급별 기준은 다음과 같습니다.",
+        ],
+        bullets: [
+          "아기 고양이: 신규 회원의 시작 등급.",
+          "어린 고양이: 고양이 캔 40개.",
+          "어른 고양이: 고양이 캔 100개.",
+          "냥별인: 고양이 캔 200개.",
+          "상위 등급 기준에 도달하면 즉시 등급이 올라가며, 새 등급은 그날부터 1년간 유효합니다(만료일 계산 방식은 고양이 캔과 같습니다).",
+          "등급이 만료될 때 최근 12개월 적립이 현재 등급 기준을 충족하면 1년 연장되고, 상위 등급 기준을 충족하면 등급이 올라가며, 충족하지 못하면 한 등급 내려갑니다.",
+          "취소나 환불로 고양이 캔이 회수되어 현재 등급 기준에 미달하게 되면 회수 후 적립량으로 등급을 다시 정합니다.",
+          "등급별 혜택(있는 경우)은 당시 본 서비스에서 안내하는 내용을 따릅니다. 회원 등급은 양도할 수 없습니다.",
+        ],
+      },
+      {
+        id: "order-feedback",
+        heading: "8. 주문 의견",
+        paragraphs: [
+          "주문이 완료되면 주문한 사람은 해당 주문에 평점(1~5), 댓글(최대 1,000자), 품목별 선호를 남길 수 있으며, 처음 제출한 후 7일 이내에 수정할 수 있습니다.",
+          "주문 의견은 해당 주문을 처리한 매장과 당사만 볼 수 있으며 공개되지 않습니다. 매장은 의견에 답글을 달고 답글을 수정하거나 삭제할 수 있으며, 매장이 답글을 달면 주문에 기재된 이메일로 알려 드립니다.",
+          "의견 내용의 저작권은 이용자에게 있으며, 이용자는 당사와 해당 매장이 본 서비스와 메뉴의 제공·유지·개선 범위에서(예: 확인 및 답글, 품목 선호 등 내부 운영 보고서로의 집계) 이를 무상으로 이용하도록 허락합니다. 이용자의 동의 없이 의견을 공개하지 않습니다.",
+          "불법적인 내용, 타인의 권리(저작권, 명예, 사생활 포함)를 침해하는 내용, 괴롭힘, 주문과 무관한 광고를 의견에 게시하지 마세요. 위반 시 당사는 제2조에 따라 계정 또는 본 서비스 이용을 제한할 수 있습니다.",
+        ],
+      },
+      {
         id: "acceptable-use",
-        heading: "6. 금지행위",
+        heading: "9. 금지행위",
         paragraphs: ["이용자는 다음 행위를 하지 않습니다."],
         bullets: [
           "스크래핑, 무차별 로그인 시도, 악성코드 배포 등으로 본 서비스를 방해하거나 과부하를 유발하는 행위.",
@@ -540,7 +727,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "ip",
-        heading: "7. 지식재산권",
+        heading: "10. 지식재산권",
         paragraphs: [
           "본 서비스와 콘텐츠에 대한 지식재산권은 당사 또는 라이선서에게 귀속됩니다.",
           "당사는 개인 이용 목적에 한해 철회 가능, 비독점, 양도 불가한 제한적 이용권을 부여합니다. 명시적으로 허용되지 않는 한 복제·수정·배포 등은 금지됩니다.",
@@ -548,14 +735,14 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "third-party",
-        heading: "8. 제3자 서비스",
+        heading: "11. 제3자 서비스",
         paragraphs: [
           "본 서비스는 결제, 분석, 지도 등 제3자 서비스를 사용할 수 있습니다. 제3자 서비스는 각 사의 약관과 정책이 적용됩니다.",
         ],
       },
       {
         id: "disclaimer-liability",
-        heading: "9. 면책 및 책임 제한",
+        heading: "12. 면책 및 책임 제한",
         paragraphs: [
           "본 서비스는 “있는 그대로” 제공되며, 중단 없음 또는 무오류를 보장하지 않습니다.",
           "법령이 허용하는 최대 범위에서 당사는 간접·부수·특별·결과적·징벌적 손해에 대해 책임을 지지 않습니다. 직접 손해에 대한 책임은 관련 거래에서 이용자가 실제로 지불한 금액을 한도로 합니다(강행규정이 있는 경우 제외).",
@@ -563,7 +750,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "changes-termination",
-        heading: "10. 변경·종료 및 기타",
+        heading: "13. 변경·종료 및 기타",
         paragraphs: [
           "당사는 운영, 법령, 보안상 필요에 따라 본 약관을 변경하고 본 페이지에 게시할 수 있습니다. 변경 후 계속 이용 시 변경에 동의한 것으로 봅니다.",
           "약관의 일부가 무효가 되더라도 나머지 조항은 유효합니다.",
@@ -572,7 +759,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
     ],
     contact:
-      "본 약관에 관한 문의는 고객지원 이메일 또는 매장을 통해 연락해 주세요.",
+      "본 약관에 관한 문의는 contact@birucoffee.com으로 이메일을 보내 주시거나 매장을 통해 연락해 주세요.",
   },
 };
 
