@@ -5,6 +5,7 @@
 import { useTranslations } from "next-intl";
 import { useSnackbar } from "notistack";
 import { Suspense } from "react";
+import { useSWRConfig } from "swr";
 
 import AccountMenu from "./AccountMenu";
 import LanguageMenu from "./LanguageMenu";
@@ -97,6 +98,7 @@ const HideAppBar = () => {
   });
 
   const { enqueueSnackbar } = useSnackbar();
+  const { mutate } = useSWRConfig();
 
   const toggleDrawer = useToggleDrawer();
 
@@ -127,6 +129,7 @@ const HideAppBar = () => {
             onSuccess: async () => {
               const { data } = await authClient.getSession();
               setSession(data);
+              await mutate(() => true);
 
               enqueueSnackbar(tAdmins("actions.stopImpersonating.success"), {
                 variant: "success",

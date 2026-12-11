@@ -408,6 +408,7 @@ const Admins = ({
               onSuccess: async () => {
                 const { data } = await authClient.getSession();
                 setSession(data);
+                await mutate(() => true);
 
                 enqueueSnackbar(
                   tAdmins("actions.impersonateUser.success", {
