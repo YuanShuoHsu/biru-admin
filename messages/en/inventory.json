@@ -293,7 +293,7 @@
       "label": "Actions",
       "submit": {
         "confirm": "Send this purchase order? If the supplier has an email address, the purchase order is emailed to them; otherwise it is only marked as ordered.",
-        "success": "Purchase order sent",
+        "success": "Order placed",
         "title": "Send purchase order"
       },
       "viewItems": {
@@ -328,6 +328,7 @@
     "note": {
       "label": "Notes"
     },
+    "pdfFileName": "Purchase order",
     "status": {
       "label": "Status",
       "options": {

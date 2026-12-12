@@ -293,7 +293,7 @@
       "label": "操作",
       "submit": {
         "confirm": "确定要发送这张采购单吗？供应商有 Email 时会寄出采购单，否则只标记为已下单。",
-        "success": "已发送采购单",
+        "success": "已下单",
         "title": "发送采购单"
       },
       "viewItems": {
@@ -328,6 +328,7 @@
     "note": {
       "label": "备注"
     },
+    "pdfFileName": "采购单",
     "status": {
       "label": "状态",
       "options": {

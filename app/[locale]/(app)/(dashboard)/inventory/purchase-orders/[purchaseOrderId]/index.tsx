@@ -119,6 +119,8 @@ const PurchaseOrderDetail = ({
           void mutate(updated, { revalidate: false });
         } catch (error) {
           enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+
+          void mutate();
         }
       },
       open: true,
@@ -140,7 +142,7 @@ const PurchaseOrderDetail = ({
             variant: "success",
           });
 
-          router.push(
+          router.replace(
             getHref("/inventory/purchase-orders", {
               ...DEFAULT_PAGINATION_QUERY,
               organization: organizationSlug,
@@ -169,7 +171,7 @@ const PurchaseOrderDetail = ({
         url,
         `${getExportFileName(
           purchaseOrder.supplierName,
-          tInventory("purchaseOrders.label"),
+          tInventory("purchaseOrders.pdfFileName"),
           toExportDate(purchaseOrder.submittedAt ?? purchaseOrder.createdAt),
         )}.pdf`,
       );
@@ -225,7 +227,7 @@ const PurchaseOrderDetail = ({
     {
       key: "createdByName",
       label: tInventory("purchaseOrders.createdByName.label"),
-      value: purchaseOrder.createdByName ?? tCommon("deletedAccount"),
+      value: purchaseOrder.createdByName || <EmptyCell />,
     },
     {
       key: "createdByEmail",
