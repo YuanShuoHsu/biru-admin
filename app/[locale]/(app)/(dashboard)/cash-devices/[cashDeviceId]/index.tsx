@@ -278,9 +278,12 @@ const CashDeviceEvents = ({
         field: "createdByName",
         filterable: false,
         headerName: tCashDevices("events.createdByName"),
+        renderCell: renderEmptyableCell,
         sortable: false,
-        valueGetter: (value: string | null) =>
-          value ?? tCommon("deletedAccount"),
+        valueGetter: (value: string | null, { type }: CashDeviceEvent) =>
+          type === "refill" || type === "collection"
+            ? (value ?? tCommon("deletedAccount"))
+            : null,
       },
       {
         field: "createdByEmail",
