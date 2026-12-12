@@ -52,6 +52,25 @@
     "unknownFeeOrders": "ECPay 주문 {count, number}건에 수수료 데이터가 없어 결제 수수료에서 제외했습니다.",
     "unpricedItems": "{count, number}개 품목은 레시피가 없거나 가격이 없는 재료가 있어 매출원가와 변동비율에서 제외했습니다."
   },
+  "customers": {
+    "name": "이름",
+    "email": "이메일",
+    "spending": "이용 금액",
+    "spendingRank": "이용 금액 순위",
+    "visits": "방문 일수",
+    "visitsRank": "방문 일수 순위",
+    "month": "월",
+    "period": {
+      "label": "기간",
+      "month": "월별",
+      "all": "누적"
+    },
+    "scope": {
+      "label": "범위",
+      "brand": "브랜드 전체",
+      "store": "이 매장"
+    }
+  },
   "export": "CSV 내보내기",
   "groupBy": {
     "category": "카테고리",
@@ -218,6 +237,7 @@
   "since": "시작일",
   "tabs": {
     "breakEven": "손익분기",
+    "customers": "고객 순위",
     "inventory": "재고",
     "invoices": "영수증",
     "menuEngineering": "품목별 수익성",

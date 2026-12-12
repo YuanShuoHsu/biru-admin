@@ -52,6 +52,25 @@
     "unknownFeeOrders": "有 {count, number} 笔绿界订单没有手续费数据，未计入支付手续费。",
     "unpricedItems": "有 {count, number} 个品项没有配方或配方有未定价的食材，未计入销货成本与变动成本率。"
   },
+  "customers": {
+    "name": "姓名",
+    "email": "电子邮件",
+    "spending": "消费金额",
+    "spendingRank": "消费金额名次",
+    "visits": "来店天数",
+    "visitsRank": "来店天数名次",
+    "month": "月份",
+    "period": {
+      "label": "期间",
+      "month": "按月",
+      "all": "历来"
+    },
+    "scope": {
+      "label": "范围",
+      "brand": "全品牌",
+      "store": "本门店"
+    }
+  },
   "export": "导出 CSV",
   "groupBy": {
     "category": "分类",
@@ -218,6 +237,7 @@
   "since": "开始日期",
   "tabs": {
     "breakEven": "盈亏平衡",
+    "customers": "顾客排行",
     "inventory": "库存",
     "invoices": "发票",
     "menuEngineering": "品项获利",

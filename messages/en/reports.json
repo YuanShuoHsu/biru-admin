@@ -52,6 +52,25 @@
     "unknownFeeOrders": "{count, plural, one {# ECPay order has} other {# ECPay orders have}} no fee data and {count, plural, one {is} other {are}} left out of payment fees.",
     "unpricedItems": "{count, plural, one {# item has} other {# items have}} no recipe or an unpriced ingredient and {count, plural, one {is} other {are}} left out of the cost of goods and the variable cost rate."
   },
+  "customers": {
+    "name": "Name",
+    "email": "Email",
+    "spending": "Spending",
+    "spendingRank": "Spending rank",
+    "visits": "Visit days",
+    "visitsRank": "Visit days rank",
+    "month": "Month",
+    "period": {
+      "label": "Period",
+      "month": "By month",
+      "all": "All time"
+    },
+    "scope": {
+      "label": "Scope",
+      "brand": "Whole brand",
+      "store": "This store"
+    }
+  },
   "export": "Export CSV",
   "groupBy": {
     "category": "Category",
@@ -218,6 +237,7 @@
   "since": "Start date",
   "tabs": {
     "breakEven": "Break-even",
+    "customers": "Customer ranking",
     "inventory": "Inventory",
     "invoices": "Invoices",
     "menuEngineering": "Item profitability",

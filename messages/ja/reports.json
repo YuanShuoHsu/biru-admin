@@ -52,6 +52,25 @@
     "unknownFeeOrders": "ECPay の注文 {count, number} 件に手数料データがなく、決済手数料に含めていません。",
     "unpricedItems": "{count, number} 品目はレシピがないか未設定価格の食材があるため、売上原価と変動費率に含めていません。"
   },
+  "customers": {
+    "name": "氏名",
+    "email": "メール",
+    "spending": "ご利用金額",
+    "spendingRank": "ご利用金額の順位",
+    "visits": "来店日数",
+    "visitsRank": "来店日数の順位",
+    "month": "月",
+    "period": {
+      "label": "期間",
+      "month": "月別",
+      "all": "累計"
+    },
+    "scope": {
+      "label": "範囲",
+      "brand": "ブランド全体",
+      "store": "この店舗"
+    }
+  },
   "export": "CSV をエクスポート",
   "groupBy": {
     "category": "カテゴリ",
@@ -218,6 +237,7 @@
   "since": "開始日",
   "tabs": {
     "breakEven": "損益分岐",
+    "customers": "顧客ランキング",
     "inventory": "在庫",
     "invoices": "インボイス",
     "menuEngineering": "品目別収益",
