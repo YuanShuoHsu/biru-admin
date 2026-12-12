@@ -132,6 +132,8 @@
     "current": "Current",
     "expired": "Expired",
     "expiresAt": "Expires",
+    "impersonatorName": "Impersonated by",
+    "impersonatorEmail": "Impersonator email",
     "ipAddress": {
       "label": "IP address",
       "placeholder": "Please enter your IP address"

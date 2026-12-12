@@ -132,6 +132,8 @@
     "current": "現在",
     "expired": "期限切れ",
     "expiresAt": "有効期限",
+    "impersonatorName": "なりすまし実行者",
+    "impersonatorEmail": "なりすまし実行者のメールアドレス",
     "ipAddress": {
       "label": "IPアドレス",
       "placeholder": "あなたのIPアドレスを入力してください"

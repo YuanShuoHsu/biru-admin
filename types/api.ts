@@ -9079,6 +9079,9 @@ export interface components {
       createdAt: string;
       /** Format: date-time */
       expiresAt: string;
+      /** @description 平台管理員模擬登入建立的 session 才有；模擬者帳號被刪除後為 null */
+      impersonatorName?: string | null;
+      impersonatorEmail?: string | null;
     };
     UserSessionListResponseDto: {
       data: components["schemas"]["UserSessionResponseDto"][];
