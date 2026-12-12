@@ -137,7 +137,7 @@
       "description": "The Kitchen screen is split by station: menu sections and items assigned to a station show only on that station, and unassigned ones show on every station. Once there are two or more stations, assign them in the menu's section or item settings.",
       "empty": "No kitchen stations yet",
       "label": "Kitchen stations",
-      "linkedToPrinter": "Named after its order ticket printer: rename or remove it from the printer below",
+      "linkedToPrinter": "Linked to an order ticket printer: rename or remove it from the printer below",
       "name": {
         "label": "Name",
         "placeholder": "e.g. Bar"
