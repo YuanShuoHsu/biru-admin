@@ -21,8 +21,9 @@ import { Alert, Grid, MenuItem, TextField } from "@mui/material";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
+import { staffWaitlistTicketDtoLangValues } from "@/types/api";
 import type {
-  CreateWaitlistTicketDto,
+  StaffWaitlistTicketDto,
   WaitlistTicketListItem,
   WaitlistTicketResponse,
 } from "@/types/waitlist";
@@ -64,7 +65,7 @@ const WaitlistTicketDialog = ({
 
   const {
     control,
-    formState: { errors, isSubmitted },
+    formState: { dirtyFields, errors, isSubmitted },
     handleSubmit,
     register,
     setValue,
@@ -72,6 +73,7 @@ const WaitlistTicketDialog = ({
     defaultValues: {
       countryCode: phoneDefaults.countryCode || "",
       email: ticket?.email || "",
+      lang: ticket?.lang ?? locale,
       name: ticket?.name || "",
       partySize: ticket ? String(ticket.partySize) : "",
       telephone: phoneDefaults.telephone,
@@ -79,9 +81,9 @@ const WaitlistTicketDialog = ({
     resolver: zodResolver(waitlistTicketFormSchema),
   });
 
-  const [countryCode, partySize, telephone] = useWatch({
+  const [countryCode, lang, partySize, telephone] = useWatch({
     control,
-    name: ["countryCode", "partySize", "telephone"],
+    name: ["countryCode", "lang", "partySize", "telephone"],
   });
 
   const { mask, placeholder } = getPhoneFormatting(countryCode);
@@ -89,6 +91,7 @@ const WaitlistTicketDialog = ({
   const onSubmitHandler = async ({
     countryCode,
     email,
+    lang,
     name,
     partySize,
     telephone,
@@ -103,13 +106,16 @@ const WaitlistTicketDialog = ({
         {
           body: JSON.stringify({
             email: email || undefined,
+            ...((!ticket || dirtyFields.email || dirtyFields.lang) && {
+              lang,
+            }),
             name,
             partySize: Number(partySize),
             phoneNumber: parsePhoneNumberWithError(
               telephone,
               countryCode as CountryCode,
             ).number,
-          } satisfies CreateWaitlistTicketDto),
+          } satisfies StaffWaitlistTicketDto),
           headers: {
             "Content-Type": "application/json",
             "Idempotency-Key": idempotencyKey,
@@ -239,6 +245,22 @@ const WaitlistTicketDialog = ({
         type="email"
         {...register("email")}
       />
+      <TextField
+        {...register("lang")}
+        error={!!errors.lang}
+        fullWidth
+        helperText={errors.lang?.message ?? tWaitlist("add.lang.helperText")}
+        label={tWaitlist("add.lang.label")}
+        required
+        select
+        value={lang}
+      >
+        {staffWaitlistTicketDtoLangValues.map((value) => (
+          <MenuItem key={value} value={value}>
+            {tCommon(`locales.${value}`)}
+          </MenuItem>
+        ))}
+      </TextField>
     </FormBox>
   );
 };

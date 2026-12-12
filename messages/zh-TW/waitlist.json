@@ -24,6 +24,10 @@
   },
   "add": {
     "label": "新增候位",
+    "lang": {
+      "helperText": "候位通知信的語言；email 是已驗證會員時，改用會員帳號的語言",
+      "label": "通知語言"
+    },
     "partySize": {
       "label": "用餐人數",
       "placeholder": "請選擇您的用餐人數",

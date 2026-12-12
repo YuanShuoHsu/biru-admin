@@ -24,6 +24,10 @@
   },
   "add": {
     "label": "新增排队",
+    "lang": {
+      "helperText": "排队通知邮件的语言；email 是已验证会员时，改用会员账号的语言",
+      "label": "通知语言"
+    },
     "partySize": {
       "label": "用餐人数",
       "placeholder": "请选择您的用餐人数",
