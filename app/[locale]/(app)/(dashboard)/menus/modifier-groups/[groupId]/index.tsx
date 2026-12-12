@@ -11,7 +11,7 @@ import UpdateModifierDialog from "./UpdateModifierDialog";
 
 import AuditLogButton from "@/components/AuditLogButton";
 import DataGrid from "@/components/DataGrid";
-import EmptyCell from "@/components/EmptyCell";
+import EmptyCell, { renderEmptyableCell } from "@/components/EmptyCell";
 import { DragHandle, Sortable } from "@/components/Sortable";
 
 import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
@@ -620,6 +620,27 @@ const Modifiers = ({
               ))}
           </ChipsStack>
         ),
+      },
+      {
+        field: "inventoryLevel",
+        filterable: false,
+        headerName: `${tMenus("items.offers.inventoryLevel.value.label")} ${tCommon("optional")}`,
+        renderCell: renderEmptyableCell,
+        sortable: false,
+        valueGetter: (
+          _value: unknown,
+          { dailyLimit, inventoryLevel }: Modifier,
+        ) =>
+          [
+            inventoryLevel?.value == null
+              ? ""
+              : dailyLimit == null
+                ? format.number(inventoryLevel.value)
+                : `${format.number(inventoryLevel.value)} / ${format.number(dailyLimit)}`,
+            inventoryLevel?.unitText,
+          ]
+            .join(" ")
+            .trim(),
       },
       {
         field: "createdAt",

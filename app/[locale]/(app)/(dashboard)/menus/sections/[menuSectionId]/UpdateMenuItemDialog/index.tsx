@@ -90,7 +90,7 @@ const UpdateMenuItemDialog = ({
   const updateMenuItemFormSchema = useMenuItemFormSchema();
   const {
     control,
-    formState: { errors },
+    formState: { dirtyFields, errors },
     handleSubmit,
     register,
     setValue,
@@ -222,11 +222,13 @@ const UpdateMenuItemDialog = ({
           params: { path: { offerId: item.offer.id } },
           body: {
             availability: offer?.availability,
-            inventoryLevel: {
-              value: offer?.inventoryLevel?.value
-                ? Number(offer.inventoryLevel.value)
-                : null,
-            },
+            ...(dirtyFields.offer?.inventoryLevel?.value && {
+              inventoryLevel: {
+                value: offer?.inventoryLevel?.value
+                  ? Number(offer.inventoryLevel.value)
+                  : null,
+              },
+            }),
           },
         });
 
@@ -266,17 +268,19 @@ const UpdateMenuItemDialog = ({
             deliveryLeadTimeMinutes: offer?.deliveryLeadTimeMinutes
               ? Number(offer.deliveryLeadTimeMinutes)
               : null,
-            inventoryLevel:
-              offer?.inventoryLevel?.value || offer?.inventoryLevel?.unitText
-                ? {
-                    ...(offer.inventoryLevel.value && {
-                      value: Number(offer.inventoryLevel.value),
-                    }),
-                    ...(offer.inventoryLevel.unitText && {
-                      unitText: offer.inventoryLevel.unitText,
-                    }),
-                  }
-                : null,
+            ...(dirtyFields.offer?.inventoryLevel && {
+              inventoryLevel:
+                offer?.inventoryLevel?.value || offer?.inventoryLevel?.unitText
+                  ? {
+                      ...(offer.inventoryLevel.value && {
+                        value: Number(offer.inventoryLevel.value),
+                      }),
+                      ...(offer.inventoryLevel.unitText && {
+                        unitText: offer.inventoryLevel.unitText,
+                      }),
+                    }
+                  : null,
+            }),
             dailyLimit: offer?.dailyLimit ? Number(offer.dailyLimit) : null,
             eligibleQuantity: offer?.eligibleQuantity?.maxValue
               ? { maxValue: Number(offer.eligibleQuantity.maxValue) }
@@ -739,6 +743,7 @@ const UpdateMenuItemDialog = ({
               setValue(
                 "offer.inventoryLevel.value",
                 value != null ? String(value) : "",
+                { shouldDirty: true },
               )
             }
           />
