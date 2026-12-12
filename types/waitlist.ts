@@ -4,12 +4,12 @@ export type AdminWaitlistResponse =
   components["schemas"]["AdminWaitlistResponseDto"];
 export type AdminWaitlistTicket =
   components["schemas"]["AdminWaitlistTicketDto"];
-export type CreateWaitlistTicketDto =
-  components["schemas"]["CreateWaitlistTicketDto"];
 export type WaitlistGroup = components["schemas"]["WaitlistGroupDto"];
 export type WaitlistQrTokenResponse =
   components["schemas"]["WaitlistQrTokenResponseDto"];
 export type WaitlistStats = components["schemas"]["WaitlistStatsResponseDto"];
+export type StaffWaitlistTicketDto =
+  components["schemas"]["StaffWaitlistTicketDto"];
 export type WaitlistStatusResponse =
   components["schemas"]["WaitlistStatusResponseDto"];
 export type WaitlistTicketDetailResponse =

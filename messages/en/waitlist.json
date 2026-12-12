@@ -24,6 +24,10 @@
   },
   "add": {
     "label": "Add to waitlist",
+    "lang": {
+      "helperText": "Language of the waitlist emails; if the email belongs to a verified member, their account language is used",
+      "label": "Notification language"
+    },
     "partySize": {
       "label": "Party size",
       "placeholder": "Select party size",

@@ -14879,6 +14879,22 @@ export interface components {
       /** @example A012 */
       ticketNumber: string;
     };
+    StaffWaitlistTicketDto: {
+      /** Format: email */
+      email?: string;
+      name: string;
+      partySize: number;
+      /**
+       * @description E.164
+       * @example +886912345678
+       */
+      phoneNumber: string;
+      /**
+       * @description 顧客收候位通知信的語言（email 屬於已驗證會員時改用其帳號語言）；未帶時，代客登記取請求語系、修改保留原值
+       * @enum {string}
+       */
+      lang?: "en" | "ja" | "ko" | "zh-CN" | "zh-TW";
+    };
     WaitlistGroupDto: {
       /** @example 4 */
       maxPartySize: number;
@@ -14925,6 +14941,11 @@ export interface components {
       /** @description 店員可將此號碼牌轉換到的狀態 */
       availableTransitions: components["schemas"]["WaitlistTransitionStatus"][];
       email?: string | null;
+      /**
+       * @description 顧客收候位通知信實際使用的語言：email 屬於已驗證會員時為其帳號語言，否則為號碼牌設定的語言
+       * @enum {string}
+       */
+      lang: "en" | "ja" | "ko" | "zh-CN" | "zh-TW";
       /** @description 已叫號且超過保留期限 */
       overdue: boolean;
       /** @description 候位結束 30 天後清除個資，此時為 null */
@@ -14988,6 +15009,11 @@ export interface components {
       /** @example A012 */
       ticketNumber: string;
       email?: string | null;
+      /**
+       * @description 顧客收候位通知信實際使用的語言：email 屬於已驗證會員時為其帳號語言，否則為號碼牌設定的語言
+       * @enum {string}
+       */
+      lang: "en" | "ja" | "ko" | "zh-CN" | "zh-TW";
       /** @description 候位結束 30 天後清除個資，此時為 null */
       name?: string | null;
       /** @description 候位結束 30 天後清除個資，此時為 null */
@@ -30227,7 +30253,7 @@ export interface operations {
     };
     requestBody: {
       content: {
-        "application/json": components["schemas"]["CreateWaitlistTicketDto"];
+        "application/json": components["schemas"]["StaffWaitlistTicketDto"];
       };
     };
     responses: {
@@ -30361,7 +30387,7 @@ export interface operations {
     };
     requestBody: {
       content: {
-        "application/json": components["schemas"]["CreateWaitlistTicketDto"];
+        "application/json": components["schemas"]["StaffWaitlistTicketDto"];
       };
     };
     responses: {
@@ -37186,9 +37212,15 @@ export const waitlistErrorCodeValues: ReadonlyArray<
 export const waitlistTicketStatusValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["WaitlistTicketStatus"]
 > = ["waiting", "called", "seated", "noShow", "cancelled", "expired"];
+export const staffWaitlistTicketDtoLangValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["StaffWaitlistTicketDto"]["lang"]
+> = ["en", "ja", "ko", "zh-CN", "zh-TW"];
 export const waitlistTransitionStatusValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["WaitlistTransitionStatus"]
 > = ["waiting", "called", "seated", "noShow", "cancelled"];
+export const adminWaitlistTicketDtoLangValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["AdminWaitlistTicketDto"]["lang"]
+> = ["en", "ja", "ko", "zh-CN", "zh-TW"];
 export const waitlistTicketFilterFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["WaitlistTicketFilterField"]
 > = [
@@ -37217,6 +37249,9 @@ export const waitlistTicketSortFieldValues: ReadonlyArray<
   "confirmedAt",
   "endedAt",
 ];
+export const waitlistTicketListItemDtoLangValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["WaitlistTicketListItemDto"]["lang"]
+> = ["en", "ja", "ko", "zh-CN", "zh-TW"];
 export const operatingCostFilterFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["OperatingCostFilterField"]
 > = [
