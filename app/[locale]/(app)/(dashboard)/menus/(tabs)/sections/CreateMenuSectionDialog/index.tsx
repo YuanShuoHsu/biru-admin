@@ -10,7 +10,7 @@ import {
   useCreateMenuSectionFormSchema,
 } from "./definitions";
 
-import OrderTicketPrinterField from "@/app/[locale]/(app)/(dashboard)/menus/OrderTicketPrinterField";
+import KitchenStationField from "@/app/[locale]/(app)/(dashboard)/menus/KitchenStationField";
 
 import FormBox from "@/components/FormBox";
 import LocalizedTextFields from "@/components/LocalizedTextFields";
@@ -53,21 +53,21 @@ const CreateMenuSectionDialog = ({
     handleSubmit,
     setValue,
   } = useForm<CreateMenuSectionForm>({
-    defaultValues: { name: {}, description: {}, orderTicketPrinterId: null },
+    defaultValues: { name: {}, description: {}, kitchenStationId: null },
     resolver: zodResolver(createMenuSectionFormSchema),
   });
 
   const nameValue = useWatch({ control, name: "name" });
   const descriptionValue = useWatch({ control, name: "description" });
-  const orderTicketPrinterId = useWatch({
+  const kitchenStationId = useWatch({
     control,
-    name: "orderTicketPrinterId",
+    name: "kitchenStationId",
   });
 
   const onSubmitHandler = async ({
     name,
     description,
-    orderTicketPrinterId,
+    kitchenStationId,
   }: CreateMenuSectionForm) => {
     try {
       setDialog({ confirmLoading: true });
@@ -78,7 +78,7 @@ const CreateMenuSectionDialog = ({
           name,
           description,
           ...(imageSrc && { image: imageSrc }),
-          orderTicketPrinterId,
+          kitchenStationId,
         },
       });
 
@@ -141,11 +141,10 @@ const CreateMenuSectionDialog = ({
           },
         ]}
       />
-      <OrderTicketPrinterField
-        menuId={menuId}
-        onChange={(value) => setValue("orderTicketPrinterId", value)}
+      <KitchenStationField
+        onChange={(value) => setValue("kitchenStationId", value)}
         scope="section"
-        value={orderTicketPrinterId}
+        value={kitchenStationId}
       />
     </FormBox>
   );

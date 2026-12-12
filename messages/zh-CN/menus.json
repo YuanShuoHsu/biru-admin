@@ -312,6 +312,12 @@
       "placeholder": "请输入您的链接网址"
     }
   },
+  "kitchenStation": {
+    "itemHelperText": "未指定时沿用分类的设置；都未指定时在所有工作站显示",
+    "label": "工作站",
+    "placeholder": "未指定",
+    "sectionHelperText": "未指定时沿用上层分类的设置；都未指定时在所有工作站显示"
+  },
   "label": "菜单",
   "modifierGroups": {
     "actions": {
@@ -432,12 +438,6 @@
   "name": {
     "label": "菜单名称",
     "placeholder": "请输入您的菜单名称"
-  },
-  "orderTicketPrinter": {
-    "itemHelperText": "未指定时沿用分类的设置",
-    "label": "工作单打印机",
-    "placeholder": "未指定",
-    "sectionHelperText": "未指定时打印到默认打印机「{name}」"
   },
   "printMenu": {
     "download": "下载 PDF",

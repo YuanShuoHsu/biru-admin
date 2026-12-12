@@ -312,6 +312,12 @@
       "placeholder": "URLを入力してください"
     }
   },
+  "kitchenStation": {
+    "itemHelperText": "未指定の場合はカテゴリーの設定に従い、どこにも指定がなければすべてのステーションに表示されます",
+    "label": "ステーション",
+    "placeholder": "未指定",
+    "sectionHelperText": "未指定の場合は上位カテゴリーの設定に従い、どこにも指定がなければすべてのステーションに表示されます"
+  },
   "label": "メニュー",
   "modifierGroups": {
     "actions": {
@@ -432,12 +438,6 @@
   "name": {
     "label": "メニュー名",
     "placeholder": "メニュー名を入力してください"
-  },
-  "orderTicketPrinter": {
-    "itemHelperText": "未指定の場合はカテゴリーの設定に従います",
-    "label": "オーダー伝票プリンター",
-    "placeholder": "未指定",
-    "sectionHelperText": "未指定の場合はデフォルトのプリンター「{name}」で印刷されます"
   },
   "printMenu": {
     "download": "PDF をダウンロード",

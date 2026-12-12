@@ -10,7 +10,7 @@ import { NumericFormat } from "react-number-format";
 import { type MenuItemForm, useMenuItemFormSchema } from "../definitions";
 
 import CheckboxesGroup from "@/components/CheckboxesGroup";
-import OrderTicketPrinterField from "@/app/[locale]/(app)/(dashboard)/menus/OrderTicketPrinterField";
+import KitchenStationField from "@/app/[locale]/(app)/(dashboard)/menus/KitchenStationField";
 
 import FormBox from "@/components/FormBox";
 import LocalizedTextFields from "@/components/LocalizedTextFields";
@@ -105,7 +105,7 @@ const UpdateMenuItemDialog = ({
       recommendedServingTemperatureLevel:
         item.recommendedServingTemperatureLevel || null,
       recommendedSweetnessLevel: item.recommendedSweetnessLevel || null,
-      orderTicketPrinterId: item.orderTicketPrinterId,
+      kitchenStationId: item.kitchenStationId,
       offer: {
         price: item.offer?.price || "",
         availability: item.offer?.availability || "InStock",
@@ -170,9 +170,9 @@ const UpdateMenuItemDialog = ({
     control,
     name: "recommendedSweetnessLevel",
   });
-  const orderTicketPrinterId = useWatch({
+  const kitchenStationId = useWatch({
     control,
-    name: "orderTicketPrinterId",
+    name: "kitchenStationId",
   });
   const deliveryLeadTimeMinutes = useWatch({
     control,
@@ -205,7 +205,7 @@ const UpdateMenuItemDialog = ({
     sweetness,
     fixedSweetnessLevel,
     recommendedSweetnessLevel,
-    orderTicketPrinterId,
+    kitchenStationId,
     offer,
   }: MenuItemForm) => {
     if (listingLocked) {
@@ -260,7 +260,7 @@ const UpdateMenuItemDialog = ({
             sweetness === "Fixed" ? fixedSweetnessLevel : null,
           recommendedSweetnessLevel:
             sweetness === "Adjustable" ? recommendedSweetnessLevel : null,
-          orderTicketPrinterId,
+          kitchenStationId,
           offer: {
             price: offer?.price,
             availability: offer?.availability,
@@ -543,12 +543,11 @@ const UpdateMenuItemDialog = ({
           ))}
         </TextField>
       )}
-      <OrderTicketPrinterField
+      <KitchenStationField
         disabled={!canWrite}
-        menuId={item.menuId}
-        onChange={(value) => setValue("orderTicketPrinterId", value)}
+        onChange={(value) => setValue("kitchenStationId", value)}
         scope="item"
-        value={orderTicketPrinterId}
+        value={kitchenStationId}
       />
       <Divider flexItem>
         <Chip label={tMenus("items.offers.label")} size="small" />

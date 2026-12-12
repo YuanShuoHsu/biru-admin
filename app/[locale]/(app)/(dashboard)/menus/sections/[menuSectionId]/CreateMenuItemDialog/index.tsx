@@ -10,7 +10,7 @@ import { NumericFormat } from "react-number-format";
 import { type MenuItemForm, useMenuItemFormSchema } from "../definitions";
 
 import CheckboxesGroup from "@/components/CheckboxesGroup";
-import OrderTicketPrinterField from "@/app/[locale]/(app)/(dashboard)/menus/OrderTicketPrinterField";
+import KitchenStationField from "@/app/[locale]/(app)/(dashboard)/menus/KitchenStationField";
 
 import FormBox from "@/components/FormBox";
 import LocalizedTextFields from "@/components/LocalizedTextFields";
@@ -62,14 +62,12 @@ const StyledGrid = styled(Grid)({
 const CREATE_MENU_ITEM_IMAGE_KEY = "create-menu-item-image";
 
 interface CreateMenuItemDialogProps {
-  menuId: string;
   mutate: () => void;
   menuSectionId: string;
   openingHours?: string | null;
 }
 
 const CreateMenuItemDialog = ({
-  menuId,
   mutate,
   menuSectionId,
   openingHours,
@@ -100,7 +98,7 @@ const CreateMenuItemDialog = ({
       fixedSweetnessLevel: null,
       recommendedServingTemperatureLevel: null,
       recommendedSweetnessLevel: null,
-      orderTicketPrinterId: null,
+      kitchenStationId: null,
       offer: {
         price: "",
         availability: "InStock",
@@ -142,9 +140,9 @@ const CreateMenuItemDialog = ({
     control,
     name: "recommendedSweetnessLevel",
   });
-  const orderTicketPrinterId = useWatch({
+  const kitchenStationId = useWatch({
     control,
-    name: "orderTicketPrinterId",
+    name: "kitchenStationId",
   });
   const deliveryLeadTimeMinutes = useWatch({
     control,
@@ -177,7 +175,7 @@ const CreateMenuItemDialog = ({
     sweetness,
     fixedSweetnessLevel,
     recommendedSweetnessLevel,
-    orderTicketPrinterId,
+    kitchenStationId,
     offer,
   }: MenuItemForm) => {
     try {
@@ -197,7 +195,7 @@ const CreateMenuItemDialog = ({
             sweetness === "Fixed" ? fixedSweetnessLevel : null,
           recommendedSweetnessLevel:
             sweetness === "Adjustable" ? recommendedSweetnessLevel : null,
-          orderTicketPrinterId,
+          kitchenStationId,
           offer: {
             price: offer?.price,
             availability: offer?.availability,
@@ -470,11 +468,10 @@ const CreateMenuItemDialog = ({
           ))}
         </TextField>
       )}
-      <OrderTicketPrinterField
-        menuId={menuId}
-        onChange={(value) => setValue("orderTicketPrinterId", value)}
+      <KitchenStationField
+        onChange={(value) => setValue("kitchenStationId", value)}
         scope="item"
-        value={orderTicketPrinterId}
+        value={kitchenStationId}
       />
       <Divider flexItem>
         <Chip label={tMenus("items.offers.label")} size="small" />

@@ -73,12 +73,12 @@ export const getAdminOrderBoard = cache(
 export const getAdminKitchenOrders = cache(
   async (
     organizationSlug: string,
-    printerId: string | undefined,
+    stationId: string | undefined,
     init?: RequestInit,
   ): Promise<KitchenOrderResponse[]> => {
     const orders = await fetcher<KitchenOrderResponse[]>(
       getHref(`/api/organizations/${organizationSlug}/orders/kitchen`, {
-        printerId,
+        stationId,
       }),
       init,
     );
