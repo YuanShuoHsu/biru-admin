@@ -45,7 +45,8 @@
     "action": "编辑",
     "label": "编辑排队",
     "renumbered": "人数已换组，{from} 改为 {to} 并排到该组最后",
-    "success": "已更新 {ticketNumber}"
+    "success": "已更新 {ticketNumber}",
+    "unavailable": "{ticketNumber} 已无法编辑"
   },
   "empty": "当前没有排队",
   "group": "{prefix} 组",
