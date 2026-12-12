@@ -312,6 +312,12 @@
       "placeholder": "Please enter your URL"
     }
   },
+  "kitchenStation": {
+    "itemHelperText": "When not set, the section's station is used",
+    "label": "Kitchen station",
+    "placeholder": "Not set",
+    "sectionHelperText": "When not set, the parent section's station is used; with none set, it shows on every station"
+  },
   "label": "Menus",
   "modifierGroups": {
     "actions": {
@@ -432,12 +438,6 @@
   "name": {
     "label": "Menu name",
     "placeholder": "Please enter your menu name"
-  },
-  "orderTicketPrinter": {
-    "itemHelperText": "When not set, the section's printer is used",
-    "label": "Order ticket printer",
-    "placeholder": "Not set",
-    "sectionHelperText": "When not set, tickets print on the default printer \"{name}\""
   },
   "printMenu": {
     "download": "Download PDF",

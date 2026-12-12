@@ -61,7 +61,7 @@ export const useMenuItemFormSchema = () => {
       sweetness: z.enum(sweetnessValues),
       fixedSweetnessLevel: z.enum(sweetnessLevelValues).nullable(),
       recommendedSweetnessLevel: z.enum(sweetnessLevelValues).nullable(),
-      orderTicketPrinterId: z.string().nullable(),
+      kitchenStationId: z.string().nullable(),
       offer: z.object({
         price: z
           .string()

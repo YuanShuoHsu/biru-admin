@@ -8,7 +8,6 @@ import useSWR from "swr";
 import { MODE_COLORS } from "@/constants/orderMode";
 
 import { useOrderItemChoiceNames } from "@/hooks/useOrderItemName";
-import { useOrderTicketPrinterStatuses } from "@/hooks/useOrderActions";
 import { useOrderModeLabel } from "@/hooks/useOrderModeLabel";
 import { useSocketConnection } from "@/hooks/useSocketConnection";
 
@@ -34,7 +33,11 @@ import {
 } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
-import type { KitchenOrderItem, KitchenOrderResponse } from "@/types/orders";
+import type {
+  KitchenOrderItem,
+  KitchenOrderResponse,
+  KitchenStation,
+} from "@/types/orders";
 import type { Organization } from "@/types/organizations";
 
 import { getErrorMessage } from "@/utils/errors";
@@ -100,13 +103,13 @@ const ItemText = styled(ListItemText, {
 interface OrdersKitchenProps {
   orders: KitchenOrderResponse[];
   organization: Organization;
-  printerId?: string;
+  stationId?: string;
 }
 
 const OrdersKitchen = ({
   orders: initialOrders,
   organization: { slug: organizationSlug },
-  printerId,
+  stationId: requestedStationId,
 }: OrdersKitchenProps) => {
   const pathname = usePathname();
   const router = useRouter();
@@ -124,14 +127,16 @@ const OrdersKitchen = ({
 
   const ordersUrl = `/api/organizations/${organizationSlug}/orders`;
 
-  const printers = useOrderTicketPrinterStatuses(organizationSlug);
+  const { data: stations } = useSWR<KitchenStation[]>(
+    `/api/organizations/${organizationSlug}/kitchen-stations`,
+  );
 
   const stationId =
-    printers && !printers.some(({ id }) => id === printerId)
+    stations && !stations.some(({ id }) => id === requestedStationId)
       ? undefined
-      : printerId;
+      : requestedStationId;
 
-  const kitchenUrl = getHref(`${ordersUrl}/kitchen`, { printerId: stationId });
+  const kitchenUrl = getHref(`${ordersUrl}/kitchen`, { stationId });
 
   const { data: orders = initialOrders } = useSWR<KitchenOrderResponse[]>(
     kitchenUrl,
@@ -200,7 +205,7 @@ const OrdersKitchen = ({
     router.push(
       getHref(pathname, {
         organization: organizationSlug,
-        printerId: event.target.value,
+        stationId: event.target.value,
       }),
     );
 
@@ -258,7 +263,7 @@ const OrdersKitchen = ({
   return (
     <Stack spacing={2}>
       <HeaderStack direction="row">
-        {printers && (printers.length > 1 || stationId) && (
+        {stations && (stations.length > 1 || stationId) && (
           <StyledTextField
             label={tOrders("kitchen.station.label")}
             onChange={handleStationChange}
@@ -271,7 +276,7 @@ const OrdersKitchen = ({
             value={stationId ?? ""}
           >
             <MenuItem value="">{tOrders("kitchen.station.all")}</MenuItem>
-            {printers.map(({ id, name }) => (
+            {stations.map(({ id, name }) => (
               <MenuItem key={id} value={id}>
                 {name}
               </MenuItem>
