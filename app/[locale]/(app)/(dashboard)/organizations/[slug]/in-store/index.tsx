@@ -903,6 +903,14 @@ const OrderTicketPrintersCard = ({
     refreshInterval: PRINTER_STATUS_REFRESH_MS,
   });
 
+  const { mutate: mutateKey } = useSWRConfig();
+
+  const refresh = () =>
+    Promise.all([
+      mutate(),
+      mutateKey(`/api/organizations/${organizationSlug}/kitchen-stations`),
+    ]);
+
   const [credentialsById, setCredentialsById] = useState<
     Record<string, PrinterCredentials>
   >({});
@@ -947,7 +955,7 @@ const OrderTicketPrintersCard = ({
           { variant: "info" },
         );
 
-      await mutate();
+      await refresh();
     } catch (error) {
       enqueueSnackbar(getErrorMessage(error), { variant: "error" });
     }
@@ -974,7 +982,7 @@ const OrderTicketPrintersCard = ({
                   credentials={credentialsById[printer.id] ?? null}
                   key={printer.id}
                   multiple={printers.length > 1}
-                  onChanged={mutate}
+                  onChanged={refresh}
                   onRegistered={addCredentials}
                   organizationSlug={organizationSlug}
                   printer={printer}
@@ -1010,12 +1018,14 @@ const OrderTicketPrintersCard = ({
 };
 
 interface KitchenStationItemProps {
+  linkedToPrinter: boolean;
   onChanged: () => Promise<unknown>;
   organizationSlug: string;
   station: KitchenStation;
 }
 
 const KitchenStationItem = ({
+  linkedToPrinter,
   onChanged,
   organizationSlug,
   station: { id, name },
@@ -1065,12 +1075,20 @@ const KitchenStationItem = ({
   return (
     <KitchenStationStack direction="row">
       <BoldTypography variant="body1">{name}</BoldTypography>
-      <Button onClick={handleRename} variant="outlined">
-        {tOrganizations("inStore.kitchenStations.rename")}
-      </Button>
-      <Button color="error" onClick={handleRemove} variant="outlined">
-        {tOrganizations("inStore.kitchenStations.remove")}
-      </Button>
+      {linkedToPrinter ? (
+        <Typography color="textSecondary" variant="body2">
+          {tOrganizations("inStore.kitchenStations.linkedToPrinter")}
+        </Typography>
+      ) : (
+        <>
+          <Button onClick={handleRename} variant="outlined">
+            {tOrganizations("inStore.kitchenStations.rename")}
+          </Button>
+          <Button color="error" onClick={handleRemove} variant="outlined">
+            {tOrganizations("inStore.kitchenStations.remove")}
+          </Button>
+        </>
+      )}
     </KitchenStationStack>
   );
 };
@@ -1091,6 +1109,10 @@ const KitchenStationsCard = ({
     error,
     mutate,
   } = useSWR<KitchenStation[]>(stationsUrl);
+
+  const { data: printers } = useSWR<Printer[]>(
+    `/api/organizations/${organizationSlug}/order-ticket-printers`,
+  );
 
   const kitchenStationFormSchema = useKitchenStationFormSchema();
 
@@ -1139,6 +1161,9 @@ const KitchenStationsCard = ({
             stations.map((station) => (
               <KitchenStationItem
                 key={station.id}
+                linkedToPrinter={
+                  printers?.some((printer) => printer.id === station.id) ?? true
+                }
                 onChanged={mutate}
                 organizationSlug={organizationSlug}
                 station={station}
