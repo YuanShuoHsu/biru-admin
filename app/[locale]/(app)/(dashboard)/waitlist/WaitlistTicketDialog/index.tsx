@@ -106,7 +106,9 @@ const WaitlistTicketDialog = ({
         {
           body: JSON.stringify({
             email: email || undefined,
-            ...((!ticket || dirtyFields.lang) && { lang }),
+            ...((!ticket || dirtyFields.email || dirtyFields.lang) && {
+              lang,
+            }),
             name,
             partySize: Number(partySize),
             phoneNumber: parsePhoneNumberWithError(
