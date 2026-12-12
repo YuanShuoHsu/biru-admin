@@ -8999,28 +8999,19 @@ export interface components {
       data: components["schemas"]["UserSessionResponseDto"][];
       total: number;
     };
+    PublicBannerResponseDto: {
+      id: string;
+      imageUrl: string | null;
+      /** @description 依 lang 取出的替代文字 */
+      alt: string;
+      url: string | null;
+    };
     LocalizedTextDto: {
       en?: string;
       ja?: string;
       ko?: string;
       "zh-CN"?: string;
       "zh-TW"?: string;
-    };
-    BannerResponseDto: {
-      id: string;
-      imageUrl: string | null;
-      alt?: components["schemas"]["LocalizedTextDto"] | null;
-      url?: string | null;
-      isActive: boolean;
-      /** Format: date-time */
-      startsAt?: string | null;
-      /** Format: date-time */
-      endsAt?: string | null;
-      sortOrder: number;
-      /** Format: date-time */
-      createdAt: string;
-      /** Format: date-time */
-      updatedAt: string;
     };
     CreateBannerDto: {
       /** @description 圖片來源（data URL） */
@@ -9044,6 +9035,22 @@ export interface components {
       endsAt?: string | null;
       /** @description 未帶時排在最後 */
       sortOrder?: number;
+    };
+    BannerResponseDto: {
+      id: string;
+      imageUrl: string | null;
+      alt?: components["schemas"]["LocalizedTextDto"] | null;
+      url?: string | null;
+      isActive: boolean;
+      /** Format: date-time */
+      startsAt?: string | null;
+      /** Format: date-time */
+      endsAt?: string | null;
+      sortOrder: number;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      updatedAt: string;
     };
     /** @enum {string} */
     BannerFilterField:
@@ -20538,7 +20545,10 @@ export interface operations {
   };
   BannersController_findAllActive: {
     parameters: {
-      query?: never;
+      query?: {
+        /** @description 未帶或不支援時依 x-lang、Accept-Language */
+        lang?: "en" | "ja" | "ko" | "zh-CN" | "zh-TW";
+      };
       header?: never;
       path?: never;
       cookie?: never;
@@ -20550,7 +20560,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          "application/json": components["schemas"]["BannerResponseDto"][];
+          "application/json": components["schemas"]["PublicBannerResponseDto"][];
         };
       };
       /** @description Internal server error */
@@ -35057,6 +35067,9 @@ export const pathsApiOrganizationsOrganizationSlugAttendanceShiftsGetParametersQ
 export const pathsApiUsersIdImageVersionExtensionGetParametersPathExtensionValues: ReadonlyArray<
   FlattenedDeepRequired<paths>["/api/users/{id}/image/{version}.{extension}"]["get"]["parameters"]["path"]["extension"]
 > = ["avif", "gif", "jpg", "png", "svg", "webp"];
+export const pathsApiBannersActiveGetParametersQueryLangValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/banners/active"]["get"]["parameters"]["query"]["lang"]
+> = ["en", "ja", "ko", "zh-CN", "zh-TW"];
 export const pathsApiImagesKindIdVersionExtensionGetParametersPathKindValues: ReadonlyArray<
   FlattenedDeepRequired<paths>["/api/images/{kind}/{id}/{version}.{extension}"]["get"]["parameters"]["path"]["kind"]
 > = [
