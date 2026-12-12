@@ -419,6 +419,11 @@
       "label": "选项名称",
       "placeholder": "请输入您的选项名称"
     },
+    "eligibleQuantity": {
+      "maxValue": {
+        "helperText": "按选了此选项的品项与加购份数合计；登录会员按当日累计计算，未登录的客人按每笔订单计算"
+      }
+    },
     "priceAdjustment": {
       "label": "加价金额",
       "placeholder": "请输入您的加价金额"

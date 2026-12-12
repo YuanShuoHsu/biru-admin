@@ -282,7 +282,7 @@ const UpdateModifierDialog = ({
         fullWidth
         helperText={
           errors.eligibleQuantity?.maxValue?.message ||
-          tMenus("items.offers.eligibleQuantity.maxValue.helperText")
+          tMenus("modifiers.eligibleQuantity.maxValue.helperText")
         }
         label={`${tMenus("items.offers.eligibleQuantity.maxValue.label")} ${tCommon("optional")}`}
         max={9999}

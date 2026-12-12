@@ -419,6 +419,11 @@
       "label": "Modifier name",
       "placeholder": "Please enter your modifier name"
     },
+    "eligibleQuantity": {
+      "maxValue": {
+        "helperText": "Counts the servings of items and add-ons with this option chosen; signed-in members are counted per day; guests are counted per order"
+      }
+    },
     "priceAdjustment": {
       "label": "Price adjustment",
       "placeholder": "Please enter your price adjustment"
