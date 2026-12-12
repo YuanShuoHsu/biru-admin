@@ -211,6 +211,12 @@ export const isValidRange = (since: string, until: string) => {
   );
 };
 
+export const getDefaultReportMonth = (tab: ReportTab) =>
+  (tab === "breakEven"
+    ? storeToday()
+    : storeToday().subtract(1, "month")
+  ).format(MONTH_FORMAT);
+
 export const resolveReportView = (
   {
     groupBy,
@@ -239,12 +245,7 @@ export const resolveReportView = (
   return {
     groupBy:
       salesReportGroupByValues.find((value) => value === groupBy) ?? "day",
-    month: isReportMonth(month)
-      ? month
-      : (resolvedTab === "breakEven"
-          ? today
-          : today.subtract(1, "month")
-        ).format(MONTH_FORMAT),
+    month: isReportMonth(month) ? month : getDefaultReportMonth(resolvedTab),
     period:
       period && getInvoicePeriods().includes(period)
         ? period

@@ -11,6 +11,7 @@ import useSWR from "swr";
 
 import {
   DATE_FORMAT,
+  getDefaultReportMonth,
   getInvoicePeriodMonths,
   getInvoicePeriods,
   getReportPath,
@@ -1198,6 +1199,7 @@ const Reports = ({
   ...initialGrid
 }: ReportsProps) => {
   const [view, setView] = useState<ReportView>(initialView);
+  const [isMonthPicked, setIsMonthPicked] = useState(false);
   const [grid, setGrid] = useState<ReportGridState>({
     ...initialGrid,
     page,
@@ -1284,7 +1286,15 @@ const Reports = ({
     <>
       <Tabs
         aria-label="report tabs"
-        onChange={(_, value: ReportTab) => updateView({ tab: value })}
+        onChange={(_, value: ReportTab) =>
+          updateView({
+            tab: value,
+            ...(!isMonthPicked &&
+              (value === "personnel" || value === "breakEven") && {
+                month: getDefaultReportMonth(value),
+              }),
+          })
+        }
         scrollButtons="auto"
         value={tab}
         variant="scrollable"
@@ -1336,8 +1346,10 @@ const Reports = ({
             )}
             minDate={toStoreDate("2000-01-01")}
             onChange={(value, { validationError }) => {
-              if (!validationError && value?.isValid())
+              if (!validationError && value?.isValid()) {
+                setIsMonthPicked(true);
                 updateView({ month: value.format(MONTH_FORMAT) });
+              }
             }}
             timezone={STORE_TIMEZONE}
             value={toStoreDate(`${month}-01`)}
