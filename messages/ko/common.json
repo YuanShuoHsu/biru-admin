@@ -4,6 +4,9 @@
     "previous": "이전 슬라이드"
   },
   "colon": ": ",
+  "copied": "복사했습니다",
+  "copy": "복사",
+  "copyFailed": "클립보드에 복사하지 못했습니다",
   "currency": "NT$",
   "decrease": "감소",
   "delete": "삭제",

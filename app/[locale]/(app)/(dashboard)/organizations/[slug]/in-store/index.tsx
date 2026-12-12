@@ -15,6 +15,7 @@ import RenameOrderTicketPrinterDialog from "./RenameOrderTicketPrinterDialog";
 import UpdateDineInTableCountDialog from "./UpdateDineInTableCountDialog";
 import UpdateWifiDialog from "./UpdateWifiDialog";
 
+import CopyField from "@/components/CopyField";
 import ErrorAlert from "@/components/ErrorAlert";
 import FormBox from "@/components/FormBox";
 import { StyledCardContent } from "@/components/FormCard";
@@ -613,24 +614,23 @@ const InvoicePrinterCard = ({ organizationSlug }: InvoicePrinterCardProps) => {
             <Alert severity="info">
               {tOrganizations("inStore.invoicePrinter.steps")}
             </Alert>
-            <Stack>
-              <UrlTypography variant="body2">
-                {tOrganizations("inStore.invoicePrinter.username")}
-                {tCommon("colon")}
-                {printer.username}
-              </UrlTypography>
+            <CardsStack>
+              <CopyField
+                label={tOrganizations("inStore.invoicePrinter.username")}
+                value={printer.username}
+              />
               {credentials && (
-                <UrlTypography variant="body2">
-                  {tOrganizations("inStore.invoicePrinter.password")}
-                  {tCommon("colon")}
-                  {credentials.password}
-                </UrlTypography>
+                <CopyField
+                  label={tOrganizations("inStore.invoicePrinter.password")}
+                  value={credentials.password}
+                />
               )}
-              <UrlTypography variant="body2">
-                {tOrganizations("inStore.invoicePrinter.url")}
-                {tCommon("colon")}
-                {printer.url}
-              </UrlTypography>
+              <CopyField
+                label={tOrganizations("inStore.invoicePrinter.url")}
+                value={printer.url}
+              />
+            </CardsStack>
+            <Stack>
               <Typography color="textSecondary" variant="body2">
                 {tOrganizations("inStore.invoicePrinter.lastSeenAt")}
                 {tCommon("colon")}
@@ -813,24 +813,23 @@ const OrderTicketPrinterItem = ({
           variant="outlined"
         />
       </ActionsStack>
-      <Stack>
-        <UrlTypography variant="body2">
-          {tOrganizations("inStore.orderTicketPrinters.username")}
-          {tCommon("colon")}
-          {current.username}
-        </UrlTypography>
+      <CardsStack>
+        <CopyField
+          label={tOrganizations("inStore.orderTicketPrinters.username")}
+          value={current.username}
+        />
         {credentials && (
-          <UrlTypography variant="body2">
-            {tOrganizations("inStore.orderTicketPrinters.password")}
-            {tCommon("colon")}
-            {credentials.password}
-          </UrlTypography>
+          <CopyField
+            label={tOrganizations("inStore.orderTicketPrinters.password")}
+            value={credentials.password}
+          />
         )}
-        <UrlTypography variant="body2">
-          {tOrganizations("inStore.orderTicketPrinters.url")}
-          {tCommon("colon")}
-          {current.url}
-        </UrlTypography>
+        <CopyField
+          label={tOrganizations("inStore.orderTicketPrinters.url")}
+          value={current.url}
+        />
+      </CardsStack>
+      <Stack>
         <Typography color="textSecondary" variant="body2">
           {tOrganizations("inStore.orderTicketPrinters.lastSeenAt")}
           {tCommon("colon")}

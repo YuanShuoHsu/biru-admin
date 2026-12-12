@@ -8,8 +8,6 @@ import { useFormatter, useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
 import useSWR from "swr";
 
-import { CopyField } from "../../bots/WebhookSetup";
-
 import { Terminal } from "@mui/icons-material";
 import {
   Button,
@@ -20,6 +18,8 @@ import {
   Tooltip,
   Typography,
 } from "@mui/material";
+
+import CopyField from "@/components/CopyField";
 
 import { usePathname, useRouter } from "@/i18n/navigation";
 
