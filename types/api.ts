@@ -9162,12 +9162,16 @@ export interface components {
       /** @description issueTrigger=spend 的單筆滿額門檻 */
       issueMinSpend?: number;
       issueTrigger?: components["schemas"]["CouponIssueTrigger"] | null;
+      /** @description 品項範圍每筆訂單最多折幾份，依單價由高到低取；null = 不限。訂單範圍一律不限 */
+      maxDiscountedQuantity?: number | null;
       menuItemIds?: string[];
       menuSectionIds?: string[];
       minSubtotal?: number | null;
       perUserLimit?: number | null;
       /** @description 兌換所需點數；null = 不可用點數兌換 */
       pointsCost?: number | null;
+      /** @description 品項範圍：訂單裡沒被這張券折到的份中，至少要有一份屬於這些分類（含子分類）才適用；null = 不限 */
+      requiredMenuSectionIds?: string[] | null;
       scope?: components["schemas"]["CouponScope"];
       totalLimit?: number | null;
       /** Format: date-time */
@@ -9187,6 +9191,7 @@ export interface components {
       isPublic: boolean;
       issueMinSpend?: string | null;
       issueTrigger?: components["schemas"]["CouponIssueTrigger"] | null;
+      maxDiscountedQuantity?: number | null;
       menuItemIds?: string[] | null;
       /** @description 指定品項的名稱清單（依 menuItemIds 順序，管理列表顯示用） */
       menuItemNames?: string[] | null;
@@ -9196,6 +9201,7 @@ export interface components {
       minSubtotal?: string | null;
       perUserLimit?: number | null;
       pointsCost?: number | null;
+      requiredMenuSectionIds?: string[] | null;
       scope: components["schemas"]["CouponScope"];
       totalLimit?: number | null;
       usedCount: number;
@@ -9256,6 +9262,7 @@ export interface components {
       isPublic: boolean;
       issueMinSpend?: string | null;
       issueTrigger?: components["schemas"]["CouponIssueTrigger"] | null;
+      maxDiscountedQuantity?: number | null;
       menuItemIds?: string[] | null;
       /** @description 指定品項的名稱清單（依 menuItemIds 順序，管理列表顯示用） */
       menuItemNames?: string[] | null;
@@ -9265,6 +9272,7 @@ export interface components {
       minSubtotal?: string | null;
       perUserLimit?: number | null;
       pointsCost?: number | null;
+      requiredMenuSectionIds?: string[] | null;
       scope: components["schemas"]["CouponScope"];
       totalLimit?: number | null;
       usedCount: number;
@@ -9305,12 +9313,16 @@ export interface components {
       /** @description issueTrigger=spend 的單筆滿額門檻 */
       issueMinSpend?: number;
       issueTrigger?: components["schemas"]["CouponIssueTrigger"] | null;
+      /** @description 品項範圍每筆訂單最多折幾份，依單價由高到低取；null = 不限。訂單範圍一律不限 */
+      maxDiscountedQuantity?: number | null;
       menuItemIds?: string[];
       menuSectionIds?: string[];
       minSubtotal?: number | null;
       perUserLimit?: number | null;
       /** @description 兌換所需點數；null = 不可用點數兌換 */
       pointsCost?: number | null;
+      /** @description 品項範圍：訂單裡沒被這張券折到的份中，至少要有一份屬於這些分類（含子分類）才適用；null = 不限 */
+      requiredMenuSectionIds?: string[] | null;
       scope?: components["schemas"]["CouponScope"];
       totalLimit?: number | null;
       /** Format: date-time */

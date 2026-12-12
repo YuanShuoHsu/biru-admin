@@ -181,6 +181,8 @@ const FIELD_LABEL_KEYS = {
   addOnMenuItemId: "field.addOnMenuItem",
   couponId: "field.coupon",
   discount: "field.discount",
+  maxDiscountedQuantity: "field.maxDiscountedQuantity",
+  requiredMenuSectionIds: "field.requiredMenuSectionIds",
   source: "field.source",
   grantedBy: "field.grantedBy",
   userId: "field.user",

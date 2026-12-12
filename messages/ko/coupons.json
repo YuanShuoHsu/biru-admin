@@ -85,7 +85,7 @@
   "issueTrigger": {
     "birthday": "생일 쿠폰",
     "hint": {
-      "birthday": "회원 생일 달에 자동으로 1장 발급됩니다",
+      "birthday": "회원 생일 달에 자동으로 1장 발급되며 생일 달에만 사용할 수 있습니다",
       "none": "자동 발급하지 않습니다",
       "signup": "신규 회원에게 자동으로 1장 발급됩니다",
       "spend": "1회 주문이 기준 금액에 도달하면 자동 발급됩니다"
@@ -96,6 +96,11 @@
     "spend": "결제 금액 리워드"
   },
   "label": "쿠폰",
+  "maxDiscountedQuantity": {
+    "hint": "주문당 최대 할인 수량이며 단가가 높은 순으로 적용됩니다. 비워 두면 제한이 없습니다",
+    "label": "주문당 최대 할인 수량",
+    "placeholder": "주문당 최대 할인 수량을 입력해 주세요"
+  },
   "menuItemIds": {
     "label": "적용 상품",
     "placeholder": "적용 상품을 선택해 주세요"
@@ -136,6 +141,11 @@
     "unknownGranter": "계정 삭제됨",
     "unused": "미사용",
     "used": "사용됨"
+  },
+  "requiredMenuSectionIds": {
+    "hint": "할인되지 않은 상품 중 최소 하나가 이 카테고리(하위 카테고리 포함)에 속해야 사용할 수 있습니다",
+    "label": "함께 주문해야 하는 카테고리",
+    "placeholder": "함께 주문해야 하는 카테고리를 선택해 주세요"
   },
   "scope": {
     "item": "지정 상품",
