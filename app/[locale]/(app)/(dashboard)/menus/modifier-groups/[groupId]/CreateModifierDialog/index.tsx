@@ -66,6 +66,7 @@ const CreateModifierDialog = ({
       availability: "InStock",
       inventoryLevel: { value: "" },
       dailyLimit: "",
+      eligibleQuantity: { maxValue: "" },
       availableModes: [...orderModeValues],
     },
     resolver: zodResolver(createModifierFormSchema),
@@ -76,6 +77,10 @@ const CreateModifierDialog = ({
   const availableModes = useWatch({ control, name: "availableModes" });
   const inventoryLevel = useWatch({ control, name: "inventoryLevel.value" });
   const dailyLimit = useWatch({ control, name: "dailyLimit" });
+  const eligibleQuantityMaxValue = useWatch({
+    control,
+    name: "eligibleQuantity.maxValue",
+  });
 
   const onSubmitHandler = async ({
     displayName,
@@ -83,6 +88,7 @@ const CreateModifierDialog = ({
     availability,
     inventoryLevel,
     dailyLimit,
+    eligibleQuantity,
     availableModes,
   }: CreateModifierForm) => {
     try {
@@ -99,6 +105,9 @@ const CreateModifierDialog = ({
             ? { value: Number(inventoryLevel.value) }
             : null,
           dailyLimit: dailyLimit ? Number(dailyLimit) : null,
+          eligibleQuantity: eligibleQuantity?.maxValue
+            ? { maxValue: Number(eligibleQuantity.maxValue) }
+            : null,
           availableModes,
         },
       });
@@ -207,6 +216,32 @@ const CreateModifierDialog = ({
         value={dailyLimit ? Number(dailyLimit) : null}
         onValueChange={(value) =>
           setValue("dailyLimit", value != null ? String(value) : "")
+        }
+      />
+      <NumberSpinner
+        clearable
+        error={!!errors.eligibleQuantity?.maxValue}
+        format={{ maximumFractionDigits: 0 }}
+        fullWidth
+        helperText={
+          errors.eligibleQuantity?.maxValue?.message ||
+          tMenus("items.offers.eligibleQuantity.maxValue.helperText")
+        }
+        label={`${tMenus("items.offers.eligibleQuantity.maxValue.label")} ${tCommon("optional")}`}
+        max={9999}
+        min={1}
+        placeholder={tMenus(
+          "items.offers.eligibleQuantity.maxValue.placeholder",
+        )}
+        smallStep={1}
+        value={
+          eligibleQuantityMaxValue ? Number(eligibleQuantityMaxValue) : null
+        }
+        onValueChange={(value) =>
+          setValue(
+            "eligibleQuantity.maxValue",
+            value != null ? String(value) : "",
+          )
         }
       />
       <CheckboxesGroup

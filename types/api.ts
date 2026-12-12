@@ -4032,6 +4032,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/users/me/purchased-today/modifiers": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 查詢我今天在此門市已買的限購選項份數（選了它的品項與加購份數合計；同營業日，不含取消、付款失敗與全額退款；沒買過的選項不列出） */
+    get: operations["UserPurchasedTodayController_findModifiers"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/point-reports": {
     parameters: {
       query?: never;
@@ -4718,7 +4735,7 @@ export interface paths {
     delete?: never;
     options?: never;
     head?: never;
-    /** 更新選項供應狀態 */
+    /** 更新選項供應狀態與剩餘數量 */
     patch: operations["MenusController_updateModifierAvailability"];
     trace?: never;
   };
@@ -13482,6 +13499,10 @@ export interface components {
       menuItemId: string;
       quantity: number;
     };
+    ModifierPurchasedTodayDto: {
+      modifierId: string;
+      quantity: number;
+    };
     PointReportAmountsDto: {
       earnedAmount: number;
       grantedAmount: number;
@@ -14276,6 +14297,8 @@ export interface components {
       inventoryLevel?: components["schemas"]["QuantitativeValueDto"] | null;
       /** @description 每日限量；null 代表非每日限量 */
       dailyLimit?: number | null;
+      /** @description 限購；null 代表不限購 */
+      eligibleQuantity?: components["schemas"]["EligibleQuantityDto"] | null;
       /** @description 可販售的點餐模式 */
       availableModes: components["schemas"]["OrderMode"][];
       sortOrder: number;
@@ -14333,6 +14356,8 @@ export interface components {
         | null;
       /** @description 每日限量；每個營業日開始時（門市前一天打烊到當天開店的中點，沒有打烊空檔時為台灣時間 04:00）把剩餘數量恢復為此數。null 代表非每日限量 */
       dailyLimit?: number | null;
+      /** @description 限購；選了這個選項的品項與加購份數合計，登入會員以同門市同營業日累計，未登入以每筆訂單計。只有設了每日限量才可設，且不得大於每日限量。null 代表不限購 */
+      eligibleQuantity?: components["schemas"]["EligibleQuantityDto"] | null;
       /**
        * @description 選項名稱，如「半糖」「珍珠」
        * @example {
@@ -14377,6 +14402,8 @@ export interface components {
         | null;
       /** @description 每日限量；每個營業日開始時（門市前一天打烊到當天開店的中點，沒有打烊空檔時為台灣時間 04:00）把剩餘數量恢復為此數。null 代表非每日限量 */
       dailyLimit?: number | null;
+      /** @description 限購；選了這個選項的品項與加購份數合計，登入會員以同門市同營業日累計，未登入以每筆訂單計。只有設了每日限量才可設，且不得大於每日限量。null 代表不限購 */
+      eligibleQuantity?: components["schemas"]["EligibleQuantityDto"] | null;
       /** @description 選項名稱 */
       displayName?: components["schemas"]["LocalizedTextDto"];
       image?: string | null;
@@ -14395,6 +14422,8 @@ export interface components {
       inventoryLevel?: components["schemas"]["OfferInventoryLevelValueDto"];
       /** @description 每日限量；每個營業日開始時（門市前一天打烊到當天開店的中點，沒有打烊空檔時為台灣時間 04:00）把剩餘數量恢復為此數。null 代表非每日限量；需 menu:update 才能改 */
       dailyLimit?: number | null;
+      /** @description 限購；只有設了每日限量才可設，且不得大於每日限量。null 代表不限購；需 menu:update 才能改 */
+      eligibleQuantity?: components["schemas"]["EligibleQuantityDto"] | null;
     };
     CreateMenuItemModifierGroupDto: {
       /** @description 要掛到此品項的選項群組 ID */
@@ -14454,6 +14483,8 @@ export interface components {
       inventoryLevel?: components["schemas"]["QuantitativeValueDto"] | null;
       /** @description 每日限量；null 代表非每日限量 */
       dailyLimit?: number | null;
+      /** @description 限購；null 代表不限購 */
+      eligibleQuantity?: components["schemas"]["EligibleQuantityDto"] | null;
       /** @description 可販售的點餐模式 */
       availableModes: components["schemas"]["OrderMode"][];
       /** @description 只在品項選了這些供應溫度時可選；null 代表不限，沒有供應溫度的品項一律可選 */
@@ -27398,6 +27429,34 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["PurchasedTodayDto"][];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  UserPurchasedTodayController_findModifiers: {
+    parameters: {
+      query: {
+        organizationSlug: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModifierPurchasedTodayDto"][];
         };
       };
       /** @description Internal server error */
