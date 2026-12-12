@@ -52,6 +52,14 @@ const StyledIconButton = styled(IconButton)(({ theme }) => ({
   marginTop: theme.spacing(1),
 }));
 
+const EMPTY_ITEM: ChecklistTemplateForm["items"][number] = {
+  label: "",
+  maxValue: "",
+  minValue: "",
+  type: "check",
+  unit: "",
+};
+
 const toMeasurement = (value: string) => (value ? Number(value) : null);
 
 interface ChecklistTemplateDialogProps {
@@ -80,17 +88,16 @@ const ChecklistTemplateDialog = ({
   } = useForm<ChecklistTemplateForm>({
     defaultValues: {
       enabled: template?.enabled ?? true,
-      items:
-        template?.items.map(
-          ({ id, label, maxValue, minValue, type, unit }) => ({
-            itemId: id,
-            label,
-            maxValue: maxValue === null ? "" : String(maxValue),
-            minValue: minValue === null ? "" : String(minValue),
-            type,
-            unit: unit ?? "",
-          }),
-        ) ?? [],
+      items: template?.items.map(
+        ({ id, label, maxValue, minValue, type, unit }) => ({
+          itemId: id,
+          label,
+          maxValue: maxValue === null ? "" : String(maxValue),
+          minValue: minValue === null ? "" : String(minValue),
+          type,
+          unit: unit ?? "",
+        }),
+      ) ?? [EMPTY_ITEM],
       name: template?.name ?? "",
       timing: template?.timing ?? "opening",
     },
@@ -265,15 +272,7 @@ const ChecklistTemplateDialog = ({
       ))}
       <Button
         disabled={fields.length >= ITEMS_MAX}
-        onClick={() =>
-          append({
-            label: "",
-            maxValue: "",
-            minValue: "",
-            type: "check",
-            unit: "",
-          })
-        }
+        onClick={() => append(EMPTY_ITEM)}
         startIcon={<Add />}
         variant="outlined"
       >
