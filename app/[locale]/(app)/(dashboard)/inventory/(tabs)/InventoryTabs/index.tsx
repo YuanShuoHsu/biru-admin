@@ -17,7 +17,10 @@ const InventoryTabs = () => {
       ? [{ path: "/inventory/receipts" }]
       : []),
     ...(hasRolePermission(memberRole, { purchasing: ["read"] })
-      ? [{ path: "/inventory/suppliers" }]
+      ? [
+          { path: "/inventory/purchase-orders" },
+          { path: "/inventory/suppliers" },
+        ]
       : []),
   ];
 

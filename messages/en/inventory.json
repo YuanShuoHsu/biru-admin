@@ -270,6 +270,89 @@
     },
     "label": "Price history"
   },
+  "purchaseOrders": {
+    "actions": {
+      "cancel": {
+        "confirm": "Cancel this purchase order? It can no longer be sent or received against.",
+        "success": "Purchase order cancelled",
+        "title": "Cancel purchase order"
+      },
+      "close": {
+        "confirm": "Close this purchase order? Use this when the supplier will not deliver the remaining items.",
+        "success": "Purchase order closed",
+        "title": "Close purchase order"
+      },
+      "delete": {
+        "confirm": "Delete this draft purchase order? This cannot be undone.",
+        "success": "Purchase order deleted",
+        "title": "Delete purchase order"
+      },
+      "downloadPdf": {
+        "title": "Download PDF"
+      },
+      "label": "Actions",
+      "submit": {
+        "confirm": "Send this purchase order? If the supplier has an email address, the purchase order is emailed to them; otherwise it is only marked as ordered.",
+        "success": "Order placed",
+        "title": "Send purchase order"
+      },
+      "viewItems": {
+        "title": "View details"
+      }
+    },
+    "createdByEmail": {
+      "label": "Created by email"
+    },
+    "createdByName": {
+      "label": "Created by"
+    },
+    "itemCount": {
+      "label": "Items"
+    },
+    "items": {
+      "label": "Purchase order details",
+      "packageQuantity": {
+        "label": "Per package"
+      },
+      "quantity": {
+        "label": "Packages ordered"
+      },
+      "receivedQuantity": {
+        "label": "Received"
+      },
+      "unitPrice": {
+        "label": "Price per package"
+      }
+    },
+    "label": "Purchase orders",
+    "note": {
+      "label": "Notes"
+    },
+    "pdfFileName": "Purchase order",
+    "status": {
+      "label": "Status",
+      "options": {
+        "cancelled": "Cancelled",
+        "draft": "Draft",
+        "partiallyReceived": "Partially received",
+        "received": "Received",
+        "submitted": "Ordered"
+      }
+    },
+    "submittedAt": {
+      "label": "Sent at"
+    },
+    "supplierName": {
+      "label": "Supplier"
+    },
+    "totalPrice": {
+      "label": "Total",
+      "unavailable": "Includes unpriced items"
+    },
+    "unorderedItems": {
+      "label": "Deliveries not on this purchase order"
+    }
+  },
   "receipts": {
     "actions": {
       "label": "Actions",

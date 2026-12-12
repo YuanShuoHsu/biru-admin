@@ -270,6 +270,89 @@
     },
     "label": "价格记录"
   },
+  "purchaseOrders": {
+    "actions": {
+      "cancel": {
+        "confirm": "确定要取消这张采购单吗？取消后就不能再发送或对照点收。",
+        "success": "已取消采购单",
+        "title": "取消采购单"
+      },
+      "close": {
+        "confirm": "确定要结案这张采购单吗？供应商不再补送剩下的品项时使用。",
+        "success": "已结案采购单",
+        "title": "结案采购单"
+      },
+      "delete": {
+        "confirm": "确定要删除这张采购单草稿吗？删除后无法恢复。",
+        "success": "已删除采购单",
+        "title": "删除采购单"
+      },
+      "downloadPdf": {
+        "title": "下载 PDF"
+      },
+      "label": "操作",
+      "submit": {
+        "confirm": "确定要发送这张采购单吗？供应商有 Email 时会寄出采购单，否则只标记为已下单。",
+        "success": "已下单",
+        "title": "发送采购单"
+      },
+      "viewItems": {
+        "title": "查看明细"
+      }
+    },
+    "createdByEmail": {
+      "label": "创建者 Email"
+    },
+    "createdByName": {
+      "label": "创建者"
+    },
+    "itemCount": {
+      "label": "品项数"
+    },
+    "items": {
+      "label": "采购单明细",
+      "packageQuantity": {
+        "label": "每包量"
+      },
+      "quantity": {
+        "label": "订货包数"
+      },
+      "receivedQuantity": {
+        "label": "已到货量"
+      },
+      "unitPrice": {
+        "label": "每包单价"
+      }
+    },
+    "label": "采购单",
+    "note": {
+      "label": "备注"
+    },
+    "pdfFileName": "采购单",
+    "status": {
+      "label": "状态",
+      "options": {
+        "cancelled": "已取消",
+        "draft": "草稿",
+        "partiallyReceived": "部分到货",
+        "received": "已到货",
+        "submitted": "已下单"
+      }
+    },
+    "submittedAt": {
+      "label": "发送时间"
+    },
+    "supplierName": {
+      "label": "供应商"
+    },
+    "totalPrice": {
+      "label": "合计",
+      "unavailable": "含未定价品项"
+    },
+    "unorderedItems": {
+      "label": "不在采购单上的到货"
+    }
+  },
   "receipts": {
     "actions": {
       "label": "操作",

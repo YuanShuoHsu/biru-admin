@@ -1,4 +1,10 @@
-import type { BaseUnitCode, UnitCode } from "@/types/inventory";
+import type { ChipProps } from "@mui/material";
+
+import type {
+  BaseUnitCode,
+  PurchaseOrderStatus,
+  UnitCode,
+} from "@/types/inventory";
 
 export const UNIT_FACTORS: Record<UnitCode, number> = {
   GRM: 1,
@@ -14,6 +20,17 @@ export const BASE_UNIT_CODES: Record<UnitCode, BaseUnitCode> = {
   KGM: "GRM",
   LTR: "MLT",
   MLT: "MLT",
+};
+
+export const PURCHASE_ORDER_STATUS_COLORS: Record<
+  PurchaseOrderStatus,
+  ChipProps["color"]
+> = {
+  cancelled: "default",
+  draft: "default",
+  partiallyReceived: "warning",
+  received: "success",
+  submitted: "info",
 };
 
 export const SHELF_LIFE_DAYS_MAX = 3650;

@@ -41,6 +41,16 @@ export type InventoryTransaction =
   components["schemas"]["InventoryTransactionResponseDto"];
 export type InventoryTransactionListResponse =
   components["schemas"]["InventoryTransactionListResponseDto"];
+export type PurchaseOrder = components["schemas"]["PurchaseOrderResponseDto"];
+export type PurchaseOrderItem =
+  components["schemas"]["PurchaseOrderItemResponseDto"];
+export type PurchaseOrderListResponse =
+  components["schemas"]["PurchaseOrderListResponseDto"];
+export type PurchaseOrderStatus = components["schemas"]["PurchaseOrderStatus"];
+export type PurchaseOrderSummary =
+  components["schemas"]["PurchaseOrderSummaryDto"];
+export type PurchaseOrderUnorderedItem =
+  components["schemas"]["PurchaseOrderUnorderedItemResponseDto"];
 export type Recipe = components["schemas"]["RecipeResponseDto"];
 export type RecipeListResponse = components["schemas"]["RecipeListResponseDto"];
 export type MenuItemRecipeDetail =

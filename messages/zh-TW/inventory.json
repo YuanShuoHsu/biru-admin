@@ -270,6 +270,89 @@
     },
     "label": "價格紀錄"
   },
+  "purchaseOrders": {
+    "actions": {
+      "cancel": {
+        "confirm": "確定要取消這張採購單嗎？取消後就不能再送出或對照點收。",
+        "success": "已取消採購單",
+        "title": "取消採購單"
+      },
+      "close": {
+        "confirm": "確定要結案這張採購單嗎？供應商不再補送剩下的品項時使用。",
+        "success": "已結案採購單",
+        "title": "結案採購單"
+      },
+      "delete": {
+        "confirm": "確定要刪除這張採購單草稿嗎？刪除後無法復原。",
+        "success": "已刪除採購單",
+        "title": "刪除採購單"
+      },
+      "downloadPdf": {
+        "title": "下載 PDF"
+      },
+      "label": "操作",
+      "submit": {
+        "confirm": "確定要送出這張採購單嗎？供應商有 Email 時會寄出採購單，否則只標記為已下單。",
+        "success": "已下單",
+        "title": "送出採購單"
+      },
+      "viewItems": {
+        "title": "查看明細"
+      }
+    },
+    "createdByEmail": {
+      "label": "建立者 Email"
+    },
+    "createdByName": {
+      "label": "建立者"
+    },
+    "itemCount": {
+      "label": "品項數"
+    },
+    "items": {
+      "label": "採購單明細",
+      "packageQuantity": {
+        "label": "每包量"
+      },
+      "quantity": {
+        "label": "叫貨包數"
+      },
+      "receivedQuantity": {
+        "label": "已到貨量"
+      },
+      "unitPrice": {
+        "label": "每包單價"
+      }
+    },
+    "label": "採購單",
+    "note": {
+      "label": "備註"
+    },
+    "pdfFileName": "採購單",
+    "status": {
+      "label": "狀態",
+      "options": {
+        "cancelled": "已取消",
+        "draft": "草稿",
+        "partiallyReceived": "部分到貨",
+        "received": "已到貨",
+        "submitted": "已下單"
+      }
+    },
+    "submittedAt": {
+      "label": "送出時間"
+    },
+    "supplierName": {
+      "label": "供應商"
+    },
+    "totalPrice": {
+      "label": "合計",
+      "unavailable": "含未定價品項"
+    },
+    "unorderedItems": {
+      "label": "不在採購單上的到貨"
+    }
+  },
   "receipts": {
     "actions": {
       "label": "操作",
