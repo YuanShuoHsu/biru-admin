@@ -98,6 +98,7 @@ import {
   Schedule,
   Security,
   Settings,
+  ShoppingCart,
   SmartToy,
   SoupKitchen,
   Stars,
@@ -680,6 +681,20 @@ const routes: Route[] = [
         label: "inventory.receipts.label",
         query: ["organization", "page", "pageSize"],
         segment: "receipts",
+      },
+      {
+        children: [
+          {
+            icon: ShoppingCart,
+            label: "inventory.purchaseOrders.items.label",
+            query: ["organization"],
+            segment: "[purchaseOrderId]",
+          },
+        ],
+        icon: ShoppingCart,
+        label: "inventory.purchaseOrders.label",
+        query: ["organization", "page", "pageSize"],
+        segment: "purchase-orders",
       },
       {
         children: [

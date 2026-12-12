@@ -270,6 +270,88 @@
     },
     "label": "価格履歴"
   },
+  "purchaseOrders": {
+    "actions": {
+      "cancel": {
+        "confirm": "この発注書を取り消しますか？取り消すと送信や入荷の照合ができなくなります。",
+        "success": "発注書を取り消しました",
+        "title": "発注書を取り消す"
+      },
+      "close": {
+        "confirm": "この発注書を完了にしますか？仕入先が残りの品目を納品しない場合に使います。",
+        "success": "発注書を完了にしました",
+        "title": "発注書を完了にする"
+      },
+      "delete": {
+        "confirm": "この発注書の下書きを削除しますか？削除すると元に戻せません。",
+        "success": "発注書を削除しました",
+        "title": "発注書を削除"
+      },
+      "downloadPdf": {
+        "title": "PDF をダウンロード"
+      },
+      "label": "操作",
+      "submit": {
+        "confirm": "この発注書を送信しますか？仕入先にメールアドレスがある場合は発注書をメールで送り、ない場合は発注済みにするだけです。",
+        "success": "発注書を送信しました",
+        "title": "発注書を送信"
+      },
+      "viewItems": {
+        "title": "明細を表示"
+      }
+    },
+    "createdByEmail": {
+      "label": "作成者のメール"
+    },
+    "createdByName": {
+      "label": "作成者"
+    },
+    "itemCount": {
+      "label": "品目数"
+    },
+    "items": {
+      "label": "発注明細",
+      "packageQuantity": {
+        "label": "1 パッケージの量"
+      },
+      "quantity": {
+        "label": "発注パッケージ数"
+      },
+      "receivedQuantity": {
+        "label": "入荷済み数量"
+      },
+      "unitPrice": {
+        "label": "1 パッケージの単価"
+      }
+    },
+    "label": "発注書",
+    "note": {
+      "label": "備考"
+    },
+    "status": {
+      "label": "ステータス",
+      "options": {
+        "cancelled": "取消済み",
+        "draft": "下書き",
+        "partiallyReceived": "一部入荷",
+        "received": "入荷済み",
+        "submitted": "発注済み"
+      }
+    },
+    "submittedAt": {
+      "label": "送信日時"
+    },
+    "supplierName": {
+      "label": "仕入先"
+    },
+    "totalPrice": {
+      "label": "合計",
+      "unavailable": "価格未設定の品目あり"
+    },
+    "unorderedItems": {
+      "label": "発注書にない入荷"
+    }
+  },
   "receipts": {
     "actions": {
       "label": "操作",

@@ -34,6 +34,7 @@ import {
   organizationPointTransactionDtoTypeValues,
   payrollEarningCategoryValues,
   payrollStatementStatusValues,
+  purchaseOrderStatusValues,
   quantBotExecutorValues,
   quantBotModeValues,
   quantBotStatusValues,
@@ -240,6 +241,15 @@ export const getInventoryTransactionEnumOptions = (
   })),
   wasteReason: wasteReasonValues.map((value) => ({
     label: tInventory(`transactions.wasteReason.options.${value}`),
+    value,
+  })),
+});
+
+export const getPurchaseOrderEnumOptions = (
+  tInventory: ReturnType<typeof useTranslations<"inventory">>,
+) => ({
+  status: purchaseOrderStatusValues.map((value) => ({
+    label: tInventory(`purchaseOrders.status.options.${value}`),
     value,
   })),
 });

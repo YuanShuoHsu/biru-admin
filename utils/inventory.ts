@@ -17,6 +17,9 @@ import type {
   InventoryTransactionListResponse,
   InventoryTransactionSortField,
   MenuItemRecipeDetail,
+  PurchaseOrder,
+  PurchaseOrderListResponse,
+  PurchaseOrderStatus,
   Recipe,
   RecipeFilterField,
   RecipeIngredientFilterField,
@@ -123,6 +126,52 @@ export const getInventoryReceipt = cache(
   async (organizationSlug: string, receiptId: string, init?: RequestInit) =>
     fetcher<InventoryReceipt>(
       `/api/organizations/${organizationSlug}/inventory/receipts/${receiptId}`,
+      init,
+    ),
+);
+
+export const getPurchaseOrdersPath = (
+  organizationSlug: string,
+  {
+    status,
+    ...query
+  }: Pick<GridQuery<never, never>, "page" | "pageSize"> & {
+    status?: PurchaseOrderStatus;
+  },
+) => {
+  const params = getGridSearchParams(query);
+
+  if (status) params.set("status", status);
+
+  return `/api/organizations/${organizationSlug}/inventory/purchase-orders?${params}`;
+};
+
+export const getPurchaseOrders = cache(
+  async (
+    organizationSlug: string,
+    query: Parameters<typeof getPurchaseOrdersPath>[1] = {},
+    init?: RequestInit,
+  ) => {
+    const result = await fetcher<PurchaseOrderListResponse>(
+      getPurchaseOrdersPath(organizationSlug, query),
+      init,
+    );
+
+    return {
+      purchaseOrders: Array.isArray(result.data) ? result.data : [],
+      total: result.total || 0,
+    };
+  },
+);
+
+export const getPurchaseOrder = cache(
+  async (
+    organizationSlug: string,
+    purchaseOrderId: string,
+    init?: RequestInit,
+  ) =>
+    fetcher<PurchaseOrder>(
+      `/api/organizations/${organizationSlug}/inventory/purchase-orders/${purchaseOrderId}`,
       init,
     ),
 );
