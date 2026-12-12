@@ -165,6 +165,7 @@ const ChecklistHistory = ({
   const columns = useMemo<GridColDef[]>(
     () => [
       {
+        disableColumnMenu: true,
         disableExport: true,
         field: "actions",
         headerName: tChecklists("templates.actions.label"),

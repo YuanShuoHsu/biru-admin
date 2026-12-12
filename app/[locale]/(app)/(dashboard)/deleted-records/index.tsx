@@ -294,6 +294,7 @@ const DeletedRecords = ({
       ...(!isSelectMode
         ? [
             {
+              disableColumnMenu: true,
               field: "actions",
               filterable: false,
               headerName: tDeletedRecords("columns.actions"),
