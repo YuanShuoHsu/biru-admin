@@ -122,7 +122,7 @@
 | Frymaster   | [FPEL214 OCF30 節油型雙槽電炸爐](https://www.frymaster.com/Product/fam_dcvail/OCF30E-Ultimate-Oil-Conserving-14-kw-Electric-Fryers)                                                                                           | 大昌華嘉（DKSH 頁面列台灣可購） | 待詢價      | 雙槽各 30 磅油，內建濾油（另有分隔雙半槽版本） | 寬794×深784×高1153 | 原廠列 208–240V 三相，台灣版待確認 | 14kW＋14kW |
 
 - Henny Penny：Henny Penny 官方列給肯德基的開放式油炸機包含 Evolution Elite Electric 14X 系列，EEE142FF 就是這個系列的雙槽款；滙格也是 UNOX 烤箱的窗口，可一起詢價。可把薯條與雞肉、海鮮分槽炸，避免串味
-- Frymaster：麥當勞使用的品牌，但麥當勞用的 BIELA14 LOV 是麥當勞專規，一般通路買不到；OCF30 是同品牌公開販售的節油系列。詢價時確認台灣版的電壓、雙槽型號，以及分隔雙半槽版本能否各自控溫
+- Frymaster：麥當勞使用的品牌，但麥當勞用的 BIELA14 LOV 是麥當勞專用型號，台灣經銷沒有販售；OCF30 是同品牌公開販售的節油系列。詢價時確認台灣版的電壓、雙槽型號，以及分隔雙半槽版本能否各自控溫
 - 三相電：兩台都需要三相電，配電規劃時要預留
 
 決定前向各家確認：含安裝的報價、保固年限、報修到場時間、濾油耗材與零件是否有台灣庫存。
