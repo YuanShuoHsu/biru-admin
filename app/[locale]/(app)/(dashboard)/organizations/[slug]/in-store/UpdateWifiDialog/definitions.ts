@@ -6,8 +6,15 @@ export const useWifiFormSchema = () => {
 
   return z
     .object({
-      password: z.string(),
-      ssid: z.string().trim(),
+      password: z.string().regex(/^(?:[\x20-\x7e]{8,63})?$/, {
+        error: tValidation("wifiPassword.invalid"),
+      }),
+      ssid: z
+        .string()
+        .trim()
+        .refine((ssid) => new TextEncoder().encode(ssid).length <= 32, {
+          error: tValidation("wifiSsid.tooLong"),
+        }),
     })
     .refine(({ password, ssid }) => !password || !!ssid, {
       error: tValidation("wifiSsid.requiredWithPassword"),

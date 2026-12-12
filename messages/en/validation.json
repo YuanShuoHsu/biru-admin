@@ -532,6 +532,10 @@
     "maxDateTime": "Please choose a completion time that is now or earlier."
   },
   "wifiSsid": {
-    "requiredWithPassword": "Enter the Wi-Fi name when a password is set."
+    "requiredWithPassword": "Enter the Wi-Fi name when a password is set.",
+    "tooLong": "The Wi-Fi name can be at most 32 bytes (about 10 Chinese characters)."
+  },
+  "wifiPassword": {
+    "invalid": "The Wi-Fi password must be 8–63 characters of English letters, numbers, spaces or symbols, or left empty for an open network."
   }
 }
