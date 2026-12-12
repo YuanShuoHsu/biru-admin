@@ -268,7 +268,7 @@ const AdminWaitlist = ({
 
     await mutate();
 
-    return true;
+    return succeeded.map(({ id }) => id);
   };
 
   const confirmBatchTransition = (
@@ -276,7 +276,7 @@ const AdminWaitlist = ({
     status: TransferStatus,
     title: React.ReactNode,
   ) =>
-    new Promise<boolean>((resolve) => {
+    new Promise<boolean | string[]>((resolve) => {
       setDialog({
         content: (
           <DialogContentText>
@@ -297,9 +297,7 @@ const AdminWaitlist = ({
         ),
         onCancel: async () => resolve(false),
         onConfirm: async () => {
-          await handleBatchTransition(ids, status);
-
-          resolve(true);
+          resolve(await handleBatchTransition(ids, status));
         },
         open: true,
         title,
