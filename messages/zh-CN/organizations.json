@@ -131,6 +131,22 @@
       "url": "URL",
       "username": "ID"
     },
+    "kitchenStations": {
+      "add": "新增工作站",
+      "addSuccess": "已新增“{name}”",
+      "description": "“厨房出单”按工作站分流：指定了工作站的菜单分类与品项只在该工作站显示，未指定的在所有工作站显示。在菜单的分类或品项设置中指定工作站。",
+      "empty": "尚未设置工作站",
+      "label": "工作站",
+      "name": {
+        "label": "名称",
+        "placeholder": "例如：吧台"
+      },
+      "remove": "删除工作站",
+      "removeConfirm": "删除“{name}”后，使用此工作站的分类与品项会改为不指定工作站，在所有工作站显示。确定要删除吗？",
+      "removeSuccess": "已删除“{name}”",
+      "rename": "重新命名",
+      "renameSuccess": "已将工作站改名为“{name}”"
+    },
     "label": "现场点餐",
     "orderTicketPrinters": {
       "add": "新增打印机",

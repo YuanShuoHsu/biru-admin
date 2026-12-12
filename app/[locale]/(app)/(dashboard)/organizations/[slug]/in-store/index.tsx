@@ -8,9 +8,12 @@ import { useForm } from "react-hook-form";
 import useSWR, { useSWRConfig } from "swr";
 
 import {
+  type KitchenStationForm,
   type OrderTicketPrinterForm,
+  useKitchenStationFormSchema,
   useOrderTicketPrinterFormSchema,
 } from "./definitions";
+import RenameKitchenStationDialog from "./RenameKitchenStationDialog";
 import RenameOrderTicketPrinterDialog from "./RenameOrderTicketPrinterDialog";
 import UpdateDineInTableCountDialog from "./UpdateDineInTableCountDialog";
 import UpdateWifiDialog from "./UpdateWifiDialog";
@@ -40,8 +43,10 @@ import { styled } from "@mui/material/styles";
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
 import type {
+  CreateKitchenStationDto,
   CreateOrderTicketPrinterDto,
   DineInTableTokenResponse,
+  KitchenStation,
   OrderModeTokenResponse,
   OrderQrSecretResponse,
 } from "@/types/orders";
@@ -79,6 +84,10 @@ const AddPrinterForm = styled(FormBox)(({ theme }) => ({
   flexWrap: "wrap",
   gap: theme.spacing(1),
 }));
+
+const KitchenStationStack = styled(ActionsStack)({
+  alignItems: "center",
+});
 
 const CardsStack = styled(Stack)(({ theme }) => ({
   gap: theme.spacing(2),
@@ -1000,6 +1009,169 @@ const OrderTicketPrintersCard = ({
   );
 };
 
+interface KitchenStationItemProps {
+  onChanged: () => Promise<unknown>;
+  organizationSlug: string;
+  station: KitchenStation;
+}
+
+const KitchenStationItem = ({
+  onChanged,
+  organizationSlug,
+  station: { id, name },
+}: KitchenStationItemProps) => {
+  const { setDialog } = useDialogStore((state) => state);
+
+  const tOrganizations = useTranslations("organizations");
+
+  const stationUrl = `/api/organizations/${organizationSlug}/kitchen-stations/${id}`;
+
+  const handleRename = () =>
+    setDialog({
+      content: (
+        <RenameKitchenStationDialog
+          name={name}
+          onChanged={onChanged}
+          stationUrl={stationUrl}
+        />
+      ),
+      formId: "rename-kitchen-station-form",
+      open: true,
+      title: tOrganizations("inStore.kitchenStations.rename"),
+    });
+
+  const handleRemove = () =>
+    setDialog({
+      content: (
+        <DialogContentText>
+          {tOrganizations("inStore.kitchenStations.removeConfirm", { name })}
+        </DialogContentText>
+      ),
+      onConfirm: async () => {
+        try {
+          await fetcher(stationUrl, { method: "DELETE" });
+          enqueueSnackbar(
+            tOrganizations("inStore.kitchenStations.removeSuccess", { name }),
+            { variant: "success" },
+          );
+        } finally {
+          await onChanged();
+        }
+      },
+      open: true,
+      title: tOrganizations("inStore.kitchenStations.remove"),
+    });
+
+  return (
+    <KitchenStationStack direction="row">
+      <BoldTypography variant="body1">{name}</BoldTypography>
+      <Button onClick={handleRename} variant="outlined">
+        {tOrganizations("inStore.kitchenStations.rename")}
+      </Button>
+      <Button color="error" onClick={handleRemove} variant="outlined">
+        {tOrganizations("inStore.kitchenStations.remove")}
+      </Button>
+    </KitchenStationStack>
+  );
+};
+
+interface KitchenStationsCardProps {
+  organizationSlug: string;
+}
+
+const KitchenStationsCard = ({
+  organizationSlug,
+}: KitchenStationsCardProps) => {
+  const tOrganizations = useTranslations("organizations");
+
+  const stationsUrl = `/api/organizations/${organizationSlug}/kitchen-stations`;
+
+  const {
+    data: stations,
+    error,
+    mutate,
+  } = useSWR<KitchenStation[]>(stationsUrl);
+
+  const kitchenStationFormSchema = useKitchenStationFormSchema();
+
+  const {
+    formState: { errors, isSubmitting },
+    handleSubmit,
+    register,
+    reset,
+  } = useForm<KitchenStationForm>({
+    defaultValues: { name: "" },
+    resolver: zodResolver(kitchenStationFormSchema),
+  });
+
+  const onSubmit = handleSubmit(async ({ name }) => {
+    try {
+      await fetcher<KitchenStation>(stationsUrl, {
+        body: JSON.stringify({ name } satisfies CreateKitchenStationDto),
+        headers: { "Content-Type": "application/json" },
+        method: "POST",
+      });
+
+      reset();
+      enqueueSnackbar(
+        tOrganizations("inStore.kitchenStations.addSuccess", { name }),
+        { variant: "success" },
+      );
+
+      await mutate();
+    } catch (error) {
+      enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+    }
+  });
+
+  return (
+    <Card variant="outlined">
+      <StyledCardContent>
+        <BoldTypography color="textSecondary" variant="subtitle2">
+          {tOrganizations("inStore.kitchenStations.label")}
+        </BoldTypography>
+        <Typography variant="body2">
+          {tOrganizations("inStore.kitchenStations.description")}
+        </Typography>
+        {!stations && error && <ErrorAlert onRetry={() => mutate()} />}
+        {stations &&
+          (stations.length ? (
+            stations.map((station) => (
+              <KitchenStationItem
+                key={station.id}
+                onChanged={mutate}
+                organizationSlug={organizationSlug}
+                station={station}
+              />
+            ))
+          ) : (
+            <Typography color="textSecondary" variant="body2">
+              {tOrganizations("inStore.kitchenStations.empty")}
+            </Typography>
+          ))}
+        {stations && (
+          <AddPrinterForm onSubmit={onSubmit}>
+            <TextField
+              error={!!errors.name}
+              helperText={errors.name?.message}
+              label={tOrganizations("inStore.kitchenStations.name.label")}
+              placeholder={tOrganizations(
+                "inStore.kitchenStations.name.placeholder",
+              )}
+              size="small"
+              slotProps={{ htmlInput: { maxLength: 50 } }}
+              {...register("name")}
+            />
+            <Button loading={isSubmitting} type="submit" variant="outlined">
+              {tOrganizations("inStore.kitchenStations.add")}
+            </Button>
+          </AddPrinterForm>
+        )}
+      </StyledCardContent>
+    </Card>
+  );
+};
+
 interface OrganizationsSlugInStoreProps {
   canUpdateTableCount: boolean;
   organization: OrganizationResponse;
@@ -1033,6 +1205,7 @@ const OrganizationsSlugInStore = ({
       <WaitlistQrCodeCard organizationSlug={organizationSlug} />
       <OrderQrSecretCard organizationSlug={organizationSlug} />
       <InvoicePrinterCard organizationSlug={organizationSlug} />
+      <KitchenStationsCard organizationSlug={organizationSlug} />
       <OrderTicketPrintersCard organizationSlug={organizationSlug} />
     </CardsStack>
   );

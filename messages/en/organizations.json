@@ -131,6 +131,22 @@
       "url": "URL",
       "username": "ID"
     },
+    "kitchenStations": {
+      "add": "Add station",
+      "addSuccess": "Added \"{name}\"",
+      "description": "The Kitchen screen is split by station: menu sections and items assigned to a station show only on that station, and unassigned ones show on every station. Assign stations in the menu's section or item settings.",
+      "empty": "No kitchen stations yet",
+      "label": "Kitchen stations",
+      "name": {
+        "label": "Name",
+        "placeholder": "e.g. Bar"
+      },
+      "remove": "Delete station",
+      "removeConfirm": "After deleting \"{name}\", sections and items using this station will no longer have a station and will show on every station. Delete it?",
+      "removeSuccess": "Deleted \"{name}\"",
+      "rename": "Rename",
+      "renameSuccess": "Renamed the station to \"{name}\""
+    },
     "label": "In-store ordering",
     "orderTicketPrinters": {
       "add": "Add printer",

@@ -455,6 +455,9 @@
   "printerName": {
     "required": "请输入名称。"
   },
+  "kitchenStationName": {
+    "required": "请输入名称。"
+  },
   "checklistItemLabel": {
     "maxLength": "项目名称不能超过 100 个字符。",
     "required": "项目名称为必填。"
