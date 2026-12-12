@@ -195,7 +195,9 @@ interface SelectAllTransferListColumn<T> {
 
 export interface SelectAllTransferListAction {
   disabled?: (ids: string[]) => boolean;
-  onTransfer: (ids: string[]) => boolean | Promise<boolean>;
+  onTransfer: (
+    ids: string[],
+  ) => boolean | string[] | Promise<boolean | string[]>;
   title: string;
 }
 
@@ -277,9 +279,12 @@ const SelectAllTransferList = <
     action: SelectAllTransferListAction,
     ids: string[],
   ) => {
-    if (!(await action.onTransfer(ids))) return;
+    const transferred = await action.onTransfer(ids);
+    if (!transferred) return;
 
-    setCheckedIn((prev) => uncheck(prev, ids));
+    setCheckedIn((prev) =>
+      uncheck(prev, transferred === true ? ids : transferred),
+    );
   };
 
   const renderList = (
