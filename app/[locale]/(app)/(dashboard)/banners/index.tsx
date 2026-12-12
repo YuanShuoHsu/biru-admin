@@ -298,14 +298,21 @@ const Banners = ({
   );
 
   const handleDeleteBanner = useCallback(
-    ({ id }: Banner) => {
+    ({ alt, id, imageUrl }: Banner) => {
       setDialog({
         content: (
-          <DialogContentText>
-            {tBanners.rich("actions.deleteBanner.confirm", {
-              bold: (chunks) => <strong>{chunks}</strong>,
-            })}
-          </DialogContentText>
+          <ConfirmStack>
+            <DialogContentText>
+              {tBanners.rich("actions.deleteBanner.confirm", {
+                bold: (chunks) => <strong>{chunks}</strong>,
+              })}
+            </DialogContentText>
+            <StyledAvatar
+              alt={localize(alt, locale) || tBanners("image.label")}
+              src={imageUrl ?? undefined}
+              variant="rounded"
+            />
+          </ConfirmStack>
         ),
         onConfirm: async () => {
           try {
@@ -324,7 +331,7 @@ const Banners = ({
         title: tBanners("actions.deleteBanner.title"),
       });
     },
-    [mutate, setDialog, tBanners],
+    [locale, mutate, setDialog, tBanners],
   );
 
   const handleEnterBatchDeleteMode = useCallback(() => {
