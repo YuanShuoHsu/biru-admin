@@ -38,6 +38,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/attendance/members/export.csv": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 匯出組織成員與其出勤設定 CSV */
+    get: operations["AttendanceEmployeesController_exportMembers"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/attendance/legal-status-obligations": {
     parameters: {
       query?: never;
@@ -5252,6 +5269,42 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/kitchen-stations": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 查詢門市的工作站 */
+    get: operations["KitchenStationsController_findAll"];
+    put?: never;
+    /** 新增工作站，排在最後 */
+    post: operations["KitchenStationsController_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/kitchen-stations/{stationId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** 刪除工作站：分類與品項改為不指定工作站；仍有工作單印表機使用它時要先移除印表機 */
+    delete: operations["KitchenStationsController_remove"];
+    options?: never;
+    head?: never;
+    /** 重新命名工作站 */
+    patch: operations["KitchenStationsController_rename"];
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/operating-costs": {
     parameters: {
       query?: never;
@@ -7242,6 +7295,7 @@ export interface components {
       | "annualLeaveDeferralInUse"
       | "annualLeaveDeferralInvalid"
       | "attendanceAnnualLeaveNoticeExportTooLarge"
+      | "attendanceEmployeeExportTooLarge"
       | "attendanceHolidaySubstituteExportTooLarge"
       | "attendanceLeaveBalanceExportTooLarge"
       | "attendanceLeaveCaseExportTooLarge"
@@ -8686,6 +8740,7 @@ export interface components {
       | "equipmentMaintenanceTask"
       | "equipmentMaintenanceLog"
       | "purchaseOrder"
+      | "kitchenStation"
       | "employee"
       | "attendanceSetting"
       | "leaveCase"
@@ -9107,12 +9162,16 @@ export interface components {
       /** @description issueTrigger=spend 的單筆滿額門檻 */
       issueMinSpend?: number;
       issueTrigger?: components["schemas"]["CouponIssueTrigger"] | null;
+      /** @description 品項範圍每筆訂單最多折幾份，依單價由高到低取；null = 不限。訂單範圍一律不限 */
+      maxDiscountedQuantity?: number | null;
       menuItemIds?: string[];
       menuSectionIds?: string[];
       minSubtotal?: number | null;
       perUserLimit?: number | null;
       /** @description 兌換所需點數；null = 不可用點數兌換 */
       pointsCost?: number | null;
+      /** @description 品項範圍：訂單裡沒被這張券折到的份中，至少要有一份屬於這些分類（含子分類）才適用；null = 不限 */
+      requiredMenuSectionIds?: string[] | null;
       scope?: components["schemas"]["CouponScope"];
       totalLimit?: number | null;
       /** Format: date-time */
@@ -9132,6 +9191,7 @@ export interface components {
       isPublic: boolean;
       issueMinSpend?: string | null;
       issueTrigger?: components["schemas"]["CouponIssueTrigger"] | null;
+      maxDiscountedQuantity?: number | null;
       menuItemIds?: string[] | null;
       /** @description 指定品項的名稱清單（依 menuItemIds 順序，管理列表顯示用） */
       menuItemNames?: string[] | null;
@@ -9141,6 +9201,7 @@ export interface components {
       minSubtotal?: string | null;
       perUserLimit?: number | null;
       pointsCost?: number | null;
+      requiredMenuSectionIds?: string[] | null;
       scope: components["schemas"]["CouponScope"];
       totalLimit?: number | null;
       usedCount: number;
@@ -9201,6 +9262,7 @@ export interface components {
       isPublic: boolean;
       issueMinSpend?: string | null;
       issueTrigger?: components["schemas"]["CouponIssueTrigger"] | null;
+      maxDiscountedQuantity?: number | null;
       menuItemIds?: string[] | null;
       /** @description 指定品項的名稱清單（依 menuItemIds 順序，管理列表顯示用） */
       menuItemNames?: string[] | null;
@@ -9210,6 +9272,7 @@ export interface components {
       minSubtotal?: string | null;
       perUserLimit?: number | null;
       pointsCost?: number | null;
+      requiredMenuSectionIds?: string[] | null;
       scope: components["schemas"]["CouponScope"];
       totalLimit?: number | null;
       usedCount: number;
@@ -9250,12 +9313,16 @@ export interface components {
       /** @description issueTrigger=spend 的單筆滿額門檻 */
       issueMinSpend?: number;
       issueTrigger?: components["schemas"]["CouponIssueTrigger"] | null;
+      /** @description 品項範圍每筆訂單最多折幾份，依單價由高到低取；null = 不限。訂單範圍一律不限 */
+      maxDiscountedQuantity?: number | null;
       menuItemIds?: string[];
       menuSectionIds?: string[];
       minSubtotal?: number | null;
       perUserLimit?: number | null;
       /** @description 兌換所需點數；null = 不可用點數兌換 */
       pointsCost?: number | null;
+      /** @description 品項範圍：訂單裡沒被這張券折到的份中，至少要有一份屬於這些分類（含子分類）才適用；null = 不限 */
+      requiredMenuSectionIds?: string[] | null;
       scope?: components["schemas"]["CouponScope"];
       totalLimit?: number | null;
       /** Format: date-time */
@@ -10167,6 +10234,7 @@ export interface components {
       | "cash_device"
       | "equipment"
       | "equipment_maintenance_task"
+      | "kitchen_station"
       | "operating_cost"
       | "store_photo"
       | "supplier"
@@ -13780,6 +13848,8 @@ export interface components {
       image?: string | null;
       /** @description 工作單印表機；null 時沿用上層分類，最上層也沒設就印到預設工作單印表機 */
       orderTicketPrinterId?: string | null;
+      /** @description 工作站；不能和不同於目前值的 orderTicketPrinterId 同時送出，null 時沿用上層分類 */
+      kitchenStationId?: string | null;
     };
     MenuSectionResponseDto: {
       id: string;
@@ -13790,6 +13860,8 @@ export interface components {
       imageUrl: string | null;
       /** @description 工作單印表機；null 時沿用上層分類，最上層也沒設就印到預設工作單印表機 */
       orderTicketPrinterId: string | null;
+      /** @description 工作站；null 時沿用上層分類 */
+      kitchenStationId: string | null;
       /** Format: date-time */
       createdAt: string;
       /** Format: date-time */
@@ -13824,6 +13896,8 @@ export interface components {
       image?: string | null;
       /** @description 工作單印表機；null 時沿用上層分類，最上層也沒設就印到預設工作單印表機 */
       orderTicketPrinterId?: string | null;
+      /** @description 工作站；不能和不同於目前值的 orderTicketPrinterId 同時送出，null 時沿用上層分類 */
+      kitchenStationId?: string | null;
     };
     /**
      * @description 可販售的點餐模式；省略代表四種全開
@@ -13909,6 +13983,8 @@ export interface components {
       offer?: components["schemas"]["CreateOfferDto"];
       /** @description 工作單印表機；null 時沿用所屬分類 */
       orderTicketPrinterId?: string | null;
+      /** @description 工作站；不能和不同於目前值的 orderTicketPrinterId 同時送出，null 時沿用所屬分類 */
+      kitchenStationId?: string | null;
     };
     QuantitativeValueDto: {
       unitText?: string;
@@ -13954,6 +14030,8 @@ export interface components {
       menuSectionId?: string | null;
       /** @description 工作單印表機；null 時沿用所屬分類 */
       orderTicketPrinterId: string | null;
+      /** @description 工作站；null 時沿用所屬分類 */
+      kitchenStationId: string | null;
       name: components["schemas"]["LocalizedTextDto"];
       description?: components["schemas"]["LocalizedTextDto"] | null;
       imageUrl: string | null;
@@ -14076,6 +14154,8 @@ export interface components {
       offer?: components["schemas"]["CreateOfferDto"];
       /** @description 工作單印表機；null 時沿用所屬分類 */
       orderTicketPrinterId?: string | null;
+      /** @description 工作站；不能和不同於目前值的 orderTicketPrinterId 同時送出，null 時沿用所屬分類 */
+      kitchenStationId?: string | null;
     };
     UpdateOfferDto: {
       /** @example 150.00 */
@@ -15018,6 +15098,23 @@ export interface components {
       name: string;
       address: string;
       representativeName: string;
+    };
+    KitchenStationResponseDto: {
+      id: string;
+      name: string;
+      sortOrder: number;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      updatedAt: string;
+    };
+    CreateKitchenStationDto: {
+      /** @example 吧台 */
+      name: string;
+    };
+    UpdateKitchenStationDto: {
+      /** @example 吧台 */
+      name: string;
     };
     /** @enum {string} */
     OperatingCostFilterField:
@@ -17506,6 +17603,43 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["AttendanceMembersResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AttendanceEmployeesController_exportMembers: {
+    parameters: {
+      query?: {
+        filterOperator?: components["schemas"]["FilterOperator"];
+        /** @description 快速搜尋命中的列舉條件,格式為 field:value1,value2 */
+        quickFilterEnums?: string[];
+        sortDirection?: components["schemas"]["SortDirection"];
+        filterField?: components["schemas"]["AttendanceEmployeeFilterField"];
+        sortBy?: components["schemas"]["AttendanceEmployeeSortField"];
+        filterValue?: string;
+        quickFilterValue?: string;
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "text/csv": string;
         };
       };
       /** @description Internal server error */
@@ -30484,6 +30618,126 @@ export interface operations {
       };
     };
   };
+  KitchenStationsController_findAll: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["KitchenStationResponseDto"][];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  KitchenStationsController_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateKitchenStationDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["KitchenStationResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  KitchenStationsController_remove: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        stationId: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  KitchenStationsController_rename: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        stationId: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateKitchenStationDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["KitchenStationResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   OperatingCostsController_findAll: {
     parameters: {
       query?: {
@@ -34917,6 +35171,7 @@ export const attendanceErrorCodeValues: ReadonlyArray<
   "annualLeaveDeferralInUse",
   "annualLeaveDeferralInvalid",
   "attendanceAnnualLeaveNoticeExportTooLarge",
+  "attendanceEmployeeExportTooLarge",
   "attendanceHolidaySubstituteExportTooLarge",
   "attendanceLeaveBalanceExportTooLarge",
   "attendanceLeaveCaseExportTooLarge",
@@ -35464,6 +35719,7 @@ export const auditResourceValues: ReadonlyArray<
   "equipmentMaintenanceTask",
   "equipmentMaintenanceLog",
   "purchaseOrder",
+  "kitchenStation",
   "employee",
   "attendanceSetting",
   "leaveCase",
@@ -35818,6 +36074,7 @@ export const deletedRecordTableValues: ReadonlyArray<
   "cash_device",
   "equipment",
   "equipment_maintenance_task",
+  "kitchen_station",
   "operating_cost",
   "store_photo",
   "supplier",
