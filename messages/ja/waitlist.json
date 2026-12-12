@@ -45,7 +45,8 @@
     "action": "編集",
     "label": "順番待ちを編集",
     "renumbered": "人数のグループが変わったため、{from} を {to} に変更し最後尾に移動しました",
-    "success": "{ticketNumber} を更新しました"
+    "success": "{ticketNumber} を更新しました",
+    "unavailable": "{ticketNumber} は編集できなくなりました"
   },
   "empty": "順番待ちはありません",
   "group": "{prefix} 区分",

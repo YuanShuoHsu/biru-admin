@@ -45,7 +45,8 @@
     "action": "수정",
     "label": "대기 수정",
     "renumbered": "인원 그룹이 바뀌어 {from}이(가) {to}(으)로 변경되고 맨 뒤로 이동했습니다",
-    "success": "{ticketNumber}을(를) 수정했습니다"
+    "success": "{ticketNumber}을(를) 수정했습니다",
+    "unavailable": "{ticketNumber}은(는) 더 이상 수정할 수 없습니다"
   },
   "empty": "대기 중인 팀이 없습니다",
   "group": "{prefix} 그룹",

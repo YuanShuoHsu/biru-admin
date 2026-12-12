@@ -45,7 +45,8 @@
     "action": "編輯",
     "label": "編輯候位",
     "renumbered": "人數已換組，{from} 改為 {to} 並排到該組最後",
-    "success": "已更新 {ticketNumber}"
+    "success": "已更新 {ticketNumber}",
+    "unavailable": "{ticketNumber} 已無法編輯"
   },
   "empty": "目前沒有候位",
   "group": "{prefix} 組",

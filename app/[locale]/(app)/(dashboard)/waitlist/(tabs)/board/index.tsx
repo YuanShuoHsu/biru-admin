@@ -220,7 +220,13 @@ const AdminWaitlist = ({
     const latest = (await mutate()) || waitlist;
     const current = latest.tickets.find(({ id }) => id === ticket.id);
 
-    if (!current || !isEditable(current)) return;
+    if (!current || !isEditable(current)) {
+      enqueueSnackbar(
+        tWaitlist("edit.unavailable", { ticketNumber: ticket.ticketNumber }),
+        { variant: "warning" },
+      );
+      return;
+    }
 
     setDialog({
       content: (
