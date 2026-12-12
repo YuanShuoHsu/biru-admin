@@ -95,7 +95,7 @@ const CreateUserDialogContent = ({
       email: "",
       password: "",
       confirmPassword: "",
-      emailSubscribed: true,
+      emailSubscribed: false,
       role: "",
     },
     resolver: zodResolver(createUserFormSchema),
