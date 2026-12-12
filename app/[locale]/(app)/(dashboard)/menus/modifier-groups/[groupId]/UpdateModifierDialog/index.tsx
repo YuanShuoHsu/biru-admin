@@ -115,17 +115,11 @@ const UpdateModifierDialog = ({
             priceAdjustment: priceAdjustment?.trim() ? priceAdjustment : null,
             ...(availability && { availability }),
             ...(dirtyFields.inventoryLevel?.value && {
-              inventoryLevel:
-                inventoryLevel?.value || modifier.inventoryLevel?.unitText
-                  ? {
-                      ...(inventoryLevel?.value && {
-                        value: Number(inventoryLevel.value),
-                      }),
-                      ...(modifier.inventoryLevel?.unitText && {
-                        unitText: modifier.inventoryLevel.unitText,
-                      }),
-                    }
+              inventoryLevel: {
+                value: inventoryLevel?.value
+                  ? Number(inventoryLevel.value)
                   : null,
+              },
             }),
             dailyLimit: dailyLimit ? Number(dailyLimit) : null,
             availableModes,

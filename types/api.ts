@@ -13913,9 +13913,9 @@ export interface components {
     OrderMode: "counter" | "dineIn" | "driveThru" | "pickup";
     /** @enum {string} */
     ItemAvailability: "InStock" | "SoldOut" | "Discontinued";
-    QuantitativeValueDto: {
-      unitText?: string;
-      value?: number;
+    QuantitativeValuePatchDto: {
+      unitText?: string | null;
+      value?: number | null;
     };
     EligibleQuantityDto: {
       /**
@@ -13935,8 +13935,10 @@ export interface components {
        * @example 15
        */
       deliveryLeadTimeMinutes?: number | null;
-      /** @description 當日剩餘庫存數量 */
-      inventoryLevel?: components["schemas"]["QuantitativeValueDto"] | null;
+      /** @description 當日剩餘庫存數量；更新時只改有帶的欄位，欄位為 null 時移除，整個為 null 時清除 */
+      inventoryLevel?:
+        | components["schemas"]["QuantitativeValuePatchDto"]
+        | null;
       /** @description 每日限量；每個營業日開始時（門市前一天打烊到當天開店的中點，沒有打烊空檔時為台灣時間 04:00）把剩餘數量恢復為此數。null 代表非每日限量 */
       dailyLimit?: number | null;
       /** @description 限購；登入會員以同門市同營業日累計，未登入以每筆訂單計。只有設了每日限量才可設，且不得大於每日限量。null 代表不限購 */
@@ -13990,6 +13992,10 @@ export interface components {
       orderTicketPrinterId?: string | null;
       /** @description 工作站；不能和不同於目前值的 orderTicketPrinterId 同時送出，null 時沿用所屬分類 */
       kitchenStationId?: string | null;
+    };
+    QuantitativeValueDto: {
+      unitText?: string;
+      value?: number;
     };
     OfferResponseDto: {
       id: string;
@@ -14169,8 +14175,10 @@ export interface components {
        * @example 15
        */
       deliveryLeadTimeMinutes?: number | null;
-      /** @description 當日剩餘庫存數量 */
-      inventoryLevel?: components["schemas"]["QuantitativeValueDto"] | null;
+      /** @description 當日剩餘庫存數量；更新時只改有帶的欄位，欄位為 null 時移除，整個為 null 時清除 */
+      inventoryLevel?:
+        | components["schemas"]["QuantitativeValuePatchDto"]
+        | null;
       /** @description 每日限量；每個營業日開始時（門市前一天打烊到當天開店的中點，沒有打烊空檔時為台灣時間 04:00）把剩餘數量恢復為此數。null 代表非每日限量 */
       dailyLimit?: number | null;
       /** @description 限購；登入會員以同門市同營業日累計，未登入以每筆訂單計。只有設了每日限量才可設，且不得大於每日限量。null 代表不限購 */
@@ -14319,8 +14327,10 @@ export interface components {
       maxSelectionCount?: number | null;
     };
     CreateModifierDto: {
-      /** @description 當日剩餘數量；null 代表不限量 */
-      inventoryLevel?: components["schemas"]["QuantitativeValueDto"] | null;
+      /** @description 當日剩餘數量；null 代表不限量。更新時只改有帶的欄位，欄位為 null 時移除 */
+      inventoryLevel?:
+        | components["schemas"]["QuantitativeValuePatchDto"]
+        | null;
       /** @description 每日限量；每個營業日開始時（門市前一天打烊到當天開店的中點，沒有打烊空檔時為台灣時間 04:00）把剩餘數量恢復為此數。null 代表非每日限量 */
       dailyLimit?: number | null;
       /**
@@ -14361,8 +14371,10 @@ export interface components {
       total: number;
     };
     UpdateModifierDto: {
-      /** @description 當日剩餘數量；null 代表不限量 */
-      inventoryLevel?: components["schemas"]["QuantitativeValueDto"] | null;
+      /** @description 當日剩餘數量；null 代表不限量。更新時只改有帶的欄位，欄位為 null 時移除 */
+      inventoryLevel?:
+        | components["schemas"]["QuantitativeValuePatchDto"]
+        | null;
       /** @description 每日限量；每個營業日開始時（門市前一天打烊到當天開店的中點，沒有打烊空檔時為台灣時間 04:00）把剩餘數量恢復為此數。null 代表非每日限量 */
       dailyLimit?: number | null;
       /** @description 選項名稱 */
