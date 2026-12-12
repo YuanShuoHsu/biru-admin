@@ -313,7 +313,7 @@
     }
   },
   "kitchenStation": {
-    "itemHelperText": "When not set, the section's station is used",
+    "itemHelperText": "When not set, the section's station is used; with none set, it shows on every station",
     "label": "Kitchen station",
     "placeholder": "Not set",
     "sectionHelperText": "When not set, the parent section's station is used; with none set, it shows on every station"

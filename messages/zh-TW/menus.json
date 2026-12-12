@@ -313,7 +313,7 @@
     }
   },
   "kitchenStation": {
-    "itemHelperText": "未指定時沿用分類的設定",
+    "itemHelperText": "未指定時沿用分類的設定；都未指定時在所有工作站顯示",
     "label": "工作站",
     "placeholder": "未指定",
     "sectionHelperText": "未指定時沿用上層分類的設定；都未指定時在所有工作站顯示"

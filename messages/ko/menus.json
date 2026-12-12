@@ -313,7 +313,7 @@
     }
   },
   "kitchenStation": {
-    "itemHelperText": "지정하지 않으면 분류의 설정을 따릅니다",
+    "itemHelperText": "지정하지 않으면 분류의 설정을 따르며, 어디에도 지정되지 않으면 모든 스테이션에 표시됩니다",
     "label": "스테이션",
     "placeholder": "미지정",
     "sectionHelperText": "지정하지 않으면 상위 분류의 설정을 따르며, 어디에도 지정되지 않으면 모든 스테이션에 표시됩니다"
