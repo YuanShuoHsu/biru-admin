@@ -304,6 +304,7 @@
       "label": "建立者 Email"
     },
     "createdByName": {
+      "auto": "系統自動建立",
       "label": "建立者"
     },
     "itemCount": {

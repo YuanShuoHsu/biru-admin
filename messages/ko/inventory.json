@@ -304,6 +304,7 @@
       "label": "작성자 이메일"
     },
     "createdByName": {
+      "auto": "시스템 자동 생성",
       "label": "작성자"
     },
     "itemCount": {

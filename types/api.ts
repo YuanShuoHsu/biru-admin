@@ -12595,12 +12595,19 @@ export interface components {
       | "partiallyReceived"
       | "received"
       | "cancelled";
+    /**
+     * @description manual：成員手動建立；auto：每日依低庫存自動產生的草稿
+     * @enum {string}
+     */
+    PurchaseOrderSource: "manual" | "auto";
     PurchaseOrderSummaryDto: {
       id: string;
       organizationId: string;
       supplierId: string | null;
       supplierName: string | null;
       status: components["schemas"]["PurchaseOrderStatus"];
+      /** @description manual：成員手動建立；auto：每日依低庫存自動產生的草稿 */
+      source: components["schemas"]["PurchaseOrderSource"];
       note?: string | null;
       /** Format: date-time */
       submittedAt: string | null;
@@ -12654,6 +12661,8 @@ export interface components {
       supplierId: string | null;
       supplierName: string | null;
       status: components["schemas"]["PurchaseOrderStatus"];
+      /** @description manual：成員手動建立；auto：每日依低庫存自動產生的草稿 */
+      source: components["schemas"]["PurchaseOrderSource"];
       note?: string | null;
       /** Format: date-time */
       submittedAt: string | null;
@@ -37152,6 +37161,9 @@ export const inventoryTransactionSortFieldValues: ReadonlyArray<
 export const purchaseOrderStatusValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["PurchaseOrderStatus"]
 > = ["draft", "submitted", "partiallyReceived", "received", "cancelled"];
+export const purchaseOrderSourceValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["PurchaseOrderSource"]
+> = ["manual", "auto"];
 export const recipeIngredientFilterFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["RecipeIngredientFilterField"]
 > = ["ingredientName", "requiredQuantity", "createdAt", "updatedAt"];

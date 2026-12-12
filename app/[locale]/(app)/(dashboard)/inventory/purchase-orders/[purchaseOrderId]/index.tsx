@@ -227,7 +227,10 @@ const PurchaseOrderDetail = ({
     {
       key: "createdByName",
       label: tInventory("purchaseOrders.createdByName.label"),
-      value: purchaseOrder.createdByName || <EmptyCell />,
+      value:
+        purchaseOrder.source === "auto"
+          ? tInventory("purchaseOrders.createdByName.auto")
+          : (purchaseOrder.createdByName ?? tCommon("deletedAccount")),
     },
     {
       key: "createdByEmail",
