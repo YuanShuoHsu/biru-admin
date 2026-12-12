@@ -26,6 +26,9 @@ import {
   Button,
   DialogContentText,
   IconButton,
+  List,
+  ListItem,
+  ListItemText,
   Stack,
   Tooltip,
 } from "@mui/material";
@@ -53,6 +56,10 @@ import { localize } from "@/utils/locale";
 const ToolbarStack = styled(Stack)(({ theme }) => ({
   flexWrap: "wrap",
   alignItems: "center",
+  gap: theme.spacing(1),
+}));
+
+const ConfirmStack = styled(Stack)(({ theme }) => ({
   gap: theme.spacing(1),
 }));
 
@@ -241,12 +248,31 @@ const DeletedRecords = ({
 
     setDialog({
       content: (
-        <DialogContentText>
-          {tDeletedRecords.rich("batchRestore.submit.confirm", {
-            bold: (chunks) => <strong>{chunks}</strong>,
-            count,
-          })}
-        </DialogContentText>
+        <ConfirmStack>
+          <DialogContentText>
+            {tDeletedRecords.rich("batchRestore.submit.confirm", {
+              bold: (chunks) => <strong>{chunks}</strong>,
+              count,
+            })}
+          </DialogContentText>
+          <List dense disablePadding>
+            {selectedRows.map(({ batchId, label, relatedCount, tableName }) => (
+              <ListItem disableGutters key={batchId}>
+                <ListItemText
+                  primary={
+                    getLabel(label, locale) ||
+                    tDeletedRecords(`table.${tableName}`)
+                  }
+                  secondary={
+                    relatedCount
+                      ? tDeletedRecords("related", { count: relatedCount })
+                      : undefined
+                  }
+                />
+              </ListItem>
+            ))}
+          </List>
+        </ConfirmStack>
       ),
       onConfirm: async () => {
         try {
@@ -275,6 +301,7 @@ const DeletedRecords = ({
   }, [
     apiRef,
     clearRowSelection,
+    locale,
     mutate,
     restoreBatches,
     selectedRows,
