@@ -14,6 +14,7 @@
     "actions": "Actions",
     "deletedAt": "Deleted at",
     "deletedBy": "Deleted by",
+    "deletedByEmail": "Deleted by (email)",
     "organization": "Store",
     "related": "Related data",
     "resource": "Type",

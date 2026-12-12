@@ -375,6 +375,13 @@ const DeletedRecords = ({
         renderCell: renderEmptyableCell,
         sortable: false,
       },
+      {
+        field: "deletedByEmail",
+        filterable: false,
+        headerName: tDeletedRecords("columns.deletedByEmail"),
+        renderCell: renderEmptyableCell,
+        sortable: false,
+      },
     ],
     [
       dateFilterOperators,

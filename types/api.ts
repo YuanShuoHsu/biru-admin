@@ -10468,6 +10468,8 @@ export interface components {
       relatedCount: number;
       /** @description 由稽核紀錄比對出的刪除者；查不到時為 null */
       deletedBy?: string | null;
+      /** @description 刪除者的 email；查不到時為 null */
+      deletedByEmail?: string | null;
       /** @description 目前操作者可否還原（店內須具備各資料的建立權限） */
       canRestore: boolean;
       /** @description 不能還原的原因：ownerOnly＝要還原擁有者成員或邀請、操作者不是擁有者；forbidden＝角色沒有這些資料的權限；closed＝門市停業中；revokedPlatformAdmin＝要還原以平台管理員身分加入的成員、該使用者已不是平台管理員。可以還原時為 null */

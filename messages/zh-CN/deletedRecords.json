@@ -14,6 +14,7 @@
     "actions": "操作",
     "deletedAt": "删除时间",
     "deletedBy": "删除者",
+    "deletedByEmail": "删除者邮箱",
     "organization": "店家",
     "related": "相关数据",
     "resource": "类型",
