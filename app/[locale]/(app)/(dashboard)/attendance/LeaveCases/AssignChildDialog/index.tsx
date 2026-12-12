@@ -40,6 +40,7 @@ const AssignChildDialog = ({
   const { closeDialog, setDialog } = useDialogStore((state) => state);
 
   const tAttendance = useTranslations("attendance");
+  const tCommon = useTranslations("common");
 
   const assignChildFormSchema = useAssignChildFormSchema();
 
@@ -119,7 +120,9 @@ const AssignChildDialog = ({
           .filter(({ employeeId }) => employeeId === leaveCase.employeeId)
           .map(({ id, label, reference }) => (
             <MenuItem key={id} value={id}>
-              {label} · {reference}
+              {label}
+              {tCommon("middleDot")}
+              {reference}
             </MenuItem>
           ))}
       </TextField>

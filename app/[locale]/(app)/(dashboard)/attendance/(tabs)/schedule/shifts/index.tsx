@@ -177,6 +177,7 @@ const Shifts = ({
   const apiRef = useGridApiRef();
 
   const tAttendance = useTranslations("attendance");
+  const tCommon = useTranslations("common");
 
   const updateQuery = useUpdateQuery();
 
@@ -335,7 +336,7 @@ const Shifts = ({
             labels={Object.fromEntries(
               selectedRows.map((shift) => [
                 shift.id,
-                `${shift.employeeName} · ${formatScheduledShift(format, shift)}`,
+                `${shift.employeeName}${tCommon("middleDot")}${formatScheduledShift(format, shift)}`,
               ]),
             )}
             method="POST"
@@ -357,7 +358,7 @@ const Shifts = ({
           { count: selectedRows.length },
         ),
       }),
-    [base, format, mutate, selectedRows, setDialog, tAttendance],
+    [base, format, mutate, selectedRows, setDialog, tAttendance, tCommon],
   );
 
   const hasCorrectedShift = useMemo(

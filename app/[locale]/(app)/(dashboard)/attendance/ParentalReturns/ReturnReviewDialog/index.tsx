@@ -42,6 +42,7 @@ const ReturnReviewDialog = ({
   const format = useFormatter();
 
   const tAttendance = useTranslations("attendance");
+  const tCommon = useTranslations("common");
 
   const returnReviewFormSchema = useReturnReviewFormSchema(
     status === "rejected",
@@ -100,8 +101,11 @@ const ReturnReviewDialog = ({
   return (
     <FormBox id="attendance-return-review-form" onSubmit={onSubmit}>
       <Typography>
-        {parentalReturn.employeeName} · {tAttendance("returnsAt")}:{" "}
-        {date(parentalReturn.returnsAt)} · {parentalReturn.reason}
+        {parentalReturn.employeeName}
+        {tCommon("middleDot")}
+        {tAttendance("returnsAt")}: {date(parentalReturn.returnsAt)}
+        {tCommon("middleDot")}
+        {parentalReturn.reason}
       </Typography>
       <TextField
         error={!!errors.reason}

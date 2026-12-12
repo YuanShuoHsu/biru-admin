@@ -172,6 +172,7 @@ const LeaveCases = ({
   const format = useFormatter();
 
   const tAttendance = useTranslations("attendance");
+  const tCommon = useTranslations("common");
 
   const enumOptions = useMemo(
     () => getAttendanceLeaveTypeNameEnumOptions(tAttendance),
@@ -387,7 +388,7 @@ const LeaveCases = ({
               ({ employeeName, id, leaveTypeName, leaveTypeStatutoryKind }) => (
                 <ListItem disableGutters key={id}>
                   <ListItemText
-                    primary={`${employeeName} · ${getStatutoryLeaveName(
+                    primary={`${employeeName}${tCommon("middleDot")}${getStatutoryLeaveName(
                       tAttendance,
                       {
                         name: leaveTypeName,
@@ -446,6 +447,7 @@ const LeaveCases = ({
     selectedRows,
     setDialog,
     tAttendance,
+    tCommon,
   ]);
 
   const handleCancelLeaveCaseBatchDelete = useCallback(() => {
