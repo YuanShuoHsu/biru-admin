@@ -419,6 +419,11 @@
       "label": "オプション名",
       "placeholder": "オプション名を入力してください"
     },
+    "eligibleQuantity": {
+      "maxValue": {
+        "helperText": "このオプションを選んだ品目と追加オプションの数量を合計します。ログイン会員は当日の累計、未ログインのお客様は注文ごとに数えます"
+      }
+    },
     "priceAdjustment": {
       "label": "追加料金",
       "placeholder": "価格調整を入力してください"

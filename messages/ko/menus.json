@@ -419,6 +419,11 @@
       "label": "옵션 이름",
       "placeholder": "옵션 이름을 입력해 주세요"
     },
+    "eligibleQuantity": {
+      "maxValue": {
+        "helperText": "이 옵션을 선택한 항목과 추가 옵션의 수량을 합산합니다. 로그인한 회원은 당일 누적, 비로그인 고객은 주문별로 계산합니다"
+      }
+    },
     "priceAdjustment": {
       "label": "추가 금액",
       "placeholder": "가격 조정을 입력해 주세요"

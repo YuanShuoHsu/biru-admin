@@ -643,6 +643,17 @@ const Modifiers = ({
             .trim(),
       },
       {
+        field: "eligibleQuantity",
+        filterable: false,
+        headerName: `${tMenus("items.offers.eligibleQuantity.maxValue.label")} ${tCommon("optional")}`,
+        renderCell: renderEmptyableCell,
+        sortable: false,
+        valueGetter: (_value: unknown, { eligibleQuantity }: Modifier) =>
+          eligibleQuantity == null
+            ? ""
+            : format.number(eligibleQuantity.maxValue),
+      },
+      {
         field: "createdAt",
         filterOperators: dateFilterOperators,
         headerName: tMenus("createdAt"),
