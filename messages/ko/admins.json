@@ -132,6 +132,8 @@
     "current": "현재",
     "expired": "만료됨",
     "expiresAt": "만료일",
+    "impersonatorName": "대리 로그인한 관리자",
+    "impersonatorEmail": "대리 로그인한 관리자 이메일",
     "ipAddress": {
       "label": "IP 주소",
       "placeholder": "귀하의 IP 주소를 입력해 주세요"

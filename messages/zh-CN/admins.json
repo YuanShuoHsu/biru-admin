@@ -132,6 +132,8 @@
     "current": "当前",
     "expired": "已过期",
     "expiresAt": "到期时间",
+    "impersonatorName": "模拟登录者",
+    "impersonatorEmail": "模拟登录者邮箱",
     "ipAddress": {
       "label": "IP 地址",
       "placeholder": "请输入您的 IP 地址"

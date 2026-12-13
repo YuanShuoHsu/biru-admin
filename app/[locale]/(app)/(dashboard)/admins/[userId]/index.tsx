@@ -356,6 +356,20 @@ const UserSessions = ({
         renderCell: renderEmptyableCell,
       },
       {
+        field: "impersonatorName",
+        filterable: false,
+        headerName: tUserSessions("impersonatorName"),
+        renderCell: renderEmptyableCell,
+        sortable: false,
+      },
+      {
+        field: "impersonatorEmail",
+        filterable: false,
+        headerName: tUserSessions("impersonatorEmail"),
+        renderCell: renderEmptyableCell,
+        sortable: false,
+      },
+      {
         field: "createdAt",
         filterOperators: dateFilterOperators,
         headerName: tUserSessions("createdAt"),
