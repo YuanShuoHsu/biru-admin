@@ -328,13 +328,18 @@ const Admins = ({
   const handleSetUserPassword = useCallback(
     (user: User) => {
       setDialog({
-        content: <SetUserPasswordDialogContent user={user} />,
+        content: (
+          <SetUserPasswordDialogContent
+            mutateAdmins={mutateAdmins}
+            user={user}
+          />
+        ),
         formId: "set-user-password-form",
         open: true,
         title: tAdmins("actions.setUserPassword.title"),
       });
     },
-    [setDialog, tAdmins],
+    [mutateAdmins, setDialog, tAdmins],
   );
 
   const handleBanUser = useCallback(

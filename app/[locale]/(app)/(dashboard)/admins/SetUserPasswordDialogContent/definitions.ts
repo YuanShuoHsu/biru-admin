@@ -20,6 +20,7 @@ export const useSetUserPasswordFormSchema = () => {
         .string()
         .trim()
         .min(1, { error: tValidation("confirmPassword.required") }),
+      revokeSessions: z.boolean(),
     })
     .refine(
       ({ newPassword, confirmPassword }) => newPassword === confirmPassword,
