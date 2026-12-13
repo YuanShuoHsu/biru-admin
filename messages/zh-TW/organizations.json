@@ -131,6 +131,23 @@
       "url": "URL",
       "username": "ID"
     },
+    "kitchenStations": {
+      "add": "新增工作站",
+      "addSuccess": "已新增「{name}」",
+      "description": "「廚房出單」依工作站分流：指定了工作站的菜單分類與品項只在該工作站顯示，未指定的在所有工作站顯示。有兩個以上工作站時，可在菜單的分類或品項設定指定工作站。",
+      "empty": "尚未設定工作站",
+      "label": "工作站",
+      "linkedToPrinter": "與工作單印表機連動：請在下方的印表機改名或刪除",
+      "name": {
+        "label": "名稱",
+        "placeholder": "例如：吧台"
+      },
+      "remove": "刪除工作站",
+      "removeConfirm": "刪除「{name}」後，使用此工作站的分類與品項會改為不指定工作站，在所有工作站顯示。確定要刪除嗎？",
+      "removeSuccess": "已刪除「{name}」",
+      "rename": "重新命名",
+      "renameSuccess": "已將工作站改名為「{name}」"
+    },
     "label": "現場點餐",
     "orderTicketPrinters": {
       "add": "新增印表機",

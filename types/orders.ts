@@ -40,6 +40,10 @@ export type UpdateOrderTicketPrinterDto =
 export type ReprintOrderTicketDto =
   components["schemas"]["ReprintOrderTicketDto"];
 export type KitchenStation = components["schemas"]["KitchenStationResponseDto"];
+export type CreateKitchenStationDto =
+  components["schemas"]["CreateKitchenStationDto"];
+export type UpdateKitchenStationDto =
+  components["schemas"]["UpdateKitchenStationDto"];
 export type OrderTicketPrinterStatus =
   components["schemas"]["OrderTicketPrinterStatusDto"];
 export type ResetInvoicePrintDto =

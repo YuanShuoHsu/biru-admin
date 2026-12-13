@@ -455,6 +455,9 @@
   "printerName": {
     "required": "이름을 입력하세요."
   },
+  "kitchenStationName": {
+    "required": "이름을 입력하세요."
+  },
   "checklistItemLabel": {
     "maxLength": "항목 이름은 100자를 초과할 수 없습니다.",
     "required": "항목 이름은 필수입니다."
