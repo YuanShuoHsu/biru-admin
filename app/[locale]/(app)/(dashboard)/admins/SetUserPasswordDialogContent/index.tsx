@@ -124,11 +124,16 @@ const SetUserPasswordDialogContent = ({
                   });
 
               if (error) {
-                enqueueSnackbar(error.message, { variant: "error" });
+                enqueueSnackbar(
+                  tAdmins("actions.setUserPassword.revokeSessionsFailed", {
+                    message: error.message ?? "",
+                  }),
+                  { variant: "error" },
+                );
               }
 
               mutateAdmins();
-              if (isCurrentUser) mutate(deviceSessionsKey);
+              mutate(deviceSessionsKey);
             }
 
             closeDialog();

@@ -79,6 +79,7 @@
       },
       "revokeOtherSessions": "Sign out from other devices",
       "revokeSessions": "Sign this user out of all devices",
+      "revokeSessionsFailed": "Password updated, but signing out of devices failed: {message}",
       "success": "Password updated for {email}",
       "title": "Set password"
     },

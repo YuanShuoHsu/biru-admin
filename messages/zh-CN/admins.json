@@ -79,6 +79,7 @@
       },
       "revokeOtherSessions": "登出其他设备",
       "revokeSessions": "同时登出此用户的所有设备",
+      "revokeSessionsFailed": "密码已更新，但登出设备失败：{message}",
       "success": "已更新 {email} 的密码",
       "title": "设置密码"
     },

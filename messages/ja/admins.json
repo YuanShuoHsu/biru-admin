@@ -79,6 +79,7 @@
       },
       "revokeOtherSessions": "他のデバイスからサインアウト",
       "revokeSessions": "このユーザーをすべてのデバイスからサインアウト",
+      "revokeSessionsFailed": "パスワードは更新されましたが、デバイスからのサインアウトに失敗しました：{message}",
       "success": "{email} のパスワードを更新しました",
       "title": "パスワード設定"
     },
