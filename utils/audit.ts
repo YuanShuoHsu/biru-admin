@@ -28,6 +28,21 @@ export const ADMIN_SCOPE_AUDIT_RESOURCES: AuditResource[] = [
   "userCoupon",
 ];
 
+const ATTENDANCE_AUDIT_LOG_PATHS = {
+  employee: "/attendance/settings/employees",
+  leaveCase: "/attendance/leave/cases",
+  leaveType: "/attendance/leave/leave-types",
+  leaveBalance: "/attendance/leave/balances",
+  parentalReturn: "/attendance/leave/parental-returns",
+  holidaySubstitute: "/attendance/schedule/holiday-substitutes",
+  attendanceRequest: "/attendance/schedule/reviews",
+  shift: "/attendance/schedule/shifts",
+  shiftType: "/attendance/schedule/shift-types",
+  payslip: "/attendance/payroll/statements",
+  earningType: "/attendance/payroll/earning-types",
+  taxIdentity: "/attendance/payroll/withholding",
+} satisfies Partial<Record<AuditResource, string>>;
+
 export const getAuditLogHref = (
   resource: AuditResource,
   resourceId: string,
@@ -85,6 +100,21 @@ export const getAuditLogHref = (
       return `/waitlist/list/${resourceId}/audit-logs`;
     case "orderReview":
       return "/orders/reviews";
+    case "employee":
+    case "leaveCase":
+    case "leaveType":
+    case "leaveBalance":
+    case "parentalReturn":
+    case "holidaySubstitute":
+    case "attendanceRequest":
+    case "shift":
+    case "shiftType":
+    case "payslip":
+    case "earningType":
+    case "taxIdentity":
+      return action === "export"
+        ? null
+        : `${ATTENDANCE_AUDIT_LOG_PATHS[resource]}/${resourceId}/audit-logs`;
     case "cashDevice":
     case "catalogSection":
     case "catalogItem":
@@ -101,26 +131,14 @@ export const getAuditLogHref = (
     case "team":
     case "pointSetting":
     case "pointTransaction":
-    case "employee":
     case "equipment":
     case "equipmentMaintenanceTask":
     case "equipmentMaintenanceLog":
     case "attendanceSetting":
-    case "leaveCase":
-    case "leaveType":
-    case "leaveBalance":
     case "leaveDeferral":
-    case "holidaySubstitute":
-    case "attendanceRequest":
-    case "shift":
-    case "shiftType":
     case "parentalChild":
-    case "parentalReturn":
     case "payrollTerm":
-    case "payslip":
-    case "earningType":
     case "withholdingUnit":
-    case "taxIdentity":
     case "withholdingCertificate":
     case "purchaseOrder":
     case "kitchenStation":
