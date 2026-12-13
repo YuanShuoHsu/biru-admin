@@ -356,6 +356,10 @@
   },
   "receipts": {
     "actions": {
+      "create": {
+        "success": "입고를 검수했습니다",
+        "title": "입고 검수"
+      },
       "label": "작업",
       "viewItems": {
         "title": "상세 보기"
@@ -366,6 +370,31 @@
     },
     "createdByName": {
       "label": "검수자"
+    },
+    "form": {
+      "amount": {
+        "label": "입고 수량"
+      },
+      "expiresOn": {
+        "helperText": "입력하지 않으면 식자재의 입고 후 보관 일수와 입고일로 계산합니다",
+        "label": "유통기한"
+      },
+      "ingredient": {
+        "label": "식자재"
+      },
+      "items": {
+        "add": "품목 추가",
+        "remove": "품목 삭제",
+        "required": "식자재를 하나 이상 추가해 주세요."
+      },
+      "receivedAt": {
+        "helperText": "입력하지 않으면 제출 시각으로 기록합니다"
+      },
+      "suggestions": "재고 부족 식자재 {count}개 추가",
+      "unit": {
+        "label": "단위",
+        "packages": "포장 (포장당 {quantity})"
+      }
     },
     "itemCount": {
       "label": "품목 수"

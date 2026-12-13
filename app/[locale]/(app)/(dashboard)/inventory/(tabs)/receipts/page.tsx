@@ -57,6 +57,7 @@ export const generateMetadata = async ({
 };
 
 interface InventoryReceiptsContentProps {
+  canCreate: boolean;
   canViewPurchasing: boolean;
   filterField?: InventoryReceiptFilterField;
   filterOperator?: FilterOperator;
@@ -137,6 +138,9 @@ const InventoryReceiptsPage = async ({
 
   const memberRole = await getMemberRole(organization.id);
 
+  const canCreate = hasRolePermission(memberRole, {
+    inventoryTransaction: ["create"],
+  });
   const canViewPurchasing = hasRolePermission(memberRole, {
     purchasing: ["read"],
   });
@@ -164,6 +168,7 @@ const InventoryReceiptsPage = async ({
   return (
     <Suspense fallback={<InventoryReceipts loading />}>
       <InventoryReceiptsContent
+        canCreate={canCreate}
         canViewPurchasing={canViewPurchasing}
         filterField={filterField}
         filterOperator={filterOperator}

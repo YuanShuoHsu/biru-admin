@@ -4,6 +4,10 @@ import { useFormatter, useTranslations } from "next-intl";
 import { useCallback, useMemo } from "react";
 import useSWR from "swr";
 
+import InventoryReceiptDialog, {
+  INVENTORY_RECEIPT_FORM_ID,
+} from "./InventoryReceiptDialog";
+
 import DataGrid from "@/components/DataGrid";
 import { renderEmptyableCell } from "@/components/EmptyCell";
 
@@ -20,11 +24,13 @@ import { useFormatMoney } from "@/hooks/useFormatMoney";
 
 import { useRouter } from "@/i18n/navigation";
 
-import { ListAlt } from "@mui/icons-material";
-import { IconButton, Stack, Tooltip } from "@mui/material";
+import { Add, ListAlt } from "@mui/icons-material";
+import { Button, IconButton, Stack, Tooltip } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import type { GridColDef, GridRenderCellParams } from "@mui/x-data-grid";
 import { useGridApiRef } from "@mui/x-data-grid";
+
+import { useDialogStore } from "@/providers/dialog-store-provider";
 
 import type { FilterOperator, SortDirection } from "@/types/dataGrid";
 import type {
@@ -45,7 +51,14 @@ const ActionsStack = styled(Stack)(({ theme }) => ({
   gap: theme.spacing(1),
 }));
 
+const ToolbarStack = styled(Stack)(({ theme }) => ({
+  flexWrap: "wrap",
+  alignItems: "center",
+  gap: theme.spacing(2),
+}));
+
 interface InventoryReceiptsProps {
+  canCreate?: boolean;
   canViewPurchasing?: boolean;
   filterField?: InventoryReceiptFilterField;
   filterOperator?: FilterOperator;
@@ -62,6 +75,7 @@ interface InventoryReceiptsProps {
 }
 
 const InventoryReceipts = ({
+  canCreate = false,
   canViewPurchasing = false,
   filterField,
   filterOperator,
@@ -97,6 +111,8 @@ const InventoryReceipts = ({
     sortDirection,
   });
 
+  const { setDialog } = useDialogStore((state) => state);
+
   const dateFilterOperators = useDateFilterOperators();
   const numberFilterOperators = useNumberFilterOperators();
   const stringFilterOperators = useStringFilterOperators();
@@ -118,6 +134,7 @@ const InventoryReceipts = ({
       total: initialRowCount,
     },
     isValidating,
+    mutate,
   } = useSWR(
     !loading && [
       `/api/organizations/${organizationSlug}/inventory/receipts`,
@@ -143,6 +160,21 @@ const InventoryReceipts = ({
       },
     },
   );
+
+  const handleCreateReceipt = () =>
+    setDialog({
+      content: (
+        <InventoryReceiptDialog
+          canViewPurchasing={canViewPurchasing}
+          mutate={mutate}
+          organizationSlug={organizationSlug}
+        />
+      ),
+      formId: INVENTORY_RECEIPT_FORM_ID,
+      maxWidth: "md",
+      open: true,
+      title: tInventory("receipts.actions.create.title"),
+    });
 
   const handleViewItems = useCallback(
     ({ id }: InventoryReceiptSummary) =>
@@ -245,24 +277,38 @@ const InventoryReceipts = ({
   );
 
   return (
-    <DataGrid
-      {...DATA_GRID_PROPS}
-      apiRef={apiRef}
-      columns={columns}
-      filterMode="server"
-      filterModel={filterModel}
-      loading={loading || isValidating}
-      onFilterModelChange={handleFilterModelChange}
-      onPaginationModelChange={handlePaginationModelChange}
-      onSortModelChange={handleSortModelChange}
-      pageSizeOptions={getPageSizeOptions(paginationModel.pageSize)}
-      paginationMode="server"
-      paginationModel={paginationModel}
-      rowCount={rowCount}
-      rows={rows}
-      sortingMode="server"
-      sortModel={sortModel}
-    />
+    <>
+      {canCreate && (
+        <ToolbarStack direction="row">
+          <Button
+            onClick={handleCreateReceipt}
+            size="small"
+            startIcon={<Add />}
+            variant="contained"
+          >
+            {tInventory("receipts.actions.create.title")}
+          </Button>
+        </ToolbarStack>
+      )}
+      <DataGrid
+        {...DATA_GRID_PROPS}
+        apiRef={apiRef}
+        columns={columns}
+        filterMode="server"
+        filterModel={filterModel}
+        loading={loading || isValidating}
+        onFilterModelChange={handleFilterModelChange}
+        onPaginationModelChange={handlePaginationModelChange}
+        onSortModelChange={handleSortModelChange}
+        pageSizeOptions={getPageSizeOptions(paginationModel.pageSize)}
+        paginationMode="server"
+        paginationModel={paginationModel}
+        rowCount={rowCount}
+        rows={rows}
+        sortingMode="server"
+        sortModel={sortModel}
+      />
+    </>
   );
 };
 

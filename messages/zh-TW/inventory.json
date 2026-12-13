@@ -356,6 +356,10 @@
   },
   "receipts": {
     "actions": {
+      "create": {
+        "success": "已點收進貨",
+        "title": "新增進貨"
+      },
       "label": "操作",
       "viewItems": {
         "title": "查看明細"
@@ -366,6 +370,31 @@
     },
     "createdByName": {
       "label": "點收人"
+    },
+    "form": {
+      "amount": {
+        "label": "到貨數量"
+      },
+      "expiresOn": {
+        "helperText": "未填寫時，依食材的進貨後保存天數從到貨日推算",
+        "label": "到期日"
+      },
+      "ingredient": {
+        "label": "食材"
+      },
+      "items": {
+        "add": "新增品項",
+        "remove": "移除品項",
+        "required": "請至少新增一項食材。"
+      },
+      "receivedAt": {
+        "helperText": "未填寫時為送出當下"
+      },
+      "suggestions": "帶入 {count} 項低庫存的食材",
+      "unit": {
+        "label": "單位",
+        "packages": "包（每包 {quantity}）"
+      }
     },
     "itemCount": {
       "label": "品項數"
