@@ -72,12 +72,14 @@ const EMPTY_ITEM: PurchaseOrderForm["items"][number] = {
 };
 
 interface PurchaseOrderDialogProps {
+  onError?: () => void;
   onSaved: (purchaseOrder: PurchaseOrder) => void;
   organizationSlug: string;
   purchaseOrder?: PurchaseOrder;
 }
 
 const PurchaseOrderDialog = ({
+  onError,
   onSaved,
   organizationSlug,
   purchaseOrder,
@@ -147,13 +149,33 @@ const PurchaseOrderDialog = ({
   const onSubmitHandler = async (values: PurchaseOrderForm) => {
     const path = `/api/organizations/${organizationSlug}/inventory/purchase-orders`;
 
+    // 帶明細時後端會整份替換，並把每項單價與包裝規格改成食材目前的值，所以明細沒改就不送
+    const itemsChanged =
+      !purchaseOrder ||
+      values.items.length !== purchaseOrder.items.length ||
+      values.items.some(
+        ({ ingredientId, quantity }, index) =>
+          ingredientId !== purchaseOrder.items[index].ingredientId ||
+          Number(quantity) !== Number(purchaseOrder.items[index].quantity),
+      );
+
     const body = {
-      items: values.items,
+      items: itemsChanged ? values.items : undefined,
       note: values.note || null,
     } satisfies UpdatePurchaseOrderDto;
 
     try {
       setDialog({ confirmLoading: true });
+
+      if (purchaseOrder) {
+        const latest = await fetcher<PurchaseOrder>(
+          `${path}/${purchaseOrder.id}`,
+        );
+
+        // 每日排程會把品項補進既有草稿，整份替換前確認沒有人在對話框開著時改過
+        if (latest.updatedAt !== purchaseOrder.updatedAt)
+          throw new Error(tInventory("purchaseOrders.actions.update.stale"));
+      }
 
       const saved = await fetcher<PurchaseOrder>(
         purchaseOrder ? `${path}/${purchaseOrder.id}` : path,
@@ -185,6 +207,8 @@ const PurchaseOrderDialog = ({
       enqueueSnackbar(getErrorMessage(error), { variant: "error" });
 
       setDialog({ confirmLoading: false });
+
+      onError?.();
     }
   };
 
@@ -302,6 +326,7 @@ const PurchaseOrderDialog = ({
           <StyledIconButton
             aria-label={tInventory("purchaseOrders.items.remove")}
             color="error"
+            disabled={!supplier}
             onClick={() => remove(index)}
             size="small"
           >

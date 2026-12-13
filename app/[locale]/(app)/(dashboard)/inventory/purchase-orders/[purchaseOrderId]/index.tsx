@@ -134,6 +134,7 @@ const PurchaseOrderDetail = ({
     setDialog({
       content: (
         <PurchaseOrderDialog
+          onError={() => void mutate()}
           onSaved={(updated) => void mutate(updated, { revalidate: false })}
           organizationSlug={organizationSlug}
           purchaseOrder={purchaseOrder}
@@ -337,7 +338,7 @@ const PurchaseOrderDetail = ({
   return (
     <>
       <ActionsStack direction="row">
-        {canUpdate && status === "draft" && purchaseOrder.supplierId && (
+        {canUpdate && status === "draft" && (
           <Button
             onClick={handleUpdate}
             size="small"
