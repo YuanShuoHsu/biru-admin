@@ -76,7 +76,6 @@ const InventoryReceiptDialog = ({
   const {
     control,
     formState: { errors, isSubmitted },
-    getValues,
     handleSubmit,
     register,
     setValue,
@@ -112,24 +111,25 @@ const InventoryReceiptDialog = ({
     supplier &&
       `/api/organizations/${organizationSlug}/inventory/receipts/suggestions?supplierId=${supplier.id}`,
   );
-  const newSuggestions = suggestions.filter(
-    ({ id }) => !items.some(({ ingredient }) => ingredient?.id === id),
+  const filledItems = items.filter(
+    ({ amount, expiresOn, ingredient }) => ingredient || amount || expiresOn,
   );
+  const newSuggestions = suggestions
+    .filter(({ id }) => !items.some(({ ingredient }) => ingredient?.id === id))
+    .slice(0, ITEMS_MAX - filledItems.length);
 
   const handleApplySuggestions = () =>
-    replace(
-      [
-        ...getValues("items").filter(({ ingredient }) => ingredient),
-        ...newSuggestions.map((suggestion) => ({
-          ...EMPTY_ITEM,
-          ingredient: suggestion,
-          unit:
-            suggestion.packageQuantity && suggestion.packageUnitCode
-              ? ("packages" as const)
-              : ("quantity" as const),
-        })),
-      ].slice(0, ITEMS_MAX),
-    );
+    replace([
+      ...filledItems,
+      ...newSuggestions.map((suggestion) => ({
+        ...EMPTY_ITEM,
+        ingredient: suggestion,
+        unit:
+          suggestion.packageQuantity && suggestion.packageUnitCode
+            ? ("packages" as const)
+            : ("quantity" as const),
+      })),
+    ]);
 
   const onSubmitHandler = async (values: InventoryReceiptFormOutput) => {
     try {

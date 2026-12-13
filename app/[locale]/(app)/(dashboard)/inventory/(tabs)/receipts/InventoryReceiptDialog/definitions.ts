@@ -19,25 +19,40 @@ export const useInventoryReceiptFormSchema = () => {
   return z.object({
     items: z
       .array(
-        z.object({
-          amount: z
-            .string()
-            .trim()
-            .refine((value) => Number(value) > 0, {
-              error: tValidation("quantity.required"),
-            }),
-          expiresOn: z
-            .string()
-            .refine((value) => !value || !Number.isNaN(Date.parse(value)), {
-              error: tValidation("dateTime.invalid"),
-            }),
-          ingredient: z
-            .custom<ReceiptIngredientOption | null>()
-            .refine((value) => value !== null, {
-              error: tValidation("ingredientId.notSelected"),
-            }),
-          unit: z.enum(["packages", "quantity"]),
-        }),
+        z
+          .object({
+            amount: z
+              .string()
+              .trim()
+              .transform((value) => value.replace(/\.$/, ""))
+              .refine((value) => Number(value) > 0, {
+                error: tValidation("quantity.required"),
+              }),
+            expiresOn: z
+              .string()
+              .refine((value) => !value || !Number.isNaN(Date.parse(value)), {
+                error: tValidation("dateTime.invalid"),
+              }),
+            ingredient: z
+              .custom<ReceiptIngredientOption | null>()
+              .refine((value) => value !== null, {
+                error: tValidation("ingredientId.notSelected"),
+              }),
+            unit: z.enum(["packages", "quantity"]),
+          })
+          .superRefine(({ amount, unit }, context) => {
+            const [pattern, max] =
+              unit === "packages"
+                ? [/^\d{1,6}(\.\d{1,3})?$/, PACKAGES_MAX]
+                : [/^\d{1,9}(\.\d{1,3})?$/, QUANTITY_MAX];
+
+            if (Number(amount) > 0 && !pattern.test(amount))
+              context.addIssue({
+                code: "custom",
+                message: tValidation("number.max", { max }),
+                path: ["amount"],
+              });
+          }),
       )
       .min(1, { error: tInventory("receipts.form.items.required") })
       .max(ITEMS_MAX),
