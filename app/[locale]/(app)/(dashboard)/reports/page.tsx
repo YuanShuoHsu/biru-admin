@@ -28,6 +28,7 @@ import type { FilterOperator, SortDirection } from "@/types/dataGrid";
 import type { Organization } from "@/types/organizations";
 import type {
   BreakEvenReportResponse,
+  CustomerReportResponse,
   InventoryReportResponse,
   InvoicePeriodReportResponse,
   MenuEngineeringReportResponse,
@@ -56,6 +57,7 @@ import {
 interface ReportsPageProps {
   params: Promise<{ locale: Locale }>;
   searchParams: Promise<{
+    customerPeriod?: string;
     filterField?: string;
     filterOperator?: string;
     filterValue?: string;
@@ -67,6 +69,7 @@ interface ReportsPageProps {
     period?: string;
     quickFilterEnums?: string | string[];
     quickFilterValue?: string;
+    scope?: string;
     since?: string;
     sortBy?: string;
     sortDirection?: string;
@@ -87,7 +90,9 @@ export const generateMetadata = async ({
 
 interface ReportsContentProps {
   canManageOperatingCosts: boolean;
+  canViewBrandCustomers: boolean;
   canViewBreakEven: boolean;
+  canViewCustomers: boolean;
   canViewInventory: boolean;
   canViewPersonnel: boolean;
   canViewSales: boolean;
@@ -107,6 +112,7 @@ interface ReportsContentProps {
       FetchResult<BreakEvenReportResponse | undefined>,
       FetchResult<InvoicePeriodReportResponse | undefined>,
       FetchResult<MenuEngineeringReportResponse | undefined>,
+      FetchResult<CustomerReportResponse | undefined>,
     ]
   >;
   sortBy?: string;
@@ -122,6 +128,7 @@ const ReportsContent = async ({ reports, ...props }: ReportsContentProps) => {
     breakEvenResult,
     invoicesResult,
     menuEngineeringResult,
+    customersResult,
   ] = await reports;
 
   if (
@@ -130,7 +137,8 @@ const ReportsContent = async ({ reports, ...props }: ReportsContentProps) => {
     personnelResult.error ||
     breakEvenResult.error ||
     invoicesResult.error ||
-    menuEngineeringResult.error
+    menuEngineeringResult.error ||
+    customersResult.error
   )
     return <ErrorAlert />;
 
@@ -138,6 +146,7 @@ const ReportsContent = async ({ reports, ...props }: ReportsContentProps) => {
     <Reports
       {...props}
       breakEven={breakEvenResult.data}
+      customers={customersResult.data}
       inventory={inventoryResult.data}
       invoices={invoicesResult.data}
       key={props.organization.slug}
@@ -183,8 +192,12 @@ const ReportsPage = async ({ params, searchParams }: ReportsPageProps) => {
   const canManageOperatingCosts =
     isAdmin || hasRolePermission(memberRole, { operatingCost: ["update"] });
 
+  const canViewCustomers =
+    isAdmin || hasRolePermission(memberRole, { customerReport: ["read"] });
+
   const tabPermissions = {
     breakEven: canViewBreakEven,
+    customers: canViewCustomers,
     inventory: canViewInventory,
     invoices: canViewBreakEven,
     menuEngineering: canViewBreakEven,
@@ -196,7 +209,10 @@ const ReportsPage = async ({ params, searchParams }: ReportsPageProps) => {
 
   if (!tabs.length) notFound();
 
-  const view = resolveReportView(rawSearchParams, tabs);
+  const view = resolveReportView(
+    { ...rawSearchParams, scope: isAdmin ? rawSearchParams.scope : undefined },
+    tabs,
+  );
 
   const {
     filterField,
@@ -227,6 +243,10 @@ const ReportsPage = async ({ params, searchParams }: ReportsPageProps) => {
     groupBy: view.groupBy,
     month: view.month,
     ...(view.tab === "invoices" && { period: view.period }),
+    ...(view.tab === "customers" && {
+      customerPeriod: view.customerPeriod,
+      ...(isAdmin && { scope: view.scope }),
+    }),
     ...(view.targetProfit && { targetProfit: view.targetProfit }),
   });
 
@@ -322,11 +342,18 @@ const ReportsPage = async ({ params, searchParams }: ReportsPageProps) => {
         ? fetcher<MenuEngineeringReportResponse>(reportUrl, fetchOptions)
         : Promise.resolve(undefined),
     ),
+    settle(
+      view.tab === "customers"
+        ? fetcher<CustomerReportResponse>(reportUrl, fetchOptions)
+        : Promise.resolve(undefined),
+    ),
   ]);
 
   const reportsProps = {
     canManageOperatingCosts,
+    canViewBrandCustomers: isAdmin,
     canViewBreakEven,
+    canViewCustomers,
     canViewInventory,
     canViewPersonnel,
     canViewSales,

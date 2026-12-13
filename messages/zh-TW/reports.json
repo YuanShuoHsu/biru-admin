@@ -52,6 +52,25 @@
     "unknownFeeOrders": "有 {count, number} 筆綠界訂單沒有手續費資料，未計入金流手續費。",
     "unpricedItems": "有 {count, number} 個品項沒有食譜或食譜有未定價的食材，未計入銷貨成本與變動成本率。"
   },
+  "customers": {
+    "name": "姓名",
+    "email": "電子郵件",
+    "spending": "消費金額",
+    "spendingRank": "消費金額名次",
+    "visits": "來店天數",
+    "visitsRank": "來店天數名次",
+    "month": "月份",
+    "period": {
+      "label": "期間",
+      "month": "按月",
+      "all": "歷來"
+    },
+    "scope": {
+      "label": "範圍",
+      "brand": "全品牌",
+      "store": "本門市"
+    }
+  },
   "export": "匯出 CSV",
   "groupBy": {
     "category": "分類",
@@ -218,6 +237,7 @@
   "since": "開始日期",
   "tabs": {
     "breakEven": "損益平衡",
+    "customers": "顧客排行",
     "inventory": "庫存",
     "invoices": "發票",
     "menuEngineering": "品項獲利",

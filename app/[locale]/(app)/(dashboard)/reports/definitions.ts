@@ -15,6 +15,8 @@ import type { GridColType } from "@mui/x-data-grid";
 import {
   breakEvenItemFilterFieldValues,
   breakEvenItemSortFieldValues,
+  customerReportFilterFieldValues,
+  customerReportSortFieldValues,
   inventoryReportFilterFieldValues,
   inventoryReportSortFieldValues,
   menuEngineeringFilterFieldValues,
@@ -26,7 +28,7 @@ import {
   salesReportSortFieldValues,
 } from "@/types/api";
 import type { FilterOperator } from "@/types/dataGrid";
-import type { SalesReportGroupBy } from "@/types/reports";
+import type { CustomerReportScope, SalesReportGroupBy } from "@/types/reports";
 
 dayjs.extend(utc);
 dayjs.extend(timezonePlugin);
@@ -44,6 +46,7 @@ export const REPORT_TABS = [
   "breakEven",
   "invoices",
   "menuEngineering",
+  "customers",
 ] as const;
 
 export type ReportTab = (typeof REPORT_TABS)[number];
@@ -55,6 +58,10 @@ export const REPORT_GRID_FIELDS: Record<
   breakEven: {
     filterFields: breakEvenItemFilterFieldValues,
     sortFields: breakEvenItemSortFieldValues,
+  },
+  customers: {
+    filterFields: customerReportFilterFieldValues,
+    sortFields: customerReportSortFieldValues,
   },
   inventory: {
     filterFields: inventoryReportFilterFieldValues,
@@ -92,10 +99,14 @@ export const PERSONNEL_MONEY_FIELDS = [
   "totalCents",
 ] as const;
 
+export const CUSTOMER_REPORT_PERIODS = ["month", "all"] as const;
+
 export interface ReportView {
+  customerPeriod: (typeof CUSTOMER_REPORT_PERIODS)[number];
   groupBy: SalesReportGroupBy;
   month: string;
   period: string;
+  scope: CustomerReportScope;
   since: string;
   tab: ReportTab;
   targetProfit: string;
@@ -212,24 +223,28 @@ export const isValidRange = (since: string, until: string) => {
 };
 
 export const getDefaultReportMonth = (tab: ReportTab) =>
-  (tab === "breakEven"
+  (tab === "breakEven" || tab === "customers"
     ? storeToday()
     : storeToday().subtract(1, "month")
   ).format(MONTH_FORMAT);
 
 export const resolveReportView = (
   {
+    customerPeriod,
     groupBy,
     month,
     period,
+    scope,
     since,
     tab,
     targetProfit,
     until,
   }: {
+    customerPeriod?: string;
     groupBy?: string;
     month?: string;
     period?: string;
+    scope?: string;
     since?: string;
     tab?: string;
     targetProfit?: string;
@@ -243,6 +258,7 @@ export const resolveReportView = (
   const resolvedTab = tabs.find((value) => value === tab) ?? tabs[0];
 
   return {
+    customerPeriod: customerPeriod === "all" ? "all" : "month",
     groupBy:
       salesReportGroupByValues.find((value) => value === groupBy) ?? "day",
     month: isReportMonth(month) ? month : getDefaultReportMonth(resolvedTab),
@@ -250,6 +266,7 @@ export const resolveReportView = (
       period && getInvoicePeriods().includes(period)
         ? period
         : toInvoicePeriod(today.subtract(1, "month")),
+    scope: scope === "brand" ? "brand" : "store",
     since: hasRange ? since : today.startOf("month").format(DATE_FORMAT),
     tab: resolvedTab,
     targetProfit: isTargetProfit(targetProfit) ? targetProfit : "",
@@ -258,6 +275,7 @@ export const resolveReportView = (
 };
 
 export const getReportQuery = ({
+  customerPeriod,
   groupBy,
   month,
   period,
@@ -273,15 +291,18 @@ export const getReportQuery = ({
         ? { period }
         : tab === "breakEven"
           ? { month, ...(targetProfit && { targetProfit }) }
-          : {
-              since: toStoreDate(since).format(),
-              until: toStoreDate(until).add(1, "day").format(),
-              ...(tab === "sales" && { groupBy }),
-            },
+          : tab === "customers"
+            ? { period: customerPeriod === "all" ? "all" : month }
+            : {
+                since: toStoreDate(since).format(),
+                until: toStoreDate(until).add(1, "day").format(),
+                ...(tab === "sales" && { groupBy }),
+              },
   ).toString();
 
 const REPORT_PATHS: Record<ReportTab, string> = {
   breakEven: "break-even",
+  customers: "customers",
   inventory: "inventory",
   invoices: "invoices",
   menuEngineering: "menu-engineering",
@@ -289,8 +310,13 @@ const REPORT_PATHS: Record<ReportTab, string> = {
   sales: "sales",
 };
 
-export const getReportPath = (organizationSlug: string, tab: ReportTab) =>
-  `/api/organizations/${organizationSlug}/reports/${REPORT_PATHS[tab]}`;
+export const getReportPath = (
+  organizationSlug: string,
+  { scope, tab }: Pick<ReportView, "scope" | "tab">,
+) =>
+  tab === "customers" && scope === "brand"
+    ? "/api/customer-reports"
+    : `/api/organizations/${organizationSlug}/reports/${REPORT_PATHS[tab]}`;
 
 const scaleFilterValue = (
   filterValue: string,
@@ -339,7 +365,7 @@ export const getReportUrl = (
   view: ReportView,
   gridParams: URLSearchParams,
 ) =>
-  `${getReportPath(organizationSlug, view.tab)}?${
+  `${getReportPath(organizationSlug, view)}?${
     view.tab === "invoices"
       ? getReportQuery(view)
       : `${getReportQuery(view)}&${toReportGridQuery(view.tab, gridParams)}`

@@ -10,6 +10,7 @@ import { NumericFormat } from "react-number-format";
 import useSWR from "swr";
 
 import {
+  CUSTOMER_REPORT_PERIODS,
   DATE_FORMAT,
   getDefaultReportMonth,
   getInvoicePeriodMonths,
@@ -82,6 +83,7 @@ import type { PickerChangeHandlerContext } from "@mui/x-date-pickers/models";
 import {
   invoiceAnomalyKindValues,
   invoiceStatusValues,
+  leaderboardScopeValues,
   menuEngineeringCategoryValues,
   salesReportGroupByValues,
 } from "@/types/api";
@@ -92,6 +94,8 @@ import type { Organization } from "@/types/organizations";
 import type {
   BreakEvenItemRow,
   BreakEvenReportResponse,
+  CustomerReportResponse,
+  CustomerReportScope,
   InventoryReportResponse,
   InventoryReportRow,
   InvoiceAnomaly,
@@ -218,6 +222,7 @@ const REPORT_DATA_GRID_PROPS = {
 
 interface ReportGridState {
   breakEven?: BreakEvenReportResponse;
+  customers?: CustomerReportResponse;
   filterField?: string;
   filterOperator?: FilterOperator;
   filterValue?: string;
@@ -243,6 +248,7 @@ interface ReportTableProps extends ReportGridState {
 const ReportTable = ({
   breakEven: initialBreakEven,
   canViewWastedCost,
+  customers: initialCustomers,
   filterField,
   filterOperator,
   filterValue,
@@ -407,6 +413,17 @@ const ReportTable = ({
     !loading && tab === "menuEngineering" ? reportUrl : null,
     (url: string) => fetcher<MenuEngineeringReportResponse>(url),
     { ...swrOptions, fallbackData: initialMenuEngineering },
+  );
+
+  const {
+    data: customers,
+    error: customersError,
+    isValidating: isValidatingCustomers,
+    mutate: mutateCustomers,
+  } = useSWR(
+    !loading && tab === "customers" ? reportUrl : null,
+    (url: string) => fetcher<CustomerReportResponse>(url),
+    { ...swrOptions, fallbackData: initialCustomers },
   );
 
   const formatRate = (value: number) => format.number(value, PERCENT_FORMAT);
@@ -755,8 +772,37 @@ const ReportTable = ({
     [currency, format, formatMoney, organization.slug, tOrders, tReports],
   );
 
+  const customerColumns = useMemo<GridColDef[]>(
+    () => [
+      ...(["name", "email"] as const).map((field) => ({
+        field,
+        filterOperators: stringFilterOperators,
+        headerName: tReports(`customers.${field}`),
+      })),
+      ...(["spending", "spendingRank", "visits", "visitsRank"] as const).map(
+        (field) => ({
+          field,
+          filterOperators: numberFilterOperators,
+          headerName: tReports(`customers.${field}`),
+          type: "number" as const,
+          ...(field === "spending" && {
+            valueFormatter: (value: number) => formatMoney(value, currency),
+          }),
+        }),
+      ),
+    ],
+    [
+      currency,
+      formatMoney,
+      numberFilterOperators,
+      stringFilterOperators,
+      tReports,
+    ],
+  );
+
   const error = {
     breakEven: breakEvenError,
+    customers: customersError,
     inventory: inventoryError,
     invoices: invoicesError,
     menuEngineering: menuEngineeringError,
@@ -765,6 +811,7 @@ const ReportTable = ({
   }[tab];
   const isValidating = {
     breakEven: isValidatingBreakEven,
+    customers: isValidatingCustomers,
     inventory: isValidatingInventory,
     invoices: isValidatingInvoices,
     menuEngineering: isValidatingMenuEngineering,
@@ -773,6 +820,7 @@ const ReportTable = ({
   }[tab];
   const retry = {
     breakEven: mutateBreakEven,
+    customers: mutateCustomers,
     inventory: mutateInventory,
     invoices: mutateInvoices,
     menuEngineering: mutateMenuEngineering,
@@ -800,6 +848,17 @@ const ReportTable = ({
 
   const formatOptionalMoney = (value: number | null) =>
     value === null ? <EmptyCell /> : formatMoney(value, currency);
+
+  if (tab === "customers")
+    return (
+      <DataGrid
+        {...gridProps}
+        columns={customerColumns}
+        getRowId={({ userId }) => userId}
+        rowCount={customers?.total ?? 0}
+        rows={customers?.rows ?? []}
+      />
+    );
 
   if (tab === "invoices")
     return (
@@ -1174,7 +1233,9 @@ const ReportTable = ({
 
 interface ReportsProps extends Partial<ReportGridState> {
   canManageOperatingCosts: boolean;
+  canViewBrandCustomers: boolean;
   canViewBreakEven: boolean;
+  canViewCustomers: boolean;
   canViewInventory: boolean;
   canViewPersonnel: boolean;
   canViewSales: boolean;
@@ -1186,7 +1247,9 @@ interface ReportsProps extends Partial<ReportGridState> {
 
 const Reports = ({
   canManageOperatingCosts,
+  canViewBrandCustomers,
   canViewBreakEven,
+  canViewCustomers,
   canViewInventory,
   canViewPersonnel,
   canViewSales,
@@ -1206,7 +1269,17 @@ const Reports = ({
     pageSize,
   });
 
-  const { groupBy, month, period, since, tab, targetProfit, until } = view;
+  const {
+    customerPeriod,
+    groupBy,
+    month,
+    period,
+    scope,
+    since,
+    tab,
+    targetProfit,
+    until,
+  } = view;
 
   const { download, downloading } = useCsvDownload();
 
@@ -1222,7 +1295,7 @@ const Reports = ({
 
   const updateQuery = useUpdateQuery();
 
-  const reportPath = getReportPath(organization.slug, tab);
+  const reportPath = getReportPath(organization.slug, view);
   const query = getReportQuery(view);
 
   const updateView = (changes: Partial<ReportView>) => {
@@ -1261,25 +1334,34 @@ const Reports = ({
     download(
       `${reportPath}/export.csv?${query}`,
       getExportFileName(
-        organization.name,
+        isBrandCustomers
+          ? tReports("customers.scope.brand")
+          : organization.name,
         tReports("label"),
         tReports(`tabs.${tab}`),
-        isInvoices
-          ? getExportDateRange(
-              getInvoicePeriodMonths(period).map((date) =>
-                date.format(MONTH_FORMAT),
-              ),
-            )
-          : isMonthly
-            ? month
-            : getExportDateRange([since, until]),
+        isCustomers && customerPeriod === "all"
+          ? tReports("customers.period.all")
+          : isInvoices
+            ? getExportDateRange(
+                getInvoicePeriodMonths(period).map((date) =>
+                  date.format(MONTH_FORMAT),
+                ),
+              )
+            : isMonthly
+              ? month
+              : getExportDateRange([since, until]),
       ),
     );
 
   const isSales = tab === "sales";
   const isBreakEven = tab === "breakEven";
   const isInvoices = tab === "invoices";
-  const isMonthly = tab === "personnel" || isBreakEven;
+  const isCustomers = tab === "customers";
+  const isBrandCustomers = isCustomers && scope === "brand";
+  const isMonthly =
+    tab === "personnel" ||
+    isBreakEven ||
+    (isCustomers && customerPeriod === "month");
   const startDate = toStoreDate(since);
 
   return (
@@ -1290,7 +1372,9 @@ const Reports = ({
           updateView({
             tab: value,
             ...(!isMonthPicked &&
-              (value === "personnel" || value === "breakEven") && {
+              (value === "personnel" ||
+                value === "breakEven" ||
+                value === "customers") && {
                 month: getDefaultReportMonth(value),
               }),
           })
@@ -1318,8 +1402,47 @@ const Reports = ({
             value="menuEngineering"
           />
         )}
+        {canViewCustomers && (
+          <Tab label={tReports("tabs.customers")} value="customers" />
+        )}
       </Tabs>
       <ToolbarStack direction="row">
+        {isCustomers && canViewBrandCustomers && (
+          <GroupByTextField
+            disabled={loading}
+            label={tReports("customers.scope.label")}
+            onChange={({ target }) =>
+              updateView({ scope: target.value as CustomerReportScope })
+            }
+            select
+            value={scope}
+          >
+            {leaderboardScopeValues.map((value) => (
+              <MenuItem key={value} value={value}>
+                {tReports(`customers.scope.${value}`)}
+              </MenuItem>
+            ))}
+          </GroupByTextField>
+        )}
+        {isCustomers && (
+          <GroupByTextField
+            disabled={loading}
+            label={tReports("customers.period.label")}
+            onChange={({ target }) =>
+              updateView({
+                customerPeriod: target.value as ReportView["customerPeriod"],
+              })
+            }
+            select
+            value={customerPeriod}
+          >
+            {CUSTOMER_REPORT_PERIODS.map((value) => (
+              <MenuItem key={value} value={value}>
+                {tReports(`customers.period.${value}`)}
+              </MenuItem>
+            ))}
+          </GroupByTextField>
+        )}
         {isInvoices ? (
           <GroupByTextField
             disabled={loading}
@@ -1342,7 +1465,11 @@ const Reports = ({
             disableFuture
             format={monthFormat}
             label={tReports(
-              isBreakEven ? "breakEven.month" : "personnel.month",
+              isBreakEven
+                ? "breakEven.month"
+                : isCustomers
+                  ? "customers.month"
+                  : "personnel.month",
             )}
             minDate={toStoreDate("2000-01-01")}
             onChange={(value, { validationError }) => {
@@ -1355,7 +1482,7 @@ const Reports = ({
             value={toStoreDate(`${month}-01`)}
             views={["year", "month"]}
           />
-        ) : (
+        ) : isCustomers ? null : (
           <>
             <DatePicker
               disabled={loading}
@@ -1444,7 +1571,17 @@ const Reports = ({
       <ReportTable
         {...grid}
         canViewWastedCost={canViewWastedCost}
-        key={[tab, since, until, groupBy, month, period, targetProfit].join()}
+        key={[
+          tab,
+          since,
+          until,
+          groupBy,
+          month,
+          period,
+          targetProfit,
+          customerPeriod,
+          scope,
+        ].join()}
         loading={loading}
         organization={organization}
         view={view}

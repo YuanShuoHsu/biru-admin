@@ -7077,6 +7077,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/customer-reports": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 查詢品牌顧客排行：淨消費金額與來店天數的名次 */
+    get: operations["AdminCustomerReportsController_find"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/customer-reports/export.csv": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 匯出品牌顧客排行 CSV */
+    get: operations["AdminCustomerReportsController_export"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/reports/sales": {
     parameters: {
       query?: never;
@@ -7273,6 +7307,40 @@ export interface paths {
     };
     /** 匯出品項獲利（菜單工程）報表 CSV */
     get: operations["ReportsController_exportMenuEngineering"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/reports/customers": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 查詢門市顧客排行：淨消費金額與來店天數的名次 */
+    get: operations["ReportsController_findCustomers"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/reports/customers/export.csv": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 匯出門市顧客排行 CSV */
+    get: operations["ReportsController_exportCustomers"];
     put?: never;
     post?: never;
     delete?: never;
@@ -17175,6 +17243,43 @@ export interface components {
       amount?: number;
       /** @description 訊號 id，重送同一個 id 只會執行一次 */
       id?: string;
+    };
+    /** @enum {string} */
+    CustomerReportFilterField:
+      | "name"
+      | "email"
+      | "spending"
+      | "spendingRank"
+      | "visits"
+      | "visitsRank";
+    /** @enum {string} */
+    CustomerReportSortField:
+      | "name"
+      | "email"
+      | "spending"
+      | "spendingRank"
+      | "visits"
+      | "visitsRank";
+    CustomerReportRowDto: {
+      userId: string;
+      name: string;
+      email: string;
+      /** @description 淨消費金額：有效訂單扣掉已確認退款 */
+      spending: number;
+      /** @description 消費金額名次，同分同名次（1、1、3） */
+      spendingRank: number;
+      /** @description 來店天數：有效訂單的台北曆日數 */
+      visits: number;
+      /** @description 來店天數名次，同分同名次（1、1、3） */
+      visitsRank: number;
+    };
+    CustomerReportResponseDto: {
+      /** @example 2026-12 */
+      period: string;
+      /** @description 本頁的列，套用篩選、排序與分頁後 */
+      rows: components["schemas"]["CustomerReportRowDto"][];
+      /** @description 篩選後、分頁前的會員數 */
+      total: number;
     };
     /** @enum {string} */
     SalesReportGroupBy:
@@ -34729,6 +34834,77 @@ export interface operations {
       };
     };
   };
+  AdminCustomerReportsController_find: {
+    parameters: {
+      query?: {
+        /** @description 月份（Asia/Taipei）或 all（歷來）；省略時為當月 */
+        period?: string;
+        filterOperator?: components["schemas"]["FilterOperator"];
+        /** @description 快速搜尋命中的列舉條件,格式為 field:value1,value2 */
+        quickFilterEnums?: string[];
+        sortDirection?: components["schemas"]["SortDirection"];
+        offset?: number;
+        filterValue?: string;
+        quickFilterValue?: string;
+        /** @description 每頁列數；省略時回傳所有列 */
+        limit?: number;
+        /** @description 姓名與 email 依文字篩選，其餘依數值比較 */
+        filterField?: components["schemas"]["CustomerReportFilterField"];
+        /** @description 省略時依消費金額名次，同名次依會員 id */
+        sortBy?: components["schemas"]["CustomerReportSortField"];
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomerReportResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminCustomerReportsController_export: {
+    parameters: {
+      query?: {
+        /** @description 月份（Asia/Taipei）或 all（歷來）；省略時為當月 */
+        period?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "text/csv": string;
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   ReportsController_findSales: {
     parameters: {
       query: {
@@ -35157,6 +35333,81 @@ export interface operations {
         since: string;
         /** @description 統計結束時間（不含），須帶時區；須晚於 since，區間最多 366 天 */
         until: string;
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "text/csv": string;
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  ReportsController_findCustomers: {
+    parameters: {
+      query?: {
+        /** @description 月份（Asia/Taipei）或 all（歷來）；省略時為當月 */
+        period?: string;
+        filterOperator?: components["schemas"]["FilterOperator"];
+        /** @description 快速搜尋命中的列舉條件,格式為 field:value1,value2 */
+        quickFilterEnums?: string[];
+        sortDirection?: components["schemas"]["SortDirection"];
+        offset?: number;
+        filterValue?: string;
+        quickFilterValue?: string;
+        /** @description 每頁列數；省略時回傳所有列 */
+        limit?: number;
+        /** @description 姓名與 email 依文字篩選，其餘依數值比較 */
+        filterField?: components["schemas"]["CustomerReportFilterField"];
+        /** @description 省略時依消費金額名次，同名次依會員 id */
+        sortBy?: components["schemas"]["CustomerReportSortField"];
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomerReportResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  ReportsController_exportCustomers: {
+    parameters: {
+      query?: {
+        /** @description 月份（Asia/Taipei）或 all（歷來）；省略時為當月 */
+        period?: string;
       };
       header?: never;
       path: {
@@ -37949,6 +38200,12 @@ export const quantFeeTypeValues: ReadonlyArray<
 export const quantWebhookActionValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["QuantWebhookAction"]
 > = ["buy", "sell", "close"];
+export const customerReportFilterFieldValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["CustomerReportFilterField"]
+> = ["name", "email", "spending", "spendingRank", "visits", "visitsRank"];
+export const customerReportSortFieldValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["CustomerReportSortField"]
+> = ["name", "email", "spending", "spendingRank", "visits", "visitsRank"];
 export const salesReportGroupByValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["SalesReportGroupBy"]
 > = ["day", "hour", "paymentMethod", "mode", "menuItem", "category"];
