@@ -209,7 +209,13 @@ const PurchaseOrders = ({
         field: "createdByName",
         filterable: false,
         headerName: tInventory("purchaseOrders.createdByName.label"),
-        renderCell: renderEmptyableCell,
+        valueGetter: (
+          value: PurchaseOrderSummary["createdByName"],
+          row: PurchaseOrderSummary,
+        ) =>
+          row.source === "auto"
+            ? tInventory("purchaseOrders.createdByName.auto")
+            : (value ?? tCommon("deletedAccount")),
       },
       {
         field: "createdByEmail",

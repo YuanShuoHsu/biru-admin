@@ -304,6 +304,7 @@
       "label": "Created by email"
     },
     "createdByName": {
+      "auto": "Created automatically",
       "label": "Created by"
     },
     "itemCount": {

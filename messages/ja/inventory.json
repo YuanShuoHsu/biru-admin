@@ -304,6 +304,7 @@
       "label": "作成者のメール"
     },
     "createdByName": {
+      "auto": "システムが自動作成",
       "label": "作成者"
     },
     "itemCount": {
