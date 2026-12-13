@@ -4,6 +4,9 @@
     "previous": "前のスライド"
   },
   "colon": "：",
+  "copied": "コピーしました",
+  "copy": "コピー",
+  "copyFailed": "クリップボードにコピーできませんでした",
   "currency": "NT$",
   "decrease": "減らす",
   "delete": "削除",

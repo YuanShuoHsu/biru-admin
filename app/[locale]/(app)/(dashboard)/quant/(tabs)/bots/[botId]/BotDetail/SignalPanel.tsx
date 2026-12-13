@@ -7,7 +7,6 @@ import { enqueueSnackbar } from "notistack";
 import { useSWRConfig } from "swr";
 
 import { QUANT_BOTS_URL, isQuantBotKey } from "../../useQuantBots";
-import { CopyField } from "../../WebhookSetup";
 
 import { Visibility } from "@mui/icons-material";
 import {
@@ -21,6 +20,8 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
+
+import CopyField from "@/components/CopyField";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
