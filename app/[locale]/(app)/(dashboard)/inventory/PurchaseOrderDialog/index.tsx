@@ -44,7 +44,7 @@ import type {
 } from "@/types/inventory";
 
 import { getErrorMessage } from "@/utils/errors";
-import { fetcher } from "@/utils/fetcher";
+import { type FetchError, fetcher } from "@/utils/fetcher";
 import { localize } from "@/utils/locale";
 
 const ItemRowStack = styled(Stack)(({ theme }) => ({
@@ -196,7 +196,9 @@ const PurchaseOrderDialog = ({
     } catch (error) {
       enqueueSnackbar(getErrorMessage(error), { variant: "error" });
 
-      setDialog({ confirmLoading: false });
+      // 409 代表草稿已被改過或已送出，對話框內是開啟時的舊內容，重送只會再被拒絕
+      if ((error as FetchError).status === 409) closeDialog();
+      else setDialog({ confirmLoading: false });
 
       onError?.();
     }
