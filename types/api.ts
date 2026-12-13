@@ -8948,10 +8948,6 @@ export interface components {
       | "before"
       | "onOrBefore";
     /** @enum {string} */
-    UserSearchField: "name" | "email";
-    /** @enum {string} */
-    UserSearchOperator: "contains" | "startsWith" | "endsWith";
-    /** @enum {string} */
     UserSortField:
       | "name"
       | "email"
@@ -20595,12 +20591,6 @@ export interface operations {
         quickFilterValue?: string;
         /** @description 快速搜尋命中的列舉條件,格式為 field:value1,value2 */
         quickFilterEnums?: string[];
-        /** @description Search 欄位 */
-        searchField?: components["schemas"]["UserSearchField"];
-        /** @description Search 運算子 */
-        searchOperator?: components["schemas"]["UserSearchOperator"];
-        /** @description Search 值 */
-        searchValue?: string;
         /** @description 排序欄位 */
         sortBy?: components["schemas"]["UserSortField"];
         /** @description 排序方向 */
@@ -36211,12 +36201,6 @@ export const userFilterOperatorValues: ReadonlyArray<
   "before",
   "onOrBefore",
 ];
-export const userSearchFieldValues: ReadonlyArray<
-  FlattenedDeepRequired<components>["schemas"]["UserSearchField"]
-> = ["name", "email"];
-export const userSearchOperatorValues: ReadonlyArray<
-  FlattenedDeepRequired<components>["schemas"]["UserSearchOperator"]
-> = ["contains", "startsWith", "endsWith"];
 export const userSortFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["UserSortField"]
 > = ["name", "email", "role", "banned", "emailSubscribed", "createdAt"];
