@@ -537,6 +537,10 @@
     "maxDateTime": "请选择现在或之前的完成时间。"
   },
   "wifiSsid": {
-    "requiredWithPassword": "填写了密码时，请输入 Wi-Fi 名称。"
+    "requiredWithPassword": "填写了密码时，请输入 Wi-Fi 名称。",
+    "tooLong": "Wi-Fi 名称最多 32 个字节（中文约 10 个字）。"
+  },
+  "wifiPassword": {
+    "invalid": "Wi-Fi 密码须为最多 63 个英文字母、数字、空格或符号，或 64 位十六进制密钥；开放网络请留空。"
   }
 }

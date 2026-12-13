@@ -93,7 +93,7 @@ const UpdateWifiDialog = ({
         fullWidth
         helperText={errors.password?.message}
         label={tOrganizations("inStore.wifi.password.label")}
-        slotProps={{ htmlInput: { maxLength: 63 } }}
+        slotProps={{ htmlInput: { maxLength: 64 } }}
         {...register("password")}
       />
     </FormBox>

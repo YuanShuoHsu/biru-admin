@@ -537,6 +537,10 @@
     "maxDateTime": "현재 또는 이전의 완료 시간을 선택하세요."
   },
   "wifiSsid": {
-    "requiredWithPassword": "비밀번호를 입력한 경우 Wi-Fi 이름을 입력하세요."
+    "requiredWithPassword": "비밀번호를 입력한 경우 Wi-Fi 이름을 입력하세요.",
+    "tooLong": "Wi-Fi 이름은 32바이트 이내로 입력하세요(한글 약 10자)."
+  },
+  "wifiPassword": {
+    "invalid": "Wi-Fi 비밀번호는 영문, 숫자, 공백, 기호로 63자 이내이거나 64자리 16진수 키여야 합니다. 개방형 네트워크라면 비워 두세요."
   }
 }
