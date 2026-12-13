@@ -184,7 +184,8 @@ const PurchaseOrderDialog = ({
             purchaseOrder
               ? body
               : ({
-                  ...body,
+                  items: values.items,
+                  note: body.note,
                   supplierId: values.supplierId,
                 } satisfies CreatePurchaseOrderDto),
           ),
