@@ -347,13 +347,14 @@ const AdminWaitlist = ({
             size="small"
           />
         )}
-        {ticket.status === "called" && ticket.confirmedAt && (
-          <Chip
-            color="success"
-            label={tWaitlist("ticket.confirmed")}
-            size="small"
-          />
-        )}
+        {(ticket.status === "waiting" || ticket.status === "called") &&
+          ticket.confirmedAt && (
+            <Chip
+              color="success"
+              label={tWaitlist("ticket.confirmed")}
+              size="small"
+            />
+          )}
         <Chip
           label={tWaitlist("ticket.partySize", { count: ticket.partySize })}
           size="small"
