@@ -77,6 +77,8 @@
         "label": "新密码",
         "placeholder": "请输入您的新密码"
       },
+      "revokeOtherSessions": "登出其他设备",
+      "revokeSessions": "同时登出此用户的所有设备",
       "success": "已更新 {email} 的密码",
       "title": "设置密码"
     },

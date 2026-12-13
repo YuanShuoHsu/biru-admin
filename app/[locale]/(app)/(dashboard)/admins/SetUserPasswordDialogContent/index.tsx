@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
 import { type BaseSyntheticEvent, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
+import { useSWRConfig } from "swr";
 
 import {
   type SetUserPasswordForm,
@@ -15,14 +16,22 @@ import PasswordRuleList from "@/components/PasswordRuleList";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 
+import { deviceSessionsKey } from "@/hooks/useDeviceSessions";
 import { usePasswordValidation } from "@/hooks/usePasswordValidation";
+import { useSession } from "@/hooks/useSession";
 
 import { authClient } from "@/lib/auth-client";
 
 import type { User } from "@/types/admins";
 
 import { Visibility, VisibilityOff } from "@mui/icons-material";
-import { IconButton, InputAdornment, TextField } from "@mui/material";
+import {
+  Checkbox,
+  FormControlLabel,
+  IconButton,
+  InputAdornment,
+  TextField,
+} from "@mui/material";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
@@ -32,12 +41,16 @@ import {
 } from "@/utils/password";
 
 interface SetUserPasswordDialogContentProps {
+  mutateAdmins: () => void;
   user: User;
 }
 
 const SetUserPasswordDialogContent = ({
+  mutateAdmins,
   user,
 }: SetUserPasswordDialogContentProps) => {
+  const session = useSession();
+  const { mutate } = useSWRConfig();
   const { closeDialog, setDialog } = useDialogStore((state) => state);
   const tAdmins = useTranslations("admins");
   const tAuth = useTranslations("auth");
@@ -54,14 +67,21 @@ const SetUserPasswordDialogContent = ({
     handleSubmit,
     register,
   } = useForm<SetUserPasswordForm>({
-    defaultValues: { email: user.email, newPassword: "", confirmPassword: "" },
+    defaultValues: {
+      email: user.email,
+      newPassword: "",
+      confirmPassword: "",
+      revokeSessions: true,
+    },
     resolver: zodResolver(setUserPasswordFormSchema),
   });
 
-  const [newPassword, confirmPassword] = useWatch({
+  const [newPassword, confirmPassword, revokeSessions] = useWatch({
     control,
-    name: ["newPassword", "confirmPassword"],
+    name: ["newPassword", "confirmPassword", "revokeSessions"],
   });
+
+  const isCurrentUser = user.id === session?.user?.id;
 
   const {
     passwordRules,
@@ -77,7 +97,7 @@ const SetUserPasswordDialogContent = ({
       setShowPassword((prev) => ({ ...prev, [key]: !prev[key] }));
 
   const onSubmit = (event: BaseSyntheticEvent) =>
-    handleSubmit(async ({ newPassword }) => {
+    handleSubmit(async ({ newPassword, revokeSessions }) => {
       await authClient.admin.setUserPassword(
         { userId: user.id, newPassword },
         {
@@ -88,13 +108,28 @@ const SetUserPasswordDialogContent = ({
             setDialog({ confirmLoading: false });
           },
           onRequest: () => setDialog({ confirmLoading: true }),
-          onSuccess: () => {
+          onSuccess: async () => {
             enqueueSnackbar(
               tAdmins("actions.setUserPassword.success", { email: user.email }),
               {
                 variant: "success",
               },
             );
+
+            if (revokeSessions) {
+              const { error } = isCurrentUser
+                ? await authClient.revokeOtherSessions()
+                : await authClient.admin.revokeUserSessions({
+                    userId: user.id,
+                  });
+
+              if (error) {
+                enqueueSnackbar(error.message, { variant: "error" });
+              }
+
+              mutateAdmins();
+              if (isCurrentUser) mutate(deviceSessionsKey);
+            }
 
             closeDialog();
           },
@@ -198,6 +233,21 @@ const SetUserPasswordDialogContent = ({
         }}
         type={showPassword.confirmPassword ? "text" : "password"}
         {...register("confirmPassword")}
+      />
+      <FormControlLabel
+        control={
+          <Checkbox
+            checked={revokeSessions}
+            size="small"
+            {...register("revokeSessions")}
+          />
+        }
+        label={
+          isCurrentUser
+            ? tAdmins("actions.setUserPassword.revokeOtherSessions")
+            : tAdmins("actions.setUserPassword.revokeSessions")
+        }
+        slotProps={{ typography: { variant: "body2" } }}
       />
     </FormBox>
   );

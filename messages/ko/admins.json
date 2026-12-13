@@ -77,6 +77,8 @@
         "label": "새 비밀번호",
         "placeholder": "귀하의 새 비밀번호를 입력해 주세요"
       },
+      "revokeOtherSessions": "다른 기기에서 로그아웃",
+      "revokeSessions": "이 사용자를 모든 기기에서 로그아웃",
       "success": "{email}의 비밀번호를 업데이트했습니다",
       "title": "비밀번호 설정"
     },

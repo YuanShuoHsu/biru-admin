@@ -77,6 +77,8 @@
         "label": "新密碼",
         "placeholder": "請輸入您的新密碼"
       },
+      "revokeOtherSessions": "登出其他裝置",
+      "revokeSessions": "同時登出此使用者的所有裝置",
       "success": "已更新 {email} 的密碼",
       "title": "設定密碼"
     },

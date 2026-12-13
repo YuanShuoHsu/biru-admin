@@ -77,6 +77,8 @@
         "label": "新しいパスワード",
         "placeholder": "あなたの新しいパスワードを入力してください"
       },
+      "revokeOtherSessions": "他のデバイスからサインアウト",
+      "revokeSessions": "このユーザーをすべてのデバイスからサインアウト",
       "success": "{email} のパスワードを更新しました",
       "title": "パスワード設定"
     },
