@@ -6,7 +6,7 @@ export const useWifiFormSchema = () => {
 
   return z
     .object({
-      password: z.string().regex(/^(?:[\x20-\x7e]{8,63})?$/, {
+      password: z.string().regex(/^(?:[\x20-\x7e]{1,63}|[\da-f]{64})?$/i, {
         error: tValidation("wifiPassword.invalid"),
       }),
       ssid: z
