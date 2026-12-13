@@ -433,9 +433,6 @@
   "printed": {
     "notSelected": "実際の印刷結果を選択してください。"
   },
-  "printerIds": {
-    "notSelected": "プリンターを 1 台以上選択してください。"
-  },
   "resetReason": {
     "required": "リセット理由は必須です。"
   },

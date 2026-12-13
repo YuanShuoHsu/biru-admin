@@ -433,9 +433,6 @@
   "printed": {
     "notSelected": "Please select the actual print result."
   },
-  "printerIds": {
-    "notSelected": "Please select at least one printer."
-  },
   "resetReason": {
     "required": "Reset reason is required."
   },

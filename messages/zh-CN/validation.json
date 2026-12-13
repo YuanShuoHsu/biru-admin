@@ -433,9 +433,6 @@
   "printed": {
     "notSelected": "请选择实际的打印结果。"
   },
-  "printerIds": {
-    "notSelected": "请至少选择一台打印机。"
-  },
   "resetReason": {
     "required": "重设理由为必填。"
   },

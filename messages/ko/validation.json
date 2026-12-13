@@ -433,9 +433,6 @@
   "printed": {
     "notSelected": "실제 인쇄 결과를 선택해 주세요."
   },
-  "printerIds": {
-    "notSelected": "프린터를 한 대 이상 선택해 주세요."
-  },
   "resetReason": {
     "required": "재설정 사유는 필수입니다."
   },
