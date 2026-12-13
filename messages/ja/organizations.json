@@ -106,6 +106,12 @@
         "placeholder": "テーブル番号を入力してください"
       }
     },
+    "diningRules": {
+      "description": "メニューの名前と説明から A4 の掲示を作成します。内容はメニューページで編集してください。",
+      "download": "PDF をダウンロード",
+      "fileName": "ご利用案内",
+      "label": "ご利用案内の掲示"
+    },
     "download": "ダウンロード",
     "driveThru": {
       "label": "ドライブスルー注文 QR コード"
