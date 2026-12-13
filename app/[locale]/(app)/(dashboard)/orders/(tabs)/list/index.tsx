@@ -7,7 +7,6 @@ import useSWR from "swr";
 import AuditLogButton from "@/components/AuditLogButton";
 import DataGrid from "@/components/DataGrid";
 import EmptyCell, { renderEmptyableCell } from "@/components/EmptyCell";
-import OrderTicketJobChips from "@/components/OrderTicketJobChips";
 import PrintJobChip from "@/components/PrintJobChip";
 
 import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
@@ -30,11 +29,8 @@ import {
   canPrintInvoice,
   canResetInvoicePrint,
   canResolveInvoicePrint,
-  canReprintOrderTicket,
   canVoidInvoice,
-  findUnresolvedOrderTicket,
   useOrderActions,
-  useOrderTicketPrinterStatuses,
   usePrintInvoiceBlocker,
 } from "@/hooks/useOrderActions";
 
@@ -42,11 +38,9 @@ import {
   Block,
   Cancel,
   CancelScheduleSend,
-  ConfirmationNumber,
   CurrencyExchange,
   Edit,
   FactCheck,
-  PendingActions,
   Print,
   Receipt,
   ReceiptLong,
@@ -221,19 +215,15 @@ const Orders = ({
     handleCancelInvoicePrint,
     handleConfirmIssueInvoice,
     handleConfirmPrintInvoice,
-    handleConfirmReprintOrderTicket,
     handleConfirmResetInvoicePrint,
     handleConfirmStatusAction,
     handleConfirmVoidInvoice,
     handleRefund,
     handleResolveInvoicePrint,
-    handleResolveOrderTicket,
     handleUpdateCustomer,
     handleViewOrder,
     pendingInvoicePrintOrderIds,
   } = useOrderActions(organizationSlug, mutate);
-
-  const orderTicketPrinters = useOrderTicketPrinterStatuses(organizationSlug);
 
   const { blockedBy: printInvoiceBlockedBy, tooltip: printInvoiceTooltip } =
     usePrintInvoiceBlocker(organizationSlug);
@@ -260,16 +250,6 @@ const Orders = ({
   const hasVoidableInvoice = useMemo(
     () => canVoidInvoices && rows.some(canVoidInvoice),
     [canVoidInvoices, rows],
-  );
-
-  const hasUnresolvedOrderTicket = useMemo(
-    () => rows.some((row) => !!findUnresolvedOrderTicket(row)),
-    [rows],
-  );
-
-  const hasReprintableOrderTicket = useMemo(
-    () => rows.some((row) => canReprintOrderTicket(row, orderTicketPrinters)),
-    [orderTicketPrinters, rows],
   );
 
   const hasRefundable = useMemo(
@@ -416,39 +396,6 @@ const Orders = ({
                 </StyledIconButton>
               </Tooltip>
             )}
-            {hasUnresolvedOrderTicket && (
-              <Tooltip title={tOrders("actions.resolveOrderTicket.title")}>
-                <StyledIconButton
-                  color="error"
-                  onClick={(event) => {
-                    event.stopPropagation();
-
-                    if (findUnresolvedOrderTicket(row))
-                      handleResolveOrderTicket(row);
-                  }}
-                  size="small"
-                  visible={!!findUnresolvedOrderTicket(row)}
-                >
-                  <PendingActions fontSize="small" />
-                </StyledIconButton>
-              </Tooltip>
-            )}
-            {hasReprintableOrderTicket && (
-              <Tooltip title={tOrders("actions.reprintOrderTicket.title")}>
-                <StyledIconButton
-                  onClick={(event) => {
-                    event.stopPropagation();
-
-                    if (canReprintOrderTicket(row, orderTicketPrinters))
-                      handleConfirmReprintOrderTicket(row);
-                  }}
-                  size="small"
-                  visible={canReprintOrderTicket(row, orderTicketPrinters)}
-                >
-                  <ConfirmationNumber fontSize="small" />
-                </StyledIconButton>
-              </Tooltip>
-            )}
             {hasRefundable && (
               <Tooltip title={tOrders("actions.refund.title")}>
                 <StyledIconButton
@@ -529,15 +476,12 @@ const Orders = ({
         filterOperators: enumFilterOperators,
         headerName: tOrders("orderStatus"),
         renderCell: ({ row }: GridRenderCellParams<AdminOrderResponse>) => (
-          <StyledStack direction="row">
-            <Chip
-              color={STATUS_COLORS[row.orderStatus]}
-              label={tOrders(`status.${row.orderStatus}`)}
-              size="small"
-              variant="outlined"
-            />
-            <OrderTicketJobChips jobs={row.orderTicketJobs} />
-          </StyledStack>
+          <Chip
+            color={STATUS_COLORS[row.orderStatus]}
+            label={tOrders(`status.${row.orderStatus}`)}
+            size="small"
+            variant="outlined"
+          />
         ),
         type: "singleSelect",
         valueOptions: enumOptions.orderStatus,
@@ -678,14 +622,9 @@ const Orders = ({
       hasVoidableInvoice,
       handleConfirmStatusAction,
       handleConfirmPrintInvoice,
-      handleConfirmReprintOrderTicket,
       handleCancelInvoicePrint,
       handleResolveInvoicePrint,
-      handleResolveOrderTicket,
       hasCancellableInvoicePrint,
-      hasReprintableOrderTicket,
-      hasUnresolvedOrderTicket,
-      orderTicketPrinters,
       pendingInvoicePrintOrderIds,
       printInvoiceBlockedBy,
       printInvoiceTooltip,

@@ -21,7 +21,6 @@ export type OrganizationStats =
   components["schemas"]["OrganizationStatsResponseDto"];
 export type OrganizationWifi =
   components["schemas"]["OrganizationWifiResponseDto"];
-export type Printer = components["schemas"]["PrinterDto"];
 export type PrinterCredentials = components["schemas"]["PrinterCredentialsDto"];
 export type ProcessSpecialHoursAffectedDto =
   components["schemas"]["ProcessSpecialHoursAffectedDto"];
