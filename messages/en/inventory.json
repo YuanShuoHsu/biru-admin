@@ -301,7 +301,6 @@
         "title": "Send purchase order"
       },
       "update": {
-        "stale": "This purchase order was updated while you were editing. Reopen it and try again.",
         "success": "Draft purchase order updated",
         "title": "Edit purchase order"
       },

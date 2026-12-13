@@ -159,33 +159,22 @@ const PurchaseOrderDialog = ({
           Number(quantity) !== Number(purchaseOrder.items[index].quantity),
       );
 
-    const body = {
-      items: itemsChanged ? values.items : undefined,
-      note: values.note || null,
-    } satisfies UpdatePurchaseOrderDto;
-
     try {
       setDialog({ confirmLoading: true });
-
-      if (purchaseOrder) {
-        const latest = await fetcher<PurchaseOrder>(
-          `${path}/${purchaseOrder.id}`,
-        );
-
-        // 每日排程會把品項補進既有草稿，整份替換前確認沒有人在對話框開著時改過
-        if (latest.updatedAt !== purchaseOrder.updatedAt)
-          throw new Error(tInventory("purchaseOrders.actions.update.stale"));
-      }
 
       const saved = await fetcher<PurchaseOrder>(
         purchaseOrder ? `${path}/${purchaseOrder.id}` : path,
         {
           body: JSON.stringify(
             purchaseOrder
-              ? body
+              ? ({
+                  expectedUpdatedAt: purchaseOrder.updatedAt,
+                  items: itemsChanged ? values.items : undefined,
+                  note: values.note || null,
+                } satisfies UpdatePurchaseOrderDto)
               : ({
                   items: values.items,
-                  note: body.note,
+                  note: values.note || null,
                   supplierId: values.supplierId,
                 } satisfies CreatePurchaseOrderDto),
           ),
