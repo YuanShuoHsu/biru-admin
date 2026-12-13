@@ -14,6 +14,7 @@
     "actions": "操作",
     "deletedAt": "削除日時",
     "deletedBy": "削除者",
+    "deletedByEmail": "削除者のメールアドレス",
     "organization": "店舗",
     "related": "関連データ",
     "resource": "種類",

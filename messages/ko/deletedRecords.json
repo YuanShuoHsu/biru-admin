@@ -14,6 +14,7 @@
     "actions": "작업",
     "deletedAt": "삭제 시간",
     "deletedBy": "삭제한 사람",
+    "deletedByEmail": "삭제한 사람 이메일",
     "organization": "매장",
     "related": "관련 데이터",
     "resource": "유형",
