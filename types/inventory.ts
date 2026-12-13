@@ -17,6 +17,8 @@ import {
 
 export type BatchSuggestion = components["schemas"]["BatchSuggestionDto"];
 export type BusinessDay = components["schemas"]["BusinessDayResponseDto"];
+export type CreatePurchaseOrderDto =
+  components["schemas"]["CreatePurchaseOrderDto"];
 export type Ingredient = components["schemas"]["IngredientResponseDto"];
 export type IngredientLot = components["schemas"]["IngredientLotResponseDto"];
 export type IngredientPriceHistory =
@@ -51,6 +53,8 @@ export type PurchaseOrderSummary =
   components["schemas"]["PurchaseOrderSummaryDto"];
 export type PurchaseOrderUnorderedItem =
   components["schemas"]["PurchaseOrderUnorderedItemResponseDto"];
+export type UpdatePurchaseOrderDto =
+  components["schemas"]["UpdatePurchaseOrderDto"];
 export type Recipe = components["schemas"]["RecipeResponseDto"];
 export type RecipeListResponse = components["schemas"]["RecipeListResponseDto"];
 export type MenuItemRecipeDetail =

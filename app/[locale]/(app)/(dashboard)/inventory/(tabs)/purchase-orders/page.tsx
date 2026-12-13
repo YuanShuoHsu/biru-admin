@@ -48,6 +48,7 @@ export const generateMetadata = async ({
 };
 
 interface PurchaseOrdersContentProps {
+  canCreate: boolean;
   organization: Organization;
   page: number;
   pageSize: number;
@@ -131,6 +132,7 @@ const PurchaseOrdersPage = async ({
   return (
     <Suspense fallback={<PurchaseOrders loading />}>
       <PurchaseOrdersContent
+        canCreate={hasRolePermission(memberRole, { purchasing: ["create"] })}
         organization={organization}
         page={page}
         pageSize={pageSize}

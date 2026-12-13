@@ -282,6 +282,10 @@
         "success": "已结案采购单",
         "title": "结案采购单"
       },
+      "create": {
+        "success": "已新增采购单草稿",
+        "title": "新增采购单"
+      },
       "delete": {
         "confirm": "确定要删除这张采购单草稿吗？删除后无法恢复。",
         "success": "已删除采购单",
@@ -295,6 +299,10 @@
         "confirm": "确定要发送这张采购单吗？供应商有 Email 时会寄出采购单，否则只标记为已下单。",
         "success": "已下单",
         "title": "发送采购单"
+      },
+      "update": {
+        "success": "已更新采购单草稿",
+        "title": "编辑采购单"
       },
       "viewItems": {
         "title": "查看明细"
@@ -311,7 +319,9 @@
       "label": "品项数"
     },
     "items": {
+      "add": "加入食材",
       "label": "采购单明细",
+      "noIngredients": "这家供应商还没有供应的食材，请先在供应商设置食材。",
       "packageQuantity": {
         "label": "每包量"
       },
@@ -321,6 +331,7 @@
       "receivedQuantity": {
         "label": "已到货量"
       },
+      "remove": "移除食材",
       "unitPrice": {
         "label": "每包单价"
       }
