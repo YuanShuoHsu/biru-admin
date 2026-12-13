@@ -73,12 +73,14 @@
     "required": "国コードは必須です."
   },
   "customerAddr": {
+    "maxLength": "会社住所は {max} 文字以内で入力してください。",
     "required": "会社住所は必須です。"
   },
   "customerIdentifier": {
     "required": "統一番号は必須です。"
   },
   "customerName": {
+    "maxLength": "会社名は {max} 文字以内で入力してください。",
     "required": "会社名は必須です。"
   },
   "dateTime": {

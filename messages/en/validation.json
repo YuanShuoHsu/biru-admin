@@ -73,12 +73,14 @@
     "required": "Country code is required."
   },
   "customerAddr": {
+    "maxLength": "Company address must be {max} characters or fewer.",
     "required": "Company address is required."
   },
   "customerIdentifier": {
     "required": "Tax ID is required."
   },
   "customerName": {
+    "maxLength": "Company name must be {max} characters or fewer.",
     "required": "Company name is required."
   },
   "dateTime": {

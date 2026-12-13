@@ -73,12 +73,14 @@
     "required": "国家码为必填。"
   },
   "customerAddr": {
+    "maxLength": "公司地址不能超过 {max} 个字。",
     "required": "公司地址为必填。"
   },
   "customerIdentifier": {
     "required": "统一编号为必填。"
   },
   "customerName": {
+    "maxLength": "公司名称不能超过 {max} 个字。",
     "required": "公司名称为必填。"
   },
   "dateTime": {
