@@ -64,6 +64,10 @@ export type SupplierListResponse =
   components["schemas"]["SupplierListResponseDto"];
 
 export type CreateIngredientDto = components["schemas"]["CreateIngredientDto"];
+export type CreatePurchaseOrderDto =
+  components["schemas"]["CreatePurchaseOrderDto"];
+export type UpdatePurchaseOrderDto =
+  components["schemas"]["UpdatePurchaseOrderDto"];
 
 export type BaseUnitCode = (typeof baseUnitCodeValues)[number];
 export type UnitCode = components["schemas"]["UnitCode"];

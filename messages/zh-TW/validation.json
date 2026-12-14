@@ -271,6 +271,9 @@
   "price": {
     "required": "請輸入價格。"
   },
+  "purchaseOrderItems": {
+    "required": "請至少加入一項食材。"
+  },
   "quantity": {
     "required": "數量為必填。"
   },
@@ -321,6 +324,9 @@
   "studentVacation": {
     "required": "請選擇寒暑假起訖日。",
     "order": "結束日不可早於開始日。"
+  },
+  "supplierId": {
+    "notSelected": "請選擇供應商。"
   },
   "supplierName": {
     "required": "供應商名稱為必填。"

@@ -5,6 +5,8 @@ import { enqueueSnackbar } from "notistack";
 import { useMemo, useState } from "react";
 import useSWR from "swr";
 
+import PurchaseOrderDialog from "@/app/[locale]/(app)/(dashboard)/inventory/PurchaseOrderDialog";
+
 import DataGrid from "@/components/DataGrid";
 import DetailsCard from "@/components/DetailsCard";
 import EmptyCell, { renderEmptyableCell } from "@/components/EmptyCell";
@@ -20,6 +22,7 @@ import { useRouter } from "@/i18n/navigation";
 import {
   Block,
   Delete,
+  Edit,
   PictureAsPdf,
   Send,
   TaskAlt,
@@ -125,6 +128,21 @@ const PurchaseOrderDetail = ({
       },
       open: true,
       title: tInventory(`purchaseOrders.actions.${action}.title`),
+    });
+
+  const handleUpdate = () =>
+    setDialog({
+      content: (
+        <PurchaseOrderDialog
+          onError={() => void mutate()}
+          onSaved={(updated) => void mutate(updated, { revalidate: false })}
+          organizationSlug={organizationSlug}
+          purchaseOrder={purchaseOrder}
+        />
+      ),
+      formId: "purchase-order-form",
+      open: true,
+      title: tInventory("purchaseOrders.actions.update.title"),
     });
 
   const handleDelete = () =>
@@ -320,6 +338,16 @@ const PurchaseOrderDetail = ({
   return (
     <>
       <ActionsStack direction="row">
+        {canUpdate && status === "draft" && (
+          <Button
+            onClick={handleUpdate}
+            size="small"
+            startIcon={<Edit />}
+            variant="outlined"
+          >
+            {tInventory("purchaseOrders.actions.update.title")}
+          </Button>
+        )}
         {canUpdate && status === "draft" && (
           <Button
             onClick={() => handleTransition("submit")}

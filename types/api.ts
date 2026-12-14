@@ -12784,6 +12784,11 @@ export interface components {
       note?: string | null;
       /** @description 單價一律取食材目前的包裝價格 */
       items?: components["schemas"]["PurchaseOrderItemInputDto"][];
+      /**
+       * Format: date-time
+       * @description 編輯時讀到的 updatedAt；採購單之後被改過（例如每日排程補進品項）就回 409 purchaseOrderModified
+       */
+      expectedUpdatedAt?: string;
     };
     UpdateRecipeDto: {
       /**
