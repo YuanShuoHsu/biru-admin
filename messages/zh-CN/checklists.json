@@ -1,9 +1,18 @@
 {
   "history": {
+    "all": "全部",
     "allTemplates": "全部",
     "businessDate": "营业日",
+    "completion": {
+      "completed": "已完成",
+      "incomplete": "未完成"
+    },
     "from": "开始日期",
     "label": "历史",
+    "outOfRange": {
+      "with": "有超出范围",
+      "without": "没有超出范围"
+    },
     "status": "完成状况",
     "template": "检查表",
     "to": "结束日期",

@@ -1,9 +1,18 @@
 {
   "history": {
+    "all": "すべて",
     "allTemplates": "すべて",
     "businessDate": "営業日",
+    "completion": {
+      "completed": "完了",
+      "incomplete": "未完了"
+    },
     "from": "開始日",
     "label": "履歴",
+    "outOfRange": {
+      "with": "範囲外あり",
+      "without": "範囲外なし"
+    },
     "status": "完了状況",
     "template": "チェックリスト",
     "to": "終了日",

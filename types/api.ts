@@ -23089,6 +23089,10 @@ export interface operations {
         from?: string;
         /** @description 營業日迄（含） */
         to?: string;
+        /** @description true 只列已完成的紀錄，false 只列未完成的 */
+        completed?: boolean;
+        /** @description true 只列有項目超出範圍的紀錄，false 只列沒有的 */
+        outOfRange?: boolean;
         templateId?: string;
       };
       header?: never;
