@@ -367,6 +367,10 @@
   },
   "receipts": {
     "actions": {
+      "create": {
+        "success": "入荷を検品しました",
+        "title": "入荷を検品"
+      },
       "label": "操作",
       "viewItems": {
         "title": "明細を表示"
@@ -377,6 +381,31 @@
     },
     "createdByName": {
       "label": "検収者"
+    },
+    "form": {
+      "amount": {
+        "label": "入荷数量"
+      },
+      "expiresOn": {
+        "helperText": "未入力の場合は、食材の入荷後の保存日数と入荷日から算出します",
+        "label": "消費期限"
+      },
+      "ingredient": {
+        "label": "食材"
+      },
+      "items": {
+        "add": "品目を追加",
+        "remove": "品目を削除",
+        "required": "食材を1つ以上追加してください。"
+      },
+      "receivedAt": {
+        "helperText": "未入力の場合は送信時刻になります"
+      },
+      "suggestions": "在庫僅少の食材 {count} 件を追加",
+      "unit": {
+        "label": "単位",
+        "packages": "パッケージ（1 パッケージ {quantity}）"
+      }
     },
     "itemCount": {
       "label": "品目数"

@@ -1,0 +1,295 @@
+"use client";
+
+import dayjs from "dayjs";
+import { useTranslations } from "next-intl";
+import { enqueueSnackbar } from "notistack";
+import { type BaseSyntheticEvent, useState } from "react";
+import { useFieldArray, useForm, useWatch } from "react-hook-form";
+import useSWR from "swr";
+
+import {
+  type InventoryReceiptFormInput,
+  type InventoryReceiptFormOutput,
+  type InventoryReceiptItemFormInput,
+  ITEMS_MAX,
+  useInventoryReceiptFormSchema,
+} from "./definitions";
+import ReceiptItemFields from "./ReceiptItemFields";
+
+import FormBox from "@/components/FormBox";
+
+import { STORE_TIMEZONE } from "@/constants/timezone";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+
+import { useServerSearchOptions } from "@/hooks/useServerSearchOptions";
+
+import { apiClient } from "@/lib/api-client";
+
+import { Add, PlaylistAdd } from "@mui/icons-material";
+import {
+  Autocomplete,
+  Button,
+  CircularProgress,
+  FormHelperText,
+  TextField,
+  Typography,
+} from "@mui/material";
+import { DateTimePicker } from "@mui/x-date-pickers/DateTimePicker";
+
+import { useDialogStore } from "@/providers/dialog-store-provider";
+
+import type { InventoryReceiptSuggestion, Supplier } from "@/types/inventory";
+
+import { getErrorMessage } from "@/utils/errors";
+import type { FetchError } from "@/utils/fetcher";
+
+export const INVENTORY_RECEIPT_FORM_ID = "inventory-receipt-form";
+
+const EMPTY_ITEM: InventoryReceiptItemFormInput = {
+  amount: "",
+  expiresOn: "",
+  ingredient: null,
+  unit: "quantity",
+};
+
+interface InventoryReceiptDialogProps {
+  canViewPurchasing: boolean;
+  mutate: () => void;
+  organizationSlug: string;
+}
+
+const InventoryReceiptDialog = ({
+  canViewPurchasing,
+  mutate,
+  organizationSlug,
+}: InventoryReceiptDialogProps) => {
+  const { closeDialog, setDialog } = useDialogStore((state) => state);
+
+  const [idempotencyKey] = useState(() => crypto.randomUUID());
+
+  const tCommon = useTranslations("common");
+  const tInventory = useTranslations("inventory");
+
+  const inventoryReceiptFormSchema = useInventoryReceiptFormSchema();
+
+  const {
+    control,
+    formState: { errors, isSubmitted },
+    handleSubmit,
+    register,
+    setValue,
+  } = useForm<InventoryReceiptFormInput, unknown, InventoryReceiptFormOutput>({
+    defaultValues: {
+      items: [EMPTY_ITEM],
+      note: "",
+      receivedAt: null,
+      supplierId: "",
+    },
+    resolver: zodResolver(inventoryReceiptFormSchema),
+  });
+
+  const { append, fields, remove, replace } = useFieldArray({
+    control,
+    name: "items",
+  });
+
+  const [items, receivedAt] = useWatch({
+    control,
+    name: ["items", "receivedAt"],
+  });
+
+  const [supplier, setSupplier] = useState<Supplier | null>(null);
+  const supplierSearch = useServerSearchOptions(
+    canViewPurchasing
+      ? `/api/organizations/${organizationSlug}/suppliers`
+      : null,
+    supplier ? [supplier] : [],
+  );
+
+  const { data: suggestions = [] } = useSWR<InventoryReceiptSuggestion[]>(
+    supplier &&
+      `/api/organizations/${organizationSlug}/inventory/receipts/suggestions?supplierId=${supplier.id}`,
+  );
+  const filledItems = items.filter(
+    ({ amount, expiresOn, ingredient }) => ingredient || amount || expiresOn,
+  );
+  const newSuggestions = suggestions
+    .filter(({ id }) => !items.some(({ ingredient }) => ingredient?.id === id))
+    .slice(0, ITEMS_MAX - filledItems.length);
+
+  const handleApplySuggestions = () =>
+    replace([
+      ...filledItems,
+      ...newSuggestions.map((suggestion) => ({
+        ...EMPTY_ITEM,
+        ingredient: suggestion,
+        unit:
+          suggestion.packageQuantity && suggestion.packageUnitCode
+            ? ("packages" as const)
+            : ("quantity" as const),
+      })),
+    ]);
+
+  const onSubmitHandler = async (values: InventoryReceiptFormOutput) => {
+    try {
+      setDialog({ confirmLoading: true });
+
+      await apiClient.POST(
+        "/api/organizations/{organizationSlug}/inventory/receipts",
+        {
+          params: {
+            header: { "Idempotency-Key": idempotencyKey },
+            path: { organizationSlug },
+          },
+          body: {
+            items: values.items.map(
+              ({ amount, expiresOn, ingredient, unit }) => ({
+                ingredientId: ingredient.id,
+                ...(unit === "packages"
+                  ? { packages: amount }
+                  : { quantity: amount }),
+                ...(expiresOn && { expiresOn }),
+              }),
+            ),
+            note: values.note || null,
+            ...(values.receivedAt && { receivedAt: values.receivedAt }),
+            ...(values.supplierId && { supplierId: values.supplierId }),
+          },
+        },
+      );
+
+      enqueueSnackbar(tInventory("receipts.actions.create.success"), {
+        variant: "success",
+      });
+
+      closeDialog();
+
+      mutate();
+    } catch (error) {
+      enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+
+      if ((error as FetchError).info?.code === "idempotencyConflict") {
+        closeDialog();
+
+        mutate();
+      } else setDialog({ confirmLoading: false });
+    }
+  };
+
+  const onSubmit = (event: BaseSyntheticEvent) =>
+    handleSubmit(onSubmitHandler)(event);
+
+  return (
+    <FormBox id={INVENTORY_RECEIPT_FORM_ID} onSubmit={onSubmit}>
+      {canViewPurchasing && (
+        <Autocomplete
+          {...supplierSearch}
+          fullWidth
+          getOptionLabel={({ name }) => name}
+          isOptionEqualToValue={(option, value) => option.id === value.id}
+          onChange={(_, value) => {
+            setSupplier(value);
+            setValue("supplierId", value?.id ?? "");
+          }}
+          renderInput={(params) => (
+            <TextField
+              {...params}
+              label={`${tInventory("receipts.supplierName.label")} ${tCommon("optional")}`}
+              slotProps={{
+                ...params.slotProps,
+                input: {
+                  ...params.slotProps.input,
+                  endAdornment: (
+                    <>
+                      {supplierSearch.loading && (
+                        <CircularProgress color="inherit" size={20} />
+                      )}
+                      {params.slotProps.input.endAdornment}
+                    </>
+                  ),
+                },
+              }}
+            />
+          )}
+          value={supplier}
+        />
+      )}
+      <DateTimePicker
+        disableFuture
+        label={`${tInventory("receipts.receivedAt.label")} ${tCommon("optional")}`}
+        onChange={(date) =>
+          setValue(
+            "receivedAt",
+            !date ? null : date.isValid() ? date.toISOString() : "Invalid Date",
+            { shouldValidate: isSubmitted },
+          )
+        }
+        slotProps={{
+          field: { clearable: true },
+          textField: {
+            error: !!errors.receivedAt,
+            fullWidth: true,
+            helperText:
+              errors.receivedAt?.message ??
+              tInventory("receipts.form.receivedAt.helperText"),
+          },
+        }}
+        timezone={STORE_TIMEZONE}
+        value={receivedAt ? dayjs(receivedAt) : null}
+      />
+      <Typography variant="subtitle2">
+        {tInventory("receipts.items.label")}
+      </Typography>
+      {newSuggestions.length > 0 && (
+        <Button
+          onClick={handleApplySuggestions}
+          startIcon={<PlaylistAdd />}
+          variant="outlined"
+        >
+          {tInventory("receipts.form.suggestions", {
+            count: newSuggestions.length,
+          })}
+        </Button>
+      )}
+      {errors.items?.message && (
+        <FormHelperText error>{errors.items.message}</FormHelperText>
+      )}
+      {fields.map(({ id }, index) => (
+        <ReceiptItemFields
+          control={control}
+          errors={errors.items?.[index]}
+          index={index}
+          isSubmitted={isSubmitted}
+          key={id}
+          onRemove={() => remove(index)}
+          organizationSlug={organizationSlug}
+          setValue={setValue}
+          usedIngredientIds={
+            new Set(
+              items.flatMap(({ ingredient }, itemIndex) =>
+                itemIndex !== index && ingredient ? ingredient.id : [],
+              ),
+            )
+          }
+        />
+      ))}
+      <Button
+        disabled={fields.length >= ITEMS_MAX}
+        onClick={() => append(EMPTY_ITEM)}
+        startIcon={<Add />}
+        variant="outlined"
+      >
+        {tInventory("receipts.form.items.add")}
+      </Button>
+      <TextField
+        fullWidth
+        label={`${tInventory("receipts.note.label")} ${tCommon("optional")}`}
+        multiline
+        {...register("note")}
+      />
+    </FormBox>
+  );
+};
+
+export default InventoryReceiptDialog;

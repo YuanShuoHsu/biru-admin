@@ -33,6 +33,8 @@ export type InventoryReceipt =
   components["schemas"]["InventoryReceiptResponseDto"];
 export type InventoryReceiptListResponse =
   components["schemas"]["InventoryReceiptListResponseDto"];
+export type InventoryReceiptSuggestion =
+  components["schemas"]["InventoryReceiptSuggestionDto"];
 export type InventoryReceiptSummary =
   components["schemas"]["InventoryReceiptSummaryDto"];
 export type InventoryReceiptTransaction =

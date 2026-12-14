@@ -367,6 +367,10 @@
   },
   "receipts": {
     "actions": {
+      "create": {
+        "success": "Delivery received",
+        "title": "Receive delivery"
+      },
       "label": "Actions",
       "viewItems": {
         "title": "View details"
@@ -377,6 +381,31 @@
     },
     "createdByName": {
       "label": "Received by"
+    },
+    "form": {
+      "amount": {
+        "label": "Quantity received"
+      },
+      "expiresOn": {
+        "helperText": "If left blank, it's worked out from the ingredient's days kept after receiving and the received date",
+        "label": "Expiry date"
+      },
+      "ingredient": {
+        "label": "Ingredient"
+      },
+      "items": {
+        "add": "Add item",
+        "remove": "Remove item",
+        "required": "Please add at least one ingredient."
+      },
+      "receivedAt": {
+        "helperText": "If left blank, the time of submission is used"
+      },
+      "suggestions": "{count, plural, one {Add # low stock ingredient} other {Add # low stock ingredients}}",
+      "unit": {
+        "label": "Unit",
+        "packages": "Packages ({quantity} each)"
+      }
     },
     "itemCount": {
       "label": "Items"
