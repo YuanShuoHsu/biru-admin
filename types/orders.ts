@@ -32,20 +32,11 @@ export type OrderInvoiceVerification =
 export type PrintJob = components["schemas"]["PrintJobDto"];
 export type PrintJobStatus = components["schemas"]["PrintJobStatus"];
 export type ResolvePrintJobDto = components["schemas"]["ResolvePrintJobDto"];
-export type OrderTicketJob = components["schemas"]["OrderTicketJobDto"];
-export type CreateOrderTicketPrinterDto =
-  components["schemas"]["CreateOrderTicketPrinterDto"];
-export type UpdateOrderTicketPrinterDto =
-  components["schemas"]["UpdateOrderTicketPrinterDto"];
-export type ReprintOrderTicketDto =
-  components["schemas"]["ReprintOrderTicketDto"];
 export type KitchenStation = components["schemas"]["KitchenStationResponseDto"];
 export type CreateKitchenStationDto =
   components["schemas"]["CreateKitchenStationDto"];
 export type UpdateKitchenStationDto =
   components["schemas"]["UpdateKitchenStationDto"];
-export type OrderTicketPrinterStatus =
-  components["schemas"]["OrderTicketPrinterStatusDto"];
 export type ResetInvoicePrintDto =
   components["schemas"]["ResetInvoicePrintDto"];
 export type VoidInvoiceDto = components["schemas"]["VoidInvoiceDto"];

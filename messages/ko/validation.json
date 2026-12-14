@@ -439,9 +439,6 @@
   "printed": {
     "notSelected": "실제 인쇄 결과를 선택해 주세요."
   },
-  "printerIds": {
-    "notSelected": "프린터를 한 대 이상 선택해 주세요."
-  },
   "resetReason": {
     "required": "재설정 사유는 필수입니다."
   },
@@ -459,9 +456,6 @@
   },
   "refundReason": {
     "required": "환불 사유가 “기타”인 경우 보충 설명은 필수입니다."
-  },
-  "printerName": {
-    "required": "이름을 입력하세요."
   },
   "kitchenStationName": {
     "required": "이름을 입력하세요."

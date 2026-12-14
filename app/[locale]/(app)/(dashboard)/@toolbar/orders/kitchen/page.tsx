@@ -1,4 +1,3 @@
-import OrderTicketPrinterStatusChips from "@/components/OrderTicketPrinterStatusChips";
 import OrganizationSelectToolbar from "@/components/OrganizationSelectToolbar";
 import PrepEstimateChip from "@/components/PrepEstimateChip";
 
@@ -14,7 +13,6 @@ const ToolbarOrdersKitchenPage = async ({
   return (
     <>
       <PrepEstimateChip organizationSlug={organization} />
-      <OrderTicketPrinterStatusChips organizationSlug={organization} />
       <OrganizationSelectToolbar searchParams={searchParams} />
     </>
   );

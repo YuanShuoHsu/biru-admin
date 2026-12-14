@@ -5365,7 +5365,7 @@ export interface paths {
     get?: never;
     put?: never;
     post?: never;
-    /** 刪除工作站：分類與品項改為不指定工作站；仍有工作單印表機使用它時要先移除印表機 */
+    /** 刪除工作站：分類與品項改為不指定工作站，指向它的舊工作單印表機一併刪除 */
     delete: operations["KitchenStationsController_remove"];
     options?: never;
     head?: never;

@@ -439,9 +439,6 @@
   "printed": {
     "notSelected": "Please select the actual print result."
   },
-  "printerIds": {
-    "notSelected": "Please select at least one printer."
-  },
   "resetReason": {
     "required": "Reset reason is required."
   },
@@ -459,9 +456,6 @@
   },
   "refundReason": {
     "required": "Details are required when the refund reason is “Other”."
-  },
-  "printerName": {
-    "required": "Enter a name."
   },
   "kitchenStationName": {
     "required": "Enter a name."

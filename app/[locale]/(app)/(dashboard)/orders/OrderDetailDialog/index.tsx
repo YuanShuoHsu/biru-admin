@@ -6,7 +6,6 @@ import { useState } from "react";
 import useSWR from "swr";
 
 import ErrorAlert from "@/components/ErrorAlert";
-import OrderTicketJobChips from "@/components/OrderTicketJobChips";
 import PrintJobChip from "@/components/PrintJobChip";
 
 import { MODE_COLORS } from "@/constants/orderMode";
@@ -24,7 +23,6 @@ import { Button, Chip, Divider, Stack, Typography } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
 import type {
-  AdminOrderResponse,
   OrderInvoiceVerification,
   OrderPaymentNotification,
   OrderRefund,
@@ -131,7 +129,7 @@ const Section = ({
 );
 
 interface OrderDetailDialogProps {
-  order: OrderResponse & Partial<Pick<AdminOrderResponse, "orderTicketJobs">>;
+  order: OrderResponse;
   organizationSlug: string;
 }
 
@@ -346,13 +344,6 @@ const OrderDetailDialog = ({
           </BoldTypography>
         </TotalStack>
       </Section>
-      {!!order.orderTicketJobs?.length && (
-        <Section title={tOrders("detail.orderTickets.title")}>
-          <ChipStack direction="row">
-            <OrderTicketJobChips jobs={order.orderTicketJobs} />
-          </ChipStack>
-        </Section>
-      )}
       {order.invoice && (
         <Section title={tOrders("detail.invoice.title")}>
           <InfoRow
