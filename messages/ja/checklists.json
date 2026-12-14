@@ -25,7 +25,8 @@
     "completed": "{time} 完了",
     "outOfRange": "範囲外",
     "progress": "{filled}/{total} 入力済み",
-    "range": "基準範囲 {bounds, select, min {{min} {unit} 以上} max {{max} {unit} 以下} other {{min}～{max} {unit}}}"
+    "range": "基準範囲 {bounds, select, min {{min} {unit} 以上} max {{max} {unit} 以下} other {{min}～{max} {unit}}}",
+    "unchecked": "チェック解除"
   },
   "templates": {
     "actions": {
