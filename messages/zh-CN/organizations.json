@@ -106,6 +106,12 @@
         "placeholder": "请输入桌号"
       }
     },
+    "diningRules": {
+      "description": "根据菜单的名称与说明生成 A4 告示，内容请到菜单页编辑。",
+      "download": "下载 PDF",
+      "fileName": "用餐规定",
+      "label": "用餐规定告示"
+    },
     "download": "下载",
     "driveThru": {
       "label": "得来速点餐二维码"

@@ -106,6 +106,12 @@
         "placeholder": "Enter a table number"
       }
     },
+    "diningRules": {
+      "description": "An A4 notice generated from the menu's name and description. Edit the content on the Menus page.",
+      "download": "Download PDF",
+      "fileName": "dining-rules",
+      "label": "Dining rules notice"
+    },
     "download": "Download",
     "driveThru": {
       "label": "Drive-thru ordering QR code"
