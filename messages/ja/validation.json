@@ -271,6 +271,9 @@
   "price": {
     "required": "価格を入力してください。"
   },
+  "purchaseOrderItems": {
+    "required": "食材を1つ以上追加してください。"
+  },
   "quantity": {
     "required": "数量は必須です。"
   },
@@ -321,6 +324,9 @@
   "studentVacation": {
     "required": "冬休み・夏休みの開始日と終了日を選択してください。",
     "order": "終了日は開始日より前にできません。"
+  },
+  "supplierId": {
+    "notSelected": "仕入先を選択してください。"
   },
   "supplierName": {
     "required": "仕入先名は必須です。"

@@ -4394,6 +4394,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationId}/dining-rules/pdf": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 下載 A4 用餐規定告示 PDF（菜單名稱與說明） */
+    get: operations["MenusController_diningRulesPdf"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/menus/{menuId}": {
     parameters: {
       query?: never;
@@ -12767,6 +12784,11 @@ export interface components {
       note?: string | null;
       /** @description 單價一律取食材目前的包裝價格 */
       items?: components["schemas"]["PurchaseOrderItemInputDto"][];
+      /**
+       * Format: date-time
+       * @description 編輯時讀到的 updatedAt；採購單之後被改過（例如每日排程補進品項）就回 409 purchaseOrderModified
+       */
+      expectedUpdatedAt?: string;
     };
     UpdateRecipeDto: {
       /**
@@ -28526,6 +28548,37 @@ export interface operations {
       };
     };
   };
+  MenusController_diningRulesPdf: {
+    parameters: {
+      query?: {
+        /** @description 未帶或不支援時依 x-lang、Accept-Language */
+        lang?: "en" | "ja" | "ko" | "zh-CN" | "zh-TW";
+      };
+      header?: never;
+      path: {
+        organizationId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/pdf": string;
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   MenusController_findMenu: {
     parameters: {
       query?: never;
@@ -35807,6 +35860,9 @@ export const pathsApiUsersMeFrequentItemsGetParametersQueryModeValues: ReadonlyA
 > = ["counter", "dineIn", "driveThru", "pickup"];
 export const pathsApiOrganizationsOrganizationIdOrderMenuPdfGetParametersQueryLangValues: ReadonlyArray<
   FlattenedDeepRequired<paths>["/api/organizations/{organizationId}/order-menu/pdf"]["get"]["parameters"]["query"]["lang"]
+> = ["en", "ja", "ko", "zh-CN", "zh-TW"];
+export const pathsApiOrganizationsOrganizationIdDiningRulesPdfGetParametersQueryLangValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/organizations/{organizationId}/dining-rules/pdf"]["get"]["parameters"]["query"]["lang"]
 > = ["en", "ja", "ko", "zh-CN", "zh-TW"];
 export const pathsApiMenusMenuIdMenuSectionsGetParametersQuerySearchFieldValues: ReadonlyArray<
   FlattenedDeepRequired<paths>["/api/menus/{menuId}/menu-sections"]["get"]["parameters"]["query"]["searchField"]

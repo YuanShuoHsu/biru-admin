@@ -4,6 +4,8 @@ import { useFormatter, useTranslations } from "next-intl";
 import { useCallback, useMemo } from "react";
 import useSWR from "swr";
 
+import PurchaseOrderDialog from "@/app/[locale]/(app)/(dashboard)/inventory/PurchaseOrderDialog";
+
 import DataGrid from "@/components/DataGrid";
 import { renderEmptyableCell } from "@/components/EmptyCell";
 
@@ -17,11 +19,13 @@ import { useFormatMoney } from "@/hooks/useFormatMoney";
 
 import { useRouter } from "@/i18n/navigation";
 
-import { ListAlt } from "@mui/icons-material";
-import { Chip, IconButton, Stack, Tooltip } from "@mui/material";
+import { Add, ListAlt } from "@mui/icons-material";
+import { Button, Chip, IconButton, Stack, Tooltip } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import type { GridColDef, GridRenderCellParams } from "@mui/x-data-grid";
 import { useGridApiRef } from "@mui/x-data-grid";
+
+import { useDialogStore } from "@/providers/dialog-store-provider";
 
 import { purchaseOrderStatusValues } from "@/types/api";
 import type {
@@ -42,7 +46,14 @@ const ActionsStack = styled(Stack)(({ theme }) => ({
   gap: theme.spacing(1),
 }));
 
+const ToolbarStack = styled(Stack)(({ theme }) => ({
+  flexWrap: "wrap",
+  alignItems: "center",
+  gap: theme.spacing(2),
+}));
+
 interface PurchaseOrdersProps {
+  canCreate?: boolean;
   loading?: boolean;
   organization?: Organization;
   page?: number;
@@ -53,6 +64,7 @@ interface PurchaseOrdersProps {
 }
 
 const PurchaseOrders = ({
+  canCreate = false,
   loading = false,
   organization,
   page = 1,
@@ -75,6 +87,8 @@ const PurchaseOrders = ({
     page,
     pageSize,
   });
+
+  const { setDialog } = useDialogStore((state) => state);
 
   const enumFilterOperators = useEnumFilterOperators();
 
@@ -124,7 +138,7 @@ const PurchaseOrders = ({
   );
 
   const handleViewItems = useCallback(
-    ({ id }: PurchaseOrderSummary) =>
+    ({ id }: Pick<PurchaseOrderSummary, "id">) =>
       router.push(
         getHref(`/inventory/purchase-orders/${id}`, {
           organization: organizationSlug,
@@ -132,6 +146,19 @@ const PurchaseOrders = ({
       ),
     [organizationSlug, router],
   );
+
+  const handleCreate = () =>
+    setDialog({
+      content: (
+        <PurchaseOrderDialog
+          onSaved={handleViewItems}
+          organizationSlug={organizationSlug}
+        />
+      ),
+      formId: "purchase-order-form",
+      open: true,
+      title: tInventory("purchaseOrders.actions.create.title"),
+    });
 
   const columns = useMemo<GridColDef[]>(
     () => [
@@ -250,26 +277,40 @@ const PurchaseOrders = ({
   );
 
   return (
-    <DataGrid
-      {...DATA_GRID_PROPS}
-      apiRef={apiRef}
-      columns={columns}
-      disableColumnSorting
-      filterMode="server"
-      filterModel={filterModel}
-      loading={loading || isValidating}
-      onFilterModelChange={handleFilterModelChange}
-      onPaginationModelChange={handlePaginationModelChange}
-      pageSizeOptions={getPageSizeOptions(paginationModel.pageSize)}
-      paginationMode="server"
-      paginationModel={paginationModel}
-      rowCount={rowCount}
-      rows={rows}
-      slotProps={{
-        ...DATA_GRID_PROPS.slotProps,
-        toolbar: { disableQuickFilter: true },
-      }}
-    />
+    <>
+      {canCreate && (
+        <ToolbarStack direction="row">
+          <Button
+            onClick={handleCreate}
+            size="small"
+            startIcon={<Add />}
+            variant="contained"
+          >
+            {tInventory("purchaseOrders.actions.create.title")}
+          </Button>
+        </ToolbarStack>
+      )}
+      <DataGrid
+        {...DATA_GRID_PROPS}
+        apiRef={apiRef}
+        columns={columns}
+        disableColumnSorting
+        filterMode="server"
+        filterModel={filterModel}
+        loading={loading || isValidating}
+        onFilterModelChange={handleFilterModelChange}
+        onPaginationModelChange={handlePaginationModelChange}
+        pageSizeOptions={getPageSizeOptions(paginationModel.pageSize)}
+        paginationMode="server"
+        paginationModel={paginationModel}
+        rowCount={rowCount}
+        rows={rows}
+        slotProps={{
+          ...DATA_GRID_PROPS.slotProps,
+          toolbar: { disableQuickFilter: true },
+        }}
+      />
+    </>
   );
 };
 

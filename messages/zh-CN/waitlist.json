@@ -58,7 +58,7 @@
   "list": {
     "actions": "操作",
     "calledAt": "叫号时间",
-    "confirmedAt": "确认前往时间",
+    "confirmedAt": "确认时间",
     "createdAt": "取号时间",
     "email": "电子邮件",
     "endedAt": "结束时间",
@@ -82,7 +82,7 @@
   "ticket": {
     "calledAt": "叫号 {time}",
     "cancelledAt": "取消 {time}",
-    "confirmed": "已确认前往",
+    "confirmed": "已确认",
     "createdAt": "取号 {time}",
     "expiredAt": "作废 {time}",
     "holdUntil": "保留至 {time}",

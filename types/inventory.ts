@@ -33,6 +33,8 @@ export type InventoryReceipt =
   components["schemas"]["InventoryReceiptResponseDto"];
 export type InventoryReceiptListResponse =
   components["schemas"]["InventoryReceiptListResponseDto"];
+export type InventoryReceiptSuggestion =
+  components["schemas"]["InventoryReceiptSuggestionDto"];
 export type InventoryReceiptSummary =
   components["schemas"]["InventoryReceiptSummaryDto"];
 export type InventoryReceiptTransaction =
@@ -64,6 +66,10 @@ export type SupplierListResponse =
   components["schemas"]["SupplierListResponseDto"];
 
 export type CreateIngredientDto = components["schemas"]["CreateIngredientDto"];
+export type CreatePurchaseOrderDto =
+  components["schemas"]["CreatePurchaseOrderDto"];
+export type UpdatePurchaseOrderDto =
+  components["schemas"]["UpdatePurchaseOrderDto"];
 
 export type BaseUnitCode = (typeof baseUnitCodeValues)[number];
 export type UnitCode = components["schemas"]["UnitCode"];

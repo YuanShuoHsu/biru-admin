@@ -106,6 +106,12 @@
         "placeholder": "테이블 번호를 입력하세요"
       }
     },
+    "diningRules": {
+      "description": "메뉴 이름과 설명으로 A4 안내문을 만듭니다. 내용은 메뉴 페이지에서 편집하세요.",
+      "download": "PDF 다운로드",
+      "fileName": "이용안내",
+      "label": "이용 안내문"
+    },
     "download": "다운로드",
     "driveThru": {
       "label": "드라이브 스루 주문 QR 코드"

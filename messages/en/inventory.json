@@ -282,6 +282,10 @@
         "success": "Purchase order closed",
         "title": "Close purchase order"
       },
+      "create": {
+        "success": "Draft purchase order created",
+        "title": "New purchase order"
+      },
       "delete": {
         "confirm": "Delete this draft purchase order? This cannot be undone.",
         "success": "Purchase order deleted",
@@ -295,6 +299,10 @@
         "confirm": "Send this purchase order? If the supplier has an email address, the purchase order is emailed to them; otherwise it is only marked as ordered.",
         "success": "Order placed",
         "title": "Send purchase order"
+      },
+      "update": {
+        "success": "Draft purchase order updated",
+        "title": "Edit purchase order"
       },
       "viewItems": {
         "title": "View details"
@@ -311,7 +319,9 @@
       "label": "Items"
     },
     "items": {
+      "add": "Add ingredient",
       "label": "Purchase order details",
+      "noIngredients": "This supplier has no ingredients yet. Assign ingredients to the supplier first.",
       "packageQuantity": {
         "label": "Per package"
       },
@@ -321,6 +331,7 @@
       "receivedQuantity": {
         "label": "Received"
       },
+      "remove": "Remove ingredient",
       "unitPrice": {
         "label": "Price per package"
       }
@@ -356,6 +367,10 @@
   },
   "receipts": {
     "actions": {
+      "create": {
+        "success": "Delivery received",
+        "title": "Receive delivery"
+      },
       "label": "Actions",
       "viewItems": {
         "title": "View details"
@@ -366,6 +381,31 @@
     },
     "createdByName": {
       "label": "Received by"
+    },
+    "form": {
+      "amount": {
+        "label": "Quantity received"
+      },
+      "expiresOn": {
+        "helperText": "If left blank, it's worked out from the ingredient's days kept after receiving and the received date",
+        "label": "Expiry date"
+      },
+      "ingredient": {
+        "label": "Ingredient"
+      },
+      "items": {
+        "add": "Add item",
+        "remove": "Remove item",
+        "required": "Please add at least one ingredient."
+      },
+      "receivedAt": {
+        "helperText": "If left blank, the time of submission is used"
+      },
+      "suggestions": "{count, plural, one {Add # low stock ingredient} other {Add # low stock ingredients}}",
+      "unit": {
+        "label": "Unit",
+        "packages": "Packages ({quantity} each)"
+      }
     },
     "itemCount": {
       "label": "Items"

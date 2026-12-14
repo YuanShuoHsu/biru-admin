@@ -271,6 +271,9 @@
   "price": {
     "required": "Please enter a price."
   },
+  "purchaseOrderItems": {
+    "required": "Please add at least one ingredient."
+  },
   "quantity": {
     "required": "Quantity is required."
   },
@@ -321,6 +324,9 @@
   "studentVacation": {
     "required": "Select the vacation start and end dates.",
     "order": "The end date can't be before the start date."
+  },
+  "supplierId": {
+    "notSelected": "Please select a supplier."
   },
   "supplierName": {
     "required": "Supplier name is required."

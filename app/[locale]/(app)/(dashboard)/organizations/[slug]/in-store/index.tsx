@@ -1,6 +1,6 @@
 "use client";
 
-import { useFormatter, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
 import { QRCodeCanvas } from "qrcode.react";
 import { useCallback, useRef, useState } from "react";
@@ -25,7 +25,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { API_ORDER_MODE, ORDER_MODE } from "@/constants/orderMode";
 import { PRINTER_STATUS_REFRESH_MS } from "@/constants/orders";
 
-import { Download } from "@mui/icons-material";
+import { Download, PictureAsPdf } from "@mui/icons-material";
 import {
   Alert,
   Button,
@@ -55,6 +55,7 @@ import type {
 } from "@/types/organizations";
 import type { WaitlistQrTokenResponse } from "@/types/waitlist";
 
+import { fetchFile, getExportFileName, saveFile } from "@/utils/dataGrid";
 import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
 
@@ -383,6 +384,69 @@ const WifiCard = ({ organizationSlug }: WifiCardProps) => {
             </ActionsStack>
           </>
         )}
+      </StyledCardContent>
+    </Card>
+  );
+};
+
+interface DiningRulesCardProps {
+  organization: OrganizationResponse;
+}
+
+const DiningRulesCard = ({ organization }: DiningRulesCardProps) => {
+  const [loadingPdf, setLoadingPdf] = useState(false);
+
+  const locale = useLocale();
+
+  const tCommon = useTranslations("common");
+  const tOrganizations = useTranslations("organizations");
+
+  const handleDownloadPdf = async () => {
+    try {
+      setLoadingPdf(true);
+
+      const url = URL.createObjectURL(
+        await fetchFile(
+          `/api/organizations/${organization.id}/dining-rules/pdf`,
+          { fallbackMessage: tCommon("error.title"), locale },
+        ),
+      );
+
+      saveFile(
+        url,
+        `${getExportFileName(
+          organization.name,
+          tOrganizations("inStore.diningRules.fileName"),
+        )}.pdf`,
+      );
+      URL.revokeObjectURL(url);
+    } catch (error) {
+      enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+    } finally {
+      setLoadingPdf(false);
+    }
+  };
+
+  return (
+    <Card variant="outlined">
+      <StyledCardContent>
+        <BoldTypography color="textSecondary" variant="subtitle2">
+          {tOrganizations("inStore.diningRules.label")}
+        </BoldTypography>
+        <Typography variant="body2">
+          {tOrganizations("inStore.diningRules.description")}
+        </Typography>
+        <ActionsStack direction="row">
+          <Button
+            loading={loadingPdf}
+            loadingPosition="start"
+            onClick={handleDownloadPdf}
+            startIcon={<PictureAsPdf />}
+            variant="outlined"
+          >
+            {tOrganizations("inStore.diningRules.download")}
+          </Button>
+        </ActionsStack>
       </StyledCardContent>
     </Card>
   );
@@ -865,6 +929,7 @@ const OrganizationsSlugInStore = ({
         organization={organization}
       />
       <WifiCard organizationSlug={organizationSlug} />
+      <DiningRulesCard organization={organization} />
       <OrderModeQrCodeCard
         label={tOrganizations("inStore.counter.label")}
         mode={ORDER_MODE.Counter}

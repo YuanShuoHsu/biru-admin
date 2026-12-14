@@ -58,7 +58,7 @@
   "list": {
     "actions": "操作",
     "calledAt": "呼び出し日時",
-    "confirmedAt": "来店確定日時",
+    "confirmedAt": "確認日時",
     "createdAt": "受付日時",
     "email": "メールアドレス",
     "endedAt": "終了日時",
@@ -82,7 +82,7 @@
   "ticket": {
     "calledAt": "呼び出し {time}",
     "cancelledAt": "キャンセル {time}",
-    "confirmed": "来店確定",
+    "confirmed": "確認済み",
     "createdAt": "受付 {time}",
     "expiredAt": "期限切れ {time}",
     "holdUntil": "{time} まで確保",
