@@ -295,6 +295,9 @@
         "title": "Download PDF"
       },
       "label": "Actions",
+      "receive": {
+        "title": "Receive delivery"
+      },
       "submit": {
         "confirm": "Send this purchase order? If the supplier has an email address, the purchase order is emailed to them; otherwise it is only marked as ordered.",
         "success": "Order placed",
@@ -397,6 +400,9 @@
         "add": "Add item",
         "remove": "Remove item",
         "required": "Please add at least one ingredient."
+      },
+      "purchaseOrder": {
+        "helperText": "Items are filled in from the purchase order. For items already partly delivered, enter the quantity delivered this time."
       },
       "receivedAt": {
         "helperText": "If left blank, the time of submission is used"

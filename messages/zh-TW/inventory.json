@@ -295,6 +295,9 @@
         "title": "下載 PDF"
       },
       "label": "操作",
+      "receive": {
+        "title": "點收進貨"
+      },
       "submit": {
         "confirm": "確定要送出這張採購單嗎？供應商有 Email 時會寄出採購單，否則只標記為已下單。",
         "success": "已下單",
@@ -397,6 +400,9 @@
         "add": "新增品項",
         "remove": "移除品項",
         "required": "請至少新增一項食材。"
+      },
+      "purchaseOrder": {
+        "helperText": "依採購單帶入品項；已部分到貨的品項請填這次到貨的數量"
       },
       "receivedAt": {
         "helperText": "未填寫時為送出當下"

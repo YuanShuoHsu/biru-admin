@@ -5,6 +5,9 @@ import { enqueueSnackbar } from "notistack";
 import { useMemo, useState } from "react";
 import useSWR from "swr";
 
+import InventoryReceiptDialog, {
+  INVENTORY_RECEIPT_FORM_ID,
+} from "@/app/[locale]/(app)/(dashboard)/inventory/(tabs)/receipts/InventoryReceiptDialog";
 import PurchaseOrderDialog from "@/app/[locale]/(app)/(dashboard)/inventory/PurchaseOrderDialog";
 
 import DataGrid from "@/components/DataGrid";
@@ -23,6 +26,7 @@ import {
   Block,
   Delete,
   Edit,
+  MoveToInbox,
   PictureAsPdf,
   Send,
   TaskAlt,
@@ -143,6 +147,22 @@ const PurchaseOrderDetail = ({
       formId: "purchase-order-form",
       open: true,
       title: tInventory("purchaseOrders.actions.update.title"),
+    });
+
+  const handleReceive = () =>
+    setDialog({
+      content: (
+        <InventoryReceiptDialog
+          canViewPurchasing
+          mutate={() => void mutate()}
+          organizationSlug={organizationSlug}
+          purchaseOrder={purchaseOrder}
+        />
+      ),
+      formId: INVENTORY_RECEIPT_FORM_ID,
+      maxWidth: "md",
+      open: true,
+      title: tInventory("purchaseOrders.actions.receive.title"),
     });
 
   const handleDelete = () =>
@@ -368,6 +388,17 @@ const PurchaseOrderDetail = ({
             {tInventory("purchaseOrders.actions.cancel.title")}
           </Button>
         )}
+        {canUpdate &&
+          (status === "submitted" || status === "partiallyReceived") && (
+            <Button
+              onClick={handleReceive}
+              size="small"
+              startIcon={<MoveToInbox />}
+              variant="contained"
+            >
+              {tInventory("purchaseOrders.actions.receive.title")}
+            </Button>
+          )}
         {canUpdate && status === "partiallyReceived" && (
           <Button
             onClick={() => handleTransition("close")}

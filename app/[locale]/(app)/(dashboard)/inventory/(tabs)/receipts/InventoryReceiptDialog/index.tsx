@@ -39,7 +39,11 @@ import { DateTimePicker } from "@mui/x-date-pickers/DateTimePicker";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
-import type { InventoryReceiptSuggestion, Supplier } from "@/types/inventory";
+import type {
+  InventoryReceiptSuggestion,
+  PurchaseOrder,
+  Supplier,
+} from "@/types/inventory";
 
 import { getErrorMessage } from "@/utils/errors";
 import type { FetchError } from "@/utils/fetcher";
@@ -53,16 +57,42 @@ const EMPTY_ITEM: InventoryReceiptItemFormInput = {
   unit: "quantity",
 };
 
+const toPurchaseOrderItems = ({ items }: PurchaseOrder) =>
+  items.map<InventoryReceiptItemFormInput>(
+    ({
+      ingredientId,
+      ingredientName,
+      packageQuantity,
+      packageUnitCode,
+      quantity,
+      receivedQuantity,
+      unitCode,
+    }) => ({
+      ...EMPTY_ITEM,
+      amount: Number(receivedQuantity) > 0 ? "" : String(Number(quantity)),
+      ingredient: {
+        id: ingredientId,
+        name: ingredientName,
+        packageQuantity,
+        packageUnitCode,
+        unitCode,
+      },
+      unit: "packages",
+    }),
+  );
+
 interface InventoryReceiptDialogProps {
   canViewPurchasing: boolean;
   mutate: () => void;
   organizationSlug: string;
+  purchaseOrder?: PurchaseOrder;
 }
 
 const InventoryReceiptDialog = ({
   canViewPurchasing,
   mutate,
   organizationSlug,
+  purchaseOrder,
 }: InventoryReceiptDialogProps) => {
   const { closeDialog, setDialog } = useDialogStore((state) => state);
 
@@ -81,7 +111,7 @@ const InventoryReceiptDialog = ({
     setValue,
   } = useForm<InventoryReceiptFormInput, unknown, InventoryReceiptFormOutput>({
     defaultValues: {
-      items: [EMPTY_ITEM],
+      items: purchaseOrder ? toPurchaseOrderItems(purchaseOrder) : [EMPTY_ITEM],
       note: "",
       receivedAt: null,
       supplierId: "",
@@ -153,6 +183,7 @@ const InventoryReceiptDialog = ({
               }),
             ),
             note: values.note || null,
+            ...(purchaseOrder && { purchaseOrderId: purchaseOrder.id }),
             ...(values.receivedAt && { receivedAt: values.receivedAt }),
             ...(values.supplierId && { supplierId: values.supplierId }),
           },
@@ -182,7 +213,16 @@ const InventoryReceiptDialog = ({
 
   return (
     <FormBox id={INVENTORY_RECEIPT_FORM_ID} onSubmit={onSubmit}>
-      {canViewPurchasing && (
+      {purchaseOrder && (
+        <TextField
+          disabled
+          fullWidth
+          helperText={tInventory("receipts.form.purchaseOrder.helperText")}
+          label={tInventory("receipts.supplierName.label")}
+          value={purchaseOrder.supplierName ?? ""}
+        />
+      )}
+      {canViewPurchasing && !purchaseOrder && (
         <Autocomplete
           {...supplierSearch}
           fullWidth
