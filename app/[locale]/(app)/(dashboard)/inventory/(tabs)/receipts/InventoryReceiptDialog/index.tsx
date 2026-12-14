@@ -18,6 +18,7 @@ import ReceiptItemFields from "./ReceiptItemFields";
 
 import FormBox from "@/components/FormBox";
 
+import { UNIT_FACTORS } from "@/constants/inventory";
 import { STORE_TIMEZONE } from "@/constants/timezone";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -58,7 +59,7 @@ const EMPTY_ITEM: InventoryReceiptItemFormInput = {
 };
 
 const toPurchaseOrderItems = ({ items }: PurchaseOrder) =>
-  items.map<InventoryReceiptItemFormInput>(
+  items.flatMap<InventoryReceiptItemFormInput>(
     ({
       ingredientId,
       ingredientName,
@@ -67,18 +68,25 @@ const toPurchaseOrderItems = ({ items }: PurchaseOrder) =>
       quantity,
       receivedQuantity,
       unitCode,
-    }) => ({
-      ...EMPTY_ITEM,
-      amount: Number(receivedQuantity) > 0 ? "" : String(Number(quantity)),
-      ingredient: {
-        id: ingredientId,
-        name: ingredientName,
-        packageQuantity,
-        packageUnitCode,
-        unitCode,
-      },
-      unit: "packages",
-    }),
+    }) => {
+      const remaining = Number(
+        (
+          (Number(quantity) *
+            Number(packageQuantity) *
+            UNIT_FACTORS[packageUnitCode]) /
+            UNIT_FACTORS[unitCode] -
+          Number(receivedQuantity)
+        ).toFixed(3),
+      );
+
+      return remaining > 0
+        ? {
+            ...EMPTY_ITEM,
+            amount: String(remaining),
+            ingredient: { id: ingredientId, name: ingredientName, unitCode },
+          }
+        : [];
+    },
   );
 
 interface InventoryReceiptDialogProps {
@@ -103,6 +111,10 @@ const InventoryReceiptDialog = ({
 
   const inventoryReceiptFormSchema = useInventoryReceiptFormSchema();
 
+  const purchaseOrderItems = purchaseOrder
+    ? toPurchaseOrderItems(purchaseOrder)
+    : [];
+
   const {
     control,
     formState: { errors, isSubmitted },
@@ -111,7 +123,7 @@ const InventoryReceiptDialog = ({
     setValue,
   } = useForm<InventoryReceiptFormInput, unknown, InventoryReceiptFormOutput>({
     defaultValues: {
-      items: purchaseOrder ? toPurchaseOrderItems(purchaseOrder) : [EMPTY_ITEM],
+      items: purchaseOrderItems.length ? purchaseOrderItems : [EMPTY_ITEM],
       note: "",
       receivedAt: null,
       supplierId: "",
@@ -213,13 +225,12 @@ const InventoryReceiptDialog = ({
 
   return (
     <FormBox id={INVENTORY_RECEIPT_FORM_ID} onSubmit={onSubmit}>
-      {purchaseOrder && (
+      {purchaseOrder?.supplierName && (
         <TextField
           disabled
           fullWidth
-          helperText={tInventory("receipts.form.purchaseOrder.helperText")}
           label={tInventory("receipts.supplierName.label")}
-          value={purchaseOrder.supplierName ?? ""}
+          value={purchaseOrder.supplierName}
         />
       )}
       {canViewPurchasing && !purchaseOrder && (
@@ -281,6 +292,11 @@ const InventoryReceiptDialog = ({
       <Typography variant="subtitle2">
         {tInventory("receipts.items.label")}
       </Typography>
+      {purchaseOrder && (
+        <FormHelperText>
+          {tInventory("receipts.form.purchaseOrder.helperText")}
+        </FormHelperText>
+      )}
       {newSuggestions.length > 0 && (
         <Button
           onClick={handleApplySuggestions}

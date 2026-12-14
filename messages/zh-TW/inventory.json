@@ -402,7 +402,7 @@
         "required": "請至少新增一項食材。"
       },
       "purchaseOrder": {
-        "helperText": "依採購單帶入品項；已部分到貨的品項請填這次到貨的數量"
+        "helperText": "已帶入採購單上尚未到貨的數量（庫存單位），請依實際到貨修改"
       },
       "receivedAt": {
         "helperText": "未填寫時為送出當下"

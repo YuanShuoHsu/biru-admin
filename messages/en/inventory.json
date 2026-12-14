@@ -402,7 +402,7 @@
         "required": "Please add at least one ingredient."
       },
       "purchaseOrder": {
-        "helperText": "Items are filled in from the purchase order. For items already partly delivered, enter the quantity delivered this time."
+        "helperText": "The quantities still undelivered on the purchase order are filled in, in stock units. Change them to match what actually arrived."
       },
       "receivedAt": {
         "helperText": "If left blank, the time of submission is used"
