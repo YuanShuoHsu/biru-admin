@@ -58,7 +58,7 @@
   "list": {
     "actions": "작업",
     "calledAt": "호출 시간",
-    "confirmedAt": "방문 확정 시간",
+    "confirmedAt": "확인 시간",
     "createdAt": "발급 시간",
     "email": "이메일",
     "endedAt": "종료 시간",
@@ -82,7 +82,7 @@
   "ticket": {
     "calledAt": "호출 {time}",
     "cancelledAt": "취소 {time}",
-    "confirmed": "방문 확정",
+    "confirmed": "확인됨",
     "createdAt": "등록 {time}",
     "expiredAt": "만료 {time}",
     "holdUntil": "{time}까지 유지",
