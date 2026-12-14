@@ -404,7 +404,7 @@ const PurchaseOrderDetail = ({
             onClick={() => handleTransition("close")}
             size="small"
             startIcon={<TaskAlt />}
-            variant="contained"
+            variant="outlined"
           >
             {tInventory("purchaseOrders.actions.close.title")}
           </Button>
