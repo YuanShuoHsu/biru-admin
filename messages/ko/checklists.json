@@ -1,9 +1,18 @@
 {
   "history": {
+    "all": "전체",
     "allTemplates": "전체",
     "businessDate": "영업일",
+    "completion": {
+      "completed": "완료",
+      "incomplete": "미완료"
+    },
     "from": "시작일",
     "label": "기록",
+    "outOfRange": {
+      "with": "범위 이탈 있음",
+      "without": "범위 이탈 없음"
+    },
     "status": "완료 상태",
     "template": "점검표",
     "to": "종료일",

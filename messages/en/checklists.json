@@ -1,9 +1,18 @@
 {
   "history": {
+    "all": "All",
     "allTemplates": "All",
     "businessDate": "Business date",
+    "completion": {
+      "completed": "Completed",
+      "incomplete": "Not completed"
+    },
     "from": "Start date",
     "label": "History",
+    "outOfRange": {
+      "with": "With items out of range",
+      "without": "No items out of range"
+    },
     "status": "Completion",
     "template": "Checklist",
     "to": "End date",
