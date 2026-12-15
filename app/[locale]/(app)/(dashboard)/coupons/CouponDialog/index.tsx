@@ -344,8 +344,9 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
         label={tCoupons("scope.label")}
         onChange={(e) => {
           const value = e.target.value as CouponFormValues["scope"];
-          // 品項券限定單一店家：切換適用範圍時重設適用店家
-          if (value === "item") setValue("applicableOrganizationIds", []);
+          // 品項券限定單一店家：切到品項券時，不是剛好一家就重設適用店家
+          if (value === "item" && applicableOrganizationIds.length !== 1)
+            setValue("applicableOrganizationIds", []);
           setValue("scope", value, { shouldValidate: isSubmitted });
         }}
         required
@@ -371,6 +372,9 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
               addedAll ? [] : value.map(({ id }) => id).filter(Boolean),
               { shouldValidate: isSubmitted },
             );
+            setValue("menuItemIds", []);
+            setValue("menuSectionIds", []);
+            setValue("requiredMenuSectionIds", []);
           }}
           getOptionDisabled={({ disabled }) => disabled}
           options={organizationOptions}
