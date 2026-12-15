@@ -1778,6 +1778,23 @@ export interface paths {
     patch: operations["AdminCatalogController_updateSection"];
     trace?: never;
   };
+  "/api/catalog/sections/{catalogSectionId}/promote": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 把門市獨家分類升級為品牌分類 */
+    post: operations["AdminCatalogController_promoteSection"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/catalog/sections/{catalogSectionId}/items": {
     parameters: {
       query?: never;
@@ -1832,6 +1849,40 @@ export interface paths {
     patch: operations["AdminCatalogController_updateItem"];
     trace?: never;
   };
+  "/api/catalog/items/{catalogItemId}/listings": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 取得目錄品項在各門市的上架列 */
+    get: operations["AdminCatalogController_findItemListings"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/catalog/items/{catalogItemId}/promote": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 把門市獨家品項升級為品牌品項 */
+    post: operations["AdminCatalogController_promoteItem"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/catalog/modifier-groups": {
     parameters: {
       query?: never;
@@ -1884,6 +1935,23 @@ export interface paths {
     head?: never;
     /** 更新目錄選項群組 */
     patch: operations["AdminCatalogController_updateModifierGroup"];
+    trace?: never;
+  };
+  "/api/catalog/modifier-groups/{catalogModifierGroupId}/promote": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 把門市獨家選項群組與其選項升級為品牌群組 */
+    post: operations["AdminCatalogController_promoteModifierGroup"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
     trace?: never;
   };
   "/api/catalog/modifier-groups/{catalogModifierGroupId}/modifiers": {
@@ -1955,6 +2023,146 @@ export interface paths {
     options?: never;
     head?: never;
     patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/catalog/sections": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 建立本店獨家目錄分類 */
+    post: operations["StoreExclusiveCatalogController_createSection"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/catalog-sections/{catalogSectionId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** 刪除本店獨家目錄分類 */
+    delete: operations["StoreExclusiveCatalogController_deleteSection"];
+    options?: never;
+    head?: never;
+    /** 更新本店獨家目錄分類 */
+    patch: operations["StoreExclusiveCatalogController_updateSection"];
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/catalog/items": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 建立本店獨家目錄品項 */
+    post: operations["StoreExclusiveCatalogController_createItem"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/catalog-items/{catalogItemId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** 刪除本店獨家目錄品項 */
+    delete: operations["StoreExclusiveCatalogController_deleteItem"];
+    options?: never;
+    head?: never;
+    /** 更新本店獨家目錄品項 */
+    patch: operations["StoreExclusiveCatalogController_updateItem"];
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/catalog/modifier-groups": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 建立本店獨家目錄選項群組 */
+    post: operations["StoreExclusiveCatalogController_createModifierGroup"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/catalog-modifier-groups/{catalogModifierGroupId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** 刪除本店獨家目錄選項群組與其選項 */
+    delete: operations["StoreExclusiveCatalogController_deleteModifierGroup"];
+    options?: never;
+    head?: never;
+    /** 更新本店獨家目錄選項群組 */
+    patch: operations["StoreExclusiveCatalogController_updateModifierGroup"];
+    trace?: never;
+  };
+  "/api/catalog-modifier-groups/{catalogModifierGroupId}/modifiers": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 在本店獨家目錄選項群組建立選項 */
+    post: operations["StoreExclusiveCatalogController_createModifier"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/catalog-modifiers/{catalogModifierId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** 刪除本店獨家目錄選項 */
+    delete: operations["StoreExclusiveCatalogController_deleteModifier"];
+    options?: never;
+    head?: never;
+    /** 更新本店獨家目錄選項 */
+    patch: operations["StoreExclusiveCatalogController_updateModifier"];
     trace?: never;
   };
   "/api/organizations/{organizationSlug}/checklists/templates": {
@@ -2670,6 +2878,41 @@ export interface paths {
     /** 以財政部配號同步綠界字軌（新增缺少的並啟用） */
     post: operations["EcpayController_syncInvoiceWordSettings"];
     delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationId}/ecpay-merchants": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 門市的綠界金流與發票特店設定（只回是否已設定與特店編號） */
+    get: operations["EcpayMerchantsController_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationId}/ecpay-merchants/{kind}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** 設定門市的綠界金流或發票特店 */
+    put: operations["EcpayMerchantsController_update"];
+    post?: never;
+    /** 移除門市的綠界金流或發票特店（發票保留統編與稅籍日期） */
+    delete: operations["EcpayMerchantsController_remove"];
     options?: never;
     head?: never;
     patch?: never;
@@ -5313,7 +5556,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** 顧客回覆確認前往（僅限已叫號） */
+    /** 顧客保留候位或回覆確認前往（候位中或已叫號） */
     post: operations["WaitlistController_confirmTicket"];
     delete?: never;
     options?: never;
@@ -10529,6 +10772,20 @@ export interface components {
       /** Format: date-time */
       updatedAt: string;
     };
+    CatalogItemListingResponseDto: {
+      menuItemId: string;
+      /** @description 上架＝offer 的 availability 不是 Discontinued；只有上架列、沒有 offer 也算上架 */
+      listed: boolean;
+      offer: components["schemas"]["OfferResponseDto"] | null;
+      organizationId: string;
+      organizationSlug: string;
+      organizationName: string;
+      menuId: string;
+    };
+    CatalogItemListingListResponseDto: {
+      data: components["schemas"]["CatalogItemListingResponseDto"][];
+      total: number;
+    };
     StoreCatalogListingResponseDto: {
       menuItemId: string;
       /** @description 上架＝offer 的 availability 不是 Discontinued；只有上架列、沒有 offer 也算上架 */
@@ -10559,6 +10816,64 @@ export interface components {
     StoreCatalogItemListResponseDto: {
       data: components["schemas"]["StoreCatalogItemResponseDto"][];
       total: number;
+    };
+    CreateStoreCatalogItemDto: {
+      /**
+       * @example {
+       *       "zh-TW": "拿鐵",
+       *       "en": "Latte"
+       *     }
+       */
+      name: components["schemas"]["LocalizedTextDto"];
+      description?: components["schemas"]["LocalizedTextDto"] | null;
+      image?: string | null;
+      suitableForDiet?: (
+        | "DiabeticDiet"
+        | "GlutenFreeDiet"
+        | "HalalDiet"
+        | "HinduDiet"
+        | "KosherDiet"
+        | "LowCalorieDiet"
+        | "LowFatDiet"
+        | "LowLactoseDiet"
+        | "LowSaltDiet"
+        | "VeganDiet"
+        | "VegetarianDiet"
+      )[];
+      /** @description 可供應的飲品溫度；省略代表不適用 */
+      servingTemperatures?: components["schemas"]["ServingTemperature"][];
+      /** @description 推薦的溫度細項；須屬於可供應的冷熱，否則存 null */
+      recommendedServingTemperatureLevel?:
+        | components["schemas"]["ServingTemperatureLevel"]
+        | null;
+      /** @description 甜度：不適用、固定、可調；省略代表不適用 */
+      sweetness?: components["schemas"]["Sweetness"];
+      /** @description 甜度固定時的等級；sweetness 為 Fixed 時必填，其他情況一律存 null */
+      fixedSweetnessLevel?: components["schemas"]["SweetnessLevel"] | null;
+      /** @description 推薦的甜度；僅 sweetness 為 Adjustable 時可設，其他情況一律存 null */
+      recommendedSweetnessLevel?:
+        | components["schemas"]["SweetnessLevel"]
+        | null;
+      nutrition?: components["schemas"]["NutritionInformationDto"];
+      /**
+       * @description 建議售價；門市沒有自訂售價時使用
+       * @example 150.00
+       */
+      suggestedPrice?: string | null;
+      /** @description 品牌促銷價；只套用在跟隨品牌售價的門市 */
+      priceSpecification?:
+        | components["schemas"]["PriceSpecificationDto"]
+        | null;
+      /** @description 停止供應，所有門市一起下架 */
+      discontinued?: boolean;
+      /** @description 在這個品項停用的目錄客製選項 id；整組取代 */
+      excludedModifierIds?: string[];
+      /** @description 這個品項連結的目錄選項群組 id，依陣列順序排列；整組取代 */
+      modifierGroupIds?: string[];
+      /** @description 這個品項的加購目標，依陣列順序排列；整組取代 */
+      addOns?: components["schemas"]["CatalogItemAddOnDto"][];
+      /** @description 品項的目錄分類 id：品牌分類或本店獨家分類 */
+      catalogSectionId: string;
     };
     /** @enum {string} */
     ChecklistTiming: "opening" | "closing" | "anytime";
@@ -11814,6 +12129,34 @@ export interface components {
       /** @description 失敗原因 */
       message?: string;
     };
+    EcpayMerchantStatusDto: {
+      merchantId: string | null;
+      configured: boolean;
+    };
+    /**
+     * @description null 表示這間門市不能線上付款
+     * @enum {string}
+     */
+    PaymentMerchantSource: "store" | "brand";
+    /** @enum {string} */
+    PaymentResolutionReason: "unclassified" | "franchiseMissingCredentials";
+    PaymentResolutionDto: {
+      /** @description null 表示這間門市不能線上付款 */
+      source: components["schemas"]["PaymentMerchantSource"] | null;
+      reason?: components["schemas"]["PaymentResolutionReason"];
+    };
+    EcpayMerchantsResponseDto: {
+      payment: components["schemas"]["EcpayMerchantStatusDto"];
+      invoice: components["schemas"]["EcpayMerchantStatusDto"];
+      paymentResolution: components["schemas"]["PaymentResolutionDto"];
+    };
+    /** @enum {string} */
+    EcpayMerchantKind: "payment" | "invoice";
+    UpdateEcpayMerchantDto: {
+      merchantId: string;
+      hashKey: string;
+      hashIv: string;
+    };
     /** @enum {string} */
     InvoiceType: "personal" | "company" | "donate";
     /** @enum {string} */
@@ -12329,6 +12672,8 @@ export interface components {
       orderId?: string | null;
       orderNumber?: string | null;
       note?: string | null;
+      /** @description 新增食材時填的期初庫存；庫存報表把它算進期初，不算調整 */
+      openingStock: boolean;
       /** @description 登記這筆異動的使用者；訂單扣料與還原沒有操作者 */
       createdBy?: string | null;
       /** Format: date-time */
@@ -12407,6 +12752,8 @@ export interface components {
       orderId?: string | null;
       orderNumber?: string | null;
       note?: string | null;
+      /** @description 新增食材時填的期初庫存；庫存報表把它算進期初，不算調整 */
+      openingStock: boolean;
       /** @description 登記這筆異動的使用者；訂單扣料與還原沒有操作者 */
       createdBy?: string | null;
       /** Format: date-time */
@@ -17728,9 +18075,9 @@ export interface components {
       name: components["schemas"]["LocalizedTextDto"];
       /** @description 以下數量皆為此單位 */
       unitCode: components["schemas"]["UnitCode"];
-      /** @description 期初：since 當下的帳上數量 */
+      /** @description 期初：since 當下的帳上數量；區間內新增食材時填的期初庫存也算期初 */
       opening: string;
-      /** @description 入庫：區間內盤點調增的數量合計；異動沒有進貨或更正之分，調增一律算入庫 */
+      /** @description 入庫：區間內進貨單點收與製作批次產出的數量合計；盤點調增不算入庫 */
       received: string;
       /** @description 耗用：區間內訂單扣庫存減去取消／全額退款回補的數量 */
       consumed: string;
@@ -17738,7 +18085,7 @@ export interface components {
       wasted: string;
       /** @description 報廢成本：報廢量乘以登記當下的單位成本，小數點後兩位；任一筆報廢缺單位成本時為 null，無 purchasing 權限時不回傳 */
       wastedCost?: string | null;
-      /** @description 調整：區間內盤點調減的數量合計，為負數或 0；不含報廢 */
+      /** @description 調整：區間內盤點增減的數量合計，盤盈為正、盤虧為負，可互相抵銷；不含報廢與新增食材時填的期初庫存 */
       adjusted: string;
       /** @description 期末：until 當下的帳上數量，等於期初＋入庫－耗用－報廢＋調整 */
       closing: string;
@@ -17746,7 +18093,7 @@ export interface components {
       theoreticalConsumption: string;
       /** @description 實際耗用：期初＋入庫－報廢－期末，即耗用減去調整；報廢另列，不算耗用 */
       actualConsumption: string;
-      /** @description 差異：實際耗用減理論耗用，正數表示用得比目前配方多；登記的報廢不算進差異，盤點調增算入庫，不會抵銷差異 */
+      /** @description 差異：實際耗用減理論耗用，正數表示用得比目前配方多；登記的報廢不算進差異，調整中的盤盈會抵銷差異 */
       variance: string;
     };
     InventoryWasteReasonDto: {
@@ -22764,6 +23111,34 @@ export interface operations {
       };
     };
   };
+  AdminCatalogController_promoteSection: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        catalogSectionId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CatalogSectionResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   AdminCatalogController_findAllItems: {
     parameters: {
       query?: never;
@@ -22942,6 +23317,62 @@ export interface operations {
       };
     };
   };
+  AdminCatalogController_findItemListings: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        catalogItemId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CatalogItemListingListResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminCatalogController_promoteItem: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        catalogItemId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CatalogItemResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   AdminCatalogController_findAllModifierGroups: {
     parameters: {
       query?: never;
@@ -23096,6 +23527,34 @@ export interface operations {
         "application/json": components["schemas"]["UpdateCatalogModifierGroupDto"];
       };
     };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CatalogModifierGroupResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminCatalogController_promoteModifierGroup: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        catalogModifierGroupId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
     responses: {
       200: {
         headers: {
@@ -23321,6 +23780,374 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["StoreCatalogItemListResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  StoreExclusiveCatalogController_createSection: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateCatalogSectionDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CatalogSectionResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  StoreExclusiveCatalogController_deleteSection: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        catalogSectionId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CatalogSectionResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  StoreExclusiveCatalogController_updateSection: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        catalogSectionId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateCatalogSectionDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CatalogSectionResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  StoreExclusiveCatalogController_createItem: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateStoreCatalogItemDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CatalogItemResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  StoreExclusiveCatalogController_deleteItem: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        catalogItemId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CatalogItemResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  StoreExclusiveCatalogController_updateItem: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        catalogItemId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateCatalogItemDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CatalogItemResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  StoreExclusiveCatalogController_createModifierGroup: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateCatalogModifierGroupDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CatalogModifierGroupResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  StoreExclusiveCatalogController_deleteModifierGroup: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        catalogModifierGroupId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CatalogModifierGroupResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  StoreExclusiveCatalogController_updateModifierGroup: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        catalogModifierGroupId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateCatalogModifierGroupDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CatalogModifierGroupResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  StoreExclusiveCatalogController_createModifier: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        catalogModifierGroupId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateCatalogModifierDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CatalogModifierResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  StoreExclusiveCatalogController_deleteModifier: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        catalogModifierId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CatalogModifierResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  StoreExclusiveCatalogController_updateModifier: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        catalogModifierId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateCatalogModifierDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CatalogModifierResponseDto"];
         };
       };
       /** @description Internal server error */
@@ -24855,6 +25682,96 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["SyncInvoiceWordSettingResultDto"][];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  EcpayMerchantsController_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EcpayMerchantsResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  EcpayMerchantsController_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationId: string;
+        kind: components["schemas"]["EcpayMerchantKind"];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateEcpayMerchantDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EcpayMerchantsResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  EcpayMerchantsController_remove: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationId: string;
+        kind: components["schemas"]["EcpayMerchantKind"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EcpayMerchantsResponseDto"];
         };
       };
       /** @description Internal server error */
@@ -31502,7 +32419,7 @@ export interface operations {
       path: {
         organizationSlug: string;
         ticketId: string;
-        status: "cancelled" | "waiting" | "called" | "seated" | "noShow";
+        status: "cancelled" | "called" | "waiting" | "seated" | "noShow";
       };
       cookie?: never;
     };
@@ -36568,7 +37485,7 @@ export const pathsApiOrganizationsOrganizationSlugWaitlistQrPdfGetParametersQuer
 > = ["en", "ja", "ko", "zh-CN", "zh-TW"];
 export const pathsApiOrganizationsOrganizationSlugWaitlistTicketsTicketIdTransitionsStatusPatchParametersPathStatusValues: ReadonlyArray<
   FlattenedDeepRequired<paths>["/api/organizations/{organizationSlug}/waitlist/tickets/{ticketId}/transitions/{status}"]["patch"]["parameters"]["path"]["status"]
-> = ["cancelled", "waiting", "called", "seated", "noShow"];
+> = ["cancelled", "called", "waiting", "seated", "noShow"];
 export const pathsApiStorePhotosActiveGetParametersQueryLangValues: ReadonlyArray<
   FlattenedDeepRequired<paths>["/api/store-photos/active"]["get"]["parameters"]["query"]["lang"]
 > = ["en", "ja", "ko", "zh-CN", "zh-TW"];
@@ -37471,6 +38388,21 @@ export const storeCatalogItemSortFieldValues: ReadonlyArray<
   "createdAt",
   "updatedAt",
 ];
+export const createStoreCatalogItemDtoSuitableForDietValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["CreateStoreCatalogItemDto"]["suitableForDiet"]
+> = [
+  "DiabeticDiet",
+  "GlutenFreeDiet",
+  "HalalDiet",
+  "HinduDiet",
+  "KosherDiet",
+  "LowCalorieDiet",
+  "LowFatDiet",
+  "LowLactoseDiet",
+  "LowSaltDiet",
+  "VeganDiet",
+  "VegetarianDiet",
+];
 export const itemAvailabilityValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["ItemAvailability"]
 > = ["InStock", "SoldOut", "Discontinued"];
@@ -37975,6 +38907,15 @@ export const invoiceTermValues: ReadonlyArray<
 export const syncInvoiceWordSettingOutcomeValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["SyncInvoiceWordSettingOutcome"]
 > = ["added", "enabled", "failed", "inUse", "skipped"];
+export const paymentMerchantSourceValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["PaymentMerchantSource"]
+> = ["store", "brand"];
+export const paymentResolutionReasonValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["PaymentResolutionReason"]
+> = ["unclassified", "franchiseMissingCredentials"];
+export const ecpayMerchantKindValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["EcpayMerchantKind"]
+> = ["payment", "invoice"];
 export const invoiceTypeValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["InvoiceType"]
 > = ["personal", "company", "donate"];
