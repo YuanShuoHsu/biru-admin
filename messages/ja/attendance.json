@@ -10,6 +10,11 @@
     "label": "固定グローバル IP",
     "placeholder": "あなたの固定グローバルIPを入力してください"
   },
+  "availability": {
+    "weekly": "毎週の勤務可能時間",
+    "exceptions": "日別の例外",
+    "date": "日付"
+  },
   "annualLeaveNotices": {
     "label": "年次有給休暇の通知",
     "carriedIn": "前年度からの繰越",

@@ -10,6 +10,11 @@
     "label": "固定公网 IP",
     "placeholder": "请输入您的固定公网 IP"
   },
+  "availability": {
+    "weekly": "每周可上班时段",
+    "exceptions": "单日例外",
+    "date": "日期"
+  },
   "annualLeaveNotices": {
     "label": "特休年度通知",
     "carriedIn": "上年度递延",

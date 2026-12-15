@@ -234,6 +234,7 @@
     "unitPrice": "단가"
   },
   "resource": {
+    "attendanceAvailability": "근무 가능 시간",
     "attendanceRequest": "근태 신청",
     "attendanceSetting": "근태 설정",
     "banner": "배너",

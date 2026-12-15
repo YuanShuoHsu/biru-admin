@@ -10,6 +10,11 @@
     "label": "고정 공인 IP",
     "placeholder": "귀하의 고정 공인 IP를 입력해 주세요"
   },
+  "availability": {
+    "weekly": "매주 근무 가능 시간",
+    "exceptions": "날짜별 예외",
+    "date": "날짜"
+  },
   "annualLeaveNotices": {
     "label": "연차휴가 연도 통지",
     "carriedIn": "전년도 이월",

@@ -234,6 +234,7 @@
     "unitPrice": "Unit price"
   },
   "resource": {
+    "attendanceAvailability": "Availability",
     "attendanceRequest": "Attendance request",
     "attendanceSetting": "Attendance settings",
     "banner": "Banner",
