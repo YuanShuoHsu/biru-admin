@@ -333,11 +333,11 @@ const Coupons = ({
               tCoupons("actions.deleteCoupon.success", { code }),
               { variant: "success" },
             );
-
-            mutate();
           } catch (error) {
             enqueueSnackbar(getErrorMessage(error), { variant: "error" });
           }
+
+          mutate();
         },
         open: true,
         title: tCoupons("actions.deleteCoupon.title"),

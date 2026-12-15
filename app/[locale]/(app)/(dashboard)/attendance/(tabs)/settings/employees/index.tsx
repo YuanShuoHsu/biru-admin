@@ -397,13 +397,13 @@ const Employees = ({
               tAttendance("employees.actions.delete.success", { name }),
               { variant: "success" },
             );
-
-            mutate();
           } catch (error) {
             enqueueSnackbar(getErrorMessage(error), {
               variant: "error",
             });
           }
+
+          mutate();
         },
         open: true,
         title: tAttendance("employees.actions.delete.title"),

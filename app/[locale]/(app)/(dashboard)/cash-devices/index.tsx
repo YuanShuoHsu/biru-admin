@@ -241,11 +241,11 @@ const CashDevices = ({
             enqueueSnackbar(tCashDevices("actions.delete.success"), {
               variant: "success",
             });
-
-            mutate();
           } catch (error) {
             enqueueSnackbar(getErrorMessage(error), { variant: "error" });
           }
+
+          mutate();
         },
         open: true,
         title: tCashDevices("actions.delete.title"),

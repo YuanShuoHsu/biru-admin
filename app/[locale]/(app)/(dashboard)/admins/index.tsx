@@ -479,12 +479,12 @@ const Admins = ({
                   email,
                 });
                 enqueueSnackbar(message, { variant: "success" });
-
-                mutateAdmins();
-                mutate(deviceSessionsKey);
               },
             },
           );
+
+          mutateAdmins();
+          mutate(deviceSessionsKey);
         },
         open: true,
         title: tAdmins("actions.removeUser.title"),

@@ -189,10 +189,11 @@ const OrganizationsSlugTeams = ({
                     variant: "success",
                   },
                 );
-                mutate();
               },
             },
           );
+
+          mutate();
         },
         open: true,
         title: tTeams("actions.removeTeam.title"),

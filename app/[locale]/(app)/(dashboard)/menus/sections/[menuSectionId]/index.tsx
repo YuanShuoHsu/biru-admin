@@ -434,14 +434,14 @@ const MenusMenuIdSectionId = ({
               }),
               { variant: "success" },
             );
-
-            mutate();
           } catch {
             enqueueSnackbar(
               tMenus("items.actions.deleteItem.error", { name: localizedName }),
               { variant: "error" },
             );
           }
+
+          mutate();
         },
         open: true,
         title: tMenus("items.actions.deleteItem.title"),

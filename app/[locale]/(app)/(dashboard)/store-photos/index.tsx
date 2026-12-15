@@ -314,11 +314,11 @@ const StorePhotos = ({
             enqueueSnackbar(tStorePhotos("actions.deleteStorePhoto.success"), {
               variant: "success",
             });
-
-            mutate();
           } catch (error) {
             enqueueSnackbar(getErrorMessage(error), { variant: "error" });
           }
+
+          mutate();
         },
         open: true,
         title: tStorePhotos("actions.deleteStorePhoto.title"),

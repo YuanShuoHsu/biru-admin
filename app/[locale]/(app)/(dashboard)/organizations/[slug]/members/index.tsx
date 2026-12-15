@@ -331,10 +331,11 @@ const OrganizationsSlugMembers = ({
                 enqueueSnackbar(tMembers("actions.removeMember.success"), {
                   variant: "success",
                 });
-                mutate();
               },
             },
           );
+
+          mutate();
         },
         open: true,
         title: tMembers("actions.removeMember.title"),

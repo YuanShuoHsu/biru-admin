@@ -350,8 +350,6 @@ const MenusMenuId = ({
               }),
               { variant: "success" },
             );
-
-            mutate();
           } catch {
             enqueueSnackbar(
               tMenus("sections.actions.deleteSection.error", {
@@ -360,6 +358,8 @@ const MenusMenuId = ({
               { variant: "error" },
             );
           }
+
+          mutate();
         },
         open: true,
         title: tMenus("sections.actions.deleteSection.title"),

@@ -588,11 +588,11 @@ const Ingredients = ({
               }),
               { variant: "success" },
             );
-
-            mutate();
           } catch (error) {
             enqueueSnackbar(getErrorMessage(error), { variant: "error" });
           }
+
+          mutate();
         },
         open: true,
         title: tInventory("ingredients.actions.deleteIngredient.title"),

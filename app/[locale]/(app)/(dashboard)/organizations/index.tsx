@@ -240,11 +240,11 @@ const Organizations = ({
                       { name },
                     );
                     enqueueSnackbar(message, { variant: "success" });
-
-                    mutate();
                   },
                 },
               );
+
+              mutate();
             }}
           />
         ),

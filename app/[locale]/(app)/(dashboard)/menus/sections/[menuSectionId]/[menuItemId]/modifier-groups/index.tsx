@@ -230,8 +230,6 @@ const MenuItemModifierGroups = ({
               }),
               { variant: "success" },
             );
-
-            mutate();
           } catch {
             enqueueSnackbar(
               tMenus("items.modifierGroups.actions.detach.error", {
@@ -240,6 +238,8 @@ const MenuItemModifierGroups = ({
               { variant: "error" },
             );
           }
+
+          mutate();
         },
         open: true,
         title: tMenus("items.modifierGroups.actions.detach.title"),

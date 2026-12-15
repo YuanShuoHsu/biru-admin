@@ -199,11 +199,11 @@ const OrderReviews = ({
               tOrders("reviews.actions.deleteReply.success", { orderNumber }),
               { variant: "success" },
             );
-
-            mutate();
           } catch (error) {
             enqueueSnackbar(getErrorMessage(error), { variant: "error" });
           }
+
+          mutate();
         },
         open: true,
         title: tOrders("reviews.actions.deleteReply.title"),

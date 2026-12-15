@@ -34,6 +34,7 @@ import { useDialogStore } from "@/providers/dialog-store-provider";
 import type {
   CreateEquipmentMaintenanceTaskDto,
   Equipment,
+  EquipmentListResponse,
   EquipmentMaintenanceTask,
   UpdateEquipmentMaintenanceTaskDto,
 } from "@/types/equipment";
@@ -59,7 +60,7 @@ const toFormValues = (task?: EquipmentMaintenanceTask): EquipmentTaskForm => ({
 interface EquipmentTasksDialogProps {
   editingTask?: EquipmentMaintenanceTask;
   equipment: Equipment;
-  mutate: () => void;
+  mutate: () => Promise<EquipmentListResponse | undefined>;
   organization: Organization;
 }
 
@@ -139,11 +140,21 @@ const EquipmentTasksDialog = ({
       enqueueSnackbar(tEquipment("task.actions.delete.success", { name }), {
         variant: "success",
       });
-
-      mutate();
     } catch (error) {
       enqueueSnackbar(getErrorMessage(error), { variant: "error" });
     }
+
+    const updated = await mutate();
+    const updatedTasks = updated?.data.find(
+      (item) => item.id === equipment.id,
+    )?.tasks;
+
+    if (!updatedTasks) return;
+
+    setTasks(updatedTasks);
+
+    if (editingId && !updatedTasks.some((task) => task.id === editingId))
+      edit();
   };
 
   const onSubmitHandler = async (values: EquipmentTaskForm) => {

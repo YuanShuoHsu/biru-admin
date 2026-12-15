@@ -219,13 +219,13 @@ const EarningTypes = ({
               tAttendance("earningTypes.actions.delete.success", { name }),
               { variant: "success" },
             );
-
-            mutate();
           } catch (error) {
             enqueueSnackbar(getErrorMessage(error), {
               variant: "error",
             });
           }
+
+          mutate();
         },
         open: true,
         title: tAttendance("earningTypes.actions.delete.title"),
