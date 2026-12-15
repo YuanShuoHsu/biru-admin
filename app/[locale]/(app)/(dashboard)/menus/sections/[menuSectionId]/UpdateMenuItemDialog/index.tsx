@@ -53,6 +53,7 @@ import type {
 import type { ApiOrderMode } from "@/types/orderMode";
 
 import { getErrorMessage } from "@/utils/errors";
+import { uploadImage } from "@/utils/images";
 import { localize } from "@/utils/locale";
 import { storeDateOf } from "@/utils/menus";
 
@@ -69,6 +70,7 @@ interface UpdateMenuItemDialogProps {
   item: MenuItemType;
   mutate: () => void;
   openingHours?: string | null;
+  organizationSlug: string;
 }
 
 const UpdateMenuItemDialog = ({
@@ -76,6 +78,7 @@ const UpdateMenuItemDialog = ({
   item,
   mutate,
   openingHours,
+  organizationSlug,
 }: UpdateMenuItemDialogProps) => {
   const { closeDialog, setDialog } = useDialogStore((state) => state);
 
@@ -251,7 +254,14 @@ const UpdateMenuItemDialog = ({
         body: {
           name,
           description,
-          ...(imageSrc !== (item.imageUrl || null) && { image: imageSrc }),
+          ...(imageSrc !== (item.imageUrl || null) && {
+            image:
+              imageSrc &&
+              (await uploadImage(
+                `/api/organizations/${organizationSlug}/images/menuItem`,
+                imageSrc,
+              )),
+          }),
           availableModes,
           servingTemperatures,
           recommendedServingTemperatureLevel,

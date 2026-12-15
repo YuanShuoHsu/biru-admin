@@ -30,6 +30,7 @@ import { itemAvailabilityValues, orderModeValues } from "@/types/api";
 import type { ApiOrderMode } from "@/types/orderMode";
 
 import { getErrorMessage } from "@/utils/errors";
+import { uploadImage } from "@/utils/images";
 import { localize } from "@/utils/locale";
 
 const CREATE_MODIFIER_IMAGE_KEY = "create-modifier-image";
@@ -37,11 +38,13 @@ const CREATE_MODIFIER_IMAGE_KEY = "create-modifier-image";
 interface CreateModifierDialogProps {
   modifierGroupId: string;
   mutate: () => void;
+  organizationSlug: string;
 }
 
 const CreateModifierDialog = ({
   modifierGroupId,
   mutate,
+  organizationSlug,
 }: CreateModifierDialogProps) => {
   const { closeDialog, setDialog } = useDialogStore((state) => state);
 
@@ -98,7 +101,12 @@ const CreateModifierDialog = ({
         params: { path: { groupId: modifierGroupId } },
         body: {
           displayName,
-          ...(imageSrc && { image: imageSrc }),
+          ...(imageSrc && {
+            image: await uploadImage(
+              `/api/organizations/${organizationSlug}/images/modifier`,
+              imageSrc,
+            ),
+          }),
           ...(priceAdjustment?.trim() && { priceAdjustment }),
           ...(availability && { availability }),
           inventoryLevel: inventoryLevel?.value
