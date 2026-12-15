@@ -295,6 +295,9 @@
         "title": "下载 PDF"
       },
       "label": "操作",
+      "receive": {
+        "title": "点收进货"
+      },
       "submit": {
         "confirm": "确定要发送这张采购单吗？供应商有 Email 时会寄出采购单，否则只标记为已下单。",
         "success": "已下单",
@@ -397,6 +400,9 @@
         "add": "新增品项",
         "remove": "移除品项",
         "required": "请至少新增一项食材。"
+      },
+      "purchaseOrder": {
+        "helperText": "已带入采购单上尚未到货的数量（库存单位），请依实际到货修改"
       },
       "receivedAt": {
         "helperText": "未填写时为提交当下"
