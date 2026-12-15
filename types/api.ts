@@ -4972,7 +4972,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** 加入品項到共享點餐單（已加入的參與者皆可；可一次帶入自己的購物車） */
+    /** 加入品項到共享點餐單（已加入的參與者皆可；帶 carryOver 時帶入自己的購物車，每位參與者只會成功一次，點不了的品項列在 rejected） */
     post: operations["SharedCartsController_addItems"];
     delete?: never;
     options?: never;
@@ -15002,6 +15002,11 @@ export interface components {
       image: string | null;
       /** @description pending 時看不到單內的參與者、品項與加入請求，也不能修改或送單 */
       status: components["schemas"]["SharedCartParticipantStatus"];
+      /**
+       * Format: date-time
+       * @description 以 carryOver 帶入自己購物車的時間；在這張單還沒帶入過時為 null
+       */
+      carriedOverAt: string | null;
       id: string;
       nickname: string;
     };
@@ -15055,6 +15060,49 @@ export interface components {
     AddSharedCartItemsDto: {
       /** @description 可一次加入多筆（例如帶入自己的購物車）；整張單最多 50 筆 */
       items: components["schemas"]["CreateOrderItemDto"][];
+      /** @description 帶入自己的購物車時為 true：每位參與者只會成功一次，已帶入過回 409 sharedCartAlreadyCarriedOver */
+      carryOver?: boolean;
+    };
+    SharedCartRejectedItemDto: {
+      /** @description 與送單時會回的錯誤代碼相同 */
+      code: components["schemas"]["OrderErrorCode"];
+      /** @description 依請求語系翻譯的原因 */
+      message: string;
+      /** @description 在請求 items 中的位置（從 0 起算） */
+      index: number;
+    };
+    SharedCartAddItemsResponseDto: {
+      /** @description 待允許時為 null：單號會因拒絕而換發，允許後才看得到新的單號 */
+      code: string | null;
+      /** @enum {string} */
+      mode: "counter" | "dineIn" | "driveThru" | "pickup";
+      tableNumber: number | null;
+      /**
+       * Format: date-time
+       * @description 已加入時為整張單的失效時間；待允許時為這筆加入請求的失效時間
+       */
+      expiresAt: string;
+      /** @description 正在結帳的人與鎖定的失效時間：最後一次延長後 2 分鐘，且不超過開始結帳後 10 分鐘。鎖定期間只有他能修改品項、移除參與者或允許加入，單內任何人都不能離開。沒有人在結帳或待允許時為 null */
+      checkout: components["schemas"]["SharedCartCheckoutDto"] | null;
+      /** @description 已加入這張單、同時在等另一張單允許時的那筆請求；允許的那一刻才離開這張單 */
+      outgoingRequest:
+        | components["schemas"]["SharedCartOutgoingRequestDto"]
+        | null;
+      /** @description 已加入的參與者；待允許時為空 */
+      participants: components["schemas"]["SharedCartParticipantResponseDto"][];
+      /** @description 等待允許加入的請求；待允許時為空 */
+      requests: components["schemas"]["SharedCartRequestResponseDto"][];
+      /** @description 待允許時為空 */
+      items: components["schemas"]["SharedCartItemResponseDto"][];
+      /** @description 可計價品項的 amount 合計，四捨五入到整數；不含優惠券與點數折抵。待允許或沒有品項時為 0.00 */
+      subtotal: string;
+      /** @description unitPrice、amount 與 subtotal 的幣別；來自店家設定 */
+      priceCurrency: string;
+      /** @description 以 joinSharedCart 的 accessToken 送出，訂閱這個裝置已加入與待允許的單的 sharedCartUpdated；2 小時後失效，之後的回應會換發新的 */
+      socketToken: string;
+      /** @description 帶 carryOver 時沒有加入的品項；其餘品項照常加入（限購以這次帶入的各列合計，先到的列優先）。沒帶 carryOver 時任一品項點不了就整批拒絕，所以永遠是空陣列 */
+      rejected: components["schemas"]["SharedCartRejectedItemDto"][];
+      me: components["schemas"]["SharedCartMeResponseDto"];
     };
     /** @enum {string} */
     WaitlistErrorCode:
@@ -30342,7 +30390,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          "application/json": components["schemas"]["SharedCartResponseDto"];
+          "application/json": components["schemas"]["SharedCartAddItemsResponseDto"];
         };
       };
       /** @description Internal server error */
@@ -37931,6 +37979,9 @@ export const sharedCartResponseDtoModeValues: ReadonlyArray<
 > = ["counter", "dineIn", "driveThru", "pickup"];
 export const joinSharedCartDtoModeValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["JoinSharedCartDto"]["mode"]
+> = ["counter", "dineIn", "driveThru", "pickup"];
+export const sharedCartAddItemsResponseDtoModeValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["SharedCartAddItemsResponseDto"]["mode"]
 > = ["counter", "dineIn", "driveThru", "pickup"];
 export const waitlistErrorCodeValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["WaitlistErrorCode"]
