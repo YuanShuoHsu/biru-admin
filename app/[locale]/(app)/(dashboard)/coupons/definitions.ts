@@ -75,8 +75,9 @@ export const useCouponFormSchema = () => {
     })
     .superRefine((data, ctx) => {
       if (
-        data.discountType === "percentage" &&
-        Number(data.discountValue) > 100
+        data.discountType === "percentage"
+          ? Number(data.discountValue) > 100
+          : !Number.isInteger(Number(data.discountValue))
       ) {
         ctx.addIssue({
           code: "custom",

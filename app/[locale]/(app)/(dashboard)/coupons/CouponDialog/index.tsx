@@ -562,7 +562,7 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
           <NumericFormat
             allowNegative={false}
             customInput={TextField}
-            decimalScale={2}
+            decimalScale={discountType === "percentage" ? 2 : 0}
             error={!!errors.discountValue}
             fullWidth
             helperText={errors.discountValue?.message}
