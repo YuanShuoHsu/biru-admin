@@ -3,7 +3,10 @@
 // https://github.com/vercel/swr/discussions/939
 // https://github.com/vercel/swr/blob/main/examples/basic-typescript/libs/fetch.ts
 
-import { unstable_rethrow } from "next/navigation";
+import { redirect, unstable_rethrow } from "next/navigation";
+import { getLocale } from "next-intl/server";
+
+import { storefrontHref } from "@/utils/storefront";
 
 interface ErrorInfo {
   message: string;
@@ -25,6 +28,19 @@ const resolveUrl = (input: RequestInfo) => {
   if (isAbsolute) return url;
 
   return `${BASE_URL}${url}`;
+};
+
+// https://nextjs.org/docs/app/api-reference/functions/redirect
+// 後台 API 只接受通過兩步驟驗證的 session，兩步驟驗證只能在前台的帳號設定啟用
+export const redirectIfTwoFactorRequired = async (error: FetchError) => {
+  if (error.status !== 403 || error.info?.code !== "twoFactorRequired") return;
+
+  if (typeof window === "undefined")
+    redirect(storefrontHref(await getLocale(), "/auth/settings"));
+
+  window.location.assign(
+    storefrontHref(document.documentElement.lang, "/auth/settings"),
+  );
 };
 
 export const fetcher = async <T = unknown>(
@@ -65,6 +81,7 @@ export const fetcher = async <T = unknown>(
 
     error.info = data;
     error.status = res.status;
+    await redirectIfTwoFactorRequired(error);
     throw error;
   }
 

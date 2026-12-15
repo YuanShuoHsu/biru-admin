@@ -5,7 +5,7 @@ import createClient, { type Middleware } from "openapi-fetch";
 
 import type { paths } from "@/types/api";
 
-import type { FetchError } from "@/utils/fetcher";
+import { type FetchError, redirectIfTwoFactorRequired } from "@/utils/fetcher";
 
 const acceptLanguageMiddleware: Middleware = {
   onRequest: ({ request }) => {
@@ -37,6 +37,7 @@ const throwOnErrorMiddleware: Middleware = {
 
     error.info = info;
     error.status = response.status;
+    await redirectIfTwoFactorRequired(error);
     throw error;
   },
 };

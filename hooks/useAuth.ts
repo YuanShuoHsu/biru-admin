@@ -9,11 +9,12 @@ import { Logout } from "@mui/icons-material";
 
 import type { NavItem } from "@/types/navItem";
 
+import { storefrontHref } from "@/utils/storefront";
+
 export const useStorefrontHref = () => {
   const locale = useLocale();
 
-  return (href: string) =>
-    `${process.env.NEXT_PUBLIC_NEXT_URL}/${locale}${href}`;
+  return (href: string) => storefrontHref(locale, href);
 };
 
 export const useStorefrontNavItem = () => {
