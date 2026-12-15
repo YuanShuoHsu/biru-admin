@@ -14014,6 +14014,8 @@ export interface components {
       | "userEmail"
       | "userName"
       | "orderNumber"
+      | "note"
+      | "adjustedByEmail"
       | "type"
       | "points"
       | "remainingPoints"
@@ -14024,6 +14026,8 @@ export interface components {
       | "userEmail"
       | "userName"
       | "orderNumber"
+      | "note"
+      | "adjustedByEmail"
       | "type"
       | "points"
       | "remainingPoints"
@@ -38050,6 +38054,8 @@ export const pointTransactionFilterFieldValues: ReadonlyArray<
   "userEmail",
   "userName",
   "orderNumber",
+  "note",
+  "adjustedByEmail",
   "type",
   "points",
   "remainingPoints",
@@ -38062,6 +38068,8 @@ export const pointTransactionSortFieldValues: ReadonlyArray<
   "userEmail",
   "userName",
   "orderNumber",
+  "note",
+  "adjustedByEmail",
   "type",
   "points",
   "remainingPoints",
