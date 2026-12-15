@@ -285,6 +285,7 @@
     "shiftType": "班别",
     "storePhoto": "门店照片",
     "supplier": "供应商",
+    "tablet": "平板",
     "taxIdentity": "扣缴申报资料",
     "team": "团队",
     "user": "用户账号",
@@ -296,6 +297,10 @@
   "sortDirection": {
     "asc": "升序",
     "desc": "降序"
+  },
+  "tabletPurpose": {
+    "order": "点餐",
+    "waitlist": "候位取号"
   },
   "target": "对象",
   "title": "变更记录",

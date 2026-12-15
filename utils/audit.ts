@@ -142,6 +142,7 @@ export const getAuditLogHref = (
     case "withholdingCertificate":
     case "purchaseOrder":
     case "kitchenStation":
+    case "tablet":
       return null;
   }
 };

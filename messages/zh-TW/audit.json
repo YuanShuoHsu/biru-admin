@@ -285,6 +285,7 @@
     "shiftType": "班別",
     "storePhoto": "門市照片",
     "supplier": "供應商",
+    "tablet": "平板",
     "taxIdentity": "扣繳申報資料",
     "team": "團隊",
     "user": "使用者帳號",
@@ -296,6 +297,10 @@
   "sortDirection": {
     "asc": "升序",
     "desc": "降序"
+  },
+  "tabletPurpose": {
+    "order": "點餐",
+    "waitlist": "候位取號"
   },
   "target": "對象",
   "title": "異動紀錄",
