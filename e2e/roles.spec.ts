@@ -107,11 +107,12 @@ for (const role of ["OWNER", "ADMIN"] as const) {
   test.describe(() => {
     test.use({ storageState: storageStateOf(role) });
 
-    test(`${role.toLowerCase()} sees ${role === "OWNER" ? "every" : "only its own"} hr menu item`, async ({
+    test(`${role.toLowerCase()} sees ${role === "OWNER" ? "every" : "only its own"} hr menu items`, async ({
       page,
     }) => {
       await page.goto("/en/dashboard");
       await openDrawer(page);
+      await expect(navLink(page, "Cash Devices")).toBeVisible();
       await page.getByRole("button", { name: "HR", exact: true }).click();
 
       for (const { group, links, ownerOnly } of ATTENDANCE_GROUPS) {
@@ -121,7 +122,7 @@ for (const role of ["OWNER", "ADMIN"] as const) {
           exact: true,
         });
 
-        if (role === "OWNER" || visible.length > 1) await groupButton.click();
+        if (visible.length > 1) await groupButton.click();
         else await expect(groupButton).toHaveCount(0);
 
         for (const name of visible)
