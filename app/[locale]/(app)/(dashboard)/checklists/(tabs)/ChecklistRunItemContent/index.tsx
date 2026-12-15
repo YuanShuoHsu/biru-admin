@@ -74,6 +74,7 @@ const ChecklistRunItemContent = ({ item }: ChecklistRunItemContentProps) => {
             {item.filledAt && (
               <span>
                 {[
+                  item.checked === false && tChecklists("runs.unchecked"),
                   item.filledByName ?? tCommon("deletedAccount"),
                   item.filledByEmail,
                   format.dateTime(new Date(item.filledAt), "time"),
