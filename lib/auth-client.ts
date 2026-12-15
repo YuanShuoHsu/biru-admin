@@ -12,12 +12,26 @@ import { ac, admin, member, owner } from "./permissions";
 
 import { routing } from "@/i18n/routing";
 
+import { toFetchError } from "@/utils/errors";
+import {
+  assignTwoFactorSettings,
+  isTwoFactorRequired,
+} from "@/utils/storefront";
+
 export const authClient = createAuthClient({
   baseURL: process.env.NEXT_PUBLIC_NEST_URL,
   fetchOptions: {
     onRequest: ({ headers }) => {
       if (typeof document !== "undefined" && !headers.has("Accept-Language"))
         headers.set("Accept-Language", document.documentElement.lang);
+    },
+    // proxy 也 import 這個 client，不能帶入 next-intl/server；伺服器端由 utils/session.ts 導向
+    onError: ({ error }) => {
+      if (
+        typeof window !== "undefined" &&
+        isTwoFactorRequired(toFetchError(error))
+      )
+        assignTwoFactorSettings();
     },
   },
   plugins: [

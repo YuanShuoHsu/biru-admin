@@ -7,7 +7,7 @@ import { authClient } from "@/lib/auth-client";
 import type { Menu } from "@/types/menus";
 
 import { toFetchError } from "@/utils/errors";
-import { fetcher } from "@/utils/fetcher";
+import { fetcher, redirectIfTwoFactorRequired } from "@/utils/fetcher";
 import {
   activeMemberRoleKey,
   resolveDefaultOrganizationSlug,
@@ -70,7 +70,11 @@ export const getFullOrganization = cache(async (organizationSlug: string) => {
     query: { organizationSlug },
     fetchOptions: { headers: { cookie: cookieStore.toString() } },
   });
-  if (error) throw toFetchError(error);
+  if (error) {
+    const fetchError = toFetchError(error);
+    await redirectIfTwoFactorRequired(fetchError);
+    throw fetchError;
+  }
 
   return data;
 });
