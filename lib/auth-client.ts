@@ -12,6 +12,9 @@ import { ac, admin, member, owner } from "./permissions";
 
 import { routing } from "@/i18n/routing";
 
+import { toFetchError } from "@/utils/errors";
+import { redirectIfTwoFactorRequired } from "@/utils/fetcher";
+
 export const authClient = createAuthClient({
   baseURL: process.env.NEXT_PUBLIC_NEST_URL,
   fetchOptions: {
@@ -19,6 +22,7 @@ export const authClient = createAuthClient({
       if (typeof document !== "undefined" && !headers.has("Accept-Language"))
         headers.set("Accept-Language", document.documentElement.lang);
     },
+    onError: ({ error }) => redirectIfTwoFactorRequired(toFetchError(error)),
   },
   plugins: [
     adminClient(),

@@ -19,22 +19,22 @@ export const useStorefrontHref = () => {
 
 export const useStorefrontNavItem = () => {
   const navItem = useRoutes();
-  const storefrontHref = useStorefrontHref();
+  const toStorefrontHref = useStorefrontHref();
 
   return (path: string): NavItem => {
     const item = navItem(path);
 
-    return { ...item, to: item.to && storefrontHref(item.to) };
+    return { ...item, to: item.to && toStorefrontHref(item.to) };
   };
 };
 
 export const useAuthNavItems = (): NavItem[] => {
   const navItem = useRoutes();
-  const storefrontHref = useStorefrontHref();
+  const toStorefrontHref = useStorefrontHref();
 
   return [
     navItem("/auth/sign-in"),
-    { ...navItem("/auth/sign-up"), to: storefrontHref("/auth/sign-up") },
+    { ...navItem("/auth/sign-up"), to: toStorefrontHref("/auth/sign-up") },
   ];
 };
 

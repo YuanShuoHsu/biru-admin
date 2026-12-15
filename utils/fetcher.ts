@@ -6,6 +6,7 @@
 import { redirect, unstable_rethrow } from "next/navigation";
 import { getLocale } from "next-intl/server";
 
+import { getHref } from "@/utils/href";
 import { storefrontHref } from "@/utils/storefront";
 
 interface ErrorInfo {
@@ -30,16 +31,29 @@ const resolveUrl = (input: RequestInfo) => {
   return `${BASE_URL}${url}`;
 };
 
+const TWO_FACTOR_REQUIRED_CODES = new Set([
+  "twoFactorRequired",
+  "TWO_FACTOR_REQUIRED",
+]);
+
+const TWO_FACTOR_SETTINGS_HREF = getHref("/auth/settings", {
+  reason: "twoFactorRequired",
+});
+
 // https://nextjs.org/docs/app/api-reference/functions/redirect
 // 後台 API 只接受通過兩步驟驗證的 session，兩步驟驗證只能在前台的帳號設定啟用
 export const redirectIfTwoFactorRequired = async (error: FetchError) => {
-  if (error.status !== 403 || error.info?.code !== "twoFactorRequired") return;
+  if (
+    error.status !== 403 ||
+    !TWO_FACTOR_REQUIRED_CODES.has(error.info?.code ?? "")
+  )
+    return;
 
   if (typeof window === "undefined")
-    redirect(storefrontHref(await getLocale(), "/auth/settings"));
+    redirect(storefrontHref(await getLocale(), TWO_FACTOR_SETTINGS_HREF));
 
   window.location.assign(
-    storefrontHref(document.documentElement.lang, "/auth/settings"),
+    storefrontHref(document.documentElement.lang, TWO_FACTOR_SETTINGS_HREF),
   );
 };
 
