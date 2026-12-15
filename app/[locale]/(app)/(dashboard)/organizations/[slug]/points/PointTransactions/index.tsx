@@ -246,10 +246,9 @@ const PointTransactions = ({
       },
       {
         field: "note",
-        filterable: false,
+        filterOperators: stringFilterOperators,
         headerName: tOrganizations("points.transactions.note"),
         renderCell: renderEmptyableCell,
-        sortable: false,
       },
       {
         field: "adjustedByName",
@@ -264,10 +263,9 @@ const PointTransactions = ({
       },
       {
         field: "adjustedByEmail",
-        filterable: false,
+        filterOperators: stringFilterOperators,
         headerName: tOrganizations("points.transactions.adjustedByEmail"),
         renderCell: renderEmptyableCell,
-        sortable: false,
       },
       {
         field: "expiresAt",
