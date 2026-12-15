@@ -4,6 +4,7 @@
       "menu": "변동비율은 메뉴 레시피로 추정",
       "sales": "변동비율과 수수료율은 {since}–{until} 실제 매출 기준"
     },
+    "fixedCostSince": "{amount}({effectiveFrom}부터)",
     "fixedCostTotal": "고정비 합계",
     "item": {
       "cost": "표준원가",

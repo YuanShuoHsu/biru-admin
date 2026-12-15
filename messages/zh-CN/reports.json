@@ -4,6 +4,7 @@
       "menu": "变动成本率按菜单配方估算",
       "sales": "变动成本率与手续费率按 {since}–{until} 的实际销售"
     },
+    "fixedCostSince": "{amount}（{effectiveFrom} 起）",
     "fixedCostTotal": "固定成本合计",
     "item": {
       "cost": "标准成本",
