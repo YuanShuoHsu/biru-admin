@@ -1063,6 +1063,11 @@ const ReportTable = ({
                 })}
               </Typography>
             )}
+            {breakEven.fixedCostTotal === 0 && (
+              <Alert severity="warning">
+                {tReports("breakEven.noFixedCosts")}
+              </Alert>
+            )}
             {breakEven.costRateSource === "menu" && (
               <Alert severity="info">
                 {tReports("breakEven.menuEstimate")}

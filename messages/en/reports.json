@@ -16,6 +16,7 @@
     "menuEstimate": "There are no sales with a known cost yet, so the variable cost rate is the average of menu items with a recipe and a price. It switches to actual sales once the store is trading.",
     "month": "Month",
     "noCostRate": "There are no sales with a known cost and no menu recipes yet, so the variable cost rate and break-even point can't be calculated.",
+    "noFixedCosts": "There are no fixed or personnel costs for this month yet, so the break-even point leaves out rent and other overheads. Enter the monthly fixed costs under “Manage fixed costs” first.",
     "noPaymentFeeRate": "No payment fee data yet, so the break-even point leaves payment fees out for now.",
     "note": "Revenue includes tax; the 5% output tax is backed out of it. Fixed costs with a tax invoice, ingredients from suppliers that issue tax invoices and payment fees are costed without their deductible input tax, and the estimated business tax payable is output less input tax; the filing goes by the actual purchase invoices. Cost of goods uses recipes at current ingredient prices, including add-ons and modifiers. Personnel uses published payslips and estimates the rest from the schedule. Income tax follows Article 5 of the Income Tax Act by annualising the month's profit, so it is an estimate until the yearly filing. Daily figures are spread over the open days from the opening hours and special hours.",
     "personnel": {
