@@ -5390,6 +5390,24 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/users/me/leaderboard-profile": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 我在排行榜上的身分顯示設定 */
+    get: operations["MyLeaderboardProfileController_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** 變更我在排行榜上的身分顯示；公開名稱或暱稱要帶 consent */
+    patch: operations["MyLeaderboardProfileController_update"];
+    trace?: never;
+  };
   "/api/users/me/leaderboards": {
     parameters: {
       query?: never;
@@ -15486,7 +15504,7 @@ export interface components {
     /** @enum {string} */
     LeaderboardScope: "brand" | "store";
     /** @enum {string} */
-    LeaderboardDisplay: "anonymous";
+    LeaderboardDisplay: "anonymous" | "name" | "nickname";
     LeaderboardEntryDto: {
       /** @description 同分同名次（1、1、3） */
       rank: number;
@@ -15504,6 +15522,35 @@ export interface components {
       scope: components["schemas"]["LeaderboardScope"];
       total: number;
       data: components["schemas"]["LeaderboardEntryDto"][];
+    };
+    /** @enum {string} */
+    ModerationStatus: "pending" | "passed" | "rejected";
+    LeaderboardIdentityDto: {
+      display: components["schemas"]["LeaderboardDisplay"];
+      name: string | null;
+      imageUrl: string | null;
+    };
+    LeaderboardProfileDto: {
+      display: components["schemas"]["LeaderboardDisplay"];
+      nickname: string | null;
+      /** Format: date-time */
+      consentAt: string | null;
+      nameModerationStatus: components["schemas"]["ModerationStatus"];
+      nicknameModerationStatus: components["schemas"]["ModerationStatus"];
+      /** @description display 為 name 時公開的遮罩名稱 */
+      maskedName: string;
+      /** @description 排行榜目前公開的樣子：審核通過前一律匿名 */
+      shown: components["schemas"]["LeaderboardIdentityDto"];
+      memberAvatar: boolean;
+    };
+    UpdateLeaderboardProfileDto: {
+      display?: components["schemas"]["LeaderboardDisplay"];
+      /** @description 變更後要重新審核；不能含店家相關的保留字 */
+      nickname?: string;
+      /** @description nickname 時顯示會員頭像，否則通用頭像 */
+      memberAvatar?: boolean;
+      /** @description 變更後不是 anonymous 時必須為 true：會員已看過公開內容並同意 */
+      consent?: boolean;
     };
     MyLeaderboardRankDto: {
       board: components["schemas"]["LeaderboardBoard"];
@@ -31335,6 +31382,62 @@ export interface operations {
       };
     };
   };
+  MyLeaderboardProfileController_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["LeaderboardProfileDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  MyLeaderboardProfileController_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateLeaderboardProfileDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["LeaderboardProfileDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   MyLeaderboardsController_listMine: {
     parameters: {
       query: {
@@ -38057,7 +38160,10 @@ export const leaderboardScopeValues: ReadonlyArray<
 > = ["brand", "store"];
 export const leaderboardDisplayValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["LeaderboardDisplay"]
-> = ["anonymous"];
+> = ["anonymous", "name", "nickname"];
+export const moderationStatusValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["ModerationStatus"]
+> = ["pending", "passed", "rejected"];
 export const operatingCostFilterFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["OperatingCostFilterField"]
 > = [

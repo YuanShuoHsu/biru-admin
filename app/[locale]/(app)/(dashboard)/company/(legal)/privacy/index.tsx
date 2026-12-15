@@ -68,7 +68,7 @@ interface PrivacyContent {
 const privacyByLocale: Record<Locale, PrivacyContent> = {
   [LocaleEnum.ZhTW]: {
     title: "Biru Coffee 隱私權政策",
-    lastUpdated: "最近更新：2026/12/12",
+    lastUpdated: "最近更新：2026/12/15",
     intro:
       "我們依個人資料保護法第 8 條第 1 項，告知您我們如何蒐集、處理及利用您的個人資料。本政策適用於 Biru Coffee 的網站、線上點餐、候位、會員與相關服務。",
     tocTitle: "本頁目錄",
@@ -102,6 +102,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
         bullets: [
           "會員帳號：姓名、Email、密碼（只保存雜湊值）、電話、生日、頭像、自我介紹、偏好語系、是否訂閱 Email，以及啟用雙重驗證時的驗證密鑰與備用碼；以 Google 帳號登入或連結時，另取得 Google 提供的姓名、Email 與頭像，並保存 Google 核發的登入憑證（OAuth token）。",
           "會員權益：貓罐頭、優惠券、會員等級及其變動紀錄。",
+          "排行榜：您選擇的顯示方式（匿名、遮罩後的姓名或暱稱）、自訂的暱稱、是否使用會員頭像，以及同意公開的時間。",
           "訂單：訂購內容、點餐方式、桌號與人數、取餐時間、聯絡資料（姓名、電話、Email、備註），以及付款方式與結果（信用卡號由綠界處理，我們只保存末四碼）。",
           "發票：載具、統一編號、公司名稱與地址、愛心碼，以及收取發票的 Email。",
           "候位：姓名、電話、Email（選填）與人數。",
@@ -155,7 +156,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "Sentry：錯誤回報；傳送錯誤內容與發生時的技術資訊（瀏覽器、作業系統、頁面路徑），最多附上會員 ID，不含 Cookie、請求內容、IP 位址與網址查詢參數。",
           "電子郵件寄送服務（SMTP）：寄送驗證信與通知信。",
           "瀏覽器廠商的推播服務：傳送推播通知；只取得推播端點與加密後的通知內容。",
-          "不特定人（公開排行榜）：任何人都可以看到各名次的消費金額或來店天數，不會顯示姓名、頭像、Email 等直接識別您的資料；但門市規模小或彼此熟識時，他人仍可能從名次與數字推測出是您。",
+          "不特定人（公開排行榜）：任何人都可以看到各名次的消費金額或來店天數。預設以匿名顯示，不會顯示姓名、頭像、Email 等直接識別您的資料；您可以在帳號設定選擇公開遮罩後的姓名（例如「許*碩」）或自訂暱稱，以及您的頭像，公開前我們會另外告知公開的內容與範圍並取得您的同意，您也可以隨時改回匿名，立即生效。即使匿名，門市規模小或彼此熟識時，他人仍可能從名次與數字推測出是您。",
           "依法令、司法機關或主管機關要求而揭露。",
         ],
       },
@@ -233,7 +234,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
   },
   [LocaleEnum.ZhCN]: {
     title: "Biru Coffee 隐私政策",
-    lastUpdated: "最近更新：2026/12/12",
+    lastUpdated: "最近更新：2026/12/15",
     intro:
       "我们依台湾个人资料保护法第 8 条第 1 项，告知您我们如何收集、处理及利用您的个人资料。本政策适用于 Biru Coffee 的网站、在线点餐、候位、会员与相关服务。",
     tocTitle: "本页目录",
@@ -267,6 +268,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
         bullets: [
           "会员账号：姓名、邮箱、密码（只保存哈希值）、电话、生日、头像、个人简介、偏好语言、是否订阅邮件，以及启用双重验证时的验证密钥与备用码；使用 Google 账号登录或关联时，另取得 Google 提供的姓名、邮箱与头像，并保存 Google 签发的登录凭证（OAuth token）。",
           "会员权益：猫罐头、优惠券、会员等级及其变动记录。",
+          "排行榜：您选择的显示方式（匿名、遮罩后的姓名或昵称）、自定义的昵称、是否使用会员头像，以及同意公开的时间。",
           "订单：订购内容、点餐方式、桌号与人数、取餐时间、联系信息（姓名、电话、邮箱、备注），以及付款方式与结果（信用卡号由绿界处理，我们只保存末四位）。",
           "发票：载具、统一编号、公司名称与地址、爱心码，以及接收发票的邮箱。",
           "候位：姓名、电话、邮箱（选填）与人数。",
@@ -320,7 +322,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "Sentry：错误报告；传送错误内容与发生时的技术信息（浏览器、操作系统、页面路径），最多附上会员 ID，不含 Cookie、请求内容、IP 地址与网址查询参数。",
           "电子邮件发送服务（SMTP）：发送验证邮件与通知邮件。",
           "浏览器厂商的推送服务：传送推送通知；只取得推送端点与加密后的通知内容。",
-          "不特定人（公开排行榜）：任何人都可以看到各名次的消费金额或来店天数，不会显示姓名、头像、邮箱等直接识别您的资料；但门店规模小或彼此熟识时，他人仍可能从名次与数字推测出是您。",
+          "不特定人（公开排行榜）：任何人都可以看到各名次的消费金额或来店天数。默认以匿名显示，不会显示姓名、头像、邮箱等直接识别您的资料；您可以在账号设置选择公开遮罩后的姓名（例如“许*硕”）或自定义昵称，以及您的头像，公开前我们会另外告知公开的内容与范围并取得您的同意，您也可以随时改回匿名，立即生效。即使匿名，门店规模小或彼此熟识时，他人仍可能从名次与数字推测出是您。",
           "依法律、司法机关或主管机关要求而披露。",
         ],
       },
@@ -398,7 +400,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
   },
   [LocaleEnum.En]: {
     title: "Biru Coffee Privacy Policy",
-    lastUpdated: "Last updated: 2026/12/12",
+    lastUpdated: "Last updated: 2026/12/15",
     intro:
       "This notice is provided under Article 8, Paragraph 1 of Taiwan's Personal Data Protection Act and explains how we collect, process, and use your personal data. It applies to Biru Coffee's website, online ordering, waitlist, membership, and related services.",
     tocTitle: "On this page",
@@ -436,6 +438,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
         bullets: [
           "Member account: name, email, password (stored only as a hash), phone number, birthday, profile picture, bio, preferred language, whether you subscribe to emails, and, if you turn on two-factor authentication, its secret key and backup codes. If you sign in with or link a Google account, we also receive the name, email, and profile picture Google provides, and store the sign-in tokens (OAuth tokens) Google issues.",
           "Member benefits: Cat Treats, coupons, member tier, and its history.",
+          "Leaderboards: the display you choose (anonymous, masked name, or nickname), the nickname you set, whether your member avatar is used, and when you consented to being shown.",
           "Orders: items ordered, ordering method, table number and party size, pickup time, contact details (name, phone number, email, notes), and payment method and result (card numbers are handled by ECPay; we only store the last four digits).",
           "Invoices: carrier, business ID number, company name and address, love code, and the email the invoice is sent to.",
           "Waitlist: name, phone number, email (optional), and party size.",
@@ -489,7 +492,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "Sentry: error reporting. We send error details and technical information from when the error occurred (browser, operating system, page path), at most with your member ID; no cookies, request bodies, IP addresses, or URL query parameters.",
           "Email delivery service (SMTP): sending verification and notification emails.",
           "Your browser vendor's push service: delivering push notifications. It only receives the push endpoint and the encrypted notification content.",
-          "The public (leaderboards): anyone can see the spending or visit days at each rank. Your name, avatar, email, and other details that directly identify you are not shown, but at a small store or among people who know each other, others may still work out from the rank and figures that it is you.",
+          "The public (leaderboards): anyone can see the spending or visit days at each rank. You are shown anonymously by default, without your name, avatar, email, or other details that directly identify you. In your account settings you can choose to show your masked name (such as “J*n”) or a nickname you set, along with your avatar; before anything is shown, we tell you separately what will be shown and to whom and ask for your consent, and you can switch back to anonymous at any time, taking effect immediately. Even when you are anonymous, at a small store or among people who know each other, others may still work out from the rank and figures that it is you.",
           "Disclosures required by law or by courts or competent authorities.",
         ],
       },
@@ -567,7 +570,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
   },
   [LocaleEnum.Ja]: {
     title: "Biru Coffee プライバシーポリシー",
-    lastUpdated: "最終更新日：2026/12/12",
+    lastUpdated: "最終更新日：2026/12/15",
     intro:
       "本ポリシーは、台湾の個人資料保護法第 8 条第 1 項に基づき、当社がお客様の個人データをどのように収集、処理、利用するかをお知らせするものです。Biru Coffee のウェブサイト、オンライン注文、順番待ち、会員および関連サービスに適用されます。",
     tocTitle: "目次",
@@ -605,6 +608,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
         bullets: [
           "会員アカウント：氏名、メールアドレス、パスワード（ハッシュ値のみ保存）、電話番号、生年月日、プロフィール画像、自己紹介、使用言語、メール配信の希望、二要素認証を有効にした場合の認証用シークレットとバックアップコード。Google アカウントでログインまたは連携した場合は、Google から提供される氏名、メールアドレス、プロフィール画像と、Google が発行するログイン用トークン（OAuth トークン）。",
           "会員特典：ねこ缶、クーポン、会員ランクとその変更履歴。",
+          "ランキング：お客様が選んだ表示方法（匿名、一部を伏せた氏名またはニックネーム）、設定したニックネーム、会員アバターを使うかどうか、および公開に同意した日時。",
           "注文：注文内容、注文方法、テーブル番号と人数、受け取り時間、連絡先（氏名、電話番号、メールアドレス、備考）、支払方法と結果（カード番号は ECPay が処理し、当社は下 4 桁のみを保存します）。",
           "インボイス：キャリア、統一番号、会社名と会社住所、ラブコード、インボイスの送付先メールアドレス。",
           "順番待ち：氏名、電話番号、メールアドレス（任意）、人数。",
@@ -658,7 +662,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "Sentry：エラー報告。エラーの内容と発生時の技術情報（ブラウザ、OS、ページのパス）を送信し、付加するのは最大でも会員 ID のみです。Cookie、リクエスト内容、IP アドレス、URL のクエリパラメータは含みません。",
           "メール配信サービス（SMTP）：認証メールと通知メールの送信。",
           "ブラウザ提供元のプッシュサービス：プッシュ通知の配信。取得するのはプッシュのエンドポイントと暗号化された通知内容のみです。",
-          "不特定の方（公開ランキング）：各順位のご利用金額または来店日数はどなたでもご覧いただけます。氏名、アバター、メールアドレスなどお客様を直接特定できる情報は表示しませんが、小規模な店舗やお知り合い同士の場合、順位と数値からお客様であると推測される可能性があります。",
+          "不特定の方（公開ランキング）：各順位のご利用金額または来店日数はどなたでもご覧いただけます。初期設定では匿名で表示し、氏名、アバター、メールアドレスなどお客様を直接特定できる情報は表示しません。アカウント設定で、一部を伏せた氏名（例：「山*郎」）またはご自身で設定したニックネームと、お客様のアバターの公開を選ぶことができます。公開の前に、公開される内容と範囲を別途お知らせしたうえで同意をいただきます。いつでも匿名に戻すことができ、直ちに反映されます。匿名の場合でも、小規模な店舗やお知り合い同士の場合、順位と数値からお客様であると推測される可能性があります。",
           "法令、裁判所または所管官庁の要請に基づく開示。",
         ],
       },
@@ -736,7 +740,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
   },
   [LocaleEnum.Ko]: {
     title: "Biru Coffee 개인정보 처리방침",
-    lastUpdated: "최종 업데이트: 2026/12/12",
+    lastUpdated: "최종 업데이트: 2026/12/15",
     intro:
       "본 방침은 대만 개인정보보호법(個人資料保護法) 제8조 제1항에 따라 당사가 고객의 개인정보를 어떻게 수집, 처리, 이용하는지 안내합니다. Biru Coffee의 웹사이트, 온라인 주문, 대기, 회원 및 관련 서비스에 적용됩니다.",
     tocTitle: "목차",
@@ -772,6 +776,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
         bullets: [
           "회원 계정: 이름, 이메일, 비밀번호(해시값만 저장), 전화번호, 생일, 프로필 사진, 자기소개, 선호 언어, 이메일 수신 여부, 2단계 인증을 켠 경우 인증용 비밀 키와 백업 코드. Google 계정으로 로그인하거나 연결하면 Google이 제공하는 이름, 이메일, 프로필 사진을 받고, Google이 발급한 로그인 토큰(OAuth 토큰)을 저장합니다.",
           "회원 혜택: 고양이 캔, 쿠폰, 회원 등급과 그 변경 이력.",
+          "순위표: 회원이 선택한 표시 방식(익명, 일부를 가린 이름 또는 닉네임), 직접 정한 닉네임, 회원 아바타 사용 여부, 공개에 동의한 시각.",
           "주문: 주문 내용, 주문 방식, 테이블 번호와 인원수, 픽업 시간, 연락처(이름, 전화번호, 이메일, 메모), 결제 수단과 결과(카드 번호는 ECPay가 처리하며 당사는 끝 4자리만 저장합니다).",
           "영수증: 캐리어, 사업자 번호, 회사명과 회사 주소, 러브코드, 영수증을 받을 이메일.",
           "대기: 이름, 전화번호, 이메일(선택), 인원수.",
@@ -825,7 +830,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "Sentry: 오류 보고. 오류 내용과 발생 당시의 기술 정보(브라우저, 운영체제, 페이지 경로)를 전송하며, 함께 보내는 개인 식별 정보는 많아야 회원 ID입니다. 쿠키, 요청 내용, IP 주소, URL 쿼리 매개변수는 포함하지 않습니다.",
           "이메일 발송 서비스(SMTP): 인증 메일과 알림 메일 발송.",
           "브라우저 제공업체의 푸시 서비스: 푸시 알림 전달. 푸시 엔드포인트와 암호화된 알림 내용만 받습니다.",
-          "불특정 다수(공개 순위표): 누구나 각 순위의 이용 금액 또는 방문 일수를 볼 수 있습니다. 이름, 아바타, 이메일 등 회원을 직접 식별하는 정보는 표시하지 않지만, 매장 규모가 작거나 서로 아는 사이라면 순위와 수치로 회원임을 추측할 수 있습니다.",
+          "불특정 다수(공개 순위표): 누구나 각 순위의 이용 금액 또는 방문 일수를 볼 수 있습니다. 기본적으로 익명으로 표시하며 이름, 아바타, 이메일 등 회원을 직접 식별하는 정보는 표시하지 않습니다. 계정 설정에서 일부를 가린 이름(예: 「김*수」) 또는 직접 정한 닉네임과 회원의 아바타를 공개하도록 선택할 수 있으며, 공개하기 전에 공개되는 내용과 범위를 따로 안내하고 동의를 받습니다. 언제든지 익명으로 되돌릴 수 있으며 즉시 적용됩니다. 익명이더라도 매장 규모가 작거나 서로 아는 사이라면 순위와 수치로 회원임을 추측할 수 있습니다.",
           "법령, 법원 또는 관계 기관의 요청에 따른 공개.",
         ],
       },
