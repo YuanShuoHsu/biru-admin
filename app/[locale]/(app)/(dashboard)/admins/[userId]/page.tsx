@@ -29,7 +29,13 @@ import type {
 import type { FilterOperator, SortDirection } from "@/types/dataGrid";
 
 import { getGridSearchParams, resolveGridSearchParams } from "@/utils/dataGrid";
-import { type FetchResult, fetcher, settle } from "@/utils/fetcher";
+import { toFetchError } from "@/utils/errors";
+import {
+  type FetchResult,
+  fetcher,
+  redirectIfTwoFactorRequired,
+  settle,
+} from "@/utils/fetcher";
 import { getSession } from "@/utils/session";
 
 interface UserSessionsPageProps {
@@ -137,6 +143,7 @@ const UserSessionsPage = async ({
       headers: { cookie, origin: process.env.NEXT_PUBLIC_ADMIN_URL! },
     },
   });
+  if (error) await redirectIfTwoFactorRequired(toFetchError(error));
   if (error?.status === 403 || error?.status === 404) notFound();
   if (error) return <ErrorAlert />;
   if (!user) notFound();
