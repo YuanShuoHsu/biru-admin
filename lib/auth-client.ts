@@ -64,6 +64,12 @@ export const authClient = createAuthClient({
           type: "string",
           required: false,
         },
+        nameModerationStatus: {
+          type: ["pending", "passed", "rejected"],
+          required: true,
+          defaultValue: "pending",
+          input: false,
+        },
         phoneNumber: {
           type: "string",
           required: false,
