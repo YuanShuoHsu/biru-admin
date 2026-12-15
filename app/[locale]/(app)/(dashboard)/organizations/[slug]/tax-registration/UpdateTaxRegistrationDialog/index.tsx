@@ -9,6 +9,7 @@ import { type BaseSyntheticEvent } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
 import {
+  DATE_FIELDS,
   type TaxRegistrationForm,
   useTaxRegistrationFormSchema,
 } from "./definitions";
@@ -31,12 +32,6 @@ import { fetcher } from "@/utils/fetcher";
 
 dayjs.extend(utc);
 dayjs.extend(timezonePlugin);
-
-const DATE_FIELDS = [
-  "taxSuspendedFrom",
-  "taxResumedOn",
-  "taxDeregisteredOn",
-] as const;
 
 interface UpdateTaxRegistrationDialogProps {
   onUpdated: (taxRegistration: TaxRegistration) => void;

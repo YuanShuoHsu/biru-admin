@@ -6,6 +6,12 @@ import {
   isValidBusinessNumber,
 } from "@/utils/businessNumber";
 
+export const DATE_FIELDS = [
+  "taxSuspendedFrom",
+  "taxResumedOn",
+  "taxDeregisteredOn",
+] as const;
+
 export const useTaxRegistrationFormSchema = () => {
   const tValidation = useTranslations("validation");
 

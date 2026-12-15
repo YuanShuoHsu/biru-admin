@@ -4,6 +4,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
 
 import UpdateTaxRegistrationDialog from "./UpdateTaxRegistrationDialog";
+import { DATE_FIELDS } from "./UpdateTaxRegistrationDialog/definitions";
 
 import { toStoreDate } from "@/app/[locale]/(app)/(dashboard)/reports/definitions";
 
@@ -12,12 +13,6 @@ import DetailsCard from "@/components/DetailsCard";
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
 import type { TaxRegistration } from "@/types/organizations";
-
-const DATE_FIELDS = [
-  "taxSuspendedFrom",
-  "taxResumedOn",
-  "taxDeregisteredOn",
-] as const;
 
 interface OrganizationsSlugTaxRegistrationProps {
   canUpdate: boolean;
