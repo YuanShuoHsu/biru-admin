@@ -5,12 +5,16 @@ import type { Ingredient } from "@/types/inventory";
 
 export const ITEMS_MAX = 200;
 export const PACKAGES_MAX = 999999.999;
+export const PRICE_MAX = 99999999.99;
 export const QUANTITY_MAX = 999999999.999;
 
 export type ReceiptIngredientOption = Pick<
   Ingredient,
   "id" | "name" | "packageQuantity" | "packageUnitCode" | "unitCode"
-> & { recipeId?: string | null };
+> &
+  Partial<Pick<Ingredient, "price" | "priceCurrency" | "supplierId">> & {
+    recipeId?: string | null;
+  };
 
 export const useInventoryReceiptFormSchema = () => {
   const tInventory = useTranslations("inventory");
@@ -38,6 +42,10 @@ export const useInventoryReceiptFormSchema = () => {
               .refine((value) => value !== null, {
                 error: tValidation("ingredientId.notSelected"),
               }),
+            price: z
+              .string()
+              .trim()
+              .transform((value) => value.replace(/\.$/, "")),
             unit: z.enum(["packages", "quantity"]),
           })
           .superRefine(({ amount, unit }, context) => {

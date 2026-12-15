@@ -12,6 +12,7 @@ import {
   type InventoryReceiptFormOutput,
   type InventoryReceiptItemFormInput,
   ITEMS_MAX,
+  type ReceiptIngredientOption,
   useInventoryReceiptFormSchema,
 } from "./definitions";
 import ReceiptItemFields from "./ReceiptItemFields";
@@ -55,10 +56,15 @@ const EMPTY_ITEM: InventoryReceiptItemFormInput = {
   amount: "",
   expiresOn: "",
   ingredient: null,
+  price: "",
   unit: "quantity",
 };
 
-const toPurchaseOrderItems = ({ items }: PurchaseOrder) =>
+const toPurchaseOrderItems = ({
+  items,
+  priceCurrency,
+  supplierId,
+}: PurchaseOrder) =>
   items.flatMap<InventoryReceiptItemFormInput>(
     ({
       ingredientId,
@@ -68,6 +74,7 @@ const toPurchaseOrderItems = ({ items }: PurchaseOrder) =>
       quantity,
       receivedQuantity,
       unitCode,
+      unitPrice,
     }) => {
       const remaining = Number(
         (
@@ -83,13 +90,23 @@ const toPurchaseOrderItems = ({ items }: PurchaseOrder) =>
         ? {
             ...EMPTY_ITEM,
             amount: String(remaining),
-            ingredient: { id: ingredientId, name: ingredientName, unitCode },
+            ingredient: {
+              id: ingredientId,
+              name: ingredientName,
+              packageQuantity,
+              packageUnitCode,
+              price: unitPrice,
+              priceCurrency,
+              supplierId,
+              unitCode,
+            },
           }
         : [];
     },
   );
 
 interface InventoryReceiptDialogProps {
+  canUpdateInventory: boolean;
   canViewPurchasing: boolean;
   mutate: () => void;
   organizationSlug: string;
@@ -97,6 +114,7 @@ interface InventoryReceiptDialogProps {
 }
 
 const InventoryReceiptDialog = ({
+  canUpdateInventory,
   canViewPurchasing,
   mutate,
   organizationSlug,
@@ -160,12 +178,22 @@ const InventoryReceiptDialog = ({
     .filter(({ id }) => !items.some(({ ingredient }) => ingredient?.id === id))
     .slice(0, ITEMS_MAX - filledItems.length);
 
+  const receiptSupplierId = purchaseOrder
+    ? purchaseOrder.supplierId
+    : (supplier?.id ?? null);
+  const acceptsPrice = (ingredient: ReceiptIngredientOption | null) =>
+    canUpdateInventory &&
+    !!ingredient?.packageQuantity &&
+    !!ingredient.packageUnitCode &&
+    ingredient.supplierId !== undefined &&
+    ingredient.supplierId === receiptSupplierId;
+
   const handleApplySuggestions = () =>
     replace([
       ...filledItems,
       ...newSuggestions.map((suggestion) => ({
         ...EMPTY_ITEM,
-        ingredient: suggestion,
+        ingredient: { ...suggestion, supplierId: supplier?.id ?? null },
         unit:
           suggestion.packageQuantity && suggestion.packageUnitCode
             ? ("packages" as const)
@@ -186,12 +214,13 @@ const InventoryReceiptDialog = ({
           },
           body: {
             items: values.items.map(
-              ({ amount, expiresOn, ingredient, unit }) => ({
+              ({ amount, expiresOn, ingredient, price, unit }) => ({
                 ingredientId: ingredient.id,
                 ...(unit === "packages"
                   ? { packages: amount }
                   : { quantity: amount }),
                 ...(expiresOn && { expiresOn }),
+                ...(price && acceptsPrice(ingredient) && { price }),
               }),
             ),
             note: values.note || null,
@@ -321,6 +350,7 @@ const InventoryReceiptDialog = ({
           onRemove={() => remove(index)}
           organizationSlug={organizationSlug}
           setValue={setValue}
+          showPrice={acceptsPrice(items[index]?.ingredient ?? null)}
           usedIngredientIds={
             new Set(
               items.flatMap(({ ingredient }, itemIndex) =>

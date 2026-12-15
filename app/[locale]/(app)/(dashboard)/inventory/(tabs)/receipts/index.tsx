@@ -59,6 +59,7 @@ const ToolbarStack = styled(Stack)(({ theme }) => ({
 
 interface InventoryReceiptsProps {
   canCreate?: boolean;
+  canUpdateInventory?: boolean;
   canViewPurchasing?: boolean;
   filterField?: InventoryReceiptFilterField;
   filterOperator?: FilterOperator;
@@ -76,6 +77,7 @@ interface InventoryReceiptsProps {
 
 const InventoryReceipts = ({
   canCreate = false,
+  canUpdateInventory = false,
   canViewPurchasing = false,
   filterField,
   filterOperator,
@@ -165,6 +167,7 @@ const InventoryReceipts = ({
     setDialog({
       content: (
         <InventoryReceiptDialog
+          canUpdateInventory={canUpdateInventory}
           canViewPurchasing={canViewPurchasing}
           mutate={mutate}
           organizationSlug={organizationSlug}

@@ -57,6 +57,9 @@ const PurchaseOrderDetailPage = async ({
   return (
     <PurchaseOrderDetail
       canDelete={hasRolePermission(memberRole, { purchasing: ["delete"] })}
+      canUpdateInventory={hasRolePermission(memberRole, {
+        inventory: ["update"],
+      })}
       canUpdate={hasRolePermission(memberRole, { purchasing: ["update"] })}
       organizationSlug={organization.slug}
       purchaseOrder={purchaseOrder}
