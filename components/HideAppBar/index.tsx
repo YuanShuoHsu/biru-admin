@@ -136,11 +136,16 @@ const HideAppBar = () => {
                 variant: "success",
               });
 
+              let storedReturnTo: string | null = null;
+              try {
+                storedReturnTo = sessionStorage.getItem(IMPERSONATE_RETURN_KEY);
+                sessionStorage.removeItem(IMPERSONATE_RETURN_KEY);
+              } catch {}
+
               const returnTo =
-                sessionStorage.getItem(IMPERSONATE_RETURN_KEY) ||
+                storedReturnTo ||
                 navItem("/admins").to ||
                 DEFAULT_AUTHENTICATED_ROUTE;
-              sessionStorage.removeItem(IMPERSONATE_RETURN_KEY);
 
               router.replace(returnTo);
             },
