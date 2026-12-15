@@ -60,11 +60,7 @@ const EMPTY_ITEM: InventoryReceiptItemFormInput = {
   unit: "quantity",
 };
 
-const toPurchaseOrderItems = ({
-  items,
-  priceCurrency,
-  supplierId,
-}: PurchaseOrder) =>
+const toPurchaseOrderItems = ({ items }: PurchaseOrder) =>
   items.flatMap<InventoryReceiptItemFormInput>(
     ({
       ingredientId,
@@ -74,7 +70,6 @@ const toPurchaseOrderItems = ({
       quantity,
       receivedQuantity,
       unitCode,
-      unitPrice,
     }) => {
       const remaining = Number(
         (
@@ -90,16 +85,7 @@ const toPurchaseOrderItems = ({
         ? {
             ...EMPTY_ITEM,
             amount: String(remaining),
-            ingredient: {
-              id: ingredientId,
-              name: ingredientName,
-              packageQuantity,
-              packageUnitCode,
-              price: unitPrice,
-              priceCurrency,
-              supplierId,
-              unitCode,
-            },
+            ingredient: { id: ingredientId, name: ingredientName, unitCode },
           }
         : [];
     },

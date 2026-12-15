@@ -45,7 +45,9 @@ export const useInventoryReceiptFormSchema = () => {
             price: z
               .string()
               .trim()
-              .transform((value) => value.replace(/\.$/, "")),
+              .transform((value) =>
+                value.replace(/\.$/, "").replace(/^\./, "0."),
+              ),
             unit: z.enum(["packages", "quantity"]),
           })
           .superRefine(({ amount, unit }, context) => {
