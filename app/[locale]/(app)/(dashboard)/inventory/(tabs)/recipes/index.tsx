@@ -244,11 +244,11 @@ const Recipes = ({
               tInventory("recipes.actions.deleteRecipe.success"),
               { variant: "success" },
             );
-
-            mutate();
           } catch (error) {
             enqueueSnackbar(getErrorMessage(error), { variant: "error" });
           }
+
+          mutate();
         },
         open: true,
         title: tInventory("recipes.actions.deleteRecipe.title"),

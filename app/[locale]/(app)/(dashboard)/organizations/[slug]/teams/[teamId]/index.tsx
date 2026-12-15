@@ -226,11 +226,11 @@ const OrganizationsSlugTeamsTeamId = ({
                   }),
                   { variant: "success" },
                 );
-
-                mutate();
               },
             },
           );
+
+          mutate();
         },
         open: true,
         title: tMembers("actions.removeTeamMember.title"),
