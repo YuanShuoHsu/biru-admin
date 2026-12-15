@@ -27,15 +27,18 @@ import { useDialogStore } from "@/providers/dialog-store-provider";
 import type { MenuSection } from "@/types/menus";
 
 import { getErrorMessage } from "@/utils/errors";
+import { uploadImage } from "@/utils/images";
 import { localize } from "@/utils/locale";
 
 interface UpdateMenuSectionDialogProps {
   mutate: () => void;
+  organizationSlug: string;
   section: MenuSection;
 }
 
 const UpdateMenuSectionDialog = ({
   mutate,
+  organizationSlug,
   section,
 }: UpdateMenuSectionDialogProps) => {
   const { closeDialog, setDialog } = useDialogStore((state) => state);
@@ -82,7 +85,14 @@ const UpdateMenuSectionDialog = ({
         body: {
           name,
           description,
-          ...(imageSrc !== (section.imageUrl || null) && { image: imageSrc }),
+          ...(imageSrc !== (section.imageUrl || null) && {
+            image:
+              imageSrc &&
+              (await uploadImage(
+                `/api/organizations/${organizationSlug}/images/menuSection`,
+                imageSrc,
+              )),
+          }),
           kitchenStationId,
         },
       });

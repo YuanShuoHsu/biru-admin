@@ -100,6 +100,7 @@ interface MenuDetailProps {
   filterValue?: string;
   loading?: boolean;
   menu?: Menu;
+  organizationSlug?: string;
   page?: number;
   pageSize?: number;
   quickFilterValue?: string;
@@ -117,6 +118,7 @@ const MenusMenuId = ({
   filterValue,
   loading = false,
   menu,
+  organizationSlug = "",
   page = 1,
   pageSize = DEFAULT_PAGE_SIZE,
   quickFilterValue,
@@ -283,12 +285,18 @@ const MenusMenuId = ({
 
   const handleCreateSection = useCallback(() => {
     setDialog({
-      content: <CreateMenuSectionDialog menuId={menuId} mutate={mutate} />,
+      content: (
+        <CreateMenuSectionDialog
+          menuId={menuId}
+          mutate={mutate}
+          organizationSlug={organizationSlug}
+        />
+      ),
       formId: "create-section-form",
       open: true,
       title: tMenus("sections.actions.createSection.title"),
     });
-  }, [menuId, mutate, setDialog, tMenus]);
+  }, [menuId, mutate, organizationSlug, setDialog, tMenus]);
 
   const handleViewSection = useCallback(
     (section: MenuSection) => {
@@ -304,13 +312,19 @@ const MenusMenuId = ({
   const handleUpdateSection = useCallback(
     (section: MenuSection) => {
       setDialog({
-        content: <UpdateMenuSectionDialog section={section} mutate={mutate} />,
+        content: (
+          <UpdateMenuSectionDialog
+            mutate={mutate}
+            organizationSlug={organizationSlug}
+            section={section}
+          />
+        ),
         formId: "update-section-form",
         open: true,
         title: tMenus("sections.actions.updateSection.title"),
       });
     },
-    [mutate, setDialog, tMenus],
+    [mutate, organizationSlug, setDialog, tMenus],
   );
 
   const handleDeleteSection = useCallback(

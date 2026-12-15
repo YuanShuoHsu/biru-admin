@@ -52,6 +52,7 @@ import type {
 import type { ApiOrderMode } from "@/types/orderMode";
 
 import { getErrorMessage } from "@/utils/errors";
+import { uploadImage } from "@/utils/images";
 import { localize } from "@/utils/locale";
 
 const StyledGrid = styled(Grid)({
@@ -65,12 +66,14 @@ interface CreateMenuItemDialogProps {
   mutate: () => void;
   menuSectionId: string;
   openingHours?: string | null;
+  organizationSlug: string;
 }
 
 const CreateMenuItemDialog = ({
   mutate,
   menuSectionId,
   openingHours,
+  organizationSlug,
 }: CreateMenuItemDialogProps) => {
   const { closeDialog, setDialog } = useDialogStore((state) => state);
 
@@ -186,7 +189,12 @@ const CreateMenuItemDialog = ({
         body: {
           name,
           description,
-          ...(imageSrc && { image: imageSrc }),
+          ...(imageSrc && {
+            image: await uploadImage(
+              `/api/organizations/${organizationSlug}/images/menuItem`,
+              imageSrc,
+            ),
+          }),
           availableModes,
           servingTemperatures,
           recommendedServingTemperatureLevel,

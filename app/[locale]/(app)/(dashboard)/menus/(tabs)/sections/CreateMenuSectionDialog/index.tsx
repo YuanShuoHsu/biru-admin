@@ -25,6 +25,7 @@ import { apiClient } from "@/lib/api-client";
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
 import { getErrorMessage } from "@/utils/errors";
+import { uploadImage } from "@/utils/images";
 import { localize } from "@/utils/locale";
 
 const CREATE_MENU_SECTION_IMAGE_KEY = "create-menu-section-image";
@@ -32,11 +33,13 @@ const CREATE_MENU_SECTION_IMAGE_KEY = "create-menu-section-image";
 interface CreateMenuSectionDialogProps {
   menuId: string;
   mutate: () => void;
+  organizationSlug: string;
 }
 
 const CreateMenuSectionDialog = ({
   menuId,
   mutate,
+  organizationSlug,
 }: CreateMenuSectionDialogProps) => {
   const { closeDialog, setDialog } = useDialogStore((state) => state);
 
@@ -77,7 +80,12 @@ const CreateMenuSectionDialog = ({
         body: {
           name,
           description,
-          ...(imageSrc && { image: imageSrc }),
+          ...(imageSrc && {
+            image: await uploadImage(
+              `/api/organizations/${organizationSlug}/images/menuSection`,
+              imageSrc,
+            ),
+          }),
           kitchenStationId,
         },
       });

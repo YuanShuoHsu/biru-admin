@@ -31,18 +31,21 @@ import type { Modifier } from "@/types/menus";
 import type { ApiOrderMode } from "@/types/orderMode";
 
 import { getErrorMessage } from "@/utils/errors";
+import { uploadImage } from "@/utils/images";
 import { localize } from "@/utils/locale";
 
 interface UpdateModifierDialogProps {
   canWrite: boolean;
   modifier: Modifier;
   mutate: () => void;
+  organizationSlug: string;
 }
 
 const UpdateModifierDialog = ({
   canWrite,
   modifier,
   mutate,
+  organizationSlug,
 }: UpdateModifierDialogProps) => {
   const { closeDialog, setDialog } = useDialogStore((state) => state);
 
@@ -121,7 +124,12 @@ const UpdateModifierDialog = ({
           body: {
             displayName,
             ...(imageSrc !== (modifier.imageUrl || null) && {
-              image: imageSrc,
+              image:
+                imageSrc &&
+                (await uploadImage(
+                  `/api/organizations/${organizationSlug}/images/modifier`,
+                  imageSrc,
+                )),
             }),
             priceAdjustment: priceAdjustment?.trim() ? priceAdjustment : null,
             ...(availability && { availability }),

@@ -117,6 +117,7 @@ interface ModifiersProps {
   filterValue?: string;
   group?: ModifierGroup;
   loading?: boolean;
+  organizationSlug?: string;
   page?: number;
   pageSize?: number;
   quickFilterValue?: string;
@@ -136,6 +137,7 @@ const Modifiers = ({
   filterValue,
   group,
   loading = false,
+  organizationSlug = "",
   page = 1,
   pageSize = DEFAULT_PAGE_SIZE,
   quickFilterValue,
@@ -312,13 +314,17 @@ const Modifiers = ({
   const handleCreateModifier = useCallback(() => {
     setDialog({
       content: (
-        <CreateModifierDialog modifierGroupId={groupId} mutate={mutate} />
+        <CreateModifierDialog
+          modifierGroupId={groupId}
+          mutate={mutate}
+          organizationSlug={organizationSlug}
+        />
       ),
       formId: "create-modifier-form",
       open: true,
       title: tMenus("modifiers.actions.createModifier.title"),
     });
-  }, [groupId, mutate, setDialog, tMenus]);
+  }, [groupId, mutate, organizationSlug, setDialog, tMenus]);
 
   const handleUpdateModifier = useCallback(
     (modifier: Modifier) => {
@@ -328,6 +334,7 @@ const Modifiers = ({
             canWrite={canWrite}
             modifier={modifier}
             mutate={mutate}
+            organizationSlug={organizationSlug}
           />
         ),
         formId: "update-modifier-form",
@@ -335,7 +342,7 @@ const Modifiers = ({
         title: tMenus("modifiers.actions.updateModifier.title"),
       });
     },
-    [canWrite, mutate, setDialog, tMenus],
+    [canWrite, mutate, organizationSlug, setDialog, tMenus],
   );
 
   const canUpdateModifier = useCallback(

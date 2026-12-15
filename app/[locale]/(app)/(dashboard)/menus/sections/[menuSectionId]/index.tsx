@@ -174,6 +174,7 @@ const MenusMenuIdSectionId = ({
   sortDirection,
 }: MenusMenuIdSectionIdProps) => {
   const openingHours = organization?.openingHours ?? "";
+  const organizationSlug = organization?.slug ?? "";
 
   const [toolbarMode, setToolbarMode] = useState<ToolbarMode>(null);
   const isReorderMode = toolbarMode === "reorder";
@@ -374,13 +375,21 @@ const MenusMenuIdSectionId = ({
           mutate={mutate}
           menuSectionId={menuSectionId}
           openingHours={openingHours}
+          organizationSlug={organizationSlug}
         />
       ),
       formId: "create-menu-item-form",
       open: true,
       title: tMenus("items.actions.createItem.title"),
     });
-  }, [mutate, menuSectionId, openingHours, setDialog, tMenus]);
+  }, [
+    mutate,
+    menuSectionId,
+    openingHours,
+    organizationSlug,
+    setDialog,
+    tMenus,
+  ]);
 
   const handleUpdateItem = useCallback(
     (item: MenuItem) => {
@@ -391,6 +400,7 @@ const MenusMenuIdSectionId = ({
             item={item}
             mutate={mutate}
             openingHours={openingHours}
+            organizationSlug={organizationSlug}
           />
         ),
         formId: "update-menu-item-form",
@@ -398,7 +408,7 @@ const MenusMenuIdSectionId = ({
         title: tMenus("items.actions.updateItem.title"),
       });
     },
-    [canWrite, mutate, openingHours, setDialog, tMenus],
+    [canWrite, mutate, openingHours, organizationSlug, setDialog, tMenus],
   );
 
   const handleDeleteItem = useCallback(

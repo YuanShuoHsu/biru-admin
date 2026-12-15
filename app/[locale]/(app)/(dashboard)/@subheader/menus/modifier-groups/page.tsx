@@ -17,8 +17,9 @@ const SubheaderMenusModifierGroupsContent = async ({
 }: SubheaderMenusModifierGroupsPageProps) => {
   const { organization: organizationSlug } = await searchParams;
 
-  const { menu } = await getResolvedAdminOrganizationMenu(organizationSlug);
-  if (!menu) return null;
+  const { organization, menu } =
+    await getResolvedAdminOrganizationMenu(organizationSlug);
+  if (!organization || !menu) return null;
 
   const role = await getMemberRole(menu.organizationId);
 
@@ -29,6 +30,7 @@ const SubheaderMenusModifierGroupsContent = async ({
       })}
       canWrite={hasRolePermission(role, { menu: ["update"] })}
       menu={menu}
+      organizationSlug={organization.slug}
     />
   );
 };
