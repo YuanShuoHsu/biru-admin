@@ -14982,7 +14982,7 @@ export interface components {
     CreateSharedCartDto: {
       /** @description 未帶時：登入會員為 member，其他人隨機動物；member 只限登入會員 */
       avatar?: components["schemas"]["SharedCartAvatar"];
-      /** @description 未帶時：登入會員為會員名字，其他人為「匿名＋動物」 */
+      /** @description 未帶時：登入且名稱審核通過（nameModerationStatus 為 passed）的會員為會員名字，其他人為「匿名＋動物」 */
       nickname?: string;
       /** @enum {string} */
       mode: "counter" | "dineIn" | "driveThru" | "pickup";
@@ -15143,7 +15143,7 @@ export interface components {
     JoinSharedCartDto: {
       /** @description 未帶時：登入會員為 member，其他人隨機動物；member 只限登入會員 */
       avatar?: components["schemas"]["SharedCartAvatar"];
-      /** @description 未帶時：登入會員為會員名字，其他人為「匿名＋動物」 */
+      /** @description 未帶時：登入且名稱審核通過（nameModerationStatus 為 passed）的會員為會員名字，其他人為「匿名＋動物」 */
       nickname?: string;
       /** @enum {string} */
       mode: "counter" | "dineIn" | "driveThru" | "pickup";
@@ -15153,7 +15153,7 @@ export interface components {
     SharedCartProfileDto: {
       /** @description 未帶時：登入會員為 member，其他人隨機動物；member 只限登入會員 */
       avatar?: components["schemas"]["SharedCartAvatar"];
-      /** @description 未帶時：登入會員為會員名字，其他人為「匿名＋動物」 */
+      /** @description 未帶時：登入且名稱審核通過（nameModerationStatus 為 passed）的會員為會員名字，其他人為「匿名＋動物」 */
       nickname?: string;
     };
     AddSharedCartItemsDto: {
