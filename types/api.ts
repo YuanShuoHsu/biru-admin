@@ -5262,6 +5262,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/waitlist/tickets/seat": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * 顧客掃內用桌號 QR code 後入座
+     * @description 須持有該門市的內用桌號點餐 QR session；只把已叫號的號碼牌標成入座
+     */
+    post: operations["WaitlistController_seatAtTable"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/waitlist/tickets/{ticketId}/transitions/{status}": {
     parameters: {
       query?: never;
@@ -15488,6 +15508,13 @@ export interface components {
        * @example B003
        */
       currentTicketNumber?: string | null;
+    };
+    SeatWaitlistTicketsDto: {
+      /** @description 這支手機持有的號碼牌；已登入會員自己取的號碼牌不必帶也會入座 */
+      ticketIds: string[];
+    };
+    SeatWaitlistTicketsResponseDto: {
+      tickets: components["schemas"]["WaitlistTicketResponseDto"][];
     };
     WaitlistSettingsResponseDto: {
       /** @description 打烊前幾分鐘停止顧客自助取號 */
@@ -31151,6 +31178,38 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["WaitlistTicketResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  WaitlistController_seatAtTable: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SeatWaitlistTicketsDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SeatWaitlistTicketsResponseDto"];
         };
       };
       /** @description Internal server error */
