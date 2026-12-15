@@ -324,7 +324,7 @@ const MenusMenuId = ({
         title: tMenus("sections.actions.updateSection.title"),
       });
     },
-    [mutate, setDialog, tMenus],
+    [mutate, organizationSlug, setDialog, tMenus],
   );
 
   const handleDeleteSection = useCallback(
