@@ -1020,23 +1020,23 @@ const ReportTable = ({
                   )}
                 </Typography>
               ))}
-              <Typography color="textSecondary" variant="body2">
-                {breakEven.costRateSource
-                  ? tReports(
-                      `breakEven.costRateSource.${breakEven.costRateSource}`,
-                      {
-                        since: format.dateTime(
-                          toStoreDate(breakEven.rateSince).toDate(),
-                          "date",
-                        ),
-                        until: format.dateTime(
-                          toStoreDate(breakEven.rateUntil).toDate(),
-                          "date",
-                        ),
-                      },
-                    )
-                  : tReports("breakEven.noCostRate")}
-              </Typography>
+              {breakEven.costRateSource && (
+                <Typography color="textSecondary" variant="body2">
+                  {tReports(
+                    `breakEven.costRateSource.${breakEven.costRateSource}`,
+                    {
+                      since: format.dateTime(
+                        toStoreDate(breakEven.rateSince).toDate(),
+                        "date",
+                      ),
+                      until: format.dateTime(
+                        toStoreDate(breakEven.rateUntil).toDate(),
+                        "date",
+                      ),
+                    },
+                  )}
+                </Typography>
+              )}
             </TotalsStack>
             <TotalsStack direction="row">
               <Typography variant="body2">
@@ -1062,6 +1062,11 @@ const ReportTable = ({
                   amount: formatMoney(breakEven.targetPreTaxProfit, currency),
                 })}
               </Typography>
+            )}
+            {breakEven.costRateSource === null && (
+              <Alert severity="warning">
+                {tReports("breakEven.noCostRate")}
+              </Alert>
             )}
             {breakEven.fixedCostTotal === 0 && (
               <Alert severity="warning">
