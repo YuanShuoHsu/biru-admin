@@ -18,34 +18,46 @@ interface CountdownActions {
 
 export type CountdownStore = CountdownState & CountdownActions;
 
-const storage: PersistStorage<CountdownState> = {
-  getItem: (name) => {
-    const raw = localStorage.getItem(name);
-    if (!raw) return null;
+// 比照 zustand createJSONStorage：瀏覽器封鎖儲存空間時讀取 localStorage 會拋錯，此時不保存
+const createCountdownStorage = ():
+  | PersistStorage<CountdownState>
+  | undefined => {
+  let storage: Storage;
+  try {
+    storage = localStorage;
+  } catch {
+    return;
+  }
 
-    const { expiresAt }: { expiresAt: Record<string, number> } =
-      JSON.parse(raw);
-    const now = Date.now();
-    const items: Record<string, number> = {};
+  return {
+    getItem: (name) => {
+      const raw = storage.getItem(name);
+      if (!raw) return null;
 
-    for (const [key, ts] of Object.entries(expiresAt)) {
-      const secs = Math.ceil((ts - now) / 1000);
-      if (secs > 0) items[key] = secs;
-    }
+      const { expiresAt }: { expiresAt: Record<string, number> } =
+        JSON.parse(raw);
+      const now = Date.now();
+      const items: Record<string, number> = {};
 
-    return { state: { items } };
-  },
-  setItem: (name, { state }) => {
-    const now = Date.now();
-    const expiresAt: Record<string, number> = {};
+      for (const [key, ts] of Object.entries(expiresAt)) {
+        const secs = Math.ceil((ts - now) / 1000);
+        if (secs > 0) items[key] = secs;
+      }
 
-    for (const [key, secs] of Object.entries(state.items)) {
-      expiresAt[key] = now + secs * 1000;
-    }
+      return { state: { items } };
+    },
+    setItem: (name, { state }) => {
+      const now = Date.now();
+      const expiresAt: Record<string, number> = {};
 
-    localStorage.setItem(name, JSON.stringify({ expiresAt }));
-  },
-  removeItem: (name) => localStorage.removeItem(name),
+      for (const [key, secs] of Object.entries(state.items)) {
+        expiresAt[key] = now + secs * 1000;
+      }
+
+      storage.setItem(name, JSON.stringify({ expiresAt }));
+    },
+    removeItem: (name) => storage.removeItem(name),
+  };
 };
 
 const COUNTDOWN_DURATION = 60;
@@ -120,7 +132,7 @@ export const createCountdownStore = (
           }
         },
         partialize: (state) => ({ items: state.items }),
-        storage,
+        storage: createCountdownStorage(),
       },
     ),
   );

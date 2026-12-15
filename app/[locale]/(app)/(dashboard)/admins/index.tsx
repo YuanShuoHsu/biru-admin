@@ -422,10 +422,12 @@ const Admins = ({
                   { variant: "success" },
                 );
 
-                sessionStorage.setItem(
-                  IMPERSONATE_RETURN_KEY,
-                  `${pathname}?${searchParams.toString()}`,
-                );
+                try {
+                  sessionStorage.setItem(
+                    IMPERSONATE_RETURN_KEY,
+                    `${pathname}?${searchParams.toString()}`,
+                  );
+                } catch {}
 
                 const canAccessAdmin =
                   data?.user.role === "admin" ||
