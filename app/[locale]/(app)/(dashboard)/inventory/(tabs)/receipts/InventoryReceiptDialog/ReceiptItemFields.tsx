@@ -16,12 +16,14 @@ import {
   type InventoryReceiptFormInput,
   type InventoryReceiptItemFormInput,
   PACKAGES_MAX,
+  PRICE_MAX,
   QUANTITY_MAX,
   type ReceiptIngredientOption,
 } from "./definitions";
 
 import { PLATFORM_TIMEZONE } from "@/constants/timezone";
 
+import { useFormatMoney } from "@/hooks/useFormatMoney";
 import { useServerSearchOptions } from "@/hooks/useServerSearchOptions";
 
 import { DeleteOutlined } from "@mui/icons-material";
@@ -68,6 +70,7 @@ interface ReceiptItemFieldsProps {
   onRemove: () => void;
   organizationSlug: string;
   setValue: UseFormSetValue<InventoryReceiptFormInput>;
+  showPrice: boolean;
   usedIngredientIds: Set<string>;
 }
 
@@ -79,15 +82,17 @@ const ReceiptItemFields = ({
   onRemove,
   organizationSlug,
   setValue,
+  showPrice,
   usedIngredientIds,
 }: ReceiptItemFieldsProps) => {
   const format = useFormatter();
+  const formatMoney = useFormatMoney();
   const locale = useLocale();
 
   const tCommon = useTranslations("common");
   const tInventory = useTranslations("inventory");
 
-  const { amount, expiresOn, ingredient, unit } = useWatch({
+  const { amount, expiresOn, ingredient, price, unit } = useWatch({
     control,
     name: `items.${index}`,
   });
@@ -118,6 +123,7 @@ const ReceiptItemFields = ({
                 ? "packages"
                 : "quantity",
             );
+            setValue(`items.${index}.price`, "");
           }}
           renderInput={(params) => (
             <TextField
@@ -194,6 +200,34 @@ const ReceiptItemFields = ({
             )}
           </TextField>
         </AmountStack>
+        {showPrice && (
+          <NumericFormat
+            allowNegative={false}
+            customInput={TextField}
+            decimalScale={2}
+            fullWidth
+            helperText={
+              ingredient?.price == null
+                ? tInventory("receipts.form.price.helperText")
+                : tInventory("receipts.form.price.current", {
+                    price: formatMoney(
+                      Number(ingredient.price),
+                      ingredient.priceCurrency,
+                    ),
+                  })
+            }
+            isAllowed={({ floatValue }) =>
+              floatValue === undefined || floatValue <= PRICE_MAX
+            }
+            label={`${tInventory("receipts.form.price.label")} ${tCommon("optional")}`}
+            onValueChange={({ value }) =>
+              setValue(`items.${index}.price`, value)
+            }
+            thousandSeparator=","
+            value={price}
+            valueIsNumericString
+          />
+        )}
         <DatePicker
           label={`${tInventory("receipts.form.expiresOn.label")} ${tCommon("optional")}`}
           onChange={(value) =>

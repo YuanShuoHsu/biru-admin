@@ -401,6 +401,11 @@
         "remove": "Remove item",
         "required": "Please add at least one ingredient."
       },
+      "price": {
+        "current": "Current quote {price} per package. Fill in only if it differs; the ingredient's quote is updated too",
+        "helperText": "Fill in only if it differs from the quote; the ingredient's quote is updated too",
+        "label": "Delivered package price"
+      },
       "purchaseOrder": {
         "helperText": "The quantities still undelivered on the purchase order are filled in, in stock units. Change them to match what actually arrived."
       },

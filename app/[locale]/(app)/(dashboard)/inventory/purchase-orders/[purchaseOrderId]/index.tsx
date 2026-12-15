@@ -71,6 +71,7 @@ type PurchaseOrderTransition = "cancel" | "close" | "submit";
 interface PurchaseOrderDetailProps {
   canDelete: boolean;
   canUpdate: boolean;
+  canUpdateInventory: boolean;
   organizationSlug: string;
   purchaseOrder: PurchaseOrder;
 }
@@ -78,6 +79,7 @@ interface PurchaseOrderDetailProps {
 const PurchaseOrderDetail = ({
   canDelete,
   canUpdate,
+  canUpdateInventory,
   organizationSlug,
   purchaseOrder: initialPurchaseOrder,
 }: PurchaseOrderDetailProps) => {
@@ -153,6 +155,7 @@ const PurchaseOrderDetail = ({
     setDialog({
       content: (
         <InventoryReceiptDialog
+          canUpdateInventory={canUpdateInventory}
           canViewPurchasing
           mutate={() => void mutate()}
           organizationSlug={organizationSlug}
