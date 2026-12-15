@@ -299,6 +299,8 @@ const ReportTable = ({
 
   const formatMoney = useFormatMoney();
 
+  const monthFormat = useMonthFormat();
+
   const locale = useLocale();
 
   const tAttendance = useTranslations("attendance");
@@ -982,12 +984,20 @@ const ReportTable = ({
                 {tReports("breakEven.fixedCostTotal")}{" "}
                 {formatMoney(breakEven.fixedCostTotal, currency)}
               </Typography>
-              {breakEven.fixedCosts.map(({ amount, category }) => (
-                <Typography key={category} variant="body2">
-                  {tReports(`operatingCosts.category.options.${category}`)}{" "}
-                  {formatMoney(amount, currency)}
-                </Typography>
-              ))}
+              {breakEven.fixedCosts.map(
+                ({ amount, category, effectiveFrom }) => (
+                  <Typography key={category} variant="body2">
+                    {tReports(`operatingCosts.category.options.${category}`)}{" "}
+                    {effectiveFrom
+                      ? tReports("breakEven.fixedCostSince", {
+                          amount: formatMoney(amount, currency),
+                          effectiveFrom:
+                            dayjs(effectiveFrom).format(monthFormat),
+                        })
+                      : formatMoney(amount, currency)}
+                  </Typography>
+                ),
+              )}
               <Typography variant="body2">
                 {tReports(`breakEven.personnel.${breakEven.personnel.source}`)}{" "}
                 {formatMoney(breakEven.personnel.amount, currency)}

@@ -4,6 +4,7 @@
       "menu": "變動成本率依菜單食譜估算",
       "sales": "變動成本率與手續費率依 {since}–{until} 的實際銷售"
     },
+    "fixedCostSince": "{amount}（{effectiveFrom} 起）",
     "fixedCostTotal": "固定成本合計",
     "item": {
       "cost": "標準成本",

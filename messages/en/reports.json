@@ -4,6 +4,7 @@
       "menu": "Variable cost rate estimated from menu recipes",
       "sales": "Variable cost and fee rates from actual sales {since}–{until}"
     },
+    "fixedCostSince": "{amount} (from {effectiveFrom})",
     "fixedCostTotal": "Total fixed costs",
     "item": {
       "cost": "Standard cost",
