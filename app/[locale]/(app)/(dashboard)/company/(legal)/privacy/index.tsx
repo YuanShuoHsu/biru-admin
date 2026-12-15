@@ -102,6 +102,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
         bullets: [
           "會員帳號：姓名、Email、密碼（只保存雜湊值）、電話、生日、頭像、自我介紹、偏好語系、是否訂閱 Email，以及啟用雙重驗證時的驗證密鑰與備用碼；以 Google 帳號登入或連結時，另取得 Google 提供的姓名、Email 與頭像，並保存 Google 核發的登入憑證（OAuth token）。",
           "會員權益：貓罐頭、優惠券、會員等級及其變動紀錄。",
+          "排行榜：您選擇的顯示方式（匿名、遮罩後的姓名或暱稱）、自訂的暱稱、是否使用會員頭像，以及同意公開的時間。",
           "訂單：訂購內容、點餐方式、桌號與人數、取餐時間、聯絡資料（姓名、電話、Email、備註），以及付款方式與結果（信用卡號由綠界處理，我們只保存末四碼）。",
           "發票：載具、統一編號、公司名稱與地址、愛心碼，以及收取發票的 Email。",
           "候位：姓名、電話、Email（選填）與人數。",
@@ -267,6 +268,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
         bullets: [
           "会员账号：姓名、邮箱、密码（只保存哈希值）、电话、生日、头像、个人简介、偏好语言、是否订阅邮件，以及启用双重验证时的验证密钥与备用码；使用 Google 账号登录或关联时，另取得 Google 提供的姓名、邮箱与头像，并保存 Google 签发的登录凭证（OAuth token）。",
           "会员权益：猫罐头、优惠券、会员等级及其变动记录。",
+          "排行榜：您选择的显示方式（匿名、遮罩后的姓名或昵称）、自定义的昵称、是否使用会员头像，以及同意公开的时间。",
           "订单：订购内容、点餐方式、桌号与人数、取餐时间、联系信息（姓名、电话、邮箱、备注），以及付款方式与结果（信用卡号由绿界处理，我们只保存末四位）。",
           "发票：载具、统一编号、公司名称与地址、爱心码，以及接收发票的邮箱。",
           "候位：姓名、电话、邮箱（选填）与人数。",
@@ -436,6 +438,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
         bullets: [
           "Member account: name, email, password (stored only as a hash), phone number, birthday, profile picture, bio, preferred language, whether you subscribe to emails, and, if you turn on two-factor authentication, its secret key and backup codes. If you sign in with or link a Google account, we also receive the name, email, and profile picture Google provides, and store the sign-in tokens (OAuth tokens) Google issues.",
           "Member benefits: Cat Treats, coupons, member tier, and its history.",
+          "Leaderboards: the display you choose (anonymous, masked name, or nickname), the nickname you set, whether your member avatar is used, and when you consented to being shown.",
           "Orders: items ordered, ordering method, table number and party size, pickup time, contact details (name, phone number, email, notes), and payment method and result (card numbers are handled by ECPay; we only store the last four digits).",
           "Invoices: carrier, business ID number, company name and address, love code, and the email the invoice is sent to.",
           "Waitlist: name, phone number, email (optional), and party size.",
@@ -605,6 +608,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
         bullets: [
           "会員アカウント：氏名、メールアドレス、パスワード（ハッシュ値のみ保存）、電話番号、生年月日、プロフィール画像、自己紹介、使用言語、メール配信の希望、二要素認証を有効にした場合の認証用シークレットとバックアップコード。Google アカウントでログインまたは連携した場合は、Google から提供される氏名、メールアドレス、プロフィール画像と、Google が発行するログイン用トークン（OAuth トークン）。",
           "会員特典：ねこ缶、クーポン、会員ランクとその変更履歴。",
+          "ランキング：お客様が選んだ表示方法（匿名、一部を伏せた氏名またはニックネーム）、設定したニックネーム、会員アバターを使うかどうか、および公開に同意した日時。",
           "注文：注文内容、注文方法、テーブル番号と人数、受け取り時間、連絡先（氏名、電話番号、メールアドレス、備考）、支払方法と結果（カード番号は ECPay が処理し、当社は下 4 桁のみを保存します）。",
           "インボイス：キャリア、統一番号、会社名と会社住所、ラブコード、インボイスの送付先メールアドレス。",
           "順番待ち：氏名、電話番号、メールアドレス（任意）、人数。",
@@ -772,6 +776,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
         bullets: [
           "회원 계정: 이름, 이메일, 비밀번호(해시값만 저장), 전화번호, 생일, 프로필 사진, 자기소개, 선호 언어, 이메일 수신 여부, 2단계 인증을 켠 경우 인증용 비밀 키와 백업 코드. Google 계정으로 로그인하거나 연결하면 Google이 제공하는 이름, 이메일, 프로필 사진을 받고, Google이 발급한 로그인 토큰(OAuth 토큰)을 저장합니다.",
           "회원 혜택: 고양이 캔, 쿠폰, 회원 등급과 그 변경 이력.",
+          "순위표: 회원이 선택한 표시 방식(익명, 일부를 가린 이름 또는 닉네임), 직접 정한 닉네임, 회원 아바타 사용 여부, 공개에 동의한 시각.",
           "주문: 주문 내용, 주문 방식, 테이블 번호와 인원수, 픽업 시간, 연락처(이름, 전화번호, 이메일, 메모), 결제 수단과 결과(카드 번호는 ECPay가 처리하며 당사는 끝 4자리만 저장합니다).",
           "영수증: 캐리어, 사업자 번호, 회사명과 회사 주소, 러브코드, 영수증을 받을 이메일.",
           "대기: 이름, 전화번호, 이메일(선택), 인원수.",
