@@ -710,7 +710,7 @@ const AuditLogs = ({
           );
 
         return entries.length
-          ? format.list(entries, { type: "unit" })
+          ? entries.join(tCommon("delimiter"))
           : tAudit("value.empty");
       }
 
