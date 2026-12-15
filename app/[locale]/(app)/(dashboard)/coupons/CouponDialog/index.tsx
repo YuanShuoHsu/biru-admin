@@ -344,8 +344,14 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
         label={tCoupons("scope.label")}
         onChange={(e) => {
           const value = e.target.value as CouponFormValues["scope"];
-          // 品項券限定單一店家：切到品項券時，不是剛好一家就重設適用店家
-          if (value === "item" && applicableOrganizationIds.length !== 1)
+          // 品項券限定單一店家
+          if (
+            value === "item" &&
+            !(
+              applicableOrganizationIds.length === 1 &&
+              storeOptions.some(({ id }) => id === applicableOrganizationIds[0])
+            )
+          )
             setValue("applicableOrganizationIds", []);
           setValue("scope", value, { shouldValidate: isSubmitted });
         }}
