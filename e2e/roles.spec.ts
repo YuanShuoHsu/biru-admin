@@ -81,6 +81,60 @@ for (const [role, canManage] of [
   });
 }
 
+const ATTENDANCE_GROUPS: {
+  group: string;
+  links: string[];
+  ownerOnly: string[];
+}[] = [
+  {
+    group: "Leave",
+    links: ["Leave balances", "Event leave allowances", "Return requests"],
+    ownerOnly: ["Annual leave notices", "Leave policies"],
+  },
+  {
+    group: "Payroll",
+    links: [],
+    ownerOnly: ["Payslips", "Withholding statements", "Pay items"],
+  },
+  {
+    group: "Settings",
+    links: ["Employees"],
+    ownerOnly: ["Attendance settings"],
+  },
+];
+
+for (const role of ["OWNER", "ADMIN"] as const) {
+  test.describe(() => {
+    test.use({ storageState: storageStateOf(role) });
+
+    test(`${role.toLowerCase()} sees ${role === "OWNER" ? "every" : "only its own"} hr menu items`, async ({
+      page,
+    }) => {
+      await page.goto("/en/dashboard");
+      await openDrawer(page);
+      await expect(navLink(page, "Cash Devices")).toBeVisible();
+      await page.getByRole("button", { name: "HR", exact: true }).click();
+
+      for (const { group, links, ownerOnly } of ATTENDANCE_GROUPS) {
+        const visible = role === "OWNER" ? [...links, ...ownerOnly] : links;
+        const groupButton = page.getByRole("button", {
+          name: group,
+          exact: true,
+        });
+
+        if (visible.length > 1) await groupButton.click();
+        else await expect(groupButton).toHaveCount(0);
+
+        for (const name of visible)
+          await expect(navLink(page, name)).toBeVisible();
+        if (role === "ADMIN")
+          for (const name of ownerOnly)
+            await expect(navLink(page, name)).toHaveCount(0);
+      }
+    });
+  });
+}
+
 test.describe(() => {
   test.use({ storageState: storageStateOf("PLATFORM_ADMIN") });
 
