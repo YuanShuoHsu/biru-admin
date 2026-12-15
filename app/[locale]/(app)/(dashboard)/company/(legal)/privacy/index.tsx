@@ -68,7 +68,7 @@ interface PrivacyContent {
 const privacyByLocale: Record<Locale, PrivacyContent> = {
   [LocaleEnum.ZhTW]: {
     title: "Biru Coffee 隱私權政策",
-    lastUpdated: "最近更新：2026/12/12",
+    lastUpdated: "最近更新：2026/12/15",
     intro:
       "我們依個人資料保護法第 8 條第 1 項，告知您我們如何蒐集、處理及利用您的個人資料。本政策適用於 Biru Coffee 的網站、線上點餐、候位、會員與相關服務。",
     tocTitle: "本頁目錄",
@@ -155,7 +155,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "Sentry：錯誤回報；傳送錯誤內容與發生時的技術資訊（瀏覽器、作業系統、頁面路徑），最多附上會員 ID，不含 Cookie、請求內容、IP 位址與網址查詢參數。",
           "電子郵件寄送服務（SMTP）：寄送驗證信與通知信。",
           "瀏覽器廠商的推播服務：傳送推播通知；只取得推播端點與加密後的通知內容。",
-          "不特定人（公開排行榜）：任何人都可以看到各名次的消費金額或來店天數，不會顯示姓名、頭像、Email 等直接識別您的資料；但門市規模小或彼此熟識時，他人仍可能從名次與數字推測出是您。",
+          "不特定人（公開排行榜）：任何人都可以看到各名次的消費金額或來店天數。預設以匿名顯示，不會顯示姓名、頭像、Email 等直接識別您的資料；您可以在帳號設定選擇公開遮罩後的姓名（例如「許*碩」）或自訂暱稱，以及您的頭像，公開前我們會另外告知公開的內容與範圍並取得您的同意，您也可以隨時改回匿名，立即生效。即使匿名，門市規模小或彼此熟識時，他人仍可能從名次與數字推測出是您。",
           "依法令、司法機關或主管機關要求而揭露。",
         ],
       },
@@ -233,7 +233,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
   },
   [LocaleEnum.ZhCN]: {
     title: "Biru Coffee 隐私政策",
-    lastUpdated: "最近更新：2026/12/12",
+    lastUpdated: "最近更新：2026/12/15",
     intro:
       "我们依台湾个人资料保护法第 8 条第 1 项，告知您我们如何收集、处理及利用您的个人资料。本政策适用于 Biru Coffee 的网站、在线点餐、候位、会员与相关服务。",
     tocTitle: "本页目录",
@@ -320,7 +320,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "Sentry：错误报告；传送错误内容与发生时的技术信息（浏览器、操作系统、页面路径），最多附上会员 ID，不含 Cookie、请求内容、IP 地址与网址查询参数。",
           "电子邮件发送服务（SMTP）：发送验证邮件与通知邮件。",
           "浏览器厂商的推送服务：传送推送通知；只取得推送端点与加密后的通知内容。",
-          "不特定人（公开排行榜）：任何人都可以看到各名次的消费金额或来店天数，不会显示姓名、头像、邮箱等直接识别您的资料；但门店规模小或彼此熟识时，他人仍可能从名次与数字推测出是您。",
+          "不特定人（公开排行榜）：任何人都可以看到各名次的消费金额或来店天数。默认以匿名显示，不会显示姓名、头像、邮箱等直接识别您的资料；您可以在账号设置选择公开遮罩后的姓名（例如“许*硕”）或自定义昵称，以及您的头像，公开前我们会另外告知公开的内容与范围并取得您的同意，您也可以随时改回匿名，立即生效。即使匿名，门店规模小或彼此熟识时，他人仍可能从名次与数字推测出是您。",
           "依法律、司法机关或主管机关要求而披露。",
         ],
       },
@@ -398,7 +398,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
   },
   [LocaleEnum.En]: {
     title: "Biru Coffee Privacy Policy",
-    lastUpdated: "Last updated: 2026/12/12",
+    lastUpdated: "Last updated: 2026/12/15",
     intro:
       "This notice is provided under Article 8, Paragraph 1 of Taiwan's Personal Data Protection Act and explains how we collect, process, and use your personal data. It applies to Biru Coffee's website, online ordering, waitlist, membership, and related services.",
     tocTitle: "On this page",
@@ -489,7 +489,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "Sentry: error reporting. We send error details and technical information from when the error occurred (browser, operating system, page path), at most with your member ID; no cookies, request bodies, IP addresses, or URL query parameters.",
           "Email delivery service (SMTP): sending verification and notification emails.",
           "Your browser vendor's push service: delivering push notifications. It only receives the push endpoint and the encrypted notification content.",
-          "The public (leaderboards): anyone can see the spending or visit days at each rank. Your name, avatar, email, and other details that directly identify you are not shown, but at a small store or among people who know each other, others may still work out from the rank and figures that it is you.",
+          "The public (leaderboards): anyone can see the spending or visit days at each rank. You are shown anonymously by default, without your name, avatar, email, or other details that directly identify you. In your account settings you can choose to show your masked name (such as “J*n”) or a nickname you set, along with your avatar; before anything is shown, we tell you separately what will be shown and to whom and ask for your consent, and you can switch back to anonymous at any time, taking effect immediately. Even when you are anonymous, at a small store or among people who know each other, others may still work out from the rank and figures that it is you.",
           "Disclosures required by law or by courts or competent authorities.",
         ],
       },
@@ -567,7 +567,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
   },
   [LocaleEnum.Ja]: {
     title: "Biru Coffee プライバシーポリシー",
-    lastUpdated: "最終更新日：2026/12/12",
+    lastUpdated: "最終更新日：2026/12/15",
     intro:
       "本ポリシーは、台湾の個人資料保護法第 8 条第 1 項に基づき、当社がお客様の個人データをどのように収集、処理、利用するかをお知らせするものです。Biru Coffee のウェブサイト、オンライン注文、順番待ち、会員および関連サービスに適用されます。",
     tocTitle: "目次",
@@ -658,7 +658,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "Sentry：エラー報告。エラーの内容と発生時の技術情報（ブラウザ、OS、ページのパス）を送信し、付加するのは最大でも会員 ID のみです。Cookie、リクエスト内容、IP アドレス、URL のクエリパラメータは含みません。",
           "メール配信サービス（SMTP）：認証メールと通知メールの送信。",
           "ブラウザ提供元のプッシュサービス：プッシュ通知の配信。取得するのはプッシュのエンドポイントと暗号化された通知内容のみです。",
-          "不特定の方（公開ランキング）：各順位のご利用金額または来店日数はどなたでもご覧いただけます。氏名、アバター、メールアドレスなどお客様を直接特定できる情報は表示しませんが、小規模な店舗やお知り合い同士の場合、順位と数値からお客様であると推測される可能性があります。",
+          "不特定の方（公開ランキング）：各順位のご利用金額または来店日数はどなたでもご覧いただけます。初期設定では匿名で表示し、氏名、アバター、メールアドレスなどお客様を直接特定できる情報は表示しません。アカウント設定で、一部を伏せた氏名（例：「山*郎」）またはご自身で設定したニックネームと、お客様のアバターの公開を選ぶことができます。公開の前に、公開される内容と範囲を別途お知らせしたうえで同意をいただきます。いつでも匿名に戻すことができ、直ちに反映されます。匿名の場合でも、小規模な店舗やお知り合い同士の場合、順位と数値からお客様であると推測される可能性があります。",
           "法令、裁判所または所管官庁の要請に基づく開示。",
         ],
       },
@@ -736,7 +736,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
   },
   [LocaleEnum.Ko]: {
     title: "Biru Coffee 개인정보 처리방침",
-    lastUpdated: "최종 업데이트: 2026/12/12",
+    lastUpdated: "최종 업데이트: 2026/12/15",
     intro:
       "본 방침은 대만 개인정보보호법(個人資料保護法) 제8조 제1항에 따라 당사가 고객의 개인정보를 어떻게 수집, 처리, 이용하는지 안내합니다. Biru Coffee의 웹사이트, 온라인 주문, 대기, 회원 및 관련 서비스에 적용됩니다.",
     tocTitle: "목차",
@@ -825,7 +825,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "Sentry: 오류 보고. 오류 내용과 발생 당시의 기술 정보(브라우저, 운영체제, 페이지 경로)를 전송하며, 함께 보내는 개인 식별 정보는 많아야 회원 ID입니다. 쿠키, 요청 내용, IP 주소, URL 쿼리 매개변수는 포함하지 않습니다.",
           "이메일 발송 서비스(SMTP): 인증 메일과 알림 메일 발송.",
           "브라우저 제공업체의 푸시 서비스: 푸시 알림 전달. 푸시 엔드포인트와 암호화된 알림 내용만 받습니다.",
-          "불특정 다수(공개 순위표): 누구나 각 순위의 이용 금액 또는 방문 일수를 볼 수 있습니다. 이름, 아바타, 이메일 등 회원을 직접 식별하는 정보는 표시하지 않지만, 매장 규모가 작거나 서로 아는 사이라면 순위와 수치로 회원임을 추측할 수 있습니다.",
+          "불특정 다수(공개 순위표): 누구나 각 순위의 이용 금액 또는 방문 일수를 볼 수 있습니다. 기본적으로 익명으로 표시하며 이름, 아바타, 이메일 등 회원을 직접 식별하는 정보는 표시하지 않습니다. 계정 설정에서 일부를 가린 이름(예: 「김*수」) 또는 직접 정한 닉네임과 회원의 아바타를 공개하도록 선택할 수 있으며, 공개하기 전에 공개되는 내용과 범위를 따로 안내하고 동의를 받습니다. 언제든지 익명으로 되돌릴 수 있으며 즉시 적용됩니다. 익명이더라도 매장 규모가 작거나 서로 아는 사이라면 순위와 수치로 회원임을 추측할 수 있습니다.",
           "법령, 법원 또는 관계 기관의 요청에 따른 공개.",
         ],
       },
