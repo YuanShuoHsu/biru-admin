@@ -509,6 +509,24 @@
     "open": "Open",
     "closed": "Closed"
   },
+  "taxRegistration": {
+    "label": "Tax registration",
+    "notSet": "Not set",
+    "success": "Tax registration updated",
+    "taxDeregisteredOn": {
+      "label": "Tax registration cancelled on"
+    },
+    "taxId": {
+      "label": "Business ID number"
+    },
+    "taxResumedOn": {
+      "label": "Business resumed on"
+    },
+    "taxSuspendedFrom": {
+      "label": "Business suspended from"
+    },
+    "update": "Edit tax registration"
+  },
   "teams": {
     "actions": {
       "addTeamMember": {

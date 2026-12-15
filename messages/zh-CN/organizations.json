@@ -509,6 +509,24 @@
     "open": "营业中",
     "closed": "已停业"
   },
+  "taxRegistration": {
+    "label": "税籍",
+    "notSet": "未设置",
+    "success": "已更新税籍",
+    "taxDeregisteredOn": {
+      "label": "注销税籍日"
+    },
+    "taxId": {
+      "label": "统一编号"
+    },
+    "taxResumedOn": {
+      "label": "复业日"
+    },
+    "taxSuspendedFrom": {
+      "label": "核备停业起日"
+    },
+    "update": "编辑税籍"
+  },
   "teams": {
     "actions": {
       "addTeamMember": {

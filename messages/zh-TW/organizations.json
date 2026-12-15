@@ -509,6 +509,24 @@
     "open": "營業中",
     "closed": "已停業"
   },
+  "taxRegistration": {
+    "label": "稅籍",
+    "notSet": "未設定",
+    "success": "已更新稅籍",
+    "taxDeregisteredOn": {
+      "label": "註銷稅籍日"
+    },
+    "taxId": {
+      "label": "統一編號"
+    },
+    "taxResumedOn": {
+      "label": "復業日"
+    },
+    "taxSuspendedFrom": {
+      "label": "核備停業起日"
+    },
+    "update": "編輯稅籍"
+  },
   "teams": {
     "actions": {
       "addTeamMember": {

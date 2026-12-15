@@ -509,6 +509,24 @@
     "open": "영업 중",
     "closed": "영업 종료"
   },
+  "taxRegistration": {
+    "label": "세적",
+    "notSet": "미설정",
+    "success": "세적을 업데이트했습니다",
+    "taxDeregisteredOn": {
+      "label": "세적 말소일"
+    },
+    "taxId": {
+      "label": "사업자 번호"
+    },
+    "taxResumedOn": {
+      "label": "영업 재개일"
+    },
+    "taxSuspendedFrom": {
+      "label": "휴업 신고 시작일"
+    },
+    "update": "세적 편집"
+  },
   "teams": {
     "actions": {
       "addTeamMember": {

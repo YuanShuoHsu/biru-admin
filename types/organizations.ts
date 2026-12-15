@@ -33,6 +33,7 @@ export type SpecialHoursProcessResponse =
   components["schemas"]["SpecialHoursProcessResponseDto"];
 export type SpecialHoursProcessStatus =
   components["schemas"]["SpecialHoursProcessStatus"];
+export type TaxRegistration = components["schemas"]["TaxRegistrationDto"];
 export type UpdateOrganizationReviewSettingsDto =
   components["schemas"]["UpdateOrganizationReviewSettingsDto"];
 export type UpdateOrganizationWifiDto =
