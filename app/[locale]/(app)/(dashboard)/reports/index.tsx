@@ -1020,23 +1020,23 @@ const ReportTable = ({
                   )}
                 </Typography>
               ))}
-              <Typography color="textSecondary" variant="body2">
-                {breakEven.costRateSource
-                  ? tReports(
-                      `breakEven.costRateSource.${breakEven.costRateSource}`,
-                      {
-                        since: format.dateTime(
-                          toStoreDate(breakEven.rateSince).toDate(),
-                          "date",
-                        ),
-                        until: format.dateTime(
-                          toStoreDate(breakEven.rateUntil).toDate(),
-                          "date",
-                        ),
-                      },
-                    )
-                  : tReports("breakEven.noCostRate")}
-              </Typography>
+              {breakEven.costRateSource && (
+                <Typography color="textSecondary" variant="body2">
+                  {tReports(
+                    `breakEven.costRateSource.${breakEven.costRateSource}`,
+                    {
+                      since: format.dateTime(
+                        toStoreDate(breakEven.rateSince).toDate(),
+                        "date",
+                      ),
+                      until: format.dateTime(
+                        toStoreDate(breakEven.rateUntil).toDate(),
+                        "date",
+                      ),
+                    },
+                  )}
+                </Typography>
+              )}
             </TotalsStack>
             <TotalsStack direction="row">
               <Typography variant="body2">
@@ -1063,16 +1063,27 @@ const ReportTable = ({
                 })}
               </Typography>
             )}
+            {breakEven.costRateSource === null && (
+              <Alert severity="warning">
+                {tReports("breakEven.noCostRate")}
+              </Alert>
+            )}
+            {breakEven.fixedCostTotal === 0 && (
+              <Alert severity="warning">
+                {tReports("breakEven.noFixedCosts")}
+              </Alert>
+            )}
             {breakEven.costRateSource === "menu" && (
               <Alert severity="info">
                 {tReports("breakEven.menuEstimate")}
               </Alert>
             )}
-            {breakEven.paymentFeeRate === null && (
-              <Typography color="textSecondary" variant="body2">
-                {tReports("breakEven.noPaymentFeeRate")}
-              </Typography>
-            )}
+            {breakEven.costRateSource !== null &&
+              breakEven.paymentFeeRate === null && (
+                <Typography color="textSecondary" variant="body2">
+                  {tReports("breakEven.noPaymentFeeRate")}
+                </Typography>
+              )}
             {breakEven.unknownFeeOrders > 0 && (
               <Typography color="textSecondary" variant="body2">
                 {tReports("breakEven.unknownFeeOrders", {
