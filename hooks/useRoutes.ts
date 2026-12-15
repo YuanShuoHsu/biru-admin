@@ -824,6 +824,11 @@ const routes: Route[] = [
             segment: "special-hours",
           },
           {
+            icon: AccountBalance,
+            label: "organizations.taxRegistration.label",
+            segment: "tax-registration",
+          },
+          {
             children: [{ icon: Group, segment: "[teamId]" }],
             icon: Groups,
             label: "organizations.teams.label",

@@ -3463,6 +3463,24 @@ export interface paths {
     patch: operations["SuppliersController_update"];
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/tax-registration": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 門市的統一編號與稅籍停業、復業、註銷日期 */
+    get: operations["TaxRegistrationController_get"];
+    /** 設定門市的統一編號與稅籍停業、復業、註銷日期 */
+    put: operations["TaxRegistrationController_update"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/dine-in-tables/pdf": {
     parameters: {
       query?: never;
@@ -13071,6 +13089,16 @@ export interface components {
       note?: string | null;
       /** @description 由這家供應的食材；一個食材只屬於一家供應商，選入原本屬於別家的食材會改綁到這家 */
       ingredientIds?: string[];
+    };
+    TaxRegistrationDto: {
+      /** @description 統一編號（8 位數字，須通過檢查碼） */
+      taxId: string | null;
+      /** Format: date */
+      taxSuspendedFrom: string | null;
+      /** Format: date */
+      taxResumedOn: string | null;
+      /** Format: date */
+      taxDeregisteredOn: string | null;
     };
     DineInTableTokenResponseDto: {
       /** @description 印在桌上 QR code 的簽章；不會過期，更換門市 QR secret 後失效 */
@@ -26934,6 +26962,66 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["SupplierResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  TaxRegistrationController_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TaxRegistrationDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  TaxRegistrationController_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["TaxRegistrationDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TaxRegistrationDto"];
         };
       };
       /** @description Internal server error */

@@ -509,6 +509,24 @@
     "open": "営業中",
     "closed": "営業終了"
   },
+  "taxRegistration": {
+    "label": "税籍",
+    "notSet": "未設定",
+    "success": "税籍を更新しました",
+    "taxDeregisteredOn": {
+      "label": "税籍抹消日"
+    },
+    "taxId": {
+      "label": "統一番号"
+    },
+    "taxResumedOn": {
+      "label": "営業再開日"
+    },
+    "taxSuspendedFrom": {
+      "label": "休業届出開始日"
+    },
+    "update": "税籍を編集"
+  },
   "teams": {
     "actions": {
       "addTeamMember": {

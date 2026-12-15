@@ -20,6 +20,7 @@ const ContentStack = styled(Stack)(({ theme }) => ({
 }));
 
 interface TabAccess {
+  canReadTaxRegistration: boolean;
   canUpdateOrganization: boolean;
 }
 
@@ -66,6 +67,10 @@ const PermittedRouteTabs = ({
     {
       path: `/organizations/${slug}/points`,
       permission: "canUpdateOrganization",
+    },
+    {
+      path: `/organizations/${slug}/tax-registration`,
+      permission: "canReadTaxRegistration",
     },
   ];
 
