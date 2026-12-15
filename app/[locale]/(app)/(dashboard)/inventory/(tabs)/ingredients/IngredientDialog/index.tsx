@@ -55,6 +55,7 @@ import type {
 } from "@/types/inventory";
 
 import { getErrorMessage } from "@/utils/errors";
+import { uploadImage } from "@/utils/images";
 import {
   formatUnitPriceOf,
   maxPackages,
@@ -342,7 +343,6 @@ const IngredientDialog = ({
     const body: CreateIngredientDto = {
       name: values.name,
       brand: values.brand || null,
-      ...(imageSrc !== (ingredient?.imageUrl || null) && { image: imageSrc }),
       ...(!values.recipeId && {
         eligibleQuantity: values.eligibleQuantity,
         eligibleQuantityUnitCode: values.unitCode,
@@ -375,8 +375,17 @@ const IngredientDialog = ({
       url: values.url || null,
     };
 
-    await submit(() =>
-      ingredient
+    await submit(async () => {
+      if (imageSrc !== (ingredient?.imageUrl || null)) {
+        body.image =
+          imageSrc &&
+          (await uploadImage(
+            `/api/organizations/${organizationSlug}/images/ingredient`,
+            imageSrc,
+          ));
+      }
+
+      return ingredient
         ? apiClient.PATCH("/api/ingredients/{ingredientId}", {
             params: { path: { ingredientId: ingredient.id } },
             body,
@@ -384,8 +393,8 @@ const IngredientDialog = ({
         : apiClient.POST("/api/organizations/{organizationSlug}/ingredients", {
             params: { path: { organizationSlug } },
             body,
-          }),
-    );
+          });
+    });
   };
 
   const submit = async (request: () => Promise<unknown>) => {
