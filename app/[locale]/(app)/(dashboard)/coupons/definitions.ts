@@ -6,8 +6,11 @@ import {
   couponIssueTriggerValues,
   couponScopeValues,
 } from "@/types/api";
+import type { Coupon } from "@/types/coupons";
 
-export const useCouponFormSchema = () => {
+export const useCouponFormSchema = (
+  saved?: Pick<Coupon, "discountType" | "discountValue">,
+) => {
   const tCoupons = useTranslations("coupons");
   const tValidation = useTranslations("validation");
 
@@ -75,13 +78,27 @@ export const useCouponFormSchema = () => {
     })
     .superRefine((data, ctx) => {
       if (
-        data.discountType === "percentage"
-          ? Number(data.discountValue) > 100
-          : !Number.isInteger(Number(data.discountValue))
+        data.discountType === "percentage" &&
+        Number(data.discountValue) > 100
       ) {
         ctx.addIssue({
           code: "custom",
           message: tCoupons("discountValue.invalid"),
+          path: ["discountValue"],
+        });
+      }
+
+      if (
+        data.discountType === "fixed" &&
+        !Number.isInteger(Number(data.discountValue)) &&
+        !(
+          saved?.discountType === "fixed" &&
+          Number(saved.discountValue) === Number(data.discountValue)
+        )
+      ) {
+        ctx.addIssue({
+          code: "custom",
+          message: tValidation("number.integer"),
           path: ["discountValue"],
         });
       }

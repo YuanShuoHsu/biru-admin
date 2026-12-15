@@ -102,7 +102,7 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
   const tCommon = useTranslations("common");
   const tCoupons = useTranslations("coupons");
 
-  const couponFormSchema = useCouponFormSchema();
+  const couponFormSchema = useCouponFormSchema(coupon ?? undefined);
   const {
     control,
     formState: { errors, isSubmitted },
@@ -562,7 +562,7 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
           <NumericFormat
             allowNegative={false}
             customInput={TextField}
-            decimalScale={discountType === "percentage" ? 2 : 0}
+            decimalScale={2}
             error={!!errors.discountValue}
             fullWidth
             helperText={errors.discountValue?.message}
