@@ -7455,6 +7455,57 @@ export interface paths {
     patch: operations["AdminStorePhotosController_update"];
     trace?: never;
   };
+  "/api/tablet-pairings": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 平板取得綁定代碼，10 分鐘內有效 */
+    post: operations["TabletPairingsController_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/tablet-pairings/{pairingId}/poll": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 平板輪詢綁定結果：門市擁有者核准後以 cookie 發出裝置憑證 */
+    post: operations["TabletPairingsController_poll"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/tablets": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 以平板上的綁定代碼核准平板 */
+    post: operations["TabletsController_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -8911,6 +8962,7 @@ export interface components {
       | "equipmentMaintenanceLog"
       | "purchaseOrder"
       | "kitchenStation"
+      | "tablet"
       | "employee"
       | "attendanceSetting"
       | "leaveCase"
@@ -17970,6 +18022,55 @@ export interface components {
       isActive?: boolean;
       /** @description 未帶時排在最後 */
       sortOrder?: number;
+    };
+    TabletPairingResponseDto: {
+      id: string;
+      /** @description 在平板上顯示，由門市擁有者在後台輸入 */
+      code: string;
+      /** @description 只交給這台平板，輪詢時帶上 */
+      pollSecret: string;
+      /** Format: date-time */
+      expiresAt: string;
+      /** @description 輪詢間隔秒數 */
+      interval: number;
+      /** @description 後台綁定網址的 QR code（SVG） */
+      qrSvg: string;
+    };
+    PollTabletPairingDto: {
+      pollSecret: string;
+    };
+    /** @enum {string} */
+    TabletPairingStatus: "pending" | "approved";
+    /** @enum {string} */
+    TabletPurpose: "order" | "waitlist";
+    TabletPairingPollResponseDto: {
+      status: components["schemas"]["TabletPairingStatus"];
+      organizationSlug?: string;
+      purpose?: components["schemas"]["TabletPurpose"];
+      name?: string;
+    };
+    CreateTabletDto: {
+      /**
+       * @description 平板上顯示的綁定代碼
+       * @example ABCD2345
+       */
+      code: string;
+      /** @example 櫃台點餐平板 */
+      name: string;
+      purpose: components["schemas"]["TabletPurpose"];
+    };
+    TabletResponseDto: {
+      id: string;
+      name: string;
+      purpose: components["schemas"]["TabletPurpose"];
+      /** Format: date-time */
+      lastSeenAt: string | null;
+      /** Format: date-time */
+      revokedAt: string | null;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      updatedAt: string;
     };
   };
   responses: never;
@@ -35818,6 +35919,96 @@ export interface operations {
       };
     };
   };
+  TabletPairingsController_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TabletPairingResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  TabletPairingsController_poll: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        pairingId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PollTabletPairingDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TabletPairingPollResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  TabletsController_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateTabletDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TabletResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
 }
 type FlattenedDeepRequired<T> = {
   [K in keyof T]-?: FlattenedDeepRequired<
@@ -36501,6 +36692,7 @@ export const auditResourceValues: ReadonlyArray<
   "equipmentMaintenanceLog",
   "purchaseOrder",
   "kitchenStation",
+  "tablet",
   "employee",
   "attendanceSetting",
   "leaveCase",
@@ -38477,3 +38669,9 @@ export const storePhotoFilterFieldValues: ReadonlyArray<
 export const storePhotoSortFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["StorePhotoSortField"]
 > = ["alt", "isActive", "createdAt", "updatedAt"];
+export const tabletPairingStatusValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["TabletPairingStatus"]
+> = ["pending", "approved"];
+export const tabletPurposeValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["TabletPurpose"]
+> = ["order", "waitlist"];

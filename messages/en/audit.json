@@ -285,6 +285,7 @@
     "shiftType": "Shift type",
     "storePhoto": "Store photo",
     "supplier": "Supplier",
+    "tablet": "Tablet",
     "taxIdentity": "Withholding identity",
     "team": "Team",
     "user": "User account",
@@ -296,6 +297,10 @@
   "sortDirection": {
     "asc": "Ascending",
     "desc": "Descending"
+  },
+  "tabletPurpose": {
+    "order": "Ordering",
+    "waitlist": "Waitlist"
   },
   "target": "Target",
   "title": "Change history",

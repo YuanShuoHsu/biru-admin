@@ -285,6 +285,7 @@
     "shiftType": "シフト区分",
     "storePhoto": "店舗写真",
     "supplier": "仕入先",
+    "tablet": "タブレット",
     "taxIdentity": "源泉徴収申告情報",
     "team": "チーム",
     "user": "ユーザーアカウント",
@@ -296,6 +297,10 @@
   "sortDirection": {
     "asc": "昇順",
     "desc": "降順"
+  },
+  "tabletPurpose": {
+    "order": "注文",
+    "waitlist": "順番待ち"
   },
   "target": "対象",
   "title": "変更履歴",
