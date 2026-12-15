@@ -1078,11 +1078,12 @@ const ReportTable = ({
                 {tReports("breakEven.menuEstimate")}
               </Alert>
             )}
-            {breakEven.paymentFeeRate === null && (
-              <Typography color="textSecondary" variant="body2">
-                {tReports("breakEven.noPaymentFeeRate")}
-              </Typography>
-            )}
+            {breakEven.costRateSource !== null &&
+              breakEven.paymentFeeRate === null && (
+                <Typography color="textSecondary" variant="body2">
+                  {tReports("breakEven.noPaymentFeeRate")}
+                </Typography>
+              )}
             {breakEven.unknownFeeOrders > 0 && (
               <Typography color="textSecondary" variant="body2">
                 {tReports("breakEven.unknownFeeOrders", {
