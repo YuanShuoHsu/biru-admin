@@ -23,6 +23,9 @@ import { Chip, Divider, TextField } from "@mui/material";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
+import { getErrorMessage } from "@/utils/errors";
+import { uploadImage } from "@/utils/images";
+
 import {
   type UpdateLocationForm,
   useUpdateLocationFormSchema,
@@ -90,9 +93,22 @@ const CreateOrganizationDialog = ({
       streetAddress,
     }: UpdateLocationForm,
   ) => {
+    setDialog({ confirmLoading: true });
+
+    let uploadedLogo: string | null;
+    try {
+      uploadedLogo =
+        logo && (await uploadImage("/api/images/organization", logo));
+    } catch (error) {
+      enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+
+      setDialog({ confirmLoading: false });
+      return;
+    }
+
     await authClient.organization.create(
       {
-        logo,
+        logo: uploadedLogo,
         name,
         slug,
         addressCountry,
