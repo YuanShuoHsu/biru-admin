@@ -412,6 +412,47 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/attendance/me/availability": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 我的可上班時段 */
+    get: operations["AttendanceAvailabilityController_myAvailability"];
+    /**
+     * 設定我的可上班時段
+     * @description 整組取代每週時段與今天起的單日例外
+     */
+    put: operations["AttendanceAvailabilityController_saveMyAvailability"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/attendance/availability": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * 員工的可上班時段
+     * @description 未指定員工時列出未離職的員工
+     */
+    get: operations["AttendanceAvailabilityController_availability"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/attendance/me/requests": {
     parameters: {
       query?: never;
@@ -7540,6 +7581,7 @@ export interface components {
       | "attendanceLeaveCaseExportTooLarge"
       | "attendanceParentalReturnExportTooLarge"
       | "attendanceShiftExportTooLarge"
+      | "availabilityDateOutOfRange"
       | "belowMinimumWorkingAge"
       | "belowStatutoryPaidPercent"
       | "calendarLeaveInterval"
@@ -7615,6 +7657,7 @@ export interface components {
       | "outsideShiftWindow"
       | "occupationalIndustryInvalid"
       | "overlappingAttendance"
+      | "overlappingAvailability"
       | "overlappingLeave"
       | "overlappingOvertimeExtensions"
       | "overlappingShift"
@@ -8270,6 +8313,54 @@ export interface components {
       id: string;
       /** Format: date-time */
       occurredAt: string;
+    };
+    AttendanceWeeklyAvailabilityDto: {
+      /** @description 0 為週日 */
+      weekday: number;
+      /**
+       * @description 店家時區的 HH:mm
+       * @example 09:00
+       */
+      startTime: string;
+      /**
+       * @description 店家時區的 HH:mm，須晚於開始時間（不跨日，24:00 為當天結束）
+       * @example 17:00
+       */
+      endTime: string;
+    };
+    AttendanceAvailabilityExceptionResponseDto: {
+      date: string;
+      startTime: string | null;
+      endTime: string | null;
+    };
+    AttendanceAvailabilityResponseDto: {
+      weekly: components["schemas"]["AttendanceWeeklyAvailabilityDto"][];
+      /** @description 今天起的單日例外 */
+      exceptions: components["schemas"]["AttendanceAvailabilityExceptionResponseDto"][];
+    };
+    AttendanceAvailabilityExceptionDto: {
+      /** @description YYYY-MM-DD，今天起一年內 */
+      date: string;
+      /**
+       * @description 與 endTime 同時省略或為 null 表示整天不可上班
+       * @example 09:00
+       */
+      startTime?: string | null;
+      /** @example 17:00 */
+      endTime?: string | null;
+    };
+    SaveAttendanceAvailabilityDto: {
+      weekly: components["schemas"]["AttendanceWeeklyAvailabilityDto"][];
+      /** @description 取代今天起的單日例外，今天以前的保留 */
+      exceptions: components["schemas"]["AttendanceAvailabilityExceptionDto"][];
+    };
+    AttendanceEmployeeAvailabilityResponseDto: {
+      weekly: components["schemas"]["AttendanceWeeklyAvailabilityDto"][];
+      /** @description 今天起的單日例外 */
+      exceptions: components["schemas"]["AttendanceAvailabilityExceptionResponseDto"][];
+      employeeId: string;
+      employeeName: string;
+      employeeEmail: string;
     };
     /** @enum {string} */
     AttendanceRequestFilterField:
@@ -8990,6 +9081,7 @@ export interface components {
       | "holidaySubstitute"
       | "attendanceRequest"
       | "shift"
+      | "attendanceAvailability"
       | "shiftType"
       | "parentalChild"
       | "parentalReturn"
@@ -19122,6 +19214,96 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["AttendancePunchResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AttendanceAvailabilityController_myAvailability: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AttendanceAvailabilityResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AttendanceAvailabilityController_saveMyAvailability: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SaveAttendanceAvailabilityDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AttendanceAvailabilityResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AttendanceAvailabilityController_availability: {
+    parameters: {
+      query?: {
+        employeeId?: string;
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AttendanceEmployeeAvailabilityResponseDto"][];
         };
       };
       /** @description Internal server error */
@@ -36252,6 +36434,7 @@ export const attendanceErrorCodeValues: ReadonlyArray<
   "attendanceLeaveCaseExportTooLarge",
   "attendanceParentalReturnExportTooLarge",
   "attendanceShiftExportTooLarge",
+  "availabilityDateOutOfRange",
   "belowMinimumWorkingAge",
   "belowStatutoryPaidPercent",
   "calendarLeaveInterval",
@@ -36327,6 +36510,7 @@ export const attendanceErrorCodeValues: ReadonlyArray<
   "outsideShiftWindow",
   "occupationalIndustryInvalid",
   "overlappingAttendance",
+  "overlappingAvailability",
   "overlappingLeave",
   "overlappingOvertimeExtensions",
   "overlappingShift",
@@ -36805,6 +36989,7 @@ export const auditResourceValues: ReadonlyArray<
   "holidaySubstitute",
   "attendanceRequest",
   "shift",
+  "attendanceAvailability",
   "shiftType",
   "parentalChild",
   "parentalReturn",

@@ -234,6 +234,7 @@
     "unitPrice": "単価"
   },
   "resource": {
+    "attendanceAvailability": "勤務可能時間",
     "attendanceRequest": "勤怠申請",
     "attendanceSetting": "勤怠設定",
     "banner": "バナー",

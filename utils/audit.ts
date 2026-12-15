@@ -134,6 +134,7 @@ export const getAuditLogHref = (
     case "equipment":
     case "equipmentMaintenanceTask":
     case "equipmentMaintenanceLog":
+    case "attendanceAvailability":
     case "attendanceSetting":
     case "leaveDeferral":
     case "parentalChild":

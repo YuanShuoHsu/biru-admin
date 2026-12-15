@@ -61,6 +61,11 @@ export const useAuditLogObjectLabels = () => {
       eligibleQuantity: {
         maxValue: tMenus("items.offers.eligibleQuantity.maxValue.label"),
       },
+      exceptions: {
+        date: tAttendance("availability.date"),
+        endTime: tAttendance("endsAt"),
+        startTime: tAttendance("startsAt"),
+      },
       groups: Object.fromEntries(
         WAITLIST_GROUP_KEYS.map((key) => [
           key,
@@ -89,6 +94,11 @@ export const useAuditLogObjectLabels = () => {
         validThrough: tMenus(
           "items.offers.priceSpecification.validThrough.label",
         ),
+      },
+      weekly: {
+        endTime: tAttendance("endsAt"),
+        startTime: tAttendance("startsAt"),
+        weekday: tAttendance("weekday"),
       },
       weeklyMinutesHistory: {
         from: tAudit("field.effectiveDate"),

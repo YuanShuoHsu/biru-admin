@@ -347,6 +347,8 @@ const ATTENDANCE_FIELD_LABEL_KEYS = {
   pregnancyPeriods: "pregnancyPeriods.label",
   nursingPeriods: "nursingPeriods.label",
   indigenousHolidays: "indigenousHolidays.label",
+  "attendanceAvailability.weekly": "availability.weekly",
+  "attendanceAvailability.exceptions": "availability.exceptions",
   allowedIps: "allowedIps.label",
   latitude: "latitude.label",
   longitude: "longitude.label",
@@ -444,7 +446,11 @@ const DATE_FIELDS = new Set([
 
 const MINUTE_FIELDS = new Set(["grantedMinutes", "minutes", "weeklyMinutes"]);
 
-const WEEKDAY_FIELDS = new Set(["regularLeaveWeekday", "restDayWeekday"]);
+const WEEKDAY_FIELDS = new Set([
+  "regularLeaveWeekday",
+  "restDayWeekday",
+  "weekday",
+]);
 
 const NUMERIC_FIELDS = new Set([
   "amount",

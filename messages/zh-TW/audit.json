@@ -234,6 +234,7 @@
     "unitPrice": "單價"
   },
   "resource": {
+    "attendanceAvailability": "可上班時段",
     "attendanceRequest": "出勤申請",
     "attendanceSetting": "出勤設定",
     "banner": "輪播圖",
