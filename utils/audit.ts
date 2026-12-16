@@ -24,8 +24,13 @@ export const getAuditLogsPath = (organizationSlug?: string) =>
 
 export const ADMIN_SCOPE_AUDIT_RESOURCES: AuditResource[] = [
   "banner",
+  "catalogSection",
   "storePhoto",
   "userCoupon",
+];
+
+export const PLATFORM_ADMIN_AUDIT_RESOURCES: AuditResource[] = [
+  "catalogSection",
 ];
 
 const ATTENDANCE_AUDIT_LOG_PATHS = {
