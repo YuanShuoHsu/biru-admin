@@ -96,6 +96,8 @@ export const getAuditLogHref = (
       return rootId ? `/coupons/${rootId}/audit-logs` : null;
     case "banner":
       return `/banners/${resourceId}/audit-logs`;
+    case "catalogSection":
+      return `/catalog/sections/${resourceId}/audit-logs`;
     case "waitlistTicket":
       return `/waitlist/list/${resourceId}/audit-logs`;
     case "orderReview":
@@ -116,7 +118,6 @@ export const getAuditLogHref = (
         ? null
         : `${ATTENDANCE_AUDIT_LOG_PATHS[resource]}/${resourceId}/audit-logs`;
     case "cashDevice":
-    case "catalogSection":
     case "catalogItem":
     case "catalogModifierGroup":
     case "catalogModifier":
