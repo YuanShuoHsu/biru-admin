@@ -61,6 +61,7 @@
   "status": {
     "active": "有効",
     "inactive": "無効",
+    "inactiveHint": "釣銭補充や紙幣回収を記録するには、この現金端末を有効にしてください",
     "label": "ステータス"
   },
   "updatedAt": "更新日時",
