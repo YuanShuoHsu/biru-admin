@@ -852,7 +852,9 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
             ? tCoupons("pointsCost.exclusiveHint")
             : hasPerUserLimit
               ? tCoupons("isPublic.exclusiveHint")
-              : tCoupons("isPublic.helperText")}
+              : issueTrigger === "none"
+                ? tCoupons("isPublic.helperText")
+                : tCoupons("isPublic.autoIssuedHelperText")}
         </FormHelperText>
       </FormControl>
     </FormBox>
