@@ -10,6 +10,8 @@ export type Team = typeof authClient.$Infer.Team;
 
 export type CreateSpecialHoursDto =
   components["schemas"]["CreateSpecialHoursDto"];
+export type EcpayMerchantKind = components["schemas"]["EcpayMerchantKind"];
+export type EcpayMerchants = components["schemas"]["EcpayMerchantsResponseDto"];
 export type InvoicePrinterSetting =
   components["schemas"]["InvoicePrinterSettingDto"];
 export type InvoicePrinterStatus =
@@ -34,6 +36,8 @@ export type SpecialHoursProcessResponse =
 export type SpecialHoursProcessStatus =
   components["schemas"]["SpecialHoursProcessStatus"];
 export type TaxRegistration = components["schemas"]["TaxRegistrationDto"];
+export type UpdateEcpayMerchantDto =
+  components["schemas"]["UpdateEcpayMerchantDto"];
 export type UpdateOrganizationReviewSettingsDto =
   components["schemas"]["UpdateOrganizationReviewSettingsDto"];
 export type UpdateOrganizationWifiDto =

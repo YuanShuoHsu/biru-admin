@@ -20,6 +20,7 @@ const ContentStack = styled(Stack)(({ theme }) => ({
 }));
 
 interface TabAccess {
+  canManageEcpayMerchants: boolean;
   canReadTaxRegistration: boolean;
   canUpdateOrganization: boolean;
 }
@@ -71,6 +72,10 @@ const PermittedRouteTabs = ({
     {
       path: `/organizations/${slug}/tax-registration`,
       permission: "canReadTaxRegistration",
+    },
+    {
+      path: `/organizations/${slug}/ecpay-merchants`,
+      permission: "canManageEcpayMerchants",
     },
   ];
 
