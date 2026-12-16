@@ -61,7 +61,7 @@
   "status": {
     "active": "Active",
     "inactive": "Inactive",
-    "inactiveHint": "Set this cash device to active to record a refill or collection",
+    "inactiveHint": "This cash device is inactive. Set it to active to record a refill or collection",
     "label": "Status"
   },
   "updatedAt": "Updated At",
