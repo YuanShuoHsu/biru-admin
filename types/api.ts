@@ -10155,6 +10155,8 @@ export interface components {
       | "model"
       | "status"
       | "lastSeenAt"
+      | "lastRefilledAt"
+      | "lastCollectedAt"
       | "createdAt"
       | "updatedAt";
     /** @enum {string} */
@@ -10164,6 +10166,8 @@ export interface components {
       | "model"
       | "status"
       | "lastSeenAt"
+      | "lastRefilledAt"
+      | "lastCollectedAt"
       | "createdAt"
       | "updatedAt";
     /** @enum {string} */
@@ -10182,8 +10186,28 @@ export interface components {
       /** Format: date-time */
       updatedAt: string;
     };
+    CashDeviceListItemDto: {
+      id: string;
+      organizationId: string;
+      name: string;
+      vendor?: string | null;
+      model?: string | null;
+      status: components["schemas"]["CashDeviceStatus"];
+      /** Format: date-time */
+      lastSeenAt?: string | null;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      updatedAt: string;
+      /** @description 沒有任何紀錄才能刪除 */
+      deletable: boolean;
+      /** Format: date-time */
+      lastRefilledAt?: string | null;
+      /** Format: date-time */
+      lastCollectedAt?: string | null;
+    };
     CashDeviceListResponseDto: {
-      data: components["schemas"]["CashDeviceResponseDto"][];
+      data: components["schemas"]["CashDeviceListItemDto"][];
       total: number;
     };
     CreateCashDeviceDto: {
@@ -38267,6 +38291,8 @@ export const cashDeviceFilterFieldValues: ReadonlyArray<
   "model",
   "status",
   "lastSeenAt",
+  "lastRefilledAt",
+  "lastCollectedAt",
   "createdAt",
   "updatedAt",
 ];
@@ -38278,6 +38304,8 @@ export const cashDeviceSortFieldValues: ReadonlyArray<
   "model",
   "status",
   "lastSeenAt",
+  "lastRefilledAt",
+  "lastCollectedAt",
   "createdAt",
   "updatedAt",
 ];

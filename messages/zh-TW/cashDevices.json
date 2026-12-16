@@ -49,6 +49,8 @@
     }
   },
   "label": "現金機台",
+  "lastCollectedAt": "最後收鈔時間",
+  "lastRefilledAt": "最後補幣時間",
   "lastSeenAt": "最後連線時間",
   "model": {
     "label": "型號",

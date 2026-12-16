@@ -19,8 +19,8 @@ import {
   filterOperatorValues,
 } from "@/types/api";
 import type {
-  CashDevice,
   CashDeviceFilterField,
+  CashDeviceListItem,
   CashDeviceSortField,
 } from "@/types/cashDevices";
 import type { FilterOperator, SortDirection } from "@/types/dataGrid";
@@ -66,7 +66,7 @@ interface CashDevicesContentProps {
   canDelete: boolean;
   canUpdate: boolean;
   cashDevices: Promise<
-    FetchResult<{ cashDevices: CashDevice[]; total: number }>
+    FetchResult<{ cashDevices: CashDeviceListItem[]; total: number }>
   >;
   filterField?: CashDeviceFilterField;
   filterOperator?: FilterOperator;

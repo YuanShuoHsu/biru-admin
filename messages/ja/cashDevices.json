@@ -49,6 +49,8 @@
     }
   },
   "label": "現金端末",
+  "lastCollectedAt": "最終紙幣回収日時",
+  "lastRefilledAt": "最終釣銭補充日時",
   "lastSeenAt": "最終接続日時",
   "model": {
     "label": "型番",
