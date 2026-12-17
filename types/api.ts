@@ -10225,9 +10225,23 @@ export interface components {
       status?: components["schemas"]["CashDeviceStatus"];
     };
     /** @enum {string} */
-    CashDeviceEventFilterField: "type" | "occurredAt";
+    CashDeviceEventFilterField:
+      | "type"
+      | "amount"
+      | "reportedAmount"
+      | "depositedAmount"
+      | "difference"
+      | "createdByEmail"
+      | "occurredAt";
     /** @enum {string} */
-    CashDeviceEventSortField: "type" | "occurredAt";
+    CashDeviceEventSortField:
+      | "type"
+      | "amount"
+      | "reportedAmount"
+      | "depositedAmount"
+      | "difference"
+      | "createdByEmail"
+      | "occurredAt";
     /** @enum {string} */
     CashDeviceEventType:
       | "payment"
@@ -38314,10 +38328,26 @@ export const cashDeviceStatusValues: ReadonlyArray<
 > = ["active", "inactive"];
 export const cashDeviceEventFilterFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["CashDeviceEventFilterField"]
-> = ["type", "occurredAt"];
+> = [
+  "type",
+  "amount",
+  "reportedAmount",
+  "depositedAmount",
+  "difference",
+  "createdByEmail",
+  "occurredAt",
+];
 export const cashDeviceEventSortFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["CashDeviceEventSortField"]
-> = ["type", "occurredAt"];
+> = [
+  "type",
+  "amount",
+  "reportedAmount",
+  "depositedAmount",
+  "difference",
+  "createdByEmail",
+  "occurredAt",
+];
 export const cashDeviceEventTypeValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["CashDeviceEventType"]
 > = [
