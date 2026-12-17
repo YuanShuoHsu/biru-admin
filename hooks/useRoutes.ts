@@ -789,6 +789,11 @@ const routes: Route[] = [
       {
         children: [
           {
+            icon: Payments,
+            label: "organizations.ecpayMerchants.label",
+            segment: "ecpay-merchants",
+          },
+          {
             icon: TableBar,
             label: "organizations.inStore.label",
             segment: "in-store",

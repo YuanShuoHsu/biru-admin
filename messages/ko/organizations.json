@@ -80,6 +80,36 @@
     }
   },
   "createdAt": "생성일",
+  "ecpayMerchants": {
+    "hash": {
+      "description": "HashKey와 HashIV는 쓰기 전용이며 저장 후에는 표시되지 않습니다. 상점을 업데이트할 때 다시 입력하세요.",
+      "invalid": "16자의 영문 또는 숫자여야 합니다"
+    },
+    "invoice": {
+      "label": "전자 영수증",
+      "remove": {
+        "confirm": "이 매장의 영수증 상점을 삭제할까요? 사업자 번호와 세적 날짜는 유지됩니다.",
+        "success": "영수증 상점을 삭제했습니다",
+        "title": "영수증 상점 삭제"
+      },
+      "success": "영수증 상점을 업데이트했습니다",
+      "update": "영수증 상점 설정"
+    },
+    "label": "ECPay 상점",
+    "merchantId": "상점 ID",
+    "merchantIdInvalid": "상점 ID는 1~10자의 영문 또는 숫자입니다",
+    "notSet": "미설정",
+    "payment": {
+      "label": "결제",
+      "remove": {
+        "confirm": "이 매장의 결제 상점을 삭제할까요?",
+        "success": "결제 상점을 삭제했습니다",
+        "title": "결제 상점 삭제"
+      },
+      "success": "결제 상점을 업데이트했습니다",
+      "update": "결제 상점 설정"
+    }
+  },
   "inStore": {
     "counter": {
       "label": "카운터 주문 QR 코드"

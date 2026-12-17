@@ -80,6 +80,36 @@
     }
   },
   "createdAt": "作成日",
+  "ecpayMerchants": {
+    "hash": {
+      "description": "HashKey と HashIV は書き込み専用で、保存後は表示されません。加盟店を更新するときは再入力してください。",
+      "invalid": "16 文字の英数字で入力してください"
+    },
+    "invoice": {
+      "label": "電子インボイス",
+      "remove": {
+        "confirm": "この店舗のインボイス加盟店を削除しますか？統一番号と税籍の日付は保持されます。",
+        "success": "インボイス加盟店を削除しました",
+        "title": "インボイス加盟店を削除"
+      },
+      "success": "インボイス加盟店を更新しました",
+      "update": "インボイス加盟店を設定"
+    },
+    "label": "ECPay 加盟店",
+    "merchantId": "加盟店 ID",
+    "merchantIdInvalid": "加盟店 ID は 1～10 文字の英数字です",
+    "notSet": "未設定",
+    "payment": {
+      "label": "決済",
+      "remove": {
+        "confirm": "この店舗の決済加盟店を削除しますか？",
+        "success": "決済加盟店を削除しました",
+        "title": "決済加盟店を削除"
+      },
+      "success": "決済加盟店を更新しました",
+      "update": "決済加盟店を設定"
+    }
+  },
   "inStore": {
     "counter": {
       "label": "カウンター注文 QR コード"

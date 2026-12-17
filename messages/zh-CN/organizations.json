@@ -80,6 +80,36 @@
     }
   },
   "createdAt": "创建时间",
+  "ecpayMerchants": {
+    "hash": {
+      "description": "HashKey 与 HashIV 只能写入，保存后不会再显示；更新特店时需重新输入。",
+      "invalid": "须为 16 个英文字母或数字"
+    },
+    "invoice": {
+      "label": "电子发票",
+      "remove": {
+        "confirm": "确定要移除这家门店的发票特店吗？统一编号与税籍日期会保留。",
+        "success": "已移除发票特店",
+        "title": "移除发票特店"
+      },
+      "success": "已更新发票特店",
+      "update": "设置发票特店"
+    },
+    "label": "绿界特店",
+    "merchantId": "特店编号",
+    "merchantIdInvalid": "特店编号为 1–10 个英文字母或数字",
+    "notSet": "未设置",
+    "payment": {
+      "label": "支付",
+      "remove": {
+        "confirm": "确定要移除这家门店的支付特店吗？",
+        "success": "已移除支付特店",
+        "title": "移除支付特店"
+      },
+      "success": "已更新支付特店",
+      "update": "设置支付特店"
+    }
+  },
   "inStore": {
     "counter": {
       "label": "柜台点餐二维码"

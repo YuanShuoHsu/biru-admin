@@ -41,6 +41,7 @@ const getTabAccess = async (params: OrganizationsSlugLayoutProps["params"]) => {
   const isPlatformAdmin = session?.user?.role === "admin";
 
   return {
+    canManageEcpayMerchants: isPlatformAdmin,
     canReadTaxRegistration:
       isPlatformAdmin ||
       hasRolePermission(currentUserRole, { taxRegistration: ["read"] }),
