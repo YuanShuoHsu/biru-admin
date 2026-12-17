@@ -6,6 +6,7 @@ import AuthNoAccess from ".";
 import { redirect } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 
+import { toLocalPath } from "@/utils/href";
 import { getSession } from "@/utils/session";
 
 interface AuthNoAccessPageProps {
@@ -31,10 +32,7 @@ const AuthNoAccessPage = async ({
     searchParams,
   ]);
 
-  const safeRedirectTo =
-    typeof redirectTo === "string" && redirectTo.startsWith("/")
-      ? redirectTo
-      : undefined;
+  const safeRedirectTo = toLocalPath(redirectTo);
 
   const session = await getSession();
 

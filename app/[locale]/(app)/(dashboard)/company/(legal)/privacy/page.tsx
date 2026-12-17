@@ -5,6 +5,7 @@ import CompanyLegalPrivacy from ".";
 
 import BackButton from "@/components/BackButton";
 
+import { toLocalPath } from "@/utils/href";
 import { buildMetadata } from "@/utils/metadata";
 
 interface CompanyLegalPrivacyPageProps {
@@ -34,12 +35,8 @@ const CompanyLegalPrivacyPage = async ({
     searchParams,
   ]);
 
-  const safeBack =
-    typeof back === "string" && back.startsWith("/") ? back : "/";
-  const safeRedirectTo =
-    typeof redirectTo === "string" && redirectTo.startsWith("/")
-      ? redirectTo
-      : undefined;
+  const safeBack = toLocalPath(back) ?? "/";
+  const safeRedirectTo = toLocalPath(redirectTo);
 
   return (
     <>

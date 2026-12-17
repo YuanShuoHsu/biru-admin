@@ -8,6 +8,8 @@ import { REMEMBER_ME } from "@/constants/sign-in";
 
 import type { Locale } from "@/i18n/routing";
 
+import { toLocalPath } from "@/utils/href";
+
 interface AuthSignInPageProps {
   params: Promise<{ locale: Locale }>;
   searchParams: Promise<{ redirectTo?: string }>;
@@ -25,10 +27,7 @@ export const generateMetadata = async ({
 const AuthSignInPage = async ({ searchParams }: AuthSignInPageProps) => {
   const { redirectTo } = await searchParams;
 
-  const safeRedirectTo =
-    typeof redirectTo === "string" && redirectTo.startsWith("/")
-      ? redirectTo
-      : undefined;
+  const safeRedirectTo = toLocalPath(redirectTo);
 
   const cookieStore = await cookies();
   const rememberMe = cookieStore.get(REMEMBER_ME)?.value === "true";

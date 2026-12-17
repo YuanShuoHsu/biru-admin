@@ -5,6 +5,8 @@ import AuthForgotPassword from ".";
 
 import type { Locale } from "@/i18n/routing";
 
+import { toLocalPath } from "@/utils/href";
+
 interface AuthForgotPasswordPageProps {
   params: Promise<{ locale: Locale }>;
   searchParams: Promise<{ redirectTo?: string }>;
@@ -24,10 +26,7 @@ const AuthForgotPasswordPage = async ({
 }: AuthForgotPasswordPageProps) => {
   const { redirectTo } = await searchParams;
 
-  const safeRedirectTo =
-    typeof redirectTo === "string" && redirectTo.startsWith("/")
-      ? redirectTo
-      : undefined;
+  const safeRedirectTo = toLocalPath(redirectTo);
 
   return <AuthForgotPassword redirectTo={safeRedirectTo} />;
 };

@@ -19,6 +19,8 @@ import { routing } from "./i18n/routing";
 
 import { authClient } from "./lib/auth-client";
 
+import { toLocalPath } from "./utils/href";
+
 const handleI18nRouting = createMiddleware(routing);
 
 const fetchWithCookies = (url: string, request: NextRequest) =>
@@ -114,9 +116,7 @@ export const proxy = async (request: NextRequest) => {
 
   if (session && isNoAccessPage && canAccessAdmin) {
     const redirectTo = request.nextUrl.searchParams.get(query.redirectTo);
-    const route = redirectTo?.startsWith("/")
-      ? redirectTo
-      : DEFAULT_AUTHENTICATED_ROUTE;
+    const route = toLocalPath(redirectTo) ?? DEFAULT_AUTHENTICATED_ROUTE;
 
     return NextResponse.redirect(new URL(`/${locale}${route}`, request.url));
   }
