@@ -13,12 +13,16 @@ export const getHref = (
 
 const LOCAL_ORIGIN = "http://localhost";
 
-// https://cheatsheetseries.owasp.org/cheatsheets/Unvalidated_Redirects_and_Forwards_Cheat_Sheet.html
+// https://developer.mozilla.org/en-US/docs/Web/API/URL/URL
 export const toLocalPath = (value: unknown) => {
   if (typeof value !== "string" || !value.startsWith("/")) return undefined;
 
-  const url = new URL(value, LOCAL_ORIGIN);
-  if (url.origin !== LOCAL_ORIGIN) return undefined;
+  try {
+    const url = new URL(value, LOCAL_ORIGIN);
+    if (url.origin !== LOCAL_ORIGIN) return undefined;
 
-  return `${url.pathname}${url.search}${url.hash}`;
+    return `${url.pathname}${url.search}${url.hash}`;
+  } catch {
+    return undefined;
+  }
 };
