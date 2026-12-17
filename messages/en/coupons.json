@@ -75,7 +75,8 @@
   "isPublic": {
     "exclusiveHint": "A per-user limit is set, so this coupon is members-only and cannot be public",
     "helperText": "Automatically shown at checkout; non-public codes can still be entered",
-    "label": "Public"
+    "label": "Public",
+    "walletOnlyHelperText": "Automatically shown at checkout; a non-public claimable or auto-issued coupon can only be used from My coupons, while a public one can be entered by anyone"
   },
   "issueMinSpend": {
     "label": "Spend threshold",
