@@ -6,6 +6,7 @@ import { authClient } from "@/lib/auth-client";
 
 import type { Menu } from "@/types/menus";
 
+import { clientIpHeaders } from "@/utils/clientIp";
 import { toFetchError } from "@/utils/errors";
 import { fetcher, redirectIfTwoFactorRequired } from "@/utils/fetcher";
 import {
@@ -17,7 +18,12 @@ export const getSession = cache(async () => {
   const cookieStore = await cookies();
 
   const { data, error } = await authClient.getSession({
-    fetchOptions: { headers: { cookie: cookieStore.toString() } },
+    fetchOptions: {
+      headers: {
+        cookie: cookieStore.toString(),
+        ...(await clientIpHeaders()),
+      },
+    },
   });
   if (error) throw toFetchError(error);
 
@@ -28,7 +34,12 @@ export const listOrganizations = cache(async () => {
   const cookieStore = await cookies();
 
   const { data, error } = await authClient.organization.list({
-    fetchOptions: { headers: { cookie: cookieStore.toString() } },
+    fetchOptions: {
+      headers: {
+        cookie: cookieStore.toString(),
+        ...(await clientIpHeaders()),
+      },
+    },
   });
   if (error?.status === 401) return [];
   if (error) throw toFetchError(error);
@@ -68,7 +79,12 @@ export const getFullOrganization = cache(async (organizationSlug: string) => {
 
   const { data, error } = await authClient.organization.getFullOrganization({
     query: { organizationSlug },
-    fetchOptions: { headers: { cookie: cookieStore.toString() } },
+    fetchOptions: {
+      headers: {
+        cookie: cookieStore.toString(),
+        ...(await clientIpHeaders()),
+      },
+    },
   });
   if (error) {
     const fetchError = toFetchError(error);
@@ -102,7 +118,12 @@ export const getMemberRole = cache(async (organizationId: string) => {
 
   const { data, error } = await authClient.organization.getActiveMemberRole({
     query: { organizationId },
-    fetchOptions: { headers: { cookie: cookieStore.toString() } },
+    fetchOptions: {
+      headers: {
+        cookie: cookieStore.toString(),
+        ...(await clientIpHeaders()),
+      },
+    },
   });
   if (error?.status === 400 || error?.status === 403) return null;
   if (error) throw toFetchError(error);
