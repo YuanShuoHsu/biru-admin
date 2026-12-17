@@ -48,11 +48,11 @@ pre-commit hook（Husky + lint-staged）會對 staged 的檔案跑 `pnpm format`
 
 `(dashboard)` layout 會渲染三個 **parallel route slot**：`@breadcrumb`、`@subheader`（例如訂單搜尋）、`@toolbar`（例如新增品項、切換檢視）。`@subheader` 與 `@toolbar` 有回傳 `null` 的 `[...segments]` catch-all，`@breadcrumb/default.tsx` 從 `hooks/useRoutes.ts` 組出麵包屑，所以新路由除非真的有 subheader／toolbar，否則不需要 slot 檔案，但必須註冊在 `hooks/useRoutes.ts`（若屬於 drawer，也要加進 `components/TemporaryDrawer/NestedList`）。
 
-`proxy.ts` 的 middleware 負責：
+`proxy.ts` 的 middleware 只做樂觀檢查，不呼叫 API（[Next.js](https://nextjs.org/docs/app/guides/authentication#optimistic-checks-with-proxy-optional)）：
 
-- 透過 `better-auth` session 檢查身分：平台管理員（`user.role === "admin"`）或組織成員（`isOrganizationMember`）；否則導向 `/auth/no-access`，不動到 session（它與 biru 前台共用）
-- 把已登入、位於 `/` 的使用者導向 `DEFAULT_AUTHENTICATED_ROUTE`（`/dashboard`，見 `constants/route.ts`）
-- 把未登入的使用者導向 `/auth/sign-in?redirectTo=...`
+- 用 `getSessionCookie` 看有沒有 session cookie；`COOKIE_PREFIX` 必須與 biru-api 的相同，否則找不到 cookie
+- 沒有 cookie 的使用者導向 `/auth/sign-in?redirectTo=...`，有 cookie、位於 `/` 的導向 `DEFAULT_AUTHENTICATED_ROUTE`（`/dashboard`，見 `constants/route.ts`）
+- 受保護頁面帶上 `REDIRECT_TO_HEADER`，由 `(dashboard)` layout 呼叫 `utils/session.ts` 的 `redirectWithoutAdminAccess` 驗證 session 與權限：平台管理員（`user.role === "admin"`）或組織成員；否則導向 `/auth/no-access`，不動到 session（它與 biru 前台共用）
 - 全域維護模式（`NEXT_PUBLIC_MAINTENANCE` 環境變數旗標）
 - 公開頁面：`/auth/*`（登入、雙重驗證、email 驗證、忘記與重設密碼，以及 no-access）與 `/company/*`
 

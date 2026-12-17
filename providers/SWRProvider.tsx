@@ -35,7 +35,7 @@ const SWRProvider = ({ children, fallback }: SWRProviderProps) => {
             try {
               return await keyFetcher(...args);
             } catch (error) {
-              // session 失效時重新整理，讓 proxy 把需要登入的頁面導向登入頁
+              // session 失效時重新整理，讓 (dashboard) layout 把需要登入的頁面導向登入頁
               if ((error as FetchError).status === 401) {
                 setSession(null);
                 router.refresh();

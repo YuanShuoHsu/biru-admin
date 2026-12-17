@@ -1,13 +1,20 @@
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
+import { getLocale } from "next-intl/server";
 import { cache } from "react";
 import { unstable_serialize } from "swr";
+
+import { query } from "@/constants/query";
+import { NO_ADMIN_ACCESS_ROUTE, REDIRECT_TO_HEADER } from "@/constants/route";
+
+import { redirect } from "@/i18n/navigation";
 
 import { authClient } from "@/lib/auth-client";
 
 import type { Menu } from "@/types/menus";
 
 import { toFetchError } from "@/utils/errors";
-import { fetcher, redirectIfTwoFactorRequired } from "@/utils/fetcher";
+import { fetcher, redirectIfTwoFactorRequired, settle } from "@/utils/fetcher";
+import { getHref } from "@/utils/href";
 import {
   activeMemberRoleKey,
   resolveDefaultOrganizationSlug,
@@ -35,6 +42,36 @@ export const listOrganizations = cache(async () => {
 
   return data;
 });
+
+export const getAdminAccess = cache(async () => {
+  const [session, organizations] = await Promise.all([
+    getSession(),
+    listOrganizations(),
+  ]);
+
+  return {
+    session,
+    canAccessAdmin:
+      !!session && (session.user.role === "admin" || organizations.length > 0),
+  };
+});
+
+// https://nextjs.org/docs/app/guides/authentication#creating-a-data-access-layer-dal
+export const redirectWithoutAdminAccess = async () => {
+  const redirectTo = (await headers()).get(REDIRECT_TO_HEADER);
+  if (redirectTo === null) return;
+
+  // 查不到時交給頁面顯示錯誤，不要誤判成沒有權限
+  const { data } = await settle(getAdminAccess());
+  if (!data || data.canAccessAdmin) return;
+
+  redirect({
+    href: getHref(data.session ? NO_ADMIN_ACCESS_ROUTE : "/auth/sign-in", {
+      [query.redirectTo]: redirectTo,
+    }),
+    locale: await getLocale(),
+  });
+};
 
 export const getAdminOrganization = cache(
   async (
