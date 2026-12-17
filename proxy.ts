@@ -19,6 +19,7 @@ import { routing } from "./i18n/routing";
 
 import { authClient } from "./lib/auth-client";
 
+import { forwardClientIpHeaders } from "./utils/clientIp";
 import { toLocalPath } from "./utils/href";
 
 const handleI18nRouting = createMiddleware(routing);
@@ -27,7 +28,7 @@ const fetchWithCookies = (url: string, request: NextRequest) =>
   fetch(url, {
     headers: {
       cookie: request.headers.get("cookie") || "",
-      "X-Forwarded-For": request.headers.get("X-Forwarded-For") || "",
+      ...forwardClientIpHeaders(request.headers),
     },
   });
 
@@ -94,7 +95,14 @@ export const proxy = async (request: NextRequest) => {
   };
 
   const [{ data: session, error: sessionError }, isMember] = await Promise.all([
-    authClient.getSession({ fetchOptions: { headers: request.headers } }),
+    authClient.getSession({
+      fetchOptions: {
+        headers: {
+          ...Object.fromEntries(request.headers),
+          ...forwardClientIpHeaders(request.headers),
+        },
+      },
+    }),
     needsAdminAccess || isNoAccessPage ? isOrganizationMember(request) : false,
   ]);
 

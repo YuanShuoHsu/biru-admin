@@ -16,6 +16,7 @@ import { authClient } from "@/lib/auth-client";
 
 import type { ActiveOrganization, Member, Team } from "@/types/organizations";
 
+import { clientIpHeaders } from "@/utils/clientIp";
 import { type FetchResult, settle } from "@/utils/fetcher";
 import {
   getPlatformAdminMemberIds,
@@ -93,7 +94,9 @@ const OrganizationsSlugTeamsTeamIdPage = async ({
 
   const teamMembers = authClient.organization.listTeamMembers({
     query: { teamId },
-    fetchOptions: { headers: cookieHeader },
+    fetchOptions: {
+      headers: { ...cookieHeader, ...(await clientIpHeaders()) },
+    },
   });
   const [{ data: activeOrganization, error: organizationError }, session] =
     await Promise.all([
