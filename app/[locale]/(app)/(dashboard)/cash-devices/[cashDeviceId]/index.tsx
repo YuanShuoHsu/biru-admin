@@ -333,6 +333,11 @@ const CashDeviceEvents = ({
               .filter(Boolean)
               .join(tCommon("middleDot"))}
           </Typography>
+          {(canRefill || canCollect) && cashDevice.status === "inactive" && (
+            <Typography color="textSecondary" variant="body2">
+              {tCashDevices("status.inactiveHint")}
+            </Typography>
+          )}
           {canRefill && cashDevice.status === "active" && (
             <Button
               onClick={handleRefill}

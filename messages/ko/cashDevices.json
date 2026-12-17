@@ -63,6 +63,7 @@
   "status": {
     "active": "활성",
     "inactive": "비활성",
+    "inactiveHint": "이 현금 기기는 비활성 상태입니다. 잔돈 보충이나 지폐 회수를 기록하려면 활성으로 설정해 주세요",
     "label": "상태"
   },
   "updatedAt": "수정 시간",

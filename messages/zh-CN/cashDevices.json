@@ -63,6 +63,7 @@
   "status": {
     "active": "启用",
     "inactive": "停用",
+    "inactiveHint": "这台现金机台已停用，改为启用后才能记录补币或收钞",
     "label": "状态"
   },
   "updatedAt": "更新时间",
