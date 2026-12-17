@@ -6,6 +6,8 @@ import AuthVerifyEmail from ".";
 
 import type { Locale } from "@/i18n/routing";
 
+import { toLocalPath } from "@/utils/href";
+
 interface AuthVerifyEmailPageProps {
   params: Promise<{ locale: Locale }>;
   searchParams: Promise<{
@@ -34,10 +36,7 @@ const AuthVerifyEmailPage = async ({
   ]);
 
   const safeEmail = typeof email === "string" ? email : "";
-  const safeRedirectTo =
-    typeof redirectTo === "string" && redirectTo.startsWith("/")
-      ? redirectTo
-      : undefined;
+  const safeRedirectTo = toLocalPath(redirectTo);
   const safeToken = typeof token === "string" ? token : "";
 
   if (!safeEmail && !safeToken) notFound();
