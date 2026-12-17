@@ -28,6 +28,7 @@ import type {
 } from "@/types/admins";
 import type { FilterOperator, SortDirection } from "@/types/dataGrid";
 
+import { clientIpHeaders } from "@/utils/clientIp";
 import { getGridSearchParams, resolveGridSearchParams } from "@/utils/dataGrid";
 import { toFetchError } from "@/utils/errors";
 import {
@@ -140,7 +141,11 @@ const UserSessionsPage = async ({
   const { data: user, error } = await authClient.admin.getUser({
     query: { id: userId },
     fetchOptions: {
-      headers: { cookie, origin: process.env.NEXT_PUBLIC_ADMIN_URL! },
+      headers: {
+        cookie,
+        origin: process.env.NEXT_PUBLIC_ADMIN_URL!,
+        ...(await clientIpHeaders()),
+      },
     },
   });
   if (error) await redirectIfTwoFactorRequired(toFetchError(error));
