@@ -3,9 +3,8 @@ import { getLocale, getTranslations } from "next-intl/server";
 
 import CompanyLegalPrivacy from ".";
 
-import BackButton from "@/components/BackButton";
+import LegalBackButton from "../LegalBackButton";
 
-import { toLocalPath } from "@/utils/href";
 import { buildMetadata } from "@/utils/metadata";
 
 interface CompanyLegalPrivacyPageProps {
@@ -30,17 +29,11 @@ export const generateMetadata = async (): Promise<Metadata> => {
 const CompanyLegalPrivacyPage = async ({
   searchParams,
 }: CompanyLegalPrivacyPageProps) => {
-  const [locale, { back, redirectTo }] = await Promise.all([
-    getLocale(),
-    searchParams,
-  ]);
-
-  const safeBack = toLocalPath(back) ?? "/";
-  const safeRedirectTo = toLocalPath(redirectTo);
+  const locale = await getLocale();
 
   return (
     <>
-      <BackButton back={safeBack} redirectTo={safeRedirectTo} />
+      <LegalBackButton searchParams={searchParams} />
       <CompanyLegalPrivacy locale={locale} />
     </>
   );

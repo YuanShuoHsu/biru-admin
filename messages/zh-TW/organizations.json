@@ -80,6 +80,36 @@
     }
   },
   "createdAt": "建立時間",
+  "ecpayMerchants": {
+    "hash": {
+      "description": "HashKey 與 HashIV 只能寫入，儲存後不會再顯示；更新特店時要重新輸入。",
+      "invalid": "須為 16 個英文字母或數字"
+    },
+    "invoice": {
+      "label": "電子發票",
+      "remove": {
+        "confirm": "確定要移除這間門市的發票特店嗎？統一編號與稅籍日期會保留。",
+        "success": "已移除發票特店",
+        "title": "移除發票特店"
+      },
+      "success": "已更新發票特店",
+      "update": "設定發票特店"
+    },
+    "label": "綠界特店",
+    "merchantId": "特店編號",
+    "merchantIdInvalid": "特店編號為 1–10 個英文字母或數字",
+    "notSet": "未設定",
+    "payment": {
+      "label": "金流",
+      "remove": {
+        "confirm": "確定要移除這間門市的金流特店嗎？",
+        "success": "已移除金流特店",
+        "title": "移除金流特店"
+      },
+      "success": "已更新金流特店",
+      "update": "設定金流特店"
+    }
+  },
   "inStore": {
     "counter": {
       "label": "櫃台點餐 QR code"

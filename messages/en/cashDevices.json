@@ -49,6 +49,8 @@
     }
   },
   "label": "Cash Devices",
+  "lastCollectedAt": "Last Collected At",
+  "lastRefilledAt": "Last Refilled At",
   "lastSeenAt": "Last Seen At",
   "model": {
     "label": "Model",
@@ -61,6 +63,7 @@
   "status": {
     "active": "Active",
     "inactive": "Inactive",
+    "inactiveHint": "This cash device is inactive. Set it to active to record a refill or collection",
     "label": "Status"
   },
   "updatedAt": "Updated At",

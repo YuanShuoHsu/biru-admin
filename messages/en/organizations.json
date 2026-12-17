@@ -80,6 +80,36 @@
     }
   },
   "createdAt": "Created",
+  "ecpayMerchants": {
+    "hash": {
+      "description": "HashKey and HashIV are write-only and are never shown after saving; enter them again whenever you update the merchant.",
+      "invalid": "Must be 16 letters or digits"
+    },
+    "invoice": {
+      "label": "E-invoice",
+      "remove": {
+        "confirm": "Remove this store's invoice merchant? The business ID number and tax registration dates are kept.",
+        "success": "Invoice merchant removed",
+        "title": "Remove invoice merchant"
+      },
+      "success": "Invoice merchant updated",
+      "update": "Set invoice merchant"
+    },
+    "label": "ECPay merchants",
+    "merchantId": "Merchant ID",
+    "merchantIdInvalid": "Merchant ID must be 1–10 letters or digits",
+    "notSet": "Not set",
+    "payment": {
+      "label": "Payments",
+      "remove": {
+        "confirm": "Remove this store's payment merchant?",
+        "success": "Payment merchant removed",
+        "title": "Remove payment merchant"
+      },
+      "success": "Payment merchant updated",
+      "update": "Set payment merchant"
+    }
+  },
   "inStore": {
     "counter": {
       "label": "Counter ordering QR code"

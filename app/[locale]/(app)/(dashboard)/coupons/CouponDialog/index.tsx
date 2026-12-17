@@ -102,7 +102,7 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
   const tCommon = useTranslations("common");
   const tCoupons = useTranslations("coupons");
 
-  const couponFormSchema = useCouponFormSchema();
+  const couponFormSchema = useCouponFormSchema(coupon ?? undefined);
   const {
     control,
     formState: { errors, isSubmitted },
@@ -344,8 +344,15 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
         label={tCoupons("scope.label")}
         onChange={(e) => {
           const value = e.target.value as CouponFormValues["scope"];
-          // 品項券限定單一店家：切換適用範圍時重設適用店家
-          if (value === "item") setValue("applicableOrganizationIds", []);
+          // 品項券限定單一店家
+          if (
+            value === "item" &&
+            !(
+              applicableOrganizationIds.length === 1 &&
+              storeOptions.some(({ id }) => id === applicableOrganizationIds[0])
+            )
+          )
+            setValue("applicableOrganizationIds", []);
           setValue("scope", value, { shouldValidate: isSubmitted });
         }}
         required
@@ -371,6 +378,9 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
               addedAll ? [] : value.map(({ id }) => id).filter(Boolean),
               { shouldValidate: isSubmitted },
             );
+            setValue("menuItemIds", []);
+            setValue("menuSectionIds", []);
+            setValue("requiredMenuSectionIds", []);
           }}
           getOptionDisabled={({ disabled }) => disabled}
           options={organizationOptions}
@@ -852,7 +862,9 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
             ? tCoupons("pointsCost.exclusiveHint")
             : hasPerUserLimit
               ? tCoupons("isPublic.exclusiveHint")
-              : tCoupons("isPublic.helperText")}
+              : issueTrigger === "none" && !isClaimable
+                ? tCoupons("isPublic.helperText")
+                : tCoupons("isPublic.walletOnlyHelperText")}
         </FormHelperText>
       </FormControl>
     </FormBox>

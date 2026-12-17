@@ -9903,7 +9903,7 @@ export interface components {
       createdAt: string;
       /** Format: date-time */
       updatedAt: string;
-      /** @description 已有顧客持有，不可刪除（只能停用） */
+      /** @description 已有顧客持有或已被訂單使用，不可刪除（只能停用） */
       claimed: boolean;
       /** @description 這個列表端點對應的發放端點目前會接受（啟用、未過期、未發完） */
       grantable: boolean;
@@ -10155,6 +10155,8 @@ export interface components {
       | "model"
       | "status"
       | "lastSeenAt"
+      | "lastRefilledAt"
+      | "lastCollectedAt"
       | "createdAt"
       | "updatedAt";
     /** @enum {string} */
@@ -10164,6 +10166,8 @@ export interface components {
       | "model"
       | "status"
       | "lastSeenAt"
+      | "lastRefilledAt"
+      | "lastCollectedAt"
       | "createdAt"
       | "updatedAt";
     /** @enum {string} */
@@ -10182,8 +10186,28 @@ export interface components {
       /** Format: date-time */
       updatedAt: string;
     };
+    CashDeviceListItemDto: {
+      id: string;
+      organizationId: string;
+      name: string;
+      vendor?: string | null;
+      model?: string | null;
+      status: components["schemas"]["CashDeviceStatus"];
+      /** Format: date-time */
+      lastSeenAt?: string | null;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      updatedAt: string;
+      /** @description 沒有任何紀錄才能刪除 */
+      deletable: boolean;
+      /** Format: date-time */
+      lastRefilledAt?: string | null;
+      /** Format: date-time */
+      lastCollectedAt?: string | null;
+    };
     CashDeviceListResponseDto: {
-      data: components["schemas"]["CashDeviceResponseDto"][];
+      data: components["schemas"]["CashDeviceListItemDto"][];
       total: number;
     };
     CreateCashDeviceDto: {
@@ -10201,9 +10225,23 @@ export interface components {
       status?: components["schemas"]["CashDeviceStatus"];
     };
     /** @enum {string} */
-    CashDeviceEventFilterField: "type" | "occurredAt";
+    CashDeviceEventFilterField:
+      | "type"
+      | "amount"
+      | "reportedAmount"
+      | "depositedAmount"
+      | "difference"
+      | "createdByEmail"
+      | "occurredAt";
     /** @enum {string} */
-    CashDeviceEventSortField: "type" | "occurredAt";
+    CashDeviceEventSortField:
+      | "type"
+      | "amount"
+      | "reportedAmount"
+      | "depositedAmount"
+      | "difference"
+      | "createdByEmail"
+      | "occurredAt";
     /** @enum {string} */
     CashDeviceEventType:
       | "payment"
@@ -38267,6 +38305,8 @@ export const cashDeviceFilterFieldValues: ReadonlyArray<
   "model",
   "status",
   "lastSeenAt",
+  "lastRefilledAt",
+  "lastCollectedAt",
   "createdAt",
   "updatedAt",
 ];
@@ -38278,6 +38318,8 @@ export const cashDeviceSortFieldValues: ReadonlyArray<
   "model",
   "status",
   "lastSeenAt",
+  "lastRefilledAt",
+  "lastCollectedAt",
   "createdAt",
   "updatedAt",
 ];
@@ -38286,10 +38328,26 @@ export const cashDeviceStatusValues: ReadonlyArray<
 > = ["active", "inactive"];
 export const cashDeviceEventFilterFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["CashDeviceEventFilterField"]
-> = ["type", "occurredAt"];
+> = [
+  "type",
+  "amount",
+  "reportedAmount",
+  "depositedAmount",
+  "difference",
+  "createdByEmail",
+  "occurredAt",
+];
 export const cashDeviceEventSortFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["CashDeviceEventSortField"]
-> = ["type", "occurredAt"];
+> = [
+  "type",
+  "amount",
+  "reportedAmount",
+  "depositedAmount",
+  "difference",
+  "createdByEmail",
+  "occurredAt",
+];
 export const cashDeviceEventTypeValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["CashDeviceEventType"]
 > = [

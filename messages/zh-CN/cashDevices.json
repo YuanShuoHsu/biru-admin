@@ -49,6 +49,8 @@
     }
   },
   "label": "现金机台",
+  "lastCollectedAt": "最后收钞时间",
+  "lastRefilledAt": "最后补币时间",
   "lastSeenAt": "最后连接时间",
   "model": {
     "label": "型号",
@@ -61,6 +63,7 @@
   "status": {
     "active": "启用",
     "inactive": "停用",
+    "inactiveHint": "这台现金机台已停用，改为启用后才能记录补币或收钞",
     "label": "状态"
   },
   "updatedAt": "更新时间",

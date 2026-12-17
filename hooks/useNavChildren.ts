@@ -53,6 +53,7 @@ export const useNavChildren = (): Record<string, NavItem[]> => {
                 },
           ),
     "/auth": session ? accountChildren : authChildren,
+    "/catalog": [navItem("/catalog/sections")],
     "/checklists": [
       navItem("/checklists/today"),
       navItem("/checklists/history"),

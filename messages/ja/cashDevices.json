@@ -49,6 +49,8 @@
     }
   },
   "label": "現金端末",
+  "lastCollectedAt": "最終紙幣回収日時",
+  "lastRefilledAt": "最終釣銭補充日時",
   "lastSeenAt": "最終接続日時",
   "model": {
     "label": "型番",
@@ -61,6 +63,7 @@
   "status": {
     "active": "有効",
     "inactive": "無効",
+    "inactiveHint": "この現金端末は無効になっています。釣銭補充や紙幣回収を記録するには有効にしてください",
     "label": "ステータス"
   },
   "updatedAt": "更新日時",

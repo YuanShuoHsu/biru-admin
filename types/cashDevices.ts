@@ -7,6 +7,7 @@ import {
 } from "@/types/api";
 
 export type CashDevice = components["schemas"]["CashDeviceResponseDto"];
+export type CashDeviceListItem = components["schemas"]["CashDeviceListItemDto"];
 export type CashDeviceListResponse =
   components["schemas"]["CashDeviceListResponseDto"];
 export type CreateCashDeviceDto = components["schemas"]["CreateCashDeviceDto"];

@@ -58,6 +58,7 @@ import type { Organization, OrganizationResponse } from "@/types/organizations";
 import { formatLeaveDuration, weekdayDate } from "@/utils/attendance";
 import {
   ADMIN_SCOPE_AUDIT_RESOURCES,
+  PLATFORM_ADMIN_AUDIT_RESOURCES,
   getAuditLogHref,
   getAuditLogsPath,
 } from "@/utils/audit";
@@ -847,11 +848,11 @@ const AuditLogs = ({
                 const targetOrganization = joinedOrganizations?.find(
                   ({ id }) => id === row.organizationId,
                 );
-                const canOpenTarget =
-                  !joinedOrganizations ||
-                  !row.organizationId ||
-                  ADMIN_SCOPE_AUDIT_RESOURCES.includes(row.resource) ||
-                  targetOrganization;
+                const canOpenTarget = joinedOrganizations
+                  ? !row.organizationId ||
+                    ADMIN_SCOPE_AUDIT_RESOURCES.includes(row.resource) ||
+                    targetOrganization
+                  : !PLATFORM_ADMIN_AUDIT_RESOURCES.includes(row.resource);
 
                 return label && href && canOpenTarget ? (
                   <MuiLink

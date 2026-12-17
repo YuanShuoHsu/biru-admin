@@ -1,0 +1,53 @@
+{
+  "createdAt": "作成日時",
+  "label": "商品カタログ",
+  "reorder": "並び替え",
+  "sections": {
+    "actions": {
+      "createSection": {
+        "success": "セクション {name} を追加しました",
+        "title": "セクションを追加"
+      },
+      "deleteSection": {
+        "confirm": "<bold>{name}</bold> を削除しますか？",
+        "success": "セクション {name} を削除しました",
+        "title": "セクションを削除"
+      },
+      "label": "操作",
+      "reorderSection": {
+        "cancel": {
+          "label": "セクションの並び替えをキャンセル"
+        },
+        "save": {
+          "confirm": "<bold>ブランドセクション</bold>の並び順を保存しますか？",
+          "label": "セクションの並び順を保存",
+          "success": "並び替えを保存しました"
+        },
+        "title": "セクションを並び替え"
+      },
+      "updateSection": {
+        "success": "セクション {name} を更新しました",
+        "title": "セクションを編集"
+      }
+    },
+    "description": {
+      "label": "説明",
+      "placeholder": "セクションの説明を入力してください"
+    },
+    "label": "セクション",
+    "name": {
+      "label": "セクション名",
+      "placeholder": "セクション名を入力してください"
+    },
+    "parent": {
+      "label": "親セクション",
+      "placeholder": "なし（最上位）"
+    },
+    "scope": {
+      "brand": "ブランド",
+      "exclusive": "店舗限定",
+      "label": "種類"
+    }
+  },
+  "updatedAt": "更新日時"
+}

@@ -5,6 +5,7 @@ import audit from "./en/audit.json";
 import auth from "./en/auth.json";
 import banners from "./en/banners.json";
 import cashDevices from "./en/cashDevices.json";
+import catalog from "./en/catalog.json";
 import checklists from "./en/checklists.json";
 import common from "./en/common.json";
 import company from "./en/company.json";
@@ -39,6 +40,7 @@ const messages = {
   auth,
   banners,
   cashDevices,
+  catalog,
   checklists,
   common,
   company,

@@ -67,6 +67,7 @@ import {
   Inventory,
   Inventory2,
   Kitchen,
+  LibraryBooks,
   ListAlt,
   LocalShipping,
   LocationOn,
@@ -789,6 +790,11 @@ const routes: Route[] = [
       {
         children: [
           {
+            icon: Payments,
+            label: "organizations.ecpayMerchants.label",
+            segment: "ecpay-merchants",
+          },
+          {
             icon: TableBar,
             label: "organizations.inStore.label",
             segment: "in-store",
@@ -878,6 +884,27 @@ const routes: Route[] = [
     label: "banners.label",
     query: ["page", "pageSize"],
     segment: "banners",
+  },
+  {
+    children: [
+      {
+        children: [
+          {
+            children: [auditLogsRoute],
+            icon: Category,
+            segment: "[catalogSectionId]",
+            to: null,
+          },
+        ],
+        icon: Category,
+        label: "catalog.sections.label",
+        segment: "sections",
+      },
+    ],
+    icon: LibraryBooks,
+    label: "catalog.label",
+    segment: "catalog",
+    to: null,
   },
   {
     children: [
