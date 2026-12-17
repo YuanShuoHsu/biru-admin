@@ -1,0 +1,53 @@
+{
+  "createdAt": "创建时间",
+  "label": "商品目录",
+  "reorder": "排序",
+  "sections": {
+    "actions": {
+      "createSection": {
+        "success": "成功新增分类 {name}",
+        "title": "新增分类"
+      },
+      "deleteSection": {
+        "confirm": "确定要删除 <bold>{name}</bold> 吗？",
+        "success": "成功删除分类 {name}",
+        "title": "删除分类"
+      },
+      "label": "操作",
+      "reorderSection": {
+        "cancel": {
+          "label": "取消分类排序"
+        },
+        "save": {
+          "confirm": "确定要保存<bold>品牌分类</bold>排序吗？",
+          "label": "保存分类排序",
+          "success": "排序已保存"
+        },
+        "title": "分类排序"
+      },
+      "updateSection": {
+        "success": "成功更新分类 {name}",
+        "title": "编辑分类"
+      }
+    },
+    "description": {
+      "label": "描述",
+      "placeholder": "请输入分类描述"
+    },
+    "label": "分类",
+    "name": {
+      "label": "分类名称",
+      "placeholder": "请输入分类名称"
+    },
+    "parent": {
+      "label": "上级分类",
+      "placeholder": "无（顶层分类）"
+    },
+    "scope": {
+      "brand": "品牌",
+      "exclusive": "门店独家",
+      "label": "类型"
+    }
+  },
+  "updatedAt": "更新时间"
+}

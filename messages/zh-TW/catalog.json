@@ -1,0 +1,53 @@
+{
+  "createdAt": "建立時間",
+  "label": "商品目錄",
+  "reorder": "排序",
+  "sections": {
+    "actions": {
+      "createSection": {
+        "success": "成功新增分類 {name}",
+        "title": "新增分類"
+      },
+      "deleteSection": {
+        "confirm": "確定要刪除 <bold>{name}</bold> 嗎？",
+        "success": "成功刪除分類 {name}",
+        "title": "刪除分類"
+      },
+      "label": "操作",
+      "reorderSection": {
+        "cancel": {
+          "label": "取消分類排序"
+        },
+        "save": {
+          "confirm": "確定要儲存<bold>品牌分類</bold>排序嗎？",
+          "label": "儲存分類排序",
+          "success": "排序已儲存"
+        },
+        "title": "分類排序"
+      },
+      "updateSection": {
+        "success": "成功更新分類 {name}",
+        "title": "編輯分類"
+      }
+    },
+    "description": {
+      "label": "描述",
+      "placeholder": "請輸入分類描述"
+    },
+    "label": "分類",
+    "name": {
+      "label": "分類名稱",
+      "placeholder": "請輸入分類名稱"
+    },
+    "parent": {
+      "label": "上層分類",
+      "placeholder": "無（最上層分類）"
+    },
+    "scope": {
+      "brand": "品牌",
+      "exclusive": "門市獨家",
+      "label": "類型"
+    }
+  },
+  "updatedAt": "更新時間"
+}
