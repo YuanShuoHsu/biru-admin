@@ -20,7 +20,7 @@ import {
   resolveDefaultOrganizationSlug,
 } from "@/utils/organizations";
 
-export const getSession = cache(async () => {
+const fetchSession = cache(async () => {
   const cookieStore = await cookies();
 
   const { data, error } = await authClient.getSession({
@@ -31,7 +31,7 @@ export const getSession = cache(async () => {
   return data;
 });
 
-export const listOrganizations = cache(async () => {
+const fetchOrganizations = cache(async () => {
   const cookieStore = await cookies();
 
   const { data, error } = await authClient.organization.list({
@@ -45,8 +45,8 @@ export const listOrganizations = cache(async () => {
 
 export const getAdminAccess = cache(async () => {
   const [session, organizations] = await Promise.all([
-    getSession(),
-    listOrganizations(),
+    fetchSession(),
+    fetchOrganizations(),
   ]);
 
   return {
@@ -57,7 +57,8 @@ export const getAdminAccess = cache(async () => {
 });
 
 // https://nextjs.org/docs/app/guides/authentication#creating-a-data-access-layer-dal
-export const redirectWithoutAdminAccess = async () => {
+// https://nextjs.org/docs/app/guides/authentication#layouts-and-auth-checks
+export const verifyAdminAccess = cache(async () => {
   const redirectTo = (await headers()).get(REDIRECT_TO_HEADER);
   if (redirectTo === null) return;
 
@@ -71,7 +72,19 @@ export const redirectWithoutAdminAccess = async () => {
     }),
     locale: await getLocale(),
   });
-};
+});
+
+export const getSession = cache(async () => {
+  await verifyAdminAccess();
+
+  return fetchSession();
+});
+
+export const listOrganizations = cache(async () => {
+  await verifyAdminAccess();
+
+  return fetchOrganizations();
+});
 
 export const getAdminOrganization = cache(
   async (
@@ -101,6 +114,8 @@ export const getDefaultOrganizationSlug = cache(async () => {
 });
 
 export const getFullOrganization = cache(async (organizationSlug: string) => {
+  await verifyAdminAccess();
+
   const cookieStore = await cookies();
 
   const { data, error } = await authClient.organization.getFullOrganization({
@@ -135,6 +150,8 @@ export const getResolvedAdminOrganization = cache(
 );
 
 export const getMemberRole = cache(async (organizationId: string) => {
+  await verifyAdminAccess();
+
   const cookieStore = await cookies();
 
   const { data, error } = await authClient.organization.getActiveMemberRole({

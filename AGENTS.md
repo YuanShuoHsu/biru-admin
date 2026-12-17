@@ -52,7 +52,7 @@ pre-commit hook（Husky + lint-staged）會對 staged 的檔案跑 `pnpm format`
 
 - 用 `getSessionCookie` 看有沒有 session cookie；`COOKIE_PREFIX` 必須與 biru-api 的相同，否則找不到 cookie
 - 沒有 cookie 的使用者導向 `/auth/sign-in?redirectTo=...`，有 cookie、位於 `/` 的導向 `DEFAULT_AUTHENTICATED_ROUTE`（`/dashboard`，見 `constants/route.ts`）
-- 受保護頁面帶上 `REDIRECT_TO_HEADER`，由 `(dashboard)` layout 呼叫 `utils/session.ts` 的 `redirectWithoutAdminAccess` 驗證 session 與權限：平台管理員（`user.role === "admin"`）或組織成員；否則導向 `/auth/no-access`，不動到 session（它與 biru 前台共用）
+- 受保護頁面帶上 `REDIRECT_TO_HEADER`，`utils/session.ts` 的 `verifyAdminAccess` 據此驗證 session 與權限：平台管理員（`user.role === "admin"`）或組織成員；否則導向 `/auth/no-access`，不動到 session（它與 biru 前台共用）。layout 在 client 端換頁不會重新渲染，所以除了 `(dashboard)` layout，`getSession`、`listOrganizations`、`getFullOrganization`、`getMemberRole` 也會先呼叫它；只在 client 端取資料的新頁面要自己呼叫
 - 全域維護模式（`NEXT_PUBLIC_MAINTENANCE` 環境變數旗標）
 - 公開頁面：`/auth/*`（登入、雙重驗證、email 驗證、忘記與重設密碼，以及 no-access）與 `/company/*`
 

@@ -1,7 +1,7 @@
 import LowStockAlerts from "./LowStockAlerts";
 import { DashboardStack, HeaderStack } from "./styled";
 
-import { redirectWithoutAdminAccess } from "@/utils/session";
+import { verifyAdminAccess } from "@/utils/session";
 
 interface DashboardLayoutProps extends LayoutProps<"/[locale]"> {
   breadcrumb: React.ReactNode;
@@ -15,7 +15,7 @@ const DashboardLayout = async ({
   subheader,
   toolbar,
 }: DashboardLayoutProps) => {
-  await redirectWithoutAdminAccess();
+  await verifyAdminAccess();
 
   return (
     // https://nextjs.org/docs/app/guides/interactive-apps#step-3-filter-with-pending-feedback
