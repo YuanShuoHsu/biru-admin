@@ -794,6 +794,8 @@ const StoreLayout = ({
   };
 
   const handleKeyDown = (event: React.KeyboardEvent) => {
+    if (event.target !== event.currentTarget) return;
+
     if (event.key.startsWith("Arrow") || event.code === "Space")
       event.preventDefault();
 
@@ -817,12 +819,7 @@ const StoreLayout = ({
 
     if (event.code === "KeyM") setShowDimensions((on) => !on);
 
-    if (
-      event.key === "Enter" &&
-      event.target === event.currentTarget &&
-      nearbyTable
-    )
-      handleTableSelect(nearbyTable);
+    if (event.key === "Enter" && nearbyTable) handleTableSelect(nearbyTable);
   };
 
   // iPhone Safari 沒有 Element.requestFullscreen，只能改用固定定位鋪滿視窗
