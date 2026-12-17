@@ -21467,6 +21467,8 @@ export interface operations {
         actorId?: string;
         /** @description 篩出祖先含此 id 的紀錄,例如某張券的所有發放 */
         ancestorId?: string;
+        /** @description 連同祖先含 resourceId 的紀錄一起列出，例如訂單的發票 */
+        includeDescendants?: boolean;
         filterField?: components["schemas"]["AuditLogFilterField"];
         sortBy?: components["schemas"]["AuditLogSortField"];
         limit?: number;
@@ -21510,6 +21512,8 @@ export interface operations {
         actorId?: string;
         /** @description 篩出祖先含此 id 的紀錄,例如某張券的所有發放 */
         ancestorId?: string;
+        /** @description 連同祖先含 resourceId 的紀錄一起列出，例如訂單的發票 */
+        includeDescendants?: boolean;
         filterField?: components["schemas"]["AuditLogFilterField"];
         sortBy?: components["schemas"]["AuditLogSortField"];
         limit?: number;

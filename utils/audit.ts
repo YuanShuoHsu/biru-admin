@@ -15,6 +15,7 @@ import { type GridQuery, getGridSearchParams } from "@/utils/dataGrid";
 interface GetAuditLogsQuery
   extends GridQuery<AuditLogFilterField, AuditLogSortField> {
   actorId?: string;
+  includeDescendants?: boolean;
 }
 
 export const getAuditLogsPath = (organizationSlug?: string) =>
@@ -160,7 +161,7 @@ export const getAuditLogs = cache(
     resource: AuditResource | undefined,
     resourceId: string | undefined,
     ancestorId: string | undefined,
-    { actorId, ...query }: GetAuditLogsQuery = {},
+    { actorId, includeDescendants, ...query }: GetAuditLogsQuery = {},
     init?: RequestInit,
   ) => {
     const params = getGridSearchParams(query);
@@ -171,6 +172,7 @@ export const getAuditLogs = cache(
       actorId,
     }))
       if (value) params.set(key, value);
+    if (includeDescendants) params.set("includeDescendants", "true");
 
     const result = await fetcher<AuditLogListResponse>(
       `${getAuditLogsPath(organizationSlug)}?${params.toString()}`,

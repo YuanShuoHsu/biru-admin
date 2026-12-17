@@ -57,6 +57,7 @@ interface AuditLogsPageProps {
   adminScope?: boolean;
   ancestorId?: string;
   href: string;
+  includeDescendants?: boolean;
   ingredient?: Ingredient;
   locale: Locale;
   resource?: AuditResource;
@@ -70,6 +71,7 @@ interface AuditLogsContentProps {
   filterField?: AuditLogFilterField;
   filterOperator?: FilterOperator;
   filterValue?: string;
+  includeDescendants?: boolean;
   ingredient?: Ingredient;
   joinedOrganizations: Promise<FetchResult<Organization[] | undefined>>;
   organization?: Organization;
@@ -121,6 +123,7 @@ const AuditLogsPage = async ({
   adminScope = false,
   ancestorId,
   href,
+  includeDescendants,
   ingredient,
   locale,
   resource,
@@ -140,10 +143,12 @@ const AuditLogsPage = async ({
     : await getResolvedAdminOrganization(searchParams.organization);
   if (!isAdmin && !selectedOrganization) notFound();
 
+  const hasResourceColumn = !resource || !!includeDescendants;
+
   const isVisibleField = (field: string) =>
     field !== "resourceId" &&
     (isAdmin || field !== "organizationId") &&
-    (!resource || field !== "resource");
+    (hasResourceColumn || field !== "resource");
 
   const {
     filterField,
@@ -189,6 +194,7 @@ const AuditLogsPage = async ({
         ancestorId,
         {
           actorId: searchParams.actorId,
+          includeDescendants,
           page,
           pageSize,
           filterField,
@@ -210,7 +216,12 @@ const AuditLogsPage = async ({
           : fetchAuditLogs(
               getQuickFilterEnums(
                 quickFilterValue,
-                getAuditLogEnumOptions(tAudit, tCommon, !resource, data),
+                getAuditLogEnumOptions(
+                  tAudit,
+                  tCommon,
+                  hasResourceColumn,
+                  data,
+                ),
               ),
             ),
       )
@@ -221,6 +232,7 @@ const AuditLogsPage = async ({
     filterField,
     filterOperator,
     filterValue,
+    includeDescendants,
     ingredient,
     organization: selectedOrganization,
     page,
@@ -253,6 +265,7 @@ type AuditLogsTarget = Pick<
 
 interface CreateAuditLogsPageOptions<Params> {
   adminScope?: boolean;
+  includeDescendants?: boolean;
   resolveTarget: (
     params: Params,
     searchParams: AuditLogSearchParams,
@@ -278,6 +291,7 @@ export const generateAuditLogsMetadata = async ({
 
 export const createAuditLogsPage = <Params extends object>({
   adminScope,
+  includeDescendants,
   resolveTarget,
   resource,
 }: CreateAuditLogsPageOptions<Params>) => {
@@ -293,6 +307,7 @@ export const createAuditLogsPage = <Params extends object>({
       <AuditLogsPage
         {...target}
         adminScope={adminScope}
+        includeDescendants={includeDescendants}
         locale={routeParams.locale}
         resource={resource}
         searchParams={query}

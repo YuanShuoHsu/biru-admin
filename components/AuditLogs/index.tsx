@@ -511,6 +511,7 @@ interface AuditLogsProps {
   filterField?: AuditLogFilterField;
   filterOperator?: FilterOperator;
   filterValue?: string;
+  includeDescendants?: boolean;
   ingredient?: Ingredient;
   joinedOrganizations?: Pick<Organization, "id" | "slug">[];
   loading?: boolean;
@@ -532,6 +533,7 @@ const AuditLogs = ({
   filterField,
   filterOperator,
   filterValue,
+  includeDescendants,
   ingredient,
   joinedOrganizations,
   loading = false,
@@ -584,9 +586,12 @@ const AuditLogs = ({
   const enumFilterOperators = useEnumFilterOperators();
   const dateFilterOperators = useDateFilterOperators();
 
+  const hasResourceColumn = !resource || !!includeDescendants;
+
   const enumOptions = useMemo(
-    () => getAuditLogEnumOptions(tAudit, tCommon, !resource, organizations),
-    [organizations, resource, tAudit, tCommon],
+    () =>
+      getAuditLogEnumOptions(tAudit, tCommon, hasResourceColumn, organizations),
+    [organizations, hasResourceColumn, tAudit, tCommon],
   );
   const valueLabels = useAuditLogValueLabels();
   const objectLabels = useAuditLogObjectLabels();
@@ -605,6 +610,7 @@ const AuditLogs = ({
       resource,
       resourceId,
       ancestorId,
+      includeDescendants,
       actorId,
       filterModel.items[0]?.field,
       filterModel.items[0]?.operator,
@@ -624,6 +630,7 @@ const AuditLogs = ({
       if (resource) params.set("resource", resource);
       if (resourceId) params.set("resourceId", resourceId);
       if (ancestorId) params.set("ancestorId", ancestorId);
+      if (includeDescendants) params.set("includeDescendants", "true");
       if (actorId) params.set("actorId", actorId);
 
       return fetcher<AuditLogListResponse>(`${path}?${params.toString()}`);
@@ -823,9 +830,8 @@ const AuditLogs = ({
           />
         ),
       },
-      ...(resource
-        ? []
-        : [
+      ...(hasResourceColumn
+        ? [
             {
               field: "resource",
               filterOperators: enumFilterOperators,
@@ -873,7 +879,8 @@ const AuditLogs = ({
               valueFormatter: (value: AuditLogResponse["resourceLabel"]) =>
                 getTargetLabel(value, locale),
             },
-          ]),
+          ]
+        : []),
       {
         field: "changes",
         filterable: false,
@@ -980,10 +987,10 @@ const AuditLogs = ({
       getFieldLabel,
       getValueText,
       handleActorIdChange,
+      hasResourceColumn,
       joinedOrganizations,
       locale,
       organization,
-      resource,
       searchParams,
       stringFilterOperators,
       tAudit,
