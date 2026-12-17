@@ -49,6 +49,8 @@
     }
   },
   "label": "현금 기기",
+  "lastCollectedAt": "마지막 지폐 회수 시간",
+  "lastRefilledAt": "마지막 잔돈 보충 시간",
   "lastSeenAt": "마지막 연결 시간",
   "model": {
     "label": "모델",

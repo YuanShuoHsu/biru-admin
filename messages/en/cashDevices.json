@@ -49,6 +49,8 @@
     }
   },
   "label": "Cash Devices",
+  "lastCollectedAt": "Last Collected At",
+  "lastRefilledAt": "Last Refilled At",
   "lastSeenAt": "Last Seen At",
   "model": {
     "label": "Model",
