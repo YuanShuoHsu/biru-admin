@@ -60,5 +60,9 @@ test.describe(() => {
 
     await page.goto("/en/dashboard");
     await expect(page).toHaveURL("/en/auth/no-access?redirectTo=%2Fdashboard");
+
+    await page.goto("/en/company/privacy?back=%2Fdashboard");
+    await page.getByRole("link", { name: "Back", exact: true }).click();
+    await expect(page).toHaveURL("/en/auth/no-access?redirectTo=%2Fdashboard");
   });
 });

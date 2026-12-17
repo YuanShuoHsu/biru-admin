@@ -25,7 +25,7 @@ export const authClient = createAuthClient({
       if (typeof document !== "undefined" && !headers.has("Accept-Language"))
         headers.set("Accept-Language", document.documentElement.lang);
     },
-    // proxy 也 import 這個 client，不能帶入 next-intl/server；伺服器端由 utils/session.ts 導向
+    // 瀏覽器也 import 這個 client，不能帶入 next-intl/server；伺服器端由 utils/session.ts 導向
     onError: ({ error }) => {
       if (
         typeof window !== "undefined" &&

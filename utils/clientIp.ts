@@ -1,7 +1,7 @@
 import { headers } from "next/headers";
 
 // https://vercel.com/docs/headers/request-headers#x-forwarded-for
-export const forwardClientIpHeaders = (
+const forwardClientIpHeaders = (
   requestHeaders: Headers,
 ): Record<string, string> => {
   const ip = requestHeaders.get("x-forwarded-for")?.split(",")[0].trim();

@@ -1,6 +1,12 @@
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
+import { getLocale } from "next-intl/server";
 import { cache } from "react";
 import { unstable_serialize } from "swr";
+
+import { query } from "@/constants/query";
+import { NO_ADMIN_ACCESS_ROUTE, REDIRECT_TO_HEADER } from "@/constants/route";
+
+import { redirect } from "@/i18n/navigation";
 
 import { authClient } from "@/lib/auth-client";
 
@@ -8,13 +14,14 @@ import type { Menu } from "@/types/menus";
 
 import { clientIpHeaders } from "@/utils/clientIp";
 import { toFetchError } from "@/utils/errors";
-import { fetcher, redirectIfTwoFactorRequired } from "@/utils/fetcher";
+import { fetcher, redirectIfTwoFactorRequired, settle } from "@/utils/fetcher";
+import { getHref } from "@/utils/href";
 import {
   activeMemberRoleKey,
   resolveDefaultOrganizationSlug,
 } from "@/utils/organizations";
 
-export const getSession = cache(async () => {
+const fetchSession = cache(async () => {
   const cookieStore = await cookies();
 
   const { data, error } = await authClient.getSession({
@@ -30,7 +37,7 @@ export const getSession = cache(async () => {
   return data;
 });
 
-export const listOrganizations = cache(async () => {
+const fetchOrganizations = cache(async () => {
   const cookieStore = await cookies();
 
   const { data, error } = await authClient.organization.list({
@@ -45,6 +52,49 @@ export const listOrganizations = cache(async () => {
   if (error) throw toFetchError(error);
 
   return data;
+});
+
+export const getAdminAccess = cache(async () => {
+  const [session, organizations] = await Promise.all([
+    fetchSession(),
+    fetchOrganizations(),
+  ]);
+
+  return {
+    session,
+    canAccessAdmin:
+      !!session && (session.user.role === "admin" || organizations.length > 0),
+  };
+});
+
+// https://nextjs.org/docs/app/guides/authentication#creating-a-data-access-layer-dal
+// https://nextjs.org/docs/app/guides/authentication#layouts-and-auth-checks
+export const verifyAdminAccess = cache(async () => {
+  const redirectTo = (await headers()).get(REDIRECT_TO_HEADER);
+  if (redirectTo === null) return;
+
+  // 查不到時交給頁面顯示錯誤，不要誤判成沒有權限
+  const { data } = await settle(getAdminAccess());
+  if (!data || data.canAccessAdmin) return;
+
+  redirect({
+    href: getHref(data.session ? NO_ADMIN_ACCESS_ROUTE : "/auth/sign-in", {
+      [query.redirectTo]: redirectTo,
+    }),
+    locale: await getLocale(),
+  });
+});
+
+export const getSession = cache(async () => {
+  await verifyAdminAccess();
+
+  return fetchSession();
+});
+
+export const listOrganizations = cache(async () => {
+  await verifyAdminAccess();
+
+  return fetchOrganizations();
 });
 
 export const getAdminOrganization = cache(
@@ -75,6 +125,8 @@ export const getDefaultOrganizationSlug = cache(async () => {
 });
 
 export const getFullOrganization = cache(async (organizationSlug: string) => {
+  await verifyAdminAccess();
+
   const cookieStore = await cookies();
 
   const { data, error } = await authClient.organization.getFullOrganization({
@@ -114,6 +166,8 @@ export const getResolvedAdminOrganization = cache(
 );
 
 export const getMemberRole = cache(async (organizationId: string) => {
+  await verifyAdminAccess();
+
   const cookieStore = await cookies();
 
   const { data, error } = await authClient.organization.getActiveMemberRole({
