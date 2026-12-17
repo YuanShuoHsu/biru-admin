@@ -102,7 +102,7 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
   const tCommon = useTranslations("common");
   const tCoupons = useTranslations("coupons");
 
-  const couponFormSchema = useCouponFormSchema();
+  const couponFormSchema = useCouponFormSchema(coupon ?? undefined);
   const {
     control,
     formState: { errors, isSubmitted },
