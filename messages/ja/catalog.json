@@ -58,6 +58,109 @@
     }
   },
   "label": "商品カタログ",
+  "modifierGroups": {
+    "actions": {
+      "createGroup": {
+        "success": "オプショングループ {name} を追加しました",
+        "title": "オプショングループを追加"
+      },
+      "deleteGroup": {
+        "confirm": "<bold>{name}</bold> を削除しますか？グループ内のオプションも削除されます。",
+        "success": "オプショングループ {name} を削除しました",
+        "title": "オプショングループを削除"
+      },
+      "label": "操作",
+      "reorderGroup": {
+        "cancel": {
+          "label": "オプショングループの並び替えをキャンセル"
+        },
+        "save": {
+          "confirm": "<bold>ブランドオプショングループ</bold>の並び順を保存しますか？",
+          "label": "オプショングループの並び順を保存",
+          "success": "並び順を保存しました"
+        },
+        "title": "オプショングループを並び替え"
+      },
+      "updateGroup": {
+        "success": "オプショングループ {name} を更新しました",
+        "title": "オプショングループを編集"
+      },
+      "viewModifiers": {
+        "title": "オプションを表示"
+      }
+    },
+    "label": "オプショングループ"
+  },
+  "modifiers": {
+    "actions": {
+      "createModifier": {
+        "success": "オプション {name} を追加しました",
+        "title": "オプションを追加"
+      },
+      "deleteModifier": {
+        "confirm": "<bold>{name}</bold> を削除しますか？",
+        "success": "オプション {name} を削除しました",
+        "title": "オプションを削除"
+      },
+      "label": "操作",
+      "reorderModifier": {
+        "cancel": {
+          "label": "オプションの並び替えをキャンセル"
+        },
+        "save": {
+          "confirm": "<bold>オプション</bold>の並び順を保存しますか？",
+          "label": "オプションの並び順を保存",
+          "success": "並び順を保存しました"
+        },
+        "title": "オプションを並び替え"
+      },
+      "updateModifier": {
+        "success": "オプション {name} を更新しました",
+        "title": "オプションを編集"
+      }
+    },
+    "cupSeal": {
+      "helperText": "このオプションを選んだときに使う封の種類",
+      "label": "封の種類",
+      "options": {
+        "film": "シール",
+        "lid": "フタ"
+      },
+      "placeholder": "指定なし"
+    },
+    "cupSize": {
+      "helperText": "このオプションを選んだときに使うカップサイズ",
+      "label": "カップサイズ",
+      "options": {
+        "12oz": "12 oz",
+        "16oz": "16 oz"
+      },
+      "placeholder": "指定なし"
+    },
+    "customerProvidedCup": {
+      "helperText": "1 杯ごとにマイカップ割引を差し引きます（最低 0）",
+      "label": "お客様のマイカップ"
+    },
+    "excludesModifierIds": {
+      "helperText": "このオプションと同時に選べません。双方向に適用されるため、相手側で設定する必要はありません",
+      "label": "同時に選べないオプション",
+      "placeholder": "オプションを選択してください"
+    },
+    "label": "オプション",
+    "priceAdjustment": {
+      "helperText": "店舗が独自の追加料金を設定していない場合に使用します",
+      "label": "推奨追加料金",
+      "placeholder": "推奨追加料金を入力してください"
+    },
+    "requiresModifierIds": {
+      "helperText": "これらのいずれかを選んだ後でのみ、このオプションを選べます",
+      "label": "前提となるオプション",
+      "placeholder": "オプションを選択してください"
+    },
+    "servingTemperatures": {
+      "helperText": "品目でこれらの提供温度が選ばれたときのみ選べます。すべて未選択の場合は制限なし"
+    }
+  },
   "reorder": "並び替え",
   "sections": {
     "actions": {

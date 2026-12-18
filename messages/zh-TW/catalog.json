@@ -58,6 +58,109 @@
     }
   },
   "label": "商品目錄",
+  "modifierGroups": {
+    "actions": {
+      "createGroup": {
+        "success": "成功新增選項群組 {name}",
+        "title": "新增選項群組"
+      },
+      "deleteGroup": {
+        "confirm": "確定要刪除 <bold>{name}</bold> 嗎？群組內的選項也會一起刪除。",
+        "success": "成功刪除選項群組 {name}",
+        "title": "刪除選項群組"
+      },
+      "label": "操作",
+      "reorderGroup": {
+        "cancel": {
+          "label": "取消選項群組排序"
+        },
+        "save": {
+          "confirm": "確定要儲存<bold>品牌選項群組</bold>排序嗎？",
+          "label": "儲存選項群組排序",
+          "success": "排序已儲存"
+        },
+        "title": "選項群組排序"
+      },
+      "updateGroup": {
+        "success": "成功更新選項群組 {name}",
+        "title": "編輯選項群組"
+      },
+      "viewModifiers": {
+        "title": "查看選項"
+      }
+    },
+    "label": "選項群組"
+  },
+  "modifiers": {
+    "actions": {
+      "createModifier": {
+        "success": "成功新增選項 {name}",
+        "title": "新增選項"
+      },
+      "deleteModifier": {
+        "confirm": "確定要刪除 <bold>{name}</bold> 嗎？",
+        "success": "成功刪除選項 {name}",
+        "title": "刪除選項"
+      },
+      "label": "操作",
+      "reorderModifier": {
+        "cancel": {
+          "label": "取消選項排序"
+        },
+        "save": {
+          "confirm": "確定要儲存<bold>選項</bold>排序嗎？",
+          "label": "儲存選項排序",
+          "success": "排序已儲存"
+        },
+        "title": "選項排序"
+      },
+      "updateModifier": {
+        "success": "成功更新選項 {name}",
+        "title": "編輯選項"
+      }
+    },
+    "cupSeal": {
+      "helperText": "選了這個選項時使用的封口",
+      "label": "封口",
+      "options": {
+        "film": "封膜",
+        "lid": "杯蓋"
+      },
+      "placeholder": "不指定"
+    },
+    "cupSize": {
+      "helperText": "選了這個選項時使用的杯型",
+      "label": "杯型",
+      "options": {
+        "12oz": "12 oz",
+        "16oz": "16 oz"
+      },
+      "placeholder": "不指定"
+    },
+    "customerProvidedCup": {
+      "helperText": "每杯扣自備杯折扣（最低為 0）",
+      "label": "客人自備杯"
+    },
+    "excludesModifierIds": {
+      "helperText": "不能和這個選項一起選；雙向生效，對方不必再設定",
+      "label": "不能一起選",
+      "placeholder": "請選擇選項"
+    },
+    "label": "選項",
+    "priceAdjustment": {
+      "helperText": "門市沒有自訂加價時使用",
+      "label": "建議加價",
+      "placeholder": "請輸入建議加價"
+    },
+    "requiresModifierIds": {
+      "helperText": "要先選了其中任一個選項，才能選這個選項",
+      "label": "需先選擇",
+      "placeholder": "請選擇選項"
+    },
+    "servingTemperatures": {
+      "helperText": "只在品項選了這些供應溫度時可選；都不勾代表不限"
+    }
+  },
   "reorder": "排序",
   "sections": {
     "actions": {

@@ -5,6 +5,8 @@ interface RouteParam {
   botId: string;
   cashDeviceId: string;
   catalogItemId: string;
+  catalogModifierGroupId: string;
+  catalogModifierId: string;
   catalogSectionId: string;
   couponId: string;
   groupId: string;

@@ -10,3 +10,13 @@ export type UpdateCatalogSectionDto =
 export type CatalogItem = components["schemas"]["CatalogItemResponseDto"];
 export type CatalogItemListResponse =
   components["schemas"]["CatalogItemListResponseDto"];
+export type CatalogModifierGroup =
+  components["schemas"]["CatalogModifierGroupResponseDto"];
+export type CatalogModifierGroupListResponse =
+  components["schemas"]["CatalogModifierGroupListResponseDto"];
+export type CatalogModifier =
+  components["schemas"]["CatalogModifierResponseDto"];
+export type CatalogModifierListResponse =
+  components["schemas"]["CatalogModifierListResponseDto"];
+export type CupSize = components["schemas"]["CupSize"];
+export type CupSeal = components["schemas"]["CupSeal"];

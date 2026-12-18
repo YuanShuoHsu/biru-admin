@@ -58,6 +58,109 @@
     }
   },
   "label": "Catalog",
+  "modifierGroups": {
+    "actions": {
+      "createGroup": {
+        "success": "Modifier group {name} created",
+        "title": "Add modifier group"
+      },
+      "deleteGroup": {
+        "confirm": "Are you sure you want to delete <bold>{name}</bold>? The modifiers in this group will also be deleted.",
+        "success": "Modifier group {name} deleted",
+        "title": "Delete modifier group"
+      },
+      "label": "Actions",
+      "reorderGroup": {
+        "cancel": {
+          "label": "Cancel Modifier Groups Reorder"
+        },
+        "save": {
+          "confirm": "Are you sure you want to save the <bold>brand modifier groups</bold> reorder?",
+          "label": "Save Modifier Groups Reorder",
+          "success": "Reorder saved"
+        },
+        "title": "Reorder Modifier Groups"
+      },
+      "updateGroup": {
+        "success": "Modifier group {name} updated",
+        "title": "Edit modifier group"
+      },
+      "viewModifiers": {
+        "title": "View modifiers"
+      }
+    },
+    "label": "Modifier groups"
+  },
+  "modifiers": {
+    "actions": {
+      "createModifier": {
+        "success": "Modifier {name} created",
+        "title": "Add modifier"
+      },
+      "deleteModifier": {
+        "confirm": "Are you sure you want to delete <bold>{name}</bold>?",
+        "success": "Modifier {name} deleted",
+        "title": "Delete modifier"
+      },
+      "label": "Actions",
+      "reorderModifier": {
+        "cancel": {
+          "label": "Cancel Modifiers Reorder"
+        },
+        "save": {
+          "confirm": "Are you sure you want to save the <bold>modifiers</bold> reorder?",
+          "label": "Save Modifiers Reorder",
+          "success": "Reorder saved"
+        },
+        "title": "Reorder Modifiers"
+      },
+      "updateModifier": {
+        "success": "Modifier {name} updated",
+        "title": "Edit modifier"
+      }
+    },
+    "cupSeal": {
+      "helperText": "The cup seal used when this modifier is chosen",
+      "label": "Cup seal",
+      "options": {
+        "film": "Sealing film",
+        "lid": "Lid"
+      },
+      "placeholder": "Not specified"
+    },
+    "cupSize": {
+      "helperText": "The cup size used when this modifier is chosen",
+      "label": "Cup size",
+      "options": {
+        "12oz": "12 oz",
+        "16oz": "16 oz"
+      },
+      "placeholder": "Not specified"
+    },
+    "customerProvidedCup": {
+      "helperText": "Each cup gets the own-cup discount (down to 0)",
+      "label": "Customer's own cup"
+    },
+    "excludesModifierIds": {
+      "helperText": "Cannot be chosen together with this modifier; applies both ways, so the other modifiers don't need to set it",
+      "label": "Cannot be combined with",
+      "placeholder": "Please select modifiers"
+    },
+    "label": "Modifiers",
+    "priceAdjustment": {
+      "helperText": "Used when a store has not set its own price adjustment",
+      "label": "Suggested price adjustment",
+      "placeholder": "Please enter the suggested price adjustment"
+    },
+    "requiresModifierIds": {
+      "helperText": "This modifier can only be chosen after any one of these is chosen",
+      "label": "Requires",
+      "placeholder": "Please select modifiers"
+    },
+    "servingTemperatures": {
+      "helperText": "Only available when the item is ordered at one of these temperatures; leave all unchecked to allow any"
+    }
+  },
   "reorder": "Order",
   "sections": {
     "actions": {
