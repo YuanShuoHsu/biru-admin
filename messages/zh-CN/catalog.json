@@ -1,5 +1,62 @@
 {
   "createdAt": "创建时间",
+  "items": {
+    "actions": {
+      "createItem": {
+        "success": "成功新增品项 {name}",
+        "title": "新增品项"
+      },
+      "deleteItem": {
+        "confirm": "确定要删除 <bold>{name}</bold> 吗？",
+        "success": "成功删除品项 {name}",
+        "title": "删除品项"
+      },
+      "label": "操作",
+      "reorderItem": {
+        "cancel": {
+          "label": "取消品项排序"
+        },
+        "save": {
+          "confirm": "确定要保存<bold>品项</bold>排序吗？",
+          "label": "保存品项排序",
+          "success": "排序已保存"
+        },
+        "title": "品项排序"
+      },
+      "updateItem": {
+        "success": "成功更新品项 {name}",
+        "title": "编辑品项"
+      }
+    },
+    "discontinued": {
+      "helperText": "开启后所有门店一起下架",
+      "label": "停止供应",
+      "options": {
+        "false": "供应中",
+        "true": "停止供应"
+      },
+      "status": "供应状态"
+    },
+    "label": "品项",
+    "priceSpecification": {
+      "price": {
+        "helperText": "只适用于跟随品牌售价的门店",
+        "label": "品牌促销价",
+        "placeholder": "请输入品牌促销价"
+      },
+      "validFrom": {
+        "label": "促销开始"
+      },
+      "validThrough": {
+        "label": "促销结束"
+      }
+    },
+    "suggestedPrice": {
+      "helperText": "门店没有自定售价时使用",
+      "label": "建议售价",
+      "placeholder": "请输入建议售价"
+    }
+  },
   "label": "商品目录",
   "reorder": "排序",
   "sections": {
@@ -28,6 +85,9 @@
       "updateSection": {
         "success": "成功更新分类 {name}",
         "title": "编辑分类"
+      },
+      "viewItems": {
+        "title": "查看品项"
       }
     },
     "description": {

@@ -1,5 +1,62 @@
 {
   "createdAt": "建立時間",
+  "items": {
+    "actions": {
+      "createItem": {
+        "success": "成功新增品項 {name}",
+        "title": "新增品項"
+      },
+      "deleteItem": {
+        "confirm": "確定要刪除 <bold>{name}</bold> 嗎？",
+        "success": "成功刪除品項 {name}",
+        "title": "刪除品項"
+      },
+      "label": "操作",
+      "reorderItem": {
+        "cancel": {
+          "label": "取消品項排序"
+        },
+        "save": {
+          "confirm": "確定要儲存<bold>品項</bold>排序嗎？",
+          "label": "儲存品項排序",
+          "success": "排序已儲存"
+        },
+        "title": "品項排序"
+      },
+      "updateItem": {
+        "success": "成功更新品項 {name}",
+        "title": "編輯品項"
+      }
+    },
+    "discontinued": {
+      "helperText": "開啟後所有門市一起下架",
+      "label": "停止供應",
+      "options": {
+        "false": "供應中",
+        "true": "停止供應"
+      },
+      "status": "供應狀態"
+    },
+    "label": "品項",
+    "priceSpecification": {
+      "price": {
+        "helperText": "只套用在跟隨品牌售價的門市",
+        "label": "品牌促銷價",
+        "placeholder": "請輸入品牌促銷價"
+      },
+      "validFrom": {
+        "label": "促銷開始"
+      },
+      "validThrough": {
+        "label": "促銷結束"
+      }
+    },
+    "suggestedPrice": {
+      "helperText": "門市沒有自訂售價時使用",
+      "label": "建議售價",
+      "placeholder": "請輸入建議售價"
+    }
+  },
   "label": "商品目錄",
   "reorder": "排序",
   "sections": {
@@ -28,6 +85,9 @@
       "updateSection": {
         "success": "成功更新分類 {name}",
         "title": "編輯分類"
+      },
+      "viewItems": {
+        "title": "查看品項"
       }
     },
     "description": {

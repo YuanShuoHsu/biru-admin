@@ -1,0 +1,78 @@
+import { useTranslations } from "next-intl";
+import * as z from "zod";
+
+import {
+  servingTemperatureLevelValues,
+  servingTemperatureValues,
+  sweetnessLevelValues,
+  sweetnessValues,
+} from "@/types/api";
+
+import {
+  refineRequiredLocalizedText,
+  refineOptionalLocalizedText,
+} from "@/utils/locale";
+
+export const useCatalogItemFormSchema = () => {
+  const tValidation = useTranslations("validation");
+
+  return z
+    .object({
+      name: z
+        .record(z.string(), z.string().trim())
+        .superRefine(
+          refineRequiredLocalizedText(tValidation("localizedText.required")),
+        ),
+      description: z
+        .record(
+          z.string(),
+          z
+            .string()
+            .trim()
+            .max(160, {
+              error: tValidation("description.maxLength"),
+            }),
+        )
+        .optional()
+        .superRefine(
+          refineOptionalLocalizedText(
+            tValidation("localizedText.completeOrEmpty"),
+          ),
+        ),
+      servingTemperatures: z.array(z.enum(servingTemperatureValues)),
+      recommendedServingTemperatureLevel: z
+        .enum(servingTemperatureLevelValues)
+        .nullable(),
+      sweetness: z.enum(sweetnessValues),
+      fixedSweetnessLevel: z.enum(sweetnessLevelValues).nullable(),
+      recommendedSweetnessLevel: z.enum(sweetnessLevelValues).nullable(),
+      suggestedPrice: z.string().trim(),
+      priceSpecification: z
+        .object({
+          price: z.string().trim(),
+          validFrom: z.string().trim(),
+          validThrough: z.string().trim(),
+        })
+        .refine(
+          ({ validFrom, validThrough }) =>
+            !validFrom || !validThrough || validFrom <= validThrough,
+          {
+            message: tValidation("validFrom.order"),
+            path: ["validThrough"],
+          },
+        ),
+      discontinued: z.boolean(),
+    })
+    .refine(
+      ({ fixedSweetnessLevel, sweetness }) =>
+        sweetness !== "Fixed" || !!fixedSweetnessLevel,
+      {
+        message: tValidation("fixedSweetnessLevel.notSelected"),
+        path: ["fixedSweetnessLevel"],
+      },
+    );
+};
+
+export type CatalogItemForm = z.infer<
+  ReturnType<typeof useCatalogItemFormSchema>
+>;
