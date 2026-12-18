@@ -12552,6 +12552,35 @@ export interface components {
       | "unitPrice";
     /** @enum {string} */
     UnitCode: "GRM" | "KGM" | "LTR" | "MLT" | "H87";
+    AnimalOriginsDto: {
+      /**
+       * @description 含豬肉或其可食部位原料時的原產地，以屠宰地（國）為準；ISO 3166-1 alpha-2
+       * @example [
+       *       "US"
+       *     ]
+       */
+      pork?: string[];
+      /**
+       * @description 含牛肉或其可食部位原料時的原產地，以屠宰地（國）為準；ISO 3166-1 alpha-2
+       * @example [
+       *       "US"
+       *     ]
+       */
+      beef?: string[];
+    };
+    /** @enum {string} */
+    Allergen:
+      | "Crustacean"
+      | "Mango"
+      | "Peanut"
+      | "Milk"
+      | "Egg"
+      | "TreeNut"
+      | "Sesame"
+      | "Gluten"
+      | "Soybean"
+      | "Fish"
+      | "Sulfite";
     IngredientResponseDto: {
       id: string;
       organizationId: string;
@@ -12585,6 +12614,14 @@ export interface components {
       /** @description 自製半成品的來源食譜 */
       recipeId?: string | null;
       recipeName?: components["schemas"]["LocalizedTextDto"] | null;
+      /** @description 豬肉、牛肉原料的原產地；自製半成品恆為 null */
+      animalOrigins?: components["schemas"]["AnimalOriginsDto"] | null;
+      geneticallyModified: boolean;
+      allergens: components["schemas"]["Allergen"][];
+      containsMeat: boolean;
+      containsEgg: boolean;
+      containsMilk: boolean;
+      containsFivePungent: boolean;
       /** @description 每基準單位價格 */
       unitPrice?: number | null;
       /** @description 包裝量，與 eligibleQuantity 相同 */
@@ -12664,6 +12701,38 @@ export interface components {
       inventoryLevelUnitText?: string | null;
       /** @description inventoryLevel 寫入帳本時的異動原因；不會存到 ingredient */
       transactionNote?: string | null;
+      /** @description 豬肉、牛肉原料的原產地，依包裝標示填寫；不含豬牛肉時為 null。帶 recipeId 時不能設定，改由來源食譜推算 */
+      animalOrigins?: components["schemas"]["AnimalOriginsDto"] | null;
+      /**
+       * @description 含基因改造原料，依包裝標示填寫。帶 recipeId 時不能設定，改由來源食譜推算
+       * @default false
+       */
+      geneticallyModified: boolean;
+      /**
+       * @description 含有的過敏原，依包裝標示填寫。帶 recipeId 時不能設定，改由來源食譜推算
+       * @default []
+       */
+      allergens: components["schemas"]["Allergen"][];
+      /**
+       * @description 含肉類或海鮮（含魚露、動物膠等動物來源成分），判定是否為素食。帶 recipeId 時不能設定
+       * @default false
+       */
+      containsMeat: boolean;
+      /**
+       * @description 含蛋，判定素食類別。帶 recipeId 時不能設定
+       * @default false
+       */
+      containsEgg: boolean;
+      /**
+       * @description 含奶，判定素食類別。帶 recipeId 時不能設定
+       * @default false
+       */
+      containsMilk: boolean;
+      /**
+       * @description 含植物五辛（蔥、蒜、韭、蕎、興渠），判定素食類別。帶 recipeId 時不能設定
+       * @default false
+       */
+      containsFivePungent: boolean;
     };
     CreateIngredientBatchDto: {
       /**
@@ -13137,6 +13206,38 @@ export interface components {
       inventoryLevelUnitText?: string | null;
       /** @description inventoryLevel 寫入帳本時的異動原因；不會存到 ingredient */
       transactionNote?: string | null;
+      /** @description 豬肉、牛肉原料的原產地，依包裝標示填寫；不含豬牛肉時為 null。帶 recipeId 時不能設定，改由來源食譜推算 */
+      animalOrigins?: components["schemas"]["AnimalOriginsDto"] | null;
+      /**
+       * @description 含基因改造原料，依包裝標示填寫。帶 recipeId 時不能設定，改由來源食譜推算
+       * @default false
+       */
+      geneticallyModified: boolean;
+      /**
+       * @description 含有的過敏原，依包裝標示填寫。帶 recipeId 時不能設定，改由來源食譜推算
+       * @default []
+       */
+      allergens: components["schemas"]["Allergen"][];
+      /**
+       * @description 含肉類或海鮮（含魚露、動物膠等動物來源成分），判定是否為素食。帶 recipeId 時不能設定
+       * @default false
+       */
+      containsMeat: boolean;
+      /**
+       * @description 含蛋，判定素食類別。帶 recipeId 時不能設定
+       * @default false
+       */
+      containsEgg: boolean;
+      /**
+       * @description 含奶，判定素食類別。帶 recipeId 時不能設定
+       * @default false
+       */
+      containsMilk: boolean;
+      /**
+       * @description 含植物五辛（蔥、蒜、韭、蕎、興渠），判定素食類別。帶 recipeId 時不能設定
+       * @default false
+       */
+      containsFivePungent: boolean;
     };
     IngredientPriceHistoryResponseDto: {
       id: string;
@@ -39069,6 +39170,21 @@ export const ingredientSortFieldValues: ReadonlyArray<
 export const unitCodeValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["UnitCode"]
 > = ["GRM", "KGM", "LTR", "MLT", "H87"];
+export const allergenValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["Allergen"]
+> = [
+  "Crustacean",
+  "Mango",
+  "Peanut",
+  "Milk",
+  "Egg",
+  "TreeNut",
+  "Sesame",
+  "Gluten",
+  "Soybean",
+  "Fish",
+  "Sulfite",
+];
 export const baseUnitCodeValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["BaseUnitCode"]
 > = ["GRM", "MLT", "H87"];

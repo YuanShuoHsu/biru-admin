@@ -96,9 +96,31 @@
         "title": "View stock movements"
       }
     },
+    "allergens": {
+      "label": "Allergens",
+      "helperText": "Check what the package or supplier lists. Menu items combine the allergens of the ingredients they use",
+      "options": {
+        "Crustacean": "Crustaceans",
+        "Mango": "Mango",
+        "Peanut": "Peanuts",
+        "Milk": "Milk (cow or goat)",
+        "Egg": "Eggs",
+        "TreeNut": "Tree nuts",
+        "Sesame": "Sesame",
+        "Gluten": "Cereals containing gluten (incl. oats)",
+        "Soybean": "Soybeans",
+        "Fish": "Fish",
+        "Sulfite": "Sulfites"
+      }
+    },
     "batchSuggestion": {
       "label": "Suggested today",
       "value": "{count, plural, one {# batch} other {# batches}}"
+    },
+    "beefOrigins": {
+      "label": "Beef origin",
+      "helperText": "The slaughter country shown on the package. Select every country listed",
+      "placeholder": "Please select your Beef origin"
     },
     "brand": {
       "label": "Brand",
@@ -112,6 +134,10 @@
       "label": "Content unit",
       "placeholder": "Please select your content unit"
     },
+    "geneticallyModified": {
+      "label": "Genetically modified",
+      "helperText": "Check when the package says genetically modified or contains genetically modified ingredients"
+    },
     "image": {
       "label": "Image"
     },
@@ -124,6 +150,9 @@
       "placeholder": "Please enter your inventory unit"
     },
     "label": "Ingredient",
+    "labels": {
+      "derivedFromRecipe": "Origin, GMO, allergen and vegetarian labels for house-made ingredients are derived from the source recipe's materials, so there is nothing to fill in here"
+    },
     "lowStock": "Low stock",
     "lowStockReached": "{names} dropped to or below the low stock threshold",
     "lowStockThreshold": {
@@ -146,6 +175,11 @@
     "outOfStock": "Out of stock",
     "oversoldReached": "{names} ran out of stock, but paid orders still stand. Please check the actual stock.",
     "packageRequired": "Please fill in content and unit first",
+    "porkOrigins": {
+      "label": "Pork origin",
+      "helperText": "The slaughter country shown on the package. Select every country listed",
+      "placeholder": "Please select your Pork origin"
+    },
     "price": {
       "label": "Price",
       "placeholder": "Please enter your price"
@@ -184,6 +218,16 @@
     "url": {
       "label": "Product link",
       "placeholder": "Please enter your Product link"
+    },
+    "vegetarian": {
+      "label": "Vegetarian labels",
+      "helperText": "Used to tell whether a menu item is vegan, lacto-ovo, lacto, ovo or plant-based with five pungent spices",
+      "options": {
+        "containsMeat": "Contains meat or seafood",
+        "containsEgg": "Contains egg",
+        "containsMilk": "Contains milk",
+        "containsFivePungent": "Contains the five pungent spices (scallion, garlic, chives, shallot, asafoetida)"
+      }
     }
   },
   "label": "Inventory",

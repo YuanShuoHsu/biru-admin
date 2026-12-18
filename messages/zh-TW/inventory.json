@@ -96,9 +96,31 @@
         "title": "查看庫存進出"
       }
     },
+    "allergens": {
+      "label": "過敏原",
+      "helperText": "依包裝或供應商標示勾選，菜單品項會依用到的食材合併顯示",
+      "options": {
+        "Crustacean": "甲殼類",
+        "Mango": "芒果",
+        "Peanut": "花生",
+        "Milk": "牛奶羊奶",
+        "Egg": "蛋",
+        "TreeNut": "堅果類",
+        "Sesame": "芝麻",
+        "Gluten": "含麩質之穀物（含燕麥）",
+        "Soybean": "大豆",
+        "Fish": "魚類",
+        "Sulfite": "亞硫酸鹽"
+      }
+    },
     "batchSuggestion": {
       "label": "今日建議量",
       "value": "{count, plural, other {# 批}}"
+    },
+    "beefOrigins": {
+      "label": "牛肉產地",
+      "helperText": "依包裝標示填寫屠宰國，有多個國家時都要選",
+      "placeholder": "請選擇您的牛肉產地"
     },
     "brand": {
       "label": "品牌",
@@ -112,6 +134,10 @@
       "label": "內容量單位",
       "placeholder": "請選擇您的內容量單位"
     },
+    "geneticallyModified": {
+      "label": "基因改造",
+      "helperText": "包裝標示「基因改造」或「含基因改造」時勾選"
+    },
     "image": {
       "label": "圖片"
     },
@@ -124,6 +150,9 @@
       "placeholder": "請輸入您的庫存單位"
     },
     "label": "食材",
+    "labels": {
+      "derivedFromRecipe": "自製半成品的產地、基改、過敏原與素食標示由來源食譜的原料推算，不需要在這裡填寫"
+    },
     "lowStock": "低庫存",
     "lowStockReached": "{names} 已降到低庫存警示量以下",
     "lowStockThreshold": {
@@ -146,6 +175,11 @@
     "outOfStock": "無庫存",
     "oversoldReached": "{names} 庫存不足，但已付款的訂單仍會成立，請確認實際庫存",
     "packageRequired": "請先填寫內容量與單位",
+    "porkOrigins": {
+      "label": "豬肉產地",
+      "helperText": "依包裝標示填寫屠宰國，有多個國家時都要選",
+      "placeholder": "請選擇您的豬肉產地"
+    },
     "price": {
       "label": "價格",
       "placeholder": "請輸入您的價格"
@@ -184,6 +218,16 @@
     "url": {
       "label": "商品連結",
       "placeholder": "請輸入您的商品連結"
+    },
+    "vegetarian": {
+      "label": "素食判定",
+      "helperText": "用來判斷菜單品項屬於全素、蛋奶素、奶素、蛋素或植物五辛素",
+      "options": {
+        "containsMeat": "含肉類或海鮮",
+        "containsEgg": "含蛋",
+        "containsMilk": "含奶",
+        "containsFivePungent": "含五辛（蔥、蒜、韭、蕎、興渠）"
+      }
     }
   },
   "label": "庫存",

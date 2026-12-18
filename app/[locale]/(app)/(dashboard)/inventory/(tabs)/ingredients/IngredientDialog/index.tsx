@@ -11,6 +11,7 @@ import {
   type IngredientFormInput,
   type IngredientFormOutput,
 } from "./definitions";
+import IngredientLabelFields from "./IngredientLabelFields";
 
 import FormBox from "@/components/FormBox";
 import LocalizedTextFields from "@/components/LocalizedTextFields";
@@ -32,6 +33,7 @@ import { useUploadAvatarSrc } from "@/hooks/useUploadAvatarSrc";
 import { apiClient } from "@/lib/api-client";
 
 import {
+  Alert,
   Autocomplete,
   Checkbox,
   CircularProgress,
@@ -161,12 +163,20 @@ const IngredientDialog = ({
     setValue,
   } = useForm<IngredientFormInput, unknown, IngredientFormOutput>({
     defaultValues: {
+      allergens: ingredient?.allergens ?? [],
+      beefOrigins: ingredient?.animalOrigins?.beef ?? [],
       brand: ingredient?.brand || "",
+      containsEgg: ingredient?.containsEgg ?? false,
+      containsFivePungent: ingredient?.containsFivePungent ?? false,
+      containsMeat: ingredient?.containsMeat ?? false,
+      containsMilk: ingredient?.containsMilk ?? false,
       eligibleQuantity: ingredient?.eligibleQuantity || "",
+      geneticallyModified: ingredient?.geneticallyModified ?? false,
       inventoryLevel: initialStock,
       inventoryLevelUnitText: ingredient?.inventoryLevelUnitText || "",
       note: ingredient?.note || "",
       openedShelfLifeDays: String(ingredient?.openedShelfLifeDays ?? ""),
+      porkOrigins: ingredient?.animalOrigins?.pork ?? [],
       shelfLifeDays: String(ingredient?.shelfLifeDays ?? ""),
       transactionNote: "",
       lowStockThreshold: initialLowStockThreshold,
@@ -340,9 +350,24 @@ const IngredientDialog = ({
       return;
     }
 
+    const sourced = !!values.recipeId;
+    const animalOrigins = {
+      ...(values.porkOrigins.length && { pork: values.porkOrigins }),
+      ...(values.beefOrigins.length && { beef: values.beefOrigins }),
+    };
+
     const body: CreateIngredientDto = {
       name: values.name,
       brand: values.brand || null,
+      // 自製半成品的標示由來源食譜推算，送出非預設值會被 API 拒絕
+      allergens: sourced ? [] : values.allergens,
+      animalOrigins:
+        !sourced && Object.keys(animalOrigins).length ? animalOrigins : null,
+      containsEgg: !sourced && values.containsEgg,
+      containsFivePungent: !sourced && values.containsFivePungent,
+      containsMeat: !sourced && values.containsMeat,
+      containsMilk: !sourced && values.containsMilk,
+      geneticallyModified: !sourced && values.geneticallyModified,
       ...(!values.recipeId && {
         eligibleQuantity: values.eligibleQuantity,
         eligibleQuantityUnitCode: values.unitCode,
@@ -645,6 +670,17 @@ const IngredientDialog = ({
             />
           </Grid>
         </StyledGrid>
+      )}
+      {recipeId ? (
+        <Alert severity="info">
+          {tInventory("ingredients.labels.derivedFromRecipe")}
+        </Alert>
+      ) : (
+        <IngredientLabelFields
+          control={control}
+          disabled={!editable}
+          setValue={setValue}
+        />
       )}
       <FormControl disabled={!editable}>
         <StyledFormControlLabel

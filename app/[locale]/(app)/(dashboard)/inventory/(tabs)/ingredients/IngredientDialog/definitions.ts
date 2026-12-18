@@ -3,7 +3,7 @@ import * as z from "zod";
 
 import { SHELF_LIFE_DAYS_MAX, UNIT_FACTORS } from "@/constants/inventory";
 
-import { unitCodeValues } from "@/types/api";
+import { allergenValues, unitCodeValues } from "@/types/api";
 
 import { maxPackages } from "@/utils/ingredients";
 import { refineRequiredLocalizedText } from "@/utils/locale";
@@ -29,13 +29,21 @@ export const useIngredientFormSchema = (
     });
 
   const ingredientFormObject = z.object({
+    allergens: z.array(z.enum(allergenValues)),
+    beefOrigins: z.array(z.string()),
     brand: z.string().trim().optional(),
+    containsEgg: z.boolean(),
+    containsFivePungent: z.boolean(),
+    containsMeat: z.boolean(),
+    containsMilk: z.boolean(),
     eligibleQuantity: z.string().trim(),
+    geneticallyModified: z.boolean(),
     inventoryLevel: z.string().trim().optional(),
     inventoryLevelUnitText: z.string().trim().optional(),
     lowStockThreshold: z.string().trim().optional(),
     note: z.string().trim().optional(),
     openedShelfLifeDays: shelfLifeDaysSchema,
+    porkOrigins: z.array(z.string()),
     shelfLifeDays: shelfLifeDaysSchema,
     transactionNote: z.string().trim().optional(),
     price: z.string().trim(),
