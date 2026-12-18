@@ -4,6 +4,7 @@
       "menu": "Variable cost rate estimated from menu recipes",
       "sales": "Variable cost and fee rates from actual sales {since}–{until}"
     },
+    "fixedCostSince": "{amount} (from {effectiveFrom})",
     "fixedCostTotal": "Total fixed costs",
     "item": {
       "cost": "Standard cost",
@@ -16,6 +17,7 @@
     "menuEstimate": "There are no sales with a known cost yet, so the variable cost rate is the average of menu items with a recipe and a price. It switches to actual sales once the store is trading.",
     "month": "Month",
     "noCostRate": "There are no sales with a known cost and no menu recipes yet, so the variable cost rate and break-even point can't be calculated.",
+    "noFixedCosts": "There are no fixed or personnel costs for this month yet. Enter monthly fixed costs such as rent and utilities under “Manage fixed costs” first.",
     "noPaymentFeeRate": "No payment fee data yet, so the break-even point leaves payment fees out for now.",
     "note": "Revenue includes tax; the 5% output tax is backed out of it. Fixed costs with a tax invoice, ingredients from suppliers that issue tax invoices and payment fees are costed without their deductible input tax, and the estimated business tax payable is output less input tax; the filing goes by the actual purchase invoices. Cost of goods uses recipes at current ingredient prices, including add-ons and modifiers. Personnel uses published payslips and estimates the rest from the schedule. Income tax follows Article 5 of the Income Tax Act by annualising the month's profit, so it is an estimate until the yearly filing. Daily figures are spread over the open days from the opening hours and special hours.",
     "personnel": {
@@ -36,7 +38,7 @@
       "grossMarginRate": "Gross margin",
       "incomeTax": "Estimated income tax",
       "inputTax": "Input tax",
-      "openDays": "{open, number} open days ({remaining, number} left)",
+      "openDays": "{open, plural, one {# open day} other {# open days}} ({remaining, number} left)",
       "outputTax": "Output tax",
       "paymentFeeRate": "Payment fee rate",
       "paymentFees": "Payment fees",
@@ -51,6 +53,25 @@
     "unestimatedEmployees": "{count, plural, one {# employee has} other {# employees have}} no published payslip and can't be estimated (for example, no pay terms), so {count, plural, one {is} other {are}} left out.",
     "unknownFeeOrders": "{count, plural, one {# ECPay order has} other {# ECPay orders have}} no fee data and {count, plural, one {is} other {are}} left out of payment fees.",
     "unpricedItems": "{count, plural, one {# item has} other {# items have}} no recipe or an unpriced ingredient and {count, plural, one {is} other {are}} left out of the cost of goods and the variable cost rate."
+  },
+  "customers": {
+    "name": "Name",
+    "email": "Email",
+    "spending": "Spending",
+    "spendingRank": "Spending rank",
+    "visits": "Visit days",
+    "visitsRank": "Visit days rank",
+    "month": "Month",
+    "period": {
+      "label": "Period",
+      "month": "By month",
+      "all": "All time"
+    },
+    "scope": {
+      "label": "Scope",
+      "brand": "Whole brand",
+      "store": "This store"
+    }
   },
   "export": "Export CSV",
   "groupBy": {
@@ -77,7 +98,64 @@
     "wasted": "Waste",
     "wastedCost": "Waste cost"
   },
+  "invoices": {
+    "amount": "Amount",
+    "anomalies": "{count, plural, =0 {No orders need attention} one {# order needs attention} other {# orders need attention}}",
+    "anomaly": {
+      "countedAt": "Counted at",
+      "error": "Error",
+      "invoiceStatus": "Invoice status",
+      "kind": "Issue",
+      "orderNumber": "Order number",
+      "total": "Total"
+    },
+    "count": "{count, plural, one {# document} other {# documents}}",
+    "kind": {
+      "notIssued": "No invoice issued",
+      "refundInvoiceFailed": "Refund invoice not processed"
+    },
+    "note": "Net is issued less voided and allowances. Tax on invoices to non-business buyers is backed out of the period total, so the net tax can differ by 1 from the three taxes subtracted. The CSV lists every invoice (including voided ones) and allowance issued in the period.",
+    "period": "Invoice period",
+    "summary": {
+      "allowances": "Allowances",
+      "issued": "Issued",
+      "net": "Net",
+      "voided": "Voided"
+    },
+    "tax": "Tax"
+  },
   "label": "Reports",
+  "menuEngineering": {
+    "category": {
+      "dog": "Dog",
+      "plowhorse": "Plowhorse",
+      "puzzle": "Puzzle",
+      "star": "Star"
+    },
+    "chart": {
+      "marginThreshold": "Margin threshold",
+      "point": "{name}: {quantity, plural, one {# serving} other {# servings}}, {unitGrossProfit} per serving",
+      "popularityThreshold": "Popularity threshold"
+    },
+    "item": {
+      "category": "Category",
+      "cost": "Standard cost",
+      "grossMarginRate": "Gross margin",
+      "grossProfit": "Gross profit",
+      "name": "Item",
+      "quantity": "Net servings",
+      "revenue": "Revenue excl. tax",
+      "unitGrossProfit": "Contribution margin per serving"
+    },
+    "marginThreshold": "Margin threshold per serving",
+    "note": "Stars meet both thresholds; plowhorses sell well but earn less per serving (consider repricing or cutting cost); puzzles earn well per serving but sell less (consider promoting them); dogs are below both. The margin threshold is the classified items' total gross profit ÷ their total net servings, the serving-weighted average margin per serving; the popularity threshold is their average net servings × 70%. Revenue excludes tax and is net of discounts and refunds. Cost uses recipes at current ingredient prices, the same as break-even, including add-ons and modifiers, not the prices at the time of sale. Items with no cost or with net servings ≤ 0 are left out of the quadrants and thresholds.",
+    "popularityThreshold": "Popularity threshold (servings)",
+    "unclassified": {
+      "noNetQuantity": "Not classified: net servings ≤ 0",
+      "unpriced": "Not classified: cost not set"
+    },
+    "unpricedItems": "{count, plural, one {# item has} other {# items have}} no recipe or a recipe with unpriced ingredients, so the cost isn't set and {count, plural, one {it is} other {they are}} left out of the quadrants and thresholds."
+  },
   "operatingCosts": {
     "actions": {
       "create": {
@@ -148,6 +226,8 @@
   },
   "sales": {
     "discount": "Discount",
+    "dislikes": "Dislikes",
+    "likes": "Likes",
     "net": "Net sales",
     "orders": "Orders",
     "quantity": "Quantity",
@@ -159,7 +239,10 @@
   "since": "Start date",
   "tabs": {
     "breakEven": "Break-even",
+    "customers": "Customer ranking",
     "inventory": "Inventory",
+    "invoices": "Invoices",
+    "menuEngineering": "Item profitability",
     "personnel": "Personnel cost",
     "sales": "Sales"
   },

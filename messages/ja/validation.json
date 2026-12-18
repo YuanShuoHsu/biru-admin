@@ -73,16 +73,15 @@
     "required": "国コードは必須です."
   },
   "customerAddr": {
+    "maxLength": "会社住所は {max} 文字以内で入力してください。",
     "required": "会社住所は必須です。"
   },
   "customerIdentifier": {
     "required": "統一番号は必須です。"
   },
   "customerName": {
+    "maxLength": "会社名は {max} 文字以内で入力してください。",
     "required": "会社名は必須です。"
-  },
-  "cutoffMinutes": {
-    "required": "閉店前の受付終了時間は必須です。"
   },
   "dateTime": {
     "invalid": "日時が無効です。"
@@ -132,17 +131,15 @@
   "gender": {
     "required": "性別は必須です。"
   },
-  "graceMinutes": {
-    "required": "超過猶予は必須です。"
+  "googleReviewUrl": {
+    "invalid": "https で始まる URL を入力してください。",
+    "maxLength": "リンクは {max} 文字以内で入力してください。"
   },
   "hasMap": {
     "invalid": "Google マップの「地図を埋め込む」の HTML または URL を貼り付けてください。"
   },
   "hiredAt": {
     "required": "入社日時は必須です。"
-  },
-  "holdMinutes": {
-    "required": "呼び出し後の確保時間は必須です。"
   },
   "image": {
     "notSelected": "画像を選択してください。"
@@ -188,10 +185,6 @@
   },
   "makeupStartsAt": {
     "required": "代休開始は必須です。"
-  },
-  "maxPartySize": {
-    "belowMin": "最大人数は最小人数以上にしてください。",
-    "required": "最大人数は必須です。"
   },
   "member": {
     "required": "メンバーを選択してください。"
@@ -260,21 +253,6 @@
   "payrollMonth": {
     "invalid": "給与月が無効です。"
   },
-  "pickupCutoffMinutes": {
-    "invalid": "閉店前の締め切りが無効です。",
-    "max": "閉店前の締め切りは {minutes} 分を超えることはできません。",
-    "required": "閉店前の締め切りは必須です。"
-  },
-  "pickupLeadMinutes": {
-    "invalid": "最短リードタイムが無効です。",
-    "max": "最短リードタイムは {days} 日未満にしてください。超えると予約できる時間帯がなくなります。",
-    "required": "最短リードタイムは必須です。"
-  },
-  "pickupMaxAdvanceDays": {
-    "invalid": "予約可能な最大日数が無効です。",
-    "max": "予約可能な最大日数は {days} 日を超えることはできません。",
-    "required": "予約可能な最大日数は必須です。"
-  },
   "pickupTime": {
     "beforeClosing": "閉店の {minutes} 分前までの受け取り時間を選択してください。",
     "closed": "営業時間内の受け取り時間を選択してください。",
@@ -292,6 +270,9 @@
   },
   "price": {
     "required": "価格を入力してください。"
+  },
+  "purchaseOrderItems": {
+    "required": "食材を1つ以上追加してください。"
   },
   "quantity": {
     "required": "数量は必須です。"
@@ -343,6 +324,9 @@
   "studentVacation": {
     "required": "冬休み・夏休みの開始日と終了日を選択してください。",
     "order": "終了日は開始日より前にできません。"
+  },
+  "supplierId": {
+    "notSelected": "仕入先を選択してください。"
   },
   "supplierName": {
     "required": "仕入先名は必須です。"
@@ -455,9 +439,6 @@
   "printed": {
     "notSelected": "実際の印刷結果を選択してください。"
   },
-  "printerIds": {
-    "notSelected": "プリンターを 1 台以上選択してください。"
-  },
   "resetReason": {
     "required": "リセット理由は必須です。"
   },
@@ -476,7 +457,7 @@
   "refundReason": {
     "required": "返金理由が「その他」の場合、補足説明は必須です。"
   },
-  "printerName": {
+  "kitchenStationName": {
     "required": "名称を入力してください。"
   },
   "checklistItemLabel": {
@@ -525,5 +506,41 @@
   },
   "cashDeviceVendor": {
     "maxLength": "メーカーは100文字以内で入力してください。"
+  },
+  "equipmentBrand": {
+    "maxLength": "ブランドは100文字以内で入力してください。"
+  },
+  "equipmentModel": {
+    "maxLength": "型番は100文字以内で入力してください。"
+  },
+  "equipmentName": {
+    "maxLength": "設備名は50文字以内で入力してください。",
+    "required": "設備名は必須です。"
+  },
+  "equipmentNote": {
+    "maxLength": "備考は 500 文字以内で入力してください。"
+  },
+  "equipmentTask": {
+    "required": "メンテナンス項目を選択してください。"
+  },
+  "equipmentTaskInterval": {
+    "required": "メンテナンス周期を少なくとも 1 つ設定してください。"
+  },
+  "equipmentTaskMenuItems": {
+    "required": "使用量の周期を設定する場合は、カウント対象の商品を少なくとも 1 つ選択してください。"
+  },
+  "equipmentTaskName": {
+    "maxLength": "メンテナンス項目名は 50 文字以内で入力してください。",
+    "required": "メンテナンス項目名は必須です。"
+  },
+  "maintenancePerformedAt": {
+    "maxDateTime": "現在以前の完了日時を選択してください。"
+  },
+  "wifiSsid": {
+    "requiredWithPassword": "パスワードを入力した場合は Wi-Fi 名を入力してください。",
+    "tooLong": "Wi-Fi 名は 32 バイト以内で入力してください（全角は約 10 文字）。"
+  },
+  "wifiPassword": {
+    "invalid": "Wi-Fi パスワードは半角英数字・スペース・記号で 63 文字以内、または 64 桁の 16 進数キーにしてください。オープンネットワークの場合は空欄にしてください。"
   }
 }

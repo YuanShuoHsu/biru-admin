@@ -149,7 +149,6 @@ interface MenusMenuIdSectionIdProps {
   quickFilterValue?: string;
   rowCount?: number;
   rows?: MenuItem[];
-  menuId?: string;
   menuSectionId?: string;
   sortBy?: MenuItemSortField;
   sortDirection?: SortDirection;
@@ -170,12 +169,12 @@ const MenusMenuIdSectionId = ({
   quickFilterValue,
   rowCount: initialRowCount = 0,
   rows: initialRows = [],
-  menuId = "",
   menuSectionId = "",
   sortBy,
   sortDirection,
 }: MenusMenuIdSectionIdProps) => {
   const openingHours = organization?.openingHours ?? "";
+  const organizationSlug = organization?.slug ?? "";
 
   const [toolbarMode, setToolbarMode] = useState<ToolbarMode>(null);
   const isReorderMode = toolbarMode === "reorder";
@@ -373,17 +372,24 @@ const MenusMenuIdSectionId = ({
     setDialog({
       content: (
         <CreateMenuItemDialog
-          menuId={menuId}
           mutate={mutate}
           menuSectionId={menuSectionId}
           openingHours={openingHours}
+          organizationSlug={organizationSlug}
         />
       ),
       formId: "create-menu-item-form",
       open: true,
       title: tMenus("items.actions.createItem.title"),
     });
-  }, [menuId, mutate, menuSectionId, openingHours, setDialog, tMenus]);
+  }, [
+    mutate,
+    menuSectionId,
+    openingHours,
+    organizationSlug,
+    setDialog,
+    tMenus,
+  ]);
 
   const handleUpdateItem = useCallback(
     (item: MenuItem) => {
@@ -394,6 +400,7 @@ const MenusMenuIdSectionId = ({
             item={item}
             mutate={mutate}
             openingHours={openingHours}
+            organizationSlug={organizationSlug}
           />
         ),
         formId: "update-menu-item-form",
@@ -401,7 +408,7 @@ const MenusMenuIdSectionId = ({
         title: tMenus("items.actions.updateItem.title"),
       });
     },
-    [canWrite, mutate, openingHours, setDialog, tMenus],
+    [canWrite, mutate, openingHours, organizationSlug, setDialog, tMenus],
   );
 
   const handleDeleteItem = useCallback(
@@ -427,14 +434,14 @@ const MenusMenuIdSectionId = ({
               }),
               { variant: "success" },
             );
-
-            mutate();
           } catch {
             enqueueSnackbar(
               tMenus("items.actions.deleteItem.error", { name: localizedName }),
               { variant: "error" },
             );
           }
+
+          mutate();
         },
         open: true,
         title: tMenus("items.actions.deleteItem.title"),
@@ -519,7 +526,11 @@ const MenusMenuIdSectionId = ({
   }, [apiRef, clearRowSelection]);
 
   const canUpdateItem = useCallback(
-    (item: MenuItem) => canWrite || (canUpdateAvailability && !!item.offer),
+    ({ offer }: MenuItem) =>
+      canWrite ||
+      (canUpdateAvailability &&
+        !!offer &&
+        offer.availability !== "Discontinued"),
     [canUpdateAvailability, canWrite],
   );
 

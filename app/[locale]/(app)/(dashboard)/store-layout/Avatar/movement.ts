@@ -32,6 +32,8 @@ const STEP_DOWN = 0.3;
 
 const FOOT_REACH = 0.35;
 
+const MAX_STEP = 0.1;
+
 interface Footprint {
   depth: number;
   width: number;
@@ -262,6 +264,7 @@ export const advanceAvatar = (
   layout: Solid[],
   movingBoxes: ElevatorBox[],
 ) => {
+  const step = Math.min(delta, MAX_STEP);
   const solids = [...layout, ...movingBoxes.map(toSolid)];
   const feet = state.y;
   const airborne = Boolean(state.verticalSpeed);
@@ -271,7 +274,7 @@ export const advanceAvatar = (
     const stepX = forwardX * towards - forwardZ * sideways;
     const stepZ = forwardZ * towards + forwardX * sideways;
     const length = Math.hypot(stepX, stepZ) || 1;
-    const scale = (speed * delta * Math.min(1, length)) / length;
+    const scale = (speed * step * Math.min(1, length)) / length;
 
     const nextX = clampToRoom(state.x + stepX * scale, STORE_LAYOUT_ROOM.width);
     const nextZ = clampToRoom(state.z + stepZ * scale, STORE_LAYOUT_ROOM.depth);
@@ -299,9 +302,9 @@ export const advanceAvatar = (
   }
 
   if (state.verticalSpeed || !grounded) {
-    state.verticalSpeed -= gravity * delta;
+    state.verticalSpeed -= gravity * step;
 
-    const nextY = state.y + state.verticalSpeed * delta;
+    const nextY = state.y + state.verticalSpeed * step;
 
     if (nextY > support) state.y = nextY;
     else {

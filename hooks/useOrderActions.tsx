@@ -20,7 +20,6 @@ import type {
   OrderInvoice,
   OrderInvoicePrint,
   OrderStatus,
-  OrderTicketPrinterStatus,
   OrderTransition,
 } from "@/types/orders";
 import type { InvoicePrinterStatus } from "@/types/organizations";
@@ -36,12 +35,6 @@ import RefundOrderDialogContent, {
 import ResolveInvoicePrintDialogContent, {
   RESOLVE_INVOICE_PRINT_FORM_ID,
 } from "@/app/[locale]/(app)/(dashboard)/orders/ResolveInvoicePrintDialogContent";
-import ResolveOrderTicketDialogContent, {
-  RESOLVE_ORDER_TICKET_FORM_ID,
-} from "@/app/[locale]/(app)/(dashboard)/orders/ResolveOrderTicketDialogContent";
-import ReprintOrderTicketDialogContent, {
-  REPRINT_ORDER_TICKET_FORM_ID,
-} from "@/app/[locale]/(app)/(dashboard)/orders/ReprintOrderTicketDialogContent";
 import ResetInvoicePrintDialogContent, {
   RESET_INVOICE_PRINT_FORM_ID,
 } from "@/app/[locale]/(app)/(dashboard)/orders/ResetInvoicePrintDialogContent";
@@ -136,31 +129,6 @@ export const usePrintInvoiceBlocker = (organizationSlug: string) => {
 
 export const canVoidInvoice = ({ invoice }: AdminOrderResponse) =>
   invoice?.status === "issued";
-
-export const useOrderTicketPrinterStatuses = (organizationSlug: string) =>
-  useSWR<OrderTicketPrinterStatus[]>(
-    organizationSlug
-      ? `/api/organizations/${organizationSlug}/order-ticket-printers/status`
-      : null,
-    { refreshInterval: PRINTER_STATUS_REFRESH_MS },
-  ).data;
-
-const orderTicketPrintersOf = (
-  { orderTicketPrinterIds }: AdminOrderResponse,
-  printers: OrderTicketPrinterStatus[] | undefined,
-) => printers?.filter(({ id }) => orderTicketPrinterIds.includes(id)) ?? [];
-
-export const canReprintOrderTicket = (
-  order: AdminOrderResponse,
-  printers: OrderTicketPrinterStatus[] | undefined,
-) =>
-  order.orderTicketReprintable &&
-  !!orderTicketPrintersOf(order, printers).length;
-
-export const findUnresolvedOrderTicket = ({
-  orderTicketJobs,
-}: AdminOrderResponse) =>
-  orderTicketJobs.find(({ status }) => status === "unknown");
 
 export const useOrderActions = (
   organizationSlug: string,
@@ -473,52 +441,6 @@ export const useOrderActions = (
     [mutate, organizationSlug, setDialog, tOrders],
   );
 
-  const orderTicketPrinters = useOrderTicketPrinterStatuses(organizationSlug);
-
-  const handleConfirmReprintOrderTicket = useCallback(
-    (order: AdminOrderResponse) => {
-      const printers = orderTicketPrintersOf(order, orderTicketPrinters);
-      if (!printers.length) return;
-
-      setDialog({
-        content: (
-          <ReprintOrderTicketDialogContent
-            mutate={mutate}
-            order={order}
-            organizationSlug={organizationSlug}
-            printers={printers}
-          />
-        ),
-        formId: REPRINT_ORDER_TICKET_FORM_ID,
-        open: true,
-        title: tOrders("actions.reprintOrderTicket.title"),
-      });
-    },
-    [mutate, orderTicketPrinters, organizationSlug, setDialog, tOrders],
-  );
-
-  const handleResolveOrderTicket = useCallback(
-    (order: AdminOrderResponse) => {
-      const job = findUnresolvedOrderTicket(order);
-      if (!job) return;
-
-      setDialog({
-        content: (
-          <ResolveOrderTicketDialogContent
-            job={job}
-            mutate={mutate}
-            order={order}
-            organizationSlug={organizationSlug}
-          />
-        ),
-        formId: RESOLVE_ORDER_TICKET_FORM_ID,
-        open: true,
-        title: tOrders("actions.resolveOrderTicket.title"),
-      });
-    },
-    [mutate, organizationSlug, setDialog, tOrders],
-  );
-
   const handleResolveInvoicePrint = useCallback(
     (order: AdminOrderResponse) => {
       const printJob = order.invoice?.printJob;
@@ -546,13 +468,11 @@ export const useOrderActions = (
     handleCancelInvoicePrint,
     handleConfirmIssueInvoice,
     handleConfirmPrintInvoice,
-    handleConfirmReprintOrderTicket,
     handleConfirmResetInvoicePrint,
     handleConfirmStatusAction,
     handleConfirmVoidInvoice,
     handleRefund,
     handleResolveInvoicePrint,
-    handleResolveOrderTicket,
     handleUpdateCustomer,
     handleViewOrder,
     pendingInvoicePrintOrderIds,

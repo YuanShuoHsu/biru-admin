@@ -68,7 +68,6 @@
         "title": "品目を一括削除"
       },
       "createItem": {
-        "error": "品目の追加に失敗しました",
         "success": "品目 {name} を追加しました",
         "title": "品目を追加"
       },
@@ -95,7 +94,6 @@
         "title": "品目を並び替え"
       },
       "updateItem": {
-        "error": "品目の更新に失敗しました",
         "success": "品目 {name} を更新しました",
         "title": "品目を編集"
       }
@@ -115,7 +113,6 @@
           "title": "追加オプションを一括削除"
         },
         "createAddOn": {
-          "error": "{name}の追加に失敗しました",
           "success": "{name}を追加しました",
           "title": "追加オプションを追加"
         },
@@ -139,7 +136,6 @@
           "title": "アドオンを並び替え"
         },
         "updateAddOn": {
-          "error": "{name}の更新に失敗しました",
           "success": "{name}を更新しました",
           "title": "追加オプションを編集"
         }
@@ -174,7 +170,6 @@
     "modifierGroups": {
       "actions": {
         "attach": {
-          "error": "オプショングループの紐付けに失敗しました",
           "success": "オプショングループ {name} を紐付けました",
           "title": "オプショングループを紐付け"
         },
@@ -317,6 +312,12 @@
       "placeholder": "URLを入力してください"
     }
   },
+  "kitchenStation": {
+    "itemHelperText": "未指定の場合はカテゴリーの設定に従い、どこにも指定がなければすべてのステーションに表示されます",
+    "label": "ステーション",
+    "placeholder": "未指定",
+    "sectionHelperText": "未指定の場合は上位カテゴリーの設定に従い、どこにも指定がなければすべてのステーションに表示されます"
+  },
   "label": "メニュー",
   "modifierGroups": {
     "actions": {
@@ -325,7 +326,7 @@
           "label": "オプショングループの一括削除をキャンセル"
         },
         "submit": {
-          "confirm": "以下の <bold>{count} 件のオプショングループ</bold>を削除しますか？グループ内のオプションも削除されます。",
+          "confirm": "以下の <bold>{count} 件のオプショングループ</bold>を削除しますか？グループ内のオプションも削除され、これらのグループを使用している品目でもこれらのオプションを選べなくなります。",
           "error": "オプショングループの一括削除に失敗しました",
           "label": "選択したオプショングループを削除（{count}）",
           "success": "オプショングループ {count} 件を削除しました"
@@ -333,12 +334,11 @@
         "title": "オプショングループを一括削除"
       },
       "createGroup": {
-        "error": "オプショングループの追加に失敗しました",
         "success": "オプショングループ {name} を追加しました",
         "title": "オプショングループを追加"
       },
       "deleteGroup": {
-        "confirm": "<bold>{name}</bold> を削除してもよろしいですか？グループ内のオプションも削除されます。",
+        "confirm": "<bold>{name}</bold> を削除してもよろしいですか？グループ内のオプションも削除され、このグループを使用している品目でもこれらのオプションを選べなくなります。",
         "error": "オプショングループ {name} の削除に失敗しました",
         "success": "オプショングループ {name} を削除しました",
         "title": "オプショングループを削除"
@@ -357,7 +357,6 @@
         "title": "オプショングループを並び替え"
       },
       "updateGroup": {
-        "error": "オプショングループの更新に失敗しました",
         "success": "オプショングループ {name} を更新しました",
         "title": "オプショングループを編集"
       },
@@ -395,7 +394,6 @@
         "title": "オプションを一括削除"
       },
       "createModifier": {
-        "error": "オプションの追加に失敗しました",
         "success": "オプション {name} を追加しました",
         "title": "オプションを追加"
       },
@@ -419,7 +417,6 @@
         "title": "オプションを並び替え"
       },
       "updateModifier": {
-        "error": "オプションの更新に失敗しました",
         "success": "オプション {name} を更新しました",
         "title": "オプションを編集"
       }
@@ -427,6 +424,11 @@
     "displayName": {
       "label": "オプション名",
       "placeholder": "オプション名を入力してください"
+    },
+    "eligibleQuantity": {
+      "maxValue": {
+        "helperText": "このオプションを選んだ品目と追加オプションの数量を合計します。ログイン会員は当日の累計、未ログインのお客様は注文ごとに数えます"
+      }
     },
     "priceAdjustment": {
       "label": "追加料金",
@@ -436,12 +438,6 @@
   "name": {
     "label": "メニュー名",
     "placeholder": "メニュー名を入力してください"
-  },
-  "orderTicketPrinter": {
-    "itemHelperText": "未指定の場合はカテゴリーの設定に従います",
-    "label": "オーダー伝票プリンター",
-    "placeholder": "未指定",
-    "sectionHelperText": "未指定の場合はデフォルトのプリンター「{name}」で印刷されます"
   },
   "printMenu": {
     "download": "PDF をダウンロード",
@@ -471,7 +467,6 @@
         "title": "セクションを一括削除"
       },
       "createSection": {
-        "error": "セクションの追加に失敗しました",
         "success": "セクション {name} を追加しました",
         "title": "セクションを追加"
       },
@@ -516,7 +511,6 @@
   "settings": {
     "actions": {
       "save": {
-        "error": "{name} のメニュー設定の保存に失敗しました",
         "label": "設定を保存",
         "success": "{name} のメニュー設定を保存しました"
       },

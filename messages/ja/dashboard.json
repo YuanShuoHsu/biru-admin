@@ -13,6 +13,7 @@
       "90d": "過去3ヶ月",
       "365d": "過去1年間"
     },
+    "periodAdded": "{period} +{count, number}",
     "revenue": "売上",
     "discount": "割引額"
   },
@@ -42,12 +43,22 @@
   },
   "checklists": {
     "incomplete": "未完了のチェックリスト",
-    "incompleteValue": "{incomplete, number} / {total, number} 件未完了"
+    "incompleteValue": "{incomplete, number} / {total, number} 件未完了",
+    "allCompleted": "今日のチェックリストはすべて完了しました"
   },
   "breakEven": {
     "period": "今月",
     "reached": "今月の達成額 {revenue}",
     "remainingDaily": "残り {days, number} 営業日、1 日あたり {amount}",
     "unavailable": "まだ計算できません"
+  },
+  "maintenance": {
+    "due": "保守予定",
+    "dueValue": "{count, number} 件",
+    "period": "{days, number} 日以内に期限",
+    "task": "{equipment}：{task}",
+    "overdue": "期限切れ",
+    "dueAt": "{date} 期限",
+    "servings": "提供数 {servings, number} / {interval, number}"
   }
 }

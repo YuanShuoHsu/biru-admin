@@ -1,7 +1,5 @@
 "use client";
 
-import { useRouter } from "@/i18n/navigation";
-
 import { Skeleton, Typography } from "@mui/material";
 
 import {
@@ -29,8 +27,6 @@ const ChartCard = ({
   title,
   value,
 }: ChartCardProps) => {
-  const router = useRouter();
-
   const content = (
     <StyledCardContent>
       <Typography component="h3" variant="subtitle2">
@@ -57,9 +53,7 @@ const ChartCard = ({
   return (
     <StyledCard variant="outlined">
       {href ? (
-        <StyledCardActionArea onClick={() => router.push(href)}>
-          {content}
-        </StyledCardActionArea>
+        <StyledCardActionArea href={href}>{content}</StyledCardActionArea>
       ) : (
         content
       )}

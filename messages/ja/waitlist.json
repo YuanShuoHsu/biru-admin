@@ -24,6 +24,10 @@
   },
   "add": {
     "label": "順番待ちを追加",
+    "lang": {
+      "helperText": "順番待ち通知メールの言語です。メールアドレスが認証済み会員のものの場合は、会員アカウントの言語を使用します",
+      "label": "通知の言語"
+    },
     "partySize": {
       "label": "人数",
       "placeholder": "人数を選択してください",
@@ -40,11 +44,13 @@
   },
   "count": "{count} 組",
   "disabled": "この店舗では店頭の順番待ちがオフになっています。組織設定の「順番待ち」タブからオンにしてください。",
+  "disabledWithTickets": "店頭の順番待ちはオフのため、新しい順番待ち番号は発行されません。以下の順番待ちは引き続き呼び出し・案内・キャンセルなどの操作を行えます。再開するには、組織設定の「順番待ち」タブからオンにしてください。",
   "edit": {
     "action": "編集",
     "label": "順番待ちを編集",
     "renumbered": "人数のグループが変わったため、{from} を {to} に変更し最後尾に移動しました",
-    "success": "{ticketNumber} を更新しました"
+    "success": "{ticketNumber} を更新しました",
+    "unavailable": "{ticketNumber} は編集できなくなりました"
   },
   "empty": "順番待ちはありません",
   "group": "{prefix} 区分",
@@ -52,7 +58,7 @@
   "list": {
     "actions": "操作",
     "calledAt": "呼び出し日時",
-    "confirmedAt": "来店確定日時",
+    "confirmedAt": "確認日時",
     "createdAt": "受付日時",
     "email": "メールアドレス",
     "endedAt": "終了日時",
@@ -76,7 +82,7 @@
   "ticket": {
     "calledAt": "呼び出し {time}",
     "cancelledAt": "キャンセル {time}",
-    "confirmed": "来店確定",
+    "confirmed": "確認済み",
     "createdAt": "受付 {time}",
     "expiredAt": "期限切れ {time}",
     "holdUntil": "{time} まで確保",

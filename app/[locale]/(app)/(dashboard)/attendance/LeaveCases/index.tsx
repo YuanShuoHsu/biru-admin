@@ -15,6 +15,7 @@ import { renderEmptyableCell } from "@/components/EmptyCell";
 import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
 import { DEFAULT_PAGE_SIZE, getPageSizeOptions } from "@/constants/pagination";
 
+import { useCsvDownload } from "@/hooks/useCsvDownload";
 import { useDataGridQueryState } from "@/hooks/useDataGridQueryState";
 import {
   useDateFilterOperators,
@@ -58,7 +59,10 @@ import {
   formatLeaveDuration,
   getStatutoryLeaveName,
 } from "@/utils/attendance";
-import { getDataGridSearchParams } from "@/utils/dataGrid";
+import {
+  getDataGridFilterSortParams,
+  getDataGridSearchParams,
+} from "@/utils/dataGrid";
 import { getAttendanceLeaveTypeNameEnumOptions } from "@/utils/enumOptions";
 import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
@@ -168,6 +172,7 @@ const LeaveCases = ({
   const format = useFormatter();
 
   const tAttendance = useTranslations("attendance");
+  const tCommon = useTranslations("common");
 
   const enumOptions = useMemo(
     () => getAttendanceLeaveTypeNameEnumOptions(tAttendance),
@@ -184,6 +189,8 @@ const LeaveCases = ({
     canViewAll ? "org" : "me",
     "leave-cases",
   );
+
+  const { download, downloading } = useCsvDownload();
 
   const {
     data: { data: rows, total: rowCount } = {
@@ -280,12 +287,13 @@ const LeaveCases = ({
               }),
               { variant: "success" },
             );
-            mutate();
           } catch (error) {
             enqueueSnackbar(getErrorMessage(error), {
               variant: "error",
             });
           }
+
+          mutate();
         },
         open: true,
         title: tAttendance("leaveCases.actions.delete"),
@@ -381,7 +389,7 @@ const LeaveCases = ({
               ({ employeeName, id, leaveTypeName, leaveTypeStatutoryKind }) => (
                 <ListItem disableGutters key={id}>
                   <ListItemText
-                    primary={`${employeeName} · ${getStatutoryLeaveName(
+                    primary={`${employeeName}${tCommon("middleDot")}${getStatutoryLeaveName(
                       tAttendance,
                       {
                         name: leaveTypeName,
@@ -440,6 +448,7 @@ const LeaveCases = ({
     selectedRows,
     setDialog,
     tAttendance,
+    tCommon,
   ]);
 
   const handleCancelLeaveCaseBatchDelete = useCallback(() => {
@@ -718,6 +727,20 @@ const LeaveCases = ({
         paginationModel={paginationModel}
         rowCount={rowCount}
         rows={rows}
+        slotProps={{
+          ...DATA_GRID_PROPS.slotProps,
+          toolbar: {
+            exportingCsv: downloading,
+            onExportCsv:
+              canViewAll && organization
+                ? (fileName) =>
+                    download(
+                      `${base}/export.csv?${getDataGridFilterSortParams(filterModel, sortModel, enumOptions)}`,
+                      fileName,
+                    )
+                : undefined,
+          },
+        }}
         sortingMode="server"
         sortModel={sortModel}
       />

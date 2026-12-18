@@ -94,6 +94,7 @@ const ModifiersContent = async ({
     <Modifiers
       {...props}
       key={organizationSlug}
+      organizationSlug={organizationSlug}
       rowCount={rowCount}
       rows={rows}
     />

@@ -24,6 +24,7 @@ import { useDialogStore } from "@/providers/dialog-store-provider";
 
 import type { ModifierGroup } from "@/types/menus";
 
+import { getErrorMessage } from "@/utils/errors";
 import { localize } from "@/utils/locale";
 
 interface ModifierGroupDialogProps {
@@ -110,10 +111,8 @@ const ModifierGroupDialog = ({
       closeDialog();
 
       mutate();
-    } catch {
-      enqueueSnackbar(tMenus(`modifierGroups.actions.${action}.error`), {
-        variant: "error",
-      });
+    } catch (error) {
+      enqueueSnackbar(getErrorMessage(error), { variant: "error" });
 
       setDialog({ confirmLoading: false });
     }

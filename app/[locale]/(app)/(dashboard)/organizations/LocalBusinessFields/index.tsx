@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import {
+  useFormState,
   useWatch,
   type Control,
   type FieldError,
@@ -44,6 +45,8 @@ const LocalBusinessFields = ({
   const tCommon = useTranslations("common");
   const tOrganizations = useTranslations("organizations");
 
+  const { isSubmitted } = useFormState({ control });
+
   const addressCountry = useWatch({ control, name: "addressCountry" });
   const openingHours = useWatch({ control, name: "openingHours" });
   const telephone = useWatch({ control, name: "telephone" });
@@ -56,7 +59,9 @@ const LocalBusinessFields = ({
         error={!!errors.openingHours}
         fullWidth
         label={tOrganizations("localBusiness.openingHours.label")}
-        onChange={(value) => setValue("openingHours", value)}
+        onChange={(value) =>
+          setValue("openingHours", value, { shouldValidate: isSubmitted })
+        }
         value={openingHours}
       />
       <TextField

@@ -23,21 +23,15 @@ import { useDialogStore } from "@/providers/dialog-store-provider";
 
 import type {
   AttendanceHolidaySubstitute,
-  AttendanceShift,
+  AttendanceHolidaySubstituteCandidates,
 } from "@/types/attendance";
 
-import {
-  attendanceCalendarPath,
-  attendancePath,
-  formatScheduledShift,
-} from "@/utils/attendance";
+import { attendancePath, formatScheduledShift } from "@/utils/attendance";
 import { fetcher } from "@/utils/fetcher";
 import { getErrorMessage } from "@/utils/errors";
 
 dayjs.extend(utc);
 dayjs.extend(timezonePlugin);
-
-const SUBSTITUTE_SEARCH_DAYS = 90;
 
 interface SubstituteDialogProps {
   mutate: () => void;
@@ -59,29 +53,20 @@ const SubstituteDialog = ({
   const substituteFormSchema = useSubstituteFormSchema();
 
   const holiday = dayjs.tz(row.holidayDate, STORE_TIMEZONE);
-  const from = holiday.startOf("week").toISOString();
   const today = dayjs().tz(STORE_TIMEZONE).startOf("day");
   const earliestSuggestion = holiday.isAfter(today) ? holiday : today;
-  const to = earliestSuggestion.add(SUBSTITUTE_SEARCH_DAYS, "day");
 
   const {
-    data: shifts,
+    data: candidates,
     error,
     isLoading,
   } = useSWR(
-    attendanceCalendarPath(organizationSlug, "shifts", from, to.toISOString()),
-    (url: string) => fetcher<AttendanceShift[]>(url),
+    `${attendancePath(organizationSlug, "org", "holiday-substitutes/candidate-shifts")}?${new URLSearchParams({ employeeId: row.employeeId, holidayDate: row.holidayDate })}`,
+    (url: string) => fetcher<AttendanceHolidaySubstituteCandidates>(url),
     { onError: () => undefined },
   );
 
-  const options = (shifts ?? [])
-    .filter(
-      (shift) =>
-        shift.employeeId === row.employeeId &&
-        shift.dayKind === "workday" &&
-        shift.status !== "cancelled",
-    )
-    .sort((first, second) => dayjs(first.startsAt).diff(second.startsAt));
+  const options = candidates?.data ?? [];
 
   const nearestShiftId = (
     options.find(
@@ -156,9 +141,12 @@ const SubstituteDialog = ({
         fullWidth
         helperText={
           errors.shiftId?.message ??
-          (shifts && !options.length
+          (candidates && !options.length
             ? tAttendance("holidaySubstitutes.noWorkdayShifts", {
-                date: format.dateTime(to.toDate(), "date"),
+                date: format.dateTime(
+                  dayjs.tz(candidates.searchUntil, STORE_TIMEZONE).toDate(),
+                  "date",
+                ),
               })
             : undefined)
         }

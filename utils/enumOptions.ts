@@ -25,6 +25,7 @@ import {
   invoiceStatusValues,
   invoiceTypeValues,
   itemAvailabilityValues,
+  menuEngineeringCategoryValues,
   operatingCostCategoryValues,
   orderModeValues,
   orderResponseDtoModeValues,
@@ -33,6 +34,7 @@ import {
   organizationPointTransactionDtoTypeValues,
   payrollEarningCategoryValues,
   payrollStatementStatusValues,
+  purchaseOrderStatusValues,
   quantBotExecutorValues,
   quantBotModeValues,
   quantBotStatusValues,
@@ -100,6 +102,10 @@ export const getBannerEnumOptions = (
     { label: tBanners("isActive.active"), value: "true" },
     { label: tBanners("isActive.inactive"), value: "false" },
   ],
+  status: (["live", "scheduled", "ended"] as const).map((value) => ({
+    label: tBanners(`status.${value}`),
+    value,
+  })),
 });
 
 export const getStorePhotoEnumOptions = (
@@ -235,6 +241,15 @@ export const getInventoryTransactionEnumOptions = (
   })),
   wasteReason: wasteReasonValues.map((value) => ({
     label: tInventory(`transactions.wasteReason.options.${value}`),
+    value,
+  })),
+});
+
+export const getPurchaseOrderEnumOptions = (
+  tInventory: ReturnType<typeof useTranslations<"inventory">>,
+) => ({
+  status: purchaseOrderStatusValues.map((value) => ({
+    label: tInventory(`purchaseOrders.status.options.${value}`),
     value,
   })),
 });
@@ -401,6 +416,15 @@ export const getOperatingCostEnumOptions = (
 ) => ({
   category: operatingCostCategoryValues.map((value) => ({
     label: tReports(`operatingCosts.category.options.${value}`),
+    value,
+  })),
+});
+
+export const getMenuEngineeringEnumOptions = (
+  tReports: ReturnType<typeof useTranslations<"reports">>,
+) => ({
+  category: menuEngineeringCategoryValues.map((value) => ({
+    label: tReports(`menuEngineering.category.${value}`),
     value,
   })),
 });

@@ -21,14 +21,21 @@ import { useDialogStore } from "@/providers/dialog-store-provider";
 
 import type { Menu } from "@/types/menus";
 
+import { getErrorMessage } from "@/utils/errors";
+import { uploadImage } from "@/utils/images";
 import { localize } from "@/utils/locale";
 
 interface UpdateMenuDialogProps {
   menu: Menu;
   mutate: () => void;
+  organizationSlug: string;
 }
 
-const UpdateMenuDialog = ({ menu, mutate }: UpdateMenuDialogProps) => {
+const UpdateMenuDialog = ({
+  menu,
+  mutate,
+  organizationSlug,
+}: UpdateMenuDialogProps) => {
   const { closeDialog, setDialog } = useDialogStore((state) => state);
 
   const locale = useLocale();
@@ -68,7 +75,14 @@ const UpdateMenuDialog = ({ menu, mutate }: UpdateMenuDialogProps) => {
         body: {
           name,
           description,
-          ...(imageSrc !== (menu.imageUrl || null) && { image: imageSrc }),
+          ...(imageSrc !== (menu.imageUrl || null) && {
+            image:
+              imageSrc &&
+              (await uploadImage(
+                `/api/organizations/${organizationSlug}/images/menu`,
+                imageSrc,
+              )),
+          }),
         },
       });
 
@@ -79,11 +93,8 @@ const UpdateMenuDialog = ({ menu, mutate }: UpdateMenuDialogProps) => {
 
       closeDialog();
       mutate();
-    } catch {
-      enqueueSnackbar(
-        tMenus("settings.actions.save.error", { name: displayName }),
-        { variant: "error" },
-      );
+    } catch (error) {
+      enqueueSnackbar(getErrorMessage(error), { variant: "error" });
 
       setDialog({ confirmLoading: false });
     }

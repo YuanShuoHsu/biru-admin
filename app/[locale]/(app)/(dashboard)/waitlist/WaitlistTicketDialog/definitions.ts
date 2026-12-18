@@ -2,6 +2,8 @@ import { type CountryCode, isValidPhoneNumber } from "libphonenumber-js";
 import { useTranslations } from "next-intl";
 import * as z from "zod";
 
+import { staffWaitlistTicketDtoLangValues } from "@/types/api";
+
 export const useWaitlistTicketFormSchema = () => {
   const tValidation = useTranslations("validation");
 
@@ -14,6 +16,7 @@ export const useWaitlistTicketFormSchema = () => {
         z.literal(""),
         z.email({ error: tValidation("email.invalid") }),
       ]),
+      lang: z.enum(staffWaitlistTicketDtoLangValues),
       name: z
         .string()
         .trim()

@@ -5,6 +5,7 @@
 import { useTranslations } from "next-intl";
 import { useSnackbar } from "notistack";
 import { Suspense } from "react";
+import { useSWRConfig } from "swr";
 
 import AccountMenu from "./AccountMenu";
 import LanguageMenu from "./LanguageMenu";
@@ -97,10 +98,12 @@ const HideAppBar = () => {
   });
 
   const { enqueueSnackbar } = useSnackbar();
+  const { mutate } = useSWRConfig();
 
   const toggleDrawer = useToggleDrawer();
 
   const tAdmins = useTranslations("admins");
+  const tAppBar = useTranslations("appBar");
 
   const isMaintenanceMode = process.env.NEXT_PUBLIC_MAINTENANCE === "true";
   const showAuthControls = !isMaintenanceMode && !!session;
@@ -127,16 +130,22 @@ const HideAppBar = () => {
             onSuccess: async () => {
               const { data } = await authClient.getSession();
               setSession(data);
+              await mutate(() => true);
 
               enqueueSnackbar(tAdmins("actions.stopImpersonating.success"), {
                 variant: "success",
               });
 
+              let storedReturnTo: string | null = null;
+              try {
+                storedReturnTo = sessionStorage.getItem(IMPERSONATE_RETURN_KEY);
+                sessionStorage.removeItem(IMPERSONATE_RETURN_KEY);
+              } catch {}
+
               const returnTo =
-                sessionStorage.getItem(IMPERSONATE_RETURN_KEY) ||
+                storedReturnTo ||
                 navItem("/admins").to ||
                 DEFAULT_AUTHENTICATED_ROUTE;
-              sessionStorage.removeItem(IMPERSONATE_RETURN_KEY);
 
               router.replace(returnTo);
             },
@@ -154,7 +163,7 @@ const HideAppBar = () => {
         <StartStack>
           {showAuthControls && (
             <IconButton
-              aria-label="open drawer"
+              aria-label={tAppBar("openNavigation")}
               color="inherit"
               edge="start"
               onClick={toggleDrawer("nav", true)}

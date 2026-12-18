@@ -28,11 +28,10 @@ export const usePrintJobErrorText = () => {
 };
 
 interface PrintJobChipProps {
-  label?: string;
   printJob: PrintJob;
 }
 
-const PrintJobChip = ({ label, printJob }: PrintJobChipProps) => {
+const PrintJobChip = ({ printJob }: PrintJobChipProps) => {
   const tOrders = useTranslations("orders");
 
   const printJobErrorText = usePrintJobErrorText();
@@ -45,7 +44,7 @@ const PrintJobChip = ({ label, printJob }: PrintJobChipProps) => {
             ? "warning"
             : PRINT_JOB_STATUS_COLORS[printJob.status]
         }
-        label={label ?? tOrders(`printJobStatus.${printJob.status}`)}
+        label={tOrders(`printJobStatus.${printJob.status}`)}
         size="small"
         variant="outlined"
       />

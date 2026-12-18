@@ -1,6 +1,8 @@
 "use client";
 
 import dayjs from "dayjs";
+import timezonePlugin from "dayjs/plugin/timezone";
+import utc from "dayjs/plugin/utc";
 import { useFormatter, useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
 import { useCallback, useMemo, useState } from "react";
@@ -13,6 +15,7 @@ import DataGrid from "@/components/DataGrid";
 import { renderEmptyableCell } from "@/components/EmptyCell";
 
 import { DATA_GRID_PROPS } from "@/constants/dataGrid";
+import { STORE_TIMEZONE } from "@/constants/timezone";
 
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 import { useMonthFormat } from "@/hooks/useMonthFormat";
@@ -46,6 +49,9 @@ import type { Organization } from "@/types/organizations";
 import { fromCents, payrollPath } from "@/utils/attendance";
 import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
+
+dayjs.extend(utc);
+dayjs.extend(timezonePlugin);
 
 const ToolbarStack = styled(Stack)(({ theme }) => ({
   alignItems: "center",
@@ -371,7 +377,7 @@ const Withholding = ({
                   reason ??
                   tAttendance("withholding.downloadPayment", {
                     date: format.dateTime(
-                      new Date(`${row.paymentDate}T00:00:00`),
+                      dayjs.tz(row.paymentDate, STORE_TIMEZONE).toDate(),
                       "date",
                     ),
                   })
@@ -406,13 +412,13 @@ const Withholding = ({
         field: "paymentDate",
         headerName: tAttendance("withholding.paymentDate"),
         valueFormatter: (value: string) =>
-          format.dateTime(new Date(`${value}T00:00:00`), "date"),
+          format.dateTime(dayjs.tz(value, STORE_TIMEZONE).toDate(), "date"),
       },
       {
         field: "deadline",
         headerName: tAttendance("withholding.deadline"),
         valueFormatter: (value: string) =>
-          format.dateTime(new Date(`${value}T00:00:00`), "date"),
+          format.dateTime(dayjs.tz(value, STORE_TIMEZONE).toDate(), "date"),
       },
       ...identityColumns,
       ...NON_RESIDENT_AMOUNT_FIELDS.map(amountColumn),

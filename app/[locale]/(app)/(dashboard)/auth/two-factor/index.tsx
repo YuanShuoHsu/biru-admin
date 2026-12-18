@@ -202,7 +202,7 @@ const AuthTwoFactor = ({ methods, redirectTo }: AuthTwoFactorProps) => {
           </Button>
         )}
         <TextField
-          autoComplete="one-time-code"
+          autoComplete={isBackupCode ? "off" : "one-time-code"}
           error={!!errors.code}
           fullWidth
           helperText={errors.code?.message}

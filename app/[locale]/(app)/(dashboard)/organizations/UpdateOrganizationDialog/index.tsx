@@ -25,6 +25,9 @@ import { useDialogStore } from "@/providers/dialog-store-provider";
 
 import type { Organization } from "@/types/organizations";
 
+import { getErrorMessage } from "@/utils/errors";
+import { uploadImage } from "@/utils/images";
+
 interface UpdateOrganizationDialogProps {
   mutate: () => void;
   organization: Pick<Organization, "id" | "logo" | "name" | "slug">;
@@ -55,11 +58,30 @@ const UpdateOrganizationDialog = ({
   });
 
   const onSubmitHandler = async ({ name, slug }: UpdateOrganizationForm) => {
+    setDialog({ confirmLoading: true });
+
+    let uploadedLogo: string | null | undefined;
+    try {
+      if (logo !== (organization.logo || null)) {
+        uploadedLogo =
+          logo &&
+          (await uploadImage(
+            `/api/organizations/${organization.slug}/logo`,
+            logo,
+          ));
+      }
+    } catch (error) {
+      enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+
+      setDialog({ confirmLoading: false });
+      return;
+    }
+
     await authClient.organization.update(
       {
         organizationId: organization.id,
         data: {
-          ...(logo !== (organization.logo || null) && { logo }),
+          ...(uploadedLogo !== undefined && { logo: uploadedLogo }),
           name,
           slug,
         },

@@ -4,6 +4,7 @@
       "menu": "変動費率はメニューのレシピから推定",
       "sales": "変動費率と手数料率は {since}–{until} の実績売上から算出"
     },
+    "fixedCostSince": "{amount}（{effectiveFrom} から）",
     "fixedCostTotal": "固定費合計",
     "item": {
       "cost": "標準原価",
@@ -16,6 +17,7 @@
     "menuEstimate": "原価が分かる売上がまだないため、変動費率はレシピと価格のあるメニュー品目の平均で推定しています。営業開始後は実績売上に切り替わります。",
     "month": "月",
     "noCostRate": "原価が分かる売上もメニューのレシピもまだないため、変動費率と損益分岐点を計算できません。",
+    "noFixedCosts": "この月の固定費や人件費がまだありません。先に「固定費を管理」で家賃や水道光熱費などの月額固定費を入力してください。",
     "noPaymentFeeRate": "手数料データがまだないため、損益分岐点には決済手数料を含めていません。",
     "note": "売上は税込金額で、売上税 5% を内税として分けています。統一発票のある固定費、統一発票を発行する仕入先の食材、決済手数料は控除できる仕入税額を除いた税抜金額で計算し、営業税納付見込みは売上税額から仕入税額を引いたものです。実際の申告は仕入発票によります。売上原価はレシピと現在の仕入価格で計算し、追加注文とカスタマイズを含みます。人件費は公開済み給与明細の実額を使い、それ以外の従業員はシフトから試算します。法人税は所得税法第 5 条に基づき、当月利益を 12 倍して年額を見積もり 12 で割った推定値で、実際は年度決算によります。1 日あたりの金額は営業時間と特別営業時間から求めた営業日数で割っています。",
     "personnel": {
@@ -52,6 +54,25 @@
     "unknownFeeOrders": "ECPay の注文 {count, number} 件に手数料データがなく、決済手数料に含めていません。",
     "unpricedItems": "{count, number} 品目はレシピがないか未設定価格の食材があるため、売上原価と変動費率に含めていません。"
   },
+  "customers": {
+    "name": "氏名",
+    "email": "メール",
+    "spending": "ご利用金額",
+    "spendingRank": "ご利用金額の順位",
+    "visits": "来店日数",
+    "visitsRank": "来店日数の順位",
+    "month": "月",
+    "period": {
+      "label": "期間",
+      "month": "月別",
+      "all": "累計"
+    },
+    "scope": {
+      "label": "範囲",
+      "brand": "ブランド全体",
+      "store": "この店舗"
+    }
+  },
   "export": "CSV をエクスポート",
   "groupBy": {
     "category": "カテゴリ",
@@ -77,7 +98,64 @@
     "wasted": "廃棄",
     "wastedCost": "廃棄コスト"
   },
+  "invoices": {
+    "amount": "金額",
+    "anomalies": "{count, plural, =0 {要確認の注文はありません} other {要確認の注文 # 件}}",
+    "anomaly": {
+      "countedAt": "計上日時",
+      "error": "エラー",
+      "invoiceStatus": "インボイス状態",
+      "kind": "問題",
+      "orderNumber": "注文番号",
+      "total": "合計"
+    },
+    "count": "{count, plural, other {# 件}}",
+    "kind": {
+      "notIssued": "インボイス未発行",
+      "refundInvoiceFailed": "返金のインボイス処理未完了"
+    },
+    "note": "純額は発行から無効と返品値引を差し引いたものです。非事業者向けインボイスの税額は期間合計から算出するため、純額の税額は 3 つの税額の差と 1 円ずれることがあります。CSV には期間内に発行したすべてのインボイス（無効を含む）と返品値引伝票が含まれます。",
+    "period": "インボイス期間",
+    "summary": {
+      "allowances": "返品値引",
+      "issued": "発行",
+      "net": "純額",
+      "voided": "無効"
+    },
+    "tax": "税額"
+  },
   "label": "レポート",
+  "menuEngineering": {
+    "category": {
+      "dog": "ドッグ",
+      "plowhorse": "プラウホース",
+      "puzzle": "パズル",
+      "star": "スター"
+    },
+    "chart": {
+      "marginThreshold": "1食あたり粗利の基準",
+      "point": "{name}：{quantity, number} 食、1食あたり粗利 {unitGrossProfit}",
+      "popularityThreshold": "販売数の基準"
+    },
+    "item": {
+      "category": "分類",
+      "cost": "標準原価",
+      "grossMarginRate": "粗利率",
+      "grossProfit": "粗利",
+      "name": "品目",
+      "quantity": "純販売数",
+      "revenue": "税抜売上",
+      "unitGrossProfit": "1食あたり貢献粗利"
+    },
+    "marginThreshold": "1食あたり粗利の基準",
+    "note": "スター：1食あたり粗利と販売数がどちらも基準以上。プラウホース：よく売れるが1食あたり粗利が低い（価格や原価の見直しを検討）。パズル：1食あたり粗利は高いが販売数が少ない（販促を検討）。ドッグ：どちらも基準未満。1食あたり粗利の基準は、分類できる品目の粗利合計 ÷ 純販売数合計（販売数で加重した平均）、販売数の基準は分類できる品目の平均純販売数 × 70% です。売上は税抜きで、割引と返金を差し引いています。原価はレシピと現在の食材仕入価格で計算し（損益分岐と同じ）、追加品とカスタマイズを含みます。販売時点の仕入価格ではありません。原価未設定または純販売数が 0 以下の品目は 4 分類と基準の計算に含めません。",
+    "popularityThreshold": "販売数の基準（食）",
+    "unclassified": {
+      "noNetQuantity": "純販売数が 0 以下のため未分類",
+      "unpriced": "原価未設定のため未分類"
+    },
+    "unpricedItems": "{count, number} 品目はレシピがないか未設定価格の食材があるため原価が未設定で、4 分類と基準の計算に含めていません。"
+  },
   "operatingCosts": {
     "actions": {
       "create": {
@@ -148,6 +226,8 @@
   },
   "sales": {
     "discount": "割引",
+    "dislikes": "よくないね",
+    "likes": "いいね",
     "net": "純売上",
     "orders": "注文数",
     "quantity": "数量",
@@ -159,7 +239,10 @@
   "since": "開始日",
   "tabs": {
     "breakEven": "損益分岐",
+    "customers": "顧客ランキング",
     "inventory": "在庫",
+    "invoices": "インボイス",
+    "menuEngineering": "品目別収益",
     "personnel": "人件費",
     "sales": "売上"
   },

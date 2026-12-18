@@ -84,6 +84,7 @@ import {
   Switch,
   ToggleButton,
   ToggleButtonGroup,
+  Tooltip,
   Typography,
 } from "@mui/material";
 import { blueGrey, grey } from "@mui/material/colors";
@@ -686,6 +687,9 @@ const StoreLayout = ({
   const [emulatedFullscreen, setEmulatedFullscreen] = useState(false);
 
   const fullscreen = nativeFullscreen || emulatedFullscreen;
+  const fullscreenLabel = tStoreLayout(
+    fullscreen ? "exitFullscreen" : "fullscreen",
+  );
 
   useEffect(() => {
     if (!emulatedFullscreen) return;
@@ -790,6 +794,8 @@ const StoreLayout = ({
   };
 
   const handleKeyDown = (event: React.KeyboardEvent) => {
+    if (event.target !== event.currentTarget) return;
+
     if (event.key.startsWith("Arrow") || event.code === "Space")
       event.preventDefault();
 
@@ -813,12 +819,7 @@ const StoreLayout = ({
 
     if (event.code === "KeyM") setShowDimensions((on) => !on);
 
-    if (
-      event.key === "Enter" &&
-      event.target === event.currentTarget &&
-      nearbyTable
-    )
-      handleTableSelect(nearbyTable);
+    if (event.key === "Enter" && nearbyTable) handleTableSelect(nearbyTable);
   };
 
   // iPhone Safari 沒有 Element.requestFullscreen，只能改用固定定位鋪滿視窗
@@ -839,7 +840,7 @@ const StoreLayout = ({
     // 寫實模式由後製合成輸出，再直接 render 一次會蓋掉環境光遮蔽與泛光
     if (!realistic) state.gl.render(state.scene, state.camera);
 
-    const name = `store-layout-${floors}-${view}.png`;
+    const name = `store-layout-${floors}-${view}-${organizationSlug}.png`;
     const dataUrl = state.gl.domElement.toDataURL("image/png");
     const bytes = Uint8Array.from(
       atob(dataUrl.slice(dataUrl.indexOf(",") + 1)),
@@ -926,6 +927,14 @@ const StoreLayout = ({
     checked: boolean,
   ) => {
     setRealistic(checked);
+  };
+
+  // drei 只在這個元素上收 keyup，焦點不在這裡時放開的鍵收不到，進出時都要清掉
+  const handleFocusChange = (event: React.FocusEvent<HTMLElement>) => {
+    if (event.currentTarget.contains(event.relatedTarget)) return;
+
+    for (const code of MOVE_MAP.flatMap(({ keys }) => keys))
+      event.currentTarget.dispatchEvent(new KeyboardEvent("keyup", { code }));
   };
 
   const handleControlsMouseDown = (event: React.MouseEvent) => {
@@ -1031,6 +1040,8 @@ const StoreLayout = ({
         fullscreen={emulatedFullscreen}
         ref={setCanvasElement}
         variant="outlined"
+        onBlur={handleFocusChange}
+        onFocus={handleFocusChange}
         {...(hasBoard && { onKeyDown: handleKeyDown, tabIndex: 0 })}
       >
         {empty ? (
@@ -1461,6 +1472,7 @@ const StoreLayout = ({
                     doorsRef={doorsRef}
                     elevatorRef={elevatorRef}
                     floor={floor}
+                    keyboardTarget={canvasElement}
                     onFloorChange={showFloor}
                     avatarRef={avatarRef}
                     solids={solids}
@@ -1582,28 +1594,40 @@ const StoreLayout = ({
                 </TablePrompt>
               )}
               <OverlayActions>
-                <OverlayButton
-                  aria-label={tStoreLayout("export")}
-                  disabled={loading}
-                  onClick={handleExport}
-                  size="small"
+                <Tooltip
+                  slotProps={{ popper: { container: canvasElement } }}
+                  title={tStoreLayout("export")}
                 >
-                  <Download fontSize="small" />
-                </OverlayButton>
-                <OverlayButton
-                  aria-label={tStoreLayout(
-                    fullscreen ? "exitFullscreen" : "fullscreen",
-                  )}
-                  disabled={loading}
-                  onClick={handleFullscreen}
-                  size="small"
+                  <span>
+                    <OverlayButton
+                      aria-label={tStoreLayout("export")}
+                      disabled={loading}
+                      onClick={handleExport}
+                      size="small"
+                    >
+                      <Download fontSize="small" />
+                    </OverlayButton>
+                  </span>
+                </Tooltip>
+                <Tooltip
+                  slotProps={{ popper: { container: canvasElement } }}
+                  title={fullscreenLabel}
                 >
-                  {fullscreen ? (
-                    <FullscreenExit fontSize="small" />
-                  ) : (
-                    <Fullscreen fontSize="small" />
-                  )}
-                </OverlayButton>
+                  <span>
+                    <OverlayButton
+                      aria-label={fullscreenLabel}
+                      disabled={loading}
+                      onClick={handleFullscreen}
+                      size="small"
+                    >
+                      {fullscreen ? (
+                        <FullscreenExit fontSize="small" />
+                      ) : (
+                        <Fullscreen fontSize="small" />
+                      )}
+                    </OverlayButton>
+                  </span>
+                </Tooltip>
               </OverlayActions>
             </CanvasOverlay>
           </>

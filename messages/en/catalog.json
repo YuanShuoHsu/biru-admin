@@ -1,0 +1,53 @@
+{
+  "createdAt": "Created",
+  "label": "Catalog",
+  "reorder": "Order",
+  "sections": {
+    "actions": {
+      "createSection": {
+        "success": "Section {name} created",
+        "title": "Add section"
+      },
+      "deleteSection": {
+        "confirm": "Are you sure you want to delete <bold>{name}</bold>?",
+        "success": "Section {name} deleted",
+        "title": "Delete section"
+      },
+      "label": "Actions",
+      "reorderSection": {
+        "cancel": {
+          "label": "Cancel Sections Reorder"
+        },
+        "save": {
+          "confirm": "Are you sure you want to save the <bold>brand sections</bold> reorder?",
+          "label": "Save Sections Reorder",
+          "success": "Reorder saved"
+        },
+        "title": "Reorder Sections"
+      },
+      "updateSection": {
+        "success": "Section {name} updated",
+        "title": "Edit section"
+      }
+    },
+    "description": {
+      "label": "Description",
+      "placeholder": "Please enter the section description"
+    },
+    "label": "Sections",
+    "name": {
+      "label": "Section name",
+      "placeholder": "Please enter the section name"
+    },
+    "parent": {
+      "label": "Parent section",
+      "placeholder": "None (top level)"
+    },
+    "scope": {
+      "brand": "Brand",
+      "exclusive": "Store exclusive",
+      "label": "Type"
+    }
+  },
+  "updatedAt": "Updated"
+}

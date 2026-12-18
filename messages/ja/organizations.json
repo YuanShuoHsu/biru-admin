@@ -80,6 +80,36 @@
     }
   },
   "createdAt": "作成日",
+  "ecpayMerchants": {
+    "hash": {
+      "description": "HashKey と HashIV は書き込み専用で、保存後は表示されません。加盟店を更新するときは再入力してください。",
+      "invalid": "16 文字の英数字で入力してください"
+    },
+    "invoice": {
+      "label": "電子インボイス",
+      "remove": {
+        "confirm": "この店舗のインボイス加盟店を削除しますか？統一番号と税籍の日付は保持されます。",
+        "success": "インボイス加盟店を削除しました",
+        "title": "インボイス加盟店を削除"
+      },
+      "success": "インボイス加盟店を更新しました",
+      "update": "インボイス加盟店を設定"
+    },
+    "label": "ECPay 加盟店",
+    "merchantId": "加盟店 ID",
+    "merchantIdInvalid": "加盟店 ID は 1～10 文字の英数字です",
+    "notSet": "未設定",
+    "payment": {
+      "label": "決済",
+      "remove": {
+        "confirm": "この店舗の決済加盟店を削除しますか？",
+        "success": "決済加盟店を削除しました",
+        "title": "決済加盟店を削除"
+      },
+      "success": "決済加盟店を更新しました",
+      "update": "決済加盟店を設定"
+    }
+  },
   "inStore": {
     "counter": {
       "label": "カウンター注文 QR コード"
@@ -106,6 +136,12 @@
         "placeholder": "テーブル番号を入力してください"
       }
     },
+    "diningRules": {
+      "description": "メニューの名前と説明から A4 の掲示を作成します。内容はメニューページで編集してください。",
+      "download": "PDF をダウンロード",
+      "fileName": "ご利用案内",
+      "label": "ご利用案内の掲示"
+    },
     "download": "ダウンロード",
     "driveThru": {
       "label": "ドライブスルー注文 QR コード"
@@ -131,38 +167,23 @@
       "url": "URL",
       "username": "ID"
     },
-    "label": "店頭注文",
-    "orderTicketPrinters": {
-      "add": "プリンターを追加",
-      "credentialsNotice": "パスワードは今回しか表示されません。今すぐプリンターに入力してください。",
-      "default": "デフォルト",
-      "description": "注文の支払いが完了すると（現金受領またはオンライン決済完了）、オーダー伝票が自動で印刷されます。各品目はメニューのカテゴリーまたは品目で指定したオーダー伝票プリンターに振り分けられ、指定がない品目はデフォルトのプリンターに印刷されます。伝票を印刷済みの品目を返金すると、その伝票を持つプリンターで返品伝票が印刷されます。印刷結果が不明な場合は、注文画面でスタッフに確認を求めます。",
-      "empty": "オーダー伝票プリンターが未設定です",
-      "label": "オーダー伝票プリンター",
-      "lastSeenAt": "最終接続",
+    "kitchenStations": {
+      "add": "ステーションを追加",
+      "addSuccess": "「{name}」を追加しました",
+      "description": "「キッチン」画面はステーションごとに分かれます。ステーションを指定したメニューのカテゴリーと品目はそのステーションにのみ表示され、指定のないものはすべてのステーションに表示されます。ステーションが 2 つ以上になると、メニューのカテゴリーまたは品目の設定で指定できます。",
+      "empty": "ステーションが設定されていません",
+      "label": "ステーション",
       "name": {
-        "label": "名前",
-        "placeholder": "例：バー"
+        "label": "名称",
+        "placeholder": "例：バーカウンター"
       },
-      "neverSeen": "未接続",
-      "offline": "オフライン",
-      "online": "オンライン",
-      "password": "パスワード",
-      "pollInterval": "ポーリング間隔：約 {seconds} 秒",
-      "queued": "調理中の注文 {count} 件を「{name}」に送信しました",
-      "remove": "プリンターを削除",
-      "removeConfirm": "「{name}」を削除すると、未送信の伝票は品目が現在対応するプリンターに送られ、このプリンターを指定したカテゴリーと品目は未指定に戻ります。削除しますか？",
+      "remove": "ステーションを削除",
+      "removeConfirm": "「{name}」を削除すると、このステーションを使っているカテゴリーと品目はステーション未指定になり、すべてのステーションに表示されます。このステーションを使っている旧オーダー伝票プリンターも削除され、元に戻せません。削除しますか？",
       "removeSuccess": "「{name}」を削除しました",
       "rename": "名前を変更",
-      "renameSuccess": "プリンター名を「{name}」に変更しました",
-      "reset": "パスワードを再設定",
-      "resetConfirm": "再設定すると旧パスワードはすぐに無効になり、新しいパスワードを入力するまでプリンターは印刷できません。再設定しますか？",
-      "setDefault": "デフォルトに設定",
-      "setDefaultSuccess": "オーダー伝票プリンターが未指定の品目は、今後「{name}」で印刷されます",
-      "steps": "プリンターの Web Config で「Server Direct Print」を有効にし、下記の ID・パスワード・URL を入力してください。ポーリング間隔が短いほど早く印刷されます。",
-      "url": "URL",
-      "username": "ID"
+      "renameSuccess": "ステーション名を「{name}」に変更しました"
     },
+    "label": "店頭注文",
     "qrSecret": {
       "description": "QR コードが流出した場合（撮影されてネットに投稿されたなど）にのみ変更してください。変更すると、印刷済みのテーブル・カウンター・ドライブスルー・順番待ちの QR コードはすべて即時に無効になるため、ダウンロードし直して貼り替えてください。読み取り済みのお客様も読み取り直しが必要です。",
       "label": "QR コードの変更",
@@ -177,6 +198,20 @@
     },
     "waitlist": {
       "label": "順番待ち受付 QR コード"
+    },
+    "wifi": {
+      "description": "店内飲食の卓上カードの QR コードの下に印刷され、店内のお客様が接続できます。",
+      "label": "Wi-Fi",
+      "notSet": "未設定のため、卓上カードに Wi-Fi は印刷されません",
+      "password": {
+        "label": "Wi-Fi パスワード"
+      },
+      "ssid": {
+        "helperText": "空欄にすると卓上カードに Wi-Fi を印刷しません",
+        "label": "Wi-Fi 名"
+      },
+      "success": "Wi-Fi を更新しました",
+      "update": "Wi-Fi を設定"
     }
   },
   "invitations": {
@@ -250,6 +285,15 @@
         "success": "{name} の所在地情報を更新しました",
         "title": "所在地を編集"
       }
+    },
+    "businessDay": {
+      "basis": {
+        "closingGap": "閉店から開店までの中間時刻",
+        "storeOrders": "今週開始前 90 日間の当店で平均注文数が最も少ない時刻",
+        "brandOrders": "今週開始前 90 日間の全店舗で平均注文数が最も少ない時刻",
+        "default": "既定の 04:00"
+      },
+      "value": "現在の営業日 {date}、{startsAt} 開始（日付切り替えの基準：{basis}）"
     },
     "label": "所在地"
   },
@@ -360,33 +404,6 @@
       "unclassified": "未分類"
     }
   },
-  "pickup": {
-    "actions": {
-      "updatePickup": {
-        "success": "{name} の予約設定を更新しました",
-        "title": "予約を編集"
-      }
-    },
-    "label": "予約",
-    "pickupCutoffMinutes": {
-      "helperText": "閉店前のこの時間は予約を受け付けません。",
-      "label": "閉店前の締め切り（分）",
-      "placeholder": "閉店前の締め切りを入力してください",
-      "value": "{value} 分"
-    },
-    "pickupLeadMinutes": {
-      "helperText": "注文後、最短で受け取れるまでの時間です。",
-      "label": "最短リードタイム（分）",
-      "placeholder": "最短リードタイムを入力してください",
-      "value": "{value} 分"
-    },
-    "pickupMaxAdvanceDays": {
-      "helperText": "0 に設定すると当日のみ予約できます。最大 {days} 日です。",
-      "label": "予約可能な最大日数",
-      "placeholder": "予約可能な最大日数を入力してください",
-      "value": "{value} 日"
-    }
-  },
   "points": {
     "adjust": {
       "email": {
@@ -410,6 +427,8 @@
     },
     "label": "ねこ缶",
     "transactions": {
+      "adjustedByEmail": "調整者のメールアドレス",
+      "adjustedByName": "調整者",
       "createdAt": "作成日時",
       "expiresAt": "有効期限",
       "note": "調整理由",
@@ -420,6 +439,21 @@
       "userEmail": "メール",
       "userName": "会員"
     }
+  },
+  "review": {
+    "actions": {
+      "updateReview": {
+        "success": "{name} のお客様の声の設定を更新しました",
+        "title": "お客様の声の設定を編集"
+      }
+    },
+    "googleReviewUrl": {
+      "empty": "未設定",
+      "helperText": "お客様が注文のフィードバックを送信した後に表示されます。空欄にすると表示されません",
+      "label": "Google レビューのリンク",
+      "placeholder": "https://g.page/r/..."
+    },
+    "label": "お客様の声"
   },
   "slug": {
     "label": "スラッグ",
@@ -505,6 +539,24 @@
     "open": "営業中",
     "closed": "営業終了"
   },
+  "taxRegistration": {
+    "label": "税籍",
+    "notSet": "未設定",
+    "success": "税籍を更新しました",
+    "taxDeregisteredOn": {
+      "label": "税籍抹消日"
+    },
+    "taxId": {
+      "label": "統一番号"
+    },
+    "taxResumedOn": {
+      "label": "営業再開日"
+    },
+    "taxSuspendedFrom": {
+      "label": "休業届出開始日"
+    },
+    "update": "税籍を編集"
+  },
   "teams": {
     "actions": {
       "addTeamMember": {
@@ -555,34 +607,7 @@
     }
   },
   "waitlist": {
-    "actions": {
-      "updateWaitlist": {
-        "success": "{name} の順番待ちの設定を更新しました",
-        "title": "順番待ちを編集"
-      }
-    },
-    "cutoffMinutes": {
-      "helperText": "閉店までの時間がこれを下回ると、お客様ご自身での受付を停止します。スタッフによる代理登録は引き続き可能です。0 にすると閉店まで受け付けます",
-      "label": "閉店前の受付終了（分）",
-      "placeholder": "閉店前の受付終了時間を入力",
-      "value": "{value, plural, =0 {閉店まで受付} other {閉店 # 分前}}"
-    },
-    "enabled": {
-      "label": "店頭の順番待ち",
-      "off": "オフ",
-      "on": "オン"
-    },
-    "entranceQrCode": "順番待ち受付 QR コードは「<link>店頭注文</link>」ページからダウンロードし、印刷して入口に掲示してください",
-    "graceMinutes": {
-      "helperText": "確保時間が過ぎてから自動でスキップするまでの時間です。来店を確定したお客様も対象です。0 にすると自動スキップせず、スタッフが手動で対応します",
-      "label": "超過猶予（分）",
-      "placeholder": "超過猶予を入力",
-      "value": "{value, plural, =0 {自動スキップしない} other {超過 # 分後に自動スキップ}}"
-    },
     "groups": {
-      "add": "区分を追加",
-      "helperText": "人数区分は 1 から連続し、重複しないように設定してください。番号は区分ごとに採番されます",
-      "label": "人数区分",
       "maxPartySize": {
         "label": "最大人数"
       },
@@ -591,16 +616,7 @@
       },
       "prefix": {
         "label": "記号"
-      },
-      "remove": "区分を削除",
-      "value": "{prefix} 区分：{range}"
-    },
-    "holdMinutes": {
-      "helperText": "呼び出し後にお客様のために確保する時間です。過ぎた後にスキップするかはスタッフが判断します",
-      "label": "呼び出し後の確保時間（分）",
-      "placeholder": "確保時間を入力",
-      "value": "{value} 分"
-    },
-    "label": "順番待ち"
+      }
+    }
   }
 }

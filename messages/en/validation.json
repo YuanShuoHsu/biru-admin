@@ -73,16 +73,15 @@
     "required": "Country code is required."
   },
   "customerAddr": {
+    "maxLength": "Company address must be {max} characters or fewer.",
     "required": "Company address is required."
   },
   "customerIdentifier": {
     "required": "Tax ID is required."
   },
   "customerName": {
+    "maxLength": "Company name must be {max} characters or fewer.",
     "required": "Company name is required."
-  },
-  "cutoffMinutes": {
-    "required": "Minutes before closing is required."
   },
   "dateTime": {
     "invalid": "Date and time is not valid."
@@ -132,17 +131,15 @@
   "gender": {
     "required": "Gender is required."
   },
-  "graceMinutes": {
-    "required": "Grace period is required."
+  "googleReviewUrl": {
+    "invalid": "Enter a URL that starts with https.",
+    "maxLength": "The link must not exceed {max} characters."
   },
   "hasMap": {
     "invalid": "Paste the HTML or URL from Google Maps “Embed a map”."
   },
   "hiredAt": {
     "required": "Employment start is required."
-  },
-  "holdMinutes": {
-    "required": "Hold time is required."
   },
   "image": {
     "notSelected": "Please select your image."
@@ -188,10 +185,6 @@
   },
   "makeupStartsAt": {
     "required": "Make-up rest start is required."
-  },
-  "maxPartySize": {
-    "belowMin": "Maximum guests can't be less than minimum guests.",
-    "required": "Maximum guests is required."
   },
   "member": {
     "required": "Please select a member."
@@ -260,21 +253,6 @@
   "payrollMonth": {
     "invalid": "Payroll month is not valid."
   },
-  "pickupCutoffMinutes": {
-    "invalid": "Cutoff before closing is not valid.",
-    "max": "Cutoff before closing cannot exceed {minutes} minutes.",
-    "required": "Cutoff before closing is required."
-  },
-  "pickupLeadMinutes": {
-    "invalid": "Minimum lead time is not valid.",
-    "max": "Minimum lead time must be shorter than {days, plural, one {# day} other {# days}}, or customers will have no pickup times to choose from.",
-    "required": "Minimum lead time is required."
-  },
-  "pickupMaxAdvanceDays": {
-    "invalid": "Maximum days in advance is not valid.",
-    "max": "Maximum days in advance cannot exceed {days} days.",
-    "required": "Maximum days in advance is required."
-  },
   "pickupTime": {
     "beforeClosing": "Please select a pickup time at least {minutes} minutes before closing.",
     "closed": "Please select a pickup time within the opening hours.",
@@ -292,6 +270,9 @@
   },
   "price": {
     "required": "Please enter a price."
+  },
+  "purchaseOrderItems": {
+    "required": "Please add at least one ingredient."
   },
   "quantity": {
     "required": "Quantity is required."
@@ -343,6 +324,9 @@
   "studentVacation": {
     "required": "Select the vacation start and end dates.",
     "order": "The end date can't be before the start date."
+  },
+  "supplierId": {
+    "notSelected": "Please select a supplier."
   },
   "supplierName": {
     "required": "Supplier name is required."
@@ -455,9 +439,6 @@
   "printed": {
     "notSelected": "Please select the actual print result."
   },
-  "printerIds": {
-    "notSelected": "Please select at least one printer."
-  },
   "resetReason": {
     "required": "Reset reason is required."
   },
@@ -476,7 +457,7 @@
   "refundReason": {
     "required": "Details are required when the refund reason is “Other”."
   },
-  "printerName": {
+  "kitchenStationName": {
     "required": "Enter a name."
   },
   "checklistItemLabel": {
@@ -525,5 +506,41 @@
   },
   "cashDeviceVendor": {
     "maxLength": "Vendor cannot exceed 100 characters."
+  },
+  "equipmentBrand": {
+    "maxLength": "Brand cannot exceed 100 characters."
+  },
+  "equipmentModel": {
+    "maxLength": "Model cannot exceed 100 characters."
+  },
+  "equipmentName": {
+    "maxLength": "Equipment name cannot exceed 50 characters.",
+    "required": "Equipment name is required."
+  },
+  "equipmentNote": {
+    "maxLength": "Note cannot exceed 500 characters."
+  },
+  "equipmentTask": {
+    "required": "Please select a maintenance task."
+  },
+  "equipmentTaskInterval": {
+    "required": "Set at least one maintenance interval."
+  },
+  "equipmentTaskMenuItems": {
+    "required": "Select at least one counted menu item when setting a usage interval."
+  },
+  "equipmentTaskName": {
+    "maxLength": "Task name cannot exceed 50 characters.",
+    "required": "Task name is required."
+  },
+  "maintenancePerformedAt": {
+    "maxDateTime": "Please choose a completion time that is now or earlier."
+  },
+  "wifiSsid": {
+    "requiredWithPassword": "Enter the Wi-Fi name when a password is set.",
+    "tooLong": "The Wi-Fi name can be at most 32 bytes (about 10 Chinese characters)."
+  },
+  "wifiPassword": {
+    "invalid": "The Wi-Fi password must be up to 63 English letters, numbers, spaces or symbols, or a 64-digit hex key. Leave it empty for an open network."
   }
 }

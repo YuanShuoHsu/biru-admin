@@ -1,5 +1,6 @@
 // https://next-intl.dev/docs/getting-started/app-router
 
+import { withSentryConfig } from "@sentry/nextjs/config";
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
@@ -18,6 +19,19 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // https://nextjs.org/docs/app/guides/progressive-web-apps#8-securing-your-application
+  async headers() {
+    return [
+      {
+        source: "/(.*)",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+        ],
+      },
+    ];
+  },
   async rewrites() {
     return [
       {
@@ -32,17 +46,20 @@ const nextConfig: NextConfig = {
   },
   // https://nextjs.org/docs/app/api-reference/components/image#remotepatterns
   images: {
-    remotePatterns: process.env.NEXT_PUBLIC_IMAGE_HOST
-      ? [
-          {
-            protocol: "https",
-            hostname: process.env.NEXT_PUBLIC_IMAGE_HOST,
-            pathname: "/storage/v1/object/public/**",
-          },
-        ]
+    remotePatterns: process.env.S3_PUBLIC_URL
+      ? [new URL(`${process.env.S3_PUBLIC_URL.replace(/\/+$/, "")}/**`)]
       : [],
   },
 };
 
 const withNextIntl = createNextIntlPlugin();
-export default withNextIntl(nextConfig);
+
+// https://docs.sentry.io/platforms/javascript/guides/nextjs/manual-setup/
+export default withSentryConfig(withNextIntl(nextConfig), {
+  org: process.env.SENTRY_ORG,
+  project: process.env.SENTRY_PROJECT,
+  // 沒設 token 時 build 照常，只是不上傳 source map
+  authToken: process.env.SENTRY_AUTH_TOKEN,
+  silent: !process.env.CI,
+  widenClientFileUpload: true,
+});

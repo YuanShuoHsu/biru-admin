@@ -10,6 +10,11 @@
     "label": "Public IPs",
     "placeholder": "Please enter your static public IP"
   },
+  "availability": {
+    "weekly": "Weekly availability",
+    "exceptions": "One-day exceptions",
+    "date": "Date"
+  },
   "annualLeaveNotices": {
     "label": "Annual leave notices",
     "carriedIn": "Carried over",

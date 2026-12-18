@@ -11,3 +11,5 @@ if (SENTRY_OPTIONS.dsn)
     integrations: (integrations) =>
       integrations.filter(({ name }) => name !== "BrowserTracing"),
   });
+
+export const onRouterTransitionStart = Sentry.captureRouterTransitionStart;

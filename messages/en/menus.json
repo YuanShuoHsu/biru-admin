@@ -68,7 +68,6 @@
         "title": "Batch Delete Items"
       },
       "createItem": {
-        "error": "Failed to add item",
         "success": "Item {name} created",
         "title": "Add item"
       },
@@ -95,7 +94,6 @@
         "title": "Reorder Items"
       },
       "updateItem": {
-        "error": "Failed to update item",
         "success": "Item {name} updated",
         "title": "Edit item"
       }
@@ -115,7 +113,6 @@
           "title": "Batch Delete Add-ons"
         },
         "createAddOn": {
-          "error": "Failed to add {name}",
           "success": "{name} added",
           "title": "Add add-on"
         },
@@ -139,7 +136,6 @@
           "title": "Reorder Add-ons"
         },
         "updateAddOn": {
-          "error": "Failed to update {name}",
           "success": "{name} updated",
           "title": "Edit add-on"
         }
@@ -174,7 +170,6 @@
     "modifierGroups": {
       "actions": {
         "attach": {
-          "error": "Failed to attach modifier group",
           "success": "Modifier group {name} attached",
           "title": "Attach modifier group"
         },
@@ -317,6 +312,12 @@
       "placeholder": "Please enter your URL"
     }
   },
+  "kitchenStation": {
+    "itemHelperText": "When not set, the section's station is used; with none set, it shows on every station",
+    "label": "Kitchen station",
+    "placeholder": "Not set",
+    "sectionHelperText": "When not set, the parent section's station is used; with none set, it shows on every station"
+  },
   "label": "Menus",
   "modifierGroups": {
     "actions": {
@@ -325,7 +326,7 @@
           "label": "Cancel Batch Delete Modifier Groups"
         },
         "submit": {
-          "confirm": "Are you sure you want to delete the following <bold>{count, plural, one {# modifier group} other {# modifier groups}}</bold>? The modifiers in these groups will also be deleted.",
+          "confirm": "Are you sure you want to delete the following <bold>{count, plural, one {# modifier group} other {# modifier groups}}</bold>? The modifiers in these groups will also be deleted, and menu items that use these groups will no longer offer them.",
           "error": "Failed to batch delete modifier groups",
           "label": "Delete Selected Modifier Groups ({count})",
           "success": "Deleted {count, plural, one {# modifier group} other {# modifier groups}}"
@@ -333,12 +334,11 @@
         "title": "Batch Delete Modifier Groups"
       },
       "createGroup": {
-        "error": "Failed to create modifier group",
         "success": "Modifier group {name} created",
         "title": "Create modifier group"
       },
       "deleteGroup": {
-        "confirm": "Are you sure you want to delete <bold>{name}</bold>? The modifiers in this group will also be deleted.",
+        "confirm": "Are you sure you want to delete <bold>{name}</bold>? The modifiers in this group will also be deleted, and menu items that use this group will no longer offer them.",
         "error": "Failed to delete modifier group {name}",
         "success": "Modifier group {name} deleted",
         "title": "Delete modifier group"
@@ -357,7 +357,6 @@
         "title": "Reorder Modifier Groups"
       },
       "updateGroup": {
-        "error": "Failed to update modifier group",
         "success": "Modifier group {name} updated",
         "title": "Edit modifier group"
       },
@@ -395,7 +394,6 @@
         "title": "Batch Delete Modifiers"
       },
       "createModifier": {
-        "error": "Failed to create modifier",
         "success": "Modifier {name} created",
         "title": "Create modifier"
       },
@@ -419,7 +417,6 @@
         "title": "Reorder Modifiers"
       },
       "updateModifier": {
-        "error": "Failed to update modifier",
         "success": "Modifier {name} updated",
         "title": "Edit modifier"
       }
@@ -427,6 +424,11 @@
     "displayName": {
       "label": "Modifier name",
       "placeholder": "Please enter your modifier name"
+    },
+    "eligibleQuantity": {
+      "maxValue": {
+        "helperText": "Counts the servings of items and add-ons with this option chosen; signed-in members are counted per day; guests are counted per order"
+      }
     },
     "priceAdjustment": {
       "label": "Price adjustment",
@@ -436,12 +438,6 @@
   "name": {
     "label": "Menu name",
     "placeholder": "Please enter your menu name"
-  },
-  "orderTicketPrinter": {
-    "itemHelperText": "When not set, the section's printer is used",
-    "label": "Order ticket printer",
-    "placeholder": "Not set",
-    "sectionHelperText": "When not set, tickets print on the default printer \"{name}\""
   },
   "printMenu": {
     "download": "Download PDF",
@@ -471,7 +467,6 @@
         "title": "Batch Delete Sections"
       },
       "createSection": {
-        "error": "Failed to create section",
         "success": "Section {name} created",
         "title": "Add section"
       },
@@ -516,7 +511,6 @@
   "settings": {
     "actions": {
       "save": {
-        "error": "Failed to save {name} menu settings",
         "label": "Save settings",
         "success": "{name} menu settings saved"
       },

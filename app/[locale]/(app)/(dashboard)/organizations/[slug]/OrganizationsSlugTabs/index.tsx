@@ -20,7 +20,8 @@ const ContentStack = styled(Stack)(({ theme }) => ({
 }));
 
 interface TabAccess {
-  canReadWaitlistSetting: boolean;
+  canManageEcpayMerchants: boolean;
+  canReadTaxRegistration: boolean;
   canUpdateOrganization: boolean;
 }
 
@@ -55,7 +56,7 @@ const PermittedRouteTabs = ({
       path: `/organizations/${slug}/invitations`,
     },
     { path: `/organizations/${slug}/location` },
-    { path: `/organizations/${slug}/pickup` },
+    { path: `/organizations/${slug}/review` },
     {
       path: `/organizations/${slug}/special-hours`,
       permission: "canUpdateOrganization",
@@ -65,12 +66,16 @@ const PermittedRouteTabs = ({
       permission: "canUpdateOrganization",
     },
     {
-      path: `/organizations/${slug}/waitlist`,
-      permission: "canReadWaitlistSetting",
-    },
-    {
       path: `/organizations/${slug}/points`,
       permission: "canUpdateOrganization",
+    },
+    {
+      path: `/organizations/${slug}/tax-registration`,
+      permission: "canReadTaxRegistration",
+    },
+    {
+      path: `/organizations/${slug}/ecpay-merchants`,
+      permission: "canManageEcpayMerchants",
     },
   ];
 

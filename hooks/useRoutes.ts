@@ -42,6 +42,7 @@ import {
   CandlestickChart,
   Category,
   Checklist,
+  CoffeeMaker,
   ConfirmationNumber,
   ContentPaste,
   Dashboard,
@@ -64,7 +65,9 @@ import {
   HourglassTop,
   HowToReg,
   Inventory,
+  Inventory2,
   Kitchen,
+  LibraryBooks,
   ListAlt,
   LocalShipping,
   LocationOn,
@@ -74,6 +77,7 @@ import {
   ManageAccounts,
   ManageSearch,
   MenuBook,
+  MoveToInbox,
   MyLocation,
   Payments,
   PendingActions,
@@ -84,6 +88,7 @@ import {
   PlaylistAddCheck,
   PointOfSale,
   Policy,
+  PriceChange,
   PunchClock,
   RateReview,
   ReceiptLong,
@@ -94,6 +99,7 @@ import {
   Schedule,
   Security,
   Settings,
+  ShoppingCart,
   SmartToy,
   SoupKitchen,
   Stars,
@@ -620,6 +626,18 @@ const routes: Route[] = [
             children: [
               auditLogsRoute,
               {
+                icon: Inventory2,
+                label: "inventory.lots.label",
+                query: ["organization"],
+                segment: "lots",
+              },
+              {
+                icon: PriceChange,
+                label: "inventory.priceHistory.label",
+                query: ["organization", "page", "pageSize"],
+                segment: "price-history",
+              },
+              {
                 icon: SwapVert,
                 label: "inventory.transactions.label",
                 query: ["organization", "page", "pageSize"],
@@ -650,6 +668,34 @@ const routes: Route[] = [
         label: "inventory.recipes.label",
         query: ["organization", "page", "pageSize"],
         segment: "recipes",
+      },
+      {
+        children: [
+          {
+            icon: MoveToInbox,
+            label: "inventory.receipts.items.label",
+            query: ["organization"],
+            segment: "[receiptId]",
+          },
+        ],
+        icon: MoveToInbox,
+        label: "inventory.receipts.label",
+        query: ["organization", "page", "pageSize"],
+        segment: "receipts",
+      },
+      {
+        children: [
+          {
+            icon: ShoppingCart,
+            label: "inventory.purchaseOrders.items.label",
+            query: ["organization"],
+            segment: "[purchaseOrderId]",
+          },
+        ],
+        icon: ShoppingCart,
+        label: "inventory.purchaseOrders.label",
+        query: ["organization", "page", "pageSize"],
+        segment: "purchase-orders",
       },
       {
         children: [
@@ -711,6 +757,12 @@ const routes: Route[] = [
     segment: "cash-devices",
   },
   {
+    icon: CoffeeMaker,
+    label: "equipment.label",
+    query: ["organization", "page", "pageSize"],
+    segment: "equipment",
+  },
+  {
     children: [
       {
         children: [
@@ -738,6 +790,11 @@ const routes: Route[] = [
       {
         children: [
           {
+            icon: Payments,
+            label: "organizations.ecpayMerchants.label",
+            segment: "ecpay-merchants",
+          },
+          {
             icon: TableBar,
             label: "organizations.inStore.label",
             segment: "in-store",
@@ -758,14 +815,14 @@ const routes: Route[] = [
             segment: "members",
           },
           {
-            icon: EventAvailable,
-            label: "organizations.pickup.label",
-            segment: "pickup",
-          },
-          {
             icon: Stars,
             label: "organizations.points.label",
             segment: "points",
+          },
+          {
+            icon: RateReview,
+            label: "organizations.review.label",
+            segment: "review",
           },
           {
             icon: EventBusy,
@@ -773,9 +830,9 @@ const routes: Route[] = [
             segment: "special-hours",
           },
           {
-            icon: HourglassTop,
-            label: "organizations.waitlist.label",
-            segment: "waitlist",
+            icon: AccountBalance,
+            label: "organizations.taxRegistration.label",
+            segment: "tax-registration",
           },
           {
             children: [{ icon: Group, segment: "[teamId]" }],
@@ -827,6 +884,27 @@ const routes: Route[] = [
     label: "banners.label",
     query: ["page", "pageSize"],
     segment: "banners",
+  },
+  {
+    children: [
+      {
+        children: [
+          {
+            children: [auditLogsRoute],
+            icon: Category,
+            segment: "[catalogSectionId]",
+            to: null,
+          },
+        ],
+        icon: Category,
+        label: "catalog.sections.label",
+        segment: "sections",
+      },
+    ],
+    icon: LibraryBooks,
+    label: "catalog.label",
+    segment: "catalog",
+    to: null,
   },
   {
     children: [

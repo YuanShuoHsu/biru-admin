@@ -6,8 +6,11 @@ import {
   couponIssueTriggerValues,
   couponScopeValues,
 } from "@/types/api";
+import type { Coupon } from "@/types/coupons";
 
-export const useCouponFormSchema = () => {
+export const useCouponFormSchema = (
+  saved?: Pick<Coupon, "discountType" | "discountValue">,
+) => {
   const tCoupons = useTranslations("coupons");
   const tValidation = useTranslations("validation");
 
@@ -33,6 +36,12 @@ export const useCouponFormSchema = () => {
       isPublic: z.boolean(),
       issueMinSpend: z.string().trim(),
       issueTrigger: z.enum(["none", ...couponIssueTriggerValues]),
+      maxDiscountedQuantity: z
+        .string()
+        .trim()
+        .refine((value) => !value || Number.isInteger(Number(value)), {
+          error: tValidation("number.integer"),
+        }),
       menuItemIds: z.array(z.string()),
       menuSectionIds: z.array(z.string()),
       minSubtotal: z.string().trim(),
@@ -48,6 +57,7 @@ export const useCouponFormSchema = () => {
         .refine((value) => !value || Number.isInteger(Number(value)), {
           error: tValidation("number.integer"),
         }),
+      requiredMenuSectionIds: z.array(z.string()),
       scope: z.enum(couponScopeValues),
       totalLimit: z
         .string()
@@ -74,6 +84,21 @@ export const useCouponFormSchema = () => {
         ctx.addIssue({
           code: "custom",
           message: tCoupons("discountValue.invalid"),
+          path: ["discountValue"],
+        });
+      }
+
+      if (
+        data.discountType === "fixed" &&
+        !Number.isInteger(Number(data.discountValue)) &&
+        !(
+          saved?.discountType === "fixed" &&
+          Number(saved.discountValue) === Number(data.discountValue)
+        )
+      ) {
+        ctx.addIssue({
+          code: "custom",
+          message: tValidation("number.integer"),
           path: ["discountValue"],
         });
       }

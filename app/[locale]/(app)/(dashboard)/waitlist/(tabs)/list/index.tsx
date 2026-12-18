@@ -184,6 +184,10 @@ const WaitlistTickets = ({
       const current = waitlist.tickets.find(({ id }) => id === ticket.id);
 
       if (!current || !isEditable(current)) {
+        enqueueSnackbar(
+          tWaitlist("edit.unavailable", { ticketNumber: ticket.ticketNumber }),
+          { variant: "warning" },
+        );
         mutate();
         return;
       }

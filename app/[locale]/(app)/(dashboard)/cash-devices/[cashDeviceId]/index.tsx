@@ -17,6 +17,8 @@ import { useDataGridQueryState } from "@/hooks/useDataGridQueryState";
 import {
   useDateFilterOperators,
   useEnumFilterOperators,
+  useNumberFilterOperators,
+  useStringFilterOperators,
 } from "@/hooks/useFilterOperators";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 
@@ -105,6 +107,8 @@ const CashDeviceEvents = ({
 
   const dateFilterOperators = useDateFilterOperators();
   const enumFilterOperators = useEnumFilterOperators();
+  const numberFilterOperators = useNumberFilterOperators();
+  const stringFilterOperators = useStringFilterOperators();
 
   const { setDialog } = useDialogStore((state) => state);
 
@@ -204,34 +208,31 @@ const CashDeviceEvents = ({
       },
       {
         field: "amount",
-        filterable: false,
+        filterOperators: numberFilterOperators,
         headerName: tCashDevices("events.amount"),
         renderCell: renderEmptyableCell,
-        sortable: false,
         type: "number",
         valueFormatter: formatAmount,
       },
       {
         field: "reportedAmount",
-        filterable: false,
+        filterOperators: numberFilterOperators,
         headerName: tCashDevices("events.reportedAmount"),
         renderCell: renderEmptyableCell,
-        sortable: false,
         type: "number",
         valueFormatter: formatAmount,
       },
       {
         field: "depositedAmount",
-        filterable: false,
+        filterOperators: numberFilterOperators,
         headerName: tCashDevices("events.depositedAmount"),
         renderCell: renderEmptyableCell,
-        sortable: false,
         type: "number",
         valueFormatter: formatAmount,
       },
       {
         field: "difference",
-        filterable: false,
+        filterOperators: numberFilterOperators,
         headerName: tCashDevices("events.difference"),
         renderCell: ({
           row: { difference },
@@ -248,7 +249,6 @@ const CashDeviceEvents = ({
               variant="outlined"
             />
           ),
-        sortable: false,
         type: "number",
       },
       {
@@ -278,16 +278,18 @@ const CashDeviceEvents = ({
         field: "createdByName",
         filterable: false,
         headerName: tCashDevices("events.createdByName"),
+        renderCell: renderEmptyableCell,
         sortable: false,
-        valueGetter: (value: string | null) =>
-          value ?? tCommon("deletedAccount"),
+        valueGetter: (value: string | null, { type }: CashDeviceEvent) =>
+          type === "refill" || type === "collection"
+            ? (value ?? tCommon("deletedAccount"))
+            : null,
       },
       {
         field: "createdByEmail",
-        filterable: false,
+        filterOperators: stringFilterOperators,
         headerName: tCashDevices("events.createdByEmail"),
         renderCell: renderEmptyableCell,
-        sortable: false,
       },
       {
         field: "occurredAt",
@@ -304,6 +306,8 @@ const CashDeviceEvents = ({
     enumOptions,
     format,
     formatMoney,
+    numberFilterOperators,
+    stringFilterOperators,
     tCashDevices,
     tCommon,
   ]);
@@ -329,6 +333,11 @@ const CashDeviceEvents = ({
               .filter(Boolean)
               .join(tCommon("middleDot"))}
           </Typography>
+          {(canRefill || canCollect) && cashDevice.status === "inactive" && (
+            <Typography color="textSecondary" variant="body2">
+              {tCashDevices("status.inactiveHint")}
+            </Typography>
+          )}
           {canRefill && cashDevice.status === "active" && (
             <Button
               onClick={handleRefill}

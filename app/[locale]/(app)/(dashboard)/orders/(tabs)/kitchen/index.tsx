@@ -8,10 +8,6 @@ import useSWR from "swr";
 import { MODE_COLORS } from "@/constants/orderMode";
 
 import { useOrderItemChoiceNames } from "@/hooks/useOrderItemName";
-import {
-  useOrderActions,
-  useOrderTicketPrinterStatuses,
-} from "@/hooks/useOrderActions";
 import { useOrderModeLabel } from "@/hooks/useOrderModeLabel";
 import { useSocketConnection } from "@/hooks/useSocketConnection";
 
@@ -21,18 +17,15 @@ import { menuSocket } from "@/app/socket";
 
 import { StyledTextField } from "@/components/OrganizationSelect";
 
-import { CheckCircle, RadioButtonUnchecked } from "@mui/icons-material";
 import {
   Alert,
   Button,
   Card,
-  CardActions,
   CardContent,
   Chip,
   Grid,
   List,
-  ListItemButton,
-  ListItemIcon,
+  ListItem,
   ListItemText,
   MenuItem,
   Stack,
@@ -40,11 +33,14 @@ import {
 } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
-import type { KitchenOrderItem, KitchenOrderResponse } from "@/types/orders";
+import type {
+  KitchenOrderItem,
+  KitchenOrderResponse,
+  KitchenStation,
+} from "@/types/orders";
 import type { Organization } from "@/types/organizations";
 
 import { getErrorMessage } from "@/utils/errors";
-import { fetcher } from "@/utils/fetcher";
 import { getHref } from "@/utils/href";
 
 const POLL_INTERVAL_MS = 15_000;
@@ -107,13 +103,13 @@ const ItemText = styled(ListItemText, {
 interface OrdersKitchenProps {
   orders: KitchenOrderResponse[];
   organization: Organization;
-  printerId?: string;
+  stationId?: string;
 }
 
 const OrdersKitchen = ({
   orders: initialOrders,
   organization: { slug: organizationSlug },
-  printerId,
+  stationId: requestedStationId,
 }: OrdersKitchenProps) => {
   const pathname = usePathname();
   const router = useRouter();
@@ -131,21 +127,24 @@ const OrdersKitchen = ({
 
   const ordersUrl = `/api/organizations/${organizationSlug}/orders`;
 
-  const printers = useOrderTicketPrinterStatuses(organizationSlug);
+  const { data: stations } = useSWR<KitchenStation[]>(
+    `/api/organizations/${organizationSlug}/kitchen-stations`,
+  );
 
   const stationId =
-    printers && !printers.some(({ id }) => id === printerId)
+    stations && !stations.some(({ id }) => id === requestedStationId)
       ? undefined
-      : printerId;
+      : requestedStationId;
 
-  const kitchenUrl = getHref(`${ordersUrl}/kitchen`, { printerId: stationId });
+  const kitchenUrl = getHref(`${ordersUrl}/kitchen`, { stationId });
 
-  const { data: orders = initialOrders, mutate } = useSWR<
-    KitchenOrderResponse[]
-  >(kitchenUrl, {
-    fallbackData: initialOrders,
-    refreshInterval: isConnected ? 0 : POLL_INTERVAL_MS,
-  });
+  const { data: orders = initialOrders } = useSWR<KitchenOrderResponse[]>(
+    kitchenUrl,
+    {
+      fallbackData: initialOrders,
+      refreshInterval: isConnected ? 0 : POLL_INTERVAL_MS,
+    },
+  );
 
   const [audioContext, setAudioContext] = useState<AudioContext | null>(null);
   const [audioRunning, setAudioRunning] = useState(false);
@@ -206,48 +205,9 @@ const OrdersKitchen = ({
     router.push(
       getHref(pathname, {
         organization: organizationSlug,
-        printerId: event.target.value,
+        stationId: event.target.value,
       }),
     );
-
-  const { handleConfirmStatusAction } = useOrderActions(
-    organizationSlug,
-    mutate,
-  );
-
-  const [pendingItemIds, setPendingItemIds] = useState<ReadonlySet<string>>(
-    new Set(),
-  );
-
-  const setItemPending = (itemId: string, pending: boolean) =>
-    setPendingItemIds((current) => {
-      const next = new Set(current);
-
-      if (pending) next.add(itemId);
-      else next.delete(itemId);
-
-      return next;
-    });
-
-  const handleTogglePrepared = async (
-    order: KitchenOrderResponse,
-    item: KitchenOrderItem,
-  ) => {
-    setItemPending(item.id, true);
-
-    try {
-      await fetcher(`${ordersUrl}/${order.id}/items/${item.id}/prepared`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ prepared: !item.preparedAt }),
-      });
-    } catch (error) {
-      enqueueSnackbar(getErrorMessage(error), { variant: "error" });
-    } finally {
-      await mutate();
-      setItemPending(item.id, false);
-    }
-  };
 
   const getWaitColor = (waitingSince: Date): WaitColor | undefined => {
     const waitedMinutes = (now.getTime() - waitingSince.getTime()) / 60_000;
@@ -260,7 +220,7 @@ const OrdersKitchen = ({
   for (const { items } of orders)
     for (const item of items) {
       const remaining = item.orderQuantity - item.refundedQuantity;
-      if (item.preparedAt || remaining <= 0) continue;
+      if (remaining <= 0) continue;
 
       const size = item.modifiers?.find(({ cupSize }) => cupSize);
       const key = `${item.menuItemId}:${size?.cupSize ?? ""}`;
@@ -274,7 +234,7 @@ const OrdersKitchen = ({
       });
     }
 
-  const renderItem = (order: KitchenOrderResponse, item: KitchenOrderItem) => {
+  const renderItem = (item: KitchenOrderItem) => {
     const refunded = item.refundedQuantity >= item.orderQuantity;
     const details = [
       getOrderItemChoiceNames(item),
@@ -287,34 +247,23 @@ const OrdersKitchen = ({
       .join(tCommon("delimiter"));
 
     return (
-      <ListItemButton
-        disabled={refunded || pendingItemIds.has(item.id)}
-        key={item.id}
-        onClick={() => handleTogglePrepared(order, item)}
-      >
-        <ListItemIcon>
-          {item.preparedAt ? (
-            <CheckCircle color="success" fontSize="large" />
-          ) : (
-            <RadioButtonUnchecked fontSize="large" />
-          )}
-        </ListItemIcon>
+      <ListItem key={item.id}>
         <ItemText
-          done={!!item.preparedAt || refunded}
+          done={refunded}
           primary={`${item.menuItemName} ${tCommon("multiply")} ${item.orderQuantity - item.refundedQuantity}`}
           secondary={
             refunded ? tOrders("kitchen.refunded") : details || undefined
           }
           slotProps={{ primary: { variant: "h6" } }}
         />
-      </ListItemButton>
+      </ListItem>
     );
   };
 
   return (
     <Stack spacing={2}>
       <HeaderStack direction="row">
-        {printers && (printers.length > 1 || stationId) && (
+        {stations && (stations.length > 1 || stationId) && (
           <StyledTextField
             label={tOrders("kitchen.station.label")}
             onChange={handleStationChange}
@@ -327,7 +276,7 @@ const OrdersKitchen = ({
             value={stationId ?? ""}
           >
             <MenuItem value="">{tOrders("kitchen.station.all")}</MenuItem>
-            {printers.map(({ id, name }) => (
+            {stations.map(({ id, name }) => (
               <MenuItem key={id} value={id}>
                 {name}
               </MenuItem>
@@ -389,9 +338,6 @@ const OrdersKitchen = ({
             order.pickupTime ?? order.paymentDate ?? order.orderDate,
           );
           const waitColor = getWaitColor(waitingSince);
-          const serveTransition = order.availableTransitions.find(
-            ({ direction }) => direction === "advance",
-          );
 
           return (
             <Grid key={order.id} size={{ xs: 12, sm: 6, md: 4, xl: 3 }}>
@@ -417,24 +363,8 @@ const OrdersKitchen = ({
                       {order.customer.remark}
                     </Alert>
                   )}
-                  <ItemList>
-                    {order.items.map((item) => renderItem(order, item))}
-                  </ItemList>
+                  <ItemList>{order.items.map(renderItem)}</ItemList>
                 </CardContent>
-                {serveTransition && (
-                  <CardActions>
-                    <Button
-                      fullWidth
-                      onClick={() =>
-                        handleConfirmStatusAction(order, serveTransition)
-                      }
-                      size="large"
-                      variant="contained"
-                    >
-                      {tOrders("kitchen.serve")}
-                    </Button>
-                  </CardActions>
-                )}
               </WaitCard>
             </Grid>
           );

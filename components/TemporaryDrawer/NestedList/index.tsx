@@ -70,6 +70,9 @@ const useNavGroups = (): NavGroup[] => {
               ...(hasRolePermission(memberRole, { cashDevice: ["read"] })
                 ? [navItem("/cash-devices")]
                 : []),
+              ...(hasRolePermission(memberRole, { equipment: ["read"] })
+                ? [navItem("/equipment")]
+                : []),
               ...(isAdmin ||
               hasRolePermission(memberRole, { revenue: ["read"] }) ||
               hasRolePermission(memberRole, {
@@ -108,6 +111,7 @@ const useNavGroups = (): NavGroup[] => {
           {
             items: [
               navItem("/banners"),
+              { ...navItem("/catalog"), children: navChildren["/catalog"] },
               navItem("/store-photos"),
               navItem("/admins"),
               { ...navItem("/points"), children: navChildren["/points"] },

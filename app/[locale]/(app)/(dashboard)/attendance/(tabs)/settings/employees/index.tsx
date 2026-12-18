@@ -25,6 +25,7 @@ import {
   useStringFilterOperators,
 } from "@/hooks/useFilterOperators";
 import { attendanceReviewCountsKey } from "@/hooks/useAttendanceReviewCounts";
+import { useCsvDownload } from "@/hooks/useCsvDownload";
 import { useRowSelection } from "@/hooks/useRowSelection";
 
 import {
@@ -68,7 +69,10 @@ import type { FilterOperator, SortDirection } from "@/types/dataGrid";
 import type { Organization } from "@/types/organizations";
 
 import { attendancePath, payrollPath } from "@/utils/attendance";
-import { getDataGridSearchParams } from "@/utils/dataGrid";
+import {
+  getDataGridFilterSortParams,
+  getDataGridSearchParams,
+} from "@/utils/dataGrid";
 import { getAttendanceEmployeeEnumOptions } from "@/utils/enumOptions";
 import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
@@ -191,6 +195,8 @@ const Employees = ({
     (value: string) => format.dateTime(new Date(value), "date"),
     [format],
   );
+
+  const { download, downloading } = useCsvDownload();
 
   const base = attendancePath(organizationSlug, "org", "members");
 
@@ -391,13 +397,13 @@ const Employees = ({
               tAttendance("employees.actions.delete.success", { name }),
               { variant: "success" },
             );
-
-            mutate();
           } catch (error) {
             enqueueSnackbar(getErrorMessage(error), {
               variant: "error",
             });
           }
+
+          mutate();
         },
         open: true,
         title: tAttendance("employees.actions.delete.title"),
@@ -794,6 +800,19 @@ const Employees = ({
         rows={rows}
         sortingMode="server"
         sortModel={sortModel}
+        slotProps={{
+          ...DATA_GRID_PROPS.slotProps,
+          toolbar: {
+            exportingCsv: downloading,
+            onExportCsv: organization
+              ? (fileName) =>
+                  download(
+                    `${base}/export.csv?${getDataGridFilterSortParams(filterModel, sortModel, enumOptions)}`,
+                    fileName,
+                  )
+              : undefined,
+          },
+        }}
       />
     </>
   );

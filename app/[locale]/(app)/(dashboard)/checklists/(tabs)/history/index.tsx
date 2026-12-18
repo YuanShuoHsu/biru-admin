@@ -9,7 +9,11 @@ import ChecklistRunItemContent from "../ChecklistRunItemContent";
 import ChecklistRunStatusChip, {
   useChecklistRunStatusLabel,
 } from "../ChecklistRunStatusChip";
-import { type ChecklistRunFilters, getChecklistRunsUrl } from "./definitions";
+import {
+  type ChecklistRunBooleanFilter,
+  type ChecklistRunFilters,
+  getChecklistRunsUrl,
+} from "./definitions";
 
 import { toStoreDate } from "@/app/[locale]/(app)/(dashboard)/reports/definitions";
 
@@ -165,6 +169,7 @@ const ChecklistHistory = ({
   const columns = useMemo<GridColDef[]>(
     () => [
       {
+        disableColumnMenu: true,
         disableExport: true,
         field: "actions",
         headerName: tChecklists("templates.actions.label"),
@@ -245,6 +250,42 @@ const ChecklistHistory = ({
               {name}
             </MenuItem>
           ))}
+        </TemplateTextField>
+        <TemplateTextField
+          label={tChecklists("history.status")}
+          onChange={({ target }) =>
+            handleFiltersChange({
+              completed: target.value as ChecklistRunBooleanFilter,
+            })
+          }
+          select
+          value={filters.completed}
+        >
+          <MenuItem value="">{tChecklists("history.all")}</MenuItem>
+          <MenuItem value="true">
+            {tChecklists("history.completion.completed")}
+          </MenuItem>
+          <MenuItem value="false">
+            {tChecklists("history.completion.incomplete")}
+          </MenuItem>
+        </TemplateTextField>
+        <TemplateTextField
+          label={tChecklists("runs.outOfRange")}
+          onChange={({ target }) =>
+            handleFiltersChange({
+              outOfRange: target.value as ChecklistRunBooleanFilter,
+            })
+          }
+          select
+          value={filters.outOfRange}
+        >
+          <MenuItem value="">{tChecklists("history.all")}</MenuItem>
+          <MenuItem value="true">
+            {tChecklists("history.outOfRange.with")}
+          </MenuItem>
+          <MenuItem value="false">
+            {tChecklists("history.outOfRange.without")}
+          </MenuItem>
         </TemplateTextField>
       </ToolbarStack>
       <DataGrid

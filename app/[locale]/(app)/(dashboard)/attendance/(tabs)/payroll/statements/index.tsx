@@ -22,6 +22,7 @@ import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
 import { DEFAULT_PAGE_SIZE, getPageSizeOptions } from "@/constants/pagination";
 import { STORE_TIMEZONE } from "@/constants/timezone";
 
+import { useCsvDownload } from "@/hooks/useCsvDownload";
 import { useDataGridQueryState } from "@/hooks/useDataGridQueryState";
 import {
   useEnumFilterOperators,
@@ -61,7 +62,11 @@ import {
   getPayrollAmountColumns,
   payrollPath,
 } from "@/utils/attendance";
-import { getDataGridSearchParams, getSelectedRows } from "@/utils/dataGrid";
+import {
+  getDataGridFilterSortParams,
+  getDataGridSearchParams,
+  getSelectedRows,
+} from "@/utils/dataGrid";
 import { getPayrollStatementEnumOptions } from "@/utils/enumOptions";
 import { fetcher } from "@/utils/fetcher";
 
@@ -161,6 +166,7 @@ const Payroll = ({
   const formatMoney = useFormatMoney();
 
   const tAttendance = useTranslations("attendance");
+  const tCommon = useTranslations("common");
 
   const enumOptions = useMemo(
     () => getPayrollStatementEnumOptions(tAttendance),
@@ -174,6 +180,8 @@ const Payroll = ({
       }),
     [currency, formatMoney],
   );
+
+  const { download, downloading } = useCsvDownload();
 
   const base = payrollPath(organizationSlug, "org", "statements");
 
@@ -290,7 +298,7 @@ const Payroll = ({
             labels={Object.fromEntries(
               statements.map(({ employeeName, id, month }) => [
                 id,
-                `${employeeName} · ${dayjs(month).format(monthFormat)}`,
+                `${employeeName}${tCommon("middleDot")}${dayjs(month).format(monthFormat)}`,
               ]),
             )}
             method="PATCH"
@@ -324,7 +332,7 @@ const Payroll = ({
         open: true,
         title: tAttendance(action === "publish" ? "publish" : "approve"),
       }),
-    [base, monthFormat, mutate, setDialog, tAttendance],
+    [base, monthFormat, mutate, setDialog, tAttendance, tCommon],
   );
 
   const handleBlockersDialog = useCallback(
@@ -580,6 +588,14 @@ const Payroll = ({
           ...DATA_GRID_PROPS.slotProps,
           toolbar: {
             exportDateField: "month",
+            exportingCsv: downloading,
+            onExportCsv: organization
+              ? (fileName) =>
+                  download(
+                    `${base}/export.csv?${getDataGridFilterSortParams(filterModel, sortModel, enumOptions)}`,
+                    fileName,
+                  )
+              : undefined,
           },
         }}
       />

@@ -72,7 +72,6 @@ interface MenusMenuIdSectionIdContentProps {
   filterOperator?: FilterOperator;
   filterValue?: string;
   items: Promise<FetchResult<{ items: MenuItem[]; total: number }>>;
-  menuId: string;
   menuSectionId: string;
   organization: Organization;
   page: number;
@@ -210,7 +209,6 @@ const MenusMenuIdSectionIdPage = async ({
         filterOperator={filterOperator}
         filterValue={filterValue}
         items={items}
-        menuId={section.menuId}
         menuSectionId={menuSectionId}
         organization={selectedOrganization}
         page={page}

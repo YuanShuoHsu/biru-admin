@@ -39,14 +39,6 @@
       "success": "Refunded {amount} for order {orderNumber}",
       "title": "Refund"
     },
-    "reprintOrderTicket": {
-      "confirm": "Reprint the ticket for order <bold>{orderNumber}</bold> on the {printer} printer? Another ticket marked as a reprint will be printed.",
-      "confirmMultiple": "Which printers should reprint the ticket for order <bold>{orderNumber}</bold>? Each selected printer prints another ticket for its own items, marked as a reprint.",
-      "offline": "{count, plural, one {The {printers} printer is} other {The {printers} printers are}} offline, so the ticket prints once {count, plural, one {it is} other {they are}} back; until then, prepare the order from the order board.",
-      "printers": "Printers to reprint on",
-      "success": "Sent the ticket for order {orderNumber} to the printer",
-      "title": "Reprint ticket"
-    },
     "resetInvoicePrint": {
       "confirm": "Reset the invoice for order <bold>{orderNumber}</bold> to not printed? Do this only if the original never came out of the printer — after resetting, the next print produces a second prize-eligible original.",
       "reason": {
@@ -66,15 +58,6 @@
       "reprintSuccess": "Sent the original invoice for order {orderNumber} to the invoice printer again",
       "title": "Confirm invoice print result",
       "warning": "A printout with barcodes can claim the lottery prize. Reprinting it creates a second claimable original."
-    },
-    "resolveOrderTicket": {
-      "description": "The {printer} printer didn't report whether the {kind, select, refund {refund ticket} other {order ticket}} for order <bold>{orderNumber}</bold> finished printing{reason}. Check whether the printer produced it, then choose what happened.",
-      "notPrinted": "Nothing was printed; print it again",
-      "printed": "It was printed (even partially)",
-      "printedSuccess": "Marked the ticket for order {orderNumber} as printed",
-      "reprintSuccess": "Sent the ticket for order {orderNumber} to the printer again",
-      "title": "Confirm ticket print result",
-      "warning": "If the bar already has this ticket, reprinting it means the same order gets made twice."
     },
     "updateCustomer": {
       "success": "Customer information for order {orderNumber} updated",
@@ -179,9 +162,6 @@
       "title": "Payment notifications",
       "unhandled": "Order not updated"
     },
-    "orderTickets": {
-      "title": "Order tickets"
-    },
     "refunds": {
       "allowanceNo": "Credit note number",
       "channel": {
@@ -248,7 +228,6 @@
     "empty": "No orders in preparation",
     "orderCount": "{count, plural, one {# order} other {# orders}}",
     "refunded": "Refunded",
-    "serve": "All done",
     "sound": {
       "hint": "Press Start to play a sound when a new order arrives",
       "start": "Start"
@@ -266,14 +245,6 @@
   "mode": "Order mode",
   "orderNumber": "Pickup number",
   "orderStatus": "Order status",
-  "orderTicket": {
-    "chip": "{printer} {kind, select, refund {refund ticket} other {order ticket}}: {status}",
-    "offline": {
-      "label": "{printer} printer offline",
-      "tooltip": "Last connected: {lastSeenAt}. Queued tickets print automatically once the printer is back; until then, prepare orders from the order board."
-    },
-    "removedPrinter": "Removed"
-  },
   "partySize": "Party size",
   "paymentDate": "Payment date",
   "paymentMethod": "Payment method",
@@ -340,7 +311,8 @@
     "liked": "{name} (Like)",
     "rating": "Rating",
     "repliedAt": "Replied at",
-    "reply": "Reply from the store"
+    "reply": "Reply from the store",
+    "submittedAt": "Last submitted at"
   },
   "status": {
     "OrderCancelled": "Cancelled",

@@ -1,9 +1,18 @@
 {
   "history": {
+    "all": "全部",
     "allTemplates": "全部",
     "businessDate": "营业日",
+    "completion": {
+      "completed": "已完成",
+      "incomplete": "未完成"
+    },
     "from": "开始日期",
     "label": "历史",
+    "outOfRange": {
+      "with": "有超出范围",
+      "without": "没有超出范围"
+    },
     "status": "完成状况",
     "template": "检查表",
     "to": "结束日期",
@@ -16,7 +25,8 @@
     "completed": "{time} 完成",
     "outOfRange": "超出范围",
     "progress": "已填 {filled}/{total}",
-    "range": "合格范围 {bounds, select, min {{min} {unit} 以上} max {{max} {unit} 以下} other {{min}～{max} {unit}}}"
+    "range": "合格范围 {bounds, select, min {{min} {unit} 以上} max {{max} {unit} 以下} other {{min}～{max} {unit}}}",
+    "unchecked": "取消勾选"
   },
   "templates": {
     "actions": {
@@ -26,7 +36,7 @@
       },
       "label": "操作",
       "remove": {
-        "confirm": "确定要删除 <bold>{name}</bold> 吗？已完成的检查记录会保留。",
+        "confirm": "确定要删除 <bold>{name}</bold> 吗？已填写的检查记录会保留。",
         "success": "已删除检查表",
         "title": "删除检查表"
       },

@@ -73,16 +73,15 @@
     "required": "國碼為必填。"
   },
   "customerAddr": {
+    "maxLength": "公司地址不能超過 {max} 個字。",
     "required": "公司地址為必填。"
   },
   "customerIdentifier": {
     "required": "統一編號為必填。"
   },
   "customerName": {
+    "maxLength": "公司名稱不能超過 {max} 個字。",
     "required": "公司名稱為必填。"
-  },
-  "cutoffMinutes": {
-    "required": "打烊前停止取號時間為必填。"
   },
   "dateTime": {
     "invalid": "日期時間格式無效。"
@@ -132,17 +131,15 @@
   "gender": {
     "required": "性別為必填。"
   },
-  "graceMinutes": {
-    "required": "逾時寬限時間為必填。"
+  "googleReviewUrl": {
+    "invalid": "請輸入 https 開頭的網址。",
+    "maxLength": "連結不能超過 {max} 個字元。"
   },
   "hasMap": {
     "invalid": "請貼上 Google 地圖「嵌入地圖」的 HTML 或網址。"
   },
   "hiredAt": {
     "required": "到職時間為必填。"
-  },
-  "holdMinutes": {
-    "required": "叫號保留時間為必填。"
   },
   "image": {
     "notSelected": "請選擇您的圖片。"
@@ -188,10 +185,6 @@
   },
   "makeupStartsAt": {
     "required": "補假開始為必填。"
-  },
-  "maxPartySize": {
-    "belowMin": "最多人數不可少於最少人數。",
-    "required": "最多人數為必填。"
   },
   "member": {
     "required": "請選擇成員。"
@@ -260,21 +253,6 @@
   "payrollMonth": {
     "invalid": "薪資月份無效。"
   },
-  "pickupCutoffMinutes": {
-    "invalid": "打烊前截止時間格式無效。",
-    "max": "打烊前截止時間不可超過 {minutes} 分鐘。",
-    "required": "打烊前截止時間為必填。"
-  },
-  "pickupLeadMinutes": {
-    "invalid": "最短前置時間格式無效。",
-    "max": "最短前置時間需短於 {days} 天，否則顧客沒有可預約的時段。",
-    "required": "最短前置時間為必填。"
-  },
-  "pickupMaxAdvanceDays": {
-    "invalid": "最遠可預約天數格式無效。",
-    "max": "最遠可預約天數不可超過 {days} 天。",
-    "required": "最遠可預約天數為必填。"
-  },
   "pickupTime": {
     "beforeClosing": "請選擇打烊 {minutes} 分鐘前的取餐時間。",
     "closed": "請選擇營業時間內的取餐時間。",
@@ -292,6 +270,9 @@
   },
   "price": {
     "required": "請輸入價格。"
+  },
+  "purchaseOrderItems": {
+    "required": "請至少加入一項食材。"
   },
   "quantity": {
     "required": "數量為必填。"
@@ -343,6 +324,9 @@
   "studentVacation": {
     "required": "請選擇寒暑假起訖日。",
     "order": "結束日不可早於開始日。"
+  },
+  "supplierId": {
+    "notSelected": "請選擇供應商。"
   },
   "supplierName": {
     "required": "供應商名稱為必填。"
@@ -455,9 +439,6 @@
   "printed": {
     "notSelected": "請選擇實際的列印結果。"
   },
-  "printerIds": {
-    "notSelected": "請至少選擇一台印表機。"
-  },
   "resetReason": {
     "required": "重設理由為必填。"
   },
@@ -476,7 +457,7 @@
   "refundReason": {
     "required": "退款原因選擇「其他」時，補充說明為必填。"
   },
-  "printerName": {
+  "kitchenStationName": {
     "required": "請輸入名稱。"
   },
   "checklistItemLabel": {
@@ -525,5 +506,41 @@
   },
   "cashDeviceVendor": {
     "maxLength": "廠商不能超過 100 個字元。"
+  },
+  "equipmentBrand": {
+    "maxLength": "品牌不能超過 100 個字元。"
+  },
+  "equipmentModel": {
+    "maxLength": "型號不能超過 100 個字元。"
+  },
+  "equipmentName": {
+    "maxLength": "設備名稱不能超過 50 個字元。",
+    "required": "設備名稱為必填。"
+  },
+  "equipmentNote": {
+    "maxLength": "備註不能超過 500 個字元。"
+  },
+  "equipmentTask": {
+    "required": "請選擇保養項目。"
+  },
+  "equipmentTaskInterval": {
+    "required": "請至少設定一種保養週期。"
+  },
+  "equipmentTaskMenuItems": {
+    "required": "設定使用量週期時，請至少選擇一個計數品項。"
+  },
+  "equipmentTaskName": {
+    "maxLength": "保養項目名稱不能超過 50 個字元。",
+    "required": "保養項目名稱為必填。"
+  },
+  "maintenancePerformedAt": {
+    "maxDateTime": "請選擇現在或之前的完成時間。"
+  },
+  "wifiSsid": {
+    "requiredWithPassword": "有填密碼時，請輸入 Wi-Fi 名稱。",
+    "tooLong": "Wi-Fi 名稱最多 32 個位元組（中文約 10 個字）。"
+  },
+  "wifiPassword": {
+    "invalid": "Wi-Fi 密碼須為最多 63 個英文字母、數字、空格或符號，或 64 位十六進位金鑰；開放網路請留空。"
   }
 }

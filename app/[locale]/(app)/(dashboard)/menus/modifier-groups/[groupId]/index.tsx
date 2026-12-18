@@ -11,7 +11,7 @@ import UpdateModifierDialog from "./UpdateModifierDialog";
 
 import AuditLogButton from "@/components/AuditLogButton";
 import DataGrid from "@/components/DataGrid";
-import EmptyCell from "@/components/EmptyCell";
+import EmptyCell, { renderEmptyableCell } from "@/components/EmptyCell";
 import { DragHandle, Sortable } from "@/components/Sortable";
 
 import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
@@ -89,6 +89,12 @@ const ActionsStack = styled(Stack)(({ theme }) => ({
   gap: theme.spacing(1),
 }));
 
+const StyledIconButton = styled(IconButton, {
+  shouldForwardProp: (prop) => prop !== "visible",
+})<{ visible: boolean }>(({ visible }) => ({
+  visibility: visible ? "visible" : "hidden",
+}));
+
 const ChipsStack = styled(Stack)(({ theme }) => ({
   alignItems: "center",
   gap: theme.spacing(0.5),
@@ -111,6 +117,7 @@ interface ModifiersProps {
   filterValue?: string;
   group?: ModifierGroup;
   loading?: boolean;
+  organizationSlug?: string;
   page?: number;
   pageSize?: number;
   quickFilterValue?: string;
@@ -130,6 +137,7 @@ const Modifiers = ({
   filterValue,
   group,
   loading = false,
+  organizationSlug = "",
   page = 1,
   pageSize = DEFAULT_PAGE_SIZE,
   quickFilterValue,
@@ -306,13 +314,17 @@ const Modifiers = ({
   const handleCreateModifier = useCallback(() => {
     setDialog({
       content: (
-        <CreateModifierDialog modifierGroupId={groupId} mutate={mutate} />
+        <CreateModifierDialog
+          modifierGroupId={groupId}
+          mutate={mutate}
+          organizationSlug={organizationSlug}
+        />
       ),
       formId: "create-modifier-form",
       open: true,
       title: tMenus("modifiers.actions.createModifier.title"),
     });
-  }, [groupId, mutate, setDialog, tMenus]);
+  }, [groupId, mutate, organizationSlug, setDialog, tMenus]);
 
   const handleUpdateModifier = useCallback(
     (modifier: Modifier) => {
@@ -322,6 +334,7 @@ const Modifiers = ({
             canWrite={canWrite}
             modifier={modifier}
             mutate={mutate}
+            organizationSlug={organizationSlug}
           />
         ),
         formId: "update-modifier-form",
@@ -329,7 +342,18 @@ const Modifiers = ({
         title: tMenus("modifiers.actions.updateModifier.title"),
       });
     },
-    [canWrite, mutate, setDialog, tMenus],
+    [canWrite, mutate, organizationSlug, setDialog, tMenus],
+  );
+
+  const canUpdateModifier = useCallback(
+    ({ availability }: Modifier) =>
+      canWrite || (canUpdateAvailability && availability !== "Discontinued"),
+    [canUpdateAvailability, canWrite],
+  );
+
+  const hasUpdatableModifier = useMemo(
+    () => rows.some(canUpdateModifier),
+    [canUpdateModifier, rows],
   );
 
   const handleDeleteModifier = useCallback(
@@ -355,8 +379,6 @@ const Modifiers = ({
               }),
               { variant: "success" },
             );
-
-            mutate();
           } catch {
             enqueueSnackbar(
               tMenus("modifiers.actions.deleteModifier.error", {
@@ -365,6 +387,8 @@ const Modifiers = ({
               { variant: "error" },
             );
           }
+
+          mutate();
         },
         open: true,
         title: tMenus("modifiers.actions.deleteModifier.title"),
@@ -484,20 +508,21 @@ const Modifiers = ({
               headerName: tMenus("modifiers.actions.label"),
               renderCell: ({ row }: GridRenderCellParams<Modifier>) => (
                 <ActionsStack direction="row">
-                  {(canWrite || canUpdateAvailability) && (
+                  {hasUpdatableModifier && (
                     <Tooltip
                       title={tMenus("modifiers.actions.updateModifier.title")}
                     >
-                      <IconButton
+                      <StyledIconButton
                         onClick={(event) => {
                           event.stopPropagation();
 
-                          handleUpdateModifier(row);
+                          if (canUpdateModifier(row)) handleUpdateModifier(row);
                         }}
                         size="small"
+                        visible={canUpdateModifier(row)}
                       >
                         <Edit fontSize="small" />
-                      </IconButton>
+                      </StyledIconButton>
                     </Tooltip>
                   )}
                   {canViewRecipe && (
@@ -604,6 +629,38 @@ const Modifiers = ({
         ),
       },
       {
+        field: "inventoryLevel",
+        filterable: false,
+        headerName: `${tMenus("items.offers.inventoryLevel.value.label")} ${tCommon("optional")}`,
+        renderCell: renderEmptyableCell,
+        sortable: false,
+        valueGetter: (
+          _value: unknown,
+          { dailyLimit, inventoryLevel }: Modifier,
+        ) =>
+          [
+            inventoryLevel?.value == null
+              ? ""
+              : dailyLimit == null
+                ? format.number(inventoryLevel.value)
+                : `${format.number(inventoryLevel.value)} / ${format.number(dailyLimit)}`,
+            inventoryLevel?.unitText,
+          ]
+            .join(" ")
+            .trim(),
+      },
+      {
+        field: "eligibleQuantity",
+        filterable: false,
+        headerName: `${tMenus("items.offers.eligibleQuantity.maxValue.label")} ${tCommon("optional")}`,
+        renderCell: renderEmptyableCell,
+        sortable: false,
+        valueGetter: (_value: unknown, { eligibleQuantity }: Modifier) =>
+          eligibleQuantity == null
+            ? ""
+            : format.number(eligibleQuantity.maxValue),
+      },
+      {
         field: "createdAt",
         filterOperators: dateFilterOperators,
         headerName: tMenus("createdAt"),
@@ -620,6 +677,7 @@ const Modifiers = ({
     ],
     [
       canUpdateAvailability,
+      canUpdateModifier,
       canViewAuditLog,
       canViewRecipe,
       canWrite,
@@ -631,6 +689,7 @@ const Modifiers = ({
       groupId,
       handleDeleteModifier,
       handleUpdateModifier,
+      hasUpdatableModifier,
       isReorderMode,
       locale,
       numberFilterOperators,

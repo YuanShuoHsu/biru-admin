@@ -97,6 +97,8 @@ export type AttendanceHolidaySubstitute =
   components["schemas"]["AttendanceHolidaySubstituteResponseDto"];
 export type AttendanceHolidaySubstitutePage =
   components["schemas"]["AttendanceHolidaySubstitutesResponseDto"];
+export type AttendanceHolidaySubstituteCandidates =
+  components["schemas"]["AttendanceHolidaySubstituteCandidatesResponseDto"];
 export type EmployerHealthSupplement =
   components["schemas"]["EmployerHealthSupplementResponseDto"];
 export type AttendanceLeaveCase =

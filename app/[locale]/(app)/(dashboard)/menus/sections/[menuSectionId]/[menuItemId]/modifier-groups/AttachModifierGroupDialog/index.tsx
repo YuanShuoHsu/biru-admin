@@ -22,6 +22,7 @@ import { useDialogStore } from "@/providers/dialog-store-provider";
 
 import type { MenuItemModifierGroup, ModifierGroup } from "@/types/menus";
 
+import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
 import { localize } from "@/utils/locale";
 
@@ -109,10 +110,8 @@ const AttachModifierGroupDialog = ({
 
       closeDialog();
       mutate();
-    } catch {
-      enqueueSnackbar(tMenus("items.modifierGroups.actions.attach.error"), {
-        variant: "error",
-      });
+    } catch (error) {
+      enqueueSnackbar(getErrorMessage(error), { variant: "error" });
       setDialog({ confirmLoading: false });
     }
   };

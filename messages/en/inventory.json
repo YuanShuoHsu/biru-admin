@@ -24,6 +24,10 @@
       },
       "label": "Actions",
       "makeBatch": {
+        "expiresOn": {
+          "helperText": "If left blank, it's worked out from the source recipe's days kept and the earliest expiry date of the materials used",
+          "label": "Expiry date"
+        },
         "quantity": {
           "helperText": "Enter the total amount this batch actually made; materials are deducted in proportion to the recipe",
           "label": "Actual yield",
@@ -31,6 +35,15 @@
         },
         "shortfall": "Not enough stock of: {names}. Please restock or count first",
         "success": "Made a batch of {name}",
+        "suggestion": {
+          "basis": "Based on: median usage on this weekday over the last 8 weeks {typical}, used today {used}, in stock {stock}, per batch {yield}",
+          "batches": "{count, plural, =0 {Stock is enough; no more batches needed today} one {Suggested today: # batch} other {Suggested today: # batches}}",
+          "closed": "The store is closed today; no batches needed",
+          "dailyLimitCap": "Today's daily-limited items only have {cap} of usage left, so today's remaining demand is capped at that",
+          "expired": "{expired} of the stock is past its expiry date and not yet wasted, so it is not counted toward the suggestion",
+          "insufficientData": "Collecting data: only {days} of the same weekdays in the last 8 weeks have records. A suggestion appears after 4",
+          "yieldMissing": "The source recipe has no yield, so no batch count can be suggested"
+        },
         "title": "Make a batch"
       },
       "recordProductWaste": {
@@ -73,9 +86,19 @@
         "success": "Ingredient {name} updated",
         "title": "Edit ingredient"
       },
+      "viewLots": {
+        "title": "View lots"
+      },
+      "viewPriceHistory": {
+        "title": "View price history"
+      },
       "viewTransactions": {
         "title": "View stock movements"
       }
+    },
+    "batchSuggestion": {
+      "label": "Suggested today",
+      "value": "{count, plural, one {# batch} other {# batches}}"
     },
     "brand": {
       "label": "Brand",
@@ -115,6 +138,11 @@
       "label": "Notes",
       "placeholder": "Please enter your Notes"
     },
+    "openedShelfLifeDays": {
+      "helperText": "The day it's opened counts as day 1; an opened package never expires later than its original expiry date",
+      "label": "Days kept after opening",
+      "placeholder": "Please enter your days kept after opening"
+    },
     "outOfStock": "Out of stock",
     "oversoldReached": "{names} ran out of stock, but paid orders still stand. Please check the actual stock.",
     "packageRequired": "Please fill in content and unit first",
@@ -127,6 +155,11 @@
       "helperText": "Unit cost is derived from the recipe's material cost and yield, so price, content and supplier are not needed",
       "label": "Source recipe",
       "placeholder": "Please select your source recipe"
+    },
+    "shelfLifeDays": {
+      "helperText": "The day it's received counts as day 1; lots received are given an expiry date from this",
+      "label": "Days kept after receiving",
+      "placeholder": "Please enter your days kept after receiving"
     },
     "supplierId": {
       "label": "Supplier",
@@ -154,6 +187,258 @@
     }
   },
   "label": "Inventory",
+  "lots": {
+    "actions": {
+      "openPackage": {
+        "confirm": "Are you sure you want to open one package of <bold>{name}</bold>? The unopened lot that expires first is opened, and its expiry date becomes the date worked out from the days kept after opening, but no later than its original expiry date.",
+        "success": "Opened one package of {name}",
+        "title": "Open one package"
+      }
+    },
+    "createdAt": {
+      "label": "Stocked at"
+    },
+    "expiresOn": {
+      "expired": "Expired",
+      "label": "Expiry date",
+      "today": "Expires today"
+    },
+    "label": "Lots",
+    "openedAt": {
+      "label": "Opened at"
+    },
+    "openedByEmail": {
+      "label": "Opened by email"
+    },
+    "openedByName": {
+      "label": "Opened by"
+    },
+    "quantity": {
+      "label": "Quantity stocked"
+    },
+    "remaining": {
+      "label": "Remaining"
+    },
+    "source": {
+      "label": "Source",
+      "options": {
+        "batch": "Made in a batch",
+        "other": "Other (opening stock, counts, etc.)",
+        "receipt": "Received"
+      }
+    },
+    "unitCost": {
+      "label": "Purchase cost"
+    }
+  },
+  "priceHistory": {
+    "actions": {
+      "viewImpact": {
+        "title": "Estimate impact"
+      }
+    },
+    "createdAt": {
+      "label": "Time"
+    },
+    "createdByEmail": {
+      "label": "Operator email"
+    },
+    "createdByName": {
+      "label": "Operator"
+    },
+    "impact": {
+      "changeRate": "Change: {rate}",
+      "costAfter": "Cost after",
+      "costBefore": "Cost before",
+      "costNote": "Costs are recipe costs excluding tax; cost rate = cost excluding tax ÷ price excluding tax. Prices include tax, and a modifier's price is its surcharge.",
+      "costRateAfter": "Cost rate after",
+      "costRateBefore": "Cost rate before",
+      "menuName": "Menu",
+      "name": "Name",
+      "noPrevious": "This is the first price, so there is no earlier price to compare with.",
+      "price": "Price",
+      "title": "Impact of the {date} price",
+      "type": {
+        "label": "Type",
+        "options": {
+          "menuItem": "Item",
+          "modifier": "Modifier"
+        }
+      },
+      "unitPriceChange": "Unit cost: {before} → {after}",
+      "unpriced": "Not priced"
+    },
+    "label": "Price history"
+  },
+  "purchaseOrders": {
+    "actions": {
+      "cancel": {
+        "confirm": "Cancel this purchase order? It can no longer be sent or received against.",
+        "success": "Purchase order cancelled",
+        "title": "Cancel purchase order"
+      },
+      "close": {
+        "confirm": "Close this purchase order? Use this when the supplier will not deliver the remaining items.",
+        "success": "Purchase order closed",
+        "title": "Close purchase order"
+      },
+      "create": {
+        "success": "Draft purchase order created",
+        "title": "New purchase order"
+      },
+      "delete": {
+        "confirm": "Delete this draft purchase order? This cannot be undone.",
+        "success": "Purchase order deleted",
+        "title": "Delete purchase order"
+      },
+      "downloadPdf": {
+        "title": "Download PDF"
+      },
+      "label": "Actions",
+      "receive": {
+        "title": "Receive delivery"
+      },
+      "submit": {
+        "confirm": "Send this purchase order? If the supplier has an email address, the purchase order is emailed to them; otherwise it is only marked as ordered.",
+        "success": "Order placed",
+        "title": "Send purchase order"
+      },
+      "update": {
+        "success": "Draft purchase order updated",
+        "title": "Edit purchase order"
+      },
+      "viewItems": {
+        "title": "View details"
+      }
+    },
+    "createdByEmail": {
+      "label": "Created by email"
+    },
+    "createdByName": {
+      "auto": "Created automatically",
+      "label": "Created by"
+    },
+    "itemCount": {
+      "label": "Items"
+    },
+    "items": {
+      "add": "Add ingredient",
+      "label": "Purchase order details",
+      "noIngredients": "This supplier has no ingredients yet. Assign ingredients to the supplier first.",
+      "packageQuantity": {
+        "label": "Per package"
+      },
+      "quantity": {
+        "label": "Packages ordered"
+      },
+      "receivedQuantity": {
+        "label": "Received"
+      },
+      "remove": "Remove ingredient",
+      "unitPrice": {
+        "label": "Price per package"
+      }
+    },
+    "label": "Purchase orders",
+    "note": {
+      "label": "Notes"
+    },
+    "pdfFileName": "Purchase order",
+    "status": {
+      "label": "Status",
+      "options": {
+        "cancelled": "Cancelled",
+        "draft": "Draft",
+        "partiallyReceived": "Partially received",
+        "received": "Received",
+        "submitted": "Ordered"
+      }
+    },
+    "submittedAt": {
+      "label": "Sent at"
+    },
+    "supplierName": {
+      "label": "Supplier"
+    },
+    "totalPrice": {
+      "label": "Total",
+      "unavailable": "Includes unpriced items"
+    },
+    "unorderedItems": {
+      "label": "Deliveries not on this purchase order"
+    }
+  },
+  "receipts": {
+    "actions": {
+      "create": {
+        "success": "Delivery received",
+        "title": "Receive delivery"
+      },
+      "label": "Actions",
+      "viewItems": {
+        "title": "View details"
+      }
+    },
+    "createdByEmail": {
+      "label": "Received by email"
+    },
+    "createdByName": {
+      "label": "Received by"
+    },
+    "form": {
+      "amount": {
+        "label": "Quantity received"
+      },
+      "expiresOn": {
+        "helperText": "If left blank, it's worked out from the ingredient's days kept after receiving and the received date",
+        "label": "Expiry date"
+      },
+      "ingredient": {
+        "label": "Ingredient"
+      },
+      "items": {
+        "add": "Add item",
+        "remove": "Remove item",
+        "required": "Please add at least one ingredient."
+      },
+      "price": {
+        "current": "Current quote {price} per package. Fill in only if it differs; the ingredient's quote is updated too",
+        "helperText": "Fill in only if it differs from the quote; the ingredient's quote is updated too",
+        "label": "Delivered package price"
+      },
+      "purchaseOrder": {
+        "helperText": "The quantities still undelivered on the purchase order are filled in, in stock units. Change them to match what actually arrived."
+      },
+      "receivedAt": {
+        "helperText": "If left blank, the time of submission is used"
+      },
+      "suggestions": "{count, plural, one {Add # low stock ingredient} other {Add # low stock ingredients}}",
+      "unit": {
+        "label": "Unit",
+        "packages": "Packages ({quantity} each)"
+      }
+    },
+    "itemCount": {
+      "label": "Items"
+    },
+    "items": {
+      "label": "Delivery details"
+    },
+    "label": "Deliveries",
+    "note": {
+      "label": "Notes"
+    },
+    "receivedAt": {
+      "label": "Received at"
+    },
+    "supplierName": {
+      "label": "Supplier"
+    },
+    "totalCost": {
+      "label": "Total",
+      "unavailable": "Not available"
+    }
+  },
   "recipes": {
     "actions": {
       "createRecipe": {
@@ -264,6 +549,11 @@
     "recipeYieldUnitCode": {
       "label": "Yield unit",
       "placeholder": "Please select your yield unit"
+    },
+    "shelfLifeDays": {
+      "helperText": "As a house-made ingredient's source recipe, the day it's made counts as day 1; batches are given an expiry date from this",
+      "label": "Days kept",
+      "placeholder": "Please enter your days kept"
     }
   },
   "reorder": "Order",
@@ -295,11 +585,21 @@
         "title": "Edit supplier"
       }
     },
+    "email": {
+      "helperText": "Purchase orders are emailed here when sent; without one, sending only marks the order as placed.",
+      "label": "Email",
+      "placeholder": "Please enter your Email"
+    },
     "ingredients": {
       "label": "Ingredients",
       "placeholder": "Please select your Ingredients"
     },
     "label": "Supplier",
+    "leadDays": {
+      "helperText": "Days from ordering to delivery, used to suggest purchase order quantities; treated as 1 day if empty.",
+      "label": "Lead time (days)",
+      "placeholder": "Please enter your Lead time"
+    },
     "name": {
       "label": "Supplier name",
       "placeholder": "Please enter your supplier name"

@@ -44,6 +44,7 @@ import { useDialogStore } from "@/providers/dialog-store-provider";
 import type {
   CashDevice,
   CashDeviceFilterField,
+  CashDeviceListItem,
   CashDeviceListResponse,
   CashDeviceSortField,
 } from "@/types/cashDevices";
@@ -80,7 +81,7 @@ interface CashDevicesProps {
   pageSize?: number;
   quickFilterValue?: string;
   rowCount?: number;
-  rows?: CashDevice[];
+  rows?: CashDeviceListItem[];
   sortBy?: CashDeviceSortField;
   sortDirection?: SortDirection;
 }
@@ -241,11 +242,11 @@ const CashDevices = ({
             enqueueSnackbar(tCashDevices("actions.delete.success"), {
               variant: "success",
             });
-
-            mutate();
           } catch (error) {
             enqueueSnackbar(getErrorMessage(error), { variant: "error" });
           }
+
+          mutate();
         },
         open: true,
         title: tCashDevices("actions.delete.title"),
@@ -262,7 +263,7 @@ const CashDevices = ({
         field: "actions",
         filterable: false,
         headerName: tCashDevices("actions.label"),
-        renderCell: ({ row }: GridRenderCellParams<CashDevice>) => (
+        renderCell: ({ row }: GridRenderCellParams<CashDeviceListItem>) => (
           <ActionsStack direction="row">
             <Tooltip title={tCashDevices("events.label")}>
               <IconButton onClick={() => handleViewEvents(row)} size="small">
@@ -279,7 +280,7 @@ const CashDevices = ({
                 </IconButton>
               </Tooltip>
             )}
-            {canDelete && (
+            {canDelete && row.deletable && (
               <Tooltip title={tCashDevices("actions.delete.title")}>
                 <IconButton
                   color="error"
@@ -316,7 +317,9 @@ const CashDevices = ({
         field: "status",
         filterOperators: enumFilterOperators,
         headerName: tCashDevices("status.label"),
-        renderCell: ({ row: { status } }: GridRenderCellParams<CashDevice>) => (
+        renderCell: ({
+          row: { status },
+        }: GridRenderCellParams<CashDeviceListItem>) => (
           <Chip
             color={status === "active" ? "success" : "default"}
             label={tCashDevices(`status.${status}`)}
@@ -326,6 +329,22 @@ const CashDevices = ({
         ),
         type: "singleSelect",
         valueOptions: enumOptions.status,
+      },
+      {
+        field: "lastRefilledAt",
+        filterOperators: dateFilterOperators,
+        headerName: tCashDevices("lastRefilledAt"),
+        renderCell: renderEmptyableCell,
+        valueFormatter: (value: string | null) =>
+          value ? format.dateTime(new Date(value), "short") : "",
+      },
+      {
+        field: "lastCollectedAt",
+        filterOperators: dateFilterOperators,
+        headerName: tCashDevices("lastCollectedAt"),
+        renderCell: renderEmptyableCell,
+        valueFormatter: (value: string | null) =>
+          value ? format.dateTime(new Date(value), "short") : "",
       },
       {
         field: "lastSeenAt",

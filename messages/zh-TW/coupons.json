@@ -75,7 +75,8 @@
   "isPublic": {
     "exclusiveHint": "已設定每人使用次數上限，僅限會員使用，無法公開",
     "helperText": "自動顯示於結帳頁；未公開仍可輸入代碼使用",
-    "label": "公開"
+    "label": "公開",
+    "walletOnlyHelperText": "自動顯示於結帳頁；可領取或自動發放的券未公開時，只能從「我的優惠券」使用，公開後任何人都能輸入代碼使用"
   },
   "issueMinSpend": {
     "label": "滿額門檻",
@@ -85,7 +86,7 @@
   "issueTrigger": {
     "birthday": "生日券",
     "hint": {
-      "birthday": "會員生日當月自動獲得一張",
+      "birthday": "會員生日當月自動獲得一張，只能在生日當月使用",
       "none": "不自動發放",
       "signup": "新會員自動獲得一張",
       "spend": "單筆訂單達門檻自動獲得一張"
@@ -96,6 +97,11 @@
     "spend": "滿額回饋"
   },
   "label": "優惠券",
+  "maxDiscountedQuantity": {
+    "hint": "每筆訂單最多折幾份，依單價由高到低取；空白為不限",
+    "label": "每筆最多折抵份數",
+    "placeholder": "請輸入您的每筆最多折抵份數"
+  },
   "menuItemIds": {
     "label": "適用品項",
     "placeholder": "請選擇您的適用品項"
@@ -108,6 +114,7 @@
     "label": "最低消費金額",
     "placeholder": "請輸入您的最低消費金額"
   },
+  "notOnOrderMenu": "{name}（不在點餐菜單上）",
   "organizationScope": {
     "all": "全部店家",
     "exclusive": "本店專屬",
@@ -135,6 +142,11 @@
     "unknownGranter": "帳號已刪除",
     "unused": "未使用",
     "used": "已使用"
+  },
+  "requiredMenuSectionIds": {
+    "hint": "訂單裡沒被折抵的品項中，至少要有一份屬於這些分類（含子分類）才能使用",
+    "label": "需同時點購的分類",
+    "placeholder": "請選擇您需同時點購的分類"
   },
   "scope": {
     "item": "指定品項",

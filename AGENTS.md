@@ -28,7 +28,7 @@ pnpm test:e2e     # Playwright 端對端測試（見下方）
 
 `pnpm test:e2e` 會對 :3002 上的本 app 跑 `e2e/`（由 Playwright 的 `webServer` 啟動：本機用 `pnpm dev`，已在執行就沿用；CI 上在 `pnpm build` 後用 `pnpm start`），搭配一個在 :3001 的 biru-api，其資料庫由它的 `scripts/migrate-fresh-db.ts` 建立、`scripts/seed-e2e.ts` 填入資料（biru-api AGENTS.md「Database Schema」）：用你自己的空資料庫，絕不用共用的那個。把同一組 `E2E_{PLATFORM_ADMIN,OWNER,ADMIN,MEMBER,CUSTOMER}_{EMAIL,PASSWORD}` export 給 seed 與 Playwright；`setup` project 會讓每個門市角色各登入一次，並把 session 存到 `playwright/.auth/`。biru-api 執行時要設 `NEXT_ADMIN_URL=http://localhost:3002`，不設 `NODE_ENV=production`（否則它的 cookie 會設到 `.birucoffee.com`），也不設 `TRUSTED_PROXIES`／`CLIENT_IP_HEADER`（所有測試共用一個 client IP，每分鐘 100 次的限制會把整輪測試卡住）。`.github/workflows/e2e.yml` 在每個 PR 上用 PostgreSQL service 與 biru-api 的 `develop` 做完上述所有步驟。
 
-開 PR 前依序跑 `pnpm install --frozen-lockfile`、`pnpm format`、`pnpm lint`、`npx tsc --noEmit`、`pnpm build`。`tsc` 前先 `rm -rf .next/types .next/dev` 再 `npx next typegen`：別的分支或 dev server 留下的過期型別會讓 `tsc` 誤報。`pnpm format` 會格式化整個 repo，develop 上格式不符的檔案也會被改到：commit 前用 `git status` 確認，PR 範圍以外的檔案用 `git checkout -- <檔案>` 還原。
+開 PR 前依序跑 `pnpm install --frozen-lockfile`、`pnpm format`、`pnpm lint`、`npx tsc --noEmit`、`pnpm build`。`tsc` 前先 `rm -rf .next/types .next/dev` 再 `npx next typegen`：別的分支或 dev server 留下的過期型別會讓 `tsc` 誤報。`pnpm format` 會格式化整個 repo，develop 上格式不符的檔案也會被改到：commit 前用 `git status` 確認，PR 範圍以外的檔案用 `git checkout -- <檔案>` 還原。每個開向 `develop` 或 `master` 的 PR，以及每次 push 到 `develop`，都會在 GitHub Actions 跑 `.github/workflows/ci.yml`（`format:check`、`lint`、`next typegen` + `tsc --noEmit` 與 `build`，不需要 secret）與上面的 `e2e.yml`。
 
 pre-commit hook（Husky + lint-staged）會對 staged 的檔案跑 `pnpm format`、`pnpm lint` 與 `prettier --write`。不要用 `--no-verify` 跳過。
 
@@ -48,15 +48,17 @@ pre-commit hook（Husky + lint-staged）會對 staged 的檔案跑 `pnpm format`
 
 `(dashboard)` layout 會渲染三個 **parallel route slot**：`@breadcrumb`、`@subheader`（例如訂單搜尋）、`@toolbar`（例如新增品項、切換檢視）。`@subheader` 與 `@toolbar` 有回傳 `null` 的 `[...segments]` catch-all，`@breadcrumb/default.tsx` 從 `hooks/useRoutes.ts` 組出麵包屑，所以新路由除非真的有 subheader／toolbar，否則不需要 slot 檔案，但必須註冊在 `hooks/useRoutes.ts`（若屬於 drawer，也要加進 `components/TemporaryDrawer/NestedList`）。
 
-`proxy.ts` 的 middleware 負責：
+`proxy.ts` 的 middleware 只做樂觀檢查，不呼叫 API（[Next.js](https://nextjs.org/docs/app/guides/authentication#optimistic-checks-with-proxy-optional)）：
 
-- 透過 `better-auth` session 檢查身分：平台管理員（`user.role === "admin"`）或組織成員（`isOrganizationMember`）；否則導向 `/auth/no-access`，不動到 session（它與 biru 前台共用）
-- 把已登入、位於 `/` 的使用者導向 `DEFAULT_AUTHENTICATED_ROUTE`（`/dashboard`，見 `constants/route.ts`）
-- 把未登入的使用者導向 `/auth/sign-in?redirectTo=...`
+- 用 `getSessionCookie` 看有沒有 session cookie；`COOKIE_PREFIX` 必須與 biru-api 的相同，否則找不到 cookie
+- 沒有 cookie 的使用者導向 `/auth/sign-in?redirectTo=...`，有 cookie、位於 `/` 的導向 `DEFAULT_AUTHENTICATED_ROUTE`（`/dashboard`，見 `constants/route.ts`）
+- 受保護頁面帶上 `REDIRECT_TO_HEADER`，`utils/session.ts` 的 `verifyAdminAccess` 據此驗證 session 與權限：平台管理員（`user.role === "admin"`）或組織成員；否則導向 `/auth/no-access`，不動到 session（它與 biru 前台共用）。layout 在 client 端換頁不會重新渲染，所以除了 `(dashboard)` layout，`getSession`、`listOrganizations`、`getFullOrganization`、`getMemberRole` 也會先呼叫它；只在 client 端取資料的新頁面要自己呼叫
 - 全域維護模式（`NEXT_PUBLIC_MAINTENANCE` 環境變數旗標）
 - 公開頁面：`/auth/*`（登入、雙重驗證、email 驗證、忘記與重設密碼，以及 no-access）與 `/company/*`
 
-瀏覽器的呼叫直接打 `NEXT_PUBLIC_NEST_URL`：`utils/fetcher.ts` 與 `lib/api-client.ts` 會替相對路徑 `/api/...` 加上前綴並送出 `credentials: "include"`，它也是 better-auth client 的 `baseURL`；繞過它們的瀏覽器請求必須做同樣的事。session cookie 能送到 API host 與本 app 的伺服器端請求，只是因為 biru-api 把它設在共用的上層網域（biru-api AGENTS.md「Global Setup」）。`next.config.ts` 只 rewrite API 回傳的相對圖片 URL（`/api/images/*` 與使用者頭像的 `/api/users/:id/image/*`），這些是 `<img>` 與 `next/image` 向本 app 請求的。相對的 better-auth `callbackURL`／`redirectTo` 是相對於 API 解析，不是本 app；只有在 biru-api 的信件會把它轉成 `redirectTo` query 時（驗證與重設密碼信）才傳相對路徑。
+瀏覽器的呼叫直接打 `NEXT_PUBLIC_NEST_URL`：`utils/fetcher.ts` 與 `lib/api-client.ts` 會替相對路徑 `/api/...` 加上前綴並送出 `credentials: "include"`，它也是 better-auth client 的 `baseURL`；繞過它們的瀏覽器請求必須做同樣的事。session cookie 能送到 API host 與本 app 的伺服器端請求，只是因為 biru-api 把它設在共用的上層網域（biru-api AGENTS.md「Global Setup」）。`next.config.ts` 只 rewrite API 回傳的相對圖片 URL（`/api/images/*` 與使用者頭像的 `/api/users/:id/image/*`），這些是 `<img>` 與 `next/image` 向本 app 請求的。相對的 better-auth `callbackURL`／`redirectTo` 是相對於 API 解析，不是本 app；驗證與重設密碼信一律開在前台，所以寄這兩種信時不傳 `callbackURL`／`redirectTo`：本 app 的路徑在前台會 404。
+
+伺服器端呼叫 better-auth 的 `authClient` 時（`utils/session.ts`、server component）一律用 `clientIpHeaders()`（`utils/clientIp.ts`）帶上訪客 IP。biru-api 的 better-auth 限流只依 IP 計次，不帶的話所有員工的這些呼叫會共用 Next 伺服器的 IP（biru-api AGENTS.md「Global Setup」）。它只在環境變數 `CLIENT_IP_FORWARD_SECRET` 有設定時才送出：與 biru-api 相同的值，只在伺服器端用，絕不加 `NEXT_PUBLIC_`；本機不用設。呼叫 Nest 路由不用帶，登入後的請求依帳號計次。
 
 ### 狀態管理（State Management）
 
@@ -65,7 +67,7 @@ pre-commit hook（Husky + lint-staged）會對 staged 的檔案跑 `pnpm format`
 ### 資料抓取（Data Fetching）
 
 - **伺服器端**：用 React `cache()` 去除重複請求（見 `utils/orders.ts`）
-- **Client 端**：透過 `SWRProvider` 使用 SWR，錯誤會自動以 notistack 顯示（403／404 除外）
+- **Client 端**：透過 `SWRProvider` 使用 SWR，錯誤會自動以 notistack 顯示（403／404 除外）；`onSuccess` 只在實際發出請求的 hook 觸發（同 key 的其他 hook 在 `dedupingInterval` 內會合併到它的請求），所以依賴 `onSuccess` 的 hook 不和其他元件共用 key
 - **Fetcher**（`utils/fetcher.ts`）：兩端的相對 URL 都相對於 `NEXT_PUBLIC_NEST_URL` 解析；瀏覽器請求是跨來源、帶 `credentials: "include"`
 
 ### 表單（Forms）
@@ -78,7 +80,7 @@ React Hook Form + Zod schema（`definitions.ts` 檔）。表單 schema 與錯誤
 
 ### UI 與主題（UI & Theme）
 
-MUI v9 搭配自訂主題（`theme.ts`），透過 CSS 變數支援淺色／深色（`colorSchemeSelector: "class"`）。也可以用 Tailwind CSS v4 的 utility。所有表格資料都用 MUI DataGrid（`@mui/x-data-grid`），分頁、排序、篩選都在伺服器端。
+MUI v9 搭配自訂主題（`theme.ts`），透過 CSS 變數支援淺色／深色（`colorSchemeSelector: "class"`）。也可以用 Tailwind CSS v4 的 utility。所有表格資料都用 MUI DataGrid（`@mui/x-data-grid`），分頁、排序、篩選都在伺服器端。`styled()` 包過的 MUI 元件會失去 `href`／`component` 的型別，要傳它們時轉型成 `as typeof <元件>`（[MUI TypeScript 指南](https://mui.com/material-ui/guides/typescript/#complications-with-the-component-prop)，例如 `BlockerList`）。
 
 淺色／深色切換：`ThemeSwitcher` 用 `document.startViewTransition` + `flushSync` 讓整頁淡入淡出，`ThemeProvider` 保留 `disableTransitionOnChange`，`theme.ts` 在 view transition 進行時關掉 CSS transition。不要為主題切換加 `color`／`background-color`／`border-color`／`fill`／`box-shadow` 的 transition；transition 只用在互動狀態（hover、open、expanded、selected）。React 的 `<ViewTransition>` 取代不了這個做法：它會取消根層的淡入淡出，讓 body 與 portal 出去的 Dialog、Menu、Drawer 瞬間切換。若導覽改用 Next.js `viewTransition` 或 React `<ViewTransition>`，要把主題淡入淡出移到 React 底下，因為兩個 view transition 會互相中斷。
 
@@ -114,7 +116,7 @@ MUI v9 搭配自訂主題（`theme.ts`），透過 CSS 變數支援淺色／深�
 
 鏡像 repo（前台）：`/Users/yuanshuohsu/Desktop/biru`。完成任何檔案改動後，一定要同步到 biru 才算完成。
 
-只有兩個 repo 都用到的檔案才鏡像：只有一邊用到的檔案不在另一邊建立；改到的檔案在鏡像沒有對應副本時不用同步，除非這次任務讓鏡像也要用到它。
+只有兩個 repo 都用到的檔案才鏡像：只有一邊用到的檔案不在另一邊建立，也不取另一邊已有的路徑（否則會被當成鏡像檔同步）；改到的檔案在鏡像沒有對應副本時不用同步，除非這次任務讓鏡像也要用到它。
 
 每個改到的檔案，讀兩邊的版本後決定：
 
@@ -155,7 +157,7 @@ MUI v9 搭配自訂主題（`theme.ts`），透過 CSS 變數支援淺色／深�
 
 ## 實作方式（Implementation Approach）
 
-**預設：直接做，不要問（act, don't ask）。** 只有答案會改變資料模型、API 契約，或需要不可逆或對外的動作（共用資料庫的 migration、部署、push）時才問。其他不明確之處，自己決定並繼續，然後在回覆列出所做的假設，讓開發者事後修正。這一條優先於下方引用準則的「If uncertain, ask」。
+**預設：直接做，不要問（act, don't ask）。** 不明確之處（包括 issue 或文件裡指稱不明的東西），先用 `rg` 查 biru-api、biru-admin 的 `docs/` 與 biru-api、biru-admin、biru 的程式碼。查過之後，只有答案會改變資料模型、API 契約，或需要不可逆或對外的動作（共用資料庫的 migration、部署、push）時才問（從 issue 開始的工作在 issue 問），並照做不受影響的部分；其他的自己決定並繼續，然後在回覆列出所做的假設，讓開發者事後修正。這一條優先於下方引用準則的「If uncertain, ask」。
 
 依以下順序決定：
 
@@ -163,7 +165,7 @@ MUI v9 搭配自訂主題（`theme.ts`），透過 CSS 變數支援淺色／深�
 2. **本 repo 的既有模式**：文件沒定死時，先用 `rg` 找同 repo 解決同一類問題的既有機制（helper、hook、元件、表單、store、SWR mutate），有就重用，照最相近實作的結構、命名與位置寫。照抄前先確認它沒有缺陷。遇到任何缺陷時，用 `rg` 找出同一種寫法的每個位置一起修，根本原因在共用層就修在共用層（優先於下方的 Surgical Changes）。
 3. **最主流的選項**：前兩者都決定不了時。
 
-**分層**：計算、驗證、權限判斷與業務規則放在 biru-api，前端只負責顯示與操作；需要後端配合時一起改 biru-api，不在前端繞過去。API 型別一律取自 `types/api.ts`，不手寫；能用 Server Component 就不加 `'use client'`。
+**分層**：計算、驗證、權限判斷與業務規則放在 biru-api，前端只負責顯示與操作；需要後端配合時一起改 biru-api，不在前端繞過去。API 型別一律取自 `types/api.ts`，不手寫；能用 Server Component 就不加 `'use client'`；`useEffect` 只用於與 React 外部系統同步（socket、瀏覽器 API、第三方套件），其餘照 React〈You Might Not Need an Effect〉改寫，不用 `eslint-disable` 繞過依賴陣列。
 
 ## Behavioral Guidelines
 

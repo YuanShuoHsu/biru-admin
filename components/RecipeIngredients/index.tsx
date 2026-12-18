@@ -358,11 +358,11 @@ const RecipeIngredients = ({
               ),
               { variant: "success" },
             );
-
-            handleMutate();
           } catch (error) {
             enqueueSnackbar(getErrorMessage(error), { variant: "error" });
           }
+
+          handleMutate();
         },
         open: true,
         title: tInventory(

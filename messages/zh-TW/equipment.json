@@ -1,0 +1,98 @@
+{
+  "actions": {
+    "create": {
+      "success": "已新增設備",
+      "title": "新增設備"
+    },
+    "delete": {
+      "confirm": "確定要刪除 <bold>{name}</bold> 嗎？它的保養項目與保養紀錄會一併刪除，30 天內可在「最近刪除」還原。",
+      "success": "已刪除設備",
+      "title": "刪除設備"
+    },
+    "label": "操作",
+    "update": {
+      "success": "已更新設備",
+      "title": "編輯設備"
+    }
+  },
+  "brand": {
+    "label": "品牌",
+    "placeholder": "請輸入設備品牌"
+  },
+  "createdAt": "建立時間",
+  "label": "門市設備",
+  "log": {
+    "actions": {
+      "create": {
+        "success": "已記錄完成保養",
+        "title": "完成保養"
+      }
+    },
+    "history": "{count, plural, =0 {尚無保養紀錄} other {保養紀錄共 {count, number} 筆{more, select, true {，顯示最近 {shown, number} 筆} other {}}}}",
+    "label": "保養紀錄",
+    "loading": "正在載入保養紀錄…",
+    "performedAt": {
+      "hint": "未填則為現在",
+      "label": "完成時間"
+    },
+    "taskId": {
+      "label": "保養項目"
+    },
+    "title": "{name}的保養紀錄"
+  },
+  "model": {
+    "label": "型號",
+    "placeholder": "請輸入設備型號"
+  },
+  "name": {
+    "label": "設備名稱",
+    "placeholder": "例如：義式咖啡機"
+  },
+  "note": {
+    "label": "備註",
+    "placeholder": "請輸入備註"
+  },
+  "purchasedOn": {
+    "label": "購入日期"
+  },
+  "task": {
+    "actions": {
+      "cancelEdit": "取消編輯",
+      "create": {
+        "success": "已新增保養項目",
+        "title": "新增保養項目"
+      },
+      "delete": {
+        "success": "已刪除「{name}」，30 天內可在「最近刪除」還原",
+        "title": "刪除保養項目"
+      },
+      "save": "儲存",
+      "update": {
+        "success": "已更新保養項目",
+        "title": "編輯保養項目"
+      }
+    },
+    "dueAt": "下次保養 {date}",
+    "everyDays": "每 {days} 天",
+    "everyServings": "每 {servings, number} 份（本輪已出 {since, number} 份）",
+    "intervalDays": "每幾天保養一次",
+    "intervalServings": "每出餐幾份保養一次",
+    "label": "保養項目",
+    "menuItemIds": {
+      "hint": "這些品項（含作為加購）出餐的份數會計入使用量週期",
+      "label": "計數品項",
+      "placeholder": "選擇菜單品項",
+      "unlisted": "不在點餐菜單上的品項（已下架或停售）"
+    },
+    "menuItemsDeleted": "計數品項已全部刪除，使用量週期不會觸發",
+    "name": {
+      "label": "保養項目名稱",
+      "placeholder": "例如：清洗沖煮頭"
+    },
+    "overdue": "已到期",
+    "reselectMenuItems": "重新選擇品項",
+    "title": "{name}的保養項目"
+  },
+  "tasks": "保養項目數",
+  "updatedAt": "更新時間"
+}

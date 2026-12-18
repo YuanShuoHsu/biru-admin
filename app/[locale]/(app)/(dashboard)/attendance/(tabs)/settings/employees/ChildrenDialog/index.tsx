@@ -74,6 +74,7 @@ const ChildrenDialog = ({
   const format = useFormatter();
 
   const tAttendance = useTranslations("attendance");
+  const tCommon = useTranslations("common");
 
   const childFormSchema = useChildFormSchema();
 
@@ -277,7 +278,7 @@ const ChildrenDialog = ({
             >
               <ListItemText
                 primary={child.label}
-                secondary={`${child.reference} · ${format.dateTime(new Date(child.birthDate), "date")}`}
+                secondary={`${child.reference}${tCommon("middleDot")}${format.dateTime(new Date(child.birthDate), "date")}`}
               />
             </ListItem>
           ))}

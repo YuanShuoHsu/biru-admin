@@ -193,14 +193,16 @@ const UserSessions = ({
 
   const revokeUserSessions = useCallback(
     async (ids: string[]) => {
-      await fetcher(`/api/users/${userId}/sessions`, {
-        method: "DELETE",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ids }),
-      });
-
-      mutateGlobal(deviceSessionsKey);
-      mutate();
+      try {
+        await fetcher(`/api/users/${userId}/sessions`, {
+          method: "DELETE",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ids }),
+        });
+      } finally {
+        mutateGlobal(deviceSessionsKey);
+        mutate();
+      }
     },
     [mutate, mutateGlobal, userId],
   );
@@ -354,6 +356,20 @@ const UserSessions = ({
         filterOperators: stringFilterOperators,
         headerName: tUserSessions("ipAddress.label"),
         renderCell: renderEmptyableCell,
+      },
+      {
+        field: "impersonatorName",
+        filterable: false,
+        headerName: tUserSessions("impersonatorName"),
+        renderCell: renderEmptyableCell,
+        sortable: false,
+      },
+      {
+        field: "impersonatorEmail",
+        filterable: false,
+        headerName: tUserSessions("impersonatorEmail"),
+        renderCell: renderEmptyableCell,
+        sortable: false,
       },
       {
         field: "createdAt",

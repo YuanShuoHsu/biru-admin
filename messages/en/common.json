@@ -4,6 +4,9 @@
     "previous": "Previous slide"
   },
   "colon": ": ",
+  "copied": "Copied",
+  "copy": "Copy",
+  "copyFailed": "Couldn't copy to the clipboard",
   "currency": "NT$",
   "decrease": "Decrease",
   "delete": "Delete",

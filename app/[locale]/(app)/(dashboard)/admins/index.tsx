@@ -328,13 +328,18 @@ const Admins = ({
   const handleSetUserPassword = useCallback(
     (user: User) => {
       setDialog({
-        content: <SetUserPasswordDialogContent user={user} />,
+        content: (
+          <SetUserPasswordDialogContent
+            mutateAdmins={mutateAdmins}
+            user={user}
+          />
+        ),
         formId: "set-user-password-form",
         open: true,
         title: tAdmins("actions.setUserPassword.title"),
       });
     },
-    [setDialog, tAdmins],
+    [mutateAdmins, setDialog, tAdmins],
   );
 
   const handleBanUser = useCallback(
@@ -408,6 +413,7 @@ const Admins = ({
               onSuccess: async () => {
                 const { data } = await authClient.getSession();
                 setSession(data);
+                await mutate(() => true);
 
                 enqueueSnackbar(
                   tAdmins("actions.impersonateUser.success", {
@@ -416,10 +422,12 @@ const Admins = ({
                   { variant: "success" },
                 );
 
-                sessionStorage.setItem(
-                  IMPERSONATE_RETURN_KEY,
-                  `${pathname}?${searchParams.toString()}`,
-                );
+                try {
+                  sessionStorage.setItem(
+                    IMPERSONATE_RETURN_KEY,
+                    `${pathname}?${searchParams.toString()}`,
+                  );
+                } catch {}
 
                 const canAccessAdmin =
                   data?.user.role === "admin" ||
@@ -439,6 +447,7 @@ const Admins = ({
       });
     },
     [
+      mutate,
       pathname,
       router,
       searchParams,
@@ -472,12 +481,12 @@ const Admins = ({
                   email,
                 });
                 enqueueSnackbar(message, { variant: "success" });
-
-                mutateAdmins();
-                mutate(deviceSessionsKey);
               },
             },
           );
+
+          mutateAdmins();
+          mutate(deviceSessionsKey);
         },
         open: true,
         title: tAdmins("actions.removeUser.title"),

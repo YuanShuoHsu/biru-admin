@@ -39,6 +39,7 @@ import {
   getAttendanceShifts,
   getAttendanceShiftTypes,
   getAttendanceTeams,
+  SCHEDULABLE_EMPLOYEES_QUERY,
 } from "@/utils/attendance";
 import { getQuickFilterEnums, resolveGridSearchParams } from "@/utils/dataGrid";
 import { getAttendanceDayKindEnumOptions } from "@/utils/enumOptions";
@@ -220,7 +221,7 @@ const ShiftsPage = async ({ params, searchParams }: ShiftsPageProps) => {
     settle(
       getAttendanceEmployees(
         organization.slug,
-        { pageSize: MAX_PAGE_SIZE },
+        SCHEDULABLE_EMPLOYEES_QUERY,
         fetchOptions,
       ),
     ),

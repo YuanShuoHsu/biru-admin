@@ -4,6 +4,7 @@
       "menu": "变动成本率按菜单配方估算",
       "sales": "变动成本率与手续费率按 {since}–{until} 的实际销售"
     },
+    "fixedCostSince": "{amount}（{effectiveFrom} 起）",
     "fixedCostTotal": "固定成本合计",
     "item": {
       "cost": "标准成本",
@@ -16,6 +17,7 @@
     "menuEstimate": "还没有能算出成本的销售，变动成本率先用菜单上有配方与售价的品项平均估算；开始营业后会改用实际销售。",
     "month": "月份",
     "noCostRate": "还没有能算出成本的销售或菜单配方，暂时无法计算变动成本率与盈亏平衡点。",
+    "noFixedCosts": "这个月还没有任何固定成本或人事成本。请先到“管理固定成本”输入房租、水电等每月固定成本。",
     "noPaymentFeeRate": "还没有手续费数据，盈亏平衡暂未计入支付手续费。",
     "note": "营业额为含税金额，销项税按 5% 内含拆算；有统一发票的固定成本、开立统一发票的供应商食材与支付手续费，按扣除可抵扣进项税后的未税金额计算，估计应纳营业税为销项减进项，实际以进货发票申报为准。销货成本依配方与当前进价计算，含加购与定制选项。人事有已发布工资单用实际金额，没有的员工按排班试算。营所税依所得税法第 5 条，把当月净利乘 12 估算全年税额再除以 12，实际以年度结算为准。每日需求营业额按营业时间与特殊营业时间算出的营业日数平均。",
     "personnel": {
@@ -52,6 +54,25 @@
     "unknownFeeOrders": "有 {count, number} 笔绿界订单没有手续费数据，未计入支付手续费。",
     "unpricedItems": "有 {count, number} 个品项没有配方或配方有未定价的食材，未计入销货成本与变动成本率。"
   },
+  "customers": {
+    "name": "姓名",
+    "email": "电子邮件",
+    "spending": "消费金额",
+    "spendingRank": "消费金额名次",
+    "visits": "来店天数",
+    "visitsRank": "来店天数名次",
+    "month": "月份",
+    "period": {
+      "label": "期间",
+      "month": "按月",
+      "all": "历来"
+    },
+    "scope": {
+      "label": "范围",
+      "brand": "全品牌",
+      "store": "本门店"
+    }
+  },
   "export": "导出 CSV",
   "groupBy": {
     "category": "分类",
@@ -77,7 +98,64 @@
     "wasted": "报废",
     "wastedCost": "报废成本"
   },
+  "invoices": {
+    "amount": "金额",
+    "anomalies": "{count, plural, =0 {没有需要处理的订单} other {# 笔订单需要处理}}",
+    "anomaly": {
+      "countedAt": "计入营收时间",
+      "error": "错误",
+      "invoiceStatus": "发票状态",
+      "kind": "问题",
+      "orderNumber": "订单编号",
+      "total": "总计"
+    },
+    "count": "{count, plural, other {# 张}}",
+    "kind": {
+      "notIssued": "未开立发票",
+      "refundInvoiceFailed": "退款发票未处理"
+    },
+    "note": "净额为开立减去作废与折让。开给非营业人的发票以整期合计拆税，所以净额的税额可能与三者税额相减差 1 元。CSV 列出期内开立的每张发票（含已作废）与每张折让。",
+    "period": "发票期别",
+    "summary": {
+      "allowances": "折让",
+      "issued": "开立",
+      "net": "净额",
+      "voided": "作废"
+    },
+    "tax": "税额"
+  },
   "label": "报表",
+  "menuEngineering": {
+    "category": {
+      "dog": "待检讨",
+      "plowhorse": "主力",
+      "puzzle": "潜力",
+      "star": "明星"
+    },
+    "chart": {
+      "marginThreshold": "每份毛利门槛",
+      "point": "{name}：{quantity, number} 份，每份毛利 {unitGrossProfit}",
+      "popularityThreshold": "销量门槛"
+    },
+    "item": {
+      "category": "分类",
+      "cost": "标准成本",
+      "grossMarginRate": "毛利率",
+      "grossProfit": "毛利",
+      "name": "品项",
+      "quantity": "净份数",
+      "revenue": "未税营收",
+      "unitGrossProfit": "每份贡献毛利"
+    },
+    "marginThreshold": "每份毛利门槛",
+    "note": "明星：每份毛利与销量都不低于门槛；主力：销量高、每份毛利低（考虑调价或降低成本）；潜力：每份毛利高、销量低（考虑推广）；待检讨：两者皆低。每份毛利门槛是可分类品项的毛利合计 ÷ 净份数合计，也就是按份数加权的平均每份毛利；销量门槛是可分类品项的平均净份数 × 70%。营收不含税，已扣除折扣与退款。成本按配方以当前的食材进价计算（与盈亏平衡相同），含加购与定制选项，不是销售当时的进价。成本未设置或净份数 ≤ 0 的品项不列入四象限与门槛计算。",
+    "popularityThreshold": "销量门槛（份）",
+    "unclassified": {
+      "noNetQuantity": "净份数 ≤ 0，未分类",
+      "unpriced": "成本未设置，未分类"
+    },
+    "unpricedItems": "有 {count, number} 个品项没有配方或配方有未定价的食材，成本未设置，未列入四象限与门槛计算。"
+  },
   "operatingCosts": {
     "actions": {
       "create": {
@@ -148,6 +226,8 @@
   },
   "sales": {
     "discount": "折扣",
+    "dislikes": "踩",
+    "likes": "赞",
     "net": "净额",
     "orders": "订单数",
     "quantity": "份数",
@@ -159,7 +239,10 @@
   "since": "开始日期",
   "tabs": {
     "breakEven": "盈亏平衡",
+    "customers": "顾客排行",
     "inventory": "库存",
+    "invoices": "发票",
+    "menuEngineering": "品项获利",
     "personnel": "人事成本",
     "sales": "销售"
   },

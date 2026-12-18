@@ -13,8 +13,14 @@ const InventoryTabs = () => {
     ...(hasRolePermission(memberRole, { inventory: ["read"] })
       ? [{ path: "/inventory/ingredients" }, { path: "/inventory/recipes" }]
       : []),
+    ...(hasRolePermission(memberRole, { inventoryTransaction: ["read"] })
+      ? [{ path: "/inventory/receipts" }]
+      : []),
     ...(hasRolePermission(memberRole, { purchasing: ["read"] })
-      ? [{ path: "/inventory/suppliers" }]
+      ? [
+          { path: "/inventory/purchase-orders" },
+          { path: "/inventory/suppliers" },
+        ]
       : []),
   ];
 

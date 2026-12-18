@@ -77,6 +77,9 @@
         "label": "새 비밀번호",
         "placeholder": "귀하의 새 비밀번호를 입력해 주세요"
       },
+      "revokeOtherSessions": "다른 기기에서 로그아웃",
+      "revokeSessions": "이 사용자를 모든 기기에서 로그아웃",
+      "revokeSessionsFailed": "비밀번호는 변경되었지만 기기 로그아웃에 실패했습니다: {message}",
       "success": "{email}의 비밀번호를 업데이트했습니다",
       "title": "비밀번호 설정"
     },
@@ -132,6 +135,8 @@
     "current": "현재",
     "expired": "만료됨",
     "expiresAt": "만료일",
+    "impersonatorName": "대리 로그인한 관리자",
+    "impersonatorEmail": "대리 로그인한 관리자 이메일",
     "ipAddress": {
       "label": "IP 주소",
       "placeholder": "귀하의 IP 주소를 입력해 주세요"

@@ -165,11 +165,11 @@ const OrganizationsSlugInvitations = ({
                   tInvitations("actions.cancelInvitation.success", { email }),
                   { variant: "success" },
                 );
-
-                mutate();
               },
             },
           );
+
+          mutate();
         },
         open: true,
         title: tInvitations("actions.cancelInvitation.title"),

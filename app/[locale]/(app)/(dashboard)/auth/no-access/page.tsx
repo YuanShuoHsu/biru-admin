@@ -3,10 +3,14 @@ import { getTranslations } from "next-intl/server";
 
 import AuthNoAccess from ".";
 
+import { DEFAULT_AUTHENTICATED_ROUTE } from "@/constants/route";
+
 import { redirect } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 
-import { getSession } from "@/utils/session";
+import { settle } from "@/utils/fetcher";
+import { toLocalPath } from "@/utils/href";
+import { getAdminAccess, getSession } from "@/utils/session";
 
 interface AuthNoAccessPageProps {
   params: Promise<{ locale: Locale }>;
@@ -31,14 +35,20 @@ const AuthNoAccessPage = async ({
     searchParams,
   ]);
 
-  const safeRedirectTo =
-    typeof redirectTo === "string" && redirectTo.startsWith("/")
-      ? redirectTo
-      : undefined;
+  const safeRedirectTo = toLocalPath(redirectTo);
 
-  const session = await getSession();
+  const [session, access] = await Promise.all([
+    getSession(),
+    settle(getAdminAccess()),
+  ]);
 
   if (!session) return redirect({ href: "/auth/sign-in", locale });
+
+  if (access.data?.canAccessAdmin)
+    return redirect({
+      href: safeRedirectTo ?? DEFAULT_AUTHENTICATED_ROUTE,
+      locale,
+    });
 
   return (
     <AuthNoAccess email={session.user.email} redirectTo={safeRedirectTo} />

@@ -17,7 +17,11 @@ import { getResolvedAdminOrganization } from "@/utils/session";
 
 interface OrdersKitchenPageProps {
   params: Promise<{ locale: Locale }>;
-  searchParams: Promise<{ organization?: string; printerId?: string }>;
+  searchParams: Promise<{
+    organization?: string;
+    printerId?: string;
+    stationId?: string;
+  }>;
 }
 
 export const generateMetadata = async ({
@@ -33,7 +37,7 @@ const OrdersKitchenPage = async ({
   params,
   searchParams,
 }: OrdersKitchenPageProps) => {
-  const [cookieStore, { locale }, { organization, printerId }] =
+  const [cookieStore, { locale }, { organization, printerId, stationId }] =
     await Promise.all([cookies(), params, searchParams]);
 
   const fetchOptions = { headers: { cookie: cookieStore.toString() } };
@@ -49,8 +53,18 @@ const OrdersKitchenPage = async ({
     redirect({ href: `/orders/kitchen?${params.toString()}`, locale });
   }
 
+  // 舊網址的 printerId 是工作單印表機，工作站沿用它的 id
+  if (printerId) {
+    const params = new URLSearchParams({
+      organization: selectedOrganization.slug,
+      stationId: stationId ?? printerId,
+    });
+
+    redirect({ href: `/orders/kitchen?${params.toString()}`, locale });
+  }
+
   const { data: orders, error } = await settle(
-    getAdminKitchenOrders(selectedOrganization.slug, printerId, fetchOptions),
+    getAdminKitchenOrders(selectedOrganization.slug, stationId, fetchOptions),
   );
   if (error) return <ErrorAlert />;
 
@@ -60,7 +74,7 @@ const OrdersKitchenPage = async ({
       <OrdersKitchen
         orders={orders}
         organization={selectedOrganization}
-        printerId={printerId}
+        stationId={stationId}
       />
     </NextIntlClientProvider>
   );

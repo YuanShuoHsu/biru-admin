@@ -9,31 +9,32 @@ import { Logout } from "@mui/icons-material";
 
 import type { NavItem } from "@/types/navItem";
 
+import { storefrontHref } from "@/utils/storefront";
+
 export const useStorefrontHref = () => {
   const locale = useLocale();
 
-  return (href: string) =>
-    `${process.env.NEXT_PUBLIC_NEXT_URL}/${locale}${href}`;
+  return (href: string) => storefrontHref(locale, href);
 };
 
 export const useStorefrontNavItem = () => {
   const navItem = useRoutes();
-  const storefrontHref = useStorefrontHref();
+  const toStorefrontHref = useStorefrontHref();
 
   return (path: string): NavItem => {
     const item = navItem(path);
 
-    return { ...item, to: item.to && storefrontHref(item.to) };
+    return { ...item, to: item.to && toStorefrontHref(item.to) };
   };
 };
 
 export const useAuthNavItems = (): NavItem[] => {
   const navItem = useRoutes();
-  const storefrontHref = useStorefrontHref();
+  const toStorefrontHref = useStorefrontHref();
 
   return [
     navItem("/auth/sign-in"),
-    { ...navItem("/auth/sign-up"), to: storefrontHref("/auth/sign-up") },
+    { ...navItem("/auth/sign-up"), to: toStorefrontHref("/auth/sign-up") },
   ];
 };
 

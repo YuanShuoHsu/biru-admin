@@ -10,6 +10,8 @@ export type Team = typeof authClient.$Infer.Team;
 
 export type CreateSpecialHoursDto =
   components["schemas"]["CreateSpecialHoursDto"];
+export type EcpayMerchantKind = components["schemas"]["EcpayMerchantKind"];
+export type EcpayMerchants = components["schemas"]["EcpayMerchantsResponseDto"];
 export type InvoicePrinterSetting =
   components["schemas"]["InvoicePrinterSettingDto"];
 export type InvoicePrinterStatus =
@@ -19,7 +21,8 @@ export type OrganizationResponse =
   components["schemas"]["OrganizationResponseDto"];
 export type OrganizationStats =
   components["schemas"]["OrganizationStatsResponseDto"];
-export type Printer = components["schemas"]["PrinterDto"];
+export type OrganizationWifi =
+  components["schemas"]["OrganizationWifiResponseDto"];
 export type PrinterCredentials = components["schemas"]["PrinterCredentialsDto"];
 export type ProcessSpecialHoursAffectedDto =
   components["schemas"]["ProcessSpecialHoursAffectedDto"];
@@ -32,3 +35,10 @@ export type SpecialHoursProcessResponse =
   components["schemas"]["SpecialHoursProcessResponseDto"];
 export type SpecialHoursProcessStatus =
   components["schemas"]["SpecialHoursProcessStatus"];
+export type TaxRegistration = components["schemas"]["TaxRegistrationDto"];
+export type UpdateEcpayMerchantDto =
+  components["schemas"]["UpdateEcpayMerchantDto"];
+export type UpdateOrganizationReviewSettingsDto =
+  components["schemas"]["UpdateOrganizationReviewSettingsDto"];
+export type UpdateOrganizationWifiDto =
+  components["schemas"]["UpdateOrganizationWifiDto"];

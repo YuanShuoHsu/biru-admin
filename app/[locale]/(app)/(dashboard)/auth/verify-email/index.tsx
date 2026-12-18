@@ -156,7 +156,7 @@ const AuthVerifyEmail = ({
 
   const onSubmit = handleSubmit(async () => {
     await authClient.sendVerificationEmail(
-      { callbackURL: redirectTo, email },
+      { email },
       {
         onError: ({ error: { code, message } }) => {
           enqueueSnackbar(message, {

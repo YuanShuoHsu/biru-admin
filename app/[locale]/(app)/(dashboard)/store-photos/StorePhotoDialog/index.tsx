@@ -29,6 +29,7 @@ import type { StorePhoto, UpdateStorePhotoDto } from "@/types/storePhotos";
 
 import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
+import { uploadImage } from "@/utils/images";
 
 const StyledFormControlLabel = styled(FormControlLabel)({
   alignSelf: "flex-start",
@@ -79,7 +80,9 @@ const StorePhotoDialog = ({ mutate, storePhoto }: StorePhotoDialogProps) => {
           body: JSON.stringify({
             alt,
             isActive,
-            ...(image !== storePhoto?.imageUrl && { image }),
+            ...(image !== storePhoto?.imageUrl && {
+              image: await uploadImage("/api/images/storePhoto", image),
+            }),
           } satisfies UpdateStorePhotoDto),
         },
       );

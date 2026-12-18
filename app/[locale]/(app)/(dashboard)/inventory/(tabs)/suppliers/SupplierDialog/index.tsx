@@ -8,6 +8,9 @@ import { useForm, useWatch } from "react-hook-form";
 import { useSupplierFormSchema, type SupplierForm } from "./definitions";
 
 import FormBox from "@/components/FormBox";
+import NumberSpinner from "@/components/NumberSpinner";
+
+import { SUPPLIER_LEAD_DAYS_MAX } from "@/constants/inventory";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 
@@ -63,7 +66,9 @@ const SupplierDialog = ({
     setValue,
   } = useForm<SupplierForm>({
     defaultValues: {
+      email: supplier?.email || "",
       ingredientIds: supplier?.ingredients.map(({ id }) => id) || [],
+      leadDays: String(supplier?.leadDays ?? ""),
       name: supplier?.name || "",
       note: supplier?.note || "",
       telephone: supplier?.telephone || "",
@@ -73,6 +78,7 @@ const SupplierDialog = ({
     resolver: zodResolver(supplierFormSchema),
   });
 
+  const leadDays = useWatch({ control, name: "leadDays" });
   const uniformInvoice = useWatch({ control, name: "uniformInvoice" });
 
   const [selectedIngredients, setSelectedIngredients] = useState<
@@ -103,7 +109,9 @@ const SupplierDialog = ({
           method: supplier ? "PATCH" : "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
+            email: values.email || null,
             ingredientIds: values.ingredientIds,
+            leadDays: values.leadDays ? Number(values.leadDays) : null,
             name: values.name,
             note: values.note || null,
             telephone: values.telephone || null,
@@ -156,6 +164,36 @@ const SupplierDialog = ({
         label={`${tInventory("suppliers.telephone.label")} ${tCommon("optional")}`}
         placeholder={tInventory("suppliers.telephone.placeholder")}
         {...register("telephone")}
+      />
+      <TextField
+        error={!!errors.email}
+        fullWidth
+        helperText={
+          errors.email?.message || tInventory("suppliers.email.helperText")
+        }
+        label={`${tInventory("suppliers.email.label")} ${tCommon("optional")}`}
+        placeholder={tInventory("suppliers.email.placeholder")}
+        type="email"
+        {...register("email")}
+      />
+      <NumberSpinner
+        clearable
+        error={!!errors.leadDays}
+        fullWidth
+        helperText={
+          errors.leadDays?.message ||
+          tInventory("suppliers.leadDays.helperText")
+        }
+        label={`${tInventory("suppliers.leadDays.label")} ${tCommon("optional")}`}
+        max={SUPPLIER_LEAD_DAYS_MAX}
+        min={0}
+        onValueChange={(value) =>
+          setValue("leadDays", value != null ? String(value) : "", {
+            shouldValidate: isSubmitted,
+          })
+        }
+        placeholder={tInventory("suppliers.leadDays.placeholder")}
+        value={leadDays ? Number(leadDays) : null}
       />
       <FormControl>
         <FormControlLabel

@@ -1,9 +1,12 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { useCallback, useState } from "react";
+import useSWR from "swr";
 
 import UpdateLocationDialog from "./UpdateLocationDialog";
+
+import { toStoreDate } from "@/app/[locale]/(app)/(dashboard)/reports/definitions";
 
 import DetailsCard from "@/components/DetailsCard";
 import LocationDetails, {
@@ -12,8 +15,11 @@ import LocationDetails, {
 
 import { authClient } from "@/lib/auth-client";
 
+import { Typography } from "@mui/material";
+
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
+import type { BusinessDay } from "@/types/inventory";
 import type { ActiveOrganization } from "@/types/organizations";
 
 interface OrganizationsSlugLocationProps {
@@ -29,16 +35,25 @@ const OrganizationsSlugLocation = ({
 
   const { setDialog } = useDialogStore((state) => state);
 
+  const format = useFormatter();
+
   const tCommon = useTranslations("common");
   const tOrganizations = useTranslations("organizations");
 
+  const { data: businessDay, mutate: mutateBusinessDay } = useSWR<BusinessDay>(
+    `/api/organizations/${organization.slug}/business-day`,
+  );
+
   const fetchOrganization = useCallback(async () => {
-    const { data } = await authClient.organization.getFullOrganization({
-      query: { organizationSlug: organization.slug },
-    });
+    const [{ data }] = await Promise.all([
+      authClient.organization.getFullOrganization({
+        query: { organizationSlug: organization.slug },
+      }),
+      mutateBusinessDay(),
+    ]);
 
     if (data) setOrganization(data);
-  }, [organization.slug]);
+  }, [mutateBusinessDay, organization.slug]);
 
   const handleUpdateLocation = () => {
     setDialog({
@@ -69,6 +84,23 @@ const OrganizationsSlugLocation = ({
       empty={hasLocation ? undefined : tCommon("location.empty")}
     >
       {hasLocation && <LocationDetails organization={organization} />}
+      {businessDay && (
+        <Typography color="textSecondary" variant="body2">
+          {tOrganizations("location.businessDay.value", {
+            basis: tOrganizations(
+              `location.businessDay.basis.${businessDay.basis}`,
+            ),
+            date: format.dateTime(
+              toStoreDate(businessDay.date).toDate(),
+              "date",
+            ),
+            startsAt: format.dateTime(
+              new Date(businessDay.startsAt),
+              "dateTime",
+            ),
+          })}
+        </Typography>
+      )}
     </DetailsCard>
   );
 };

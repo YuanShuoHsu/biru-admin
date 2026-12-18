@@ -23,6 +23,7 @@ import { useDataGridQueryState } from "@/hooks/useDataGridQueryState";
 import {
   useBooleanFilterOperators,
   useDateFilterOperators,
+  useEnumFilterOperators,
   useStringFilterOperators,
 } from "@/hooks/useFilterOperators";
 import { useRowSelection } from "@/hooks/useRowSelection";
@@ -153,6 +154,7 @@ const Banners = ({
 
   const booleanFilterOperators = useBooleanFilterOperators();
   const dateFilterOperators = useDateFilterOperators();
+  const enumFilterOperators = useEnumFilterOperators();
   const stringFilterOperators = useStringFilterOperators();
 
   const format = useFormatter();
@@ -296,14 +298,21 @@ const Banners = ({
   );
 
   const handleDeleteBanner = useCallback(
-    ({ id }: Banner) => {
+    ({ alt, id, imageUrl }: Banner) => {
       setDialog({
         content: (
-          <DialogContentText>
-            {tBanners.rich("actions.deleteBanner.confirm", {
-              bold: (chunks) => <strong>{chunks}</strong>,
-            })}
-          </DialogContentText>
+          <ConfirmStack>
+            <DialogContentText>
+              {tBanners.rich("actions.deleteBanner.confirm", {
+                bold: (chunks) => <strong>{chunks}</strong>,
+              })}
+            </DialogContentText>
+            <StyledAvatar
+              alt={localize(alt, locale) || tBanners("image.label")}
+              src={imageUrl ?? undefined}
+              variant="rounded"
+            />
+          </ConfirmStack>
         ),
         onConfirm: async () => {
           try {
@@ -312,17 +321,17 @@ const Banners = ({
             enqueueSnackbar(tBanners("actions.deleteBanner.success"), {
               variant: "success",
             });
-
-            mutate();
           } catch (error) {
             enqueueSnackbar(getErrorMessage(error), { variant: "error" });
           }
+
+          mutate();
         },
         open: true,
         title: tBanners("actions.deleteBanner.title"),
       });
     },
-    [mutate, setDialog, tBanners],
+    [locale, mutate, setDialog, tBanners],
   );
 
   const handleEnterBatchDeleteMode = useCallback(() => {
@@ -506,7 +515,7 @@ const Banners = ({
       },
       {
         field: "status",
-        filterable: false,
+        filterOperators: enumFilterOperators,
         headerName: tBanners("status.label"),
         renderCell: ({ row }: GridRenderCellParams<Banner>) => {
           if (!row.isActive) return <EmptyCell />;
@@ -522,9 +531,10 @@ const Banners = ({
             />
           );
         },
-        sortable: false,
+        type: "singleSelect",
         valueGetter: (_value, row: Banner) =>
-          row.isActive ? tBanners(`status.${getStatus(row)}`) : "",
+          row.isActive ? getStatus(row) : null,
+        valueOptions: enumOptions.status,
       },
       {
         field: "startsAt",
@@ -560,6 +570,8 @@ const Banners = ({
     [
       booleanFilterOperators,
       dateFilterOperators,
+      enumFilterOperators,
+      enumOptions,
       format,
       handleDeleteBanner,
       handleUpdateBanner,

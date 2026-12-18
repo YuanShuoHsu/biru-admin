@@ -77,6 +77,7 @@ const LeaveDialog = ({
   const format = useFormatter();
 
   const tAttendance = useTranslations("attendance");
+  const tCommon = useTranslations("common");
 
   const leaveFormSchema = useLeaveFormSchema(leaveTypes);
 
@@ -195,7 +196,7 @@ const LeaveDialog = ({
       }),
     ]
       .filter(Boolean)
-      .join(" · ");
+      .join(tCommon("middleDot"));
 
   const handleStartsAtChange = (date: Dayjs | null) => {
     setValue("startsAt", date?.isValid() ? date.toISOString() : "", {

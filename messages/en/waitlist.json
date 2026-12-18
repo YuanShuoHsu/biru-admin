@@ -24,6 +24,10 @@
   },
   "add": {
     "label": "Add to waitlist",
+    "lang": {
+      "helperText": "Language of the waitlist emails; if the email belongs to a verified member, their account language is used",
+      "label": "Notification language"
+    },
     "partySize": {
       "label": "Party size",
       "placeholder": "Select party size",
@@ -40,11 +44,13 @@
   },
   "count": "{count, plural, one {# party} other {# parties}}",
   "disabled": "The walk-in waitlist is off for this store. Turn it on from the Waitlist tab in organization settings.",
+  "disabledWithTickets": "The walk-in waitlist is off, so no new tickets can be taken. You can still handle the tickets below as usual. To take tickets again, turn it on from the Waitlist tab in organization settings.",
   "edit": {
     "action": "Edit",
     "label": "Edit waitlist entry",
     "renumbered": "Party size moved to another group: {from} is now {to}, at the end of the line",
-    "success": "Updated {ticketNumber}"
+    "success": "Updated {ticketNumber}",
+    "unavailable": "{ticketNumber} can no longer be edited"
   },
   "empty": "No one is waiting",
   "group": "Group {prefix}",

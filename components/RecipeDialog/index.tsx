@@ -14,6 +14,8 @@ import NumberSpinner from "@/components/NumberSpinner";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 
+import { SHELF_LIFE_DAYS_MAX } from "@/constants/inventory";
+
 import { MenuItem, TextField } from "@mui/material";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
@@ -55,6 +57,7 @@ const RecipeDialog = ({
       recipeYield: String(recipe?.recipeYield ?? 1),
       recipeYieldQuantity: recipe?.recipeYieldQuantity || "",
       recipeYieldUnitCode: recipe?.recipeYieldUnitCode || "",
+      shelfLifeDays: String(recipe?.shelfLifeDays ?? ""),
     },
     resolver: zodResolver(recipeFormSchema),
   });
@@ -69,6 +72,7 @@ const RecipeDialog = ({
     control,
     name: "recipeYieldUnitCode",
   });
+  const shelfLifeDays = useWatch({ control, name: "shelfLifeDays" });
 
   const action = !recipe
     ? "createRecipe"
@@ -94,6 +98,9 @@ const RecipeDialog = ({
               name: values.name,
               recipeYieldQuantity: values.recipeYieldQuantity || null,
               recipeYieldUnitCode: values.recipeYieldUnitCode || null,
+              shelfLifeDays: values.shelfLifeDays
+                ? Number(values.shelfLifeDays)
+                : null,
             }),
           }),
         },
@@ -214,6 +221,25 @@ const RecipeDialog = ({
               </MenuItem>
             ))}
           </TextField>
+          <NumberSpinner
+            clearable
+            error={!!errors.shelfLifeDays}
+            fullWidth
+            helperText={
+              errors.shelfLifeDays?.message ||
+              tInventory("recipes.shelfLifeDays.helperText")
+            }
+            label={`${tInventory("recipes.shelfLifeDays.label")} ${tCommon("optional")}`}
+            max={SHELF_LIFE_DAYS_MAX}
+            min={1}
+            onValueChange={(value) =>
+              setValue("shelfLifeDays", value != null ? String(value) : "", {
+                shouldValidate: isSubmitted,
+              })
+            }
+            placeholder={tInventory("recipes.shelfLifeDays.placeholder")}
+            value={shelfLifeDays ? Number(shelfLifeDays) : null}
+          />
         </>
       )}
     </FormBox>

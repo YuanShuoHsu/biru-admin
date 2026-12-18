@@ -12,5 +12,9 @@
   "switchMode": "Switch mode",
   "switchThemeMode": "Switch theme mode",
   "switchToDarkMode": "Switch to dark mode",
-  "switchToLightMode": "Switch to light mode"
+  "switchToLightMode": "Switch to light mode",
+  "openNavigation": "Open menu",
+  "scrollToTop": "Back to top",
+  "breadcrumb": "Breadcrumb",
+  "showMoreBreadcrumbs": "Show hidden path"
 }

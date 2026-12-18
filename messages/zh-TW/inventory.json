@@ -24,6 +24,10 @@
       },
       "label": "操作",
       "makeBatch": {
+        "expiresOn": {
+          "helperText": "未填寫時，依來源食譜的保存天數與所用原料的最早到期日推算",
+          "label": "到期日"
+        },
         "quantity": {
           "helperText": "請填寫這批實際做出的總量，原料會依食譜用量按比例扣除",
           "label": "實際產量",
@@ -31,6 +35,15 @@
         },
         "shortfall": "原料庫存不足：{names}。請先進貨或盤點",
         "success": "已製作一批 {name}",
+        "suggestion": {
+          "basis": "依據：近 8 週同星期用量中位數 {typical}，今天已用 {used}，目前庫存 {stock}，每批 {yield}",
+          "batches": "{count, plural, =0 {目前庫存足夠，今天不需要再製作} other {今日建議製作 # 批}}",
+          "closed": "今天公休，不需要製作",
+          "dailyLimitCap": "今天每日限量品項只剩下 {cap} 的用量，今天剩餘需求以此為上限",
+          "expired": "目前庫存中有 {expired} 已過期、尚未報廢，不計入建議量",
+          "insufficientData": "資料累積中：近 8 週同星期只有 {days} 天的紀錄，滿 4 天後提供建議量",
+          "yieldMissing": "來源食譜沒有設定產量，無法建議製作量"
+        },
         "title": "製作一批"
       },
       "recordProductWaste": {
@@ -73,9 +86,19 @@
         "success": "已更新食材 {name}",
         "title": "編輯食材"
       },
+      "viewLots": {
+        "title": "查看批次"
+      },
+      "viewPriceHistory": {
+        "title": "查看價格紀錄"
+      },
       "viewTransactions": {
         "title": "查看庫存進出"
       }
+    },
+    "batchSuggestion": {
+      "label": "今日建議量",
+      "value": "{count, plural, other {# 批}}"
     },
     "brand": {
       "label": "品牌",
@@ -115,6 +138,11 @@
       "label": "備註",
       "placeholder": "請輸入您的備註"
     },
+    "openedShelfLifeDays": {
+      "helperText": "開封當天算第 1 天，開封後的到期日不會晚於原到期日",
+      "label": "開封後保存天數",
+      "placeholder": "請輸入您的開封後保存天數"
+    },
     "outOfStock": "無庫存",
     "oversoldReached": "{names} 庫存不足，但已付款的訂單仍會成立，請確認實際庫存",
     "packageRequired": "請先填寫內容量與單位",
@@ -127,6 +155,11 @@
       "helperText": "選擇後由食譜材料成本與產量推算單位成本，不需填寫價格、內容量與供應商",
       "label": "來源食譜",
       "placeholder": "請選擇您的來源食譜"
+    },
+    "shelfLifeDays": {
+      "helperText": "收貨當天算第 1 天，進貨時據此推算到期日",
+      "label": "進貨後保存天數",
+      "placeholder": "請輸入您的進貨後保存天數"
     },
     "supplierId": {
       "label": "供應商",
@@ -154,6 +187,258 @@
     }
   },
   "label": "庫存",
+  "lots": {
+    "actions": {
+      "openPackage": {
+        "confirm": "確定要開封一個 <bold>{name}</bold> 的包裝嗎？會從最早到期的未開封批次開封，到期日改為依開封後保存天數推算的日期，但不晚於原到期日。",
+        "success": "已開封一個 {name} 的包裝",
+        "title": "開封一個包裝"
+      }
+    },
+    "createdAt": {
+      "label": "入庫時間"
+    },
+    "expiresOn": {
+      "expired": "已過期",
+      "label": "到期日",
+      "today": "今天到期"
+    },
+    "label": "批次",
+    "openedAt": {
+      "label": "開封時間"
+    },
+    "openedByEmail": {
+      "label": "開封者 Email"
+    },
+    "openedByName": {
+      "label": "開封者"
+    },
+    "quantity": {
+      "label": "入庫量"
+    },
+    "remaining": {
+      "label": "剩餘量"
+    },
+    "source": {
+      "label": "來源",
+      "options": {
+        "batch": "製作批次",
+        "other": "其他（期初、盤點等）",
+        "receipt": "進貨"
+      }
+    },
+    "unitCost": {
+      "label": "進價"
+    }
+  },
+  "priceHistory": {
+    "actions": {
+      "viewImpact": {
+        "title": "試算影響"
+      }
+    },
+    "createdAt": {
+      "label": "時間"
+    },
+    "createdByEmail": {
+      "label": "操作人信箱"
+    },
+    "createdByName": {
+      "label": "操作人"
+    },
+    "impact": {
+      "changeRate": "變動率：{rate}",
+      "costAfter": "變動後成本",
+      "costBefore": "變動前成本",
+      "costNote": "成本為未稅配方成本，成本率 = 未稅成本 ÷ 未稅售價；售價為含稅金額，客製化選項的售價為加價。",
+      "costRateAfter": "變動後成本率",
+      "costRateBefore": "變動前成本率",
+      "menuName": "菜單",
+      "name": "名稱",
+      "noPrevious": "這是第一筆價格，沒有前一筆可以比較。",
+      "price": "售價",
+      "title": "{date} 的價格影響",
+      "type": {
+        "label": "類型",
+        "options": {
+          "menuItem": "品項",
+          "modifier": "客製化選項"
+        }
+      },
+      "unitPriceChange": "單位成本：{before} → {after}",
+      "unpriced": "未定價"
+    },
+    "label": "價格紀錄"
+  },
+  "purchaseOrders": {
+    "actions": {
+      "cancel": {
+        "confirm": "確定要取消這張採購單嗎？取消後就不能再送出或對照點收。",
+        "success": "已取消採購單",
+        "title": "取消採購單"
+      },
+      "close": {
+        "confirm": "確定要結案這張採購單嗎？供應商不再補送剩下的品項時使用。",
+        "success": "已結案採購單",
+        "title": "結案採購單"
+      },
+      "create": {
+        "success": "已新增採購單草稿",
+        "title": "新增採購單"
+      },
+      "delete": {
+        "confirm": "確定要刪除這張採購單草稿嗎？刪除後無法復原。",
+        "success": "已刪除採購單",
+        "title": "刪除採購單"
+      },
+      "downloadPdf": {
+        "title": "下載 PDF"
+      },
+      "label": "操作",
+      "receive": {
+        "title": "點收進貨"
+      },
+      "submit": {
+        "confirm": "確定要送出這張採購單嗎？供應商有 Email 時會寄出採購單，否則只標記為已下單。",
+        "success": "已下單",
+        "title": "送出採購單"
+      },
+      "update": {
+        "success": "已更新採購單草稿",
+        "title": "編輯採購單"
+      },
+      "viewItems": {
+        "title": "查看明細"
+      }
+    },
+    "createdByEmail": {
+      "label": "建立者 Email"
+    },
+    "createdByName": {
+      "auto": "系統自動建立",
+      "label": "建立者"
+    },
+    "itemCount": {
+      "label": "品項數"
+    },
+    "items": {
+      "add": "加入食材",
+      "label": "採購單明細",
+      "noIngredients": "這家供應商還沒有供應的食材，請先在供應商設定食材。",
+      "packageQuantity": {
+        "label": "每包量"
+      },
+      "quantity": {
+        "label": "叫貨包數"
+      },
+      "receivedQuantity": {
+        "label": "已到貨量"
+      },
+      "remove": "移除食材",
+      "unitPrice": {
+        "label": "每包單價"
+      }
+    },
+    "label": "採購單",
+    "note": {
+      "label": "備註"
+    },
+    "pdfFileName": "採購單",
+    "status": {
+      "label": "狀態",
+      "options": {
+        "cancelled": "已取消",
+        "draft": "草稿",
+        "partiallyReceived": "部分到貨",
+        "received": "已到貨",
+        "submitted": "已下單"
+      }
+    },
+    "submittedAt": {
+      "label": "送出時間"
+    },
+    "supplierName": {
+      "label": "供應商"
+    },
+    "totalPrice": {
+      "label": "合計",
+      "unavailable": "含未定價品項"
+    },
+    "unorderedItems": {
+      "label": "不在採購單上的到貨"
+    }
+  },
+  "receipts": {
+    "actions": {
+      "create": {
+        "success": "已點收進貨",
+        "title": "新增進貨"
+      },
+      "label": "操作",
+      "viewItems": {
+        "title": "查看明細"
+      }
+    },
+    "createdByEmail": {
+      "label": "點收人 Email"
+    },
+    "createdByName": {
+      "label": "點收人"
+    },
+    "form": {
+      "amount": {
+        "label": "到貨數量"
+      },
+      "expiresOn": {
+        "helperText": "未填寫時，依食材的進貨後保存天數從到貨日推算",
+        "label": "到期日"
+      },
+      "ingredient": {
+        "label": "食材"
+      },
+      "items": {
+        "add": "新增品項",
+        "remove": "移除品項",
+        "required": "請至少新增一項食材。"
+      },
+      "price": {
+        "current": "目前報價 {price}／包，與報價不同時填寫，會同時更新食材報價",
+        "helperText": "與報價不同時填寫，會同時更新食材報價",
+        "label": "到貨包裝價錢"
+      },
+      "purchaseOrder": {
+        "helperText": "已帶入採購單上尚未到貨的數量（庫存單位），請依實際到貨修改"
+      },
+      "receivedAt": {
+        "helperText": "未填寫時為送出當下"
+      },
+      "suggestions": "帶入 {count} 項低庫存的食材",
+      "unit": {
+        "label": "單位",
+        "packages": "包（每包 {quantity}）"
+      }
+    },
+    "itemCount": {
+      "label": "品項數"
+    },
+    "items": {
+      "label": "進貨明細"
+    },
+    "label": "進貨",
+    "note": {
+      "label": "備註"
+    },
+    "receivedAt": {
+      "label": "到貨時間"
+    },
+    "supplierName": {
+      "label": "供應商"
+    },
+    "totalCost": {
+      "label": "合計",
+      "unavailable": "無法計算"
+    }
+  },
   "recipes": {
     "actions": {
       "createRecipe": {
@@ -264,6 +549,11 @@
     "recipeYieldUnitCode": {
       "label": "產量單位",
       "placeholder": "請選擇您的產量單位"
+    },
+    "shelfLifeDays": {
+      "helperText": "作為自製食材的來源食譜時，製作當天算第 1 天，製作批次據此推算到期日",
+      "label": "保存天數",
+      "placeholder": "請輸入您的保存天數"
     }
   },
   "reorder": "排序",
@@ -295,11 +585,21 @@
         "title": "編輯供應商"
       }
     },
+    "email": {
+      "helperText": "送出採購單時寄到這個信箱；未填時送出只標記為已下單。",
+      "label": "電子郵件",
+      "placeholder": "請輸入您的電子郵件"
+    },
     "ingredients": {
       "label": "食材",
       "placeholder": "請選擇您的食材"
     },
     "label": "供應商",
+    "leadDays": {
+      "helperText": "叫貨到送達需要的天數，用來估算採購單的建議數量；未填視為 1 天。",
+      "label": "到貨天數",
+      "placeholder": "請輸入您的到貨天數"
+    },
     "name": {
       "label": "供應商名稱",
       "placeholder": "請輸入您的供應商名稱"

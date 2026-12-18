@@ -134,7 +134,7 @@ const CustomizedDialogs = () => {
       <StyledDialogTitle id="customized-dialog-title">
         {title}
       </StyledDialogTitle>
-      <StyledIconButton aria-label="close" onClick={handleClose}>
+      <StyledIconButton aria-label={tDialog("close")} onClick={handleClose}>
         <Close />
       </StyledIconButton>
       <DialogContent dividers>

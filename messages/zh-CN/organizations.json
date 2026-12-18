@@ -80,6 +80,36 @@
     }
   },
   "createdAt": "创建时间",
+  "ecpayMerchants": {
+    "hash": {
+      "description": "HashKey 与 HashIV 只能写入，保存后不会再显示；更新特店时需重新输入。",
+      "invalid": "须为 16 个英文字母或数字"
+    },
+    "invoice": {
+      "label": "电子发票",
+      "remove": {
+        "confirm": "确定要移除这家门店的发票特店吗？统一编号与税籍日期会保留。",
+        "success": "已移除发票特店",
+        "title": "移除发票特店"
+      },
+      "success": "已更新发票特店",
+      "update": "设置发票特店"
+    },
+    "label": "绿界特店",
+    "merchantId": "特店编号",
+    "merchantIdInvalid": "特店编号为 1–10 个英文字母或数字",
+    "notSet": "未设置",
+    "payment": {
+      "label": "支付",
+      "remove": {
+        "confirm": "确定要移除这家门店的支付特店吗？",
+        "success": "已移除支付特店",
+        "title": "移除支付特店"
+      },
+      "success": "已更新支付特店",
+      "update": "设置支付特店"
+    }
+  },
   "inStore": {
     "counter": {
       "label": "柜台点餐二维码"
@@ -106,6 +136,12 @@
         "placeholder": "请输入桌号"
       }
     },
+    "diningRules": {
+      "description": "根据菜单的名称与说明生成 A4 告示，内容请到菜单页编辑。",
+      "download": "下载 PDF",
+      "fileName": "用餐规定",
+      "label": "用餐规定告示"
+    },
     "download": "下载",
     "driveThru": {
       "label": "得来速点餐二维码"
@@ -131,38 +167,23 @@
       "url": "URL",
       "username": "ID"
     },
-    "label": "现场点餐",
-    "orderTicketPrinters": {
-      "add": "新增打印机",
-      "credentialsNotice": "密码只会显示这一次，请现在填入打印机。",
-      "default": "默认",
-      "description": "订单付款后（现金收款或线上付款完成）会自动出工作单：品项依菜单分类或品项指定的工作单打印机分送，没有指定的打印到默认打印机。已出单的品项退款时，会在拿到那张单的打印机打印退品单。打印结果不明时，会在订单上请店员确认。",
-      "empty": "尚未设置工作单打印机",
-      "label": "工作单打印机",
-      "lastSeenAt": "最后连接",
+    "kitchenStations": {
+      "add": "新增工作站",
+      "addSuccess": "已新增“{name}”",
+      "description": "“厨房出单”按工作站分流：指定了工作站的菜单分类与品项只在该工作站显示，未指定的在所有工作站显示。有两个以上工作站时，可在菜单的分类或品项设置中指定工作站。",
+      "empty": "尚未设置工作站",
+      "label": "工作站",
       "name": {
         "label": "名称",
         "placeholder": "例如：吧台"
       },
-      "neverSeen": "尚未连接",
-      "offline": "离线",
-      "online": "在线",
-      "password": "密码",
-      "pollInterval": "轮询间隔：约 {seconds} 秒",
-      "queued": "已将 {count} 笔制作中的订单发送到「{name}」",
-      "remove": "移除打印机",
-      "removeConfirm": "移除「{name}」后，还没送出的工作单会改送到品项现在对应的打印机，指定这台的分类与品项改回未指定。确定要移除吗？",
-      "removeSuccess": "已移除「{name}」",
-      "rename": "重命名",
-      "renameSuccess": "已将打印机重命名为「{name}」",
-      "reset": "重设密码",
-      "resetConfirm": "重设后旧密码立即失效，打印机要填入新密码才能继续打印。确定要重设吗？",
-      "setDefault": "设为默认",
-      "setDefaultSuccess": "没有指定工作单打印机的品项，之后会打印到「{name}」",
-      "steps": "在打印机 Web Config 的「Server Direct Print」启用，填入下列 ID、密码与 URL。轮询间隔越短出单越快。",
-      "url": "URL",
-      "username": "ID"
+      "remove": "删除工作站",
+      "removeConfirm": "删除“{name}”后，使用此工作站的分类与品项会改为不指定工作站，在所有工作站显示。若有旧的工作单打印机使用此工作站，也会一并删除，且无法恢复。确定要删除吗？",
+      "removeSuccess": "已删除“{name}”",
+      "rename": "重新命名",
+      "renameSuccess": "已将工作站改名为“{name}”"
     },
+    "label": "现场点餐",
     "qrSecret": {
       "description": "仅在二维码外泄（例如被拍下来发到网上）时才需要更换。更换后，所有已打印的桌面、柜台、得来速、候位入口二维码立即失效，需要重新下载换上；已扫码的顾客也要重新扫描。",
       "label": "二维码更换",
@@ -177,6 +198,20 @@
     },
     "waitlist": {
       "label": "候位入口二维码"
+    },
+    "wifi": {
+      "description": "打印在堂食点餐桌卡的二维码下方，方便堂食顾客连接。",
+      "label": "Wi-Fi",
+      "notSet": "尚未设置，桌卡不会打印 Wi-Fi",
+      "password": {
+        "label": "Wi-Fi 密码"
+      },
+      "ssid": {
+        "helperText": "留空表示桌卡不打印 Wi-Fi",
+        "label": "Wi-Fi 名称"
+      },
+      "success": "已更新 Wi-Fi",
+      "update": "设置 Wi-Fi"
     }
   },
   "invitations": {
@@ -250,6 +285,15 @@
         "success": "成功更新 {name} 的位置信息",
         "title": "编辑位置"
       }
+    },
+    "businessDay": {
+      "basis": {
+        "closingGap": "打烊空档的中点",
+        "storeOrders": "本店在本周开始前 90 天平均订单最少的整点",
+        "brandOrders": "全品牌在本周开始前 90 天平均订单最少的整点",
+        "default": "默认的 04:00"
+      },
+      "value": "当前营业日 {date}，自 {startsAt} 开始（换日依据：{basis}）"
     },
     "label": "位置"
   },
@@ -360,33 +404,6 @@
       "unclassified": "未分类"
     }
   },
-  "pickup": {
-    "actions": {
-      "updatePickup": {
-        "success": "成功更新 {name} 的预约设置",
-        "title": "编辑预约"
-      }
-    },
-    "label": "预约",
-    "pickupCutoffMinutes": {
-      "helperText": "打烊前这段时间不再接受该时段的预约",
-      "label": "打烊前截止时间（分钟）",
-      "placeholder": "请输入您的打烊前截止时间",
-      "value": "{value} 分钟"
-    },
-    "pickupLeadMinutes": {
-      "helperText": "顾客下单后最快多久可以取餐",
-      "label": "最短前置时间（分钟）",
-      "placeholder": "请输入您的最短前置时间",
-      "value": "{value} 分钟"
-    },
-    "pickupMaxAdvanceDays": {
-      "helperText": "设为 0 代表只能预约当日，最多 {days} 天",
-      "label": "最远可预约天数",
-      "placeholder": "请输入您的最远可预约天数",
-      "value": "{value} 天"
-    }
-  },
   "points": {
     "adjust": {
       "email": {
@@ -410,6 +427,8 @@
     },
     "label": "猫罐头",
     "transactions": {
+      "adjustedByEmail": "调整人邮箱",
+      "adjustedByName": "调整人",
       "createdAt": "建立时间",
       "expiresAt": "到期日",
       "note": "调整原因",
@@ -420,6 +439,21 @@
       "userEmail": "Email",
       "userName": "会员"
     }
+  },
+  "review": {
+    "actions": {
+      "updateReview": {
+        "success": "成功更新 {name} 的顾客反馈设置",
+        "title": "编辑顾客反馈设置"
+      }
+    },
+    "googleReviewUrl": {
+      "empty": "未设置",
+      "helperText": "顾客提交订单反馈后会看到这个链接；留空表示不显示",
+      "label": "Google 评论链接",
+      "placeholder": "https://g.page/r/..."
+    },
+    "label": "顾客反馈"
   },
   "slug": {
     "label": "标识符",
@@ -505,6 +539,24 @@
     "open": "营业中",
     "closed": "已停业"
   },
+  "taxRegistration": {
+    "label": "税籍",
+    "notSet": "未设置",
+    "success": "已更新税籍",
+    "taxDeregisteredOn": {
+      "label": "注销税籍日"
+    },
+    "taxId": {
+      "label": "统一编号"
+    },
+    "taxResumedOn": {
+      "label": "复业日"
+    },
+    "taxSuspendedFrom": {
+      "label": "核备停业起日"
+    },
+    "update": "编辑税籍"
+  },
   "teams": {
     "actions": {
       "addTeamMember": {
@@ -555,34 +607,7 @@
     }
   },
   "waitlist": {
-    "actions": {
-      "updateWaitlist": {
-        "success": "成功更新 {name} 的现场排队设置",
-        "title": "编辑现场排队"
-      }
-    },
-    "cutoffMinutes": {
-      "helperText": "距离打烊不到这个时间就停止顾客自助取号，店员代客登记不受影响；设为 0 代表开放到打烊",
-      "label": "打烊前停止取号（分钟）",
-      "placeholder": "请输入打烊前停止取号时间",
-      "value": "{value, plural, =0 {开放到打烊} other {打烊前 # 分钟}}"
-    },
-    "enabled": {
-      "label": "现场排队",
-      "off": "未开启",
-      "on": "已开启"
-    },
-    "entranceQrCode": "候位入口二维码请到“<link>现场点餐</link>”页下载，打印后张贴在门口",
-    "graceMinutes": {
-      "helperText": "保留时间到期后再等多久自动过号，已确认前往的顾客也一样；设为 0 则不自动过号，由店员手动处理",
-      "label": "逾时宽限（分钟）",
-      "placeholder": "请输入逾时宽限时间",
-      "value": "{value, plural, =0 {不自动过号} other {逾时 # 分钟后自动过号}}"
-    },
     "groups": {
-      "add": "新增分组",
-      "helperText": "各组人数须从 1 开始连续、不可重叠，号码按代号分组各自编号",
-      "label": "人数分组",
       "maxPartySize": {
         "label": "最多人数"
       },
@@ -591,16 +616,7 @@
       },
       "prefix": {
         "label": "代号"
-      },
-      "remove": "移除分组",
-      "value": "{prefix} 组：{range}"
-    },
-    "holdMinutes": {
-      "helperText": "叫号后为顾客保留的时间，逾时是否过号由店员决定",
-      "label": "叫号保留时间（分钟）",
-      "placeholder": "请输入叫号保留时间",
-      "value": "{value} 分钟"
-    },
-    "label": "现场排队"
+      }
+    }
   }
 }

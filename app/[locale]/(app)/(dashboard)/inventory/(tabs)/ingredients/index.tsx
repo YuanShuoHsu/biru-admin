@@ -48,6 +48,8 @@ import {
   DeleteSweep,
   Edit,
   Error as ErrorIcon,
+  Inventory2,
+  PriceChange,
   Save,
   Sort,
   SoupKitchen,
@@ -79,6 +81,7 @@ import type {
   ToolbarMode,
 } from "@/types/dataGrid";
 import type {
+  BatchSuggestion,
   Ingredient,
   IngredientFilterField,
   IngredientListResponse,
@@ -296,6 +299,27 @@ const Ingredients = ({
     },
   );
 
+  // 不和製作批次對話框共用 key：共用時對話框的請求會被列表的請求合併，onSuccess 不觸發而無法預帶產量
+  const { data: batchSuggestions, mutate: mutateBatchSuggestions } = useSWR(
+    canRecordTransaction &&
+      !loading && [
+        `/api/organizations/${organizationSlug}/inventory/batch-suggestions`,
+        "ingredients",
+      ],
+    ([url]) => fetcher<BatchSuggestion[]>(url),
+  );
+
+  const refreshIngredients = useCallback(() => {
+    void mutate();
+    void mutateBatchSuggestions();
+  }, [mutate, mutateBatchSuggestions]);
+
+  const findBatchSuggestion = useCallback(
+    (row: Ingredient) =>
+      batchSuggestions?.find(({ ingredientId }) => ingredientId === row.id),
+    [batchSuggestions],
+  );
+
   const rows = draftRows ?? fetchedRows;
   const hasReorderChanges = rows.some(
     ({ id }, index) => id !== fetchedRows[index]?.id,
@@ -396,7 +420,7 @@ const Ingredients = ({
           canWrite={canWrite}
           currency={currency}
           ingredient={null}
-          mutate={mutate}
+          mutate={refreshIngredients}
           organizationSlug={organizationSlug}
         />
       ),
@@ -409,8 +433,8 @@ const Ingredients = ({
     canViewPurchasing,
     canWrite,
     currency,
-    mutate,
     organizationSlug,
+    refreshIngredients,
     setDialog,
     tInventory,
   ]);
@@ -425,7 +449,7 @@ const Ingredients = ({
             canWrite={canWrite}
             currency={currency}
             ingredient={ingredient}
-            mutate={mutate}
+            mutate={refreshIngredients}
             organizationSlug={organizationSlug}
           />
         ),
@@ -439,8 +463,8 @@ const Ingredients = ({
       canViewPurchasing,
       canWrite,
       currency,
-      mutate,
       organizationSlug,
+      refreshIngredients,
       setDialog,
       tInventory,
     ],
@@ -452,7 +476,7 @@ const Ingredients = ({
         content: (
           <IngredientBatchDialog
             ingredient={ingredient}
-            mutate={mutate}
+            mutate={refreshIngredients}
             organizationSlug={organizationSlug}
           />
         ),
@@ -461,28 +485,31 @@ const Ingredients = ({
         title: tInventory("ingredients.actions.makeBatch.title"),
       });
     },
-    [mutate, organizationSlug, setDialog, tInventory],
+    [organizationSlug, refreshIngredients, setDialog, tInventory],
   );
 
   const handleRecordWaste = useCallback(
     (ingredient: Ingredient) => {
       setDialog({
         content: (
-          <IngredientWasteDialog ingredient={ingredient} mutate={mutate} />
+          <IngredientWasteDialog
+            ingredient={ingredient}
+            mutate={refreshIngredients}
+          />
         ),
         formId: "ingredient-waste-form",
         open: true,
         title: tInventory("ingredients.actions.recordWaste.title"),
       });
     },
-    [mutate, setDialog, tInventory],
+    [refreshIngredients, setDialog, tInventory],
   );
 
   const handleRecordProductWaste = useCallback(() => {
     setDialog({
       content: (
         <ProductWasteDialog
-          mutate={mutate}
+          mutate={refreshIngredients}
           organizationId={organizationId}
           organizationSlug={organizationSlug}
         />
@@ -491,7 +518,13 @@ const Ingredients = ({
       open: true,
       title: tInventory("ingredients.actions.recordProductWaste.title"),
     });
-  }, [mutate, organizationId, organizationSlug, setDialog, tInventory]);
+  }, [
+    organizationId,
+    organizationSlug,
+    refreshIngredients,
+    setDialog,
+    tInventory,
+  ]);
 
   const handleViewTransactions = useCallback(
     ({ id }: Ingredient) => {
@@ -502,6 +535,31 @@ const Ingredients = ({
 
       router.push(
         `/inventory/ingredients/${id}/transactions?${params.toString()}`,
+      );
+    },
+    [organization, router],
+  );
+
+  const handleViewLots = useCallback(
+    ({ id }: Ingredient) => {
+      const params = new URLSearchParams({
+        ...(organization && { organization }),
+      });
+
+      router.push(`/inventory/ingredients/${id}/lots?${params.toString()}`);
+    },
+    [organization, router],
+  );
+
+  const handleViewPriceHistory = useCallback(
+    ({ id }: Ingredient) => {
+      const params = new URLSearchParams({
+        ...(organization && { organization }),
+        ...DEFAULT_PAGINATION_QUERY,
+      });
+
+      router.push(
+        `/inventory/ingredients/${id}/price-history?${params.toString()}`,
       );
     },
     [organization, router],
@@ -530,11 +588,11 @@ const Ingredients = ({
               }),
               { variant: "success" },
             );
-
-            mutate();
           } catch (error) {
             enqueueSnackbar(getErrorMessage(error), { variant: "error" });
           }
+
+          mutate();
         },
         open: true,
         title: tInventory("ingredients.actions.deleteIngredient.title"),
@@ -661,6 +719,30 @@ const Ingredients = ({
                       <SwapVert fontSize="small" />
                     </IconButton>
                   </Tooltip>
+                  <Tooltip
+                    title={tInventory("ingredients.actions.viewLots.title")}
+                  >
+                    <IconButton
+                      onClick={() => handleViewLots(row)}
+                      size="small"
+                    >
+                      <Inventory2 fontSize="small" />
+                    </IconButton>
+                  </Tooltip>
+                  {canViewPurchasing && (
+                    <Tooltip
+                      title={tInventory(
+                        "ingredients.actions.viewPriceHistory.title",
+                      )}
+                    >
+                      <IconButton
+                        onClick={() => handleViewPriceHistory(row)}
+                        size="small"
+                      >
+                        <PriceChange fontSize="small" />
+                      </IconButton>
+                    </Tooltip>
+                  )}
                   {canRecordTransaction && row.recipeId && (
                     <Tooltip
                       title={tInventory("ingredients.actions.makeBatch.title")}
@@ -737,7 +819,7 @@ const Ingredients = ({
           ]
         : []),
       {
-        field: "image",
+        field: "imageUrl",
         filterable: false,
         headerName: `${tInventory("ingredients.image.label")} ${tCommon("optional")}`,
         renderCell: ({ row, value }: GridRenderCellParams<Ingredient>) =>
@@ -868,6 +950,49 @@ const Ingredients = ({
         },
         type: "number",
       },
+      ...(canRecordTransaction
+        ? [
+            {
+              field: "batchSuggestion",
+              filterable: false,
+              headerName: tInventory("ingredients.batchSuggestion.label"),
+              renderCell: ({
+                row,
+                value,
+              }: GridRenderCellParams<Ingredient, string | null>) => {
+                if (value) return value;
+
+                const suggestion = findBatchSuggestion(row);
+                if (!suggestion?.reason) return <EmptyCell />;
+
+                return (
+                  <Tooltip
+                    title={tInventory(
+                      `ingredients.actions.makeBatch.suggestion.${suggestion.reason}`,
+                      { days: suggestion.sampleDays },
+                    )}
+                  >
+                    <span>
+                      <EmptyCell />
+                    </span>
+                  </Tooltip>
+                );
+              },
+              valueGetter: (_value: unknown, row: Ingredient) => {
+                const suggestion = findBatchSuggestion(row);
+
+                return !suggestion ||
+                  suggestion.reason ||
+                  suggestion.suggestedBatches === null
+                  ? null
+                  : tInventory("ingredients.batchSuggestion.value", {
+                      count: suggestion.suggestedBatches,
+                    });
+              },
+              sortable: false,
+            },
+          ]
+        : []),
       {
         field: "lowStockThreshold",
         filterOperators: numberFilterOperators,
@@ -937,12 +1062,15 @@ const Ingredients = ({
       canViewPurchasing,
       canWrite,
       dateFilterOperators,
+      findBatchSuggestion,
       format,
       formatMoney,
       handleDeleteIngredient,
       handleMakeBatch,
       handleRecordWaste,
       handleUpdateIngredient,
+      handleViewLots,
+      handleViewPriceHistory,
       handleViewTransactions,
       isReorderMode,
       locale,

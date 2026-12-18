@@ -30,11 +30,7 @@ const TemporaryDrawer = () => {
       onClose={handleClose}
       open={open}
     >
-      <StyledBox
-        onClick={handleClose}
-        onKeyDown={handleClose}
-        role="presentation"
-      >
+      <StyledBox onClick={handleClose} role="presentation">
         <Suspense>
           <NestedList />
         </Suspense>

@@ -213,7 +213,7 @@ const AccountMenu = () => {
             aria-controls={open ? "account-menu" : undefined}
             aria-expanded={open ? "true" : undefined}
             aria-haspopup="true"
-            aria-label="account of current user"
+            aria-label={tAuth("label")}
             color="inherit"
             onClick={handleClick}
           >

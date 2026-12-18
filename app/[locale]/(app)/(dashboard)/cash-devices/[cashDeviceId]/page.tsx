@@ -140,12 +140,6 @@ const CashDeviceEventsPage = async ({
 
   const devicePath = `/api/organizations/${organization.slug}/cash-devices/${cashDeviceId}`;
 
-  const { data: cashDevice, error: cashDeviceError } = await settle(
-    fetcher<CashDevice>(devicePath, fetchOptions),
-  );
-  if (isMissingResource(cashDeviceError)) notFound();
-  if (cashDeviceError) return <ErrorAlert />;
-
   const events = settle(
     fetcher<CashDeviceEventListResponse>(
       `${devicePath}/events?${getGridSearchParams({
@@ -160,6 +154,12 @@ const CashDeviceEventsPage = async ({
       fetchOptions,
     ),
   );
+
+  const { data: cashDevice, error: cashDeviceError } = await settle(
+    fetcher<CashDevice>(devicePath, fetchOptions),
+  );
+  if (isMissingResource(cashDeviceError)) notFound();
+  if (cashDeviceError) return <ErrorAlert />;
 
   return (
     <Suspense fallback={<CashDeviceEvents loading />}>

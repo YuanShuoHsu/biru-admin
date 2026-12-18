@@ -2,6 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import {
+  useFormState,
   useWatch,
   type Control,
   type FieldError,
@@ -72,6 +73,8 @@ const AddressFields = ({
     },
   );
 
+  const { isSubmitted } = useFormState({ control });
+
   const isTaiwan = addressCountry === "TW";
 
   const handlePostalCodeChange = (value: string) => {
@@ -80,8 +83,14 @@ const AddressFields = ({
     const address = getAddress(value);
     if (!address) return;
 
-    setValue("addressRegion", address.region, { shouldDirty: true });
-    setValue("addressLocality", address.locality, { shouldDirty: true });
+    setValue("addressRegion", address.region, {
+      shouldDirty: true,
+      shouldValidate: isSubmitted,
+    });
+    setValue("addressLocality", address.locality, {
+      shouldDirty: true,
+      shouldValidate: isSubmitted,
+    });
   };
 
   const handleAddressRegionChange = (value: string) => {
@@ -91,7 +100,11 @@ const AddressFields = ({
     if (!locality) return;
 
     const postal = getPostalCode(value, locality);
-    if (postal) setValue("postalCode", postal, { shouldDirty: true });
+    if (postal)
+      setValue("postalCode", postal, {
+        shouldDirty: true,
+        shouldValidate: isSubmitted,
+      });
   };
 
   const handleAddressLocalityChange = (value: string) => {
@@ -101,7 +114,11 @@ const AddressFields = ({
     if (!region) return;
 
     const postal = getPostalCode(region, value);
-    if (postal) setValue("postalCode", postal, { shouldDirty: true });
+    if (postal)
+      setValue("postalCode", postal, {
+        shouldDirty: true,
+        shouldValidate: isSubmitted,
+      });
   };
 
   return (

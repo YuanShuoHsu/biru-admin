@@ -220,7 +220,13 @@ const AdminWaitlist = ({
     const latest = (await mutate()) || waitlist;
     const current = latest.tickets.find(({ id }) => id === ticket.id);
 
-    if (!current || !isEditable(current)) return;
+    if (!current || !isEditable(current)) {
+      enqueueSnackbar(
+        tWaitlist("edit.unavailable", { ticketNumber: ticket.ticketNumber }),
+        { variant: "warning" },
+      );
+      return;
+    }
 
     setDialog({
       content: (
@@ -268,7 +274,7 @@ const AdminWaitlist = ({
 
     await mutate();
 
-    return true;
+    return succeeded.map(({ id }) => id);
   };
 
   const confirmBatchTransition = (
@@ -276,7 +282,7 @@ const AdminWaitlist = ({
     status: TransferStatus,
     title: React.ReactNode,
   ) =>
-    new Promise<boolean>((resolve) => {
+    new Promise<boolean | string[]>((resolve) => {
       setDialog({
         content: (
           <DialogContentText>
@@ -297,9 +303,7 @@ const AdminWaitlist = ({
         ),
         onCancel: async () => resolve(false),
         onConfirm: async () => {
-          await handleBatchTransition(ids, status);
-
-          resolve(true);
+          resolve(await handleBatchTransition(ids, status));
         },
         open: true,
         title,
@@ -343,13 +347,14 @@ const AdminWaitlist = ({
             size="small"
           />
         )}
-        {ticket.status === "called" && ticket.confirmedAt && (
-          <Chip
-            color="success"
-            label={tWaitlist("ticket.confirmed")}
-            size="small"
-          />
-        )}
+        {(ticket.status === "waiting" || ticket.status === "called") &&
+          ticket.confirmedAt && (
+            <Chip
+              color="success"
+              label={tWaitlist("ticket.confirmed")}
+              size="small"
+            />
+          )}
         <Chip
           label={tWaitlist("ticket.partySize", { count: ticket.partySize })}
           size="small"
@@ -510,7 +515,7 @@ const AdminWaitlist = ({
     );
   };
 
-  if (!waitlist.enabled)
+  if (!waitlist.enabled && !waitlist.tickets.length)
     return <Alert severity="info">{tWaitlist("disabled")}</Alert>;
 
   const getGroupIndex = (prefix: string) =>
@@ -577,6 +582,9 @@ const AdminWaitlist = ({
 
   return (
     <>
+      {!waitlist.enabled && (
+        <Alert severity="info">{tWaitlist("disabledWithTickets")}</Alert>
+      )}
       <SpecialHoursAffectedAlert
         onProcessed={() => mutate()}
         organizationSlug={organizationSlug}

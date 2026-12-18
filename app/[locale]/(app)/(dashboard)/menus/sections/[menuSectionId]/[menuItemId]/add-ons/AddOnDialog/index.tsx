@@ -31,6 +31,7 @@ import type {
   MenuSection,
 } from "@/types/menus";
 
+import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
 import { localize } from "@/utils/locale";
 
@@ -166,11 +167,8 @@ const AddOnDialog = ({
 
       closeDialog();
       mutate();
-    } catch {
-      enqueueSnackbar(
-        tMenus(`items.addOns.actions.${action}.error`, { name: displayName }),
-        { variant: "error" },
-      );
+    } catch (error) {
+      enqueueSnackbar(getErrorMessage(error), { variant: "error" });
       setDialog({ confirmLoading: false });
     }
   };

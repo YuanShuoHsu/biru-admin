@@ -80,6 +80,36 @@
     }
   },
   "createdAt": "생성일",
+  "ecpayMerchants": {
+    "hash": {
+      "description": "HashKey와 HashIV는 쓰기 전용이며 저장 후에는 표시되지 않습니다. 상점을 업데이트할 때 다시 입력하세요.",
+      "invalid": "16자의 영문 또는 숫자여야 합니다"
+    },
+    "invoice": {
+      "label": "전자 영수증",
+      "remove": {
+        "confirm": "이 매장의 영수증 상점을 삭제할까요? 사업자 번호와 세적 날짜는 유지됩니다.",
+        "success": "영수증 상점을 삭제했습니다",
+        "title": "영수증 상점 삭제"
+      },
+      "success": "영수증 상점을 업데이트했습니다",
+      "update": "영수증 상점 설정"
+    },
+    "label": "ECPay 상점",
+    "merchantId": "상점 ID",
+    "merchantIdInvalid": "상점 ID는 1~10자의 영문 또는 숫자입니다",
+    "notSet": "미설정",
+    "payment": {
+      "label": "결제",
+      "remove": {
+        "confirm": "이 매장의 결제 상점을 삭제할까요?",
+        "success": "결제 상점을 삭제했습니다",
+        "title": "결제 상점 삭제"
+      },
+      "success": "결제 상점을 업데이트했습니다",
+      "update": "결제 상점 설정"
+    }
+  },
   "inStore": {
     "counter": {
       "label": "카운터 주문 QR 코드"
@@ -106,6 +136,12 @@
         "placeholder": "테이블 번호를 입력하세요"
       }
     },
+    "diningRules": {
+      "description": "메뉴 이름과 설명으로 A4 안내문을 만듭니다. 내용은 메뉴 페이지에서 편집하세요.",
+      "download": "PDF 다운로드",
+      "fileName": "이용안내",
+      "label": "이용 안내문"
+    },
     "download": "다운로드",
     "driveThru": {
       "label": "드라이브 스루 주문 QR 코드"
@@ -131,38 +167,23 @@
       "url": "URL",
       "username": "ID"
     },
-    "label": "매장 주문",
-    "orderTicketPrinters": {
-      "add": "프린터 추가",
-      "credentialsNotice": "비밀번호는 이번에만 표시됩니다. 지금 프린터에 입력해 주세요.",
-      "default": "기본",
-      "description": "주문 결제가 완료되면(현금 수령 또는 온라인 결제 완료) 주문서가 자동으로 출력됩니다. 각 품목은 메뉴 분류나 품목에 지정한 주문서 프린터로 나뉘어 출력되고, 지정하지 않은 품목은 기본 프린터로 출력됩니다. 주문서가 이미 출력된 품목을 환불하면 그 주문서를 받은 프린터에서 반품 주문서가 출력됩니다. 출력 결과를 알 수 없으면 주문 화면에서 직원에게 확인을 요청합니다.",
-      "empty": "설정된 주문서 프린터가 없습니다",
-      "label": "주문서 프린터",
-      "lastSeenAt": "마지막 연결",
+    "kitchenStations": {
+      "add": "스테이션 추가",
+      "addSuccess": "'{name}'을(를) 추가했습니다",
+      "description": "'주방' 화면은 스테이션별로 나뉩니다. 스테이션을 지정한 메뉴 분류와 품목은 해당 스테이션에만 표시되고, 지정하지 않은 것은 모든 스테이션에 표시됩니다. 스테이션이 2개 이상이면 메뉴의 분류 또는 품목 설정에서 지정할 수 있습니다.",
+      "empty": "설정된 스테이션이 없습니다",
+      "label": "스테이션",
       "name": {
         "label": "이름",
         "placeholder": "예: 바"
       },
-      "neverSeen": "아직 연결되지 않음",
-      "offline": "오프라인",
-      "online": "온라인",
-      "password": "비밀번호",
-      "pollInterval": "폴링 간격: 약 {seconds}초",
-      "queued": "제조 중인 주문 {count}건을 '{name}'(으)로 보냈습니다",
-      "remove": "프린터 삭제",
-      "removeConfirm": "'{name}'을(를) 삭제하면 아직 전송되지 않은 주문서는 품목이 현재 지정된 프린터로 보내지고, 이 프린터를 지정한 분류와 품목은 미지정으로 돌아갑니다. 삭제하시겠습니까?",
+      "remove": "스테이션 삭제",
+      "removeConfirm": "'{name}'을(를) 삭제하면 이 스테이션을 사용하는 분류와 품목은 스테이션이 지정되지 않은 상태가 되어 모든 스테이션에 표시됩니다. 이 스테이션을 사용하는 기존 주문서 프린터도 함께 삭제되며 되돌릴 수 없습니다. 삭제하시겠습니까?",
       "removeSuccess": "'{name}'을(를) 삭제했습니다",
       "rename": "이름 변경",
-      "renameSuccess": "프린터 이름을 '{name}'(으)로 변경했습니다",
-      "reset": "비밀번호 재설정",
-      "resetConfirm": "재설정하면 이전 비밀번호는 즉시 무효화되며, 새 비밀번호를 입력해야 프린터가 계속 출력할 수 있습니다. 재설정하시겠습니까?",
-      "setDefault": "기본으로 설정",
-      "setDefaultSuccess": "주문서 프린터가 지정되지 않은 품목은 이제 '{name}'에서 출력됩니다",
-      "steps": "프린터 Web Config에서 'Server Direct Print'를 활성화하고 아래 ID, 비밀번호, URL을 입력하세요. 폴링 간격이 짧을수록 빨리 출력됩니다.",
-      "url": "URL",
-      "username": "ID"
+      "renameSuccess": "스테이션 이름을 '{name}'(으)로 변경했습니다"
     },
+    "label": "매장 주문",
     "qrSecret": {
       "description": "QR 코드가 유출된 경우(예: 사진이 찍혀 온라인에 게시된 경우)에만 변경하세요. 변경하면 인쇄된 테이블·카운터·드라이브스루·대기 등록 QR 코드가 모두 즉시 무효화되므로 다시 다운로드해 교체해야 합니다. 이미 스캔한 고객도 다시 스캔해야 합니다.",
       "label": "QR 코드 변경",
@@ -177,6 +198,20 @@
     },
     "waitlist": {
       "label": "대기 등록 QR 코드"
+    },
+    "wifi": {
+      "description": "매장 식사 테이블 카드의 QR 코드 아래에 인쇄되어 매장 고객이 연결할 수 있습니다.",
+      "label": "Wi-Fi",
+      "notSet": "설정되지 않아 테이블 카드에 Wi-Fi가 인쇄되지 않습니다",
+      "password": {
+        "label": "Wi-Fi 비밀번호"
+      },
+      "ssid": {
+        "helperText": "비워 두면 테이블 카드에 Wi-Fi를 인쇄하지 않습니다",
+        "label": "Wi-Fi 이름"
+      },
+      "success": "Wi-Fi를 업데이트했습니다",
+      "update": "Wi-Fi 설정"
     }
   },
   "invitations": {
@@ -250,6 +285,15 @@
         "success": "{name}의 위치 정보가 업데이트되었습니다",
         "title": "위치 편집"
       }
+    },
+    "businessDay": {
+      "basis": {
+        "closingGap": "영업 종료부터 개점까지의 중간 시각",
+        "storeOrders": "이번 주 시작 전 90일 동안 이 매장의 평균 주문이 가장 적은 정시",
+        "brandOrders": "이번 주 시작 전 90일 동안 전체 브랜드의 평균 주문이 가장 적은 정시",
+        "default": "기본값 04:00"
+      },
+      "value": "현재 영업일 {date}, {startsAt} 시작 (날짜 전환 기준: {basis})"
     },
     "label": "위치"
   },
@@ -360,33 +404,6 @@
       "unclassified": "미분류"
     }
   },
-  "pickup": {
-    "actions": {
-      "updatePickup": {
-        "success": "{name}의 픽업 설정을 업데이트했습니다",
-        "title": "픽업 편집"
-      }
-    },
-    "label": "픽업",
-    "pickupCutoffMinutes": {
-      "helperText": "마감 전 이 시간 동안은 예약을 받지 않습니다.",
-      "label": "마감 전 마감 시간(분)",
-      "placeholder": "마감 전 마감 시간을 입력해 주세요",
-      "value": "{value}분"
-    },
-    "pickupLeadMinutes": {
-      "helperText": "주문 후 가장 빠르게 받을 수 있는 시간입니다.",
-      "label": "최소 준비 시간(분)",
-      "placeholder": "최소 준비 시간을 입력해 주세요",
-      "value": "{value}분"
-    },
-    "pickupMaxAdvanceDays": {
-      "helperText": "0으로 설정하면 당일만 예약할 수 있습니다. 최대 {days}일입니다.",
-      "label": "최대 예약 가능 일수",
-      "placeholder": "최대 예약 가능 일수를 입력해 주세요",
-      "value": "{value}일"
-    }
-  },
   "points": {
     "adjust": {
       "email": {
@@ -410,6 +427,8 @@
     },
     "label": "고양이 캔",
     "transactions": {
+      "adjustedByEmail": "조정자 이메일",
+      "adjustedByName": "조정자",
       "createdAt": "생성 시간",
       "expiresAt": "만료일",
       "note": "조정 사유",
@@ -420,6 +439,21 @@
       "userEmail": "이메일",
       "userName": "회원"
     }
+  },
+  "review": {
+    "actions": {
+      "updateReview": {
+        "success": "{name}의 고객 피드백 설정을 업데이트했습니다",
+        "title": "고객 피드백 설정 편집"
+      }
+    },
+    "googleReviewUrl": {
+      "empty": "설정 안 됨",
+      "helperText": "고객이 주문 피드백을 보낸 후 이 링크가 표시됩니다. 비워 두면 표시되지 않습니다",
+      "label": "Google 리뷰 링크",
+      "placeholder": "https://g.page/r/..."
+    },
+    "label": "고객 피드백"
   },
   "slug": {
     "label": "슬러그",
@@ -505,6 +539,24 @@
     "open": "영업 중",
     "closed": "영업 종료"
   },
+  "taxRegistration": {
+    "label": "세적",
+    "notSet": "미설정",
+    "success": "세적을 업데이트했습니다",
+    "taxDeregisteredOn": {
+      "label": "세적 말소일"
+    },
+    "taxId": {
+      "label": "사업자 번호"
+    },
+    "taxResumedOn": {
+      "label": "영업 재개일"
+    },
+    "taxSuspendedFrom": {
+      "label": "휴업 신고 시작일"
+    },
+    "update": "세적 편집"
+  },
   "teams": {
     "actions": {
       "addTeamMember": {
@@ -555,34 +607,7 @@
     }
   },
   "waitlist": {
-    "actions": {
-      "updateWaitlist": {
-        "success": "{name}의 현장 대기 설정이 업데이트되었습니다",
-        "title": "현장 대기 편집"
-      }
-    },
-    "cutoffMinutes": {
-      "helperText": "영업 종료까지 이 시간보다 적게 남으면 고객의 직접 등록을 마감합니다. 직원 대리 등록은 계속 가능합니다. 0으로 설정하면 영업 종료까지 받습니다",
-      "label": "영업 종료 전 등록 마감(분)",
-      "placeholder": "영업 종료 전 마감 시간 입력",
-      "value": "{value, plural, =0 {영업 종료까지 등록} other {영업 종료 #분 전}}"
-    },
-    "enabled": {
-      "label": "현장 대기",
-      "off": "꺼짐",
-      "on": "켜짐"
-    },
-    "entranceQrCode": "대기 등록 QR 코드는 '<link>매장 주문</link>' 페이지에서 다운로드해 인쇄한 뒤 입구에 붙여 주세요",
-    "graceMinutes": {
-      "helperText": "유지 시간이 지난 뒤 자동으로 건너뛰기까지의 시간입니다. 방문을 확정한 고객도 해당됩니다. 0으로 설정하면 자동으로 건너뛰지 않고 직원이 직접 처리합니다",
-      "label": "초과 유예(분)",
-      "placeholder": "초과 유예 시간 입력",
-      "value": "{value, plural, =0 {자동 건너뛰기 안 함} other {초과 #분 후 자동 건너뛰기}}"
-    },
     "groups": {
-      "add": "그룹 추가",
-      "helperText": "인원 그룹은 1부터 연속되고 겹치지 않아야 하며, 번호는 그룹 코드별로 매겨집니다",
-      "label": "인원 그룹",
       "maxPartySize": {
         "label": "최대 인원"
       },
@@ -591,16 +616,7 @@
       },
       "prefix": {
         "label": "코드"
-      },
-      "remove": "그룹 삭제",
-      "value": "{prefix} 그룹: {range}"
-    },
-    "holdMinutes": {
-      "helperText": "호출 후 고객을 위해 자리를 유지하는 시간입니다. 시간이 지난 뒤 건너뛸지는 직원이 판단합니다",
-      "label": "호출 후 유지 시간(분)",
-      "placeholder": "유지 시간 입력",
-      "value": "{value}분"
-    },
-    "label": "현장 대기"
+      }
+    }
   }
 }

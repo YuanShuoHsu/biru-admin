@@ -58,6 +58,7 @@ import type { Organization, OrganizationResponse } from "@/types/organizations";
 import { formatLeaveDuration, weekdayDate } from "@/utils/attendance";
 import {
   ADMIN_SCOPE_AUDIT_RESOURCES,
+  PLATFORM_ADMIN_AUDIT_RESOURCES,
   getAuditLogHref,
   getAuditLogsPath,
 } from "@/utils/audit";
@@ -181,6 +182,8 @@ const FIELD_LABEL_KEYS = {
   addOnMenuItemId: "field.addOnMenuItem",
   couponId: "field.coupon",
   discount: "field.discount",
+  maxDiscountedQuantity: "field.maxDiscountedQuantity",
+  requiredMenuSectionIds: "field.requiredMenuSectionIds",
   source: "field.source",
   grantedBy: "field.grantedBy",
   userId: "field.user",
@@ -243,7 +246,12 @@ const FIELD_LABEL_KEYS = {
   pickupLeadMinutes: "field.pickupLeadMinutes",
   pickupMaxAdvanceDays: "field.pickupMaxAdvanceDays",
   pickupCutoffMinutes: "field.pickupCutoffMinutes",
+  googleReviewUrl: "field.googleReviewUrl",
   dineInTableCount: "field.dineInTableCount",
+  "organization.taxId": "field.organizationTaxId",
+  taxSuspendedFrom: "field.taxSuspendedFrom",
+  taxResumedOn: "field.taxResumedOn",
+  taxDeregisteredOn: "field.taxDeregisteredOn",
   prefix: "field.prefix",
   number: "field.number",
   status: "field.status",
@@ -344,6 +352,8 @@ const ATTENDANCE_FIELD_LABEL_KEYS = {
   pregnancyPeriods: "pregnancyPeriods.label",
   nursingPeriods: "nursingPeriods.label",
   indigenousHolidays: "indigenousHolidays.label",
+  "attendanceAvailability.weekly": "availability.weekly",
+  "attendanceAvailability.exceptions": "availability.exceptions",
   allowedIps: "allowedIps.label",
   latitude: "latitude.label",
   longitude: "longitude.label",
@@ -387,8 +397,12 @@ const LOCALIZED_FIELDS = new Set([
   "recipeInstructions",
 ]);
 
-const isImageValue = (value: unknown): value is string =>
-  typeof value === "string" && value.startsWith("data:image/");
+const IMAGE_FIELDS = new Set(["image", "logo"]);
+
+const isImageValue = (field: string, value: unknown): value is string =>
+  typeof value === "string" &&
+  (value.startsWith("data:image/") ||
+    (IMAGE_FIELDS.has(field) && value.startsWith("https://")));
 
 const isRedactedValue = (value: object) =>
   "redacted" in value && value.redacted === true;
@@ -429,6 +443,9 @@ const DATE_FIELDS = new Set([
   "originalEndsAt",
   "periodStart",
   "taiwanStaySince",
+  "taxDeregisteredOn",
+  "taxResumedOn",
+  "taxSuspendedFrom",
   "terminatedAt",
   "terminationNoticedAt",
   "to",
@@ -437,7 +454,11 @@ const DATE_FIELDS = new Set([
 
 const MINUTE_FIELDS = new Set(["grantedMinutes", "minutes", "weeklyMinutes"]);
 
-const WEEKDAY_FIELDS = new Set(["regularLeaveWeekday", "restDayWeekday"]);
+const WEEKDAY_FIELDS = new Set([
+  "regularLeaveWeekday",
+  "restDayWeekday",
+  "weekday",
+]);
 
 const NUMERIC_FIELDS = new Set([
   "amount",
@@ -490,6 +511,7 @@ interface AuditLogsProps {
   filterField?: AuditLogFilterField;
   filterOperator?: FilterOperator;
   filterValue?: string;
+  includeDescendants?: boolean;
   ingredient?: Ingredient;
   joinedOrganizations?: Pick<Organization, "id" | "slug">[];
   loading?: boolean;
@@ -511,6 +533,7 @@ const AuditLogs = ({
   filterField,
   filterOperator,
   filterValue,
+  includeDescendants,
   ingredient,
   joinedOrganizations,
   loading = false,
@@ -563,9 +586,12 @@ const AuditLogs = ({
   const enumFilterOperators = useEnumFilterOperators();
   const dateFilterOperators = useDateFilterOperators();
 
+  const hasResourceColumn = !resource || !!includeDescendants;
+
   const enumOptions = useMemo(
-    () => getAuditLogEnumOptions(tAudit, tCommon, !resource, organizations),
-    [organizations, resource, tAudit, tCommon],
+    () =>
+      getAuditLogEnumOptions(tAudit, tCommon, hasResourceColumn, organizations),
+    [organizations, hasResourceColumn, tAudit, tCommon],
   );
   const valueLabels = useAuditLogValueLabels();
   const objectLabels = useAuditLogObjectLabels();
@@ -584,6 +610,7 @@ const AuditLogs = ({
       resource,
       resourceId,
       ancestorId,
+      includeDescendants,
       actorId,
       filterModel.items[0]?.field,
       filterModel.items[0]?.operator,
@@ -603,6 +630,7 @@ const AuditLogs = ({
       if (resource) params.set("resource", resource);
       if (resourceId) params.set("resourceId", resourceId);
       if (ancestorId) params.set("ancestorId", ancestorId);
+      if (includeDescendants) params.set("includeDescendants", "true");
       if (actorId) params.set("actorId", actorId);
 
       return fetcher<AuditLogListResponse>(`${path}?${params.toString()}`);
@@ -703,7 +731,7 @@ const AuditLogs = ({
           );
 
         return entries.length
-          ? format.list(entries, { type: "unit" })
+          ? entries.join(tCommon("delimiter"))
           : tAudit("value.empty");
       }
 
@@ -742,7 +770,7 @@ const AuditLogs = ({
 
   const columns = useMemo<GridColDef[]>(
     () => [
-      ...(organizations.length
+      ...(!organization
         ? [
             {
               field: "organizationId",
@@ -802,9 +830,8 @@ const AuditLogs = ({
           />
         ),
       },
-      ...(resource
-        ? []
-        : [
+      ...(hasResourceColumn
+        ? [
             {
               field: "resource",
               filterOperators: enumFilterOperators,
@@ -827,11 +854,11 @@ const AuditLogs = ({
                 const targetOrganization = joinedOrganizations?.find(
                   ({ id }) => id === row.organizationId,
                 );
-                const canOpenTarget =
-                  !joinedOrganizations ||
-                  !row.organizationId ||
-                  ADMIN_SCOPE_AUDIT_RESOURCES.includes(row.resource) ||
-                  targetOrganization;
+                const canOpenTarget = joinedOrganizations
+                  ? !row.organizationId ||
+                    ADMIN_SCOPE_AUDIT_RESOURCES.includes(row.resource) ||
+                    targetOrganization
+                  : !PLATFORM_ADMIN_AUDIT_RESOURCES.includes(row.resource);
 
                 return label && href && canOpenTarget ? (
                   <MuiLink
@@ -852,7 +879,8 @@ const AuditLogs = ({
               valueFormatter: (value: AuditLogResponse["resourceLabel"]) =>
                 getTargetLabel(value, locale),
             },
-          ]),
+          ]
+        : []),
       {
         field: "changes",
         filterable: false,
@@ -869,7 +897,7 @@ const AuditLogs = ({
                 value: unknown,
                 state?: "previous" | "removed",
               ) =>
-                isImageValue(value) ? (
+                isImageValue(field, value) ? (
                   <ChangeImage
                     alt={tAudit("value.image")}
                     dimmed={!!state}
@@ -925,7 +953,7 @@ const AuditLogs = ({
           row: AuditLogResponse,
         ) => {
           const toText = (field: string, item: unknown) =>
-            isImageValue(item)
+            isImageValue(field, item)
               ? tAudit("value.image")
               : getValueText(field, item, row);
 
@@ -959,10 +987,10 @@ const AuditLogs = ({
       getFieldLabel,
       getValueText,
       handleActorIdChange,
+      hasResourceColumn,
       joinedOrganizations,
       locale,
-      organizations,
-      resource,
+      organization,
       searchParams,
       stringFilterOperators,
       tAudit,

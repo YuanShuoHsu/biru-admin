@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 
 import OrganizationsSlugSpecialHours from ".";
@@ -8,7 +9,9 @@ import ErrorAlert from "@/components/ErrorAlert";
 
 import type { Locale } from "@/i18n/routing";
 
-import { settle } from "@/utils/fetcher";
+import type { SpecialHours } from "@/types/organizations";
+
+import { fetcher, settle } from "@/utils/fetcher";
 import { hasRolePermission } from "@/utils/organizations";
 import { getFullOrganization, getSession } from "@/utils/session";
 
@@ -35,9 +38,10 @@ const OrganizationsSlugSpecialHoursPage = async ({
 
   const organizationSlug = decodeURIComponent(slug);
 
-  const [{ data, error }, session] = await Promise.all([
+  const [{ data, error }, session, cookieStore] = await Promise.all([
     settle(getFullOrganization(organizationSlug)),
     getSession(),
+    cookies(),
   ]);
 
   if (error?.status === 400 || error?.status === 403) notFound();
@@ -55,7 +59,21 @@ const OrganizationsSlugSpecialHoursPage = async ({
   )
     notFound();
 
-  return <OrganizationsSlugSpecialHours organizationSlug={organizationSlug} />;
+  const { data: rows, error: rowsError } = await settle(
+    fetcher<SpecialHours[]>(
+      `/api/organizations/${organizationSlug}/special-hours`,
+      { headers: { cookie: cookieStore.toString() } },
+    ),
+  );
+
+  if (rowsError) return <ErrorAlert />;
+
+  return (
+    <OrganizationsSlugSpecialHours
+      organizationSlug={organizationSlug}
+      rows={rows}
+    />
+  );
 };
 
 export default OrganizationsSlugSpecialHoursPage;

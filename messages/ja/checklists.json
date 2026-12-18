@@ -1,9 +1,18 @@
 {
   "history": {
+    "all": "すべて",
     "allTemplates": "すべて",
     "businessDate": "営業日",
+    "completion": {
+      "completed": "完了",
+      "incomplete": "未完了"
+    },
     "from": "開始日",
     "label": "履歴",
+    "outOfRange": {
+      "with": "範囲外あり",
+      "without": "範囲外なし"
+    },
     "status": "完了状況",
     "template": "チェックリスト",
     "to": "終了日",
@@ -16,7 +25,8 @@
     "completed": "{time} 完了",
     "outOfRange": "範囲外",
     "progress": "{filled}/{total} 入力済み",
-    "range": "基準範囲 {bounds, select, min {{min} {unit} 以上} max {{max} {unit} 以下} other {{min}～{max} {unit}}}"
+    "range": "基準範囲 {bounds, select, min {{min} {unit} 以上} max {{max} {unit} 以下} other {{min}～{max} {unit}}}",
+    "unchecked": "チェック解除"
   },
   "templates": {
     "actions": {
@@ -26,7 +36,7 @@
       },
       "label": "操作",
       "remove": {
-        "confirm": "<bold>{name}</bold> を削除しますか？完了したチェック記録は保持されます。",
+        "confirm": "<bold>{name}</bold> を削除しますか？入力済みのチェック記録は保持されます。",
         "success": "チェックリストを削除しました",
         "title": "チェックリストを削除"
       },

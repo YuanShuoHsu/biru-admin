@@ -16,6 +16,7 @@ import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
 import { DEFAULT_PAGE_SIZE, getPageSizeOptions } from "@/constants/pagination";
 
 import { attendanceReviewCountsKey } from "@/hooks/useAttendanceReviewCounts";
+import { useCsvDownload } from "@/hooks/useCsvDownload";
 import { useDataGridQueryState } from "@/hooks/useDataGridQueryState";
 import {
   useDateFilterOperators,
@@ -47,7 +48,10 @@ import type { FilterOperator, SortDirection } from "@/types/dataGrid";
 import type { Organization } from "@/types/organizations";
 
 import { attendancePath } from "@/utils/attendance";
-import { getDataGridSearchParams } from "@/utils/dataGrid";
+import {
+  getDataGridFilterSortParams,
+  getDataGridSearchParams,
+} from "@/utils/dataGrid";
 import { getAttendanceParentalReturnEnumOptions } from "@/utils/enumOptions";
 import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
@@ -144,6 +148,8 @@ const ParentalReturns = ({
     (value: string) => format.dateTime(new Date(value), "dateTime"),
     [format],
   );
+
+  const { download, downloading } = useCsvDownload();
 
   const base = attendancePath(
     organizationSlug,
@@ -417,6 +423,15 @@ const ParentalReturns = ({
           ...DATA_GRID_PROPS.slotProps,
           toolbar: {
             exportDateField: "returnsAt",
+            exportingCsv: downloading,
+            onExportCsv:
+              canViewAll && organization
+                ? (fileName) =>
+                    download(
+                      `${base}/export.csv?${getDataGridFilterSortParams(filterModel, sortModel, enumOptions)}`,
+                      fileName,
+                    )
+                : undefined,
           },
         }}
       />

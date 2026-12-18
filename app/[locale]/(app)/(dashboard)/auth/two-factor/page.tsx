@@ -5,6 +5,8 @@ import AuthTwoFactor from ".";
 
 import type { Locale } from "@/i18n/routing";
 
+import { toLocalPath } from "@/utils/href";
+
 interface AuthTwoFactorPageProps {
   params: Promise<{ locale: Locale }>;
   searchParams: Promise<{ methods?: string; redirectTo?: string }>;
@@ -24,10 +26,7 @@ const AuthTwoFactorPage = async ({ searchParams }: AuthTwoFactorPageProps) => {
 
   const twoFactorMethods =
     typeof methods === "string" ? methods.split(",") : [];
-  const safeRedirectTo =
-    typeof redirectTo === "string" && redirectTo.startsWith("/")
-      ? redirectTo
-      : undefined;
+  const safeRedirectTo = toLocalPath(redirectTo);
 
   return (
     <AuthTwoFactor methods={twoFactorMethods} redirectTo={safeRedirectTo} />

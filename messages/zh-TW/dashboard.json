@@ -13,6 +13,7 @@
       "90d": "近 3 個月",
       "365d": "近 1 年"
     },
+    "periodAdded": "{period} +{count, number}",
     "revenue": "營業額",
     "discount": "折扣金額"
   },
@@ -42,12 +43,22 @@
   },
   "checklists": {
     "incomplete": "未完成檢查表",
-    "incompleteValue": "{incomplete, number} / {total, number} 未完成"
+    "incompleteValue": "{incomplete, number} / {total, number} 未完成",
+    "allCompleted": "今天的檢查表都完成了"
   },
   "breakEven": {
     "period": "本月",
     "reached": "本月已達成 {revenue}",
     "remainingDaily": "剩餘 {days, number} 個營業日，每日需 {amount}",
     "unavailable": "尚無法計算"
+  },
+  "maintenance": {
+    "due": "待保養項目",
+    "dueValue": "{count, number} 項",
+    "period": "{days, number} 日內到期",
+    "task": "{equipment}：{task}",
+    "overdue": "已逾期",
+    "dueAt": "{date} 到期",
+    "servings": "已出餐 {servings, number} / {interval, number} 份"
   }
 }

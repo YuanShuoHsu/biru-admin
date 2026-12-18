@@ -77,6 +77,9 @@
         "label": "新しいパスワード",
         "placeholder": "あなたの新しいパスワードを入力してください"
       },
+      "revokeOtherSessions": "他のデバイスからサインアウト",
+      "revokeSessions": "このユーザーをすべてのデバイスからサインアウト",
+      "revokeSessionsFailed": "パスワードは更新されましたが、デバイスからのサインアウトに失敗しました：{message}",
       "success": "{email} のパスワードを更新しました",
       "title": "パスワード設定"
     },
@@ -132,6 +135,8 @@
     "current": "現在",
     "expired": "期限切れ",
     "expiresAt": "有効期限",
+    "impersonatorName": "なりすまし実行者",
+    "impersonatorEmail": "なりすまし実行者のメールアドレス",
     "ipAddress": {
       "label": "IPアドレス",
       "placeholder": "あなたのIPアドレスを入力してください"

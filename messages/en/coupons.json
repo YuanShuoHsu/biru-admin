@@ -75,7 +75,8 @@
   "isPublic": {
     "exclusiveHint": "A per-user limit is set, so this coupon is members-only and cannot be public",
     "helperText": "Automatically shown at checkout; non-public codes can still be entered",
-    "label": "Public"
+    "label": "Public",
+    "walletOnlyHelperText": "Automatically shown at checkout; a non-public claimable or auto-issued coupon can only be used from My coupons, while a public one can be entered by anyone"
   },
   "issueMinSpend": {
     "label": "Spend threshold",
@@ -85,7 +86,7 @@
   "issueTrigger": {
     "birthday": "Birthday coupon",
     "hint": {
-      "birthday": "Members automatically receive one in their birthday month",
+      "birthday": "Members automatically receive one in their birthday month, usable only in that month",
       "none": "No automatic issuance",
       "signup": "New members automatically receive one",
       "spend": "Automatically issued when a single order reaches the threshold"
@@ -96,6 +97,11 @@
     "spend": "Spend reward"
   },
   "label": "Coupons",
+  "maxDiscountedQuantity": {
+    "hint": "Maximum servings discounted per order, starting from the highest unit price; leave blank for no limit",
+    "label": "Max discounted servings per order",
+    "placeholder": "Please enter the max discounted servings per order"
+  },
   "menuItemIds": {
     "label": "Applicable items",
     "placeholder": "Please select your applicable items"
@@ -108,6 +114,7 @@
     "label": "Minimum order amount",
     "placeholder": "Please enter your minimum order amount"
   },
+  "notOnOrderMenu": "{name} (not on the ordering menu)",
   "organizationScope": {
     "all": "All stores",
     "exclusive": "This store only",
@@ -135,6 +142,11 @@
     "unknownGranter": "Account deleted",
     "unused": "Unused",
     "used": "Used"
+  },
+  "requiredMenuSectionIds": {
+    "hint": "At least one serving not discounted by this coupon must belong to these sections (including subsections)",
+    "label": "Required sections in the same order",
+    "placeholder": "Please select the required sections"
   },
   "scope": {
     "item": "Specific items",

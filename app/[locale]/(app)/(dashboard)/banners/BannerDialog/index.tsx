@@ -37,6 +37,7 @@ import type { Banner, UpdateBannerDto } from "@/types/banners";
 
 import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
+import { uploadImage } from "@/utils/images";
 
 dayjs.extend(utc);
 dayjs.extend(timezonePlugin);
@@ -112,7 +113,9 @@ const BannerDialog = ({ banner, mutate }: BannerDialogProps) => {
           isActive,
           startsAt: startsAt || null,
           url: url || null,
-          ...(image !== banner?.imageUrl && { image }),
+          ...(image !== banner?.imageUrl && {
+            image: await uploadImage("/api/images/banner", image),
+          }),
         } satisfies UpdateBannerDto),
       });
 

@@ -19,7 +19,11 @@ import UploadAvatars from "@/components/UploadAvatars";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 
-import { BASE_UNIT_CODES, UNIT_FACTORS } from "@/constants/inventory";
+import {
+  BASE_UNIT_CODES,
+  SHELF_LIFE_DAYS_MAX,
+  UNIT_FACTORS,
+} from "@/constants/inventory";
 
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 import { useServerSearchOptions } from "@/hooks/useServerSearchOptions";
@@ -51,6 +55,7 @@ import type {
 } from "@/types/inventory";
 
 import { getErrorMessage } from "@/utils/errors";
+import { uploadImage } from "@/utils/images";
 import {
   formatUnitPriceOf,
   maxPackages,
@@ -112,7 +117,7 @@ const IngredientDialog = ({
 
   const imageSrc = useUploadAvatarSrc(
     INGREDIENT_IMAGE_KEY,
-    ingredient?.image || null,
+    ingredient?.imageUrl || null,
   );
 
   const savedPackageBaseQuantity = ingredient?.recipeId
@@ -161,6 +166,8 @@ const IngredientDialog = ({
       inventoryLevel: initialStock,
       inventoryLevelUnitText: ingredient?.inventoryLevelUnitText || "",
       note: ingredient?.note || "",
+      openedShelfLifeDays: String(ingredient?.openedShelfLifeDays ?? ""),
+      shelfLifeDays: String(ingredient?.shelfLifeDays ?? ""),
       transactionNote: "",
       lowStockThreshold: initialLowStockThreshold,
       price: ingredient?.price || "",
@@ -178,8 +185,13 @@ const IngredientDialog = ({
   const eligibleQuantity = useWatch({ control, name: "eligibleQuantity" });
   const inventoryLevel = useWatch({ control, name: "inventoryLevel" });
   const lowStockThreshold = useWatch({ control, name: "lowStockThreshold" });
+  const openedShelfLifeDays = useWatch({
+    control,
+    name: "openedShelfLifeDays",
+  });
   const price = useWatch({ control, name: "price" });
   const recipeId = useWatch({ control, name: "recipeId" });
+  const shelfLifeDays = useWatch({ control, name: "shelfLifeDays" });
   const name = useWatch({ control, name: "name" });
   const unitCode = useWatch({ control, name: "unitCode" });
   const unlimitedStock = useWatch({ control, name: "unlimitedStock" });
@@ -331,11 +343,16 @@ const IngredientDialog = ({
     const body: CreateIngredientDto = {
       name: values.name,
       brand: values.brand || null,
-      image: imageSrc || null,
       ...(!values.recipeId && {
         eligibleQuantity: values.eligibleQuantity,
         eligibleQuantityUnitCode: values.unitCode,
+        openedShelfLifeDays: values.openedShelfLifeDays
+          ? Number(values.openedShelfLifeDays)
+          : null,
         price: values.price,
+        shelfLifeDays: values.shelfLifeDays
+          ? Number(values.shelfLifeDays)
+          : null,
         supplierId: values.supplierId || null,
       }),
       recipeId: values.recipeId || null,
@@ -358,8 +375,17 @@ const IngredientDialog = ({
       url: values.url || null,
     };
 
-    await submit(() =>
-      ingredient
+    await submit(async () => {
+      if (imageSrc !== (ingredient?.imageUrl || null)) {
+        body.image =
+          imageSrc &&
+          (await uploadImage(
+            `/api/organizations/${organizationSlug}/images/ingredient`,
+            imageSrc,
+          ));
+      }
+
+      return ingredient
         ? apiClient.PATCH("/api/ingredients/{ingredientId}", {
             params: { path: { ingredientId: ingredient.id } },
             body,
@@ -367,8 +393,8 @@ const IngredientDialog = ({
         : apiClient.POST("/api/organizations/{organizationSlug}/ingredients", {
             params: { path: { organizationSlug } },
             body,
-          }),
-    );
+          });
+    });
   };
 
   const submit = async (request: () => Promise<unknown>) => {
@@ -403,7 +429,7 @@ const IngredientDialog = ({
         aspectRatio="16/9"
         disabled={!editable}
         fullWidth
-        initialSrc={ingredient?.image || null}
+        initialSrc={ingredient?.imageUrl || null}
         shape="square"
         uploadKey={INGREDIENT_IMAGE_KEY}
       />
@@ -566,6 +592,60 @@ const IngredientDialog = ({
           </TextField>
         </Grid>
       </StyledGrid>
+      {!recipeId && (
+        <StyledGrid container spacing={2}>
+          <Grid size={{ xs: 12, sm: 6 }}>
+            <NumberSpinner
+              clearable
+              disabled={!editable}
+              error={!!errors.shelfLifeDays}
+              fullWidth
+              helperText={
+                errors.shelfLifeDays?.message ||
+                tInventory("ingredients.shelfLifeDays.helperText")
+              }
+              label={`${tInventory("ingredients.shelfLifeDays.label")} ${tCommon("optional")}`}
+              max={SHELF_LIFE_DAYS_MAX}
+              min={1}
+              onValueChange={(value) =>
+                setValue("shelfLifeDays", value != null ? String(value) : "", {
+                  shouldValidate: isSubmitted,
+                })
+              }
+              placeholder={tInventory("ingredients.shelfLifeDays.placeholder")}
+              value={shelfLifeDays ? Number(shelfLifeDays) : null}
+            />
+          </Grid>
+          <Grid size={{ xs: 12, sm: 6 }}>
+            <NumberSpinner
+              clearable
+              disabled={!editable}
+              error={!!errors.openedShelfLifeDays}
+              fullWidth
+              helperText={
+                errors.openedShelfLifeDays?.message ||
+                tInventory("ingredients.openedShelfLifeDays.helperText")
+              }
+              label={`${tInventory("ingredients.openedShelfLifeDays.label")} ${tCommon("optional")}`}
+              max={SHELF_LIFE_DAYS_MAX}
+              min={1}
+              onValueChange={(value) =>
+                setValue(
+                  "openedShelfLifeDays",
+                  value != null ? String(value) : "",
+                  {
+                    shouldValidate: isSubmitted,
+                  },
+                )
+              }
+              placeholder={tInventory(
+                "ingredients.openedShelfLifeDays.placeholder",
+              )}
+              value={openedShelfLifeDays ? Number(openedShelfLifeDays) : null}
+            />
+          </Grid>
+        </StyledGrid>
+      )}
       <FormControl disabled={!editable}>
         <StyledFormControlLabel
           control={

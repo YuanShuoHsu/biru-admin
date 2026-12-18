@@ -4,7 +4,10 @@ import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 
 import ChecklistHistory from ".";
-import { getChecklistRunsUrl } from "./definitions";
+import {
+  getChecklistRunsUrl,
+  toChecklistRunBooleanFilter,
+} from "./definitions";
 
 import { isStoreDate } from "@/app/[locale]/(app)/(dashboard)/reports/definitions";
 
@@ -25,8 +28,10 @@ import { getResolvedAdminOrganization } from "@/utils/session";
 interface ChecklistHistoryPageProps {
   params: Promise<{ locale: Locale }>;
   searchParams: Promise<{
+    completed?: string;
     from?: string;
     organization?: string;
+    outOfRange?: string;
     page?: string;
     pageSize?: string;
     templateId?: string;
@@ -90,7 +95,9 @@ const ChecklistHistoryPage = async ({
   if (templatesError) return <ErrorAlert />;
 
   const filters = {
+    completed: toChecklistRunBooleanFilter(rawSearchParams.completed),
     from: toBusinessDate(rawSearchParams.from),
+    outOfRange: toChecklistRunBooleanFilter(rawSearchParams.outOfRange),
     templateId:
       templates.find(({ id }) => id === rawSearchParams.templateId)?.id ?? "",
     to: toBusinessDate(rawSearchParams.to),

@@ -108,6 +108,7 @@ interface MenuCardProps {
   canWrite?: boolean;
   loading?: boolean;
   menu?: Menu;
+  organizationSlug?: string;
 }
 
 const MenuCard = ({
@@ -115,6 +116,7 @@ const MenuCard = ({
   canWrite = false,
   loading = false,
   menu,
+  organizationSlug = "",
 }: MenuCardProps) => {
   const [loadingPdf, setLoadingPdf] = useState(false);
 
@@ -133,7 +135,13 @@ const MenuCard = ({
     if (!menu) return;
 
     setDialog({
-      content: <UpdateMenuDialog menu={menu} mutate={router.refresh} />,
+      content: (
+        <UpdateMenuDialog
+          menu={menu}
+          mutate={router.refresh}
+          organizationSlug={organizationSlug}
+        />
+      ),
       formId: "update-menu-form",
       open: true,
       title: tMenus("settings.actions.update.title"),

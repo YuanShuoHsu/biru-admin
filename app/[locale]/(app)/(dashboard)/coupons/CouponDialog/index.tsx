@@ -53,6 +53,7 @@ import { getOrganizationLabel } from "@/utils/organizations";
 dayjs.extend(utc);
 dayjs.extend(timezonePlugin);
 
+const MAX_DISCOUNTED_QUANTITY_MAX = 9999;
 const PER_USER_LIMIT_MAX = 9999;
 const POINTS_COST_MAX = 100000;
 const TOTAL_LIMIT_MAX = 1000000;
@@ -70,6 +71,23 @@ const issueTriggerOptions: CouponFormValues["issueTrigger"][] = [
   ...couponIssueTriggerValues,
 ];
 
+const withUnlistedOptions = (
+  options: { id: string; name: string }[],
+  selectedIds: string[],
+  savedIds: string[] | null | undefined,
+  savedNames: string[] | null | undefined,
+  toUnlistedName: (name: string) => string,
+) => [
+  ...options.map(({ id, name }) => ({ id, name })),
+  ...selectedIds
+    .filter((id) => !options.some((option) => option.id === id))
+    .map((id) => {
+      const name = savedNames?.[savedIds?.indexOf(id) ?? -1] ?? id;
+
+      return { id, name: toUnlistedName(name) };
+    }),
+];
+
 interface CouponDialogProps {
   coupon: Coupon | null;
   mutate: () => void;
@@ -84,7 +102,7 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
   const tCommon = useTranslations("common");
   const tCoupons = useTranslations("coupons");
 
-  const couponFormSchema = useCouponFormSchema();
+  const couponFormSchema = useCouponFormSchema(coupon ?? undefined);
   const {
     control,
     formState: { errors, isSubmitted },
@@ -104,6 +122,10 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
         ? String(Number(coupon.issueMinSpend))
         : "",
       issueTrigger: coupon?.issueTrigger || "none",
+      maxDiscountedQuantity:
+        coupon?.maxDiscountedQuantity != null
+          ? String(coupon.maxDiscountedQuantity)
+          : "",
       menuItemIds: coupon?.menuItemIds || [],
       menuSectionIds: coupon?.menuSectionIds || [],
       minSubtotal: coupon?.minSubtotal
@@ -112,6 +134,7 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
       perUserLimit:
         coupon?.perUserLimit != null ? String(coupon.perUserLimit) : "",
       pointsCost: coupon?.pointsCost != null ? String(coupon.pointsCost) : "",
+      requiredMenuSectionIds: coupon?.requiredMenuSectionIds || [],
       scope: coupon?.scope || "order",
       totalLimit: coupon?.totalLimit != null ? String(coupon.totalLimit) : "",
       validFrom: coupon?.validFrom ?? "",
@@ -129,11 +152,13 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
     isPublic,
     issueMinSpend,
     issueTrigger,
+    maxDiscountedQuantity,
     menuItemIds,
     menuSectionIds,
     minSubtotal,
     perUserLimit,
     pointsCost,
+    requiredMenuSectionIds,
     scope,
     totalLimit,
     validFrom,
@@ -149,11 +174,13 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
       "isPublic",
       "issueMinSpend",
       "issueTrigger",
+      "maxDiscountedQuantity",
       "menuItemIds",
       "menuSectionIds",
       "minSubtotal",
       "perUserLimit",
       "pointsCost",
+      "requiredMenuSectionIds",
       "scope",
       "totalLimit",
       "validFrom",
@@ -176,6 +203,7 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
   const {
     data: menu = null,
     error: menuError,
+    isLoading: menuLoading,
     mutate: mutateMenu,
   } = useSWR<OrderMenu | null>(
     itemOrganizationId
@@ -183,8 +211,29 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
       : null,
   );
 
-  const sectionOptions = menu?.sections || [];
-  const itemOptions = sectionOptions.flatMap(({ menuItems }) => menuItems);
+  const toUnlistedName = (name: string) =>
+    menuLoading || menuError ? name : tCoupons("notOnOrderMenu", { name });
+  const sectionOptions = withUnlistedOptions(
+    menu?.sections || [],
+    menuSectionIds,
+    coupon?.menuSectionIds,
+    coupon?.menuSectionNames,
+    toUnlistedName,
+  );
+  const requiredSectionOptions = withUnlistedOptions(
+    menu?.sections || [],
+    requiredMenuSectionIds,
+    null,
+    null,
+    toUnlistedName,
+  );
+  const itemOptions = withUnlistedOptions(
+    (menu?.sections || []).flatMap(({ menuItems }) => menuItems),
+    menuItemIds,
+    coupon?.menuItemIds,
+    coupon?.menuItemNames,
+    toUnlistedName,
+  );
   const currencies = new Set(
     (applicableOrganizationIds.length
       ? organizations.filter(({ id }) => applicableOrganizationIds.includes(id))
@@ -232,8 +281,14 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
         issueTrigger:
           values.issueTrigger === "none" ? null : values.issueTrigger,
         ...(values.scope === "item" && {
+          maxDiscountedQuantity: values.maxDiscountedQuantity
+            ? Number(values.maxDiscountedQuantity)
+            : null,
           menuItemIds: values.menuItemIds,
           menuSectionIds: values.menuSectionIds,
+          requiredMenuSectionIds: values.requiredMenuSectionIds.length
+            ? values.requiredMenuSectionIds
+            : null,
         }),
         minSubtotal: values.minSubtotal ? Number(values.minSubtotal) : null,
         perUserLimit: values.perUserLimit ? Number(values.perUserLimit) : null,
@@ -289,8 +344,15 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
         label={tCoupons("scope.label")}
         onChange={(e) => {
           const value = e.target.value as CouponFormValues["scope"];
-          // 品項券限定單一店家：切換適用範圍時重設適用店家
-          if (value === "item") setValue("applicableOrganizationIds", []);
+          // 品項券限定單一店家
+          if (
+            value === "item" &&
+            !(
+              applicableOrganizationIds.length === 1 &&
+              storeOptions.some(({ id }) => id === applicableOrganizationIds[0])
+            )
+          )
+            setValue("applicableOrganizationIds", []);
           setValue("scope", value, { shouldValidate: isSubmitted });
         }}
         required
@@ -316,6 +378,9 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
               addedAll ? [] : value.map(({ id }) => id).filter(Boolean),
               { shouldValidate: isSubmitted },
             );
+            setValue("menuItemIds", []);
+            setValue("menuSectionIds", []);
+            setValue("requiredMenuSectionIds", []);
           }}
           getOptionDisabled={({ disabled }) => disabled}
           options={organizationOptions}
@@ -348,6 +413,7 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
               // 品項 ID 各店不同：換店家後清空已選品項
               setValue("menuItemIds", []);
               setValue("menuSectionIds", []);
+              setValue("requiredMenuSectionIds", []);
             }}
             getOptionDisabled={({ disabled }) => disabled}
             options={storeOptions}
@@ -373,6 +439,7 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
           {menuError && <ErrorAlert onRetry={() => mutateMenu()} />}
           <Autocomplete
             fullWidth
+            getOptionKey={({ id }) => id}
             getOptionLabel={({ name }) => name}
             isOptionEqualToValue={(option, value) => option.id === value.id}
             multiple
@@ -383,6 +450,7 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
                 { shouldValidate: isSubmitted },
               )
             }
+            loading={menuLoading}
             options={sectionOptions}
             renderInput={(params) => (
               <TextField
@@ -399,6 +467,7 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
           />
           <Autocomplete
             fullWidth
+            getOptionKey={({ id }) => id}
             getOptionLabel={({ name }) => name}
             isOptionEqualToValue={(option, value) => option.id === value.id}
             multiple
@@ -409,6 +478,7 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
                 { shouldValidate: isSubmitted },
               )
             }
+            loading={menuLoading}
             options={itemOptions}
             renderInput={(params) => (
               <TextField
@@ -420,6 +490,58 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
               />
             )}
             value={itemOptions.filter(({ id }) => menuItemIds.includes(id))}
+          />
+          <Autocomplete
+            fullWidth
+            getOptionKey={({ id }) => id}
+            getOptionLabel={({ name }) => name}
+            isOptionEqualToValue={(option, value) => option.id === value.id}
+            multiple
+            onChange={(_, value) =>
+              setValue(
+                "requiredMenuSectionIds",
+                value.map(({ id }) => id),
+                { shouldValidate: isSubmitted },
+              )
+            }
+            loading={menuLoading}
+            options={requiredSectionOptions}
+            renderInput={(params) => (
+              <TextField
+                {...params}
+                helperText={tCoupons("requiredMenuSectionIds.hint")}
+                label={`${tCoupons("requiredMenuSectionIds.label")} ${tCommon("optional")}`}
+                placeholder={tCoupons("requiredMenuSectionIds.placeholder")}
+              />
+            )}
+            value={requiredSectionOptions.filter(({ id }) =>
+              requiredMenuSectionIds.includes(id),
+            )}
+          />
+          <NumberSpinner
+            clearable
+            error={!!errors.maxDiscountedQuantity}
+            fullWidth
+            helperText={
+              errors.maxDiscountedQuantity?.message ||
+              tCoupons("maxDiscountedQuantity.hint")
+            }
+            label={`${tCoupons("maxDiscountedQuantity.label")} ${tCommon("optional")}`}
+            max={MAX_DISCOUNTED_QUANTITY_MAX}
+            min={1}
+            onValueChange={(value) =>
+              setValue(
+                "maxDiscountedQuantity",
+                value != null ? String(value) : "",
+                { shouldValidate: isSubmitted },
+              )
+            }
+            placeholder={tCoupons("maxDiscountedQuantity.placeholder")}
+            value={
+              maxDiscountedQuantity !== ""
+                ? Number(maxDiscountedQuantity)
+                : null
+            }
           />
         </>
       )}
@@ -651,7 +773,7 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
               )
             }
             select
-            value={issueTrigger}
+            value={isPointsRedeem ? "none" : issueTrigger}
           >
             {issueTriggerOptions.map((value) => (
               <MenuItem key={value} value={value}>
@@ -740,7 +862,9 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
             ? tCoupons("pointsCost.exclusiveHint")
             : hasPerUserLimit
               ? tCoupons("isPublic.exclusiveHint")
-              : tCoupons("isPublic.helperText")}
+              : issueTrigger === "none" && !isClaimable
+                ? tCoupons("isPublic.helperText")
+                : tCoupons("isPublic.walletOnlyHelperText")}
         </FormHelperText>
       </FormControl>
     </FormBox>

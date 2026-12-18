@@ -10,7 +10,7 @@ import { NumericFormat } from "react-number-format";
 import { type MenuItemForm, useMenuItemFormSchema } from "../definitions";
 
 import CheckboxesGroup from "@/components/CheckboxesGroup";
-import OrderTicketPrinterField from "@/app/[locale]/(app)/(dashboard)/menus/OrderTicketPrinterField";
+import KitchenStationField from "@/app/[locale]/(app)/(dashboard)/menus/KitchenStationField";
 
 import FormBox from "@/components/FormBox";
 import LocalizedTextFields from "@/components/LocalizedTextFields";
@@ -52,6 +52,8 @@ import type {
 } from "@/types/menus";
 import type { ApiOrderMode } from "@/types/orderMode";
 
+import { getErrorMessage } from "@/utils/errors";
+import { uploadImage } from "@/utils/images";
 import { localize } from "@/utils/locale";
 import { storeDateOf } from "@/utils/menus";
 
@@ -68,6 +70,7 @@ interface UpdateMenuItemDialogProps {
   item: MenuItemType;
   mutate: () => void;
   openingHours?: string | null;
+  organizationSlug: string;
 }
 
 const UpdateMenuItemDialog = ({
@@ -75,6 +78,7 @@ const UpdateMenuItemDialog = ({
   item,
   mutate,
   openingHours,
+  organizationSlug,
 }: UpdateMenuItemDialogProps) => {
   const { closeDialog, setDialog } = useDialogStore((state) => state);
 
@@ -89,7 +93,7 @@ const UpdateMenuItemDialog = ({
   const updateMenuItemFormSchema = useMenuItemFormSchema();
   const {
     control,
-    formState: { errors },
+    formState: { dirtyFields, errors },
     handleSubmit,
     register,
     setValue,
@@ -104,7 +108,7 @@ const UpdateMenuItemDialog = ({
       recommendedServingTemperatureLevel:
         item.recommendedServingTemperatureLevel || null,
       recommendedSweetnessLevel: item.recommendedSweetnessLevel || null,
-      orderTicketPrinterId: item.orderTicketPrinterId,
+      kitchenStationId: item.kitchenStationId,
       offer: {
         price: item.offer?.price || "",
         availability: item.offer?.availability || "InStock",
@@ -169,9 +173,9 @@ const UpdateMenuItemDialog = ({
     control,
     name: "recommendedSweetnessLevel",
   });
-  const orderTicketPrinterId = useWatch({
+  const kitchenStationId = useWatch({
     control,
-    name: "orderTicketPrinterId",
+    name: "kitchenStationId",
   });
   const deliveryLeadTimeMinutes = useWatch({
     control,
@@ -204,7 +208,7 @@ const UpdateMenuItemDialog = ({
     sweetness,
     fixedSweetnessLevel,
     recommendedSweetnessLevel,
-    orderTicketPrinterId,
+    kitchenStationId,
     offer,
   }: MenuItemForm) => {
     if (listingLocked) {
@@ -221,11 +225,13 @@ const UpdateMenuItemDialog = ({
           params: { path: { offerId: item.offer.id } },
           body: {
             availability: offer?.availability,
-            inventoryLevel: {
-              value: offer?.inventoryLevel?.value
-                ? Number(offer.inventoryLevel.value)
-                : null,
-            },
+            ...(dirtyFields.offer?.inventoryLevel?.value && {
+              inventoryLevel: {
+                value: offer?.inventoryLevel?.value
+                  ? Number(offer.inventoryLevel.value)
+                  : null,
+              },
+            }),
           },
         });
 
@@ -248,7 +254,14 @@ const UpdateMenuItemDialog = ({
         body: {
           name,
           description,
-          ...(imageSrc !== (item.imageUrl || null) && { image: imageSrc }),
+          ...(imageSrc !== (item.imageUrl || null) && {
+            image:
+              imageSrc &&
+              (await uploadImage(
+                `/api/organizations/${organizationSlug}/images/menuItem`,
+                imageSrc,
+              )),
+          }),
           availableModes,
           servingTemperatures,
           recommendedServingTemperatureLevel,
@@ -257,7 +270,7 @@ const UpdateMenuItemDialog = ({
             sweetness === "Fixed" ? fixedSweetnessLevel : null,
           recommendedSweetnessLevel:
             sweetness === "Adjustable" ? recommendedSweetnessLevel : null,
-          orderTicketPrinterId,
+          kitchenStationId,
           offer: {
             price: offer?.price,
             availability: offer?.availability,
@@ -265,17 +278,18 @@ const UpdateMenuItemDialog = ({
             deliveryLeadTimeMinutes: offer?.deliveryLeadTimeMinutes
               ? Number(offer.deliveryLeadTimeMinutes)
               : null,
-            inventoryLevel:
-              offer?.inventoryLevel?.value || offer?.inventoryLevel?.unitText
-                ? {
-                    ...(offer.inventoryLevel.value && {
-                      value: Number(offer.inventoryLevel.value),
-                    }),
-                    ...(offer.inventoryLevel.unitText && {
-                      unitText: offer.inventoryLevel.unitText,
-                    }),
-                  }
-                : null,
+            ...(dirtyFields.offer?.inventoryLevel && {
+              inventoryLevel: {
+                ...(dirtyFields.offer.inventoryLevel.value && {
+                  value: offer?.inventoryLevel?.value
+                    ? Number(offer.inventoryLevel.value)
+                    : null,
+                }),
+                ...(dirtyFields.offer.inventoryLevel.unitText && {
+                  unitText: offer?.inventoryLevel?.unitText || null,
+                }),
+              },
+            }),
             dailyLimit: offer?.dailyLimit ? Number(offer.dailyLimit) : null,
             eligibleQuantity: offer?.eligibleQuantity?.maxValue
               ? { maxValue: Number(offer.eligibleQuantity.maxValue) }
@@ -306,10 +320,8 @@ const UpdateMenuItemDialog = ({
 
       closeDialog();
       mutate();
-    } catch {
-      enqueueSnackbar(tMenus("items.actions.updateItem.error"), {
-        variant: "error",
-      });
+    } catch (error) {
+      enqueueSnackbar(getErrorMessage(error), { variant: "error" });
 
       setDialog({ confirmLoading: false });
     }
@@ -541,12 +553,11 @@ const UpdateMenuItemDialog = ({
           ))}
         </TextField>
       )}
-      <OrderTicketPrinterField
+      <KitchenStationField
         disabled={!canWrite}
-        menuId={item.menuId}
-        onChange={(value) => setValue("orderTicketPrinterId", value)}
+        onChange={(value) => setValue("kitchenStationId", value)}
         scope="item"
-        value={orderTicketPrinterId}
+        value={kitchenStationId}
       />
       <Divider flexItem>
         <Chip label={tMenus("items.offers.label")} size="small" />
@@ -740,6 +751,7 @@ const UpdateMenuItemDialog = ({
               setValue(
                 "offer.inventoryLevel.value",
                 value != null ? String(value) : "",
+                { shouldDirty: true },
               )
             }
           />

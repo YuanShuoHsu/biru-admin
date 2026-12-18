@@ -339,8 +339,6 @@ const ModifierGroups = ({
               }),
               { variant: "success" },
             );
-
-            mutate();
           } catch {
             enqueueSnackbar(
               tMenus("modifierGroups.actions.deleteGroup.error", {
@@ -349,6 +347,8 @@ const ModifierGroups = ({
               { variant: "error" },
             );
           }
+
+          mutate();
         },
         open: true,
         title: tMenus("modifierGroups.actions.deleteGroup.title"),

@@ -267,8 +267,6 @@ const MenuItemAddOns = ({
               }),
               { variant: "success" },
             );
-
-            mutate();
           } catch {
             enqueueSnackbar(
               tMenus("items.addOns.actions.deleteAddOn.error", {
@@ -277,6 +275,8 @@ const MenuItemAddOns = ({
               { variant: "error" },
             );
           }
+
+          mutate();
         },
         open: true,
         title: tMenus("items.addOns.actions.deleteAddOn.title"),

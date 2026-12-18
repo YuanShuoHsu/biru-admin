@@ -77,6 +77,9 @@
         "label": "New password",
         "placeholder": "Please enter your new password"
       },
+      "revokeOtherSessions": "Sign out from other devices",
+      "revokeSessions": "Sign this user out of all devices",
+      "revokeSessionsFailed": "Password updated, but signing out of devices failed: {message}",
       "success": "Password updated for {email}",
       "title": "Set password"
     },
@@ -132,6 +135,8 @@
     "current": "Current",
     "expired": "Expired",
     "expiresAt": "Expires",
+    "impersonatorName": "Impersonated by",
+    "impersonatorEmail": "Impersonator email",
     "ipAddress": {
       "label": "IP address",
       "placeholder": "Please enter your IP address"

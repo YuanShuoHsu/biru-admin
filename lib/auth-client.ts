@@ -5,11 +5,18 @@ import {
   organizationClient,
   twoFactorClient,
 } from "better-auth/client/plugins";
+import { passkeyClient } from "@better-auth/passkey/client";
 import { createAuthClient } from "better-auth/react";
 
 import { ac, admin, member, owner } from "./permissions";
 
 import { routing } from "@/i18n/routing";
+
+import { toFetchError } from "@/utils/errors";
+import {
+  assignTwoFactorSettings,
+  isTwoFactorRequired,
+} from "@/utils/storefront";
 
 export const authClient = createAuthClient({
   baseURL: process.env.NEXT_PUBLIC_NEST_URL,
@@ -17,6 +24,14 @@ export const authClient = createAuthClient({
     onRequest: ({ headers }) => {
       if (typeof document !== "undefined" && !headers.has("Accept-Language"))
         headers.set("Accept-Language", document.documentElement.lang);
+    },
+    // 瀏覽器也 import 這個 client，不能帶入 next-intl/server；伺服器端由 utils/session.ts 導向
+    onError: ({ error }) => {
+      if (
+        typeof window !== "undefined" &&
+        isTwoFactorRequired(toFetchError(error))
+      )
+        assignTwoFactorSettings();
     },
   },
   plugins: [
@@ -48,6 +63,12 @@ export const authClient = createAuthClient({
         lastName: {
           type: "string",
           required: false,
+        },
+        nameModerationStatus: {
+          type: ["pending", "passed", "rejected"],
+          required: true,
+          defaultValue: "pending",
+          input: false,
         },
         phoneNumber: {
           type: "string",
@@ -100,14 +121,12 @@ export const authClient = createAuthClient({
 
             closedAt: { type: "date", required: false, input: false },
 
-            pickupLeadMinutes: { type: "number", required: false },
-            pickupMaxAdvanceDays: { type: "number", required: false },
-            pickupCutoffMinutes: { type: "number", required: false },
             dineInTableCount: { type: "number", required: false },
           },
         },
       },
     }),
+    passkeyClient(),
     twoFactorClient(),
   ],
 });

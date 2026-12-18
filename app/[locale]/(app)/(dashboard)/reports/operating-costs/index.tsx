@@ -222,11 +222,11 @@ const OperatingCosts = ({
             enqueueSnackbar(tReports("operatingCosts.actions.delete.success"), {
               variant: "success",
             });
-
-            mutate();
           } catch (error) {
             enqueueSnackbar(getErrorMessage(error), { variant: "error" });
           }
+
+          mutate();
         },
         open: true,
         title: tReports("operatingCosts.actions.delete.title"),

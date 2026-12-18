@@ -37,6 +37,7 @@ import {
   sweetnessLevelValues,
   statutoryLeaveKindValues,
   sweetnessValues,
+  tabletPurposeValues,
   unitCodeValues,
   userCouponSourceValues,
   userRoleValues,
@@ -245,6 +246,12 @@ export const useAuditLogValueLabels = () => {
         printerPurposeValues.map((value) => [
           value,
           tAudit(`printerPurpose.${value}`),
+        ]),
+      ),
+      "tablet.purpose": Object.fromEntries(
+        tabletPurposeValues.map((value) => [
+          value,
+          tAudit(`tabletPurpose.${value}`),
         ]),
       ),
       source: Object.fromEntries(

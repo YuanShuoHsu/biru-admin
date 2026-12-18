@@ -4,6 +4,7 @@
       "menu": "變動成本率依菜單食譜估算",
       "sales": "變動成本率與手續費率依 {since}–{until} 的實際銷售"
     },
+    "fixedCostSince": "{amount}（{effectiveFrom} 起）",
     "fixedCostTotal": "固定成本合計",
     "item": {
       "cost": "標準成本",
@@ -16,6 +17,7 @@
     "menuEstimate": "還沒有可算出成本的銷售，變動成本率先用菜單上有食譜與售價的品項平均估算；開始營業後會改用實際銷售。",
     "month": "月份",
     "noCostRate": "還沒有可算出成本的銷售或菜單食譜，暫時無法計算變動成本率與損益平衡點。",
+    "noFixedCosts": "這個月還沒有任何固定成本或人事成本。請先到「管理固定成本」輸入房租、水電等每月固定成本。",
     "noPaymentFeeRate": "還沒有手續費資料，損益平衡暫未計入金流手續費。",
     "note": "營業額為含稅金額，銷項稅以 5% 內含拆算；有統一發票的固定成本、開立統一發票的供應商食材與金流手續費，以扣除可扣抵進項稅後的未稅金額計算，估計應納營業稅為銷項減進項，實際以進貨發票申報為準。銷貨成本依食譜與目前進價計算，含加購與客製選項。人事有已發布薪資單用實際金額，沒有的員工依班表試算。營所稅依所得稅法第 5 條，把當月淨利乘 12 估算全年稅額再除以 12，實際以年度結算為準。每日需求營業額依營業時間與特殊營業時間算出的營業日數平均。",
     "personnel": {
@@ -52,6 +54,25 @@
     "unknownFeeOrders": "有 {count, number} 筆綠界訂單沒有手續費資料，未計入金流手續費。",
     "unpricedItems": "有 {count, number} 個品項沒有食譜或食譜有未定價的食材，未計入銷貨成本與變動成本率。"
   },
+  "customers": {
+    "name": "姓名",
+    "email": "電子郵件",
+    "spending": "消費金額",
+    "spendingRank": "消費金額名次",
+    "visits": "來店天數",
+    "visitsRank": "來店天數名次",
+    "month": "月份",
+    "period": {
+      "label": "期間",
+      "month": "按月",
+      "all": "歷來"
+    },
+    "scope": {
+      "label": "範圍",
+      "brand": "全品牌",
+      "store": "本門市"
+    }
+  },
   "export": "匯出 CSV",
   "groupBy": {
     "category": "分類",
@@ -77,7 +98,64 @@
     "wasted": "報廢",
     "wastedCost": "報廢成本"
   },
+  "invoices": {
+    "amount": "金額",
+    "anomalies": "{count, plural, =0 {沒有需要處理的訂單} other {# 筆訂單需要處理}}",
+    "anomaly": {
+      "countedAt": "計入營收時間",
+      "error": "錯誤",
+      "invoiceStatus": "發票狀態",
+      "kind": "問題",
+      "orderNumber": "訂單編號",
+      "total": "總計"
+    },
+    "count": "{count, plural, other {# 張}}",
+    "kind": {
+      "notIssued": "未開立發票",
+      "refundInvoiceFailed": "退款發票未處理"
+    },
+    "note": "淨額為開立減去作廢與折讓。開給非營業人的發票以整期合計拆稅，所以淨額的稅額可能與三者稅額相減差 1 元。CSV 列出期內開立的每張發票（含已作廢）與每張折讓。",
+    "period": "發票期別",
+    "summary": {
+      "allowances": "折讓",
+      "issued": "開立",
+      "net": "淨額",
+      "voided": "作廢"
+    },
+    "tax": "稅額"
+  },
   "label": "報表",
+  "menuEngineering": {
+    "category": {
+      "dog": "待檢討",
+      "plowhorse": "主力",
+      "puzzle": "潛力",
+      "star": "明星"
+    },
+    "chart": {
+      "marginThreshold": "每份毛利門檻",
+      "point": "{name}：{quantity, number} 份，每份毛利 {unitGrossProfit}",
+      "popularityThreshold": "銷量門檻"
+    },
+    "item": {
+      "category": "分類",
+      "cost": "標準成本",
+      "grossMarginRate": "毛利率",
+      "grossProfit": "毛利",
+      "name": "品項",
+      "quantity": "淨份數",
+      "revenue": "未稅營收",
+      "unitGrossProfit": "每份貢獻毛利"
+    },
+    "marginThreshold": "每份毛利門檻",
+    "note": "明星：每份毛利與銷量都不低於門檻；主力：銷量高、每份毛利低（考慮調價或降低成本）；潛力：每份毛利高、銷量低（考慮推廣）；待檢討：兩者皆低。每份毛利門檻是可分類品項的毛利合計 ÷ 淨份數合計，也就是依份數加權的平均每份毛利；銷量門檻是可分類品項的平均淨份數 × 70%。營收不含稅，已扣除折扣與退款。成本依食譜以目前的食材進價計算（與損益平衡相同），含加購與客製選項，不是銷售當下的進價。成本未設定或淨份數 ≤ 0 的品項不列入四象限與門檻計算。",
+    "popularityThreshold": "銷量門檻（份）",
+    "unclassified": {
+      "noNetQuantity": "淨份數 ≤ 0，未分類",
+      "unpriced": "成本未設定，未分類"
+    },
+    "unpricedItems": "有 {count, number} 個品項沒有食譜或食譜有未定價的食材，成本未設定，未列入四象限與門檻計算。"
+  },
   "operatingCosts": {
     "actions": {
       "create": {
@@ -148,6 +226,8 @@
   },
   "sales": {
     "discount": "折扣",
+    "dislikes": "倒讚",
+    "likes": "讚",
     "net": "淨額",
     "orders": "訂單數",
     "quantity": "份數",
@@ -159,7 +239,10 @@
   "since": "開始日期",
   "tabs": {
     "breakEven": "損益平衡",
+    "customers": "顧客排行",
     "inventory": "庫存",
+    "invoices": "發票",
+    "menuEngineering": "品項獲利",
     "personnel": "人事成本",
     "sales": "銷售"
   },

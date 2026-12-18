@@ -153,7 +153,9 @@ const PayrollRuleSets = ({ ruleSets }: PayrollRuleSetsProps) => {
 
       enqueueSnackbar(
         checked ? result : `${result} ${tPayrollRuleSets("ingest.unchecked")}`,
-        { variant: checked ? "success" : "warning" },
+        checked
+          ? { variant: "success" }
+          : { persist: true, variant: "warning" },
       );
 
       mutate();
@@ -239,12 +241,51 @@ const PayrollRuleSets = ({ ruleSets }: PayrollRuleSetsProps) => {
     [format, formatMoney, formatMonth, handleConfirm, tPayrollRuleSets],
   );
 
+  const unconfirmedRuleSets = rows
+    .filter(isUnconfirmed)
+    .toSorted((a, b) => a.effectiveFrom.localeCompare(b.effectiveFrom));
+
   return (
     <>
       {rows.some(({ stale }) => stale) && (
-        <Alert severity="warning">
+        <Alert
+          action={
+            <Button
+              color="inherit"
+              loading={ingesting}
+              onClick={handleIngest}
+              size="small"
+            >
+              {tPayrollRuleSets("ingest.label")}
+            </Button>
+          }
+          severity="warning"
+        >
           {tPayrollRuleSets("staleAlert", {
             ingest: tPayrollRuleSets("ingest.label"),
+          })}
+        </Alert>
+      )}
+      {unconfirmedRuleSets.length > 0 && (
+        <Alert
+          action={
+            <Button
+              color="inherit"
+              onClick={() => handleConfirm(unconfirmedRuleSets[0])}
+              size="small"
+            >
+              {tPayrollRuleSets("confirm.title")}
+            </Button>
+          }
+          severity="warning"
+        >
+          {tPayrollRuleSets("unconfirmedAlert", {
+            periods: format.list(
+              unconfirmedRuleSets.map(({ effectiveFrom }) =>
+                formatMonth(effectiveFrom),
+              ),
+              "enumeration",
+            ),
           })}
         </Alert>
       )}

@@ -68,7 +68,6 @@
         "title": "批次刪除品項"
       },
       "createItem": {
-        "error": "新增品項失敗",
         "success": "成功新增品項 {name}",
         "title": "新增品項"
       },
@@ -95,7 +94,6 @@
         "title": "品項排序"
       },
       "updateItem": {
-        "error": "更新品項失敗",
         "success": "成功更新品項 {name}",
         "title": "編輯品項"
       }
@@ -115,7 +113,6 @@
           "title": "批次刪除加購"
         },
         "createAddOn": {
-          "error": "新增{name}失敗",
           "success": "成功新增{name}",
           "title": "新增加購"
         },
@@ -139,7 +136,6 @@
           "title": "加購排序"
         },
         "updateAddOn": {
-          "error": "更新{name}失敗",
           "success": "成功更新{name}",
           "title": "編輯加購"
         }
@@ -174,7 +170,6 @@
     "modifierGroups": {
       "actions": {
         "attach": {
-          "error": "掛載選項群組失敗",
           "success": "成功掛載選項群組 {name}",
           "title": "掛載選項群組"
         },
@@ -317,6 +312,12 @@
       "placeholder": "請輸入您的連結網址"
     }
   },
+  "kitchenStation": {
+    "itemHelperText": "未指定時沿用分類的設定；都未指定時在所有工作站顯示",
+    "label": "工作站",
+    "placeholder": "未指定",
+    "sectionHelperText": "未指定時沿用上層分類的設定；都未指定時在所有工作站顯示"
+  },
   "label": "菜單",
   "modifierGroups": {
     "actions": {
@@ -325,7 +326,7 @@
           "label": "取消批次刪除選項群組"
         },
         "submit": {
-          "confirm": "確定要刪除以下 <bold>{count} 筆選項群組</bold>嗎？群組底下的選項將一併刪除。",
+          "confirm": "確定要刪除以下 <bold>{count} 筆選項群組</bold>嗎？群組底下的選項將一併刪除，已掛載這些群組的品項也將不再提供這些選項。",
           "error": "批次刪除選項群組失敗",
           "label": "刪除所選選項群組（{count}）",
           "success": "已刪除 {count} 筆選項群組"
@@ -333,12 +334,11 @@
         "title": "批次刪除選項群組"
       },
       "createGroup": {
-        "error": "新增選項群組失敗",
         "success": "成功新增選項群組 {name}",
         "title": "新增選項群組"
       },
       "deleteGroup": {
-        "confirm": "確定要刪除 <bold>{name}</bold> 嗎？群組底下的選項將一併刪除。",
+        "confirm": "確定要刪除 <bold>{name}</bold> 嗎？群組底下的選項將一併刪除，已掛載此群組的品項也將不再提供這些選項。",
         "error": "刪除選項群組 {name} 失敗",
         "success": "成功刪除選項群組 {name}",
         "title": "刪除選項群組"
@@ -357,7 +357,6 @@
         "title": "選項群組排序"
       },
       "updateGroup": {
-        "error": "更新選項群組失敗",
         "success": "成功更新選項群組 {name}",
         "title": "編輯選項群組"
       },
@@ -395,7 +394,6 @@
         "title": "批次刪除選項"
       },
       "createModifier": {
-        "error": "新增選項失敗",
         "success": "成功新增選項 {name}",
         "title": "新增選項"
       },
@@ -419,7 +417,6 @@
         "title": "選項排序"
       },
       "updateModifier": {
-        "error": "更新選項失敗",
         "success": "成功更新選項 {name}",
         "title": "編輯選項"
       }
@@ -427,6 +424,11 @@
     "displayName": {
       "label": "選項名稱",
       "placeholder": "請輸入您的選項名稱"
+    },
+    "eligibleQuantity": {
+      "maxValue": {
+        "helperText": "以選了此選項的品項與加購份數合計；登入會員以當日累計計算，未登入的客人以每筆訂單計算"
+      }
     },
     "priceAdjustment": {
       "label": "加價金額",
@@ -436,12 +438,6 @@
   "name": {
     "label": "菜單名稱",
     "placeholder": "請輸入您的菜單名稱"
-  },
-  "orderTicketPrinter": {
-    "itemHelperText": "未指定時沿用分類的設定",
-    "label": "工作單印表機",
-    "placeholder": "未指定",
-    "sectionHelperText": "未指定時印到預設印表機「{name}」"
   },
   "printMenu": {
     "download": "下載 PDF",
@@ -471,7 +467,6 @@
         "title": "批次刪除分類"
       },
       "createSection": {
-        "error": "新增分類失敗",
         "success": "成功新增分類 {name}",
         "title": "新增分類"
       },
@@ -516,7 +511,6 @@
   "settings": {
     "actions": {
       "save": {
-        "error": "儲存 {name} 菜單設定失敗",
         "label": "儲存設定",
         "success": "成功儲存 {name} 菜單設定"
       },

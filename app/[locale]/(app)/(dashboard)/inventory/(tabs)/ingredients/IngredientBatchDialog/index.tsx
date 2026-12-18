@@ -1,10 +1,14 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import dayjs from "dayjs";
+import timezonePlugin from "dayjs/plugin/timezone";
+import utc from "dayjs/plugin/utc";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
-import { type BaseSyntheticEvent } from "react";
+import { type BaseSyntheticEvent, useRef } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { NumericFormat } from "react-number-format";
+import useSWR, { useSWRConfig } from "swr";
 
 import {
   type IngredientBatchForm,
@@ -13,19 +17,25 @@ import {
 
 import FormBox from "@/components/FormBox";
 
+import { PLATFORM_TIMEZONE } from "@/constants/timezone";
+
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import { apiClient } from "@/lib/api-client";
 
-import { TextField } from "@mui/material";
+import { Alert, TextField } from "@mui/material";
+import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
-import type { Ingredient } from "@/types/inventory";
+import type { BatchSuggestion, Ingredient } from "@/types/inventory";
 
 import { getErrorMessage } from "@/utils/errors";
 import type { FetchError } from "@/utils/fetcher";
 import { localize } from "@/utils/locale";
+
+dayjs.extend(utc);
+dayjs.extend(timezonePlugin);
 
 type ShortfallError = FetchError & {
   info?: { ingredients?: Pick<Ingredient, "id" | "name">[] };
@@ -44,6 +54,7 @@ const IngredientBatchDialog = ({
 }: IngredientBatchDialogProps) => {
   const { closeDialog, setDialog } = useDialogStore((state) => state);
 
+  const format = useFormatter();
   const locale = useLocale();
 
   const tCommon = useTranslations("common");
@@ -53,16 +64,97 @@ const IngredientBatchDialog = ({
   const {
     control,
     formState: { errors, isSubmitted },
+    getValues,
     handleSubmit,
     register,
     setError,
     setValue,
   } = useForm<IngredientBatchForm>({
-    defaultValues: { note: "", quantity: "" },
+    defaultValues: { expiresOn: "", note: "", quantity: "" },
     resolver: zodResolver(ingredientBatchFormSchema),
   });
 
+  const expiresOn = useWatch({ control, name: "expiresOn" });
   const quantity = useWatch({ control, name: "quantity" });
+
+  const { mutate: mutateCache } = useSWRConfig();
+  const suggestionsUrl = `/api/organizations/${organizationSlug}/inventory/batch-suggestions`;
+  const findSuggestion = (suggestions?: BatchSuggestion[]) =>
+    suggestions?.find(({ ingredientId }) => ingredientId === ingredient.id);
+
+  const prefilledRef = useRef(false);
+  const { data: suggestions } = useSWR<BatchSuggestion[]>(suggestionsUrl, {
+    // 快取裡的建議可能是上一批做完前的，只用這次重新抓到的結果預帶，避免重複製作
+    onSuccess: (fresh) => {
+      const found = findSuggestion(fresh);
+      if (prefilledRef.current || !found?.suggestedBatches) return;
+      if (!found.yieldQuantity) return;
+
+      prefilledRef.current = true;
+      if (!getValues("quantity"))
+        setValue(
+          "quantity",
+          String(
+            Math.round(found.suggestedBatches * found.yieldQuantity * 1000) /
+              1000,
+          ),
+        );
+    },
+  });
+  const suggestion = findSuggestion(suggestions);
+
+  const formatQuantity = (value: number | string) =>
+    `${format.number(Number(value), { maximumFractionDigits: 3 })} ${tInventory(`units.${ingredient.unitCode}`)}`;
+
+  const renderSuggestion = () => {
+    if (!suggestion) return null;
+
+    const { reason, sampleDays, suggestedBatches } = suggestion;
+    const basis =
+      !reason &&
+      suggestion.typicalUsage !== null &&
+      suggestion.yieldQuantity !== null
+        ? tInventory("ingredients.actions.makeBatch.suggestion.basis", {
+            stock: formatQuantity(suggestion.inventoryLevel),
+            typical: formatQuantity(suggestion.typicalUsage),
+            used: formatQuantity(suggestion.usedToday),
+            yield: formatQuantity(suggestion.yieldQuantity),
+          })
+        : null;
+    const capped =
+      !reason &&
+      suggestion.dailyLimitCap !== null &&
+      suggestion.typicalUsage !== null &&
+      suggestion.dailyLimitCap < suggestion.typicalUsage - suggestion.usedToday
+        ? tInventory("ingredients.actions.makeBatch.suggestion.dailyLimitCap", {
+            cap: formatQuantity(suggestion.dailyLimitCap),
+          })
+        : null;
+    const expired =
+      !reason && suggestion.expiredQuantity > 0
+        ? tInventory("ingredients.actions.makeBatch.suggestion.expired", {
+            expired: formatQuantity(suggestion.expiredQuantity),
+          })
+        : null;
+
+    return (
+      <Alert severity="info">
+        {reason
+          ? tInventory(`ingredients.actions.makeBatch.suggestion.${reason}`, {
+              days: sampleDays,
+            })
+          : tInventory("ingredients.actions.makeBatch.suggestion.batches", {
+              count: suggestedBatches ?? 0,
+            })}
+        {basis && <br />}
+        {basis}
+        {capped && <br />}
+        {capped}
+        {expired && <br />}
+        {expired}
+      </Alert>
+    );
+  };
 
   const onSubmitHandler = async (values: IngredientBatchForm) => {
     try {
@@ -74,7 +166,11 @@ const IngredientBatchDialog = ({
           params: {
             path: { ingredientId: ingredient.id, organizationSlug },
           },
-          body: { note: values.note || null, quantity: values.quantity },
+          body: {
+            ...(values.expiresOn && { expiresOn: values.expiresOn }),
+            note: values.note || null,
+            quantity: values.quantity,
+          },
         },
       );
 
@@ -88,6 +184,7 @@ const IngredientBatchDialog = ({
       closeDialog();
 
       mutate();
+      void mutateCache(suggestionsUrl);
     } catch (error) {
       const shortfalls = (error as ShortfallError).info?.ingredients;
 
@@ -110,6 +207,7 @@ const IngredientBatchDialog = ({
 
   return (
     <FormBox id="ingredient-batch-form" onSubmit={onSubmit}>
+      {renderSuggestion()}
       <NumericFormat
         allowNegative={false}
         customInput={TextField}
@@ -134,6 +232,32 @@ const IngredientBatchDialog = ({
         thousandSeparator=","
         value={quantity}
         valueIsNumericString
+      />
+      <DatePicker
+        label={`${tInventory("ingredients.actions.makeBatch.expiresOn.label")} ${tCommon("optional")}`}
+        onChange={(value) =>
+          setValue(
+            "expiresOn",
+            !value
+              ? ""
+              : value.isValid()
+                ? value.format("YYYY-MM-DD")
+                : "Invalid Date",
+            { shouldValidate: isSubmitted },
+          )
+        }
+        slotProps={{
+          field: { clearable: true },
+          textField: {
+            error: !!errors.expiresOn,
+            fullWidth: true,
+            helperText:
+              errors.expiresOn?.message ||
+              tInventory("ingredients.actions.makeBatch.expiresOn.helperText"),
+          },
+        }}
+        timezone={PLATFORM_TIMEZONE}
+        value={expiresOn ? dayjs.tz(expiresOn, PLATFORM_TIMEZONE) : null}
       />
       <TextField
         error={!!errors.note}

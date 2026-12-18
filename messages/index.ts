@@ -5,6 +5,7 @@ import audit from "./en/audit.json";
 import auth from "./en/auth.json";
 import banners from "./en/banners.json";
 import cashDevices from "./en/cashDevices.json";
+import catalog from "./en/catalog.json";
 import checklists from "./en/checklists.json";
 import common from "./en/common.json";
 import company from "./en/company.json";
@@ -13,6 +14,7 @@ import dashboard from "./en/dashboard.json";
 import dataGrid from "./en/dataGrid.json";
 import deletedRecords from "./en/deletedRecords.json";
 import dialog from "./en/dialog.json";
+import equipment from "./en/equipment.json";
 import inventory from "./en/inventory.json";
 import maintenance from "./en/maintenance.json";
 import menus from "./en/menus.json";
@@ -38,6 +40,7 @@ const messages = {
   auth,
   banners,
   cashDevices,
+  catalog,
   checklists,
   common,
   company,
@@ -46,6 +49,7 @@ const messages = {
   dataGrid,
   deletedRecords,
   dialog,
+  equipment,
   inventory,
   maintenance,
   menus,

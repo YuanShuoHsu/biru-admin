@@ -291,14 +291,21 @@ const StorePhotos = ({
   );
 
   const handleDeleteStorePhoto = useCallback(
-    ({ id }: StorePhoto) => {
+    ({ alt, id, imageUrl }: StorePhoto) => {
       setDialog({
         content: (
-          <DialogContentText>
-            {tStorePhotos.rich("actions.deleteStorePhoto.confirm", {
-              bold: (chunks) => <strong>{chunks}</strong>,
-            })}
-          </DialogContentText>
+          <ConfirmStack>
+            <DialogContentText>
+              {tStorePhotos.rich("actions.deleteStorePhoto.confirm", {
+                bold: (chunks) => <strong>{chunks}</strong>,
+              })}
+            </DialogContentText>
+            <StyledAvatar
+              alt={localize(alt, locale)}
+              src={imageUrl ?? undefined}
+              variant="rounded"
+            />
+          </ConfirmStack>
         ),
         onConfirm: async () => {
           try {
@@ -307,17 +314,17 @@ const StorePhotos = ({
             enqueueSnackbar(tStorePhotos("actions.deleteStorePhoto.success"), {
               variant: "success",
             });
-
-            mutate();
           } catch (error) {
             enqueueSnackbar(getErrorMessage(error), { variant: "error" });
           }
+
+          mutate();
         },
         open: true,
         title: tStorePhotos("actions.deleteStorePhoto.title"),
       });
     },
-    [mutate, setDialog, tStorePhotos],
+    [locale, mutate, setDialog, tStorePhotos],
   );
 
   const handleEnterBatchDeleteMode = useCallback(() => {

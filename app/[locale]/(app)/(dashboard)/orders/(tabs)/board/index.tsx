@@ -15,10 +15,7 @@ import {
   canResetInvoicePrint,
   canResolveInvoicePrint,
   canVoidInvoice,
-  canReprintOrderTicket,
-  findUnresolvedOrderTicket,
   useOrderActions,
-  useOrderTicketPrinterStatuses,
   usePrintInvoiceBlocker,
 } from "@/hooks/useOrderActions";
 import { useOrderModeLabel } from "@/hooks/useOrderModeLabel";
@@ -37,7 +34,6 @@ import {
 } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
-import OrderTicketJobChips from "@/components/OrderTicketJobChips";
 import PrintJobChip from "@/components/PrintJobChip";
 import SelectAllTransferList, {
   type SelectAllTransferListAction,
@@ -124,19 +120,15 @@ const OrdersBoard = ({
     handleCancelInvoicePrint,
     handleConfirmIssueInvoice,
     handleConfirmPrintInvoice,
-    handleConfirmReprintOrderTicket,
     handleConfirmResetInvoicePrint,
     handleConfirmStatusAction,
     handleConfirmVoidInvoice,
     handleRefund,
     handleResolveInvoicePrint,
-    handleResolveOrderTicket,
     handleUpdateCustomer,
     handleViewOrder,
     pendingInvoicePrintOrderIds,
   } = useOrderActions(organizationSlug, mutate);
-
-  const orderTicketPrinters = useOrderTicketPrinterStatuses(organizationSlug);
 
   const { blockedBy: printInvoiceBlockedBy, tooltip: printInvoiceTooltip } =
     usePrintInvoiceBlocker(organizationSlug);
@@ -168,15 +160,6 @@ const OrdersBoard = ({
             {
               label: tOrders("actions.updateCustomer.title"),
               onClick: () => handleUpdateCustomer(order),
-            },
-            findUnresolvedOrderTicket(order) && {
-              color: "error" as const,
-              label: tOrders("actions.resolveOrderTicket.title"),
-              onClick: () => handleResolveOrderTicket(order),
-            },
-            canReprintOrderTicket(order, orderTicketPrinters) && {
-              label: tOrders("actions.reprintOrderTicket.title"),
-              onClick: () => handleConfirmReprintOrderTicket(order),
             },
             canIssueInvoice(order) && {
               label: tOrders("actions.issueInvoice.title"),
@@ -238,7 +221,6 @@ const OrdersBoard = ({
                 {order.invoice?.printJob && (
                   <PrintJobChip printJob={order.invoice.printJob} />
                 )}
-                <OrderTicketJobChips jobs={order.orderTicketJobs} />
               </StyledStack>
             ),
             secondary: (
@@ -296,16 +278,13 @@ const OrdersBoard = ({
       handleCancelInvoicePrint,
       handleConfirmIssueInvoice,
       handleConfirmPrintInvoice,
-      handleConfirmReprintOrderTicket,
       handleConfirmResetInvoicePrint,
       handleConfirmStatusAction,
       handleConfirmVoidInvoice,
       handleRefund,
       handleResolveInvoicePrint,
-      handleResolveOrderTicket,
       handleUpdateCustomer,
       handleViewOrder,
-      orderTicketPrinters,
       pendingInvoicePrintOrderIds,
       printInvoiceBlockedBy,
       printInvoiceTooltip,

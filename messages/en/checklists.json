@@ -1,9 +1,18 @@
 {
   "history": {
+    "all": "All",
     "allTemplates": "All",
     "businessDate": "Business date",
+    "completion": {
+      "completed": "Completed",
+      "incomplete": "Not completed"
+    },
     "from": "Start date",
     "label": "History",
+    "outOfRange": {
+      "with": "With items out of range",
+      "without": "No items out of range"
+    },
     "status": "Completion",
     "template": "Checklist",
     "to": "End date",
@@ -16,7 +25,8 @@
     "completed": "Completed {time}",
     "outOfRange": "Out of range",
     "progress": "{filled}/{total} filled",
-    "range": "Acceptable range {bounds, select, min {at least {min} {unit}} max {at most {max} {unit}} other {{min}–{max} {unit}}}"
+    "range": "Acceptable range {bounds, select, min {at least {min} {unit}} max {at most {max} {unit}} other {{min}–{max} {unit}}}",
+    "unchecked": "Check removed"
   },
   "templates": {
     "actions": {
@@ -26,7 +36,7 @@
       },
       "label": "Actions",
       "remove": {
-        "confirm": "Delete <bold>{name}</bold>? Completed checklist records are kept.",
+        "confirm": "Delete <bold>{name}</bold>? Checklist records that have been filled in are kept.",
         "success": "Checklist deleted",
         "title": "Delete checklist"
       },

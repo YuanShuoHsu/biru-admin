@@ -10,6 +10,7 @@
   "withholdingRateBp": "薪資扣繳率",
   "checkedAt": "最後檢查時間",
   "staleAlert": "計薪規則本月尚未與政府資料核對，本月的計薪草稿會被擋下，請按「{ingest}」。",
+  "unconfirmedAlert": "{periods} 的每小時最低工資尚未確認，請依勞動部公告填入。",
   "status": {
     "label": "狀態",
     "confirmed": "已確認",

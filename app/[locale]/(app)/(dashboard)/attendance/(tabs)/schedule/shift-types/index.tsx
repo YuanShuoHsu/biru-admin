@@ -198,13 +198,13 @@ const ShiftTypes = ({
               tAttendance("shiftTypes.actions.delete.success", { name }),
               { variant: "success" },
             );
-
-            mutate();
           } catch (error) {
             enqueueSnackbar(getErrorMessage(error), {
               variant: "error",
             });
           }
+
+          mutate();
         },
         open: true,
         title: tAttendance("shiftTypes.actions.delete.title"),

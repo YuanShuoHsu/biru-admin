@@ -53,6 +53,7 @@ export const useNavChildren = (): Record<string, NavItem[]> => {
                 },
           ),
     "/auth": session ? accountChildren : authChildren,
+    "/catalog": [navItem("/catalog/sections")],
     "/checklists": [
       navItem("/checklists/today"),
       navItem("/checklists/history"),
@@ -65,8 +66,14 @@ export const useNavChildren = (): Record<string, NavItem[]> => {
       ...(hasRolePermission(memberRole, { inventory: ["read"] })
         ? [navItem("/inventory/ingredients"), navItem("/inventory/recipes")]
         : []),
+      ...(hasRolePermission(memberRole, { inventoryTransaction: ["read"] })
+        ? [navItem("/inventory/receipts")]
+        : []),
       ...(hasRolePermission(memberRole, { purchasing: ["read"] })
-        ? [navItem("/inventory/suppliers")]
+        ? [
+            navItem("/inventory/purchase-orders"),
+            navItem("/inventory/suppliers"),
+          ]
         : []),
     ],
     "/menus": [navItem("/menus/sections"), navItem("/menus/modifier-groups")],

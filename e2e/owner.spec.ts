@@ -7,7 +7,9 @@ test.use({ storageState: storageStateOf("OWNER") });
 
 test("shows the dashboard", async ({ page }) => {
   await page.goto("/en/dashboard");
-  await page.waitForURL(/organization=e2e-store/);
+  // 預設門市的 redirect 發生在串流中（HTTP 200 + meta refresh 與 client 端 replace），
+  // 兩者競速時 waitForURL 會因被中斷的導覽拋 ERR_ABORTED，改用會重試的 toHaveURL
+  await expect(page).toHaveURL(/organization=e2e-store/);
 
   await expect(page.getByRole("combobox", { name: "Organization" })).toHaveText(
     "E2E Store",

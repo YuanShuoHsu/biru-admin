@@ -64,6 +64,7 @@ const CopyWeekDialog = ({
   const format = useFormatter();
 
   const tAttendance = useTranslations("attendance");
+  const tCommon = useTranslations("common");
 
   const { control, handleSubmit, register } = useForm<CopyWeekForm>({
     defaultValues: { weeks: 1 },
@@ -171,7 +172,7 @@ const CopyWeekDialog = ({
               }) => (
                 <ListItem disableGutters key={`${sourceShiftId}-${startsAt}`}>
                   <ListItemText
-                    primary={`${employeeLabel(employeeId, employeeName)} · ${format.dateTime(
+                    primary={`${employeeLabel(employeeId, employeeName)}${tCommon("middleDot")}${format.dateTime(
                       new Date(startsAt),
                       "shift",
                       { timeZone: STORE_TIMEZONE },

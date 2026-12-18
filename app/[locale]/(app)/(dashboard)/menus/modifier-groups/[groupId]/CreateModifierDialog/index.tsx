@@ -29,6 +29,8 @@ import { useDialogStore } from "@/providers/dialog-store-provider";
 import { itemAvailabilityValues, orderModeValues } from "@/types/api";
 import type { ApiOrderMode } from "@/types/orderMode";
 
+import { getErrorMessage } from "@/utils/errors";
+import { uploadImage } from "@/utils/images";
 import { localize } from "@/utils/locale";
 
 const CREATE_MODIFIER_IMAGE_KEY = "create-modifier-image";
@@ -36,11 +38,13 @@ const CREATE_MODIFIER_IMAGE_KEY = "create-modifier-image";
 interface CreateModifierDialogProps {
   modifierGroupId: string;
   mutate: () => void;
+  organizationSlug: string;
 }
 
 const CreateModifierDialog = ({
   modifierGroupId,
   mutate,
+  organizationSlug,
 }: CreateModifierDialogProps) => {
   const { closeDialog, setDialog } = useDialogStore((state) => state);
 
@@ -63,6 +67,9 @@ const CreateModifierDialog = ({
       displayName: {},
       priceAdjustment: "",
       availability: "InStock",
+      inventoryLevel: { value: "" },
+      dailyLimit: "",
+      eligibleQuantity: { maxValue: "" },
       availableModes: [...orderModeValues],
     },
     resolver: zodResolver(createModifierFormSchema),
@@ -71,11 +78,20 @@ const CreateModifierDialog = ({
   const displayNameValue = useWatch({ control, name: "displayName" });
   const priceAdjustment = useWatch({ control, name: "priceAdjustment" });
   const availableModes = useWatch({ control, name: "availableModes" });
+  const inventoryLevel = useWatch({ control, name: "inventoryLevel.value" });
+  const dailyLimit = useWatch({ control, name: "dailyLimit" });
+  const eligibleQuantityMaxValue = useWatch({
+    control,
+    name: "eligibleQuantity.maxValue",
+  });
 
   const onSubmitHandler = async ({
     displayName,
     priceAdjustment,
     availability,
+    inventoryLevel,
+    dailyLimit,
+    eligibleQuantity,
     availableModes,
   }: CreateModifierForm) => {
     try {
@@ -85,9 +101,21 @@ const CreateModifierDialog = ({
         params: { path: { groupId: modifierGroupId } },
         body: {
           displayName,
-          ...(imageSrc && { image: imageSrc }),
+          ...(imageSrc && {
+            image: await uploadImage(
+              `/api/organizations/${organizationSlug}/images/modifier`,
+              imageSrc,
+            ),
+          }),
           ...(priceAdjustment?.trim() && { priceAdjustment }),
           ...(availability && { availability }),
+          inventoryLevel: inventoryLevel?.value
+            ? { value: Number(inventoryLevel.value) }
+            : null,
+          dailyLimit: dailyLimit ? Number(dailyLimit) : null,
+          eligibleQuantity: eligibleQuantity?.maxValue
+            ? { maxValue: Number(eligibleQuantity.maxValue) }
+            : null,
           availableModes,
         },
       });
@@ -102,10 +130,8 @@ const CreateModifierDialog = ({
       closeDialog();
 
       mutate();
-    } catch {
-      enqueueSnackbar(tMenus("modifiers.actions.createModifier.error"), {
-        variant: "error",
-      });
+    } catch (error) {
+      enqueueSnackbar(getErrorMessage(error), { variant: "error" });
 
       setDialog({ confirmLoading: false });
     }
@@ -168,6 +194,64 @@ const CreateModifierDialog = ({
           </MenuItem>
         ))}
       </TextField>
+      <NumberSpinner
+        clearable
+        error={!!errors.inventoryLevel?.value}
+        fullWidth
+        helperText={errors.inventoryLevel?.value?.message}
+        label={`${tMenus(dailyLimit ? "items.offers.inventoryLevel.value.dailyLimitLabel" : "items.offers.inventoryLevel.value.label")} ${tCommon("optional")}`}
+        min={0}
+        placeholder={tMenus("items.offers.inventoryLevel.value.placeholder")}
+        value={inventoryLevel !== "" ? Number(inventoryLevel) : null}
+        onValueChange={(value) =>
+          setValue("inventoryLevel.value", value != null ? String(value) : "")
+        }
+      />
+      <NumberSpinner
+        clearable
+        error={!!errors.dailyLimit}
+        format={{ maximumFractionDigits: 0 }}
+        fullWidth
+        helperText={
+          errors.dailyLimit?.message ||
+          tMenus("items.offers.dailyLimit.helperText")
+        }
+        label={`${tMenus("items.offers.dailyLimit.label")} ${tCommon("optional")}`}
+        max={9999}
+        min={1}
+        placeholder={tMenus("items.offers.dailyLimit.placeholder")}
+        smallStep={1}
+        value={dailyLimit ? Number(dailyLimit) : null}
+        onValueChange={(value) =>
+          setValue("dailyLimit", value != null ? String(value) : "")
+        }
+      />
+      <NumberSpinner
+        clearable
+        error={!!errors.eligibleQuantity?.maxValue}
+        format={{ maximumFractionDigits: 0 }}
+        fullWidth
+        helperText={
+          errors.eligibleQuantity?.maxValue?.message ||
+          tMenus("modifiers.eligibleQuantity.maxValue.helperText")
+        }
+        label={`${tMenus("items.offers.eligibleQuantity.maxValue.label")} ${tCommon("optional")}`}
+        max={9999}
+        min={1}
+        placeholder={tMenus(
+          "items.offers.eligibleQuantity.maxValue.placeholder",
+        )}
+        smallStep={1}
+        value={
+          eligibleQuantityMaxValue ? Number(eligibleQuantityMaxValue) : null
+        }
+        onValueChange={(value) =>
+          setValue(
+            "eligibleQuantity.maxValue",
+            value != null ? String(value) : "",
+          )
+        }
+      />
       <CheckboxesGroup
         error={!!errors.availableModes}
         fullWidth

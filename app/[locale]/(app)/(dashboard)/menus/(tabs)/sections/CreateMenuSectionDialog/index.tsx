@@ -10,7 +10,7 @@ import {
   useCreateMenuSectionFormSchema,
 } from "./definitions";
 
-import OrderTicketPrinterField from "@/app/[locale]/(app)/(dashboard)/menus/OrderTicketPrinterField";
+import KitchenStationField from "@/app/[locale]/(app)/(dashboard)/menus/KitchenStationField";
 
 import FormBox from "@/components/FormBox";
 import LocalizedTextFields from "@/components/LocalizedTextFields";
@@ -24,6 +24,8 @@ import { apiClient } from "@/lib/api-client";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
+import { getErrorMessage } from "@/utils/errors";
+import { uploadImage } from "@/utils/images";
 import { localize } from "@/utils/locale";
 
 const CREATE_MENU_SECTION_IMAGE_KEY = "create-menu-section-image";
@@ -31,11 +33,13 @@ const CREATE_MENU_SECTION_IMAGE_KEY = "create-menu-section-image";
 interface CreateMenuSectionDialogProps {
   menuId: string;
   mutate: () => void;
+  organizationSlug: string;
 }
 
 const CreateMenuSectionDialog = ({
   menuId,
   mutate,
+  organizationSlug,
 }: CreateMenuSectionDialogProps) => {
   const { closeDialog, setDialog } = useDialogStore((state) => state);
 
@@ -52,21 +56,21 @@ const CreateMenuSectionDialog = ({
     handleSubmit,
     setValue,
   } = useForm<CreateMenuSectionForm>({
-    defaultValues: { name: {}, description: {}, orderTicketPrinterId: null },
+    defaultValues: { name: {}, description: {}, kitchenStationId: null },
     resolver: zodResolver(createMenuSectionFormSchema),
   });
 
   const nameValue = useWatch({ control, name: "name" });
   const descriptionValue = useWatch({ control, name: "description" });
-  const orderTicketPrinterId = useWatch({
+  const kitchenStationId = useWatch({
     control,
-    name: "orderTicketPrinterId",
+    name: "kitchenStationId",
   });
 
   const onSubmitHandler = async ({
     name,
     description,
-    orderTicketPrinterId,
+    kitchenStationId,
   }: CreateMenuSectionForm) => {
     try {
       setDialog({ confirmLoading: true });
@@ -76,8 +80,13 @@ const CreateMenuSectionDialog = ({
         body: {
           name,
           description,
-          ...(imageSrc && { image: imageSrc }),
-          orderTicketPrinterId,
+          ...(imageSrc && {
+            image: await uploadImage(
+              `/api/organizations/${organizationSlug}/images/menuSection`,
+              imageSrc,
+            ),
+          }),
+          kitchenStationId,
         },
       });
 
@@ -91,10 +100,8 @@ const CreateMenuSectionDialog = ({
       closeDialog();
 
       mutate();
-    } catch {
-      enqueueSnackbar(tMenus("sections.actions.createSection.error"), {
-        variant: "error",
-      });
+    } catch (error) {
+      enqueueSnackbar(getErrorMessage(error), { variant: "error" });
 
       setDialog({ confirmLoading: false });
     }
@@ -142,11 +149,10 @@ const CreateMenuSectionDialog = ({
           },
         ]}
       />
-      <OrderTicketPrinterField
-        menuId={menuId}
-        onChange={(value) => setValue("orderTicketPrinterId", value)}
+      <KitchenStationField
+        onChange={(value) => setValue("kitchenStationId", value)}
         scope="section"
-        value={orderTicketPrinterId}
+        value={kitchenStationId}
       />
     </FormBox>
   );

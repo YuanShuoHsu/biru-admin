@@ -24,6 +24,10 @@
   },
   "add": {
     "label": "新增候位",
+    "lang": {
+      "helperText": "候位通知信的語言；email 是已驗證會員時，改用會員帳號的語言",
+      "label": "通知語言"
+    },
     "partySize": {
       "label": "用餐人數",
       "placeholder": "請選擇您的用餐人數",
@@ -40,11 +44,13 @@
   },
   "count": "{count} 組",
   "disabled": "本店尚未開啟現場候位，請至組織設定的「現場候位」分頁開啟。",
+  "disabledWithTickets": "現場候位已關閉，不再接受取號；以下號碼牌仍可照常處理。如需恢復取號，請至組織設定的「現場候位」分頁開啟。",
   "edit": {
     "action": "編輯",
     "label": "編輯候位",
     "renumbered": "人數已換組，{from} 改為 {to} 並排到該組最後",
-    "success": "已更新 {ticketNumber}"
+    "success": "已更新 {ticketNumber}",
+    "unavailable": "{ticketNumber} 已無法編輯"
   },
   "empty": "目前沒有候位",
   "group": "{prefix} 組",
@@ -52,7 +58,7 @@
   "list": {
     "actions": "操作",
     "calledAt": "叫號時間",
-    "confirmedAt": "確認前往時間",
+    "confirmedAt": "確認時間",
     "createdAt": "取號時間",
     "email": "電子郵件",
     "endedAt": "結束時間",
@@ -76,7 +82,7 @@
   "ticket": {
     "calledAt": "叫號 {time}",
     "cancelledAt": "取消 {time}",
-    "confirmed": "已確認前往",
+    "confirmed": "已確認",
     "createdAt": "取號 {time}",
     "expiredAt": "作廢 {time}",
     "holdUntil": "保留至 {time}",

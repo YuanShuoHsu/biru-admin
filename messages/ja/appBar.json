@@ -12,5 +12,9 @@
   "switchMode": "モード切替",
   "switchThemeMode": "テーマモードを切り替える",
   "switchToDarkMode": "ダークモードに切り替える",
-  "switchToLightMode": "ライトモードに切り替える"
+  "switchToLightMode": "ライトモードに切り替える",
+  "openNavigation": "メニューを開く",
+  "scrollToTop": "トップへ戻る",
+  "breadcrumb": "パンくずリスト",
+  "showMoreBreadcrumbs": "非表示のパスを表示"
 }

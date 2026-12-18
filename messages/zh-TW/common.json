@@ -4,6 +4,9 @@
     "previous": "上一張"
   },
   "colon": "：",
+  "copied": "已複製",
+  "copy": "複製",
+  "copyFailed": "無法複製到剪貼簿",
   "currency": "NT$",
   "decrease": "減少",
   "delete": "刪除",

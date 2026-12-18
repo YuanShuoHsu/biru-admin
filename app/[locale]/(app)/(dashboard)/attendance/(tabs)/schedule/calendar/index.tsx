@@ -139,6 +139,7 @@ const Calendar = ({
   const format = useFormatter();
 
   const tAttendance = useTranslations("attendance");
+  const tCommon = useTranslations("common");
 
   const [date, setDate] = useState(initialDate);
 
@@ -257,7 +258,7 @@ const Calendar = ({
         return {
           eventColor: EMPLOYEE_COLORS[index % EMPLOYEE_COLORS.length],
           id,
-          title: `${employeeLabel(id, name)} · ${tAttendance(
+          title: `${employeeLabel(id, name)}${tCommon("middleDot")}${tAttendance(
             "schedule.scheduledHours",
             {
               hours: format.number(hours, { maximumFractionDigits: 2 }),
@@ -265,7 +266,7 @@ const Calendar = ({
           )}`,
         };
       }),
-    [employeeLabel, employees, format, range, shifts, tAttendance],
+    [employeeLabel, employees, format, range, shifts, tAttendance, tCommon],
   );
 
   const breaks = useMemo(() => {
@@ -324,7 +325,7 @@ const Calendar = ({
             readOnly: true,
             resource: employeeId,
             start: day,
-            title: `${employeeLabel(employeeId, employeeName)} · ${holidayName ?? tAttendance(`dayKind.options.${dayKind}`)}`,
+            title: `${employeeLabel(employeeId, employeeName)}${tCommon("middleDot")}${holidayName ?? tAttendance(`dayKind.options.${dayKind}`)}`,
           };
         },
       ),
@@ -358,7 +359,7 @@ const Calendar = ({
         readOnly: true,
         resource: leave.employeeId,
         start: leave.startsAt,
-        title: `${employeeLabel(leave.employeeId, leave.employeeName)} · ${getStatutoryLeaveName(
+        title: `${employeeLabel(leave.employeeId, leave.employeeName)}${tCommon("middleDot")}${getStatutoryLeaveName(
           tAttendance,
           {
             name: leave.leaveTypeName ?? "",
@@ -377,7 +378,7 @@ const Calendar = ({
           resource: shift.employeeId,
           start: shift.startsAt,
           title: shift.teamName
-            ? `${employeeLabel(shift.employeeId, shift.employeeName)} · ${shift.teamName}`
+            ? `${employeeLabel(shift.employeeId, shift.employeeName)}${tCommon("middleDot")}${shift.teamName}`
             : employeeLabel(shift.employeeId, shift.employeeName),
         })),
     ],
@@ -391,6 +392,7 @@ const Calendar = ({
       pendingSubstitutes,
       shifts,
       tAttendance,
+      tCommon,
     ],
   );
 

@@ -23,7 +23,7 @@ export const StyledCardActionArea = styled(CardActionArea)({
   flexDirection: "column",
   alignItems: "stretch",
   justifyContent: "flex-start",
-});
+}) as typeof CardActionArea;
 
 export const StyledCardContent = styled(CardContent)(({ theme }) => ({
   flex: 1,
