@@ -96,9 +96,31 @@
         "title": "재고 변동 보기"
       }
     },
+    "allergens": {
+      "label": "알레르기 유발 성분",
+      "helperText": "포장이나 공급업체 표시에 따라 선택하세요. 메뉴에는 사용하는 식자재의 알레르기 성분이 합쳐서 표시됩니다",
+      "options": {
+        "Crustacean": "갑각류",
+        "Mango": "망고",
+        "Peanut": "땅콩",
+        "Milk": "우유·산양유",
+        "Egg": "달걀",
+        "TreeNut": "견과류",
+        "Sesame": "참깨",
+        "Gluten": "글루텐 함유 곡물(귀리 포함)",
+        "Soybean": "대두",
+        "Fish": "어류",
+        "Sulfite": "아황산염"
+      }
+    },
     "batchSuggestion": {
       "label": "오늘 권장 제조량",
       "value": "{count, plural, other {#배치}}"
+    },
+    "beefOrigins": {
+      "label": "소고기 원산지",
+      "helperText": "포장에 표시된 도축 국가를 선택하세요. 여러 국가가 있으면 모두 선택하세요",
+      "placeholder": "소고기 원산지를 선택해 주세요"
     },
     "brand": {
       "label": "브랜드",
@@ -112,6 +134,10 @@
       "label": "내용량 단위",
       "placeholder": "내용량 단위를 선택해 주세요"
     },
+    "geneticallyModified": {
+      "label": "유전자변형",
+      "helperText": "포장에 '유전자변형' 또는 '유전자변형 포함'으로 표시된 경우 선택하세요"
+    },
     "image": {
       "label": "이미지"
     },
@@ -124,6 +150,9 @@
       "placeholder": "재고 단위를 입력해 주세요"
     },
     "label": "식자재",
+    "labels": {
+      "derivedFromRecipe": "자체 제조 반제품의 원산지, 유전자변형, 알레르기, 채식 표시는 원본 레시피의 재료로 계산되므로 여기서 입력할 필요가 없습니다"
+    },
     "lowStock": "재고 부족",
     "lowStockReached": "{names}이(가) 재고 부족 기준 이하로 떨어졌습니다",
     "lowStockThreshold": {
@@ -146,6 +175,11 @@
     "outOfStock": "재고 없음",
     "oversoldReached": "{names} 재고가 부족하지만 결제된 주문은 유지됩니다. 실제 재고를 확인해 주세요.",
     "packageRequired": "먼저 내용량과 단위를 입력해 주세요",
+    "porkOrigins": {
+      "label": "돼지고기 원산지",
+      "helperText": "포장에 표시된 도축 국가를 선택하세요. 여러 국가가 있으면 모두 선택하세요",
+      "placeholder": "돼지고기 원산지를 선택해 주세요"
+    },
     "price": {
       "label": "가격",
       "placeholder": "가격을 입력해 주세요"
@@ -184,6 +218,16 @@
     "url": {
       "label": "상품 링크",
       "placeholder": "상품 링크를 입력해 주세요"
+    },
+    "vegetarian": {
+      "label": "채식 판정",
+      "helperText": "메뉴가 비건, 락토오보, 락토, 오보, 오신채 포함 식물성 중 어디에 해당하는지 판단하는 데 쓰입니다",
+      "options": {
+        "containsMeat": "육류·해산물 포함",
+        "containsEgg": "달걀 포함",
+        "containsMilk": "우유 포함",
+        "containsFivePungent": "오신채(파·마늘·부추·달래·흥거) 포함"
+      }
     }
   },
   "label": "재고",

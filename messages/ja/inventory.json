@@ -96,9 +96,31 @@
         "title": "在庫変動を表示"
       }
     },
+    "allergens": {
+      "label": "アレルゲン",
+      "helperText": "パッケージや仕入先の表示に合わせてチェックしてください。メニューには使用する食材のアレルゲンがまとめて表示されます",
+      "options": {
+        "Crustacean": "甲殻類",
+        "Mango": "マンゴー",
+        "Peanut": "落花生",
+        "Milk": "乳（牛乳・山羊乳）",
+        "Egg": "卵",
+        "TreeNut": "ナッツ類",
+        "Sesame": "ごま",
+        "Gluten": "グルテンを含む穀物（オーツ麦を含む）",
+        "Soybean": "大豆",
+        "Fish": "魚類",
+        "Sulfite": "亜硫酸塩"
+      }
+    },
     "batchSuggestion": {
       "label": "本日の推奨製造量",
       "value": "{count, plural, other {# バッチ}}"
+    },
+    "beefOrigins": {
+      "label": "牛肉の原産地",
+      "helperText": "パッケージに表示されたと畜国を選択してください。複数ある場合はすべて選択してください",
+      "placeholder": "牛肉の原産地を選択してください"
     },
     "brand": {
       "label": "ブランド",
@@ -112,6 +134,10 @@
       "label": "内容量の単位",
       "placeholder": "内容量の単位を選択してください"
     },
+    "geneticallyModified": {
+      "label": "遺伝子組換え",
+      "helperText": "パッケージに「遺伝子組換え」または「遺伝子組換えを含む」と表示されている場合にチェックしてください"
+    },
     "image": {
       "label": "画像"
     },
@@ -124,6 +150,9 @@
       "placeholder": "在庫単位を入力してください"
     },
     "label": "食材",
+    "labels": {
+      "derivedFromRecipe": "自家製の半製品の原産地・遺伝子組換え・アレルゲン・ベジタリアン表示は、元のレシピの材料から算出されるため、ここでの入力は不要です"
+    },
     "lowStock": "在庫僅少",
     "lowStockReached": "{names} が在庫僅少のしきい値を下回りました",
     "lowStockThreshold": {
@@ -146,6 +175,11 @@
     "outOfStock": "在庫切れ",
     "oversoldReached": "{names} の在庫が不足していますが、支払い済みの注文は成立します。実際の在庫を確認してください。",
     "packageRequired": "先に内容量と単位を入力してください",
+    "porkOrigins": {
+      "label": "豚肉の原産地",
+      "helperText": "パッケージに表示されたと畜国を選択してください。複数ある場合はすべて選択してください",
+      "placeholder": "豚肉の原産地を選択してください"
+    },
     "price": {
       "label": "価格",
       "placeholder": "価格を入力してください"
@@ -184,6 +218,16 @@
     "url": {
       "label": "商品リンク",
       "placeholder": "商品リンクを入力してください"
+    },
+    "vegetarian": {
+      "label": "ベジタリアン判定",
+      "helperText": "メニューがヴィーガン・ラクトオボ・ラクト・オボ・五葷入りの植物性のどれに当たるかの判定に使います",
+      "options": {
+        "containsMeat": "肉類・魚介類を含む",
+        "containsEgg": "卵を含む",
+        "containsMilk": "乳を含む",
+        "containsFivePungent": "五葷（ねぎ・にんにく・にら・らっきょう・アサフェティダ）を含む"
+      }
     }
   },
   "label": "在庫",
