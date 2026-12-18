@@ -1,5 +1,62 @@
 {
   "createdAt": "Created",
+  "items": {
+    "actions": {
+      "createItem": {
+        "success": "Item {name} created",
+        "title": "Add item"
+      },
+      "deleteItem": {
+        "confirm": "Are you sure you want to delete <bold>{name}</bold>?",
+        "success": "Item {name} deleted",
+        "title": "Delete item"
+      },
+      "label": "Actions",
+      "reorderItem": {
+        "cancel": {
+          "label": "Cancel Items Reorder"
+        },
+        "save": {
+          "confirm": "Are you sure you want to save the <bold>items</bold> reorder?",
+          "label": "Save Items Reorder",
+          "success": "Reorder saved"
+        },
+        "title": "Reorder Items"
+      },
+      "updateItem": {
+        "success": "Item {name} updated",
+        "title": "Edit item"
+      }
+    },
+    "discontinued": {
+      "helperText": "When on, the item is removed from every store",
+      "label": "Discontinued",
+      "options": {
+        "false": "Available",
+        "true": "Discontinued"
+      },
+      "status": "Availability"
+    },
+    "label": "Items",
+    "priceSpecification": {
+      "price": {
+        "helperText": "Applies only to stores that follow the brand price",
+        "label": "Brand sale price",
+        "placeholder": "Please enter the brand sale price"
+      },
+      "validFrom": {
+        "label": "Sale starts"
+      },
+      "validThrough": {
+        "label": "Sale ends"
+      }
+    },
+    "suggestedPrice": {
+      "helperText": "Used when a store has not set its own price",
+      "label": "Suggested price",
+      "placeholder": "Please enter the suggested price"
+    }
+  },
   "label": "Catalog",
   "reorder": "Order",
   "sections": {
@@ -28,6 +85,9 @@
       "updateSection": {
         "success": "Section {name} updated",
         "title": "Edit section"
+      },
+      "viewItems": {
+        "title": "View items"
       }
     },
     "description": {

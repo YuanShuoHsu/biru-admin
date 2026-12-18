@@ -19,7 +19,15 @@ import { arrayMove } from "@dnd-kit/helpers";
 import { DragDropProvider, type DragEndEvent } from "@dnd-kit/react";
 import { isSortableOperation } from "@dnd-kit/react/sortable";
 
-import { Add, Cancel, Delete, Edit, Save, Sort } from "@mui/icons-material";
+import {
+  Add,
+  Cancel,
+  Delete,
+  Edit,
+  ListAlt,
+  Save,
+  Sort,
+} from "@mui/icons-material";
 import {
   Button,
   DialogContentText,
@@ -51,6 +59,7 @@ import { fetcher } from "@/utils/fetcher";
 import { localize } from "@/utils/locale";
 
 const SECTIONS_URL = "/api/catalog/sections";
+const SECTIONS_PATH = "/catalog/sections";
 
 const ActionsStack = styled(Stack)(({ theme }) => ({
   height: "100%",
@@ -265,6 +274,11 @@ const CatalogSections = () => {
             headerName: tCatalog("sections.actions.label"),
             renderCell: ({ row }: GridRenderCellParams<CatalogSection>) => (
               <ActionsStack direction="row">
+                <Tooltip title={tCatalog("sections.actions.viewItems.title")}>
+                  <IconButton href={`${SECTIONS_PATH}/${row.id}`} size="small">
+                    <ListAlt fontSize="small" />
+                  </IconButton>
+                </Tooltip>
                 <Tooltip
                   title={tCatalog("sections.actions.updateSection.title")}
                 >

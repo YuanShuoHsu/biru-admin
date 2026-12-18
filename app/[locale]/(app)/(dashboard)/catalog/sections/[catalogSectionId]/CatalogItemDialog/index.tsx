@@ -1,0 +1,578 @@
+"use client";
+
+import dayjs from "dayjs";
+import { useLocale, useTranslations } from "next-intl";
+import { enqueueSnackbar } from "notistack";
+import { type BaseSyntheticEvent } from "react";
+import { useForm, useWatch } from "react-hook-form";
+import { NumericFormat } from "react-number-format";
+
+import { type CatalogItemForm, useCatalogItemFormSchema } from "./definitions";
+
+import CheckboxesGroup from "@/components/CheckboxesGroup";
+import FormBox from "@/components/FormBox";
+import LocalizedTextFields from "@/components/LocalizedTextFields";
+import UploadAvatars from "@/components/UploadAvatars";
+
+import { SERVING_TEMPERATURE_OF_LEVEL } from "@/constants/menus";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+
+import { useUploadAvatarSrc } from "@/hooks/useUploadAvatarSrc";
+
+import { apiClient } from "@/lib/api-client";
+
+import {
+  FormControl,
+  FormControlLabel,
+  FormHelperText,
+  Grid,
+  MenuItem,
+  Switch,
+  TextField,
+} from "@mui/material";
+import { styled } from "@mui/material/styles";
+import { DatePicker } from "@mui/x-date-pickers/DatePicker";
+
+import { useDialogStore } from "@/providers/dialog-store-provider";
+
+import {
+  servingTemperatureLevelValues,
+  servingTemperatureValues,
+  sweetnessLevelValues,
+  sweetnessValues,
+} from "@/types/api";
+import type { CatalogItem } from "@/types/catalog";
+import type {
+  ServingTemperature,
+  ServingTemperatureLevel,
+  SweetnessLevel,
+} from "@/types/menus";
+
+import { getErrorMessage } from "@/utils/errors";
+import { uploadImage } from "@/utils/images";
+import { localize } from "@/utils/locale";
+
+const IMAGE_UPLOAD_PATH = "/api/images/catalogItem";
+const MAX_PRICE = 99999999.99;
+
+const StyledGrid = styled(Grid)({
+  width: "100%",
+  alignItems: "flex-end",
+});
+
+interface CatalogItemDialogProps {
+  catalogSectionId: string;
+  item?: CatalogItem;
+  mutate: () => void;
+}
+
+const CatalogItemDialog = ({
+  catalogSectionId,
+  item,
+  mutate,
+}: CatalogItemDialogProps) => {
+  const { closeDialog, setDialog } = useDialogStore((state) => state);
+
+  const locale = useLocale();
+  const tCatalog = useTranslations("catalog");
+  const tCommon = useTranslations("common");
+  const tMenus = useTranslations("menus");
+  const tOrder = useTranslations("order");
+
+  const uploadKey = item
+    ? `update-catalog-item-image-${item.id}`
+    : "create-catalog-item-image";
+  const imageSrc = useUploadAvatarSrc(uploadKey, item?.imageUrl);
+
+  const catalogItemFormSchema = useCatalogItemFormSchema();
+  const {
+    control,
+    formState: { errors },
+    handleSubmit,
+    register,
+    setValue,
+  } = useForm<CatalogItemForm>({
+    defaultValues: {
+      description: item?.description ?? {},
+      discontinued: item?.discontinued ?? false,
+      fixedSweetnessLevel: item?.fixedSweetnessLevel ?? null,
+      name: item?.name ?? {},
+      priceSpecification: {
+        price: item?.priceSpecification?.price ?? "",
+        validFrom: item?.priceSpecification?.validFrom ?? "",
+        validThrough: item?.priceSpecification?.validThrough ?? "",
+      },
+      recommendedServingTemperatureLevel:
+        item?.recommendedServingTemperatureLevel ?? null,
+      recommendedSweetnessLevel: item?.recommendedSweetnessLevel ?? null,
+      servingTemperatures: item?.servingTemperatures ?? [],
+      suggestedPrice: item?.suggestedPrice ?? "",
+      sweetness: item?.sweetness ?? "NotApplicable",
+    },
+    resolver: zodResolver(catalogItemFormSchema),
+  });
+
+  const nameValue = useWatch({ control, name: "name" });
+  const descriptionValue = useWatch({ control, name: "description" });
+  const servingTemperatures = useWatch({
+    control,
+    name: "servingTemperatures",
+  });
+  const recommendedServingTemperatureLevel = useWatch({
+    control,
+    name: "recommendedServingTemperatureLevel",
+  });
+  const sweetness = useWatch({ control, name: "sweetness" });
+  const fixedSweetnessLevel = useWatch({
+    control,
+    name: "fixedSweetnessLevel",
+  });
+  const recommendedSweetnessLevel = useWatch({
+    control,
+    name: "recommendedSweetnessLevel",
+  });
+  const suggestedPrice = useWatch({ control, name: "suggestedPrice" });
+  const priceSpecificationPrice = useWatch({
+    control,
+    name: "priceSpecification.price",
+  });
+  const priceSpecificationValidFrom = useWatch({
+    control,
+    name: "priceSpecification.validFrom",
+  });
+  const priceSpecificationValidThrough = useWatch({
+    control,
+    name: "priceSpecification.validThrough",
+  });
+  const discontinued = useWatch({ control, name: "discontinued" });
+
+  const onSubmitHandler = async ({
+    description,
+    discontinued,
+    fixedSweetnessLevel,
+    name,
+    priceSpecification,
+    recommendedServingTemperatureLevel,
+    recommendedSweetnessLevel,
+    servingTemperatures,
+    suggestedPrice,
+    sweetness,
+  }: CatalogItemForm) => {
+    try {
+      setDialog({ confirmLoading: true });
+
+      const body = {
+        description,
+        discontinued,
+        fixedSweetnessLevel: sweetness === "Fixed" ? fixedSweetnessLevel : null,
+        name,
+        priceSpecification: priceSpecification.price
+          ? {
+              price: priceSpecification.price,
+              ...(priceSpecification.validFrom && {
+                validFrom: priceSpecification.validFrom,
+              }),
+              ...(priceSpecification.validThrough && {
+                validThrough: priceSpecification.validThrough,
+              }),
+            }
+          : null,
+        recommendedServingTemperatureLevel,
+        recommendedSweetnessLevel:
+          sweetness === "Adjustable" ? recommendedSweetnessLevel : null,
+        servingTemperatures,
+        suggestedPrice: suggestedPrice || null,
+        sweetness,
+      };
+
+      if (item) {
+        await apiClient.PATCH("/api/catalog/items/{catalogItemId}", {
+          params: { path: { catalogItemId: item.id } },
+          body: {
+            ...body,
+            ...(imageSrc !== (item.imageUrl || null) && {
+              image:
+                imageSrc && (await uploadImage(IMAGE_UPLOAD_PATH, imageSrc)),
+            }),
+          },
+        });
+      } else {
+        await apiClient.POST("/api/catalog/sections/{catalogSectionId}/items", {
+          params: { path: { catalogSectionId } },
+          body: {
+            ...body,
+            ...(imageSrc && {
+              image: await uploadImage(IMAGE_UPLOAD_PATH, imageSrc),
+            }),
+          },
+        });
+      }
+
+      enqueueSnackbar(
+        tCatalog(
+          item
+            ? "items.actions.updateItem.success"
+            : "items.actions.createItem.success",
+          { name: localize(name, locale) },
+        ),
+        { variant: "success" },
+      );
+
+      closeDialog();
+
+      mutate();
+    } catch (error) {
+      enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+
+      setDialog({ confirmLoading: false });
+    }
+  };
+
+  const onSubmit = (event: BaseSyntheticEvent) =>
+    handleSubmit(onSubmitHandler)(event);
+
+  return (
+    <FormBox id="catalog-item-form" onSubmit={onSubmit}>
+      <UploadAvatars
+        aspectRatio="16/9"
+        fullWidth
+        initialSrc={item?.imageUrl}
+        shape="square"
+        uploadKey={uploadKey}
+      />
+      <LocalizedTextFields
+        fields={(lang) => [
+          {
+            error: !!errors.name?.[lang],
+            fullWidth: true,
+            helperText: errors.name?.[lang]?.message,
+            label: tMenus("items.name.label"),
+            onChange: (event) =>
+              setValue("name", { ...nameValue, [lang]: event.target.value }),
+            placeholder: tMenus("items.name.placeholder"),
+            required: true,
+            value: nameValue?.[lang] || "",
+          },
+          {
+            error: !!errors.description?.[lang],
+            fullWidth: true,
+            helperText: errors.description?.[lang]?.message,
+            label: `${tMenus("items.description.label")} ${tCommon("optional")}`,
+            maxRows: 4,
+            multiline: true,
+            onChange: (event) =>
+              setValue("description", {
+                ...descriptionValue,
+                [lang]: event.target.value,
+              }),
+            placeholder: tMenus("items.description.placeholder"),
+            slotProps: { htmlInput: { maxLength: 160 } },
+            value: descriptionValue?.[lang] || "",
+          },
+        ]}
+      />
+      <CheckboxesGroup
+        error={!!errors.servingTemperatures}
+        fullWidth
+        helperText={
+          errors.servingTemperatures?.message ||
+          tMenus("items.servingTemperatures.helperText")
+        }
+        label={`${tMenus("items.servingTemperatures.label")} ${tCommon("optional")}`}
+        onChange={(_event, value) => {
+          const next = value as ServingTemperature[];
+
+          setValue("servingTemperatures", next);
+
+          if (
+            recommendedServingTemperatureLevel &&
+            !next.includes(
+              SERVING_TEMPERATURE_OF_LEVEL[recommendedServingTemperatureLevel],
+            )
+          )
+            setValue("recommendedServingTemperatureLevel", null);
+        }}
+        options={servingTemperatureValues.map((value) => ({
+          children: null,
+          label: tMenus(`items.servingTemperatures.options.${value}`),
+          value,
+        }))}
+        value={servingTemperatures}
+      />
+      {servingTemperatures.length > 0 && (
+        <TextField
+          error={!!errors.recommendedServingTemperatureLevel}
+          fullWidth
+          helperText={
+            errors.recommendedServingTemperatureLevel?.message ||
+            tMenus("items.recommendedServingTemperatureLevel.helperText")
+          }
+          label={`${tMenus("items.recommendedServingTemperatureLevel.label")} ${tCommon("optional")}`}
+          onChange={(event) =>
+            setValue(
+              "recommendedServingTemperatureLevel",
+              (event.target.value || null) as ServingTemperatureLevel | null,
+            )
+          }
+          select
+          slotProps={{
+            inputLabel: { shrink: true },
+            select: {
+              displayEmpty: true,
+              renderValue: () =>
+                recommendedServingTemperatureLevel ? (
+                  tOrder(
+                    `menuItem.servingTemperatureLevels.${recommendedServingTemperatureLevel}`,
+                  )
+                ) : (
+                  <em>
+                    {tMenus(
+                      "items.recommendedServingTemperatureLevel.placeholder",
+                    )}
+                  </em>
+                ),
+            },
+          }}
+          value={recommendedServingTemperatureLevel || ""}
+        >
+          <MenuItem value="">
+            <em>
+              {tMenus("items.recommendedServingTemperatureLevel.placeholder")}
+            </em>
+          </MenuItem>
+          {servingTemperatureLevelValues
+            .filter((value) =>
+              servingTemperatures.includes(SERVING_TEMPERATURE_OF_LEVEL[value]),
+            )
+            .map((value) => (
+              <MenuItem key={value} value={value}>
+                {tOrder(`menuItem.servingTemperatureLevels.${value}`)}
+              </MenuItem>
+            ))}
+        </TextField>
+      )}
+      <TextField
+        {...register("sweetness")}
+        error={!!errors.sweetness}
+        fullWidth
+        helperText={
+          errors.sweetness?.message || tMenus("items.sweetness.helperText")
+        }
+        label={tMenus("items.sweetness.label")}
+        required
+        select
+        value={sweetness}
+      >
+        {sweetnessValues.map((value) => (
+          <MenuItem key={value} value={value}>
+            {tMenus(`items.sweetness.options.${value}`)}
+          </MenuItem>
+        ))}
+      </TextField>
+      {sweetness === "Fixed" && (
+        <TextField
+          {...register("fixedSweetnessLevel")}
+          error={!!errors.fixedSweetnessLevel}
+          fullWidth
+          helperText={errors.fixedSweetnessLevel?.message}
+          label={tMenus("items.fixedSweetnessLevel.label")}
+          required
+          select
+          slotProps={{
+            inputLabel: { shrink: true },
+            select: {
+              displayEmpty: true,
+              renderValue: () =>
+                fixedSweetnessLevel ? (
+                  tOrder(`menuItem.sweetnessLevels.${fixedSweetnessLevel}`)
+                ) : (
+                  <em>{tMenus("items.fixedSweetnessLevel.placeholder")}</em>
+                ),
+            },
+          }}
+          value={fixedSweetnessLevel || ""}
+        >
+          <MenuItem disabled value="">
+            <em>{tMenus("items.fixedSweetnessLevel.placeholder")}</em>
+          </MenuItem>
+          {sweetnessLevelValues.map((value) => (
+            <MenuItem key={value} value={value}>
+              {tOrder(`menuItem.sweetnessLevels.${value}`)}
+            </MenuItem>
+          ))}
+        </TextField>
+      )}
+      {sweetness === "Adjustable" && (
+        <TextField
+          error={!!errors.recommendedSweetnessLevel}
+          fullWidth
+          helperText={
+            errors.recommendedSweetnessLevel?.message ||
+            tMenus("items.recommendedSweetnessLevel.helperText")
+          }
+          label={`${tMenus("items.recommendedSweetnessLevel.label")} ${tCommon("optional")}`}
+          onChange={(event) =>
+            setValue(
+              "recommendedSweetnessLevel",
+              (event.target.value || null) as SweetnessLevel | null,
+            )
+          }
+          select
+          slotProps={{
+            inputLabel: { shrink: true },
+            select: {
+              displayEmpty: true,
+              renderValue: () =>
+                recommendedSweetnessLevel ? (
+                  tOrder(
+                    `menuItem.sweetnessLevels.${recommendedSweetnessLevel}`,
+                  )
+                ) : (
+                  <em>
+                    {tMenus("items.recommendedSweetnessLevel.placeholder")}
+                  </em>
+                ),
+            },
+          }}
+          value={recommendedSweetnessLevel || ""}
+        >
+          <MenuItem value="">
+            <em>{tMenus("items.recommendedSweetnessLevel.placeholder")}</em>
+          </MenuItem>
+          {sweetnessLevelValues.map((value) => (
+            <MenuItem key={value} value={value}>
+              {tOrder(`menuItem.sweetnessLevels.${value}`)}
+            </MenuItem>
+          ))}
+        </TextField>
+      )}
+      <NumericFormat
+        allowNegative={false}
+        customInput={TextField}
+        decimalScale={2}
+        error={!!errors.suggestedPrice}
+        fullWidth
+        helperText={
+          errors.suggestedPrice?.message ||
+          tCatalog("items.suggestedPrice.helperText")
+        }
+        isAllowed={({ floatValue }) =>
+          floatValue === undefined || floatValue <= MAX_PRICE
+        }
+        label={`${tCatalog("items.suggestedPrice.label")} ${tCommon("optional")}`}
+        name="suggestedPrice"
+        onBlur={register("suggestedPrice").onBlur}
+        onValueChange={({ value }) => setValue("suggestedPrice", value)}
+        placeholder={tCatalog("items.suggestedPrice.placeholder")}
+        thousandSeparator=","
+        value={suggestedPrice}
+        valueIsNumericString
+      />
+      <StyledGrid container spacing={2}>
+        <Grid size={{ xs: 12 }}>
+          <NumericFormat
+            allowNegative={false}
+            customInput={TextField}
+            decimalScale={2}
+            error={!!errors.priceSpecification?.price}
+            fullWidth
+            helperText={
+              errors.priceSpecification?.price?.message ||
+              tCatalog("items.priceSpecification.price.helperText")
+            }
+            isAllowed={({ floatValue }) =>
+              floatValue === undefined || floatValue <= MAX_PRICE
+            }
+            label={`${tCatalog("items.priceSpecification.price.label")} ${tCommon("optional")}`}
+            name="priceSpecification.price"
+            onBlur={register("priceSpecification.price").onBlur}
+            onValueChange={({ value }) =>
+              setValue("priceSpecification.price", value)
+            }
+            placeholder={tCatalog("items.priceSpecification.price.placeholder")}
+            thousandSeparator=","
+            value={priceSpecificationPrice}
+            valueIsNumericString
+          />
+        </Grid>
+        <Grid size={{ xs: 12, sm: 6 }}>
+          <DatePicker
+            disabled={!priceSpecificationPrice}
+            label={`${tCatalog("items.priceSpecification.validFrom.label")} ${tCommon("optional")}`}
+            maxDate={
+              priceSpecificationValidThrough
+                ? dayjs(priceSpecificationValidThrough)
+                : undefined
+            }
+            onChange={(date) =>
+              setValue(
+                "priceSpecification.validFrom",
+                date ? date.format("YYYY-MM-DD") : "",
+              )
+            }
+            slotProps={{
+              field: { clearable: true },
+              textField: {
+                error: !!errors.priceSpecification?.validFrom,
+                fullWidth: true,
+                helperText: errors.priceSpecification?.validFrom?.message,
+              },
+            }}
+            value={
+              priceSpecificationValidFrom
+                ? dayjs(priceSpecificationValidFrom)
+                : null
+            }
+          />
+        </Grid>
+        <Grid size={{ xs: 12, sm: 6 }}>
+          <DatePicker
+            disabled={!priceSpecificationPrice}
+            label={`${tCatalog("items.priceSpecification.validThrough.label")} ${tCommon("optional")}`}
+            minDate={
+              priceSpecificationValidFrom
+                ? dayjs(priceSpecificationValidFrom)
+                : undefined
+            }
+            onChange={(date) =>
+              setValue(
+                "priceSpecification.validThrough",
+                date ? date.format("YYYY-MM-DD") : "",
+              )
+            }
+            slotProps={{
+              field: { clearable: true },
+              textField: {
+                error: !!errors.priceSpecification?.validThrough,
+                fullWidth: true,
+                helperText: errors.priceSpecification?.validThrough?.message,
+              },
+            }}
+            value={
+              priceSpecificationValidThrough
+                ? dayjs(priceSpecificationValidThrough)
+                : null
+            }
+          />
+        </Grid>
+      </StyledGrid>
+      <FormControl fullWidth>
+        <FormControlLabel
+          control={
+            <Switch
+              checked={discontinued}
+              onChange={(_event, checked) => setValue("discontinued", checked)}
+            />
+          }
+          label={tCatalog("items.discontinued.label")}
+        />
+        <FormHelperText>
+          {tCatalog("items.discontinued.helperText")}
+        </FormHelperText>
+      </FormControl>
+    </FormBox>
+  );
+};
+
+export default CatalogItemDialog;

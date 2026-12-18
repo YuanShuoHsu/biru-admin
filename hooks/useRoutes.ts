@@ -117,6 +117,7 @@ import {
 import type { SvgIconProps } from "@mui/material";
 
 import type { CashDevice } from "@/types/cashDevices";
+import type { CatalogItem, CatalogSection } from "@/types/catalog";
 import type { Coupon } from "@/types/coupons";
 import type { Ingredient, Supplier } from "@/types/inventory";
 import type {
@@ -890,10 +891,17 @@ const routes: Route[] = [
       {
         children: [
           {
-            children: [auditLogsRoute],
-            icon: Category,
+            children: [
+              auditLogsRoute,
+              {
+                children: [auditLogsRoute],
+                icon: Fastfood,
+                segment: "[catalogItemId]",
+                to: null,
+              },
+            ],
+            icon: ListAlt,
             segment: "[catalogSectionId]",
-            to: null,
           },
         ],
         icon: Category,
@@ -1183,6 +1191,8 @@ const useDynamicLabels = (): Partial<Record<string, string>> => {
   const {
     botId,
     cashDeviceId,
+    catalogItemId,
+    catalogSectionId,
     couponId,
     groupId,
     ingredientId,
@@ -1243,6 +1253,32 @@ const useDynamicLabels = (): Partial<Record<string, string>> => {
     async (url) => {
       try {
         const { name } = await fetcher<MenuItem>(url);
+
+        return localize(name, locale);
+      } catch {
+        return "";
+      }
+    },
+  );
+
+  const { data: catalogSectionName = "" } = useSWR(
+    catalogSectionId ? `/api/catalog/sections/${catalogSectionId}` : null,
+    async (url) => {
+      try {
+        const { name } = await fetcher<CatalogSection>(url);
+
+        return localize(name, locale);
+      } catch {
+        return "";
+      }
+    },
+  );
+
+  const { data: catalogItemName = "" } = useSWR(
+    catalogItemId ? `/api/catalog/items/${catalogItemId}` : null,
+    async (url) => {
+      try {
+        const { name } = await fetcher<CatalogItem>(url);
 
         return localize(name, locale);
       } catch {
@@ -1372,6 +1408,8 @@ const useDynamicLabels = (): Partial<Record<string, string>> => {
   return {
     botId: botName,
     cashDeviceId: cashDeviceName,
+    catalogItemId: catalogItemName,
+    catalogSectionId: catalogSectionName,
     couponId: couponCode,
     groupId: modifierGroupName,
     ingredientId: ingredientName,
