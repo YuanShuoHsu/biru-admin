@@ -18,25 +18,29 @@
 
 ![碧露 Logo](logo.svg)
 
-| 項目   | 內容                                                                     |
-| ------ | ------------------------------------------------------------------------ |
-| 原稿   | [logo.jpg](logo.jpg)（1254×1254 JPG）                                    |
-| 向量檔 | [logo.svg](logo.svg)／[logo.pdf](logo.pdf)：貓與杯子加 Biru Coffee 字樣  |
-| 主圖   | [logo-mark.svg](logo-mark.svg)／[logo-mark.pdf](logo-mark.pdf)：貓與杯子 |
-| 文字標 | [wordmark.svg](wordmark.svg)／[wordmark.pdf](wordmark.pdf)：Biru Coffee  |
-| 元素   | 咖啡、啤酒、貓（舉例：貓貓坐在啤酒奶泡上，尾巴是咖啡杯手柄）             |
-| 風格   | 看起來簡約舒適，有點日系的風格，但還是要有咖啡廳的感覺                   |
+| 項目          | 內容                                                                                                                                 |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| 原稿          | [logo.jpg](logo.jpg)（1254×1254 JPG）                                                                                                |
+| 向量檔        | [logo.svg](logo.svg)／[logo.pdf](logo.pdf)：貓與杯子加 Biru Coffee 字樣                                                              |
+| 主圖          | [logo-mark.svg](logo-mark.svg)／[logo-mark.pdf](logo-mark.pdf)：貓與杯子                                                             |
+| 文字標        | [wordmark.svg](wordmark.svg)／[wordmark.pdf](wordmark.pdf)：Biru Coffee                                                              |
+| 單色版        | [logo-mono.svg](logo-mono.svg)／[logo-mono.pdf](logo-mono.pdf)：藍灰一色的主圖線稿                                                   |
+| 單色黑        | [logo-mono-black.svg](logo-mono-black.svg)／[logo-mono-black.pdf](logo-mono-black.pdf)：同單色版，純黑（K100）                       |
+| App 圖示      | [app-icon.svg](app-icon.svg)（圓角方形）／[app-icon-maskable.svg](app-icon-maskable.svg)（全出血）：藍灰底、奶泡白線稿               |
+| 後台 App 圖示 | [app-icon-admin.svg](app-icon-admin.svg)／[app-icon-admin-maskable.svg](app-icon-admin-maskable.svg)：App 圖示右下角加琥珀色齒輪標記 |
+| 社群頭像      | [avatar-720.png](avatar-720.png)：720×720 PNG，取自 maskable 版                                                                      |
+| 元素          | 咖啡、啤酒、貓（舉例：貓貓坐在啤酒奶泡上，尾巴是咖啡杯手柄）                                                                         |
+| 風格          | 看起來簡約舒適，有點日系的風格，但還是要有咖啡廳的感覺                                                                               |
 
 向量檔照原稿描製，對照見 [previews/logo-vector.png](previews/logo-vector.png)。SVG 給網頁與系統用；PDF 給印刷用，全為向量、文字已轉外框、色彩為 CMYK，可任意縮放。
 
 彩色版的貓身與奶泡填滿奶泡白，只有杯子把手內側透明，放在任何底色上都一樣，見 [previews/logo-backgrounds.png](previews/logo-backgrounds.png)。
 
-待製作（要重新設計，不能從彩色版直接轉色或描圖）：
+單色版參考 [logo.jpg](logo.jpg) 左下的小圖重新繪製：輪廓與主圖相同，貓與奶泡留白、杯身與咖啡填滿，拿掉虎斑與漸層，杯緣與反光改成留白，尾巴與耳朵內側改成線條；線條加粗到最小尺寸仍看得清楚，見 [previews/logo-mono.png](previews/logo-mono.png)（下排為 15mm 以 300dpi 印出與 48px 的實際大小）。PDF 照[印刷規格](#印刷規格)輸出，單一 CMYK 色版，藍灰為 C62 M36 Y31 K25，純黑為 K100。
 
-- 單色版：餐具、紙杯等單色印刷用，參考 [logo.jpg](logo.jpg) 左下的小圖
-- App 圖示：favicon、PWA、社群頭像用，參考 [logo.jpg](logo.jpg) 右下的小圖
+App 圖示參考 [logo.jpg](logo.jpg) 右下的小圖，把單色版的線稿改成奶泡白放在藍灰底上。全出血的 maskable 版讓主體落在中央半徑 40% 的安全區內，裁成各種形狀都不會切到貓與杯子（[web.dev：maskable icon](https://web.dev/articles/maskable-icon)）。淺色與深色桌面上的樣子見 [previews/app-icon.png](previews/app-icon.png)，裁切見 [previews/app-icon-maskable.png](previews/app-icon-maskable.png)。後台 App 圖示在同一張圖的右下角加琥珀色齒輪標記，和前台區分；maskable 版的標記也在安全區內。
 
-前台與後台的 favicon、PWA 圖示目前暫用照片（兩個 repo 的 `app/icon.svg`、`app/apple-icon.png`、`app/favicon.ico`、`public/icon-192x192.png`、`public/icon-512x512.png`），App 圖示完成後一起替換。
+前台與後台的 favicon、PWA 圖示目前暫用照片（兩個 repo 的 `app/icon.svg`、`app/apple-icon.png`、`app/favicon.ico`、`public/icon-192x192.png`、`public/icon-512x512.png`），App 圖示設計確認後一起替換（YuanShuoHsu/biru-admin#696）。
 
 ### 配色
 
@@ -78,13 +82,16 @@
 
 ### 版本選用
 
-| 版本   | 檔案                                                           | 使用時機                                         |
-| ------ | -------------------------------------------------------------- | ------------------------------------------------ |
-| 完整   | [logo.svg](logo.svg)／[logo.pdf](logo.pdf)                     | 招牌、菜單封面、名片等第一次看到品牌名稱的地方   |
-| 主圖   | [logo-mark.svg](logo-mark.svg)／[logo-mark.pdf](logo-mark.pdf) | 版面已經寫出店名（菜單頁首、桌卡）或空間是方形時 |
-| 文字標 | [wordmark.svg](wordmark.svg)／[wordmark.pdf](wordmark.pdf)     | 橫向窄長的位置（杯身側邊、提袋側面、網頁頁尾）   |
+| 版本     | 檔案                                                                                                           | 使用時機                                         |
+| -------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| 完整     | [logo.svg](logo.svg)／[logo.pdf](logo.pdf)                                                                     | 招牌、菜單封面、名片等第一次看到品牌名稱的地方   |
+| 主圖     | [logo-mark.svg](logo-mark.svg)／[logo-mark.pdf](logo-mark.pdf)                                                 | 版面已經寫出店名（菜單頁首、桌卡）或空間是方形時 |
+| 文字標   | [wordmark.svg](wordmark.svg)／[wordmark.pdf](wordmark.pdf)                                                     | 橫向窄長的位置（杯身側邊、提袋側面、網頁頁尾）   |
+| 單色版   | [logo-mono.svg](logo-mono.svg)／[logo-mono.pdf](logo-mono.pdf)                                                 | 餐具、紙杯、印章等只能印一色的品項，淺色底       |
+| 單色黑   | [logo-mono-black.svg](logo-mono-black.svg)／[logo-mono-black.pdf](logo-mono-black.pdf)                         | 只能印黑色的廠商（感熱貼紙、雷射雕刻、黑白影印） |
+| App 圖示 | [app-icon.svg](app-icon.svg)／[app-icon-maskable.svg](app-icon-maskable.svg)／[avatar-720.png](avatar-720.png) | favicon、PWA、社群與 Google 商家的頭像           |
 
-單色版與 App 圖示尚未製作（見 [Logo](#logo)）；要單色印刷的品項先用素面或貼紙，不要自行把彩色版轉成單色。
+不要自行把彩色版轉成單色，一律用單色版的檔案。
 
 ### 最小尺寸
 
@@ -93,6 +100,7 @@
 | 完整   | 30mm       | 120px      |
 | 主圖   | 15mm       | 48px       |
 | 文字標 | 25mm       | 100px      |
+| 單色版 | 15mm       | 48px       |
 
 比最小尺寸更小時，鬍鬚、眼睛高光與斑紋會糊掉。
 
@@ -142,11 +150,11 @@ Logo 四周至少保留 Logo 寬度的十分之一，不放文字、圖片或裁
 
 ## 社群與線上素材
 
-| 平台                | 素材             | 規格                                                                                                                                    | 狀態                                        |
-| ------------------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
-| Google 商家         | 標誌、封面、照片 | [JPG 或 PNG，10KB～5MB，建議 720×720px、最小 250×250px](https://support.google.com/business/answer/6103862)；標誌與封面官方沒有另訂尺寸 | 標誌待 App 圖示；封面與店內照片待開幕前拍攝 |
-| Instagram、Facebook | 大頭貼           | 正方形上傳、顯示為圓形，Logo 置中並留白，四角會被裁掉                                                                                   | 待 App 圖示                                 |
-| Instagram、Facebook | 開幕公告貼文     | 用品牌色與字體，照片優先於插圖                                                                                                          | 待開幕日期確定                              |
+| 平台                | 素材             | 規格                                                                                                                                    | 狀態                                                                |
+| ------------------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Google 商家         | 標誌、封面、照片 | [JPG 或 PNG，10KB～5MB，建議 720×720px、最小 250×250px](https://support.google.com/business/answer/6103862)；標誌與封面官方沒有另訂尺寸 | 標誌用 [avatar-720.png](avatar-720.png)；封面與店內照片待開幕前拍攝 |
+| Instagram、Facebook | 大頭貼           | 正方形上傳、顯示為圓形，Logo 置中並留白，四角會被裁掉                                                                                   | 用 [avatar-720.png](avatar-720.png)                                 |
+| Instagram、Facebook | 開幕公告貼文     | 用品牌色與字體，照片優先於插圖                                                                                                          | 待開幕日期確定                                                      |
 
 照片要符合實際店況，Google 的規範也要求照片對焦清楚、光線充足、不要過度修圖。
 
