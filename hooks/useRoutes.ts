@@ -117,7 +117,12 @@ import {
 import type { SvgIconProps } from "@mui/material";
 
 import type { CashDevice } from "@/types/cashDevices";
-import type { CatalogItem, CatalogSection } from "@/types/catalog";
+import type {
+  CatalogItem,
+  CatalogModifier,
+  CatalogModifierGroup,
+  CatalogSection,
+} from "@/types/catalog";
 import type { Coupon } from "@/types/coupons";
 import type { Ingredient, Supplier } from "@/types/inventory";
 import type {
@@ -908,6 +913,26 @@ const routes: Route[] = [
         label: "catalog.sections.label",
         segment: "sections",
       },
+      {
+        children: [
+          {
+            children: [
+              auditLogsRoute,
+              {
+                children: [auditLogsRoute],
+                icon: Checklist,
+                segment: "[catalogModifierId]",
+                to: null,
+              },
+            ],
+            icon: Checklist,
+            segment: "[catalogModifierGroupId]",
+          },
+        ],
+        icon: Tune,
+        label: "catalog.modifierGroups.label",
+        segment: "modifier-groups",
+      },
     ],
     icon: LibraryBooks,
     label: "catalog.label",
@@ -1192,6 +1217,8 @@ const useDynamicLabels = (): Partial<Record<string, string>> => {
     botId,
     cashDeviceId,
     catalogItemId,
+    catalogModifierGroupId,
+    catalogModifierId,
     catalogSectionId,
     couponId,
     groupId,
@@ -1281,6 +1308,34 @@ const useDynamicLabels = (): Partial<Record<string, string>> => {
         const { name } = await fetcher<CatalogItem>(url);
 
         return localize(name, locale);
+      } catch {
+        return "";
+      }
+    },
+  );
+
+  const { data: catalogModifierGroupName = "" } = useSWR(
+    catalogModifierGroupId
+      ? `/api/catalog/modifier-groups/${catalogModifierGroupId}`
+      : null,
+    async (url) => {
+      try {
+        const { displayName } = await fetcher<CatalogModifierGroup>(url);
+
+        return localize(displayName, locale);
+      } catch {
+        return "";
+      }
+    },
+  );
+
+  const { data: catalogModifierName = "" } = useSWR(
+    catalogModifierId ? `/api/catalog/modifiers/${catalogModifierId}` : null,
+    async (url) => {
+      try {
+        const { displayName } = await fetcher<CatalogModifier>(url);
+
+        return localize(displayName, locale);
       } catch {
         return "";
       }
@@ -1409,6 +1464,8 @@ const useDynamicLabels = (): Partial<Record<string, string>> => {
     botId: botName,
     cashDeviceId: cashDeviceName,
     catalogItemId: catalogItemName,
+    catalogModifierGroupId: catalogModifierGroupName,
+    catalogModifierId: catalogModifierName,
     catalogSectionId: catalogSectionName,
     couponId: couponCode,
     groupId: modifierGroupName,

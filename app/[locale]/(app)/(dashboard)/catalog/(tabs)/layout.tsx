@@ -4,7 +4,10 @@ const CatalogTabsLayout = ({ children }: { children: React.ReactNode }) => (
   <>
     <RouteTabs
       ariaLabel="catalog tabs"
-      tabs={[{ path: "/catalog/sections" }]}
+      tabs={[
+        { path: "/catalog/sections" },
+        { path: "/catalog/modifier-groups" },
+      ]}
     />
     {children}
   </>

@@ -26,6 +26,8 @@ export const getAuditLogsPath = (organizationSlug?: string) =>
 export const ADMIN_SCOPE_AUDIT_RESOURCES: AuditResource[] = [
   "banner",
   "catalogItem",
+  "catalogModifier",
+  "catalogModifierGroup",
   "catalogSection",
   "storePhoto",
   "userCoupon",
@@ -33,6 +35,8 @@ export const ADMIN_SCOPE_AUDIT_RESOURCES: AuditResource[] = [
 
 export const PLATFORM_ADMIN_AUDIT_RESOURCES: AuditResource[] = [
   "catalogItem",
+  "catalogModifier",
+  "catalogModifierGroup",
   "catalogSection",
 ];
 
@@ -110,6 +114,12 @@ export const getAuditLogHref = (
       return rootId
         ? `/catalog/sections/${rootId}/${resourceId}/audit-logs`
         : null;
+    case "catalogModifierGroup":
+      return `/catalog/modifier-groups/${resourceId}/audit-logs`;
+    case "catalogModifier":
+      return rootId
+        ? `/catalog/modifier-groups/${rootId}/${resourceId}/audit-logs`
+        : null;
     case "waitlistTicket":
       return `/waitlist/list/${resourceId}/audit-logs`;
     case "orderReview":
@@ -130,8 +140,6 @@ export const getAuditLogHref = (
         ? null
         : `${ATTENDANCE_AUDIT_LOG_PATHS[resource]}/${resourceId}/audit-logs`;
     case "cashDevice":
-    case "catalogModifierGroup":
-    case "catalogModifier":
     case "catalogItemModifierGroup":
     case "catalogItemAddOn":
     case "checklistTemplate":
