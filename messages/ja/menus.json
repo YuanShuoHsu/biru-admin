@@ -167,6 +167,25 @@
       "placeholder": "画像URLを入力してください"
     },
     "label": "品目",
+    "labels": {
+      "description": "この店舗のレシピと食材から算出されます。開店前に1品ずつ確認してください。食材やレシピを変更すると更新されます。",
+      "dietMismatch": "食事制限が「{diet}」ですが、レシピと一致しません",
+      "geneticallyModified": "遺伝子組換えを含む",
+      "label": "メニュー表示",
+      "origins": {
+        "beef": "牛肉の原産地",
+        "pork": "豚肉の原産地"
+      },
+      "underivable": "レシピがないため算出できません",
+      "vegetarianCategory": {
+        "Vegan": "完全菜食（ヴィーガン）",
+        "Ovo": "卵菜食",
+        "Lacto": "乳菜食",
+        "OvoLacto": "乳卵菜食",
+        "FivePungent": "五葷を含む菜食",
+        "None": "菜食ではありません"
+      }
+    },
     "modifierGroups": {
       "actions": {
         "attach": {

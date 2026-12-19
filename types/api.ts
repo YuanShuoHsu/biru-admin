@@ -15005,6 +15005,27 @@ export interface components {
       /** @description 任一材料缺單價時為 null */
       cost?: number | null;
     };
+    MenuLabelsDto: {
+      /** @description 食譜原料（含自製半成品的原料）的豬肉、牛肉原產地，去重後依國家代碼排序；沒有該畜種時不帶該 key */
+      animalOrigins: components["schemas"]["AnimalOriginsDto"];
+      /** @description 任一原料含基因改造 */
+      geneticallyModified: boolean;
+      /** @description 各原料過敏原的聯集 */
+      allergens: components["schemas"]["Allergen"][];
+      /**
+       * @description 臺灣素食五類；含肉類或海鮮、或 derivable 為 false 時為 null
+       * @enum {string|null}
+       */
+      vegetarianCategory:
+        | "Vegan"
+        | "Ovo"
+        | "Lacto"
+        | "OvoLacto"
+        | "FivePungent"
+        | null;
+      /** @description 有食譜且食譜有原料；false 時無法推算，其他欄位為空值，不代表不含這些成分 */
+      derivable: boolean;
+    };
     MenuItemResponseDto: {
       id: string;
       menuId: string;
@@ -15050,6 +15071,8 @@ export interface components {
       nutrition?: components["schemas"]["NutritionInformationDto"] | null;
       offer?: components["schemas"]["OfferResponseDto"] | null;
       recipe?: components["schemas"]["MenuItemRecipeResponseDto"] | null;
+      /** @description 由品項的食譜推算；只有分類的品項列表回傳 */
+      labels?: components["schemas"]["MenuLabelsDto"];
       /** Format: date-time */
       createdAt: string;
       /** Format: date-time */
@@ -15448,6 +15471,8 @@ export interface components {
       requiredModifiersMissing: boolean;
       /** @description 這個品項上、不能和這個選項一起選的門市客製選項（modifier）id，已含對方設定的反向條件 */
       excludesModifierIds: string[];
+      /** @description 由這個選項的食譜推算；選了它時與品項的標示合併 */
+      labels: components["schemas"]["MenuLabelsDto"];
       sortOrder: number;
       /** Format: date-time */
       createdAt: string;
@@ -15488,6 +15513,8 @@ export interface components {
       recommendedSweetnessLevel?:
         | components["schemas"]["SweetnessLevel"]
         | null;
+      /** @description 由品項的食譜推算 */
+      labels: components["schemas"]["MenuLabelsDto"];
       offers: components["schemas"]["OrderMenuOfferResponseDto"][];
       modifierGroups: components["schemas"]["OrderMenuModifierGroupResponseDto"][];
       /** @description 在這個品項停用的門市客製選項（modifier）id，對應 modifierGroups 內選項的 id；選項仍會列出但不可選 */
@@ -15548,6 +15575,8 @@ export interface components {
       sortOrder: number;
       /** @description 近期售出數量（含被加購的次數）減去同期退款份數；退款多於售出時為負數 */
       sold: number;
+      /** @description 由品項的食譜推算 */
+      labels: components["schemas"]["MenuLabelsDto"];
       offers: components["schemas"]["OrderMenuOfferResponseDto"][];
       addOns: components["schemas"]["OrderMenuAddOnResponseDto"][];
       modifierGroups: components["schemas"]["OrderMenuModifierGroupResponseDto"][];
@@ -39557,6 +39586,9 @@ export const createMenuItemDtoSuitableForDietValues: ReadonlyArray<
   "VeganDiet",
   "VegetarianDiet",
 ];
+export const menuLabelsDtoVegetarianCategoryValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["MenuLabelsDto"]["vegetarianCategory"]
+> = ["Vegan", "Ovo", "Lacto", "OvoLacto", "FivePungent"];
 export const menuItemResponseDtoSuitableForDietValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["MenuItemResponseDto"]["suitableForDiet"]
 > = [
