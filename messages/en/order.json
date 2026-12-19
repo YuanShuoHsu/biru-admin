@@ -159,6 +159,13 @@
       "RegularIce": "Regular ice",
       "Warm": "Warm"
     },
+    "spiceLevels": {
+      "ExtraSpicy": "Extra spicy",
+      "LittleSpicy": "Slightly spicy",
+      "MediumSpicy": "Medium spicy",
+      "MildSpicy": "Mild",
+      "NotSpicy": "Not spicy"
+    },
     "stockLeft": "Only {stock} left",
     "sweetnessLevels": {
       "FullSugar": "Full sugar",

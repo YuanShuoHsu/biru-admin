@@ -315,6 +315,9 @@
     "letter": "슬러그에는 최소 하나의 영문자가 포함되어야 합니다.",
     "required": "슬러그는 필수입니다."
   },
+  "spiceLevel": {
+    "bothSelected": "추천 맵기와 고정 맵기 중 하나만 선택할 수 있습니다"
+  },
   "startsAt": {
     "required": "시작 시간은 필수입니다."
   },
