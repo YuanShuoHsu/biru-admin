@@ -167,6 +167,25 @@
       "placeholder": "이미지 URL을 입력해 주세요"
     },
     "label": "항목",
+    "labels": {
+      "description": "이 매장의 레시피와 식재료로 산출합니다. 개점 전에 품목별로 확인하세요. 식재료나 레시피를 바꾸면 함께 갱신됩니다.",
+      "dietMismatch": "식이 제한이 \"{diet}\"(으)로 표시되어 있지만 레시피와 맞지 않음",
+      "geneticallyModified": "유전자변형 포함",
+      "label": "메뉴 표시",
+      "origins": {
+        "beef": "쇠고기 원산지",
+        "pork": "돼지고기 원산지"
+      },
+      "underivable": "레시피가 없어 산출할 수 없음",
+      "vegetarianCategory": {
+        "Vegan": "완전 채식(비건)",
+        "Ovo": "오보 채식",
+        "Lacto": "락토 채식",
+        "OvoLacto": "락토오보 채식",
+        "FivePungent": "오신채 포함 채식",
+        "None": "채식 아님"
+      }
+    },
     "modifierGroups": {
       "actions": {
         "attach": {

@@ -8,6 +8,7 @@ import { useCallback, useMemo, useState } from "react";
 import useSWR from "swr";
 
 import CreateMenuItemDialog from "./CreateMenuItemDialog";
+import MenuLabelsCell from "./MenuLabelsCell";
 import UpdateMenuItemDialog from "./UpdateMenuItemDialog";
 
 import AuditLogButton from "@/components/AuditLogButton";
@@ -708,6 +709,16 @@ const MenusMenuIdSectionId = ({
           ),
         type: "singleSelect",
         valueOptions: enumOptions.sweetness,
+      },
+      {
+        description: tMenus("items.labels.description"),
+        field: "labels",
+        filterable: false,
+        headerName: tMenus("items.labels.label"),
+        renderCell: ({ row }: GridRenderCellParams<MenuItem>) => (
+          <MenuLabelsCell item={row} />
+        ),
+        sortable: false,
       },
       {
         field: "price",

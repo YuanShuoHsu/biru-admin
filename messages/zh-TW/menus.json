@@ -167,6 +167,25 @@
       "placeholder": "請輸入您的圖片網址"
     },
     "label": "品項",
+    "labels": {
+      "description": "由這間門市的食譜與食材推算，開店前逐項核對；換食材或改食譜後會跟著更新",
+      "dietMismatch": "飲食限制標為「{diet}」，但食譜推算不符",
+      "geneticallyModified": "含基因改造",
+      "label": "菜單標示",
+      "origins": {
+        "beef": "牛肉產地",
+        "pork": "豬肉產地"
+      },
+      "underivable": "沒有食譜，無法推算",
+      "vegetarianCategory": {
+        "Vegan": "全素或純素",
+        "Ovo": "蛋素",
+        "Lacto": "奶素",
+        "OvoLacto": "奶蛋素",
+        "FivePungent": "植物五辛素",
+        "None": "非素食"
+      }
+    },
     "modifierGroups": {
       "actions": {
         "attach": {

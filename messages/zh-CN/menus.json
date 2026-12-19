@@ -167,6 +167,25 @@
       "placeholder": "请输入您的图片网址"
     },
     "label": "品项",
+    "labels": {
+      "description": "由这家门店的食谱与食材推算，开店前逐项核对；换食材或改食谱后会随之更新",
+      "dietMismatch": "饮食限制标为「{diet}」，但食谱推算不符",
+      "geneticallyModified": "含转基因",
+      "label": "菜单标示",
+      "origins": {
+        "beef": "牛肉产地",
+        "pork": "猪肉产地"
+      },
+      "underivable": "没有食谱，无法推算",
+      "vegetarianCategory": {
+        "Vegan": "全素或纯素",
+        "Ovo": "蛋素",
+        "Lacto": "奶素",
+        "OvoLacto": "奶蛋素",
+        "FivePungent": "植物五辛素",
+        "None": "非素食"
+      }
+    },
     "modifierGroups": {
       "actions": {
         "attach": {

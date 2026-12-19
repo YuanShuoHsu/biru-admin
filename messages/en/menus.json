@@ -167,6 +167,25 @@
       "placeholder": "Please enter your image URL"
     },
     "label": "Items",
+    "labels": {
+      "description": "Derived from this store's recipes and ingredients. Check each item before opening; they update when ingredients or recipes change.",
+      "dietMismatch": "Marked \"{diet}\" but the recipe doesn't match",
+      "geneticallyModified": "Contains GMO",
+      "label": "Menu labels",
+      "origins": {
+        "beef": "Beef origin",
+        "pork": "Pork origin"
+      },
+      "underivable": "No recipe, can't derive",
+      "vegetarianCategory": {
+        "Vegan": "Vegan",
+        "Ovo": "Ovo-vegetarian",
+        "Lacto": "Lacto-vegetarian",
+        "OvoLacto": "Lacto-ovo vegetarian",
+        "FivePungent": "Vegetarian with five pungent spices",
+        "None": "Not vegetarian"
+      }
+    },
     "modifierGroups": {
       "actions": {
         "attach": {
