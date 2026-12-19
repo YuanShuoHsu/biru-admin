@@ -159,6 +159,13 @@
       "RegularIce": "正常冰",
       "Warm": "溫"
     },
+    "spiceLevels": {
+      "ExtraSpicy": "大辣",
+      "LittleSpicy": "小辣",
+      "MediumSpicy": "中辣",
+      "MildSpicy": "微辣",
+      "NotSpicy": "不辣"
+    },
     "stockLeft": "剩餘 {stock}",
     "sweetnessLevels": {
       "FullSugar": "全糖",

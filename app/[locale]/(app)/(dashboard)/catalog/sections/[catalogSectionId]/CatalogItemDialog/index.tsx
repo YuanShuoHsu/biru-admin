@@ -39,6 +39,7 @@ import { useDialogStore } from "@/providers/dialog-store-provider";
 import {
   servingTemperatureLevelValues,
   servingTemperatureValues,
+  spiceLevelValues,
   sweetnessLevelValues,
   sweetnessValues,
 } from "@/types/api";
@@ -46,6 +47,7 @@ import type { CatalogItem } from "@/types/catalog";
 import type {
   ServingTemperature,
   ServingTemperatureLevel,
+  SpiceLevel,
   SweetnessLevel,
 } from "@/types/menus";
 
@@ -96,6 +98,7 @@ const CatalogItemDialog = ({
     defaultValues: {
       description: item?.description ?? {},
       discontinued: item?.discontinued ?? false,
+      fixedSpiceLevel: item?.fixedSpiceLevel ?? null,
       fixedSweetnessLevel: item?.fixedSweetnessLevel ?? null,
       name: item?.name ?? {},
       priceSpecification: {
@@ -105,6 +108,7 @@ const CatalogItemDialog = ({
       },
       recommendedServingTemperatureLevel:
         item?.recommendedServingTemperatureLevel ?? null,
+      recommendedSpiceLevel: item?.recommendedSpiceLevel ?? null,
       recommendedSweetnessLevel: item?.recommendedSweetnessLevel ?? null,
       servingTemperatures: item?.servingTemperatures ?? [],
       suggestedPrice: item?.suggestedPrice ?? "",
@@ -132,6 +136,11 @@ const CatalogItemDialog = ({
     control,
     name: "recommendedSweetnessLevel",
   });
+  const recommendedSpiceLevel = useWatch({
+    control,
+    name: "recommendedSpiceLevel",
+  });
+  const fixedSpiceLevel = useWatch({ control, name: "fixedSpiceLevel" });
   const suggestedPrice = useWatch({ control, name: "suggestedPrice" });
   const priceSpecificationPrice = useWatch({
     control,
@@ -150,10 +159,12 @@ const CatalogItemDialog = ({
   const onSubmitHandler = async ({
     description,
     discontinued,
+    fixedSpiceLevel,
     fixedSweetnessLevel,
     name,
     priceSpecification,
     recommendedServingTemperatureLevel,
+    recommendedSpiceLevel,
     recommendedSweetnessLevel,
     servingTemperatures,
     suggestedPrice,
@@ -165,6 +176,7 @@ const CatalogItemDialog = ({
       const body = {
         description,
         discontinued,
+        fixedSpiceLevel,
         fixedSweetnessLevel: sweetness === "Fixed" ? fixedSweetnessLevel : null,
         name,
         priceSpecification: priceSpecification.price
@@ -179,6 +191,7 @@ const CatalogItemDialog = ({
             }
           : null,
         recommendedServingTemperatureLevel,
+        recommendedSpiceLevel,
         recommendedSweetnessLevel:
           sweetness === "Adjustable" ? recommendedSweetnessLevel : null,
         servingTemperatures,
@@ -447,6 +460,82 @@ const CatalogItemDialog = ({
           ))}
         </TextField>
       )}
+      <TextField
+        error={!!errors.recommendedSpiceLevel}
+        fullWidth
+        helperText={
+          errors.recommendedSpiceLevel?.message ||
+          tCatalog("items.recommendedSpiceLevel.helperText")
+        }
+        label={`${tCatalog("items.recommendedSpiceLevel.label")} ${tCommon("optional")}`}
+        onChange={(event) =>
+          setValue(
+            "recommendedSpiceLevel",
+            (event.target.value || null) as SpiceLevel | null,
+          )
+        }
+        select
+        slotProps={{
+          inputLabel: { shrink: true },
+          select: {
+            displayEmpty: true,
+            renderValue: () =>
+              recommendedSpiceLevel ? (
+                tOrder(`menuItem.spiceLevels.${recommendedSpiceLevel}`)
+              ) : (
+                <em>{tCatalog("items.recommendedSpiceLevel.placeholder")}</em>
+              ),
+          },
+        }}
+        value={recommendedSpiceLevel || ""}
+      >
+        <MenuItem value="">
+          <em>{tCatalog("items.recommendedSpiceLevel.placeholder")}</em>
+        </MenuItem>
+        {spiceLevelValues.map((value) => (
+          <MenuItem key={value} value={value}>
+            {tOrder(`menuItem.spiceLevels.${value}`)}
+          </MenuItem>
+        ))}
+      </TextField>
+      <TextField
+        error={!!errors.fixedSpiceLevel}
+        fullWidth
+        helperText={
+          errors.fixedSpiceLevel?.message ||
+          tCatalog("items.fixedSpiceLevel.helperText")
+        }
+        label={`${tCatalog("items.fixedSpiceLevel.label")} ${tCommon("optional")}`}
+        onChange={(event) =>
+          setValue(
+            "fixedSpiceLevel",
+            (event.target.value || null) as SpiceLevel | null,
+          )
+        }
+        select
+        slotProps={{
+          inputLabel: { shrink: true },
+          select: {
+            displayEmpty: true,
+            renderValue: () =>
+              fixedSpiceLevel ? (
+                tOrder(`menuItem.spiceLevels.${fixedSpiceLevel}`)
+              ) : (
+                <em>{tCatalog("items.fixedSpiceLevel.placeholder")}</em>
+              ),
+          },
+        }}
+        value={fixedSpiceLevel || ""}
+      >
+        <MenuItem value="">
+          <em>{tCatalog("items.fixedSpiceLevel.placeholder")}</em>
+        </MenuItem>
+        {spiceLevelValues.map((value) => (
+          <MenuItem key={value} value={value}>
+            {tOrder(`menuItem.spiceLevels.${value}`)}
+          </MenuItem>
+        ))}
+      </TextField>
       <NumericFormat
         allowNegative={false}
         customInput={TextField}

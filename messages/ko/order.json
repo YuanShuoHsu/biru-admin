@@ -159,6 +159,13 @@
       "RegularIce": "얼음 보통",
       "Warm": "따뜻하게"
     },
+    "spiceLevels": {
+      "ExtraSpicy": "아주 맵게",
+      "LittleSpicy": "약간 맵게",
+      "MediumSpicy": "중간 맵게",
+      "MildSpicy": "순한 맛",
+      "NotSpicy": "안 맵게"
+    },
     "stockLeft": "남은 수량 {stock}",
     "sweetnessLevels": {
       "FullSugar": "설탕 보통",

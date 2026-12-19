@@ -146,9 +146,12 @@ const FIELD_LABEL_KEYS = {
   servingTemperatures: "field.servingTemperatures",
   sweetness: "field.sweetness",
   fixedSweetnessLevel: "field.fixedSweetnessLevel",
+  fixedSpiceLevel: "field.fixedSpiceLevel",
   recommendedServingTemperatureLevel:
     "field.recommendedServingTemperatureLevel",
   recommendedSweetnessLevel: "field.recommendedSweetnessLevel",
+  recommendedSpiceLevel: "field.recommendedSpiceLevel",
+  spiceLevel: "field.spiceLevel",
   availability: "field.availability",
   availableModes: "field.availableModes",
   isActive: "field.isActive",

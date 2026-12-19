@@ -4,6 +4,7 @@ import * as z from "zod";
 import {
   servingTemperatureLevelValues,
   servingTemperatureValues,
+  spiceLevelValues,
   sweetnessLevelValues,
   sweetnessValues,
 } from "@/types/api";
@@ -46,6 +47,8 @@ export const useCatalogItemFormSchema = () => {
       sweetness: z.enum(sweetnessValues),
       fixedSweetnessLevel: z.enum(sweetnessLevelValues).nullable(),
       recommendedSweetnessLevel: z.enum(sweetnessLevelValues).nullable(),
+      recommendedSpiceLevel: z.enum(spiceLevelValues).nullable(),
+      fixedSpiceLevel: z.enum(spiceLevelValues).nullable(),
       suggestedPrice: z.string().trim(),
       priceSpecification: z
         .object({
@@ -69,6 +72,14 @@ export const useCatalogItemFormSchema = () => {
       {
         message: tValidation("fixedSweetnessLevel.notSelected"),
         path: ["fixedSweetnessLevel"],
+      },
+    )
+    .refine(
+      ({ fixedSpiceLevel, recommendedSpiceLevel }) =>
+        !fixedSpiceLevel || !recommendedSpiceLevel,
+      {
+        message: tValidation("spiceLevel.bothSelected"),
+        path: ["fixedSpiceLevel"],
       },
     );
 };

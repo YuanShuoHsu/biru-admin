@@ -37,6 +37,11 @@
       },
       "status": "Availability"
     },
+    "fixedSpiceLevel": {
+      "helperText": "Only for spicy items whose spice level can't be adjusted; such items can't link a group with spice level options",
+      "label": "Fixed spice level",
+      "placeholder": "Not fixed"
+    },
     "label": "Items",
     "priceSpecification": {
       "price": {
@@ -50,6 +55,11 @@
       "validThrough": {
         "label": "Sale ends"
       }
+    },
+    "recommendedSpiceLevel": {
+      "helperText": "Only marked as recommended when ordering, not preselected; must be a spice option in this item's linked groups",
+      "label": "Recommended spice level",
+      "placeholder": "No recommendation"
     },
     "suggestedPrice": {
       "helperText": "Used when a store has not set its own price",
@@ -159,6 +169,11 @@
     },
     "servingTemperatures": {
       "helperText": "Only available when the item is ordered at one of these temperatures; leave all unchecked to allow any"
+    },
+    "spiceLevel": {
+      "helperText": "Used in a spice level group so the system knows how spicy this option is; can't repeat within a group",
+      "label": "Spice level",
+      "placeholder": "Not a spice level option"
     }
   },
   "reorder": "Order",

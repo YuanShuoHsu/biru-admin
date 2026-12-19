@@ -37,6 +37,11 @@
       },
       "status": "販売状況"
     },
+    "fixedSpiceLevel": {
+      "helperText": "辛さを調整できない辛い商品のみ選択します。選択すると辛さのオプションがあるグループを紐づけられません",
+      "label": "固定の辛さ",
+      "placeholder": "固定しない"
+    },
     "label": "品目",
     "priceSpecification": {
       "price": {
@@ -50,6 +55,11 @@
       "validThrough": {
         "label": "セール終了"
       }
+    },
+    "recommendedSpiceLevel": {
+      "helperText": "注文時に「おすすめ」と表示するだけで、自動では選択されません。この商品に紐づくグループで選べる辛さにしてください",
+      "label": "おすすめの辛さ",
+      "placeholder": "おすすめなし"
     },
     "suggestedPrice": {
       "helperText": "店舗が独自の価格を設定していない場合に使用します",
@@ -159,6 +169,11 @@
     },
     "servingTemperatures": {
       "helperText": "品目でこれらの提供温度が選ばれたときのみ選べます。すべて未選択の場合は制限なし"
+    },
+    "spiceLevel": {
+      "helperText": "辛さのグループで、このオプションの辛さをシステムに伝えます。同じグループ内で重複できません",
+      "label": "辛さ",
+      "placeholder": "辛さのオプションではない"
     }
   },
   "reorder": "並び替え",

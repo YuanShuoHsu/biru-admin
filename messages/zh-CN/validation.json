@@ -315,6 +315,9 @@
     "letter": "网址识别码必须包含至少一个英文字母。",
     "required": "网址识别码为必填。"
   },
+  "spiceLevel": {
+    "bothSelected": "推荐辣度与固定辣度只能二选一"
+  },
   "startsAt": {
     "required": "开始时间为必填。"
   },

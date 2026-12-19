@@ -39,6 +39,7 @@ import {
   cupSealValues,
   cupSizeValues,
   servingTemperatureValues,
+  spiceLevelValues,
 } from "@/types/api";
 import type {
   CatalogModifier,
@@ -48,7 +49,7 @@ import type {
   CupSeal,
   CupSize,
 } from "@/types/catalog";
-import type { ServingTemperature } from "@/types/menus";
+import type { ServingTemperature, SpiceLevel } from "@/types/menus";
 
 import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
@@ -100,6 +101,7 @@ const CatalogModifierDialog = ({
   const tCatalog = useTranslations("catalog");
   const tCommon = useTranslations("common");
   const tMenus = useTranslations("menus");
+  const tOrder = useTranslations("order");
 
   const uploadKey = modifier
     ? `update-catalog-modifier-image-${modifier.id}`
@@ -141,6 +143,7 @@ const CatalogModifierDialog = ({
       priceAdjustment: modifier?.priceAdjustment ?? "",
       requiresModifierIds: modifier?.requiresModifierIds ?? [],
       servingTemperatures: modifier?.servingTemperatures ?? [],
+      spiceLevel: modifier?.spiceLevel ?? null,
     },
     resolver: zodResolver(catalogModifierFormSchema),
   });
@@ -153,6 +156,7 @@ const CatalogModifierDialog = ({
   });
   const cupSize = useWatch({ control, name: "cupSize" });
   const cupSeal = useWatch({ control, name: "cupSeal" });
+  const spiceLevel = useWatch({ control, name: "spiceLevel" });
   const servingTemperatures = useWatch({
     control,
     name: "servingTemperatures",
@@ -182,6 +186,7 @@ const CatalogModifierDialog = ({
     priceAdjustment,
     requiresModifierIds,
     servingTemperatures,
+    spiceLevel,
   }: CatalogModifierForm) => {
     try {
       setDialog({ confirmLoading: true });
@@ -197,6 +202,7 @@ const CatalogModifierDialog = ({
         servingTemperatures: servingTemperatures.length
           ? servingTemperatures
           : null,
+        spiceLevel,
       };
 
       if (modifier) {
@@ -419,6 +425,44 @@ const CatalogModifierDialog = ({
         {cupSealValues.map((value) => (
           <MenuItem key={value} value={value}>
             {tCatalog(`modifiers.cupSeal.options.${value}`)}
+          </MenuItem>
+        ))}
+      </TextField>
+      <TextField
+        error={!!errors.spiceLevel}
+        fullWidth
+        helperText={
+          errors.spiceLevel?.message ||
+          tCatalog("modifiers.spiceLevel.helperText")
+        }
+        label={`${tCatalog("modifiers.spiceLevel.label")} ${tCommon("optional")}`}
+        onChange={(event) =>
+          setValue(
+            "spiceLevel",
+            (event.target.value || null) as SpiceLevel | null,
+          )
+        }
+        select
+        slotProps={{
+          inputLabel: { shrink: true },
+          select: {
+            displayEmpty: true,
+            renderValue: () =>
+              spiceLevel ? (
+                tOrder(`menuItem.spiceLevels.${spiceLevel}`)
+              ) : (
+                <em>{tCatalog("modifiers.spiceLevel.placeholder")}</em>
+              ),
+          },
+        }}
+        value={spiceLevel || ""}
+      >
+        <MenuItem value="">
+          <em>{tCatalog("modifiers.spiceLevel.placeholder")}</em>
+        </MenuItem>
+        {spiceLevelValues.map((value) => (
+          <MenuItem key={value} value={value}>
+            {tOrder(`menuItem.spiceLevels.${value}`)}
           </MenuItem>
         ))}
       </TextField>

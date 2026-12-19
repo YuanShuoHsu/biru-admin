@@ -10395,6 +10395,16 @@ export interface components {
       /** @example 2 g */
       unsaturatedFatContent?: string;
     };
+    /**
+     * @description 推薦的辣度，須是品項連結的選項群組裡某個選項的辣度；只在點餐時標示，不自動帶入。不能與 fixedSpiceLevel 同時有值
+     * @enum {string}
+     */
+    SpiceLevel:
+      | "NotSpicy"
+      | "MildSpicy"
+      | "LittleSpicy"
+      | "MediumSpicy"
+      | "ExtraSpicy";
     PriceSpecificationDto: {
       /** @example 150.00 */
       price: string;
@@ -10453,6 +10463,10 @@ export interface components {
         | components["schemas"]["SweetnessLevel"]
         | null;
       nutrition?: components["schemas"]["NutritionInformationDto"];
+      /** @description 推薦的辣度，須是品項連結的選項群組裡某個選項的辣度；只在點餐時標示，不自動帶入。不能與 fixedSpiceLevel 同時有值 */
+      recommendedSpiceLevel?: components["schemas"]["SpiceLevel"] | null;
+      /** @description 不能調辣度的辣味品項的辣度；有值時品項不能連結有辣度選項的群組。不能與 recommendedSpiceLevel 同時有值 */
+      fixedSpiceLevel?: components["schemas"]["SpiceLevel"] | null;
       /**
        * @description 建議售價；門市沒有自訂售價時使用
        * @example 150.00
@@ -10514,6 +10528,10 @@ export interface components {
       createdAt: string;
       /** Format: date-time */
       updatedAt: string;
+      /** @description 推薦的辣度；只在點餐時標示 */
+      recommendedSpiceLevel: components["schemas"]["SpiceLevel"] | null;
+      /** @description 不能調辣度的辣味品項的辣度 */
+      fixedSpiceLevel: components["schemas"]["SpiceLevel"] | null;
       /** @description null 為品牌品項，有值為該門市的獨家品項 */
       ownerOrganizationId: string | null;
       catalogSectionId: string | null;
@@ -10571,6 +10589,10 @@ export interface components {
         | components["schemas"]["SweetnessLevel"]
         | null;
       nutrition?: components["schemas"]["NutritionInformationDto"];
+      /** @description 推薦的辣度，須是品項連結的選項群組裡某個選項的辣度；只在點餐時標示，不自動帶入。不能與 fixedSpiceLevel 同時有值 */
+      recommendedSpiceLevel?: components["schemas"]["SpiceLevel"] | null;
+      /** @description 不能調辣度的辣味品項的辣度；有值時品項不能連結有辣度選項的群組。不能與 recommendedSpiceLevel 同時有值 */
+      fixedSpiceLevel?: components["schemas"]["SpiceLevel"] | null;
       /**
        * @description 建議售價；門市沒有自訂售價時使用
        * @example 150.00
@@ -10673,6 +10695,8 @@ export interface components {
       cupSize?: components["schemas"]["CupSize"] | null;
       /** @description 這個選項指定的封口；null 代表不指定 */
       cupSeal?: components["schemas"]["CupSeal"] | null;
+      /** @description 這個選項代表的辣度，用在辣度群組；同一個群組內不能重複。null 代表不是辣度選項 */
+      spiceLevel?: components["schemas"]["SpiceLevel"] | null;
       /** @description 只在品項選了這些供應溫度時可選；null 代表不限，沒有供應溫度的品項一律可選 */
       servingTemperatures?:
         | components["schemas"]["ServingTemperature"][]
@@ -10703,6 +10727,8 @@ export interface components {
       cupSize: components["schemas"]["CupSize"] | null;
       /** @description 這個選項指定的封口 */
       cupSeal: components["schemas"]["CupSeal"] | null;
+      /** @description 這個選項代表的辣度；不是辣度選項時為 null */
+      spiceLevel: components["schemas"]["SpiceLevel"] | null;
       /** @description 只在品項選了這些供應溫度時可選；null 代表不限 */
       servingTemperatures: components["schemas"]["ServingTemperature"][] | null;
       /** @description 要先選了其中任一個才能選這個選項的目錄客製選項 id */
@@ -10735,6 +10761,8 @@ export interface components {
       cupSize?: components["schemas"]["CupSize"] | null;
       /** @description 這個選項指定的封口；null 代表不指定 */
       cupSeal?: components["schemas"]["CupSeal"] | null;
+      /** @description 這個選項代表的辣度，用在辣度群組；同一個群組內不能重複。null 代表不是辣度選項 */
+      spiceLevel?: components["schemas"]["SpiceLevel"] | null;
       /** @description 只在品項選了這些供應溫度時可選；null 代表不限，沒有供應溫度的品項一律可選 */
       servingTemperatures?:
         | components["schemas"]["ServingTemperature"][]
@@ -10893,6 +10921,10 @@ export interface components {
         | components["schemas"]["SweetnessLevel"]
         | null;
       nutrition?: components["schemas"]["NutritionInformationDto"];
+      /** @description 推薦的辣度，須是品項連結的選項群組裡某個選項的辣度；只在點餐時標示，不自動帶入。不能與 fixedSpiceLevel 同時有值 */
+      recommendedSpiceLevel?: components["schemas"]["SpiceLevel"] | null;
+      /** @description 不能調辣度的辣味品項的辣度；有值時品項不能連結有辣度選項的群組。不能與 recommendedSpiceLevel 同時有值 */
+      fixedSpiceLevel?: components["schemas"]["SpiceLevel"] | null;
       /**
        * @description 建議售價；門市沒有自訂售價時使用
        * @example 150.00
@@ -15471,6 +15503,8 @@ export interface components {
       requiredModifiersMissing: boolean;
       /** @description 這個品項上、不能和這個選項一起選的門市客製選項（modifier）id，已含對方設定的反向條件 */
       excludesModifierIds: string[];
+      /** @description 這個選項代表的辣度；不是辣度選項時為 null */
+      spiceLevel: components["schemas"]["SpiceLevel"] | null;
       /** @description 由這個選項的食譜推算；選了它時與品項的標示合併 */
       labels: components["schemas"]["MenuLabelsDto"];
       sortOrder: number;
@@ -15513,6 +15547,10 @@ export interface components {
       recommendedSweetnessLevel?:
         | components["schemas"]["SweetnessLevel"]
         | null;
+      /** @description 推薦的辣度，對應某個辣度選項的 spiceLevel；只在點餐時標示，不自動帶入 */
+      recommendedSpiceLevel: components["schemas"]["SpiceLevel"] | null;
+      /** @description 不能調辣度的辣味品項的辣度 */
+      fixedSpiceLevel: components["schemas"]["SpiceLevel"] | null;
       /** @description 由品項的食譜推算 */
       labels: components["schemas"]["MenuLabelsDto"];
       offers: components["schemas"]["OrderMenuOfferResponseDto"][];
@@ -15569,6 +15607,10 @@ export interface components {
       recommendedSweetnessLevel?:
         | components["schemas"]["SweetnessLevel"]
         | null;
+      /** @description 推薦的辣度，對應某個辣度選項的 spiceLevel；只在點餐時標示，不自動帶入 */
+      recommendedSpiceLevel: components["schemas"]["SpiceLevel"] | null;
+      /** @description 不能調辣度的辣味品項的辣度 */
+      fixedSpiceLevel: components["schemas"]["SpiceLevel"] | null;
       /** @description 可販售的點餐模式 */
       availableModes: components["schemas"]["OrderMode"][];
       nutrition?: components["schemas"]["NutritionInformationDto"] | null;
@@ -38499,6 +38541,9 @@ export const servingTemperatureValues: ReadonlyArray<
 export const sweetnessValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["Sweetness"]
 > = ["NotApplicable", "Fixed", "Adjustable"];
+export const spiceLevelValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["SpiceLevel"]
+> = ["NotSpicy", "MildSpicy", "LittleSpicy", "MediumSpicy", "ExtraSpicy"];
 export const createCatalogItemDtoSuitableForDietValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["CreateCatalogItemDto"]["suitableForDiet"]
 > = [

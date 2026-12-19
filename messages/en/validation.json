@@ -315,6 +315,9 @@
     "letter": "Slug must contain at least one letter.",
     "required": "Slug is required."
   },
+  "spiceLevel": {
+    "bothSelected": "Choose either a recommended or a fixed spice level, not both"
+  },
   "startsAt": {
     "required": "Start time is required."
   },

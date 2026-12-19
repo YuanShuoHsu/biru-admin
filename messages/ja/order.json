@@ -159,6 +159,13 @@
       "RegularIce": "氷普通",
       "Warm": "ぬるめ"
     },
+    "spiceLevels": {
+      "ExtraSpicy": "大辛",
+      "LittleSpicy": "小辛",
+      "MediumSpicy": "中辛",
+      "MildSpicy": "ほんのり辛口",
+      "NotSpicy": "辛さなし"
+    },
     "stockLeft": "残り {stock}",
     "sweetnessLevels": {
       "FullSugar": "砂糖普通",

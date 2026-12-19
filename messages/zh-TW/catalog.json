@@ -37,6 +37,11 @@
       },
       "status": "供應狀態"
     },
+    "fixedSpiceLevel": {
+      "helperText": "辣度不能調整的辣味商品才選；選了就不能連結有辣度選項的群組",
+      "label": "固定辣度",
+      "placeholder": "不固定"
+    },
     "label": "品項",
     "priceSpecification": {
       "price": {
@@ -50,6 +55,11 @@
       "validThrough": {
         "label": "促銷結束"
       }
+    },
+    "recommendedSpiceLevel": {
+      "helperText": "只在點餐時標示「推薦」，不自動帶入；要是這個商品連結的群組裡可選的辣度",
+      "label": "推薦辣度",
+      "placeholder": "不推薦"
     },
     "suggestedPrice": {
       "helperText": "門市沒有自訂售價時使用",
@@ -159,6 +169,11 @@
     },
     "servingTemperatures": {
       "helperText": "只在品項選了這些供應溫度時可選；都不勾代表不限"
+    },
+    "spiceLevel": {
+      "helperText": "用在「辣度」群組，讓系統知道這個選項是幾辣；同一個群組內不能重複",
+      "label": "辣度",
+      "placeholder": "不是辣度選項"
     }
   },
   "reorder": "排序",
