@@ -315,6 +315,9 @@
     "letter": "網址識別碼必須包含至少一個英文字母。",
     "required": "網址識別碼為必填。"
   },
+  "spiceLevel": {
+    "bothSelected": "推薦辣度與固定辣度只能擇一"
+  },
   "startsAt": {
     "required": "開始時間為必填。"
   },

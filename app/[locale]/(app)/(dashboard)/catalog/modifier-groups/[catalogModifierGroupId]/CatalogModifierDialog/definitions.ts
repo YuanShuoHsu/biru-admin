@@ -5,6 +5,7 @@ import {
   cupSealValues,
   cupSizeValues,
   servingTemperatureValues,
+  spiceLevelValues,
 } from "@/types/api";
 
 import { refineRequiredLocalizedText } from "@/utils/locale";
@@ -22,6 +23,7 @@ export const useCatalogModifierFormSchema = () => {
     customerProvidedCup: z.boolean(),
     cupSize: z.enum(cupSizeValues).nullable(),
     cupSeal: z.enum(cupSealValues).nullable(),
+    spiceLevel: z.enum(spiceLevelValues).nullable(),
     servingTemperatures: z.array(z.enum(servingTemperatureValues)),
     requiresModifierIds: z.array(z.string()),
     excludesModifierIds: z.array(z.string()),
