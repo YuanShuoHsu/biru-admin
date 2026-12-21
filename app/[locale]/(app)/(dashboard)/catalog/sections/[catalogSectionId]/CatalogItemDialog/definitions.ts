@@ -65,6 +65,13 @@ export const useCatalogItemFormSchema = () => {
           },
         ),
       discontinued: z.boolean(),
+      modifierGroupIds: z.array(z.string()),
+      addOns: z.array(
+        z.object({
+          catalogItemId: z.string().nullable(),
+          catalogSectionId: z.string().nullable(),
+        }),
+      ),
     })
     .refine(
       ({ fixedSweetnessLevel, sweetness }) =>
