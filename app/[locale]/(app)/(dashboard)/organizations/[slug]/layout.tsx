@@ -45,6 +45,9 @@ const getTabAccess = async (params: OrganizationsSlugLayoutProps["params"]) => {
     canReadTaxRegistration:
       isPlatformAdmin ||
       hasRolePermission(currentUserRole, { taxRegistration: ["read"] }),
+    canManageTablets:
+      isPlatformAdmin ||
+      hasRolePermission(currentUserRole, { tablet: ["read"] }),
     canUpdateOrganization:
       isPlatformAdmin ||
       hasRolePermission(currentUserRole, { organization: ["update"] }),

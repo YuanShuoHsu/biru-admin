@@ -1,0 +1,240 @@
+"use client";
+
+import { useFormatter, useTranslations } from "next-intl";
+import { enqueueSnackbar } from "notistack";
+import { useCallback, useMemo } from "react";
+import useSWR from "swr";
+
+import CreateTabletDialog from "./CreateTabletDialog";
+
+import DataGrid from "@/components/DataGrid";
+
+import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
+
+import { usePathname, useRouter } from "@/i18n/navigation";
+
+import { LinkOff, TabletMac } from "@mui/icons-material";
+import {
+  Alert,
+  Button,
+  Chip,
+  DialogContentText,
+  IconButton,
+  Stack,
+  Tooltip,
+} from "@mui/material";
+import { styled } from "@mui/material/styles";
+import type { GridColDef, GridRenderCellParams } from "@mui/x-data-grid";
+import { useGridApiRef } from "@mui/x-data-grid";
+
+import { useDialogStore } from "@/providers/dialog-store-provider";
+
+import type { Tablet } from "@/types/organizations";
+
+import { fetcher } from "@/utils/fetcher";
+
+const ActionsStack = styled(Stack)(({ theme }) => ({
+  height: "100%",
+  alignItems: "center",
+  gap: theme.spacing(0.5),
+}));
+
+const ToolbarStack = styled(Stack)(({ theme }) => ({
+  flexWrap: "wrap",
+  alignItems: "center",
+  gap: theme.spacing(1),
+}));
+
+interface OrganizationsSlugTabletsProps {
+  code?: string;
+  organizationSlug: string;
+  rows: Tablet[];
+}
+
+const OrganizationsSlugTablets = ({
+  code,
+  organizationSlug,
+  rows: initialRows,
+}: OrganizationsSlugTabletsProps) => {
+  const apiRef = useGridApiRef();
+
+  const pathname = usePathname();
+  const router = useRouter();
+
+  const { setDialog } = useDialogStore((state) => state);
+
+  const format = useFormatter();
+
+  const tTablets = useTranslations("organizations.tablets");
+
+  const tabletsUrl = `/api/organizations/${organizationSlug}/tablets`;
+
+  const {
+    data: rows = [],
+    isValidating,
+    mutate,
+  } = useSWR<Tablet[]>(tabletsUrl, {
+    fallbackData: initialRows,
+    onSuccess: () => {
+      setTimeout(() => {
+        apiRef.current?.autosizeColumns(autosizeOptions);
+      }, 0);
+    },
+  });
+
+  const handleCreate = useCallback(
+    (pairingCode?: string) =>
+      setDialog({
+        content: (
+          <CreateTabletDialog
+            code={pairingCode}
+            onCreated={() => {
+              mutate();
+
+              if (pairingCode) router.replace(pathname);
+            }}
+            tabletsUrl={tabletsUrl}
+          />
+        ),
+        formId: "create-tablet-form",
+        open: true,
+        title: tTablets("actions.create.title"),
+      }),
+    [mutate, pathname, router, setDialog, tTablets, tabletsUrl],
+  );
+
+  const handleRevoke = useCallback(
+    (tablet: Tablet) =>
+      setDialog({
+        content: (
+          <DialogContentText>
+            {tTablets.rich("actions.revoke.confirm", {
+              bold: (chunks) => <strong>{chunks}</strong>,
+              name: tablet.name,
+            })}
+          </DialogContentText>
+        ),
+        onConfirm: async () => {
+          try {
+            await fetcher(`${tabletsUrl}/${tablet.id}`, { method: "DELETE" });
+
+            enqueueSnackbar(
+              tTablets("actions.revoke.success", { name: tablet.name }),
+              { variant: "success" },
+            );
+          } finally {
+            await mutate();
+          }
+        },
+        open: true,
+        title: tTablets("actions.revoke.title"),
+      }),
+    [mutate, setDialog, tTablets, tabletsUrl],
+  );
+
+  const columns = useMemo<GridColDef[]>(
+    () => [
+      {
+        disableColumnMenu: true,
+        disableExport: true,
+        field: "actions",
+        filterable: false,
+        headerName: tTablets("actions.label"),
+        renderCell: ({ row }: GridRenderCellParams<Tablet>) => (
+          <ActionsStack direction="row">
+            <Tooltip title={tTablets("actions.revoke.title")}>
+              <IconButton
+                color="error"
+                onClick={() => handleRevoke(row)}
+                size="small"
+              >
+                <LinkOff fontSize="small" />
+              </IconButton>
+            </Tooltip>
+          </ActionsStack>
+        ),
+        resizable: false,
+        sortable: false,
+      },
+      { field: "name", headerName: tTablets("name.label") },
+      {
+        field: "purpose",
+        headerName: tTablets("purpose.label"),
+        valueFormatter: (value: Tablet["purpose"]) =>
+          tTablets(`purpose.${value}`),
+      },
+      {
+        field: "claimed",
+        headerName: tTablets("claimed.label"),
+        renderCell: ({ value }: GridRenderCellParams<Tablet, boolean>) => (
+          <Chip
+            color={value ? "success" : "warning"}
+            label={tTablets(value ? "claimed.true" : "claimed.false")}
+            size="small"
+            variant="outlined"
+          />
+        ),
+      },
+      {
+        field: "lastSeenAt",
+        headerName: tTablets("lastSeenAt.label"),
+        valueFormatter: (value: Tablet["lastSeenAt"]) =>
+          value
+            ? format.dateTime(new Date(value), "short")
+            : tTablets("lastSeenAt.never"),
+      },
+      {
+        field: "createdAt",
+        headerName: tTablets("createdAt"),
+        valueFormatter: (value: Tablet["createdAt"]) =>
+          format.dateTime(new Date(value), "short"),
+      },
+    ],
+    [format, handleRevoke, tTablets],
+  );
+
+  return (
+    <>
+      <ToolbarStack direction="row">
+        <Button
+          onClick={() => handleCreate()}
+          size="small"
+          startIcon={<TabletMac />}
+          variant="contained"
+        >
+          {tTablets("actions.create.title")}
+        </Button>
+      </ToolbarStack>
+      {code ? (
+        <Alert
+          action={
+            <Button
+              color="inherit"
+              onClick={() => handleCreate(code)}
+              size="small"
+            >
+              {tTablets("pairing.action")}
+            </Button>
+          }
+          severity="info"
+        >
+          {tTablets("pairing.message", { code })}
+        </Alert>
+      ) : (
+        <Alert severity="info">{tTablets("hint")}</Alert>
+      )}
+      <DataGrid
+        {...DATA_GRID_PROPS}
+        apiRef={apiRef}
+        columns={columns}
+        loading={isValidating}
+        onPaginationModelChange={() =>
+          apiRef.current?.autosizeColumns(autosizeOptions)
+        }
+        rows={rows}
+      />
+    </>
+  );
+};
+
+export default OrganizationsSlugTablets;

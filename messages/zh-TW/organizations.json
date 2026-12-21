@@ -539,6 +539,54 @@
     "open": "營業中",
     "closed": "已停業"
   },
+  "tablets": {
+    "label": "平板",
+    "hint": "在店內平板開啟平板模式後，按「新增平板」輸入畫面上的 8 碼代碼；也可以用手機掃描平板上的 QR code，會直接帶入代碼。",
+    "pairing": {
+      "action": "核准這台平板",
+      "message": "平板代碼 {code} 等待核准。核准前請確認這台平板放在本店。"
+    },
+    "actions": {
+      "label": "操作",
+      "create": {
+        "title": "新增平板",
+        "success": "已核准「{name}」，平板會在幾秒內自動進入平板模式"
+      },
+      "revoke": {
+        "title": "撤銷平板",
+        "confirm": "確定要撤銷 <bold>{name}</bold> 嗎？平板會立即登出平板模式，要再使用必須重新綁定。",
+        "success": "已撤銷「{name}」"
+      }
+    },
+    "code": {
+      "label": "綁定代碼",
+      "placeholder": "例如 ABCD2345",
+      "helperText": "平板畫面上顯示的 8 碼代碼，10 分鐘內有效"
+    },
+    "name": {
+      "label": "名稱",
+      "placeholder": "例如：櫃台左"
+    },
+    "purpose": {
+      "label": "用途",
+      "order": "點餐",
+      "waitlist": "候位取號",
+      "helperText": {
+        "order": "只能內用或外帶點餐，不能取號",
+        "waitlist": "只能取候位號碼，不能點餐"
+      }
+    },
+    "claimed": {
+      "label": "狀態",
+      "true": "使用中",
+      "false": "尚未領取"
+    },
+    "lastSeenAt": {
+      "label": "最後上線",
+      "never": "尚未上線"
+    },
+    "createdAt": "新增時間"
+  },
   "taxRegistration": {
     "label": "稅籍",
     "notSet": "未設定",
