@@ -544,7 +544,7 @@
     "hint": "Open tablet mode on the in-store tablet, then select “Add tablet” and enter the 8-character code shown on its screen. You can also scan the QR code on the tablet with your phone to fill in the code.",
     "pairing": {
       "action": "Approve this tablet",
-      "message": "Tablet code {code} is waiting for approval. Make sure this tablet is in your store before approving it."
+      "message": "Tablet code {code} is waiting for approval and will be paired to “{name}”. Make sure this tablet is in that store before approving it."
     },
     "actions": {
       "label": "Actions",
@@ -554,7 +554,7 @@
       },
       "revoke": {
         "title": "Revoke tablet",
-        "confirm": "Revoke <bold>{name}</bold>? The tablet leaves tablet mode immediately and must be paired again to be used.",
+        "confirm": "Revoke <bold>{name}</bold>? Its pairing stops working immediately, and it must be paired again to be used.",
         "success": "Revoked “{name}”"
       }
     },

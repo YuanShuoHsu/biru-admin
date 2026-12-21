@@ -72,6 +72,7 @@ const OrganizationsSlugTabletsPage = async ({
   return (
     <OrganizationsSlugTablets
       code={[code].flat()[0]?.trim() || undefined}
+      organizationName={data.name}
       organizationSlug={organizationSlug}
       rows={rows}
     />

@@ -10,7 +10,8 @@ export const useTabletFormSchema = () => {
     code: z
       .string()
       .trim()
-      .min(1, { error: tValidation("tabletCode.required") }),
+      .min(1, { error: tValidation("tabletCode.required") })
+      .max(32, { error: tValidation("tabletCode.maxLength") }),
     name: z
       .string()
       .trim()

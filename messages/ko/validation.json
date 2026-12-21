@@ -332,6 +332,7 @@
     "required": "공급업체 이름은 필수입니다."
   },
   "tabletCode": {
+    "maxLength": "연결 코드는 32자 이하여야 합니다.",
     "required": "태블릿에 표시된 연결 코드를 입력하세요."
   },
   "tabletName": {

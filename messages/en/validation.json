@@ -332,6 +332,7 @@
     "required": "Supplier name is required."
   },
   "tabletCode": {
+    "maxLength": "Pairing code must be 32 characters or fewer.",
     "required": "Enter the pairing code shown on the tablet."
   },
   "tabletName": {

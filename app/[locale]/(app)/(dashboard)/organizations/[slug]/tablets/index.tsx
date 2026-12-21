@@ -47,12 +47,14 @@ const ToolbarStack = styled(Stack)(({ theme }) => ({
 
 interface OrganizationsSlugTabletsProps {
   code?: string;
+  organizationName: string;
   organizationSlug: string;
   rows: Tablet[];
 }
 
 const OrganizationsSlugTablets = ({
   code,
+  organizationName,
   organizationSlug,
   rows: initialRows,
 }: OrganizationsSlugTabletsProps) => {
@@ -91,7 +93,7 @@ const OrganizationsSlugTablets = ({
             onCreated={() => {
               mutate();
 
-              if (pairingCode) router.replace(pathname);
+              if (code) router.replace(pathname);
             }}
             tabletsUrl={tabletsUrl}
           />
@@ -100,7 +102,7 @@ const OrganizationsSlugTablets = ({
         open: true,
         title: tTablets("actions.create.title"),
       }),
-    [mutate, pathname, router, setDialog, tTablets, tabletsUrl],
+    [code, mutate, pathname, router, setDialog, tTablets, tabletsUrl],
   );
 
   const handleRevoke = useCallback(
@@ -218,7 +220,7 @@ const OrganizationsSlugTablets = ({
           }
           severity="info"
         >
-          {tTablets("pairing.message", { code })}
+          {tTablets("pairing.message", { code, name: organizationName })}
         </Alert>
       ) : (
         <Alert severity="info">{tTablets("hint")}</Alert>
