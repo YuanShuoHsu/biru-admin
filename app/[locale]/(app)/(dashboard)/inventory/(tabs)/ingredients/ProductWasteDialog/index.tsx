@@ -123,7 +123,7 @@ const ProductWasteDialog = ({
       closeDialog();
 
       mutate();
-      void warnShortfalls(data?.flatMap(({ shortfalls }) => shortfalls) ?? []);
+      warnShortfalls(data?.flatMap(({ shortfalls }) => shortfalls) ?? []);
     } catch (error) {
       enqueueSnackbar(getErrorMessage(error), { variant: "error" });
 

@@ -12791,6 +12791,7 @@ export interface components {
     IngredientShortfallDto: {
       id: string;
       name: components["schemas"]["LocalizedTextDto"];
+      unitCode: components["schemas"]["UnitCode"];
       /** @description 這次操作中帳上不夠扣的量（基準單位） */
       shortfall: string;
     };

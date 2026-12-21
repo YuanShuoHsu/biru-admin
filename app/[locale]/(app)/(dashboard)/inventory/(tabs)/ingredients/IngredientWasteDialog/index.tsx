@@ -89,7 +89,7 @@ const IngredientWasteDialog = ({
       closeDialog();
 
       mutate();
-      void warnShortfalls(data?.shortfalls ?? [], [ingredient]);
+      warnShortfalls(data?.shortfalls ?? []);
     } catch (error) {
       enqueueSnackbar(getErrorMessage(error), { variant: "error" });
 

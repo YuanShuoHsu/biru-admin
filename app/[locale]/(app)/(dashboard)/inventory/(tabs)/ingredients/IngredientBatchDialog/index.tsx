@@ -183,7 +183,7 @@ const IngredientBatchDialog = ({
 
       mutate();
       void mutateCache(suggestionsUrl);
-      void warnShortfalls(data?.shortfalls ?? []);
+      warnShortfalls(data?.shortfalls ?? []);
     } catch (error) {
       enqueueSnackbar(getErrorMessage(error), { variant: "error" });
 
