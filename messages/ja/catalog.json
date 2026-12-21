@@ -28,6 +28,12 @@
         "title": "品目を編集"
       }
     },
+    "addOns": {
+      "helperText": "単品またはセクション全体を指定できます。注文時にこの順番で表示されます",
+      "label": "追加購入",
+      "placeholder": "品目またはセクションを追加",
+      "wholeSection": "セクション全体"
+    },
     "discontinued": {
       "helperText": "オンにすると全店舗で一斉に取り下げます",
       "label": "販売終了",
@@ -38,6 +44,16 @@
       "status": "販売状況"
     },
     "label": "品目",
+    "modifierGroupIds": {
+      "helperText": "注文時にこの順番で表示されます。矢印で並び替えできます",
+      "label": "オプショングループ",
+      "placeholder": "オプショングループを追加"
+    },
+    "orderedPicker": {
+      "moveDown": "下へ移動",
+      "moveUp": "上へ移動",
+      "remove": "削除"
+    },
     "priceSpecification": {
       "price": {
         "helperText": "ブランド価格に従う店舗にのみ適用されます",

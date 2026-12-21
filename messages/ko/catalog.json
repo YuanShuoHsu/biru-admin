@@ -28,6 +28,12 @@
         "title": "항목 편집"
       }
     },
+    "addOns": {
+      "helperText": "단일 항목 또는 섹션 전체를 지정할 수 있습니다. 주문 시 이 순서로 표시됩니다",
+      "label": "추가 구매",
+      "placeholder": "항목 또는 섹션 추가",
+      "wholeSection": "섹션 전체"
+    },
     "discontinued": {
       "helperText": "켜면 모든 매장에서 함께 내려갑니다",
       "label": "판매 중단",
@@ -38,6 +44,16 @@
       "status": "판매 상태"
     },
     "label": "항목",
+    "modifierGroupIds": {
+      "helperText": "주문 시 이 순서로 표시됩니다. 화살표로 순서를 바꿀 수 있습니다",
+      "label": "옵션 그룹",
+      "placeholder": "옵션 그룹 추가"
+    },
+    "orderedPicker": {
+      "moveDown": "아래로 이동",
+      "moveUp": "위로 이동",
+      "remove": "제거"
+    },
     "priceSpecification": {
       "price": {
         "helperText": "브랜드 가격을 따르는 매장에만 적용됩니다",

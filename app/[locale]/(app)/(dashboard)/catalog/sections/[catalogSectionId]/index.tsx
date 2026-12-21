@@ -341,6 +341,18 @@ const CatalogSectionItems = ({
         })),
       },
       {
+        field: "modifierGroupIds",
+        headerName: tCatalog("items.modifierGroupIds.label"),
+        type: "number",
+        valueGetter: (value: CatalogItem["modifierGroupIds"]) => value.length,
+      },
+      {
+        field: "addOns",
+        headerName: tCatalog("items.addOns.label"),
+        type: "number",
+        valueGetter: (value: CatalogItem["addOns"]) => value.length,
+      },
+      {
         field: "description",
         headerName: `${tMenus("items.description.label")} ${tCommon("optional")}`,
         maxWidth: 320,

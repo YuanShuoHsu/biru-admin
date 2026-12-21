@@ -6,8 +6,10 @@ import { enqueueSnackbar } from "notistack";
 import { type BaseSyntheticEvent } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { NumericFormat } from "react-number-format";
+import useSWR from "swr";
 
 import { type CatalogItemForm, useCatalogItemFormSchema } from "./definitions";
+import OrderedPickerField from "./OrderedPickerField";
 
 import CheckboxesGroup from "@/components/CheckboxesGroup";
 import FormBox from "@/components/FormBox";
@@ -16,6 +18,7 @@ import UploadAvatars from "@/components/UploadAvatars";
 
 import { SERVING_TEMPERATURE_OF_LEVEL } from "@/constants/menus";
 
+import { arrayMove } from "@dnd-kit/helpers";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import { useUploadAvatarSrc } from "@/hooks/useUploadAvatarSrc";
@@ -23,11 +26,13 @@ import { useUploadAvatarSrc } from "@/hooks/useUploadAvatarSrc";
 import { apiClient } from "@/lib/api-client";
 
 import {
+  createFilterOptions,
   FormControl,
   FormControlLabel,
   FormHelperText,
   Grid,
   MenuItem,
+  Skeleton,
   Switch,
   TextField,
 } from "@mui/material";
@@ -42,7 +47,13 @@ import {
   sweetnessLevelValues,
   sweetnessValues,
 } from "@/types/api";
-import type { CatalogItem } from "@/types/catalog";
+import type {
+  CatalogItem,
+  CatalogItemListResponse,
+  CatalogModifierGroupListResponse,
+  CatalogSection,
+  CatalogSectionListResponse,
+} from "@/types/catalog";
 import type {
   ServingTemperature,
   ServingTemperatureLevel,
@@ -50,11 +61,55 @@ import type {
 } from "@/types/menus";
 
 import { getErrorMessage } from "@/utils/errors";
+import { fetcher } from "@/utils/fetcher";
 import { uploadImage } from "@/utils/images";
 import { localize } from "@/utils/locale";
 
 const IMAGE_UPLOAD_PATH = "/api/images/catalogItem";
 const MAX_PRICE = 99999999.99;
+const MODIFIER_GROUPS_URL = "/api/catalog/modifier-groups";
+const SECTIONS_URL = "/api/catalog/sections";
+
+type AddOn = CatalogItemForm["addOns"][number];
+
+interface AddOnOption {
+  item: CatalogItem | null;
+  section: CatalogSection;
+}
+
+const isUsableBy =
+  (ownerOrganizationId: string | null) =>
+  (target: { ownerOrganizationId: string | null }) =>
+    target.ownerOrganizationId === null ||
+    target.ownerOrganizationId === ownerOrganizationId;
+
+const getAddOnKey = ({ catalogItemId, catalogSectionId }: AddOn) =>
+  catalogItemId ? `item:${catalogItemId}` : `section:${catalogSectionId}`;
+
+const toAddOn = ({ item, section }: AddOnOption): AddOn =>
+  item
+    ? { catalogItemId: item.id, catalogSectionId: null }
+    : { catalogItemId: null, catalogSectionId: section.id };
+
+const getAddOnOptions = async ([, ownerOrganizationId]: [
+  string,
+  string | null,
+]): Promise<AddOnOption[]> => {
+  const { data } = await fetcher<CatalogSectionListResponse>(SECTIONS_URL);
+  const sections = data.filter(isUsableBy(ownerOrganizationId));
+  const itemLists = await Promise.all(
+    sections.map(({ id }) =>
+      fetcher<CatalogItemListResponse>(`${SECTIONS_URL}/${id}/items`),
+    ),
+  );
+
+  return sections.flatMap((section, index) => [
+    { item: null, section },
+    ...itemLists[index].data
+      .filter(isUsableBy(ownerOrganizationId))
+      .map((item) => ({ item, section })),
+  ]);
+};
 
 const StyledGrid = styled(Grid)({
   width: "100%",
@@ -85,6 +140,19 @@ const CatalogItemDialog = ({
     : "create-catalog-item-image";
   const imageSrc = useUploadAvatarSrc(uploadKey, item?.imageUrl);
 
+  const ownerOrganizationId = item?.ownerOrganizationId ?? null;
+
+  const {
+    data: { data: modifierGroups } = { data: [] },
+    isLoading: modifierGroupsLoading,
+  } = useSWR("catalog-item-modifier-group-options", () =>
+    fetcher<CatalogModifierGroupListResponse>(MODIFIER_GROUPS_URL),
+  );
+  const { data: addOnOptions = [], isLoading: addOnOptionsLoading } = useSWR(
+    ["catalog-item-add-on-options", ownerOrganizationId],
+    getAddOnOptions,
+  );
+
   const catalogItemFormSchema = useCatalogItemFormSchema();
   const {
     control,
@@ -94,9 +162,11 @@ const CatalogItemDialog = ({
     setValue,
   } = useForm<CatalogItemForm>({
     defaultValues: {
+      addOns: item?.addOns ?? [],
       description: item?.description ?? {},
       discontinued: item?.discontinued ?? false,
       fixedSweetnessLevel: item?.fixedSweetnessLevel ?? null,
+      modifierGroupIds: item?.modifierGroupIds ?? [],
       name: item?.name ?? {},
       priceSpecification: {
         price: item?.priceSpecification?.price ?? "",
@@ -146,11 +216,17 @@ const CatalogItemDialog = ({
     name: "priceSpecification.validThrough",
   });
   const discontinued = useWatch({ control, name: "discontinued" });
+  const modifierGroupIds = useWatch({ control, name: "modifierGroupIds" });
+  const addOns = useWatch({ control, name: "addOns" });
+
+  const selectedAddOnKeys = new Set(addOns.map(getAddOnKey));
 
   const onSubmitHandler = async ({
+    addOns,
     description,
     discontinued,
     fixedSweetnessLevel,
+    modifierGroupIds,
     name,
     priceSpecification,
     recommendedServingTemperatureLevel,
@@ -163,9 +239,15 @@ const CatalogItemDialog = ({
       setDialog({ confirmLoading: true });
 
       const body = {
+        addOns: addOns.map(({ catalogItemId, catalogSectionId }) =>
+          catalogItemId
+            ? { catalogItemId }
+            : { catalogSectionId: catalogSectionId ?? undefined },
+        ),
         description,
         discontinued,
         fixedSweetnessLevel: sweetness === "Fixed" ? fixedSweetnessLevel : null,
+        modifierGroupIds,
         name,
         priceSpecification: priceSpecification.price
           ? {
@@ -557,6 +639,108 @@ const CatalogItemDialog = ({
           />
         </Grid>
       </StyledGrid>
+      <OrderedPickerField
+        entries={modifierGroupIds.map((id) => {
+          const group = modifierGroups.find((option) => option.id === id);
+
+          return {
+            key: id,
+            primary: group ? (
+              localize(group.displayName, locale)
+            ) : modifierGroupsLoading ? (
+              <Skeleton />
+            ) : (
+              id
+            ),
+          };
+        })}
+        error={errors.modifierGroupIds?.message}
+        getOptionKey={({ id }) => id}
+        getOptionLabel={({ displayName }) => localize(displayName, locale)}
+        helperText={tCatalog("items.modifierGroupIds.helperText")}
+        label={`${tCatalog("items.modifierGroupIds.label")} ${tCommon("optional")}`}
+        loading={modifierGroupsLoading}
+        onAdd={({ id }) =>
+          setValue("modifierGroupIds", [...modifierGroupIds, id])
+        }
+        onMove={(fromIndex, toIndex) =>
+          setValue(
+            "modifierGroupIds",
+            arrayMove(modifierGroupIds, fromIndex, toIndex),
+          )
+        }
+        onRemove={(index) =>
+          setValue(
+            "modifierGroupIds",
+            modifierGroupIds.filter((_id, i) => i !== index),
+          )
+        }
+        options={modifierGroups.filter(
+          (group) =>
+            isUsableBy(ownerOrganizationId)(group) &&
+            !modifierGroupIds.includes(group.id),
+        )}
+        placeholder={tCatalog("items.modifierGroupIds.placeholder")}
+      />
+      <OrderedPickerField
+        entries={addOns.map((addOn) => {
+          const key = getAddOnKey(addOn);
+          const option = addOnOptions.find(
+            (candidate) => getAddOnKey(toAddOn(candidate)) === key,
+          );
+
+          if (!option)
+            return {
+              key,
+              primary: addOnOptionsLoading ? (
+                <Skeleton />
+              ) : (
+                (addOn.catalogItemId ?? addOn.catalogSectionId)
+              ),
+            };
+
+          return {
+            key,
+            primary: localize((option.item ?? option.section).name, locale),
+            secondary: option.item
+              ? localize(option.section.name, locale)
+              : tCatalog("items.addOns.wholeSection"),
+          };
+        })}
+        error={errors.addOns?.message}
+        filterOptions={createFilterOptions({
+          stringify: ({ item, section }) =>
+            [section.name, item?.name]
+              .map((name) => (name ? localize(name, locale) : ""))
+              .join(" "),
+        })}
+        getOptionKey={(option) => getAddOnKey(toAddOn(option))}
+        getOptionLabel={({ item }) =>
+          item
+            ? localize(item.name, locale)
+            : tCatalog("items.addOns.wholeSection")
+        }
+        groupBy={({ section }) => localize(section.name, locale)}
+        helperText={tCatalog("items.addOns.helperText")}
+        label={`${tCatalog("items.addOns.label")} ${tCommon("optional")}`}
+        loading={addOnOptionsLoading}
+        onAdd={(option) => setValue("addOns", [...addOns, toAddOn(option)])}
+        onMove={(fromIndex, toIndex) =>
+          setValue("addOns", arrayMove(addOns, fromIndex, toIndex))
+        }
+        onRemove={(index) =>
+          setValue(
+            "addOns",
+            addOns.filter((_addOn, i) => i !== index),
+          )
+        }
+        options={addOnOptions.filter(
+          (option) =>
+            !(item && option.item?.id === item.id) &&
+            !selectedAddOnKeys.has(getAddOnKey(toAddOn(option))),
+        )}
+        placeholder={tCatalog("items.addOns.placeholder")}
+      />
       <FormControl fullWidth>
         <FormControlLabel
           control={

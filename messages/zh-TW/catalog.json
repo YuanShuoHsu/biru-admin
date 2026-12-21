@@ -28,6 +28,12 @@
         "title": "編輯品項"
       }
     },
+    "addOns": {
+      "helperText": "可指定單一品項或整個分類；點餐時依這個順序顯示",
+      "label": "加購",
+      "placeholder": "加入加購品項或分類",
+      "wholeSection": "整個分類"
+    },
     "discontinued": {
       "helperText": "開啟後所有門市一起下架",
       "label": "停止供應",
@@ -38,6 +44,16 @@
       "status": "供應狀態"
     },
     "label": "品項",
+    "modifierGroupIds": {
+      "helperText": "點餐時依這個順序顯示，可用箭頭調整",
+      "label": "選項群組",
+      "placeholder": "加入選項群組"
+    },
+    "orderedPicker": {
+      "moveDown": "下移",
+      "moveUp": "上移",
+      "remove": "移除"
+    },
     "priceSpecification": {
       "price": {
         "helperText": "只套用在跟隨品牌售價的門市",

@@ -28,6 +28,12 @@
         "title": "Edit item"
       }
     },
+    "addOns": {
+      "helperText": "Pick a single item or a whole section; shown in this order when ordering",
+      "label": "Add-ons",
+      "placeholder": "Add an item or section",
+      "wholeSection": "Whole section"
+    },
     "discontinued": {
       "helperText": "When on, the item is removed from every store",
       "label": "Discontinued",
@@ -38,6 +44,16 @@
       "status": "Availability"
     },
     "label": "Items",
+    "modifierGroupIds": {
+      "helperText": "Shown in this order when ordering; use the arrows to reorder",
+      "label": "Modifier groups",
+      "placeholder": "Add a modifier group"
+    },
+    "orderedPicker": {
+      "moveDown": "Move down",
+      "moveUp": "Move up",
+      "remove": "Remove"
+    },
     "priceSpecification": {
       "price": {
         "helperText": "Applies only to stores that follow the brand price",

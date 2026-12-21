@@ -28,6 +28,12 @@
         "title": "编辑品项"
       }
     },
+    "addOns": {
+      "helperText": "可指定单个品项或整个分类；点餐时按此顺序显示",
+      "label": "加购",
+      "placeholder": "添加加购品项或分类",
+      "wholeSection": "整个分类"
+    },
     "discontinued": {
       "helperText": "开启后所有门店一起下架",
       "label": "停止供应",
@@ -38,6 +44,16 @@
       "status": "供应状态"
     },
     "label": "品项",
+    "modifierGroupIds": {
+      "helperText": "点餐时按此顺序显示，可用箭头调整",
+      "label": "选项组",
+      "placeholder": "添加选项组"
+    },
+    "orderedPicker": {
+      "moveDown": "下移",
+      "moveUp": "上移",
+      "remove": "移除"
+    },
     "priceSpecification": {
       "price": {
         "helperText": "只适用于跟随品牌售价的门店",
