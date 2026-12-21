@@ -33,7 +33,6 @@
           "label": "實際產量",
           "placeholder": "請輸入您的實際產量"
         },
-        "shortfall": "原料庫存不足：{names}。請先進貨或盤點",
         "success": "已製作一批 {name}",
         "suggestion": {
           "basis": "依據：近 8 週同星期用量中位數 {typical}，今天已用 {used}，目前庫存 {stock}，每批 {yield}",
@@ -59,7 +58,6 @@
           "label": "報廢份數",
           "placeholder": "請輸入您的報廢份數"
         },
-        "shortfall": "報廢量超過帳上數量：{names}。請先盤點",
         "success": "已登記 {name} 的報廢",
         "title": "報廢成品"
       },
@@ -195,6 +193,7 @@
       "label": "進貨後保存天數",
       "placeholder": "請輸入您的進貨後保存天數"
     },
+    "shortfallRecorded": "帳上不足：{items}，已記為負數，請補登進貨或盤點",
     "supplierId": {
       "label": "供應商",
       "placeholder": "請選擇您的供應商"

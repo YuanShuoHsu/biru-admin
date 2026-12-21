@@ -15,6 +15,8 @@ import {
   useIngredientBatchFormSchema,
 } from "./definitions";
 
+import { useShortfallWarning } from "../useShortfallWarning";
+
 import FormBox from "@/components/FormBox";
 
 import { PLATFORM_TIMEZONE } from "@/constants/timezone";
@@ -31,15 +33,10 @@ import { useDialogStore } from "@/providers/dialog-store-provider";
 import type { BatchSuggestion, Ingredient } from "@/types/inventory";
 
 import { getErrorMessage } from "@/utils/errors";
-import type { FetchError } from "@/utils/fetcher";
 import { localize } from "@/utils/locale";
 
 dayjs.extend(utc);
 dayjs.extend(timezonePlugin);
-
-type ShortfallError = FetchError & {
-  info?: { ingredients?: Pick<Ingredient, "id" | "name">[] };
-};
 
 interface IngredientBatchDialogProps {
   ingredient: Ingredient;
@@ -60,6 +57,8 @@ const IngredientBatchDialog = ({
   const tCommon = useTranslations("common");
   const tInventory = useTranslations("inventory");
 
+  const warnShortfalls = useShortfallWarning();
+
   const ingredientBatchFormSchema = useIngredientBatchFormSchema();
   const {
     control,
@@ -67,7 +66,6 @@ const IngredientBatchDialog = ({
     getValues,
     handleSubmit,
     register,
-    setError,
     setValue,
   } = useForm<IngredientBatchForm>({
     defaultValues: { expiresOn: "", note: "", quantity: "" },
@@ -160,7 +158,7 @@ const IngredientBatchDialog = ({
     try {
       setDialog({ confirmLoading: true });
 
-      await apiClient.POST(
+      const { data } = await apiClient.POST(
         "/api/organizations/{organizationSlug}/ingredients/{ingredientId}/batches",
         {
           params: {
@@ -185,18 +183,9 @@ const IngredientBatchDialog = ({
 
       mutate();
       void mutateCache(suggestionsUrl);
+      warnShortfalls(data?.shortfalls ?? []);
     } catch (error) {
-      const shortfalls = (error as ShortfallError).info?.ingredients;
-
-      if (shortfalls?.length)
-        setError("quantity", {
-          message: tInventory("ingredients.actions.makeBatch.shortfall", {
-            names: shortfalls
-              .map(({ name }) => localize(name, locale))
-              .join(tCommon("delimiter")),
-          }),
-        });
-      else enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+      enqueueSnackbar(getErrorMessage(error), { variant: "error" });
 
       setDialog({ confirmLoading: false });
     }

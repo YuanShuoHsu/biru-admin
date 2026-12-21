@@ -33,7 +33,6 @@
           "label": "실제 생산량",
           "placeholder": "실제 생산량을 입력해 주세요"
         },
-        "shortfall": "재료 재고가 부족합니다: {names}. 먼저 입고하거나 재고 실사를 해 주세요",
         "success": "{name} 1배치를 만들었습니다",
         "suggestion": {
           "basis": "근거: 최근 8주 같은 요일 사용량 중앙값 {typical}, 오늘 사용량 {used}, 현재 재고 {stock}, 배치당 {yield}",
@@ -59,7 +58,6 @@
           "label": "폐기 수량",
           "placeholder": "폐기 수량을 입력해 주세요"
         },
-        "shortfall": "폐기량이 장부상 재고보다 많습니다: {names}. 먼저 재고를 실사하세요",
         "success": "{name} 폐기를 기록했습니다",
         "title": "완제품 폐기 기록"
       },
@@ -195,6 +193,7 @@
       "label": "입고 후 보관 일수",
       "placeholder": "입고 후 보관 일수를 입력해 주세요"
     },
+    "shortfallRecorded": "장부상 재고가 부족합니다: {items}. 음수로 기록했으니 누락된 입고를 등록하거나 재고 실사를 해 주세요",
     "supplierId": {
       "label": "공급업체",
       "placeholder": "공급업체를 선택해 주세요"
