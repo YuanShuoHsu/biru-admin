@@ -283,6 +283,8 @@ const FIELD_LABEL_KEYS = {
   member: "field.member",
   closedAt: "field.closedAt",
   operatingType: "field.operatingType",
+  allowLocalMenuItems: "field.allowLocalMenuItems",
+  allowLocalPricing: "field.allowLocalPricing",
   startTime: "field.startTime",
   endTime: "field.endTime",
   breaks: "field.breaks",

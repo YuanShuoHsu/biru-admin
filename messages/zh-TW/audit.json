@@ -29,6 +29,8 @@
     "addressCountry": "國家/地區",
     "addressLocality": "城市/區鄉鎮",
     "addressRegion": "縣市/州省",
+    "allowLocalMenuItems": "門市獨家品項",
+    "allowLocalPricing": "門市自訂售價",
     "allowanceNo": "折讓單號",
     "alt": "替代文字",
     "amount": "退款金額",

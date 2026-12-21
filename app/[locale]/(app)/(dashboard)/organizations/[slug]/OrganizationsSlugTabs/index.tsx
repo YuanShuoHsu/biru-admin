@@ -65,6 +65,7 @@ const PermittedRouteTabs = ({
       path: `/organizations/${slug}/in-store`,
       permission: "canUpdateOrganization",
     },
+    { path: `/organizations/${slug}/menu-settings` },
     {
       path: `/organizations/${slug}/points`,
       permission: "canUpdateOrganization",

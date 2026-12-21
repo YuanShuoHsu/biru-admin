@@ -38,6 +38,8 @@ export type SpecialHoursProcessStatus =
 export type TaxRegistration = components["schemas"]["TaxRegistrationDto"];
 export type UpdateEcpayMerchantDto =
   components["schemas"]["UpdateEcpayMerchantDto"];
+export type UpdateOrganizationMenuSettingsDto =
+  components["schemas"]["UpdateOrganizationMenuSettingsDto"];
 export type UpdateOrganizationReviewSettingsDto =
   components["schemas"]["UpdateOrganizationReviewSettingsDto"];
 export type UpdateOrganizationWifiDto =

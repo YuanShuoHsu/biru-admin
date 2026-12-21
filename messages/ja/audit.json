@@ -29,6 +29,8 @@
     "addressCountry": "国/地域",
     "addressLocality": "市区町村",
     "addressRegion": "都道府県",
+    "allowLocalMenuItems": "店舗限定商品",
+    "allowLocalPricing": "店舗独自の価格設定",
     "allowanceNo": "返品値引伝票番号",
     "alt": "代替テキスト",
     "amount": "返金額",

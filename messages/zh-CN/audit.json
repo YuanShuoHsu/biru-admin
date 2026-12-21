@@ -29,6 +29,8 @@
     "addressCountry": "国家/地区",
     "addressLocality": "城市/区县",
     "addressRegion": "省/市",
+    "allowLocalMenuItems": "门店独家品项",
+    "allowLocalPricing": "门店自定售价",
     "allowanceNo": "折让单号",
     "alt": "替代文本",
     "amount": "退款金额",

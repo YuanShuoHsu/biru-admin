@@ -393,6 +393,27 @@
     "label": "Membership",
     "notJoined": "Not joined"
   },
+  "menuSettings": {
+    "actions": {
+      "updateMenuSettings": {
+        "success": "Updated the menu permissions of {name}",
+        "title": "Edit menu permissions"
+      }
+    },
+    "allowLocalMenuItems": {
+      "helperText": "When allowed, the store can create its own exclusive sections, items and modifiers. When not allowed, it can only list items from the brand catalog, and only platform admins can edit its existing exclusive items.",
+      "label": "Store-exclusive items"
+    },
+    "allowLocalPricing": {
+      "helperText": "When allowed, the store can set its own prices, sale prices and modifier price adjustments. When not allowed, the store can't change prices: items without a store price use the brand's suggested price, with brand sale prices applied automatically. Prices the store has already set are kept.",
+      "label": "Store pricing"
+    },
+    "label": "Menu permissions",
+    "status": {
+      "allowed": "Allowed",
+      "notAllowed": "Not allowed"
+    }
+  },
   "name": {
     "label": "Organization name",
     "placeholder": "Please enter your organization name"

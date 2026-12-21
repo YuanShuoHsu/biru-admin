@@ -29,6 +29,8 @@
     "addressCountry": "국가/지역",
     "addressLocality": "시/군/구",
     "addressRegion": "시/도",
+    "allowLocalMenuItems": "매장 전용 상품",
+    "allowLocalPricing": "매장 자체 가격",
     "allowanceNo": "에누리 전표 번호",
     "alt": "대체 텍스트",
     "amount": "환불 금액",

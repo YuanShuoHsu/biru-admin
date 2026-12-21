@@ -29,6 +29,8 @@
     "addressCountry": "Country",
     "addressLocality": "City / Town",
     "addressRegion": "State / Province",
+    "allowLocalMenuItems": "Store-exclusive items",
+    "allowLocalPricing": "Store pricing",
     "allowanceNo": "Credit note number",
     "alt": "Alt text",
     "amount": "Refund amount",
