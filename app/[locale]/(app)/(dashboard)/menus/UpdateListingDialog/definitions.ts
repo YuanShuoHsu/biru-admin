@@ -6,67 +6,24 @@ import {
   PICKUP_MAX_ADVANCE_DAYS,
 } from "@/constants/pickup";
 
-import {
-  itemAvailabilityValues,
-  orderModeValues,
-  servingTemperatureLevelValues,
-  servingTemperatureValues,
-  sweetnessLevelValues,
-  sweetnessValues,
-} from "@/types/api";
+import { itemAvailabilityValues, orderModeValues } from "@/types/api";
 
-import {
-  refineRequiredLocalizedText,
-  refineOptionalLocalizedText,
-} from "@/utils/locale";
 import {
   hasIncompleteOpeningHours,
   hasOpeningHoursConflict,
 } from "@/utils/openingHours";
 
-export const useMenuItemFormSchema = () => {
+export const useListingFormSchema = (hasOffer: boolean) => {
   const tValidation = useTranslations("validation");
 
   return z
     .object({
-      image: z.string().trim().optional(),
-      name: z
-        .record(z.string(), z.string().trim())
-        .superRefine(
-          refineRequiredLocalizedText(tValidation("localizedText.required")),
-        ),
-      description: z
-        .record(
-          z.string(),
-          z
-            .string()
-            .trim()
-            .max(160, {
-              error: tValidation("description.maxLength"),
-            }),
-        )
-        .optional()
-        .superRefine(
-          refineOptionalLocalizedText(
-            tValidation("localizedText.completeOrEmpty"),
-          ),
-        ),
       availableModes: z
         .array(z.enum(orderModeValues))
         .min(1, { error: tValidation("availableModes.notSelected") }),
-      servingTemperatures: z.array(z.enum(servingTemperatureValues)),
-      recommendedServingTemperatureLevel: z
-        .enum(servingTemperatureLevelValues)
-        .nullable(),
-      sweetness: z.enum(sweetnessValues),
-      fixedSweetnessLevel: z.enum(sweetnessLevelValues).nullable(),
-      recommendedSweetnessLevel: z.enum(sweetnessLevelValues).nullable(),
       kitchenStationId: z.string().nullable(),
       offer: z.object({
-        price: z
-          .string()
-          .trim()
-          .min(1, { error: tValidation("price.required") }),
+        price: z.string().trim(),
         availability: z.enum(itemAvailabilityValues),
         availableHours: z
           .string()
@@ -136,14 +93,10 @@ export const useMenuItemFormSchema = () => {
           .optional(),
       }),
     })
-    .refine(
-      ({ fixedSweetnessLevel, sweetness }) =>
-        sweetness !== "Fixed" || !!fixedSweetnessLevel,
-      {
-        message: tValidation("fixedSweetnessLevel.notSelected"),
-        path: ["fixedSweetnessLevel"],
-      },
-    )
+    .refine(({ offer: { price } }) => !hasOffer || !!price, {
+      message: tValidation("price.required"),
+      path: ["offer", "price"],
+    })
     .refine(
       ({ offer: { dailyLimit, eligibleQuantity } }) =>
         !eligibleQuantity?.maxValue || !!dailyLimit,
@@ -164,4 +117,4 @@ export const useMenuItemFormSchema = () => {
     );
 };
 
-export type MenuItemForm = z.infer<ReturnType<typeof useMenuItemFormSchema>>;
+export type ListingForm = z.infer<ReturnType<typeof useListingFormSchema>>;

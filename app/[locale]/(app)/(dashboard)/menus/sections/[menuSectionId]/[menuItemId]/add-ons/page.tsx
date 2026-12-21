@@ -67,11 +67,9 @@ export const generateMetadata = async ({
 interface MenuItemAddOnsContentProps {
   addOns: Promise<FetchResult<{ addOns: MenuItemAddOn[]; total: number }>>;
   canViewAuditLog: boolean;
-  canWrite: boolean;
   filterField?: AddOnFilterField;
   filterOperator?: FilterOperator;
   filterValue?: string;
-  menuId: string;
   menuItemId: string;
   organizationSlug: string;
   page: number;
@@ -178,7 +176,6 @@ const MenuItemAddOnsPage = async ({
   );
   const role = await getMemberRole(selectedOrganization.id);
 
-  const canWrite = hasRolePermission(role, { menu: ["update"] });
   const canViewAuditLog = hasRolePermission(role, {
     auditLog: ["read"],
   });
@@ -188,11 +185,9 @@ const MenuItemAddOnsPage = async ({
       <MenuItemAddOnsContent
         addOns={addOns}
         canViewAuditLog={canViewAuditLog}
-        canWrite={canWrite}
         filterField={filterField}
         filterOperator={filterOperator}
         filterValue={filterValue}
-        menuId={section.menuId}
         menuItemId={menuItemId}
         organizationSlug={selectedOrganization.slug}
         page={page}

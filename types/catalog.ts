@@ -20,3 +20,11 @@ export type CatalogModifierListResponse =
   components["schemas"]["CatalogModifierListResponseDto"];
 export type CupSize = components["schemas"]["CupSize"];
 export type CupSeal = components["schemas"]["CupSeal"];
+export type StoreCatalogItem =
+  components["schemas"]["StoreCatalogItemResponseDto"];
+export type StoreCatalogItemListResponse =
+  components["schemas"]["StoreCatalogItemListResponseDto"];
+export type StoreCatalogItemFilterField =
+  components["schemas"]["StoreCatalogItemFilterField"];
+export type StoreCatalogItemSortField =
+  components["schemas"]["StoreCatalogItemSortField"];

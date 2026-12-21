@@ -1,27 +1,13 @@
 import { useTranslations } from "next-intl";
 import * as z from "zod";
 
-import { itemAvailabilityValues, orderModeValues } from "@/types/api";
-
-import { refineRequiredLocalizedText } from "@/utils/locale";
+import { itemAvailabilityValues } from "@/types/api";
 
 export const useUpdateModifierFormSchema = () => {
   const tValidation = useTranslations("validation");
 
   return z
     .object({
-      displayName: z
-        .record(z.string(), z.string().trim())
-        .superRefine(
-          refineRequiredLocalizedText(tValidation("localizedText.required")),
-        ),
-      priceAdjustment: z
-        .string()
-        .trim()
-        .refine((value) => !value || Number.isInteger(Number(value)), {
-          error: tValidation("number.integer"),
-        })
-        .optional(),
       availability: z.enum(itemAvailabilityValues),
       inventoryLevel: z
         .object({
@@ -49,9 +35,6 @@ export const useUpdateModifierFormSchema = () => {
             .optional(),
         })
         .optional(),
-      availableModes: z
-        .array(z.enum(orderModeValues))
-        .min(1, { error: tValidation("availableModes.notSelected") }),
     })
     .refine(
       ({ dailyLimit, eligibleQuantity }) =>

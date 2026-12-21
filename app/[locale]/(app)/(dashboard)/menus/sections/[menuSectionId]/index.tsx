@@ -3,18 +3,16 @@
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
-import { enqueueSnackbar } from "notistack";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo } from "react";
 import useSWR from "swr";
 
-import CreateMenuItemDialog from "./CreateMenuItemDialog";
 import MenuLabelsCell from "./MenuLabelsCell";
-import UpdateMenuItemDialog from "./UpdateMenuItemDialog";
+
+import UpdateListingDialog from "@/app/[locale]/(app)/(dashboard)/menus/UpdateListingDialog";
 
 import AuditLogButton from "@/components/AuditLogButton";
 import DataGrid from "@/components/DataGrid";
 import EmptyCell, { renderEmptyableCell } from "@/components/EmptyCell";
-import { DragHandle, Sortable } from "@/components/Sortable";
 
 import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
 import { ITEM_AVAILABILITY_COLOR_MAP } from "@/constants/itemAvailability";
@@ -30,10 +28,6 @@ import {
   getPageSizeOptions,
 } from "@/constants/pagination";
 
-import { arrayMove } from "@dnd-kit/helpers";
-import { DragDropProvider, type DragEndEvent } from "@dnd-kit/react";
-import { isSortableOperation } from "@dnd-kit/react/sortable";
-
 import { useDataGridQueryState } from "@/hooks/useDataGridQueryState";
 import {
   useDateFilterOperators,
@@ -42,43 +36,18 @@ import {
   useStringFilterOperators,
 } from "@/hooks/useFilterOperators";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
-import { useRowSelection } from "@/hooks/useRowSelection";
 
 import { useRouter } from "@/i18n/navigation";
 
-import {
-  Add,
-  Cancel,
-  Delete,
-  Edit,
-  Save,
-  Sort,
-  Widgets,
-} from "@mui/icons-material";
-import {
-  Box,
-  Button,
-  Chip,
-  DialogContentText,
-  IconButton,
-  List,
-  ListItem,
-  ListItemText,
-  Stack,
-  styled,
-  Tooltip,
-} from "@mui/material";
+import { Edit, Widgets } from "@mui/icons-material";
+import { Box, Chip, IconButton, Stack, styled, Tooltip } from "@mui/material";
 import type { GridColDef, GridRenderCellParams } from "@mui/x-data-grid";
 import { useGridApiRef } from "@mui/x-data-grid";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
 import { orderModeValues } from "@/types/api";
-import type {
-  FilterOperator,
-  SortDirection,
-  ToolbarMode,
-} from "@/types/dataGrid";
+import type { FilterOperator, SortDirection } from "@/types/dataGrid";
 import type {
   MenuItem,
   MenuItemFilterField,
@@ -88,14 +57,10 @@ import type {
 import type { PrepTimeResponse } from "@/types/orders";
 import type { Organization } from "@/types/organizations";
 
-import { getDataGridSearchParams, isFilteredOrSorted } from "@/utils/dataGrid";
+import { getDataGridSearchParams } from "@/utils/dataGrid";
 import { getMenuEnumOptions } from "@/utils/enumOptions";
 import { fetcher } from "@/utils/fetcher";
 import { localize } from "@/utils/locale";
-
-const ConfirmStack = styled(Stack)(({ theme }) => ({
-  gap: theme.spacing(1),
-}));
 
 const ActionsStack = styled(Stack)(({ theme }) => ({
   height: "100%",
@@ -129,13 +94,8 @@ const ChipsStack = styled(Stack)(({ theme }) => ({
   height: "100%",
 }));
 
-const ToolbarStack = styled(Stack)(({ theme }) => ({
-  flexWrap: "wrap",
-  alignItems: "center",
-  gap: theme.spacing(2),
-}));
-
 interface MenusMenuIdSectionIdProps {
+  canEditPrice?: boolean;
   canUpdateAvailability?: boolean;
   canViewAuditLog?: boolean;
   canWrite?: boolean;
@@ -156,6 +116,7 @@ interface MenusMenuIdSectionIdProps {
 }
 
 const MenusMenuIdSectionId = ({
+  canEditPrice = false,
   canUpdateAvailability = false,
   canViewAuditLog = false,
   canWrite = false,
@@ -175,12 +136,7 @@ const MenusMenuIdSectionId = ({
   sortDirection,
 }: MenusMenuIdSectionIdProps) => {
   const openingHours = organization?.openingHours ?? "";
-  const organizationSlug = organization?.slug ?? "";
 
-  const [toolbarMode, setToolbarMode] = useState<ToolbarMode>(null);
-  const isReorderMode = toolbarMode === "reorder";
-  const isSelectMode = toolbarMode === "select";
-  const [draftRows, setDraftRows] = useState<MenuItem[] | null>(null);
   const {
     filterModel,
     handleFilterModelChange,
@@ -240,7 +196,7 @@ const MenusMenuIdSectionId = ({
   );
 
   const {
-    data: { data: fetchedRows, total: rowCount } = {
+    data: { data: rows, total: rowCount } = {
       data: initialRows,
       total: initialRowCount,
     },
@@ -273,88 +229,6 @@ const MenusMenuIdSectionId = ({
     },
   );
 
-  const rows = draftRows ?? fetchedRows;
-  const hasReorderChanges = rows.some(
-    ({ id }, index) => id !== fetchedRows[index]?.id,
-  );
-
-  const {
-    clearRowSelection,
-    hasSelectableRows,
-    rowSelectionProps,
-    selectedRows,
-  } = useRowSelection({ enabled: isSelectMode, rows });
-
-  const isReorderDisabled =
-    rowCount < 2 || isFilteredOrSorted(filterModel, sortModel);
-
-  const handleEnterReorderMode = useCallback(() => {
-    setDraftRows(rows);
-    setToolbarMode("reorder");
-
-    setTimeout(() => apiRef.current?.autosizeColumns(autosizeOptions), 0);
-  }, [apiRef, rows]);
-
-  const handleSaveReorder = useCallback(() => {
-    setDialog({
-      content: (
-        <DialogContentText>
-          {tMenus.rich("items.actions.reorderItem.save.confirm", {
-            bold: (chunks) => <strong>{chunks}</strong>,
-          })}
-        </DialogContentText>
-      ),
-      onConfirm: async () => {
-        try {
-          await fetcher(
-            `/api/menu-sections/${menuSectionId}/menu-items/reorder`,
-            {
-              method: "PATCH",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                ids: rows.map(({ id }) => id),
-              }),
-            },
-          );
-
-          mutate({ data: rows, total: rowCount });
-          setDraftRows(null);
-          setToolbarMode(null);
-
-          setTimeout(() => apiRef.current?.autosizeColumns(autosizeOptions), 0);
-
-          enqueueSnackbar(tMenus("items.actions.reorderItem.save.success"), {
-            variant: "success",
-          });
-        } catch {
-          enqueueSnackbar(tMenus("items.actions.reorderItem.save.error"), {
-            variant: "error",
-          });
-        }
-      },
-      open: true,
-      title: tMenus("items.actions.reorderItem.save.label"),
-    });
-  }, [apiRef, menuSectionId, mutate, rowCount, rows, setDialog, tMenus]);
-
-  const handleCancelReorder = useCallback(() => {
-    setDraftRows(null);
-    setToolbarMode(null);
-  }, []);
-
-  const handleDragEnd = ({ operation }: DragEndEvent) => {
-    if (!isSortableOperation(operation)) return;
-
-    const { canceled, source } = operation;
-    if (canceled || !source) return;
-
-    const fromIndex = source.initialIndex;
-    const toIndex = source.index;
-    if (fromIndex === toIndex) return;
-
-    setDraftRows(arrayMove(rows, fromIndex, toIndex));
-  };
-
   const handleManageItem = useCallback(
     ({ id }: MenuItem) => {
       const organizationQuery = searchParams.get("organization");
@@ -369,162 +243,25 @@ const MenusMenuIdSectionId = ({
     [router, searchParams, menuSectionId],
   );
 
-  const handleCreateItem = useCallback(() => {
-    setDialog({
-      content: (
-        <CreateMenuItemDialog
-          mutate={mutate}
-          menuSectionId={menuSectionId}
-          openingHours={openingHours}
-          organizationSlug={organizationSlug}
-        />
-      ),
-      formId: "create-menu-item-form",
-      open: true,
-      title: tMenus("items.actions.createItem.title"),
-    });
-  }, [
-    mutate,
-    menuSectionId,
-    openingHours,
-    organizationSlug,
-    setDialog,
-    tMenus,
-  ]);
-
   const handleUpdateItem = useCallback(
     (item: MenuItem) => {
       setDialog({
         content: (
-          <UpdateMenuItemDialog
+          <UpdateListingDialog
+            canEditPrice={canEditPrice}
             canWrite={canWrite}
             item={item}
             mutate={mutate}
             openingHours={openingHours}
-            organizationSlug={organizationSlug}
           />
         ),
-        formId: "update-menu-item-form",
+        formId: "update-listing-form",
         open: true,
-        title: tMenus("items.actions.updateItem.title"),
+        title: tMenus("listings.actions.updateListing.title"),
       });
     },
-    [canWrite, mutate, openingHours, organizationSlug, setDialog, tMenus],
+    [canEditPrice, canWrite, mutate, openingHours, setDialog, tMenus],
   );
-
-  const handleDeleteItem = useCallback(
-    ({ id, name }: MenuItem) => {
-      const localizedName = localize(name, locale);
-
-      setDialog({
-        content: (
-          <DialogContentText>
-            {tMenus.rich("items.actions.deleteItem.confirm", {
-              bold: (chunks) => <strong>{chunks}</strong>,
-              name: localizedName,
-            })}
-          </DialogContentText>
-        ),
-        onConfirm: async () => {
-          try {
-            await fetcher(`/api/menu-items/${id}`, { method: "DELETE" });
-
-            enqueueSnackbar(
-              tMenus("items.actions.deleteItem.success", {
-                name: localizedName,
-              }),
-              { variant: "success" },
-            );
-          } catch {
-            enqueueSnackbar(
-              tMenus("items.actions.deleteItem.error", { name: localizedName }),
-              { variant: "error" },
-            );
-          }
-
-          mutate();
-        },
-        open: true,
-        title: tMenus("items.actions.deleteItem.title"),
-      });
-    },
-    [locale, mutate, setDialog, tMenus],
-  );
-
-  const handleEnterBatchDeleteMode = useCallback(() => {
-    setToolbarMode("select");
-    setTimeout(() => apiRef.current?.autosizeColumns(autosizeOptions), 0);
-  }, [apiRef]);
-
-  const handleSubmitBatchDelete = useCallback(() => {
-    const count = selectedRows.length;
-
-    setDialog({
-      content: (
-        <ConfirmStack>
-          <DialogContentText>
-            {tMenus.rich("items.actions.batchDeleteItem.submit.confirm", {
-              bold: (chunks) => <strong>{chunks}</strong>,
-              count,
-            })}
-          </DialogContentText>
-          <List dense disablePadding>
-            {selectedRows.map(({ id, name }) => (
-              <ListItem disableGutters key={id}>
-                <ListItemText primary={localize(name, locale)} />
-              </ListItem>
-            ))}
-          </List>
-        </ConfirmStack>
-      ),
-      onConfirm: async () => {
-        try {
-          await fetcher(`/api/menu-sections/${menuSectionId}/menu-items`, {
-            method: "DELETE",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ ids: selectedRows.map(({ id }) => id) }),
-          });
-
-          setToolbarMode(null);
-          clearRowSelection();
-
-          setTimeout(() => apiRef.current?.autosizeColumns(autosizeOptions), 0);
-
-          enqueueSnackbar(
-            tMenus("items.actions.batchDeleteItem.submit.success", { count }),
-            {
-              variant: "success",
-            },
-          );
-        } catch {
-          enqueueSnackbar(
-            tMenus("items.actions.batchDeleteItem.submit.error"),
-            { variant: "error" },
-          );
-        }
-
-        mutate();
-      },
-      open: true,
-      title: tMenus("items.actions.batchDeleteItem.submit.label", { count }),
-    });
-  }, [
-    apiRef,
-    clearRowSelection,
-    locale,
-    menuSectionId,
-    mutate,
-    selectedRows,
-    setDialog,
-    tMenus,
-  ]);
-
-  const handleCancelBatchDelete = useCallback(() => {
-    setToolbarMode(null);
-    clearRowSelection();
-
-    setTimeout(() => apiRef.current?.autosizeColumns(autosizeOptions), 0);
-  }, [apiRef, clearRowSelection]);
 
   const canUpdateItem = useCallback(
     ({ offer }: MenuItem) =>
@@ -542,20 +279,7 @@ const MenusMenuIdSectionId = ({
 
   const columns = useMemo<GridColDef[]>(
     () => [
-      ...(isReorderMode
-        ? [
-            {
-              disableColumnMenu: true,
-              field: "reorder",
-              filterable: false,
-              headerName: tMenus("reorder"),
-              renderCell: () => <DragHandle />,
-              resizable: false,
-              sortable: false,
-            },
-          ]
-        : []),
-      ...((canWrite || canUpdateAvailability || canViewAuditLog) && !toolbarMode
+      ...(canWrite || canUpdateAvailability || canViewAuditLog
         ? [
             {
               disableColumnMenu: true,
@@ -578,7 +302,9 @@ const MenusMenuIdSectionId = ({
                     </IconButton>
                   </Tooltip>
                   {hasUpdatableItem && (
-                    <Tooltip title={tMenus("items.actions.updateItem.title")}>
+                    <Tooltip
+                      title={tMenus("listings.actions.updateListing.title")}
+                    >
                       <StyledIconButton
                         onClick={(event) => {
                           event.stopPropagation();
@@ -593,21 +319,6 @@ const MenusMenuIdSectionId = ({
                     </Tooltip>
                   )}
                   {canViewAuditLog && <AuditLogButton resourceId={row.id} />}
-                  {canWrite && (
-                    <Tooltip title={tMenus("items.actions.deleteItem.title")}>
-                      <IconButton
-                        color="error"
-                        onClick={(event) => {
-                          event.stopPropagation();
-
-                          handleDeleteItem(row);
-                        }}
-                        size="small"
-                      >
-                        <Delete fontSize="small" />
-                      </IconButton>
-                    </Tooltip>
-                  )}
                 </ActionsStack>
               ),
               resizable: false,
@@ -895,136 +606,38 @@ const MenusMenuIdSectionId = ({
       enumOptions,
       format,
       formatMoney,
-      handleDeleteItem,
       handleManageItem,
       handleUpdateItem,
       hasUpdatableItem,
-      isReorderMode,
       locale,
       medianPrepMinutesOf,
       numberFilterOperators,
       stringFilterOperators,
       tCommon,
       tMenus,
-      toolbarMode,
       tOrder,
     ],
   );
 
   return (
-    <>
-      <ToolbarStack direction="row">
-        {!toolbarMode && (
-          <>
-            {canWrite && (
-              <Button
-                onClick={handleCreateItem}
-                size="small"
-                startIcon={<Add />}
-                variant="contained"
-              >
-                {tMenus("items.actions.createItem.title")}
-              </Button>
-            )}
-            {canWrite && (
-              <Button
-                disabled={isReorderDisabled}
-                onClick={handleEnterReorderMode}
-                size="small"
-                startIcon={<Sort />}
-                variant="outlined"
-              >
-                {tMenus("items.actions.reorderItem.title")}
-              </Button>
-            )}
-            {canWrite && (
-              <Button
-                disabled={!hasSelectableRows}
-                onClick={handleEnterBatchDeleteMode}
-                size="small"
-                startIcon={<Delete />}
-                variant="outlined"
-              >
-                {tMenus("items.actions.batchDeleteItem.title")}
-              </Button>
-            )}
-          </>
-        )}
-        {isReorderMode && (
-          <>
-            <Button
-              onClick={handleCancelReorder}
-              size="small"
-              startIcon={<Cancel />}
-              variant="outlined"
-            >
-              {tMenus("items.actions.reorderItem.cancel.label")}
-            </Button>
-            <Button
-              disabled={!hasReorderChanges}
-              onClick={handleSaveReorder}
-              size="small"
-              startIcon={<Save />}
-              variant="contained"
-            >
-              {tMenus("items.actions.reorderItem.save.label")}
-            </Button>
-          </>
-        )}
-        {isSelectMode && (
-          <>
-            <Button
-              onClick={handleCancelBatchDelete}
-              size="small"
-              startIcon={<Cancel />}
-              variant="outlined"
-            >
-              {tMenus("items.actions.batchDeleteItem.cancel.label")}
-            </Button>
-            <Button
-              color="error"
-              disabled={!selectedRows.length}
-              onClick={handleSubmitBatchDelete}
-              size="small"
-              startIcon={<Delete />}
-              variant="contained"
-            >
-              {tMenus("items.actions.batchDeleteItem.submit.label", {
-                count: selectedRows.length,
-              })}
-            </Button>
-          </>
-        )}
-      </ToolbarStack>
-      <DragDropProvider onDragEnd={handleDragEnd}>
-        <DataGrid
-          {...DATA_GRID_PROPS}
-          {...rowSelectionProps}
-          apiRef={apiRef}
-          columns={columns}
-          disableColumnFilter={isReorderMode}
-          disableColumnSorting={isReorderMode}
-          filterMode="server"
-          filterModel={filterModel}
-          hideFooterPagination={isReorderMode}
-          loading={loading || isValidating}
-          onFilterModelChange={handleFilterModelChange}
-          onPaginationModelChange={handlePaginationModelChange}
-          onSortModelChange={handleSortModelChange}
-          pageSizeOptions={getPageSizeOptions(paginationModel.pageSize)}
-          paginationMode="server"
-          paginationModel={paginationModel}
-          rowCount={rowCount}
-          rows={rows}
-          slots={{
-            ...DATA_GRID_PROPS.slots,
-            row: isReorderMode ? Sortable : undefined,
-          }}
-          sortingMode="server"
-          sortModel={sortModel}
-        />
-      </DragDropProvider>
-    </>
+    <DataGrid
+      {...DATA_GRID_PROPS}
+      apiRef={apiRef}
+      columns={columns}
+      filterMode="server"
+      filterModel={filterModel}
+      loading={loading || isValidating}
+      onFilterModelChange={handleFilterModelChange}
+      onPaginationModelChange={handlePaginationModelChange}
+      onSortModelChange={handleSortModelChange}
+      pageSizeOptions={getPageSizeOptions(paginationModel.pageSize)}
+      paginationMode="server"
+      paginationModel={paginationModel}
+      rowCount={rowCount}
+      rows={rows}
+      sortingMode="server"
+      sortModel={sortModel}
+    />
   );
 };
 
