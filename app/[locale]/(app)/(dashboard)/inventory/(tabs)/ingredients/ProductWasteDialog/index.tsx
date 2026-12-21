@@ -12,6 +12,8 @@ import {
   useProductWasteFormSchema,
 } from "./definitions";
 
+import { useShortfallWarning } from "../useShortfallWarning";
+
 import ErrorAlert from "@/components/ErrorAlert";
 import FormBox from "@/components/FormBox";
 import NumberSpinner from "@/components/NumberSpinner";
@@ -25,16 +27,9 @@ import { Autocomplete, MenuItem, TextField } from "@mui/material";
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
 import { wasteReasonValues } from "@/types/api";
-import type { Ingredient } from "@/types/inventory";
 import type { OrderMenu } from "@/types/menus";
 
 import { getErrorMessage } from "@/utils/errors";
-import type { FetchError } from "@/utils/fetcher";
-import { localize } from "@/utils/locale";
-
-type ShortfallError = FetchError & {
-  info?: { ingredients?: Pick<Ingredient, "id" | "name">[] };
-};
 
 interface ProductWasteDialogProps {
   mutate: () => void;
@@ -54,13 +49,14 @@ const ProductWasteDialog = ({
   const tCommon = useTranslations("common");
   const tInventory = useTranslations("inventory");
 
+  const warnShortfalls = useShortfallWarning();
+
   const productWasteFormSchema = useProductWasteFormSchema();
   const {
     control,
     formState: { errors, isSubmitted },
     handleSubmit,
     register,
-    setError,
     setValue,
     trigger,
   } = useForm<ProductWasteFormInput, unknown, ProductWasteFormOutput>({
@@ -103,7 +99,7 @@ const ProductWasteDialog = ({
     try {
       setDialog({ confirmLoading: true });
 
-      await apiClient.POST(
+      const { data } = await apiClient.POST(
         "/api/organizations/{organizationSlug}/inventory/waste",
         {
           params: { path: { organizationSlug } },
@@ -127,21 +123,9 @@ const ProductWasteDialog = ({
       closeDialog();
 
       mutate();
+      void warnShortfalls(data?.flatMap(({ shortfalls }) => shortfalls) ?? []);
     } catch (error) {
-      const shortfalls = (error as ShortfallError).info?.ingredients;
-
-      if (shortfalls?.length)
-        setError("servings", {
-          message: tInventory(
-            "ingredients.actions.recordProductWaste.shortfall",
-            {
-              names: shortfalls
-                .map(({ name }) => localize(name, locale))
-                .join(tCommon("delimiter")),
-            },
-          ),
-        });
-      else enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+      enqueueSnackbar(getErrorMessage(error), { variant: "error" });
 
       setDialog({ confirmLoading: false });
     }

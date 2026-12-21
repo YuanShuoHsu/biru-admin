@@ -12788,6 +12788,43 @@ export interface components {
       /** Format: date-time */
       updatedAt: string;
     };
+    IngredientShortfallDto: {
+      id: string;
+      name: components["schemas"]["LocalizedTextDto"];
+      /** @description 這次操作中帳上不夠扣的量（基準單位） */
+      shortfall: string;
+    };
+    InventoryTransactionWithShortfallsResponseDto: {
+      id: string;
+      ingredientId: string;
+      organizationId: string;
+      /** @description 帶正負的異動量 */
+      quantity: string;
+      /** @description 這筆異動之後的帳上結存 */
+      balance: string;
+      reason: components["schemas"]["InventoryTransactionReason"];
+      /** @description 無 purchasing 權限時不回傳 */
+      unitCost?: string | null;
+      /** @description 同一次製作批次的異動共用 */
+      productionBatchId?: string | null;
+      wasteReason?: components["schemas"]["WasteReason"] | null;
+      wasteBatchId?: string | null;
+      wasteMenuItemId?: string | null;
+      wasteServings?: number | null;
+      receiptId?: string | null;
+      orderId?: string | null;
+      orderNumber?: string | null;
+      note?: string | null;
+      /** @description 新增食材時填的期初庫存；庫存報表把它算進期初，不算調整 */
+      openingStock: boolean;
+      /** @description 登記這筆異動的使用者；訂單扣料與還原沒有操作者 */
+      createdBy?: string | null;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      updatedAt: string;
+      shortfalls: components["schemas"]["IngredientShortfallDto"][];
+    };
     CreateProductWasteDto: {
       /**
        * Format: uuid
@@ -26635,7 +26672,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          "application/json": components["schemas"]["InventoryTransactionResponseDto"];
+          "application/json": components["schemas"]["InventoryTransactionWithShortfallsResponseDto"];
         };
       };
       /** @description Internal server error */
@@ -26667,7 +26704,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          "application/json": components["schemas"]["InventoryTransactionResponseDto"][];
+          "application/json": components["schemas"]["InventoryTransactionWithShortfallsResponseDto"][];
         };
       };
       /** @description Internal server error */
@@ -27352,7 +27389,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          "application/json": components["schemas"]["InventoryTransactionResponseDto"];
+          "application/json": components["schemas"]["InventoryTransactionWithShortfallsResponseDto"];
         };
       };
       /** @description Internal server error */

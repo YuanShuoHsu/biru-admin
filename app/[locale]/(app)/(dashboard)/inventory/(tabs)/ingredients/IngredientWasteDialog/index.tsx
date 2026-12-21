@@ -12,6 +12,8 @@ import {
   useIngredientWasteFormSchema,
 } from "./definitions";
 
+import { useShortfallWarning } from "../useShortfallWarning";
+
 import FormBox from "@/components/FormBox";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -26,12 +28,7 @@ import { wasteReasonValues } from "@/types/api";
 import type { Ingredient } from "@/types/inventory";
 
 import { getErrorMessage } from "@/utils/errors";
-import type { FetchError } from "@/utils/fetcher";
 import { localize } from "@/utils/locale";
-
-type ShortfallError = FetchError & {
-  info?: { ingredients?: Pick<Ingredient, "id">[] };
-};
 
 interface IngredientWasteDialogProps {
   ingredient: Ingredient;
@@ -49,13 +46,14 @@ const IngredientWasteDialog = ({
   const tCommon = useTranslations("common");
   const tInventory = useTranslations("inventory");
 
+  const warnShortfalls = useShortfallWarning();
+
   const ingredientWasteFormSchema = useIngredientWasteFormSchema();
   const {
     control,
     formState: { errors, isSubmitted },
     handleSubmit,
     register,
-    setError,
     setValue,
   } = useForm<IngredientWasteFormInput, unknown, IngredientWasteFormOutput>({
     defaultValues: { note: "", quantity: "", wasteReason: "" },
@@ -69,14 +67,17 @@ const IngredientWasteDialog = ({
     try {
       setDialog({ confirmLoading: true });
 
-      await apiClient.POST("/api/ingredients/{ingredientId}/waste", {
-        params: { path: { ingredientId: ingredient.id } },
-        body: {
-          note: values.note || null,
-          quantity: values.quantity,
-          wasteReason: values.wasteReason,
+      const { data } = await apiClient.POST(
+        "/api/ingredients/{ingredientId}/waste",
+        {
+          params: { path: { ingredientId: ingredient.id } },
+          body: {
+            note: values.note || null,
+            quantity: values.quantity,
+            wasteReason: values.wasteReason,
+          },
         },
-      });
+      );
 
       enqueueSnackbar(
         tInventory("ingredients.actions.recordWaste.success", {
@@ -88,10 +89,9 @@ const IngredientWasteDialog = ({
       closeDialog();
 
       mutate();
+      void warnShortfalls(data?.shortfalls ?? [], [ingredient]);
     } catch (error) {
-      if ((error as ShortfallError).info?.ingredients?.length)
-        setError("quantity", { message: getErrorMessage(error) });
-      else enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+      enqueueSnackbar(getErrorMessage(error), { variant: "error" });
 
       setDialog({ confirmLoading: false });
     }

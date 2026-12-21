@@ -33,7 +33,6 @@
           "label": "Actual yield",
           "placeholder": "Please enter your actual yield"
         },
-        "shortfall": "Not enough stock of: {names}. Please restock or count first",
         "success": "Made a batch of {name}",
         "suggestion": {
           "basis": "Based on: median usage on this weekday over the last 8 weeks {typical}, used today {used}, in stock {stock}, per batch {yield}",
@@ -59,7 +58,6 @@
           "label": "Servings wasted",
           "placeholder": "Please enter the servings wasted"
         },
-        "shortfall": "The amount wasted is more than the stock on record for: {names}. Count the stock first",
         "success": "Recorded waste of {name}",
         "title": "Record product waste"
       },
@@ -195,6 +193,7 @@
       "label": "Days kept after receiving",
       "placeholder": "Please enter your days kept after receiving"
     },
+    "shortfallRecorded": "Not enough stock on record: {items}. Recorded as negative stock; please log the missing receipts or count the stock",
     "supplierId": {
       "label": "Supplier",
       "placeholder": "Please select your Supplier"

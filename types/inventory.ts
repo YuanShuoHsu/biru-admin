@@ -29,6 +29,8 @@ export type IngredientPriceImpactItem =
   components["schemas"]["IngredientPriceImpactItemDto"];
 export type IngredientListResponse =
   components["schemas"]["IngredientListResponseDto"];
+export type IngredientShortfall =
+  components["schemas"]["IngredientShortfallDto"];
 export type InventoryReceipt =
   components["schemas"]["InventoryReceiptResponseDto"];
 export type InventoryReceiptListResponse =
