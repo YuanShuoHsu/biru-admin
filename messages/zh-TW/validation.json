@@ -331,6 +331,14 @@
   "supplierName": {
     "required": "供應商名稱為必填。"
   },
+  "tabletCode": {
+    "maxLength": "綁定代碼不能超過 32 個字元。",
+    "required": "請輸入平板上的綁定代碼。"
+  },
+  "tabletName": {
+    "maxLength": "平板名稱不能超過 50 個字元。",
+    "required": "平板名稱為必填。"
+  },
   "taiwanStaySince": {
     "required": "請選擇本次入境日。"
   },

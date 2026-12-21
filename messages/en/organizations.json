@@ -539,6 +539,54 @@
     "open": "Open",
     "closed": "Closed"
   },
+  "tablets": {
+    "label": "Tablets",
+    "hint": "Open tablet mode on the in-store tablet, then select “Add tablet” and enter the 8-character code shown on its screen. You can also scan the QR code on the tablet with your phone to fill in the code.",
+    "pairing": {
+      "action": "Approve this tablet",
+      "message": "Tablet code {code} is waiting for approval and will be paired to “{name}”. Make sure this tablet is in that store before approving it."
+    },
+    "actions": {
+      "label": "Actions",
+      "create": {
+        "title": "Add tablet",
+        "success": "Approved “{name}”. The tablet will enter tablet mode in a few seconds."
+      },
+      "revoke": {
+        "title": "Revoke tablet",
+        "confirm": "Revoke <bold>{name}</bold>? Its pairing stops working immediately, and it must be paired again to be used.",
+        "success": "Revoked “{name}”"
+      }
+    },
+    "code": {
+      "label": "Pairing code",
+      "placeholder": "e.g. ABCD2345",
+      "helperText": "The 8-character code on the tablet screen, valid for 10 minutes"
+    },
+    "name": {
+      "label": "Name",
+      "placeholder": "e.g. Counter left"
+    },
+    "purpose": {
+      "label": "Purpose",
+      "order": "Ordering",
+      "waitlist": "Waitlist tickets",
+      "helperText": {
+        "order": "Dine-in and takeout orders only; cannot take waitlist tickets",
+        "waitlist": "Waitlist tickets only; cannot place orders"
+      }
+    },
+    "claimed": {
+      "label": "Status",
+      "true": "In use",
+      "false": "Not claimed"
+    },
+    "lastSeenAt": {
+      "label": "Last seen",
+      "never": "Never"
+    },
+    "createdAt": "Added"
+  },
   "taxRegistration": {
     "label": "Tax registration",
     "notSet": "Not set",

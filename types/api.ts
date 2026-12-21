@@ -5352,6 +5352,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/tablets/current": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 平板以裝置憑證 cookie 取得自己綁定的門市與用途，並延長憑證期限 */
+    get: operations["CurrentTabletController_current"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/waitlist": {
     parameters: {
       query?: never;
@@ -7836,11 +7853,29 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    get?: never;
+    /** 列出門市已核准、未撤銷的平板 */
+    get: operations["TabletsController_findAll"];
     put?: never;
     /** 以平板上的綁定代碼核准平板 */
     post: operations["TabletsController_create"];
     delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/tablets/{tabletId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** 撤銷平板：裝置憑證立即失效，保留紀錄 */
+    delete: operations["TabletsController_revoke"];
     options?: never;
     head?: never;
     patch?: never;
@@ -18806,6 +18841,16 @@ export interface components {
     TabletPairingStatus: "pending" | "approved";
     /** @enum {string} */
     TabletPurpose: "order" | "waitlist";
+    CurrentTabletResponseDto: {
+      id: string;
+      name: string;
+      purpose: components["schemas"]["TabletPurpose"];
+      organizationSlug: string;
+      organizationName: string;
+      dineInTableCount: number | null;
+      /** @description 以 joinTablet 加入平板 socket room 時帶的 accessToken */
+      socketToken: string;
+    };
     TabletPairingPollResponseDto: {
       status: components["schemas"]["TabletPairingStatus"];
       organizationSlug?: string;
@@ -18830,6 +18875,8 @@ export interface components {
       lastSeenAt: string | null;
       /** Format: date-time */
       revokedAt: string | null;
+      /** @description 平板是否已領取裝置憑證 */
+      claimed: boolean;
       /** Format: date-time */
       createdAt: string;
       /** Format: date-time */
@@ -32168,6 +32215,32 @@ export interface operations {
       };
     };
   };
+  CurrentTabletController_current: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CurrentTabletResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   WaitlistController_status: {
     parameters: {
       query?: never;
@@ -37552,6 +37625,34 @@ export interface operations {
       };
     };
   };
+  TabletsController_findAll: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TabletResponseDto"][];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   TabletsController_create: {
     parameters: {
       query?: never;
@@ -37574,6 +37675,33 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["TabletResponseDto"];
         };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  TabletsController_revoke: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        tabletId: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Internal server error */
       500: {

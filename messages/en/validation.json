@@ -331,6 +331,14 @@
   "supplierName": {
     "required": "Supplier name is required."
   },
+  "tabletCode": {
+    "maxLength": "Pairing code must be 32 characters or fewer.",
+    "required": "Enter the pairing code shown on the tablet."
+  },
+  "tabletName": {
+    "maxLength": "Tablet name must be 50 characters or fewer.",
+    "required": "Tablet name is required."
+  },
   "taiwanStaySince": {
     "required": "Select the latest arrival date."
   },

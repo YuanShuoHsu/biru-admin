@@ -21,6 +21,7 @@ const ContentStack = styled(Stack)(({ theme }) => ({
 
 interface TabAccess {
   canManageEcpayMerchants: boolean;
+  canManageTablets: boolean;
   canReadTaxRegistration: boolean;
   canUpdateOrganization: boolean;
 }
@@ -64,6 +65,10 @@ const PermittedRouteTabs = ({
     {
       path: `/organizations/${slug}/in-store`,
       permission: "canUpdateOrganization",
+    },
+    {
+      path: `/organizations/${slug}/tablets`,
+      permission: "canManageTablets",
     },
     {
       path: `/organizations/${slug}/points`,

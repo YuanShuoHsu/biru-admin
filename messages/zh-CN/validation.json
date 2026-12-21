@@ -331,6 +331,14 @@
   "supplierName": {
     "required": "供应商名称为必填。"
   },
+  "tabletCode": {
+    "maxLength": "绑定代码不能超过 32 个字符。",
+    "required": "请输入平板上的绑定代码。"
+  },
+  "tabletName": {
+    "maxLength": "平板名称不能超过 50 个字符。",
+    "required": "平板名称为必填。"
+  },
   "taiwanStaySince": {
     "required": "请选择本次入境日。"
   },

@@ -107,6 +107,7 @@ import {
   Stroller,
   SwapVert,
   TableBar,
+  TabletMac,
   Today,
   Tune,
   ViewCarousel,
@@ -834,6 +835,11 @@ const routes: Route[] = [
             icon: EventBusy,
             label: "organizations.specialHours.label",
             segment: "special-hours",
+          },
+          {
+            icon: TabletMac,
+            label: "organizations.tablets.label",
+            segment: "tablets",
           },
           {
             icon: AccountBalance,
