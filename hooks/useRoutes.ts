@@ -822,6 +822,11 @@ const routes: Route[] = [
             segment: "members",
           },
           {
+            icon: Tune,
+            label: "organizations.menuSettings.label",
+            segment: "menu-settings",
+          },
+          {
             icon: Stars,
             label: "organizations.points.label",
             segment: "points",

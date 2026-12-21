@@ -393,6 +393,27 @@
     "label": "加入状态",
     "notJoined": "未加入"
   },
+  "menuSettings": {
+    "actions": {
+      "updateMenuSettings": {
+        "success": "成功更新 {name} 的菜单权限",
+        "title": "编辑菜单权限"
+      }
+    },
+    "allowLocalMenuItems": {
+      "helperText": "开放后，门店可自行新增独家的分类、品项与定制选项。未开放时只能上架品牌商品目录的品项，现有的独家项目只有平台管理员能修改。",
+      "label": "门店独家品项"
+    },
+    "allowLocalPricing": {
+      "helperText": "开放后，门店可自定售价、促销价与定制选项加价。未开放时门店不能改价：没有自定售价的品项使用品牌建议售价，并自动套用品牌促销价；已自定的售价会保留。",
+      "label": "门店自定售价"
+    },
+    "label": "菜单权限",
+    "status": {
+      "allowed": "开放",
+      "notAllowed": "未开放"
+    }
+  },
   "name": {
     "label": "组织名称",
     "placeholder": "请输入您的组织名称"
