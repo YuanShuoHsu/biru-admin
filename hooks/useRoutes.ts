@@ -98,6 +98,7 @@ import {
   Scale,
   Schedule,
   Security,
+  Sell,
   Settings,
   ShoppingCart,
   SmartToy,
@@ -563,6 +564,12 @@ const routes: Route[] = [
         label: "menus.modifierGroups.label",
         query: ["organization", "page", "pageSize"],
         segment: "modifier-groups",
+      },
+      {
+        icon: Sell,
+        label: "menus.listings.label",
+        query: ["organization", "page", "pageSize"],
+        segment: "listings",
       },
       {
         children: [

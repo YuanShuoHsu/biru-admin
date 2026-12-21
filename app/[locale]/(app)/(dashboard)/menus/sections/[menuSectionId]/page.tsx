@@ -36,8 +36,12 @@ import {
   getAdminMenuSectionItems,
 } from "@/utils/menus";
 import { getAdminPrepTimes } from "@/utils/orders";
-import { hasRolePermission } from "@/utils/organizations";
-import { getAdminOrganization, getMemberRole } from "@/utils/session";
+import { getOrganization, hasRolePermission } from "@/utils/organizations";
+import {
+  getAdminOrganization,
+  getMemberRole,
+  getSession,
+} from "@/utils/session";
 
 interface MenusMenuIdSectionIdPageProps {
   params: Promise<{ locale: Locale; menuSectionId: string }>;
@@ -65,6 +69,7 @@ export const generateMetadata = async ({
 };
 
 interface MenusMenuIdSectionIdContentProps {
+  canEditPrice: boolean;
   canUpdateAvailability: boolean;
   canViewAuditLog: boolean;
   canWrite: boolean;
@@ -183,9 +188,17 @@ const MenusMenuIdSectionIdPage = async ({
       fetchOptions,
     ),
   );
-  const role = await getMemberRole(selectedOrganization.id);
+  const [role, session, { data: organizationDetail }] = await Promise.all([
+    getMemberRole(selectedOrganization.id),
+    getSession(),
+    settle(getOrganization(selectedOrganization.slug)),
+  ]);
 
   const canWrite = hasRolePermission(role, { menu: ["update"] });
+  const canEditPrice =
+    canWrite &&
+    (session?.user?.role === "admin" ||
+      !!organizationDetail?.allowLocalPricing);
   const canViewAuditLog = hasRolePermission(role, {
     auditLog: ["read"],
   });
@@ -202,6 +215,7 @@ const MenusMenuIdSectionIdPage = async ({
   return (
     <Suspense fallback={<MenusMenuIdSectionId loading />}>
       <MenusMenuIdSectionIdContent
+        canEditPrice={canEditPrice}
         canUpdateAvailability={canUpdateAvailability}
         canViewAuditLog={canViewAuditLog}
         canWrite={canWrite}

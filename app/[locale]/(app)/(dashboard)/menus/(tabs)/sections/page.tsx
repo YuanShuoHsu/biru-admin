@@ -89,7 +89,6 @@ const MenusSectionsContent = async ({
     <MenusSections
       {...props}
       key={organizationSlug}
-      organizationSlug={organizationSlug}
       rowCount={rowCount}
       rows={rows}
     />

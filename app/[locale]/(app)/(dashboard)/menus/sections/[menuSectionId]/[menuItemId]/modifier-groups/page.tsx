@@ -66,14 +66,12 @@ export const generateMetadata = async ({
 
 interface MenuItemModifierGroupsContentProps {
   canViewAuditLog: boolean;
-  canWrite: boolean;
   filterField?: ModifierGroupFilterField;
   filterOperator?: FilterOperator;
   filterValue?: string;
   links: Promise<
     FetchResult<{ links: MenuItemModifierGroup[]; total: number }>
   >;
-  menuId: string;
   menuItemId: string;
   organizationSlug: string;
   page: number;
@@ -180,7 +178,6 @@ const MenuItemModifierGroupsPage = async ({
   );
   const role = await getMemberRole(selectedOrganization.id);
 
-  const canWrite = hasRolePermission(role, { menu: ["update"] });
   const canViewAuditLog = hasRolePermission(role, {
     auditLog: ["read"],
   });
@@ -189,12 +186,10 @@ const MenuItemModifierGroupsPage = async ({
     <Suspense fallback={<MenuItemModifierGroups loading />}>
       <MenuItemModifierGroupsContent
         canViewAuditLog={canViewAuditLog}
-        canWrite={canWrite}
         filterField={filterField}
         filterOperator={filterOperator}
         filterValue={filterValue}
         links={links}
-        menuId={section.menuId}
         menuItemId={menuItemId}
         organizationSlug={selectedOrganization.slug}
         page={page}

@@ -33,6 +33,7 @@
     "helperText": "未勾選的方式在點餐頁會顯示為不供應",
     "label": "販售方式"
   },
+  "catalogNotice": "品項名稱、說明、圖片、分類與選項由品牌商品目錄統一維護；本店在這裡管理上架、供應狀態、售價與工作站。",
   "createdAt": "建立時間",
   "description": {
     "label": "描述",
@@ -55,25 +56,12 @@
   },
   "items": {
     "actions": {
-      "batchDeleteItem": {
-        "cancel": {
-          "label": "取消批次刪除品項"
-        },
-        "submit": {
-          "confirm": "確定要刪除以下 <bold>{count} 筆品項</bold>嗎？定價設定將一併刪除。",
-          "error": "批次刪除品項失敗",
-          "label": "刪除所選品項（{count}）",
-          "success": "已刪除 {count} 筆品項"
-        },
-        "title": "批次刪除品項"
-      },
       "createItem": {
         "success": "成功新增品項 {name}",
         "title": "新增品項"
       },
       "deleteItem": {
         "confirm": "確定要刪除 <bold>{name}</bold> 嗎？定價設定將一併刪除。",
-        "error": "刪除品項 {name} 失敗",
         "success": "成功刪除品項 {name}",
         "title": "刪除品項"
       },
@@ -87,7 +75,6 @@
         },
         "save": {
           "confirm": "確定要儲存<bold>品項</bold>排序嗎？",
-          "error": "排序儲存失敗",
           "label": "儲存品項排序",
           "success": "排序已儲存"
         },
@@ -100,57 +87,19 @@
     },
     "addOns": {
       "actions": {
-        "batchDeleteAddOn": {
-          "cancel": {
-            "label": "取消批次刪除加購"
-          },
-          "submit": {
-            "confirm": "確定要刪除以下 <bold>{count} 筆加購</bold>嗎？",
-            "error": "批次刪除加購失敗",
-            "label": "刪除所選加購（{count}）",
-            "success": "已刪除 {count} 筆加購"
-          },
-          "title": "批次刪除加購"
-        },
         "createAddOn": {
-          "success": "成功新增{name}",
-          "title": "新增加購"
-        },
-        "deleteAddOn": {
-          "confirm": "確定要刪除 <bold>{name}</bold> 嗎？",
-          "error": "刪除{name}失敗",
-          "success": "成功刪除{name}",
-          "title": "刪除加購"
+          "success": "成功新增{name}"
         },
         "label": "操作",
-        "reorderAddOn": {
-          "cancel": {
-            "label": "取消加購排序"
-          },
-          "save": {
-            "confirm": "確定要儲存<bold>加購</bold>排序嗎？",
-            "error": "排序儲存失敗",
-            "label": "儲存加購排序",
-            "success": "排序已儲存"
-          },
-          "title": "加購排序"
-        },
         "updateAddOn": {
-          "success": "成功更新{name}",
-          "title": "編輯加購"
+          "success": "成功更新{name}"
         }
       },
       "addOnMenuItemId": {
-        "label": "加購品項",
-        "placeholder": "請選擇您的加購品項"
+        "label": "加購品項"
       },
       "addOnMenuSectionId": {
-        "label": "加購分組",
-        "placeholder": "請選擇您的加購分組"
-      },
-      "displayName": {
-        "menuItem": "加購分組 {menuSection} 加購品項 {menuItem}",
-        "menuSection": "加購分組 {menuSection}"
+        "label": "加購分組"
       },
       "label": "加購"
     },
@@ -188,45 +137,7 @@
     },
     "modifierGroups": {
       "actions": {
-        "attach": {
-          "success": "成功掛載選項群組 {name}",
-          "title": "掛載選項群組"
-        },
-        "batchDetach": {
-          "cancel": {
-            "label": "取消批次解除選項群組掛載"
-          },
-          "submit": {
-            "confirm": "確定要解除所選的 <bold>{count} 筆選項群組掛載</bold>嗎？此操作不會刪除群組本身。",
-            "error": "批次解除選項群組掛載失敗",
-            "label": "解除所選選項群組掛載（{count}）",
-            "success": "已解除 {count} 筆選項群組掛載"
-          },
-          "title": "批次解除選項群組掛載"
-        },
-        "detach": {
-          "confirm": "確定要解除 <bold>{name}</bold> 的掛載嗎？此操作不會刪除群組本身。",
-          "error": "解除 {name} 掛載失敗",
-          "success": "成功解除 {name} 掛載",
-          "title": "解除掛載"
-        },
-        "label": "操作",
-        "reorder": {
-          "cancel": {
-            "label": "取消選項群組排序"
-          },
-          "save": {
-            "confirm": "確定要儲存<bold>選項群組</bold>排序嗎？",
-            "error": "排序儲存失敗",
-            "label": "儲存選項群組排序",
-            "success": "排序已儲存"
-          },
-          "title": "選項群組排序"
-        }
-      },
-      "group": {
-        "label": "選項群組",
-        "placeholder": "請選擇您的選項群組"
+        "label": "操作"
       },
       "label": "選項"
     },
@@ -338,27 +249,31 @@
     "sectionHelperText": "未指定時沿用上層分類的設定；都未指定時在所有工作站顯示"
   },
   "label": "菜單",
+  "listings": {
+    "actions": {
+      "label": "操作",
+      "updateListing": {
+        "title": "編輯上架設定"
+      }
+    },
+    "label": "上架管理",
+    "listed": {
+      "label": "上架狀態",
+      "options": {
+        "false": "未上架",
+        "true": "已上架"
+      }
+    },
+    "priceSetByBrand": "本店未開放自訂售價，售價與促銷價依品牌設定"
+  },
   "modifierGroups": {
     "actions": {
-      "batchDeleteGroup": {
-        "cancel": {
-          "label": "取消批次刪除選項群組"
-        },
-        "submit": {
-          "confirm": "確定要刪除以下 <bold>{count} 筆選項群組</bold>嗎？群組底下的選項將一併刪除，已掛載這些群組的品項也將不再提供這些選項。",
-          "error": "批次刪除選項群組失敗",
-          "label": "刪除所選選項群組（{count}）",
-          "success": "已刪除 {count} 筆選項群組"
-        },
-        "title": "批次刪除選項群組"
-      },
       "createGroup": {
         "success": "成功新增選項群組 {name}",
         "title": "新增選項群組"
       },
       "deleteGroup": {
         "confirm": "確定要刪除 <bold>{name}</bold> 嗎？群組底下的選項將一併刪除，已掛載此群組的品項也將不再提供這些選項。",
-        "error": "刪除選項群組 {name} 失敗",
         "success": "成功刪除選項群組 {name}",
         "title": "刪除選項群組"
       },
@@ -369,7 +284,6 @@
         },
         "save": {
           "confirm": "確定要儲存<bold>選項群組</bold>排序嗎？",
-          "error": "排序儲存失敗",
           "label": "儲存選項群組排序",
           "success": "排序已儲存"
         },
@@ -400,25 +314,12 @@
   },
   "modifiers": {
     "actions": {
-      "batchDeleteModifier": {
-        "cancel": {
-          "label": "取消批次刪除選項"
-        },
-        "submit": {
-          "confirm": "確定要刪除以下 <bold>{count} 筆選項</bold>嗎？",
-          "error": "批次刪除選項失敗",
-          "label": "刪除所選選項（{count}）",
-          "success": "已刪除 {count} 筆選項"
-        },
-        "title": "批次刪除選項"
-      },
       "createModifier": {
         "success": "成功新增選項 {name}",
         "title": "新增選項"
       },
       "deleteModifier": {
         "confirm": "確定要刪除 <bold>{name}</bold> 嗎？",
-        "error": "刪除選項 {name} 失敗",
         "success": "成功刪除選項 {name}",
         "title": "刪除選項"
       },
@@ -429,7 +330,6 @@
         },
         "save": {
           "confirm": "確定要儲存<bold>選項</bold>排序嗎？",
-          "error": "排序儲存失敗",
           "label": "儲存選項排序",
           "success": "排序已儲存"
         },
@@ -473,25 +373,12 @@
       "backToSections": {
         "title": "返回分類"
       },
-      "batchDeleteSection": {
-        "cancel": {
-          "label": "取消批次刪除分類"
-        },
-        "submit": {
-          "confirm": "確定要刪除以下 <bold>{count} 筆分類</bold>嗎？子分類與品項將一併刪除。",
-          "error": "批次刪除分類失敗",
-          "label": "刪除所選分類（{count}）",
-          "success": "已刪除 {count} 筆分類"
-        },
-        "title": "批次刪除分類"
-      },
       "createSection": {
         "success": "成功新增分類 {name}",
         "title": "新增分類"
       },
       "deleteSection": {
         "confirm": "確定要刪除 <bold>{name}</bold> 嗎？子分類與品項將一併刪除。",
-        "error": "刪除分類 {name} 失敗",
         "success": "成功刪除分類 {name}",
         "title": "刪除分類"
       },
@@ -502,7 +389,6 @@
         },
         "save": {
           "confirm": "確定要儲存<bold>分類</bold>排序嗎？",
-          "error": "排序儲存失敗",
           "label": "儲存分類排序",
           "success": "排序已儲存"
         },

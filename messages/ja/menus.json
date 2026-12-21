@@ -33,6 +33,7 @@
     "helperText": "チェックのない方式は注文ページで対象外と表示されます",
     "label": "提供方式"
   },
+  "catalogNotice": "商品名・説明・画像・セクション・オプションはブランドの商品カタログで管理します。この店舗の掲載・提供状況・価格・ステーションはここで管理します。",
   "createdAt": "作成日時",
   "description": {
     "label": "説明",
@@ -55,25 +56,12 @@
   },
   "items": {
     "actions": {
-      "batchDeleteItem": {
-        "cancel": {
-          "label": "品目の一括削除をキャンセル"
-        },
-        "submit": {
-          "confirm": "以下の <bold>{count} 件の品目</bold>を削除しますか？価格設定もすべて削除されます。",
-          "error": "品目の一括削除に失敗しました",
-          "label": "選択した品目を削除（{count}）",
-          "success": "品目 {count} 件を削除しました"
-        },
-        "title": "品目を一括削除"
-      },
       "createItem": {
         "success": "品目 {name} を追加しました",
         "title": "品目を追加"
       },
       "deleteItem": {
         "confirm": "<bold>{name}</bold> を削除しますか？価格設定もすべて削除されます。",
-        "error": "品目 {name} の削除に失敗しました",
         "success": "品目 {name} を削除しました",
         "title": "品目を削除"
       },
@@ -87,7 +75,6 @@
         },
         "save": {
           "confirm": "<bold>品目</bold>の並び順を保存しますか？",
-          "error": "並び替えの保存に失敗しました",
           "label": "品目の並び順を保存",
           "success": "並び替えを保存しました"
         },
@@ -100,57 +87,19 @@
     },
     "addOns": {
       "actions": {
-        "batchDeleteAddOn": {
-          "cancel": {
-            "label": "追加オプションの一括削除をキャンセル"
-          },
-          "submit": {
-            "confirm": "以下の <bold>{count} 件の追加オプション</bold>を削除しますか？",
-            "error": "追加オプションの一括削除に失敗しました",
-            "label": "選択した追加オプションを削除（{count}）",
-            "success": "追加オプション {count} 件を削除しました"
-          },
-          "title": "追加オプションを一括削除"
-        },
         "createAddOn": {
-          "success": "{name}を追加しました",
-          "title": "追加オプションを追加"
-        },
-        "deleteAddOn": {
-          "confirm": "<bold>{name}</bold>を削除しますか？",
-          "error": "{name}の削除に失敗しました",
-          "success": "{name}を削除しました",
-          "title": "追加オプションを削除"
+          "success": "{name}を追加しました"
         },
         "label": "操作",
-        "reorderAddOn": {
-          "cancel": {
-            "label": "アドオンの並び替えをキャンセル"
-          },
-          "save": {
-            "confirm": "<bold>アドオン</bold>の並び順を保存しますか？",
-            "error": "並び替えの保存に失敗しました",
-            "label": "アドオンの並び順を保存",
-            "success": "並び替えを保存しました"
-          },
-          "title": "アドオンを並び替え"
-        },
         "updateAddOn": {
-          "success": "{name}を更新しました",
-          "title": "追加オプションを編集"
+          "success": "{name}を更新しました"
         }
       },
       "addOnMenuItemId": {
-        "label": "追加品目",
-        "placeholder": "追加品目を選択してください"
+        "label": "追加品目"
       },
       "addOnMenuSectionId": {
-        "label": "追加セクション",
-        "placeholder": "追加セクションを選択してください"
-      },
-      "displayName": {
-        "menuItem": "グループ {menuSection} 品目 {menuItem}",
-        "menuSection": "グループ {menuSection}"
+        "label": "追加セクション"
       },
       "label": "追加オプション"
     },
@@ -188,45 +137,7 @@
     },
     "modifierGroups": {
       "actions": {
-        "attach": {
-          "success": "オプショングループ {name} を紐付けました",
-          "title": "オプショングループを紐付け"
-        },
-        "batchDetach": {
-          "cancel": {
-            "label": "オプショングループの紐付けの一括解除をキャンセル"
-          },
-          "submit": {
-            "confirm": "選択した <bold>{count} 件のオプショングループの紐付け</bold>を解除しますか？グループ自体は削除されません。",
-            "error": "オプショングループの紐付けの一括解除に失敗しました",
-            "label": "選択したオプショングループの紐付けを解除（{count}）",
-            "success": "オプショングループの紐付け {count} 件を解除しました"
-          },
-          "title": "オプショングループの紐付けを一括解除"
-        },
-        "detach": {
-          "confirm": "<bold>{name}</bold> の紐付けを解除してもよろしいですか？グループ自体は削除されません。",
-          "error": "{name} の紐付け解除に失敗しました",
-          "success": "{name} の紐付けを解除しました",
-          "title": "紐付けを解除"
-        },
-        "label": "操作",
-        "reorder": {
-          "cancel": {
-            "label": "オプショングループの並び替えをキャンセル"
-          },
-          "save": {
-            "confirm": "<bold>オプショングループ</bold>の並び順を保存しますか？",
-            "error": "並び順の保存に失敗しました",
-            "label": "オプショングループの並び順を保存",
-            "success": "並び順を保存しました"
-          },
-          "title": "オプショングループを並び替え"
-        }
-      },
-      "group": {
-        "label": "オプショングループ",
-        "placeholder": "オプショングループを選択してください"
+        "label": "操作"
       },
       "label": "オプション"
     },
@@ -338,27 +249,31 @@
     "sectionHelperText": "未指定の場合は上位カテゴリーの設定に従い、どこにも指定がなければすべてのステーションに表示されます"
   },
   "label": "メニュー",
+  "listings": {
+    "actions": {
+      "label": "操作",
+      "updateListing": {
+        "title": "掲載設定を編集"
+      }
+    },
+    "label": "掲載管理",
+    "listed": {
+      "label": "掲載状況",
+      "options": {
+        "false": "未掲載",
+        "true": "掲載中"
+      }
+    },
+    "priceSetByBrand": "この店舗は価格とセール価格をブランドの設定に従います"
+  },
   "modifierGroups": {
     "actions": {
-      "batchDeleteGroup": {
-        "cancel": {
-          "label": "オプショングループの一括削除をキャンセル"
-        },
-        "submit": {
-          "confirm": "以下の <bold>{count} 件のオプショングループ</bold>を削除しますか？グループ内のオプションも削除され、これらのグループを使用している品目でもこれらのオプションを選べなくなります。",
-          "error": "オプショングループの一括削除に失敗しました",
-          "label": "選択したオプショングループを削除（{count}）",
-          "success": "オプショングループ {count} 件を削除しました"
-        },
-        "title": "オプショングループを一括削除"
-      },
       "createGroup": {
         "success": "オプショングループ {name} を追加しました",
         "title": "オプショングループを追加"
       },
       "deleteGroup": {
         "confirm": "<bold>{name}</bold> を削除してもよろしいですか？グループ内のオプションも削除され、このグループを使用している品目でもこれらのオプションを選べなくなります。",
-        "error": "オプショングループ {name} の削除に失敗しました",
         "success": "オプショングループ {name} を削除しました",
         "title": "オプショングループを削除"
       },
@@ -369,7 +284,6 @@
         },
         "save": {
           "confirm": "<bold>オプショングループ</bold>の並び順を保存しますか？",
-          "error": "並び順の保存に失敗しました",
           "label": "オプショングループの並び順を保存",
           "success": "並び順を保存しました"
         },
@@ -400,25 +314,12 @@
   },
   "modifiers": {
     "actions": {
-      "batchDeleteModifier": {
-        "cancel": {
-          "label": "オプションの一括削除をキャンセル"
-        },
-        "submit": {
-          "confirm": "以下の <bold>{count} 件のオプション</bold>を削除しますか？",
-          "error": "オプションの一括削除に失敗しました",
-          "label": "選択したオプションを削除（{count}）",
-          "success": "オプション {count} 件を削除しました"
-        },
-        "title": "オプションを一括削除"
-      },
       "createModifier": {
         "success": "オプション {name} を追加しました",
         "title": "オプションを追加"
       },
       "deleteModifier": {
         "confirm": "<bold>{name}</bold> を削除してもよろしいですか？",
-        "error": "オプション {name} の削除に失敗しました",
         "success": "オプション {name} を削除しました",
         "title": "オプションを削除"
       },
@@ -429,7 +330,6 @@
         },
         "save": {
           "confirm": "<bold>オプション</bold>の並び順を保存しますか？",
-          "error": "並び順の保存に失敗しました",
           "label": "オプションの並び順を保存",
           "success": "並び順を保存しました"
         },
@@ -473,25 +373,12 @@
       "backToSections": {
         "title": "セクションに戻る"
       },
-      "batchDeleteSection": {
-        "cancel": {
-          "label": "セクションの一括削除をキャンセル"
-        },
-        "submit": {
-          "confirm": "以下の <bold>{count} 件のセクション</bold>を削除しますか？サブセクションと品目もすべて削除されます。",
-          "error": "セクションの一括削除に失敗しました",
-          "label": "選択したセクションを削除（{count}）",
-          "success": "セクション {count} 件を削除しました"
-        },
-        "title": "セクションを一括削除"
-      },
       "createSection": {
         "success": "セクション {name} を追加しました",
         "title": "セクションを追加"
       },
       "deleteSection": {
         "confirm": "<bold>{name}</bold> を削除しますか？サブセクションと品目もすべて削除されます。",
-        "error": "グループ {name} の削除に失敗しました",
         "success": "セクション {name} を削除しました",
         "title": "セクションを削除"
       },
@@ -502,7 +389,6 @@
         },
         "save": {
           "confirm": "<bold>グループ</bold>の並び順を保存しますか？",
-          "error": "並び替えの保存に失敗しました",
           "label": "グループの並び順を保存",
           "success": "並び替えを保存しました"
         },

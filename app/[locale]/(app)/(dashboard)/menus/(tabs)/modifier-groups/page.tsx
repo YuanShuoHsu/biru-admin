@@ -61,7 +61,6 @@ export const generateMetadata = async ({
 
 interface ModifierGroupsContentProps {
   canViewAuditLog: boolean;
-  canWrite: boolean;
   filterField?: ModifierGroupFilterField;
   filterOperator?: FilterOperator;
   filterValue?: string;
@@ -159,7 +158,6 @@ const ModifierGroupsPage = async ({
   );
   const role = await getMemberRole(menu.organizationId);
 
-  const canWrite = hasRolePermission(role, { menu: ["update"] });
   const canViewAuditLog = hasRolePermission(role, {
     auditLog: ["read"],
   });
@@ -168,7 +166,6 @@ const ModifierGroupsPage = async ({
     <Suspense fallback={<ModifierGroups loading />}>
       <ModifierGroupsContent
         canViewAuditLog={canViewAuditLog}
-        canWrite={canWrite}
         filterField={filterField}
         filterOperator={filterOperator}
         filterValue={filterValue}

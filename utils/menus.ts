@@ -8,6 +8,11 @@ import { fetcher } from "./fetcher";
 import { STORE_TIMEZONE } from "@/constants/timezone";
 
 import type {
+  StoreCatalogItemFilterField,
+  StoreCatalogItemListResponse,
+  StoreCatalogItemSortField,
+} from "@/types/catalog";
+import type {
   AddOnFilterField,
   AddOnSortField,
   Menu,
@@ -91,6 +96,27 @@ export const getAdminMenuSectionItems = cache(
     const params = getGridSearchParams(query);
     const result = await fetcher<MenuItemListResponse>(
       `/api/menu-sections/${sectionId}/menu-items?${params.toString()}`,
+      init,
+    );
+    return {
+      items: Array.isArray(result.data) ? result.data : [],
+      total: result.total || 0,
+    };
+  },
+);
+
+export const getAdminStoreCatalogItems = cache(
+  async (
+    organizationSlug: string,
+    query: GridQuery<
+      StoreCatalogItemFilterField,
+      StoreCatalogItemSortField
+    > = {},
+    init?: RequestInit,
+  ) => {
+    const params = getGridSearchParams(query);
+    const result = await fetcher<StoreCatalogItemListResponse>(
+      `/api/organizations/${organizationSlug}/catalog?${params.toString()}`,
       init,
     );
     return {

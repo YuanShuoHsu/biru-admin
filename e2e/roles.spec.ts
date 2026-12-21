@@ -164,19 +164,12 @@ const ACTIONS: {
   {
     allowed: "OWNER",
     denied: "MEMBER",
-    entries: (page) => [
-      page.getByRole("button", { name: "Add item" }),
-      page.getByRole("button", { name: "Delete item" }),
-    ],
-    name: "menu items",
+    entries: (page) => [page.getByRole("button", { name: "Edit section" })],
+    name: "menu sections",
     open: async (page) => {
       await page.goto("/en/menus/sections");
-      await page
-        .getByRole("row", { name: /Coffee/ })
-        .getByRole("button", { name: "View items" })
-        .click();
 
-      return page.getByRole("gridcell", { name: "Latte", exact: true });
+      return page.getByRole("gridcell", { name: "Coffee", exact: true });
     },
   },
   {
