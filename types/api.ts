@@ -14187,7 +14187,14 @@ export interface components {
       items?: components["schemas"]["PurchaseOrderItemInputDto"][];
       /**
        * Format: date-time
-       * @description 編輯時讀到的 updatedAt；採購單之後被改過（例如每日排程補進品項）就回 409 purchaseOrderModified
+       * @description 畫面讀到的 updatedAt；採購單之後被改過（例如每日排程補進品項）就回 409 purchaseOrderModified
+       */
+      expectedUpdatedAt?: string;
+    };
+    SubmitPurchaseOrderDto: {
+      /**
+       * Format: date-time
+       * @description 畫面讀到的 updatedAt；採購單之後被改過（例如每日排程補進品項）就回 409 purchaseOrderModified
        */
       expectedUpdatedAt?: string;
     };
@@ -28743,7 +28750,11 @@ export interface operations {
       };
       cookie?: never;
     };
-    requestBody?: never;
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SubmitPurchaseOrderDto"];
+      };
+    };
     responses: {
       200: {
         headers: {

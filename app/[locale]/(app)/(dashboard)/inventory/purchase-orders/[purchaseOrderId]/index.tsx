@@ -118,6 +118,12 @@ const PurchaseOrderDetail = ({
         try {
           const updated = await fetcher<PurchaseOrder>(`${path}/${action}`, {
             method: "POST",
+            ...(action === "submit" && {
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                expectedUpdatedAt: purchaseOrder.updatedAt,
+              }),
+            }),
           });
 
           enqueueSnackbar(
@@ -191,6 +197,8 @@ const PurchaseOrderDetail = ({
           );
         } catch (error) {
           enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+
+          void mutate();
         }
       },
       open: true,
