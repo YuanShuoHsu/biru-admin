@@ -99,6 +99,7 @@
         "label": "Bio",
         "placeholder": "Please enter your bio"
       },
+      "emailChangeHint": "The new email must be verified after you save. The member receives a verification email the next time they sign in with a password, and cannot sign in with a password until it is verified.",
       "firstName": {
         "label": "First name",
         "placeholder": "Please enter your first name"

@@ -3,7 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
 import { type BaseSyntheticEvent } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { useSWRConfig } from "swr";
 
 import { type UpdateUserForm, useUpdateUserFormSchema } from "./definitions";
@@ -88,6 +88,9 @@ const UpdateUserDialogContent = ({
     resolver: zodResolver(updateUserFormSchema),
   });
 
+  const emailValue = useWatch({ control, name: "email" });
+  const emailChanged = emailValue.trim().toLowerCase() !== user.email;
+
   const onSubmit = (event: BaseSyntheticEvent) =>
     handleSubmit(
       async ({ lastName, firstName, email, bio, emailSubscribed }) => {
@@ -163,7 +166,10 @@ const UpdateUserDialogContent = ({
         autoComplete="email"
         error={!!errors.email}
         fullWidth
-        helperText={errors.email?.message}
+        helperText={
+          errors.email?.message ||
+          (emailChanged && tAdmins("actions.updateUser.emailChangeHint"))
+        }
         label={tAdmins("email.label")}
         placeholder={tAdmins("email.placeholder")}
         required
