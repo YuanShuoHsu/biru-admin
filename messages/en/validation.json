@@ -60,6 +60,9 @@
   "cause": {
     "notSelected": "Please select your statutory cause."
   },
+  "checkedOn": {
+    "required": "Please select the date passed."
+  },
   "childLabel": {
     "required": "Child label is required."
   },
@@ -366,6 +369,22 @@
   },
   "terminatedAt": {
     "afterHiredAt": "Employment end must be after employment start."
+  },
+  "trainedOn": {
+    "required": "Please select the training date."
+  },
+  "trainingCategory": {
+    "required": "Please select a training type."
+  },
+  "trainingCourse": {
+    "required": "Course is required."
+  },
+  "trainingHours": {
+    "required": "Please enter the hours.",
+    "step": "Hours must be in steps of 0.5, up to 24."
+  },
+  "trainingProvider": {
+    "required": "Organizer or instructor is required."
   },
   "twoFactorCode": {
     "invalid": "Enter the 6-digit code."

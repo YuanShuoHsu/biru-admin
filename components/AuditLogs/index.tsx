@@ -338,6 +338,11 @@ const ATTENDANCE_FIELD_LABEL_KEYS = {
   paidPercent: "paidPercent",
   requiresBalance: "requiresBalance",
   medicalCertified: "medicalCertified",
+  "hygieneTraining.category": "hygieneTrainings.category.label",
+  checkedOn: "healthChecks.checkedOn",
+  course: "hygieneTrainings.course",
+  provider: "hygieneTrainings.provider",
+  trainedOn: "hygieneTrainings.trainedOn",
   category: "earningCategory.label",
   acknowledgedViolations: "payroll.violations",
   year: "year",
@@ -440,6 +445,7 @@ const TIMESTAMP_FIELDS = new Set([
 
 const DATE_FIELDS = new Set([
   "birthDate",
+  "checkedOn",
   "eventDate",
   "from",
   "hiredAt",
@@ -454,6 +460,7 @@ const DATE_FIELDS = new Set([
   "terminatedAt",
   "terminationNoticedAt",
   "to",
+  "trainedOn",
   "withholdingUnit.paymentDate",
 ]);
 

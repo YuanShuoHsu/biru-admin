@@ -40,6 +40,8 @@ export const useAttendanceReviewCounts = (
     "/attendance/schedule/holiday-substitutes": count(data?.holidaySubstitutes),
     "/attendance/schedule/reviews": count(data?.requests),
     "/attendance/leave/parental-returns": count(data?.parentalReturns),
-    "/attendance/settings/employees": count(data?.workPermits),
+    "/attendance/settings/employees": count(
+      data && data.workPermits + data.healthChecks + data.hygieneTrainings,
+    ),
   };
 };

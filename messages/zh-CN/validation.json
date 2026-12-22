@@ -60,6 +60,9 @@
   "cause": {
     "notSelected": "请选择您的法定事由。"
   },
+  "checkedOn": {
+    "required": "请选择检查合格日期。"
+  },
   "childLabel": {
     "required": "子女称呼为必填。"
   },
@@ -366,6 +369,22 @@
   },
   "terminatedAt": {
     "afterHiredAt": "离职时间必须晚于入职时间。"
+  },
+  "trainedOn": {
+    "required": "请选择上课日期。"
+  },
+  "trainingCategory": {
+    "required": "请选择培训类别。"
+  },
+  "trainingCourse": {
+    "required": "课程名称为必填。"
+  },
+  "trainingHours": {
+    "required": "请输入时数。",
+    "step": "时数须以 0.5 小时为单位，最多 24 小时。"
+  },
+  "trainingProvider": {
+    "required": "举办单位或讲师为必填。"
   },
   "twoFactorCode": {
     "invalid": "请输入 6 位验证码。"

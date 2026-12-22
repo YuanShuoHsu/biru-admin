@@ -144,6 +144,113 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/attendance/employees/{employeeId}/health-checks": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 員工的健康檢查合格紀錄 */
+    get: operations["AttendanceFoodHygieneController_healthChecks"];
+    put?: never;
+    /**
+     * 登記員工的健康檢查合格日期
+     * @description 只記檢查合格的日期，檢查報告由門市另外保管
+     */
+    post: operations["AttendanceFoodHygieneController_createHealthCheck"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/attendance/health-checks/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** 更正健康檢查合格日期 */
+    patch: operations["AttendanceFoodHygieneController_updateHealthCheck"];
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/attendance/health-checks/{id}/void": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 作廢登記錯誤的健康檢查紀錄 */
+    post: operations["AttendanceFoodHygieneController_voidHealthCheck"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/attendance/employees/{employeeId}/hygiene-trainings": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 員工的衛生教育訓練紀錄 */
+    get: operations["AttendanceFoodHygieneController_hygieneTrainings"];
+    put?: never;
+    /** 登記員工的衛生教育訓練 */
+    post: operations["AttendanceFoodHygieneController_createHygieneTraining"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/attendance/hygiene-trainings/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** 更正衛生教育訓練紀錄 */
+    patch: operations["AttendanceFoodHygieneController_updateHygieneTraining"];
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/attendance/hygiene-trainings/{id}/void": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 作廢登記錯誤的衛生教育訓練紀錄 */
+    post: operations["AttendanceFoodHygieneController_voidHygieneTraining"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/attendance/shift-types": {
     parameters: {
       query?: never;
@@ -8086,6 +8193,8 @@ export interface components {
       | "employmentInsuranceRequired"
       | "employmentWindowConflict"
       | "futureCorrection"
+      | "futureRecordDate"
+      | "healthCheckExists"
       | "healthInsuranceExemptionInvalid"
       | "healthInsuranceRequired"
       | "healthSupplementExemptionInvalid"
@@ -8316,7 +8425,9 @@ export interface components {
       | "employmentType"
       | "legalStatus"
       | "status"
-      | "workPermitStatus";
+      | "workPermitStatus"
+      | "healthCheckStatus"
+      | "hygieneTrainingStatus";
     /** @enum {string} */
     AttendanceEmployeeSortField:
       | "name"
@@ -8327,12 +8438,24 @@ export interface components {
       | "employmentType"
       | "legalStatus"
       | "status"
-      | "workPermitStatus";
+      | "workPermitStatus"
+      | "healthCheckStatus"
+      | "hygieneTrainingStatus";
     /**
      * @description 不需工作許可或已離職為 null
      * @enum {string}
      */
     AttendanceWorkPermitStatus: "valid" | "expiring" | "invalid";
+    /**
+     * @description 沒有合格紀錄或已超過一年為 invalid，未設定或已離職為 null
+     * @enum {string}
+     */
+    FoodHygieneStatus: "valid" | "expiring" | "invalid";
+    HygieneTrainingMissedYearDto: {
+      from: string;
+      to: string;
+      minutes: number;
+    };
     AttendanceMemberEmploymentResponseDto: {
       id: string;
       jobTitle?: string | null;
@@ -8363,6 +8486,14 @@ export interface components {
         | components["schemas"]["AttendanceWorkPermitStatus"]
         | null;
       workPermitDaysLeft: number | null;
+      /** @description 沒有合格紀錄或已超過一年為 invalid，未設定或已離職為 null */
+      healthCheckStatus: components["schemas"]["FoodHygieneStatus"] | null;
+      /** @description 最近一次合格日加一年（YYYY-MM-DD），當天仍有效 */
+      healthCheckExpiresOn: string | null;
+      /** @description 新進訓練未滿 3 小時，或上一年度未滿且目前年度還沒補滿為 invalid，未設定或已離職為 null */
+      hygieneTrainingStatus: components["schemas"]["FoodHygieneStatus"] | null;
+      /** @description 到職日起算、已結束且訓練未滿 3 小時的年度，補訓後仍保留 */
+      hygieneTrainingMissedYears: components["schemas"]["HygieneTrainingMissedYearDto"][];
       employee?:
         | components["schemas"]["AttendanceMemberEmploymentResponseDto"]
         | null;
@@ -8396,6 +8527,12 @@ export interface components {
       employmentInsuranceEligible: boolean;
       pensionApplicable: boolean;
       status: components["schemas"]["AttendanceEmployeeStatus"];
+      /** @description 沒有合格紀錄或已超過一年為 invalid，已離職為 null */
+      healthCheckStatus: components["schemas"]["FoodHygieneStatus"] | null;
+      /** @description 最近一次合格日加一年（YYYY-MM-DD），當天仍有效 */
+      healthCheckExpiresOn: string | null;
+      /** @description 新進訓練未滿 3 小時，或上一年度未滿且目前年度還沒補滿為 invalid，已離職為 null */
+      hygieneTrainingStatus: components["schemas"]["FoodHygieneStatus"] | null;
     };
     AttendanceEmployeesResponseDto: {
       data: components["schemas"]["AttendanceEmployeeSummaryResponseDto"][];
@@ -8529,6 +8666,56 @@ export interface components {
       longitude: number;
       radiusMeters: number;
       graceMinutes: number;
+    };
+    AttendanceHealthCheckResponseDto: {
+      id: string;
+      employeeId: string;
+      checkedOn: string;
+      /**
+       * Format: date-time
+       * @description 登記錯誤而作廢的時間，作廢後不計入狀態
+       */
+      voidedAt: string | null;
+      /** Format: date-time */
+      createdAt: string;
+    };
+    SaveAttendanceHealthCheckDto: {
+      /** @description 醫療機構檢查合格的日期（YYYY-MM-DD），不得晚於今天 */
+      checkedOn: string;
+    };
+    /** @enum {string} */
+    HygieneTrainingCategory: "newHire" | "annual";
+    AttendanceHygieneTrainingResponseDto: {
+      id: string;
+      employeeId: string;
+      trainedOn: string;
+      minutes: number;
+      category: components["schemas"]["HygieneTrainingCategory"];
+      course: string;
+      provider: string;
+      /**
+       * Format: date-time
+       * @description 登記錯誤而作廢的時間，作廢後不計入時數
+       */
+      voidedAt: string | null;
+      /** Format: date-time */
+      createdAt: string;
+    };
+    AttendanceHygieneTrainingsResponseDto: {
+      data: components["schemas"]["AttendanceHygieneTrainingResponseDto"][];
+      /** @description 到職日起算、已結束且訓練未滿 3 小時的年度，補訓後仍保留 */
+      missedYears: components["schemas"]["HygieneTrainingMissedYearDto"][];
+    };
+    SaveAttendanceHygieneTrainingDto: {
+      /** @description 上課日期（YYYY-MM-DD），不得晚於今天 */
+      trainedOn: string;
+      /** @description 時數，以 30 分鐘為單位 */
+      minutes: number;
+      /** @description 新進訓練與在職每年的訓練分開累計 */
+      category: components["schemas"]["HygieneTrainingCategory"];
+      /** @description 辦理單位，自行辦理時填講師 */
+      provider: string;
+      course: string;
     };
     /** @enum {string} */
     AttendanceShiftTypeFilterField: "name" | "startTime" | "endTime";
@@ -9002,6 +9189,10 @@ export interface components {
       holidaySubstitutes: number;
       /** @description 工作許可即將到期或已失效的員工 */
       workPermits: number;
+      /** @description 健康檢查即將到期或無效的員工 */
+      healthChecks: number;
+      /** @description 衛生教育訓練時數即將不足或不足的員工 */
+      hygieneTrainings: number;
     };
     CorrectedEventDto: {
       action: components["schemas"]["AttendanceEventAction"];
@@ -9588,6 +9779,8 @@ export interface components {
       | "tablet"
       | "employee"
       | "attendanceSetting"
+      | "healthCheck"
+      | "hygieneTraining"
       | "leaveCase"
       | "leaveType"
       | "leaveBalance"
@@ -9629,11 +9822,11 @@ export interface components {
       | "delete"
       | "export"
       | "restore"
+      | "cancel"
       | "consume"
       | "refund"
       | "review"
       | "withdraw"
-      | "cancel"
       | "publish"
       | "request";
     AuditLogResponseDto: {
@@ -19386,6 +19579,254 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["AttendanceSettingsResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AttendanceFoodHygieneController_healthChecks: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        employeeId: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AttendanceHealthCheckResponseDto"][];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AttendanceFoodHygieneController_createHealthCheck: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        employeeId: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SaveAttendanceHealthCheckDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AttendanceHealthCheckResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AttendanceFoodHygieneController_updateHealthCheck: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SaveAttendanceHealthCheckDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AttendanceHealthCheckResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AttendanceFoodHygieneController_voidHealthCheck: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AttendanceHealthCheckResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AttendanceFoodHygieneController_hygieneTrainings: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        employeeId: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AttendanceHygieneTrainingsResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AttendanceFoodHygieneController_createHygieneTraining: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        employeeId: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SaveAttendanceHygieneTrainingDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AttendanceHygieneTrainingResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AttendanceFoodHygieneController_updateHygieneTraining: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SaveAttendanceHygieneTrainingDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AttendanceHygieneTrainingResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AttendanceFoodHygieneController_voidHygieneTraining: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AttendanceHygieneTrainingResponseDto"];
         };
       };
       /** @description Internal server error */
@@ -38130,6 +38571,8 @@ export const attendanceErrorCodeValues: ReadonlyArray<
   "employmentInsuranceRequired",
   "employmentWindowConflict",
   "futureCorrection",
+  "futureRecordDate",
+  "healthCheckExists",
   "healthInsuranceExemptionInvalid",
   "healthInsuranceRequired",
   "healthSupplementExemptionInvalid",
@@ -38301,6 +38744,8 @@ export const attendanceEmployeeFilterFieldValues: ReadonlyArray<
   "legalStatus",
   "status",
   "workPermitStatus",
+  "healthCheckStatus",
+  "hygieneTrainingStatus",
 ];
 export const attendanceEmployeeSortFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["AttendanceEmployeeSortField"]
@@ -38314,10 +38759,18 @@ export const attendanceEmployeeSortFieldValues: ReadonlyArray<
   "legalStatus",
   "status",
   "workPermitStatus",
+  "healthCheckStatus",
+  "hygieneTrainingStatus",
 ];
 export const attendanceWorkPermitStatusValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["AttendanceWorkPermitStatus"]
 > = ["valid", "expiring", "invalid"];
+export const foodHygieneStatusValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["FoodHygieneStatus"]
+> = ["valid", "expiring", "invalid"];
+export const hygieneTrainingCategoryValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["HygieneTrainingCategory"]
+> = ["newHire", "annual"];
 export const attendanceShiftTypeFilterFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["AttendanceShiftTypeFilterField"]
 > = ["name", "startTime", "endTime"];
@@ -38653,6 +39106,8 @@ export const auditResourceValues: ReadonlyArray<
   "tablet",
   "employee",
   "attendanceSetting",
+  "healthCheck",
+  "hygieneTraining",
   "leaveCase",
   "leaveType",
   "leaveBalance",
@@ -38700,11 +39155,11 @@ export const auditActionValues: ReadonlyArray<
   "delete",
   "export",
   "restore",
+  "cancel",
   "consume",
   "refund",
   "review",
   "withdraw",
-  "cancel",
   "publish",
   "request",
 ];

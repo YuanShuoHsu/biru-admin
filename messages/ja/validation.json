@@ -60,6 +60,9 @@
   "cause": {
     "notSelected": "法定事由を選択してください。"
   },
+  "checkedOn": {
+    "required": "合格日を選択してください。"
+  },
   "childLabel": {
     "required": "子どもの呼称は必須です。"
   },
@@ -366,6 +369,22 @@
   },
   "terminatedAt": {
     "afterHiredAt": "退職日時は入社日時より後でなければなりません。"
+  },
+  "trainedOn": {
+    "required": "受講日を選択してください。"
+  },
+  "trainingCategory": {
+    "required": "教育の種類を選択してください。"
+  },
+  "trainingCourse": {
+    "required": "講座名は必須です。"
+  },
+  "trainingHours": {
+    "required": "時間数を入力してください。",
+    "step": "時間数は 0.5 時間単位、最大 24 時間で入力してください。"
+  },
+  "trainingProvider": {
+    "required": "実施機関または講師は必須です。"
   },
   "twoFactorCode": {
     "invalid": "6桁の認証コードを入力してください。"

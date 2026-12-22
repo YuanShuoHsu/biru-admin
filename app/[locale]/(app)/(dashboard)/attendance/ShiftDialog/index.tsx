@@ -20,6 +20,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 
 import { EventBusy } from "@mui/icons-material";
 import {
+  Alert,
   Button,
   Checkbox,
   Chip,
@@ -357,6 +358,24 @@ const ShiftDialog = ({
       "enumeration",
     );
 
+  const lastShiftDate = endsAt
+    ? dayjs(endsAt)
+        .subtract(1, "millisecond")
+        .tz(STORE_TIMEZONE)
+        .add(shift ? 0 : (repeatWeeks ?? 1) - 1, "week")
+        .format("YYYY-MM-DD")
+    : "";
+
+  const unqualifiedIds = employees
+    .filter(
+      ({ healthCheckExpiresOn, hygieneTrainingStatus, id }) =>
+        employeeIds.includes(id) &&
+        (!healthCheckExpiresOn ||
+          healthCheckExpiresOn < lastShiftDate ||
+          hygieneTrainingStatus === "invalid"),
+    )
+    .map(({ id }) => id);
+
   const onSubmitHandler = async (form: ShiftForm) => {
     setDialog({ confirmLoading: true });
 
@@ -439,6 +458,13 @@ const ShiftDialog = ({
           </MenuItem>
         ))}
       </TextField>
+      {!!unqualifiedIds.length && (
+        <Alert severity="warning">
+          {tAttendance("foodHygiene.shiftWarning", {
+            names: employeeNames(unqualifiedIds),
+          })}
+        </Alert>
+      )}
       {!!teams.length && (
         <TextField
           fullWidth

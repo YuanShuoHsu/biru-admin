@@ -21,6 +21,7 @@ import {
   couponIssueTriggerValues,
   couponScopeValues,
   deletedRecordTableValues,
+  foodHygieneStatusValues,
   inventoryTransactionReasonValues,
   invoiceStatusValues,
   invoiceTypeValues,
@@ -302,6 +303,14 @@ export const getAttendanceEmployeeEnumOptions = (
   })),
   workPermitStatus: attendanceWorkPermitStatusValues.map((value) => ({
     label: tAttendance(`workPermits.${value}`),
+    value,
+  })),
+  healthCheckStatus: foodHygieneStatusValues.map((value) => ({
+    label: tAttendance(`healthChecks.status.options.${value}`),
+    value,
+  })),
+  hygieneTrainingStatus: foodHygieneStatusValues.map((value) => ({
+    label: tAttendance(`hygieneTrainings.status.options.${value}`),
     value,
   })),
 });
