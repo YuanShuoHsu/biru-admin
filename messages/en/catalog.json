@@ -148,6 +148,12 @@
       "updateModifier": {
         "success": "Modifier {name} updated",
         "title": "Edit modifier"
+      },
+      "updateServingTemperatures": {
+        "helperText": "Overwrites {count, plural, one {the only modifier} other {all # modifiers}} in this group. They are only available when the item is ordered at one of these temperatures; leave all unchecked to allow any",
+        "mixed": "The modifiers currently have different settings, so nothing is checked below. Saving applies the selection below to all of them",
+        "success": "Serving temperatures updated for all modifiers",
+        "title": "Set serving temperatures for all modifiers"
       }
     },
     "cupSeal": {

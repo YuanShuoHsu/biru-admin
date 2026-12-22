@@ -148,6 +148,12 @@
       "updateModifier": {
         "success": "成功更新選項 {name}",
         "title": "編輯選項"
+      },
+      "updateServingTemperatures": {
+        "helperText": "會覆寫這個群組全部 {count} 個選項；只在品項選了這些供應溫度時可選，都不勾代表不限",
+        "mixed": "各選項目前的設定不同，所以下方先不勾選；儲存後會全部改成下方的設定",
+        "success": "已更新全部選項的冷熱供應",
+        "title": "設定全部選項的冷熱供應"
       }
     },
     "cupSeal": {

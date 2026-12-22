@@ -6,6 +6,7 @@ import { useCallback, useMemo, useState } from "react";
 import useSWR from "swr";
 
 import CatalogModifierDialog from "./CatalogModifierDialog";
+import ServingTemperaturesDialog from "./ServingTemperaturesDialog";
 
 import AuditLogButton from "@/components/AuditLogButton";
 import DataGrid from "@/components/DataGrid";
@@ -19,7 +20,15 @@ import { arrayMove } from "@dnd-kit/helpers";
 import { DragDropProvider, type DragEndEvent } from "@dnd-kit/react";
 import { isSortableOperation } from "@dnd-kit/react/sortable";
 
-import { Add, Cancel, Delete, Edit, Save, Sort } from "@mui/icons-material";
+import {
+  Add,
+  Cancel,
+  Delete,
+  DeviceThermostat,
+  Edit,
+  Save,
+  Sort,
+} from "@mui/icons-material";
 import {
   Button,
   DialogContentText,
@@ -200,6 +209,16 @@ const CatalogModifiers = ({
       }),
     [catalogModifierGroupId, mutate, setDialog, tCatalog],
   );
+
+  const handleServingTemperaturesDialog = () =>
+    setDialog({
+      content: (
+        <ServingTemperaturesDialog modifiers={fetchedRows} mutate={mutate} />
+      ),
+      formId: "serving-temperatures-form",
+      open: true,
+      title: tCatalog("modifiers.actions.updateServingTemperatures.title"),
+    });
 
   const handleDeleteModifier = useCallback(
     ({ displayName, id }: CatalogModifier) => {
@@ -398,6 +417,15 @@ const CatalogModifiers = ({
               variant="outlined"
             >
               {tCatalog("modifiers.actions.reorderModifier.title")}
+            </Button>
+            <Button
+              disabled={!fetchedRows.length}
+              onClick={handleServingTemperaturesDialog}
+              size="small"
+              startIcon={<DeviceThermostat />}
+              variant="outlined"
+            >
+              {tCatalog("modifiers.actions.updateServingTemperatures.title")}
             </Button>
           </>
         )}

@@ -148,6 +148,12 @@
       "updateModifier": {
         "success": "옵션 {name}을(를) 수정했습니다",
         "title": "옵션 편집"
+      },
+      "updateServingTemperatures": {
+        "helperText": "이 그룹의 옵션 {count}개를 모두 덮어씁니다. 품목에서 이 제공 온도를 선택했을 때만 선택할 수 있습니다. 모두 선택하지 않으면 제한 없음",
+        "mixed": "옵션마다 설정이 달라 아래는 선택되지 않은 상태입니다. 저장하면 모두 아래 설정으로 바뀝니다",
+        "success": "모든 옵션의 제공 온도를 수정했습니다",
+        "title": "전체 옵션의 제공 온도 설정"
       }
     },
     "cupSeal": {
