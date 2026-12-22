@@ -32,6 +32,7 @@ const PAGES = [
     text: "Espresso beans",
   },
   { path: "/en/attendance/schedule/calendar", tab: "Roster" },
+  { path: "/en/attendance/schedule/staffing", tab: "Staffing needs" },
 ];
 
 for (const { path, tab, text } of PAGES) {

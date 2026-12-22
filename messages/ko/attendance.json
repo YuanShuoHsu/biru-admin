@@ -683,6 +683,22 @@
     "unreviewedOvertime": "검토 대기 중인 근무표 밖 시간"
   },
   "sourceNote": "보험, 세금 및 조정 근거",
+  "staffing": {
+    "label": "인력 수요",
+    "hint": "최근 8주간 같은 요일, 같은 시간대의 주문으로 건수를 예측하고, 같은 기간 바쁜 시간의 실제 제공 속도로 필요한 인원을 계산한 값입니다. 영업시간에는 구성원이 있는 팀마다 최소 1명이 필요하며, 팀별 인원은 현재 구성원 수를 넘지 않습니다. 근무 편성 시 참고용이며 근무가 자동으로 편성되지는 않습니다.",
+    "hour": "시간대",
+    "forecastOrders": "예상 주문 수",
+    "insufficientData": "데이터 부족",
+    "requiredStaff": "필요 인원",
+    "forecastSource": "주문 수 출처",
+    "capacitySource": "제공 속도 출처",
+    "closed": "휴무",
+    "source": {
+      "store": "이 매장",
+      "brand": "브랜드 전체",
+      "default": "기본값"
+    }
+  },
   "startsAt": "시작 시간",
   "state": {
     "label": "근태 상태",

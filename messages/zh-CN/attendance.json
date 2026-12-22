@@ -683,6 +683,22 @@
     "unreviewedOvertime": "待审排班外时数"
   },
   "sourceNote": "投保、扣缴与调整依据",
+  "staffing": {
+    "label": "人力需求",
+    "hint": "单量依据近 8 周同星期、同小时的订单预测，再依据近 8 周忙碌时的实际出餐速度换算人数；营业时间内每个有成员的团队至少 1 人，各团队人数不超过现有成员数。供排班时参考，不会自动排班。",
+    "hour": "时段",
+    "forecastOrders": "预测单量",
+    "insufficientData": "数据不足",
+    "requiredStaff": "所需人数",
+    "forecastSource": "单量来源",
+    "capacitySource": "出餐速度来源",
+    "closed": "休息",
+    "source": {
+      "store": "本门店",
+      "brand": "全品牌",
+      "default": "默认值"
+    }
+  },
   "startsAt": "开始时间",
   "state": {
     "label": "出勤状态",

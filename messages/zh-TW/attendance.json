@@ -683,6 +683,22 @@
     "unreviewedOvertime": "待審排班外時數"
   },
   "sourceNote": "投保、扣繳與調整依據",
+  "staffing": {
+    "label": "人力需求",
+    "hint": "單量依近 8 週同星期、同小時的訂單預測，再依近 8 週忙碌時的實際出餐速度換算人數；營業時間內每個有成員的團隊至少 1 人，各團隊人數不超過現有成員數。供排班時參考，不會自動排班。",
+    "hour": "時段",
+    "forecastOrders": "預測單量",
+    "insufficientData": "資料不足",
+    "requiredStaff": "所需人數",
+    "forecastSource": "單量來源",
+    "capacitySource": "出餐速度來源",
+    "closed": "公休",
+    "source": {
+      "store": "本門市",
+      "brand": "全品牌",
+      "default": "預設值"
+    }
+  },
   "startsAt": "開始時間",
   "state": {
     "label": "出勤狀態",
