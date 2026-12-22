@@ -154,7 +154,8 @@
     "notSelected": "Please select your ingredient."
   },
   "inventoryLevel": {
-    "required": "Stock is required when unchecking unlimited stock."
+    "required": "Stock is required when unchecking unlimited stock.",
+    "requiredOnUnitChange": "Stock is required when changing the unit."
   },
   "invoiceType": {
     "notSelected": "Please select your invoice type."

@@ -139,7 +139,7 @@ export const useIngredientFormSchema = (
         )
           ctx.addIssue({
             code: "custom",
-            message: tValidation("inventoryLevel.required"),
+            message: tValidation("inventoryLevel.requiredOnUnitChange"),
             path: ["inventoryLevel"],
           });
 
