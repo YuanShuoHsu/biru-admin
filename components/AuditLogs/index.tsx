@@ -392,10 +392,32 @@ const ATTENDANCE_FIELD_LABEL_KEYS = {
   contactEmail: "withholding.unit.fields.contactEmail",
 } as const;
 
+const COUPON_FIELD_LABEL_KEYS = {
+  code: "code.label",
+  scope: "scope.label",
+  applicableOrganizationIds: "organizationScope.label",
+  menuSectionIds: "menuSectionIds.label",
+  menuItemIds: "menuItemIds.label",
+  discountType: "discountType.label",
+  discountValue: "discountValue.label",
+  minSubtotal: "minSubtotal.label",
+  totalLimit: "totalLimit.label",
+  perUserLimit: "perUserLimit.label",
+  usedCount: "usage",
+  pointsCost: "pointsCost.label",
+  issueTrigger: "issueTrigger.label",
+  issueMinSpend: "issueMinSpend.label",
+  isPublic: "isPublic.label",
+  isClaimable: "isClaimable.label",
+  validFrom: "validFrom.label",
+  validThrough: "validUntil.label",
+} as const;
+
 const FIELD_RANK = new Map(
   [
     ...Object.keys(ATTENDANCE_FIELD_LABEL_KEYS),
     ...Object.keys(FIELD_LABEL_KEYS),
+    ...Object.keys(COUPON_FIELD_LABEL_KEYS),
   ].map((field, index) => [field, index]),
 );
 
@@ -442,6 +464,8 @@ const TIMESTAMP_FIELDS = new Set([
   "rotatedAt",
   "startsAt",
   "usedAt",
+  "validFrom",
+  "validThrough",
   "voidedAt",
 ]);
 
@@ -477,9 +501,12 @@ const WEEKDAY_FIELDS = new Set([
 const NUMERIC_FIELDS = new Set([
   "amount",
   "discount",
+  "discountValue",
   "eligibleQuantity",
   "inventoryLevel",
+  "issueMinSpend",
   "lowStockThreshold",
+  "minSubtotal",
   "monthlyAmount",
   "price",
   "priceAdjustment",
@@ -497,6 +524,11 @@ const isAttendanceField = (
   field: string,
 ): field is keyof typeof ATTENDANCE_FIELD_LABEL_KEYS =>
   field in ATTENDANCE_FIELD_LABEL_KEYS;
+
+const isCouponField = (
+  field: string,
+): field is keyof typeof COUPON_FIELD_LABEL_KEYS =>
+  field in COUPON_FIELD_LABEL_KEYS;
 
 const getTargetLabel = (
   label: AuditLogResponse["resourceLabel"],
@@ -594,6 +626,7 @@ const AuditLogs = ({
   const tAttendance = useTranslations("attendance");
   const tAudit = useTranslations("audit");
   const tCommon = useTranslations("common");
+  const tCoupons = useTranslations("coupons");
   const tInventory = useTranslations("inventory");
 
   const stringFilterOperators = useStringFilterOperators();
@@ -767,6 +800,9 @@ const AuditLogs = ({
 
   const getFieldLabel = useCallback(
     (field: string, row: AuditLogResponse) => {
+      if (row.resource === "coupon" && isCouponField(field))
+        return tCoupons(COUPON_FIELD_LABEL_KEYS[field]);
+
       const scopedField = `${row.resource}.${field}`;
 
       return isAttendanceField(scopedField)
@@ -779,7 +815,7 @@ const AuditLogs = ({
               ? tAttendance(ATTENDANCE_FIELD_LABEL_KEYS[field])
               : field;
     },
-    [tAttendance, tAudit],
+    [tAttendance, tAudit, tCoupons],
   );
 
   const columns = useMemo<GridColDef[]>(
