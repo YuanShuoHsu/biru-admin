@@ -4,7 +4,7 @@ import { useFormatter, useTranslations } from "next-intl";
 
 import AreaGradient from "../AreaGradient";
 import ChartCard from "../ChartCard";
-import type { DashboardRange } from "../definitions";
+import type { DashboardLinkPeriod, DashboardRange } from "../definitions";
 import {
   RevenueValueStack,
   StatValueStack,
@@ -18,7 +18,7 @@ import { useRoutes } from "@/hooks/useRoutes";
 
 import { Chip, Grid, Typography } from "@mui/material";
 
-import { sumOf } from "@/utils/dashboard";
+import { getSalesReportHref, sumOf } from "@/utils/dashboard";
 
 interface Trend {
   data: number[];
@@ -28,6 +28,7 @@ interface Trend {
 interface OverviewProps {
   currency?: string;
   isAdmin?: boolean;
+  linkPeriod?: DashboardLinkPeriod;
   loading?: boolean;
   range?: DashboardRange;
   stats?: {
@@ -48,6 +49,7 @@ const EMPTY_TREND: Trend = { data: [], percent: 0 };
 const Overview = ({
   currency = "",
   isAdmin = false,
+  linkPeriod,
   loading = false,
   range,
   stats,
@@ -61,8 +63,14 @@ const Overview = ({
 
   const navItem = useRoutes();
 
-  const { chartColor, getTrendColors, moneyAxis, periodLabel, tickStep } =
-    useDashboardCharts(range);
+  const {
+    chartColor,
+    getTrendColors,
+    moneyAxis,
+    periodLabel,
+    tickStep,
+    trendGroupBy,
+  } = useDashboardCharts(range);
 
   const trendLabels = useTrendLabels(trendStarts, range);
 
@@ -186,6 +194,8 @@ const Overview = ({
           <Grid size={{ xs: 12, md: 6 }}>
             <ChartCard
               chartHeight={250}
+              href={getSalesReportHref(linkPeriod, trendGroupBy)}
+              linkHeaderOnly
               loading={loading}
               period={periodLabel}
               title={tDashboard("stats.revenue")}

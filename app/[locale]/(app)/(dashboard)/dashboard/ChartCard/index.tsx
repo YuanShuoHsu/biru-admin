@@ -1,8 +1,10 @@
 "use client";
 
-import { Skeleton, Typography } from "@mui/material";
+import { CardActionArea, Skeleton, Typography } from "@mui/material";
 
 import {
+  LinkedBodyCardContent,
+  LinkedHeaderCardContent,
   StyledCard,
   StyledCardActionArea,
   StyledCardContent,
@@ -12,6 +14,7 @@ interface ChartCardProps {
   chartHeight?: number;
   children?: React.ReactNode;
   href?: string;
+  linkHeaderOnly?: boolean;
   loading?: boolean;
   period?: string;
   title: string;
@@ -22,13 +25,14 @@ const ChartCard = ({
   chartHeight,
   children,
   href,
+  linkHeaderOnly = false,
   loading = false,
   period,
   title,
   value,
 }: ChartCardProps) => {
-  const content = (
-    <StyledCardContent>
+  const header = (
+    <>
       <Typography component="h3" variant="subtitle2">
         {title}
       </Typography>
@@ -42,11 +46,28 @@ const ChartCard = ({
       <Typography color="textSecondary" variant="caption">
         {period ?? <Skeleton width={60} />}
       </Typography>
-      {loading
-        ? chartHeight !== undefined && (
-            <Skeleton height={chartHeight} variant="rounded" />
-          )
-        : children}
+    </>
+  );
+  const body = loading
+    ? chartHeight !== undefined && (
+        <Skeleton height={chartHeight} variant="rounded" />
+      )
+    : children;
+
+  if (href && linkHeaderOnly)
+    return (
+      <StyledCard variant="outlined">
+        <CardActionArea href={href}>
+          <LinkedHeaderCardContent>{header}</LinkedHeaderCardContent>
+        </CardActionArea>
+        <LinkedBodyCardContent>{body}</LinkedBodyCardContent>
+      </StyledCard>
+    );
+
+  const content = (
+    <StyledCardContent>
+      {header}
+      {body}
     </StyledCardContent>
   );
 
