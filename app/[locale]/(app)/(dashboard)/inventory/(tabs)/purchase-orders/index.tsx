@@ -260,8 +260,9 @@ const PurchaseOrders = ({
       },
       {
         field: "createdByName",
-        filterOperators: stringFilterOperators,
+        filterable: false,
         headerName: tInventory("purchaseOrders.createdByName.label"),
+        sortable: false,
         valueGetter: (
           value: PurchaseOrderSummary["createdByName"],
           row: PurchaseOrderSummary,

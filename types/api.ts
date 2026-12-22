@@ -14290,7 +14290,6 @@ export interface components {
     /** @enum {string} */
     PurchaseOrderFilterField:
       | "supplierName"
-      | "createdByName"
       | "createdByEmail"
       | "note"
       | "itemCount"
@@ -14301,7 +14300,6 @@ export interface components {
     /** @enum {string} */
     PurchaseOrderSortField:
       | "supplierName"
-      | "createdByName"
       | "createdByEmail"
       | "note"
       | "itemCount"
@@ -40941,7 +40939,6 @@ export const purchaseOrderFilterFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["PurchaseOrderFilterField"]
 > = [
   "supplierName",
-  "createdByName",
   "createdByEmail",
   "note",
   "itemCount",
@@ -40954,7 +40951,6 @@ export const purchaseOrderSortFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["PurchaseOrderSortField"]
 > = [
   "supplierName",
-  "createdByName",
   "createdByEmail",
   "note",
   "itemCount",
