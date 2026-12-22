@@ -34,7 +34,7 @@ export const playChime = () => {
   const gain = new GainNode(audioContext);
   const { currentTime } = audioContext;
 
-  if (audioContext.state === "suspended") void audioContext.resume();
+  if (audioContext.state !== "running") void audioContext.resume();
   const endTime = currentTime + CHIME_SECONDS;
 
   gain.gain.setValueAtTime(0.3, currentTime);
