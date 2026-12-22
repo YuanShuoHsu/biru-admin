@@ -479,7 +479,7 @@ const OrganizationsSlugMembers = ({
               );
 
               const { data } = await authClient.organization.list();
-              if (!data?.length) {
+              if (!isPlatformAdmin && data?.length === 0) {
                 enqueueSnackbar(
                   tOrganizations("actions.leaveOrganization.noAccess"),
                   { variant: "error" },
@@ -514,6 +514,7 @@ const OrganizationsSlugMembers = ({
     });
   }, [
     activeOrganization.name,
+    isPlatformAdmin,
     mutateDefaultOrganizationSlug,
     mutateOrganizations,
     organizationId,

@@ -434,7 +434,7 @@ const Admins = ({
 
                 const canAccessAdmin =
                   data?.user.role === "admin" ||
-                  !!(await authClient.organization.list()).data?.length;
+                  (await authClient.organization.list()).data?.length !== 0;
 
                 router.replace(
                   canAccessAdmin
