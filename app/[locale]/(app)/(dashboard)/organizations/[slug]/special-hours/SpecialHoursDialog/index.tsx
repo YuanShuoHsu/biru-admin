@@ -205,10 +205,9 @@ const SpecialHoursDialog = ({
             }
             value={openingHours}
           />
-          <FormHelperText error={!openingHours && !!errors.openingHours}>
-            {!openingHours && errors.openingHours
-              ? errors.openingHours.message
-              : tOrganizations("specialHours.openingHours.helperText")}
+          <FormHelperText error={!!errors.openingHours}>
+            {errors.openingHours?.message ??
+              tOrganizations("specialHours.openingHours.helperText")}
           </FormHelperText>
         </>
       )}

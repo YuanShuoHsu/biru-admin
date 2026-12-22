@@ -237,6 +237,8 @@
     "required": "打卡时间为必填。"
   },
   "openingHours": {
+    "invalid": "请先修正上方标示的时段。",
+    "outsideRange": "这段期间没有{days}，请改选期间内的星期。",
     "required": "请设置营业时间，或开启全天休息。"
   },
   "operatingCost": {
