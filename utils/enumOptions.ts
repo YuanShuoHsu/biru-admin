@@ -18,6 +18,7 @@ import {
   cashDeviceEventTypeValues,
   cashDeviceStatusValues,
   couponDiscountTypeValues,
+  couponRecipientStatusValues,
   couponIssueTriggerValues,
   couponScopeValues,
   deletedRecordTableValues,
@@ -158,10 +159,10 @@ export const getCouponRecipientEnumOptions = (
     label: tCoupons(`source.${value}`),
     value,
   })),
-  usedAt: [
-    { label: tCoupons("recipients.used"), value: "used" },
-    { label: tCoupons("recipients.unused"), value: "unused" },
-  ],
+  usedAt: couponRecipientStatusValues.map((value) => ({
+    label: tCoupons(`recipients.${value}`),
+    value,
+  })),
 });
 
 export const getDeletedRecordEnumOptions = (

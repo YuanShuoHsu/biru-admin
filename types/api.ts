@@ -10401,6 +10401,11 @@ export interface components {
       | "birthday"
       | "spend"
       | "redeemed";
+    /**
+     * @description 未使用的券過了自己的到期日，或優惠券已過使用期限時為 expired；以 usedAt 欄位篩選時也用這三個值
+     * @enum {string}
+     */
+    CouponRecipientStatus: "used" | "unused" | "expired";
     CouponRecipientResponseDto: {
       id: string;
       grantedByName?: string | null;
@@ -10408,6 +10413,8 @@ export interface components {
       /** @description 發放者帳號已刪除（姓名與 email 因此為 null） */
       grantedByDeleted: boolean;
       source: components["schemas"]["UserCouponSource"];
+      /** @description 未使用的券過了自己的到期日，或優惠券已過使用期限時為 expired；以 usedAt 欄位篩選時也用這三個值 */
+      status: components["schemas"]["CouponRecipientStatus"];
       userEmail: string;
       /** Format: date-time */
       usedAt?: string | null;
@@ -39500,6 +39507,9 @@ export const couponRecipientSortFieldValues: ReadonlyArray<
 export const userCouponSourceValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["UserCouponSource"]
 > = ["granted", "claimed", "signup", "birthday", "spend", "redeemed"];
+export const couponRecipientStatusValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["CouponRecipientStatus"]
+> = ["used", "unused", "expired"];
 export const servingTemperatureLevelValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["ServingTemperatureLevel"]
 > = ["RegularIce", "LessIce", "LightIce", "NoIce", "Warm", "Hot"];

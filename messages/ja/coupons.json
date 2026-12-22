@@ -133,6 +133,7 @@
     "placeholder": "交換に必要なねこ缶の数を入力してください"
   },
   "recipients": {
+    "expired": "期限切れ",
     "grantedBy": "配布者",
     "label": "保有履歴",
     "receivedAt": "取得日時",

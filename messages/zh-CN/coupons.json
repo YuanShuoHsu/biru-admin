@@ -133,6 +133,7 @@
     "placeholder": "请输入您的兑换所需猫罐头"
   },
   "recipients": {
+    "expired": "已过期",
     "grantedBy": "发放者",
     "label": "持券记录",
     "receivedAt": "获取时间",
