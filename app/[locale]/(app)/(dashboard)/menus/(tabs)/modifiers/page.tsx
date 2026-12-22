@@ -94,12 +94,15 @@ const MenusModifiersPage = async ({
     settle(getOrganization(organization.slug)),
   ]);
 
-  const canUpdateAvailability = hasRolePermission(role, {
-    itemAvailability: ["update"],
-  });
+  const canUpdateAvailability =
+    !organization.closedAt &&
+    hasRolePermission(role, {
+      itemAvailability: ["update"],
+    });
   const canViewAuditLog = hasRolePermission(role, { auditLog: ["read"] });
   const canViewRecipe = hasRolePermission(role, { inventory: ["read"] });
-  const canWrite = hasRolePermission(role, { menu: ["update"] });
+  const canWrite =
+    !organization.closedAt && hasRolePermission(role, { menu: ["update"] });
   // 門市沒開自訂售價時後端拒絕改加價（403 priceSetByBrand），平台管理員除外
   const canEditPrice =
     canWrite &&

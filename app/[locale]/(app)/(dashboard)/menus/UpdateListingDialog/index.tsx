@@ -204,11 +204,17 @@ const UpdateListingDialog = ({
       canEditPrice &&
       (!!dirtyFields.offer?.price || !!dirtyFields.offer?.priceSpecification);
     const supply = {
-      availability: offer.availability,
-      availableHours: offer.availableHours || null,
-      deliveryLeadTimeMinutes: offer.deliveryLeadTimeMinutes
-        ? Number(offer.deliveryLeadTimeMinutes)
-        : null,
+      ...((isCreating || dirtyFields.offer?.availability) && {
+        availability: offer.availability,
+      }),
+      ...((isCreating || dirtyFields.offer?.availableHours) && {
+        availableHours: offer.availableHours || null,
+      }),
+      ...((isCreating || dirtyFields.offer?.deliveryLeadTimeMinutes) && {
+        deliveryLeadTimeMinutes: offer.deliveryLeadTimeMinutes
+          ? Number(offer.deliveryLeadTimeMinutes)
+          : null,
+      }),
       ...(dirtyFields.offer?.inventoryLevel && {
         inventoryLevel: {
           ...(dirtyFields.offer.inventoryLevel.value && {
@@ -221,10 +227,14 @@ const UpdateListingDialog = ({
           }),
         },
       }),
-      dailyLimit: offer.dailyLimit ? Number(offer.dailyLimit) : null,
-      eligibleQuantity: offer.eligibleQuantity?.maxValue
-        ? { maxValue: Number(offer.eligibleQuantity.maxValue) }
-        : null,
+      ...((isCreating || dirtyFields.offer?.dailyLimit) && {
+        dailyLimit: offer.dailyLimit ? Number(offer.dailyLimit) : null,
+      }),
+      ...((isCreating || dirtyFields.offer?.eligibleQuantity) && {
+        eligibleQuantity: offer.eligibleQuantity?.maxValue
+          ? { maxValue: Number(offer.eligibleQuantity.maxValue) }
+          : null,
+      }),
     };
 
     try {
@@ -249,7 +259,9 @@ const UpdateListingDialog = ({
         await apiClient.PATCH("/api/offers/{offerId}/availability", {
           params: { path: { offerId: item.offer.id } },
           body: {
-            availability: offer.availability,
+            ...(dirtyFields.offer?.availability && {
+              availability: offer.availability,
+            }),
             ...(dirtyFields.offer?.inventoryLevel?.value && {
               inventoryLevel: {
                 value: offer.inventoryLevel?.value
@@ -269,7 +281,7 @@ const UpdateListingDialog = ({
           },
         });
 
-      if (canWrite && isOfferDirty && item?.offer)
+      if (canWrite && item?.offer && Object.keys(supply).length > 0)
         await apiClient.PATCH("/api/offers/{offerId}", {
           params: { path: { offerId: item.offer.id } },
           body: supply,
@@ -440,7 +452,7 @@ const UpdateListingDialog = ({
             </Grid>
             <Grid size={{ xs: 12, sm: 6 }}>
               <DatePicker
-                disabled={!canEditPrice}
+                disabled={!canEditPrice || !priceSpecificationPrice}
                 label={`${tMenus("items.offers.priceSpecification.validFrom.label")} ${tCommon("optional")}`}
                 maxDate={
                   priceSpecificationValidThrough
@@ -473,7 +485,7 @@ const UpdateListingDialog = ({
             </Grid>
             <Grid size={{ xs: 12, sm: 6 }}>
               <DatePicker
-                disabled={!canEditPrice}
+                disabled={!canEditPrice || !priceSpecificationPrice}
                 label={`${tMenus("items.offers.priceSpecification.validThrough.label")} ${tCommon("optional")}`}
                 minDate={
                   priceSpecificationValidFrom

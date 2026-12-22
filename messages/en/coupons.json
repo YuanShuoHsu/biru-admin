@@ -133,6 +133,7 @@
     "placeholder": "Please enter your Cat Treat cost"
   },
   "recipients": {
+    "expired": "Expired",
     "grantedBy": "Granted by",
     "label": "Recipients",
     "receivedAt": "Received at",
