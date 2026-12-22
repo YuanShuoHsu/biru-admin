@@ -40,7 +40,7 @@
 
 App 圖示參考 [logo.jpg](logo.jpg) 右下的小圖，把單色版的線稿改成奶泡白放在藍灰底上。全出血的 maskable 版讓主體落在中央半徑 40% 的安全區內，裁成各種形狀都不會切到貓與杯子（[web.dev：maskable icon](https://web.dev/articles/maskable-icon)）。淺色與深色桌面上的樣子見 [previews/app-icon.png](previews/app-icon.png)，裁切見 [previews/app-icon-maskable.png](previews/app-icon-maskable.png)。後台 App 圖示在同一張圖的右下角加琥珀色齒輪標記，和前台區分；maskable 版的標記也在安全區內。
 
-前台與後台的 favicon、iOS 主畫面圖示與 PWA 圖示都從這些檔案轉出，換圖時兩個 repo 的以下檔案一起更新：`app/icon.svg`、`app/apple-icon.png`、`app/favicon.ico`、`public/icon-192x192.png`、`public/icon-512x512.png`、`public/icon-maskable-192x192.png`、`public/icon-maskable-512x512.png`。前台用 App 圖示，後台用後台 App 圖示。
+前台與後台的 favicon、iOS 主畫面圖示與 PWA 圖示都從這些檔案轉出，換圖時兩個 repo 的以下檔案一起更新：`app/icon.svg`、`app/apple-icon.png`、`app/favicon.ico`、`public/icon-192x192.png`、`public/icon-512x512.png`、`public/icon-maskable-192x192.png`、`public/icon-maskable-512x512.png`。前台用 App 圖示，後台用後台 App 圖示；`apple-icon.png` 與 `icon-maskable-*` 用全出血版，其餘用圓角方形版。
 
 ### 配色
 
