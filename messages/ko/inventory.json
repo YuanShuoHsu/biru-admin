@@ -18,7 +18,9 @@
       "suppliers": "공급업체 이름으로 비교하여 같은 이름이 있으면 업데이트하고 없으면 추가합니다. 파일에 없는 공급업체는 삭제되지 않습니다. 업데이트할 때 선택 입력 열을 비워 두면 기존 값이 유지됩니다. 한 행이라도 오류가 있으면 파일 전체가 저장되지 않습니다."
     },
     "message": "오류 메시지",
+    "name": "이름",
     "removedIngredients": "제거되는 재료",
+    "replacedModifier": "기존 연결 옵션",
     "row": "행 번호",
     "success": "가져오기 완료: 추가 {created}개, 업데이트 {updated}개",
     "summary": "추가 {created}개, 업데이트 {updated}개, 오류 {failed}행",

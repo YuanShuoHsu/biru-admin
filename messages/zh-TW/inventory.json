@@ -18,7 +18,9 @@
       "suppliers": "以供應商名稱比對：同名就更新，沒有就新增，不會刪除檔案裡沒有的供應商。更新時，選填欄位留白會維持原值。任一列有錯誤，整個檔案都不會寫入。"
     },
     "message": "錯誤訊息",
+    "name": "名稱",
     "removedIngredients": "移除的材料",
+    "replacedModifier": "原本綁定的選項",
     "row": "列號",
     "success": "匯入完成：新增 {created} 筆、更新 {updated} 筆",
     "summary": "新增 {created} 筆、更新 {updated} 筆、錯誤 {failed} 列",

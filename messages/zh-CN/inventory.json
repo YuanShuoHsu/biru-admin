@@ -18,7 +18,9 @@
       "suppliers": "按供应商名称比对：同名就更新，没有就新增，不会删除文件里没有的供应商。更新时，选填字段留空会保持原值。任一行有错误，整个文件都不会写入。"
     },
     "message": "错误信息",
+    "name": "名称",
     "removedIngredients": "移除的材料",
+    "replacedModifier": "原本绑定的选项",
     "row": "行号",
     "success": "导入完成：新增 {created} 条、更新 {updated} 条",
     "summary": "新增 {created} 条、更新 {updated} 条、错误 {failed} 行",

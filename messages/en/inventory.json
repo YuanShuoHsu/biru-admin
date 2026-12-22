@@ -18,7 +18,9 @@
       "suppliers": "Rows are matched by supplier name: an existing supplier is updated and a new one is created. Suppliers missing from the file are not deleted. When updating, optional columns left blank keep their current value. If any row has an error, nothing in the file is saved."
     },
     "message": "Error message",
+    "name": "Name",
     "removedIngredients": "Removed ingredients",
+    "replacedModifier": "Previously linked modifier",
     "row": "Row",
     "success": "Import complete: {created} created, {updated} updated",
     "summary": "{created} to create, {updated} to update, {failed, plural, one {# row} other {# rows}} with errors",
