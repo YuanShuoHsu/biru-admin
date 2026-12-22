@@ -132,6 +132,7 @@ const OrdersKitchen = ({
 
   const { data: stations } = useSWR<KitchenStation[]>(
     `/api/organizations/${organizationSlug}/kitchen-stations`,
+    { refreshInterval: POLL_INTERVAL_MS },
   );
 
   const stationId =
