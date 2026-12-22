@@ -110,7 +110,7 @@ const EcpayAttentionButton = ({
                   <UnmatchedPayment
                     canConfirmRefund={canConfirmRefund}
                     mutate={mutate}
-                    orderNumber={orderNumber}
+                    orderNumber={confirmationNumber || orderNumber}
                     organizationSlug={organizationSlug}
                     payment={unmatchedPayment}
                   />
