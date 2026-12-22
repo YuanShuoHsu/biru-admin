@@ -35,6 +35,7 @@ jobs:
     env:
       DATABASE_URL: postgres://postgres:postgres@localhost:5432/biru_e2e
       BETTER_AUTH_SECRET: e2e-secret-e2e-secret-e2e-secret
+      FIELD_ENCRYPTION_KEYS: v2:ZTJlLXNlY3JldC1lMmUtc2VjcmV0LWUyZS1zZWNyZXQ=
       BETTER_AUTH_URL: http://localhost:3001
       NEXT_URL: http://localhost:3000
       NEXT_ADMIN_URL: http://localhost:3002

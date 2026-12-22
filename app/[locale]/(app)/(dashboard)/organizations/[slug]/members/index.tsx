@@ -68,6 +68,7 @@ import {
   getMemberPermissions,
   sortByCreatedAtDesc,
 } from "@/utils/organizations";
+import { unsubscribePush } from "@/utils/pushNotifications";
 
 const ConfirmStack = styled(Stack)(({ theme }) => ({
   gap: theme.spacing(1),
@@ -489,6 +490,8 @@ const OrganizationsSlugMembers = ({
                     sessionToken: session.session.token,
                   });
                 }
+
+                await unsubscribePush();
 
                 setSession(null);
                 router.replace("/");

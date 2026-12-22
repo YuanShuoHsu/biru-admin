@@ -25,6 +25,7 @@ import organizations from "./en/organizations.json";
 import payrollRuleSets from "./en/payrollRuleSets.json";
 import pointReports from "./en/pointReports.json";
 import pointSettings from "./en/pointSettings.json";
+import pushNotifications from "./en/pushNotifications.json";
 import quant from "./en/quant.json";
 import reports from "./en/reports.json";
 import storeLayout from "./en/storeLayout.json";
@@ -60,6 +61,7 @@ const messages = {
   payrollRuleSets,
   pointReports,
   pointSettings,
+  pushNotifications,
   quant,
   reports,
   storeLayout,

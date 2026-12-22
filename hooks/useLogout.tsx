@@ -14,6 +14,8 @@ import { DialogContentText } from "@mui/material";
 import { useAuthStore } from "@/providers/auth-store-provider";
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
+import { unsubscribePush } from "@/utils/pushNotifications";
+
 export const useLogout = () => {
   const session = useSession();
   const { setSession } = useAuthStore((state) => state);
@@ -42,6 +44,8 @@ export const useLogout = () => {
           });
         },
         onSuccess: async () => {
+          await unsubscribePush();
+
           const { data } = await authClient.getSession();
           setSession(data);
 

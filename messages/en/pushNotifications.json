@@ -1,0 +1,10 @@
+{
+  "enable": "Turn on",
+  "retry": "Retry",
+  "status": {
+    "default": "Turn on notifications to get order and shift alerts.",
+    "denied": "Notifications are blocked, so you won't get order or shift alerts. Allow them in your browser's site settings or device settings.",
+    "granted": "Notifications couldn't be set up on this device.",
+    "install": "To get notifications, add this app to your Home Screen: tap <share></share> Share, then \"Add to Home Screen\" <add></add>."
+  }
+}
