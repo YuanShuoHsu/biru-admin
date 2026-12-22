@@ -131,7 +131,7 @@ const AuthSignIn = ({ redirectTo, rememberMe }: AuthSignInProps) => {
 
     const canAccessAdmin =
       session?.user.role === "admin" ||
-      !!(await authClient.organization.list()).data?.length;
+      (await authClient.organization.list()).data?.length !== 0;
 
     if (!canAccessAdmin) {
       router.replace(

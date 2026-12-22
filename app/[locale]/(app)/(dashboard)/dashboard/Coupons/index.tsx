@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 
 import AreaGradient from "../AreaGradient";
 import ChartCard from "../ChartCard";
-import type { DashboardRange } from "../definitions";
+import type { DashboardLinkPeriod, DashboardRange } from "../definitions";
 import { RevenueValueStack, StyledBarChart, StyledLineChart } from "../styled";
 import { useDashboardCharts, useTrendLabels } from "../useDashboardCharts";
 
@@ -14,10 +14,11 @@ import { Chip, Grid, Typography } from "@mui/material";
 
 import type { OrderStatsResponse } from "@/types/orders";
 
-import { getMoneyTrend, sumOf } from "@/utils/dashboard";
+import { getMoneyTrend, getSalesReportHref, sumOf } from "@/utils/dashboard";
 
 interface CouponsProps {
   currency?: string;
+  linkPeriod?: DashboardLinkPeriod;
   loading?: boolean;
   orderStats?: OrderStatsResponse | null;
   range?: DashboardRange;
@@ -25,6 +26,7 @@ interface CouponsProps {
 
 const Coupons = ({
   currency = "",
+  linkPeriod,
   loading = false,
   orderStats,
   range,
@@ -34,8 +36,14 @@ const Coupons = ({
   const tCoupons = useTranslations("coupons");
   const tDashboard = useTranslations("dashboard");
 
-  const { chartColor, countAxis, moneyAxis, periodLabel, tickStep } =
-    useDashboardCharts(range);
+  const {
+    chartColor,
+    countAxis,
+    moneyAxis,
+    periodLabel,
+    tickStep,
+    trendGroupBy,
+  } = useDashboardCharts(range);
 
   const trendLabels = useTrendLabels(
     (orderStats?.buckets ?? []).map(({ start }) => start),
@@ -58,6 +66,8 @@ const Coupons = ({
           <Grid size={{ xs: 12, md: 6 }}>
             <ChartCard
               chartHeight={250}
+              href={getSalesReportHref(linkPeriod, trendGroupBy)}
+              linkHeaderOnly
               loading={loading}
               period={periodLabel}
               title={tDashboard("stats.discount")}

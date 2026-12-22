@@ -149,6 +149,9 @@ const ToolbarStack = styled(Stack)(({ theme }) => ({
   gap: theme.spacing(2),
 }));
 
+const isBanned = ({ banExpires, banned }: User) =>
+  !!banned && (!banExpires || new Date(banExpires) > new Date());
+
 const ROLE_COLOR_MAP: Record<UserRole, "error" | "default"> = {
   admin: "error",
   user: "default",
@@ -285,7 +288,7 @@ const Admins = ({
   const hasOtherUser = rows.some(({ id }) => id !== currentUserId);
   const hasSessionUser = rows.some(({ hasSession }) => hasSession);
   const hasImpersonableUser = rows.some(
-    (row) => row.id !== currentUserId && row.role !== "admin",
+    (row) => row.id !== currentUserId && row.role !== "admin" && !isBanned(row),
   );
 
   const handleCreateUser = () => {
@@ -431,7 +434,7 @@ const Admins = ({
 
                 const canAccessAdmin =
                   data?.user.role === "admin" ||
-                  !!(await authClient.organization.list()).data?.length;
+                  (await authClient.organization.list()).data?.length !== 0;
 
                 router.replace(
                   canAccessAdmin
@@ -580,9 +583,7 @@ const Admins = ({
               filterable: false,
               headerName: tAdmins("actions.label"),
               renderCell: ({ row }: GridRenderCellParams<User>) => {
-                const isBanned =
-                  row.banned &&
-                  (!row.banExpires || new Date(row.banExpires) > new Date());
+                const banned = isBanned(row);
                 const isCurrentUser = row.id === currentUserId;
 
                 return (
@@ -629,17 +630,17 @@ const Admins = ({
                     {hasOtherUser && (
                       <Tooltip
                         title={
-                          isBanned
+                          banned
                             ? tAdmins("actions.unbanUser.title")
                             : tAdmins("actions.banUser.title")
                         }
                       >
                         <StyledIconButton
-                          color={isBanned ? "success" : "warning"}
+                          color={banned ? "success" : "warning"}
                           onClick={(event) => {
                             event.stopPropagation();
 
-                            if (isBanned) {
+                            if (banned) {
                               handleUnbanUser(row);
                             } else {
                               handleBanUser(row);
@@ -648,7 +649,7 @@ const Admins = ({
                           size="small"
                           visible={!isCurrentUser}
                         >
-                          {isBanned ? (
+                          {banned ? (
                             <LockOpen fontSize="small" />
                           ) : (
                             <Block fontSize="small" />
@@ -686,7 +687,9 @@ const Admins = ({
                             handleImpersonateUser(row);
                           }}
                           size="small"
-                          visible={!isCurrentUser && row.role !== "admin"}
+                          visible={
+                            !isCurrentUser && row.role !== "admin" && !banned
+                          }
                         >
                           <SupervisorAccount fontSize="small" />
                         </StyledIconButton>
@@ -771,14 +774,12 @@ const Admins = ({
         filterOperators: enumFilterOperators,
         headerName: tAdmins("status.label"),
         renderCell: ({ row }: GridRenderCellParams<User>) => {
-          const isBanned =
-            row.banned &&
-            (!row.banExpires || new Date(row.banExpires) > new Date());
+          const banned = isBanned(row);
 
           return (
             <Tooltip
               title={
-                isBanned ? (
+                banned ? (
                   <StatusStack>
                     {row.banReason && (
                       <Typography variant="body2">
@@ -801,16 +802,16 @@ const Admins = ({
               }
             >
               <Chip
-                color={isBanned ? "error" : "success"}
+                color={banned ? "error" : "success"}
                 icon={
-                  isBanned ? (
+                  banned ? (
                     <Block fontSize="small" />
                   ) : (
                     <CheckCircle fontSize="small" />
                   )
                 }
                 label={
-                  isBanned ? tAdmins("status.banned") : tAdmins("status.active")
+                  banned ? tAdmins("status.banned") : tAdmins("status.active")
                 }
                 size="small"
                 variant="outlined"
@@ -819,6 +820,7 @@ const Admins = ({
           );
         },
         type: "singleSelect",
+        valueGetter: (_value, row: User) => String(isBanned(row)),
         valueOptions: enumOptions.banned,
       },
       {
@@ -845,6 +847,7 @@ const Admins = ({
           />
         ),
         type: "singleSelect",
+        valueGetter: (value: User["emailSubscribed"]) => String(!!value),
         valueOptions: enumOptions.emailSubscribed,
       },
       {

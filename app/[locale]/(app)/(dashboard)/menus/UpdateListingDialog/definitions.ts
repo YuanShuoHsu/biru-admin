@@ -13,7 +13,7 @@ import {
   hasOpeningHoursConflict,
 } from "@/utils/openingHours";
 
-export const useListingFormSchema = (hasOffer: boolean) => {
+export const useListingFormSchema = () => {
   const tValidation = useTranslations("validation");
 
   return z
@@ -92,10 +92,6 @@ export const useListingFormSchema = (hasOffer: boolean) => {
           )
           .optional(),
       }),
-    })
-    .refine(({ offer: { price } }) => !hasOffer || !!price, {
-      message: tValidation("price.required"),
-      path: ["offer", "price"],
     })
     .refine(
       ({ offer: { dailyLimit, eligibleQuantity } }) =>

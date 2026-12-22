@@ -43,6 +43,11 @@
       },
       "status": "供应状态"
     },
+    "excludedModifierIds": {
+      "helperText": "只列出已关联的选项组里的选项；选了之后，顾客点这个品项时不能选",
+      "label": "不提供的选项",
+      "placeholder": "请选择选项"
+    },
     "fixedSpiceLevel": {
       "helperText": "辣度不能调整的辣味商品才选；选了就不能关联有辣度选项的群组",
       "label": "固定辣度",

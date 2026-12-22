@@ -68,7 +68,7 @@ interface TermsContent {
 const termsByLocale: Record<Locale, TermsContent> = {
   [LocaleEnum.ZhTW]: {
     title: "Biru Coffee 會員服務條款",
-    lastUpdated: "最近更新：2026/12/11",
+    lastUpdated: "最近更新：2026/12/22",
     intro:
       "本條款（「本條款」）適用於您使用 Biru Coffee 的網站、行動裝置介面與相關服務（合稱「本服務」）。當您建立帳號、登入、下單或以其他方式使用本服務，即表示您已閱讀、理解並同意受本條款拘束。",
     tocTitle: "本頁目錄",
@@ -119,6 +119,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
         paragraphs: [
           "我們可能提供折扣碼、優惠券、贈品或其他促銷活動。各活動之適用範圍、期限、數量限制與使用條件，以活動頁面或結帳頁面說明為準。",
           "除非另有明示，優惠不得兌換現金、不得轉讓或合併使用；若發現濫用或違規情形，我們得取消優惠資格或追回不當得利。",
+          "因單筆消費達到門檻而獲得的優惠券，在該筆訂單取消、退款，或部分退款後實付金額低於門檻時，未使用者會收回；已使用者不追回。",
         ],
       },
       {
@@ -207,7 +208,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
   },
   [LocaleEnum.ZhCN]: {
     title: "Biru Coffee 会员服务条款",
-    lastUpdated: "最近更新：2026/12/11",
+    lastUpdated: "最近更新：2026/12/22",
     intro:
       "本条款（“本条款”）适用于您使用 Biru Coffee 的网站、移动端界面与相关服务（合称“本服务”）。当您注册账号、登录、下单或以其他方式使用本服务，即表示您已阅读、理解并同意受本条款约束。",
     tocTitle: "本页目录",
@@ -258,6 +259,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
         paragraphs: [
           "我们可能提供优惠码、优惠券、赠品或其他促销活动。适用范围、期限、数量限制与使用条件以活动页或结算页说明为准。",
           "除非另有明示，优惠不可兑换现金、不可转让或合并使用；如发现滥用或违规，我们可取消资格或追回不当得利。",
+          "因单笔消费达到门槛而获得的优惠券，在该笔订单取消、退款，或部分退款后实付金额低于门槛时，未使用的会收回；已使用的不追回。",
         ],
       },
       {
@@ -346,7 +348,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
   },
   [LocaleEnum.En]: {
     title: "Biru Coffee Terms of Service",
-    lastUpdated: "Last updated: 2026/12/11",
+    lastUpdated: "Last updated: 2026/12/22",
     intro:
       "These Terms of Service (“Terms”) govern your use of Biru Coffee’s website, mobile interfaces, and related services (collectively, the “Service”). By creating an account, signing in, placing an order, or otherwise using the Service, you agree to be bound by these Terms.",
     tocTitle: "On this page",
@@ -397,6 +399,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
         paragraphs: [
           "We may offer promo codes, coupons, freebies, or campaigns. Eligibility, limits, and conditions are described in the campaign details or at checkout.",
           "Unless explicitly stated, promotions are not cash, not transferable, and may not be combined. We may revoke benefits in cases of abuse or violation.",
+          "If you received a coupon because a single order reached a spending threshold, and that order is cancelled, refunded, or partially refunded so that the amount paid falls below the threshold, we take the coupon back if it is unused. Coupons already used are not taken back.",
         ],
       },
       {
@@ -485,7 +488,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
   },
   [LocaleEnum.Ja]: {
     title: "Biru Coffee 利用規約",
-    lastUpdated: "最終更新日：2026/12/11",
+    lastUpdated: "最終更新日：2026/12/22",
     intro:
       "本利用規約（「本規約」）は、Biru Coffee のウェブサイト、モバイル画面および関連サービス（総称して「本サービス」）の利用に適用されます。アカウント作成、ログイン、注文、その他本サービスを利用することで、本規約に同意したものとみなされます。",
     tocTitle: "目次",
@@ -536,6 +539,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
         paragraphs: [
           "クーポン、景品等のキャンペーンを実施する場合があります。条件、期限、上限等は各案内または決済画面に従います。",
           "特段の記載がない限り、特典は現金化・譲渡不可で、併用できない場合があります。不正利用が疑われる場合、当社は特典の取消し等を行えます。",
+          "1回の注文が条件金額に達して獲得したクーポンは、その注文がキャンセルまたは返金された場合や、一部返金によりお支払い額が条件金額を下回った場合、未使用であれば回収します。使用済みのクーポンは回収しません。",
         ],
       },
       {
@@ -624,7 +628,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
   },
   [LocaleEnum.Ko]: {
     title: "Biru Coffee 서비스 이용약관",
-    lastUpdated: "최종 업데이트: 2026/12/11",
+    lastUpdated: "최종 업데이트: 2026/12/22",
     intro:
       "본 이용약관(“본 약관”)은 Biru Coffee 웹사이트, 모바일 인터페이스 및 관련 서비스(총칭 “본 서비스”) 이용에 적용됩니다. 계정 생성, 로그인, 주문 또는 기타 방식으로 본 서비스를 이용하는 경우 본 약관에 동의한 것으로 간주됩니다.",
     tocTitle: "목차",
@@ -675,6 +679,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
         paragraphs: [
           "당사는 쿠폰, 증정품 등 프로모션을 제공할 수 있습니다. 적용 조건, 기간, 한도 등은 안내 또는 결제 화면을 따릅니다.",
           "별도 명시가 없는 한 현금화·양도 불가이며, 중복 사용이 제한될 수 있습니다. 오남용 또는 위반이 확인되면 혜택을 취소할 수 있습니다.",
+          "1회 주문이 기준 금액에 도달하여 받은 쿠폰은 해당 주문이 취소 또는 환불되거나 부분 환불로 결제 금액이 기준 금액보다 낮아진 경우, 사용하지 않았다면 회수합니다. 이미 사용한 쿠폰은 회수하지 않습니다.",
         ],
       },
       {

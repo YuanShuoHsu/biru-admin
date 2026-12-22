@@ -368,6 +368,12 @@ const MenusMenuIdSectionId = ({
         filterOperators: enumFilterOperators,
         headerName: `${tMenus("items.servingTemperatures.label")} ${tCommon("optional")}`,
         type: "singleSelect",
+        valueFormatter: (value: MenuItem["servingTemperatures"]) =>
+          value
+            .map((temperature) =>
+              tMenus(`items.servingTemperatures.options.${temperature}`),
+            )
+            .join(tCommon("delimiter")),
         valueOptions: enumOptions.servingTemperatures,
         renderCell: ({
           row: { recommendedServingTemperatureLevel, servingTemperatures },
@@ -430,6 +436,7 @@ const MenusMenuIdSectionId = ({
           <MenuLabelsCell item={row} />
         ),
         sortable: false,
+        valueFormatter: () => "",
       },
       {
         field: "price",
@@ -437,9 +444,11 @@ const MenusMenuIdSectionId = ({
         headerName: tMenus("items.offers.price.label"),
         renderCell: renderEmptyableCell,
         valueGetter: (_value: unknown, { offer }: MenuItem) =>
-          offer?.price == null
-            ? ""
-            : formatMoney(Number(offer.price), offer.priceCurrency),
+          offer
+            ? offer.price == null
+              ? tMenus("listings.followBrandPrice")
+              : formatMoney(Number(offer.price), offer.priceCurrency)
+            : "",
       },
       {
         field: "availability",
@@ -472,6 +481,11 @@ const MenusMenuIdSectionId = ({
         // 陣列欄位沒有可解釋的排序,後端也不接受
         sortable: false,
         type: "singleSelect",
+        valueFormatter: (value: MenuItem["availableModes"]) =>
+          orderModeValues
+            .filter((mode) => value.includes(mode))
+            .map((mode) => tOrder(`mode.${mode}.label`))
+            .join(tCommon("delimiter")),
         valueOptions: enumOptions.availableModes,
         renderCell: ({
           row: { availableModes },

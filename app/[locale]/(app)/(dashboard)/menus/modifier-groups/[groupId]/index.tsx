@@ -310,6 +310,11 @@ const Modifiers = ({
         headerName: tMenus("availableModes.label"),
         sortable: false,
         type: "singleSelect",
+        valueFormatter: (value: Modifier["availableModes"]) =>
+          orderModeValues
+            .filter((mode) => value.includes(mode))
+            .map((mode) => tOrder(`mode.${mode}.label`))
+            .join(tCommon("delimiter")),
         valueOptions: enumOptions.availableModes,
         renderCell: ({
           row: { availableModes },

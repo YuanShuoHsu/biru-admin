@@ -43,6 +43,11 @@
       },
       "status": "판매 상태"
     },
+    "excludedModifierIds": {
+      "helperText": "연결된 그룹의 옵션만 표시됩니다. 선택한 옵션은 이 항목을 주문할 때 고를 수 없습니다",
+      "label": "제공하지 않는 옵션",
+      "placeholder": "옵션을 선택해 주세요"
+    },
     "fixedSpiceLevel": {
       "helperText": "맵기를 조절할 수 없는 매운 상품만 선택합니다. 선택하면 맵기 옵션이 있는 그룹을 연결할 수 없습니다",
       "label": "고정 맵기",

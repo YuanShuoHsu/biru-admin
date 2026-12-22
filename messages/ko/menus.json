@@ -251,11 +251,16 @@
   "label": "메뉴",
   "listings": {
     "actions": {
+      "createListing": {
+        "success": "{name}이(가) 등록되었습니다",
+        "title": "상품 등록"
+      },
       "label": "작업",
       "updateListing": {
         "title": "판매 설정 편집"
       }
     },
+    "followBrandPrice": "브랜드 가격 적용",
     "label": "판매 관리",
     "listed": {
       "label": "판매 등록",
@@ -264,6 +269,7 @@
         "true": "등록됨"
       }
     },
+    "priceHelperText": "{hasSuggestedPrice, select, true {비워 두면 브랜드를 따릅니다. 현재 권장 판매가 {price}} other {비워 두면 브랜드를 따릅니다. 권장 판매가가 아직 없습니다}}",
     "priceSetByBrand": "이 매장은 브랜드의 가격과 할인 가격을 따릅니다"
   },
   "modifierGroups": {

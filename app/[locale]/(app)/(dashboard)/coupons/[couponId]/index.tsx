@@ -203,6 +203,8 @@ const CouponRecipients = ({
           </StyledStack>
         ),
         type: "singleSelect",
+        valueGetter: (value: CouponRecipient["usedAt"]) =>
+          value ? "used" : "unused",
         valueOptions: enumOptions.usedAt,
       },
     ],

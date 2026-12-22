@@ -409,6 +409,18 @@ const Coupons = ({
     setTimeout(() => apiRef.current?.autosizeColumns(autosizeOptions), 0);
   }, [apiRef, clearRowSelection]);
 
+  const organizationScopeLabel = useCallback(
+    (coupon: Coupon) =>
+      tCoupons(
+        !coupon.applicableOrganizationIds?.length
+          ? "organizationScope.all"
+          : isExclusiveTo(coupon, organization?.id)
+            ? "organizationScope.exclusive"
+            : "organizationScope.shared",
+      ),
+    [organization?.id, tCoupons],
+  );
+
   const columns = useMemo<GridColDef[]>(
     () => [
       ...((canManageCoupon || canGrantCoupon || canViewAuditLog) &&
@@ -520,6 +532,13 @@ const Coupons = ({
               </ChipsStack>
             ),
             type: "singleSelect",
+            valueFormatter: (value: Coupon["applicableOrganizationIds"]) =>
+              value?.length
+                ? enumOptions.applicableOrganizationIds
+                    .filter((option) => value.includes(option.value))
+                    .map(({ label }) => label)
+                    .join(tCommon("delimiter"))
+                : tCoupons("organizationScope.all"),
             valueOptions: enumOptions.applicableOrganizationIds,
           }
         : {
@@ -529,19 +548,14 @@ const Coupons = ({
             renderCell: ({ row }: GridRenderCellParams<Coupon>) => (
               <ChipsStack direction="row">
                 <Chip
-                  label={tCoupons(
-                    !row.applicableOrganizationIds?.length
-                      ? "organizationScope.all"
-                      : isExclusiveTo(row, organization?.id)
-                        ? "organizationScope.exclusive"
-                        : "organizationScope.shared",
-                  )}
+                  label={organizationScopeLabel(row)}
                   size="small"
                   variant="outlined"
                 />
               </ChipsStack>
             ),
             sortable: false,
+            valueGetter: (_value, row: Coupon) => organizationScopeLabel(row),
           },
       {
         field: "menuSectionIds",
@@ -559,6 +573,8 @@ const Coupons = ({
           ) : (
             <EmptyCell />
           ),
+        valueGetter: (_value, row: Coupon) =>
+          row.menuSectionNames?.join(tCommon("delimiter")) ?? "",
       },
       {
         field: "menuItemIds",
@@ -576,6 +592,8 @@ const Coupons = ({
           ) : (
             <EmptyCell />
           ),
+        valueGetter: (_value, row: Coupon) =>
+          row.menuItemNames?.join(tCommon("delimiter")) ?? "",
       },
       {
         field: "discountType",
@@ -691,6 +709,15 @@ const Coupons = ({
           </ChipsStack>
         ),
         type: "singleSelect",
+        valueFormatter: (
+          _value,
+          { isClaimable, isPublic, issueTrigger }: Coupon,
+        ) =>
+          [
+            ...(isPublic ? [tCoupons("isPublic.label")] : []),
+            ...(isClaimable ? [tCoupons("isClaimable.label")] : []),
+            ...(issueTrigger ? [tCoupons(`issueTrigger.${issueTrigger}`)] : []),
+          ].join(tCommon("delimiter")),
         valueOptions: enumOptions.distribution,
       },
       {
@@ -732,7 +759,7 @@ const Coupons = ({
       isCouponSelectable,
       isSelectMode,
       numberFilterOperators,
-      organization?.id,
+      organizationScopeLabel,
       stringFilterOperators,
       tAuth,
       tCommon,

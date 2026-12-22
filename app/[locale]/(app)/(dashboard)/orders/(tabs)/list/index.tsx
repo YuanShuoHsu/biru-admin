@@ -31,6 +31,7 @@ import {
   canResolveInvoicePrint,
   canVoidInvoice,
   useOrderActions,
+  usePrintDetailBlocker,
   usePrintInvoiceBlocker,
 } from "@/hooks/useOrderActions";
 
@@ -41,6 +42,7 @@ import {
   CurrencyExchange,
   Edit,
   FactCheck,
+  ListAlt,
   Print,
   Receipt,
   ReceiptLong,
@@ -218,15 +220,24 @@ const Orders = ({
     handleConfirmResetInvoicePrint,
     handleConfirmStatusAction,
     handleConfirmVoidInvoice,
+    handlePrintDetail,
     handleRefund,
     handleResolveInvoicePrint,
     handleUpdateCustomer,
     handleViewOrder,
+    pendingDetailPrintOrderIds,
     pendingInvoicePrintOrderIds,
   } = useOrderActions(organizationSlug, mutate);
 
   const { blockedBy: printInvoiceBlockedBy, tooltip: printInvoiceTooltip } =
     usePrintInvoiceBlocker(organizationSlug);
+
+  const printDetailBlockedReason = usePrintDetailBlocker(organizationSlug);
+
+  const hasPrintableDetail = useMemo(
+    () => rows.some(({ detailPrintable }) => detailPrintable),
+    [rows],
+  );
 
   const hasPendingInvoice = useMemo(() => rows.some(canIssueInvoice), [rows]);
 
@@ -327,6 +338,30 @@ const Orders = ({
                     visible={canPrintInvoice(row)}
                   >
                     <Print fontSize="small" />
+                  </StyledIconButton>
+                </span>
+              </Tooltip>
+            )}
+            {hasPrintableDetail && (
+              <Tooltip
+                title={
+                  printDetailBlockedReason ??
+                  tOrders("actions.printDetail.title")
+                }
+              >
+                <span>
+                  <StyledIconButton
+                    disabled={!!printDetailBlockedReason}
+                    loading={pendingDetailPrintOrderIds.has(row.id)}
+                    onClick={(event) => {
+                      event.stopPropagation();
+
+                      if (row.detailPrintable) void handlePrintDetail(row);
+                    }}
+                    size="small"
+                    visible={row.detailPrintable}
+                  >
+                    <ListAlt fontSize="small" />
                   </StyledIconButton>
                 </span>
               </Tooltip>
@@ -622,15 +657,19 @@ const Orders = ({
       hasVoidableInvoice,
       handleConfirmStatusAction,
       handleConfirmPrintInvoice,
+      handlePrintDetail,
       handleCancelInvoicePrint,
       handleResolveInvoicePrint,
       hasCancellableInvoicePrint,
+      pendingDetailPrintOrderIds,
       pendingInvoicePrintOrderIds,
+      printDetailBlockedReason,
       printInvoiceBlockedBy,
       printInvoiceTooltip,
       handleUpdateCustomer,
       handleViewOrder,
       hasPendingInvoice,
+      hasPrintableDetail,
       hasPrintableInvoice,
       hasResettableInvoicePrint,
       hasTransitions,

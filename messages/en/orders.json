@@ -10,6 +10,14 @@
       "title": "Issue invoice"
     },
     "label": "Actions",
+    "printDetail": {
+      "blocked": {
+        "notConfigured": "No invoice printer is set up, so order details can't be printed",
+        "offline": "The invoice printer is offline, so order details can't be printed"
+      },
+      "success": "Sent the details of order {orderNumber} to the invoice printer",
+      "title": "Print order details"
+    },
     "printInvoice": {
       "blocked": {
         "queued": "The invoice is waiting for the printer",

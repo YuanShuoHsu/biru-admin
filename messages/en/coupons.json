@@ -89,7 +89,7 @@
       "birthday": "Members automatically receive one in their birthday month, usable only in that month",
       "none": "No automatic issuance",
       "signup": "New members automatically receive one",
-      "spend": "Automatically issued when a single order reaches the threshold"
+      "spend": "Automatically issued when a single order reaches the threshold; taken back if unused when a refund brings the order below the threshold"
     },
     "label": "Auto issue",
     "none": "None",

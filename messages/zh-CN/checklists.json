@@ -63,7 +63,10 @@
       "label": "检查项目",
       "maxValue": "上限",
       "minValue": "下限",
+      "moveDown": "下移",
+      "moveUp": "上移",
       "remove": "移除项目",
+      "startedHint": "今天已开始填写的检查表保持原内容，下一个营业日起应用修改",
       "type": {
         "check": "勾选",
         "label": "类型",

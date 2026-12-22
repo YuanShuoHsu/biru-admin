@@ -178,7 +178,7 @@
         "placeholder": "e.g. Bar"
       },
       "remove": "Delete station",
-      "removeConfirm": "After deleting \"{name}\", sections and items using this station will no longer have a station and will show on every station. Any legacy order ticket printer using this station will also be deleted, and this can't be undone. Delete it?",
+      "removeConfirm": "After deleting \"{name}\", sections and items using this station will no longer have a station and will show on every station. Delete it?",
       "removeSuccess": "Deleted \"{name}\"",
       "rename": "Rename",
       "renameSuccess": "Renamed the station to \"{name}\""

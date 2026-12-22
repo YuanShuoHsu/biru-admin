@@ -66,6 +66,7 @@ export const useCatalogItemFormSchema = () => {
         ),
       discontinued: z.boolean(),
       modifierGroupIds: z.array(z.string()),
+      excludedModifierIds: z.array(z.string()),
       addOns: z.array(
         z.object({
           catalogItemId: z.string().nullable(),

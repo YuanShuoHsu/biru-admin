@@ -50,8 +50,10 @@ export const useDashboardCharts = (range?: DashboardRange) => {
     moneyAxis,
     periodLabel: range && tDashboard(`stats.period.${range}`),
     tickStep: range ? DASHBOARD_RANGES[range].tickStep : 1,
+    trendGroupBy:
+      range && DASHBOARD_RANGES[range].bucketUnit === "hour" ? "hour" : "day",
     warningColor: theme.vars.palette.warning.main,
-  };
+  } as const;
 };
 
 export const useTrendLabels = (

@@ -1,7 +1,8 @@
 "use client";
 
 import dayjs from "dayjs";
-import { useLocale, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { useSearchParams } from "next/navigation";
 import { enqueueSnackbar } from "notistack";
 import { type BaseSyntheticEvent } from "react";
 import { useForm, useWatch } from "react-hook-form";
@@ -39,6 +40,7 @@ import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
 import { itemAvailabilityValues, orderModeValues } from "@/types/api";
+import type { StoreCatalogItem } from "@/types/catalog";
 import type { MenuItem as MenuItemType } from "@/types/menus";
 import type { ApiOrderMode } from "@/types/orderMode";
 
@@ -57,7 +59,8 @@ const toFormDate = (value?: string): string =>
 interface UpdateListingDialogProps {
   canEditPrice: boolean;
   canWrite: boolean;
-  item: MenuItemType;
+  catalogItem?: StoreCatalogItem;
+  item?: MenuItemType;
   mutate: () => void;
   openingHours?: string | null;
 }
@@ -65,18 +68,28 @@ interface UpdateListingDialogProps {
 const UpdateListingDialog = ({
   canEditPrice,
   canWrite,
+  catalogItem,
   item,
   mutate,
   openingHours,
 }: UpdateListingDialogProps) => {
   const { closeDialog, setDialog } = useDialogStore((state) => state);
 
+  const organizationSlug = useSearchParams().get("organization");
+
+  const format = useFormatter();
+
   const locale = useLocale();
   const tCommon = useTranslations("common");
   const tMenus = useTranslations("menus");
   const tOrder = useTranslations("order");
 
-  const listingFormSchema = useListingFormSchema(!!item.offer);
+  const isCreating = !item;
+  const showOffer = isCreating || !!item.offer;
+  const name = localize(catalogItem?.name ?? item?.name, locale);
+  const suggestedPrice = catalogItem?.suggestedPrice;
+
+  const listingFormSchema = useListingFormSchema();
   const {
     control,
     formState: { dirtyFields, errors },
@@ -85,36 +98,36 @@ const UpdateListingDialog = ({
     setValue,
   } = useForm<ListingForm>({
     defaultValues: {
-      availableModes: item.availableModes,
-      kitchenStationId: item.kitchenStationId,
+      availableModes: item?.availableModes ?? [...orderModeValues],
+      kitchenStationId: item?.kitchenStationId ?? null,
       offer: {
-        price: item.offer?.price || "",
-        availability: item.offer?.availability || "InStock",
-        availableHours: item.offer?.availableHours || "",
+        price: item?.offer?.price || "",
+        availability: item?.offer?.availability || "InStock",
+        availableHours: item?.offer?.availableHours || "",
         inventoryLevel: {
           value:
-            item.offer?.inventoryLevel?.value != null
+            item?.offer?.inventoryLevel?.value != null
               ? String(item.offer.inventoryLevel.value)
               : "",
-          unitText: item.offer?.inventoryLevel?.unitText || "",
+          unitText: item?.offer?.inventoryLevel?.unitText || "",
         },
         dailyLimit:
-          item.offer?.dailyLimit != null ? String(item.offer.dailyLimit) : "",
+          item?.offer?.dailyLimit != null ? String(item.offer.dailyLimit) : "",
         eligibleQuantity: {
           maxValue:
-            item.offer?.eligibleQuantity?.maxValue != null
+            item?.offer?.eligibleQuantity?.maxValue != null
               ? String(item.offer.eligibleQuantity.maxValue)
               : "",
         },
         deliveryLeadTimeMinutes:
-          item.offer?.deliveryLeadTimeMinutes != null
+          item?.offer?.deliveryLeadTimeMinutes != null
             ? String(item.offer.deliveryLeadTimeMinutes)
             : "",
         priceSpecification: {
-          price: item.offer?.priceSpecification?.price || "",
-          validFrom: toFormDate(item.offer?.priceSpecification?.validFrom),
+          price: item?.offer?.priceSpecification?.price || "",
+          validFrom: toFormDate(item?.offer?.priceSpecification?.validFrom),
           validThrough: toFormDate(
-            item.offer?.priceSpecification?.validThrough,
+            item?.offer?.priceSpecification?.validThrough,
           ),
         },
       },
@@ -129,7 +142,7 @@ const UpdateListingDialog = ({
   });
   const availability = useWatch({ control, name: "offer.availability" });
   const listingLocked =
-    !canWrite && (!item.offer || item.offer.availability === "Discontinued");
+    !canWrite && (!item?.offer || item.offer.availability === "Discontinued");
   const availableHours = useWatch({ control, name: "offer.availableHours" });
   const availableModes = useWatch({ control, name: "availableModes" });
   const kitchenStationId = useWatch({
@@ -165,19 +178,74 @@ const UpdateListingDialog = ({
   }: ListingForm) => {
     const isListingDirty =
       !!dirtyFields.availableModes || !!dirtyFields.kitchenStationId;
-    const isOfferDirty = !!item.offer && !!dirtyFields.offer;
+    const isOfferDirty = !!item?.offer && !!dirtyFields.offer;
 
-    if (listingLocked || (!isListingDirty && !isOfferDirty)) {
+    if (!isCreating && (listingLocked || (!isListingDirty && !isOfferDirty))) {
       closeDialog();
 
       return;
     }
 
+    const pricing = {
+      price: offer.price || null,
+      priceSpecification: offer.priceSpecification?.price
+        ? {
+            price: offer.priceSpecification.price,
+            ...(offer.priceSpecification.validFrom && {
+              validFrom: offer.priceSpecification.validFrom,
+            }),
+            ...(offer.priceSpecification.validThrough && {
+              validThrough: offer.priceSpecification.validThrough,
+            }),
+          }
+        : null,
+    };
+    const isPricingDirty =
+      canEditPrice &&
+      (!!dirtyFields.offer?.price || !!dirtyFields.offer?.priceSpecification);
+    const supply = {
+      availability: offer.availability,
+      availableHours: offer.availableHours || null,
+      deliveryLeadTimeMinutes: offer.deliveryLeadTimeMinutes
+        ? Number(offer.deliveryLeadTimeMinutes)
+        : null,
+      ...(dirtyFields.offer?.inventoryLevel && {
+        inventoryLevel: {
+          ...(dirtyFields.offer.inventoryLevel.value && {
+            value: offer.inventoryLevel?.value
+              ? Number(offer.inventoryLevel.value)
+              : null,
+          }),
+          ...(dirtyFields.offer.inventoryLevel.unitText && {
+            unitText: offer.inventoryLevel?.unitText || null,
+          }),
+        },
+      }),
+      dailyLimit: offer.dailyLimit ? Number(offer.dailyLimit) : null,
+      eligibleQuantity: offer.eligibleQuantity?.maxValue
+        ? { maxValue: Number(offer.eligibleQuantity.maxValue) }
+        : null,
+    };
+
     try {
       setDialog({ confirmLoading: true });
 
+      if (isCreating && catalogItem && organizationSlug)
+        await apiClient.POST(
+          "/api/organizations/{organizationSlug}/menu-items",
+          {
+            params: { path: { organizationSlug } },
+            body: {
+              catalogItemId: catalogItem.id,
+              availableModes,
+              kitchenStationId,
+              offer: { ...supply, ...(isPricingDirty && pricing) },
+            },
+          },
+        );
+
       // 只有 itemAvailability 權限時打窄端點，整包 PATCH 會被後端的 menu:update 擋掉
-      if (!canWrite && item.offer)
+      if (!canWrite && item?.offer)
         await apiClient.PATCH("/api/offers/{offerId}/availability", {
           params: { path: { offerId: item.offer.id } },
           body: {
@@ -192,58 +260,28 @@ const UpdateListingDialog = ({
           },
         });
 
-      if (canWrite && isListingDirty)
+      if (canWrite && item && (isListingDirty || isPricingDirty))
         await apiClient.PATCH("/api/menu-items/{menuItemId}", {
           params: { path: { menuItemId: item.id } },
-          body: { availableModes, kitchenStationId },
-        });
-
-      if (canWrite && isOfferDirty && item.offer)
-        await apiClient.PATCH("/api/offers/{offerId}", {
-          params: { path: { offerId: item.offer.id } },
           body: {
-            availability: offer.availability,
-            availableHours: offer.availableHours || null,
-            deliveryLeadTimeMinutes: offer.deliveryLeadTimeMinutes
-              ? Number(offer.deliveryLeadTimeMinutes)
-              : null,
-            ...(dirtyFields.offer?.inventoryLevel && {
-              inventoryLevel: {
-                ...(dirtyFields.offer.inventoryLevel.value && {
-                  value: offer.inventoryLevel?.value
-                    ? Number(offer.inventoryLevel.value)
-                    : null,
-                }),
-                ...(dirtyFields.offer.inventoryLevel.unitText && {
-                  unitText: offer.inventoryLevel?.unitText || null,
-                }),
-              },
-            }),
-            dailyLimit: offer.dailyLimit ? Number(offer.dailyLimit) : null,
-            eligibleQuantity: offer.eligibleQuantity?.maxValue
-              ? { maxValue: Number(offer.eligibleQuantity.maxValue) }
-              : null,
-            ...(canEditPrice && {
-              price: offer.price,
-              priceSpecification: offer.priceSpecification?.price
-                ? {
-                    price: offer.priceSpecification.price,
-                    ...(offer.priceSpecification.validFrom && {
-                      validFrom: offer.priceSpecification.validFrom,
-                    }),
-                    ...(offer.priceSpecification.validThrough && {
-                      validThrough: offer.priceSpecification.validThrough,
-                    }),
-                  }
-                : null,
-            }),
+            ...(isListingDirty && { availableModes, kitchenStationId }),
+            ...(isPricingDirty && { offer: pricing }),
           },
         });
 
+      if (canWrite && isOfferDirty && item?.offer)
+        await apiClient.PATCH("/api/offers/{offerId}", {
+          params: { path: { offerId: item.offer.id } },
+          body: supply,
+        });
+
       enqueueSnackbar(
-        tMenus("items.actions.updateItem.success", {
-          name: localize(item.name, locale),
-        }),
+        tMenus(
+          isCreating
+            ? "listings.actions.createListing.success"
+            : "items.actions.updateItem.success",
+          { name },
+        ),
         { variant: "success" },
       );
 
@@ -262,7 +300,7 @@ const UpdateListingDialog = ({
 
   return (
     <FormBox id="update-listing-form" onSubmit={onSubmit}>
-      <DialogContentText>{localize(item.name, locale)}</DialogContentText>
+      <DialogContentText>{name}</DialogContentText>
       <KitchenStationField
         disabled={!canWrite}
         onChange={(value) =>
@@ -292,7 +330,7 @@ const UpdateListingDialog = ({
         required
         value={availableModes}
       />
-      {item.offer && (
+      {showOffer && (
         <>
           <Divider flexItem>
             <Chip label={tMenus("items.offers.label")} size="small" />
@@ -306,21 +344,25 @@ const UpdateListingDialog = ({
             fullWidth
             helperText={
               errors.offer?.price?.message ||
-              (canWrite && !canEditPrice
-                ? tMenus("listings.priceSetByBrand")
-                : undefined)
+              (canEditPrice
+                ? tMenus("listings.priceHelperText", {
+                    hasSuggestedPrice: String(suggestedPrice != null),
+                    price: format.number(Number(suggestedPrice ?? 0)),
+                  })
+                : canWrite
+                  ? tMenus("listings.priceSetByBrand")
+                  : undefined)
             }
             isAllowed={({ floatValue }) =>
               floatValue === undefined || floatValue <= 99999999.99
             }
-            label={tMenus("items.offers.price.label")}
+            label={`${tMenus("items.offers.price.label")} ${tCommon("optional")}`}
             name="offer.price"
             onBlur={register("offer.price").onBlur}
             onValueChange={({ value }) =>
               setValue("offer.price", value, { shouldDirty: true })
             }
             placeholder={tMenus("items.offers.price.placeholder")}
-            required
             thousandSeparator=","
             value={price}
             valueIsNumericString
@@ -332,7 +374,7 @@ const UpdateListingDialog = ({
             fullWidth
             helperText={
               errors.offer?.availability?.message ||
-              (item.offer?.autoSoldOut && availability === "SoldOut"
+              (item?.offer?.autoSoldOut && availability === "SoldOut"
                 ? tMenus("availability.autoSoldOutHint")
                 : undefined)
             }

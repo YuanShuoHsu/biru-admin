@@ -53,4 +53,10 @@ const isDashboardRange = (value: string): value is DashboardRange =>
 export const resolveDashboardRange = (value?: string): DashboardRange =>
   value && isDashboardRange(value) ? value : DEFAULT_DASHBOARD_RANGE;
 
+export interface DashboardLinkPeriod {
+  organization: string;
+  since: string;
+  until: string;
+}
+
 export const MAINTENANCE_DUE_WITHIN_DAYS = 7;

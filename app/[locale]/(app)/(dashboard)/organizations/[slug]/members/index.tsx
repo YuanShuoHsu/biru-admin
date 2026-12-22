@@ -12,7 +12,7 @@ import UpdateMemberRoleDialog from "./UpdateMemberRoleDialog";
 import DataGrid from "@/components/DataGrid";
 
 import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
-import { countKeys, ROLE_RANK } from "@/constants/organizations";
+import { countKeys, ROLE_RANK, roles } from "@/constants/organizations";
 
 import {
   useDefaultOrganizationSlug,
@@ -479,7 +479,7 @@ const OrganizationsSlugMembers = ({
               );
 
               const { data } = await authClient.organization.list();
-              if (!data?.length) {
+              if (!isPlatformAdmin && data?.length === 0) {
                 enqueueSnackbar(
                   tOrganizations("actions.leaveOrganization.noAccess"),
                   { variant: "error" },
@@ -514,6 +514,7 @@ const OrganizationsSlugMembers = ({
     });
   }, [
     activeOrganization.name,
+    isPlatformAdmin,
     mutateDefaultOrganizationSlug,
     mutateOrganizations,
     organizationId,
@@ -725,6 +726,11 @@ const OrganizationsSlugMembers = ({
           );
         },
         sortComparator: (a, b) => ROLE_RANK[a] - ROLE_RANK[b],
+        type: "singleSelect",
+        valueOptions: roles.map((value) => ({
+          label: tMembers(`role.${value}`),
+          value,
+        })),
       },
       {
         field: "showcase",

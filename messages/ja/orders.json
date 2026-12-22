@@ -10,6 +10,14 @@
       "title": "インボイスを発行"
     },
     "label": "操作",
+    "printDetail": {
+      "blocked": {
+        "notConfigured": "インボイスプリンターが設定されていないため、明細を印刷できません",
+        "offline": "インボイスプリンターがオフラインのため、明細を印刷できません"
+      },
+      "success": "注文 {orderNumber} の明細をインボイスプリンターに送信しました",
+      "title": "明細を印刷"
+    },
     "printInvoice": {
       "blocked": {
         "queued": "インボイスはプリンター待ちです",

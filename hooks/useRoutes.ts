@@ -103,6 +103,7 @@ import {
   ShoppingCart,
   SmartToy,
   SoupKitchen,
+  SportsEsports,
   Stars,
   Storefront,
   Stroller,
@@ -1193,6 +1194,11 @@ const routes: Route[] = [
     label: "auth.label",
     segment: "auth",
     to: null,
+  },
+  {
+    icon: SportsEsports,
+    label: "auth.game.label",
+    segment: "game",
   },
   {
     children: [
