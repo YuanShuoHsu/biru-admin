@@ -15770,6 +15770,8 @@ export interface components {
     };
     RedeemPointsDto: {
       couponId: string;
+      /** @description 顧客確認時看到的點數；與目前的 pointsCost 不同就拒絕兌換 */
+      pointsCost?: number;
     };
     /** @enum {string} */
     PointTransactionFilterField:
