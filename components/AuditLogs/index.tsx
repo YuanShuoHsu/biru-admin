@@ -416,8 +416,8 @@ const COUPON_FIELD_LABEL_KEYS = {
 const FIELD_RANK = new Map(
   [
     ...Object.keys(ATTENDANCE_FIELD_LABEL_KEYS),
-    ...Object.keys(FIELD_LABEL_KEYS),
     ...Object.keys(COUPON_FIELD_LABEL_KEYS),
+    ...Object.keys(FIELD_LABEL_KEYS),
   ].map((field, index) => [field, index]),
 );
 
@@ -451,6 +451,8 @@ const TIMESTAMP_FIELDS = new Set([
   "calledAt",
   "closedAt",
   "confirmedAt",
+  "coupon.validFrom",
+  "coupon.validThrough",
   "endedAt",
   "endsAt",
   "expiresAt",
@@ -464,8 +466,6 @@ const TIMESTAMP_FIELDS = new Set([
   "rotatedAt",
   "startsAt",
   "usedAt",
-  "validFrom",
-  "validThrough",
   "voidedAt",
 ]);
 
@@ -722,7 +722,10 @@ const AuditLogs = ({
         if (DATE_FIELDS.has(`${row.resource}.${field}`))
           return format.dateTime(new Date(value), "date");
 
-        if (TIMESTAMP_FIELDS.has(field))
+        if (
+          TIMESTAMP_FIELDS.has(field) ||
+          TIMESTAMP_FIELDS.has(`${row.resource}.${field}`)
+        )
           return format.dateTime(new Date(value), "short");
 
         if (DATE_FIELDS.has(field))
