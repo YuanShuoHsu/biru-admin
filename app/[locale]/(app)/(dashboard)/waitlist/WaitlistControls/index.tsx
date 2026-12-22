@@ -107,7 +107,12 @@ const WaitlistControls = () => {
 
   return (
     <HeaderStack direction="row">
-      <Button onClick={handleAddDialog} startIcon={<Add />} variant="contained">
+      <Button
+        disabled={!!organization?.closedAt}
+        onClick={handleAddDialog}
+        startIcon={<Add />}
+        variant="contained"
+      >
         {tWaitlist("add.label")}
       </Button>
     </HeaderStack>

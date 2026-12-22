@@ -47,6 +47,7 @@ const ToolbarStack = styled(Stack)(({ theme }) => ({
 }));
 
 interface OrganizationsSlugTabletsProps {
+  closed: boolean;
   code?: string;
   organizationName: string;
   organizationSlug: string;
@@ -54,6 +55,7 @@ interface OrganizationsSlugTabletsProps {
 }
 
 const OrganizationsSlugTablets = ({
+  closed,
   code,
   organizationName,
   organizationSlug,
@@ -146,13 +148,17 @@ const OrganizationsSlugTablets = ({
         renderCell: ({ row }: GridRenderCellParams<Tablet>) => (
           <ActionsStack direction="row">
             <Tooltip title={tTablets("actions.revoke.title")}>
-              <IconButton
-                color="error"
-                onClick={() => handleRevoke(row)}
-                size="small"
-              >
-                <LinkOff fontSize="small" />
-              </IconButton>
+              <span>
+                <IconButton
+                  aria-label={tTablets("actions.revoke.title")}
+                  color="error"
+                  disabled={closed}
+                  onClick={() => handleRevoke(row)}
+                  size="small"
+                >
+                  <LinkOff fontSize="small" />
+                </IconButton>
+              </span>
             </Tooltip>
           </ActionsStack>
         ),
@@ -201,13 +207,14 @@ const OrganizationsSlugTablets = ({
           format.dateTime(new Date(value), "short"),
       },
     ],
-    [format, handleRevoke, tTablets],
+    [closed, format, handleRevoke, tTablets],
   );
 
   return (
     <>
       <ToolbarStack direction="row">
         <Button
+          disabled={closed}
           onClick={() => handleCreate()}
           size="small"
           startIcon={<TabletMac />}
@@ -221,6 +228,7 @@ const OrganizationsSlugTablets = ({
           action={
             <Button
               color="inherit"
+              disabled={closed}
               onClick={() => handleCreate(code)}
               size="small"
             >

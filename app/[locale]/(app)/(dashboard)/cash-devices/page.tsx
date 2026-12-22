@@ -180,9 +180,18 @@ const CashDevicesPage = async ({
   return (
     <Suspense fallback={<CashDevices loading />}>
       <CashDevicesContent
-        canCreate={hasRolePermission(memberRole, { cashDevice: ["create"] })}
-        canDelete={hasRolePermission(memberRole, { cashDevice: ["delete"] })}
-        canUpdate={hasRolePermission(memberRole, { cashDevice: ["update"] })}
+        canCreate={
+          !organization.closedAt &&
+          hasRolePermission(memberRole, { cashDevice: ["create"] })
+        }
+        canDelete={
+          !organization.closedAt &&
+          hasRolePermission(memberRole, { cashDevice: ["delete"] })
+        }
+        canUpdate={
+          !organization.closedAt &&
+          hasRolePermission(memberRole, { cashDevice: ["update"] })
+        }
         cashDevices={cashDevices}
         filterField={filterField}
         filterOperator={filterOperator}

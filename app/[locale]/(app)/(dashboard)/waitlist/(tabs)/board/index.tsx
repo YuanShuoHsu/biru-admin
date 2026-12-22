@@ -137,9 +137,11 @@ interface AdminWaitlistProps {
 }
 
 const AdminWaitlist = ({
-  organization: { slug: organizationSlug },
+  organization: { closedAt, slug: organizationSlug },
   waitlist: initialWaitlist,
 }: AdminWaitlistProps) => {
+  const closed = !!closedAt;
+
   const { setDialog } = useDialogStore((state) => state);
 
   const [pendingAction, setPendingAction] = useState<string | null>(null);
@@ -318,6 +320,7 @@ const AdminWaitlist = ({
     const statusLabel = tWaitlist(`status.${status}`);
 
     return {
+      disabled: () => closed,
       onTransfer: (ids) =>
         confirmBatchTransition(
           ids,
@@ -484,7 +487,7 @@ const AdminWaitlist = ({
         {editable && (
           <Button
             color="inherit"
-            disabled={!!pendingAction}
+            disabled={closed || !!pendingAction}
             onClick={() => handleEditDialog(ticket)}
             size="small"
             variant="outlined"
@@ -499,7 +502,8 @@ const AdminWaitlist = ({
             <Button
               color={color === "default" ? "inherit" : color}
               disabled={
-                !!pendingAction && pendingAction !== `${ticket.id}:${status}`
+                closed ||
+                (!!pendingAction && pendingAction !== `${ticket.id}:${status}`)
               }
               key={status}
               loading={pendingAction === `${ticket.id}:${status}`}

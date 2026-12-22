@@ -51,11 +51,13 @@ const ToolbarStack = styled(Stack)(({ theme }) => ({
 }));
 
 interface OrganizationsSlugSpecialHoursProps {
+  closed: boolean;
   organizationSlug: string;
   rows: SpecialHours[];
 }
 
 const OrganizationsSlugSpecialHours = ({
+  closed,
   organizationSlug,
   rows: initialRows,
 }: OrganizationsSlugSpecialHoursProps) => {
@@ -166,21 +168,29 @@ const OrganizationsSlugSpecialHours = ({
         renderCell: ({ row }: GridRenderCellParams<SpecialHours>) => (
           <ActionsStack direction="row">
             <Tooltip title={tSpecialHours("actions.update.title")}>
-              <IconButton
-                onClick={() => handleSpecialHoursDialog(row)}
-                size="small"
-              >
-                <Edit fontSize="small" />
-              </IconButton>
+              <span>
+                <IconButton
+                  aria-label={tSpecialHours("actions.update.title")}
+                  disabled={closed}
+                  onClick={() => handleSpecialHoursDialog(row)}
+                  size="small"
+                >
+                  <Edit fontSize="small" />
+                </IconButton>
+              </span>
             </Tooltip>
             <Tooltip title={tSpecialHours("actions.remove.title")}>
-              <IconButton
-                color="error"
-                onClick={() => handleRemove(row)}
-                size="small"
-              >
-                <Delete fontSize="small" />
-              </IconButton>
+              <span>
+                <IconButton
+                  aria-label={tSpecialHours("actions.remove.title")}
+                  color="error"
+                  disabled={closed}
+                  onClick={() => handleRemove(row)}
+                  size="small"
+                >
+                  <Delete fontSize="small" />
+                </IconButton>
+              </span>
             </Tooltip>
           </ActionsStack>
         ),
@@ -214,6 +224,7 @@ const OrganizationsSlugSpecialHours = ({
       },
     ],
     [
+      closed,
       formatPeriod,
       handleRemove,
       handleSpecialHoursDialog,
@@ -226,6 +237,7 @@ const OrganizationsSlugSpecialHours = ({
     <>
       <ToolbarStack direction="row">
         <Button
+          disabled={closed}
           onClick={() => handleSpecialHoursDialog()}
           size="small"
           startIcon={<EventBusy />}
