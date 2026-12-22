@@ -11,10 +11,12 @@
   "checkedAt": "마지막 확인 시간",
   "staleAlert": "급여 계산 규칙이 이번 달에 아직 정부 데이터와 대조되지 않아 이번 달 급여 초안이 차단됩니다. \"{ingest}\"을(를) 눌러 주세요.",
   "unconfirmedAlert": "{periods}의 시간당 최저임금이 아직 확인되지 않았습니다. 노동부 공고에 따라 입력하세요.",
+  "outdatedGradesAlert": "{periods}의 일부 보험 등급은 아직 이전 기간의 표를 사용하고 있습니다. 정부가 새 등급표를 공표하면 자동으로 업데이트됩니다.",
   "status": {
     "label": "상태",
     "confirmed": "확인됨",
     "unconfirmed": "최저임금 확인 대기",
+    "outdatedGrades": "등급 업데이트 대기",
     "stale": "기한 지남"
   },
   "confirm": {
@@ -38,6 +40,7 @@
     "label": "정부 데이터로 지금 업데이트",
     "result": "기록: {written}; 건너뜀: {skipped}; 거부: {rejected}; 공휴일: {holidays}",
     "none": "없음",
-    "unchecked": "공식 데이터를 모두 가져오지 못했거나 거부된 기간이 있어 최신 기간이 확인됨으로 표시되지 않았습니다."
+    "unchecked": "공식 데이터를 모두 가져오지 못했거나 거부된 기간이 있어 최신 기간이 확인됨으로 표시되지 않았습니다.",
+    "missingHolidays": "이번에는 {years}년 공휴일을 가져오지 못했습니다. 잠시 후 다시 업데이트해 주세요."
   }
 }

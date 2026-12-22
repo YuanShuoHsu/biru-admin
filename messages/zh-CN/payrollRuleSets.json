@@ -11,10 +11,12 @@
   "checkedAt": "最后检查时间",
   "staleAlert": "计薪规则本月尚未与政府数据核对，本月的计薪草稿会被拦下，请点击「{ingest}」。",
   "unconfirmedAlert": "{periods} 的每小时最低工资尚未确认，请依劳动部公告填入。",
+  "outdatedGradesAlert": "{periods} 的部分投保级距仍沿用前一期，政府公布新版后会自动更新。",
   "status": {
     "label": "状态",
     "confirmed": "已确认",
     "unconfirmed": "待确认最低工资",
+    "outdatedGrades": "级距待更新",
     "stale": "已过期"
   },
   "confirm": {
@@ -38,6 +40,7 @@
     "label": "立即从政府数据更新",
     "result": "写入：{written}；略过：{skipped}；拒绝：{rejected}；国定假日：{holidays}",
     "none": "无",
-    "unchecked": "未能完整获取官方数据或有版本被拒绝，最新版本未标记为已检查。"
+    "unchecked": "未能完整获取官方数据或有版本被拒绝，最新版本未标记为已检查。",
+    "missingHolidays": "这次没有获取到 {years} 年的国定假日，请稍后再更新一次。"
   }
 }
