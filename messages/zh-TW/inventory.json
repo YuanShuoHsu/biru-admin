@@ -492,6 +492,7 @@
         "helperText": "未填寫時為送出當下"
       },
       "suggestions": "帶入 {count} 項低庫存的食材",
+      "undeliveredOrders": "這家供應商有已下單、還沒全部到貨的採購單。如果收的是單上的貨，請改從採購單按「點收進貨」，否則採購單不會結案，單上的食材之後也不會自動列入採購單草稿：",
       "unit": {
         "label": "單位",
         "packages": "包（每包 {quantity}）"

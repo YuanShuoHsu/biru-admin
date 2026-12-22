@@ -492,6 +492,7 @@
         "helperText": "未填写时为提交当下"
       },
       "suggestions": "带入 {count} 项低库存的食材",
+      "undeliveredOrders": "这家供应商有已下单、还没全部到货的采购单。如果收的是单上的货，请改从采购单按「点收进货」，否则采购单不会结案，单上的食材之后也不会自动列入采购单草稿：",
       "unit": {
         "label": "单位",
         "packages": "包（每包 {quantity}）"
