@@ -14915,6 +14915,8 @@ export interface components {
       expectedPoints: number | null;
       /** @description 線上付款的串接方式：aio 整頁導向綠界付款頁，embedded 在完成頁顯示綠界的付款欄位；現金為 null */
       paymentIntegration: components["schemas"]["EcpayIntegration"] | null;
+      /** @description 已確認退出的退款總額；不含結果未明的退款與 returnedPayments */
+      refundedAmount: string;
       /** @description 收到但無法計入這張訂單、正在退回或已退回的付款 */
       returnedPayments: components["schemas"]["ReturnedPaymentDto"][];
       /** @description 查詢此訂單、訂閱狀態與付款時帶上；訪客訂單沒有登入身分，只能靠它證明是下單者 */
@@ -15284,6 +15286,8 @@ export interface components {
       expectedPoints: number | null;
       /** @description 線上付款的串接方式：aio 整頁導向綠界付款頁，embedded 在完成頁顯示綠界的付款欄位；現金為 null */
       paymentIntegration: components["schemas"]["EcpayIntegration"] | null;
+      /** @description 已確認退出的退款總額；不含結果未明的退款與 returnedPayments */
+      refundedAmount: string;
       /** @description 收到但無法計入這張訂單、正在退回或已退回的付款 */
       returnedPayments: components["schemas"]["ReturnedPaymentDto"][];
     };
@@ -15437,6 +15441,8 @@ export interface components {
       expectedPoints: number | null;
       /** @description 線上付款的串接方式：aio 整頁導向綠界付款頁，embedded 在完成頁顯示綠界的付款欄位；現金為 null */
       paymentIntegration: components["schemas"]["EcpayIntegration"] | null;
+      /** @description 已確認退出的退款總額；不含結果未明的退款與 returnedPayments */
+      refundedAmount: string;
       /** @description 收到但無法計入這張訂單、正在退回或已退回的付款 */
       returnedPayments: components["schemas"]["ReturnedPaymentDto"][];
       seller: components["schemas"]["OrderSellerDto"];
