@@ -99,7 +99,7 @@
         "label": "個人簡介",
         "placeholder": "請輸入您的個人簡介"
       },
-      "emailChangeHint": "儲存後會寄驗證信到新的電子郵件，驗證前無法用密碼登入。",
+      "emailChangeHint": "儲存後，新的電子郵件需要重新驗證。會員下次用密碼登入時會收到驗證信，驗證前無法用密碼登入。",
       "firstName": {
         "label": "名字",
         "placeholder": "請輸入您的名字"
