@@ -143,13 +143,16 @@ const TermsDialog = ({
       (item) => item.employeeId === employeeId,
     );
 
-    return (
-      (effectiveFrom &&
-        employeeTerms.find(
-          (item) => !dayjs(item.effectiveFrom).isAfter(effectiveFrom),
-        )) ||
-      employeeTerms[0]
-    )?.terms;
+    const inEffect =
+      effectiveFrom &&
+      employeeTerms.find(
+        (item) => !dayjs(item.effectiveFrom).isAfter(effectiveFrom),
+      );
+    const earliest = employeeTerms.find(
+      (item) => item.effectiveFrom === employeeTerms.at(-1)?.effectiveFrom,
+    );
+
+    return (inEffect || earliest)?.terms;
   };
 
   const employeeValues = (
@@ -224,16 +227,17 @@ const TermsDialog = ({
   )?.insurance;
 
   const handleEffectiveFromChange = (effectiveFrom: string) => {
-    const current = getValues();
-    const nextValues = employeeValues(current.employeeId, effectiveFrom);
-    const isEdited = (
-      Object.keys(nextValues) as (keyof typeof nextValues)[]
-    ).some((name) => current[name] !== defaultValues?.[name]);
+    if (!effectiveFrom)
+      return setValue("effectiveFrom", "", { shouldValidate: isSubmitted });
 
-    if (effectiveFrom && !isEdited)
-      reset({ ...current, ...nextValues, effectiveFrom });
-    else
-      setValue("effectiveFrom", effectiveFrom, { shouldValidate: isSubmitted });
+    const current = getValues();
+    const loaded = employeeValues(current.employeeId, effectiveFrom);
+    const editedNames = (Object.keys(loaded) as (keyof typeof loaded)[]).filter(
+      (name) => current[name] !== defaultValues?.[name],
+    );
+
+    reset({ ...current, ...loaded, effectiveFrom });
+    editedNames.forEach((name) => setValue(name, current[name]));
   };
 
   const onSubmitHandler = async (form: TermsForm) => {
