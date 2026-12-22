@@ -99,7 +99,7 @@
       "description": "由这家门店的食谱与食材推算，开店前逐项核对；换食材或改食谱后会随之更新",
       "dietMismatch": "饮食限制标为「{diet}」，但食谱推算不符",
       "geneticallyModified": "含转基因",
-      "incomplete": "有食材标示未填",
+      "incomplete": "有食材标示未核对",
       "label": "菜单标示",
       "origins": {
         "beef": "牛肉产地",

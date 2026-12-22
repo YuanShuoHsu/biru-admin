@@ -47,6 +47,7 @@ export const useIngredientFormSchema = (
     geneticallyModified: z.boolean(),
     inventoryLevel: z.string().trim().optional(),
     inventoryLevelUnitText: z.string().trim().optional(),
+    labelsConfirmed: z.boolean(),
     lowStockThreshold: z.string().trim().optional(),
     note: z.string().trim().optional(),
     openedShelfLifeDays: shelfLifeDaysSchema,

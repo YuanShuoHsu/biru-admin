@@ -13541,7 +13541,9 @@ export interface components {
       containsEgg: boolean;
       containsMilk: boolean;
       containsFivePungent: boolean;
-      /** @description 標示欄位都還是預設值，分不出沒填或都不含；自製半成品由來源食譜推算，恆為 false */
+      /** @description 已核對完標示欄位；自製半成品恆為 false */
+      labelsConfirmed: boolean;
+      /** @description 還沒確認標示；自製半成品由來源食譜推算，恆為 false */
       labelsMissing: boolean;
       /** @description 每基準單位價格 */
       unitPrice?: number | null;
@@ -13654,6 +13656,11 @@ export interface components {
        * @default false
        */
       containsFivePungent: boolean;
+      /**
+       * @description 已依包裝或供應商標示核對完標示欄位；都不含的原料（例如水、鹽）也要確認，用到它的品項才會標示素食類別。帶 recipeId 時不能設定
+       * @default false
+       */
+      labelsConfirmed: boolean;
     };
     CreateIngredientBatchDto: {
       /**
@@ -14210,6 +14217,11 @@ export interface components {
        * @default false
        */
       containsFivePungent: boolean;
+      /**
+       * @description 已依包裝或供應商標示核對完標示欄位；都不含的原料（例如水、鹽）也要確認，用到它的品項才會標示素食類別。帶 recipeId 時不能設定
+       * @default false
+       */
+      labelsConfirmed: boolean;
     };
     IngredientPriceHistoryResponseDto: {
       id: string;
@@ -28016,7 +28028,7 @@ export interface operations {
         sortBy?: components["schemas"]["IngredientSortField"];
         /** @description 只列出庫存小於等於低庫存門檻的食材 */
         lowStock?: "true";
-        /** @description 只列出還沒填標示的食材 */
+        /** @description 只列出還沒確認標示的食材 */
         labelsMissing?: "true";
         limit?: number;
         offset?: number;
