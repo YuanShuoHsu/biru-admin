@@ -209,9 +209,9 @@
   },
   "promote": {
     "confirm": {
-      "item": "Promote <bold>{name}</bold> to a brand item? Every store will be able to list it, and it can't be changed back to store exclusive.",
-      "modifierGroup": "Promote <bold>{name}</bold> and its modifiers to a brand modifier group? Items in every store will be able to use it, and it can't be changed back to store exclusive.",
-      "section": "Promote <bold>{name}</bold> to a brand section? The items in it are not promoted with it, and it can't be changed back to store exclusive."
+      "item": "Promote <bold>{name}</bold> to a brand item? Every store will be able to list it, only platform admins can edit it, and it can't be changed back to store exclusive.",
+      "modifierGroup": "Promote <bold>{name}</bold> and its modifiers to a brand modifier group? Items in every store will be able to use it, only platform admins can edit it, and it can't be changed back to store exclusive.",
+      "section": "Promote <bold>{name}</bold> to a brand section? The items in it are not promoted with it. It moves to the top of the brand sections, only platform admins can edit it, and it can't be changed back to store exclusive."
     },
     "success": "{name} promoted to the brand",
     "title": "Promote to brand"
