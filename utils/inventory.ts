@@ -18,8 +18,9 @@ import type {
   InventoryTransactionSortField,
   MenuItemRecipeDetail,
   PurchaseOrder,
+  PurchaseOrderFilterField,
   PurchaseOrderListResponse,
-  PurchaseOrderStatus,
+  PurchaseOrderSortField,
   Recipe,
   RecipeFilterField,
   RecipeIngredientFilterField,
@@ -134,30 +135,14 @@ export const getInventoryReceipt = cache(
     ),
 );
 
-export const getPurchaseOrdersPath = (
-  organizationSlug: string,
-  {
-    status,
-    ...query
-  }: Pick<GridQuery<never, never>, "page" | "pageSize"> & {
-    status?: PurchaseOrderStatus;
-  },
-) => {
-  const params = getGridSearchParams(query);
-
-  if (status) params.set("status", status);
-
-  return `/api/organizations/${organizationSlug}/inventory/purchase-orders?${params}`;
-};
-
 export const getPurchaseOrders = cache(
   async (
     organizationSlug: string,
-    query: Parameters<typeof getPurchaseOrdersPath>[1] = {},
+    query: GridQuery<PurchaseOrderFilterField, PurchaseOrderSortField> = {},
     init?: RequestInit,
   ) => {
     const result = await fetcher<PurchaseOrderListResponse>(
-      getPurchaseOrdersPath(organizationSlug, query),
+      `/api/organizations/${organizationSlug}/inventory/purchase-orders?${getGridSearchParams(query).toString()}`,
       init,
     );
 
