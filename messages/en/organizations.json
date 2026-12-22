@@ -456,7 +456,7 @@
       "createdAt": "Created at",
       "expiresAt": "Expires at",
       "note": "Reason",
-      "orderNumber": "Order number",
+      "confirmationNumber": "Order number",
       "points": "Cat Treats",
       "remainingPoints": "Remaining Cat Treats",
       "type": "Type",

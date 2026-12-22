@@ -48,7 +48,7 @@
     "carrierType": "キャリア種別",
     "channel": "返金方法",
     "closedAt": "営業終了日時",
-    "confirmationNumber": "受取番号",
+    "confirmationNumber": "注文番号",
     "confirmedAt": "お客様の確認日時",
     "coupon": "クーポン",
     "currency": "通貨",

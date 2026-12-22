@@ -13630,6 +13630,9 @@ export interface components {
       wasteServings?: number | null;
       receiptId?: string | null;
       orderId?: string | null;
+      /** @description 訂單編號 */
+      confirmationNumber?: string | null;
+      /** @description 取餐號碼，每天從 1 重編 */
       orderNumber?: string | null;
       note?: string | null;
       /** @description 新增食材時填的期初庫存；庫存報表把它算進期初，不算調整 */
@@ -13667,6 +13670,9 @@ export interface components {
       wasteServings?: number | null;
       receiptId?: string | null;
       orderId?: string | null;
+      /** @description 訂單編號 */
+      confirmationNumber?: string | null;
+      /** @description 取餐號碼，每天從 1 重編 */
       orderNumber?: string | null;
       note?: string | null;
       /** @description 新增食材時填的期初庫存；庫存報表把它算進期初，不算調整 */
@@ -13748,6 +13754,9 @@ export interface components {
       wasteServings?: number | null;
       receiptId?: string | null;
       orderId?: string | null;
+      /** @description 訂單編號 */
+      confirmationNumber?: string | null;
+      /** @description 取餐號碼，每天從 1 重編 */
       orderNumber?: string | null;
       note?: string | null;
       /** @description 新增食材時填的期初庫存；庫存報表把它算進期初，不算調整 */
@@ -15566,7 +15575,7 @@ export interface components {
     };
     PointTransactionDto: {
       id: string;
-      /** @description earn 來源訂單的取餐編號 */
+      /** @description earn 來源訂單的訂單編號 */
       confirmationNumber?: string | null;
       /** @description redeem 兌換的優惠券代碼 */
       couponCode?: string | null;
@@ -15574,7 +15583,7 @@ export interface components {
       createdAt: string;
       /** Format: date-time */
       expiresAt?: string | null;
-      /** @description earn 來源訂單編號 */
+      /** @description earn 來源訂單的取餐號碼，每天從 1 重編 */
       orderNumber?: string | null;
       /** @description 交易發生店家；redeem 屬品牌層為 null */
       organizationName?: string | null;
@@ -15600,6 +15609,7 @@ export interface components {
     PointTransactionFilterField:
       | "userEmail"
       | "userName"
+      | "confirmationNumber"
       | "orderNumber"
       | "note"
       | "adjustedByEmail"
@@ -15612,6 +15622,7 @@ export interface components {
     PointTransactionSortField:
       | "userEmail"
       | "userName"
+      | "confirmationNumber"
       | "orderNumber"
       | "note"
       | "adjustedByEmail"
@@ -15627,6 +15638,9 @@ export interface components {
       /** Format: date-time */
       expiresAt?: string | null;
       orderId?: string | null;
+      /** @description 訂單編號 */
+      confirmationNumber?: string | null;
+      /** @description 取餐號碼，每天從 1 重編 */
       orderNumber?: string | null;
       /** @description adjust 的調整原因 */
       note?: string | null;
@@ -19271,6 +19285,9 @@ export interface components {
     InvoiceAnomalyKind: "notIssued" | "refundInvoiceFailed";
     InvoiceAnomalyDto: {
       orderId: string;
+      /** @description 訂單編號 */
+      confirmationNumber: string | null;
+      /** @description 取餐號碼，每天從 1 重編 */
       orderNumber: string;
       total: number;
       /**
@@ -41156,6 +41173,7 @@ export const pointTransactionFilterFieldValues: ReadonlyArray<
 > = [
   "userEmail",
   "userName",
+  "confirmationNumber",
   "orderNumber",
   "note",
   "adjustedByEmail",
@@ -41170,6 +41188,7 @@ export const pointTransactionSortFieldValues: ReadonlyArray<
 > = [
   "userEmail",
   "userName",
+  "confirmationNumber",
   "orderNumber",
   "note",
   "adjustedByEmail",

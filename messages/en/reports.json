@@ -107,7 +107,7 @@
       "error": "Error",
       "invoiceStatus": "Invoice status",
       "kind": "Issue",
-      "orderNumber": "Order number",
+      "confirmationNumber": "Order number",
       "total": "Total"
     },
     "count": "{count, plural, one {# document} other {# documents}}",

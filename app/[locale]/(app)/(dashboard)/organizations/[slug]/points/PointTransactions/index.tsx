@@ -246,9 +246,9 @@ const PointTransactions = ({
         valueFormatter: (value: number) => format.number(value),
       },
       {
-        field: "orderNumber",
+        field: "confirmationNumber",
         filterOperators: stringFilterOperators,
-        headerName: tOrganizations("points.transactions.orderNumber"),
+        headerName: tOrganizations("points.transactions.confirmationNumber"),
         renderCell: renderEmptyableCell,
       },
       {

@@ -729,7 +729,7 @@
       "label": "備考",
       "placeholder": "備考を入力してください"
     },
-    "orderNumber": {
+    "confirmationNumber": {
       "label": "注文番号"
     },
     "quantity": {

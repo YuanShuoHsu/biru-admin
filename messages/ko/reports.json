@@ -107,7 +107,7 @@
       "error": "오류",
       "invoiceStatus": "영수증 상태",
       "kind": "문제",
-      "orderNumber": "주문 번호",
+      "confirmationNumber": "주문 번호",
       "total": "합계"
     },
     "count": "{count, plural, other {#건}}",

@@ -107,7 +107,7 @@
       "error": "エラー",
       "invoiceStatus": "インボイス状態",
       "kind": "問題",
-      "orderNumber": "注文番号",
+      "confirmationNumber": "注文番号",
       "total": "合計"
     },
     "count": "{count, plural, other {# 件}}",

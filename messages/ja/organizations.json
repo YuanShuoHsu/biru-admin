@@ -456,7 +456,7 @@
       "createdAt": "作成日時",
       "expiresAt": "有効期限",
       "note": "調整理由",
-      "orderNumber": "注文番号",
+      "confirmationNumber": "注文番号",
       "points": "ねこ缶",
       "remainingPoints": "残りのねこ缶",
       "type": "種類",

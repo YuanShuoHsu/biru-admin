@@ -107,7 +107,7 @@
       "error": "错误",
       "invoiceStatus": "发票状态",
       "kind": "问题",
-      "orderNumber": "订单编号",
+      "confirmationNumber": "订单编号",
       "total": "总计"
     },
     "count": "{count, plural, other {# 张}}",
