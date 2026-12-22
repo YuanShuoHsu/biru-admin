@@ -39,6 +39,9 @@ const LowStockAlerts = () => {
 
     const ingredientsUrl = `/api/organizations/${organization.slug}/ingredients`;
 
+    const refreshIngredients = () =>
+      mutate((key) => (Array.isArray(key) ? key[0] : key) === ingredientsUrl);
+
     const stopJoining = joinMenuRoom(
       "joinInventory",
       { organizationId: organization.id },
@@ -47,8 +50,9 @@ const LowStockAlerts = () => {
           if (!retrying)
             enqueueSnackbar(getErrorMessage(error), { variant: "error" });
 
-          mutate((key) => Array.isArray(key) && key[0] === ingredientsUrl);
+          refreshIngredients();
         },
+        onJoined: refreshIngredients,
       },
     );
 
