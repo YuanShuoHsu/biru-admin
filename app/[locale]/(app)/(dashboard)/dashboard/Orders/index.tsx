@@ -84,6 +84,12 @@ const Orders = ({ loading = false, orderStats, range }: OrdersProps) => {
   const refundReasonTotal = sumOf(refundReasons.map(({ count }) => count));
 
   const refundedItems = orderStats?.refundedItems ?? [];
+  const refundedItemNames = new Map(
+    refundedItems.map(({ menuItemId, menuItemName }) => [
+      menuItemId,
+      menuItemName,
+    ]),
+  );
 
   return (
     <>
@@ -335,8 +341,10 @@ const Orders = ({ loading = false, orderStats, range }: OrdersProps) => {
               xAxis={[countAxis]}
               yAxis={[
                 {
-                  data: refundedItems.map(({ menuItemName }) => menuItemName),
+                  data: refundedItems.map(({ menuItemId }) => menuItemId),
                   scaleType: "band",
+                  valueFormatter: (id: string) =>
+                    refundedItemNames.get(id) ?? id,
                   width: "auto",
                 },
               ]}

@@ -201,6 +201,7 @@ const MenusContent = async ({
     .sort((a, b) => b.sold - a.sold)
     .slice(0, 10)
     .map(({ menuItemId, menuItemName, sold }) => ({
+      id: menuItemId,
       name: nameByMenuItemId.get(menuItemId) ?? menuItemName,
       quantity: sold,
     }));
@@ -210,7 +211,11 @@ const MenusContent = async ({
   );
 
   const slowItems: MenuItemSales[] = menuItems
-    .map(({ id, name }) => ({ name, quantity: soldByMenuItemId.get(id) || 0 }))
+    .map(({ id, name }) => ({
+      id,
+      name,
+      quantity: soldByMenuItemId.get(id) || 0,
+    }))
     .sort((a, b) => a.quantity - b.quantity)
     .slice(0, 10);
 
