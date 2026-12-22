@@ -30,7 +30,7 @@ export const isClosingAction = ({
     ? reduceOnly
     : (positionSide === "LONG") === (side === "SELL");
 
-export interface FuturesOrderFormContext {
+interface FuturesOrderFormContext {
   lastPrice: number;
   market: QuantMarket;
   type: QuantFuturesOrderType;
