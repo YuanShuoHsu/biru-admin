@@ -1,12 +1,21 @@
 import { useTranslations } from "next-intl";
 import * as z from "zod";
 
+import { NOTICE_TERMINATION_REASONS } from "@/constants/attendance";
+
 import {
   attendanceLegalStatusValues,
   attendanceTerminationReasonValues,
 } from "@/types/api";
+import type { AttendanceLegalStatusObligation } from "@/types/attendance";
 
-export const useEmployeeFormSchema = () => {
+const unvalidatedPeriods = z.array(
+  z.object({ from: z.string(), to: z.string() }),
+);
+
+export const useEmployeeFormSchema = (
+  legalStatusObligations: AttendanceLegalStatusObligation[],
+) => {
   const tValidation = useTranslations("validation");
 
   const periods = (
@@ -43,8 +52,8 @@ export const useEmployeeFormSchema = () => {
         .min(1, { error: tValidation("birthDate.required") }),
       legalStatus: z.enum(attendanceLegalStatusValues),
       taiwanStaySince: z.string(),
-      studentVacations: periods("studentVacation"),
-      workPermits: periods("workPermit"),
+      studentVacations: unvalidatedPeriods,
+      workPermits: unvalidatedPeriods,
       pregnancyPeriods: periods("pregnancyPeriod"),
       nursingPeriods: periods("nursingPeriod"),
       childcareReductionPeriods: periods("childcareReductionPeriod"),
@@ -108,9 +117,48 @@ export const useEmployeeFormSchema = () => {
         path: ["terminationReason"],
       },
     )
+    .superRefine(({ legalStatus, studentVacations, workPermits }, context) => {
+      const workPermitRequired = legalStatusObligations.some(
+        (obligation) =>
+          obligation.legalStatus === legalStatus &&
+          obligation.workPermitRequired,
+      );
+      const visiblePeriods = [
+        ...(legalStatus === "foreignStudent"
+          ? [
+              {
+                name: "studentVacations",
+                result: periods("studentVacation").safeParse(studentVacations),
+              },
+            ]
+          : []),
+        ...(workPermitRequired
+          ? [
+              {
+                name: "workPermits",
+                result: periods("workPermit").safeParse(workPermits),
+              },
+            ]
+          : []),
+      ];
+
+      visiblePeriods.forEach(({ name, result }) =>
+        result.error?.issues.forEach(({ message, path }) =>
+          context.addIssue({
+            code: "custom",
+            message,
+            path: [name, ...path],
+          }),
+        ),
+      );
+    })
     .refine(
-      ({ hiredAt, terminatedAt, terminationNoticedAt }) =>
+      ({ hiredAt, terminatedAt, terminationNoticedAt, terminationReason }) =>
+        !terminatedAt ||
         !terminationNoticedAt ||
+        !NOTICE_TERMINATION_REASONS.some(
+          (reason) => reason === terminationReason,
+        ) ||
         (new Date(terminationNoticedAt) >= new Date(hiredAt) &&
           new Date(terminationNoticedAt) <= new Date(terminatedAt)),
       {

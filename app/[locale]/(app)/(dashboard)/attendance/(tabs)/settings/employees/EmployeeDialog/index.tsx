@@ -239,7 +239,7 @@ const EmployeeDialog = ({
   const tAttendance = useTranslations("attendance");
   const tCommon = useTranslations("common");
 
-  const employeeFormSchema = useEmployeeFormSchema();
+  const employeeFormSchema = useEmployeeFormSchema(legalStatusObligations);
 
   const {
     control,
