@@ -18,6 +18,10 @@ export type InvoicePrinterSetting =
 export type InvoicePrinterStatus =
   components["schemas"]["InvoicePrinterStatusDto"];
 export type MyOrganization = components["schemas"]["MyOrganizationListItemDto"];
+export type OperatingTypeResponse =
+  components["schemas"]["OperatingTypeResponseDto"];
+export type OrganizationOperatingType =
+  components["schemas"]["OrganizationOperatingType"];
 export type OrganizationResponse =
   components["schemas"]["OrganizationResponseDto"];
 export type OrganizationStats =
@@ -40,6 +44,8 @@ export type Tablet = components["schemas"]["TabletResponseDto"];
 export type TaxRegistration = components["schemas"]["TaxRegistrationDto"];
 export type UpdateEcpayMerchantDto =
   components["schemas"]["UpdateEcpayMerchantDto"];
+export type UpdateOperatingTypeDto =
+  components["schemas"]["UpdateOperatingTypeDto"];
 export type UpdateOrganizationMenuSettingsDto =
   components["schemas"]["UpdateOrganizationMenuSettingsDto"];
 export type UpdateOrganizationReviewSettingsDto =

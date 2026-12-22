@@ -9,7 +9,10 @@ import ErrorAlert from "@/components/ErrorAlert";
 
 import type { Locale } from "@/i18n/routing";
 
-import type { EcpayMerchants } from "@/types/organizations";
+import type {
+  EcpayMerchants,
+  OperatingTypeResponse,
+} from "@/types/organizations";
 
 import { fetcher, settle } from "@/utils/fetcher";
 import { getFullOrganization, getSession } from "@/utils/session";
@@ -46,17 +49,31 @@ const OrganizationsSlugEcpayMerchantsPage = async ({
   if (error) return <ErrorAlert />;
   if (!data) notFound();
 
-  const { data: merchants, error: merchantsError } = await settle(
-    fetcher<EcpayMerchants>(`/api/organizations/${data.id}/ecpay-merchants`, {
-      headers: { cookie: cookieStore.toString() },
-    }),
-  );
+  const headers = { cookie: cookieStore.toString() };
 
-  if (merchantsError || !merchants) return <ErrorAlert />;
+  const [
+    { data: merchants, error: merchantsError },
+    { data: operatingType, error: operatingTypeError },
+  ] = await Promise.all([
+    settle(
+      fetcher<EcpayMerchants>(`/api/organizations/${data.id}/ecpay-merchants`, {
+        headers,
+      }),
+    ),
+    settle(
+      fetcher<OperatingTypeResponse>(
+        `/api/organizations/${data.id}/operating-type`,
+        { headers },
+      ),
+    ),
+  ]);
+
+  if (merchantsError || operatingTypeError) return <ErrorAlert />;
 
   return (
     <OrganizationsSlugEcpayMerchants
       merchants={merchants}
+      operatingType={operatingType.operatingType}
       organizationId={data.id}
     />
   );
