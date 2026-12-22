@@ -12,7 +12,7 @@ import {
 } from "@/hooks/organizations";
 import { useSocketConnection } from "@/hooks/useSocketConnection";
 
-import { emitMenuWithAck, menuSocket } from "@/app/socket";
+import { joinMenuRoom, menuSocket } from "@/app/socket";
 
 import type { LocalizedText } from "@/types/locale";
 
@@ -37,11 +37,20 @@ const LowStockAlerts = () => {
   useEffect(() => {
     if (!isConnected || !organization || !canReadInventory) return;
 
-    emitMenuWithAck("joinInventory", { organizationId: organization.id }).catch(
-      (error) => enqueueSnackbar(getErrorMessage(error), { variant: "error" }),
-    );
-
     const ingredientsUrl = `/api/organizations/${organization.slug}/ingredients`;
+
+    const stopJoining = joinMenuRoom(
+      "joinInventory",
+      { organizationId: organization.id },
+      {
+        onError: (error, retrying) => {
+          if (!retrying)
+            enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+
+          mutate((key) => Array.isArray(key) && key[0] === ingredientsUrl);
+        },
+      },
+    );
 
     const handleLowStock = ({
       ingredients,
@@ -85,6 +94,7 @@ const LowStockAlerts = () => {
     menuSocket.on("lowStockReached", handleLowStock);
 
     return () => {
+      stopJoining();
       menuSocket.off("lowStockReached", handleLowStock);
       menuSocket.emit("leaveInventory", {
         organizationId: organization.id,

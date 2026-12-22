@@ -605,8 +605,10 @@ const StoreLayout = ({
       "joinOrdersBoard",
       { organizationId },
       {
-        onError: (error) => {
-          enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+        onError: (error, retrying) => {
+          if (!retrying)
+            enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+
           handleUpdate();
         },
         onJoined: handleUpdate,

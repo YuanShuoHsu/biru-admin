@@ -44,8 +44,10 @@ const OrdersTabsLayout = ({ children }: { children: React.ReactNode }) => {
       "joinOrdersBoard",
       { organizationId: organization.id },
       {
-        onError: (error) => {
-          enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+        onError: (error, retrying) => {
+          if (!retrying)
+            enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+
           handleUpdate();
         },
         onJoined: handleUpdate,

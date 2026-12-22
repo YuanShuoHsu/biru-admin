@@ -73,20 +73,25 @@ export const joinMenuRoom = <T>(
   {
     onError,
     onJoined,
-  }: { onError: (error: unknown) => void; onJoined: (response: T) => void },
+  }: {
+    onError: (error: unknown, retrying: boolean) => void;
+    onJoined?: (response: T) => void;
+  },
 ) => {
   let left = false;
+  let retrying = false;
   let retryTimer: ReturnType<typeof setTimeout>;
 
   const join = () =>
     emitMenuWithAck<T>(event, payload).then(
       (response) => {
-        if (!left) onJoined(response);
+        if (!left) onJoined?.(response);
       },
       (error) => {
         if (left) return;
 
-        onError(error);
+        onError(error, retrying);
+        retrying = true;
         retryTimer = setTimeout(join, JOIN_RETRY_MS);
       },
     );

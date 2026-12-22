@@ -69,9 +69,11 @@ const WaitlistControls = () => {
       "joinWaitlist",
       { organizationId: organization.id },
       {
-        onError: (error) => {
-          enqueueSnackbar(getErrorMessage(error), { variant: "error" });
-          void refreshWaitlist();
+        onError: (error, retrying) => {
+          if (!retrying)
+            enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+
+          refreshWaitlist();
         },
         onJoined: refreshWaitlist,
       },
