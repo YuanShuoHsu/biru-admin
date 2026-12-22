@@ -497,22 +497,20 @@ const IngredientDialog = ({
         {...recipeSearch}
         disabled={!editable}
         fullWidth
-        getOptionDisabled={({ recipeYieldQuantity }) =>
-          recipeYieldQuantity === null
+        getOptionDisabled={({ recipeYieldQuantity, recipeYieldUnitCode }) =>
+          recipeYieldQuantity === null ||
+          !recipeYieldUnitCode ||
+          !unitCodes.includes(BASE_UNIT_CODES[recipeYieldUnitCode])
         }
         getOptionLabel={({ name }) => localize(name, locale)}
         isOptionEqualToValue={(option, value) => option.id === value.id}
         onChange={(_, value) => {
           setRecipe(value);
           setValue("recipeId", value?.id ?? "");
-          if (value?.recipeYieldUnitCode) {
-            const yieldUnitCode = BASE_UNIT_CODES[value.recipeYieldUnitCode];
-            setValue(
-              "unitCode",
-              unitCodes.includes(yieldUnitCode) ? yieldUnitCode : "",
-              { shouldValidate: isSubmitted },
-            );
-          }
+          if (value?.recipeYieldUnitCode)
+            setValue("unitCode", BASE_UNIT_CODES[value.recipeYieldUnitCode], {
+              shouldValidate: isSubmitted,
+            });
         }}
         renderInput={(params) => (
           <TextField
@@ -629,6 +627,11 @@ const IngredientDialog = ({
           </TextField>
         </Grid>
       </StyledGrid>
+      {ingredient && baseUnitCode && baseUnitCode !== ingredient.unitCode && (
+        <Alert severity="warning">
+          {tInventory("ingredients.unitCode.changeWarning")}
+        </Alert>
+      )}
       {!recipeId && (
         <StyledGrid container spacing={2}>
           <Grid size={{ xs: 12, sm: 6 }}>

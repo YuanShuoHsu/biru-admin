@@ -22,12 +22,12 @@ export const BASE_UNIT_CODES: Record<UnitCode, BaseUnitCode> = {
   MLT: "MLT",
 };
 
-const WEIGHED_UNIT_CODES: UnitCode[] = ["GRM", "KGM", "H87"];
+const SELECTABLE_UNIT_CODES: UnitCode[] = ["GRM", "KGM", "H87"];
 
 export const unitCodeOptionsOf = (current?: UnitCode | null): UnitCode[] =>
-  current && !WEIGHED_UNIT_CODES.includes(current)
-    ? [...WEIGHED_UNIT_CODES, current]
-    : WEIGHED_UNIT_CODES;
+  current && BASE_UNIT_CODES[current] === "MLT"
+    ? [...SELECTABLE_UNIT_CODES, "MLT", "LTR"]
+    : SELECTABLE_UNIT_CODES;
 
 export const PURCHASE_ORDER_STATUS_COLORS: Record<
   PurchaseOrderStatus,
