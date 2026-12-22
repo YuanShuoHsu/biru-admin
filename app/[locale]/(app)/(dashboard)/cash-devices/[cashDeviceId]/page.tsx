@@ -164,12 +164,9 @@ const CashDeviceEventsPage = async ({
   return (
     <Suspense fallback={<CashDeviceEvents loading />}>
       <CashDeviceEventsContent
-        canCollect={
-          !organization.closedAt &&
-          hasRolePermission(memberRole, {
-            cashDevice: ["collection"],
-          })
-        }
+        canCollect={hasRolePermission(memberRole, {
+          cashDevice: ["collection"],
+        })}
         canRefill={
           !organization.closedAt &&
           hasRolePermission(memberRole, { cashDevice: ["refill"] })
