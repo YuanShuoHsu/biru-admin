@@ -56,9 +56,11 @@ const OrganizationsSlugReviewPage = async ({
     ({ userId }) => userId === session?.user?.id,
   )?.role;
 
-  const canUpdateReview = hasRolePermission(currentUserRole, {
-    organization: ["update"],
-  });
+  const canUpdateReview =
+    !data.closedAt &&
+    hasRolePermission(currentUserRole, {
+      organization: ["update"],
+    });
 
   return (
     <OrganizationsSlugReview

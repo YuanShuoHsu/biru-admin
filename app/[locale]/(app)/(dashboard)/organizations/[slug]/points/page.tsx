@@ -148,6 +148,7 @@ const OrganizationsSlugPointsPage = async ({
 
   return (
     <PointTransactions
+      closed={!!data.closedAt}
       filterField={filterField}
       filterOperator={filterOperator}
       filterValue={filterValue}

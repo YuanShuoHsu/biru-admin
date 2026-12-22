@@ -152,6 +152,7 @@ const OrganizationsSlugMembers = ({
   isPlatformAdmin,
 }: OrganizationsSlugMembersProps) => {
   const organizationId = activeOrganization.id;
+  const closed = !!activeOrganization.closedAt;
   const initialMembers = activeOrganization.members;
   const initialTeams = activeOrganization.teams;
 
@@ -245,6 +246,7 @@ const OrganizationsSlugMembers = ({
   );
 
   const canConfirmOwners =
+    !closed &&
     (isPlatformAdmin ||
       rows.some(
         ({ joinedAsPlatformAdmin, role, userId }) =>
@@ -745,13 +747,16 @@ const OrganizationsSlugMembers = ({
           return (
             <Tooltip
               title={
-                !canToggle && !row.showcase && tMembers("showcase.selfOnly")
+                !closed &&
+                !canToggle &&
+                !row.showcase &&
+                tMembers("showcase.selfOnly")
               }
             >
               <span>
                 <Switch
                   checked={row.showcase}
-                  disabled={isSelectMode || !canToggle}
+                  disabled={closed || isSelectMode || !canToggle}
                   onChange={() => handleUpdateShowcase(row)}
                   size="small"
                 />
@@ -772,6 +777,7 @@ const OrganizationsSlugMembers = ({
       canLeaveOrganizations,
       canRemoveMembers,
       canUpdateMemberRoles,
+      closed,
       format,
       permissionsOf,
       handleConfirmOwner,

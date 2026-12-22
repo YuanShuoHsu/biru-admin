@@ -147,6 +147,7 @@ import {
 import { fetcher } from "@/utils/fetcher";
 import { getHref } from "@/utils/href";
 import { localize } from "@/utils/locale";
+import { getOrganizationLabel } from "@/utils/organizations";
 
 type MessageKey = MessageKeys<Messages, NestedKeyOf<Messages>>;
 
@@ -1248,6 +1249,7 @@ const findRoute = (path: string) => {
 
 const useDynamicLabels = (): Partial<Record<string, string>> => {
   const locale = useLocale();
+  const tCommon = useTranslations("common");
 
   const {
     botId,
@@ -1294,7 +1296,9 @@ const useDynamicLabels = (): Partial<Record<string, string>> => {
       return data;
     },
   );
-  const organizationSlugName = organizationData?.name || "";
+  const organizationSlugName = organizationData
+    ? getOrganizationLabel(tCommon, organizationData)
+    : "";
   const teamName =
     organizationData?.teams.find(({ id }) => id === teamId)?.name || "";
 

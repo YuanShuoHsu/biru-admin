@@ -161,9 +161,11 @@ const WaitlistListPage = async ({
   const canViewAuditLog = hasRolePermission(memberRole, {
     auditLog: ["read"],
   });
-  const canUpdate = hasRolePermission(memberRole, {
-    waitlist: ["update"],
-  });
+  const canUpdate =
+    !selectedOrganization.closedAt &&
+    hasRolePermission(memberRole, {
+      waitlist: ["update"],
+    });
 
   return (
     <Suspense fallback={<WaitlistTickets loading />}>

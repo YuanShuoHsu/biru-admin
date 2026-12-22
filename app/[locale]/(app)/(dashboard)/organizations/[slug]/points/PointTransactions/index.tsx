@@ -47,6 +47,7 @@ const ToolbarStack = styled(Stack)(({ theme }) => ({
 }));
 
 interface PointTransactionsProps {
+  closed: boolean;
   filterField?: PointTransactionFilterField;
   filterOperator?: FilterOperator;
   filterValue?: string;
@@ -62,6 +63,7 @@ interface PointTransactionsProps {
 }
 
 const PointTransactions = ({
+  closed,
   filterField,
   filterOperator,
   filterValue,
@@ -178,12 +180,16 @@ const PointTransactions = ({
         }: GridRenderCellParams<OrganizationPointTransaction>) =>
           userEmail && (
             <Tooltip title={tOrganizations("points.adjust.title")}>
-              <IconButton
-                onClick={() => handleAdjustPoints(userEmail)}
-                size="small"
-              >
-                <Exposure fontSize="small" />
-              </IconButton>
+              <span>
+                <IconButton
+                  aria-label={tOrganizations("points.adjust.title")}
+                  disabled={closed}
+                  onClick={() => handleAdjustPoints(userEmail)}
+                  size="small"
+                >
+                  <Exposure fontSize="small" />
+                </IconButton>
+              </span>
             </Tooltip>
           ),
         resizable: false,
@@ -277,6 +283,7 @@ const PointTransactions = ({
       },
     ],
     [
+      closed,
       dateFilterOperators,
       enumFilterOperators,
       enumOptions,
@@ -294,6 +301,7 @@ const PointTransactions = ({
     <>
       <ToolbarStack direction="row">
         <Button
+          disabled={closed}
           onClick={() => handleAdjustPoints()}
           size="small"
           startIcon={<Add />}

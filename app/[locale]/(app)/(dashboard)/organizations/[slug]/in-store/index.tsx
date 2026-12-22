@@ -209,7 +209,11 @@ const DineInQrCodeCard = ({
         )}
         {canUpdateTableCount && (
           <ActionsStack direction="row">
-            <Button onClick={handleUpdateTableCount} variant="outlined">
+            <Button
+              disabled={!!organization.closedAt}
+              onClick={handleUpdateTableCount}
+              variant="outlined"
+            >
               {tOrganizations("inStore.dineIn.actions.updateTableCount.title")}
             </Button>
           </ActionsStack>
@@ -318,10 +322,11 @@ const WaitlistQrCodeCard = ({ organizationSlug }: WaitlistQrCodeCardProps) => {
 };
 
 interface WifiCardProps {
+  closed: boolean;
   organizationSlug: string;
 }
 
-const WifiCard = ({ organizationSlug }: WifiCardProps) => {
+const WifiCard = ({ closed, organizationSlug }: WifiCardProps) => {
   const { setDialog } = useDialogStore((state) => state);
 
   const tCommon = useTranslations("common");
@@ -378,7 +383,11 @@ const WifiCard = ({ organizationSlug }: WifiCardProps) => {
               </Alert>
             )}
             <ActionsStack direction="row">
-              <Button onClick={() => handleUpdate(data)} variant="outlined">
+              <Button
+                disabled={closed}
+                onClick={() => handleUpdate(data)}
+                variant="outlined"
+              >
                 {tOrganizations("inStore.wifi.update")}
               </Button>
             </ActionsStack>
@@ -453,10 +462,14 @@ const DiningRulesCard = ({ organization }: DiningRulesCardProps) => {
 };
 
 interface OrderQrSecretCardProps {
+  closed: boolean;
   organizationSlug: string;
 }
 
-const OrderQrSecretCard = ({ organizationSlug }: OrderQrSecretCardProps) => {
+const OrderQrSecretCard = ({
+  closed,
+  organizationSlug,
+}: OrderQrSecretCardProps) => {
   const { setDialog } = useDialogStore((state) => state);
 
   const format = useFormatter();
@@ -541,11 +554,20 @@ const OrderQrSecretCard = ({ organizationSlug }: OrderQrSecretCardProps) => {
                 : tOrganizations("inStore.qrSecret.neverRotated")}
             </Typography>
             <ActionsStack direction="row">
-              <Button color="error" onClick={handleRotate} variant="outlined">
+              <Button
+                color="error"
+                disabled={closed}
+                onClick={handleRotate}
+                variant="outlined"
+              >
                 {tOrganizations("inStore.qrSecret.rotate")}
               </Button>
               {data.restorable && (
-                <Button onClick={handleRestore} variant="outlined">
+                <Button
+                  disabled={closed}
+                  onClick={handleRestore}
+                  variant="outlined"
+                >
                   {tOrganizations("inStore.qrSecret.restore")}
                 </Button>
               )}
@@ -558,10 +580,14 @@ const OrderQrSecretCard = ({ organizationSlug }: OrderQrSecretCardProps) => {
 };
 
 interface InvoicePrinterCardProps {
+  closed: boolean;
   organizationSlug: string;
 }
 
-const InvoicePrinterCard = ({ organizationSlug }: InvoicePrinterCardProps) => {
+const InvoicePrinterCard = ({
+  closed,
+  organizationSlug,
+}: InvoicePrinterCardProps) => {
   const { setDialog } = useDialogStore((state) => state);
 
   const format = useFormatter();
@@ -720,10 +746,19 @@ const InvoicePrinterCard = ({ organizationSlug }: InvoicePrinterCardProps) => {
               </Alert>
             )}
             <ActionsStack direction="row">
-              <Button onClick={handleReset} variant="outlined">
+              <Button
+                disabled={closed}
+                onClick={handleReset}
+                variant="outlined"
+              >
                 {tOrganizations("inStore.invoicePrinter.reset")}
               </Button>
-              <Button color="error" onClick={handleRemove} variant="outlined">
+              <Button
+                color="error"
+                disabled={closed}
+                onClick={handleRemove}
+                variant="outlined"
+              >
                 {tOrganizations("inStore.invoicePrinter.remove")}
               </Button>
             </ActionsStack>
@@ -732,6 +767,7 @@ const InvoicePrinterCard = ({ organizationSlug }: InvoicePrinterCardProps) => {
           data && (
             <ActionsStack direction="row">
               <Button
+                disabled={closed}
                 loading={settingUp}
                 onClick={handleSetup}
                 variant="outlined"
@@ -747,12 +783,14 @@ const InvoicePrinterCard = ({ organizationSlug }: InvoicePrinterCardProps) => {
 };
 
 interface KitchenStationItemProps {
+  closed: boolean;
   onChanged: () => Promise<unknown>;
   organizationSlug: string;
   station: KitchenStation;
 }
 
 const KitchenStationItem = ({
+  closed,
   onChanged,
   organizationSlug,
   station: { id, name },
@@ -802,10 +840,15 @@ const KitchenStationItem = ({
   return (
     <KitchenStationStack direction="row">
       <BoldTypography variant="body1">{name}</BoldTypography>
-      <Button onClick={handleRename} variant="outlined">
+      <Button disabled={closed} onClick={handleRename} variant="outlined">
         {tOrganizations("inStore.kitchenStations.rename")}
       </Button>
-      <Button color="error" onClick={handleRemove} variant="outlined">
+      <Button
+        color="error"
+        disabled={closed}
+        onClick={handleRemove}
+        variant="outlined"
+      >
         {tOrganizations("inStore.kitchenStations.remove")}
       </Button>
     </KitchenStationStack>
@@ -813,10 +856,12 @@ const KitchenStationItem = ({
 };
 
 interface KitchenStationsCardProps {
+  closed: boolean;
   organizationSlug: string;
 }
 
 const KitchenStationsCard = ({
+  closed,
   organizationSlug,
 }: KitchenStationsCardProps) => {
   const tOrganizations = useTranslations("organizations");
@@ -875,6 +920,7 @@ const KitchenStationsCard = ({
           (stations.length ? (
             stations.map((station) => (
               <KitchenStationItem
+                closed={closed}
                 key={station.id}
                 onChanged={mutate}
                 organizationSlug={organizationSlug}
@@ -889,6 +935,7 @@ const KitchenStationsCard = ({
         {stations && (
           <AddPrinterForm onSubmit={onSubmit}>
             <TextField
+              disabled={closed}
               error={!!errors.name}
               helperText={errors.name?.message}
               label={tOrganizations("inStore.kitchenStations.name.label")}
@@ -899,7 +946,12 @@ const KitchenStationsCard = ({
               slotProps={{ htmlInput: { maxLength: 50 } }}
               {...register("name")}
             />
-            <Button loading={isSubmitting} type="submit" variant="outlined">
+            <Button
+              disabled={closed}
+              loading={isSubmitting}
+              type="submit"
+              variant="outlined"
+            >
               {tOrganizations("inStore.kitchenStations.add")}
             </Button>
           </AddPrinterForm>
@@ -920,6 +972,8 @@ const OrganizationsSlugInStore = ({
   organization,
   organizationSlug,
 }: OrganizationsSlugInStoreProps) => {
+  const closed = !!organization.closedAt;
+
   const tOrganizations = useTranslations("organizations");
 
   return (
@@ -928,7 +982,7 @@ const OrganizationsSlugInStore = ({
         canUpdateTableCount={canUpdateTableCount}
         organization={organization}
       />
-      <WifiCard organizationSlug={organizationSlug} />
+      <WifiCard closed={closed} organizationSlug={organizationSlug} />
       <DiningRulesCard organization={organization} />
       <OrderModeQrCodeCard
         label={tOrganizations("inStore.counter.label")}
@@ -941,9 +995,12 @@ const OrganizationsSlugInStore = ({
         organizationSlug={organizationSlug}
       />
       <WaitlistQrCodeCard organizationSlug={organizationSlug} />
-      <OrderQrSecretCard organizationSlug={organizationSlug} />
-      <InvoicePrinterCard organizationSlug={organizationSlug} />
-      <KitchenStationsCard organizationSlug={organizationSlug} />
+      <OrderQrSecretCard closed={closed} organizationSlug={organizationSlug} />
+      <InvoicePrinterCard closed={closed} organizationSlug={organizationSlug} />
+      <KitchenStationsCard
+        closed={closed}
+        organizationSlug={organizationSlug}
+      />
     </CardsStack>
   );
 };

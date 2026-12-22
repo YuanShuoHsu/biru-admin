@@ -71,6 +71,7 @@ const OrganizationsSlugTabletsPage = async ({
 
   return (
     <OrganizationsSlugTablets
+      closed={!!data.closedAt}
       code={[code].flat()[0]?.trim() || undefined}
       organizationName={data.name}
       organizationSlug={organizationSlug}
