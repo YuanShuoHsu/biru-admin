@@ -14,6 +14,7 @@ import { AddBoxOutlined, IosShare } from "@mui/icons-material";
 import { Alert, Button, Snackbar } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
+import { toFetchError } from "@/utils/errors";
 import {
   getNotificationPermission,
   getServerNotificationPermission,
@@ -72,7 +73,7 @@ const PushNotifications = () => {
     async () => {
       // 切換帳號或開始模擬登入時，全域 mutate 會用舊的 key 重跑，但 cookie 已經是另一個帳號
       const { data, error } = await authClient.getSession();
-      if (error) throw error;
+      if (error) throw toFetchError(error);
       if (data?.user.id !== userId || data.session.impersonatedBy) return;
 
       await subscribePush(locale);
