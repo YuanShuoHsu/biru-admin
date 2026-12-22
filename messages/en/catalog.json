@@ -43,6 +43,11 @@
       },
       "status": "Availability"
     },
+    "excludedModifierIds": {
+      "helperText": "Lists only modifiers in the linked groups; customers ordering this item cannot choose the ones you select",
+      "label": "Modifiers not offered",
+      "placeholder": "Please select modifiers"
+    },
     "fixedSpiceLevel": {
       "helperText": "Only for spicy items whose spice level can't be adjusted; such items can't link a group with spice level options",
       "label": "Fixed spice level",
