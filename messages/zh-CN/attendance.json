@@ -1059,7 +1059,7 @@
     "period": "所得所属期间",
     "recipient": "所得人",
     "print": "打印",
-    "noMine": "目前没有已结束年度的扣缴凭单。",
+    "noMine": "目前没有已结束年度的扣缴凭单。若该年度有领薪资，请门店确认已填写申报单位资料，以及你的申报资料。",
     "certificateTitle": "{year} 年度各类所得扣缴暨免扣缴凭单",
     "amountSummary": "给付总额 {total}、扣缴税额 {tax}、给付净额 {net}",
     "formats": {
