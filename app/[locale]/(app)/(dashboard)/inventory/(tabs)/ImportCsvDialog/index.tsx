@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
 import { type BaseSyntheticEvent, type ChangeEvent, useMemo } from "react";
 import { useForm, useWatch } from "react-hook-form";
@@ -77,25 +77,30 @@ const countRows = (
   action: ImportRowResult["action"],
 ) => rows.filter((row) => row.action === action).length;
 
+const getReviewPriority = ({ action, removedIngredients }: ImportRowResult) => {
+  if (action === "error") return 0;
+
+  return removedIngredients?.length ? 1 : 2;
+};
+
 const toGridRows = (rows: ImportRowResult[]) =>
   rows
-    .toSorted(
-      (a, b) => Number(b.action === "error") - Number(a.action === "error"),
-    )
-    .flatMap(({ action, errors, row }) =>
+    .toSorted((a, b) => getReviewPriority(a) - getReviewPriority(b))
+    .flatMap(({ action, errors, removedIngredients, row }) =>
       errors.length
         ? errors.map(({ column, message }, index) => ({
             action,
             column,
             id: `${row}-${index}`,
             message,
+            removedIngredients,
             row,
           }))
-        : [{ action, id: String(row), row }],
+        : [{ action, id: String(row), removedIngredients, row }],
     );
 
 interface ImportCsvDialogProps {
-  kind: "ingredients" | "suppliers";
+  kind: "ingredients" | "recipes" | "suppliers";
   mutate: () => void;
   organizationSlug: string;
 }
@@ -108,6 +113,8 @@ const ImportCsvDialog = ({
   const { closeDialog, setDialog } = useDialogStore((state) => state);
 
   const { download, downloading } = useCsvDownload();
+
+  const format = useFormatter();
 
   const tInventory = useTranslations("inventory");
 
@@ -231,6 +238,17 @@ const ImportCsvDialog = ({
         valueGetter: (value: ImportRowResult["action"]) =>
           tInventory(`imports.action.options.${value}`),
       },
+      ...(kind === "recipes"
+        ? [
+            {
+              field: "removedIngredients",
+              headerName: tInventory("imports.removedIngredients"),
+              renderCell: renderEmptyableCell,
+              valueGetter: (value: ImportRowResult["removedIngredients"]) =>
+                value && format.list(value),
+            },
+          ]
+        : []),
       {
         field: "column",
         headerName: tInventory("imports.column"),
@@ -242,7 +260,7 @@ const ImportCsvDialog = ({
         renderCell: renderEmptyableCell,
       },
     ],
-    [tInventory],
+    [format, kind, tInventory],
   );
 
   return (
