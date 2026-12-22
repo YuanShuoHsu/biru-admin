@@ -429,6 +429,7 @@
       "viewEvents": "查看打卡明细"
     },
     "correctionNotStarted": "班次尚未开始，无需补卡",
+    "fromToday": "今天起的班次",
     "label": "出勤",
     "punch": {
       "empty": "目前没有可打卡的班次。",

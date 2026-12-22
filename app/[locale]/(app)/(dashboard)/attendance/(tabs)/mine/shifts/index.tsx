@@ -1,6 +1,8 @@
 "use client";
 
 import dayjs from "dayjs";
+import timezonePlugin from "dayjs/plugin/timezone";
+import utc from "dayjs/plugin/utc";
 import { useFormatter, useTranslations } from "next-intl";
 import { useCallback, useMemo } from "react";
 import useSWR from "swr";
@@ -17,6 +19,7 @@ import { renderEmptyableCell } from "@/components/EmptyCell";
 import { SHIFT_STATE_COLORS } from "@/constants/attendance";
 import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
 import { DEFAULT_PAGE_SIZE, getPageSizeOptions } from "@/constants/pagination";
+import { STORE_TIMEZONE } from "@/constants/timezone";
 
 import { useDataGridQueryState } from "@/hooks/useDataGridQueryState";
 import {
@@ -53,6 +56,9 @@ import { getDataGridSearchParams } from "@/utils/dataGrid";
 import { getAttendanceDayKindEnumOptions } from "@/utils/enumOptions";
 import { fetcher } from "@/utils/fetcher";
 
+dayjs.extend(utc);
+dayjs.extend(timezonePlugin);
+
 const ActionsStack = styled(Stack)(({ theme }) => ({
   height: "100%",
   alignItems: "center",
@@ -69,6 +75,12 @@ const ChipsStack = styled(Stack)(({ theme }) => ({
   alignItems: "center",
   gap: theme.spacing(0.5),
   height: "100%",
+}));
+
+const ToolbarStack = styled(Stack)(({ theme }) => ({
+  alignItems: "center",
+  flexWrap: "wrap",
+  gap: theme.spacing(2),
 }));
 
 interface MineProps {
@@ -113,6 +125,7 @@ const Mine = ({
   const {
     filterModel,
     handleFilterModelChange,
+    handleFilterSortModelChange,
     handlePaginationModelChange,
     handleSortModelChange,
     paginationModel,
@@ -170,6 +183,27 @@ const Mine = ({
       },
     },
   );
+
+  const today = dayjs().tz(STORE_TIMEZONE).format("YYYY-MM-DD");
+  const [filterItem] = filterModel.items;
+  const [sortItem] = sortModel;
+  const isFromToday =
+    filterItem?.field === "startsAt" &&
+    filterItem.operator === "onOrAfter" &&
+    filterItem.value === today &&
+    sortItem?.field === "startsAt" &&
+    sortItem.sort === "asc";
+
+  const handleToggleFromToday = () =>
+    handleFilterSortModelChange(
+      {
+        ...filterModel,
+        items: isFromToday
+          ? []
+          : [{ field: "startsAt", operator: "onOrAfter", value: today }],
+      },
+      isFromToday ? [] : [{ field: "startsAt", sort: "asc" }],
+    );
 
   const handleViewEvents = useCallback(
     (shift: AttendanceShift) =>
@@ -415,6 +449,17 @@ const Mine = ({
         <Alert severity="info">
           {tAttendance("errors.employeeNotEnabled")}
         </Alert>
+      )}
+      {(loading || enabled) && (
+        <ToolbarStack direction="row">
+          <Chip
+            color={isFromToday ? "primary" : "default"}
+            disabled={loading}
+            label={tAttendance("mine.fromToday")}
+            onClick={handleToggleFromToday}
+            variant={isFromToday ? "filled" : "outlined"}
+          />
+        </ToolbarStack>
       )}
       <DataGrid
         {...DATA_GRID_PROPS}

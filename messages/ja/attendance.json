@@ -429,6 +429,7 @@
       "viewEvents": "打刻明細を見る"
     },
     "correctionNotStarted": "シフトがまだ始まっていません",
+    "fromToday": "今日以降のシフト",
     "label": "勤怠",
     "punch": {
       "empty": "現在打刻できるシフトはありません。",
