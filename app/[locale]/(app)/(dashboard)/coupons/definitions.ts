@@ -129,17 +129,6 @@ export const useCouponFormSchema = (
 
       if (
         data.scope === "item" &&
-        data.applicableOrganizationIds.length !== 1
-      ) {
-        ctx.addIssue({
-          code: "custom",
-          message: tCoupons("applicableOrganizationIds.notSelected"),
-          path: ["applicableOrganizationIds"],
-        });
-      }
-
-      if (
-        data.scope === "item" &&
         data.menuItemIds.length === 0 &&
         data.menuSectionIds.length === 0
       ) {

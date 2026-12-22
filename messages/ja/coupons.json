@@ -37,9 +37,7 @@
     }
   },
   "applicableOrganizationIds": {
-    "itemHint": "指定商品クーポンは単一店舗のみに適用されます",
-    "label": "対象店舗",
-    "notSelected": "対象店舗を選択してください",
+    "itemHint": "店舗限定のカテゴリと商品は、その店舗だけを選択すると表示されます",
     "placeholder": "対象店舗を選択"
   },
   "code": {
@@ -114,7 +112,7 @@
     "label": "最低注文金額",
     "placeholder": "最低注文金額を入力してください"
   },
-  "notOnOrderMenu": "{name}（注文メニューにありません）",
+  "notInCatalog": "{name}（ブランドカタログにありません）",
   "organizationScope": {
     "all": "全店舗",
     "exclusive": "自店舗専用",
