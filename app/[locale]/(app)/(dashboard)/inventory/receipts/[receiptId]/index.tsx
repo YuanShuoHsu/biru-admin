@@ -11,6 +11,7 @@ import { DATA_GRID_PROPS } from "@/constants/dataGrid";
 
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 
+import { Link } from "@mui/material";
 import type { GridColDef } from "@mui/x-data-grid";
 
 import type {
@@ -18,18 +19,21 @@ import type {
   InventoryReceiptTransaction,
 } from "@/types/inventory";
 
+import { getHref } from "@/utils/href";
 import { formatUnitPriceOf } from "@/utils/ingredients";
 import { localize } from "@/utils/locale";
 
 interface InventoryReceiptDetailProps {
   canViewPurchasing: boolean;
   currency: string | null | undefined;
+  organizationSlug: string;
   receipt: InventoryReceipt;
 }
 
 const InventoryReceiptDetail = ({
   canViewPurchasing,
   currency,
+  organizationSlug,
   receipt,
 }: InventoryReceiptDetailProps) => {
   const format = useFormatter();
@@ -55,6 +59,23 @@ const InventoryReceiptDetail = ({
             key: "supplierName",
             label: tInventory("receipts.supplierName.label"),
             value: receipt.supplierName || <EmptyCell />,
+          },
+          {
+            key: "purchaseOrderId",
+            label: tInventory("purchaseOrders.label"),
+            value: receipt.purchaseOrderId ? (
+              <Link
+                href={getHref(
+                  `/inventory/purchase-orders/${receipt.purchaseOrderId}`,
+                  { organization: organizationSlug },
+                )}
+                underline="hover"
+              >
+                {tInventory("purchaseOrders.actions.viewItems.title")}
+              </Link>
+            ) : (
+              <EmptyCell />
+            ),
           },
           {
             key: "totalCost",

@@ -61,6 +61,7 @@ const InventoryReceiptDetailPage = async ({
         purchasing: ["read"],
       })}
       currency={organization.currency}
+      organizationSlug={organization.slug}
       receipt={receipt}
     />
   );
