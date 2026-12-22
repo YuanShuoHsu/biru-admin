@@ -194,6 +194,8 @@ const ImportCsvDialog = ({
 
       setDialog({ confirmLoading: false });
 
+      mutate();
+
       void previewFile(file);
     }
   };
