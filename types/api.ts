@@ -10406,7 +10406,9 @@ export interface components {
       issueTrigger?: components["schemas"]["CouponIssueTrigger"] | null;
       /** @description 品項範圍每筆訂單最多折幾份，依單價由高到低取；null = 不限。訂單範圍一律不限 */
       maxDiscountedQuantity?: number | null;
+      /** @description 指定的目錄品項 id；單店獨家的品項只能用在只適用該店家的券 */
       menuItemIds?: string[];
+      /** @description 指定的目錄分類 id，含下層分類；單店獨家的分類只能用在只適用該店家的券 */
       menuSectionIds?: string[];
       minSubtotal?: number | null;
       perUserLimit?: number | null;
@@ -10434,9 +10436,11 @@ export interface components {
       issueMinSpend?: string | null;
       issueTrigger?: components["schemas"]["CouponIssueTrigger"] | null;
       maxDiscountedQuantity?: number | null;
+      /** @description 指定的目錄品項 id */
       menuItemIds?: string[] | null;
       /** @description 指定品項的名稱清單（依 menuItemIds 順序，管理列表顯示用） */
       menuItemNames?: string[] | null;
+      /** @description 指定的目錄分類 id */
       menuSectionIds?: string[] | null;
       /** @description 指定分類的名稱清單（依 menuSectionIds 順序，管理列表顯示用） */
       menuSectionNames?: string[] | null;
@@ -10505,9 +10509,11 @@ export interface components {
       issueMinSpend?: string | null;
       issueTrigger?: components["schemas"]["CouponIssueTrigger"] | null;
       maxDiscountedQuantity?: number | null;
+      /** @description 指定的目錄品項 id */
       menuItemIds?: string[] | null;
       /** @description 指定品項的名稱清單（依 menuItemIds 順序，管理列表顯示用） */
       menuItemNames?: string[] | null;
+      /** @description 指定的目錄分類 id */
       menuSectionIds?: string[] | null;
       /** @description 指定分類的名稱清單（依 menuSectionIds 順序，管理列表顯示用） */
       menuSectionNames?: string[] | null;
@@ -10557,7 +10563,9 @@ export interface components {
       issueTrigger?: components["schemas"]["CouponIssueTrigger"] | null;
       /** @description 品項範圍每筆訂單最多折幾份，依單價由高到低取；null = 不限。訂單範圍一律不限 */
       maxDiscountedQuantity?: number | null;
+      /** @description 指定的目錄品項 id；單店獨家的品項只能用在只適用該店家的券 */
       menuItemIds?: string[];
+      /** @description 指定的目錄分類 id，含下層分類；單店獨家的分類只能用在只適用該店家的券 */
       menuSectionIds?: string[];
       minSubtotal?: number | null;
       perUserLimit?: number | null;

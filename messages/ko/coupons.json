@@ -37,9 +37,7 @@
     }
   },
   "applicableOrganizationIds": {
-    "itemHint": "지정 상품 쿠폰은 단일 매장에만 적용됩니다",
-    "label": "적용 매장",
-    "notSelected": "적용 매장을 선택해 주세요",
+    "itemHint": "매장 전용 카테고리와 상품은 해당 매장만 선택했을 때 표시됩니다",
     "placeholder": "적용 매장을 선택해 주세요"
   },
   "code": {
@@ -114,7 +112,7 @@
     "label": "최소 주문 금액",
     "placeholder": "최소 주문 금액을 입력해 주세요"
   },
-  "notOnOrderMenu": "{name} (주문 메뉴에 없음)",
+  "notInCatalog": "{name} (브랜드 카탈로그에 없음)",
   "organizationScope": {
     "all": "전체 매장",
     "exclusive": "자기 매장 전용",

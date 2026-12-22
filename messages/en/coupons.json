@@ -37,9 +37,7 @@
     }
   },
   "applicableOrganizationIds": {
-    "itemHint": "Item-scope coupons apply to a single store only",
-    "label": "Applicable stores",
-    "notSelected": "Please select your applicable store",
+    "itemHint": "Store-exclusive sections and items appear only when just that store is selected",
     "placeholder": "Select applicable stores"
   },
   "code": {
@@ -114,7 +112,7 @@
     "label": "Minimum order amount",
     "placeholder": "Please enter your minimum order amount"
   },
-  "notOnOrderMenu": "{name} (not on the ordering menu)",
+  "notInCatalog": "{name} (not in the brand catalog)",
   "organizationScope": {
     "all": "All stores",
     "exclusive": "This store only",

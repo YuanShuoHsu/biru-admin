@@ -8,7 +8,6 @@ import { enqueueSnackbar } from "notistack";
 import { type BaseSyntheticEvent, useMemo } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { NumericFormat } from "react-number-format";
-import useSWR from "swr";
 
 import { type CouponFormValues, useCouponFormSchema } from "../definitions";
 
@@ -35,6 +34,8 @@ import { styled } from "@mui/material/styles";
 
 import { DateTimePicker } from "@mui/x-date-pickers/DateTimePicker";
 
+import { useCatalogItemOptions } from "@/hooks/useCatalogItemOptions";
+
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
 import {
@@ -42,12 +43,13 @@ import {
   couponIssueTriggerValues,
   couponScopeValues,
 } from "@/types/api";
+import type { CatalogItem, CatalogSection } from "@/types/catalog";
 import type { Coupon, CreateCouponDto } from "@/types/coupons";
-import type { OrderMenu } from "@/types/menus";
 import type { OrganizationResponse } from "@/types/organizations";
 
 import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
+import { localize } from "@/utils/locale";
 import { getOrganizationLabel } from "@/utils/organizations";
 
 dayjs.extend(utc);
@@ -87,6 +89,14 @@ const withUnlistedOptions = (
       return { id, name: toUnlistedName(name) };
     }),
 ];
+
+// 單店獨家的品項與分類只能用在只適用該店家的券
+const isUsableIn =
+  (organizationIds: string[]) =>
+  ({ ownerOrganizationId }: CatalogItem | CatalogSection) =>
+    ownerOrganizationId === null ||
+    (organizationIds.length === 1 &&
+      organizationIds[0] === ownerOrganizationId);
 
 interface CouponDialogProps {
   coupon: Coupon | null;
@@ -197,38 +207,38 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
     [validThrough],
   );
 
-  // 品項券限定單一店家：菜單依所選店家載入（品項 ID 各店不同）
-  const itemOrganizationId =
-    scope === "item" ? applicableOrganizationIds[0] || "" : "";
   const {
-    data: menu = null,
-    error: menuError,
-    isLoading: menuLoading,
-    mutate: mutateMenu,
-  } = useSWR<OrderMenu | null>(
-    itemOrganizationId
-      ? `/api/organizations/${itemOrganizationId}/order-menu?lang=${locale}`
-      : null,
-  );
+    error: catalogError,
+    isLoading: catalogLoading,
+    items: catalogItems,
+    mutate: mutateCatalog,
+    sections: catalogSections,
+  } = useCatalogItemOptions(scope === "item");
+
+  const toOptions = (rows: (CatalogItem | CatalogSection)[]) =>
+    rows
+      .filter(isUsableIn(applicableOrganizationIds))
+      .map(({ id, name }) => ({ id, name: localize(name, locale) }));
+  const catalogSectionOptions = toOptions(catalogSections);
 
   const toUnlistedName = (name: string) =>
-    menuLoading || menuError ? name : tCoupons("notOnOrderMenu", { name });
+    catalogLoading || catalogError ? name : tCoupons("notInCatalog", { name });
   const sectionOptions = withUnlistedOptions(
-    menu?.sections || [],
+    catalogSectionOptions,
     menuSectionIds,
     coupon?.menuSectionIds,
     coupon?.menuSectionNames,
     toUnlistedName,
   );
   const requiredSectionOptions = withUnlistedOptions(
-    menu?.sections || [],
+    catalogSectionOptions,
     requiredMenuSectionIds,
     null,
     null,
     toUnlistedName,
   );
   const itemOptions = withUnlistedOptions(
-    (menu?.sections || []).flatMap(({ menuItems }) => menuItems),
+    toOptions(catalogItems),
     menuItemIds,
     coupon?.menuItemIds,
     coupon?.menuItemNames,
@@ -342,19 +352,11 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
       <TextField
         fullWidth
         label={tCoupons("scope.label")}
-        onChange={(e) => {
-          const value = e.target.value as CouponFormValues["scope"];
-          // 品項券限定單一店家
-          if (
-            value === "item" &&
-            !(
-              applicableOrganizationIds.length === 1 &&
-              storeOptions.some(({ id }) => id === applicableOrganizationIds[0])
-            )
-          )
-            setValue("applicableOrganizationIds", []);
-          setValue("scope", value, { shouldValidate: isSubmitted });
-        }}
+        onChange={(e) =>
+          setValue("scope", e.target.value as CouponFormValues["scope"], {
+            shouldValidate: isSubmitted,
+          })
+        }
         required
         select
         value={scope}
@@ -365,78 +367,63 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
           </MenuItem>
         ))}
       </TextField>
-      {scope === "order" && (
-        <Autocomplete
-          fullWidth
-          getOptionLabel={({ name }) => name}
-          isOptionEqualToValue={(option, value) => option.id === value.id}
-          multiple
-          onChange={(_, value) => {
-            const addedAll = value[value.length - 1]?.id === "";
-            setValue(
-              "applicableOrganizationIds",
-              addedAll ? [] : value.map(({ id }) => id).filter(Boolean),
-              { shouldValidate: isSubmitted },
-            );
-            setValue("menuItemIds", []);
-            setValue("menuSectionIds", []);
-            setValue("requiredMenuSectionIds", []);
-          }}
-          getOptionDisabled={({ disabled }) => disabled}
-          options={organizationOptions}
-          renderInput={(params) => (
-            <TextField
-              {...params}
-              label={tCoupons("organizationScope.label")}
-              placeholder={tCoupons("applicableOrganizationIds.placeholder")}
-            />
-          )}
-          value={
-            applicableOrganizationIds.length
-              ? organizationOptions.filter(({ id }) =>
-                  applicableOrganizationIds.includes(id),
-                )
-              : [allOrganizationsOption]
-          }
-        />
-      )}
+      <Autocomplete
+        fullWidth
+        getOptionLabel={({ name }) => name}
+        isOptionEqualToValue={(option, value) => option.id === value.id}
+        multiple
+        onChange={(_, value) => {
+          const addedAll = value[value.length - 1]?.id === "";
+          const organizationIds = addedAll
+            ? []
+            : value.map(({ id }) => id).filter(Boolean);
+          const dropUnusable = (
+            ids: string[],
+            rows: (CatalogItem | CatalogSection)[],
+          ) => {
+            const unusableIds = rows
+              .filter((row) => !isUsableIn(organizationIds)(row))
+              .map(({ id }) => id);
+
+            return ids.filter((id) => !unusableIds.includes(id));
+          };
+
+          setValue("applicableOrganizationIds", organizationIds, {
+            shouldValidate: isSubmitted,
+          });
+          setValue("menuItemIds", dropUnusable(menuItemIds, catalogItems));
+          setValue(
+            "menuSectionIds",
+            dropUnusable(menuSectionIds, catalogSections),
+          );
+          setValue(
+            "requiredMenuSectionIds",
+            dropUnusable(requiredMenuSectionIds, catalogSections),
+          );
+        }}
+        getOptionDisabled={({ disabled }) => disabled}
+        options={organizationOptions}
+        renderInput={(params) => (
+          <TextField
+            {...params}
+            helperText={
+              scope === "item" && tCoupons("applicableOrganizationIds.itemHint")
+            }
+            label={tCoupons("organizationScope.label")}
+            placeholder={tCoupons("applicableOrganizationIds.placeholder")}
+          />
+        )}
+        value={
+          applicableOrganizationIds.length
+            ? organizationOptions.filter(({ id }) =>
+                applicableOrganizationIds.includes(id),
+              )
+            : [allOrganizationsOption]
+        }
+      />
       {scope === "item" && (
         <>
-          <Autocomplete
-            fullWidth
-            getOptionLabel={({ name }) => name}
-            isOptionEqualToValue={(option, value) => option.id === value.id}
-            onChange={(_, value) => {
-              setValue("applicableOrganizationIds", value ? [value.id] : [], {
-                shouldValidate: isSubmitted,
-              });
-              // 品項 ID 各店不同：換店家後清空已選品項
-              setValue("menuItemIds", []);
-              setValue("menuSectionIds", []);
-              setValue("requiredMenuSectionIds", []);
-            }}
-            getOptionDisabled={({ disabled }) => disabled}
-            options={storeOptions}
-            renderInput={(params) => (
-              <TextField
-                {...params}
-                error={!!errors.applicableOrganizationIds}
-                helperText={
-                  errors.applicableOrganizationIds?.message ||
-                  tCoupons("applicableOrganizationIds.itemHint")
-                }
-                label={tCoupons("applicableOrganizationIds.label")}
-                placeholder={tCoupons("applicableOrganizationIds.placeholder")}
-                required
-              />
-            )}
-            value={
-              storeOptions.find(
-                ({ id }) => id === applicableOrganizationIds[0],
-              ) || null
-            }
-          />
-          {menuError && <ErrorAlert onRetry={() => mutateMenu()} />}
+          {catalogError && <ErrorAlert onRetry={() => mutateCatalog()} />}
           <Autocomplete
             fullWidth
             getOptionKey={({ id }) => id}
@@ -450,7 +437,7 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
                 { shouldValidate: isSubmitted },
               )
             }
-            loading={menuLoading}
+            loading={catalogLoading}
             options={sectionOptions}
             renderInput={(params) => (
               <TextField
@@ -478,7 +465,7 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
                 { shouldValidate: isSubmitted },
               )
             }
-            loading={menuLoading}
+            loading={catalogLoading}
             options={itemOptions}
             renderInput={(params) => (
               <TextField
@@ -504,7 +491,7 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
                 { shouldValidate: isSubmitted },
               )
             }
-            loading={menuLoading}
+            loading={catalogLoading}
             options={requiredSectionOptions}
             renderInput={(params) => (
               <TextField
