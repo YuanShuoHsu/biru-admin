@@ -223,6 +223,7 @@ const PointTransactions = ({
           <Chip
             color={points < 0 ? "error" : "success"}
             label={tAuth("points.points", {
+              count: points,
               points: format.number(points, { signDisplay: "exceptZero" }),
             })}
             size="small"

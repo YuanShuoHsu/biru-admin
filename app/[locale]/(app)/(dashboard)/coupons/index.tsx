@@ -659,7 +659,10 @@ const Coupons = ({
         valueGetter: (_value: unknown, { pointsCost }: Coupon) =>
           pointsCost == null
             ? ""
-            : tAuth("points.points", { points: format.number(pointsCost) }),
+            : tAuth("points.points", {
+                count: pointsCost,
+                points: format.number(pointsCost),
+              }),
       },
       {
         field: "validFrom",
