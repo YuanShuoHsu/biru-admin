@@ -66,9 +66,6 @@
         "title": "항목 삭제"
       },
       "label": "작업",
-      "manageItem": {
-        "title": "항목 관리"
-      },
       "reorderItem": {
         "cancel": {
           "label": "메뉴 항목 정렬 취소"
@@ -84,24 +81,6 @@
         "success": "항목 {name}이(가) 업데이트되었습니다",
         "title": "항목 편집"
       }
-    },
-    "addOns": {
-      "actions": {
-        "createAddOn": {
-          "success": "{name}이(가) 추가되었습니다"
-        },
-        "label": "작업",
-        "updateAddOn": {
-          "success": "{name}이(가) 수정되었습니다"
-        }
-      },
-      "addOnMenuItemId": {
-        "label": "추가 항목"
-      },
-      "addOnMenuSectionId": {
-        "label": "추가 섹션"
-      },
-      "label": "추가 옵션"
     },
     "description": {
       "label": "설명",
@@ -134,12 +113,6 @@
         "FivePungent": "오신채 포함 채식",
         "None": "채식 아님"
       }
-    },
-    "modifierGroups": {
-      "actions": {
-        "label": "작업"
-      },
-      "label": "옵션"
     },
     "name": {
       "label": "항목 이름",
@@ -273,36 +246,6 @@
     "priceSetByBrand": "이 매장은 브랜드의 가격과 할인 가격을 따릅니다"
   },
   "modifierGroups": {
-    "actions": {
-      "createGroup": {
-        "success": "옵션 그룹 {name}을(를) 추가했습니다",
-        "title": "옵션 그룹 추가"
-      },
-      "deleteGroup": {
-        "confirm": "<bold>{name}</bold>을(를) 삭제하시겠습니까? 그룹 내 옵션도 함께 삭제되며, 이 그룹을 사용하는 메뉴 항목에서도 더 이상 이 옵션을 선택할 수 없습니다.",
-        "success": "옵션 그룹 {name}을(를) 삭제했습니다",
-        "title": "옵션 그룹 삭제"
-      },
-      "label": "작업",
-      "reorderGroup": {
-        "cancel": {
-          "label": "옵션 그룹 정렬 취소"
-        },
-        "save": {
-          "confirm": "<bold>옵션 그룹</bold> 정렬을 저장하시겠습니까?",
-          "label": "옵션 그룹 정렬 저장",
-          "success": "정렬이 저장되었습니다"
-        },
-        "title": "옵션 그룹 정렬"
-      },
-      "updateGroup": {
-        "success": "옵션 그룹 {name}을(를) 수정했습니다",
-        "title": "옵션 그룹 편집"
-      },
-      "viewModifiers": {
-        "title": "옵션 보기"
-      }
-    },
     "displayName": {
       "label": "그룹 이름",
       "placeholder": "그룹 이름을 입력해 주세요"
@@ -355,7 +298,9 @@
         "helperText": "이 옵션을 선택한 항목과 추가 옵션의 수량을 합산합니다. 로그인한 회원은 당일 누적, 비로그인 고객은 주문별로 계산합니다"
       }
     },
+    "label": "옵션",
     "priceAdjustment": {
+      "helperText": "{hasBrandPrice, select, true {비워 두면 브랜드를 따릅니다. 현재 추가 금액 {price}} other {비워 두면 브랜드를 따릅니다. 현재 추가 금액이 없습니다}}",
       "label": "추가 금액",
       "placeholder": "가격 조정을 입력해 주세요"
     }
@@ -403,15 +348,21 @@
       "updateSection": {
         "success": "섹션 {name}이(가) 업데이트되었습니다",
         "title": "섹션 편집"
-      },
-      "viewItems": {
-        "title": "항목 보기"
       }
     },
     "allItems": "모든 항목",
     "description": {
       "label": "설명",
       "placeholder": "섹션 설명을 입력해 주세요"
+    },
+    "hidden": {
+      "helperText": "켜면 이 섹션과 하위 상품이 이 매장의 주문 페이지에 표시되지 않습니다",
+      "label": "이 매장의 주문 메뉴에서 숨기기",
+      "options": {
+        "false": "표시",
+        "true": "숨김"
+      },
+      "status": "주문 메뉴"
     },
     "label": "섹션",
     "name": {

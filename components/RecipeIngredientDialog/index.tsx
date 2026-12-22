@@ -21,8 +21,9 @@ import { Autocomplete, CircularProgress, TextField } from "@mui/material";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
+import type { StoreCatalogModifier } from "@/types/catalog";
 import type { Ingredient, Recipe, RecipeIngredient } from "@/types/inventory";
-import type { MenuItem, Modifier } from "@/types/menus";
+import type { MenuItem } from "@/types/menus";
 
 import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
@@ -34,7 +35,7 @@ interface RecipeIngredientDialogProps {
   material: RecipeIngredient | null;
   materials: RecipeIngredient[];
   menuItem?: MenuItem;
-  modifier?: Modifier;
+  modifier?: StoreCatalogModifier;
   mutate: () => void;
   organizationSlug: string;
   recipe: Recipe | null;

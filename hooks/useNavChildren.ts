@@ -82,7 +82,7 @@ export const useNavChildren = (): Record<string, NavItem[]> => {
     "/menus": [
       navItem("/menus/listings"),
       navItem("/menus/sections"),
-      navItem("/menus/modifier-groups"),
+      navItem("/menus/modifiers"),
     ],
     "/orders": [navItem("/orders/board"), navItem("/orders/list")],
     "/points": [navItem("/points/settings"), navItem("/points/reports")],

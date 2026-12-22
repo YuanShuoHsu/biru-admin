@@ -1,7 +1,6 @@
 "use client";
 
 import { useFormatter, useLocale, useTranslations } from "next-intl";
-import { useSearchParams } from "next/navigation";
 import { useCallback, useMemo } from "react";
 import useSWR from "swr";
 
@@ -12,39 +11,21 @@ import DataGrid from "@/components/DataGrid";
 import { renderEmptyableCell } from "@/components/EmptyCell";
 
 import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
-import {
-  DEFAULT_PAGE_SIZE,
-  DEFAULT_PAGINATION_QUERY,
-  getPageSizeOptions,
-} from "@/constants/pagination";
 
-import { useDataGridQueryState } from "@/hooks/useDataGridQueryState";
-import {
-  useDateFilterOperators,
-  useStringFilterOperators,
-} from "@/hooks/useFilterOperators";
-
-import { useRouter } from "@/i18n/navigation";
-
-import { Edit, ListAlt } from "@mui/icons-material";
-import { IconButton, Stack, Tooltip } from "@mui/material";
+import { Edit } from "@mui/icons-material";
+import { Chip, IconButton, Stack, Tooltip } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import type { GridColDef, GridRenderCellParams } from "@mui/x-data-grid";
 import { useGridApiRef } from "@mui/x-data-grid";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
-import type { FilterOperator, SortDirection } from "@/types/dataGrid";
 import type {
-  Menu,
-  MenuSection,
-  MenuSectionFilterField,
-  MenuSectionListResponse,
-  MenuSectionSortField,
-} from "@/types/menus";
+  StoreCatalogSection,
+  StoreCatalogSectionListResponse,
+} from "@/types/catalog";
+import type { KitchenStation } from "@/types/orders";
 
-import { getDataGridSearchParams } from "@/utils/dataGrid";
-import { fetcher } from "@/utils/fetcher";
 import { localize } from "@/utils/locale";
 
 const ActionsStack = styled(Stack)(({ theme }) => ({
@@ -53,103 +34,41 @@ const ActionsStack = styled(Stack)(({ theme }) => ({
   gap: theme.spacing(1),
 }));
 
-interface MenuDetailProps {
+interface MenusSectionsProps {
   canViewAuditLog?: boolean;
   canWrite?: boolean;
-  filterField?: MenuSectionFilterField;
-  filterOperator?: FilterOperator;
-  filterValue?: string;
   loading?: boolean;
-  menu?: Menu;
-  page?: number;
-  pageSize?: number;
-  quickFilterValue?: string;
-  rowCount?: number;
-  rows?: MenuSection[];
-  sortBy?: MenuSectionSortField;
-  sortDirection?: SortDirection;
+  organizationSlug?: string;
+  rows?: StoreCatalogSection[];
 }
 
-const MenusMenuId = ({
+const MenusSections = ({
   canViewAuditLog = false,
   canWrite = false,
-  filterField,
-  filterOperator,
-  filterValue,
   loading = false,
-  menu,
-  page = 1,
-  pageSize = DEFAULT_PAGE_SIZE,
-  quickFilterValue,
-  rowCount: initialRowCount = 0,
+  organizationSlug = "",
   rows: initialRows = [],
-  sortBy,
-  sortDirection,
-}: MenuDetailProps) => {
-  const menuId = menu?.id ?? "";
-
-  const {
-    filterModel,
-    handleFilterModelChange,
-    handlePaginationModelChange,
-    handleSortModelChange,
-    paginationModel,
-    sortModel,
-  } = useDataGridQueryState({
-    filterField,
-    filterOperator,
-    filterValue,
-    page,
-    pageSize,
-    quickFilterValue,
-    sortBy,
-    sortDirection,
-  });
+}: MenusSectionsProps) => {
+  const apiRef = useGridApiRef();
 
   const { setDialog } = useDialogStore((state) => state);
 
-  const dateFilterOperators = useDateFilterOperators();
-  const stringFilterOperators = useStringFilterOperators();
-
   const format = useFormatter();
-
-  const apiRef = useGridApiRef();
 
   const locale = useLocale();
 
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const organization = searchParams.get("organization");
-
+  const tCatalog = useTranslations("catalog");
   const tCommon = useTranslations("common");
   const tMenus = useTranslations("menus");
 
   const {
-    data: { data: rows, total: rowCount } = {
-      data: initialRows,
-      total: initialRowCount,
-    },
-    mutate,
+    data: { data: rows } = { data: initialRows },
     isValidating,
-  } = useSWR(
-    !loading && [
-      `/api/menus/${menuId}/menu-sections`,
-      filterModel.items[0]?.field,
-      filterModel.items[0]?.operator,
-      filterModel.items[0]?.value,
-      filterModel.quickFilterValues,
-      paginationModel.page,
-      paginationModel.pageSize,
-      sortModel,
-    ],
-    async () => {
-      return fetcher<MenuSectionListResponse>(
-        `/api/menus/${menuId}/menu-sections?${getDataGridSearchParams(paginationModel, filterModel, sortModel)}`,
-      );
-    },
+    mutate,
+  } = useSWR<Pick<StoreCatalogSectionListResponse, "data">>(
+    !loading && `/api/organizations/${organizationSlug}/catalog/sections`,
     {
-      fallbackData: { data: initialRows, total: initialRowCount },
-      keepPreviousData: true,
+      fallbackData: { data: initialRows },
       onSuccess: () => {
         setTimeout(() => {
           apiRef.current?.autosizeColumns(autosizeOptions);
@@ -158,111 +77,153 @@ const MenusMenuId = ({
     },
   );
 
-  const handleViewSection = useCallback(
-    (section: MenuSection) => {
-      const searchParams = new URLSearchParams({
-        ...(organization && { organization }),
-        ...DEFAULT_PAGINATION_QUERY,
-      });
-      router.push(`/menus/sections/${section.id}?${searchParams.toString()}`);
-    },
-    [organization, router],
+  const { data: stations } = useSWR<KitchenStation[]>(
+    !loading && `/api/organizations/${organizationSlug}/kitchen-stations`,
+  );
+
+  // 只有一個工作站時不需要指定，跟編輯視窗一樣不顯示
+  const stationNames = useMemo(
+    () =>
+      stations && stations.length > 1
+        ? new Map(stations.map(({ id, name }) => [id, name]))
+        : undefined,
+    [stations],
+  );
+
+  const sectionNames = useMemo(
+    () => new Map(rows.map(({ id, name }) => [id, localize(name, locale)])),
+    [locale, rows],
   );
 
   const handleUpdateSection = useCallback(
-    (section: MenuSection) => {
+    (section: StoreCatalogSection) => {
       setDialog({
-        content: <UpdateMenuSectionDialog mutate={mutate} section={section} />,
+        content: (
+          <UpdateMenuSectionDialog
+            mutate={mutate}
+            organizationSlug={organizationSlug}
+            section={section}
+          />
+        ),
         formId: "update-section-form",
         open: true,
         title: tMenus("sections.actions.updateSection.title"),
       });
     },
-    [mutate, setDialog, tMenus],
+    [mutate, organizationSlug, setDialog, tMenus],
   );
 
   const columns = useMemo<GridColDef[]>(
     () => [
-      {
-        disableColumnMenu: true,
-        disableExport: true,
-        field: "actions",
-        filterable: false,
-        headerName: tMenus("sections.actions.label"),
-        renderCell: ({ row }: GridRenderCellParams<MenuSection>) => (
-          <ActionsStack direction="row">
-            <Tooltip title={tMenus("sections.actions.viewItems.title")}>
-              <IconButton
-                onClick={(event) => {
-                  event.stopPropagation();
-
-                  handleViewSection(row);
-                }}
-                size="small"
-              >
-                <ListAlt fontSize="small" />
-              </IconButton>
-            </Tooltip>
-            {canWrite && (
-              <Tooltip title={tMenus("sections.actions.updateSection.title")}>
-                <IconButton
-                  onClick={(event) => {
-                    event.stopPropagation();
-
-                    handleUpdateSection(row);
-                  }}
-                  size="small"
-                >
-                  <Edit fontSize="small" />
-                </IconButton>
-              </Tooltip>
-            )}
-            {canViewAuditLog && <AuditLogButton resourceId={row.id} />}
-          </ActionsStack>
-        ),
-        resizable: false,
-        sortable: false,
-      },
+      ...(canViewAuditLog || canWrite
+        ? [
+            {
+              disableColumnMenu: true,
+              disableExport: true,
+              field: "actions",
+              filterable: false,
+              headerName: tMenus("sections.actions.label"),
+              renderCell: ({
+                row,
+              }: GridRenderCellParams<StoreCatalogSection>) => (
+                <ActionsStack direction="row">
+                  {canWrite && (
+                    <Tooltip
+                      title={tMenus("sections.actions.updateSection.title")}
+                    >
+                      <IconButton
+                        onClick={() => handleUpdateSection(row)}
+                        size="small"
+                      >
+                        <Edit fontSize="small" />
+                      </IconButton>
+                    </Tooltip>
+                  )}
+                  {canViewAuditLog && <AuditLogButton resourceId={row.id} />}
+                </ActionsStack>
+              ),
+              resizable: false,
+              sortable: false,
+            },
+          ]
+        : []),
       {
         field: "name",
-        filterOperators: stringFilterOperators,
         headerName: tMenus("sections.name.label"),
-        valueGetter: (_value: unknown, row: MenuSection) =>
+        valueGetter: (_value: unknown, row: StoreCatalogSection) =>
           localize(row.name, locale),
       },
       {
+        field: "parentCatalogSectionId",
+        headerName: tCatalog("sections.parent.label"),
+        renderCell: renderEmptyableCell,
+        valueGetter: (value: StoreCatalogSection["parentCatalogSectionId"]) =>
+          value && sectionNames.get(value),
+      },
+      {
+        field: "hidden",
+        headerName: tMenus("sections.hidden.status"),
+        renderCell: ({ row }: GridRenderCellParams<StoreCatalogSection>) => (
+          <Chip
+            color={row.settings.hidden ? "default" : "success"}
+            label={tMenus(`sections.hidden.options.${row.settings.hidden}`)}
+            size="small"
+            variant="outlined"
+          />
+        ),
+        valueGetter: (_value: unknown, { settings }: StoreCatalogSection) =>
+          tMenus(`sections.hidden.options.${settings.hidden}`),
+      },
+      ...(stationNames
+        ? [
+            {
+              field: "kitchenStationId",
+              headerName: `${tMenus("kitchenStation.label")} ${tCommon("optional")}`,
+              renderCell: renderEmptyableCell,
+              valueGetter: (
+                _value: unknown,
+                { settings }: StoreCatalogSection,
+              ) =>
+                settings.kitchenStationId &&
+                stationNames.get(settings.kitchenStationId),
+            },
+          ]
+        : []),
+      {
+        field: "ownerOrganizationId",
+        headerName: tCatalog("sections.scope.label"),
+        valueGetter: (value: StoreCatalogSection["ownerOrganizationId"]) =>
+          tCatalog(
+            value === null
+              ? "sections.scope.brand"
+              : "sections.scope.exclusive",
+          ),
+      },
+      {
         field: "description",
-        filterOperators: stringFilterOperators,
         headerName: `${tMenus("sections.description.label")} ${tCommon("optional")}`,
         maxWidth: 320,
         renderCell: renderEmptyableCell,
-        valueGetter: (_value: unknown, row: MenuSection) =>
+        valueGetter: (_value: unknown, row: StoreCatalogSection) =>
           localize(row.description, locale),
       },
       {
-        field: "createdAt",
-        filterOperators: dateFilterOperators,
-        headerName: tMenus("createdAt"),
-        valueFormatter: (value: string) =>
-          format.dateTime(new Date(value), "short"),
-      },
-      {
         field: "updatedAt",
-        filterOperators: dateFilterOperators,
         headerName: tMenus("updatedAt"),
-        valueFormatter: (value: string) =>
-          format.dateTime(new Date(value), "short"),
+        type: "dateTime",
+        valueFormatter: (value: Date) => format.dateTime(value, "short"),
+        valueGetter: (value: string) => new Date(value),
       },
     ],
     [
       canViewAuditLog,
       canWrite,
-      dateFilterOperators,
       format,
       handleUpdateSection,
-      handleViewSection,
       locale,
-      stringFilterOperators,
+      sectionNames,
+      stationNames,
+      tCatalog,
       tCommon,
       tMenus,
     ],
@@ -273,21 +234,10 @@ const MenusMenuId = ({
       {...DATA_GRID_PROPS}
       apiRef={apiRef}
       columns={columns}
-      filterMode="server"
-      filterModel={filterModel}
       loading={loading || isValidating}
-      onFilterModelChange={handleFilterModelChange}
-      onPaginationModelChange={handlePaginationModelChange}
-      onSortModelChange={handleSortModelChange}
-      pageSizeOptions={getPageSizeOptions(paginationModel.pageSize)}
-      paginationMode="server"
-      paginationModel={paginationModel}
-      rowCount={rowCount}
       rows={rows}
-      sortingMode="server"
-      sortModel={sortModel}
     />
   );
 };
 
-export default MenusMenuId;
+export default MenusSections;

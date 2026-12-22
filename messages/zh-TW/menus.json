@@ -66,9 +66,6 @@
         "title": "刪除品項"
       },
       "label": "操作",
-      "manageItem": {
-        "title": "管理品項"
-      },
       "reorderItem": {
         "cancel": {
           "label": "取消品項排序"
@@ -84,24 +81,6 @@
         "success": "成功更新品項 {name}",
         "title": "編輯品項"
       }
-    },
-    "addOns": {
-      "actions": {
-        "createAddOn": {
-          "success": "成功新增{name}"
-        },
-        "label": "操作",
-        "updateAddOn": {
-          "success": "成功更新{name}"
-        }
-      },
-      "addOnMenuItemId": {
-        "label": "加購品項"
-      },
-      "addOnMenuSectionId": {
-        "label": "加購分組"
-      },
-      "label": "加購"
     },
     "description": {
       "label": "描述",
@@ -134,12 +113,6 @@
         "FivePungent": "植物五辛素",
         "None": "非素食"
       }
-    },
-    "modifierGroups": {
-      "actions": {
-        "label": "操作"
-      },
-      "label": "選項"
     },
     "name": {
       "label": "品項名稱",
@@ -273,36 +246,6 @@
     "priceSetByBrand": "本店未開放自訂售價，售價與促銷價依品牌設定"
   },
   "modifierGroups": {
-    "actions": {
-      "createGroup": {
-        "success": "成功新增選項群組 {name}",
-        "title": "新增選項群組"
-      },
-      "deleteGroup": {
-        "confirm": "確定要刪除 <bold>{name}</bold> 嗎？群組底下的選項將一併刪除，已掛載此群組的品項也將不再提供這些選項。",
-        "success": "成功刪除選項群組 {name}",
-        "title": "刪除選項群組"
-      },
-      "label": "操作",
-      "reorderGroup": {
-        "cancel": {
-          "label": "取消選項群組排序"
-        },
-        "save": {
-          "confirm": "確定要儲存<bold>選項群組</bold>排序嗎？",
-          "label": "儲存選項群組排序",
-          "success": "排序已儲存"
-        },
-        "title": "選項群組排序"
-      },
-      "updateGroup": {
-        "success": "成功更新選項群組 {name}",
-        "title": "編輯選項群組"
-      },
-      "viewModifiers": {
-        "title": "查看選項"
-      }
-    },
     "displayName": {
       "label": "群組名稱",
       "placeholder": "請輸入您的群組名稱"
@@ -355,7 +298,9 @@
         "helperText": "以選了此選項的品項與加購份數合計；登入會員以當日累計計算，未登入的客人以每筆訂單計算"
       }
     },
+    "label": "選項",
     "priceAdjustment": {
+      "helperText": "{hasBrandPrice, select, true {留空時跟隨品牌，目前加價 {price}} other {留空時跟隨品牌，目前不加價}}",
       "label": "加價金額",
       "placeholder": "請輸入您的加價金額"
     }
@@ -403,15 +348,21 @@
       "updateSection": {
         "success": "成功更新分類 {name}",
         "title": "編輯分類"
-      },
-      "viewItems": {
-        "title": "查看品項"
       }
     },
     "allItems": "所有品項",
     "description": {
       "label": "描述",
       "placeholder": "請輸入您的分類描述"
+    },
+    "hidden": {
+      "helperText": "開啟後，這個分類與其下所有品項不會出現在本店的點餐頁",
+      "label": "在本店點餐菜單隱藏",
+      "options": {
+        "false": "顯示",
+        "true": "隱藏"
+      },
+      "status": "點餐菜單"
     },
     "label": "分類",
     "name": {

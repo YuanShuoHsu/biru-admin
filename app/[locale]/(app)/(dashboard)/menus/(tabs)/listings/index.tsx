@@ -6,8 +6,10 @@ import { enqueueSnackbar } from "notistack";
 import { useCallback, useMemo } from "react";
 import useSWR from "swr";
 
+import MenuLabelsCell from "@/app/[locale]/(app)/(dashboard)/menus/MenuLabelsCell";
 import UpdateListingDialog from "@/app/[locale]/(app)/(dashboard)/menus/UpdateListingDialog";
 
+import AuditLogButton from "@/components/AuditLogButton";
 import DataGrid from "@/components/DataGrid";
 import EmptyCell, { renderEmptyableCell } from "@/components/EmptyCell";
 
@@ -25,7 +27,7 @@ import {
 } from "@/hooks/useFilterOperators";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 
-import { AddBusiness, Edit } from "@mui/icons-material";
+import { AddBusiness, Edit, SoupKitchen } from "@mui/icons-material";
 import { Box, Chip, IconButton, Stack, styled, Tooltip } from "@mui/material";
 import type { GridColDef, GridRenderCellParams } from "@mui/x-data-grid";
 import { useGridApiRef } from "@mui/x-data-grid";
@@ -40,12 +42,14 @@ import type {
 } from "@/types/catalog";
 import type { FilterOperator, SortDirection } from "@/types/dataGrid";
 import type { MenuItem } from "@/types/menus";
+import type { PrepTimeResponse } from "@/types/orders";
 import type { Organization } from "@/types/organizations";
 
 import { getDataGridSearchParams } from "@/utils/dataGrid";
 import { getMenuEnumOptions } from "@/utils/enumOptions";
 import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
+import { getHref } from "@/utils/href";
 import { localize } from "@/utils/locale";
 
 const ActionsStack = styled(Stack)(({ theme }) => ({
@@ -78,6 +82,8 @@ interface MenusListingsProps {
   canCreate?: boolean;
   canEditPrice?: boolean;
   canUpdateAvailability?: boolean;
+  canViewAuditLog?: boolean;
+  canViewRecipe?: boolean;
   canWrite?: boolean;
   filterField?: StoreCatalogItemFilterField;
   filterOperator?: FilterOperator;
@@ -86,6 +92,7 @@ interface MenusListingsProps {
   organization?: Organization;
   page?: number;
   pageSize?: number;
+  prepTimes?: PrepTimeResponse[];
   quickFilterValue?: string;
   rowCount?: number;
   rows?: StoreCatalogItem[];
@@ -97,6 +104,8 @@ const MenusListings = ({
   canCreate = false,
   canEditPrice = false,
   canUpdateAvailability = false,
+  canViewAuditLog = false,
+  canViewRecipe = false,
   canWrite = false,
   filterField,
   filterOperator,
@@ -105,6 +114,7 @@ const MenusListings = ({
   organization,
   page = 1,
   pageSize = DEFAULT_PAGE_SIZE,
+  prepTimes,
   quickFilterValue,
   rowCount: initialRowCount = 0,
   rows: initialRows = [],
@@ -150,12 +160,25 @@ const MenusListings = ({
 
   const tCatalog = useTranslations("catalog");
   const tCommon = useTranslations("common");
+  const tInventory = useTranslations("inventory");
   const tMenus = useTranslations("menus");
   const tOrder = useTranslations("order");
 
   const enumOptions = useMemo(
     () => getMenuEnumOptions(tMenus, tOrder),
     [tMenus, tOrder],
+  );
+
+  const medianPrepMinutesOf = useMemo(
+    () =>
+      prepTimes &&
+      new Map(
+        prepTimes.map(({ medianMinutes, menuItemId }) => [
+          menuItemId,
+          medianMinutes,
+        ]),
+      ),
+    [prepTimes],
   );
 
   const {
@@ -209,8 +232,14 @@ const MenusListings = ({
   );
 
   const hasActions = useMemo(
-    () => rows.some((row) => canCreateListing(row) || canUpdateListing(row)),
-    [canCreateListing, canUpdateListing, rows],
+    () =>
+      rows.some(
+        (row) =>
+          canCreateListing(row) ||
+          canUpdateListing(row) ||
+          (!!row.listing && (canViewAuditLog || canViewRecipe)),
+      ),
+    [canCreateListing, canUpdateListing, canViewAuditLog, canViewRecipe, rows],
   );
 
   const handleCreateListing = useCallback(
@@ -305,6 +334,22 @@ const MenusListings = ({
                       </StyledIconButton>
                     </Tooltip>
                   )}
+                  {canViewRecipe && row.listing && (
+                    <Tooltip title={tInventory("recipes.label")}>
+                      <IconButton
+                        href={getHref(
+                          `/menus/listings/${row.listing.menuItemId}/ingredients`,
+                          { organization: organizationSlug },
+                        )}
+                        size="small"
+                      >
+                        <SoupKitchen fontSize="small" />
+                      </IconButton>
+                    </Tooltip>
+                  )}
+                  {canViewAuditLog && row.listing && (
+                    <AuditLogButton resourceId={row.listing.menuItemId} />
+                  )}
                 </ActionsStack>
               ),
               resizable: false,
@@ -395,6 +440,16 @@ const MenusListings = ({
         valueOptions: enumOptions.availability,
       },
       {
+        description: tMenus("items.labels.description"),
+        field: "labels",
+        filterable: false,
+        headerName: tMenus("items.labels.label"),
+        renderCell: ({ row }: GridRenderCellParams<StoreCatalogItem>) => (
+          <MenuLabelsCell item={row} />
+        ),
+        sortable: false,
+      },
+      {
         field: "price",
         filterOperators: numberFilterOperators,
         headerName: tMenus("items.offers.price.label"),
@@ -423,6 +478,88 @@ const MenusListings = ({
                 listing.offer.priceCurrency,
               ),
       },
+      {
+        field: "priceSpecificationValidFrom",
+        filterable: false,
+        headerName: `${tMenus("items.offers.priceSpecification.validFrom.label")} ${tCommon("optional")}`,
+        renderCell: renderEmptyableCell,
+        sortable: false,
+        valueFormatter: (value?: string | null) =>
+          value ? format.dateTime(new Date(value), "date") : "",
+        valueGetter: (_value: unknown, { listing }: StoreCatalogItem) =>
+          listing?.offer?.priceSpecification?.validFrom,
+      },
+      {
+        field: "priceSpecificationValidThrough",
+        filterable: false,
+        headerName: `${tMenus("items.offers.priceSpecification.validThrough.label")} ${tCommon("optional")}`,
+        renderCell: renderEmptyableCell,
+        sortable: false,
+        valueFormatter: (value?: string | null) =>
+          value ? format.dateTime(new Date(value), "date") : "",
+        valueGetter: (_value: unknown, { listing }: StoreCatalogItem) =>
+          listing?.offer?.priceSpecification?.validThrough,
+      },
+      {
+        field: "inventoryLevel",
+        filterable: false,
+        headerName: `${tMenus("items.offers.inventoryLevel.value.label")} ${tCommon("optional")}`,
+        renderCell: renderEmptyableCell,
+        sortable: false,
+        valueGetter: (_value: unknown, { listing }: StoreCatalogItem) =>
+          [
+            listing?.offer?.inventoryLevel?.value == null
+              ? ""
+              : listing.offer.dailyLimit == null
+                ? format.number(listing.offer.inventoryLevel.value)
+                : `${format.number(listing.offer.inventoryLevel.value)} / ${format.number(listing.offer.dailyLimit)}`,
+            listing?.offer?.inventoryLevel?.unitText,
+          ]
+            .join(" ")
+            .trim(),
+      },
+      {
+        field: "eligibleQuantity",
+        filterable: false,
+        headerName: `${tMenus("items.offers.eligibleQuantity.maxValue.label")} ${tCommon("optional")}`,
+        renderCell: renderEmptyableCell,
+        sortable: false,
+        valueGetter: (_value: unknown, { listing }: StoreCatalogItem) =>
+          listing?.offer?.eligibleQuantity == null
+            ? ""
+            : format.number(listing.offer.eligibleQuantity.maxValue),
+      },
+      {
+        field: "deliveryLeadTimeMinutes",
+        filterable: false,
+        headerName: `${tMenus("items.offers.deliveryLeadTimeMinutes.label")} ${tCommon("optional")}`,
+        renderCell: renderEmptyableCell,
+        sortable: false,
+        valueGetter: (_value: unknown, { listing }: StoreCatalogItem) =>
+          listing?.offer?.deliveryLeadTimeMinutes == null
+            ? ""
+            : `${format.number(listing.offer.deliveryLeadTimeMinutes)} ${tMenus("items.offers.deliveryLeadTimeMinutes.unit")}`,
+      },
+      ...(medianPrepMinutesOf
+        ? [
+            {
+              description: tMenus("items.observedPrepMinutes.description"),
+              field: "observedPrepMinutes",
+              filterable: false,
+              headerName: tMenus("items.observedPrepMinutes.label"),
+              renderCell: renderEmptyableCell,
+              sortable: false,
+              valueGetter: (_value: unknown, { listing }: StoreCatalogItem) => {
+                const minutes =
+                  listing && medianPrepMinutesOf.get(listing.menuItemId);
+
+                return minutes == null
+                  ? ""
+                  : `${format.number(minutes)} ${tMenus("items.offers.deliveryLeadTimeMinutes.unit")}`;
+              },
+            },
+          ]
+        : []),
       {
         field: "suggestedPrice",
         filterOperators: numberFilterOperators,
@@ -459,6 +596,8 @@ const MenusListings = ({
       booleanFilterOperators,
       canCreateListing,
       canUpdateListing,
+      canViewAuditLog,
+      canViewRecipe,
       dateFilterOperators,
       enumFilterOperators,
       enumOptions,
@@ -468,10 +607,13 @@ const MenusListings = ({
       handleUpdateListing,
       hasActions,
       locale,
+      medianPrepMinutesOf,
       numberFilterOperators,
+      organizationSlug,
       stringFilterOperators,
       tCatalog,
       tCommon,
+      tInventory,
       tMenus,
     ],
   );

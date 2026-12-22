@@ -53,7 +53,6 @@ import {
   EventBusy,
   EventNote,
   EventRepeat,
-  Extension,
   FactCheck,
   Fastfood,
   FolderShared,
@@ -124,15 +123,12 @@ import type {
   CatalogModifier,
   CatalogModifierGroup,
   CatalogSection,
+  StoreCatalogModifierListResponse,
+  StoreCatalogSectionListResponse,
 } from "@/types/catalog";
 import type { Coupon } from "@/types/coupons";
 import type { Ingredient, Supplier } from "@/types/inventory";
-import type {
-  MenuItem,
-  MenuSection,
-  Modifier,
-  ModifierGroup,
-} from "@/types/menus";
+import type { MenuItem } from "@/types/menus";
 import type { NavItem } from "@/types/navItem";
 import type { AdminOrderResponse } from "@/types/orders";
 import type { QuantBot } from "@/types/quant";
@@ -547,25 +543,12 @@ const routes: Route[] = [
       {
         children: [
           {
-            children: [
-              auditLogsRoute,
-              {
-                children: [auditLogsRoute, recipeRoute],
-                icon: Checklist,
-                segment: "[modifierId]",
-                to: null,
-              },
-            ],
-            icon: Checklist,
-            segment: "[groupId]",
+            children: [auditLogsRoute, recipeRoute],
+            icon: Fastfood,
+            segment: "[menuItemId]",
+            to: null,
           },
         ],
-        icon: Tune,
-        label: "menus.modifierGroups.label",
-        query: ["organization", "page", "pageSize"],
-        segment: "modifier-groups",
-      },
-      {
         icon: Sell,
         label: "menus.listings.label",
         query: ["organization", "page", "pageSize"],
@@ -574,56 +557,29 @@ const routes: Route[] = [
       {
         children: [
           {
-            children: [
-              auditLogsRoute,
-              {
-                children: [
-                  {
-                    children: [
-                      {
-                        children: [auditLogsRoute],
-                        icon: Extension,
-                        label: "menus.items.addOns.label",
-                        segment: "[addOnId]",
-                        to: null,
-                      },
-                    ],
-                    icon: Extension,
-                    label: "menus.items.addOns.label",
-                    query: ["organization", "page", "pageSize"],
-                    segment: "add-ons",
-                  },
-                  auditLogsRoute,
-                  recipeRoute,
-                  {
-                    children: [
-                      {
-                        children: [auditLogsRoute],
-                        icon: Tune,
-                        label: "menus.items.modifierGroups.label",
-                        segment: "[linkId]",
-                        to: null,
-                      },
-                    ],
-                    icon: Tune,
-                    label: "menus.items.modifierGroups.label",
-                    query: ["organization", "page", "pageSize"],
-                    segment: "modifier-groups",
-                  },
-                ],
-                icon: Fastfood,
-                segment: "[menuItemId]",
-                to: null,
-              },
-            ],
+            children: [auditLogsRoute, recipeRoute],
+            icon: Checklist,
+            segment: "[modifierId]",
+            to: null,
+          },
+        ],
+        icon: Tune,
+        label: "menus.modifiers.label",
+        query: ["organization"],
+        segment: "modifiers",
+      },
+      {
+        children: [
+          {
+            children: [auditLogsRoute],
             icon: ListAlt,
-            query: ["organization", "page", "pageSize"],
-            segment: "[menuSectionId]",
+            segment: "[sectionId]",
+            to: null,
           },
         ],
         icon: Category,
         label: "menus.sections.label",
-        query: ["organization", "page", "pageSize"],
+        query: ["organization"],
         segment: "sections",
       },
     ],
@@ -1239,12 +1195,11 @@ const useDynamicLabels = (): Partial<Record<string, string>> => {
     catalogModifierId,
     catalogSectionId,
     couponId,
-    groupId,
     ingredientId,
     menuItemId,
-    menuSectionId,
     modifierId,
     orderId,
+    sectionId,
     slug,
     supplierId,
     teamId,
@@ -1280,13 +1235,18 @@ const useDynamicLabels = (): Partial<Record<string, string>> => {
   const teamName =
     organizationData?.teams.find(({ id }) => id === teamId)?.name || "";
 
-  const { data: menuSectionName = "" } = useSWR(
-    menuSectionId ? `/api/menu-sections/${menuSectionId}` : null,
-    async (url) => {
+  const { data: sectionName = "" } = useSWR(
+    sectionId && organizationQuery
+      ? [`/api/organizations/${organizationQuery}/catalog/sections`, sectionId]
+      : null,
+    async ([url, id]) => {
       try {
-        const { name } = await fetcher<MenuSection>(url);
+        const { data } = await fetcher<StoreCatalogSectionListResponse>(url);
 
-        return localize(name, locale);
+        return localize(
+          data.find((section) => section.id === id)?.name,
+          locale,
+        );
       } catch {
         return "";
       }
@@ -1452,26 +1412,21 @@ const useDynamicLabels = (): Partial<Record<string, string>> => {
     },
   );
 
-  const { data: modifierGroupName = "" } = useSWR(
-    groupId ? `/api/modifier-groups/${groupId}` : null,
-    async (url) => {
-      try {
-        const { displayName } = await fetcher<ModifierGroup>(url);
-
-        return localize(displayName, locale);
-      } catch {
-        return "";
-      }
-    },
-  );
-
   const { data: modifierName = "" } = useSWR(
-    modifierId ? `/api/modifiers/${modifierId}` : null,
-    async (url) => {
+    modifierId && organizationQuery
+      ? [
+          `/api/organizations/${organizationQuery}/catalog/modifiers`,
+          modifierId,
+        ]
+      : null,
+    async ([url, id]) => {
       try {
-        const { displayName } = await fetcher<Modifier>(url);
+        const { data } = await fetcher<StoreCatalogModifierListResponse>(url);
 
-        return localize(displayName, locale);
+        return localize(
+          data.find((modifier) => modifier.id === id)?.displayName,
+          locale,
+        );
       } catch {
         return "";
       }
@@ -1486,12 +1441,11 @@ const useDynamicLabels = (): Partial<Record<string, string>> => {
     catalogModifierId: catalogModifierName,
     catalogSectionId: catalogSectionName,
     couponId: couponCode,
-    groupId: modifierGroupName,
     ingredientId: ingredientName,
     menuItemId: menuItemName,
-    menuSectionId: menuSectionName,
     modifierId: modifierName,
     orderId: orderNumber,
+    sectionId: sectionName,
     slug: organizationSlugName,
     supplierId: supplierName,
     teamId: teamName,

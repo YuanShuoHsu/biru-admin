@@ -66,9 +66,6 @@
         "title": "Delete item"
       },
       "label": "Actions",
-      "manageItem": {
-        "title": "Manage item"
-      },
       "reorderItem": {
         "cancel": {
           "label": "Cancel Items Reorder"
@@ -84,24 +81,6 @@
         "success": "Item {name} updated",
         "title": "Edit item"
       }
-    },
-    "addOns": {
-      "actions": {
-        "createAddOn": {
-          "success": "{name} added"
-        },
-        "label": "Actions",
-        "updateAddOn": {
-          "success": "{name} updated"
-        }
-      },
-      "addOnMenuItemId": {
-        "label": "Add-on item"
-      },
-      "addOnMenuSectionId": {
-        "label": "Add-on section"
-      },
-      "label": "Add-ons"
     },
     "description": {
       "label": "Description",
@@ -134,12 +113,6 @@
         "FivePungent": "Vegetarian with five pungent spices",
         "None": "Not vegetarian"
       }
-    },
-    "modifierGroups": {
-      "actions": {
-        "label": "Actions"
-      },
-      "label": "Modifiers"
     },
     "name": {
       "label": "Item name",
@@ -273,36 +246,6 @@
     "priceSetByBrand": "This store follows the brand's prices and promotions"
   },
   "modifierGroups": {
-    "actions": {
-      "createGroup": {
-        "success": "Modifier group {name} created",
-        "title": "Create modifier group"
-      },
-      "deleteGroup": {
-        "confirm": "Are you sure you want to delete <bold>{name}</bold>? The modifiers in this group will also be deleted, and menu items that use this group will no longer offer them.",
-        "success": "Modifier group {name} deleted",
-        "title": "Delete modifier group"
-      },
-      "label": "Actions",
-      "reorderGroup": {
-        "cancel": {
-          "label": "Cancel Modifier Groups Reorder"
-        },
-        "save": {
-          "confirm": "Are you sure you want to save <bold>modifier groups</bold> reorder?",
-          "label": "Save Modifier Groups Reorder",
-          "success": "Reorder saved"
-        },
-        "title": "Reorder Modifier Groups"
-      },
-      "updateGroup": {
-        "success": "Modifier group {name} updated",
-        "title": "Edit modifier group"
-      },
-      "viewModifiers": {
-        "title": "View modifiers"
-      }
-    },
     "displayName": {
       "label": "Group name",
       "placeholder": "Please enter your group name"
@@ -355,7 +298,9 @@
         "helperText": "Counts the servings of items and add-ons with this option chosen; signed-in members are counted per day; guests are counted per order"
       }
     },
+    "label": "Modifiers",
     "priceAdjustment": {
+      "helperText": "{hasBrandPrice, select, true {Leave blank to follow the brand, now {price}} other {Leave blank to follow the brand, which adds no charge}}",
       "label": "Price adjustment",
       "placeholder": "Please enter your price adjustment"
     }
@@ -403,15 +348,21 @@
       "updateSection": {
         "success": "Section {name} updated",
         "title": "Edit section"
-      },
-      "viewItems": {
-        "title": "View items"
       }
     },
     "allItems": "All items",
     "description": {
       "label": "Description",
       "placeholder": "Please enter your section description"
+    },
+    "hidden": {
+      "helperText": "When on, this section and everything under it are left out of this store's ordering page",
+      "label": "Hide on this store's order menu",
+      "options": {
+        "false": "Shown",
+        "true": "Hidden"
+      },
+      "status": "Order menu"
     },
     "label": "Sections",
     "name": {

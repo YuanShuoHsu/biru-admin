@@ -24,12 +24,14 @@ import type {
   StoreCatalogItemSortField,
 } from "@/types/catalog";
 import type { FilterOperator, SortDirection } from "@/types/dataGrid";
+import type { PrepTimeResponse } from "@/types/orders";
 import type { Organization } from "@/types/organizations";
 
 import { getQuickFilterEnums, resolveGridSearchParams } from "@/utils/dataGrid";
 import { getMenuEnumOptions } from "@/utils/enumOptions";
 import { type FetchResult, settle } from "@/utils/fetcher";
 import { getAdminStoreCatalogItems } from "@/utils/menus";
+import { getAdminPrepTimes } from "@/utils/orders";
 import { getOrganization, hasRolePermission } from "@/utils/organizations";
 import {
   getMemberRole,
@@ -66,6 +68,8 @@ interface MenusListingsContentProps {
   canCreate: boolean;
   canEditPrice: boolean;
   canUpdateAvailability: boolean;
+  canViewAuditLog: boolean;
+  canViewRecipe: boolean;
   canWrite: boolean;
   filterField?: StoreCatalogItemFilterField;
   filterOperator?: FilterOperator;
@@ -74,6 +78,7 @@ interface MenusListingsContentProps {
   organization: Organization;
   page: number;
   pageSize: number;
+  prepTimes: Promise<PrepTimeResponse[] | undefined>;
   quickFilterValue?: string;
   sortBy?: StoreCatalogItemSortField;
   sortDirection?: SortDirection;
@@ -81,6 +86,7 @@ interface MenusListingsContentProps {
 
 const MenusListingsContent = async ({
   items: itemsResult,
+  prepTimes: prepTimesResult,
   ...props
 }: MenusListingsContentProps) => {
   const { data: items, error: itemsError } = await itemsResult;
@@ -88,10 +94,13 @@ const MenusListingsContent = async ({
 
   const { items: rows, total: rowCount } = items;
 
+  const prepTimes = await prepTimesResult;
+
   return (
     <MenusListings
       {...props}
       key={props.organization.slug}
+      prepTimes={prepTimes}
       rowCount={rowCount}
       rows={rows}
     />
@@ -177,11 +186,19 @@ const MenusListingsPage = async ({
   const canUpdateAvailability = hasRolePermission(role, {
     itemAvailability: ["update"],
   });
+  const canViewAuditLog = hasRolePermission(role, { auditLog: ["read"] });
+  const canViewRecipe = hasRolePermission(role, { inventory: ["read"] });
+  const canReadOrders = hasRolePermission(role, { order: ["read"] });
   // 門市沒開自訂售價時後端拒絕改價（403 priceSetByBrand），平台管理員除外
   const canEditPrice =
     canWrite &&
     (session?.user?.role === "admin" ||
       !!organizationDetail?.allowLocalPricing);
+  const prepTimes = items.then(({ error }) =>
+    !error && canReadOrders
+      ? getAdminPrepTimes(organization.slug, fetchOptions)
+      : undefined,
+  );
 
   return (
     <Suspense fallback={<MenusListings loading />}>
@@ -189,6 +206,8 @@ const MenusListingsPage = async ({
         canCreate={canCreate}
         canEditPrice={canEditPrice}
         canUpdateAvailability={canUpdateAvailability}
+        canViewAuditLog={canViewAuditLog}
+        canViewRecipe={canViewRecipe}
         canWrite={canWrite}
         filterField={filterField}
         filterOperator={filterOperator}
@@ -197,6 +216,7 @@ const MenusListingsPage = async ({
         organization={organization}
         page={page}
         pageSize={pageSize}
+        prepTimes={prepTimes}
         quickFilterValue={quickFilterValue}
         sortBy={sortBy}
         sortDirection={sortDirection}
