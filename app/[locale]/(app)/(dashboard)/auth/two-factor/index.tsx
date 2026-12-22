@@ -146,10 +146,12 @@ const AuthTwoFactor = ({ methods, redirectTo }: AuthTwoFactorProps) => {
       return;
     }
 
-    const { data: session } = await authClient.getSession();
-    setSession(session);
+    const { data: session, error: sessionError } =
+      await authClient.getSession();
+    if (!sessionError) setSession(session);
 
     const canAccessAdmin =
+      !!sessionError ||
       session?.user.role === "admin" ||
       (await authClient.organization.list()).data?.length !== 0;
 
@@ -169,6 +171,7 @@ const AuthTwoFactor = ({ methods, redirectTo }: AuthTwoFactorProps) => {
     );
 
     router.replace(redirectTo || DEFAULT_AUTHENTICATED_ROUTE);
+    if (sessionError) router.refresh();
   });
 
   return (

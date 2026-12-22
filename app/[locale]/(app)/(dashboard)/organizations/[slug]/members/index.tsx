@@ -487,15 +487,15 @@ const OrganizationsSlugMembers = ({
                   { variant: "error" },
                 );
 
-                if (session) {
-                  await authClient.multiSession.revoke({
+                const revoked =
+                  session &&
+                  (await authClient.multiSession.revoke({
                     sessionToken: session.session.token,
-                  });
-                }
+                  }));
 
                 await unsubscribePush();
 
-                setSession(null);
+                if (!revoked?.error) setSession(null);
                 router.replace("/");
 
                 return;
