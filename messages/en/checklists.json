@@ -63,7 +63,10 @@
       "label": "Items",
       "maxValue": "Max",
       "minValue": "Min",
+      "moveDown": "Move down",
+      "moveUp": "Move up",
       "remove": "Remove item",
+      "startedHint": "A checklist already started today keeps its current items. Changes apply from the next business day.",
       "type": {
         "check": "Checkbox",
         "label": "Type",

@@ -17,7 +17,12 @@ import NumberField from "@/components/NumberField";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 
-import { Add, DeleteOutlined } from "@mui/icons-material";
+import {
+  Add,
+  ArrowDownward,
+  ArrowUpward,
+  DeleteOutlined,
+} from "@mui/icons-material";
 import {
   Button,
   FormControlLabel,
@@ -27,6 +32,7 @@ import {
   Stack,
   Switch,
   TextField,
+  Tooltip,
   Typography,
 } from "@mui/material";
 import { styled } from "@mui/material/styles";
@@ -48,7 +54,7 @@ const ItemRowStack = styled(Stack)(({ theme }) => ({
   gap: theme.spacing(1),
 }));
 
-const StyledIconButton = styled(IconButton)(({ theme }) => ({
+const ItemActionsStack = styled(Stack)(({ theme }) => ({
   marginTop: theme.spacing(1),
 }));
 
@@ -104,7 +110,10 @@ const ChecklistTemplateDialog = ({
     resolver: zodResolver(checklistTemplateFormSchema),
   });
 
-  const { append, fields, remove } = useFieldArray({ control, name: "items" });
+  const { append, fields, move, remove } = useFieldArray({
+    control,
+    name: "items",
+  });
 
   const [enabled, items, timing] = useWatch({
     control,
@@ -212,6 +221,9 @@ const ChecklistTemplateDialog = ({
         label={tChecklists("enabled")}
       />
       <Typography variant="subtitle2">{tChecklists("items.label")}</Typography>
+      {template && (
+        <FormHelperText>{tChecklists("items.startedHint")}</FormHelperText>
+      )}
       {errors.items?.message && (
         <FormHelperText error>{errors.items.message}</FormHelperText>
       )}
@@ -260,14 +272,41 @@ const ChecklistTemplateDialog = ({
               {measurementField(index, "maxValue")}
             </>
           )}
-          <StyledIconButton
-            aria-label={tChecklists("items.remove")}
-            color="error"
-            onClick={() => remove(index)}
-            size="small"
-          >
-            <DeleteOutlined fontSize="small" />
-          </StyledIconButton>
+          <ItemActionsStack direction="row">
+            <Tooltip title={tChecklists("items.moveUp")}>
+              <span>
+                <IconButton
+                  aria-label={tChecklists("items.moveUp")}
+                  disabled={index === 0}
+                  onClick={() => move(index, index - 1)}
+                  size="small"
+                >
+                  <ArrowUpward fontSize="small" />
+                </IconButton>
+              </span>
+            </Tooltip>
+            <Tooltip title={tChecklists("items.moveDown")}>
+              <span>
+                <IconButton
+                  aria-label={tChecklists("items.moveDown")}
+                  disabled={index === fields.length - 1}
+                  onClick={() => move(index, index + 1)}
+                  size="small"
+                >
+                  <ArrowDownward fontSize="small" />
+                </IconButton>
+              </span>
+            </Tooltip>
+            <Tooltip title={tChecklists("items.remove")}>
+              <IconButton
+                color="error"
+                onClick={() => remove(index)}
+                size="small"
+              >
+                <DeleteOutlined fontSize="small" />
+              </IconButton>
+            </Tooltip>
+          </ItemActionsStack>
         </ItemRowStack>
       ))}
       <Button
