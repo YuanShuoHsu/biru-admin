@@ -34,6 +34,10 @@
       "placeholder": "항목 또는 섹션 추가",
       "wholeSection": "섹션 전체"
     },
+    "catalogSectionId": {
+      "helperText": "섹션을 변경하면 새 섹션의 맨 앞에 표시됩니다",
+      "label": "섹션"
+    },
     "discontinued": {
       "helperText": "켜면 모든 매장에서 함께 내려갑니다",
       "label": "판매 중단",

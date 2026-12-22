@@ -34,6 +34,10 @@
       "placeholder": "Add an item or section",
       "wholeSection": "Whole section"
     },
+    "catalogSectionId": {
+      "helperText": "After moving, the item appears first in the new section",
+      "label": "Section"
+    },
     "discontinued": {
       "helperText": "When on, the item is removed from every store",
       "label": "Discontinued",
