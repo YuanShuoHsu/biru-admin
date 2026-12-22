@@ -91,6 +91,10 @@ export const getAdminEnumOptions = (
     { label: tAdmins("emailSubscribed.subscribed"), value: "true" },
     { label: tAdmins("emailSubscribed.unsubscribed"), value: "false" },
   ],
+  emailVerified: [
+    { label: tAdmins("emailVerified.verified"), value: "true" },
+    { label: tAdmins("emailVerified.unverified"), value: "false" },
+  ],
   role: userRoleValues.map((value) => ({
     label: tAdmins(`role.${value}`),
     value,

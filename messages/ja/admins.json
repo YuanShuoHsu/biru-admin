@@ -38,6 +38,7 @@
         "label": "パスワード確認",
         "placeholder": "あなたのパスワードを再入力してください"
       },
+      "emailHint": "初めてパスワードでログインするときに確認メールが届き、確認が完了するとログインできます。",
       "firstName": {
         "label": "名",
         "placeholder": "あなたの名を入力してください"
@@ -157,6 +158,11 @@
     "label": "メール配信",
     "subscribed": "配信中",
     "unsubscribed": "未配信"
+  },
+  "emailVerified": {
+    "label": "メール確認",
+    "unverified": "未確認",
+    "verified": "確認済み"
   },
   "bio": "自己紹介",
   "image": "アバター",
