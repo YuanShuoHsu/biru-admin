@@ -452,7 +452,7 @@ const UpdateListingDialog = ({
             </Grid>
             <Grid size={{ xs: 12, sm: 6 }}>
               <DatePicker
-                disabled={!canEditPrice}
+                disabled={!canEditPrice || !priceSpecificationPrice}
                 label={`${tMenus("items.offers.priceSpecification.validFrom.label")} ${tCommon("optional")}`}
                 maxDate={
                   priceSpecificationValidThrough
@@ -485,7 +485,7 @@ const UpdateListingDialog = ({
             </Grid>
             <Grid size={{ xs: 12, sm: 6 }}>
               <DatePicker
-                disabled={!canEditPrice}
+                disabled={!canEditPrice || !priceSpecificationPrice}
                 label={`${tMenus("items.offers.priceSpecification.validThrough.label")} ${tCommon("optional")}`}
                 minDate={
                   priceSpecificationValidFrom
