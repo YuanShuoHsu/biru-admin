@@ -4372,23 +4372,6 @@ export interface paths {
     patch: operations["OrdersController_updateCustomer"];
     trace?: never;
   };
-  "/api/organizations/{organizationSlug}/orders/{orderId}/items/{orderItemId}/cup-received": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** 收到客人的自備杯（訂單製作中才可） */
-    post: operations["OrdersController_receiveItemCup"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   "/api/organizations/{organizationSlug}/orders/transitions/{toStatus}": {
     parameters: {
       query?: never;
@@ -14366,11 +14349,6 @@ export interface components {
       participantAvatar?: components["schemas"]["SharedCartAvatar"] | null;
       /** @description 從共享點餐單送單時，點這個品項的參與者送單當下顯示的暱稱 */
       participantNickname?: string | null;
-      /**
-       * Format: date-time
-       * @description 店員收到這杯自備杯的時間；未收或不是自備杯為 null
-       */
-      cupReceivedAt?: string | null;
       /** Format: date-time */
       createdAt: string;
       /** Format: date-time */
@@ -14443,6 +14421,8 @@ export interface components {
       createdAt: string;
       /** Format: date-time */
       updatedAt: string;
+      /** @description 有還沒全部退款的自備杯飲品，客人要把杯子交給店員 */
+      customerProvidedCup: boolean;
       /** @description 這張單可得的點數，與實際入點同一算法；未付款訂單依每 50 元 1 點、已付款訂單依付款時的快照計算。訪客訂單、終止狀態（取消／異常／退貨）或點數啟用前付款的訂單為 null */
       expectedPoints: number | null;
       /** @description 收到但無法計入這張訂單、正在退回或已退回的付款 */
@@ -14597,6 +14577,8 @@ export interface components {
       orderStatus: components["schemas"]["OrderBoardStatus"];
       /** @enum {string} */
       mode: "counter" | "dineIn" | "driveThru" | "pickup";
+      /** @description 有還沒全部退款的自備杯飲品，客人要把杯子交給店員 */
+      customerProvidedCup: boolean;
       /** Format: date-time */
       pickupTime?: string | null;
       tableNumber?: number | null;
@@ -14635,11 +14617,6 @@ export interface components {
       participantAvatar?: components["schemas"]["SharedCartAvatar"] | null;
       /** @description 從共享點餐單送單時，點這個品項的參與者送單當下顯示的暱稱 */
       participantNickname?: string | null;
-      /**
-       * Format: date-time
-       * @description 店員收到這杯自備杯的時間；未收或不是自備杯為 null
-       */
-      cupReceivedAt?: string | null;
       /** Format: date-time */
       createdAt: string;
       /** Format: date-time */
@@ -14788,6 +14765,8 @@ export interface components {
       createdAt: string;
       /** Format: date-time */
       updatedAt: string;
+      /** @description 有還沒全部退款的自備杯飲品，客人要把杯子交給店員 */
+      customerProvidedCup: boolean;
       /** @description 這張單可得的點數，與實際入點同一算法；未付款訂單依每 50 元 1 點、已付款訂單依付款時的快照計算。訪客訂單、終止狀態（取消／異常／退貨）或點數啟用前付款的訂單為 null */
       expectedPoints: number | null;
       /** @description 收到但無法計入這張訂單、正在退回或已退回的付款 */
@@ -14937,6 +14916,8 @@ export interface components {
       createdAt: string;
       /** Format: date-time */
       updatedAt: string;
+      /** @description 有還沒全部退款的自備杯飲品，客人要把杯子交給店員 */
+      customerProvidedCup: boolean;
       /** @description 這張單可得的點數，與實際入點同一算法；未付款訂單依每 50 元 1 點、已付款訂單依付款時的快照計算。訪客訂單、終止狀態（取消／異常／退貨）或點數啟用前付款的訂單為 null */
       expectedPoints: number | null;
       /** @description 收到但無法計入這張訂單、正在退回或已退回的付款 */
@@ -15898,7 +15879,6 @@ export interface components {
      */
     OrderErrorCode:
       | "cashUnavailableForMode"
-      | "cupAlreadyReceived"
       | "eligibleQuantityExceeded"
       | "embeddedPaymentAlreadyRequested"
       | "embeddedPaymentUnavailable"
@@ -15916,11 +15896,9 @@ export interface components {
       | "modifierUnavailable"
       | "modifierUnavailableForMode"
       | "notAwaitingPayment"
-      | "notOwnCupItem"
       | "onlinePaymentNotRequired"
       | "orderExportTooLarge"
       | "orderItemNotFound"
-      | "orderItemRefunded"
       | "orderNotDelivered"
       | "orderNotFound"
       | "orderQrSecretNeverRotated"
@@ -29638,36 +29616,6 @@ export interface operations {
       };
     };
   };
-  OrdersController_receiveItemCup: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        organizationSlug: string;
-        orderId: string;
-        orderItemId: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["OrderItemResponseDto"];
-        };
-      };
-      /** @description Internal server error */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
   OrdersController_applyTransitions: {
     parameters: {
       query?: never;
@@ -40135,7 +40083,6 @@ export const orderErrorCodeValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["OrderErrorCode"]
 > = [
   "cashUnavailableForMode",
-  "cupAlreadyReceived",
   "eligibleQuantityExceeded",
   "embeddedPaymentAlreadyRequested",
   "embeddedPaymentUnavailable",
@@ -40153,11 +40100,9 @@ export const orderErrorCodeValues: ReadonlyArray<
   "modifierUnavailable",
   "modifierUnavailableForMode",
   "notAwaitingPayment",
-  "notOwnCupItem",
   "onlinePaymentNotRequired",
   "orderExportTooLarge",
   "orderItemNotFound",
-  "orderItemRefunded",
   "orderNotDelivered",
   "orderNotFound",
   "orderQrSecretNeverRotated",

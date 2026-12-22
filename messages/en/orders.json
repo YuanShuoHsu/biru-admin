@@ -268,6 +268,7 @@
     "disconnected": "Live connection lost. Refreshing every {seconds} seconds…",
     "empty": "No orders in preparation",
     "orderCount": "{count, plural, one {# order} other {# orders}}",
+    "ownCup": "Customer's own cup: make it once you have the cup",
     "refunded": "Refunded",
     "sound": {
       "hint": "Press Start to play a sound when a new order arrives",
