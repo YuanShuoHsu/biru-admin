@@ -227,23 +227,30 @@ const MenusModifiers = ({
       {
         field: "priceAdjustment",
         headerName: tMenus("modifiers.priceAdjustment.label"),
-        valueGetter: (
-          _value: unknown,
-          { priceCurrency, settings }: StoreCatalogModifier,
+        type: "number",
+        valueFormatter: (
+          value: number | null,
+          { priceCurrency }: StoreCatalogModifier,
         ) =>
-          settings.priceAdjustment == null
+          value == null
             ? tMenus("listings.followBrandPrice")
-            : formatMoney(Number(settings.priceAdjustment), priceCurrency),
+            : formatMoney(value, priceCurrency),
+        valueGetter: (_value: unknown, { settings }: StoreCatalogModifier) =>
+          settings.priceAdjustment == null
+            ? null
+            : Number(settings.priceAdjustment),
       },
       {
         field: "suggestedPriceAdjustment",
         headerName: `${tCatalog("modifiers.priceAdjustment.label")} ${tCommon("optional")}`,
         renderCell: renderEmptyableCell,
+        type: "number",
+        valueFormatter: (value: number | null) =>
+          value == null ? "" : format.number(value),
         valueGetter: (
           _value: unknown,
           { priceAdjustment }: StoreCatalogModifier,
-        ) =>
-          priceAdjustment == null ? "" : format.number(Number(priceAdjustment)),
+        ) => (priceAdjustment == null ? null : Number(priceAdjustment)),
       },
       {
         field: "availableModes",

@@ -58,8 +58,8 @@ export const useCatalogItemFormSchema = () => {
           validThrough: z.string().trim(),
         })
         .refine(
-          ({ validFrom, validThrough }) =>
-            !validFrom || !validThrough || validFrom <= validThrough,
+          ({ price, validFrom, validThrough }) =>
+            !price || !validFrom || !validThrough || validFrom <= validThrough,
           {
             message: tValidation("validFrom.order"),
             path: ["validThrough"],
