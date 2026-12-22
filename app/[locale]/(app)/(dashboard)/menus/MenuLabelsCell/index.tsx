@@ -52,10 +52,15 @@ const MenuLabelsCell = ({
       </ChipsStack>
     );
 
-  const { allergens, animalOrigins, geneticallyModified, vegetarianCategory } =
-    labels;
+  const {
+    allergens,
+    animalOrigins,
+    complete,
+    geneticallyModified,
+    vegetarianCategory,
+  } = labels;
 
-  const mismatchedDiets = (suitableForDiet ?? []).filter(
+  const mismatchedDiets = (complete ? (suitableForDiet ?? []) : []).filter(
     (diet) =>
       (diet === "VegetarianDiet" && !vegetarianCategory) ||
       // 植物五辛素可能含奶蛋，推算結果分不出是否為純素，所以不提醒
@@ -66,6 +71,14 @@ const MenuLabelsCell = ({
 
   return (
     <ChipsStack direction="row">
+      {!complete && (
+        <Chip
+          color="warning"
+          label={tMenus("items.labels.incomplete")}
+          size="small"
+          variant="outlined"
+        />
+      )}
       {mismatchedDiets.map((diet) => (
         <Chip
           color="error"
@@ -113,14 +126,16 @@ const MenuLabelsCell = ({
           variant="outlined"
         />
       )}
-      <Chip
-        color={vegetarianCategory ? "success" : "default"}
-        label={tMenus(
-          `items.labels.vegetarianCategory.${vegetarianCategory ?? "None"}`,
-        )}
-        size="small"
-        variant="outlined"
-      />
+      {complete && (
+        <Chip
+          color={vegetarianCategory ? "success" : "default"}
+          label={tMenus(
+            `items.labels.vegetarianCategory.${vegetarianCategory ?? "None"}`,
+          )}
+          size="small"
+          variant="outlined"
+        />
+      )}
     </ChipsStack>
   );
 };

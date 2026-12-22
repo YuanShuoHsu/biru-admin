@@ -39,6 +39,7 @@ interface IngredientsPageProps {
     filterField?: string;
     filterOperator?: string;
     filterValue?: string;
+    labelsMissing?: string;
     lowStock?: string;
     organization?: string;
     page?: string;
@@ -70,6 +71,7 @@ interface IngredientsContentProps {
   ingredients: Promise<
     FetchResult<{ ingredients: Ingredient[]; total: number }>
   >;
+  labelsMissing: boolean;
   lowStock: boolean;
   organization: Organization;
   page: number;
@@ -175,6 +177,7 @@ const IngredientsPage = async ({
       )
     : [];
 
+  const labelsMissing = rawSearchParams.labelsMissing === "true";
   const lowStock = rawSearchParams.lowStock === "true";
 
   const ingredients = settle(
@@ -192,7 +195,7 @@ const IngredientsPage = async ({
         sortDirection,
       },
       fetchOptions,
-      lowStock,
+      { labelsMissing, lowStock },
     ),
   );
 
@@ -207,6 +210,7 @@ const IngredientsPage = async ({
         filterOperator={filterOperator}
         filterValue={filterValue}
         ingredients={ingredients}
+        labelsMissing={labelsMissing}
         lowStock={lowStock}
         organization={organization}
         page={page}

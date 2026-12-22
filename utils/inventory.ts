@@ -39,10 +39,14 @@ export const getIngredients = cache(
     organizationSlug: string,
     query: GridQuery<IngredientFilterField, IngredientSortField> = {},
     init?: RequestInit,
-    lowStock = false,
+    {
+      labelsMissing = false,
+      lowStock = false,
+    }: { labelsMissing?: boolean; lowStock?: boolean } = {},
   ) => {
     const params = getGridSearchParams(query);
 
+    if (labelsMissing) params.set("labelsMissing", "true");
     if (lowStock) params.set("lowStock", "true");
 
     const result = await fetcher<IngredientListResponse>(
