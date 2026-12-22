@@ -105,6 +105,12 @@ const Overview = ({
 
   const periodOrderCount = sumOf(stats?.ordersTrend.data ?? []);
 
+  const avgValues = (revenueTrend?.data ?? []).map((value, index) =>
+    stats?.ordersTrend.data[index]
+      ? Math.round(value / stats.ordersTrend.data[index])
+      : null,
+  );
+
   const revenue = revenueTrend && {
     ...getTrendColors(revenueTrend.percent),
     data: revenueTrend.data,
@@ -112,12 +118,8 @@ const Overview = ({
     total: sumOf(revenueTrend.data),
     avgTotal: periodOrderCount
       ? Math.round(sumOf(revenueTrend.data) / periodOrderCount)
-      : 0,
-    avgValues: revenueTrend.data.map((value, index) =>
-      stats?.ordersTrend.data[index]
-        ? Math.round(value / stats.ordersTrend.data[index])
-        : 0,
-    ),
+      : null,
+    avgValues: periodOrderCount ? avgValues : [],
   };
 
   return (
@@ -242,7 +244,9 @@ const Overview = ({
               title={tDashboard("charts.avgOrderValue")}
               value={
                 <Typography component="p" variant="h4">
-                  {formatMoney(revenue.avgTotal, currency)}
+                  {revenue.avgTotal === null
+                    ? "—"
+                    : formatMoney(revenue.avgTotal, currency)}
                 </Typography>
               }
             >
@@ -255,13 +259,16 @@ const Overview = ({
                   {
                     area: true,
                     color: chartColor,
+                    connectNulls: true,
                     curve: "linear",
                     data: revenue.avgValues,
                     id: "avg-order-value",
                     label: tDashboard("charts.avgOrderValue"),
-                    showMark: false,
+                    showMark:
+                      revenue.avgValues.filter((value) => value !== null)
+                        .length === 1,
                     valueFormatter: (value) =>
-                      formatMoney(value ?? 0, currency),
+                      value === null ? null : formatMoney(value, currency),
                   },
                 ]}
                 gradientId="avg-order-value"
