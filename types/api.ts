@@ -3912,7 +3912,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** 查詢採購單列表，新的在前 */
+    /** 查詢採購單列表，預設新的在前 */
     get: operations["PurchaseOrdersController_findAll"];
     put?: never;
     /** 建立採購單草稿，單價取食材目前的包裝價格 */
@@ -14287,6 +14287,28 @@ export interface components {
     ImportResultDto: {
       rows: components["schemas"]["ImportRowResultDto"][];
     };
+    /** @enum {string} */
+    PurchaseOrderFilterField:
+      | "supplierName"
+      | "createdByName"
+      | "createdByEmail"
+      | "note"
+      | "itemCount"
+      | "totalPrice"
+      | "submittedAt"
+      | "createdAt"
+      | "status";
+    /** @enum {string} */
+    PurchaseOrderSortField:
+      | "supplierName"
+      | "createdByName"
+      | "createdByEmail"
+      | "note"
+      | "itemCount"
+      | "totalPrice"
+      | "submittedAt"
+      | "createdAt"
+      | "status";
     /** @enum {string} */
     PurchaseOrderStatus:
       | "draft"
@@ -29021,10 +29043,18 @@ export interface operations {
   PurchaseOrdersController_findAll: {
     parameters: {
       query?: {
-        limit?: number;
-        offset?: number;
+        filterOperator?: components["schemas"]["FilterOperator"];
+        /** @description 快速搜尋命中的列舉條件,格式為 field:value1,value2 */
+        quickFilterEnums?: string[];
+        sortDirection?: components["schemas"]["SortDirection"];
+        filterField?: components["schemas"]["PurchaseOrderFilterField"];
+        sortBy?: components["schemas"]["PurchaseOrderSortField"];
         supplierId?: string;
         status?: components["schemas"]["PurchaseOrderStatus"];
+        limit?: number;
+        offset?: number;
+        filterValue?: string;
+        quickFilterValue?: string;
       };
       header?: never;
       path: {
@@ -40907,6 +40937,32 @@ export const inventoryTransactionSortFieldValues: ReadonlyArray<
 export const importRowResultDtoActionValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["ImportRowResultDto"]["action"]
 > = ["create", "update", "error"];
+export const purchaseOrderFilterFieldValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["PurchaseOrderFilterField"]
+> = [
+  "supplierName",
+  "createdByName",
+  "createdByEmail",
+  "note",
+  "itemCount",
+  "totalPrice",
+  "submittedAt",
+  "createdAt",
+  "status",
+];
+export const purchaseOrderSortFieldValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["PurchaseOrderSortField"]
+> = [
+  "supplierName",
+  "createdByName",
+  "createdByEmail",
+  "note",
+  "itemCount",
+  "totalPrice",
+  "submittedAt",
+  "createdAt",
+  "status",
+];
 export const purchaseOrderStatusValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["PurchaseOrderStatus"]
 > = ["draft", "submitted", "partiallyReceived", "received", "cancelled"];

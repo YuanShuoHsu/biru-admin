@@ -5,6 +5,8 @@ import {
   inventoryReceiptSortFieldValues,
   inventoryTransactionFilterFieldValues,
   inventoryTransactionSortFieldValues,
+  purchaseOrderFilterFieldValues,
+  purchaseOrderSortFieldValues,
   recipeFilterFieldValues,
   recipeIngredientFilterFieldValues,
   recipeIngredientSortFieldValues,
@@ -88,6 +90,10 @@ export type InventoryTransactionFilterField =
   (typeof inventoryTransactionFilterFieldValues)[number];
 export type InventoryTransactionSortField =
   (typeof inventoryTransactionSortFieldValues)[number];
+export type PurchaseOrderFilterField =
+  (typeof purchaseOrderFilterFieldValues)[number];
+export type PurchaseOrderSortField =
+  (typeof purchaseOrderSortFieldValues)[number];
 export type RecipeFilterField = (typeof recipeFilterFieldValues)[number];
 export type RecipeSortField = (typeof recipeSortFieldValues)[number];
 export type RecipeIngredientFilterField =

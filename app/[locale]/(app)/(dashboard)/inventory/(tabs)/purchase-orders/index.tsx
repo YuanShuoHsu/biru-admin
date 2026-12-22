@@ -14,7 +14,12 @@ import { PURCHASE_ORDER_STATUS_COLORS } from "@/constants/inventory";
 import { DEFAULT_PAGE_SIZE, getPageSizeOptions } from "@/constants/pagination";
 
 import { useDataGridQueryState } from "@/hooks/useDataGridQueryState";
-import { useEnumFilterOperators } from "@/hooks/useFilterOperators";
+import {
+  useDateFilterOperators,
+  useEnumFilterOperators,
+  useNumberFilterOperators,
+  useStringFilterOperators,
+} from "@/hooks/useFilterOperators";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 
 import { useRouter } from "@/i18n/navigation";
@@ -27,18 +32,19 @@ import { useGridApiRef } from "@mui/x-data-grid";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
-import { purchaseOrderStatusValues } from "@/types/api";
+import type { FilterOperator, SortDirection } from "@/types/dataGrid";
 import type {
+  PurchaseOrderFilterField,
   PurchaseOrderListResponse,
-  PurchaseOrderStatus,
+  PurchaseOrderSortField,
   PurchaseOrderSummary,
 } from "@/types/inventory";
 import type { Organization } from "@/types/organizations";
 
+import { getDataGridSearchParams } from "@/utils/dataGrid";
 import { getPurchaseOrderEnumOptions } from "@/utils/enumOptions";
 import { fetcher } from "@/utils/fetcher";
 import { getHref } from "@/utils/href";
-import { getPurchaseOrdersPath } from "@/utils/inventory";
 
 const ActionsStack = styled(Stack)(({ theme }) => ({
   height: "100%",
@@ -54,24 +60,34 @@ const ToolbarStack = styled(Stack)(({ theme }) => ({
 
 interface PurchaseOrdersProps {
   canCreate?: boolean;
+  filterField?: PurchaseOrderFilterField;
+  filterOperator?: FilterOperator;
+  filterValue?: string;
   loading?: boolean;
   organization?: Organization;
   page?: number;
   pageSize?: number;
+  quickFilterValue?: string;
   rowCount?: number;
   rows?: PurchaseOrderSummary[];
-  status?: PurchaseOrderStatus;
+  sortBy?: PurchaseOrderSortField;
+  sortDirection?: SortDirection;
 }
 
 const PurchaseOrders = ({
   canCreate = false,
+  filterField,
+  filterOperator,
+  filterValue,
   loading = false,
   organization,
   page = 1,
   pageSize = DEFAULT_PAGE_SIZE,
+  quickFilterValue,
   rowCount: initialRowCount = 0,
   rows: initialRows = [],
-  status: initialStatus,
+  sortBy,
+  sortDirection,
 }: PurchaseOrdersProps) => {
   const organizationSlug = organization?.slug ?? "";
 
@@ -79,18 +95,26 @@ const PurchaseOrders = ({
     filterModel,
     handleFilterModelChange,
     handlePaginationModelChange,
+    handleSortModelChange,
     paginationModel,
+    sortModel,
   } = useDataGridQueryState({
-    filterField: initialStatus && "status",
-    filterOperator: initialStatus && "is",
-    filterValue: initialStatus,
+    filterField,
+    filterOperator,
+    filterValue,
     page,
     pageSize,
+    quickFilterValue,
+    sortBy,
+    sortDirection,
   });
 
   const { setDialog } = useDialogStore((state) => state);
 
+  const dateFilterOperators = useDateFilterOperators();
   const enumFilterOperators = useEnumFilterOperators();
+  const numberFilterOperators = useNumberFilterOperators();
+  const stringFilterOperators = useStringFilterOperators();
 
   const format = useFormatter();
 
@@ -108,10 +132,6 @@ const PurchaseOrders = ({
     [tInventory],
   );
 
-  const status = purchaseOrderStatusValues.find(
-    (value) => value === filterModel.items[0]?.value,
-  );
-
   const {
     data: { data: rows, total: rowCount } = {
       data: initialRows,
@@ -119,13 +139,20 @@ const PurchaseOrders = ({
     },
     isValidating,
   } = useSWR(
-    !loading &&
-      getPurchaseOrdersPath(organizationSlug, {
-        page: paginationModel.page + 1,
-        pageSize: paginationModel.pageSize,
-        status,
-      }),
-    (url: string) => fetcher<PurchaseOrderListResponse>(url),
+    !loading && [
+      `/api/organizations/${organizationSlug}/inventory/purchase-orders`,
+      filterModel.items[0]?.field,
+      filterModel.items[0]?.operator,
+      filterModel.items[0]?.value,
+      filterModel.quickFilterValues,
+      paginationModel.page,
+      paginationModel.pageSize,
+      sortModel,
+    ],
+    async () =>
+      fetcher<PurchaseOrderListResponse>(
+        `/api/organizations/${organizationSlug}/inventory/purchase-orders?${getDataGridSearchParams(paginationModel, filterModel, sortModel, enumOptions)}`,
+      ),
     {
       fallbackData: { data: initialRows, total: initialRowCount },
       keepPreviousData: true,
@@ -180,12 +207,11 @@ const PurchaseOrders = ({
           </ActionsStack>
         ),
         resizable: false,
+        sortable: false,
       },
       {
         field: "status",
-        filterOperators: enumFilterOperators.filter(
-          ({ value }) => value === "is",
-        ),
+        filterOperators: enumFilterOperators,
         headerName: tInventory("purchaseOrders.status.label"),
         renderCell: ({ row }: GridRenderCellParams<PurchaseOrderSummary>) => (
           <Chip
@@ -199,19 +225,19 @@ const PurchaseOrders = ({
       },
       {
         field: "supplierName",
-        filterable: false,
+        filterOperators: stringFilterOperators,
         headerName: tInventory("purchaseOrders.supplierName.label"),
         renderCell: renderEmptyableCell,
       },
       {
         field: "itemCount",
-        filterable: false,
+        filterOperators: numberFilterOperators,
         headerName: tInventory("purchaseOrders.itemCount.label"),
         type: "number",
       },
       {
         field: "totalPrice",
-        filterable: false,
+        filterOperators: numberFilterOperators,
         headerName: tInventory("purchaseOrders.totalPrice.label"),
         type: "number",
         valueFormatter: (
@@ -226,7 +252,7 @@ const PurchaseOrders = ({
       },
       {
         field: "submittedAt",
-        filterable: false,
+        filterOperators: dateFilterOperators,
         headerName: tInventory("purchaseOrders.submittedAt.label"),
         renderCell: renderEmptyableCell,
         valueFormatter: (value: PurchaseOrderSummary["submittedAt"]) =>
@@ -234,7 +260,7 @@ const PurchaseOrders = ({
       },
       {
         field: "createdByName",
-        filterable: false,
+        filterOperators: stringFilterOperators,
         headerName: tInventory("purchaseOrders.createdByName.label"),
         valueGetter: (
           value: PurchaseOrderSummary["createdByName"],
@@ -246,31 +272,34 @@ const PurchaseOrders = ({
       },
       {
         field: "createdByEmail",
-        filterable: false,
+        filterOperators: stringFilterOperators,
         headerName: tInventory("purchaseOrders.createdByEmail.label"),
         renderCell: renderEmptyableCell,
       },
       {
         field: "note",
-        filterable: false,
+        filterOperators: stringFilterOperators,
         headerName: `${tInventory("purchaseOrders.note.label")} ${tCommon("optional")}`,
         maxWidth: 320,
         renderCell: renderEmptyableCell,
       },
       {
         field: "createdAt",
-        filterable: false,
+        filterOperators: dateFilterOperators,
         headerName: tInventory("createdAt"),
         valueFormatter: (value: string) =>
           format.dateTime(new Date(value), "short"),
       },
     ],
     [
+      dateFilterOperators,
       enumFilterOperators,
       enumOptions,
       format,
       formatMoney,
       handleViewItems,
+      numberFilterOperators,
+      stringFilterOperators,
       tCommon,
       tInventory,
     ],
@@ -294,21 +323,19 @@ const PurchaseOrders = ({
         {...DATA_GRID_PROPS}
         apiRef={apiRef}
         columns={columns}
-        disableColumnSorting
         filterMode="server"
         filterModel={filterModel}
         loading={loading || isValidating}
         onFilterModelChange={handleFilterModelChange}
         onPaginationModelChange={handlePaginationModelChange}
+        onSortModelChange={handleSortModelChange}
         pageSizeOptions={getPageSizeOptions(paginationModel.pageSize)}
         paginationMode="server"
         paginationModel={paginationModel}
         rowCount={rowCount}
         rows={rows}
-        slotProps={{
-          ...DATA_GRID_PROPS.slotProps,
-          toolbar: { disableQuickFilter: true },
-        }}
+        sortingMode="server"
+        sortModel={sortModel}
       />
     </>
   );

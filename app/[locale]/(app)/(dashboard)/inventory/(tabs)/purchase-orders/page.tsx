@@ -13,14 +13,21 @@ import ErrorAlert from "@/components/ErrorAlert";
 import { redirect } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 
-import { purchaseOrderStatusValues } from "@/types/api";
+import {
+  filterOperatorValues,
+  purchaseOrderFilterFieldValues,
+  purchaseOrderSortFieldValues,
+} from "@/types/api";
+import type { FilterOperator, SortDirection } from "@/types/dataGrid";
 import type {
-  PurchaseOrderStatus,
+  PurchaseOrderFilterField,
+  PurchaseOrderSortField,
   PurchaseOrderSummary,
 } from "@/types/inventory";
 import type { Organization } from "@/types/organizations";
 
-import { resolveGridSearchParams } from "@/utils/dataGrid";
+import { getQuickFilterEnums, resolveGridSearchParams } from "@/utils/dataGrid";
+import { getPurchaseOrderEnumOptions } from "@/utils/enumOptions";
 import { type FetchResult, settle } from "@/utils/fetcher";
 import { getPurchaseOrders } from "@/utils/inventory";
 import { hasRolePermission } from "@/utils/organizations";
@@ -35,6 +42,10 @@ interface PurchaseOrdersPageProps {
     organization?: string;
     page?: string;
     pageSize?: string;
+    quickFilterEnums?: string | string[];
+    quickFilterValue?: string;
+    sortBy?: string;
+    sortDirection?: string;
   }>;
 }
 
@@ -49,13 +60,18 @@ export const generateMetadata = async ({
 
 interface PurchaseOrdersContentProps {
   canCreate: boolean;
+  filterField?: PurchaseOrderFilterField;
+  filterOperator?: FilterOperator;
+  filterValue?: string;
   organization: Organization;
   page: number;
   pageSize: number;
   purchaseOrders: Promise<
     FetchResult<{ purchaseOrders: PurchaseOrderSummary[]; total: number }>
   >;
-  status?: PurchaseOrderStatus;
+  quickFilterValue?: string;
+  sortBy?: PurchaseOrderSortField;
+  sortDirection?: SortDirection;
 }
 
 const PurchaseOrdersContent = async ({
@@ -98,14 +114,23 @@ const PurchaseOrdersPage = async ({
 
   if (!organization) notFound();
 
-  const { filterField, filterValue, page, pageSize, redirectParams } =
-    resolveGridSearchParams({
-      searchParams: rawSearchParams,
-      sortFields: [],
-      filterFields: ["status"],
-      filterOperators: ["is"],
-      organizationSlug: organization.slug,
-    });
+  const {
+    filterField,
+    filterOperator,
+    filterValue,
+    page,
+    pageSize,
+    quickFilterValue,
+    redirectParams,
+    sortBy,
+    sortDirection,
+  } = resolveGridSearchParams({
+    searchParams: rawSearchParams,
+    sortFields: purchaseOrderSortFieldValues,
+    filterFields: purchaseOrderFilterFieldValues,
+    filterOperators: filterOperatorValues,
+    organizationSlug: organization.slug,
+  });
 
   if (redirectParams)
     redirect({
@@ -117,14 +142,29 @@ const PurchaseOrdersPage = async ({
 
   if (!hasRolePermission(memberRole, { purchasing: ["read"] })) notFound();
 
-  const status = filterField
-    ? purchaseOrderStatusValues.find((value) => value === filterValue)
-    : undefined;
+  const quickFilterEnums = quickFilterValue
+    ? getQuickFilterEnums(
+        quickFilterValue,
+        getPurchaseOrderEnumOptions(
+          await getTranslations({ locale, namespace: "inventory" }),
+        ),
+      )
+    : [];
 
   const purchaseOrders = settle(
     getPurchaseOrders(
       organization.slug,
-      { page, pageSize, status },
+      {
+        page,
+        pageSize,
+        filterField,
+        filterOperator,
+        filterValue,
+        quickFilterEnums,
+        quickFilterValue,
+        sortBy,
+        sortDirection,
+      },
       fetchOptions,
     ),
   );
@@ -136,11 +176,16 @@ const PurchaseOrdersPage = async ({
           !organization.closedAt &&
           hasRolePermission(memberRole, { purchasing: ["create"] })
         }
+        filterField={filterField}
+        filterOperator={filterOperator}
+        filterValue={filterValue}
         organization={organization}
         page={page}
         pageSize={pageSize}
         purchaseOrders={purchaseOrders}
-        status={status}
+        quickFilterValue={quickFilterValue}
+        sortBy={sortBy}
+        sortDirection={sortDirection}
       />
     </Suspense>
   );
