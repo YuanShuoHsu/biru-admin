@@ -1,5 +1,6 @@
 import type { useTranslations } from "next-intl";
 
+import { BASE_UNIT_CODES } from "@/constants/inventory";
 import { PLATFORM_ORGANIZATION_ID } from "@/constants/organizations";
 
 import {
@@ -14,7 +15,6 @@ import {
   attendanceWorkPermitStatusValues,
   auditActionValues,
   auditResourceValues,
-  baseUnitCodeValues,
   cashDeviceEventTypeValues,
   cashDeviceStatusValues,
   couponDiscountTypeValues,
@@ -226,7 +226,7 @@ export const getOrderEnumOptions = (
 export const getIngredientEnumOptions = (
   tInventory: ReturnType<typeof useTranslations<"inventory">>,
 ) => ({
-  unitCode: baseUnitCodeValues.map((value) => ({
+  unitCode: [...new Set(Object.values(BASE_UNIT_CODES))].map((value) => ({
     label: tInventory(`units.${value}`),
     value,
   })),
