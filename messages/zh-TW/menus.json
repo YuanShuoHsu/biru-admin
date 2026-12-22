@@ -251,11 +251,16 @@
   "label": "菜單",
   "listings": {
     "actions": {
+      "createListing": {
+        "success": "成功上架 {name}",
+        "title": "上架品項"
+      },
       "label": "操作",
       "updateListing": {
         "title": "編輯上架設定"
       }
     },
+    "followBrandPrice": "跟隨品牌",
     "label": "上架管理",
     "listed": {
       "label": "上架狀態",
@@ -264,6 +269,7 @@
         "true": "已上架"
       }
     },
+    "priceHelperText": "{hasSuggestedPrice, select, true {留空時跟隨品牌，目前建議售價 {price}} other {留空時跟隨品牌，品牌還沒設定建議售價}}",
     "priceSetByBrand": "本店未開放自訂售價，售價與促銷價依品牌設定"
   },
   "modifierGroups": {

@@ -437,9 +437,11 @@ const MenusMenuIdSectionId = ({
         headerName: tMenus("items.offers.price.label"),
         renderCell: renderEmptyableCell,
         valueGetter: (_value: unknown, { offer }: MenuItem) =>
-          offer?.price == null
-            ? ""
-            : formatMoney(Number(offer.price), offer.priceCurrency),
+          offer
+            ? offer.price == null
+              ? tMenus("listings.followBrandPrice")
+              : formatMoney(Number(offer.price), offer.priceCurrency)
+            : "",
       },
       {
         field: "availability",
