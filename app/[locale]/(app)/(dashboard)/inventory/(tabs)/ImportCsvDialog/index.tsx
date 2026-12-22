@@ -77,26 +77,28 @@ const countRows = (
   action: ImportRowResult["action"],
 ) => rows.filter((row) => row.action === action).length;
 
-const getReviewPriority = ({ action, removedIngredients }: ImportRowResult) => {
+const getReviewPriority = ({
+  action,
+  removedIngredients,
+  replacedModifier,
+}: ImportRowResult) => {
   if (action === "error") return 0;
 
-  return removedIngredients?.length ? 1 : 2;
+  return removedIngredients?.length || replacedModifier ? 1 : 2;
 };
 
 const toGridRows = (rows: ImportRowResult[]) =>
   rows
     .toSorted((a, b) => getReviewPriority(a) - getReviewPriority(b))
-    .flatMap(({ action, errors, removedIngredients, row }) =>
+    .flatMap(({ errors, ...result }) =>
       errors.length
         ? errors.map(({ column, message }, index) => ({
-            action,
+            ...result,
             column,
-            id: `${row}-${index}`,
+            id: `${result.row}-${index}`,
             message,
-            removedIngredients,
-            row,
           }))
-        : [{ action, id: String(row), removedIngredients, row }],
+        : [{ ...result, id: String(result.row) }],
     );
 
 interface ImportCsvDialogProps {
@@ -222,6 +224,11 @@ const ImportCsvDialog = ({
         type: "number",
       },
       {
+        field: "name",
+        headerName: tInventory("imports.name"),
+        renderCell: renderEmptyableCell,
+      },
+      {
         field: "action",
         headerName: tInventory("imports.action.label"),
         renderCell: ({
@@ -240,6 +247,11 @@ const ImportCsvDialog = ({
       },
       ...(kind === "recipes"
         ? [
+            {
+              field: "replacedModifier",
+              headerName: tInventory("imports.replacedModifier"),
+              renderCell: renderEmptyableCell,
+            },
             {
               field: "removedIngredients",
               headerName: tInventory("imports.removedIngredients"),

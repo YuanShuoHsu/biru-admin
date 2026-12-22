@@ -146,7 +146,7 @@ const UpdateModifierDialog = ({
           {
             params: { path },
             body: {
-              availability,
+              ...(dirtyFields.availability && { availability }),
               ...(dirtyFields.inventoryLevel?.value && {
                 inventoryLevel: {
                   value: inventoryLevel?.value
@@ -154,12 +154,16 @@ const UpdateModifierDialog = ({
                     : null,
                 },
               }),
-              ...(canWrite && {
-                dailyLimit: dailyLimit ? Number(dailyLimit) : null,
-                eligibleQuantity: eligibleQuantity?.maxValue
-                  ? { maxValue: Number(eligibleQuantity.maxValue) }
-                  : null,
-              }),
+              ...(canWrite &&
+                dirtyFields.dailyLimit && {
+                  dailyLimit: dailyLimit ? Number(dailyLimit) : null,
+                }),
+              ...(canWrite &&
+                dirtyFields.eligibleQuantity && {
+                  eligibleQuantity: eligibleQuantity?.maxValue
+                    ? { maxValue: Number(eligibleQuantity.maxValue) }
+                    : null,
+                }),
             },
           },
         );

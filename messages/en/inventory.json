@@ -14,11 +14,13 @@
     "downloadTemplate": "Download template",
     "hint": {
       "ingredients": "Rows are matched by Traditional Chinese name: an existing ingredient is updated and a new one is created. Ingredients missing from the file are not deleted. When updating, optional columns left blank keep their current value. If any row has an error, nothing in the file is saved. Opening stock (inventoryLevel) only applies to new ingredients; leave it blank for existing ones and use a stock count instead, or the row is reported as an error. Label columns take true or false. Allergens (allergens) take codes such as Milk, and origins (porkOrigins, beefOrigins) take two-letter country codes such as US; separate several values with commas or line breaks.",
-      "recipes": "Rows are matched by Traditional Chinese name: an existing recipe is updated and a new one is created. Recipes missing from the file are not deleted. When updating, optional columns left blank keep their current value; a filled-in ingredients column replaces the whole list, so ingredients the file leaves out are removed. Check “Removed ingredients” in the preview. A recipe with the same name as a menu item is linked to that item and is not listed on this page. If any row has an error, nothing in the file is saved.",
+      "recipes": "Rows are matched by Traditional Chinese name: an existing recipe is updated and a new one is created. Recipes missing from the file are not deleted. When updating, optional columns left blank keep their current value; a filled-in ingredients column replaces the whole list, so ingredients the file leaves out are removed. Check “Removed ingredients” in the preview. A filled-in modifier column links the recipe to that modifier instead; check “Previously linked modifier” in the preview. A recipe with the same name as a menu item is linked to that item and is not listed on this page. If any row has an error, nothing in the file is saved.",
       "suppliers": "Rows are matched by supplier name: an existing supplier is updated and a new one is created. Suppliers missing from the file are not deleted. When updating, optional columns left blank keep their current value. If any row has an error, nothing in the file is saved."
     },
     "message": "Error message",
+    "name": "Name",
     "removedIngredients": "Removed ingredients",
+    "replacedModifier": "Previously linked modifier",
     "row": "Row",
     "success": "Import complete: {created} created, {updated} updated",
     "summary": "{created} to create, {updated} to update, {failed, plural, one {# row} other {# rows}} with errors",
