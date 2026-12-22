@@ -729,6 +729,12 @@
     "balance": {
       "label": "異動後庫存"
     },
+    "createdByEmail": {
+      "label": "操作人信箱"
+    },
+    "createdByName": {
+      "label": "操作人"
+    },
     "label": "庫存進出",
     "note": {
       "label": "備註",

@@ -729,6 +729,12 @@
     "balance": {
       "label": "异动后库存"
     },
+    "createdByEmail": {
+      "label": "操作人邮箱"
+    },
+    "createdByName": {
+      "label": "操作人"
+    },
     "label": "库存进出",
     "note": {
       "label": "备注",

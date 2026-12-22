@@ -729,6 +729,12 @@
     "balance": {
       "label": "Stock after"
     },
+    "createdByEmail": {
+      "label": "Operator email"
+    },
+    "createdByName": {
+      "label": "Operator"
+    },
     "label": "Stock movement",
     "note": {
       "label": "Notes",

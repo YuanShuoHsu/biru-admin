@@ -729,6 +729,12 @@
     "balance": {
       "label": "변동 후 재고"
     },
+    "createdByEmail": {
+      "label": "담당자 이메일"
+    },
+    "createdByName": {
+      "label": "담당자"
+    },
     "label": "재고 변동",
     "note": {
       "label": "비고",
