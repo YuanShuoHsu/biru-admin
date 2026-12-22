@@ -34,6 +34,10 @@
       "placeholder": "品目またはセクションを追加",
       "wholeSection": "セクション全体"
     },
+    "catalogSectionId": {
+      "helperText": "セクションを変更すると、新しいセクションの先頭に表示されます",
+      "label": "セクション"
+    },
     "discontinued": {
       "helperText": "オンにすると全店舗で一斉に取り下げます",
       "label": "販売終了",

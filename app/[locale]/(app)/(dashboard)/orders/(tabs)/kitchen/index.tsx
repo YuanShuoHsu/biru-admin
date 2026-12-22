@@ -10,6 +10,7 @@ import { MODE_COLORS } from "@/constants/orderMode";
 import { useOrderItemChoiceNames } from "@/hooks/useOrderItemName";
 import { useOrderModeLabel } from "@/hooks/useOrderModeLabel";
 import { useSocketConnection } from "@/hooks/useSocketConnection";
+import { useWakeLock } from "@/hooks/useWakeLock";
 
 import { usePathname, useRouter } from "@/i18n/navigation";
 
@@ -135,6 +136,7 @@ const OrdersKitchen = ({
   const getOrderItemChoiceNames = useOrderItemChoiceNames();
 
   const { isConnected } = useSocketConnection(menuSocket);
+  useWakeLock();
 
   const ordersUrl = `/api/organizations/${organizationSlug}/orders`;
 

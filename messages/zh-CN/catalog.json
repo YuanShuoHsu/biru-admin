@@ -34,6 +34,10 @@
       "placeholder": "添加加购品项或分类",
       "wholeSection": "整个分类"
     },
+    "catalogSectionId": {
+      "helperText": "更换分类后，此品项会排在新分类的最前面",
+      "label": "分类"
+    },
     "discontinued": {
       "helperText": "开启后所有门店一起下架",
       "label": "停止供应",

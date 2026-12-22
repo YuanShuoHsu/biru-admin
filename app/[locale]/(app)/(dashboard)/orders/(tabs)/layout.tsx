@@ -12,6 +12,7 @@ import { emitMenuWithAck, menuSocket } from "@/app/socket";
 
 import RouteTabs from "@/components/RouteTabs";
 
+import { coalesce } from "@/utils/coalesce";
 import { getErrorMessage } from "@/utils/errors";
 
 const OrdersTabsLayout = ({ children }: { children: React.ReactNode }) => {
@@ -37,6 +38,8 @@ const OrdersTabsLayout = ({ children }: { children: React.ReactNode }) => {
           (Array.isArray(key) && key[0] === ordersUrl),
       );
 
+    const coalescedUpdate = coalesce(handleUpdate);
+
     emitMenuWithAck("joinOrdersBoard", {
       organizationId: organization.id,
     })
@@ -45,10 +48,11 @@ const OrdersTabsLayout = ({ children }: { children: React.ReactNode }) => {
         enqueueSnackbar(getErrorMessage(error), { variant: "error" }),
       );
 
-    menuSocket.on("orderUpdated", handleUpdate);
+    menuSocket.on("orderUpdated", coalescedUpdate.run);
 
     return () => {
-      menuSocket.off("orderUpdated", handleUpdate);
+      menuSocket.off("orderUpdated", coalescedUpdate.run);
+      coalescedUpdate.cancel();
       menuSocket.emit("leaveOrdersBoard", {
         organizationId: organization.id,
       });
