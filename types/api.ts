@@ -8881,6 +8881,8 @@ export interface components {
       teamId: string;
       teamName: string;
       staff: number;
+      /** @description 這小時已排的人數，以扣掉休息與已核准請假的排定工時計（在班半小時算 0.5 人） */
+      scheduledStaff: number;
     };
     AttendanceStaffingHourResponseDto: {
       /** Format: date-time */
@@ -8892,6 +8894,8 @@ export interface components {
       ordersPerStaff: number;
       capacitySource: components["schemas"]["StaffingDataSource"];
       requiredStaff: number;
+      /** @description 這小時已排的人數，以扣掉休息與已核准請假的排定工時計（在班半小時算 0.5 人）；含沒有指定團隊的班 */
+      scheduledStaff: number;
       teams: components["schemas"]["AttendanceStaffingTeamResponseDto"][];
     };
     AttendanceStaffingDayResponseDto: {
