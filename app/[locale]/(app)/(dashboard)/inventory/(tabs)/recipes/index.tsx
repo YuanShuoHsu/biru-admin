@@ -5,6 +5,8 @@ import { enqueueSnackbar } from "notistack";
 import { useCallback, useMemo } from "react";
 import useSWR from "swr";
 
+import ImportCsvDialog from "../ImportCsvDialog";
+
 import AuditLogButton from "@/components/AuditLogButton";
 import DataGrid from "@/components/DataGrid";
 import { renderEmptyableCell } from "@/components/EmptyCell";
@@ -27,7 +29,7 @@ import { useFormatMoney } from "@/hooks/useFormatMoney";
 
 import { useRouter } from "@/i18n/navigation";
 
-import { Add, Delete, Edit, Scale } from "@mui/icons-material";
+import { Add, Delete, Edit, Scale, UploadFile } from "@mui/icons-material";
 import {
   Button,
   DialogContentText,
@@ -213,6 +215,22 @@ const Recipes = ({
     });
   }, [mutate, organizationSlug, setDialog, tInventory]);
 
+  const handleImportCsv = useCallback(() => {
+    setDialog({
+      content: (
+        <ImportCsvDialog
+          kind="recipes"
+          mutate={mutate}
+          organizationSlug={organizationSlug}
+        />
+      ),
+      formId: "import-csv-form",
+      maxWidth: "md",
+      open: true,
+      title: tInventory("imports.title"),
+    });
+  }, [mutate, organizationSlug, setDialog, tInventory]);
+
   const handleUpdateRecipe = useCallback(
     (recipe: Recipe) => {
       setDialog({
@@ -388,6 +406,14 @@ const Recipes = ({
             variant="contained"
           >
             {tInventory("recipes.actions.createRecipe.title")}
+          </Button>
+          <Button
+            onClick={handleImportCsv}
+            size="small"
+            startIcon={<UploadFile />}
+            variant="outlined"
+          >
+            {tInventory("imports.title")}
           </Button>
         </ToolbarStack>
       )}

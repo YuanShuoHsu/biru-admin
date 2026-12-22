@@ -3678,6 +3678,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/imports/recipes/template.csv": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 下載食譜匯入範本 CSV */
+    get: operations["InventoryImportsController_recipeTemplate"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/imports/recipes": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 以 CSV 匯入食譜：以繁體中文名稱比對，同名更新、沒有就新增，材料有填時整份取代、留白不改；任一列有錯就全部不寫入 */
+    post: operations["InventoryImportsController_importRecipes"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/menu-items/{menuItemId}/recipe": {
     parameters: {
       query?: never;
@@ -13904,6 +13938,8 @@ export interface components {
       row: number;
       /** @enum {string} */
       action: "create" | "update" | "error";
+      /** @description 匯入食譜時，會因不在檔案裡而從既有食譜刪除的食材（繁體中文名稱） */
+      removedIngredients?: string[];
       errors: components["schemas"]["ImportRowErrorDto"][];
     };
     ImportResultDto: {
@@ -28120,6 +28156,69 @@ export interface operations {
     };
   };
   InventoryImportsController_importIngredients: {
+    parameters: {
+      query?: {
+        /** @description 只回傳每一列的結果，不寫入 */
+        dryRun?: boolean;
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "multipart/form-data": components["schemas"]["CsvUploadDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ImportResultDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  InventoryImportsController_recipeTemplate: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "text/csv": string;
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  InventoryImportsController_importRecipes: {
     parameters: {
       query?: {
         /** @description 只回傳每一列的結果，不寫入 */
