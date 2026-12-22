@@ -325,7 +325,8 @@ const IngredientDialog = ({
       : 0;
   // 新增時開帳量為 0 不會產生帳本，異動備註沒有可掛的交易，填了會被丟掉
   const stockChanged = ingredient
-    ? stockPayload != null
+    ? stockPayload != null &&
+      Number(stockPayload) !== Number(ingredient.inventoryLevel)
     : Number(stockPayload) > 0;
 
   const action = ingredient
@@ -337,7 +338,8 @@ const IngredientDialog = ({
       !!ingredient && BASE_UNIT_CODES[nextUnitCode] !== ingredient.unitCode;
     if (changing === unitChanged) return;
 
-    setValue("inventoryLevel", changing ? "" : initialStock);
+    const recounting = changing || (savedUnlimited && !unlimitedStock);
+    setValue("inventoryLevel", recounting ? "" : initialStock);
     setValue("lowStockThreshold", changing ? "" : initialLowStockThreshold);
   };
 
