@@ -595,7 +595,8 @@
         "success": "{name}（{period}）の早期復職を申請しました"
       }
     },
-    "label": "申請履歴"
+    "label": "申請履歴",
+    "terminated": "退職済みですが、過去の申請の確認と、審査待ちの申請の取り下げは引き続き行えます。"
   },
   "requiresBalance": "残数管理あり",
   "returnsAt": "復職日",

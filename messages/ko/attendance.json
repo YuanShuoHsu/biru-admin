@@ -595,7 +595,8 @@
         "success": "{name} ({period}) 조기 복직을 신청했습니다"
       }
     },
-    "label": "신청 내역"
+    "label": "신청 내역",
+    "terminated": "퇴사했지만 지난 신청을 계속 볼 수 있고, 승인 대기 중인 신청은 철회할 수 있습니다."
   },
   "requiresBalance": "잔여량 필요",
   "returnsAt": "복직일",

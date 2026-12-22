@@ -595,7 +595,8 @@
         "success": "已提交 {name}（{period}）的提前复职申请"
       }
     },
-    "label": "申请记录"
+    "label": "申请记录",
+    "terminated": "你已离职，仍可查看过去的申请，并撤回待审核的申请。"
   },
   "requiresBalance": "需要休假额度",
   "returnsAt": "复职日期",

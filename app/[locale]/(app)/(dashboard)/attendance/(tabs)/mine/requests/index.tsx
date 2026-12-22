@@ -91,6 +91,7 @@ interface RequestsProps {
   rows?: AttendanceRequest[];
   sortBy?: AttendanceRequestSortField;
   sortDirection?: SortDirection;
+  terminated?: boolean;
 }
 
 const Requests = ({
@@ -109,6 +110,7 @@ const Requests = ({
   rows: initialRows = [],
   sortBy,
   sortDirection,
+  terminated = false,
 }: RequestsProps) => {
   const organizationSlug = organization?.slug ?? "";
 
@@ -160,7 +162,9 @@ const Requests = ({
     isValidating,
     mutate,
   } = useSWR(
-    enabled ? [resource, paginationModel, filterModel, sortModel] : null,
+    enabled || terminated
+      ? [resource, paginationModel, filterModel, sortModel]
+      : null,
     () =>
       fetcher<AttendanceRequestPage>(
         `${resource}?${getDataGridSearchParams(paginationModel, filterModel, sortModel, enumOptions)}`,
@@ -302,7 +306,7 @@ const Requests = ({
         headerName: tAttendance("actions"),
         renderCell: ({ row }: GridRenderCellParams<AttendanceRequest>) =>
           row.status === "pending" ||
-          (row.kind === "leave" && row.status === "approved") ? (
+          (!terminated && row.kind === "leave" && row.status === "approved") ? (
             <StyledStack direction="row">
               <Tooltip
                 title={tAttendance(
@@ -432,6 +436,7 @@ const Requests = ({
       leaveTypeOptions,
       stringFilterOperators,
       tAttendance,
+      terminated,
     ],
   );
 
@@ -439,7 +444,9 @@ const Requests = ({
     <>
       {!loading && !enabled && (
         <Alert severity="info">
-          {tAttendance("errors.employeeNotEnabled")}
+          {tAttendance(
+            terminated ? "requests.terminated" : "errors.employeeNotEnabled",
+          )}
         </Alert>
       )}
       <StyledButton

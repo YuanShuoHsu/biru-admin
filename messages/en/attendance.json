@@ -595,7 +595,8 @@
         "success": "Submitted an early return request for {name} ({period})"
       }
     },
-    "label": "Request history"
+    "label": "Request history",
+    "terminated": "You no longer work here, but you can still see your past requests and withdraw pending ones."
   },
   "requiresBalance": "Balance required",
   "returnsAt": "Return date",
