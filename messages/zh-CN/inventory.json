@@ -497,6 +497,12 @@
         "success": "已更新食谱",
         "title": "编辑食谱"
       },
+      "exportRecipeBookPdf": {
+        "title": "导出整本食谱 PDF"
+      },
+      "exportRecipePdf": {
+        "title": "导出 PDF"
+      },
       "label": "操作",
       "updateRecipe": {
         "success": "已更新份量",

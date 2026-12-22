@@ -497,6 +497,12 @@
         "success": "レシピを更新しました",
         "title": "レシピを編集"
       },
+      "exportRecipeBookPdf": {
+        "title": "全レシピの PDF をエクスポート"
+      },
+      "exportRecipePdf": {
+        "title": "PDF をエクスポート"
+      },
       "label": "操作",
       "updateRecipe": {
         "success": "出来上がり分量を更新しました",
