@@ -6,7 +6,7 @@ import { useCallback, useMemo } from "react";
 import useSWR from "swr";
 
 import DataGrid from "@/components/DataGrid";
-import EmptyCell from "@/components/EmptyCell";
+import EmptyCell, { renderEmptyableCell } from "@/components/EmptyCell";
 
 import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
 import { DEFAULT_PAGE_SIZE, getPageSizeOptions } from "@/constants/pagination";
@@ -222,24 +222,19 @@ const AnnualLeaveNotices = ({
         field: "leaves",
         filterable: false,
         headerName: tAttendance("annualLeaveNotices.dates"),
-        renderCell: ({
-          row: { leaves },
-        }: GridRenderCellParams<AttendanceAnnualLeaveNotice>) =>
-          leaves.length ? (
-            format.list(
-              leaves.map(({ endsAt, startsAt }) =>
-                format.dateTimeRange(
-                  new Date(startsAt),
-                  new Date(endsAt),
-                  "dateTime",
-                ),
-              ),
-              "enumeration",
-            )
-          ) : (
-            <EmptyCell />
-          ),
+        renderCell: renderEmptyableCell,
         sortable: false,
+        valueGetter: (value: AttendanceAnnualLeaveNotice["leaves"]) =>
+          format.list(
+            value.map(({ endsAt, startsAt }) =>
+              format.dateTimeRange(
+                new Date(startsAt),
+                new Date(endsAt),
+                "dateTime",
+              ),
+            ),
+            "enumeration",
+          ),
       },
       {
         field: "unusedMinutes",
@@ -261,25 +256,20 @@ const AnnualLeaveNotices = ({
         field: "payouts",
         filterable: false,
         headerName: tAttendance("annualLeaveNotices.payout"),
-        renderCell: ({
-          row: { payouts },
-        }: GridRenderCellParams<AttendanceAnnualLeaveNotice>) =>
-          payouts.length ? (
-            format.list(
-              payouts.map(({ amountCents, month }) =>
-                tAttendance("annualLeaveNotices.payoutMonth", {
-                  amount: formatMoney(fromCents(amountCents), currency, {
-                    minimumFractionDigits: 2,
-                  }),
-                  month: dayjs(month).format(monthFormat),
-                }),
-              ),
-              "enumeration",
-            )
-          ) : (
-            <EmptyCell />
-          ),
+        renderCell: renderEmptyableCell,
         sortable: false,
+        valueGetter: (value: AttendanceAnnualLeaveNotice["payouts"]) =>
+          format.list(
+            value.map(({ amountCents, month }) =>
+              tAttendance("annualLeaveNotices.payoutMonth", {
+                amount: formatMoney(fromCents(amountCents), currency, {
+                  minimumFractionDigits: 2,
+                }),
+                month: dayjs(month).format(monthFormat),
+              }),
+            ),
+            "enumeration",
+          ),
       },
     ];
   }, [
