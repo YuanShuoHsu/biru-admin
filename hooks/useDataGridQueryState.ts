@@ -16,6 +16,26 @@ import type { FilterOperator, SortDirection } from "@/types/dataGrid";
 
 import { getFilterItemParams } from "@/utils/dataGrid";
 
+const getFilterQuery = ({ items, quickFilterValues = [] }: GridFilterModel) => {
+  const {
+    filterField = "",
+    filterOperator = "",
+    filterValue = "",
+  } = getFilterItemParams(items[0]);
+
+  return {
+    filterField,
+    filterOperator,
+    filterValue,
+    quickFilterValue: quickFilterValues.join(" ").trim(),
+  };
+};
+
+const getSortQuery = ([sortItem]: GridSortModel) => ({
+  sortBy: sortItem?.field ?? "",
+  sortDirection: sortItem?.sort ?? "",
+});
+
 interface UseDataGridQueryStateOptions {
   filterField?: string;
   filterOperator?: FilterOperator;
@@ -84,8 +104,7 @@ export const useDataGridQueryState = ({
 
       updateQuery({
         page: "1",
-        sortBy: newModel[0]?.field ?? "",
-        sortDirection: newModel[0]?.sort ?? "",
+        ...getSortQuery(newModel),
       });
     },
     [updateQuery],
@@ -96,18 +115,21 @@ export const useDataGridQueryState = ({
       setFilterModel(newModel);
       setPaginationModel((previous) => ({ ...previous, page: 0 }));
 
-      const {
-        filterField = "",
-        filterOperator = "",
-        filterValue = "",
-      } = getFilterItemParams(newModel.items[0]);
+      updateQuery({ page: "1", ...getFilterQuery(newModel) });
+    },
+    [updateQuery],
+  );
+
+  const handleFilterSortModelChange = useCallback(
+    (newFilterModel: GridFilterModel, newSortModel: GridSortModel) => {
+      setFilterModel(newFilterModel);
+      setSortModel(newSortModel);
+      setPaginationModel((previous) => ({ ...previous, page: 0 }));
 
       updateQuery({
-        filterField,
-        filterOperator,
-        filterValue,
         page: "1",
-        quickFilterValue: (newModel.quickFilterValues ?? []).join(" ").trim(),
+        ...getFilterQuery(newFilterModel),
+        ...getSortQuery(newSortModel),
       });
     },
     [updateQuery],
@@ -116,6 +138,7 @@ export const useDataGridQueryState = ({
   return {
     filterModel,
     handleFilterModelChange,
+    handleFilterSortModelChange,
     handlePaginationModelChange,
     handleSortModelChange,
     paginationModel,

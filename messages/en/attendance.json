@@ -429,6 +429,7 @@
       "viewEvents": "View punch timeline"
     },
     "correctionNotStarted": "This shift has not started yet",
+    "fromToday": "Shifts from today",
     "label": "Attendance",
     "punch": {
       "empty": "No shifts are open for punching right now.",

@@ -429,6 +429,7 @@
       "viewEvents": "기록 내역 보기"
     },
     "correctionNotStarted": "아직 시작되지 않은 근무입니다",
+    "fromToday": "오늘부터의 근무",
     "label": "근태",
     "punch": {
       "empty": "지금 출퇴근을 기록할 수 있는 근무가 없습니다.",
