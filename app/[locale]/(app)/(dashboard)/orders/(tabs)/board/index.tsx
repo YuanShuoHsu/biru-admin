@@ -16,6 +16,7 @@ import {
   canResolveInvoicePrint,
   canVoidInvoice,
   useOrderActions,
+  usePrintDetailBlocker,
   usePrintInvoiceBlocker,
 } from "@/hooks/useOrderActions";
 import { useOrderModeLabel } from "@/hooks/useOrderModeLabel";
@@ -123,15 +124,19 @@ const OrdersBoard = ({
     handleConfirmResetInvoicePrint,
     handleConfirmStatusAction,
     handleConfirmVoidInvoice,
+    handlePrintDetail,
     handleRefund,
     handleResolveInvoicePrint,
     handleUpdateCustomer,
     handleViewOrder,
+    pendingDetailPrintOrderIds,
     pendingInvoicePrintOrderIds,
   } = useOrderActions(organizationSlug, mutate);
 
   const { blockedBy: printInvoiceBlockedBy, tooltip: printInvoiceTooltip } =
     usePrintInvoiceBlocker(organizationSlug);
+
+  const printDetailBlockedReason = usePrintDetailBlocker(organizationSlug);
 
   const columns = useMemo(
     () =>
@@ -176,6 +181,12 @@ const OrdersBoard = ({
               ),
               loading: pendingInvoicePrintOrderIds.has(order.id),
               onClick: () => handleConfirmPrintInvoice(order),
+            },
+            order.detailPrintable && {
+              disabledReason: printDetailBlockedReason ?? undefined,
+              label: tOrders("actions.printDetail.title"),
+              loading: pendingDetailPrintOrderIds.has(order.id),
+              onClick: () => void handlePrintDetail(order),
             },
             canResolveInvoicePrint(order) && {
               label: tOrders("actions.resolveInvoicePrint.title"),
@@ -281,11 +292,14 @@ const OrdersBoard = ({
       handleConfirmResetInvoicePrint,
       handleConfirmStatusAction,
       handleConfirmVoidInvoice,
+      handlePrintDetail,
       handleRefund,
       handleResolveInvoicePrint,
       handleUpdateCustomer,
       handleViewOrder,
+      pendingDetailPrintOrderIds,
       pendingInvoicePrintOrderIds,
+      printDetailBlockedReason,
       printInvoiceBlockedBy,
       printInvoiceTooltip,
       tOrders,

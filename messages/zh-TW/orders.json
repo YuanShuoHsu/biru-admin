@@ -10,6 +10,14 @@
       "title": "補開發票"
     },
     "label": "操作",
+    "printDetail": {
+      "blocked": {
+        "notConfigured": "尚未設定發票印表機，無法列印明細",
+        "offline": "發票印表機離線，無法列印明細"
+      },
+      "success": "已將訂單 {orderNumber} 的明細送到發票印表機",
+      "title": "列印明細"
+    },
     "printInvoice": {
       "blocked": {
         "queued": "發票正在等待印表機",
