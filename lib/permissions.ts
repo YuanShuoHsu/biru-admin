@@ -30,6 +30,7 @@ const statement = {
   parentalChild: ["create", "read", "update", "delete"],
   parentalReturn: ["read", "update"],
   payrollTerm: ["create", "update", "read"],
+  paymentRefund: ["confirm"],
   payslip: ["create", "update", "read"],
   purchasing: ["create", "update", "delete", "read"],
   refund: ["create"],
@@ -41,7 +42,7 @@ const statement = {
   tablet: ["create", "read", "delete"],
   taxRegistration: ["read", "update"],
   waitlist: ["read", "update"],
-  waitlistSetting: ["read", "update"],
+  waitlistSetting: ["read"],
 } as const;
 
 export const ac = createAccessControl(statement);
@@ -70,6 +71,7 @@ export const owner = ac.newRole({
   parentalChild: ["create", "read", "update", "delete"],
   parentalReturn: ["read", "update"],
   payrollTerm: ["create", "update", "read"],
+  paymentRefund: ["confirm"],
   payslip: ["create", "update", "read"],
   purchasing: ["create", "update", "delete", "read"],
   refund: ["create"],
@@ -81,7 +83,7 @@ export const owner = ac.newRole({
   tablet: ["create", "read", "delete"],
   taxRegistration: ["read", "update"],
   waitlist: ["read", "update"],
-  waitlistSetting: ["read", "update"],
+  waitlistSetting: ["read"],
 });
 
 export const admin = ac.newRole({
@@ -111,7 +113,7 @@ export const admin = ac.newRole({
   shift: ["create", "update", "read"],
   shiftType: ["create", "update", "delete"],
   waitlist: ["read", "update"],
-  waitlistSetting: ["read", "update"],
+  waitlistSetting: ["read"],
 });
 
 export const member = ac.newRole({

@@ -212,6 +212,12 @@ const routes: Route[] = [
             segment: "shifts",
           },
           {
+            icon: EventAvailable,
+            label: "attendance.availability.label",
+            query: ["organization"],
+            segment: "availability",
+          },
+          {
             icon: PendingActions,
             label: "attendance.requests.label",
             query: ["organization", "page", "pageSize"],
@@ -287,6 +293,12 @@ const routes: Route[] = [
             label: "attendance.shifts.label",
             query: ["organization", "page", "pageSize"],
             segment: "shifts",
+          },
+          {
+            icon: EventAvailable,
+            label: "attendance.availability.label",
+            query: ["organization"],
+            segment: "availability",
           },
           {
             children: [
