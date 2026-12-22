@@ -83,6 +83,8 @@ const HIGH_QUALITY_COMPRESSION_OPTIONS: Options = {
   useWebWorker: true,
 };
 
+const COMPRESSION_TIMEOUT_MS = 30_000;
+
 interface UploadAvatarsProps {
   aspectRatio?: string;
   disabled?: boolean;
@@ -104,9 +106,8 @@ const UploadAvatars = ({
   shape = "circle",
   uploadKey,
 }: UploadAvatarsProps) => {
-  const { resetAvatarSrc, setAvatarSrc } = useUploadAvatarStore(
-    (state) => state,
-  );
+  const { processing, resetAvatarSrc, setAvatarSrc, setProcessing } =
+    useUploadAvatarStore((state) => state);
 
   const tCommon = useTranslations("common");
 
@@ -120,22 +121,24 @@ const UploadAvatars = ({
     event.target.value = "";
     if (!file) return;
 
+    setProcessing(true);
+
     try {
-      const compressed = await imageCompression(
-        file,
-        highQuality ? HIGH_QUALITY_COMPRESSION_OPTIONS : COMPRESSION_OPTIONS,
-      );
+      const compressed = await imageCompression(file, {
+        ...(highQuality
+          ? HIGH_QUALITY_COMPRESSION_OPTIONS
+          : COMPRESSION_OPTIONS),
+        signal: AbortSignal.timeout(COMPRESSION_TIMEOUT_MS),
+      });
 
-      const reader = new FileReader();
-      reader.onload = () => {
-        const src = reader.result as string;
+      const src = await imageCompression.getDataUrlFromFile(compressed);
 
-        setAvatarSrc(uploadKey, src);
-        onChange?.(src);
-      };
-      reader.readAsDataURL(compressed);
+      setAvatarSrc(uploadKey, src);
+      onChange?.(src);
     } catch {
       enqueueSnackbar(tCommon("imageProcessingFailed"), { variant: "error" });
+    } finally {
+      setProcessing(false);
     }
   };
 
@@ -210,7 +213,7 @@ const UploadAvatars = ({
           />
           <VisuallyHiddenInput
             accept="image/*"
-            disabled={disabled}
+            disabled={disabled || processing}
             onChange={handleAvatarChange}
             type="file"
           />
