@@ -56,11 +56,20 @@ const PurchaseOrderDetailPage = async ({
 
   return (
     <PurchaseOrderDetail
-      canDelete={hasRolePermission(memberRole, { purchasing: ["delete"] })}
-      canUpdateInventory={hasRolePermission(memberRole, {
-        inventory: ["update"],
-      })}
-      canUpdate={hasRolePermission(memberRole, { purchasing: ["update"] })}
+      canDelete={
+        !organization.closedAt &&
+        hasRolePermission(memberRole, { purchasing: ["delete"] })
+      }
+      canUpdateInventory={
+        !organization.closedAt &&
+        hasRolePermission(memberRole, {
+          inventory: ["update"],
+        })
+      }
+      canUpdate={
+        !organization.closedAt &&
+        hasRolePermission(memberRole, { purchasing: ["update"] })
+      }
       organizationSlug={organization.slug}
       purchaseOrder={purchaseOrder}
     />
