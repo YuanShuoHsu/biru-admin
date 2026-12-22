@@ -133,6 +133,7 @@
     "placeholder": "교환에 필요한 고양이 캔 수를 입력해 주세요"
   },
   "recipients": {
+    "expired": "만료됨",
     "grantedBy": "발급자",
     "label": "보유 내역",
     "receivedAt": "획득 일시",
