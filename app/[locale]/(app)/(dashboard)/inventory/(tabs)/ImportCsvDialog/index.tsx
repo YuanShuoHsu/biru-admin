@@ -238,16 +238,6 @@ const ImportCsvDialog = ({
         valueGetter: (value: ImportRowResult["action"]) =>
           tInventory(`imports.action.options.${value}`),
       },
-      {
-        field: "column",
-        headerName: tInventory("imports.column"),
-        renderCell: renderEmptyableCell,
-      },
-      {
-        field: "message",
-        headerName: tInventory("imports.message"),
-        renderCell: renderEmptyableCell,
-      },
       ...(kind === "recipes"
         ? [
             {
@@ -259,6 +249,16 @@ const ImportCsvDialog = ({
             },
           ]
         : []),
+      {
+        field: "column",
+        headerName: tInventory("imports.column"),
+        renderCell: renderEmptyableCell,
+      },
+      {
+        field: "message",
+        headerName: tInventory("imports.message"),
+        renderCell: renderEmptyableCell,
+      },
     ],
     [format, kind, tInventory],
   );
