@@ -6,6 +6,7 @@
     },
     "fixedCostSince": "{amount}（{effectiveFrom} 起）",
     "fixedCostTotal": "固定成本合计",
+    "fixedCostWithTax": "{net}，含税 {gross}",
     "item": {
       "cost": "标准成本",
       "grossMarginRate": "毛利率",

@@ -6,6 +6,7 @@
     },
     "fixedCostSince": "{amount}({effectiveFrom}부터)",
     "fixedCostTotal": "고정비 합계",
+    "fixedCostWithTax": "{net}, 세금 포함 {gross}",
     "item": {
       "cost": "표준원가",
       "grossMarginRate": "매출총이익률",
