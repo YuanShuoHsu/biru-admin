@@ -1,5 +1,27 @@
 {
   "createdAt": "作成日時",
+  "imports": {
+    "action": {
+      "label": "結果",
+      "options": {
+        "create": "追加",
+        "error": "エラー",
+        "update": "更新"
+      }
+    },
+    "chooseFile": "CSV ファイルを選択",
+    "column": "列",
+    "downloadTemplate": "テンプレートをダウンロード",
+    "hint": {
+      "ingredients": "繁体字中国語の名前で照合し、同じ名前があれば更新、なければ追加します。ファイルにない食材は削除されません。更新時、任意の列を空欄にすると元の値のままになります。1 行でもエラーがあると、ファイル全体が保存されません。期首在庫（inventoryLevel）は新しく追加する食材にのみ使用します。既存の食材は棚卸で調整してください。",
+      "suppliers": "仕入先名で照合し、同じ名前があれば更新、なければ追加します。ファイルにない仕入先は削除されません。更新時、任意の列を空欄にすると元の値のままになります。1 行でもエラーがあると、ファイル全体が保存されません。"
+    },
+    "message": "エラー内容",
+    "row": "行番号",
+    "success": "インポートが完了しました：追加 {created} 件、更新 {updated} 件",
+    "summary": "追加 {created} 件、更新 {updated} 件、エラー {failed} 行",
+    "title": "CSV をインポート"
+  },
   "ingredients": {
     "actions": {
       "batchDeleteIngredient": {

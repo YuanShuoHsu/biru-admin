@@ -1,5 +1,27 @@
 {
   "createdAt": "Created at",
+  "imports": {
+    "action": {
+      "label": "Result",
+      "options": {
+        "create": "Create",
+        "error": "Error",
+        "update": "Update"
+      }
+    },
+    "chooseFile": "Choose CSV file",
+    "column": "Column",
+    "downloadTemplate": "Download template",
+    "hint": {
+      "ingredients": "Rows are matched by Traditional Chinese name: an existing ingredient is updated and a new one is created. Ingredients missing from the file are not deleted. When updating, optional columns left blank keep their current value. If any row has an error, nothing in the file is saved. Opening stock (inventoryLevel) only applies to new ingredients; use a stock count for existing ones.",
+      "suppliers": "Rows are matched by supplier name: an existing supplier is updated and a new one is created. Suppliers missing from the file are not deleted. When updating, optional columns left blank keep their current value. If any row has an error, nothing in the file is saved."
+    },
+    "message": "Error message",
+    "row": "Row",
+    "success": "Import complete: {created} created, {updated} updated",
+    "summary": "{created} to create, {updated} to update, {failed, plural, one {# row} other {# rows}} with errors",
+    "title": "Import CSV"
+  },
   "ingredients": {
     "actions": {
       "batchDeleteIngredient": {
