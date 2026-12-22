@@ -21,13 +21,17 @@ import { STORE_TIMEZONE } from "@/constants/timezone";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 
+import { Delete } from "@mui/icons-material";
 import {
+  DialogContentText,
+  IconButton,
   List,
   ListItem,
   ListItemText,
   ListSubheader,
   MenuItem,
   TextField,
+  Tooltip,
 } from "@mui/material";
 import { DateTimePicker } from "@mui/x-date-pickers/DateTimePicker";
 
@@ -37,6 +41,7 @@ import type {
   CreateEquipmentMaintenanceLogDto,
   Equipment,
   EquipmentListResponse,
+  EquipmentMaintenanceLog,
   EquipmentMaintenanceLogListResponse,
   EquipmentMaintenanceTask,
 } from "@/types/equipment";
@@ -49,12 +54,16 @@ dayjs.extend(utc);
 dayjs.extend(timezonePlugin);
 
 interface MaintenanceLogsDialogProps {
+  canDelete: boolean;
+  closed: boolean;
   equipment: Equipment;
   mutate: () => Promise<EquipmentListResponse | undefined>;
   organizationSlug: string;
 }
 
 const MaintenanceLogsDialog = ({
+  canDelete,
+  closed,
   equipment,
   mutate,
   organizationSlug,
@@ -135,6 +144,35 @@ const MaintenanceLogsDialog = ({
     setDialog({ confirmLoading: false });
   };
 
+  const handleDelete = ({ id, performedAt }: EquipmentMaintenanceLog) =>
+    setDialog({
+      confirmText: "",
+      content: (
+        <DialogContentText>
+          {tEquipment.rich("log.actions.delete.confirm", {
+            bold: (chunks) => <strong>{chunks}</strong>,
+            date: format.dateTime(new Date(performedAt), "dateTime"),
+            name: tasks.find((task) => task.id === taskId)?.name ?? "",
+          })}
+        </DialogContentText>
+      ),
+      formId: undefined,
+      onConfirm: async () => {
+        try {
+          await fetcher(`${logsUrl}/${id}`, { method: "DELETE" });
+
+          enqueueSnackbar(tEquipment("log.actions.delete.success"), {
+            variant: "success",
+          });
+        } catch (error) {
+          enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+        }
+
+        mutate();
+      },
+      title: tEquipment("log.actions.delete.title"),
+    });
+
   const onSubmit = (event: BaseSyntheticEvent) =>
     handleSubmit(onSubmitHandler)(event);
 
@@ -198,6 +236,7 @@ const MaintenanceLogsDialog = ({
         ))}
       </TextField>
       <DateTimePicker
+        disabled={closed}
         disableFuture
         label={`${tEquipment("log.performedAt.label")} ${tCommon("optional")}`}
         onChange={(date) =>
@@ -220,6 +259,7 @@ const MaintenanceLogsDialog = ({
         value={performedAt ? dayjs(performedAt) : null}
       />
       <TextField
+        disabled={closed}
         error={!!errors.note}
         fullWidth
         helperText={errors.note?.message}
@@ -247,7 +287,24 @@ const MaintenanceLogsDialog = ({
           }
         >
           {logs.map((log) => (
-            <ListItem disableGutters key={log.id}>
+            <ListItem
+              disableGutters
+              key={log.id}
+              secondaryAction={
+                canDelete && (
+                  <Tooltip title={tEquipment("log.actions.delete.title")}>
+                    <IconButton
+                      color="error"
+                      edge="end"
+                      onClick={() => handleDelete(log)}
+                      size="small"
+                    >
+                      <Delete fontSize="small" />
+                    </IconButton>
+                  </Tooltip>
+                )
+              }
+            >
               <ListItemText
                 primary={format.dateTime(new Date(log.performedAt), "dateTime")}
                 secondary={[

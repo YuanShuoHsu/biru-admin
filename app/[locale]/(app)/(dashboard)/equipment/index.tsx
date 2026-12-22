@@ -96,6 +96,7 @@ const EquipmentList = ({
   rows: initialRows = [],
 }: EquipmentListProps) => {
   const organizationSlug = organization?.slug ?? "";
+  const closed = !!organization?.closedAt;
 
   const { handlePaginationModelChange, paginationModel } =
     useDataGridQueryState({ page, pageSize });
@@ -200,6 +201,8 @@ const EquipmentList = ({
         confirmText: tEquipment("log.actions.create.title"),
         content: (
           <MaintenanceLogsDialog
+            canDelete={canUpdate && !closed}
+            closed={closed}
             equipment={equipment}
             mutate={mutate}
             organizationSlug={organizationSlug}
@@ -207,10 +210,11 @@ const EquipmentList = ({
         ),
         formId: "equipment-maintenance-log-form",
         open: true,
+        showConfirm: !closed,
         title: tEquipment("log.title", { name: equipment.name }),
       });
     },
-    [mutate, organizationSlug, setDialog, tEquipment],
+    [canUpdate, closed, mutate, organizationSlug, setDialog, tEquipment],
   );
 
   const handleDeleteEquipment = useCallback(
@@ -270,33 +274,45 @@ const EquipmentList = ({
                   )}
                   {canUpdate && (
                     <Tooltip title={tEquipment("task.label")}>
-                      <IconButton
-                        onClick={() => handleEquipmentTasks(row)}
-                        size="small"
-                      >
-                        <Build fontSize="small" />
-                      </IconButton>
+                      <span>
+                        <IconButton
+                          aria-label={tEquipment("task.label")}
+                          disabled={closed}
+                          onClick={() => handleEquipmentTasks(row)}
+                          size="small"
+                        >
+                          <Build fontSize="small" />
+                        </IconButton>
+                      </span>
                     </Tooltip>
                   )}
                   {canUpdate && (
                     <Tooltip title={tEquipment("actions.update.title")}>
-                      <IconButton
-                        onClick={() => handleUpdateEquipment(row)}
-                        size="small"
-                      >
-                        <Edit fontSize="small" />
-                      </IconButton>
+                      <span>
+                        <IconButton
+                          aria-label={tEquipment("actions.update.title")}
+                          disabled={closed}
+                          onClick={() => handleUpdateEquipment(row)}
+                          size="small"
+                        >
+                          <Edit fontSize="small" />
+                        </IconButton>
+                      </span>
                     </Tooltip>
                   )}
                   {canDelete && (
                     <Tooltip title={tEquipment("actions.delete.title")}>
-                      <IconButton
-                        color="error"
-                        onClick={() => handleDeleteEquipment(row)}
-                        size="small"
-                      >
-                        <Delete fontSize="small" />
-                      </IconButton>
+                      <span>
+                        <IconButton
+                          aria-label={tEquipment("actions.delete.title")}
+                          color="error"
+                          disabled={closed}
+                          onClick={() => handleDeleteEquipment(row)}
+                          size="small"
+                        >
+                          <Delete fontSize="small" />
+                        </IconButton>
+                      </span>
                     </Tooltip>
                   )}
                 </ActionsStack>
@@ -349,7 +365,7 @@ const EquipmentList = ({
               )}
               {orphanTask && (
                 <Tooltip title={tEquipment("task.menuItemsDeleted")}>
-                  {canUpdate ? (
+                  {canUpdate && !closed ? (
                     <IconButton
                       color="warning"
                       onClick={() => handleEquipmentTasks(row, orphanTask)}
@@ -392,6 +408,7 @@ const EquipmentList = ({
       canDelete,
       canMaintain,
       canUpdate,
+      closed,
       format,
       handleDeleteEquipment,
       handleEquipmentTasks,
@@ -407,6 +424,7 @@ const EquipmentList = ({
       {canCreate && (
         <ToolbarStack direction="row">
           <Button
+            disabled={closed}
             onClick={handleCreateEquipment}
             size="small"
             startIcon={<Add />}

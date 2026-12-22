@@ -4751,6 +4751,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/equipment/{equipmentId}/tasks/{taskId}/logs/{logId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** 刪除登記錯的保養紀錄（無法還原），下次保養時間依剩下的紀錄重算 */
+    delete: operations["EquipmentController_removeLog"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationId}/menus": {
     parameters: {
       query?: never;
@@ -30455,6 +30472,35 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["EquipmentMaintenanceLogResponseDto"];
         };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  EquipmentController_removeLog: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        equipmentId: string;
+        taskId: string;
+        logId: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Internal server error */
       500: {

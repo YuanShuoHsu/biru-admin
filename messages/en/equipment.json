@@ -26,6 +26,11 @@
       "create": {
         "success": "Maintenance recorded",
         "title": "Complete Maintenance"
+      },
+      "delete": {
+        "confirm": "Are you sure you want to delete the <bold>{name}</bold> record from {date}? The next maintenance will be worked out from the remaining records. This can't be undone.",
+        "success": "Maintenance record deleted",
+        "title": "Delete Maintenance Record"
       }
     },
     "history": "{count, plural, =0 {No maintenance records yet} one {# maintenance record} other {# maintenance records{more, select, true {, showing the latest {shown, number}} other {}}}}",
