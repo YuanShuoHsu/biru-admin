@@ -11,7 +11,7 @@
   "checkedAt": "最後檢查時間",
   "staleAlert": "計薪規則本月尚未與政府資料核對，本月的計薪草稿會被擋下，請按「{ingest}」。",
   "unconfirmedAlert": "{periods} 的每小時最低工資尚未確認，請依勞動部公告填入。",
-  "outdatedGradesAlert": "{periods} 的部分投保級距仍沿用前一期，政府公布新版後會自動更新。",
+  "outdatedGradesAlert": "{periods} 的部分投保級距仍沿用前一期，取得政府公布的新版後會自動更新。",
   "status": {
     "label": "狀態",
     "confirmed": "已確認",

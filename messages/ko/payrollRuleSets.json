@@ -11,7 +11,7 @@
   "checkedAt": "마지막 확인 시간",
   "staleAlert": "급여 계산 규칙이 이번 달에 아직 정부 데이터와 대조되지 않아 이번 달 급여 초안이 차단됩니다. \"{ingest}\"을(를) 눌러 주세요.",
   "unconfirmedAlert": "{periods}의 시간당 최저임금이 아직 확인되지 않았습니다. 노동부 공고에 따라 입력하세요.",
-  "outdatedGradesAlert": "{periods}의 일부 보험 등급은 아직 이전 기간의 표를 사용하고 있습니다. 정부가 새 등급표를 공표하면 자동으로 업데이트됩니다.",
+  "outdatedGradesAlert": "{periods}의 일부 보험 등급은 아직 이전 기간의 표를 사용하고 있습니다. 정부의 새 등급표를 가져오면 자동으로 업데이트됩니다.",
   "status": {
     "label": "상태",
     "confirmed": "확인됨",
