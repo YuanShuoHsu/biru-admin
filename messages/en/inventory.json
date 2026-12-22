@@ -571,6 +571,22 @@
         "label": "Unit cost"
       }
     },
+    "instructions": {
+      "actions": {
+        "updateInstructions": {
+          "success": "Instructions updated",
+          "title": "Edit instructions"
+        }
+      },
+      "add": "Add step",
+      "empty": "No instructions yet",
+      "label": "Instructions",
+      "moveDown": "Move down",
+      "moveUp": "Move up",
+      "placeholder": "Please enter your Instructions",
+      "remove": "Remove step",
+      "step": "Step {number}"
+    },
     "label": "Recipe",
     "margin": {
       "label": "Margin"

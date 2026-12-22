@@ -6,6 +6,7 @@ import { Suspense } from "react";
 
 import ErrorAlert from "@/components/ErrorAlert";
 import RecipeIngredients from "@/components/RecipeIngredients";
+import RecipeInstructions from "@/components/RecipeInstructions";
 
 import { redirect } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
@@ -154,26 +155,29 @@ const RecipeIngredientsPage = async ({
   });
 
   return (
-    <Suspense fallback={<RecipeIngredients loading />}>
-      <RecipeIngredientsContent
-        canCreate={canCreate}
-        canDelete={canDelete}
-        canViewPurchasing={canViewPurchasing}
-        canWrite={canWrite}
-        filterField={filterField}
-        filterOperator={filterOperator}
-        filterValue={filterValue}
-        materials={materials}
-        organizationSlug={organization.slug}
-        page={page}
-        pageSize={pageSize}
-        priceCurrency={priceCurrency}
-        quickFilterValue={quickFilterValue}
-        recipe={recipe}
-        sortBy={sortBy}
-        sortDirection={sortDirection}
-      />
-    </Suspense>
+    <>
+      <Suspense fallback={<RecipeIngredients loading />}>
+        <RecipeIngredientsContent
+          canCreate={canCreate}
+          canDelete={canDelete}
+          canViewPurchasing={canViewPurchasing}
+          canWrite={canWrite}
+          filterField={filterField}
+          filterOperator={filterOperator}
+          filterValue={filterValue}
+          materials={materials}
+          organizationSlug={organization.slug}
+          page={page}
+          pageSize={pageSize}
+          priceCurrency={priceCurrency}
+          quickFilterValue={quickFilterValue}
+          recipe={recipe}
+          sortBy={sortBy}
+          sortDirection={sortDirection}
+        />
+      </Suspense>
+      <RecipeInstructions canWrite={canWrite} recipe={recipe} />
+    </>
   );
 };
 

@@ -571,6 +571,22 @@
         "label": "単位原価"
       }
     },
+    "instructions": {
+      "actions": {
+        "updateInstructions": {
+          "success": "作り方を更新しました",
+          "title": "作り方を編集"
+        }
+      },
+      "add": "手順を追加",
+      "empty": "作り方が設定されていません",
+      "label": "作り方",
+      "moveDown": "下へ移動",
+      "moveUp": "上へ移動",
+      "placeholder": "作り方を入力してください",
+      "remove": "手順を削除",
+      "step": "手順 {number}"
+    },
     "label": "レシピ",
     "margin": {
       "label": "粗利率"
