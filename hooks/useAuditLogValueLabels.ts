@@ -8,6 +8,7 @@ import {
   attendanceRequestKindValues,
   attendanceRequestStatusValues,
   attendanceTerminationReasonValues,
+  hygieneTrainingCategoryValues,
   invoiceCarrierTypeValues,
   invoicePaymentStatusValues,
   invoiceStatusValues,
@@ -205,6 +206,12 @@ export const useAuditLogValueLabels = () => {
       ),
       orderStatus: Object.fromEntries(
         orderStatusValues.map((value) => [value, tOrders(`status.${value}`)]),
+      ),
+      "hygieneTraining.category": Object.fromEntries(
+        hygieneTrainingCategoryValues.map((value) => [
+          value,
+          tAttendance(`hygieneTrainings.category.options.${value}`),
+        ]),
       ),
       "operatingCost.category": Object.fromEntries(
         operatingCostCategoryValues.map((value) => [

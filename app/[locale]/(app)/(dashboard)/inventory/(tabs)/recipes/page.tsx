@@ -136,12 +136,16 @@ const RecipesPage = async ({ params, searchParams }: RecipesPageProps) => {
 
   const memberRole = await getMemberRole(organization.id);
 
-  const canCreate = hasRolePermission(memberRole, {
-    inventory: ["create"],
-  });
-  const canDelete = hasRolePermission(memberRole, {
-    inventory: ["delete"],
-  });
+  const canCreate =
+    !organization.closedAt &&
+    hasRolePermission(memberRole, {
+      inventory: ["create"],
+    });
+  const canDelete =
+    !organization.closedAt &&
+    hasRolePermission(memberRole, {
+      inventory: ["delete"],
+    });
   const canViewAuditLog = hasRolePermission(memberRole, {
     auditLog: ["read"],
   });
@@ -151,9 +155,11 @@ const RecipesPage = async ({ params, searchParams }: RecipesPageProps) => {
   const canViewPurchasing = hasRolePermission(memberRole, {
     purchasing: ["read"],
   });
-  const canWrite = hasRolePermission(memberRole, {
-    inventory: ["update"],
-  });
+  const canWrite =
+    !organization.closedAt &&
+    hasRolePermission(memberRole, {
+      inventory: ["update"],
+    });
 
   if (!canViewInventory) notFound();
 

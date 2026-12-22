@@ -60,7 +60,7 @@ const SupplierDialog = ({
   const supplierFormSchema = useSupplierFormSchema();
   const {
     control,
-    formState: { errors, isSubmitted },
+    formState: { dirtyFields, errors, isSubmitted },
     handleSubmit,
     register,
     setValue,
@@ -110,7 +110,10 @@ const SupplierDialog = ({
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             email: values.email || null,
-            ingredientIds: values.ingredientIds,
+            // 整份清單會取代目前的綁定，沒改過就不送，否則會解除別人剛綁上的食材
+            ...(dirtyFields.ingredientIds && {
+              ingredientIds: values.ingredientIds,
+            }),
             leadDays: values.leadDays ? Number(values.leadDays) : null,
             name: values.name,
             note: values.note || null,
@@ -224,7 +227,7 @@ const SupplierDialog = ({
           setValue(
             "ingredientIds",
             value.map(({ id }) => id),
-            { shouldValidate: isSubmitted },
+            { shouldDirty: true, shouldValidate: isSubmitted },
           );
         }}
         renderInput={(params) => (

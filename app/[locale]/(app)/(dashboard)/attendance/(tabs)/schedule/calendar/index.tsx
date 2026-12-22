@@ -603,7 +603,8 @@ const Calendar = ({
         endsAt: shift.endsAt,
         startsAt: shift.startsAt,
         teamId: shift.teamId ?? null,
-        ...(change.dayKind && {
+        ...(employees.find(({ id }) => id === shift.employeeId)
+          ?.regularLeaveWeekday == null && {
           dayKind: shift.dayKind === "holiday" ? "workday" : shift.dayKind,
         }),
       };
@@ -646,7 +647,7 @@ const Calendar = ({
         return false;
       }
     },
-    [saveShift, tAttendance],
+    [employees, saveShift, tAttendance],
   );
 
   const cancelShift = useCancelShift(organizationSlug, mutate);

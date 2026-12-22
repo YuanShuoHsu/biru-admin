@@ -99,6 +99,7 @@
       "description": "由這間門市的食譜與食材推算，開店前逐項核對；換食材或改食譜後會跟著更新",
       "dietMismatch": "飲食限制標為「{diet}」，但食譜推算不符",
       "geneticallyModified": "含基因改造",
+      "incomplete": "有食材標示未填",
       "label": "菜單標示",
       "origins": {
         "beef": "牛肉產地",

@@ -340,9 +340,7 @@ const OrderReviews = ({
         filterable: false,
         headerName: tOrders("reviews.comment"),
         maxWidth: 320,
-        renderCell: ({
-          row: { comment },
-        }: GridRenderCellParams<StoreOrderReview>) => comment ?? <EmptyCell />,
+        renderCell: renderEmptyableCell,
         sortable: false,
       },
       {
@@ -354,7 +352,8 @@ const OrderReviews = ({
         maxWidth: 320,
         renderCell: ({
           row: { reply },
-        }: GridRenderCellParams<StoreOrderReview>) => reply ?? <EmptyCell />,
+        }: GridRenderCellParams<StoreOrderReview>) =>
+          reply ? <span title={reply}>{reply}</span> : <EmptyCell />,
         sortable: false,
         type: "boolean",
         valueGetter: (_value, { reply }: StoreOrderReview) => reply !== null,

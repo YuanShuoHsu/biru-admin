@@ -9,6 +9,8 @@ import TermsDialog from "../../payroll/statements/TermsDialog";
 import TaxIdentityDialog from "../../payroll/withholding/TaxIdentityDialog";
 import ChildrenDialog from "./ChildrenDialog";
 import EmployeeDialog from "./EmployeeDialog";
+import HealthChecksDialog from "./HealthChecksDialog";
+import HygieneTrainingsDialog from "./HygieneTrainingsDialog";
 
 import AuditLogButton from "@/components/AuditLogButton";
 import DataGrid from "@/components/DataGrid";
@@ -33,7 +35,10 @@ import {
   Cancel,
   Delete,
   Edit,
+  History,
+  MedicalServices,
   Payments,
+  School,
   Stroller,
 } from "@mui/icons-material";
 import {
@@ -63,6 +68,7 @@ import type {
   AttendanceMember,
   AttendanceMemberPage,
   AttendanceWorkPermitStatus,
+  FoodHygieneStatus,
   PayrollTerms,
 } from "@/types/attendance";
 import type { FilterOperator, SortDirection } from "@/types/dataGrid";
@@ -90,6 +96,10 @@ const StyledIconButton = styled(IconButton, {
   shouldForwardProp: (prop) => prop !== "visible",
 })<{ visible: boolean }>(({ visible }) => ({
   visibility: visible ? "visible" : "hidden",
+}));
+
+const StyledHistory = styled(History)(({ theme }) => ({
+  marginLeft: theme.spacing(0.5),
 }));
 
 const ToolbarStack = styled(Stack)(({ theme }) => ({
@@ -370,6 +380,44 @@ const Employees = ({
     ],
   );
 
+  const handleHealthChecksDialog = useCallback(
+    ({ employee, name }: AttendanceMember) =>
+      employee &&
+      setDialog({
+        confirmText: tAttendance("healthChecks.actions.create"),
+        content: (
+          <HealthChecksDialog
+            employee={{ id: employee.id, name }}
+            mutate={mutate}
+            organizationSlug={organizationSlug}
+          />
+        ),
+        formId: "attendance-health-check-form",
+        open: true,
+        title: tAttendance("healthChecks.title", { name }),
+      }),
+    [mutate, organizationSlug, setDialog, tAttendance],
+  );
+
+  const handleHygieneTrainingsDialog = useCallback(
+    ({ employee, name }: AttendanceMember) =>
+      employee &&
+      setDialog({
+        confirmText: tAttendance("hygieneTrainings.actions.create"),
+        content: (
+          <HygieneTrainingsDialog
+            employee={{ id: employee.id, name }}
+            mutate={mutate}
+            organizationSlug={organizationSlug}
+          />
+        ),
+        formId: "attendance-hygiene-training-form",
+        open: true,
+        title: tAttendance("hygieneTrainings.title", { name }),
+      }),
+    [mutate, organizationSlug, setDialog, tAttendance],
+  );
+
   const handleDeleteEmployee = useCallback(
     ({ employee, name }: AttendanceMember) =>
       employee &&
@@ -568,6 +616,28 @@ const Employees = ({
                       </span>
                     </Tooltip>
                   )}
+                  {canWrite && hasEmployee && (
+                    <Tooltip title={tAttendance("healthChecks.label")}>
+                      <StyledIconButton
+                        onClick={() => handleHealthChecksDialog(row)}
+                        size="small"
+                        visible={!!row.employee}
+                      >
+                        <MedicalServices fontSize="small" />
+                      </StyledIconButton>
+                    </Tooltip>
+                  )}
+                  {canWrite && hasEmployee && (
+                    <Tooltip title={tAttendance("hygieneTrainings.label")}>
+                      <StyledIconButton
+                        onClick={() => handleHygieneTrainingsDialog(row)}
+                        size="small"
+                        visible={!!row.employee}
+                      >
+                        <School fontSize="small" />
+                      </StyledIconButton>
+                    </Tooltip>
+                  )}
                   {canViewAuditLog && row.employee && (
                     <AuditLogButton resourceId={row.employee.id} />
                   )}
@@ -693,6 +763,83 @@ const Employees = ({
         valueOptions: enumOptions.workPermitStatus,
       },
       {
+        field: "healthCheckStatus",
+        filterOperators: enumFilterOperators,
+        headerName: tAttendance("healthChecks.status.label"),
+        renderCell: (
+          params: GridRenderCellParams<
+            AttendanceMember,
+            FoodHygieneStatus | null
+          >,
+        ) =>
+          params.value === null ? (
+            renderEmptyableCell(params)
+          ) : params.value === "valid" ? (
+            params.formattedValue
+          ) : (
+            <Chip
+              color={params.value === "invalid" ? "error" : "warning"}
+              label={params.formattedValue}
+              size="small"
+              variant="outlined"
+            />
+          ),
+        type: "singleSelect",
+        valueFormatter: (
+          value: FoodHygieneStatus | null,
+          { healthCheckExpiresOn }: AttendanceMember,
+        ) =>
+          value === null
+            ? ""
+            : value === "invalid" || !healthCheckExpiresOn
+              ? tAttendance("healthChecks.status.options.invalid")
+              : tAttendance("healthChecks.status.until", {
+                  date: date(healthCheckExpiresOn),
+                }),
+        valueOptions: enumOptions.healthCheckStatus,
+      },
+      {
+        field: "hygieneTrainingStatus",
+        filterOperators: enumFilterOperators,
+        headerName: tAttendance("hygieneTrainings.status.label"),
+        renderCell: (
+          params: GridRenderCellParams<
+            AttendanceMember,
+            FoodHygieneStatus | null
+          >,
+        ) => {
+          if (params.value === null) return renderEmptyableCell(params);
+
+          const { length: count } = params.row.hygieneTrainingMissedYears;
+
+          return (
+            <StyledStack direction="row">
+              {params.value === "valid" ? (
+                params.formattedValue
+              ) : (
+                <Chip
+                  color={params.value === "invalid" ? "error" : "warning"}
+                  label={params.formattedValue}
+                  size="small"
+                  variant="outlined"
+                />
+              )}
+              {count > 0 && (
+                <Tooltip
+                  title={tAttendance("hygieneTrainings.status.missedYears", {
+                    count,
+                  })}
+                >
+                  <StyledHistory color="warning" fontSize="small" />
+                </Tooltip>
+              )}
+            </StyledStack>
+          );
+        },
+        type: "singleSelect",
+        valueOptions: enumOptions.hygieneTrainingStatus,
+      },
+      {
         field: "status",
         filterOperators: enumFilterOperators,
         headerName: tAttendance("employeeStatus.label"),
@@ -722,6 +869,8 @@ const Employees = ({
       dateFilterOperators,
       enumFilterOperators,
       enumOptions.employmentType,
+      enumOptions.healthCheckStatus,
+      enumOptions.hygieneTrainingStatus,
       enumOptions.legalStatus,
       enumOptions.status,
       enumOptions.workPermitStatus,
@@ -729,6 +878,8 @@ const Employees = ({
       handleChildrenDialog,
       handleDeleteEmployee,
       handleEmployeeDialog,
+      handleHealthChecksDialog,
+      handleHygieneTrainingsDialog,
       handleTaxIdentityDialog,
       handleTermsDialog,
       hasEmployee,

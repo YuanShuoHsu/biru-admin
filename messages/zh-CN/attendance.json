@@ -67,12 +67,14 @@
       },
       "create": "新增休假额度",
       "defer": "记录递延协议",
+      "edit": "编辑休假额度",
       "revokeDeferral": "撤销递延协议"
     },
     "grantedHours": "核给额度（小时）",
     "grantedMinutes": "核给额度（分钟）",
     "label": "休假额度",
     "deferralReason": "协议内容",
+    "overwriteHint": "同一员工、假别与年度已有额度时会整笔替换，不会累加",
     "saved": "已设置 {name} {year} 年的{leaveType}额度",
     "deferralRecorded": "已记录 {name} 的递延协议",
     "deferralRevoked": "已撤销 {name} 的递延协议",
@@ -724,6 +726,71 @@
     "from": "开始日",
     "label": "寒暑假期间",
     "to": "结束日"
+  },
+  "foodHygiene": {
+    "actions": {
+      "cancelEdit": "取消更正",
+      "cancelVoid": "先不要",
+      "confirmVoid": "确定作废",
+      "update": "更正",
+      "void": "作废"
+    },
+    "voided": "已作废",
+    "shiftWarning": "以下员工在班次当天没有有效的健康检查，或卫生培训时数不足：{names}。仍可排班，请尽快补上。"
+  },
+  "healthChecks": {
+    "actions": {
+      "create": "登记合格日期"
+    },
+    "checkedOn": "检查合格日期",
+    "created": "已登记 {name} 的健康检查",
+    "hint": "只登记医疗机构检查合格的日期，不要在这里记录检查结果；报告请由门店另外保管五年。",
+    "label": "健康检查",
+    "status": {
+      "label": "健康检查",
+      "options": {
+        "expiring": "即将到期",
+        "invalid": "未登记或已过期",
+        "valid": "有效"
+      },
+      "until": "{date} 到期"
+    },
+    "title": "{name} 的健康检查",
+    "updated": "已更正 {name} 的健康检查",
+    "voided": "已作废 {name} 的一条健康检查"
+  },
+  "hygieneTrainings": {
+    "actions": {
+      "create": "登记培训"
+    },
+    "category": {
+      "label": "培训类别",
+      "options": {
+        "annual": "在职每年",
+        "newHire": "新进"
+      }
+    },
+    "course": "课程名称",
+    "created": "已登记 {name} 的卫生培训",
+    "hint": "新进与在职的时数分开计算：新进满 3 小时，之后从入职日起算每年满 3 小时。",
+    "hours": "时数（小时）",
+    "label": "卫生培训",
+    "missedYears": "过去时数未满 3 小时的年度",
+    "provider": "举办单位或讲师",
+    "providerHint": "自行举办时填讲师姓名；讲师须具食品安全卫生相关学经历",
+    "status": {
+      "label": "卫生培训",
+      "missedYears": "过去有 {count} 个年度时数未满",
+      "options": {
+        "expiring": "年度将结束，时数未满",
+        "invalid": "时数不足",
+        "valid": "符合"
+      }
+    },
+    "title": "{name} 的卫生培训",
+    "trainedOn": "上课日期",
+    "updated": "已更正 {name} 的卫生培训",
+    "voided": "已作废 {name} 的一条卫生培训"
   },
   "workPermits": {
     "daysLeft": "许可剩余天数",

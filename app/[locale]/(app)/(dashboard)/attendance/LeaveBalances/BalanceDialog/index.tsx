@@ -23,10 +23,11 @@ import { useDialogStore } from "@/providers/dialog-store-provider";
 
 import type {
   AttendanceEmployeeSummary,
+  AttendanceLeaveBalance,
   AttendanceLeaveType,
 } from "@/types/attendance";
 
-import { attendancePath, getStatutoryLeaveName } from "@/utils/attendance";
+import { attendancePath } from "@/utils/attendance";
 import { fetcher } from "@/utils/fetcher";
 import { getErrorMessage } from "@/utils/errors";
 
@@ -34,6 +35,7 @@ dayjs.extend(utc);
 dayjs.extend(timezonePlugin);
 
 interface BalanceDialogProps {
+  balance?: AttendanceLeaveBalance;
   employees: AttendanceEmployeeSummary[];
   leaveTypes: AttendanceLeaveType[];
   mutate: () => void;
@@ -41,6 +43,7 @@ interface BalanceDialogProps {
 }
 
 const BalanceDialog = ({
+  balance,
   employees,
   leaveTypes,
   mutate,
@@ -59,10 +62,10 @@ const BalanceDialog = ({
     setValue,
   } = useForm<BalanceForm>({
     defaultValues: {
-      employeeId: "",
-      grantedMinutes: 0,
-      leaveTypeId: "",
-      year: dayjs().tz(STORE_TIMEZONE).year(),
+      employeeId: balance?.employeeId ?? "",
+      grantedMinutes: balance?.grantedMinutes ?? 0,
+      leaveTypeId: balance?.leaveTypeId ?? "",
+      year: balance?.year ?? dayjs().tz(STORE_TIMEZONE).year(),
     },
     resolver: zodResolver(balanceFormSchema),
   });
@@ -71,6 +74,20 @@ const BalanceDialog = ({
     control,
     name: ["employeeId", "grantedMinutes", "leaveTypeId", "year"],
   });
+
+  const employeeOptions = balance
+    ? [
+        {
+          email: balance.employeeEmail,
+          id: balance.employeeId,
+          name: balance.employeeName,
+        },
+      ]
+    : employees;
+
+  const leaveTypeOptions = balance
+    ? [{ id: balance.leaveTypeId, name: balance.leaveTypeName }]
+    : leaveTypes.filter(({ statutoryKind }) => statutoryKind === "custom");
 
   const onSubmitHandler = async (values: BalanceForm) => {
     try {
@@ -82,15 +99,14 @@ const BalanceDialog = ({
         body: JSON.stringify(values),
       });
 
-      const leaveType = leaveTypes.find(({ id }) => id === values.leaveTypeId);
-
       enqueueSnackbar(
         tAttendance("balances.saved", {
-          leaveType: leaveType
-            ? getStatutoryLeaveName(tAttendance, leaveType)
-            : "",
+          leaveType:
+            leaveTypeOptions.find(({ id }) => id === values.leaveTypeId)
+              ?.name ?? "",
           name:
-            employees.find(({ id }) => id === values.employeeId)?.name ?? "",
+            employeeOptions.find(({ id }) => id === values.employeeId)?.name ??
+            "",
           year: String(values.year),
         }),
         { variant: "success" },
@@ -114,6 +130,7 @@ const BalanceDialog = ({
   return (
     <FormBox id="attendance-balance-form" onSubmit={onSubmit}>
       <TextField
+        disabled={!!balance}
         error={!!errors.employeeId}
         fullWidth
         helperText={errors.employeeId?.message}
@@ -127,7 +144,7 @@ const BalanceDialog = ({
         select
         value={employeeId}
       >
-        {employees.map(({ email, id, name }) => (
+        {employeeOptions.map(({ email, id, name }) => (
           <MenuItem key={id} value={id}>
             <ListItemText
               primary={name}
@@ -138,6 +155,7 @@ const BalanceDialog = ({
         ))}
       </TextField>
       <TextField
+        disabled={!!balance}
         error={!!errors.leaveTypeId}
         fullWidth
         helperText={errors.leaveTypeId?.message}
@@ -151,15 +169,14 @@ const BalanceDialog = ({
         select
         value={leaveTypeId}
       >
-        {leaveTypes
-          .filter(({ statutoryKind }) => statutoryKind === "custom")
-          .map(({ id, name }) => (
-            <MenuItem key={id} value={id}>
-              {name}
-            </MenuItem>
-          ))}
+        {leaveTypeOptions.map(({ id, name }) => (
+          <MenuItem key={id} value={id}>
+            {name}
+          </MenuItem>
+        ))}
       </TextField>
       <NumberSpinner
+        disabled={!!balance}
         error={!!errors.year}
         fullWidth
         helperText={errors.year?.message}
@@ -174,7 +191,10 @@ const BalanceDialog = ({
       <NumberSpinner
         error={!!errors.grantedMinutes}
         fullWidth
-        helperText={errors.grantedMinutes?.message}
+        helperText={
+          errors.grantedMinutes?.message ??
+          (balance ? undefined : tAttendance("balances.overwriteHint"))
+        }
         label={tAttendance("balances.grantedHours")}
         max={8760}
         min={0}

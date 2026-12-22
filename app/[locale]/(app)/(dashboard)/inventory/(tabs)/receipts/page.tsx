@@ -139,12 +139,16 @@ const InventoryReceiptsPage = async ({
 
   const memberRole = await getMemberRole(organization.id);
 
-  const canCreate = hasRolePermission(memberRole, {
-    inventoryTransaction: ["create"],
-  });
-  const canUpdateInventory = hasRolePermission(memberRole, {
-    inventory: ["update"],
-  });
+  const canCreate =
+    !organization.closedAt &&
+    hasRolePermission(memberRole, {
+      inventoryTransaction: ["create"],
+    });
+  const canUpdateInventory =
+    !organization.closedAt &&
+    hasRolePermission(memberRole, {
+      inventory: ["update"],
+    });
   const canViewPurchasing = hasRolePermission(memberRole, {
     purchasing: ["read"],
   });

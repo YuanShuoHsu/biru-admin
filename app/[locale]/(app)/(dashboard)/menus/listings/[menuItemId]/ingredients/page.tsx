@@ -78,18 +78,22 @@ const MenuItemRecipePage = async ({
 
   if (menuItem.recipe && !recipe) notFound();
 
-  const canCreate = hasRolePermission(memberRole, {
-    inventory: ["create"],
-  });
+  const canCreate =
+    !selectedOrganization.closedAt &&
+    hasRolePermission(memberRole, {
+      inventory: ["create"],
+    });
   const canViewAuditLog = hasRolePermission(memberRole, {
     auditLog: ["read"],
   });
   const canViewPurchasing = hasRolePermission(memberRole, {
     purchasing: ["read"],
   });
-  const canWrite = hasRolePermission(memberRole, {
-    inventory: ["update"],
-  });
+  const canWrite =
+    !selectedOrganization.closedAt &&
+    hasRolePermission(memberRole, {
+      inventory: ["update"],
+    });
 
   return (
     <BoundRecipe
