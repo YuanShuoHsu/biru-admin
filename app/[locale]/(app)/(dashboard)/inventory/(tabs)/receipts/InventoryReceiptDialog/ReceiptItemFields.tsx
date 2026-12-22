@@ -117,14 +117,13 @@ const ReceiptItemFields = ({
             setValue(`items.${index}.ingredient`, value, {
               shouldValidate: isSubmitted,
             });
-
-            const nextUnit =
+            setValue(
+              `items.${index}.unit`,
               value?.packageQuantity && value.packageUnitCode
                 ? "packages"
-                : "quantity";
-
-            if (nextUnit !== unit) setValue(`items.${index}.amount`, "");
-            setValue(`items.${index}.unit`, nextUnit);
+                : "quantity",
+            );
+            setValue(`items.${index}.amount`, "");
             setValue(`items.${index}.price`, "");
           }}
           renderInput={(params) => (
