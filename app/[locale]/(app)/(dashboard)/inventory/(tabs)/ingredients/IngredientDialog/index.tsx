@@ -180,6 +180,7 @@ const IngredientDialog = ({
       geneticallyModified: ingredient?.geneticallyModified ?? false,
       inventoryLevel: initialStock,
       inventoryLevelUnitText: ingredient?.inventoryLevelUnitText || "",
+      labelsConfirmed: ingredient?.labelsConfirmed ?? false,
       note: ingredient?.note || "",
       openedShelfLifeDays: String(ingredient?.openedShelfLifeDays ?? ""),
       porkOrigins: ingredient?.animalOrigins?.pork ?? [],
@@ -386,6 +387,7 @@ const IngredientDialog = ({
       containsMeat: !sourced && values.containsMeat,
       containsMilk: !sourced && values.containsMilk,
       geneticallyModified: !sourced && values.geneticallyModified,
+      labelsConfirmed: !sourced && values.labelsConfirmed,
       ...(!values.recipeId && {
         eligibleQuantity: values.eligibleQuantity,
         eligibleQuantityUnitCode: values.unitCode,

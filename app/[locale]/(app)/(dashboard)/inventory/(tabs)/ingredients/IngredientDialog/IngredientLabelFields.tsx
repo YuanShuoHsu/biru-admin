@@ -63,6 +63,7 @@ const IngredientLabelFields = ({
     control,
     name: "geneticallyModified",
   });
+  const labelsConfirmed = useWatch({ control, name: "labelsConfirmed" });
   const porkOrigins = useWatch({ control, name: "porkOrigins" });
   const beefOrigins = useWatch({ control, name: "beefOrigins" });
   const vegetarianValues = useWatch({ control, name: [...VEGETARIAN_FLAGS] });
@@ -179,6 +180,20 @@ const IngredientLabelFields = ({
         }))}
         value={vegetarianFlags}
       />
+      <FormControl disabled={disabled}>
+        <StyledFormControlLabel
+          control={
+            <Checkbox
+              checked={labelsConfirmed}
+              onChange={(_, checked) => setValue("labelsConfirmed", checked)}
+            />
+          }
+          label={tInventory("ingredients.labels.confirmed.label")}
+        />
+        <FormHelperText>
+          {tInventory("ingredients.labels.confirmed.helperText")}
+        </FormHelperText>
+      </FormControl>
     </>
   );
 };

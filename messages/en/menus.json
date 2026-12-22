@@ -99,7 +99,7 @@
       "description": "Derived from this store's recipes and ingredients. Check each item before opening; they update when ingredients or recipes change.",
       "dietMismatch": "Marked \"{diet}\" but the recipe doesn't match",
       "geneticallyModified": "Contains GMO",
-      "incomplete": "Some ingredients have no labels",
+      "incomplete": "Some ingredients have unchecked labels",
       "label": "Menu labels",
       "origins": {
         "beef": "Beef origin",
