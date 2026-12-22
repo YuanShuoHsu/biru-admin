@@ -87,13 +87,12 @@
 | 脫皮辣椒       | [福松脫皮辣椒 450g（12 瓶/箱）](https://www.furesong.com.tw/tw/product-detail/83)                                                               | [福松食品](https://www.furesong.com.tw)                             | 1200元                                                                                | 5.4kg  | 0.222元/g     |
 | 薯條           | [Lamb Weston C2800 3/8" 調味脆薯 XL（6 包/箱）](https://drive.google.com/file/d/1y6pZm8q3y7iSSCQGsiCcRlC5ctEs-h3v/view)                         | [欣伯國際](https://keeper.com.tw/prokeeper/potato/)                 | 450元（零售價）                                                                       | 2.26kg | 0.199元/g     |
 | 洋蔥圈         | [Lamb Weston OR2 洋蔥圈（約 60 個/包，6 包/箱）](https://drive.google.com/file/d/1y6pZm8q3y7iSSCQGsiCcRlC5ctEs-h3v/view)                        | [欣伯國際](https://keeper.com.tw/prokeeper/potato/)                 | 280元（零售價）                                                                       | 1kg    | 0.28元/g      |
-| 薯餅           | [Lamb Weston G5300 四角薯餅（20 片/條，12 條/箱）](https://drive.google.com/file/d/1y6pZm8q3y7iSSCQGsiCcRlC5ctEs-h3v/view)                      | [欣伯國際](https://keeper.com.tw/prokeeper/potato/)                 | 待詢價                                                                                | 1.28kg | 待定          |
+| 薯餅           | [Lamb Weston X7982 四角薯餅 640g（10 片）](https://www.shop.keeper.com.tw/collections/lamb-weston/products/lw-x7982s)                           | [欣伯國際](https://keeper.com.tw/prokeeper/potato/)                 | 160元（零售價）                                                                       | 640g   | 0.25元/g      |
 | 雞腿肉         | [卜蜂 台灣冷凍去骨雞腿肉 2.5公斤 X 6入](https://www.costco.com.tw/p/146146)                                                                     | [Costco](https://www.costco.com.tw)                                 | 3429元                                                                                | 15kg   | 0.229元/g     |
-| 起司條         | [Lamb Weston 56240 莫札瑞拉起司條（約 60 條/包，6 包/箱）](https://drive.google.com/file/d/1y6pZm8q3y7iSSCQGsiCcRlC5ctEs-h3v/view)              | [欣伯國際](https://keeper.com.tw/prokeeper/potato/)                 | 待詢價                                                                                | 1.81kg | 待定          |
-| 鱈魚條         | [欣伯 F01 阿拉斯加鱈魚條（約 20 條/包，12 包/箱）](https://drive.google.com/file/d/1y6pZm8q3y7iSSCQGsiCcRlC5ctEs-h3v/view)                      | [欣伯國際](https://keeper.com.tw/prokeeper/potato/)                 | 待詢價                                                                                | 600g   | 待定          |
-| 鹽酥雞         | 待定，見[鹽酥雞候選](#鹽酥雞候選)                                                                                                               | 待定                                                                | 待定                                                                                  | 待定   | 待定          |
-| 魷魚圈         | 待定，見[魷魚圈候選](#魷魚圈候選)                                                                                                               | 待定                                                                | 待定                                                                                  | 待定   | 待定          |
-| 黑胡椒雞塊     | [卜蜂 冷凍經典黑胡椒雞塊 3公斤](https://www.costco.com.tw/p/224917)                                                                             | [Costco](https://www.costco.com.tw)                                 | 待定                                                                                  | 3kg    | 待定          |
+| 起司條         | [紅龍 起司棒 1公斤（約 46–50 條）](https://www.3377.com.tw/zh_TW/products-details/no/1591523636001)                                             | [小可生鮮](https://www.3377.com.tw)                                 | 345元                                                                                 | 1kg    | 0.345元/g     |
+| 鱈魚條         | [海皇 MSC 鱈魚條 600g（20 條）](https://www.twone888.com/buy/main_products.php?pid=2456)                                                        | [泉洋](https://www.twone888.com)                                    | 200元                                                                                 | 600g   | 0.333元/g     |
+| 鹽酥雞         | [卜蜂 無骨鹹酥雞 原味 1公斤](https://www.3377.com.tw/zh_TW/products-details/no/1595063350001)                                                   | [小可生鮮](https://www.3377.com.tw)                                 | 225元                                                                                 | 1kg    | 0.225元/g     |
+| 魷魚圈         | [川佑 酥炸小品 酥炸魷魚圈 500g](https://www.twone888.com/buy/main_products.php?pid=2845)                                                        | [泉洋](https://www.twone888.com)                                    | 195元                                                                                 | 500g   | 0.39元/g      |
 | 原味雞塊       | [欣伯 K15 原形雞塊（15 包/箱）](https://drive.google.com/file/d/1y6pZm8q3y7iSSCQGsiCcRlC5ctEs-h3v/view)                                         | [欣伯國際](https://keeper.com.tw/prokeeper/potato/)                 | [260元（零售價）](https://www.shop.keeper.com.tw/collections/potato/products/fri-k15) | 1kg    | 0.26元/g      |
 | 培根           | [富統 冷藏切片培根 2公斤](https://www.costco.com.tw/p/34179)                                                                                    | [Costco](https://www.costco.com.tw)                                 | 475元                                                                                 | 2kg    | 0.238元/g     |
 | 蝦仁           | [科克蘭 冷凍養殖去殼去尾大生蝦仁 907公克](https://www.costco.com.tw/p/7777001)                                                                  | [Costco](https://www.costco.com.tw)                                 | 515元                                                                                 | 907g   | 0.568元/g     |
@@ -114,7 +113,7 @@
 
 ## 炸物候選
 
-只列裹好粉、不需解凍直接下鍋的款式。
+只列裹好粉、不需解凍直接下鍋的款式。鹽酥雞與魷魚圈已選定（見上表），以下留作備選。
 
 ### 鹽酥雞候選
 
@@ -126,10 +125,10 @@
 
 ### 魷魚圈候選
 
-| 商品                                                                                                         | 通路         | 價格   | 內容量          | 特點                                      |
-| ------------------------------------------------------------------------------------------------------------ | ------------ | ------ | --------------- | ----------------------------------------- |
-| [晉宗 裹粉魷魚圈](https://www.jinzong.com.tw/jinzong/index.php?action=product_detail&prod_no=P0059200180698) | 晉宗冷凍食品 | 待詢價 | 2kg（約 80 個） | 阿根廷魷魚原肉生鮮裹粉，180°C 炸 5–6 分鐘 |
-| [中二廚 酥炸魷魚圈](https://c2k.com.tw/index.php?product_id=549&route=product%2Fproduct)                     | 中二廚       | 待定   | 750g            | 台灣製；含魚漿，為重組魷魚圈              |
+| 商品                                                                                                         | 通路         | 價格  | 內容量          | 特點                                                             |
+| ------------------------------------------------------------------------------------------------------------ | ------------ | ----- | --------------- | ---------------------------------------------------------------- |
+| [晉宗 裹粉魷魚圈](https://www.jinzong.com.tw/jinzong/index.php?action=product_detail&prod_no=P0059200180698) | 晉宗冷凍食品 | 770元 | 2kg（約 80 個） | 2026-12-22 查價時缺貨；阿根廷魷魚原肉生鮮裹粉，180°C 炸 5–6 分鐘 |
+| [中二廚 酥炸魷魚圈](https://c2k.com.tw/index.php?product_id=549&route=product%2Fproduct)                     | 中二廚       | 待定  | 750g            | 台灣製；含魚漿，為重組魷魚圈                                     |
 
 ## 麵包候選
 
@@ -172,6 +171,9 @@
 - 彈珠汽水糖漿、哈密瓜濃縮汁：三商食品營業用詢價，取得報價後更新；之後用於加希臘優格冰淇淋的氣泡水。兩者都含人工色素（彈珠汽水糖漿：食用藍色一號；哈密瓜濃縮汁：食用黃色四號、食用藍色一號），菜單說明要標示。
 - 阿華田：679 元是 Costco 每罐 339.5 元 × 2 罐；成分含麥芽精（含麩質）、奶粉、低脂可可、乳清粉，之後用於巧克力系列飲品，菜單說明要標示含麩質、乳製品。
 - 薯條、洋蔥圈、原味雞塊：2026-12-22 欣伯鮮食購的零售標價（[薯條](https://www.shop.keeper.com.tw/collections/lamb-weston/products/lw-c2800l)、[洋蔥圈](https://www.shop.keeper.com.tw/collections/lamb-weston/products/lw-or2)、[原味雞塊](https://www.shop.keeper.com.tw/collections/potato/products/fri-k15)），取得營業用箱裝報價後更新。
+- 薯餅：2026-12-22 欣伯鮮食購的零售標價。原選的 G5300（1.28kg，20 片）只有營業用、待詢價，兩款都是每片 64g，取得箱裝報價後再比較。
+- 鹽酥雞、起司條：2026-12-22 小可生鮮的網路優惠價（原價 250 元、400 元），取得營業用報價後更新。起司條原選的 Lamb Weston 56240 查不到公開售價，改用紅龍。
+- 鱈魚條、魷魚圈：2026-12-22 泉洋的建議售價，會員價都是 175 元。鱈魚條原選的欣伯 F01 查不到公開售價，改用海皇，屬重組魚肉（見[鱈魚條](recipes.md#鱈魚條)）。魷魚圈的過敏原與油炸條件要看到包裝才能補（見[魷魚圈](recipes.md#魷魚圈)）。
 - 蛤蠣：海鮮價格隨季節浮動，199 元是主婦聯盟的牌價，進貨時以實際價格更新。
 - 白酒：澳洲班洛克（Banrock Station）夏多內，Costco 賣場獨家商品，網站不賣也不標價，到賣場購買並記下價格。用於[白酒蛤蠣義大利麵](recipes.md#白酒蛤蠣義大利麵)，每份 30ml，一瓶約 25 份；開瓶後蓋緊冷藏，約一週內用完。
 - 雞腿肉：3429 元是原價，網站常有特價（查價時 3019 元）；約 13–15 片一袋，每片約 180g。冷凍保存，前一天移到冷藏解凍。
