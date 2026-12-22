@@ -145,7 +145,7 @@ const DraftDialog = ({
   const loadedReason = useRef("");
 
   const loadReason = (employeeId: string, month: string) => {
-    if (getValues("reason") === loadedReason.current) setValue("reason", "");
+    if (loadedReason.current) setValue("reason", "");
     loadedReason.current = "";
 
     const email = employees.find(({ id }) => id === employeeId)?.email;
