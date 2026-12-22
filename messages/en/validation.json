@@ -144,6 +144,12 @@
   "image": {
     "notSelected": "Please select your image."
   },
+  "importFile": {
+    "empty": "The file has no data to import.",
+    "hasErrors": "Please fix the errors in the file, then choose it again.",
+    "pending": "The file is still being checked. Please wait before confirming.",
+    "required": "Please select your CSV file."
+  },
   "ingredientId": {
     "notSelected": "Please select your ingredient."
   },

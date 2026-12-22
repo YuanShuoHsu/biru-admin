@@ -3610,6 +3610,74 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/imports/suppliers/template.csv": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 下載供應商匯入範本 CSV */
+    get: operations["InventoryImportsController_supplierTemplate"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/imports/suppliers": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 以 CSV 匯入供應商：同名更新、沒有就新增；任一列有錯就全部不寫入 */
+    post: operations["InventoryImportsController_importSuppliers"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/imports/ingredients/template.csv": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 下載食材匯入範本 CSV */
+    get: operations["InventoryImportsController_ingredientTemplate"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/imports/ingredients": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 以 CSV 匯入食材：以繁體中文名稱比對，同名更新、沒有就新增；任一列有錯就全部不寫入 */
+    post: operations["InventoryImportsController_importIngredients"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/menu-items/{menuItemId}/recipe": {
     parameters: {
       query?: never;
@@ -13816,6 +13884,30 @@ export interface components {
       openedAt: string;
       /** @description 這個開封包裝的剩餘量（基準單位） */
       remaining: string;
+    };
+    CsvUploadDto: {
+      /**
+       * Format: binary
+       * @description 1 MB 以內、UTF-8（可帶 BOM）的 CSV
+       */
+      file: string;
+    };
+    ImportRowErrorDto: {
+      /** @description 出錯的欄位（標題列的名稱） */
+      column?: string;
+      /** @description 已翻譯的錯誤訊息 */
+      message: string;
+      code: string;
+    };
+    ImportRowResultDto: {
+      /** @description CSV 的列號，標題列為 1 */
+      row: number;
+      /** @enum {string} */
+      action: "create" | "update" | "error";
+      errors: components["schemas"]["ImportRowErrorDto"][];
+    };
+    ImportResultDto: {
+      rows: components["schemas"]["ImportRowResultDto"][];
     };
     MenuItemRecipeDetailResponseDto: {
       recipe: components["schemas"]["RecipeResponseDto"] | null;
@@ -27936,6 +28028,132 @@ export interface operations {
       };
     };
   };
+  InventoryImportsController_supplierTemplate: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "text/csv": string;
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  InventoryImportsController_importSuppliers: {
+    parameters: {
+      query?: {
+        /** @description 只回傳每一列的結果，不寫入 */
+        dryRun?: boolean;
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "multipart/form-data": components["schemas"]["CsvUploadDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ImportResultDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  InventoryImportsController_ingredientTemplate: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "text/csv": string;
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  InventoryImportsController_importIngredients: {
+    parameters: {
+      query?: {
+        /** @description 只回傳每一列的結果，不寫入 */
+        dryRun?: boolean;
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "multipart/form-data": components["schemas"]["CsvUploadDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ImportResultDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   MenuItemInventoryController_findRecipe: {
     parameters: {
       query?: never;
@@ -40000,6 +40218,9 @@ export const inventoryTransactionFilterFieldValues: ReadonlyArray<
 export const inventoryTransactionSortFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["InventoryTransactionSortField"]
 > = ["note", "quantity", "unitCost", "createdAt", "reason", "wasteReason"];
+export const importRowResultDtoActionValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["ImportRowResultDto"]["action"]
+> = ["create", "update", "error"];
 export const purchaseOrderStatusValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["PurchaseOrderStatus"]
 > = ["draft", "submitted", "partiallyReceived", "received", "cancelled"];

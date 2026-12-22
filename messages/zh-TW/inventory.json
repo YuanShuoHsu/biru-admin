@@ -1,5 +1,27 @@
 {
   "createdAt": "建立時間",
+  "imports": {
+    "action": {
+      "label": "結果",
+      "options": {
+        "create": "新增",
+        "error": "錯誤",
+        "update": "更新"
+      }
+    },
+    "chooseFile": "選擇 CSV 檔案",
+    "column": "欄位",
+    "downloadTemplate": "下載範本",
+    "hint": {
+      "ingredients": "以繁體中文名稱比對：同名就更新，沒有就新增，不會刪除檔案裡沒有的食材。更新時，選填欄位留白會維持原值。任一列有錯誤，整個檔案都不會寫入。期初庫存（inventoryLevel）只用於新增的食材；既有食材這一欄請留白，改用盤點調整，否則會列為錯誤。",
+      "suppliers": "以供應商名稱比對：同名就更新，沒有就新增，不會刪除檔案裡沒有的供應商。更新時，選填欄位留白會維持原值。任一列有錯誤，整個檔案都不會寫入。"
+    },
+    "message": "錯誤訊息",
+    "row": "列號",
+    "success": "匯入完成：新增 {created} 筆、更新 {updated} 筆",
+    "summary": "新增 {created} 筆、更新 {updated} 筆、錯誤 {failed} 列",
+    "title": "匯入 CSV"
+  },
   "ingredients": {
     "actions": {
       "batchDeleteIngredient": {

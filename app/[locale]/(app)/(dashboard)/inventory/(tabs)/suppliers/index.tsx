@@ -6,6 +6,7 @@ import { useCallback, useMemo, useState } from "react";
 import useSWR from "swr";
 
 import SupplierDialog from "./SupplierDialog";
+import ImportCsvDialog from "../ImportCsvDialog";
 
 import AuditLogButton from "@/components/AuditLogButton";
 import DataGrid from "@/components/DataGrid";
@@ -23,7 +24,7 @@ import {
 } from "@/hooks/useFilterOperators";
 import { useRowSelection } from "@/hooks/useRowSelection";
 
-import { Add, Cancel, Delete, Edit } from "@mui/icons-material";
+import { Add, Cancel, Delete, Edit, UploadFile } from "@mui/icons-material";
 import {
   Button,
   Chip,
@@ -200,6 +201,22 @@ const Suppliers = ({
       formId: "supplier-form",
       open: true,
       title: tInventory("suppliers.actions.createSupplier.title"),
+    });
+  }, [mutate, organizationSlug, setDialog, tInventory]);
+
+  const handleImportCsv = useCallback(() => {
+    setDialog({
+      content: (
+        <ImportCsvDialog
+          kind="suppliers"
+          mutate={mutate}
+          organizationSlug={organizationSlug}
+        />
+      ),
+      formId: "import-csv-form",
+      maxWidth: "md",
+      open: true,
+      title: tInventory("imports.title"),
     });
   }, [mutate, organizationSlug, setDialog, tInventory]);
 
@@ -507,6 +524,16 @@ const Suppliers = ({
                 variant="contained"
               >
                 {tInventory("suppliers.actions.createSupplier.title")}
+              </Button>
+            )}
+            {canWrite && (
+              <Button
+                onClick={handleImportCsv}
+                size="small"
+                startIcon={<UploadFile />}
+                variant="outlined"
+              >
+                {tInventory("imports.title")}
               </Button>
             )}
             {canWrite && (

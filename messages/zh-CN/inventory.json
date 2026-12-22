@@ -1,5 +1,27 @@
 {
   "createdAt": "创建时间",
+  "imports": {
+    "action": {
+      "label": "结果",
+      "options": {
+        "create": "新增",
+        "error": "错误",
+        "update": "更新"
+      }
+    },
+    "chooseFile": "选择 CSV 文件",
+    "column": "字段",
+    "downloadTemplate": "下载模板",
+    "hint": {
+      "ingredients": "按繁体中文名称比对：同名就更新，没有就新增，不会删除文件里没有的食材。更新时，选填字段留空会保持原值。任一行有错误，整个文件都不会写入。期初库存（inventoryLevel）只用于新增的食材；已有食材这一栏请留空，改用盘点调整，否则会列为错误。",
+      "suppliers": "按供应商名称比对：同名就更新，没有就新增，不会删除文件里没有的供应商。更新时，选填字段留空会保持原值。任一行有错误，整个文件都不会写入。"
+    },
+    "message": "错误信息",
+    "row": "行号",
+    "success": "导入完成：新增 {created} 条、更新 {updated} 条",
+    "summary": "新增 {created} 条、更新 {updated} 条、错误 {failed} 行",
+    "title": "导入 CSV"
+  },
   "ingredients": {
     "actions": {
       "batchDeleteIngredient": {

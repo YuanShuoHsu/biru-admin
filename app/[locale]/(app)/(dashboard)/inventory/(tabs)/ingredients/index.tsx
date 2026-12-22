@@ -12,6 +12,7 @@ import IngredientDialog from "./IngredientDialog";
 import IngredientWasteDialog from "./IngredientWasteDialog";
 import ProductWasteDialog from "./ProductWasteDialog";
 import StockCell from "../../StockCell";
+import ImportCsvDialog from "../ImportCsvDialog";
 
 import AuditLogButton from "@/components/AuditLogButton";
 import DataGrid from "@/components/DataGrid";
@@ -54,6 +55,7 @@ import {
   Sort,
   SoupKitchen,
   SwapVert,
+  UploadFile,
   Warning,
 } from "@mui/icons-material";
 import {
@@ -438,6 +440,22 @@ const Ingredients = ({
     setDialog,
     tInventory,
   ]);
+
+  const handleImportCsv = useCallback(() => {
+    setDialog({
+      content: (
+        <ImportCsvDialog
+          kind="ingredients"
+          mutate={refreshIngredients}
+          organizationSlug={organizationSlug}
+        />
+      ),
+      formId: "import-csv-form",
+      maxWidth: "md",
+      open: true,
+      title: tInventory("imports.title"),
+    });
+  }, [organizationSlug, refreshIngredients, setDialog, tInventory]);
 
   const handleUpdateIngredient = useCallback(
     (ingredient: Ingredient) => {
@@ -1103,6 +1121,14 @@ const Ingredients = ({
                   variant="contained"
                 >
                   {tInventory("ingredients.actions.createIngredient.title")}
+                </Button>
+                <Button
+                  onClick={handleImportCsv}
+                  size="small"
+                  startIcon={<UploadFile />}
+                  variant="outlined"
+                >
+                  {tInventory("imports.title")}
                 </Button>
                 <Button
                   disabled={isReorderDisabled}

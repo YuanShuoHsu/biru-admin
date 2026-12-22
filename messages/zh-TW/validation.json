@@ -144,6 +144,12 @@
   "image": {
     "notSelected": "請選擇您的圖片。"
   },
+  "importFile": {
+    "empty": "檔案裡沒有可匯入的資料。",
+    "hasErrors": "請修正檔案中的錯誤後，再重新選擇檔案。",
+    "pending": "正在檢查檔案，請稍候再確認。",
+    "required": "請選擇您的 CSV 檔案。"
+  },
   "ingredientId": {
     "notSelected": "請選擇您的食材。"
   },
