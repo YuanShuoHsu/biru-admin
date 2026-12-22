@@ -1,7 +1,11 @@
 import { useTranslations } from "next-intl";
 import * as z from "zod";
 
-import { SHELF_LIFE_DAYS_MAX, UNIT_FACTORS } from "@/constants/inventory";
+import {
+  BASE_UNIT_CODES,
+  SHELF_LIFE_DAYS_MAX,
+  UNIT_FACTORS,
+} from "@/constants/inventory";
 
 import { allergenValues } from "@/types/api";
 import type { UnitCode } from "@/types/inventory";
@@ -15,6 +19,7 @@ export const useIngredientFormSchema = (
   stockEditable: boolean,
   editable: boolean,
   unitCodes: UnitCode[],
+  savedUnitCode: UnitCode | undefined,
 ) => {
   const tValidation = useTranslations("validation");
 
@@ -125,6 +130,19 @@ export const useIngredientFormSchema = (
         },
         ctx,
       ) => {
+        if (
+          savedUnitCode &&
+          BASE_UNIT_CODES[unitCode] !== savedUnitCode &&
+          stockEditable &&
+          !unlimitedStock &&
+          !inventoryLevel
+        )
+          ctx.addIssue({
+            code: "custom",
+            message: tValidation("inventoryLevel.required"),
+            path: ["inventoryLevel"],
+          });
+
         const max = maxPackages(
           (recipeId ? 1 : Number(eligibleQuantity)) * UNIT_FACTORS[unitCode],
         );

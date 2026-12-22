@@ -225,7 +225,7 @@
       "placeholder": "Please enter your Stock change notes"
     },
     "unitCode": {
-      "changeWarning": "Changing the unit does not convert stock, the low-stock threshold or recipe quantities. Do a new stock count and update the recipes that use this ingredient.",
+      "changeWarning": "After changing the unit, enter the stock and the low stock threshold again. Recipe quantities are not converted, so update the recipes that use this ingredient.",
       "label": "Unit",
       "placeholder": "Please select your unit"
     },

@@ -54,6 +54,7 @@ import type {
   Ingredient,
   Recipe,
   Supplier,
+  UnitCode,
 } from "@/types/inventory";
 
 import { getErrorMessage } from "@/utils/errors";
@@ -158,6 +159,7 @@ const IngredientDialog = ({
     stockEditable,
     editable,
     unitCodes,
+    ingredient?.unitCode,
   );
   const {
     control,
@@ -211,6 +213,8 @@ const IngredientDialog = ({
 
   const packageUnitCode = unitCodes.find((unit) => unit === unitCode) ?? null;
   const baseUnitCode = packageUnitCode && BASE_UNIT_CODES[packageUnitCode];
+  const unitChanged =
+    !!ingredient && !!baseUnitCode && baseUnitCode !== ingredient.unitCode;
   const baseQuantity =
     (recipeId ? 1 : Number(eligibleQuantity)) *
     (packageUnitCode ? UNIT_FACTORS[packageUnitCode] : 0);
@@ -299,7 +303,7 @@ const IngredientDialog = ({
   // 只認使用者親手改過的份數。改包裝內容量會讓同一個份數換算出不同的基準單位量，
   // 拿換算結果比對會把「只改了規格」誤判成盤點
   const toStockPayload = (packages?: string) =>
-    packages === initialStock
+    !unitChanged && packages === initialStock
       ? null
       : packages && baseQuantity > 0
         ? String(toBaseQuantity(Number(packages), baseQuantity))
@@ -307,11 +311,12 @@ const IngredientDialog = ({
 
   const stockPayload = unlimitedStock ? null : toStockPayload(inventoryLevel);
   const stockDelta =
-    ingredient && stockPayload != null
+    ingredient && !unitChanged && stockPayload != null
       ? Number(stockPayload) - Number(ingredient.inventoryLevel)
       : 0;
   const lowStockThresholdDelta =
     ingredient &&
+    !unitChanged &&
     lowStockThreshold &&
     baseQuantity > 0 &&
     lowStockThreshold !== initialLowStockThreshold
@@ -326,6 +331,15 @@ const IngredientDialog = ({
   const action = ingredient
     ? "ingredients.actions.updateIngredient"
     : "ingredients.actions.createIngredient";
+
+  const resetStockOnUnitChange = (nextUnitCode: UnitCode) => {
+    const changing =
+      !!ingredient && BASE_UNIT_CODES[nextUnitCode] !== ingredient.unitCode;
+    if (changing === unitChanged) return;
+
+    setValue("inventoryLevel", changing ? "" : initialStock);
+    setValue("lowStockThreshold", changing ? "" : initialLowStockThreshold);
+  };
 
   const onSubmitHandler = async (values: IngredientFormOutput) => {
     // 只能盤點的員工改不了規格，直接寫帳本；規格與庫存一起送才需要後端的同一個交易
@@ -384,7 +398,7 @@ const IngredientDialog = ({
       }),
       recipeId: values.recipeId || null,
       lowStockThreshold:
-        values.lowStockThreshold === initialLowStockThreshold
+        !unitChanged && values.lowStockThreshold === initialLowStockThreshold
           ? (ingredient?.lowStockThreshold ?? null)
           : values.lowStockThreshold && baseQuantity > 0
             ? String(
@@ -507,10 +521,13 @@ const IngredientDialog = ({
         onChange={(_, value) => {
           setRecipe(value);
           setValue("recipeId", value?.id ?? "");
-          if (value?.recipeYieldUnitCode)
-            setValue("unitCode", BASE_UNIT_CODES[value.recipeYieldUnitCode], {
+          if (value?.recipeYieldUnitCode) {
+            const yieldUnitCode = BASE_UNIT_CODES[value.recipeYieldUnitCode];
+            resetStockOnUnitChange(yieldUnitCode);
+            setValue("unitCode", yieldUnitCode, {
               shouldValidate: isSubmitted,
             });
+          }
         }}
         renderInput={(params) => (
           <TextField
@@ -614,7 +631,9 @@ const IngredientDialog = ({
               },
             }}
             value={unitCode}
-            {...register("unitCode")}
+            {...register("unitCode", {
+              onChange: ({ target }) => resetStockOnUnitChange(target.value),
+            })}
           >
             <MenuItem disabled value="">
               <em>{tInventory(`${unitField}.placeholder`)}</em>
@@ -627,7 +646,7 @@ const IngredientDialog = ({
           </TextField>
         </Grid>
       </StyledGrid>
-      {ingredient && baseUnitCode && baseUnitCode !== ingredient.unitCode && (
+      {unitChanged && (
         <Alert severity="warning">
           {tInventory("ingredients.unitCode.changeWarning")}
         </Alert>
@@ -736,7 +755,7 @@ const IngredientDialog = ({
                       ))
                 }
                 label={
-                  savedUnlimited && stockEditable
+                  (savedUnlimited || unitChanged) && stockEditable
                     ? tInventory("ingredients.inventoryLevel.label")
                     : `${tInventory("ingredients.inventoryLevel.label")} ${tCommon("optional")}`
                 }
