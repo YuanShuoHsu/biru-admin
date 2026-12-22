@@ -245,7 +245,7 @@
       "label": "單位成本"
     },
     "unlimitedStock": {
-      "helperText": "勾選後不扣庫存，也不會因庫存不足而售完，成本照算",
+      "helperText": "勾選後不扣庫存，也不會通知庫存不足，成本照算",
       "label": "不限量",
       "recountHint": "不限量期間未扣庫存，請重新盤點"
     },
