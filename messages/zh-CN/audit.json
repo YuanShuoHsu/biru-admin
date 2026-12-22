@@ -313,7 +313,7 @@
   },
   "tabletPurpose": {
     "order": "点餐",
-    "waitlist": "候位取号"
+    "waitlist": "排队取号"
   },
   "target": "对象",
   "title": "变更记录",
