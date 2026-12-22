@@ -3107,6 +3107,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/ecpay/unmatched-payments/{merchantTradeNo}/refunded": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 店長在付款平台退完後，把沒有認列的款項標記為已退款（只限待人工退款或自動退刷失敗的款項，只能結案一次） */
+    post: operations["EcpayUnmatchedPaymentController_confirmRefunded"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/invoice-printer": {
     parameters: {
       query?: never;
@@ -11990,7 +12007,59 @@ export interface components {
       | "invoiceStuck"
       | "invoiceOverdue"
       | "paymentProblem"
-      | "callbackFailed";
+      | "callbackFailed"
+      | "unmatchedPayment";
+    /**
+     * @description 退回狀態
+     *     - pending：等待自動退回
+     *     - failed：綠界拒絕退刷
+     *     - manual：沒有退款 API，需到該付款方式的平台退款
+     * @enum {string}
+     */
+    EcpayAttemptRefundStatus: "pending" | "refunded" | "failed" | "manual";
+    /**
+     * @description 沒有認列進訂單的原因
+     *     - duplicate：同一張訂單已由另一筆付款認列
+     *     - cancelled：付款時訂單已取消且無法恢復
+     *     - amountMismatch：通知金額與訂單不符
+     * @enum {string}
+     */
+    EcpayAttemptRefundReason: "duplicate" | "cancelled" | "amountMismatch";
+    EcpayUnmatchedPaymentDto: {
+      /** @description 這筆付款的特店交易編號 */
+      merchantTradeNo: string;
+      /** @description 綠界交易編號 */
+      tradeNo: string | null;
+      /** @description 實付金額 */
+      amount: string | null;
+      /** @description 金額的幣別 */
+      currency: string;
+      /** @description 訂單已認列的那筆付款的綠界交易編號，不能退；訂單沒有認列任何付款時為 null */
+      recognizedTradeNo: string | null;
+      /** @enum {string} */
+      paymentMethod:
+        | "ApplePay"
+        | "Cash"
+        | "Credit"
+        | "iPASS"
+        | "Jkopay"
+        | "TWQR"
+        | "WeiXin";
+      /**
+       * @description 退回狀態
+       *     - pending：等待自動退回
+       *     - failed：綠界拒絕退刷
+       *     - manual：沒有退款 API，需到該付款方式的平台退款
+       */
+      refundStatus: components["schemas"]["EcpayAttemptRefundStatus"];
+      /**
+       * @description 沒有認列進訂單的原因
+       *     - duplicate：同一張訂單已由另一筆付款認列
+       *     - cancelled：付款時訂單已取消且無法恢復
+       *     - amountMismatch：通知金額與訂單不符
+       */
+      refundReason: components["schemas"]["EcpayAttemptRefundReason"] | null;
+    };
     EcpayAttentionItemDto: {
       /**
        * @description 需要人工處理的類型
@@ -12000,6 +12069,7 @@ export interface components {
        *     - invoiceOverdue：訂單已付款但發票遲遲沒開出來
        *     - paymentProblem：綠界回報付款異常
        *     - callbackFailed：綠界通知驗簽失敗或處理失敗
+       *     - unmatchedPayment：已收款但沒有認列進訂單，需要退回
        */
       type: components["schemas"]["EcpayAttentionType"];
       orderId: string | null;
@@ -12009,6 +12079,8 @@ export interface components {
       detail: string | null;
       /** Format: date-time */
       occurredAt: string;
+      /** @description 只有 unmatchedPayment 有值 */
+      unmatchedPayment?: components["schemas"]["EcpayUnmatchedPaymentDto"];
     };
     /**
      * @description 語系設定
@@ -12404,6 +12476,19 @@ export interface components {
        * @description 發生時間
        */
       createdAt: string;
+      /** @description 這筆付款沒有認列進訂單時的退回狀態 */
+      refundStatus: components["schemas"]["EcpayAttemptRefundStatus"] | null;
+      /** @description 退回失敗的原因 */
+      refundError: string | null;
+      /**
+       * Format: date-time
+       * @description 款項退回的時間
+       */
+      refundedAt: string | null;
+      /** @description 在後台按「已退款」結案的人員姓名；自動退刷時為 null */
+      refundOperatorName: string | null;
+      /** @description 在後台按「已退款」結案的人員 email；與 refundOperatorName 同時為 null */
+      refundOperatorEmail: string | null;
     };
     /**
      * @description ecpay：已透過綠界退刷；manual：綠界不支援此付款方式的退款 API，需店家自行退款，系統僅登錄
@@ -14064,6 +14149,16 @@ export interface components {
       /** Format: date-time */
       updatedAt: string;
     };
+    ReturnedPaymentDto: {
+      amount: string;
+      /** @description duplicate：同一張訂單重複付款；cancelled：付款時訂單已取消；amountMismatch：付款金額與訂單不符 */
+      reason: components["schemas"]["EcpayAttemptRefundReason"];
+      /**
+       * Format: date-time
+       * @description 退回完成的時間；還在退回時為 null
+       */
+      refundedAt?: string | null;
+    };
     CreateOrderResponseDto: {
       id: string;
       /** @enum {string} */
@@ -14123,6 +14218,8 @@ export interface components {
       updatedAt: string;
       /** @description 這張單可得的點數，與實際入點同一算法；未付款訂單依每 50 元 1 點、已付款訂單依付款時的快照計算。訪客訂單、終止狀態（取消／異常／退貨）或點數啟用前付款的訂單為 null */
       expectedPoints: number | null;
+      /** @description 收到但無法計入這張訂單、正在退回或已退回的付款 */
+      returnedPayments: components["schemas"]["ReturnedPaymentDto"][];
       /** @description 查詢此訂單、訂閱狀態與付款時帶上；訪客訂單沒有登入身分，只能靠它證明是下單者 */
       accessToken: string;
     };
@@ -14496,6 +14593,8 @@ export interface components {
       updatedAt: string;
       /** @description 這張單可得的點數，與實際入點同一算法；未付款訂單依每 50 元 1 點、已付款訂單依付款時的快照計算。訪客訂單、終止狀態（取消／異常／退貨）或點數啟用前付款的訂單為 null */
       expectedPoints: number | null;
+      /** @description 收到但無法計入這張訂單、正在退回或已退回的付款 */
+      returnedPayments: components["schemas"]["ReturnedPaymentDto"][];
     };
     OrderResponseDto: {
       id: string;
@@ -14633,6 +14732,8 @@ export interface components {
       updatedAt: string;
       /** @description 這張單可得的點數，與實際入點同一算法；未付款訂單依每 50 元 1 點、已付款訂單依付款時的快照計算。訪客訂單、終止狀態（取消／異常／退貨）或點數啟用前付款的訂單為 null */
       expectedPoints: number | null;
+      /** @description 收到但無法計入這張訂單、正在退回或已退回的付款 */
+      returnedPayments: components["schemas"]["ReturnedPaymentDto"][];
       seller: components["schemas"]["OrderSellerDto"];
     };
     UserOrderListResponseDto: {
@@ -26518,6 +26619,40 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["OrderRefundPreviewDto"];
         };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  EcpayUnmatchedPaymentController_confirmRefunded: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+        merchantTradeNo: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 這筆付款沒有在等待人工退款 */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Internal server error */
       500: {
@@ -39347,7 +39482,17 @@ export const ecpayAttentionTypeValues: ReadonlyArray<
   "invoiceOverdue",
   "paymentProblem",
   "callbackFailed",
+  "unmatchedPayment",
 ];
+export const ecpayAttemptRefundStatusValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["EcpayAttemptRefundStatus"]
+> = ["pending", "refunded", "failed", "manual"];
+export const ecpayAttemptRefundReasonValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["EcpayAttemptRefundReason"]
+> = ["duplicate", "cancelled", "amountMismatch"];
+export const ecpayUnmatchedPaymentDtoPaymentMethodValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["EcpayUnmatchedPaymentDto"]["paymentMethod"]
+> = ["ApplePay", "Cash", "Credit", "iPASS", "Jkopay", "TWQR", "WeiXin"];
 export const baseEcpayLanguageValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["BaseEcpayLanguage"]
 > = ["ENG", "KOR", "JPN", "CHI"];

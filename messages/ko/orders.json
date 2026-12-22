@@ -107,7 +107,41 @@
       "invoiceSettlementFailed": "환불은 됐지만 세금계산서가 취소도 에누리도 되지 않음",
       "invoiceStuck": "세금계산서가 발행 중에서 멈춤. ECPay 관리자 페이지 확인 필요",
       "paymentProblem": "ECPay가 결제 이상을 보고함",
-      "refundUnconfirmed": "환불 결과 미확인으로 환불 가능 수량이 묶여 있음"
+      "refundUnconfirmed": "환불 결과 미확인으로 환불 가능 수량이 묶여 있음",
+      "unmatchedPayment": "결제는 받았지만 주문에 반영할 수 없어 환불이 필요함"
+    },
+    "unmatchedPayment": {
+      "amount": "환불 금액",
+      "confirm": {
+        "label": "환불 완료",
+        "title": "환불을 완료하셨나요?",
+        "content": "결제 플랫폼에서 {amount}(ECPay 거래 번호 {tradeNo})을 전액 환불했는지 확인해 주세요. 누르면 계정과 시간이 기록되고 고객에게 환불 완료가 안내되며, 되돌릴 수 없습니다.",
+        "success": "주문 {orderNumber}의 결제를 환불 완료로 표시했습니다"
+      },
+      "guide": {
+        "failed": "ECPay가 자동 환불을 거부했습니다. 점장은 ECPay 가맹점 관리자 페이지에서 거래 번호로 전액 환불한 뒤 ‘환불 완료’를 눌러 주세요.",
+        "manual": "점장은 {platform}에서 거래 번호로 전액 환불한 뒤 ‘환불 완료’를 눌러 주세요.",
+        "pending": "자동 환불을 기다리는 중입니다. 조치할 필요가 없습니다."
+      },
+      "merchantTradeNo": "가맹점 거래 번호",
+      "paymentMethod": "결제 수단",
+      "platform": {
+        "iPASS": "iPASS MONEY 가맹점 관리자",
+        "Jkopay": "JKOPAY 가맹점 관리자",
+        "TWQR": "O'Pay 가맹점 관리자 또는 앱",
+        "WeiXin": "O'Pay 가맹점 관리자 또는 앱"
+      },
+      "reason": {
+        "label": "사유",
+        "options": {
+          "amountMismatch": "결제 금액이 주문 금액과 일치하지 않음",
+          "cancelled": "결제 시 주문이 이미 취소되어 복원할 수 없음",
+          "duplicate": "같은 주문이 중복 결제됨"
+        }
+      },
+      "recognized": "환불하면 안 되는 결제",
+      "recognizedValue": "{tradeNo} (주문에 반영됨)",
+      "tradeNo": "ECPay 거래 번호"
     }
   },
   "board": {
@@ -159,6 +193,13 @@
       },
       "failed": "서명 검증 실패",
       "handled": "주문 반영됨",
+      "refundOperator": "{name}({email})님이 환불 완료로 표시함",
+      "refundStatus": {
+        "failed": "자동 환불 실패",
+        "manual": "점장 환불 대기",
+        "pending": "환불 대기",
+        "refunded": "환불 완료"
+      },
       "title": "결제 알림 기록",
       "unhandled": "주문 미반영"
     },

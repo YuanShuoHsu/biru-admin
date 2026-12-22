@@ -107,7 +107,41 @@
       "invoiceSettlementFailed": "退款完成但发票未作废也未折让",
       "invoiceStuck": "发票卡在开立中，需至绿界后台确认",
       "paymentProblem": "绿界回报付款异常",
-      "refundUnconfirmed": "退刷结果未确认，可退数量被占住"
+      "refundUnconfirmed": "退刷结果未确认，可退数量被占住",
+      "unmatchedPayment": "收到付款但无法计入订单，需要退回"
+    },
+    "unmatchedPayment": {
+      "amount": "退款金额",
+      "confirm": {
+        "label": "已退款",
+        "title": "确认已经退款？",
+        "content": "请确认已在支付平台全额退回 {amount}（绿界交易编号 {tradeNo}）。按下后会记录您的账号与时间，顾客会收到退回完成通知，且无法撤销。",
+        "success": "订单 {orderNumber} 的付款已标记为已退款"
+      },
+      "guide": {
+        "failed": "自动退刷被绿界拒绝。店长请到绿界厂商后台，依交易编号全额退刷，再按“已退款”。",
+        "manual": "店长请到{platform}，依交易编号全额退款，再按“已退款”。",
+        "pending": "等待系统自动退回，不需要处理。"
+      },
+      "merchantTradeNo": "特店交易编号",
+      "paymentMethod": "付款方式",
+      "platform": {
+        "iPASS": "iPASS MONEY 商户后台",
+        "Jkopay": "街口支付商户后台",
+        "TWQR": "欧付宝商户后台或 App",
+        "WeiXin": "欧付宝商户后台或 App"
+      },
+      "reason": {
+        "label": "原因",
+        "options": {
+          "amountMismatch": "付款金额与订单金额不符",
+          "cancelled": "付款时订单已取消，且无法恢复",
+          "duplicate": "同一张订单重复付款"
+        }
+      },
+      "recognized": "不能退的付款",
+      "recognizedValue": "{tradeNo}（订单已认列）",
+      "tradeNo": "绿界交易编号"
     }
   },
   "board": {
@@ -159,6 +193,13 @@
       },
       "failed": "验签失败",
       "handled": "已更新订单",
+      "refundOperator": "由 {name}（{email}）标记已退款",
+      "refundStatus": {
+        "failed": "自动退刷失败",
+        "manual": "待店长退款",
+        "pending": "待退回",
+        "refunded": "已退回"
+      },
       "title": "付款通知记录",
       "unhandled": "未更新订单"
     },
