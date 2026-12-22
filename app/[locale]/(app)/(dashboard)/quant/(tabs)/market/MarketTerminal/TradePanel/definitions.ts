@@ -22,7 +22,7 @@ export const floorToPrecision = (value: number, precision: number) => {
     .replace(/\.$/, "");
 };
 
-export interface OrderFormContext {
+interface OrderFormContext {
   baseAvailable: number;
   market: QuantMarket;
   quoteAvailable: number;

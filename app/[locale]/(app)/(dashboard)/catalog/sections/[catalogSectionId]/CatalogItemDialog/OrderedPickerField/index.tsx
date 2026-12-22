@@ -16,7 +16,7 @@ import {
   Tooltip,
 } from "@mui/material";
 
-export interface OrderedPickerEntry {
+interface OrderedPickerEntry {
   key: string;
   primary: ReactNode;
   secondary?: ReactNode;
