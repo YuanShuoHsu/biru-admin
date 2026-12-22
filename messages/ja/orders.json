@@ -112,6 +112,7 @@
     "type": {
       "callbackFailed": "ECPay 通知の検証または処理に失敗",
       "invoiceOverdue": "支払い済みだがインボイスが発行されていない",
+      "invoicePrintUnknown": "インボイスの印刷結果が不明。注文一覧で注文番号を検索し、印刷されたか確認が必要",
       "invoiceSettlementFailed": "返金済みだがインボイスが無効化も値引もされていない",
       "invoiceStuck": "インボイスが発行中のまま。ECPay 管理画面で確認が必要",
       "paymentProblem": "ECPay が支払い異常を報告",
