@@ -13260,6 +13260,8 @@ export interface components {
       containsEgg: boolean;
       containsMilk: boolean;
       containsFivePungent: boolean;
+      /** @description 標示欄位都還是預設值，分不出沒填或都不含；自製半成品由來源食譜推算，恆為 false */
+      labelsMissing: boolean;
       /** @description 每基準單位價格 */
       unitPrice?: number | null;
       /** @description 包裝量，與 eligibleQuantity 相同 */
@@ -15665,7 +15667,7 @@ export interface components {
       /** @description 各原料過敏原的聯集 */
       allergens: components["schemas"]["Allergen"][];
       /**
-       * @description 臺灣素食五類；含肉類或海鮮、或 derivable 為 false 時為 null
+       * @description 臺灣素食五類；含肉類或海鮮、或 complete 為 false 時為 null
        * @enum {string|null}
        */
       vegetarianCategory:
@@ -15677,6 +15679,8 @@ export interface components {
         | null;
       /** @description 有食譜且食譜有原料；false 時無法推算，其他欄位為空值，不代表不含這些成分 */
       derivable: boolean;
+      /** @description 有食譜，且每項原料（含自製半成品的原料）都填了標示；false 時其他欄位只是已知的部分，不代表不含沒列出的成分 */
+      complete: boolean;
     };
     StoreCatalogItemListingResponseDto: {
       menuItemId: string;
@@ -27326,6 +27330,8 @@ export interface operations {
         sortBy?: components["schemas"]["IngredientSortField"];
         /** @description 只列出庫存小於等於低庫存門檻的食材 */
         lowStock?: "true";
+        /** @description 只列出還沒填標示的食材 */
+        labelsMissing?: "true";
         limit?: number;
         offset?: number;
         filterValue?: string;
@@ -38670,6 +38676,9 @@ export const pathsApiOrganizationsOrganizationSlugCatalogImagesKindPostParameter
 > = ["catalogSection", "catalogItem", "catalogModifier"];
 export const pathsApiOrganizationsOrganizationSlugIngredientsGetParametersQueryLowStockValues: ReadonlyArray<
   FlattenedDeepRequired<paths>["/api/organizations/{organizationSlug}/ingredients"]["get"]["parameters"]["query"]["lowStock"]
+> = ["true"];
+export const pathsApiOrganizationsOrganizationSlugIngredientsGetParametersQueryLabelsMissingValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/organizations/{organizationSlug}/ingredients"]["get"]["parameters"]["query"]["labelsMissing"]
 > = ["true"];
 export const pathsApiOrganizationsOrganizationSlugRecipesPdfGetParametersQueryLangValues: ReadonlyArray<
   FlattenedDeepRequired<paths>["/api/organizations/{organizationSlug}/recipes/pdf"]["get"]["parameters"]["query"]["lang"]
