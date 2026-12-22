@@ -13,6 +13,7 @@ import Maintenance from "./Maintenance";
 import Menus, { type MenuItemSales } from "./Menus";
 import Orders from "./Orders";
 import Overview from "./Overview";
+import RefreshOnReturn from "./RefreshOnReturn";
 import Waitlist from "./Waitlist";
 import {
   DASHBOARD_RANGES,
@@ -505,6 +506,7 @@ const DashboardContent = async ({
 
   return (
     <SectionsStack className="group-has-data-pending:opacity-50">
+      <RefreshOnReturn />
       <Suspense fallback={<Overview isAdmin={isAdmin} loading range={range} />}>
         <OverviewContent
           currency={currency}
