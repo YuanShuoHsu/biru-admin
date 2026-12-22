@@ -20,6 +20,7 @@
     "message": "エラー内容",
     "name": "名前",
     "removedIngredients": "削除される材料",
+    "removedModifierGroups": "削除されるオプショングループ",
     "replacedModifier": "元の紐づけ先カスタマイズ",
     "row": "行番号",
     "success": "インポートが完了しました：追加 {created} 件、更新 {updated} 件",

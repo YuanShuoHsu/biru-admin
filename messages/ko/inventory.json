@@ -20,6 +20,7 @@
     "message": "오류 메시지",
     "name": "이름",
     "removedIngredients": "제거되는 재료",
+    "removedModifierGroups": "제거되는 옵션 그룹",
     "replacedModifier": "기존 연결 옵션",
     "row": "행 번호",
     "success": "가져오기 완료: 추가 {created}개, 업데이트 {updated}개",

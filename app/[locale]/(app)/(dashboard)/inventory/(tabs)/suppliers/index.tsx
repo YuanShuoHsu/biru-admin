@@ -6,11 +6,11 @@ import { useCallback, useMemo, useState } from "react";
 import useSWR from "swr";
 
 import SupplierDialog from "./SupplierDialog";
-import ImportCsvDialog from "../ImportCsvDialog";
 
 import AuditLogButton from "@/components/AuditLogButton";
 import DataGrid from "@/components/DataGrid";
 import EmptyCell, { renderEmptyableCell } from "@/components/EmptyCell";
+import ImportCsvDialog from "@/components/ImportCsvDialog";
 
 import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
 import { DEFAULT_PAGE_SIZE, getPageSizeOptions } from "@/constants/pagination";
@@ -208,9 +208,10 @@ const Suppliers = ({
     setDialog({
       content: (
         <ImportCsvDialog
+          basePath={`/api/organizations/${organizationSlug}/imports`}
+          hint={tInventory("imports.hint.suppliers")}
           kind="suppliers"
           mutate={mutate}
-          organizationSlug={organizationSlug}
         />
       ),
       formId: "import-csv-form",

@@ -5,11 +5,10 @@ import { enqueueSnackbar } from "notistack";
 import { useCallback, useMemo } from "react";
 import useSWR from "swr";
 
-import ImportCsvDialog from "../ImportCsvDialog";
-
 import AuditLogButton from "@/components/AuditLogButton";
 import DataGrid from "@/components/DataGrid";
 import { renderEmptyableCell } from "@/components/EmptyCell";
+import ImportCsvDialog from "@/components/ImportCsvDialog";
 import RecipeDialog from "@/components/RecipeDialog";
 import RecipePdfButton from "@/components/RecipePdfButton";
 
@@ -220,9 +219,10 @@ const Recipes = ({
     setDialog({
       content: (
         <ImportCsvDialog
+          basePath={`/api/organizations/${organizationSlug}/imports`}
+          hint={tInventory("imports.hint.recipes")}
           kind="recipes"
           mutate={mutate}
-          organizationSlug={organizationSlug}
         />
       ),
       formId: "import-csv-form",

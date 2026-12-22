@@ -80,11 +80,16 @@ const countRows = (
 const getReviewPriority = ({
   action,
   removedIngredients,
+  removedModifierGroups,
   replacedModifier,
 }: ImportRowResult) => {
   if (action === "error") return 0;
 
-  return removedIngredients?.length || replacedModifier ? 1 : 2;
+  return removedIngredients?.length ||
+    removedModifierGroups?.length ||
+    replacedModifier
+    ? 1
+    : 2;
 };
 
 const toGridRows = (rows: ImportRowResult[]) =>
@@ -102,15 +107,24 @@ const toGridRows = (rows: ImportRowResult[]) =>
     );
 
 interface ImportCsvDialogProps {
-  kind: "ingredients" | "recipes" | "suppliers";
+  basePath: string;
+  hint: string;
+  kind:
+    | "ingredients"
+    | "items"
+    | "modifier-groups"
+    | "modifiers"
+    | "recipes"
+    | "sections"
+    | "suppliers";
   mutate: () => void;
-  organizationSlug: string;
 }
 
 const ImportCsvDialog = ({
+  basePath,
+  hint,
   kind,
   mutate,
-  organizationSlug,
 }: ImportCsvDialogProps) => {
   const { closeDialog, setDialog } = useDialogStore((state) => state);
 
@@ -134,7 +148,7 @@ const ImportCsvDialog = ({
 
   const [file, preview] = useWatch({ control, name: ["file", "preview"] });
 
-  const path = `/api/organizations/${organizationSlug}/imports/${kind}`;
+  const path = `${basePath}/${kind}`;
 
   const importCsv = (file: File, dryRun: boolean) => {
     const body = new FormData();
@@ -261,6 +275,17 @@ const ImportCsvDialog = ({
             },
           ]
         : []),
+      ...(kind === "items"
+        ? [
+            {
+              field: "removedModifierGroups",
+              headerName: tInventory("imports.removedModifierGroups"),
+              renderCell: renderEmptyableCell,
+              valueGetter: (value: ImportRowResult["removedModifierGroups"]) =>
+                value && format.list(value),
+            },
+          ]
+        : []),
       {
         field: "column",
         headerName: tInventory("imports.column"),
@@ -277,9 +302,7 @@ const ImportCsvDialog = ({
 
   return (
     <FormBox id="import-csv-form" onSubmit={onSubmit}>
-      <DialogContentText>
-        {tInventory(`imports.hint.${kind}`)}
-      </DialogContentText>
+      <DialogContentText>{hint}</DialogContentText>
       <FormControl error={!!fileError}>
         <ButtonsStack direction="row">
           <Button
