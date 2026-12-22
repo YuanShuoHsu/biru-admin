@@ -21,6 +21,7 @@ export const useAccountNavItems = (): NavItem[] => {
     storefrontNavItem("/auth/orders"),
     storefrontNavItem("/auth/coupons"),
     storefrontNavItem("/auth/points"),
+    storefrontNavItem("/game"),
     { slot: DividerSlot },
     storefrontNavItem("/auth/settings"),
     logoutItem,
