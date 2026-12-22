@@ -14952,7 +14952,14 @@ export interface components {
     OrderItemAddOnSnapshotDto: {
       menuItemId: string;
       menuItemName: string;
+      /** @description 加購為品項單價，不含 modifiers；套餐選項（有 comboGroupId）為實際加收的金額，已含 modifiers，自備杯折抵可能使它小於 0 */
       unitPrice: string;
+      /** @description 套餐群組 id；加購時不帶 */
+      comboGroupId?: string;
+      /** @description 下單時的套餐群組名稱；加購時不帶 */
+      comboGroupName?: string;
+      /** @description 套餐選項下單時的單點價，不含促銷；加購時不帶 */
+      listPrice?: string;
       modifiers: components["schemas"]["OrderItemModifierSnapshotDto"][];
       /** @description 選擇的溫度細項；品項不分冷熱時為 null */
       servingTemperatureLevel?:
