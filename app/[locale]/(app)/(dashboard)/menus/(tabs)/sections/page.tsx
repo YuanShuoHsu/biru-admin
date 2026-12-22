@@ -84,7 +84,8 @@ const MenusSectionsPage = async ({
   const role = await getMemberRole(organization.id);
 
   const canViewAuditLog = hasRolePermission(role, { auditLog: ["read"] });
-  const canWrite = hasRolePermission(role, { menu: ["update"] });
+  const canWrite =
+    !organization.closedAt && hasRolePermission(role, { menu: ["update"] });
 
   return (
     <Suspense fallback={<MenusSections loading />}>

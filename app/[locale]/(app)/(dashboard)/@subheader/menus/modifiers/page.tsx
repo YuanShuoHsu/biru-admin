@@ -28,7 +28,9 @@ const SubheaderMenusModifiersContent = async ({
       canViewAuditLog={hasRolePermission(role, {
         auditLog: ["read"],
       })}
-      canWrite={hasRolePermission(role, { menu: ["update"] })}
+      canWrite={
+        !organization.closedAt && hasRolePermission(role, { menu: ["update"] })
+      }
       menu={menu}
       organizationSlug={organization.slug}
     />

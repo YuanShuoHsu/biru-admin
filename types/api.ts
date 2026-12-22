@@ -9088,6 +9088,8 @@ export interface components {
       teamId: string;
       teamName: string;
       staff: number;
+      /** @description 這小時已排的人數，以扣掉休息與已核准請假的排定工時計（在班半小時算 0.5 人） */
+      scheduledStaff: number;
     };
     AttendanceStaffingHourResponseDto: {
       /** Format: date-time */
@@ -9099,6 +9101,8 @@ export interface components {
       ordersPerStaff: number;
       capacitySource: components["schemas"]["StaffingDataSource"];
       requiredStaff: number;
+      /** @description 這小時已排的人數，以扣掉休息與已核准請假的排定工時計（在班半小時算 0.5 人）；含沒有指定團隊的班 */
+      scheduledStaff: number;
       teams: components["schemas"]["AttendanceStaffingTeamResponseDto"][];
     };
     AttendanceStaffingDayResponseDto: {
@@ -10614,6 +10618,11 @@ export interface components {
       | "birthday"
       | "spend"
       | "redeemed";
+    /**
+     * @description 未使用的券過了自己的到期日，或優惠券已過使用期限時為 expired；以 usedAt 欄位篩選時也用這三個值
+     * @enum {string}
+     */
+    CouponRecipientStatus: "used" | "unused" | "expired";
     CouponRecipientResponseDto: {
       id: string;
       grantedByName?: string | null;
@@ -10621,6 +10630,8 @@ export interface components {
       /** @description 發放者帳號已刪除（姓名與 email 因此為 null） */
       grantedByDeleted: boolean;
       source: components["schemas"]["UserCouponSource"];
+      /** @description 未使用的券過了自己的到期日，或優惠券已過使用期限時為 expired；以 usedAt 欄位篩選時也用這三個值 */
+      status: components["schemas"]["CouponRecipientStatus"];
       userEmail: string;
       /** Format: date-time */
       usedAt?: string | null;
@@ -14285,8 +14296,12 @@ export interface components {
       row: number;
       /** @enum {string} */
       action: "create" | "update" | "error";
+      /** @description 檔案中的繁體中文名稱；該列欄位數不符或沒填名稱時省略 */
+      name?: string;
       /** @description 匯入食譜時，會因不在檔案裡而從既有食譜刪除的食材（繁體中文名稱） */
       removedIngredients?: string[];
+      /** @description 匯入食譜改綁客製選項時，原本綁定的選項（群組名稱=選項名稱） */
+      replacedModifier?: string;
       errors: components["schemas"]["ImportRowErrorDto"][];
     };
     ImportResultDto: {
@@ -16027,7 +16042,7 @@ export interface components {
       value: number | null;
     };
     UpdateOfferAvailabilityDto: {
-      availability: components["schemas"]["ItemAvailability"];
+      availability?: components["schemas"]["ItemAvailability"];
       /** @description 僅含數量；單位 unitText 屬菜單定義，需 menu:update 才能改 */
       inventoryLevel?: components["schemas"]["OfferInventoryLevelValueDto"];
       /** @description 每日限量；每個營業日開始時（門市前一天打烊到當天開店的中點，沒有打烊空檔時為台灣時間 04:00）把剩餘數量恢復為此數。null 代表非每日限量；需 menu:update 才能改 */
@@ -16150,7 +16165,7 @@ export interface components {
       total: number;
     };
     UpdateModifierAvailabilityDto: {
-      availability: components["schemas"]["ItemAvailability"];
+      availability?: components["schemas"]["ItemAvailability"];
       /** @description 僅含數量；單位 unitText 屬菜單定義，需 menu:update 才能改 */
       inventoryLevel?: components["schemas"]["OfferInventoryLevelValueDto"];
       /** @description 每日限量；每個營業日開始時（門市前一天打烊到當天開店的中點，沒有打烊空檔時為台灣時間 04:00）把剩餘數量恢復為此數。null 代表非每日限量；需 menu:update 才能改 */
@@ -40047,6 +40062,9 @@ export const couponRecipientSortFieldValues: ReadonlyArray<
 export const userCouponSourceValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["UserCouponSource"]
 > = ["granted", "claimed", "signup", "birthday", "spend", "redeemed"];
+export const couponRecipientStatusValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["CouponRecipientStatus"]
+> = ["used", "unused", "expired"];
 export const servingTemperatureLevelValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["ServingTemperatureLevel"]
 > = ["RegularIce", "LessIce", "LightIce", "NoIce", "Warm", "Hot"];
