@@ -18,7 +18,6 @@
   "availability": {
     "dateOutOfRange": "日期必須在今天起一年內。",
     "dateRequired": "日期為必填。",
-    "exceptionsMax": "單日例外最多 {max} 筆。",
     "overlap": "與同一天的其他時段重疊。",
     "overnight": "時段不可跨日，請拆成兩天填寫。",
     "unavailableConflict": "整天不可上班的日期不能再有其他例外。",

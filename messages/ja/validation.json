@@ -18,7 +18,6 @@
   "availability": {
     "dateOutOfRange": "日付は今日から1年以内でなければなりません。",
     "dateRequired": "日付は必須です。",
-    "exceptionsMax": "日別の例外は最大 {max} 件です。",
     "overlap": "同じ日の別の時間帯と重複しています。",
     "overnight": "日をまたぐ時間帯は設定できません。2日に分けて入力してください。",
     "unavailableConflict": "終日勤務不可の日付に、ほかの例外は追加できません。",

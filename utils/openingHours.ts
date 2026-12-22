@@ -150,6 +150,9 @@ const mergeConsecutiveSchedules = (
         if (a.endTime !== b.startTime) continue;
         // 跨午夜區段的尾巴落在隔日，不能和同一天的下個區段相接
         if (isOvernight(a)) continue;
+        // 下個區段跨午夜且合計超過 24 小時時，合併後會變成同一天的短區段
+        if (isOvernight(b) && toMinutes(b.endTime) > toMinutes(a.startTime))
+          continue;
 
         const bDaysSet = new Set(b.days);
         const commonDays = a.days.filter((day) => bDaysSet.has(day));

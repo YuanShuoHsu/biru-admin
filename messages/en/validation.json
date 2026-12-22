@@ -18,7 +18,6 @@
   "availability": {
     "dateOutOfRange": "The date must be within one year from today.",
     "dateRequired": "Date is required.",
-    "exceptionsMax": "You can add up to {max} one-day exceptions.",
     "overlap": "Overlaps with another time slot on the same day.",
     "overnight": "Time slots cannot cross midnight. Split them across two days.",
     "unavailableConflict": "A date marked unavailable all day cannot have other exceptions.",

@@ -4,10 +4,7 @@ import utc from "dayjs/plugin/utc";
 import { useTranslations } from "next-intl";
 import * as z from "zod";
 
-import {
-  AVAILABILITY_EXCEPTIONS_MAX,
-  WEEKLY_AVAILABILITY_MAX,
-} from "@/constants/attendance";
+import { WEEKLY_AVAILABILITY_MAX } from "@/constants/attendance";
 import { STORE_TIMEZONE } from "@/constants/timezone";
 
 import { toWeeklyAvailability } from "@/utils/attendance";
@@ -38,11 +35,6 @@ export const useAvailabilityFormSchema = () => {
           unavailable: z.boolean(),
         }),
       )
-      .max(AVAILABILITY_EXCEPTIONS_MAX, {
-        error: tValidation("availability.exceptionsMax", {
-          max: AVAILABILITY_EXCEPTIONS_MAX,
-        }),
-      })
       .superRefine((exceptions, ctx) => {
         const { maxDate, minDate } = exceptionDateRange();
         const latest = maxDate.format("YYYY-MM-DD");

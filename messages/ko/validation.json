@@ -18,7 +18,6 @@
   "availability": {
     "dateOutOfRange": "날짜는 오늘부터 1년 이내여야 합니다.",
     "dateRequired": "날짜는 필수입니다.",
-    "exceptionsMax": "날짜별 예외는 최대 {max}건입니다.",
     "overlap": "같은 날의 다른 시간대와 겹칩니다.",
     "overnight": "자정을 넘기는 시간대는 설정할 수 없습니다. 이틀로 나누어 입력하세요.",
     "unavailableConflict": "종일 근무 불가인 날짜에는 다른 예외를 추가할 수 없습니다.",
