@@ -216,7 +216,7 @@
     "incompleteAttendance": "尚有班次未完成打卡或请假。",
     "inconsistentDayKind": "同一天的班次日期类型不一致。",
     "insuranceBasisOutdated": "投保金额不在当期投保级距表内，请重新确认劳就保与健保投保金额。",
-    "insuranceBasisUnderDeclared": "依最近一次应调整期间的平均工资，投保级距低于应申报级距，请重新设置薪资条件。",
+    "insuranceBasisUnderDeclared": "依申报前三个月的平均工资，投保级距低于应申报级距。请把薪资与投保设置的生效月份设为这张薪资单的月份，再保存一次。",
     "insuranceTermsRequired": "薪资条件缺少投保资料，请重新设置薪资条件。",
     "laborInsuranceExemptionInvalid": "已投保劳保时，不可选择劳保不适用原因。",
     "laborInsuranceRequired": "本店雇用 5 人以上，依法应为此员工投保劳保；若属例外情形，请选择劳保不适用原因。",
