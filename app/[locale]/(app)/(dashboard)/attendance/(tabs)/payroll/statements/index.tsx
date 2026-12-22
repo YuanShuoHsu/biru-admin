@@ -232,12 +232,13 @@ const Payroll = ({
   );
 
   const handleTermsDialog = useCallback(
-    (employeeId?: string) =>
+    (employeeId?: string, effectiveMonth?: string) =>
       setDialog({
         confirmText: tAttendance("save"),
         content: (
           <TermsDialog
             currency={currency}
+            effectiveMonth={effectiveMonth}
             employeeId={employeeId}
             employees={employees}
             mutate={mutateTerms}
@@ -344,7 +345,7 @@ const Payroll = ({
             employeeName={statement.employeeName}
             onEditTerms={
               canManageTerms
-                ? () => handleTermsDialog(statement.employeeId)
+                ? () => handleTermsDialog(statement.employeeId, statement.month)
                 : undefined
             }
           />

@@ -104,6 +104,7 @@ const ExemptionSelect = ({
 
 interface TermsDialogProps {
   currency: string;
+  effectiveMonth?: string;
   employeeId?: string;
   employees: Pick<
     AttendanceEmployeeSummary,
@@ -120,6 +121,7 @@ interface TermsDialogProps {
 
 const TermsDialog = ({
   currency,
+  effectiveMonth,
   employeeId = "",
   employees,
   mutate,
@@ -136,10 +138,25 @@ const TermsDialog = ({
 
   const termsFormSchema = useTermsFormSchema();
 
+  const findTerms = (employeeId?: string, effectiveFrom?: string) => {
+    const employeeTerms = terms.filter(
+      (item) => item.employeeId === employeeId,
+    );
+
+    return (
+      (effectiveFrom &&
+        employeeTerms.find(
+          (item) => !dayjs(item.effectiveFrom).isAfter(effectiveFrom),
+        )) ||
+      employeeTerms[0]
+    )?.terms;
+  };
+
   const employeeValues = (
-    employeeId: string,
+    employeeId?: string,
+    effectiveFrom?: string,
   ): Omit<TermsForm, "effectiveFrom" | "employeeId" | "sourceNote"> => {
-    const current = terms.find((item) => item.employeeId === employeeId)?.terms;
+    const current = findTerms(employeeId, effectiveFrom);
 
     return {
       employerPercent: current?.insurance?.employerPercent || 6,
@@ -168,19 +185,26 @@ const TermsDialog = ({
     };
   };
 
+  const defaultEffectiveFrom = (
+    effectiveMonth
+      ? dayjs.tz(`${effectiveMonth}-01`, STORE_TIMEZONE)
+      : dayjs().tz(STORE_TIMEZONE).startOf("month")
+  ).toISOString();
+
   const {
     control,
-    formState: { errors, isSubmitted },
+    formState: { defaultValues, errors, isSubmitted },
+    getValues,
     handleSubmit,
     register,
     reset,
     setValue,
   } = useForm<TermsForm>({
     defaultValues: {
-      effectiveFrom: dayjs().tz(STORE_TIMEZONE).startOf("month").toISOString(),
+      effectiveFrom: defaultEffectiveFrom,
       employeeId,
       sourceNote: "",
-      ...employeeValues(employeeId),
+      ...employeeValues(employeeId, defaultEffectiveFrom),
     },
     resolver: zodResolver(termsFormSchema),
   });
@@ -194,8 +218,23 @@ const TermsDialog = ({
   const employmentExemptionSelectable =
     employmentInsuranceEligible &&
     values.laborInsuranceExemption !== "oldAgeBenefit";
-  const declared = terms.find((item) => item.employeeId === values.employeeId)
-    ?.terms.insurance;
+  const declared = findTerms(
+    values.employeeId,
+    values.effectiveFrom,
+  )?.insurance;
+
+  const handleEffectiveFromChange = (effectiveFrom: string) => {
+    const current = getValues();
+    const nextValues = employeeValues(current.employeeId, effectiveFrom);
+    const isEdited = (
+      Object.keys(nextValues) as (keyof typeof nextValues)[]
+    ).some((name) => current[name] !== defaultValues?.[name]);
+
+    if (effectiveFrom && !isEdited)
+      reset({ ...current, ...nextValues, effectiveFrom });
+    else
+      setValue("effectiveFrom", effectiveFrom, { shouldValidate: isSubmitted });
+  };
 
   const onSubmitHandler = async (form: TermsForm) => {
     try {
@@ -273,7 +312,7 @@ const TermsDialog = ({
             effectiveFrom: values.effectiveFrom,
             employeeId: event.target.value,
             sourceNote: "",
-            ...employeeValues(event.target.value),
+            ...employeeValues(event.target.value, values.effectiveFrom),
           })
         }
         required
@@ -294,10 +333,8 @@ const TermsDialog = ({
         format={monthFormat}
         label={tAttendance("effectiveFrom")}
         onChange={(value) =>
-          setValue(
-            "effectiveFrom",
+          handleEffectiveFromChange(
             value?.isValid() ? value.startOf("month").toISOString() : "",
-            { shouldValidate: isSubmitted },
           )
         }
         slotProps={{
