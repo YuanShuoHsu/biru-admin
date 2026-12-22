@@ -66,7 +66,7 @@
       "title": "ユーザーを削除"
     },
     "setRole": {
-      "success": "{email} のロールを更新しました",
+      "success": "{email} の役割を更新しました",
       "title": "役割を変更"
     },
     "setUserPassword": {
