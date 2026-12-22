@@ -14,10 +14,16 @@ import { Chip, Grid, Typography } from "@mui/material";
 
 import type { OrderStatsResponse } from "@/types/orders";
 
-import { getMoneyTrend, getSalesReportHref, sumOf } from "@/utils/dashboard";
+import {
+  blankUpcoming,
+  getMoneyTrend,
+  getSalesReportHref,
+  sumOf,
+} from "@/utils/dashboard";
 
 interface CouponsProps {
   currency?: string;
+  elapsedBuckets?: number;
   linkPeriod?: DashboardLinkPeriod;
   loading?: boolean;
   orderStats?: OrderStatsResponse | null;
@@ -26,6 +32,7 @@ interface CouponsProps {
 
 const Coupons = ({
   currency = "",
+  elapsedBuckets = 0,
   linkPeriod,
   loading = false,
   orderStats,
@@ -93,12 +100,12 @@ const Coupons = ({
                     area: true,
                     color: chartColor,
                     curve: "linear",
-                    data: discountTrend.data,
+                    data: blankUpcoming(discountTrend.data, elapsedBuckets),
                     id: "discount",
                     label: tDashboard("stats.discount"),
-                    showMark: false,
+                    showMark: elapsedBuckets === 1,
                     valueFormatter: (value) =>
-                      formatMoney(value ?? 0, currency),
+                      value === null ? null : formatMoney(value, currency),
                   },
                 ]}
                 gradientId="discount"

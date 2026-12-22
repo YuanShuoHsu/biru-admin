@@ -28,6 +28,9 @@ export const getChangePercent = (prev: number, recent: number): number => {
 export const sumOf = (values: number[]) =>
   values.reduce((sum, n) => sum + n, 0);
 
+export const blankUpcoming = (values: number[], elapsedBuckets: number) =>
+  values.map((value, index) => (index < elapsedBuckets ? value : null));
+
 export const emptyWhenAllZero = <Row extends { count: number }>(
   rows: Row[],
 ): Row[] => (rows.some(({ count }) => count) ? rows : []);
@@ -71,6 +74,8 @@ export const getDashboardPeriod = (range: DashboardRange) => {
   });
 
   return {
+    elapsedBuckets:
+      range === "today" ? dayjs().tz(STORE_TIMEZONE).hour() + 1 : buckets,
     periodStart,
     periodEnd,
     since: dayjs(periodStart).tz(STORE_TIMEZONE).format(DATE_FORMAT),

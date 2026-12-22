@@ -18,7 +18,7 @@ import { useRoutes } from "@/hooks/useRoutes";
 
 import { Chip, Grid, Typography } from "@mui/material";
 
-import { getSalesReportHref, sumOf } from "@/utils/dashboard";
+import { blankUpcoming, getSalesReportHref, sumOf } from "@/utils/dashboard";
 
 interface Trend {
   data: number[];
@@ -27,6 +27,7 @@ interface Trend {
 
 interface OverviewProps {
   currency?: string;
+  elapsedBuckets?: number;
   isAdmin?: boolean;
   linkPeriod?: DashboardLinkPeriod;
   loading?: boolean;
@@ -48,6 +49,7 @@ const EMPTY_TREND: Trend = { data: [], percent: 0 };
 
 const Overview = ({
   currency = "",
+  elapsedBuckets = 0,
   isAdmin = false,
   linkPeriod,
   loading = false,
@@ -224,12 +226,12 @@ const Overview = ({
                     area: true,
                     color: revenue.trendColor,
                     curve: "linear",
-                    data: revenue.data,
+                    data: blankUpcoming(revenue.data, elapsedBuckets),
                     id: "revenue",
                     label: tDashboard("stats.revenue"),
-                    showMark: false,
+                    showMark: elapsedBuckets === 1,
                     valueFormatter: (value) =>
-                      formatMoney(value ?? 0, currency),
+                      value === null ? null : formatMoney(value, currency),
                   },
                 ]}
                 gradientId="revenue"
