@@ -5,13 +5,13 @@ import { enqueueSnackbar } from "notistack";
 import { type BaseSyntheticEvent } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { NumericFormat } from "react-number-format";
-import useSWR from "swr";
 
 import {
   type CatalogModifierForm,
   useCatalogModifierFormSchema,
 } from "./definitions";
 
+import CatalogModifierPicker from "@/components/CatalogModifierPicker";
 import CheckboxesGroup from "@/components/CheckboxesGroup";
 import FormBox from "@/components/FormBox";
 import LocalizedTextFields from "@/components/LocalizedTextFields";
@@ -19,12 +19,15 @@ import UploadAvatars from "@/components/UploadAvatars";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 
+import {
+  type CatalogModifierOption,
+  useCatalogModifierOptions,
+} from "@/hooks/useCatalogModifierOptions";
 import { useUploadAvatarSrc } from "@/hooks/useUploadAvatarSrc";
 
 import { apiClient } from "@/lib/api-client";
 
 import {
-  Autocomplete,
   FormControl,
   FormControlLabel,
   FormHelperText,
@@ -41,48 +44,15 @@ import {
   servingTemperatureValues,
   spiceLevelValues,
 } from "@/types/api";
-import type {
-  CatalogModifier,
-  CatalogModifierGroup,
-  CatalogModifierGroupListResponse,
-  CatalogModifierListResponse,
-  CupSeal,
-  CupSize,
-} from "@/types/catalog";
+import type { CatalogModifier, CupSeal, CupSize } from "@/types/catalog";
 import type { ServingTemperature, SpiceLevel } from "@/types/menus";
 
 import { getErrorMessage } from "@/utils/errors";
-import { fetcher } from "@/utils/fetcher";
 import { uploadImage } from "@/utils/images";
 import { localize } from "@/utils/locale";
 
 const IMAGE_UPLOAD_PATH = "/api/images/catalogModifier";
-const MODIFIER_GROUPS_URL = "/api/catalog/modifier-groups";
 const MAX_PRICE = 99999999.99;
-
-interface ModifierOption {
-  group: CatalogModifierGroup;
-  modifier: CatalogModifier;
-}
-
-const getModifierOptions = async () => {
-  const { data: groups } =
-    await fetcher<CatalogModifierGroupListResponse>(MODIFIER_GROUPS_URL);
-  const modifierLists = await Promise.all(
-    groups.map(({ id }) =>
-      fetcher<CatalogModifierListResponse>(
-        `${MODIFIER_GROUPS_URL}/${id}/modifiers`,
-      ),
-    ),
-  );
-
-  return {
-    groups,
-    options: groups.flatMap((group, index) =>
-      modifierLists[index].data.map((modifier) => ({ group, modifier })),
-    ),
-  };
-};
 
 interface CatalogModifierDialogProps {
   catalogModifierGroupId: string;
@@ -108,10 +78,7 @@ const CatalogModifierDialog = ({
     : "create-catalog-modifier-image";
   const imageSrc = useUploadAvatarSrc(uploadKey, modifier?.imageUrl);
 
-  const {
-    data: { groups, options } = { groups: [], options: [] },
-    isLoading: optionsLoading,
-  } = useSWR("catalog-modifier-rule-options", getModifierOptions);
+  const { groups, options, optionsLoading } = useCatalogModifierOptions();
 
   const ownerOrganizationId =
     groups.find(({ id }) => id === catalogModifierGroupId)
@@ -256,40 +223,18 @@ const CatalogModifierDialog = ({
 
   const renderModifierRuleField = (
     name: "excludesModifierIds" | "requiresModifierIds",
-    fieldOptions: ModifierOption[],
+    fieldOptions: CatalogModifierOption[],
     value: string[],
   ) => (
-    <Autocomplete
-      fullWidth
-      getOptionKey={({ modifier: { id } }) => id}
-      getOptionLabel={({ modifier: { displayName } }) =>
-        localize(displayName, locale)
-      }
-      groupBy={({ group: { displayName } }) => localize(displayName, locale)}
-      isOptionEqualToValue={(option, selected) =>
-        option.modifier.id === selected.modifier.id
-      }
+    <CatalogModifierPicker
+      error={errors[name]?.message}
+      helperText={tCatalog(`modifiers.${name}.helperText`)}
+      label={`${tCatalog(`modifiers.${name}.label`)} ${tCommon("optional")}`}
       loading={optionsLoading}
-      multiple
-      onChange={(_event, selected) =>
-        setValue(
-          name,
-          selected.map(({ modifier: { id } }) => id),
-        )
-      }
+      onChange={(modifierIds) => setValue(name, modifierIds)}
       options={fieldOptions}
-      renderInput={(params) => (
-        <TextField
-          {...params}
-          error={!!errors[name]}
-          helperText={
-            errors[name]?.message || tCatalog(`modifiers.${name}.helperText`)
-          }
-          label={`${tCatalog(`modifiers.${name}.label`)} ${tCommon("optional")}`}
-          placeholder={tCatalog(`modifiers.${name}.placeholder`)}
-        />
-      )}
-      value={fieldOptions.filter(({ modifier: { id } }) => value.includes(id))}
+      placeholder={tCatalog(`modifiers.${name}.placeholder`)}
+      value={value}
     />
   );
 

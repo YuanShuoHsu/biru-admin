@@ -43,6 +43,11 @@
       },
       "status": "供應狀態"
     },
+    "excludedModifierIds": {
+      "helperText": "只列出已連結群組裡的選項；選了之後，顧客點這個品項時不能選",
+      "label": "不提供的選項",
+      "placeholder": "請選擇選項"
+    },
     "fixedSpiceLevel": {
       "helperText": "辣度不能調整的辣味商品才選；選了就不能連結有辣度選項的群組",
       "label": "固定辣度",
