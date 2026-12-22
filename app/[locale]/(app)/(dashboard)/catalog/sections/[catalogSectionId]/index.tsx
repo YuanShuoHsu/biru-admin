@@ -5,6 +5,7 @@ import { enqueueSnackbar } from "notistack";
 import { useCallback, useMemo, useState } from "react";
 import useSWR from "swr";
 
+import PromoteButton from "../../PromoteButton";
 import CatalogItemDialog from "./CatalogItemDialog";
 
 import AuditLogButton from "@/components/AuditLogButton";
@@ -260,6 +261,14 @@ const CatalogSectionItems = ({
                     <Edit fontSize="small" />
                   </IconButton>
                 </Tooltip>
+                {row.ownerOrganizationId !== null && (
+                  <PromoteButton
+                    kind="item"
+                    mutate={mutate}
+                    name={localize(row.name, locale)}
+                    resourceUrl={`${ITEMS_URL}/${row.id}`}
+                  />
+                )}
                 <AuditLogButton resourceId={row.id} />
                 <Tooltip title={tCatalog("items.actions.deleteItem.title")}>
                   <IconButton
@@ -381,6 +390,7 @@ const CatalogSectionItems = ({
       handleItemDialog,
       isReorderMode,
       locale,
+      mutate,
       tCatalog,
       tCommon,
       tMenus,

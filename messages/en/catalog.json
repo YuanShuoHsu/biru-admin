@@ -207,6 +207,15 @@
       "placeholder": "Not a spice level option"
     }
   },
+  "promote": {
+    "confirm": {
+      "item": "Promote <bold>{name}</bold> to a brand item? Every store will be able to list it, and it can't be changed back to store exclusive.",
+      "modifierGroup": "Promote <bold>{name}</bold> and its modifiers to a brand modifier group? Items in every store will be able to use it, and it can't be changed back to store exclusive.",
+      "section": "Promote <bold>{name}</bold> to a brand section? The items in it are not promoted with it, and it can't be changed back to store exclusive."
+    },
+    "success": "{name} promoted to the brand",
+    "title": "Promote to brand"
+  },
   "reorder": "Order",
   "sections": {
     "actions": {

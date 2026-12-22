@@ -207,6 +207,15 @@
       "placeholder": "不是辣度选项"
     }
   },
+  "promote": {
+    "confirm": {
+      "item": "要把<bold>{name}</bold>升级为品牌品项吗？升级后所有门店都能上架，而且不能改回门店独家。",
+      "modifierGroup": "要把<bold>{name}</bold>和组内的选项升级为品牌选项组吗？升级后所有门店的品项都能使用，而且不能改回门店独家。",
+      "section": "要把<bold>{name}</bold>升级为品牌分类吗？分类里的品项不会一起升级，而且升级后不能改回门店独家。"
+    },
+    "success": "已将 {name} 升级为品牌项目",
+    "title": "升级为品牌项目"
+  },
   "reorder": "排序",
   "sections": {
     "actions": {
