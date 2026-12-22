@@ -31,12 +31,12 @@ export const useWakeLock = (enabled = true) => {
 
     void requestWakeLock();
     // Safari 沒有使用者手勢時會拒絕，點過畫面後要再請求一次
-    document.addEventListener("click", requestWakeLock);
+    document.addEventListener("pointerup", requestWakeLock);
     document.addEventListener("visibilitychange", requestWakeLock);
 
     return () => {
       active = false;
-      document.removeEventListener("click", requestWakeLock);
+      document.removeEventListener("pointerup", requestWakeLock);
       document.removeEventListener("visibilitychange", requestWakeLock);
       void sentinel?.release();
     };
