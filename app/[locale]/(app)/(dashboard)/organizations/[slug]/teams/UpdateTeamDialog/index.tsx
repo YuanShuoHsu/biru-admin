@@ -46,7 +46,7 @@ const UpdateTeamDialog = ({
   const onSubmit = handleSubmit(async ({ name }) => {
     if (team) {
       await authClient.organization.updateTeam(
-        { teamId: team.id, data: { name } },
+        { teamId: team.id, data: { name, organizationId } },
         {
           onError: ({ error: { message } }) => {
             enqueueSnackbar(message, { variant: "error" });
