@@ -129,8 +129,8 @@ const UpdateUserDialogContent = ({
               mutate(deviceSessionsKey);
 
               if (user.id === session?.user.id) {
-                const { data } = await authClient.getSession();
-                setSession(data);
+                const { data, error } = await authClient.getSession();
+                if (!error) setSession(data);
               }
             },
           },

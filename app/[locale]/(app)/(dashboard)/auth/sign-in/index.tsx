@@ -126,10 +126,11 @@ const AuthSignIn = ({ redirectTo, rememberMe }: AuthSignInProps) => {
     };
 
   const completeSignIn = async (email: string) => {
-    const { data: session } = await authClient.getSession();
-    setSession(session);
+    const { data: session, error } = await authClient.getSession();
+    if (!error) setSession(session);
 
     const canAccessAdmin =
+      !!error ||
       session?.user.role === "admin" ||
       (await authClient.organization.list()).data?.length !== 0;
 
@@ -148,6 +149,7 @@ const AuthSignIn = ({ redirectTo, rememberMe }: AuthSignInProps) => {
     });
 
     router.replace(redirectTo || DEFAULT_AUTHENTICATED_ROUTE);
+    if (error) router.refresh();
   };
 
   const passkeyErrorMessage = ({

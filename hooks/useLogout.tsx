@@ -46,8 +46,9 @@ export const useLogout = () => {
         onSuccess: async () => {
           await unsubscribePush();
 
-          const { data } = await authClient.getSession();
-          setSession(data);
+          const { data, error } = await authClient.getSession();
+          if (error) router.refresh();
+          else setSession(data);
 
           await mutate(deviceSessionsKey);
 
@@ -55,7 +56,7 @@ export const useLogout = () => {
             variant: "success",
           });
 
-          if (!data) router.replace("/auth/sign-in");
+          if (!error && !data) router.replace("/auth/sign-in");
         },
       },
     });

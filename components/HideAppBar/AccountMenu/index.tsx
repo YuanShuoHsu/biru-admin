@@ -176,8 +176,8 @@ const AccountMenu = () => {
           });
         },
         onSuccess: async () => {
-          const { data } = await authClient.getSession();
-          setSession(data);
+          const { data, error } = await authClient.getSession();
+          if (!error) setSession(data);
 
           router.refresh();
           await mutate(() => true);

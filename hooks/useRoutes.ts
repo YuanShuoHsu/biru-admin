@@ -140,6 +140,7 @@ import {
   attendanceCalendarDate,
   DEFAULT_ATTENDANCE_CALENDAR_VIEW,
 } from "@/utils/attendance";
+import { toFetchError } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
 import { getHref } from "@/utils/href";
 import { localize } from "@/utils/locale";
@@ -1238,11 +1239,12 @@ const useDynamicLabels = (): Partial<Record<string, string>> => {
   const { data: userEmail = "" } = useSWR(
     userId ? `admin-user-${userId}` : null,
     async () => {
-      const { data } = await authClient.admin.getUser({
+      const { data, error } = await authClient.admin.getUser({
         query: { id: userId },
       });
+      if (error) throw toFetchError(error);
 
-      return data?.email;
+      return data.email;
     },
   );
 
@@ -1250,9 +1252,10 @@ const useDynamicLabels = (): Partial<Record<string, string>> => {
   const { data: organizationData } = useSWR(
     slug ? ["organization", slug] : null,
     async () => {
-      const { data } = await authClient.organization.getFullOrganization({
-        query: { organizationSlug: decodedSlug },
-      });
+      const { data, error } = await authClient.organization.getFullOrganization(
+        { query: { organizationSlug: decodedSlug } },
+      );
+      if (error) throw toFetchError(error);
 
       return data;
     },

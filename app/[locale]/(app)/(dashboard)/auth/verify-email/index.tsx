@@ -93,8 +93,8 @@ const AuthVerifyEmail = ({
             });
           },
           onSuccess: async () => {
-            const { data } = await authClient.getSession();
-            setSession(data);
+            const { data, error } = await authClient.getSession();
+            if (!error) setSession(data);
 
             setVerifyState({
               errorMessage: "",
@@ -103,6 +103,7 @@ const AuthVerifyEmail = ({
 
             startCountdown("verify-email-redirect", 3, () => {
               router.replace(redirectTo || "/");
+              if (error) router.refresh();
             });
           },
         },

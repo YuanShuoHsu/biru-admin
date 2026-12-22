@@ -414,8 +414,8 @@ const Admins = ({
                 });
               },
               onSuccess: async () => {
-                const { data } = await authClient.getSession();
-                setSession(data);
+                const { data, error } = await authClient.getSession();
+                if (!error) setSession(data);
                 await mutate(() => true);
 
                 enqueueSnackbar(
@@ -433,6 +433,7 @@ const Admins = ({
                 } catch {}
 
                 const canAccessAdmin =
+                  !!error ||
                   data?.user.role === "admin" ||
                   (await authClient.organization.list()).data?.length !== 0;
 
@@ -441,6 +442,7 @@ const Admins = ({
                     ? DEFAULT_AUTHENTICATED_ROUTE
                     : storefrontSettingsHref!,
                 );
+                if (error) router.refresh();
               },
             },
           );
