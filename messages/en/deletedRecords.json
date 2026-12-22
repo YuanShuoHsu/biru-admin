@@ -65,6 +65,7 @@
     "operating_cost": "Fixed cost",
     "organization": "Store",
     "payroll_earning_type": "Pay item",
+    "prepaid_plan": "Prepaid plan",
     "recipe": "Recipe",
     "recipe_ingredient": "Recipe ingredient",
     "store_photo": "Store photo",

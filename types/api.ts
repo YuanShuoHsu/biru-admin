@@ -6743,6 +6743,94 @@ export interface paths {
     patch: operations["SpecialHoursController_update"];
     trace?: never;
   };
+  "/api/prepaid-plans": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 查詢預購券方案列表 */
+    get: operations["AdminPrepaidPlansController_findAll"];
+    put?: never;
+    /** 建立預購券方案（寄杯、餐券） */
+    post: operations["AdminPrepaidPlansController_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/prepaid-plans/{prepaidPlanId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 查詢預購券方案 */
+    get: operations["AdminPrepaidPlansController_findOne"];
+    put?: never;
+    post?: never;
+    /** 刪除沒有人買過的預購券方案 */
+    delete: operations["AdminPrepaidPlansController_remove"];
+    options?: never;
+    head?: never;
+    /** 更新預購券方案；已售出的券不受影響 */
+    patch: operations["AdminPrepaidPlansController_update"];
+    trace?: never;
+  };
+  "/api/users/me/prepaid-purchases": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 我買的預購券與每張券的狀態 */
+    get: operations["MyPrepaidPurchasesController_findMine"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/prepaid-plans": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 查詢在這間門市可購買的預購券方案 */
+    get: operations["OrganizationPrepaidPlansController_findAll"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/prepaid-plans/{prepaidPlanId}/orders": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 購買預購券：建立只含預購券、以信用卡付款的訂單（限會員） */
+    post: operations["OrganizationPrepaidPlansController_purchase"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/push/subscriptions": {
     parameters: {
       query?: never;
@@ -10060,6 +10148,7 @@ export interface components {
       | "kitchenStation"
       | "tablet"
       | "catalogItemComboGroup"
+      | "prepaidPlan"
       | "employee"
       | "attendanceSetting"
       | "healthCheck"
@@ -11876,6 +11965,7 @@ export interface components {
       | "equipment_maintenance_task"
       | "kitchen_station"
       | "operating_cost"
+      | "prepaid_plan"
       | "store_photo"
       | "supplier"
       | "ingredient"
@@ -15062,6 +15152,8 @@ export interface components {
        */
       firedAt?: string | null;
       tableNumber?: number | null;
+      /** @description 購買預購券的訂單所買的方案；一般訂單為 null */
+      prepaidPlanId?: string | null;
       discount?: string | null;
       discountCode?: string | null;
       discountCurrency?: string | null;
@@ -15201,6 +15293,8 @@ export interface components {
        */
       firedAt?: string | null;
       tableNumber?: number | null;
+      /** @description 購買預購券的訂單所買的方案；一般訂單為 null */
+      prepaidPlanId?: string | null;
       discount?: string | null;
       discountCode?: string | null;
       discountCurrency?: string | null;
@@ -15331,6 +15425,8 @@ export interface components {
        */
       firedAt?: string | null;
       tableNumber?: number | null;
+      /** @description 購買預購券的訂單所買的方案；一般訂單為 null */
+      prepaidPlanId?: string | null;
       discount?: string | null;
       discountCode?: string | null;
       discountCurrency?: string | null;
@@ -15433,6 +15529,8 @@ export interface components {
        */
       firedAt?: string | null;
       tableNumber?: number | null;
+      /** @description 購買預購券的訂單所買的方案；一般訂單為 null */
+      prepaidPlanId?: string | null;
       discount?: string | null;
       discountCode?: string | null;
       discountCurrency?: string | null;
@@ -15504,6 +15602,8 @@ export interface components {
        */
       firedAt?: string | null;
       tableNumber?: number | null;
+      /** @description 購買預購券的訂單所買的方案；一般訂單為 null */
+      prepaidPlanId?: string | null;
       discount?: string | null;
       discountCode?: string | null;
       discountCurrency?: string | null;
@@ -15588,6 +15688,8 @@ export interface components {
        */
       firedAt?: string | null;
       tableNumber?: number | null;
+      /** @description 購買預購券的訂單所買的方案；一般訂單為 null */
+      prepaidPlanId?: string | null;
       discount?: string | null;
       discountCode?: string | null;
       discountCurrency?: string | null;
@@ -17658,6 +17760,92 @@ export interface components {
       openingHours?: string | null;
       /** @example 颱風停業 */
       note?: string | null;
+    };
+    CreatePrepaidPlanDto: {
+      /**
+       * @example {
+       *       "zh-TW": "拿鐵寄杯 10 送 1",
+       *       "en": "Latte 10 + 1"
+       *     }
+       */
+      name: components["schemas"]["LocalizedTextDto"];
+      /** @description 每張券可兌換一份的品牌目錄品項；建立後不能更改 */
+      catalogItemId: string;
+      paidQuantity: number;
+      /** @description 未帶為 0 */
+      giftQuantity?: number;
+      /** @description 每張付費券的售價，整數新臺幣 */
+      unitPrice: number;
+      /** @description 是否開放購買；未帶為開放 */
+      isActive?: boolean;
+    };
+    PrepaidPlanCatalogItemDto: {
+      id: string;
+      name: components["schemas"]["LocalizedTextDto"];
+    };
+    PrepaidPlanResponseDto: {
+      id: string;
+      name: components["schemas"]["LocalizedTextDto"];
+      catalogItem: components["schemas"]["PrepaidPlanCatalogItemDto"];
+      paidQuantity: number;
+      giftQuantity: number;
+      unitPrice: string;
+      isActive: boolean;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      updatedAt: string;
+    };
+    PrepaidPlanListResponseDto: {
+      data: components["schemas"]["PrepaidPlanResponseDto"][];
+      total: number;
+    };
+    UpdatePrepaidPlanDto: {
+      /**
+       * @example {
+       *       "zh-TW": "拿鐵寄杯 10 送 1",
+       *       "en": "Latte 10 + 1"
+       *     }
+       */
+      name?: components["schemas"]["LocalizedTextDto"];
+      paidQuantity?: number;
+      /** @description 未帶為 0 */
+      giftQuantity?: number;
+      /** @description 每張付費券的售價，整數新臺幣 */
+      unitPrice?: number;
+      /** @description 是否開放購買；未帶為開放 */
+      isActive?: boolean;
+    };
+    /** @enum {string} */
+    PrepaidTicketType: "paid" | "gift";
+    /** @enum {string} */
+    PrepaidTicketStatus: "unused" | "redeemed" | "refunded" | "invalid";
+    PrepaidTicketResponseDto: {
+      id: string;
+      type: components["schemas"]["PrepaidTicketType"];
+      status: components["schemas"]["PrepaidTicketStatus"];
+      /** @description 綠界的票券序號，可到綠界查詢價金保管；贈送的券為 null */
+      ticketNo: string | null;
+    };
+    MyPrepaidPurchaseResponseDto: {
+      orderId: string;
+      planName: components["schemas"]["LocalizedTextDto"];
+      catalogItem: components["schemas"]["PrepaidPlanCatalogItemDto"];
+      /** Format: date-time */
+      purchasedAt: string;
+      /**
+       * Format: date-time
+       * @description 票券發行完成的時間；null 表示綠界還在發行，通常 5 分鐘內完成
+       */
+      issuedAt: string | null;
+      /** @description 價金保管到期日；過了這天券仍可使用 */
+      escrowExpiresOn: string | null;
+      tickets: components["schemas"]["PrepaidTicketResponseDto"][];
+    };
+    CreatePrepaidPurchaseDto: {
+      /** @description 電子郵件與電話至少要有一項，綠界的付款欄位需要 */
+      customer: components["schemas"]["CreateOrderCustomerDto"];
+      invoice: components["schemas"]["CreateOrderInvoiceDto"];
     };
     /** @enum {string} */
     PushSubscriptionApp: "storefront" | "admin";
@@ -35840,6 +36028,286 @@ export interface operations {
       };
     };
   };
+  AdminPrepaidPlansController_findAll: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PrepaidPlanListResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminPrepaidPlansController_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreatePrepaidPlanDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PrepaidPlanResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminPrepaidPlansController_findOne: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        prepaidPlanId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PrepaidPlanResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminPrepaidPlansController_remove: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        prepaidPlanId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminPrepaidPlansController_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        prepaidPlanId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdatePrepaidPlanDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PrepaidPlanResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  MyPrepaidPurchasesController_findMine: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MyPrepaidPurchaseResponseDto"][];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  OrganizationPrepaidPlansController_findAll: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PrepaidPlanListResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  OrganizationPrepaidPlansController_purchase: {
+    parameters: {
+      query?: never;
+      header?: {
+        /** @description 同一次結帳重試請帶同一把鍵，重送會回傳既有訂單 */
+        "Idempotency-Key"?: string;
+      };
+      path: {
+        organizationSlug: string;
+        prepaidPlanId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreatePrepaidPurchaseDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CreateOrderResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  PrepaidTicketNotificationsController_refund: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  PrepaidTicketNotificationsController_status: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   PushController_subscribe: {
     parameters: {
       query?: never;
@@ -40137,6 +40605,7 @@ export const auditResourceValues: ReadonlyArray<
   "kitchenStation",
   "tablet",
   "catalogItemComboGroup",
+  "prepaidPlan",
   "employee",
   "attendanceSetting",
   "healthCheck",
@@ -40583,6 +41052,7 @@ export const deletedRecordTableValues: ReadonlyArray<
   "equipment_maintenance_task",
   "kitchen_station",
   "operating_cost",
+  "prepaid_plan",
   "store_photo",
   "supplier",
   "ingredient",
@@ -41855,6 +42325,12 @@ export const specialHoursProcessStatusValues: ReadonlyArray<
   "refunded",
   "skipped",
 ];
+export const prepaidTicketTypeValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["PrepaidTicketType"]
+> = ["paid", "gift"];
+export const prepaidTicketStatusValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["PrepaidTicketStatus"]
+> = ["unused", "redeemed", "refunded", "invalid"];
 export const pushSubscriptionAppValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["PushSubscriptionApp"]
 > = ["storefront", "admin"];
