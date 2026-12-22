@@ -8,6 +8,7 @@ import { PLATFORM_TIMEZONE } from "@/constants/timezone";
 
 import {
   DAYS,
+  formatDays,
   hasIncompleteOpeningHours,
   hasOpeningHoursConflict,
   parseOpeningHours,
@@ -16,7 +17,7 @@ import {
 dayjs.extend(utc);
 dayjs.extend(timezonePlugin);
 
-const getDaysOutsideRange = (
+const getMisplacedDays = (
   openingHours: string,
   validFrom: string,
   validThrough: string,
@@ -32,6 +33,7 @@ const getDaysOutsideRange = (
   const selectedDays = parseOpeningHours(openingHours).flatMap(
     ({ days }) => days,
   );
+  if (daysInRange.every((day) => selectedDays.includes(day))) return [];
 
   return DAYS.filter(
     (day) => selectedDays.includes(day) && !daysInRange.includes(day),
@@ -88,23 +90,25 @@ export const useSpecialHoursFormSchema = () => {
       )
         ctx.addIssue({
           code: "custom",
-          message: tValidation("openingHours.invalid"),
+          message: tValidation("availability.weeklyInvalid"),
           path: ["openingHours"],
         });
       else {
-        const daysOutsideRange = getDaysOutsideRange(
+        const misplacedDays = getMisplacedDays(
           openingHours,
           validFrom,
           validThrough,
         );
 
-        if (daysOutsideRange.length > 0)
+        if (misplacedDays.length > 0)
           ctx.addIssue({
             code: "custom",
             message: tValidation("openingHours.outsideRange", {
-              days: daysOutsideRange
-                .map((day) => tCommon(`location.openingHours.${day}`))
-                .join(tCommon("delimiter")),
+              days: formatDays(misplacedDays, {
+                delimiter: tCommon("delimiter"),
+                formatDay: (day) => tCommon(`location.openingHours.${day}`),
+                rangeSeparator: tCommon("location.openingHours.rangeSeparator"),
+              }),
             }),
             path: ["openingHours"],
           });
