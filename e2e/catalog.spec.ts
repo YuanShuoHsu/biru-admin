@@ -159,3 +159,63 @@ test("adds, renames and deletes a catalog modifier", async ({
       }),
   );
 });
+
+test("lists a catalog item in a store and takes it off again", async ({
+  browser,
+  page,
+}, testInfo) => {
+  test.slow();
+
+  const suffix = `${testInfo.project.name} ${testInfo.retry}`;
+  const name = `E2E listing ${suffix}`;
+
+  await withParentRow(
+    page,
+    {
+      fieldLabel: "Section name",
+      listPath: "/en/catalog/sections",
+      name: `E2E listing section ${suffix}`,
+      noun: "section",
+      view: "View items",
+    },
+    async () => {
+      await page.getByRole("button", { name: "Add item", exact: true }).click();
+      await fillLocalizedText(
+        page.getByRole("dialog", { name: "Add item" }),
+        "Item name",
+        name,
+      );
+      await confirmDialog(page, "Add item");
+      await expect(rowOf(page, name)).toBeVisible();
+
+      const ownerContext = await browser.newContext({
+        storageState: storageStateOf("OWNER"),
+      });
+      const ownerPage = await ownerContext.newPage();
+      await ownerPage.goto(
+        `/en/menus/listings?${new URLSearchParams({ organization: "e2e-store", quickFilterValue: name })}`,
+      );
+      const row = rowOf(ownerPage, name);
+
+      await row.getByRole("button", { name: "List item" }).click();
+      await confirmDialog(ownerPage, "List item");
+      await expect(row).toContainText("Follows the brand");
+
+      await row.getByRole("button", { name: "Edit listing" }).click();
+      await ownerPage
+        .getByRole("dialog", { name: "Edit listing" })
+        .getByRole("combobox", { name: "Availability" })
+        .click();
+      await ownerPage.getByRole("option", { name: "Discontinued" }).click();
+      await confirmDialog(ownerPage, "Edit listing");
+      await expect(row).toContainText("Not listed");
+      await ownerContext.close();
+
+      await rowOf(page, name)
+        .getByRole("button", { name: "Delete item", exact: true })
+        .click();
+      await confirmDialog(page, "Delete item");
+      await expect(rowOf(page, name)).toHaveCount(0);
+    },
+  );
+});

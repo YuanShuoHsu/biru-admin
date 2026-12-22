@@ -251,11 +251,16 @@
   "label": "Menus",
   "listings": {
     "actions": {
+      "createListing": {
+        "success": "{name} listed",
+        "title": "List item"
+      },
       "label": "Actions",
       "updateListing": {
         "title": "Edit listing"
       }
     },
+    "followBrandPrice": "Follows the brand",
     "label": "Listings",
     "listed": {
       "label": "Listing",
@@ -264,6 +269,7 @@
         "true": "Listed"
       }
     },
+    "priceHelperText": "{hasSuggestedPrice, select, true {Leave blank to follow the brand, now {price}} other {Leave blank to follow the brand, which has no suggested price yet}}",
     "priceSetByBrand": "This store follows the brand's prices and promotions"
   },
   "modifierGroups": {

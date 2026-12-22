@@ -251,11 +251,16 @@
   "label": "メニュー",
   "listings": {
     "actions": {
+      "createListing": {
+        "success": "{name} を掲載しました",
+        "title": "商品を掲載"
+      },
       "label": "操作",
       "updateListing": {
         "title": "掲載設定を編集"
       }
     },
+    "followBrandPrice": "ブランドに従う",
     "label": "掲載管理",
     "listed": {
       "label": "掲載状況",
@@ -264,6 +269,7 @@
         "true": "掲載中"
       }
     },
+    "priceHelperText": "{hasSuggestedPrice, select, true {空欄の場合はブランドに従います（現在の希望小売価格 {price}）} other {空欄の場合はブランドに従います（希望小売価格は未設定です）}}",
     "priceSetByBrand": "この店舗は価格とセール価格をブランドの設定に従います"
   },
   "modifierGroups": {
