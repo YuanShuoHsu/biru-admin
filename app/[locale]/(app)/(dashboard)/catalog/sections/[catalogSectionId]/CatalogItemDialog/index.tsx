@@ -165,6 +165,7 @@ const CatalogItemDialog = ({
   } = useForm<CatalogItemForm>({
     defaultValues: {
       addOns: item?.addOns ?? [],
+      catalogSectionId,
       description: item?.description ?? {},
       discontinued: item?.discontinued ?? false,
       excludedModifierIds: item?.excludedModifierIds ?? [],
@@ -188,6 +189,7 @@ const CatalogItemDialog = ({
     resolver: zodResolver(catalogItemFormSchema),
   });
 
+  const selectedSectionId = useWatch({ control, name: "catalogSectionId" });
   const nameValue = useWatch({ control, name: "name" });
   const descriptionValue = useWatch({ control, name: "description" });
   const servingTemperatures = useWatch({
@@ -233,10 +235,15 @@ const CatalogItemDialog = ({
   });
   const addOns = useWatch({ control, name: "addOns" });
 
+  const sections = addOnOptions.flatMap(({ item, section }) =>
+    item ? [] : [section],
+  );
+  const selectedSection = sections.find(({ id }) => id === selectedSectionId);
   const selectedAddOnKeys = new Set(addOns.map(getAddOnKey));
 
   const onSubmitHandler = async ({
     addOns,
+    catalogSectionId: nextSectionId,
     description,
     discontinued,
     excludedModifierIds,
@@ -293,6 +300,9 @@ const CatalogItemDialog = ({
           params: { path: { catalogItemId: item.id } },
           body: {
             ...body,
+            ...(nextSectionId !== catalogSectionId && {
+              catalogSectionId: nextSectionId,
+            }),
             ...(imageSrc !== (item.imageUrl || null) && {
               image:
                 imageSrc && (await uploadImage(IMAGE_UPLOAD_PATH, imageSrc)),
@@ -343,6 +353,41 @@ const CatalogItemDialog = ({
         shape="square"
         uploadKey={uploadKey}
       />
+      {item && (
+        <TextField
+          error={!!errors.catalogSectionId}
+          fullWidth
+          helperText={
+            errors.catalogSectionId?.message ||
+            tCatalog("items.catalogSectionId.helperText")
+          }
+          label={tCatalog("items.catalogSectionId.label")}
+          onChange={(event) => setValue("catalogSectionId", event.target.value)}
+          required
+          select
+          slotProps={{
+            inputLabel: { shrink: true },
+            select: {
+              displayEmpty: true,
+              renderValue: () =>
+                selectedSection ? (
+                  localize(selectedSection.name, locale)
+                ) : addOnOptionsLoading ? (
+                  <Skeleton />
+                ) : (
+                  selectedSectionId
+                ),
+            },
+          }}
+          value={selectedSection ? selectedSectionId : ""}
+        >
+          {sections.map(({ id, name }) => (
+            <MenuItem key={id} value={id}>
+              {localize(name, locale)}
+            </MenuItem>
+          ))}
+        </TextField>
+      )}
       <LocalizedTextFields
         fields={(lang) => [
           {

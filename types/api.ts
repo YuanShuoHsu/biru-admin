@@ -11233,6 +11233,8 @@ export interface components {
       modifierGroupIds?: string[];
       /** @description 這個品項的加購目標，依陣列順序排列；整組取代 */
       addOns?: components["schemas"]["CatalogItemAddOnDto"][];
+      /** @description 移到另一個目錄分類，排在該分類最前面；品牌品項只能放在品牌分類，獨家品項可放在品牌分類或同門市的獨家分類 */
+      catalogSectionId?: string;
     };
     CreateCatalogModifierGroupDto: {
       /**

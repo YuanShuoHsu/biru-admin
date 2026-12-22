@@ -34,6 +34,10 @@
       "placeholder": "加入加購品項或分類",
       "wholeSection": "整個分類"
     },
+    "catalogSectionId": {
+      "helperText": "換分類後，這個品項會排在新分類的最前面",
+      "label": "分類"
+    },
     "discontinued": {
       "helperText": "開啟後所有門市一起下架",
       "label": "停止供應",
