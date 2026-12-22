@@ -49,8 +49,8 @@
     "action": "수정",
     "label": "대기 수정",
     "regroup": {
-      "called": "이 인원은 {prefix} 그룹입니다. 저장하면 {ticketNumber}의 호출이 취소되고 새 번호로 {prefix} 그룹의 맨 뒤로 이동합니다. 인원을 되돌려도 원래 번호로 돌아가지 않습니다.",
-      "waiting": "이 인원은 {prefix} 그룹입니다. 저장하면 {ticketNumber}이(가) 새 번호로 바뀌고 {prefix} 그룹의 맨 뒤로 이동합니다. 인원을 되돌려도 원래 번호로 돌아가지 않습니다."
+      "called": "이 인원은 {prefix} 그룹입니다. 저장하면 {ticketNumber}의 호출이 취소되고 새 번호로 {prefix} 그룹의 맨 뒤로 이동합니다. 저장한 뒤 인원을 되돌려도 원래 순서로 돌아가지 않습니다.",
+      "waiting": "이 인원은 {prefix} 그룹입니다. 저장하면 {ticketNumber}이(가) 새 번호로 바뀌고 {prefix} 그룹의 맨 뒤로 이동합니다. 저장한 뒤 인원을 되돌려도 원래 순서로 돌아가지 않습니다."
     },
     "renumbered": "인원 그룹이 바뀌어 {from}이(가) {to}(으)로 변경되고 맨 뒤로 이동했습니다",
     "success": "{ticketNumber}을(를) 수정했습니다",

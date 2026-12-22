@@ -49,8 +49,8 @@
     "action": "編輯",
     "label": "編輯候位",
     "regroup": {
-      "called": "這個人數屬於 {prefix} 組。儲存後會取消 {ticketNumber} 的叫號，改發新號碼並排到 {prefix} 組最後；改回原本人數也不會恢復原號碼。",
-      "waiting": "這個人數屬於 {prefix} 組。儲存後 {ticketNumber} 會改發新號碼並排到 {prefix} 組最後；改回原本人數也不會恢復原號碼。"
+      "called": "這個人數屬於 {prefix} 組。儲存後會取消 {ticketNumber} 的叫號，改發新號碼並排到 {prefix} 組最後；儲存後再改回原本人數，也不會回到原本的順位。",
+      "waiting": "這個人數屬於 {prefix} 組。儲存後 {ticketNumber} 會改發新號碼並排到 {prefix} 組最後；儲存後再改回原本人數，也不會回到原本的順位。"
     },
     "renumbered": "人數已換組，{from} 改為 {to} 並排到該組最後",
     "success": "已更新 {ticketNumber}",

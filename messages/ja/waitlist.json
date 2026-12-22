@@ -49,8 +49,8 @@
     "action": "編集",
     "label": "順番待ちを編集",
     "regroup": {
-      "called": "この人数は {prefix} 区分です。保存すると {ticketNumber} の呼び出しは取り消され、新しい番号で {prefix} 区分の最後尾に並びます。人数を元に戻しても番号は戻りません。",
-      "waiting": "この人数は {prefix} 区分です。保存すると {ticketNumber} は新しい番号に変わり、{prefix} 区分の最後尾に並びます。人数を元に戻しても番号は戻りません。"
+      "called": "この人数は {prefix} 区分です。保存すると {ticketNumber} の呼び出しは取り消され、新しい番号で {prefix} 区分の最後尾に並びます。保存後に人数を元に戻しても、元の順番には戻りません。",
+      "waiting": "この人数は {prefix} 区分です。保存すると {ticketNumber} は新しい番号に変わり、{prefix} 区分の最後尾に並びます。保存後に人数を元に戻しても、元の順番には戻りません。"
     },
     "renumbered": "人数のグループが変わったため、{from} を {to} に変更し最後尾に移動しました",
     "success": "{ticketNumber} を更新しました",
