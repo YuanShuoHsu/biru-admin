@@ -456,7 +456,7 @@
       "createdAt": "建立时间",
       "expiresAt": "到期日",
       "note": "调整原因",
-      "orderNumber": "订单编号",
+      "confirmationNumber": "订单编号",
       "points": "猫罐头",
       "remainingPoints": "剩余猫罐头",
       "type": "类型",

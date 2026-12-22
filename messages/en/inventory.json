@@ -729,7 +729,7 @@
       "label": "Notes",
       "placeholder": "Please enter your Notes"
     },
-    "orderNumber": {
+    "confirmationNumber": {
       "label": "Order number"
     },
     "quantity": {

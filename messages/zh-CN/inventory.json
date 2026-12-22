@@ -729,7 +729,7 @@
       "label": "备注",
       "placeholder": "请输入您的备注"
     },
-    "orderNumber": {
+    "confirmationNumber": {
       "label": "订单编号"
     },
     "quantity": {

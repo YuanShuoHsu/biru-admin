@@ -729,7 +729,7 @@
       "label": "備註",
       "placeholder": "請輸入您的備註"
     },
-    "orderNumber": {
+    "confirmationNumber": {
       "label": "訂單編號"
     },
     "quantity": {

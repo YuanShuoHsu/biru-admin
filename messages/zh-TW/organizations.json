@@ -456,7 +456,7 @@
       "createdAt": "建立時間",
       "expiresAt": "到期日",
       "note": "調整原因",
-      "orderNumber": "訂單編號",
+      "confirmationNumber": "訂單編號",
       "points": "貓罐頭",
       "remainingPoints": "剩餘貓罐頭",
       "type": "類型",

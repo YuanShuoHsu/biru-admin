@@ -456,7 +456,7 @@
       "createdAt": "생성 시간",
       "expiresAt": "만료일",
       "note": "조정 사유",
-      "orderNumber": "주문 번호",
+      "confirmationNumber": "주문 번호",
       "points": "고양이 캔",
       "remainingPoints": "남은 고양이 캔",
       "type": "유형",

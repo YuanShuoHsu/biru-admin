@@ -729,7 +729,7 @@
       "label": "비고",
       "placeholder": "비고를 입력해 주세요"
     },
-    "orderNumber": {
+    "confirmationNumber": {
       "label": "주문 번호"
     },
     "quantity": {

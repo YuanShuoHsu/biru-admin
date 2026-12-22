@@ -48,7 +48,7 @@
     "carrierType": "载具类型",
     "channel": "退款方式",
     "closedAt": "停业时间",
-    "confirmationNumber": "取餐编号",
+    "confirmationNumber": "订单编号",
     "confirmedAt": "顾客确认时间",
     "coupon": "优惠券",
     "currency": "币别",

@@ -48,7 +48,7 @@
     "carrierType": "Carrier type",
     "channel": "Refund method",
     "closedAt": "Closed at",
-    "confirmationNumber": "Pickup number",
+    "confirmationNumber": "Order number",
     "confirmedAt": "Confirmed by guest at",
     "coupon": "Coupon",
     "currency": "Currency",

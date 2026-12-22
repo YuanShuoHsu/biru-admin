@@ -235,9 +235,9 @@ const IngredientTransactions = ({
       },
       ...(canViewPurchasing ? costColumns : []),
       {
-        field: "orderNumber",
+        field: "confirmationNumber",
         filterable: false,
-        headerName: tInventory("transactions.orderNumber.label"),
+        headerName: tInventory("transactions.confirmationNumber.label"),
         renderCell: renderEmptyableCell,
         sortable: false,
       },

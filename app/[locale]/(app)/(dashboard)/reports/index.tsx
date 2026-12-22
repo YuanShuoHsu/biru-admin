@@ -74,6 +74,7 @@ import {
 import { styled } from "@mui/material/styles";
 import {
   type GridColDef,
+  type GridRenderCellParams,
   useGridApiRef,
   type ValueOptions,
 } from "@mui/x-data-grid";
@@ -725,22 +726,31 @@ const ReportTable = ({
         })),
       },
       {
-        field: "orderNumber",
-        headerName: tReports("invoices.anomaly.orderNumber"),
-        renderCell: ({ row }: { row: InvoiceAnomaly }) => (
+        field: "confirmationNumber",
+        headerName: tReports("invoices.anomaly.confirmationNumber"),
+        renderCell: ({
+          row: { confirmationNumber, orderNumber },
+          value,
+        }: GridRenderCellParams<InvoiceAnomaly, string>) => (
           <Link
             href={getHref("/orders/list", {
               ...DEFAULT_PAGINATION_QUERY,
-              filterField: "orderNumber",
+              filterField: confirmationNumber
+                ? "confirmationNumber"
+                : "orderNumber",
               filterOperator: "equals",
-              filterValue: row.orderNumber,
+              filterValue: confirmationNumber ?? orderNumber,
               organization: organization.slug,
             })}
             underline="hover"
           >
-            {row.orderNumber}
+            {value}
           </Link>
         ),
+        valueGetter: (
+          value: InvoiceAnomaly["confirmationNumber"],
+          { orderNumber }: InvoiceAnomaly,
+        ) => value ?? orderNumber,
       },
       {
         field: "total",
