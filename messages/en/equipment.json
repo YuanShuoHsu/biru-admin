@@ -28,7 +28,8 @@
         "title": "Complete Maintenance"
       },
       "delete": {
-        "confirm": "Are you sure you want to delete the <bold>{name}</bold> record from {date}? The next maintenance will be worked out from the remaining records. This can't be undone.",
+        "confirm": "Delete the record from <bold>{date}</bold>? The next maintenance will be worked out from the remaining records. This can't be undone.",
+        "label": "Delete",
         "success": "Maintenance record deleted",
         "title": "Delete Maintenance Record"
       }
