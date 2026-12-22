@@ -63,7 +63,10 @@
       "label": "チェック項目",
       "maxValue": "上限",
       "minValue": "下限",
+      "moveDown": "下へ移動",
+      "moveUp": "上へ移動",
       "remove": "項目を削除",
+      "startedHint": "本日すでに記入を始めたチェックリストは元の内容のままです。変更は次の営業日から適用されます",
       "type": {
         "check": "チェック",
         "label": "種類",
