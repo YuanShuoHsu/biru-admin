@@ -13,9 +13,9 @@ dayjs.extend(utc);
 dayjs.extend(timezonePlugin);
 
 export const getChangePercent = (prev: number, recent: number): number => {
-  if (prev === 0) return recent > 0 ? 100 : 0;
+  if (prev === 0) return Math.sign(recent) * 100;
 
-  return Math.round(((recent - prev) / prev) * 100);
+  return Math.round(((recent - prev) / Math.abs(prev)) * 100);
 };
 
 export const sumOf = (values: number[]) =>
