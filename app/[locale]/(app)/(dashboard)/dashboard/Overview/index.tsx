@@ -229,7 +229,7 @@ const Overview = ({
                     data: blankUpcoming(revenue.data, elapsedBuckets),
                     id: "revenue",
                     label: tDashboard("stats.revenue"),
-                    showMark: false,
+                    showMark: elapsedBuckets === 1,
                     valueFormatter: (value) =>
                       value === null ? null : formatMoney(value, currency),
                   },

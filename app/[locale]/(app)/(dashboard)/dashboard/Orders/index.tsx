@@ -271,7 +271,9 @@ const Orders = ({
                   data: refundedOrders.data,
                   id: "refunded-orders",
                   label: tDashboard("charts.refundedOrders"),
-                  showMark: false,
+                  showMark: elapsedBuckets === 1,
+                  valueFormatter: (value) =>
+                    value === null ? null : format.number(value),
                 },
               ]}
               gradientId="refunded-orders"

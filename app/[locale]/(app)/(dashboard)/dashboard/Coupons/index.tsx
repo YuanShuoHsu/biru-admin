@@ -103,7 +103,7 @@ const Coupons = ({
                     data: blankUpcoming(discountTrend.data, elapsedBuckets),
                     id: "discount",
                     label: tDashboard("stats.discount"),
-                    showMark: false,
+                    showMark: elapsedBuckets === 1,
                     valueFormatter: (value) =>
                       value === null ? null : formatMoney(value, currency),
                   },
