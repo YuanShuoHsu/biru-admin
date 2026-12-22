@@ -148,13 +148,17 @@ const MenusListingsPage = async ({
   if (redirectParams)
     redirect({ href: `/menus/listings?${redirectParams.toString()}`, locale });
 
-  const [tMenus, tOrder] = await Promise.all([
+  const [tCatalog, tMenus, tOrder] = await Promise.all([
+    getTranslations({ locale, namespace: "catalog" }),
     getTranslations({ locale, namespace: "menus" }),
     getTranslations({ locale, namespace: "order" }),
   ]);
 
   const quickFilterEnums = quickFilterValue
-    ? getQuickFilterEnums(quickFilterValue, getMenuEnumOptions(tMenus, tOrder))
+    ? getQuickFilterEnums(
+        quickFilterValue,
+        getMenuEnumOptions(tCatalog, tMenus, tOrder),
+      )
     : [];
 
   const items = settle(

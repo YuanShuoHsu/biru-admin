@@ -180,6 +180,7 @@ export const getDeletedRecordEnumOptions = (
 });
 
 export const getMenuEnumOptions = (
+  tCatalog: ReturnType<typeof useTranslations<"catalog">>,
   tMenus: ReturnType<typeof useTranslations<"menus">>,
   tOrder: ReturnType<typeof useTranslations<"order">>,
 ) => ({
@@ -189,6 +190,17 @@ export const getMenuEnumOptions = (
   })),
   availableModes: orderModeValues.map((value) => ({
     label: tOrder(`mode.${value}.label`),
+    value,
+  })),
+  discontinued: [
+    { label: tCatalog("items.discontinued.options.true"), value: "true" },
+  ],
+  exclusive: [
+    { label: tCatalog("sections.scope.exclusive"), value: "true" },
+    { label: tCatalog("sections.scope.brand"), value: "false" },
+  ],
+  listed: (["true", "false"] as const).map((value) => ({
+    label: tMenus(`listings.listed.options.${value}`),
     value,
   })),
   servingTemperatures: servingTemperatureValues.map((value) => ({
