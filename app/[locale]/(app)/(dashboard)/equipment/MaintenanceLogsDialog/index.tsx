@@ -325,16 +325,18 @@ const MaintenanceLogsDialog = ({
                 secondaryAction={
                   canDelete && (
                     <Tooltip title={tEquipment("log.actions.delete.title")}>
-                      <IconButton
-                        aria-label={tEquipment("log.actions.delete.title")}
-                        color="error"
-                        disabled={confirmLoading}
-                        edge="end"
-                        onClick={() => setDeletingLogId(log.id)}
-                        size="small"
-                      >
-                        <Delete fontSize="small" />
-                      </IconButton>
+                      <span>
+                        <IconButton
+                          aria-label={tEquipment("log.actions.delete.title")}
+                          color="error"
+                          disabled={confirmLoading}
+                          edge="end"
+                          onClick={() => setDeletingLogId(log.id)}
+                          size="small"
+                        >
+                          <Delete fontSize="small" />
+                        </IconButton>
+                      </span>
                     </Tooltip>
                   )
                 }
