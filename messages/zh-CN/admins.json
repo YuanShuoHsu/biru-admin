@@ -161,6 +161,9 @@
   "image": "头像",
   "label": "用户",
   "name": "姓名",
+  "phoneNumber": {
+    "label": "电话"
+  },
   "role": {
     "admin": "平台管理员",
     "label": "角色",

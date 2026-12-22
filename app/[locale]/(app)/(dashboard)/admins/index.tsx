@@ -752,6 +752,12 @@ const Admins = ({
         headerName: tAdmins("email.label"),
       },
       {
+        field: "phoneNumber",
+        filterOperators: textFilterOperators,
+        headerName: tAdmins("phoneNumber.label"),
+        renderCell: renderEmptyableCell,
+      },
+      {
         field: "role",
         filterOperators: enumFilterOperators,
         headerName: tAdmins("role.label"),
