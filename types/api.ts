@@ -15801,7 +15801,7 @@ export interface components {
       value: number | null;
     };
     UpdateOfferAvailabilityDto: {
-      availability: components["schemas"]["ItemAvailability"];
+      availability?: components["schemas"]["ItemAvailability"];
       /** @description 僅含數量；單位 unitText 屬菜單定義，需 menu:update 才能改 */
       inventoryLevel?: components["schemas"]["OfferInventoryLevelValueDto"];
       /** @description 每日限量；每個營業日開始時（門市前一天打烊到當天開店的中點，沒有打烊空檔時為台灣時間 04:00）把剩餘數量恢復為此數。null 代表非每日限量；需 menu:update 才能改 */
@@ -15924,7 +15924,7 @@ export interface components {
       total: number;
     };
     UpdateModifierAvailabilityDto: {
-      availability: components["schemas"]["ItemAvailability"];
+      availability?: components["schemas"]["ItemAvailability"];
       /** @description 僅含數量；單位 unitText 屬菜單定義，需 menu:update 才能改 */
       inventoryLevel?: components["schemas"]["OfferInventoryLevelValueDto"];
       /** @description 每日限量；每個營業日開始時（門市前一天打烊到當天開店的中點，沒有打烊空檔時為台灣時間 04:00）把剩餘數量恢復為此數。null 代表非每日限量；需 menu:update 才能改 */
