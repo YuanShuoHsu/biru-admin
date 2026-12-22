@@ -83,6 +83,8 @@ const HIGH_QUALITY_COMPRESSION_OPTIONS: Options = {
   useWebWorker: true,
 };
 
+const COMPRESSION_TIMEOUT_MS = 30_000;
+
 interface UploadAvatarsProps {
   aspectRatio?: string;
   disabled?: boolean;
@@ -122,10 +124,12 @@ const UploadAvatars = ({
     setProcessing(true);
 
     try {
-      const compressed = await imageCompression(
-        file,
-        highQuality ? HIGH_QUALITY_COMPRESSION_OPTIONS : COMPRESSION_OPTIONS,
-      );
+      const compressed = await imageCompression(file, {
+        ...(highQuality
+          ? HIGH_QUALITY_COMPRESSION_OPTIONS
+          : COMPRESSION_OPTIONS),
+        signal: AbortSignal.timeout(COMPRESSION_TIMEOUT_MS),
+      });
 
       const src = await imageCompression.getDataUrlFromFile(compressed);
 
