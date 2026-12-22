@@ -28,12 +28,20 @@ const BreakEven = ({
   const tDashboard = useTranslations("dashboard");
   const tReports = useTranslations("reports");
 
+  const { costRateSource, fixedCostTotal, revenue } = breakEven;
+
   const {
     breakEvenRevenue,
     dailyBreakEvenRevenue,
     remainingDailyBreakEvenRevenue,
-    revenue,
-  } = breakEven;
+  } =
+    fixedCostTotal === 0
+      ? {
+          breakEvenRevenue: null,
+          dailyBreakEvenRevenue: null,
+          remainingDailyBreakEvenRevenue: null,
+        }
+      : breakEven;
 
   const href = getHref("/reports", {
     month: breakEven.month,
@@ -60,14 +68,19 @@ const BreakEven = ({
               </Typography>
             }
           >
+            {(fixedCostTotal === 0 || costRateSource === null) && (
+              <Typography variant="body2">
+                {tReports(
+                  fixedCostTotal === 0
+                    ? "breakEven.noFixedCosts"
+                    : "breakEven.noCostRate",
+                )}
+              </Typography>
+            )}
             {breakEvenRevenue !== null && (
               <>
                 <LinearProgress
-                  value={
-                    breakEvenRevenue > 0
-                      ? Math.min((revenue / breakEvenRevenue) * 100, 100)
-                      : 100
-                  }
+                  value={Math.min((revenue / breakEvenRevenue) * 100, 100)}
                   variant="determinate"
                 />
                 <Typography variant="body2">
