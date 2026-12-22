@@ -1974,6 +1974,23 @@ export interface paths {
     patch: operations["AdminCatalogController_reorderItems"];
     trace?: never;
   };
+  "/api/catalog/items": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 取得所有分類的目錄品項 */
+    get: operations["AdminCatalogController_findEveryItem"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/catalog/items/{catalogItemId}": {
     parameters: {
       query?: never;
@@ -2131,6 +2148,23 @@ export interface paths {
     head?: never;
     /** 重新排序目錄選項群組內的選項 */
     patch: operations["AdminCatalogController_reorderModifiers"];
+    trace?: never;
+  };
+  "/api/catalog/modifiers": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 取得所有群組的目錄選項 */
+    get: operations["AdminCatalogController_findEveryModifier"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
     trace?: never;
   };
   "/api/catalog/modifiers/{catalogModifierId}": {
@@ -24538,6 +24572,32 @@ export interface operations {
       };
     };
   };
+  AdminCatalogController_findEveryItem: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CatalogItemListResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   AdminCatalogController_findItem: {
     parameters: {
       query?: never;
@@ -24962,6 +25022,32 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminCatalogController_findEveryModifier: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CatalogModifierListResponseDto"];
+        };
       };
       /** @description Internal server error */
       500: {

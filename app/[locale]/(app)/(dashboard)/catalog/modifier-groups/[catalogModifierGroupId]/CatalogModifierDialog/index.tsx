@@ -78,7 +78,7 @@ const CatalogModifierDialog = ({
     : "create-catalog-modifier-image";
   const imageSrc = useUploadAvatarSrc(uploadKey, modifier?.imageUrl);
 
-  const { groups, options, optionsLoading } = useCatalogModifierOptions();
+  const { groups, isLoading, options } = useCatalogModifierOptions();
 
   const ownerOrganizationId =
     groups.find(({ id }) => id === catalogModifierGroupId)
@@ -230,7 +230,7 @@ const CatalogModifierDialog = ({
       error={errors[name]?.message}
       helperText={tCatalog(`modifiers.${name}.helperText`)}
       label={`${tCatalog(`modifiers.${name}.label`)} ${tCommon("optional")}`}
-      loading={optionsLoading}
+      loading={isLoading}
       onChange={(modifierIds) => setValue(name, modifierIds)}
       options={fieldOptions}
       placeholder={tCatalog(`modifiers.${name}.placeholder`)}

@@ -6,7 +6,6 @@ import { enqueueSnackbar } from "notistack";
 import { type BaseSyntheticEvent } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { NumericFormat } from "react-number-format";
-import useSWR from "swr";
 
 import { type CatalogItemForm, useCatalogItemFormSchema } from "./definitions";
 import OrderedPickerField from "./OrderedPickerField";
@@ -22,6 +21,7 @@ import { SERVING_TEMPERATURE_OF_LEVEL } from "@/constants/menus";
 import { arrayMove } from "@dnd-kit/helpers";
 import { zodResolver } from "@hookform/resolvers/zod";
 
+import { useCatalogItemOptions } from "@/hooks/useCatalogItemOptions";
 import { useCatalogModifierOptions } from "@/hooks/useCatalogModifierOptions";
 import { useUploadAvatarSrc } from "@/hooks/useUploadAvatarSrc";
 
@@ -50,12 +50,7 @@ import {
   sweetnessLevelValues,
   sweetnessValues,
 } from "@/types/api";
-import type {
-  CatalogItem,
-  CatalogItemListResponse,
-  CatalogSection,
-  CatalogSectionListResponse,
-} from "@/types/catalog";
+import type { CatalogItem, CatalogSection } from "@/types/catalog";
 import type {
   ServingTemperature,
   ServingTemperatureLevel,
@@ -64,13 +59,11 @@ import type {
 } from "@/types/menus";
 
 import { getErrorMessage } from "@/utils/errors";
-import { fetcher } from "@/utils/fetcher";
 import { uploadImage } from "@/utils/images";
 import { localize } from "@/utils/locale";
 
 const IMAGE_UPLOAD_PATH = "/api/images/catalogItem";
 const MAX_PRICE = 99999999.99;
-const SECTIONS_URL = "/api/catalog/sections";
 
 type AddOn = CatalogItemForm["addOns"][number];
 
@@ -92,26 +85,6 @@ const toAddOn = ({ item, section }: AddOnOption): AddOn =>
   item
     ? { catalogItemId: item.id, catalogSectionId: null }
     : { catalogItemId: null, catalogSectionId: section.id };
-
-const getAddOnOptions = async ([, ownerOrganizationId]: [
-  string,
-  string | null,
-]): Promise<AddOnOption[]> => {
-  const { data } = await fetcher<CatalogSectionListResponse>(SECTIONS_URL);
-  const sections = data.filter(isUsableBy(ownerOrganizationId));
-  const itemLists = await Promise.all(
-    sections.map(({ id }) =>
-      fetcher<CatalogItemListResponse>(`${SECTIONS_URL}/${id}/items`),
-    ),
-  );
-
-  return sections.flatMap((section, index) => [
-    { item: null, section },
-    ...itemLists[index].data
-      .filter(isUsableBy(ownerOrganizationId))
-      .map((item) => ({ item, section })),
-  ]);
-};
 
 const StyledGrid = styled(Grid)({
   width: "100%",
@@ -146,14 +119,23 @@ const CatalogItemDialog = ({
 
   const {
     groups: modifierGroups,
-    groupsLoading: modifierGroupsLoading,
+    isLoading: modifierOptionsLoading,
     options: modifierOptions,
-    optionsLoading: modifierOptionsLoading,
   } = useCatalogModifierOptions();
-  const { data: addOnOptions = [], isLoading: addOnOptionsLoading } = useSWR(
-    ["catalog-item-add-on-options", ownerOrganizationId],
-    getAddOnOptions,
-  );
+  const {
+    isLoading: addOnOptionsLoading,
+    items: catalogItems,
+    sections: catalogSections,
+  } = useCatalogItemOptions();
+
+  const sections = catalogSections.filter(isUsableBy(ownerOrganizationId));
+  const usableItems = catalogItems.filter(isUsableBy(ownerOrganizationId));
+  const addOnOptions = sections.flatMap((section): AddOnOption[] => [
+    { item: null, section },
+    ...usableItems
+      .filter(({ catalogSectionId }) => catalogSectionId === section.id)
+      .map((option) => ({ item: option, section })),
+  ]);
 
   const catalogItemFormSchema = useCatalogItemFormSchema();
   const {
@@ -235,9 +217,6 @@ const CatalogItemDialog = ({
   });
   const addOns = useWatch({ control, name: "addOns" });
 
-  const sections = addOnOptions.flatMap(({ item, section }) =>
-    item ? [] : [section],
-  );
   const selectedSection = sections.find(({ id }) => id === selectedSectionId);
   const selectedAddOnKeys = new Set(addOns.map(getAddOnKey));
 
@@ -788,7 +767,7 @@ const CatalogItemDialog = ({
             key: id,
             primary: group ? (
               localize(group.displayName, locale)
-            ) : modifierGroupsLoading ? (
+            ) : modifierOptionsLoading ? (
               <Skeleton />
             ) : (
               id
@@ -800,7 +779,7 @@ const CatalogItemDialog = ({
         getOptionLabel={({ displayName }) => localize(displayName, locale)}
         helperText={tCatalog("items.modifierGroupIds.helperText")}
         label={`${tCatalog("items.modifierGroupIds.label")} ${tCommon("optional")}`}
-        loading={modifierGroupsLoading}
+        loading={modifierOptionsLoading}
         onAdd={({ id }) =>
           setValue("modifierGroupIds", [...modifierGroupIds, id])
         }
