@@ -1565,9 +1565,8 @@ const Reports = ({
               key={targetProfit}
               label={tReports("breakEven.targetProfit")}
               onBlur={({ target }) => {
-                const value = target.value
-                  .replaceAll(",", "")
-                  .replace(/\.$/, "");
+                const digits = target.value.replaceAll(",", "");
+                const value = /\d/.test(digits) ? String(Number(digits)) : "";
 
                 if (value !== targetProfit) updateView({ targetProfit: value });
               }}
