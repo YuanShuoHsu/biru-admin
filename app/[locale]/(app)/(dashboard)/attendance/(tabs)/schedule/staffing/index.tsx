@@ -103,21 +103,18 @@ const StaffingGrid = ({ hours = [], loading = false }: StaffingGridProps) => {
             const team = teams.find((team) => team.teamId === teamId);
             if (!team) return;
 
-            const { scheduledStaff, staff } = team;
+            const values = {
+              required: team.staff,
+              scheduled: team.scheduledStaff,
+            };
+            const shortage = getShortage(values.required, values.scheduled);
 
-            return (
-              <Typography
-                {...(getShortage(staff, scheduledStaff) > 0 && {
-                  color: "error",
-                })}
-                component="span"
-                variant="inherit"
-              >
-                {tAttendance("staffing.teamStaff", {
-                  required: staff,
-                  scheduled: scheduledStaff,
-                })}
+            return shortage > 0 ? (
+              <Typography color="error" component="span" variant="inherit">
+                {tAttendance("staffing.teamShortage", { ...values, shortage })}
               </Typography>
+            ) : (
+              tAttendance("staffing.teamStaff", values)
             );
           },
           type: "number",
