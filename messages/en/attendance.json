@@ -439,7 +439,8 @@
       "locationUnavailable": "Unable to determine your location. Turn on location services and try again, or submit a correction request.",
       "locationTimeout": "Locating timed out. Move to a spot with better signal and try again.",
       "retry": "Retry"
-    }
+    },
+    "terminated": "You no longer work here, but you can still see your past shifts. If you missed a punch, request a correction here so your last payslip can be settled once a manager approves it."
   },
   "month": "Payroll month",
   "monthlyProration": {

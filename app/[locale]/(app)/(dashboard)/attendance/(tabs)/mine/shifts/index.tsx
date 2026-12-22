@@ -100,6 +100,7 @@ interface MineProps {
   rows?: AttendanceShift[];
   sortBy?: AttendanceShiftSortField;
   sortDirection?: SortDirection;
+  terminated?: boolean;
 }
 
 const Mine = ({
@@ -119,6 +120,7 @@ const Mine = ({
   rows: initialRows = [],
   sortBy,
   sortDirection,
+  terminated = false,
 }: MineProps) => {
   const organizationSlug = organization?.slug ?? "";
 
@@ -168,7 +170,9 @@ const Mine = ({
     isValidating,
     mutate,
   } = useSWR(
-    enabled ? [resource, paginationModel, filterModel, sortModel] : null,
+    enabled || terminated
+      ? [resource, paginationModel, filterModel, sortModel]
+      : null,
     () =>
       fetcher<AttendanceShiftPage>(
         `${resource}?${getDataGridSearchParams(paginationModel, filterModel, sortModel, enumOptions)}`,
@@ -320,12 +324,14 @@ const Mine = ({
                 </IconButton>
               </span>
             </Tooltip>
-            <Tooltip title={tAttendance("kind.options.overtime")}>
-              <IconButton onClick={() => handleOvertime(row)} size="small">
-                <MoreTime fontSize="small" />
-              </IconButton>
-            </Tooltip>
-            {hasScheduledShift && (
+            {!terminated && (
+              <Tooltip title={tAttendance("kind.options.overtime")}>
+                <IconButton onClick={() => handleOvertime(row)} size="small">
+                  <MoreTime fontSize="small" />
+                </IconButton>
+              </Tooltip>
+            )}
+            {!terminated && hasScheduledShift && (
               <Tooltip title={tAttendance("requests.actions.create")}>
                 <StyledIconButton
                   onClick={() => handleLeave(row)}
@@ -433,6 +439,7 @@ const Mine = ({
       hasScheduledShift,
       stringFilterOperators,
       tAttendance,
+      terminated,
     ],
   );
 
@@ -447,7 +454,9 @@ const Mine = ({
         />
       ) : (
         <Alert severity="info">
-          {tAttendance("errors.employeeNotEnabled")}
+          {tAttendance(
+            terminated ? "mine.terminated" : "errors.employeeNotEnabled",
+          )}
         </Alert>
       )}
       {(loading || enabled) && (
