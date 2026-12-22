@@ -43,8 +43,8 @@
     "label": "候位看板"
   },
   "count": "{count} 組",
-  "disabled": "本店尚未開啟現場候位，請至組織設定的「現場候位」分頁開啟。",
-  "disabledWithTickets": "現場候位已關閉，不再接受取號；以下號碼牌仍可照常處理。如需恢復取號，請至組織設定的「現場候位」分頁開啟。",
+  "disabled": "本店尚未設定內用桌數，設定後才會開放現場候位。請至組織設定的「現場點餐」分頁設定。",
+  "disabledWithTickets": "現場候位已關閉，不再接受取號；以下號碼牌仍可照常處理。如需恢復取號，請至組織設定的「現場點餐」分頁設定內用桌數。",
   "edit": {
     "action": "編輯",
     "label": "編輯候位",
@@ -52,7 +52,7 @@
     "success": "已更新 {ticketNumber}",
     "unavailable": "{ticketNumber} 已無法編輯"
   },
-  "empty": "目前沒有候位",
+  "empty": "目前沒有號碼牌",
   "group": "{prefix} 組",
   "label": "現場候位",
   "list": {
