@@ -24,7 +24,7 @@
   "log": {
     "actions": {
       "create": {
-        "success": "メンテナンスの完了を記録しました",
+        "success": "「{name}」のメンテナンス完了を記録しました",
         "title": "メンテナンス完了"
       },
       "delete": {
