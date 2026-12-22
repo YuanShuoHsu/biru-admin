@@ -501,11 +501,11 @@ const Calendar = ({
                 closeSnackbar(key);
 
                 const ids = created.flatMap(({ id }) => id ?? []);
-                const skipped: AttendanceBatchResult["skipped"] = [];
+                const notCancelled: AttendanceBatchResult["skipped"] = [];
 
                 try {
                   for (let i = 0; i < ids.length; i += CANCEL_BATCH_SIZE)
-                    skipped.push(
+                    notCancelled.push(
                       ...(
                         await fetcher<AttendanceBatchResult>(
                           attendancePath(
@@ -531,8 +531,9 @@ const Calendar = ({
 
                 mutate();
 
-                if (skipped.length)
+                if (notCancelled.length)
                   setDialog({
+                    confirmLoading: false,
                     content: (
                       <BatchSkippedList
                         labels={Object.fromEntries(
@@ -555,13 +556,14 @@ const Calendar = ({
                             ],
                           ),
                         )}
-                        skipped={skipped}
+                        skipped={notCancelled}
                       />
                     ),
+                    formId: undefined,
                     open: true,
                     showConfirm: false,
                     title: tAttendance("batch.skipped", {
-                      count: skipped.length,
+                      count: notCancelled.length,
                     }),
                   });
               }}
