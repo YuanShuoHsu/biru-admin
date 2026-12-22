@@ -122,6 +122,7 @@ import type {
   StoreLayoutView,
 } from "@/types/storeLayout";
 
+import { coalesce } from "@/utils/coalesce";
 import { getErrorMessage } from "@/utils/errors";
 
 const POLL_INTERVAL_MS = 15_000;
@@ -598,6 +599,7 @@ const StoreLayout = ({
     if (!hasBoard || !isConnected) return;
 
     const handleUpdate = () => mutate();
+    const coalescedUpdate = coalesce(handleUpdate);
 
     emitMenuWithAck("joinOrdersBoard", { organizationId })
       .then(handleUpdate)
@@ -605,10 +607,11 @@ const StoreLayout = ({
         enqueueSnackbar(getErrorMessage(error), { variant: "error" }),
       );
 
-    menuSocket.on("orderUpdated", handleUpdate);
+    menuSocket.on("orderUpdated", coalescedUpdate.run);
 
     return () => {
-      menuSocket.off("orderUpdated", handleUpdate);
+      menuSocket.off("orderUpdated", coalescedUpdate.run);
+      coalescedUpdate.cancel();
       menuSocket.emit("leaveOrdersBoard", { organizationId });
     };
   }, [hasBoard, isConnected, mutate, organizationId]);
