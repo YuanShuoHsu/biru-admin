@@ -107,7 +107,41 @@
       "invoiceSettlementFailed": "退款完成但發票未作廢也未折讓",
       "invoiceStuck": "發票卡在開立中，需至綠界後台確認",
       "paymentProblem": "綠界回報付款異常",
-      "refundUnconfirmed": "退刷結果未確認，可退數量被佔住"
+      "refundUnconfirmed": "退刷結果未確認，可退數量被佔住",
+      "unmatchedPayment": "收到付款但無法計入訂單，需要退回"
+    },
+    "unmatchedPayment": {
+      "amount": "退款金額",
+      "confirm": {
+        "label": "已退款",
+        "title": "確認已經退款？",
+        "content": "請確認已在付款平台全額退回 {amount}（綠界交易編號 {tradeNo}）。按下後會記錄您的帳號與時間，顧客會收到退回完成通知，且無法復原。",
+        "success": "訂單 {orderNumber} 的付款已標記為已退款"
+      },
+      "guide": {
+        "failed": "自動退刷被綠界拒絕。店長請到綠界廠商後台，依交易編號全額退刷，再按「已退款」。",
+        "manual": "店長請到{platform}，依交易編號全額退款，再按「已退款」。",
+        "pending": "等待系統自動退回，不需要處理。"
+      },
+      "merchantTradeNo": "特店交易編號",
+      "paymentMethod": "付款方式",
+      "platform": {
+        "iPASS": "iPASS MONEY 商家後台",
+        "Jkopay": "街口支付商家後台",
+        "TWQR": "歐付寶商家後台或 App",
+        "WeiXin": "歐付寶商家後台或 App"
+      },
+      "reason": {
+        "label": "原因",
+        "options": {
+          "amountMismatch": "付款金額與訂單金額不符",
+          "cancelled": "付款時訂單已取消，且無法恢復",
+          "duplicate": "同一張訂單重複付款"
+        }
+      },
+      "recognized": "不能退的付款",
+      "recognizedValue": "{tradeNo}（訂單已認列）",
+      "tradeNo": "綠界交易編號"
     }
   },
   "board": {
@@ -159,6 +193,13 @@
       },
       "failed": "驗簽失敗",
       "handled": "已更新訂單",
+      "refundOperator": "由 {name}（{email}）標記已退款",
+      "refundStatus": {
+        "failed": "自動退刷失敗",
+        "manual": "待店長退款",
+        "pending": "待退回",
+        "refunded": "已退回"
+      },
       "title": "付款通知紀錄",
       "unhandled": "未更新訂單"
     },
