@@ -10,7 +10,7 @@ import AddTeamMemberDialog from "./AddTeamMemberDialog";
 import DataGrid from "@/components/DataGrid";
 
 import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
-import { ROLE_RANK } from "@/constants/organizations";
+import { ROLE_RANK, roles } from "@/constants/organizations";
 
 import { usePlatformAdminMemberIds } from "@/hooks/organizations";
 import { useRowSelection } from "@/hooks/useRowSelection";
@@ -385,6 +385,11 @@ const OrganizationsSlugTeamsTeamId = ({
           />
         ),
         sortComparator: (a, b) => ROLE_RANK[a] - ROLE_RANK[b],
+        type: "singleSelect",
+        valueOptions: roles.map((value) => ({
+          label: tMembers(`role.${value}`),
+          value,
+        })),
       },
       {
         field: "joinedAt",

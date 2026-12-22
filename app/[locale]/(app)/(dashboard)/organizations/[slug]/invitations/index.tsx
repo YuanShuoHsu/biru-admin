@@ -10,7 +10,7 @@ import DataGrid from "@/components/DataGrid";
 import EmptyCell from "@/components/EmptyCell";
 
 import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
-import { countKeys, ROLE_RANK } from "@/constants/organizations";
+import { countKeys, ROLE_RANK, roles } from "@/constants/organizations";
 
 import { useRowSelection } from "@/hooks/useRowSelection";
 
@@ -353,6 +353,11 @@ const OrganizationsSlugInvitations = ({
           />
         ),
         sortComparator: (a, b) => ROLE_RANK[a] - ROLE_RANK[b],
+        type: "singleSelect",
+        valueOptions: roles.map((value) => ({
+          label: tMembers(`role.${value}`),
+          value,
+        })),
       },
       {
         field: "teamId",

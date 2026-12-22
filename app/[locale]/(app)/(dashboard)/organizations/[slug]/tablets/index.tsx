@@ -29,6 +29,7 @@ import { useGridApiRef } from "@mui/x-data-grid";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
+import { tabletPurposeValues } from "@/types/api";
 import type { Tablet } from "@/types/organizations";
 
 import { fetcher } from "@/utils/fetcher";
@@ -162,20 +163,28 @@ const OrganizationsSlugTablets = ({
       {
         field: "purpose",
         headerName: tTablets("purpose.label"),
-        valueFormatter: (value: Tablet["purpose"]) =>
-          tTablets(`purpose.${value}`),
+        type: "singleSelect",
+        valueOptions: tabletPurposeValues.map((value) => ({
+          label: tTablets(`purpose.${value}`),
+          value,
+        })),
       },
       {
         field: "claimed",
         headerName: tTablets("claimed.label"),
-        renderCell: ({ value }: GridRenderCellParams<Tablet, boolean>) => (
+        renderCell: ({
+          row: { claimed },
+          value,
+        }: GridRenderCellParams<Tablet>) => (
           <Chip
-            color={value ? "success" : "warning"}
-            label={tTablets(value ? "claimed.true" : "claimed.false")}
+            color={claimed ? "success" : "warning"}
+            label={value}
             size="small"
             variant="outlined"
           />
         ),
+        valueGetter: (value: Tablet["claimed"]) =>
+          tTablets(value ? "claimed.true" : "claimed.false"),
       },
       {
         field: "lastSeenAt",
