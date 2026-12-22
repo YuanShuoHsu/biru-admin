@@ -709,6 +709,15 @@ const Coupons = ({
           </ChipsStack>
         ),
         type: "singleSelect",
+        valueFormatter: (
+          _value,
+          { isClaimable, isPublic, issueTrigger }: Coupon,
+        ) =>
+          [
+            ...(isPublic ? [tCoupons("isPublic.label")] : []),
+            ...(isClaimable ? [tCoupons("isClaimable.label")] : []),
+            ...(issueTrigger ? [tCoupons(`issueTrigger.${issueTrigger}`)] : []),
+          ].join(tCommon("delimiter")),
         valueOptions: enumOptions.distribution,
       },
       {

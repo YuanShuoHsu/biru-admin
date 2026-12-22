@@ -429,6 +429,7 @@ const MenusMenuIdSectionId = ({
       },
       {
         description: tMenus("items.labels.description"),
+        disableExport: true,
         field: "labels",
         filterable: false,
         headerName: tMenus("items.labels.label"),
