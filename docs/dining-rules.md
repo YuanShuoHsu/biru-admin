@@ -22,7 +22,7 @@
 | 點餐取餐 | 點餐     | 內用、現場外帶、貓速通須掃描店內 QR code 點餐；線上自取在線上點餐，到店直接取餐 | 全部                   | 已定 | [企劃書](proposal.md)                                                                       |
 | 點餐取餐 | 點餐裝置 | 沒有手機的顧客可使用櫃檯的平板點餐與取號                                        | 內用、現場外帶、貓速通 | 已定 |                                                                                             |
 | 點餐取餐 | 取餐     | 依取餐看板顯示的號碼取餐                                                        | 全部                   | 已定 |                                                                                             |
-| 內用規定 | 候位     | 客滿時於門市入口掃描 QR code 取號，依叫號看板入座                               | 內用                   | 已定 | [biru-api#71](https://github.com/YuanShuoHsu/biru-api/issues/71)                            |
+| 內用規定 | 候位     | 客滿時於櫃檯掃描 QR code 取號，依叫號看板入座                                   | 內用                   | 已定 | [biru-api#71](https://github.com/YuanShuoHsu/biru-api/issues/71)                            |
 | 內用規定 | 最低消費 | 內用每人低消任一餐點；寵物不設低消                                              | 內用                   | 已定 |                                                                                             |
 | 內用規定 | 外食     | 禁帶外食                                                                        | 內用                   | 已定 |                                                                                             |
 | 內用規定 | 用餐時間 | 個人用餐不限時；2 人以上為團體，客滿時團體用餐限 2 小時，未客滿不限時           | 內用                   | 已定 |                                                                                             |
@@ -77,7 +77,7 @@
 ・請依取餐看板號碼取餐
 
 【內用規定】
-・客滿時請於門市入口掃描 QR code 取號候位
+・客滿時請於櫃檯掃描 QR code 取號候位
 ・每人低消任一餐點，禁帶外食
 ・個人用餐不限時；2 人以上為團體，客滿時限用餐 2 小時
 ・用餐後請將餐具放到自助回收區
@@ -107,7 +107,7 @@
 ・请按取餐看板号码取餐
 
 【堂食规定】
-・客满时请在门店入口扫描二维码取号排队
+・客满时请在柜台扫描二维码取号排队
 ・每人最低消费任一餐点，禁止携带外食
 ・个人用餐不限时；2 人以上为团体，客满时限用餐 2 小时
 ・用餐后请将餐具放到自助回收区
@@ -137,7 +137,7 @@
 ・Collect your order when your number appears on the pickup board
 
 【Dining In】
-・When we're full, scan the QR code at the entrance to join the waitlist
+・When we're full, scan the QR code at the counter to join the waitlist
 ・Please order at least one item per person; no outside food
 ・Solo diners have no time limit; parties of 2 or more may stay up to 2 hours when we're full
 ・After your meal, please return your dishes to the self-service return area
@@ -167,7 +167,7 @@
 ・お料理は受け取りボードに表示された番号でお受け取りください
 
 【店内でのお食事】
-・満席の際は入口の QR コードで順番待ちの番号をお取りください
+・満席の際はカウンターの QR コードで順番待ちの番号をお取りください
 ・お一人様一品以上のご注文をお願いします。飲食物のお持ち込みはご遠慮ください
 ・お一人様は時間制限なし。2 名様以上は満席時 2 時間制とさせていただきます
 ・お食事の後は食器を返却コーナーへお戻しください
@@ -197,7 +197,7 @@
 ・픽업 보드에 표시된 번호로 음식을 받아 가세요
 
 【매장 이용】
-・만석일 때는 입구의 QR 코드를 스캔해 대기 번호를 받아 주세요
+・만석일 때는 카운터의 QR 코드를 스캔해 대기 번호를 받아 주세요
 ・1인당 메뉴 하나 이상 주문해 주세요. 외부 음식 반입은 금지입니다
 ・1인 이용은 시간 제한이 없으며, 2인 이상 단체는 만석일 때 2시간까지 이용하실 수 있습니다
 ・식사 후에는 식기를 셀프 반납대에 놓아 주세요
