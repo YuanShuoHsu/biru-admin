@@ -181,11 +181,15 @@ const MenusListingsPage = async ({
     settle(getOrganization(organization.slug)),
   ]);
 
-  const canCreate = hasRolePermission(role, { menu: ["create"] });
-  const canWrite = hasRolePermission(role, { menu: ["update"] });
-  const canUpdateAvailability = hasRolePermission(role, {
-    itemAvailability: ["update"],
-  });
+  const canCreate =
+    !organization.closedAt && hasRolePermission(role, { menu: ["create"] });
+  const canWrite =
+    !organization.closedAt && hasRolePermission(role, { menu: ["update"] });
+  const canUpdateAvailability =
+    !organization.closedAt &&
+    hasRolePermission(role, {
+      itemAvailability: ["update"],
+    });
   const canViewAuditLog = hasRolePermission(role, { auditLog: ["read"] });
   const canViewRecipe = hasRolePermission(role, { inventory: ["read"] });
   const canReadOrders = hasRolePermission(role, { order: ["read"] });
