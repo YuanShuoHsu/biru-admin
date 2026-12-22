@@ -74,6 +74,12 @@
       "store": "本门店"
     }
   },
+  "dateShortcuts": {
+    "lastMonth": "上月",
+    "thisMonth": "本月",
+    "today": "今天",
+    "yesterday": "昨天"
+  },
   "export": "导出 CSV",
   "groupBy": {
     "category": "分类",

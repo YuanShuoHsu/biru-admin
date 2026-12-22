@@ -12,6 +12,7 @@ import useSWR from "swr";
 import {
   CUSTOMER_REPORT_PERIODS,
   DATE_FORMAT,
+  DATE_SHORTCUTS,
   getDefaultReportMonth,
   getInvoicePeriodMonths,
   getInvoicePeriods,
@@ -19,6 +20,7 @@ import {
   getReportQuery,
   getReportUrl,
   getSalesGroupField,
+  getShortcutRange,
   isItemGroupBy,
   isValidRange,
   MAX_RANGE_DAYS,
@@ -63,6 +65,7 @@ import { Download, Settings } from "@mui/icons-material";
 import {
   Alert,
   Button,
+  Chip,
   Link,
   MenuItem,
   Stack,
@@ -1542,6 +1545,21 @@ const Reports = ({
               timezone={STORE_TIMEZONE}
               value={toStoreDate(until)}
             />
+            {DATE_SHORTCUTS.map((shortcut) => {
+              const range = getShortcutRange(shortcut);
+              const selected = range.since === since && range.until === until;
+
+              return (
+                <Chip
+                  color={selected ? "primary" : "default"}
+                  disabled={loading}
+                  key={shortcut}
+                  label={tReports(`dateShortcuts.${shortcut}`)}
+                  onClick={() => updateView(range)}
+                  variant={selected ? "filled" : "outlined"}
+                />
+              );
+            })}
           </>
         )}
         {isSales && (

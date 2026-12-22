@@ -117,6 +117,31 @@ export const toStoreDate = (date: string) => dayjs.tz(date, STORE_TIMEZONE);
 
 export const storeToday = () => dayjs().tz(STORE_TIMEZONE).startOf("day");
 
+export const DATE_SHORTCUTS = [
+  "today",
+  "yesterday",
+  "thisMonth",
+  "lastMonth",
+] as const;
+
+export const getShortcutRange = (shortcut: (typeof DATE_SHORTCUTS)[number]) => {
+  const today = storeToday();
+  const yesterday = today.subtract(1, "day");
+  const monthStart = today.startOf("month");
+
+  const [since, until] = {
+    lastMonth: [monthStart.subtract(1, "month"), monthStart.subtract(1, "day")],
+    thisMonth: [monthStart, today],
+    today: [today, today],
+    yesterday: [yesterday, yesterday],
+  }[shortcut];
+
+  return {
+    since: since.format(DATE_FORMAT),
+    until: until.format(DATE_FORMAT),
+  };
+};
+
 export const isStoreDate = (value: string | undefined): value is string =>
   !!value &&
   /^\d{4}-\d{2}-\d{2}$/.test(value) &&

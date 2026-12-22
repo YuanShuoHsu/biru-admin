@@ -74,6 +74,12 @@
       "store": "この店舗"
     }
   },
+  "dateShortcuts": {
+    "lastMonth": "先月",
+    "thisMonth": "今月",
+    "today": "今日",
+    "yesterday": "昨日"
+  },
   "export": "CSV をエクスポート",
   "groupBy": {
     "category": "カテゴリ",
