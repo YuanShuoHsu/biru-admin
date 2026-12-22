@@ -81,8 +81,8 @@ export const useListingFormSchema = () => {
             validThrough: z.string().trim().optional(),
           })
           .refine(
-            ({ validFrom, validThrough }) => {
-              if (!validFrom || !validThrough) return true;
+            ({ price, validFrom, validThrough }) => {
+              if (!price || !validFrom || !validThrough) return true;
               return validFrom <= validThrough;
             },
             {

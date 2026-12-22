@@ -15,7 +15,7 @@ import { STORE_TIMEZONE } from "@/constants/timezone";
 
 import { Stack, Typography } from "@mui/material";
 import { styled } from "@mui/material/styles";
-import type { GridColDef } from "@mui/x-data-grid";
+import type { GridColDef, GridRenderCellParams } from "@mui/x-data-grid";
 
 import type {
   AttendanceStaffingDay,
@@ -29,6 +29,9 @@ dayjs.extend(timezonePlugin);
 const DayStack = styled(Stack)(({ theme }) => ({
   gap: theme.spacing(1),
 }));
+
+const getShortage = (required: number, scheduled: number) =>
+  Math.floor(required - scheduled);
 
 const DAY_INITIAL_STATE = {
   pagination: { paginationModel: { pageSize: MAX_PAGE_SIZE } },
@@ -71,13 +74,50 @@ const StaffingGrid = ({ hours = [], loading = false }: StaffingGridProps) => {
         headerName: tAttendance("staffing.requiredStaff"),
         type: "number",
       },
+      {
+        field: "scheduledStaff",
+        headerName: tAttendance("staffing.scheduledStaff"),
+        renderCell: ({
+          row: { requiredStaff, scheduledStaff },
+        }: GridRenderCellParams<AttendanceStaffingHour>) => {
+          const shortage = getShortage(requiredStaff, scheduledStaff);
+
+          return shortage > 0 ? (
+            <Typography color="error" component="span" variant="inherit">
+              {tAttendance("staffing.shortage", {
+                scheduled: scheduledStaff,
+                shortage,
+              })}
+            </Typography>
+          ) : undefined;
+        },
+        type: "number",
+      },
       ...(hours[0]?.teams ?? []).map(
         ({ teamId, teamName }): GridColDef => ({
           field: teamId,
           headerName: teamName,
+          renderCell: ({
+            row: { teams },
+          }: GridRenderCellParams<AttendanceStaffingHour>) => {
+            const team = teams.find((team) => team.teamId === teamId);
+            if (!team) return;
+
+            const values = {
+              required: team.staff,
+              scheduled: team.scheduledStaff,
+            };
+            const shortage = getShortage(values.required, values.scheduled);
+
+            return shortage > 0 ? (
+              <Typography color="error" component="span" variant="inherit">
+                {tAttendance("staffing.teamShortage", { ...values, shortage })}
+              </Typography>
+            ) : (
+              tAttendance("staffing.teamStaff", values)
+            );
+          },
           type: "number",
-          valueGetter: (_value, { teams }: AttendanceStaffingHour) =>
-            teams.find((team) => team.teamId === teamId)?.staff,
         }),
       ),
       {

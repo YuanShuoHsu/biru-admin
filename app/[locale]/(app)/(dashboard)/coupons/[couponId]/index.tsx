@@ -191,20 +191,19 @@ const CouponRecipients = ({
         filterOperators: enumFilterOperators,
         headerName: tCoupons("recipients.status"),
         renderCell: ({
-          row: { usedAt },
+          row: { status },
         }: GridRenderCellParams<CouponRecipient>) => (
           <StyledStack direction="row">
             <Chip
-              color={usedAt ? "default" : "success"}
-              label={tCoupons(usedAt ? "recipients.used" : "recipients.unused")}
+              color={status === "unused" ? "success" : "default"}
+              label={tCoupons(`recipients.${status}`)}
               size="small"
               variant="outlined"
             />
           </StyledStack>
         ),
         type: "singleSelect",
-        valueGetter: (value: CouponRecipient["usedAt"]) =>
-          value ? "used" : "unused",
+        valueGetter: (_value: unknown, { status }: CouponRecipient) => status,
         valueOptions: enumOptions.usedAt,
       },
     ],
