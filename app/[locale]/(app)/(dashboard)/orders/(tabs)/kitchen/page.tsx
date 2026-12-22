@@ -12,6 +12,8 @@ import { redirect } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 
 import { settle } from "@/utils/fetcher";
+import { getHref } from "@/utils/href";
+import { getKitchenStationCookieName } from "@/utils/kitchenStation";
 import { getAdminKitchenOrders } from "@/utils/orders";
 import { getResolvedAdminOrganization } from "@/utils/session";
 
@@ -44,13 +46,21 @@ const OrdersKitchenPage = async ({
   const selectedOrganization = await getResolvedAdminOrganization(organization);
   if (!selectedOrganization) notFound();
 
-  if (organization !== selectedOrganization.slug) {
-    const params = new URLSearchParams({
-      organization: selectedOrganization.slug,
-    });
+  const rememberedStationId = cookieStore.get(
+    getKitchenStationCookieName(selectedOrganization.id),
+  )?.value;
 
-    redirect({ href: `/orders/kitchen?${params.toString()}`, locale });
-  }
+  if (
+    organization !== selectedOrganization.slug ||
+    (!stationId && rememberedStationId)
+  )
+    redirect({
+      href: getHref("/orders/kitchen", {
+        organization: selectedOrganization.slug,
+        stationId: rememberedStationId,
+      }),
+      locale,
+    });
 
   const { data: orders, error } = await settle(
     getAdminKitchenOrders(selectedOrganization.slug, stationId, fetchOptions),
