@@ -51,6 +51,12 @@ jobs:
       ECPAY_INVOICE_HASH_KEY: e2e
       ECPAY_INVOICE_HASH_IV: e2e
       MAIL_PREVIEW: "true"
+      S3_ENDPOINT: https://storage.invalid/s3
+      S3_REGION: e2e
+      S3_ACCESS_KEY_ID: e2e
+      S3_SECRET_ACCESS_KEY: e2e
+      S3_BUCKET: e2e
+      S3_PUBLIC_URL: https://storage.invalid/public
       PORT: "3001"
       NEXT_PUBLIC_NEST_URL: http://localhost:3001
       NEXT_PUBLIC_NEXT_URL: http://localhost:3000
