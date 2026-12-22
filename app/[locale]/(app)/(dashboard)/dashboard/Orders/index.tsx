@@ -21,6 +21,7 @@ import {
 import type { OrderStatsResponse } from "@/types/orders";
 
 import {
+  blankUpcoming,
   emptyWhenAllZero,
   getSalesReportHref,
   sumOf,
@@ -28,6 +29,7 @@ import {
 } from "@/utils/dashboard";
 
 interface OrdersProps {
+  elapsedBuckets?: number;
   linkPeriod?: DashboardLinkPeriod;
   loading?: boolean;
   orderStats?: OrderStatsResponse | null;
@@ -35,6 +37,7 @@ interface OrdersProps {
 }
 
 const Orders = ({
+  elapsedBuckets = 0,
   linkPeriod,
   loading = false,
   orderStats,
@@ -62,7 +65,10 @@ const Orders = ({
   const periodOrderCount = sumOf(orderBuckets.map(({ orders }) => orders));
 
   const refundedOrders = {
-    data: orderBuckets.map(({ refundedOrders }) => refundedOrders),
+    data: blankUpcoming(
+      orderBuckets.map(({ refundedOrders }) => refundedOrders),
+      elapsedBuckets,
+    ),
     refundedPeriodOrders: orderStats?.refundedPeriodOrders ?? 0,
     total: orderStats?.refundedOrders ?? 0,
   };

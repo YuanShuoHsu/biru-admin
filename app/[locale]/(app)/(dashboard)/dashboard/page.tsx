@@ -72,6 +72,7 @@ export const generateMetadata = async ({
 
 interface OverviewContentProps {
   currency: string;
+  elapsedBuckets: number;
   isAdmin: boolean;
   linkPeriod: DashboardLinkPeriod;
   orderStats: Promise<FetchResult<OrderStatsResponse | null>>;
@@ -82,6 +83,7 @@ interface OverviewContentProps {
 
 const OverviewContent = async ({
   currency,
+  elapsedBuckets,
   isAdmin,
   linkPeriod,
   orderStats: orderStatsPromise,
@@ -120,6 +122,7 @@ const OverviewContent = async ({
   return (
     <Overview
       currency={currency}
+      elapsedBuckets={elapsedBuckets}
       isAdmin={isAdmin}
       linkPeriod={linkPeriod}
       range={range}
@@ -154,12 +157,14 @@ const OverviewContent = async ({
 };
 
 interface OrdersContentProps {
+  elapsedBuckets: number;
   linkPeriod: DashboardLinkPeriod;
   orderStats: Promise<FetchResult<OrderStatsResponse | null>>;
   range: DashboardRange;
 }
 
 const OrdersContent = async ({
+  elapsedBuckets,
   linkPeriod,
   orderStats: orderStatsPromise,
   range,
@@ -170,6 +175,7 @@ const OrdersContent = async ({
 
   return (
     <Orders
+      elapsedBuckets={elapsedBuckets}
       linkPeriod={linkPeriod}
       orderStats={orderStatsResult.data}
       range={range}
@@ -243,6 +249,7 @@ const MenusContent = async ({
 
 interface CouponsContentProps {
   currency: string;
+  elapsedBuckets: number;
   linkPeriod: DashboardLinkPeriod;
   orderStats: Promise<FetchResult<OrderStatsResponse | null>>;
   range: DashboardRange;
@@ -250,6 +257,7 @@ interface CouponsContentProps {
 
 const CouponsContent = async ({
   currency,
+  elapsedBuckets,
   linkPeriod,
   orderStats: orderStatsPromise,
   range,
@@ -261,6 +269,7 @@ const CouponsContent = async ({
   return (
     <Coupons
       currency={currency}
+      elapsedBuckets={elapsedBuckets}
       linkPeriod={linkPeriod}
       orderStats={orderStatsResult.data}
       range={range}
@@ -394,7 +403,7 @@ const DashboardContent = async ({
   const resolvedOrganizationId = selectedOrganization?.id;
   const currency = selectedOrganization?.currency ?? "";
 
-  const { periodStart, periodEnd, since, statsQuery, until } =
+  const { elapsedBuckets, periodStart, periodEnd, since, statsQuery, until } =
     getDashboardPeriod(range);
   const linkPeriod = { organization: organizationSlug, since, until };
 
@@ -496,6 +505,7 @@ const DashboardContent = async ({
       <Suspense fallback={<Overview isAdmin={isAdmin} loading range={range} />}>
         <OverviewContent
           currency={currency}
+          elapsedBuckets={elapsedBuckets}
           isAdmin={isAdmin}
           linkPeriod={linkPeriod}
           orderStats={orderStats}
@@ -506,6 +516,7 @@ const DashboardContent = async ({
       </Suspense>
       <Suspense fallback={<Orders loading range={range} />}>
         <OrdersContent
+          elapsedBuckets={elapsedBuckets}
           linkPeriod={linkPeriod}
           orderStats={orderStats}
           range={range}
@@ -522,6 +533,7 @@ const DashboardContent = async ({
       <Suspense fallback={<Coupons loading range={range} />}>
         <CouponsContent
           currency={currency}
+          elapsedBuckets={elapsedBuckets}
           linkPeriod={linkPeriod}
           orderStats={orderStats}
           range={range}
