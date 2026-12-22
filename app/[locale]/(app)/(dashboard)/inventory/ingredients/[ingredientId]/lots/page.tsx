@@ -77,9 +77,11 @@ const IngredientLotsPage = async ({
 
   const memberRole = await getMemberRole(organization.id);
 
-  const canOpenPackage = hasRolePermission(memberRole, {
-    inventoryTransaction: ["create"],
-  });
+  const canOpenPackage =
+    !organization.closedAt &&
+    hasRolePermission(memberRole, {
+      inventoryTransaction: ["create"],
+    });
   const canViewPurchasing = hasRolePermission(memberRole, {
     purchasing: ["read"],
   });

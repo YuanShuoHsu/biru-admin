@@ -139,9 +139,11 @@ const SuppliersPage = async ({ params, searchParams }: SuppliersPageProps) => {
   const canViewPurchasing = hasRolePermission(memberRole, {
     purchasing: ["read"],
   });
-  const canWrite = hasRolePermission(memberRole, {
-    purchasing: ["update"],
-  });
+  const canWrite =
+    !organization.closedAt &&
+    hasRolePermission(memberRole, {
+      purchasing: ["update"],
+    });
 
   if (!canViewPurchasing) notFound();
 

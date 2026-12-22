@@ -12559,6 +12559,11 @@ export interface components {
       /** @description 建立訂單時取得；訪客訂單必帶 */
       accessToken?: string;
     };
+    /**
+     * @description 初始化綠界 Web SDK 的環境，也決定要載入哪個網域的 SDK
+     * @enum {string}
+     */
+    EmbeddedServerType: "Prod" | "Stage";
     CreateEmbeddedTokenEcpayResponseDto: {
       /** @description 交給綠界 Web SDK 建立付款畫面的廠商驗證碼 */
       token: string;
@@ -12569,6 +12574,8 @@ export interface components {
       expiresAt: string;
       /** @description 這次付款嘗試的特店交易編號，建立交易時帶回 */
       merchantTradeNo: string;
+      /** @description 初始化綠界 Web SDK 的環境，也決定要載入哪個網域的 SDK */
+      serverType: components["schemas"]["EmbeddedServerType"];
     };
     CreateEmbeddedPaymentEcpayDto: {
       /** @description 取得驗證碼時回傳的特店交易編號 */
@@ -14613,6 +14620,11 @@ export interface components {
       /** Format: date-time */
       updatedAt: string;
     };
+    /**
+     * @description 線上付款的串接方式：aio 整頁導向綠界付款頁，embedded 在完成頁顯示綠界的付款欄位；現金為 null
+     * @enum {string}
+     */
+    EcpayIntegration: "aio" | "embedded";
     ReturnedPaymentDto: {
       amount: string;
       /** @description duplicate：同一張訂單重複付款；cancelled：付款時訂單已取消；amountMismatch：付款金額與訂單不符 */
@@ -14684,6 +14696,8 @@ export interface components {
       customerProvidedCup: boolean;
       /** @description 這張單可得的點數，與實際入點同一算法；未付款訂單依每 50 元 1 點、已付款訂單依付款時的快照計算。訪客訂單、終止狀態（取消／異常／退貨）或點數啟用前付款的訂單為 null */
       expectedPoints: number | null;
+      /** @description 線上付款的串接方式：aio 整頁導向綠界付款頁，embedded 在完成頁顯示綠界的付款欄位；現金為 null */
+      paymentIntegration: components["schemas"]["EcpayIntegration"] | null;
       /** @description 收到但無法計入這張訂單、正在退回或已退回的付款 */
       returnedPayments: components["schemas"]["ReturnedPaymentDto"][];
       /** @description 查詢此訂單、訂閱狀態與付款時帶上；訪客訂單沒有登入身分，只能靠它證明是下單者 */
@@ -15051,6 +15065,8 @@ export interface components {
       customerProvidedCup: boolean;
       /** @description 這張單可得的點數，與實際入點同一算法；未付款訂單依每 50 元 1 點、已付款訂單依付款時的快照計算。訪客訂單、終止狀態（取消／異常／退貨）或點數啟用前付款的訂單為 null */
       expectedPoints: number | null;
+      /** @description 線上付款的串接方式：aio 整頁導向綠界付款頁，embedded 在完成頁顯示綠界的付款欄位；現金為 null */
+      paymentIntegration: components["schemas"]["EcpayIntegration"] | null;
       /** @description 收到但無法計入這張訂單、正在退回或已退回的付款 */
       returnedPayments: components["schemas"]["ReturnedPaymentDto"][];
     };
@@ -15202,6 +15218,8 @@ export interface components {
       customerProvidedCup: boolean;
       /** @description 這張單可得的點數，與實際入點同一算法；未付款訂單依每 50 元 1 點、已付款訂單依付款時的快照計算。訪客訂單、終止狀態（取消／異常／退貨）或點數啟用前付款的訂單為 null */
       expectedPoints: number | null;
+      /** @description 線上付款的串接方式：aio 整頁導向綠界付款頁，embedded 在完成頁顯示綠界的付款欄位；現金為 null */
+      paymentIntegration: components["schemas"]["EcpayIntegration"] | null;
       /** @description 收到但無法計入這張訂單、正在退回或已退回的付款 */
       returnedPayments: components["schemas"]["ReturnedPaymentDto"][];
       seller: components["schemas"]["OrderSellerDto"];
@@ -40197,6 +40215,9 @@ export const ecpayUnmatchedPaymentDtoPaymentMethodValues: ReadonlyArray<
 export const baseEcpayLanguageValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["BaseEcpayLanguage"]
 > = ["ENG", "KOR", "JPN", "CHI"];
+export const embeddedServerTypeValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["EmbeddedServerType"]
+> = ["Prod", "Stage"];
 export const returnEcpayDtoSimulatePaidValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["ReturnEcpayDto"]["SimulatePaid"]
 > = [0, 1];
@@ -40459,6 +40480,9 @@ export const sharedCartAvatarValues: ReadonlyArray<
   "koala",
   "member",
 ];
+export const ecpayIntegrationValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["EcpayIntegration"]
+> = ["aio", "embedded"];
 export const createOrderResponseDtoModeValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["CreateOrderResponseDto"]["mode"]
 > = ["counter", "dineIn", "driveThru", "pickup"];

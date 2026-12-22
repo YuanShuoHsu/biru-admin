@@ -146,9 +146,11 @@ const IngredientsPage = async ({
 
   const memberRole = await getMemberRole(organization.id);
 
-  const canRecordTransaction = hasRolePermission(memberRole, {
-    inventoryTransaction: ["create"],
-  });
+  const canRecordTransaction =
+    !organization.closedAt &&
+    hasRolePermission(memberRole, {
+      inventoryTransaction: ["create"],
+    });
   const canViewAuditLog = hasRolePermission(memberRole, {
     auditLog: ["read"],
   });
@@ -158,9 +160,11 @@ const IngredientsPage = async ({
   const canViewPurchasing = hasRolePermission(memberRole, {
     purchasing: ["read"],
   });
-  const canWrite = hasRolePermission(memberRole, {
-    inventory: ["update"],
-  });
+  const canWrite =
+    !organization.closedAt &&
+    hasRolePermission(memberRole, {
+      inventory: ["update"],
+    });
 
   if (!canViewInventory) notFound();
 

@@ -312,6 +312,8 @@ const CashDeviceEvents = ({
     tCommon,
   ]);
 
+  const canRecord = cashDevice?.status === "active" || !!organization?.closedAt;
+
   return (
     <>
       {cashDevice && (
@@ -333,12 +335,12 @@ const CashDeviceEvents = ({
               .filter(Boolean)
               .join(tCommon("middleDot"))}
           </Typography>
-          {(canRefill || canCollect) && cashDevice.status === "inactive" && (
+          {(canRefill || canCollect) && !canRecord && (
             <Typography color="textSecondary" variant="body2">
               {tCashDevices("status.inactiveHint")}
             </Typography>
           )}
-          {canRefill && cashDevice.status === "active" && (
+          {canRefill && canRecord && (
             <Button
               onClick={handleRefill}
               size="small"
@@ -348,7 +350,7 @@ const CashDeviceEvents = ({
               {tCashDevices("actions.refill.title")}
             </Button>
           )}
-          {canCollect && cashDevice.status === "active" && (
+          {canCollect && canRecord && (
             <Button
               onClick={handleCollect}
               size="small"

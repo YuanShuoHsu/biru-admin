@@ -132,7 +132,10 @@ const PurchaseOrdersPage = async ({
   return (
     <Suspense fallback={<PurchaseOrders loading />}>
       <PurchaseOrdersContent
-        canCreate={hasRolePermission(memberRole, { purchasing: ["create"] })}
+        canCreate={
+          !organization.closedAt &&
+          hasRolePermission(memberRole, { purchasing: ["create"] })
+        }
         organization={organization}
         page={page}
         pageSize={pageSize}

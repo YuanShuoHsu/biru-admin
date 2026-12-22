@@ -11,7 +11,8 @@ import FormBox from "@/components/FormBox";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 
-import { TextField } from "@mui/material";
+import { Rating, Stack, TextField, Typography } from "@mui/material";
+import { styled } from "@mui/material/styles";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
@@ -19,6 +20,16 @@ import type { ReplyOrderReviewDto, StoreOrderReview } from "@/types/orders";
 
 import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
+
+const ReviewStack = styled(Stack)(({ theme }) => ({
+  alignItems: "flex-start",
+  gap: theme.spacing(1),
+}));
+
+const CommentTypography = styled(Typography)({
+  overflowWrap: "anywhere",
+  whiteSpace: "pre-wrap",
+});
 
 export const REPLY_FORM_ID = "order-review-reply-form";
 
@@ -83,6 +94,14 @@ const ReplyDialog = ({
 
   return (
     <FormBox id={REPLY_FORM_ID} onSubmit={onSubmit}>
+      <ReviewStack>
+        <Rating readOnly size="small" value={review.rating} />
+        {review.comment && (
+          <CommentTypography variant="body2">
+            {review.comment}
+          </CommentTypography>
+        )}
+      </ReviewStack>
       <TextField
         error={!!errors.reply}
         fullWidth
