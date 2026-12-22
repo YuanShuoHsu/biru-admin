@@ -424,6 +424,7 @@ const OrganizationsSlugTeamsTeamId = ({
           {!isSelectMode && (
             <>
               <Button
+                disabled={!!activeOrganization?.closedAt}
                 onClick={handleAddTeamMember}
                 size="small"
                 startIcon={<PersonAdd />}
