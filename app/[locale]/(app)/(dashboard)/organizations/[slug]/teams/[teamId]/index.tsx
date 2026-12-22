@@ -211,7 +211,7 @@ const OrganizationsSlugTeamsTeamId = ({
         ),
         onConfirm: async () => {
           await authClient.organization.removeTeamMember(
-            { teamId, userId },
+            { organizationId: teamOrganizationId, teamId, userId },
             {
               onError: ({ error: { message } }) => {
                 enqueueSnackbar(message, {
@@ -236,7 +236,15 @@ const OrganizationsSlugTeamsTeamId = ({
         title: tMembers("actions.removeTeamMember.title"),
       });
     },
-    [members, mutate, setDialog, teamId, teamName, tMembers],
+    [
+      members,
+      mutate,
+      setDialog,
+      teamId,
+      teamName,
+      teamOrganizationId,
+      tMembers,
+    ],
   );
 
   const handleEnterTeamMemberBatchRemoveMode = useCallback(() => {

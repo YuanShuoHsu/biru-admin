@@ -52,7 +52,7 @@ const AddTeamMemberDialog = ({
 
   const onSubmit = handleSubmit(async ({ userId }) => {
     await authClient.organization.addTeamMember(
-      { teamId: team.id, userId },
+      { organizationId: team.organizationId, teamId: team.id, userId },
       {
         onError: ({ error: { message } }) => {
           enqueueSnackbar(message, { variant: "error" });
