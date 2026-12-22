@@ -83,8 +83,6 @@ const RecipeInstructionsDialog = ({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           recipeInstructions: values.instructions.map(({ text }) => text),
-          // 未綁定的食譜不帶 menuItemId 時，後端會依名稱自動綁定菜單品項
-          ...(!recipe.menuItemId && !recipe.modifierId && { menuItemId: null }),
         }),
       });
 
