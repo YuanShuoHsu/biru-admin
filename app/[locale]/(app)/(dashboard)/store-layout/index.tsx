@@ -6,6 +6,7 @@ import { enqueueSnackbar } from "notistack";
 import {
   type ComponentRef,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -720,11 +721,15 @@ const StoreLayout = ({
   const [showLabels, setShowLabels] = useState(true);
   const [showDimensions, setShowDimensions] = useState(true);
   const [realistic, setRealistic] = useState(true);
+  const [visit, setVisit] = useState(0);
   const [view, setView] = useState<StoreLayoutView>("iso");
   const [nearbyTable, setNearbyTable] = useState<number | null>(null);
   const [elevatorStop, setElevatorStop] = useState<StoreLayoutFloor | null>(
     null,
   );
+
+  // https://nextjs.org/docs/app/guides/preserving-ui-state#expandable-ui-dropdowns-accordions-panels
+  useLayoutEffect(() => () => setVisit((count) => count + 1), []);
 
   const nearbyStatus = nearbyTable ? tableStatuses.get(nearbyTable) : undefined;
 
@@ -1324,7 +1329,7 @@ const StoreLayout = ({
                       >
                         {label === "entrance" ||
                         label === "driveThruWindow" ? null : realistic ? (
-                          <ItemBody ghost={ghost} item={item} />
+                          <ItemBody ghost={ghost} item={item} key={visit} />
                         ) : (
                           <mesh>
                             <boxGeometry args={[width, height, depth]} />
