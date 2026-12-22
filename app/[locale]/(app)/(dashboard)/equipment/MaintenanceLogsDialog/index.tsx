@@ -34,6 +34,7 @@ import {
   TextField,
   Tooltip,
 } from "@mui/material";
+import { styled } from "@mui/material/styles";
 import { DateTimePicker } from "@mui/x-date-pickers/DateTimePicker";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
@@ -52,6 +53,15 @@ import { fetcher } from "@/utils/fetcher";
 
 dayjs.extend(utc);
 dayjs.extend(timezonePlugin);
+
+const ConfirmAlert = styled(Alert)({
+  flexWrap: "wrap",
+  width: "100%",
+
+  "& .MuiAlert-message": {
+    flex: "1 1 200px",
+  },
+});
 
 interface MaintenanceLogsDialogProps {
   canDelete: boolean;
@@ -286,7 +296,7 @@ const MaintenanceLogsDialog = ({
           {logs.map((log) =>
             log.id === deletingLogId ? (
               <ListItem disableGutters key={log.id}>
-                <Alert
+                <ConfirmAlert
                   action={
                     <>
                       <Button
@@ -316,7 +326,7 @@ const MaintenanceLogsDialog = ({
                       "dateTime",
                     ),
                   })}
-                </Alert>
+                </ConfirmAlert>
               </ListItem>
             ) : (
               <ListItem
