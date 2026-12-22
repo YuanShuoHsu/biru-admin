@@ -48,6 +48,8 @@ export type SaveAttendanceEmployee =
   components["schemas"]["SaveAttendanceEmployeeDto"];
 export type AttendanceAvailability =
   components["schemas"]["AttendanceAvailabilityResponseDto"];
+export type AttendanceEmployeeAvailability =
+  components["schemas"]["AttendanceEmployeeAvailabilityResponseDto"];
 export type SaveAttendanceAvailabilityDto =
   components["schemas"]["SaveAttendanceAvailabilityDto"];
 export type AttendanceContext =

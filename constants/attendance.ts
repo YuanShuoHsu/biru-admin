@@ -43,6 +43,10 @@ export const ATTENDANCE_NAV_GROUPS: {
       },
       { path: "/attendance/schedule/shifts", permission: { shift: ["read"] } },
       {
+        path: "/attendance/schedule/availability",
+        permission: { shift: ["read"] },
+      },
+      {
         path: "/attendance/schedule/reviews",
         permission: { attendanceRequest: ["read"] },
       },

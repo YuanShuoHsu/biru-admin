@@ -24,6 +24,7 @@
     "exceptionsEmpty": "No one-day exceptions",
     "exceptionsHelperText": "An exception replaces the weekly availability for that day. To add several time slots on the same day, add one exception for each.",
     "hint": "Auto-scheduling only assigns you shifts within the times you enter. If you enter no weekly availability, it will not schedule you.",
+    "storeHint": "Employees enter their own availability; managers cannot change it for them. Employees without weekly availability are left out of auto-scheduling.",
     "unavailable": "Unavailable all day",
     "updated": "Updated availability",
     "weeklyEmpty": "Not entered yet; auto-scheduling will not schedule you",

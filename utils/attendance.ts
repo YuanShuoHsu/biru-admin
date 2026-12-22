@@ -22,6 +22,7 @@ import type {
   AttendanceAvailability,
   AttendanceCalendarDayKinds,
   AttendanceContext,
+  AttendanceEmployeeAvailability,
   AttendanceEmployeeSummary,
   AttendanceEmployeeFilterField,
   AttendanceEmployeeSortField,
@@ -189,6 +190,14 @@ export const getMyAttendanceAvailability = cache(
   (organizationSlug: string, init?: RequestInit) =>
     fetcher<AttendanceAvailability>(
       attendancePath(organizationSlug, "me", "availability"),
+      init,
+    ),
+);
+
+export const getAttendanceEmployeeAvailability = cache(
+  (organizationSlug: string, init?: RequestInit) =>
+    fetcher<AttendanceEmployeeAvailability[]>(
+      attendancePath(organizationSlug, "org", "availability"),
       init,
     ),
 );

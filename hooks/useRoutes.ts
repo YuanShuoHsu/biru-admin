@@ -295,6 +295,12 @@ const routes: Route[] = [
             segment: "shifts",
           },
           {
+            icon: EventAvailable,
+            label: "attendance.availability.label",
+            query: ["organization"],
+            segment: "availability",
+          },
+          {
             children: [
               {
                 children: [auditLogsRoute],
