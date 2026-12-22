@@ -56,7 +56,7 @@ pre-commit hook（Husky + lint-staged）會對 staged 的檔案跑 `pnpm format`
 - 全域維護模式（`NEXT_PUBLIC_MAINTENANCE` 環境變數旗標）
 - 公開頁面：`/auth/*`（登入、雙重驗證、email 驗證、忘記與重設密碼，以及 no-access）與 `/company/*`
 
-瀏覽器的呼叫直接打 `NEXT_PUBLIC_NEST_URL`：`utils/fetcher.ts` 與 `lib/api-client.ts` 會替相對路徑 `/api/...` 加上前綴並送出 `credentials: "include"`，它也是 better-auth client 的 `baseURL`；繞過它們的瀏覽器請求必須做同樣的事。`lib/service-worker.js` 例外：`next.config.ts` 給它的 CSP 只允許同源，所以它不能呼叫 API；後台推播只在 `NEXT_PUBLIC_VAPID_PUBLIC_KEY`（與 biru-api 相同）有設定時啟用。session cookie 能送到 API host 與本 app 的伺服器端請求，只是因為 biru-api 把它設在共用的上層網域（biru-api AGENTS.md「Global Setup」）。`next.config.ts` 只 rewrite API 回傳的相對圖片 URL（`/api/images/*` 與使用者頭像的 `/api/users/:id/image/*`），這些是 `<img>` 與 `next/image` 向本 app 請求的。相對的 better-auth `callbackURL`／`redirectTo` 是相對於 API 解析，不是本 app；驗證與重設密碼信一律開在前台，所以寄這兩種信時不傳 `callbackURL`／`redirectTo`：本 app 的路徑在前台會 404。
+瀏覽器的呼叫直接打 `NEXT_PUBLIC_NEST_URL`：`utils/fetcher.ts` 與 `lib/api-client.ts` 會替相對路徑 `/api/...` 加上前綴並送出 `credentials: "include"`，它也是 better-auth client 的 `baseURL`；繞過它們的瀏覽器請求必須做同樣的事。`lib/service-worker.js` 例外：`next.config.ts` 給它的 CSP 只允許同源，所以它不能呼叫 API；後台推播只在 `NEXT_PUBLIC_VAPID_PUBLIC_KEY`（與 biru-api 相同）有設定時啟用。session cookie 能送到 API host 與本 app 的伺服器端請求，只是因為 biru-api 把它設在共用的上層網域（biru-api AGENTS.md「Global Setup」）。相對的 better-auth `callbackURL`／`redirectTo` 是相對於 API 解析，不是本 app；驗證與重設密碼信一律開在前台，所以寄這兩種信時不傳 `callbackURL`／`redirectTo`：本 app 的路徑在前台會 404。
 
 伺服器端呼叫 better-auth 的 `authClient` 時（`utils/session.ts`、server component）一律用 `clientIpHeaders()`（`utils/clientIp.ts`）帶上訪客 IP。biru-api 的 better-auth 限流只依 IP 計次，不帶的話所有員工的這些呼叫會共用 Next 伺服器的 IP（biru-api AGENTS.md「Global Setup」）。它只在環境變數 `CLIENT_IP_FORWARD_SECRET` 有設定時才送出：與 biru-api 相同的值，只在伺服器端用，絕不加 `NEXT_PUBLIC_`；本機不用設。呼叫 Nest 路由不用帶，登入後的請求依帳號計次。
 
