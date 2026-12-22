@@ -99,6 +99,7 @@
         "label": "个人简介",
         "placeholder": "请输入您的个人简介"
       },
+      "emailChangeHint": "保存后会向新的电子邮件发送验证邮件，验证前无法用密码登录。",
       "firstName": {
         "label": "名字",
         "placeholder": "请输入您的名字"

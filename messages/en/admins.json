@@ -99,6 +99,7 @@
         "label": "Bio",
         "placeholder": "Please enter your bio"
       },
+      "emailChangeHint": "A verification email will be sent to the new address when you save. Password sign-in is unavailable until it is verified.",
       "firstName": {
         "label": "First name",
         "placeholder": "Please enter your first name"
