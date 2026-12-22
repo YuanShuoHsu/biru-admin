@@ -26,6 +26,12 @@
       "create": {
         "success": "유지보수 완료를 기록했습니다",
         "title": "유지보수 완료"
+      },
+      "delete": {
+        "confirm": "<bold>{date}</bold> 유지보수 기록을 삭제하시겠습니까? 다음 유지보수 시간은 남은 기록으로 다시 계산되며, 삭제한 기록은 복원할 수 없습니다.",
+        "label": "삭제",
+        "success": "유지보수 기록을 삭제했습니다",
+        "title": "유지보수 기록 삭제"
       }
     },
     "history": "{count, plural, =0 {아직 유지보수 기록이 없습니다} other {유지보수 기록 {count, number}건{more, select, true {(최근 {shown, number}건 표시)} other {}}}}",
