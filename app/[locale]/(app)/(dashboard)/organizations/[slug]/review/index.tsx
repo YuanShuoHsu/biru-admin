@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useCallback, useState } from "react";
+import { useState } from "react";
 
 import UpdateReviewDialog from "./UpdateReviewDialog";
 
@@ -12,8 +12,6 @@ import { Link } from "@mui/material";
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
 import type { OrganizationResponse } from "@/types/organizations";
-
-import { fetcher } from "@/utils/fetcher";
 
 interface OrganizationsSlugReviewProps {
   canUpdateReview: boolean;
@@ -30,19 +28,11 @@ const OrganizationsSlugReview = ({
 
   const tOrganizations = useTranslations("organizations");
 
-  const fetchOrganization = useCallback(async () => {
-    const data = await fetcher<OrganizationResponse>(
-      `/api/organizations/${organization.slug}`,
-    );
-
-    setOrganization(data);
-  }, [organization.slug]);
-
   const handleUpdateReview = () => {
     setDialog({
       content: (
         <UpdateReviewDialog
-          fetchOrganization={fetchOrganization}
+          onUpdated={setOrganization}
           organization={organization}
         />
       ),

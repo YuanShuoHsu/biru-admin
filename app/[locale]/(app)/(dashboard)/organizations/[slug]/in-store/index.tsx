@@ -3,7 +3,7 @@
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
 import { QRCodeCanvas } from "qrcode.react";
-import { useCallback, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import useSWR, { useSWRConfig } from "swr";
 
@@ -157,19 +157,13 @@ const DineInQrCodeCard = ({
     Number(tableNumber) <= (dineInTableCount ?? 0);
   const isInvalidTableNumber = !!tableNumber && !isValidTableNumber;
 
-  const fetchOrganization = useCallback(async () => {
-    const data = await fetcher<OrganizationResponse>(
-      `/api/organizations/${organizationSlug}`,
-    );
-
-    setOrganization(data);
-  }, [organizationSlug]);
-
   const handleUpdateTableCount = () =>
     setDialog({
       content: (
         <UpdateDineInTableCountDialog
-          fetchOrganization={fetchOrganization}
+          onUpdated={(dineInTableCount) =>
+            setOrganization((current) => ({ ...current, dineInTableCount }))
+          }
           organization={organization}
         />
       ),
