@@ -222,7 +222,10 @@ const MenusContent = async ({
     soldItems.map(({ menuItemId, sold }) => [menuItemId, sold]),
   );
 
+  const topItemIds = new Set(topItems.map(({ id }) => id));
+
   const slowItems: MenuItemSales[] = menuItems
+    .filter(({ id }) => !topItemIds.has(id))
     .map(({ id, name }) => ({
       id,
       name,
