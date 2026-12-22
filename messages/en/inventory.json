@@ -479,7 +479,7 @@
         "label": "Delivered package price"
       },
       "purchaseOrder": {
-        "helperText": "The quantities still undelivered on the purchase order are filled in, in stock units. Change them to match what actually arrived."
+        "helperText": "The quantities still undelivered on the purchase order are filled in. Change them to match what actually arrived."
       },
       "receivedAt": {
         "helperText": "If left blank, the time of submission is used"

@@ -117,12 +117,14 @@ const ReceiptItemFields = ({
             setValue(`items.${index}.ingredient`, value, {
               shouldValidate: isSubmitted,
             });
-            setValue(
-              `items.${index}.unit`,
+
+            const nextUnit =
               value?.packageQuantity && value.packageUnitCode
                 ? "packages"
-                : "quantity",
-            );
+                : "quantity";
+
+            if (nextUnit !== unit) setValue(`items.${index}.amount`, "");
+            setValue(`items.${index}.unit`, nextUnit);
             setValue(`items.${index}.price`, "");
           }}
           renderInput={(params) => (
@@ -177,12 +179,13 @@ const ReceiptItemFields = ({
             disabled={!ingredient}
             fullWidth
             label={tInventory("receipts.form.unit.label")}
-            onChange={(event) =>
+            onChange={(event) => {
               setValue(
                 `items.${index}.unit`,
                 event.target.value as InventoryReceiptItemFormInput["unit"],
-              )
-            }
+              );
+              setValue(`items.${index}.amount`, "");
+            }}
             select
             value={ingredient ? unit : ""}
           >

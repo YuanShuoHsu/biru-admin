@@ -479,7 +479,7 @@
         "label": "到货包装价钱"
       },
       "purchaseOrder": {
-        "helperText": "已带入采购单上尚未到货的数量（库存单位），请依实际到货修改"
+        "helperText": "已带入采购单上尚未到货的数量，请依实际到货修改"
       },
       "receivedAt": {
         "helperText": "未填写时为提交当下"
