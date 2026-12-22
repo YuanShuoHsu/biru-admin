@@ -161,6 +161,9 @@
   "image": "アバター",
   "label": "ユーザー",
   "name": "名前",
+  "phoneNumber": {
+    "label": "電話番号"
+  },
   "role": {
     "admin": "プラットフォーム管理者",
     "label": "役割",

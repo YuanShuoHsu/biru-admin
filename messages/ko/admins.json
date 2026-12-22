@@ -161,6 +161,9 @@
   "image": "프로필",
   "label": "사용자",
   "name": "이름",
+  "phoneNumber": {
+    "label": "전화번호"
+  },
   "role": {
     "admin": "플랫폼 관리자",
     "label": "역할",
