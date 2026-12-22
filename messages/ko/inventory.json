@@ -594,6 +594,22 @@
         "label": "단위 원가"
       }
     },
+    "instructions": {
+      "actions": {
+        "updateInstructions": {
+          "success": "조리법이 업데이트되었습니다",
+          "title": "조리법 편집"
+        }
+      },
+      "add": "단계 추가",
+      "empty": "조리법이 설정되지 않았습니다",
+      "label": "조리법",
+      "moveDown": "아래로 이동",
+      "moveUp": "위로 이동",
+      "placeholder": "조리법을 입력해 주세요",
+      "remove": "단계 삭제",
+      "step": "{number}단계"
+    },
     "label": "레시피",
     "margin": {
       "label": "마진율"

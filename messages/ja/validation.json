@@ -15,6 +15,15 @@
     "max": "固定公開IPは最大 {max} 件です。",
     "required": "固定公開IPは必須です。"
   },
+  "availability": {
+    "dateOutOfRange": "日付は今日から1年以内でなければなりません。",
+    "dateRequired": "日付は必須です。",
+    "overlap": "同じ日の別の時間帯と重複しています。",
+    "overnight": "日をまたぐ時間帯は設定できません。2日に分けて入力してください。",
+    "unavailableConflict": "終日勤務不可の日付に、ほかの例外は追加できません。",
+    "weeklyInvalid": "表示された時間帯を修正してください。",
+    "weeklyMax": "毎週の時間帯は最大 {max} 件です（曜日ごとに1件と数えます）。"
+  },
   "availableModes": {
     "notSelected": "提供方式を選択してください。"
   },

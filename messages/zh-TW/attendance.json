@@ -13,7 +13,22 @@
   "availability": {
     "weekly": "每週可上班時段",
     "exceptions": "單日例外",
-    "date": "日期"
+    "date": "日期",
+    "label": "可上班時段",
+    "actions": {
+      "update": "編輯可上班時段",
+      "addException": "新增單日例外",
+      "removeException": "移除單日例外"
+    },
+    "allDay": "整天",
+    "exceptionsEmpty": "沒有單日例外",
+    "exceptionsHelperText": "例外會取代當天的每週時段，結束時間 00:00 代表當天結束。同一天有多個可上班時段時，請分別新增。",
+    "hint": "填寫每週可以上班的時段，供主管排班時參考。",
+    "storeHint": "由員工自行填寫，主管無法代為修改。",
+    "unavailable": "整天不可上班",
+    "updated": "已更新可上班時段",
+    "weeklyEmpty": "尚未填寫",
+    "weeklyHelperText": "時段不可跨日，結束時間 00:00 代表當天結束。"
   },
   "annualLeaveNotices": {
     "label": "特休年度通知",
