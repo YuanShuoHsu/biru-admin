@@ -216,7 +216,7 @@
     "incompleteAttendance": "Some shifts need completed attendance or approved leave.",
     "inconsistentDayKind": "Shifts on the same day have different day classifications.",
     "insuranceBasisOutdated": "Insurance bases are not in the current grade table. Re-check the labor and health insured amounts.",
-    "insuranceBasisUnderDeclared": "Based on average wages for the latest adjustment period, the insured salary is below the required grade. Set up the payroll terms again.",
+    "insuranceBasisUnderDeclared": "Based on average wages for the three months before declaration, the insured salary is below the required grade. Save the pay and insurance settings again with this payslip's month as the effective month.",
     "insuranceTermsRequired": "The payroll terms have no insurance details. Set up the payroll terms again.",
     "laborInsuranceExemptionInvalid": "An exemption can't be selected when labor insurance is covered.",
     "laborInsuranceRequired": "This business employs 5 or more people, so this employee must be covered by labor insurance. If an exception applies, select an exemption.",

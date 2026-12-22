@@ -216,7 +216,7 @@
     "incompleteAttendance": "打刻または休暇の処理が未完了です。",
     "inconsistentDayKind": "同日のシフトで日区分が異なります。",
     "insuranceBasisOutdated": "保険の基準額が当期の等級表にありません。労働保険と健康保険の月額を確認してください。",
-    "insuranceBasisUnderDeclared": "直近の調整期間の平均賃金に対し、投保等級が申告すべき等級を下回っています。給与条件を再設定してください。",
+    "insuranceBasisUnderDeclared": "申告前 3 か月の平均賃金に対し、投保等級が申告すべき等級を下回っています。給与・保険設定の「適用開始月」をこの給与明細の月にして、もう一度保存してください。",
     "insuranceTermsRequired": "給与条件に保険情報がありません。給与条件を再設定してください。",
     "laborInsuranceExemptionInvalid": "労工保険に加入している場合は適用除外理由を選択できません。",
     "laborInsuranceRequired": "当店は 5 人以上を雇用しているため、この従業員を労工保険に加入させる必要があります。例外に該当する場合は適用除外理由を選択してください。",
