@@ -16,6 +16,7 @@ import Overview from "./Overview";
 import Waitlist from "./Waitlist";
 import {
   DASHBOARD_RANGES,
+  type DashboardLinkPeriod,
   type DashboardRange,
   MAINTENANCE_DUE_WITHIN_DAYS,
   resolveDashboardRange,
@@ -72,6 +73,7 @@ export const generateMetadata = async ({
 interface OverviewContentProps {
   currency: string;
   isAdmin: boolean;
+  linkPeriod: DashboardLinkPeriod;
   orderStats: Promise<FetchResult<OrderStatsResponse | null>>;
   organizationStats: Promise<FetchResult<OrganizationStats>>;
   range: DashboardRange;
@@ -81,6 +83,7 @@ interface OverviewContentProps {
 const OverviewContent = async ({
   currency,
   isAdmin,
+  linkPeriod,
   orderStats: orderStatsPromise,
   organizationStats: organizationStatsPromise,
   range,
@@ -118,6 +121,7 @@ const OverviewContent = async ({
     <Overview
       currency={currency}
       isAdmin={isAdmin}
+      linkPeriod={linkPeriod}
       range={range}
       trendStarts={organizationStats.buckets.map(({ start }) => start)}
       stats={{
@@ -150,11 +154,13 @@ const OverviewContent = async ({
 };
 
 interface OrdersContentProps {
+  linkPeriod: DashboardLinkPeriod;
   orderStats: Promise<FetchResult<OrderStatsResponse | null>>;
   range: DashboardRange;
 }
 
 const OrdersContent = async ({
+  linkPeriod,
   orderStats: orderStatsPromise,
   range,
 }: OrdersContentProps) => {
@@ -162,7 +168,13 @@ const OrdersContent = async ({
 
   if (orderStatsResult.error) return <ErrorAlert />;
 
-  return <Orders orderStats={orderStatsResult.data} range={range} />;
+  return (
+    <Orders
+      linkPeriod={linkPeriod}
+      orderStats={orderStatsResult.data}
+      range={range}
+    />
+  );
 };
 
 interface MenusContentProps {
@@ -231,12 +243,14 @@ const MenusContent = async ({
 
 interface CouponsContentProps {
   currency: string;
+  linkPeriod: DashboardLinkPeriod;
   orderStats: Promise<FetchResult<OrderStatsResponse | null>>;
   range: DashboardRange;
 }
 
 const CouponsContent = async ({
   currency,
+  linkPeriod,
   orderStats: orderStatsPromise,
   range,
 }: CouponsContentProps) => {
@@ -247,6 +261,7 @@ const CouponsContent = async ({
   return (
     <Coupons
       currency={currency}
+      linkPeriod={linkPeriod}
       orderStats={orderStatsResult.data}
       range={range}
     />
@@ -254,6 +269,7 @@ const CouponsContent = async ({
 };
 
 interface WaitlistContentProps {
+  linkPeriod: DashboardLinkPeriod;
   range: DashboardRange;
   waitlist: Promise<
     [
@@ -264,6 +280,7 @@ interface WaitlistContentProps {
 }
 
 const WaitlistContent = async ({
+  linkPeriod,
   range,
   waitlist: waitlistPromise,
 }: WaitlistContentProps) => {
@@ -278,7 +295,9 @@ const WaitlistContent = async ({
   if (!waitlistStats || !(waitlistStatus?.enabled || waitlistStats.total))
     return null;
 
-  return <Waitlist range={range} waitlist={waitlistStats} />;
+  return (
+    <Waitlist linkPeriod={linkPeriod} range={range} waitlist={waitlistStats} />
+  );
 };
 
 interface ChecklistsContentProps {
@@ -375,7 +394,9 @@ const DashboardContent = async ({
   const resolvedOrganizationId = selectedOrganization?.id;
   const currency = selectedOrganization?.currency ?? "";
 
-  const { periodStart, periodEnd, statsQuery } = getDashboardPeriod(range);
+  const { periodStart, periodEnd, since, statsQuery, until } =
+    getDashboardPeriod(range);
+  const linkPeriod = { organization: organizationSlug, since, until };
 
   const userStats = settle(
     isAdmin
@@ -476,6 +497,7 @@ const DashboardContent = async ({
         <OverviewContent
           currency={currency}
           isAdmin={isAdmin}
+          linkPeriod={linkPeriod}
           orderStats={orderStats}
           organizationStats={organizationStats}
           range={range}
@@ -483,7 +505,11 @@ const DashboardContent = async ({
         />
       </Suspense>
       <Suspense fallback={<Orders loading range={range} />}>
-        <OrdersContent orderStats={orderStats} range={range} />
+        <OrdersContent
+          linkPeriod={linkPeriod}
+          orderStats={orderStats}
+          range={range}
+        />
       </Suspense>
       <Suspense fallback={<Menus loading range={range} />}>
         <MenusContent
@@ -496,12 +522,17 @@ const DashboardContent = async ({
       <Suspense fallback={<Coupons loading range={range} />}>
         <CouponsContent
           currency={currency}
+          linkPeriod={linkPeriod}
           orderStats={orderStats}
           range={range}
         />
       </Suspense>
       <Suspense>
-        <WaitlistContent range={range} waitlist={waitlist} />
+        <WaitlistContent
+          linkPeriod={linkPeriod}
+          range={range}
+          waitlist={waitlist}
+        />
       </Suspense>
       <Suspense>
         <BreakEvenContent

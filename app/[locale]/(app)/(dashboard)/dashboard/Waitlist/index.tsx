@@ -4,30 +4,30 @@ import { useFormatter, useTranslations } from "next-intl";
 
 import AreaGradient from "../AreaGradient";
 import ChartCard from "../ChartCard";
-import type { DashboardRange } from "../definitions";
+import type { DashboardLinkPeriod, DashboardRange } from "../definitions";
 import { StyledBarChart } from "../styled";
 import { AXIS_TICK_NUMBER, useDashboardCharts } from "../useDashboardCharts";
 
-import { useRoutes } from "@/hooks/useRoutes";
+import { DEFAULT_PAGINATION_QUERY } from "@/constants/pagination";
 
 import { Grid, Typography } from "@mui/material";
 
 import type { WaitlistStats } from "@/types/waitlist";
 
 import { emptyWhenAllZero, sumOf, toHourlyRows } from "@/utils/dashboard";
+import { getHref } from "@/utils/href";
 
 interface WaitlistProps {
+  linkPeriod: DashboardLinkPeriod;
   range: DashboardRange;
   waitlist: WaitlistStats;
 }
 
-const Waitlist = ({ range, waitlist }: WaitlistProps) => {
+const Waitlist = ({ linkPeriod, range, waitlist }: WaitlistProps) => {
   const format = useFormatter();
 
   const tDashboard = useTranslations("dashboard");
   const tWaitlist = useTranslations("waitlist");
-
-  const navItem = useRoutes();
 
   const { chartColor, countAxis, periodLabel } = useDashboardCharts(range);
 
@@ -49,7 +49,13 @@ const Waitlist = ({ range, waitlist }: WaitlistProps) => {
       <Grid container spacing={2}>
         <Grid size={{ xs: 12, sm: 6 }}>
           <ChartCard
-            href={navItem("/waitlist/list").to}
+            href={getHref("/waitlist/list", {
+              ...DEFAULT_PAGINATION_QUERY,
+              filterField: "createdAt",
+              filterOperator: range === "yesterday" ? "is" : "onOrAfter",
+              filterValue: linkPeriod.since,
+              organization: linkPeriod.organization,
+            })}
             period={periodLabel}
             title={tDashboard("waitlist.total")}
             value={
