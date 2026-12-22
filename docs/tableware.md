@@ -88,7 +88,7 @@
 | 杯墊   | 直徑 10cm                                   | 軟木        | 無       |          | 36   | 擦拭即可，例如 [AHOYE 圓邊軟木杯墊 10cm 10 片裝](https://24h.pchome.com.tw/prod/DDBKBV-A900F8MW5)                                                                |
 
 熱飲杯與三種盤子都選 Loveramics Er-go!，向經銷商 Givings 採購。盤子可進商用洗碗機、烤箱與冷凍（[Matte Sand 型錄](https://pm.loveramics.com/pp/er-go!_matte-sand_catalogue_en.pdf)）；熱飲杯的商品頁沒有寫，要向 Givings 確認。
-顏色優先 Matte Sand（霧面、耐刀痕）；向 Givings 確認四個品項都有 Matte Sand（型錄與官網查不到 Matte Sand 的馬克杯，只查到 Taupe 與 [Cobalt](https://www.loveramics.com/products/er-go-375ml-mug-cobalt)），有缺的話整套改 Taupe，不混色。
+顏色優先 Matte Sand（霧面、耐刀痕）；向 Givings 確認四個品項都有 Matte Sand（型錄沒有 Matte Sand 的馬克杯，官網目前只查到 Taupe 與 [Cobalt](https://www.loveramics.com/products/er-go-375ml-mug-cobalt)），有缺的話整套改 Taupe，不混色。
 
 ---
 
