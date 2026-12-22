@@ -10,6 +10,14 @@
       "title": "영수증 발행"
     },
     "label": "작업",
+    "printDetail": {
+      "blocked": {
+        "notConfigured": "세금계산서 프린터가 설정되지 않아 내역을 인쇄할 수 없습니다",
+        "offline": "세금계산서 프린터가 오프라인이라 내역을 인쇄할 수 없습니다"
+      },
+      "success": "주문 {orderNumber}의 내역을 세금계산서 프린터로 보냈습니다",
+      "title": "내역 인쇄"
+    },
     "printInvoice": {
       "blocked": {
         "queued": "세금계산서가 프린터를 기다리는 중입니다",

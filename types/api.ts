@@ -4407,6 +4407,23 @@ export interface paths {
     patch: operations["OrdersController_updateCustomer"];
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/orders/{orderId}/detail/print": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 列印給客人的消費明細（送到發票印表機；付款後的訂單才可） */
+    post: operations["OrdersController_printDetail"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/orders/{orderId}/items/{orderItemId}/cup-received": {
     parameters: {
       query?: never;
@@ -14740,6 +14757,8 @@ export interface components {
       /** Format: date-time */
       updatedAt: string;
       availableTransitions: components["schemas"]["OrderTransitionDto"][];
+      /** @description 是否可列印消費明細；店家有沒有發票印表機要另外看 invoice-printer/status */
+      detailPrintable: boolean;
       /** @description 是否可退款；退款不走 transitions，須呼叫 orders/{orderId}/refunds */
       refundable: boolean;
       /** @description ecpay：可直接透過綠界退刷；manual：綠界不支援此付款方式的退款 API，系統僅登錄，需店家自行退款 */
@@ -14870,6 +14889,8 @@ export interface components {
       /** Format: date-time */
       updatedAt: string;
       availableTransitions: components["schemas"]["OrderTransitionDto"][];
+      /** @description 是否可列印消費明細；店家有沒有發票印表機要另外看 invoice-printer/status */
+      detailPrintable: boolean;
       /** @description 是否可退款；退款不走 transitions，須呼叫 orders/{orderId}/refunds */
       refundable: boolean;
       /** @description ecpay：可直接透過綠界退刷；manual：綠界不支援此付款方式的退款 API，系統僅登錄，需店家自行退款 */
@@ -29947,6 +29968,33 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["OrderResponseDto"];
         };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  OrdersController_printDetail: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+        orderId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Internal server error */
       500: {
