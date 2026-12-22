@@ -9,7 +9,7 @@ import useSWR, { useSWRConfig } from "swr";
 import { useOrganization } from "@/hooks/organizations";
 import { useSocketConnection } from "@/hooks/useSocketConnection";
 
-import { emitMenuWithAck, menuSocket } from "@/app/socket";
+import { joinMenuRoom, menuSocket } from "@/app/socket";
 
 import { Add } from "@mui/icons-material";
 import { Button, Stack } from "@mui/material";
@@ -65,15 +65,24 @@ const WaitlistControls = () => {
   useEffect(() => {
     if (!isConnected || !organization) return;
 
-    emitMenuWithAck("joinWaitlist", { organizationId: organization.id })
-      .then(refreshWaitlist)
-      .catch((error) =>
-        enqueueSnackbar(getErrorMessage(error), { variant: "error" }),
-      );
+    const stopJoining = joinMenuRoom(
+      "joinWaitlist",
+      { organizationId: organization.id },
+      {
+        onError: (error, retrying) => {
+          if (!retrying)
+            enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+
+          refreshWaitlist();
+        },
+        onJoined: refreshWaitlist,
+      },
+    );
 
     menuSocket.on("waitlistUpdated", refreshWaitlist);
 
     return () => {
+      stopJoining();
       menuSocket.off("waitlistUpdated", refreshWaitlist);
       menuSocket.emit("leaveWaitlist", {
         organizationId: organization.id,
