@@ -485,6 +485,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/attendance/shifts/cancel": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * 批次取消班別
+     * @description 逐筆取消，無法取消的班次（已有打卡或申請、已開始、薪資單已發布等）會跳過並附上原因。
+     */
+    patch: operations["AttendanceShiftsController_cancelShifts"];
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/attendance/shifts/{id}": {
     parameters: {
       query?: never;
@@ -20746,6 +20766,38 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["AttendanceCopyWeekResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AttendanceShiftsController_cancelShifts: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["IdsDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AttendanceBatchResponseDto"];
         };
       };
       /** @description Internal server error */

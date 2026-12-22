@@ -11,6 +11,7 @@ import useSWR, { mutate as mutateCache } from "swr";
 import CopyWeekDialog from "./CopyWeekDialog";
 import DayKindDialog from "./DayKindDialog";
 
+import BatchSkippedList from "../../../BatchSkippedList";
 import EventsDialogContent from "../../../EventsDialogContent";
 import ShiftDialog, { type ShiftChange } from "../../../ShiftDialog";
 
@@ -38,6 +39,7 @@ import type {
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
 import type {
+  AttendanceBatchResult,
   AttendanceCalendarDayKinds,
   AttendanceEmployeeSummary,
   AttendanceRequest,
@@ -105,6 +107,8 @@ const EMPLOYEE_COLORS: SchedulerEventColor[] = [
   "amber",
   "lime",
 ];
+
+const CANCEL_BATCH_SIZE = 100;
 
 const breakClassName = (index: number) => `attendance-shift-breaks-${index}`;
 
@@ -496,15 +500,29 @@ const Calendar = ({
               onClick={async () => {
                 closeSnackbar(key);
 
+                const ids = created.flatMap(({ id }) => id ?? []);
+                const skipped: AttendanceBatchResult["skipped"] = [];
+
                 try {
-                  await Promise.all(
-                    created.map(({ id }) =>
-                      fetcher(
-                        `${attendancePath(organizationSlug, "org", "shifts")}/${id}/cancel`,
-                        { method: "PATCH" },
-                      ),
-                    ),
-                  );
+                  for (let i = 0; i < ids.length; i += CANCEL_BATCH_SIZE)
+                    skipped.push(
+                      ...(
+                        await fetcher<AttendanceBatchResult>(
+                          attendancePath(
+                            organizationSlug,
+                            "org",
+                            "shifts/cancel",
+                          ),
+                          {
+                            method: "PATCH",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                              ids: ids.slice(i, i + CANCEL_BATCH_SIZE),
+                            }),
+                          },
+                        )
+                      ).skipped,
+                    );
                 } catch (error) {
                   enqueueSnackbar(getErrorMessage(error), {
                     variant: "error",
@@ -512,6 +530,40 @@ const Calendar = ({
                 }
 
                 mutate();
+
+                if (skipped.length)
+                  setDialog({
+                    content: (
+                      <BatchSkippedList
+                        labels={Object.fromEntries(
+                          created.map(
+                            ({
+                              employeeId,
+                              employeeName,
+                              endsAt,
+                              id,
+                              startsAt,
+                            }) => [
+                              id,
+                              `${employeeLabel(employeeId, employeeName)}${tCommon("middleDot")}${format.dateTime(
+                                new Date(startsAt),
+                                "shift",
+                                { timeZone: STORE_TIMEZONE },
+                              )} – ${format.dateTime(new Date(endsAt), "time", {
+                                timeZone: STORE_TIMEZONE,
+                              })}`,
+                            ],
+                          ),
+                        )}
+                        skipped={skipped}
+                      />
+                    ),
+                    open: true,
+                    showConfirm: false,
+                    title: tAttendance("batch.skipped", {
+                      count: skipped.length,
+                    }),
+                  });
               }}
               size="small"
             >
@@ -522,7 +574,15 @@ const Calendar = ({
         },
       );
     },
-    [mutate, organizationSlug, tAttendance],
+    [
+      employeeLabel,
+      format,
+      mutate,
+      organizationSlug,
+      setDialog,
+      tAttendance,
+      tCommon,
+    ],
   );
 
   const handleCopyWeek = useCallback(
