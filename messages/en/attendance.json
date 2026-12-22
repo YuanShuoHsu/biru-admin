@@ -683,6 +683,22 @@
     "unreviewedOvertime": "Time outside schedule to review"
   },
   "sourceNote": "Insurance, tax and adjustment evidence",
+  "staffing": {
+    "label": "Staffing needs",
+    "hint": "Orders are forecast from the same weekday and hour over the past 8 weeks, then converted to staff using how fast orders were actually prepared in busy periods over those weeks. Every team with members needs at least 1 person during opening hours, and no team is given more people than it has. Use it as a reference when scheduling; shifts are not created automatically.",
+    "hour": "Time",
+    "forecastOrders": "Forecast orders",
+    "insufficientData": "Not enough data",
+    "requiredStaff": "Staff needed",
+    "forecastSource": "Order data source",
+    "capacitySource": "Prep speed source",
+    "closed": "Closed",
+    "source": {
+      "store": "This store",
+      "brand": "Whole brand",
+      "default": "Default"
+    }
+  },
   "startsAt": "Start time",
   "state": {
     "label": "Attendance status",
