@@ -519,6 +519,12 @@
         "success": "레시피가 업데이트되었습니다",
         "title": "레시피 편집"
       },
+      "exportRecipeBookPdf": {
+        "title": "전체 레시피 PDF 내보내기"
+      },
+      "exportRecipePdf": {
+        "title": "PDF 내보내기"
+      },
       "label": "작업",
       "updateRecipe": {
         "success": "분량이 업데이트되었습니다",

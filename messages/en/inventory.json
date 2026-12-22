@@ -519,6 +519,12 @@
         "success": "Recipe updated",
         "title": "Edit recipe"
       },
+      "exportRecipeBookPdf": {
+        "title": "Export recipe book PDF"
+      },
+      "exportRecipePdf": {
+        "title": "Export PDF"
+      },
       "label": "Actions",
       "updateRecipe": {
         "success": "Servings updated",

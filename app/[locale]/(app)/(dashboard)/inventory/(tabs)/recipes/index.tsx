@@ -9,6 +9,7 @@ import AuditLogButton from "@/components/AuditLogButton";
 import DataGrid from "@/components/DataGrid";
 import { renderEmptyableCell } from "@/components/EmptyCell";
 import RecipeDialog from "@/components/RecipeDialog";
+import RecipePdfButton from "@/components/RecipePdfButton";
 
 import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
 import {
@@ -379,16 +380,23 @@ const Recipes = ({
 
   return (
     <>
-      {canCreate && (
+      {organization && (
         <ToolbarStack direction="row">
-          <Button
-            onClick={handleCreateRecipe}
-            size="small"
-            startIcon={<Add />}
-            variant="contained"
+          {canCreate && (
+            <Button
+              onClick={handleCreateRecipe}
+              size="small"
+              startIcon={<Add />}
+              variant="contained"
+            >
+              {tInventory("recipes.actions.createRecipe.title")}
+            </Button>
+          )}
+          <RecipePdfButton
+            path={`/api/organizations/${organizationSlug}/recipes/pdf`}
           >
-            {tInventory("recipes.actions.createRecipe.title")}
-          </Button>
+            {tInventory("recipes.actions.exportRecipeBookPdf.title")}
+          </RecipePdfButton>
         </ToolbarStack>
       )}
       <DataGrid

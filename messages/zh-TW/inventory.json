@@ -519,6 +519,12 @@
         "success": "已更新食譜",
         "title": "編輯食譜"
       },
+      "exportRecipeBookPdf": {
+        "title": "匯出整本食譜 PDF"
+      },
+      "exportRecipePdf": {
+        "title": "匯出 PDF"
+      },
       "label": "操作",
       "updateRecipe": {
         "success": "已更新份量",
