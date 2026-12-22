@@ -1,6 +1,10 @@
 import { expect, test } from "@playwright/test";
 
-import { networkErrorMessages } from "../constants/errors";
+import {
+  networkErrorMessages,
+  tooManyRequestsMessages,
+} from "../constants/errors";
+import auth from "../messages/zh-TW/auth.json";
 
 test("lets staff retry when the connection drops", async ({ page }) => {
   const signInUrl = "**/api/auth/sign-in/social";
@@ -19,4 +23,22 @@ test("lets staff retry when the connection drops", async ({ page }) => {
   await expect(googleButton).toBeEnabled();
 
   await Promise.all([page.waitForRequest(signInUrl), googleButton.click()]);
+});
+
+test("translates the rate limit message", async ({ page }) => {
+  await page.route("**/api/auth/sign-in/social", (route) =>
+    route.fulfill({
+      json: { message: "Too many requests. Please try again later." },
+      status: 429,
+    }),
+  );
+  await page.goto("/zh-TW/auth/sign-in");
+
+  const googleButton = page.getByRole("button", { name: auth.google.signIn });
+  await expect(async () => {
+    await googleButton.click({ timeout: 1_000 });
+    await expect(
+      page.getByText(tooManyRequestsMessages["zh-TW"]).first(),
+    ).toBeVisible({ timeout: 1_000 });
+  }).toPass();
 });
