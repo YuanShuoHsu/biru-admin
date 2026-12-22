@@ -10133,6 +10133,7 @@ export interface components {
       | "role"
       | "banned"
       | "emailSubscribed"
+      | "emailVerified"
       | "createdAt";
     /** @enum {string} */
     UserFilterOperator:
@@ -10159,6 +10160,7 @@ export interface components {
       | "role"
       | "banned"
       | "emailSubscribed"
+      | "emailVerified"
       | "createdAt";
     /**
      * @description 角色
@@ -10218,6 +10220,11 @@ export interface components {
        * @example true
        */
       emailSubscribed: boolean;
+      /**
+       * @description 電子郵件是否已驗證；未驗證時不能用密碼登入
+       * @example true
+       */
+      emailVerified: boolean;
       /**
        * @description 名
        * @example Coffee
@@ -40089,6 +40096,7 @@ export const userFilterFieldValues: ReadonlyArray<
   "role",
   "banned",
   "emailSubscribed",
+  "emailVerified",
   "createdAt",
 ];
 export const userFilterOperatorValues: ReadonlyArray<
@@ -40119,6 +40127,7 @@ export const userSortFieldValues: ReadonlyArray<
   "role",
   "banned",
   "emailSubscribed",
+  "emailVerified",
   "createdAt",
 ];
 export const userRoleValues: ReadonlyArray<

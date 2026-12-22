@@ -59,6 +59,7 @@ import {
   CheckCircle,
   Delete,
   Devices,
+  ErrorOutlined,
   LockOpen,
   MailOutlined,
   ManageAccounts,
@@ -752,6 +753,33 @@ const Admins = ({
         field: "email",
         filterOperators: textFilterOperators,
         headerName: tAdmins("email.label"),
+      },
+      {
+        field: "emailVerified",
+        filterOperators: enumFilterOperators,
+        headerName: tAdmins("emailVerified.label"),
+        renderCell: ({ row }: GridRenderCellParams<User>) => (
+          <Chip
+            color={row.emailVerified ? "success" : "warning"}
+            icon={
+              row.emailVerified ? (
+                <CheckCircle fontSize="small" />
+              ) : (
+                <ErrorOutlined fontSize="small" />
+              )
+            }
+            label={
+              row.emailVerified
+                ? tAdmins("emailVerified.verified")
+                : tAdmins("emailVerified.unverified")
+            }
+            size="small"
+            variant="outlined"
+          />
+        ),
+        type: "singleSelect",
+        valueGetter: (value: User["emailVerified"]) => String(!!value),
+        valueOptions: enumOptions.emailVerified,
       },
       {
         field: "phoneNumber",
