@@ -8,12 +8,12 @@ import {
   attendanceRequestKindValues,
   attendanceRequestStatusValues,
   attendanceTerminationReasonValues,
-  createMenuItemDtoSuitableForDietValues,
   invoiceCarrierTypeValues,
   invoicePaymentStatusValues,
   invoiceStatusValues,
   invoiceTypeValues,
   itemAvailabilityValues,
+  menuItemResponseDtoSuitableForDietValues,
   operatingCostCategoryValues,
   orderFilterFieldValues,
   orderModeValues,
@@ -310,7 +310,7 @@ export const useAuditLogValueLabels = () => {
         ]),
       ),
       suitableForDiet: Object.fromEntries(
-        createMenuItemDtoSuitableForDietValues.map((value) => [
+        menuItemResponseDtoSuitableForDietValues.map((value) => [
           value,
           tOrder(`menuItem.diet.${value}`),
         ]),
