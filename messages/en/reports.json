@@ -74,6 +74,12 @@
       "store": "This store"
     }
   },
+  "dateShortcuts": {
+    "lastMonth": "Last month",
+    "thisMonth": "This month",
+    "today": "Today",
+    "yesterday": "Yesterday"
+  },
   "export": "Export CSV",
   "groupBy": {
     "category": "Category",

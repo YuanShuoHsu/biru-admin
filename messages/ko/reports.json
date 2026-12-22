@@ -74,6 +74,12 @@
       "store": "이 매장"
     }
   },
+  "dateShortcuts": {
+    "lastMonth": "지난달",
+    "thisMonth": "이번 달",
+    "today": "오늘",
+    "yesterday": "어제"
+  },
   "export": "CSV 내보내기",
   "groupBy": {
     "category": "카테고리",
