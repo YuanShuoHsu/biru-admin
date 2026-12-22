@@ -241,7 +241,8 @@
       "options": {
         "false": "미등록",
         "true": "등록됨"
-      }
+      },
+      "sectionHidden": "등록됨, 섹션은 숨김"
     },
     "priceHelperText": "{hasSuggestedPrice, select, true {비워 두면 브랜드를 따릅니다. 현재 권장 판매가 {price}} other {비워 두면 브랜드를 따릅니다. 권장 판매가가 아직 없습니다}}",
     "priceSetByBrand": "이 매장은 브랜드의 가격과 할인 가격을 따릅니다"
@@ -360,6 +361,7 @@
       "helperText": "켜면 이 섹션과 하위 상품이 이 매장의 주문 페이지에 표시되지 않습니다",
       "label": "이 매장의 주문 메뉴에서 숨기기",
       "options": {
+        "byParent": "상위 섹션에 따라 숨김",
         "false": "표시",
         "true": "숨김"
       },

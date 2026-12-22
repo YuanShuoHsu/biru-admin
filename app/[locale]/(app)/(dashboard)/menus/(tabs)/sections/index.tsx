@@ -34,6 +34,9 @@ const ActionsStack = styled(Stack)(({ theme }) => ({
   gap: theme.spacing(1),
 }));
 
+const getVisibility = ({ hiddenByParent, settings }: StoreCatalogSection) =>
+  settings.hidden ? "true" : hiddenByParent ? "byParent" : "false";
+
 interface MenusSectionsProps {
   canViewAuditLog?: boolean;
   canWrite?: boolean;
@@ -165,14 +168,14 @@ const MenusSections = ({
         headerName: tMenus("sections.hidden.status"),
         renderCell: ({ row }: GridRenderCellParams<StoreCatalogSection>) => (
           <Chip
-            color={row.settings.hidden ? "default" : "success"}
-            label={tMenus(`sections.hidden.options.${row.settings.hidden}`)}
+            color={getVisibility(row) === "false" ? "success" : "default"}
+            label={tMenus(`sections.hidden.options.${getVisibility(row)}`)}
             size="small"
             variant="outlined"
           />
         ),
-        valueGetter: (_value: unknown, { settings }: StoreCatalogSection) =>
-          tMenus(`sections.hidden.options.${settings.hidden}`),
+        valueGetter: (_value: unknown, row: StoreCatalogSection) =>
+          tMenus(`sections.hidden.options.${getVisibility(row)}`),
       },
       ...(stationNames
         ? [

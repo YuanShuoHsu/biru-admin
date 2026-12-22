@@ -241,7 +241,8 @@
       "options": {
         "false": "Not listed",
         "true": "Listed"
-      }
+      },
+      "sectionHidden": "Listed, but section is hidden"
     },
     "priceHelperText": "{hasSuggestedPrice, select, true {Leave blank to follow the brand, now {price}} other {Leave blank to follow the brand, which has no suggested price yet}}",
     "priceSetByBrand": "This store follows the brand's prices and promotions"
@@ -360,6 +361,7 @@
       "helperText": "When on, this section and everything under it are left out of this store's ordering page",
       "label": "Hide on this store's order menu",
       "options": {
+        "byParent": "Hidden with parent section",
         "false": "Shown",
         "true": "Hidden"
       },
