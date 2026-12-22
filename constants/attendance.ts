@@ -23,6 +23,7 @@ export const ATTENDANCE_NAV_GROUPS: {
   {
     children: [
       { path: "/attendance/mine/shifts" },
+      { path: "/attendance/mine/availability" },
       { path: "/attendance/mine/requests" },
       { path: "/attendance/mine/parental-returns" },
       { path: "/attendance/mine/leave" },
@@ -41,6 +42,10 @@ export const ATTENDANCE_NAV_GROUPS: {
         permission: { shift: ["read"] },
       },
       { path: "/attendance/schedule/shifts", permission: { shift: ["read"] } },
+      {
+        path: "/attendance/schedule/availability",
+        permission: { shift: ["read"] },
+      },
       {
         path: "/attendance/schedule/reviews",
         permission: { attendanceRequest: ["read"] },
@@ -119,6 +124,10 @@ export const NORMAL_DAILY_WORK_HOURS = 8;
 export const MAX_DAILY_WORK_HOURS = 12;
 
 export const ALLOWED_IPS_MAX = 30;
+
+export const WEEKLY_AVAILABILITY_MAX = 50;
+
+export const AVAILABILITY_EXCEPTIONS_MAX = 400;
 
 export const NOTICE_TERMINATION_REASONS = [
   "layoff",

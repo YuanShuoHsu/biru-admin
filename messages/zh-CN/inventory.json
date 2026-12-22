@@ -593,6 +593,22 @@
         "label": "单位成本"
       }
     },
+    "instructions": {
+      "actions": {
+        "updateInstructions": {
+          "success": "已更新制作步骤",
+          "title": "编辑制作步骤"
+        }
+      },
+      "add": "新增步骤",
+      "empty": "尚未设置制作步骤",
+      "label": "制作步骤",
+      "moveDown": "下移",
+      "moveUp": "上移",
+      "placeholder": "请输入您的制作步骤",
+      "remove": "移除步骤",
+      "step": "步骤 {number}"
+    },
     "label": "食谱",
     "margin": {
       "label": "毛利率"

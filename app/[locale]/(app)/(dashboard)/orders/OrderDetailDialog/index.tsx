@@ -672,6 +672,41 @@ const OrderDetailDialog = ({
                       {notification.error}
                     </Typography>
                   )}
+                  {!!notification.refundStatus && (
+                    <Chip
+                      color={
+                        notification.refundStatus === "refunded"
+                          ? "success"
+                          : "warning"
+                      }
+                      label={tOrders(
+                        `detail.notifications.refundStatus.${notification.refundStatus}`,
+                      )}
+                      size="small"
+                      variant="outlined"
+                    />
+                  )}
+                  {!!notification.refundedAt && (
+                    <Typography color="textSecondary" variant="caption">
+                      {format.dateTime(
+                        new Date(notification.refundedAt),
+                        "short",
+                      )}
+                    </Typography>
+                  )}
+                  {!!notification.refundOperatorEmail && (
+                    <Typography color="textSecondary" variant="caption">
+                      {tOrders("detail.notifications.refundOperator", {
+                        email: notification.refundOperatorEmail,
+                        name: notification.refundOperatorName || "-",
+                      })}
+                    </Typography>
+                  )}
+                  {!!notification.refundError && (
+                    <Typography color="error" variant="caption">
+                      {notification.refundError}
+                    </Typography>
+                  )}
                 </NotificationStack>
               }
             />

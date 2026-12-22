@@ -1,4 +1,5 @@
 import LowStockAlerts from "./LowStockAlerts";
+import PushNotifications from "./PushNotifications";
 import { DashboardStack, HeaderStack } from "./styled";
 
 import { verifyAdminAccess } from "@/utils/session";
@@ -27,6 +28,7 @@ const DashboardLayout = async ({
       {subheader}
       {children}
       <LowStockAlerts />
+      <PushNotifications />
     </DashboardStack>
   );
 };
