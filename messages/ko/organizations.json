@@ -419,11 +419,14 @@
     "placeholder": "귀하의 조직명을 입력해 주세요"
   },
   "operatingType": {
+    "label": "운영 형태",
     "options": {
       "direct": "직영",
       "franchise": "가맹",
       "unclassified": "미분류"
-    }
+    },
+    "success": "운영 형태를 업데이트했습니다",
+    "update": "운영 형태 설정"
   },
   "points": {
     "adjust": {
