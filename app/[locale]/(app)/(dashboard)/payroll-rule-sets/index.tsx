@@ -58,8 +58,12 @@ const WAGE_FIELDS = [
 const isUnconfirmed = ({ unconfirmed }: PayrollRuleSet) =>
   unconfirmed.includes("minimumHourlyWageCents");
 
+const hasOutdatedGrades = ({ outdatedGrades }: PayrollRuleSet) =>
+  outdatedGrades.length > 0;
+
 const STATUS_COLORS = {
   confirmed: "success",
+  outdatedGrades: "warning",
   stale: "warning",
   unconfirmed: "warning",
 } as const;
@@ -69,7 +73,9 @@ const getStatus = (ruleSet: PayrollRuleSet): keyof typeof STATUS_COLORS =>
     ? "stale"
     : isUnconfirmed(ruleSet)
       ? "unconfirmed"
-      : "confirmed";
+      : hasOutdatedGrades(ruleSet)
+        ? "outdatedGrades"
+        : "confirmed";
 
 interface PayrollRuleSetsProps {
   ruleSets: PayrollRuleSet[];
@@ -131,11 +137,20 @@ const PayrollRuleSets = ({ ruleSets }: PayrollRuleSetsProps) => {
     try {
       setIngesting(true);
 
-      const { checked, holidayYears, rejected, skipped, written } =
-        await fetcher<PayrollRuleIngestResult>(
-          `${PAYROLL_RULE_SETS_PATH}/ingest`,
-          { method: "POST" },
-        );
+      const {
+        checked,
+        holidayYears,
+        missingHolidayYears,
+        rejected,
+        skipped,
+        written,
+      } = await fetcher<PayrollRuleIngestResult>(
+        `${PAYROLL_RULE_SETS_PATH}/ingest`,
+        { method: "POST" },
+      );
+
+      const years = (values: number[]) =>
+        format.list(values.map(String), "enumeration");
 
       const periods = (values: string[]) =>
         values.length
@@ -144,18 +159,26 @@ const PayrollRuleSets = ({ ruleSets }: PayrollRuleSetsProps) => {
 
       const result = tPayrollRuleSets("ingest.result", {
         holidays: holidayYears.length
-          ? format.list(holidayYears.map(String), "enumeration")
+          ? years(holidayYears)
           : tPayrollRuleSets("ingest.none"),
         rejected: periods(rejected),
         skipped: periods(skipped),
         written: periods(written),
       });
 
+      const warnings = [
+        !checked && tPayrollRuleSets("ingest.unchecked"),
+        missingHolidayYears.length > 0 &&
+          tPayrollRuleSets("ingest.missingHolidays", {
+            years: years(missingHolidayYears),
+          }),
+      ].filter(Boolean);
+
       enqueueSnackbar(
-        checked ? result : `${result} ${tPayrollRuleSets("ingest.unchecked")}`,
-        checked
-          ? { variant: "success" }
-          : { persist: true, variant: "warning" },
+        [result, ...warnings].join(" "),
+        warnings.length
+          ? { persist: true, variant: "warning" }
+          : { variant: "success" },
       );
 
       mutate();
@@ -241,9 +264,17 @@ const PayrollRuleSets = ({ ruleSets }: PayrollRuleSetsProps) => {
     [format, formatMoney, formatMonth, handleConfirm, tPayrollRuleSets],
   );
 
-  const unconfirmedRuleSets = rows
-    .filter(isUnconfirmed)
-    .toSorted((a, b) => a.effectiveFrom.localeCompare(b.effectiveFrom));
+  const rowsByMonth = rows.toSorted((a, b) =>
+    a.effectiveFrom.localeCompare(b.effectiveFrom),
+  );
+  const unconfirmedRuleSets = rowsByMonth.filter(isUnconfirmed);
+  const outdatedRuleSets = rowsByMonth.filter(hasOutdatedGrades);
+
+  const formatPeriods = (ruleSets: PayrollRuleSet[]) =>
+    format.list(
+      ruleSets.map(({ effectiveFrom }) => formatMonth(effectiveFrom)),
+      "enumeration",
+    );
 
   return (
     <>
@@ -280,12 +311,14 @@ const PayrollRuleSets = ({ ruleSets }: PayrollRuleSetsProps) => {
           severity="warning"
         >
           {tPayrollRuleSets("unconfirmedAlert", {
-            periods: format.list(
-              unconfirmedRuleSets.map(({ effectiveFrom }) =>
-                formatMonth(effectiveFrom),
-              ),
-              "enumeration",
-            ),
+            periods: formatPeriods(unconfirmedRuleSets),
+          })}
+        </Alert>
+      )}
+      {outdatedRuleSets.length > 0 && (
+        <Alert severity="warning">
+          {tPayrollRuleSets("outdatedGradesAlert", {
+            periods: formatPeriods(outdatedRuleSets),
           })}
         </Alert>
       )}

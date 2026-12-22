@@ -11955,6 +11955,8 @@ export interface components {
       /** @description 最新一期且本月（平台時區）尚未成功確認官方來源 */
       stale: boolean;
       unconfirmed: "minimumHourlyWageCents"[];
+      /** @description 第一級低於該期每月最低工資、仍沿用舊表的投保級距 */
+      outdatedGrades: ("laborGrades" | "occupationalGrades" | "healthGrades")[];
       /** Format: date-time */
       createdAt: string;
     };
@@ -11964,6 +11966,8 @@ export interface components {
       rejected: string[];
       checked: boolean;
       holidayYears: number[];
+      /** @description 必要年度（今年，11 月起含明年）中這次沒寫入國定假日的年度 */
+      missingHolidayYears: number[];
     };
     ConfirmRuleSetDto: {
       minimumHourlyWageCents: string;
@@ -40485,6 +40489,9 @@ export const deletedRecordRestoreBlockedByValues: ReadonlyArray<
 export const payrollRuleSetResponseDtoUnconfirmedValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["PayrollRuleSetResponseDto"]["unconfirmed"]
 > = ["minimumHourlyWageCents"];
+export const payrollRuleSetResponseDtoOutdatedGradesValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["PayrollRuleSetResponseDto"]["outdatedGrades"]
+> = ["laborGrades", "occupationalGrades", "healthGrades"];
 export const payrollMonthlyProrationValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["PayrollMonthlyProration"]
 > = ["thirtyDays", "calendarDays"];
