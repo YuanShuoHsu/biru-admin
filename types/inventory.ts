@@ -1,5 +1,4 @@
 import {
-  baseUnitCodeValues,
   ingredientFilterFieldValues,
   ingredientSortFieldValues,
   inventoryReceiptFilterFieldValues,
@@ -75,8 +74,8 @@ export type CreatePurchaseOrderDto =
 export type UpdatePurchaseOrderDto =
   components["schemas"]["UpdatePurchaseOrderDto"];
 
-export type BaseUnitCode = (typeof baseUnitCodeValues)[number];
 export type UnitCode = components["schemas"]["UnitCode"];
+export type BaseUnitCode = Exclude<UnitCode, "KGM" | "LTR">;
 
 export type IngredientFilterField =
   (typeof ingredientFilterFieldValues)[number];

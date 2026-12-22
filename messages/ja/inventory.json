@@ -225,6 +225,7 @@
       "placeholder": "在庫変動の備考を入力してください"
     },
     "unitCode": {
+      "changeWarning": "計量単位を変更した場合は、在庫と在庫僅少のしきい値を入力し直してください。レシピの使用量は換算されないため、この食材を使うレシピを修正してください。",
       "label": "計量単位",
       "placeholder": "計量単位を選択してください"
     },
@@ -518,6 +519,12 @@
       "editRecipe": {
         "success": "レシピを更新しました",
         "title": "レシピを編集"
+      },
+      "exportRecipeBookPdf": {
+        "title": "全レシピの PDF をエクスポート"
+      },
+      "exportRecipePdf": {
+        "title": "PDF をエクスポート"
       },
       "label": "操作",
       "updateRecipe": {

@@ -225,6 +225,7 @@
       "placeholder": "请输入您的库存异动备注"
     },
     "unitCode": {
+      "changeWarning": "更换计量单位后，请重新填写库存与低库存警示量。食谱用量不会换算，请修改使用这个食材的食谱。",
       "label": "计量单位",
       "placeholder": "请选择您的计量单位"
     },
@@ -518,6 +519,12 @@
       "editRecipe": {
         "success": "已更新食谱",
         "title": "编辑食谱"
+      },
+      "exportRecipeBookPdf": {
+        "title": "导出整本食谱 PDF"
+      },
+      "exportRecipePdf": {
+        "title": "导出 PDF"
       },
       "label": "操作",
       "updateRecipe": {

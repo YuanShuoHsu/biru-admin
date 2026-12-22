@@ -98,7 +98,7 @@ MUI v9 搭配自訂主題（`theme.ts`），透過 CSS 變數支援淺色／深�
 
 `lib/auth-client.ts` 的 `better-auth` client 搭配 `adminClient` 與 `organizationClient` plugin。登入流程：登入 → 驗證平台管理員或組織成員身分（否則導向 `/auth/no-access`）→ 導向 `DEFAULT_AUTHENTICATED_ROUTE`（`/dashboard`）。
 
-本 app 只有登入本 app 所需的頁面。會員自己的帳號頁（註冊、訂單、優惠券、點數、帳號與安全設定、刪除帳號）只在 biru 前台：帳號選單、drawer 與登入連結會在前台開啟它們（`hooks/useAuth.ts` 的 `useStorefrontHref`／`useStorefrontNavItem`），標籤、圖示與 query 取自 `hooks/useRoutes.ts` 裡保留的 `auth` 項目。不要把它們加回這裡。
+本 app 只有登入本 app 所需的頁面。會員自己的帳號頁（註冊、訂單、優惠券、點數、帳號與安全設定、刪除帳號）只在 biru 前台：帳號選單、drawer 與登入連結會在前台開啟它們（`hooks/useAuth.ts` 的 `useStorefrontHref`／`useStorefrontNavItem`），標籤、圖示與 query 取自 `hooks/useRoutes.ts` 裡保留的 `auth` 與 `game` 項目。不要把它們加回這裡。
 
 建立在 better-auth 上的身分驗證 UI（登入、雙重驗證、email 驗證、重設密碼），流程與版面取自 better-auth 自己的 demo（better-auth repo 的 `demo/nextjs`），demo 沒有的再參考 Better Auth UI：功能放在哪張卡片、有哪些步驟與狀態。用本 repo 的 MUI 元件與慣例實作（React Hook Form + Zod、dialog store、next-intl）；絕不安裝 Better Auth UI，也不複製它的 markup 或翻譯。
 

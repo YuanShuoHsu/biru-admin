@@ -471,6 +471,10 @@ const Suppliers = ({
             ))}
           </ChipsStack>
         ),
+        valueFormatter: (value: Supplier["ingredients"]) =>
+          value
+            .map(({ name }) => localize(name, locale))
+            .join(tCommon("delimiter")),
       },
       {
         field: "note",

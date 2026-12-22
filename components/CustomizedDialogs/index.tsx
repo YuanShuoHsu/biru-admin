@@ -71,9 +71,11 @@ const CustomizedDialogs = () => {
     showConfirm,
     title,
   } = useDialogStore((state) => state);
-  const { resetUploadAvatar } = useUploadAvatarStore((state) => state);
+  const { processing, resetUploadAvatar } = useUploadAvatarStore(
+    (state) => state,
+  );
 
-  const loading = cancelLoading || confirmLoading;
+  const loading = cancelLoading || confirmLoading || processing;
 
   const { enqueueSnackbar } = useSnackbar();
 
@@ -159,7 +161,7 @@ const CustomizedDialogs = () => {
           <Button
             autoFocus={!formId}
             form={formId}
-            loading={confirmLoading}
+            loading={confirmLoading || processing}
             loadingPosition="end"
             onClick={formId ? undefined : handleConfirm}
             type={formId ? "submit" : "button"}

@@ -268,7 +268,7 @@ const MenusModifiers = ({
           orderModeValues
             .filter((mode) => settings.availableModes.includes(mode))
             .map((mode) => tOrder(`mode.${mode}.label`))
-            .join(" "),
+            .join(tCommon("delimiter")),
       },
       {
         field: "inventoryLevel",

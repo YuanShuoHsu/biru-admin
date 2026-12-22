@@ -11,6 +11,7 @@ import useSWR from "swr";
 import { type CatalogItemForm, useCatalogItemFormSchema } from "./definitions";
 import OrderedPickerField from "./OrderedPickerField";
 
+import CatalogModifierPicker from "@/components/CatalogModifierPicker";
 import CheckboxesGroup from "@/components/CheckboxesGroup";
 import FormBox from "@/components/FormBox";
 import LocalizedTextFields from "@/components/LocalizedTextFields";
@@ -21,6 +22,7 @@ import { SERVING_TEMPERATURE_OF_LEVEL } from "@/constants/menus";
 import { arrayMove } from "@dnd-kit/helpers";
 import { zodResolver } from "@hookform/resolvers/zod";
 
+import { useCatalogModifierOptions } from "@/hooks/useCatalogModifierOptions";
 import { useUploadAvatarSrc } from "@/hooks/useUploadAvatarSrc";
 
 import { apiClient } from "@/lib/api-client";
@@ -51,7 +53,6 @@ import {
 import type {
   CatalogItem,
   CatalogItemListResponse,
-  CatalogModifierGroupListResponse,
   CatalogSection,
   CatalogSectionListResponse,
 } from "@/types/catalog";
@@ -69,7 +70,6 @@ import { localize } from "@/utils/locale";
 
 const IMAGE_UPLOAD_PATH = "/api/images/catalogItem";
 const MAX_PRICE = 99999999.99;
-const MODIFIER_GROUPS_URL = "/api/catalog/modifier-groups";
 const SECTIONS_URL = "/api/catalog/sections";
 
 type AddOn = CatalogItemForm["addOns"][number];
@@ -145,11 +145,11 @@ const CatalogItemDialog = ({
   const ownerOrganizationId = item?.ownerOrganizationId ?? null;
 
   const {
-    data: { data: modifierGroups } = { data: [] },
-    isLoading: modifierGroupsLoading,
-  } = useSWR("catalog-item-modifier-group-options", () =>
-    fetcher<CatalogModifierGroupListResponse>(MODIFIER_GROUPS_URL),
-  );
+    groups: modifierGroups,
+    groupsLoading: modifierGroupsLoading,
+    options: modifierOptions,
+    optionsLoading: modifierOptionsLoading,
+  } = useCatalogModifierOptions();
   const { data: addOnOptions = [], isLoading: addOnOptionsLoading } = useSWR(
     ["catalog-item-add-on-options", ownerOrganizationId],
     getAddOnOptions,
@@ -167,6 +167,7 @@ const CatalogItemDialog = ({
       addOns: item?.addOns ?? [],
       description: item?.description ?? {},
       discontinued: item?.discontinued ?? false,
+      excludedModifierIds: item?.excludedModifierIds ?? [],
       fixedSpiceLevel: item?.fixedSpiceLevel ?? null,
       fixedSweetnessLevel: item?.fixedSweetnessLevel ?? null,
       modifierGroupIds: item?.modifierGroupIds ?? [],
@@ -226,6 +227,10 @@ const CatalogItemDialog = ({
   });
   const discontinued = useWatch({ control, name: "discontinued" });
   const modifierGroupIds = useWatch({ control, name: "modifierGroupIds" });
+  const excludedModifierIds = useWatch({
+    control,
+    name: "excludedModifierIds",
+  });
   const addOns = useWatch({ control, name: "addOns" });
 
   const selectedAddOnKeys = new Set(addOns.map(getAddOnKey));
@@ -234,6 +239,7 @@ const CatalogItemDialog = ({
     addOns,
     description,
     discontinued,
+    excludedModifierIds,
     fixedSpiceLevel,
     fixedSweetnessLevel,
     modifierGroupIds,
@@ -257,6 +263,7 @@ const CatalogItemDialog = ({
         ),
         description,
         discontinued,
+        excludedModifierIds,
         fixedSpiceLevel,
         fixedSweetnessLevel: sweetness === "Fixed" ? fixedSweetnessLevel : null,
         modifierGroupIds,
@@ -770,6 +777,20 @@ const CatalogItemDialog = ({
             !modifierGroupIds.includes(group.id),
         )}
         placeholder={tCatalog("items.modifierGroupIds.placeholder")}
+      />
+      <CatalogModifierPicker
+        error={errors.excludedModifierIds?.message}
+        helperText={tCatalog("items.excludedModifierIds.helperText")}
+        label={`${tCatalog("items.excludedModifierIds.label")} ${tCommon("optional")}`}
+        loading={modifierOptionsLoading}
+        onChange={(modifierIds) => setValue("excludedModifierIds", modifierIds)}
+        options={modifierOptions.filter(
+          ({ group, modifier }) =>
+            modifierGroupIds.includes(group.id) ||
+            excludedModifierIds.includes(modifier.id),
+        )}
+        placeholder={tCatalog("items.excludedModifierIds.placeholder")}
+        value={excludedModifierIds}
       />
       <OrderedPickerField
         entries={addOns.map((addOn) => {

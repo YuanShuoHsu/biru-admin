@@ -225,6 +225,7 @@
       "placeholder": "Please enter your Stock change notes"
     },
     "unitCode": {
+      "changeWarning": "After changing the unit, enter the stock and the low stock threshold again. Recipe quantities are not converted, so update the recipes that use this ingredient.",
       "label": "Unit",
       "placeholder": "Please select your unit"
     },
@@ -518,6 +519,12 @@
       "editRecipe": {
         "success": "Recipe updated",
         "title": "Edit recipe"
+      },
+      "exportRecipeBookPdf": {
+        "title": "Export recipe book PDF"
+      },
+      "exportRecipePdf": {
+        "title": "Export PDF"
       },
       "label": "Actions",
       "updateRecipe": {

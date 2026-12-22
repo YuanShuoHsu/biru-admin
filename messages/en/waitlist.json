@@ -43,8 +43,8 @@
     "label": "Waitlist board"
   },
   "count": "{count, plural, one {# party} other {# parties}}",
-  "disabled": "The walk-in waitlist is off for this store. Turn it on from the Waitlist tab in organization settings.",
-  "disabledWithTickets": "The walk-in waitlist is off, so no new tickets can be taken. You can still handle the tickets below as usual. To take tickets again, turn it on from the Waitlist tab in organization settings.",
+  "disabled": "The walk-in waitlist opens once this store has dine-in tables. Set the number of dine-in tables on the In-store ordering tab in organization settings.",
+  "disabledWithTickets": "The walk-in waitlist is off, so no new tickets can be taken. You can still handle the tickets below as usual. To take tickets again, set the number of dine-in tables on the In-store ordering tab in organization settings.",
   "edit": {
     "action": "Edit",
     "label": "Edit waitlist entry",
@@ -52,7 +52,7 @@
     "success": "Updated {ticketNumber}",
     "unavailable": "{ticketNumber} can no longer be edited"
   },
-  "empty": "No one is waiting",
+  "empty": "No tickets right now",
   "group": "Group {prefix}",
   "label": "Waitlist",
   "list": {
