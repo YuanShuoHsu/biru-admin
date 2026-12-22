@@ -96,18 +96,22 @@ const ModifierRecipePage = async ({
   );
   const memberRole = await getMemberRole(organization.id);
 
-  const canCreate = hasRolePermission(memberRole, {
-    inventory: ["create"],
-  });
+  const canCreate =
+    !organization.closedAt &&
+    hasRolePermission(memberRole, {
+      inventory: ["create"],
+    });
   const canViewAuditLog = hasRolePermission(memberRole, {
     auditLog: ["read"],
   });
   const canViewPurchasing = hasRolePermission(memberRole, {
     purchasing: ["read"],
   });
-  const canWrite = hasRolePermission(memberRole, {
-    inventory: ["update"],
-  });
+  const canWrite =
+    !organization.closedAt &&
+    hasRolePermission(memberRole, {
+      inventory: ["update"],
+    });
 
   return (
     <Suspense fallback={<BoundRecipe loading />}>
