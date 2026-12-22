@@ -20,6 +20,7 @@
     "message": "錯誤訊息",
     "name": "名稱",
     "removedIngredients": "移除的材料",
+    "removedModifierGroups": "移除的選項群組",
     "replacedModifier": "原本綁定的客製化選項",
     "row": "列號",
     "success": "匯入完成：新增 {created} 筆、更新 {updated} 筆",

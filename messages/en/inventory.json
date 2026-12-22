@@ -20,6 +20,7 @@
     "message": "Error message",
     "name": "Name",
     "removedIngredients": "Removed ingredients",
+    "removedModifierGroups": "Removed modifier groups",
     "replacedModifier": "Previously linked modifier",
     "row": "Row",
     "success": "Import complete: {created} created, {updated} updated",

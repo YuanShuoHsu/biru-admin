@@ -20,6 +20,7 @@
     "message": "错误信息",
     "name": "名称",
     "removedIngredients": "移除的材料",
+    "removedModifierGroups": "移除的选项组",
     "replacedModifier": "原本绑定的定制选项",
     "row": "行号",
     "success": "导入完成：新增 {created} 条、更新 {updated} 条",
