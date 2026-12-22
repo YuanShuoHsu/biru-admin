@@ -48,6 +48,10 @@
   "edit": {
     "action": "Edit",
     "label": "Edit waitlist entry",
+    "regroup": {
+      "called": "This party size belongs to group {prefix}. Saving cancels the call for {ticketNumber} and gives the party a new number at the end of group {prefix}. Changing the size back won't restore the number.",
+      "waiting": "This party size belongs to group {prefix}. Saving replaces {ticketNumber} with a new number at the end of group {prefix}. Changing the size back won't restore the number."
+    },
     "renumbered": "Party size moved to another group: {from} is now {to}, at the end of the line",
     "success": "Updated {ticketNumber}",
     "unavailable": "{ticketNumber} can no longer be edited"

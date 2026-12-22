@@ -195,9 +195,7 @@ const WaitlistTickets = ({
       setDialog({
         content: (
           <WaitlistTicketDialog
-            maxPartySize={Math.max(
-              ...waitlist.groups.map(({ maxPartySize }) => maxPartySize),
-            )}
+            groups={waitlist.groups}
             mutate={() => mutate()}
             organizationSlug={organizationSlug}
             ticket={current}

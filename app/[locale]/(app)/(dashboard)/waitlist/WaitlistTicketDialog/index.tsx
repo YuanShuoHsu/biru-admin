@@ -24,6 +24,7 @@ import { useDialogStore } from "@/providers/dialog-store-provider";
 import { staffWaitlistTicketDtoLangValues } from "@/types/api";
 import type {
   StaffWaitlistTicketDto,
+  WaitlistGroup,
   WaitlistTicketListItem,
   WaitlistTicketResponse,
 } from "@/types/waitlist";
@@ -35,7 +36,7 @@ import { type FetchError, fetcher } from "@/utils/fetcher";
 export const WAITLIST_TICKET_FORM_ID = "waitlist-ticket-form";
 
 interface WaitlistTicketDialogProps {
-  maxPartySize: number;
+  groups: WaitlistGroup[];
   mutate: () => void;
   organizationSlug: string;
   ticket?: WaitlistTicketListItem;
@@ -43,7 +44,7 @@ interface WaitlistTicketDialogProps {
 }
 
 const WaitlistTicketDialog = ({
-  maxPartySize,
+  groups,
   mutate,
   organizationSlug,
   ticket,
@@ -87,6 +88,15 @@ const WaitlistTicketDialog = ({
   });
 
   const { mask, placeholder } = getPhoneFormatting(countryCode);
+
+  const maxPartySize = Math.max(
+    ...groups.map(({ maxPartySize }) => maxPartySize),
+  );
+  const group = groups.find(
+    ({ maxPartySize, minPartySize }) =>
+      minPartySize <= Number(partySize) && Number(partySize) <= maxPartySize,
+  );
+  const isRegrouped = !!ticket && !!group && group.prefix !== ticket.prefix;
 
   const onSubmitHandler = async ({
     countryCode,
@@ -190,6 +200,16 @@ const WaitlistTicketDialog = ({
           ),
         )}
       </TextField>
+      {isRegrouped && (
+        <Alert severity="warning">
+          {tWaitlist(
+            ticket.status === "called"
+              ? "edit.regroup.called"
+              : "edit.regroup.waiting",
+            { prefix: group.prefix, ticketNumber: ticket.ticketNumber },
+          )}
+        </Alert>
+      )}
       <TextField
         error={!!errors.name}
         fullWidth
