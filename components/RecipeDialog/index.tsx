@@ -14,13 +14,12 @@ import NumberSpinner from "@/components/NumberSpinner";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 
-import { SHELF_LIFE_DAYS_MAX } from "@/constants/inventory";
+import { SHELF_LIFE_DAYS_MAX, unitCodeOptionsOf } from "@/constants/inventory";
 
 import { MenuItem, TextField } from "@mui/material";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
-import { unitCodeValues } from "@/types/api";
 import type { Recipe } from "@/types/inventory";
 
 import { getErrorMessage } from "@/utils/errors";
@@ -43,6 +42,7 @@ const RecipeDialog = ({
   const tInventory = useTranslations("inventory");
 
   const unbound = !recipe?.menuItemId;
+  const unitCodes = unitCodeOptionsOf(recipe?.recipeYieldUnitCode);
 
   const recipeFormSchema = useRecipeFormSchema(unbound);
   const {
@@ -195,9 +195,7 @@ const RecipeDialog = ({
               select: {
                 displayEmpty: true,
                 renderValue: (selected) => {
-                  const value = unitCodeValues.find(
-                    (unit) => unit === selected,
-                  );
+                  const value = unitCodes.find((unit) => unit === selected);
 
                   return value ? (
                     tInventory(`units.${value}`)
@@ -215,7 +213,7 @@ const RecipeDialog = ({
             <MenuItem value="">
               <em>{tInventory("recipes.recipeYieldUnitCode.placeholder")}</em>
             </MenuItem>
-            {unitCodeValues.map((value) => (
+            {unitCodes.map((value) => (
               <MenuItem key={value} value={value}>
                 {tInventory(`units.${value}`)}
               </MenuItem>

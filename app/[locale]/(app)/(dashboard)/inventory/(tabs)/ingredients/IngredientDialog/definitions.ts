@@ -3,7 +3,8 @@ import * as z from "zod";
 
 import { SHELF_LIFE_DAYS_MAX, UNIT_FACTORS } from "@/constants/inventory";
 
-import { allergenValues, unitCodeValues } from "@/types/api";
+import { allergenValues } from "@/types/api";
+import type { UnitCode } from "@/types/inventory";
 
 import { maxPackages } from "@/utils/ingredients";
 import { refineRequiredLocalizedText } from "@/utils/locale";
@@ -13,6 +14,7 @@ export const useIngredientFormSchema = (
   recountOnTrackingRestore: boolean,
   stockEditable: boolean,
   editable: boolean,
+  unitCodes: UnitCode[],
 ) => {
   const tValidation = useTranslations("validation");
 
@@ -55,7 +57,7 @@ export const useIngredientFormSchema = (
         refineRequiredLocalizedText(tValidation("localizedText.required")),
       ),
     unitCode: z.string().pipe(
-      z.enum(unitCodeValues, {
+      z.enum(unitCodes, {
         error: tValidation("unitCode.notSelected"),
       }),
     ),

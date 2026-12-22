@@ -24,6 +24,7 @@ import {
   BASE_UNIT_CODES,
   SHELF_LIFE_DAYS_MAX,
   UNIT_FACTORS,
+  unitCodeOptionsOf,
 } from "@/constants/inventory";
 
 import { useFormatMoney } from "@/hooks/useFormatMoney";
@@ -48,7 +49,6 @@ import { styled } from "@mui/material/styles";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
-import { unitCodeValues } from "@/types/api";
 import type {
   CreateIngredientDto,
   Ingredient,
@@ -149,11 +149,15 @@ const IngredientDialog = ({
   const savedUnlimited = !!ingredient?.unlimitedStock;
   const editable = !ingredient || canWrite;
   const stockEditable = !ingredient || canRecordTransaction;
+  const initialUnitCode =
+    ingredient?.eligibleQuantityUnitCode ?? ingredient?.unitCode;
+  const unitCodes = unitCodeOptionsOf(initialUnitCode);
   const ingredientFormSchema = useIngredientFormSchema(
     canViewPurchasing,
     savedUnlimited && canRecordTransaction,
     stockEditable,
     editable,
+    unitCodes,
   );
   const {
     control,
@@ -185,8 +189,7 @@ const IngredientDialog = ({
       url: ingredient?.url || "",
       name: ingredient?.name || {},
       supplierId: ingredient?.supplierId || "",
-      unitCode:
-        ingredient?.eligibleQuantityUnitCode || ingredient?.unitCode || "",
+      unitCode: initialUnitCode || "",
       unlimitedStock: ingredient?.unlimitedStock ?? false,
     },
     resolver: zodResolver(ingredientFormSchema),
@@ -206,8 +209,7 @@ const IngredientDialog = ({
   const unitCode = useWatch({ control, name: "unitCode" });
   const unlimitedStock = useWatch({ control, name: "unlimitedStock" });
 
-  const packageUnitCode =
-    unitCodeValues.find((unit) => unit === unitCode) ?? null;
+  const packageUnitCode = unitCodes.find((unit) => unit === unitCode) ?? null;
   const baseUnitCode = packageUnitCode && BASE_UNIT_CODES[packageUnitCode];
   const baseQuantity =
     (recipeId ? 1 : Number(eligibleQuantity)) *
@@ -356,7 +358,7 @@ const IngredientDialog = ({
       ...(values.beefOrigins.length && { beef: values.beefOrigins }),
     };
 
-    const body: CreateIngredientDto = {
+    const body: Omit<CreateIngredientDto, "unitCode"> = {
       name: values.name,
       brand: values.brand || null,
       // 自製半成品的標示由來源食譜推算，送出非預設值會被 API 拒絕
@@ -381,7 +383,6 @@ const IngredientDialog = ({
         supplierId: values.supplierId || null,
       }),
       recipeId: values.recipeId || null,
-      unitCode: BASE_UNIT_CODES[values.unitCode],
       lowStockThreshold:
         values.lowStockThreshold === initialLowStockThreshold
           ? (ingredient?.lowStockThreshold ?? null)
@@ -400,6 +401,8 @@ const IngredientDialog = ({
       url: values.url || null,
     };
 
+    const baseUnit = BASE_UNIT_CODES[values.unitCode];
+
     await submit(async () => {
       if (imageSrc !== (ingredient?.imageUrl || null)) {
         body.image =
@@ -413,11 +416,18 @@ const IngredientDialog = ({
       return ingredient
         ? apiClient.PATCH("/api/ingredients/{ingredientId}", {
             params: { path: { ingredientId: ingredient.id } },
-            body,
+            // 既有的毫升食材沒改單位時不送，API 不再接受 MLT
+            body: {
+              ...body,
+              ...(baseUnit !== "MLT" && { unitCode: baseUnit }),
+            },
           })
         : apiClient.POST("/api/organizations/{organizationSlug}/ingredients", {
             params: { path: { organizationSlug } },
-            body,
+            body: {
+              ...body,
+              unitCode: baseUnit as CreateIngredientDto["unitCode"],
+            },
           });
     });
   };
@@ -495,10 +505,14 @@ const IngredientDialog = ({
         onChange={(_, value) => {
           setRecipe(value);
           setValue("recipeId", value?.id ?? "");
-          if (value?.recipeYieldUnitCode)
-            setValue("unitCode", BASE_UNIT_CODES[value.recipeYieldUnitCode], {
-              shouldValidate: isSubmitted,
-            });
+          if (value?.recipeYieldUnitCode) {
+            const yieldUnitCode = BASE_UNIT_CODES[value.recipeYieldUnitCode];
+            setValue(
+              "unitCode",
+              unitCodes.includes(yieldUnitCode) ? yieldUnitCode : "",
+              { shouldValidate: isSubmitted },
+            );
+          }
         }}
         renderInput={(params) => (
           <TextField
@@ -591,9 +605,7 @@ const IngredientDialog = ({
               select: {
                 displayEmpty: true,
                 renderValue: (selected) => {
-                  const value = unitCodeValues.find(
-                    (unit) => unit === selected,
-                  );
+                  const value = unitCodes.find((unit) => unit === selected);
 
                   return value ? (
                     tInventory(`units.${value}`)
@@ -609,7 +621,7 @@ const IngredientDialog = ({
             <MenuItem disabled value="">
               <em>{tInventory(`${unitField}.placeholder`)}</em>
             </MenuItem>
-            {unitCodeValues.map((value) => (
+            {unitCodes.map((value) => (
               <MenuItem key={value} value={value}>
                 {tInventory(`units.${value}`)}
               </MenuItem>
