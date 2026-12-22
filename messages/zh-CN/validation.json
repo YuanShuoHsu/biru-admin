@@ -15,6 +15,16 @@
     "max": "最多 {max} 个固定公网 IP。",
     "required": "固定公网 IP 为必填。"
   },
+  "availability": {
+    "dateOutOfRange": "日期必须在今天起一年内。",
+    "dateRequired": "日期为必填。",
+    "exceptionsMax": "单日例外最多 {max} 条。",
+    "overlap": "与同一天的其他时段重叠。",
+    "overnight": "时段不可跨日，请拆成两天填写。",
+    "unavailableConflict": "全天不可上班的日期不能再有其他例外。",
+    "weeklyInvalid": "请修正标示的时段。",
+    "weeklyMax": "每周时段最多 {max} 条（每个星期几各算一条）。"
+  },
   "availableModes": {
     "notSelected": "请选择您的销售方式。"
   },

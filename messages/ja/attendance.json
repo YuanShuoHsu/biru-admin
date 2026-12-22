@@ -13,7 +13,21 @@
   "availability": {
     "weekly": "毎週の勤務可能時間",
     "exceptions": "日別の例外",
-    "date": "日付"
+    "date": "日付",
+    "label": "勤務可能時間",
+    "actions": {
+      "update": "勤務可能時間を編集",
+      "addException": "日別の例外を追加",
+      "removeException": "日別の例外を削除"
+    },
+    "allDay": "終日",
+    "exceptionsEmpty": "日別の例外はありません",
+    "exceptionsHelperText": "例外はその日の毎週の時間帯に代わって適用されます。同じ日に複数の時間帯がある場合は、それぞれ追加してください。",
+    "hint": "自動シフト作成では、入力した時間帯にのみシフトが割り当てられます。毎週の時間帯が未入力の場合、シフトは割り当てられません。",
+    "unavailable": "終日勤務不可",
+    "updated": "勤務可能時間を更新しました",
+    "weeklyEmpty": "未入力のため、自動シフト作成の対象外です",
+    "weeklyHelperText": "日をまたぐ時間帯は設定できません。終了時刻の 00:00 はその日の終わりを表します。"
   },
   "annualLeaveNotices": {
     "label": "年次有給休暇の通知",

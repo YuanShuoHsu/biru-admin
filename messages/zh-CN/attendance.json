@@ -13,7 +13,21 @@
   "availability": {
     "weekly": "每周可上班时段",
     "exceptions": "单日例外",
-    "date": "日期"
+    "date": "日期",
+    "label": "可上班时段",
+    "actions": {
+      "update": "编辑可上班时段",
+      "addException": "新增单日例外",
+      "removeException": "移除单日例外"
+    },
+    "allDay": "全天",
+    "exceptionsEmpty": "没有单日例外",
+    "exceptionsHelperText": "例外会取代当天的每周时段。同一天有多个可上班时段时，请分别新增。",
+    "hint": "自动排班只会在你填写的时段内排班；没有填写任何每周时段时，不会排你的班。",
+    "unavailable": "全天不可上班",
+    "updated": "已更新可上班时段",
+    "weeklyEmpty": "尚未填写，自动排班不会排你的班",
+    "weeklyHelperText": "时段不可跨日，结束时间 00:00 代表当天结束。"
   },
   "annualLeaveNotices": {
     "label": "特休年度通知",

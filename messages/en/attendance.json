@@ -13,7 +13,21 @@
   "availability": {
     "weekly": "Weekly availability",
     "exceptions": "One-day exceptions",
-    "date": "Date"
+    "date": "Date",
+    "label": "Availability",
+    "actions": {
+      "update": "Edit availability",
+      "addException": "Add one-day exception",
+      "removeException": "Remove one-day exception"
+    },
+    "allDay": "All day",
+    "exceptionsEmpty": "No one-day exceptions",
+    "exceptionsHelperText": "An exception replaces the weekly availability for that day. To add several time slots on the same day, add one exception for each.",
+    "hint": "Auto-scheduling only assigns you shifts within the times you enter. If you enter no weekly availability, it will not schedule you.",
+    "unavailable": "Unavailable all day",
+    "updated": "Updated availability",
+    "weeklyEmpty": "Not entered yet; auto-scheduling will not schedule you",
+    "weeklyHelperText": "Time slots cannot cross midnight. An end time of 00:00 means the end of the day."
   },
   "annualLeaveNotices": {
     "label": "Annual leave notices",

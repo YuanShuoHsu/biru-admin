@@ -15,6 +15,16 @@
     "max": "At most {max} public IPs.",
     "required": "Public IPs are required."
   },
+  "availability": {
+    "dateOutOfRange": "The date must be within one year from today.",
+    "dateRequired": "Date is required.",
+    "exceptionsMax": "You can add up to {max} one-day exceptions.",
+    "overlap": "Overlaps with another time slot on the same day.",
+    "overnight": "Time slots cannot cross midnight. Split them across two days.",
+    "unavailableConflict": "A date marked unavailable all day cannot have other exceptions.",
+    "weeklyInvalid": "Fix the highlighted time slots.",
+    "weeklyMax": "You can add up to {max} weekly time slots (each day of the week counts as one)."
+  },
   "availableModes": {
     "notSelected": "Please select your sold in modes."
   },

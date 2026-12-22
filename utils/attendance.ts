@@ -19,6 +19,7 @@ import type {
   AttendanceAnnualLeaveNotice,
   AttendanceAnnualLeaveNoticeFilterField,
   AttendanceAnnualLeaveNoticeSortField,
+  AttendanceAvailability,
   AttendanceCalendarDayKinds,
   AttendanceContext,
   AttendanceEmployeeSummary,
@@ -71,6 +72,11 @@ import type {
 
 import { getGridSearchParams, type GridQuery } from "@/utils/dataGrid";
 import { type FetchError, fetcher } from "@/utils/fetcher";
+import {
+  DAYS,
+  parseOpeningHours,
+  serializeOpeningHours,
+} from "@/utils/openingHours";
 import { hasRolePermission } from "@/utils/organizations";
 
 dayjs.extend(utc);
@@ -178,6 +184,43 @@ export const getAttendanceContext = cache(
       init,
     ),
 );
+
+export const getMyAttendanceAvailability = cache(
+  (organizationSlug: string, init?: RequestInit) =>
+    fetcher<AttendanceAvailability>(
+      attendancePath(organizationSlug, "me", "availability"),
+      init,
+    ),
+);
+
+export const toClockEndTime = (endTime: string) =>
+  endTime === "24:00" ? "00:00" : endTime;
+
+export const toAvailabilityEndTime = (endTime: string) =>
+  endTime === "00:00" ? "24:00" : endTime;
+
+export const toAvailabilityHours = (weekly: AttendanceAvailability["weekly"]) =>
+  serializeOpeningHours(
+    parseOpeningHours(
+      weekly
+        .map(
+          ({ endTime, startTime, weekday }) =>
+            `${DAYS[(weekday + 6) % WEEK_DAYS]} ${startTime}-${toClockEndTime(endTime)}`,
+        )
+        .join("\n"),
+    ),
+  );
+
+export const toWeeklyAvailability = (
+  hours: string,
+): AttendanceAvailability["weekly"] =>
+  parseOpeningHours(hours).flatMap(({ days, endTime, startTime }) =>
+    days.map((day) => ({
+      endTime: toAvailabilityEndTime(endTime),
+      startTime,
+      weekday: (DAYS.indexOf(day) + 1) % WEEK_DAYS,
+    })),
+  );
 
 export const getAttendanceMembers = cache(
   async (
