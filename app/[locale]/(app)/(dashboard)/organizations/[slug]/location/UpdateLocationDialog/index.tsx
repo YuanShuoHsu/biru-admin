@@ -26,12 +26,12 @@ import LocalBusinessFields from "@/app/[locale]/(app)/(dashboard)/organizations/
 import type { Organization } from "@/types/organizations";
 
 interface UpdateLocationDialogProps {
-  fetchOrganization: () => void;
+  onUpdated: (location: UpdateLocationForm) => void;
   organization: Organization;
 }
 
 const UpdateLocationDialog = ({
-  fetchOrganization,
+  onUpdated,
   organization,
 }: UpdateLocationDialogProps) => {
   const { closeDialog, setDialog } = useDialogStore((state) => state);
@@ -61,32 +61,9 @@ const UpdateLocationDialog = ({
     resolver: zodResolver(updateLocationFormSchema),
   });
 
-  const onSubmitHandler = async ({
-    addressCountry,
-    addressLocality,
-    addressRegion,
-    extendedAddress,
-    postalCode,
-    streetAddress,
-    hasMap,
-    openingHours,
-    telephone,
-  }: UpdateLocationForm) => {
+  const onSubmitHandler = async (location: UpdateLocationForm) => {
     await authClient.organization.update(
-      {
-        organizationId: organization.id,
-        data: {
-          addressCountry,
-          addressLocality,
-          addressRegion,
-          extendedAddress,
-          postalCode,
-          streetAddress,
-          hasMap,
-          openingHours,
-          telephone,
-        },
-      },
+      { organizationId: organization.id, data: location },
       {
         onError: ({ error: { message } }) => {
           enqueueSnackbar(message, { variant: "error" });
@@ -103,7 +80,7 @@ const UpdateLocationDialog = ({
 
           closeDialog();
 
-          fetchOrganization();
+          onUpdated(location);
         },
       },
     );

@@ -24,12 +24,12 @@ import { useDialogStore } from "@/providers/dialog-store-provider";
 import type { OrganizationResponse } from "@/types/organizations";
 
 interface UpdateDineInTableCountDialogProps {
-  fetchOrganization: () => void;
+  onUpdated: (dineInTableCount: number) => void;
   organization: OrganizationResponse;
 }
 
 const UpdateDineInTableCountDialog = ({
-  fetchOrganization,
+  onUpdated,
   organization,
 }: UpdateDineInTableCountDialogProps) => {
   const { closeDialog, setDialog } = useDialogStore((state) => state);
@@ -56,10 +56,12 @@ const UpdateDineInTableCountDialog = ({
   const dineInTableCount = useWatch({ control, name: "dineInTableCount" });
 
   const onSubmitHandler = async (values: UpdateDineInTableCountForm) => {
+    const tableCount = Number(values.dineInTableCount);
+
     await authClient.organization.update(
       {
         organizationId: organization.id,
-        data: { dineInTableCount: Number(values.dineInTableCount) },
+        data: { dineInTableCount: tableCount },
       },
       {
         onError: ({ error: { message } }) => {
@@ -77,7 +79,7 @@ const UpdateDineInTableCountDialog = ({
 
           closeDialog();
 
-          fetchOrganization();
+          onUpdated(tableCount);
         },
       },
     );

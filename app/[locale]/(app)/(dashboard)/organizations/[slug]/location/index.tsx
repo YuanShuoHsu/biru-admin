@@ -1,10 +1,11 @@
 "use client";
 
 import { useFormatter, useTranslations } from "next-intl";
-import { useCallback, useState } from "react";
+import { useState } from "react";
 import useSWR from "swr";
 
 import UpdateLocationDialog from "./UpdateLocationDialog";
+import type { UpdateLocationForm } from "./UpdateLocationDialog/definitions";
 
 import { toStoreDate } from "@/app/[locale]/(app)/(dashboard)/reports/definitions";
 
@@ -12,8 +13,6 @@ import DetailsCard from "@/components/DetailsCard";
 import LocationDetails, {
   hasLocationDetails,
 } from "@/components/LocationDetails";
-
-import { authClient } from "@/lib/auth-client";
 
 import { Typography } from "@mui/material";
 
@@ -44,22 +43,17 @@ const OrganizationsSlugLocation = ({
     `/api/organizations/${organization.slug}/business-day`,
   );
 
-  const fetchOrganization = useCallback(async () => {
-    const [{ data }] = await Promise.all([
-      authClient.organization.getFullOrganization({
-        query: { organizationSlug: organization.slug },
-      }),
-      mutateBusinessDay(),
-    ]);
+  const handleLocationUpdated = (location: UpdateLocationForm) => {
+    setOrganization((current) => ({ ...current, ...location }));
 
-    if (data) setOrganization(data);
-  }, [mutateBusinessDay, organization.slug]);
+    mutateBusinessDay();
+  };
 
   const handleUpdateLocation = () => {
     setDialog({
       content: (
         <UpdateLocationDialog
-          fetchOrganization={fetchOrganization}
+          onUpdated={handleLocationUpdated}
           organization={organization}
         />
       ),
