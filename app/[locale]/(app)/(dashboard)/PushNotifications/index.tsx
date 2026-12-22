@@ -74,7 +74,8 @@ const PushNotifications = () => {
       // 切換帳號或開始模擬登入時，全域 mutate 會用舊的 key 重跑，但 cookie 已經是另一個帳號
       const { data, error } = await authClient.getSession();
       if (error) throw toFetchError(error);
-      if (data?.user.id !== userId || data.session.impersonatedBy) return;
+      if (!data || data.user.id !== userId || data.session.impersonatedBy)
+        return;
 
       await subscribePush(locale);
     },
