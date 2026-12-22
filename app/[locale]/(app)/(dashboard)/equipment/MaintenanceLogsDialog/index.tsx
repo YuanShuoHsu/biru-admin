@@ -141,7 +141,9 @@ const MaintenanceLogsDialog = ({
 
       reset({ note: "", performedAt: null, taskId: values.taskId });
 
-      await refresh();
+      const updatedTasks = await refresh();
+      const nextTask = updatedTasks?.find(({ overdue }) => overdue);
+      if (nextTask) setValue("taskId", nextTask.id);
     } catch (error) {
       enqueueSnackbar(getErrorMessage(error), { variant: "error" });
     }
@@ -158,6 +160,8 @@ const MaintenanceLogsDialog = ({
     )?.tasks;
 
     if (updatedTasks) setTasks(updatedTasks);
+
+    return updatedTasks;
   };
 
   const handleDelete = async (id: string) => {
