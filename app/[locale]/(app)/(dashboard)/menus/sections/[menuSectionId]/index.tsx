@@ -429,7 +429,6 @@ const MenusMenuIdSectionId = ({
       },
       {
         description: tMenus("items.labels.description"),
-        disableExport: true,
         field: "labels",
         filterable: false,
         headerName: tMenus("items.labels.label"),
@@ -437,6 +436,7 @@ const MenusMenuIdSectionId = ({
           <MenuLabelsCell item={row} />
         ),
         sortable: false,
+        valueFormatter: () => "",
       },
       {
         field: "price",
