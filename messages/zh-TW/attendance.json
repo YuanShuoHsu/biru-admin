@@ -727,6 +727,71 @@
     "label": "寒暑假期間",
     "to": "結束日"
   },
+  "foodHygiene": {
+    "actions": {
+      "cancelEdit": "取消更正",
+      "cancelVoid": "先不要",
+      "confirmVoid": "確定作廢",
+      "update": "更正",
+      "void": "作廢"
+    },
+    "voided": "已作廢",
+    "shiftWarning": "以下員工在班次當天沒有有效的健康檢查，或衛生訓練時數不足：{names}。仍可排班，請盡快補上。"
+  },
+  "healthChecks": {
+    "actions": {
+      "create": "登記合格日期"
+    },
+    "checkedOn": "檢查合格日期",
+    "created": "已登記 {name} 的健康檢查",
+    "hint": "只登記醫療機構檢查合格的日期，不要在這裡記錄檢查結果；報告請由門市另外保管五年。",
+    "label": "健康檢查",
+    "status": {
+      "label": "健康檢查",
+      "options": {
+        "expiring": "即將到期",
+        "invalid": "未登記或已過期",
+        "valid": "有效"
+      },
+      "until": "{date} 到期"
+    },
+    "title": "{name} 的健康檢查",
+    "updated": "已更正 {name} 的健康檢查",
+    "voided": "已作廢 {name} 的一筆健康檢查"
+  },
+  "hygieneTrainings": {
+    "actions": {
+      "create": "登記訓練"
+    },
+    "category": {
+      "label": "訓練類別",
+      "options": {
+        "annual": "在職每年",
+        "newHire": "新進"
+      }
+    },
+    "course": "課程名稱",
+    "created": "已登記 {name} 的衛生訓練",
+    "hint": "新進與在職的時數分開計算：新進滿 3 小時，之後從到職日起算每年滿 3 小時。",
+    "hours": "時數（小時）",
+    "label": "衛生訓練",
+    "missedYears": "過去時數未滿 3 小時的年度",
+    "provider": "辦理單位或講師",
+    "providerHint": "自行辦理時填講師姓名；講師須具食品安全衛生相關學經歷",
+    "status": {
+      "label": "衛生訓練",
+      "missedYears": "過去有 {count} 個年度時數未滿",
+      "options": {
+        "expiring": "年度將結束，時數未滿",
+        "invalid": "時數不足",
+        "valid": "符合"
+      }
+    },
+    "title": "{name} 的衛生訓練",
+    "trainedOn": "上課日期",
+    "updated": "已更正 {name} 的衛生訓練",
+    "voided": "已作廢 {name} 的一筆衛生訓練"
+  },
   "workPermits": {
     "daysLeft": "許可剩餘天數",
     "expiring": "即將到期",

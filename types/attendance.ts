@@ -40,6 +40,11 @@ export type AttendanceEmploymentType =
   components["schemas"]["AttendanceEmploymentType"];
 export type AttendanceWorkPermitStatus =
   components["schemas"]["AttendanceWorkPermitStatus"];
+export type FoodHygieneStatus = components["schemas"]["FoodHygieneStatus"];
+export type AttendanceHealthCheck =
+  components["schemas"]["AttendanceHealthCheckResponseDto"];
+export type AttendanceHygieneTrainings =
+  components["schemas"]["AttendanceHygieneTrainingsResponseDto"];
 export type AttendanceLegalStatus =
   components["schemas"]["AttendanceLegalStatus"];
 export type AttendanceLegalStatusObligation =

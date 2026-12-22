@@ -727,6 +727,71 @@
     "label": "冬休み・夏休み期間",
     "to": "終了日"
   },
+  "foodHygiene": {
+    "actions": {
+      "cancelEdit": "訂正をキャンセル",
+      "cancelVoid": "やめる",
+      "confirmVoid": "無効を確定",
+      "update": "訂正",
+      "void": "無効にする"
+    },
+    "voided": "無効",
+    "shiftWarning": "次の従業員は、シフト当日に有効な健康診断がないか、衛生教育の時間が不足しています：{names}。シフトは登録できますが、早めに対応してください。"
+  },
+  "healthChecks": {
+    "actions": {
+      "create": "合格日を登録"
+    },
+    "checkedOn": "健康診断の合格日",
+    "created": "{name} の健康診断を登録しました",
+    "hint": "医療機関で合格した日付だけを登録し、診断結果は記入しないでください。報告書は店舗で別途 5 年間保管してください。",
+    "label": "健康診断",
+    "status": {
+      "label": "健康診断",
+      "options": {
+        "expiring": "まもなく期限切れ",
+        "invalid": "未登録または期限切れ",
+        "valid": "有効"
+      },
+      "until": "{date} まで"
+    },
+    "title": "{name} の健康診断",
+    "updated": "{name} の健康診断を訂正しました",
+    "voided": "{name} の健康診断を 1 件無効にしました"
+  },
+  "hygieneTrainings": {
+    "actions": {
+      "create": "教育を登録"
+    },
+    "category": {
+      "label": "教育の種類",
+      "options": {
+        "annual": "在職中（毎年）",
+        "newHire": "新規採用"
+      }
+    },
+    "course": "講座名",
+    "created": "{name} の衛生教育を登録しました",
+    "hint": "新規採用と在職中の時間は別々に計算します。新規採用時に 3 時間、その後は入社日から数えて毎年 3 時間が必要です。",
+    "hours": "時間数（時間）",
+    "label": "衛生教育",
+    "missedYears": "3 時間に満たなかった過去の年度",
+    "provider": "実施機関または講師",
+    "providerHint": "店内で実施した場合は講師名を入力してください。講師には食品安全衛生に関する学歴または経歴が必要です",
+    "status": {
+      "label": "衛生教育",
+      "missedYears": "過去 {count} 年度で時間不足",
+      "options": {
+        "expiring": "年度末間近・時間不足",
+        "invalid": "時間不足",
+        "valid": "達成"
+      }
+    },
+    "title": "{name} の衛生教育",
+    "trainedOn": "受講日",
+    "updated": "{name} の衛生教育を訂正しました",
+    "voided": "{name} の衛生教育を 1 件無効にしました"
+  },
   "workPermits": {
     "daysLeft": "許可残り日数",
     "expiring": "まもなく期限切れ",

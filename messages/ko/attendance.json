@@ -727,6 +727,71 @@
     "label": "방학 기간",
     "to": "종료일"
   },
+  "foodHygiene": {
+    "actions": {
+      "cancelEdit": "정정 취소",
+      "cancelVoid": "유지",
+      "confirmVoid": "무효 확정",
+      "update": "정정",
+      "void": "무효 처리"
+    },
+    "voided": "무효",
+    "shiftWarning": "다음 직원은 근무일에 유효한 건강검진이 없거나 위생 교육 시간이 부족합니다: {names}. 근무 편성은 가능하지만 빨리 보완해 주세요."
+  },
+  "healthChecks": {
+    "actions": {
+      "create": "합격일 등록"
+    },
+    "checkedOn": "건강검진 합격일",
+    "created": "{name}의 건강검진을 등록했습니다",
+    "hint": "의료기관 검진에 합격한 날짜만 등록하고 검진 결과는 기록하지 마세요. 결과지는 매장에서 별도로 5년간 보관하세요.",
+    "label": "건강검진",
+    "status": {
+      "label": "건강검진",
+      "options": {
+        "expiring": "만료 임박",
+        "invalid": "미등록 또는 만료",
+        "valid": "유효"
+      },
+      "until": "{date}까지"
+    },
+    "title": "{name}의 건강검진",
+    "updated": "{name}의 건강검진을 정정했습니다",
+    "voided": "{name}의 건강검진 1건을 무효 처리했습니다"
+  },
+  "hygieneTrainings": {
+    "actions": {
+      "create": "교육 등록"
+    },
+    "category": {
+      "label": "교육 구분",
+      "options": {
+        "annual": "재직(매년)",
+        "newHire": "신규 채용"
+      }
+    },
+    "course": "과정명",
+    "created": "{name}의 위생 교육을 등록했습니다",
+    "hint": "신규 채용과 재직 시간은 따로 계산합니다. 신규 채용 시 3시간, 이후 입사일부터 매년 3시간이 필요합니다.",
+    "hours": "시간(시간)",
+    "label": "위생 교육",
+    "missedYears": "3시간을 채우지 못한 지난 연도",
+    "provider": "실시 기관 또는 강사",
+    "providerHint": "자체 교육은 강사 이름을 입력하세요. 강사는 식품 안전 위생 관련 학력이나 경력이 있어야 합니다",
+    "status": {
+      "label": "위생 교육",
+      "missedYears": "지난 {count}개 연도 시간 부족",
+      "options": {
+        "expiring": "연도 종료 임박, 시간 부족",
+        "invalid": "시간 부족",
+        "valid": "충족"
+      }
+    },
+    "title": "{name}의 위생 교육",
+    "trainedOn": "교육일",
+    "updated": "{name}의 위생 교육을 정정했습니다",
+    "voided": "{name}의 위생 교육 1건을 무효 처리했습니다"
+  },
   "workPermits": {
     "daysLeft": "허가 잔여 일수",
     "expiring": "만료 임박",

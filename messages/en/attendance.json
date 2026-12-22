@@ -727,6 +727,71 @@
     "label": "School vacations",
     "to": "End date"
   },
+  "foodHygiene": {
+    "actions": {
+      "cancelEdit": "Cancel correction",
+      "cancelVoid": "Keep",
+      "confirmVoid": "Confirm void",
+      "update": "Correct",
+      "void": "Void"
+    },
+    "voided": "Voided",
+    "shiftWarning": "These employees have no valid health check on the shift date, or not enough hygiene training hours: {names}. You can still schedule them, but please complete the records soon."
+  },
+  "healthChecks": {
+    "actions": {
+      "create": "Record pass date"
+    },
+    "checkedOn": "Date passed",
+    "created": "Recorded a health check for {name}",
+    "hint": "Record only the date the medical institution passed the employee, never the results. The store keeps the report separately for five years.",
+    "label": "Health checks",
+    "status": {
+      "label": "Health check",
+      "options": {
+        "expiring": "Due soon",
+        "invalid": "Missing or expired",
+        "valid": "Valid"
+      },
+      "until": "Until {date}"
+    },
+    "title": "Health checks for {name}",
+    "updated": "Corrected a health check for {name}",
+    "voided": "Voided a health check for {name}"
+  },
+  "hygieneTrainings": {
+    "actions": {
+      "create": "Record training"
+    },
+    "category": {
+      "label": "Training type",
+      "options": {
+        "annual": "Yearly",
+        "newHire": "New hire"
+      }
+    },
+    "course": "Course",
+    "created": "Recorded hygiene training for {name}",
+    "hint": "New-hire and yearly hours are counted separately: 3 hours for new hires, then 3 hours every year counted from the hire date.",
+    "hours": "Hours",
+    "label": "Hygiene training",
+    "missedYears": "Past years with less than 3 hours",
+    "provider": "Organizer or instructor",
+    "providerHint": "Enter the instructor's name for in-house training. Instructors need a food safety and hygiene background.",
+    "status": {
+      "label": "Hygiene training",
+      "missedYears": "{count, plural, one {# past year} other {# past years}} with incomplete hours",
+      "options": {
+        "expiring": "Year ending, hours incomplete",
+        "invalid": "Not enough hours",
+        "valid": "Met"
+      }
+    },
+    "title": "Hygiene training for {name}",
+    "trainedOn": "Training date",
+    "updated": "Corrected hygiene training for {name}",
+    "voided": "Voided a hygiene training record for {name}"
+  },
   "workPermits": {
     "daysLeft": "Permit days left",
     "expiring": "Expiring soon",
