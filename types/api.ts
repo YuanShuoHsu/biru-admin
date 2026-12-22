@@ -11529,6 +11529,8 @@ export interface components {
       discontinued: boolean;
       sortOrder: number;
       catalogSectionName: components["schemas"]["LocalizedTextDto"] | null;
+      /** @description 品項的分類或其任一上層分類在本店隱藏，上架中也不會出現在點餐菜單 */
+      catalogSectionHidden: boolean;
       /** @description 本店的上架列；null 代表本店沒有上架列 */
       listing:
         | components["schemas"]["StoreCatalogItemListingResponseDto"]
@@ -11557,6 +11559,8 @@ export interface components {
       createdAt: string;
       /** Format: date-time */
       updatedAt: string;
+      /** @description 任一上層分類在本店隱藏，所以這個分類也不會出現在點餐菜單 */
+      hiddenByParent: boolean;
       /** @description 本店設定；還沒設定過時是預設值 */
       settings: components["schemas"]["StoreCatalogSectionSettingsDto"];
     };

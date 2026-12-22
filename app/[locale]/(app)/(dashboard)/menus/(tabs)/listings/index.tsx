@@ -397,12 +397,23 @@ const MenusListings = ({
         field: "listed",
         filterOperators: booleanFilterOperators,
         headerName: tMenus("listings.listed.label"),
-        renderCell: ({ value }: GridRenderCellParams<StoreCatalogItem>) => (
+        renderCell: ({
+          row,
+          value,
+        }: GridRenderCellParams<StoreCatalogItem>) => (
           <Chip
-            color={value ? "success" : "default"}
+            color={
+              value
+                ? row.catalogSectionHidden
+                  ? "warning"
+                  : "success"
+                : "default"
+            }
             label={tMenus(
               value
-                ? "listings.listed.options.true"
+                ? row.catalogSectionHidden
+                  ? "listings.listed.sectionHidden"
+                  : "listings.listed.options.true"
                 : "listings.listed.options.false",
             )}
             size="small"

@@ -241,7 +241,8 @@
       "options": {
         "false": "未上架",
         "true": "已上架"
-      }
+      },
+      "sectionHidden": "已上架，但分類隱藏中"
     },
     "priceHelperText": "{hasSuggestedPrice, select, true {留空時跟隨品牌，目前建議售價 {price}} other {留空時跟隨品牌，品牌還沒設定建議售價}}",
     "priceSetByBrand": "本店未開放自訂售價，售價與促銷價依品牌設定"
@@ -360,6 +361,7 @@
       "helperText": "開啟後，這個分類與其下所有品項不會出現在本店的點餐頁",
       "label": "在本店點餐菜單隱藏",
       "options": {
+        "byParent": "隨上層分類隱藏",
         "false": "顯示",
         "true": "隱藏"
       },
