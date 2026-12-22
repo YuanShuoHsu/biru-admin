@@ -985,18 +985,27 @@ const ReportTable = ({
                 {formatMoney(breakEven.fixedCostTotal, currency)}
               </Typography>
               {breakEven.fixedCosts.map(
-                ({ amount, category, effectiveFrom }) => (
-                  <Typography key={category} variant="body2">
-                    {tReports(`operatingCosts.category.options.${category}`)}{" "}
-                    {effectiveFrom
-                      ? tReports("breakEven.fixedCostSince", {
-                          amount: formatMoney(amount, currency),
-                          effectiveFrom:
-                            dayjs(effectiveFrom).format(monthFormat),
-                        })
-                      : formatMoney(amount, currency)}
-                  </Typography>
-                ),
+                ({ amount, category, effectiveFrom, inputTax }) => {
+                  const cost = inputTax
+                    ? tReports("breakEven.fixedCostWithTax", {
+                        gross: formatMoney(amount, currency),
+                        net: formatMoney(amount - inputTax, currency),
+                      })
+                    : formatMoney(amount, currency);
+
+                  return (
+                    <Typography key={category} variant="body2">
+                      {tReports(`operatingCosts.category.options.${category}`)}{" "}
+                      {effectiveFrom
+                        ? tReports("breakEven.fixedCostSince", {
+                            amount: cost,
+                            effectiveFrom:
+                              dayjs(effectiveFrom).format(monthFormat),
+                          })
+                        : cost}
+                    </Typography>
+                  );
+                },
               )}
               <Typography variant="body2">
                 {tReports(`breakEven.personnel.${breakEven.personnel.source}`)}{" "}
@@ -1556,7 +1565,8 @@ const Reports = ({
               key={targetProfit}
               label={tReports("breakEven.targetProfit")}
               onBlur={({ target }) => {
-                const value = target.value.replaceAll(",", "");
+                const digits = target.value.replaceAll(",", "");
+                const value = /\d/.test(digits) ? String(Number(digits)) : "";
 
                 if (value !== targetProfit) updateView({ targetProfit: value });
               }}

@@ -6,6 +6,7 @@
     },
     "fixedCostSince": "{amount} (from {effectiveFrom})",
     "fixedCostTotal": "Total fixed costs",
+    "fixedCostWithTax": "{net}, {gross} incl. tax",
     "item": {
       "cost": "Standard cost",
       "grossMarginRate": "Gross margin",
