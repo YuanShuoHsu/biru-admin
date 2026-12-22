@@ -5,7 +5,7 @@ import timezonePlugin from "dayjs/plugin/timezone";
 import utc from "dayjs/plugin/utc";
 import { useFormatter, useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
-import { type BaseSyntheticEvent } from "react";
+import { type BaseSyntheticEvent, useRef } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
 import {
@@ -102,6 +102,11 @@ const ExemptionSelect = ({
   </TextField>
 );
 
+type EmployeeValues = Omit<
+  TermsForm,
+  "effectiveFrom" | "employeeId" | "sourceNote"
+>;
+
 interface TermsDialogProps {
   currency: string;
   effectiveMonth?: string;
@@ -158,7 +163,7 @@ const TermsDialog = ({
   const employeeValues = (
     employeeId?: string,
     effectiveFrom?: string,
-  ): Omit<TermsForm, "effectiveFrom" | "employeeId" | "sourceNote"> => {
+  ): EmployeeValues => {
     const current = findTerms(employeeId, effectiveFrom);
 
     return {
@@ -226,18 +231,22 @@ const TermsDialog = ({
     values.effectiveFrom,
   )?.insurance;
 
+  const editedNamesRef = useRef(new Set<keyof EmployeeValues>());
+
   const handleEffectiveFromChange = (effectiveFrom: string) => {
     if (!effectiveFrom)
       return setValue("effectiveFrom", "", { shouldValidate: isSubmitted });
 
     const current = getValues();
     const loaded = employeeValues(current.employeeId, effectiveFrom);
-    const editedNames = (Object.keys(loaded) as (keyof typeof loaded)[]).filter(
-      (name) => current[name] !== defaultValues?.[name],
-    );
+
+    // 換月後預設值可能剛好等於輸入值，所以改過的欄位要一直記著，否則再換月會被清掉
+    (Object.keys(loaded) as (keyof EmployeeValues)[])
+      .filter((name) => current[name] !== defaultValues?.[name])
+      .forEach((name) => editedNamesRef.current.add(name));
 
     reset({ ...current, ...loaded, effectiveFrom });
-    editedNames.forEach((name) => setValue(name, current[name]));
+    editedNamesRef.current.forEach((name) => setValue(name, current[name]));
   };
 
   const onSubmitHandler = async (form: TermsForm) => {
@@ -311,14 +320,16 @@ const TermsDialog = ({
         fullWidth
         helperText={errors.employeeId?.message}
         label={tAttendance("employee")}
-        onChange={(event) =>
+        onChange={(event) => {
+          editedNamesRef.current.clear();
+
           reset({
             effectiveFrom: values.effectiveFrom,
             employeeId: event.target.value,
             sourceNote: "",
             ...employeeValues(event.target.value, values.effectiveFrom),
-          })
-        }
+          });
+        }}
         required
         select
         value={values.employeeId ?? ""}
