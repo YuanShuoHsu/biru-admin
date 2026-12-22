@@ -9,26 +9,26 @@ import type {
 
 import { fetcher } from "@/utils/fetcher";
 
-const SECTIONS_URL = "/api/catalog/sections";
-
 interface CatalogItemOptions {
   items: CatalogItem[];
   sections: CatalogSection[];
 }
 
 const getCatalogItemOptions = async (): Promise<CatalogItemOptions> => {
-  const { data: sections } =
-    await fetcher<CatalogSectionListResponse>(SECTIONS_URL);
-  const itemLists = await Promise.all(
-    sections.map(({ id }) =>
-      fetcher<CatalogItemListResponse>(`${SECTIONS_URL}/${id}/items`),
-    ),
-  );
+  const [{ data: sections }, { data: items }] = await Promise.all([
+    fetcher<CatalogSectionListResponse>("/api/catalog/sections"),
+    fetcher<CatalogItemListResponse>("/api/catalog/items"),
+  ]);
 
-  return { items: itemLists.flatMap(({ data }) => data), sections };
+  return {
+    items: sections.flatMap(({ id }) =>
+      items.filter(({ catalogSectionId }) => catalogSectionId === id),
+    ),
+    sections,
+  };
 };
 
-export const useCatalogItemOptions = (enabled: boolean) => {
+export const useCatalogItemOptions = (enabled = true) => {
   const {
     data: { items, sections } = { items: [], sections: [] },
     error,
