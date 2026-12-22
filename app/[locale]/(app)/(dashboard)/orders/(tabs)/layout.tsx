@@ -8,7 +8,7 @@ import { useSWRConfig } from "swr";
 import { useOrganization } from "@/hooks/organizations";
 import { useSocketConnection } from "@/hooks/useSocketConnection";
 
-import { emitMenuWithAck, menuSocket } from "@/app/socket";
+import { joinMenuRoom, menuSocket } from "@/app/socket";
 
 import RouteTabs from "@/components/RouteTabs";
 
@@ -40,17 +40,22 @@ const OrdersTabsLayout = ({ children }: { children: React.ReactNode }) => {
 
     const coalescedUpdate = coalesce(handleUpdate);
 
-    emitMenuWithAck("joinOrdersBoard", {
-      organizationId: organization.id,
-    })
-      .then(handleUpdate)
-      .catch((error) =>
-        enqueueSnackbar(getErrorMessage(error), { variant: "error" }),
-      );
+    const stopJoining = joinMenuRoom(
+      "joinOrdersBoard",
+      { organizationId: organization.id },
+      {
+        onError: (error) => {
+          enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+          handleUpdate();
+        },
+        onJoined: handleUpdate,
+      },
+    );
 
     menuSocket.on("orderUpdated", coalescedUpdate.run);
 
     return () => {
+      stopJoining();
       menuSocket.off("orderUpdated", coalescedUpdate.run);
       coalescedUpdate.cancel();
       menuSocket.emit("leaveOrdersBoard", {

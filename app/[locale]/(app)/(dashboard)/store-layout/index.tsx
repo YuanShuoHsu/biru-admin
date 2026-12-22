@@ -18,7 +18,7 @@ import { STATUS_COLORS, STATUS_TEXT_COLORS } from "@/constants/orders";
 
 import { useSocketConnection } from "@/hooks/useSocketConnection";
 
-import { emitMenuWithAck, menuSocket } from "@/app/socket";
+import { joinMenuRoom, menuSocket } from "@/app/socket";
 
 import Avatar from "./Avatar";
 import { createAvatarState, layoutSolids } from "./Avatar/movement";
@@ -601,15 +601,22 @@ const StoreLayout = ({
     const handleUpdate = () => mutate();
     const coalescedUpdate = coalesce(handleUpdate);
 
-    emitMenuWithAck("joinOrdersBoard", { organizationId })
-      .then(handleUpdate)
-      .catch((error) =>
-        enqueueSnackbar(getErrorMessage(error), { variant: "error" }),
-      );
+    const stopJoining = joinMenuRoom(
+      "joinOrdersBoard",
+      { organizationId },
+      {
+        onError: (error) => {
+          enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+          handleUpdate();
+        },
+        onJoined: handleUpdate,
+      },
+    );
 
     menuSocket.on("orderUpdated", coalescedUpdate.run);
 
     return () => {
+      stopJoining();
       menuSocket.off("orderUpdated", coalescedUpdate.run);
       coalescedUpdate.cancel();
       menuSocket.emit("leaveOrdersBoard", { organizationId });
