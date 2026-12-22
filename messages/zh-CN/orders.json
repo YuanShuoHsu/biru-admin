@@ -276,6 +276,7 @@
     "disconnected": "实时连接中断，改为每 {seconds} 秒刷新…",
     "empty": "目前没有制作中的订单",
     "orderCount": "{count} 张订单",
+    "ownCup": "自带杯：收到杯子才做",
     "refunded": "已退款",
     "sound": {
       "hint": "点「开始」后，新订单进来时会播放提示音",

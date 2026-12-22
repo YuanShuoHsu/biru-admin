@@ -64,6 +64,12 @@ const playChime = (audioContext: AudioContext) => {
   oscillator.stop(endTime);
 };
 
+const hasOwnCup = ({ addOns, modifiers }: KitchenOrderItem) =>
+  [modifiers, ...(addOns || []).map((addOn) => addOn.modifiers)].some(
+    (options) =>
+      options?.some(({ customerProvidedCup }) => customerProvidedCup),
+  );
+
 type WaitColor = "error" | "warning";
 
 const WaitCard = styled(Card, {
@@ -93,6 +99,11 @@ const ItemList = styled(List)({
   maxHeight: "50vh",
   overflowY: "auto",
 });
+
+const ItemDetailStack = styled(Stack)(({ theme }) => ({
+  alignItems: "flex-start",
+  gap: theme.spacing(0.5),
+}));
 
 const ItemText = styled(ListItemText, {
   shouldForwardProp: (prop) => prop !== "done",
@@ -252,9 +263,25 @@ const OrdersKitchen = ({
           done={refunded}
           primary={`${item.menuItemName} ${tCommon("multiply")} ${item.orderQuantity - item.refundedQuantity}`}
           secondary={
-            refunded ? tOrders("kitchen.refunded") : details || undefined
+            refunded ? (
+              tOrders("kitchen.refunded")
+            ) : (
+              <ItemDetailStack>
+                {hasOwnCup(item) && (
+                  <Chip
+                    color="warning"
+                    label={tOrders("kitchen.ownCup")}
+                    size="small"
+                  />
+                )}
+                {details}
+              </ItemDetailStack>
+            )
           }
-          slotProps={{ primary: { variant: "h6" } }}
+          slotProps={{
+            primary: { variant: "h6" },
+            secondary: { component: "div" },
+          }}
         />
       </ListItem>
     );
