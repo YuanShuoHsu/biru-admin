@@ -135,6 +135,7 @@ export const getAuditLogHref = (
     case "cashDevice":
     case "catalogItemModifierGroup":
     case "catalogItemAddOn":
+    case "catalogItemComboGroup":
     case "checklistTemplate":
     case "coupon":
     case "organization":
