@@ -251,11 +251,16 @@
   "label": "菜单",
   "listings": {
     "actions": {
+      "createListing": {
+        "success": "成功上架 {name}",
+        "title": "上架品项"
+      },
       "label": "操作",
       "updateListing": {
         "title": "编辑上架设置"
       }
     },
+    "followBrandPrice": "跟随品牌",
     "label": "上架管理",
     "listed": {
       "label": "上架状态",
@@ -264,6 +269,7 @@
         "true": "已上架"
       }
     },
+    "priceHelperText": "{hasSuggestedPrice, select, true {留空时跟随品牌，目前建议售价 {price}} other {留空时跟随品牌，品牌还没设置建议售价}}",
     "priceSetByBrand": "本店未开放自定义售价，售价与促销价依品牌设置"
   },
   "modifierGroups": {

@@ -3225,6 +3225,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/ecpay/unmatched-payments/{merchantTradeNo}/refunded": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 店長在付款平台退完後，把沒有認列的款項標記為已退款（只限待人工退款或自動退刷失敗的款項，只能結案一次） */
+    post: operations["EcpayUnmatchedPaymentController_confirmRefunded"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/invoice-printer": {
     parameters: {
       query?: never;
@@ -3463,6 +3480,23 @@ export interface paths {
     };
     /** 下載整本食譜 PDF（A4），依菜單品項、客製選項、自製半成品分節，每份食譜換頁 */
     get: operations["OrganizationInventoryController_findAllRecipesPdf"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/catalog-modifiers/{catalogModifierId}/recipe": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 取得目錄選項在本店的食譜 */
+    get: operations["OrganizationInventoryController_findCatalogModifierRecipe"];
     put?: never;
     post?: never;
     delete?: never;
@@ -4218,154 +4252,6 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/api/organizations/{organizationSlug}/order-ticket-printers": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * 查看工作單印表機設定
-     * @deprecated
-     */
-    get: operations["OrderTicketPrintersController_findAll"];
-    put?: never;
-    /**
-     * 已停用：新增工作單印表機；只把目前製作中的訂單排進它的佇列，新訂單不再排工作單
-     * @deprecated
-     */
-    post: operations["OrderTicketPrintersController_create"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/organizations/{organizationSlug}/order-ticket-printers/status": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * 工作單印表機是否在線（訂單頁顯示離線提示用）
-     * @deprecated
-     */
-    get: operations["OrderTicketPrintersController_status"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/organizations/{organizationSlug}/order-ticket-printers/{printerId}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post?: never;
-    /**
-     * 移除工作單印表機：還沒送出的工作單改排到品項現在對應的印表機，已送出的交給店員確認
-     * @deprecated
-     */
-    delete: operations["OrderTicketPrintersController_remove"];
-    options?: never;
-    head?: never;
-    /**
-     * 重新命名工作單印表機
-     * @deprecated
-     */
-    patch: operations["OrderTicketPrintersController_rename"];
-    trace?: never;
-  };
-  "/api/organizations/{organizationSlug}/order-ticket-printers/{printerId}/credentials": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    /**
-     * 重設工作單印表機帳密（舊帳密立即失效）
-     * @deprecated
-     */
-    put: operations["OrderTicketPrintersController_reset"];
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/organizations/{organizationSlug}/order-ticket-printers/{printerId}/default": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    /**
-     * 設為預設工作單印表機：沒指定工作單印表機的品項改印到這台
-     * @deprecated
-     */
-    put: operations["OrderTicketPrintersController_setDefault"];
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/organizations/{organizationSlug}/orders/{orderId}/order-tickets/reprint": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * 重印工作單：在指定的工作單印表機各補印一張它負責的品項
-     * @deprecated
-     */
-    post: operations["OrderTicketPrintersController_reprint"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/organizations/{organizationSlug}/orders/{orderId}/order-tickets/{jobId}/resolution": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * 確認列印結果不明的工作單：有印出就結案，沒印出就重新排入佇列
-     * @deprecated
-     */
-    post: operations["OrderTicketPrintersController_resolve"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   "/api/organizations/{organizationSlug}/orders": {
     parameters: {
       query?: never;
@@ -4535,6 +4421,23 @@ export interface paths {
     head?: never;
     /** 修改顧客資訊 */
     patch: operations["OrdersController_updateCustomer"];
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/orders/{orderId}/detail/print": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 列印給客人的消費明細（送到發票印表機；付款後的訂單才可） */
+    post: operations["OrdersController_printDetail"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
     trace?: never;
   };
   "/api/organizations/{organizationSlug}/orders/{orderId}/items/{orderItemId}/cup-received": {
@@ -5005,23 +4908,6 @@ export interface paths {
      * @deprecated
      */
     delete: operations["MenusController_deleteMenuSections"];
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/menus/{menuId}/order-ticket-printers": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** 分類與品項可指定的工作單印表機 */
-    get: operations["MenusController_findOrderTicketPrinters"];
-    put?: never;
-    post?: never;
-    delete?: never;
     options?: never;
     head?: never;
     patch?: never;
@@ -5509,6 +5395,83 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/menu-items": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * 在本店上架目錄品項
+     * @description 同時建立本店定價；售價省略或為 null 時跟隨品牌建議售價
+     */
+    post: operations["StoreMenuController_createListing"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/catalog-sections/{catalogSectionId}/settings": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * 設定目錄分類在本店的出單與隱藏
+     * @description 沒送的欄位維持原值；本店還沒有設定時建立
+     */
+    put: operations["StoreMenuController_updateSectionSettings"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/catalog-modifiers/{catalogModifierId}/settings": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * 設定目錄選項在本店的加價與點餐模式
+     * @description 沒送的欄位維持原值；本店還沒有設定時建立
+     */
+    put: operations["StoreMenuController_updateModifierSettings"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/catalog-modifiers/{catalogModifierId}/availability": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** 更新目錄選項在本店的供應狀態與剩餘數量 */
+    put: operations["StoreMenuController_updateModifierAvailability"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/shared-carts": {
     parameters: {
       query?: never;
@@ -5977,11 +5940,7 @@ export interface paths {
     };
     /** 候位設定 */
     get: operations["WaitlistController_settings"];
-    /**
-     * 已停用：候位設定改為全品牌規則，送出的值會被忽略，回傳目前的設定
-     * @deprecated
-     */
-    put: operations["WaitlistController_updateSettings"];
+    put?: never;
     post?: never;
     delete?: never;
     options?: never;
@@ -6051,7 +6010,7 @@ export interface paths {
     get?: never;
     put?: never;
     post?: never;
-    /** 刪除工作站：分類與品項改為不指定工作站，指向它的舊工作單印表機一併刪除 */
+    /** 刪除工作站：分類與品項改為不指定工作站 */
     delete: operations["KitchenStationsController_remove"];
     options?: never;
     head?: never;
@@ -10910,7 +10869,6 @@ export interface components {
     };
     CatalogItemResponseDto: {
       id: string;
-      name: components["schemas"]["LocalizedTextDto"];
       description?: components["schemas"]["LocalizedTextDto"] | null;
       imageUrl: string | null;
       suitableForDiet?:
@@ -10947,6 +10905,7 @@ export interface components {
       createdAt: string;
       /** Format: date-time */
       updatedAt: string;
+      name: components["schemas"]["LocalizedTextDto"];
       /** @description 推薦的辣度；只在點餐時標示 */
       recommendedSpiceLevel: components["schemas"]["SpiceLevel"] | null;
       /** @description 不能調辣度的辣味品項的辣度 */
@@ -11127,13 +11086,13 @@ export interface components {
     };
     CatalogModifierResponseDto: {
       id: string;
-      displayName: components["schemas"]["LocalizedTextDto"];
       imageUrl: string | null;
       sortOrder: number;
       /** Format: date-time */
       createdAt: string;
       /** Format: date-time */
       updatedAt: string;
+      displayName: components["schemas"]["LocalizedTextDto"];
       catalogModifierGroupId: string;
       /**
        * @description 建議加價；null 代表不影響價格
@@ -11279,13 +11238,13 @@ export interface components {
     };
     StoreCatalogItemResponseDto: {
       id: string;
-      name: components["schemas"]["LocalizedTextDto"];
       description?: components["schemas"]["LocalizedTextDto"] | null;
       imageUrl: string | null;
       /** Format: date-time */
       createdAt: string;
       /** Format: date-time */
       updatedAt: string;
+      name: components["schemas"]["LocalizedTextDto"];
       /** @description null 為品牌品項，有值為該門市的獨家品項 */
       ownerOrganizationId: string | null;
       catalogSectionId: string | null;
@@ -12374,7 +12333,59 @@ export interface components {
       | "invoiceStuck"
       | "invoiceOverdue"
       | "paymentProblem"
-      | "callbackFailed";
+      | "callbackFailed"
+      | "unmatchedPayment";
+    /**
+     * @description 退回狀態
+     *     - pending：等待自動退回
+     *     - failed：綠界拒絕退刷
+     *     - manual：沒有退款 API，需到該付款方式的平台退款
+     * @enum {string}
+     */
+    EcpayAttemptRefundStatus: "pending" | "refunded" | "failed" | "manual";
+    /**
+     * @description 沒有認列進訂單的原因
+     *     - duplicate：同一張訂單已由另一筆付款認列
+     *     - cancelled：付款時訂單已取消且無法恢復
+     *     - amountMismatch：通知金額與訂單不符
+     * @enum {string}
+     */
+    EcpayAttemptRefundReason: "duplicate" | "cancelled" | "amountMismatch";
+    EcpayUnmatchedPaymentDto: {
+      /** @description 這筆付款的特店交易編號 */
+      merchantTradeNo: string;
+      /** @description 綠界交易編號 */
+      tradeNo: string | null;
+      /** @description 實付金額 */
+      amount: string | null;
+      /** @description 金額的幣別 */
+      currency: string;
+      /** @description 訂單已認列的那筆付款的綠界交易編號，不能退；訂單沒有認列任何付款時為 null */
+      recognizedTradeNo: string | null;
+      /** @enum {string} */
+      paymentMethod:
+        | "ApplePay"
+        | "Cash"
+        | "Credit"
+        | "iPASS"
+        | "Jkopay"
+        | "TWQR"
+        | "WeiXin";
+      /**
+       * @description 退回狀態
+       *     - pending：等待自動退回
+       *     - failed：綠界拒絕退刷
+       *     - manual：沒有退款 API，需到該付款方式的平台退款
+       */
+      refundStatus: components["schemas"]["EcpayAttemptRefundStatus"];
+      /**
+       * @description 沒有認列進訂單的原因
+       *     - duplicate：同一張訂單已由另一筆付款認列
+       *     - cancelled：付款時訂單已取消且無法恢復
+       *     - amountMismatch：通知金額與訂單不符
+       */
+      refundReason: components["schemas"]["EcpayAttemptRefundReason"] | null;
+    };
     EcpayAttentionItemDto: {
       /**
        * @description 需要人工處理的類型
@@ -12384,6 +12395,7 @@ export interface components {
        *     - invoiceOverdue：訂單已付款但發票遲遲沒開出來
        *     - paymentProblem：綠界回報付款異常
        *     - callbackFailed：綠界通知驗簽失敗或處理失敗
+       *     - unmatchedPayment：已收款但沒有認列進訂單，需要退回
        */
       type: components["schemas"]["EcpayAttentionType"];
       orderId: string | null;
@@ -12393,6 +12405,8 @@ export interface components {
       detail: string | null;
       /** Format: date-time */
       occurredAt: string;
+      /** @description 只有 unmatchedPayment 有值 */
+      unmatchedPayment?: components["schemas"]["EcpayUnmatchedPaymentDto"];
     };
     /**
      * @description 語系設定
@@ -12856,6 +12870,19 @@ export interface components {
        * @description 發生時間
        */
       createdAt: string;
+      /** @description 這筆付款沒有認列進訂單時的退回狀態 */
+      refundStatus: components["schemas"]["EcpayAttemptRefundStatus"] | null;
+      /** @description 退回失敗的原因 */
+      refundError: string | null;
+      /**
+       * Format: date-time
+       * @description 款項退回的時間
+       */
+      refundedAt: string | null;
+      /** @description 在後台按「已退款」結案的人員姓名；自動退刷時為 null */
+      refundOperatorName: string | null;
+      /** @description 在後台按「已退款」結案的人員 email；與 refundOperatorName 同時為 null */
+      refundOperatorEmail: string | null;
     };
     /**
      * @description ecpay：已透過綠界退刷；manual：綠界不支援此付款方式的退款 API，需店家自行退款，系統僅登錄
@@ -12977,13 +13004,13 @@ export interface components {
       reason?: string;
     };
     /** @enum {string} */
-    PrinterPurpose: "invoice" | "orderTicket";
+    PrinterPurpose: "invoice";
     PrinterDto: {
       id: string;
       purpose: components["schemas"]["PrinterPurpose"];
-      /** @description 店家自訂的名稱（例如吧台、廚房）；發票印表機為 null */
+      /** @description 店家自訂的名稱；發票印表機為 null */
       name: string | null;
-      /** @description 沒指定工作單印表機的品項印到這台；只有工作單印表機會是 true */
+      /** @description 是否為預設印表機；發票印表機為 false */
       isDefault: boolean;
       /** @description 填入印表機 Server Direct Print 的 ID */
       username: string;
@@ -13020,9 +13047,9 @@ export interface components {
     PrinterCredentialsDto: {
       id: string;
       purpose: components["schemas"]["PrinterPurpose"];
-      /** @description 店家自訂的名稱（例如吧台、廚房）；發票印表機為 null */
+      /** @description 店家自訂的名稱；發票印表機為 null */
       name: string | null;
-      /** @description 沒指定工作單印表機的品項印到這台；只有工作單印表機會是 true */
+      /** @description 是否為預設印表機；發票印表機為 false */
       isDefault: boolean;
       /** @description 填入印表機 Server Direct Print 的 ID */
       username: string;
@@ -13645,6 +13672,7 @@ export interface components {
       organizationId: string;
       menuItemId?: string | null;
       menuItemName?: components["schemas"]["LocalizedTextDto"] | null;
+      /** @description 對應的目錄選項 id */
       modifierId?: string | null;
       name: components["schemas"]["LocalizedTextDto"];
       recipeYield: number;
@@ -13668,6 +13696,9 @@ export interface components {
       data: components["schemas"]["RecipeResponseDto"][];
       total: number;
     };
+    MenuItemRecipeDetailResponseDto: {
+      recipe: components["schemas"]["RecipeResponseDto"] | null;
+    };
     CreateRecipeDto: {
       /**
        * @example {
@@ -13678,7 +13709,7 @@ export interface components {
       name: components["schemas"]["LocalizedTextDto"];
       /** @description 對應的菜單品項，一個品項只能有一份食譜 */
       menuItemId?: string | null;
-      /** @description 對應的客製選項，一個選項只能有一份食譜；與 menuItemId 擇一，份量必須為 1 */
+      /** @description 對應的目錄選項 id，本店每個選項只能有一份食譜；與 menuItemId 擇一，份量必須為 1 */
       modifierId?: string | null;
       /**
        * @description 份量
@@ -13945,9 +13976,6 @@ export interface components {
     ImportResultDto: {
       rows: components["schemas"]["ImportRowResultDto"][];
     };
-    MenuItemRecipeDetailResponseDto: {
-      recipe: components["schemas"]["RecipeResponseDto"] | null;
-    };
     /** @enum {string} */
     PurchaseOrderStatus:
       | "draft"
@@ -14074,7 +14102,7 @@ export interface components {
       name?: components["schemas"]["LocalizedTextDto"];
       /** @description 對應的菜單品項，一個品項只能有一份食譜 */
       menuItemId?: string | null;
-      /** @description 對應的客製選項，一個選項只能有一份食譜；與 menuItemId 擇一，份量必須為 1 */
+      /** @description 對應的目錄選項 id，本店每個選項只能有一份食譜；與 menuItemId 擇一，份量必須為 1 */
       modifierId?: string | null;
       /**
        * @description 份量
@@ -14369,52 +14397,6 @@ export interface components {
       /** @description 各冰量／溫度售出份數（含加購品項）；不分冷熱的品項不計 */
       servingTemperatureLevels: components["schemas"]["OrderStatsServingTemperatureLevelDto"][];
     };
-    OrderTicketPrinterStatusDto: {
-      id: string;
-      /** @description 店家自訂的名稱（例如吧台、廚房）；發票印表機為 null */
-      name: string | null;
-      /**
-       * Format: date-time
-       * @description 印表機最後一次來拉列印工作的時間
-       */
-      lastSeenAt?: string | null;
-      /** @description 從印表機實際來拉工作的節奏量出的輪詢間隔（毫秒），還沒量到時為 null */
-      pollIntervalMs: number | null;
-      /** @description 印表機最近仍有來拉列印工作 */
-      online: boolean;
-    };
-    CreateOrderTicketPrinterDto: {
-      /** @description 例如吧台、廚房 */
-      name: string;
-    };
-    UpdateOrderTicketPrinterDto: {
-      /** @description 例如吧台、廚房 */
-      name: string;
-    };
-    ReprintOrderTicketDto: {
-      /** @description 要補印的工作單印表機 */
-      printerIds: string[];
-    };
-    /**
-     * @description order：訂單工作單；refund：退品單
-     * @enum {string}
-     */
-    OrderTicketKind: "order" | "refund";
-    OrderTicketJobDto: {
-      id: string;
-      copy: components["schemas"]["PrintCopy"];
-      status: components["schemas"]["PrintJobStatus"];
-      /** @description 印表機回報的錯誤碼 */
-      errorCode?: string | null;
-      /** Format: date-time */
-      sentAt?: string | null;
-      /** Format: date-time */
-      createdAt: string;
-      /** @description order：訂單工作單；refund：退品單 */
-      kind: components["schemas"]["OrderTicketKind"];
-      /** @description 印表機已移除時為 null */
-      printerName: string | null;
-    };
     CreateOrderCustomerDto: {
       /** Format: email */
       email?: string;
@@ -14542,6 +14524,16 @@ export interface components {
       /** Format: date-time */
       updatedAt: string;
     };
+    ReturnedPaymentDto: {
+      amount: string;
+      /** @description duplicate：同一張訂單重複付款；cancelled：付款時訂單已取消；amountMismatch：付款金額與訂單不符 */
+      reason: components["schemas"]["EcpayAttemptRefundReason"];
+      /**
+       * Format: date-time
+       * @description 退回完成的時間；還在退回時為 null
+       */
+      refundedAt?: string | null;
+    };
     CreateOrderResponseDto: {
       id: string;
       /** @enum {string} */
@@ -14601,6 +14593,8 @@ export interface components {
       updatedAt: string;
       /** @description 這張單可得的點數，與實際入點同一算法；未付款訂單依每 50 元 1 點、已付款訂單依付款時的快照計算。訪客訂單、終止狀態（取消／異常／退貨）或點數啟用前付款的訂單為 null */
       expectedPoints: number | null;
+      /** @description 收到但無法計入這張訂單、正在退回或已退回的付款 */
+      returnedPayments: components["schemas"]["ReturnedPaymentDto"][];
       /** @description 查詢此訂單、訂閱狀態與付款時帶上；訪客訂單沒有登入身分，只能靠它證明是下單者 */
       accessToken: string;
     };
@@ -14731,25 +14725,12 @@ export interface components {
       /** Format: date-time */
       updatedAt: string;
       availableTransitions: components["schemas"]["OrderTransitionDto"][];
+      /** @description 是否可列印消費明細；店家有沒有發票印表機要另外看 invoice-printer/status */
+      detailPrintable: boolean;
       /** @description 是否可退款；退款不走 transitions，須呼叫 orders/{orderId}/refunds */
       refundable: boolean;
       /** @description ecpay：可直接透過綠界退刷；manual：綠界不支援此付款方式的退款 API，系統僅登錄，需店家自行退款 */
       refundChannel: components["schemas"]["RefundChannel"];
-      /**
-       * @deprecated
-       * @description 在途（排隊、列印中、結果不明）的工作單與退品單
-       */
-      orderTicketJobs: components["schemas"]["OrderTicketJobDto"][];
-      /**
-       * @deprecated
-       * @description 這張訂單的正本已送出的工作單印表機，重印只能選這些
-       */
-      orderTicketPrinterIds: string[];
-      /**
-       * @deprecated
-       * @description 訂單狀態是否允許重印工作單；店家有沒有工作單印表機要另外看印表機清單
-       */
-      orderTicketReprintable: boolean;
     };
     AdminOrderListResponseDto: {
       data: components["schemas"]["AdminOrderResponseDto"][];
@@ -14876,25 +14857,12 @@ export interface components {
       /** Format: date-time */
       updatedAt: string;
       availableTransitions: components["schemas"]["OrderTransitionDto"][];
+      /** @description 是否可列印消費明細；店家有沒有發票印表機要另外看 invoice-printer/status */
+      detailPrintable: boolean;
       /** @description 是否可退款；退款不走 transitions，須呼叫 orders/{orderId}/refunds */
       refundable: boolean;
       /** @description ecpay：可直接透過綠界退刷；manual：綠界不支援此付款方式的退款 API，系統僅登錄，需店家自行退款 */
       refundChannel: components["schemas"]["RefundChannel"];
-      /**
-       * @deprecated
-       * @description 在途（排隊、列印中、結果不明）的工作單與退品單
-       */
-      orderTicketJobs: components["schemas"]["OrderTicketJobDto"][];
-      /**
-       * @deprecated
-       * @description 這張訂單的正本已送出的工作單印表機，重印只能選這些
-       */
-      orderTicketPrinterIds: string[];
-      /**
-       * @deprecated
-       * @description 訂單狀態是否允許重印工作單；店家有沒有工作單印表機要另外看印表機清單
-       */
-      orderTicketReprintable: boolean;
       items: components["schemas"]["KitchenOrderItemDto"][];
     };
     PrepEstimateResponseDto: {
@@ -14974,6 +14942,8 @@ export interface components {
       updatedAt: string;
       /** @description 這張單可得的點數，與實際入點同一算法；未付款訂單依每 50 元 1 點、已付款訂單依付款時的快照計算。訪客訂單、終止狀態（取消／異常／退貨）或點數啟用前付款的訂單為 null */
       expectedPoints: number | null;
+      /** @description 收到但無法計入這張訂單、正在退回或已退回的付款 */
+      returnedPayments: components["schemas"]["ReturnedPaymentDto"][];
     };
     OrderResponseDto: {
       id: string;
@@ -15121,6 +15091,8 @@ export interface components {
       updatedAt: string;
       /** @description 這張單可得的點數，與實際入點同一算法；未付款訂單依每 50 元 1 點、已付款訂單依付款時的快照計算。訪客訂單、終止狀態（取消／異常／退貨）或點數啟用前付款的訂單為 null */
       expectedPoints: number | null;
+      /** @description 收到但無法計入這張訂單、正在退回或已退回的付款 */
+      returnedPayments: components["schemas"]["ReturnedPaymentDto"][];
       seller: components["schemas"]["OrderSellerDto"];
     };
     UserOrderListResponseDto: {
@@ -15502,13 +15474,15 @@ export interface components {
       id: string;
       menuId: string;
       parentSectionId?: string | null;
-      name: components["schemas"]["LocalizedTextDto"];
+      /** @description 本店分類設定列沒有名稱，名稱在 catalogSectionId 的目錄分類 */
+      name: components["schemas"]["LocalizedTextDto"] | null;
       description?: components["schemas"]["LocalizedTextDto"] | null;
       imageUrl: string | null;
-      /** @description 工作單印表機；null 時沿用上層分類，最上層也沒設就印到預設工作單印表機 */
-      orderTicketPrinterId: string | null;
       /** @description 工作站；null 時沿用上層分類 */
       kitchenStationId: string | null;
+      catalogSectionId: string | null;
+      /** @description 在本店點餐菜單隱藏這個分類與其下所有品項 */
+      hidden: boolean;
       /** Format: date-time */
       createdAt: string;
       /** Format: date-time */
@@ -15522,17 +15496,8 @@ export interface components {
       data: components["schemas"]["MenuSectionResponseDto"][];
       total: number;
     };
-    OrderTicketPrinterOptionDto: {
-      id: string;
-      /** @description 店家自訂的名稱（例如吧台、廚房）；發票印表機為 null */
-      name: string | null;
-      /** @description 沒指定工作單印表機的品項印到這台；只有工作單印表機會是 true */
-      isDefault: boolean;
-    };
     UpdateMenuSectionSettingsDto: {
-      /** @description 工作單印表機；null 時沿用上層分類，最上層也沒設就印到預設工作單印表機 */
-      orderTicketPrinterId?: string | null;
-      /** @description 工作站；不能和不同於目前值的 orderTicketPrinterId 同時送出，null 時沿用上層分類 */
+      /** @description 工作站；null 時沿用上層分類 */
       kitchenStationId?: string | null;
     };
     /**
@@ -15576,11 +15541,11 @@ export interface components {
       id: string;
       menuId: string;
       menuSectionId?: string | null;
-      /** @description 工作單印表機；null 時沿用所屬分類 */
-      orderTicketPrinterId: string | null;
       /** @description 工作站；null 時沿用所屬分類 */
       kitchenStationId: string | null;
-      name: components["schemas"]["LocalizedTextDto"];
+      catalogItemId: string | null;
+      /** @description 本店上架列沒有名稱，名稱在 catalogItemId 的目錄品項 */
+      name: components["schemas"]["LocalizedTextDto"] | null;
       description?: components["schemas"]["LocalizedTextDto"] | null;
       imageUrl: string | null;
       suitableForDiet?:
@@ -15662,8 +15627,11 @@ export interface components {
       total: number;
     };
     UpdateListingOfferDto: {
-      /** @example 150.00 */
-      price: string;
+      /**
+       * @description 本店售價；null 代表跟隨目錄品項的建議售價與品牌促銷價
+       * @example 150.00
+       */
+      price?: string | null;
       priceSpecification?:
         | components["schemas"]["PriceSpecificationDto"]
         | null;
@@ -15671,9 +15639,7 @@ export interface components {
     UpdateMenuItemListingDto: {
       /** @description 可販售的點餐模式；省略代表四種全開 */
       availableModes?: components["schemas"]["OrderMode"][];
-      /** @description 工作單印表機；null 時沿用所屬分類 */
-      orderTicketPrinterId?: string | null;
-      /** @description 工作站；不能和不同於目前值的 orderTicketPrinterId 同時送出，null 時沿用所屬分類 */
+      /** @description 工作站；null 時沿用所屬分類 */
       kitchenStationId?: string | null;
       offer?: components["schemas"]["UpdateListingOfferDto"];
     };
@@ -15747,8 +15713,12 @@ export interface components {
     };
     ModifierResponseDto: {
       id: string;
-      modifierGroupId: string;
-      displayName: components["schemas"]["LocalizedTextDto"];
+      menuId: string | null;
+      catalogModifierId: string | null;
+      /** @description 本店覆寫列沒有群組，群組在 catalogModifierId 的目錄選項 */
+      modifierGroupId: string | null;
+      /** @description 本店覆寫列沒有名稱，名稱在 catalogModifierId 的目錄選項 */
+      displayName: components["schemas"]["LocalizedTextDto"] | null;
       imageUrl: string | null;
       /** @description 加價金額；null 代表不影響價格 */
       priceAdjustment?: string | null;
@@ -16050,6 +16020,61 @@ export interface components {
       createdAt: string;
       /** Format: date-time */
       updatedAt: string;
+    };
+    CreateListingOfferDto: {
+      availability?: components["schemas"]["ItemAvailability"];
+      /** @description 可供應時段，格式同組織營業時間（如 "Mo-Fr 07:00-11:00"）；null 代表全時段供應 */
+      availableHours?: string | null;
+      /**
+       * @description 預計準備時間（分鐘）
+       * @example 15
+       */
+      deliveryLeadTimeMinutes?: number | null;
+      /** @description 當日剩餘庫存數量；更新時只改有帶的欄位，欄位為 null 時移除，整個為 null 時清除 */
+      inventoryLevel?:
+        | components["schemas"]["QuantitativeValuePatchDto"]
+        | null;
+      /** @description 每日限量；每個營業日開始時（門市前一天打烊到當天開店的中點，沒有打烊空檔時為台灣時間 04:00）把剩餘數量恢復為此數。null 代表非每日限量 */
+      dailyLimit?: number | null;
+      /** @description 限購；登入會員以同門市同營業日累計，未登入以每筆訂單計。只有設了每日限量才可設，且不得大於每日限量。null 代表不限購 */
+      eligibleQuantity?: components["schemas"]["EligibleQuantityDto"] | null;
+      priceSpecification?:
+        | components["schemas"]["PriceSpecificationDto"]
+        | null;
+      /**
+       * @description 本店售價；null 代表跟隨目錄品項的建議售價與品牌促銷價
+       * @example 150.00
+       */
+      price?: string | null;
+    };
+    CreateMenuItemListingDto: {
+      /** @description 可販售的點餐模式；省略代表四種全開 */
+      availableModes?: components["schemas"]["OrderMode"][];
+      /** @description 工作單印表機；null 時沿用所屬分類 */
+      orderTicketPrinterId?: string | null;
+      /** @description 工作站；不能和不同於目前值的 orderTicketPrinterId 同時送出，null 時沿用所屬分類 */
+      kitchenStationId?: string | null;
+      /** @description 要上架的品牌或本店獨家目錄品項 */
+      catalogItemId: string;
+      /** @description 省略時以跟隨品牌售價、供應中建立 */
+      offer?: components["schemas"]["CreateListingOfferDto"];
+    };
+    UpdateCatalogSectionSettingsDto: {
+      /** @description 工作單印表機；null 時沿用上層分類，最上層也沒設就印到預設工作單印表機 */
+      orderTicketPrinterId?: string | null;
+      /** @description 工作站；不能和不同於目前值的 orderTicketPrinterId 同時送出，null 時沿用上層分類 */
+      kitchenStationId?: string | null;
+      /** @description 在本店點餐菜單隱藏這個分類與其下所有品項 */
+      hidden?: boolean;
+    };
+    UpdateCatalogModifierSettingsDto: {
+      /** @description 可販售的點餐模式 */
+      availableModes?: components["schemas"]["OrderMode"][];
+      /**
+       * @description 本店加價；null 代表跟隨目錄選項的建議加價
+       * @example 10.00
+       */
+      priceAdjustment?: string | null;
     };
     CreateSharedCartDto: {
       /** @description 未帶時：登入會員為 member，其他人隨機動物；member 只限登入會員 */
@@ -16601,40 +16626,6 @@ export interface components {
       cutoffMinutes: number;
       enabled: boolean;
       groups: components["schemas"]["WaitlistGroupDto"][];
-    };
-    UpdateWaitlistGroupDto: {
-      /** @example 4 */
-      maxPartySize: number;
-      /** @example 3 */
-      minPartySize: number;
-    };
-    UpdateWaitlistSettingsDto: {
-      /**
-       * @deprecated
-       * @description 已停用，送出的值會被忽略
-       * @example 60
-       */
-      cutoffMinutes: number;
-      /**
-       * @deprecated
-       * @description 已停用，送出的值會被忽略
-       */
-      enabled: boolean;
-      /**
-       * @deprecated
-       * @description 已停用，送出的值會被忽略
-       */
-      groups: components["schemas"]["UpdateWaitlistGroupDto"][];
-      /**
-       * @deprecated
-       * @description 已停用，送出的值會被忽略
-       */
-      graceMinutes?: number;
-      /**
-       * @deprecated
-       * @description 已停用，送出的值會被忽略
-       */
-      holdMinutes?: number;
     };
     BusinessInfoResponseDto: {
       name: string;
@@ -27014,6 +27005,40 @@ export interface operations {
       };
     };
   };
+  EcpayUnmatchedPaymentController_confirmRefunded: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+        merchantTradeNo: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 這筆付款沒有在等待人工退款 */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   InvoicePrinterController_find: {
     parameters: {
       query?: never;
@@ -27711,6 +27736,35 @@ export interface operations {
         };
         content: {
           "application/pdf": string;
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  OrganizationInventoryController_findCatalogModifierRecipe: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        catalogModifierId: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MenuItemRecipeDetailResponseDto"];
         };
       };
       /** @description Internal server error */
@@ -29543,279 +29597,6 @@ export interface operations {
       };
     };
   };
-  OrderTicketPrintersController_findAll: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        organizationSlug: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["PrinterDto"][];
-        };
-      };
-      /** @description Internal server error */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  OrderTicketPrintersController_create: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        organizationSlug: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["CreateOrderTicketPrinterDto"];
-      };
-    };
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["PrinterCredentialsDto"];
-        };
-      };
-      /** @description Internal server error */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  OrderTicketPrintersController_status: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        organizationSlug: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["OrderTicketPrinterStatusDto"][];
-        };
-      };
-      /** @description Internal server error */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  OrderTicketPrintersController_remove: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        organizationSlug: string;
-        printerId: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Internal server error */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  OrderTicketPrintersController_rename: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        organizationSlug: string;
-        printerId: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["UpdateOrderTicketPrinterDto"];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["PrinterDto"];
-        };
-      };
-      /** @description Internal server error */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  OrderTicketPrintersController_reset: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        organizationSlug: string;
-        printerId: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["PrinterCredentialsDto"];
-        };
-      };
-      /** @description Internal server error */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  OrderTicketPrintersController_setDefault: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        organizationSlug: string;
-        printerId: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["PrinterDto"];
-        };
-      };
-      /** @description Internal server error */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  OrderTicketPrintersController_reprint: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        organizationSlug: string;
-        orderId: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["ReprintOrderTicketDto"];
-      };
-    };
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["OrderTicketJobDto"][];
-        };
-      };
-      /** @description Internal server error */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  OrderTicketPrintersController_resolve: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        organizationSlug: string;
-        orderId: string;
-        jobId: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["ResolvePrintJobDto"];
-      };
-    };
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["OrderTicketJobDto"];
-        };
-      };
-      /** @description Internal server error */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
   OrdersController_findAll: {
     parameters: {
       query?: {
@@ -30018,8 +29799,6 @@ export interface operations {
   OrdersController_findKitchenOrders: {
     parameters: {
       query?: {
-        /** @description 只列這台工作單印表機所屬工作站負責的品項，沒有品項的訂單不列。與 stationId 並用時印表機要掛在該工作站上 */
-        printerId?: string;
         /** @description 只列這個工作站負責的品項（品項的工作站，沒有則沿上層分類找；都沒有或品項已刪除時每個工作站都列），沒有品項的訂單不列 */
         stationId?: string;
       };
@@ -30161,6 +29940,33 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["OrderResponseDto"];
         };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  OrdersController_printDetail: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+        orderId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Internal server error */
       500: {
@@ -31240,34 +31046,6 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
-      };
-      /** @description Internal server error */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  MenusController_findOrderTicketPrinters: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        menuId: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["OrderTicketPrinterOptionDto"][];
-        };
       };
       /** @description Internal server error */
       500: {
@@ -32636,6 +32414,137 @@ export interface operations {
       };
     };
   };
+  StoreMenuController_createListing: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateMenuItemListingDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MenuItemResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  StoreMenuController_updateSectionSettings: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        catalogSectionId: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateCatalogSectionSettingsDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MenuSectionResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  StoreMenuController_updateModifierSettings: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        catalogModifierId: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateCatalogModifierSettingsDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModifierResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  StoreMenuController_updateModifierAvailability: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        catalogModifierId: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateModifierAvailabilityDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModifierResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   SharedCartsController_create: {
     parameters: {
       query?: never;
@@ -33581,38 +33490,6 @@ export interface operations {
       cookie?: never;
     };
     requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["WaitlistSettingsResponseDto"];
-        };
-      };
-      /** @description Internal server error */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  WaitlistController_updateSettings: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        organizationSlug: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["UpdateWaitlistSettingsDto"];
-      };
-    };
     responses: {
       200: {
         headers: {
@@ -40113,7 +39990,17 @@ export const ecpayAttentionTypeValues: ReadonlyArray<
   "invoiceOverdue",
   "paymentProblem",
   "callbackFailed",
+  "unmatchedPayment",
 ];
+export const ecpayAttemptRefundStatusValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["EcpayAttemptRefundStatus"]
+> = ["pending", "refunded", "failed", "manual"];
+export const ecpayAttemptRefundReasonValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["EcpayAttemptRefundReason"]
+> = ["duplicate", "cancelled", "amountMismatch"];
+export const ecpayUnmatchedPaymentDtoPaymentMethodValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["EcpayUnmatchedPaymentDto"]["paymentMethod"]
+> = ["ApplePay", "Cash", "Credit", "iPASS", "Jkopay", "TWQR", "WeiXin"];
 export const baseEcpayLanguageValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["BaseEcpayLanguage"]
 > = ["ENG", "KOR", "JPN", "CHI"];
@@ -40193,7 +40080,7 @@ export const staffRefundReasonCodeValues: ReadonlyArray<
 ];
 export const printerPurposeValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["PrinterPurpose"]
-> = ["invoice", "orderTicket"];
+> = ["invoice"];
 export const ingredientFilterFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["IngredientFilterField"]
 > = [
@@ -40354,9 +40241,6 @@ export const orderStatsModeDtoModeValues: ReadonlyArray<
 export const orderStatsPaymentMethodDtoPaymentMethodValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["OrderStatsPaymentMethodDto"]["paymentMethod"]
 > = ["ApplePay", "Cash", "Credit", "iPASS", "Jkopay", "TWQR", "WeiXin"];
-export const orderTicketKindValues: ReadonlyArray<
-  FlattenedDeepRequired<components>["schemas"]["OrderTicketKind"]
-> = ["order", "refund"];
 export const createOrderInvoiceDtoTypeValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["CreateOrderInvoiceDto"]["type"]
 > = ["personal", "company", "donate"];

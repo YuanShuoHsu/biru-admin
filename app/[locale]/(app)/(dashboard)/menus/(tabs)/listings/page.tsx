@@ -63,6 +63,7 @@ export const generateMetadata = async ({
 };
 
 interface MenusListingsContentProps {
+  canCreate: boolean;
   canEditPrice: boolean;
   canUpdateAvailability: boolean;
   canWrite: boolean;
@@ -171,6 +172,7 @@ const MenusListingsPage = async ({
     settle(getOrganization(organization.slug)),
   ]);
 
+  const canCreate = hasRolePermission(role, { menu: ["create"] });
   const canWrite = hasRolePermission(role, { menu: ["update"] });
   const canUpdateAvailability = hasRolePermission(role, {
     itemAvailability: ["update"],
@@ -184,6 +186,7 @@ const MenusListingsPage = async ({
   return (
     <Suspense fallback={<MenusListings loading />}>
       <MenusListingsContent
+        canCreate={canCreate}
         canEditPrice={canEditPrice}
         canUpdateAvailability={canUpdateAvailability}
         canWrite={canWrite}

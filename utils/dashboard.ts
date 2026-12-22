@@ -3,19 +3,26 @@ import timezonePlugin from "dayjs/plugin/timezone";
 import utc from "dayjs/plugin/utc";
 
 import { DASHBOARD_RANGES } from "@/app/[locale]/(app)/(dashboard)/dashboard/definitions";
-import type { DashboardRange } from "@/app/[locale]/(app)/(dashboard)/dashboard/definitions";
+import type {
+  DashboardLinkPeriod,
+  DashboardRange,
+} from "@/app/[locale]/(app)/(dashboard)/dashboard/definitions";
+import { DATE_FORMAT } from "@/app/[locale]/(app)/(dashboard)/reports/definitions";
 
 import { PLATFORM_TIMEZONE, STORE_TIMEZONE } from "@/constants/timezone";
 
 import type { OrderStatsResponse } from "@/types/orders";
+import type { SalesReportGroupBy } from "@/types/reports";
+
+import { getHref } from "@/utils/href";
 
 dayjs.extend(utc);
 dayjs.extend(timezonePlugin);
 
 export const getChangePercent = (prev: number, recent: number): number => {
-  if (prev === 0) return recent > 0 ? 100 : 0;
+  if (prev === 0) return Math.sign(recent) * 100;
 
-  return Math.round(((recent - prev) / prev) * 100);
+  return Math.round(((recent - prev) / Math.abs(prev)) * 100);
 };
 
 export const sumOf = (values: number[]) =>
@@ -63,8 +70,20 @@ export const getDashboardPeriod = (range: DashboardRange) => {
     bucketCount: String(buckets),
   });
 
-  return { periodStart, periodEnd, statsQuery };
+  return {
+    periodStart,
+    periodEnd,
+    since: dayjs(periodStart).tz(STORE_TIMEZONE).format(DATE_FORMAT),
+    statsQuery,
+    until: lastDay.format(DATE_FORMAT),
+  };
 };
+
+export const getSalesReportHref = (
+  linkPeriod: DashboardLinkPeriod | undefined,
+  groupBy: SalesReportGroupBy,
+) =>
+  linkPeriod && getHref("/reports", { ...linkPeriod, groupBy, tab: "sales" });
 
 export const getMoneyTrend = (
   orderStats: OrderStatsResponse | null,

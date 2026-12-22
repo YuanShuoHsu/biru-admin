@@ -8,6 +8,7 @@ import useSWR from "swr";
 import DataGrid from "@/components/DataGrid";
 import { renderEmptyableCell } from "@/components/EmptyCell";
 import RecipeIngredientDialog from "@/components/RecipeIngredientDialog";
+import RecipePdfButton from "@/components/RecipePdfButton";
 import { DragHandle, Sortable } from "@/components/Sortable";
 
 import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
@@ -599,7 +600,7 @@ const RecipeIngredients = ({
 
   return (
     <>
-      {(canCreate || canWrite || canDelete) && (
+      {recipe && (
         <ToolbarStack direction="row">
           {!toolbarMode && (
             <>
@@ -641,6 +642,9 @@ const RecipeIngredients = ({
                   )}
                 </Button>
               )}
+              <RecipePdfButton path={`/api/recipes/${recipeId}/pdf`}>
+                {tInventory("recipes.actions.exportRecipePdf.title")}
+              </RecipePdfButton>
             </>
           )}
           {isReorderMode && (

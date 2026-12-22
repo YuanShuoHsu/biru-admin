@@ -25,7 +25,7 @@ import {
 } from "@/hooks/useFilterOperators";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 
-import { Edit } from "@mui/icons-material";
+import { AddBusiness, Edit } from "@mui/icons-material";
 import { Box, Chip, IconButton, Stack, styled, Tooltip } from "@mui/material";
 import type { GridColDef, GridRenderCellParams } from "@mui/x-data-grid";
 import { useGridApiRef } from "@mui/x-data-grid";
@@ -75,6 +75,7 @@ const StyledBox = styled(Box)(({ theme }) => ({
 }));
 
 interface MenusListingsProps {
+  canCreate?: boolean;
   canEditPrice?: boolean;
   canUpdateAvailability?: boolean;
   canWrite?: boolean;
@@ -93,6 +94,7 @@ interface MenusListingsProps {
 }
 
 const MenusListings = ({
+  canCreate = false,
   canEditPrice = false,
   canUpdateAvailability = false,
   canWrite = false,
@@ -200,13 +202,38 @@ const MenusListings = ({
     [canUpdateAvailability, canWrite],
   );
 
-  const hasUpdatableListing = useMemo(
-    () => rows.some(canUpdateListing),
-    [canUpdateListing, rows],
+  const canCreateListing = useCallback(
+    ({ discontinued, listing }: StoreCatalogItem) =>
+      canCreate && !listing && !discontinued,
+    [canCreate],
+  );
+
+  const hasActions = useMemo(
+    () => rows.some((row) => canCreateListing(row) || canUpdateListing(row)),
+    [canCreateListing, canUpdateListing, rows],
+  );
+
+  const handleCreateListing = useCallback(
+    (catalogItem: StoreCatalogItem) =>
+      setDialog({
+        content: (
+          <UpdateListingDialog
+            canEditPrice={canEditPrice}
+            canWrite={canWrite}
+            catalogItem={catalogItem}
+            mutate={mutate}
+            openingHours={openingHours}
+          />
+        ),
+        formId: "update-listing-form",
+        open: true,
+        title: tMenus("listings.actions.createListing.title"),
+      }),
+    [canEditPrice, canWrite, mutate, openingHours, setDialog, tMenus],
   );
 
   const handleUpdateListing = useCallback(
-    async (menuItemId: string) => {
+    async (catalogItem: StoreCatalogItem, menuItemId: string) => {
       try {
         // 門市目錄只帶 offer，點餐模式與工作站要從上架列詳情取得
         const item = await fetcher<MenuItem>(`/api/menu-items/${menuItemId}`);
@@ -216,6 +243,7 @@ const MenusListings = ({
             <UpdateListingDialog
               canEditPrice={canEditPrice}
               canWrite={canWrite}
+              catalogItem={catalogItem}
               item={item}
               mutate={mutate}
               openingHours={openingHours}
@@ -234,7 +262,7 @@ const MenusListings = ({
 
   const columns = useMemo<GridColDef[]>(
     () => [
-      ...(hasUpdatableListing
+      ...(hasActions
         ? [
             {
               disableColumnMenu: true,
@@ -244,22 +272,39 @@ const MenusListings = ({
               headerName: tMenus("listings.actions.label"),
               renderCell: ({ row }: GridRenderCellParams<StoreCatalogItem>) => (
                 <ActionsStack direction="row">
-                  <Tooltip
-                    title={tMenus("listings.actions.updateListing.title")}
-                  >
-                    <StyledIconButton
-                      onClick={(event) => {
-                        event.stopPropagation();
-
-                        if (row.listing && canUpdateListing(row))
-                          handleUpdateListing(row.listing.menuItemId);
-                      }}
-                      size="small"
-                      visible={canUpdateListing(row)}
+                  {canCreateListing(row) ? (
+                    <Tooltip
+                      title={tMenus("listings.actions.createListing.title")}
                     >
-                      <Edit fontSize="small" />
-                    </StyledIconButton>
-                  </Tooltip>
+                      <IconButton
+                        onClick={(event) => {
+                          event.stopPropagation();
+
+                          handleCreateListing(row);
+                        }}
+                        size="small"
+                      >
+                        <AddBusiness fontSize="small" />
+                      </IconButton>
+                    </Tooltip>
+                  ) : (
+                    <Tooltip
+                      title={tMenus("listings.actions.updateListing.title")}
+                    >
+                      <StyledIconButton
+                        onClick={(event) => {
+                          event.stopPropagation();
+
+                          if (row.listing && canUpdateListing(row))
+                            handleUpdateListing(row, row.listing.menuItemId);
+                        }}
+                        size="small"
+                        visible={canUpdateListing(row)}
+                      >
+                        <Edit fontSize="small" />
+                      </StyledIconButton>
+                    </Tooltip>
+                  )}
                 </ActionsStack>
               ),
               resizable: false,
@@ -355,12 +400,14 @@ const MenusListings = ({
         headerName: tMenus("items.offers.price.label"),
         renderCell: renderEmptyableCell,
         valueGetter: (_value: unknown, { listing }: StoreCatalogItem) =>
-          listing?.offer?.price == null
-            ? ""
-            : formatMoney(
-                Number(listing.offer.price),
-                listing.offer.priceCurrency,
-              ),
+          listing?.offer
+            ? listing.offer.price == null
+              ? tMenus("listings.followBrandPrice")
+              : formatMoney(
+                  Number(listing.offer.price),
+                  listing.offer.priceCurrency,
+                )
+            : "",
       },
       {
         field: "priceSpecification",
@@ -410,14 +457,16 @@ const MenusListings = ({
     ],
     [
       booleanFilterOperators,
+      canCreateListing,
       canUpdateListing,
       dateFilterOperators,
       enumFilterOperators,
       enumOptions,
       format,
       formatMoney,
+      handleCreateListing,
       handleUpdateListing,
-      hasUpdatableListing,
+      hasActions,
       locale,
       numberFilterOperators,
       stringFilterOperators,

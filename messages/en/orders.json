@@ -10,6 +10,14 @@
       "title": "Issue invoice"
     },
     "label": "Actions",
+    "printDetail": {
+      "blocked": {
+        "notConfigured": "No invoice printer is set up, so order details can't be printed",
+        "offline": "The invoice printer is offline, so order details can't be printed"
+      },
+      "success": "Sent the details of order {orderNumber} to the invoice printer",
+      "title": "Print order details"
+    },
     "printInvoice": {
       "blocked": {
         "queued": "The invoice is waiting for the printer",
@@ -107,7 +115,41 @@
       "invoiceSettlementFailed": "Refunded, but the invoice was neither voided nor credited",
       "invoiceStuck": "Invoice stuck while issuing — check the ECPay portal",
       "paymentProblem": "ECPay reported a payment problem",
-      "refundUnconfirmed": "Refund result unconfirmed; the quantity stays reserved"
+      "refundUnconfirmed": "Refund result unconfirmed; the quantity stays reserved",
+      "unmatchedPayment": "Payment received but not applied to an order; it needs a refund"
+    },
+    "unmatchedPayment": {
+      "amount": "Refund amount",
+      "confirm": {
+        "label": "Refunded",
+        "title": "Has this been refunded?",
+        "content": "Make sure {amount} (ECPay trade number {tradeNo}) has been refunded in full on the payment platform. Your account and the time will be recorded, the customer will be told the refund is done, and this cannot be undone.",
+        "success": "The payment for order {orderNumber} is marked as refunded"
+      },
+      "guide": {
+        "failed": "ECPay rejected the automatic refund. The store owner should refund it in full in the ECPay merchant dashboard using the trade number, then press “Refunded”.",
+        "manual": "The store owner should refund it in full in {platform} using the trade number, then press “Refunded”.",
+        "pending": "Waiting for the automatic refund. No action is needed."
+      },
+      "merchantTradeNo": "Merchant trade number",
+      "paymentMethod": "Payment method",
+      "platform": {
+        "iPASS": "the iPASS MONEY merchant dashboard",
+        "Jkopay": "the JKOPAY merchant dashboard",
+        "TWQR": "the O'Pay merchant dashboard or app",
+        "WeiXin": "the O'Pay merchant dashboard or app"
+      },
+      "reason": {
+        "label": "Reason",
+        "options": {
+          "amountMismatch": "The amount paid does not match the order total",
+          "cancelled": "The order was already cancelled and could not be restored",
+          "duplicate": "The order was paid twice"
+        }
+      },
+      "recognized": "Do not refund",
+      "recognizedValue": "{tradeNo} (applied to the order)",
+      "tradeNo": "ECPay trade number"
     }
   },
   "board": {
@@ -159,6 +201,13 @@
       },
       "failed": "Signature check failed",
       "handled": "Order updated",
+      "refundOperator": "Marked as refunded by {name} ({email})",
+      "refundStatus": {
+        "failed": "Automatic refund failed",
+        "manual": "Awaiting owner refund",
+        "pending": "Refund pending",
+        "refunded": "Refunded"
+      },
       "title": "Payment notifications",
       "unhandled": "Order not updated"
     },

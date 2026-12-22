@@ -19,6 +19,7 @@ import type { OrderStatsResponse } from "@/types/orders";
 import { emptyWhenAllZero } from "@/utils/dashboard";
 
 export interface MenuItemSales {
+  id: string;
   name: string;
   quantity: number;
 }
@@ -46,6 +47,17 @@ const Menus = ({
     useDashboardCharts(range);
 
   const modifiers = orderStats?.modifiers ?? [];
+  const modifierLabels = new Map(
+    modifiers.map(({ modifierGroupName, modifierId, modifierName }) => [
+      modifierId,
+      tDashboard("charts.modifierOption", {
+        group: modifierGroupName,
+        option: modifierName,
+      }),
+    ]),
+  );
+  const topItemNames = new Map(topItems.map(({ id, name }) => [id, name]));
+  const slowItemNames = new Map(slowItems.map(({ id, name }) => [id, name]));
 
   const sweetnessLevels = emptyWhenAllZero(
     sweetnessLevelValues.map((level) => ({
@@ -96,8 +108,9 @@ const Menus = ({
               xAxis={[countAxis]}
               yAxis={[
                 {
-                  data: topItems.map(({ name }) => name),
+                  data: topItems.map(({ id }) => id),
                   scaleType: "band",
+                  valueFormatter: (id: string) => topItemNames.get(id) ?? id,
                   width: "auto",
                 },
               ]}
@@ -130,8 +143,9 @@ const Menus = ({
               xAxis={[countAxis]}
               yAxis={[
                 {
-                  data: slowItems.map(({ name }) => name),
+                  data: slowItems.map(({ id }) => id),
                   scaleType: "band",
+                  valueFormatter: (id: string) => slowItemNames.get(id) ?? id,
                   width: "auto",
                 },
               ]}
@@ -164,13 +178,9 @@ const Menus = ({
               xAxis={[countAxis]}
               yAxis={[
                 {
-                  data: modifiers.map(({ modifierGroupName, modifierName }) =>
-                    tDashboard("charts.modifierOption", {
-                      group: modifierGroupName,
-                      option: modifierName,
-                    }),
-                  ),
+                  data: modifiers.map(({ modifierId }) => modifierId),
                   scaleType: "band",
+                  valueFormatter: (id: string) => modifierLabels.get(id) ?? id,
                   width: "auto",
                 },
               ]}

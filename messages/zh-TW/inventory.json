@@ -521,6 +521,12 @@
         "success": "已更新食譜",
         "title": "編輯食譜"
       },
+      "exportRecipeBookPdf": {
+        "title": "匯出整本食譜 PDF"
+      },
+      "exportRecipePdf": {
+        "title": "匯出 PDF"
+      },
       "label": "操作",
       "updateRecipe": {
         "success": "已更新份量",
@@ -594,6 +600,22 @@
       "unitPrice": {
         "label": "單位成本"
       }
+    },
+    "instructions": {
+      "actions": {
+        "updateInstructions": {
+          "success": "已更新製作步驟",
+          "title": "編輯製作步驟"
+        }
+      },
+      "add": "新增步驟",
+      "empty": "尚未設定製作步驟",
+      "label": "製作步驟",
+      "moveDown": "下移",
+      "moveUp": "上移",
+      "placeholder": "請輸入您的製作步驟",
+      "remove": "移除步驟",
+      "step": "步驟 {number}"
     },
     "label": "食譜",
     "margin": {

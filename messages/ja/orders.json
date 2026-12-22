@@ -10,6 +10,14 @@
       "title": "インボイスを発行"
     },
     "label": "操作",
+    "printDetail": {
+      "blocked": {
+        "notConfigured": "インボイスプリンターが設定されていないため、明細を印刷できません",
+        "offline": "インボイスプリンターがオフラインのため、明細を印刷できません"
+      },
+      "success": "注文 {orderNumber} の明細をインボイスプリンターに送信しました",
+      "title": "明細を印刷"
+    },
     "printInvoice": {
       "blocked": {
         "queued": "インボイスはプリンター待ちです",
@@ -107,7 +115,41 @@
       "invoiceSettlementFailed": "返金済みだがインボイスが無効化も値引もされていない",
       "invoiceStuck": "インボイスが発行中のまま。ECPay 管理画面で確認が必要",
       "paymentProblem": "ECPay が支払い異常を報告",
-      "refundUnconfirmed": "返金結果が未確認で、返金可能数量が確保されたまま"
+      "refundUnconfirmed": "返金結果が未確認で、返金可能数量が確保されたまま",
+      "unmatchedPayment": "受け取った支払いを注文に反映できず、返金が必要"
+    },
+    "unmatchedPayment": {
+      "amount": "返金額",
+      "confirm": {
+        "label": "返金済み",
+        "title": "返金は完了しましたか？",
+        "content": "決済プラットフォームで {amount}（ECPay 取引番号 {tradeNo}）を全額返金したことを確認してください。押すとアカウントと時刻が記録され、お客様に返金完了が通知されます。取り消しはできません。",
+        "success": "注文 {orderNumber} の支払いを返金済みにしました"
+      },
+      "guide": {
+        "failed": "ECPay が自動返金を拒否しました。店長は ECPay 加盟店管理画面で取引番号をもとに全額返金し、「返金済み」を押してください。",
+        "manual": "店長は{platform}で取引番号をもとに全額返金し、「返金済み」を押してください。",
+        "pending": "自動返金を待っています。対応は不要です。"
+      },
+      "merchantTradeNo": "加盟店取引番号",
+      "paymentMethod": "支払い方法",
+      "platform": {
+        "iPASS": "iPASS MONEY の加盟店管理画面",
+        "Jkopay": "街口支付（JKOPAY）の加盟店管理画面",
+        "TWQR": "O'Pay の加盟店管理画面またはアプリ",
+        "WeiXin": "O'Pay の加盟店管理画面またはアプリ"
+      },
+      "reason": {
+        "label": "理由",
+        "options": {
+          "amountMismatch": "支払い金額が注文金額と一致しない",
+          "cancelled": "支払い時に注文がキャンセル済みで、復元できない",
+          "duplicate": "同じ注文の二重支払い"
+        }
+      },
+      "recognized": "返金してはいけない支払い",
+      "recognizedValue": "{tradeNo}（注文に反映済み）",
+      "tradeNo": "ECPay 取引番号"
     }
   },
   "board": {
@@ -159,6 +201,13 @@
       },
       "failed": "署名検証に失敗",
       "handled": "注文に反映済み",
+      "refundOperator": "{name}（{email}）が返金済みにしました",
+      "refundStatus": {
+        "failed": "自動返金に失敗",
+        "manual": "店長の返金待ち",
+        "pending": "返金待ち",
+        "refunded": "返金済み"
+      },
       "title": "決済通知の履歴",
       "unhandled": "注文に未反映"
     },

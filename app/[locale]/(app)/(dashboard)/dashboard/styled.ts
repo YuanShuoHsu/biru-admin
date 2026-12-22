@@ -32,6 +32,16 @@ export const StyledCardContent = styled(CardContent)(({ theme }) => ({
   gap: theme.spacing(0.5),
 }));
 
+export const LinkedHeaderCardContent = styled(StyledCardContent)(
+  ({ theme }) => ({
+    paddingBottom: theme.spacing(0.5),
+  }),
+);
+
+export const LinkedBodyCardContent = styled(StyledCardContent)({
+  paddingTop: 0,
+});
+
 export const StatValueStack = styled(Stack)({
   justifyContent: "space-between",
   alignItems: "center",

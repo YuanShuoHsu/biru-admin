@@ -521,6 +521,12 @@
         "success": "Recipe updated",
         "title": "Edit recipe"
       },
+      "exportRecipeBookPdf": {
+        "title": "Export recipe book PDF"
+      },
+      "exportRecipePdf": {
+        "title": "Export PDF"
+      },
       "label": "Actions",
       "updateRecipe": {
         "success": "Servings updated",
@@ -594,6 +600,22 @@
       "unitPrice": {
         "label": "Unit cost"
       }
+    },
+    "instructions": {
+      "actions": {
+        "updateInstructions": {
+          "success": "Instructions updated",
+          "title": "Edit instructions"
+        }
+      },
+      "add": "Add step",
+      "empty": "No instructions yet",
+      "label": "Instructions",
+      "moveDown": "Move down",
+      "moveUp": "Move up",
+      "placeholder": "Please enter your Instructions",
+      "remove": "Remove step",
+      "step": "Step {number}"
     },
     "label": "Recipe",
     "margin": {

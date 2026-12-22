@@ -127,27 +127,34 @@ export const usePrintInvoiceBlocker = (organizationSlug: string) => {
   return { blockedBy, tooltip };
 };
 
+export const usePrintDetailBlocker = (organizationSlug: string) => {
+  const tOrders = useTranslations("orders");
+
+  const status = useInvoicePrinterStatus(organizationSlug);
+  if (!status || status.online) return null;
+
+  return tOrders(
+    `actions.printDetail.blocked.${status.configured ? "offline" : "notConfigured"}`,
+  );
+};
+
 export const canVoidInvoice = ({ invoice }: AdminOrderResponse) =>
   invoice?.status === "issued";
 
-export const useOrderActions = (
-  organizationSlug: string,
-  mutate: () => Promise<unknown>,
-) => {
-  const { setDialog } = useDialogStore((state) => state);
+const usePendingOrders = (onSettled?: () => Promise<unknown>) => {
+  const [pendingOrderIds, setPendingOrderIds] = useState<ReadonlySet<string>>(
+    new Set(),
+  );
 
-  const [pendingInvoicePrintOrderIds, setPendingInvoicePrintOrderIds] =
-    useState<ReadonlySet<string>>(new Set());
+  const pendingOrderIdsRef = useRef(new Set<string>());
 
-  const pendingInvoicePrintOrderIdsRef = useRef(new Set<string>());
-
-  const withPendingInvoicePrint = useCallback(
+  const withPending = useCallback(
     async (order: AdminOrderResponse, request: () => Promise<void>) => {
-      const pendingIds = pendingInvoicePrintOrderIdsRef.current;
+      const pendingIds = pendingOrderIdsRef.current;
       if (pendingIds.has(order.id)) return;
 
       pendingIds.add(order.id);
-      setPendingInvoicePrintOrderIds(new Set(pendingIds));
+      setPendingOrderIds(new Set(pendingIds));
 
       try {
         await request();
@@ -155,15 +162,34 @@ export const useOrderActions = (
         enqueueSnackbar(getErrorMessage(error), { variant: "error" });
       } finally {
         try {
-          await mutate();
+          await onSettled?.();
         } finally {
           pendingIds.delete(order.id);
-          setPendingInvoicePrintOrderIds(new Set(pendingIds));
+          setPendingOrderIds(new Set(pendingIds));
         }
       }
     },
-    [mutate],
+    [onSettled],
   );
+
+  return { pendingOrderIds, withPending };
+};
+
+export const useOrderActions = (
+  organizationSlug: string,
+  mutate: () => Promise<unknown>,
+) => {
+  const { setDialog } = useDialogStore((state) => state);
+
+  const {
+    pendingOrderIds: pendingInvoicePrintOrderIds,
+    withPending: withPendingInvoicePrint,
+  } = usePendingOrders(mutate);
+
+  const {
+    pendingOrderIds: pendingDetailPrintOrderIds,
+    withPending: withPendingDetailPrint,
+  } = usePendingOrders();
 
   const tOrders = useTranslations("orders");
 
@@ -358,6 +384,24 @@ export const useOrderActions = (
     [organizationSlug, tOrders, withPendingInvoicePrint],
   );
 
+  const handlePrintDetail = useCallback(
+    (order: AdminOrderResponse) =>
+      withPendingDetailPrint(order, async () => {
+        await fetcher(
+          `/api/organizations/${organizationSlug}/orders/${order.id}/detail/print`,
+          { method: "POST" },
+        );
+
+        enqueueSnackbar(
+          tOrders("actions.printDetail.success", {
+            orderNumber: order.orderNumber,
+          }),
+          { variant: "success" },
+        );
+      }),
+    [organizationSlug, tOrders, withPendingDetailPrint],
+  );
+
   const handleCancelInvoicePrint = useCallback(
     (order: AdminOrderResponse) => {
       const printJob = order.invoice?.printJob;
@@ -471,10 +515,12 @@ export const useOrderActions = (
     handleConfirmResetInvoicePrint,
     handleConfirmStatusAction,
     handleConfirmVoidInvoice,
+    handlePrintDetail,
     handleRefund,
     handleResolveInvoicePrint,
     handleUpdateCustomer,
     handleViewOrder,
+    pendingDetailPrintOrderIds,
     pendingInvoicePrintOrderIds,
   };
 };
