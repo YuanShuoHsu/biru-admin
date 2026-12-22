@@ -8,6 +8,9 @@ import {
   attendanceRequestKindValues,
   attendanceRequestStatusValues,
   attendanceTerminationReasonValues,
+  couponDiscountTypeValues,
+  couponIssueTriggerValues,
+  couponScopeValues,
   hygieneTrainingCategoryValues,
   invoiceCarrierTypeValues,
   invoicePaymentStatusValues,
@@ -128,6 +131,21 @@ export const useAuditLogValueLabels = () => {
           value,
           tOrders(`detail.refunds.channel.${value}`),
         ]),
+      ),
+      "coupon.discountType": Object.fromEntries(
+        couponDiscountTypeValues.map((value) => [
+          value,
+          tCoupons(`discountType.${value}`),
+        ]),
+      ),
+      "coupon.issueTrigger": Object.fromEntries(
+        couponIssueTriggerValues.map((value) => [
+          value,
+          tCoupons(`issueTrigger.${value}`),
+        ]),
+      ),
+      "coupon.scope": Object.fromEntries(
+        couponScopeValues.map((value) => [value, tCoupons(`scope.${value}`)]),
       ),
       dayKind: Object.fromEntries(
         attendanceDayKindValues.map((value) => [
