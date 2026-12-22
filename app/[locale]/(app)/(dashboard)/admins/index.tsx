@@ -149,6 +149,9 @@ const ToolbarStack = styled(Stack)(({ theme }) => ({
   gap: theme.spacing(2),
 }));
 
+// 封鎖原因留空時，better-auth 存成這串英文
+const DEFAULT_BAN_REASON = "No reason";
+
 const isBanned = ({ banExpires, banned }: User) =>
   !!banned && (!banExpires || new Date(banExpires) > new Date());
 
@@ -789,7 +792,7 @@ const Admins = ({
               title={
                 banned ? (
                   <StatusStack>
-                    {row.banReason && (
+                    {row.banReason && row.banReason !== DEFAULT_BAN_REASON && (
                       <Typography variant="body2">
                         {tAdmins("status.banReason", {
                           value: row.banReason,
