@@ -481,7 +481,7 @@
         "label": "到貨包裝價錢"
       },
       "purchaseOrder": {
-        "helperText": "已帶入採購單上尚未到貨的數量（庫存單位），請依實際到貨修改"
+        "helperText": "已帶入採購單上尚未到貨的數量，請依實際到貨修改"
       },
       "receivedAt": {
         "helperText": "未填寫時為送出當下"

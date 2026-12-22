@@ -14374,6 +14374,14 @@ export interface components {
       ingredientId: string;
       ingredientName: components["schemas"]["LocalizedTextDto"];
       unitCode: components["schemas"]["UnitCode"];
+      /** @description 食材目前的供應商 */
+      ingredientSupplierId: string | null;
+      /** @description 食材目前一個包裝的報價 */
+      ingredientPrice: string | null;
+      /** @description 食材目前一個包裝的量；點收以包裝數入庫時依它換算 */
+      ingredientPackageQuantity: string | null;
+      /** @description ingredientPackageQuantity 的單位 */
+      ingredientPackageUnitCode: components["schemas"]["UnitCode"] | null;
       /** @description 一個包裝的量，取自建立或修改草稿當時的食材規格 */
       packageQuantity: string;
       packageUnitCode: components["schemas"]["UnitCode"];

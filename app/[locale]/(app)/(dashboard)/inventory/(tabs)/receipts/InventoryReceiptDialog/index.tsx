@@ -60,32 +60,51 @@ const EMPTY_ITEM: InventoryReceiptItemFormInput = {
   unit: "quantity",
 };
 
-const toPurchaseOrderItems = ({ items }: PurchaseOrder) =>
+const toPurchaseOrderItems = ({ items, priceCurrency }: PurchaseOrder) =>
   items.flatMap<InventoryReceiptItemFormInput>(
     ({
       ingredientId,
       ingredientName,
+      ingredientPackageQuantity,
+      ingredientPackageUnitCode,
+      ingredientPrice,
+      ingredientSupplierId,
       packageQuantity,
       packageUnitCode,
       quantity,
       receivedQuantity,
       unitCode,
     }) => {
-      const remaining = Number(
+      const packageSize = Number(
         (
-          (Number(quantity) *
-            Number(packageQuantity) *
-            UNIT_FACTORS[packageUnitCode]) /
-            UNIT_FACTORS[unitCode] -
-          Number(receivedQuantity)
-        ).toFixed(3),
+          (Number(packageQuantity) * UNIT_FACTORS[packageUnitCode]) /
+          UNIT_FACTORS[unitCode]
+        ).toFixed(6),
       );
+      const remaining = Number(
+        (Number(quantity) * packageSize - Number(receivedQuantity)).toFixed(3),
+      );
+      const remainingPackages = remaining / packageSize;
+      const inPackages =
+        Number(ingredientPackageQuantity) === Number(packageQuantity) &&
+        ingredientPackageUnitCode === packageUnitCode &&
+        Number.isInteger(remainingPackages);
 
       return remaining > 0
         ? {
             ...EMPTY_ITEM,
-            amount: String(remaining),
-            ingredient: { id: ingredientId, name: ingredientName, unitCode },
+            amount: String(inPackages ? remainingPackages : remaining),
+            unit: inPackages ? "packages" : "quantity",
+            ingredient: {
+              id: ingredientId,
+              name: ingredientName,
+              packageQuantity: ingredientPackageQuantity,
+              packageUnitCode: ingredientPackageUnitCode,
+              price: ingredientPrice,
+              priceCurrency,
+              supplierId: ingredientSupplierId,
+              unitCode,
+            },
           }
         : [];
     },
