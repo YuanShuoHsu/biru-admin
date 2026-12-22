@@ -19,7 +19,6 @@ interface OrdersKitchenPageProps {
   params: Promise<{ locale: Locale }>;
   searchParams: Promise<{
     organization?: string;
-    printerId?: string;
     stationId?: string;
   }>;
 }
@@ -37,7 +36,7 @@ const OrdersKitchenPage = async ({
   params,
   searchParams,
 }: OrdersKitchenPageProps) => {
-  const [cookieStore, { locale }, { organization, printerId, stationId }] =
+  const [cookieStore, { locale }, { organization, stationId }] =
     await Promise.all([cookies(), params, searchParams]);
 
   const fetchOptions = { headers: { cookie: cookieStore.toString() } };
@@ -48,16 +47,6 @@ const OrdersKitchenPage = async ({
   if (organization !== selectedOrganization.slug) {
     const params = new URLSearchParams({
       organization: selectedOrganization.slug,
-    });
-
-    redirect({ href: `/orders/kitchen?${params.toString()}`, locale });
-  }
-
-  // 舊網址的 printerId 是工作單印表機，工作站沿用它的 id
-  if (printerId) {
-    const params = new URLSearchParams({
-      organization: selectedOrganization.slug,
-      stationId: stationId ?? printerId,
     });
 
     redirect({ href: `/orders/kitchen?${params.toString()}`, locale });

@@ -13,7 +13,22 @@
   "availability": {
     "weekly": "Weekly availability",
     "exceptions": "One-day exceptions",
-    "date": "Date"
+    "date": "Date",
+    "label": "Availability",
+    "actions": {
+      "update": "Edit availability",
+      "addException": "Add one-day exception",
+      "removeException": "Remove one-day exception"
+    },
+    "allDay": "All day",
+    "exceptionsEmpty": "No one-day exceptions",
+    "exceptionsHelperText": "An exception replaces the weekly availability for that day. An end time of 00:00 means the end of the day. To add several time slots on the same day, add one exception for each.",
+    "hint": "Enter the times you can work each week so managers can refer to them when scheduling.",
+    "storeHint": "Employees enter their own availability; managers cannot change it for them.",
+    "unavailable": "Unavailable all day",
+    "updated": "Updated availability",
+    "weeklyEmpty": "Not entered yet",
+    "weeklyHelperText": "Time slots cannot cross midnight. An end time of 00:00 means the end of the day."
   },
   "annualLeaveNotices": {
     "label": "Annual leave notices",
