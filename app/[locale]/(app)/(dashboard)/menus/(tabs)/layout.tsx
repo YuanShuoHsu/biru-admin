@@ -14,7 +14,7 @@ const MenusTabsLayout = ({ children }: { children: React.ReactNode }) => {
         tabs={[
           { path: "/menus/listings" },
           { path: "/menus/sections" },
-          { path: "/menus/modifier-groups" },
+          { path: "/menus/modifiers" },
         ]}
       />
       <Alert severity="info">{tMenus("catalogNotice")}</Alert>

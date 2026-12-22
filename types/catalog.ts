@@ -28,3 +28,12 @@ export type StoreCatalogItemFilterField =
   components["schemas"]["StoreCatalogItemFilterField"];
 export type StoreCatalogItemSortField =
   components["schemas"]["StoreCatalogItemSortField"];
+export type StoreCatalogSection =
+  components["schemas"]["StoreCatalogSectionResponseDto"];
+export type StoreCatalogSectionListResponse =
+  components["schemas"]["StoreCatalogSectionListResponseDto"];
+export type StoreCatalogModifier =
+  components["schemas"]["StoreCatalogModifierResponseDto"];
+export type StoreCatalogModifierListResponse =
+  components["schemas"]["StoreCatalogModifierListResponseDto"];
+export type StoreListingLabels = components["schemas"]["MenuLabelsDto"];

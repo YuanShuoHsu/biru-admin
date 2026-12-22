@@ -61,31 +61,21 @@ export const getAuditLogHref = (
   ancestorIds: string[] = [],
   action?: AuditAction,
 ): string | null => {
-  const [rootId, parentId] = ancestorIds;
+  const [rootId] = ancestorIds;
 
   switch (resource) {
     case "menu":
       return "/menus/audit-logs";
     case "menuSection":
-      return `/menus/sections/${resourceId}/audit-logs`;
+      return rootId ? `/menus/sections/${rootId}/audit-logs` : null;
     case "menuItem":
-      return rootId
-        ? `/menus/sections/${rootId}/${resourceId}/audit-logs`
-        : null;
+      return `/menus/listings/${resourceId}/audit-logs`;
     case "menuItemAddOn":
-      return rootId && parentId
-        ? `/menus/sections/${rootId}/${parentId}/add-ons/${resourceId}/audit-logs`
-        : null;
     case "menuItemModifierGroup":
-      return rootId && parentId
-        ? `/menus/sections/${rootId}/${parentId}/modifier-groups/${resourceId}/audit-logs`
-        : null;
     case "modifierGroup":
-      return `/menus/modifier-groups/${resourceId}/audit-logs`;
+      return null;
     case "modifier":
-      return rootId
-        ? `/menus/modifier-groups/${rootId}/${resourceId}/audit-logs`
-        : null;
+      return rootId ? `/menus/modifiers/${rootId}/audit-logs` : null;
     case "order":
       return action === "export"
         ? "/orders/list"
@@ -96,10 +86,13 @@ export const getAuditLogHref = (
       return `/inventory/suppliers/${resourceId}/audit-logs`;
     case "ingredient":
       return `/inventory/ingredients/${resourceId}/audit-logs`;
-    case "recipe":
-      return rootId && parentId
-        ? `/menus/sections/${rootId}/${parentId}/ingredients/${resourceId}/audit-logs`
+    case "recipe": {
+      const menuItemId = ancestorIds.at(-1);
+
+      return menuItemId
+        ? `/menus/listings/${menuItemId}/ingredients/${resourceId}/audit-logs`
         : null;
+    }
     case "storePhoto":
       return `/store-photos/${resourceId}/audit-logs`;
     case "operatingCost":

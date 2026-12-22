@@ -11,22 +11,35 @@ import FormBox from "@/components/FormBox";
 
 import { apiClient } from "@/lib/api-client";
 
-import { DialogContentText } from "@mui/material";
+import {
+  DialogContentText,
+  FormControl,
+  FormControlLabel,
+  FormHelperText,
+  Switch,
+} from "@mui/material";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
-import type { MenuSection } from "@/types/menus";
+import type { StoreCatalogSection } from "@/types/catalog";
 
 import { getErrorMessage } from "@/utils/errors";
 import { localize } from "@/utils/locale";
 
+type SectionSettingsForm = Pick<
+  StoreCatalogSection["settings"],
+  "hidden" | "kitchenStationId"
+>;
+
 interface UpdateMenuSectionDialogProps {
   mutate: () => void;
-  section: MenuSection;
+  organizationSlug: string;
+  section: StoreCatalogSection;
 }
 
 const UpdateMenuSectionDialog = ({
   mutate,
+  organizationSlug,
   section,
 }: UpdateMenuSectionDialogProps) => {
   const { closeDialog, setDialog } = useDialogStore((state) => state);
@@ -34,27 +47,32 @@ const UpdateMenuSectionDialog = ({
   const locale = useLocale();
   const tMenus = useTranslations("menus");
 
-  const { control, handleSubmit, setValue } = useForm<
-    Pick<MenuSection, "kitchenStationId">
-  >({ defaultValues: { kitchenStationId: section.kitchenStationId } });
+  const name = localize(section.name, locale);
 
+  const { control, handleSubmit, setValue } = useForm<SectionSettingsForm>({
+    defaultValues: {
+      hidden: section.settings.hidden,
+      kitchenStationId: section.settings.kitchenStationId,
+    },
+  });
+
+  const hidden = useWatch({ control, name: "hidden" });
   const kitchenStationId = useWatch({ control, name: "kitchenStationId" });
 
-  const onSubmitHandler = async ({
-    kitchenStationId,
-  }: Pick<MenuSection, "kitchenStationId">) => {
+  const onSubmitHandler = async (body: SectionSettingsForm) => {
     try {
       setDialog({ confirmLoading: true });
 
-      await apiClient.PATCH("/api/menu-sections/{sectionId}", {
-        params: { path: { sectionId: section.id } },
-        body: { kitchenStationId },
-      });
+      await apiClient.PUT(
+        "/api/organizations/{organizationSlug}/catalog-sections/{catalogSectionId}/settings",
+        {
+          params: { path: { catalogSectionId: section.id, organizationSlug } },
+          body,
+        },
+      );
 
       enqueueSnackbar(
-        tMenus("sections.actions.updateSection.success", {
-          name: localize(section.name, locale),
-        }),
+        tMenus("sections.actions.updateSection.success", { name }),
         { variant: "success" },
       );
 
@@ -73,7 +91,19 @@ const UpdateMenuSectionDialog = ({
 
   return (
     <FormBox id="update-section-form" onSubmit={onSubmit}>
-      <DialogContentText>{tMenus("catalogNotice")}</DialogContentText>
+      <DialogContentText>{name}</DialogContentText>
+      <FormControl fullWidth>
+        <FormControlLabel
+          control={
+            <Switch
+              checked={hidden}
+              onChange={(_event, checked) => setValue("hidden", checked)}
+            />
+          }
+          label={tMenus("sections.hidden.label")}
+        />
+        <FormHelperText>{tMenus("sections.hidden.helperText")}</FormHelperText>
+      </FormControl>
       <KitchenStationField
         onChange={(value) => setValue("kitchenStationId", value)}
         scope="section"

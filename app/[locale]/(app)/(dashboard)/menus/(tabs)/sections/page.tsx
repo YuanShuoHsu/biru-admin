@@ -13,41 +13,17 @@ import ErrorAlert from "@/components/ErrorAlert";
 import { redirect } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 
-import {
-  filterOperatorValues,
-  menuSectionFilterFieldValues,
-  menuSectionSortFieldValues,
-} from "@/types/api";
-import type { FilterOperator, SortDirection } from "@/types/dataGrid";
-import type {
-  Menu,
-  MenuSection,
-  MenuSectionFilterField,
-  MenuSectionSortField,
-} from "@/types/menus";
+import type { StoreCatalogSection } from "@/types/catalog";
 
-import { resolveGridSearchParams } from "@/utils/dataGrid";
 import { type FetchResult, settle } from "@/utils/fetcher";
-import { getAdminMenuSections } from "@/utils/menus";
+import { getHref } from "@/utils/href";
+import { getAdminStoreCatalogSections } from "@/utils/menus";
 import { hasRolePermission } from "@/utils/organizations";
-import {
-  getMemberRole,
-  getResolvedAdminOrganizationMenu,
-} from "@/utils/session";
+import { getMemberRole, getResolvedAdminOrganization } from "@/utils/session";
 
 interface MenusSectionsPageProps {
   params: Promise<{ locale: Locale }>;
-  searchParams: Promise<{
-    filterField?: string;
-    filterOperator?: string;
-    filterValue?: string;
-    organization?: string;
-    page?: string;
-    pageSize?: string;
-    quickFilterValue?: string;
-    sortBy?: string;
-    sortDirection?: string;
-  }>;
+  searchParams: Promise<{ organization?: string }>;
 }
 
 export const generateMetadata = async ({
@@ -62,36 +38,19 @@ export const generateMetadata = async ({
 interface MenusSectionsContentProps {
   canViewAuditLog: boolean;
   canWrite: boolean;
-  filterField?: MenuSectionFilterField;
-  filterOperator?: FilterOperator;
-  filterValue?: string;
-  menu: Menu;
   organizationSlug: string;
-  page: number;
-  pageSize: number;
-  quickFilterValue?: string;
-  sections: Promise<FetchResult<{ sections: MenuSection[]; total: number }>>;
-  sortBy?: MenuSectionSortField;
-  sortDirection?: SortDirection;
+  sections: Promise<FetchResult<StoreCatalogSection[]>>;
 }
 
 const MenusSectionsContent = async ({
-  organizationSlug,
   sections: sectionsResult,
   ...props
 }: MenusSectionsContentProps) => {
-  const { data: sections, error: sectionsError } = await sectionsResult;
-  if (sectionsError) return <ErrorAlert />;
-
-  const { sections: rows, total: rowCount } = sections;
+  const { data: sections, error } = await sectionsResult;
+  if (error) return <ErrorAlert />;
 
   return (
-    <MenusSections
-      {...props}
-      key={organizationSlug}
-      rowCount={rowCount}
-      rows={rows}
-    />
+    <MenusSections {...props} key={props.organizationSlug} rows={sections} />
   );
 };
 
@@ -105,78 +64,35 @@ const MenusSectionsPage = async ({
     searchParams,
   ]);
 
-  const fetchOptions = {
-    headers: { "Accept-Language": locale, cookie: cookieStore.toString() },
-  };
-
-  const { data: resolved, error: resolvedError } = await settle(
-    getResolvedAdminOrganizationMenu(rawSearchParams.organization),
+  const { data: organization, error: organizationError } = await settle(
+    getResolvedAdminOrganization(rawSearchParams.organization),
   );
-  if (resolvedError) return <ErrorAlert />;
+  if (organizationError) return <ErrorAlert />;
+  if (!organization) notFound();
 
-  const { organization: selectedOrganization, menu } = resolved;
-  if (!selectedOrganization || !menu) notFound();
-
-  const {
-    filterField,
-    filterOperator,
-    filterValue,
-    page,
-    pageSize,
-    quickFilterValue,
-    redirectParams,
-    sortBy,
-    sortDirection,
-  } = resolveGridSearchParams({
-    searchParams: rawSearchParams,
-    sortFields: menuSectionSortFieldValues,
-    filterFields: menuSectionFilterFieldValues,
-    filterOperators: filterOperatorValues,
-    organizationSlug: selectedOrganization.slug,
-  });
-
-  if (redirectParams)
-    redirect({ href: `/menus/sections?${redirectParams.toString()}`, locale });
+  if (rawSearchParams.organization !== organization.slug)
+    redirect({
+      href: getHref("/menus/sections", { organization: organization.slug }),
+      locale,
+    });
 
   const sections = settle(
-    getAdminMenuSections(
-      menu.id,
-      {
-        page,
-        pageSize,
-        filterField,
-        filterOperator,
-        filterValue,
-        quickFilterValue,
-        sortBy,
-        sortDirection,
-      },
-      fetchOptions,
-    ),
+    getAdminStoreCatalogSections(organization.slug, {
+      headers: { cookie: cookieStore.toString() },
+    }),
   );
-  const role = await getMemberRole(menu.organizationId);
+  const role = await getMemberRole(organization.id);
 
+  const canViewAuditLog = hasRolePermission(role, { auditLog: ["read"] });
   const canWrite = hasRolePermission(role, { menu: ["update"] });
-  const canViewAuditLog = hasRolePermission(role, {
-    auditLog: ["read"],
-  });
 
   return (
     <Suspense fallback={<MenusSections loading />}>
       <MenusSectionsContent
         canViewAuditLog={canViewAuditLog}
         canWrite={canWrite}
-        filterField={filterField}
-        filterOperator={filterOperator}
-        filterValue={filterValue}
-        menu={menu}
-        organizationSlug={selectedOrganization.slug}
-        page={page}
-        pageSize={pageSize}
-        quickFilterValue={quickFilterValue}
+        organizationSlug={organization.slug}
         sections={sections}
-        sortBy={sortBy}
-        sortDirection={sortDirection}
       />
     </Suspense>
   );

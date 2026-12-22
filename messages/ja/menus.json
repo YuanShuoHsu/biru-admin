@@ -66,9 +66,6 @@
         "title": "品目を削除"
       },
       "label": "操作",
-      "manageItem": {
-        "title": "品目を管理"
-      },
       "reorderItem": {
         "cancel": {
           "label": "品目の並び替えをキャンセル"
@@ -84,24 +81,6 @@
         "success": "品目 {name} を更新しました",
         "title": "品目を編集"
       }
-    },
-    "addOns": {
-      "actions": {
-        "createAddOn": {
-          "success": "{name}を追加しました"
-        },
-        "label": "操作",
-        "updateAddOn": {
-          "success": "{name}を更新しました"
-        }
-      },
-      "addOnMenuItemId": {
-        "label": "追加品目"
-      },
-      "addOnMenuSectionId": {
-        "label": "追加セクション"
-      },
-      "label": "追加オプション"
     },
     "description": {
       "label": "説明",
@@ -134,12 +113,6 @@
         "FivePungent": "五葷を含む菜食",
         "None": "菜食ではありません"
       }
-    },
-    "modifierGroups": {
-      "actions": {
-        "label": "操作"
-      },
-      "label": "オプション"
     },
     "name": {
       "label": "品目名",
@@ -273,36 +246,6 @@
     "priceSetByBrand": "この店舗は価格とセール価格をブランドの設定に従います"
   },
   "modifierGroups": {
-    "actions": {
-      "createGroup": {
-        "success": "オプショングループ {name} を追加しました",
-        "title": "オプショングループを追加"
-      },
-      "deleteGroup": {
-        "confirm": "<bold>{name}</bold> を削除してもよろしいですか？グループ内のオプションも削除され、このグループを使用している品目でもこれらのオプションを選べなくなります。",
-        "success": "オプショングループ {name} を削除しました",
-        "title": "オプショングループを削除"
-      },
-      "label": "操作",
-      "reorderGroup": {
-        "cancel": {
-          "label": "オプショングループの並び替えをキャンセル"
-        },
-        "save": {
-          "confirm": "<bold>オプショングループ</bold>の並び順を保存しますか？",
-          "label": "オプショングループの並び順を保存",
-          "success": "並び順を保存しました"
-        },
-        "title": "オプショングループを並び替え"
-      },
-      "updateGroup": {
-        "success": "オプショングループ {name} を更新しました",
-        "title": "オプショングループを編集"
-      },
-      "viewModifiers": {
-        "title": "オプションを表示"
-      }
-    },
     "displayName": {
       "label": "グループ名",
       "placeholder": "グループ名を入力してください"
@@ -355,7 +298,9 @@
         "helperText": "このオプションを選んだ品目と追加オプションの数量を合計します。ログイン会員は当日の累計、未ログインのお客様は注文ごとに数えます"
       }
     },
+    "label": "オプション",
     "priceAdjustment": {
+      "helperText": "{hasBrandPrice, select, true {空欄の場合はブランドに従います（現在の追加料金 {price}）} other {空欄の場合はブランドに従います（現在は追加料金なし）}}",
       "label": "追加料金",
       "placeholder": "価格調整を入力してください"
     }
@@ -403,15 +348,21 @@
       "updateSection": {
         "success": "セクション {name} を更新しました",
         "title": "セクションを編集"
-      },
-      "viewItems": {
-        "title": "品目を見る"
       }
     },
     "allItems": "すべての品目",
     "description": {
       "label": "説明",
       "placeholder": "セクションの説明を入力してください"
+    },
+    "hidden": {
+      "helperText": "オンにすると、このセクションとその配下の商品はこの店舗の注文ページに表示されません",
+      "label": "この店舗の注文メニューで非表示にする",
+      "options": {
+        "false": "表示",
+        "true": "非表示"
+      },
+      "status": "注文メニュー"
     },
     "label": "セクション",
     "name": {

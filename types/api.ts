@@ -2069,10 +2069,28 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    get?: never;
+    /** 取得品牌與本店獨家的目錄分類，附本店設定 */
+    get: operations["StoreCatalogController_findAllSections"];
     put?: never;
     /** 建立本店獨家目錄分類 */
     post: operations["StoreExclusiveCatalogController_createSection"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/catalog/modifiers": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 取得品牌與本店獨家的目錄選項，附本店設定 */
+    get: operations["StoreCatalogController_findAllModifiers"];
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -4912,7 +4930,10 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** 取得菜單所有分類 */
+    /**
+     * 取得菜單所有分類（已停用）
+     * @deprecated
+     */
     get: operations["MenusController_findAllMenuSections"];
     put?: never;
     /**
@@ -4957,7 +4978,10 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** 取得菜單分類詳情 */
+    /**
+     * 取得菜單分類詳情（已停用）
+     * @deprecated
+     */
     get: operations["MenusController_findMenuSection"];
     put?: never;
     post?: never;
@@ -4969,8 +4993,9 @@ export interface paths {
     options?: never;
     head?: never;
     /**
-     * 更新本店分類的出單設定
-     * @description 分類內容改在品牌目錄編輯
+     * 更新本店分類的出單設定（已停用）
+     * @deprecated
+     * @description 改用 PUT organizations/:organizationSlug/catalog-sections/:catalogSectionId/settings
      */
     patch: operations["MenusController_updateMenuSection"];
     trace?: never;
@@ -4982,7 +5007,10 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** 取得分類所有品項 */
+    /**
+     * 取得分類所有品項（已停用）
+     * @deprecated
+     */
     get: operations["MenusController_findAllMenuSectionItems"];
     put?: never;
     /**
@@ -11247,16 +11275,25 @@ export interface components {
       data: components["schemas"]["CatalogItemListingResponseDto"][];
       total: number;
     };
-    StoreCatalogListingResponseDto: {
-      menuItemId: string;
-      /** @description 上架＝offer 的 availability 不是 Discontinued；只有上架列、沒有 offer 也算上架 */
-      listed: boolean;
-      offer: components["schemas"]["OfferResponseDto"] | null;
-    };
     StoreCatalogItemResponseDto: {
       id: string;
       description?: components["schemas"]["LocalizedTextDto"] | null;
       imageUrl: string | null;
+      suitableForDiet?:
+        | (
+            | "DiabeticDiet"
+            | "GlutenFreeDiet"
+            | "HalalDiet"
+            | "HinduDiet"
+            | "KosherDiet"
+            | "LowCalorieDiet"
+            | "LowFatDiet"
+            | "LowLactoseDiet"
+            | "LowSaltDiet"
+            | "VeganDiet"
+            | "VegetarianDiet"
+          )[]
+        | null;
       /** Format: date-time */
       createdAt: string;
       /** Format: date-time */
@@ -11272,10 +11309,38 @@ export interface components {
       sortOrder: number;
       catalogSectionName: components["schemas"]["LocalizedTextDto"] | null;
       /** @description 本店的上架列；null 代表本店沒有上架列 */
-      listing: components["schemas"]["StoreCatalogListingResponseDto"] | null;
+      listing:
+        | components["schemas"]["StoreCatalogItemListingResponseDto"]
+        | null;
     };
     StoreCatalogItemListResponseDto: {
       data: components["schemas"]["StoreCatalogItemResponseDto"][];
+      total: number;
+    };
+    StoreCatalogSectionSettingsDto: {
+      /** @description 在本店點餐菜單隱藏這個分類與其下所有品項 */
+      hidden: boolean;
+      /** @description 本店指定的工作站；null 時沿用上層分類 */
+      kitchenStationId: string | null;
+    };
+    StoreCatalogSectionResponseDto: {
+      id: string;
+      /** @description null 為品牌分類，有值為該門市的獨家分類 */
+      ownerOrganizationId: string | null;
+      parentCatalogSectionId: string | null;
+      name: components["schemas"]["LocalizedTextDto"];
+      description: components["schemas"]["LocalizedTextDto"] | null;
+      imageUrl: string | null;
+      sortOrder: number;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      updatedAt: string;
+      /** @description 本店設定；還沒設定過時是預設值 */
+      settings: components["schemas"]["StoreCatalogSectionSettingsDto"];
+    };
+    StoreCatalogSectionListResponseDto: {
+      data: components["schemas"]["StoreCatalogSectionResponseDto"][];
       total: number;
     };
     CreateStoreCatalogItemDto: {
@@ -13131,7 +13196,10 @@ export interface components {
        */
       beef?: string[];
     };
-    /** @enum {string} */
+    /**
+     * @description 各原料過敏原的聯集
+     * @enum {string}
+     */
     Allergen:
       | "Crustacean"
       | "Mango"
@@ -15524,23 +15592,55 @@ export interface components {
       /** Format: date-time */
       updatedAt: string;
     };
-    /** @enum {string} */
-    MenuSectionFilterField: "name" | "description" | "createdAt" | "updatedAt";
-    /** @enum {string} */
-    MenuSectionSortField: "name" | "description" | "createdAt" | "updatedAt";
-    MenuSectionListResponseDto: {
-      data: components["schemas"]["MenuSectionResponseDto"][];
-      total: number;
-    };
-    UpdateMenuSectionSettingsDto: {
-      /** @description 工作站；null 時沿用上層分類 */
-      kitchenStationId?: string | null;
-    };
     /**
      * @description 可販售的點餐模式
      * @enum {string}
      */
     OrderMode: "counter" | "dineIn" | "driveThru" | "pickup";
+    StoreCatalogModifierSettingsDto: {
+      /** @description true 代表系統因剩餘數量歸零而自動售完，補回數量後會自動恢復供應 */
+      autoSoldOut: boolean;
+      /** @description 可販售的點餐模式 */
+      availableModes: components["schemas"]["OrderMode"][];
+      /**
+       * @description 本店加價；null 代表跟隨目錄選項的建議加價
+       * @example 10.00
+       */
+      priceAdjustment: string | null;
+      availability: components["schemas"]["ItemAvailability"];
+      inventoryLevel: components["schemas"]["QuantitativeValueDto"] | null;
+      /** @description 每日限量；null 代表非每日限量 */
+      dailyLimit: number | null;
+      /** @description 限購；null 代表不限購 */
+      eligibleQuantity: components["schemas"]["EligibleQuantityDto"] | null;
+    };
+    StoreCatalogModifierResponseDto: {
+      id: string;
+      imageUrl: string | null;
+      sortOrder: number;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      updatedAt: string;
+      displayName: components["schemas"]["LocalizedTextDto"];
+      catalogModifierGroupId: string;
+      /**
+       * @description 建議加價；null 代表不影響價格
+       * @example 10.00
+       */
+      priceAdjustment: string | null;
+      catalogModifierGroupName: components["schemas"]["LocalizedTextDto"];
+      /** @description null 為品牌選項，有值為該門市的獨家選項 */
+      ownerOrganizationId: string | null;
+      /** @description 加價的幣別；來自店家設定 */
+      priceCurrency: string;
+      /** @description 本店設定；還沒設定過時是預設值 */
+      settings: components["schemas"]["StoreCatalogModifierSettingsDto"];
+    };
+    StoreCatalogModifierListResponseDto: {
+      data: components["schemas"]["StoreCatalogModifierResponseDto"][];
+      total: number;
+    };
     QuantitativeValuePatchDto: {
       unitText?: string | null;
       value?: number | null;
@@ -15572,6 +15672,14 @@ export interface components {
         | null;
       /** @description 有食譜且食譜有原料；false 時無法推算，其他欄位為空值，不代表不含這些成分 */
       derivable: boolean;
+    };
+    StoreCatalogItemListingResponseDto: {
+      menuItemId: string;
+      /** @description 上架＝offer 的 availability 不是 Discontinued；只有上架列、沒有 offer 也算上架 */
+      listed: boolean;
+      offer: components["schemas"]["OfferResponseDto"] | null;
+      /** @description 由本店這個品項的食譜推算 */
+      labels: components["schemas"]["MenuLabelsDto"];
     };
     MenuItemResponseDto: {
       id: string;
@@ -15624,43 +15732,6 @@ export interface components {
       createdAt: string;
       /** Format: date-time */
       updatedAt: string;
-    };
-    /** @enum {string} */
-    MenuItemFilterField:
-      | "name"
-      | "description"
-      | "recipe"
-      | "price"
-      | "inventoryLevel"
-      | "deliveryLeadTimeMinutes"
-      | "priceSpecification"
-      | "availability"
-      | "sweetness"
-      | "availableModes"
-      | "servingTemperatures"
-      | "createdAt"
-      | "updatedAt"
-      | "priceSpecificationValidFrom"
-      | "priceSpecificationValidThrough";
-    /** @enum {string} */
-    MenuItemSortField:
-      | "name"
-      | "description"
-      | "recipe"
-      | "price"
-      | "inventoryLevel"
-      | "deliveryLeadTimeMinutes"
-      | "priceSpecification"
-      | "availability"
-      | "sweetness"
-      | "servingTemperatures"
-      | "createdAt"
-      | "updatedAt"
-      | "priceSpecificationValidFrom"
-      | "priceSpecificationValidThrough";
-    MenuItemListResponseDto: {
-      data: components["schemas"]["MenuItemResponseDto"][];
-      total: number;
     };
     UpdateListingOfferDto: {
       /**
@@ -24503,6 +24574,34 @@ export interface operations {
       };
     };
   };
+  StoreCatalogController_findAllSections: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["StoreCatalogSectionListResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   StoreExclusiveCatalogController_createSection: {
     parameters: {
       query?: never;
@@ -24524,6 +24623,34 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["CatalogSectionResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  StoreCatalogController_findAllModifiers: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["StoreCatalogModifierListResponseDto"];
         };
       };
       /** @description Internal server error */
@@ -31023,23 +31150,9 @@ export interface operations {
   };
   MenusController_findAllMenuSections: {
     parameters: {
-      query?: {
-        filterOperator?: components["schemas"]["FilterOperator"];
-        sortDirection?: components["schemas"]["SortDirection"];
-        limit?: number;
-        offset?: number;
-        filterValue?: string;
-        quickFilterValue?: string;
-        filterField?: components["schemas"]["MenuSectionFilterField"];
-        sortBy?: components["schemas"]["MenuSectionSortField"];
-        searchField?: "name" | "description";
-        searchOperator?: "contains" | "startsWith" | "endsWith";
-        searchValue?: string;
-      };
+      query?: never;
       header?: never;
-      path: {
-        menuId: string;
-      };
+      path?: never;
       cookie?: never;
     };
     requestBody?: never;
@@ -31048,9 +31161,14 @@ export interface operations {
         headers: {
           [name: string]: unknown;
         };
-        content: {
-          "application/json": components["schemas"]["MenuSectionListResponseDto"];
+        content?: never;
+      };
+      /** @description 菜單內容已改在品牌目錄編輯（menuMovedToCatalog） */
+      410: {
+        headers: {
+          [name: string]: unknown;
         };
+        content?: never;
       };
       /** @description Internal server error */
       500: {
@@ -31158,9 +31276,7 @@ export interface operations {
     parameters: {
       query?: never;
       header?: never;
-      path: {
-        sectionId: string;
-      };
+      path?: never;
       cookie?: never;
     };
     requestBody?: never;
@@ -31169,9 +31285,14 @@ export interface operations {
         headers: {
           [name: string]: unknown;
         };
-        content: {
-          "application/json": components["schemas"]["MenuSectionResponseDto"];
+        content?: never;
+      };
+      /** @description 菜單內容已改在品牌目錄編輯（menuMovedToCatalog） */
+      410: {
+        headers: {
+          [name: string]: unknown;
         };
+        content?: never;
       };
       /** @description Internal server error */
       500: {
@@ -31217,24 +31338,23 @@ export interface operations {
     parameters: {
       query?: never;
       header?: never;
-      path: {
-        sectionId: string;
-      };
+      path?: never;
       cookie?: never;
     };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["UpdateMenuSectionSettingsDto"];
-      };
-    };
+    requestBody?: never;
     responses: {
       200: {
         headers: {
           [name: string]: unknown;
         };
-        content: {
-          "application/json": components["schemas"]["MenuSectionResponseDto"];
+        content?: never;
+      };
+      /** @description 菜單內容已改在品牌目錄編輯（menuMovedToCatalog） */
+      410: {
+        headers: {
+          [name: string]: unknown;
         };
+        content?: never;
       };
       /** @description Internal server error */
       500: {
@@ -31247,25 +31367,9 @@ export interface operations {
   };
   MenusController_findAllMenuSectionItems: {
     parameters: {
-      query?: {
-        filterOperator?: components["schemas"]["FilterOperator"];
-        /** @description 快速搜尋命中的列舉條件,格式為 field:value1,value2 */
-        quickFilterEnums?: string[];
-        sortDirection?: components["schemas"]["SortDirection"];
-        filterField?: components["schemas"]["MenuItemFilterField"];
-        sortBy?: components["schemas"]["MenuItemSortField"];
-        searchField?: "name" | "description";
-        searchOperator?: "contains" | "startsWith" | "endsWith";
-        searchValue?: string;
-        limit?: number;
-        offset?: number;
-        filterValue?: string;
-        quickFilterValue?: string;
-      };
+      query?: never;
       header?: never;
-      path: {
-        sectionId: string;
-      };
+      path?: never;
       cookie?: never;
     };
     requestBody?: never;
@@ -31274,9 +31378,14 @@ export interface operations {
         headers: {
           [name: string]: unknown;
         };
-        content: {
-          "application/json": components["schemas"]["MenuItemListResponseDto"];
+        content?: never;
+      };
+      /** @description 菜單內容已改在品牌目錄編輯（menuMovedToCatalog） */
+      410: {
+        headers: {
+          [name: string]: unknown;
         };
+        content?: never;
       };
       /** @description Internal server error */
       500: {
@@ -38605,18 +38714,6 @@ export const pathsApiOrganizationsOrganizationIdOrderMenuPdfGetParametersQueryLa
 export const pathsApiOrganizationsOrganizationIdDiningRulesPdfGetParametersQueryLangValues: ReadonlyArray<
   FlattenedDeepRequired<paths>["/api/organizations/{organizationId}/dining-rules/pdf"]["get"]["parameters"]["query"]["lang"]
 > = ["en", "ja", "ko", "zh-CN", "zh-TW"];
-export const pathsApiMenusMenuIdMenuSectionsGetParametersQuerySearchFieldValues: ReadonlyArray<
-  FlattenedDeepRequired<paths>["/api/menus/{menuId}/menu-sections"]["get"]["parameters"]["query"]["searchField"]
-> = ["name", "description"];
-export const pathsApiMenusMenuIdMenuSectionsGetParametersQuerySearchOperatorValues: ReadonlyArray<
-  FlattenedDeepRequired<paths>["/api/menus/{menuId}/menu-sections"]["get"]["parameters"]["query"]["searchOperator"]
-> = ["contains", "startsWith", "endsWith"];
-export const pathsApiMenuSectionsSectionIdMenuItemsGetParametersQuerySearchFieldValues: ReadonlyArray<
-  FlattenedDeepRequired<paths>["/api/menu-sections/{sectionId}/menu-items"]["get"]["parameters"]["query"]["searchField"]
-> = ["name", "description"];
-export const pathsApiMenuSectionsSectionIdMenuItemsGetParametersQuerySearchOperatorValues: ReadonlyArray<
-  FlattenedDeepRequired<paths>["/api/menu-sections/{sectionId}/menu-items"]["get"]["parameters"]["query"]["searchOperator"]
-> = ["contains", "startsWith", "endsWith"];
 export const pathsApiOrganizationsOrganizationIdOrderMenuGetParametersQueryLangValues: ReadonlyArray<
   FlattenedDeepRequired<paths>["/api/organizations/{organizationId}/order-menu"]["get"]["parameters"]["query"]["lang"]
 > = ["en", "ja", "ko", "zh-CN", "zh-TW"];
@@ -40552,18 +40649,27 @@ export const organizationPointTransactionDtoTypeValues: ReadonlyArray<
 export const memberTierValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["MemberTier"]
 > = ["starter", "bronze", "silver", "gold"];
-export const menuSectionFilterFieldValues: ReadonlyArray<
-  FlattenedDeepRequired<components>["schemas"]["MenuSectionFilterField"]
-> = ["name", "description", "createdAt", "updatedAt"];
-export const menuSectionSortFieldValues: ReadonlyArray<
-  FlattenedDeepRequired<components>["schemas"]["MenuSectionSortField"]
-> = ["name", "description", "createdAt", "updatedAt"];
 export const orderModeValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["OrderMode"]
 > = ["counter", "dineIn", "driveThru", "pickup"];
 export const menuLabelsDtoVegetarianCategoryValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["MenuLabelsDto"]["vegetarianCategory"]
 > = ["Vegan", "Ovo", "Lacto", "OvoLacto", "FivePungent"];
+export const storeCatalogItemResponseDtoSuitableForDietValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["StoreCatalogItemResponseDto"]["suitableForDiet"]
+> = [
+  "DiabeticDiet",
+  "GlutenFreeDiet",
+  "HalalDiet",
+  "HinduDiet",
+  "KosherDiet",
+  "LowCalorieDiet",
+  "LowFatDiet",
+  "LowLactoseDiet",
+  "LowSaltDiet",
+  "VeganDiet",
+  "VegetarianDiet",
+];
 export const menuItemResponseDtoSuitableForDietValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["MenuItemResponseDto"]["suitableForDiet"]
 > = [
@@ -40578,43 +40684,6 @@ export const menuItemResponseDtoSuitableForDietValues: ReadonlyArray<
   "LowSaltDiet",
   "VeganDiet",
   "VegetarianDiet",
-];
-export const menuItemFilterFieldValues: ReadonlyArray<
-  FlattenedDeepRequired<components>["schemas"]["MenuItemFilterField"]
-> = [
-  "name",
-  "description",
-  "recipe",
-  "price",
-  "inventoryLevel",
-  "deliveryLeadTimeMinutes",
-  "priceSpecification",
-  "availability",
-  "sweetness",
-  "availableModes",
-  "servingTemperatures",
-  "createdAt",
-  "updatedAt",
-  "priceSpecificationValidFrom",
-  "priceSpecificationValidThrough",
-];
-export const menuItemSortFieldValues: ReadonlyArray<
-  FlattenedDeepRequired<components>["schemas"]["MenuItemSortField"]
-> = [
-  "name",
-  "description",
-  "recipe",
-  "price",
-  "inventoryLevel",
-  "deliveryLeadTimeMinutes",
-  "priceSpecification",
-  "availability",
-  "sweetness",
-  "servingTemperatures",
-  "createdAt",
-  "updatedAt",
-  "priceSpecificationValidFrom",
-  "priceSpecificationValidThrough",
 ];
 export const addOnFilterFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["AddOnFilterField"]

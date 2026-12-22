@@ -11,30 +11,10 @@ import type {
   StoreCatalogItemFilterField,
   StoreCatalogItemListResponse,
   StoreCatalogItemSortField,
+  StoreCatalogModifierListResponse,
+  StoreCatalogSectionListResponse,
 } from "@/types/catalog";
-import type {
-  AddOnFilterField,
-  AddOnSortField,
-  Menu,
-  MenuItem,
-  MenuItemAddOnListResponse,
-  MenuItemFilterField,
-  MenuItemListResponse,
-  MenuItemModifierGroupListResponse,
-  MenuItemSortField,
-  MenuSection,
-  MenuSectionFilterField,
-  MenuSectionListResponse,
-  MenuSectionSortField,
-  Modifier,
-  ModifierFilterField,
-  ModifierGroup,
-  ModifierGroupFilterField,
-  ModifierGroupListResponse,
-  ModifierGroupSortField,
-  ModifierListResponse,
-  ModifierSortField,
-} from "@/types/menus";
+import type { Menu, MenuItem } from "@/types/menus";
 
 import { type GridQuery, getGridSearchParams } from "@/utils/dataGrid";
 
@@ -57,51 +37,9 @@ export const getAdminMenu = cache(
   },
 );
 
-export const getAdminMenuSections = cache(
-  async (
-    menuId: string,
-    query: GridQuery<MenuSectionFilterField, MenuSectionSortField> = {},
-    init?: RequestInit,
-  ) => {
-    const params = getGridSearchParams(query);
-    const result = await fetcher<MenuSectionListResponse>(
-      `/api/menus/${menuId}/menu-sections?${params.toString()}`,
-      init,
-    );
-    return {
-      sections: Array.isArray(result.data) ? result.data : [],
-      total: result.total || 0,
-    };
-  },
-);
-
-export const getAdminMenuSection = cache(
-  async (sectionId: string, init?: RequestInit) => {
-    return fetcher<MenuSection>(`/api/menu-sections/${sectionId}`, init);
-  },
-);
-
 export const getAdminMenuItem = cache(
   async (menuItemId: string, init?: RequestInit) => {
     return fetcher<MenuItem>(`/api/menu-items/${menuItemId}`, init);
-  },
-);
-
-export const getAdminMenuSectionItems = cache(
-  async (
-    sectionId: string,
-    query: GridQuery<MenuItemFilterField, MenuItemSortField> = {},
-    init?: RequestInit,
-  ) => {
-    const params = getGridSearchParams(query);
-    const result = await fetcher<MenuItemListResponse>(
-      `/api/menu-sections/${sectionId}/menu-items?${params.toString()}`,
-      init,
-    );
-    return {
-      items: Array.isArray(result.data) ? result.data : [],
-      total: result.total || 0,
-    };
   },
 );
 
@@ -126,86 +64,24 @@ export const getAdminStoreCatalogItems = cache(
   },
 );
 
-export const getAdminMenuItemAddOns = cache(
-  async (
-    menuItemId: string,
-    query: GridQuery<AddOnFilterField, AddOnSortField> = {},
-    init?: RequestInit,
-  ) => {
-    const params = getGridSearchParams(query);
-    const result = await fetcher<MenuItemAddOnListResponse>(
-      `/api/menu-items/${menuItemId}/add-ons?${params.toString()}`,
+export const getAdminStoreCatalogSections = cache(
+  async (organizationSlug: string, init?: RequestInit) => {
+    const { data } = await fetcher<StoreCatalogSectionListResponse>(
+      `/api/organizations/${organizationSlug}/catalog/sections`,
       init,
     );
-    return {
-      addOns: Array.isArray(result.data) ? result.data : [],
-      total: result.total || 0,
-    };
+
+    return Array.isArray(data) ? data : [];
   },
 );
 
-export const getAdminModifierGroups = cache(
-  async (
-    menuId: string,
-    query: GridQuery<ModifierGroupFilterField, ModifierGroupSortField> = {},
-    init?: RequestInit,
-  ) => {
-    const params = getGridSearchParams(query);
-    const result = await fetcher<ModifierGroupListResponse>(
-      `/api/menus/${menuId}/modifier-groups?${params.toString()}`,
+export const getAdminStoreCatalogModifiers = cache(
+  async (organizationSlug: string, init?: RequestInit) => {
+    const { data } = await fetcher<StoreCatalogModifierListResponse>(
+      `/api/organizations/${organizationSlug}/catalog/modifiers`,
       init,
     );
-    return {
-      groups: Array.isArray(result.data) ? result.data : [],
-      total: result.total || 0,
-    };
-  },
-);
 
-export const getAdminModifierGroup = cache(
-  async (groupId: string, init?: RequestInit) => {
-    return fetcher<ModifierGroup>(`/api/modifier-groups/${groupId}`, init);
-  },
-);
-
-export const getAdminModifier = cache(
-  async (modifierId: string, init?: RequestInit) => {
-    return fetcher<Modifier>(`/api/modifiers/${modifierId}`, init);
-  },
-);
-
-export const getAdminModifiers = cache(
-  async (
-    groupId: string,
-    query: GridQuery<ModifierFilterField, ModifierSortField> = {},
-    init?: RequestInit,
-  ) => {
-    const params = getGridSearchParams(query);
-    const result = await fetcher<ModifierListResponse>(
-      `/api/modifier-groups/${groupId}/modifiers?${params.toString()}`,
-      init,
-    );
-    return {
-      modifiers: Array.isArray(result.data) ? result.data : [],
-      total: result.total || 0,
-    };
-  },
-);
-
-export const getAdminMenuItemModifierGroups = cache(
-  async (
-    menuItemId: string,
-    query: GridQuery<ModifierGroupFilterField, ModifierGroupSortField> = {},
-    init?: RequestInit,
-  ) => {
-    const params = getGridSearchParams(query);
-    const result = await fetcher<MenuItemModifierGroupListResponse>(
-      `/api/menu-items/${menuItemId}/modifier-groups?${params.toString()}`,
-      init,
-    );
-    return {
-      links: Array.isArray(result.data) ? result.data : [],
-      total: result.total || 0,
-    };
+    return Array.isArray(data) ? data : [];
   },
 );

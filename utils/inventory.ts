@@ -227,9 +227,13 @@ export const getRecipeByMenuItem = cache(
 );
 
 export const getRecipeByModifier = cache(
-  async (modifierId: string, init?: RequestInit) => {
+  async (
+    organizationSlug: string,
+    catalogModifierId: string,
+    init?: RequestInit,
+  ) => {
     const { recipe } = await fetcher<MenuItemRecipeDetail>(
-      `/api/modifiers/${modifierId}/recipe`,
+      `/api/organizations/${organizationSlug}/catalog-modifiers/${catalogModifierId}/recipe`,
       init,
     );
 
