@@ -78,7 +78,9 @@ const MaintenanceLogsDialog = ({
   mutate,
   organizationSlug,
 }: MaintenanceLogsDialogProps) => {
-  const { closeDialog, confirmLoading, setDialog } = useDialogStore((state) => state);
+  const { closeDialog, confirmLoading, setDialog } = useDialogStore(
+    (state) => state,
+  );
 
   const [deletingLogId, setDeletingLogId] = useState<string | null>(null);
   const [tasks, setTasks] = useState(equipment.tasks);
