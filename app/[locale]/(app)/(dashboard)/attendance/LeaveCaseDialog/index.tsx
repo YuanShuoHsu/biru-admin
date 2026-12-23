@@ -37,7 +37,11 @@ import type {
   AttendanceRequest,
 } from "@/types/attendance";
 
-import { attendancePath, getStatutoryLeaveName } from "@/utils/attendance";
+import {
+  attendancePath,
+  getStatutoryLeaveName,
+  toStoreDate,
+} from "@/utils/attendance";
 import { fetcher } from "@/utils/fetcher";
 import { getErrorMessage } from "@/utils/errors";
 
@@ -351,11 +355,9 @@ const LeaveCaseDialog = ({
         <DatePicker
           label={tAttendance("eventDate")}
           onChange={(value) =>
-            setValue(
-              "eventDate",
-              value?.isValid() ? value.startOf("day").toISOString() : "",
-              { shouldValidate: isSubmitted },
-            )
+            setValue("eventDate", toStoreDate(value), {
+              shouldValidate: isSubmitted,
+            })
           }
           slotProps={{
             textField: {
@@ -373,11 +375,9 @@ const LeaveCaseDialog = ({
         label={tAttendance("startsAt")}
         maxDate={fixedCalendarDays || !endsAt ? undefined : dayjs(endsAt)}
         onChange={(value) =>
-          setValue(
-            "startsAt",
-            value?.isValid() ? value.startOf("day").toISOString() : "",
-            { shouldValidate: isSubmitted },
-          )
+          setValue("startsAt", toStoreDate(value), {
+            shouldValidate: isSubmitted,
+          })
         }
         slotProps={{
           textField: {
@@ -395,11 +395,9 @@ const LeaveCaseDialog = ({
         label={tAttendance("endsAt")}
         minDate={startsAt ? dayjs(startsAt) : undefined}
         onChange={(value) =>
-          setValue(
-            "endsAt",
-            value?.isValid() ? value.startOf("day").toISOString() : "",
-            { shouldValidate: isSubmitted },
-          )
+          setValue("endsAt", toStoreDate(value), {
+            shouldValidate: isSubmitted,
+          })
         }
         slotProps={{
           textField: {

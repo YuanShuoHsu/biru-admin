@@ -5,7 +5,7 @@ import timezonePlugin from "dayjs/plugin/timezone";
 import utc from "dayjs/plugin/utc";
 import { useFormatter, useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
-import { type BaseSyntheticEvent, useState } from "react";
+import { type BaseSyntheticEvent, useMemo, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import useSWR from "swr";
 
@@ -112,6 +112,10 @@ const MaintenanceLogsDialog = ({
     control,
     name: ["note", "performedAt", "taskId"],
   });
+  const performedAtDate = useMemo(
+    () => (performedAt ? dayjs(performedAt) : null),
+    [performedAt],
+  );
 
   const logsUrl = `/api/organizations/${organizationSlug}/equipment/${equipment.id}/tasks/${taskId}/logs`;
 
@@ -276,7 +280,7 @@ const MaintenanceLogsDialog = ({
           },
         }}
         timezone={STORE_TIMEZONE}
-        value={performedAt ? dayjs(performedAt) : null}
+        value={performedAtDate}
       />
       <TextField
         disabled={closed}

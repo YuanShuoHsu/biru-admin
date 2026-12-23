@@ -5,7 +5,7 @@ import timezonePlugin from "dayjs/plugin/timezone";
 import utc from "dayjs/plugin/utc";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
-import { type BaseSyntheticEvent, useRef } from "react";
+import { type BaseSyntheticEvent, useMemo, useRef } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { NumericFormat } from "react-number-format";
 import useSWR, { useSWRConfig } from "swr";
@@ -73,6 +73,10 @@ const IngredientBatchDialog = ({
   });
 
   const expiresOn = useWatch({ control, name: "expiresOn" });
+  const expiresOnDate = useMemo(
+    () => (expiresOn ? dayjs.tz(expiresOn, PLATFORM_TIMEZONE) : null),
+    [expiresOn],
+  );
   const quantity = useWatch({ control, name: "quantity" });
 
   const { mutate: mutateCache } = useSWRConfig();
@@ -246,7 +250,7 @@ const IngredientBatchDialog = ({
           },
         }}
         timezone={PLATFORM_TIMEZONE}
-        value={expiresOn ? dayjs.tz(expiresOn, PLATFORM_TIMEZONE) : null}
+        value={expiresOnDate}
       />
       <TextField
         error={!!errors.note}
