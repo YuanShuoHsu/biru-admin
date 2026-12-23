@@ -6,6 +6,8 @@ import {
   refineOptionalLocalizedText,
 } from "@/utils/locale";
 
+const MENU_DESCRIPTION_MAX_LENGTH = 2000;
+
 export const useUpdateMenuFormSchema = () => {
   const tValidation = useTranslations("validation");
 
@@ -22,7 +24,11 @@ export const useUpdateMenuFormSchema = () => {
         z
           .string()
           .trim()
-          .max(160, { error: tValidation("description.maxLength") }),
+          .max(MENU_DESCRIPTION_MAX_LENGTH, {
+            error: tValidation("localizedText.maxLength", {
+              max: MENU_DESCRIPTION_MAX_LENGTH,
+            }),
+          }),
       )
       .optional()
       .superRefine(
