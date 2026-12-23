@@ -132,7 +132,6 @@
       "mode": "Mode",
       "name": "Name",
       "pnl": "Total profit",
-      "position": "Position",
       "realizedPnl": "Realized",
       "startedAt": "Started",
       "status": "Status",
@@ -825,7 +824,6 @@
       "bound": "Claude API key ••••{last4} · {cost} USD this month",
       "description": "AI trading bots call the model with your own Claude API key, billed to your Anthropic account. The key is stored encrypted and only you can see it.",
       "hint": "Create an API key in the Anthropic Console. The key is verified with Anthropic before binding.",
-      "notBound": "Not bound",
       "remove": {
         "confirm": "After unbinding, running AI bots fail at their next decision. Unbind?",
         "label": "Unbind",

@@ -666,9 +666,6 @@
     },
     "createdAt": "作成日",
     "label": "チーム",
-    "members": {
-      "empty": "このチームにメンバーがいません"
-    },
     "name": {
       "label": "チーム名",
       "placeholder": "あなたのチーム名を入力してください"

@@ -42,18 +42,6 @@
   "cancelReason": {
     "required": "取消理由は必須です。"
   },
-  "carrierNum": {
-    "certificate": {
-      "invalid": "自然人証明書が無効です。"
-    },
-    "mobile": {
-      "invalid": "スマホバーコードが無効です。",
-      "notFound": "この携帯バーコードは見つかりませんでした。ご確認のうえ再入力してください。"
-    }
-  },
-  "carrierType": {
-    "notSelected": "キャリアタイプを選択してください。"
-  },
   "caseReference": {
     "required": "事由番号は必須です。"
   },
@@ -76,23 +64,17 @@
     "mismatch": "パスワードが一致しません。",
     "required": "確認用パスワードは必須です。"
   },
-  "contact": {
-    "requiredForInvoice": "インボイスの発行には連絡先が必要です。メールアドレスまたは電話番号のいずれかをご入力ください。"
-  },
   "countryCode": {
-    "invalid": "国コードが無効です。",
     "notSelected": "国番号を選択してください。",
     "required": "国コードは必須です."
   },
   "customerAddr": {
-    "maxLength": "会社住所は {max} 文字以内で入力してください。",
     "required": "会社住所は必須です。"
   },
   "customerIdentifier": {
     "required": "統一番号は必須です。"
   },
   "customerName": {
-    "maxLength": "会社名は {max} 文字以内で入力してください。",
     "required": "会社名は必須です。"
   },
   "dateTime": {
@@ -107,7 +89,6 @@
     "required": "店内テーブル数は必須です。"
   },
   "donateCode": {
-    "invalid": "寄付コードが無効です。",
     "required": "寄付コードは必須です。"
   },
   "effectiveFrom": {
@@ -168,9 +149,6 @@
   "inventoryLevel": {
     "required": "在庫制限なしを解除する場合、在庫は必須です。",
     "requiredOnUnitChange": "計量単位を変更する場合、在庫は必須です。"
-  },
-  "invoiceType": {
-    "notSelected": "インボイスの種類を選択してください。"
   },
   "jobTitle": {
     "maxLength": "職種は50文字以内で入力してください。"
@@ -267,23 +245,8 @@
     "minLength": "8文字以上の長さ。",
     "number": "数字を1文字以上含む。"
   },
-  "payment": {
-    "notSelected": "お支払い方法を選択してください。"
-  },
   "payrollMonth": {
     "invalid": "給与月が無効です。"
-  },
-  "pickupTime": {
-    "beforeClosing": "閉店の {minutes} 分前までの受け取り時間を選択してください。",
-    "closed": "営業時間内の受け取り時間を選択してください。",
-    "invalid": "受け取り時間が無効です。",
-    "itemUnavailable": "{name}は選択された受け取り時間には提供していません。",
-    "itemsConflict": "カート内の商品には、予約可能な期間内に共通の提供時間帯がありません。カートの内容を調整してください。",
-    "maxDateTime": "{days} 日以内の受け取り時間を選択してください。",
-    "minDateTime": "{minutes} 分後以降の受け取り時間を選択してください。",
-    "minutesStep": "受け取り時間は {minutes} 分単位で選択してください。",
-    "notSelected": "受け取り時間を選択してください。",
-    "storeUnavailable": "予約可能な期間内に受け取り可能な時間がありません。しばらくしてからもう一度お試しいただくか、店舗にお問い合わせください。"
   },
   "postalCode": {
     "format": "郵便番号の形式が無効です。"

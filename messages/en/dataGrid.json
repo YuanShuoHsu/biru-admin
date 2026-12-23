@@ -33,24 +33,14 @@
         "onOrAfter": "Is on or after",
         "onOrBefore": "Is on or before",
         "startsWith": "Starts with"
-      },
-      "value": {
-        "any": "any",
-        "false": "false",
-        "true": "true"
       }
     },
     "filters": "Filters",
     "search": {
       "clear": "Clear search",
-      "field": "Search field",
-      "fieldPlaceholder": "Please select your search field",
       "label": "Search",
       "operator": {
-        "contains": "Contains",
-        "endsWith": "Ends with",
-        "label": "Search operator",
-        "startsWith": "Starts with"
+        "label": "Search operator"
       },
       "placeholder": "Please enter your search keywords"
     }

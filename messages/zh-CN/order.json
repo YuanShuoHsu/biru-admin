@@ -1,21 +1,8 @@
 {
-  "cart": {
-    "back": "返回菜单",
-    "next": "前往结账",
-    "quantityExceedsStock": "{label} 剩 {stock} 件",
-    "title": "购物车",
-    "totalQuantity": "共 {quantity} 件",
-    "view": "查看购物车"
-  },
   "checkout": {
-    "back": "返回购物车",
     "coupon": {
-      "available": "可用优惠券",
-      "discount": "折扣",
       "label": "优惠码",
-      "minSubtotal": "满 {amount} 可用",
-      "placeholder": "请输入您的优惠码",
-      "wallet": "我的优惠券"
+      "placeholder": "请输入您的优惠码"
     },
     "customer": {
       "countryCode": {
@@ -69,68 +56,19 @@
       "TWQR": "移动支付",
       "WeiXin": "微信支付"
     },
-    "paymentMethod": "付款方式",
     "pickupTime": {
       "label": "取餐时间"
-    },
-    "placeOrder": "下单",
-    "title": "顾客信息",
-    "tradeDesc": "餐点付款"
+    }
   },
   "complete": {
-    "backToMenu": "继续点餐",
-    "copied": "已复制订单编号",
-    "error": {
-      "subtitle": "交易未完成，请重新结账。若持续发生，请联系现场工作人员协助。",
-      "title": "付款失败"
-    },
-    "pickupLocation": "取餐地点",
-    "pickupNumber": "取餐号码",
-    "success": {
-      "subtitle": "已收到您的订单，餐点准备中",
-      "title": "付款成功"
-    },
-    "summary": {
-      "title": "订单明细"
-    },
-    "transaction": {
-      "amount": "付款金额",
-      "mode": "点餐方式",
-      "paid": "已付款",
-      "paymentDate": "付款时间",
-      "paymentMethod": "付款方式",
-      "status": "交易状态",
-      "title": "交易信息",
-      "tradeNo": "绿界交易编号",
-      "unpaid": "待付款"
-    },
     "invoice": {
-      "copied": "已复制发票号码",
-      "invoiceDate": "开立时间",
       "status": {
-        "issued": "已开立",
-        "issuing": "开立中",
-        "label": "开立状态",
-        "pending": "待开立",
-        "voided": "已作废"
-      },
-      "title": "发票信息"
-    },
-    "notFound": {
-      "subtitle": "链接可能不完整或已失效，请从下单后的页面查看订单，或联系现场工作人员协助。",
-      "title": "找不到订单"
-    },
-    "pending": {
-      "retry": "重新付款",
-      "subtitle": "订单已创建但尚未收到付款。若您已完成付款，稍候片刻本页会自动更新；若尚未付款，请联系现场工作人员协助。",
-      "title": "尚未完成付款"
+        "label": "开立状态"
+      }
     }
   },
   "label": "点餐",
   "menuItem": {
-    "addOn": "加购",
-    "availableHours": "供应时段 {value}",
-    "calories": "热量 {value} kcal",
     "diet": {
       "DiabeticDiet": "糖尿病饮食",
       "GlutenFreeDiet": "无麸质",
@@ -144,12 +82,6 @@
       "VeganDiet": "纯素",
       "VegetarianDiet": "蛋奶素"
     },
-    "outsideAvailableHours": "非供应时间",
-    "preparationTime": "预计准备约 {value} 分钟",
-    "promoUntil": "优惠至 {date}",
-    "recommended": "推荐",
-    "selectAtLeast": "请至少选择 {count} 项",
-    "selectUpTo": "最多可选 {count} 项",
     "servingTemperatureLevels": {
       "Hot": "热",
       "LessIce": "少冰",
@@ -165,7 +97,6 @@
       "MildSpicy": "微辣",
       "NotSpicy": "不辣"
     },
-    "stockLeft": "剩余 {stock}",
     "sweetnessLevels": {
       "FullSugar": "全糖",
       "HalfSugar": "半糖",
@@ -177,8 +108,7 @@
   },
   "mode": {
     "counter": {
-      "label": "现场外带",
-      "unavailable": "现场外带不供应"
+      "label": "现场外带"
     },
     "dineIn": {
       "label": "堂食",
@@ -192,24 +122,17 @@
       "tableNumber": {
         "label": "桌号",
         "value": "桌号 {tableNumber}"
-      },
-      "unavailable": "堂食不供应"
+      }
     },
     "driveThru": {
-      "label": "猫速通",
-      "unavailable": "猫速通不供应"
+      "label": "猫速通"
     },
     "pickup": {
-      "label": "线上自取",
-      "unavailable": "线上自取不供应"
+      "label": "线上自取"
     },
     "storeSlug": {
-      "selectTable": "选择桌号",
       "tableNumber": {
-        "latest": "新品上架",
-        "new": "新品",
         "search": {
-          "noResults": "未找到符合的品项",
           "placeholder": "请输入您的菜单名称"
         },
         "stepper": {
@@ -222,9 +145,7 @@
           "complete": {
             "label": "完成"
           }
-        },
-        "top": "TOP",
-        "topSold": "人气商品"
+        }
       }
     }
   },

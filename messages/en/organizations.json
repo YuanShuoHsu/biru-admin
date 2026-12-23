@@ -666,9 +666,6 @@
     },
     "createdAt": "Created",
     "label": "Teams",
-    "members": {
-      "empty": "No members in this team"
-    },
     "name": {
       "label": "Team name",
       "placeholder": "Please enter your team name"

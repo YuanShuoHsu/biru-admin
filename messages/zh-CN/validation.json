@@ -42,18 +42,6 @@
   "cancelReason": {
     "required": "取消原因为必填。"
   },
-  "carrierNum": {
-    "certificate": {
-      "invalid": "自然人凭证格式无效。"
-    },
-    "mobile": {
-      "invalid": "手机条码格式无效。",
-      "notFound": "查无此手机条码，请确认后重新输入。"
-    }
-  },
-  "carrierType": {
-    "notSelected": "请选择您的载具类型。"
-  },
   "caseReference": {
     "required": "事件编号为必填。"
   },
@@ -76,23 +64,17 @@
     "mismatch": "两次输入的密码不一致。",
     "required": "确认密码为必填。"
   },
-  "contact": {
-    "requiredForInvoice": "开立发票需要联络方式，电子邮箱与电话请至少填写一项。"
-  },
   "countryCode": {
-    "invalid": "国家代码无效。",
     "notSelected": "请选择您的国码。",
     "required": "国家码为必填。"
   },
   "customerAddr": {
-    "maxLength": "公司地址不能超过 {max} 个字。",
     "required": "公司地址为必填。"
   },
   "customerIdentifier": {
     "required": "统一编号为必填。"
   },
   "customerName": {
-    "maxLength": "公司名称不能超过 {max} 个字。",
     "required": "公司名称为必填。"
   },
   "dateTime": {
@@ -107,7 +89,6 @@
     "required": "堂食桌数为必填。"
   },
   "donateCode": {
-    "invalid": "捐赠码格式无效。",
     "required": "捐赠码为必填。"
   },
   "effectiveFrom": {
@@ -168,9 +149,6 @@
   "inventoryLevel": {
     "required": "不限量改回追踪时，库存为必填。",
     "requiredOnUnitChange": "更换计量单位时，库存为必填。"
-  },
-  "invoiceType": {
-    "notSelected": "请选择您的发票类型。"
   },
   "jobTitle": {
     "maxLength": "职位不能超过 50 个字符。"
@@ -267,23 +245,8 @@
     "minLength": "至少 8 个字符长度。",
     "number": "包含至少一个数字。"
   },
-  "payment": {
-    "notSelected": "请选择您的付款方式。"
-  },
   "payrollMonth": {
     "invalid": "薪资月份无效。"
-  },
-  "pickupTime": {
-    "beforeClosing": "请选择打烊 {minutes} 分钟前的取餐时间。",
-    "closed": "请选择营业时间内的取餐时间。",
-    "invalid": "取餐时间无效。",
-    "itemUnavailable": "{name}在所选取餐时间不供应。",
-    "itemsConflict": "购物车中的商品在可预约时间内没有共同的供应时段，请调整购物车内容。",
-    "maxDateTime": "请选择 {days} 天内的取餐时间。",
-    "minDateTime": "请选择 {minutes} 分钟后的取餐时间。",
-    "minutesStep": "请以 {minutes} 分钟为间隔选择取餐时间。",
-    "notSelected": "请选择您的取餐时间。",
-    "storeUnavailable": "本店近期没有可预约的取餐时间，请稍后再试或联系店家。"
   },
   "postalCode": {
     "format": "邮政编码格式无效。"
