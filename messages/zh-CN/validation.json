@@ -366,6 +366,9 @@
     "invalid": "网址格式无效。",
     "localePrefix": "站内路径不可包含语言，例如请填 /order 而不是 /zh-CN/order。"
   },
+  "salePrice": {
+    "abovePrice": "促销价不能高于原价。"
+  },
   "validFrom": {
     "order": "截止日期不可早于生效日期。",
     "required": "开始日期为必填。"

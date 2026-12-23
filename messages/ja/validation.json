@@ -366,6 +366,9 @@
     "invalid": "URLの形式が無効です。",
     "localePrefix": "サイト内パスに言語を含めないでください（/ja/order ではなく /order）。"
   },
+  "salePrice": {
+    "abovePrice": "セール価格は通常価格より高くできません。"
+  },
   "validFrom": {
     "order": "終了日は開始日より前にできません。",
     "required": "開始日は必須です。"

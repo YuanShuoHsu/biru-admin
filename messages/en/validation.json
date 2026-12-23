@@ -366,6 +366,9 @@
     "invalid": "URL format is invalid.",
     "localePrefix": "Leave the language out of site paths: use /order, not /en/order."
   },
+  "salePrice": {
+    "abovePrice": "The sale price can't be higher than the regular price."
+  },
   "validFrom": {
     "order": "The end date can't be before the start date.",
     "required": "Start date is required."
