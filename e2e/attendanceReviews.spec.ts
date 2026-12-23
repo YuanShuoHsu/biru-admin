@@ -136,7 +136,7 @@ test("a correction waits for another manager, who rejects it with a reason", asy
       page.getByRole("gridcell", { name: "Reviewed", exact: true }),
     ).toBeVisible();
     await expect(
-      page.getByRole("gridcell", { name: "Requested", exact: true }),
+      page.getByRole("gridcell", { name: "Created", exact: true }),
     ).toBeVisible();
   });
 });
@@ -280,7 +280,7 @@ test("finds missing punches and rejects time worked outside the schedule", async
     "Reject time outside schedule",
   );
   await dialog.getByRole("textbox", { name: "Review reason" }).fill("No need");
-  await dialog.getByRole("button", { name: "Reject" }).click();
+  await dialog.getByRole("button", { name: "Save" }).click();
   await expect(
     page.getByText(`Rejected ${employee.name}'s time outside schedule`),
   ).toBeVisible();

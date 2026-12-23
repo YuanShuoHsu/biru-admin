@@ -1,6 +1,6 @@
 import { type Locator, type Page, expect } from "@playwright/test";
 
-import type { AttendanceMember } from "@/types/attendance";
+import type { AttendanceEmployee, AttendanceMember } from "@/types/attendance";
 
 import { confirmDialog, fillDate, openFromRow } from "./dialogs";
 import {
@@ -44,6 +44,12 @@ test("sets a member up as an employee, records the end of employment and removes
         await storeAdmin.get(`${attendance.url}/members`),
       )
     ).data.find(({ email }) => email === colleague.email);
+  const employee = async () =>
+    json<AttendanceEmployee>(
+      await storeAdmin.get(
+        `${attendance.url}/employees/${(await member())?.employee?.id}`,
+      ),
+    );
   const leavesOn = addDays(today(), 30);
 
   await openEmployees(page, store.slug);
@@ -75,7 +81,7 @@ test("sets a member up as an employee, records the end of employment and removes
     await expect(
       page.getByText(`Added employee ${colleague.name}`),
     ).toBeVisible();
-    expect((await member())?.employee).toMatchObject({
+    expect(await employee()).toMatchObject({
       birthDate: "1995-01-01",
       legalStatus: "national",
       regularLeaveWeekday: 0,
@@ -94,12 +100,12 @@ test("sets a member up as an employee, records the end of employment and removes
     await expect(
       page.getByText(`Updated employee ${colleague.name}`),
     ).toBeVisible();
-    const { employee } = (await member())!;
-    expect(employee).toMatchObject({
+    const saved = await employee();
+    expect(saved).toMatchObject({
       jobTitle: "Barista",
       terminationReason: "resignation",
     });
-    expect(new Date(employee!.terminatedAt!).toISOString()).toBe(
+    expect(new Date(saved.terminatedAt!).toISOString()).toBe(
       new Date(at(leavesOn, "00:00")).toISOString(),
     );
   });
