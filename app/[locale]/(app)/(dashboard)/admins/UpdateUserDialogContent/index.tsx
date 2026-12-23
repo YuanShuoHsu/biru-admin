@@ -79,7 +79,7 @@ const UpdateUserDialogContent = ({
     register,
   } = useForm<UpdateUserForm>({
     defaultValues: {
-      lastName: user.lastName || undefined,
+      lastName: user.lastName || "",
       firstName: user.firstName,
       email: user.email,
       bio: user.bio || "",
