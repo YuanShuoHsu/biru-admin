@@ -509,13 +509,13 @@
       "process": {
         "confirm": "Cancel and notify the following? This can't be undone.",
         "manualRefund": "{count, plural, one {# order} other {# orders}} to refund separately won't be processed",
-        "refund": "Fully refund {count, plural, one {# paid order} other {# paid orders}} through ECPay and email the customers",
+        "refund": "Cancel {count, plural, one {# paid order} other {# paid orders}}, refund the full amount paid and email the customers",
         "tickets": "Cancel {count, plural, one {# waitlist ticket} other {# waitlist tickets}} and email the guests",
         "title": "Cancel and notify",
         "unpaid": "Cancel {count, plural, one {# unpaid order} other {# unpaid orders}}"
       },
       "refundOrders": {
-        "label": "Orders refundable through ECPay ({count})"
+        "label": "Orders that can be cancelled and refunded automatically ({count})"
       },
       "results": {
         "retry": "Failed items are unchanged. Press \"Cancel and notify\" again to retry.",

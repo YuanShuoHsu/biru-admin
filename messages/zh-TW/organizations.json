@@ -509,13 +509,13 @@
       "process": {
         "confirm": "確定要取消並通知以下項目嗎？處理後無法復原。",
         "manualRefund": "{count} 筆需另外退款的訂單不會處理",
-        "refund": "{count} 筆已付款訂單經綠界全額退款，並寄信通知顧客",
+        "refund": "取消 {count} 筆已付款訂單，已付金額全額退回，並寄信通知顧客",
         "tickets": "取消 {count} 個候位號碼，並寄信通知顧客",
         "title": "取消並通知",
         "unpaid": "取消 {count} 筆未付款訂單"
       },
       "refundOrders": {
-        "label": "可經綠界退款的訂單（{count} 筆）"
+        "label": "可自動取消並退款的訂單（{count} 筆）"
       },
       "results": {
         "retry": "處理失敗的項目維持原狀，可再按一次「取消並通知」。",
