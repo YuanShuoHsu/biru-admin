@@ -34,6 +34,9 @@ import type { Tablet } from "@/types/organizations";
 
 import { fetcher } from "@/utils/fetcher";
 
+const CLAIM_POLL_MS = 3000;
+const CLAIM_WINDOW_MS = 2 * 60 * 1000;
+
 const ActionsStack = styled(Stack)(({ theme }) => ({
   height: "100%",
   alignItems: "center",
@@ -85,6 +88,14 @@ const OrganizationsSlugTablets = ({
         apiRef.current?.autosizeColumns(autosizeOptions);
       }, 0);
     },
+    refreshInterval: (latest) =>
+      latest?.some(
+        ({ claimed, createdAt }) =>
+          !claimed &&
+          Date.now() - new Date(createdAt).getTime() < CLAIM_WINDOW_MS,
+      )
+        ? CLAIM_POLL_MS
+        : 0,
   });
 
   const handleCreate = useCallback(
