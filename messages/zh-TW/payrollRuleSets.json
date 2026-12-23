@@ -36,6 +36,11 @@
     },
     "success": "已確認 {period} 的每小時最低工資"
   },
+  "correct": {
+    "title": "更正最低工資",
+    "currentWages": "目前確認為每小時 {hourly} 元；本期每月最低工資 {monthly} 元。",
+    "success": "已更正 {period} 的每小時最低工資"
+  },
   "ingest": {
     "label": "立即從政府資料更新",
     "result": "寫入：{written}；略過：{skipped}；拒絕：{rejected}；國定假日：{holidays}",

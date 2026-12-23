@@ -16,7 +16,7 @@ import { DATA_GRID_PROPS } from "@/constants/dataGrid";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 import { useMonthFormat } from "@/hooks/useMonthFormat";
 
-import { CloudSync, TaskAlt } from "@mui/icons-material";
+import { CloudSync, Edit, TaskAlt } from "@mui/icons-material";
 import { Alert, Button, Chip, IconButton, Stack, Tooltip } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import type { GridColDef, GridRenderCellParams } from "@mui/x-data-grid";
@@ -57,6 +57,9 @@ const WAGE_FIELDS = [
 
 const isUnconfirmed = ({ unconfirmed }: PayrollRuleSet) =>
   unconfirmed.includes("minimumHourlyWageCents");
+
+const findConfirmation = ({ sources }: PayrollRuleSet) =>
+  sources.find(({ confirms }) => confirms === "minimumHourlyWageCents");
 
 const hasOutdatedGrades = ({ outdatedGrades }: PayrollRuleSet) =>
   outdatedGrades.length > 0;
@@ -109,11 +112,23 @@ const PayrollRuleSets = ({ ruleSets }: PayrollRuleSetsProps) => {
   );
 
   const handleConfirm = useCallback(
-    ({ effectiveFrom, rules }: PayrollRuleSet) =>
+    (ruleSet: PayrollRuleSet) => {
+      const { effectiveFrom, rules } = ruleSet;
+      const confirmation = isUnconfirmed(ruleSet)
+        ? undefined
+        : findConfirmation(ruleSet);
+
       setDialog({
         content: (
           <ConfirmRuleSetDialog
-            carriedHourlyWage={formatMoney(
+            confirmation={
+              confirmation && {
+                minimumHourlyWage: fromCents(rules.minimumHourlyWageCents),
+                sourceLabel: confirmation.label,
+                sourceUrl: confirmation.url,
+              }
+            }
+            currentHourlyWage={formatMoney(
               fromCents(rules.minimumHourlyWageCents),
               null,
             )}
@@ -128,8 +143,11 @@ const PayrollRuleSets = ({ ruleSets }: PayrollRuleSetsProps) => {
         ),
         formId: "confirm-rule-set-form",
         open: true,
-        title: tPayrollRuleSets("confirm.title"),
-      }),
+        title: tPayrollRuleSets(
+          confirmation ? "correct.title" : "confirm.title",
+        ),
+      });
+    },
     [formatMoney, formatMonth, mutate, setDialog, tPayrollRuleSets],
   );
 
@@ -197,16 +215,29 @@ const PayrollRuleSets = ({ ruleSets }: PayrollRuleSetsProps) => {
         field: "actions",
         filterable: false,
         headerName: tPayrollRuleSets("actions"),
-        renderCell: ({ row }: GridRenderCellParams<PayrollRuleSet>) =>
-          isUnconfirmed(row) && (
-            <ActionsStack direction="row">
-              <Tooltip title={tPayrollRuleSets("confirm.title")}>
-                <IconButton onClick={() => handleConfirm(row)} size="small">
-                  <TaskAlt fontSize="small" />
-                </IconButton>
-              </Tooltip>
-            </ActionsStack>
-          ),
+        renderCell: ({ row }: GridRenderCellParams<PayrollRuleSet>) => {
+          const unconfirmed = isUnconfirmed(row);
+
+          return (
+            (unconfirmed || findConfirmation(row)) && (
+              <ActionsStack direction="row">
+                <Tooltip
+                  title={tPayrollRuleSets(
+                    unconfirmed ? "confirm.title" : "correct.title",
+                  )}
+                >
+                  <IconButton onClick={() => handleConfirm(row)} size="small">
+                    {unconfirmed ? (
+                      <TaskAlt fontSize="small" />
+                    ) : (
+                      <Edit fontSize="small" />
+                    )}
+                  </IconButton>
+                </Tooltip>
+              </ActionsStack>
+            )
+          );
+        },
         resizable: false,
         sortable: false,
       },
