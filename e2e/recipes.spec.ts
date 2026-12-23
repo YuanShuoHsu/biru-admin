@@ -74,7 +74,9 @@ test("writes a recipe with its ingredients and steps, then deletes it", async ({
   const steps = await openDialog(page, "Edit instructions");
   await fillLocalizedText(steps, "Instructions", "Pour");
   await confirmDialog(page, "Edit instructions");
-  await expect(page.getByRole("listitem").getByText("Pour")).toBeVisible();
+  await expect(
+    page.getByRole("listitem").filter({ hasText: "Pour" }),
+  ).toBeVisible();
 
   await page.goto(recipesPath);
   await openFromRow(page, rowWith(page, "Syrup"), "Delete recipe");
