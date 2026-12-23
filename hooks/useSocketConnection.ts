@@ -30,9 +30,10 @@ export const useSocketConnection = (socket: Socket) => {
       handshakeToken = token;
       if (!hasChanged) return;
 
-      // 連線中就關閉的話 Manager 不會自動重連，等連上再關
-      if (socket.connected) socket.io.engine.close();
-      else socket.once("connect", () => socket.io.engine.close());
+      const closeEngine = () => socket.io.engine.close();
+      // 連線中就關閉的話，Manager 要等連線逾時才會重連
+      if (socket.connected) closeEngine();
+      else socket.once("connect", () => setTimeout(closeEngine));
     };
 
     void reconnectOnAccountChange();
