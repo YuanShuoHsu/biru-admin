@@ -2536,6 +2536,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/checklists/runs/export.csv": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 匯出檢查表歷史紀錄 CSV，一個檢查項目一列 */
+    get: operations["ChecklistRunsController_exportRuns"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/deleted-records": {
     parameters: {
       query?: never;
@@ -26346,6 +26363,44 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ChecklistRunListResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  ChecklistRunsController_exportRuns: {
+    parameters: {
+      query?: {
+        /** @description 營業日起（含） */
+        from?: string;
+        /** @description 營業日迄（含） */
+        to?: string;
+        /** @description true 只列已完成的紀錄，false 只列未完成的 */
+        completed?: boolean;
+        /** @description true 只列有項目超出範圍的紀錄，false 只列沒有的 */
+        outOfRange?: boolean;
+        templateId?: string;
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "text/csv": string;
         };
       };
       /** @description Internal server error */
