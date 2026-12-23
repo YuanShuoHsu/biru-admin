@@ -5,7 +5,12 @@ import {
 } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 
-import { postAuth, registerMember, signInWithTotp } from "./accounts";
+import {
+  postAuth,
+  registerCustomer,
+  registerMember,
+  signInWithTotp,
+} from "./accounts";
 import { API_URL } from "./catalogItems";
 import { confirmDialog, openDialog, openFromRow, rowOf } from "./dialogs";
 import { json, test } from "./staff";
@@ -318,4 +323,36 @@ test("deletes teams one at a time and together", async ({
   expect(
     (await storeDetail(storeAdmin, store)).teams.map(({ name }) => name),
   ).toEqual([store.name]);
+});
+
+test("sends a member without two-step verification to turn it on", async ({
+  browser,
+  playwright,
+  store,
+  storeAdmin,
+}) => {
+  const { email, request } = await registerCustomer(playwright);
+  const { id } = await invite(storeAdmin, store, email);
+  await json(
+    await postAuth(request, "organization/accept-invitation", {
+      invitationId: id,
+    }),
+  );
+  const context = await browser.newContext({
+    storageState: await request.storageState(),
+  });
+  const page = await context.newPage();
+
+  // 測試環境沒有開前台，只確認有帶去前台的帳號設定
+  await Promise.all([
+    page.waitForRequest(
+      "http://localhost:3000/en/auth/settings?reason=twoFactorRequired",
+    ),
+    page
+      .goto(`/en/orders/board?organization=${store.slug}`)
+      .catch(() => undefined),
+  ]);
+
+  await context.close();
+  await request.dispose();
 });
