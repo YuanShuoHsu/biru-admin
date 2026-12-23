@@ -60,11 +60,15 @@
       "amountWithQuantity": "退款金額（{count} 張）",
       "confirm": "把<bold>{customer}</bold>的「{name}」沒用的付費券照售價全部退掉，不收手續費。退款後無法還原。",
       "manualAmount": "其中 {amount} 綠界退不了，要由門市自行退給客人。",
+      "manualRequired": "請由門市自行退 {amount} 給 {customer}，綠界不會退這筆款項。",
+      "pending": "{customer} 的退券還沒收到綠界的結果，請勿重複操作。系統會自動核對，每張券的結果請看「每張券的明細」。",
+      "pendingManual": "{customer} 的退券還沒收到綠界的結果，請勿重複操作。系統會自動核對，每張券的結果請看「每張券的明細」。確認退券後，款項要由門市自行退給客人。",
       "previewFailed": "無法試算退款金額（{reason}），請關閉後重試。",
       "reserved": "有 {count} 張正在訂單中使用，這次不會退。",
       "retryBlocked": "這次退券沒有成功送出。請關閉後重新打開，確認可退金額再試一次。",
       "success": "已退款 {amount} 給 {customer}",
       "title": "退券",
+      "unrefunded": "有 {amount} 這次沒有退，請看「每張券的明細」。",
       "voidedGift": "沒用的 {count} 張贈送券會跟著失效。"
     },
     "reservedQuantity": "訂單使用中",
@@ -72,6 +76,7 @@
     "tickets": {
       "empty": "還沒有發出任何券",
       "redeemedAt": "{time} 在 {organizationName} 使用，訂單",
+      "refundRejected": "綠界拒絕退這張券，系統不會自動重試（{reason}）",
       "reservedAt": "{organizationName} 的訂單使用中，訂單",
       "settleError": "綠界處理失敗，會自動重試（{reason}）",
       "status": {

@@ -60,11 +60,15 @@
       "amountWithQuantity": "Refund amount ({count, plural, one {# voucher} other {# vouchers}})",
       "confirm": "Refund all unused paid vouchers of {name} for <bold>{customer}</bold> at the price paid, with no fee. This cannot be undone.",
       "manualAmount": "ECPay cannot refund {amount} of this. The store must return it to the customer directly.",
+      "manualRequired": "Return {amount} to {customer} yourself. ECPay will not refund this amount.",
+      "pending": "ECPay has not confirmed the voucher refund for {customer} yet. Do not refund again; the system will check it automatically. See “Voucher details” for each voucher.",
+      "pendingManual": "ECPay has not confirmed the voucher refund for {customer} yet. Do not refund again; the system will check it automatically. See “Voucher details” for each voucher. Once it is confirmed, the store must return the money to the customer directly.",
       "previewFailed": "Could not calculate the refund amount ({reason}). Close and try again.",
       "reserved": "{count, plural, one {# voucher is} other {# vouchers are}} in use by an order and will not be refunded.",
       "retryBlocked": "This refund was not submitted successfully. Close this window, open it again and check the amount before you retry.",
       "success": "Refunded {amount} to {customer}",
       "title": "Refund vouchers",
+      "unrefunded": "{amount} was not refunded this time. See “Voucher details”.",
       "voidedGift": "{count, plural, one {# unused free voucher} other {# unused free vouchers}} will become invalid."
     },
     "reservedQuantity": "In use by an order",
@@ -72,6 +76,7 @@
     "tickets": {
       "empty": "No vouchers issued yet",
       "redeemedAt": "Used {time} at {organizationName}, order",
+      "refundRejected": "ECPay refused to refund this voucher; it will not be retried ({reason})",
       "reservedAt": "In use at {organizationName}, order",
       "settleError": "ECPay could not process this; it will retry ({reason})",
       "status": {

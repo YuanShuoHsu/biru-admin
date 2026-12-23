@@ -60,11 +60,15 @@
       "amountWithQuantity": "返金額（{count}枚）",
       "confirm": "<bold>{customer}</bold>様の「{name}」の未使用の有料券を、購入価格ですべて返金します。手数料はかかりません。返金すると元に戻せません。",
       "manualAmount": "このうち {amount} はECPayで返金できません。店舗からお客様へ直接返金してください。",
+      "manualRequired": "{amount} は店舗から{customer}様へ直接返金してください。ECPayからは返金されません。",
+      "pending": "{customer}様の券の返金結果がECPayからまだ届いていません。もう一度返金しないでください。システムが自動で確認します。各券の結果は「券の明細」で確認できます。",
+      "pendingManual": "{customer}様の券の返金結果がECPayからまだ届いていません。もう一度返金しないでください。システムが自動で確認します。各券の結果は「券の明細」で確認できます。確認後、代金は店舗からお客様へ直接返金してください。",
       "previewFailed": "返金額を試算できませんでした（{reason}）。閉じてからやり直してください。",
       "reserved": "{count}枚は注文で使用中のため、今回は返金されません。",
       "retryBlocked": "今回の返金は正常に送信されませんでした。閉じて開き直し、返金額を確認してから再試行してください。",
       "success": "{customer}様に {amount} を返金しました",
       "title": "券を返金",
+      "unrefunded": "{amount} は今回返金されていません。「券の明細」を確認してください。",
       "voidedGift": "未使用の特典券{count}枚は無効になります。"
     },
     "reservedQuantity": "注文で使用中",
@@ -72,6 +76,7 @@
     "tickets": {
       "empty": "発行された券はまだありません",
       "redeemedAt": "{time} {organizationName}で使用、注文",
+      "refundRejected": "ECPayがこの券の返金を拒否しました。自動では再試行しません（{reason}）",
       "reservedAt": "{organizationName}の注文で使用中、注文",
       "settleError": "ECPayの処理に失敗しました。自動で再試行します（{reason}）",
       "status": {

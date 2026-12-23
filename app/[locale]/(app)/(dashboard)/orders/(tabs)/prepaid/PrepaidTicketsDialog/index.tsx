@@ -149,11 +149,14 @@ const PrepaidTicketsDialog = ({
                 )}
               </Typography>
             )}
-            {settleError && (
+            {settleError && status !== "refunded" && (
               <Typography color="error" variant="body2">
-                {tPrepaid("purchases.tickets.settleError", {
-                  reason: settleError,
-                })}
+                {tPrepaid(
+                  redemption || ticket.isRefunding
+                    ? "purchases.tickets.settleError"
+                    : "purchases.tickets.refundRejected",
+                  { reason: settleError },
+                )}
               </Typography>
             )}
           </TicketStack>
