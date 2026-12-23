@@ -17,7 +17,10 @@ import {
 } from "@/constants/orders";
 
 import { useFormatMoney } from "@/hooks/useFormatMoney";
-import { useOrderItemChoiceNames } from "@/hooks/useOrderItemName";
+import {
+  useOrderItemChoiceNames,
+  useOrderItemName,
+} from "@/hooks/useOrderItemName";
 
 import { Button, Chip, Divider, Stack, Typography } from "@mui/material";
 import { styled } from "@mui/material/styles";
@@ -142,6 +145,7 @@ const OrderDetailDialog = ({
   const formatMoney = useFormatMoney();
 
   const getOrderItemChoiceNames = useOrderItemChoiceNames();
+  const getOrderItemName = useOrderItemName();
 
   const tCommon = useTranslations("common");
   const tOrder = useTranslations("order");
@@ -197,6 +201,10 @@ const OrderDetailDialog = ({
   const currency = order.items[0]?.priceCurrency || "";
   const discount = Number(order.discount || 0);
   const totalAmount = Number(order.total);
+
+  const orderItemNames = new Map(
+    order.items.map((item) => [item.id, getOrderItemName(item)]),
+  );
 
   return (
     <DetailStack divider={<Divider />}>
@@ -596,8 +604,8 @@ const OrderDetailDialog = ({
                   label={tOrders("detail.refunds.items")}
                   value={refund.items
                     .map(
-                      ({ menuItemName, quantity }) =>
-                        `${menuItemName} ${tCommon("multiply")} ${quantity}`,
+                      ({ menuItemName, orderItemId, quantity }) =>
+                        `${orderItemNames.get(orderItemId) ?? menuItemName} ${tCommon("multiply")} ${quantity}`,
                     )
                     .join(tCommon("delimiter"))}
                 />
