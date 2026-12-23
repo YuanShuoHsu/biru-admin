@@ -304,7 +304,7 @@ const IngredientDialog = ({
   // 只認使用者親手改過的份數。改包裝內容量會讓同一個份數換算出不同的基準單位量，
   // 拿換算結果比對會把「只改了規格」誤判成盤點
   const toStockPayload = (packages?: string) =>
-    !unitChanged && packages === initialStock
+    !unitChanged && !savedUnlimited && packages === initialStock
       ? null
       : packages && baseQuantity > 0
         ? String(toBaseQuantity(Number(packages), baseQuantity))
