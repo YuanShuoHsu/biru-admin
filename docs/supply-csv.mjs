@@ -15,6 +15,7 @@ import {
 
 const HOMEMADE = "自製";
 const NO_RECIPE = "不綁食譜";
+const UNLIMITED_STOCK = ["水", "氣泡水"];
 const PENDING_PRICES = ["待定", "待詢價"];
 const UNIT_CODES = { g: "GRM", kg: "KGM", 個: "H87" };
 
@@ -109,8 +110,15 @@ const recipeMaterialsOf = (name) => {
 
 const isSourced = (name) =>
   ingredientOf(name, name)["供應商"] === HOMEMADE &&
-  Boolean(recipeBodyOf(name)) &&
-  !recipeMaterialsOf(name).some((material) => isSourced(material.name));
+  Boolean(recipeBodyOf(name));
+
+const nested = new Set(
+  ingredients
+    .map((row) => row["食材名稱"])
+    .filter(isSourced)
+    .flatMap((name) => recipeMaterialsOf(name).map((material) => material.name))
+    .filter(isSourced),
+);
 
 const pendingIn = (name, where) => {
   const { 價格: price } = ingredientOf(name, where);
@@ -131,6 +139,8 @@ const yieldOf = (name) => {
   return { count, output: output && measureOf(output, name) };
 };
 
+const unitOf = (name) => ingredientOf(name, name)["單位成本"].split("元/")[1];
+
 const unitCodeOf = (name) => {
   if (isSourced(name)) {
     const { output } = yieldOf(name);
@@ -138,10 +148,15 @@ const unitCodeOf = (name) => {
 
     return output.unitCode;
   }
-  const { 單位成本: cost } = ingredientOf(name, name);
 
-  return lookup(UNIT_CODES, cost.split("元/")[1], `「${name}」的單位成本`);
+  return lookup(UNIT_CODES, unitOf(name), `「${name}」的單位成本`);
 };
+
+const items = Object.groupBy(menuTable("品項"), (item) =>
+  item["狀態"] === "先不匯入" ? "excluded" : "included",
+);
+
+const excludedNames = new Set(items.excluded?.map((item) => item["品項"]));
 
 const skipped = [];
 const isReady = (label, names) => {
@@ -154,6 +169,8 @@ const isReady = (label, names) => {
 const materialLines = (materials, where) =>
   materials
     .map(({ name, quantity }) => {
+      if (nested.has(name))
+        throw new Error(`${where}：「${name}」只能用在半成品的食譜`);
       const { unitCode, value } = measureOf(quantity, `${where}的${name}`);
       if (unitCode !== unitCodeOf(name))
         throw new Error(`${where}的${name}：單位與 ingredients.md 不同`);
@@ -181,7 +198,52 @@ const instructionsOf = (name) => {
   return steps.map(plainText).join("\n");
 };
 
-const recipeRow = (name, names) => {
+// biru-api 的來源食譜不能再用自製食材（sourceRecipeNested）
+const expand = (name, scale = 1) => {
+  const amounts = new Map();
+  const steps = [];
+  const add = (material, amount) =>
+    amounts.set(material, (amounts.get(material) ?? 0) + amount);
+
+  for (const { name: material, quantity } of recipeMaterialsOf(name)) {
+    const amount = measureOf(quantity, name).value * scale;
+    if (!nested.has(material)) {
+      add(material, amount);
+      continue;
+    }
+
+    const batches = amount / yieldOf(material).output.value;
+    const inner = expand(material, batches);
+    for (const [innerMaterial, innerAmount] of inner.amounts)
+      add(innerMaterial, innerAmount);
+    steps.push(
+      ...inner.steps,
+      ...instructionsOf(material)
+        .split("\n")
+        .map((step) => `${material}（${batches} 鍋）：${step}`),
+    );
+  }
+
+  return { amounts, steps };
+};
+
+const sourceRecipeRow = (name) => {
+  const { amounts, steps } = expand(name);
+
+  return {
+    ...recipeRow(
+      name,
+      ingredientNameOf(name),
+      [...amounts].map(([material, amount]) => ({
+        name: material,
+        quantity: `${amount}${unitOf(material)}`,
+      })),
+    ),
+    "recipeInstructions.zh-TW": [...steps, instructionsOf(name)].join("\n"),
+  };
+};
+
+const recipeRow = (name, names, materials = recipeMaterialsOf(name)) => {
   const { count, output } = yieldOf(name);
 
   return {
@@ -190,13 +252,14 @@ const recipeRow = (name, names) => {
     recipeYieldQuantity: output?.value ?? "",
     recipeYieldUnitCode: output?.unitCode ?? "",
     shelfLifeDays: fieldOf(recipeBodyOf(name), "保存天數") ?? "",
-    ingredients: materialLines(recipeMaterialsOf(name), name),
+    ingredients: materialLines(materials, name),
     "recipeInstructions.zh-TW": instructionsOf(name),
   };
 };
 
 const ready = ingredients
   .map((row) => row["食材名稱"])
+  .filter((name) => !nested.has(name) && !excludedNames.has(name))
   .filter((name) => isReady(`食材 ${name}`, [name]));
 const sourced = ready.filter(isSourced);
 const purchased = ready.filter((name) => !isSourced(name));
@@ -218,6 +281,7 @@ const purchasedRows = purchased.map((name) => {
     price,
     eligibleQuantity: value,
     eligibleQuantityUnitCode: unitCode,
+    unlimitedStock: String(UNLIMITED_STOCK.includes(name)),
     url: brand.url,
   };
 });
@@ -227,10 +291,6 @@ const sourcedRows = sourced.map((name) => ({
   recipe: name,
   unitCode: unitCodeOf(name),
 }));
-
-const items = Object.groupBy(menuTable("品項"), (item) =>
-  item["狀態"] === "先不匯入" ? "excluded" : "included",
-);
 
 const itemRows = items.included
   .map((item) => item["品項"])
@@ -293,24 +353,11 @@ const optionRows = menuTable("選項").flatMap((option) => {
 writeCsvs("docs:supply-csv", [
   ["1-供應商", supplierRows],
   ["2-採購食材", purchasedRows],
-  [
-    "3-半成品食譜",
-    sourced.map((name) => recipeRow(name, ingredientNameOf(name))),
-  ],
+  ["3-半成品食譜", sourced.map(sourceRecipeRow)],
   ["4-自製食材", sourcedRows],
-  [
-    "5-食譜",
-    [
-      ...purchased
-        .filter((name) => ingredientOf(name, name)["供應商"] === HOMEMADE)
-        .map((name) => recipeRow(name, ingredientNameOf(name))),
-      ...itemRows,
-    ],
-  ],
+  ["5-食譜", itemRows],
   ["6-選項食譜", optionRows],
 ]);
 console.log(`\n不綁食譜的選項：${unbound.join("、")}`);
 console.log(`\n價格待補，先不匯入：\n${skipped.join("\n")}`);
-console.log(
-  `\nmenu.md 標為先不匯入：${(items.excluded ?? []).map((item) => item["品項"]).join("、")}`,
-);
+console.log(`\nmenu.md 標為先不匯入：${[...excludedNames].join("、")}`);
