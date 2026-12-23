@@ -19506,6 +19506,51 @@ export interface components {
       /** @description 退款的發票處理錯誤；notIssued 為 null */
       error: string | null;
     };
+    /**
+     * @description missingInEcpay：Biru 已開立，綠界清單沒有；missingInBiru：綠界有且未註銷，Biru 沒有這個號碼；amountMismatch：金額不同；statusMismatch：只有一邊作廢或註銷。同一張發票可能同時有後兩種
+     * @enum {string}
+     */
+    InvoiceReconciliationDifferenceKind:
+      | "missingInEcpay"
+      | "missingInBiru"
+      | "amountMismatch"
+      | "statusMismatch";
+    InvoiceReconciliationDifferenceDto: {
+      /** @description missingInEcpay：Biru 已開立，綠界清單沒有；missingInBiru：綠界有且未註銷，Biru 沒有這個號碼；amountMismatch：金額不同；statusMismatch：只有一邊作廢或註銷。同一張發票可能同時有後兩種 */
+      kind: components["schemas"]["InvoiceReconciliationDifferenceKind"];
+      invoiceNumber: string;
+      /** @description 對應的訂單；missingInBiru 對不到訂單時為 null，因為發票特店由各門市共用，這筆會列在每間門市 */
+      orderId: string | null;
+      /** @description 訂單編號 */
+      confirmationNumber: string | null;
+      /** @description 含稅金額；Biru 沒有這張發票時為 null */
+      biruAmount: number | null;
+      /** @description 含稅金額；綠界沒有這張發票時為 null */
+      ecpayAmount: number | null;
+      /** @description 是否已作廢；Biru 沒有這張發票時為 null */
+      biruVoided: boolean | null;
+      /** @description 是否已作廢或註銷；綠界沒有這張發票時為 null */
+      ecpayVoided: boolean | null;
+    };
+    InvoiceReconciliationDto: {
+      /**
+       * Format: date
+       * @description 核對到哪一天（含，台灣時間）
+       */
+      checkedThrough: string;
+      /** Format: date-time */
+      checkedAt: string;
+      /** @description Biru 在核對範圍內開立且未作廢的張數，不扣折讓 */
+      biruCount: number;
+      /** @description 同 biruCount 的含稅金額 */
+      biruAmount: number;
+      /** @description 綠界在核對範圍內開立且未作廢、對得到本門市訂單的張數，不扣折讓 */
+      ecpayCount: number;
+      /** @description 同 ecpayCount 的含稅金額 */
+      ecpayAmount: number;
+      /** @description 依發票號碼排序 */
+      differences: components["schemas"]["InvoiceReconciliationDifferenceDto"][];
+    };
     InvoicePeriodReportResponseDto: {
       /** @example 2026-11 */
       period: string;
@@ -19529,6 +19574,8 @@ export interface components {
       net: components["schemas"]["InvoicePeriodAmountDto"];
       /** @description 依計入營收的時間排序 */
       anomalies: components["schemas"]["InvoiceAnomalyDto"][];
+      /** @description 和綠界發票清單的核對結果，每天清晨更新本期與前一期；還沒成功核對過為 null。只核對發票，不核對折讓：綠界沒有可依日期列出折讓的 API */
+      reconciliation: components["schemas"]["InvoiceReconciliationDto"] | null;
     };
     /** @enum {string} */
     MenuEngineeringFilterField:
@@ -41524,6 +41571,9 @@ export const costRateSourceValues: ReadonlyArray<
 export const invoiceAnomalyKindValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["InvoiceAnomalyKind"]
 > = ["notIssued", "refundInvoiceFailed"];
+export const invoiceReconciliationDifferenceKindValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["InvoiceReconciliationDifferenceKind"]
+> = ["missingInEcpay", "missingInBiru", "amountMismatch", "statusMismatch"];
 export const menuEngineeringFilterFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["MenuEngineeringFilterField"]
 > = [

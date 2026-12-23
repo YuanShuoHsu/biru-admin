@@ -123,6 +123,27 @@
     },
     "note": "淨額為開立減去作廢與折讓。開給非營業人的發票以整期合計拆稅，所以淨額的稅額可能與三者稅額相減差 1 元。CSV 列出期內開立的每張發票（含已作廢）與每張折讓。",
     "period": "發票期別",
+    "reconciliation": {
+      "biru": "Biru",
+      "biruAmount": "Biru 金額",
+      "biruStatus": "Biru 狀態",
+      "checkedThrough": "核對到 {date}",
+      "differences": "{count, plural, =0 {和綠界相符} other {# 筆差異}}",
+      "ecpay": "綠界",
+      "ecpayAmount": "綠界金額",
+      "ecpayStatus": "綠界狀態",
+      "kind": {
+        "amountMismatch": "金額不同",
+        "missingInBiru": "綠界有，Biru 沒有",
+        "missingInEcpay": "Biru 有，綠界沒有",
+        "statusMismatch": "作廢狀態不同"
+      },
+      "never": "尚未和綠界核對過",
+      "noOrder": "找不到對應的訂單",
+      "note": "每天清晨核對本期與前一期，只核對發票，不核對折讓。張數與金額不含已作廢的發票。",
+      "title": "和綠界核對",
+      "unmatched": "綠界有這張發票，但找不到對應的訂單：共 {count} 筆，不計入上方綠界的張數與金額。發票特店由各門市共用，所以每間門市都會列出。"
+    },
     "summary": {
       "allowances": "折讓",
       "issued": "開立",

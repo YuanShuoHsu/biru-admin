@@ -123,6 +123,27 @@
     },
     "note": "순액은 발행에서 취소와 에누리를 뺀 금액입니다. 비사업자에게 발행한 영수증의 세액은 기간 합계에서 산출하므로 순액의 세액이 세 세액을 뺀 값과 1원 차이 날 수 있습니다. CSV에는 기간 내 발행한 모든 영수증(취소 포함)과 에누리가 포함됩니다.",
     "period": "영수증 기간",
+    "reconciliation": {
+      "biru": "Biru",
+      "biruAmount": "Biru 금액",
+      "biruStatus": "Biru 상태",
+      "checkedThrough": "{date}까지 대조함",
+      "differences": "{count, plural, =0 {ECPay와 일치합니다} other {차이 #건}}",
+      "ecpay": "ECPay",
+      "ecpayAmount": "ECPay 금액",
+      "ecpayStatus": "ECPay 상태",
+      "kind": {
+        "amountMismatch": "금액이 다름",
+        "missingInBiru": "ECPay에 있고 Biru에 없음",
+        "missingInEcpay": "Biru에 있고 ECPay에 없음",
+        "statusMismatch": "취소 상태가 다름"
+      },
+      "never": "아직 ECPay와 대조하지 않았습니다",
+      "noOrder": "해당 주문 없음",
+      "note": "매일 이른 아침에 이번 기와 지난 기를 대조합니다. 영수증만 대조하며 에누리는 대조하지 않습니다. 건수와 금액에는 취소된 영수증이 포함되지 않습니다.",
+      "title": "ECPay와 대조",
+      "unmatched": "ECPay에 영수증이 있지만 해당 주문을 찾을 수 없는 건이 {count}건 있습니다. 위의 ECPay 건수와 금액에는 포함되지 않습니다. 영수증 상점 계정을 모든 매장이 함께 사용하므로 모든 매장에 표시됩니다."
+    },
     "summary": {
       "allowances": "에누리",
       "issued": "발행",

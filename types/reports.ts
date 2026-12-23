@@ -17,6 +17,10 @@ export type BreakEvenItemRow = components["schemas"]["BreakEvenItemRowDto"];
 export type InvoicePeriodReportResponse =
   components["schemas"]["InvoicePeriodReportResponseDto"];
 export type InvoiceAnomaly = components["schemas"]["InvoiceAnomalyDto"];
+export type InvoiceReconciliation =
+  components["schemas"]["InvoiceReconciliationDto"];
+export type InvoiceReconciliationDifference =
+  components["schemas"]["InvoiceReconciliationDifferenceDto"];
 export type CustomerReportScope = components["schemas"]["LeaderboardScope"];
 export type CustomerReportResponse =
   components["schemas"]["CustomerReportResponseDto"];

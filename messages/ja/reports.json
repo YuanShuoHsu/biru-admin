@@ -123,6 +123,27 @@
     },
     "note": "純額は発行から無効と返品値引を差し引いたものです。非事業者向けインボイスの税額は期間合計から算出するため、純額の税額は 3 つの税額の差と 1 円ずれることがあります。CSV には期間内に発行したすべてのインボイス（無効を含む）と返品値引伝票が含まれます。",
     "period": "インボイス期間",
+    "reconciliation": {
+      "biru": "Biru",
+      "biruAmount": "Biru の金額",
+      "biruStatus": "Biru の状態",
+      "checkedThrough": "{date} まで照合済み",
+      "differences": "{count, plural, =0 {ECPay と一致しています} other {差異 # 件}}",
+      "ecpay": "ECPay",
+      "ecpayAmount": "ECPay の金額",
+      "ecpayStatus": "ECPay の状態",
+      "kind": {
+        "amountMismatch": "金額が異なる",
+        "missingInBiru": "ECPay にあり Biru にない",
+        "missingInEcpay": "Biru にあり ECPay にない",
+        "statusMismatch": "無効の状態が異なる"
+      },
+      "never": "ECPay とまだ照合していません",
+      "noOrder": "該当する注文なし",
+      "note": "毎日早朝に今期と前期を照合します。照合するのはインボイスのみで、返品値引は対象外です。件数と金額に無効のインボイスは含みません。",
+      "title": "ECPay との照合",
+      "unmatched": "ECPay にインボイスがあるものの、該当する注文が見つからないものが {count} 件あります。上の ECPay の件数と金額には含みません。インボイスの加盟店アカウントは全店舗共通のため、すべての店舗に表示されます。"
+    },
     "summary": {
       "allowances": "返品値引",
       "issued": "発行",

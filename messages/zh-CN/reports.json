@@ -123,6 +123,27 @@
     },
     "note": "净额为开立减去作废与折让。开给非营业人的发票以整期合计拆税，所以净额的税额可能与三者税额相减差 1 元。CSV 列出期内开立的每张发票（含已作废）与每张折让。",
     "period": "发票期别",
+    "reconciliation": {
+      "biru": "Biru",
+      "biruAmount": "Biru 金额",
+      "biruStatus": "Biru 状态",
+      "checkedThrough": "核对到 {date}",
+      "differences": "{count, plural, =0 {和绿界相符} other {# 笔差异}}",
+      "ecpay": "绿界",
+      "ecpayAmount": "绿界金额",
+      "ecpayStatus": "绿界状态",
+      "kind": {
+        "amountMismatch": "金额不同",
+        "missingInBiru": "绿界有，Biru 没有",
+        "missingInEcpay": "Biru 有，绿界没有",
+        "statusMismatch": "作废状态不同"
+      },
+      "never": "尚未和绿界核对过",
+      "noOrder": "找不到对应的订单",
+      "note": "每天清晨核对本期与前一期，只核对发票，不核对折让。张数与金额不含已作废的发票。",
+      "title": "和绿界核对",
+      "unmatched": "绿界有这张发票，但找不到对应的订单：共 {count} 笔，不计入上方绿界的张数与金额。发票特店由各门市共用，所以每间门市都会列出。"
+    },
     "summary": {
       "allowances": "折让",
       "issued": "开立",
