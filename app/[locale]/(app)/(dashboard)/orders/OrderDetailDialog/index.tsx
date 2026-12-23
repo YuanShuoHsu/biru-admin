@@ -15,6 +15,7 @@ import {
   REFUND_STATUS_COLORS,
   STATUS_COLORS,
 } from "@/constants/orders";
+import { DEFAULT_PAGINATION_QUERY } from "@/constants/pagination";
 
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 import {
@@ -22,7 +23,7 @@ import {
   useOrderItemName,
 } from "@/hooks/useOrderItemName";
 
-import { Button, Chip, Divider, Stack, Typography } from "@mui/material";
+import { Button, Chip, Divider, Link, Stack, Typography } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
 import type {
@@ -35,6 +36,7 @@ import type {
 
 import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
+import { getHref } from "@/utils/href";
 
 const InfoRowStack = styled(Stack)(({ theme }) => ({
   justifyContent: "space-between",
@@ -243,12 +245,27 @@ const OrderDetailDialog = ({
         <InfoRow
           label={tOrders("mode")}
           value={
-            <Chip
-              color={MODE_COLORS[order.mode]}
-              label={tOrder(`mode.${order.mode}.label`)}
-              size="small"
-              variant="outlined"
-            />
+            order.prepaidPlanId ? (
+              <Link
+                href={getHref("/orders/prepaid", {
+                  ...DEFAULT_PAGINATION_QUERY,
+                  filterField: "confirmationNumber",
+                  filterOperator: "equals",
+                  filterValue: order.confirmationNumber,
+                  organization: organizationSlug,
+                })}
+                underline="hover"
+              >
+                {tOrders("detail.prepaidPurchase")}
+              </Link>
+            ) : (
+              <Chip
+                color={MODE_COLORS[order.mode]}
+                label={tOrder(`mode.${order.mode}.label`)}
+                size="small"
+                variant="outlined"
+              />
+            )
           }
         />
         {!!order.tableNumber && (
@@ -310,6 +327,13 @@ const OrderDetailDialog = ({
                 {choiceNames && (
                   <Typography color="textSecondary" variant="caption">
                     {choiceNames}
+                  </Typography>
+                )}
+                {item.prepaidUnitPrice && (
+                  <Typography color="textSecondary" variant="caption">
+                    {tOrders("detail.items.prepaidUsed", {
+                      count: item.orderQuantity,
+                    })}
                   </Typography>
                 )}
                 {item.participantNickname && (

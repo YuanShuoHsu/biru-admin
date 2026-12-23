@@ -197,6 +197,7 @@
     },
     "items": {
       "participant": "주문자: {nickname}",
+      "prepaidUsed": "선불권 {count}장 사용",
       "title": "주문 내역"
     },
     "notifications": {
@@ -217,6 +218,7 @@
       "title": "결제 알림 기록",
       "unhandled": "주문 미반영"
     },
+    "prepaidPurchase": "선불권 구매(확인 또는 환불)",
     "refunds": {
       "allowanceNo": "에누리 전표 번호",
       "channel": {

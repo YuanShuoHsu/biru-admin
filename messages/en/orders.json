@@ -197,6 +197,7 @@
     },
     "items": {
       "participant": "Ordered by: {nickname}",
+      "prepaidUsed": "{count, plural, one {# prepaid voucher used} other {# prepaid vouchers used}}",
       "title": "Order summary"
     },
     "notifications": {
@@ -217,6 +218,7 @@
       "title": "Payment notifications",
       "unhandled": "Order not updated"
     },
+    "prepaidPurchase": "Prepaid voucher purchase (view or refund)",
     "refunds": {
       "allowanceNo": "Credit note number",
       "channel": {
