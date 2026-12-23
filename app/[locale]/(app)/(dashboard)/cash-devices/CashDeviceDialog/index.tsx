@@ -44,7 +44,7 @@ const CashDeviceDialog = ({
   const cashDeviceFormSchema = useCashDeviceFormSchema();
   const {
     control,
-    formState: { errors },
+    formState: { dirtyFields, errors },
     handleSubmit,
     register,
     setValue,
@@ -66,17 +66,30 @@ const CashDeviceDialog = ({
     try {
       setDialog({ confirmLoading: true });
 
+      const body = {
+        model: values.model || null,
+        name: values.name,
+        status: values.status,
+        vendor: values.vendor || null,
+      } satisfies CreateCashDeviceDto;
+      const changes: UpdateCashDeviceDto = Object.fromEntries(
+        Object.entries(body).filter(
+          ([field]) => dirtyFields[field as keyof CashDeviceForm],
+        ),
+      );
+
+      if (cashDevice && !Object.keys(changes).length) {
+        closeDialog();
+
+        return;
+      }
+
       await fetcher<CashDevice>(
         `/api/organizations/${organizationSlug}/cash-devices${cashDevice ? `/${cashDevice.id}` : ""}`,
         {
           method: cashDevice ? "PATCH" : "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            model: values.model || null,
-            name: values.name,
-            status: values.status,
-            vendor: values.vendor || null,
-          } satisfies CreateCashDeviceDto & UpdateCashDeviceDto),
+          body: JSON.stringify(cashDevice ? changes : body),
         },
       );
 
@@ -128,7 +141,9 @@ const CashDeviceDialog = ({
         fullWidth
         label={tCashDevices("status.label")}
         onChange={(event) =>
-          setValue("status", event.target.value as CashDeviceForm["status"])
+          setValue("status", event.target.value as CashDeviceForm["status"], {
+            shouldDirty: true,
+          })
         }
         select
         value={status}
