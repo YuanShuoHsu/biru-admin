@@ -10412,6 +10412,8 @@ export interface components {
       claimed: boolean;
       /** @description 這個列表端點對應的發放端點目前會接受（啟用、未過期、未發完） */
       grantable: boolean;
+      /** @description 已在會員錢包、未使用且未過券自己到期日的張數；和 usedCount 一起計入 totalLimit */
+      reservedCount: number;
     };
     CouponListResponseDto: {
       data: components["schemas"]["CouponListItemDto"][];
@@ -10495,6 +10497,15 @@ export interface components {
       userEmail: string;
       /** Format: date-time */
       usedAt?: string | null;
+      /**
+       * Format: date-time
+       * @description 實際到期時間：券自己的到期日與優惠券使用期限取較早者；都沒有時為 null
+       */
+      expiresAt: string | null;
+      /** @description 使用這張券的訂單的訂單編號；未使用或訂單已刪除時為 null */
+      confirmationNumber: string | null;
+      /** @description 使用這張券的訂單所屬門市；未使用或訂單已刪除時為 null */
+      organizationSlug: string | null;
       /** Format: date-time */
       createdAt: string;
     };

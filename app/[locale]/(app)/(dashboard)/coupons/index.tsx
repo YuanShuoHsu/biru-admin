@@ -634,6 +634,13 @@ const Coupons = ({
         valueFormatter: (value: number) => format.number(value),
       },
       {
+        field: "reservedCount",
+        filterable: false,
+        headerName: tCoupons("reservedCount"),
+        sortable: false,
+        valueFormatter: (value: number) => format.number(value),
+      },
+      {
         field: "totalLimit",
         filterOperators: numberFilterOperators,
         headerName: `${tCoupons("totalLimit.label")} ${tCommon("optional")}`,

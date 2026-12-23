@@ -132,21 +132,25 @@
   },
   "recipients": {
     "expired": "期限切れ",
+    "expiresAt": "有効期限",
     "grantedBy": "配布者",
     "label": "保有履歴",
+    "order": "利用した注文",
     "receivedAt": "取得日時",
     "recipient": "保有会員",
     "source": "取得方法",
     "status": "状態",
     "unknownGranter": "アカウント削除済み",
     "unused": "未使用",
-    "used": "使用済み"
+    "used": "使用済み",
+    "usedAt": "利用日時"
   },
   "requiredMenuSectionIds": {
     "hint": "割引対象外の商品のうち、少なくとも1点がこれらのカテゴリ（サブカテゴリを含む）に属している必要があります",
     "label": "同時注文が必要なカテゴリ",
     "placeholder": "同時注文が必要なカテゴリを選択してください"
   },
+  "reservedCount": "発行済み・未使用",
   "scope": {
     "item": "指定商品",
     "itemHint": "適用カテゴリまたは適用商品を少なくとも1つ選択してください",
