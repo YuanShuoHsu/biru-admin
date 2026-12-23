@@ -6517,6 +6517,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/orders/{orderId}/prepaid-refunds/preview": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 試算這筆預購券購買還能退多少，不會真的退券 */
+    get: operations["OrganizationPrepaidRefundsController_preview"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/orders/{orderId}/prepaid-refunds": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 退掉這筆購買還沒用的預購券：付費的券依售價全退，沒用的贈送券失效。款項已撥給店家的部分另列一筆 manual，由店家自行退給客人 */
+    post: operations["OrganizationPrepaidRefundsController_refund"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/push/subscriptions": {
     parameters: {
       query?: never;
@@ -17668,7 +17702,9 @@ export interface components {
     PrepaidTicketStatus: "unused" | "redeemed" | "refunded" | "invalid";
     PrepaidTicketResponseDto: {
       id: string;
-      /** @description 已被一張還沒取餐的訂單保留；status 為 unused 且沒有被保留的才能再用 */
+      /** @description 正在退券，已經不能再用 */
+      isRefunding: boolean;
+      /** @description 已被一張還沒取餐的訂單保留；status 為 unused、沒有被保留也不在退券的才能再用 */
       isReserved: boolean;
       type: components["schemas"]["PrepaidTicketType"];
       status: components["schemas"]["PrepaidTicketStatus"];
@@ -17694,6 +17730,24 @@ export interface components {
       /** @description 電子郵件與電話至少要有一項，綠界的付款欄位需要 */
       customer: components["schemas"]["CreateOrderCustomerDto"];
       invoice: components["schemas"]["CreateOrderInvoiceDto"];
+    };
+    PrepaidRefundPreviewDto: {
+      /** @description 會退給客人的總金額，不收手續費 */
+      amount: number;
+      /** @description 其中要由店家自行退給客人的金額：價金保管期已過，或是隔天取消訂單補發的券，款項已經撥給店家 */
+      manualAmount: number;
+      /** @description 會退掉的券數；綠界發行不出券、改為退刷整筆款項時為 0，只看 amount */
+      quantity: number;
+      /** @description 被還沒取餐的訂單保留、這次退不掉的券數 */
+      reservedQuantity: number;
+      /** @description 會跟著失效的贈送券數 */
+      voidedGiftQuantity: number;
+    };
+    CreatePrepaidRefundDto: {
+      /** @description 退款原因分類，用於統計出錯比例 */
+      reasonCode: components["schemas"]["StaffRefundReasonCode"];
+      /** @description 退款說明，會作為發票作廢／折讓原因送至綠界；原因分類為 other 時必填 */
+      reason?: string;
     };
     /** @enum {string} */
     PushSubscriptionApp: "storefront" | "admin";
@@ -35324,6 +35378,68 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["QuantCredentialDto"][];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  OrganizationPrepaidRefundsController_preview: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+        orderId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PrepaidRefundPreviewDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  OrganizationPrepaidRefundsController_refund: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+        orderId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreatePrepaidRefundDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OrderRefundDto"][];
         };
       };
       /** @description Internal server error */
