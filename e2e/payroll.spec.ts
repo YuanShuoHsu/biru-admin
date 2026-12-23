@@ -227,7 +227,9 @@ test("pays last month: pay settings, blocked draft, review, publish and payslip"
       page,
       "Employer NHI supplementary premium",
     );
-    await expect(supplement.getByText("Premium due")).toBeVisible();
+    await expect(
+      supplement.getByRole("textbox", { name: "Premium due" }),
+    ).toBeVisible();
 
     const { paidOn } = (await statements())[0];
     await page.goto(
