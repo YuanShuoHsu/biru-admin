@@ -26,7 +26,8 @@
     "outOfRange": "超出范围",
     "progress": "已填 {filled}/{total}",
     "range": "合格范围 {bounds, select, min {{min} {unit} 以上} max {{max} {unit} 以下} other {{min}～{max} {unit}}}",
-    "unchecked": "取消勾选"
+    "unchecked": "取消勾选",
+    "unfilled": "未填"
   },
   "templates": {
     "actions": {

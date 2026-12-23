@@ -26,7 +26,8 @@
     "outOfRange": "Out of range",
     "progress": "{filled}/{total} filled",
     "range": "Acceptable range {bounds, select, min {at least {min} {unit}} max {at most {max} {unit}} other {{min}–{max} {unit}}}",
-    "unchecked": "Check removed"
+    "unchecked": "Check removed",
+    "unfilled": "Not filled in"
   },
   "templates": {
     "actions": {

@@ -26,7 +26,8 @@
     "outOfRange": "범위 이탈",
     "progress": "{filled}/{total} 입력됨",
     "range": "허용 범위 {bounds, select, min {{min} {unit} 이상} max {{max} {unit} 이하} other {{min}~{max} {unit}}}",
-    "unchecked": "체크 해제"
+    "unchecked": "체크 해제",
+    "unfilled": "미작성"
   },
   "templates": {
     "actions": {
