@@ -44,7 +44,7 @@ const decodeEntities = (html: string) =>
 
 // biru-api 設 MAIL_PREVIEW=true 時不寄信，把每封信寫成暫存資料夾裡的 HTML
 // https://github.com/forwardemail/preview-email
-const readMail = async (email: string, pattern: RegExp) => {
+export const readMail = async (email: string, pattern: RegExp) => {
   let found = "";
   await expect(async () => {
     const names = await readdir(tmpdir());

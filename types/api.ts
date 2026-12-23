@@ -16910,9 +16910,11 @@ export interface components {
       ownCupDiscount: string;
       /** @description 這張單折不掉、餐點可取時改發 5 元優惠券的自備杯杯數；不考慮優惠券 */
       ownCupCouponQuantity: number;
+      /** @description 員工在自己門市有排班當天的 85 折金額；使用優惠碼時不折。不是員工、當天沒有排班或沒有折到時為 null */
+      staffDiscount: string | null;
       /** @description 可計價品項的 amount 合計，四捨五入到整數；不含優惠券與點數折抵 */
       subtotal: string;
-      /** @description 不用優惠券與點數時的應付金額：subtotal 扣掉 ownCupDiscount */
+      /** @description 不用優惠券與點數時的應付金額：subtotal 扣掉 ownCupDiscount 與 staffDiscount */
       total: string;
     };
     SharedCartItemResponseDto: {
