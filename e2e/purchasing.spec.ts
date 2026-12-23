@@ -44,12 +44,11 @@ test("orders from a supplier and receives it in two deliveries", async ({
   await confirmDialog(page, "New purchase order");
   await expect(page.getByText("Draft purchase order created")).toBeVisible();
 
-  const row = page.getByRole("row").filter({ hasText: "Dairy" });
-  await expect(row).toContainText("Draft");
-  await row.getByLabel("View details").click();
+  // 建立後直接開啟這張採購單
   await page.waitForURL(/\/purchase-orders\/[^?]+/);
   const statusIs = (status: string) =>
     expect(page.getByText(status, { exact: true }).first()).toBeVisible();
+  await statusIs("Draft");
 
   await openDialog(page, "Send purchase order");
   await confirmDialog(page, "Send purchase order");

@@ -214,11 +214,9 @@ test("marks the allergens and labels as checked", async ({
     rowWith(page, "Flour"),
     "Edit ingredient",
   );
-  await dialog.getByRole("combobox", { name: "Allergens" }).click();
-  await page
-    .getByRole("option", { name: "Cereals containing gluten (incl. oats)" })
-    .click();
-  await page.keyboard.press("Escape");
+  await dialog
+    .getByRole("checkbox", { name: "Cereals containing gluten (incl. oats)" })
+    .check();
   await dialog.getByRole("checkbox", { name: "Labels checked" }).check();
   await confirmDialog(page, "Edit ingredient");
 
@@ -254,12 +252,8 @@ test("deletes ingredients except the ones a recipe still uses", async ({
   await page.getByRole("button", { name: "Batch Delete Ingredients" }).click();
   for (const name of ["First", "Second"])
     await rowWith(page, name).getByRole("checkbox").check();
-  await openDialog(
-    page,
-    "Delete Selected Ingredients (2)",
-    "Batch Delete Ingredients",
-  );
-  await confirmDialog(page, "Batch Delete Ingredients");
+  await openDialog(page, "Delete Selected Ingredients (2)");
+  await confirmDialog(page, "Delete Selected Ingredients (2)");
   await expect(page.getByText("Deleted 2 ingredients")).toBeVisible();
   await expect(page.getByRole("row").nth(1)).toContainText("Used");
   await expect(page.getByRole("row")).toHaveCount(2);
