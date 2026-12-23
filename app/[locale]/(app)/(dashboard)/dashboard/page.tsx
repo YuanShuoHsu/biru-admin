@@ -185,6 +185,7 @@ const OrdersContent = async ({
 };
 
 interface MenusContentProps {
+  linkPeriod: DashboardLinkPeriod;
   orderMenu: Promise<FetchResult<OrderMenu | null>>;
   orderStats: Promise<FetchResult<OrderStatsResponse | null>>;
   range: DashboardRange;
@@ -192,6 +193,7 @@ interface MenusContentProps {
 }
 
 const MenusContent = async ({
+  linkPeriod,
   orderMenu: orderMenuPromise,
   orderStats: orderStatsPromise,
   range,
@@ -243,6 +245,7 @@ const MenusContent = async ({
 
   return (
     <Menus
+      linkPeriod={linkPeriod}
       orderStats={orderStatsResult.data}
       range={range}
       slowItems={slowItems}
@@ -530,6 +533,7 @@ const DashboardContent = async ({
       </Suspense>
       <Suspense fallback={<Menus loading range={range} />}>
         <MenusContent
+          linkPeriod={linkPeriod}
           orderMenu={orderMenu}
           orderStats={orderStats}
           range={range}
