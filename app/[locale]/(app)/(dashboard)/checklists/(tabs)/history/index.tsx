@@ -12,6 +12,7 @@ import ChecklistRunStatusChip, {
 import {
   type ChecklistRunBooleanFilter,
   type ChecklistRunFilters,
+  getChecklistRunsExportUrl,
   getChecklistRunsUrl,
 } from "./definitions";
 
@@ -23,6 +24,7 @@ import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
 import { getPageSizeOptions } from "@/constants/pagination";
 import { STORE_TIMEZONE } from "@/constants/timezone";
 
+import { useCsvDownload } from "@/hooks/useCsvDownload";
 import { useDataGridQueryState } from "@/hooks/useDataGridQueryState";
 import { useUpdateQuery } from "@/hooks/useUpdateQuery";
 
@@ -88,6 +90,8 @@ const ChecklistHistory = ({
 
   const { handlePaginationModelChange, paginationModel, setPaginationModel } =
     useDataGridQueryState({ page, pageSize });
+
+  const { download, downloading } = useCsvDownload();
 
   const { setDialog } = useDialogStore((state) => state);
 
@@ -307,6 +311,12 @@ const ChecklistHistory = ({
           toolbar: {
             disableQuickFilter: true,
             exportDateField: "businessDate",
+            exportingCsv: downloading,
+            onExportCsv: (fileName) =>
+              download(
+                getChecklistRunsExportUrl(organizationSlug, filters),
+                fileName,
+              ),
           },
         }}
       />
