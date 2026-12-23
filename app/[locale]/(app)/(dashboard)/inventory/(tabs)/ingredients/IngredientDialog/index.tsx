@@ -163,7 +163,7 @@ const IngredientDialog = ({
   );
   const {
     control,
-    formState: { errors, isSubmitted },
+    formState: { dirtyFields, errors, isSubmitted },
     handleSubmit,
     register,
     setValue,
@@ -304,7 +304,7 @@ const IngredientDialog = ({
   // 只認使用者親手改過的份數。改包裝內容量會讓同一個份數換算出不同的基準單位量，
   // 拿換算結果比對會把「只改了規格」誤判成盤點
   const toStockPayload = (packages?: string) =>
-    !unitChanged && packages === initialStock
+    !unitChanged && !savedUnlimited && packages === initialStock
       ? null
       : packages && baseQuantity > 0
         ? String(toBaseQuantity(Number(packages), baseQuantity))
@@ -327,7 +327,9 @@ const IngredientDialog = ({
   // 新增時開帳量為 0 不會產生帳本，異動備註沒有可掛的交易，填了會被丟掉
   const stockChanged = ingredient
     ? stockPayload != null &&
-      Number(stockPayload) !== Number(ingredient.inventoryLevel)
+      (savedUnlimited ||
+        unitChanged ||
+        Number(stockPayload) !== Number(ingredient.inventoryLevel))
     : Number(stockPayload) > 0;
 
   const action = ingredient
@@ -341,7 +343,9 @@ const IngredientDialog = ({
 
     const recounting = changing || (savedUnlimited && !unlimitedStock);
     setValue("inventoryLevel", recounting ? "" : initialStock);
-    setValue("lowStockThreshold", changing ? "" : initialLowStockThreshold);
+    setValue("lowStockThreshold", changing ? "" : initialLowStockThreshold, {
+      shouldDirty: true,
+    });
   };
 
   const onSubmitHandler = async (values: IngredientFormOutput) => {
@@ -420,9 +424,71 @@ const IngredientDialog = ({
     };
 
     const baseUnit = BASE_UNIT_CODES[values.unitCode];
+    const imageChanged = imageSrc !== (ingredient?.imageUrl || null);
+
+    const changes = {
+      ...(dirtyFields.name && { name: body.name }),
+      ...(dirtyFields.brand && { brand: body.brand }),
+      ...(dirtyFields.allergens && { allergens: body.allergens }),
+      ...((dirtyFields.beefOrigins || dirtyFields.porkOrigins) && {
+        animalOrigins: body.animalOrigins,
+      }),
+      ...(dirtyFields.containsEgg && { containsEgg: body.containsEgg }),
+      ...(dirtyFields.containsFivePungent && {
+        containsFivePungent: body.containsFivePungent,
+      }),
+      ...(dirtyFields.containsMeat && { containsMeat: body.containsMeat }),
+      ...(dirtyFields.containsMilk && { containsMilk: body.containsMilk }),
+      ...(dirtyFields.geneticallyModified && {
+        geneticallyModified: body.geneticallyModified,
+      }),
+      ...(dirtyFields.labelsConfirmed && {
+        labelsConfirmed: body.labelsConfirmed,
+      }),
+      ...((dirtyFields.recipeId ||
+        dirtyFields.eligibleQuantity ||
+        dirtyFields.unitCode) && {
+        eligibleQuantity: body.eligibleQuantity,
+        eligibleQuantityUnitCode: body.eligibleQuantityUnitCode,
+      }),
+      ...(dirtyFields.openedShelfLifeDays && {
+        openedShelfLifeDays: body.openedShelfLifeDays,
+      }),
+      ...(dirtyFields.price && { price: body.price }),
+      ...(dirtyFields.shelfLifeDays && { shelfLifeDays: body.shelfLifeDays }),
+      ...(dirtyFields.supplierId && { supplierId: body.supplierId }),
+      ...(dirtyFields.recipeId && { recipeId: body.recipeId }),
+      ...((dirtyFields.lowStockThreshold || unitChanged) && {
+        lowStockThreshold: body.lowStockThreshold,
+      }),
+      ...(stockPayload != null && { inventoryLevel: stockPayload }),
+      // 數量以開啟時的單位換算，要帶單位，別人換過單位時 API 才會拒絕；
+      // 既有的毫升食材沒改單位時不送，API 不再接受 MLT
+      ...((dirtyFields.recipeId ||
+        dirtyFields.eligibleQuantity ||
+        dirtyFields.unitCode ||
+        dirtyFields.lowStockThreshold ||
+        stockPayload != null) &&
+        baseUnit !== "MLT" && { unitCode: baseUnit }),
+      ...(dirtyFields.inventoryLevelUnitText && {
+        inventoryLevelUnitText: body.inventoryLevelUnitText,
+      }),
+      ...(dirtyFields.note && { note: body.note }),
+      ...(stockChanged && { transactionNote: body.transactionNote }),
+      ...(dirtyFields.unlimitedStock && {
+        unlimitedStock: body.unlimitedStock,
+      }),
+      ...(dirtyFields.url && { url: body.url }),
+    };
+
+    if (ingredient && !imageChanged && !Object.keys(changes).length) {
+      closeDialog();
+
+      return;
+    }
 
     await submit(async () => {
-      if (imageSrc !== (ingredient?.imageUrl || null)) {
+      if (imageChanged) {
         body.image =
           imageSrc &&
           (await uploadImage(
@@ -434,11 +500,10 @@ const IngredientDialog = ({
       return ingredient
         ? apiClient.PATCH("/api/ingredients/{ingredientId}", {
             params: { path: { ingredientId: ingredient.id } },
-            // 既有的毫升食材沒改單位時不送，API 不再接受 MLT
             body: {
-              ...body,
-              ...(baseUnit !== "MLT" && { unitCode: baseUnit }),
-            },
+              ...changes,
+              ...(imageChanged && { image: body.image }),
+            } as typeof body,
           })
         : apiClient.POST("/api/organizations/{organizationSlug}/ingredients", {
             params: { path: { organizationSlug } },
@@ -495,7 +560,11 @@ const IngredientDialog = ({
             helperText: errors.name?.[lang]?.message,
             label: tInventory("ingredients.name.label"),
             onChange: (event) =>
-              setValue("name", { ...name, [lang]: event.target.value }),
+              setValue(
+                "name",
+                { ...name, [lang]: event.target.value },
+                { shouldDirty: true },
+              ),
             placeholder: tInventory("ingredients.name.placeholder"),
             required: true,
             value: name?.[lang] || "",
@@ -524,11 +593,12 @@ const IngredientDialog = ({
         isOptionEqualToValue={(option, value) => option.id === value.id}
         onChange={(_, value) => {
           setRecipe(value);
-          setValue("recipeId", value?.id ?? "");
+          setValue("recipeId", value?.id ?? "", { shouldDirty: true });
           if (value?.recipeYieldUnitCode) {
             const yieldUnitCode = BASE_UNIT_CODES[value.recipeYieldUnitCode];
             resetStockOnUnitChange(yieldUnitCode);
             setValue("unitCode", yieldUnitCode, {
+              shouldDirty: true,
               shouldValidate: isSubmitted,
             });
           }
@@ -571,7 +641,10 @@ const IngredientDialog = ({
           }
           label={tInventory("ingredients.price.label")}
           onValueChange={({ value }) =>
-            setValue("price", value, { shouldValidate: isSubmitted })
+            setValue("price", value, {
+              shouldDirty: true,
+              shouldValidate: isSubmitted,
+            })
           }
           placeholder={tInventory("ingredients.price.placeholder")}
           required
@@ -597,6 +670,7 @@ const IngredientDialog = ({
               label={tInventory("ingredients.eligibleQuantity.label")}
               onValueChange={({ value }) =>
                 setValue("eligibleQuantity", value, {
+                  shouldDirty: true,
                   shouldValidate: isSubmitted,
                 })
               }
@@ -672,6 +746,7 @@ const IngredientDialog = ({
               min={1}
               onValueChange={(value) =>
                 setValue("shelfLifeDays", value != null ? String(value) : "", {
+                  shouldDirty: true,
                   shouldValidate: isSubmitted,
                 })
               }
@@ -697,6 +772,7 @@ const IngredientDialog = ({
                   "openedShelfLifeDays",
                   value != null ? String(value) : "",
                   {
+                    shouldDirty: true,
                     shouldValidate: isSubmitted,
                   },
                 )
@@ -726,7 +802,7 @@ const IngredientDialog = ({
             <Checkbox
               checked={unlimitedStock}
               onChange={(_, checked) => {
-                setValue("unlimitedStock", checked);
+                setValue("unlimitedStock", checked, { shouldDirty: true });
                 if (savedUnlimited && stockEditable)
                   setValue("inventoryLevel", checked ? initialStock : "");
               }}
@@ -825,6 +901,7 @@ const IngredientDialog = ({
                 "lowStockThreshold",
                 value != null ? String(value) : "",
                 {
+                  shouldDirty: true,
                   shouldValidate: isSubmitted,
                 },
               )
@@ -850,6 +927,7 @@ const IngredientDialog = ({
               onChange={(_, value) => {
                 setSupplier(value);
                 setValue("supplierId", value?.id ?? "", {
+                  shouldDirty: true,
                   shouldValidate: isSubmitted,
                 });
               }}

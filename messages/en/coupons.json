@@ -134,21 +134,25 @@
   },
   "recipients": {
     "expired": "Expired",
+    "expiresAt": "Expires at",
     "grantedBy": "Granted by",
     "label": "Recipients",
+    "order": "Used on order",
     "receivedAt": "Received at",
     "recipient": "Member",
     "source": "Source",
     "status": "Status",
     "unknownGranter": "Account deleted",
     "unused": "Unused",
-    "used": "Used"
+    "used": "Used",
+    "usedAt": "Used at"
   },
   "requiredMenuSectionIds": {
     "hint": "At least one serving not discounted by this coupon must belong to these sections (including subsections)",
     "label": "Required sections in the same order",
     "placeholder": "Please select the required sections"
   },
+  "reservedCount": "Issued, not used",
   "scope": {
     "item": "Specific items",
     "itemHint": "Select at least one applicable section or item",

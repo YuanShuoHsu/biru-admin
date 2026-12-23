@@ -134,21 +134,25 @@
   },
   "recipients": {
     "expired": "만료됨",
+    "expiresAt": "만료 시간",
     "grantedBy": "발급자",
     "label": "보유 내역",
+    "order": "사용한 주문",
     "receivedAt": "획득 일시",
     "recipient": "보유 회원",
     "source": "획득 방법",
     "status": "상태",
     "unknownGranter": "계정 삭제됨",
     "unused": "미사용",
-    "used": "사용됨"
+    "used": "사용됨",
+    "usedAt": "사용 시간"
   },
   "requiredMenuSectionIds": {
     "hint": "할인되지 않은 상품 중 최소 하나가 이 카테고리(하위 카테고리 포함)에 속해야 사용할 수 있습니다",
     "label": "함께 주문해야 하는 카테고리",
     "placeholder": "함께 주문해야 하는 카테고리를 선택해 주세요"
   },
+  "reservedCount": "발급 후 미사용",
   "scope": {
     "item": "지정 상품",
     "itemHint": "적용 카테고리 또는 적용 상품을 하나 이상 선택해 주세요",

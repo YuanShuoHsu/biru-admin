@@ -7,7 +7,8 @@ import useSWR from "swr";
 import StockCell from "../../../StockCell";
 
 import DataGrid from "@/components/DataGrid";
-import { renderEmptyableCell } from "@/components/EmptyCell";
+import EmptyCell, { renderEmptyableCell } from "@/components/EmptyCell";
+import OrderLink from "@/components/OrderLink";
 
 import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
 import { DEFAULT_PAGE_SIZE, getPageSizeOptions } from "@/constants/pagination";
@@ -238,7 +239,15 @@ const IngredientTransactions = ({
         field: "confirmationNumber",
         filterable: false,
         headerName: tInventory("transactions.confirmationNumber.label"),
-        renderCell: renderEmptyableCell,
+        renderCell: ({ value }: GridRenderCellParams<InventoryTransaction>) =>
+          value ? (
+            <OrderLink
+              confirmationNumber={value}
+              organizationSlug={organizationSlug}
+            />
+          ) : (
+            <EmptyCell />
+          ),
         sortable: false,
       },
       {
