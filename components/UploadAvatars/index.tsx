@@ -38,7 +38,7 @@ const StyledButtonBase = styled(ButtonBase, {
     "& .MuiBadge-root": { width: "100%" },
   }),
 
-  "&:has(:focus-visible)": {
+  "&:has(input:focus-visible)": {
     outline: "2px solid",
     outlineOffset: "2px",
   },

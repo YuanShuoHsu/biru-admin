@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { enqueueSnackbar } from "notistack";
 import { useEffect } from "react";
@@ -16,6 +17,8 @@ import { coalesce } from "@/utils/coalesce";
 import { getErrorMessage } from "@/utils/errors";
 
 const OrdersTabsLayout = ({ children }: { children: React.ReactNode }) => {
+  const tOrders = useTranslations("orders");
+
   const organization = useOrganization(useSearchParams().get("organization"));
 
   const { mutate } = useSWRConfig();
@@ -69,7 +72,7 @@ const OrdersTabsLayout = ({ children }: { children: React.ReactNode }) => {
   return (
     <>
       <RouteTabs
-        ariaLabel="orders tabs"
+        ariaLabel={tOrders("label")}
         tabs={[
           { path: "/orders/board" },
           { path: "/orders/kitchen" },

@@ -10,7 +10,7 @@ const MenusTabsLayout = ({ children }: { children: React.ReactNode }) => {
   return (
     <>
       <RouteTabs
-        ariaLabel="menu tabs"
+        ariaLabel={tMenus("label")}
         tabs={[
           { path: "/menus/listings" },
           { path: "/menus/sections" },
