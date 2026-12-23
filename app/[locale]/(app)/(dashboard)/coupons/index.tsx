@@ -436,12 +436,13 @@ const Coupons = ({
                 <ActionsStack direction="row">
                   {canManageCoupon && (
                     <Tooltip title={tCoupons("actions.updateCoupon.title")}>
-                      <IconButton
+                      <StyledIconButton
                         onClick={() => handleUpdateCoupon(row)}
                         size="small"
+                        visible={row.issueTrigger !== "ownCup"}
                       >
                         <Edit fontSize="small" />
-                      </IconButton>
+                      </StyledIconButton>
                     </Tooltip>
                   )}
                   {canGrantCoupon && (
