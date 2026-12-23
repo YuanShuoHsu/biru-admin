@@ -117,6 +117,13 @@ const CatalogItemComboGroups = ({
     !!draftRows &&
     draftRows.some(({ id }, index) => id !== fetchedRows[index]?.id);
 
+  const incompleteGroupNames = fetchedRows
+    .filter(
+      ({ choices, minSelectionCount }) =>
+        choices.length < minSelectionCount &&
+        choices.every(({ catalogSectionId }) => !catalogSectionId),
+    )
+    .map(({ displayName }) => localize(displayName, locale));
   const minSelectionTotal = fetchedRows.reduce(
     (total, { minSelectionCount }) => total + minSelectionCount,
     0,
@@ -399,6 +406,13 @@ const CatalogItemComboGroups = ({
           {tCatalog("comboGroups.minSelectionTotalExceeded", {
             max: MAX_ORDER_ITEM_OPTIONS,
             total: minSelectionTotal,
+          })}
+        </Alert>
+      )}
+      {!!incompleteGroupNames.length && (
+        <Alert severity="warning">
+          {tCatalog("comboGroups.choicesInsufficient", {
+            names: format.list(incompleteGroupNames),
           })}
         </Alert>
       )}

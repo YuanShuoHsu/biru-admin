@@ -36,6 +36,7 @@
         "placeholder": "Leave blank to use the included item price"
       }
     },
+    "choicesInsufficient": "{names} has fewer choices than its minimum selection, so this set meal shows as sold out on the ordering page. Add choices or lower the minimum.",
     "includedPrice": {
       "helperText": "Customers pay the difference for items priced above this. Enter 0 to charge each item's full price, or leave blank to charge no difference",
       "label": "Item price included in the set",
