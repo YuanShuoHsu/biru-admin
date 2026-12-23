@@ -46,7 +46,13 @@ const localizeRateLimit = async (response: Response) => {
 
 // better-auth 遇到未預期的錯誤時回沒有 body 的 500
 const localizeServerError = async (response: Response) => {
-  if (response.status < 500 || (await response.clone().text())) return response;
+  if (response.status < 500) return response;
+
+  const body = await response
+    .clone()
+    .json()
+    .catch(() => null);
+  if (body?.message) return response;
 
   return Response.json(
     {
