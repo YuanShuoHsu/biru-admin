@@ -38,6 +38,7 @@ import {
   servingTemperatureLevelValues,
   servingTemperatureValues,
   sortDirectionValues,
+  staffBenefitValues,
   sweetnessLevelValues,
   statutoryLeaveKindValues,
   sweetnessValues,
@@ -74,6 +75,7 @@ export const useAuditLogValueLabels = () => {
   const tAdmins = useTranslations("admins");
   const tAttendance = useTranslations("attendance");
   const tAudit = useTranslations("audit");
+  const tCatalog = useTranslations("catalog");
   const tCommon = useTranslations("common");
   const tCoupons = useTranslations("coupons");
   const tDataGrid = useTranslations("dataGrid");
@@ -340,6 +342,12 @@ export const useAuditLogValueLabels = () => {
           tOrder(`menuItem.diet.${value}`),
         ]),
       ),
+      staffBenefit: Object.fromEntries(
+        staffBenefitValues.map((value) => [
+          value,
+          tCatalog(`sections.staffBenefit.options.${value}`),
+        ]),
+      ),
       sweetness: Object.fromEntries(
         sweetnessValues.map((value) => [
           value,
@@ -360,6 +368,7 @@ export const useAuditLogValueLabels = () => {
       tAdmins,
       tAttendance,
       tAudit,
+      tCatalog,
       tCommon,
       tCoupons,
       tDataGrid,

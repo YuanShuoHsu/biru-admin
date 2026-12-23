@@ -10960,6 +10960,11 @@ export interface components {
       /** @description 實際存入的金額 */
       depositedAmount: number;
     };
+    /**
+     * @description 其下品項算哪一種員工免費額度；null 時沿用上層分類，最上層為 null 則不適用
+     * @enum {string}
+     */
+    StaffBenefit: "meal" | "drink";
     CreateCatalogSectionDto: {
       /** @description 上層分類；品牌分類的上層只能是品牌分類，獨家分類的上層只能是品牌分類或同門市的獨家分類 */
       parentCatalogSectionId?: string | null;
@@ -10972,6 +10977,8 @@ export interface components {
       name: components["schemas"]["LocalizedTextDto"];
       description?: components["schemas"]["LocalizedTextDto"] | null;
       image?: string | null;
+      /** @description 其下品項算哪一種員工免費額度；null 時沿用上層分類，最上層為 null 則不適用 */
+      staffBenefit?: components["schemas"]["StaffBenefit"] | null;
     };
     CatalogSectionResponseDto: {
       id: string;
@@ -10981,6 +10988,8 @@ export interface components {
       name: components["schemas"]["LocalizedTextDto"];
       description: components["schemas"]["LocalizedTextDto"] | null;
       imageUrl: string | null;
+      /** @description 其下品項算哪一種員工免費額度；null 時沿用上層分類，最上層為 null 則不適用 */
+      staffBenefit: components["schemas"]["StaffBenefit"] | null;
       sortOrder: number;
       /** Format: date-time */
       createdAt: string;
@@ -11006,6 +11015,8 @@ export interface components {
       name?: components["schemas"]["LocalizedTextDto"];
       description?: components["schemas"]["LocalizedTextDto"] | null;
       image?: string | null;
+      /** @description 其下品項算哪一種員工免費額度；null 時沿用上層分類，最上層為 null 則不適用 */
+      staffBenefit?: components["schemas"]["StaffBenefit"] | null;
     };
     /**
      * @description 可供應的飲品溫度；省略代表不適用
@@ -11670,6 +11681,8 @@ export interface components {
       name: components["schemas"]["LocalizedTextDto"];
       description: components["schemas"]["LocalizedTextDto"] | null;
       imageUrl: string | null;
+      /** @description 其下品項算哪一種員工免費額度；null 時沿用上層分類，最上層為 null 則不適用 */
+      staffBenefit: components["schemas"]["StaffBenefit"] | null;
       sortOrder: number;
       /** Format: date-time */
       createdAt: string;
@@ -16201,6 +16214,32 @@ export interface components {
     StoreCatalogModifierListResponseDto: {
       data: components["schemas"]["StoreCatalogModifierResponseDto"][];
       total: number;
+    };
+    CreateStoreCatalogSectionDto: {
+      /** @description 上層分類；品牌分類的上層只能是品牌分類，獨家分類的上層只能是品牌分類或同門市的獨家分類 */
+      parentCatalogSectionId?: string | null;
+      /**
+       * @example {
+       *       "zh-TW": "主餐",
+       *       "en": "Main Course"
+       *     }
+       */
+      name: components["schemas"]["LocalizedTextDto"];
+      description?: components["schemas"]["LocalizedTextDto"] | null;
+      image?: string | null;
+    };
+    UpdateStoreCatalogSectionDto: {
+      /** @description 上層分類；品牌分類的上層只能是品牌分類，獨家分類的上層只能是品牌分類或同門市的獨家分類 */
+      parentCatalogSectionId?: string | null;
+      /**
+       * @example {
+       *       "zh-TW": "主餐",
+       *       "en": "Main Course"
+       *     }
+       */
+      name?: components["schemas"]["LocalizedTextDto"];
+      description?: components["schemas"]["LocalizedTextDto"] | null;
+      image?: string | null;
     };
     QuantitativeValuePatchDto: {
       unitText?: string | null;
@@ -25836,7 +25875,7 @@ export interface operations {
     };
     requestBody: {
       content: {
-        "application/json": components["schemas"]["CreateCatalogSectionDto"];
+        "application/json": components["schemas"]["CreateStoreCatalogSectionDto"];
       };
     };
     responses: {
@@ -25924,7 +25963,7 @@ export interface operations {
     };
     requestBody: {
       content: {
-        "application/json": components["schemas"]["UpdateCatalogSectionDto"];
+        "application/json": components["schemas"]["UpdateStoreCatalogSectionDto"];
       };
     };
     responses: {
@@ -40284,6 +40323,9 @@ export const cashDeviceEventTypeValues: ReadonlyArray<
   "inventorySnapshot",
   "error",
 ];
+export const staffBenefitValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["StaffBenefit"]
+> = ["meal", "drink"];
 export const servingTemperatureValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["ServingTemperature"]
 > = ["Iced", "Hot"];
