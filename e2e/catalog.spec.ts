@@ -1,40 +1,10 @@
-import { type Locator, type Page, expect, test } from "@playwright/test";
+import { type Page, expect, test } from "@playwright/test";
 
 import { storageStateOf } from "./auth";
+import { confirmDialog, fillLocalizedText, rowOf } from "./dialogs";
 
 // 菜單內容已搬到品牌商品目錄（biru-api #1004 起舊的菜單寫入端點回 410），目錄只有平台管理員能維護
 test.use({ storageState: storageStateOf("PLATFORM_ADMIN") });
-
-const LANGUAGE_TABS = [
-  "Traditional Chinese",
-  "English",
-  "Japanese",
-  "Korean",
-  "Simplified Chinese",
-];
-
-// 名稱是必填的多語系欄位，五個語系分頁都要填
-const fillLocalizedText = async (
-  dialog: Locator,
-  label: string,
-  text: string,
-) => {
-  for (const tab of LANGUAGE_TABS) {
-    await dialog.getByRole("tab", { name: tab }).click();
-    await dialog.getByRole("textbox", { name: label }).fill(text);
-  }
-};
-
-const rowOf = (page: Page, name: string) =>
-  page.getByRole("row").filter({
-    has: page.getByRole("gridcell", { name, exact: true }),
-  });
-
-const confirmDialog = async (page: Page, title: string) => {
-  const dialog = page.getByRole("dialog", { name: title });
-  await dialog.getByRole("button", { name: "Confirm" }).click();
-  await expect(dialog).toBeHidden();
-};
 
 // 依名稱新增、改名、刪除一列；回傳前清單裡已不見這一列
 const addRenameDelete = async (
