@@ -730,6 +730,27 @@
       "placeholder": "Please enter your Website"
     }
   },
+  "takeawayPackaging": {
+    "actions": {
+      "update": {
+        "success": "Takeaway packaging updated",
+        "title": "Edit takeaway packaging"
+      }
+    },
+    "combination": {
+      "label": "Combination"
+    },
+    "cost": {
+      "label": "Cost per cup",
+      "unavailable": "Some packaging has no price yet"
+    },
+    "helperText": "Each takeaway drink sold deducts one packaging recipe, chosen by temperature, cup size and seal, and its cost is counted too. Create the packaging recipes under Recipes first, and add one straw to the sealing film ones. Dine-in drinks, customers' own cups and items without a serving temperature (such as bottled drinks) are not deducted.",
+    "label": "Takeaway packaging",
+    "recipeId": {
+      "placeholder": "Select a packaging recipe",
+      "unset": "Not set, nothing is deducted"
+    }
+  },
   "transactions": {
     "balance": {
       "label": "Stock after"

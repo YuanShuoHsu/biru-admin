@@ -130,7 +130,7 @@ const UpdateMenuDialog = ({
             fullWidth: true,
             helperText: errors.description?.[lang]?.message,
             label: `${tMenus("description.label")} ${tCommon("optional")}`,
-            maxRows: 4,
+            maxRows: 12,
             multiline: true,
             onChange: (event) =>
               setValue("description", {
@@ -138,7 +138,6 @@ const UpdateMenuDialog = ({
                 [lang]: event.target.value,
               }),
             placeholder: tMenus("description.placeholder"),
-            slotProps: { htmlInput: { maxLength: 160 } },
             value: descriptionValue?.[lang] || "",
           },
         ]}

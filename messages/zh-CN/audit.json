@@ -52,6 +52,8 @@
     "confirmationNumber": "订单编号",
     "confirmedAt": "顾客确认时间",
     "coupon": "优惠券",
+    "cupSeal": "封口",
+    "cupSize": "杯型",
     "currency": "币别",
     "customer": "顾客信息",
     "customerAddr": "公司地址",
