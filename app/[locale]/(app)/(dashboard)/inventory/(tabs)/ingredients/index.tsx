@@ -12,11 +12,11 @@ import IngredientDialog from "./IngredientDialog";
 import IngredientWasteDialog from "./IngredientWasteDialog";
 import ProductWasteDialog from "./ProductWasteDialog";
 import StockCell from "../../StockCell";
-import ImportCsvDialog from "../ImportCsvDialog";
 
 import AuditLogButton from "@/components/AuditLogButton";
 import DataGrid from "@/components/DataGrid";
 import EmptyCell, { renderEmptyableCell } from "@/components/EmptyCell";
+import ImportCsvDialog from "@/components/ImportCsvDialog";
 import { DragHandle, Sortable } from "@/components/Sortable";
 
 import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
@@ -462,9 +462,10 @@ const Ingredients = ({
     setDialog({
       content: (
         <ImportCsvDialog
+          basePath={`/api/organizations/${organizationSlug}/imports`}
+          hint={tInventory("imports.hint.ingredients")}
           kind="ingredients"
           mutate={refreshIngredients}
-          organizationSlug={organizationSlug}
         />
       ),
       formId: "import-csv-form",

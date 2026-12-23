@@ -1059,7 +1059,7 @@
     "period": "所得所屬期間",
     "recipient": "所得人",
     "print": "列印",
-    "noMine": "目前沒有已結束年度的扣繳憑單。",
+    "noMine": "目前沒有已結束年度的扣繳憑單。若該年度有領薪資，請店家確認已填寫申報單位資料，以及你的申報資料。",
     "certificateTitle": "{year} 年度各類所得扣繳暨免扣繳憑單",
     "amountSummary": "給付總額 {total}、扣繳稅額 {tax}、給付淨額 {net}",
     "formats": {

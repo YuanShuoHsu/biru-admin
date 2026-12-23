@@ -38,6 +38,7 @@
         "label": "确认密码",
         "placeholder": "请再次输入您的密码"
       },
+      "emailHint": "对方第一次用密码登录时会收到验证邮件，完成验证后才能登录。",
       "firstName": {
         "label": "名字",
         "placeholder": "请输入您的名字"
@@ -157,6 +158,11 @@
     "label": "电子报",
     "subscribed": "已订阅",
     "unsubscribed": "未订阅"
+  },
+  "emailVerified": {
+    "label": "电子邮件验证",
+    "unverified": "未验证",
+    "verified": "已验证"
   },
   "bio": "个人简介",
   "image": "头像",

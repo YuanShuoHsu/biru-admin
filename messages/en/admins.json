@@ -38,6 +38,7 @@
         "label": "Confirm password",
         "placeholder": "Please confirm your password"
       },
+      "emailHint": "The user receives a verification email the first time they sign in with a password, and can sign in once it is verified.",
       "firstName": {
         "label": "First name",
         "placeholder": "Please enter your first name"
@@ -157,6 +158,11 @@
     "label": "Newsletter",
     "subscribed": "Subscribed",
     "unsubscribed": "Unsubscribed"
+  },
+  "emailVerified": {
+    "label": "Email verification",
+    "unverified": "Not verified",
+    "verified": "Verified"
   },
   "bio": "Bio",
   "image": "Avatar",

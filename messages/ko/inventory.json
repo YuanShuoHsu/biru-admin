@@ -20,6 +20,7 @@
     "message": "오류 메시지",
     "name": "이름",
     "removedIngredients": "제거되는 재료",
+    "removedModifierGroups": "제거되는 옵션 그룹",
     "replacedModifier": "기존 연결 옵션",
     "row": "행 번호",
     "success": "가져오기 완료: 추가 {created}개, 업데이트 {updated}개",
@@ -245,7 +246,7 @@
       "label": "단위 원가"
     },
     "unlimitedStock": {
-      "helperText": "선택하면 재고를 차감하지 않고 재고 부족으로 품절되지도 않습니다. 원가는 계속 계산됩니다.",
+      "helperText": "선택하면 재고를 차감하지 않고 재고 부족 알림도 보내지 않습니다. 원가는 계속 계산됩니다.",
       "label": "재고 무제한",
       "recountHint": "재고 무제한 기간에는 재고가 차감되지 않았습니다. 다시 실사해 주세요."
     },

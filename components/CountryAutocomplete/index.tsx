@@ -136,6 +136,14 @@ const CountryAutocomplete = ({
 
   const hint = useRef("");
 
+  const handleSelect = (newValue: CountryType | null) => {
+    setInputValue(newValue ? getCountryLabel(newValue) : "");
+
+    onChange?.({
+      target: { name: name || "", value: newValue?.code ?? "" },
+    });
+  };
+
   return (
     <Autocomplete
       autoHighlight
@@ -155,13 +163,7 @@ const CountryAutocomplete = ({
       inputValue={inputValue}
       isOptionEqualToValue={(option, selected) => option.code === selected.code}
       onBlur={onBlur}
-      onChange={(_, newValue) => {
-        setInputValue(newValue ? getCountryLabel(newValue) : "");
-
-        onChange?.({
-          target: { name: name || "", value: newValue?.code ?? "" },
-        });
-      }}
+      onChange={(_, newValue) => handleSelect(newValue)}
       onClose={() => {
         hint.current = "";
       }}
@@ -176,10 +178,15 @@ const CountryAutocomplete = ({
         setInputValue(newInputValue);
       }}
       onKeyDown={(event) => {
-        if (event.key === "Tab" && hint.current) {
+        if (event.key === "Tab" && !event.shiftKey && hint.current) {
           event.preventDefault();
 
-          setInputValue(hint.current);
+          handleSelect(
+            options.find(
+              (option) => getCountryLabel(option) === hint.current,
+            ) ?? null,
+          );
+          hint.current = "";
         }
       }}
       options={options}

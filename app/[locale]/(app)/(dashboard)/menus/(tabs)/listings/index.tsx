@@ -165,8 +165,8 @@ const MenusListings = ({
   const tOrder = useTranslations("order");
 
   const enumOptions = useMemo(
-    () => getMenuEnumOptions(tMenus, tOrder),
-    [tMenus, tOrder],
+    () => getMenuEnumOptions(tCatalog, tMenus, tOrder),
+    [tCatalog, tMenus, tOrder],
   );
 
   const medianPrepMinutesOf = useMemo(
