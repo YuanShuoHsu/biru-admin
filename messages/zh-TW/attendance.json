@@ -517,6 +517,7 @@
     "reviewed": "已覆核 {name} {month} 的薪資單",
     "termsUpdated": "已更新 {name} 的薪資與投保設定",
     "draftedAll": "已建立 {month} 共 {count} 張薪資單草稿",
+    "recalculate": "重新試算",
     "reviewSelected": "覆核所選（{count}）",
     "publishSelected": "發布所選（{count}）",
     "reviewedCount": "已覆核 {count} 張薪資單",

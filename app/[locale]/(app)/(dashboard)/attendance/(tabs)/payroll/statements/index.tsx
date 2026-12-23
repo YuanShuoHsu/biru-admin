@@ -4,6 +4,7 @@ import dayjs from "dayjs";
 import timezonePlugin from "dayjs/plugin/timezone";
 import utc from "dayjs/plugin/utc";
 import { useFormatter, useTranslations } from "next-intl";
+import { enqueueSnackbar } from "notistack";
 import { useCallback, useMemo, useState } from "react";
 import useSWR from "swr";
 
@@ -32,7 +33,13 @@ import {
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 import { useMonthFormat } from "@/hooks/useMonthFormat";
 
-import { Add, Check, ErrorOutlined, Publish } from "@mui/icons-material";
+import {
+  Add,
+  Calculate,
+  Check,
+  ErrorOutlined,
+  Publish,
+} from "@mui/icons-material";
 import { Button, Chip, IconButton, Stack, Tooltip } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import type {
@@ -68,6 +75,7 @@ import {
   getSelectedRows,
 } from "@/utils/dataGrid";
 import { getPayrollStatementEnumOptions } from "@/utils/enumOptions";
+import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
 
 dayjs.extend(utc);
@@ -150,6 +158,7 @@ const Payroll = ({
 
   const [rowSelectionModel, setRowSelectionModel] =
     useState<GridRowSelectionModel>({ ids: new Set(), type: "include" });
+  const [recalculatingId, setRecalculatingId] = useState("");
 
   const { setDialog } = useDialogStore((state) => state);
 
@@ -357,6 +366,46 @@ const Payroll = ({
     [canManageTerms, handleTermsDialog, setDialog, tAttendance],
   );
 
+  const handleRecalculate = useCallback(
+    async ({ id }: PayrollStatement) => {
+      setRecalculatingId(id);
+
+      try {
+        // 送出的試算說明會蓋掉原本的，先取得最新的一份
+        const latest = (await mutate())?.data.find((row) => row.id === id);
+        if (latest?.status !== "draft") return;
+
+        const statement = await fetcher<PayrollStatement>(base, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            employeeId: latest.employeeId,
+            idempotencyKey: crypto.randomUUID(),
+            month: latest.month,
+            reason: latest.reason,
+          }),
+        });
+
+        mutate();
+
+        if (statement.snapshot.blockers.length) handleBlockersDialog(statement);
+        else
+          enqueueSnackbar(
+            tAttendance("payroll.drafted", {
+              month: dayjs(statement.month).format(monthFormat),
+              name: statement.employeeName,
+            }),
+            { variant: "success" },
+          );
+      } catch (error) {
+        enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+      } finally {
+        setRecalculatingId("");
+      }
+    },
+    [base, handleBlockersDialog, monthFormat, mutate, tAttendance],
+  );
+
   const selectedRows = useMemo(
     () =>
       getSelectedRows(rows, rowSelectionModel).filter(
@@ -375,7 +424,7 @@ const Payroll = ({
 
   const columns = useMemo<GridColDef[]>(
     () => [
-      ...(canManage || canViewAuditLog
+      ...(canCreate || canManage || canViewAuditLog
         ? [
             {
               disableColumnMenu: true,
@@ -386,6 +435,20 @@ const Payroll = ({
               renderCell: ({ row }: GridRenderCellParams<PayrollStatement>) => (
                 <ActionsStack direction="row">
                   {canViewAuditLog && <AuditLogButton resourceId={row.id} />}
+                  {canCreate && row.status === "draft" && (
+                    <Tooltip title={tAttendance("payroll.recalculate")}>
+                      <span>
+                        <IconButton
+                          disabled={!!recalculatingId}
+                          loading={recalculatingId === row.id}
+                          onClick={() => handleRecalculate(row)}
+                          size="small"
+                        >
+                          <Calculate fontSize="small" />
+                        </IconButton>
+                      </span>
+                    </Tooltip>
+                  )}
                   {canManage &&
                     row.status !== "published" &&
                     (row.snapshot.blockers.length > 0 ? (
@@ -497,16 +560,19 @@ const Payroll = ({
         : []),
     ],
     [
+      canCreate,
       canManage,
       canViewAuditLog,
       enumFilterOperators,
       enumOptions.status,
       format,
       handleBlockersDialog,
+      handleRecalculate,
       handleTransitionDialog,
       money,
       monthFilterOperators,
       monthFormat,
+      recalculatingId,
       stringFilterOperators,
       tAttendance,
     ],
