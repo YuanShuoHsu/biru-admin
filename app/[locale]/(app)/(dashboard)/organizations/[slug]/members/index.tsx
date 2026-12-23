@@ -500,6 +500,7 @@ const OrganizationsSlugMembers = ({
                 if (!error) setSession(nextSession);
 
                 router.replace("/");
+                if (error || nextSession) router.refresh();
                 if (nextSession) await mutateAll(() => true);
 
                 return;
