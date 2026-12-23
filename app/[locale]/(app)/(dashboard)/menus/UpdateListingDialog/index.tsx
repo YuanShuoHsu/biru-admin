@@ -370,7 +370,6 @@ const UpdateListingDialog = ({
             }
             label={`${tMenus("items.offers.price.label")} ${tCommon("optional")}`}
             name="offer.price"
-            onBlur={register("offer.price").onBlur}
             onValueChange={({ value }) =>
               setValue("offer.price", value, { shouldDirty: true })
             }
@@ -436,7 +435,6 @@ const UpdateListingDialog = ({
                 }
                 label={`${tMenus("items.offers.priceSpecification.price.label")} ${tCommon("optional")}`}
                 name="offer.priceSpecification.price"
-                onBlur={register("offer.priceSpecification.price").onBlur}
                 onValueChange={({ value }) =>
                   setValue("offer.priceSpecification.price", value, {
                     shouldDirty: true,

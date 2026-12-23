@@ -233,7 +233,6 @@ const UpdateModifierDialog = ({
         }
         label={`${tMenus("modifiers.priceAdjustment.label")} ${tCommon("optional")}`}
         name="priceAdjustment"
-        onBlur={register("priceAdjustment").onBlur}
         onValueChange={({ value }) =>
           setValue("priceAdjustment", value, { shouldDirty: true })
         }
