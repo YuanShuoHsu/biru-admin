@@ -52,6 +52,8 @@
     "confirmationNumber": "Order number",
     "confirmedAt": "Confirmed by guest at",
     "coupon": "Coupon",
+    "cupSeal": "Cup seal",
+    "cupSize": "Cup size",
     "currency": "Currency",
     "customer": "Customer",
     "customerAddr": "Company address",

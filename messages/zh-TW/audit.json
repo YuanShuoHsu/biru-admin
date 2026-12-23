@@ -52,6 +52,8 @@
     "confirmationNumber": "訂單編號",
     "confirmedAt": "顧客確認時間",
     "coupon": "優惠券",
+    "cupSeal": "封口",
+    "cupSize": "杯型",
     "currency": "幣別",
     "customer": "顧客資訊",
     "customerAddr": "公司地址",

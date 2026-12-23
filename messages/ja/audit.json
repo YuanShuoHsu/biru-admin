@@ -52,6 +52,8 @@
     "confirmationNumber": "注文番号",
     "confirmedAt": "お客様の確認日時",
     "coupon": "クーポン",
+    "cupSeal": "封の種類",
+    "cupSize": "カップサイズ",
     "currency": "通貨",
     "customer": "お客様情報",
     "customerAddr": "会社住所",

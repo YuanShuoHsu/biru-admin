@@ -31,6 +31,7 @@ const PAGES = [
     tab: "Ingredient",
     text: "Espresso beans",
   },
+  { path: "/en/inventory/takeaway-packaging", tab: "Takeaway packaging" },
   { path: "/en/attendance/schedule/calendar", tab: "Roster" },
   { path: "/en/attendance/schedule/staffing", tab: "Staffing needs" },
 ];

@@ -68,6 +68,7 @@ import {
   Kitchen,
   LibraryBooks,
   ListAlt,
+  LocalCafe,
   LocalShipping,
   LocationOn,
   LockReset,
@@ -659,6 +660,12 @@ const routes: Route[] = [
         label: "inventory.recipes.label",
         query: ["organization", "page", "pageSize"],
         segment: "recipes",
+      },
+      {
+        icon: LocalCafe,
+        label: "inventory.takeawayPackaging.label",
+        query: ["organization"],
+        segment: "takeaway-packaging",
       },
       {
         children: [
