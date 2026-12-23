@@ -404,7 +404,7 @@
       "add": "加入食材",
       "label": "采购单明细",
       "noIngredients": "这家供应商还没有供应的食材，请先在供应商设置食材。",
-      "packageMissing": "未设置包装规格，请先在食材填写内容量与单位才能叫货",
+      "packageMissing": "未设置包装规格，请先在食材填写内容量与单位才能订货",
       "packageQuantity": {
         "label": "每包量"
       },
@@ -418,7 +418,7 @@
       "unitPrice": {
         "label": "每包单价"
       },
-      "unlimitedStock": "不限量的食材不需要叫货"
+      "unlimitedStock": "不限量的食材不需要订货"
     },
     "label": "采购单",
     "note": {
