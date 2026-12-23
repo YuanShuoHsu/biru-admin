@@ -140,7 +140,7 @@ const CatalogItemDialog = ({
   const catalogItemFormSchema = useCatalogItemFormSchema();
   const {
     control,
-    formState: { errors },
+    formState: { dirtyFields, errors },
     handleSubmit,
     register,
     setValue,
@@ -275,18 +275,61 @@ const CatalogItemDialog = ({
       };
 
       if (item) {
+        const changes = {
+          ...(dirtyFields.addOns && { addOns: body.addOns }),
+          ...(dirtyFields.description && { description: body.description }),
+          ...(dirtyFields.discontinued && { discontinued: body.discontinued }),
+          ...(dirtyFields.excludedModifierIds && {
+            excludedModifierIds: body.excludedModifierIds,
+          }),
+          ...(dirtyFields.fixedSpiceLevel && {
+            fixedSpiceLevel: body.fixedSpiceLevel,
+          }),
+          ...(dirtyFields.modifierGroupIds && {
+            modifierGroupIds: body.modifierGroupIds,
+          }),
+          ...(dirtyFields.name && { name: body.name }),
+          ...(dirtyFields.priceSpecification && {
+            priceSpecification: body.priceSpecification,
+          }),
+          ...(dirtyFields.recommendedServingTemperatureLevel && {
+            recommendedServingTemperatureLevel:
+              body.recommendedServingTemperatureLevel,
+            servingTemperatures: body.servingTemperatures,
+          }),
+          ...(dirtyFields.recommendedSpiceLevel && {
+            recommendedSpiceLevel: body.recommendedSpiceLevel,
+          }),
+          ...(dirtyFields.servingTemperatures && {
+            servingTemperatures: body.servingTemperatures,
+          }),
+          ...(dirtyFields.suggestedPrice && {
+            suggestedPrice: body.suggestedPrice,
+          }),
+          ...((dirtyFields.fixedSweetnessLevel ||
+            dirtyFields.recommendedSweetnessLevel ||
+            dirtyFields.sweetness) && {
+            fixedSweetnessLevel: body.fixedSweetnessLevel,
+            recommendedSweetnessLevel: body.recommendedSweetnessLevel,
+            sweetness: body.sweetness,
+          }),
+          ...(nextSectionId !== catalogSectionId && {
+            catalogSectionId: nextSectionId,
+          }),
+          ...(imageSrc !== (item.imageUrl || null) && {
+            image: imageSrc && (await uploadImage(IMAGE_UPLOAD_PATH, imageSrc)),
+          }),
+        };
+
+        if (!Object.keys(changes).length) {
+          closeDialog();
+
+          return;
+        }
+
         await apiClient.PATCH("/api/catalog/items/{catalogItemId}", {
           params: { path: { catalogItemId: item.id } },
-          body: {
-            ...body,
-            ...(nextSectionId !== catalogSectionId && {
-              catalogSectionId: nextSectionId,
-            }),
-            ...(imageSrc !== (item.imageUrl || null) && {
-              image:
-                imageSrc && (await uploadImage(IMAGE_UPLOAD_PATH, imageSrc)),
-            }),
-          },
+          body: changes,
         });
       } else {
         await apiClient.POST("/api/catalog/sections/{catalogSectionId}/items", {
@@ -341,7 +384,11 @@ const CatalogItemDialog = ({
             tCatalog("items.catalogSectionId.helperText")
           }
           label={tCatalog("items.catalogSectionId.label")}
-          onChange={(event) => setValue("catalogSectionId", event.target.value)}
+          onChange={(event) =>
+            setValue("catalogSectionId", event.target.value, {
+              shouldDirty: true,
+            })
+          }
           required
           select
           slotProps={{
@@ -375,7 +422,11 @@ const CatalogItemDialog = ({
             helperText: errors.name?.[lang]?.message,
             label: tMenus("items.name.label"),
             onChange: (event) =>
-              setValue("name", { ...nameValue, [lang]: event.target.value }),
+              setValue(
+                "name",
+                { ...nameValue, [lang]: event.target.value },
+                { shouldDirty: true },
+              ),
             placeholder: tMenus("items.name.placeholder"),
             required: true,
             value: nameValue?.[lang] || "",
@@ -388,10 +439,14 @@ const CatalogItemDialog = ({
             maxRows: 4,
             multiline: true,
             onChange: (event) =>
-              setValue("description", {
-                ...descriptionValue,
-                [lang]: event.target.value,
-              }),
+              setValue(
+                "description",
+                {
+                  ...descriptionValue,
+                  [lang]: event.target.value,
+                },
+                { shouldDirty: true },
+              ),
             placeholder: tMenus("items.description.placeholder"),
             slotProps: { htmlInput: { maxLength: 160 } },
             value: descriptionValue?.[lang] || "",
@@ -409,7 +464,7 @@ const CatalogItemDialog = ({
         onChange={(_event, value) => {
           const next = value as ServingTemperature[];
 
-          setValue("servingTemperatures", next);
+          setValue("servingTemperatures", next, { shouldDirty: true });
 
           if (
             recommendedServingTemperatureLevel &&
@@ -417,7 +472,9 @@ const CatalogItemDialog = ({
               SERVING_TEMPERATURE_OF_LEVEL[recommendedServingTemperatureLevel],
             )
           )
-            setValue("recommendedServingTemperatureLevel", null);
+            setValue("recommendedServingTemperatureLevel", null, {
+              shouldDirty: true,
+            });
         }}
         options={servingTemperatureValues.map((value) => ({
           children: null,
@@ -439,6 +496,7 @@ const CatalogItemDialog = ({
             setValue(
               "recommendedServingTemperatureLevel",
               (event.target.value || null) as ServingTemperatureLevel | null,
+              { shouldDirty: true },
             )
           }
           select
@@ -542,6 +600,7 @@ const CatalogItemDialog = ({
             setValue(
               "recommendedSweetnessLevel",
               (event.target.value || null) as SweetnessLevel | null,
+              { shouldDirty: true },
             )
           }
           select
@@ -585,6 +644,7 @@ const CatalogItemDialog = ({
           setValue(
             "recommendedSpiceLevel",
             (event.target.value || null) as SpiceLevel | null,
+            { shouldDirty: true },
           )
         }
         select
@@ -623,6 +683,7 @@ const CatalogItemDialog = ({
           setValue(
             "fixedSpiceLevel",
             (event.target.value || null) as SpiceLevel | null,
+            { shouldDirty: true },
           )
         }
         select
@@ -664,8 +725,9 @@ const CatalogItemDialog = ({
         }
         label={`${tCatalog("items.suggestedPrice.label")} ${tCommon("optional")}`}
         name="suggestedPrice"
-        onBlur={register("suggestedPrice").onBlur}
-        onValueChange={({ value }) => setValue("suggestedPrice", value)}
+        onValueChange={({ value }) =>
+          setValue("suggestedPrice", value, { shouldDirty: true })
+        }
         placeholder={tCatalog("items.suggestedPrice.placeholder")}
         thousandSeparator=","
         value={suggestedPrice}
@@ -688,9 +750,8 @@ const CatalogItemDialog = ({
             }
             label={`${tCatalog("items.priceSpecification.price.label")} ${tCommon("optional")}`}
             name="priceSpecification.price"
-            onBlur={register("priceSpecification.price").onBlur}
             onValueChange={({ value }) =>
-              setValue("priceSpecification.price", value)
+              setValue("priceSpecification.price", value, { shouldDirty: true })
             }
             placeholder={tCatalog("items.priceSpecification.price.placeholder")}
             thousandSeparator=","
@@ -711,6 +772,7 @@ const CatalogItemDialog = ({
               setValue(
                 "priceSpecification.validFrom",
                 date ? date.format("YYYY-MM-DD") : "",
+                { shouldDirty: true },
               )
             }
             slotProps={{
@@ -741,6 +803,7 @@ const CatalogItemDialog = ({
               setValue(
                 "priceSpecification.validThrough",
                 date ? date.format("YYYY-MM-DD") : "",
+                { shouldDirty: true },
               )
             }
             slotProps={{
@@ -781,18 +844,22 @@ const CatalogItemDialog = ({
         label={`${tCatalog("items.modifierGroupIds.label")} ${tCommon("optional")}`}
         loading={modifierOptionsLoading}
         onAdd={({ id }) =>
-          setValue("modifierGroupIds", [...modifierGroupIds, id])
+          setValue("modifierGroupIds", [...modifierGroupIds, id], {
+            shouldDirty: true,
+          })
         }
         onMove={(fromIndex, toIndex) =>
           setValue(
             "modifierGroupIds",
             arrayMove(modifierGroupIds, fromIndex, toIndex),
+            { shouldDirty: true },
           )
         }
         onRemove={(index) =>
           setValue(
             "modifierGroupIds",
             modifierGroupIds.filter((_id, i) => i !== index),
+            { shouldDirty: true },
           )
         }
         options={modifierGroups.filter(
@@ -807,7 +874,9 @@ const CatalogItemDialog = ({
         helperText={tCatalog("items.excludedModifierIds.helperText")}
         label={`${tCatalog("items.excludedModifierIds.label")} ${tCommon("optional")}`}
         loading={modifierOptionsLoading}
-        onChange={(modifierIds) => setValue("excludedModifierIds", modifierIds)}
+        onChange={(modifierIds) =>
+          setValue("excludedModifierIds", modifierIds, { shouldDirty: true })
+        }
         options={modifierOptions.filter(
           ({ group, modifier }) =>
             modifierGroupIds.includes(group.id) ||
@@ -858,14 +927,21 @@ const CatalogItemDialog = ({
         helperText={tCatalog("items.addOns.helperText")}
         label={`${tCatalog("items.addOns.label")} ${tCommon("optional")}`}
         loading={addOnOptionsLoading}
-        onAdd={(option) => setValue("addOns", [...addOns, toAddOn(option)])}
+        onAdd={(option) =>
+          setValue("addOns", [...addOns, toAddOn(option)], {
+            shouldDirty: true,
+          })
+        }
         onMove={(fromIndex, toIndex) =>
-          setValue("addOns", arrayMove(addOns, fromIndex, toIndex))
+          setValue("addOns", arrayMove(addOns, fromIndex, toIndex), {
+            shouldDirty: true,
+          })
         }
         onRemove={(index) =>
           setValue(
             "addOns",
             addOns.filter((_addOn, i) => i !== index),
+            { shouldDirty: true },
           )
         }
         options={addOnOptions.filter(
@@ -880,7 +956,9 @@ const CatalogItemDialog = ({
           control={
             <Switch
               checked={discontinued}
-              onChange={(_event, checked) => setValue("discontinued", checked)}
+              onChange={(_event, checked) =>
+                setValue("discontinued", checked, { shouldDirty: true })
+              }
             />
           }
           label={tCatalog("items.discontinued.label")}

@@ -46,7 +46,7 @@ const CatalogModifierGroupDialog = ({
   const catalogModifierGroupFormSchema = useCatalogModifierGroupFormSchema();
   const {
     control,
-    formState: { errors },
+    formState: { dirtyFields, errors },
     handleSubmit,
     setValue,
   } = useForm<CatalogModifierGroupForm>({
@@ -78,9 +78,28 @@ const CatalogModifierGroupDialog = ({
       };
 
       if (group) {
+        const changes = {
+          ...(dirtyFields.displayName && { displayName: body.displayName }),
+          ...(dirtyFields.maxSelectionCount && {
+            maxSelectionCount: body.maxSelectionCount,
+          }),
+          ...(dirtyFields.minSelectionCount && {
+            minSelectionCount: body.minSelectionCount,
+          }),
+        };
+
+        if (!Object.keys(changes).length) {
+          closeDialog();
+
+          return;
+        }
+
         await apiClient.PATCH(
           "/api/catalog/modifier-groups/{catalogModifierGroupId}",
-          { params: { path: { catalogModifierGroupId: group.id } }, body },
+          {
+            params: { path: { catalogModifierGroupId: group.id } },
+            body: changes as typeof body,
+          },
         );
       } else {
         await apiClient.POST("/api/catalog/modifier-groups", { body });
@@ -119,10 +138,14 @@ const CatalogModifierGroupDialog = ({
             helperText: errors.displayName?.[lang]?.message,
             label: tMenus("modifierGroups.displayName.label"),
             onChange: (event) =>
-              setValue("displayName", {
-                ...displayNameValue,
-                [lang]: event.target.value,
-              }),
+              setValue(
+                "displayName",
+                {
+                  ...displayNameValue,
+                  [lang]: event.target.value,
+                },
+                { shouldDirty: true },
+              ),
             placeholder: tMenus("modifierGroups.displayName.placeholder"),
             required: true,
             value: displayNameValue?.[lang] || "",
@@ -140,7 +163,9 @@ const CatalogModifierGroupDialog = ({
         placeholder={tMenus("modifierGroups.minSelectionCount.placeholder")}
         value={minSelectionCount !== "" ? Number(minSelectionCount) : null}
         onValueChange={(value) =>
-          setValue("minSelectionCount", value != null ? String(value) : "")
+          setValue("minSelectionCount", value != null ? String(value) : "", {
+            shouldDirty: true,
+          })
         }
       />
       <NumberSpinner
@@ -154,7 +179,9 @@ const CatalogModifierGroupDialog = ({
         placeholder={tMenus("modifierGroups.maxSelectionCount.placeholder")}
         value={maxSelectionCount !== "" ? Number(maxSelectionCount) : null}
         onValueChange={(value) =>
-          setValue("maxSelectionCount", value != null ? String(value) : "")
+          setValue("maxSelectionCount", value != null ? String(value) : "", {
+            shouldDirty: true,
+          })
         }
       />
     </FormBox>

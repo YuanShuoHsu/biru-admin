@@ -63,7 +63,7 @@ const CatalogSectionDialog = ({
   const catalogSectionFormSchema = useCatalogSectionFormSchema();
   const {
     control,
-    formState: { errors },
+    formState: { dirtyFields, errors },
     handleSubmit,
     setValue,
   } = useForm<CatalogSectionForm>({
@@ -91,17 +91,24 @@ const CatalogSectionDialog = ({
       setDialog({ confirmLoading: true });
 
       if (section) {
+        const changes = {
+          ...(dirtyFields.description && { description }),
+          ...(dirtyFields.name && { name }),
+          ...(dirtyFields.parentCatalogSectionId && { parentCatalogSectionId }),
+          ...(imageSrc !== (section.imageUrl || null) && {
+            image: imageSrc && (await uploadImage(IMAGE_UPLOAD_PATH, imageSrc)),
+          }),
+        };
+
+        if (!Object.keys(changes).length) {
+          closeDialog();
+
+          return;
+        }
+
         await apiClient.PATCH("/api/catalog/sections/{catalogSectionId}", {
           params: { path: { catalogSectionId: section.id } },
-          body: {
-            description,
-            name,
-            parentCatalogSectionId,
-            ...(imageSrc !== (section.imageUrl || null) && {
-              image:
-                imageSrc && (await uploadImage(IMAGE_UPLOAD_PATH, imageSrc)),
-            }),
-          },
+          body: changes,
         });
       } else {
         await apiClient.POST("/api/catalog/sections", {
@@ -156,7 +163,9 @@ const CatalogSectionDialog = ({
         fullWidth
         label={`${tCatalog("sections.parent.label")} ${tCommon("optional")}`}
         onChange={(event) =>
-          setValue("parentCatalogSectionId", event.target.value || null)
+          setValue("parentCatalogSectionId", event.target.value || null, {
+            shouldDirty: true,
+          })
         }
         select
         slotProps={{
@@ -190,7 +199,11 @@ const CatalogSectionDialog = ({
             helperText: errors.name?.[lang]?.message,
             label: tCatalog("sections.name.label"),
             onChange: (event) =>
-              setValue("name", { ...nameValue, [lang]: event.target.value }),
+              setValue(
+                "name",
+                { ...nameValue, [lang]: event.target.value },
+                { shouldDirty: true },
+              ),
             placeholder: tCatalog("sections.name.placeholder"),
             required: true,
             value: nameValue?.[lang] || "",
@@ -203,10 +216,14 @@ const CatalogSectionDialog = ({
             maxRows: 4,
             multiline: true,
             onChange: (event) =>
-              setValue("description", {
-                ...descriptionValue,
-                [lang]: event.target.value,
-              }),
+              setValue(
+                "description",
+                {
+                  ...descriptionValue,
+                  [lang]: event.target.value,
+                },
+                { shouldDirty: true },
+              ),
             placeholder: tCatalog("sections.description.placeholder"),
             slotProps: { htmlInput: { maxLength: 160 } },
             value: descriptionValue?.[lang] || "",

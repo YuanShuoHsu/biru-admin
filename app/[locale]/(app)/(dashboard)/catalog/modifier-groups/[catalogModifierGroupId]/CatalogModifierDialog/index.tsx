@@ -96,9 +96,8 @@ const CatalogModifierDialog = ({
   const catalogModifierFormSchema = useCatalogModifierFormSchema();
   const {
     control,
-    formState: { errors },
+    formState: { dirtyFields, errors },
     handleSubmit,
-    register,
     setValue,
   } = useForm<CatalogModifierForm>({
     defaultValues: {
@@ -173,15 +172,40 @@ const CatalogModifierDialog = ({
       };
 
       if (modifier) {
+        const changes = {
+          ...(dirtyFields.cupSeal && { cupSeal: body.cupSeal }),
+          ...(dirtyFields.cupSize && { cupSize: body.cupSize }),
+          ...(dirtyFields.customerProvidedCup && {
+            customerProvidedCup: body.customerProvidedCup,
+          }),
+          ...(dirtyFields.displayName && { displayName: body.displayName }),
+          ...(dirtyFields.excludesModifierIds && {
+            excludesModifierIds: body.excludesModifierIds,
+          }),
+          ...(dirtyFields.priceAdjustment && {
+            priceAdjustment: body.priceAdjustment,
+          }),
+          ...(dirtyFields.requiresModifierIds && {
+            requiresModifierIds: body.requiresModifierIds,
+          }),
+          ...(dirtyFields.servingTemperatures && {
+            servingTemperatures: body.servingTemperatures,
+          }),
+          ...(dirtyFields.spiceLevel && { spiceLevel: body.spiceLevel }),
+          ...(imageSrc !== (modifier.imageUrl || null) && {
+            image: imageSrc && (await uploadImage(IMAGE_UPLOAD_PATH, imageSrc)),
+          }),
+        };
+
+        if (!Object.keys(changes).length) {
+          closeDialog();
+
+          return;
+        }
+
         await apiClient.PATCH("/api/catalog/modifiers/{catalogModifierId}", {
           params: { path: { catalogModifierId: modifier.id } },
-          body: {
-            ...body,
-            ...(imageSrc !== (modifier.imageUrl || null) && {
-              image:
-                imageSrc && (await uploadImage(IMAGE_UPLOAD_PATH, imageSrc)),
-            }),
-          },
+          body: changes,
         });
       } else {
         await apiClient.POST(
@@ -231,7 +255,9 @@ const CatalogModifierDialog = ({
       helperText={tCatalog(`modifiers.${name}.helperText`)}
       label={`${tCatalog(`modifiers.${name}.label`)} ${tCommon("optional")}`}
       loading={isLoading}
-      onChange={(modifierIds) => setValue(name, modifierIds)}
+      onChange={(modifierIds) =>
+        setValue(name, modifierIds, { shouldDirty: true })
+      }
       options={fieldOptions}
       placeholder={tCatalog(`modifiers.${name}.placeholder`)}
       value={value}
@@ -255,10 +281,14 @@ const CatalogModifierDialog = ({
             helperText: errors.displayName?.[lang]?.message,
             label: tMenus("modifiers.displayName.label"),
             onChange: (event) =>
-              setValue("displayName", {
-                ...displayNameValue,
-                [lang]: event.target.value,
-              }),
+              setValue(
+                "displayName",
+                {
+                  ...displayNameValue,
+                  [lang]: event.target.value,
+                },
+                { shouldDirty: true },
+              ),
             placeholder: tMenus("modifiers.displayName.placeholder"),
             required: true,
             value: displayNameValue?.[lang] || "",
@@ -280,8 +310,9 @@ const CatalogModifierDialog = ({
         }
         label={`${tCatalog("modifiers.priceAdjustment.label")} ${tCommon("optional")}`}
         name="priceAdjustment"
-        onBlur={register("priceAdjustment").onBlur}
-        onValueChange={({ value }) => setValue("priceAdjustment", value)}
+        onValueChange={({ value }) =>
+          setValue("priceAdjustment", value, { shouldDirty: true })
+        }
         placeholder={tCatalog("modifiers.priceAdjustment.placeholder")}
         thousandSeparator=","
         value={priceAdjustment}
@@ -296,7 +327,9 @@ const CatalogModifierDialog = ({
         }
         label={`${tMenus("items.servingTemperatures.label")} ${tCommon("optional")}`}
         onChange={(_event, value) =>
-          setValue("servingTemperatures", value as ServingTemperature[])
+          setValue("servingTemperatures", value as ServingTemperature[], {
+            shouldDirty: true,
+          })
         }
         options={servingTemperatureValues.map((value) => ({
           children: null,
@@ -313,7 +346,9 @@ const CatalogModifierDialog = ({
         }
         label={`${tCatalog("modifiers.cupSize.label")} ${tCommon("optional")}`}
         onChange={(event) =>
-          setValue("cupSize", (event.target.value || null) as CupSize | null)
+          setValue("cupSize", (event.target.value || null) as CupSize | null, {
+            shouldDirty: true,
+          })
         }
         select
         slotProps={{
@@ -347,7 +382,9 @@ const CatalogModifierDialog = ({
         }
         label={`${tCatalog("modifiers.cupSeal.label")} ${tCommon("optional")}`}
         onChange={(event) =>
-          setValue("cupSeal", (event.target.value || null) as CupSeal | null)
+          setValue("cupSeal", (event.target.value || null) as CupSeal | null, {
+            shouldDirty: true,
+          })
         }
         select
         slotProps={{
@@ -385,6 +422,7 @@ const CatalogModifierDialog = ({
           setValue(
             "spiceLevel",
             (event.target.value || null) as SpiceLevel | null,
+            { shouldDirty: true },
           )
         }
         select
@@ -417,7 +455,7 @@ const CatalogModifierDialog = ({
             <Switch
               checked={customerProvidedCup}
               onChange={(_event, checked) =>
-                setValue("customerProvidedCup", checked)
+                setValue("customerProvidedCup", checked, { shouldDirty: true })
               }
             />
           }
