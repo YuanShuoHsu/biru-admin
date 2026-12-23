@@ -220,6 +220,8 @@ const OrdersKitchen = ({
         item,
         ...(item.addOns ?? []),
       ]) {
+        if (item.otherStationMenuItemIds.includes(menuItemId)) continue;
+
         const size = modifiers?.find(({ cupSize }) => cupSize);
         const key = `${menuItemId}:${size?.cupSize ?? ""}`;
         const label = size

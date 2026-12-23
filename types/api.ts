@@ -15350,6 +15350,8 @@ export interface components {
       updatedAt: string;
       /** @description 已退款的數量，等於點餐數量時不必製作 */
       refundedQuantity: number;
+      /** @description 指定工作站時，主品項與套餐選項中由其他工作站製作的 menuItemId；沒指定工作站時為空 */
+      otherStationMenuItemIds: string[];
     };
     KitchenOrderResponseDto: {
       id: string;
