@@ -68,7 +68,7 @@ interface PrivacyContent {
 const privacyByLocale: Record<Locale, PrivacyContent> = {
   [LocaleEnum.ZhTW]: {
     title: "Biru Coffee 隱私權政策",
-    lastUpdated: "最近更新：2026/12/22",
+    lastUpdated: "最近更新：2026/12/24",
     intro:
       "我們依個人資料保護法第 8 條第 1 項，告知您我們如何蒐集、處理及利用您的個人資料。本政策適用於 Biru Coffee 的網站、線上點餐、候位、會員與相關服務。",
     tocTitle: "本頁目錄",
@@ -92,7 +92,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "行銷：會員訂閱 Email 時，寄送會員活動與優惠相關信件（例如會員等級的保級提醒）；您可以隨時在個人檔案設定或信中的連結取消訂閱。",
           "共享點餐：讓同一張共享點餐單的參與者看到彼此的暱稱、頭像與所點品項；會員未設定暱稱時，以通過審核的會員姓名作為暱稱。",
           "訂單回饋：讓門市閱讀並回覆您的意見，據以改善餐點與服務。",
-          "排行榜：依會員在各門市與全品牌的消費金額（扣除已退款的金額）與來店天數（全額退款的訂單不計），按月與歷來排出名次。",
+          "排行榜：依會員在各門市與全品牌的消費金額（扣除已退款的金額）與來店天數（全額退款與線上購買預購券的訂單不計），按月與歷來排出名次。",
           "名稱審核：審核會員姓名與排行榜暱稱是否含不當用語，通過審核的會員姓名才會在排行榜與共享點餐顯示給他人，通過審核的排行榜暱稱才會在排行榜顯示，未通過或尚在審核時，排行榜以匿名顯示；註冊或修改姓名時未通過審核，會請您改用其他姓名；已儲存的姓名未通過審核時，以 Email 請您更改。",
           "客服、錯誤排查、防止濫用與資訊安全，以及遵循法令義務（例如發票與帳簿的保存）。",
         ],
@@ -237,7 +237,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
   },
   [LocaleEnum.ZhCN]: {
     title: "Biru Coffee 隐私政策",
-    lastUpdated: "最近更新：2026/12/22",
+    lastUpdated: "最近更新：2026/12/24",
     intro:
       "我们依台湾个人资料保护法第 8 条第 1 项，告知您我们如何收集、处理及利用您的个人资料。本政策适用于 Biru Coffee 的网站、在线点餐、排队、会员与相关服务。",
     tocTitle: "本页目录",
@@ -261,7 +261,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "营销：会员订阅邮件时，发送会员活动与优惠相关邮件（例如会员等级的保级提醒）；您可以随时在个人资料设置或邮件中的链接取消订阅。",
           "共享点餐：让同一张共享点餐单的参与者看到彼此的昵称、头像与所点品项；会员未设置昵称时，以通过审核的会员姓名作为昵称。",
           "订单反馈：让门店阅读并回复您的意见，据以改进餐点与服务。",
-          "排行榜：依会员在各门店与全品牌的消费金额（扣除已退款的金额）与来店天数（全额退款的订单不计），按月与历来排出名次。",
+          "排行榜：依会员在各门店与全品牌的消费金额（扣除已退款的金额）与来店天数（全额退款与在线购买预购券的订单不计），按月与历来排出名次。",
           "名称审核：审核会员姓名与排行榜昵称是否含不当用语，通过审核的会员姓名才会在排行榜与共享点餐显示给他人，通过审核的排行榜昵称才会在排行榜显示，未通过或尚在审核时，排行榜以匿名显示；注册或修改姓名时未通过审核，会请您改用其他姓名；已保存的姓名未通过审核时，以邮件请您更改。",
           "客服、错误排查、防止滥用与信息安全，以及遵守法律义务（例如发票与账簿的保存）。",
         ],
@@ -406,7 +406,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
   },
   [LocaleEnum.En]: {
     title: "Biru Coffee Privacy Policy",
-    lastUpdated: "Last updated: 2026/12/22",
+    lastUpdated: "Last updated: 2026/12/24",
     intro:
       "This notice is provided under Article 8, Paragraph 1 of Taiwan's Personal Data Protection Act and explains how we collect, process, and use your personal data. It applies to Biru Coffee's website, online ordering, waitlist, membership, and related services.",
     tocTitle: "On this page",
@@ -432,7 +432,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "Marketing: if you subscribe to emails as a member, sending you emails about member activities and offers (such as reminders to keep your member tier). You can unsubscribe at any time in your profile settings or from the link in the email.",
           "Shared orders: letting participants in the same shared order see each other's nicknames, avatars, and items. If a member sets no nickname, their name is used if it has passed review.",
           "Order feedback: letting stores read and reply to your comments so they can improve their food and service.",
-          "Leaderboards: ranking members by spending (minus refunded amounts) and the number of days they visited (fully refunded orders do not count), at each store and across the brand, for each month and all time.",
+          "Leaderboards: ranking members by spending (minus refunded amounts) and the number of days they visited (fully refunded orders and online purchases of prepaid vouchers do not count), at each store and across the brand, for each month and all time.",
           "Name review: reviewing member names and leaderboard nicknames for inappropriate language. Only member names that pass review are shown to others on the leaderboards and in shared orders, and only leaderboard nicknames that pass review are shown on the leaderboards; until then, or if they do not pass, the leaderboards show you as anonymous. If a name you enter when signing up or editing your profile does not pass, we ask you to choose another; if a saved name does not pass, we email you to ask you to change it.",
           "Customer support, troubleshooting, abuse prevention, and information security, and complying with legal obligations (such as keeping invoices and accounting records).",
         ],
@@ -579,7 +579,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
   },
   [LocaleEnum.Ja]: {
     title: "Biru Coffee プライバシーポリシー",
-    lastUpdated: "最終更新日：2026/12/22",
+    lastUpdated: "最終更新日：2026/12/24",
     intro:
       "本ポリシーは、台湾の個人資料保護法第 8 条第 1 項に基づき、当社がお客様の個人データをどのように収集、処理、利用するかをお知らせするものです。Biru Coffee のウェブサイト、オンライン注文、順番待ち、会員および関連サービスに適用されます。",
     tocTitle: "目次",
@@ -605,7 +605,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "マーケティング：メール配信を登録している会員への、会員向けの活動や特典に関するメール（会員ランク維持のお知らせなど）の送信。プロフィール設定またはメール内のリンクからいつでも配信を停止できます。",
           "シェア注文：同じシェア注文の参加者がお互いのニックネーム、アバター、注文した商品を確認できるようにするため。会員がニックネームを設定しない場合は、審査を通過した会員の氏名をニックネームとして使います。",
           "注文へのコメント：店舗がご意見を確認・返信し、商品とサービスの改善に役立てるため。",
-          "ランキング：店舗ごとおよびブランド全体で、会員のご利用金額（返金済みの金額を差し引いたもの）と来店日数（全額返金された注文は数えません）をもとに、月別と累計の順位を算出するため。",
+          "ランキング：店舗ごとおよびブランド全体で、会員のご利用金額（返金済みの金額を差し引いたもの）と来店日数（全額返金された注文と、オンラインでの前売り券の購入は数えません）をもとに、月別と累計の順位を算出するため。",
           "名前の審査：会員の氏名とランキングのニックネームに不適切な表現が含まれていないかを審査し、審査を通過した会員の氏名のみをランキングとシェア注文で、審査を通過したランキングのニックネームのみをランキングで他の方に表示するため。審査中または通過しない場合、ランキングでは匿名で表示します。登録時または変更時の氏名が審査を通過しない場合は別の氏名をお願いし、保存済みの氏名が通過しない場合はメールで変更をお願いします。",
           "サポート対応、障害調査、不正利用の防止と情報セキュリティ、法令上の義務の履行（インボイスや帳簿の保存など）。",
         ],
@@ -752,7 +752,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
   },
   [LocaleEnum.Ko]: {
     title: "Biru Coffee 개인정보 처리방침",
-    lastUpdated: "최종 업데이트: 2026/12/22",
+    lastUpdated: "최종 업데이트: 2026/12/24",
     intro:
       "본 방침은 대만 개인정보보호법(個人資料保護法) 제8조 제1항에 따라 당사가 고객의 개인정보를 어떻게 수집, 처리, 이용하는지 안내합니다. Biru Coffee의 웹사이트, 온라인 주문, 대기, 회원 및 관련 서비스에 적용됩니다.",
     tocTitle: "목차",
@@ -778,7 +778,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "마케팅: 이메일 수신에 동의한 회원에게 회원 활동과 혜택 관련 이메일(예: 회원 등급 유지 안내)을 발송. 프로필 설정 또는 이메일의 링크에서 언제든지 수신을 거부할 수 있습니다.",
           "공유 주문: 같은 공유 주문의 참여자가 서로의 닉네임, 아바타, 주문 품목을 볼 수 있도록 하기 위함. 회원이 닉네임을 정하지 않으면 심사를 통과한 회원 이름을 닉네임으로 사용합니다.",
           "주문 의견: 매장이 의견을 확인하고 답변하여 메뉴와 서비스를 개선하기 위함.",
-          "순위표: 매장별 및 브랜드 전체에서 회원의 이용 금액(환불액 차감)과 방문 일수(전액 환불된 주문은 제외)를 기준으로 월별·누적 순위를 매기기 위함.",
+          "순위표: 매장별 및 브랜드 전체에서 회원의 이용 금액(환불액 차감)과 방문 일수(전액 환불된 주문과 온라인 선불권 구매는 제외)를 기준으로 월별·누적 순위를 매기기 위함.",
           "이름 심사: 회원 이름과 순위표 닉네임에 부적절한 표현이 있는지 심사하고, 심사를 통과한 회원 이름만 순위표와 공유 주문에서, 심사를 통과한 순위표 닉네임만 순위표에서 다른 사람에게 표시하기 위함. 심사 중이거나 통과하지 못하면 순위표에 익명으로 표시합니다. 가입하거나 수정할 때 입력한 이름이 심사를 통과하지 못하면 다른 이름을 요청하고, 저장된 이름이 통과하지 못하면 이메일로 변경을 요청합니다.",
           "고객 지원, 오류 조사, 남용 방지 및 정보 보안, 법적 의무 이행(영수증과 장부 보관 등).",
         ],
