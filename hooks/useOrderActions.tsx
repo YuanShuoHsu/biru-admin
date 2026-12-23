@@ -58,8 +58,14 @@ const StatusText = styled("span", {
   };
 });
 
-export const canIssueInvoice = ({ invoice, paymentDate }: AdminOrderResponse) =>
-  !!paymentDate && invoice?.status === "pending";
+export const canIssueInvoice = ({
+  invoice,
+  orderStatus,
+  paymentDate,
+}: AdminOrderResponse) =>
+  !!paymentDate &&
+  orderStatus !== "OrderReturned" &&
+  invoice?.status === "pending";
 
 export const canPrintInvoice = ({ invoice }: AdminOrderResponse) =>
   invoice?.status === "issued" &&
