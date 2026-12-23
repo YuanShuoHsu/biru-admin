@@ -90,6 +90,7 @@ export const useNavChildren = (): Record<string, NavItem[]> => {
     ],
     "/orders": [navItem("/orders/board"), navItem("/orders/list")],
     "/points": [navItem("/points/settings"), navItem("/points/reports")],
+    "/prepaid": [navItem("/prepaid/plans"), navItem("/prepaid/reports")],
     "/quant": [
       navItem("/quant/market"),
       navItem("/quant/bots"),

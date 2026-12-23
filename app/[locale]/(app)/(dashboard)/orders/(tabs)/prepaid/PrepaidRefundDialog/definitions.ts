@@ -1,0 +1,30 @@
+import { useTranslations } from "next-intl";
+import * as z from "zod";
+
+import { staffRefundReasonCodeValues } from "@/types/api";
+
+export const usePrepaidRefundFormSchema = () => {
+  const tValidation = useTranslations("validation");
+
+  return z
+    .object({
+      reason: z.string().trim(),
+      reasonCode: z.string().pipe(
+        z.enum(staffRefundReasonCodeValues, {
+          error: tValidation("refundReasonCode.notSelected"),
+        }),
+      ),
+    })
+    .refine(({ reason, reasonCode }) => reasonCode !== "other" || !!reason, {
+      error: tValidation("refundReason.required"),
+      path: ["reason"],
+    });
+};
+
+export type PrepaidRefundFormInput = z.input<
+  ReturnType<typeof usePrepaidRefundFormSchema>
+>;
+
+export type PrepaidRefundFormOutput = z.output<
+  ReturnType<typeof usePrepaidRefundFormSchema>
+>;

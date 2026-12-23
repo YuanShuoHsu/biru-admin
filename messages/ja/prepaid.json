@@ -1,0 +1,117 @@
+{
+  "actions": "操作",
+  "label": "前売り券",
+  "plans": {
+    "actions": {
+      "create": {
+        "success": "プラン「{name}」を追加しました",
+        "title": "プランを追加"
+      },
+      "delete": {
+        "confirm": "プラン<bold>{name}</bold>を削除しますか？削除すると元に戻せません。購入済みのプランは削除できないため、販売停止にしてください。",
+        "success": "プラン「{name}」を削除しました",
+        "title": "プランを削除"
+      },
+      "update": {
+        "success": "プラン「{name}」を更新しました",
+        "title": "プランを編集"
+      }
+    },
+    "catalogItem": {
+      "hint": "1枚につきこの商品1点と交換できます。セットも選べます。作成後は変更できません。",
+      "label": "交換できる商品",
+      "locked": "作成後は変更できません。別の商品にするには新しいプランを追加してください"
+    },
+    "createdAt": "作成日時",
+    "description": "お客様がサイトで購入し、次回以降の注文で使う券のプランです。全店舗で使え、有効期限はありません。",
+    "giftQuantity": "プレゼント枚数",
+    "isActive": {
+      "active": "販売中",
+      "hint": "停止すると購入できなくなります。購入済みの券は引き続き使えます",
+      "inactive": "販売停止",
+      "label": "販売する"
+    },
+    "label": "前売り券プラン",
+    "name": {
+      "label": "プラン名",
+      "placeholder": "例：ラテ前売り券 5枚購入で1枚プレゼント"
+    },
+    "paidQuantity": "購入枚数",
+    "total": "プラン価格",
+    "unitPriceHint": "新台湾ドルの整数。返金時はこの金額を全額返します。",
+    "updatedAt": "更新日時"
+  },
+  "purchases": {
+    "confirmationNumber": "注文番号",
+    "description": "この店舗で券を購入または使用した会員です。返金できるのは販売した店舗だけです。",
+    "escrowExpiresOn": "代金の保管期限",
+    "giftQuantity": "特典券",
+    "issueStatus": {
+      "failed": "発行失敗（自動で再試行）",
+      "issued": "発行済み",
+      "issuing": "発行中",
+      "label": "発行状況"
+    },
+    "label": "会員の前売り券",
+    "organizationName": "販売店舗",
+    "planName": "プラン",
+    "purchasedAt": "購入日時",
+    "refund": {
+      "amountWithQuantity": "返金額（{count}枚）",
+      "confirm": "<bold>{customer}</bold>様の「{name}」の未使用の有料券を、購入価格ですべて返金します。手数料はかかりません。返金すると元に戻せません。",
+      "manualAmount": "このうち {amount} はECPayで返金できません。店舗からお客様へ直接返金してください。",
+      "previewFailed": "返金額を試算できませんでした（{reason}）。閉じてからやり直してください。",
+      "reserved": "{count}枚は注文で使用中のため、今回は返金されません。",
+      "retryBlocked": "今回の返金は正常に送信されませんでした。閉じて開き直し、返金額を確認してから再試行してください。",
+      "success": "{customer}様に {amount} を返金しました",
+      "title": "券を返金",
+      "voidedGift": "未使用の特典券{count}枚は無効になります。"
+    },
+    "reservedQuantity": "注文で使用中",
+    "soldQuantity": "有料券",
+    "tickets": {
+      "empty": "発行された券はまだありません",
+      "redeemedAt": "{time} {organizationName}で使用、注文",
+      "reservedAt": "{organizationName}の注文で使用中、注文",
+      "settleError": "ECPayの処理に失敗しました。自動で再試行します（{reason}）",
+      "status": {
+        "invalid": "無効",
+        "redeemed": "使用済み",
+        "refunded": "返金済み",
+        "refunding": "返金処理中",
+        "replaced": "再発行済み",
+        "reserved": "注文で使用中",
+        "unused": "利用可能"
+      },
+      "ticketNo": "番号 {ticketNo}",
+      "title": "券の明細",
+      "type": {
+        "gift": "特典券",
+        "paid": "有料券",
+        "replacement": "再発行券"
+      }
+    },
+    "usableQuantity": "利用可能",
+    "userEmail": "会員メールアドレス",
+    "userName": "会員名"
+  },
+  "reports": {
+    "crossStoreNetAmount": "店舗間差額",
+    "giftRedeemedQuantity": "当店で使用された特典券",
+    "label": "前売り券レポート",
+    "month": "月",
+    "organizationName": "販売店舗",
+    "otherStoresRedeemedHereAmount": "他店の券の当店使用金額",
+    "outstandingAmount": "月末前受金",
+    "outstandingQuantity": "月末未使用枚数",
+    "redeemedAmount": "使用金額",
+    "redeemedAtOtherStoresAmount": "他店での使用金額",
+    "redeemedQuantity": "使用枚数",
+    "refundedAmount": "返金金額",
+    "refundedQuantity": "返金枚数",
+    "soldAmount": "販売金額",
+    "soldQuantity": "販売枚数",
+    "total": "月末時点の全店舗の未使用有料券：{quantity, number}枚、前受金 {amount, number}"
+  },
+  "unitPrice": "1枚の価格"
+}

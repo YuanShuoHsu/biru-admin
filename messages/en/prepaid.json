@@ -1,0 +1,117 @@
+{
+  "actions": "Actions",
+  "label": "Prepaid vouchers",
+  "plans": {
+    "actions": {
+      "create": {
+        "success": "Plan {name} created",
+        "title": "Create plan"
+      },
+      "delete": {
+        "confirm": "Are you sure you want to delete the plan <bold>{name}</bold>? This cannot be undone. A plan someone has bought cannot be deleted; stop selling it instead.",
+        "success": "Plan {name} deleted",
+        "title": "Delete plan"
+      },
+      "update": {
+        "success": "Plan {name} updated",
+        "title": "Edit plan"
+      }
+    },
+    "catalogItem": {
+      "hint": "Each voucher is good for one of this item, which can be a combo. It cannot be changed later.",
+      "label": "Item",
+      "locked": "Cannot be changed. To use another item, create a new plan."
+    },
+    "createdAt": "Created",
+    "description": "Customers buy these on the storefront and use the vouchers when they order later. Valid at every store, with no expiry date.",
+    "giftQuantity": "Free vouchers",
+    "isActive": {
+      "active": "On sale",
+      "hint": "When off, no one can buy it. Vouchers already sold can still be used.",
+      "inactive": "Not on sale",
+      "label": "On sale"
+    },
+    "label": "Voucher plans",
+    "name": {
+      "label": "Plan name",
+      "placeholder": "e.g. Latte: buy 5, get 1 free"
+    },
+    "paidQuantity": "Paid vouchers",
+    "total": "Plan price",
+    "unitPriceHint": "Whole New Taiwan dollars. Refunds return this amount in full.",
+    "updatedAt": "Updated"
+  },
+  "purchases": {
+    "confirmationNumber": "Order number",
+    "description": "Members who bought or used vouchers at this store. Only the store that sold them can refund.",
+    "escrowExpiresOn": "Held in custody until",
+    "giftQuantity": "Free",
+    "issueStatus": {
+      "failed": "Failed, will retry",
+      "issued": "Issued",
+      "issuing": "Being issued",
+      "label": "Issue status"
+    },
+    "label": "Member vouchers",
+    "organizationName": "Sold by",
+    "planName": "Plan",
+    "purchasedAt": "Purchased",
+    "refund": {
+      "amountWithQuantity": "Refund amount ({count, plural, one {# voucher} other {# vouchers}})",
+      "confirm": "Refund all unused paid vouchers of {name} for <bold>{customer}</bold> at the price paid, with no fee. This cannot be undone.",
+      "manualAmount": "ECPay cannot refund {amount} of this. The store must return it to the customer directly.",
+      "previewFailed": "Could not calculate the refund amount ({reason}). Close and try again.",
+      "reserved": "{count, plural, one {# voucher is} other {# vouchers are}} in use by an order and will not be refunded.",
+      "retryBlocked": "This refund was not submitted successfully. Close this window, open it again and check the amount before you retry.",
+      "success": "Refunded {amount} to {customer}",
+      "title": "Refund vouchers",
+      "voidedGift": "{count, plural, one {# unused free voucher} other {# unused free vouchers}} will become invalid."
+    },
+    "reservedQuantity": "In use by an order",
+    "soldQuantity": "Paid",
+    "tickets": {
+      "empty": "No vouchers issued yet",
+      "redeemedAt": "Used {time} at {organizationName}, order",
+      "reservedAt": "In use at {organizationName}, order",
+      "settleError": "ECPay could not process this; it will retry ({reason})",
+      "status": {
+        "invalid": "Invalid",
+        "redeemed": "Used",
+        "refunded": "Refunded",
+        "refunding": "Refund in progress",
+        "replaced": "Reissued",
+        "reserved": "In use by an order",
+        "unused": "Available"
+      },
+      "ticketNo": "No. {ticketNo}",
+      "title": "Voucher details",
+      "type": {
+        "gift": "Free",
+        "paid": "Paid",
+        "replacement": "Replacement"
+      }
+    },
+    "usableQuantity": "Available",
+    "userEmail": "Member email",
+    "userName": "Member name"
+  },
+  "reports": {
+    "crossStoreNetAmount": "Cross-store net",
+    "giftRedeemedQuantity": "Free vouchers used here",
+    "label": "Voucher report",
+    "month": "Month",
+    "organizationName": "Sold by",
+    "otherStoresRedeemedHereAmount": "Other stores’ vouchers used here",
+    "outstandingAmount": "Prepaid balance at month end",
+    "outstandingQuantity": "Unused at month end",
+    "redeemedAmount": "Used amount",
+    "redeemedAtOtherStoresAmount": "Used at other stores",
+    "redeemedQuantity": "Used",
+    "refundedAmount": "Refunded amount",
+    "refundedQuantity": "Refunded",
+    "soldAmount": "Sold amount",
+    "soldQuantity": "Sold",
+    "total": "Unused paid vouchers at month end, all stores: {quantity, number}, worth {amount, number}"
+  },
+  "unitPrice": "Price per voucher"
+}
