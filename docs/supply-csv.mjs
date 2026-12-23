@@ -228,8 +228,11 @@ const sourcedRows = sourced.map((name) => ({
   unitCode: unitCodeOf(name),
 }));
 
-const itemRows = menuTable("品項")
-  .filter((item) => item["狀態"] !== "先不匯入")
+const items = Object.groupBy(menuTable("品項"), (item) =>
+  item["狀態"] === "先不匯入" ? "excluded" : "included",
+);
+
+const itemRows = items.included
   .map((item) => item["品項"])
   .filter((name) => {
     if (!recipeBodyOf(name)) throw new Error(`recipes.md 沒有「${name}」`);
@@ -308,3 +311,6 @@ writeCsvs("docs:supply-csv", [
 ]);
 console.log(`\n不綁食譜的選項：${unbound.join("、")}`);
 console.log(`\n價格待補，先不匯入：\n${skipped.join("\n")}`);
+console.log(
+  `\nmenu.md 標為先不匯入：${(items.excluded ?? []).map((item) => item["品項"]).join("、")}`,
+);
