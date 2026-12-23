@@ -102,6 +102,15 @@ export const DEFAULT_ATTENDANCE_CALENDAR_VIEW: AttendanceCalendarView = "week";
 
 export const ATTENDANCE_AGENDA_DAYS = 12;
 
+// 打年份途中會經過西元 202 年這類年份，當時台北不是整整 +8，直接換算會早 6 分鐘而少一天，所以用畫面上的日期重組
+export const toStoreDate = (
+  value: dayjs.Dayjs | null,
+  format = "YYYY-MM-DD",
+) =>
+  value?.isValid()
+    ? dayjs.tz(value.format(format), STORE_TIMEZONE).toISOString()
+    : "";
+
 export const attendanceCalendarDate = (date?: string) =>
   (date && /^\d{4}-\d{2}-\d{2}$/.test(date)
     ? dayjs.tz(date, STORE_TIMEZONE)
