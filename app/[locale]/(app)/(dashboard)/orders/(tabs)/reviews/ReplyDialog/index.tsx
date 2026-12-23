@@ -19,7 +19,7 @@ import { useDialogStore } from "@/providers/dialog-store-provider";
 import type { ReplyOrderReviewDto, StoreOrderReview } from "@/types/orders";
 
 import { getErrorMessage } from "@/utils/errors";
-import { fetcher } from "@/utils/fetcher";
+import { type FetchError, fetcher } from "@/utils/fetcher";
 
 const ReviewStack = styled(Stack)(({ theme }) => ({
   alignItems: "flex-start",
@@ -68,7 +68,10 @@ const ReplyDialog = ({
         {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ reply } satisfies ReplyOrderReviewDto),
+          body: JSON.stringify({
+            reply,
+            previousRepliedAt: review.repliedAt,
+          } satisfies ReplyOrderReviewDto),
         },
       );
 
@@ -86,6 +89,8 @@ const ReplyDialog = ({
       enqueueSnackbar(getErrorMessage(error), { variant: "error" });
 
       setDialog({ confirmLoading: false });
+
+      if ((error as FetchError).status === 409) mutate();
     }
   };
 
