@@ -96,7 +96,7 @@ test("sets the Google review link and shows the change in the audit logs", async
 test("approves a tablet with its pairing code and revokes it", async ({
   page,
   playwright,
-  store: { slug },
+  store: { id: organizationId, slug },
 }) => {
   const tablet = await playwright.request.newContext();
   const currentTablet = () => tablet.get(`${API_URL}/api/tablets/current`);
@@ -138,6 +138,25 @@ test("approves a tablet with its pairing code and revokes it", async ({
   await confirmDialog(page, "Revoke tablet");
   await expect(rowOf(page, "Counter left")).toBeHidden();
   expect((await currentTablet()).status()).toBe(401);
+
+  await page.goto(
+    `/en/audit-logs?${new URLSearchParams({
+      filterField: "organizationId",
+      filterOperator: "is",
+      filterValue: organizationId,
+    })}`,
+  );
+  const update = page
+    .getByRole("row")
+    .filter({ has: page.getByRole("gridcell", { name: "Updated" }) });
+  await update.getByRole("gridcell").first().click();
+  await page.keyboard.press("End");
+  const revoked = page
+    .getByRole("gridcell")
+    .filter({ has: page.getByText("Revoked at", { exact: true }) });
+  await expect(revoked).toBeVisible();
+  await expect(revoked).not.toContainText(/\d{4}-\d{2}-\d{2}T/);
+
   await tablet.dispose();
 });
 
