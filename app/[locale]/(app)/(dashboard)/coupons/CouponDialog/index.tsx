@@ -44,7 +44,7 @@ import {
   couponScopeValues,
 } from "@/types/api";
 import type { CatalogItem, CatalogSection } from "@/types/catalog";
-import type { Coupon, CreateCouponDto } from "@/types/coupons";
+import type { Coupon, CreateCouponDto, UpdateCouponDto } from "@/types/coupons";
 import type { OrganizationResponse } from "@/types/organizations";
 
 import { getErrorMessage } from "@/utils/errors";
@@ -115,7 +115,7 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
   const couponFormSchema = useCouponFormSchema(coupon ?? undefined);
   const {
     control,
-    formState: { errors, isSubmitted },
+    formState: { dirtyFields, errors, isSubmitted },
     handleSubmit,
     register,
     setValue,
@@ -309,10 +309,22 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
         validThrough: values.validThrough || null,
       };
 
+      const changes: UpdateCouponDto = Object.fromEntries(
+        Object.entries(body).filter(
+          ([field]) => dirtyFields[field as keyof CouponFormValues],
+        ),
+      );
+
+      if (coupon && !Object.keys(changes).length) {
+        closeDialog();
+
+        return;
+      }
+
       await fetcher(coupon ? `/api/coupons/${coupon.id}` : "/api/coupons", {
         method: coupon ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
+        body: JSON.stringify(coupon ? changes : body),
       });
 
       enqueueSnackbar(
@@ -354,6 +366,7 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
         label={tCoupons("scope.label")}
         onChange={(e) =>
           setValue("scope", e.target.value as CouponFormValues["scope"], {
+            shouldDirty: true,
             shouldValidate: isSubmitted,
           })
         }
@@ -389,16 +402,21 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
           };
 
           setValue("applicableOrganizationIds", organizationIds, {
+            shouldDirty: true,
             shouldValidate: isSubmitted,
           });
-          setValue("menuItemIds", dropUnusable(menuItemIds, catalogItems));
+          setValue("menuItemIds", dropUnusable(menuItemIds, catalogItems), {
+            shouldDirty: true,
+          });
           setValue(
             "menuSectionIds",
             dropUnusable(menuSectionIds, catalogSections),
+            { shouldDirty: true },
           );
           setValue(
             "requiredMenuSectionIds",
             dropUnusable(requiredMenuSectionIds, catalogSections),
+            { shouldDirty: true },
           );
         }}
         getOptionDisabled={({ disabled }) => disabled}
@@ -434,7 +452,7 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
               setValue(
                 "menuSectionIds",
                 value.map(({ id }) => id),
-                { shouldValidate: isSubmitted },
+                { shouldDirty: true, shouldValidate: isSubmitted },
               )
             }
             loading={catalogLoading}
@@ -462,7 +480,7 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
               setValue(
                 "menuItemIds",
                 value.map(({ id }) => id),
-                { shouldValidate: isSubmitted },
+                { shouldDirty: true, shouldValidate: isSubmitted },
               )
             }
             loading={catalogLoading}
@@ -488,7 +506,7 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
               setValue(
                 "requiredMenuSectionIds",
                 value.map(({ id }) => id),
-                { shouldValidate: isSubmitted },
+                { shouldDirty: true, shouldValidate: isSubmitted },
               )
             }
             loading={catalogLoading}
@@ -520,7 +538,7 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
               setValue(
                 "maxDiscountedQuantity",
                 value != null ? String(value) : "",
-                { shouldValidate: isSubmitted },
+                { shouldDirty: true, shouldValidate: isSubmitted },
               )
             }
             placeholder={tCoupons("maxDiscountedQuantity.placeholder")}
@@ -541,7 +559,7 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
               setValue(
                 "discountType",
                 e.target.value as CouponFormValues["discountType"],
-                { shouldValidate: isSubmitted },
+                { shouldDirty: true, shouldValidate: isSubmitted },
               )
             }
             required
@@ -569,7 +587,10 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
             label={tCoupons("discountValue.label")}
             name="discountValue"
             onValueChange={({ value }) =>
-              setValue("discountValue", value, { shouldValidate: isSubmitted })
+              setValue("discountValue", value, {
+                shouldDirty: true,
+                shouldValidate: isSubmitted,
+              })
             }
             placeholder={tCoupons("discountValue.placeholder")}
             required
@@ -601,7 +622,10 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
         label={`${tCoupons("minSubtotal.label")} ${tCommon("optional")}`}
         name="minSubtotal"
         onValueChange={({ value }) =>
-          setValue("minSubtotal", value, { shouldValidate: isSubmitted })
+          setValue("minSubtotal", value, {
+            shouldDirty: true,
+            shouldValidate: isSubmitted,
+          })
         }
         placeholder={tCoupons("minSubtotal.placeholder")}
         slotProps={{
@@ -627,6 +651,7 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
             min={1}
             onValueChange={(value) =>
               setValue("totalLimit", value != null ? String(value) : "", {
+                shouldDirty: true,
                 shouldValidate: isSubmitted,
               })
             }
@@ -647,10 +672,12 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
             min={1}
             onValueChange={(value) => {
               setValue("perUserLimit", value != null ? String(value) : "", {
+                shouldDirty: true,
                 shouldValidate: isSubmitted,
               });
               // 每人上限僅會員可用：設定後強制關閉公開
-              if (value != null) setValue("isPublic", false);
+              if (value != null)
+                setValue("isPublic", false, { shouldDirty: true });
             }}
             placeholder={tCoupons("perUserLimit.placeholder")}
             value={perUserLimit !== "" ? Number(perUserLimit) : null}
@@ -671,6 +698,7 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
             min={1}
             onValueChange={(value) =>
               setValue("pointsCost", value != null ? String(value) : "", {
+                shouldDirty: true,
                 shouldValidate: isSubmitted,
               })
             }
@@ -705,6 +733,7 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
                     ? date.startOf("minute").toISOString()
                     : "Invalid Date",
                 {
+                  shouldDirty: true,
                   shouldValidate: isSubmitted,
                 },
               )
@@ -734,6 +763,7 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
                     ? date.startOf("minute").toISOString()
                     : "Invalid Date",
                 {
+                  shouldDirty: true,
                   shouldValidate: isSubmitted,
                 },
               )
@@ -756,7 +786,7 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
               setValue(
                 "issueTrigger",
                 e.target.value as CouponFormValues["issueTrigger"],
-                { shouldValidate: isSubmitted },
+                { shouldDirty: true, shouldValidate: isSubmitted },
               )
             }
             select
@@ -790,6 +820,7 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
               name="issueMinSpend"
               onValueChange={({ value }) =>
                 setValue("issueMinSpend", value, {
+                  shouldDirty: true,
                   shouldValidate: isSubmitted,
                 })
               }
@@ -814,7 +845,9 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
           control={
             <Switch
               checked={isActive}
-              onChange={(_, checked) => setValue("isActive", checked)}
+              onChange={(_, checked) =>
+                setValue("isActive", checked, { shouldDirty: true })
+              }
             />
           }
           label={tCoupons("isActive.label")}
@@ -827,7 +860,9 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
             <Switch
               checked={isClaimable && !isPointsRedeem}
               disabled={isPointsRedeem}
-              onChange={(_, checked) => setValue("isClaimable", checked)}
+              onChange={(_, checked) =>
+                setValue("isClaimable", checked, { shouldDirty: true })
+              }
             />
           }
           label={tCoupons("isClaimable.label")}
@@ -844,7 +879,9 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
             <Switch
               checked={isPublic && !isPointsRedeem && !hasPerUserLimit}
               disabled={isPointsRedeem || hasPerUserLimit}
-              onChange={(_, checked) => setValue("isPublic", checked)}
+              onChange={(_, checked) =>
+                setValue("isPublic", checked, { shouldDirty: true })
+              }
             />
           }
           label={tCoupons("isPublic.label")}
