@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 
 import AreaGradient from "../AreaGradient";
 import ChartCard from "../ChartCard";
-import type { DashboardRange } from "../definitions";
+import type { DashboardLinkPeriod, DashboardRange } from "../definitions";
 import { StyledBarChart } from "../styled";
 import { useDashboardCharts } from "../useDashboardCharts";
 
@@ -16,7 +16,7 @@ import {
 } from "@/types/api";
 import type { OrderStatsResponse } from "@/types/orders";
 
-import { emptyWhenAllZero } from "@/utils/dashboard";
+import { emptyWhenAllZero, getSalesReportHref } from "@/utils/dashboard";
 
 export interface MenuItemSales {
   id: string;
@@ -25,6 +25,7 @@ export interface MenuItemSales {
 }
 
 interface MenusProps {
+  linkPeriod?: DashboardLinkPeriod;
   loading?: boolean;
   orderStats?: OrderStatsResponse | null;
   range?: DashboardRange;
@@ -33,6 +34,7 @@ interface MenusProps {
 }
 
 const Menus = ({
+  linkPeriod,
   loading = false,
   orderStats,
   range,
@@ -45,6 +47,11 @@ const Menus = ({
 
   const { chartColor, countAxis, periodLabel, warningColor } =
     useDashboardCharts(range);
+
+  const reportHref =
+    orderStats?.previous.revenue === undefined
+      ? undefined
+      : getSalesReportHref(linkPeriod, "menuItem");
 
   const modifiers = orderStats?.modifiers ?? [];
   const modifierLabels = new Map(
@@ -87,6 +94,8 @@ const Menus = ({
         <Grid size={{ xs: 12, md: 6 }}>
           <ChartCard
             chartHeight={300}
+            href={reportHref}
+            linkHeaderOnly
             loading={loading}
             period={periodLabel}
             title={tDashboard("charts.topItems")}
