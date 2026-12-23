@@ -2,6 +2,7 @@ import { type Page, expect } from "@playwright/test";
 
 import { API_URL } from "./catalogItems";
 import { confirmDialog, openDialog } from "./dialogs";
+import { pollPrinter } from "./printer";
 import { test } from "./stores";
 
 const openInStore = (page: Page, slug: string) =>
@@ -66,7 +67,7 @@ test("makes table and counter QR codes, replaces them and brings the old ones ba
     await openDialog(page, "Replace QR codes");
     await confirmDialog(page, "Replace QR codes");
     await expect(
-      page.getByText("QR codes replaced. Download and put up the new ones."),
+      page.getByText("QR codes replaced. Print and put up the new ones."),
     ).toBeVisible();
     await expect(counter.getByText(printed, { exact: true })).toHaveCount(0);
     expect(await accepts(printed)).toBe(false);
@@ -144,4 +145,51 @@ test("sets up the invoice printer, shows its password once, resets and removes i
   await expect(
     card.getByRole("button", { name: "Set up printer" }),
   ).toBeVisible();
+});
+
+test("prints a slip for every table and for the counter on the invoice printer", async ({
+  page,
+  store,
+}) => {
+  test.slow();
+
+  await openInStore(page, store.slug);
+  const tables = cardOf(page, "Table ordering QR code");
+  const counter = cardOf(page, "Counter ordering QR code");
+  const printer = cardOf(page, "Invoice printer");
+  const printAll = tables.getByRole("button", {
+    name: "Print all table cards",
+  });
+
+  const dialog = await openDialog(page, "Set dine-in tables");
+  await dialog.getByRole("textbox", { name: "Dine-in tables" }).fill("3");
+  await confirmDialog(page, "Set dine-in tables");
+  await expect(printAll).toBeDisabled();
+
+  await printer.getByRole("button", { name: "Set up printer" }).click();
+  const password = printer.getByRole("textbox", { name: "Password" });
+  await expect(password).toBeVisible();
+  const credentials = {
+    password: await password.inputValue(),
+    username: await printer
+      .getByRole("textbox", { exact: true, name: "ID" })
+      .inputValue(),
+  };
+  expect(await pollPrinter(credentials)).toBe("");
+
+  await page.reload();
+  await expect(printAll).toBeEnabled();
+  await openDialog(page, "Print all table cards");
+  await confirmDialog(page, "Print all table cards");
+  await expect(page.getByText("Sent to the invoice printer")).toBeVisible();
+  expect((await pollPrinter(credentials)).match(/<ePOSPrint>/g)).toHaveLength(
+    3,
+  );
+
+  await counter.getByRole("button", { name: "Print slip" }).click();
+  await expect(async () => {
+    expect((await pollPrinter(credentials)).match(/<ePOSPrint>/g)).toHaveLength(
+      1,
+    );
+  }).toPass();
 });
