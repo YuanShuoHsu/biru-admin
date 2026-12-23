@@ -51,7 +51,8 @@
       "issued": "已发券",
       "issuing": "发券中",
       "label": "发券状态",
-      "refunded": "已改为退款"
+      "refunded": "已改为退款",
+      "refunding": "退款中"
     },
     "label": "会员预购券",
     "organizationName": "售出门店",

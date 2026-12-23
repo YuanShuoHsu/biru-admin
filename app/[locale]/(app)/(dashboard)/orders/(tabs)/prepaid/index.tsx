@@ -73,6 +73,7 @@ const ISSUE_STATUS_COLORS = {
   failed: "error",
   issued: "success",
   issuing: "warning",
+  refunding: "warning",
   refunded: "default",
 } as const satisfies Record<PrepaidPurchase["issueStatus"], ChipProps["color"]>;
 
