@@ -71,7 +71,7 @@ const OperatingCostDialog = ({
   const operatingCostFormSchema = useOperatingCostFormSchema();
   const {
     control,
-    formState: { errors, isSubmitted },
+    formState: { dirtyFields, errors, isSubmitted },
     handleSubmit,
     register,
     setError,
@@ -118,11 +118,27 @@ const OperatingCostDialog = ({
         note: values.note || null,
       };
 
+      const changes = {
+        ...(dirtyFields.category && { category: body.category }),
+        ...(dirtyFields.effectiveFrom && { effectiveFrom: body.effectiveFrom }),
+        ...(dirtyFields.inputTaxDeductible && {
+          inputTaxDeductible: body.inputTaxDeductible,
+        }),
+        ...(dirtyFields.monthlyAmount && { monthlyAmount: body.monthlyAmount }),
+        ...(dirtyFields.note && { note: body.note }),
+      };
+
+      if (operatingCost && !Object.keys(changes).length) {
+        closeDialog();
+
+        return;
+      }
+
       await (operatingCost
         ? apiClient.PATCH(
             "/api/organizations/{organizationSlug}/operating-costs/{operatingCostId}",
             {
-              body,
+              body: changes,
               params: {
                 path: { organizationSlug, operatingCostId: operatingCost.id },
               },
@@ -166,10 +182,11 @@ const OperatingCostDialog = ({
           const nextCategory = event.target
             .value as OperatingCostForm["category"];
 
-          setValue("category", nextCategory);
+          setValue("category", nextCategory, { shouldDirty: true });
           setValue(
             "inputTaxDeductible",
             INPUT_TAX_DEDUCTIBLE_BY_CATEGORY[nextCategory],
+            { shouldDirty: true },
           );
         }}
         required
@@ -190,7 +207,7 @@ const OperatingCostDialog = ({
           setValue(
             "effectiveFrom",
             value?.isValid() ? value.format(MONTH_FORMAT) : "",
-            { shouldValidate: isSubmitted },
+            { shouldDirty: true, shouldValidate: isSubmitted },
           )
         }
         slotProps={{
@@ -223,7 +240,10 @@ const OperatingCostDialog = ({
         label={tReports("operatingCosts.monthlyAmount.label")}
         name="monthlyAmount"
         onValueChange={({ value }) =>
-          setValue("monthlyAmount", value, { shouldValidate: isSubmitted })
+          setValue("monthlyAmount", value, {
+            shouldDirty: true,
+            shouldValidate: isSubmitted,
+          })
         }
         required
         thousandSeparator=","
@@ -237,7 +257,7 @@ const OperatingCostDialog = ({
               <Checkbox
                 checked={inputTaxDeductible}
                 onChange={(_, checked) =>
-                  setValue("inputTaxDeductible", checked)
+                  setValue("inputTaxDeductible", checked, { shouldDirty: true })
                 }
               />
             }

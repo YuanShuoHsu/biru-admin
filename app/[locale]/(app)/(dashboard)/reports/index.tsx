@@ -34,6 +34,7 @@ import {
   SALES_MONEY_FIELDS,
   toStoreDate,
 } from "./definitions";
+import InvoiceReconciliation from "./InvoiceReconciliation";
 import MenuEngineeringChart from "./MenuEngineeringChart";
 
 import DataGrid from "@/components/DataGrid";
@@ -288,6 +289,7 @@ const ReportTable = ({
   });
 
   const apiRef = useGridApiRef();
+  const reconciliationApiRef = useGridApiRef();
 
   const dateFilterOperators = useDateFilterOperators();
   const enumFilterOperators = useEnumFilterOperators();
@@ -346,6 +348,7 @@ const ReportTable = ({
     onSuccess: () => {
       setTimeout(() => {
         apiRef.current?.autosizeColumns(autosizeOptions);
+        reconciliationApiRef.current?.autosizeColumns(autosizeOptions);
       }, 0);
     },
   };
@@ -909,6 +912,18 @@ const ReportTable = ({
           loading={loading || isValidatingInvoices}
           rows={invoices?.anomalies ?? []}
         />
+        {invoices && (
+          <InvoiceReconciliation
+            currency={currency}
+            gridProps={{
+              ...REPORT_DATA_GRID_PROPS,
+              apiRef: reconciliationApiRef,
+              loading: loading || isValidatingInvoices,
+            }}
+            organizationSlug={organization.slug}
+            reconciliation={invoices.reconciliation}
+          />
+        )}
       </>
     );
 
