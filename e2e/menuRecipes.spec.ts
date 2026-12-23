@@ -3,12 +3,16 @@ import { type Page, expect, mergeTests } from "@playwright/test";
 import { API_URL, test as catalogTest, getJson } from "./catalogItems";
 import { confirmDialog, openDialog, openFromRow, rowOf } from "./dialogs";
 import { createIngredient, createRecipe, ingredientNamed } from "./ingredients";
+import { joinsMenuSocket } from "./pages";
 import { json } from "./staff";
 import { test as storeTest } from "./stores";
 
-// 在自己的門市用 105 元販售測試品項；品項要先停售才能刪
+// 在自己的門市用 105 元販售測試品項；品項要先停售、選項的食譜要先刪，目錄才能刪
 const test = mergeTests(catalogTest, storeTest).extend<{ menuItemId: string }>({
-  menuItemId: async ({ catalog: { itemId }, store, storeAdmin }, provide) => {
+  menuItemId: async (
+    { catalog: { itemId, modifierId }, store, storeAdmin },
+    provide,
+  ) => {
     const { id, offer } = await json<{ id: string; offer: { id: string } }>(
       await storeAdmin.post(
         `${API_URL}/api/organizations/${store.slug}/menu-items`,
@@ -18,6 +22,16 @@ const test = mergeTests(catalogTest, storeTest).extend<{ menuItemId: string }>({
 
     await provide(id);
 
+    const { recipe } = await getJson<{ recipe: { id: string } | null }>(
+      storeAdmin,
+      `${API_URL}/api/organizations/${store.slug}/catalog-modifiers/${modifierId}/recipe`,
+    );
+    if (recipe) {
+      const deleted = await storeAdmin.delete(
+        `${API_URL}/api/recipes/${recipe.id}`,
+      );
+      expect(deleted.ok(), await deleted.text()).toBe(true);
+    }
     await json(
       await storeAdmin.patch(`${API_URL}/api/offers/${offer.id}/availability`, {
         data: { availability: "Discontinued" },
@@ -130,6 +144,7 @@ test("deducts a wasted item's ingredients and warns about low stock", async ({
   storeAdmin,
 }) => {
   const flour = await createIngredient(storeAdmin, slug, "Flour", {
+    labelsConfirmed: true,
     lowStockThreshold: "4900",
   });
   await createRecipe(
@@ -140,8 +155,10 @@ test("deducts a wasted item's ingredients and warns about low stock", async ({
     { menuItemId },
   );
 
+  const joined = joinsMenuSocket(page);
   await page.goto(`/en/inventory/ingredients?organization=${slug}`);
   await expect(rowOf(page, "Flour")).toBeVisible();
+  await joined();
   const dialog = await openDialog(page, "Record product waste");
   await dialog.getByRole("combobox", { name: "Item" }).fill(name);
   await page.getByRole("option", { name }).click();
