@@ -47,10 +47,10 @@ export const useLogout = () => {
           await unsubscribePush();
 
           const { data, error } = await authClient.getSession();
-          if (error) router.refresh();
-          else setSession(data);
+          if (!error) setSession(data);
+          if (error || data) router.refresh();
 
-          await mutate(deviceSessionsKey);
+          await mutate((key) => !!data || key === deviceSessionsKey);
 
           enqueueSnackbar(tAuth("signOut.success", { email }), {
             variant: "success",

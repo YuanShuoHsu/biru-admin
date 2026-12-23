@@ -4,7 +4,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { useParams } from "next/navigation";
 import { enqueueSnackbar } from "notistack";
 import { useCallback, useMemo, useState } from "react";
-import useSWR from "swr";
+import useSWR, { useSWRConfig } from "swr";
 
 import InviteMemberDialog from "./InviteMemberDialog";
 import UpdateMemberRoleDialog from "./UpdateMemberRoleDialog";
@@ -174,6 +174,7 @@ const OrganizationsSlugMembers = ({
   const { mutate: mutateOrganizations } = useOrganizations();
   const { mutate: mutateDefaultOrganizationSlug } =
     useDefaultOrganizationSlug();
+  const { mutate: mutateAll } = useSWRConfig();
 
   const tMembers = useTranslations("organizations.members");
   const tOrganizations = useTranslations("organizations");
@@ -487,16 +488,20 @@ const OrganizationsSlugMembers = ({
                   { variant: "error" },
                 );
 
-                const revoked =
-                  session &&
-                  (await authClient.multiSession.revoke({
+                if (session)
+                  await authClient.multiSession.revoke({
                     sessionToken: session.session.token,
-                  }));
+                  });
 
                 await unsubscribePush();
 
-                if (!revoked?.error) setSession(null);
+                const { data: nextSession, error } =
+                  await authClient.getSession();
+                if (!error) setSession(nextSession);
+
                 router.replace("/");
+                if (error || nextSession) router.refresh();
+                if (nextSession) await mutateAll(() => true);
 
                 return;
               }
@@ -517,6 +522,7 @@ const OrganizationsSlugMembers = ({
   }, [
     activeOrganization.name,
     isPlatformAdmin,
+    mutateAll,
     mutateDefaultOrganizationSlug,
     mutateOrganizations,
     organizationId,
