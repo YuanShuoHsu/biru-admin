@@ -5,7 +5,11 @@ import createClient, { type Middleware } from "openapi-fetch";
 
 import type { paths } from "@/types/api";
 
-import { type FetchError, redirectIfTwoFactorRequired } from "@/utils/fetcher";
+import {
+  type FetchError,
+  fetchOrNetworkError,
+  redirectIfTwoFactorRequired,
+} from "@/utils/fetcher";
 
 const acceptLanguageMiddleware: Middleware = {
   onRequest: ({ request }) => {
@@ -45,6 +49,7 @@ const throwOnErrorMiddleware: Middleware = {
 export const apiClient = createClient<paths>({
   baseUrl: process.env.NEXT_PUBLIC_NEST_URL,
   credentials: "include",
+  fetch: fetchOrNetworkError,
 });
 
 apiClient.use(acceptLanguageMiddleware, throwOnErrorMiddleware);

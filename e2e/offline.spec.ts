@@ -6,6 +6,8 @@ import {
 } from "../constants/errors";
 import auth from "../messages/zh-TW/auth.json";
 
+import { storageStateOf } from "./auth";
+
 test("lets staff retry when the connection drops", async ({ page }) => {
   const signInUrl = "**/api/auth/sign-in/social";
   await page.route(signInUrl, (route) => route.abort());
@@ -41,4 +43,21 @@ test("translates the rate limit message", async ({ page }) => {
       page.getByText(tooManyRequestsMessages["zh-TW"]).first(),
     ).toBeVisible({ timeout: 1_000 });
   }).toPass();
+});
+
+test.describe("signed in", () => {
+  test.use({ storageState: storageStateOf("OWNER") });
+
+  test("translates the error when an api request cannot connect", async ({
+    page,
+  }) => {
+    await page.route("**/api/organizations/*/business-day", (route) =>
+      route.abort(),
+    );
+    await page.goto("/zh-TW/organizations/e2e-store/location");
+
+    await expect(
+      page.getByText(networkErrorMessages["zh-TW"]).first(),
+    ).toBeVisible();
+  });
 });
