@@ -17,7 +17,13 @@ import {
   listingOf,
   test,
 } from "./catalogItems";
-import { confirmDialog, fillDate, openRowDialog, rowOf } from "./dialogs";
+import {
+  confirmDialog,
+  fillDate,
+  fillLocalizedText,
+  openRowDialog,
+  rowOf,
+} from "./dialogs";
 
 const listingsPath = (name: string) =>
   `/en/menus/listings?${new URLSearchParams({ organization: "e2e-store", quickFilterValue: name })}`;
@@ -82,7 +88,7 @@ test.describe("as a store admin", () => {
       eligibleQuantity: { maxValue: 3 },
       inventoryLevel: { unitText: "cup", value: 20 },
       price: "110.00",
-      priceSpecification: { price: "95.00" },
+      priceSpecification: { price: "95" },
     });
   });
 
@@ -190,10 +196,7 @@ test.describe("as a store admin", () => {
           .click({ timeout: 1_000 });
       await expect(dialog).toBeVisible({ timeout: 1_000 });
     }).toPass();
-    await dialog.getByRole("tab", { name: "English" }).click();
-    await dialog
-      .getByRole("textbox", { name: "Description" })
-      .fill(description);
+    await fillLocalizedText(dialog, "Description", description);
     await confirmDialog(page, "Edit menu");
 
     await expect(page.getByText(description, { exact: true })).toBeVisible();
@@ -279,7 +282,7 @@ test.describe("as a platform admin", () => {
       `${API_URL}/api/catalog/items/${itemId}`,
     );
     expect(saved).toMatchObject({
-      priceSpecification: { price: "125.00" },
+      priceSpecification: { price: "125" },
       suggestedPrice: "150.00",
     });
     expect(saved.priceSpecification?.validFrom).toBeTruthy();

@@ -210,7 +210,23 @@ test("saves the store's tax registration", async ({ page, store }) => {
   await taxId.fill("04595257");
   await fillDate(page, dialog, "Business suspended from", "01012030");
   await fillDate(page, dialog, "Business resumed on", "02012030");
-  await confirmDialog(page, "Edit tax registration");
+  await expect(taxId).toHaveAttribute("aria-invalid", "false");
+  await expect(
+    dialog.getByRole("group", { name: "Business suspended from" }),
+  ).toHaveText(/01.*01.*2030/);
+  await expect(
+    dialog.getByRole("group", { name: "Business resumed on" }),
+  ).toHaveText(/02.*01.*2030/);
+  const [saved] = await Promise.all([
+    page.waitForResponse(
+      (response) =>
+        response.url().endsWith("/tax-registration") &&
+        response.request().method() === "PUT",
+    ),
+    dialog.getByRole("button", { name: "Confirm" }).click(),
+  ]);
+  expect(saved.status(), await saved.text()).toBe(200);
+  await expect(dialog).toBeHidden();
 
   await expect(page.getByText("04595257", { exact: true })).toBeVisible();
   expect(
