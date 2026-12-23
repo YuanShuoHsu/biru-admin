@@ -1,4 +1,6 @@
 import { type APIRequestContext, type Page, expect } from "@playwright/test";
+import { randomUUID } from "node:crypto";
+import { readFile } from "node:fs/promises";
 
 import type {
   PayrollEarningType,
@@ -14,6 +16,7 @@ import {
   rowOf,
 } from "./dialogs";
 import {
+  type AttendanceApi,
   addDays,
   at,
   json,
@@ -30,6 +33,51 @@ const payrollUrlOf = (attendanceUrl: string) =>
 const listOf = async <T>(request: APIRequestContext, url: string) =>
   (await json<{ data: T[] }>(await request.get(url))).data;
 
+const lastMonth = () => addDays(`${today().slice(0, 7)}-01`, -1).slice(0, 7);
+
+// 發薪日和職災費率設好、有一天打完卡的班，薪資單才能覆核
+const workOneDay = async (
+  attendance: AttendanceApi,
+  employeeRequest: APIRequestContext,
+  employeeId: string,
+  storeAdmin: APIRequestContext,
+  month: string,
+) => {
+  // 避開週五例假和週六休息
+  const workday = Array.from({ length: 7 }, (_, index) =>
+    addDays(`${month}-08`, index),
+  ).find((date) => weekdayOf(date) === 2)!;
+  await attendance.saveSettings({
+    occupationalExperienceRateMicros: 1100,
+    payday: 5,
+  });
+  const [shift] = await attendance.createShifts([
+    { date: workday, employeeId },
+  ]);
+  const { id } = await json<{ id: string }>(
+    await employeeRequest.post(`${attendance.url}/requests`, {
+      data: {
+        correctedEvents: [
+          { action: "clockIn", occurredAt: at(workday, "09:00") },
+          { action: "clockOut", occurredAt: at(workday, "18:00") },
+        ],
+        endsAt: at(workday, "18:00"),
+        kind: "correction",
+        reason: "E2E",
+        shiftId: shift.id,
+        startsAt: at(workday, "09:00"),
+      },
+    }),
+  );
+  await json(
+    await storeAdmin.patch(`${attendance.url}/requests/${id}/review`, {
+      data: { status: "approved" },
+    }),
+  );
+
+  return workday;
+};
+
 const open = (page: Page, path: string, slug: string) =>
   page.goto(`/en/attendance/${path}?organization=${slug}`);
 
@@ -44,7 +92,7 @@ test("pays last month: pay settings, blocked draft, review, publish and payslip"
   test.setTimeout(150_000);
 
   const payrollUrl = payrollUrlOf(attendance.url);
-  const month = addDays(`${today().slice(0, 7)}-01`, -1).slice(0, 7);
+  const month = lastMonth();
   await saveEmployee(storeAdmin, attendance, employee.request, {
     hiredAt: at(addDays(today(), -100), "00:00"),
   });
@@ -110,37 +158,12 @@ test("pays last month: pay settings, blocked draft, review, publish and payslip"
     await expect(blockers).toBeHidden();
   });
 
-  // 避開週五例假和週六休息
-  const workday = Array.from({ length: 7 }, (_, index) =>
-    addDays(`${month}-08`, index),
-  ).find((date) => weekdayOf(date) === 2)!;
-  await attendance.saveSettings({
-    occupationalExperienceRateMicros: 1100,
-    payday: 5,
-  });
-  const [shift] = await attendance.createShifts([
-    { date: workday, employeeId: employee.id },
-  ]);
-  const { id: correctionId } = await json<{ id: string }>(
-    await employee.request.post(`${attendance.url}/requests`, {
-      data: {
-        correctedEvents: [
-          { action: "clockIn", occurredAt: at(workday, "09:00") },
-          { action: "clockOut", occurredAt: at(workday, "18:00") },
-        ],
-        endsAt: at(workday, "18:00"),
-        kind: "correction",
-        reason: "E2E",
-        shiftId: shift.id,
-        startsAt: at(workday, "09:00"),
-      },
-    }),
-  );
-  await json(
-    await storeAdmin.patch(
-      `${attendance.url}/requests/${correctionId}/review`,
-      { data: { status: "approved" } },
-    ),
+  const workday = await workOneDay(
+    attendance,
+    employee.request,
+    employee.id,
+    storeAdmin,
+    month,
   );
 
   await test.step("recalculate once it is fixed", async () => {
@@ -254,7 +277,7 @@ test("adds, renames and deletes a pay item", async ({
   expect(await items()).toEqual([]);
 });
 
-test("fills in the filing details that go into the yearly withholding file", async ({
+test("fills in the filing details and downloads the yearly withholding file", async ({
   attendance,
   employee,
   page,
@@ -264,11 +287,52 @@ test("fills in the filing details that go into the yearly withholding file", asy
   test.slow();
 
   const businessNumber = "04595257";
-  const year = Number(today().slice(0, 4));
-  const summary = async () =>
-    storeAdmin.get(
-      `${payrollUrlOf(attendance.url)}/withholding-certificates?year=${year}`,
-    );
+  const payrollUrl = payrollUrlOf(attendance.url);
+  const month = lastMonth();
+  await saveEmployee(storeAdmin, attendance, employee.request, {
+    hiredAt: at(addDays(today(), -100), "00:00"),
+  });
+  await json(
+    await storeAdmin.put(`${payrollUrl}/terms`, {
+      data: {
+        allowanceCents: "0",
+        effectiveFrom: `${month}-01`,
+        employeeId: employee.id,
+        insurance: {
+          employerPercent: 6,
+          healthDependents: 0,
+          taxMethod: "resident5",
+          voluntaryHealthInsurance: false,
+          voluntaryPercent: 0,
+          withholdingDependents: 0,
+        },
+        otherDeductionCents: "0",
+        salaryCents: "4800000",
+        salaryType: "monthly",
+      },
+    }),
+  );
+  await workOneDay(
+    attendance,
+    employee.request,
+    employee.id,
+    storeAdmin,
+    month,
+  );
+  const { id, paidOn } = await json<PayrollStatement>(
+    await storeAdmin.post(`${payrollUrl}/statements`, {
+      data: { employeeId: employee.id, idempotencyKey: randomUUID(), month },
+    }),
+  );
+  for (const action of ["review", "publish"])
+    expect(
+      await json(
+        await storeAdmin.patch(`${payrollUrl}/statements/${action}`, {
+          data: { ids: [id], reason: "" },
+        }),
+      ),
+    ).toMatchObject({ skipped: [], succeeded: [id] });
+
   // 公司登記資料要連經濟部查，測試給固定的
   await page.route("**/api/gcis/**", (route) =>
     route.fulfill({
@@ -279,60 +343,73 @@ test("fills in the filing details that go into the yearly withholding file", asy
       json: { address: "E2E Road", name: "E2E", representativeName: "Chen" },
     }),
   );
-
-  await open(page, "payroll/withholding", store.slug);
+  const year = Number(paidOn!.slice(0, 4));
+  await page.goto(
+    `/en/attendance/payroll/withholding?organization=${store.slug}&year=${year}`,
+  );
+  const download = page.getByRole("button", { name: "Download filing file" });
+  // 按鈕停用時，提示和標籤都在外層
   await expect(
-    page.getByText("Fill in the withholding unit details first"),
+    page.getByLabel("Fill in the withholding unit details first"),
   ).toBeVisible();
 
-  const unit = await openDialog(page, "Withholding unit details");
-  await unit
-    .getByRole("textbox", { name: "Business ID number" })
-    .fill(businessNumber);
-  await expect(
-    unit.getByRole("textbox", { name: "Withholding unit name" }),
-  ).toHaveValue("E2E");
-  for (const [label, value] of [
-    ["Contact person", "Lin"],
-    ["Tax office code", "H01"],
-    ["Withholding tax registration number", "123456789"],
-    ["Contact phone", "03-1234567"],
-    ["Email", "owner@e2e.test"],
-  ])
-    await unit.getByRole("textbox", { name: label }).fill(value);
-  await unit.getByRole("button", { name: "Save" }).click();
-  await expect(page.getByText("Withholding unit details saved")).toBeVisible();
-  expect(await (await summary()).json()).toMatchObject({
-    unit: { businessNumber, representativeName: "Chen", taxOfficeCode: "H01" },
+  await test.step("withholding unit", async () => {
+    const unit = await openDialog(page, "Withholding unit details");
+    await unit
+      .getByRole("textbox", { name: "Business ID number" })
+      .fill(businessNumber);
+    await expect(
+      unit.getByRole("textbox", { name: "Withholding unit name" }),
+    ).toHaveValue("E2E");
+    for (const [label, value] of [
+      ["Contact person", "Lin"],
+      ["Tax office code", "H01"],
+      ["Withholding tax registration number", "123456789"],
+      ["Contact phone", "03-1234567"],
+      ["Email", "owner@e2e.test"],
+    ])
+      await unit.getByRole("textbox", { name: label }).fill(value);
+    await unit.getByRole("button", { name: "Save" }).click();
+    await expect(
+      page.getByText("Withholding unit details saved"),
+    ).toBeVisible();
+    await expect(
+      page.getByLabel(/missing their national ID number/),
+    ).toBeVisible();
   });
 
-  await open(page, "settings/employees", store.slug);
-  const row = page.getByRole("row").filter({ hasText: employee.email });
-  const identity = await openFromRow(
-    page,
-    row,
-    "Edit filing details",
-    `Filing details for ${employee.name}`,
-  );
-  const taxId = identity.getByRole("textbox", { name: "National ID number" });
-  await identity
-    .getByRole("textbox", { name: "Registered address" })
-    .fill("E2E Road");
-  // 檢查碼不對的身分證號不能存
-  await taxId.fill("A123456788");
-  await identity.getByRole("button", { name: "Save" }).click();
-  await expect(identity).toBeVisible();
-  await taxId.fill("A123456789");
-  await identity.getByRole("button", { name: "Save" }).click();
-  await expect(page.getByText("Filing details saved")).toBeVisible();
+  await test.step("national ID number and address", async () => {
+    const identity = await openFromRow(
+      page,
+      page.getByRole("row"),
+      "Edit filing details",
+      `Filing details for ${employee.name}`,
+    );
+    const taxId = identity.getByRole("textbox", { name: "National ID number" });
+    await identity
+      .getByRole("textbox", { name: "Registered address" })
+      .fill("E2E Road");
+    // 檢查碼不對的身分證號不能存
+    await taxId.fill("A123456788");
+    await identity.getByRole("button", { name: "Save" }).click();
+    await expect(
+      page.getByText("The national ID number check digit is invalid."),
+    ).toBeVisible();
+    await taxId.fill("A123456789");
+    await identity.getByRole("button", { name: "Save" }).click();
+    await expect(page.getByText("Filing details saved")).toBeVisible();
+    await expect(page.getByText("A123456789")).toHaveCount(0);
+  });
 
-  const file = await json<{ content: string; fileName: string }>(
-    await storeAdmin.get(
-      `${payrollUrlOf(attendance.url)}/withholding-file?year=${year}`,
-    ),
-  );
-  expect(file.fileName).toBe(`${businessNumber}.${year - 1911}.U8`);
-  expect(file.content).toContain(`H01||${businessNumber}|1|E2E|E2E Road`);
+  await expect(download).toBeEnabled();
+  const [file] = await Promise.all([
+    page.waitForEvent("download"),
+    download.click(),
+  ]);
+  expect(file.suggestedFilename()).toBe(`${businessNumber}.${year - 1911}.U8`);
+  const content = await readFile(await file.path(), "utf8");
+  // 給付總額、扣 5%、給付淨額
+  expect(content).toContain("|50|A123456789|0|48000|2400|45600|");
 });
 
 test("saves where staff may punch, the payday and the overtime consent", async ({

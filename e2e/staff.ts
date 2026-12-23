@@ -27,7 +27,7 @@ interface Employee extends Staff {
   id: string;
 }
 
-interface Attendance {
+export interface AttendanceApi {
   createShifts: (
     shifts: { date: string; employeeId: string; from?: string; to?: string }[],
   ) => Promise<AttendanceShift[]>;
@@ -84,7 +84,7 @@ const userIdOf = async (request: APIRequestContext) =>
 
 export const saveEmployee = async (
   storeAdmin: APIRequestContext,
-  { url }: Attendance,
+  { url }: AttendanceApi,
   request: APIRequestContext,
   changes: Partial<SaveAttendanceEmployee> = {},
 ) => {
@@ -122,7 +122,7 @@ export const newStaffPage = async (browser: Browser, { request }: Staff) => {
 
 // 開店的平台管理員是店主，另外請一位店長
 export const test = storeTest.extend<
-  { attendance: Attendance; colleague: Staff; employee: Employee },
+  { attendance: AttendanceApi; colleague: Staff; employee: Employee },
   { staff: Staff }
 >({
   attendance: async ({ store, storeAdmin }, provide) => {
