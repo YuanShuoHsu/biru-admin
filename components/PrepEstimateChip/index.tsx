@@ -31,11 +31,11 @@ const PrepEstimateChip = ({ organizationSlug }: PrepEstimateChipProps) => {
   useEffect(() => {
     if (!isConnected) return;
 
-    const handleUpdate = () => {
-      mutate();
+    const handleUpdate = (estimate: PrepEstimate) => {
+      mutate(estimate, { revalidate: false });
     };
 
-    handleUpdate();
+    mutate();
 
     menuSocket.on("prepEstimateUpdated", handleUpdate);
 
