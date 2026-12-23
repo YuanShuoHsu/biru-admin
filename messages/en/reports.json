@@ -123,6 +123,27 @@
     },
     "note": "Net is issued less voided and allowances. Tax on invoices to non-business buyers is backed out of the period total, so the net tax can differ by 1 from the three taxes subtracted. The CSV lists every invoice (including voided ones) and allowance issued in the period.",
     "period": "Invoice period",
+    "reconciliation": {
+      "biru": "Biru",
+      "biruAmount": "Biru amount",
+      "biruStatus": "Biru status",
+      "checkedThrough": "Checked through {date} (on {checkedAt})",
+      "differences": "{count, plural, =0 {Matches ECPay} one {# difference} other {# differences}}",
+      "ecpay": "ECPay",
+      "ecpayAmount": "ECPay amount",
+      "ecpayStatus": "ECPay status",
+      "kind": {
+        "amountMismatch": "Amounts differ",
+        "missingInBiru": "On ECPay but not in Biru",
+        "missingInEcpay": "In Biru but not on ECPay",
+        "statusMismatch": "Voided on one side only"
+      },
+      "never": "No check against ECPay recorded for this period",
+      "noOrder": "No matching order",
+      "note": "The current and previous periods are checked early every morning. Only invoices are checked, not allowances. Counts and amounts leave out voided invoices.",
+      "title": "Check against ECPay",
+      "unmatched": "{count, plural, one {ECPay has # invoice with no matching order. It is} other {ECPay has # invoices with no matching order. They are}} left out of the ECPay count and amount above. Stores share the invoice merchant account, so every store sees {count, plural, one {it} other {them}}."
+    },
     "summary": {
       "allowances": "Allowances",
       "issued": "Issued",
