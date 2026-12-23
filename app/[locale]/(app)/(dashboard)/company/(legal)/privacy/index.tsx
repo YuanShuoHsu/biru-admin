@@ -103,7 +103,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
         paragraphs: ["依您使用的功能，我們可能蒐集以下資料："],
         bullets: [
           "會員帳號：姓名、Email、密碼（只保存雜湊值）、電話、生日、頭像、自我介紹、偏好語系、是否訂閱 Email、姓名的審核結果，以及啟用雙重驗證時的驗證密鑰與備用碼；以 Google 帳號登入或連結時，另取得 Google 提供的姓名、Email 與頭像，並保存 Google 核發的登入憑證（OAuth token）。",
-          "會員權益：貓罐頭、優惠券、會員等級及其變動紀錄。",
+          "會員權益：貓罐頭、優惠券、會員等級及其變動紀錄，以及預購券的購買紀錄、序號與使用狀態。",
           "排行榜：您選擇的顯示方式（匿名、遮罩後的姓名或暱稱）、自訂的暱稱及其審核結果、是否使用會員頭像，以及同意公開的時間。",
           "訂單：訂購內容、點餐方式、桌號與人數、取餐時間、聯絡資料（姓名、電話、Email、備註），以及付款方式與結果（信用卡號由綠界處理，我們只保存末四碼）。",
           "發票：載具、統一編號、公司名稱與地址、愛心碼，以及收取發票的 Email。",
@@ -150,7 +150,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
         ],
         bullets: [
           "您下單或候位的門市（含加盟門市）：製作餐點、叫號、處理退款與客服。",
-          "綠界科技（ECPay）：線上付款、退款與電子發票；傳送訂單編號、金額、品項與備註，以及開立發票所需的買受人資料、載具、統一編號、愛心碼、Email 與電話。",
+          "綠界科技（ECPay）：線上付款、退款、電子發票，以及預購券的發行、兌換與價金保管；傳送訂單編號、金額、品項與備註，以及開立發票所需的買受人資料、載具、統一編號、愛心碼、Email 與電話。",
           "Google：以 Google 帳號登入或連結時驗證您的身分；審核會員姓名與排行榜暱稱是否含不當用語，只傳送該姓名或暱稱的文字。",
           "Supabase：資料庫與圖片儲存。",
           "Render：後端伺服器主機。",
@@ -272,7 +272,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
         paragraphs: ["根据您使用的功能，我们可能收集以下资料："],
         bullets: [
           "会员账号：姓名、邮箱、密码（只保存哈希值）、电话、生日、头像、个人简介、偏好语言、是否订阅邮件、姓名的审核结果，以及启用双重验证时的验证密钥与备用码；使用 Google 账号登录或关联时，另取得 Google 提供的姓名、邮箱与头像，并保存 Google 签发的登录凭证（OAuth token）。",
-          "会员权益：猫罐头、优惠券、会员等级及其变动记录。",
+          "会员权益：猫罐头、优惠券、会员等级及其变动记录，以及预购券的购买记录、序号与使用状态。",
           "排行榜：您选择的显示方式（匿名、遮罩后的姓名或昵称）、自定义的昵称及其审核结果、是否使用会员头像，以及同意公开的时间。",
           "订单：订购内容、点餐方式、桌号与人数、取餐时间、联系信息（姓名、电话、邮箱、备注），以及付款方式与结果（信用卡号由绿界处理，我们只保存末四位）。",
           "发票：载具、统一编号、公司名称与地址、爱心码，以及接收发票的邮箱。",
@@ -319,7 +319,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
         ],
         bullets: [
           "您下单或排队的门店（含加盟门店）：制作餐点、叫号、处理退款与客服。",
-          "绿界科技（ECPay）：在线付款、退款与电子发票；传送订单编号、金额、品项与备注，以及开具发票所需的买受人信息、载具、统一编号、爱心码、邮箱与电话。",
+          "绿界科技（ECPay）：在线付款、退款、电子发票，以及预购券的发行、兑换与价款保管；传送订单编号、金额、品项与备注，以及开具发票所需的买受人信息、载具、统一编号、爱心码、邮箱与电话。",
           "Google：使用 Google 账号登录或关联时验证您的身份；审核会员姓名与排行榜昵称是否含不当用语，只传送该姓名或昵称的文字。",
           "Supabase：数据库与图片存储。",
           "Render：后端服务器主机。",
@@ -445,7 +445,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
         ],
         bullets: [
           "Member account: name, email, password (stored only as a hash), phone number, birthday, profile picture, bio, preferred language, whether you subscribe to emails, the review result of your name, and, if you turn on two-factor authentication, its secret key and backup codes. If you sign in with or link a Google account, we also receive the name, email, and profile picture Google provides, and store the sign-in tokens (OAuth tokens) Google issues.",
-          "Member benefits: Cat Treats, coupons, member tier, and its history.",
+          "Member benefits: Cat Treats, coupons, member tier, and its history, plus your prepaid voucher purchases, voucher numbers, and their status.",
           "Leaderboards: the display you choose (anonymous, masked name, or nickname), the nickname you set and its review result, whether your member avatar is used, and when you consented to being shown.",
           "Orders: items ordered, ordering method, table number and party size, pickup time, contact details (name, phone number, email, notes), and payment method and result (card numbers are handled by ECPay; we only store the last four digits).",
           "Invoices: carrier, business ID number, company name and address, love code, and the email the invoice is sent to.",
@@ -492,7 +492,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
         ],
         bullets: [
           "The store where you order or join the waitlist (including franchise stores): preparing your order, calling your number, handling refunds, and customer support.",
-          "ECPay: online payments, refunds, and e-invoices. We send the order number, amount, items, and notes, plus the buyer details, carrier, business ID number, love code, email, and phone number needed to issue the invoice.",
+          "ECPay: online payments, refunds, e-invoices, and issuing, redeeming, and holding payment for prepaid vouchers. We send the order number, amount, items, and notes, plus the buyer details, carrier, business ID number, love code, email, and phone number needed to issue the invoice.",
           "Google: verifying your identity when you sign in with or link a Google account, and reviewing member names and leaderboard nicknames for inappropriate language (only the text of the name or nickname is sent).",
           "Supabase: database and image storage.",
           "Render: backend server hosting.",
@@ -618,7 +618,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
         ],
         bullets: [
           "会員アカウント：氏名、メールアドレス、パスワード（ハッシュ値のみ保存）、電話番号、生年月日、プロフィール画像、自己紹介、使用言語、メール配信の希望、氏名の審査結果、二要素認証を有効にした場合の認証用シークレットとバックアップコード。Google アカウントでログインまたは連携した場合は、Google から提供される氏名、メールアドレス、プロフィール画像と、Google が発行するログイン用トークン（OAuth トークン）。",
-          "会員特典：ねこ缶、クーポン、会員ランクとその変更履歴。",
+          "会員特典：ねこ缶、クーポン、会員ランクとその変更履歴、および前売り券の購入履歴、番号、利用状況。",
           "ランキング：お客様が選んだ表示方法（匿名、一部を伏せた氏名またはニックネーム）、設定したニックネームとその審査結果、会員アバターを使うかどうか、および公開に同意した日時。",
           "注文：注文内容、注文方法、テーブル番号と人数、受け取り時間、連絡先（氏名、電話番号、メールアドレス、備考）、支払方法と結果（カード番号は ECPay が処理し、当社は下 4 桁のみを保存します）。",
           "インボイス：キャリア、統一番号、会社名と会社住所、ラブコード、インボイスの送付先メールアドレス。",
@@ -665,7 +665,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
         ],
         bullets: [
           "ご注文または順番待ちをされた店舗（加盟店を含む）：商品の調理、呼び出し、返金処理、サポート対応。",
-          "ECPay（綠界科技）：オンライン決済、返金、電子インボイス。注文番号、金額、商品、備考と、インボイスの発行に必要な購入者情報、キャリア、統一番号、ラブコード、メールアドレス、電話番号を送信します。",
+          "ECPay（綠界科技）：オンライン決済、返金、電子インボイス、前売り券の発行・交換・代金の保管。注文番号、金額、商品、備考と、インボイスの発行に必要な購入者情報、キャリア、統一番号、ラブコード、メールアドレス、電話番号を送信します。",
           "Google：Google アカウントでのログインまたは連携時の本人確認、および会員の氏名とランキングのニックネームに不適切な表現が含まれていないかの審査（送信するのは氏名またはニックネームの文字列のみ）。",
           "Supabase：データベースと画像の保存。",
           "Render：バックエンドサーバーのホスティング。",
@@ -789,7 +789,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
         paragraphs: ["이용하시는 기능에 따라 다음 정보를 수집할 수 있습니다."],
         bullets: [
           "회원 계정: 이름, 이메일, 비밀번호(해시값만 저장), 전화번호, 생일, 프로필 사진, 자기소개, 선호 언어, 이메일 수신 여부, 이름 심사 결과, 2단계 인증을 켠 경우 인증용 비밀 키와 백업 코드. Google 계정으로 로그인하거나 연결하면 Google이 제공하는 이름, 이메일, 프로필 사진을 받고, Google이 발급한 로그인 토큰(OAuth 토큰)을 저장합니다.",
-          "회원 혜택: 고양이 캔, 쿠폰, 회원 등급과 그 변경 이력.",
+          "회원 혜택: 고양이 캔, 쿠폰, 회원 등급과 그 변경 이력, 그리고 선불권의 구매 내역, 번호, 사용 상태.",
           "순위표: 회원이 선택한 표시 방식(익명, 일부를 가린 이름 또는 닉네임), 직접 정한 닉네임과 그 심사 결과, 회원 아바타 사용 여부, 공개에 동의한 시각.",
           "주문: 주문 내용, 주문 방식, 테이블 번호와 인원수, 픽업 시간, 연락처(이름, 전화번호, 이메일, 메모), 결제 수단과 결과(카드 번호는 ECPay가 처리하며 당사는 끝 4자리만 저장합니다).",
           "영수증: 캐리어, 사업자 번호, 회사명과 회사 주소, 러브코드, 영수증을 받을 이메일.",
@@ -836,7 +836,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
         ],
         bullets: [
           "주문하거나 대기를 등록한 매장(가맹점 포함): 메뉴 제조, 호출, 환불 처리, 고객 지원.",
-          "ECPay(綠界科技): 온라인 결제, 환불, 전자 영수증. 주문 번호, 금액, 품목, 메모와 함께 영수증 발행에 필요한 구매자 정보, 캐리어, 사업자 번호, 러브코드, 이메일, 전화번호를 전송합니다.",
+          "ECPay(綠界科技): 온라인 결제, 환불, 전자 영수증, 선불권의 발행·교환·대금 보관. 주문 번호, 금액, 품목, 메모와 함께 영수증 발행에 필요한 구매자 정보, 캐리어, 사업자 번호, 러브코드, 이메일, 전화번호를 전송합니다.",
           "Google: Google 계정으로 로그인하거나 연결할 때 본인 확인 및 회원 이름과 순위표 닉네임에 부적절한 표현이 있는지 심사(이름 또는 닉네임 텍스트만 전송).",
           "Supabase: 데이터베이스와 이미지 저장.",
           "Render: 백엔드 서버 호스팅.",
