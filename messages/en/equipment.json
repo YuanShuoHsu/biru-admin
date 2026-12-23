@@ -24,7 +24,7 @@
   "log": {
     "actions": {
       "create": {
-        "success": "Maintenance recorded",
+        "success": "Maintenance recorded for {name}",
         "title": "Complete Maintenance"
       },
       "delete": {

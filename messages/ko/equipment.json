@@ -24,7 +24,7 @@
   "log": {
     "actions": {
       "create": {
-        "success": "유지보수 완료를 기록했습니다",
+        "success": "{name}의 유지보수 완료를 기록했습니다",
         "title": "유지보수 완료"
       },
       "delete": {

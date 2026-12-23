@@ -78,7 +78,9 @@ const MaintenanceLogsDialog = ({
   mutate,
   organizationSlug,
 }: MaintenanceLogsDialogProps) => {
-  const { confirmLoading, setDialog } = useDialogStore((state) => state);
+  const { closeDialog, confirmLoading, setDialog } = useDialogStore(
+    (state) => state,
+  );
 
   const [deletingLogId, setDeletingLogId] = useState<string | null>(null);
   const [tasks, setTasks] = useState(equipment.tasks);
@@ -135,13 +137,21 @@ const MaintenanceLogsDialog = ({
         } satisfies CreateEquipmentMaintenanceLogDto),
       });
 
-      enqueueSnackbar(tEquipment("log.actions.create.success"), {
-        variant: "success",
-      });
+      enqueueSnackbar(
+        tEquipment("log.actions.create.success", {
+          name: tasks.find(({ id }) => id === values.taskId)?.name ?? "",
+        }),
+        { variant: "success" },
+      );
 
       reset({ note: "", performedAt: null, taskId: values.taskId });
 
-      await refresh();
+      const updatedTasks = await refresh();
+      const nextTask = updatedTasks?.find(
+        ({ id, overdue }) => overdue && id !== values.taskId,
+      );
+      if (nextTask) setValue("taskId", nextTask.id);
+      else if (updatedTasks?.every(({ overdue }) => !overdue)) closeDialog();
     } catch (error) {
       enqueueSnackbar(getErrorMessage(error), { variant: "error" });
     }
@@ -158,6 +168,8 @@ const MaintenanceLogsDialog = ({
     )?.tasks;
 
     if (updatedTasks) setTasks(updatedTasks);
+
+    return updatedTasks;
   };
 
   const handleDelete = async (id: string) => {

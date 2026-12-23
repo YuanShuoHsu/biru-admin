@@ -24,7 +24,7 @@
   "log": {
     "actions": {
       "create": {
-        "success": "已记录完成保养",
+        "success": "已记录“{name}”完成保养",
         "title": "完成保养"
       },
       "delete": {
