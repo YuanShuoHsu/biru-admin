@@ -38,6 +38,7 @@
         "label": "비밀번호 확인",
         "placeholder": "귀하의 비밀번호를 다시 입력해 주세요"
       },
+      "emailHint": "처음 비밀번호로 로그인할 때 인증 메일이 발송되며, 인증을 완료해야 로그인할 수 있습니다.",
       "firstName": {
         "label": "이름",
         "placeholder": "귀하의 이름을 입력해 주세요"
@@ -157,6 +158,11 @@
     "label": "뉴스레터",
     "subscribed": "구독 중",
     "unsubscribed": "미구독"
+  },
+  "emailVerified": {
+    "label": "이메일 인증",
+    "unverified": "미인증",
+    "verified": "인증됨"
   },
   "bio": "자기소개",
   "image": "프로필",

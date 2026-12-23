@@ -78,7 +78,11 @@ const ChecklistItemDialog = ({
         setError("actionNote", { message: getErrorMessage(error) });
       else enqueueSnackbar(getErrorMessage(error), { variant: "error" });
 
-      if (code === "checklistBusinessDateChanged") closeDialog();
+      if (
+        code === "checklistBusinessDateChanged" ||
+        code === "checklistItemAlreadyFilled"
+      )
+        closeDialog();
       else setDialog({ confirmLoading: false });
     }
   };

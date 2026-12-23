@@ -1,5 +1,23 @@
 {
   "createdAt": "Created",
+  "imports": {
+    "items": {
+      "hint": "Import sections and modifier groups first. Rows are matched to brand items by Traditional Chinese name: an existing item is updated and a new one is created. Items missing from the file are not deleted, and items are not listed in stores. When updating, optional columns left blank keep their current value; a filled-in modifierGroups column (one group name per line) replaces the whole set, so check “Removed modifier groups” in the preview. If any row has an error, nothing in the file is saved.",
+      "title": "Import items CSV"
+    },
+    "modifier-groups": {
+      "hint": "Rows are matched to brand modifier groups by Traditional Chinese name: an existing group is updated and a new one is created. Groups missing from the file are not deleted. When updating, optional columns left blank keep their current value. If any row has an error, nothing in the file is saved.",
+      "title": "Import modifier groups CSV"
+    },
+    "modifiers": {
+      "hint": "Import modifier groups first, and enter the group’s Traditional Chinese name in the group column. Rows are matched by the Traditional Chinese names of the group and the modifier: an existing modifier is updated and a new one is created. Modifiers missing from the file are not deleted. When updating, optional columns left blank keep their current value. If any row has an error, nothing in the file is saved.",
+      "title": "Import modifiers CSV"
+    },
+    "sections": {
+      "hint": "Rows are matched to brand sections by Traditional Chinese name: an existing section is updated and a new one is created. Sections missing from the file are not deleted. When updating, optional columns left blank keep their current value. If any row has an error, nothing in the file is saved.",
+      "title": "Import sections CSV"
+    }
+  },
   "items": {
     "actions": {
       "createItem": {

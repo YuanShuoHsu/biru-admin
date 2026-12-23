@@ -1059,7 +1059,7 @@
     "period": "Income period",
     "recipient": "Income recipient",
     "print": "Print",
-    "noMine": "No withholding statements for completed years yet.",
+    "noMine": "No withholding statements for completed years yet. If you were paid in one of those years, ask the store to check that the withholding unit details and your own filing details are filled in.",
     "certificateTitle": "{year} withholding and non-withholding tax statement",
     "amountSummary": "Total paid {total}, tax withheld {tax}, net paid {net}",
     "formats": {

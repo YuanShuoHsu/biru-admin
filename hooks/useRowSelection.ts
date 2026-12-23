@@ -57,6 +57,7 @@ export const useRowSelection = <Row extends object>({
 
     return {
       checkboxSelection: enabled,
+      disableRowSelectionExcludeModel: true,
       isRowSelectable: isRowSelectable
         ? ({ id }: GridRowParams) => {
             const row = rowsById.get(id);

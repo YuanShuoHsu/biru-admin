@@ -59,6 +59,7 @@ import {
   CheckCircle,
   Delete,
   Devices,
+  ErrorOutlined,
   LockOpen,
   MailOutlined,
   ManageAccounts,
@@ -148,6 +149,9 @@ const ToolbarStack = styled(Stack)(({ theme }) => ({
   alignItems: "center",
   gap: theme.spacing(2),
 }));
+
+// 封鎖原因留空時，better-auth 存成這串英文
+const DEFAULT_BAN_REASON = "No reason";
 
 const isBanned = ({ banExpires, banned }: User) =>
   !!banned && (!banExpires || new Date(banExpires) > new Date());
@@ -754,6 +758,33 @@ const Admins = ({
         headerName: tAdmins("email.label"),
       },
       {
+        field: "emailVerified",
+        filterOperators: enumFilterOperators,
+        headerName: tAdmins("emailVerified.label"),
+        renderCell: ({ row }: GridRenderCellParams<User>) => (
+          <Chip
+            color={row.emailVerified ? "success" : "warning"}
+            icon={
+              row.emailVerified ? (
+                <CheckCircle fontSize="small" />
+              ) : (
+                <ErrorOutlined fontSize="small" />
+              )
+            }
+            label={
+              row.emailVerified
+                ? tAdmins("emailVerified.verified")
+                : tAdmins("emailVerified.unverified")
+            }
+            size="small"
+            variant="outlined"
+          />
+        ),
+        type: "singleSelect",
+        valueGetter: (value: User["emailVerified"]) => String(!!value),
+        valueOptions: enumOptions.emailVerified,
+      },
+      {
         field: "phoneNumber",
         filterOperators: textFilterOperators,
         headerName: tAdmins("phoneNumber.label"),
@@ -789,7 +820,7 @@ const Admins = ({
               title={
                 banned ? (
                   <StatusStack>
-                    {row.banReason && (
+                    {row.banReason && row.banReason !== DEFAULT_BAN_REASON && (
                       <Typography variant="body2">
                         {tAdmins("status.banReason", {
                           value: row.banReason,

@@ -10,6 +10,7 @@ import CatalogModifierGroupDialog from "./CatalogModifierGroupDialog";
 
 import AuditLogButton from "@/components/AuditLogButton";
 import DataGrid from "@/components/DataGrid";
+import ImportCsvDialog from "@/components/ImportCsvDialog";
 import { DragHandle, Sortable } from "@/components/Sortable";
 
 import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
@@ -27,6 +28,7 @@ import {
   Edit,
   Save,
   Sort,
+  UploadFile,
 } from "@mui/icons-material";
 import {
   Button,
@@ -204,6 +206,25 @@ const CatalogModifierGroups = () => {
             ? "modifierGroups.actions.updateGroup.title"
             : "modifierGroups.actions.createGroup.title",
         ),
+      }),
+    [mutate, setDialog, tCatalog],
+  );
+
+  const handleImportCsv = useCallback(
+    (kind: "modifier-groups" | "modifiers") =>
+      setDialog({
+        content: (
+          <ImportCsvDialog
+            basePath="/api/catalog/imports"
+            hint={tCatalog(`imports.${kind}.hint`)}
+            kind={kind}
+            mutate={mutate}
+          />
+        ),
+        formId: "import-csv-form",
+        maxWidth: "md",
+        open: true,
+        title: tCatalog(`imports.${kind}.title`),
       }),
     [mutate, setDialog, tCatalog],
   );
@@ -400,6 +421,22 @@ const CatalogModifierGroups = () => {
               variant="contained"
             >
               {tCatalog("modifierGroups.actions.createGroup.title")}
+            </Button>
+            <Button
+              onClick={() => handleImportCsv("modifier-groups")}
+              size="small"
+              startIcon={<UploadFile />}
+              variant="outlined"
+            >
+              {tCatalog("imports.modifier-groups.title")}
+            </Button>
+            <Button
+              onClick={() => handleImportCsv("modifiers")}
+              size="small"
+              startIcon={<UploadFile />}
+              variant="outlined"
+            >
+              {tCatalog("imports.modifiers.title")}
             </Button>
             <Button
               disabled={isReorderDisabled}
