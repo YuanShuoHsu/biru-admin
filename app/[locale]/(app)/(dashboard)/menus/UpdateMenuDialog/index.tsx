@@ -23,7 +23,7 @@ import type { Menu } from "@/types/menus";
 
 import { getErrorMessage } from "@/utils/errors";
 import { uploadImage } from "@/utils/images";
-import { localize } from "@/utils/locale";
+import { localize, toLocalizedFormValue } from "@/utils/locale";
 
 interface UpdateMenuDialogProps {
   menu: Menu;
@@ -54,7 +54,7 @@ const UpdateMenuDialog = ({
     setValue,
   } = useForm<UpdateMenuForm>({
     defaultValues: {
-      description: menu.description ?? {},
+      description: toLocalizedFormValue(menu.description),
       image: menu.imageUrl ?? "",
       name: menu.name ?? {},
     },

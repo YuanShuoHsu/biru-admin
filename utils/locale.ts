@@ -19,6 +19,11 @@ export const localize = (
   );
 };
 
+export const toLocalizedFormValue = (
+  text: LocalizedText | null | undefined,
+): LocalizedText =>
+  Object.fromEntries(routing.locales.map((lang) => [lang, text?.[lang] ?? ""]));
+
 const refineLocalizedText =
   (message: string, required: boolean) =>
   (text: LocalizedText | null | undefined, ctx: z.RefinementCtx): void => {
