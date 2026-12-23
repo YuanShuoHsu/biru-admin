@@ -410,7 +410,9 @@ const PurchaseOrderDialog = ({
         {tInventory("purchaseOrders.items.add")}
       </Button>
       <TextField
+        error={!!errors.note}
         fullWidth
+        helperText={errors.note?.message}
         label={`${tInventory("purchaseOrders.note.label")} ${tCommon("optional")}`}
         multiline
         {...register("note")}

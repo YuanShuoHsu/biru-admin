@@ -560,5 +560,8 @@
   },
   "wifiPassword": {
     "invalid": "Wi-Fi 密碼須為最多 63 個英文字母、數字、空格或符號，或 64 位十六進位金鑰；開放網路請留空。"
+  },
+  "inventoryNote": {
+    "maxLength": "備註不能超過 500 個字元。"
   }
 }
