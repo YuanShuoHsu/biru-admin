@@ -132,21 +132,25 @@
   },
   "recipients": {
     "expired": "已过期",
+    "expiresAt": "到期时间",
     "grantedBy": "发放者",
     "label": "持券记录",
+    "order": "使用订单",
     "receivedAt": "获取时间",
     "recipient": "持券会员",
     "source": "获取方式",
     "status": "状态",
     "unknownGranter": "账号已删除",
     "unused": "未使用",
-    "used": "已使用"
+    "used": "已使用",
+    "usedAt": "使用时间"
   },
   "requiredMenuSectionIds": {
     "hint": "订单中未被折抵的商品里，至少要有一份属于这些分类（含子分类）才能使用",
     "label": "需同时点购的分类",
     "placeholder": "请选择您需同时点购的分类"
   },
+  "reservedCount": "已发出未使用",
   "scope": {
     "item": "指定商品",
     "itemHint": "适用分类与适用商品至少选择一项",
