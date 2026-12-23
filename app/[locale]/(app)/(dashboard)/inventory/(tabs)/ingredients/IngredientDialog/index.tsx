@@ -327,7 +327,9 @@ const IngredientDialog = ({
   // 新增時開帳量為 0 不會產生帳本，異動備註沒有可掛的交易，填了會被丟掉
   const stockChanged = ingredient
     ? stockPayload != null &&
-      Number(stockPayload) !== Number(ingredient.inventoryLevel)
+      (savedUnlimited ||
+        unitChanged ||
+        Number(stockPayload) !== Number(ingredient.inventoryLevel))
     : Number(stockPayload) > 0;
 
   const action = ingredient
