@@ -14,11 +14,9 @@ test.use({ storageState: storageStateOf("MEMBER") });
 const newCustomerName = () => `E2E ${crypto.randomUUID().slice(0, 8)}`;
 
 const orderCard = (page: Page, orderNumber: string) =>
-  page
-    .locator(".MuiCard-root")
-    .filter({
-      has: page.getByRole("heading", { exact: true, name: orderNumber }),
-    });
+  page.locator(".MuiCard-root").filter({
+    has: page.getByRole("heading", { exact: true, name: orderNumber }),
+  });
 
 test("shows an order from the moment it is paid until it is ready, without a reload", async ({
   page,
