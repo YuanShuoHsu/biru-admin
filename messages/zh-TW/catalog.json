@@ -340,6 +340,15 @@
       "brand": "品牌",
       "exclusive": "門市獨家",
       "label": "類型"
+    },
+    "staffBenefit": {
+      "helperText": "這個分類的品項算員工免費餐或免費飲料的額度。最上層分類沒設定時不算任何額度。",
+      "label": "員工福利",
+      "options": {
+        "drink": "員工飲料",
+        "meal": "員工餐"
+      },
+      "placeholder": "沿用上層分類"
     }
   },
   "updatedAt": "更新時間"

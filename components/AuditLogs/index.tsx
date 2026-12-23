@@ -147,6 +147,7 @@ const FIELD_LABEL_KEYS = {
   servingTemperature: "field.servingTemperatures",
   cupSize: "field.cupSize",
   cupSeal: "field.cupSeal",
+  staffBenefit: "field.staffBenefit",
   sweetness: "field.sweetness",
   fixedSweetnessLevel: "field.fixedSweetnessLevel",
   fixedSpiceLevel: "field.fixedSpiceLevel",

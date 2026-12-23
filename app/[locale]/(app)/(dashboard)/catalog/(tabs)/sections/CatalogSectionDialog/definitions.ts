@@ -1,6 +1,8 @@
 import { useTranslations } from "next-intl";
 import * as z from "zod";
 
+import { staffBenefitValues } from "@/types/api";
+
 import {
   refineRequiredLocalizedText,
   refineOptionalLocalizedText,
@@ -11,6 +13,7 @@ export const useCatalogSectionFormSchema = () => {
 
   return z.object({
     parentCatalogSectionId: z.string().nullable(),
+    staffBenefit: z.enum(staffBenefitValues).nullable(),
     name: z
       .record(z.string(), z.string().trim())
       .superRefine(

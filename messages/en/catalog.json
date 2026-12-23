@@ -340,6 +340,15 @@
       "brand": "Brand",
       "exclusive": "Store exclusive",
       "label": "Type"
+    },
+    "staffBenefit": {
+      "helperText": "Items in this section count towards the free staff meal or free staff drink. A top-level section left unset counts towards neither.",
+      "label": "Staff benefit",
+      "options": {
+        "drink": "Staff drink",
+        "meal": "Staff meal"
+      },
+      "placeholder": "Same as the parent section"
     }
   },
   "updatedAt": "Updated"

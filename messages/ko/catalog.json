@@ -340,6 +340,15 @@
       "brand": "브랜드",
       "exclusive": "매장 전용",
       "label": "유형"
+    },
+    "staffBenefit": {
+      "helperText": "이 섹션의 품목을 직원 무료 식사 또는 무료 음료로 계산합니다. 최상위 섹션에서 설정하지 않으면 대상에서 제외됩니다.",
+      "label": "직원 혜택",
+      "options": {
+        "drink": "직원 음료",
+        "meal": "직원 식사"
+      },
+      "placeholder": "상위 섹션과 동일"
     }
   },
   "updatedAt": "수정일"
