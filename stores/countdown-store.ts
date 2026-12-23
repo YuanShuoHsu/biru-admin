@@ -62,6 +62,11 @@ const createCountdownStorage = ():
 
 const COUNTDOWN_DURATION = 60;
 
+export const getEmailCountdownKey = (
+  action: "forgot-password" | "verify-email",
+  email: string,
+) => `${action}:${email}`;
+
 export const defaultInitState: CountdownState = {
   items: {},
 };

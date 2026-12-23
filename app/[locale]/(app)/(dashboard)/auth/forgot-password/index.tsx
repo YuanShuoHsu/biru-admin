@@ -6,7 +6,7 @@
 
 import { useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 
 import {
   type ForgotPasswordForm,
@@ -30,6 +30,8 @@ import { styled } from "@mui/material/styles";
 
 import { useCountdownStore } from "@/providers/countdown-store-provider";
 
+import { getEmailCountdownKey } from "@/stores/countdown-store";
+
 import { getHref } from "@/utils/href";
 
 const StyledTypography = styled(Typography)({
@@ -48,12 +50,11 @@ interface AuthForgotPasswordProps {
 
 const AuthForgotPassword = ({ redirectTo }: AuthForgotPasswordProps) => {
   const { items, startCountdown } = useCountdownStore((state) => state);
-  const countdown = items["forgot-password"];
-  const isCountingDown = countdown > 0;
 
   const forgotPasswordFormSchema = useForgotPasswordFormSchema();
 
   const {
+    control,
     formState: { errors, isSubmitting },
     handleSubmit,
     register,
@@ -61,6 +62,10 @@ const AuthForgotPassword = ({ redirectTo }: AuthForgotPasswordProps) => {
     defaultValues: { email: "" },
     resolver: zodResolver(forgotPasswordFormSchema),
   });
+
+  const email = useWatch({ control, name: "email" });
+  const countdown = items[getEmailCountdownKey("forgot-password", email)];
+  const isCountingDown = countdown > 0;
 
   const tAuth = useTranslations("auth");
   const sendPasswordResetLink = tAuth("sendPasswordResetLink");
@@ -80,7 +85,7 @@ const AuthForgotPassword = ({ redirectTo }: AuthForgotPasswordProps) => {
         enqueueSnackbar(tAuth("forgotPassword.success"), {
           variant: "success",
         });
-        startCountdown("forgot-password");
+        startCountdown(getEmailCountdownKey("forgot-password", data.email));
       },
     });
   });
