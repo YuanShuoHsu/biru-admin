@@ -10233,10 +10233,10 @@ export interface components {
     /** @enum {string} */
     CouponDiscountType: "fixed" | "percentage";
     /**
-     * @description 自動發放觸發：signup 註冊禮／birthday 生日月／spend 單筆滿額
+     * @description 自動發放觸發：signup 註冊禮／birthday 生日月／spend 單筆滿額／ownCup 用預購券時自備杯（系統建立，不能自訂）
      * @enum {string}
      */
-    CouponIssueTrigger: "signup" | "birthday" | "spend";
+    CouponIssueTrigger: "signup" | "birthday" | "spend" | "ownCup";
     /** @enum {string} */
     CouponScope: "order" | "item";
     CreateCouponDto: {
@@ -10456,7 +10456,8 @@ export interface components {
       | "signup"
       | "birthday"
       | "spend"
-      | "redeemed";
+      | "redeemed"
+      | "ownCup";
     /**
      * @description 未使用的券過了自己的到期日，或優惠券已過使用期限時為 expired；以 usedAt 欄位篩選時也用這三個值
      * @enum {string}
@@ -10559,6 +10560,8 @@ export interface components {
     CreateOrderItemDto: {
       menuItemId: string;
       quantity: number;
+      /** @description quantity 裡要用預購券（寄杯、餐券）抵的份數，只抵品項本身的售價，客製與加購照收；登入會員才能用 */
+      prepaidQuantity?: number;
       /** @description modifierGroupId → modifierIds[] */
       modifiers: {
         [key: string]: string[];
@@ -10579,7 +10582,10 @@ export interface components {
     };
     ValidateCouponResponseDto: {
       code: string;
+      /** @description 優惠券折抵；不含 ownCupDiscount */
       discount: string;
+      /** @description 用預購券的品項自備杯、套用優惠券後還能從其他應付金額折的 5 元 */
+      ownCupDiscount: string;
       subtotal: string;
       total: string;
     };
@@ -14919,6 +14925,8 @@ export interface components {
       menuItemId: string;
       menuItemName: string;
       unitPrice: string;
+      /** @description 用預購券抵掉的品項單價，不含在 unitPrice 裡；沒有用券時為 null */
+      prepaidUnitPrice?: string | null;
       priceCurrency?: string | null;
       orderQuantity: number;
       /** @description 選擇的溫度細項；品項不分冷熱時為 null */
@@ -15008,6 +15016,8 @@ export interface components {
       discount?: string | null;
       discountCode?: string | null;
       discountCurrency?: string | null;
+      /** @description discount 裡，用預購券的品項自備杯而折的金額；沒有時為 null */
+      ownCupDiscount?: string | null;
       subtotal: string;
       total: string;
       invoice?: components["schemas"]["OrderInvoiceDto"] | null;
@@ -15018,7 +15028,7 @@ export interface components {
       updatedAt: string;
       /** @description 有還沒全部退款的自備杯飲品，客人要把杯子交給店員 */
       customerProvidedCup: boolean;
-      /** @description 這張單可得的點數，與實際入點同一算法；未付款訂單依每 50 元 1 點、已付款訂單依付款時的快照計算。訪客訂單、終止狀態（取消／異常／退貨）或點數啟用前付款的訂單為 null */
+      /** @description 這張單可得的點數，與實際入點同一算法；未付款訂單依每 50 元 1 點、已付款訂單依付款時的快照計算，並扣掉退款已收回的點數。訪客訂單、終止狀態（取消／異常／退貨）或點數啟用前付款的訂單為 null */
       expectedPoints: number | null;
       /** @description 線上付款的串接方式：aio 整頁導向綠界付款頁，embedded 在完成頁顯示綠界的付款欄位；現金為 null */
       paymentIntegration: components["schemas"]["EcpayIntegration"] | null;
@@ -15154,6 +15164,8 @@ export interface components {
       discount?: string | null;
       discountCode?: string | null;
       discountCurrency?: string | null;
+      /** @description discount 裡，用預購券的品項自備杯而折的金額；沒有時為 null */
+      ownCupDiscount?: string | null;
       subtotal: string;
       total: string;
       invoice?: components["schemas"]["OrderInvoiceDto"] | null;
@@ -15207,6 +15219,8 @@ export interface components {
       menuItemId: string;
       menuItemName: string;
       unitPrice: string;
+      /** @description 用預購券抵掉的品項單價，不含在 unitPrice 裡；沒有用券時為 null */
+      prepaidUnitPrice?: string | null;
       priceCurrency?: string | null;
       orderQuantity: number;
       /** @description 選擇的溫度細項；品項不分冷熱時為 null */
@@ -15286,6 +15300,8 @@ export interface components {
       discount?: string | null;
       discountCode?: string | null;
       discountCurrency?: string | null;
+      /** @description discount 裡，用預購券的品項自備杯而折的金額；沒有時為 null */
+      ownCupDiscount?: string | null;
       subtotal: string;
       total: string;
       invoice?: components["schemas"]["OrderInvoiceDto"] | null;
@@ -15391,6 +15407,8 @@ export interface components {
       discount?: string | null;
       discountCode?: string | null;
       discountCurrency?: string | null;
+      /** @description discount 裡，用預購券的品項自備杯而折的金額；沒有時為 null */
+      ownCupDiscount?: string | null;
       subtotal: string;
       total: string;
       invoice?: components["schemas"]["OrderInvoiceDto"] | null;
@@ -15401,7 +15419,7 @@ export interface components {
       updatedAt: string;
       /** @description 有還沒全部退款的自備杯飲品，客人要把杯子交給店員 */
       customerProvidedCup: boolean;
-      /** @description 這張單可得的點數，與實際入點同一算法；未付款訂單依每 50 元 1 點、已付款訂單依付款時的快照計算。訪客訂單、終止狀態（取消／異常／退貨）或點數啟用前付款的訂單為 null */
+      /** @description 這張單可得的點數，與實際入點同一算法；未付款訂單依每 50 元 1 點、已付款訂單依付款時的快照計算，並扣掉退款已收回的點數。訪客訂單、終止狀態（取消／異常／退貨）或點數啟用前付款的訂單為 null */
       expectedPoints: number | null;
       /** @description 線上付款的串接方式：aio 整頁導向綠界付款頁，embedded 在完成頁顯示綠界的付款欄位；現金為 null */
       paymentIntegration: components["schemas"]["EcpayIntegration"] | null;
@@ -15464,6 +15482,8 @@ export interface components {
       discount?: string | null;
       discountCode?: string | null;
       discountCurrency?: string | null;
+      /** @description discount 裡，用預購券的品項自備杯而折的金額；沒有時為 null */
+      ownCupDiscount?: string | null;
       subtotal: string;
       total: string;
       invoice?: components["schemas"]["OrderInvoiceDto"] | null;
@@ -15550,6 +15570,8 @@ export interface components {
       discount?: string | null;
       discountCode?: string | null;
       discountCurrency?: string | null;
+      /** @description discount 裡，用預購券的品項自備杯而折的金額；沒有時為 null */
+      ownCupDiscount?: string | null;
       subtotal: string;
       total: string;
       invoice?: components["schemas"]["OrderInvoiceDto"] | null;
@@ -15560,7 +15582,7 @@ export interface components {
       updatedAt: string;
       /** @description 有還沒全部退款的自備杯飲品，客人要把杯子交給店員 */
       customerProvidedCup: boolean;
-      /** @description 這張單可得的點數，與實際入點同一算法；未付款訂單依每 50 元 1 點、已付款訂單依付款時的快照計算。訪客訂單、終止狀態（取消／異常／退貨）或點數啟用前付款的訂單為 null */
+      /** @description 這張單可得的點數，與實際入點同一算法；未付款訂單依每 50 元 1 點、已付款訂單依付款時的快照計算，並扣掉退款已收回的點數。訪客訂單、終止狀態（取消／異常／退貨）或點數啟用前付款的訂單為 null */
       expectedPoints: number | null;
       /** @description 線上付款的串接方式：aio 整頁導向綠界付款頁，embedded 在完成頁顯示綠界的付款欄位；現金為 null */
       paymentIntegration: components["schemas"]["EcpayIntegration"] | null;
@@ -16509,6 +16531,9 @@ export interface components {
       | "pickupTooCloseToClosing"
       | "pickupTooFarAhead"
       | "pickupTooSoon"
+      | "prepaidQuantityInvalid"
+      | "prepaidTicketMembersOnly"
+      | "prepaidTicketsInsufficient"
       | "qrCardPdfTooLong"
       | "qrCardPdfUnsupportedCharacter"
       | "statusChanged"
@@ -16519,17 +16544,23 @@ export interface components {
       /** @description 依請求語系翻譯的原因 */
       message: string;
     };
-    OrderItemPriceDto: {
+    OrderQuoteItemDto: {
       /** @description 每份單價，含客製選項、加購、套餐加價與自備杯折抵；品項或選項目前無法點選（自取以外的模式含現在不在供應時段）時為 null，送單會被拒絕。限購等跨品項的檢查在送單時才做，所以不是 null 也可能被拒絕 */
       unitPrice: string | null;
-      /** @description unitPrice × quantity；unitPrice 為 null 時為 null */
+      /** @description unitPrice × quantity，扣掉預購券抵的金額；unitPrice 為 null 時為 null */
       amount: string | null;
       /** @description unitPrice 為 null 的原因；能計價時為 null */
       unavailable: components["schemas"]["OrderItemUnavailableDto"] | null;
+      /** @description 用預購券抵掉的金額；amount 已扣除。unitPrice 為 null 時為 null */
+      prepaidDiscount: string | null;
     };
     OrderQuoteResponseDto: {
       /** @description 順序與請求的 items 相同 */
-      items: components["schemas"]["OrderItemPriceDto"][];
+      items: components["schemas"]["OrderQuoteItemDto"][];
+      /** @description 用預購券的品項自備杯、要從 subtotal 再折的金額；不含已從 unitPrice 折掉的自備杯折抵，也不考慮優惠券 */
+      ownCupDiscount: string;
+      /** @description 這張單折不掉、餐點可取時改發 5 元優惠券的自備杯杯數；不考慮優惠券 */
+      ownCupCouponQuantity: number;
       /** @description 可計價品項的 amount 合計，四捨五入到整數；不含優惠券與點數折抵 */
       subtotal: string;
     };
@@ -16549,7 +16580,7 @@ export interface components {
       sweetnessLevel?: components["schemas"]["SweetnessLevel"] | null;
       /** @description 每份單價，含客製選項、加購、套餐加價與自備杯折抵；品項或選項目前無法點選（自取以外的模式含現在不在供應時段）時為 null，送單會被拒絕。限購等跨品項的檢查在送單時才做，所以不是 null 也可能被拒絕 */
       unitPrice: string | null;
-      /** @description unitPrice × quantity；unitPrice 為 null 時為 null */
+      /** @description unitPrice × quantity，扣掉預購券抵的金額；unitPrice 為 null 時為 null */
       amount: string | null;
       /** @description unitPrice 為 null 的原因；能計價時為 null */
       unavailable: components["schemas"]["OrderItemUnavailableDto"] | null;
@@ -16622,9 +16653,24 @@ export interface components {
       /** @description 未帶時：登入且名稱審核通過（nameModerationStatus 為 passed）的會員為會員名字，其他人為「匿名＋動物」 */
       nickname?: string;
     };
+    SharedCartItemDto: {
+      menuItemId: string;
+      quantity: number;
+      /** @description modifierGroupId → modifierIds[] */
+      modifiers: {
+        [key: string]: string[];
+      };
+      addOns: components["schemas"]["CreateOrderItemAddOnDto"][];
+      /** @description 選擇的溫度細項；品項有冷熱供應時必填，否則省略 */
+      servingTemperatureLevel?:
+        | components["schemas"]["ServingTemperatureLevel"]
+        | null;
+      /** @description 選擇的甜度；品項甜度可調時必填，其他情況忽略 */
+      sweetnessLevel?: components["schemas"]["SweetnessLevel"] | null;
+    };
     AddSharedCartItemsDto: {
       /** @description 可一次加入多筆（例如帶入自己的購物車）；整張單最多 50 筆 */
-      items: components["schemas"]["CreateOrderItemDto"][];
+      items: components["schemas"]["SharedCartItemDto"][];
       /** @description 帶入自己的購物車時為 true：每位參與者只會成功一次，已帶入過回 409 sharedCartAlreadyCarriedOver */
       carryOver?: boolean;
     };
@@ -17556,14 +17602,16 @@ export interface components {
       isActive?: boolean;
     };
     /** @enum {string} */
-    PrepaidTicketType: "paid" | "gift";
+    PrepaidTicketType: "paid" | "gift" | "replacement";
     /** @enum {string} */
     PrepaidTicketStatus: "unused" | "redeemed" | "refunded" | "invalid";
     PrepaidTicketResponseDto: {
       id: string;
+      /** @description 已被一張還沒取餐的訂單保留；status 為 unused 且沒有被保留的才能再用 */
+      isReserved: boolean;
       type: components["schemas"]["PrepaidTicketType"];
       status: components["schemas"]["PrepaidTicketStatus"];
-      /** @description 綠界的票券序號，可到綠界查詢價金保管；贈送的券為 null */
+      /** @description 綠界的票券序號，可到綠界查詢價金保管；贈送與補發的券為 null */
       ticketNo: string | null;
     };
     MyPrepaidPurchaseResponseDto: {
@@ -32766,7 +32814,7 @@ export interface operations {
     };
     requestBody: {
       content: {
-        "application/json": components["schemas"]["CreateOrderItemDto"];
+        "application/json": components["schemas"]["SharedCartItemDto"];
       };
     };
     responses: {
@@ -39527,7 +39575,7 @@ export const couponDiscountTypeValues: ReadonlyArray<
 > = ["fixed", "percentage"];
 export const couponIssueTriggerValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["CouponIssueTrigger"]
-> = ["signup", "birthday", "spend"];
+> = ["signup", "birthday", "spend", "ownCup"];
 export const couponScopeValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["CouponScope"]
 > = ["order", "item"];
@@ -39579,7 +39627,7 @@ export const couponRecipientSortFieldValues: ReadonlyArray<
 > = ["userEmail", "source", "grantedByEmail", "createdAt", "usedAt"];
 export const userCouponSourceValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["UserCouponSource"]
-> = ["granted", "claimed", "signup", "birthday", "spend", "redeemed"];
+> = ["granted", "claimed", "signup", "birthday", "spend", "redeemed", "ownCup"];
 export const couponRecipientStatusValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["CouponRecipientStatus"]
 > = ["used", "unused", "expired"];
@@ -40882,6 +40930,9 @@ export const orderErrorCodeValues: ReadonlyArray<
   "pickupTooCloseToClosing",
   "pickupTooFarAhead",
   "pickupTooSoon",
+  "prepaidQuantityInvalid",
+  "prepaidTicketMembersOnly",
+  "prepaidTicketsInsufficient",
   "qrCardPdfTooLong",
   "qrCardPdfUnsupportedCharacter",
   "statusChanged",
@@ -41043,7 +41094,7 @@ export const specialHoursProcessStatusValues: ReadonlyArray<
 ];
 export const prepaidTicketTypeValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["PrepaidTicketType"]
-> = ["paid", "gift"];
+> = ["paid", "gift", "replacement"];
 export const prepaidTicketStatusValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["PrepaidTicketStatus"]
 > = ["unused", "redeemed", "refunded", "invalid"];
