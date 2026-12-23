@@ -5,7 +5,7 @@ import timezonePlugin from "dayjs/plugin/timezone";
 import utc from "dayjs/plugin/utc";
 import { useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
-import { type BaseSyntheticEvent } from "react";
+import { type BaseSyntheticEvent, useMemo } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
 import { type EquipmentForm, useEquipmentFormSchema } from "./definitions";
@@ -68,6 +68,10 @@ const EquipmentDialog = ({
   });
 
   const purchasedOn = useWatch({ control, name: "purchasedOn" });
+  const purchasedOnDate = useMemo(
+    () => (purchasedOn ? dayjs.tz(purchasedOn, STORE_TIMEZONE) : null),
+    [purchasedOn],
+  );
 
   const action = equipment ? "update" : "create";
 
@@ -156,7 +160,7 @@ const EquipmentDialog = ({
           },
         }}
         timezone={STORE_TIMEZONE}
-        value={purchasedOn ? dayjs.tz(purchasedOn, STORE_TIMEZONE) : null}
+        value={purchasedOnDate}
       />
       <TextField
         error={!!errors.note}

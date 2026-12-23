@@ -193,7 +193,7 @@ test("edits a shift from the roster, undoes it, then cancels and restores it", a
   await openRoster(page, store.slug, monday);
   const editing = page.getByRole("dialog", { name: "Edit shift" });
   // 平板點班次會先出現工具列，再按編輯
-  const edit = page.getByRole("button", { exact: true, name: "Edit event" });
+  const edit = page.getByRole("button", { name: /^Edit (event|shift)$/ });
   const openShift = () =>
     expect(async () => {
       if (await edit.isVisible()) await edit.click({ timeout: 1_000 });
