@@ -22,6 +22,7 @@
   },
   "from": "〜",
   "image": {
+    "label": "画像",
     "remove": "画像を削除",
     "restore": "画像を元に戻す",
     "upload": "画像をアップロード"

@@ -22,6 +22,7 @@
   },
   "from": "起",
   "image": {
+    "label": "圖片",
     "remove": "移除圖片",
     "restore": "還原圖片",
     "upload": "上傳圖片"

@@ -22,6 +22,7 @@
   },
   "from": "부터",
   "image": {
+    "label": "이미지",
     "remove": "이미지 제거",
     "restore": "이미지 되돌리기",
     "upload": "이미지 업로드"

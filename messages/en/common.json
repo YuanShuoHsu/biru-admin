@@ -22,6 +22,7 @@
   },
   "from": "from",
   "image": {
+    "label": "Image",
     "remove": "Remove image",
     "restore": "Restore image",
     "upload": "Upload image"

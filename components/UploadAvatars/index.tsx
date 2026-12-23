@@ -218,7 +218,7 @@ const UploadAvatars = ({
           }
         >
           <StyledAvatar
-            alt=""
+            alt={tCommon("image.label")}
             aspectRatio={aspectRatio}
             fullWidth={fullWidth}
             shape={shape}
