@@ -7,6 +7,7 @@ import type {
   StoreCatalogSection,
 } from "@/types/catalog";
 import type { MenuItem } from "@/types/menus";
+import type { KitchenStation } from "@/types/orders";
 
 import { storageStateOf } from "./auth";
 import {
@@ -116,6 +117,58 @@ test.describe("as a store admin", () => {
       await expect.poll(priceOf).toBe(saved);
     }
     await expect(rowOf(page, name)).toContainText("Follows the brand");
+  });
+
+  test("sends an item to a kitchen station and limits when it is sold", async ({
+    catalog: { itemId, name },
+    page,
+    platformAdmin,
+  }) => {
+    test.slow();
+
+    // 有兩個工作站以上才需要指定
+    const stations: KitchenStation[] = [];
+    for (const station of ["bar", "grill"]) {
+      const created = await platformAdmin.post(
+        `${STORE_URL}/kitchen-stations`,
+        {
+          data: { name: `${name} ${station}` },
+        },
+      );
+      expect(created.ok(), await created.text()).toBe(true);
+      stations.push((await created.json()) as KitchenStation);
+    }
+    const menuItemId = await listItem(platformAdmin, itemId);
+
+    await page.goto(listingsPath(name));
+    const dialog = await openRowDialog(page, name, "Edit listing");
+    await choose(page, dialog, "Kitchen station (optional)", `${name} grill`);
+    const hours = dialog.getByRole("group", { name: "Available hours" });
+    for (const day of ["Mo", "Tu"])
+      await hours.getByRole("button", { exact: true, name: day }).click();
+    const times = hours.getByRole("spinbutton", { name: "Hours" });
+    await times.nth(0).click();
+    await page.keyboard.type("0900");
+    await times.nth(1).click();
+    await page.keyboard.type("1100");
+    await confirmDialog(page, "Edit listing");
+
+    expect(
+      await getJson<MenuItem>(
+        page.request,
+        `${API_URL}/api/menu-items/${menuItemId}`,
+      ),
+    ).toMatchObject({
+      kitchenStationId: stations[1].id,
+      offer: { availableHours: "Mo-Tu 09:00-11:00" },
+    });
+
+    for (const { id } of stations) {
+      const deleted = await platformAdmin.delete(
+        `${STORE_URL}/kitchen-stations/${id}`,
+      );
+      expect(deleted.ok(), await deleted.text()).toBe(true);
+    }
   });
 
   test("sets a modifier's price, modes and limits", async ({

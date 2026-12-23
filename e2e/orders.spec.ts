@@ -135,6 +135,23 @@ test("takes back an order that was marked ready by mistake", async ({
   await expectListedAs(page, customerName, "Processing");
 });
 
+test("takes back a cash payment that was collected by mistake", async ({
+  page,
+  playwright,
+}) => {
+  const customerName = newCustomerName();
+  const { id } = await createCashOrder(playwright, customerName);
+  await moveOrderTo(playwright, id, "OrderProcessing");
+  await page.goto(BOARD_PATH);
+
+  await transfer(page, [customerName], "Back to Payment due");
+  await expect(
+    orderCard(page, customerName).getByText("Cash due TWD 100"),
+  ).toBeVisible();
+
+  await expectListedAs(page, customerName, "Payment due");
+});
+
 test("moves several orders at once", async ({ page, playwright }) => {
   const customerNames = [newCustomerName(), newCustomerName()];
   for (const customerName of customerNames)
@@ -299,5 +316,50 @@ test.describe("in the order list", () => {
     expect(lines).toHaveLength(2);
     expect(lines[1]).toContain(orderNumber);
     expect(lines[1]).toContain(customerName);
+  });
+
+  test("searches, sorts and filters the orders", async ({
+    page,
+    playwright,
+  }) => {
+    test.slow();
+
+    const customerName = newCustomerName();
+    const first = await createCashOrder(playwright, customerName);
+    const second = await createCashOrder(playwright, customerName);
+    await moveOrderTo(playwright, second.id, "OrderProcessing");
+
+    await page.goto("/en/orders/list");
+    const rows = page.getByRole("row").filter({ hasText: customerName });
+    const search = page.getByPlaceholder("Please enter your search keywords");
+    await expect(async () => {
+      if (!(await search.isVisible()))
+        await page
+          .getByRole("button", { exact: true, name: "Search" })
+          .click({ timeout: 1_000 });
+      await search.fill(customerName, { timeout: 1_000 });
+      await expect(page).toHaveURL(/quickFilterValue=E2E/, { timeout: 3_000 });
+    }).toPass();
+
+    const listed = rows.locator('[data-field="orderNumber"]');
+    await expect(listed).toHaveCount(2);
+
+    const header = page.getByRole("columnheader", { name: "Pickup number" });
+    for (const orderNumbers of [
+      [first.orderNumber, second.orderNumber],
+      [second.orderNumber, first.orderNumber],
+    ]) {
+      await header.click();
+      await expect(listed).toHaveText(orderNumbers);
+    }
+
+    await page.getByRole("button", { exact: true, name: "Filters" }).click();
+    await page.getByRole("combobox", { name: "Column" }).click();
+    await page
+      .getByRole("option", { exact: true, name: "Order status" })
+      .click();
+    await page.getByRole("combobox", { name: "Value" }).click();
+    await page.getByRole("option", { exact: true, name: "Processing" }).click();
+    await expect(listed).toHaveText([second.orderNumber]);
   });
 });
