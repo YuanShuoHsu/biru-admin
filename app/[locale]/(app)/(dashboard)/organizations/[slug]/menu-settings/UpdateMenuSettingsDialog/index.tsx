@@ -45,7 +45,12 @@ const UpdateMenuSettingsDialog = ({
 
   const tOrganizations = useTranslations("organizations");
 
-  const { control, handleSubmit, setValue } = useForm<UpdateMenuSettingsForm>({
+  const {
+    control,
+    formState: { dirtyFields },
+    handleSubmit,
+    setValue,
+  } = useForm<UpdateMenuSettingsForm>({
     defaultValues: {
       allowLocalMenuItems: organization.allowLocalMenuItems,
       allowLocalPricing: organization.allowLocalPricing,
@@ -55,13 +60,30 @@ const UpdateMenuSettingsDialog = ({
 
   const values = useWatch({ control });
 
-  const onSubmitHandler = async (body: UpdateMenuSettingsForm) => {
+  const onSubmitHandler = async ({
+    allowLocalMenuItems,
+    allowLocalPricing,
+  }: UpdateMenuSettingsForm) => {
+    const changes = {
+      ...(dirtyFields.allowLocalMenuItems && { allowLocalMenuItems }),
+      ...(dirtyFields.allowLocalPricing && { allowLocalPricing }),
+    };
+
+    if (!Object.keys(changes).length) {
+      closeDialog();
+
+      return;
+    }
+
     try {
       setDialog({ confirmLoading: true });
 
       const { data } = await apiClient.PATCH(
         "/api/organizations/{organizationId}/menu-settings",
-        { params: { path: { organizationId: organization.id } }, body },
+        {
+          params: { path: { organizationId: organization.id } },
+          body: changes,
+        },
       );
 
       enqueueSnackbar(
@@ -92,7 +114,9 @@ const UpdateMenuSettingsDialog = ({
             control={
               <Switch
                 checked={!!values[setting]}
-                onChange={(_event, checked) => setValue(setting, checked)}
+                onChange={(_event, checked) =>
+                  setValue(setting, checked, { shouldDirty: true })
+                }
               />
             }
             label={tOrganizations(`menuSettings.${setting}.label`)}

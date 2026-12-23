@@ -49,7 +49,12 @@ const UpdateMenuSectionDialog = ({
 
   const name = localize(section.name, locale);
 
-  const { control, handleSubmit, setValue } = useForm<SectionSettingsForm>({
+  const {
+    control,
+    formState: { dirtyFields },
+    handleSubmit,
+    setValue,
+  } = useForm<SectionSettingsForm>({
     defaultValues: {
       hidden: section.settings.hidden,
       kitchenStationId: section.settings.kitchenStationId,
@@ -59,7 +64,21 @@ const UpdateMenuSectionDialog = ({
   const hidden = useWatch({ control, name: "hidden" });
   const kitchenStationId = useWatch({ control, name: "kitchenStationId" });
 
-  const onSubmitHandler = async (body: SectionSettingsForm) => {
+  const onSubmitHandler = async ({
+    hidden,
+    kitchenStationId,
+  }: SectionSettingsForm) => {
+    const changes = {
+      ...(dirtyFields.hidden && { hidden }),
+      ...(dirtyFields.kitchenStationId && { kitchenStationId }),
+    };
+
+    if (!Object.keys(changes).length) {
+      closeDialog();
+
+      return;
+    }
+
     try {
       setDialog({ confirmLoading: true });
 
@@ -67,7 +86,7 @@ const UpdateMenuSectionDialog = ({
         "/api/organizations/{organizationSlug}/catalog-sections/{catalogSectionId}/settings",
         {
           params: { path: { catalogSectionId: section.id, organizationSlug } },
-          body,
+          body: changes,
         },
       );
 
@@ -97,7 +116,9 @@ const UpdateMenuSectionDialog = ({
           control={
             <Switch
               checked={hidden}
-              onChange={(_event, checked) => setValue("hidden", checked)}
+              onChange={(_event, checked) =>
+                setValue("hidden", checked, { shouldDirty: true })
+              }
             />
           }
           label={tMenus("sections.hidden.label")}
@@ -105,7 +126,9 @@ const UpdateMenuSectionDialog = ({
         <FormHelperText>{tMenus("sections.hidden.helperText")}</FormHelperText>
       </FormControl>
       <KitchenStationField
-        onChange={(value) => setValue("kitchenStationId", value)}
+        onChange={(value) =>
+          setValue("kitchenStationId", value, { shouldDirty: true })
+        }
         scope="section"
         value={kitchenStationId}
       />

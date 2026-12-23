@@ -23,7 +23,7 @@ import type { Menu } from "@/types/menus";
 
 import { getErrorMessage } from "@/utils/errors";
 import { uploadImage } from "@/utils/images";
-import { localize } from "@/utils/locale";
+import { localize, toLocalizedFormValue } from "@/utils/locale";
 
 interface UpdateMenuDialogProps {
   menu: Menu;
@@ -49,12 +49,12 @@ const UpdateMenuDialog = ({
   const updateMenuFormSchema = useUpdateMenuFormSchema();
   const {
     control,
-    formState: { errors },
+    formState: { dirtyFields, errors },
     handleSubmit,
     setValue,
   } = useForm<UpdateMenuForm>({
     defaultValues: {
-      description: menu.description ?? {},
+      description: toLocalizedFormValue(menu.description),
       image: menu.imageUrl ?? "",
       name: menu.name ?? {},
     },
@@ -70,20 +70,28 @@ const UpdateMenuDialog = ({
     try {
       setDialog({ confirmLoading: true });
 
+      const changes = {
+        ...(dirtyFields.description && { description }),
+        ...(dirtyFields.name && { name }),
+        ...(imageSrc !== (menu.imageUrl || null) && {
+          image:
+            imageSrc &&
+            (await uploadImage(
+              `/api/organizations/${organizationSlug}/images/menu`,
+              imageSrc,
+            )),
+        }),
+      };
+
+      if (!Object.keys(changes).length) {
+        closeDialog();
+
+        return;
+      }
+
       await apiClient.PATCH("/api/menus/{menuId}", {
         params: { path: { menuId: menu.id } },
-        body: {
-          name,
-          description,
-          ...(imageSrc !== (menu.imageUrl || null) && {
-            image:
-              imageSrc &&
-              (await uploadImage(
-                `/api/organizations/${organizationSlug}/images/menu`,
-                imageSrc,
-              )),
-          }),
-        },
+        body: changes,
       });
 
       enqueueSnackbar(
@@ -120,7 +128,11 @@ const UpdateMenuDialog = ({
             helperText: errors.name?.[lang]?.message,
             label: tMenus("name.label"),
             onChange: (event) =>
-              setValue("name", { ...nameValue, [lang]: event.target.value }),
+              setValue(
+                "name",
+                { ...nameValue, [lang]: event.target.value },
+                { shouldDirty: true },
+              ),
             placeholder: tMenus("name.placeholder"),
             required: true,
             value: nameValue?.[lang] || "",
@@ -133,10 +145,11 @@ const UpdateMenuDialog = ({
             maxRows: 12,
             multiline: true,
             onChange: (event) =>
-              setValue("description", {
-                ...descriptionValue,
-                [lang]: event.target.value,
-              }),
+              setValue(
+                "description",
+                { ...descriptionValue, [lang]: event.target.value },
+                { shouldDirty: true },
+              ),
             placeholder: tMenus("description.placeholder"),
             value: descriptionValue?.[lang] || "",
           },

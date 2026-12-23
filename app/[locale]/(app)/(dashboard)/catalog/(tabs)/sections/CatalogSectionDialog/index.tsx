@@ -28,7 +28,7 @@ import type { CatalogSection } from "@/types/catalog";
 
 import { getErrorMessage } from "@/utils/errors";
 import { uploadImage } from "@/utils/images";
-import { localize } from "@/utils/locale";
+import { localize, toLocalizedFormValue } from "@/utils/locale";
 
 const IMAGE_UPLOAD_PATH = "/api/images/catalogSection";
 
@@ -68,7 +68,7 @@ const CatalogSectionDialog = ({
     setValue,
   } = useForm<CatalogSectionForm>({
     defaultValues: {
-      description: section?.description ?? {},
+      description: toLocalizedFormValue(section?.description),
       name: section?.name ?? {},
       parentCatalogSectionId: section?.parentCatalogSectionId ?? null,
     },
