@@ -225,6 +225,7 @@
         "voided": "세금계산서 취소됨"
       },
       "invoiceError": "세금계산서 오류",
+      "items": "환불 품목",
       "note": "추가 설명",
       "operator": "처리자",
       "operatorEmail": "처리자 이메일",

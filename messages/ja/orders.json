@@ -225,6 +225,7 @@
         "voided": "インボイスを無効化"
       },
       "invoiceError": "インボイスエラー",
+      "items": "返金した品目",
       "note": "補足",
       "operator": "担当者",
       "operatorEmail": "担当者のメールアドレス",

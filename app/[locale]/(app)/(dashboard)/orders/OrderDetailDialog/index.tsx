@@ -591,6 +591,17 @@ const OrderDetailDialog = ({
                   </ChipStack>
                 }
               />
+              {!!refund.items?.length && (
+                <InfoRow
+                  label={tOrders("detail.refunds.items")}
+                  value={refund.items
+                    .map(
+                      ({ menuItemName, quantity }) =>
+                        `${menuItemName} ${tCommon("multiply")} ${quantity}`,
+                    )
+                    .join(tCommon("delimiter"))}
+                />
+              )}
               {(!!refund.operatorName || refund.operatorDeleted) && (
                 <InfoRow
                   label={tOrders("detail.refunds.operator")}

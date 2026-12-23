@@ -225,6 +225,7 @@
         "voided": "發票已作廢"
       },
       "invoiceError": "發票錯誤",
+      "items": "退款品項",
       "note": "說明",
       "operator": "操作人員",
       "operatorEmail": "操作人員信箱",
