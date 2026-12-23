@@ -29,6 +29,7 @@ const placeOrder = async (
   guest: APIRequestContext,
   modeToken: string,
   customerName: string,
+  discountCode?: string,
 ) => {
   const scanned = await guest.get(
     `${STORE_URL}/order-qr?${new URLSearchParams({ mode: "counter", modeToken })}`,
@@ -54,6 +55,7 @@ const placeOrder = async (
     await guest.post(`${STORE_URL}/orders`, {
       data: {
         customer: { name: customerName, telephone: "+886912345678" },
+        discountCode,
         invoice: { type: "personal" },
         items: [
           { addOns: [], menuItemId: cookie?.id, modifiers: {}, quantity: 2 },
@@ -69,16 +71,22 @@ const placeOrder = async (
 export const createCashOrder = async (
   playwright: PlaywrightWorkerArgs["playwright"],
   customerName: string,
+  {
+    discountCode,
+    member,
+  }: { discountCode?: string; member?: APIRequestContext } = {},
 ) => {
   const owner = await newOwner(playwright);
-  const guest = await playwright.request.newContext();
+  const guest = await playwright.request.newContext({
+    storageState: await member?.storageState(),
+  });
 
   try {
     const { token } = await jsonOf<{ token: string }>(
       await owner.get(`${STORE_URL}/order-modes/counter/token`),
     );
 
-    return await placeOrder(guest, token, customerName);
+    return await placeOrder(guest, token, customerName, discountCode);
   } finally {
     await guest.dispose();
     await owner.dispose();
