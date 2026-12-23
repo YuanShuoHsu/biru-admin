@@ -47,7 +47,7 @@ const RecipeDialog = ({
   const recipeFormSchema = useRecipeFormSchema(unbound);
   const {
     control,
-    formState: { errors, isSubmitted },
+    formState: { dirtyFields, errors, isSubmitted },
     handleSubmit,
     register,
     setValue,
@@ -84,6 +84,33 @@ const RecipeDialog = ({
     try {
       setDialog({ confirmLoading: true });
 
+      const body = {
+        name: values.name,
+        recipeYield: Number(values.recipeYield),
+        recipeYieldQuantity: values.recipeYieldQuantity || null,
+        recipeYieldUnitCode: values.recipeYieldUnitCode || null,
+        shelfLifeDays: values.shelfLifeDays
+          ? Number(values.shelfLifeDays)
+          : null,
+      };
+
+      const changes = {
+        ...(dirtyFields.name && { menuItemId: null, name: body.name }),
+        ...(dirtyFields.recipeYield && { recipeYield: body.recipeYield }),
+        ...((dirtyFields.recipeYieldQuantity ||
+          dirtyFields.recipeYieldUnitCode) && {
+          recipeYieldQuantity: body.recipeYieldQuantity,
+          recipeYieldUnitCode: body.recipeYieldUnitCode,
+        }),
+        ...(dirtyFields.shelfLifeDays && { shelfLifeDays: body.shelfLifeDays }),
+      };
+
+      if (recipe && !Object.keys(changes).length) {
+        closeDialog();
+
+        return;
+      }
+
       await fetcher<Recipe>(
         recipe
           ? `/api/recipes/${recipe.id}`
@@ -91,18 +118,9 @@ const RecipeDialog = ({
         {
           method: recipe ? "PATCH" : "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            recipeYield: Number(values.recipeYield),
-            ...(unbound && {
-              menuItemId: null,
-              name: values.name,
-              recipeYieldQuantity: values.recipeYieldQuantity || null,
-              recipeYieldUnitCode: values.recipeYieldUnitCode || null,
-              shelfLifeDays: values.shelfLifeDays
-                ? Number(values.shelfLifeDays)
-                : null,
-            }),
-          }),
+          body: JSON.stringify(
+            recipe ? changes : { ...body, menuItemId: null },
+          ),
         },
       );
 
@@ -134,7 +152,11 @@ const RecipeDialog = ({
               helperText: errors.name?.[lang]?.message,
               label: tInventory("recipes.name.label"),
               onChange: (event) =>
-                setValue("name", { ...name, [lang]: event.target.value }),
+                setValue(
+                  "name",
+                  { ...name, [lang]: event.target.value },
+                  { shouldDirty: true },
+                ),
               placeholder: tInventory("recipes.name.placeholder"),
               required: true,
               value: name?.[lang] || "",
@@ -151,6 +173,7 @@ const RecipeDialog = ({
         min={1}
         onValueChange={(value) =>
           setValue("recipeYield", value != null ? String(value) : "", {
+            shouldDirty: true,
             shouldValidate: isSubmitted,
           })
         }
@@ -176,6 +199,7 @@ const RecipeDialog = ({
             label={`${tInventory("recipes.recipeYieldQuantity.label")} ${tCommon("optional")}`}
             onValueChange={({ value }) =>
               setValue("recipeYieldQuantity", value, {
+                shouldDirty: true,
                 shouldValidate: isSubmitted,
               })
             }
@@ -232,6 +256,7 @@ const RecipeDialog = ({
             min={1}
             onValueChange={(value) =>
               setValue("shelfLifeDays", value != null ? String(value) : "", {
+                shouldDirty: true,
                 shouldValidate: isSubmitted,
               })
             }
