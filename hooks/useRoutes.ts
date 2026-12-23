@@ -40,6 +40,7 @@ import {
   Business,
   CalendarMonth,
   CandlestickChart,
+  CardMembership,
   Category,
   Checklist,
   CoffeeMaker,
@@ -134,6 +135,7 @@ import type { Ingredient, Supplier } from "@/types/inventory";
 import type { MenuItem } from "@/types/menus";
 import type { NavItem } from "@/types/navItem";
 import type { AdminOrderResponse } from "@/types/orders";
+import type { PrepaidPlan } from "@/types/prepaid";
 import type { QuantBot } from "@/types/quant";
 import type { RouteParams } from "@/types/routeParams";
 import type { WaitlistTicketDetailResponse } from "@/types/waitlist";
@@ -553,6 +555,12 @@ const routes: Route[] = [
         label: "orders.reviews.label",
         query: ["organization", "page", "pageSize"],
         segment: "reviews",
+      },
+      {
+        icon: CardMembership,
+        label: "prepaid.purchases.label",
+        query: ["organization", "page", "pageSize"],
+        segment: "prepaid",
       },
     ],
     icon: Assignment,
@@ -1004,6 +1012,33 @@ const routes: Route[] = [
     to: null,
   },
   {
+    children: [
+      {
+        children: [
+          {
+            children: [auditLogsRoute],
+            icon: CardMembership,
+            segment: "[prepaidPlanId]",
+            to: null,
+          },
+        ],
+        icon: CardMembership,
+        label: "prepaid.plans.label",
+        segment: "plans",
+      },
+      {
+        icon: Assessment,
+        label: "prepaid.reports.label",
+        query: ["month"],
+        segment: "reports",
+      },
+    ],
+    icon: CardMembership,
+    label: "prepaid.label",
+    segment: "prepaid",
+    to: null,
+  },
+  {
     icon: Rule,
     label: "payrollRuleSets.label",
     segment: "payroll-rule-sets",
@@ -1246,6 +1281,7 @@ const useDynamicLabels = (): Partial<Record<string, string>> => {
     menuItemId,
     modifierId,
     orderId,
+    prepaidPlanId,
     sectionId,
     slug,
     supplierId,
@@ -1417,6 +1453,19 @@ const useDynamicLabels = (): Partial<Record<string, string>> => {
     },
   );
 
+  const { data: prepaidPlanName = "" } = useSWR(
+    prepaidPlanId ? `/api/prepaid-plans/${prepaidPlanId}` : null,
+    async (url) => {
+      try {
+        const { name } = await fetcher<PrepaidPlan>(url);
+
+        return localize(name, locale);
+      } catch {
+        return "";
+      }
+    },
+  );
+
   const { data: orderNumber = "" } = useSWR(
     orderId && organizationQuery
       ? `/api/organizations/${organizationQuery}/orders/${orderId}`
@@ -1496,6 +1545,7 @@ const useDynamicLabels = (): Partial<Record<string, string>> => {
     menuItemId: menuItemName,
     modifierId: modifierName,
     orderId: orderNumber,
+    prepaidPlanId: prepaidPlanName,
     sectionId: sectionName,
     slug: organizationSlugName,
     supplierId: supplierName,

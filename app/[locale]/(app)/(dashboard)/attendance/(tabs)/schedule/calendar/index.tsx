@@ -406,6 +406,11 @@ const Calendar = ({
       amPm12h: tAttendance("schedule.preferences.amPm12h"),
       calendarContentAriaLabel: tAttendance("schedule.calendarContent"),
       closeSidePanel: tAttendance("schedule.closeSidePanel"),
+      deleteEvent: tAttendance("cancelShift"),
+      deleteEventButtonAriaLabel: tAttendance("cancelShift"),
+      editEvent: tAttendance("shifts.actions.edit"),
+      editEventButtonAriaLabel: tAttendance("shifts.actions.edit"),
+      eventActionsToolbarAriaLabel: tAttendance("schedule.eventActions"),
       eventContextMenuAriaLabel: tAttendance("schedule.eventActions"),
       eventItemMultiDayLabel: (date) =>
         tAttendance("schedule.endsOn", { date }),
@@ -790,6 +795,16 @@ const Calendar = ({
 
   const handleEventsChange = useCallback(
     (value: SchedulerEvent[]) => {
+      // 平板工具列和右鍵選單的刪除，只會把班次從清單拿掉
+      const ids = new Set(value.map(({ id }) => id));
+      const deleted = shifts.find(
+        ({ id, status }) => status !== "cancelled" && !ids.has(id),
+      );
+      if (deleted) {
+        cancelShift(deleted);
+        return;
+      }
+
       for (const event of value) {
         const shift = shifts.find(({ id }) => id === event.id);
 
@@ -854,7 +869,7 @@ const Calendar = ({
         });
       }
     },
-    [employees, setDialog, shifts, tAttendance, updateShift],
+    [cancelShift, employees, setDialog, shifts, tAttendance, updateShift],
   );
 
   const viewConfig = useMemo(() => {
