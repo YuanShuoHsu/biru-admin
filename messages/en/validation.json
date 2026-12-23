@@ -42,18 +42,6 @@
   "cancelReason": {
     "required": "Cancellation reason is required."
   },
-  "carrierNum": {
-    "certificate": {
-      "invalid": "Certificate is not valid."
-    },
-    "mobile": {
-      "invalid": "Mobile barcode is not valid.",
-      "notFound": "This mobile barcode was not found. Please check and re-enter it."
-    }
-  },
-  "carrierType": {
-    "notSelected": "Please select your carrier type."
-  },
   "caseReference": {
     "required": "Event reference is required."
   },
@@ -76,23 +64,17 @@
     "mismatch": "Passwords do not match.",
     "required": "Confirm password is required."
   },
-  "contact": {
-    "requiredForInvoice": "An invoice needs a contact method — provide either an email or a phone number."
-  },
   "countryCode": {
-    "invalid": "Country code is not valid.",
     "notSelected": "Please select your country code.",
     "required": "Country code is required."
   },
   "customerAddr": {
-    "maxLength": "Company address must be {max} characters or fewer.",
     "required": "Company address is required."
   },
   "customerIdentifier": {
     "required": "Tax ID is required."
   },
   "customerName": {
-    "maxLength": "Company name must be {max} characters or fewer.",
     "required": "Company name is required."
   },
   "dateTime": {
@@ -107,7 +89,6 @@
     "required": "Dine-in tables is required."
   },
   "donateCode": {
-    "invalid": "Donation code is not valid.",
     "required": "Donation code is required."
   },
   "effectiveFrom": {
@@ -168,9 +149,6 @@
   "inventoryLevel": {
     "required": "Stock is required when unchecking unlimited stock.",
     "requiredOnUnitChange": "Stock is required when changing the unit."
-  },
-  "invoiceType": {
-    "notSelected": "Please select your invoice type."
   },
   "jobTitle": {
     "maxLength": "Job title cannot exceed 50 characters."
@@ -266,23 +244,8 @@
     "minLength": "Be at least 8 characters long.",
     "number": "Contain at least one number."
   },
-  "payment": {
-    "notSelected": "Please select your payment method."
-  },
   "payrollMonth": {
     "invalid": "Payroll month is not valid."
-  },
-  "pickupTime": {
-    "beforeClosing": "Please select a pickup time at least {minutes} minutes before closing.",
-    "closed": "Please select a pickup time within the opening hours.",
-    "invalid": "Pickup time is not valid.",
-    "itemUnavailable": "{name} is not available at the selected pickup time.",
-    "itemsConflict": "The items in your cart have no shared availability within the schedulable window. Please adjust your cart.",
-    "maxDateTime": "Please select a pickup time within {days} days.",
-    "minDateTime": "Please select a pickup time at least {minutes} minutes from now.",
-    "minutesStep": "Please select a pickup time in {minutes}-minute intervals.",
-    "notSelected": "Please select your pickup time.",
-    "storeUnavailable": "This store has no pickup times available within the schedulable window. Please try again later or contact the store."
   },
   "postalCode": {
     "format": "Postal code format is invalid."

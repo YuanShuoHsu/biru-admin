@@ -666,9 +666,6 @@
     },
     "createdAt": "创建时间",
     "label": "团队",
-    "members": {
-      "empty": "此团队暂无成员"
-    },
     "name": {
       "label": "团队名称",
       "placeholder": "请输入您的团队名称"

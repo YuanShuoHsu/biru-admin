@@ -46,9 +46,6 @@
   "inLanguage": {
     "label": "Language",
     "options": {
-      "en": "English",
-      "ja": "Japanese",
-      "ko": "Korean",
       "zh-CN": "Simplified Chinese",
       "zh-TW": "Traditional Chinese"
     },
@@ -320,12 +317,6 @@
   "reorder": "Order",
   "sections": {
     "actions": {
-      "addSubsection": {
-        "title": "Add subsection"
-      },
-      "backToSections": {
-        "title": "Back to sections"
-      },
       "createSection": {
         "success": "Section {name} created",
         "title": "Add section"
@@ -352,7 +343,6 @@
         "title": "Edit section"
       }
     },
-    "allItems": "All items",
     "description": {
       "label": "Description",
       "placeholder": "Please enter your section description"

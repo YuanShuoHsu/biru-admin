@@ -46,9 +46,6 @@
   "inLanguage": {
     "label": "语言",
     "options": {
-      "en": "英文",
-      "ja": "日文",
-      "ko": "韩文",
       "zh-CN": "简体中文",
       "zh-TW": "繁体中文"
     },
@@ -320,12 +317,6 @@
   "reorder": "排序",
   "sections": {
     "actions": {
-      "addSubsection": {
-        "title": "新增子分类"
-      },
-      "backToSections": {
-        "title": "返回分类"
-      },
       "createSection": {
         "success": "成功新增分类 {name}",
         "title": "新增分类"
@@ -352,7 +343,6 @@
         "title": "编辑分类"
       }
     },
-    "allItems": "所有品项",
     "description": {
       "label": "描述",
       "placeholder": "请输入您的分类描述"

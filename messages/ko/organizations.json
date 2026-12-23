@@ -666,9 +666,6 @@
     },
     "createdAt": "생성일",
     "label": "팀",
-    "members": {
-      "empty": "이 팀에 멤버가 없습니다"
-    },
     "name": {
       "label": "팀 이름",
       "placeholder": "귀하의 팀 이름을 입력해 주세요"

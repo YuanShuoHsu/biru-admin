@@ -46,9 +46,6 @@
   "inLanguage": {
     "label": "言語",
     "options": {
-      "en": "英語",
-      "ja": "日本語",
-      "ko": "韓国語",
       "zh-CN": "中国語（簡体字）",
       "zh-TW": "中国語（繁体字）"
     },
@@ -320,12 +317,6 @@
   "reorder": "並び替え",
   "sections": {
     "actions": {
-      "addSubsection": {
-        "title": "サブセクションを追加"
-      },
-      "backToSections": {
-        "title": "セクションに戻る"
-      },
       "createSection": {
         "success": "セクション {name} を追加しました",
         "title": "セクションを追加"
@@ -352,7 +343,6 @@
         "title": "セクションを編集"
       }
     },
-    "allItems": "すべての品目",
     "description": {
       "label": "説明",
       "placeholder": "セクションの説明を入力してください"

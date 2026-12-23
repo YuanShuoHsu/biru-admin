@@ -46,9 +46,6 @@
   "inLanguage": {
     "label": "語言",
     "options": {
-      "en": "英文",
-      "ja": "日文",
-      "ko": "韓文",
       "zh-CN": "簡體中文",
       "zh-TW": "繁體中文"
     },
@@ -320,12 +317,6 @@
   "reorder": "排序",
   "sections": {
     "actions": {
-      "addSubsection": {
-        "title": "新增子分類"
-      },
-      "backToSections": {
-        "title": "返回分類"
-      },
       "createSection": {
         "success": "成功新增分類 {name}",
         "title": "新增分類"
@@ -352,7 +343,6 @@
         "title": "編輯分類"
       }
     },
-    "allItems": "所有品項",
     "description": {
       "label": "描述",
       "placeholder": "請輸入您的分類描述"

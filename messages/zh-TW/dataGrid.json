@@ -33,24 +33,14 @@
         "onOrAfter": "等於或晚於",
         "onOrBefore": "等於或早於",
         "startsWith": "開頭為"
-      },
-      "value": {
-        "any": "任何值",
-        "false": "假",
-        "true": "真"
       }
     },
     "filters": "篩選器",
     "search": {
       "clear": "清除搜尋",
-      "field": "搜尋欄位",
-      "fieldPlaceholder": "請選擇您的搜尋欄位",
       "label": "搜尋",
       "operator": {
-        "contains": "包含",
-        "endsWith": "結尾為",
-        "label": "搜尋方式",
-        "startsWith": "開頭為"
+        "label": "搜尋方式"
       },
       "placeholder": "請輸入您的搜尋內容"
     }

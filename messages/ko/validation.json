@@ -42,18 +42,6 @@
   "cancelReason": {
     "required": "취소 사유는 필수입니다."
   },
-  "carrierNum": {
-    "certificate": {
-      "invalid": "자연인 인증서가 유효하지 않습니다."
-    },
-    "mobile": {
-      "invalid": "휴대폰 바코드가 유효하지 않습니다.",
-      "notFound": "해당 모바일 바코드를 찾을 수 없습니다. 확인 후 다시 입력해 주세요."
-    }
-  },
-  "carrierType": {
-    "notSelected": "캐리어 유형을 선택해 주세요."
-  },
   "caseReference": {
     "required": "사유 번호는 필수입니다."
   },
@@ -76,23 +64,17 @@
     "mismatch": "비밀번호가 일치하지 않습니다.",
     "required": "비밀번호 확인은 필수입니다."
   },
-  "contact": {
-    "requiredForInvoice": "영수증 발행에는 연락처가 필요합니다. 이메일 또는 전화번호 중 하나를 입력해 주세요."
-  },
   "countryCode": {
-    "invalid": "국가 코드가 유효하지 않습니다.",
     "notSelected": "국가 코드를 선택해 주세요.",
     "required": "국가 코드는 필수입니다."
   },
   "customerAddr": {
-    "maxLength": "회사 주소는 {max}자 이하로 입력해 주세요.",
     "required": "회사 주소는 필수입니다."
   },
   "customerIdentifier": {
     "required": "사업자 등록번호는 필수입니다."
   },
   "customerName": {
-    "maxLength": "회사명은 {max}자 이하로 입력해 주세요.",
     "required": "회사명은 필수입니다."
   },
   "dateTime": {
@@ -107,7 +89,6 @@
     "required": "매장 테이블 수는 필수입니다."
   },
   "donateCode": {
-    "invalid": "기부코드가 유효하지 않습니다.",
     "required": "기부코드는 필수입니다."
   },
   "effectiveFrom": {
@@ -168,9 +149,6 @@
   "inventoryLevel": {
     "required": "재고 무제한을 해제할 때는 재고가 필수입니다.",
     "requiredOnUnitChange": "계량 단위를 변경할 때 재고는 필수입니다."
-  },
-  "invoiceType": {
-    "notSelected": "영수증 유형을 선택해 주세요."
   },
   "jobTitle": {
     "maxLength": "직책은 50자를 초과할 수 없습니다."
@@ -266,23 +244,8 @@
     "minLength": "8자 이상 길이.",
     "number": "숫자를 최소 1개 포함."
   },
-  "payment": {
-    "notSelected": "결제 방법을 선택해 주세요."
-  },
   "payrollMonth": {
     "invalid": "급여 월이 유효하지 않습니다."
-  },
-  "pickupTime": {
-    "beforeClosing": "마감 {minutes}분 전까지의 픽업 시간을 선택해 주세요.",
-    "closed": "영업시간 내의 픽업 시간을 선택해 주세요.",
-    "invalid": "픽업 시간이 유효하지 않습니다.",
-    "itemUnavailable": "{name}은(는) 선택한 픽업 시간에 제공되지 않습니다.",
-    "itemsConflict": "장바구니의 상품에 예약 가능한 기간 내 공통 제공 시간대가 없습니다. 장바구니를 조정해 주세요.",
-    "maxDateTime": "{days}일 이내의 픽업 시간을 선택해 주세요.",
-    "minDateTime": "{minutes}분 후 이후의 픽업 시간을 선택해 주세요.",
-    "minutesStep": "픽업 시간은 {minutes}분 단위로 선택해 주세요.",
-    "notSelected": "픽업 시간을 선택해 주세요.",
-    "storeUnavailable": "예약 가능한 기간 내에 픽업 가능한 시간이 없습니다. 잠시 후 다시 시도하거나 매장에 문의해 주세요."
   },
   "postalCode": {
     "format": "우편번호 형식이 올바르지 않습니다."

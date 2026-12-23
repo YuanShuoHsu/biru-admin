@@ -46,9 +46,6 @@
   "inLanguage": {
     "label": "언어",
     "options": {
-      "en": "영어",
-      "ja": "일본어",
-      "ko": "한국어",
       "zh-CN": "중국어 (간체)",
       "zh-TW": "중국어 (번체)"
     },
@@ -320,12 +317,6 @@
   "reorder": "순서",
   "sections": {
     "actions": {
-      "addSubsection": {
-        "title": "하위 섹션 추가"
-      },
-      "backToSections": {
-        "title": "섹션으로 돌아가기"
-      },
       "createSection": {
         "success": "섹션 {name}이(가) 추가되었습니다",
         "title": "섹션 추가"
@@ -352,7 +343,6 @@
         "title": "섹션 편집"
       }
     },
-    "allItems": "모든 항목",
     "description": {
       "label": "설명",
       "placeholder": "섹션 설명을 입력해 주세요"
