@@ -148,7 +148,9 @@ const CouponsPage = async ({ params, searchParams }: CouponsPageProps) => {
     : null;
 
   const canGrantCoupon =
-    isAdmin || hasRolePermission(memberRole, { coupon: ["create"] });
+    isAdmin ||
+    (!memberOrganization?.closedAt &&
+      hasRolePermission(memberRole, { coupon: ["create"] }));
 
   const canViewAuditLog =
     isAdmin || hasRolePermission(memberRole, { auditLog: ["read"] });

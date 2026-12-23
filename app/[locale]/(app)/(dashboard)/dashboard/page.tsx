@@ -471,6 +471,7 @@ const DashboardContent = async ({
   const breakEven = memberRole.then((role) =>
     settle(
       organizationSlug &&
+        !selectedOrganization?.closedAt &&
         (isAdmin || hasRolePermission(role, { operatingCost: ["read"] }))
         ? fetcher<BreakEvenReportResponse>(
             `/api/organizations/${organizationSlug}/reports/break-even?month=${storeToday().format(MONTH_FORMAT)}&limit=1`,
