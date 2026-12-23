@@ -127,7 +127,7 @@
       "biru": "Biru",
       "biruAmount": "Biru 金额",
       "biruStatus": "Biru 状态",
-      "checkedThrough": "核对到 {date}",
+      "checkedThrough": "核对到 {date}（{checkedAt} 核对）",
       "differences": "{count, plural, =0 {和绿界相符} other {# 笔差异}}",
       "ecpay": "绿界",
       "ecpayAmount": "绿界金额",
@@ -138,11 +138,11 @@
         "missingInEcpay": "Biru 有，绿界没有",
         "statusMismatch": "作废状态不同"
       },
-      "never": "尚未和绿界核对过",
+      "never": "这一期没有和绿界核对的记录",
       "noOrder": "找不到对应的订单",
       "note": "每天清晨核对本期与前一期，只核对发票，不核对折让。张数与金额不含已作废的发票。",
       "title": "和绿界核对",
-      "unmatched": "绿界有这张发票，但找不到对应的订单：共 {count} 笔，不计入上方绿界的张数与金额。发票特店由各门市共用，所以每间门市都会列出。"
+      "unmatched": "绿界有 {count} 张发票找不到对应的订单，不计入上方绿界的张数与金额。发票特店由各门店共用，所以每家门店都会列出。"
     },
     "summary": {
       "allowances": "折让",

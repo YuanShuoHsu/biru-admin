@@ -127,7 +127,7 @@
       "biru": "Biru",
       "biruAmount": "Biru amount",
       "biruStatus": "Biru status",
-      "checkedThrough": "Checked through {date}",
+      "checkedThrough": "Checked through {date} (on {checkedAt})",
       "differences": "{count, plural, =0 {Matches ECPay} one {# difference} other {# differences}}",
       "ecpay": "ECPay",
       "ecpayAmount": "ECPay amount",
@@ -138,7 +138,7 @@
         "missingInEcpay": "In Biru but not on ECPay",
         "statusMismatch": "Voided on one side only"
       },
-      "never": "Not checked against ECPay yet",
+      "never": "No check against ECPay recorded for this period",
       "noOrder": "No matching order",
       "note": "The current and previous periods are checked early every morning. Only invoices are checked, not allowances. Counts and amounts leave out voided invoices.",
       "title": "Check against ECPay",

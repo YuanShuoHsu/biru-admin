@@ -131,6 +131,10 @@ const InvoiceReconciliation = ({
           <Typography variant="body2">
             {reconciliation
               ? tReports("invoices.reconciliation.checkedThrough", {
+                  checkedAt: format.dateTime(
+                    new Date(reconciliation.checkedAt),
+                    "dateTime",
+                  ),
                   date: format.dateTime(
                     toStoreDate(reconciliation.checkedThrough).toDate(),
                     "date",

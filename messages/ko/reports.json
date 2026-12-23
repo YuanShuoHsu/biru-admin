@@ -127,7 +127,7 @@
       "biru": "Biru",
       "biruAmount": "Biru 금액",
       "biruStatus": "Biru 상태",
-      "checkedThrough": "{date}까지 대조함",
+      "checkedThrough": "{date}까지 대조함({checkedAt} 대조)",
       "differences": "{count, plural, =0 {ECPay와 일치합니다} other {차이 #건}}",
       "ecpay": "ECPay",
       "ecpayAmount": "ECPay 금액",
@@ -138,7 +138,7 @@
         "missingInEcpay": "Biru에 있고 ECPay에 없음",
         "statusMismatch": "취소 상태가 다름"
       },
-      "never": "아직 ECPay와 대조하지 않았습니다",
+      "never": "이 기의 ECPay 대조 기록이 없습니다",
       "noOrder": "해당 주문 없음",
       "note": "매일 이른 아침에 이번 기와 지난 기를 대조합니다. 영수증만 대조하며 에누리는 대조하지 않습니다. 건수와 금액에는 취소된 영수증이 포함되지 않습니다.",
       "title": "ECPay와 대조",
