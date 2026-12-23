@@ -1,4 +1,52 @@
 {
+  "comboGroups": {
+    "actions": {
+      "createGroup": {
+        "success": "세트 그룹 {name}을(를) 추가했습니다",
+        "title": "세트 그룹 추가"
+      },
+      "deleteGroup": {
+        "confirm": "<bold>{name}</bold>을(를) 삭제하시겠습니까? 마지막 그룹을 삭제하면 이 항목은 더 이상 세트가 아닙니다.",
+        "success": "세트 그룹 {name}을(를) 삭제했습니다",
+        "title": "세트 그룹 삭제"
+      },
+      "label": "작업",
+      "reorderGroup": {
+        "cancel": {
+          "label": "세트 그룹 정렬 취소"
+        },
+        "save": {
+          "confirm": "<bold>세트 그룹</bold> 정렬을 저장하시겠습니까?",
+          "label": "세트 그룹 정렬 저장",
+          "success": "정렬이 저장되었습니다"
+        },
+        "title": "세트 그룹 정렬"
+      },
+      "updateGroup": {
+        "success": "세트 그룹 {name}을(를) 수정했습니다",
+        "title": "세트 그룹 편집"
+      }
+    },
+    "choices": {
+      "helperText": "단일 항목 또는 섹션 전체를 지정할 수 있으며 다른 세트는 선택할 수 없습니다. 주문 시 이 순서로 표시됩니다",
+      "label": "선택지",
+      "placeholder": "항목 또는 섹션 추가",
+      "priceAdjustment": {
+        "label": "지정 추가 금액",
+        "placeholder": "비워 두면 세트 가격에 포함된 단품 가격으로 계산"
+      }
+    },
+    "includedPrice": {
+      "helperText": "단품 가격이 더 높은 항목을 고르면 차액을 받습니다. 0은 단품 가격을 그대로 추가하고, 비워 두면 차액을 받지 않습니다",
+      "label": "세트 가격에 포함된 단품 가격",
+      "placeholder": "세트 가격에 포함된 단품 가격을 입력해 주세요"
+    },
+    "label": "세트 그룹",
+    "minSelectionCount": {
+      "helperText": "0으로 설정하면 선택하지 않아도 됩니다. 세트 하나에서 고를 수 있는 항목은 추가 구매를 포함해 총 {max}개까지입니다"
+    },
+    "minSelectionTotalExceeded": "각 그룹의 최소 선택 수 합계가 {total}개로 세트 하나의 한도인 {max}개를 넘어 고객이 주문할 수 없습니다. 최소 선택 수를 줄여 주세요."
+  },
   "createdAt": "생성일",
   "imports": {
     "items": {
@@ -44,6 +92,9 @@
       "updateItem": {
         "success": "항목 {name}이(가) 업데이트되었습니다",
         "title": "항목 편집"
+      },
+      "viewComboGroups": {
+        "title": "세트 그룹 보기"
       }
     },
     "addOns": {

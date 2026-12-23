@@ -60,6 +60,10 @@
   "clockOutAt": {
     "afterClockInAt": "퇴근 시간은 출근 시간보다 늦어야 합니다."
   },
+  "comboChoices": {
+    "max": "선택지는 최대 {max}개입니다.",
+    "required": "항목 또는 섹션을 하나 이상 추가해 주세요."
+  },
   "confirmPassword": {
     "mismatch": "비밀번호가 일치하지 않습니다.",
     "required": "비밀번호 확인은 필수입니다."

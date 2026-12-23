@@ -15,8 +15,18 @@ import {
   TextField,
   Tooltip,
 } from "@mui/material";
+import { styled } from "@mui/material/styles";
+
+const EntryListItem = styled(ListItem)({
+  flexWrap: "wrap",
+
+  "& > .MuiListItemText-root": {
+    flexBasis: 0,
+  },
+});
 
 interface OrderedPickerEntry {
+  content?: ReactNode;
   key: string;
   primary: ReactNode;
   secondary?: ReactNode;
@@ -83,8 +93,8 @@ const OrderedPickerField = <T,>({
       />
       {entries.length > 0 && (
         <List dense disablePadding>
-          {entries.map(({ key, primary, secondary }, index) => (
-            <ListItem disableGutters key={key}>
+          {entries.map(({ content, key, primary, secondary }, index) => (
+            <EntryListItem disableGutters key={key}>
               <ListItemText primary={primary} secondary={secondary} />
               <Tooltip title={tCatalog("items.orderedPicker.moveUp")}>
                 <span>
@@ -117,7 +127,8 @@ const OrderedPickerField = <T,>({
                   <Close fontSize="small" />
                 </IconButton>
               </Tooltip>
-            </ListItem>
+              {content}
+            </EntryListItem>
           ))}
         </List>
       )}

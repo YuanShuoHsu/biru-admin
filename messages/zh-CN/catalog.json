@@ -1,4 +1,52 @@
 {
+  "comboGroups": {
+    "actions": {
+      "createGroup": {
+        "success": "成功新增套餐组 {name}",
+        "title": "新增套餐组"
+      },
+      "deleteGroup": {
+        "confirm": "确定要删除 <bold>{name}</bold> 吗？删除最后一个组后，这个品项就不再是套餐。",
+        "success": "成功删除套餐组 {name}",
+        "title": "删除套餐组"
+      },
+      "label": "操作",
+      "reorderGroup": {
+        "cancel": {
+          "label": "取消套餐组排序"
+        },
+        "save": {
+          "confirm": "确定要保存<bold>套餐组</bold>排序吗？",
+          "label": "保存套餐组排序",
+          "success": "排序已保存"
+        },
+        "title": "套餐组排序"
+      },
+      "updateGroup": {
+        "success": "成功更新套餐组 {name}",
+        "title": "编辑套餐组"
+      }
+    },
+    "choices": {
+      "helperText": "可指定单个品项或整个分类，不能选其他套餐；点餐时按此顺序显示",
+      "label": "可选品项",
+      "placeholder": "添加可选品项或分类",
+      "priceAdjustment": {
+        "label": "指定加价",
+        "placeholder": "留空则按套餐价已含的单点价计算"
+      }
+    },
+    "includedPrice": {
+      "helperText": "选到单点价更高的品项时补差额；填 0 表示按单点价加收，留空表示不补差额",
+      "label": "套餐价已含的单点价",
+      "placeholder": "请输入套餐价已含的单点价"
+    },
+    "label": "套餐组",
+    "minSelectionCount": {
+      "helperText": "填 0 表示可不选。一份套餐各组选的品项加上加购，合计最多 {max} 个"
+    },
+    "minSelectionTotalExceeded": "各组的最少选择数量合计 {total} 个，超过一份套餐最多 {max} 个的上限，顾客将无法下单。请调低最少选择数量。"
+  },
   "createdAt": "创建时间",
   "imports": {
     "items": {
@@ -44,6 +92,9 @@
       "updateItem": {
         "success": "成功更新品项 {name}",
         "title": "编辑品项"
+      },
+      "viewComboGroups": {
+        "title": "查看套餐组"
       }
     },
     "addOns": {

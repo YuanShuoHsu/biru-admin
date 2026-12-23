@@ -60,6 +60,10 @@
   "clockOutAt": {
     "afterClockInAt": "Clock-out must be later than clock-in."
   },
+  "comboChoices": {
+    "max": "At most {max} choices.",
+    "required": "Please add at least one item or section."
+  },
   "confirmPassword": {
     "mismatch": "Passwords do not match.",
     "required": "Confirm password is required."

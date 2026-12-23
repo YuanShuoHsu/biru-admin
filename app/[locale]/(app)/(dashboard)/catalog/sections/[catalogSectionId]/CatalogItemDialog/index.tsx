@@ -8,12 +8,13 @@ import { useForm, useWatch } from "react-hook-form";
 import { NumericFormat } from "react-number-format";
 
 import { type CatalogItemForm, useCatalogItemFormSchema } from "./definitions";
-import OrderedPickerField from "./OrderedPickerField";
 
 import CatalogModifierPicker from "@/components/CatalogModifierPicker";
+import CatalogTargetPicker from "@/components/CatalogTargetPicker";
 import CheckboxesGroup from "@/components/CheckboxesGroup";
 import FormBox from "@/components/FormBox";
 import LocalizedTextFields from "@/components/LocalizedTextFields";
+import OrderedPickerField from "@/components/OrderedPickerField";
 import UploadAvatars from "@/components/UploadAvatars";
 
 import { SERVING_TEMPERATURE_OF_LEVEL } from "@/constants/menus";
@@ -28,7 +29,6 @@ import { useUploadAvatarSrc } from "@/hooks/useUploadAvatarSrc";
 import { apiClient } from "@/lib/api-client";
 
 import {
-  createFilterOptions,
   FormControl,
   FormControlLabel,
   FormHelperText,
@@ -50,7 +50,7 @@ import {
   sweetnessLevelValues,
   sweetnessValues,
 } from "@/types/api";
-import type { CatalogItem, CatalogSection } from "@/types/catalog";
+import type { CatalogItem } from "@/types/catalog";
 import type {
   ServingTemperature,
   ServingTemperatureLevel,
@@ -58,33 +58,13 @@ import type {
   SweetnessLevel,
 } from "@/types/menus";
 
+import { isUsableBy } from "@/utils/catalog";
 import { getErrorMessage } from "@/utils/errors";
 import { uploadImage } from "@/utils/images";
 import { localize } from "@/utils/locale";
 
 const IMAGE_UPLOAD_PATH = "/api/images/catalogItem";
 const MAX_PRICE = 99999999.99;
-
-type AddOn = CatalogItemForm["addOns"][number];
-
-interface AddOnOption {
-  item: CatalogItem | null;
-  section: CatalogSection;
-}
-
-const isUsableBy =
-  (ownerOrganizationId: string | null) =>
-  (target: { ownerOrganizationId: string | null }) =>
-    target.ownerOrganizationId === null ||
-    target.ownerOrganizationId === ownerOrganizationId;
-
-const getAddOnKey = ({ catalogItemId, catalogSectionId }: AddOn) =>
-  catalogItemId ? `item:${catalogItemId}` : `section:${catalogSectionId}`;
-
-const toAddOn = ({ item, section }: AddOnOption): AddOn =>
-  item
-    ? { catalogItemId: item.id, catalogSectionId: null }
-    : { catalogItemId: null, catalogSectionId: section.id };
 
 const StyledGrid = styled(Grid)({
   width: "100%",
@@ -122,20 +102,10 @@ const CatalogItemDialog = ({
     isLoading: modifierOptionsLoading,
     options: modifierOptions,
   } = useCatalogModifierOptions();
-  const {
-    isLoading: addOnOptionsLoading,
-    items: catalogItems,
-    sections: catalogSections,
-  } = useCatalogItemOptions();
+  const { isLoading: sectionsLoading, sections: catalogSections } =
+    useCatalogItemOptions();
 
   const sections = catalogSections.filter(isUsableBy(ownerOrganizationId));
-  const usableItems = catalogItems.filter(isUsableBy(ownerOrganizationId));
-  const addOnOptions = sections.flatMap((section): AddOnOption[] => [
-    { item: null, section },
-    ...usableItems
-      .filter(({ catalogSectionId }) => catalogSectionId === section.id)
-      .map((option) => ({ item: option, section })),
-  ]);
 
   const catalogItemFormSchema = useCatalogItemFormSchema();
   const {
@@ -218,7 +188,6 @@ const CatalogItemDialog = ({
   const addOns = useWatch({ control, name: "addOns" });
 
   const selectedSection = sections.find(({ id }) => id === selectedSectionId);
-  const selectedAddOnKeys = new Set(addOns.map(getAddOnKey));
 
   const onSubmitHandler = async ({
     addOns,
@@ -398,7 +367,7 @@ const CatalogItemDialog = ({
               renderValue: () =>
                 selectedSection ? (
                   localize(selectedSection.name, locale)
-                ) : addOnOptionsLoading ? (
+                ) : sectionsLoading ? (
                   <Skeleton />
                 ) : (
                   selectedSectionId
@@ -885,71 +854,18 @@ const CatalogItemDialog = ({
         placeholder={tCatalog("items.excludedModifierIds.placeholder")}
         value={excludedModifierIds}
       />
-      <OrderedPickerField
-        entries={addOns.map((addOn) => {
-          const key = getAddOnKey(addOn);
-          const option = addOnOptions.find(
-            (candidate) => getAddOnKey(toAddOn(candidate)) === key,
-          );
-
-          if (!option)
-            return {
-              key,
-              primary: addOnOptionsLoading ? (
-                <Skeleton />
-              ) : (
-                (addOn.catalogItemId ?? addOn.catalogSectionId)
-              ),
-            };
-
-          return {
-            key,
-            primary: localize((option.item ?? option.section).name, locale),
-            secondary: option.item
-              ? localize(option.section.name, locale)
-              : tCatalog("items.addOns.wholeSection"),
-          };
-        })}
+      <CatalogTargetPicker
         error={errors.addOns?.message}
-        filterOptions={createFilterOptions({
-          stringify: ({ item, section }) =>
-            [section.name, item?.name]
-              .map((name) => (name ? localize(name, locale) : ""))
-              .join(" "),
-        })}
-        getOptionKey={(option) => getAddOnKey(toAddOn(option))}
-        getOptionLabel={({ item }) =>
-          item
-            ? localize(item.name, locale)
-            : tCatalog("items.addOns.wholeSection")
-        }
-        groupBy={({ section }) => localize(section.name, locale)}
+        excludedItemId={item?.id}
         helperText={tCatalog("items.addOns.helperText")}
         label={`${tCatalog("items.addOns.label")} ${tCommon("optional")}`}
-        loading={addOnOptionsLoading}
-        onAdd={(option) =>
-          setValue("addOns", [...addOns, toAddOn(option)], {
-            shouldDirty: true,
-          })
+        onAdd={(addOn) =>
+          setValue("addOns", [...addOns, addOn], { shouldDirty: true })
         }
-        onMove={(fromIndex, toIndex) =>
-          setValue("addOns", arrayMove(addOns, fromIndex, toIndex), {
-            shouldDirty: true,
-          })
-        }
-        onRemove={(index) =>
-          setValue(
-            "addOns",
-            addOns.filter((_addOn, i) => i !== index),
-            { shouldDirty: true },
-          )
-        }
-        options={addOnOptions.filter(
-          (option) =>
-            !(item && option.item?.id === item.id) &&
-            !selectedAddOnKeys.has(getAddOnKey(toAddOn(option))),
-        )}
+        onChange={(value) => setValue("addOns", value, { shouldDirty: true })}
+        ownerOrganizationId={ownerOrganizationId}
         placeholder={tCatalog("items.addOns.placeholder")}
+        value={addOns}
       />
       <FormControl fullWidth>
         <FormControlLabel
