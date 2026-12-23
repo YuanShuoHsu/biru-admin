@@ -732,6 +732,12 @@
     "balance": {
       "label": "変動後在庫"
     },
+    "createdByEmail": {
+      "label": "操作者のメールアドレス"
+    },
+    "createdByName": {
+      "label": "操作者"
+    },
     "label": "在庫変動",
     "note": {
       "label": "備考",

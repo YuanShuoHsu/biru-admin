@@ -249,6 +249,24 @@ const IngredientTransactions = ({
         renderCell: renderEmptyableCell,
       },
       {
+        field: "createdByName",
+        filterable: false,
+        headerName: tInventory("transactions.createdByName.label"),
+        renderCell: renderEmptyableCell,
+        sortable: false,
+        valueGetter: (
+          value: InventoryTransaction["createdByName"],
+          { createdBy }: InventoryTransaction,
+        ) => (createdBy ? (value ?? tCommon("deletedAccount")) : null),
+      },
+      {
+        field: "createdByEmail",
+        filterable: false,
+        headerName: tInventory("transactions.createdByEmail.label"),
+        renderCell: renderEmptyableCell,
+        sortable: false,
+      },
+      {
         field: "createdAt",
         filterOperators: dateFilterOperators,
         headerName: tInventory("createdAt"),

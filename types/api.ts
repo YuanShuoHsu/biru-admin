@@ -13800,6 +13800,10 @@ export interface components {
       openingStock: boolean;
       /** @description 登記這筆異動的使用者；訂單扣料與還原沒有操作者 */
       createdBy?: string | null;
+      /** @description 只有食材的庫存進出會回傳；沒有操作者或帳號已刪除時為 null */
+      createdByName?: string | null;
+      /** @description 只有食材的庫存進出會回傳；沒有操作者或帳號已刪除時為 null */
+      createdByEmail?: string | null;
       /** Format: date-time */
       createdAt: string;
       /** Format: date-time */
@@ -13840,6 +13844,10 @@ export interface components {
       openingStock: boolean;
       /** @description 登記這筆異動的使用者；訂單扣料與還原沒有操作者 */
       createdBy?: string | null;
+      /** @description 只有食材的庫存進出會回傳；沒有操作者或帳號已刪除時為 null */
+      createdByName?: string | null;
+      /** @description 只有食材的庫存進出會回傳；沒有操作者或帳號已刪除時為 null */
+      createdByEmail?: string | null;
       /** Format: date-time */
       createdAt: string;
       /** Format: date-time */
@@ -13924,6 +13932,10 @@ export interface components {
       openingStock: boolean;
       /** @description 登記這筆異動的使用者；訂單扣料與還原沒有操作者 */
       createdBy?: string | null;
+      /** @description 只有食材的庫存進出會回傳；沒有操作者或帳號已刪除時為 null */
+      createdByName?: string | null;
+      /** @description 只有食材的庫存進出會回傳；沒有操作者或帳號已刪除時為 null */
+      createdByEmail?: string | null;
       /** Format: date-time */
       createdAt: string;
       /** Format: date-time */
