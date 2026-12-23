@@ -60,6 +60,10 @@
   "clockOutAt": {
     "afterClockInAt": "下班時間必須晚於上班時間。"
   },
+  "comboChoices": {
+    "max": "最多 {max} 個可選品項。",
+    "required": "請至少加入一個可選品項或分類。"
+  },
   "confirmPassword": {
     "mismatch": "兩次輸入的密碼不一致。",
     "required": "確認密碼為必填。"

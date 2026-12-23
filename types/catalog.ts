@@ -10,6 +10,10 @@ export type UpdateCatalogSectionDto =
 export type CatalogItem = components["schemas"]["CatalogItemResponseDto"];
 export type CatalogItemListResponse =
   components["schemas"]["CatalogItemListResponseDto"];
+export type CatalogItemComboGroup =
+  components["schemas"]["CatalogItemComboGroupResponseDto"];
+export type CatalogItemComboGroupListResponse =
+  components["schemas"]["CatalogItemComboGroupListResponseDto"];
 export type CatalogModifierGroup =
   components["schemas"]["CatalogModifierGroupResponseDto"];
 export type CatalogModifierGroupListResponse =

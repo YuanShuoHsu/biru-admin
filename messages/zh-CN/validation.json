@@ -60,6 +60,10 @@
   "clockOutAt": {
     "afterClockInAt": "下班时间必须晚于上班时间。"
   },
+  "comboChoices": {
+    "max": "最多 {max} 个可选品项。",
+    "required": "请至少添加一个可选品项或分类。"
+  },
   "confirmPassword": {
     "mismatch": "两次输入的密码不一致。",
     "required": "确认密码为必填。"
