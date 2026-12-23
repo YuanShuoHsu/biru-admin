@@ -98,7 +98,6 @@ const CatalogModifierDialog = ({
     control,
     formState: { dirtyFields, errors },
     handleSubmit,
-    register,
     setValue,
   } = useForm<CatalogModifierForm>({
     defaultValues: {
@@ -311,7 +310,6 @@ const CatalogModifierDialog = ({
         }
         label={`${tCatalog("modifiers.priceAdjustment.label")} ${tCommon("optional")}`}
         name="priceAdjustment"
-        onBlur={register("priceAdjustment").onBlur}
         onValueChange={({ value }) =>
           setValue("priceAdjustment", value, { shouldDirty: true })
         }

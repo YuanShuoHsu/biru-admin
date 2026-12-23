@@ -295,6 +295,7 @@ const CatalogItemDialog = ({
           ...(dirtyFields.recommendedServingTemperatureLevel && {
             recommendedServingTemperatureLevel:
               body.recommendedServingTemperatureLevel,
+            servingTemperatures: body.servingTemperatures,
           }),
           ...(dirtyFields.recommendedSpiceLevel && {
             recommendedSpiceLevel: body.recommendedSpiceLevel,
@@ -724,7 +725,6 @@ const CatalogItemDialog = ({
         }
         label={`${tCatalog("items.suggestedPrice.label")} ${tCommon("optional")}`}
         name="suggestedPrice"
-        onBlur={register("suggestedPrice").onBlur}
         onValueChange={({ value }) =>
           setValue("suggestedPrice", value, { shouldDirty: true })
         }
@@ -750,7 +750,6 @@ const CatalogItemDialog = ({
             }
             label={`${tCatalog("items.priceSpecification.price.label")} ${tCommon("optional")}`}
             name="priceSpecification.price"
-            onBlur={register("priceSpecification.price").onBlur}
             onValueChange={({ value }) =>
               setValue("priceSpecification.price", value, { shouldDirty: true })
             }
