@@ -1,0 +1,216 @@
+import { type Page, expect, test } from "@playwright/test";
+
+import { storageStateOf } from "./auth";
+import { confirmDialog } from "./dialogs";
+import { createCashOrder, moveOrderTo } from "./orders";
+import { joinsMenuSocket } from "./pages";
+
+const BOARD_PATH = "/en/orders/board";
+
+test.use({ storageState: storageStateOf("MEMBER") });
+
+const newCustomerName = () => `E2E ${crypto.randomUUID().slice(0, 8)}`;
+
+const orderCard = (page: Page, customerName: string) =>
+  page.getByRole("listitem").filter({ hasText: customerName });
+
+// 移動後看板重抓前勾到的還是舊欄位，換欄後勾選就失效，所以重勾到按鈕能按為止
+const openTransfer = async (
+  page: Page,
+  customerNames: string[],
+  action: string,
+) => {
+  const button = page.getByRole("button", { name: action, exact: true });
+  await expect(async () => {
+    for (const customerName of customerNames)
+      await orderCard(page, customerName)
+        .getByRole("checkbox")
+        .check({ timeout: 1_000 });
+    await expect(button).toBeEnabled({ timeout: 1_000 });
+  }).toPass();
+  await button.click();
+
+  return page.getByRole("dialog", { name: action });
+};
+
+const transfer = async (
+  page: Page,
+  customerNames: string[],
+  action: string,
+) => {
+  await openTransfer(page, customerNames, action);
+  await confirmDialog(page, action);
+};
+
+// hydration 前的點擊不會有反應，所以重點到對話框出現為止
+const openAction = async (page: Page, customerName: string, action: string) => {
+  const dialog = page.getByRole("dialog", { name: action });
+  await expect(async () => {
+    if (!(await dialog.isVisible()))
+      await orderCard(page, customerName)
+        .getByRole("button", { name: action, exact: true })
+        .click({ timeout: 1_000 });
+    await expect(dialog).toBeVisible({ timeout: 1_000 });
+  }).toPass();
+
+  return dialog;
+};
+
+// 看板只有製作流程的四欄，結果以訂單清單上的狀態為準
+const expectListedAs = async (
+  page: Page,
+  customerName: string,
+  status: string,
+) => {
+  await page.goto(
+    `/en/orders/list?${new URLSearchParams({ quickFilterValue: customerName })}`,
+  );
+  await expect(
+    page
+      .getByRole("row")
+      .filter({ hasText: customerName })
+      .getByRole("gridcell", { name: status, exact: true }),
+  ).toBeVisible();
+};
+
+const refund = async (
+  page: Page,
+  customerName: string,
+  { amount, quantity }: { amount: string; quantity: string },
+) => {
+  const dialog = await openAction(page, customerName, "Refund");
+  await dialog.getByRole("combobox", { name: "Cookie" }).click();
+  await page.getByRole("option", { name: quantity, exact: true }).click();
+  await expect(dialog.getByText(amount, { exact: true })).toBeVisible();
+  await dialog.getByRole("combobox", { name: "Refund reason" }).click();
+  await page.getByRole("option", { name: "Out of stock" }).click();
+  await confirmDialog(page, "Refund");
+};
+
+test("collects a cash order and hands it over", async ({
+  page,
+  playwright,
+}) => {
+  const customerName = newCustomerName();
+  const { orderNumber } = await createCashOrder(playwright, customerName);
+  await page.goto(BOARD_PATH);
+  await expect(
+    orderCard(page, customerName).getByText("Cash due TWD 100"),
+  ).toBeVisible();
+
+  const dialog = await openTransfer(page, [customerName], "Set to Processing");
+  await expect(
+    dialog.getByText(
+      "Make sure you have received the cash first: TWD 100 in total.",
+    ),
+  ).toBeVisible();
+  await confirmDialog(page, "Set to Processing");
+  await expect(
+    page.getByText(`Order ${orderNumber} updated to "Processing"`),
+  ).toBeVisible();
+
+  for (const status of ["Ready for pickup", "Delivered"]) {
+    await transfer(page, [customerName], `Set to ${status}`);
+    await expect(
+      page.getByText(`Order ${orderNumber} updated to "${status}"`),
+    ).toBeVisible();
+  }
+
+  await expectListedAs(page, customerName, "Delivered");
+});
+
+test("takes back an order that was marked ready by mistake", async ({
+  page,
+  playwright,
+}) => {
+  const customerName = newCustomerName();
+  const { id } = await createCashOrder(playwright, customerName);
+  await moveOrderTo(playwright, id, "OrderProcessing");
+  await moveOrderTo(playwright, id, "OrderPickupAvailable");
+  await page.goto(BOARD_PATH);
+
+  await transfer(page, [customerName], "Back to Processing");
+
+  await expectListedAs(page, customerName, "Processing");
+});
+
+test("moves several orders at once", async ({ page, playwright }) => {
+  const customerNames = [newCustomerName(), newCustomerName()];
+  for (const customerName of customerNames)
+    await createCashOrder(playwright, customerName);
+  await page.goto(BOARD_PATH);
+
+  await transfer(page, customerNames, "Set to Processing");
+
+  for (const customerName of customerNames)
+    await expectListedAs(page, customerName, "Processing");
+});
+
+test("cancels an unpaid order", async ({ page, playwright }) => {
+  const customerName = newCustomerName();
+  await createCashOrder(playwright, customerName);
+  await page.goto(BOARD_PATH);
+
+  await openAction(page, customerName, "Cancel order");
+  await confirmDialog(page, "Cancel order");
+  await expect(orderCard(page, customerName)).toHaveCount(0);
+
+  await expectListedAs(page, customerName, "Cancelled");
+});
+
+test("refunds one item first and the rest later", async ({
+  page,
+  playwright,
+}) => {
+  const customerName = newCustomerName();
+  const { id, orderNumber } = await createCashOrder(playwright, customerName);
+  await moveOrderTo(playwright, id, "OrderProcessing");
+  await page.goto(BOARD_PATH);
+
+  await refund(page, customerName, { amount: "TWD 50", quantity: "1" });
+  await expect(
+    page.getByText(`Refunded TWD 50 for order ${orderNumber}`),
+  ).toBeVisible();
+  const detail = await openAction(page, customerName, "View order details");
+  await expect(detail.getByText("Partial refund")).toBeVisible();
+  await expectListedAs(page, customerName, "Processing");
+
+  await page.goto(BOARD_PATH);
+  await refund(page, customerName, { amount: "TWD 50", quantity: "1" });
+  await expect(orderCard(page, customerName)).toHaveCount(0);
+
+  await expectListedAs(page, customerName, "Refunded");
+});
+
+test("corrects the customer's name and note", async ({ page, playwright }) => {
+  const customerName = newCustomerName();
+  const renamed = `${customerName} renamed`;
+  await createCashOrder(playwright, customerName);
+  await page.goto(BOARD_PATH);
+
+  const dialog = await openAction(
+    page,
+    customerName,
+    "Edit customer information",
+  );
+  await dialog.getByRole("textbox", { name: "Name" }).fill(renamed);
+  await dialog.getByRole("textbox", { name: /^Notes/ }).fill("less ice");
+  await confirmDialog(page, "Edit customer information");
+
+  const detail = await openAction(page, renamed, "View order details");
+  await expect(detail.getByText("less ice")).toBeVisible();
+});
+
+test("shows a new order on the board without a reload", async ({
+  page,
+  playwright,
+}) => {
+  const joined = joinsMenuSocket(page);
+  await page.goto(BOARD_PATH);
+  await joined();
+
+  const customerName = newCustomerName();
+  await createCashOrder(playwright, customerName);
+
+  await expect(orderCard(page, customerName)).toBeVisible();
+});
