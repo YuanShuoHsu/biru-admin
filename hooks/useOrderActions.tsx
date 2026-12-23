@@ -28,6 +28,7 @@ import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
 import { printDocument } from "@/utils/print";
 
+import CashReceivedText from "@/app/[locale]/(app)/(dashboard)/orders/CashReceivedText";
 import OrderDetailDialog from "@/app/[locale]/(app)/(dashboard)/orders/OrderDetailDialog";
 import RefundOrderDialogContent, {
   REFUND_ORDER_FORM_ID,
@@ -268,24 +269,27 @@ export const useOrderActions = (
 
       setDialog({
         content: (
-          <DialogContentText>
-            {tOrders.rich(
-              direction === "cancel"
-                ? "actions.updateStatus.confirm.cancel"
-                : "actions.updateStatus.confirm.default",
-              {
-                bold: (chunks) => <strong>{chunks}</strong>,
-                count: 1,
-                orderNumbers: order.orderNumber,
-                status,
-                statusText: (chunks) => (
-                  <StatusText as="strong" status={toStatus}>
-                    {chunks}
-                  </StatusText>
-                ),
-              },
-            )}
-          </DialogContentText>
+          <>
+            <DialogContentText>
+              {tOrders.rich(
+                direction === "cancel"
+                  ? "actions.updateStatus.confirm.cancel"
+                  : "actions.updateStatus.confirm.default",
+                {
+                  bold: (chunks) => <strong>{chunks}</strong>,
+                  count: 1,
+                  orderNumbers: order.orderNumber,
+                  status,
+                  statusText: (chunks) => (
+                    <StatusText as="strong" status={toStatus}>
+                      {chunks}
+                    </StatusText>
+                  ),
+                },
+              )}
+            </DialogContentText>
+            <CashReceivedText orders={[order]} toStatus={toStatus} />
+          </>
         ),
         onConfirm: () => handleStatusAction(order, toStatus),
         open: true,

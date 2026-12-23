@@ -8,6 +8,7 @@ import useSWR from "swr";
 import { MODE_COLORS } from "@/constants/orderMode";
 import { STATUS_COLORS, STATUS_TEXT_COLORS } from "@/constants/orders";
 
+import { useFormatMoney } from "@/hooks/useFormatMoney";
 import {
   canCancelInvoicePrint,
   canIssueInvoice,
@@ -24,7 +25,7 @@ import { useSocketConnection } from "@/hooks/useSocketConnection";
 
 import { menuSocket } from "@/app/socket";
 
-import { Person, Schedule } from "@mui/icons-material";
+import { Payments, Person, Schedule } from "@mui/icons-material";
 import {
   Button,
   Chip,
@@ -35,6 +36,7 @@ import {
 } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
+import CashReceivedText from "@/app/[locale]/(app)/(dashboard)/orders/CashReceivedText";
 import PrintJobChip from "@/components/PrintJobChip";
 import SelectAllTransferList, {
   type SelectAllTransferListAction,
@@ -48,6 +50,7 @@ import type { AdminOrderBoardColumn, OrderStatus } from "@/types/orders";
 import type { Organization } from "@/types/organizations";
 
 import { fetcher } from "@/utils/fetcher";
+import { isCashDue } from "@/utils/orderPayments";
 
 const POLL_INTERVAL_MS = 15_000;
 
@@ -102,6 +105,7 @@ const OrdersBoard = ({
   const { setDialog } = useDialogStore((state) => state);
 
   const format = useFormatter();
+  const formatMoney = useFormatMoney();
 
   const tCommon = useTranslations("common");
   const getOrderModeLabel = useOrderModeLabel();
@@ -244,6 +248,21 @@ const OrdersBoard = ({
                     </DetailsTypography>
                   </MetaItemStack>
                 </MetaStack>
+                {isCashDue(order) && (
+                  <MetaStack direction="row">
+                    <MetaItemStack direction="row">
+                      <Payments fontSize="inherit" />
+                      <Typography variant="caption">
+                        {tOrders("board.cashDue", {
+                          amount: formatMoney(
+                            Number(order.total),
+                            order.items[0]?.priceCurrency,
+                          ),
+                        })}
+                      </Typography>
+                    </MetaItemStack>
+                  </MetaStack>
+                )}
                 {order.pickupTime && (
                   <MetaStack direction="row">
                     <MetaItemStack direction="row">
@@ -285,6 +304,7 @@ const OrdersBoard = ({
       canCreateRefund,
       canVoidInvoices,
       format,
+      formatMoney,
       getOrderModeLabel,
       handleCancelInvoicePrint,
       handleConfirmIssueInvoice,
@@ -357,19 +377,25 @@ const OrdersBoard = ({
     new Promise<boolean>((resolve) => {
       setDialog({
         content: (
-          <DialogContentText>
-            {tOrders.rich("actions.updateStatus.confirm.default", {
-              bold: (chunks) => <strong>{chunks}</strong>,
-              count: ids.length,
-              orderNumbers: getOrderNumbers(ids),
-              status: tOrders(`status.${toStatus}`),
-              statusText: (chunks) => (
-                <StatusText as="strong" status={toStatus}>
-                  {chunks}
-                </StatusText>
-              ),
-            })}
-          </DialogContentText>
+          <>
+            <DialogContentText>
+              {tOrders.rich("actions.updateStatus.confirm.default", {
+                bold: (chunks) => <strong>{chunks}</strong>,
+                count: ids.length,
+                orderNumbers: getOrderNumbers(ids),
+                status: tOrders(`status.${toStatus}`),
+                statusText: (chunks) => (
+                  <StatusText as="strong" status={toStatus}>
+                    {chunks}
+                  </StatusText>
+                ),
+              })}
+            </DialogContentText>
+            <CashReceivedText
+              orders={orders.filter(({ id }) => ids.includes(id))}
+              toStatus={toStatus}
+            />
+          </>
         ),
         onCancel: async () => resolve(false),
         onConfirm: async () => {
