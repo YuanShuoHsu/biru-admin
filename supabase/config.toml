@@ -1,0 +1,8 @@
+# https://supabase.com/docs/guides/local-development/cli/config
+# 只給 e2e 起本機 Storage，限制與正式環境的 bucket 相同
+project_id = "biru-admin-e2e"
+
+[storage.buckets.e2e]
+public = true
+file_size_limit = "1MB"
+allowed_mime_types = ["image/png", "image/jpeg", "image/webp"]
