@@ -74,12 +74,12 @@ const UpdateUserDialogContent = ({
 
   const {
     control,
-    formState: { errors },
+    formState: { dirtyFields, errors },
     handleSubmit,
     register,
   } = useForm<UpdateUserForm>({
     defaultValues: {
-      lastName: user.lastName || undefined,
+      lastName: user.lastName || "",
       firstName: user.firstName,
       email: user.email,
       bio: user.bio || "",
@@ -94,19 +94,26 @@ const UpdateUserDialogContent = ({
   const onSubmit = (event: BaseSyntheticEvent) =>
     handleSubmit(
       async ({ lastName, firstName, email, bio, emailSubscribed }) => {
+        const changes = {
+          ...((dirtyFields.firstName || dirtyFields.lastName) && {
+            name: formatFullName(user.lang, firstName, lastName),
+            firstName,
+            lastName,
+          }),
+          ...(dirtyFields.email && { email }),
+          ...(dirtyFields.bio && { bio }),
+          ...(dirtyFields.emailSubscribed && { emailSubscribed }),
+          ...(image !== (user.imageUrl || null) && { image }),
+        };
+
+        if (!Object.keys(changes).length) {
+          closeDialog();
+
+          return;
+        }
+
         await authClient.admin.updateUser(
-          {
-            userId: user.id,
-            data: {
-              name: formatFullName(user.lang, firstName, lastName),
-              email,
-              firstName,
-              lastName,
-              bio,
-              emailSubscribed,
-              ...(image !== (user.imageUrl || null) && { image }),
-            },
-          },
+          { userId: user.id, data: changes },
           {
             onError: ({ error: { message } }) => {
               enqueueSnackbar(message, {
