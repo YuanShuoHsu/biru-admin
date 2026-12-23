@@ -30,6 +30,7 @@ import type { StorePhoto, UpdateStorePhotoDto } from "@/types/storePhotos";
 import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
 import { uploadImage } from "@/utils/images";
+import { toLocalizedFormValue } from "@/utils/locale";
 
 const StyledFormControlLabel = styled(FormControlLabel)({
   alignSelf: "flex-start",
@@ -53,12 +54,12 @@ const StorePhotoDialog = ({ mutate, storePhoto }: StorePhotoDialogProps) => {
   const storePhotoFormSchema = useStorePhotoFormSchema();
   const {
     control,
-    formState: { errors, isSubmitted },
+    formState: { dirtyFields, errors, isSubmitted },
     handleSubmit,
     setValue,
   } = useForm<StorePhotoForm>({
     defaultValues: {
-      alt: storePhoto?.alt ?? {},
+      alt: toLocalizedFormValue(storePhoto?.alt),
       image: imageSrc ?? "",
       isActive: storePhoto?.isActive ?? true,
     },
@@ -72,18 +73,26 @@ const StorePhotoDialog = ({ mutate, storePhoto }: StorePhotoDialogProps) => {
     try {
       setDialog({ confirmLoading: true });
 
+      const body = {
+        ...((!storePhoto || dirtyFields.alt) && { alt }),
+        ...((!storePhoto || dirtyFields.isActive) && { isActive }),
+        ...(image !== storePhoto?.imageUrl && {
+          image: await uploadImage("/api/images/storePhoto", image),
+        }),
+      } satisfies UpdateStorePhotoDto;
+
+      if (!Object.keys(body).length) {
+        closeDialog();
+
+        return;
+      }
+
       await fetcher(
         storePhoto ? `/api/store-photos/${storePhoto.id}` : "/api/store-photos",
         {
           method: storePhoto ? "PATCH" : "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            alt,
-            isActive,
-            ...(image !== storePhoto?.imageUrl && {
-              image: await uploadImage("/api/images/storePhoto", image),
-            }),
-          } satisfies UpdateStorePhotoDto),
+          body: JSON.stringify(body),
         },
       );
 
@@ -138,7 +147,7 @@ const StorePhotoDialog = ({ mutate, storePhoto }: StorePhotoDialogProps) => {
               setValue(
                 "alt",
                 { ...altValue, [lang]: event.target.value },
-                { shouldValidate: isSubmitted },
+                { shouldDirty: true, shouldValidate: isSubmitted },
               ),
             placeholder: tStorePhotos("alt.placeholder"),
             required: true,
@@ -150,7 +159,9 @@ const StorePhotoDialog = ({ mutate, storePhoto }: StorePhotoDialogProps) => {
         control={
           <Switch
             checked={isActive}
-            onChange={(_, checked) => setValue("isActive", checked)}
+            onChange={(_, checked) =>
+              setValue("isActive", checked, { shouldDirty: true })
+            }
           />
         }
         label={tStorePhotos("isActive.label")}
