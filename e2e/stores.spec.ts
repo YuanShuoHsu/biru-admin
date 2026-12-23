@@ -202,14 +202,14 @@ test("saves the store's tax registration", async ({ page, store }) => {
   const dialog = await openDialog(page, "Edit tax registration");
   const taxId = dialog.getByRole("textbox", { name: "Business ID number" });
 
+  await fillDate(page, dialog, "Business suspended from", "01012030");
+  await fillDate(page, dialog, "Business resumed on", "02012030");
   // 檢查碼不對的統編不能存
   await taxId.fill("12345678");
   await dialog.getByRole("button", { name: "Confirm" }).click();
   await expect(taxId).toHaveAttribute("aria-invalid", "true");
 
   await taxId.fill("04595257");
-  await fillDate(page, dialog, "Business suspended from", "01012030");
-  await fillDate(page, dialog, "Business resumed on", "02012030");
   await expect(taxId).toHaveAttribute("aria-invalid", "false");
   await expect(
     dialog.getByRole("group", { name: "Business suspended from" }),
