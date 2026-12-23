@@ -222,6 +222,23 @@ test("pays last month: pay settings, blocked draft, review, publish and payslip"
     await staffPage.context().close();
   });
 
+  await test.step("the personnel cost report counts the published payslip", async () => {
+    const reportPage = await page.context().newPage();
+    const search = new URLSearchParams({
+      month,
+      organization: store.slug,
+      tab: "personnel",
+    });
+    await reportPage.goto(`/en/reports?${search}`);
+    await expect(
+      reportPage.getByText("Headcount 1", { exact: true }),
+    ).toBeVisible();
+    await expect(
+      reportPage.getByText("Gross pay TWD 48,000", { exact: true }),
+    ).toBeVisible();
+    await reportPage.close();
+  });
+
   await test.step("the yearly withholding summary counts what was paid", async () => {
     const supplement = await openDialog(
       page,
