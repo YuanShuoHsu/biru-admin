@@ -89,6 +89,7 @@
         "title": "报废成品"
       },
       "recordWaste": {
+        "autoWasted": "系统最近已把到期的食材自动登记为过期报废：{entries}。如果丢掉的是同一批，请不要再登记，否则会重复扣库存。",
         "quantity": {
           "label": "报废量",
           "placeholder": "请输入您的报废量"

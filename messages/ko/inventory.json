@@ -89,6 +89,7 @@
         "title": "완제품 폐기 기록"
       },
       "recordWaste": {
+        "autoWasted": "유통기한이 지난 재고를 최근 시스템이 자동으로 폐기 처리했습니다: {entries}. 같은 로트를 버리는 경우 재고가 두 번 차감되므로 다시 기록하지 마세요.",
         "quantity": {
           "label": "폐기량",
           "placeholder": "폐기량을 입력해 주세요"

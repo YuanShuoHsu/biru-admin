@@ -89,6 +89,7 @@
         "title": "Record product waste"
       },
       "recordWaste": {
+        "autoWasted": "The system recently recorded expired stock as waste: {entries}. If you're throwing away the same lot, don't record it again, or it will be deducted twice.",
         "quantity": {
           "label": "Amount wasted",
           "placeholder": "Please enter the amount wasted"
