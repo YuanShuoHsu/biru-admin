@@ -39,13 +39,10 @@ import MenuEngineeringChart from "./MenuEngineeringChart";
 import DataGrid from "@/components/DataGrid";
 import EmptyCell, { renderEmptyableCell } from "@/components/EmptyCell";
 import ErrorAlert from "@/components/ErrorAlert";
+import OrderLink from "@/components/OrderLink";
 
 import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
-import {
-  DEFAULT_PAGE_SIZE,
-  DEFAULT_PAGINATION_QUERY,
-  getPageSizeOptions,
-} from "@/constants/pagination";
+import { DEFAULT_PAGE_SIZE, getPageSizeOptions } from "@/constants/pagination";
 import { STORE_TIMEZONE } from "@/constants/timezone";
 
 import { useCsvDownload } from "@/hooks/useCsvDownload";
@@ -66,7 +63,6 @@ import {
   Alert,
   Button,
   Chip,
-  Link,
   MenuItem,
   Stack,
   Tab,
@@ -125,7 +121,6 @@ import {
   getOrderEnumOptions,
 } from "@/utils/enumOptions";
 import { fetcher } from "@/utils/fetcher";
-import { getHref } from "@/utils/href";
 import { localize } from "@/utils/locale";
 
 dayjs.extend(utc);
@@ -733,22 +728,12 @@ const ReportTable = ({
         headerName: tReports("invoices.anomaly.confirmationNumber"),
         renderCell: ({
           row: { confirmationNumber, orderNumber },
-          value,
-        }: GridRenderCellParams<InvoiceAnomaly, string>) => (
-          <Link
-            href={getHref("/orders/list", {
-              ...DEFAULT_PAGINATION_QUERY,
-              filterField: confirmationNumber
-                ? "confirmationNumber"
-                : "orderNumber",
-              filterOperator: "equals",
-              filterValue: confirmationNumber ?? orderNumber,
-              organization: organization.slug,
-            })}
-            underline="hover"
-          >
-            {value}
-          </Link>
+        }: GridRenderCellParams<InvoiceAnomaly>) => (
+          <OrderLink
+            confirmationNumber={confirmationNumber}
+            orderNumber={orderNumber}
+            organizationSlug={organization.slug}
+          />
         ),
         valueGetter: (
           value: InvoiceAnomaly["confirmationNumber"],
