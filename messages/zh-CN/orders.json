@@ -197,6 +197,7 @@
     },
     "items": {
       "participant": "点餐人：{nickname}",
+      "prepaidUsed": "以预购券抵 {count} 份",
       "title": "订单明细"
     },
     "notifications": {
@@ -216,6 +217,10 @@
       },
       "title": "付款通知记录",
       "unhandled": "未更新订单"
+    },
+    "prepaidPurchase": {
+      "label": "购买预购券",
+      "manage": "购买预购券（查看或退券）"
     },
     "refunds": {
       "allowanceNo": "折让单号",
