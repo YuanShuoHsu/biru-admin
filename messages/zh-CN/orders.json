@@ -88,6 +88,7 @@
     },
     "voidInvoice": {
       "confirm": "确定要作废发票 <bold>{invoiceNumber}</bold> 吗？作废后无法恢复；系统会立即以下方的买受人信息重新开立一张。已开过折让或已跨税期的发票无法作废。",
+      "confirmWithoutReissue": "确定要作废发票 <bold>{invoiceNumber}</bold> 吗？作废后无法恢复，而且这张订单不会再重新开立发票。请先确认款项没有收下或已经退还，并收回已打印的纸质发票。已开过折让或已跨税期的发票无法作废。",
       "customerIdentifier": {
         "helperText": "留空则沿用原发票的买受人信息",
         "label": "更正统一编号"
@@ -99,7 +100,8 @@
       },
       "reason": {
         "label": "作废原因",
-        "placeholder": "例如：统编开错"
+        "placeholder": "例如：统编开错",
+        "placeholderWithoutReissue": "例如：订单取消"
       },
       "success": "订单 {orderNumber} 的发票已作废",
       "title": "作废发票"
@@ -111,6 +113,7 @@
     "tooltip": "绿界待处理项目",
     "type": {
       "callbackFailed": "绿界通知验签或处理失败",
+      "invoiceNotVoided": "订单已取消但发票仍有效；确认款项没有收下或已退还后，到订单列表搜索订单编号并作废发票",
       "invoiceOverdue": "订单已付款但发票迟未开立",
       "invoicePrintUnknown": "发票打印结果不明，请到订单列表搜索订单编号，确认有没有打印出来",
       "invoiceSettlementFailed": "退款完成但发票未作废也未折让",

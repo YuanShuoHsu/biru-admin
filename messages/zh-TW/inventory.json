@@ -730,6 +730,27 @@
       "placeholder": "請輸入您的網站"
     }
   },
+  "takeawayPackaging": {
+    "actions": {
+      "update": {
+        "success": "已更新外帶包材",
+        "title": "編輯外帶包材"
+      }
+    },
+    "combination": {
+      "label": "組合"
+    },
+    "cost": {
+      "label": "每杯成本",
+      "unavailable": "包材單價未填齊"
+    },
+    "helperText": "每賣出一杯外帶飲料，就依冷熱、杯型和封口扣一份包材食譜，成本也一起計入。請先在「食譜」建立包材食譜，封膜的食譜記得放一支吸管。內用、自備杯和沒有設定冷熱供應的品項（例如瓶裝飲料）不扣。",
+    "label": "外帶包材",
+    "recipeId": {
+      "placeholder": "請選擇包材食譜",
+      "unset": "尚未設定，不扣包材"
+    }
+  },
   "transactions": {
     "balance": {
       "label": "異動後庫存"

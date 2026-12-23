@@ -2504,6 +2504,27 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/takeaway-packaging": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * 查詢外帶包材
+     * @description 列出客人點得到的冷熱、杯型與封口組合，加上已經設定的組合
+     */
+    get: operations["TakeawayPackagingController_findAll"];
+    /** 整組取代外帶包材 */
+    put: operations["TakeawayPackagingController_replaceAll"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/checklists/templates": {
     parameters: {
       query?: never;
@@ -3467,7 +3488,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** 作廢發票並重新開立（統編或抬頭開錯但不需退款時），回傳新的發票 */
+    /** 作廢發票並重新開立（統編或抬頭開錯但不需退款時），回傳新的發票；訂單已取消或已全額退款時只作廢，回傳作廢的那張 */
     post: operations["EcpayOrderInvoiceController_void"];
     delete?: never;
     options?: never;
@@ -11629,6 +11650,27 @@ export interface components {
       /** @description 品項的目錄分類 id：品牌分類或本店獨家分類 */
       catalogSectionId: string;
     };
+    TakeawayPackagingResponseDto: {
+      servingTemperature: components["schemas"]["ServingTemperature"];
+      cupSize: components["schemas"]["CupSize"];
+      cupSeal: components["schemas"]["CupSeal"];
+      /** @description null 代表這個組合還沒設定，賣出時不扣包材 */
+      recipeId: string | null;
+      recipeName: components["schemas"]["LocalizedTextDto"] | null;
+      /** @description 每杯的包材成本；還沒設定或任一材料缺單價時為 null，無 purchasing 權限時不回傳 */
+      cost?: number | null;
+    };
+    TakeawayPackagingItemDto: {
+      servingTemperature: components["schemas"]["ServingTemperature"];
+      cupSize: components["schemas"]["CupSize"];
+      cupSeal: components["schemas"]["CupSeal"];
+      /** @description 每杯消耗一份的食譜；不能是綁定品項、選項或自製食材的食譜 */
+      recipeId: string;
+    };
+    UpdateTakeawayPackagingDto: {
+      /** @description 整組取代；沒列出的組合不扣包材 */
+      items: components["schemas"]["TakeawayPackagingItemDto"][];
+    };
     /** @enum {string} */
     ChecklistTiming: "opening" | "closing" | "anytime";
     /** @enum {string} */
@@ -11888,6 +11930,11 @@ export interface components {
     PayrollRuleSourceResponseDto: {
       label: string;
       url: string;
+      /**
+       * @description 平台管理員依這份公告確認的欄位，可再更正；可能沿用自前一期，本期仍在 unconfirmed 時以 unconfirmed 為準
+       * @enum {string}
+       */
+      confirms?: "minimumHourlyWageCents";
     };
     PayrollRuleSetResponseDto: {
       id: string;
@@ -12640,6 +12687,7 @@ export interface components {
      *     - refundUnconfirmed：退刷送出後沒收到綠界結果，可退數量被佔住
      *     - invoiceStuck：發票卡在開立中，查證失敗需人工到綠界後台確認
      *     - invoiceOverdue：訂單已付款但發票遲遲沒開出來
+     *     - invoiceNotVoided：訂單已取消但發票仍是已開立（例如現金單收款後退回待付款再取消），需作廢
      *     - invoicePrintUnknown：發票列印結果不明，需由店員確認有沒有印出來
      *     - paymentProblem：綠界回報付款異常
      *     - callbackFailed：綠界通知驗簽失敗或處理失敗
@@ -12651,6 +12699,7 @@ export interface components {
       | "refundUnconfirmed"
       | "invoiceStuck"
       | "invoiceOverdue"
+      | "invoiceNotVoided"
       | "invoicePrintUnknown"
       | "paymentProblem"
       | "callbackFailed"
@@ -12713,6 +12762,7 @@ export interface components {
        *     - refundUnconfirmed：退刷送出後沒收到綠界結果，可退數量被佔住
        *     - invoiceStuck：發票卡在開立中，查證失敗需人工到綠界後台確認
        *     - invoiceOverdue：訂單已付款但發票遲遲沒開出來
+       *     - invoiceNotVoided：訂單已取消但發票仍是已開立（例如現金單收款後退回待付款再取消），需作廢
        *     - invoicePrintUnknown：發票列印結果不明，需由店員確認有沒有印出來
        *     - paymentProblem：綠界回報付款異常
        *     - callbackFailed：綠界通知驗簽失敗或處理失敗
@@ -26037,6 +26087,64 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["ImageUploadResponseDto"];
         };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  TakeawayPackagingController_findAll: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TakeawayPackagingResponseDto"][];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  TakeawayPackagingController_replaceAll: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateTakeawayPackagingDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Internal server error */
       500: {
@@ -39877,6 +39985,9 @@ export const deletedRecordTableValues: ReadonlyArray<
 export const deletedRecordRestoreBlockedByValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["DeletedRecordRestoreBlockedBy"]
 > = ["ownerOnly", "forbidden", "closed", "revokedPlatformAdmin"];
+export const payrollRuleSourceResponseDtoConfirmsValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["PayrollRuleSourceResponseDto"]["confirms"]
+> = ["minimumHourlyWageCents"];
 export const payrollRuleSetResponseDtoUnconfirmedValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["PayrollRuleSetResponseDto"]["unconfirmed"]
 > = ["minimumHourlyWageCents"];
@@ -40308,6 +40419,7 @@ export const ecpayAttentionTypeValues: ReadonlyArray<
   "refundUnconfirmed",
   "invoiceStuck",
   "invoiceOverdue",
+  "invoiceNotVoided",
   "invoicePrintUnknown",
   "paymentProblem",
   "callbackFailed",

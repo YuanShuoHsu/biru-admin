@@ -52,6 +52,8 @@
     "confirmationNumber": "주문 번호",
     "confirmedAt": "고객 확인 시간",
     "coupon": "쿠폰",
+    "cupSeal": "밀봉 방식",
+    "cupSize": "컵 사이즈",
     "currency": "통화",
     "customer": "고객 정보",
     "customerAddr": "회사 주소",
