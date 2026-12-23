@@ -26,6 +26,8 @@ import {
 import { Button, Chip, Divider, Link, Stack, Typography } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
+import { useDialogStore } from "@/providers/dialog-store-provider";
+
 import type {
   OrderInvoiceVerification,
   OrderPaymentNotification,
@@ -144,6 +146,8 @@ const OrderDetailDialog = ({
 }: OrderDetailDialogProps) => {
   const format = useFormatter();
 
+  const { closeDialog } = useDialogStore((state) => state);
+
   const formatMoney = useFormatMoney();
 
   const getOrderItemChoiceNames = useOrderItemChoiceNames();
@@ -245,7 +249,7 @@ const OrderDetailDialog = ({
         <InfoRow
           label={tOrders("mode")}
           value={
-            order.prepaidPlanId ? (
+            order.prepaidPlanId && order.paymentDate ? (
               <Link
                 href={getHref("/orders/prepaid", {
                   ...DEFAULT_PAGINATION_QUERY,
@@ -254,10 +258,13 @@ const OrderDetailDialog = ({
                   filterValue: order.confirmationNumber,
                   organization: organizationSlug,
                 })}
+                onClick={closeDialog}
                 underline="hover"
               >
-                {tOrders("detail.prepaidPurchase")}
+                {tOrders("detail.prepaidPurchase.manage")}
               </Link>
+            ) : order.prepaidPlanId ? (
+              tOrders("detail.prepaidPurchase.label")
             ) : (
               <Chip
                 color={MODE_COLORS[order.mode]}
