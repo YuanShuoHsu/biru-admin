@@ -47,7 +47,12 @@ import type {
   PayrollStatementPage,
 } from "@/types/attendance";
 
-import { fromCents, payrollPath, toCents } from "@/utils/attendance";
+import {
+  fromCents,
+  getMonthlyStatementsQuery,
+  payrollPath,
+  toCents,
+} from "@/utils/attendance";
 import { fetcher } from "@/utils/fetcher";
 import { getErrorMessage } from "@/utils/errors";
 
@@ -130,13 +135,7 @@ const DraftDialog = ({
     payrollPath(organizationSlug, "org", "statements"),
     (url: string, { arg }: { arg: { email: string; month: string } }) =>
       fetcher<PayrollStatementPage>(
-        `${url}?${new URLSearchParams({
-          filterField: "month",
-          filterOperator: "is",
-          filterValue: arg.month,
-          limit: "100",
-          quickFilterValue: arg.email,
-        })}`,
+        `${url}?${getMonthlyStatementsQuery(arg.email, arg.month)}`,
       ),
   );
 

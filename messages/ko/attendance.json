@@ -518,6 +518,8 @@
     "reviewed": "{name}의 {month} 급여 명세서를 검토했습니다",
     "termsUpdated": "{name}의 급여 및 보험 설정을 업데이트했습니다",
     "draftedAll": "{month} 급여 명세서 초안 {count}건을 만들었습니다",
+    "notDraft": "이 급여 명세서는 더 이상 초안이 아니어서 다시 시산하지 않았습니다.",
+    "recalculate": "다시 시산",
     "reviewSelected": "선택 항목 검토({count})",
     "publishSelected": "선택 항목 게시({count})",
     "reviewedCount": "급여 명세서 {count}건을 검토했습니다",
