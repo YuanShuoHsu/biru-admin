@@ -1,0 +1,174 @@
+import { expect } from "@playwright/test";
+
+import { postAuth } from "./accounts";
+import { API_URL, getJson } from "./catalogItems";
+import { confirmDialog, openDialog, rowOf } from "./dialogs";
+import { test } from "./stores";
+
+const DAYS = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
+
+test("sets the store's address, phone and opening hours", async ({
+  page,
+  store: { slug },
+  storeAdmin,
+}) => {
+  const storeUrl = `${API_URL}/api/organizations/${slug}`;
+
+  await page.goto(`/en/organizations/${slug}/location`);
+  await expect(
+    page.getByText("day boundary: default 04:00", { exact: false }),
+  ).toBeVisible();
+
+  const dialog = await openDialog(page, "Edit location");
+  await dialog
+    .getByRole("textbox", { name: "Street address" })
+    .fill("8 Test Road");
+  await dialog
+    .getByRole("textbox", { name: "Telephone" })
+    .pressSequentially("0912345678");
+  for (const day of DAYS)
+    await dialog.getByRole("button", { name: day, exact: true }).click();
+  const hours = dialog.getByRole("spinbutton", { name: "Hours" });
+  await hours.nth(0).click();
+  await page.keyboard.type("0900");
+  await hours.nth(1).click();
+  await page.keyboard.type("2100");
+  await confirmDialog(page, "Edit location");
+
+  await expect(page.getByText("8 Test Road")).toBeVisible();
+  await expect(page.getByText(/09:00.*21:00/)).toBeVisible();
+  await expect(page.locator('a[href="tel:+886912345678"]')).toBeVisible();
+  // 21:00 打烊到隔天 09:00 開店的中間點是 03:00
+  await expect(
+    page.getByText("day boundary: midpoint of the closing gap"),
+  ).toBeVisible();
+  const { basis, startsAt } = await getJson<{
+    basis: string;
+    startsAt: string;
+  }>(storeAdmin, `${storeUrl}/business-day`);
+  expect(basis).toBe("closingGap");
+  expect(startsAt).toContain("T19:00:00");
+});
+
+test("sets the Google review link and shows the change in the audit logs", async ({
+  page,
+  store: { id, name, slug },
+}) => {
+  await page.goto(`/en/organizations/${slug}/review`);
+  await expect(page.getByText("Not set", { exact: true })).toBeVisible();
+
+  const title = "Edit customer feedback settings";
+  const dialog = await openDialog(page, title);
+  const link = dialog.getByRole("textbox", { name: "Google review link" });
+  await link.fill("http://g.page/r/e2e/review");
+  await dialog.getByRole("button", { name: "Confirm" }).click();
+  await expect(
+    dialog.getByText("Enter a URL that starts with https."),
+  ).toBeVisible();
+  await link.fill("https://g.page/r/e2e/review");
+  await confirmDialog(page, title);
+  await expect(
+    page.getByRole("link", { name: "https://g.page/r/e2e/review" }),
+  ).toBeVisible();
+
+  await page.goto(
+    `/en/audit-logs?${new URLSearchParams({
+      filterField: "organizationId",
+      filterOperator: "is",
+      filterValue: id,
+    })}`,
+  );
+  const update = page
+    .getByRole("row")
+    .filter({ has: page.getByRole("gridcell", { name: "Updated" }) });
+  await expect(update).toContainText(name);
+  // 異動內容在最右邊，畫面外的欄位要捲過去才會出現
+  await update.getByRole("gridcell").first().click();
+  await page.keyboard.press("End");
+  await expect(update).toContainText("Google review link");
+  await expect(
+    update.getByRole("link", { name: "https://g.page/r/e2e/review" }),
+  ).toBeVisible();
+});
+
+test("approves a tablet with its pairing code and revokes it", async ({
+  page,
+  playwright,
+  store: { slug },
+}) => {
+  const tablet = await playwright.request.newContext();
+  const currentTablet = () => tablet.get(`${API_URL}/api/tablets/current`);
+  const pairing = await tablet.post(`${API_URL}/api/tablet-pairings`);
+  expect(pairing.ok(), await pairing.text()).toBe(true);
+  const { code, id, pollSecret } = (await pairing.json()) as {
+    code: string;
+    id: string;
+    pollSecret: string;
+  };
+
+  // 平板上的 QR code 打開的網址
+  await page.goto(
+    `/en/tablets?${new URLSearchParams({ code, organization: slug })}`,
+  );
+  await expect(page.getByText(`Tablet code ${code}`)).toBeVisible();
+  const dialog = await openDialog(page, "Approve this tablet", "Add tablet");
+  await expect(
+    dialog.getByRole("textbox", { name: "Pairing code" }),
+  ).toHaveValue(code);
+  await dialog.getByRole("textbox", { name: "Name" }).fill("Counter left");
+  await confirmDialog(page, "Add tablet");
+  await expect(rowOf(page, "Counter left")).toContainText("Not claimed");
+
+  const claimed = await tablet.post(
+    `${API_URL}/api/tablet-pairings/${id}/poll`,
+    { data: { pollSecret } },
+  );
+  expect(await claimed.json()).toMatchObject({
+    organizationSlug: slug,
+    status: "approved",
+  });
+  expect((await currentTablet()).status()).toBe(200);
+  await expect(rowOf(page, "Counter left")).toContainText("In use");
+
+  await rowOf(page, "Counter left")
+    .getByRole("button", { name: "Revoke tablet" })
+    .click();
+  await confirmDialog(page, "Revoke tablet");
+  await expect(rowOf(page, "Counter left")).toBeHidden();
+  expect((await currentTablet()).status()).toBe(401);
+  await tablet.dispose();
+});
+
+test("switches the language and keeps it on the account", async ({
+  page,
+  storeAdmin,
+}) => {
+  const languageOf = async () => {
+    const { user } = await getJson<{ user: { lang: string } }>(
+      storeAdmin,
+      `${API_URL}/api/auth/get-session?disableCookieCache=true`,
+    );
+
+    return user.lang;
+  };
+
+  await page.goto("/en/dashboard");
+  const japanese = page.getByRole("menuitem", { name: "日本語" });
+  await expect(async () => {
+    if (!(await japanese.isVisible()))
+      await page
+        .getByRole("button", { name: "Change Language" })
+        .click({ timeout: 1_000 });
+    await expect(japanese).toBeVisible({ timeout: 1_000 });
+  }).toPass();
+  await japanese.click();
+
+  await expect(page).toHaveURL(/\/ja\/dashboard/);
+  await expect(page.locator("html")).toHaveAttribute("lang", "ja");
+  await expect(page.getByRole("button", { name: "言語を変更" })).toBeVisible();
+  expect(await languageOf()).toBe("ja");
+
+  // 同一個 worker 的其他測試也用這個帳號
+  const restored = await postAuth(storeAdmin, "update-user", { lang: "en" });
+  expect(restored.ok(), await restored.text()).toBe(true);
+});
