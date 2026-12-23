@@ -39,7 +39,7 @@ const toDigits = (telephone?: string | null) =>
   telephone?.replace(/\D/g, "") ?? "";
 
 interface UpdateLocationDialogProps {
-  onUpdated: (changes: Partial<UpdateLocationForm>) => void;
+  onUpdated: (organization: Partial<Organization>) => void;
   organization: Organization;
 }
 
@@ -104,7 +104,7 @@ const UpdateLocationDialog = ({
           setDialog({ confirmLoading: false });
         },
         onRequest: () => setDialog({ confirmLoading: true }),
-        onSuccess: () => {
+        onSuccess: ({ data }) => {
           const message = tOrganizations(
             "location.actions.updateLocation.success",
             { name: organization.name },
@@ -113,7 +113,7 @@ const UpdateLocationDialog = ({
 
           closeDialog();
 
-          onUpdated(changes);
+          onUpdated(data);
         },
       },
     );
