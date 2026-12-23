@@ -21,8 +21,14 @@
     "title": "불러오지 못했습니다"
   },
   "from": "부터",
+  "image": {
+    "remove": "이미지 제거",
+    "restore": "이미지 되돌리기",
+    "upload": "이미지 업로드"
+  },
   "imageProcessingFailed": "이미지 처리에 실패했습니다",
   "increase": "증가",
+  "language": "언어",
   "loading": "로딩 중...",
   "locales": {
     "zh-TW": "번체 중국어",
