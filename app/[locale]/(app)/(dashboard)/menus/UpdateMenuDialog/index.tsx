@@ -5,7 +5,11 @@ import { enqueueSnackbar } from "notistack";
 import { type BaseSyntheticEvent } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
-import { type UpdateMenuForm, useUpdateMenuFormSchema } from "./definitions";
+import {
+  MENU_DESCRIPTION_MAX_LENGTH,
+  type UpdateMenuForm,
+  useUpdateMenuFormSchema,
+} from "./definitions";
 
 import FormBox from "@/components/FormBox";
 import LocalizedTextFields from "@/components/LocalizedTextFields";
@@ -130,7 +134,7 @@ const UpdateMenuDialog = ({
             fullWidth: true,
             helperText: errors.description?.[lang]?.message,
             label: `${tMenus("description.label")} ${tCommon("optional")}`,
-            maxRows: 4,
+            maxRows: 12,
             multiline: true,
             onChange: (event) =>
               setValue("description", {
@@ -138,7 +142,9 @@ const UpdateMenuDialog = ({
                 [lang]: event.target.value,
               }),
             placeholder: tMenus("description.placeholder"),
-            slotProps: { htmlInput: { maxLength: 160 } },
+            slotProps: {
+              htmlInput: { maxLength: MENU_DESCRIPTION_MAX_LENGTH },
+            },
             value: descriptionValue?.[lang] || "",
           },
         ]}
