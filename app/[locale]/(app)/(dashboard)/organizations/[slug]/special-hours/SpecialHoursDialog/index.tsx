@@ -33,9 +33,9 @@ import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
 import type {
-  CreateSpecialHoursDto,
   SpecialHours,
   SpecialHoursAffected,
+  UpdateSpecialHoursDto,
 } from "@/types/organizations";
 
 import { getErrorMessage } from "@/utils/errors";
@@ -72,7 +72,7 @@ const SpecialHoursDialog = ({
 
   const {
     control,
-    formState: { errors, isSubmitted },
+    formState: { dirtyFields, errors, isSubmitted },
     handleSubmit,
     register,
     setValue,
@@ -94,18 +94,35 @@ const SpecialHoursDialog = ({
   });
 
   const onSubmitHandler = async (values: SpecialHoursForm) => {
+    // 日期與時段互相驗證，改了其中一項就整組送出
+    const hasScheduleChanged =
+      !specialHours ||
+      !!dirtyFields.closed ||
+      !!dirtyFields.openingHours ||
+      !!dirtyFields.validFrom ||
+      !!dirtyFields.validThrough;
+    const changes = {
+      ...((!specialHours || dirtyFields.note) && { note: values.note || null }),
+      ...(hasScheduleChanged && {
+        openingHours: values.closed ? null : values.openingHours,
+        validFrom: values.validFrom,
+        validThrough: values.validThrough,
+      }),
+    } satisfies UpdateSpecialHoursDto;
+
+    if (!Object.keys(changes).length) {
+      closeDialog();
+
+      return;
+    }
+
     try {
       setDialog({ confirmLoading: true });
 
       await fetcher<SpecialHours>(
         `/api/organizations/${organizationSlug}/special-hours${specialHours ? `/${specialHours.id}` : ""}`,
         {
-          body: JSON.stringify({
-            note: values.note || null,
-            openingHours: values.closed ? null : values.openingHours,
-            validFrom: values.validFrom,
-            validThrough: values.validThrough,
-          } satisfies CreateSpecialHoursDto),
+          body: JSON.stringify(changes),
           headers: { "Content-Type": "application/json" },
           method: specialHours ? "PATCH" : "POST",
         },
@@ -148,7 +165,7 @@ const SpecialHoursDialog = ({
           setValue(
             "validFrom",
             value?.isValid() ? value.format("YYYY-MM-DD") : "",
-            { shouldValidate: isSubmitted },
+            { shouldDirty: true, shouldValidate: isSubmitted },
           );
           if (isSubmitted) void trigger("openingHours");
         }}
@@ -171,7 +188,7 @@ const SpecialHoursDialog = ({
           setValue(
             "validThrough",
             value?.isValid() ? value.format("YYYY-MM-DD") : "",
-            { shouldValidate: isSubmitted },
+            { shouldDirty: true, shouldValidate: isSubmitted },
           );
           if (isSubmitted) void trigger("openingHours");
         }}
@@ -191,7 +208,10 @@ const SpecialHoursDialog = ({
           <Switch
             checked={closed}
             onChange={(_event, checked) =>
-              setValue("closed", checked, { shouldValidate: isSubmitted })
+              setValue("closed", checked, {
+                shouldDirty: true,
+                shouldValidate: isSubmitted,
+              })
             }
           />
         }
@@ -204,7 +224,10 @@ const SpecialHoursDialog = ({
             fullWidth
             label={tOrganizations("specialHours.openingHours.label")}
             onChange={(value) =>
-              setValue("openingHours", value, { shouldValidate: isSubmitted })
+              setValue("openingHours", value, {
+                shouldDirty: true,
+                shouldValidate: isSubmitted,
+              })
             }
             value={openingHours}
           />

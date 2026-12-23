@@ -43,8 +43,8 @@ const OrganizationsSlugLocation = ({
     `/api/organizations/${organization.slug}/business-day`,
   );
 
-  const handleLocationUpdated = (location: UpdateLocationForm) => {
-    setOrganization((current) => ({ ...current, ...location }));
+  const handleLocationUpdated = (changes: Partial<UpdateLocationForm>) => {
+    setOrganization((current) => ({ ...current, ...changes }));
 
     mutateBusinessDay();
   };

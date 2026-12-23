@@ -25,8 +25,21 @@ import LocalBusinessFields from "@/app/[locale]/(app)/(dashboard)/organizations/
 
 import type { Organization } from "@/types/organizations";
 
+const ADDRESS_FIELDS = [
+  "addressCountry",
+  "addressLocality",
+  "addressRegion",
+  "extendedAddress",
+  "postalCode",
+  "streetAddress",
+] as const;
+
+// 電話欄開啟時會自動套用格式，dirtyFields 會把沒改過的電話當成改過
+const toDigits = (telephone?: string | null) =>
+  telephone?.replace(/\D/g, "") ?? "";
+
 interface UpdateLocationDialogProps {
-  onUpdated: (location: UpdateLocationForm) => void;
+  onUpdated: (changes: Partial<UpdateLocationForm>) => void;
   organization: Organization;
 }
 
@@ -41,7 +54,7 @@ const UpdateLocationDialog = ({
   const updateLocationFormSchema = useUpdateLocationFormSchema();
   const {
     control,
-    formState: { errors },
+    formState: { dirtyFields, errors },
     getValues,
     handleSubmit,
     register,
@@ -61,9 +74,29 @@ const UpdateLocationDialog = ({
     resolver: zodResolver(updateLocationFormSchema),
   });
 
-  const onSubmitHandler = async (location: UpdateLocationForm) => {
+  const onSubmitHandler = async ({
+    hasMap,
+    openingHours,
+    telephone,
+    ...address
+  }: UpdateLocationForm) => {
+    const changes = {
+      ...(ADDRESS_FIELDS.some((field) => dirtyFields[field]) && address),
+      ...(dirtyFields.hasMap && { hasMap }),
+      ...(dirtyFields.openingHours && { openingHours }),
+      ...(toDigits(telephone) !== toDigits(organization.telephone) && {
+        telephone,
+      }),
+    };
+
+    if (!Object.keys(changes).length) {
+      closeDialog();
+
+      return;
+    }
+
     await authClient.organization.update(
-      { organizationId: organization.id, data: location },
+      { organizationId: organization.id, data: changes },
       {
         onError: ({ error: { message } }) => {
           enqueueSnackbar(message, { variant: "error" });
@@ -80,7 +113,7 @@ const UpdateLocationDialog = ({
 
           closeDialog();
 
-          onUpdated(location);
+          onUpdated(changes);
         },
       },
     );
