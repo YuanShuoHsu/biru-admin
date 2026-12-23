@@ -14,6 +14,7 @@ import {
   getPageSizeOptions,
 } from "@/constants/pagination";
 
+import { useOrganizations } from "@/hooks/organizations";
 import { useDataGridQueryState } from "@/hooks/useDataGridQueryState";
 import {
   useDateFilterOperators,
@@ -90,6 +91,8 @@ const CouponRecipients = ({
     sortBy,
     sortDirection,
   });
+
+  const { data: organizations } = useOrganizations();
 
   const apiRef = useGridApiRef();
 
@@ -236,7 +239,9 @@ const CouponRecipients = ({
         renderCell: ({
           row: { confirmationNumber, organizationSlug },
         }: GridRenderCellParams<CouponRecipient>) =>
-          confirmationNumber && organizationSlug ? (
+          !confirmationNumber ? (
+            <EmptyCell />
+          ) : organizations?.some(({ slug }) => slug === organizationSlug) ? (
             <Link
               href={getHref("/orders/list", {
                 ...DEFAULT_PAGINATION_QUERY,
@@ -250,7 +255,7 @@ const CouponRecipients = ({
               {confirmationNumber}
             </Link>
           ) : (
-            <EmptyCell />
+            confirmationNumber
           ),
         sortable: false,
       },
@@ -260,6 +265,7 @@ const CouponRecipients = ({
       enumFilterOperators,
       enumOptions,
       format,
+      organizations,
       stringFilterOperators,
       tCommon,
       tCoupons,

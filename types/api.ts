@@ -10391,7 +10391,7 @@ export interface components {
       claimed: boolean;
       /** @description 這個列表端點對應的發放端點目前會接受（啟用、未過期、未發完） */
       grantable: boolean;
-      /** @description 已在會員錢包、未使用且未過期的張數；和 usedCount 一起計入 totalLimit */
+      /** @description 已在會員錢包、未使用且未過券自己到期日的張數；和 usedCount 一起計入 totalLimit */
       reservedCount: number;
     };
     CouponListResponseDto: {
