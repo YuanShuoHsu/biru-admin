@@ -243,6 +243,7 @@
         "longWait": "等候过久",
         "customerMistake": "顾客点错",
         "customerCancelled": "顾客取消",
+        "customerSelfCancelled": "顾客自行取消",
         "storeClosed": "门店停业",
         "other": "其他"
       },

@@ -13414,6 +13414,7 @@ export interface components {
       | "longWait"
       | "customerMistake"
       | "customerCancelled"
+      | "customerSelfCancelled"
       | "storeClosed"
       | "other";
     OrderRefundDto: {
@@ -41006,6 +41007,7 @@ export const refundReasonCodeValues: ReadonlyArray<
   "longWait",
   "customerMistake",
   "customerCancelled",
+  "customerSelfCancelled",
   "storeClosed",
   "other",
 ];
