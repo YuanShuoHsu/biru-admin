@@ -276,8 +276,16 @@ const UpdateListingDialog = ({
         await apiClient.PATCH("/api/menu-items/{menuItemId}", {
           params: { path: { menuItemId: item.id } },
           body: {
-            ...(isListingDirty && { availableModes, kitchenStationId }),
-            ...(isPricingDirty && { offer: pricing }),
+            ...(dirtyFields.availableModes && { availableModes }),
+            ...(dirtyFields.kitchenStationId && { kitchenStationId }),
+            ...(isPricingDirty && {
+              offer: {
+                ...(dirtyFields.offer?.price && { price: pricing.price }),
+                ...(dirtyFields.offer?.priceSpecification && {
+                  priceSpecification: pricing.priceSpecification,
+                }),
+              },
+            }),
           },
         });
 
