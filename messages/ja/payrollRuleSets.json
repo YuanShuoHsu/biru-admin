@@ -36,6 +36,11 @@
     },
     "success": "{period} の時間額最低賃金を確認しました"
   },
+  "correct": {
+    "title": "最低賃金を訂正",
+    "currentWages": "現在確認済みの時間額は {hourly} 元です。この期間の月額最低賃金は {monthly} 元です。",
+    "success": "{period} の時間額最低賃金を訂正しました"
+  },
   "ingest": {
     "label": "政府データから今すぐ更新",
     "result": "書き込み：{written}／スキップ：{skipped}／却下：{rejected}／祝日：{holidays}",
