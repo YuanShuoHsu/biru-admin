@@ -1,5 +1,6 @@
 import { type APIRequestContext, type Browser, expect } from "@playwright/test";
 
+import type { components } from "@/types/api";
 import type {
   AttendanceRequest,
   AttendanceShift,
@@ -9,6 +10,9 @@ import type {
 import { postAuth, registerMember, signInWithTotp } from "./accounts";
 import { API_URL } from "./catalogItems";
 import { test as storeTest } from "./stores";
+
+type SaveAttendanceSettings =
+  components["schemas"]["SaveAttendanceSettingsDto"];
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const STAFF_NAME = "E2E staff";
@@ -28,6 +32,7 @@ interface Attendance {
     shifts: { date: string; employeeId: string; from?: string; to?: string }[],
   ) => Promise<AttendanceShift[]>;
   requests: () => Promise<AttendanceRequest[]>;
+  saveSettings: (changes: Partial<SaveAttendanceSettings>) => Promise<unknown>;
   shifts: () => Promise<AttendanceShift[]>;
   url: string;
 }
@@ -122,20 +127,23 @@ export const test = storeTest.extend<
 >({
   attendance: async ({ store, storeAdmin }, provide) => {
     const url = `${API_URL}/api/organizations/${store.slug}/attendance`;
-    await json(
-      await storeAdmin.put(`${url}/settings`, {
-        data: {
-          allowedIps: ["127.0.0.1", "::1"],
-          graceMinutes: 0,
-          latitude: 25.0427,
-          longitude: 121.5119,
-          overtimeAgreedFrom: "2026-01-01",
-          overtimeExtensionPeriods: [],
-          paydayNextMonth: false,
-          radiusMeters: 100,
-        },
-      }),
-    );
+    const saveSettings = async (changes: Partial<SaveAttendanceSettings>) =>
+      json(
+        await storeAdmin.put(`${url}/settings`, {
+          data: {
+            allowedIps: ["127.0.0.1", "::1"],
+            graceMinutes: 0,
+            latitude: 25.0427,
+            longitude: 121.5119,
+            overtimeAgreedFrom: "2026-01-01",
+            overtimeExtensionPeriods: [],
+            paydayNextMonth: false,
+            radiusMeters: 100,
+            ...changes,
+          } satisfies SaveAttendanceSettings,
+        }),
+      );
+    await saveSettings({});
     const list = async <T>(path: string) =>
       (
         await json<{ data: T[] }>(
@@ -159,6 +167,7 @@ export const test = storeTest.extend<
           }),
         ),
       requests: () => list("requests"),
+      saveSettings,
       shifts: () => list("shifts"),
       url,
     });
