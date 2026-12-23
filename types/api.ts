@@ -1350,23 +1350,6 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/api/users/{id}/image/{version}.{extension}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** 取得使用者的頭像 */
-    get: operations["UsersController_findImage"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   "/api/users/{id}/sessions": {
     parameters: {
       query?: never;
@@ -1454,23 +1437,6 @@ export interface paths {
     head?: never;
     /** 更新輪播圖 */
     patch: operations["AdminBannersController_update"];
-    trace?: never;
-  };
-  "/api/images/{kind}/{id}/{version}.{extension}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** 取得菜單、分類、品項、客製選項、橫幅與門市照片的圖片 */
-    get: operations["ImagesController_find"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
     trace?: never;
   };
   "/api/images/orphans/sweep": {
@@ -13698,7 +13664,6 @@ export interface components {
       organizationId: string;
       name: components["schemas"]["LocalizedTextDto"];
       brand?: string | null;
-      image?: string | null;
       imageUrl: string | null;
       /** @description 無 purchasing 權限時不回傳 */
       supplierId?: string | null;
@@ -23370,37 +23335,6 @@ export interface operations {
       };
     };
   };
-  UsersController_findImage: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-        /** @description 頭像內容的雜湊 */
-        version: string;
-        extension: "avif" | "gif" | "jpg" | "png" | "svg" | "webp";
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "image/*": string;
-        };
-      };
-      /** @description Internal server error */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
   UsersController_findSessions: {
     parameters: {
       query?: {
@@ -23669,48 +23603,6 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["BannerResponseDto"];
-        };
-      };
-      /** @description Internal server error */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  ImagesController_find: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        kind:
-          | "menu"
-          | "menuSection"
-          | "menuItem"
-          | "modifier"
-          | "banner"
-          | "storePhoto"
-          | "catalogSection"
-          | "catalogItem"
-          | "catalogModifier"
-          | "ingredient";
-        id: string;
-        /** @description 圖片內容的雜湊；舊網址的 updatedAt 毫秒數也接受 */
-        version: string;
-        extension: "avif" | "gif" | "jpg" | "png" | "svg" | "webp";
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "image/*": string;
         };
       };
       /** @description Internal server error */
@@ -40044,29 +39936,9 @@ export const pathsApiOrganizationsOrganizationSlugAttendanceShiftsGetParametersQ
 export const pathsApiOrganizationsOrganizationSlugAttendanceShiftsGetParametersQueryIncompleteAttendanceValues: ReadonlyArray<
   FlattenedDeepRequired<paths>["/api/organizations/{organizationSlug}/attendance/shifts"]["get"]["parameters"]["query"]["incompleteAttendance"]
 > = ["true"];
-export const pathsApiUsersIdImageVersionExtensionGetParametersPathExtensionValues: ReadonlyArray<
-  FlattenedDeepRequired<paths>["/api/users/{id}/image/{version}.{extension}"]["get"]["parameters"]["path"]["extension"]
-> = ["avif", "gif", "jpg", "png", "svg", "webp"];
 export const pathsApiBannersActiveGetParametersQueryLangValues: ReadonlyArray<
   FlattenedDeepRequired<paths>["/api/banners/active"]["get"]["parameters"]["query"]["lang"]
 > = ["en", "ja", "ko", "zh-CN", "zh-TW"];
-export const pathsApiImagesKindIdVersionExtensionGetParametersPathKindValues: ReadonlyArray<
-  FlattenedDeepRequired<paths>["/api/images/{kind}/{id}/{version}.{extension}"]["get"]["parameters"]["path"]["kind"]
-> = [
-  "menu",
-  "menuSection",
-  "menuItem",
-  "modifier",
-  "banner",
-  "storePhoto",
-  "catalogSection",
-  "catalogItem",
-  "catalogModifier",
-  "ingredient",
-];
-export const pathsApiImagesKindIdVersionExtensionGetParametersPathExtensionValues: ReadonlyArray<
-  FlattenedDeepRequired<paths>["/api/images/{kind}/{id}/{version}.{extension}"]["get"]["parameters"]["path"]["extension"]
-> = ["avif", "gif", "jpg", "png", "svg", "webp"];
 export const pathsApiImagesKindPostParametersPathKindValues: ReadonlyArray<
   FlattenedDeepRequired<paths>["/api/images/{kind}"]["post"]["parameters"]["path"]["kind"]
 > = [
