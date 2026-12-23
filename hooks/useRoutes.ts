@@ -73,6 +73,7 @@ import {
   LocationOn,
   LockReset,
   Login,
+  LunchDining,
   Mail,
   ManageAccounts,
   ManageSearch,
@@ -901,7 +902,14 @@ const routes: Route[] = [
             children: [
               auditLogsRoute,
               {
-                children: [auditLogsRoute],
+                children: [
+                  auditLogsRoute,
+                  {
+                    icon: LunchDining,
+                    label: "catalog.comboGroups.label",
+                    segment: "combo-groups",
+                  },
+                ],
                 icon: Fastfood,
                 segment: "[catalogItemId]",
                 to: null,

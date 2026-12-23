@@ -185,6 +185,7 @@ const OrdersContent = async ({
 };
 
 interface MenusContentProps {
+  linkPeriod: DashboardLinkPeriod;
   orderMenu: Promise<FetchResult<OrderMenu | null>>;
   orderStats: Promise<FetchResult<OrderStatsResponse | null>>;
   range: DashboardRange;
@@ -192,6 +193,7 @@ interface MenusContentProps {
 }
 
 const MenusContent = async ({
+  linkPeriod,
   orderMenu: orderMenuPromise,
   orderStats: orderStatsPromise,
   range,
@@ -243,6 +245,7 @@ const MenusContent = async ({
 
   return (
     <Menus
+      linkPeriod={linkPeriod}
       orderStats={orderStatsResult.data}
       range={range}
       slowItems={slowItems}
@@ -465,11 +468,15 @@ const DashboardContent = async ({
         )
       : Promise.resolve([]),
   );
-  const memberRole = resolvedOrganizationId
-    ? getMemberRole(resolvedOrganizationId)
-    : Promise.resolve(null);
-  const breakEven = memberRole.then((role) =>
-    settle(
+  const memberRole = settle(
+    resolvedOrganizationId && !isAdmin
+      ? getMemberRole(resolvedOrganizationId)
+      : Promise.resolve(null),
+  );
+  const breakEven = memberRole.then(({ data: role, error }) => {
+    if (error) return { error };
+
+    return settle(
       organizationSlug &&
         !selectedOrganization?.closedAt &&
         (isAdmin || hasRolePermission(role, { operatingCost: ["read"] }))
@@ -478,9 +485,11 @@ const DashboardContent = async ({
             { headers: { ...fetchOptions.headers, "Accept-Language": locale } },
           )
         : Promise.resolve(null),
-    ),
-  );
-  const waitlist = memberRole.then((memberRole) => {
+    );
+  });
+  const waitlist = memberRole.then(({ data: memberRole, error }) => {
+    if (error) return Promise.all([{ error }, { error }]);
+
     const canViewWaitlist =
       !!organizationSlug &&
       (isAdmin || hasRolePermission(memberRole, { waitlist: ["read"] }));
@@ -530,6 +539,7 @@ const DashboardContent = async ({
       </Suspense>
       <Suspense fallback={<Menus loading range={range} />}>
         <MenusContent
+          linkPeriod={linkPeriod}
           orderMenu={orderMenu}
           orderStats={orderStats}
           range={range}

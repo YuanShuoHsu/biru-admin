@@ -1,4 +1,53 @@
 {
+  "comboGroups": {
+    "actions": {
+      "createGroup": {
+        "success": "セットグループ {name} を追加しました",
+        "title": "セットグループを追加"
+      },
+      "deleteGroup": {
+        "confirm": "<bold>{name}</bold> を削除しますか？最後のグループを削除すると、この品目はセットではなくなります。",
+        "success": "セットグループ {name} を削除しました",
+        "title": "セットグループを削除"
+      },
+      "label": "操作",
+      "reorderGroup": {
+        "cancel": {
+          "label": "セットグループの並び替えをキャンセル"
+        },
+        "save": {
+          "confirm": "<bold>セットグループ</bold>の並び順を保存しますか？",
+          "label": "セットグループの並び順を保存",
+          "success": "並び順を保存しました"
+        },
+        "title": "セットグループを並び替え"
+      },
+      "updateGroup": {
+        "success": "セットグループ {name} を更新しました",
+        "title": "セットグループを編集"
+      }
+    },
+    "choices": {
+      "helperText": "単品またはセクション全体を指定できます。別のセットは指定できません。注文時にこの順番で表示されます",
+      "label": "選択肢",
+      "placeholder": "品目またはセクションを追加",
+      "priceAdjustment": {
+        "label": "固定の追加料金",
+        "placeholder": "空欄の場合はセット価格に含まれる単品価格から計算"
+      }
+    },
+    "choicesInsufficient": "{names} の選択肢が最小選択数より少ないため、このセットは注文ページで売り切れと表示されます。選択肢を追加するか、最小選択数を下げてください。",
+    "includedPrice": {
+      "helperText": "単品価格がこれより高い品目を選ぶと差額を加算します。0 は単品価格をそのまま加算、空欄は差額なしです",
+      "label": "セット価格に含まれる単品価格",
+      "placeholder": "セット価格に含まれる単品価格を入力してください"
+    },
+    "label": "セットグループ",
+    "minSelectionCount": {
+      "helperText": "0 にすると選択は任意です。1 セットで選べる品目は、追加購入を含めて合計 {max} 点までです"
+    },
+    "minSelectionTotalExceeded": "各グループの最小選択数の合計が {total} 点で、1 セットの上限 {max} 点を超えているため、お客様は注文できません。最小選択数を減らしてください。"
+  },
   "createdAt": "作成日時",
   "imports": {
     "items": {
@@ -44,6 +93,9 @@
       "updateItem": {
         "success": "品目 {name} を更新しました",
         "title": "品目を編集"
+      },
+      "viewComboGroups": {
+        "title": "セットグループを表示"
       }
     },
     "addOns": {

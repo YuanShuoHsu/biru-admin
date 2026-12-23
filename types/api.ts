@@ -14757,6 +14757,11 @@ export interface components {
     };
     ReplyOrderReviewDto: {
       reply: string;
+      /**
+       * Format: date-time
+       * @description 畫面上這則回饋的 repliedAt，尚未回覆時為 null；與伺服器不同時回 409 orderReviewReplyChanged
+       */
+      previousRepliedAt?: string | null;
     };
     OrderReviewItemDto: {
       /** @description true 讚，false 倒讚 */
