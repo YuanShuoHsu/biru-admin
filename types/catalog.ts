@@ -8,6 +8,9 @@ export type CreateCatalogSectionDto =
 export type UpdateCatalogSectionDto =
   components["schemas"]["UpdateCatalogSectionDto"];
 export type CatalogItem = components["schemas"]["CatalogItemResponseDto"];
+export type CatalogItemListRow = components["schemas"]["CatalogItemListRowDto"];
+export type DrinkFacts = components["schemas"]["DrinkFactsDto"];
+export type IngredientOrigins = components["schemas"]["IngredientOriginsDto"];
 export type CatalogItemListResponse =
   components["schemas"]["CatalogItemListResponseDto"];
 export type CatalogItemComboGroup =

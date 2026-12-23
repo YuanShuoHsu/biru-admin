@@ -11054,6 +11054,44 @@ export interface components {
       /** @example 2 g */
       unsaturatedFatContent?: string;
     };
+    /** @enum {string} */
+    CupSize: "12oz" | "16oz";
+    DrinkFactsDto: {
+      cupSize: components["schemas"]["CupSize"];
+      /**
+       * @description 這個杯型整杯總咖啡因的最高值（毫克）；0 為不含咖啡因，null 為還沒填
+       * @example 234
+       */
+      caffeineMaxMg: number | null;
+      /**
+       * @description 這個杯型整杯總糖量的最高值（公克）；null 為還沒填
+       * @example 39
+       */
+      sugarMaxG: number | null;
+      /**
+       * @description 這個杯型整杯總熱量的最高值（大卡）；null 為還沒填
+       * @example 298
+       */
+      caloriesMaxKcal: number | null;
+    };
+    IngredientOriginsDto: {
+      /**
+       * @description 茶葉原料的原產地（國），兩個以上時依含量由高到低排列；ISO 3166-1 alpha-2
+       * @example [
+       *       "BR",
+       *       "CO"
+       *     ]
+       */
+      tea?: string[];
+      /**
+       * @description 咖啡原料的原產地（國），兩個以上時依含量由高到低排列；ISO 3166-1 alpha-2
+       * @example [
+       *       "BR",
+       *       "CO"
+       *     ]
+       */
+      coffee?: string[];
+    };
     /**
      * @description 推薦的辣度，須是品項連結的選項群組裡某個選項的辣度；只在點餐時標示，不自動帶入。不能與 fixedSpiceLevel 同時有值
      * @enum {string}
@@ -11127,6 +11165,10 @@ export interface components {
         | components["schemas"]["SweetnessLevel"]
         | null;
       nutrition?: components["schemas"]["NutritionInformationDto"];
+      /** @description 飲品各杯型的整杯咖啡因、糖量與熱量最高值（全糖、去冰、含加料）；整組取代，空陣列為清除 */
+      drinkFacts?: components["schemas"]["DrinkFactsDto"][];
+      /** @description 茶、咖啡原料的原產地；整組取代，不含茶和咖啡時為 null */
+      ingredientOrigins?: components["schemas"]["IngredientOriginsDto"] | null;
       /** @description 推薦的辣度，須是品項連結的選項群組裡某個選項的辣度；只在點餐時標示，不自動帶入。不能與 fixedSpiceLevel 同時有值 */
       recommendedSpiceLevel?: components["schemas"]["SpiceLevel"] | null;
       /** @description 不能調辣度的辣味品項的辣度；有值時品項不能連結有辣度選項的群組。不能與 recommendedSpiceLevel 同時有值 */
@@ -11192,6 +11234,10 @@ export interface components {
         | components["schemas"]["SweetnessLevel"]
         | null;
       nutrition?: components["schemas"]["NutritionInformationDto"] | null;
+      /** @description 飲品各杯型的整杯咖啡因、糖量與熱量最高值；空陣列為還沒填 */
+      drinkFacts: components["schemas"]["DrinkFactsDto"][];
+      /** @description 茶、咖啡原料的原產地；不含茶和咖啡或還沒填時為 null */
+      ingredientOrigins: components["schemas"]["IngredientOriginsDto"] | null;
       name: components["schemas"]["LocalizedTextDto"];
       /** @description 推薦的辣度；只在點餐時標示 */
       recommendedSpiceLevel: components["schemas"]["SpiceLevel"] | null;
@@ -11216,8 +11262,72 @@ export interface components {
       /** Format: date-time */
       updatedAt: string;
     };
+    CatalogItemListRowDto: {
+      id: string;
+      description?: components["schemas"]["LocalizedTextDto"] | null;
+      imageUrl: string | null;
+      suitableForDiet?:
+        | (
+            | "DiabeticDiet"
+            | "GlutenFreeDiet"
+            | "HalalDiet"
+            | "HinduDiet"
+            | "KosherDiet"
+            | "LowCalorieDiet"
+            | "LowFatDiet"
+            | "LowLactoseDiet"
+            | "LowSaltDiet"
+            | "VeganDiet"
+            | "VegetarianDiet"
+          )[]
+        | null;
+      /** @description 可供應的飲品溫度；空陣列代表不適用 */
+      servingTemperatures: components["schemas"]["ServingTemperature"][];
+      /** @description 推薦的溫度細項；未設定為 null */
+      recommendedServingTemperatureLevel?:
+        | components["schemas"]["ServingTemperatureLevel"]
+        | null;
+      /** @description 甜度：不適用、固定、可調 */
+      sweetness: components["schemas"]["Sweetness"];
+      /** @description 甜度固定時的等級；其他情況為 null */
+      fixedSweetnessLevel?: components["schemas"]["SweetnessLevel"] | null;
+      /** @description 推薦的甜度；僅甜度可調時可能有值 */
+      recommendedSweetnessLevel?:
+        | components["schemas"]["SweetnessLevel"]
+        | null;
+      nutrition?: components["schemas"]["NutritionInformationDto"] | null;
+      /** @description 飲品各杯型的整杯咖啡因、糖量與熱量最高值；空陣列為還沒填 */
+      drinkFacts: components["schemas"]["DrinkFactsDto"][];
+      /** @description 茶、咖啡原料的原產地；不含茶和咖啡或還沒填時為 null */
+      ingredientOrigins: components["schemas"]["IngredientOriginsDto"] | null;
+      name: components["schemas"]["LocalizedTextDto"];
+      /** @description 推薦的辣度；只在點餐時標示 */
+      recommendedSpiceLevel: components["schemas"]["SpiceLevel"] | null;
+      /** @description 不能調辣度的辣味品項的辣度 */
+      fixedSpiceLevel: components["schemas"]["SpiceLevel"] | null;
+      /** @description null 為品牌品項，有值為該門市的獨家品項 */
+      ownerOrganizationId: string | null;
+      catalogSectionId: string | null;
+      /** @example 150.00 */
+      suggestedPrice: string | null;
+      priceSpecification: components["schemas"]["PriceSpecificationDto"] | null;
+      discontinued: boolean;
+      /** @description 在這個品項停用的目錄客製選項 id */
+      excludedModifierIds: string[];
+      /** @description 這個品項連結的目錄選項群組 id，依排列順序 */
+      modifierGroupIds: string[];
+      /** @description 這個品項的加購目標，依排列順序 */
+      addOns: components["schemas"]["CatalogItemAddOnResponseDto"][];
+      sortOrder: number;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      updatedAt: string;
+      /** @description 是飲品（有供應溫度），且有客人能選的杯型還沒填滿咖啡因、糖量與熱量 */
+      drinkFactsMissing: boolean;
+    };
     CatalogItemListResponseDto: {
-      data: components["schemas"]["CatalogItemResponseDto"][];
+      data: components["schemas"]["CatalogItemListRowDto"][];
       total: number;
     };
     UpdateCatalogItemDto: {
@@ -11258,6 +11368,10 @@ export interface components {
         | components["schemas"]["SweetnessLevel"]
         | null;
       nutrition?: components["schemas"]["NutritionInformationDto"];
+      /** @description 飲品各杯型的整杯咖啡因、糖量與熱量最高值（全糖、去冰、含加料）；整組取代，空陣列為清除 */
+      drinkFacts?: components["schemas"]["DrinkFactsDto"][];
+      /** @description 茶、咖啡原料的原產地；整組取代，不含茶和咖啡時為 null */
+      ingredientOrigins?: components["schemas"]["IngredientOriginsDto"] | null;
       /** @description 推薦的辣度，須是品項連結的選項群組裡某個選項的辣度；只在點餐時標示，不自動帶入。不能與 fixedSpiceLevel 同時有值 */
       recommendedSpiceLevel?: components["schemas"]["SpiceLevel"] | null;
       /** @description 不能調辣度的辣味品項的辣度；有值時品項不能連結有辣度選項的群組。不能與 recommendedSpiceLevel 同時有值 */
@@ -11436,11 +11550,6 @@ export interface components {
       /** @description 最多選擇數量；min=max=1 為單選，null 為不限 */
       maxSelectionCount?: number | null;
     };
-    /**
-     * @description 這個選項指定的杯型；null 代表不指定
-     * @enum {string}
-     */
-    CupSize: "12oz" | "16oz";
     /**
      * @description 這個選項指定的封口；null 代表不指定
      * @enum {string}
@@ -11735,6 +11844,10 @@ export interface components {
         | components["schemas"]["SweetnessLevel"]
         | null;
       nutrition?: components["schemas"]["NutritionInformationDto"];
+      /** @description 飲品各杯型的整杯咖啡因、糖量與熱量最高值（全糖、去冰、含加料）；整組取代，空陣列為清除 */
+      drinkFacts?: components["schemas"]["DrinkFactsDto"][];
+      /** @description 茶、咖啡原料的原產地；整組取代，不含茶和咖啡時為 null */
+      ingredientOrigins?: components["schemas"]["IngredientOriginsDto"] | null;
       /** @description 推薦的辣度，須是品項連結的選項群組裡某個選項的辣度；只在點餐時標示，不自動帶入。不能與 fixedSpiceLevel 同時有值 */
       recommendedSpiceLevel?: components["schemas"]["SpiceLevel"] | null;
       /** @description 不能調辣度的辣味品項的辣度；有值時品項不能連結有辣度選項的群組。不能與 recommendedSpiceLevel 同時有值 */
@@ -16385,6 +16498,31 @@ export interface components {
       /** @description 限購；只有設了每日限量才可設，且不得大於每日限量。null 代表不限購；需 menu:update 才能改 */
       eligibleQuantity?: components["schemas"]["EligibleQuantityDto"] | null;
     };
+    /**
+     * @description 咖啡因紅黃綠等級，依 caffeineMaxMg：100 毫克以下綠、101 到 200 黃、201 以上紅；0 或還沒填時為 null
+     * @enum {string}
+     */
+    CaffeineLevel: "Green" | "Yellow" | "Red";
+    OrderMenuDrinkFactsResponseDto: {
+      cupSize: components["schemas"]["CupSize"];
+      /**
+       * @description 這個杯型整杯總咖啡因的最高值（毫克）；0 為不含咖啡因，null 為還沒填
+       * @example 234
+       */
+      caffeineMaxMg: number | null;
+      /**
+       * @description 這個杯型整杯總糖量的最高值（公克）；null 為還沒填
+       * @example 39
+       */
+      sugarMaxG: number | null;
+      /**
+       * @description 這個杯型整杯總熱量的最高值（大卡）；null 為還沒填
+       * @example 298
+       */
+      caloriesMaxKcal: number | null;
+      /** @description 咖啡因紅黃綠等級，依 caffeineMaxMg：100 毫克以下綠、101 到 200 黃、201 以上紅；0 或還沒填時為 null */
+      caffeineLevel: components["schemas"]["CaffeineLevel"] | null;
+    };
     OrderMenuOfferResponseDto: {
       id: string;
       menuItemId?: string | null;
@@ -16485,6 +16623,12 @@ export interface components {
       recommendedSpiceLevel: components["schemas"]["SpiceLevel"] | null;
       /** @description 不能調辣度的辣味品項的辣度 */
       fixedSpiceLevel: components["schemas"]["SpiceLevel"] | null;
+      /** @description 飲品各杯型的標示，依杯型由小到大；空陣列為沒有標示 */
+      drinkFacts: components["schemas"]["OrderMenuDrinkFactsResponseDto"][];
+      /** @description 各杯型中最高的咖啡因等級 */
+      caffeineLevel: components["schemas"]["CaffeineLevel"] | null;
+      /** @description 茶、咖啡原料的原產地；不含茶和咖啡或還沒填時為 null */
+      ingredientOrigins: components["schemas"]["IngredientOriginsDto"] | null;
       /** @description 由品項的食譜推算 */
       labels: components["schemas"]["MenuLabelsDto"];
       offers: components["schemas"]["OrderMenuOfferResponseDto"][];
@@ -16553,6 +16697,12 @@ export interface components {
       sortOrder: number;
       /** @description 近期售出數量（含被加購的次數）減去同期退款份數；退款多於售出時為負數 */
       sold: number;
+      /** @description 飲品各杯型的標示，依杯型由小到大；空陣列為沒有標示 */
+      drinkFacts: components["schemas"]["OrderMenuDrinkFactsResponseDto"][];
+      /** @description 各杯型中最高的咖啡因等級 */
+      caffeineLevel: components["schemas"]["CaffeineLevel"] | null;
+      /** @description 茶、咖啡原料的原產地；不含茶和咖啡或還沒填時為 null */
+      ingredientOrigins: components["schemas"]["IngredientOriginsDto"] | null;
       /** @description 由品項的食譜推算 */
       labels: components["schemas"]["MenuLabelsDto"];
       offers: components["schemas"]["OrderMenuOfferResponseDto"][];
@@ -40332,6 +40482,9 @@ export const servingTemperatureValues: ReadonlyArray<
 export const sweetnessValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["Sweetness"]
 > = ["NotApplicable", "Fixed", "Adjustable"];
+export const cupSizeValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["CupSize"]
+> = ["12oz", "16oz"];
 export const spiceLevelValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["SpiceLevel"]
 > = ["NotSpicy", "MildSpicy", "LittleSpicy", "MediumSpicy", "ExtraSpicy"];
@@ -40380,9 +40533,6 @@ export const updateCatalogItemDtoSuitableForDietValues: ReadonlyArray<
   "VeganDiet",
   "VegetarianDiet",
 ];
-export const cupSizeValues: ReadonlyArray<
-  FlattenedDeepRequired<components>["schemas"]["CupSize"]
-> = ["12oz", "16oz"];
 export const cupSealValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["CupSeal"]
 > = ["lid", "film"];
@@ -40418,6 +40568,21 @@ export const storeCatalogItemSortFieldValues: ReadonlyArray<
 ];
 export const createStoreCatalogItemDtoSuitableForDietValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["CreateStoreCatalogItemDto"]["suitableForDiet"]
+> = [
+  "DiabeticDiet",
+  "GlutenFreeDiet",
+  "HalalDiet",
+  "HinduDiet",
+  "KosherDiet",
+  "LowCalorieDiet",
+  "LowFatDiet",
+  "LowLactoseDiet",
+  "LowSaltDiet",
+  "VeganDiet",
+  "VegetarianDiet",
+];
+export const catalogItemListRowDtoSuitableForDietValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["CatalogItemListRowDto"]["suitableForDiet"]
 > = [
   "DiabeticDiet",
   "GlutenFreeDiet",
@@ -41484,6 +41649,9 @@ export const storeCatalogItemResponseDtoSuitableForDietValues: ReadonlyArray<
   "VeganDiet",
   "VegetarianDiet",
 ];
+export const caffeineLevelValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["CaffeineLevel"]
+> = ["Green", "Yellow", "Red"];
 export const orderMenuItemResponseDtoSuitableForDietValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["OrderMenuItemResponseDto"]["suitableForDiet"]
 > = [

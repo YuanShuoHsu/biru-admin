@@ -48,7 +48,11 @@ import { useGridApiRef } from "@mui/x-data-grid";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
-import type { CatalogItem, CatalogItemListResponse } from "@/types/catalog";
+import type {
+  CatalogItem,
+  CatalogItemListResponse,
+  CatalogItemListRow,
+} from "@/types/catalog";
 import type { ToolbarMode } from "@/types/dataGrid";
 
 import { isFilteredOrSorted } from "@/utils/dataGrid";
@@ -79,7 +83,7 @@ const CatalogSectionItems = ({
 }: CatalogSectionItemsProps) => {
   const [toolbarMode, setToolbarMode] = useState<ToolbarMode>(null);
   const isReorderMode = toolbarMode === "reorder";
-  const [draftRows, setDraftRows] = useState<CatalogItem[] | null>(null);
+  const [draftRows, setDraftRows] = useState<CatalogItemListRow[] | null>(null);
   const [filterModel, setFilterModel] = useState<GridFilterModel>({
     items: [],
   });
@@ -364,6 +368,22 @@ const CatalogSectionItems = ({
           tCatalog(`items.discontinued.options.${value}`),
         valueOptions: [false, true].map((value) => ({
           label: tCatalog(`items.discontinued.options.${value}`),
+          value,
+        })),
+      },
+      {
+        field: "drinkFactsMissing",
+        headerName: tCatalog("items.drinkFacts.status"),
+        renderCell: renderEmptyableCell,
+        type: "singleSelect",
+        valueFormatter: (value: boolean | null) =>
+          value === null
+            ? ""
+            : tCatalog(`items.drinkFacts.missingOptions.${value}`),
+        valueGetter: (value: boolean, row: CatalogItemListRow) =>
+          row.servingTemperatures.length ? value : null,
+        valueOptions: [true, false].map((value) => ({
+          label: tCatalog(`items.drinkFacts.missingOptions.${value}`),
           value,
         })),
       },

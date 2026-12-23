@@ -22,6 +22,11 @@
   },
   "changes": "변경 내용",
   "createdAt": "일시",
+  "drinkFacts": {
+    "caffeineMaxMg": "카페인 최대값(mg)",
+    "caloriesMaxKcal": "열량 최대값(kcal)",
+    "sugarMaxG": "당류 최대값(g)"
+  },
   "field": {
     "accountingValuePerPoint": "고양이 캔 1개당 회계 가치",
     "addOnMenuItem": "추가 항목",
@@ -68,6 +73,7 @@
     "discountCurrency": "할인 통화",
     "displayName": "그룹 이름",
     "donateCode": "기부 코드",
+    "drinkFacts": "음료 표시",
     "effectiveDate": "적용일",
     "eligibleQuantity": "내용량",
     "eligibleQuantityUnitCode": "내용량 단위",
@@ -98,6 +104,7 @@
     "image": "이미지 URL",
     "impersonatedBy": "대리 로그인한 관리자",
     "ingredient": "식자재",
+    "ingredientOrigins": "원료 원산지",
     "inputTaxDeductible": "통일 영수증 있음",
     "inventoryLevel": "재고 수량",
     "inventoryLevelUnitText": "재고 단위",
