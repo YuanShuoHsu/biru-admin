@@ -226,6 +226,7 @@
         "voided": "Invoice voided"
       },
       "invoiceError": "Invoice error",
+      "items": "Refunded items",
       "note": "Note",
       "operator": "Operator",
       "operatorEmail": "Operator email",
