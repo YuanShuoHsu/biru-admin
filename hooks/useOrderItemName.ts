@@ -26,7 +26,9 @@ export const useOrderItemChoiceNames = () => {
       ...getSweetnessLevelNames(item),
       ...(item.modifiers || []).map(({ modifierName }) => modifierName),
       ...(item.addOns || []).flatMap((addOn) => [
-        addOn.menuItemName,
+        addOn.comboGroupName
+          ? `${addOn.comboGroupName}${tCommon("colon")}${addOn.menuItemName}`
+          : addOn.menuItemName,
         ...getServingTemperatureLevelNames(addOn),
         ...getSweetnessLevelNames(addOn),
         ...addOn.modifiers.map(({ modifierName }) => modifierName),
