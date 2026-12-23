@@ -237,6 +237,7 @@
     "required": "打卡時間為必填。"
   },
   "openingHours": {
+    "outsideRange": "這段期間沒有{days}，請改選期間內的星期。",
     "required": "請設定營業時間，或開啟整天公休。"
   },
   "operatingCost": {

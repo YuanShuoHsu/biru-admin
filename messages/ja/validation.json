@@ -237,6 +237,7 @@
     "required": "打刻日時は必須です。"
   },
   "openingHours": {
+    "outsideRange": "この期間に{days}は含まれていません。期間内の曜日を選択してください。",
     "required": "営業時間を設定するか、終日休業をオンにしてください。"
   },
   "operatingCost": {

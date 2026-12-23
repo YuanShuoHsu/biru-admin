@@ -76,6 +76,7 @@ const SpecialHoursDialog = ({
     handleSubmit,
     register,
     setValue,
+    trigger,
   } = useForm<SpecialHoursForm>({
     defaultValues: {
       closed: specialHours ? specialHours.openingHours === null : true,
@@ -143,13 +144,14 @@ const SpecialHoursDialog = ({
     <FormBox id="special-hours-form" onSubmit={onSubmit}>
       <DatePicker
         label={tOrganizations("specialHours.validFrom.label")}
-        onChange={(value) =>
+        onChange={(value) => {
           setValue(
             "validFrom",
             value?.isValid() ? value.format("YYYY-MM-DD") : "",
             { shouldValidate: isSubmitted },
-          )
-        }
+          );
+          if (isSubmitted) void trigger("openingHours");
+        }}
         slotProps={{
           textField: {
             error: !!errors.validFrom,
@@ -165,13 +167,14 @@ const SpecialHoursDialog = ({
         disablePast
         label={tOrganizations("specialHours.validThrough.label")}
         minDate={toStoreDate(validFrom) ?? undefined}
-        onChange={(value) =>
+        onChange={(value) => {
           setValue(
             "validThrough",
             value?.isValid() ? value.format("YYYY-MM-DD") : "",
             { shouldValidate: isSubmitted },
-          )
-        }
+          );
+          if (isSubmitted) void trigger("openingHours");
+        }}
         slotProps={{
           textField: {
             error: !!errors.validThrough,
@@ -205,10 +208,9 @@ const SpecialHoursDialog = ({
             }
             value={openingHours}
           />
-          <FormHelperText error={!openingHours && !!errors.openingHours}>
-            {!openingHours && errors.openingHours
-              ? errors.openingHours.message
-              : tOrganizations("specialHours.openingHours.helperText")}
+          <FormHelperText error={!!errors.openingHours}>
+            {errors.openingHours?.message ??
+              tOrganizations("specialHours.openingHours.helperText")}
           </FormHelperText>
         </>
       )}

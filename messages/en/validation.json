@@ -237,6 +237,7 @@
     "required": "Punch time is required."
   },
   "openingHours": {
+    "outsideRange": "This period doesn't include {days}. Select days within the period.",
     "required": "Set the opening hours, or turn on closed all day."
   },
   "operatingCost": {
