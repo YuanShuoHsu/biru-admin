@@ -1,7 +1,7 @@
 "use client";
 
 import dayjs from "dayjs";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
 import { type BaseSyntheticEvent, useState } from "react";
 import { useFieldArray, useForm, useWatch } from "react-hook-form";
@@ -30,10 +30,13 @@ import { apiClient } from "@/lib/api-client";
 
 import { Add, PlaylistAdd } from "@mui/icons-material";
 import {
+  Alert,
   Autocomplete,
   Button,
   CircularProgress,
   FormHelperText,
+  Link,
+  Stack,
   TextField,
   Typography,
 } from "@mui/material";
@@ -44,11 +47,13 @@ import { useDialogStore } from "@/providers/dialog-store-provider";
 import type {
   InventoryReceiptSuggestion,
   PurchaseOrder,
+  PurchaseOrderListResponse,
   Supplier,
 } from "@/types/inventory";
 
 import { getErrorMessage } from "@/utils/errors";
 import type { FetchError } from "@/utils/fetcher";
+import { getHref } from "@/utils/href";
 
 export const INVENTORY_RECEIPT_FORM_ID = "inventory-receipt-form";
 
@@ -127,6 +132,8 @@ const InventoryReceiptDialog = ({
 }: InventoryReceiptDialogProps) => {
   const { closeDialog, setDialog } = useDialogStore((state) => state);
 
+  const format = useFormatter();
+
   const [idempotencyKey] = useState(() => crypto.randomUUID());
 
   const tCommon = useTranslations("common");
@@ -175,6 +182,10 @@ const InventoryReceiptDialog = ({
   const { data: suggestions = [] } = useSWR<InventoryReceiptSuggestion[]>(
     supplier &&
       `/api/organizations/${organizationSlug}/inventory/receipts/suggestions?supplierId=${supplier.id}`,
+  );
+  const { data: undeliveredOrders } = useSWR<PurchaseOrderListResponse>(
+    supplier &&
+      `/api/organizations/${organizationSlug}/inventory/purchase-orders?supplierId=${supplier.id}&filterField=status&filterOperator=isAnyOf&filterValue=submitted,partiallyReceived&limit=100`,
   );
   const filledItems = items.filter(
     ({ amount, expiresOn, ingredient }) => ingredient || amount || expiresOn,
@@ -299,6 +310,26 @@ const InventoryReceiptDialog = ({
           )}
           value={supplier}
         />
+      )}
+      {!!undeliveredOrders?.data.length && (
+        <Alert severity="warning">
+          {tInventory("receipts.form.undeliveredOrders")}
+          <Stack>
+            {undeliveredOrders.data.map(
+              ({ createdAt, id, status, submittedAt }) => (
+                <Link
+                  href={getHref(`/inventory/purchase-orders/${id}`, {
+                    organization: organizationSlug,
+                  })}
+                  key={id}
+                  onClick={closeDialog}
+                >
+                  {`${format.dateTime(new Date(submittedAt ?? createdAt), "short")}${tCommon("parenthesisOpen")}${tInventory(`purchaseOrders.status.options.${status}`)}${tCommon("parenthesisClose")}`}
+                </Link>
+              ),
+            )}
+          </Stack>
+        </Alert>
       )}
       <DateTimePicker
         disableFuture

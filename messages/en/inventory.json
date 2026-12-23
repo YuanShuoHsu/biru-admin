@@ -493,6 +493,7 @@
         "helperText": "If left blank, the time of submission is used"
       },
       "suggestions": "{count, plural, one {Add # low stock ingredient} other {Add # low stock ingredients}}",
+      "undeliveredOrders": "This supplier has purchase orders that haven't fully arrived. If this delivery belongs to one of them, use “Receive delivery” on the purchase order. Otherwise the order stays open and its ingredients won't be added to automatic draft orders:",
       "unit": {
         "label": "Unit",
         "packages": "Packages ({quantity} each)"
