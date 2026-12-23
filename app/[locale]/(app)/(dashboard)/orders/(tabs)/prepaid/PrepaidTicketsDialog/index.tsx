@@ -149,7 +149,7 @@ const PrepaidTicketsDialog = ({
                 )}
               </Typography>
             )}
-            {settleError && (
+            {settleError && status !== "refunded" && (
               <Typography color="error" variant="body2">
                 {tPrepaid(
                   redemption || ticket.isRefunding

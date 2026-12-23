@@ -130,10 +130,8 @@ const PrepaidRefundDialog = ({
       const manualAmount = sumAmounts(
         confirmed.filter(({ channel }) => channel === "manual"),
       );
-      const pendingAmount = sumAmounts(
-        refunds.filter(({ status }) => status === "pending"),
-      );
-      const rejectedAmount = preview.amount - sumAmounts(refunds);
+      const pending = refunds.filter(({ status }) => status === "pending");
+      const unrefundedAmount = preview.amount - sumAmounts(refunds);
 
       if (refundedAmount > 0)
         enqueueSnackbar(
@@ -151,18 +149,20 @@ const PrepaidRefundDialog = ({
           }),
           { persist: true, variant: "warning" },
         );
-      if (pendingAmount > 0)
+      if (pending.length)
         enqueueSnackbar(
-          tPrepaid("purchases.refund.pending", {
-            amount: formatMoney(pendingAmount, null),
-            customer,
-          }),
+          tPrepaid(
+            pending.some(({ channel }) => channel === "manual")
+              ? "purchases.refund.pendingManual"
+              : "purchases.refund.pending",
+            { customer },
+          ),
           { persist: true, variant: "warning" },
         );
-      if (rejectedAmount > 0)
+      if (unrefundedAmount > 0)
         enqueueSnackbar(
-          tPrepaid("purchases.refund.rejected", {
-            amount: formatMoney(rejectedAmount, null),
+          tPrepaid("purchases.refund.unrefunded", {
+            amount: formatMoney(unrefundedAmount, null),
           }),
           { persist: true, variant: "warning" },
         );
