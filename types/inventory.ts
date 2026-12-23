@@ -71,6 +71,8 @@ export type SupplierIngredient =
   components["schemas"]["SupplierIngredientResponseDto"];
 export type SupplierListResponse =
   components["schemas"]["SupplierListResponseDto"];
+export type TakeawayPackaging =
+  components["schemas"]["TakeawayPackagingResponseDto"];
 
 export type CreateIngredientDto = components["schemas"]["CreateIngredientDto"];
 export type CreatePurchaseOrderDto =

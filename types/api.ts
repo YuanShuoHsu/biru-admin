@@ -2504,6 +2504,27 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/takeaway-packaging": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * 查詢外帶包材
+     * @description 列出客人點得到的冷熱、杯型與封口組合，加上已經設定的組合
+     */
+    get: operations["TakeawayPackagingController_findAll"];
+    /** 整組取代外帶包材 */
+    put: operations["TakeawayPackagingController_replaceAll"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/checklists/templates": {
     parameters: {
       query?: never;
@@ -11622,6 +11643,27 @@ export interface components {
       addOns?: components["schemas"]["CatalogItemAddOnDto"][];
       /** @description 品項的目錄分類 id：品牌分類或本店獨家分類 */
       catalogSectionId: string;
+    };
+    TakeawayPackagingResponseDto: {
+      servingTemperature: components["schemas"]["ServingTemperature"];
+      cupSize: components["schemas"]["CupSize"];
+      cupSeal: components["schemas"]["CupSeal"];
+      /** @description null 代表這個組合還沒設定，賣出時不扣包材 */
+      recipeId: string | null;
+      recipeName: components["schemas"]["LocalizedTextDto"] | null;
+      /** @description 每杯的包材成本；還沒設定或任一材料缺單價時為 null，無 purchasing 權限時不回傳 */
+      cost?: number | null;
+    };
+    TakeawayPackagingItemDto: {
+      servingTemperature: components["schemas"]["ServingTemperature"];
+      cupSize: components["schemas"]["CupSize"];
+      cupSeal: components["schemas"]["CupSeal"];
+      /** @description 每杯消耗一份的食譜；不能是綁定品項、選項或自製食材的食譜 */
+      recipeId: string;
+    };
+    UpdateTakeawayPackagingDto: {
+      /** @description 整組取代；沒列出的組合不扣包材 */
+      items: components["schemas"]["TakeawayPackagingItemDto"][];
     };
     /** @enum {string} */
     ChecklistTiming: "opening" | "closing" | "anytime";
@@ -25989,6 +26031,64 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["ImageUploadResponseDto"];
         };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  TakeawayPackagingController_findAll: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TakeawayPackagingResponseDto"][];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  TakeawayPackagingController_replaceAll: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateTakeawayPackagingDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Internal server error */
       500: {

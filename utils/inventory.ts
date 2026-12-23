@@ -31,6 +31,7 @@ import type {
   SupplierFilterField,
   SupplierListResponse,
   SupplierSortField,
+  TakeawayPackaging,
 } from "@/types/inventory";
 
 import { type GridQuery, getGridSearchParams } from "@/utils/dataGrid";
@@ -254,4 +255,12 @@ export const getRecipes = cache(
 
 export const getRecipe = cache(async (recipeId: string, init?: RequestInit) =>
   fetcher<Recipe>(`/api/recipes/${recipeId}`, init),
+);
+
+export const getTakeawayPackaging = cache(
+  async (organizationSlug: string, init?: RequestInit) =>
+    fetcher<TakeawayPackaging[]>(
+      `/api/organizations/${organizationSlug}/takeaway-packaging`,
+      init,
+    ),
 );

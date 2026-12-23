@@ -730,6 +730,27 @@
       "placeholder": "请输入您的网站"
     }
   },
+  "takeawayPackaging": {
+    "actions": {
+      "update": {
+        "success": "已更新外带包材",
+        "title": "编辑外带包材"
+      }
+    },
+    "combination": {
+      "label": "组合"
+    },
+    "cost": {
+      "label": "每杯成本",
+      "unavailable": "包材单价未填齐"
+    },
+    "helperText": "每卖出一杯外带饮料，就按冷热、杯型和封口扣一份包材食谱，成本也一起计入。请先在“食谱”新建包材食谱，封膜的食谱记得放一根吸管。堂食、自备杯和没有设置冷热供应的品项（例如瓶装饮料）不扣。",
+    "label": "外带包材",
+    "recipeId": {
+      "placeholder": "请选择包材食谱",
+      "unset": "尚未设置，不扣包材"
+    }
+  },
   "transactions": {
     "balance": {
       "label": "异动后库存"
