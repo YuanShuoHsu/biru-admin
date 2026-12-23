@@ -100,7 +100,8 @@
       },
       "reason": {
         "label": "無効化の理由",
-        "placeholder": "例：統一番号の誤り"
+        "placeholder": "例：統一番号の誤り",
+        "placeholderWithoutReissue": "例：注文キャンセル"
       },
       "success": "注文 {orderNumber} のインボイスを無効化しました",
       "title": "インボイスを無効化"
@@ -112,7 +113,7 @@
     "tooltip": "ECPay の要対応項目",
     "type": {
       "callbackFailed": "ECPay 通知の検証または処理に失敗",
-      "invoiceNotVoided": "注文はキャンセル済みだがインボイスは有効のまま。代金を受け取っていないことを確認し、注文一覧で注文番号を検索して無効化が必要",
+      "invoiceNotVoided": "注文はキャンセル済みだがインボイスは有効のまま。代金を受け取っていないこと、または返金済みであることを確認し、注文一覧で注文番号を検索して無効化が必要",
       "invoiceOverdue": "支払い済みだがインボイスが発行されていない",
       "invoicePrintUnknown": "インボイスの印刷結果が不明。注文一覧で注文番号を検索し、印刷されたか確認が必要",
       "invoiceSettlementFailed": "返金済みだがインボイスが無効化も値引もされていない",

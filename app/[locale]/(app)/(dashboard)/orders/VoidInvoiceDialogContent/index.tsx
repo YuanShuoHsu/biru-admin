@@ -113,7 +113,11 @@ const VoidInvoiceDialogContent = ({
         error={!!errors.reason}
         helperText={errors.reason?.message}
         label={tOrders("actions.voidInvoice.reason.label")}
-        placeholder={tOrders("actions.voidInvoice.reason.placeholder")}
+        placeholder={tOrders(
+          reissues
+            ? "actions.voidInvoice.reason.placeholder"
+            : "actions.voidInvoice.reason.placeholderWithoutReissue",
+        )}
         required
         size="small"
         slotProps={{ htmlInput: { maxLength: 20 } }}

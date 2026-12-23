@@ -100,7 +100,8 @@
       },
       "reason": {
         "label": "Reason for voiding",
-        "placeholder": "e.g. Wrong tax ID"
+        "placeholder": "e.g. Wrong tax ID",
+        "placeholderWithoutReissue": "e.g. Order cancelled"
       },
       "success": "The invoice for order {orderNumber} has been voided",
       "title": "Void invoice"

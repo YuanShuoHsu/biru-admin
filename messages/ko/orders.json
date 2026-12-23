@@ -100,7 +100,8 @@
       },
       "reason": {
         "label": "취소 사유",
-        "placeholder": "예: 사업자번호 오기재"
+        "placeholder": "예: 사업자번호 오기재",
+        "placeholderWithoutReissue": "예: 주문 취소"
       },
       "success": "주문 {orderNumber}의 세금계산서를 취소했습니다",
       "title": "세금계산서 취소"
@@ -112,7 +113,7 @@
     "tooltip": "ECPay 처리 필요 항목",
     "type": {
       "callbackFailed": "ECPay 알림 검증 또는 처리 실패",
-      "invoiceNotVoided": "주문은 취소됐지만 세금계산서가 여전히 유효함. 받은 대금이 없는지 확인한 뒤 주문 목록에서 주문 번호를 검색해 세금계산서 취소 필요",
+      "invoiceNotVoided": "주문은 취소됐지만 세금계산서가 여전히 유효함. 받은 대금이 없거나 환불했는지 확인한 뒤 주문 목록에서 주문 번호를 검색해 세금계산서 취소 필요",
       "invoiceOverdue": "결제됐지만 세금계산서가 발행되지 않음",
       "invoicePrintUnknown": "세금계산서 인쇄 결과를 알 수 없음. 주문 목록에서 주문 번호를 검색해 인쇄 여부 확인 필요",
       "invoiceSettlementFailed": "환불은 됐지만 세금계산서가 취소도 에누리도 되지 않음",

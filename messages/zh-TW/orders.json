@@ -100,7 +100,8 @@
       },
       "reason": {
         "label": "作廢原因",
-        "placeholder": "例如：統編開錯"
+        "placeholder": "例如：統編開錯",
+        "placeholderWithoutReissue": "例如：訂單取消"
       },
       "success": "訂單 {orderNumber} 的發票已作廢",
       "title": "作廢發票"
@@ -112,7 +113,7 @@
     "tooltip": "綠界待處理項目",
     "type": {
       "callbackFailed": "綠界通知驗簽或處理失敗",
-      "invoiceNotVoided": "訂單已取消但發票仍有效；確認沒有收款後，到訂單列表搜尋訂單編號並作廢發票",
+      "invoiceNotVoided": "訂單已取消但發票仍有效；確認款項沒有收下或已退還後，到訂單列表搜尋訂單編號並作廢發票",
       "invoiceOverdue": "訂單已付款但發票遲未開立",
       "invoicePrintUnknown": "發票列印結果不明，請到訂單列表搜尋訂單編號，確認有沒有印出來",
       "invoiceSettlementFailed": "退款完成但發票未作廢也未折讓",
