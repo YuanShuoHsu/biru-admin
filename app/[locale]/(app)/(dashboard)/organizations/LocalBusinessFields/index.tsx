@@ -60,7 +60,10 @@ const LocalBusinessFields = ({
         fullWidth
         label={tOrganizations("localBusiness.openingHours.label")}
         onChange={(value) =>
-          setValue("openingHours", value, { shouldValidate: isSubmitted })
+          setValue("openingHours", value, {
+            shouldDirty: true,
+            shouldValidate: isSubmitted,
+          })
         }
         value={openingHours}
       />

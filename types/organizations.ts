@@ -52,3 +52,5 @@ export type UpdateOrganizationReviewSettingsDto =
   components["schemas"]["UpdateOrganizationReviewSettingsDto"];
 export type UpdateOrganizationWifiDto =
   components["schemas"]["UpdateOrganizationWifiDto"];
+export type UpdateSpecialHoursDto =
+  components["schemas"]["UpdateSpecialHoursDto"];
