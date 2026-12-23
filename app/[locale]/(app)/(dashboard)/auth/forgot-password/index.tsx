@@ -6,7 +6,8 @@
 
 import { useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
-import { useForm, useWatch } from "react-hook-form";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
 
 import {
   type ForgotPasswordForm,
@@ -49,12 +50,15 @@ interface AuthForgotPasswordProps {
 }
 
 const AuthForgotPassword = ({ redirectTo }: AuthForgotPasswordProps) => {
+  const [email, setEmail] = useState("");
+
   const { items, startCountdown } = useCountdownStore((state) => state);
+  const countdown = items[getEmailCountdownKey("forgot-password", email)];
+  const isCountingDown = countdown > 0;
 
   const forgotPasswordFormSchema = useForgotPasswordFormSchema();
 
   const {
-    control,
     formState: { errors, isSubmitting },
     handleSubmit,
     register,
@@ -62,10 +66,6 @@ const AuthForgotPassword = ({ redirectTo }: AuthForgotPasswordProps) => {
     defaultValues: { email: "" },
     resolver: zodResolver(forgotPasswordFormSchema),
   });
-
-  const email = useWatch({ control, name: "email" });
-  const countdown = items[getEmailCountdownKey("forgot-password", email)];
-  const isCountingDown = countdown > 0;
 
   const tAuth = useTranslations("auth");
   const sendPasswordResetLink = tAuth("sendPasswordResetLink");
@@ -85,6 +85,7 @@ const AuthForgotPassword = ({ redirectTo }: AuthForgotPasswordProps) => {
         enqueueSnackbar(tAuth("forgotPassword.success"), {
           variant: "success",
         });
+        setEmail(data.email);
         startCountdown(getEmailCountdownKey("forgot-password", data.email));
       },
     });
@@ -109,7 +110,9 @@ const AuthForgotPassword = ({ redirectTo }: AuthForgotPasswordProps) => {
           placeholder={tAuth("email.placeholder")}
           required
           type="email"
-          {...register("email")}
+          {...register("email", {
+            onChange: ({ target: { value } }) => setEmail(value),
+          })}
         />
       </StyledCardContent>
       <StyledCardActions disableSpacing>
