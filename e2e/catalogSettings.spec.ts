@@ -260,17 +260,11 @@ test("sets a modifier's cup, its rules and the group's limits", async ({
 storeTest(
   "promotes a store's own section to the brand",
   async ({ page, store, storeAdmin }) => {
-    const storeUrl = `${API_URL}/api/organizations/${store.slug}`;
-    await json(
-      await storeAdmin.patch(
-        `${API_URL}/api/organizations/${store.id}/menu-settings`,
-        { data: { allowLocalItems: true } },
-      ),
-    );
     const { id } = await json<{ id: string }>(
-      await storeAdmin.post(`${storeUrl}/catalog/sections`, {
-        data: { name: localized(store.name) },
-      }),
+      await storeAdmin.post(
+        `${API_URL}/api/organizations/${store.slug}/catalog/sections`,
+        { data: { name: localized(store.name) } },
+      ),
     );
 
     await page.goto("/en/catalog/sections");
