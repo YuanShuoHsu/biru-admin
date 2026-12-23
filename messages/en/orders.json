@@ -112,6 +112,7 @@
     "type": {
       "callbackFailed": "ECPay notification failed verification or processing",
       "invoiceOverdue": "Order is paid but the invoice has not been issued",
+      "invoicePrintUnknown": "Unknown invoice print result — search the order number in the order list and confirm whether it was printed",
       "invoiceSettlementFailed": "Refunded, but the invoice was neither voided nor credited",
       "invoiceStuck": "Invoice stuck while issuing — check the ECPay portal",
       "paymentProblem": "ECPay reported a payment problem",

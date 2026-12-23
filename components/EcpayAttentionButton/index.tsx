@@ -96,7 +96,7 @@ const EcpayAttentionButton = ({
                 </Typography>
                 <Typography color="textSecondary" variant="body2">
                   {tOrders("attention.orderLabel", {
-                    orderNumber: orderNumber || "-",
+                    orderNumber: confirmationNumber || orderNumber || "-",
                   })}
                   {tCommon("delimiter")}
                   {format.dateTime(new Date(occurredAt), "short")}
@@ -110,7 +110,7 @@ const EcpayAttentionButton = ({
                   <UnmatchedPayment
                     canConfirmRefund={canConfirmRefund}
                     mutate={mutate}
-                    orderNumber={orderNumber}
+                    orderNumber={confirmationNumber || orderNumber}
                     organizationSlug={organizationSlug}
                     payment={unmatchedPayment}
                   />

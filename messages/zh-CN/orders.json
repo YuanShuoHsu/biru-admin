@@ -112,6 +112,7 @@
     "type": {
       "callbackFailed": "绿界通知验签或处理失败",
       "invoiceOverdue": "订单已付款但发票迟未开立",
+      "invoicePrintUnknown": "发票打印结果不明，请到订单列表搜索订单编号，确认有没有打印出来",
       "invoiceSettlementFailed": "退款完成但发票未作废也未折让",
       "invoiceStuck": "发票卡在开立中，需至绿界后台确认",
       "paymentProblem": "绿界回报付款异常",

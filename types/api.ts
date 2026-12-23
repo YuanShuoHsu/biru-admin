@@ -12768,8 +12768,10 @@ export interface components {
      *     - refundUnconfirmed：退刷送出後沒收到綠界結果，可退數量被佔住
      *     - invoiceStuck：發票卡在開立中，查證失敗需人工到綠界後台確認
      *     - invoiceOverdue：訂單已付款但發票遲遲沒開出來
+     *     - invoicePrintUnknown：發票列印結果不明，需由店員確認有沒有印出來
      *     - paymentProblem：綠界回報付款異常
      *     - callbackFailed：綠界通知驗簽失敗或處理失敗
+     *     - unmatchedPayment：已收款但沒有認列進訂單，需要退回
      * @enum {string}
      */
     EcpayAttentionType:
@@ -12777,6 +12779,7 @@ export interface components {
       | "refundUnconfirmed"
       | "invoiceStuck"
       | "invoiceOverdue"
+      | "invoicePrintUnknown"
       | "paymentProblem"
       | "callbackFailed"
       | "unmatchedPayment";
@@ -12838,6 +12841,7 @@ export interface components {
        *     - refundUnconfirmed：退刷送出後沒收到綠界結果，可退數量被佔住
        *     - invoiceStuck：發票卡在開立中，查證失敗需人工到綠界後台確認
        *     - invoiceOverdue：訂單已付款但發票遲遲沒開出來
+       *     - invoicePrintUnknown：發票列印結果不明，需由店員確認有沒有印出來
        *     - paymentProblem：綠界回報付款異常
        *     - callbackFailed：綠界通知驗簽失敗或處理失敗
        *     - unmatchedPayment：已收款但沒有認列進訂單，需要退回
@@ -41087,6 +41091,7 @@ export const ecpayAttentionTypeValues: ReadonlyArray<
   "refundUnconfirmed",
   "invoiceStuck",
   "invoiceOverdue",
+  "invoicePrintUnknown",
   "paymentProblem",
   "callbackFailed",
   "unmatchedPayment",
