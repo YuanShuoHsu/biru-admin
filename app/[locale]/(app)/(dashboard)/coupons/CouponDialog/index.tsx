@@ -762,11 +762,16 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
             select
             value={isPointsRedeem ? "none" : issueTrigger}
           >
-            {issueTriggerOptions.map((value) => (
-              <MenuItem key={value} value={value}>
-                {tCoupons(`issueTrigger.${value}`)}
-              </MenuItem>
-            ))}
+            {issueTriggerOptions
+              .filter(
+                // 自備杯券由系統建立，後端不接受自訂
+                (value) => value !== "ownCup" || value === issueTrigger,
+              )
+              .map((value) => (
+                <MenuItem key={value} value={value}>
+                  {tCoupons(`issueTrigger.${value}`)}
+                </MenuItem>
+              ))}
           </TextField>
         </Grid>
         {issueTrigger === "spend" && !isPointsRedeem && (
