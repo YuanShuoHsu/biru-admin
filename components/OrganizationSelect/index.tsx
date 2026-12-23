@@ -31,6 +31,7 @@ const VIEW_QUERY_KEYS = [
   "tab",
   "until",
   "view",
+  "year",
 ];
 
 interface OrganizationSelectProps {
