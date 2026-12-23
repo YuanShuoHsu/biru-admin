@@ -10,7 +10,10 @@ import { createAuthClient } from "better-auth/react";
 
 import { ac, admin, member, owner } from "./permissions";
 
-import { networkErrorMessages } from "@/constants/errors";
+import {
+  networkErrorMessages,
+  tooManyRequestsMessages,
+} from "@/constants/errors";
 
 import { type Locale, routing } from "@/i18n/routing";
 
@@ -20,13 +23,33 @@ import {
   isTwoFactorRequired,
 } from "@/utils/storefront";
 
+// https://better-auth.com/docs/concepts/rate-limit#handling-rate-limit-errors
+const localizeRateLimit = async (response: Response) => {
+  if (typeof window === "undefined" || response.status !== 429) return response;
+
+  // 帳號暫時鎖定也是 429，但帶 code 且後端已翻譯；只有限流的回應沒有 code
+  const body = await response
+    .clone()
+    .json()
+    .catch(() => null);
+  if (body?.code) return response;
+
+  return Response.json(
+    {
+      code: "TOO_MANY_REQUESTS",
+      message: tooManyRequestsMessages[document.documentElement.lang as Locale],
+    },
+    { status: response.status, statusText: response.statusText },
+  );
+};
+
 export const authClient = createAuthClient({
   baseURL: process.env.NEXT_PUBLIC_NEST_URL,
   fetchOptions: {
     // better-fetch 在 fetch 失敗時直接丟出，不會呼叫 onError；伺服器端要維持丟出，否則連不上 API 會被當成沒登入
     customFetchImpl: async (input, init) => {
       try {
-        return await fetch(input, init);
+        return await localizeRateLimit(await fetch(input, init));
       } catch (error) {
         if (typeof window === "undefined" || init?.signal?.aborted) throw error;
 
