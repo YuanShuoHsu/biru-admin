@@ -191,7 +191,10 @@ const ACTIONS: {
     open: async (page) => {
       await page.goto("/en/cash-devices");
 
-      return page.getByText("No rows.");
+      return page.getByRole("gridcell", {
+        name: "E2E cash device",
+        exact: true,
+      });
     },
   },
   {
