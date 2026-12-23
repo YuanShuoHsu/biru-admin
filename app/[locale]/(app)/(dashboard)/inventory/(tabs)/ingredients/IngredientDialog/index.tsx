@@ -448,8 +448,6 @@ const IngredientDialog = ({
         dirtyFields.unitCode) && {
         eligibleQuantity: body.eligibleQuantity,
         eligibleQuantityUnitCode: body.eligibleQuantityUnitCode,
-        // 既有的毫升食材沒改單位時不送，API 不再接受 MLT
-        ...(baseUnit !== "MLT" && { unitCode: baseUnit }),
       }),
       ...(dirtyFields.openedShelfLifeDays && {
         openedShelfLifeDays: body.openedShelfLifeDays,
@@ -457,17 +455,19 @@ const IngredientDialog = ({
       ...(dirtyFields.price && { price: body.price }),
       ...(dirtyFields.shelfLifeDays && { shelfLifeDays: body.shelfLifeDays }),
       ...(dirtyFields.supplierId && { supplierId: body.supplierId }),
-      ...(dirtyFields.recipeId && {
-        openedShelfLifeDays: body.openedShelfLifeDays,
-        price: body.price,
-        recipeId: body.recipeId,
-        shelfLifeDays: body.shelfLifeDays,
-        supplierId: body.supplierId,
-      }),
+      ...(dirtyFields.recipeId && { recipeId: body.recipeId }),
       ...((dirtyFields.lowStockThreshold || unitChanged) && {
         lowStockThreshold: body.lowStockThreshold,
       }),
       ...(stockPayload != null && { inventoryLevel: stockPayload }),
+      // 數量以開啟時的單位換算，要帶單位，別人換過單位時 API 才會拒絕；
+      // 既有的毫升食材沒改單位時不送，API 不再接受 MLT
+      ...((dirtyFields.recipeId ||
+        dirtyFields.eligibleQuantity ||
+        dirtyFields.unitCode ||
+        dirtyFields.lowStockThreshold ||
+        stockPayload != null) &&
+        baseUnit !== "MLT" && { unitCode: baseUnit }),
       ...(dirtyFields.inventoryLevelUnitText && {
         inventoryLevelUnitText: body.inventoryLevelUnitText,
       }),

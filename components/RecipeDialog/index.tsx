@@ -94,8 +94,15 @@ const RecipeDialog = ({
           : null,
       };
 
+      // 改名不帶 menuItemId 時 API 會依同名品項自動綁定；開啟後才被綁上的則不能解除
+      const stillUnbound =
+        recipe &&
+        dirtyFields.name &&
+        !(await fetcher<Recipe>(`/api/recipes/${recipe.id}`)).menuItemId;
+
       const changes = {
-        ...(dirtyFields.name && { menuItemId: null, name: body.name }),
+        ...(dirtyFields.name && { name: body.name }),
+        ...(stillUnbound && { menuItemId: null }),
         ...(dirtyFields.recipeYield && { recipeYield: body.recipeYield }),
         ...((dirtyFields.recipeYieldQuantity ||
           dirtyFields.recipeYieldUnitCode) && {
