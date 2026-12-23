@@ -11745,6 +11745,11 @@ export interface components {
       items?: components["schemas"]["ChecklistTemplateItemInputDto"][];
       name?: string;
       enabled?: boolean;
+      /**
+       * Format: date-time
+       * @description 畫面讀到的 updatedAt；範本之後被改過就回 409 checklistTemplateModified
+       */
+      expectedUpdatedAt?: string;
     };
     ChecklistRunItemDto: {
       id: string;

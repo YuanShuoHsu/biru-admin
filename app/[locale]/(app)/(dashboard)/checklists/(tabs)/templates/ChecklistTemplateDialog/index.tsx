@@ -43,10 +43,11 @@ import { checklistItemTypeValues, checklistTimingValues } from "@/types/api";
 import type {
   ChecklistTemplate,
   CreateChecklistTemplateDto,
+  UpdateChecklistTemplateDto,
 } from "@/types/checklists";
 
 import { getErrorMessage } from "@/utils/errors";
-import { fetcher } from "@/utils/fetcher";
+import { type FetchError, fetcher } from "@/utils/fetcher";
 
 const ItemRowStack = styled(Stack)(({ theme }) => ({
   alignItems: "flex-start",
@@ -128,6 +129,7 @@ const ChecklistTemplateDialog = ({
         `/api/organizations/${organizationSlug}/checklists/templates${template ? `/${template.id}` : ""}`,
         {
           body: JSON.stringify({
+            expectedUpdatedAt: template?.updatedAt,
             enabled: values.enabled,
             items: values.items.map(
               ({ itemId, label, maxValue, minValue, type, unit }) => ({
@@ -141,7 +143,7 @@ const ChecklistTemplateDialog = ({
             ),
             name: values.name,
             timing: values.timing,
-          } satisfies CreateChecklistTemplateDto),
+          } satisfies CreateChecklistTemplateDto & UpdateChecklistTemplateDto),
           headers: { "Content-Type": "application/json" },
           method: template ? "PATCH" : "POST",
         },
@@ -160,7 +162,12 @@ const ChecklistTemplateDialog = ({
     } catch (error) {
       enqueueSnackbar(getErrorMessage(error), { variant: "error" });
 
-      setDialog({ confirmLoading: false });
+      // 409 代表範本已被改過，對話框內是開啟時的舊內容，重送只會再被拒絕
+      if ((error as FetchError).status === 409) {
+        closeDialog();
+
+        await mutate();
+      } else setDialog({ confirmLoading: false });
     }
   };
 
