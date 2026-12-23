@@ -1,27 +1,19 @@
-import { type Page, expect } from "@playwright/test";
+import { expect } from "@playwright/test";
 
 import type { OrganizationResponse } from "@/types/organizations";
 
 import { registerPlatformAdmin } from "./accounts";
 import { API_URL, getJson } from "./catalogItems";
-import { confirmDialog, fillDate, openRowDialog, rowOf } from "./dialogs";
+import {
+  confirmDialog,
+  fillDate,
+  openDialog,
+  openRowDialog,
+  rowOf,
+} from "./dialogs";
 import { newStoreName, test } from "./stores";
 
 const ORGANIZATIONS_URL = `${API_URL}/api/organizations`;
-
-// 剛開頁時按鈕可能還沒接上事件，沒打開就再按一次
-const openDialog = async (page: Page, button: string, title = button) => {
-  const dialog = page.getByRole("dialog", { name: title });
-  await expect(async () => {
-    if (!(await dialog.isVisible()))
-      await page
-        .getByRole("button", { name: button, exact: true })
-        .click({ timeout: 1_000 });
-    await expect(dialog).toBeVisible({ timeout: 1_000 });
-  }).toPass();
-
-  return dialog;
-};
 
 test("opens a store, renames it and deletes it", async ({ page }) => {
   test.slow();
