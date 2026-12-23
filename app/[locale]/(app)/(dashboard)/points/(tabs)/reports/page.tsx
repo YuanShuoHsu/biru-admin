@@ -4,7 +4,8 @@ import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 
 import PointReports from ".";
-import { resolvePointReportMonth } from "./definitions";
+
+import { resolveReportMonth } from "@/app/[locale]/(app)/(dashboard)/reports/definitions";
 
 import ErrorAlert from "@/components/ErrorAlert";
 
@@ -40,7 +41,7 @@ const PointReportsPage = async ({
 
   if (session?.user?.role !== "admin") notFound();
 
-  const month = resolvePointReportMonth(rawMonth);
+  const month = resolveReportMonth(rawMonth);
 
   const { data, error } = await settle(
     getPointReport(month, {

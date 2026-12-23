@@ -3,10 +3,11 @@
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useMemo } from "react";
 
-import PointReportToolbar, { usePointReportMonth } from "../PointReportToolbar";
+import PointReportToolbar from "../PointReportToolbar";
 
 import DataGrid from "@/components/DataGrid";
 import { renderEmptyableCell } from "@/components/EmptyCell";
+import { useReportMonth } from "@/components/ReportMonthToolbar";
 
 import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
 
@@ -33,7 +34,7 @@ interface PointReportDetailProps {
 const PointReportDetail = ({ detail }: PointReportDetailProps) => {
   const apiRef = useGridApiRef();
 
-  const { changeMonth, isPending, month } = usePointReportMonth(detail.month);
+  const { changeMonth, isPending, month } = useReportMonth(detail.month);
 
   const format = useFormatter();
 
