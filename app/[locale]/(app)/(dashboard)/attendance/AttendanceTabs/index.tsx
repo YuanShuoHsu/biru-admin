@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import RouteTabs from "@/components/RouteTabs";
 
 import {
@@ -13,6 +15,8 @@ import { usePathname } from "@/i18n/navigation";
 import { attendanceNavGroups } from "@/utils/attendance";
 
 const AttendanceTabs = () => {
+  const tAttendance = useTranslations("attendance");
+
   const memberRole = useSelectedMemberRole();
   const pathname = usePathname();
   const reviewCounts = useAttendanceReviewCounts(useSelectedOrganizationSlug());
@@ -33,7 +37,11 @@ const AttendanceTabs = () => {
 
   return (
     (memberRole === undefined || tabs.length > 1) && (
-      <RouteTabs ariaLabel="attendance tabs" key={active?.path} tabs={tabs} />
+      <RouteTabs
+        ariaLabel={tAttendance("label")}
+        key={active?.path}
+        tabs={tabs}
+      />
     )
   );
 };

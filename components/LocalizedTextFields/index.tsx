@@ -54,7 +54,7 @@ const LocalizedTextFields = ({ fields }: LocalizedTextFieldsProps) => {
   return (
     <StyledStack>
       <Tabs
-        aria-label="language tabs"
+        aria-label={tCommon("language")}
         onChange={(_event, value: Locale) => setActiveLocale(value)}
         scrollButtons="auto"
         value={activeLocale}

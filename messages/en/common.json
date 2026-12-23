@@ -21,8 +21,15 @@
     "title": "Failed to load"
   },
   "from": "from",
+  "image": {
+    "label": "Image",
+    "remove": "Remove image",
+    "restore": "Restore image",
+    "upload": "Upload image"
+  },
   "imageProcessingFailed": "Failed to process image",
   "increase": "Increase",
+  "language": "Language",
   "loading": "Loading...",
   "locales": {
     "zh-TW": "Traditional Chinese",

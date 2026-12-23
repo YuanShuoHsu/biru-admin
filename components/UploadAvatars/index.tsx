@@ -38,7 +38,7 @@ const StyledButtonBase = styled(ButtonBase, {
     "& .MuiBadge-root": { width: "100%" },
   }),
 
-  "&:has(:focus-visible)": {
+  "&:has(input:focus-visible)": {
     outline: "2px solid",
     outlineOffset: "2px",
   },
@@ -168,13 +168,9 @@ const UploadAvatars = ({
     onChange?.(initialSrc ?? null);
   };
 
-  const { Icon, label, onClick } = avatarSrc
-    ? { Icon: Close, label: "remove avatar", onClick: handleRemoveAvatar }
-    : { Icon: CameraAlt, label: "upload avatar", onClick: undefined };
-
   return (
     <StyledButtonBase
-      aria-label="Avatar image"
+      aria-label={tCommon("image.upload")}
       aspectRatio={aspectRatio}
       component="label"
       disabled={disabled}
@@ -188,36 +184,43 @@ const UploadAvatars = ({
         badgeContent={
           canRestore && !disabled ? (
             <IconButton
-              aria-label="restore avatar"
+              aria-label={tCommon("image.restore")}
               component="span"
               onClick={handleRestoreAvatar}
-              role={undefined}
               size="small"
-              tabIndex={-1}
             >
               <RestartAlt fontSize="inherit" />
             </IconButton>
           ) : null
         }
+        slotProps={{ badge: { "aria-hidden": !canRestore } }}
       >
         <BadgeAvatars
           badgeContent={
-            disabled ? null : (
+            disabled ? null : avatarSrc ? (
               <IconButton
-                aria-label={label}
+                aria-label={tCommon("image.remove")}
                 component="span"
-                onClick={onClick}
+                onClick={handleRemoveAvatar}
+                size="small"
+              >
+                <Close fontSize="inherit" />
+              </IconButton>
+            ) : (
+              <IconButton
+                component="span"
                 role={undefined}
                 size="small"
                 tabIndex={-1}
               >
-                <Icon fontSize="inherit" />
+                <CameraAlt fontSize="inherit" />
               </IconButton>
             )
           }
+          slotProps={{ badge: { "aria-hidden": !avatarSrc } }}
         >
           <StyledAvatar
-            alt="Upload new avatar"
+            alt={tCommon("image.label")}
             aspectRatio={aspectRatio}
             fullWidth={fullWidth}
             shape={shape}
