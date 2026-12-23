@@ -54,7 +54,9 @@ const DeleteItemDialogContent = ({ item }: DeleteItemDialogContentProps) => {
           name: localize(item.name, locale),
         })}
       </DialogContentText>
-      {isValidating && <StyledCircularProgress aria-label={tCommon("loading")} size={24} />}
+      {isValidating && (
+        <StyledCircularProgress aria-label={tCommon("loading")} size={24} />
+      )}
       {error && <ErrorAlert onRetry={() => mutate()} />}
       {!!data?.total && (
         <Alert severity="warning">
