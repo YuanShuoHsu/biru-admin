@@ -46,8 +46,16 @@ test.describe("as the owner", () => {
       await expect(dialog).toBeVisible({ timeout: 1_000 });
     }).toPass();
     await dialog.getByRole("textbox", { name: "Email" }).fill(member.email);
-    await dialog.getByRole("combobox", { name: "Role" }).click();
-    await page.getByRole("option", { name: "Member", exact: true }).click();
+    const role = page.getByRole("option", { name: "Member", exact: true });
+    // 對話框還在展開時，按下去可能沒打開選單
+    await expect(async () => {
+      if (!(await role.isVisible()))
+        await dialog
+          .getByRole("combobox", { name: "Role" })
+          .click({ timeout: 1_000 });
+      await expect(role).toBeVisible({ timeout: 1_000 });
+    }).toPass();
+    await role.click();
     await dialog.getByRole("button", { name: "Confirm" }).click();
     await expect(
       page.getByText(`Invitation sent to ${member.email} successfully`),
