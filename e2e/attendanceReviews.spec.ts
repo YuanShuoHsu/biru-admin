@@ -303,7 +303,7 @@ test("cancels several shifts at once", async ({
   test.slow();
 
   const monday = addDays(rosterSunday(), 1);
-  const [first, second, kept] = await attendance.createShifts(
+  const [, , kept] = await attendance.createShifts(
     [monday, addDays(monday, 1), addDays(monday, 2)].map((date) => ({
       date,
       employeeId: employee.id,
@@ -327,14 +327,8 @@ test("cancels several shifts at once", async ({
   await expect(page.getByText("Processed 2 items")).toBeVisible();
   await expect(dialog).toBeHidden();
 
-  const states = new Map(
-    (await attendance.shifts()).map(({ id, state }) => [id, state]),
-  );
-  expect([first, second, kept].map(({ id }) => states.get(id))).toEqual([
-    "cancelled",
-    "cancelled",
-    "scheduled",
-  ]);
+  // API 的清單不含已取消的班次
+  expect((await attendance.shifts()).map(({ id }) => id)).toEqual([kept.id]);
 });
 
 test("exports each personnel list as CSV", async ({
