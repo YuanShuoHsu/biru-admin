@@ -50,7 +50,9 @@
       "failed": "발행 실패(자동 재시도)",
       "issued": "발행 완료",
       "issuing": "발행 중",
-      "label": "발행 상태"
+      "label": "발행 상태",
+      "refunded": "발행 대신 환불",
+      "refunding": "환불 처리 중"
     },
     "label": "회원 선불권",
     "organizationName": "판매 매장",
