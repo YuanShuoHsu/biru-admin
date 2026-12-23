@@ -60,6 +60,26 @@ const PER_USER_LIMIT_MAX = 9999;
 const POINTS_COST_MAX = 100000;
 const TOTAL_LIMIT_MAX = 1000000;
 
+// 互相連動的欄位要整組送出，只送其中一欄會和別人剛存的值混成沒人設定過的優惠
+const LINKED_FIELDS: (keyof CouponFormValues)[][] = [
+  ["discountType", "discountValue"],
+  [
+    "maxDiscountedQuantity",
+    "menuItemIds",
+    "menuSectionIds",
+    "requiredMenuSectionIds",
+    "scope",
+  ],
+  [
+    "isClaimable",
+    "isPublic",
+    "issueMinSpend",
+    "issueTrigger",
+    "perUserLimit",
+    "pointsCost",
+  ],
+];
+
 const StyledGrid = styled(Grid)({
   width: "100%",
 });
@@ -309,9 +329,13 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
         validThrough: values.validThrough || null,
       };
 
+      const isChanged = (field: keyof CouponFormValues) =>
+        (
+          LINKED_FIELDS.find((fields) => fields.includes(field)) ?? [field]
+        ).some((name) => dirtyFields[name]);
       const changes: UpdateCouponDto = Object.fromEntries(
-        Object.entries(body).filter(
-          ([field]) => dirtyFields[field as keyof CouponFormValues],
+        Object.entries(body).filter(([field]) =>
+          isChanged(field as keyof CouponFormValues),
         ),
       );
 
