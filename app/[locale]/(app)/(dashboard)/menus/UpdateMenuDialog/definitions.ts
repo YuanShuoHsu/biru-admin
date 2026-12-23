@@ -6,7 +6,7 @@ import {
   refineOptionalLocalizedText,
 } from "@/utils/locale";
 
-export const MENU_DESCRIPTION_MAX_LENGTH = 2000;
+const MENU_DESCRIPTION_MAX_LENGTH = 2000;
 
 export const useUpdateMenuFormSchema = () => {
   const tValidation = useTranslations("validation");
