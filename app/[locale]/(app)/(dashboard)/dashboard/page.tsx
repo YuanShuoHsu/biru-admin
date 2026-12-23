@@ -465,11 +465,15 @@ const DashboardContent = async ({
         )
       : Promise.resolve([]),
   );
-  const memberRole = resolvedOrganizationId
-    ? getMemberRole(resolvedOrganizationId)
-    : Promise.resolve(null);
-  const breakEven = memberRole.then((role) =>
-    settle(
+  const memberRole = settle(
+    resolvedOrganizationId && !isAdmin
+      ? getMemberRole(resolvedOrganizationId)
+      : Promise.resolve(null),
+  );
+  const breakEven = memberRole.then(({ data: role, error }) => {
+    if (error) return { error };
+
+    return settle(
       organizationSlug &&
         !selectedOrganization?.closedAt &&
         (isAdmin || hasRolePermission(role, { operatingCost: ["read"] }))
@@ -478,9 +482,11 @@ const DashboardContent = async ({
             { headers: { ...fetchOptions.headers, "Accept-Language": locale } },
           )
         : Promise.resolve(null),
-    ),
-  );
-  const waitlist = memberRole.then((memberRole) => {
+    );
+  });
+  const waitlist = memberRole.then(({ data: memberRole, error }) => {
+    if (error) return Promise.all([{ error }, { error }]);
+
     const canViewWaitlist =
       !!organizationSlug &&
       (isAdmin || hasRolePermission(memberRole, { waitlist: ["read"] }));
