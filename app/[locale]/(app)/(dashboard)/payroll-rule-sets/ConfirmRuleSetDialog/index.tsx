@@ -24,6 +24,7 @@ import { useDialogStore } from "@/providers/dialog-store-provider";
 
 import { toCents } from "@/utils/attendance";
 import { getErrorMessage } from "@/utils/errors";
+import type { FetchError } from "@/utils/fetcher";
 
 interface ConfirmRuleSetDialogProps {
   confirmation?: ConfirmRuleSetForm;
@@ -94,7 +95,11 @@ const ConfirmRuleSetDialog = ({
     } catch (error) {
       enqueueSnackbar(getErrorMessage(error), { variant: "error" });
 
-      setDialog({ confirmLoading: false });
+      if ((error as FetchError).status === 409) {
+        closeDialog();
+
+        mutate();
+      } else setDialog({ confirmLoading: false });
     }
   };
 

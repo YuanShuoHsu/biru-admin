@@ -11883,7 +11883,7 @@ export interface components {
       label: string;
       url: string;
       /**
-       * @description 平台管理員依這份公告確認的欄位，可再更正；官方資料集沒有
+       * @description 平台管理員依這份公告確認的欄位，可再更正；可能沿用自前一期，本期仍在 unconfirmed 時以 unconfirmed 為準
        * @enum {string}
        */
       confirms?: "minimumHourlyWageCents";
