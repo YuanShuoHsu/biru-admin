@@ -5,7 +5,7 @@ import type { components } from "@/types/api";
 
 import { storageStateOf } from "./auth";
 import { STORE_URL, getJson, test } from "./catalogItems";
-import { fillDate } from "./dialogs";
+import { confirmDialog, fillDate, openFromRow } from "./dialogs";
 import { notifyPayment } from "./ecpay";
 import { createPickupOrder } from "./orders";
 
@@ -27,10 +27,13 @@ const statusOf = async (request: APIRequestContext, orderId: string) =>
     )
   ).orderStatus;
 
-const openOrderDetails = async (page: Page, customerName: string) => {
-  await page.goto(
+const openOrders = (page: Page, customerName: string) =>
+  page.goto(
     `/en/orders/list?${new URLSearchParams({ quickFilterValue: customerName })}`,
   );
+
+const openOrderDetails = async (page: Page, customerName: string) => {
+  await openOrders(page, customerName);
   await page
     .getByRole("row")
     .filter({ hasText: customerName })
@@ -80,6 +83,47 @@ test.describe("ECPay payment notices", () => {
         .first(),
     ).toBeVisible();
   });
+});
+
+test("records a wallet payment that the owner refunds in the ECPay portal", async ({
+  page,
+  request,
+}) => {
+  const customerName = newCustomerName();
+  const order = await createPickupOrder(request, customerName, taipeiDate(1));
+  expect(await notifyPayment(request, order, { amount: "100" })).toBe("1|OK");
+  expect(await statusOf(page.request, order.id)).toBe("OrderProcessing");
+
+  await openOrders(page, customerName);
+  const dialog = await openFromRow(
+    page,
+    page.getByRole("row").filter({ hasText: customerName }),
+    "Refund",
+  );
+  // 街口不能線上退款，錢要另外到綠界後台退
+  await expect(
+    dialog.getByText(/^ECPay does not support online refunds/),
+  ).toBeVisible();
+  await dialog.getByRole("combobox", { name: "Cookie" }).click();
+  await page.getByRole("option", { exact: true, name: "2" }).click();
+  await expect(dialog.getByText("TWD 100", { exact: true })).toBeVisible();
+  await dialog.getByRole("combobox", { name: "Refund reason" }).click();
+  await page.getByRole("option", { name: "Customer cancelled" }).click();
+  await dialog.getByRole("textbox", { name: "Note" }).fill("Called in");
+  await confirmDialog(page, "Refund");
+  await expect(
+    page.getByText(`Refunded TWD 100 for order ${order.orderNumber}`),
+  ).toBeVisible();
+  expect(await statusOf(page.request, order.id)).toBe("OrderReturned");
+
+  const details = await openOrderDetails(page, customerName);
+  for (const text of [
+    "Full refund",
+    "Refunded manually",
+    /Customer cancelled/,
+    /Called in/,
+  ])
+    await expect(details.getByText(text).first()).toBeVisible();
 });
 
 test("cancels the orders of a day the store closes", async ({

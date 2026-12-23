@@ -135,6 +135,23 @@ test("takes back an order that was marked ready by mistake", async ({
   await expectListedAs(page, customerName, "Processing");
 });
 
+test("takes back a cash payment that was collected by mistake", async ({
+  page,
+  playwright,
+}) => {
+  const customerName = newCustomerName();
+  const { id } = await createCashOrder(playwright, customerName);
+  await moveOrderTo(playwright, id, "OrderProcessing");
+  await page.goto(BOARD_PATH);
+
+  await transfer(page, [customerName], "Back to Payment due");
+  await expect(
+    orderCard(page, customerName).getByText("Cash due TWD 100"),
+  ).toBeVisible();
+
+  await expectListedAs(page, customerName, "Payment due");
+});
+
 test("moves several orders at once", async ({ page, playwright }) => {
   const customerNames = [newCustomerName(), newCustomerName()];
   for (const customerName of customerNames)
