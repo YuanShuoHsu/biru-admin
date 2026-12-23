@@ -51,7 +51,8 @@ test("reports sales by item and payment method and exports them", async ({
   await chooseOption(page, "Group by", "Item");
   await expect(rowOf(page, "Cookie")).toContainText("TWD 210");
   const lines = await exportCsv(page);
-  expect(lines).toHaveLength(2);
+  // 標題、品項、合計
+  expect(lines).toHaveLength(3);
   expect(lines[1]).toContain("Cookie");
   expect(lines[1]).toContain("210");
 

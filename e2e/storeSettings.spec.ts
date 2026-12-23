@@ -85,9 +85,11 @@ test("sets the Google review link and shows the change in the audit logs", async
   // 異動內容在最右邊，畫面外的欄位要捲過去才會出現
   await update.getByRole("gridcell").first().click();
   await page.keyboard.press("End");
-  await expect(update).toContainText("Google review link");
   await expect(
-    update.getByRole("link", { name: "https://g.page/r/e2e/review" }),
+    page
+      .getByRole("row")
+      .filter({ hasText: "Google review link" })
+      .getByRole("link", { name: "https://g.page/r/e2e/review" }),
   ).toBeVisible();
 });
 
