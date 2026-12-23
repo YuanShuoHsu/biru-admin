@@ -60,8 +60,6 @@ const CancelShiftsDialog = ({
           { variant: "success" },
         );
 
-      mutate();
-
       if (skipped.length)
         setDialog({
           content: <BatchSkippedList labels={labels} skipped={skipped} />,
@@ -74,6 +72,8 @@ const CancelShiftsDialog = ({
       enqueueSnackbar(getErrorMessage(error), { variant: "error" });
     } finally {
       setDialog({ confirmLoading: false });
+
+      mutate();
     }
   };
 

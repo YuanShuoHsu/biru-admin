@@ -1,5 +1,6 @@
 "use client";
 
+import dayjs from "dayjs";
 import { useFormatter, useTranslations } from "next-intl";
 import { useCallback, useMemo, useState } from "react";
 import useSWR, { mutate as mutateCache } from "swr";
@@ -324,8 +325,8 @@ const Shifts = ({
   );
 
   const isCancellable = useCallback(
-    ({ state }: Pick<AttendanceShift, "state">) =>
-      canCancel && state === "scheduled",
+    ({ startsAt, state }: Pick<AttendanceShift, "startsAt" | "state">) =>
+      canCancel && state === "scheduled" && dayjs(startsAt).isAfter(dayjs()),
     [canCancel],
   );
 
@@ -678,8 +679,10 @@ const Shifts = ({
         columns={columns}
         filterMode="server"
         filterModel={filterModel}
-        isRowSelectable={({ row: { employeeId, state, unreviewedOvertime } }) =>
-          isCancellable({ state }) ||
+        isRowSelectable={({
+          row: { employeeId, startsAt, state, unreviewedOvertime },
+        }) =>
+          isCancellable({ startsAt, state }) ||
           (canReviewExtraWork &&
             isReviewable({ employeeId, unreviewedOvertime }))
         }
