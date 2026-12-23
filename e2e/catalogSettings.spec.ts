@@ -29,7 +29,9 @@ const chooseOption = async (page: Page, name: string) =>
 const dragRow = async (page: Page, from: string, to: string) => {
   const centerOf = async (name: string) => {
     const box = await rowOf(page, name)
-      .getByTestId("DragIndicatorIcon")
+      .getByRole("gridcell")
+      .first()
+      .locator("svg")
       .boundingBox();
     if (!box) throw new Error(`Missing drag handle of ${name}`);
 

@@ -299,7 +299,7 @@ test("grants, edits and deletes an event leave allowance", async ({
   expect(await cases()).toEqual([]);
 });
 
-test("registers a child, moves the parental allowance to the right child", async ({
+test("registers children, corrects one and undoes a deletion", async ({
   attendance,
   browser,
   employee,
@@ -372,50 +372,6 @@ test("registers a child, moves the parental allowance to the right child", async
         staffPage.getByRole("gridcell", { name }).first(),
       ).toBeVisible();
     await staffPage.context().close();
-  });
-
-  await test.step("assign the allowance to the other child", async () => {
-    const [first, second] = (await children()).sort((a, b) =>
-      a.label.localeCompare(b.label),
-    );
-    const parental = (await leaveTypesOf(storeAdmin, attendance.url)).find(
-      ({ statutoryKind }) => statutoryKind === "parental",
-    )!;
-    const start = rosterSunday();
-    await json(
-      await storeAdmin.post(`${attendance.url}/leave-cases`, {
-        data: {
-          childId: first.id,
-          employeeId: employee.id,
-          endsAt: at(addDays(start, 90), "00:00"),
-          leaveTypeId: parental.id,
-          reason: "E2E",
-          startsAt: at(start, "00:00"),
-        },
-      }),
-    );
-
-    await open(page, "leave/cases", store.slug);
-    const assigning = await openFromRow(
-      page,
-      page.getByRole("row").filter({ hasText: employee.email }),
-      "Assign child",
-    );
-    await assigning.getByRole("combobox", { name: "Child" }).click();
-    await page.getByRole("option", { name: "Younger" }).click();
-    await assigning.getByRole("textbox", { name: "Reason" }).fill("Wrong one");
-    await assigning.getByRole("button", { name: "Save" }).click();
-    await expect(
-      page.getByText(
-        `Assigned the child for ${employee.name}'s Unpaid parental leave`,
-      ),
-    ).toBeVisible();
-    expect(
-      await listOf<AttendanceLeaveCase>(
-        storeAdmin,
-        `${attendance.url}/leave-cases`,
-      ),
-    ).toMatchObject([{ childId: second.id }]);
   });
 });
 

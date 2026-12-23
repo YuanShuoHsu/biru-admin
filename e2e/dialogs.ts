@@ -97,9 +97,11 @@ export const openFromRow = async (
   const dialog = page.getByRole("dialog", { name: title });
   await expect(async () => {
     if (!(await dialog.isVisible()))
+      // Tooltip 包一層 span 時，span 和按鈕是同一個名稱
       await row
         .getByLabel(action, { exact: true })
         .filter({ visible: true })
+        .first()
         .click({ timeout: 1_000 });
     await expect(dialog).toBeVisible({ timeout: 1_000 });
   }).toPass();
