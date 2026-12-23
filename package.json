@@ -12,7 +12,8 @@
     "prepare": "husky",
     "test:e2e": "playwright test",
     "codegen": "openapi-typescript http://localhost:3001/api-json --enum-values -o types/api.ts",
-    "docs:menu-csv": "node docs/menu-csv.mjs"
+    "docs:menu-csv": "node docs/menu-csv.mjs",
+    "docs:supply-csv": "node docs/supply-csv.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.5.0",
