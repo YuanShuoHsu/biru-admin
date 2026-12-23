@@ -819,7 +819,7 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
             {issueTriggerOptions
               .filter(
                 // 自備杯券由系統建立，後端不接受自訂
-                (value) => value !== "ownCup" || value === issueTrigger,
+                (value) => value !== "ownCup",
               )
               .map((value) => (
                 <MenuItem key={value} value={value}>
