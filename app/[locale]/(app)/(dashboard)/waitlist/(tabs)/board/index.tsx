@@ -215,9 +215,6 @@ const AdminWaitlist = ({
     });
   };
 
-  const getMaxPartySize = ({ groups }: AdminWaitlistResponse) =>
-    Math.max(...groups.map(({ maxPartySize }) => maxPartySize));
-
   const handleEditDialog = async (ticket: AdminWaitlistTicket) => {
     const latest = (await mutate()) || waitlist;
     const current = latest.tickets.find(({ id }) => id === ticket.id);
@@ -233,7 +230,7 @@ const AdminWaitlist = ({
     setDialog({
       content: (
         <WaitlistTicketDialog
-          maxPartySize={getMaxPartySize(latest)}
+          groups={latest.groups}
           mutate={() => mutate()}
           organizationSlug={organizationSlug}
           ticket={current}

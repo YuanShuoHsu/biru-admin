@@ -48,6 +48,10 @@
   "edit": {
     "action": "编辑",
     "label": "编辑排队",
+    "regroup": {
+      "called": "这个人数属于 {prefix} 组。保存后会取消 {ticketNumber} 的叫号，改发新号码并排到 {prefix} 组最后；保存后再改回原本人数，也不会回到原本的顺位。",
+      "waiting": "这个人数属于 {prefix} 组。保存后 {ticketNumber} 会改发新号码并排到 {prefix} 组最后；保存后再改回原本人数，也不会回到原本的顺位。"
+    },
     "renumbered": "人数已换组，{from} 改为 {to} 并排到该组最后",
     "success": "已更新 {ticketNumber}",
     "unavailable": "{ticketNumber} 已无法编辑"
