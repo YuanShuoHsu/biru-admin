@@ -47,10 +47,10 @@ const openRoster = (page: Page, slug: string, date: string) =>
     `/en/attendance/schedule/calendar?date=${date}&organization=${slug}&view=week`,
   );
 
-// 欄位太窄時週曆只顯示姓名、不顯示時間，時間以存下的班次為準
+// 欄位太窄時週曆只顯示姓名、不顯示時間，時間以存下的班次為準；上方的整日列是例假和休息日
 const eventOf = (page: Page, name: string) =>
   page
-    .getByRole("button")
+    .locator(".MuiEventCalendar-timeGridEvent")
     .filter({ has: page.getByText(new RegExp(`^${name}( ·| \\d|$)`)) });
 
 // 沒有有效健檢或衛生訓練的人，排班時會提醒

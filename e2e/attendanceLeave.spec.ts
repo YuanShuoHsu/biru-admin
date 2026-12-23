@@ -356,8 +356,10 @@ test("registers a child, moves the parental allowance to the right child", async
       { birthDate: startOfDay(born), label: "First" },
     ]);
 
-    // 刪錯可以復原
-    await page.getByRole("button", { name: "Undo" }).click();
+    // 刪錯可以復原；對話框開著時，外面的通知會標成 aria-hidden
+    await page
+      .getByRole("button", { includeHidden: true, name: "Undo" })
+      .click();
     await expect(younger).toBeVisible();
     expect(await children()).toHaveLength(2);
   });
