@@ -17593,9 +17593,9 @@ export interface components {
       phoneNumber?: string | null;
     };
     SpecialHoursAffectedDto: {
-      /** @description 已付款、可經綠界全額退款（信用卡、Apple Pay）的自取訂單；沒有訂單更新權限時省略 */
+      /** @description 已付款、可經綠界全額退款（信用卡、Apple Pay）或金額為 0 元的自取訂單；沒有訂單更新權限時省略 */
       refundOrders?: components["schemas"]["SpecialHoursAffectedOrderDto"][];
-      /** @description 已付款、須由店員另外退款的自取訂單（信用卡、Apple Pay 以外的付款方式）；沒有訂單更新權限時省略 */
+      /** @description 已付款、金額大於 0 元、須由店員另外退款的自取訂單（信用卡、Apple Pay 以外的付款方式）；沒有訂單更新權限時省略 */
       manualRefundOrders?: components["schemas"]["SpecialHoursAffectedOrderDto"][];
       /** @description 尚未付款的自取訂單；沒有訂單更新權限時省略 */
       unpaidOrders?: components["schemas"]["SpecialHoursAffectedOrderDto"][];
@@ -17609,7 +17609,7 @@ export interface components {
       ticketIds?: string[];
     };
     /**
-     * @description refunded：已經綠界全額退款，有 email 時寄信；refundPending：已送出綠界退款但尚未確認，確認後才寄信，不必再送；cancelled：已取消（未付款訂單不寄信，候位號碼有 email 時寄信）；manualRefundRequired：非綠界付款，未處理，須由店員另外退款；skipped：已不受影響或已不在進行中，未處理；failed：處理失敗，維持原狀，可再送一次。重送時依目前狀態回報：已因公休退款的訂單回 refunded／refundPending，已取消且取貨時間仍在公休時段的未付款訂單與已因公休取消的候位號碼回 cancelled
+     * @description refunded：已全額退款（0 元訂單不經綠界），有 email 時寄信；refundPending：已送出綠界退款但尚未確認，確認後才寄信，不必再送；cancelled：已取消（未付款訂單不寄信，候位號碼有 email 時寄信）；manualRefundRequired：非綠界付款且金額大於 0 元，未處理，須由店員另外退款；skipped：已不受影響或已不在進行中，未處理；failed：處理失敗，維持原狀，可再送一次。重送時依目前狀態回報：已因公休退款的訂單回 refunded／refundPending，已取消且取貨時間仍在公休時段的未付款訂單與已因公休取消的候位號碼回 cancelled
      * @enum {string}
      */
     SpecialHoursProcessStatus:
@@ -17621,7 +17621,7 @@ export interface components {
       | "skipped";
     SpecialHoursProcessResultDto: {
       id: string;
-      /** @description refunded：已經綠界全額退款，有 email 時寄信；refundPending：已送出綠界退款但尚未確認，確認後才寄信，不必再送；cancelled：已取消（未付款訂單不寄信，候位號碼有 email 時寄信）；manualRefundRequired：非綠界付款，未處理，須由店員另外退款；skipped：已不受影響或已不在進行中，未處理；failed：處理失敗，維持原狀，可再送一次。重送時依目前狀態回報：已因公休退款的訂單回 refunded／refundPending，已取消且取貨時間仍在公休時段的未付款訂單與已因公休取消的候位號碼回 cancelled */
+      /** @description refunded：已全額退款（0 元訂單不經綠界），有 email 時寄信；refundPending：已送出綠界退款但尚未確認，確認後才寄信，不必再送；cancelled：已取消（未付款訂單不寄信，候位號碼有 email 時寄信）；manualRefundRequired：非綠界付款且金額大於 0 元，未處理，須由店員另外退款；skipped：已不受影響或已不在進行中，未處理；failed：處理失敗，維持原狀，可再送一次。重送時依目前狀態回報：已因公休退款的訂單回 refunded／refundPending，已取消且取貨時間仍在公休時段的未付款訂單與已因公休取消的候位號碼回 cancelled */
       status: components["schemas"]["SpecialHoursProcessStatus"];
       /** @description 失敗時的錯誤代碼 */
       code?: string;
