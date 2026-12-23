@@ -404,6 +404,7 @@
       "add": "Add ingredient",
       "label": "Purchase order details",
       "noIngredients": "This supplier has no ingredients yet. Assign ingredients to the supplier first.",
+      "packageMissing": "No package size. Set the ingredient's content and unit before ordering",
       "packageQuantity": {
         "label": "Per package"
       },
@@ -416,7 +417,8 @@
       "remove": "Remove ingredient",
       "unitPrice": {
         "label": "Price per package"
-      }
+      },
+      "unlimitedStock": "Unlimited stock, no need to order"
     },
     "label": "Purchase orders",
     "note": {

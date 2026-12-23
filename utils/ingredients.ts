@@ -14,6 +14,11 @@ interface IngredientPriceFormatters extends IngredientFormatters {
   formatMoney: ReturnType<typeof useFormatMoney>;
 }
 
+type StockIngredient = Pick<
+  Ingredient,
+  "inventoryLevelUnitText" | "packageBaseQuantity" | "unitCode"
+>;
+
 const showsPackages = (packageBaseQuantity: number) => {
   const packageMilli = Math.round(packageBaseQuantity * 1000);
 
@@ -58,7 +63,7 @@ const withSuffix = (
 
 export const stockParts = (
   quantity: number,
-  ingredient: Ingredient,
+  ingredient: StockIngredient,
   { format, tCommon, tInventory }: IngredientFormatters,
 ) => {
   const { inventoryLevelUnitText, packageBaseQuantity, unitCode } = ingredient;
@@ -93,7 +98,7 @@ export const stockParts = (
 
 export const formatStock = (
   quantity: number,
-  ingredient: Ingredient,
+  ingredient: StockIngredient,
   formatters: IngredientFormatters,
 ) => {
   const { hasSuffix, suffix, value } = stockParts(

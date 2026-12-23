@@ -404,6 +404,7 @@
       "add": "加入食材",
       "label": "採購單明細",
       "noIngredients": "這家供應商還沒有供應的食材，請先在供應商設定食材。",
+      "packageMissing": "未設定包裝規格，請先在食材填寫內容量與單位才能叫貨",
       "packageQuantity": {
         "label": "每包量"
       },
@@ -416,7 +417,8 @@
       "remove": "移除食材",
       "unitPrice": {
         "label": "每包單價"
-      }
+      },
+      "unlimitedStock": "不限量的食材不需要叫貨"
     },
     "label": "採購單",
     "note": {

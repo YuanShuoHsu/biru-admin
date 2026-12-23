@@ -67,6 +67,8 @@ export type RecipeIngredient =
 export type RecipeIngredientListResponse =
   components["schemas"]["RecipeIngredientListResponseDto"];
 export type Supplier = components["schemas"]["SupplierResponseDto"];
+export type SupplierIngredient =
+  components["schemas"]["SupplierIngredientResponseDto"];
 export type SupplierListResponse =
   components["schemas"]["SupplierListResponseDto"];
 
