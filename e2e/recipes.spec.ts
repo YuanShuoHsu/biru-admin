@@ -8,7 +8,7 @@ import {
   openDialog,
   openFromRow,
 } from "./dialogs";
-import { createIngredient } from "./ingredients";
+import { createIngredient, createRecipe } from "./ingredients";
 import { test } from "./stores";
 
 const rowWith = (page: Page, text: string) =>
@@ -105,4 +105,47 @@ test.describe("as a member", () => {
     for (const name of ["Suppliers", "Purchase orders"])
       await expect(page.getByRole("tab", { name })).toHaveCount(0);
   });
+});
+
+test("sets the packaging deducted with each takeaway cup", async ({
+  page,
+  store: { slug },
+  storeAdmin,
+}) => {
+  const cup = await createIngredient(storeAdmin, slug, "Cup");
+  const plain = await createRecipe(storeAdmin, slug, "Plain cup", {
+    [cup.id]: "10",
+  });
+  const sleeve = await createRecipe(storeAdmin, slug, "Cup with sleeve", {
+    [cup.id]: "50",
+  });
+  const packagingUrl = `${API_URL}/api/organizations/${slug}/takeaway-packaging`;
+  const hotLid = {
+    cupSeal: "lid",
+    cupSize: "12oz",
+    servingTemperature: "Hot",
+  };
+  // 只列客人點得到的組合和設定過的組合，先設一種才一定會列出來
+  const preset = await storeAdmin.put(packagingUrl, {
+    data: { items: [{ ...hotLid, recipeId: plain.id }] },
+  });
+  expect(preset.ok(), await preset.text()).toBe(true);
+
+  await page.goto(`/en/inventory/takeaway-packaging?organization=${slug}`);
+  const row = rowWith(page, "Hot · 12 oz · Lid");
+  await expect(row).toContainText("Plain cup");
+  await expect(row).toContainText("$1");
+
+  const dialog = await openDialog(page, "Edit takeaway packaging");
+  await dialog
+    .getByRole("combobox", { name: "Hot · 12 oz · Lid" })
+    .fill("Cup with sleeve");
+  await page.getByRole("option", { name: "Cup with sleeve" }).click();
+  await confirmDialog(page, "Edit takeaway packaging");
+  await expect(page.getByText("Takeaway packaging updated")).toBeVisible();
+  await expect(row).toContainText("Cup with sleeve");
+  await expect(row).toContainText("$5");
+  expect(await getJson(storeAdmin, packagingUrl)).toContainEqual(
+    expect.objectContaining({ ...hotLid, recipeId: sleeve.id }),
+  );
 });

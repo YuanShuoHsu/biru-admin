@@ -1,6 +1,6 @@
 import { type APIRequestContext, expect } from "@playwright/test";
 
-import type { Ingredient } from "@/types/inventory";
+import type { Ingredient, PurchaseOrder } from "@/types/inventory";
 
 import { API_URL, getJson } from "./catalogItems";
 
@@ -56,6 +56,30 @@ export const createRecipe = async (
 
   return recipe;
 };
+
+export const createSupplier = (
+  request: APIRequestContext,
+  slug: string,
+  name: string,
+  ingredientIds: string[] = [],
+) =>
+  post<{ id: string }>(request, `/organizations/${slug}/suppliers`, {
+    ingredientIds,
+    name,
+  });
+
+export const createPurchaseOrder = (
+  request: APIRequestContext,
+  slug: string,
+  supplierId: string,
+  ingredientId: string,
+  quantity: string,
+) =>
+  post<PurchaseOrder>(
+    request,
+    `/organizations/${slug}/inventory/purchase-orders`,
+    { items: [{ ingredientId, quantity }], supplierId },
+  );
 
 export const receive = (
   request: APIRequestContext,
