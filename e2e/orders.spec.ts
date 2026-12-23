@@ -1,4 +1,5 @@
 import { type Page, expect, test } from "@playwright/test";
+import { readFile } from "node:fs/promises";
 
 import { storageStateOf } from "./auth";
 import { confirmDialog } from "./dialogs";
@@ -213,4 +214,90 @@ test("shows a new order on the board without a reload", async ({
   await createCashOrder(playwright, customerName);
 
   await expect(orderCard(page, customerName)).toBeVisible();
+});
+
+test.describe("in the order list", () => {
+  test.use({ storageState: storageStateOf("OWNER") });
+
+  const openList = (page: Page, customerName: string) =>
+    page.goto(
+      `/en/orders/list?${new URLSearchParams({ quickFilterValue: customerName })}`,
+    );
+
+  test("shows the items, customer, payment and refunds of an order", async ({
+    page,
+    playwright,
+  }) => {
+    test.slow();
+
+    const customerName = newCustomerName();
+    const { id, orderNumber } = await createCashOrder(playwright, customerName);
+    await moveOrderTo(playwright, id, "OrderProcessing");
+    await page.goto(BOARD_PATH);
+    await refund(page, customerName, { amount: "TWD 50", quantity: "1" });
+
+    await openList(page, customerName);
+    const dialog = page.getByRole("dialog", { name: "View order details" });
+    await expect(async () => {
+      if (!(await dialog.isVisible()))
+        await page
+          .getByRole("row")
+          .filter({ hasText: customerName })
+          .getByLabel("View order details", { exact: true })
+          .click({ timeout: 1_000 });
+      await expect(dialog).toBeVisible({ timeout: 1_000 });
+    }).toPass();
+
+    for (const text of [customerName, "+886912345678", orderNumber])
+      await expect(
+        dialog.getByText(text, { exact: true }).first(),
+      ).toBeVisible();
+    await expect(dialog.getByText(/^Cookie . 2$/)).toBeVisible();
+    await expect(dialog.getByText("TWD 100", { exact: true })).toHaveCount(2);
+    await expect(dialog.getByText(/Out of stock/)).toBeVisible();
+    await expect(dialog.getByText(/TWD 50/).first()).toBeVisible();
+  });
+
+  test("records who changed an order and exports the filtered orders as CSV", async ({
+    page,
+    playwright,
+  }) => {
+    test.slow();
+
+    const customerName = newCustomerName();
+    const { id, orderNumber } = await createCashOrder(playwright, customerName);
+    await createCashOrder(playwright, newCustomerName());
+    await moveOrderTo(playwright, id, "OrderProcessing");
+
+    await page.goto(`/en/orders/list/${id}/audit-logs`);
+    await expect(
+      page.getByRole("gridcell", { exact: true, name: "Updated" }).first(),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("gridcell").filter({ hasText: "Processing" }).first(),
+    ).toBeVisible();
+
+    await openList(page, customerName);
+    await expect(
+      page.getByRole("row").filter({ hasText: customerName }),
+    ).toBeVisible();
+    const csv = page.getByRole("menuitem", { name: "Download as CSV" });
+    await expect(async () => {
+      if (!(await csv.isVisible()))
+        await page
+          .getByRole("button", { name: "Export", exact: true })
+          .click({ timeout: 1_000 });
+      await expect(csv).toBeVisible({ timeout: 1_000 });
+    }).toPass();
+    const [download] = await Promise.all([
+      page.waitForEvent("download"),
+      csv.click(),
+    ]);
+    const lines = (await readFile(await download.path(), "utf8"))
+      .trim()
+      .split(/\r?\n/);
+    expect(lines).toHaveLength(2);
+    expect(lines[1]).toContain(orderNumber);
+    expect(lines[1]).toContain(customerName);
+  });
 });
