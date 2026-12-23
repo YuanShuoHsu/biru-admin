@@ -85,6 +85,16 @@ const HIGH_QUALITY_COMPRESSION_OPTIONS: Options = {
 
 const COMPRESSION_TIMEOUT_MS = 30_000;
 
+const PHOTO_TYPES = ["image/heic", "image/heif", "image/jpeg"];
+
+// https://developer.mozilla.org/en-US/docs/Web/API/HTMLCanvasElement/toDataURL
+// Safari 不能輸出 WebP，會默默改成 PNG，照片要縮得很小才壓得進大小上限
+const canEncodeWebp = () =>
+  document
+    .createElement("canvas")
+    .toDataURL("image/webp")
+    .startsWith("data:image/webp");
+
 interface UploadAvatarsProps {
   aspectRatio?: string;
   disabled?: boolean;
@@ -128,6 +138,8 @@ const UploadAvatars = ({
         ...(highQuality
           ? HIGH_QUALITY_COMPRESSION_OPTIONS
           : COMPRESSION_OPTIONS),
+        ...(PHOTO_TYPES.includes(file.type) &&
+          !canEncodeWebp() && { fileType: "image/jpeg" }),
         signal: AbortSignal.timeout(COMPRESSION_TIMEOUT_MS),
       });
 
