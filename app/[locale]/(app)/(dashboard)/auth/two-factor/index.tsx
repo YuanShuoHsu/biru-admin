@@ -116,13 +116,32 @@ const AuthTwoFactor = ({ methods, redirectTo }: AuthTwoFactorProps) => {
     setMethod(nextMethod);
   };
 
+  const showError = ({
+    code,
+    message,
+  }: {
+    code?: string;
+    message?: string;
+  }) => {
+    // 驗證器與備用碼錯太多次時，better-auth 會作廢這次登入；電子郵件驗證碼只作廢那組碼，重寄就能繼續
+    const isOutOfAttempts =
+      code === "TOO_MANY_ATTEMPTS_REQUEST_NEW_CODE" &&
+      method !== TWO_FACTOR_METHOD.OTP;
+
+    enqueueSnackbar(
+      isOutOfAttempts ? tAuth("twoFactor.tooManyAttempts") : message,
+      { variant: "error" },
+    );
+
+    if (isOutOfAttempts || code === "INVALID_TWO_FACTOR_COOKIE")
+      router.replace(signInHref);
+  };
+
   const handleSendOtp = async () => {
     setIsSendingOtp(true);
 
     await authClient.twoFactor.sendOtp(undefined, {
-      onError: ({ error: { message } }) => {
-        enqueueSnackbar(message, { variant: "error" });
-      },
+      onError: ({ error }) => showError(error),
       onSuccess: () => {
         enqueueSnackbar(tAuth("twoFactor.otp.sent"), { variant: "success" });
         startCountdown("two-factor-otp");
@@ -141,7 +160,7 @@ const AuthTwoFactor = ({ methods, redirectTo }: AuthTwoFactorProps) => {
           : await authClient.twoFactor.verifyTotp(data);
 
     if (error) {
-      enqueueSnackbar(error.message, { variant: "error" });
+      showError(error);
 
       return;
     }
