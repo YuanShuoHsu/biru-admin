@@ -10,6 +10,7 @@ import CatalogSectionDialog from "./CatalogSectionDialog";
 import AuditLogButton from "@/components/AuditLogButton";
 import DataGrid from "@/components/DataGrid";
 import { renderEmptyableCell } from "@/components/EmptyCell";
+import ImportCsvDialog from "@/components/ImportCsvDialog";
 import { DragHandle, Sortable } from "@/components/Sortable";
 
 import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
@@ -27,6 +28,7 @@ import {
   ListAlt,
   Save,
   Sort,
+  UploadFile,
 } from "@mui/icons-material";
 import {
   Button,
@@ -218,6 +220,25 @@ const CatalogSections = () => {
     [fetchedRows, mutate, setDialog, tCatalog],
   );
 
+  const handleImportCsv = useCallback(
+    (kind: "sections" | "items") =>
+      setDialog({
+        content: (
+          <ImportCsvDialog
+            basePath="/api/catalog/imports"
+            hint={tCatalog(`imports.${kind}.hint`)}
+            kind={kind}
+            mutate={mutate}
+          />
+        ),
+        formId: "import-csv-form",
+        maxWidth: "md",
+        open: true,
+        title: tCatalog(`imports.${kind}.title`),
+      }),
+    [mutate, setDialog, tCatalog],
+  );
+
   const handleDeleteSection = useCallback(
     ({ id, name }: CatalogSection) => {
       const displayName = localize(name, locale);
@@ -396,6 +417,22 @@ const CatalogSections = () => {
               variant="contained"
             >
               {tCatalog("sections.actions.createSection.title")}
+            </Button>
+            <Button
+              onClick={() => handleImportCsv("sections")}
+              size="small"
+              startIcon={<UploadFile />}
+              variant="outlined"
+            >
+              {tCatalog("imports.sections.title")}
+            </Button>
+            <Button
+              onClick={() => handleImportCsv("items")}
+              size="small"
+              startIcon={<UploadFile />}
+              variant="outlined"
+            >
+              {tCatalog("imports.items.title")}
             </Button>
             <Button
               disabled={isReorderDisabled}

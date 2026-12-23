@@ -77,6 +77,9 @@ const AuthForgotPassword = ({ redirectTo }: AuthForgotPasswordProps) => {
         });
       },
       onSuccess: () => {
+        enqueueSnackbar(tAuth("forgotPassword.success"), {
+          variant: "success",
+        });
         startCountdown("forgot-password");
       },
     });

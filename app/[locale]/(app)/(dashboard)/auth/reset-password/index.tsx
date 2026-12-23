@@ -108,6 +108,9 @@ const AuthResetPassword = ({
     hasConfirmPassword,
   } = usePasswordValidation(newPassword, confirmNewPassword);
 
+  const forgotPasswordHref = getHref("/auth/forgot-password", {
+    [query.redirectTo]: redirectTo,
+  });
   const signInHref = getHref("/auth/sign-in", {
     [query.redirectTo]: redirectTo,
   });
@@ -129,10 +132,12 @@ const AuthResetPassword = ({
       await authClient.resetPassword(
         { ...data, token },
         {
-          onError: ({ error: { message } }) => {
+          onError: ({ error: { code, message } }) => {
             enqueueSnackbar(message, {
               variant: "error",
             });
+
+            if (code === "INVALID_TOKEN") router.replace(forgotPasswordHref);
           },
           onSuccess: () => {
             enqueueSnackbar(tAuth("resetPassword.success"), {
