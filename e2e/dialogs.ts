@@ -30,3 +30,28 @@ export const confirmDialog = async (page: Page, title: string) => {
   await dialog.getByRole("button", { name: "Confirm" }).click();
   await expect(dialog).toBeHidden();
 };
+
+export const openRowDialog = async (
+  page: Page,
+  name: string,
+  title: string,
+) => {
+  await rowOf(page, name).getByRole("button", { name: title }).click();
+  const dialog = page.getByRole("dialog", { name: title });
+  await expect(dialog).toBeVisible();
+
+  return dialog;
+};
+
+export const fillDate = async (
+  page: Page,
+  dialog: Locator,
+  label: string,
+  digits: string,
+) => {
+  await dialog
+    .getByRole("group", { name: label })
+    .getByRole("spinbutton", { name: "Month" })
+    .click();
+  await page.keyboard.type(digits);
+};

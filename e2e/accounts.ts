@@ -140,11 +140,12 @@ export const registerMember = async (playwright: PlaywrightLibrary) => {
     await request.dispose();
   };
 
-  return { acceptInvitation, backupCodes, email, password, secret };
+  return { acceptInvitation, backupCodes, email, password, request, secret };
 };
 
 export const registerStaff = async (playwright: PlaywrightLibrary) => {
-  const { acceptInvitation, ...staff } = await registerMember(playwright);
+  const { acceptInvitation, backupCodes, email, password, secret } =
+    await registerMember(playwright);
 
   const owner = await playwright.request.newContext({
     storageState: storageStateOf("OWNER"),
@@ -154,7 +155,7 @@ export const registerStaff = async (playwright: PlaywrightLibrary) => {
   );
   const { id } = (await organization.json()) as { id: string };
   const invited = await postAuth(owner, "organization/invite-member", {
-    email: staff.email,
+    email,
     organizationId: id,
     role: "member",
   });
@@ -162,5 +163,35 @@ export const registerStaff = async (playwright: PlaywrightLibrary) => {
   await owner.dispose();
   await acceptInvitation();
 
-  return staff;
+  return { backupCodes, email, password, secret };
+};
+
+// 自己一個平台管理員；開門市後會變店主，不能用種子那位，別的測試靠它沒加入任何門市
+export const registerPlatformAdmin = async (playwright: PlaywrightLibrary) => {
+  const { email, password, request, secret } = await registerMember(playwright);
+  const session = await request.get(`${API_URL}/api/auth/get-session`);
+  const { user } = (await session.json()) as { user: { id: string } };
+
+  const platformAdmin = await playwright.request.newContext({
+    storageState: storageStateOf("PLATFORM_ADMIN"),
+  });
+  const promoted = await postAuth(platformAdmin, "admin/set-role", {
+    role: "admin",
+    userId: user.id,
+  });
+  expect(promoted.ok()).toBe(true);
+  await platformAdmin.dispose();
+
+  // 後台只認用兩步驟驗證登入的 session，剛啟用時的那個不算
+  const signedIn = await postAuth(request, "sign-in/email", {
+    email,
+    password,
+  });
+  expect(signedIn.ok()).toBe(true);
+  const verified = await postAuth(request, "two-factor/verify-totp", {
+    code: totpOf(secret),
+  });
+  expect(verified.ok()).toBe(true);
+
+  return request;
 };

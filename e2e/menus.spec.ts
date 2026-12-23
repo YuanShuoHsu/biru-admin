@@ -1,0 +1,310 @@
+import { type Locator, type Page, expect } from "@playwright/test";
+
+import type {
+  CatalogItem,
+  CatalogModifier,
+  StoreCatalogModifier,
+  StoreCatalogSection,
+} from "@/types/catalog";
+import type { MenuItem } from "@/types/menus";
+
+import { storageStateOf } from "./auth";
+import {
+  API_URL,
+  STORE_URL,
+  getJson,
+  listItem,
+  listingOf,
+  test,
+} from "./catalogItems";
+import {
+  confirmDialog,
+  fillDate,
+  fillLocalizedText,
+  openRowDialog,
+  rowOf,
+} from "./dialogs";
+
+const listingsPath = (name: string) =>
+  `/en/menus/listings?${new URLSearchParams({ organization: "e2e-store", quickFilterValue: name })}`;
+
+const choose = async (
+  page: Page,
+  dialog: Locator,
+  field: string,
+  option: string,
+) => {
+  await dialog.getByRole("combobox", { name: field }).click();
+  await page.getByRole("option", { name: option, exact: true }).click();
+};
+
+test.describe("as a store admin", () => {
+  test.use({ storageState: storageStateOf("ADMIN") });
+
+  test("lists an item with the store's own price, sale and limits", async ({
+    catalog: { name },
+    page,
+  }) => {
+    test.slow();
+
+    await page.goto(listingsPath(name));
+    const dialog = await openRowDialog(page, name, "List item");
+    await dialog
+      .getByRole("textbox", { name: "Price (optional)", exact: true })
+      .fill("110");
+
+    await test.step("refuses a sale price above the price", async () => {
+      await dialog.getByRole("textbox", { name: "Sale price" }).fill("120");
+      await dialog.getByRole("button", { name: "Confirm" }).click();
+      await expect(
+        dialog.getByText(
+          "The sale price can't be higher than the regular price.",
+        ),
+      ).toBeVisible();
+    });
+
+    await dialog.getByRole("textbox", { name: "Sale price" }).fill("95");
+    await fillDate(page, dialog, "Sale starts", "01012030");
+    await fillDate(page, dialog, "Sale ends", "01312030");
+    await dialog.getByRole("checkbox", { name: "Online pickup" }).uncheck();
+    await dialog.getByRole("textbox", { name: "Inventory unit" }).fill("cup");
+    await dialog.getByRole("textbox", { name: "Daily limit" }).fill("20");
+    await dialog.getByRole("textbox", { name: "Purchase limit" }).fill("3");
+    await dialog.getByRole("textbox", { name: "Preparation time" }).fill("8");
+    await confirmDialog(page, "List item");
+    await expect(rowOf(page, name)).toContainText("Listed");
+
+    const listing = await listingOf(page.request, name);
+    const { availableModes, offer } = await getJson<MenuItem>(
+      page.request,
+      `${API_URL}/api/menu-items/${listing?.menuItemId}`,
+    );
+    expect(availableModes).not.toContain("pickup");
+    expect(availableModes).toContain("counter");
+    expect(offer).toMatchObject({
+      availability: "InStock",
+      dailyLimit: 20,
+      deliveryLeadTimeMinutes: 8,
+      eligibleQuantity: { maxValue: 3 },
+      inventoryLevel: { unitText: "cup", value: 20 },
+      price: "110.00",
+      priceSpecification: { price: "95" },
+    });
+  });
+
+  test("changes the store's price and goes back to the brand price", async ({
+    catalog: { itemId, name },
+    page,
+    platformAdmin,
+  }) => {
+    await listItem(platformAdmin, itemId);
+    await page.goto(listingsPath(name));
+    await expect(rowOf(page, name)).not.toContainText("Follows the brand");
+
+    const priceOf = async () =>
+      (await listingOf(page.request, name))?.offer?.price;
+
+    for (const { price, saved } of [
+      { price: "130", saved: "130.00" },
+      { price: "", saved: null },
+    ]) {
+      const dialog = await openRowDialog(page, name, "Edit listing");
+      await dialog
+        .getByRole("textbox", { name: "Price (optional)", exact: true })
+        .fill(price);
+      await confirmDialog(page, "Edit listing");
+      await expect.poll(priceOf).toBe(saved);
+    }
+    await expect(rowOf(page, name)).toContainText("Follows the brand");
+  });
+
+  test("sets a modifier's price, modes and limits", async ({
+    catalog: { itemId, modifierId, name },
+    page,
+    platformAdmin,
+  }) => {
+    await listItem(platformAdmin, itemId);
+    await page.goto("/en/menus/modifiers?organization=e2e-store");
+    const dialog = await openRowDialog(page, name, "Edit modifier");
+    await dialog.getByRole("textbox", { name: "Price adjustment" }).fill("15");
+    await dialog.getByRole("checkbox", { name: "Dine-in" }).uncheck();
+    await dialog.getByRole("textbox", { name: "Daily limit" }).fill("10");
+    await dialog.getByRole("textbox", { name: "Purchase limit" }).fill("2");
+    await confirmDialog(page, "Edit modifier");
+
+    const { data } = await getJson<{ data: StoreCatalogModifier[] }>(
+      page.request,
+      `${STORE_URL}/catalog/modifiers`,
+    );
+    const saved = data.find(({ id }) => id === modifierId)?.settings;
+    expect(saved).toMatchObject({
+      dailyLimit: 10,
+      eligibleQuantity: { maxValue: 2 },
+      priceAdjustment: "15.00",
+    });
+    expect(saved?.availableModes).not.toContain("dineIn");
+  });
+
+  test("hides a section from the store's order menu", async ({
+    catalog: { itemId, name, sectionId },
+    page,
+    platformAdmin,
+    request,
+  }) => {
+    await listItem(platformAdmin, itemId);
+    const { id: organizationId } = await getJson<{ id: string }>(
+      request,
+      STORE_URL,
+    );
+    const isOnMenu = async () => {
+      const { sections } = await getJson<{ sections: { name: string }[] }>(
+        request,
+        `${API_URL}/api/organizations/${organizationId}/order-menu?lang=en`,
+      );
+
+      return sections.some((section) => section.name === name);
+    };
+    await expect.poll(isOnMenu).toBe(true);
+
+    await page.goto("/en/menus/sections?organization=e2e-store");
+    await expect(rowOf(page, name)).toContainText("Shown");
+    const dialog = await openRowDialog(page, name, "Edit section");
+    await dialog
+      .getByRole("switch", { name: "Hide on this store's order menu" })
+      .check();
+    await confirmDialog(page, "Edit section");
+
+    await expect(rowOf(page, name)).toContainText("Hidden");
+    await expect.poll(isOnMenu).toBe(false);
+    const { data } = await getJson<{ data: StoreCatalogSection[] }>(
+      page.request,
+      `${STORE_URL}/catalog/sections`,
+    );
+    expect(data.find(({ id }) => id === sectionId)?.settings.hidden).toBe(true);
+  });
+
+  test("edits the menu description", async ({ isMobile, page }) => {
+    test.skip(isMobile, "門市只有一份菜單，兩個 project 同時改會互蓋");
+
+    const description = `E2E ${crypto.randomUUID().slice(0, 8)}`;
+    await page.goto("/en/menus/listings?organization=e2e-store");
+    const dialog = page.getByRole("dialog", { name: "Edit menu" });
+    await expect(async () => {
+      if (!(await dialog.isVisible()))
+        await page
+          .getByRole("button", { name: "Edit menu" })
+          .click({ timeout: 1_000 });
+      await expect(dialog).toBeVisible({ timeout: 1_000 });
+    }).toPass();
+    await fillLocalizedText(dialog, "Description", description);
+    await confirmDialog(page, "Edit menu");
+
+    await expect(page.getByText(description, { exact: true })).toBeVisible();
+  });
+});
+
+test.describe("as a store member", () => {
+  test.use({ storageState: storageStateOf("MEMBER") });
+
+  test("marks an item as sold out and brings it back", async ({
+    catalog: { itemId, name },
+    page,
+    platformAdmin,
+  }) => {
+    await listItem(platformAdmin, itemId);
+    await page.goto(listingsPath(name));
+
+    const soldOut = await openRowDialog(page, name, "Edit listing");
+    await expect(
+      soldOut.getByRole("textbox", { name: "Price (optional)", exact: true }),
+    ).toBeDisabled();
+    await choose(page, soldOut, "Availability", "Sold out");
+    await confirmDialog(page, "Edit listing");
+    await expect(rowOf(page, name)).toContainText("Sold out");
+
+    const restocked = await openRowDialog(page, name, "Edit listing");
+    await choose(page, restocked, "Availability", "In stock");
+    await restocked
+      .getByRole("textbox", { name: "Inventory quantity" })
+      .fill("5");
+    await confirmDialog(page, "Edit listing");
+    await expect(rowOf(page, name)).toContainText("In stock");
+    expect((await listingOf(page.request, name))?.offer).toMatchObject({
+      availability: "InStock",
+      inventoryLevel: { value: 5 },
+      price: "100.00",
+    });
+  });
+
+  test("marks a modifier as sold out and brings it back", async ({
+    catalog: { itemId, name },
+    page,
+    platformAdmin,
+  }) => {
+    await listItem(platformAdmin, itemId);
+    await page.goto("/en/menus/modifiers?organization=e2e-store");
+
+    const soldOut = await openRowDialog(page, name, "Edit modifier");
+    await expect(
+      soldOut.getByRole("textbox", { name: "Price adjustment" }),
+    ).toBeDisabled();
+    await choose(page, soldOut, "Availability", "Sold out");
+    await confirmDialog(page, "Edit modifier");
+    await expect(rowOf(page, name)).toContainText("Sold out");
+
+    const restocked = await openRowDialog(page, name, "Edit modifier");
+    await choose(page, restocked, "Availability", "In stock");
+    await restocked
+      .getByRole("textbox", { name: "Inventory quantity" })
+      .fill("3");
+    await confirmDialog(page, "Edit modifier");
+    await expect(rowOf(page, name)).toContainText("In stock");
+  });
+});
+
+test.describe("as a platform admin", () => {
+  test.use({ storageState: storageStateOf("PLATFORM_ADMIN") });
+
+  test("sets an item's brand price and brand sale", async ({
+    catalog: { itemId, name, sectionId },
+    page,
+  }) => {
+    await page.goto(`/en/catalog/sections/${sectionId}`);
+    const dialog = await openRowDialog(page, name, "Edit item");
+    await dialog.getByRole("textbox", { name: "Suggested price" }).fill("150");
+    await dialog.getByRole("textbox", { name: "Brand sale price" }).fill("125");
+    await fillDate(page, dialog, "Sale starts", "01012030");
+    await fillDate(page, dialog, "Sale ends", "01312030");
+    await confirmDialog(page, "Edit item");
+
+    const saved = await getJson<CatalogItem>(
+      page.request,
+      `${API_URL}/api/catalog/items/${itemId}`,
+    );
+    expect(saved).toMatchObject({
+      priceSpecification: { price: "125" },
+      suggestedPrice: "150.00",
+    });
+    expect(saved.priceSpecification?.validFrom).toBeTruthy();
+    expect(saved.priceSpecification?.validThrough).toBeTruthy();
+  });
+
+  test("sets a modifier's brand price adjustment", async ({
+    catalog: { modifierGroupId, modifierId, name },
+    page,
+  }) => {
+    await page.goto(`/en/catalog/modifier-groups/${modifierGroupId}`);
+    const dialog = await openRowDialog(page, name, "Edit modifier");
+    await dialog
+      .getByRole("textbox", { name: "Suggested price adjustment" })
+      .fill("20");
+    await confirmDialog(page, "Edit modifier");
+
+    expect(
+      await getJson<CatalogModifier>(
+        page.request,
+        `${API_URL}/api/catalog/modifiers/${modifierId}`,
+      ),
+    ).toMatchObject({ priceAdjustment: "20.00" });
+  });
+});

@@ -24,6 +24,32 @@ const newOwner = (playwright: PlaywrightWorkerArgs["playwright"]) =>
     storageState: storageStateOf("OWNER"),
   });
 
+const menuItemIdOf = async (guest: APIRequestContext, itemName: string) => {
+  const { id: organizationId } = await jsonOf<{ id: string }>(
+    await guest.get(STORE_URL),
+  );
+  const { sections } = await jsonOf<{
+    sections: { menuItems: { id: string; name: string }[] }[];
+  }>(
+    await guest.get(
+      `${API_URL}/api/organizations/${organizationId}/order-menu?lang=en`,
+    ),
+  );
+
+  return sections
+    .flatMap(({ menuItems }) => menuItems)
+    .find(({ name }) => name === itemName)?.id;
+};
+
+const cookies = async (guest: APIRequestContext) => [
+  {
+    addOns: [],
+    menuItemId: await menuItemIdOf(guest, "Cookie"),
+    modifiers: {},
+    quantity: 2,
+  },
+];
+
 // 客人掃櫃檯 QR code 後的點餐資格是一次性的 cookie，每張訂單用自己的 context
 const placeOrder = async (
   guest: APIRequestContext,
@@ -37,35 +63,42 @@ const placeOrder = async (
   );
   expect(scanned.status()).toBe(303);
 
-  const { id: organizationId } = await jsonOf<{ id: string }>(
-    await guest.get(STORE_URL),
-  );
-  const { sections } = await jsonOf<{
-    sections: { menuItems: { id: string; name: string }[] }[];
-  }>(
-    await guest.get(
-      `${API_URL}/api/organizations/${organizationId}/order-menu?lang=en`,
-    ),
-  );
-  const cookie = sections
-    .flatMap(({ menuItems }) => menuItems)
-    .find(({ name }) => name === "Cookie");
-
   return jsonOf<{ id: string; orderNumber: string }>(
     await guest.post(`${STORE_URL}/orders`, {
       data: {
         customer: { name: customerName, telephone: "+886912345678" },
         discountCode,
         invoice: { type: "personal" },
-        items: [
-          { addOns: [], menuItemId: cookie?.id, modifiers: {}, quantity: 2 },
-        ],
+        items: await cookies(guest),
         mode: "counter",
         payment: "Cash",
       },
     }),
   );
 };
+
+// 線上預訂 Cookie 兩份，共 TWD 100，用街口支付、還沒付款
+export const createPickupOrder = async (
+  guest: APIRequestContext,
+  customerName: string,
+  date: string,
+) =>
+  jsonOf<{ accessToken: string; id: string; orderNumber: string }>(
+    await guest.post(`${STORE_URL}/orders`, {
+      data: {
+        customer: {
+          email: "guest@e2e.test",
+          name: customerName,
+          telephone: "+886912345678",
+        },
+        invoice: { type: "personal" },
+        items: await cookies(guest),
+        mode: "pickup",
+        payment: "Jkopay",
+        pickupTime: `${date}T12:30:00+08:00`,
+      },
+    }),
+  );
 
 // 種子菜單的 Cookie 兩份，共 TWD 100，付現未付款
 export const createCashOrder = async (
