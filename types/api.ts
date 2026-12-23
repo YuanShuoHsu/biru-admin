@@ -10585,7 +10585,7 @@ export interface components {
       usedAt?: string | null;
       /**
        * Format: date-time
-       * @description 實際到期時間：券自己的到期日與優惠券使用期限取較早者；都沒有時為 null
+       * @description 最後可用的時刻：券自己的到期日（到期當下即失效，取前 1 毫秒）與優惠券使用期限取較早者；都沒有時為 null
        */
       expiresAt: string | null;
       /** @description 使用這張券的訂單的訂單編號；未使用或訂單已刪除時為 null */
@@ -10769,6 +10769,8 @@ export interface components {
       applicableOrganizationNames?: string[] | null;
       /** @description 限定店家的 slug 清單；null = 全部店家通用 */
       applicableOrganizationSlugs?: string[] | null;
+      /** @description 限定的店家都已停業，這張券用不了；全部店家通用時為 false */
+      applicableOrganizationsClosed: boolean;
     };
     MyClaimableCouponDto: {
       id: string;
