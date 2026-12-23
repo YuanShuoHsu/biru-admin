@@ -6,21 +6,28 @@ import { Chip } from "@mui/material";
 
 import type { ChecklistRun } from "@/types/checklists";
 
+const isUnfilledRun = ({ id, startedAt }: ChecklistRun) => !!id && !startedAt;
+
 export const useChecklistRunStatusLabel = () => {
   const format = useFormatter();
 
   const tChecklists = useTranslations("checklists");
 
   return useCallback(
-    ({ completedAt, filledCount, items }: ChecklistRun) =>
-      completedAt
+    (run: ChecklistRun) => {
+      if (isUnfilledRun(run)) return tChecklists("runs.unfilled");
+
+      const { completedAt, filledCount, items } = run;
+
+      return completedAt
         ? tChecklists("runs.completed", {
             time: format.dateTime(new Date(completedAt), "time"),
           })
         : tChecklists("runs.progress", {
             filled: filledCount,
             total: items.length,
-          }),
+          });
+    },
     [format, tChecklists],
   );
 };
@@ -40,7 +47,12 @@ const ChecklistRunStatusChip = ({ run }: ChecklistRunStatusChipProps) => {
       size="small"
     />
   ) : (
-    <Chip label={getStatusLabel(run)} size="small" variant="outlined" />
+    <Chip
+      color={isUnfilledRun(run) ? "warning" : "default"}
+      label={getStatusLabel(run)}
+      size="small"
+      variant="outlined"
+    />
   );
 };
 
