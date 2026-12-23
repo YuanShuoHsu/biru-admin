@@ -17892,7 +17892,9 @@ export interface components {
       | "userName"
       | "soldQuantity"
       | "usableQuantity"
-      | "purchasedAt";
+      | "purchasedAt"
+      | "issueStatus"
+      | "planName";
     /** @enum {string} */
     PrepaidPurchaseSortField:
       | "confirmationNumber"
@@ -17901,6 +17903,11 @@ export interface components {
       | "soldQuantity"
       | "usableQuantity"
       | "purchasedAt";
+    /**
+     * @description 發券狀態：issued 已發行、issuing 等待綠界發行、failed 綠界拒絕發行（會自動重試）、refunded 發不出券而改為退款，不再發行
+     * @enum {string}
+     */
+    PrepaidIssueStatus: "issued" | "issuing" | "failed" | "refunded";
     PrepaidPurchaseDto: {
       /** @description 購買的訂單 */
       orderId: string;
@@ -17926,6 +17933,8 @@ export interface components {
        * @description 票券發行完成的時間；null 表示綠界還沒發行完成
        */
       issuedAt: string | null;
+      /** @description 發券狀態：issued 已發行、issuing 等待綠界發行、failed 綠界拒絕發行（會自動重試）、refunded 發不出券而改為退款，不再發行 */
+      issueStatus: components["schemas"]["PrepaidIssueStatus"];
       /** @description 綠界最近一次發行失敗的原因；發行完成後為 null */
       issueError: string | null;
       /** @description 價金保管到期日；過了這天券仍可使用，退款由店家自行退給客人 */
@@ -17962,7 +17971,7 @@ export interface components {
       /** @description 核銷隔天才取消，已另外補發一張給客人 */
       isReplaced: boolean;
       redemption: components["schemas"]["PrepaidRedemptionDto"] | null;
-      /** @description 綠界最近一次核銷、取消核銷或退券失敗的原因，系統會自動重試 */
+      /** @description 綠界最近一次核銷、取消核銷或退券失敗的原因。核銷與取消核銷會自動重試；退券被拒絕時券恢復可用，要再退一次才會送出 */
       settleError: string | null;
     };
     PrepaidRefundPreviewDto: {
@@ -41728,6 +41737,8 @@ export const prepaidPurchaseFilterFieldValues: ReadonlyArray<
   "soldQuantity",
   "usableQuantity",
   "purchasedAt",
+  "issueStatus",
+  "planName",
 ];
 export const prepaidPurchaseSortFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["PrepaidPurchaseSortField"]
@@ -41739,6 +41750,9 @@ export const prepaidPurchaseSortFieldValues: ReadonlyArray<
   "usableQuantity",
   "purchasedAt",
 ];
+export const prepaidIssueStatusValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["PrepaidIssueStatus"]
+> = ["issued", "issuing", "failed", "refunded"];
 export const pushSubscriptionAppValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["PushSubscriptionApp"]
 > = ["storefront", "admin"];

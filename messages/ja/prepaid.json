@@ -50,7 +50,8 @@
       "failed": "発行失敗（自動で再試行）",
       "issued": "発行済み",
       "issuing": "発行中",
-      "label": "発行状況"
+      "label": "発行状況",
+      "refunded": "発行せず返金"
     },
     "label": "会員の前売り券",
     "organizationName": "販売店舗",

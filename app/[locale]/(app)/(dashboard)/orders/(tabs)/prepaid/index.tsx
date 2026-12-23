@@ -19,13 +19,21 @@ import { DEFAULT_PAGE_SIZE, getPageSizeOptions } from "@/constants/pagination";
 import { useDataGridQueryState } from "@/hooks/useDataGridQueryState";
 import {
   useDateFilterOperators,
+  useEnumFilterOperators,
   useNumberFilterOperators,
   useStringFilterOperators,
 } from "@/hooks/useFilterOperators";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 
 import { CurrencyExchange, ListAlt } from "@mui/icons-material";
-import { Chip, IconButton, Stack, Tooltip, Typography } from "@mui/material";
+import {
+  Chip,
+  type ChipProps,
+  IconButton,
+  Stack,
+  Tooltip,
+  Typography,
+} from "@mui/material";
 import { styled } from "@mui/material/styles";
 import {
   type GridColDef,
@@ -45,6 +53,7 @@ import type {
 } from "@/types/prepaid";
 
 import { getDataGridSearchParams } from "@/utils/dataGrid";
+import { getPrepaidPurchaseEnumOptions } from "@/utils/enumOptions";
 import { fetcher } from "@/utils/fetcher";
 import { localize } from "@/utils/locale";
 
@@ -60,14 +69,12 @@ const StyledIconButton = styled(IconButton, {
   visibility: visible ? "visible" : "hidden",
 }));
 
-const getIssueStatus = ({ issuedAt, issueError }: PrepaidPurchase) =>
-  issuedAt ? "issued" : issueError ? "failed" : "issuing";
-
 const ISSUE_STATUS_COLORS = {
   failed: "error",
   issued: "success",
-  issuing: "default",
-} as const;
+  issuing: "warning",
+  refunded: "default",
+} as const satisfies Record<PrepaidPurchase["issueStatus"], ChipProps["color"]>;
 
 interface PrepaidPurchasesProps {
   canRefund?: boolean;
@@ -124,6 +131,7 @@ const PrepaidPurchases = ({
   const { setDialog } = useDialogStore((state) => state);
 
   const dateFilterOperators = useDateFilterOperators();
+  const enumFilterOperators = useEnumFilterOperators();
   const numberFilterOperators = useNumberFilterOperators();
   const stringFilterOperators = useStringFilterOperators();
 
@@ -136,6 +144,11 @@ const PrepaidPurchases = ({
   const apiRef = useGridApiRef();
 
   const tPrepaid = useTranslations("prepaid");
+
+  const enumOptions = useMemo(
+    () => getPrepaidPurchaseEnumOptions(tPrepaid),
+    [tPrepaid],
+  );
 
   const {
     data: { data: rows, total: rowCount } = {
@@ -157,7 +170,7 @@ const PrepaidPurchases = ({
     ],
     ([path]) =>
       fetcher<PrepaidPurchaseListResponse>(
-        `${path}?${getDataGridSearchParams(paginationModel, filterModel, sortModel)}`,
+        `${path}?${getDataGridSearchParams(paginationModel, filterModel, sortModel, enumOptions)}`,
       ),
     {
       fallbackData: { data: initialRows, total: initialRowCount },
@@ -245,7 +258,7 @@ const PrepaidPurchases = ({
       },
       {
         field: "planName",
-        filterable: false,
+        filterOperators: stringFilterOperators,
         headerName: tPrepaid("purchases.planName"),
         sortable: false,
         valueGetter: (value: PrepaidPurchase["planName"]) =>
@@ -288,25 +301,23 @@ const PrepaidPurchases = ({
       },
       {
         field: "issueStatus",
-        filterable: false,
+        filterOperators: enumFilterOperators,
         headerName: tPrepaid("purchases.issueStatus.label"),
-        renderCell: ({ row }: GridRenderCellParams<PrepaidPurchase>) => {
-          const status = getIssueStatus(row);
-
-          return (
-            <Tooltip title={row.issueError}>
-              <Chip
-                color={ISSUE_STATUS_COLORS[status]}
-                label={tPrepaid(`purchases.issueStatus.${status}`)}
-                size="small"
-                variant="outlined"
-              />
-            </Tooltip>
-          );
-        },
+        renderCell: ({
+          row: { issueError, issueStatus },
+        }: GridRenderCellParams<PrepaidPurchase>) => (
+          <Tooltip title={issueError}>
+            <Chip
+              color={ISSUE_STATUS_COLORS[issueStatus]}
+              label={tPrepaid(`purchases.issueStatus.${issueStatus}`)}
+              size="small"
+              variant="outlined"
+            />
+          </Tooltip>
+        ),
         sortable: false,
-        valueGetter: (_value, row: PrepaidPurchase) =>
-          tPrepaid(`purchases.issueStatus.${getIssueStatus(row)}`),
+        type: "singleSelect",
+        valueOptions: enumOptions.issueStatus,
       },
       {
         field: "purchasedAt",
@@ -348,6 +359,8 @@ const PrepaidPurchases = ({
     [
       canRefund,
       dateFilterOperators,
+      enumFilterOperators,
+      enumOptions,
       format,
       formatMoney,
       handleRefund,

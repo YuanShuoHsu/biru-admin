@@ -26,7 +26,8 @@ import type {
   PrepaidPurchaseSortField,
 } from "@/types/prepaid";
 
-import { resolveGridSearchParams } from "@/utils/dataGrid";
+import { getQuickFilterEnums, resolveGridSearchParams } from "@/utils/dataGrid";
+import { getPrepaidPurchaseEnumOptions } from "@/utils/enumOptions";
 import { type FetchResult, settle } from "@/utils/fetcher";
 import { hasRolePermission } from "@/utils/organizations";
 import { getPrepaidPurchases } from "@/utils/prepaid";
@@ -128,6 +129,15 @@ const PrepaidPurchasesPage = async ({
   if (redirectParams)
     redirect({ href: `/orders/prepaid?${redirectParams.toString()}`, locale });
 
+  const tPrepaid = await getTranslations({ locale, namespace: "prepaid" });
+
+  const quickFilterEnums = quickFilterValue
+    ? getQuickFilterEnums(
+        quickFilterValue,
+        getPrepaidPurchaseEnumOptions(tPrepaid),
+      )
+    : [];
+
   const [memberRole, session] = await Promise.all([
     getMemberRole(selectedOrganization.id),
     getSession(),
@@ -145,6 +155,7 @@ const PrepaidPurchasesPage = async ({
         filterField,
         filterOperator,
         filterValue,
+        quickFilterEnums,
         quickFilterValue,
         sortBy,
         sortDirection,

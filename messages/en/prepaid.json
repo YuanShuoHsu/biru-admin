@@ -50,7 +50,8 @@
       "failed": "Failed, will retry",
       "issued": "Issued",
       "issuing": "Being issued",
-      "label": "Issue status"
+      "label": "Issue status",
+      "refunded": "Refunded instead"
     },
     "label": "Member vouchers",
     "organizationName": "Sold by",

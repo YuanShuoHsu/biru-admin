@@ -50,7 +50,8 @@
       "failed": "發券失敗，會自動重試",
       "issued": "已發券",
       "issuing": "發券中",
-      "label": "發券狀態"
+      "label": "發券狀態",
+      "refunded": "已改為退款"
     },
     "label": "會員預購券",
     "organizationName": "賣出門市",
