@@ -11927,6 +11927,11 @@ export interface components {
        * @example 2026-11-27
        */
       businessDate?: string;
+      /**
+       * Format: date-time
+       * @description 畫面上這個項目的 filledAt，尚未填寫時為 null；數值項目與伺服器不同時回 409 checklistItemAlreadyFilled
+       */
+      previousFilledAt?: string | null;
     };
     ChecklistRunListResponseDto: {
       data: components["schemas"]["ChecklistRunDto"][];
