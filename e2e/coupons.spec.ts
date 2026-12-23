@@ -111,7 +111,6 @@ test("creates a coupon with limits, then edits, disables and deletes it", async 
   const code = newCode();
   const dialog = await openCouponForm(page, code);
   await chooseOption(page, dialog, "Applicable stores", "E2E Store");
-  await page.keyboard.press("Escape");
   await dialog
     .getByRole("textbox", { name: "Minimum order amount" })
     .fill("200");
@@ -179,7 +178,6 @@ test("creates a coupon for specific items only", async ({ page }) => {
   });
 
   await chooseOption(page, dialog, "Applicable items", "Cookie");
-  await page.keyboard.press("Escape");
   await dialog
     .getByRole("textbox", { name: "Max discounted servings per order" })
     .fill("1");
