@@ -5,6 +5,7 @@ import { enqueueSnackbar } from "notistack";
 import { useCallback, useMemo, useState } from "react";
 import useSWR from "swr";
 
+import PromoteButton from "../../PromoteButton";
 import CatalogModifierGroupDialog from "./CatalogModifierGroupDialog";
 
 import AuditLogButton from "@/components/AuditLogButton";
@@ -304,6 +305,14 @@ const CatalogModifierGroups = () => {
                     <Edit fontSize="small" />
                   </IconButton>
                 </Tooltip>
+                {row.ownerOrganizationId !== null && (
+                  <PromoteButton
+                    kind="modifierGroup"
+                    mutate={mutate}
+                    name={localize(row.displayName, locale)}
+                    resourceUrl={`${MODIFIER_GROUPS_URL}/${row.id}`}
+                  />
+                )}
                 <AuditLogButton resourceId={row.id} />
                 <Tooltip
                   title={tCatalog("modifierGroups.actions.deleteGroup.title")}
@@ -374,6 +383,7 @@ const CatalogModifierGroups = () => {
       handleGroupDialog,
       isReorderMode,
       locale,
+      mutate,
       tCatalog,
       tMenus,
     ],
