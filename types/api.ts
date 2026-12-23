@@ -3467,7 +3467,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** 作廢發票並重新開立（統編或抬頭開錯但不需退款時），回傳新的發票 */
+    /** 作廢發票並重新開立（統編或抬頭開錯但不需退款時），回傳新的發票；訂單已取消或已全額退款時只作廢，回傳作廢的那張 */
     post: operations["EcpayOrderInvoiceController_void"];
     delete?: never;
     options?: never;
@@ -12634,6 +12634,7 @@ export interface components {
      *     - refundUnconfirmed：退刷送出後沒收到綠界結果，可退數量被佔住
      *     - invoiceStuck：發票卡在開立中，查證失敗需人工到綠界後台確認
      *     - invoiceOverdue：訂單已付款但發票遲遲沒開出來
+     *     - invoiceNotVoided：訂單已取消但發票仍是已開立（例如現金單收款後退回待付款再取消），需作廢
      *     - invoicePrintUnknown：發票列印結果不明，需由店員確認有沒有印出來
      *     - paymentProblem：綠界回報付款異常
      *     - callbackFailed：綠界通知驗簽失敗或處理失敗
@@ -12645,6 +12646,7 @@ export interface components {
       | "refundUnconfirmed"
       | "invoiceStuck"
       | "invoiceOverdue"
+      | "invoiceNotVoided"
       | "invoicePrintUnknown"
       | "paymentProblem"
       | "callbackFailed"
@@ -12707,6 +12709,7 @@ export interface components {
        *     - refundUnconfirmed：退刷送出後沒收到綠界結果，可退數量被佔住
        *     - invoiceStuck：發票卡在開立中，查證失敗需人工到綠界後台確認
        *     - invoiceOverdue：訂單已付款但發票遲遲沒開出來
+       *     - invoiceNotVoided：訂單已取消但發票仍是已開立（例如現金單收款後退回待付款再取消），需作廢
        *     - invoicePrintUnknown：發票列印結果不明，需由店員確認有沒有印出來
        *     - paymentProblem：綠界回報付款異常
        *     - callbackFailed：綠界通知驗簽失敗或處理失敗
@@ -40260,6 +40263,7 @@ export const ecpayAttentionTypeValues: ReadonlyArray<
   "refundUnconfirmed",
   "invoiceStuck",
   "invoiceOverdue",
+  "invoiceNotVoided",
   "invoicePrintUnknown",
   "paymentProblem",
   "callbackFailed",
