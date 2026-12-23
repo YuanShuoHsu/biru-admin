@@ -517,6 +517,7 @@
     "reviewed": "Reviewed {name}'s payslip for {month}",
     "termsUpdated": "Updated {name}'s pay and insurance settings",
     "draftedAll": "Drafted {count, plural, one {# payslip} other {# payslips}} for {month}",
+    "notDraft": "This payslip is no longer a draft, so it was not recalculated.",
     "recalculate": "Recalculate",
     "reviewSelected": "Review selected ({count})",
     "publishSelected": "Publish selected ({count})",

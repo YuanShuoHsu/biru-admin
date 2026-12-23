@@ -517,6 +517,7 @@
     "reviewed": "已复核 {name} {month} 的工资单",
     "termsUpdated": "已更新 {name} 的薪资与投保设置",
     "draftedAll": "已建立 {month} 共 {count} 张工资单草稿",
+    "notDraft": "这张薪资单已不是草稿，没有重新试算。",
     "recalculate": "重新试算",
     "reviewSelected": "复核所选（{count}）",
     "publishSelected": "发布所选（{count}）",

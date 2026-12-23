@@ -66,6 +66,7 @@ import type { Organization } from "@/types/organizations";
 
 import {
   fromCents,
+  getMonthlyStatementsQuery,
   getPayrollAmountColumns,
   payrollPath,
 } from "@/utils/attendance";
@@ -367,13 +368,24 @@ const Payroll = ({
   );
 
   const handleRecalculate = useCallback(
-    async ({ id }: PayrollStatement) => {
+    async ({ employeeEmail, id, month }: PayrollStatementListItem) => {
       setRecalculatingId(id);
 
       try {
         // 送出的試算說明會蓋掉原本的，先取得最新的一份
-        const latest = (await mutate())?.data.find((row) => row.id === id);
-        if (latest?.status !== "draft") return;
+        const { data } = await fetcher<PayrollStatementPage>(
+          `${base}?${getMonthlyStatementsQuery(employeeEmail, month)}`,
+        );
+        const latest = data.find((row) => row.id === id);
+        if (latest?.status !== "draft") {
+          mutate();
+
+          enqueueSnackbar(tAttendance("payroll.notDraft"), {
+            variant: "warning",
+          });
+
+          return;
+        }
 
         const statement = await fetcher<PayrollStatement>(base, {
           method: "POST",
@@ -432,7 +444,9 @@ const Payroll = ({
               field: "actions",
               filterable: false,
               headerName: tAttendance("actions"),
-              renderCell: ({ row }: GridRenderCellParams<PayrollStatement>) => (
+              renderCell: ({
+                row,
+              }: GridRenderCellParams<PayrollStatementListItem>) => (
                 <ActionsStack direction="row">
                   {canViewAuditLog && <AuditLogButton resourceId={row.id} />}
                   {canCreate && row.status === "draft" && (

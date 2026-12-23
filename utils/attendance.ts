@@ -587,6 +587,15 @@ export const getAttendanceParentalReturns = cache(
   },
 );
 
+export const getMonthlyStatementsQuery = (email: string, month: string) =>
+  new URLSearchParams({
+    filterField: "month",
+    filterOperator: "is",
+    filterValue: month,
+    limit: "100",
+    quickFilterValue: email,
+  }).toString();
+
 export const payrollPath = (
   organizationSlug: string,
   scope: AttendanceScope,
