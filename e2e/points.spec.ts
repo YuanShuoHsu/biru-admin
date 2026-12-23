@@ -157,6 +157,11 @@ test.describe("as a platform admin", () => {
       await expect(
         page.getByText(`Accounting value per Cat Treat: ${value}`),
       ).toBeVisible();
+      // 其他測試也會開店，門市多到要分頁
+      await page.getByRole("button", { name: "Search", exact: true }).click();
+      await page
+        .getByPlaceholder("Please enter your search keywords")
+        .fill("E2E Store");
       const month = new URL(
         (await row
           .getByRole("link", { name: "Store breakdown" })

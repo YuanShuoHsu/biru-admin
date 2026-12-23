@@ -13,11 +13,27 @@ import {
   submitTotp,
   submitUntilNotThrottled,
 } from "./auth";
+import { API_URL } from "./catalogItems";
+import { confirmDialog } from "./dialogs";
 
 const SIGNED_OUT = { cookies: [], origins: [] };
 
 // 登入、註冊和重設密碼的限流要排隊等
 test.describe.configure({ timeout: 180_000 });
+
+const openAccountMenuItem = async (page: Page, name: RegExp | string) => {
+  const item = page
+    .getByRole("menuitem", { exact: typeof name === "string", name })
+    .filter({ visible: true });
+  await expect(async () => {
+    if (!(await item.isVisible()))
+      await page
+        .getByRole("button", { name: "Member", exact: true })
+        .click({ timeout: 1_000 });
+    await expect(item).toBeVisible({ timeout: 1_000 });
+  }).toPass();
+  await item.click();
+};
 
 const expectOpensStore = async (page: Page) => {
   await expect(page).toHaveURL(/\/en\/dashboard/);
@@ -160,5 +176,86 @@ test.describe("as staff", () => {
     );
     expect(verified.ok()).toBe(true);
     await expectOpensStore(page);
+  });
+
+  test("returns to the page asked for after signing in, then signs out", async ({
+    page,
+    playwright,
+  }) => {
+    const staff = await registerStaff(playwright);
+    await page.goto("/en/orders/board");
+    await expect(page).toHaveURL(/redirectTo=%2Forders%2Fboard/);
+    const submit = (password: string) =>
+      submitUntilNotThrottled(
+        page,
+        "/api/auth/sign-in/email",
+        "Sign in",
+        async () => {
+          await page.getByLabel("Email").fill(staff.email);
+          await page.getByRole("textbox", { name: "Password" }).fill(password);
+        },
+      );
+    expect((await submit(`${staff.password}-wrong`)).status()).toBe(401);
+    expect((await submit(staff.password)).ok()).toBe(true);
+    await page.waitForURL(/\/en\/auth\/two-factor/);
+    await submitTotp(page, staff.secret);
+    await expect(page).toHaveURL(/\/en\/orders\/board/);
+
+    await openAccountMenuItem(page, "Sign out");
+    await confirmDialog(page, "Sign out");
+    await expect(page.getByText(`Signed out of ${staff.email}`)).toBeVisible();
+    await expect(page).toHaveURL(/\/en\/auth\/sign-in/);
+    await page.goto("/en/dashboard");
+    await expect(page).toHaveURL(/\/en\/auth\/sign-in/);
+  });
+
+  test("skips the code on a trusted device", async ({ page, playwright }) => {
+    const staff = await registerStaff(playwright);
+
+    await submitPassword(page, staff);
+    await page.getByRole("checkbox", { name: "Trust this device" }).check();
+    await submitTotp(page, staff.secret);
+    await expectOpensStore(page);
+    await openAccountMenuItem(page, "Sign out");
+    await confirmDialog(page, "Sign out");
+    await expect(page).toHaveURL(/\/en\/auth\/sign-in/);
+
+    expect(await submitPassword(page, staff)).toBe(false);
+    await expectOpensStore(page);
+  });
+
+  test("switches between two accounts and signs one out", async ({
+    page,
+    playwright,
+  }) => {
+    const [first, second] = [
+      await registerStaff(playwright),
+      await registerStaff(playwright),
+    ];
+    await submitPassword(page, first);
+    await submitTotp(page, first.secret);
+    await expectOpensStore(page);
+
+    await openAccountMenuItem(page, "Add account");
+    await expect(page).toHaveURL(/\/en\/auth\/sign-in/);
+    await submitPassword(page, second);
+    await submitTotp(page, second.secret);
+    await expectOpensStore(page);
+
+    await openAccountMenuItem(page, new RegExp(first.email));
+    await confirmDialog(page, "Switch account");
+    await expect(
+      page.getByText(`Successfully switched to ${first.email}`),
+    ).toBeVisible();
+
+    // 還有別的帳號時，登出後直接換過去
+    await openAccountMenuItem(page, "Sign out");
+    await confirmDialog(page, "Sign out");
+    await expect(page.getByText(`Signed out of ${first.email}`)).toBeVisible();
+    await expectOpensStore(page);
+    const session = await page.request.get(`${API_URL}/api/auth/get-session`);
+    expect(await session.json()).toMatchObject({
+      user: { email: second.email },
+    });
   });
 });

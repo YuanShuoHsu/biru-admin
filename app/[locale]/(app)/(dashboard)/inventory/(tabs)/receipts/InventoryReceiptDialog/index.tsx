@@ -409,7 +409,9 @@ const InventoryReceiptDialog = ({
         {tInventory("receipts.form.items.add")}
       </Button>
       <TextField
+        error={!!errors.note}
         fullWidth
+        helperText={errors.note?.message}
         label={`${tInventory("receipts.note.label")} ${tCommon("optional")}`}
         multiline
         {...register("note")}

@@ -74,6 +74,7 @@
         "title": "Add item"
       },
       "deleteItem": {
+        "combos": "This item will also be removed from the choices of these set meals: {names}. After deleting it, check that they still have enough choices.",
         "confirm": "Are you sure you want to delete <bold>{name}</bold>?",
         "success": "Item {name} deleted",
         "title": "Delete item"

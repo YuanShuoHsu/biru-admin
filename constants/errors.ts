@@ -13,6 +13,15 @@ export const networkErrorMessages: Record<Locale, string> = {
   [LocaleEnum.ZhCN]: "无法连接，请检查网络后重试",
 };
 
+export const serverErrorMessages: Record<Locale, string> = {
+  [LocaleEnum.ZhTW]: "系統發生錯誤，請稍後再試",
+  [LocaleEnum.En]: "Something went wrong. Please try again later.",
+  [LocaleEnum.Ja]:
+    "システムエラーが発生しました。しばらくしてからもう一度お試しください",
+  [LocaleEnum.Ko]: "시스템 오류가 발생했습니다. 잠시 후 다시 시도해 주세요",
+  [LocaleEnum.ZhCN]: "系统发生错误，请稍后再试",
+};
+
 export const tooManyRequestsMessages: Record<Locale, string> = {
   [LocaleEnum.ZhTW]: "操作太頻繁，請稍後再試",
   [LocaleEnum.En]: "Too many attempts. Please try again later.",

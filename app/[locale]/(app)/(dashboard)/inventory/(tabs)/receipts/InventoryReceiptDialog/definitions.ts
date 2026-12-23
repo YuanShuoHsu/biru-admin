@@ -66,7 +66,10 @@ export const useInventoryReceiptFormSchema = () => {
       )
       .min(1, { error: tInventory("receipts.form.items.required") })
       .max(ITEMS_MAX),
-    note: z.string().trim(),
+    note: z
+      .string()
+      .trim()
+      .max(500, { error: tValidation("inventoryNote.maxLength") }),
     receivedAt: z
       .string()
       .nullable()

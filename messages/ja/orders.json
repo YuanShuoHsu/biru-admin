@@ -197,6 +197,7 @@
     },
     "items": {
       "participant": "注文者：{nickname}",
+      "prepaidUsed": "前売り券で{count}点分を充当",
       "title": "注文明細"
     },
     "notifications": {
@@ -216,6 +217,10 @@
       },
       "title": "決済通知の履歴",
       "unhandled": "注文に未反映"
+    },
+    "prepaidPurchase": {
+      "label": "前売り券の購入",
+      "manage": "前売り券の購入（確認・返金）"
     },
     "refunds": {
       "allowanceNo": "返品値引伝票番号",

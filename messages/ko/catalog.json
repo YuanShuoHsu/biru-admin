@@ -74,6 +74,7 @@
         "title": "항목 추가"
       },
       "deleteItem": {
+        "combos": "이 항목은 다음 세트의 선택지에서도 제거됩니다: {names}. 삭제한 뒤 선택지가 충분한지 확인해 주세요.",
         "confirm": "<bold>{name}</bold>을(를) 삭제하시겠습니까?",
         "success": "항목 {name}이(가) 삭제되었습니다",
         "title": "항목 삭제"

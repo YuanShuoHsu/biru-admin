@@ -2013,6 +2013,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/catalog/items/{catalogItemId}/combos": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 取得把這個目錄品項列為選項的套餐 */
+    get: operations["AdminCatalogController_findItemCombos"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/catalog/items/{catalogItemId}/promote": {
     parameters: {
       query?: never;
@@ -10585,7 +10602,7 @@ export interface components {
       usedAt?: string | null;
       /**
        * Format: date-time
-       * @description 實際到期時間：券自己的到期日與優惠券使用期限取較早者；都沒有時為 null
+       * @description 最後可用的時刻：券自己的到期日（到期當下即失效，取前 1 毫秒）與優惠券使用期限取較早者；都沒有時為 null
        */
       expiresAt: string | null;
       /** @description 使用這張券的訂單的訂單編號；未使用或訂單已刪除時為 null */
@@ -10769,6 +10786,8 @@ export interface components {
       applicableOrganizationNames?: string[] | null;
       /** @description 限定店家的 slug 清單；null = 全部店家通用 */
       applicableOrganizationSlugs?: string[] | null;
+      /** @description 限定的店家都已停業，這張券用不了；全部店家通用時為 false */
+      applicableOrganizationsClosed: boolean;
     };
     MyClaimableCouponDto: {
       id: string;
@@ -11621,6 +11640,14 @@ export interface components {
     };
     CatalogItemListingListResponseDto: {
       data: components["schemas"]["CatalogItemListingResponseDto"][];
+      total: number;
+    };
+    CatalogItemReferenceDto: {
+      id: string;
+      name: components["schemas"]["LocalizedTextDto"];
+    };
+    CatalogItemReferenceListResponseDto: {
+      data: components["schemas"]["CatalogItemReferenceDto"][];
       total: number;
     };
     StoreCatalogItemResponseDto: {
@@ -16760,9 +16787,11 @@ export interface components {
       ownCupDiscount: string;
       /** @description 這張單折不掉、餐點可取時改發 5 元優惠券的自備杯杯數；不考慮優惠券 */
       ownCupCouponQuantity: number;
+      /** @description 員工在自己門市有排班當天的 85 折金額；使用優惠碼時不折。不是員工、當天沒有排班或沒有折到時為 null */
+      staffDiscount: string | null;
       /** @description 可計價品項的 amount 合計，四捨五入到整數；不含優惠券與點數折抵 */
       subtotal: string;
-      /** @description 不用優惠券與點數時的應付金額：subtotal 扣掉 ownCupDiscount */
+      /** @description 不用優惠券與點數時的應付金額：subtotal 扣掉 ownCupDiscount 與 staffDiscount */
       total: string;
     };
     SharedCartItemResponseDto: {
@@ -17892,7 +17921,9 @@ export interface components {
       | "userName"
       | "soldQuantity"
       | "usableQuantity"
-      | "purchasedAt";
+      | "purchasedAt"
+      | "issueStatus"
+      | "planName";
     /** @enum {string} */
     PrepaidPurchaseSortField:
       | "confirmationNumber"
@@ -17901,6 +17932,16 @@ export interface components {
       | "soldQuantity"
       | "usableQuantity"
       | "purchasedAt";
+    /**
+     * @description 發券狀態：issued 已發行、issuing 等待綠界發行、failed 綠界拒絕發行（會自動重試）、refunding 發不出券而改為退款、退刷結果未確認、refunded 已改為退款，不再發行
+     * @enum {string}
+     */
+    PrepaidIssueStatus:
+      | "issued"
+      | "issuing"
+      | "failed"
+      | "refunding"
+      | "refunded";
     PrepaidPurchaseDto: {
       /** @description 購買的訂單 */
       orderId: string;
@@ -17926,6 +17967,8 @@ export interface components {
        * @description 票券發行完成的時間；null 表示綠界還沒發行完成
        */
       issuedAt: string | null;
+      /** @description 發券狀態：issued 已發行、issuing 等待綠界發行、failed 綠界拒絕發行（會自動重試）、refunding 發不出券而改為退款、退刷結果未確認、refunded 已改為退款，不再發行 */
+      issueStatus: components["schemas"]["PrepaidIssueStatus"];
       /** @description 綠界最近一次發行失敗的原因；發行完成後為 null */
       issueError: string | null;
       /** @description 價金保管到期日；過了這天券仍可使用，退款由店家自行退給客人 */
@@ -17962,7 +18005,7 @@ export interface components {
       /** @description 核銷隔天才取消，已另外補發一張給客人 */
       isReplaced: boolean;
       redemption: components["schemas"]["PrepaidRedemptionDto"] | null;
-      /** @description 綠界最近一次核銷、取消核銷或退券失敗的原因，系統會自動重試 */
+      /** @description 綠界最近一次核銷、取消核銷或退券失敗的原因。核銷、取消核銷與結果不明的退券會自動重試；退券被拒絕的不會，要再退一次 */
       settleError: string | null;
     };
     PrepaidRefundPreviewDto: {
@@ -25140,6 +25183,34 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["CatalogItemListingListResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminCatalogController_findItemCombos: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        catalogItemId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CatalogItemReferenceListResponseDto"];
         };
       };
       /** @description Internal server error */
@@ -41728,6 +41799,8 @@ export const prepaidPurchaseFilterFieldValues: ReadonlyArray<
   "soldQuantity",
   "usableQuantity",
   "purchasedAt",
+  "issueStatus",
+  "planName",
 ];
 export const prepaidPurchaseSortFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["PrepaidPurchaseSortField"]
@@ -41739,6 +41812,9 @@ export const prepaidPurchaseSortFieldValues: ReadonlyArray<
   "usableQuantity",
   "purchasedAt",
 ];
+export const prepaidIssueStatusValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["PrepaidIssueStatus"]
+> = ["issued", "issuing", "failed", "refunding", "refunded"];
 export const pushSubscriptionAppValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["PushSubscriptionApp"]
 > = ["storefront", "admin"];
