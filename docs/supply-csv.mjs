@@ -309,6 +309,47 @@ const itemRows = items.included
     ),
   );
 
+const materialsOf = (spec, label) =>
+  plainText(spec)
+    .replace(/（[^）]*）/g, "")
+    .split("、")
+    .map((material) => {
+      const [, name, quantity] = material.match(/^(.+) (\S+)$/) ?? [];
+      if (!name) throw new Error(`${label}：看不懂的材料「${material}」`);
+
+      return { name, quantity };
+    });
+
+const [packagingRecipes] = tablesOf(
+  find(
+    recipes,
+    ({ title }) => title === "外帶包材",
+    "recipes.md 沒有「外帶包材」",
+  ).body,
+);
+
+const packagingRows = packagingRecipes.flatMap((row) => {
+  const label = row["zh-TW"];
+  const materials = materialsOf(row["材料"], label);
+  if (
+    !isReady(
+      `包材食譜 ${label}`,
+      materials.map(({ name }) => name),
+    )
+  )
+    return [];
+
+  return {
+    ...localized("name", (language) => row[language]),
+    recipeYield: "1",
+    recipeYieldQuantity: "",
+    recipeYieldUnitCode: "",
+    shelfLifeDays: "",
+    ingredients: materialLines(materials, label),
+    "recipeInstructions.zh-TW": "",
+  };
+});
+
 const groups = menuTable("選項群組");
 const unbound = [];
 
@@ -320,15 +361,7 @@ const optionRows = menuTable("選項").flatMap((option) => {
     return [];
   }
 
-  const materials = plainText(spec)
-    .replace(/（[^）]*）/g, "")
-    .split("、")
-    .map((material) => {
-      const [, name, quantity] = material.match(/^(.+) (\S+)$/) ?? [];
-      if (!name) throw new Error(`${label}：看不懂的選項食譜「${material}」`);
-
-      return { name, quantity };
-    });
+  const materials = materialsOf(spec, label);
   if (
     !isReady(
       `選項食譜 ${label}`,
@@ -355,7 +388,7 @@ writeCsvs("docs:supply-csv", [
   ["2-採購食材", purchasedRows],
   ["3-半成品食譜", sourced.map(sourceRecipeRow)],
   ["4-自製食材", sourcedRows],
-  ["5-食譜", itemRows],
+  ["5-食譜", [...itemRows, ...packagingRows]],
   ["6-選項食譜", optionRows],
 ]);
 console.log(`\n不綁食譜的選項：${unbound.join("、")}`);
