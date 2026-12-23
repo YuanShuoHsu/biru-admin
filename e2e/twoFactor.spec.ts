@@ -9,32 +9,59 @@ const failVerification = (page: Page, method: string, code: string) =>
     route.fulfill({ json: { code, message: code }, status: 401 }),
   );
 
-const submitCode = async (page: Page, message: string) => {
-  // 水合完成前填的字會被清掉
+const submitCode = async (
+  page: Page,
+  method: "backup-code" | "otp" | "totp",
+) => {
+  const backupCode = page.getByRole("textbox", {
+    name: twoFactor.backupCode.label,
+  });
+  // 水合完成前送出會重新載入頁面，先等切換方式的按鈕按得下去
   await expect(async () => {
+    if (!(await backupCode.isVisible()))
+      await page
+        .getByRole("button", { name: twoFactor.backupCode.switch })
+        .click({ timeout: 1_000 });
+    await expect(backupCode).toBeVisible({ timeout: 1_000 });
+  }).toPass();
+  if (method === "backup-code") await backupCode.fill("e2e");
+  else {
+    await page.getByRole("button", { name: twoFactor[method].switch }).click();
     await page
       .getByRole("textbox", { name: twoFactor.code.label })
-      .fill("123456", { timeout: 1_000 });
-    await page
-      .getByRole("button", { name: twoFactor.verify, exact: true })
-      .click({ timeout: 1_000 });
-    await expect(page.getByText(message)).toBeVisible({ timeout: 2_000 });
-  }).toPass();
+      .fill("123456");
+  }
+  await page
+    .getByRole("button", { name: twoFactor.verify, exact: true })
+    .click();
 };
 
-for (const { code, message } of [
-  { code: "INVALID_TWO_FACTOR_COOKIE", message: "INVALID_TWO_FACTOR_COOKIE" },
+for (const { code, message, method } of [
+  {
+    code: "INVALID_TWO_FACTOR_COOKIE",
+    message: "INVALID_TWO_FACTOR_COOKIE",
+    method: "otp",
+  },
   {
     code: "TOO_MANY_ATTEMPTS_REQUEST_NEW_CODE",
     message: twoFactor.tooManyAttempts,
+    method: "totp",
   },
-])
-  test(`returns to the sign-in page after ${code}`, async ({ page }) => {
-    await failVerification(page, "totp", code);
+  {
+    code: "TOO_MANY_ATTEMPTS_REQUEST_NEW_CODE",
+    message: twoFactor.tooManyAttempts,
+    method: "backup-code",
+  },
+] as const)
+  test(`returns to the sign-in page after ${code} from ${method}`, async ({
+    page,
+  }) => {
+    await failVerification(page, method, code);
     await page.goto("/zh-TW/auth/two-factor?redirectTo=/orders");
 
-    await submitCode(page, message);
+    await submitCode(page, method);
 
+    await expect(page.getByText(message)).toBeVisible();
     await expect(page).toHaveURL(
       /\/zh-TW\/auth\/sign-in\?redirectTo=(\/|%2F)orders$/,
     );
@@ -44,10 +71,13 @@ test("stays on the page when an emailed code runs out of attempts", async ({
   page,
 }) => {
   await failVerification(page, "otp", "TOO_MANY_ATTEMPTS_REQUEST_NEW_CODE");
-  await page.goto("/zh-TW/auth/two-factor?methods=otp");
+  await page.goto("/zh-TW/auth/two-factor");
 
-  await submitCode(page, "TOO_MANY_ATTEMPTS_REQUEST_NEW_CODE");
+  await submitCode(page, "otp");
 
+  await expect(
+    page.getByText("TOO_MANY_ATTEMPTS_REQUEST_NEW_CODE"),
+  ).toBeVisible();
   await expect(
     page.getByRole("button", { name: twoFactor.otp.actions }),
   ).toBeVisible();
