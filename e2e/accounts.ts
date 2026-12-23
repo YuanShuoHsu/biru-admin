@@ -90,8 +90,8 @@ const secretOf = (totpURI: string) => {
   );
 };
 
-// 已驗證信箱、已啟用兩步驟驗證，還沒加入任何門市的會員
-export const registerMember = async (playwright: PlaywrightLibrary) => {
+// 已驗證信箱並登入的會員；用完要 dispose request
+export const registerCustomer = async (playwright: PlaywrightLibrary) => {
   const email = `e2e-${randomUUID()}@e2e.test`;
   const password = `Aa1-${randomUUID()}`;
   const request = await playwright.request.newContext({
@@ -112,6 +112,13 @@ export const registerMember = async (playwright: PlaywrightLibrary) => {
     params: { token: await readMailParam(email, "verify-email", "token") },
   });
   expect(verified.ok()).toBe(true);
+
+  return { email, password, request };
+};
+
+// 已啟用兩步驟驗證，還沒加入任何門市的會員
+export const registerMember = async (playwright: PlaywrightLibrary) => {
+  const { email, password, request } = await registerCustomer(playwright);
 
   const enabled = await postAuth(request, "two-factor/enable", { password });
   expect(enabled.ok()).toBe(true);
