@@ -533,7 +533,7 @@ test("an employee applies for parental leave with the allowance granted for a ch
     ["Start time", start],
     ["End time", addDays(start, 60)],
   ])
-    await fillDate(staffPage, dialog, label, `${dateDigits(date)}1200AM`);
+    await fillDate(staffPage, dialog, label, `${dateDigits(date)}0000`);
   await dialog.getByRole("textbox", { name: "Reason" }).fill("New baby");
   await dialog.getByRole("button", { name: "Save" }).click();
   await expect(

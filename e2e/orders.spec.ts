@@ -344,7 +344,7 @@ test.describe("in the order list", () => {
     const listed = rows.locator('[data-field="orderNumber"]');
     await expect(listed).toHaveCount(2);
 
-    const header = page.getByRole("columnheader", { name: "Order number" });
+    const header = page.getByRole("columnheader", { name: "Pickup number" });
     for (const orderNumbers of [
       [first.orderNumber, second.orderNumber],
       [second.orderNumber, first.orderNumber],
