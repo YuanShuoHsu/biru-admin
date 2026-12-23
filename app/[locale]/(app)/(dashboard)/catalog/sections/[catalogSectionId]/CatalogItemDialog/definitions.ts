@@ -13,6 +13,7 @@ import {
   refineRequiredLocalizedText,
   refineOptionalLocalizedText,
 } from "@/utils/locale";
+import { isWithinPrice } from "@/utils/salePrice";
 
 export const useCatalogItemFormSchema = () => {
   const tValidation = useTranslations("validation");
@@ -75,6 +76,14 @@ export const useCatalogItemFormSchema = () => {
         }),
       ),
     })
+    .refine(
+      ({ priceSpecification, suggestedPrice }) =>
+        isWithinPrice(priceSpecification.price, suggestedPrice),
+      {
+        message: tValidation("salePrice.abovePrice"),
+        path: ["priceSpecification", "price"],
+      },
+    )
     .refine(
       ({ fixedSweetnessLevel, sweetness }) =>
         sweetness !== "Fixed" || !!fixedSweetnessLevel,
