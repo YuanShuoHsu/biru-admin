@@ -121,8 +121,7 @@ const OperatingCostDialog = ({
       const changes = {
         ...(dirtyFields.category && { category: body.category }),
         ...(dirtyFields.effectiveFrom && { effectiveFrom: body.effectiveFrom }),
-        // 改成人事成本時欄位會隱藏，仍要一起送出 false，否則後端會拒絕
-        ...((dirtyFields.category || dirtyFields.inputTaxDeductible) && {
+        ...(dirtyFields.inputTaxDeductible && {
           inputTaxDeductible: body.inputTaxDeductible,
         }),
         ...(dirtyFields.monthlyAmount && { monthlyAmount: body.monthlyAmount }),
