@@ -5762,6 +5762,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/waitlist/tickets/no-show": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 還能報到的過號號碼牌（門市的候位取號平板） */
+    get: operations["WaitlistController_listNoShowTickets"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/waitlist/stats": {
     parameters: {
       query?: never;
@@ -5834,6 +5851,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/waitlist/tickets/rejoin": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * 過號的顧客回到店內報到，重新排隊
+     * @description 須在過號後重新掃描門市現場候位 QR code，或由該門市的候位取號平板送出；帶來的號碼牌中最後結束的一張是 30 分鐘內過號、還沒報到過、且沒有其他進行中的號碼牌時，排到同組等候中的第 2 組之後，否則 ticket 為 null
+     */
+    post: operations["WaitlistController_rejoin"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/waitlist/tickets/seat": {
     parameters: {
       query?: never;
@@ -5845,7 +5882,7 @@ export interface paths {
     put?: never;
     /**
      * 顧客掃內用桌號 QR code 後入座
-     * @description 須持有該門市的內用桌號點餐 QR session；把已叫號的號碼牌標成入座；沒有已叫號的，而最後結束的一張是 30 分鐘內過號、且沒有其他進行中的號碼牌，就把那張標成入座
+     * @description 須持有該門市的內用桌號點餐 QR session；把已叫號的號碼牌標成入座；沒有已叫號的，而最後結束的一張是 30 分鐘內過號、且沒有其他進行中的號碼牌，就把那張標成入座（報到過一次又過號的不算）
      */
     post: operations["WaitlistController_seatAtTable"];
     delete?: never;
@@ -17210,6 +17247,16 @@ export interface components {
       data: components["schemas"]["WaitlistTicketListItemDto"][];
       total: number;
     };
+    NoShowWaitlistTicketDto: {
+      id: string;
+      /**
+       * @description 電話末 3 碼
+       * @example 678
+       */
+      phoneSuffix: string;
+      /** @example A012 */
+      ticketNumber: string;
+    };
     WaitlistStatsResponseDto: {
       /** @description 期間內取號組數，含仍在進行中的號碼牌 */
       total: number;
@@ -17254,6 +17301,19 @@ export interface components {
        * @example B003
        */
       currentTicketNumber?: string | null;
+      /**
+       * Format: date-time
+       * @description 過號後可以回來報到的期限，不能報到為 null
+       */
+      rejoinUntil?: string | null;
+    };
+    RejoinWaitlistDto: {
+      /** @description 這支手機持有的號碼牌，或在平板上點選的號碼牌；已登入會員自己取的號碼牌不必帶也會報到 */
+      ticketIds: string[];
+    };
+    RejoinWaitlistResponseDto: {
+      /** @description 重新排隊的號碼牌，沒有可以報到的為 null */
+      ticket: components["schemas"]["WaitlistTicketResponseDto"] | null;
     };
     SeatWaitlistTicketsDto: {
       /** @description 這支手機持有的號碼牌；已登入會員自己取的號碼牌不必帶也會入座 */
@@ -33807,6 +33867,34 @@ export interface operations {
       };
     };
   };
+  WaitlistController_listNoShowTickets: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["NoShowWaitlistTicketDto"][];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   WaitlistController_stats: {
     parameters: {
       query: {
@@ -33949,6 +34037,38 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["WaitlistTicketResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  WaitlistController_rejoin: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RejoinWaitlistDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RejoinWaitlistResponseDto"];
         };
       };
       /** @description Internal server error */
