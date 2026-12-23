@@ -279,6 +279,7 @@ test("finds missing punches and rejects time worked outside the schedule", async
     }),
     "Reject time outside schedule",
   );
+  await expect(dialog.getByText("Scheduled time")).toBeVisible();
   await dialog.getByRole("textbox", { name: "Review reason" }).fill("No need");
   await dialog.getByRole("button", { name: "Save" }).click();
   await expect(
