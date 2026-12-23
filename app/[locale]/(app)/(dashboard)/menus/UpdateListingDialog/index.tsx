@@ -89,7 +89,7 @@ const UpdateListingDialog = ({
   const name = localize(catalogItem?.name ?? item?.name, locale);
   const suggestedPrice = catalogItem?.suggestedPrice;
 
-  const listingFormSchema = useListingFormSchema();
+  const listingFormSchema = useListingFormSchema(suggestedPrice);
   const {
     control,
     formState: { dirtyFields, errors },

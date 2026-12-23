@@ -116,7 +116,11 @@ const CatalogItemDialog = ({
     setValue,
   } = useForm<CatalogItemForm>({
     defaultValues: {
-      addOns: item?.addOns ?? [],
+      addOns:
+        item?.addOns.map(({ price, ...target }) => ({
+          ...target,
+          price: price ?? "",
+        })) ?? [],
       catalogSectionId,
       description: toLocalizedFormValue(item?.description),
       discontinued: item?.discontinued ?? false,
@@ -187,6 +191,9 @@ const CatalogItemDialog = ({
   });
   const addOns = useWatch({ control, name: "addOns" });
 
+  const setAddOns = (value: CatalogItemForm["addOns"]) =>
+    setValue("addOns", value, { shouldDirty: true });
+
   const selectedSection = sections.find(({ id }) => id === selectedSectionId);
 
   const onSubmitHandler = async ({
@@ -211,11 +218,12 @@ const CatalogItemDialog = ({
       setDialog({ confirmLoading: true });
 
       const body = {
-        addOns: addOns.map(({ catalogItemId, catalogSectionId }) =>
-          catalogItemId
+        addOns: addOns.map(({ catalogItemId, catalogSectionId, price }) => ({
+          ...(catalogItemId
             ? { catalogItemId }
-            : { catalogSectionId: catalogSectionId ?? undefined },
-        ),
+            : { catalogSectionId: catalogSectionId ?? undefined }),
+          price: price || null,
+        })),
         description,
         discontinued,
         excludedModifierIds,
@@ -859,12 +867,37 @@ const CatalogItemDialog = ({
         excludedItemId={item?.id}
         helperText={tCatalog("items.addOns.helperText")}
         label={`${tCatalog("items.addOns.label")} ${tCommon("optional")}`}
-        onAdd={(addOn) =>
-          setValue("addOns", [...addOns, addOn], { shouldDirty: true })
-        }
-        onChange={(value) => setValue("addOns", value, { shouldDirty: true })}
+        onAdd={(target) => setAddOns([...addOns, { ...target, price: "" }])}
+        onChange={setAddOns}
         ownerOrganizationId={ownerOrganizationId}
         placeholder={tCatalog("items.addOns.placeholder")}
+        renderContent={({ price }, index) => (
+          <NumericFormat
+            allowNegative={false}
+            customInput={TextField}
+            decimalScale={2}
+            fullWidth
+            helperText={tCatalog("items.addOns.price.helperText")}
+            isAllowed={({ floatValue }) =>
+              floatValue === undefined || floatValue <= MAX_PRICE
+            }
+            label={`${tCatalog("items.addOns.price.label")} ${tCommon("optional")}`}
+            margin="dense"
+            name={`addOns.${index}.price`}
+            onValueChange={({ value }) =>
+              setAddOns(
+                addOns.map((addOn, i) =>
+                  i === index ? { ...addOn, price: value } : addOn,
+                ),
+              )
+            }
+            placeholder={tCatalog("items.addOns.price.placeholder")}
+            size="small"
+            thousandSeparator=","
+            value={price}
+            valueIsNumericString
+          />
+        )}
         value={addOns}
       />
       <FormControl fullWidth>

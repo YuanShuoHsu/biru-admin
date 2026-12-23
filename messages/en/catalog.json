@@ -102,6 +102,11 @@
       "helperText": "Pick a single item or a whole section; shown in this order when ordering",
       "label": "Add-ons",
       "placeholder": "Add an item or section",
+      "price": {
+        "helperText": "Leave blank to charge the item's own price. If this is higher than buying it on its own, the lower price applies",
+        "label": "Add-on price",
+        "placeholder": "e.g. 30"
+      },
       "wholeSection": "Whole section"
     },
     "catalogSectionId": {

@@ -5,7 +5,6 @@ import { useState } from "react";
 import useSWR from "swr";
 
 import UpdateLocationDialog from "./UpdateLocationDialog";
-import type { UpdateLocationForm } from "./UpdateLocationDialog/definitions";
 
 import { toStoreDate } from "@/app/[locale]/(app)/(dashboard)/reports/definitions";
 
@@ -19,7 +18,7 @@ import { Typography } from "@mui/material";
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
 import type { BusinessDay } from "@/types/inventory";
-import type { ActiveOrganization } from "@/types/organizations";
+import type { ActiveOrganization, Organization } from "@/types/organizations";
 
 interface OrganizationsSlugLocationProps {
   activeOrganization: ActiveOrganization;
@@ -43,8 +42,8 @@ const OrganizationsSlugLocation = ({
     `/api/organizations/${organization.slug}/business-day`,
   );
 
-  const handleLocationUpdated = (location: UpdateLocationForm) => {
-    setOrganization((current) => ({ ...current, ...location }));
+  const handleLocationUpdated = (updated: Partial<Organization>) => {
+    setOrganization((current) => ({ ...current, ...updated }));
 
     mutateBusinessDay();
   };

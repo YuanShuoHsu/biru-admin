@@ -1410,7 +1410,7 @@ const Reports = ({
   return (
     <>
       <Tabs
-        aria-label="report tabs"
+        aria-label={tReports("label")}
         onChange={(_, value: ReportTab) =>
           updateView({
             tab: value,

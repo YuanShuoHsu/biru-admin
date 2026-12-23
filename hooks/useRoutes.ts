@@ -1072,6 +1072,11 @@ const routes: Route[] = [
     segment: "store-layout",
   },
   {
+    icon: TabletMac,
+    label: "organizations.tablets.label",
+    segment: "tablets",
+  },
+  {
     children: [
       {
         icon: ViewKanban,

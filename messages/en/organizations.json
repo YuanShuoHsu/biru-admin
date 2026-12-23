@@ -568,7 +568,8 @@
     "hint": "Open tablet mode on the in-store tablet, then select “Add tablet” and enter the 8-character code shown on its screen. You can also scan the QR code on the tablet with your phone to fill in the code.",
     "pairing": {
       "action": "Approve this tablet",
-      "message": "Tablet code {code} is waiting for approval and will be paired to “{name}”. Make sure this tablet is in that store before approving it."
+      "message": "Tablet code {code} is waiting for approval and will be paired to “{name}”. Make sure this tablet is in that store before approving it.",
+      "selectStore": "Choose the store this tablet is in"
     },
     "actions": {
       "label": "Actions",

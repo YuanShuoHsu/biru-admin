@@ -46,7 +46,7 @@ const UpdateOrganizationDialog = ({
 
   const updateOrganizationFormSchema = useUpdateOrganizationFormSchema();
   const {
-    formState: { errors },
+    formState: { dirtyFields, errors },
     handleSubmit,
     register,
   } = useForm<UpdateOrganizationForm>({
@@ -77,15 +77,20 @@ const UpdateOrganizationDialog = ({
       return;
     }
 
+    const changes = {
+      ...(uploadedLogo !== undefined && { logo: uploadedLogo }),
+      ...(dirtyFields.name && { name }),
+      ...(dirtyFields.slug && { slug }),
+    };
+
+    if (!Object.keys(changes).length) {
+      closeDialog();
+
+      return;
+    }
+
     await authClient.organization.update(
-      {
-        organizationId: organization.id,
-        data: {
-          ...(uploadedLogo !== undefined && { logo: uploadedLogo }),
-          name,
-          slug,
-        },
-      },
+      { organizationId: organization.id, data: changes },
       {
         onError: ({ error: { message } }) => {
           enqueueSnackbar(message, { variant: "error" });

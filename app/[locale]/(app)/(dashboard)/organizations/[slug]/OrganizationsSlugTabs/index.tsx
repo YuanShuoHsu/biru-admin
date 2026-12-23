@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useParams } from "next/navigation";
 import { Suspense, use } from "react";
 
@@ -40,6 +41,8 @@ const PermittedRouteTabs = ({
   pendingInvitationCount?: Promise<number>;
   tabAccess?: Promise<TabAccess>;
 }) => {
+  const tOrganizations = useTranslations("organizations");
+
   const { slug } = useParams<{ slug: string }>();
   const pathname = usePathname();
 
@@ -87,7 +90,7 @@ const PermittedRouteTabs = ({
 
   return (
     <RouteTabs
-      ariaLabel="organization tabs"
+      ariaLabel={tOrganizations("label")}
       tabs={tabs.filter(
         ({ path, permission }) =>
           !permission ||

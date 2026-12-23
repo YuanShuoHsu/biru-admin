@@ -102,6 +102,11 @@
       "helperText": "可指定单个品项或整个分类；点餐时按此顺序显示",
       "label": "加购",
       "placeholder": "添加加购品项或分类",
+      "price": {
+        "helperText": "留空则按单买的价格；比单买贵时也按单买的价格计算",
+        "label": "加购价",
+        "placeholder": "例如 30"
+      },
       "wholeSection": "整个分类"
     },
     "catalogSectionId": {

@@ -38,6 +38,7 @@ import type { Banner, UpdateBannerDto } from "@/types/banners";
 import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
 import { uploadImage } from "@/utils/images";
+import { toLocalizedFormValue } from "@/utils/locale";
 
 dayjs.extend(utc);
 dayjs.extend(timezonePlugin);
@@ -66,13 +67,13 @@ const BannerDialog = ({ banner, mutate }: BannerDialogProps) => {
 
   const {
     control,
-    formState: { errors, isSubmitted },
+    formState: { dirtyFields, errors, isSubmitted },
     handleSubmit,
     register,
     setValue,
   } = useForm<BannerForm>({
     defaultValues: {
-      alt: banner?.alt ?? {},
+      alt: toLocalizedFormValue(banner?.alt),
       endsAt: banner?.endsAt ?? "",
       image: imageSrc ?? "",
       isActive: banner?.isActive ?? true,
@@ -104,19 +105,29 @@ const BannerDialog = ({ banner, mutate }: BannerDialogProps) => {
     try {
       setDialog({ confirmLoading: true });
 
+      const body = {
+        ...((!banner || dirtyFields.alt) && { alt }),
+        ...((!banner || dirtyFields.endsAt) && { endsAt: endsAt || null }),
+        ...((!banner || dirtyFields.isActive) && { isActive }),
+        ...((!banner || dirtyFields.startsAt) && {
+          startsAt: startsAt || null,
+        }),
+        ...((!banner || dirtyFields.url) && { url: url || null }),
+        ...(image !== banner?.imageUrl && {
+          image: await uploadImage("/api/images/banner", image),
+        }),
+      } satisfies UpdateBannerDto;
+
+      if (!Object.keys(body).length) {
+        closeDialog();
+
+        return;
+      }
+
       await fetcher(banner ? `/api/banners/${banner.id}` : "/api/banners", {
         method: banner ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          alt,
-          endsAt: endsAt || null,
-          isActive,
-          startsAt: startsAt || null,
-          url: url || null,
-          ...(image !== banner?.imageUrl && {
-            image: await uploadImage("/api/images/banner", image),
-          }),
-        } satisfies UpdateBannerDto),
+        body: JSON.stringify(body),
       });
 
       enqueueSnackbar(
@@ -162,7 +173,9 @@ const BannerDialog = ({ banner, mutate }: BannerDialogProps) => {
         control={
           <Switch
             checked={isActive}
-            onChange={(_, checked) => setValue("isActive", checked)}
+            onChange={(_, checked) =>
+              setValue("isActive", checked, { shouldDirty: true })
+            }
           />
         }
         label={tBanners("isActive.label")}
@@ -179,7 +192,7 @@ const BannerDialog = ({ banner, mutate }: BannerDialogProps) => {
               setValue(
                 "alt",
                 { ...alt, [lang]: event.target.value },
-                { shouldValidate: isSubmitted },
+                { shouldDirty: true, shouldValidate: isSubmitted },
               ),
             value: alt[lang] || "",
           },
@@ -208,6 +221,7 @@ const BannerDialog = ({ banner, mutate }: BannerDialogProps) => {
                     ? date.startOf("minute").toISOString()
                     : "Invalid Date",
                 {
+                  shouldDirty: true,
                   shouldValidate: isSubmitted,
                 },
               )
@@ -237,6 +251,7 @@ const BannerDialog = ({ banner, mutate }: BannerDialogProps) => {
                     ? date.startOf("minute").toISOString()
                     : "Invalid Date",
                 {
+                  shouldDirty: true,
                   shouldValidate: isSubmitted,
                 },
               )

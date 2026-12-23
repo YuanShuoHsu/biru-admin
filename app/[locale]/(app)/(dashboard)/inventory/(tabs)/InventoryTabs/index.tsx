@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import RouteTabs from "@/components/RouteTabs";
 
 import { useSelectedMemberRole } from "@/hooks/organizations";
@@ -7,6 +9,8 @@ import { useSelectedMemberRole } from "@/hooks/organizations";
 import { hasRolePermission } from "@/utils/organizations";
 
 const InventoryTabs = () => {
+  const tInventory = useTranslations("inventory");
+
   const memberRole = useSelectedMemberRole();
 
   const tabs = [
@@ -30,7 +34,7 @@ const InventoryTabs = () => {
 
   return (
     (memberRole === undefined || tabs.length > 0) && (
-      <RouteTabs ariaLabel="inventory tabs" tabs={tabs} />
+      <RouteTabs ariaLabel={tInventory("label")} tabs={tabs} />
     )
   );
 };
