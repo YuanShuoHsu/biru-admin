@@ -82,12 +82,14 @@ const getReviewPriority = ({
   removedIngredients,
   removedModifierGroups,
   replacedModifier,
+  replacedRecipe,
 }: ImportRowResult) => {
   if (action === "error") return 0;
 
   return removedIngredients?.length ||
     removedModifierGroups?.length ||
-    replacedModifier
+    replacedModifier ||
+    replacedRecipe
     ? 1
     : 2;
 };
@@ -259,6 +261,15 @@ const ImportCsvDialog = ({
         valueGetter: (value: ImportRowResult["action"]) =>
           tInventory(`imports.action.options.${value}`),
       },
+      ...(kind === "ingredients"
+        ? [
+            {
+              field: "replacedRecipe",
+              headerName: tInventory("imports.replacedRecipe"),
+              renderCell: renderEmptyableCell,
+            },
+          ]
+        : []),
       ...(kind === "recipes"
         ? [
             {

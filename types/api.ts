@@ -14455,6 +14455,8 @@ export interface components {
       removedModifierGroups?: string[];
       /** @description 匯入食譜改綁客製選項時，原本綁定的選項（群組名稱=選項名稱） */
       replacedModifier?: string;
+      /** @description 匯入食材改綁來源食譜時，原本綁定的食譜（繁體中文名稱，沒有時用其他語言的名稱） */
+      replacedRecipe?: string;
       errors: components["schemas"]["ImportRowErrorDto"][];
     };
     ImportResultDto: {
