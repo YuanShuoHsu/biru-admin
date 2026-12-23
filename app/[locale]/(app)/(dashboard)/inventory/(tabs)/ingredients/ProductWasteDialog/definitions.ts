@@ -11,7 +11,10 @@ export const useProductWasteFormSchema = () => {
       error: tValidation("menuItemId.notSelected"),
     }),
     modifierIds: z.array(z.string()),
-    note: z.string().trim(),
+    note: z
+      .string()
+      .trim()
+      .max(500, { error: tValidation("inventoryNote.maxLength") }),
     servings: z
       .string()
       .trim()

@@ -2,7 +2,7 @@
 
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo } from "react";
 import useSWR from "swr";
 
 import PromoteButton from "../../PromoteButton";
@@ -11,14 +11,11 @@ import CatalogModifierGroupDialog from "./CatalogModifierGroupDialog";
 import AuditLogButton from "@/components/AuditLogButton";
 import DataGrid from "@/components/DataGrid";
 import ImportCsvDialog from "@/components/ImportCsvDialog";
-import { DragHandle, Sortable } from "@/components/Sortable";
+import { DragHandle } from "@/components/Sortable";
 
-import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
-import { DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE } from "@/constants/pagination";
+import { DragDropProvider } from "@dnd-kit/react";
 
-import { arrayMove } from "@dnd-kit/helpers";
-import { DragDropProvider, type DragEndEvent } from "@dnd-kit/react";
-import { isSortableOperation } from "@dnd-kit/react/sortable";
+import { useReorderDataGrid } from "@/hooks/useReorderDataGrid";
 
 import {
   Add,
@@ -38,14 +35,7 @@ import {
   Tooltip,
 } from "@mui/material";
 import { styled } from "@mui/material/styles";
-import type {
-  GridColDef,
-  GridFilterModel,
-  GridPaginationModel,
-  GridRenderCellParams,
-  GridSortModel,
-} from "@mui/x-data-grid";
-import { useGridApiRef } from "@mui/x-data-grid";
+import type { GridColDef, GridRenderCellParams } from "@mui/x-data-grid";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
@@ -53,9 +43,7 @@ import type {
   CatalogModifierGroup,
   CatalogModifierGroupListResponse,
 } from "@/types/catalog";
-import type { ToolbarMode } from "@/types/dataGrid";
 
-import { isFilteredOrSorted } from "@/utils/dataGrid";
 import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
 import { localize } from "@/utils/locale";
@@ -79,21 +67,15 @@ const isBrandGroup = ({ ownerOrganizationId }: CatalogModifierGroup) =>
   ownerOrganizationId === null;
 
 const CatalogModifierGroups = () => {
-  const [toolbarMode, setToolbarMode] = useState<ToolbarMode>(null);
-  const isReorderMode = toolbarMode === "reorder";
-  const [draftRows, setDraftRows] = useState<CatalogModifierGroup[] | null>(
-    null,
-  );
-  const [filterModel, setFilterModel] = useState<GridFilterModel>({
-    items: [],
-  });
-  const [sortModel, setSortModel] = useState<GridSortModel>([]);
-  const [paginationModel, setPaginationModel] = useState<GridPaginationModel>({
-    page: 0,
-    pageSize: DEFAULT_PAGE_SIZE,
-  });
-
-  const apiRef = useGridApiRef();
+  const {
+    autosizeColumns,
+    draftRows,
+    gridProps,
+    handleDragEnd,
+    isFilteredOrSorted,
+    isReorderMode,
+    setDraftRows,
+  } = useReorderDataGrid<CatalogModifierGroup>();
 
   const { setDialog } = useDialogStore((state) => state);
 
@@ -109,11 +91,7 @@ const CatalogModifierGroups = () => {
     isValidating,
     mutate,
   } = useSWR<CatalogModifierGroupListResponse>(MODIFIER_GROUPS_URL, {
-    onSuccess: () => {
-      setTimeout(() => {
-        apiRef.current?.autosizeColumns(autosizeOptions);
-      }, 0);
-    },
+    onSuccess: autosizeColumns,
   });
 
   const brandRows = useMemo(
@@ -126,14 +104,12 @@ const CatalogModifierGroups = () => {
     !!draftRows &&
     draftRows.some(({ id }, index) => id !== brandRows[index]?.id);
 
-  const isReorderDisabled =
-    brandRows.length < 2 || isFilteredOrSorted(filterModel, sortModel);
+  const isReorderDisabled = brandRows.length < 2 || isFilteredOrSorted;
 
   const handleEnterReorderMode = useCallback(() => {
     setDraftRows(brandRows);
-    setToolbarMode("reorder");
-    setTimeout(() => apiRef.current?.autosizeColumns(autosizeOptions), 0);
-  }, [apiRef, brandRows]);
+    autosizeColumns();
+  }, [autosizeColumns, brandRows, setDraftRows]);
 
   const handleSaveReorder = useCallback(() => {
     if (!draftRows) return;
@@ -160,9 +136,7 @@ const CatalogModifierGroups = () => {
           ];
           mutate({ data, total: data.length });
           setDraftRows(null);
-          setToolbarMode(null);
-
-          setTimeout(() => apiRef.current?.autosizeColumns(autosizeOptions), 0);
+          autosizeColumns();
 
           enqueueSnackbar(
             tCatalog("modifierGroups.actions.reorderGroup.save.success"),
@@ -175,25 +149,17 @@ const CatalogModifierGroups = () => {
       open: true,
       title: tCatalog("modifierGroups.actions.reorderGroup.save.label"),
     });
-  }, [apiRef, draftRows, fetchedRows, mutate, setDialog, tCatalog]);
+  }, [
+    autosizeColumns,
+    draftRows,
+    fetchedRows,
+    mutate,
+    setDialog,
+    tCatalog,
+    setDraftRows,
+  ]);
 
-  const handleCancelReorder = useCallback(() => {
-    setDraftRows(null);
-    setToolbarMode(null);
-  }, []);
-
-  const handleDragEnd = ({ operation }: DragEndEvent) => {
-    if (!isSortableOperation(operation)) return;
-
-    const { canceled, source } = operation;
-    if (canceled || !source) return;
-
-    const fromIndex = source.initialIndex;
-    const toIndex = source.index;
-    if (fromIndex === toIndex) return;
-
-    setDraftRows(arrayMove(rows, fromIndex, toIndex));
-  };
+  const handleCancelReorder = () => setDraftRows(null);
 
   const handleGroupDialog = useCallback(
     (group?: CatalogModifierGroup) =>
@@ -452,35 +418,10 @@ const CatalogModifierGroups = () => {
       </ToolbarStack>
       <DragDropProvider onDragEnd={handleDragEnd}>
         <DataGrid
-          {...DATA_GRID_PROPS}
-          apiRef={apiRef}
+          {...gridProps}
           columns={columns}
-          disableColumnFilter={isReorderMode}
-          disableColumnSorting={isReorderMode}
-          filterModel={filterModel}
-          hideFooterPagination={isReorderMode}
           loading={isValidating}
-          onFilterModelChange={setFilterModel}
-          onPaginationModelChange={(model) => {
-            if (!isReorderMode) setPaginationModel(model);
-            apiRef.current?.autosizeColumns(autosizeOptions);
-          }}
-          onSortModelChange={setSortModel}
-          paginationModel={
-            isReorderMode
-              ? { page: 0, pageSize: MAX_PAGE_SIZE }
-              : paginationModel
-          }
           rows={rows}
-          slotProps={{
-            ...DATA_GRID_PROPS.slotProps,
-            toolbar: { disableQuickFilter: isReorderMode },
-          }}
-          slots={{
-            ...DATA_GRID_PROPS.slots,
-            row: isReorderMode ? Sortable : undefined,
-          }}
-          sortModel={sortModel}
         />
       </DragDropProvider>
     </>

@@ -7,6 +7,7 @@ import useSWR from "swr";
 
 import PromoteButton from "../../PromoteButton";
 import CatalogItemDialog from "./CatalogItemDialog";
+import DeleteItemDialogContent from "./DeleteItemDialogContent";
 
 import AuditLogButton from "@/components/AuditLogButton";
 import DataGrid from "@/components/DataGrid";
@@ -210,21 +211,14 @@ const CatalogSectionItems = ({
   );
 
   const handleDeleteItem = useCallback(
-    ({ id, name }: CatalogItem) => {
-      const displayName = localize(name, locale);
+    (item: CatalogItem) => {
+      const displayName = localize(item.name, locale);
 
       setDialog({
-        content: (
-          <DialogContentText>
-            {tCatalog.rich("items.actions.deleteItem.confirm", {
-              bold: (chunks) => <strong>{chunks}</strong>,
-              name: displayName,
-            })}
-          </DialogContentText>
-        ),
+        content: <DeleteItemDialogContent item={item} />,
         onConfirm: async () => {
           try {
-            await fetcher(`${ITEMS_URL}/${id}`, { method: "DELETE" });
+            await fetcher(`${ITEMS_URL}/${item.id}`, { method: "DELETE" });
 
             enqueueSnackbar(
               tCatalog("items.actions.deleteItem.success", {

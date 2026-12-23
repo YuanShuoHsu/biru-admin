@@ -13,6 +13,8 @@ export type DrinkFacts = components["schemas"]["DrinkFactsDto"];
 export type IngredientOrigins = components["schemas"]["IngredientOriginsDto"];
 export type CatalogItemListResponse =
   components["schemas"]["CatalogItemListResponseDto"];
+export type CatalogItemReferenceListResponse =
+  components["schemas"]["CatalogItemReferenceListResponseDto"];
 export type CatalogItemComboGroup =
   components["schemas"]["CatalogItemComboGroupResponseDto"];
 export type CatalogItemComboGroupListResponse =
