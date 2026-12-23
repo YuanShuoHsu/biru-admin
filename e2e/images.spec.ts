@@ -38,6 +38,7 @@ test("uploads a store photo to the image storage", async ({
     ),
     confirmDialog(page, "Create store photo"),
   ]);
+  expect(response.ok()).toBe(true);
   const { imageUrl } = (await response.json()) as { imageUrl: string };
   expect(imageUrl.startsWith(`${S3_PUBLIC_URL}/storePhoto/`)).toBe(true);
 

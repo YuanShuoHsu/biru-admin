@@ -45,3 +45,7 @@ next-env.d.ts
 
 # chrome devtools workspace
 public/.well-known/appspecific/com.chrome.devtools.json
+
+# supabase
+/supabase/.branches
+/supabase/.temp

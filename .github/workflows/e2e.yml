@@ -90,7 +90,8 @@ jobs:
       - name: Start Supabase Storage
         run: |
           supabase start -x edge-runtime,gotrue,imgproxy,logflare,mailpit,postgres-meta,postgrest,realtime,studio,supavisor,vector
-          eval "$(supabase status -o env)"
+          status=$(supabase status -o env)
+          eval "$status"
           echo "::add-mask::$S3_PROTOCOL_ACCESS_KEY_SECRET"
           {
             echo "S3_ENDPOINT=$STORAGE_S3_URL"

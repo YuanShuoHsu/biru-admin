@@ -8,7 +8,7 @@ const LANGUAGE_TABS = [
   "Simplified Chinese",
 ];
 
-// 名稱是必填的多語系欄位，五個語系分頁都要填
+// 必填的多語系欄位，五個語系分頁都要填
 export const fillLocalizedText = async (
   dialog: Locator,
   label: string,
