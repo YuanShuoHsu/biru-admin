@@ -7,7 +7,8 @@ import useSWR from "swr";
 import AdjustPointsDialog from "../AdjustPointsDialog";
 
 import DataGrid from "@/components/DataGrid";
-import { renderEmptyableCell } from "@/components/EmptyCell";
+import EmptyCell, { renderEmptyableCell } from "@/components/EmptyCell";
+import OrderLink from "@/components/OrderLink";
 
 import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
 import { DEFAULT_PAGE_SIZE, getPageSizeOptions } from "@/constants/pagination";
@@ -249,7 +250,17 @@ const PointTransactions = ({
         field: "confirmationNumber",
         filterOperators: stringFilterOperators,
         headerName: tOrganizations("points.transactions.confirmationNumber"),
-        renderCell: renderEmptyableCell,
+        renderCell: ({
+          value,
+        }: GridRenderCellParams<OrganizationPointTransaction>) =>
+          value ? (
+            <OrderLink
+              confirmationNumber={value}
+              organizationSlug={organizationSlug}
+            />
+          ) : (
+            <EmptyCell />
+          ),
       },
       {
         field: "note",
@@ -291,6 +302,7 @@ const PointTransactions = ({
       format,
       handleAdjustPoints,
       numberFilterOperators,
+      organizationSlug,
       stringFilterOperators,
       tAuth,
       tCommon,

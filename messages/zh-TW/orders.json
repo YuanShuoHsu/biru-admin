@@ -74,6 +74,7 @@
     "updateStatus": {
       "confirm": {
         "cancel": "確定要取消訂單 <bold>{orderNumbers}</bold> 嗎？此操作無法復原。",
+        "cashReceived": "請先確認已收到現金，共 <bold>{amount}</bold>。",
         "default": "確定要將訂單 <bold>{orderNumbers}</bold> 變更為 <statusText>{status}</statusText> 嗎？"
       },
       "success": "已將訂單 {orderNumbers} 更新為「{status}」",
@@ -157,6 +158,7 @@
     }
   },
   "board": {
+    "cashDue": "應收現金 {amount}",
     "empty": "目前沒有訂單",
     "title": "訂單看板"
   },

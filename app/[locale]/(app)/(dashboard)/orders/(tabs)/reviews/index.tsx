@@ -9,6 +9,7 @@ import ReplyDialog, { REPLY_FORM_ID } from "./ReplyDialog";
 
 import DataGrid from "@/components/DataGrid";
 import EmptyCell, { renderEmptyableCell } from "@/components/EmptyCell";
+import OrderLink from "@/components/OrderLink";
 
 import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
 import { DEFAULT_PAGE_SIZE, getPageSizeOptions } from "@/constants/pagination";
@@ -289,7 +290,15 @@ const OrderReviews = ({
         field: "confirmationNumber",
         filterable: false,
         headerName: tOrders("confirmationNumber"),
-        renderCell: renderEmptyableCell,
+        renderCell: ({ value }: GridRenderCellParams<StoreOrderReview>) =>
+          value ? (
+            <OrderLink
+              confirmationNumber={value}
+              organizationSlug={organizationSlug}
+            />
+          ) : (
+            <EmptyCell />
+          ),
         sortable: false,
       },
       {
@@ -376,6 +385,7 @@ const OrderReviews = ({
       handleDeleteReply,
       handleReply,
       numberFilterOperators,
+      organizationSlug,
       tOrders,
     ],
   );

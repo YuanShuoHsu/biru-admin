@@ -107,8 +107,12 @@ const IngredientLabelFields = ({
           key={field}
           multiple
           onChange={(_, value) => {
-            setValue(field, value, { shouldValidate: isSubmitted });
-            if (value.length) setValue("containsMeat", true);
+            setValue(field, value, {
+              shouldDirty: true,
+              shouldValidate: isSubmitted,
+            });
+            if (value.length)
+              setValue("containsMeat", true, { shouldDirty: true });
           }}
           options={countryCodes}
           renderInput={(params) => (
@@ -132,7 +136,7 @@ const IngredientLabelFields = ({
             <Checkbox
               checked={geneticallyModified}
               onChange={(_, checked) =>
-                setValue("geneticallyModified", checked)
+                setValue("geneticallyModified", checked, { shouldDirty: true })
               }
             />
           }
@@ -155,6 +159,7 @@ const IngredientLabelFields = ({
           setValue(
             "allergens",
             allergenValues.filter((allergen) => value.includes(allergen)),
+            { shouldDirty: true },
           )
         }
         options={allergenValues.map((value) => ({
@@ -171,7 +176,7 @@ const IngredientLabelFields = ({
         label={`${tInventory("ingredients.vegetarian.label")} ${tCommon("optional")}`}
         onChange={(_event, value) => {
           for (const flag of VEGETARIAN_FLAGS)
-            setValue(flag, value.includes(flag));
+            setValue(flag, value.includes(flag), { shouldDirty: true });
         }}
         options={VEGETARIAN_FLAGS.map((flag) => ({
           children: null,
@@ -185,7 +190,9 @@ const IngredientLabelFields = ({
           control={
             <Checkbox
               checked={labelsConfirmed}
-              onChange={(_, checked) => setValue("labelsConfirmed", checked)}
+              onChange={(_, checked) =>
+                setValue("labelsConfirmed", checked, { shouldDirty: true })
+              }
             />
           }
           label={tInventory("ingredients.labels.confirmed.label")}

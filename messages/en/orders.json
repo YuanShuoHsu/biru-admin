@@ -74,6 +74,7 @@
     "updateStatus": {
       "confirm": {
         "cancel": "Are you sure you want to cancel {count, plural, one {order} other {orders}} <bold>{orderNumbers}</bold>? This action cannot be undone.",
+        "cashReceived": "Make sure you have received the cash first: <bold>{amount}</bold> in total.",
         "default": "Are you sure you want to change {count, plural, one {order} other {orders}} <bold>{orderNumbers}</bold> to <statusText>{status}</statusText>?"
       },
       "success": "{count, plural, one {Order} other {Orders}} {orderNumbers} updated to \"{status}\"",
@@ -157,6 +158,7 @@
     }
   },
   "board": {
+    "cashDue": "Cash due {amount}",
     "empty": "No orders right now",
     "title": "Order Board"
   },
