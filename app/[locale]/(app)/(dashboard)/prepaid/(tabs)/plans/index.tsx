@@ -1,0 +1,255 @@
+"use client";
+
+import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { enqueueSnackbar } from "notistack";
+import { useCallback, useMemo } from "react";
+import useSWR from "swr";
+
+import PrepaidPlanDialog, { PREPAID_PLAN_FORM_ID } from "./PrepaidPlanDialog";
+
+import AuditLogButton from "@/components/AuditLogButton";
+import DataGrid from "@/components/DataGrid";
+
+import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
+
+import { useFormatMoney } from "@/hooks/useFormatMoney";
+
+import { Add, Delete, Edit } from "@mui/icons-material";
+import {
+  Button,
+  Chip,
+  DialogContentText,
+  IconButton,
+  Stack,
+  Tooltip,
+  Typography,
+} from "@mui/material";
+import { styled } from "@mui/material/styles";
+import {
+  type GridColDef,
+  type GridRenderCellParams,
+  useGridApiRef,
+} from "@mui/x-data-grid";
+
+import { useDialogStore } from "@/providers/dialog-store-provider";
+
+import type { PrepaidPlan, PrepaidPlanListResponse } from "@/types/prepaid";
+
+import { getErrorMessage } from "@/utils/errors";
+import { fetcher } from "@/utils/fetcher";
+import { localize } from "@/utils/locale";
+
+const ActionsStack = styled(Stack)(({ theme }) => ({
+  height: "100%",
+  alignItems: "center",
+  gap: theme.spacing(1),
+}));
+
+const ToolbarStack = styled(Stack)(({ theme }) => ({
+  flexWrap: "wrap",
+  alignItems: "center",
+  gap: theme.spacing(2),
+}));
+
+interface PrepaidPlansProps {
+  plans: PrepaidPlanListResponse;
+}
+
+const PrepaidPlans = ({ plans }: PrepaidPlansProps) => {
+  const { setDialog } = useDialogStore((state) => state);
+
+  const format = useFormatter();
+
+  const formatMoney = useFormatMoney();
+
+  const locale = useLocale();
+
+  const apiRef = useGridApiRef();
+
+  const tPrepaid = useTranslations("prepaid");
+
+  const {
+    data: { data: rows } = plans,
+    isValidating,
+    mutate,
+  } = useSWR<PrepaidPlanListResponse>("/api/prepaid-plans", fetcher, {
+    fallbackData: plans,
+    onSuccess: () => {
+      setTimeout(() => {
+        apiRef.current?.autosizeColumns(autosizeOptions);
+      }, 0);
+    },
+  });
+
+  const openDialog = useCallback(
+    (plan: PrepaidPlan | null) => {
+      setDialog({
+        content: <PrepaidPlanDialog mutate={mutate} plan={plan} />,
+        formId: PREPAID_PLAN_FORM_ID,
+        open: true,
+        title: tPrepaid(`plans.actions.${plan ? "update" : "create"}.title`),
+      });
+    },
+    [mutate, setDialog, tPrepaid],
+  );
+
+  const handleDelete = useCallback(
+    ({ id, name: planName }: PrepaidPlan) => {
+      const name = localize(planName, locale);
+
+      setDialog({
+        content: (
+          <DialogContentText>
+            {tPrepaid.rich("plans.actions.delete.confirm", {
+              bold: (chunks) => <strong>{chunks}</strong>,
+              name,
+            })}
+          </DialogContentText>
+        ),
+        onConfirm: async () => {
+          try {
+            await fetcher(`/api/prepaid-plans/${id}`, { method: "DELETE" });
+
+            enqueueSnackbar(
+              tPrepaid("plans.actions.delete.success", { name }),
+              { variant: "success" },
+            );
+          } catch (error) {
+            enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+          }
+
+          mutate();
+        },
+        open: true,
+        title: tPrepaid("plans.actions.delete.title"),
+      });
+    },
+    [locale, mutate, setDialog, tPrepaid],
+  );
+
+  const columns = useMemo<GridColDef[]>(
+    () => [
+      {
+        disableColumnMenu: true,
+        disableExport: true,
+        field: "actions",
+        filterable: false,
+        headerName: tPrepaid("actions"),
+        renderCell: ({ row }: GridRenderCellParams<PrepaidPlan>) => (
+          <ActionsStack direction="row">
+            <Tooltip title={tPrepaid("plans.actions.update.title")}>
+              <IconButton onClick={() => openDialog(row)} size="small">
+                <Edit fontSize="small" />
+              </IconButton>
+            </Tooltip>
+            <AuditLogButton resourceId={row.id} />
+            <Tooltip title={tPrepaid("plans.actions.delete.title")}>
+              <IconButton
+                color="error"
+                onClick={() => handleDelete(row)}
+                size="small"
+              >
+                <Delete fontSize="small" />
+              </IconButton>
+            </Tooltip>
+          </ActionsStack>
+        ),
+        resizable: false,
+        sortable: false,
+      },
+      {
+        field: "name",
+        headerName: tPrepaid("plans.name.label"),
+        valueGetter: (value: PrepaidPlan["name"]) => localize(value, locale),
+      },
+      {
+        field: "catalogItem",
+        headerName: tPrepaid("plans.catalogItem.label"),
+        valueGetter: ({ name }: PrepaidPlan["catalogItem"]) =>
+          localize(name, locale),
+      },
+      {
+        field: "paidQuantity",
+        headerName: tPrepaid("plans.paidQuantity"),
+        type: "number",
+      },
+      {
+        field: "giftQuantity",
+        headerName: tPrepaid("plans.giftQuantity"),
+        type: "number",
+      },
+      {
+        field: "unitPrice",
+        headerName: tPrepaid("unitPrice"),
+        type: "number",
+        valueFormatter: (value: number) => formatMoney(value, null),
+        valueGetter: (value: string) => Number(value),
+      },
+      {
+        field: "total",
+        headerName: tPrepaid("plans.total"),
+        type: "number",
+        valueFormatter: (value: number) => formatMoney(value, null),
+        valueGetter: (_value, { paidQuantity, unitPrice }: PrepaidPlan) =>
+          paidQuantity * Number(unitPrice),
+      },
+      {
+        field: "isActive",
+        headerName: tPrepaid("plans.isActive.label"),
+        renderCell: ({ value }: GridRenderCellParams<PrepaidPlan>) => (
+          <Chip
+            color={value ? "success" : "default"}
+            label={tPrepaid(
+              value ? "plans.isActive.active" : "plans.isActive.inactive",
+            )}
+            size="small"
+            variant="outlined"
+          />
+        ),
+        type: "boolean",
+      },
+      {
+        field: "createdAt",
+        headerName: tPrepaid("plans.createdAt"),
+        type: "dateTime",
+        valueFormatter: (value: Date) => format.dateTime(value, "short"),
+        valueGetter: (value: string) => new Date(value),
+      },
+      {
+        field: "updatedAt",
+        headerName: tPrepaid("plans.updatedAt"),
+        type: "dateTime",
+        valueFormatter: (value: Date) => format.dateTime(value, "short"),
+        valueGetter: (value: string) => new Date(value),
+      },
+    ],
+    [format, formatMoney, handleDelete, locale, openDialog, tPrepaid],
+  );
+
+  return (
+    <>
+      <ToolbarStack direction="row">
+        <Button
+          onClick={() => openDialog(null)}
+          size="small"
+          startIcon={<Add />}
+          variant="contained"
+        >
+          {tPrepaid("plans.actions.create.title")}
+        </Button>
+        <Typography color="textSecondary" variant="body2">
+          {tPrepaid("plans.description")}
+        </Typography>
+      </ToolbarStack>
+      <DataGrid
+        {...DATA_GRID_PROPS}
+        apiRef={apiRef}
+        columns={columns}
+        loading={isValidating}
+        rows={rows}
+      />
+    </>
+  );
+};
+
+export default PrepaidPlans;

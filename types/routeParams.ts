@@ -13,6 +13,7 @@ interface RouteParam {
   menuItemId: string;
   modifierId: string;
   orderId: string;
+  prepaidPlanId: string;
   recipeId: string;
   sectionId: string;
   slug: string;

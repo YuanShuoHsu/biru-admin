@@ -6466,6 +6466,23 @@ export interface paths {
     patch: operations["AdminPrepaidPlansController_update"];
     trace?: never;
   };
+  "/api/prepaid-reports": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 各門市當月預購券的銷售、兌換、退券與月底未兌換的面額 */
+    get: operations["AdminPrepaidReportsController_getReport"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/users/me/prepaid-purchases": {
     parameters: {
       query?: never;
@@ -6511,6 +6528,40 @@ export interface paths {
     put?: never;
     /** 購買預購券：建立只含預購券、以信用卡付款的訂單（限會員） */
     post: operations["OrganizationPrepaidPlansController_purchase"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/prepaid-purchases": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 查詢在本店買過或用過的會員預購券 */
+    get: operations["OrganizationPrepaidPurchasesController_findAll"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/prepaid-purchases/{orderId}/tickets": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 一筆預購券購買的每張券與兌換紀錄 */
+    get: operations["OrganizationPrepaidPurchasesController_findTickets"];
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -16416,6 +16467,8 @@ export interface components {
     OrderMenuItemResponseDto: {
       id: string;
       menuId: string;
+      /** @description 品牌目錄品項 id，用來對應預購券能換的品項 */
+      catalogItemId: string;
       menuSectionId?: string | null;
       name: string;
       description?: string | null;
@@ -16668,6 +16721,8 @@ export interface components {
       ownCupCouponQuantity: number;
       /** @description 可計價品項的 amount 合計，四捨五入到整數；不含優惠券與點數折抵 */
       subtotal: string;
+      /** @description 不用優惠券與點數時的應付金額：subtotal 扣掉 ownCupDiscount */
+      total: string;
     };
     SharedCartItemResponseDto: {
       menuItemId: string;
@@ -17706,6 +17761,54 @@ export interface components {
       /** @description 是否開放購買；未帶為開放 */
       isActive?: boolean;
     };
+    PrepaidReportFiguresDto: {
+      /** @description 本月在本店付款的付費券張數，依付款時間；不含贈送 */
+      soldQuantity: number;
+      soldAmount: number;
+      /** @description 本店賣出的付費券本月在任何門市兌換的張數；核銷隔天才取消的，在取消當月扣回 */
+      redeemedQuantity: number;
+      redeemedAmount: number;
+      /** @description 本店賣出的付費券本月退券的張數，依退款時間 */
+      refundedQuantity: number;
+      refundedAmount: number;
+      /** @description 月底（當月為現在）本店賣出、還沒兌換也沒退券的付費券張數 */
+      outstandingQuantity: number;
+      /** @description 未兌換付費券的面額合計，也就是預收款 */
+      outstandingAmount: number;
+      /** @description 本月在本店兌換的贈送券張數，沒有對應的收入 */
+      giftRedeemedQuantity: number;
+    };
+    PrepaidReportRowDto: {
+      /** @description 本月在本店付款的付費券張數，依付款時間；不含贈送 */
+      soldQuantity: number;
+      soldAmount: number;
+      /** @description 本店賣出的付費券本月在任何門市兌換的張數；核銷隔天才取消的，在取消當月扣回 */
+      redeemedQuantity: number;
+      redeemedAmount: number;
+      /** @description 本店賣出的付費券本月退券的張數，依退款時間 */
+      refundedQuantity: number;
+      refundedAmount: number;
+      /** @description 月底（當月為現在）本店賣出、還沒兌換也沒退券的付費券張數 */
+      outstandingQuantity: number;
+      /** @description 未兌換付費券的面額合計，也就是預收款 */
+      outstandingAmount: number;
+      /** @description 本月在本店兌換的贈送券張數，沒有對應的收入 */
+      giftRedeemedQuantity: number;
+      organizationId: string;
+      organizationName: string;
+      /** @description 本店賣出、本月在其他門市兌換的面額 */
+      redeemedAtOtherStoresAmount: number;
+      /** @description 其他門市賣出、本月在本店兌換的面額 */
+      otherStoresRedeemedHereAmount: number;
+      /** @description redeemedAtOtherStoresAmount − otherStoresRedeemedHereAmount；正數是本店收了錢、由其他門市出餐的淨額 */
+      crossStoreNetAmount: number;
+    };
+    PrepaidReportResponseDto: {
+      month: string;
+      /** @description 全品牌合計 */
+      total: components["schemas"]["PrepaidReportFiguresDto"];
+      rows: components["schemas"]["PrepaidReportRowDto"][];
+    };
     /** @enum {string} */
     PrepaidTicketType: "paid" | "gift" | "replacement";
     /** @enum {string} */
@@ -17740,6 +17843,86 @@ export interface components {
       /** @description 電子郵件與電話至少要有一項，綠界的付款欄位需要 */
       customer: components["schemas"]["CreateOrderCustomerDto"];
       invoice: components["schemas"]["CreateOrderInvoiceDto"];
+    };
+    /** @enum {string} */
+    PrepaidPurchaseFilterField:
+      | "confirmationNumber"
+      | "userEmail"
+      | "userName"
+      | "soldQuantity"
+      | "usableQuantity"
+      | "purchasedAt";
+    /** @enum {string} */
+    PrepaidPurchaseSortField:
+      | "confirmationNumber"
+      | "userEmail"
+      | "userName"
+      | "soldQuantity"
+      | "usableQuantity"
+      | "purchasedAt";
+    PrepaidPurchaseDto: {
+      /** @description 購買的訂單 */
+      orderId: string;
+      confirmationNumber: string | null;
+      /** @description 賣出這筆預購券的門市 */
+      organizationId: string;
+      organizationName: string;
+      userName: string | null;
+      userEmail: string | null;
+      planName: components["schemas"]["LocalizedTextDto"];
+      unitPrice: string;
+      /** @description 付費的張數 */
+      soldQuantity: number;
+      giftQuantity: number;
+      /** @description 還能用的張數，含贈送與補發；不含已被訂單保留或正在退券的 */
+      usableQuantity: number;
+      /** @description 被還沒取餐的訂單保留的張數 */
+      reservedQuantity: number;
+      /** Format: date-time */
+      purchasedAt: string;
+      /**
+       * Format: date-time
+       * @description 票券發行完成的時間；null 表示綠界還沒發行完成
+       */
+      issuedAt: string | null;
+      /** @description 綠界最近一次發行失敗的原因；發行完成後為 null */
+      issueError: string | null;
+      /** @description 價金保管到期日；過了這天券仍可使用，退款由店家自行退給客人 */
+      escrowExpiresOn: string | null;
+      /** @description 這間門市現在能不能退這筆購買；只有賣出的門市能退 */
+      refundable: boolean;
+    };
+    PrepaidPurchaseListResponseDto: {
+      data: components["schemas"]["PrepaidPurchaseDto"][];
+      total: number;
+    };
+    PrepaidRedemptionDto: {
+      orderId: string;
+      confirmationNumber: string | null;
+      /** @description 兌換的門市 */
+      organizationId: string;
+      organizationName: string;
+      /**
+       * Format: date-time
+       * @description 核銷的時間；null 表示券已保留、餐點還沒做好
+       */
+      redeemedAt: string | null;
+    };
+    PurchasedPrepaidTicketDto: {
+      id: string;
+      /** @description 正在退券，已經不能再用 */
+      isRefunding: boolean;
+      /** @description 已被一張還沒取餐的訂單保留；status 為 unused、沒有被保留也不在退券的才能再用 */
+      isReserved: boolean;
+      type: components["schemas"]["PrepaidTicketType"];
+      status: components["schemas"]["PrepaidTicketStatus"];
+      /** @description 綠界的票券序號，可到綠界查詢價金保管；贈送與補發的券為 null */
+      ticketNo: string | null;
+      /** @description 核銷隔天才取消，已另外補發一張給客人 */
+      isReplaced: boolean;
+      redemption: components["schemas"]["PrepaidRedemptionDto"] | null;
+      /** @description 綠界最近一次核銷、取消核銷或退券失敗的原因，系統會自動重試 */
+      settleError: string | null;
     };
     PrepaidRefundPreviewDto: {
       /** @description 會退給客人的總金額，不收手續費 */
@@ -35226,6 +35409,35 @@ export interface operations {
       };
     };
   };
+  AdminPrepaidReportsController_getReport: {
+    parameters: {
+      query: {
+        /** @description 對帳月份（Asia/Taipei） */
+        month: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PrepaidReportResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   MyPrepaidPurchasesController_findMine: {
     parameters: {
       query?: never;
@@ -35435,6 +35647,75 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["QuantCredentialDto"][];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  OrganizationPrepaidPurchasesController_findAll: {
+    parameters: {
+      query?: {
+        filterOperator?: components["schemas"]["FilterOperator"];
+        /** @description 快速搜尋命中的列舉條件,格式為 field:value1,value2 */
+        quickFilterEnums?: string[];
+        sortDirection?: components["schemas"]["SortDirection"];
+        filterField?: components["schemas"]["PrepaidPurchaseFilterField"];
+        /** @description 省略時依購買時間新到舊排序 */
+        sortBy?: components["schemas"]["PrepaidPurchaseSortField"];
+        limit?: number;
+        offset?: number;
+        filterValue?: string;
+        quickFilterValue?: string;
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PrepaidPurchaseListResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  OrganizationPrepaidPurchasesController_findTickets: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+        orderId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PurchasedPrepaidTicketDto"][];
         };
       };
       /** @description Internal server error */
@@ -41394,6 +41675,26 @@ export const prepaidTicketTypeValues: ReadonlyArray<
 export const prepaidTicketStatusValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["PrepaidTicketStatus"]
 > = ["unused", "redeemed", "refunded", "invalid"];
+export const prepaidPurchaseFilterFieldValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["PrepaidPurchaseFilterField"]
+> = [
+  "confirmationNumber",
+  "userEmail",
+  "userName",
+  "soldQuantity",
+  "usableQuantity",
+  "purchasedAt",
+];
+export const prepaidPurchaseSortFieldValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["PrepaidPurchaseSortField"]
+> = [
+  "confirmationNumber",
+  "userEmail",
+  "userName",
+  "soldQuantity",
+  "usableQuantity",
+  "purchasedAt",
+];
 export const pushSubscriptionAppValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["PushSubscriptionApp"]
 > = ["storefront", "admin"];
