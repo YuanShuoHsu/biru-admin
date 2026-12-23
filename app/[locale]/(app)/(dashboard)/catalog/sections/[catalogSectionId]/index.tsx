@@ -214,9 +214,7 @@ const CatalogSectionItems = ({
         content: <DeleteItemDialogContent item={item} />,
         onConfirm: async () => {
           try {
-            await fetcher(`${ITEMS_URL}/${item.id}`, {
-              method: "DELETE",
-            });
+            await fetcher(`${ITEMS_URL}/${item.id}`, { method: "DELETE" });
 
             enqueueSnackbar(
               tCatalog("items.actions.deleteItem.success", {

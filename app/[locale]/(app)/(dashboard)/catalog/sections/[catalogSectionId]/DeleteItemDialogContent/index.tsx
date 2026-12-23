@@ -5,7 +5,12 @@ import useSWR from "swr";
 
 import ErrorAlert from "@/components/ErrorAlert";
 
-import { Alert, CircularProgress, DialogContentText, Stack } from "@mui/material";
+import {
+  Alert,
+  CircularProgress,
+  DialogContentText,
+  Stack,
+} from "@mui/material";
 import { styled } from "@mui/material/styles";
 
 import type {
@@ -32,12 +37,14 @@ const DeleteItemDialogContent = ({ item }: DeleteItemDialogContentProps) => {
   const format = useFormatter();
   const locale = useLocale();
   const tCatalog = useTranslations("catalog");
+  const tCommon = useTranslations("common");
 
-  const { data, error, isLoading, mutate } = useSWR<CatalogItemReferenceListResponse>(
-    `/api/catalog/items/${item.id}/combos`,
-    fetcher,
-    { onError: () => {} },
-  );
+  const { data, error, isValidating, mutate } =
+    useSWR<CatalogItemReferenceListResponse>(
+      `/api/catalog/items/${item.id}/combos`,
+      fetcher,
+      { onError: () => {} },
+    );
 
   return (
     <StyledStack>
@@ -47,7 +54,7 @@ const DeleteItemDialogContent = ({ item }: DeleteItemDialogContentProps) => {
           name: localize(item.name, locale),
         })}
       </DialogContentText>
-      {isLoading && <StyledCircularProgress size={24} />}
+      {isValidating && <StyledCircularProgress aria-label={tCommon("loading")} size={24} />}
       {error && <ErrorAlert onRetry={() => mutate()} />}
       {!!data?.total && (
         <Alert severity="warning">
