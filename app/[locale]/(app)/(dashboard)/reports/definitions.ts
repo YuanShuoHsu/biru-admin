@@ -152,6 +152,9 @@ export const isReportMonth = (value: string | undefined): value is string =>
   /^20\d{2}-(0[1-9]|1[0-2])$/.test(value) &&
   !toStoreDate(`${value}-01`).isAfter(storeToday(), "month");
 
+export const resolveReportMonth = (month: string | undefined) =>
+  isReportMonth(month) ? month : storeToday().format(MONTH_FORMAT);
+
 const INVOICE_PERIOD_COUNT = 30;
 
 const toInvoicePeriod = (date: Dayjs) =>
