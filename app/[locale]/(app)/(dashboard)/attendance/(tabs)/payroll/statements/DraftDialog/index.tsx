@@ -125,7 +125,11 @@ const DraftDialog = ({
     name: "earnings",
   });
 
-  const { reset: resetEarnings, trigger: triggerEarnings } = useSWRMutation(
+  const {
+    isMutating: isLoadingEarnings,
+    reset: resetEarnings,
+    trigger: triggerEarnings,
+  } = useSWRMutation(
     payrollPath(organizationSlug, "org", "earnings"),
     (url: string, { arg }: { arg: { employeeId: string; month: string } }) =>
       fetcher<PayrollEarningInput[]>(`${url}?${new URLSearchParams(arg)}`),
@@ -429,6 +433,7 @@ const DraftDialog = ({
             </EarningRowStack>
           ))}
           <StyledButton
+            disabled={isLoadingEarnings}
             onClick={() => append({ amount: 0, earningTypeId: "" })}
             startIcon={<Add />}
             variant="outlined"
