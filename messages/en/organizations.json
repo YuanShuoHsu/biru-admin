@@ -565,7 +565,19 @@
   },
   "tablets": {
     "label": "Tablets",
-    "hint": "Open tablet mode on the in-store tablet, then select “Add tablet” and enter the 8-character code shown on its screen. You can also scan the QR code on the tablet with your phone to fill in the code.",
+    "hint": "Open the tablet mode address below on the in-store tablet, then select “Add tablet” and enter the 8-character code shown on its screen. You can also scan the QR code on the tablet with your phone to fill in the code.",
+    "link": {
+      "title": "Tablet mode address",
+      "description": "To set up a new tablet, or when the icon is missing from its home screen, scan this QR code with the tablet or enter the address in its browser.",
+      "qrCode": "QR code that opens tablet mode",
+      "url": "Address",
+      "steps": {
+        "order": "When you set up a tablet for the first time, finish pairing before you add the page to the home screen. After that, the “平板模式” icon opens it.",
+        "ipad": "iPad: Open the address in Safari, tap Share → “View More” → “Add to Home Screen”, turn on “Open as Web App”, then tap “Add”.",
+        "android": "Android tablet: Open the address in Chrome, then tap “More” to the right of the address bar → “Install and create shortcut” → “Install”.",
+        "restore": "If the icon is deleted, follow the same steps to add it back. If a pairing code appears again, approve the tablet again and revoke its old entry in the list."
+      }
+    },
     "pairing": {
       "action": "Approve this tablet",
       "message": "Tablet code {code} is waiting for approval and will be paired to “{name}”. Make sure this tablet is in that store before approving it.",

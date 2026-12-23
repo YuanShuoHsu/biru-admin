@@ -6,6 +6,7 @@ import { useCallback, useMemo } from "react";
 import useSWR from "swr";
 
 import CreateTabletDialog from "./CreateTabletDialog";
+import TabletLinkCard from "./TabletLinkCard";
 
 import DataGrid from "@/components/DataGrid";
 
@@ -253,6 +254,7 @@ const OrganizationsSlugTablets = ({
       ) : (
         <Alert severity="info">{tTablets("hint")}</Alert>
       )}
+      <TabletLinkCard />
       <DataGrid
         {...DATA_GRID_PROPS}
         apiRef={apiRef}
