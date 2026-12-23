@@ -25,7 +25,7 @@ import { useDialogStore } from "@/providers/dialog-store-provider";
 import type { CatalogModifierGroup } from "@/types/catalog";
 
 import { getErrorMessage } from "@/utils/errors";
-import { localize } from "@/utils/locale";
+import { localize, toLocalizedFormValue } from "@/utils/locale";
 
 interface CatalogModifierGroupDialogProps {
   group?: CatalogModifierGroup;
@@ -51,7 +51,7 @@ const CatalogModifierGroupDialog = ({
     setValue,
   } = useForm<CatalogModifierGroupForm>({
     defaultValues: {
-      displayName: group?.displayName ?? {},
+      displayName: toLocalizedFormValue(group?.displayName),
       minSelectionCount: group ? String(group.minSelectionCount) : "",
       maxSelectionCount:
         group?.maxSelectionCount == null ? "" : String(group.maxSelectionCount),

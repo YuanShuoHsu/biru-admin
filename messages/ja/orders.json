@@ -74,6 +74,7 @@
     "updateStatus": {
       "confirm": {
         "cancel": "注文 <bold>{orderNumbers}</bold> をキャンセルしてもよろしいですか？この操作は元に戻せません。",
+        "cashReceived": "先に現金 <bold>{amount}</bold>（合計）を受け取ったことを確認してください。",
         "default": "注文 <bold>{orderNumbers}</bold> を <statusText>{status}</statusText> に変更してもよろしいですか？"
       },
       "success": "注文 {orderNumbers} を「{status}」に更新しました",
@@ -157,6 +158,7 @@
     }
   },
   "board": {
+    "cashDue": "現金 {amount} 未収",
     "empty": "現在ご注文はありません",
     "title": "注文ボード"
   },

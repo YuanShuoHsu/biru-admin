@@ -61,7 +61,7 @@ import type {
 import { isUsableBy } from "@/utils/catalog";
 import { getErrorMessage } from "@/utils/errors";
 import { uploadImage } from "@/utils/images";
-import { localize } from "@/utils/locale";
+import { localize, toLocalizedFormValue } from "@/utils/locale";
 
 const IMAGE_UPLOAD_PATH = "/api/images/catalogItem";
 const MAX_PRICE = 99999999.99;
@@ -118,7 +118,7 @@ const CatalogItemDialog = ({
     defaultValues: {
       addOns: item?.addOns ?? [],
       catalogSectionId,
-      description: item?.description ?? {},
+      description: toLocalizedFormValue(item?.description),
       discontinued: item?.discontinued ?? false,
       excludedModifierIds: item?.excludedModifierIds ?? [],
       fixedSpiceLevel: item?.fixedSpiceLevel ?? null,

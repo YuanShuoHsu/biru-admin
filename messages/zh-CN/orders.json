@@ -74,6 +74,7 @@
     "updateStatus": {
       "confirm": {
         "cancel": "确定要取消订单 <bold>{orderNumbers}</bold> 吗？此操作无法撤销。",
+        "cashReceived": "请先确认已收到现金，共 <bold>{amount}</bold>。",
         "default": "确定要将订单 <bold>{orderNumbers}</bold> 变更为 <statusText>{status}</statusText> 吗？"
       },
       "success": "已将订单 {orderNumbers} 更新为「{status}」",
@@ -157,6 +158,7 @@
     }
   },
   "board": {
+    "cashDue": "应收现金 {amount}",
     "empty": "目前没有订单",
     "title": "订单看板"
   },
