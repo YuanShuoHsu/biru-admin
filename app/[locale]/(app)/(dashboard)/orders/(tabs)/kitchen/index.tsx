@@ -216,16 +216,21 @@ const OrdersKitchen = ({
       const remaining = item.orderQuantity - item.refundedQuantity;
       if (remaining <= 0) continue;
 
-      const size = item.modifiers?.find(({ cupSize }) => cupSize);
-      const key = `${item.menuItemId}:${size?.cupSize ?? ""}`;
-      const label = size
-        ? `${item.menuItemName}${tCommon("parenthesisOpen")}${size.modifierName}${tCommon("parenthesisClose")}`
-        : item.menuItemName;
+      for (const { menuItemId, menuItemName, modifiers } of [
+        item,
+        ...(item.addOns ?? []),
+      ]) {
+        const size = modifiers?.find(({ cupSize }) => cupSize);
+        const key = `${menuItemId}:${size?.cupSize ?? ""}`;
+        const label = size
+          ? `${menuItemName}${tCommon("parenthesisOpen")}${size.modifierName}${tCommon("parenthesisClose")}`
+          : menuItemName;
 
-      allDayCounts.set(key, {
-        label,
-        quantity: (allDayCounts.get(key)?.quantity ?? 0) + remaining,
-      });
+        allDayCounts.set(key, {
+          label,
+          quantity: (allDayCounts.get(key)?.quantity ?? 0) + remaining,
+        });
+      }
     }
 
   const renderItem = (item: KitchenOrderItem) => {
