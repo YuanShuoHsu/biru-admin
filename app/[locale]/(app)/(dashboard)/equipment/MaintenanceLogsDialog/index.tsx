@@ -151,7 +151,8 @@ const MaintenanceLogsDialog = ({
         ({ id, overdue }) => overdue && id !== values.taskId,
       );
       if (nextTask) setValue("taskId", nextTask.id);
-      else if (updatedTasks?.every(({ overdue }) => !overdue)) closeDialog();
+      else if (!updatedTasks || updatedTasks.every(({ overdue }) => !overdue))
+        closeDialog();
     } catch (error) {
       enqueueSnackbar(getErrorMessage(error), { variant: "error" });
     }
