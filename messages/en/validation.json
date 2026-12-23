@@ -331,6 +331,7 @@
     "required": "Servings wasted is required."
   },
   "slug": {
+    "format": "Slug can only contain letters, numbers, hyphens (-) and underscores (_).",
     "letter": "Slug must contain at least one letter.",
     "required": "Slug is required."
   },
