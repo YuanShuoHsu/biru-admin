@@ -102,6 +102,11 @@
       "helperText": "단일 항목 또는 섹션 전체를 지정할 수 있습니다. 주문 시 이 순서로 표시됩니다",
       "label": "추가 구매",
       "placeholder": "항목 또는 섹션 추가",
+      "price": {
+        "helperText": "비워 두면 단품 가격이 적용됩니다. 단품 가격보다 비싸도 단품 가격이 적용됩니다",
+        "label": "추가 구매가",
+        "placeholder": "예: 30"
+      },
       "wholeSection": "섹션 전체"
     },
     "catalogSectionId": {
