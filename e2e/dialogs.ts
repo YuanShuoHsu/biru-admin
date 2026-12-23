@@ -86,3 +86,20 @@ export const fillTime = async (
     .click();
   await page.keyboard.type(digits);
 };
+
+// 列上的圖示按鈕；停用時提示文字在外層，按鈕本身沒有名稱
+export const openFromRow = async (
+  page: Page,
+  row: Locator,
+  action: string,
+  title: RegExp | string = action,
+) => {
+  const dialog = page.getByRole("dialog", { name: title });
+  await expect(async () => {
+    if (!(await dialog.isVisible()))
+      await row.getByLabel(action, { exact: true }).click({ timeout: 1_000 });
+    await expect(dialog).toBeVisible({ timeout: 1_000 });
+  }).toPass();
+
+  return dialog;
+};

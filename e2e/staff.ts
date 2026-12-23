@@ -1,6 +1,10 @@
 import { type APIRequestContext, type Browser, expect } from "@playwright/test";
 
-import type { AttendanceRequest, AttendanceShift } from "@/types/attendance";
+import type {
+  AttendanceRequest,
+  AttendanceShift,
+  SaveAttendanceEmployee,
+} from "@/types/attendance";
 
 import { postAuth, registerMember, signInWithTotp } from "./accounts";
 import { API_URL } from "./catalogItems";
@@ -77,8 +81,7 @@ export const saveEmployee = async (
   storeAdmin: APIRequestContext,
   { url }: Attendance,
   request: APIRequestContext,
-  // 沒指定就固定週五例假、週六休息
-  { regularLeaveWeekday = 5, restDayWeekday = 6 } = {},
+  changes: Partial<SaveAttendanceEmployee> = {},
 ) => {
   const { id } = await json<{ id: string }>(
     await storeAdmin.put(`${url}/employees`, {
@@ -90,12 +93,14 @@ export const saveEmployee = async (
         legalStatus: "national",
         nursingPeriods: [],
         pregnancyPeriods: [],
-        regularLeaveWeekday,
-        restDayWeekday,
+        // 週五例假、週六休息
+        regularLeaveWeekday: 5,
+        restDayWeekday: 6,
         studentVacations: [],
         userId: await userIdOf(request),
         workPermits: [],
-      },
+        ...changes,
+      } satisfies SaveAttendanceEmployee,
     }),
   );
 
@@ -112,7 +117,7 @@ export const newStaffPage = async (browser: Browser, { request }: Staff) => {
 
 // 開店的平台管理員是店主，另外請一位店長
 export const test = storeTest.extend<
-  { attendance: Attendance; employee: Employee },
+  { attendance: Attendance; colleague: Staff; employee: Employee },
   { staff: Staff }
 >({
   attendance: async ({ store, storeAdmin }, provide) => {
@@ -158,7 +163,8 @@ export const test = storeTest.extend<
       url,
     });
   },
-  employee: async ({ attendance, staff, store, storeAdmin }, provide) => {
+  // 已加入門市，還沒設定成員工
+  colleague: async ({ staff, store, storeAdmin }, provide) => {
     const invited = await json<{ id: string }>(
       await postAuth(storeAdmin, "organization/invite-member", {
         email: staff.email,
@@ -172,9 +178,12 @@ export const test = storeTest.extend<
       }),
     );
 
+    await provide(staff);
+  },
+  employee: async ({ attendance, colleague, storeAdmin }, provide) => {
     await provide({
-      ...staff,
-      id: await saveEmployee(storeAdmin, attendance, staff.request),
+      ...colleague,
+      id: await saveEmployee(storeAdmin, attendance, colleague.request),
     });
   },
   staff: [

@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 
 import type { AttendanceShift } from "@/types/attendance";
 
-import { openDialog } from "./dialogs";
+import { openDialog, openFromRow } from "./dialogs";
 import {
   addDays,
   at,
@@ -24,17 +24,6 @@ const actionOf = (page: Page, email: string, title: string) =>
     .filter({ hasText: email })
     .getByLabel(title, { exact: true })
     .getByRole("button");
-
-const openAction = async (page: Page, email: string, title: string) => {
-  const dialog = page.getByRole("dialog", { name: title });
-  await expect(async () => {
-    if (!(await dialog.isVisible()))
-      await actionOf(page, email, title).click({ timeout: 1_000 });
-    await expect(dialog).toBeVisible({ timeout: 1_000 });
-  }).toPass();
-
-  return dialog;
-};
 
 const correctionOf = (shift: AttendanceShift, date: string, to: string) => ({
   correctedEvents: [
@@ -67,16 +56,11 @@ test("a correction waits for another manager, who rejects it with a reason", asy
     await staffPage.goto(
       `/en/attendance/mine/shifts?organization=${store.slug}`,
     );
-    const dialog = staffPage.getByRole("dialog", { name: "Correction" });
-    await expect(async () => {
-      if (!(await dialog.isVisible()))
-        await staffPage
-          .getByRole("row")
-          .getByLabel("Correction", { exact: true })
-          .getByRole("button")
-          .click({ timeout: 1_000 });
-      await expect(dialog).toBeVisible({ timeout: 1_000 });
-    }).toPass();
+    const dialog = await openFromRow(
+      staffPage,
+      staffPage.getByRole("row").nth(1),
+      "Correction",
+    );
     // 打卡時間預設是排定的上下班時間
     await dialog.getByRole("textbox", { name: "Reason" }).fill("Forgot");
     await dialog.getByRole("button", { name: "Save" }).click();
@@ -111,7 +95,11 @@ test("a correction waits for another manager, who rejects it with a reason", asy
       page.getByRole("tab", { name: /^Approvals\s*1$/ }),
     ).toBeVisible();
 
-    const dialog = await openAction(page, employee.email, "Reject");
+    const dialog = await openFromRow(
+      page,
+      page.getByRole("row").filter({ hasText: employee.email }),
+      "Reject",
+    );
     await expect(dialog.getByText("Forgot")).toBeVisible();
     await dialog.getByRole("button", { name: "Reject" }).click();
     // 沒寫原因不能駁回
@@ -284,9 +272,11 @@ test("finds missing punches and rejects time worked outside the schedule", async
   await incomplete.click();
   await expect(rows).toHaveCount(2);
 
-  const dialog = await openAction(
+  const dialog = await openFromRow(
     page,
-    employee.email,
+    rows.filter({
+      has: page.getByLabel("Reject time outside schedule", { exact: true }),
+    }),
     "Reject time outside schedule",
   );
   await dialog.getByRole("textbox", { name: "Review reason" }).fill("No need");
