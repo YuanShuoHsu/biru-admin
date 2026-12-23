@@ -51,7 +51,7 @@ const openRoster = (page: Page, slug: string, date: string) =>
 const eventOf = (page: Page, name: string) =>
   page
     .getByRole("button")
-    .filter({ has: page.getByText(name, { exact: true }) });
+    .filter({ has: page.getByText(new RegExp(`^${name}( ·| \\d|$)`)) });
 
 // 沒有有效健檢或衛生訓練的人，排班時會提醒
 const qualify = async (
@@ -192,9 +192,12 @@ test("edits a shift from the roster, undoes it, then cancels and restores it", a
 
   await openRoster(page, store.slug, monday);
   const editing = page.getByRole("dialog", { name: "Edit shift" });
+  // 平板點班次會先出現工具列，再按編輯
+  const edit = page.getByRole("button", { exact: true, name: "Edit event" });
   const openShift = () =>
     expect(async () => {
-      if (!(await editing.isVisible()))
+      if (await edit.isVisible()) await edit.click({ timeout: 1_000 });
+      else if (!(await editing.isVisible()))
         await eventOf(page, employee.name).click({ timeout: 1_000 });
       await expect(editing).toBeVisible({ timeout: 1_000 });
     }).toPass();
