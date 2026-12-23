@@ -13954,6 +13954,20 @@ export interface components {
     SupplierIngredientResponseDto: {
       id: string;
       name: components["schemas"]["LocalizedTextDto"];
+      unitCode: components["schemas"]["UnitCode"];
+      inventoryLevel: string;
+      unlimitedStock: boolean;
+      /** @description inventoryLevel 顯示用的單位；不參與 unitCode 的換算 */
+      inventoryLevelUnitText?: string | null;
+      /** @description 一個包裝的價錢；無 purchasing 權限時不回傳 */
+      price?: string | null;
+      priceCurrency: string;
+      /** @description 包裝量，與 eligibleQuantity 相同 */
+      packageQuantity?: string | null;
+      /** @description packageQuantity 的單位 */
+      packageUnitCode?: components["schemas"]["UnitCode"] | null;
+      /** @description 一個包裝換算為基準單位的量 */
+      packageBaseQuantity?: number | null;
     };
     SupplierResponseDto: {
       id: string;
