@@ -39,7 +39,7 @@ import type {
   AttendanceParentalChildPage,
 } from "@/types/attendance";
 
-import { attendancePath } from "@/utils/attendance";
+import { attendancePath, toStoreDate } from "@/utils/attendance";
 import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
 
@@ -307,11 +307,9 @@ const ChildrenDialog = ({
       <DatePicker
         label={tAttendance("childBirthDate")}
         onChange={(value) =>
-          setValue(
-            "birthDate",
-            value?.isValid() ? value.startOf("day").toISOString() : "",
-            { shouldValidate: isSubmitted },
-          )
+          setValue("birthDate", toStoreDate(value), {
+            shouldValidate: isSubmitted,
+          })
         }
         slotProps={{
           textField: {

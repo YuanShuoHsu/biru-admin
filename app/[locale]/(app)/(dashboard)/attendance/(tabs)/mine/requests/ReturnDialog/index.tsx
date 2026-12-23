@@ -23,7 +23,11 @@ import { useDialogStore } from "@/providers/dialog-store-provider";
 
 import type { AttendanceRequest } from "@/types/attendance";
 
-import { attendancePath, getStatutoryLeaveName } from "@/utils/attendance";
+import {
+  attendancePath,
+  getStatutoryLeaveName,
+  toStoreDate,
+} from "@/utils/attendance";
 import { fetcher } from "@/utils/fetcher";
 import { getErrorMessage } from "@/utils/errors";
 
@@ -135,11 +139,9 @@ const ReturnDialog = ({
       <DatePicker
         label={tAttendance("returnsAt")}
         onChange={(date) =>
-          setValue(
-            "returnsAt",
-            date?.isValid() ? date.startOf("day").toISOString() : "",
-            { shouldValidate: isSubmitted },
-          )
+          setValue("returnsAt", toStoreDate(date), {
+            shouldValidate: isSubmitted,
+          })
         }
         slotProps={{
           textField: {

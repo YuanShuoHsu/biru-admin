@@ -3,7 +3,7 @@
 import dayjs from "dayjs";
 import { useFormatter, useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
-import { type BaseSyntheticEvent, useState } from "react";
+import { type BaseSyntheticEvent, useMemo, useState } from "react";
 import { useFieldArray, useForm, useWatch } from "react-hook-form";
 import useSWR from "swr";
 
@@ -170,6 +170,10 @@ const InventoryReceiptDialog = ({
     control,
     name: ["items", "receivedAt"],
   });
+  const receivedAtDate = useMemo(
+    () => (receivedAt ? dayjs(receivedAt) : null),
+    [receivedAt],
+  );
 
   const [supplier, setSupplier] = useState<Supplier | null>(null);
   const supplierSearch = useServerSearchOptions(
@@ -352,7 +356,7 @@ const InventoryReceiptDialog = ({
           },
         }}
         timezone={STORE_TIMEZONE}
-        value={receivedAt ? dayjs(receivedAt) : null}
+        value={receivedAtDate}
       />
       <Typography variant="subtitle2">
         {tInventory("receipts.items.label")}
