@@ -123,7 +123,9 @@ const ChecklistToday = ({
         content: (
           <ChecklistItemDialog
             item={item}
-            onSubmit={(dto) => fill(run, item.id, dto)}
+            onSubmit={(dto) =>
+              fill(run, item.id, { ...dto, previousFilledAt: item.filledAt })
+            }
             rangeText={getRangeText(item)}
           />
         ),

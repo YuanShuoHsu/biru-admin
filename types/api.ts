@@ -2206,6 +2206,40 @@ export interface paths {
     patch: operations["AdminCatalogController_updateModifier"];
     trace?: never;
   };
+  "/api/catalog/imports/{kind}/template.csv": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 下載品牌目錄匯入範本 CSV */
+    get: operations["CatalogImportsController_template"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/catalog/imports/{kind}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 以 CSV 匯入品牌目錄：以繁體中文名稱比對，同名更新、沒有就新增，留白不改；任一列有錯就全部不寫入 */
+    post: operations["CatalogImportsController_import"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/catalog": {
     parameters: {
       query?: never;
@@ -11804,6 +11838,11 @@ export interface components {
        * @example 2026-11-27
        */
       businessDate?: string;
+      /**
+       * Format: date-time
+       * @description 畫面上這個項目的 filledAt，尚未填寫時為 null；數值項目與伺服器不同時回 409 checklistItemAlreadyFilled
+       */
+      previousFilledAt?: string | null;
     };
     ChecklistRunListResponseDto: {
       data: components["schemas"]["ChecklistRunDto"][];
@@ -14380,6 +14419,8 @@ export interface components {
       name?: string;
       /** @description 匯入食譜時，會因不在檔案裡而從既有食譜刪除的食材（繁體中文名稱） */
       removedIngredients?: string[];
+      /** @description 匯入品牌品項時，會因不在檔案裡而從既有品項移除的選項群組（繁體中文名稱） */
+      removedModifierGroups?: string[];
       /** @description 匯入食譜改綁客製選項時，原本綁定的選項（群組名稱=選項名稱） */
       replacedModifier?: string;
       errors: components["schemas"]["ImportRowErrorDto"][];
@@ -25238,6 +25279,69 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["CatalogModifierResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  CatalogImportsController_template: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        kind: "modifiers" | "items" | "sections" | "modifier-groups";
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "text/csv": string;
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  CatalogImportsController_import: {
+    parameters: {
+      query?: {
+        /** @description 只回傳每一列的結果，不寫入 */
+        dryRun?: boolean;
+      };
+      header?: never;
+      path: {
+        kind: "modifiers" | "items" | "sections" | "modifier-groups";
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "multipart/form-data": components["schemas"]["CsvUploadDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ImportResultDto"];
         };
       };
       /** @description Internal server error */
@@ -39392,6 +39496,12 @@ export const pathsApiCouponsGetParametersQueryLangValues: ReadonlyArray<
 export const pathsApiOrganizationsOrganizationSlugCouponsGetParametersQueryLangValues: ReadonlyArray<
   FlattenedDeepRequired<paths>["/api/organizations/{organizationSlug}/coupons"]["get"]["parameters"]["query"]["lang"]
 > = ["en", "ja", "ko", "zh-CN", "zh-TW"];
+export const pathsApiCatalogImportsKindTemplateCsvGetParametersPathKindValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/catalog/imports/{kind}/template.csv"]["get"]["parameters"]["path"]["kind"]
+> = ["modifiers", "items", "sections", "modifier-groups"];
+export const pathsApiCatalogImportsKindPostParametersPathKindValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/catalog/imports/{kind}"]["post"]["parameters"]["path"]["kind"]
+> = ["modifiers", "items", "sections", "modifier-groups"];
 export const pathsApiOrganizationsOrganizationSlugCatalogImagesKindPostParametersPathKindValues: ReadonlyArray<
   FlattenedDeepRequired<paths>["/api/organizations/{organizationSlug}/catalog/images/{kind}"]["post"]["parameters"]["path"]["kind"]
 > = ["catalogSection", "catalogItem", "catalogModifier"];
