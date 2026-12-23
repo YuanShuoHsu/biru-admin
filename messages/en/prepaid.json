@@ -60,7 +60,10 @@
       "amountWithQuantity": "Refund amount ({count, plural, one {# voucher} other {# vouchers}})",
       "confirm": "Refund all unused paid vouchers of {name} for <bold>{customer}</bold> at the price paid, with no fee. This cannot be undone.",
       "manualAmount": "ECPay cannot refund {amount} of this. The store must return it to the customer directly.",
+      "manualRequired": "Return {amount} to {customer} yourself. ECPay will not refund this amount.",
+      "pending": "ECPay has not confirmed the {amount} refund to {customer} yet. Do not refund again; the system will check it automatically.",
       "previewFailed": "Could not calculate the refund amount ({reason}). Close and try again.",
+      "rejected": "ECPay did not refund {amount} of this. See “Voucher details” for the reason.",
       "reserved": "{count, plural, one {# voucher is} other {# vouchers are}} in use by an order and will not be refunded.",
       "retryBlocked": "This refund was not submitted successfully. Close this window, open it again and check the amount before you retry.",
       "success": "Refunded {amount} to {customer}",
@@ -72,6 +75,7 @@
     "tickets": {
       "empty": "No vouchers issued yet",
       "redeemedAt": "Used {time} at {organizationName}, order",
+      "refundRejected": "ECPay refused to refund this voucher; it will not be retried ({reason})",
       "reservedAt": "In use at {organizationName}, order",
       "settleError": "ECPay could not process this; it will retry ({reason})",
       "status": {

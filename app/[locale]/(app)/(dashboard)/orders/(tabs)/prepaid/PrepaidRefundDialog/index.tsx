@@ -43,6 +43,9 @@ import { getErrorMessage } from "@/utils/errors";
 import { type FetchError, fetcher } from "@/utils/fetcher";
 import { localize } from "@/utils/locale";
 
+const sumAmounts = (refunds: OrderRefund[]) =>
+  refunds.reduce((sum, { amount }) => sum + Number(amount), 0);
+
 const TotalStack = styled(Stack)({
   alignItems: "center",
   justifyContent: "space-between",
@@ -120,16 +123,49 @@ const PrepaidRefundDialog = ({
         method: "POST",
       });
 
-      enqueueSnackbar(
-        tPrepaid("purchases.refund.success", {
-          amount: formatMoney(
-            refunds.reduce((sum, { amount }) => sum + Number(amount), 0),
-            null,
-          ),
-          customer,
-        }),
-        { variant: "success" },
+      const confirmed = refunds.filter(({ status }) => status !== "pending");
+      const refundedAmount = sumAmounts(
+        confirmed.filter(({ channel }) => channel === "ecpay"),
       );
+      const manualAmount = sumAmounts(
+        confirmed.filter(({ channel }) => channel === "manual"),
+      );
+      const pendingAmount = sumAmounts(
+        refunds.filter(({ status }) => status === "pending"),
+      );
+      const rejectedAmount = preview.amount - sumAmounts(refunds);
+
+      if (refundedAmount > 0)
+        enqueueSnackbar(
+          tPrepaid("purchases.refund.success", {
+            amount: formatMoney(refundedAmount, null),
+            customer,
+          }),
+          { variant: "success" },
+        );
+      if (manualAmount > 0)
+        enqueueSnackbar(
+          tPrepaid("purchases.refund.manualRequired", {
+            amount: formatMoney(manualAmount, null),
+            customer,
+          }),
+          { persist: true, variant: "warning" },
+        );
+      if (pendingAmount > 0)
+        enqueueSnackbar(
+          tPrepaid("purchases.refund.pending", {
+            amount: formatMoney(pendingAmount, null),
+            customer,
+          }),
+          { persist: true, variant: "warning" },
+        );
+      if (rejectedAmount > 0)
+        enqueueSnackbar(
+          tPrepaid("purchases.refund.rejected", {
+            amount: formatMoney(rejectedAmount, null),
+          }),
+          { persist: true, variant: "warning" },
+        );
 
       const failedInvoice = refunds.find(
         ({ invoiceAction }) => invoiceAction === "failed",
