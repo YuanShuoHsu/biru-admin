@@ -49,7 +49,7 @@ import type { ServingTemperature, SpiceLevel } from "@/types/menus";
 
 import { getErrorMessage } from "@/utils/errors";
 import { uploadImage } from "@/utils/images";
-import { localize } from "@/utils/locale";
+import { localize, toLocalizedFormValue } from "@/utils/locale";
 
 const IMAGE_UPLOAD_PATH = "/api/images/catalogModifier";
 const MAX_PRICE = 99999999.99;
@@ -104,7 +104,7 @@ const CatalogModifierDialog = ({
       cupSeal: modifier?.cupSeal ?? null,
       cupSize: modifier?.cupSize ?? null,
       customerProvidedCup: modifier?.customerProvidedCup ?? false,
-      displayName: modifier?.displayName ?? {},
+      displayName: toLocalizedFormValue(modifier?.displayName),
       excludesModifierIds: modifier?.excludesModifierIds ?? [],
       priceAdjustment: modifier?.priceAdjustment ?? "",
       requiresModifierIds: modifier?.requiresModifierIds ?? [],

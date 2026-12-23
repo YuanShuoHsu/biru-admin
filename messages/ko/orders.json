@@ -74,6 +74,7 @@
     "updateStatus": {
       "confirm": {
         "cancel": "주문 <bold>{orderNumbers}</bold>을(를) 취소하시겠습니까? 이 작업은 되돌릴 수 없습니다.",
+        "cashReceived": "먼저 현금 총 <bold>{amount}</bold>을(를) 받았는지 확인해 주세요.",
         "default": "주문 <bold>{orderNumbers}</bold>을(를) <statusText>{status}</statusText>(으)로 변경하시겠습니까?"
       },
       "success": "주문 {orderNumbers}을(를) '{status}'(으)로 변경했습니다",
@@ -157,6 +158,7 @@
     }
   },
   "board": {
+    "cashDue": "받을 현금 {amount}",
     "empty": "현재 주문이 없습니다",
     "title": "주문 보드"
   },

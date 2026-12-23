@@ -240,7 +240,7 @@
       "placeholder": "Please enter your Stock change notes"
     },
     "unitCode": {
-      "changeWarning": "After changing the unit, enter the stock and the low stock threshold again. Recipe quantities are not converted, so update the recipes that use this ingredient.",
+      "changeWarning": "After changing the unit, enter the stock and the low stock threshold again. The existing lots are cleared and the recounted stock has no expiry date. Recipe quantities are not converted, so update the recipes that use this ingredient.",
       "label": "Unit",
       "placeholder": "Please select your unit"
     },
@@ -250,7 +250,7 @@
     "unlimitedStock": {
       "helperText": "When checked, stock is not deducted and no low-stock notifications are sent. Cost still counts.",
       "label": "Unlimited stock",
-      "recountHint": "Stock was not deducted while unlimited. Please recount."
+      "recountHint": "Stock was not deducted while unlimited. Please recount. The existing lots are cleared and the recounted stock has no expiry date."
     },
     "url": {
       "label": "Product link",
