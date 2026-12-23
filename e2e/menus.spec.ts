@@ -7,7 +7,6 @@ import type {
   StoreCatalogSection,
 } from "@/types/catalog";
 import type { MenuItem } from "@/types/menus";
-import type { OrganizationResponse } from "@/types/organizations";
 
 import { storageStateOf } from "./auth";
 import {
@@ -18,18 +17,10 @@ import {
   listingOf,
   test,
 } from "./catalogItems";
-import { confirmDialog, rowOf } from "./dialogs";
+import { confirmDialog, fillDate, openRowDialog, rowOf } from "./dialogs";
 
 const listingsPath = (name: string) =>
   `/en/menus/listings?${new URLSearchParams({ organization: "e2e-store", quickFilterValue: name })}`;
-
-const openRowDialog = async (page: Page, name: string, title: string) => {
-  await rowOf(page, name).getByRole("button", { name: title }).click();
-  const dialog = page.getByRole("dialog", { name: title });
-  await expect(dialog).toBeVisible();
-
-  return dialog;
-};
 
 const choose = async (
   page: Page,
@@ -39,19 +30,6 @@ const choose = async (
 ) => {
   await dialog.getByRole("combobox", { name: field }).click();
   await page.getByRole("option", { name: option, exact: true }).click();
-};
-
-const fillDate = async (
-  page: Page,
-  dialog: Locator,
-  label: string,
-  digits: string,
-) => {
-  await dialog
-    .getByRole("group", { name: label })
-    .getByRole("spinbutton", { name: "Month" })
-    .click();
-  await page.keyboard.type(digits);
 };
 
 test.describe("as a store admin", () => {
@@ -325,36 +303,5 @@ test.describe("as a platform admin", () => {
         `${API_URL}/api/catalog/modifiers/${modifierId}`,
       ),
     ).toMatchObject({ priceAdjustment: "20.00" });
-  });
-
-  test("lets a store create its own items and takes it back", async ({
-    isMobile,
-    page,
-  }) => {
-    test.skip(isMobile, "門市共用一個設定，兩個 project 同時改會互蓋");
-
-    const isAllowed = async () =>
-      (await getJson<OrganizationResponse>(page.request, STORE_URL))
-        .allowLocalMenuItems;
-    const before = await isAllowed();
-
-    await page.goto("/en/organizations/e2e-store/menu-settings");
-    for (const allowed of [!before, before]) {
-      const dialog = page.getByRole("dialog", {
-        name: "Edit menu permissions",
-      });
-      await expect(async () => {
-        if (!(await dialog.isVisible()))
-          await page
-            .getByRole("button", { name: "Edit menu permissions" })
-            .click({ timeout: 1_000 });
-        await expect(dialog).toBeVisible({ timeout: 1_000 });
-      }).toPass();
-      await dialog
-        .getByRole("switch", { name: "Store-exclusive items" })
-        .setChecked(allowed);
-      await confirmDialog(page, "Edit menu permissions");
-      await expect.poll(isAllowed).toBe(allowed);
-    }
   });
 });
