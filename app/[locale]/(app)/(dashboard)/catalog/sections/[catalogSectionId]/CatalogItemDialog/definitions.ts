@@ -72,6 +72,7 @@ export const useCatalogItemFormSchema = () => {
         z.object({
           catalogItemId: z.string().nullable(),
           catalogSectionId: z.string().nullable(),
+          price: z.string().trim(),
         }),
       ),
     })

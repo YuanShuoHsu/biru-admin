@@ -102,6 +102,11 @@
       "helperText": "単品またはセクション全体を指定できます。注文時にこの順番で表示されます",
       "label": "追加購入",
       "placeholder": "品目またはセクションを追加",
+      "price": {
+        "helperText": "空欄の場合は単品の価格です。単品より高い場合も単品の価格になります",
+        "label": "追加購入の価格",
+        "placeholder": "例：30"
+      },
       "wholeSection": "セクション全体"
     },
     "catalogSectionId": {
