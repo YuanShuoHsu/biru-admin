@@ -120,7 +120,19 @@ test("lets another platform admin join a store", async ({
     storageState: await other.storageState(),
   });
   const page = await context.newPage();
+  // 其他測試也在開門市，用搜尋避免排到第二頁
   await page.goto("/en/organizations");
+  const search = page.getByPlaceholder("Please enter your search keywords");
+  await expect(async () => {
+    if (!(await search.isVisible()))
+      await page
+        .getByRole("button", { name: "Search", exact: true })
+        .click({ timeout: 1_000 });
+    await search.fill(store.name, { timeout: 1_000 });
+    await expect(rowOf(page, store.name).first()).toBeVisible({
+      timeout: 1_000,
+    });
+  }).toPass();
   await expect(rowOf(page, store.name).first()).toContainText("Not joined");
 
   await openRowDialog(page, store.name, "Join as platform admin");

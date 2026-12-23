@@ -1,6 +1,6 @@
 import { type APIRequestContext, type Page, expect } from "@playwright/test";
 
-import type { AttendanceShift } from "@/types/attendance";
+import type { AttendanceMember, AttendanceShift } from "@/types/attendance";
 
 import { postAuth } from "./accounts";
 import { confirmDialog, fillDate, fillTime, openDialog } from "./dialogs";
@@ -47,8 +47,11 @@ const openRoster = (page: Page, slug: string, date: string) =>
     `/en/attendance/schedule/calendar?date=${date}&organization=${slug}&view=week`,
   );
 
-const eventOf = (page: Page, name: string, time: string) =>
-  page.getByRole("button", { name: new RegExp(`${name}.*${time}`) });
+// 欄位太窄時週曆只顯示姓名、不顯示時間，時間以存下的班次為準
+const eventOf = (page: Page, name: string) =>
+  page
+    .getByRole("button")
+    .filter({ has: page.getByText(name, { exact: true }) });
 
 // 沒有有效健檢或衛生訓練的人，排班時會提醒
 const qualify = async (
@@ -161,7 +164,7 @@ test("rosters two people weekly from a shift type and warns about missing hygien
   await dialog.getByRole("button", { name: "Save" }).click();
 
   await expect(page.getByText(/^Added 4 shifts for/)).toBeVisible();
-  await expect(eventOf(page, employee.name, "09:00")).toBeVisible();
+  await expect(eventOf(page, employee.name)).toBeVisible();
   expect(activeOf(await attendance.shifts())).toEqual(
     [monday, addDays(monday, 7)].flatMap((date) =>
       [ownerId, employee.id].sort().map((id) => shiftOn(id, date)),
@@ -192,7 +195,7 @@ test("edits a shift from the roster, undoes it, then cancels and restores it", a
   const openShift = () =>
     expect(async () => {
       if (!(await editing.isVisible()))
-        await eventOf(page, employee.name, "09:00").click({ timeout: 1_000 });
+        await eventOf(page, employee.name).click({ timeout: 1_000 });
       await expect(editing).toBeVisible({ timeout: 1_000 });
     }).toPass();
 
@@ -210,14 +213,14 @@ test("edits a shift from the roster, undoes it, then cancels and restores it", a
     await expect(
       page.getByText(`Updated ${employee.name}'s shift`),
     ).toBeVisible();
-    await expect(eventOf(page, "E2E", "10:00")).toBeVisible();
+    await expect(eventOf(page, "E2E")).toBeVisible();
     await expectShifts([shiftOn(ownerId, monday, "10:00", "17:00")]);
   });
 
   await test.step("undo the change", async () => {
     await page.getByRole("button", { name: "Undo" }).click();
 
-    await expect(eventOf(page, employee.name, "09:00")).toBeVisible();
+    await expect(eventOf(page, employee.name)).toBeVisible();
     await expectShifts(original);
   });
 
@@ -228,7 +231,7 @@ test("edits a shift from the roster, undoes it, then cancels and restores it", a
     await expect(
       page.getByText(`Cancelled ${employee.name}'s shift`),
     ).toBeVisible();
-    await expect(eventOf(page, employee.name, "09:00")).toHaveCount(0);
+    await expect(eventOf(page, employee.name)).toHaveCount(0);
     await expectShifts([]);
   });
 
@@ -238,7 +241,7 @@ test("edits a shift from the roster, undoes it, then cancels and restores it", a
     await expect(
       page.getByText(`Restored ${employee.name}'s shift`),
     ).toBeVisible();
-    await expect(eventOf(page, employee.name, "09:00")).toBeVisible();
+    await expect(eventOf(page, employee.name)).toBeVisible();
     await expectShifts(original);
   });
 });
@@ -292,7 +295,7 @@ test("copies a week forward, skips what clashes and undoes the copy", async ({
   await openRoster(page, store.slug, monday);
   const dialog = await openDialog(page, "Copy this week");
   await dialog.getByRole("combobox", { name: "Weeks to copy" }).click();
-  await page.getByRole("option", { name: "2 weeks" }).click();
+  await page.getByRole("option", { exact: true, name: "2 weeks" }).click();
   await expect(dialog.getByText("3 shifts will be created")).toBeVisible();
   await expect(dialog.getByText("1 shift will be skipped")).toBeVisible();
   await expect(dialog.getByRole("listitem")).toContainText([
@@ -437,6 +440,22 @@ test("staffing needs compare the hourly headcount with the roster", async ({
       organizationId: store.id,
     }),
   );
+  // 有成員的團隊在營業時間每小時至少要一人
+  const team = await json<{ id: string }>(
+    await postAuth(storeAdmin, "organization/create-team", {
+      name: "Counter",
+      organizationId: store.id,
+    }),
+  );
+  const { data: members } = await json<{ data: AttendanceMember[] }>(
+    await storeAdmin.get(`${attendance.url}/members`),
+  );
+  await json(
+    await postAuth(storeAdmin, "organization/add-team-member", {
+      teamId: team.id,
+      userId: members.find(({ email }) => email === employee.email)?.userId,
+    }),
+  );
   await attendance.createShifts([
     { date: monday, employeeId: employee.id, from: "09:00", to: "13:00" },
   ]);
@@ -456,6 +475,11 @@ test("staffing needs compare the hourly headcount with the roster", async ({
         .first(),
     ).toBeVisible();
   await scheduled("09:00–10:00", "Not enough data");
-  await scheduled("09:00–10:00", "1");
+  // 需求和已排都是一人
+  await expect(
+    hours
+      .filter({ hasText: "09:00–10:00" })
+      .getByRole("gridcell", { name: "1", exact: true }),
+  ).toHaveCount(2);
   await scheduled("14:00–15:00", "0 (1 short)");
 });
