@@ -54,7 +54,12 @@ import type {
   PayrollTerms,
 } from "@/types/attendance";
 
-import { fromCents, payrollPath, toCents } from "@/utils/attendance";
+import {
+  fromCents,
+  payrollPath,
+  toCents,
+  toStoreDate,
+} from "@/utils/attendance";
 import { fetcher } from "@/utils/fetcher";
 import { getErrorMessage } from "@/utils/errors";
 
@@ -349,9 +354,7 @@ const TermsDialog = ({
         format={monthFormat}
         label={tAttendance("effectiveFrom")}
         onChange={(value) =>
-          handleEffectiveFromChange(
-            value?.isValid() ? value.startOf("month").toISOString() : "",
-          )
+          handleEffectiveFromChange(toStoreDate(value, "YYYY-MM-01"))
         }
         slotProps={{
           textField: {

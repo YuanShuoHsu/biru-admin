@@ -5,7 +5,7 @@ import timezonePlugin from "dayjs/plugin/timezone";
 import utc from "dayjs/plugin/utc";
 import { useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
-import { type BaseSyntheticEvent } from "react";
+import { type BaseSyntheticEvent, useMemo } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
 import {
@@ -32,6 +32,9 @@ import { fetcher } from "@/utils/fetcher";
 
 dayjs.extend(utc);
 dayjs.extend(timezonePlugin);
+
+const useStoreDate = (value: string) =>
+  useMemo(() => (value ? dayjs.tz(value, STORE_TIMEZONE) : null), [value]);
 
 interface UpdateTaxRegistrationDialogProps {
   onUpdated: (taxRegistration: TaxRegistration) => void;
@@ -67,7 +70,15 @@ const UpdateTaxRegistrationDialog = ({
     resolver: zodResolver(taxRegistrationFormSchema),
   });
 
-  const dates = useWatch({ control, name: [...DATE_FIELDS] });
+  const [taxDeregisteredOn, taxResumedOn, taxSuspendedFrom] = useWatch({
+    control,
+    name: ["taxDeregisteredOn", "taxResumedOn", "taxSuspendedFrom"],
+  });
+  const dates = {
+    taxDeregisteredOn: useStoreDate(taxDeregisteredOn),
+    taxResumedOn: useStoreDate(taxResumedOn),
+    taxSuspendedFrom: useStoreDate(taxSuspendedFrom),
+  };
 
   const onSubmitHandler = async (values: TaxRegistrationForm) => {
     try {
@@ -114,7 +125,7 @@ const UpdateTaxRegistrationDialog = ({
         slotProps={{ htmlInput: { inputMode: "numeric", maxLength: 8 } }}
         {...register("taxId")}
       />
-      {DATE_FIELDS.map((field, index) => (
+      {DATE_FIELDS.map((field) => (
         <DatePicker
           key={field}
           label={`${tOrganizations(`taxRegistration.${field}.label`)} ${tCommon("optional")}`}
@@ -138,7 +149,7 @@ const UpdateTaxRegistrationDialog = ({
             },
           }}
           timezone={STORE_TIMEZONE}
-          value={dates[index] ? dayjs.tz(dates[index], STORE_TIMEZONE) : null}
+          value={dates[field]}
         />
       ))}
     </FormBox>
