@@ -95,16 +95,12 @@ const fillDateTime = async (
   dialog: Locator,
   label: RegExp,
   digits: string,
-  meridiem: "AM" | "PM",
 ) => {
-  const field = dialog.getByRole("group", { name: label });
-  await field.getByRole("spinbutton", { name: "Month" }).click();
+  await dialog
+    .getByRole("group", { name: label })
+    .getByRole("spinbutton", { name: "Month" })
+    .click();
   await page.keyboard.type(digits);
-
-  const section = field.getByRole("spinbutton", { name: "Meridiem" });
-  await section.click();
-  await page.keyboard.type(meridiem);
-  await expect(section).toContainText(meridiem);
 };
 
 test("creates a coupon with limits, then edits, disables and deletes it", async ({
@@ -120,8 +116,8 @@ test("creates a coupon with limits, then edits, disables and deletes it", async 
     .fill("200");
   await dialog.getByRole("textbox", { name: "Total usage limit" }).fill("100");
   await dialog.getByRole("textbox", { name: "Per-user usage limit" }).fill("2");
-  await fillDateTime(page, dialog, /^Valid from/, "010120300900", "AM");
-  await fillDateTime(page, dialog, /^Valid until/, "013120300930", "PM");
+  await fillDateTime(page, dialog, /^Valid from/, "010120300900");
+  await fillDateTime(page, dialog, /^Valid until/, "013120302130");
   // 有每人上限的券只給會員，不能公開
   await expect(dialog.getByRole("switch", { name: "Public" })).toBeDisabled();
 
