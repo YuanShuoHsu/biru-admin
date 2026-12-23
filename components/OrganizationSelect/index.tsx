@@ -20,6 +20,20 @@ export const StyledTextField = styled(TextField)(({ theme }) => ({
   },
 }));
 
+const VIEW_QUERY_KEYS = [
+  "customerPeriod",
+  "date",
+  "groupBy",
+  "month",
+  "period",
+  "range",
+  "since",
+  "tab",
+  "until",
+  "view",
+  "year",
+];
+
 interface OrganizationSelectProps {
   organizations: Pick<
     Organization | OrganizationResponse,
@@ -47,6 +61,9 @@ const OrganizationSelect = ({
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     router.push(
       getHref(pathname, {
+        ...Object.fromEntries(
+          VIEW_QUERY_KEYS.map((key) => [key, searchParams.get(key)]),
+        ),
         organization: event.target.value,
         ...(searchParams.has("page") && DEFAULT_PAGINATION_QUERY),
       }),
