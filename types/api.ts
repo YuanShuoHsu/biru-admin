@@ -2013,6 +2013,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/catalog/items/{catalogItemId}/combos": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 取得把這個目錄品項列為選項的套餐 */
+    get: operations["AdminCatalogController_findItemCombos"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/catalog/items/{catalogItemId}/promote": {
     parameters: {
       query?: never;
@@ -11621,6 +11638,14 @@ export interface components {
     };
     CatalogItemListingListResponseDto: {
       data: components["schemas"]["CatalogItemListingResponseDto"][];
+      total: number;
+    };
+    CatalogItemReferenceDto: {
+      id: string;
+      name: components["schemas"]["LocalizedTextDto"];
+    };
+    CatalogItemReferenceListResponseDto: {
+      data: components["schemas"]["CatalogItemReferenceDto"][];
       total: number;
     };
     StoreCatalogItemResponseDto: {
@@ -25140,6 +25165,34 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["CatalogItemListingListResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminCatalogController_findItemCombos: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        catalogItemId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CatalogItemReferenceListResponseDto"];
         };
       };
       /** @description Internal server error */
