@@ -297,10 +297,13 @@ const BotDetail = ({ botId, children }: BotDetailProps) => {
             variant: "success",
           });
           setDialog({
-            content: <WebhookSetup botId={bot.id} token={webhookToken} />,
-            open: true,
-            showCancel: false,
-            title: tBots("webhook.title"),
+            onExited: () =>
+              setDialog({
+                content: <WebhookSetup botId={bot.id} token={webhookToken} />,
+                open: true,
+                showCancel: false,
+                title: tBots("webhook.title"),
+              }),
           });
         } catch (requestError) {
           enqueueSnackbar(getErrorMessage(requestError), { variant: "error" });
