@@ -22,6 +22,7 @@ export type CatalogModifier =
   components["schemas"]["CatalogModifierResponseDto"];
 export type CatalogModifierListResponse =
   components["schemas"]["CatalogModifierListResponseDto"];
+export type StaffBenefit = components["schemas"]["StaffBenefit"];
 export type CupSize = components["schemas"]["CupSize"];
 export type CupSeal = components["schemas"]["CupSeal"];
 export type StoreCatalogItem =
