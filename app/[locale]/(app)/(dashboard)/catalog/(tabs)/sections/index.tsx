@@ -360,6 +360,13 @@ const CatalogSections = () => {
           ),
       },
       {
+        field: "staffBenefit",
+        headerName: `${tCatalog("sections.staffBenefit.label")} ${tCommon("optional")}`,
+        renderCell: renderEmptyableCell,
+        valueGetter: (value: CatalogSection["staffBenefit"]) =>
+          value && tCatalog(`sections.staffBenefit.options.${value}`),
+      },
+      {
         field: "description",
         headerName: `${tCatalog("sections.description.label")} ${tCommon("optional")}`,
         maxWidth: 320,

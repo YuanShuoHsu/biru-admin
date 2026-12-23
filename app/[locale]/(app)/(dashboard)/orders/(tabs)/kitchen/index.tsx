@@ -216,10 +216,13 @@ const OrdersKitchen = ({
       const remaining = item.orderQuantity - item.refundedQuantity;
       if (remaining <= 0) continue;
 
-      for (const { menuItemId, menuItemName, modifiers } of [
-        item,
+      for (const { comboGroupId, menuItemId, menuItemName, modifiers } of [
+        { ...item, comboGroupId: undefined },
         ...(item.addOns ?? []),
       ]) {
+        const routedMenuItemId = comboGroupId ? menuItemId : item.menuItemId;
+        if (item.otherStationMenuItemIds.includes(routedMenuItemId)) continue;
+
         const size = modifiers?.find(({ cupSize }) => cupSize);
         const key = `${menuItemId}:${size?.cupSize ?? ""}`;
         const label = size

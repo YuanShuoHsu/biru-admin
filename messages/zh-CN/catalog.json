@@ -340,6 +340,15 @@
       "brand": "品牌",
       "exclusive": "门店独家",
       "label": "类型"
+    },
+    "staffBenefit": {
+      "helperText": "这个分类的品项算员工免费餐或免费饮料的额度。顶层分类没有设置时不算任何额度。",
+      "label": "员工福利",
+      "options": {
+        "drink": "员工饮料",
+        "meal": "员工餐"
+      },
+      "placeholder": "沿用上级分类"
     }
   },
   "updatedAt": "更新时间"

@@ -165,6 +165,30 @@ test("creates a coupon with limits, then edits, disables and deletes it", async 
   await expect(rowOf(page, code)).toHaveCount(0);
 });
 
+test("keeps what someone else changed while the coupon was being edited", async ({
+  page,
+}) => {
+  const code = newCode();
+  const { id } = await createCoupon(page.request, { code, totalLimit: 100 });
+  await openCoupons(page, code);
+  await rowOf(page, code).getByRole("button", { name: "Edit coupon" }).click();
+  const editing = page.getByRole("dialog", { name: "Edit coupon" });
+  await expect(editing.getByRole("textbox", { name: "Code" })).toHaveValue(
+    code,
+  );
+
+  const response = await page.request.patch(`${COUPONS_URL}/${id}`, {
+    data: { isActive: false },
+  });
+  expect(response.ok(), await response.text()).toBe(true);
+  await editing.getByRole("textbox", { name: "Total usage limit" }).fill("50");
+
+  expect(await saveCoupon(page, "Edit coupon")).toMatchObject({
+    isActive: false,
+    totalLimit: 50,
+  });
+});
+
 test("creates a coupon for specific items only", async ({ page }) => {
   const code = newCode();
   const dialog = await openCouponForm(page, code);
