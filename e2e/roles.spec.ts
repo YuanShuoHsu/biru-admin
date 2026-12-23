@@ -180,7 +180,10 @@ const ACTIONS: {
     open: async (page) => {
       await page.goto("/en/organizations/e2e-store/members");
 
-      return page.getByRole("gridcell", { name: "E2E member", exact: true });
+      // 其他測試會加入新成員，把固定的成員擠到下一頁，用角色認
+      return page
+        .getByRole("gridcell", { name: "Member", exact: true })
+        .first();
     },
   },
   {
