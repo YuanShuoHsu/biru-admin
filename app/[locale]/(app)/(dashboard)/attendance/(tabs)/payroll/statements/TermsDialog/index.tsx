@@ -102,10 +102,7 @@ const ExemptionSelect = ({
   </TextField>
 );
 
-type EmployeeValues = Omit<
-  TermsForm,
-  "effectiveFrom" | "employeeId" | "sourceNote"
->;
+type EmployeeValues = Omit<TermsForm, "effectiveFrom" | "employeeId">;
 
 interface TermsDialogProps {
   currency: string;
@@ -179,6 +176,12 @@ const TermsDialog = ({
         current?.insurance?.laborInsuranceExemption ?? null,
       monthlyProration: current?.monthlyProration ?? "thirtyDays",
       salaryType: current?.salaryType ?? "monthly",
+      sourceNote:
+        terms.find(
+          (item) =>
+            item.employeeId === employeeId &&
+            dayjs(item.effectiveFrom).isSame(effectiveFrom),
+        )?.terms.sourceNote ?? "",
       taxMethod: current?.insurance?.taxMethod ?? "resident5",
       voluntaryHealthInsurance:
         current?.insurance?.voluntaryHealthInsurance ?? false,
@@ -211,7 +214,6 @@ const TermsDialog = ({
     defaultValues: {
       effectiveFrom: defaultEffectiveFrom,
       employeeId,
-      sourceNote: "",
       ...employeeValues(employeeId, defaultEffectiveFrom),
     },
     resolver: zodResolver(termsFormSchema),
@@ -326,7 +328,6 @@ const TermsDialog = ({
           reset({
             effectiveFrom: values.effectiveFrom,
             employeeId: event.target.value,
-            sourceNote: "",
             ...employeeValues(event.target.value, values.effectiveFrom),
           });
         }}
