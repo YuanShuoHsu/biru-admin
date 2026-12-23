@@ -193,6 +193,7 @@ const UploadAvatars = ({
             </IconButton>
           ) : null
         }
+        slotProps={{ badge: { "aria-hidden": !canRestore } }}
       >
         <BadgeAvatars
           badgeContent={
@@ -216,6 +217,7 @@ const UploadAvatars = ({
               </IconButton>
             )
           }
+          slotProps={{ badge: { "aria-hidden": !avatarSrc } }}
         >
           <StyledAvatar
             alt={tCommon("image.label")}
