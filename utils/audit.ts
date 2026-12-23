@@ -97,6 +97,8 @@ export const getAuditLogHref = (
       return `/store-photos/${resourceId}/audit-logs`;
     case "operatingCost":
       return `/reports/operating-costs/${resourceId}/audit-logs`;
+    case "coupon":
+      return `/coupons/${resourceId}/audit-logs`;
     case "userCoupon":
       return rootId ? `/coupons/${rootId}/audit-logs` : null;
     case "banner":
@@ -137,7 +139,6 @@ export const getAuditLogHref = (
     case "catalogItemAddOn":
     case "catalogItemComboGroup":
     case "checklistTemplate":
-    case "coupon":
     case "organization":
     case "member":
     case "invitation":
