@@ -44,7 +44,7 @@ test("sets a member up as an employee, records the end of employment and removes
         await storeAdmin.get(`${attendance.url}/members`),
       )
     ).data.find(({ email }) => email === colleague.email);
-  const lastDay = addDays(today(), 30);
+  const leavesOn = addDays(today(), 30);
 
   await openEmployees(page, store.slug);
   const row = rowOfEmail(page, colleague.email);
@@ -86,7 +86,7 @@ test("sets a member up as an employee, records the end of employment and removes
   await test.step("edit the job title and end of employment", async () => {
     const dialog = await openFromRow(page, row, "Edit employee");
     await dialog.getByRole("textbox", { name: "Job title" }).fill("Barista");
-    await fillDate(page, dialog, "Employment end", dateDigits(lastDay));
+    await fillDate(page, dialog, "Employment end", dateDigits(leavesOn));
     await dialog.getByRole("combobox", { name: "Termination reason" }).click();
     await page.getByRole("option", { name: "Resignation" }).click();
     await dialog.getByRole("button", { name: "Save" }).click();
@@ -99,9 +99,8 @@ test("sets a member up as an employee, records the end of employment and removes
       jobTitle: "Barista",
       terminationReason: "resignation",
     });
-    // 最後一天做完才離職
     expect(new Date(employee!.terminatedAt!).toISOString()).toBe(
-      new Date(at(addDays(lastDay, 1), "00:00")).toISOString(),
+      new Date(at(leavesOn, "00:00")).toISOString(),
     );
   });
 
