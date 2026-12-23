@@ -88,6 +88,7 @@
     },
     "voidInvoice": {
       "confirm": "確定要作廢發票 <bold>{invoiceNumber}</bold> 嗎？作廢無法復原；系統會立即以下方的買受人資訊重新開立一張。已開過折讓或已跨稅期的發票無法作廢。",
+      "confirmWithoutReissue": "確定要作廢發票 <bold>{invoiceNumber}</bold> 嗎？作廢無法復原，而且這張訂單不會再重新開立發票。請先確認款項沒有收下或已經退還，並收回已印出的紙本發票。已開過折讓或已跨稅期的發票無法作廢。",
       "customerIdentifier": {
         "helperText": "留空則沿用原發票的買受人資訊",
         "label": "更正統一編號"
@@ -111,6 +112,7 @@
     "tooltip": "綠界待處理項目",
     "type": {
       "callbackFailed": "綠界通知驗簽或處理失敗",
+      "invoiceNotVoided": "訂單已取消但發票仍有效；確認沒有收款後，到訂單列表搜尋訂單編號並作廢發票",
       "invoiceOverdue": "訂單已付款但發票遲未開立",
       "invoicePrintUnknown": "發票列印結果不明，請到訂單列表搜尋訂單編號，確認有沒有印出來",
       "invoiceSettlementFailed": "退款完成但發票未作廢也未折讓",

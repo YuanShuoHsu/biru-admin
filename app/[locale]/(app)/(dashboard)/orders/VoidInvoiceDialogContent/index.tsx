@@ -39,6 +39,9 @@ const VoidInvoiceDialogContent = ({
 
   const tOrders = useTranslations("orders");
 
+  const reissues =
+    order.orderStatus !== "OrderCancelled" &&
+    order.orderStatus !== "OrderReturned";
   const nameRequiresTaxId = order.invoice?.type !== "company";
 
   const voidInvoiceFormSchema = useVoidInvoiceFormSchema(nameRequiresTaxId);
@@ -95,10 +98,15 @@ const VoidInvoiceDialogContent = ({
   return (
     <FormBox id={VOID_INVOICE_FORM_ID} onSubmit={onSubmit}>
       <Alert severity="warning">
-        {tOrders.rich("actions.voidInvoice.confirm", {
-          bold: (chunks) => <strong>{chunks}</strong>,
-          invoiceNumber: order.invoice?.invoiceNumber || "",
-        })}
+        {tOrders.rich(
+          reissues
+            ? "actions.voidInvoice.confirm"
+            : "actions.voidInvoice.confirmWithoutReissue",
+          {
+            bold: (chunks) => <strong>{chunks}</strong>,
+            invoiceNumber: order.invoice?.invoiceNumber || "",
+          },
+        )}
       </Alert>
       <TextField
         disabled={confirmLoading}
@@ -111,32 +119,36 @@ const VoidInvoiceDialogContent = ({
         slotProps={{ htmlInput: { maxLength: 20 } }}
         {...register("reason")}
       />
-      <TextField
-        disabled={confirmLoading}
-        error={!!errors.customerIdentifier}
-        helperText={
-          errors.customerIdentifier?.message ||
-          tOrders("actions.voidInvoice.customerIdentifier.helperText")
-        }
-        label={tOrders("actions.voidInvoice.customerIdentifier.label")}
-        size="small"
-        slotProps={{ htmlInput: { inputMode: "numeric", maxLength: 8 } }}
-        {...register("customerIdentifier")}
-      />
-      <TextField
-        disabled={confirmLoading}
-        error={!!errors.customerName}
-        helperText={
-          errors.customerName?.message ||
-          (nameRequiresTaxId
-            ? tOrders("actions.voidInvoice.customerName.requiresIdentifier")
-            : tOrders("actions.voidInvoice.customerName.helperText"))
-        }
-        label={tOrders("actions.voidInvoice.customerName.label")}
-        size="small"
-        slotProps={{ htmlInput: { maxLength: 60 } }}
-        {...register("customerName")}
-      />
+      {reissues && (
+        <>
+          <TextField
+            disabled={confirmLoading}
+            error={!!errors.customerIdentifier}
+            helperText={
+              errors.customerIdentifier?.message ||
+              tOrders("actions.voidInvoice.customerIdentifier.helperText")
+            }
+            label={tOrders("actions.voidInvoice.customerIdentifier.label")}
+            size="small"
+            slotProps={{ htmlInput: { inputMode: "numeric", maxLength: 8 } }}
+            {...register("customerIdentifier")}
+          />
+          <TextField
+            disabled={confirmLoading}
+            error={!!errors.customerName}
+            helperText={
+              errors.customerName?.message ||
+              (nameRequiresTaxId
+                ? tOrders("actions.voidInvoice.customerName.requiresIdentifier")
+                : tOrders("actions.voidInvoice.customerName.helperText"))
+            }
+            label={tOrders("actions.voidInvoice.customerName.label")}
+            size="small"
+            slotProps={{ htmlInput: { maxLength: 60 } }}
+            {...register("customerName")}
+          />
+        </>
+      )}
     </FormBox>
   );
 };
