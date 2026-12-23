@@ -52,7 +52,9 @@ export const useIngredientFormSchema = (
     note: z
       .string()
       .trim()
-      .max(500, { error: tValidation("inventoryNote.maxLength") })
+      .refine((value) => !editable || value.length <= 500, {
+        error: tValidation("inventoryNote.maxLength"),
+      })
       .optional(),
     openedShelfLifeDays: shelfLifeDaysSchema,
     porkOrigins: z.array(z.string()),
