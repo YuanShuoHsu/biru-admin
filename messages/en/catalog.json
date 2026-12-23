@@ -1,4 +1,53 @@
 {
+  "comboGroups": {
+    "actions": {
+      "createGroup": {
+        "success": "Set meal group {name} created",
+        "title": "Add set meal group"
+      },
+      "deleteGroup": {
+        "confirm": "Are you sure you want to delete <bold>{name}</bold>? Once its last group is deleted, this item is no longer a set meal.",
+        "success": "Set meal group {name} deleted",
+        "title": "Delete set meal group"
+      },
+      "label": "Actions",
+      "reorderGroup": {
+        "cancel": {
+          "label": "Cancel Set Meal Groups Reorder"
+        },
+        "save": {
+          "confirm": "Are you sure you want to save the <bold>set meal groups</bold> reorder?",
+          "label": "Save Set Meal Groups Reorder",
+          "success": "Reorder saved"
+        },
+        "title": "Reorder Set Meal Groups"
+      },
+      "updateGroup": {
+        "success": "Set meal group {name} updated",
+        "title": "Edit set meal group"
+      }
+    },
+    "choices": {
+      "helperText": "Pick a single item or a whole section, but not another set meal; shown in this order when ordering",
+      "label": "Choices",
+      "placeholder": "Add an item or section",
+      "priceAdjustment": {
+        "label": "Fixed surcharge",
+        "placeholder": "Leave blank to use the included item price"
+      }
+    },
+    "choicesInsufficient": "Not enough choices to meet the minimum selections of {names}, so this set meal shows as sold out on the ordering page. Add choices or lower the minimum.",
+    "includedPrice": {
+      "helperText": "Customers pay the difference for items priced above this. Enter 0 to charge each item's full price, or leave blank to charge no difference",
+      "label": "Item price included in the set",
+      "placeholder": "Please enter the included item price"
+    },
+    "label": "Set meal groups",
+    "minSelectionCount": {
+      "helperText": "Enter 0 to make this group optional. A set meal can have at most {max} selected items in total, including add-ons"
+    },
+    "minSelectionTotalExceeded": "The minimum selections across all groups add up to {total}, over the limit of {max} per set meal, so customers cannot order it. Lower the minimum selections."
+  },
   "createdAt": "Created",
   "imports": {
     "items": {
@@ -44,6 +93,9 @@
       "updateItem": {
         "success": "Item {name} updated",
         "title": "Edit item"
+      },
+      "viewComboGroups": {
+        "title": "View set meal groups"
       }
     },
     "addOns": {

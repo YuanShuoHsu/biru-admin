@@ -60,6 +60,10 @@
   "clockOutAt": {
     "afterClockInAt": "退勤時刻は出勤時刻より後にしてください。"
   },
+  "comboChoices": {
+    "max": "選択肢は最大 {max} 件です。",
+    "required": "品目またはセクションを 1 つ以上追加してください。"
+  },
   "confirmPassword": {
     "mismatch": "パスワードが一致しません。",
     "required": "確認用パスワードは必須です。"

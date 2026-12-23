@@ -20,7 +20,15 @@ import { arrayMove } from "@dnd-kit/helpers";
 import { DragDropProvider, type DragEndEvent } from "@dnd-kit/react";
 import { isSortableOperation } from "@dnd-kit/react/sortable";
 
-import { Add, Cancel, Delete, Edit, Save, Sort } from "@mui/icons-material";
+import {
+  Add,
+  Cancel,
+  Delete,
+  Edit,
+  LunchDining,
+  Save,
+  Sort,
+} from "@mui/icons-material";
 import {
   Button,
   DialogContentText,
@@ -261,6 +269,16 @@ const CatalogSectionItems = ({
                     <Edit fontSize="small" />
                   </IconButton>
                 </Tooltip>
+                <Tooltip
+                  title={tCatalog("items.actions.viewComboGroups.title")}
+                >
+                  <IconButton
+                    href={`/catalog/sections/${catalogSectionId}/${row.id}/combo-groups`}
+                    size="small"
+                  >
+                    <LunchDining fontSize="small" />
+                  </IconButton>
+                </Tooltip>
                 {row.ownerOrganizationId !== null && (
                   <PromoteButton
                     kind="item"
@@ -385,6 +403,7 @@ const CatalogSectionItems = ({
       },
     ],
     [
+      catalogSectionId,
       format,
       handleDeleteItem,
       handleItemDialog,
