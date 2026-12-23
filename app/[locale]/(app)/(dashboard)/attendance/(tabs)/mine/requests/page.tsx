@@ -83,6 +83,7 @@ interface RequestsContentProps {
   results: Promise<
     | {
         enabled: boolean;
+        terminated: boolean;
         fetched: [
           FetchResult<{ requests: AttendanceRequest[]; total: number }>,
           FetchResult<{ leaveTypes: AttendanceLeaveType[]; total: number }>,
@@ -102,7 +103,7 @@ const RequestsContent = async ({
   const results = await resultsPromise;
   if (!results) return <ErrorAlert />;
 
-  const { enabled, fetched } = results;
+  const { enabled, fetched, terminated } = results;
 
   const [
     { data: requests, error },
@@ -124,6 +125,7 @@ const RequestsContent = async ({
       leaveTypes={leaveTypes}
       rowCount={rowCount}
       rows={rows}
+      terminated={terminated}
     />
   );
 };
@@ -185,12 +187,14 @@ const RequestsPage = async ({ params, searchParams }: RequestsPageProps) => {
     if (!context) return;
 
     const enabled = context.employee?.status === "active";
+    const terminated = context.employee?.status === "terminated";
 
     return {
       enabled,
+      terminated,
       fetched: await Promise.all([
         settle(
-          enabled
+          enabled || terminated
             ? getAttendanceRequests(
                 organization.slug,
                 "me",

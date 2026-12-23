@@ -439,7 +439,8 @@
       "locationUnavailable": "抓不到目前位置，請開啟裝置的定位服務後再試；仍無法打卡時可提出補卡申請。",
       "locationTimeout": "定位逾時，請移到收訊較好的地方再試一次。",
       "retry": "重試"
-    }
+    },
+    "terminated": "你已離職，仍可查看過去的班次；漏打卡時請在這裡補打卡，主管核准後才能結算最後一張薪資單。"
   },
   "month": "薪資月份",
   "monthlyProration": {
@@ -594,7 +595,8 @@
         "success": "已送出 {name}（{period}）的提前復職申請"
       }
     },
-    "label": "申請紀錄"
+    "label": "申請紀錄",
+    "terminated": "你已離職，仍可查看過去的申請，並撤回待審核的申請。"
   },
   "requiresBalance": "需要休假額度",
   "returnsAt": "復職日期",
