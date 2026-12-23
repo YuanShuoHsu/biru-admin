@@ -55,3 +55,54 @@ export const fillDate = async (
     .click();
   await page.keyboard.type(digits);
 };
+
+// 剛開頁時按鈕可能還沒接上事件，沒打開就再按一次
+export const openDialog = async (
+  page: Page,
+  button: string,
+  title = button,
+) => {
+  const dialog = page.getByRole("dialog", { name: title });
+  await expect(async () => {
+    if (!(await dialog.isVisible()))
+      await page
+        .getByRole("button", { name: button, exact: true })
+        .click({ timeout: 1_000 });
+    await expect(dialog).toBeVisible({ timeout: 1_000 });
+  }).toPass();
+
+  return dialog;
+};
+
+export const fillTime = async (
+  page: Page,
+  dialog: Locator,
+  label: string,
+  digits: string,
+) => {
+  await dialog
+    .getByRole("group", { name: label })
+    .getByRole("spinbutton", { name: "Hours" })
+    .click();
+  await page.keyboard.type(digits);
+};
+
+// 列上的圖示按鈕；停用時提示文字在外層，按鈕本身沒有名稱
+export const openFromRow = async (
+  page: Page,
+  row: Locator,
+  action: string,
+  title: RegExp | string = action,
+) => {
+  const dialog = page.getByRole("dialog", { name: title });
+  await expect(async () => {
+    if (!(await dialog.isVisible()))
+      await row
+        .getByLabel(action, { exact: true })
+        .filter({ visible: true })
+        .click({ timeout: 1_000 });
+    await expect(dialog).toBeVisible({ timeout: 1_000 });
+  }).toPass();
+
+  return dialog;
+};

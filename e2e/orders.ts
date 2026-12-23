@@ -41,10 +41,10 @@ const menuItemIdOf = async (guest: APIRequestContext, itemName: string) => {
     .find(({ name }) => name === itemName)?.id;
 };
 
-const cookies = async (guest: APIRequestContext) => [
+const twoOf = async (guest: APIRequestContext, itemName = "Cookie") => [
   {
     addOns: [],
-    menuItemId: await menuItemIdOf(guest, "Cookie"),
+    menuItemId: await menuItemIdOf(guest, itemName),
     modifiers: {},
     quantity: 2,
   },
@@ -55,7 +55,7 @@ const placeOrder = async (
   guest: APIRequestContext,
   modeToken: string,
   customerName: string,
-  discountCode?: string,
+  { discountCode, itemName }: { discountCode?: string; itemName?: string },
 ) => {
   const scanned = await guest.get(
     `${STORE_URL}/order-qr?${new URLSearchParams({ mode: "counter", modeToken })}`,
@@ -69,7 +69,7 @@ const placeOrder = async (
         customer: { name: customerName, telephone: "+886912345678" },
         discountCode,
         invoice: { type: "personal" },
-        items: await cookies(guest),
+        items: await twoOf(guest, itemName),
         mode: "counter",
         payment: "Cash",
       },
@@ -92,7 +92,7 @@ export const createPickupOrder = async (
           telephone: "+886912345678",
         },
         invoice: { type: "personal" },
-        items: await cookies(guest),
+        items: await twoOf(guest),
         mode: "pickup",
         payment: "Jkopay",
         pickupTime: `${date}T12:30:00+08:00`,
@@ -106,8 +106,13 @@ export const createCashOrder = async (
   customerName: string,
   {
     discountCode,
+    itemName,
     member,
-  }: { discountCode?: string; member?: APIRequestContext } = {},
+  }: {
+    discountCode?: string;
+    itemName?: string;
+    member?: APIRequestContext;
+  } = {},
 ) => {
   const owner = await newOwner(playwright);
   const guest = await playwright.request.newContext({
@@ -119,7 +124,10 @@ export const createCashOrder = async (
       await owner.get(`${STORE_URL}/order-modes/counter/token`),
     );
 
-    return await placeOrder(guest, token, customerName, discountCode);
+    return await placeOrder(guest, token, customerName, {
+      discountCode,
+      itemName,
+    });
   } finally {
     await guest.dispose();
     await owner.dispose();

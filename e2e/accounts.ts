@@ -91,7 +91,10 @@ const secretOf = (totpURI: string) => {
 };
 
 // 已驗證信箱並登入的會員；用完要 dispose request
-export const registerCustomer = async (playwright: PlaywrightLibrary) => {
+export const registerCustomer = async (
+  playwright: PlaywrightLibrary,
+  name = "E2E",
+) => {
   const email = `e2e-${randomUUID()}@e2e.test`;
   const password = `Aa1-${randomUUID()}`;
   const request = await playwright.request.newContext({
@@ -101,10 +104,10 @@ export const registerCustomer = async (playwright: PlaywrightLibrary) => {
   const signedUp = await postAuth(request, "sign-up/email", {
     email,
     emailSubscribed: false,
-    firstName: "E2E",
+    firstName: name,
     lang: "en",
     lastName: "",
-    name: "E2E",
+    name,
     password,
   });
   expect(signedUp.ok()).toBe(true);
@@ -117,8 +120,11 @@ export const registerCustomer = async (playwright: PlaywrightLibrary) => {
 };
 
 // 已啟用兩步驟驗證，還沒加入任何門市的會員
-export const registerMember = async (playwright: PlaywrightLibrary) => {
-  const { email, password, request } = await registerCustomer(playwright);
+export const registerMember = async (
+  playwright: PlaywrightLibrary,
+  name?: string,
+) => {
+  const { email, password, request } = await registerCustomer(playwright, name);
 
   const enabled = await postAuth(request, "two-factor/enable", { password });
   expect(enabled.ok()).toBe(true);
@@ -141,6 +147,26 @@ export const registerMember = async (playwright: PlaywrightLibrary) => {
   };
 
   return { acceptInvitation, backupCodes, email, password, request, secret };
+};
+
+// 後台只認用兩步驟驗證登入的 session，剛啟用時的那個不算
+export const signInWithTotp = async (
+  request: APIRequestContext,
+  {
+    email,
+    password,
+    secret,
+  }: { email: string; password: string; secret: Buffer },
+) => {
+  const signedIn = await postAuth(request, "sign-in/email", {
+    email,
+    password,
+  });
+  expect(signedIn.ok()).toBe(true);
+  const verified = await postAuth(request, "two-factor/verify-totp", {
+    code: totpOf(secret),
+  });
+  expect(verified.ok()).toBe(true);
 };
 
 export const registerStaff = async (playwright: PlaywrightLibrary) => {
@@ -182,16 +208,7 @@ export const registerPlatformAdmin = async (playwright: PlaywrightLibrary) => {
   expect(promoted.ok()).toBe(true);
   await platformAdmin.dispose();
 
-  // 後台只認用兩步驟驗證登入的 session，剛啟用時的那個不算
-  const signedIn = await postAuth(request, "sign-in/email", {
-    email,
-    password,
-  });
-  expect(signedIn.ok()).toBe(true);
-  const verified = await postAuth(request, "two-factor/verify-totp", {
-    code: totpOf(secret),
-  });
-  expect(verified.ok()).toBe(true);
+  await signInWithTotp(request, { email, password, secret });
 
   return request;
 };

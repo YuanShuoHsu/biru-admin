@@ -98,6 +98,12 @@ test.describe("as a platform admin", () => {
         `all stores: ${total.outstandingQuantity.toLocaleString("en")}, worth ${total.outstandingAmount.toLocaleString("en")}`,
       ),
     ).toBeVisible();
+
+    // 其他測試也會開店，門市多到要分頁
+    await page.getByRole("button", { name: "Search", exact: true }).click();
+    await page
+      .getByPlaceholder("Please enter your search keywords")
+      .fill("E2E Store");
     await expect(rowOf(page, "E2E Store")).toBeVisible();
   });
 });

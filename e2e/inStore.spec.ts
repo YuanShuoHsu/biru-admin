@@ -1,0 +1,147 @@
+import { type Page, expect } from "@playwright/test";
+
+import { API_URL } from "./catalogItems";
+import { confirmDialog, openDialog } from "./dialogs";
+import { test } from "./stores";
+
+const openInStore = (page: Page, slug: string) =>
+  page.goto(`/en/organizations/${slug}/in-store`);
+
+const cardOf = (page: Page, title: string) =>
+  page
+    .locator(".MuiCard-root")
+    .filter({ has: page.getByRole("heading", { exact: true, name: title }) });
+
+test("makes table and counter QR codes, replaces them and brings the old ones back", async ({
+  page,
+  playwright,
+  store,
+}) => {
+  test.slow();
+
+  await openInStore(page, store.slug);
+  const tables = cardOf(page, "Table ordering QR code");
+  const counter = cardOf(page, "Counter ordering QR code");
+  const urlIn = async (card: typeof counter) =>
+    (await card.getByText(/^https?:\/\//).textContent()) ?? "";
+
+  await test.step("table QR code", async () => {
+    const dialog = await openDialog(page, "Set dine-in tables");
+    await dialog.getByRole("textbox", { name: "Dine-in tables" }).fill("3");
+    await dialog.getByRole("button", { name: "Confirm" }).click();
+    await expect(
+      page.getByText(`Dine-in tables updated for ${store.name}`),
+    ).toBeVisible();
+
+    const tableNumber = tables.getByRole("textbox", { name: "Table number" });
+    await tableNumber.fill("4");
+    await expect(
+      tables.getByText("Enter a table number from 1 to 3"),
+    ).toBeVisible();
+    await tableNumber.fill("2");
+    await expect(tables.getByText(/tableNumber=2&tableToken=/)).toBeVisible();
+    const [download] = await Promise.all([
+      page.waitForEvent("download"),
+      tables.getByRole("button", { name: "Download" }).click(),
+    ]);
+    expect(download.suggestedFilename()).toBe(`table-2-${store.slug}.png`);
+  });
+
+  // 客人掃到的網址還能不能點餐
+  const guest = await playwright.request.newContext();
+  const accepts = async (orderUrl: string) => {
+    const modeToken = new URL(orderUrl).searchParams.get("modeToken") ?? "";
+    const scanned = await guest.get(
+      `${API_URL}/api/organizations/${store.slug}/order-qr?${new URLSearchParams({ mode: "counter", modeToken })}`,
+      { maxRedirects: 0 },
+    );
+
+    return scanned.headers()["set-cookie"] !== undefined;
+  };
+
+  const printed = await urlIn(counter);
+  expect(await accepts(printed)).toBe(true);
+
+  await test.step("replace", async () => {
+    await openDialog(page, "Replace QR codes");
+    await confirmDialog(page, "Replace QR codes");
+    await expect(
+      page.getByText("QR codes replaced. Download and put up the new ones."),
+    ).toBeVisible();
+    await expect(counter.getByText(printed, { exact: true })).toHaveCount(0);
+    expect(await accepts(printed)).toBe(false);
+    expect(await accepts(await urlIn(counter))).toBe(true);
+  });
+
+  await test.step("restore", async () => {
+    await openDialog(page, "Restore previous codes");
+    await confirmDialog(page, "Restore previous codes");
+    await expect(page.getByText("Previous QR codes restored")).toBeVisible();
+    await expect(counter.getByText(printed, { exact: true })).toBeVisible();
+    expect(await accepts(printed)).toBe(true);
+  });
+
+  await guest.dispose();
+});
+
+test("adds, renames and deletes a kitchen station", async ({ page, store }) => {
+  await openInStore(page, store.slug);
+  const card = cardOf(page, "Kitchen stations");
+  await expect(card.getByText("No kitchen stations yet")).toBeVisible();
+
+  const name = card.getByRole("textbox", { name: "Name" });
+  await expect(async () => {
+    await name.fill("Bar", { timeout: 1_000 });
+    await card
+      .getByRole("button", { name: "Add station" })
+      .click({ timeout: 1_000 });
+    await expect(card.getByText("Bar", { exact: true })).toBeVisible({
+      timeout: 3_000,
+    });
+  }).toPass();
+
+  const renaming = await openDialog(page, "Rename");
+  await renaming.getByRole("textbox", { name: "Name" }).fill("Drinks");
+  await confirmDialog(page, "Rename");
+  await expect(card.getByText("Drinks", { exact: true })).toBeVisible();
+
+  await openDialog(page, "Delete station");
+  await confirmDialog(page, "Delete station");
+  await expect(card.getByText("No kitchen stations yet")).toBeVisible();
+});
+
+test("sets up the invoice printer, shows its password once, resets and removes it", async ({
+  page,
+  store,
+}) => {
+  await openInStore(page, store.slug);
+  const card = cardOf(page, "Invoice printer");
+  const password = card.getByRole("textbox", { name: "Password" });
+  const username = card.getByRole("textbox", { exact: true, name: "ID" });
+
+  await expect(async () => {
+    if (!(await password.isVisible()))
+      await card
+        .getByRole("button", { name: "Set up printer" })
+        .click({ timeout: 1_000 });
+    await expect(password).toBeVisible({ timeout: 3_000 });
+  }).toPass();
+  await expect(card.getByText("Offline", { exact: true })).toBeVisible();
+  const first = await password.inputValue();
+
+  await page.reload();
+  await expect(username).not.toHaveValue("");
+  await expect(password).toHaveCount(0);
+
+  await openDialog(page, "Reset password");
+  await confirmDialog(page, "Reset password");
+  await expect(password).toBeVisible();
+  // 不把密碼寫進測試報告
+  expect((await password.inputValue()) === first).toBe(false);
+
+  await openDialog(page, "Remove printer");
+  await confirmDialog(page, "Remove printer");
+  await expect(
+    card.getByRole("button", { name: "Set up printer" }),
+  ).toBeVisible();
+});

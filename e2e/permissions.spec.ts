@@ -6,6 +6,13 @@ import { expectNoErrorScreen } from "./pages";
 const OWNER_ONLY_PAGE = "/en/reports/operating-costs";
 const PLATFORM_ADMIN_ONLY_PAGE = "/en/admins";
 
+const PAYROLL_RULE_SETS_PAGE = "/en/payroll-rule-sets";
+const MANAGER_ATTENDANCE_PAGES = [
+  "schedule/shifts",
+  "schedule/reviews",
+  "settings/employees",
+];
+
 const testCannotOpen = (role: Role, path: string) =>
   test.describe(() => {
     test.use({ storageState: storageStateOf(role) });
@@ -22,6 +29,9 @@ const testCannotOpen = (role: Role, path: string) =>
 testCannotOpen("MEMBER", OWNER_ONLY_PAGE);
 testCannotOpen("ADMIN", OWNER_ONLY_PAGE);
 testCannotOpen("OWNER", PLATFORM_ADMIN_ONLY_PAGE);
+testCannotOpen("OWNER", PAYROLL_RULE_SETS_PAGE);
+for (const path of MANAGER_ATTENDANCE_PAGES)
+  testCannotOpen("MEMBER", `/en/attendance/${path}`);
 
 test.describe(() => {
   test.use({ storageState: storageStateOf("OWNER") });
@@ -43,6 +53,17 @@ test.describe(() => {
     await page.goto(PLATFORM_ADMIN_ONLY_PAGE);
 
     await expect(page.getByRole("button", { name: "Add user" })).toBeVisible();
+    await expectNoErrorScreen(page);
+  });
+
+  test("platform admin sees the insurance rates and minimum wage of each period", async ({
+    page,
+  }) => {
+    await page.goto(PAYROLL_RULE_SETS_PAGE);
+
+    await expect(
+      page.getByRole("gridcell").filter({ hasText: "29,500" }).first(),
+    ).toBeVisible();
     await expectNoErrorScreen(page);
   });
 });
