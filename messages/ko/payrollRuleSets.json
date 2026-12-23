@@ -36,6 +36,11 @@
     },
     "success": "{period}의 시간당 최저임금을 확인했습니다"
   },
+  "correct": {
+    "title": "최저임금 정정",
+    "currentWages": "현재 확인된 시간당 최저임금: NT$ {hourly}. 이번 기간 월 최저임금: NT$ {monthly}.",
+    "success": "{period}의 시간당 최저임금을 정정했습니다"
+  },
   "ingest": {
     "label": "정부 데이터로 지금 업데이트",
     "result": "기록: {written}; 건너뜀: {skipped}; 거부: {rejected}; 공휴일: {holidays}",

@@ -11882,6 +11882,11 @@ export interface components {
     PayrollRuleSourceResponseDto: {
       label: string;
       url: string;
+      /**
+       * @description 平台管理員依這份公告確認的欄位，可再更正；官方資料集沒有
+       * @enum {string}
+       */
+      confirms?: "minimumHourlyWageCents";
     };
     PayrollRuleSetResponseDto: {
       id: string;
@@ -39829,6 +39834,9 @@ export const deletedRecordTableValues: ReadonlyArray<
 export const deletedRecordRestoreBlockedByValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["DeletedRecordRestoreBlockedBy"]
 > = ["ownerOnly", "forbidden", "closed", "revokedPlatformAdmin"];
+export const payrollRuleSourceResponseDtoConfirmsValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["PayrollRuleSourceResponseDto"]["confirms"]
+> = ["minimumHourlyWageCents"];
 export const payrollRuleSetResponseDtoUnconfirmedValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["PayrollRuleSetResponseDto"]["unconfirmed"]
 > = ["minimumHourlyWageCents"];

@@ -26,7 +26,8 @@ import { toCents } from "@/utils/attendance";
 import { getErrorMessage } from "@/utils/errors";
 
 interface ConfirmRuleSetDialogProps {
-  carriedHourlyWage: string;
+  confirmation?: ConfirmRuleSetForm;
+  currentHourlyWage: string;
   effectiveFrom: string;
   minimumMonthlyWage: string;
   mutate: () => void;
@@ -34,12 +35,15 @@ interface ConfirmRuleSetDialogProps {
 }
 
 const ConfirmRuleSetDialog = ({
-  carriedHourlyWage,
+  confirmation,
+  currentHourlyWage,
   effectiveFrom,
   minimumMonthlyWage,
   mutate,
   period,
 }: ConfirmRuleSetDialogProps) => {
+  const action = confirmation ? "correct" : "confirm";
+
   const { closeDialog, setDialog } = useDialogStore((state) => state);
 
   const tPayrollRuleSets = useTranslations("payrollRuleSets");
@@ -53,7 +57,11 @@ const ConfirmRuleSetDialog = ({
     register,
     setValue,
   } = useForm<ConfirmRuleSetForm>({
-    defaultValues: { minimumHourlyWage: 0, sourceLabel: "", sourceUrl: "" },
+    defaultValues: confirmation ?? {
+      minimumHourlyWage: 0,
+      sourceLabel: "",
+      sourceUrl: "",
+    },
     resolver: zodResolver(confirmRuleSetFormSchema),
   });
 
@@ -76,7 +84,7 @@ const ConfirmRuleSetDialog = ({
         params: { path: { effectiveFrom } },
       });
 
-      enqueueSnackbar(tPayrollRuleSets("confirm.success", { period }), {
+      enqueueSnackbar(tPayrollRuleSets(`${action}.success`, { period }), {
         variant: "success",
       });
 
@@ -103,8 +111,8 @@ const ConfirmRuleSetDialog = ({
         fullWidth
         helperText={
           errors.minimumHourlyWage?.message ??
-          tPayrollRuleSets("confirm.currentWages", {
-            hourly: carriedHourlyWage,
+          tPayrollRuleSets(`${action}.currentWages`, {
+            hourly: currentHourlyWage,
             monthly: minimumMonthlyWage,
           })
         }

@@ -36,6 +36,11 @@
     },
     "success": "Confirmed the hourly minimum wage for {period}"
   },
+  "correct": {
+    "title": "Correct minimum wage",
+    "currentWages": "Hourly minimum wage confirmed for this period: NT$ {hourly}. Monthly minimum wage: NT$ {monthly}.",
+    "success": "Corrected the hourly minimum wage for {period}"
+  },
   "ingest": {
     "label": "Update from government data now",
     "result": "Written: {written}; skipped: {skipped}; rejected: {rejected}; national holidays: {holidays}",
