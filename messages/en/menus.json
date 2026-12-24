@@ -242,7 +242,8 @@
       "sectionHidden": "Listed, but section is hidden"
     },
     "priceHelperText": "{hasSuggestedPrice, select, true {Leave blank to follow the brand, now {price}} other {Leave blank to follow the brand, which has no suggested price yet}}",
-    "priceSetByBrand": "This store follows the brand's prices and promotions"
+    "priceSetByBrand": "This store follows the brand's prices and promotions",
+    "promoPriceIgnored": "{price} (above the regular price, not applied)"
   },
   "modifierGroups": {
     "displayName": {
