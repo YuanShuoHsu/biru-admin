@@ -145,17 +145,6 @@ const LeaveDialog = ({
 
   const date = (value: string) => format.dateTime(new Date(value), "dateTime");
 
-  const remaining = (
-    grantedMinutes: number,
-    usedMinutes: number,
-    calendarLeave: boolean,
-  ) =>
-    formatLeaveDuration(
-      tAttendance,
-      Math.max(grantedMinutes - usedMinutes, 0),
-      calendarLeave,
-    );
-
   const balanceHint = format.list(
     balances
       .filter((balance) => balance.leaveTypeId === leaveTypeId)
@@ -163,16 +152,16 @@ const LeaveDialog = ({
         balance.endsAt
           ? tAttendance("leaveType.remainingUntil", {
               date: date(balance.endsAt),
-              duration: remaining(
-                balance.grantedMinutes,
-                balance.usedMinutes,
+              duration: formatLeaveDuration(
+                tAttendance,
+                balance.remainingMinutes,
                 false,
               ),
             })
           : tAttendance("leaveType.remaining", {
-              duration: remaining(
-                balance.grantedMinutes,
-                balance.usedMinutes,
+              duration: formatLeaveDuration(
+                tAttendance,
+                balance.remainingMinutes,
                 false,
               ),
             }),
@@ -192,7 +181,11 @@ const LeaveDialog = ({
       reference,
       `${date(startsAt)} – ${date(endsAt)}`,
       tAttendance("leaveType.remaining", {
-        duration: remaining(grantedMinutes, usedMinutes, calendarLeave),
+        duration: formatLeaveDuration(
+          tAttendance,
+          Math.max(grantedMinutes - usedMinutes, 0),
+          calendarLeave,
+        ),
       }),
     ]
       .filter(Boolean)

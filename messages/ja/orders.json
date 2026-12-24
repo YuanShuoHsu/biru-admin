@@ -250,6 +250,7 @@
         "longWait": "待ち時間が長い",
         "customerMistake": "お客様の注文間違い",
         "customerCancelled": "お客様都合のキャンセル",
+        "customerSelfCancelled": "お客様がご自身でキャンセル",
         "storeClosed": "店舗の閉業",
         "other": "その他"
       },

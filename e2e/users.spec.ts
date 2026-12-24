@@ -6,7 +6,12 @@ import {
 } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 
-import { postAuth, registerCustomer, registerStaff } from "./accounts";
+import {
+  postAuth,
+  registerCustomer,
+  registerMember,
+  registerStaff,
+} from "./accounts";
 import { storageStateOf } from "./auth";
 import { API_URL } from "./catalogItems";
 import { confirmDialog, openDialog, openFromRow, rowOf } from "./dialogs";
@@ -218,6 +223,29 @@ test("signs a user out of one device, then the rest", async ({
   await expect(page.getByText("Revoked 2 sessions")).toBeVisible();
   expect(await signedInCount()).toBe(0);
   await Promise.all(devices.map((device) => device.dispose()));
+});
+
+test("resets a user's two-step verification so they can set it up again", async ({
+  page,
+  playwright,
+}) => {
+  const { email, password, request } = await registerMember(playwright);
+  const [{ id }] = await findUsers(page.request, email);
+
+  await page.goto(`/en/admins/${id}`);
+  await openDialog(page, "Reset two-step verification");
+  await confirmDialog(page, "Reset two-step verification");
+  await expect(
+    page.getByText(`Two-step verification reset for ${email}`),
+  ).toBeVisible();
+  expect(await isSignedIn(request)).toBe(false);
+
+  expect(await signInStatus(request, email, password)).toBe(200);
+  expect(await isSignedIn(request)).toBe(true);
+  expect(
+    (await postAuth(request, "two-factor/enable", { password })).status(),
+  ).toBe(200);
+  await request.dispose();
 });
 
 test("deletes users one at a time and together", async ({ page }) => {

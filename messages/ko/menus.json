@@ -234,6 +234,7 @@
     "followBrandPrice": "브랜드 가격 적용",
     "label": "판매 관리",
     "listed": {
+      "discontinued": "등록됨, 브랜드에서 판매 중단",
       "label": "판매 등록",
       "options": {
         "false": "미등록",
@@ -242,7 +243,8 @@
       "sectionHidden": "등록됨, 섹션은 숨김"
     },
     "priceHelperText": "{hasSuggestedPrice, select, true {비워 두면 브랜드를 따릅니다. 현재 권장 판매가 {price}} other {비워 두면 브랜드를 따릅니다. 권장 판매가가 아직 없습니다}}",
-    "priceSetByBrand": "이 매장은 브랜드의 가격과 할인 가격을 따릅니다"
+    "priceSetByBrand": "이 매장은 브랜드의 가격과 할인 가격을 따릅니다",
+    "promoPriceIgnored": "{price} (정가보다 높아 적용되지 않음)"
   },
   "modifierGroups": {
     "displayName": {

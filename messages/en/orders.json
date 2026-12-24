@@ -250,6 +250,7 @@
         "longWait": "Long wait",
         "customerMistake": "Ordered by mistake",
         "customerCancelled": "Customer cancelled",
+        "customerSelfCancelled": "Customer cancelled online",
         "storeClosed": "Store closed",
         "other": "Other"
       },
