@@ -179,7 +179,11 @@ test.describe("as staff", () => {
       page.goto("/en/orders/board").catch(() => undefined),
     ]);
 
-    expect(await submitPassword(page, staff)).toBe(true);
+    const again = await postAuth(page.request, "sign-in/email", {
+      email: staff.email,
+      password: staff.password,
+    });
+    expect((await again.json()).twoFactorRedirect).toBe(true);
   });
 
   test("returns to the page asked for after signing in, then signs out", async ({
