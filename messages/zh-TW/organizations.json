@@ -512,12 +512,13 @@
         "refund": "取消 {count} 筆已付款訂單，已付金額全額退回，並寄信通知顧客",
         "tickets": "取消 {count} 個候位號碼，並寄信通知顧客",
         "title": "取消並通知",
-        "unpaid": "取消 {count} 筆未付款訂單"
+        "unpaid": "取消 {count} 筆未付款訂單，並寄信通知顧客"
       },
       "refundOrders": {
         "label": "可自動取消並退款的訂單（{count} 筆）"
       },
       "results": {
+        "interrupted": "其餘項目還沒有確認結果，請再按一次「取消並通知」；已處理的不會重複退款。",
         "retry": "處理失敗的項目維持原狀，可再按一次「取消並通知」。",
         "status": {
           "cancelled": "已取消",

@@ -263,7 +263,7 @@
   },
   "eventDate": "사유 발생일",
   "events": "기록 내역",
-  "extensionAgreed": "결혼 휴가 6개월 연장 합의 완료",
+  "extensionAgreed": "결혼 휴가 1년 연장 합의 완료",
   "graceMinutes": {
     "label": "유예 시간(분)"
   },
@@ -680,7 +680,8 @@
       "rejectExtraWork": "근무표 밖 시간 거절",
       "edit": "근무 수정",
       "approveSelectedExtraWork": "선택한 근무표 밖 시간 승인({count})",
-      "rejectSelectedExtraWork": "선택한 근무표 밖 시간 거절({count})"
+      "rejectSelectedExtraWork": "선택한 근무표 밖 시간 거절({count})",
+      "cancelSelected": "선택한 근무 취소({count})"
     },
     "incompleteAttendance": "출퇴근 미완료",
     "label": "근태 기록",
