@@ -71,6 +71,25 @@ const StyledIconButton = styled(IconButton, {
   visibility: visible ? "visible" : "hidden",
 }));
 
+const withdrawActionOf = ({
+  kind,
+  status,
+}: Pick<AttendanceRequest, "kind" | "status">) =>
+  status !== "approved"
+    ? "withdraw"
+    : kind === "overtime"
+      ? "cancelOvertime"
+      : "cancelLeave";
+
+const isCancellable = ({
+  kind,
+  startsAt,
+  status,
+}: Pick<AttendanceRequest, "kind" | "startsAt" | "status">) =>
+  status === "approved" &&
+  (kind === "leave" ||
+    (kind === "overtime" && dayjs(startsAt).isAfter(dayjs())));
+
 const StyledButton = styled(Button)({
   alignSelf: "flex-start",
 });
@@ -227,7 +246,7 @@ const Requests = ({
       startsAt,
       status,
     }: AttendanceRequest) => {
-      const action = status === "approved" ? "cancelLeave" : "withdraw";
+      const action = withdrawActionOf({ kind, status });
 
       const values = {
         name:
@@ -305,8 +324,7 @@ const Requests = ({
         filterable: false,
         headerName: tAttendance("actions"),
         renderCell: ({ row }: GridRenderCellParams<AttendanceRequest>) =>
-          row.status === "pending" ||
-          (!terminated && row.kind === "leave" && row.status === "approved") ? (
+          row.status === "pending" || (!terminated && isCancellable(row)) ? (
             <StyledStack direction="row">
               <Tooltip
                 title={tAttendance(
@@ -334,9 +352,7 @@ const Requests = ({
                 title={tAttendance(
                   row.returnPending
                     ? "errors.parentalReturnPending"
-                    : row.status === "approved"
-                      ? "cancelLeave"
-                      : "withdraw",
+                    : withdrawActionOf(row),
                 )}
               >
                 <span>

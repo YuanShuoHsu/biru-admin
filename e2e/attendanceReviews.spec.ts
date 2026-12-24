@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 
 import type { AttendanceShift } from "@/types/attendance";
 
-import { openDialog, openFromRow } from "./dialogs";
+import { confirmDialog, openDialog, openFromRow } from "./dialogs";
 import {
   addDays,
   at,
@@ -139,6 +139,62 @@ test("a correction waits for another manager, who rejects it with a reason", asy
       page.getByRole("gridcell", { name: "Created", exact: true }),
     ).toBeVisible();
   });
+});
+
+test("an employee asks to cancel approved overtime and a manager approves it", async ({
+  attendance,
+  browser,
+  employee,
+  page,
+  store,
+}) => {
+  test.slow();
+
+  const monday = addDays(rosterSunday(), 1);
+  const [shift] = await attendance.createShifts([
+    { date: monday, employeeId: employee.id },
+  ]);
+  const { id } = await json<{ id: string }>(
+    await employee.request.post(`${attendance.url}/requests`, {
+      data: {
+        endsAt: at(monday, "19:00"),
+        kind: "overtime",
+        reason: "E2E",
+        shiftId: shift.id,
+        startsAt: at(monday, "18:00"),
+      },
+    }),
+  );
+  await json(
+    await page.request.patch(`${attendance.url}/requests/${id}/review`, {
+      data: { status: "approved" },
+    }),
+  );
+
+  const staffPage = await newStaffPage(browser, employee);
+  await staffPage.goto(
+    `/en/attendance/mine/requests?organization=${store.slug}`,
+  );
+  await openFromRow(
+    staffPage,
+    staffPage.getByRole("row").nth(1),
+    "Request overtime cancellation",
+  );
+  await confirmDialog(staffPage, "Request overtime cancellation");
+  await expect(staffPage.getByText("Cancellation pending")).toBeVisible();
+
+  await openReviews(page, store.slug);
+  const dialog = await openFromRow(
+    page,
+    page.getByRole("row").filter({ hasText: employee.email }),
+    "Approve cancellation",
+  );
+  await dialog.getByRole("button", { name: "Approve" }).click();
+  await expect(dialog).toBeHidden();
+
+  expect(await attendance.requests()).toMatchObject([
+    { kind: "overtime", status: "cancelled" },
+  ]);
 });
 
 test("approves several requests at once and finds them in the history", async ({

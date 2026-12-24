@@ -83,6 +83,7 @@
   "birthDate": "Birth date",
   "breaks": "Break minutes",
   "cancelLeave": "Request leave cancellation",
+  "cancelOvertime": "Request overtime cancellation",
   "cancelReason": "Cancellation reason",
   "cancelShift": "Cancel shift",
   "cancelShiftIrreversible": "<bold>{name}</bold>'s shift no longer passes scheduling rules, so it cannot be restored once cancelled: {reason}",
@@ -584,6 +585,10 @@
         "confirm": "Request cancellation of <bold>{name} ({period})</bold>? The leave stays in effect until a manager approves.",
         "success": "Cancellation request for {name} ({period}) submitted for manager approval"
       },
+      "cancelOvertime": {
+        "confirm": "Request cancellation of <bold>{name} ({period})</bold>? The overtime stays in effect until a manager approves.",
+        "success": "Cancellation request for {name} ({period}) submitted for manager approval"
+      },
       "create": "Request leave",
       "withdraw": {
         "confirm": "Withdraw the request for <bold>{name} ({period})</bold>?",
@@ -605,6 +610,8 @@
   "reviews": {
     "label": "Approvals",
     "approved": "Approved {employee}'s {name} request",
+    "cancellationApproved": "Approved the cancellation of {employee}'s {name}",
+    "cancellationRejected": "Rejected the cancellation of {employee}'s {name}",
     "rejected": "Rejected {employee}'s {name} request",
     "extraWorkApproved": "Approved {employee}'s time outside schedule",
     "extraWorkRejected": "Rejected {employee}'s time outside schedule"
