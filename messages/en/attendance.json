@@ -263,7 +263,7 @@
   },
   "eventDate": "Event date",
   "events": "Punch timeline",
-  "extensionAgreed": "Agreement to extend marriage leave to 6 months obtained",
+  "extensionAgreed": "Agreement to extend marriage leave to 1 year obtained",
   "graceMinutes": {
     "label": "Grace period (minutes)"
   },
@@ -680,7 +680,8 @@
       "rejectExtraWork": "Reject time outside schedule",
       "edit": "Edit shift",
       "approveSelectedExtraWork": "Approve selected time outside schedule ({count})",
-      "rejectSelectedExtraWork": "Reject selected time outside schedule ({count})"
+      "rejectSelectedExtraWork": "Reject selected time outside schedule ({count})",
+      "cancelSelected": "Cancel selected shifts ({count})"
     },
     "incompleteAttendance": "Incomplete attendance",
     "label": "Attendance records",

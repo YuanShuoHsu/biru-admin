@@ -222,6 +222,23 @@ test("pays last month: pay settings, blocked draft, review, publish and payslip"
     await staffPage.context().close();
   });
 
+  await test.step("the personnel cost report counts the published payslip", async () => {
+    const reportPage = await page.context().newPage();
+    const search = new URLSearchParams({
+      month,
+      organization: store.slug,
+      tab: "personnel",
+    });
+    await reportPage.goto(`/en/reports?${search}`);
+    await expect(
+      reportPage.getByText("Headcount 1", { exact: true }),
+    ).toBeVisible();
+    await expect(
+      reportPage.getByText("Gross pay TWD 48,000", { exact: true }),
+    ).toBeVisible();
+    await reportPage.close();
+  });
+
   await test.step("the yearly withholding summary counts what was paid", async () => {
     const supplement = await openDialog(
       page,
@@ -465,6 +482,35 @@ test("saves where staff may punch, the payday and the overtime consent", async (
     radiusMeters: 150,
   });
   expect(saved.allowedIps).toContain("203.0.113.7");
+});
+
+test("keeps the settings someone else saved while the dialog was open", async ({
+  attendance,
+  page,
+  store,
+}) => {
+  await open(page, "settings/general", store.slug);
+  const title = "Edit attendance settings";
+  const dialog = await openDialog(page, title);
+  const gracePeriod = dialog.getByRole("textbox", {
+    name: "Grace period (minutes)",
+  });
+  await gracePeriod.fill("5");
+  await attendance.saveSettings({ payday: 10 });
+  await dialog.getByRole("button", { name: "Save" }).click();
+  await expect(
+    page.getByText(/^The attendance settings changed after you opened them/),
+  ).toBeVisible();
+  await expect(dialog).toBeHidden();
+
+  await expect(page.getByText("Day 10 of the same month")).toBeVisible();
+  await openDialog(page, title);
+  await expect(dialog.getByRole("textbox", { name: "Payday" })).toHaveValue(
+    "10",
+  );
+  await gracePeriod.fill("5");
+  await dialog.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText("Updated attendance settings")).toBeVisible();
 });
 
 test("a store manager cannot open payroll, withholding or attendance settings", async ({

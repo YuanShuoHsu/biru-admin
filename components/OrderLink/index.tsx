@@ -6,12 +6,14 @@ import { getHref } from "@/utils/href";
 
 interface OrderLinkProps {
   confirmationNumber?: string | null;
+  onClick?: () => void;
   orderNumber?: string | null;
   organizationSlug?: string;
 }
 
 const OrderLink = ({
   confirmationNumber,
+  onClick,
   orderNumber,
   organizationSlug,
 }: OrderLinkProps) => (
@@ -23,6 +25,7 @@ const OrderLink = ({
       filterValue: confirmationNumber ?? orderNumber,
       organization: organizationSlug,
     })}
+    onClick={onClick}
     underline="hover"
   >
     {confirmationNumber ?? orderNumber}

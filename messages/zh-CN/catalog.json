@@ -74,6 +74,7 @@
         "title": "新增品项"
       },
       "deleteItem": {
+        "combos": "这个品项也会从以下套餐的选项中移除：{names}。删除后请确认这些套餐的选项还够选。",
         "confirm": "确定要删除 <bold>{name}</bold> 吗？",
         "success": "成功删除品项 {name}",
         "title": "删除品项"

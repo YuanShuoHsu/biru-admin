@@ -24,7 +24,10 @@ export const usePurchaseOrderFormSchema = () => {
       )
       .min(1, { error: tValidation("purchaseOrderItems.required") })
       .max(ITEMS_MAX),
-    note: z.string().trim(),
+    note: z
+      .string()
+      .trim()
+      .max(500, { error: tValidation("inventoryNote.maxLength") }),
     supplierId: z
       .string()
       .min(1, { error: tValidation("supplierId.notSelected") }),

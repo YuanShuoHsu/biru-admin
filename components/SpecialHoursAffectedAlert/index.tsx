@@ -9,6 +9,7 @@ import {
   AlertTitle,
   Button,
   DialogContentText,
+  Link,
   Typography,
 } from "@mui/material";
 
@@ -21,6 +22,7 @@ import type {
   SpecialHoursProcessResponse,
 } from "@/types/organizations";
 
+import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
 
 const REFRESH_INTERVAL_MS = 60_000;
@@ -101,29 +103,37 @@ export const useSpecialHoursAffectedPreview = (organizationSlug: string) => {
         orders: [],
         waitlistTickets: [],
       };
+      let interruption: string | undefined;
 
-      for (
-        let start = 0;
-        start < Math.max(orderIds.length, ticketIds.length);
-        start += PROCESS_LIMIT
-      ) {
-        const response = await fetcher<SpecialHoursProcessResponse>(
-          `${affectedUrl}/process`,
-          {
-            body: JSON.stringify({
-              orderIds: orderIds.slice(start, start + PROCESS_LIMIT),
-              ticketIds: ticketIds.slice(start, start + PROCESS_LIMIT),
-            } satisfies ProcessSpecialHoursAffectedDto),
-            headers: {
-              "Content-Type": "application/json",
-              "Idempotency-Key": idempotencyKey,
+      try {
+        for (
+          let start = 0;
+          start < Math.max(orderIds.length, ticketIds.length);
+          start += PROCESS_LIMIT
+        ) {
+          const response = await fetcher<SpecialHoursProcessResponse>(
+            `${affectedUrl}/process`,
+            {
+              body: JSON.stringify({
+                orderIds: orderIds.slice(start, start + PROCESS_LIMIT),
+                ticketIds: ticketIds.slice(start, start + PROCESS_LIMIT),
+              } satisfies ProcessSpecialHoursAffectedDto),
+              headers: {
+                "Content-Type": "application/json",
+                "Idempotency-Key": idempotencyKey,
+              },
+              method: "POST",
             },
-            method: "POST",
-          },
-        );
+          );
 
-        results.orders.push(...response.orders);
-        results.waitlistTickets.push(...response.waitlistTickets);
+          results.orders.push(...response.orders);
+          results.waitlistTickets.push(...response.waitlistTickets);
+        }
+      } catch (error) {
+        if (!results.orders.length && !results.waitlistTickets.length)
+          throw error;
+
+        interruption = getErrorMessage(error);
       }
 
       const items = [...results.orders, ...results.waitlistTickets];
@@ -141,6 +151,16 @@ export const useSpecialHoursAffectedPreview = (organizationSlug: string) => {
                     {message && `${tCommon("delimiter")}${message}`}
                   </DialogContentText>
                 ))}
+                {interruption && (
+                  <>
+                    <Typography color="error" variant="body2">
+                      {interruption}
+                    </Typography>
+                    <Typography color="error" variant="body2">
+                      {tAffected("results.interrupted")}
+                    </Typography>
+                  </>
+                )}
                 {items.some(({ status }) => status === "failed") && (
                   <Typography color="error" variant="body2">
                     {tAffected("results.retry")}
@@ -172,15 +192,28 @@ export const useSpecialHoursAffectedPreview = (organizationSlug: string) => {
                   {tAffected("manualRefundOrders.hint")}
                 </Typography>
               )}
-              {items.map((item) => (
-                <Typography key={item.id} variant="body2">
-                  {"orderNumber" in item
-                    ? formatOrder(item)
-                    : [item.ticketNumber, item.name]
-                        .filter(Boolean)
-                        .join(tCommon("delimiter"))}
-                </Typography>
-              ))}
+              {items.map((item) => {
+                const isOrder = "orderNumber" in item;
+                const telephone = isOrder
+                  ? item.customer.telephone
+                  : item.phoneNumber;
+
+                return (
+                  <Typography key={item.id} variant="body2">
+                    {isOrder
+                      ? formatOrder(item)
+                      : [item.ticketNumber, item.name]
+                          .filter(Boolean)
+                          .join(tCommon("delimiter"))}
+                    {telephone && (
+                      <>
+                        {tCommon("delimiter")}
+                        <Link href={`tel:${telephone}`}>{telephone}</Link>
+                      </>
+                    )}
+                  </Typography>
+                );
+              })}
             </Fragment>
           ))}
           {processable && (

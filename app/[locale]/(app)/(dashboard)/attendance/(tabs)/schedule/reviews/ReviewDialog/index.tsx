@@ -98,6 +98,12 @@ const ReviewDialog = ({
 
   const tAttendance = useTranslations("attendance");
 
+  const scheduledShift =
+    extraWork?.shift ??
+    (request?.shiftStartsAt && request.shiftEndsAt
+      ? { endsAt: request.shiftEndsAt, startsAt: request.shiftStartsAt }
+      : undefined);
+
   const leaveType = leaveTypes.find(({ id }) => id === request?.leaveTypeId);
 
   const isMedicalLeave =
@@ -243,29 +249,30 @@ const ReviewDialog = ({
           </Typography>
         )}
       </StyledStack>
-      {request?.correctedEvents && (
+      {(scheduledShift || request?.correctedEvents) && (
         <DetailStack divider={<Divider />}>
-          {request.shiftStartsAt && request.shiftEndsAt && (
+          {scheduledShift && (
             <StyledStack>
               <StyledTypography color="textSecondary" variant="subtitle2">
                 {tAttendance("scheduledTime")}
               </StyledTypography>
               <Typography variant="body2">
-                {formatScheduledShift(format, {
-                  endsAt: request.shiftEndsAt,
-                  startsAt: request.shiftStartsAt,
-                })}
+                {formatScheduledShift(format, scheduledShift)}
               </Typography>
             </StyledStack>
           )}
-          <EventList
-            events={request.originalEvents ?? []}
-            title={tAttendance("originalEvents")}
-          />
-          <EventList
-            events={request.correctedEvents}
-            title={tAttendance("kind.options.correction")}
-          />
+          {request?.correctedEvents && (
+            <EventList
+              events={request.originalEvents ?? []}
+              title={tAttendance("originalEvents")}
+            />
+          )}
+          {request?.correctedEvents && (
+            <EventList
+              events={request.correctedEvents}
+              title={tAttendance("kind.options.correction")}
+            />
+          )}
         </DetailStack>
       )}
       <TextField

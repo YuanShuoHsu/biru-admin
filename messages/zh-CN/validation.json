@@ -560,5 +560,8 @@
   },
   "wifiPassword": {
     "invalid": "Wi-Fi 密码须为最多 63 个英文字母、数字、空格或符号，或 64 位十六进制密钥；开放网络请留空。"
+  },
+  "inventoryNote": {
+    "maxLength": "备注不能超过 500 个字符。"
   }
 }
