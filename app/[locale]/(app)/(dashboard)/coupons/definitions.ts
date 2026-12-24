@@ -45,6 +45,7 @@ export const useCouponFormSchema = (
       menuItemIds: z.array(z.string()),
       menuSectionIds: z.array(z.string()),
       minSubtotal: z.string().trim(),
+      newCustomerOnly: z.boolean(),
       perUserLimit: z
         .string()
         .trim()
