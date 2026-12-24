@@ -444,6 +444,7 @@ const COUPON_FIELD_LABEL_KEYS = {
   discountType: "discountType.label",
   discountValue: "discountValue.label",
   minSubtotal: "minSubtotal.label",
+  newCustomerOnly: "newCustomerOnly.label",
   totalLimit: "totalLimit.label",
   perUserLimit: "perUserLimit.label",
   usedCount: "usage",

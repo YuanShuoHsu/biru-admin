@@ -561,6 +561,7 @@
       "label": "Actions",
       "remove": {
         "confirm": "Are you sure you want to delete the special hours for <bold>{period}</bold>?",
+        "pastDays": "This period has already started. Deleting it also puts the past days back to regular hours, which may change the number of open days in the break-even report. To reopen early, edit the end date instead.",
         "success": "Special hours deleted",
         "title": "Delete special hours"
       },

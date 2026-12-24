@@ -110,6 +110,46 @@ test("shortens the hours of a day, then closes it and takes it back", async ({
   expect(await specialHours()).toEqual([]);
 });
 
+test("ends special hours early on a past day and keeps the days before it", async ({
+  page,
+  store: { slug },
+  storeAdmin,
+}) => {
+  const url = `${API_URL}/api/organizations/${slug}/special-hours`;
+  const [start, reopened] = [addDays(today(), -3), addDays(today(), -1)];
+  const created = await storeAdmin.post(url, {
+    data: {
+      note: "E2E typhoon",
+      openingHours: null,
+      validFrom: start,
+      validThrough: addDays(today(), 2),
+    },
+  });
+  expect(created.ok(), await created.text()).toBe(true);
+
+  await page.goto(`/en/organizations/${slug}/special-hours`);
+  const row = page.getByRole("row").filter({ hasText: "E2E typhoon" });
+  const removing = await openFromRow(page, row, "Delete special hours");
+  await expect(
+    removing.getByText("To reopen early, edit the end date instead."),
+  ).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(removing).toBeHidden();
+
+  const editing = await openFromRow(page, row, "Edit special hours");
+  await fillDate(page, editing, "End date", dateDigits(reopened));
+  const response = page.waitForResponse(
+    (candidate) => candidate.request().method() === "PATCH",
+  );
+  await editing.getByRole("button", { name: "Confirm" }).click();
+  expect(await (await response).json()).toMatchObject({
+    openingHours: null,
+    validFrom: start,
+    validThrough: reopened,
+  });
+  await expect(editing).toBeHidden();
+});
+
 test("sets the Google review link and shows the change in the audit logs", async ({
   page,
   store: { id, name, slug },

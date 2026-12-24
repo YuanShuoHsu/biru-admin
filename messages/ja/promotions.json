@@ -1,0 +1,87 @@
+{
+  "actions": {
+    "create": {
+      "success": "割引「{name}」を追加しました",
+      "title": "割引を追加"
+    },
+    "delete": {
+      "confirm": "割引 <bold>{name}</bold> を削除しますか？30日以内なら「最近削除した項目」から復元できます。成立済みの注文には影響しません。",
+      "success": "割引「{name}」を削除しました",
+      "title": "割引を削除"
+    },
+    "label": "操作",
+    "update": {
+      "success": "割引「{name}」を更新しました",
+      "title": "割引を編集"
+    }
+  },
+  "audience": {
+    "everyone": "すべてのお客様",
+    "label": "対象",
+    "members": "会員限定"
+  },
+  "availableHours": {
+    "anytime": "終日",
+    "hint": "毎週繰り返し、注文した時刻で判定します。受け取り予約も注文時点で判定します。空欄なら終日適用されます。",
+    "label": "適用時間帯"
+  },
+  "catalogItemIds": {
+    "hint": "セットはセット本体のみ割引され、選択肢の追加料金はそのままです",
+    "label": "対象商品"
+  },
+  "catalogSectionIds": {
+    "hint": "下位カテゴリーを含みます",
+    "label": "対象カテゴリー"
+  },
+  "description": "条件に合うと自動で割引されます。お客様がクーポンを受け取る必要はありません。1つの商品には最もお得な割引だけが適用され、クーポンも併用できます。",
+  "discount": "割引",
+  "discountType": {
+    "fixed": "金額で割引",
+    "label": "割引方法",
+    "percentage": "割合で割引"
+  },
+  "discountValue": {
+    "hint": {
+      "fixed": "1点ごとに割り引く金額（台湾ドル、整数）",
+      "percentage": "割り引く割合です。10%引きなら 10 と入力します。割引額は元単位に四捨五入します。"
+    },
+    "label": "割引",
+    "required": "0 より大きい割引を入力してください",
+    "tooHigh": "割引は 100% を超えることはできません"
+  },
+  "isActive": {
+    "active": "有効",
+    "hint": "無効にするとすぐに通常価格に戻ります",
+    "inactive": "無効",
+    "label": "有効"
+  },
+  "isMemberOnly": {
+    "hint": "ログインした会員にのみ適用されます",
+    "label": "会員限定"
+  },
+  "label": "自動割引",
+  "name": {
+    "hint": "注文に記録されます",
+    "label": "割引名",
+    "placeholder": "例：アフタヌーンティー 10%引き"
+  },
+  "organizations": {
+    "all": "全店舗",
+    "exclusive": "この店舗のみ",
+    "hint": "店舗限定のカテゴリーと商品は、その店舗だけを選択したときに表示されます",
+    "label": "適用店舗",
+    "shared": "複数店舗"
+  },
+  "readOnlyDescription": "この店舗に適用される割引です。ブランド管理者が設定します。",
+  "targets": {
+    "notInCatalog": "{name}（ブランドカタログにありません）",
+    "required": "対象カテゴリーまたは対象商品を1つ以上選択してください"
+  },
+  "updatedAt": "更新日時",
+  "validFrom": {
+    "label": "開始日時"
+  },
+  "validThrough": {
+    "label": "終了日時"
+  }
+}

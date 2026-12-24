@@ -71,6 +71,7 @@ import {
   LibraryBooks,
   ListAlt,
   LocalCafe,
+  LocalOffer,
   LocalShipping,
   LocationOn,
   LockReset,
@@ -138,6 +139,7 @@ import type { MenuItem } from "@/types/menus";
 import type { NavItem } from "@/types/navItem";
 import type { AdminOrderResponse } from "@/types/orders";
 import type { PrepaidPlan } from "@/types/prepaid";
+import type { Promotion } from "@/types/promotions";
 import type { QuantBot } from "@/types/quant";
 import type { RouteParams } from "@/types/routeParams";
 import type { WaitlistTicketDetailResponse } from "@/types/waitlist";
@@ -1046,6 +1048,20 @@ const routes: Route[] = [
     to: null,
   },
   {
+    children: [
+      {
+        children: [auditLogsRoute],
+        icon: LocalOffer,
+        segment: "[promotionId]",
+        to: null,
+      },
+    ],
+    icon: LocalOffer,
+    label: "promotions.label",
+    query: ["organization"],
+    segment: "promotions",
+  },
+  {
     icon: Rule,
     label: "payrollRuleSets.label",
     segment: "payroll-rule-sets",
@@ -1303,6 +1319,7 @@ const useDynamicLabels = (): Partial<Record<string, string>> => {
     modifierId,
     orderId,
     prepaidPlanId,
+    promotionId,
     sectionId,
     slug,
     supplierId,
@@ -1487,6 +1504,19 @@ const useDynamicLabels = (): Partial<Record<string, string>> => {
     },
   );
 
+  const { data: promotionName = "" } = useSWR(
+    promotionId ? `/api/promotions/${promotionId}` : null,
+    async (url) => {
+      try {
+        const { name } = await fetcher<Promotion>(url);
+
+        return localize(name, locale);
+      } catch {
+        return "";
+      }
+    },
+  );
+
   const { data: orderNumber = "" } = useSWR(
     orderId && organizationQuery
       ? `/api/organizations/${organizationQuery}/orders/${orderId}`
@@ -1567,6 +1597,7 @@ const useDynamicLabels = (): Partial<Record<string, string>> => {
     modifierId: modifierName,
     orderId: orderNumber,
     prepaidPlanId: prepaidPlanName,
+    promotionId: promotionName,
     sectionId: sectionName,
     slug: organizationSlugName,
     supplierId: supplierName,

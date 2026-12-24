@@ -1706,6 +1706,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/coupons/new-customer-suggestion": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 結帳頁預設選用的新客優惠 */
+    post: operations["CouponsController_suggestNewCustomerOffer"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/coupons/available": {
     parameters: {
       query?: never;
@@ -7238,6 +7255,60 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/promotions": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 查詢自動促銷列表 */
+    get: operations["AdminPromotionsController_findAll"];
+    put?: never;
+    /** 建立自動促銷 */
+    post: operations["AdminPromotionsController_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/promotions/{promotionId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 查詢自動促銷 */
+    get: operations["AdminPromotionsController_findOne"];
+    put?: never;
+    post?: never;
+    /** 刪除自動促銷；已成立的訂單不受影響 */
+    delete: operations["AdminPromotionsController_remove"];
+    options?: never;
+    head?: never;
+    /** 更新自動促銷；已成立的訂單不受影響 */
+    patch: operations["AdminPromotionsController_update"];
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/promotions": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 查詢本店適用的自動促銷列表 */
+    get: operations["OrganizationPromotionsController_findAll"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/push/subscriptions": {
     parameters: {
       query?: never;
@@ -10625,6 +10696,7 @@ export interface components {
       | "tablet"
       | "catalogItemComboGroup"
       | "prepaidPlan"
+      | "promotion"
       | "reservation"
       | "employee"
       | "attendanceSetting"
@@ -11078,6 +11150,8 @@ export interface components {
       /** @description 指定的目錄分類 id，含下層分類；單店獨家的分類只能用在只適用該店家的券 */
       menuSectionIds?: string[];
       minSubtotal?: number | null;
+      /** @description 限會員第一次消費使用；每人只能享一次新客優惠。點數兌換券與滿額券一律為 false */
+      newCustomerOnly?: boolean;
       perUserLimit?: number | null;
       /** @description 兌換所需點數；null = 不可用點數兌換 */
       pointsCost?: number | null;
@@ -11112,6 +11186,7 @@ export interface components {
       /** @description 指定分類的名稱清單（依 menuSectionIds 順序，管理列表顯示用） */
       menuSectionNames?: string[] | null;
       minSubtotal?: string | null;
+      newCustomerOnly: boolean;
       perUserLimit?: number | null;
       pointsCost?: number | null;
       requiredMenuSectionIds?: string[] | null;
@@ -11185,6 +11260,7 @@ export interface components {
       /** @description 指定分類的名稱清單（依 menuSectionIds 順序，管理列表顯示用） */
       menuSectionNames?: string[] | null;
       minSubtotal?: string | null;
+      newCustomerOnly: boolean;
       perUserLimit?: number | null;
       pointsCost?: number | null;
       requiredMenuSectionIds?: string[] | null;
@@ -11237,6 +11313,8 @@ export interface components {
       /** @description 指定的目錄分類 id，含下層分類；單店獨家的分類只能用在只適用該店家的券 */
       menuSectionIds?: string[];
       minSubtotal?: number | null;
+      /** @description 限會員第一次消費使用；每人只能享一次新客優惠。點數兌換券與滿額券一律為 false */
+      newCustomerOnly?: boolean;
       perUserLimit?: number | null;
       /** @description 兌換所需點數；null = 不可用點數兌換 */
       pointsCost?: number | null;
@@ -11319,6 +11397,8 @@ export interface components {
       discountType: components["schemas"]["CouponDiscountType"];
       discountValue: string;
       minSubtotal?: string | null;
+      /** @description 限會員第一次消費使用；每人只能享一次新客優惠 */
+      newCustomerOnly: boolean;
       scope: components["schemas"]["CouponScope"];
       /** @description 每筆訂單最多折幾份；null = 不限，scope 為 order 時不回傳 */
       maxDiscountedQuantity?: number | null;
@@ -11414,6 +11494,17 @@ export interface components {
       subtotal: string;
       total: string;
     };
+    SuggestNewCustomerOfferDto: {
+      items: components["schemas"]["CreateOrderItemDto"][];
+      /** @enum {string} */
+      mode: "counter" | "dineIn" | "driveThru" | "pickup";
+      /** @description 點餐平板核銷會員條碼取得的授權：以該會員的優惠券驗證。只能在取得它的平板使用，items 與 mode 須與核銷時相同 */
+      memberGrantId?: string;
+    };
+    SuggestNewCustomerOfferResponseDto: {
+      /** @description 折最多的新客優惠代碼；null = 沒有能用在這張訂單的 */
+      code: string | null;
+    };
     AvailableCouponDto: {
       id: string;
       code: string;
@@ -11421,6 +11512,8 @@ export interface components {
       discountType: components["schemas"]["CouponDiscountType"];
       discountValue: string;
       minSubtotal?: string | null;
+      /** @description 限會員第一次消費使用；每人只能享一次新客優惠 */
+      newCustomerOnly: boolean;
       scope: components["schemas"]["CouponScope"];
       /** @description 每筆訂單最多折幾份；null = 不限，scope 為 order 時不回傳 */
       maxDiscountedQuantity?: number | null;
@@ -11446,6 +11539,8 @@ export interface components {
       discountType: components["schemas"]["CouponDiscountType"];
       discountValue: string;
       minSubtotal?: string | null;
+      /** @description 限會員第一次消費使用；每人只能享一次新客優惠 */
+      newCustomerOnly: boolean;
       scope: components["schemas"]["CouponScope"];
       /** @description 每筆訂單最多折幾份；null = 不限，scope 為 order 時不回傳 */
       maxDiscountedQuantity?: number | null;
@@ -11463,6 +11558,11 @@ export interface components {
       /** @description 目前登入者是否已領取 */
       claimed: boolean;
     };
+    /**
+     * @description 沒用過的新客優惠現在不能用的原因：firstPurchaseCompleted 已完成首次消費／newCustomerOfferUsed 另一張訂單已使用新客優惠；null = 不受限。訂單取消或全額退款後會恢復
+     * @enum {string}
+     */
+    NewCustomerRefusal: "firstPurchaseCompleted" | "newCustomerOfferUsed";
     MyCouponResponseDto: {
       id: string;
       coupon: components["schemas"]["CustomerCouponDto"];
@@ -11479,6 +11579,8 @@ export interface components {
       applicableOrganizationSlugs?: string[] | null;
       /** @description 限定的店家都已停業，這張券用不了；全部店家通用時為 false */
       applicableOrganizationsClosed: boolean;
+      /** @description 沒用過的新客優惠現在不能用的原因：firstPurchaseCompleted 已完成首次消費／newCustomerOfferUsed 另一張訂單已使用新客優惠；null = 不受限。訂單取消或全額退款後會恢復 */
+      newCustomerRefusal: components["schemas"]["NewCustomerRefusal"] | null;
     };
     MyClaimableCouponDto: {
       id: string;
@@ -11487,6 +11589,8 @@ export interface components {
       discountType: components["schemas"]["CouponDiscountType"];
       discountValue: string;
       minSubtotal?: string | null;
+      /** @description 限會員第一次消費使用；每人只能享一次新客優惠 */
+      newCustomerOnly: boolean;
       scope: components["schemas"]["CouponScope"];
       /** @description 每筆訂單最多折幾份；null = 不限，scope 為 order 時不回傳 */
       maxDiscountedQuantity?: number | null;
@@ -12772,6 +12876,7 @@ export interface components {
       | "kitchen_station"
       | "operating_cost"
       | "prepaid_plan"
+      | "promotion"
       | "store_photo"
       | "supplier"
       | "ingredient"
@@ -14187,6 +14292,15 @@ export interface components {
       createdAt: string;
       /** Format: date-time */
       updatedAt: string;
+    };
+    OrderItemPromotionSnapshotDto: {
+      promotionId: string;
+      /** @description 下單時的促銷名稱 */
+      promotionName: string;
+      /** @description 折到的品項；可能是這行的某個加購 */
+      menuItemId: string;
+      /** @description 每份比沒有這個促銷時少收的金額，已從 unitPrice 扣掉 */
+      discount: string;
     };
     OrderInvoicePrintDto: {
       /**
@@ -16122,6 +16236,10 @@ export interface components {
       unitPrice: string;
       /** @description 用預購券抵掉的品項單價，不含在 unitPrice 裡；沒有用券時為 null */
       prepaidUnitPrice?: string | null;
+      /** @description 自動套用的促銷；沒有套用時為 null */
+      promotions?:
+        | components["schemas"]["OrderItemPromotionSnapshotDto"][]
+        | null;
       priceCurrency?: string | null;
       orderQuantity: number;
       /** @description 選擇的溫度細項；品項不分冷熱時為 null */
@@ -16416,6 +16534,10 @@ export interface components {
       unitPrice: string;
       /** @description 用預購券抵掉的品項單價，不含在 unitPrice 裡；沒有用券時為 null */
       prepaidUnitPrice?: string | null;
+      /** @description 自動套用的促銷；沒有套用時為 null */
+      promotions?:
+        | components["schemas"]["OrderItemPromotionSnapshotDto"][]
+        | null;
       priceCurrency?: string | null;
       orderQuantity: number;
       /** @description 選擇的溫度細項；品項不分冷熱時為 null */
@@ -16901,6 +17023,8 @@ export interface components {
       discountType: components["schemas"]["CouponDiscountType"];
       discountValue: string;
       minSubtotal?: string | null;
+      /** @description 限會員第一次消費使用；每人只能享一次新客優惠 */
+      newCustomerOnly: boolean;
       scope: components["schemas"]["CouponScope"];
       /** @description 每筆訂單最多折幾份；null = 不限，scope 為 order 時不回傳 */
       maxDiscountedQuantity?: number | null;
@@ -17381,6 +17505,21 @@ export interface components {
       /** @description 限購；只有設了每日限量才可設，且不得大於每日限量。null 代表不限購；需 menu:update 才能改 */
       eligibleQuantity?: components["schemas"]["EligibleQuantityDto"] | null;
     };
+    OrderMenuPromotionResponseDto: {
+      id: string;
+      /** @description 依請求語系的促銷名稱 */
+      name: string;
+      /** @description 套用後每份的價格，不含客製與加購；一定低於 offer.price，但可能高於 priceSpecification 的價格 */
+      price: string;
+      /** @description 只有登入的會員才套用 */
+      isMemberOnly: boolean;
+      /** @description 每週重複的時段，以下單時間判斷；null = 不限時段 */
+      availableHours: string | null;
+      /** Format: date-time */
+      validFrom: string | null;
+      /** Format: date-time */
+      validThrough: string | null;
+    };
     ModifierResponseDto: {
       id: string;
       menuId: string;
@@ -17458,6 +17597,8 @@ export interface components {
       priceSpecification?:
         | components["schemas"]["PriceSpecificationDto"]
         | null;
+      /** @description 啟用中的自動促銷，含還沒開始、不在時段內與只限會員的；下單只套符合條件的最低價。作為套餐選項時不套用 */
+      promotions: components["schemas"]["OrderMenuPromotionResponseDto"][];
       /** Format: date-time */
       createdAt: string;
       /** Format: date-time */
@@ -17815,6 +17956,10 @@ export interface components {
       unitPrice: string | null;
       /** @description unitPrice × quantity，扣掉預購券抵的金額；unitPrice 為 null 時為 null */
       amount: string | null;
+      /** @description 已算進 unitPrice 的自動促銷，用預購券的份數不套用；沒有套用時為空陣列，unitPrice 為 null 時為 null */
+      promotions:
+        | components["schemas"]["OrderItemPromotionSnapshotDto"][]
+        | null;
       /** @description unitPrice 為 null 的原因；能計價時為 null */
       unavailable: components["schemas"]["OrderItemUnavailableDto"] | null;
       /** @description 用預購券抵掉的金額；amount 已扣除。unitPrice 為 null 時為 null */
@@ -17852,6 +17997,10 @@ export interface components {
       unitPrice: string | null;
       /** @description unitPrice × quantity，扣掉預購券抵的金額；unitPrice 為 null 時為 null */
       amount: string | null;
+      /** @description 已算進 unitPrice 的自動促銷，用預購券的份數不套用；沒有套用時為空陣列，unitPrice 為 null 時為 null */
+      promotions:
+        | components["schemas"]["OrderItemPromotionSnapshotDto"][]
+        | null;
       /** @description unitPrice 為 null 的原因；能計價時為 null */
       unavailable: components["schemas"]["OrderItemUnavailableDto"] | null;
       id: string;
@@ -19468,6 +19617,97 @@ export interface components {
       reasonCode: components["schemas"]["StaffRefundReasonCode"];
       /** @description 退款說明，會作為發票作廢／折讓原因送至綠界；原因分類為 other 時必填 */
       reason?: string;
+    };
+    CreatePromotionDto: {
+      /**
+       * @description 客人看得到的名稱
+       * @example {
+       *       "zh-TW": "下午茶 9 折",
+       *       "en": "10% off afternoon tea"
+       *     }
+       */
+      name: components["schemas"]["LocalizedTextDto"];
+      discountType: components["schemas"]["CouponDiscountType"];
+      /** @description fixed: 每份折抵金額，整數新臺幣；percentage: 折扣百分比（0 < value ≤ 100，10 = 9 折） */
+      discountValue: number;
+      /** @description 只有登入的會員才套用；未帶為所有人 */
+      isMemberOnly?: boolean;
+      /** @description 適用門市；null 或空陣列 = 全部門市 */
+      applicableOrganizationIds?: string[] | null;
+      /** @description 適用的目錄品項 id；和 catalogSectionIds 至少要有一個。單店獨家的品項只能用在只適用該門市的促銷 */
+      catalogItemIds?: string[];
+      /** @description 適用的目錄分類 id，含下層分類；單店獨家的分類只能用在只適用該門市的促銷 */
+      catalogSectionIds?: string[];
+      /** @description 每週重複的時段，以下單時間判斷，格式同門市營業時間（如 "Mo-Fr 14:00-17:00"）；null = 不限時段 */
+      availableHours?: string | null;
+      /** Format: date-time */
+      validFrom?: string | null;
+      /** Format: date-time */
+      validThrough?: string | null;
+      /** @description 未帶為啟用 */
+      isActive?: boolean;
+    };
+    PromotionTargetDto: {
+      id: string;
+      /** @description 目錄上已刪除時為 null */
+      name: components["schemas"]["LocalizedTextDto"] | null;
+    };
+    PromotionResponseDto: {
+      id: string;
+      name: components["schemas"]["LocalizedTextDto"];
+      discountType: components["schemas"]["CouponDiscountType"];
+      discountValue: string;
+      /** @description 只有登入的會員才套用 */
+      isMemberOnly: boolean;
+      /** @description null = 全部門市 */
+      applicableOrganizationIds: string[] | null;
+      catalogItems: components["schemas"]["PromotionTargetDto"][];
+      /** @description 含下層分類 */
+      catalogSections: components["schemas"]["PromotionTargetDto"][];
+      /** @description 每週重複的時段；null = 不限時段 */
+      availableHours: string | null;
+      /** Format: date-time */
+      validFrom: string | null;
+      /** Format: date-time */
+      validThrough: string | null;
+      isActive: boolean;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      updatedAt: string;
+    };
+    PromotionListResponseDto: {
+      data: components["schemas"]["PromotionResponseDto"][];
+      total: number;
+    };
+    UpdatePromotionDto: {
+      /**
+       * @description 客人看得到的名稱
+       * @example {
+       *       "zh-TW": "下午茶 9 折",
+       *       "en": "10% off afternoon tea"
+       *     }
+       */
+      name?: components["schemas"]["LocalizedTextDto"];
+      discountType?: components["schemas"]["CouponDiscountType"];
+      /** @description fixed: 每份折抵金額，整數新臺幣；percentage: 折扣百分比（0 < value ≤ 100，10 = 9 折） */
+      discountValue?: number;
+      /** @description 只有登入的會員才套用；未帶為所有人 */
+      isMemberOnly?: boolean;
+      /** @description 適用門市；null 或空陣列 = 全部門市 */
+      applicableOrganizationIds?: string[] | null;
+      /** @description 適用的目錄品項 id；和 catalogSectionIds 至少要有一個。單店獨家的品項只能用在只適用該門市的促銷 */
+      catalogItemIds?: string[];
+      /** @description 適用的目錄分類 id，含下層分類；單店獨家的分類只能用在只適用該門市的促銷 */
+      catalogSectionIds?: string[];
+      /** @description 每週重複的時段，以下單時間判斷，格式同門市營業時間（如 "Mo-Fr 14:00-17:00"）；null = 不限時段 */
+      availableHours?: string | null;
+      /** Format: date-time */
+      validFrom?: string | null;
+      /** Format: date-time */
+      validThrough?: string | null;
+      /** @description 未帶為啟用 */
+      isActive?: boolean;
     };
     /** @enum {string} */
     PushSubscriptionApp: "storefront" | "admin";
@@ -25884,6 +26124,38 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ValidateCouponResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  CouponsController_suggestNewCustomerOffer: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SuggestNewCustomerOfferDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SuggestNewCustomerOfferResponseDto"];
         };
       };
       /** @description Internal server error */
@@ -38483,6 +38755,176 @@ export interface operations {
       };
     };
   };
+  AdminPromotionsController_findAll: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PromotionListResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminPromotionsController_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreatePromotionDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PromotionResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminPromotionsController_findOne: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        promotionId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PromotionResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminPromotionsController_remove: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        promotionId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminPromotionsController_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        promotionId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdatePromotionDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PromotionResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  OrganizationPromotionsController_findAll: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PromotionListResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   PushController_subscribe: {
     parameters: {
       query?: never;
@@ -42902,6 +43344,7 @@ export const auditResourceValues: ReadonlyArray<
   "tablet",
   "catalogItemComboGroup",
   "prepaidPlan",
+  "promotion",
   "reservation",
   "employee",
   "attendanceSetting",
@@ -43138,6 +43581,12 @@ export const sweetnessLevelValues: ReadonlyArray<
 export const validateCouponDtoModeValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["ValidateCouponDto"]["mode"]
 > = ["counter", "dineIn", "driveThru", "pickup"];
+export const suggestNewCustomerOfferDtoModeValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["SuggestNewCustomerOfferDto"]["mode"]
+> = ["counter", "dineIn", "driveThru", "pickup"];
+export const newCustomerRefusalValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["NewCustomerRefusal"]
+> = ["firstPurchaseCompleted", "newCustomerOfferUsed"];
 export const cashDeviceFilterFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["CashDeviceFilterField"]
 > = [
@@ -43408,6 +43857,7 @@ export const deletedRecordTableValues: ReadonlyArray<
   "kitchen_station",
   "operating_cost",
   "prepaid_plan",
+  "promotion",
   "store_photo",
   "supplier",
   "ingredient",

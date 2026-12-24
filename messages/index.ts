@@ -26,6 +26,7 @@ import payrollRuleSets from "./en/payrollRuleSets.json";
 import pointReports from "./en/pointReports.json";
 import pointSettings from "./en/pointSettings.json";
 import prepaid from "./en/prepaid.json";
+import promotions from "./en/promotions.json";
 import pushNotifications from "./en/pushNotifications.json";
 import quant from "./en/quant.json";
 import reports from "./en/reports.json";
@@ -64,6 +65,7 @@ const messages = {
   pointReports,
   pointSettings,
   prepaid,
+  promotions,
   pushNotifications,
   quant,
   reports,
