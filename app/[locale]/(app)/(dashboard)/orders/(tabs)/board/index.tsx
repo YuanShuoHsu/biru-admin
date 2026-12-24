@@ -63,7 +63,7 @@ const StyledStack = styled(Stack)(({ theme }) => ({
   flexWrap: "wrap",
   justifyContent: "space-between",
   alignItems: "center",
-  columnGap: theme.spacing(1),
+  gap: theme.spacing(0.5, 1),
 }));
 
 const MetaStack = styled(Stack)(({ theme }) => ({
