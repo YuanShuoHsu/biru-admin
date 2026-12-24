@@ -22,6 +22,11 @@
   },
   "changes": "変更内容",
   "createdAt": "日時",
+  "drinkFacts": {
+    "caffeineMaxMg": "カフェイン最大値(mg)",
+    "caloriesMaxKcal": "カロリー最大値(kcal)",
+    "sugarMaxG": "糖類最大値(g)"
+  },
   "field": {
     "accountingValuePerPoint": "ねこ缶 1 個の会計上の価値",
     "addOnMenuItem": "追加品目",
@@ -71,6 +76,7 @@
     "discountCurrency": "割引の通貨",
     "displayName": "グループ名",
     "donateCode": "寄付コード",
+    "drinkFacts": "ドリンク表示",
     "effectiveDate": "適用開始日",
     "eligibleQuantity": "内容量",
     "eligibleQuantityUnitCode": "内容量の単位",
@@ -105,6 +111,7 @@
     "image": "画像URL",
     "impersonatedBy": "代理ログインした管理者",
     "ingredient": "食材",
+    "ingredientOrigins": "原料の原産地",
     "inputTaxDeductible": "統一発票あり",
     "inventoryLevel": "在庫数",
     "inventoryLevelUnitText": "在庫単位",

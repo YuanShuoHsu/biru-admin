@@ -8,6 +8,7 @@ import { useForm, useWatch } from "react-hook-form";
 import { NumericFormat } from "react-number-format";
 
 import { type CatalogItemForm, useCatalogItemFormSchema } from "./definitions";
+import DrinkLabelFields from "./DrinkLabelFields";
 
 import CatalogModifierPicker from "@/components/CatalogModifierPicker";
 import CatalogTargetPicker from "@/components/CatalogTargetPicker";
@@ -17,6 +18,7 @@ import LocalizedTextFields from "@/components/LocalizedTextFields";
 import OrderedPickerField from "@/components/OrderedPickerField";
 import UploadAvatars from "@/components/UploadAvatars";
 
+import { DEFAULT_CUP_SIZE } from "@/constants/catalog";
 import { SERVING_TEMPERATURE_OF_LEVEL } from "@/constants/menus";
 
 import { arrayMove } from "@dnd-kit/helpers";
@@ -44,6 +46,7 @@ import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
 import {
+  cupSizeValues,
   servingTemperatureLevelValues,
   servingTemperatureValues,
   spiceLevelValues,
@@ -58,7 +61,12 @@ import type {
   SweetnessLevel,
 } from "@/types/menus";
 
-import { isUsableBy } from "@/utils/catalog";
+import {
+  isUsableBy,
+  toDrinkFacts,
+  toDrinkFactsForm,
+  toIngredientOrigins,
+} from "@/utils/catalog";
 import { getErrorMessage } from "@/utils/errors";
 import { uploadImage } from "@/utils/images";
 import { localize, toLocalizedFormValue } from "@/utils/locale";
@@ -124,9 +132,14 @@ const CatalogItemDialog = ({
       catalogSectionId,
       description: toLocalizedFormValue(item?.description),
       discontinued: item?.discontinued ?? false,
+      drinkFacts: toDrinkFactsForm(item?.drinkFacts),
       excludedModifierIds: item?.excludedModifierIds ?? [],
       fixedSpiceLevel: item?.fixedSpiceLevel ?? null,
       fixedSweetnessLevel: item?.fixedSweetnessLevel ?? null,
+      ingredientOrigins: {
+        coffee: item?.ingredientOrigins?.coffee ?? [],
+        tea: item?.ingredientOrigins?.tea ?? [],
+      },
       modifierGroupIds: item?.modifierGroupIds ?? [],
       name: item?.name ?? {},
       priceSpecification: {
@@ -191,6 +204,23 @@ const CatalogItemDialog = ({
   });
   const addOns = useWatch({ control, name: "addOns" });
 
+  const savedDrinkFacts = item?.drinkFacts ?? [];
+  const cupSizes = cupSizeValues.filter(
+    (size) =>
+      size === DEFAULT_CUP_SIZE ||
+      savedDrinkFacts.some(({ cupSize }) => cupSize === size) ||
+      modifierOptions.some(
+        ({ group, modifier }) =>
+          modifier.cupSize === size &&
+          modifierGroupIds.includes(group.id) &&
+          !excludedModifierIds.includes(modifier.id),
+      ),
+  );
+  const hasDrinkLabels =
+    servingTemperatures.length > 0 ||
+    savedDrinkFacts.length > 0 ||
+    !!item?.ingredientOrigins;
+
   const setAddOns = (value: CatalogItemForm["addOns"]) =>
     setValue("addOns", value, { shouldDirty: true });
 
@@ -201,9 +231,11 @@ const CatalogItemDialog = ({
     catalogSectionId: nextSectionId,
     description,
     discontinued,
+    drinkFacts,
     excludedModifierIds,
     fixedSpiceLevel,
     fixedSweetnessLevel,
+    ingredientOrigins,
     modifierGroupIds,
     name,
     priceSpecification,
@@ -226,9 +258,11 @@ const CatalogItemDialog = ({
         })),
         description,
         discontinued,
+        drinkFacts: toDrinkFacts(drinkFacts),
         excludedModifierIds,
         fixedSpiceLevel,
         fixedSweetnessLevel: sweetness === "Fixed" ? fixedSweetnessLevel : null,
+        ingredientOrigins: toIngredientOrigins(ingredientOrigins),
         modifierGroupIds,
         name,
         priceSpecification: priceSpecification.price
@@ -256,11 +290,15 @@ const CatalogItemDialog = ({
           ...(dirtyFields.addOns && { addOns: body.addOns }),
           ...(dirtyFields.description && { description: body.description }),
           ...(dirtyFields.discontinued && { discontinued: body.discontinued }),
+          ...(dirtyFields.drinkFacts && { drinkFacts: body.drinkFacts }),
           ...(dirtyFields.excludedModifierIds && {
             excludedModifierIds: body.excludedModifierIds,
           }),
           ...(dirtyFields.fixedSpiceLevel && {
             fixedSpiceLevel: body.fixedSpiceLevel,
+          }),
+          ...(dirtyFields.ingredientOrigins && {
+            ingredientOrigins: body.ingredientOrigins,
           }),
           ...(dirtyFields.modifierGroupIds && {
             modifierGroupIds: body.modifierGroupIds,
@@ -862,6 +900,13 @@ const CatalogItemDialog = ({
         placeholder={tCatalog("items.excludedModifierIds.placeholder")}
         value={excludedModifierIds}
       />
+      {hasDrinkLabels && (
+        <DrinkLabelFields
+          control={control}
+          cupSizes={cupSizes}
+          setValue={setValue}
+        />
+      )}
       <CatalogTargetPicker
         error={errors.addOns?.message}
         excludedItemId={item?.id}

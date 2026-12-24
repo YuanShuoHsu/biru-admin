@@ -22,6 +22,11 @@
   },
   "changes": "Changes",
   "createdAt": "Time",
+  "drinkFacts": {
+    "caffeineMaxMg": "Max caffeine (mg)",
+    "caloriesMaxKcal": "Max calories (kcal)",
+    "sugarMaxG": "Max sugar (g)"
+  },
   "field": {
     "accountingValuePerPoint": "Accounting value per Cat Treat",
     "addOnMenuItem": "Add-on item",
@@ -71,6 +76,7 @@
     "discountCurrency": "Discount currency",
     "displayName": "Group name",
     "donateCode": "Donation code",
+    "drinkFacts": "Drink labels",
     "effectiveDate": "Effective date",
     "eligibleQuantity": "Content",
     "eligibleQuantityUnitCode": "Content unit",
@@ -105,6 +111,7 @@
     "image": "Image URL",
     "impersonatedBy": "Impersonated by",
     "ingredient": "Ingredient",
+    "ingredientOrigins": "Ingredient origins",
     "inputTaxDeductible": "Has a tax invoice",
     "inventoryLevel": "Inventory",
     "inventoryLevelUnitText": "Inventory unit",

@@ -234,6 +234,7 @@
     "followBrandPrice": "ブランドに従う",
     "label": "掲載管理",
     "listed": {
+      "discontinued": "掲載中（ブランドで販売終了）",
       "label": "掲載状況",
       "options": {
         "false": "未掲載",
@@ -242,7 +243,8 @@
       "sectionHidden": "掲載中（セクションは非表示）"
     },
     "priceHelperText": "{hasSuggestedPrice, select, true {空欄の場合はブランドに従います（現在の希望小売価格 {price}）} other {空欄の場合はブランドに従います（希望小売価格は未設定です）}}",
-    "priceSetByBrand": "この店舗は価格とセール価格をブランドの設定に従います"
+    "priceSetByBrand": "この店舗は価格とセール価格をブランドの設定に従います",
+    "promoPriceIgnored": "{price}（通常価格より高いため適用されません）"
   },
   "modifierGroups": {
     "displayName": {
