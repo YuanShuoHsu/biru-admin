@@ -145,7 +145,7 @@ test("lists the day's reservations, changes the table and cancels", async ({
   await expect(row).toContainText("Cancelled by staff");
   await expect(page.getByText(/0 parties, 0 guests/)).toBeVisible();
 
-  await row.getByRole("link", { name: "Audit logs" }).click();
+  await row.getByRole("link", { name: "Change history" }).click();
   await expect(page.getByText("Cancellation reason")).toBeVisible();
 });
 

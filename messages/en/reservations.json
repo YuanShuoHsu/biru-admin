@@ -27,7 +27,7 @@
     },
     "success": "{name} is now {status}"
   },
-  "anonymous": "Deleted member",
+  "anonymous": "Name removed",
   "cancelReason": {
     "customer": "Cancelled by guest",
     "staff": "Cancelled by staff",
@@ -50,7 +50,7 @@
   },
   "flags": {
     "closedBySpecialHours": {
-      "hint": "This time is now closed. Use Cancel and notify on the special hours tab",
+      "hint": "This time is now closed. Press Cancel and notify at the top of this page",
       "label": "Closed"
     },
     "kept": "Confirmed",
@@ -59,7 +59,7 @@
       "label": "Late"
     },
     "tableInUse": {
-      "hint": "The reservation is about to start but the table is still in use. Let the guests know or change the table",
+      "hint": "The reservation is about to start, but someone ordered at this table in the last 2 hours. Check whether they have left, then let them know or change the table",
       "label": "Table in use"
     }
   },

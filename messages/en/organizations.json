@@ -124,7 +124,7 @@
           "title": "Delete combination"
         }
       },
-      "hint": "Reservations use these combinations only when no single table is big enough. Add only tables that can really be pushed together.",
+      "hint": "Reservations use these combinations only when no suitable single table is available. Add only tables that can really be pushed together.",
       "label": "Table combinations",
       "tables": "Tables"
     },

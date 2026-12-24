@@ -104,7 +104,14 @@ const Reservations = ({
 }: ReservationsProps) => {
   const organizationSlug = organization.slug;
 
-  const [date, setDate] = useState(initialData.date);
+  // 沒選日期時跟著今天走，平板整晚開著也會換到新的一天
+  const [selectedDate, setSelectedDate] = useState(
+    initialData.date === storeToday().format("YYYY-MM-DD")
+      ? null
+      : initialData.date,
+  );
+  const today = storeToday().format("YYYY-MM-DD");
+  const date = selectedDate ?? today;
 
   const apiRef = useGridApiRef();
 
@@ -138,13 +145,12 @@ const Reservations = ({
     { refreshInterval: RESERVATIONS_REFRESH_MS },
   );
 
-  const today = storeToday().format("YYYY-MM-DD");
-
   const changeDate = (value: Dayjs) => {
-    const next = value.format("YYYY-MM-DD");
+    const picked = value.format("YYYY-MM-DD");
+    const next = picked === today ? null : picked;
 
-    setDate(next);
-    updateQuery({ date: next === today ? "" : next });
+    setSelectedDate(next);
+    updateQuery({ date: next ?? "" });
   };
 
   const handleDateChange = (
@@ -263,15 +269,14 @@ const Reservations = ({
                 </Tooltip>
               );
             })}
-            {(row.status === "booked" ||
-              (row.status === "seated" &&
-                !!row.availableTransitions.length)) && (
-              <Tooltip title={tReservations("actions.move.title")}>
-                <IconButton onClick={() => handleMove(row)} size="small">
-                  <SwapHoriz fontSize="small" />
-                </IconButton>
-              </Tooltip>
-            )}
+            {(row.status === "booked" || row.status === "seated") &&
+              new Date(row.endAt) > new Date() && (
+                <Tooltip title={tReservations("actions.move.title")}>
+                  <IconButton onClick={() => handleMove(row)} size="small">
+                    <SwapHoriz fontSize="small" />
+                  </IconButton>
+                </Tooltip>
+              )}
             {canViewAuditLog && <AuditLogButton resourceId={row.id} />}
           </CellStack>
         ),
