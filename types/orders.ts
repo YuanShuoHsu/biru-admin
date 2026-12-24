@@ -17,6 +17,8 @@ export type OrderStatsResponse = components["schemas"]["OrderStatsResponseDto"];
 export type AdminOrderBoardColumn =
   components["schemas"]["AdminOrderBoardColumnDto"];
 export type AdminOrderResponse = components["schemas"]["AdminOrderResponseDto"];
+export type AdminOrderListItemResponse =
+  components["schemas"]["AdminOrderListItemResponseDto"];
 export type AdminOrderListResponse =
   components["schemas"]["AdminOrderListResponseDto"];
 export type KitchenOrderResponse =

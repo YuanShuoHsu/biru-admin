@@ -20,7 +20,7 @@ import {
 } from "@/types/api";
 import type { FilterOperator, SortDirection } from "@/types/dataGrid";
 import type {
-  AdminOrderResponse,
+  AdminOrderListItemResponse,
   OrderFilterField,
   OrderSortField,
 } from "@/types/orders";
@@ -70,7 +70,9 @@ interface OrdersContentProps {
   filterField?: OrderFilterField;
   filterOperator?: FilterOperator;
   filterValue?: string;
-  orders: Promise<FetchResult<{ orders: AdminOrderResponse[]; total: number }>>;
+  orders: Promise<
+    FetchResult<{ orders: AdminOrderListItemResponse[]; total: number }>
+  >;
   organization: Organization;
   page: number;
   pageSize: number;

@@ -2013,6 +2013,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/catalog/items/{catalogItemId}/combos": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 取得把這個目錄品項列為選項的套餐 */
+    get: operations["AdminCatalogController_findItemCombos"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/catalog/items/{catalogItemId}/promote": {
     parameters: {
       query?: never;
@@ -5796,6 +5813,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/waitlist/tickets/no-show": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 還能報到的過號號碼牌（門市的候位取號平板） */
+    get: operations["WaitlistController_listNoShowTickets"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/waitlist/stats": {
     parameters: {
       query?: never;
@@ -5868,6 +5902,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/waitlist/tickets/rejoin": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * 過號的顧客回到店內報到，重新排隊
+     * @description 須在過號後重新掃描門市現場候位 QR code，或由該門市的候位取號平板送出；帶來的號碼牌中最後結束的一張是 30 分鐘內過號、還沒報到過、且沒有其他進行中的號碼牌時，排到同組等候中的第 2 組之後，否則 ticket 為 null
+     */
+    post: operations["WaitlistController_rejoin"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/waitlist/tickets/seat": {
     parameters: {
       query?: never;
@@ -5879,7 +5933,7 @@ export interface paths {
     put?: never;
     /**
      * 顧客掃內用桌號 QR code 後入座
-     * @description 須持有該門市的內用桌號點餐 QR session；把已叫號的號碼牌標成入座；沒有已叫號的，而最後結束的一張是 30 分鐘內過號、且沒有其他進行中的號碼牌，就把那張標成入座
+     * @description 須持有該門市的內用桌號點餐 QR session；把已叫號的號碼牌標成入座；沒有已叫號的，而最後結束的一張是 30 分鐘內過號、且沒有其他進行中的號碼牌，就把那張標成入座（報到過一次又過號的不算）
      */
     post: operations["WaitlistController_seatAtTable"];
     delete?: never;
@@ -8352,6 +8406,7 @@ export interface components {
       | "attendanceLeaveBalanceExportTooLarge"
       | "attendanceLeaveCaseExportTooLarge"
       | "attendanceParentalReturnExportTooLarge"
+      | "attendanceSettingsModified"
       | "attendanceShiftExportTooLarge"
       | "availabilityDateOutOfRange"
       | "belowMinimumWorkingAge"
@@ -8851,6 +8906,11 @@ export interface components {
       payday?: number | null;
       /** @description 發薪日在薪資月份的次月 */
       paydayNextMonth: boolean;
+      /**
+       * Format: date-time
+       * @description 畫面讀到的 updatedAt，還沒設定過時為 null；設定之後被改過就回 409 attendanceSettingsModified
+       */
+      expectedUpdatedAt?: string | null;
       latitude: number;
       longitude: number;
       radiusMeters: number;
@@ -10636,7 +10696,7 @@ export interface components {
       usedAt?: string | null;
       /**
        * Format: date-time
-       * @description 實際到期時間：券自己的到期日與優惠券使用期限取較早者；都沒有時為 null
+       * @description 最後可用的時刻：券自己的到期日（到期當下即失效，取前 1 毫秒）與優惠券使用期限取較早者；都沒有時為 null
        */
       expiresAt: string | null;
       /** @description 使用這張券的訂單的訂單編號；未使用或訂單已刪除時為 null */
@@ -10820,6 +10880,8 @@ export interface components {
       applicableOrganizationNames?: string[] | null;
       /** @description 限定店家的 slug 清單；null = 全部店家通用 */
       applicableOrganizationSlugs?: string[] | null;
+      /** @description 限定的店家都已停業，這張券用不了；全部店家通用時為 false */
+      applicableOrganizationsClosed: boolean;
     };
     MyClaimableCouponDto: {
       id: string;
@@ -11672,6 +11734,14 @@ export interface components {
     };
     CatalogItemListingListResponseDto: {
       data: components["schemas"]["CatalogItemListingResponseDto"][];
+      total: number;
+    };
+    CatalogItemReferenceDto: {
+      id: string;
+      name: components["schemas"]["LocalizedTextDto"];
+    };
+    CatalogItemReferenceListResponseDto: {
+      data: components["schemas"]["CatalogItemReferenceDto"][];
       total: number;
     };
     StoreCatalogItemResponseDto: {
@@ -12857,6 +12927,7 @@ export interface components {
      *     - paymentProblem：綠界回報付款異常
      *     - callbackFailed：綠界通知驗簽失敗或處理失敗
      *     - unmatchedPayment：已收款但沒有認列進訂單，需要退回
+     *     - prepaidNotIssued：預購券已付款，但綠界拒絕發行，或超過 1 小時還沒發行完成
      * @enum {string}
      */
     EcpayAttentionType:
@@ -12868,7 +12939,8 @@ export interface components {
       | "invoicePrintUnknown"
       | "paymentProblem"
       | "callbackFailed"
-      | "unmatchedPayment";
+      | "unmatchedPayment"
+      | "prepaidNotIssued";
     /**
      * @description 退回狀態
      *     - pending：等待自動退回
@@ -12932,6 +13004,7 @@ export interface components {
        *     - paymentProblem：綠界回報付款異常
        *     - callbackFailed：綠界通知驗簽失敗或處理失敗
        *     - unmatchedPayment：已收款但沒有認列進訂單，需要退回
+       *     - prepaidNotIssued：預購券已付款，但綠界拒絕發行，或超過 1 小時還沒發行完成
        */
       type: components["schemas"]["EcpayAttentionType"];
       orderId: string | null;
@@ -13432,6 +13505,80 @@ export interface components {
      * @enum {string}
      */
     RefundChannel: "ecpay" | "manual";
+    AdminOrderListItemResponseDto: {
+      id: string;
+      sellerId: string;
+      userId?: string | null;
+      /** @enum {string} */
+      mode: "counter" | "dineIn" | "driveThru" | "pickup";
+      orderNumber: string;
+      customer: components["schemas"]["OrderCustomerDto"];
+      /** @enum {string} */
+      paymentMethod:
+        | "ApplePay"
+        | "Cash"
+        | "Credit"
+        | "iPASS"
+        | "Jkopay"
+        | "TWQR"
+        | "WeiXin";
+      paymentMethodId?: string | null;
+      /** @enum {string} */
+      orderStatus:
+        | "OrderPaymentDue"
+        | "OrderProcessing"
+        | "OrderPickupAvailable"
+        | "OrderDelivered"
+        | "OrderCancelled"
+        | "OrderProblem"
+        | "OrderReturned";
+      confirmationNumber?: string | null;
+      /** Format: date-time */
+      orderDate: string;
+      /** Format: date-time */
+      paymentDate?: string | null;
+      /** Format: date-time */
+      paymentDueDate?: string | null;
+      tradeNo?: string | null;
+      partySize?: number | null;
+      /** Format: date-time */
+      pickupTime?: string | null;
+      /**
+       * Format: date-time
+       * @description 付款時排定的開始製作時間：預約單為取餐時間減去預估製作分鐘數，且至少提前自取前置時間；付款時已過或不是預約單則為付款時間。未付款，或此欄位上線時已取消或轉異常的訂單為 null
+       */
+      fireAt?: string | null;
+      /**
+       * Format: date-time
+       * @description 實際開始製作的時間；還沒開始製作為 null
+       */
+      firedAt?: string | null;
+      tableNumber?: number | null;
+      /** @description 購買預購券的訂單所買的方案；一般訂單為 null */
+      prepaidPlanId?: string | null;
+      discount?: string | null;
+      discountCode?: string | null;
+      discountCurrency?: string | null;
+      /** @description discount 裡，用預購券的品項自備杯而折的金額；沒有時為 null */
+      ownCupDiscount?: string | null;
+      subtotal: string;
+      total: string;
+      invoice?: components["schemas"]["OrderInvoiceDto"] | null;
+      items: components["schemas"]["OrderItemResponseDto"][];
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      updatedAt: string;
+      availableTransitions: components["schemas"]["OrderTransitionDto"][];
+      /** @description 是否可列印消費明細；店家有沒有發票印表機要另外看 invoice-printer/status */
+      detailPrintable: boolean;
+      /** @description 是否可退款；退款不走 transitions，須呼叫 orders/{orderId}/refunds */
+      refundable: boolean;
+      /** @description ecpay：可直接透過綠界退刷；manual：綠界不支援此付款方式的退款 API，系統僅登錄，需店家自行退款 */
+      refundChannel: components["schemas"]["RefundChannel"];
+      /** @description 已確認退出的退款總額；不含結果未明的退款 */
+      refundedAmount: string;
+    };
     RefundItemSnapshotDto: {
       /** @description 訂單品項 ID */
       orderItemId: string;
@@ -15403,7 +15550,7 @@ export interface components {
       refundChannel: components["schemas"]["RefundChannel"];
     };
     AdminOrderListResponseDto: {
-      data: components["schemas"]["AdminOrderResponseDto"][];
+      data: components["schemas"]["AdminOrderListItemResponseDto"][];
       total: number;
     };
     /** @enum {string} */
@@ -16811,9 +16958,11 @@ export interface components {
       ownCupDiscount: string;
       /** @description 這張單折不掉、餐點可取時改發 5 元優惠券的自備杯杯數；不考慮優惠券 */
       ownCupCouponQuantity: number;
+      /** @description 員工在自己門市有排班當天的 85 折金額；使用優惠碼時不折。不是員工、當天沒有排班或沒有折到時為 null */
+      staffDiscount: string | null;
       /** @description 可計價品項的 amount 合計，四捨五入到整數；不含優惠券與點數折抵 */
       subtotal: string;
-      /** @description 不用優惠券與點數時的應付金額：subtotal 扣掉 ownCupDiscount */
+      /** @description 不用優惠券與點數時的應付金額：subtotal 扣掉 ownCupDiscount 與 staffDiscount */
       total: string;
     };
     SharedCartItemResponseDto: {
@@ -17232,6 +17381,16 @@ export interface components {
       data: components["schemas"]["WaitlistTicketListItemDto"][];
       total: number;
     };
+    NoShowWaitlistTicketDto: {
+      id: string;
+      /**
+       * @description 電話末 3 碼
+       * @example 678
+       */
+      phoneSuffix: string;
+      /** @example A012 */
+      ticketNumber: string;
+    };
     WaitlistStatsResponseDto: {
       /** @description 期間內取號組數，含仍在進行中的號碼牌 */
       total: number;
@@ -17276,6 +17435,19 @@ export interface components {
        * @example B003
        */
       currentTicketNumber?: string | null;
+      /**
+       * Format: date-time
+       * @description 過號後可以回來報到的期限，不能報到為 null
+       */
+      rejoinUntil?: string | null;
+    };
+    RejoinWaitlistDto: {
+      /** @description 這支手機持有的號碼牌，或在平板上點選的號碼牌；已登入會員自己取的號碼牌不必帶也會報到 */
+      ticketIds: string[];
+    };
+    RejoinWaitlistResponseDto: {
+      /** @description 重新排隊的號碼牌，沒有可以報到的為 null */
+      ticket: components["schemas"]["WaitlistTicketResponseDto"] | null;
     };
     SeatWaitlistTicketsDto: {
       /** @description 這支手機持有的號碼牌；已登入會員自己取的號碼牌不必帶也會入座 */
@@ -17922,11 +18094,16 @@ export interface components {
       catalogItem: components["schemas"]["PrepaidPlanCatalogItemDto"];
       /** Format: date-time */
       purchasedAt: string;
+      confirmationNumber: string | null;
+      /** @description 賣出的門市；只有這間門市能退券 */
+      organizationName: string;
       /**
        * Format: date-time
        * @description 票券發行完成的時間；null 表示綠界還在發行，通常 5 分鐘內完成
        */
       issuedAt: string | null;
+      /** @description 綠界拒絕發行，或付款超過 1 小時還沒發行完成；仍會自動重試，賣出的門市已收到提醒 */
+      isIssueOverdue: boolean;
       /** @description 價金保管到期日；過了這天券仍可使用 */
       escrowExpiresOn: string | null;
       tickets: components["schemas"]["PrepaidTicketResponseDto"][];
@@ -17935,6 +18112,12 @@ export interface components {
       /** @description 電子郵件與電話至少要有一項，綠界的付款欄位需要 */
       customer: components["schemas"]["CreateOrderCustomerDto"];
       invoice: components["schemas"]["CreateOrderInvoiceDto"];
+      /** @description 顧客確認時看到的付費張數；與方案目前的不同就拒絕購買 */
+      paidQuantity?: number;
+      /** @description 顧客確認時看到的贈送張數；與方案目前的不同就拒絕購買 */
+      giftQuantity?: number;
+      /** @description 顧客確認時看到的每張售價；與方案目前的不同就拒絕購買 */
+      unitPrice?: string;
     };
     /** @enum {string} */
     PrepaidPurchaseFilterField:
@@ -17943,7 +18126,9 @@ export interface components {
       | "userName"
       | "soldQuantity"
       | "usableQuantity"
-      | "purchasedAt";
+      | "purchasedAt"
+      | "issueStatus"
+      | "planName";
     /** @enum {string} */
     PrepaidPurchaseSortField:
       | "confirmationNumber"
@@ -17952,6 +18137,16 @@ export interface components {
       | "soldQuantity"
       | "usableQuantity"
       | "purchasedAt";
+    /**
+     * @description 發券狀態：issued 已發行、issuing 等待綠界發行、failed 綠界拒絕發行（會自動重試）、refunding 發不出券而改為退款、退刷結果未確認、refunded 已改為退款，不再發行
+     * @enum {string}
+     */
+    PrepaidIssueStatus:
+      | "issued"
+      | "issuing"
+      | "failed"
+      | "refunding"
+      | "refunded";
     PrepaidPurchaseDto: {
       /** @description 購買的訂單 */
       orderId: string;
@@ -17977,6 +18172,8 @@ export interface components {
        * @description 票券發行完成的時間；null 表示綠界還沒發行完成
        */
       issuedAt: string | null;
+      /** @description 發券狀態：issued 已發行、issuing 等待綠界發行、failed 綠界拒絕發行（會自動重試）、refunding 發不出券而改為退款、退刷結果未確認、refunded 已改為退款，不再發行 */
+      issueStatus: components["schemas"]["PrepaidIssueStatus"];
       /** @description 綠界最近一次發行失敗的原因；發行完成後為 null */
       issueError: string | null;
       /** @description 價金保管到期日；過了這天券仍可使用，退款由店家自行退給客人 */
@@ -18013,7 +18210,7 @@ export interface components {
       /** @description 核銷隔天才取消，已另外補發一張給客人 */
       isReplaced: boolean;
       redemption: components["schemas"]["PrepaidRedemptionDto"] | null;
-      /** @description 綠界最近一次核銷、取消核銷或退券失敗的原因，系統會自動重試 */
+      /** @description 綠界最近一次核銷、取消核銷或退券失敗的原因。核銷、取消核銷與結果不明的退券會自動重試；退券被拒絕的不會，要再退一次 */
       settleError: string | null;
     };
     PrepaidRefundPreviewDto: {
@@ -19449,7 +19646,7 @@ export interface components {
       spending: number;
       /** @description 消費金額名次，同分同名次（1、1、3） */
       spendingRank: number;
-      /** @description 來店天數：有效訂單的台北曆日數 */
+      /** @description 來店天數：有效訂單的台北曆日數，線上買預購券的訂單不算 */
       visits: number;
       /** @description 來店天數名次，同分同名次（1、1、3） */
       visitsRank: number;
@@ -25191,6 +25388,34 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["CatalogItemListingListResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminCatalogController_findItemCombos: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        catalogItemId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CatalogItemReferenceListResponseDto"];
         };
       };
       /** @description Internal server error */
@@ -33877,6 +34102,34 @@ export interface operations {
       };
     };
   };
+  WaitlistController_listNoShowTickets: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["NoShowWaitlistTicketDto"][];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   WaitlistController_stats: {
     parameters: {
       query: {
@@ -34019,6 +34272,38 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["WaitlistTicketResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  WaitlistController_rejoin: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RejoinWaitlistDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RejoinWaitlistResponseDto"];
         };
       };
       /** @description Internal server error */
@@ -39603,6 +39888,7 @@ export const attendanceErrorCodeValues: ReadonlyArray<
   "attendanceLeaveBalanceExportTooLarge",
   "attendanceLeaveCaseExportTooLarge",
   "attendanceParentalReturnExportTooLarge",
+  "attendanceSettingsModified",
   "attendanceShiftExportTooLarge",
   "availabilityDateOutOfRange",
   "belowMinimumWorkingAge",
@@ -41074,6 +41360,7 @@ export const ecpayAttentionTypeValues: ReadonlyArray<
   "paymentProblem",
   "callbackFailed",
   "unmatchedPayment",
+  "prepaidNotIssued",
 ];
 export const ecpayAttemptRefundStatusValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["EcpayAttemptRefundStatus"]
@@ -41132,6 +41419,23 @@ export const ecpayCallbackEndpointValues: ReadonlyArray<
 export const refundChannelValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["RefundChannel"]
 > = ["ecpay", "manual"];
+export const adminOrderListItemResponseDtoModeValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["AdminOrderListItemResponseDto"]["mode"]
+> = ["counter", "dineIn", "driveThru", "pickup"];
+export const adminOrderListItemResponseDtoPaymentMethodValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["AdminOrderListItemResponseDto"]["paymentMethod"]
+> = ["ApplePay", "Cash", "Credit", "iPASS", "Jkopay", "TWQR", "WeiXin"];
+export const adminOrderListItemResponseDtoOrderStatusValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["AdminOrderListItemResponseDto"]["orderStatus"]
+> = [
+  "OrderPaymentDue",
+  "OrderProcessing",
+  "OrderPickupAvailable",
+  "OrderDelivered",
+  "OrderCancelled",
+  "OrderProblem",
+  "OrderReturned",
+];
 export const refundStatusValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["RefundStatus"]
 > = ["pending", "refunded", "settling", "settled"];
@@ -41869,6 +42173,8 @@ export const prepaidPurchaseFilterFieldValues: ReadonlyArray<
   "soldQuantity",
   "usableQuantity",
   "purchasedAt",
+  "issueStatus",
+  "planName",
 ];
 export const prepaidPurchaseSortFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["PrepaidPurchaseSortField"]
@@ -41880,6 +42186,9 @@ export const prepaidPurchaseSortFieldValues: ReadonlyArray<
   "usableQuantity",
   "purchasedAt",
 ];
+export const prepaidIssueStatusValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["PrepaidIssueStatus"]
+> = ["issued", "issuing", "failed", "refunding", "refunded"];
 export const pushSubscriptionAppValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["PushSubscriptionApp"]
 > = ["storefront", "admin"];

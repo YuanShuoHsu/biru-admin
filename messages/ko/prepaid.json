@@ -50,7 +50,9 @@
       "failed": "발행 실패(자동 재시도)",
       "issued": "발행 완료",
       "issuing": "발행 중",
-      "label": "발행 상태"
+      "label": "발행 상태",
+      "refunded": "발행 대신 환불",
+      "refunding": "환불 처리 중"
     },
     "label": "회원 선불권",
     "organizationName": "판매 매장",
@@ -60,11 +62,15 @@
       "amountWithQuantity": "환불 금액({count}장)",
       "confirm": "<bold>{customer}</bold>님의 「{name}」 중 사용하지 않은 유료 선불권을 구매 가격으로 모두 환불합니다. 수수료는 없습니다. 환불하면 되돌릴 수 없습니다.",
       "manualAmount": "이 중 {amount}은(는) ECPay로 환불할 수 없습니다. 매장에서 고객에게 직접 환불해 주세요.",
+      "manualRequired": "{amount}은(는) 매장에서 {customer}님에게 직접 환불해 주세요. ECPay에서는 환불되지 않습니다.",
+      "pending": "{customer}님의 선불권 환불 결과를 ECPay에서 아직 받지 못했습니다. 다시 환불하지 마세요. 시스템이 자동으로 확인합니다. 선불권별 결과는 ‘선불권 상세’에서 확인해 주세요.",
+      "pendingManual": "{customer}님의 선불권 환불 결과를 ECPay에서 아직 받지 못했습니다. 다시 환불하지 마세요. 시스템이 자동으로 확인합니다. 선불권별 결과는 ‘선불권 상세’에서 확인해 주세요. 확인되면 금액은 매장에서 고객에게 직접 환불해 주세요.",
       "previewFailed": "환불 금액을 계산하지 못했습니다({reason}). 닫은 뒤 다시 시도해 주세요.",
       "reserved": "{count}장은 주문에 사용 중이라 이번에 환불되지 않습니다.",
       "retryBlocked": "이번 환불은 정상적으로 전송되지 않았습니다. 창을 닫고 다시 열어 환불 금액을 확인한 뒤 시도해 주세요.",
       "success": "{customer}님에게 {amount} 환불했습니다",
       "title": "선불권 환불",
+      "unrefunded": "{amount}은(는) 이번에 환불되지 않았습니다. ‘선불권 상세’에서 확인해 주세요.",
       "voidedGift": "사용하지 않은 증정 선불권 {count}장은 무효가 됩니다."
     },
     "reservedQuantity": "주문에 사용 중",
@@ -72,6 +78,7 @@
     "tickets": {
       "empty": "아직 발행된 선불권이 없습니다",
       "redeemedAt": "{time} {organizationName}에서 사용, 주문",
+      "refundRejected": "ECPay가 이 선불권의 환불을 거부했습니다. 자동으로 다시 시도하지 않습니다({reason})",
       "reservedAt": "{organizationName} 주문에 사용 중, 주문",
       "settleError": "ECPay 처리에 실패했습니다. 자동으로 다시 시도합니다({reason})",
       "status": {

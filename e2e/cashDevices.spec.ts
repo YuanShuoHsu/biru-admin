@@ -99,6 +99,26 @@ test("records a refill and a collection that comes up short", async ({
     ).toBeVisible();
   });
 
+  await test.step("the change history shows the refill amount", async () => {
+    await page.goto(
+      `/en/audit-logs?${new URLSearchParams({
+        filterField: "organizationId",
+        filterOperator: "is",
+        filterValue: store.id,
+      })}`,
+    );
+    const updates = page
+      .getByRole("row")
+      .filter({ has: page.getByRole("gridcell", { name: "Updated" }) });
+    await updates.first().getByRole("gridcell").first().click();
+    await page.keyboard.press("End");
+    const refill = page
+      .getByRole("gridcell")
+      .filter({ has: page.getByText("Refill", { exact: true }) });
+    await expect(refill.getByText("Amount", { exact: true })).toBeVisible();
+    await expect(refill.getByText("Refund amount")).toHaveCount(0);
+  });
+
   const { data } = await getJson<CashDeviceEventListResponse>(
     page.request,
     `${devicesUrl}/${id}/events`,

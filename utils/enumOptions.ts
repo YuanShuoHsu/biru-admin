@@ -36,6 +36,7 @@ import {
   organizationPointTransactionDtoTypeValues,
   payrollEarningCategoryValues,
   payrollStatementStatusValues,
+  prepaidIssueStatusValues,
   purchaseOrderStatusValues,
   quantBotExecutorValues,
   quantBotModeValues,
@@ -166,6 +167,15 @@ export const getCouponRecipientEnumOptions = (
   })),
   usedAt: couponRecipientStatusValues.map((value) => ({
     label: tCoupons(`recipients.${value}`),
+    value,
+  })),
+});
+
+export const getPrepaidPurchaseEnumOptions = (
+  tPrepaid: ReturnType<typeof useTranslations<"prepaid">>,
+) => ({
+  issueStatus: prepaidIssueStatusValues.map((value) => ({
+    label: tPrepaid(`purchases.issueStatus.${value}`),
     value,
   })),
 });

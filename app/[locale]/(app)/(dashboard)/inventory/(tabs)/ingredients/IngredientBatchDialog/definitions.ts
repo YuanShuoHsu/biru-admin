@@ -10,7 +10,10 @@ export const useIngredientBatchFormSchema = () => {
       .refine((value) => !value || !Number.isNaN(Date.parse(value)), {
         error: tValidation("dateTime.invalid"),
       }),
-    note: z.string().trim(),
+    note: z
+      .string()
+      .trim()
+      .max(500, { error: tValidation("inventoryNote.maxLength") }),
     quantity: z
       .string()
       .trim()

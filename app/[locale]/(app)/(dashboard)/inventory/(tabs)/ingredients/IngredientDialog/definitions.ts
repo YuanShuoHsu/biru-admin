@@ -49,11 +49,21 @@ export const useIngredientFormSchema = (
     inventoryLevelUnitText: z.string().trim().optional(),
     labelsConfirmed: z.boolean(),
     lowStockThreshold: z.string().trim().optional(),
-    note: z.string().trim().optional(),
+    note: z
+      .string()
+      .trim()
+      .refine((value) => !editable || value.length <= 500, {
+        error: tValidation("inventoryNote.maxLength"),
+      })
+      .optional(),
     openedShelfLifeDays: shelfLifeDaysSchema,
     porkOrigins: z.array(z.string()),
     shelfLifeDays: shelfLifeDaysSchema,
-    transactionNote: z.string().trim().optional(),
+    transactionNote: z
+      .string()
+      .trim()
+      .max(500, { error: tValidation("inventoryNote.maxLength") })
+      .optional(),
     price: z.string().trim(),
     recipeId: z.string(),
     supplierId: z.string().trim().optional(),

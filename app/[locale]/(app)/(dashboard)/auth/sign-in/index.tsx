@@ -52,6 +52,8 @@ import { styled } from "@mui/material/styles";
 import { useAuthStore } from "@/providers/auth-store-provider";
 import { useCountdownStore } from "@/providers/countdown-store-provider";
 
+import { getEmailCountdownKey } from "@/stores/countdown-store";
+
 import { getHref } from "@/utils/href";
 import {
   handleMouseDownPassword,
@@ -94,7 +96,9 @@ const AuthSignIn = ({ redirectTo, rememberMe }: AuthSignInProps) => {
 
   const { setSession } = useAuthStore((state) => state);
 
-  const { items, startCountdown } = useCountdownStore((state) => state);
+  const { clearCountdown, items, startCountdown } = useCountdownStore(
+    (state) => state,
+  );
 
   const signInFormSchema = useSignInFormSchema();
 
@@ -200,7 +204,12 @@ const AuthSignIn = ({ redirectTo, rememberMe }: AuthSignInProps) => {
       {
         onError: async ({ error: { code, message } }) => {
           if (code === "EMAIL_NOT_VERIFIED") {
-            if (!items["verify-email"]) {
+            const countdownKey = getEmailCountdownKey(
+              "verify-email",
+              data.email,
+            );
+
+            if (!items[countdownKey]) {
               await authClient.sendVerificationEmail(
                 { email: data.email },
                 {
@@ -208,7 +217,7 @@ const AuthSignIn = ({ redirectTo, rememberMe }: AuthSignInProps) => {
                     enqueueSnackbar(message, { variant: "error" });
                   },
                   onSuccess: () => {
-                    startCountdown("verify-email");
+                    startCountdown(countdownKey);
                   },
                 },
               );
@@ -231,6 +240,8 @@ const AuthSignIn = ({ redirectTo, rememberMe }: AuthSignInProps) => {
         },
         onSuccess: async ({ data: result }) => {
           if (result.twoFactorRedirect) {
+            clearCountdown("two-factor-otp");
+
             router.push({
               pathname: "/auth/two-factor",
               query: {
