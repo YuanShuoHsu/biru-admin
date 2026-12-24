@@ -55,9 +55,27 @@
     "unknownFeeOrders": "有 {count, number} 笔绿界订单没有手续费数据，未计入支付手续费。",
     "unpricedItems": "有 {count, number} 个品项没有配方或配方有未定价的食材，未计入销货成本与变动成本率。"
   },
+  "customerMilestones": {
+    "label": "里程碑记录",
+    "note": "第 1、10、100、1,000…位顾客。达到后才会出现；得奖的消费全额退款时收回，号码让给下一位。",
+    "actions": "操作",
+    "reachedAt": "达到时间",
+    "organizationName": "达到的门店",
+    "state": {
+      "label": "状态",
+      "held": "有效",
+      "revoked": "{date} 收回"
+    },
+    "orderChanges": {
+      "view": "查看订单操作记录",
+      "title": "{orderNumber} 号订单的操作记录",
+      "empty": "没有记录；操作记录只保存 12 个月"
+    }
+  },
   "customers": {
     "name": "姓名",
     "email": "电子邮件",
+    "serial": "顾客序号",
     "spending": "消费金额",
     "spendingRank": "消费金额名次",
     "visits": "来店天数",

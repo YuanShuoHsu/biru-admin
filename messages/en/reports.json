@@ -55,9 +55,27 @@
     "unknownFeeOrders": "{count, plural, one {# ECPay order has} other {# ECPay orders have}} no fee data and {count, plural, one {is} other {are}} left out of payment fees.",
     "unpricedItems": "{count, plural, one {# item has} other {# items have}} no recipe or an unpriced ingredient and {count, plural, one {is} other {are}} left out of the cost of goods and the variable cost rate."
   },
+  "customerMilestones": {
+    "label": "Milestone records",
+    "note": "Customers No. 1, 10, 100, 1,000 and so on. They appear once reached. If the winning order is fully refunded, the milestone is withdrawn and the number goes to the next customer.",
+    "actions": "Actions",
+    "reachedAt": "Reached at",
+    "organizationName": "Reached at store",
+    "state": {
+      "label": "Status",
+      "held": "Valid",
+      "revoked": "Withdrawn {date}"
+    },
+    "orderChanges": {
+      "view": "View order history",
+      "title": "History of order {orderNumber}",
+      "empty": "No records. Order history is kept for 12 months"
+    }
+  },
   "customers": {
     "name": "Name",
     "email": "Email",
+    "serial": "Customer No.",
     "spending": "Spending",
     "spendingRank": "Spending rank",
     "visits": "Visit days",

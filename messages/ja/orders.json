@@ -166,6 +166,11 @@
   "confirmationNumber": "注文番号",
   "createdAt": "作成日時",
   "customerEmail": "顧客メールアドレス",
+  "customerMilestone": {
+    "brand": "全店舗で{serial, number}人目のお客様",
+    "store": "この店舗で{serial, number}人目のお客様",
+    "reached": "注文{orderNumber}は{milestones}です。その場でお祝いできます"
+  },
   "customerName": "お客様名",
   "customerTelephone": "顧客電話番号",
   "detail": {

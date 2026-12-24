@@ -166,6 +166,11 @@
   "confirmationNumber": "訂單編號",
   "createdAt": "成立時間",
   "customerEmail": "顧客電子信箱",
+  "customerMilestone": {
+    "brand": "全品牌第 {serial, number} 位顧客",
+    "store": "本店第 {serial, number} 位顧客",
+    "reached": "{orderNumber} 號訂單的客人是{milestones}，可以當場頒獎"
+  },
   "customerName": "顧客姓名",
   "customerTelephone": "顧客電話",
   "detail": {

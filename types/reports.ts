@@ -21,6 +21,8 @@ export type InvoiceReconciliation =
   components["schemas"]["InvoiceReconciliationDto"];
 export type InvoiceReconciliationDifference =
   components["schemas"]["InvoiceReconciliationDifferenceDto"];
+export type CustomerMilestoneRecord =
+  components["schemas"]["CustomerMilestoneRecordDto"];
 export type CustomerReportScope = components["schemas"]["LeaderboardScope"];
 export type CustomerReportResponse =
   components["schemas"]["CustomerReportResponseDto"];

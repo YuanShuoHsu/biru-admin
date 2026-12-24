@@ -8,6 +8,7 @@ import useSWR from "swr";
 import { MODE_COLORS } from "@/constants/orderMode";
 import { STATUS_COLORS, STATUS_TEXT_COLORS } from "@/constants/orders";
 
+import { useCustomerMilestones } from "@/hooks/useCustomerMilestones";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 import {
   canCancelInvoicePrint,
@@ -25,7 +26,7 @@ import { useSocketConnection } from "@/hooks/useSocketConnection";
 
 import { menuSocket } from "@/app/socket";
 
-import { Payments, Person, Schedule } from "@mui/icons-material";
+import { EmojiEvents, Payments, Person, Schedule } from "@mui/icons-material";
 import {
   Button,
   Chip,
@@ -46,7 +47,11 @@ import SpecialHoursAffectedAlert from "@/components/SpecialHoursAffectedAlert";
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
 import { orderFlowStatusValues } from "@/types/api";
-import type { AdminOrderBoardColumn, OrderStatus } from "@/types/orders";
+import type {
+  AdminOrderBoardColumn,
+  AdminOrderResponse,
+  OrderStatus,
+} from "@/types/orders";
 import type { Organization } from "@/types/organizations";
 
 import { fetcher } from "@/utils/fetcher";
@@ -111,6 +116,8 @@ const OrdersBoard = ({
   const getOrderModeLabel = useOrderModeLabel();
 
   const tOrders = useTranslations("orders");
+
+  const { getMilestoneLabel, notifyMilestones } = useCustomerMilestones();
 
   const { isConnected } = useSocketConnection(menuSocket);
 
@@ -236,6 +243,15 @@ const OrdersBoard = ({
                 {order.invoice?.printJob && (
                   <PrintJobChip printJob={order.invoice.printJob} />
                 )}
+                {order.customerMilestones?.map((milestone) => (
+                  <Chip
+                    color="primary"
+                    icon={<EmojiEvents />}
+                    key={milestone.scope}
+                    label={getMilestoneLabel(milestone)}
+                    size="small"
+                  />
+                ))}
               </StyledStack>
             ),
             secondary: (
@@ -305,6 +321,7 @@ const OrdersBoard = ({
       canVoidInvoices,
       format,
       formatMoney,
+      getMilestoneLabel,
       getOrderModeLabel,
       handleCancelInvoicePrint,
       handleConfirmIssueInvoice,
@@ -340,7 +357,7 @@ const OrdersBoard = ({
     const orderNumbers = getOrderNumbers(ids);
 
     try {
-      await fetcher(
+      const updated = await fetcher<AdminOrderResponse[]>(
         `/api/organizations/${organizationSlug}/orders/transitions/${toStatus}`,
         {
           method: "PATCH",
@@ -357,6 +374,7 @@ const OrdersBoard = ({
         }),
         { variant: "success" },
       );
+      notifyMilestones(updated);
     } finally {
       mutate();
     }

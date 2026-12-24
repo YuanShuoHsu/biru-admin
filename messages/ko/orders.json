@@ -166,6 +166,11 @@
   "confirmationNumber": "주문 번호",
   "createdAt": "생성 일시",
   "customerEmail": "고객 이메일",
+  "customerMilestone": {
+    "brand": "전 매장 {serial, number}번째 고객",
+    "store": "이 매장 {serial, number}번째 고객",
+    "reached": "{orderNumber}번 주문은 {milestones}입니다. 바로 축하해 주세요"
+  },
   "customerName": "고객 이름",
   "customerTelephone": "고객 전화번호",
   "detail": {

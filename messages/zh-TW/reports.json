@@ -55,9 +55,27 @@
     "unknownFeeOrders": "有 {count, number} 筆綠界訂單沒有手續費資料，未計入金流手續費。",
     "unpricedItems": "有 {count, number} 個品項沒有食譜或食譜有未定價的食材，未計入銷貨成本與變動成本率。"
   },
+  "customerMilestones": {
+    "label": "里程碑紀錄",
+    "note": "第 1、10、100、1,000…位顧客。達到後才會出現；得獎的消費全額退款時收回，號碼讓給下一位。",
+    "actions": "操作",
+    "reachedAt": "達到時間",
+    "organizationName": "達到的門市",
+    "state": {
+      "label": "狀態",
+      "held": "有效",
+      "revoked": "{date} 收回"
+    },
+    "orderChanges": {
+      "view": "查看訂單操作紀錄",
+      "title": "{orderNumber} 號訂單的操作紀錄",
+      "empty": "沒有紀錄；操作紀錄只保存 12 個月"
+    }
+  },
   "customers": {
     "name": "姓名",
     "email": "電子郵件",
+    "serial": "顧客序號",
     "spending": "消費金額",
     "spendingRank": "消費金額名次",
     "visits": "來店天數",
