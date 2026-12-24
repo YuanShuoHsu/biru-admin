@@ -21,6 +21,10 @@
       "confirm": "Mark <bold>{name}</bold> ({time}) as a no-show? The table is released and it counts toward the guest's no-shows.",
       "title": "No-show"
     },
+    "reprint": {
+      "success": "Sent to the invoice printer",
+      "title": "Reprint reserved slip"
+    },
     "seated": {
       "confirm": "Seat <bold>{name}</bold> ({time}) at <bold>{tables}</bold>?",
       "title": "Seat"
@@ -57,6 +61,16 @@
     "overdue": {
       "hint": "Held until {time}. Contact the guest or mark a no-show",
       "label": "Late"
+    },
+    "slip": {
+      "pending": {
+        "hint": "It prints automatically once the invoice printer is back online",
+        "label": "Slip not printed"
+      },
+      "unknown": {
+        "hint": "It was sent to the invoice printer, but no result came back. Reprint it if you don't see the slip",
+        "label": "Check the slip"
+      }
     },
     "tableInUse": {
       "hint": "The reservation is about to start, but someone ordered at this table in the last 2 hours. Check whether they have left, then let them know or change the table",

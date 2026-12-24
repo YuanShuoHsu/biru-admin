@@ -21,6 +21,10 @@
       "confirm": "确定要将 <bold>{name}</bold>（{time}）标记为未到吗？桌位会释出，并计入客人的未到次数。",
       "title": "未到"
     },
+    "reprint": {
+      "success": "已发送到发票机",
+      "title": "补打预约小单"
+    },
     "seated": {
       "confirm": "确定要带 <bold>{name}</bold>（{time}）入座 <bold>{tables}</bold> 吗？",
       "title": "入座"
@@ -57,6 +61,16 @@
     "overdue": {
       "hint": "已超过保留时间 {time}，请联系客人或标记未到",
       "label": "已逾时"
+    },
+    "slip": {
+      "pending": {
+        "hint": "发票机恢复连接后会自动打印",
+        "label": "小单还没打印"
+      },
+      "unknown": {
+        "hint": "已发送到发票机，但没收到打印结果。没看到小单时请补打",
+        "label": "请确认小单"
+      }
     },
     "tableInUse": {
       "hint": "订位快开始了，但这张桌最近 2 小时还有人点餐，请确认客人走了没，需要时提醒客人或换桌",

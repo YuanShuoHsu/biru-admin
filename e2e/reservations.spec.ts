@@ -3,7 +3,7 @@ import { type APIRequestContext, type Page, expect } from "@playwright/test";
 import { postAuth, registerCustomer } from "./accounts";
 import { API_URL } from "./catalogItems";
 import { confirmDialog, openDialog, openFromRow, rowOf } from "./dialogs";
-import { test } from "./stores";
+import { addDiningTables, test } from "./stores";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -13,20 +13,6 @@ const storeDate = (offset: number) =>
   );
 
 const tablesPath = (slug: string) => `/en/organizations/${slug}/dining-tables`;
-
-const tablesUrl = (slug: string) =>
-  `${API_URL}/api/organizations/${slug}/dining-tables`;
-
-const addTables = async (
-  storeAdmin: APIRequestContext,
-  slug: string,
-  tableNumbers: number[],
-) => {
-  const added = await storeAdmin.post(tablesUrl(slug), {
-    data: { maxPartySize: 4, minPartySize: 1, tableNumbers },
-  });
-  expect(added.ok(), await added.text()).toBe(true);
-};
 
 const openStore = async (storeAdmin: APIRequestContext, id: string) => {
   const updated = await postAuth(storeAdmin, "organization/update", {
@@ -117,7 +103,7 @@ test("lists the day's reservations, changes the table and cancels", async ({
   storeAdmin,
 }) => {
   await openStore(storeAdmin, id);
-  await addTables(storeAdmin, slug, [1, 2, 3]);
+  await addDiningTables(storeAdmin, slug, [1, 2, 3]);
   const customer = await registerCustomer(playwright);
   await page.goto(`/en/reservations?organization=${slug}`);
   await expect(page.getByText("OK for walk-ins")).toHaveCount(3);
@@ -156,7 +142,7 @@ test("points out late guests and lets staff mark a no-show", async ({
   storeAdmin,
 }) => {
   await openStore(storeAdmin, id);
-  await addTables(storeAdmin, slug, [1, 2]);
+  await addDiningTables(storeAdmin, slug, [1, 2]);
   const customer = await registerCustomer(playwright);
   const { id: reservationId } = await book(customer.request, slug);
   await customer.request.dispose();

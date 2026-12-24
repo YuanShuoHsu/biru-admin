@@ -38,6 +38,7 @@ import {
   ChevronRight,
   EventSeat,
   PersonOff,
+  Print,
   SwapHoriz,
   type SvgIconComponent,
   Undo,
@@ -69,6 +70,7 @@ import type {
   ReservedTable,
 } from "@/types/reservations";
 
+import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
 import { getReservationsUrl, getReservedTablesUrl } from "@/utils/reservations";
 
@@ -235,6 +237,23 @@ const Reservations = ({
     [organizationSlug, refresh, setDialog, tReservations],
   );
 
+  const handleReprint = useCallback(
+    async ({ id }: AdminReservation) => {
+      try {
+        await fetcher(`${reservationsUrl}/${id}/slip`, { method: "POST" });
+
+        enqueueSnackbar(tReservations("actions.reprint.success"), {
+          variant: "success",
+        });
+      } catch (error) {
+        enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+      } finally {
+        await refresh();
+      }
+    },
+    [refresh, reservationsUrl, tReservations],
+  );
+
   const columns = useMemo<GridColDef[]>(
     () => [
       {
@@ -277,6 +296,13 @@ const Reservations = ({
                   </IconButton>
                 </Tooltip>
               )}
+            {(row.slipStatus === "printed" || row.slipStatus === "unknown") && (
+              <Tooltip title={tReservations("actions.reprint.title")}>
+                <IconButton onClick={() => handleReprint(row)} size="small">
+                  <Print fontSize="small" />
+                </IconButton>
+              </Tooltip>
+            )}
             {canViewAuditLog && <AuditLogButton resourceId={row.id} />}
           </CellStack>
         ),
@@ -339,6 +365,18 @@ const Reservations = ({
                 />
               </Tooltip>
             )}
+            {(row.slipStatus === "pending" || row.slipStatus === "unknown") && (
+              <Tooltip
+                title={tReservations(`flags.slip.${row.slipStatus}.hint`)}
+              >
+                <Chip
+                  color="warning"
+                  label={tReservations(`flags.slip.${row.slipStatus}.label`)}
+                  size="small"
+                  variant="outlined"
+                />
+              </Tooltip>
+            )}
             {row.tableInUse && (
               <Tooltip title={tReservations("flags.tableInUse.hint")}>
                 <Chip
@@ -390,6 +428,7 @@ const Reservations = ({
       canViewAuditLog,
       formatTime,
       handleMove,
+      handleReprint,
       handleTransition,
       tablesLabel,
       tReservations,

@@ -2732,9 +2732,29 @@ export interface paths {
     head?: never;
     /**
      * 入座／未到／取消
-     * @description 超過遲到保留時間才能標記未到，標記後記點並通知客人；未到可以補入座，誤按入座可以退回已訂位
+     * @description 超過遲到保留時間才能標記未到，標記後記點並通知客人；未到可以補入座（事後也可以），誤按入座在結束前可以退回已訂位
      */
     patch: operations["AdminReservationsController_transition"];
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/reservations/admin/{reservationId}/slip": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * 補印預約小單
+     * @description 開店後會自動印出，卡紙或沒收到結果時才需要；發票機離線時回 409，恢復連線後會自動補印還沒印出的
+     */
+    post: operations["AdminReservationsController_reprintSlip"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
     trace?: never;
   };
   "/api/organizations/{organizationSlug}/reservations/dates": {
@@ -6054,26 +6074,6 @@ export interface paths {
     put?: never;
     /** 取號（須先掃描門市現場候位 QR code） */
     post: operations["WaitlistController_createTicket"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/organizations/{organizationSlug}/waitlist/tickets/admin": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * 店員代客登記候位
-     * @description 不受暫停取號與營業時間限制
-     */
-    post: operations["WaitlistController_createTicketByStaff"];
     delete?: never;
     options?: never;
     head?: never;
@@ -17669,6 +17669,7 @@ export interface components {
       | "waitlistPhoneInQueue"
       | "waitlistQrRequired"
       | "waitlistQrSessionNotFound"
+      | "waitlistReservedToday"
       | "waitlistTicketNotFound"
       | "waitlistTicketOffBoard"
       | "waitlistTransitionInvalid";
@@ -17776,22 +17777,6 @@ export interface components {
       status: components["schemas"]["WaitlistTicketStatus"];
       /** @example A012 */
       ticketNumber: string;
-    };
-    StaffWaitlistTicketDto: {
-      /** Format: email */
-      email?: string;
-      name: string;
-      partySize: number;
-      /**
-       * @description E.164
-       * @example +886912345678
-       */
-      phoneNumber: string;
-      /**
-       * @description 顧客收候位通知信的語言（email 屬於已驗證會員時改用其帳號語言）；未帶時，代客登記取請求語系、修改保留原值
-       * @enum {string}
-       */
-      lang?: "en" | "ja" | "ko" | "zh-CN" | "zh-TW";
     };
     WaitlistGroupDto: {
       /** @example 4 */
@@ -18016,6 +18001,22 @@ export interface components {
     SeatWaitlistTicketsResponseDto: {
       tickets: components["schemas"]["WaitlistTicketResponseDto"][];
     };
+    StaffWaitlistTicketDto: {
+      /** Format: email */
+      email?: string;
+      name: string;
+      partySize: number;
+      /**
+       * @description E.164
+       * @example +886912345678
+       */
+      phoneNumber: string;
+      /**
+       * @description 顧客收候位通知信的語言（email 屬於已驗證會員時改用其帳號語言）；未帶時保留原值
+       * @enum {string}
+       */
+      lang?: "en" | "ja" | "ko" | "zh-CN" | "zh-TW";
+    };
     WaitlistSettingsResponseDto: {
       /** @description 打烊前幾分鐘停止顧客自助取號 */
       cutoffMinutes: number;
@@ -18067,6 +18068,11 @@ export interface components {
       closedBySpecialHours: boolean;
       /** @description 快到開始時間，桌上還有其他客人；沒有空位可換時，這組客人排第一順位，等最先空出來的桌 */
       tableInUse: boolean;
+      /**
+       * @description 預約小單：pending 還沒印出（發票機離線時會停在這裡）、printed 已印出、unknown 送出後沒收到結果；還不用印時為 null
+       * @enum {string|null}
+       */
+      slipStatus: "pending" | "printed" | "unknown" | null;
     };
     AdminReservationsResponseDto: {
       /** @example 2027-01-15 */
@@ -18449,7 +18455,10 @@ export interface components {
       readonly pickupMaxAdvanceDays: number;
       /** @description 打烊前幾分鐘停止自取，全品牌統一，不能由門市設定 */
       readonly pickupCutoffMinutes: number;
-      /** @description 內用桌數，桌號為 1 到此數；null 代表不開放內用 */
+      /**
+       * @deprecated
+       * @description 最大的內用桌號，由桌位資料（dining-tables）推導；null 代表不開放內用
+       */
       dineInTableCount?: number | null;
       /**
        * Format: date-time
@@ -18497,7 +18506,10 @@ export interface components {
       readonly pickupMaxAdvanceDays: number;
       /** @description 打烊前幾分鐘停止自取，全品牌統一，不能由門市設定 */
       readonly pickupCutoffMinutes: number;
-      /** @description 內用桌數，桌號為 1 到此數；null 代表不開放內用 */
+      /**
+       * @deprecated
+       * @description 最大的內用桌號，由桌位資料（dining-tables）推導；null 代表不開放內用
+       */
       dineInTableCount?: number | null;
       /**
        * Format: date-time
@@ -18585,7 +18597,10 @@ export interface components {
       readonly pickupMaxAdvanceDays: number;
       /** @description 打烊前幾分鐘停止自取，全品牌統一，不能由門市設定 */
       readonly pickupCutoffMinutes: number;
-      /** @description 內用桌數，桌號為 1 到此數；null 代表不開放內用 */
+      /**
+       * @deprecated
+       * @description 最大的內用桌號，由桌位資料（dining-tables）推導；null 代表不開放內用
+       */
       dineInTableCount?: number | null;
       /**
        * Format: date-time
@@ -21146,7 +21161,13 @@ export interface components {
       purpose: components["schemas"]["TabletPurpose"];
       organizationSlug: string;
       organizationName: string;
+      /**
+       * @deprecated
+       * @description 最大的桌號；桌號不一定連續，改用 tableNumbers
+       */
       dineInTableCount: number | null;
+      /** @description 可以選的內用桌號，由小到大；空陣列代表不開放內用 */
+      tableNumbers: number[];
       /** @description 以 joinTablet 加入平板 socket room 時帶的 accessToken */
       socketToken: string;
     };
@@ -27997,6 +28018,40 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["ReservationErrorResponseDto"];
         };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminReservationsController_reprintSlip: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        reservationId: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 不是已訂位，或發票機沒設定、離線 */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Internal server error */
       500: {
@@ -35533,41 +35588,6 @@ export interface operations {
       };
     };
   };
-  WaitlistController_createTicketByStaff: {
-    parameters: {
-      query?: never;
-      header?: {
-        /** @description 同一次登記重試請帶同一把鍵，重送會回傳既有號碼牌 */
-        "Idempotency-Key"?: string;
-      };
-      path: {
-        organizationSlug: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["StaffWaitlistTicketDto"];
-      };
-    };
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["WaitlistTicketResponseDto"];
-        };
-      };
-      /** @description Internal server error */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
   WaitlistController_listTickets: {
     parameters: {
       query?: {
@@ -42422,6 +42442,9 @@ export const checklistTimingValues: ReadonlyArray<
 export const checklistItemTypeValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["ChecklistItemType"]
 > = ["check", "number"];
+export const staffWaitlistTicketDtoLangValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["StaffWaitlistTicketDto"]["lang"]
+> = ["en", "ja", "ko", "zh-CN", "zh-TW"];
 export const adminReservationDtoStatusValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["AdminReservationDto"]["status"]
 > = ["booked", "seated", "noShow", "cancelled"];
@@ -42431,6 +42454,9 @@ export const adminReservationDtoCancelReasonValues: ReadonlyArray<
 export const adminReservationDtoAvailableTransitionsValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["AdminReservationDto"]["availableTransitions"]
 > = ["booked", "seated", "noShow", "cancelled"];
+export const adminReservationDtoSlipStatusValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["AdminReservationDto"]["slipStatus"]
+> = ["pending", "printed", "unknown"];
 export const reservedTableDtoWalkInValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["ReservedTableDto"]["walkIn"]
 > = ["any", "group", "unavailable"];
@@ -43623,6 +43649,7 @@ export const waitlistErrorCodeValues: ReadonlyArray<
   "waitlistPhoneInQueue",
   "waitlistQrRequired",
   "waitlistQrSessionNotFound",
+  "waitlistReservedToday",
   "waitlistTicketNotFound",
   "waitlistTicketOffBoard",
   "waitlistTransitionInvalid",
@@ -43630,9 +43657,6 @@ export const waitlistErrorCodeValues: ReadonlyArray<
 export const waitlistTicketStatusValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["WaitlistTicketStatus"]
 > = ["waiting", "called", "seated", "noShow", "cancelled", "expired"];
-export const staffWaitlistTicketDtoLangValues: ReadonlyArray<
-  FlattenedDeepRequired<components>["schemas"]["StaffWaitlistTicketDto"]["lang"]
-> = ["en", "ja", "ko", "zh-CN", "zh-TW"];
 export const waitlistTransitionStatusValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["WaitlistTransitionStatus"]
 > = ["waiting", "called", "seated", "noShow", "cancelled"];
