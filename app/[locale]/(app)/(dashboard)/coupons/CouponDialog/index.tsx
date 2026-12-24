@@ -76,6 +76,7 @@ const LINKED_FIELDS: (keyof CouponFormValues)[][] = [
     "isPublic",
     "issueMinSpend",
     "issueTrigger",
+    "newCustomerOnly",
     "perUserLimit",
     "pointsCost",
   ],
@@ -162,6 +163,7 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
       minSubtotal: coupon?.minSubtotal
         ? String(Number(coupon.minSubtotal))
         : "",
+      newCustomerOnly: coupon?.newCustomerOnly ?? false,
       perUserLimit:
         coupon?.perUserLimit != null ? String(coupon.perUserLimit) : "",
       pointsCost: coupon?.pointsCost != null ? String(coupon.pointsCost) : "",
@@ -187,6 +189,7 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
     menuItemIds,
     menuSectionIds,
     minSubtotal,
+    newCustomerOnly,
     perUserLimit,
     pointsCost,
     requiredMenuSectionIds,
@@ -209,6 +212,7 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
       "menuItemIds",
       "menuSectionIds",
       "minSubtotal",
+      "newCustomerOnly",
       "perUserLimit",
       "pointsCost",
       "requiredMenuSectionIds",
@@ -275,6 +279,9 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
 
   const isPointsRedeem = pointsCost !== "";
 
+  // 消費過才拿得到的券，後端不接受限首次消費
+  const isIssuedAfterPurchase = isPointsRedeem || issueTrigger === "spend";
+
   const hasPerUserLimit = perUserLimit !== "";
 
   const allOrganizationsOption = {
@@ -322,6 +329,7 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
             : null,
         }),
         minSubtotal: values.minSubtotal ? Number(values.minSubtotal) : null,
+        newCustomerOnly: values.newCustomerOnly,
         perUserLimit: values.perUserLimit ? Number(values.perUserLimit) : null,
         pointsCost: values.pointsCost ? Number(values.pointsCost) : null,
         scope: values.scope,
@@ -916,6 +924,27 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
               : issueTrigger === "none" && !isClaimable
                 ? tCoupons("isPublic.helperText")
                 : tCoupons("isPublic.walletOnlyHelperText")}
+        </FormHelperText>
+      </FormControl>
+      <FormControl>
+        <StyledFormControlLabel
+          control={
+            <Switch
+              checked={newCustomerOnly && !isIssuedAfterPurchase}
+              disabled={isIssuedAfterPurchase}
+              onChange={(_, checked) =>
+                setValue("newCustomerOnly", checked, { shouldDirty: true })
+              }
+            />
+          }
+          label={tCoupons("newCustomerOnly.label")}
+        />
+        <FormHelperText>
+          {tCoupons(
+            isIssuedAfterPurchase
+              ? "newCustomerOnly.exclusiveHint"
+              : "newCustomerOnly.helperText",
+          )}
         </FormHelperText>
       </FormControl>
     </FormBox>

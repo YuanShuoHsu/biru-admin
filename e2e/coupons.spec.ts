@@ -221,7 +221,7 @@ test("creates a coupon that members buy with Cat Treats", async ({ page }) => {
   const dialog = await openCouponForm(page, code);
   await dialog.getByRole("textbox", { name: "Cat Treat cost" }).fill("25");
   await dialog.getByRole("textbox", { name: "Code" }).focus();
-  for (const name of ["Claimable", "Public"])
+  for (const name of ["Claimable", "Public", "First purchase only"])
     await expect(dialog.getByRole("switch", { name })).toBeDisabled();
   await expect(
     dialog.getByRole("combobox", { name: "Auto issue" }),
@@ -259,6 +259,22 @@ for (const { label, minSpend, trigger } of [
       minSpend ?? null,
     );
   });
+
+test("creates a claimable coupon for a member's first purchase", async ({
+  page,
+}) => {
+  const code = newCode();
+  const dialog = await openCouponForm(page, code);
+  await dialog.getByRole("switch", { name: "Claimable" }).check();
+  await dialog.getByRole("switch", { name: "First purchase only" }).check();
+  await dialog.getByRole("switch", { name: "Active", exact: true }).uncheck();
+
+  expect(await saveCoupon(page, "Create coupon")).toMatchObject({
+    isActive: false,
+    isClaimable: true,
+    newCustomerOnly: true,
+  });
+});
 
 test("deletes several coupons at once", async ({ page }) => {
   const prefix = newCode();

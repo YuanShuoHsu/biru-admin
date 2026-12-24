@@ -117,6 +117,11 @@
     "label": "Minimum order amount",
     "placeholder": "Please enter your minimum order amount"
   },
+  "newCustomerOnly": {
+    "exclusiveHint": "Cat Treat coupons and spend rewards are only earned after a purchase, so they can't be limited to the first one",
+    "helperText": "Only members who haven't completed a first purchase can use it, and each member gets one new customer offer. Checkout preselects the one that saves the most",
+    "label": "First purchase only"
+  },
   "notInCatalog": "{name} (not in the brand catalog)",
   "organizationScope": {
     "all": "All stores",
