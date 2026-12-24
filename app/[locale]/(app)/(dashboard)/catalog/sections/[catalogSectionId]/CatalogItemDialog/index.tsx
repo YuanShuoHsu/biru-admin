@@ -947,7 +947,10 @@ const CatalogItemDialog = ({
         value={addOns}
       />
       <FormControl fullWidth>
-        <FormControlLabel
+        {item && discontinued && !item.discontinued && (
+        <ItemCombosAlert itemId={item.id} messageKey="discontinued.combos" />
+      )}
+      <FormControlLabel
           control={
             <Switch
               checked={discontinued}
@@ -962,9 +965,6 @@ const CatalogItemDialog = ({
           {tCatalog("items.discontinued.helperText")}
         </FormHelperText>
       </FormControl>
-      {item && discontinued && !item.discontinued && (
-        <ItemCombosAlert itemId={item.id} messageKey="discontinued.combos" />
-      )}
     </FormBox>
   );
 };
