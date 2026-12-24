@@ -22,7 +22,11 @@ import { styled } from "@mui/material/styles";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
-import type { AttendanceLeaveType } from "@/types/attendance";
+import type {
+  AttendanceLeaveType,
+  SaveAttendanceLeaveTypeDto,
+  UpdateAttendanceLeaveTypeDto,
+} from "@/types/attendance";
 
 import { attendancePath, getStatutoryLeaveName } from "@/utils/attendance";
 import { fetcher } from "@/utils/fetcher";
@@ -53,7 +57,7 @@ const LeaveTypeDialog = ({
 
   const {
     control,
-    formState: { errors, isSubmitted },
+    formState: { dirtyFields, errors, isSubmitted },
     handleSubmit,
     register,
     setValue,
@@ -77,6 +81,29 @@ const LeaveTypeDialog = ({
     try {
       setDialog({ confirmLoading: true });
 
+      const body = {
+        enabled: values.enabled,
+        name: values.name,
+        paidPercent: values.paidPercent,
+        requiresBalance: values.requiresBalance,
+      } satisfies SaveAttendanceLeaveTypeDto;
+      const changes: UpdateAttendanceLeaveTypeDto =
+        statutoryPaidPercent === null
+          ? Object.fromEntries(
+              Object.entries(body).filter(
+                ([field]) => dirtyFields[field as keyof LeaveTypeForm],
+              ),
+            )
+          : dirtyFields.overridden || dirtyFields.paidPercent
+            ? { paidPercent: values.overridden ? values.paidPercent : null }
+            : {};
+
+      if (leaveType && !Object.keys(changes).length) {
+        closeDialog();
+
+        return;
+      }
+
       await fetcher(
         attendancePath(
           organizationSlug,
@@ -86,20 +113,7 @@ const LeaveTypeDialog = ({
         {
           method: leaveType ? "PATCH" : "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(
-            statutoryPaidPercent === null
-              ? {
-                  enabled: values.enabled,
-                  name: values.name,
-                  paidPercent: values.paidPercent,
-                  requiresBalance: values.requiresBalance,
-                }
-              : {
-                  enabled: true,
-                  name: values.name,
-                  paidPercent: values.overridden ? values.paidPercent : null,
-                },
-          ),
+          body: JSON.stringify(leaveType ? changes : body),
         },
       );
 
@@ -165,8 +179,11 @@ const LeaveTypeDialog = ({
               <Checkbox
                 checked={overridden}
                 onChange={(_, checked) => {
-                  setValue("overridden", checked);
-                  if (!checked) setValue("paidPercent", statutoryPaidPercent);
+                  setValue("overridden", checked, { shouldDirty: true });
+                  if (!checked)
+                    setValue("paidPercent", statutoryPaidPercent, {
+                      shouldDirty: true,
+                    });
                 }}
               />
             }
@@ -184,6 +201,7 @@ const LeaveTypeDialog = ({
           min={statutoryPaidPercent ?? 0}
           onValueChange={(value) =>
             setValue("paidPercent", value ?? statutoryPaidPercent ?? 0, {
+              shouldDirty: true,
               shouldValidate: isSubmitted,
             })
           }
@@ -196,7 +214,9 @@ const LeaveTypeDialog = ({
             control={
               <Checkbox
                 checked={requiresBalance}
-                onChange={(_, checked) => setValue("requiresBalance", checked)}
+                onChange={(_, checked) =>
+                  setValue("requiresBalance", checked, { shouldDirty: true })
+                }
               />
             }
             label={tAttendance("requiresBalance")}
@@ -205,7 +225,9 @@ const LeaveTypeDialog = ({
             control={
               <Checkbox
                 checked={enabled}
-                onChange={(_, checked) => setValue("enabled", checked)}
+                onChange={(_, checked) =>
+                  setValue("enabled", checked, { shouldDirty: true })
+                }
               />
             }
             label={tAttendance("enabled")}

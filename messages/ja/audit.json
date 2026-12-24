@@ -166,6 +166,8 @@
     "pickupCutoffMinutes": "閉店前の締め切り（分）",
     "pickupLeadMinutes": "最短リードタイム（分）",
     "pickupMaxAdvanceDays": "予約可能な最大日数",
+    "pieceUnitText": "個数の単位",
+    "pieceWeight": "1個あたりの目安重量（グラム）",
     "pointsEnabledAt": "ねこ缶有効化日時",
     "pointsValidityYears": "ねこ缶有効期限（年）",
     "postalCode": "郵便番号",
