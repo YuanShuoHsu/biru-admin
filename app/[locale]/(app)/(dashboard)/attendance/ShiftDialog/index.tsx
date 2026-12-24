@@ -205,7 +205,7 @@ const ShiftDialog = ({
               ? "workday"
               : editing.dayKind,
           draft: !!draft,
-          employeeIds: [editing.employeeId],
+          employeeIds: editing.employeeId ? [editing.employeeId] : [],
           endsAt: editing.endsAt,
           repeatWeeks: 1,
           startsAt: editing.startsAt,
@@ -422,7 +422,9 @@ const ShiftDialog = ({
 
       enqueueSnackbar(
         draft
-          ? tAttendance("shiftDrafts.updated", { name: draft.employeeName })
+          ? tAttendance("shiftDrafts.updated", {
+              name: draft.employeeName ?? employeeNames(form.employeeIds),
+            })
           : tAttendance(
               form.draft ? "shiftDrafts.created" : "schedule.shiftCreated",
               {

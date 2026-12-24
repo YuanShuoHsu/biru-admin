@@ -8,6 +8,7 @@ import { closeSnackbar, enqueueSnackbar } from "notistack";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import useSWR, { mutate as mutateCache } from "swr";
 
+import AutoScheduleDialog from "./AutoScheduleDialog";
 import CopyWeekDialog from "./CopyWeekDialog";
 import DayKindDialog from "./DayKindDialog";
 import PublishDraftsDialog from "./PublishDraftsDialog";
@@ -23,7 +24,7 @@ import { STORE_TIMEZONE } from "@/constants/timezone";
 import { attendanceReviewCountsKey } from "@/hooks/useAttendanceReviewCounts";
 import { useCancelShift } from "@/hooks/useCancelShift";
 
-import { Add, ContentCopy, Publish } from "@mui/icons-material";
+import { Add, AutoAwesome, ContentCopy, Publish } from "@mui/icons-material";
 import { Box, Button, LinearProgress, Stack } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import {
@@ -43,6 +44,7 @@ import type {
   AttendanceBatchResult,
   AttendanceCalendarDayKinds,
   AttendanceEmployeeSummary,
+  AttendanceGeneratedDrafts,
   AttendanceRequest,
   AttendanceCopyWeekResult,
   AttendanceShift,
@@ -410,15 +412,18 @@ const Calendar = ({
       ...drafts.map((draft) => ({
         ...(draft.dayKind &&
           draft.dayKind !== "workday" && { color: "grey" as const }),
+        ...(!draft.employeeId && { color: "red" as const }),
         className: DRAFT_CLASS_NAME,
         end: draft.endsAt,
         id: draft.id,
         readOnly: !canUpdate,
-        resource: draft.employeeId,
+        resource: draft.employeeId ?? undefined,
         start: draft.startsAt,
         title: [
           tAttendance("shiftDrafts.label"),
-          employeeLabel(draft.employeeId, draft.employeeName),
+          draft.employeeId && draft.employeeName
+            ? employeeLabel(draft.employeeId, draft.employeeName)
+            : tAttendance("shiftDrafts.shortStaffed"),
           ...(draft.teamName ? [draft.teamName] : []),
         ].join(tCommon("middleDot")),
       })),
@@ -656,6 +661,81 @@ const Calendar = ({
     ],
   );
 
+  const handleGenerated = useCallback(
+    ({ created, shortStaffed }: AttendanceGeneratedDrafts) => {
+      mutateDrafts();
+
+      const ids = [...created, ...shortStaffed].flatMap(({ id }) => id ?? []);
+
+      enqueueSnackbar(
+        tAttendance("autoSchedule.result", {
+          created: created.length,
+          shortStaffed: shortStaffed.length,
+        }),
+        {
+          action:
+            !!ids.length &&
+            ((key) => (
+              <Button
+                color="inherit"
+                onClick={async () => {
+                  closeSnackbar(key);
+
+                  try {
+                    await fetcher(
+                      attendancePath(organizationSlug, "org", "shift-drafts"),
+                      {
+                        method: "DELETE",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ ids }),
+                      },
+                    );
+                  } catch (error) {
+                    enqueueSnackbar(getErrorMessage(error), {
+                      variant: "error",
+                    });
+                  }
+
+                  mutateDrafts();
+                }}
+                size="small"
+              >
+                {tAttendance("schedule.undo")}
+              </Button>
+            )),
+          variant: "success",
+        },
+      );
+    },
+    [mutateDrafts, organizationSlug, tAttendance],
+  );
+
+  const handleAutoSchedule = useCallback(
+    () =>
+      setDialog({
+        confirmText: tAttendance("autoSchedule.confirm"),
+        content: (
+          <AutoScheduleDialog
+            employeeLabel={employeeLabel}
+            onGenerated={handleGenerated}
+            organizationSlug={organizationSlug}
+            week={range.from.format("YYYY-MM-DD")}
+          />
+        ),
+        formId: "attendance-auto-schedule-form",
+        open: true,
+        title: tAttendance("autoSchedule.label"),
+      }),
+    [
+      employeeLabel,
+      handleGenerated,
+      organizationSlug,
+      range,
+      setDialog,
+      tAttendance,
+    ],
+  );
+
   const saveShift = useCallback(
     async (id: string, change: ShiftChange) => {
       await mutateShifts(
@@ -807,7 +887,10 @@ const Calendar = ({
   );
 
   const updateDraft = useCallback(
-    async (draft: AttendanceShiftDraft, change: ShiftChange) => {
+    async (
+      draft: AttendanceShiftDraft,
+      change: Omit<ShiftChange, "employeeId"> & { employeeId?: string },
+    ) => {
       try {
         await mutateDrafts(
           async () => {
@@ -857,43 +940,47 @@ const Calendar = ({
         });
 
         enqueueSnackbar(
-          tAttendance("shiftDrafts.deleted", { name: draft.employeeName }),
+          draft.employeeName
+            ? tAttendance("shiftDrafts.deleted", { name: draft.employeeName })
+            : tAttendance("shiftDrafts.shortStaffedDeleted"),
           {
-            action: (key) => (
-              <Button
-                color="inherit"
-                onClick={async () => {
-                  closeSnackbar(key);
+            action:
+              draft.employeeId &&
+              ((key) => (
+                <Button
+                  color="inherit"
+                  onClick={async () => {
+                    closeSnackbar(key);
 
-                  try {
-                    await fetcher(path, {
-                      method: "POST",
-                      headers: { "Content-Type": "application/json" },
-                      body: JSON.stringify({
-                        shifts: [
-                          {
-                            dayKind: draft.dayKind ?? undefined,
-                            employeeId: draft.employeeId,
-                            endsAt: draft.endsAt,
-                            startsAt: draft.startsAt,
-                            teamId: draft.teamId,
-                          },
-                        ],
-                      }),
-                    });
-                  } catch (error) {
-                    enqueueSnackbar(getErrorMessage(error), {
-                      variant: "error",
-                    });
-                  }
+                    try {
+                      await fetcher(path, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                          shifts: [
+                            {
+                              dayKind: draft.dayKind ?? undefined,
+                              employeeId: draft.employeeId,
+                              endsAt: draft.endsAt,
+                              startsAt: draft.startsAt,
+                              teamId: draft.teamId,
+                            },
+                          ],
+                        }),
+                      });
+                    } catch (error) {
+                      enqueueSnackbar(getErrorMessage(error), {
+                        variant: "error",
+                      });
+                    }
 
-                  mutateDrafts();
-                }}
-                size="small"
-              >
-                {tAttendance("schedule.undo")}
-              </Button>
-            ),
+                    mutateDrafts();
+                  }}
+                  size="small"
+                >
+                  {tAttendance("schedule.undo")}
+                </Button>
+              )),
             variant: "success",
           },
         );
@@ -941,22 +1028,28 @@ const Calendar = ({
     ],
   );
 
+  const assignedDrafts = useMemo(
+    () => drafts.filter(({ employeeId }) => employeeId),
+    [drafts],
+  );
+
   const handlePublishDrafts = useCallback(
     () =>
       setDialog({
         confirmText: tAttendance("shiftDrafts.publish"),
         content: (
           <PublishDraftsDialog
-            drafts={drafts}
+            drafts={assignedDrafts}
             onPublished={mutate}
             organizationSlug={organizationSlug}
+            shortStaffedCount={drafts.length - assignedDrafts.length}
           />
         ),
         formId: "attendance-publish-drafts-form",
         open: true,
         title: tAttendance("shiftDrafts.publish"),
       }),
-    [drafts, mutate, organizationSlug, setDialog, tAttendance],
+    [assignedDrafts, drafts, mutate, organizationSlug, setDialog, tAttendance],
   );
 
   const handleEventEditingStart = useCallback<
@@ -1019,7 +1112,7 @@ const Calendar = ({
           if (!startsAt.isSame(draft.startsAt) || !endsAt.isSame(draft.endsAt))
             updateDraft(draft, {
               dayKind: draft.dayKind ?? undefined,
-              employeeId: draft.employeeId,
+              employeeId: draft.employeeId ?? undefined,
               endsAt: endsAt.toISOString(),
               startsAt: startsAt.toISOString(),
             });
@@ -1136,6 +1229,15 @@ const Calendar = ({
           >
             {tAttendance("shifts.actions.create")}
           </Button>
+          {view === "week" && range.to.isAfter(dayjs()) && (
+            <Button
+              onClick={handleAutoSchedule}
+              size="small"
+              startIcon={<AutoAwesome />}
+            >
+              {tAttendance("autoSchedule.label")}
+            </Button>
+          )}
           {view === "week" && (
             <Button
               onClick={handleCopyWeek}
@@ -1145,7 +1247,7 @@ const Calendar = ({
               {tAttendance("schedule.copyWeek")}
             </Button>
           )}
-          {view === "week" && !!drafts.length && (
+          {view === "week" && !!assignedDrafts.length && (
             <Button
               onClick={handlePublishDrafts}
               size="small"
@@ -1153,7 +1255,7 @@ const Calendar = ({
               variant="outlined"
             >
               {tAttendance("shiftDrafts.publishCount", {
-                count: drafts.length,
+                count: assignedDrafts.length,
               })}
             </Button>
           )}
