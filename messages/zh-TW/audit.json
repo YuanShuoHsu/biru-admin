@@ -22,6 +22,11 @@
   },
   "changes": "異動內容",
   "createdAt": "時間",
+  "drinkFacts": {
+    "caffeineMaxMg": "咖啡因最高值（毫克）",
+    "caloriesMaxKcal": "熱量最高值（大卡）",
+    "sugarMaxG": "糖量最高值（公克）"
+  },
   "field": {
     "accountingValuePerPoint": "每個貓罐頭的會計價值",
     "addOnMenuItem": "加購品項",
@@ -69,6 +74,7 @@
     "discountCurrency": "折扣幣別",
     "displayName": "群組名稱",
     "donateCode": "捐贈碼",
+    "drinkFacts": "飲品標示",
     "effectiveDate": "生效日",
     "eligibleQuantity": "內容量",
     "eligibleQuantityUnitCode": "內容量單位",
@@ -102,6 +108,7 @@
     "image": "圖片網址",
     "impersonatedBy": "模擬登入者",
     "ingredient": "食材",
+    "ingredientOrigins": "原料產地",
     "inputTaxDeductible": "有統一發票",
     "inventoryLevel": "庫存數量",
     "inventoryLevelUnitText": "庫存單位",

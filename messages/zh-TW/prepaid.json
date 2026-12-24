@@ -27,6 +27,7 @@
     "giftQuantity": "贈送張數",
     "isActive": {
       "active": "販售中",
+      "discontinued": "品項停止供應",
       "hint": "停用後不能再買，已經買的券還是可以用",
       "inactive": "已停用",
       "label": "開放購買"

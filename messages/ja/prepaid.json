@@ -27,6 +27,7 @@
     "giftQuantity": "プレゼント枚数",
     "isActive": {
       "active": "販売中",
+      "discontinued": "商品の販売終了",
       "hint": "停止すると購入できなくなります。購入済みの券は引き続き使えます",
       "inactive": "販売停止",
       "label": "販売する"
