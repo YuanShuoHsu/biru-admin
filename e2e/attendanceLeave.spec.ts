@@ -113,13 +113,22 @@ test("adds, edits and deletes a store leave policy", async ({
   );
   const row = rowOf(page, "Birthday");
   const editing = await openFromRow(page, row, "Edit leave policy");
+  // 編輯途中別人改了另一欄，儲存後要留著
+  const [{ id }] = await saved();
+  await json(
+    await storeAdmin.patch(`${attendance.url}/leave-types/${id}`, {
+      data: { requiresBalance: false },
+    }),
+  );
   await editing
     .getByRole("textbox", { name: "Paid percentage (%)" })
     .fill("100");
   await editing.getByRole("checkbox", { name: "Enabled" }).uncheck();
   await editing.getByRole("button", { name: "Save" }).click();
   await expect(page.getByText("Leave policy Birthday updated")).toBeVisible();
-  expect(await saved()).toMatchObject([{ enabled: false, paidPercent: 100 }]);
+  expect(await saved()).toMatchObject([
+    { enabled: false, paidPercent: 100, requiresBalance: false },
+  ]);
 
   await openFromRow(page, row, "Delete leave policy");
   await confirmDialog(page, "Delete leave policy");
