@@ -117,6 +117,7 @@ test("adds, edits and deletes shift types", async ({
   await fillTime(page, editing, "End time", "2300");
   await editing.getByRole("button", { name: "Save" }).click();
   await expect(page.getByText('Updated "Late"')).toBeVisible();
+  await expect(editing).toBeHidden();
   const [late] = await shiftTypes();
   expect(late).toMatchObject({
     endTime: "23:00",
