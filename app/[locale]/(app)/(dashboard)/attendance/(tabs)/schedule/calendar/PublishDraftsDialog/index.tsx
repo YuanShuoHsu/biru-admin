@@ -21,12 +21,14 @@ interface PublishDraftsDialogProps {
   drafts: AttendanceShiftDraft[];
   onPublished: () => void;
   organizationSlug: string;
+  shortStaffedCount: number;
 }
 
 const PublishDraftsDialog = ({
   drafts,
   onPublished,
   organizationSlug,
+  shortStaffedCount,
 }: PublishDraftsDialogProps) => {
   const { closeDialog, setDialog } = useDialogStore((state) => state);
 
@@ -82,6 +84,13 @@ const PublishDraftsDialog = ({
       <Typography>
         {tAttendance("shiftDrafts.publishHint", { count: drafts.length })}
       </Typography>
+      {!!shortStaffedCount && (
+        <Alert severity="warning">
+          {tAttendance("shiftDrafts.shortStaffedKept", {
+            count: shortStaffedCount,
+          })}
+        </Alert>
+      )}
       {isLoading && <LinearProgress />}
       {error && (
         <Alert severity="error">
