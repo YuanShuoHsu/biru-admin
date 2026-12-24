@@ -576,6 +576,65 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/attendance/shift-drafts": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 指定期間尚未發布的班表草稿 */
+    get: operations["AttendanceShiftDraftsController_drafts"];
+    put?: never;
+    /**
+     * 批次建立班表草稿
+     * @description 員工看不到草稿；工時、假別等排班規則在發布時才檢查
+     */
+    post: operations["AttendanceShiftDraftsController_createDrafts"];
+    /** 批次刪除班表草稿 */
+    delete: operations["AttendanceShiftDraftsController_deleteDrafts"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/attendance/shift-drafts/publish": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * 發布班表草稿
+     * @description 依排班規則檢查後建立正式班次並移除草稿；任一筆不通過則整批不發布。dryRun 只檢查。
+     */
+    post: operations["AttendanceShiftDraftsController_publishDrafts"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/attendance/shift-drafts/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** 修改班表草稿 */
+    patch: operations["AttendanceShiftDraftsController_updateDraft"];
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/attendance/me/availability": {
     parameters: {
       query?: never;
@@ -8471,6 +8530,7 @@ export interface components {
       | "restDayDesignationConflict"
       | "scheduledDailyHoursExceeded"
       | "settingsRequired"
+      | "shiftDraftsModified"
       | "shiftHasCorrection"
       | "shiftHasRecords"
       | "shiftRequired"
@@ -9216,6 +9276,43 @@ export interface components {
       id: string;
       /** Format: date-time */
       occurredAt: string;
+    };
+    AttendanceShiftDraftResponseDto: {
+      id: string;
+      employeeId: string;
+      employeeName: string;
+      employeeEmail: string;
+      teamId: string | null;
+      teamName: string | null;
+      /** Format: date-time */
+      startsAt: string;
+      /** Format: date-time */
+      endsAt: string;
+      /** @description 員工設有固定例假日與休息日時不需指定 */
+      dayKind: components["schemas"]["AttendanceScheduledDayKind"] | null;
+      /** Format: date-time */
+      createdAt: string;
+    };
+    CreateAttendanceShiftDraftsDto: {
+      shifts: components["schemas"]["CreateAttendanceShiftDto"][];
+    };
+    PublishAttendanceShiftDraftsDto: {
+      ids: string[];
+      /** @description 只檢查能否發布，不寫入 */
+      dryRun?: boolean;
+    };
+    UpdateAttendanceShiftDraftDto: {
+      startsAt: string;
+      endsAt: string;
+      /**
+       * Format: uuid
+       * @description 改排給其他員工，省略則沿用原員工
+       */
+      employeeId?: string;
+      /** @description 員工設有固定例假日與休息日時由星期推得；未設定者移到其他日期或改排其他員工時必填，同員工同日省略則沿用原日別 */
+      dayKind?: components["schemas"]["AttendanceScheduledDayKind"];
+      /** @description 省略則沿用原團隊，null 則清除 */
+      teamId?: string | null;
     };
     AttendanceWeeklyAvailabilityDto: {
       /** @description 0 為週日 */
@@ -9992,6 +10089,7 @@ export interface components {
       | "holidaySubstitute"
       | "attendanceRequest"
       | "shift"
+      | "shiftDraft"
       | "attendanceAvailability"
       | "shiftType"
       | "parentalChild"
@@ -21666,6 +21764,164 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["AttendancePunchResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AttendanceShiftDraftsController_drafts: {
+    parameters: {
+      query: {
+        from: string;
+        to: string;
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AttendanceShiftDraftResponseDto"][];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AttendanceShiftDraftsController_createDrafts: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateAttendanceShiftDraftsDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AttendanceIdResponseDto"][];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AttendanceShiftDraftsController_deleteDrafts: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["IdsDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AttendanceShiftDraftsController_publishDrafts: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PublishAttendanceShiftDraftsDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AttendanceShiftRecordResponseDto"][];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AttendanceShiftDraftsController_updateDraft: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateAttendanceShiftDraftDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AttendanceIdResponseDto"];
         };
       };
       /** @description Internal server error */
@@ -39863,6 +40119,7 @@ export const attendanceErrorCodeValues: ReadonlyArray<
   "restDayDesignationConflict",
   "scheduledDailyHoursExceeded",
   "settingsRequired",
+  "shiftDraftsModified",
   "shiftHasCorrection",
   "shiftHasRecords",
   "shiftRequired",
@@ -40324,6 +40581,7 @@ export const auditResourceValues: ReadonlyArray<
   "holidaySubstitute",
   "attendanceRequest",
   "shift",
+  "shiftDraft",
   "attendanceAvailability",
   "shiftType",
   "parentalChild",

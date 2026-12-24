@@ -65,6 +65,8 @@ export type AttendanceBatchResult =
   components["schemas"]["AttendanceBatchResponseDto"];
 export type AttendanceShift =
   components["schemas"]["AttendanceShiftResponseDto"];
+export type AttendanceShiftDraft =
+  components["schemas"]["AttendanceShiftDraftResponseDto"];
 export type AttendanceShiftType =
   components["schemas"]["AttendanceShiftTypeResponseDto"];
 export type AttendanceShiftTypePage =

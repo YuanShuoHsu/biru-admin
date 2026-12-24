@@ -320,6 +320,94 @@ test("copies a week forward, skips what clashes and undoes the copy", async ({
     .toEqual(before);
 });
 
+test("saves a shift as a draft, fixes the clash and publishes it", async ({
+  attendance,
+  employee,
+  page,
+  store,
+}) => {
+  test.slow();
+
+  const monday = addDays(rosterSunday(), 1);
+  const existing = shiftOn(employee.id, monday, "09:00", "13:00");
+  await attendance.createShifts([
+    { date: monday, employeeId: employee.id, from: "09:00", to: "13:00" },
+  ]);
+  const reason = `Fix this before publishing: ${employee.name} ${monday}: This shift overlaps an existing schedule.`;
+  const drafts = page
+    .locator(".MuiEventCalendar-timeGridEvent")
+    .filter({ hasText: `Draft · ${employee.name}` });
+
+  await openRoster(page, store.slug, monday);
+
+  await test.step("save a clashing draft", async () => {
+    const adding = await openDialog(page, "Add shift");
+    await adding.getByRole("combobox", { name: "Employee" }).click();
+    await page.getByRole("option").filter({ hasText: employee.email }).click();
+    await page.keyboard.press("Escape");
+    await fillDate(page, adding, "Start time", `${dateDigits(monday)}1200`);
+    await fillDate(page, adding, "End time", `${dateDigits(monday)}1600`);
+    await adding.getByRole("checkbox", { name: /^Save as a draft/ }).check();
+    await expect(adding.getByText(reason)).toBeVisible();
+    await adding.getByRole("button", { name: "Save" }).click();
+
+    await expect(
+      page.getByText(`Added 1 draft for ${employee.name}`),
+    ).toBeVisible();
+    await expect(drafts).toBeVisible();
+    expect(activeOf(await attendance.shifts())).toEqual([existing]);
+  });
+
+  await test.step("publishing is refused while it clashes", async () => {
+    const publishing = await openDialog(
+      page,
+      "Publish drafts (1)",
+      "Publish drafts",
+    );
+    await expect(publishing.getByText(reason)).toBeVisible();
+    await publishing.getByRole("button", { name: "Publish drafts" }).click();
+    await expect(
+      page.getByText(
+        `${employee.name} ${monday}: This shift overlaps an existing schedule.`,
+        { exact: true },
+      ),
+    ).toBeVisible();
+    await publishing.getByRole("button", { name: "Cancel" }).click();
+    await expect(publishing).toBeHidden();
+    expect(activeOf(await attendance.shifts())).toEqual([existing]);
+  });
+
+  await test.step("move the draft and publish it", async () => {
+    const editing = page.getByRole("dialog", { name: "Edit draft" });
+    const edit = page.getByRole("button", { name: /^Edit (event|shift)$/ });
+    await expect(async () => {
+      if (await edit.isVisible()) await edit.click({ timeout: 1_000 });
+      else if (!(await editing.isVisible()))
+        await drafts.click({ timeout: 1_000 });
+      await expect(editing).toBeVisible({ timeout: 1_000 });
+    }).toPass();
+    await fillTime(page, editing, "End time", "1800");
+    await fillTime(page, editing, "Start time", "1400");
+    await editing.getByRole("button", { name: "Save" }).click();
+    await expect(
+      page.getByText(`Updated ${employee.name}'s draft`),
+    ).toBeVisible();
+
+    const publishing = await openDialog(
+      page,
+      "Publish drafts (1)",
+      "Publish drafts",
+    );
+    await publishing.getByRole("button", { name: "Publish drafts" }).click();
+    await expect(page.getByText("Published 1 shift")).toBeVisible();
+    await expect(drafts).toHaveCount(0);
+    expect(activeOf(await attendance.shifts())).toEqual([
+      existing,
+      shiftOn(employee.id, monday, "14:00", "18:00"),
+    ]);
+  });
+});
+
 test("sets and revokes the substitute day for a holiday on a day off", async ({
   attendance,
   employee,
