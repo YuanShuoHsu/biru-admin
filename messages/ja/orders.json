@@ -199,6 +199,7 @@
     "items": {
       "participant": "注文者：{nickname}",
       "prepaidUsed": "前売り券で{count}点分を充当",
+      "promotion": "{name}：1点につき {amount} 引き",
       "title": "注文明細"
     },
     "notifications": {

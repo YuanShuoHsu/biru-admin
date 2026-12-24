@@ -343,6 +343,23 @@ const OrderDetailDialog = ({
                     })}
                   </Typography>
                 )}
+                {item.promotions?.map(
+                  ({ discount, menuItemId, promotionId, promotionName }) => (
+                    <Typography
+                      color="textSecondary"
+                      key={`${promotionId}-${menuItemId}`}
+                      variant="caption"
+                    >
+                      {tOrders("detail.items.promotion", {
+                        amount: formatMoney(
+                          Number(discount),
+                          item.priceCurrency,
+                        ),
+                        name: promotionName,
+                      })}
+                    </Typography>
+                  ),
+                )}
                 {item.participantNickname && (
                   <Typography color="textSecondary" variant="caption">
                     {tOrders("detail.items.participant", {

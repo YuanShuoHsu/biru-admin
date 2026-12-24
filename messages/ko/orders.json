@@ -199,6 +199,7 @@
     "items": {
       "participant": "주문자: {nickname}",
       "prepaidUsed": "선불권으로 {count}개 결제",
+      "promotion": "{name}: 개당 {amount} 할인",
       "title": "주문 내역"
     },
     "notifications": {

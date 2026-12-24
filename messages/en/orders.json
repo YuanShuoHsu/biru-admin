@@ -199,6 +199,7 @@
     "items": {
       "participant": "Ordered by: {nickname}",
       "prepaidUsed": "{count, plural, one {# paid with a prepaid voucher} other {# paid with prepaid vouchers}}",
+      "promotion": "{name}: {amount} off each",
       "title": "Order summary"
     },
     "notifications": {
