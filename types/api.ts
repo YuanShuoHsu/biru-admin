@@ -17983,6 +17983,12 @@ export interface components {
       /** @description 電子郵件與電話至少要有一項，綠界的付款欄位需要 */
       customer: components["schemas"]["CreateOrderCustomerDto"];
       invoice: components["schemas"]["CreateOrderInvoiceDto"];
+      /** @description 顧客確認時看到的付費張數；與方案目前的不同就拒絕購買 */
+      paidQuantity?: number;
+      /** @description 顧客確認時看到的贈送張數；與方案目前的不同就拒絕購買 */
+      giftQuantity?: number;
+      /** @description 顧客確認時看到的每張售價；與方案目前的不同就拒絕購買 */
+      unitPrice?: string;
     };
     /** @enum {string} */
     PrepaidPurchaseFilterField:
@@ -19511,7 +19517,7 @@ export interface components {
       spending: number;
       /** @description 消費金額名次，同分同名次（1、1、3） */
       spendingRank: number;
-      /** @description 來店天數：有效訂單的台北曆日數 */
+      /** @description 來店天數：有效訂單的台北曆日數，線上買預購券的訂單不算 */
       visits: number;
       /** @description 來店天數名次，同分同名次（1、1、3） */
       visitsRank: number;
