@@ -66,7 +66,6 @@ const OrganizationsSlugInStorePage = async ({
 
   return (
     <OrganizationsSlugInStore
-      canUpdateTableCount={canUpdateOrganization}
       organization={organization}
       organizationSlug={organizationSlug}
     />

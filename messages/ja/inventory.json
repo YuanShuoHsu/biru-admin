@@ -554,6 +554,9 @@
         "title": "PDF をエクスポート"
       },
       "label": "操作",
+      "printRecipeRatio": {
+        "title": "配合メモを印刷"
+      },
       "updateRecipe": {
         "success": "出来上がり分量を更新しました",
         "title": "出来上がり分量を編集"

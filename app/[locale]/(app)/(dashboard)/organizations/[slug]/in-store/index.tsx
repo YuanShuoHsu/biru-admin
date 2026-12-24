@@ -12,7 +12,6 @@ import {
   useKitchenStationFormSchema,
 } from "./definitions";
 import RenameKitchenStationDialog from "./RenameKitchenStationDialog";
-import UpdateDineInTableCountDialog from "./UpdateDineInTableCountDialog";
 import UpdateWifiDialog from "./UpdateWifiDialog";
 
 import CopyField from "@/components/CopyField";
@@ -33,6 +32,7 @@ import {
   Card,
   Chip,
   DialogContentText,
+  MenuItem,
   Stack,
   TextField,
   Typography,
@@ -49,6 +49,7 @@ import type {
   OrderQrSecretResponse,
 } from "@/types/orders";
 import type {
+  DiningTablesResponse,
   InvoicePrinterSetting,
   OrganizationResponse,
   OrganizationWifi,
@@ -147,46 +148,31 @@ const OrderQrCode = ({
 };
 
 interface DineInQrCodeCardProps {
-  canUpdateTableCount: boolean;
-  organization: OrganizationResponse;
+  organizationSlug: string;
 }
 
-const DineInQrCodeCard = ({
-  canUpdateTableCount,
-  organization: initialOrganization,
-}: DineInQrCodeCardProps) => {
-  const [organization, setOrganization] = useState(initialOrganization);
-  const [tableNumber, setTableNumber] = useState("");
-
-  const { setDialog } = useDialogStore((state) => state);
+const DineInQrCodeCard = ({ organizationSlug }: DineInQrCodeCardProps) => {
+  const [selectedTableNumber, setSelectedTableNumber] = useState("");
 
   const tCommon = useTranslations("common");
   const tOrganizations = useTranslations("organizations");
 
-  const { dineInTableCount, slug: organizationSlug } = organization;
-
-  const isValidTableNumber =
-    /^[1-9]\d*$/.test(tableNumber) &&
-    Number(tableNumber) <= (dineInTableCount ?? 0);
-  const isInvalidTableNumber = !!tableNumber && !isValidTableNumber;
-
-  const handleUpdateTableCount = () =>
-    setDialog({
-      content: (
-        <UpdateDineInTableCountDialog
-          onUpdated={(dineInTableCount) =>
-            setOrganization((current) => ({ ...current, dineInTableCount }))
-          }
-          organization={organization}
-        />
-      ),
-      formId: "update-dine-in-table-count-form",
-      open: true,
-      title: tOrganizations("inStore.dineIn.actions.updateTableCount.title"),
-    });
+  const {
+    data: diningTables,
+    error: diningTablesError,
+    mutate: mutateDiningTables,
+  } = useSWR<DiningTablesResponse>(
+    `/api/organizations/${organizationSlug}/dining-tables`,
+  );
+  const tables = diningTables?.tables ?? [];
+  const tableNumber = tables.some(
+    ({ tableNumber }) => String(tableNumber) === selectedTableNumber,
+  )
+    ? selectedTableNumber
+    : "";
 
   const { data, error, mutate } = useSWR<DineInTableTokenResponse>(
-    isValidTableNumber
+    tableNumber
       ? `/api/organizations/${organizationSlug}/dine-in-tables/${tableNumber}/token`
       : null,
   );
@@ -201,33 +187,34 @@ const DineInQrCodeCard = ({
         <BoldTypography color="textSecondary" variant="subtitle2">
           {tOrganizations("inStore.dineIn.label")}
         </BoldTypography>
-        {dineInTableCount ? (
+        {!diningTables && diningTablesError && (
+          <ErrorAlert onRetry={() => mutateDiningTables()} />
+        )}
+        {tables.length > 0 && (
           <Typography variant="body2">
             {tOrganizations("inStore.dineIn.tableCount.label")}
             {tCommon("colon")}
             {tOrganizations("inStore.dineIn.tableCount.value", {
-              count: dineInTableCount,
+              count: tables.length,
             })}
           </Typography>
-        ) : (
+        )}
+        {diningTables && !tables.length && (
           <Alert severity="info">
             {tOrganizations("inStore.dineIn.tableCount.notSet")}
           </Alert>
         )}
         <ActionsStack direction="row">
-          {canUpdateTableCount && (
-            <Button
-              disabled={!!organization.closedAt}
-              onClick={handleUpdateTableCount}
-              variant="outlined"
-            >
-              {tOrganizations("inStore.dineIn.actions.updateTableCount.title")}
-            </Button>
-          )}
-          {!!dineInTableCount && (
+          <Button
+            href={`/organizations/${organizationSlug}/dining-tables`}
+            variant="outlined"
+          >
+            {tOrganizations("inStore.dineIn.manageTables")}
+          </Button>
+          {tables.length > 0 && (
             <QrCardPrintButton
               confirmMessage={tOrganizations("inStore.print.allTablesConfirm", {
-                count: dineInTableCount,
+                count: tables.length,
               })}
               label={tOrganizations("inStore.print.allTables")}
               organizationSlug={organizationSlug}
@@ -235,24 +222,20 @@ const DineInQrCodeCard = ({
             />
           )}
         </ActionsStack>
-        {!!dineInTableCount && (
+        {tables.length > 0 && (
           <TextField
-            error={isInvalidTableNumber}
-            helperText={
-              isInvalidTableNumber
-                ? tOrganizations("inStore.dineIn.tableNumber.invalid", {
-                    count: dineInTableCount,
-                  })
-                : tOrganizations("inStore.dineIn.tableNumber.helperText")
-            }
+            helperText={tOrganizations("inStore.dineIn.tableNumber.helperText")}
             label={tOrganizations("inStore.dineIn.tableNumber.label")}
-            onChange={(event) => setTableNumber(event.target.value)}
-            placeholder={tOrganizations(
-              "inStore.dineIn.tableNumber.placeholder",
-            )}
-            slotProps={{ htmlInput: { inputMode: "numeric" } }}
+            onChange={(event) => setSelectedTableNumber(event.target.value)}
+            select
             value={tableNumber}
-          />
+          >
+            {tables.map(({ id, tableNumber }) => (
+              <MenuItem key={id} value={String(tableNumber)}>
+                {tOrganizations("diningTables.table", { number: tableNumber })}
+              </MenuItem>
+            ))}
+          </TextField>
         )}
         {!data && error && <ErrorAlert onRetry={() => mutate()} />}
         {orderUrl && (
@@ -985,13 +968,11 @@ const KitchenStationsCard = ({
 };
 
 interface OrganizationsSlugInStoreProps {
-  canUpdateTableCount: boolean;
   organization: OrganizationResponse;
   organizationSlug: string;
 }
 
 const OrganizationsSlugInStore = ({
-  canUpdateTableCount,
   organization,
   organizationSlug,
 }: OrganizationsSlugInStoreProps) => {
@@ -1001,10 +982,7 @@ const OrganizationsSlugInStore = ({
 
   return (
     <CardsStack>
-      <DineInQrCodeCard
-        canUpdateTableCount={canUpdateTableCount}
-        organization={organization}
-      />
+      <DineInQrCodeCard organizationSlug={organizationSlug} />
       <WifiCard closed={closed} organizationSlug={organizationSlug} />
       <DiningRulesCard organization={organization} />
       <OrderModeQrCodeCard

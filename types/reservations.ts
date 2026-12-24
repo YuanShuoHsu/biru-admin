@@ -1,0 +1,8 @@
+import type { components } from "@/types/api";
+
+export type AdminReservation = components["schemas"]["AdminReservationDto"];
+export type AdminReservationsResponse =
+  components["schemas"]["AdminReservationsResponseDto"];
+export type MoveReservationDto = components["schemas"]["MoveReservationDto"];
+export type ReservationStatus = AdminReservation["status"];
+export type ReservedTable = components["schemas"]["ReservedTableDto"];

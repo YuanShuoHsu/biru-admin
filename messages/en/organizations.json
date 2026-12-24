@@ -80,6 +80,72 @@
     }
   },
   "createdAt": "Created",
+  "diningTables": {
+    "actions": {
+      "batchDelete": {
+        "cancel": "Cancel batch delete",
+        "submit": "Delete selected tables ({count})",
+        "title": "Batch delete tables"
+      },
+      "batchUpdate": {
+        "cancel": "Cancel batch edit",
+        "submit": "Edit selected tables ({count})",
+        "title": "Batch edit tables"
+      },
+      "create": {
+        "success": "{count, plural, one {# table} other {# tables}} added",
+        "title": "Add tables"
+      },
+      "delete": {
+        "confirm": "Delete <bold>{tables}</bold>? Table combinations that include them are deleted too, and their QR codes can no longer be used to order.",
+        "success": "{tables} deleted",
+        "title": "Delete table"
+      },
+      "label": "Actions",
+      "update": {
+        "hint": "Only affects new reservations. Existing ones keep their tables.",
+        "success": "{tables} updated",
+        "title": "Edit table"
+      }
+    },
+    "blocked": {
+      "hint": "These reservations haven't ended yet. Move or cancel them on the Reservations page, then delete the table.",
+      "title": "Tables have reservations"
+    },
+    "combinations": {
+      "actions": {
+        "create": {
+          "success": "Combination {tables} added",
+          "title": "Add combination"
+        },
+        "delete": {
+          "confirm": "Delete the combination <bold>{tables}</bold>? Existing reservations aren't affected.",
+          "success": "Combination {tables} deleted",
+          "title": "Delete combination"
+        }
+      },
+      "hint": "Reservations use these combinations only when no suitable single table is available. Add only tables that can really be pushed together.",
+      "label": "Table combinations",
+      "tables": "Tables"
+    },
+    "firstTable": "First table number",
+    "hint": "Reservations are seated automatically using these tables. The store seats up to {seats}.",
+    "label": "Tables",
+    "lastTable": {
+      "helperText": "Adds every number in between. Use the same number to add one table",
+      "label": "Last table number"
+    },
+    "maxPartySize": {
+      "helperText": "The most people the table seats, also used for the store's total seats",
+      "label": "Max party size"
+    },
+    "minPartySize": {
+      "helperText": "The fewest people to seat at this table",
+      "label": "Min party size"
+    },
+    "table": "Table {number}",
+    "tableNumber": "Table number"
+  },
   "ecpayMerchants": {
     "hash": {
       "description": "HashKey and HashIV are write-only and are never shown after saving; enter them again whenever you update the merchant.",
@@ -115,25 +181,16 @@
       "label": "Counter ordering QR code"
     },
     "dineIn": {
-      "actions": {
-        "updateTableCount": {
-          "success": "Dine-in tables updated for {name}",
-          "title": "Set dine-in tables"
-        }
-      },
       "label": "Table ordering QR code",
+      "manageTables": "Manage tables",
       "tableCount": {
-        "helperText": "Tables are numbered 1 to this count, up to {max}. Lowering it disables QR codes for the tables beyond it.",
         "label": "Dine-in tables",
-        "notSet": "Set the number of dine-in tables to generate table QR codes.",
-        "placeholder": "Enter the number of dine-in tables",
+        "notSet": "Add tables to generate table QR codes.",
         "value": "{count, plural, one {# table} other {# tables}}"
       },
       "tableNumber": {
         "helperText": "Printed QR codes stay valid indefinitely. Place each one on the table with the matching number.",
-        "invalid": "Enter a table number from 1 to {count}",
-        "label": "Table number",
-        "placeholder": "Enter a table number"
+        "label": "Table number"
       }
     },
     "diningRules": {
@@ -310,6 +367,17 @@
     "label": "Location"
   },
   "logo": "Logo",
+  "manualPrint": {
+    "copies": {
+      "label": "Copies"
+    },
+    "description": "Prints a plain-text note on the invoice printer",
+    "text": {
+      "label": "Note",
+      "placeholder": "e.g. Thaw 2 packs of shrimp tomorrow morning"
+    },
+    "title": "Print note"
+  },
   "members": {
     "actions": {
       "batchRemoveMember": {
@@ -523,12 +591,16 @@
         "confirm": "Cancel and notify the following? This can't be undone.",
         "manualRefund": "{count, plural, one {# order} other {# orders}} to refund separately won't be processed",
         "refund": "Cancel {count, plural, one {# paid order} other {# paid orders}}, refund the full amount paid and email the customers",
+        "reservations": "Cancel {count, plural, one {# reservation} other {# reservations}} and email the guests",
         "tickets": "Cancel {count, plural, one {# waitlist ticket} other {# waitlist tickets}} and email the guests",
         "title": "Cancel and notify",
         "unpaid": "Cancel {count, plural, one {# unpaid order} other {# unpaid orders}} and email the customers"
       },
       "refundOrders": {
         "label": "Orders that can be cancelled and refunded automatically ({count})"
+      },
+      "reservations": {
+        "label": "Reservations ({count})"
       },
       "results": {
         "interrupted": "The remaining items have no confirmed result yet. Press \"Cancel and notify\" again; processed items won't be refunded twice.",

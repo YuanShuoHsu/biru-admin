@@ -7,6 +7,7 @@ import useSWR from "swr";
 
 import { WAITLIST_STATUS_COLORS } from "@/constants/waitlist";
 
+import { useReservationUpdates } from "@/hooks/useReservationUpdates";
 import { useSocketConnection } from "@/hooks/useSocketConnection";
 
 import { menuSocket } from "@/app/socket";
@@ -38,6 +39,7 @@ import WaitlistTicketDialog, {
   WAITLIST_TICKET_FORM_ID,
 } from "../../WaitlistTicketDialog";
 
+import ReservedTables from "@/components/ReservedTables";
 import SelectAllTransferList, {
   type SelectAllTransferListAction,
 } from "@/components/SelectAllTransferList";
@@ -137,10 +139,13 @@ interface AdminWaitlistProps {
 }
 
 const AdminWaitlist = ({
-  organization: { closedAt, slug: organizationSlug },
+  organization,
   waitlist: initialWaitlist,
 }: AdminWaitlistProps) => {
+  const { closedAt, slug: organizationSlug } = organization;
   const closed = !!closedAt;
+
+  useReservationUpdates(organization);
 
   const { setDialog } = useDialogStore((state) => state);
 
@@ -590,6 +595,7 @@ const AdminWaitlist = ({
         onProcessed={() => mutate()}
         organizationSlug={organizationSlug}
       />
+      <ReservedTables onlyReserved organizationSlug={organizationSlug} />
       <SelectAllTransferList
         columns={columns}
         transferActions={[

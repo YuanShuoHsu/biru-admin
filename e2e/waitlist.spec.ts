@@ -7,9 +7,9 @@ import {
 import { randomInt } from "node:crypto";
 
 import { postAuth } from "./accounts";
-import { API_URL } from "./catalogItems";
-import { confirmDialog, openDialog } from "./dialogs";
-import { type StoreFixture, test as base } from "./stores";
+import { API_URL, getJson } from "./catalogItems";
+import { confirmDialog } from "./dialogs";
+import { type StoreFixture, addDiningTables, test as base } from "./stores";
 
 interface Ticket {
   id: string;
@@ -18,41 +18,24 @@ interface Ticket {
 
 type Status = "called" | "cancelled" | "noShow" | "seated";
 
-const HOUR_MS = 60 * 60 * 1000;
-
-const timeFromNow = (hours: number) =>
-  new Intl.DateTimeFormat("en-GB", {
-    hour: "2-digit",
-    minute: "2-digit",
-    timeZone: "Asia/Taipei",
-  }).format(Date.now() + hours * HOUR_MS);
-
-const updateStore = async (
-  storeAdmin: APIRequestContext,
-  organizationId: string,
-  data: object,
-) => {
-  const updated = await postAuth(storeAdmin, "organization/update", {
-    data,
-    organizationId,
-  });
-  expect(updated.ok(), await updated.text()).toBe(true);
-};
-
 const test = base.extend<{ waitlistStore: StoreFixture }>({
   waitlistStore: async ({ store, storeAdmin }, provide) => {
-    await updateStore(storeAdmin, store.id, {
-      dineInTableCount: 1,
-      openingHours: "Mo-Su 00:00-00:00",
+    const updated = await postAuth(storeAdmin, "organization/update", {
+      data: { openingHours: "Mo-Su 00:00-00:00" },
+      organizationId: store.id,
     });
+    expect(updated.ok(), await updated.text()).toBe(true);
+    await addDiningTables(storeAdmin, store.slug, [1]);
     await provide(store);
   },
 });
 
 const newPhone = () => `09${String(randomInt(1e8)).padStart(8, "0")}`;
 
-const ticketsUrl = (slug: string) =>
-  `${API_URL}/api/organizations/${slug}/waitlist/tickets`;
+const waitlistUrl = (slug: string) =>
+  `${API_URL}/api/organizations/${slug}/waitlist`;
+
+const ticketsUrl = (slug: string) => `${waitlistUrl(slug)}/tickets`;
 
 const boardPath = (slug: string) => `/en/waitlist/board?organization=${slug}`;
 
@@ -61,7 +44,18 @@ const register = async (
   slug: string,
   { name = "Guest", partySize = 2 } = {},
 ) => {
-  const response = await storeAdmin.post(`${ticketsUrl(slug)}/admin`, {
+  // 取號須先掃過門市現場的 QR code
+  const { token } = await getJson<{ token: string }>(
+    storeAdmin,
+    `${waitlistUrl(slug)}/qr-token`,
+  );
+  const scanned = await storeAdmin.get(
+    `${waitlistUrl(slug)}/qr?${new URLSearchParams({ token })}`,
+    { maxRedirects: 0 },
+  );
+  expect(scanned.status()).toBe(303);
+
+  const response = await storeAdmin.post(ticketsUrl(slug), {
     data: {
       name,
       partySize,
@@ -161,48 +155,6 @@ const choosePartySize = async (page: Page, dialog: Locator, size: string) => {
   await dialog.getByRole("combobox", { name: "Party size" }).click();
   await page.getByRole("option", { exact: true, name: size }).click();
 };
-
-test("adds a party while the store is closed, but only once per phone number", async ({
-  page,
-  storeAdmin,
-  waitlistStore: { id, slug },
-}) => {
-  await updateStore(storeAdmin, id, {
-    openingHours: `Mo-Su ${timeFromNow(3)}-${timeFromNow(5)}`,
-  });
-  const phone = newPhone();
-  const add = async (name: string) => {
-    const dialog = await openDialog(page, "Add to waitlist");
-    await expect(
-      dialog.getByText(/^The store is closed, so guests can't join/),
-    ).toBeVisible();
-    await choosePartySize(page, dialog, "3 guests");
-    await dialog.getByRole("textbox", { name: "Name" }).fill(name);
-    // 英文介面預設美國
-    await dialog.getByRole("combobox", { name: "Country code" }).fill("(TW)");
-    await page.getByRole("option", { name: /\(TW\)/ }).click();
-    await dialog.getByRole("textbox", { name: "Phone" }).fill(phone);
-    await dialog.getByRole("button", { name: "Confirm" }).click();
-
-    return dialog;
-  };
-
-  await page.goto(boardPath(slug));
-  await expect(await add("First")).toBeHidden();
-  await expect(page.getByText("Added B001 to the waitlist")).toBeVisible();
-  const ticket = ticketIn(page, "Waiting", "B001");
-  await expect(ticket).toContainText("First");
-  await expect(ticket).toContainText("3 guests");
-  await expect(ticket).toContainText(phone.replace(/^0/, "+886"));
-
-  await expect(await add("Second")).toBeVisible();
-  await expect(
-    page.getByText("This phone number is already on the waitlist."),
-  ).toBeVisible();
-  await expect(
-    column(page, "Waiting").getByRole("listitem", { includeHidden: true }),
-  ).toHaveCount(1);
-});
 
 test("edits a party and gives it a new number when it moves to another group", async ({
   page,

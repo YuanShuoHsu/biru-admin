@@ -80,6 +80,72 @@
     }
   },
   "createdAt": "创建时间",
+  "diningTables": {
+    "actions": {
+      "batchDelete": {
+        "cancel": "取消批量删除桌位",
+        "submit": "删除所选桌位（{count}）",
+        "title": "批量删除桌位"
+      },
+      "batchUpdate": {
+        "cancel": "取消批量编辑桌位",
+        "submit": "编辑所选桌位（{count}）",
+        "title": "批量编辑桌位"
+      },
+      "create": {
+        "success": "已新增 {count} 张桌位",
+        "title": "新增桌位"
+      },
+      "delete": {
+        "confirm": "确定要删除 <bold>{tables}</bold> 吗？包含这些桌号的并桌组合会一起删除，桌面上的二维码也不能再点餐。",
+        "success": "已删除 {tables}",
+        "title": "删除桌位"
+      },
+      "label": "操作",
+      "update": {
+        "hint": "只影响之后的订位，已经订好的不会重新排桌。",
+        "success": "已更新 {tables}",
+        "title": "编辑桌位"
+      }
+    },
+    "blocked": {
+      "hint": "以下订位还没结束，请先到“订位”页换桌或取消，再删除桌位。",
+      "title": "桌位还有订位"
+    },
+    "combinations": {
+      "actions": {
+        "create": {
+          "success": "已新增并桌组合 {tables}",
+          "title": "新增并桌组合"
+        },
+        "delete": {
+          "confirm": "确定要删除并桌组合 <bold>{tables}</bold> 吗？已经订好的订位不受影响。",
+          "success": "已删除并桌组合 {tables}",
+          "title": "删除并桌组合"
+        }
+      },
+      "hint": "没有合适的单张桌可以安排时，订位才会用这里的组合并桌。只加实际能靠在一起的桌子。",
+      "label": "可以并桌的组合",
+      "tables": "桌号"
+    },
+    "firstTable": "起始桌号",
+    "hint": "订位会照这里的桌号和人数自动排桌，全店最多可坐 {seats} 人。",
+    "label": "桌位",
+    "lastTable": {
+      "helperText": "一次新增连续的桌号；只加一张时填同一个号码",
+      "label": "结束桌号"
+    },
+    "maxPartySize": {
+      "helperText": "这张桌最多坐几人，也用来算全店座位数",
+      "label": "最多人数"
+    },
+    "minPartySize": {
+      "helperText": "至少几人才排这张桌",
+      "label": "最少人数"
+    },
+    "table": "{number} 桌",
+    "tableNumber": "桌号"
+  },
   "ecpayMerchants": {
     "hash": {
       "description": "HashKey 与 HashIV 只能写入，保存后不会再显示；更新特店时需重新输入。",
@@ -115,25 +181,16 @@
       "label": "柜台点餐二维码"
     },
     "dineIn": {
-      "actions": {
-        "updateTableCount": {
-          "success": "成功更新 {name} 的堂食桌数",
-          "title": "设置堂食桌数"
-        }
-      },
       "label": "桌面点餐二维码",
+      "manageTables": "管理桌位",
       "tableCount": {
-        "helperText": "桌号为 1 到此数，最多 {max} 桌；调少后，超出范围的桌号二维码会失效",
         "label": "堂食桌数",
-        "notSet": "尚未设置堂食桌数，设置后才能生成桌号二维码",
-        "placeholder": "请输入您的堂食桌数",
+        "notSet": "还没有桌位，新增后才能生成桌号二维码",
         "value": "{count} 桌"
       },
       "tableNumber": {
         "helperText": "二维码打印后长期有效，请贴在对应桌号的桌面上",
-        "invalid": "桌号请输入 1 到 {count}",
-        "label": "桌号",
-        "placeholder": "请输入桌号"
+        "label": "桌号"
       }
     },
     "diningRules": {
@@ -310,6 +367,17 @@
     "label": "位置"
   },
   "logo": "标志",
+  "manualPrint": {
+    "copies": {
+      "label": "份数"
+    },
+    "description": "用发票打印机打印纯文本便条",
+    "text": {
+      "label": "便条内容",
+      "placeholder": "例如：明天早上先解冻鲜虾 2 包"
+    },
+    "title": "打印便条"
+  },
   "members": {
     "actions": {
       "batchRemoveMember": {
@@ -523,12 +591,16 @@
         "confirm": "确定要取消并通知以下项目吗？处理后无法恢复。",
         "manualRefund": "{count} 笔需另外退款的订单不会处理",
         "refund": "取消 {count} 笔已付款订单，已付金额全额退回，并发信通知顾客",
+        "reservations": "取消 {count} 笔订位，并发邮件通知顾客",
         "tickets": "取消 {count} 个排队号码，并发信通知顾客",
         "title": "取消并通知",
         "unpaid": "取消 {count} 笔未付款订单，并发信通知顾客"
       },
       "refundOrders": {
         "label": "可自动取消并退款的订单（{count} 笔）"
+      },
+      "reservations": {
+        "label": "订位（{count} 笔）"
       },
       "results": {
         "interrupted": "其余项目还没有确认结果，请再按一次「取消并通知」；已处理的不会重复退款。",

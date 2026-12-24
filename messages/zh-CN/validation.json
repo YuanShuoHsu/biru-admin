@@ -87,11 +87,6 @@
   "description": {
     "maxLength": "描述不能超过 160 个字符。"
   },
-  "dineInTableCount": {
-    "invalid": "堂食桌数格式无效。",
-    "max": "堂食桌数不可超过 {max} 桌。",
-    "required": "堂食桌数为必填。"
-  },
   "donateCode": {
     "required": "捐赠码为必填。"
   },
@@ -324,6 +319,18 @@
   },
   "supplierName": {
     "required": "供应商名称为必填。"
+  },
+  "tableNumber": {
+    "invalid": "桌号请输入 1 到 {max}。",
+    "range": "一次最多新增 {max} 张，结束桌号不能小于起始桌号。"
+  },
+  "tableNumbers": {
+    "combination": "请选 2 到 {max} 张桌。",
+    "move": "请选 1 到 {max} 张桌。"
+  },
+  "tablePartySize": {
+    "invalid": "人数请输入 1 到 {max}。",
+    "range": "最多人数不能小于最少人数。"
   },
   "tabletCode": {
     "maxLength": "绑定代码不能超过 32 个字符。",
@@ -566,5 +573,12 @@
   },
   "inventoryNote": {
     "maxLength": "备注不能超过 500 个字符。"
+  },
+  "manualPrintCopies": {
+    "required": "份数为必填。"
+  },
+  "manualPrintText": {
+    "maxLength": "便条内容不能超过 {max} 个字符。",
+    "required": "便条内容为必填。"
   }
 }

@@ -22,8 +22,15 @@
       "revert": "Move back to <statusText>{status}</statusText>"
     }
   },
-  "add": {
-    "label": "Add to waitlist",
+  "board": {
+    "label": "Waitlist board"
+  },
+  "count": "{count, plural, one {# party} other {# parties}}",
+  "disabled": "The walk-in waitlist opens once this store has tables. Add them on the Tables tab in organization settings.",
+  "disabledWithTickets": "The walk-in waitlist is off, so no new tickets can be taken. You can still handle the tickets below as usual. To take tickets again, add tables on the Tables tab in organization settings.",
+  "edit": {
+    "action": "Edit",
+    "label": "Edit waitlist entry",
     "lang": {
       "helperText": "Language of the waitlist emails; if the email belongs to a verified member, their account language is used",
       "label": "Notification language"
@@ -33,21 +40,6 @@
       "placeholder": "Select party size",
       "value": "{count, plural, one {# guest} other {# guests}}"
     },
-    "success": "Added {ticketNumber} to the waitlist",
-    "unavailable": {
-      "closed": "The store is closed, so guests can't join on their own. You can still add parties here.",
-      "cutoff": "It's past the cutoff before closing, so guests can't join on their own. You can still add parties here."
-    }
-  },
-  "board": {
-    "label": "Waitlist board"
-  },
-  "count": "{count, plural, one {# party} other {# parties}}",
-  "disabled": "The walk-in waitlist opens once this store has dine-in tables. Set the number of dine-in tables on the In-store ordering tab in organization settings.",
-  "disabledWithTickets": "The walk-in waitlist is off, so no new tickets can be taken. You can still handle the tickets below as usual. To take tickets again, set the number of dine-in tables on the In-store ordering tab in organization settings.",
-  "edit": {
-    "action": "Edit",
-    "label": "Edit waitlist entry",
     "regroup": {
       "called": "This party size belongs to group {prefix}. Saving cancels the call for {ticketNumber} and gives the party a new number at the end of group {prefix}. Changing the size back after saving won't restore the original place in line.",
       "waiting": "This party size belongs to group {prefix}. Saving replaces {ticketNumber} with a new number at the end of group {prefix}. Changing the size back after saving won't restore the original place in line."

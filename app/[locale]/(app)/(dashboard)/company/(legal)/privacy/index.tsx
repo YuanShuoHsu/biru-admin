@@ -70,7 +70,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
     title: "Biru Coffee 隱私權政策",
     lastUpdated: "最近更新：2026/12/24",
     intro:
-      "我們依個人資料保護法第 8 條第 1 項，告知您我們如何蒐集、處理及利用您的個人資料。本政策適用於 Biru Coffee 的網站、線上點餐、候位、會員與相關服務。",
+      "我們依個人資料保護法第 8 條第 1 項，告知您我們如何蒐集、處理及利用您的個人資料。本政策適用於 Biru Coffee 的網站、線上點餐、訂位、候位、會員與相關服務。",
     tocTitle: "本頁目錄",
     sections: [
       {
@@ -89,6 +89,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "會員註冊、登入與身分驗證（含 Email 驗證與雙重驗證），以及帳號安全。",
           "會員權益：累積與兌換點數（貓罐頭）、發放優惠券（含生日當月的生日券），以及評定會員等級。",
           "候位叫號，以及訂單、候位與帳號相關通知（例如貓罐頭到期提醒），以推播或 Email 送出。",
+          "線上訂位：保留桌位，寄送成立、異動與提醒通知，以及計算未到次數，決定是否暫停線上訂位。",
           "行銷：會員訂閱 Email 時，寄送會員活動與優惠相關信件（例如會員等級的保級提醒）；您可以隨時在個人檔案設定或信中的連結取消訂閱。",
           "共享點餐：讓同一張共享點餐單的參與者看到彼此的暱稱、頭像與所點品項；會員未設定暱稱時，以通過審核的會員姓名作為暱稱。",
           "訂單回饋：讓門市閱讀並回覆您的意見，據以改善餐點與服務。",
@@ -108,6 +109,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "訂單：訂購內容、點餐方式、桌號與人數、取餐時間、聯絡資料（姓名、電話、Email、備註），以及付款方式與結果（信用卡號由綠界處理，我們只保存末四碼）。",
           "發票：載具、統一編號、公司名稱與地址、愛心碼，以及收取發票的 Email。",
           "候位：姓名、電話、Email（選填）與人數。",
+          "訂位：姓名、電話、備註（選填）、日期、時段、人數與桌號，以及是否到店或取消。",
           "共享點餐：您設定的暱稱與所選的頭像圖示；會員未設定暱稱且姓名已通過審核時，為您的會員姓名。",
           "訂單回饋：評分、留言、對各品項的喜好，以及門市的回覆。",
           "推播通知：瀏覽器提供的推播訂閱資訊（推播端點與加密金鑰）與語系。",
@@ -126,6 +128,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "已刪除的資料：帳號或其他資料刪除後（不論由您或我們刪除），會留存 30 天以便誤刪時復原，期滿後永久刪除。",
           "會員訂單：訂單上的姓名、電話、Email、備註、訂單回饋的留言與門市回覆，保存到帳號刪除為止。您自行刪除帳號時，已結束、且發票不會再開立或作廢的訂單會立即比照下方訪客訂單的方式遮罩；仍在進行中，或發票尚待開立、開立中或仍可作廢的訂單，之後依下方訪客訂單的規則處理。",
           "候位資料：候位結束 30 天後刪除姓名、電話與 Email，僅保留不含個人資料的統計。",
+          "訂位資料：訂位結束 30 天後刪除姓名、電話與備註；日期、時段、人數與桌號，以及是否到店或取消，保存到帳號刪除為止，用於計算未到次數與統計。",
           "訪客訂單（未登入會員時下的訂單，以及已刪除帳號的訂單）：訂單結束，且自最後一次異動起滿 30 天後，姓名只保留第一個字，並刪除電話、Email、備註，以及訂單回饋的留言與門市回覆；已付款訂單的發票尚待開立，或發票開立中、仍可作廢時，延到發票開立完成且可作廢期間結束後處理。",
           "共享點餐：共享點餐單在最後一次操作 2 小時後失效，並於每日清理時刪除；下單後，品項上的點餐人暱稱隨訂單保存。",
           "推播訂閱：未登入時開啟的通知，在對應的訂單或候位結束 1 天後刪除；會員的訂閱保存到您關閉通知、刪除帳號，或推播服務回報訂閱已失效為止。",
@@ -149,7 +152,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "我們以電子方式蒐集、處理及利用您的資料，只在提供服務所需範圍內提供給下列對象，並要求受託者採取合理的保護措施：",
         ],
         bullets: [
-          "您下單或候位的門市（含加盟門市）：製作餐點、叫號、處理退款與客服。",
+          "您下單、訂位或候位的門市（含加盟門市）：製作餐點、安排桌位、叫號、處理退款與客服。",
           "綠界科技（ECPay）：線上付款、退款、電子發票，以及預購券的發行、兌換與價金保管；傳送訂單編號、金額、品項與備註，以及開立發票所需的買受人資料、載具、統一編號、愛心碼、Email 與電話。",
           "Google：以 Google 帳號登入或連結時驗證您的身分；審核會員姓名與排行榜暱稱是否含不當用語，只傳送該姓名或暱稱的文字。",
           "Supabase：資料庫與圖片儲存。",
@@ -185,6 +188,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "註冊會員需要姓名、Email 與密碼（或使用 Google 帳號）；不註冊仍可以訪客身分點餐，但無法累積貓罐頭、領取優惠券或使用其他會員功能。",
           "下單需要姓名，且每張訂單都要選擇發票類型，並提供 Email 或電話至少一項；線上外帶另須提供電話。未提供時無法完成下單。",
           "候位需要姓名與電話；未提供 Email 且未開啟推播時，無法收到叫號通知。",
+          "線上訂位需要登入會員，並提供姓名與電話；未提供時無法訂位，仍可在現場候位。",
           "未提供生日，無法收到生日券；開立統一編號發票需要統一編號。",
           "不開啟推播不影響點餐，只是不會收到推播通知。",
         ],
@@ -239,7 +243,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
     title: "Biru Coffee 隐私政策",
     lastUpdated: "最近更新：2026/12/24",
     intro:
-      "我们依台湾个人资料保护法第 8 条第 1 项，告知您我们如何收集、处理及利用您的个人资料。本政策适用于 Biru Coffee 的网站、在线点餐、排队、会员与相关服务。",
+      "我们依台湾个人资料保护法第 8 条第 1 项，告知您我们如何收集、处理及利用您的个人资料。本政策适用于 Biru Coffee 的网站、在线点餐、订位、排队、会员与相关服务。",
     tocTitle: "本页目录",
     sections: [
       {
@@ -258,6 +262,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "会员注册、登录与身份验证（含邮箱验证与双重验证），以及账号安全。",
           "会员权益：累积与兑换积分（猫罐头）、发放优惠券（含生日当月的生日券），以及评定会员等级。",
           "排队叫号，以及订单、排队与账号相关通知（例如猫罐头到期提醒），以推送或邮件发送。",
+          "在线订位：保留桌位，发送成立、变更与提醒通知，以及计算未到次数，决定是否暂停在线订位。",
           "营销：会员订阅邮件时，发送会员活动与优惠相关邮件（例如会员等级的保级提醒）；您可以随时在个人资料设置或邮件中的链接取消订阅。",
           "共享点餐：让同一张共享点餐单的参与者看到彼此的昵称、头像与所点品项；会员未设置昵称时，以通过审核的会员姓名作为昵称。",
           "订单反馈：让门店阅读并回复您的意见，据以改进餐点与服务。",
@@ -277,6 +282,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "订单：订购内容、点餐方式、桌号与人数、取餐时间、联系信息（姓名、电话、邮箱、备注），以及付款方式与结果（信用卡号由绿界处理，我们只保存末四位）。",
           "发票：载具、统一编号、公司名称与地址、爱心码，以及接收发票的邮箱。",
           "排队：姓名、电话、邮箱（选填）与人数。",
+          "订位：姓名、电话、备注（选填）、日期、时段、人数与桌号，以及是否到店或取消。",
           "共享点餐：您设置的昵称与所选的头像图标；会员未设置昵称且姓名已通过审核时，为您的会员姓名。",
           "订单反馈：评分、留言、对各品项的喜好，以及门店的回复。",
           "推送通知：浏览器提供的推送订阅信息（推送端点与加密密钥）与语言。",
@@ -295,6 +301,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "已删除的数据：账号或其他数据删除后（不论由您或我们删除），会留存 30 天以便误删时恢复，期满后永久删除。",
           "会员订单：订单上的姓名、电话、邮箱、备注、订单反馈的留言与门店回复，保存到账号删除为止。您自行删除账号时，已结束、且发票不会再开具或作废的订单会立即按下方访客订单的方式遮蔽；仍在进行中，或发票尚待开具、开具中或仍可作废的订单，之后按下方访客订单的规则处理。",
           "排队数据：排队结束 30 天后删除姓名、电话与邮箱，仅保留不含个人信息的统计。",
+          "订位数据：订位结束 30 天后删除姓名、电话与备注；日期、时段、人数与桌号，以及是否到店或取消，保存到账号删除为止，用于计算未到次数与统计。",
           "访客订单（未登录会员时下的订单，以及已删除账号的订单）：订单结束，且自最后一次变动起满 30 天后，姓名仅保留第一个字，并删除电话、邮箱、备注，以及订单反馈的留言与门店回复；已付款订单的发票尚待开立，或发票开立中、仍可作废时，延到发票开立完成且可作废期间结束后处理。",
           "共享点餐：共享点餐单在最后一次操作 2 小时后失效，并于每日清理时删除；下单后，品项上的点餐人昵称随订单保存。",
           "推送订阅：未登录时开启的通知，在对应的订单或排队结束 1 天后删除；会员的订阅保存到您关闭通知、删除账号，或推送服务回报订阅已失效为止。",
@@ -318,7 +325,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "我们以电子方式收集、处理及利用您的资料，只在提供服务所需范围内提供给下列对象，并要求受托者采取合理的保护措施：",
         ],
         bullets: [
-          "您下单或排队的门店（含加盟门店）：制作餐点、叫号、处理退款与客服。",
+          "您下单、订位或排队的门店（含加盟门店）：制作餐点、安排桌位、叫号、处理退款与客服。",
           "绿界科技（ECPay）：在线付款、退款、电子发票，以及预购券的发行、兑换与价款保管；传送订单编号、金额、品项与备注，以及开具发票所需的买受人信息、载具、统一编号、爱心码、邮箱与电话。",
           "Google：使用 Google 账号登录或关联时验证您的身份；审核会员姓名与排行榜昵称是否含不当用语，只传送该姓名或昵称的文字。",
           "Supabase：数据库与图片存储。",
@@ -354,6 +361,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "注册会员需要姓名、邮箱与密码（或使用 Google 账号）；不注册仍可以访客身份点餐，但无法累积猫罐头、领取优惠券或使用其他会员功能。",
           "下单需要姓名，且每张订单都要选择发票类型，并提供邮箱或电话至少一项；在线外带另须提供电话。未提供时无法完成下单。",
           "排队需要姓名与电话；未提供邮箱且未开启推送时，无法收到叫号通知。",
+          "在线订位需要登录会员，并提供姓名与电话；未提供时无法订位，仍可在现场排队。",
           "未提供生日，无法收到生日券；开具统一编号发票需要统一编号。",
           "不开启推送不影响点餐，只是不会收到推送通知。",
         ],
@@ -408,7 +416,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
     title: "Biru Coffee Privacy Policy",
     lastUpdated: "Last updated: 2026/12/24",
     intro:
-      "This notice is provided under Article 8, Paragraph 1 of Taiwan's Personal Data Protection Act and explains how we collect, process, and use your personal data. It applies to Biru Coffee's website, online ordering, waitlist, membership, and related services.",
+      "This notice is provided under Article 8, Paragraph 1 of Taiwan's Personal Data Protection Act and explains how we collect, process, and use your personal data. It applies to Biru Coffee's website, online ordering, reservations, waitlist, membership, and related services.",
     tocTitle: "On this page",
     sections: [
       {
@@ -429,6 +437,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "Member sign-up, sign-in, and authentication (including email verification and two-factor authentication), and account security.",
           "Member benefits: earning and redeeming points (Cat Treats), issuing coupons (including a birthday coupon in your birthday month), and assigning member tiers.",
           "Calling waitlist numbers and sending order, waitlist, and account notifications (such as Cat Treats expiry reminders) by push notification or email.",
+          "Online reservations: holding your table, sending confirmations, changes, and reminders, and counting no-shows to decide whether to pause online reservations.",
           "Marketing: if you subscribe to emails as a member, sending you emails about member activities and offers (such as reminders to keep your member tier). You can unsubscribe at any time in your profile settings or from the link in the email.",
           "Shared orders: letting participants in the same shared order see each other's nicknames, avatars, and items. If a member sets no nickname, their name is used if it has passed review.",
           "Order feedback: letting stores read and reply to your comments so they can improve their food and service.",
@@ -450,6 +459,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "Orders: items ordered, ordering method, table number and party size, pickup time, contact details (name, phone number, email, notes), and payment method and result (card numbers are handled by ECPay; we only store the last four digits).",
           "Invoices: carrier, business ID number, company name and address, love code, and the email the invoice is sent to.",
           "Waitlist: name, phone number, email (optional), and party size.",
+          "Reservations: name, phone number, note (optional), date, time, party size, and table number, and whether you came or cancelled.",
           "Shared orders: the nickname you set and the avatar icon you choose; if you are a member, set no nickname, and your name has passed review, your member name.",
           "Order feedback: rating, comment, which items you liked or disliked, and the store's reply.",
           "Push notifications: the push subscription your browser provides (push endpoint and encryption keys) and language.",
@@ -468,6 +478,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "Deleted data: after an account or other data is deleted (by you or by us), it is kept for 30 days so mistakes can be undone, then permanently deleted.",
           "Member orders: the name, phone number, email, notes, feedback comments, and store replies on your orders are kept until your account is deleted. When you delete your own account, orders that have ended and whose invoice will no longer be issued or voided are masked immediately, in the same way as guest orders below; orders still in progress, or whose invoice is pending, being issued, or can still be voided, are later handled under the guest order rule below.",
           "Waitlist data: names, phone numbers, and emails are deleted 30 days after the waitlist ends; only statistics without personal data are kept.",
+          "Reservation data: names, phone numbers, and notes are deleted 30 days after the reservation ends; the date, time, party size, table number, and whether you came or cancelled are kept until your account is deleted, to count no-shows and for statistics.",
           "Guest orders (placed without signing in, and orders of deleted accounts): once 30 days have passed since the order ended and was last updated, only the first character of the name is kept, and the phone number, email, notes, and any feedback comment and store reply are deleted. If a paid order's invoice is still pending, or the invoice is being issued or can still be voided, this happens after the invoice is issued and the voiding period ends.",
           "Shared orders: a shared order expires 2 hours after its last activity and is deleted in the daily cleanup; once an order is placed, participants' nicknames on its items are kept with the order.",
           "Push subscriptions: notifications turned on without signing in are deleted 1 day after the related order or waitlist entry ends; a member's subscriptions are kept until you turn notifications off, delete your account, or the push service reports the subscription is no longer valid.",
@@ -491,7 +502,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "We collect, process, and use your data electronically and share it only as needed to provide the services, with the following recipients. We require our service providers to take reasonable safeguards.",
         ],
         bullets: [
-          "The store where you order or join the waitlist (including franchise stores): preparing your order, calling your number, handling refunds, and customer support.",
+          "The store where you order, reserve a table, or join the waitlist (including franchise stores): preparing your order, arranging your table, calling your number, handling refunds, and customer support.",
           "ECPay: online payments, refunds, e-invoices, and issuing, redeeming, and holding payment for prepaid vouchers. We send the order number, amount, items, and notes, plus the buyer details, carrier, business ID number, love code, email, and phone number needed to issue the invoice.",
           "Google: verifying your identity when you sign in with or link a Google account, and reviewing member names and leaderboard nicknames for inappropriate language (only the text of the name or nickname is sent).",
           "Supabase: database and image storage.",
@@ -527,6 +538,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "Signing up requires a name, email, and password (or a Google account). You can still order as a guest, but you can't earn Cat Treats, receive coupons, or use other member features.",
           "Ordering requires a name, and every order requires choosing an invoice type and providing an email or phone number; online pickup orders also require a phone number. Without these, you can't place the order.",
           "Joining the waitlist requires a name and phone number. Without an email or push notifications, you won't be notified when your number is called.",
+          "Online reservations require signing in and providing a name and phone number. Without them you can't reserve a table, but you can still join the waitlist at the store.",
           "Without a birthday, you won't receive a birthday coupon. A company invoice requires a business ID number.",
           "Not turning on push notifications doesn't affect ordering; you just won't receive push notifications.",
         ],
@@ -581,7 +593,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
     title: "Biru Coffee プライバシーポリシー",
     lastUpdated: "最終更新日：2026/12/24",
     intro:
-      "本ポリシーは、台湾の個人資料保護法第 8 条第 1 項に基づき、当社がお客様の個人データをどのように収集、処理、利用するかをお知らせするものです。Biru Coffee のウェブサイト、オンライン注文、順番待ち、会員および関連サービスに適用されます。",
+      "本ポリシーは、台湾の個人資料保護法第 8 条第 1 項に基づき、当社がお客様の個人データをどのように収集、処理、利用するかをお知らせするものです。Biru Coffee のウェブサイト、オンライン注文、予約、順番待ち、会員および関連サービスに適用されます。",
     tocTitle: "目次",
     sections: [
       {
@@ -602,6 +614,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "会員登録、ログイン、本人確認（メール認証と二要素認証を含む）、アカウントの安全確保。",
           "会員特典：ポイント（ねこ缶）の付与と利用、クーポンの発行（誕生月のバースデークーポンを含む）、会員ランクの判定。",
           "順番待ちの呼び出し、および注文・順番待ち・アカウントに関するお知らせ（ねこ缶の有効期限のお知らせなど）のプッシュ通知またはメールでの送信。",
+          "オンライン予約：お席の確保、予約の成立・変更・リマインドのお知らせ、およびオンライン予約の停止を判断するための無断キャンセル回数の計算。",
           "マーケティング：メール配信を登録している会員への、会員向けの活動や特典に関するメール（会員ランク維持のお知らせなど）の送信。プロフィール設定またはメール内のリンクからいつでも配信を停止できます。",
           "シェア注文：同じシェア注文の参加者がお互いのニックネーム、アバター、注文した商品を確認できるようにするため。会員がニックネームを設定しない場合は、審査を通過した会員の氏名をニックネームとして使います。",
           "注文へのコメント：店舗がご意見を確認・返信し、商品とサービスの改善に役立てるため。",
@@ -623,6 +636,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "注文：注文内容、注文方法、テーブル番号と人数、受け取り時間、連絡先（氏名、電話番号、メールアドレス、備考）、支払方法と結果（カード番号は ECPay が処理し、当社は下 4 桁のみを保存します）。",
           "インボイス：キャリア、統一番号、会社名と会社住所、ラブコード、インボイスの送付先メールアドレス。",
           "順番待ち：氏名、電話番号、メールアドレス（任意）、人数。",
+          "予約：氏名、電話番号、備考（任意）、日付、時間、人数、テーブル番号、および来店またはキャンセルの有無。",
           "シェア注文：設定したニックネームと選択したアバターアイコン。会員がニックネームを設定せず、氏名が審査を通過している場合は会員の氏名。",
           "注文へのコメント：評価、コメント、各商品の好み、店舗からの返信。",
           "プッシュ通知：ブラウザが提供するプッシュ通知の購読情報（エンドポイントと暗号鍵）と言語。",
@@ -641,6 +655,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "削除されたデータ：アカウントやその他のデータは、お客様または当社が削除した後、誤削除に備えて 30 日間保管し、その後完全に削除します。",
           "会員の注文：注文上の氏名、電話番号、メールアドレス、備考、注文へのコメントと店舗からの返信は、アカウントが削除されるまで保管します。ご自身でアカウントを削除した場合、終了済みで、インボイスの発行や取消がもう行われない注文は、下記のゲスト注文と同じ方法で直ちにマスキングします。進行中の注文や、インボイスが発行待ち・発行中・取消可能な注文は、その後、下記のゲスト注文の規定に従って処理します。",
           "順番待ちデータ：順番待ち終了から 30 日後に氏名、電話番号、メールアドレスを削除し、個人データを含まない統計のみを保持します。",
+          "予約データ：予約の終了から 30 日後に氏名、電話番号、備考を削除します。日付、時間、人数、テーブル番号、来店またはキャンセルの有無は、無断キャンセル回数の計算と統計のため、アカウントの削除まで保持します。",
           "ゲスト注文（会員ログインせずに行った注文、および削除されたアカウントの注文）：注文終了後、最後の更新から 30 日が経過すると、氏名は最初の 1 文字のみを残し、電話番号、メールアドレス、備考、注文へのコメントと店舗からの返信を削除します。支払済み注文のインボイスが発行待ちの場合、またはインボイスが発行中もしくは取消可能な期間中は、インボイスの発行が完了し取消可能な期間が終了した後に処理します。",
           "シェア注文：シェア注文は最後の操作から 2 時間で無効になり、毎日の整理時に削除されます。注文後は、商品に記録された注文者のニックネームが注文とともに保管されます。",
           "プッシュ通知の購読：ログインせずに有効にした通知は、対象の注文または順番待ちの終了から 1 日後に削除します。会員の購読は、通知をオフにする、アカウントを削除する、またはプッシュサービスから購読が無効になったと通知されるまで保管します。",
@@ -664,7 +679,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "当社はお客様のデータを電子的な方法で収集、処理、利用し、サービスの提供に必要な範囲でのみ以下の提供先に提供します。委託先には適切な保護措置を求めます。",
         ],
         bullets: [
-          "ご注文または順番待ちをされた店舗（加盟店を含む）：商品の調理、呼び出し、返金処理、サポート対応。",
+          "ご注文、ご予約または順番待ちをされた店舗（加盟店を含む）：商品の調理、お席の手配、呼び出し、返金処理、サポート対応。",
           "ECPay（綠界科技）：オンライン決済、返金、電子インボイス、前売り券の発行・交換・代金の保管。注文番号、金額、商品、備考と、インボイスの発行に必要な購入者情報、キャリア、統一番号、ラブコード、メールアドレス、電話番号を送信します。",
           "Google：Google アカウントでのログインまたは連携時の本人確認、および会員の氏名とランキングのニックネームに不適切な表現が含まれていないかの審査（送信するのは氏名またはニックネームの文字列のみ）。",
           "Supabase：データベースと画像の保存。",
@@ -700,6 +715,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "会員登録には氏名、メールアドレス、パスワード（または Google アカウント）が必要です。登録しなくてもゲストとして注文できますが、ねこ缶の獲得、クーポンの受け取り、その他の会員機能はご利用いただけません。",
           "注文には氏名が必要です。また、すべての注文でインボイスの種類を選び、メールアドレスか電話番号の少なくとも一方を入力する必要があります。オンラインのテイクアウトでは電話番号も必須です。入力がない場合は注文できません。",
           "順番待ちには氏名と電話番号が必要です。メールアドレスがなく、プッシュ通知も有効にしていない場合、呼び出しの通知を受け取れません。",
+          "オンライン予約にはログインと氏名、電話番号が必要です。ご提供がない場合は予約できませんが、店頭の順番待ちはご利用いただけます。",
           "生年月日がない場合はバースデークーポンを受け取れません。法人インボイスには統一番号が必要です。",
           "プッシュ通知を有効にしなくても注文には影響せず、プッシュ通知が届かないだけです。",
         ],
@@ -754,7 +770,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
     title: "Biru Coffee 개인정보 처리방침",
     lastUpdated: "최종 업데이트: 2026/12/24",
     intro:
-      "본 방침은 대만 개인정보보호법(個人資料保護法) 제8조 제1항에 따라 당사가 고객의 개인정보를 어떻게 수집, 처리, 이용하는지 안내합니다. Biru Coffee의 웹사이트, 온라인 주문, 대기, 회원 및 관련 서비스에 적용됩니다.",
+      "본 방침은 대만 개인정보보호법(個人資料保護法) 제8조 제1항에 따라 당사가 고객의 개인정보를 어떻게 수집, 처리, 이용하는지 안내합니다. Biru Coffee의 웹사이트, 온라인 주문, 예약, 대기, 회원 및 관련 서비스에 적용됩니다.",
     tocTitle: "목차",
     sections: [
       {
@@ -775,6 +791,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "회원 가입, 로그인 및 본인 인증(이메일 인증과 2단계 인증 포함), 계정 보안.",
           "회원 혜택: 포인트(고양이 캔) 적립 및 사용, 쿠폰 발급(생일이 있는 달의 생일 쿠폰 포함), 회원 등급 산정.",
           "대기 호출, 그리고 주문·대기·계정 관련 알림(예: 고양이 캔 소멸 안내)을 푸시 알림 또는 이메일로 발송.",
+          "온라인 예약: 테이블 확보, 예약 확정·변경·사전 알림 발송, 온라인 예약 중지 여부를 정하기 위한 노쇼 횟수 계산.",
           "마케팅: 이메일 수신에 동의한 회원에게 회원 활동과 혜택 관련 이메일(예: 회원 등급 유지 안내)을 발송. 프로필 설정 또는 이메일의 링크에서 언제든지 수신을 거부할 수 있습니다.",
           "공유 주문: 같은 공유 주문의 참여자가 서로의 닉네임, 아바타, 주문 품목을 볼 수 있도록 하기 위함. 회원이 닉네임을 정하지 않으면 심사를 통과한 회원 이름을 닉네임으로 사용합니다.",
           "주문 의견: 매장이 의견을 확인하고 답변하여 메뉴와 서비스를 개선하기 위함.",
@@ -794,6 +811,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "주문: 주문 내용, 주문 방식, 테이블 번호와 인원수, 픽업 시간, 연락처(이름, 전화번호, 이메일, 메모), 결제 수단과 결과(카드 번호는 ECPay가 처리하며 당사는 끝 4자리만 저장합니다).",
           "영수증: 캐리어, 사업자 번호, 회사명과 회사 주소, 러브코드, 영수증을 받을 이메일.",
           "대기: 이름, 전화번호, 이메일(선택), 인원수.",
+          "예약: 이름, 전화번호, 메모(선택), 날짜, 시간, 인원수, 테이블 번호, 그리고 방문 또는 취소 여부.",
           "공유 주문: 설정한 닉네임과 선택한 아바타 아이콘. 회원이 닉네임을 정하지 않고 이름이 심사를 통과했으면 회원 이름.",
           "주문 의견: 평점, 댓글, 품목별 선호, 매장의 답글.",
           "푸시 알림: 브라우저가 제공하는 푸시 구독 정보(푸시 엔드포인트와 암호화 키)와 언어.",
@@ -812,6 +830,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "삭제된 데이터: 계정이나 기타 데이터는 고객 또는 당사가 삭제한 후 실수로 삭제된 경우를 대비해 30일간 보관한 후 영구 삭제합니다.",
           "회원 주문: 주문에 남은 이름, 전화번호, 이메일, 메모, 주문 의견 댓글과 매장 답글은 계정을 삭제할 때까지 보관합니다. 직접 계정을 삭제하면 종료되었고 영수증이 더 이상 발행되거나 취소되지 않는 주문은 아래 비회원 주문과 같은 방식으로 즉시 마스킹합니다. 진행 중인 주문이나 영수증이 발행 대기 중, 발행 중 또는 아직 취소할 수 있는 주문은 그 후 아래 비회원 주문 기준에 따라 처리합니다.",
           "대기 데이터: 대기 종료 30일 후 이름, 전화번호, 이메일을 삭제하고 개인 데이터가 없는 통계만 보관합니다.",
+          "예약 데이터: 예약 종료 30일 후 이름, 전화번호, 메모를 삭제합니다. 날짜, 시간, 인원수, 테이블 번호, 방문 또는 취소 여부는 노쇼 횟수 계산과 통계를 위해 계정을 삭제할 때까지 보관합니다.",
           "비회원 주문(로그인하지 않고 한 주문 및 삭제된 계정의 주문): 주문이 종료되고 마지막 변경 후 30일이 지나면 이름은 첫 글자만 남기고 전화번호, 이메일, 메모, 주문 의견에 남긴 댓글과 매장 답글을 삭제합니다. 결제된 주문의 영수증이 발행 대기 중이거나, 영수증이 발행 중 또는 아직 취소할 수 있는 기간이면 영수증 발행이 완료되고 취소 가능 기간이 끝난 후 처리합니다.",
           "공유 주문: 공유 주문은 마지막 활동 후 2시간이 지나면 만료되어 매일 정리할 때 삭제됩니다. 주문 후에는 품목에 기록된 주문자 닉네임이 주문과 함께 보관됩니다.",
           "푸시 구독: 로그인하지 않고 켠 알림은 해당 주문 또는 대기가 종료되고 1일 후 삭제합니다. 회원의 구독은 알림을 끄거나, 계정을 삭제하거나, 푸시 서비스가 구독이 더 이상 유효하지 않다고 알릴 때까지 보관합니다.",
@@ -835,7 +854,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "당사는 고객의 데이터를 전자적 방법으로 수집, 처리, 이용하며, 서비스 제공에 필요한 범위에서만 다음 대상에게 제공합니다. 수탁자에게는 합리적인 보호 조치를 요구합니다.",
         ],
         bullets: [
-          "주문하거나 대기를 등록한 매장(가맹점 포함): 메뉴 제조, 호출, 환불 처리, 고객 지원.",
+          "주문, 예약하거나 대기를 등록한 매장(가맹점 포함): 메뉴 제조, 테이블 배정, 호출, 환불 처리, 고객 지원.",
           "ECPay(綠界科技): 온라인 결제, 환불, 전자 영수증, 선불권의 발행·교환·대금 보관. 주문 번호, 금액, 품목, 메모와 함께 영수증 발행에 필요한 구매자 정보, 캐리어, 사업자 번호, 러브코드, 이메일, 전화번호를 전송합니다.",
           "Google: Google 계정으로 로그인하거나 연결할 때 본인 확인 및 회원 이름과 순위표 닉네임에 부적절한 표현이 있는지 심사(이름 또는 닉네임 텍스트만 전송).",
           "Supabase: 데이터베이스와 이미지 저장.",
@@ -871,6 +890,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "회원 가입에는 이름, 이메일, 비밀번호(또는 Google 계정)가 필요합니다. 가입하지 않아도 비회원으로 주문할 수 있지만 고양이 캔 적립, 쿠폰 수령 및 기타 회원 기능은 이용할 수 없습니다.",
           "주문에는 이름이 필요하며, 모든 주문에서 영수증 유형을 선택하고 이메일 또는 전화번호 중 하나 이상을 입력해야 합니다. 온라인 포장 주문은 전화번호도 필수입니다. 입력하지 않으면 주문할 수 없습니다.",
           "대기 등록에는 이름과 전화번호가 필요합니다. 이메일이 없고 푸시 알림도 켜지 않으면 호출 알림을 받을 수 없습니다.",
+          "온라인 예약에는 로그인과 이름, 전화번호가 필요합니다. 제공하지 않으면 예약할 수 없지만 매장에서 대기 등록은 할 수 있습니다.",
           "생일을 입력하지 않으면 생일 쿠폰을 받을 수 없습니다. 사업자 영수증에는 사업자 번호가 필요합니다.",
           "푸시 알림을 켜지 않아도 주문에는 영향이 없으며, 푸시 알림만 받지 못합니다.",
         ],
