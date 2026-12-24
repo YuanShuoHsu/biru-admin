@@ -152,7 +152,7 @@ interface DineInQrCodeCardProps {
 }
 
 const DineInQrCodeCard = ({ organizationSlug }: DineInQrCodeCardProps) => {
-  const [tableNumber, setTableNumber] = useState("");
+  const [selectedTableNumber, setSelectedTableNumber] = useState("");
 
   const tCommon = useTranslations("common");
   const tOrganizations = useTranslations("organizations");
@@ -165,6 +165,11 @@ const DineInQrCodeCard = ({ organizationSlug }: DineInQrCodeCardProps) => {
     `/api/organizations/${organizationSlug}/dining-tables`,
   );
   const tables = diningTables?.tables ?? [];
+  const tableNumber = tables.some(
+    ({ tableNumber }) => String(tableNumber) === selectedTableNumber,
+  )
+    ? selectedTableNumber
+    : "";
 
   const { data, error, mutate } = useSWR<DineInTableTokenResponse>(
     tableNumber
@@ -221,7 +226,7 @@ const DineInQrCodeCard = ({ organizationSlug }: DineInQrCodeCardProps) => {
           <TextField
             helperText={tOrganizations("inStore.dineIn.tableNumber.helperText")}
             label={tOrganizations("inStore.dineIn.tableNumber.label")}
-            onChange={(event) => setTableNumber(event.target.value)}
+            onChange={(event) => setSelectedTableNumber(event.target.value)}
             select
             value={tableNumber}
           >

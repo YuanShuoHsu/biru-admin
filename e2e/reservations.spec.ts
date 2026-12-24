@@ -186,3 +186,57 @@ test("points out late guests and lets staff mark a no-show", async ({
   await expect(page.getByText("Amy is now No-show")).toBeVisible();
   await expect(row).not.toContainText("Late");
 });
+
+test("reprints a reserved slip that the printer never confirmed", async ({
+  page,
+  playwright,
+  store: { id, slug },
+  storeAdmin,
+}) => {
+  await openStore(storeAdmin, id);
+  await addDiningTables(storeAdmin, slug, [1, 2]);
+  const customer = await registerCustomer(playwright);
+  const { id: reservationId } = await book(customer.request, slug);
+  await customer.request.dispose();
+
+  // 小單在當天開店後才印，改成由回應標示
+  let slipStatus = "unknown";
+  await page.route("**/reservations/admin?date=*", async (route) => {
+    const response = await route.fetch();
+    const day = (await response.json()) as { reservations: object[] };
+    await route.fulfill({
+      json: {
+        ...day,
+        reservations: day.reservations.map((reservation) => ({
+          ...reservation,
+          slipStatus,
+        })),
+      },
+      response,
+    });
+  });
+  await page.route(
+    `**/reservations/admin/${reservationId}/slip`,
+    async (route) => {
+      if (route.request().method() !== "POST") return route.continue();
+
+      slipStatus = "pending";
+      await route.fulfill({ status: 204 });
+    },
+  );
+  await page.goto(
+    `/en/reservations?${new URLSearchParams({ date: storeDate(1), organization: slug })}`,
+  );
+
+  const row = rowOf(page, "Amy");
+  const reprint = row.getByRole("button", { name: "Reprint reserved slip" });
+  await expect(row).toContainText("Check the slip");
+  await reprint.click();
+  await expect(page.getByText("Sent to the invoice printer")).toBeVisible();
+  await expect(row).toContainText("Slip not printed");
+  await expect(reprint).toHaveCount(0);
+
+  slipStatus = "printed";
+  await expect(row).not.toContainText("Slip not printed", { timeout: 15_000 });
+  await expect(reprint).toBeVisible();
+});

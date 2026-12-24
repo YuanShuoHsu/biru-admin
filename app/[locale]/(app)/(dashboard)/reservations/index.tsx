@@ -25,6 +25,7 @@ import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
 import {
   RESERVATION_STATUS_COLORS,
   RESERVATIONS_REFRESH_MS,
+  SLIP_REFRESH_MS,
 } from "@/constants/reservations";
 import { STORE_TIMEZONE } from "@/constants/timezone";
 
@@ -139,7 +140,10 @@ const Reservations = ({
       onSuccess: () => {
         setTimeout(() => apiRef.current?.autosizeColumns(autosizeOptions), 0);
       },
-      refreshInterval: RESERVATIONS_REFRESH_MS,
+      refreshInterval: (latest) =>
+        latest?.reservations.some(({ slipStatus }) => slipStatus === "pending")
+          ? SLIP_REFRESH_MS
+          : RESERVATIONS_REFRESH_MS,
     });
 
   const { data: tables } = useSWR<ReservedTable[]>(
@@ -296,13 +300,14 @@ const Reservations = ({
                   </IconButton>
                 </Tooltip>
               )}
-            {(row.slipStatus === "printed" || row.slipStatus === "unknown") && (
-              <Tooltip title={tReservations("actions.reprint.title")}>
-                <IconButton onClick={() => handleReprint(row)} size="small">
-                  <Print fontSize="small" />
-                </IconButton>
-              </Tooltip>
-            )}
+            {(row.slipStatus === "printed" || row.slipStatus === "unknown") &&
+              new Date(row.endAt) > new Date() && (
+                <Tooltip title={tReservations("actions.reprint.title")}>
+                  <IconButton onClick={() => handleReprint(row)} size="small">
+                    <Print fontSize="small" />
+                  </IconButton>
+                </Tooltip>
+              )}
             {canViewAuditLog && <AuditLogButton resourceId={row.id} />}
           </CellStack>
         ),

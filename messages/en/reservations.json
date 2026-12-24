@@ -64,7 +64,7 @@
     },
     "slip": {
       "pending": {
-        "hint": "It prints automatically once the invoice printer is back online",
+        "hint": "Waiting to print. If the invoice printer is offline, it prints once the printer is back",
         "label": "Slip not printed"
       },
       "unknown": {
