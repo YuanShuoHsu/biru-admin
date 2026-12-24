@@ -350,6 +350,7 @@
     "neverSeen": "未接続",
     "tooltip": "最終接続：{lastSeenAt}。オフライン中はブラウザから印刷します。プリンターが復旧すると、待機中のインボイスは自動で印刷されます。"
   },
+  "refundedAmount": "返金額",
   "reviews": {
     "actions": {
       "deleteReply": {
