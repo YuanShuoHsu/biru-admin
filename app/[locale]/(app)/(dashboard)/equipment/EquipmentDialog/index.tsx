@@ -52,7 +52,7 @@ const EquipmentDialog = ({
   const equipmentFormSchema = useEquipmentFormSchema();
   const {
     control,
-    formState: { errors, isSubmitted },
+    formState: { dirtyFields, errors, isSubmitted },
     handleSubmit,
     register,
     setValue,
@@ -79,18 +79,31 @@ const EquipmentDialog = ({
     try {
       setDialog({ confirmLoading: true });
 
+      const body = {
+        brand: values.brand || null,
+        model: values.model || null,
+        name: values.name,
+        note: values.note || null,
+        purchasedOn: values.purchasedOn || null,
+      } satisfies CreateEquipmentDto;
+      const changes: UpdateEquipmentDto = Object.fromEntries(
+        Object.entries(body).filter(
+          ([field]) => dirtyFields[field as keyof EquipmentForm],
+        ),
+      );
+
+      if (equipment && !Object.keys(changes).length) {
+        closeDialog();
+
+        return;
+      }
+
       await fetcher<Equipment>(
         `/api/organizations/${organizationSlug}/equipment${equipment ? `/${equipment.id}` : ""}`,
         {
           method: equipment ? "PATCH" : "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            brand: values.brand || null,
-            model: values.model || null,
-            name: values.name,
-            note: values.note || null,
-            purchasedOn: values.purchasedOn || null,
-          } satisfies CreateEquipmentDto & UpdateEquipmentDto),
+          body: JSON.stringify(equipment ? changes : body),
         },
       );
 
@@ -148,7 +161,7 @@ const EquipmentDialog = ({
               : value.isValid()
                 ? value.format("YYYY-MM-DD")
                 : "Invalid Date",
-            { shouldValidate: isSubmitted },
+            { shouldDirty: true, shouldValidate: isSubmitted },
           )
         }
         slotProps={{

@@ -6,7 +6,9 @@ import { enqueueSnackbar } from "notistack";
 import { useCallback, useEffect } from "react";
 import useSWR, { useSWRConfig } from "swr";
 
-import { useOrganization } from "@/hooks/organizations";
+import QrCardPrintButton from "@/components/QrCardPrintButton";
+
+import { useOrganization, useSelectedMemberRole } from "@/hooks/organizations";
 import { useSocketConnection } from "@/hooks/useSocketConnection";
 
 import { joinMenuRoom, menuSocket } from "@/app/socket";
@@ -24,6 +26,7 @@ import { useDialogStore } from "@/providers/dialog-store-provider";
 import type { AdminWaitlistResponse } from "@/types/waitlist";
 
 import { getErrorMessage } from "@/utils/errors";
+import { hasRolePermission } from "@/utils/organizations";
 
 const HeaderStack = styled(Stack)(({ theme }) => ({
   alignItems: "center",
@@ -37,7 +40,9 @@ const WaitlistControls = () => {
 
   const organizationSlug = useSearchParams().get("organization");
   const organization = useOrganization(organizationSlug);
+  const memberRole = useSelectedMemberRole();
 
+  const tOrganizations = useTranslations("organizations");
   const tWaitlist = useTranslations("waitlist");
 
   const { mutate: mutateGlobal } = useSWRConfig();
@@ -122,6 +127,13 @@ const WaitlistControls = () => {
       >
         {tWaitlist("add.label")}
       </Button>
+      {hasRolePermission(memberRole, { organization: ["update"] }) && (
+        <QrCardPrintButton
+          label={tOrganizations("inStore.print.waitlist")}
+          organizationSlug={organizationSlug}
+          path="waitlist/qr-print"
+        />
+      )}
     </HeaderStack>
   );
 };

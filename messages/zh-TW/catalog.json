@@ -115,6 +115,7 @@
       "label": "分類"
     },
     "discontinued": {
+      "combos": "這個品項是以下套餐的選項，停止供應後客人選不到：{names}。請確認這些套餐的選項還夠選。",
       "helperText": "開啟後所有門市一起下架",
       "label": "停止供應",
       "options": {
@@ -358,6 +359,7 @@
     "scope": {
       "brand": "品牌",
       "exclusive": "門市獨家",
+      "exclusiveTo": "門市獨家：{store}",
       "label": "類型"
     },
     "staffBenefit": {

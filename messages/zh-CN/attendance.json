@@ -50,7 +50,7 @@
     }
   },
   "approve": "批准",
-  "approveCancellation": "批准撤假",
+  "approveCancellation": "批准取消",
   "assignParentalChild": "确认子女归户",
   "balances": {
     "actions": {
@@ -83,6 +83,7 @@
   "birthDate": "生日",
   "breaks": "休息（分钟）",
   "cancelLeave": "申请撤假",
+  "cancelOvertime": "申请取消加班",
   "cancelReason": "取消原因",
   "cancelShift": "取消班次",
   "cancelShiftIrreversible": "<bold>{name}</bold> 的班次目前不符合排班规则，取消后无法恢复：{reason}",
@@ -534,6 +535,7 @@
       "calendarLeavePay": "产假期间工资",
       "healthInsurance": "员工健保",
       "holidayPay": "假日出勤加给",
+      "dayOffSickPay": "假日病假加给",
       "laborInsurance": "员工劳就保",
       "leaveDeduction": "请假扣款",
       "otherDeduction": "其他核定扣款",
@@ -573,7 +575,7 @@
     "placeholder": "请输入您的申请理由"
   },
   "reject": "驳回",
-  "rejectCancellation": "驳回撤假",
+  "rejectCancellation": "驳回取消",
   "repeatWeeks": "每周重复次数",
   "reportedAt": "已报备时间",
   "remainingMinutes": "剩余额度",
@@ -582,6 +584,10 @@
       "cancelLeave": {
         "confirm": "确定要申请撤销 <bold>{name}（{period}）</bold> 吗？主管同意前此假仍然有效。",
         "success": "已提交 {name}（{period}）的撤假申请，待主管审核"
+      },
+      "cancelOvertime": {
+        "confirm": "确定要申请取消 <bold>{name}（{period}）</bold> 吗？主管同意前此加班仍然有效。",
+        "success": "已提交 {name}（{period}）的取消申请，待主管审核"
       },
       "create": "申请请假",
       "withdraw": {
@@ -604,6 +610,8 @@
   "reviews": {
     "label": "申请审核",
     "approved": "已批准 {employee} 的{name}申请",
+    "cancellationApproved": "已批准 {employee} 的{name}取消申请",
+    "cancellationRejected": "已驳回 {employee} 的{name}取消申请",
     "rejected": "已驳回 {employee} 的{name}申请",
     "extraWorkApproved": "已核准 {employee} 的排班外时数",
     "extraWorkRejected": "已不核准 {employee} 的排班外时数"
@@ -723,7 +731,7 @@
     "label": "状态",
     "options": {
       "approved": "已批准",
-      "cancellationPending": "撤假待审核",
+      "cancellationPending": "取消待审核",
       "cancelled": "已取消",
       "pending": "待审核",
       "rejected": "已驳回",

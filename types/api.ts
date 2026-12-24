@@ -832,7 +832,7 @@ export interface paths {
     delete?: never;
     options?: never;
     head?: never;
-    /** 撤回申請單 */
+    /** 撤回待審的申請；已核准的請假或加班改為申請取消 */
     patch: operations["AttendanceRequestsController_withdraw"];
     trace?: never;
   };
@@ -1422,6 +1422,23 @@ export interface paths {
     post?: never;
     /** 批次撤銷使用者的登入裝置 */
     delete: operations["UsersController_revokeSessions"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/users/{id}/two-factor": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** 重設使用者的兩步驟驗證與通行金鑰 */
+    delete: operations["UsersController_resetTwoFactor"];
     options?: never;
     head?: never;
     patch?: never;
@@ -4411,6 +4428,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/dine-in-tables/print": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 列印內用桌卡小單（58×90 mm，一桌一張，送到發票印表機） */
+    post: operations["DineInTablesController_printCards"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/dine-in-tables/{tableNumber}/token": {
     parameters: {
       query?: never;
@@ -4473,6 +4507,23 @@ export interface paths {
     get: operations["OrderModesController_cardPdf"];
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/order-modes/{mode}/print": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 列印現場外帶／貓速通 QR 小單（58×90 mm，送到發票印表機） */
+    post: operations["OrderModesController_printCard"];
     delete?: never;
     options?: never;
     head?: never;
@@ -5766,6 +5817,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/waitlist/qr-print": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 列印門市現場候位 QR 小單（58×90 mm，送到發票印表機） */
+    post: operations["WaitlistController_qrPrint"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/waitlist/tickets": {
     parameters: {
       query?: never;
@@ -5830,6 +5898,23 @@ export interface paths {
     };
     /** 還能報到的過號號碼牌（門市的候位取號平板） */
     get: operations["WaitlistController_listNoShowTickets"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/waitlist/tickets/called": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 已叫號、還沒入座的號碼牌（門市的點餐平板） */
+    get: operations["WaitlistController_listCalledTickets"];
     put?: never;
     post?: never;
     delete?: never;
@@ -5940,8 +6025,8 @@ export interface paths {
     get?: never;
     put?: never;
     /**
-     * 顧客掃內用桌號 QR code 後入座
-     * @description 須持有該門市的內用桌號點餐 QR session；把已叫號的號碼牌標成入座；沒有已叫號的，而最後結束的一張是 30 分鐘內過號、且沒有其他進行中的號碼牌，就把那張標成入座（報到過一次又過號的不算）
+     * 顧客掃內用桌號 QR code，或在點餐平板點選號碼後入座
+     * @description 須持有該門市的內用桌號點餐 QR session，或由該門市的點餐平板送出；把已叫號的號碼牌標成入座；沒有已叫號的，而最後結束的一張是 30 分鐘內過號、且沒有其他進行中的號碼牌，就把那張標成入座（報到過一次又過號的不算）
      */
     post: operations["WaitlistController_seatAtTable"];
     delete?: never;
@@ -8408,6 +8493,7 @@ export interface components {
       | "activeShiftExists"
       | "annualLeaveDeferralInUse"
       | "annualLeaveDeferralInvalid"
+      | "annualLeaveOnDayOff"
       | "attendanceAnnualLeaveNoticeExportTooLarge"
       | "attendanceEmployeeExportTooLarge"
       | "attendanceHolidaySubstituteExportTooLarge"
@@ -8499,6 +8585,7 @@ export interface components {
       | "overlappingOvertimeExtensions"
       | "overlappingShift"
       | "overtimeAgreementRequired"
+      | "overtimeStarted"
       | "parentalChildExists"
       | "parentalChildInUse"
       | "parentalChildMismatch"
@@ -12488,6 +12575,7 @@ export interface components {
       | "bonus"
       | "overtimePay"
       | "holidayPay"
+      | "dayOffSickPay"
       | "calendarLeavePay"
       | "injuryCompensation"
       | "annualLeavePay"
@@ -17077,6 +17165,8 @@ export interface components {
       image: string | null;
       /** Format: date-time */
       requestedAt: string;
+      /** Format: date-time */
+      expiresAt: string;
       id: string;
       nickname: string;
     };
@@ -17594,6 +17684,26 @@ export interface components {
       /** @example A012 */
       ticketNumber: string;
     };
+    WaitlistTicketMemberDto: {
+      image: string | null;
+      /**
+       * @description 遮蔽後的會員名稱
+       * @example 許*碩
+       */
+      name: string;
+    };
+    CalledWaitlistTicketDto: {
+      id: string;
+      /**
+       * @description 電話末 3 碼
+       * @example 678
+       */
+      phoneSuffix: string;
+      /** @example A012 */
+      ticketNumber: string;
+      /** @description 登入取號的會員，沒有登入為 null */
+      member: components["schemas"]["WaitlistTicketMemberDto"] | null;
+    };
     WaitlistStatsResponseDto: {
       /** @description 期間內取號組數，含仍在進行中的號碼牌 */
       total: number;
@@ -17653,7 +17763,7 @@ export interface components {
       ticket: components["schemas"]["WaitlistTicketResponseDto"] | null;
     };
     SeatWaitlistTicketsDto: {
-      /** @description 這支手機持有的號碼牌；已登入會員自己取的號碼牌不必帶也會入座 */
+      /** @description 這支手機持有的號碼牌，或在平板上點選的號碼牌；已登入會員自己取的號碼牌不必帶也會入座 */
       ticketIds: string[];
     };
     SeatWaitlistTicketsResponseDto: {
@@ -24128,6 +24238,32 @@ export interface operations {
         "application/json": components["schemas"]["IdsDto"];
       };
     };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  UsersController_resetTwoFactor: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
     responses: {
       200: {
         headers: {
@@ -31420,6 +31556,37 @@ export interface operations {
       };
     };
   };
+  DineInTablesController_printCards: {
+    parameters: {
+      query?: {
+        /** @description 未帶或不支援時依 x-lang、Accept-Language */
+        lang?: "en" | "ja" | "ko" | "zh-CN" | "zh-TW";
+        /** @description 未帶時印出全部桌號 */
+        tableNumber?: number;
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   DineInTablesController_findToken: {
     parameters: {
       query?: never;
@@ -31533,6 +31700,36 @@ export interface operations {
         content: {
           "application/pdf": string;
         };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  OrderModesController_printCard: {
+    parameters: {
+      query?: {
+        /** @description 未帶或不支援時依 x-lang、Accept-Language */
+        lang?: "en" | "ja" | "ko" | "zh-CN" | "zh-TW";
+      };
+      header?: never;
+      path: {
+        mode: "counter" | "driveThru";
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Internal server error */
       500: {
@@ -34239,6 +34436,35 @@ export interface operations {
       };
     };
   };
+  WaitlistController_qrPrint: {
+    parameters: {
+      query?: {
+        /** @description 未帶或不支援時依 x-lang、Accept-Language */
+        lang?: "en" | "ja" | "ko" | "zh-CN" | "zh-TW";
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   WaitlistController_listAdmin: {
     parameters: {
       query?: never;
@@ -34393,6 +34619,34 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["NoShowWaitlistTicketDto"][];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  WaitlistController_listCalledTickets: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CalledWaitlistTicketDto"][];
         };
       };
       /** @description Internal server error */
@@ -40156,6 +40410,7 @@ export const attendanceErrorCodeValues: ReadonlyArray<
   "activeShiftExists",
   "annualLeaveDeferralInUse",
   "annualLeaveDeferralInvalid",
+  "annualLeaveOnDayOff",
   "attendanceAnnualLeaveNoticeExportTooLarge",
   "attendanceEmployeeExportTooLarge",
   "attendanceHolidaySubstituteExportTooLarge",
@@ -40247,6 +40502,7 @@ export const attendanceErrorCodeValues: ReadonlyArray<
   "overlappingOvertimeExtensions",
   "overlappingShift",
   "overtimeAgreementRequired",
+  "overtimeStarted",
   "parentalChildExists",
   "parentalChildInUse",
   "parentalChildMismatch",
@@ -41275,6 +41531,7 @@ export const payrollEarningLineCodeValues: ReadonlyArray<
   "bonus",
   "overtimePay",
   "holidayPay",
+  "dayOffSickPay",
   "calendarLeavePay",
   "injuryCompensation",
   "annualLeavePay",

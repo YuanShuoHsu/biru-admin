@@ -115,6 +115,7 @@
       "label": "セクション"
     },
     "discontinued": {
+      "combos": "この品目は次のセットの選択肢です。販売終了にするとお客様は選べなくなります：{names}。選択肢が足りているか確認してください。",
       "helperText": "オンにすると全店舗で一斉に取り下げます",
       "label": "販売終了",
       "options": {
@@ -358,6 +359,7 @@
     "scope": {
       "brand": "ブランド",
       "exclusive": "店舗限定",
+      "exclusiveTo": "店舗限定：{store}",
       "label": "種類"
     },
     "staffBenefit": {

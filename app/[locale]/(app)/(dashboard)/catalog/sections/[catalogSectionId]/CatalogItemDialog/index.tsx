@@ -7,6 +7,7 @@ import { type BaseSyntheticEvent } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { NumericFormat } from "react-number-format";
 
+import ItemCombosAlert from "../ItemCombosAlert";
 import { type CatalogItemForm, useCatalogItemFormSchema } from "./definitions";
 import DrinkLabelFields from "./DrinkLabelFields";
 
@@ -946,6 +947,9 @@ const CatalogItemDialog = ({
         value={addOns}
       />
       <FormControl fullWidth>
+        {item && discontinued && !item.discontinued && (
+          <ItemCombosAlert itemId={item.id} messageKey="discontinued.combos" />
+        )}
         <FormControlLabel
           control={
             <Switch

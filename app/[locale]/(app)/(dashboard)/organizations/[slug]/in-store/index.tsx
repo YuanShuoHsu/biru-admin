@@ -19,6 +19,7 @@ import CopyField from "@/components/CopyField";
 import ErrorAlert from "@/components/ErrorAlert";
 import FormBox from "@/components/FormBox";
 import { StyledCardContent } from "@/components/FormCard";
+import QrCardPrintButton from "@/components/QrCardPrintButton";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 
@@ -93,9 +94,16 @@ const CardsStack = styled(Stack)(({ theme }) => ({
 interface OrderQrCodeProps {
   fileName: string;
   orderUrl: string;
+  organizationSlug: string;
+  printPath: string;
 }
 
-const OrderQrCode = ({ fileName, orderUrl }: OrderQrCodeProps) => {
+const OrderQrCode = ({
+  fileName,
+  orderUrl,
+  organizationSlug,
+  printPath,
+}: OrderQrCodeProps) => {
   const qrCodeRef = useRef<HTMLCanvasElement>(null);
 
   const tOrganizations = useTranslations("organizations");
@@ -128,6 +136,11 @@ const OrderQrCode = ({ fileName, orderUrl }: OrderQrCodeProps) => {
         >
           {tOrganizations("inStore.download")}
         </Button>
+        <QrCardPrintButton
+          label={tOrganizations("inStore.print.slip")}
+          organizationSlug={organizationSlug}
+          path={printPath}
+        />
       </ActionsStack>
     </>
   );
@@ -201,8 +214,8 @@ const DineInQrCodeCard = ({
             {tOrganizations("inStore.dineIn.tableCount.notSet")}
           </Alert>
         )}
-        {canUpdateTableCount && (
-          <ActionsStack direction="row">
+        <ActionsStack direction="row">
+          {canUpdateTableCount && (
             <Button
               disabled={!!organization.closedAt}
               onClick={handleUpdateTableCount}
@@ -210,8 +223,18 @@ const DineInQrCodeCard = ({
             >
               {tOrganizations("inStore.dineIn.actions.updateTableCount.title")}
             </Button>
-          </ActionsStack>
-        )}
+          )}
+          {!!dineInTableCount && (
+            <QrCardPrintButton
+              confirmMessage={tOrganizations("inStore.print.allTablesConfirm", {
+                count: dineInTableCount,
+              })}
+              label={tOrganizations("inStore.print.allTables")}
+              organizationSlug={organizationSlug}
+              path="dine-in-tables/print"
+            />
+          )}
+        </ActionsStack>
         {!!dineInTableCount && (
           <TextField
             error={isInvalidTableNumber}
@@ -236,6 +259,8 @@ const DineInQrCodeCard = ({
           <OrderQrCode
             fileName={`table-${tableNumber}-${organizationSlug}.png`}
             orderUrl={orderUrl}
+            organizationSlug={organizationSlug}
+            printPath={`dine-in-tables/print?${new URLSearchParams({ tableNumber })}`}
           />
         )}
       </StyledCardContent>
@@ -275,6 +300,8 @@ const OrderModeQrCodeCard = ({
           <OrderQrCode
             fileName={`${mode}-${organizationSlug}.png`}
             orderUrl={orderUrl}
+            organizationSlug={organizationSlug}
+            printPath={`order-modes/${apiMode}/print`}
           />
         )}
       </StyledCardContent>
@@ -308,6 +335,8 @@ const WaitlistQrCodeCard = ({ organizationSlug }: WaitlistQrCodeCardProps) => {
           <OrderQrCode
             fileName={`waitlist-${organizationSlug}.png`}
             orderUrl={waitlistUrl}
+            organizationSlug={organizationSlug}
+            printPath="waitlist/qr-print"
           />
         )}
       </StyledCardContent>

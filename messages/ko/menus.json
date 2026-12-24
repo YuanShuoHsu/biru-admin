@@ -234,6 +234,7 @@
     "followBrandPrice": "브랜드 가격 적용",
     "label": "판매 관리",
     "listed": {
+      "discontinued": "등록됨, 브랜드에서 판매 중단",
       "label": "판매 등록",
       "options": {
         "false": "미등록",

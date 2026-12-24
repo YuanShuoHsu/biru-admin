@@ -223,6 +223,7 @@
     "taxSuspendedFrom": "核备停业起日",
     "telephone": "电话",
     "total": "总计",
+    "twoFactorReset": "重置两步验证",
     "type": "类型",
     "uniformInvoice": "开立统一发票",
     "unitCode": "单位",

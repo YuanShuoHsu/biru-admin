@@ -21,6 +21,8 @@ import { arrayMove } from "@dnd-kit/helpers";
 import { DragDropProvider, type DragEndEvent } from "@dnd-kit/react";
 import { isSortableOperation } from "@dnd-kit/react/sortable";
 
+import { useCatalogScopeLabel } from "@/hooks/useCatalogScopeLabel";
+
 import {
   Add,
   Cancel,
@@ -106,6 +108,12 @@ const CatalogSectionItems = ({
   const tCommon = useTranslations("common");
   const tMenus = useTranslations("menus");
 
+  const autosizeColumns = useCallback(() => {
+    setTimeout(() => apiRef.current?.autosizeColumns(autosizeOptions), 0);
+  }, [apiRef]);
+
+  const scopeLabel = useCatalogScopeLabel(autosizeColumns);
+
   const sectionItemsUrl = `/api/catalog/sections/${catalogSectionId}/items`;
 
   const {
@@ -113,11 +121,7 @@ const CatalogSectionItems = ({
     isValidating,
     mutate,
   } = useSWR<CatalogItemListResponse>(sectionItemsUrl, {
-    onSuccess: () => {
-      setTimeout(() => {
-        apiRef.current?.autosizeColumns(autosizeOptions);
-      }, 0);
-    },
+    onSuccess: autosizeColumns,
   });
 
   const rows = draftRows ?? fetchedRows;
@@ -310,11 +314,7 @@ const CatalogSectionItems = ({
         field: "ownerOrganizationId",
         headerName: tCatalog("sections.scope.label"),
         valueGetter: (value: CatalogItem["ownerOrganizationId"]) =>
-          tCatalog(
-            value === null
-              ? "sections.scope.brand"
-              : "sections.scope.exclusive",
-          ),
+          scopeLabel(value),
       },
       {
         field: "suggestedPrice",
@@ -424,6 +424,7 @@ const CatalogSectionItems = ({
       isReorderMode,
       locale,
       mutate,
+      scopeLabel,
       tCatalog,
       tCommon,
       tMenus,
