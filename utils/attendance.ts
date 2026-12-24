@@ -51,6 +51,7 @@ import type {
   AttendanceRequestSortField,
   AttendanceSettings,
   AttendanceShift,
+  AttendanceShiftDraft,
   AttendanceShiftFilterField,
   AttendanceShiftSortField,
   AttendanceShiftType,
@@ -362,6 +363,13 @@ export const attendanceCalendarPath = (
 ) =>
   `${attendancePath(organizationSlug, "org", `${resource}/calendar`)}?${new URLSearchParams({ from, to })}`;
 
+export const attendanceShiftDraftsPath = (
+  organizationSlug: string,
+  from: string,
+  to: string,
+) =>
+  `${attendancePath(organizationSlug, "org", "shift-drafts")}?${new URLSearchParams({ from, to })}`;
+
 export const getAttendanceShiftTypes = cache(
   async (
     organizationSlug: string,
@@ -408,6 +416,14 @@ export const getAttendanceCalendarShifts = cache(
       "shifts",
       from,
       to,
+      init,
+    ),
+);
+
+export const getAttendanceShiftDrafts = cache(
+  (organizationSlug: string, from: string, to: string, init?: RequestInit) =>
+    fetcher<AttendanceShiftDraft[]>(
+      attendanceShiftDraftsPath(organizationSlug, from, to),
       init,
     ),
 );

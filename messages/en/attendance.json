@@ -1162,6 +1162,20 @@
       }
     }
   },
+  "shiftDrafts": {
+    "label": "Draft",
+    "saveAsDraft": "Save as a draft that employees can't see yet",
+    "conflict": "Fix this before publishing: {reason}",
+    "edit": "Edit draft",
+    "delete": "Delete draft",
+    "created": "Added {count, plural, one {# draft} other {# drafts}} for {name}",
+    "updated": "Updated {name}'s draft",
+    "deleted": "Deleted {name}'s draft",
+    "publish": "Publish drafts",
+    "publishCount": "Publish drafts ({count})",
+    "publishHint": "{count, plural, one {# draft} other {# drafts}} this week will be published. Employees will then see {count, plural, one {this shift} other {these shifts}}.",
+    "published": "{count, plural, one {Published # shift} other {Published # shifts}}"
+  },
   "team": "Team",
   "noTeam": "None",
   "approveSelected": "Approve selected ({count})",

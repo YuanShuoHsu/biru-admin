@@ -335,6 +335,7 @@
     "purchaseOrder": "발주서",
     "recipe": "레시피",
     "shift": "근무",
+    "shiftDraft": "근무 초안",
     "shiftType": "근무 유형",
     "storePhoto": "매장 사진",
     "supplier": "공급업체",

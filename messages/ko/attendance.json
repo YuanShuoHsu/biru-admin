@@ -1162,6 +1162,20 @@
       }
     }
   },
+  "shiftDrafts": {
+    "label": "초안",
+    "saveAsDraft": "초안으로 저장(직원에게 아직 표시되지 않음)",
+    "conflict": "게시하기 전에 조정이 필요합니다: {reason}",
+    "edit": "초안 수정",
+    "delete": "초안 삭제",
+    "created": "{name}의 초안 {count}건을 추가했습니다",
+    "updated": "{name}의 초안을 업데이트했습니다",
+    "deleted": "{name}의 초안을 삭제했습니다",
+    "publish": "초안 게시",
+    "publishCount": "초안 게시({count})",
+    "publishHint": "이번 주 초안 {count}건을 게시합니다. 게시하면 직원에게 표시됩니다.",
+    "published": "근무 {count}건을 게시했습니다"
+  },
   "team": "팀",
   "noTeam": "지정 안 함",
   "approveSelected": "선택 항목 승인({count})",
