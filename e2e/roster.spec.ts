@@ -333,7 +333,9 @@ test("saves a shift as a draft, fixes the clash and publishes it", async ({
   await attendance.createShifts([
     { date: monday, employeeId: employee.id, from: "09:00", to: "13:00" },
   ]);
-  const reason = `Fix this before publishing: ${employee.name} ${monday}: This shift overlaps an existing schedule.`;
+  // 只有一筆時，原因不帶姓名和日期
+  const reason = "This shift overlaps an existing schedule.";
+  const hint = `Fix this before publishing: ${reason}`;
   const drafts = page
     .locator(".MuiEventCalendar-timeGridEvent")
     .filter({ hasText: `Draft · ${employee.name}` });
@@ -348,7 +350,7 @@ test("saves a shift as a draft, fixes the clash and publishes it", async ({
     await fillDate(page, adding, "Start time", `${dateDigits(monday)}1200`);
     await fillDate(page, adding, "End time", `${dateDigits(monday)}1600`);
     await adding.getByRole("checkbox", { name: /^Save as a draft/ }).check();
-    await expect(adding.getByText(reason)).toBeVisible();
+    await expect(adding.getByText(hint)).toBeVisible();
     await adding.getByRole("button", { name: "Save" }).click();
 
     await expect(
@@ -364,14 +366,9 @@ test("saves a shift as a draft, fixes the clash and publishes it", async ({
       "Publish drafts (1)",
       "Publish drafts",
     );
-    await expect(publishing.getByText(reason)).toBeVisible();
+    await expect(publishing.getByText(hint)).toBeVisible();
     await publishing.getByRole("button", { name: "Publish drafts" }).click();
-    await expect(
-      page.getByText(
-        `${employee.name} ${monday}: This shift overlaps an existing schedule.`,
-        { exact: true },
-      ),
-    ).toBeVisible();
+    await expect(page.getByText(reason, { exact: true })).toBeVisible();
     await publishing.getByRole("button", { name: "Cancel" }).click();
     await expect(publishing).toBeHidden();
     expect(activeOf(await attendance.shifts())).toEqual([existing]);
