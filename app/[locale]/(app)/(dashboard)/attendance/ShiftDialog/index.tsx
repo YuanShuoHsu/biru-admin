@@ -18,12 +18,13 @@ import { STORE_TIMEZONE } from "@/constants/timezone";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 
-import { EventBusy } from "@mui/icons-material";
+import { Delete, EventBusy } from "@mui/icons-material";
 import {
   Alert,
   Button,
   Checkbox,
   Chip,
+  FormControlLabel,
   FormHelperText,
   ListItemText,
   MenuItem,
@@ -40,6 +41,7 @@ import { attendanceScheduledDayKindValues } from "@/types/api";
 import type {
   AttendanceEmployeeSummary,
   AttendanceShift,
+  AttendanceShiftDraft,
   AttendanceShiftType,
   AttendanceTeam,
 } from "@/types/attendance";
@@ -86,10 +88,12 @@ export type ShiftChange = Pick<
 
 interface ShiftDialogProps {
   date?: string;
+  draft?: AttendanceShiftDraft;
   employeeId?: string;
   employees: AttendanceEmployeeSummary[];
   mutate: () => void;
   onCancelShift?: (shift: AttendanceShift) => void;
+  onDeleteDraft?: (draft: AttendanceShiftDraft) => void;
   onUpdateShift?: (
     shift: AttendanceShift,
     change: ShiftChange,
@@ -104,10 +108,12 @@ interface ShiftDialogProps {
 
 const ShiftDialog = ({
   date: initialDate,
+  draft,
   employeeId: initialEmployeeId,
   employees,
   mutate,
   onCancelShift,
+  onDeleteDraft,
   onUpdateShift,
   openingHours,
   organizationSlug,
@@ -123,6 +129,8 @@ const ShiftDialog = ({
   const tAttendance = useTranslations("attendance");
 
   const shiftFormSchema = useShiftFormSchema();
+
+  const editing = shift ?? draft;
 
   const day = initialDate
     ? dayjs(initialDate).tz(STORE_TIMEZONE)
@@ -190,17 +198,22 @@ const ShiftDialog = ({
     register,
     setValue,
   } = useForm<ShiftForm>({
-    defaultValues: shift
+    defaultValues: editing
       ? {
-          dayKind: shift.dayKind === "holiday" ? "workday" : shift.dayKind,
-          employeeIds: [shift.employeeId],
-          endsAt: shift.endsAt,
+          dayKind:
+            !editing.dayKind || editing.dayKind === "holiday"
+              ? "workday"
+              : editing.dayKind,
+          draft: !!draft,
+          employeeIds: [editing.employeeId],
+          endsAt: editing.endsAt,
           repeatWeeks: 1,
-          startsAt: shift.startsAt,
-          teamId: shift.teamId ?? "",
+          startsAt: editing.startsAt,
+          teamId: editing.teamId ?? "",
         }
       : {
           dayKind: "workday",
+          draft: false,
           employeeIds: initialEmployeeId ? [initialEmployeeId] : [],
           endsAt: defaultEndsAt?.toISOString() ?? "",
           repeatWeeks: 1,
@@ -214,6 +227,7 @@ const ShiftDialog = ({
 
   const {
     dayKind,
+    draft: savesDraft,
     employeeIds = [],
     endsAt,
     repeatWeeks,
@@ -234,50 +248,61 @@ const ShiftDialog = ({
     requestKey: string;
   }>();
 
-  const buildRequest = ({
+  const shiftsPath = attendancePath(organizationSlug, "org", "shifts");
+  const draftsPath = attendancePath(organizationSlug, "org", "shift-drafts");
+
+  const buildUpdate = ({
     dayKind,
-    employeeIds,
+    employeeIds: [employeeId],
     endsAt,
-    repeatWeeks,
     startsAt,
     teamId,
-  }: ShiftForm) =>
-    shift
+  }: ShiftForm): ShiftChange => ({
+    dayKind: rotatingIds.has(employeeId) ? dayKind : undefined,
+    employeeId,
+    endsAt,
+    startsAt,
+    teamId: teamId || null,
+  });
+
+  const buildCreate = (form: ShiftForm) => ({
+    shifts: form.employeeIds.flatMap((employeeId) =>
+      Array.from({ length: form.repeatWeeks }, (_, index) =>
+        buildUpdate({
+          ...form,
+          employeeIds: [employeeId],
+          endsAt: dayjs(form.endsAt)
+            .add(index * 7, "day")
+            .toISOString(),
+          startsAt: dayjs(form.startsAt)
+            .add(index * 7, "day")
+            .toISOString(),
+        }),
+      ),
+    ),
+  });
+
+  const buildRequest = (form: ShiftForm) =>
+    editing
       ? {
-          body: {
-            dayKind: rotatingIds.has(employeeIds[0]) ? dayKind : undefined,
-            employeeId: employeeIds[0],
-            endsAt,
-            startsAt,
-            teamId: teamId || null,
-          } satisfies ShiftChange,
+          body: buildUpdate(form),
           method: "PATCH",
-          url: `${attendancePath(organizationSlug, "org", "shifts")}/${shift.id}`,
+          url: `${shift ? shiftsPath : draftsPath}/${editing.id}`,
         }
       : {
-          body: {
-            shifts: employeeIds.flatMap((employeeId) =>
-              Array.from({ length: repeatWeeks }, (_, index) => ({
-                dayKind: rotatingIds.has(employeeId) ? dayKind : undefined,
-                employeeId,
-                endsAt: dayjs(endsAt)
-                  .add(index * 7, "day")
-                  .toISOString(),
-                startsAt: dayjs(startsAt)
-                  .add(index * 7, "day")
-                  .toISOString(),
-                teamId: teamId || null,
-              })),
-            ),
-          },
+          body: buildCreate(form),
           method: "POST",
-          url: attendancePath(organizationSlug, "org", "shifts"),
+          url: form.draft ? draftsPath : shiftsPath,
         };
 
   const request = (() => {
     const parsed = shiftFormSchema.safeParse(values);
 
-    return parsed.success ? buildRequest(parsed.data) : undefined;
+    if (!parsed.success) return undefined;
+
+    return parsed.data.draft
+      ? { body: buildCreate(parsed.data), method: "POST", url: shiftsPath }
+      : buildRequest(parsed.data);
   })();
 
   const requestKey = request && JSON.stringify(request);
@@ -362,7 +387,7 @@ const ShiftDialog = ({
     ? dayjs(endsAt)
         .subtract(1, "millisecond")
         .tz(STORE_TIMEZONE)
-        .add(shift ? 0 : (repeatWeeks ?? 1) - 1, "week")
+        .add(editing ? 0 : (repeatWeeks ?? 1) - 1, "week")
         .format("YYYY-MM-DD")
     : "";
 
@@ -380,9 +405,7 @@ const ShiftDialog = ({
     setDialog({ confirmLoading: true });
 
     if (shift && onUpdateShift) {
-      const { body } = buildRequest(form) as { body: ShiftChange };
-
-      if (await onUpdateShift(shift, body)) closeDialog();
+      if (await onUpdateShift(shift, buildUpdate(form))) closeDialog();
       else setDialog({ confirmLoading: false });
 
       return;
@@ -398,10 +421,15 @@ const ShiftDialog = ({
       });
 
       enqueueSnackbar(
-        tAttendance("schedule.shiftCreated", {
-          count: form.repeatWeeks * form.employeeIds.length,
-          name: employeeNames(form.employeeIds),
-        }),
+        draft
+          ? tAttendance("shiftDrafts.updated", { name: draft.employeeName })
+          : tAttendance(
+              form.draft ? "shiftDrafts.created" : "schedule.shiftCreated",
+              {
+                count: form.repeatWeeks * form.employeeIds.length,
+                name: employeeNames(form.employeeIds),
+              },
+            ),
         { variant: "success" },
       );
 
@@ -435,7 +463,7 @@ const ShiftDialog = ({
         required
         select
         slotProps={{
-          select: shift
+          select: editing
             ? undefined
             : {
                 multiple: true,
@@ -445,11 +473,11 @@ const ShiftDialog = ({
                   ),
               },
         }}
-        value={shift ? (employeeIds[0] ?? "") : employeeIds}
+        value={editing ? (employeeIds[0] ?? "") : employeeIds}
       >
         {employees.map(({ email, id, name }) => (
           <MenuItem key={id} value={id}>
-            {!shift && <Checkbox checked={employeeIds.includes(id)} />}
+            {!editing && <Checkbox checked={employeeIds.includes(id)} />}
             <ListItemText
               primary={name}
               secondary={email}
@@ -554,7 +582,7 @@ const ShiftDialog = ({
           ))}
         </TextField>
       )}
-      {!shift && (
+      {!editing && (
         <NumberSpinner
           error={!!errors.repeatWeeks}
           fullWidth
@@ -568,8 +596,37 @@ const ShiftDialog = ({
           value={repeatWeeks}
         />
       )}
-      {conflict && conflict.requestKey === requestKey && (
-        <FormHelperText error>{conflict.message}</FormHelperText>
+      {!editing && (
+        <FormControlLabel
+          control={
+            <Checkbox
+              checked={savesDraft}
+              onChange={(_, checked) => setValue("draft", checked)}
+            />
+          }
+          label={tAttendance("shiftDrafts.saveAsDraft")}
+        />
+      )}
+      {conflict &&
+        conflict.requestKey === requestKey &&
+        (savesDraft ? (
+          <Alert severity="warning">
+            {tAttendance("shiftDrafts.conflict", { reason: conflict.message })}
+          </Alert>
+        ) : (
+          <FormHelperText error>{conflict.message}</FormHelperText>
+        ))}
+      {draft && onDeleteDraft && (
+        <StartButton
+          color="error"
+          onClick={() => {
+            closeDialog();
+            onDeleteDraft(draft);
+          }}
+          startIcon={<Delete />}
+        >
+          {tAttendance("shiftDrafts.delete")}
+        </StartButton>
       )}
       {shift && onCancelShift && (
         <StartButton

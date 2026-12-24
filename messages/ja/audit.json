@@ -334,6 +334,7 @@
     "purchaseOrder": "発注書",
     "recipe": "レシピ",
     "shift": "シフト",
+    "shiftDraft": "シフトの下書き",
     "shiftType": "シフト区分",
     "storePhoto": "店舗写真",
     "supplier": "仕入先",

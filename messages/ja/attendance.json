@@ -1162,6 +1162,20 @@
       }
     }
   },
+  "shiftDrafts": {
+    "label": "下書き",
+    "saveAsDraft": "下書きとして保存（従業員にはまだ表示されません）",
+    "conflict": "公開前に調整が必要です：{reason}",
+    "edit": "下書きを編集",
+    "delete": "下書きを削除",
+    "created": "{name} の下書きを {count} 件追加しました",
+    "updated": "{name} の下書きを更新しました",
+    "deleted": "{name} の下書きを削除しました",
+    "publish": "下書きを公開",
+    "publishCount": "下書きを公開（{count}）",
+    "publishHint": "今週の下書き {count} 件を公開します。公開すると従業員に表示されます。",
+    "published": "シフトを {count} 件公開しました"
+  },
   "team": "チーム",
   "noTeam": "指定なし",
   "approveSelected": "選択した項目を承認（{count}）",
