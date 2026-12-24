@@ -576,6 +576,7 @@
   "rejectCancellation": "Reject cancellation",
   "repeatWeeks": "Weekly occurrences",
   "reportedAt": "Reported at",
+  "remainingMinutes": "Remaining",
   "requests": {
     "actions": {
       "cancelLeave": {
