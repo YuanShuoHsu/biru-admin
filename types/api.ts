@@ -8349,6 +8349,7 @@ export interface components {
       | "activeShiftExists"
       | "annualLeaveDeferralInUse"
       | "annualLeaveDeferralInvalid"
+      | "annualLeaveOnDayOff"
       | "attendanceAnnualLeaveNoticeExportTooLarge"
       | "attendanceEmployeeExportTooLarge"
       | "attendanceHolidaySubstituteExportTooLarge"
@@ -12268,6 +12269,7 @@ export interface components {
       | "bonus"
       | "overtimePay"
       | "holidayPay"
+      | "dayOffSickPay"
       | "calendarLeavePay"
       | "injuryCompensation"
       | "annualLeavePay"
@@ -39661,6 +39663,7 @@ export const attendanceErrorCodeValues: ReadonlyArray<
   "activeShiftExists",
   "annualLeaveDeferralInUse",
   "annualLeaveDeferralInvalid",
+  "annualLeaveOnDayOff",
   "attendanceAnnualLeaveNoticeExportTooLarge",
   "attendanceEmployeeExportTooLarge",
   "attendanceHolidaySubstituteExportTooLarge",
@@ -40760,6 +40763,7 @@ export const payrollEarningLineCodeValues: ReadonlyArray<
   "bonus",
   "overtimePay",
   "holidayPay",
+  "dayOffSickPay",
   "calendarLeavePay",
   "injuryCompensation",
   "annualLeavePay",
