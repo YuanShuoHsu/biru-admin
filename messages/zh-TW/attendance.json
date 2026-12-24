@@ -576,6 +576,7 @@
   "rejectCancellation": "駁回撤假",
   "repeatWeeks": "每週重複次數",
   "reportedAt": "已報備時間",
+  "remainingMinutes": "剩餘額度",
   "requests": {
     "actions": {
       "cancelLeave": {

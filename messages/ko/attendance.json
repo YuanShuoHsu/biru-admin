@@ -576,6 +576,7 @@
   "rejectCancellation": "취소 반려",
   "repeatWeeks": "주간 반복 횟수",
   "reportedAt": "신고 일시",
+  "remainingMinutes": "잔여 시간",
   "requests": {
     "actions": {
       "cancelLeave": {
