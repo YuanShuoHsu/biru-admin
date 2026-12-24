@@ -154,28 +154,36 @@ test.describe("as staff", () => {
     await expect(page).toHaveURL(/\/en\/auth\/two-factor/);
   });
 
-  test("signs in with the emailed code", async ({ page, playwright }) => {
+  test("refuses a session signed in with the emailed code", async ({
+    page,
+    playwright,
+  }) => {
     const staff = await registerStaff(playwright);
-
-    await submitPassword(page, staff);
-    await page
-      .getByRole("button", { name: "Use an email code instead" })
-      .click();
-    const sent = await submitUntilNotThrottled(
-      page,
-      "/api/auth/two-factor/send-otp",
-      "Send code",
-    );
+    await postAuth(page.request, "sign-in/email", {
+      email: staff.email,
+      password: staff.password,
+    });
+    const sent = await postAuth(page.request, "two-factor/send-otp", {});
     expect(sent.ok()).toBe(true);
-    const code = await readMailCode(staff.email);
-    const verified = await submitUntilNotThrottled(
-      page,
-      "/api/auth/two-factor/verify-otp",
-      "Verify",
-      () => page.getByLabel("Verification code").fill(code),
-    );
+    const verified = await postAuth(page.request, "two-factor/verify-otp", {
+      code: await readMailCode(staff.email),
+      trustDevice: true,
+    });
     expect(verified.ok()).toBe(true);
-    await expectOpensStore(page);
+
+    // 測試環境沒有開前台，只確認有帶去前台的帳號設定
+    await Promise.all([
+      page.waitForRequest(
+        "http://localhost:3000/en/auth/settings?reason=twoFactorRequired",
+      ),
+      page.goto("/en/orders/board").catch(() => undefined),
+    ]);
+
+    const again = await postAuth(page.request, "sign-in/email", {
+      email: staff.email,
+      password: staff.password,
+    });
+    expect((await again.json()).twoFactorRedirect).toBe(true);
   });
 
   test("returns to the page asked for after signing in, then signs out", async ({
