@@ -210,6 +210,15 @@
     "outOfStock": "无库存",
     "oversoldReached": "{names} 库存不足，但已付款的订单仍会成立，请确认实际库存",
     "packageRequired": "请先填写内容量与单位",
+    "pieceUnitText": {
+      "label": "个数单位",
+      "placeholder": "请输入您的个数单位，例如颗、片"
+    },
+    "pieceWeight": {
+      "helperText": "整颗、整片使用的食材才需要填，例如鸡蛋去壳每颗约 55 克，食谱会在用量旁显示“约 3 颗”；不影响库存与成本",
+      "label": "每个约重（克）",
+      "placeholder": "请输入您的每个约重"
+    },
     "porkOrigins": {
       "label": "猪肉产地",
       "helperText": "依包装标示填写屠宰国，有多个国家时都要选",
@@ -602,6 +611,7 @@
           "title": "编辑材料"
         }
       },
+      "approximatePieces": "约 {count} {unit}",
       "cost": {
         "label": "总成本"
       },

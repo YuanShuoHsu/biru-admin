@@ -89,13 +89,14 @@ test("adds, edits and deletes shift types", async ({
   const shiftTypes = async () =>
     (
       await json<{
-        data: { endTime: string; name: string; startTime: string }[];
+        data: {
+          endTime: string;
+          id: string;
+          name: string;
+          startTime: string;
+        }[];
       }>(await storeAdmin.get(`${attendance.url}/shift-types`))
-    ).data.map(({ endTime, name, startTime }) => ({
-      endTime,
-      name,
-      startTime,
-    }));
+    ).data;
 
   await page.goto(
     `/en/attendance/schedule/shift-types?organization=${store.slug}`,
@@ -107,7 +108,7 @@ test("adds, edits and deletes shift types", async ({
   await expect(adding.getByText("02:00 (next day)")).toBeVisible();
   await adding.getByRole("button", { name: "Save" }).click();
   await expect(page.getByText('Added "Evening"')).toBeVisible();
-  expect(await shiftTypes()).toEqual([
+  expect(await shiftTypes()).toMatchObject([
     { endTime: "02:00", name: "Evening", startTime: "18:00" },
   ]);
 
@@ -116,13 +117,30 @@ test("adds, edits and deletes shift types", async ({
   await fillTime(page, editing, "End time", "2300");
   await editing.getByRole("button", { name: "Save" }).click();
   await expect(page.getByText('Updated "Late"')).toBeVisible();
-  expect(await shiftTypes()).toEqual([
-    { endTime: "23:00", name: "Late", startTime: "18:00" },
+  const [late] = await shiftTypes();
+  expect(late).toMatchObject({
+    endTime: "23:00",
+    name: "Late",
+    startTime: "18:00",
+  });
+
+  // 編輯途中別人改了時間，只改名稱儲存後要留著
+  const renaming = await openDialog(page, "Edit shift type");
+  await json(
+    await storeAdmin.patch(`${attendance.url}/shift-types/${late.id}`, {
+      data: { endTime: "22:00", startTime: "17:00" },
+    }),
+  );
+  await renaming.getByRole("textbox", { name: "Name" }).fill("Night");
+  await renaming.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText('Updated "Night"')).toBeVisible();
+  expect(await shiftTypes()).toMatchObject([
+    { endTime: "22:00", name: "Night", startTime: "17:00" },
   ]);
 
   await openDialog(page, "Delete shift type");
   await confirmDialog(page, "Delete shift type");
-  await expect(page.getByText('Deleted "Late"')).toBeVisible();
+  await expect(page.getByText('Deleted "Night"')).toBeVisible();
   expect(await shiftTypes()).toEqual([]);
 });
 

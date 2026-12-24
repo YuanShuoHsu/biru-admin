@@ -23,7 +23,7 @@ import {
 import { useRowSelection } from "@/hooks/useRowSelection";
 import { useSession } from "@/hooks/useSession";
 
-import { Cancel, DeleteOutlined } from "@mui/icons-material";
+import { Cancel, DeleteOutlined, LockReset } from "@mui/icons-material";
 import {
   Button,
   Chip,
@@ -234,6 +234,42 @@ const UserSessions = ({
     [revokeUserSessions, setDialog, tUserSessions, userEmail],
   );
 
+  const handleResetTwoFactor = useCallback(() => {
+    setDialog({
+      content: (
+        <DialogContentText>
+          {tUserSessions.rich("actions.resetTwoFactor.confirm", {
+            bold: (chunks) => <strong>{chunks}</strong>,
+            email: userEmail,
+          })}
+        </DialogContentText>
+      ),
+      onConfirm: async () => {
+        try {
+          await fetcher(`/api/users/${userId}/two-factor`, {
+            method: "DELETE",
+          });
+
+          mutateGlobal(deviceSessionsKey);
+          mutate();
+
+          enqueueSnackbar(
+            tUserSessions("actions.resetTwoFactor.success", {
+              email: userEmail,
+            }),
+            { variant: "success" },
+          );
+        } catch (error) {
+          enqueueSnackbar(getErrorMessage(error), {
+            variant: "error",
+          });
+        }
+      },
+      open: true,
+      title: tUserSessions("actions.resetTwoFactor.title"),
+    });
+  }, [mutate, mutateGlobal, setDialog, tUserSessions, userEmail, userId]);
+
   const handleEnterUserSessionBatchRevokeMode = useCallback(() => {
     setIsSelectMode(true);
     setTimeout(() => apiRef.current?.autosizeColumns(autosizeOptions), 0);
@@ -418,15 +454,27 @@ const UserSessions = ({
     <>
       <ToolbarStack direction="row">
         {!isSelectMode && (
-          <Button
-            disabled={!hasSelectableRows}
-            onClick={handleEnterUserSessionBatchRevokeMode}
-            size="small"
-            startIcon={<DeleteOutlined />}
-            variant="outlined"
-          >
-            {tUserSessions("actions.batchRevokeUserSession.title")}
-          </Button>
+          <>
+            <Button
+              disabled={!hasSelectableRows}
+              onClick={handleEnterUserSessionBatchRevokeMode}
+              size="small"
+              startIcon={<DeleteOutlined />}
+              variant="outlined"
+            >
+              {tUserSessions("actions.batchRevokeUserSession.title")}
+            </Button>
+            {userId !== currentSession?.user.id && (
+              <Button
+                onClick={handleResetTwoFactor}
+                size="small"
+                startIcon={<LockReset />}
+                variant="outlined"
+              >
+                {tUserSessions("actions.resetTwoFactor.title")}
+              </Button>
+            )}
+          </>
         )}
         {isSelectMode && (
           <>

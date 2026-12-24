@@ -128,6 +128,11 @@
         "title": "Batch Revoke Sessions"
       },
       "label": "Actions",
+      "resetTwoFactor": {
+        "confirm": "Reset two-step verification for <bold>{email}</bold>? Confirm their identity in person first. Their authenticator app, backup codes and all passkeys will be removed, and they will be signed out of every device. Staff must set it up again before they can use the admin site. We will email them about this.",
+        "success": "Two-step verification reset for {email}",
+        "title": "Reset two-step verification"
+      },
       "revokeUserSession": {
         "success": "Revoked a session for {email}",
         "title": "Revoke session"
