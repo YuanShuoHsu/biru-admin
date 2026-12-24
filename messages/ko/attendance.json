@@ -680,7 +680,8 @@
       "rejectExtraWork": "근무표 밖 시간 거절",
       "edit": "근무 수정",
       "approveSelectedExtraWork": "선택한 근무표 밖 시간 승인({count})",
-      "rejectSelectedExtraWork": "선택한 근무표 밖 시간 거절({count})"
+      "rejectSelectedExtraWork": "선택한 근무표 밖 시간 거절({count})",
+      "cancelSelected": "선택한 근무 취소({count})"
     },
     "incompleteAttendance": "출퇴근 미완료",
     "label": "근태 기록",

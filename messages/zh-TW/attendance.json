@@ -680,7 +680,8 @@
       "rejectExtraWork": "不核准排班外時數",
       "edit": "編輯班次",
       "approveSelectedExtraWork": "核准所選排班外時數（{count}）",
-      "rejectSelectedExtraWork": "不核准所選排班外時數（{count}）"
+      "rejectSelectedExtraWork": "不核准所選排班外時數（{count}）",
+      "cancelSelected": "取消所選班次（{count}）"
     },
     "incompleteAttendance": "未完成打卡",
     "label": "出勤紀錄",

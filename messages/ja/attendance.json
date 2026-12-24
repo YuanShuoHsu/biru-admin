@@ -680,7 +680,8 @@
       "rejectExtraWork": "シフト外の時間を却下",
       "edit": "シフトを編集",
       "approveSelectedExtraWork": "選択したシフト外の時間を承認（{count}）",
-      "rejectSelectedExtraWork": "選択したシフト外の時間を却下（{count}）"
+      "rejectSelectedExtraWork": "選択したシフト外の時間を却下（{count}）",
+      "cancelSelected": "選択したシフトを取消（{count}）"
     },
     "incompleteAttendance": "打刻未完了",
     "label": "勤怠記録",
