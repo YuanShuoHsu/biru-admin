@@ -32322,6 +32322,7 @@ export interface operations {
       query?: {
         limit?: number;
         offset?: number;
+        quickFilterValue?: string;
       };
       header?: never;
       path: {

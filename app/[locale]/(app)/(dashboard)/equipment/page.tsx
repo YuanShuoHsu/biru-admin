@@ -28,6 +28,7 @@ interface EquipmentPageProps {
     organization?: string;
     page?: string;
     pageSize?: string;
+    quickFilterValue?: string;
   }>;
 }
 
@@ -52,6 +53,7 @@ interface EquipmentContentProps {
   organization: Organization;
   page: number;
   pageSize: number;
+  quickFilterValue?: string;
 }
 
 const EquipmentContent = async ({
@@ -90,13 +92,14 @@ const EquipmentPage = async ({ params, searchParams }: EquipmentPageProps) => {
 
   if (!organization) notFound();
 
-  const { page, pageSize, redirectParams } = resolveGridSearchParams({
-    searchParams: rawSearchParams,
-    sortFields: [],
-    filterFields: [],
-    filterOperators: [],
-    organizationSlug: organization.slug,
-  });
+  const { page, pageSize, quickFilterValue, redirectParams } =
+    resolveGridSearchParams({
+      searchParams: rawSearchParams,
+      sortFields: [],
+      filterFields: [],
+      filterOperators: [],
+      organizationSlug: organization.slug,
+    });
 
   if (redirectParams)
     redirect({
@@ -109,7 +112,11 @@ const EquipmentPage = async ({ params, searchParams }: EquipmentPageProps) => {
   if (!hasRolePermission(memberRole, { equipment: ["read"] })) notFound();
 
   const equipment = settle(
-    getEquipment(organization.slug, { page, pageSize }, fetchOptions),
+    getEquipment(
+      organization.slug,
+      { page, pageSize, quickFilterValue },
+      fetchOptions,
+    ),
   );
 
   return (
@@ -125,6 +132,7 @@ const EquipmentPage = async ({ params, searchParams }: EquipmentPageProps) => {
         organization={organization}
         page={page}
         pageSize={pageSize}
+        quickFilterValue={quickFilterValue}
       />
     </Suspense>
   );
