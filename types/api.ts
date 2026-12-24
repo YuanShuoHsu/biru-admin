@@ -16981,6 +16981,8 @@ export interface components {
       image: string | null;
       /** Format: date-time */
       requestedAt: string;
+      /** Format: date-time */
+      expiresAt: string;
       id: string;
       nickname: string;
     };
