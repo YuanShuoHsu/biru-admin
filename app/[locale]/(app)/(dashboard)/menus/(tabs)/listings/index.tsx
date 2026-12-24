@@ -404,16 +404,18 @@ const MenusListings = ({
           <Chip
             color={
               value
-                ? row.catalogSectionHidden
+                ? row.discontinued || row.catalogSectionHidden
                   ? "warning"
                   : "success"
                 : "default"
             }
             label={tMenus(
               value
-                ? row.catalogSectionHidden
-                  ? "listings.listed.sectionHidden"
-                  : "listings.listed.options.true"
+                ? row.discontinued
+                  ? "listings.listed.discontinued"
+                  : row.catalogSectionHidden
+                    ? "listings.listed.sectionHidden"
+                    : "listings.listed.options.true"
                 : "listings.listed.options.false",
             )}
             size="small"
@@ -481,13 +483,18 @@ const MenusListings = ({
         headerName: `${tMenus("items.offers.priceSpecification.price.label")} ${tCommon("optional")}`,
         renderCell: renderEmptyableCell,
         sortable: false,
-        valueGetter: (_value: unknown, { listing }: StoreCatalogItem) =>
-          listing?.offer?.priceSpecification?.price == null
-            ? ""
-            : formatMoney(
-                Number(listing.offer.priceSpecification.price),
-                listing.offer.priceCurrency,
-              ),
+        valueGetter: (_value: unknown, { listing }: StoreCatalogItem) => {
+          if (listing?.offer?.priceSpecification?.price == null) return "";
+
+          const price = formatMoney(
+            Number(listing.offer.priceSpecification.price),
+            listing.offer.priceCurrency,
+          );
+
+          return listing.promoPriceIgnored
+            ? tMenus("listings.promoPriceIgnored", { price })
+            : price;
+        },
       },
       {
         field: "priceSpecificationValidFrom",

@@ -27,6 +27,7 @@
     "giftQuantity": "赠送张数",
     "isActive": {
       "active": "销售中",
+      "discontinued": "品项停止供应",
       "hint": "停用后不能再买，已经买的券还是可以用",
       "inactive": "已停用",
       "label": "开放购买"

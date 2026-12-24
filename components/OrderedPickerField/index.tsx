@@ -99,6 +99,7 @@ const OrderedPickerField = <T,>({
               <Tooltip title={tCatalog("items.orderedPicker.moveUp")}>
                 <span>
                   <IconButton
+                    aria-label={tCatalog("items.orderedPicker.moveUp")}
                     disabled={index === 0}
                     onClick={() => onMove(index, index - 1)}
                     size="small"
@@ -110,6 +111,7 @@ const OrderedPickerField = <T,>({
               <Tooltip title={tCatalog("items.orderedPicker.moveDown")}>
                 <span>
                   <IconButton
+                    aria-label={tCatalog("items.orderedPicker.moveDown")}
                     disabled={index === entries.length - 1}
                     onClick={() => onMove(index, index + 1)}
                     size="small"

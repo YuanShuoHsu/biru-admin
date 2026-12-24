@@ -534,6 +534,7 @@
       "calendarLeavePay": "출산 휴가 임금",
       "healthInsurance": "직원 건강 보험",
       "holidayPay": "휴일 수당",
+      "dayOffSickPay": "휴일 병가 수당",
       "laborInsurance": "직원 노동 / 고용 보험",
       "leaveDeduction": "휴가 공제",
       "otherDeduction": "기타 확인된 공제",
@@ -576,6 +577,7 @@
   "rejectCancellation": "취소 반려",
   "repeatWeeks": "주간 반복 횟수",
   "reportedAt": "신고 일시",
+  "remainingMinutes": "잔여 시간",
   "requests": {
     "actions": {
       "cancelLeave": {

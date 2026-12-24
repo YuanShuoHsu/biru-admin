@@ -534,6 +534,7 @@
       "calendarLeavePay": "産休期間賃金",
       "healthInsurance": "従業員健康保険",
       "holidayPay": "休日手当",
+      "dayOffSickPay": "休日の病気休暇手当",
       "laborInsurance": "従業員労働・雇用保険",
       "leaveDeduction": "休暇控除",
       "otherDeduction": "その他確認済み控除",
@@ -576,6 +577,7 @@
   "rejectCancellation": "取消を却下",
   "repeatWeeks": "毎週の繰り返し回数",
   "reportedAt": "報告日時",
+  "remainingMinutes": "残り時間",
   "requests": {
     "actions": {
       "cancelLeave": {

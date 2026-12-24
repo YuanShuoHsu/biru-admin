@@ -21,6 +21,8 @@ import { arrayMove } from "@dnd-kit/helpers";
 import { DragDropProvider, type DragEndEvent } from "@dnd-kit/react";
 import { isSortableOperation } from "@dnd-kit/react/sortable";
 
+import { useCatalogScopeLabel } from "@/hooks/useCatalogScopeLabel";
+
 import {
   Add,
   Cancel,
@@ -49,7 +51,11 @@ import { useGridApiRef } from "@mui/x-data-grid";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
-import type { CatalogItem, CatalogItemListResponse } from "@/types/catalog";
+import type {
+  CatalogItem,
+  CatalogItemListResponse,
+  CatalogItemListRow,
+} from "@/types/catalog";
 import type { ToolbarMode } from "@/types/dataGrid";
 
 import { isFilteredOrSorted } from "@/utils/dataGrid";
@@ -80,7 +86,7 @@ const CatalogSectionItems = ({
 }: CatalogSectionItemsProps) => {
   const [toolbarMode, setToolbarMode] = useState<ToolbarMode>(null);
   const isReorderMode = toolbarMode === "reorder";
-  const [draftRows, setDraftRows] = useState<CatalogItem[] | null>(null);
+  const [draftRows, setDraftRows] = useState<CatalogItemListRow[] | null>(null);
   const [filterModel, setFilterModel] = useState<GridFilterModel>({
     items: [],
   });
@@ -102,6 +108,12 @@ const CatalogSectionItems = ({
   const tCommon = useTranslations("common");
   const tMenus = useTranslations("menus");
 
+  const autosizeColumns = useCallback(() => {
+    setTimeout(() => apiRef.current?.autosizeColumns(autosizeOptions), 0);
+  }, [apiRef]);
+
+  const scopeLabel = useCatalogScopeLabel(autosizeColumns);
+
   const sectionItemsUrl = `/api/catalog/sections/${catalogSectionId}/items`;
 
   const {
@@ -109,11 +121,7 @@ const CatalogSectionItems = ({
     isValidating,
     mutate,
   } = useSWR<CatalogItemListResponse>(sectionItemsUrl, {
-    onSuccess: () => {
-      setTimeout(() => {
-        apiRef.current?.autosizeColumns(autosizeOptions);
-      }, 0);
-    },
+    onSuccess: autosizeColumns,
   });
 
   const rows = draftRows ?? fetchedRows;
@@ -306,11 +314,7 @@ const CatalogSectionItems = ({
         field: "ownerOrganizationId",
         headerName: tCatalog("sections.scope.label"),
         valueGetter: (value: CatalogItem["ownerOrganizationId"]) =>
-          tCatalog(
-            value === null
-              ? "sections.scope.brand"
-              : "sections.scope.exclusive",
-          ),
+          scopeLabel(value),
       },
       {
         field: "suggestedPrice",
@@ -362,6 +366,22 @@ const CatalogSectionItems = ({
         })),
       },
       {
+        field: "drinkFactsMissing",
+        headerName: tCatalog("items.drinkFacts.status"),
+        renderCell: renderEmptyableCell,
+        type: "singleSelect",
+        valueFormatter: (value: boolean | null) =>
+          value === null
+            ? ""
+            : tCatalog(`items.drinkFacts.missingOptions.${value}`),
+        valueGetter: (value: boolean, row: CatalogItemListRow) =>
+          row.servingTemperatures.length ? value : null,
+        valueOptions: [true, false].map((value) => ({
+          label: tCatalog(`items.drinkFacts.missingOptions.${value}`),
+          value,
+        })),
+      },
+      {
         field: "modifierGroupIds",
         headerName: tCatalog("items.modifierGroupIds.label"),
         type: "number",
@@ -404,6 +424,7 @@ const CatalogSectionItems = ({
       isReorderMode,
       locale,
       mutate,
+      scopeLabel,
       tCatalog,
       tCommon,
       tMenus,
