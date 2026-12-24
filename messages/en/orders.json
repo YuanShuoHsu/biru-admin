@@ -350,6 +350,7 @@
     "neverSeen": "never connected",
     "tooltip": "Last connected: {lastSeenAt}. While offline, invoices are printed from the browser; queued invoices print automatically once the printer is back."
   },
+  "refundedAmount": "Refunded amount",
   "reviews": {
     "actions": {
       "deleteReply": {
