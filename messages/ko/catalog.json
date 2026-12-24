@@ -358,6 +358,7 @@
     "scope": {
       "brand": "브랜드",
       "exclusive": "매장 전용",
+      "exclusiveTo": "매장 전용: {store}",
       "label": "유형"
     },
     "staffBenefit": {

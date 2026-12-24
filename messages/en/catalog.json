@@ -358,6 +358,7 @@
     "scope": {
       "brand": "Brand",
       "exclusive": "Store exclusive",
+      "exclusiveTo": "Store exclusive: {store}",
       "label": "Type"
     },
     "staffBenefit": {

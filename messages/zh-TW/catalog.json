@@ -358,6 +358,7 @@
     "scope": {
       "brand": "品牌",
       "exclusive": "門市獨家",
+      "exclusiveTo": "門市獨家：{store}",
       "label": "類型"
     },
     "staffBenefit": {
