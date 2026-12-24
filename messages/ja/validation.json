@@ -72,6 +72,12 @@
     "notSelected": "国番号を選択してください。",
     "required": "国コードは必須です."
   },
+  "couponId": {
+    "required": "クーポンを選択してください。"
+  },
+  "customerReward": {
+    "duplicate": "すでに設定されています。別のものを選んでください。"
+  },
   "customerAddr": {
     "required": "会社住所は必須です。"
   },
@@ -204,6 +210,7 @@
   },
   "number": {
     "integer": "整数を入力してください。",
+    "integerRange": "{min}から{max}までの整数を入力してください。",
     "max": "{max} 以下の値を入力してください。",
     "maxFractionDigits": "小数点以下 {digits} 桁以内の値を入力してください。",
     "min": "{min} 以上の値を入力してください。",

@@ -204,6 +204,31 @@ test("marks the store's first customer and keeps the milestone record", async ({
   ).toContainText("→");
 });
 
+test("sets the store's leaderboard and milestone rewards", async ({
+  page,
+  salesStore: { slug },
+}) => {
+  await openReport(page, slug, "customers");
+  await page.getByRole("link", { name: "Reward settings" }).click();
+  await expect(page.getByText("No rewards set").first()).toBeVisible();
+
+  const dialog = await openDialog(page, "Edit reward settings");
+  await dialog.getByRole("button", { name: "Add rank" }).click();
+  await dialog.getByRole("textbox", { name: "Top ranks" }).fill("3");
+  await dialog
+    .getByRole("textbox", { name: "Number of Cat Treats" })
+    .fill("50");
+  await dialog.getByRole("button", { name: "Add milestone" }).click();
+  await dialog
+    .getByRole("textbox", { name: "Number of Cat Treats" })
+    .last()
+    .fill("100");
+  await confirmDialog(page, "Edit reward settings");
+
+  await expect(page.getByText("Top 3: 50 Cat Treats")).toBeVisible();
+  await expect(page.getByText("Customer No. 1: 100 Cat Treats")).toBeVisible();
+});
+
 test("shows the store's sales on the dashboard for the chosen period", async ({
   page,
   salesStore: { slug },

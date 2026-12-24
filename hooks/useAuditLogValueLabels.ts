@@ -21,6 +21,7 @@ import {
   invoiceStatusValues,
   invoiceTypeValues,
   itemAvailabilityValues,
+  leaderboardBoardValues,
   operatingCostCategoryValues,
   orderMenuItemResponseDtoSuitableForDietValues,
   orderFilterFieldValues,
@@ -129,6 +130,12 @@ export const useAuditLogValueLabels = () => {
         payrollViolationValues.map((value) => [
           value,
           tAttendance(`errors.${value}`),
+        ]),
+      ),
+      board: Object.fromEntries(
+        leaderboardBoardValues.map((value) => [
+          value,
+          tReports(`customers.${value}`),
         ]),
       ),
       availability: Object.fromEntries(

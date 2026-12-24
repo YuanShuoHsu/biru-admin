@@ -70,6 +70,55 @@
       "view": "View order history",
       "title": "History of order {orderNumber}",
       "empty": "No records. Order history is kept for 12 months"
+    },
+    "reward": {
+      "label": "Reward",
+      "pending": "{reward} (not issued yet)",
+      "revoked": "{reward} (withdrawn)"
+    }
+  },
+  "customerRewards": {
+    "label": "Reward settings",
+    "hint": "Changes apply to later monthly results and milestones. Rewards already issued stay as they are.",
+    "empty": "No rewards set",
+    "unavailable": "Coupon {codes} is inactive, expired or used up. Winners will only receive it once it can be issued again.",
+    "leaderboardRewards": "Monthly leaderboard rewards",
+    "milestoneRewards": "Milestone rewards",
+    "addLeaderboard": "Add rank",
+    "addMilestone": "Add milestone",
+    "tierHint": "A leaderboard can have several tiers. Each winner only gets the tier for their rank.",
+    "remove": "Remove this reward",
+    "noCoupons": "No coupon can be used as a reward. Create one under Coupons first",
+    "board": {
+      "label": "Leaderboard",
+      "spending": "Spending leaderboard",
+      "visits": "Visit days leaderboard"
+    },
+    "maxRank": {
+      "label": "Top ranks",
+      "value": "Top {maxRank, number}"
+    },
+    "serial": {
+      "label": "Customer No.",
+      "value": "Customer No. {serial, number}"
+    },
+    "type": {
+      "label": "Reward",
+      "points": "Cat Treats",
+      "coupon": "Coupon"
+    },
+    "points": {
+      "label": "Number of Cat Treats",
+      "value": "{points, plural, one {# Cat Treat} other {# Cat Treats}}"
+    },
+    "noticeRemaining": {
+      "label": "Remind staff before a milestone",
+      "value": "{count, plural, =0 {No reminder} one {When # customer away} other {When # customers away}}",
+      "hint": "How many customers before the next milestone to notify staff. Enter 0 to turn it off"
+    },
+    "update": {
+      "title": "Edit reward settings",
+      "success": "Reward settings updated"
     }
   },
   "customers": {
