@@ -50,7 +50,7 @@
     }
   },
   "approve": "核准",
-  "approveCancellation": "核准撤假",
+  "approveCancellation": "核准取消",
   "assignParentalChild": "確認子女歸戶",
   "balances": {
     "actions": {
@@ -83,6 +83,7 @@
   "birthDate": "生日",
   "breaks": "休息（分鐘）",
   "cancelLeave": "申請撤假",
+  "cancelOvertime": "申請取消加班",
   "cancelReason": "取消原因",
   "cancelShift": "取消班次",
   "cancelShiftIrreversible": "<bold>{name}</bold> 的班次目前不符合排班規則，取消後無法復原：{reason}",
@@ -574,7 +575,7 @@
     "placeholder": "請輸入您的申請理由"
   },
   "reject": "駁回",
-  "rejectCancellation": "駁回撤假",
+  "rejectCancellation": "駁回取消",
   "repeatWeeks": "每週重複次數",
   "reportedAt": "已報備時間",
   "remainingMinutes": "剩餘額度",
@@ -583,6 +584,10 @@
       "cancelLeave": {
         "confirm": "確定要申請撤銷 <bold>{name}（{period}）</bold> 嗎？主管同意前此假仍然有效。",
         "success": "已送出 {name}（{period}）的撤假申請，待主管審核"
+      },
+      "cancelOvertime": {
+        "confirm": "確定要申請取消 <bold>{name}（{period}）</bold> 嗎？主管同意前此加班仍然有效。",
+        "success": "已送出 {name}（{period}）的取消申請，待主管審核"
       },
       "create": "申請請假",
       "withdraw": {
@@ -605,6 +610,8 @@
   "reviews": {
     "label": "申請審核",
     "approved": "已核准 {employee} 的{name}申請",
+    "cancellationApproved": "已核准 {employee} 的{name}取消申請",
+    "cancellationRejected": "已駁回 {employee} 的{name}取消申請",
     "rejected": "已駁回 {employee} 的{name}申請",
     "extraWorkApproved": "已核准 {employee} 的排班外時數",
     "extraWorkRejected": "已不核准 {employee} 的排班外時數"
@@ -724,7 +731,7 @@
     "label": "狀態",
     "options": {
       "approved": "已核准",
-      "cancellationPending": "撤假待審核",
+      "cancellationPending": "取消待審核",
       "cancelled": "已取消",
       "pending": "待審核",
       "rejected": "已駁回",
