@@ -8,6 +8,10 @@ import {
   attendanceRequestKindValues,
   attendanceRequestStatusValues,
   attendanceTerminationReasonValues,
+  cashDeviceEventTypeValues,
+  cashDeviceStatusValues,
+  checklistItemTypeValues,
+  checklistTimingValues,
   couponDiscountTypeValues,
   couponIssueTriggerValues,
   couponScopeValues,
@@ -26,11 +30,14 @@ import {
   orderSortFieldValues,
   orderStatusValues,
   organizationOperatingTypeValues,
+  organizationPointTransactionDtoTypeValues,
   organizationTeamMemberResponseDtoRoleValues,
   payrollEarningCategoryValues,
   payrollStatementStatusValues,
   payrollViolationValues,
   printerPurposeValues,
+  purchaseOrderSourceValues,
+  purchaseOrderStatusValues,
   refundChannelValues,
   refundInvoiceActionValues,
   refundReasonCodeValues,
@@ -75,7 +82,10 @@ export const useAuditLogValueLabels = () => {
   const tAdmins = useTranslations("admins");
   const tAttendance = useTranslations("attendance");
   const tAudit = useTranslations("audit");
+  const tAuth = useTranslations("auth");
+  const tCashDevices = useTranslations("cashDevices");
   const tCatalog = useTranslations("catalog");
+  const tChecklists = useTranslations("checklists");
   const tCommon = useTranslations("common");
   const tCoupons = useTranslations("coupons");
   const tDataGrid = useTranslations("dataGrid");
@@ -122,6 +132,18 @@ export const useAuditLogValueLabels = () => {
       availableModes: Object.fromEntries(
         orderModeValues.map((value) => [value, tOrder(`mode.${value}.label`)]),
       ),
+      "cashDevice.status": Object.fromEntries(
+        cashDeviceStatusValues.map((value) => [
+          value,
+          tCashDevices(`status.${value}`),
+        ]),
+      ),
+      "cashDevice.type": Object.fromEntries(
+        cashDeviceEventTypeValues.map((value) => [
+          value,
+          tCashDevices(`events.type.${value}`),
+        ]),
+      ),
       category: Object.fromEntries(
         payrollEarningCategoryValues.map((value) => [
           value,
@@ -132,6 +154,18 @@ export const useAuditLogValueLabels = () => {
         refundChannelValues.map((value) => [
           value,
           tOrders(`detail.refunds.channel.${value}`),
+        ]),
+      ),
+      "checklistTemplate.timing": Object.fromEntries(
+        checklistTimingValues.map((value) => [
+          value,
+          tChecklists(`templates.timing.${value}`),
+        ]),
+      ),
+      "checklistTemplate.type": Object.fromEntries(
+        checklistItemTypeValues.map((value) => [
+          value,
+          tChecklists(`templates.items.type.${value}`),
         ]),
       ),
       "coupon.discountType": Object.fromEntries(
@@ -269,6 +303,24 @@ export const useAuditLogValueLabels = () => {
           tOrder(`checkout.payment.${value}`),
         ]),
       ),
+      "pointTransaction.type": Object.fromEntries(
+        organizationPointTransactionDtoTypeValues.map((value) => [
+          value,
+          tAuth(`points.type.${value}`),
+        ]),
+      ),
+      "purchaseOrder.source": Object.fromEntries(
+        purchaseOrderSourceValues.map((value) => [
+          value,
+          tAudit(`purchaseOrderSource.${value}`),
+        ]),
+      ),
+      "purchaseOrder.status": Object.fromEntries(
+        purchaseOrderStatusValues.map((value) => [
+          value,
+          tInventory(`purchaseOrders.status.options.${value}`),
+        ]),
+      ),
       purpose: Object.fromEntries(
         printerPurposeValues.map((value) => [
           value,
@@ -368,7 +420,10 @@ export const useAuditLogValueLabels = () => {
       tAdmins,
       tAttendance,
       tAudit,
+      tAuth,
+      tCashDevices,
       tCatalog,
+      tChecklists,
       tCommon,
       tCoupons,
       tDataGrid,

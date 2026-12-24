@@ -7,7 +7,10 @@ export const useIngredientWasteFormSchema = () => {
   const tValidation = useTranslations("validation");
 
   return z.object({
-    note: z.string().trim(),
+    note: z
+      .string()
+      .trim()
+      .max(500, { error: tValidation("inventoryNote.maxLength") }),
     quantity: z
       .string()
       .trim()

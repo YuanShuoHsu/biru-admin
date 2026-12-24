@@ -880,7 +880,7 @@ const IngredientDialog = ({
               placeholder={tInventory(
                 "ingredients.transactionNote.placeholder",
               )}
-              {...register("transactionNote")}
+              {...register("transactionNote", { shouldUnregister: true })}
             />
           )}
           <NumberSpinner

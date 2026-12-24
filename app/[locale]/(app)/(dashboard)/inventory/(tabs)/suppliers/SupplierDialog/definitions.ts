@@ -32,7 +32,11 @@ export const useSupplierFormSchema = () => {
       .min(1, {
         error: tValidation("supplierName.required"),
       }),
-    note: z.string().trim().optional(),
+    note: z
+      .string()
+      .trim()
+      .max(500, { error: tValidation("inventoryNote.maxLength") })
+      .optional(),
     telephone: z.string().trim().optional(),
     uniformInvoice: z.boolean(),
     url: z

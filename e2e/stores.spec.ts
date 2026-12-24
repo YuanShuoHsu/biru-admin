@@ -8,6 +8,7 @@ import {
   confirmDialog,
   fillDate,
   openDialog,
+  openFromRow,
   openRowDialog,
   rowOf,
 } from "./dialogs";
@@ -108,8 +109,9 @@ test("closes a store and reopens it", async ({ page, request, store }) => {
   await expect.poll(isListed).toBe(true);
 });
 
-test("lets another platform admin join a store", async ({
+test("lets another platform admin join a store, then confirms them as its owner", async ({
   browser,
+  page: ownerPage,
   playwright,
   store,
 }) => {
@@ -144,8 +146,21 @@ test("lets another platform admin join a store", async ({
     rowOf(page, store.name).first().getByRole("button", { name: "Manage" }),
   ).toBeVisible();
 
+  const { user } = await getJson<{ user: { email: string } }>(
+    other,
+    `${API_URL}/api/auth/get-session`,
+  );
   await context.close();
   await other.dispose();
+
+  await ownerPage.goto(`/en/organizations/${store.slug}/members`);
+  const row = rowOf(ownerPage, user.email);
+  await openFromRow(ownerPage, row, "Confirm as store owner");
+  await confirmDialog(ownerPage, "Confirm as store owner");
+  await expect(
+    ownerPage.getByText(`Confirmed ${user.email} as a store owner`),
+  ).toBeVisible();
+  await expect(row.getByText("Owner", { exact: true })).toBeVisible();
 });
 
 test("sets the operating type and ECPay merchants", async ({ page, store }) => {

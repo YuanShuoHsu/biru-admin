@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 
 import {
   networkErrorMessages,
+  serverErrorMessages,
   tooManyRequestsMessages,
 } from "../constants/errors";
 import auth from "../messages/zh-TW/auth.json";
@@ -41,6 +42,23 @@ test("translates the rate limit message", async ({ page }) => {
     await googleButton.click({ timeout: 1_000 });
     await expect(
       page.getByText(tooManyRequestsMessages["zh-TW"]).first(),
+    ).toBeVisible({ timeout: 1_000 });
+  }).toPass();
+});
+
+test("says to try again later when the server fails without a message", async ({
+  page,
+}) => {
+  await page.route("**/api/auth/sign-in/social", (route) =>
+    route.fulfill({ status: 500 }),
+  );
+  await page.goto("/zh-TW/auth/sign-in");
+
+  const googleButton = page.getByRole("button", { name: auth.google.signIn });
+  await expect(async () => {
+    await googleButton.click({ timeout: 1_000 });
+    await expect(
+      page.getByText(serverErrorMessages["zh-TW"]).first(),
     ).toBeVisible({ timeout: 1_000 });
   }).toPass();
 });

@@ -120,6 +120,7 @@
       "invoiceSettlementFailed": "退款完成但发票未作废也未折让",
       "invoiceStuck": "发票卡在开立中，需至绿界后台确认",
       "paymentProblem": "绿界回报付款异常",
+      "prepaidNotIssued": "预购券已付款，但绿界还没发券；请到“会员预购券”搜索订单编号查看",
       "refundUnconfirmed": "退刷结果未确认，可退数量被占住",
       "unmatchedPayment": "收到付款但无法计入订单，需要退回"
     },
@@ -197,6 +198,7 @@
     },
     "items": {
       "participant": "点餐人：{nickname}",
+      "prepaidUsed": "以预购券抵 {count} 份",
       "title": "订单明细"
     },
     "notifications": {
@@ -216,6 +218,10 @@
       },
       "title": "付款通知记录",
       "unhandled": "未更新订单"
+    },
+    "prepaidPurchase": {
+      "label": "购买预购券",
+      "manage": "购买预购券（查看或退券）"
     },
     "refunds": {
       "allowanceNo": "折让单号",
@@ -345,6 +351,7 @@
     "neverSeen": "尚未连接过",
     "tooltip": "最后连接：{lastSeenAt}。离线期间打印发票会改用浏览器；打印机恢复后，排队中的发票会自动打印。"
   },
+  "refundedAmount": "已退金额",
   "reviews": {
     "actions": {
       "deleteReply": {
