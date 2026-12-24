@@ -47,6 +47,7 @@ import type { CatalogItem, CatalogSection } from "@/types/catalog";
 import type { Coupon, CreateCouponDto, UpdateCouponDto } from "@/types/coupons";
 import type { OrganizationResponse } from "@/types/organizations";
 
+import { isSystemIssued } from "@/utils/coupons";
 import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
 import { localize } from "@/utils/locale";
@@ -817,10 +818,7 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
             value={isPointsRedeem ? "none" : issueTrigger}
           >
             {issueTriggerOptions
-              .filter(
-                // 自備杯券由系統建立，後端不接受自訂
-                (value) => value !== "ownCup",
-              )
+              .filter((value) => !isSystemIssued(value))
               .map((value) => (
                 <MenuItem key={value} value={value}>
                   {tCoupons(`issueTrigger.${value}`)}
