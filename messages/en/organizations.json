@@ -81,6 +81,14 @@
   },
   "createdAt": "Created",
   "ecpayMerchants": {
+    "creditCheckCode": {
+      "helperText": "Find it in the ECPay merchant console under 信用卡收單 > 信用卡授權資訊. Without it we can't check whether a charge has been captured, so ECPay may reject same-day refunds and customer cancellations until the next morning.",
+      "invalid": "The credit check code must be 1–10 digits",
+      "keepHelperText": "Already set. If the merchant ID stays the same, leave blank to keep it.",
+      "label": "Credit check code",
+      "optionalLabel": "Credit check code (optional)",
+      "set": "Set"
+    },
     "hash": {
       "description": "HashKey and HashIV are write-only and are never shown after saving; enter them again whenever you update the merchant.",
       "invalid": "Must be 16 letters or digits"
@@ -101,13 +109,21 @@
     "notSet": "Not set",
     "payment": {
       "label": "Payments",
+      "merchantIdHelperText": "If several stores share this merchant ID, their keys are updated together.",
       "remove": {
-        "confirm": "Remove this store's payment merchant?",
+        "confirm": "Remove this store's payment merchant? Payments already taken through it can still be refunded here; its keys are kept encrypted for that.",
         "success": "Payment merchant removed",
         "title": "Remove payment merchant"
       },
       "success": "Payment merchant updated",
       "update": "Set payment merchant"
+    },
+    "paymentResolution": {
+      "brand": "Collected through the brand's merchant account",
+      "franchiseMissingCredentials": "Unavailable: franchise stores need their own payment merchant",
+      "label": "Online payments",
+      "store": "Collected through this store's merchant account",
+      "unclassified": "Unavailable: the operating type is not set"
     }
   },
   "inStore": {
