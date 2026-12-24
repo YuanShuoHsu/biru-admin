@@ -199,6 +199,7 @@
     "items": {
       "participant": "点餐人：{nickname}",
       "prepaidUsed": "以预购券抵 {count} 份",
+      "promotion": "{name}：每份减 {amount}",
       "title": "订单明细"
     },
     "notifications": {

@@ -1,0 +1,87 @@
+{
+  "actions": {
+    "create": {
+      "success": "已新增促銷「{name}」",
+      "title": "新增促銷"
+    },
+    "delete": {
+      "confirm": "確定要刪除促銷 <bold>{name}</bold> 嗎？30 天內可在「最近刪除」還原，已成立的訂單不受影響。",
+      "success": "已刪除促銷「{name}」",
+      "title": "刪除促銷"
+    },
+    "label": "操作",
+    "update": {
+      "success": "已更新促銷「{name}」",
+      "title": "編輯促銷"
+    }
+  },
+  "audience": {
+    "everyone": "所有人",
+    "label": "對象",
+    "members": "限會員"
+  },
+  "availableHours": {
+    "anytime": "不限時段",
+    "hint": "每週重複，看下單時間。預約自取也以下單當下為準。空白為不限時段。",
+    "label": "適用時段"
+  },
+  "catalogItemIds": {
+    "hint": "套餐只折套餐本身，選項的加價照收",
+    "label": "適用品項"
+  },
+  "catalogSectionIds": {
+    "hint": "包含下層分類",
+    "label": "適用分類"
+  },
+  "description": "符合條件就自動打折，客人不用領券。同一個品項只套最划算的一個，還能再用優惠券。",
+  "discount": "折扣",
+  "discountType": {
+    "fixed": "折抵金額",
+    "label": "折扣方式",
+    "percentage": "打折"
+  },
+  "discountValue": {
+    "hint": {
+      "fixed": "每份折抵的金額，整數新臺幣",
+      "percentage": "要折掉的百分比，打 9 折請填 10。折掉的金額四捨五入到元。"
+    },
+    "label": "折扣",
+    "required": "請填寫大於 0 的折扣",
+    "tooHigh": "折扣不能超過 100%"
+  },
+  "isActive": {
+    "active": "啟用中",
+    "hint": "停用後立刻恢復原價",
+    "inactive": "已停用",
+    "label": "啟用"
+  },
+  "isMemberOnly": {
+    "hint": "登入的會員才會套用",
+    "label": "限會員"
+  },
+  "label": "自動促銷",
+  "name": {
+    "hint": "會記在訂單上",
+    "label": "促銷名稱",
+    "placeholder": "例如：下午茶 9 折"
+  },
+  "organizations": {
+    "all": "全部門市",
+    "exclusive": "只有本店",
+    "hint": "單店獨家的分類與品項，要只選該門市才會出現",
+    "label": "適用門市",
+    "shared": "多間門市"
+  },
+  "readOnlyDescription": "這間門市適用的促銷，由品牌管理員設定。",
+  "targets": {
+    "notInCatalog": "{name}（不在品牌目錄）",
+    "required": "適用分類與適用品項至少選擇一項"
+  },
+  "updatedAt": "更新時間",
+  "validFrom": {
+    "label": "開始時間"
+  },
+  "validThrough": {
+    "label": "結束時間"
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "actions": {
+    "create": {
+      "success": "已新增促销「{name}」",
+      "title": "新增促销"
+    },
+    "delete": {
+      "confirm": "确定要删除促销 <bold>{name}</bold> 吗？30 天内可在「最近删除」恢复，已成立的订单不受影响。",
+      "success": "已删除促销「{name}」",
+      "title": "删除促销"
+    },
+    "label": "操作",
+    "update": {
+      "success": "已更新促销「{name}」",
+      "title": "编辑促销"
+    }
+  },
+  "audience": {
+    "everyone": "所有人",
+    "label": "对象",
+    "members": "限会员"
+  },
+  "availableHours": {
+    "anytime": "不限时段",
+    "hint": "每周重复，以下单时间为准。预约自取也以下单当时为准。留空为不限时段。",
+    "label": "适用时段"
+  },
+  "catalogItemIds": {
+    "hint": "套餐只折套餐本身，选项的加价照收",
+    "label": "适用商品"
+  },
+  "catalogSectionIds": {
+    "hint": "包含下级分类",
+    "label": "适用分类"
+  },
+  "description": "符合条件就自动打折，客人不用领券。同一个商品只使用最划算的一个，还能再用优惠券。",
+  "discount": "折扣",
+  "discountType": {
+    "fixed": "抵扣金额",
+    "label": "折扣方式",
+    "percentage": "打折"
+  },
+  "discountValue": {
+    "hint": {
+      "fixed": "每份抵扣的金额，整数新台币",
+      "percentage": "要折掉的百分比，打 9 折请填 10。折掉的金额四舍五入到元。"
+    },
+    "label": "折扣",
+    "required": "请填写大于 0 的折扣",
+    "tooHigh": "折扣不能超过 100%"
+  },
+  "isActive": {
+    "active": "启用中",
+    "hint": "停用后立即恢复原价",
+    "inactive": "已停用",
+    "label": "启用"
+  },
+  "isMemberOnly": {
+    "hint": "登录的会员才会适用",
+    "label": "限会员"
+  },
+  "label": "自动促销",
+  "name": {
+    "hint": "会记录在订单上",
+    "label": "促销名称",
+    "placeholder": "例如：下午茶 9 折"
+  },
+  "organizations": {
+    "all": "全部门店",
+    "exclusive": "仅本店",
+    "hint": "单店独家的分类与商品，只选该门店时才会出现",
+    "label": "适用门店",
+    "shared": "多间门店"
+  },
+  "readOnlyDescription": "该门店适用的促销，由品牌管理员设置。",
+  "targets": {
+    "notInCatalog": "{name}（不在品牌目录）",
+    "required": "适用分类与适用商品至少选择一项"
+  },
+  "updatedAt": "更新时间",
+  "validFrom": {
+    "label": "开始时间"
+  },
+  "validThrough": {
+    "label": "结束时间"
+  }
+}

@@ -93,6 +93,7 @@ const useNavGroups = (): NavGroup[] => {
           {
             items: [
               navItem("/coupons"),
+              navItem("/promotions"),
               navItem("/organizations"),
               ...(isAdmin ||
               hasRolePermission(memberRole, { auditLog: ["read"] })
