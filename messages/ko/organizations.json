@@ -310,6 +310,17 @@
     "label": "위치"
   },
   "logo": "로고",
+  "manualPrint": {
+    "copies": {
+      "label": "매수"
+    },
+    "description": "세금계산서 프린터로 텍스트 메모를 인쇄합니다",
+    "text": {
+      "label": "메모 내용",
+      "placeholder": "예: 내일 아침 새우 2봉지 해동"
+    },
+    "title": "메모 인쇄"
+  },
   "members": {
     "actions": {
       "batchRemoveMember": {

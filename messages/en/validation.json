@@ -566,5 +566,12 @@
   },
   "inventoryNote": {
     "maxLength": "Note cannot exceed 500 characters."
+  },
+  "manualPrintCopies": {
+    "required": "Copies is required."
+  },
+  "manualPrintText": {
+    "maxLength": "Note cannot exceed {max} characters.",
+    "required": "Note is required."
   }
 }

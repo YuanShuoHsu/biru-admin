@@ -4378,6 +4378,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/recipes/{recipeId}/ratio-text": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 取得食譜比例小抄的文字 */
+    get: operations["RecipesController_ratioText"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/recipes/{recipeId}/recipe-ingredients": {
     parameters: {
       query?: never;
@@ -5215,6 +5232,23 @@ export interface paths {
     get: operations["MyMemberTierController_getMine"];
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/manual-print-jobs": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 列印便條（純文字，送到發票印表機） */
+    post: operations["ManualPrintJobsController_create"];
     delete?: never;
     options?: never;
     head?: never;
@@ -15561,6 +15595,13 @@ export interface components {
        */
       expectedUpdatedAt?: string;
     };
+    RecipeRatioTextResponseDto: {
+      /**
+       * @example 6 吋巴斯克
+       *     奶油乳酪 300g：全蛋 160g（約 3 顆）
+       */
+      text: string;
+    };
     UpdateRecipeDto: {
       /**
        * @example {
@@ -16910,6 +16951,13 @@ export interface components {
       pointsToRetain: number | null;
       name: string;
       qualifyingPoints: number;
+    };
+    CreateManualPrintJobDto: {
+      text: string;
+      copies: number;
+    };
+    ManualPrintJobResponseDto: {
+      id: string;
     };
     EquipmentMaintenanceTaskResponseDto: {
       id: string;
@@ -31965,6 +32013,34 @@ export interface operations {
       };
     };
   };
+  RecipesController_ratioText: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        recipeId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RecipeRatioTextResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   RecipesController_findAllIngredients: {
     parameters: {
       query?: {
@@ -33782,6 +33858,38 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["MyMemberTierDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  ManualPrintJobsController_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateManualPrintJobDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ManualPrintJobResponseDto"];
         };
       };
       /** @description Internal server error */
