@@ -948,9 +948,9 @@ const CatalogItemDialog = ({
       />
       <FormControl fullWidth>
         {item && discontinued && !item.discontinued && (
-        <ItemCombosAlert itemId={item.id} messageKey="discontinued.combos" />
-      )}
-      <FormControlLabel
+          <ItemCombosAlert itemId={item.id} messageKey="discontinued.combos" />
+        )}
+        <FormControlLabel
           control={
             <Switch
               checked={discontinued}
