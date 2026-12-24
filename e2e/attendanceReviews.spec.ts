@@ -198,6 +198,72 @@ test("an employee asks to cancel approved overtime and a manager approves it", a
   ]);
 });
 
+test("a manager proposes revoking approved overtime and it is cancelled once the employee agrees", async ({
+  attendance,
+  browser,
+  employee,
+  page,
+  store,
+}) => {
+  test.slow();
+
+  const monday = addDays(rosterSunday(), 1);
+  const [shift] = await attendance.createShifts([
+    { date: monday, employeeId: employee.id },
+  ]);
+  const { id } = await json<{ id: string }>(
+    await employee.request.post(`${attendance.url}/requests`, {
+      data: {
+        endsAt: at(monday, "19:00"),
+        kind: "overtime",
+        reason: "E2E",
+        shiftId: shift.id,
+        startsAt: at(monday, "18:00"),
+      },
+    }),
+  );
+  await json(
+    await page.request.patch(`${attendance.url}/requests/${id}/review`, {
+      data: { status: "approved" },
+    }),
+  );
+
+  await openReviews(page, store.slug);
+  const row = page.getByRole("row").filter({ hasText: employee.email });
+  const dialog = await openFromRow(page, row, "Propose revoking overtime");
+  await dialog.getByRole("button", { name: "Save" }).click();
+  // 沒寫原因不能提出
+  const reason = dialog.getByRole("textbox", { name: "Reason for revoking" });
+  await expect(reason).toHaveAttribute("aria-invalid", "true");
+  await reason.fill("Booking cancelled");
+  await dialog.getByRole("button", { name: "Save" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(row.getByText("Waiting for employee to agree")).toBeVisible();
+  expect(await attendance.requests()).toMatchObject([
+    { revocationStatus: "pending", status: "approved" },
+  ]);
+
+  const staffPage = await newStaffPage(browser, employee);
+  await staffPage.goto(
+    `/en/attendance/mine/requests?organization=${store.slug}`,
+  );
+  const reply = await openFromRow(
+    staffPage,
+    staffPage.getByRole("row").nth(1),
+    "Agree to revoke",
+  );
+  await expect(
+    reply.getByText("Reason for revoking: Booking cancelled"),
+  ).toBeVisible();
+  await confirmDialog(staffPage, "Agree to revoke");
+  await expect(staffPage.getByText("Employee agreed to revoke")).toBeVisible();
+  await staffPage.context().close();
+
+  expect(await attendance.requests()).toMatchObject([
+    { revocationStatus: "approved", status: "cancelled" },
+  ]);
+});
+
 test("approves several requests at once and finds them in the history", async ({
   attendance,
   employee,

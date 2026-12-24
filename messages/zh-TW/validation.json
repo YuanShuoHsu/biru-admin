@@ -280,6 +280,9 @@
   "returnsAt": {
     "required": "復職日期為必填。"
   },
+  "revocationReason": {
+    "required": "撤銷原因為必填。"
+  },
   "reviewReason": {
     "required": "審核說明為必填。"
   },

@@ -280,6 +280,9 @@
   "returnsAt": {
     "required": "복직일은 필수입니다."
   },
+  "revocationReason": {
+    "required": "철회 사유는 필수입니다."
+  },
   "reviewReason": {
     "required": "검토 사유는 필수입니다."
   },

@@ -389,6 +389,7 @@ const ATTENDANCE_FIELD_LABEL_KEYS = {
   "leaveDeferral.reason": "balances.deferralReason",
   "leaveType.enabled": "enabled",
   "payslip.reason": "reviewReason",
+  revocationReason: "revocationReason",
   "shift.reason": "cancelReason",
   year: "year",
   month: "month",

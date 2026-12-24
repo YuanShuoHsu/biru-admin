@@ -280,6 +280,9 @@
   "returnsAt": {
     "required": "Return date is required."
   },
+  "revocationReason": {
+    "required": "Reason for revoking is required."
+  },
   "reviewReason": {
     "required": "Review reason is required."
   },
