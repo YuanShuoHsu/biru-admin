@@ -18095,6 +18095,8 @@ export interface components {
       id: string;
       name: components["schemas"]["LocalizedTextDto"];
       catalogItem: components["schemas"]["PrepaidPlanCatalogItemDto"];
+      /** @description 品牌已停止供應這個商品；開放購買的方案也買不到 */
+      isCatalogItemDiscontinued: boolean;
       paidQuantity: number;
       giftQuantity: number;
       unitPrice: string;
