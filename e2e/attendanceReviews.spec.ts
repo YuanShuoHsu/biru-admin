@@ -279,6 +279,7 @@ test("finds missing punches and rejects time worked outside the schedule", async
     }),
     "Reject time outside schedule",
   );
+  await expect(dialog.getByText("Scheduled", { exact: true })).toBeVisible();
   await dialog.getByRole("textbox", { name: "Review reason" }).fill("No need");
   await dialog.getByRole("button", { name: "Save" }).click();
   await expect(
@@ -292,6 +293,43 @@ test("finds missing punches and rejects time worked outside the schedule", async
   expect(await attendance.requests()).toContainEqual(
     expect.objectContaining({ kind: "overtime", status: "rejected" }),
   );
+});
+
+test("cancels several shifts at once", async ({
+  attendance,
+  employee,
+  page,
+  store,
+}) => {
+  test.slow();
+
+  const monday = addDays(rosterSunday(), 1);
+  const [, , kept] = await attendance.createShifts(
+    [monday, addDays(monday, 1), addDays(monday, 2)].map((date) => ({
+      date,
+      employeeId: employee.id,
+    })),
+  );
+
+  await page.goto(`/en/attendance/schedule/shifts?organization=${store.slug}`);
+  const rows = page.getByRole("row").filter({ hasText: employee.email });
+  await expect(rows).toHaveCount(3);
+  const cancel = page.getByRole("button", {
+    name: "Cancel selected shifts (3)",
+  });
+  await expect(async () => {
+    await page.getByRole("checkbox", { name: "Select all rows" }).check();
+    await expect(cancel).toBeEnabled({ timeout: 1_000 });
+  }).toPass();
+  await page.locator(`[data-id="${kept.id}"]`).getByRole("checkbox").uncheck();
+  const dialog = await openDialog(page, "Cancel selected shifts (2)");
+  await expect(dialog.getByRole("listitem")).toHaveCount(2);
+  await dialog.getByRole("button", { name: "Cancel shift" }).click();
+  await expect(page.getByText("Processed 2 items")).toBeVisible();
+  await expect(dialog).toBeHidden();
+
+  // API 的清單不含已取消的班次
+  expect((await attendance.shifts()).map(({ id }) => id)).toEqual([kept.id]);
 });
 
 test("exports each personnel list as CSV", async ({

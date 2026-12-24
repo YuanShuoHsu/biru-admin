@@ -160,17 +160,14 @@ const OrganizationsSlugTablets = ({
         renderCell: ({ row }: GridRenderCellParams<Tablet>) => (
           <ActionsStack direction="row">
             <Tooltip title={tTablets("actions.revoke.title")}>
-              <span>
-                <IconButton
-                  aria-label={tTablets("actions.revoke.title")}
-                  color="error"
-                  disabled={closed}
-                  onClick={() => handleRevoke(row)}
-                  size="small"
-                >
-                  <LinkOff fontSize="small" />
-                </IconButton>
-              </span>
+              <IconButton
+                aria-label={tTablets("actions.revoke.title")}
+                color="error"
+                onClick={() => handleRevoke(row)}
+                size="small"
+              >
+                <LinkOff fontSize="small" />
+              </IconButton>
             </Tooltip>
           </ActionsStack>
         ),
@@ -219,7 +216,7 @@ const OrganizationsSlugTablets = ({
           format.dateTime(new Date(value), "short"),
       },
     ],
-    [closed, format, handleRevoke, tTablets],
+    [format, handleRevoke, tTablets],
   );
 
   return (
