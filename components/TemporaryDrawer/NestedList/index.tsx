@@ -58,6 +58,9 @@ const useNavGroups = (): NavGroup[] => {
                 children: attendanceChildren,
               },
               { ...navItem("/orders"), children: navChildren["/orders"] },
+              ...(hasRolePermission(memberRole, { reservation: ["read"] })
+                ? [navItem("/reservations")]
+                : []),
               { ...navItem("/waitlist"), children: navChildren["/waitlist"] },
               { ...navItem("/menus"), children: navChildren["/menus"] },
               ...(inventoryChildren.length

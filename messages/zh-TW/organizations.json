@@ -80,6 +80,72 @@
     }
   },
   "createdAt": "建立時間",
+  "diningTables": {
+    "actions": {
+      "batchDelete": {
+        "cancel": "取消批次刪除桌位",
+        "submit": "刪除所選桌位（{count}）",
+        "title": "批次刪除桌位"
+      },
+      "batchUpdate": {
+        "cancel": "取消批次編輯桌位",
+        "submit": "編輯所選桌位（{count}）",
+        "title": "批次編輯桌位"
+      },
+      "create": {
+        "success": "已新增 {count} 張桌位",
+        "title": "新增桌位"
+      },
+      "delete": {
+        "confirm": "確定要刪除 <bold>{tables}</bold> 嗎？包含這些桌號的併桌組合會一起刪除，桌面上的 QR code 也不能再點餐。",
+        "success": "已刪除 {tables}",
+        "title": "刪除桌位"
+      },
+      "label": "操作",
+      "update": {
+        "hint": "只影響之後的訂位，已經訂好的不會重新排桌。",
+        "success": "已更新 {tables}",
+        "title": "編輯桌位"
+      }
+    },
+    "blocked": {
+      "hint": "以下訂位還沒結束，請先到「訂位」頁換桌或取消，再刪除桌位。",
+      "title": "桌位還有訂位"
+    },
+    "combinations": {
+      "actions": {
+        "create": {
+          "success": "已新增併桌組合 {tables}",
+          "title": "新增併桌組合"
+        },
+        "delete": {
+          "confirm": "確定要刪除併桌組合 <bold>{tables}</bold> 嗎？已經訂好的訂位不受影響。",
+          "success": "已刪除併桌組合 {tables}",
+          "title": "刪除併桌組合"
+        }
+      },
+      "hint": "一張桌坐不下時，訂位才會用這裡的組合併桌。只加實際能靠在一起的桌子。",
+      "label": "可以併桌的組合",
+      "tables": "桌號"
+    },
+    "firstTable": "起始桌號",
+    "hint": "訂位會照這裡的桌號和人數自動排桌，全店最多可坐 {seats} 人。",
+    "label": "桌位",
+    "lastTable": {
+      "helperText": "一次新增連續的桌號；只加一張時填同一個號碼",
+      "label": "結束桌號"
+    },
+    "maxPartySize": {
+      "helperText": "這張桌最多坐幾人，也用來算全店座位數",
+      "label": "最多人數"
+    },
+    "minPartySize": {
+      "helperText": "至少幾人才排這張桌",
+      "label": "最少人數"
+    },
+    "table": "{number} 桌",
+    "tableNumber": "桌號"
+  },
   "ecpayMerchants": {
     "hash": {
       "description": "HashKey 與 HashIV 只能寫入，儲存後不會再顯示；更新特店時要重新輸入。",
@@ -510,12 +576,16 @@
         "confirm": "確定要取消並通知以下項目嗎？處理後無法復原。",
         "manualRefund": "{count} 筆需另外退款的訂單不會處理",
         "refund": "取消 {count} 筆已付款訂單，已付金額全額退回，並寄信通知顧客",
+        "reservations": "取消 {count} 筆訂位，並寄信通知顧客",
         "tickets": "取消 {count} 個候位號碼，並寄信通知顧客",
         "title": "取消並通知",
         "unpaid": "取消 {count} 筆未付款訂單，並寄信通知顧客"
       },
       "refundOrders": {
         "label": "可自動取消並退款的訂單（{count} 筆）"
+      },
+      "reservations": {
+        "label": "訂位（{count} 筆）"
       },
       "results": {
         "interrupted": "其餘項目還沒有確認結果，請再按一次「取消並通知」；已處理的不會重複退款。",

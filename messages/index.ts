@@ -29,6 +29,7 @@ import prepaid from "./en/prepaid.json";
 import pushNotifications from "./en/pushNotifications.json";
 import quant from "./en/quant.json";
 import reports from "./en/reports.json";
+import reservations from "./en/reservations.json";
 import storeLayout from "./en/storeLayout.json";
 import storePhotos from "./en/storePhotos.json";
 import validation from "./en/validation.json";
@@ -66,6 +67,7 @@ const messages = {
   pushNotifications,
   quant,
   reports,
+  reservations,
   storeLayout,
   storePhotos,
   validation,

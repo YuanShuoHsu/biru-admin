@@ -1,0 +1,88 @@
+{
+  "actions": {
+    "booked": {
+      "confirm": "確定要把 <bold>{name}</bold>（{time}）退回已訂位嗎？用在誤按入座的時候。",
+      "title": "退回已訂位"
+    },
+    "cancelled": {
+      "confirm": "確定要取消 <bold>{name}</bold>（{time}）的訂位嗎？會寄信通知客人，取消後無法復原。",
+      "title": "取消訂位"
+    },
+    "label": "操作",
+    "move": {
+      "hint": {
+        "booked": "換桌後會寄信通知客人新的桌號。",
+        "seated": "客人已經入座，換桌不會另外寄信。"
+      },
+      "success": "已把 {name} 換到 {tables}",
+      "title": "換桌"
+    },
+    "noShow": {
+      "confirm": "確定要將 <bold>{name}</bold>（{time}）標記為未到嗎？桌位會釋出，並計入客人的未到次數。",
+      "title": "未到"
+    },
+    "seated": {
+      "confirm": "確定要帶 <bold>{name}</bold>（{time}）入座 <bold>{tables}</bold> 嗎？",
+      "title": "入座"
+    },
+    "success": "{name} 已更新為「{status}」"
+  },
+  "anonymous": "已刪除的會員",
+  "cancelReason": {
+    "customer": "客人取消",
+    "staff": "店員取消",
+    "storeClosed": "臨時公休取消"
+  },
+  "columns": {
+    "name": "姓名",
+    "note": "備註",
+    "partySize": "人數",
+    "phoneNumber": "電話",
+    "status": "狀態",
+    "tables": "桌號",
+    "time": "時段"
+  },
+  "date": "日期",
+  "dayOffset": {
+    "next": "後一天",
+    "previous": "前一天",
+    "today": "今天"
+  },
+  "flags": {
+    "closedBySpecialHours": {
+      "hint": "這個時段已設為臨時公休，請到特殊營業日按「取消並通知」",
+      "label": "臨時公休"
+    },
+    "kept": "已確認會來",
+    "overdue": {
+      "hint": "已超過保留時間 {time}，請聯絡客人或標記未到",
+      "label": "已逾時"
+    },
+    "tableInUse": {
+      "hint": "訂位快開始了，但這張桌的客人還沒結帳離開，請提醒客人或先換桌",
+      "label": "桌上還有其他客人"
+    }
+  },
+  "label": "訂位",
+  "partySizeRange": "{min}–{max} 位",
+  "noTables": "還沒設定桌位，客人不能訂位。請到組織設定的「桌位」分頁新增。",
+  "partySize": "{count} 位",
+  "status": {
+    "booked": "已訂位",
+    "cancelled": "已取消",
+    "noShow": "未到",
+    "seated": "已入座"
+  },
+  "summary": "{count} 組，共 {guests} 位",
+  "tables": {
+    "hint": "帶現場客人入座前先看這裡，避開快開始的訂位。",
+    "nextStartAt": "{time} 有訂位",
+    "seatedUntil": "訂位客人用餐到 {time}",
+    "walkIn": {
+      "any": "可帶現場客人",
+      "group": "只夠一組吃完再走",
+      "unavailable": "不要帶現場客人"
+    },
+    "label": "今天桌位"
+  }
+}

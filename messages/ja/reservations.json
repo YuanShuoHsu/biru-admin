@@ -1,0 +1,88 @@
+{
+  "actions": {
+    "booked": {
+      "confirm": "<bold>{name}</bold>（{time}）を予約済みに戻しますか？誤って着席にしたときに使います。",
+      "title": "予約済みに戻す"
+    },
+    "cancelled": {
+      "confirm": "<bold>{name}</bold>（{time}）の予約をキャンセルしますか？お客様にメールで通知され、元に戻せません。",
+      "title": "予約をキャンセル"
+    },
+    "label": "操作",
+    "move": {
+      "hint": {
+        "booked": "変更後のテーブル番号をお客様にメールで知らせます。",
+        "seated": "すでに着席しているため、メールは送信されません。"
+      },
+      "success": "{name} を {tables} に変更しました",
+      "title": "テーブルを変更"
+    },
+    "noShow": {
+      "confirm": "<bold>{name}</bold>（{time}）を無断キャンセルにしますか？テーブルが空き、お客様の無断キャンセル回数に加算されます。",
+      "title": "無断キャンセル"
+    },
+    "seated": {
+      "confirm": "<bold>{name}</bold>（{time}）を <bold>{tables}</bold> に案内しますか？",
+      "title": "着席"
+    },
+    "success": "{name} を「{status}」に更新しました"
+  },
+  "anonymous": "退会した会員",
+  "cancelReason": {
+    "customer": "お客様によるキャンセル",
+    "staff": "スタッフによるキャンセル",
+    "storeClosed": "臨時休業によるキャンセル"
+  },
+  "columns": {
+    "name": "お名前",
+    "note": "備考",
+    "partySize": "人数",
+    "phoneNumber": "電話番号",
+    "status": "状態",
+    "tables": "テーブル",
+    "time": "時間"
+  },
+  "date": "日付",
+  "dayOffset": {
+    "next": "翌日",
+    "previous": "前日",
+    "today": "今日"
+  },
+  "flags": {
+    "closedBySpecialHours": {
+      "hint": "この時間は臨時休業になりました。特別営業日の「キャンセルして通知」を押してください",
+      "label": "臨時休業"
+    },
+    "kept": "来店確認済み",
+    "overdue": {
+      "hint": "{time} まで席を確保していました。お客様に連絡するか、無断キャンセルにしてください",
+      "label": "時間超過"
+    },
+    "tableInUse": {
+      "hint": "まもなく予約の時間ですが、このテーブルはまだ使用中です。お客様に声をかけるか、テーブルを変更してください",
+      "label": "使用中のテーブル"
+    }
+  },
+  "label": "予約",
+  "partySizeRange": "{min}〜{max} 名",
+  "noTables": "テーブルが未設定のため、お客様は予約できません。組織設定の「テーブル」タブで追加してください。",
+  "partySize": "{count} 名",
+  "status": {
+    "booked": "予約済み",
+    "cancelled": "キャンセル",
+    "noShow": "無断キャンセル",
+    "seated": "着席済み"
+  },
+  "summary": "{count} 組・計 {guests} 名",
+  "tables": {
+    "hint": "当日のお客様を案内する前に確認し、まもなく予約が始まる席を避けてください。",
+    "nextStartAt": "{time} から予約",
+    "seatedUntil": "予約のお客様が {time} まで利用",
+    "walkIn": {
+      "any": "当日客を案内できます",
+      "group": "1 組だけ案内できます",
+      "unavailable": "当日客を案内しないでください"
+    },
+    "label": "今日のテーブル"
+  }
+}
