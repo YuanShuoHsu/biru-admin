@@ -78,6 +78,30 @@ const qualify = async (
   );
 };
 
+// 有成員的團隊在營業時間每小時至少要一人
+const staffTeam = async (
+  storeAdmin: APIRequestContext,
+  url: string,
+  organizationId: string,
+  email: string,
+) => {
+  const team = await json<{ id: string }>(
+    await postAuth(storeAdmin, "organization/create-team", {
+      name: "Counter",
+      organizationId,
+    }),
+  );
+  const { data: members } = await json<{ data: AttendanceMember[] }>(
+    await storeAdmin.get(`${url}/members`),
+  );
+  await json(
+    await postAuth(storeAdmin, "organization/add-team-member", {
+      teamId: team.id,
+      userId: members.find((member) => member.email === email)?.userId,
+    }),
+  );
+};
+
 test("adds, edits and deletes shift types", async ({
   attendance,
   page,
@@ -547,22 +571,7 @@ test("staffing needs compare the hourly headcount with the roster", async ({
       organizationId: store.id,
     }),
   );
-  // 有成員的團隊在營業時間每小時至少要一人
-  const team = await json<{ id: string }>(
-    await postAuth(storeAdmin, "organization/create-team", {
-      name: "Counter",
-      organizationId: store.id,
-    }),
-  );
-  const { data: members } = await json<{ data: AttendanceMember[] }>(
-    await storeAdmin.get(`${attendance.url}/members`),
-  );
-  await json(
-    await postAuth(storeAdmin, "organization/add-team-member", {
-      teamId: team.id,
-      userId: members.find(({ email }) => email === employee.email)?.userId,
-    }),
-  );
+  await staffTeam(storeAdmin, attendance.url, store.id, employee.email);
   await attendance.createShifts([
     { date: monday, employeeId: employee.id, from: "09:00", to: "13:00" },
   ]);
@@ -589,4 +598,101 @@ test("staffing needs compare the hourly headcount with the roster", async ({
       .getByRole("gridcell", { name: "1", exact: true }),
   ).toHaveCount(2);
   await scheduled("14:00–15:00", "0 (1 short)");
+});
+
+test("auto-schedules a week, marks what no one can cover and publishes the rest", async ({
+  attendance,
+  employee,
+  page,
+  store,
+  storeAdmin,
+}) => {
+  test.slow();
+
+  const monday = addDays(rosterSunday(), 1);
+  const tuesday = addDays(monday, 1);
+  await json(
+    await postAuth(storeAdmin, "organization/update", {
+      data: { openingHours: "Mo-Tu 09:00-17:00" },
+      organizationId: store.id,
+    }),
+  );
+  await staffTeam(storeAdmin, attendance.url, store.id, employee.email);
+  await json(
+    await employee.request.put(`${attendance.url}/me/availability`, {
+      data: {
+        exceptions: [],
+        weekly: [{ endTime: "24:00", startTime: "09:00", weekday: 1 }],
+      },
+    }),
+  );
+  const planned = shiftOn(employee.id, monday, "09:00", "17:00");
+  const shortStaffed = page
+    .locator(".MuiEventCalendar-timeGridEvent")
+    .filter({ hasText: "Draft · Short-staffed · Counter" });
+
+  await openRoster(page, store.slug, monday);
+
+  await test.step("preview and create the drafts", async () => {
+    const generating = await openDialog(page, "Auto-schedule");
+    await expect(generating.getByText("1 draft will be created")).toBeVisible();
+    await expect(
+      generating.getByText("No one is available for 1 time slot."),
+    ).toBeVisible();
+    await generating.getByRole("button", { name: "Create drafts" }).click();
+
+    await expect(
+      page.getByText("Created 1 draft, 1 short-staffed slot"),
+    ).toBeVisible();
+    await expect(shortStaffed).toBeVisible();
+    expect(activeOf(await attendance.shifts())).toEqual([]);
+  });
+
+  await test.step("publish only the assigned draft", async () => {
+    const publishing = await openDialog(
+      page,
+      "Publish drafts (1)",
+      "Publish drafts",
+    );
+    await expect(
+      publishing.getByText("1 time slot is still short-staffed"),
+    ).toBeVisible();
+    await publishing.getByRole("button", { name: "Publish drafts" }).click();
+    await expect(page.getByText("Published 1 shift")).toBeVisible();
+    expect(activeOf(await attendance.shifts())).toEqual([planned]);
+    await expect(shortStaffed).toBeVisible();
+  });
+
+  await test.step("assign the short-staffed slot", async () => {
+    const editing = page.getByRole("dialog", { name: "Edit draft" });
+    const edit = page.getByRole("button", { name: /^Edit (event|shift)$/ });
+    await expect(async () => {
+      if (await edit.isVisible()) await edit.click({ timeout: 1_000 });
+      else if (!(await editing.isVisible()))
+        await shortStaffed.click({ timeout: 1_000 });
+      await expect(editing).toBeVisible({ timeout: 1_000 });
+    }).toPass();
+    await editing.getByRole("combobox", { name: "Employee" }).click();
+    await page.getByRole("option").filter({ hasText: employee.email }).click();
+    await editing.getByRole("button", { name: "Save" }).click();
+
+    await expect(
+      page.getByText(`Updated ${employee.name}'s draft`),
+    ).toBeVisible();
+    await expect(shortStaffed).toHaveCount(0);
+
+    const publishing = await openDialog(
+      page,
+      "Publish drafts (1)",
+      "Publish drafts",
+    );
+    await publishing.getByRole("button", { name: "Publish drafts" }).click();
+    await expect(
+      page.getByRole("button", { name: /^Publish drafts/ }),
+    ).toHaveCount(0);
+    expect(activeOf(await attendance.shifts())).toEqual([
+      planned,
+      shiftOn(employee.id, tuesday, "09:00", "17:00"),
+    ]);
+  });
 });
