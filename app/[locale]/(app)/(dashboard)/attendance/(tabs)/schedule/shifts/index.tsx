@@ -1,11 +1,13 @@
 "use client";
 
+import dayjs from "dayjs";
 import { useFormatter, useTranslations } from "next-intl";
 import { useCallback, useMemo, useState } from "react";
 import useSWR, { mutate as mutateCache } from "swr";
 
 import ShiftDialog from "../../../ShiftDialog";
 import BatchReviewDialog from "../../../BatchReviewDialog";
+import CancelShiftsDialog from "../../../CancelShiftsDialog";
 import EventsDialogContent from "../../../EventsDialogContent";
 import ReviewDialog from "../reviews/ReviewDialog";
 
@@ -322,9 +324,67 @@ const Shifts = ({
     [canReviewOwn, employeeId],
   );
 
+  const isCancellable = useCallback(
+    ({ startsAt, state }: Pick<AttendanceShift, "startsAt" | "state">) =>
+      canCancel && state === "scheduled" && dayjs(startsAt).isAfter(dayjs()),
+    [canCancel],
+  );
+
   const selectedRows = useMemo(
-    () => getSelectedRows(rows, rowSelectionModel).filter(isReviewable),
-    [isReviewable, rowSelectionModel, rows],
+    () =>
+      canReviewExtraWork
+        ? getSelectedRows(rows, rowSelectionModel).filter(isReviewable)
+        : [],
+    [canReviewExtraWork, isReviewable, rowSelectionModel, rows],
+  );
+
+  const cancellableRows = useMemo(
+    () => getSelectedRows(rows, rowSelectionModel).filter(isCancellable),
+    [isCancellable, rowSelectionModel, rows],
+  );
+
+  const getShiftLabels = useCallback(
+    (shifts: AttendanceShift[]) =>
+      Object.fromEntries(
+        shifts.map((shift) => [
+          shift.id,
+          `${shift.employeeName}${tCommon("middleDot")}${formatScheduledShift(format, shift)}`,
+        ]),
+      ),
+    [format, tCommon],
+  );
+
+  const handleBatchMutate = useCallback(() => {
+    setRowSelectionModel({ ids: new Set(), type: "include" });
+
+    mutate();
+  }, [mutate]);
+
+  const handleCancelShifts = useCallback(
+    () =>
+      setDialog({
+        confirmText: tAttendance("cancelShift"),
+        content: (
+          <CancelShiftsDialog
+            labels={getShiftLabels(cancellableRows)}
+            mutate={handleBatchMutate}
+            organizationSlug={organizationSlug}
+          />
+        ),
+        formId: "attendance-cancel-shifts-form",
+        open: true,
+        title: tAttendance("shifts.actions.cancelSelected", {
+          count: cancellableRows.length,
+        }),
+      }),
+    [
+      cancellableRows,
+      getShiftLabels,
+      handleBatchMutate,
+      organizationSlug,
+      setDialog,
+      tAttendance,
+    ],
   );
 
   const handleBatchReviewExtraWork = useCallback(
@@ -333,18 +393,9 @@ const Shifts = ({
         confirmText: tAttendance("save"),
         content: (
           <BatchReviewDialog
-            labels={Object.fromEntries(
-              selectedRows.map((shift) => [
-                shift.id,
-                `${shift.employeeName}${tCommon("middleDot")}${formatScheduledShift(format, shift)}`,
-              ]),
-            )}
+            labels={getShiftLabels(selectedRows)}
             method="POST"
-            mutate={() => {
-              setRowSelectionModel({ ids: new Set(), type: "include" });
-
-              mutate();
-            }}
+            mutate={handleBatchMutate}
             path={`${base}/extra-work-reviews`}
             status={status}
           />
@@ -358,7 +409,14 @@ const Shifts = ({
           { count: selectedRows.length },
         ),
       }),
-    [base, format, mutate, selectedRows, setDialog, tAttendance, tCommon],
+    [
+      base,
+      getShiftLabels,
+      handleBatchMutate,
+      selectedRows,
+      setDialog,
+      tAttendance,
+    ],
   );
 
   const hasCorrectedShift = useMemo(
@@ -591,6 +649,18 @@ const Shifts = ({
             </Button>
           </>
         )}
+        {canCancel && (
+          <Button
+            color="error"
+            disabled={!cancellableRows.length}
+            onClick={handleCancelShifts}
+            size="small"
+          >
+            {tAttendance("shifts.actions.cancelSelected", {
+              count: cancellableRows.length,
+            })}
+          </Button>
+        )}
         {canCreate && (
           <Button
             onClick={handleCreateShift}
@@ -605,12 +675,16 @@ const Shifts = ({
       <DataGrid
         {...DATA_GRID_PROPS}
         apiRef={apiRef}
-        checkboxSelection={canReviewExtraWork && hasExtraWork}
+        checkboxSelection={canCancel || (canReviewExtraWork && hasExtraWork)}
         columns={columns}
         filterMode="server"
         filterModel={filterModel}
-        isRowSelectable={({ row: { employeeId, unreviewedOvertime } }) =>
-          isReviewable({ employeeId, unreviewedOvertime })
+        isRowSelectable={({
+          row: { employeeId, startsAt, state, unreviewedOvertime },
+        }) =>
+          isCancellable({ startsAt, state }) ||
+          (canReviewExtraWork &&
+            isReviewable({ employeeId, unreviewedOvertime }))
         }
         loading={loading || isValidating}
         onFilterModelChange={handleFilterModelChange}
