@@ -186,22 +186,17 @@ const DraftDialog = ({
       return;
     }
 
-    loadingEarnings.current = triggerEarnings({ employeeId, month }).then(
-      (entered) => {
-        if (
-          getValues("employeeId") !== employeeId ||
-          getValues("month") !== month
-        )
-          return;
+    const loading = triggerEarnings({ employeeId, month }).then((entered) => {
+      if (loadingEarnings.current !== loading) return;
 
-        replace(
-          entered.map(({ amountCents, earningTypeId }) => ({
-            amount: fromCents(amountCents),
-            earningTypeId,
-          })),
-        );
-      },
-    );
+      replace(
+        entered.map(({ amountCents, earningTypeId }) => ({
+          amount: fromCents(amountCents),
+          earningTypeId,
+        })),
+      );
+    });
+    loadingEarnings.current = loading;
     // 只為了不讓 rejection 變成 unhandled；失敗仍留在 ref，送出時 await 會拋出
     loadingEarnings.current.catch(() => {});
   };
