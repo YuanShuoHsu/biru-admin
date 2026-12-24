@@ -3,8 +3,8 @@ import * as z from "zod";
 
 import {
   customerRewardTypeValues,
-  leaderboardBoardValues,
   milestoneRewardInputDtoSerialValues,
+  rewardBoardValues,
 } from "@/types/api";
 
 export const NOTICE_REMAINING_MAX = 100;
@@ -75,7 +75,7 @@ export const useCustomerRewardFormSchema = () => {
         z
           .object({
             ...prize,
-            board: z.enum(leaderboardBoardValues),
+            board: z.enum(rewardBoardValues),
             maxRank: integer(1, RANK_MAX),
           })
           .superRefine(checkPrize),
