@@ -528,6 +528,14 @@ const Balances = ({
         valueFormatter: (value: number) =>
           formatLeaveDuration(tAttendance, value, false),
       },
+      {
+        field: "remainingMinutes",
+        filterOperators: durationFilterOperators,
+        headerName: tAttendance("remainingMinutes"),
+        type: "number",
+        valueFormatter: (value: number) =>
+          formatLeaveDuration(tAttendance, value, false),
+      },
     ],
     [
       canDefer,

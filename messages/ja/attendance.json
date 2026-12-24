@@ -576,6 +576,7 @@
   "rejectCancellation": "取消を却下",
   "repeatWeeks": "毎週の繰り返し回数",
   "reportedAt": "報告日時",
+  "remainingMinutes": "残り時間",
   "requests": {
     "actions": {
       "cancelLeave": {
