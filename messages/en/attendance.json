@@ -534,6 +534,7 @@
       "calendarLeavePay": "Maternity leave pay",
       "healthInsurance": "Employee health insurance",
       "holidayPay": "Holiday premium",
+      "dayOffSickPay": "Sick leave premium on days off",
       "laborInsurance": "Employee labor / employment insurance",
       "leaveDeduction": "Leave deduction",
       "otherDeduction": "Other verified deductions",
@@ -576,6 +577,7 @@
   "rejectCancellation": "Reject cancellation",
   "repeatWeeks": "Weekly occurrences",
   "reportedAt": "Reported at",
+  "remainingMinutes": "Remaining",
   "requests": {
     "actions": {
       "cancelLeave": {

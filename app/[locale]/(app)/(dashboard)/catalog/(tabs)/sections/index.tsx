@@ -16,6 +16,7 @@ import { DragHandle } from "@/components/Sortable";
 
 import { DragDropProvider } from "@dnd-kit/react";
 
+import { useCatalogScopeLabel } from "@/hooks/useCatalogScopeLabel";
 import { useReorderDataGrid } from "@/hooks/useReorderDataGrid";
 
 import {
@@ -86,6 +87,8 @@ const CatalogSections = () => {
 
   const tCatalog = useTranslations("catalog");
   const tCommon = useTranslations("common");
+
+  const scopeLabel = useCatalogScopeLabel(autosizeColumns);
 
   const {
     data: { data: fetchedRows } = { data: [] },
@@ -321,11 +324,7 @@ const CatalogSections = () => {
         field: "ownerOrganizationId",
         headerName: tCatalog("sections.scope.label"),
         valueGetter: (value: CatalogSection["ownerOrganizationId"]) =>
-          tCatalog(
-            value === null
-              ? "sections.scope.brand"
-              : "sections.scope.exclusive",
-          ),
+          scopeLabel(value),
       },
       {
         field: "staffBenefit",
@@ -365,6 +364,7 @@ const CatalogSections = () => {
       locale,
       mutate,
       sectionNames,
+      scopeLabel,
       tCatalog,
       tCommon,
     ],

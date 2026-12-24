@@ -1,6 +1,8 @@
 import { useTranslations } from "next-intl";
 import { useMemo } from "react";
 
+import { DRINK_FACT_FIELDS, DRINK_ORIGIN_FIELDS } from "@/constants/catalog";
+
 const QUANTITATIVE_KEYS = ["unitText", "value"] as const;
 
 const CUSTOMER_KEYS = ["email", "name", "remark", "telephone"] as const;
@@ -33,6 +35,7 @@ const DATE_PERIOD_FIELDS = [
 export const useAuditLogObjectLabels = () => {
   const tAttendance = useTranslations("attendance");
   const tAudit = useTranslations("audit");
+  const tCatalog = useTranslations("catalog");
   const tMenus = useTranslations("menus");
   const tOrder = useTranslations("order");
   const tOrganizations = useTranslations("organizations");
@@ -52,6 +55,12 @@ export const useAuditLogObjectLabels = () => {
         endsAt: tAttendance("endsAt"),
         startsAt: tAttendance("startsAt"),
       },
+      drinkFacts: {
+        cupSize: tAudit("field.cupSize"),
+        ...Object.fromEntries(
+          DRINK_FACT_FIELDS.map((key) => [key, tAudit(`drinkFacts.${key}`)]),
+        ),
+      },
       customer: Object.fromEntries(
         CUSTOMER_KEYS.map((key) => [
           key,
@@ -70,6 +79,12 @@ export const useAuditLogObjectLabels = () => {
         WAITLIST_GROUP_KEYS.map((key) => [
           key,
           tOrganizations(`waitlist.groups.${key}.label`),
+        ]),
+      ),
+      ingredientOrigins: Object.fromEntries(
+        DRINK_ORIGIN_FIELDS.map((key) => [
+          key,
+          tCatalog(`items.ingredientOrigins.${key}`),
         ]),
       ),
       inventoryLevel: Object.fromEntries(
@@ -105,6 +120,6 @@ export const useAuditLogObjectLabels = () => {
         minutes: tAudit("field.weeklyMinutes"),
       },
     }),
-    [tAttendance, tAudit, tMenus, tOrder, tOrganizations],
+    [tAttendance, tAudit, tCatalog, tMenus, tOrder, tOrganizations],
   );
 };

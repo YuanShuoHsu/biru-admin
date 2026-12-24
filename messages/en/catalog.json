@@ -123,6 +123,18 @@
       },
       "status": "Availability"
     },
+    "drinkFacts": {
+      "caffeineMaxMg": "{cupSize}: Max caffeine (mg)",
+      "caloriesMaxKcal": "{cupSize}: Max calories (kcal)",
+      "helperText": "Fill in one set per cup size: the highest possible cup, with full sugar, no ice and add-ons, rounded up. Enter 0 if caffeine-free. Shown on the order page",
+      "label": "Drink labels: highest values per cup",
+      "missingOptions": {
+        "false": "Complete",
+        "true": "Incomplete"
+      },
+      "status": "Drink labels",
+      "sugarMaxG": "{cupSize}: Max sugar (g)"
+    },
     "excludedModifierIds": {
       "helperText": "Lists only modifiers in the linked groups; customers ordering this item cannot choose the ones you select",
       "label": "Modifiers not offered",
@@ -132,6 +144,12 @@
       "helperText": "Only for spicy items whose spice level can't be adjusted; such items can't link a group with spice level options",
       "label": "Fixed spice level",
       "placeholder": "Not fixed"
+    },
+    "ingredientOrigins": {
+      "coffee": "Coffee origin",
+      "helperText": "Country where the ingredient was grown. With two or more, order them from the largest share to the smallest using the arrows",
+      "placeholder": "Add a country",
+      "tea": "Tea origin"
     },
     "label": "Items",
     "modifierGroupIds": {
@@ -340,6 +358,7 @@
     "scope": {
       "brand": "Brand",
       "exclusive": "Store exclusive",
+      "exclusiveTo": "Store exclusive: {store}",
       "label": "Type"
     },
     "staffBenefit": {
