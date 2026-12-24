@@ -11,6 +11,11 @@ const nextConfig: NextConfig = {
     agentUpgrade: "security",
   },
   partialPrefetching: true,
+  // https://nextjs.org/docs/app/api-reference/config/next-config-js/typescript
+  // e2e 的 build 不重做型別檢查，CI 的 check 已經跑過 tsc
+  typescript: {
+    ignoreBuildErrors: process.env.SKIP_TYPE_CHECK === "true",
+  },
   turbopack: {
     rules: {
       "*.css": {
