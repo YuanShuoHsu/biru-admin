@@ -11060,6 +11060,8 @@ export interface components {
       items: components["schemas"]["CreateOrderItemDto"][];
       /** @enum {string} */
       mode: "counter" | "dineIn" | "driveThru" | "pickup";
+      /** @description 點餐平板核銷會員條碼取得的授權：以該會員的優惠券驗證。只能在取得它的平板使用，items 與 mode 須與核銷時相同 */
+      memberGrantId?: string;
     };
     SuggestNewCustomerOfferResponseDto: {
       /** @description 折最多的新客優惠代碼；null = 沒有能用在這張訂單的 */
