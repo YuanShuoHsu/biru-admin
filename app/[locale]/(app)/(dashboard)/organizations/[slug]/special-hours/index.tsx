@@ -127,15 +127,25 @@ const OrganizationsSlugSpecialHours = ({
   const handleRemove = useCallback(
     (specialHours: SpecialHours) => {
       const period = formatPeriod(specialHours);
+      const hasPastDays =
+        specialHours.validFrom <
+        dayjs().tz(PLATFORM_TIMEZONE).format("YYYY-MM-DD");
 
       setDialog({
         content: (
-          <DialogContentText>
-            {tSpecialHours.rich("actions.remove.confirm", {
-              bold: (chunks) => <strong>{chunks}</strong>,
-              period,
-            })}
-          </DialogContentText>
+          <>
+            <DialogContentText>
+              {tSpecialHours.rich("actions.remove.confirm", {
+                bold: (chunks) => <strong>{chunks}</strong>,
+                period,
+              })}
+            </DialogContentText>
+            {hasPastDays && (
+              <DialogContentText>
+                {tSpecialHours("actions.remove.pastDays")}
+              </DialogContentText>
+            )}
+          </>
         ),
         onConfirm: async () => {
           try {

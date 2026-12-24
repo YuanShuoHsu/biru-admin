@@ -40,7 +40,7 @@ const getMisplacedDays = (
   );
 };
 
-export const useSpecialHoursFormSchema = () => {
+export const useSpecialHoursFormSchema = (originalValidFrom?: string) => {
   const tCommon = useTranslations("common");
   const tValidation = useTranslations("validation");
 
@@ -68,6 +68,7 @@ export const useSpecialHoursFormSchema = () => {
         });
       else if (
         validThrough &&
+        validFrom !== originalValidFrom &&
         validThrough < dayjs().tz(PLATFORM_TIMEZONE).format("YYYY-MM-DD")
       )
         ctx.addIssue({
