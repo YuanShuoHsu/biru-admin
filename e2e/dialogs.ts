@@ -1,6 +1,6 @@
 import { type Locator, type Page, expect } from "@playwright/test";
 
-const LANGUAGE_TABS = [
+export const LANGUAGE_TABS = [
   "Traditional Chinese",
   "English",
   "Japanese",

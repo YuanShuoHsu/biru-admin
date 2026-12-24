@@ -210,6 +210,15 @@
     "outOfStock": "無庫存",
     "oversoldReached": "{names} 庫存不足，但已付款的訂單仍會成立，請確認實際庫存",
     "packageRequired": "請先填寫內容量與單位",
+    "pieceUnitText": {
+      "label": "個數單位",
+      "placeholder": "請輸入您的個數單位，例如顆、片"
+    },
+    "pieceWeight": {
+      "helperText": "整顆、整片使用的食材才需要填，例如雞蛋去殼每顆約 55 公克，食譜會在用量旁顯示「約 3 顆」；不影響庫存與成本",
+      "label": "每個約重（公克）",
+      "placeholder": "請輸入您的每個約重"
+    },
     "porkOrigins": {
       "label": "豬肉產地",
       "helperText": "依包裝標示填寫屠宰國，有多個國家時都要選",
@@ -602,6 +611,7 @@
           "title": "編輯材料"
         }
       },
+      "approximatePieces": "約 {count} {unit}",
       "cost": {
         "label": "總成本"
       },

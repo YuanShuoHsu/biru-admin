@@ -166,6 +166,8 @@
     "pickupCutoffMinutes": "打烊前截止時間（分鐘）",
     "pickupLeadMinutes": "最短前置時間（分鐘）",
     "pickupMaxAdvanceDays": "最遠可預約天數",
+    "pieceUnitText": "個數單位",
+    "pieceWeight": "每個約重（公克）",
     "pointsEnabledAt": "貓罐頭啟用時間",
     "pointsValidityYears": "貓罐頭效期（年）",
     "postalCode": "郵遞區號",

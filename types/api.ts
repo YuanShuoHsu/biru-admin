@@ -13994,6 +13994,10 @@ export interface components {
       shelfLifeDays?: number | null;
       /** @description 開封後的保存天數，開封當天算第 1 天 */
       openedShelfLifeDays?: number | null;
+      /** @description 每個約重（g） */
+      pieceWeight?: string | null;
+      /** @description 約略個數的單位 */
+      pieceUnitText?: components["schemas"]["LocalizedTextDto"] | null;
       /** @description 一個包裝的價錢；無 purchasing 權限時不回傳 */
       price?: string | null;
       priceCurrency: string;
@@ -14074,6 +14078,19 @@ export interface components {
       shelfLifeDays?: number | null;
       /** @description 開封後的保存天數，開封當天算第 1 天；開封時批次到期日改為開封推算日與原到期日較早者。帶 recipeId 時不能設定 */
       openedShelfLifeDays?: number | null;
+      /**
+       * @description 每個約重（g），食譜據此顯示約略個數，不影響庫存與成本；與 pieceUnitText 同時有值或同時為 null，且 unitCode 要是 GRM
+       * @example 55.000
+       */
+      pieceWeight?: string | null;
+      /**
+       * @description 約略個數的單位
+       * @example {
+       *       "zh-TW": "顆",
+       *       "en": "eggs"
+       *     }
+       */
+      pieceUnitText?: components["schemas"]["LocalizedTextDto"] | null;
       /**
        * Format: uri
        * @description 採購連結
@@ -14540,6 +14557,10 @@ export interface components {
     RecipeFilterField: "name" | "recipeYield" | "createdAt" | "updatedAt";
     /** @enum {string} */
     RecipeSortField: "name" | "recipeYield" | "createdAt" | "updatedAt";
+    ApproximatePiecesDto: {
+      count: number;
+      unitText: components["schemas"]["LocalizedTextDto"];
+    };
     RecipeIngredientResponseDto: {
       id: string;
       recipeId: string;
@@ -14547,6 +14568,8 @@ export interface components {
       ingredientName: components["schemas"]["LocalizedTextDto"];
       unitCode: components["schemas"]["UnitCode"];
       requiredQuantity: string;
+      /** @description 用量約等於幾個；食材沒設定每個約重時為 null */
+      approximatePieces: components["schemas"]["ApproximatePiecesDto"] | null;
       /** @description 無 purchasing 權限時不回傳 */
       unitPrice?: number | null;
       /** @description 用量 × 單價；無 purchasing 權限時不回傳 */
@@ -14661,6 +14684,19 @@ export interface components {
       shelfLifeDays?: number | null;
       /** @description 開封後的保存天數，開封當天算第 1 天；開封時批次到期日改為開封推算日與原到期日較早者。帶 recipeId 時不能設定 */
       openedShelfLifeDays?: number | null;
+      /**
+       * @description 每個約重（g），食譜據此顯示約略個數，不影響庫存與成本；與 pieceUnitText 同時有值或同時為 null，且 unitCode 要是 GRM
+       * @example 55.000
+       */
+      pieceWeight?: string | null;
+      /**
+       * @description 約略個數的單位
+       * @example {
+       *       "zh-TW": "顆",
+       *       "en": "eggs"
+       *     }
+       */
+      pieceUnitText?: components["schemas"]["LocalizedTextDto"] | null;
       /**
        * Format: uri
        * @description 採購連結
