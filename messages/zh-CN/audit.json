@@ -22,6 +22,11 @@
   },
   "changes": "变更内容",
   "createdAt": "时间",
+  "drinkFacts": {
+    "caffeineMaxMg": "咖啡因最高值（毫克）",
+    "caloriesMaxKcal": "热量最高值（千卡）",
+    "sugarMaxG": "糖量最高值（克）"
+  },
   "field": {
     "accountingValuePerPoint": "每个猫罐头的会计价值",
     "addOnMenuItem": "加购品项",
@@ -69,6 +74,7 @@
     "discountCurrency": "折扣币别",
     "displayName": "组名称",
     "donateCode": "捐赠码",
+    "drinkFacts": "饮品标示",
     "effectiveDate": "生效日",
     "eligibleQuantity": "内容量",
     "eligibleQuantityUnitCode": "内容量单位",
@@ -102,6 +108,7 @@
     "image": "图片网址",
     "impersonatedBy": "模拟登录者",
     "ingredient": "食材",
+    "ingredientOrigins": "原料产地",
     "inputTaxDeductible": "有统一发票",
     "inventoryLevel": "库存数量",
     "inventoryLevelUnitText": "库存单位",
