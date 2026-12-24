@@ -242,7 +242,8 @@
       "sectionHidden": "已上架，但分類隱藏中"
     },
     "priceHelperText": "{hasSuggestedPrice, select, true {留空時跟隨品牌，目前建議售價 {price}} other {留空時跟隨品牌，品牌還沒設定建議售價}}",
-    "priceSetByBrand": "本店未開放自訂售價，售價與促銷價依品牌設定"
+    "priceSetByBrand": "本店未開放自訂售價，售價與促銷價依品牌設定",
+    "promoPriceIgnored": "{price}（高於原價，不會套用）"
   },
   "modifierGroups": {
     "displayName": {
