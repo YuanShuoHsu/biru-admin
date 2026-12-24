@@ -1630,6 +1630,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/coupons/new-customer-suggestion": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 結帳頁預設選用的新客優惠 */
+    post: operations["CouponsController_suggestNewCustomerOffer"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/coupons/available": {
     parameters: {
       query?: never;
@@ -10432,6 +10449,8 @@ export interface components {
       /** @description 指定的目錄分類 id，含下層分類；單店獨家的分類只能用在只適用該店家的券 */
       menuSectionIds?: string[];
       minSubtotal?: number | null;
+      /** @description 限會員第一次消費使用；每人只能享一次新客優惠。點數兌換券與滿額券一律為 false */
+      newCustomerOnly?: boolean;
       perUserLimit?: number | null;
       /** @description 兌換所需點數；null = 不可用點數兌換 */
       pointsCost?: number | null;
@@ -10466,6 +10485,7 @@ export interface components {
       /** @description 指定分類的名稱清單（依 menuSectionIds 順序，管理列表顯示用） */
       menuSectionNames?: string[] | null;
       minSubtotal?: string | null;
+      newCustomerOnly: boolean;
       perUserLimit?: number | null;
       pointsCost?: number | null;
       requiredMenuSectionIds?: string[] | null;
@@ -10539,6 +10559,7 @@ export interface components {
       /** @description 指定分類的名稱清單（依 menuSectionIds 順序，管理列表顯示用） */
       menuSectionNames?: string[] | null;
       minSubtotal?: string | null;
+      newCustomerOnly: boolean;
       perUserLimit?: number | null;
       pointsCost?: number | null;
       requiredMenuSectionIds?: string[] | null;
@@ -10591,6 +10612,8 @@ export interface components {
       /** @description 指定的目錄分類 id，含下層分類；單店獨家的分類只能用在只適用該店家的券 */
       menuSectionIds?: string[];
       minSubtotal?: number | null;
+      /** @description 限會員第一次消費使用；每人只能享一次新客優惠。點數兌換券與滿額券一律為 false */
+      newCustomerOnly?: boolean;
       perUserLimit?: number | null;
       /** @description 兌換所需點數；null = 不可用點數兌換 */
       pointsCost?: number | null;
@@ -10673,6 +10696,8 @@ export interface components {
       discountType: components["schemas"]["CouponDiscountType"];
       discountValue: string;
       minSubtotal?: string | null;
+      /** @description 限會員第一次消費使用；每人只能享一次新客優惠 */
+      newCustomerOnly: boolean;
       scope: components["schemas"]["CouponScope"];
       /** @description 每筆訂單最多折幾份；null = 不限，scope 為 order 時不回傳 */
       maxDiscountedQuantity?: number | null;
@@ -10766,6 +10791,15 @@ export interface components {
       subtotal: string;
       total: string;
     };
+    SuggestNewCustomerOfferDto: {
+      items: components["schemas"]["CreateOrderItemDto"][];
+      /** @enum {string} */
+      mode: "counter" | "dineIn" | "driveThru" | "pickup";
+    };
+    SuggestNewCustomerOfferResponseDto: {
+      /** @description 折最多的新客優惠代碼；null = 沒有能用在這張訂單的 */
+      code: string | null;
+    };
     AvailableCouponDto: {
       id: string;
       code: string;
@@ -10773,6 +10807,8 @@ export interface components {
       discountType: components["schemas"]["CouponDiscountType"];
       discountValue: string;
       minSubtotal?: string | null;
+      /** @description 限會員第一次消費使用；每人只能享一次新客優惠 */
+      newCustomerOnly: boolean;
       scope: components["schemas"]["CouponScope"];
       /** @description 每筆訂單最多折幾份；null = 不限，scope 為 order 時不回傳 */
       maxDiscountedQuantity?: number | null;
@@ -10798,6 +10834,8 @@ export interface components {
       discountType: components["schemas"]["CouponDiscountType"];
       discountValue: string;
       minSubtotal?: string | null;
+      /** @description 限會員第一次消費使用；每人只能享一次新客優惠 */
+      newCustomerOnly: boolean;
       scope: components["schemas"]["CouponScope"];
       /** @description 每筆訂單最多折幾份；null = 不限，scope 為 order 時不回傳 */
       maxDiscountedQuantity?: number | null;
@@ -10815,6 +10853,11 @@ export interface components {
       /** @description 目前登入者是否已領取 */
       claimed: boolean;
     };
+    /**
+     * @description 沒用過的新客優惠現在不能用的原因：firstPurchaseCompleted 已完成首次消費／newCustomerOfferUsed 另一張訂單已使用新客優惠；null = 不受限。訂單取消或全額退款後會恢復
+     * @enum {string}
+     */
+    NewCustomerRefusal: "firstPurchaseCompleted" | "newCustomerOfferUsed";
     MyCouponResponseDto: {
       id: string;
       coupon: components["schemas"]["CustomerCouponDto"];
@@ -10831,6 +10874,8 @@ export interface components {
       applicableOrganizationSlugs?: string[] | null;
       /** @description 限定的店家都已停業，這張券用不了；全部店家通用時為 false */
       applicableOrganizationsClosed: boolean;
+      /** @description 沒用過的新客優惠現在不能用的原因：firstPurchaseCompleted 已完成首次消費／newCustomerOfferUsed 另一張訂單已使用新客優惠；null = 不受限。訂單取消或全額退款後會恢復 */
+      newCustomerRefusal: components["schemas"]["NewCustomerRefusal"] | null;
     };
     MyClaimableCouponDto: {
       id: string;
@@ -10839,6 +10884,8 @@ export interface components {
       discountType: components["schemas"]["CouponDiscountType"];
       discountValue: string;
       minSubtotal?: string | null;
+      /** @description 限會員第一次消費使用；每人只能享一次新客優惠 */
+      newCustomerOnly: boolean;
       scope: components["schemas"]["CouponScope"];
       /** @description 每筆訂單最多折幾份；null = 不限，scope 為 order 時不回傳 */
       maxDiscountedQuantity?: number | null;
@@ -16022,6 +16069,8 @@ export interface components {
       discountType: components["schemas"]["CouponDiscountType"];
       discountValue: string;
       minSubtotal?: string | null;
+      /** @description 限會員第一次消費使用；每人只能享一次新客優惠 */
+      newCustomerOnly: boolean;
       scope: components["schemas"]["CouponScope"];
       /** @description 每筆訂單最多折幾份；null = 不限，scope 為 order 時不回傳 */
       maxDiscountedQuantity?: number | null;
@@ -24405,6 +24454,38 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ValidateCouponResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  CouponsController_suggestNewCustomerOffer: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SuggestNewCustomerOfferDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SuggestNewCustomerOfferResponseDto"];
         };
       };
       /** @description Internal server error */
@@ -40547,6 +40628,12 @@ export const sweetnessLevelValues: ReadonlyArray<
 export const validateCouponDtoModeValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["ValidateCouponDto"]["mode"]
 > = ["counter", "dineIn", "driveThru", "pickup"];
+export const suggestNewCustomerOfferDtoModeValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["SuggestNewCustomerOfferDto"]["mode"]
+> = ["counter", "dineIn", "driveThru", "pickup"];
+export const newCustomerRefusalValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["NewCustomerRefusal"]
+> = ["firstPurchaseCompleted", "newCustomerOfferUsed"];
 export const cashDeviceFilterFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["CashDeviceFilterField"]
 > = [
