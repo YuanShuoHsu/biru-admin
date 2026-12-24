@@ -51,6 +51,7 @@
   },
   "approve": "承認",
   "approveCancellation": "取消を承認",
+  "approveRevocation": "取り消しに同意",
   "assignParentalChild": "子どもを関連付ける",
   "balances": {
     "actions": {
@@ -576,6 +577,7 @@
   },
   "reject": "却下",
   "rejectCancellation": "取消を却下",
+  "rejectRevocation": "取り消しに同意しない",
   "repeatWeeks": "毎週の繰り返し回数",
   "reportedAt": "報告日時",
   "remainingMinutes": "残り時間",
@@ -588,6 +590,14 @@
       "cancelOvertime": {
         "confirm": "<bold>{name}（{period}）</bold>の取消を申請しますか？管理者が承認するまで残業は有効です。",
         "success": "{name}（{period}）の取消を申請しました。管理者の承認待ちです"
+      },
+      "approveRevocation": {
+        "confirm": "<bold>{name}（{period}）</bold>の取り消しに同意しますか？同意すると、この残業は取り消されます。",
+        "success": "{name}（{period}）の取り消しに同意しました"
+      },
+      "rejectRevocation": {
+        "confirm": "<bold>{name}（{period}）</bold>の取り消しに同意しませんか？この残業はそのまま有効です。",
+        "success": "{name}（{period}）の取り消しに同意しないと回答しました"
       },
       "create": "休暇を申請",
       "withdraw": {
@@ -606,12 +616,24 @@
   },
   "requiresBalance": "残数管理あり",
   "returnsAt": "復職日",
+  "revocationHint": "従業員が同意した場合のみ取り消されます。同意しない場合や回答がない場合は、承認済みの残業がそのまま有効です。",
+  "revocationNote": "取り消しの理由：{reason}",
+  "revocationReason": "取り消しの理由",
+  "revocationStatus": {
+    "options": {
+      "approved": "従業員が取り消しに同意",
+      "pending": "取り消しの同意待ち",
+      "rejected": "従業員が取り消しに不同意"
+    }
+  },
+  "revokeOvertime": "残業の取り消しを提案",
   "reviewReason": "審査理由",
   "reviews": {
     "label": "申請承認",
     "approved": "{employee} の{name}申請を承認しました",
     "cancellationApproved": "{employee} の{name}の取消申請を承認しました",
     "cancellationRejected": "{employee} の{name}の取消申請を却下しました",
+    "revocationRequested": "{employee} に残業の取り消しを提案しました。同意待ちです",
     "rejected": "{employee} の{name}申請を却下しました",
     "extraWorkApproved": "{employee} のシフト外の時間を承認しました",
     "extraWorkRejected": "{employee} のシフト外の時間を却下しました"

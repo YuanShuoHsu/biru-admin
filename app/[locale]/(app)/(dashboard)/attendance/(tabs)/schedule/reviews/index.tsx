@@ -6,13 +6,14 @@ import useSWR, { mutate as mutateCache } from "swr";
 
 import BatchReviewDialog from "../../../BatchReviewDialog";
 import LeaveCaseDialog from "../../../LeaveCaseDialog";
+import RequestStatusChips from "../../../RequestStatusChips";
 import ReviewDialog from "./ReviewDialog";
+import RevocationDialog from "./RevocationDialog";
 
 import AuditLogButton from "@/components/AuditLogButton";
 import DataGrid from "@/components/DataGrid";
 import EmptyCell, { renderEmptyableCell } from "@/components/EmptyCell";
 
-import { REQUEST_STATUS_COLORS } from "@/constants/attendance";
 import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
 import { DEFAULT_PAGE_SIZE, getPageSizeOptions } from "@/constants/pagination";
 
@@ -24,8 +25,8 @@ import {
   useStringFilterOperators,
 } from "@/hooks/useFilterOperators";
 
-import { Check, Close } from "@mui/icons-material";
-import { Button, Chip, IconButton, Stack, Tooltip } from "@mui/material";
+import { Check, Close, EventBusy } from "@mui/icons-material";
+import { Button, IconButton, Stack, Tooltip } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import type {
   GridColDef,
@@ -47,7 +48,12 @@ import type {
 import type { FilterOperator, SortDirection } from "@/types/dataGrid";
 import type { Organization } from "@/types/organizations";
 
-import { attendancePath, getStatutoryLeaveName } from "@/utils/attendance";
+import {
+  attendancePath,
+  getStatutoryLeaveName,
+  isRevocationPending,
+  isUpcomingOvertime,
+} from "@/utils/attendance";
 import { getDataGridSearchParams, getSelectedRows } from "@/utils/dataGrid";
 import {
   getAttendanceLeaveTypeNameEnumOptions,
@@ -259,6 +265,24 @@ const Reviews = ({
     ],
   );
 
+  const handleRevoke = useCallback(
+    (request: AttendanceRequest) =>
+      setDialog({
+        confirmText: tAttendance("save"),
+        content: (
+          <RevocationDialog
+            mutate={mutate}
+            organizationSlug={organizationSlug}
+            request={request}
+          />
+        ),
+        formId: "attendance-revocation-form",
+        open: true,
+        title: tAttendance("revokeOvertime"),
+      }),
+    [mutate, organizationSlug, setDialog, tAttendance],
+  );
+
   const isReviewable = useCallback(
     ({
       employeeId: requestEmployeeId,
@@ -385,6 +409,20 @@ const Reviews = ({
                         </Tooltip>
                       </>
                     )}
+                  {canReview &&
+                    row.employeeId !== employeeId &&
+                    isUpcomingOvertime(row) &&
+                    !isRevocationPending(row) && (
+                      <Tooltip title={tAttendance("revokeOvertime")}>
+                        <IconButton
+                          color="error"
+                          onClick={() => handleRevoke(row)}
+                          size="small"
+                        >
+                          <EventBusy fontSize="small" />
+                        </IconButton>
+                      </Tooltip>
+                    )}
                 </StyledStack>
               ),
               resizable: false,
@@ -444,11 +482,7 @@ const Reviews = ({
         filterOperators: enumFilterOperators,
         headerName: tAttendance("status.label"),
         renderCell: ({ row }: GridRenderCellParams<AttendanceRequest>) => (
-          <Chip
-            color={REQUEST_STATUS_COLORS[row.status]}
-            label={tAttendance(`status.options.${row.status}`)}
-            size="small"
-          />
+          <RequestStatusChips request={row} />
         ),
         type: "singleSelect",
         valueOptions: enumOptions.status,
@@ -467,6 +501,13 @@ const Reviews = ({
         maxWidth: 320,
         renderCell: renderEmptyableCell,
       },
+      {
+        field: "revocationReason",
+        filterOperators: stringFilterOperators,
+        headerName: tAttendance("revocationReason"),
+        maxWidth: 320,
+        renderCell: renderEmptyableCell,
+      },
     ],
     [
       canReviewOwn,
@@ -479,6 +520,7 @@ const Reviews = ({
       enumOptions.kind,
       enumOptions.status,
       handleReview,
+      handleRevoke,
       leaveTypeOptions,
       reviewTitle,
       stringFilterOperators,
