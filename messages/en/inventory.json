@@ -554,6 +554,9 @@
         "title": "Export PDF"
       },
       "label": "Actions",
+      "printRecipeRatio": {
+        "title": "Print recipe ratio"
+      },
       "updateRecipe": {
         "success": "Servings updated",
         "title": "Edit servings"

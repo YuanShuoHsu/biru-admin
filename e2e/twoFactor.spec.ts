@@ -9,10 +9,7 @@ const failVerification = (page: Page, method: string, code: string) =>
     route.fulfill({ json: { code, message: code }, status: 401 }),
   );
 
-const submitCode = async (
-  page: Page,
-  method: "backup-code" | "otp" | "totp",
-) => {
+const submitCode = async (page: Page, method: "backup-code" | "totp") => {
   const backupCode = page.getByRole("textbox", {
     name: twoFactor.backupCode.label,
   });
@@ -26,7 +23,7 @@ const submitCode = async (
   }).toPass();
   if (method === "backup-code") await backupCode.fill("e2e");
   else {
-    await page.getByRole("button", { name: twoFactor[method].switch }).click();
+    await page.getByRole("button", { name: twoFactor.totp.switch }).click();
     await page
       .getByRole("textbox", { name: twoFactor.code.label })
       .fill("123456");
@@ -40,7 +37,7 @@ for (const { code, message, method } of [
   {
     code: "INVALID_TWO_FACTOR_COOKIE",
     message: "INVALID_TWO_FACTOR_COOKIE",
-    method: "otp",
+    method: "totp",
   },
   {
     code: "TOO_MANY_ATTEMPTS_REQUEST_NEW_CODE",
@@ -67,18 +64,15 @@ for (const { code, message, method } of [
     );
   });
 
-test("stays on the page when an emailed code runs out of attempts", async ({
+test("offers only the authenticator app and the backup codes", async ({
   page,
 }) => {
-  await failVerification(page, "otp", "TOO_MANY_ATTEMPTS_REQUEST_NEW_CODE");
-  await page.goto("/zh-TW/auth/two-factor");
-
-  await submitCode(page, "otp");
+  await page.goto("/zh-TW/auth/two-factor?methods=totp,otp");
 
   await expect(
-    page.getByText("TOO_MANY_ATTEMPTS_REQUEST_NEW_CODE"),
+    page.getByRole("button", { name: twoFactor.verify, exact: true }),
   ).toBeVisible();
-  await expect(
-    page.getByRole("button", { name: twoFactor.otp.actions }),
-  ).toBeVisible();
+  await expect(page.getByRole("button", { name: /^改用/ })).toHaveText([
+    twoFactor.backupCode.switch,
+  ]);
 });

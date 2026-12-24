@@ -569,5 +569,12 @@
   },
   "counterpartShift": {
     "required": "请选择要换的班。"
+  },
+  "manualPrintCopies": {
+    "required": "份数为必填。"
+  },
+  "manualPrintText": {
+    "maxLength": "便条内容不能超过 {max} 个字符。",
+    "required": "便条内容为必填。"
   }
 }

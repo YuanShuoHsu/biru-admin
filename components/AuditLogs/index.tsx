@@ -324,6 +324,8 @@ const FIELD_LABEL_KEYS = {
   originalEndsAt: "field.originalEndsAt",
   irreversible: "field.irreversible",
   username: "field.username",
+  copies: "field.copies",
+  text: "field.text",
   purpose: "field.purpose",
   carrierNum: "field.carrierNum",
   carrierType: "field.carrierType",

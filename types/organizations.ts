@@ -15,6 +15,8 @@ export type EcpayMerchantKind = components["schemas"]["EcpayMerchantKind"];
 export type EcpayMerchants = components["schemas"]["EcpayMerchantsResponseDto"];
 export type InvoicePrinterSetting =
   components["schemas"]["InvoicePrinterSettingDto"];
+export type CreateManualPrintJobDto =
+  components["schemas"]["CreateManualPrintJobDto"];
 export type InvoicePrinterStatus =
   components["schemas"]["InvoicePrinterStatusDto"];
 export type MyOrganization = components["schemas"]["MyOrganizationListItemDto"];

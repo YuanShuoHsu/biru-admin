@@ -569,5 +569,12 @@
   },
   "counterpartShift": {
     "required": "交換するシフトを選択してください。"
+  },
+  "manualPrintCopies": {
+    "required": "部数は必須です。"
+  },
+  "manualPrintText": {
+    "maxLength": "メモの内容は {max} 文字以内で入力してください。",
+    "required": "メモの内容は必須です。"
   }
 }

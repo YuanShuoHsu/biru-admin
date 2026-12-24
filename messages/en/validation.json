@@ -569,5 +569,12 @@
   },
   "counterpartShift": {
     "required": "Select a shift to swap with."
+  },
+  "manualPrintCopies": {
+    "required": "Copies is required."
+  },
+  "manualPrintText": {
+    "maxLength": "Note cannot exceed {max} characters.",
+    "required": "Note is required."
   }
 }

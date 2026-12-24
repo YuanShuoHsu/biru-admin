@@ -43,7 +43,6 @@ import {
 import { styled } from "@mui/material/styles";
 
 import { useAuthStore } from "@/providers/auth-store-provider";
-import { useCountdownStore } from "@/providers/countdown-store-provider";
 
 import { getHref } from "@/utils/href";
 
@@ -56,32 +55,22 @@ const SwitchMethodStack = styled(Stack)(({ theme }) => ({
   gap: theme.spacing(1),
 }));
 
-const CODE_METHODS: TwoFactorMethod[] = [
-  TWO_FACTOR_METHOD.TOTP,
-  TWO_FACTOR_METHOD.OTP,
-];
-
 interface AuthTwoFactorProps {
   methods: string[];
   redirectTo?: string;
 }
 
 const AuthTwoFactor = ({ methods, redirectTo }: AuthTwoFactorProps) => {
-  const availableMethods = [
-    ...CODE_METHODS.filter(
-      (method) => !methods.length || methods.includes(method),
-    ),
+  const availableMethods: TwoFactorMethod[] = [
+    ...(!methods.length || methods.includes(TWO_FACTOR_METHOD.TOTP)
+      ? [TWO_FACTOR_METHOD.TOTP]
+      : []),
     TWO_FACTOR_METHOD.BACKUP_CODE,
   ];
 
   const [method, setMethod] = useState(availableMethods[0]);
-  const [isSendingOtp, setIsSendingOtp] = useState(false);
 
   const { setSession } = useAuthStore((state) => state);
-
-  const { items, startCountdown } = useCountdownStore((state) => state);
-  const countdown = items["two-factor-otp"];
-  const isCountingDown = countdown > 0;
 
   const twoFactorFormSchema = useTwoFactorFormSchema(method);
 
@@ -102,7 +91,6 @@ const AuthTwoFactor = ({ methods, redirectTo }: AuthTwoFactorProps) => {
   const router = useRouter();
 
   const tAuth = useTranslations("auth");
-  const sendOtp = tAuth("twoFactor.otp.actions");
 
   const signInHref = getHref("/auth/sign-in", {
     [query.redirectTo]: redirectTo,
@@ -123,10 +111,8 @@ const AuthTwoFactor = ({ methods, redirectTo }: AuthTwoFactorProps) => {
     code?: string;
     message?: string;
   }) => {
-    // 驗證器與備用碼錯太多次時，better-auth 會作廢這次登入；電子郵件驗證碼只作廢那組碼，重寄就能繼續
-    const isOutOfAttempts =
-      code === "TOO_MANY_ATTEMPTS_REQUEST_NEW_CODE" &&
-      method !== TWO_FACTOR_METHOD.OTP;
+    // 錯太多次時，better-auth 會作廢這次登入
+    const isOutOfAttempts = code === "TOO_MANY_ATTEMPTS_REQUEST_NEW_CODE";
 
     enqueueSnackbar(
       isOutOfAttempts ? tAuth("twoFactor.tooManyAttempts") : message,
@@ -137,27 +123,11 @@ const AuthTwoFactor = ({ methods, redirectTo }: AuthTwoFactorProps) => {
       router.replace(signInHref);
   };
 
-  const handleSendOtp = async () => {
-    setIsSendingOtp(true);
-
-    await authClient.twoFactor.sendOtp(undefined, {
-      onError: ({ error }) => showError(error),
-      onSuccess: () => {
-        enqueueSnackbar(tAuth("twoFactor.otp.sent"), { variant: "success" });
-        startCountdown("two-factor-otp");
-      },
-    });
-
-    setIsSendingOtp(false);
-  };
-
   const onSubmit = handleSubmit(async (data: TwoFactorForm) => {
     const { error } =
-      method === TWO_FACTOR_METHOD.OTP
-        ? await authClient.twoFactor.verifyOtp(data)
-        : method === TWO_FACTOR_METHOD.BACKUP_CODE
-          ? await authClient.twoFactor.verifyBackupCode(data)
-          : await authClient.twoFactor.verifyTotp(data);
+      method === TWO_FACTOR_METHOD.BACKUP_CODE
+        ? await authClient.twoFactor.verifyBackupCode(data)
+        : await authClient.twoFactor.verifyTotp(data);
 
     if (error) {
       showError(error);
@@ -206,23 +176,6 @@ const AuthTwoFactor = ({ methods, redirectTo }: AuthTwoFactorProps) => {
         <Typography align="center" color="textSecondary" variant="body2">
           {tAuth(`twoFactor.${method}.description`)}
         </Typography>
-        {method === TWO_FACTOR_METHOD.OTP && (
-          <Button
-            disabled={isCountingDown}
-            fullWidth
-            loading={isSendingOtp}
-            loadingPosition="end"
-            onClick={handleSendOtp}
-            variant="outlined"
-          >
-            {isCountingDown
-              ? tAuth("twoFactor.countdown", {
-                  actions: sendOtp,
-                  seconds: countdown,
-                })
-              : sendOtp}
-          </Button>
-        )}
         <TextField
           autoComplete={isBackupCode ? "off" : "one-time-code"}
           error={!!errors.code}
