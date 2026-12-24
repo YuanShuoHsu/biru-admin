@@ -171,6 +171,8 @@ const FIELD_LABEL_KEYS = {
   unitCode: "field.unitCode",
   inventoryLevel: "field.inventoryLevel",
   inventoryLevelUnitText: "field.inventoryLevelUnitText",
+  pieceWeight: "field.pieceWeight",
+  pieceUnitText: "field.pieceUnitText",
   dailyLimit: "field.dailyLimit",
   lowStockThreshold: "field.lowStockThreshold",
   unlimitedStock: "field.unlimitedStock",
@@ -457,6 +459,7 @@ const LOCALIZED_FIELDS = new Set([
   "description",
   "displayName",
   "name",
+  "pieceUnitText",
   "recipeInstructions",
 ]);
 
@@ -552,6 +555,7 @@ const NUMERIC_FIELDS = new Set([
   "lowStockThreshold",
   "minSubtotal",
   "monthlyAmount",
+  "pieceWeight",
   "price",
   "priceAdjustment",
   "requiredQuantity",

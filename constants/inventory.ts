@@ -40,6 +40,8 @@ export const PURCHASE_ORDER_STATUS_COLORS: Record<
   submitted: "info",
 };
 
+export const PIECE_UNIT_TEXT_MAX_LENGTH = 20;
+
 export const SHELF_LIFE_DAYS_MAX = 3650;
 
 export const SUPPLIER_LEAD_DAYS_MAX = 365;

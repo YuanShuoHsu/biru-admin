@@ -7,6 +7,7 @@ import {
 
 import { API_URL, getJson } from "./catalogItems";
 import {
+  LANGUAGE_TABS,
   confirmDialog,
   fillLocalizedText,
   openDialog,
@@ -153,6 +154,55 @@ test("asks for a new count when the unit changes", async ({
   await expect
     .poll(() => ingredientNamed(storeAdmin, slug, "Eggs"))
     .toMatchObject({ inventoryLevel: "30.000", unitCode: "H87" });
+});
+
+test("shows about how many pieces a recipe amount is", async ({
+  page,
+  store: { slug },
+  storeAdmin,
+}) => {
+  test.slow();
+
+  const { id } = await createIngredient(storeAdmin, slug, "Whole egg");
+  const recipe = await createRecipe(storeAdmin, slug, "Basque cheesecake", {
+    [id]: "160",
+  });
+  await openIngredients(page, slug);
+
+  const dialog = await openFromRow(
+    page,
+    rowWith(page, "Whole egg"),
+    "Edit ingredient",
+  );
+  const weight = dialog.getByRole("textbox", {
+    name: "Approximate weight per piece",
+  });
+  await weight.fill("55");
+  await dialog.getByRole("button", { name: "Confirm" }).click();
+  await expect(
+    dialog.getByText("Please fill in the localized text."),
+  ).toBeVisible();
+  for (const tab of LANGUAGE_TABS) {
+    await dialog.getByRole("tab", { name: tab }).last().click();
+    await dialog.getByRole("textbox", { name: "Piece unit" }).fill("eggs");
+  }
+  await confirmDialog(page, "Edit ingredient");
+  await expect
+    .poll(() => ingredientNamed(storeAdmin, slug, "Whole egg"))
+    .toMatchObject({ pieceUnitText: { en: "eggs" }, pieceWeight: "55.000" });
+
+  await page.goto(`/en/inventory/recipes/${recipe.id}?organization=${slug}`);
+  await expect(
+    rowWith(page, "Whole egg").getByText("160 g(approx. 3 eggs)"),
+  ).toBeVisible();
+
+  await openIngredients(page, slug);
+  await openFromRow(page, rowWith(page, "Whole egg"), "Edit ingredient");
+  await weight.fill("");
+  await confirmDialog(page, "Edit ingredient");
+  await expect
+    .poll(() => ingredientNamed(storeAdmin, slug, "Whole egg"))
+    .toMatchObject({ pieceUnitText: null, pieceWeight: null });
 });
 
 test("makes a batch of a house-made ingredient and records waste", async ({

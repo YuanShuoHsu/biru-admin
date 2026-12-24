@@ -559,8 +559,21 @@ const RecipeIngredients = ({
         field: "requiredQuantity",
         filterOperators: numberFilterOperators,
         headerName: `${tInventory("recipes.ingredients.requiredQuantity.label")}${recipe ? `${tCommon("parenthesisOpen")}${format.number(recipe.recipeYield)} ${tInventory("recipes.recipeYield.unit")}${tCommon("parenthesisClose")}` : ""}`,
-        valueGetter: (_value: unknown, row: RecipeIngredient) =>
-          `${format.number(Number(row.requiredQuantity))} ${tInventory(`units.${row.unitCode}`)}`,
+        valueGetter: (
+          _value: unknown,
+          { approximatePieces, requiredQuantity, unitCode }: RecipeIngredient,
+        ) =>
+          `${format.number(Number(requiredQuantity))} ${tInventory(`units.${unitCode}`)}${
+            approximatePieces
+              ? `${tCommon("parenthesisOpen")}${tInventory(
+                  "recipes.ingredients.approximatePieces",
+                  {
+                    count: format.number(approximatePieces.count),
+                    unit: localize(approximatePieces.unitText, locale),
+                  },
+                )}${tCommon("parenthesisClose")}`
+              : ""
+          }`,
       },
       ...(canViewPurchasing ? costColumns : []),
       {

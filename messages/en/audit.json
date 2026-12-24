@@ -159,6 +159,8 @@
     "pickupCutoffMinutes": "Cutoff before closing (minutes)",
     "pickupLeadMinutes": "Minimum lead time (minutes)",
     "pickupMaxAdvanceDays": "Maximum days in advance",
+    "pieceUnitText": "Piece unit",
+    "pieceWeight": "Approximate weight per piece (g)",
     "pointsEnabledAt": "Cat Treats enabled at",
     "pointsValidityYears": "Cat Treat validity (years)",
     "postalCode": "Postal code",
