@@ -263,7 +263,7 @@
   },
   "eventDate": "事由発生日",
   "events": "打刻明細",
-  "extensionAgreed": "結婚休暇の6か月延長に合意済み",
+  "extensionAgreed": "結婚休暇の1年延長に合意済み",
   "graceMinutes": {
     "label": "猶予時間（分）"
   },
@@ -680,7 +680,8 @@
       "rejectExtraWork": "シフト外の時間を却下",
       "edit": "シフトを編集",
       "approveSelectedExtraWork": "選択したシフト外の時間を承認（{count}）",
-      "rejectSelectedExtraWork": "選択したシフト外の時間を却下（{count}）"
+      "rejectSelectedExtraWork": "選択したシフト外の時間を却下（{count}）",
+      "cancelSelected": "選択したシフトを取消（{count}）"
     },
     "incompleteAttendance": "打刻未完了",
     "label": "勤怠記録",

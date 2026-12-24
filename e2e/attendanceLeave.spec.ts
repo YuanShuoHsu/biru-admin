@@ -306,11 +306,11 @@ test("grants, edits and deletes an event leave allowance", async ({
   await expect(
     page.getByText(`Added ${employee.name}'s Marriage leave allowance`),
   ).toBeVisible();
-  // 婚假八天
+  // 婚假十四天
   expect(await cases()).toMatchObject([
     {
       employeeId: employee.id,
-      grantedMinutes: 8 * 8 * 60,
+      grantedMinutes: 14 * 8 * 60,
       paidPercent: 100,
       reference: "M1",
       startsAt: startOfDay(wedding),

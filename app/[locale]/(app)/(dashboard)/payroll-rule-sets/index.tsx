@@ -274,8 +274,10 @@ const PayrollRuleSets = ({ ruleSets }: PayrollRuleSetsProps) => {
         field: "checkedAt",
         headerName: tPayrollRuleSets("checkedAt"),
         renderCell: renderEmptyableCell,
-        valueFormatter: (value: string | null) =>
-          value ? format.dateTime(new Date(value), "dateTime") : "",
+        type: "dateTime",
+        valueFormatter: (value: Date | null) =>
+          value ? format.dateTime(value, "dateTime") : "",
+        valueGetter: (value: string | null) => value && new Date(value),
       },
       {
         field: "status",

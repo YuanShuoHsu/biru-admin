@@ -160,17 +160,14 @@ const OrganizationsSlugTablets = ({
         renderCell: ({ row }: GridRenderCellParams<Tablet>) => (
           <ActionsStack direction="row">
             <Tooltip title={tTablets("actions.revoke.title")}>
-              <span>
-                <IconButton
-                  aria-label={tTablets("actions.revoke.title")}
-                  color="error"
-                  disabled={closed}
-                  onClick={() => handleRevoke(row)}
-                  size="small"
-                >
-                  <LinkOff fontSize="small" />
-                </IconButton>
-              </span>
+              <IconButton
+                aria-label={tTablets("actions.revoke.title")}
+                color="error"
+                onClick={() => handleRevoke(row)}
+                size="small"
+              >
+                <LinkOff fontSize="small" />
+              </IconButton>
             </Tooltip>
           </ActionsStack>
         ),
@@ -207,19 +204,22 @@ const OrganizationsSlugTablets = ({
       {
         field: "lastSeenAt",
         headerName: tTablets("lastSeenAt.label"),
-        valueFormatter: (value: Tablet["lastSeenAt"]) =>
+        type: "dateTime",
+        valueFormatter: (value: Date | null) =>
           value
-            ? format.dateTime(new Date(value), "short")
+            ? format.dateTime(value, "short")
             : tTablets("lastSeenAt.never"),
+        valueGetter: (value: Tablet["lastSeenAt"]) => value && new Date(value),
       },
       {
         field: "createdAt",
         headerName: tTablets("createdAt"),
-        valueFormatter: (value: Tablet["createdAt"]) =>
-          format.dateTime(new Date(value), "short"),
+        type: "dateTime",
+        valueFormatter: (value: Date) => format.dateTime(value, "short"),
+        valueGetter: (value: string) => new Date(value),
       },
     ],
-    [closed, format, handleRevoke, tTablets],
+    [format, handleRevoke, tTablets],
   );
 
   return (
