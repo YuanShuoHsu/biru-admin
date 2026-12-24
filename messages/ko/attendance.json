@@ -83,6 +83,7 @@
   "birthDate": "생년월일",
   "breaks": "휴식 시간(분)",
   "cancelLeave": "휴가 취소 신청",
+  "cancelOvertime": "초과 근무 취소 신청",
   "cancelReason": "취소 사유",
   "cancelShift": "근무 취소",
   "cancelShiftIrreversible": "<bold>{name}</bold>의 근무는 현재 근무 편성 규칙을 충족하지 않아 취소하면 복원할 수 없습니다: {reason}",
@@ -584,6 +585,10 @@
         "confirm": "<bold>{name} ({period})</bold> 휴가 취소를 신청하시겠습니까? 관리자가 승인하기 전까지 휴가는 유효합니다.",
         "success": "{name} ({period}) 휴가 취소를 신청했습니다. 관리자 승인을 기다립니다"
       },
+      "cancelOvertime": {
+        "confirm": "<bold>{name} ({period})</bold> 취소를 신청하시겠습니까? 관리자가 승인하기 전까지 초과 근무는 유효합니다.",
+        "success": "{name} ({period}) 취소를 신청했습니다. 관리자 승인을 기다립니다"
+      },
       "create": "휴가 신청",
       "withdraw": {
         "confirm": "<bold>{name} ({period})</bold> 신청을 철회하시겠습니까?",
@@ -605,6 +610,8 @@
   "reviews": {
     "label": "신청 승인",
     "approved": "{employee}의 {name} 신청을 승인했습니다",
+    "cancellationApproved": "{employee}의 {name} 취소 신청을 승인했습니다",
+    "cancellationRejected": "{employee}의 {name} 취소 신청을 반려했습니다",
     "rejected": "{employee}의 {name} 신청을 반려했습니다",
     "extraWorkApproved": "{employee}의 근무표 밖 시간을 승인했습니다",
     "extraWorkRejected": "{employee}의 근무표 밖 시간을 거절했습니다"
@@ -1154,6 +1161,20 @@
         }
       }
     }
+  },
+  "shiftDrafts": {
+    "label": "초안",
+    "saveAsDraft": "초안으로 저장(직원에게 아직 표시되지 않음)",
+    "conflict": "게시하기 전에 조정이 필요합니다: {reason}",
+    "edit": "초안 수정",
+    "delete": "초안 삭제",
+    "created": "{name}의 초안 {count}건을 추가했습니다",
+    "updated": "{name}의 초안을 업데이트했습니다",
+    "deleted": "{name}의 초안을 삭제했습니다",
+    "publish": "초안 게시",
+    "publishCount": "초안 게시({count})",
+    "publishHint": "이번 주 초안 {count}건을 게시합니다. 게시하면 직원에게 표시됩니다.",
+    "published": "근무 {count}건을 게시했습니다"
   },
   "team": "팀",
   "noTeam": "지정 안 함",

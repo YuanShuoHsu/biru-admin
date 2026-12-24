@@ -22,6 +22,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 
 import {
   BASE_UNIT_CODES,
+  PIECE_UNIT_TEXT_MAX_LENGTH,
   SHELF_LIFE_DAYS_MAX,
   UNIT_FACTORS,
   unitCodeOptionsOf,
@@ -65,7 +66,7 @@ import {
   toBaseQuantity,
   toPackages,
 } from "@/utils/ingredients";
-import { localize } from "@/utils/locale";
+import { localize, toLocalizedFormValue } from "@/utils/locale";
 
 const INGREDIENT_IMAGE_KEY = "ingredient-image";
 
@@ -183,6 +184,8 @@ const IngredientDialog = ({
       labelsConfirmed: ingredient?.labelsConfirmed ?? false,
       note: ingredient?.note || "",
       openedShelfLifeDays: String(ingredient?.openedShelfLifeDays ?? ""),
+      pieceUnitText: toLocalizedFormValue(ingredient?.pieceUnitText),
+      pieceWeight: ingredient?.pieceWeight || "",
       porkOrigins: ingredient?.animalOrigins?.pork ?? [],
       shelfLifeDays: String(ingredient?.shelfLifeDays ?? ""),
       transactionNote: "",
@@ -205,6 +208,8 @@ const IngredientDialog = ({
     control,
     name: "openedShelfLifeDays",
   });
+  const pieceUnitText = useWatch({ control, name: "pieceUnitText" });
+  const pieceWeight = useWatch({ control, name: "pieceWeight" });
   const price = useWatch({ control, name: "price" });
   const recipeId = useWatch({ control, name: "recipeId" });
   const shelfLifeDays = useWatch({ control, name: "shelfLifeDays" });
@@ -374,6 +379,8 @@ const IngredientDialog = ({
     }
 
     const sourced = !!values.recipeId;
+    const hasPieces =
+      !!values.pieceWeight && BASE_UNIT_CODES[values.unitCode] === "GRM";
     const animalOrigins = {
       ...(values.porkOrigins.length && { pork: values.porkOrigins }),
       ...(values.beefOrigins.length && { beef: values.beefOrigins }),
@@ -416,6 +423,8 @@ const IngredientDialog = ({
       inventoryLevel: stockPayload,
       inventoryLevelUnitText: values.inventoryLevelUnitText || null,
       note: values.note || null,
+      pieceUnitText: hasPieces ? values.pieceUnitText : null,
+      pieceWeight: hasPieces ? values.pieceWeight : null,
       ...(stockChanged && {
         transactionNote: values.transactionNote || null,
       }),
@@ -453,6 +462,12 @@ const IngredientDialog = ({
       }),
       ...(dirtyFields.openedShelfLifeDays && {
         openedShelfLifeDays: body.openedShelfLifeDays,
+      }),
+      ...((dirtyFields.pieceUnitText ||
+        dirtyFields.pieceWeight ||
+        unitChanged) && {
+        pieceUnitText: body.pieceUnitText,
+        pieceWeight: body.pieceWeight,
       }),
       ...(dirtyFields.price && { price: body.price }),
       ...(dirtyFields.shelfLifeDays && { shelfLifeDays: body.shelfLifeDays }),
@@ -784,6 +799,59 @@ const IngredientDialog = ({
             />
           </Grid>
         </StyledGrid>
+      )}
+      {baseUnitCode === "GRM" && (
+        <NumericFormat
+          allowNegative={false}
+          customInput={TextField}
+          decimalScale={3}
+          disabled={!editable}
+          error={!!errors.pieceWeight}
+          fullWidth
+          helperText={
+            errors.pieceWeight?.message ||
+            tInventory("ingredients.pieceWeight.helperText")
+          }
+          isAllowed={({ floatValue }) =>
+            floatValue === undefined || floatValue <= 999999999.999
+          }
+          label={`${tInventory("ingredients.pieceWeight.label")} ${tCommon("optional")}`}
+          onValueChange={({ value }) =>
+            setValue("pieceWeight", value, {
+              shouldDirty: true,
+              shouldValidate: isSubmitted,
+            })
+          }
+          placeholder={tInventory("ingredients.pieceWeight.placeholder")}
+          thousandSeparator=","
+          value={pieceWeight}
+          valueIsNumericString
+        />
+      )}
+      {baseUnitCode === "GRM" && pieceWeight && (
+        <LocalizedTextFields
+          fields={(lang) => [
+            {
+              disabled: !editable,
+              error: !!errors.pieceUnitText?.[lang],
+              fullWidth: true,
+              helperText: errors.pieceUnitText?.[lang]?.message,
+              label: tInventory("ingredients.pieceUnitText.label"),
+              onChange: (event) =>
+                setValue(
+                  "pieceUnitText",
+                  { ...pieceUnitText, [lang]: event.target.value },
+                  { shouldDirty: true },
+                ),
+              placeholder: tInventory("ingredients.pieceUnitText.placeholder"),
+              required: true,
+              slotProps: {
+                htmlInput: { maxLength: PIECE_UNIT_TEXT_MAX_LENGTH },
+              },
+              value: pieceUnitText?.[lang] || "",
+            },
+          ]}
+        />
       )}
       {recipeId ? (
         <Alert severity="info">

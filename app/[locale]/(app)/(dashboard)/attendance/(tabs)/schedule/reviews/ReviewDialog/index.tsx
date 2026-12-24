@@ -116,7 +116,9 @@ const ReviewDialog = ({
     status === "approved" &&
     (extraWork
       ? extraWork.shift.dayKind
-      : request.kind === "overtime" && request.shiftDayKind) === "regularLeave";
+      : request.kind === "overtime" &&
+        request.status !== "cancellationPending" &&
+        request.shiftDayKind) === "regularLeave";
 
   const reviewFormSchema = useReviewFormSchema({
     emergency: isEmergencyWork,
@@ -202,16 +204,23 @@ const ReviewDialog = ({
                 : "reviews.extraWorkRejected",
               { employee: extraWork.shift.employeeName },
             )
-          : tAttendance(`reviews.${status}`, {
-              employee: request.employeeName,
-              name:
-                request.leaveTypeName && request.leaveTypeStatutoryKind
-                  ? getStatutoryLeaveName(tAttendance, {
-                      name: request.leaveTypeName,
-                      statutoryKind: request.leaveTypeStatutoryKind,
-                    })
-                  : tAttendance(`kind.options.${request.kind}`),
-            }),
+          : tAttendance(
+              request.status === "cancellationPending"
+                ? status === "approved"
+                  ? "reviews.cancellationApproved"
+                  : "reviews.cancellationRejected"
+                : `reviews.${status}`,
+              {
+                employee: request.employeeName,
+                name:
+                  request.leaveTypeName && request.leaveTypeStatutoryKind
+                    ? getStatutoryLeaveName(tAttendance, {
+                        name: request.leaveTypeName,
+                        statutoryKind: request.leaveTypeStatutoryKind,
+                      })
+                    : tAttendance(`kind.options.${request.kind}`),
+              },
+            ),
         { variant: "success" },
       );
 

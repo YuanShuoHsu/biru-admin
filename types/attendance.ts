@@ -65,8 +65,14 @@ export type AttendanceBatchResult =
   components["schemas"]["AttendanceBatchResponseDto"];
 export type AttendanceShift =
   components["schemas"]["AttendanceShiftResponseDto"];
+export type AttendanceShiftDraft =
+  components["schemas"]["AttendanceShiftDraftResponseDto"];
 export type AttendanceShiftType =
   components["schemas"]["AttendanceShiftTypeResponseDto"];
+export type SaveAttendanceShiftTypeDto =
+  components["schemas"]["SaveAttendanceShiftTypeDto"];
+export type UpdateAttendanceShiftTypeDto =
+  components["schemas"]["UpdateAttendanceShiftTypeDto"];
 export type AttendanceShiftTypePage =
   components["schemas"]["AttendanceShiftTypesResponseDto"];
 export type AttendanceTeam = components["schemas"]["AttendanceTeamResponseDto"];
@@ -91,6 +97,10 @@ export type AttendanceRequestPage =
   components["schemas"]["AttendanceRequestsResponseDto"];
 export type AttendanceLeaveType =
   components["schemas"]["AttendanceLeaveTypeResponseDto"];
+export type SaveAttendanceLeaveTypeDto =
+  components["schemas"]["SaveAttendanceLeaveTypeDto"];
+export type UpdateAttendanceLeaveTypeDto =
+  components["schemas"]["UpdateAttendanceLeaveTypeDto"];
 export type AttendanceLeaveTypePage =
   components["schemas"]["AttendanceLeaveTypesResponseDto"];
 export type AttendanceLeaveBalancePage =

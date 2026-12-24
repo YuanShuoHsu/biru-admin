@@ -18,11 +18,13 @@ import {
   attendanceCalendarDate,
   attendanceCalendarPath,
   attendanceCalendarRange,
+  attendanceShiftDraftsPath,
   DEFAULT_ATTENDANCE_CALENDAR_VIEW,
   getAttendanceCalendarDayKinds,
   getAttendanceCalendarLeaves,
   getAttendanceCalendarShifts,
   getAttendanceEmployees,
+  getAttendanceShiftDrafts,
   getAttendanceShiftTypes,
   getAttendanceTeams,
   SCHEDULABLE_EMPLOYEES_QUERY,
@@ -102,6 +104,7 @@ const CalendarPage = async ({ params, searchParams }: CalendarPageProps) => {
 
   const [
     { data: shifts, error: shiftsError },
+    { data: drafts, error: draftsError },
     { data: dayKinds, error: dayKindsError },
     { data: leaves, error: leavesError },
     { data: employeePage, error: employeesError },
@@ -111,6 +114,7 @@ const CalendarPage = async ({ params, searchParams }: CalendarPageProps) => {
     settle(
       getAttendanceCalendarShifts(organization.slug, from, to, fetchOptions),
     ),
+    settle(getAttendanceShiftDrafts(organization.slug, from, to, fetchOptions)),
     settle(
       getAttendanceCalendarDayKinds(organization.slug, from, to, fetchOptions),
     ),
@@ -137,6 +141,7 @@ const CalendarPage = async ({ params, searchParams }: CalendarPageProps) => {
   ]);
   if (
     shiftsError ||
+    draftsError ||
     dayKindsError ||
     leavesError ||
     employeesError ||
@@ -155,6 +160,7 @@ const CalendarPage = async ({ params, searchParams }: CalendarPageProps) => {
         fallback: {
           [attendanceCalendarPath(organization.slug, "shifts", from, to)]:
             shifts,
+          [attendanceShiftDraftsPath(organization.slug, from, to)]: drafts,
           [attendanceCalendarPath(organization.slug, "day-kinds", from, to)]:
             dayKinds,
           ...(canReadLeaves && {

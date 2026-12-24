@@ -89,13 +89,14 @@ test("adds, edits and deletes shift types", async ({
   const shiftTypes = async () =>
     (
       await json<{
-        data: { endTime: string; name: string; startTime: string }[];
+        data: {
+          endTime: string;
+          id: string;
+          name: string;
+          startTime: string;
+        }[];
       }>(await storeAdmin.get(`${attendance.url}/shift-types`))
-    ).data.map(({ endTime, name, startTime }) => ({
-      endTime,
-      name,
-      startTime,
-    }));
+    ).data;
 
   await page.goto(
     `/en/attendance/schedule/shift-types?organization=${store.slug}`,
@@ -107,7 +108,7 @@ test("adds, edits and deletes shift types", async ({
   await expect(adding.getByText("02:00 (next day)")).toBeVisible();
   await adding.getByRole("button", { name: "Save" }).click();
   await expect(page.getByText('Added "Evening"')).toBeVisible();
-  expect(await shiftTypes()).toEqual([
+  expect(await shiftTypes()).toMatchObject([
     { endTime: "02:00", name: "Evening", startTime: "18:00" },
   ]);
 
@@ -116,13 +117,31 @@ test("adds, edits and deletes shift types", async ({
   await fillTime(page, editing, "End time", "2300");
   await editing.getByRole("button", { name: "Save" }).click();
   await expect(page.getByText('Updated "Late"')).toBeVisible();
-  expect(await shiftTypes()).toEqual([
-    { endTime: "23:00", name: "Late", startTime: "18:00" },
+  await expect(editing).toBeHidden();
+  const [late] = await shiftTypes();
+  expect(late).toMatchObject({
+    endTime: "23:00",
+    name: "Late",
+    startTime: "18:00",
+  });
+
+  // 編輯途中別人改了時間，只改名稱儲存後要留著
+  const renaming = await openDialog(page, "Edit shift type");
+  await json(
+    await storeAdmin.patch(`${attendance.url}/shift-types/${late.id}`, {
+      data: { endTime: "22:00", startTime: "17:00" },
+    }),
+  );
+  await renaming.getByRole("textbox", { name: "Name" }).fill("Night");
+  await renaming.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText('Updated "Night"')).toBeVisible();
+  expect(await shiftTypes()).toMatchObject([
+    { endTime: "22:00", name: "Night", startTime: "17:00" },
   ]);
 
   await openDialog(page, "Delete shift type");
   await confirmDialog(page, "Delete shift type");
-  await expect(page.getByText('Deleted "Late"')).toBeVisible();
+  await expect(page.getByText('Deleted "Night"')).toBeVisible();
   expect(await shiftTypes()).toEqual([]);
 });
 
@@ -318,6 +337,91 @@ test("copies a week forward, skips what clashes and undoes the copy", async ({
   await expect
     .poll(async () => activeOf(await attendance.shifts()))
     .toEqual(before);
+});
+
+test("saves a shift as a draft, fixes the clash and publishes it", async ({
+  attendance,
+  employee,
+  page,
+  store,
+}) => {
+  test.slow();
+
+  const monday = addDays(rosterSunday(), 1);
+  const existing = shiftOn(employee.id, monday, "09:00", "13:00");
+  await attendance.createShifts([
+    { date: monday, employeeId: employee.id, from: "09:00", to: "13:00" },
+  ]);
+  // 只有一筆時，原因不帶姓名和日期
+  const reason = "This shift overlaps an existing schedule.";
+  const hint = `Fix this before publishing: ${reason}`;
+  const drafts = page
+    .locator(".MuiEventCalendar-timeGridEvent")
+    .filter({ hasText: `Draft · ${employee.name}` });
+
+  await openRoster(page, store.slug, monday);
+
+  await test.step("save a clashing draft", async () => {
+    const adding = await openDialog(page, "Add shift");
+    await adding.getByRole("combobox", { name: "Employee" }).click();
+    await page.getByRole("option").filter({ hasText: employee.email }).click();
+    await page.keyboard.press("Escape");
+    await fillDate(page, adding, "Start time", `${dateDigits(monday)}1200`);
+    await fillDate(page, adding, "End time", `${dateDigits(monday)}1600`);
+    await adding.getByRole("checkbox", { name: /^Save as a draft/ }).check();
+    await expect(adding.getByText(hint)).toBeVisible();
+    await adding.getByRole("button", { name: "Save" }).click();
+
+    await expect(
+      page.getByText(`Added 1 draft for ${employee.name}`),
+    ).toBeVisible();
+    await expect(drafts).toBeVisible();
+    expect(activeOf(await attendance.shifts())).toEqual([existing]);
+  });
+
+  await test.step("publishing is refused while it clashes", async () => {
+    const publishing = await openDialog(
+      page,
+      "Publish drafts (1)",
+      "Publish drafts",
+    );
+    await expect(publishing.getByText(hint)).toBeVisible();
+    await publishing.getByRole("button", { name: "Publish drafts" }).click();
+    await expect(page.getByText(reason, { exact: true })).toBeVisible();
+    await publishing.getByRole("button", { name: "Cancel" }).click();
+    await expect(publishing).toBeHidden();
+    expect(activeOf(await attendance.shifts())).toEqual([existing]);
+  });
+
+  await test.step("move the draft and publish it", async () => {
+    const editing = page.getByRole("dialog", { name: "Edit draft" });
+    const edit = page.getByRole("button", { name: /^Edit (event|shift)$/ });
+    await expect(async () => {
+      if (await edit.isVisible()) await edit.click({ timeout: 1_000 });
+      else if (!(await editing.isVisible()))
+        await drafts.click({ timeout: 1_000 });
+      await expect(editing).toBeVisible({ timeout: 1_000 });
+    }).toPass();
+    await fillTime(page, editing, "End time", "1800");
+    await fillTime(page, editing, "Start time", "1400");
+    await editing.getByRole("button", { name: "Save" }).click();
+    await expect(
+      page.getByText(`Updated ${employee.name}'s draft`),
+    ).toBeVisible();
+
+    const publishing = await openDialog(
+      page,
+      "Publish drafts (1)",
+      "Publish drafts",
+    );
+    await publishing.getByRole("button", { name: "Publish drafts" }).click();
+    await expect(page.getByText("Published 1 shift")).toBeVisible();
+    await expect(drafts).toHaveCount(0);
+    expect(activeOf(await attendance.shifts())).toEqual([
+      existing,
+      shiftOn(employee.id, monday, "14:00", "18:00"),
+    ]);
+  });
 });
 
 test("sets and revokes the substitute day for a holiday on a day off", async ({

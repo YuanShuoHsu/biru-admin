@@ -83,6 +83,7 @@
   "birthDate": "Birth date",
   "breaks": "Break minutes",
   "cancelLeave": "Request leave cancellation",
+  "cancelOvertime": "Request overtime cancellation",
   "cancelReason": "Cancellation reason",
   "cancelShift": "Cancel shift",
   "cancelShiftIrreversible": "<bold>{name}</bold>'s shift no longer passes scheduling rules, so it cannot be restored once cancelled: {reason}",
@@ -584,6 +585,10 @@
         "confirm": "Request cancellation of <bold>{name} ({period})</bold>? The leave stays in effect until a manager approves.",
         "success": "Cancellation request for {name} ({period}) submitted for manager approval"
       },
+      "cancelOvertime": {
+        "confirm": "Request cancellation of <bold>{name} ({period})</bold>? The overtime stays in effect until a manager approves.",
+        "success": "Cancellation request for {name} ({period}) submitted for manager approval"
+      },
       "create": "Request leave",
       "withdraw": {
         "confirm": "Withdraw the request for <bold>{name} ({period})</bold>?",
@@ -605,6 +610,8 @@
   "reviews": {
     "label": "Approvals",
     "approved": "Approved {employee}'s {name} request",
+    "cancellationApproved": "Approved the cancellation of {employee}'s {name}",
+    "cancellationRejected": "Rejected the cancellation of {employee}'s {name}",
     "rejected": "Rejected {employee}'s {name} request",
     "extraWorkApproved": "Approved {employee}'s time outside schedule",
     "extraWorkRejected": "Rejected {employee}'s time outside schedule"
@@ -1154,6 +1161,20 @@
         }
       }
     }
+  },
+  "shiftDrafts": {
+    "label": "Draft",
+    "saveAsDraft": "Save as a draft that employees can't see yet",
+    "conflict": "Fix this before publishing: {reason}",
+    "edit": "Edit draft",
+    "delete": "Delete draft",
+    "created": "Added {count, plural, one {# draft} other {# drafts}} for {name}",
+    "updated": "Updated {name}'s draft",
+    "deleted": "Deleted {name}'s draft",
+    "publish": "Publish drafts",
+    "publishCount": "Publish drafts ({count})",
+    "publishHint": "{count, plural, one {# draft} other {# drafts}} this week will be published. Employees will then see {count, plural, one {this shift} other {these shifts}}.",
+    "published": "{count, plural, one {Published # shift} other {Published # shifts}}"
   },
   "team": "Team",
   "noTeam": "None",

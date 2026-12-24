@@ -210,6 +210,15 @@
     "outOfStock": "Out of stock",
     "oversoldReached": "{names} ran out of stock, but paid orders still stand. Please check the actual stock.",
     "packageRequired": "Please fill in content and unit first",
+    "pieceUnitText": {
+      "label": "Piece unit",
+      "placeholder": "Please enter your Piece unit, such as eggs or slices"
+    },
+    "pieceWeight": {
+      "helperText": "Only needed for ingredients used whole. For example, a shelled egg weighs about 55 g, and recipes then show \"approx. 3 eggs\" next to the amount. Stock and cost aren't affected",
+      "label": "Approximate weight per piece (g)",
+      "placeholder": "Please enter your Approximate weight per piece"
+    },
     "porkOrigins": {
       "label": "Pork origin",
       "helperText": "The slaughter country shown on the package. Select every country listed",
@@ -602,6 +611,7 @@
           "title": "Edit recipe ingredient"
         }
       },
+      "approximatePieces": "approx. {count} {unit}",
       "cost": {
         "label": "Total cost"
       },

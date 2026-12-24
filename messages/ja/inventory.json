@@ -210,6 +210,15 @@
     "outOfStock": "在庫切れ",
     "oversoldReached": "{names} の在庫が不足していますが、支払い済みの注文は成立します。実際の在庫を確認してください。",
     "packageRequired": "先に内容量と単位を入力してください",
+    "pieceUnitText": {
+      "label": "個数の単位",
+      "placeholder": "個数の単位を入力してください（例：個、枚）"
+    },
+    "pieceWeight": {
+      "helperText": "1個や1枚のまま使う食材だけ入力します。例えば殻をむいた卵は1個約 55 グラムで、レシピの使用量の横に「約 3 個」と表示されます。在庫と原価には影響しません",
+      "label": "1個あたりの目安重量（グラム）",
+      "placeholder": "1個あたりの目安重量を入力してください"
+    },
     "porkOrigins": {
       "label": "豚肉の原産地",
       "helperText": "パッケージに表示されたと畜国を選択してください。複数ある場合はすべて選択してください",
@@ -602,6 +611,7 @@
           "title": "材料を編集"
         }
       },
+      "approximatePieces": "約 {count} {unit}",
       "cost": {
         "label": "原価合計"
       },

@@ -15,6 +15,7 @@ export const useShiftFormSchema = () => {
       endsAt: z.string().min(1, { error: tValidation("endsAt.required") }),
       dayKind: z.enum(attendanceScheduledDayKindValues),
       teamId: z.string(),
+      draft: z.boolean(),
       repeatWeeks: z
         .number()
         .int({ error: tValidation("number.integer") })
