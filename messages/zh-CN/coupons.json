@@ -114,6 +114,11 @@
     "label": "最低消费金额",
     "placeholder": "请输入您的最低消费金额"
   },
+  "newCustomerOnly": {
+    "exclusiveHint": "猫罐头兑换券与满额回馈要消费过才能取得，不能限首次消费",
+    "helperText": "只有还没完成首次消费的会员能使用，每人只能享一次新客优惠；结账时默认选上折扣最多的一张",
+    "label": "限首次消费"
+  },
   "notInCatalog": "{name}（不在品牌目录）",
   "organizationScope": {
     "all": "全部店家",
