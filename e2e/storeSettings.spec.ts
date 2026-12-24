@@ -1,11 +1,35 @@
-import { expect } from "@playwright/test";
+import { type Locator, type Page, expect } from "@playwright/test";
+
+import type { SpecialHours } from "@/types/organizations";
 
 import { postAuth } from "./accounts";
 import { API_URL, getJson } from "./catalogItems";
-import { confirmDialog, openDialog, rowOf } from "./dialogs";
+import {
+  confirmDialog,
+  fillDate,
+  openDialog,
+  openFromRow,
+  rowOf,
+} from "./dialogs";
+import { addDays, dateDigits, today } from "./staff";
 import { test } from "./stores";
 
 const DAYS = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
+
+const fillHours = async (
+  page: Page,
+  dialog: Locator,
+  opens: string,
+  closes: string,
+) => {
+  for (const day of DAYS)
+    await dialog.getByRole("button", { name: day, exact: true }).click();
+  const hours = dialog.getByRole("spinbutton", { name: "Hours" });
+  await hours.nth(0).click();
+  await page.keyboard.type(opens);
+  await hours.nth(1).click();
+  await page.keyboard.type(closes);
+};
 
 test("sets the store's address, phone and opening hours", async ({
   page,
@@ -26,13 +50,7 @@ test("sets the store's address, phone and opening hours", async ({
   await dialog
     .getByRole("textbox", { name: "Telephone" })
     .pressSequentially("0912345678");
-  for (const day of DAYS)
-    await dialog.getByRole("button", { name: day, exact: true }).click();
-  const hours = dialog.getByRole("spinbutton", { name: "Hours" });
-  await hours.nth(0).click();
-  await page.keyboard.type("0900");
-  await hours.nth(1).click();
-  await page.keyboard.type("2100");
+  await fillHours(page, dialog, "0900", "2100");
   await confirmDialog(page, "Edit location");
 
   await expect(page.getByText("8 Test Road")).toBeVisible();
@@ -48,6 +66,48 @@ test("sets the store's address, phone and opening hours", async ({
   }>(storeAdmin, `${storeUrl}/business-day`);
   expect(basis).toBe("closingGap");
   expect(startsAt).toContain("T19:00:00");
+});
+
+test("shortens the hours of a day, then closes it and takes it back", async ({
+  page,
+  store: { slug },
+  storeAdmin,
+}) => {
+  const date = addDays(today(), 7);
+  const specialHours = () =>
+    getJson<SpecialHours[]>(
+      storeAdmin,
+      `${API_URL}/api/organizations/${slug}/special-hours`,
+    );
+
+  await page.goto(`/en/organizations/${slug}/special-hours`);
+  const adding = await openDialog(page, "Add special hours");
+  await fillDate(page, adding, "Start date", dateDigits(date));
+  await fillDate(page, adding, "End date", dateDigits(date));
+  await adding.getByRole("switch", { name: "Closed all day" }).uncheck();
+  await fillHours(page, adding, "1200", "1500");
+  await adding.getByRole("textbox", { name: "Note" }).fill("E2E holiday");
+  await confirmDialog(page, "Add special hours");
+  const row = page.getByRole("row").filter({ hasText: "E2E holiday" });
+  await expect(row).toContainText(/12:00.*15:00/);
+  expect(await specialHours()).toMatchObject([
+    { note: "E2E holiday", validFrom: date, validThrough: date },
+  ]);
+
+  const editing = await openFromRow(page, row, "Edit special hours");
+  await editing.getByRole("switch", { name: "Closed all day" }).check();
+  await confirmDialog(page, "Edit special hours");
+  await expect(
+    row.getByRole("gridcell", { exact: true, name: "Closed" }),
+  ).toBeVisible();
+  expect(await specialHours()).toMatchObject([
+    { note: "E2E holiday", openingHours: null, validFrom: date },
+  ]);
+
+  await openFromRow(page, row, "Delete special hours");
+  await confirmDialog(page, "Delete special hours");
+  await expect(page.getByText("No rows.")).toBeVisible();
+  expect(await specialHours()).toEqual([]);
 });
 
 test("sets the Google review link and shows the change in the audit logs", async ({

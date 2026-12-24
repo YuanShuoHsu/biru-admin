@@ -120,6 +120,7 @@
       "invoiceSettlementFailed": "返金済みだがインボイスが無効化も値引もされていない",
       "invoiceStuck": "インボイスが発行中のまま。ECPay 管理画面で確認が必要",
       "paymentProblem": "ECPay が支払い異常を報告",
+      "prepaidNotIssued": "前売り券は支払い済みだが ECPay が未発行。「会員の前売り券」で注文番号を検索して確認が必要",
       "refundUnconfirmed": "返金結果が未確認で、返金可能数量が確保されたまま",
       "unmatchedPayment": "受け取った支払いを注文に反映できず、返金が必要"
     },

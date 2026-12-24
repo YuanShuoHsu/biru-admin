@@ -680,7 +680,8 @@
       "rejectExtraWork": "Reject time outside schedule",
       "edit": "Edit shift",
       "approveSelectedExtraWork": "Approve selected time outside schedule ({count})",
-      "rejectSelectedExtraWork": "Reject selected time outside schedule ({count})"
+      "rejectSelectedExtraWork": "Reject selected time outside schedule ({count})",
+      "cancelSelected": "Cancel selected shifts ({count})"
     },
     "incompleteAttendance": "Incomplete attendance",
     "label": "Attendance records",

@@ -23,7 +23,7 @@ interface Staff {
   request: APIRequestContext;
 }
 
-interface Employee extends Staff {
+export interface Employee extends Staff {
   id: string;
 }
 
