@@ -60,8 +60,7 @@ const MyOpenShiftsPage = async ({
   );
   if (contextError) return <ErrorAlert />;
 
-  const enabled =
-    !!context.employee && context.employee.status !== "terminated";
+  const enabled = context.employee?.status === "active";
 
   const { data: openShifts, error } = await settle(
     enabled
