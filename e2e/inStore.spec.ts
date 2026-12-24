@@ -1,6 +1,6 @@
 import { type Page, expect } from "@playwright/test";
 
-import { API_URL } from "./catalogItems";
+import { API_URL, getJson } from "./catalogItems";
 import { confirmDialog, openDialog } from "./dialogs";
 import { test } from "./stores";
 
@@ -144,4 +144,36 @@ test("sets up the invoice printer, shows its password once, resets and removes i
   await expect(
     card.getByRole("button", { name: "Set up printer" }),
   ).toBeVisible();
+});
+
+test("sets the Wi-Fi printed on the table cards and clears it", async ({
+  page,
+  store: { slug },
+  storeAdmin,
+}) => {
+  const savedWifi = () =>
+    getJson(storeAdmin, `${API_URL}/api/organizations/${slug}/wifi`);
+  const save = async (ssid: string, password: string) => {
+    const dialog = await openDialog(page, "Set up Wi-Fi");
+    await dialog.getByRole("textbox", { name: "Wi-Fi name" }).fill(ssid);
+    await dialog
+      .getByRole("textbox", { name: "Wi-Fi password" })
+      .fill(password);
+    await confirmDialog(page, "Set up Wi-Fi");
+  };
+
+  await openInStore(page, slug);
+  const card = cardOf(page, "Wi-Fi");
+  await expect(card).toContainText("Not set");
+
+  await save("Biru Guest", "coffee-time");
+  await expect(card).toContainText("Wi-Fi name: Biru Guest");
+  await expect(card).toContainText("Wi-Fi password: coffee-time");
+  expect(await savedWifi()).toMatchObject({
+    password: "coffee-time",
+    ssid: "Biru Guest",
+  });
+
+  await save("", "");
+  await expect(card).toContainText("Not set");
 });

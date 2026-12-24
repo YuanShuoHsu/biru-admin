@@ -14,6 +14,11 @@ import { test } from "./sales";
 const openReport = (page: Page, slug: string, tab: string) =>
   page.goto(`/en/reports?${new URLSearchParams({ organization: slug, tab })}`);
 
+const cardOf = (page: Page, title: string) =>
+  page
+    .locator(".MuiCard-root")
+    .filter({ has: page.getByRole("heading", { exact: true, name: title }) });
+
 const chooseOption = async (page: Page, label: string, option: string) => {
   const choice = page.getByRole("option", { name: option, exact: true });
   await expect(async () => {
@@ -119,6 +124,11 @@ test("works out the break-even revenue from the fixed costs", async ({
   await expect(page.getByText(/^Revenue for target profit TWD/)).toBeVisible();
   await expect(rowOf(page, "Cookie")).toContainText("TWD 180");
 
+  await page.goto(`/en/dashboard?organization=${slug}`);
+  const breakEven = cardOf(page, "Break-even revenue");
+  await expect(breakEven).toContainText("TWD 10,500");
+  await expect(breakEven).toContainText("TWD 210 reached this month");
+
   await page.goto(`/en/reports/operating-costs?organization=${slug}`);
   await openFromRow(page, row, "Delete fixed cost");
   await confirmDialog(page, "Delete fixed cost");
@@ -175,10 +185,7 @@ test("shows the store's sales on the dashboard for the chosen period", async ({
   salesStore: { slug },
 }) => {
   await page.goto(`/en/dashboard?organization=${slug}`);
-  const card = (title: string) =>
-    page.locator(".MuiCard-root").filter({
-      has: page.getByRole("heading", { exact: true, name: title }),
-    });
+  const card = (title: string) => cardOf(page, title);
   await expect(card("Revenue")).toContainText("TWD 210");
   await expect(card("Average Order Value")).toContainText("TWD 210");
   await expect(card("Total Orders")).toContainText("Last 30 days +1");
