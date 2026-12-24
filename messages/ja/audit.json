@@ -237,7 +237,8 @@
     "username": "プリンター ID",
     "voidedAt": "無効化日時",
     "weeklyMinutes": "週所定労働時間",
-    "weeklyMinutesHistory": "週所定労働時間の履歴"
+    "weeklyMinutesHistory": "週所定労働時間の履歴",
+    "mealSignatureAgreedAt": "まかない利用者名簿の電子署名に同意した日時"
   },
   "invitationStatus": {
     "accepted": "承諾済み",
