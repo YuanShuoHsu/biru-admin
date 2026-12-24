@@ -1,7 +1,11 @@
 import { expect, test } from "@playwright/test";
 
+import type { Equipment, EquipmentMaintenanceTask } from "@/types/equipment";
+
 import { storageStateOf } from "./auth";
+import { API_URL } from "./catalogItems";
 import { confirmDialog, openDialog, openFromRow, rowOf } from "./dialogs";
+import { json } from "./staff";
 import { test as storeTest } from "./stores";
 
 test("keeps a date typed after a rejected save", async ({ browser }) => {
@@ -112,5 +116,67 @@ storeTest(
     await confirmDialog(page, "Delete Equipment");
     await expect(page.getByText("Equipment deleted")).toBeVisible();
     await expect(row).toHaveCount(0);
+  },
+);
+
+storeTest(
+  "keeps what someone else changed while equipment was being edited",
+  async ({ page, store: { slug }, storeAdmin }) => {
+    const url = `${API_URL}/api/organizations/${slug}/equipment`;
+    const { id } = await json<Equipment>(
+      await storeAdmin.post(url, { data: { model: "E1", name: "Grinder" } }),
+    );
+    const task = await json<EquipmentMaintenanceTask>(
+      await storeAdmin.post(`${url}/${id}/tasks`, {
+        data: { intervalDays: 30, name: "Clean" },
+      }),
+    );
+    const saved = () =>
+      page.waitForResponse(
+        (response) =>
+          response.request().method() === "PATCH" &&
+          response.url().includes("/equipment/"),
+      );
+    await page.goto(`/en/equipment?organization=${slug}`);
+    const row = rowOf(page, "Grinder");
+
+    await storeTest.step("equipment", async () => {
+      const dialog = await openFromRow(page, row, "Edit Equipment");
+      await json(
+        await storeAdmin.patch(`${url}/${id}`, { data: { note: "Warranty" } }),
+      );
+      await dialog.getByRole("textbox", { name: "Model" }).fill("E2");
+      const response = saved();
+      await dialog.getByRole("button", { name: "Confirm" }).click();
+      expect(await (await response).json()).toMatchObject({
+        model: "E2",
+        note: "Warranty",
+      });
+      await expect(dialog).toBeHidden();
+    });
+
+    await storeTest.step("maintenance task", async () => {
+      const dialog = await openFromRow(
+        page,
+        row,
+        "Maintenance Tasks",
+        "Maintenance Tasks for Grinder",
+      );
+      await dialog
+        .getByRole("button", { name: "Edit Maintenance Task" })
+        .click();
+      await json(
+        await storeAdmin.patch(`${url}/${id}/tasks/${task.id}`, {
+          data: { intervalDays: 7 },
+        }),
+      );
+      await dialog.getByRole("textbox", { name: "Task Name" }).fill("Descale");
+      const response = saved();
+      await dialog.getByRole("button", { name: "Save" }).click();
+      expect(await (await response).json()).toMatchObject({
+        intervalDays: 7,
+        name: "Descale",
+      });
+    });
   },
 );
