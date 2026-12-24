@@ -17321,6 +17321,8 @@ export interface components {
       organizationName?: string | null;
       /** @description earn 為正；redeem、revoke 為負；adjust 正負皆可 */
       points: number;
+      /** @description 排行榜或里程碑獎勵的發放與收回；type 為 adjust，不是門市調整 */
+      isReward: boolean;
       /** @enum {string} */
       type: "earn" | "redeem" | "revoke" | "adjust";
     };
@@ -17371,6 +17373,8 @@ export interface components {
       createdAt: string;
       /** Format: date-time */
       expiresAt?: string | null;
+      /** @description 排行榜或里程碑獎勵的發放與收回；type 為 adjust，沒有操作者 */
+      isReward: boolean;
       orderId?: string | null;
       /** @description 訂單編號 */
       confirmationNumber?: string | null;
