@@ -223,6 +223,7 @@
     "taxSuspendedFrom": "休業届出開始日",
     "telephone": "電話番号",
     "total": "合計",
+    "twoFactorReset": "2段階認証のリセット",
     "type": "種別",
     "uniformInvoice": "統一発票を発行",
     "unitCode": "単位",
