@@ -192,6 +192,12 @@ test("refunds one item first and the rest later", async ({
   const detail = await openAction(page, customerName, "View order details");
   await expect(detail.getByText("Partial refund")).toBeVisible();
   await expectListedAs(page, customerName, "Processing");
+  // 畫面外的欄位要捲過去才會出現
+  await page.getByRole("gridcell", { name: customerName }).click();
+  await page.keyboard.press("End");
+  await expect(
+    page.getByRole("gridcell", { name: "TWD 50", exact: true }),
+  ).toBeVisible();
 
   await page.goto(BOARD_PATH);
   await refund(page, customerName, { amount: "TWD 50", quantity: "1" });

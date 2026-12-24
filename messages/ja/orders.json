@@ -249,6 +249,7 @@
         "longWait": "待ち時間が長い",
         "customerMistake": "お客様の注文間違い",
         "customerCancelled": "お客様都合のキャンセル",
+        "customerSelfCancelled": "お客様がご自身でキャンセル",
         "storeClosed": "店舗の閉業",
         "other": "その他"
       },
@@ -350,6 +351,7 @@
     "neverSeen": "未接続",
     "tooltip": "最終接続：{lastSeenAt}。オフライン中はブラウザから印刷します。プリンターが復旧すると、待機中のインボイスは自動で印刷されます。"
   },
+  "refundedAmount": "返金額",
   "reviews": {
     "actions": {
       "deleteReply": {

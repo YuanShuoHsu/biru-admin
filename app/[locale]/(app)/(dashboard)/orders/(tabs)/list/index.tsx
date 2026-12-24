@@ -58,6 +58,7 @@ import { useGridApiRef } from "@mui/x-data-grid";
 
 import type { FilterOperator, SortDirection } from "@/types/dataGrid";
 import type {
+  AdminOrderListItemResponse,
   AdminOrderListResponse,
   AdminOrderResponse,
   OrderFilterField,
@@ -111,7 +112,7 @@ interface OrdersProps {
   pageSize?: number;
   quickFilterValue?: string;
   rowCount?: number;
-  rows?: AdminOrderResponse[];
+  rows?: AdminOrderListItemResponse[];
   sortBy?: OrderSortField;
   sortDirection?: SortDirection;
 }
@@ -582,6 +583,20 @@ const Orders = ({
         headerName: tOrders("total"),
         valueGetter: (_value: unknown, row: AdminOrderResponse) =>
           formatMoney(Number(row.total), row.items[0]?.priceCurrency),
+      },
+      {
+        field: "refundedAmount",
+        filterable: false,
+        headerName: tOrders("refundedAmount"),
+        renderCell: renderEmptyableCell,
+        sortable: false,
+        valueGetter: (_value: unknown, row: AdminOrderListItemResponse) =>
+          Number(row.refundedAmount) > 0
+            ? formatMoney(
+                Number(row.refundedAmount),
+                row.items[0]?.priceCurrency,
+              )
+            : "",
       },
       {
         field: "paymentMethod",

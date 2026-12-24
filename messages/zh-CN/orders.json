@@ -249,6 +249,7 @@
         "longWait": "等候过久",
         "customerMistake": "顾客点错",
         "customerCancelled": "顾客取消",
+        "customerSelfCancelled": "顾客自行取消",
         "storeClosed": "门店停业",
         "other": "其他"
       },
@@ -350,6 +351,7 @@
     "neverSeen": "尚未连接过",
     "tooltip": "最后连接：{lastSeenAt}。离线期间打印发票会改用浏览器；打印机恢复后，排队中的发票会自动打印。"
   },
+  "refundedAmount": "已退金额",
   "reviews": {
     "actions": {
       "deleteReply": {
