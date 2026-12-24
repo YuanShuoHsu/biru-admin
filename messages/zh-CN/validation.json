@@ -285,6 +285,9 @@
   "returnsAt": {
     "required": "复职日期为必填。"
   },
+  "revocationReason": {
+    "required": "撤销原因为必填。"
+  },
   "reviewReason": {
     "required": "审核说明为必填。"
   },

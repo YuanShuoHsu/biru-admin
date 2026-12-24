@@ -285,6 +285,9 @@
   "returnsAt": {
     "required": "復職日は必須です。"
   },
+  "revocationReason": {
+    "required": "取り消しの理由は必須です。"
+  },
   "reviewReason": {
     "required": "審査理由は必須です。"
   },

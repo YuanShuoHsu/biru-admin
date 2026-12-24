@@ -96,9 +96,7 @@ const AuthSignIn = ({ redirectTo, rememberMe }: AuthSignInProps) => {
 
   const { setSession } = useAuthStore((state) => state);
 
-  const { clearCountdown, items, startCountdown } = useCountdownStore(
-    (state) => state,
-  );
+  const { items, startCountdown } = useCountdownStore((state) => state);
 
   const signInFormSchema = useSignInFormSchema();
 
@@ -240,8 +238,6 @@ const AuthSignIn = ({ redirectTo, rememberMe }: AuthSignInProps) => {
         },
         onSuccess: async ({ data: result }) => {
           if (result.twoFactorRedirect) {
-            clearCountdown("two-factor-otp");
-
             router.push({
               pathname: "/auth/two-factor",
               query: {

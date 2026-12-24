@@ -23,8 +23,8 @@
     "allDay": "終日",
     "exceptionsEmpty": "日別の例外はありません",
     "exceptionsHelperText": "例外はその日の毎週の時間帯に代わって適用されます。終了時刻の 00:00 はその日の終わりを表します。同じ日に複数の時間帯がある場合は、それぞれ追加してください。",
-    "hint": "毎週勤務できる時間帯を入力してください。管理者がシフトを作成する際の参考になります。",
-    "storeHint": "従業員本人が入力します。管理者が代わりに変更することはできません。",
+    "hint": "毎週勤務できる時間帯を入力してください。自動シフト作成ではこの時間帯だけが使われ、未入力の場合はシフトに入りません。",
+    "storeHint": "従業員本人が入力します。管理者が代わりに変更することはできません。未入力の従業員は自動シフト作成の対象になりません。",
     "unavailable": "終日勤務不可",
     "updated": "勤務可能時間を更新しました",
     "weeklyEmpty": "未入力",
@@ -51,6 +51,7 @@
   },
   "approve": "承認",
   "approveCancellation": "取消を承認",
+  "approveRevocation": "取り消しに同意",
   "assignParentalChild": "子どもを関連付ける",
   "balances": {
     "actions": {
@@ -576,6 +577,7 @@
   },
   "reject": "却下",
   "rejectCancellation": "取消を却下",
+  "rejectRevocation": "取り消しに同意しない",
   "repeatWeeks": "毎週の繰り返し回数",
   "reportedAt": "報告日時",
   "remainingMinutes": "残り時間",
@@ -588,6 +590,14 @@
       "cancelOvertime": {
         "confirm": "<bold>{name}（{period}）</bold>の取消を申請しますか？管理者が承認するまで残業は有効です。",
         "success": "{name}（{period}）の取消を申請しました。管理者の承認待ちです"
+      },
+      "approveRevocation": {
+        "confirm": "<bold>{name}（{period}）</bold>の取り消しに同意しますか？同意すると、この残業は取り消されます。",
+        "success": "{name}（{period}）の取り消しに同意しました"
+      },
+      "rejectRevocation": {
+        "confirm": "<bold>{name}（{period}）</bold>の取り消しに同意しませんか？この残業はそのまま有効です。",
+        "success": "{name}（{period}）の取り消しに同意しないと回答しました"
       },
       "create": "休暇を申請",
       "withdraw": {
@@ -606,12 +616,24 @@
   },
   "requiresBalance": "残数管理あり",
   "returnsAt": "復職日",
+  "revocationHint": "従業員が同意した場合のみ取り消されます。同意しない場合や回答がない場合は、承認済みの残業がそのまま有効です。",
+  "revocationNote": "取り消しの理由：{reason}",
+  "revocationReason": "取り消しの理由",
+  "revocationStatus": {
+    "options": {
+      "approved": "従業員が取り消しに同意",
+      "pending": "取り消しの同意待ち",
+      "rejected": "従業員が取り消しに不同意"
+    }
+  },
+  "revokeOvertime": "残業の取り消しを提案",
   "reviewReason": "審査理由",
   "reviews": {
     "label": "申請承認",
     "approved": "{employee} の{name}申請を承認しました",
     "cancellationApproved": "{employee} の{name}の取消申請を承認しました",
     "cancellationRejected": "{employee} の{name}の取消申請を却下しました",
+    "revocationRequested": "{employee} に残業の取り消しを提案しました。同意待ちです",
     "rejected": "{employee} の{name}申請を却下しました",
     "extraWorkApproved": "{employee} のシフト外の時間を承認しました",
     "extraWorkRejected": "{employee} のシフト外の時間を却下しました"
@@ -699,7 +721,7 @@
   "sourceNote": "保険・税・調整の根拠",
   "staffing": {
     "label": "必要人員の見込み",
-    "hint": "過去 8 週間の同じ曜日・同じ時間帯の注文から件数を予測し、同じ期間の忙しい時間の実際の提供ペースをもとに人数へ換算した目安です。営業時間中、メンバーがいるチームは必ず 1 人以上、各チームの人数は現在のメンバー数までです。シフトは自動で作成されません。「予定人数」は休憩と承認済みの休暇を除き、チーム未指定のシフトを含む人数のため、小数になることや、各チームの合計を上回ることがあります。必要人数より 1 人以上少ない場合は不足人数を表示します。チームの列は「予定／必要」です。",
+    "hint": "過去 8 週間の同じ曜日・同じ時間帯の注文から件数を予測し、同じ期間の忙しい時間の実際の提供ペースをもとに人数へ換算した目安です。営業時間中、メンバーがいるチームは必ず 1 人以上、各チームの人数は現在のメンバー数までです。シフト作成の参考にしてください。自動シフト作成もこの人数をもとに補います。「予定人数」は休憩と承認済みの休暇を除き、チーム未指定のシフトを含む人数のため、小数になることや、各チームの合計を上回ることがあります。必要人数より 1 人以上少ない場合は不足人数を表示します。チームの列は「予定／必要」です。",
     "hour": "時間帯",
     "forecastOrders": "予測注文数",
     "insufficientData": "データ不足",
@@ -1173,8 +1195,21 @@
     "deleted": "{name} の下書きを削除しました",
     "publish": "下書きを公開",
     "publishCount": "下書きを公開（{count}）",
-    "publishHint": "今週の下書き {count} 件を公開します。公開すると従業員に表示されます。",
-    "published": "シフトを {count} 件公開しました"
+    "publishHint": "今週の下書き {count} 件を公開します。公開すると従業員に表示され、通知も届きます。",
+    "published": "シフトを {count} 件公開しました",
+    "shortStaffed": "人員不足",
+    "shortStaffedDeleted": "人員不足の時間帯を削除しました",
+    "shortStaffedKept": "人員不足の時間帯が {count} 件残っています。今回は公開されません。"
+  },
+  "autoSchedule": {
+    "label": "自動シフト作成",
+    "hint": "必要人数と従業員が入力した勤務可能時間をもとに、{range} の不足分を補います。所定労働日のみ、1 人 1 日 8 時間・週 40 時間以内です。すべて下書きとして作成され、調整してから公開できます。",
+    "confirm": "下書きを作成",
+    "created": "下書きを {count} 件作成します",
+    "shortStaffed": "次の {count} 件の時間帯は担当できる人がいないため、「人員不足」と表示されます",
+    "empty": "この週は必要人数を満たしているため、追加するシフトはありません。",
+    "withoutAvailability": "勤務可能時間が未入力のため対象外：{names}",
+    "result": "下書きを {created} 件作成しました（人員不足 {shortStaffed} 件）"
   },
   "team": "チーム",
   "noTeam": "指定なし",

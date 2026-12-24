@@ -23,8 +23,8 @@
     "allDay": "종일",
     "exceptionsEmpty": "날짜별 예외가 없습니다",
     "exceptionsHelperText": "예외는 해당 날짜의 매주 시간대를 대신합니다. 종료 시간 00:00은 당일의 끝을 뜻합니다. 같은 날에 여러 시간대가 있으면 각각 추가하세요.",
-    "hint": "매주 근무할 수 있는 시간대를 입력하세요. 관리자가 근무를 편성할 때 참고합니다.",
-    "storeHint": "직원이 직접 입력하며 관리자가 대신 수정할 수 없습니다.",
+    "hint": "매주 근무할 수 있는 시간대를 입력하세요. 자동 근무 편성은 이 시간대에만 배정하며, 입력하지 않으면 근무가 배정되지 않습니다.",
+    "storeHint": "직원이 직접 입력하며 관리자가 대신 수정할 수 없습니다. 입력하지 않은 직원은 자동 근무 편성에서 제외됩니다.",
     "unavailable": "종일 근무 불가",
     "updated": "근무 가능 시간을 업데이트했습니다",
     "weeklyEmpty": "아직 입력하지 않음",
@@ -51,6 +51,7 @@
   },
   "approve": "승인",
   "approveCancellation": "취소 승인",
+  "approveRevocation": "철회에 동의",
   "assignParentalChild": "자녀 연결",
   "balances": {
     "actions": {
@@ -576,6 +577,7 @@
   },
   "reject": "반려",
   "rejectCancellation": "취소 반려",
+  "rejectRevocation": "철회에 동의하지 않음",
   "repeatWeeks": "주간 반복 횟수",
   "reportedAt": "신고 일시",
   "remainingMinutes": "잔여 시간",
@@ -588,6 +590,14 @@
       "cancelOvertime": {
         "confirm": "<bold>{name} ({period})</bold> 취소를 신청하시겠습니까? 관리자가 승인하기 전까지 초과 근무는 유효합니다.",
         "success": "{name} ({period}) 취소를 신청했습니다. 관리자 승인을 기다립니다"
+      },
+      "approveRevocation": {
+        "confirm": "<bold>{name} ({period})</bold> 철회에 동의하시겠습니까? 동의하면 이 초과 근무가 취소됩니다.",
+        "success": "{name} ({period}) 철회에 동의했습니다"
+      },
+      "rejectRevocation": {
+        "confirm": "<bold>{name} ({period})</bold> 철회에 동의하지 않으시겠습니까? 이 초과 근무는 그대로 유지됩니다.",
+        "success": "{name} ({period}) 철회에 동의하지 않는다고 답변했습니다"
       },
       "create": "휴가 신청",
       "withdraw": {
@@ -606,12 +616,24 @@
   },
   "requiresBalance": "잔여량 필요",
   "returnsAt": "복직일",
+  "revocationHint": "직원이 동의해야만 철회됩니다. 동의하지 않거나 답변하지 않으면 승인된 초과 근무가 그대로 유지됩니다.",
+  "revocationNote": "철회 사유: {reason}",
+  "revocationReason": "철회 사유",
+  "revocationStatus": {
+    "options": {
+      "approved": "직원이 철회에 동의함",
+      "pending": "직원의 철회 동의 대기",
+      "rejected": "직원이 철회에 동의하지 않음"
+    }
+  },
+  "revokeOvertime": "초과 근무 철회 제안",
   "reviewReason": "검토 사유",
   "reviews": {
     "label": "신청 승인",
     "approved": "{employee}의 {name} 신청을 승인했습니다",
     "cancellationApproved": "{employee}의 {name} 취소 신청을 승인했습니다",
     "cancellationRejected": "{employee}의 {name} 취소 신청을 반려했습니다",
+    "revocationRequested": "{employee}에게 초과 근무 철회를 제안했습니다. 동의를 기다립니다",
     "rejected": "{employee}의 {name} 신청을 반려했습니다",
     "extraWorkApproved": "{employee}의 근무표 밖 시간을 승인했습니다",
     "extraWorkRejected": "{employee}의 근무표 밖 시간을 거절했습니다"
@@ -699,7 +721,7 @@
   "sourceNote": "보험, 세금 및 조정 근거",
   "staffing": {
     "label": "인력 수요",
-    "hint": "최근 8주간 같은 요일, 같은 시간대의 주문으로 건수를 예측하고, 같은 기간 바쁜 시간의 실제 제공 속도로 필요한 인원을 계산한 값입니다. 영업시간에는 구성원이 있는 팀마다 최소 1명이 필요하며, 팀별 인원은 현재 구성원 수를 넘지 않습니다. 근무 편성 시 참고용이며 근무가 자동으로 편성되지는 않습니다. ‘배정 인원’은 휴게 시간과 승인된 휴가를 빼고 팀이 지정되지 않은 근무를 포함한 인원이라 소수이거나 팀별 합계보다 많을 수 있습니다. 필요 인원보다 1명 이상 적으면 부족한 인원을 표시합니다. 팀 열은 ‘배정 / 필요’입니다.",
+    "hint": "최근 8주간 같은 요일, 같은 시간대의 주문으로 건수를 예측하고, 같은 기간 바쁜 시간의 실제 제공 속도로 필요한 인원을 계산한 값입니다. 영업시간에는 구성원이 있는 팀마다 최소 1명이 필요하며, 팀별 인원은 현재 구성원 수를 넘지 않습니다. 근무 편성 시 참고하세요. 자동 근무 편성도 이 인원을 기준으로 근무를 채웁니다. ‘배정 인원’은 휴게 시간과 승인된 휴가를 빼고 팀이 지정되지 않은 근무를 포함한 인원이라 소수이거나 팀별 합계보다 많을 수 있습니다. 필요 인원보다 1명 이상 적으면 부족한 인원을 표시합니다. 팀 열은 ‘배정 / 필요’입니다.",
     "hour": "시간대",
     "forecastOrders": "예상 주문 수",
     "insufficientData": "데이터 부족",
@@ -1173,8 +1195,21 @@
     "deleted": "{name}의 초안을 삭제했습니다",
     "publish": "초안 게시",
     "publishCount": "초안 게시({count})",
-    "publishHint": "이번 주 초안 {count}건을 게시합니다. 게시하면 직원에게 표시됩니다.",
-    "published": "근무 {count}건을 게시했습니다"
+    "publishHint": "이번 주 초안 {count}건을 게시합니다. 게시하면 직원에게 표시되고 알림도 전송됩니다.",
+    "published": "근무 {count}건을 게시했습니다",
+    "shortStaffed": "인원 부족",
+    "shortStaffedDeleted": "인원 부족 시간대를 삭제했습니다",
+    "shortStaffedKept": "인원이 부족한 시간대가 {count}개 남아 있으며 이번에는 게시되지 않습니다."
+  },
+  "autoSchedule": {
+    "label": "자동 근무 편성",
+    "hint": "필요 인원과 직원이 입력한 근무 가능 시간을 바탕으로 {range}에 부족한 근무를 채웁니다. 근무일에만 편성하며 1인당 하루 8시간, 주 40시간 이내입니다. 모두 초안으로 저장되므로 조정한 후 게시할 수 있습니다.",
+    "confirm": "초안 만들기",
+    "created": "초안 {count}건을 만듭니다",
+    "shortStaffed": "다음 {count}개 시간대는 가능한 직원이 없어 '인원 부족'으로 표시됩니다",
+    "empty": "이번 주는 인원이 충분하여 추가할 근무가 없습니다.",
+    "withoutAvailability": "근무 가능 시간을 입력하지 않아 편성되지 않음: {names}",
+    "result": "초안 {created}건을 만들었습니다. 인원 부족 시간대 {shortStaffed}개"
   },
   "team": "팀",
   "noTeam": "지정 안 함",

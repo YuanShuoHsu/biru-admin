@@ -3,7 +3,6 @@ import * as z from "zod";
 
 export const TWO_FACTOR_METHOD = {
   BACKUP_CODE: "backupCode",
-  OTP: "otp",
   TOTP: "totp",
 } as const;
 
