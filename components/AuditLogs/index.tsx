@@ -303,6 +303,7 @@ const FIELD_LABEL_KEYS = {
   impersonatedBy: "field.impersonatedBy",
   passwordReset: "field.passwordReset",
   revokedSessions: "field.revokedSessions",
+  twoFactorReset: "field.twoFactorReset",
   leaderboardConsentAt: "field.leaderboardConsentAt",
   nameRejectionNotifiedAt: "field.nameRejectionNotifiedAt",
   member: "field.member",
