@@ -17967,6 +17967,7 @@ export interface components {
        * @description 遲到保留到幾點
        */
       heldUntil: string;
+      /** @description 過了遲到保留時間就不能自己取消 */
       canCancel: boolean;
       /** @description 開始前 2 小時內不能再修改 */
       canModify: boolean;
@@ -27798,6 +27799,8 @@ export interface operations {
         /** @description 訂位日期（平台時區） */
         date: string;
         partySize: number;
+        /** @description 修改訂位時帶自己的訂位，原本占用的桌位視為可訂 */
+        reservationId?: string;
       };
       header?: never;
       path: {
