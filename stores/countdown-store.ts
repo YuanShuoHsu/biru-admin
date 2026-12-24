@@ -18,13 +18,13 @@ interface CountdownActions {
 
 export type CountdownStore = CountdownState & CountdownActions;
 
-// 比照 zustand createJSONStorage：瀏覽器封鎖儲存空間時讀取 localStorage 會拋錯，此時不保存
+// 比照 zustand createJSONStorage：瀏覽器封鎖儲存空間時讀取 sessionStorage 會拋錯，此時不保存
 const createCountdownStorage = ():
   | PersistStorage<CountdownState>
   | undefined => {
   let storage: Storage;
   try {
-    storage = localStorage;
+    storage = sessionStorage;
   } catch {
     return;
   }
@@ -61,6 +61,11 @@ const createCountdownStorage = ():
 };
 
 const COUNTDOWN_DURATION = 60;
+
+export const getEmailCountdownKey = (
+  action: "forgot-password" | "verify-email",
+  email: string,
+) => `${action}:${email.toLowerCase()}`;
 
 export const defaultInitState: CountdownState = {
   items: {},

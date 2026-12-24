@@ -386,8 +386,9 @@ const OrganizationsSlugInvitations = ({
             )}
           </ExpiresAtStack>
         ),
-        valueFormatter: (value: Date | string) =>
-          format.dateTime(new Date(value), "short"),
+        type: "dateTime",
+        valueFormatter: (value: Date) => format.dateTime(value, "short"),
+        valueGetter: (value: string) => new Date(value),
       },
     ],
     [
