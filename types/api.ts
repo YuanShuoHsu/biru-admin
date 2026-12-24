@@ -1368,6 +1368,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/users/{id}/two-factor": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** 重設使用者的兩步驟驗證與通行金鑰 */
+    delete: operations["UsersController_resetTwoFactor"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/banners/active": {
     parameters: {
       query?: never;
@@ -23965,6 +23982,32 @@ export interface operations {
         "application/json": components["schemas"]["IdsDto"];
       };
     };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  UsersController_resetTwoFactor: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
     responses: {
       200: {
         headers: {
