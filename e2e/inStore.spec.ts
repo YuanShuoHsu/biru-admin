@@ -3,7 +3,7 @@ import { type Page, expect } from "@playwright/test";
 import { API_URL, getJson } from "./catalogItems";
 import { confirmDialog, openDialog } from "./dialogs";
 import { pollPrinter } from "./printer";
-import { test } from "./stores";
+import { addDiningTables, test } from "./stores";
 
 const openInStore = (page: Page, slug: string) =>
   page.goto(`/en/organizations/${slug}/in-store`);
@@ -17,9 +17,11 @@ test("makes table and counter QR codes, replaces them and brings the old ones ba
   page,
   playwright,
   store,
+  storeAdmin,
 }) => {
   test.slow();
 
+  await addDiningTables(storeAdmin, store.slug, [2, 5]);
   await openInStore(page, store.slug);
   const tables = cardOf(page, "Table ordering QR code");
   const counter = cardOf(page, "Counter ordering QR code");
@@ -27,19 +29,9 @@ test("makes table and counter QR codes, replaces them and brings the old ones ba
     (await card.getByText(/^https?:\/\//).textContent()) ?? "";
 
   await test.step("table QR code", async () => {
-    const dialog = await openDialog(page, "Set dine-in tables");
-    await dialog.getByRole("textbox", { name: "Dine-in tables" }).fill("3");
-    await dialog.getByRole("button", { name: "Confirm" }).click();
-    await expect(
-      page.getByText(`Dine-in tables updated for ${store.name}`),
-    ).toBeVisible();
-
-    const tableNumber = tables.getByRole("textbox", { name: "Table number" });
-    await tableNumber.fill("4");
-    await expect(
-      tables.getByText("Enter a table number from 1 to 3"),
-    ).toBeVisible();
-    await tableNumber.fill("2");
+    await tables.getByRole("combobox", { name: "Table number" }).click();
+    await expect(page.getByRole("option")).toHaveText(["Table 2", "Table 5"]);
+    await page.getByRole("option", { name: "Table 2" }).click();
     await expect(tables.getByText(/tableNumber=2&tableToken=/)).toBeVisible();
     const [download] = await Promise.all([
       page.waitForEvent("download"),
@@ -150,9 +142,11 @@ test("sets up the invoice printer, shows its password once, resets and removes i
 test("prints a slip for every table and for the counter on the invoice printer", async ({
   page,
   store,
+  storeAdmin,
 }) => {
   test.slow();
 
+  await addDiningTables(storeAdmin, store.slug, [1, 2, 3]);
   await openInStore(page, store.slug);
   const tables = cardOf(page, "Table ordering QR code");
   const counter = cardOf(page, "Counter ordering QR code");
@@ -161,9 +155,6 @@ test("prints a slip for every table and for the counter on the invoice printer",
     name: "Print all table cards",
   });
 
-  const dialog = await openDialog(page, "Set dine-in tables");
-  await dialog.getByRole("textbox", { name: "Dine-in tables" }).fill("3");
-  await confirmDialog(page, "Set dine-in tables");
   await expect(printAll).toBeDisabled();
 
   await printer.getByRole("button", { name: "Set up printer" }).click();
