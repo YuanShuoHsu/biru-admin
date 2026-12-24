@@ -598,6 +598,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/attendance/shift-drafts/generate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * 自動排出一週的班表草稿
+     * @description 依人力需求預測補足已排班次與草稿不夠的時段，只排員工填了可上班時段的工作日，每日 8 小時、每週 40 小時以內；補不滿的時段建立沒有員工的草稿。重排會先移除該週舊的缺人草稿，已有員工的草稿不動。dryRun 只回傳結果。
+     */
+    post: operations["AttendanceShiftDraftsController_generateDrafts"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/attendance/shift-drafts/publish": {
     parameters: {
       query?: never;
@@ -609,7 +629,7 @@ export interface paths {
     put?: never;
     /**
      * 發布班表草稿
-     * @description 依排班規則檢查後建立正式班次並移除草稿；任一筆不通過則整批不發布。dryRun 只檢查。
+     * @description 依排班規則檢查後建立正式班次、移除草稿並通知有班的員工；任一筆不通過則整批不發布。dryRun 只檢查。
      */
     post: operations["AttendanceShiftDraftsController_publishDrafts"];
     delete?: never;
@@ -9604,9 +9624,10 @@ export interface components {
     };
     AttendanceShiftDraftResponseDto: {
       id: string;
-      employeeId: string;
-      employeeName: string;
-      employeeEmail: string;
+      /** @description 還缺人的時段為 null */
+      employeeId: string | null;
+      employeeName: string | null;
+      employeeEmail: string | null;
       teamId: string | null;
       teamName: string | null;
       /** Format: date-time */
@@ -9620,6 +9641,45 @@ export interface components {
     };
     CreateAttendanceShiftDraftsDto: {
       shifts: components["schemas"]["CreateAttendanceShiftDto"][];
+    };
+    GenerateAttendanceShiftDraftsDto: {
+      /** @description 要排的一週第一天（YYYY-MM-DD），往後 7 天為範圍 */
+      week: string;
+      /** @description 只回傳預計結果，不建立草稿 */
+      dryRun?: boolean;
+    };
+    AttendanceGeneratedDraftResponseDto: {
+      /** @description dryRun 時不回傳 */
+      id?: string;
+      teamId: string | null;
+      teamName: string | null;
+      /** Format: date-time */
+      startsAt: string;
+      /** Format: date-time */
+      endsAt: string;
+      employeeId: string;
+      employeeName: string;
+    };
+    AttendanceShortStaffedDraftResponseDto: {
+      /** @description dryRun 時不回傳 */
+      id?: string;
+      teamId: string | null;
+      teamName: string | null;
+      /** Format: date-time */
+      startsAt: string;
+      /** Format: date-time */
+      endsAt: string;
+    };
+    AttendanceUnscheduledEmployeeResponseDto: {
+      employeeId: string;
+      employeeName: string;
+    };
+    GenerateAttendanceShiftDraftsResponseDto: {
+      created: components["schemas"]["AttendanceGeneratedDraftResponseDto"][];
+      /** @description 有空的人排完後仍缺人的時段 */
+      shortStaffed: components["schemas"]["AttendanceShortStaffedDraftResponseDto"][];
+      /** @description 這一週沒有填可上班時段，所以不排的員工 */
+      withoutAvailability: components["schemas"]["AttendanceUnscheduledEmployeeResponseDto"][];
     };
     PublishAttendanceShiftDraftsDto: {
       ids: string[];
@@ -22667,6 +22727,38 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AttendanceShiftDraftsController_generateDrafts: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["GenerateAttendanceShiftDraftsDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["GenerateAttendanceShiftDraftsResponseDto"];
+        };
       };
       /** @description Internal server error */
       500: {

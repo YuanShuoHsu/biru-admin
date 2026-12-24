@@ -140,6 +140,8 @@ export type AttendanceSettings =
   components["schemas"]["AttendanceSettingsResponseDto"];
 export type OccupationalIndustryRate =
   components["schemas"]["OccupationalIndustryRateResponseDto"];
+export type AttendanceGeneratedDrafts =
+  components["schemas"]["GenerateAttendanceShiftDraftsResponseDto"];
 export type AttendanceCopyWeekResult =
   components["schemas"]["AttendanceCopyWeekResponseDto"];
 export type PayrollStatement =
