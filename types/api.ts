@@ -16573,6 +16573,21 @@ export interface components {
       /** @description 限購；只有設了每日限量才可設，且不得大於每日限量。null 代表不限購；需 menu:update 才能改 */
       eligibleQuantity?: components["schemas"]["EligibleQuantityDto"] | null;
     };
+    OrderMenuPromotionResponseDto: {
+      id: string;
+      /** @description 依請求語系的促銷名稱 */
+      name: string;
+      /** @description 套用後每份的價格，不含客製與加購；一定低於 offer.price，但可能高於 priceSpecification 的價格 */
+      price: string;
+      /** @description 只有登入的會員才套用 */
+      isMemberOnly: boolean;
+      /** @description 每週重複的時段，以下單時間判斷；null = 不限時段 */
+      availableHours: string | null;
+      /** Format: date-time */
+      validFrom: string | null;
+      /** Format: date-time */
+      validThrough: string | null;
+    };
     ModifierResponseDto: {
       id: string;
       menuId: string;
@@ -16625,6 +16640,8 @@ export interface components {
       priceSpecification?:
         | components["schemas"]["PriceSpecificationDto"]
         | null;
+      /** @description 啟用中的自動促銷，含還沒開始、不在時段內與只限會員的；下單只套符合條件的最低價。作為套餐選項時不套用 */
+      promotions: components["schemas"]["OrderMenuPromotionResponseDto"][];
       /** Format: date-time */
       createdAt: string;
       /** Format: date-time */
@@ -16968,6 +16985,10 @@ export interface components {
       unitPrice: string | null;
       /** @description unitPrice × quantity，扣掉預購券抵的金額；unitPrice 為 null 時為 null */
       amount: string | null;
+      /** @description 已算進 unitPrice 的自動促銷，用預購券的份數不套用；沒有套用時為空陣列，unitPrice 為 null 時為 null */
+      promotions:
+        | components["schemas"]["OrderItemPromotionSnapshotDto"][]
+        | null;
       /** @description unitPrice 為 null 的原因；能計價時為 null */
       unavailable: components["schemas"]["OrderItemUnavailableDto"] | null;
       /** @description 用預購券抵掉的金額；amount 已扣除。unitPrice 為 null 時為 null */
@@ -17005,6 +17026,10 @@ export interface components {
       unitPrice: string | null;
       /** @description unitPrice × quantity，扣掉預購券抵的金額；unitPrice 為 null 時為 null */
       amount: string | null;
+      /** @description 已算進 unitPrice 的自動促銷，用預購券的份數不套用；沒有套用時為空陣列，unitPrice 為 null 時為 null */
+      promotions:
+        | components["schemas"]["OrderItemPromotionSnapshotDto"][]
+        | null;
       /** @description unitPrice 為 null 的原因；能計價時為 null */
       unavailable: components["schemas"]["OrderItemUnavailableDto"] | null;
       id: string;
