@@ -22,7 +22,7 @@ interface RequestStatusChipsProps {
 const RequestStatusChips = ({ request }: RequestStatusChipsProps) => {
   const tAttendance = useTranslations("attendance");
 
-  const { revocationStatus, status } = request;
+  const { kind, openShiftStatus, revocationStatus, status } = request;
 
   const revocationVisible =
     revocationStatus === "pending"
@@ -40,6 +40,14 @@ const RequestStatusChips = ({ request }: RequestStatusChipsProps) => {
         <Chip
           color={revocationStatus === "pending" ? "warning" : "default"}
           label={tAttendance(`revocationStatus.options.${revocationStatus}`)}
+          size="small"
+          variant="outlined"
+        />
+      )}
+      {kind === "release" && status === "approved" && openShiftStatus && (
+        <Chip
+          color={openShiftStatus === "filled" ? "success" : "default"}
+          label={tAttendance(`openShifts.status.${openShiftStatus}`)}
           size="small"
           variant="outlined"
         />

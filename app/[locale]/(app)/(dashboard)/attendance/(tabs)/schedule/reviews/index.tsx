@@ -50,6 +50,8 @@ import type { Organization } from "@/types/organizations";
 
 import {
   attendancePath,
+  formatShiftSwap,
+  getReviewReason,
   getStatutoryLeaveName,
   isRevocationPending,
   isUpcomingOvertime,
@@ -283,14 +285,28 @@ const Reviews = ({
     [mutate, organizationSlug, setDialog, tAttendance],
   );
 
-  const isReviewable = useCallback(
+  const isOwn = useCallback(
     ({
+      counterpartEmployeeId,
       employeeId: requestEmployeeId,
-      status,
-    }: Pick<AttendanceRequest, "employeeId" | "status">) =>
-      (status === "pending" || status === "cancellationPending") &&
-      (canReviewOwn || requestEmployeeId !== employeeId),
+    }: Pick<AttendanceRequest, "counterpartEmployeeId" | "employeeId">) =>
+      !canReviewOwn &&
+      !!employeeId &&
+      [counterpartEmployeeId, requestEmployeeId].includes(employeeId),
     [canReviewOwn, employeeId],
+  );
+
+  const isReviewable = useCallback(
+    (
+      request: Pick<
+        AttendanceRequest,
+        "counterpartEmployeeId" | "employeeId" | "status"
+      >,
+    ) =>
+      (request.status === "pending" ||
+        request.status === "cancellationPending") &&
+      !isOwn(request),
+    [isOwn],
   );
 
   const selectedRows = useMemo(
@@ -365,21 +381,22 @@ const Reviews = ({
                   {canViewAuditLog && <AuditLogButton resourceId={row.id} />}
                   {canReview &&
                     (row.status === "pending" ||
-                      row.status === "cancellationPending") && (
+                      row.status === "cancellationPending" ||
+                      row.status === "counterpartPending") && (
                       <>
                         <Tooltip
                           title={
-                            !canReviewOwn && row.employeeId === employeeId
+                            isOwn(row)
                               ? tAttendance("errors.cannotReviewSelf")
-                              : reviewTitle(row, "approved")
+                              : row.status === "counterpartPending"
+                                ? tAttendance("errors.swapCounterpartPending")
+                                : reviewTitle(row, "approved")
                           }
                         >
                           <span>
                             <IconButton
                               color="success"
-                              disabled={
-                                !canReviewOwn && row.employeeId === employeeId
-                              }
+                              disabled={!isReviewable(row)}
                               onClick={() => handleReview(row, "approved")}
                               size="small"
                             >
@@ -389,7 +406,7 @@ const Reviews = ({
                         </Tooltip>
                         <Tooltip
                           title={
-                            !canReviewOwn && row.employeeId === employeeId
+                            isOwn(row)
                               ? tAttendance("errors.cannotReviewSelf")
                               : reviewTitle(row, "rejected")
                           }
@@ -397,9 +414,7 @@ const Reviews = ({
                           <span>
                             <IconButton
                               color="error"
-                              disabled={
-                                !canReviewOwn && row.employeeId === employeeId
-                              }
+                              disabled={isOwn(row)}
                               onClick={() => handleReview(row, "rejected")}
                               size="small"
                             >
@@ -478,6 +493,15 @@ const Reviews = ({
         valueFormatter: (value: string) => date(value),
       },
       {
+        field: "counterpartEmployeeName",
+        filterable: false,
+        headerName: tAttendance("swap.counterpart"),
+        renderCell: renderEmptyableCell,
+        sortable: false,
+        valueGetter: (_value, row: AttendanceRequest) =>
+          formatShiftSwap(tAttendance, format, row),
+      },
+      {
         field: "status",
         filterOperators: enumFilterOperators,
         headerName: tAttendance("status.label"),
@@ -500,6 +524,8 @@ const Reviews = ({
         headerName: tAttendance("reviewReason"),
         maxWidth: 320,
         renderCell: renderEmptyableCell,
+        valueGetter: (_value, row: AttendanceRequest) =>
+          getReviewReason(tAttendance, row),
       },
       {
         field: "revocationReason",
@@ -510,7 +536,6 @@ const Reviews = ({
       },
     ],
     [
-      canReviewOwn,
       canReview,
       canViewAuditLog,
       date,
@@ -519,8 +544,11 @@ const Reviews = ({
       enumFilterOperators,
       enumOptions.kind,
       enumOptions.status,
+      format,
       handleReview,
       handleRevoke,
+      isOwn,
+      isReviewable,
       leaveTypeOptions,
       reviewTitle,
       stringFilterOperators,
@@ -557,9 +585,9 @@ const Reviews = ({
         columns={columns}
         filterMode="server"
         filterModel={filterModel}
-        isRowSelectable={({ row: { employeeId, status } }) =>
-          isReviewable({ employeeId, status })
-        }
+        isRowSelectable={({
+          row: { counterpartEmployeeId, employeeId, status },
+        }) => isReviewable({ counterpartEmployeeId, employeeId, status })}
         loading={loading || isValidating}
         onFilterModelChange={handleFilterModelChange}
         onPaginationModelChange={handlePaginationModelChange}

@@ -52,6 +52,7 @@
   "approve": "核准",
   "approveCancellation": "核准取消",
   "approveRevocation": "同意撤銷",
+  "approveSwap": "同意換班",
   "assignParentalChild": "確認子女歸戶",
   "balances": {
     "actions": {
@@ -86,6 +87,7 @@
   "cancelLeave": "申請撤假",
   "cancelOvertime": "申請取消加班",
   "cancelReason": "取消原因",
+  "cancelRelease": "收回讓班",
   "cancelShift": "取消班次",
   "cancelShiftIrreversible": "<bold>{name}</bold> 的班次目前不符合排班規則，取消後無法復原：{reason}",
   "caseReference": {
@@ -253,7 +255,8 @@
     "weeklyRestRequired": "每週（週一至週日）須有 1 天例假與 1 天休息日：正常工作日最多 5 天，排班日最多 6 天。",
     "weeklyScheduleRequiresReview": "每週排定工作日時數超過 40 小時，請確認班表。",
     "withholdingTableOutdated": "系統尚未更新本年度的薪資所得扣繳稅額表與退職所得定額免稅金額。",
-    "workPermitRequired": "此員工的法定身分須持有有效工作許可，班次或出勤日期不在工作許可期間內。"
+    "workPermitRequired": "此員工的法定身分須持有有效工作許可，班次或出勤日期不在工作許可期間內。",
+    "swapCounterpartPending": "要等對方先同意換班"
   },
   "eventAction": {
     "options": {
@@ -300,7 +303,10 @@
     "options": {
       "correction": "補打卡",
       "leave": "請假",
-      "overtime": "加班"
+      "overtime": "加班",
+      "swap": "換班",
+      "release": "讓班",
+      "claim": "認領空班"
     }
   },
   "label": "人事",
@@ -578,6 +584,7 @@
   "reject": "駁回",
   "rejectCancellation": "駁回取消",
   "rejectRevocation": "不同意撤銷",
+  "rejectSwap": "不同意換班",
   "repeatWeeks": "每週重複次數",
   "reportedAt": "已報備時間",
   "remainingMinutes": "剩餘額度",
@@ -609,6 +616,18 @@
       },
       "return": {
         "success": "已送出 {name}（{period}）的提前復職申請"
+      },
+      "approveSwap": {
+        "confirm": "確定同意和 <bold>{name}</bold> 換班嗎？主管核准後，你改上 <bold>{period}</bold>，{name} 改上你的 {ownPeriod}。",
+        "success": "已同意和 {name} 換班，待主管審核"
+      },
+      "rejectSwap": {
+        "confirm": "確定不同意和 <bold>{name}</bold> 換班嗎？你仍上 <bold>{ownPeriod}</bold>。",
+        "success": "已回覆不同意和 {name} 換班"
+      },
+      "cancelRelease": {
+        "confirm": "確定要收回讓出的 <bold>{period}</bold> 嗎？收回後同事就不能認領，這個班照常由你上。",
+        "success": "已收回 {period} 的讓班"
       }
     },
     "label": "申請紀錄",
@@ -757,7 +776,40 @@
       "cancelled": "已取消",
       "pending": "待審核",
       "rejected": "已駁回",
-      "withdrawn": "已撤回"
+      "withdrawn": "已撤回",
+      "counterpartPending": "待同事同意"
+    }
+  },
+  "swap": {
+    "hint": "同事同意、主管核准後才會換班；在那之前，你還是要上原本的班。",
+    "candidate": "要換的班",
+    "noCandidates": "前後 14 天內沒有可以交換的班。",
+    "counterpart": "換班對象",
+    "exchange": "{name} 的 {period}",
+    "ownExchange": "{name} 換你的 {period}",
+    "declined": "對方不同意換班"
+  },
+  "release": {
+    "hint": "主管核准後，同團隊的同事就能認領這個班。還沒有人接手前，這個班仍由你負責。"
+  },
+  "openShifts": {
+    "label": "空班",
+    "hint": "這裡列出你的團隊可以認領的班。送出認領後，主管核准才會排進你的班表。",
+    "claimed": "已認領，待主管審核",
+    "claim": "認領",
+    "claimConfirm": "確定要認領 <bold>{period}</bold> 的班嗎？主管核准後就由你上這個班。",
+    "claimSuccess": "已認領 {period} 的班，待主管審核",
+    "claims": "{count} 人認領",
+    "releasedBy": "由 {name} 讓出，有人接手前仍由 {name} 上班。",
+    "unassigned": "發布班表時還缺人的時段。",
+    "close": "關閉空班",
+    "closeHint": "關閉後員工就不能再認領，已送出的認領也會結束。",
+    "closeSuccess": "已關閉 {period} 的空班",
+    "unavailable": "已由別人接手或不再開放",
+    "status": {
+      "open": "等人認領",
+      "filled": "已有人接手",
+      "closed": "不再開放"
     }
   },
   "studentVacations": {
@@ -1199,7 +1251,8 @@
     "published": "已發布 {count} 個班次",
     "shortStaffed": "缺人",
     "shortStaffedDeleted": "已刪除缺人時段",
-    "shortStaffedKept": "還有 {count} 個時段缺人，這次不會發布。"
+    "publishedOpen": "已開放 {count} 個空班",
+    "openShortStaffed": "把 {count} 個缺人時段開放給員工認領"
   },
   "autoSchedule": {
     "label": "自動排班",

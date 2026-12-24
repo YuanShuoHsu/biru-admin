@@ -11,6 +11,7 @@ import useSWR, { mutate as mutateCache } from "swr";
 import AutoScheduleDialog from "./AutoScheduleDialog";
 import CopyWeekDialog from "./CopyWeekDialog";
 import DayKindDialog from "./DayKindDialog";
+import OpenShiftDetails from "./OpenShiftDetails";
 import PublishDraftsDialog from "./PublishDraftsDialog";
 
 import BatchSkippedList from "../../../BatchSkippedList";
@@ -47,6 +48,7 @@ import type {
   AttendanceGeneratedDrafts,
   AttendanceRequest,
   AttendanceCopyWeekResult,
+  AttendanceOpenShift,
   AttendanceShift,
   AttendanceShiftDraft,
   AttendanceShiftType,
@@ -59,8 +61,10 @@ import {
   ATTENDANCE_CALENDAR_VIEWS,
   attendanceCalendarPath,
   attendanceCalendarRange,
+  attendanceOpenShiftsPath,
   attendancePath,
   attendanceShiftDraftsPath,
+  formatScheduledShift,
   getStatutoryLeaveName,
   type AttendanceCalendarView,
 } from "@/utils/attendance";
@@ -77,6 +81,7 @@ const ToolbarStack = styled(Stack)(({ theme }) => ({
 }));
 
 const DRAFT_CLASS_NAME = "attendance-shift-draft";
+const OPEN_SHIFT_CLASS_NAME = "attendance-open-shift";
 
 const CalendarBox = styled(Box, {
   shouldForwardProp: (prop) => prop !== "breakPatterns",
@@ -88,6 +93,10 @@ const CalendarBox = styled(Box, {
     [`& .${DRAFT_CLASS_NAME}`]: {
       opacity: 0.6,
       outline: `1px dashed ${theme.vars.palette.text.primary}`,
+      outlineOffset: -1,
+    },
+    [`& .${OPEN_SHIFT_CLASS_NAME}`]: {
+      outline: `1px dashed ${theme.vars.palette.error.main}`,
       outlineOffset: -1,
     },
     ...Object.fromEntries(
@@ -229,11 +238,23 @@ const Calendar = ({
     { keepPreviousData: true },
   );
 
+  const {
+    data: openShifts = [],
+    error: openShiftsError,
+    isLoading: openShiftsLoading,
+    mutate: mutateOpenShifts,
+  } = useSWR(
+    attendanceOpenShiftsPath(organizationSlug, from, to),
+    (url: string) => fetcher<AttendanceOpenShift[]>(url),
+    { keepPreviousData: true },
+  );
+
   const mutate = useCallback(() => {
     mutateDayKinds();
     mutateDrafts();
+    mutateOpenShifts();
     mutateShifts();
-  }, [mutateDayKinds, mutateDrafts, mutateShifts]);
+  }, [mutateDayKinds, mutateDrafts, mutateOpenShifts, mutateShifts]);
 
   const {
     data: leaves = [],
@@ -427,6 +448,19 @@ const Calendar = ({
           ...(draft.teamName ? [draft.teamName] : []),
         ].join(tCommon("middleDot")),
       })),
+      ...openShifts.map(({ claims, endsAt, id, startsAt, teamName }) => ({
+        className: OPEN_SHIFT_CLASS_NAME,
+        color: "red" as const,
+        end: endsAt,
+        id,
+        readOnly: true,
+        start: startsAt,
+        title: [
+          tAttendance("openShifts.label"),
+          ...(teamName ? [teamName] : []),
+          tAttendance("openShifts.claims", { count: claims }),
+        ].join(tCommon("middleDot")),
+      })),
     ],
     [
       breaks,
@@ -436,6 +470,7 @@ const Calendar = ({
       employeeLabel,
       holidays,
       leaves,
+      openShifts,
       pendingSubstitutes,
       shifts,
       tAttendance,
@@ -1028,9 +1063,41 @@ const Calendar = ({
     ],
   );
 
-  const assignedDrafts = useMemo(
-    () => drafts.filter(({ employeeId }) => employeeId),
-    [drafts],
+  const handleOpenOpenShift = useCallback(
+    (openShift: AttendanceOpenShift) =>
+      setDialog({
+        confirmText: tAttendance("openShifts.close"),
+        content: (
+          <OpenShiftDetails canClose={canUpdate} openShift={openShift} />
+        ),
+        onConfirm: async () => {
+          try {
+            await fetcher(
+              attendancePath(
+                organizationSlug,
+                "org",
+                `open-shifts/${openShift.id}/close`,
+              ),
+              { method: "PATCH" },
+            );
+
+            enqueueSnackbar(
+              tAttendance("openShifts.closeSuccess", {
+                period: formatScheduledShift(format, openShift),
+              }),
+              { variant: "success" },
+            );
+          } catch (error) {
+            enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+          }
+
+          mutate();
+        },
+        open: true,
+        showConfirm: canUpdate,
+        title: tAttendance("openShifts.label"),
+      }),
+    [canUpdate, format, mutate, organizationSlug, setDialog, tAttendance],
   );
 
   const handlePublishDrafts = useCallback(
@@ -1039,17 +1106,16 @@ const Calendar = ({
         confirmText: tAttendance("shiftDrafts.publish"),
         content: (
           <PublishDraftsDialog
-            drafts={assignedDrafts}
+            drafts={drafts}
             onPublished={mutate}
             organizationSlug={organizationSlug}
-            shortStaffedCount={drafts.length - assignedDrafts.length}
           />
         ),
         formId: "attendance-publish-drafts-form",
         open: true,
         title: tAttendance("shiftDrafts.publish"),
       }),
-    [assignedDrafts, drafts, mutate, organizationSlug, setDialog, tAttendance],
+    [drafts, mutate, organizationSlug, setDialog, tAttendance],
   );
 
   const handleEventEditingStart = useCallback<
@@ -1079,9 +1145,27 @@ const Calendar = ({
 
       const draft = drafts.find(({ id }) => id === eventDetails.occurrence.id);
 
-      if (draft && canUpdate) handleOpenDraft(draft);
+      if (draft) {
+        if (canUpdate) handleOpenDraft(draft);
+        return;
+      }
+
+      const openShift = openShifts.find(
+        ({ id }) => id === eventDetails.occurrence.id,
+      );
+
+      if (openShift) handleOpenOpenShift(openShift);
     },
-    [canUpdate, drafts, handleCreate, handleOpenDraft, handleOpenShift, shifts],
+    [
+      canUpdate,
+      drafts,
+      handleCreate,
+      handleOpenDraft,
+      handleOpenOpenShift,
+      handleOpenShift,
+      openShifts,
+      shifts,
+    ],
   );
 
   const handleEventsChange = useCallback(
@@ -1247,7 +1331,7 @@ const Calendar = ({
               {tAttendance("schedule.copyWeek")}
             </Button>
           )}
-          {view === "week" && !!assignedDrafts.length && (
+          {view === "week" && !!drafts.length && (
             <Button
               onClick={handlePublishDrafts}
               size="small"
@@ -1255,7 +1339,7 @@ const Calendar = ({
               variant="outlined"
             >
               {tAttendance("shiftDrafts.publishCount", {
-                count: assignedDrafts.length,
+                count: drafts.length,
               })}
             </Button>
           )}
@@ -1264,14 +1348,20 @@ const Calendar = ({
       {!isServerRange &&
         (shiftsLoading ||
           draftsLoading ||
+          openShiftsLoading ||
           dayKindsLoading ||
           leavesLoading) && <LinearProgress />}
-      {(shiftsError || draftsError || dayKindsError || leavesError) && (
+      {(shiftsError ||
+        draftsError ||
+        openShiftsError ||
+        dayKindsError ||
+        leavesError) && (
         <ErrorAlert
           onRetry={() =>
             Promise.all([
               mutateDayKinds(),
               mutateDrafts(),
+              mutateOpenShifts(),
               mutateShifts(),
               mutateLeaves(),
             ])
