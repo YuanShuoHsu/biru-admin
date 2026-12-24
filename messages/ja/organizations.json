@@ -80,6 +80,72 @@
     }
   },
   "createdAt": "作成日",
+  "diningTables": {
+    "actions": {
+      "batchDelete": {
+        "cancel": "一括削除をキャンセル",
+        "submit": "選択したテーブルを削除（{count}）",
+        "title": "テーブルを一括削除"
+      },
+      "batchUpdate": {
+        "cancel": "一括編集をキャンセル",
+        "submit": "選択したテーブルを編集（{count}）",
+        "title": "テーブルを一括編集"
+      },
+      "create": {
+        "success": "テーブルを {count} 卓追加しました",
+        "title": "テーブルを追加"
+      },
+      "delete": {
+        "confirm": "<bold>{tables}</bold> を削除しますか？これらのテーブルを含む組み合わせも削除され、テーブルの QR コードからは注文できなくなります。",
+        "success": "{tables} を削除しました",
+        "title": "テーブルを削除"
+      },
+      "label": "操作",
+      "update": {
+        "hint": "今後の予約にのみ反映されます。すでに入っている予約のテーブルは変わりません。",
+        "success": "{tables} を更新しました",
+        "title": "テーブルを編集"
+      }
+    },
+    "blocked": {
+      "hint": "次の予約がまだ終わっていません。「予約」ページで席を変更するかキャンセルしてから、テーブルを削除してください。",
+      "title": "テーブルに予約が入っています"
+    },
+    "combinations": {
+      "actions": {
+        "create": {
+          "success": "組み合わせ {tables} を追加しました",
+          "title": "組み合わせを追加"
+        },
+        "delete": {
+          "confirm": "組み合わせ <bold>{tables}</bold> を削除しますか？すでに入っている予約には影響しません。",
+          "success": "組み合わせ {tables} を削除しました",
+          "title": "組み合わせを削除"
+        }
+      },
+      "hint": "条件に合う 1 卓がないときにだけ、ここの組み合わせを予約に使います。実際にくっつけられるテーブルだけを登録してください。",
+      "label": "くっつけられるテーブル",
+      "tables": "テーブル番号"
+    },
+    "firstTable": "最初のテーブル番号",
+    "hint": "予約はここのテーブル番号と人数に合わせて自動で席を割り当てます。店全体で最大 {seats} 名まで座れます。",
+    "label": "テーブル",
+    "lastTable": {
+      "helperText": "連続した番号をまとめて追加します。1 卓だけなら同じ番号を入力してください",
+      "label": "最後のテーブル番号"
+    },
+    "maxPartySize": {
+      "helperText": "このテーブルに座れる最大人数です。店全体の席数の計算にも使います",
+      "label": "最大人数"
+    },
+    "minPartySize": {
+      "helperText": "このテーブルに案内する最少人数",
+      "label": "最少人数"
+    },
+    "table": "{number} 番テーブル",
+    "tableNumber": "テーブル番号"
+  },
   "ecpayMerchants": {
     "hash": {
       "description": "HashKey と HashIV は書き込み専用で、保存後は表示されません。加盟店を更新するときは再入力してください。",
@@ -115,25 +181,16 @@
       "label": "カウンター注文 QR コード"
     },
     "dineIn": {
-      "actions": {
-        "updateTableCount": {
-          "success": "{name} の店内テーブル数を更新しました",
-          "title": "店内テーブル数を設定"
-        }
-      },
       "label": "テーブル注文 QR コード",
+      "manageTables": "テーブルを管理",
       "tableCount": {
-        "helperText": "テーブル番号は 1 からこの数までです（最大 {max}）。減らすと、範囲外のテーブルの QR コードは無効になります",
         "label": "店内テーブル数",
-        "notSet": "店内テーブル数を設定すると、テーブルの QR コードを作成できます",
-        "placeholder": "店内テーブル数を入力してください",
+        "notSet": "テーブルがまだありません。追加するとテーブルのQRコードを作成できます",
         "value": "{count} 卓"
       },
       "tableNumber": {
         "helperText": "印刷した QR コードは長期間有効です。該当する番号のテーブルに貼ってください",
-        "invalid": "テーブル番号は 1〜{count} で入力してください",
-        "label": "テーブル番号",
-        "placeholder": "テーブル番号を入力してください"
+        "label": "テーブル番号"
       }
     },
     "diningRules": {
@@ -534,12 +591,16 @@
         "confirm": "以下の項目をキャンセルして通知しますか？この操作は元に戻せません。",
         "manualRefund": "別途返金が必要な注文 {count} 件は処理されません",
         "refund": "支払い済みの注文 {count} 件をキャンセルし、支払額を全額返金して、お客様にメールで通知します",
+        "reservations": "{count} 件の予約をキャンセルし、お客様にメールで通知します",
         "tickets": "順番待ち番号 {count} 件をキャンセルし、お客様にメールで通知します",
         "title": "キャンセルして通知",
         "unpaid": "未払いの注文 {count} 件をキャンセルし、お客様にメールで通知します"
       },
       "refundOrders": {
         "label": "自動でキャンセル・返金できる注文（{count} 件）"
+      },
+      "reservations": {
+        "label": "予約（{count} 件）"
       },
       "results": {
         "interrupted": "残りの項目はまだ結果を確認できていません。もう一度「キャンセルして通知」を押してください。処理済みの項目が二重に返金されることはありません。",

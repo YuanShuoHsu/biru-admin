@@ -1,0 +1,102 @@
+{
+  "actions": {
+    "booked": {
+      "confirm": "确定要把 <bold>{name}</bold>（{time}）退回已订位吗？用在误按入座的时候。",
+      "title": "退回已订位"
+    },
+    "cancelled": {
+      "confirm": "确定要取消 <bold>{name}</bold>（{time}）的订位吗？会发邮件通知客人，取消后无法恢复。",
+      "title": "取消订位"
+    },
+    "label": "操作",
+    "move": {
+      "hint": {
+        "booked": "换桌后会发邮件通知客人新的桌号。",
+        "seated": "客人已经入座，换桌不会另外发邮件。"
+      },
+      "success": "已把 {name} 换到 {tables}",
+      "title": "换桌"
+    },
+    "noShow": {
+      "confirm": "确定要将 <bold>{name}</bold>（{time}）标记为未到吗？桌位会释出，并计入客人的未到次数。",
+      "title": "未到"
+    },
+    "reprint": {
+      "success": "已送到发票打印机",
+      "title": "补打预约小单"
+    },
+    "seated": {
+      "confirm": "确定要带 <bold>{name}</bold>（{time}）入座 <bold>{tables}</bold> 吗？",
+      "title": "入座"
+    },
+    "success": "{name} 已更新为“{status}”"
+  },
+  "anonymous": "已清除的姓名",
+  "cancelReason": {
+    "customer": "客人取消",
+    "staff": "店员取消",
+    "storeClosed": "临时公休取消"
+  },
+  "columns": {
+    "name": "姓名",
+    "note": "备注",
+    "partySize": "人数",
+    "phoneNumber": "电话",
+    "status": "状态",
+    "tables": "桌号",
+    "time": "时段"
+  },
+  "date": "日期",
+  "dayOffset": {
+    "next": "后一天",
+    "previous": "前一天",
+    "today": "今天"
+  },
+  "flags": {
+    "closedBySpecialHours": {
+      "hint": "这个时段已设为临时公休，请在本页上方点“取消并通知”",
+      "label": "临时公休"
+    },
+    "kept": "已确认会来",
+    "overdue": {
+      "hint": "已超过保留时间 {time}，请联系客人或标记未到",
+      "label": "已逾时"
+    },
+    "slip": {
+      "pending": {
+        "hint": "排队打印中；发票打印机离线时，恢复连接后会自动打印",
+        "label": "小单还没打印"
+      },
+      "unknown": {
+        "hint": "已发送到发票打印机，但没收到打印结果。没看到小单时请补打",
+        "label": "请确认小单"
+      }
+    },
+    "tableInUse": {
+      "hint": "订位快开始了，但这张桌最近 2 小时还有人点餐，请确认客人走了没，需要时提醒客人或换桌",
+      "label": "桌上还有其他客人"
+    }
+  },
+  "label": "订位",
+  "partySizeRange": "{min}–{max} 位",
+  "noTables": "还没设置桌位，客人不能订位。请到组织设置的“桌位”分页新增。",
+  "partySize": "{count} 位",
+  "status": {
+    "booked": "已订位",
+    "cancelled": "已取消",
+    "noShow": "未到",
+    "seated": "已入座"
+  },
+  "summary": "{count} 组，共 {guests} 位",
+  "tables": {
+    "hint": "带现场客人入座前先看这里，避开快开始的订位。",
+    "nextStartAt": "{time} 有订位",
+    "seatedUntil": "订位客人用餐到 {time}",
+    "walkIn": {
+      "any": "可带现场客人",
+      "group": "只够一组吃完再走",
+      "unavailable": "不要带现场客人"
+    },
+    "label": "今天桌位"
+  }
+}

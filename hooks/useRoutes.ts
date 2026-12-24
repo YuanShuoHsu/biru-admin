@@ -52,6 +52,7 @@ import {
   Email,
   EventAvailable,
   EventBusy,
+  EventSeat,
   EventNote,
   EventRepeat,
   FactCheck,
@@ -112,6 +113,7 @@ import {
   Stroller,
   SwapVert,
   TableBar,
+  TableRestaurant,
   TabletMac,
   Today,
   Tune,
@@ -811,6 +813,11 @@ const routes: Route[] = [
             segment: "ecpay-merchants",
           },
           {
+            icon: TableRestaurant,
+            label: "organizations.diningTables.label",
+            segment: "dining-tables",
+          },
+          {
             icon: TableBar,
             label: "organizations.inStore.label",
             segment: "in-store",
@@ -1122,6 +1129,20 @@ const routes: Route[] = [
     label: "quant.label",
     segment: "quant",
     to: null,
+  },
+  {
+    children: [
+      {
+        children: [auditLogsRoute],
+        icon: ConfirmationNumber,
+        segment: "[reservationId]",
+        to: null,
+      },
+    ],
+    icon: EventSeat,
+    label: "reservations.label",
+    query: ["organization", "date"],
+    segment: "reservations",
   },
   {
     icon: ViewInAr,

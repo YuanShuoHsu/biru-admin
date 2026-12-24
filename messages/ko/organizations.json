@@ -80,6 +80,72 @@
     }
   },
   "createdAt": "생성일",
+  "diningTables": {
+    "actions": {
+      "batchDelete": {
+        "cancel": "일괄 삭제 취소",
+        "submit": "선택한 테이블 삭제 ({count})",
+        "title": "테이블 일괄 삭제"
+      },
+      "batchUpdate": {
+        "cancel": "일괄 편집 취소",
+        "submit": "선택한 테이블 편집 ({count})",
+        "title": "테이블 일괄 편집"
+      },
+      "create": {
+        "success": "테이블 {count}개를 추가했습니다",
+        "title": "테이블 추가"
+      },
+      "delete": {
+        "confirm": "<bold>{tables}</bold>을(를) 삭제하시겠습니까? 이 테이블이 포함된 합석 조합도 함께 삭제되며, 테이블의 QR 코드로 더 이상 주문할 수 없습니다.",
+        "success": "{tables}을(를) 삭제했습니다",
+        "title": "테이블 삭제"
+      },
+      "label": "작업",
+      "update": {
+        "hint": "앞으로의 예약에만 적용되며, 이미 확정된 예약의 테이블은 바뀌지 않습니다.",
+        "success": "{tables}을(를) 업데이트했습니다",
+        "title": "테이블 편집"
+      }
+    },
+    "blocked": {
+      "hint": "아직 끝나지 않은 예약이 있습니다. '예약' 페이지에서 테이블을 옮기거나 취소한 뒤 테이블을 삭제하세요.",
+      "title": "테이블에 예약이 있습니다"
+    },
+    "combinations": {
+      "actions": {
+        "create": {
+          "success": "합석 조합 {tables}을(를) 추가했습니다",
+          "title": "합석 조합 추가"
+        },
+        "delete": {
+          "confirm": "합석 조합 <bold>{tables}</bold>을(를) 삭제하시겠습니까? 이미 확정된 예약에는 영향이 없습니다.",
+          "success": "합석 조합 {tables}을(를) 삭제했습니다",
+          "title": "합석 조합 삭제"
+        }
+      },
+      "hint": "알맞은 단일 테이블이 없을 때만 예약에 이 조합을 사용합니다. 실제로 붙일 수 있는 테이블만 추가하세요.",
+      "label": "합석 가능한 조합",
+      "tables": "테이블 번호"
+    },
+    "firstTable": "시작 테이블 번호",
+    "hint": "예약은 여기의 테이블 번호와 인원에 맞춰 자동으로 배정됩니다. 매장 전체 최대 {seats}명까지 앉을 수 있습니다.",
+    "label": "테이블",
+    "lastTable": {
+      "helperText": "연속된 번호를 한 번에 추가합니다. 하나만 추가하려면 같은 번호를 입력하세요",
+      "label": "끝 테이블 번호"
+    },
+    "maxPartySize": {
+      "helperText": "이 테이블에 앉을 수 있는 최대 인원이며, 매장 전체 좌석 수 계산에도 사용됩니다",
+      "label": "최대 인원"
+    },
+    "minPartySize": {
+      "helperText": "이 테이블에 배정할 최소 인원",
+      "label": "최소 인원"
+    },
+    "table": "{number}번 테이블",
+    "tableNumber": "테이블 번호"
+  },
   "ecpayMerchants": {
     "hash": {
       "description": "HashKey와 HashIV는 쓰기 전용이며 저장 후에는 표시되지 않습니다. 상점을 업데이트할 때 다시 입력하세요.",
@@ -115,25 +181,16 @@
       "label": "카운터 주문 QR 코드"
     },
     "dineIn": {
-      "actions": {
-        "updateTableCount": {
-          "success": "{name}의 매장 테이블 수를 업데이트했습니다",
-          "title": "매장 테이블 수 설정"
-        }
-      },
       "label": "테이블 주문 QR 코드",
+      "manageTables": "테이블 관리",
       "tableCount": {
-        "helperText": "테이블 번호는 1부터 이 수까지이며 최대 {max}개입니다. 줄이면 범위를 벗어난 테이블의 QR 코드는 사용할 수 없습니다",
         "label": "매장 테이블 수",
-        "notSet": "매장 테이블 수를 설정하면 테이블 QR 코드를 만들 수 있습니다",
-        "placeholder": "매장 테이블 수를 입력하세요",
+        "notSet": "아직 테이블이 없습니다. 추가하면 테이블 QR 코드를 만들 수 있습니다",
         "value": "{count}개"
       },
       "tableNumber": {
         "helperText": "인쇄한 QR 코드는 계속 유효합니다. 번호가 맞는 테이블에 붙이세요",
-        "invalid": "테이블 번호는 1~{count} 사이로 입력하세요",
-        "label": "테이블 번호",
-        "placeholder": "테이블 번호를 입력하세요"
+        "label": "테이블 번호"
       }
     },
     "diningRules": {
@@ -534,12 +591,16 @@
         "confirm": "다음 항목을 취소하고 알리시겠습니까? 처리 후에는 되돌릴 수 없습니다.",
         "manualRefund": "별도 환불이 필요한 주문 {count}건은 처리되지 않습니다",
         "refund": "결제된 주문 {count}건을 취소하고 결제 금액을 전액 환불한 뒤 고객에게 이메일로 알립니다",
+        "reservations": "예약 {count}건을 취소하고 고객에게 이메일로 알립니다",
         "tickets": "대기 번호 {count}개를 취소하고 고객에게 이메일로 알립니다",
         "title": "취소 및 알림",
         "unpaid": "미결제 주문 {count}건을 취소하고 고객에게 이메일로 알립니다"
       },
       "refundOrders": {
         "label": "자동으로 취소 및 환불할 수 있는 주문 ({count}건)"
+      },
+      "reservations": {
+        "label": "예약 ({count}건)"
       },
       "results": {
         "interrupted": "나머지 항목은 아직 결과가 확인되지 않았습니다. \"취소 및 알림\"을 다시 눌러 주세요. 이미 처리된 항목은 중복 환불되지 않습니다.",
