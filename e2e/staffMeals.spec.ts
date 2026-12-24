@@ -1,9 +1,9 @@
-import { expect } from "@playwright/test";
+import { type Locator, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 
 import { postAuth } from "./accounts";
 import { API_URL } from "./catalogItems";
-import { json, test as staffTest } from "./staff";
+import { json, newStaffPage, test as staffTest } from "./staff";
 
 const HOUR_MS = 60 * 60 * 1000;
 
@@ -164,4 +164,32 @@ test("shows the free staff serving on the order and its deemed sale in the invoi
   await expect(
     page.getByText("Of which staff meals (deemed sales)", { exact: true }),
   ).toBeVisible();
+});
+
+// 水合完成前的點擊不會有反應，所以重試到畫面出現為止
+const clickUntilVisible = async (target: Locator, expected: Locator) => {
+  await expect(async () => {
+    if (!(await expected.isVisible())) await target.click({ timeout: 1_000 });
+    await expect(expected).toBeVisible({ timeout: 1_000 });
+  }).toPass();
+};
+
+test("lets an employee agree to sign the meal roster electronically and withdraw", async ({
+  browser,
+  employee,
+  store,
+}) => {
+  const page = await newStaffPage(browser, employee);
+  await page.goto(`/en/attendance/mine/shifts?organization=${store.slug}`);
+  const agree = page.getByRole("button", {
+    name: "Agree to sign electronically",
+  });
+  const withdraw = page.getByRole("button", { name: "Withdraw agreement" });
+
+  await clickUntilVisible(agree, withdraw);
+  await expect(page.getByText(/^You agreed on /)).toBeVisible();
+  await page.reload();
+  await clickUntilVisible(withdraw, agree);
+  await expect(page.getByText(/^Withdrawn\./)).toBeVisible();
+  await page.context().close();
 });

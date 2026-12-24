@@ -441,7 +441,17 @@
       "locationTimeout": "Locating timed out. Move to a spot with better signal and try again.",
       "retry": "Retry"
     },
-    "terminated": "You no longer work here, but you can still see your past shifts. If you missed a punch, request a correction here so your last payslip can be settled once a manager approves it."
+    "terminated": "You no longer work here, but you can still see your past shifts. If you missed a punch, request a correction here so your last payslip can be settled once a manager approves it.",
+    "staffMeals": {
+      "agree": "Agree to sign electronically",
+      "agreed": "You agreed to sign the staff meal roster electronically",
+      "agreedAt": "You agreed on {date} to sign the staff meal roster electronically. Each order you place from your own account with a free serving is your signature.",
+      "hint": "Agree first to use your free servings: each order you place from your own account with a free serving is your electronic signature on the staff meal roster. You can withdraw at any time.",
+      "title": "Staff meals",
+      "today": "Free today: {meals, plural, one {# meal} other {# meals}} and {drinks, plural, one {# drink} other {# drinks}}. After you clock in, they are deducted when you order in the storefront from your own account.",
+      "withdraw": "Withdraw agreement",
+      "withdrawn": "Withdrawn. Staff meals are now charged at the 15% staff discount"
+    }
   },
   "month": "Payroll month",
   "monthlyProration": {

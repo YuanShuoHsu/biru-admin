@@ -8,6 +8,7 @@ import { useCallback, useMemo } from "react";
 import useSWR from "swr";
 
 import PunchCard from "./PunchCard";
+import StaffMealsCard from "./StaffMealsCard";
 import CorrectionDialog from "../../../CorrectionDialog";
 import EventsDialogContent from "../../../EventsDialogContent";
 import OvertimeDialog from "../../../OvertimeDialog";
@@ -459,6 +460,7 @@ const Mine = ({
           )}
         </Alert>
       )}
+      {enabled && <StaffMealsCard organizationSlug={organizationSlug} />}
       {(loading || enabled) && (
         <ToolbarStack direction="row">
           <Chip
