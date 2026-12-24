@@ -115,6 +115,7 @@
       "label": "分类"
     },
     "discontinued": {
+      "combos": "这个品项是以下套餐的选项，停止供应后顾客选不到：{names}。请确认这些套餐的选项还够选。",
       "helperText": "开启后所有门店一起下架",
       "label": "停止供应",
       "options": {
