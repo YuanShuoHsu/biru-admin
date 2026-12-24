@@ -12870,6 +12870,7 @@ export interface components {
      *     - paymentProblem：綠界回報付款異常
      *     - callbackFailed：綠界通知驗簽失敗或處理失敗
      *     - unmatchedPayment：已收款但沒有認列進訂單，需要退回
+     *     - prepaidNotIssued：預購券已付款，但綠界拒絕發行，或超過 1 小時還沒發行完成
      * @enum {string}
      */
     EcpayAttentionType:
@@ -12881,7 +12882,8 @@ export interface components {
       | "invoicePrintUnknown"
       | "paymentProblem"
       | "callbackFailed"
-      | "unmatchedPayment";
+      | "unmatchedPayment"
+      | "prepaidNotIssued";
     /**
      * @description 退回狀態
      *     - pending：等待自動退回
@@ -12945,6 +12947,7 @@ export interface components {
        *     - paymentProblem：綠界回報付款異常
        *     - callbackFailed：綠界通知驗簽失敗或處理失敗
        *     - unmatchedPayment：已收款但沒有認列進訂單，需要退回
+       *     - prepaidNotIssued：預購券已付款，但綠界拒絕發行，或超過 1 小時還沒發行完成
        */
       type: components["schemas"]["EcpayAttentionType"];
       orderId: string | null;
@@ -17960,11 +17963,16 @@ export interface components {
       catalogItem: components["schemas"]["PrepaidPlanCatalogItemDto"];
       /** Format: date-time */
       purchasedAt: string;
+      confirmationNumber: string | null;
+      /** @description 賣出的門市；只有這間門市能退券 */
+      organizationName: string;
       /**
        * Format: date-time
        * @description 票券發行完成的時間；null 表示綠界還在發行，通常 5 分鐘內完成
        */
       issuedAt: string | null;
+      /** @description 綠界拒絕發行，或付款超過 1 小時還沒發行完成；仍會自動重試，賣出的門市已收到提醒 */
+      isIssueOverdue: boolean;
       /** @description 價金保管到期日；過了這天券仍可使用 */
       escrowExpiresOn: string | null;
       tickets: components["schemas"]["PrepaidTicketResponseDto"][];
@@ -41124,6 +41132,7 @@ export const ecpayAttentionTypeValues: ReadonlyArray<
   "paymentProblem",
   "callbackFailed",
   "unmatchedPayment",
+  "prepaidNotIssued",
 ];
 export const ecpayAttemptRefundStatusValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["EcpayAttemptRefundStatus"]

@@ -120,6 +120,7 @@
       "invoiceSettlementFailed": "退款完成但发票未作废也未折让",
       "invoiceStuck": "发票卡在开立中，需至绿界后台确认",
       "paymentProblem": "绿界回报付款异常",
+      "prepaidNotIssued": "预购券已付款，但绿界还没发券；请到“会员预购券”搜索订单编号查看",
       "refundUnconfirmed": "退刷结果未确认，可退数量被占住",
       "unmatchedPayment": "收到付款但无法计入订单，需要退回"
     },
