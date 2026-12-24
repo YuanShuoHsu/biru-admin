@@ -51,6 +51,7 @@
   },
   "approve": "승인",
   "approveCancellation": "취소 승인",
+  "approveRevocation": "철회에 동의",
   "assignParentalChild": "자녀 연결",
   "balances": {
     "actions": {
@@ -576,6 +577,7 @@
   },
   "reject": "반려",
   "rejectCancellation": "취소 반려",
+  "rejectRevocation": "철회에 동의하지 않음",
   "repeatWeeks": "주간 반복 횟수",
   "reportedAt": "신고 일시",
   "remainingMinutes": "잔여 시간",
@@ -588,6 +590,14 @@
       "cancelOvertime": {
         "confirm": "<bold>{name} ({period})</bold> 취소를 신청하시겠습니까? 관리자가 승인하기 전까지 초과 근무는 유효합니다.",
         "success": "{name} ({period}) 취소를 신청했습니다. 관리자 승인을 기다립니다"
+      },
+      "approveRevocation": {
+        "confirm": "<bold>{name} ({period})</bold> 철회에 동의하시겠습니까? 동의하면 이 초과 근무가 취소됩니다.",
+        "success": "{name} ({period}) 철회에 동의했습니다"
+      },
+      "rejectRevocation": {
+        "confirm": "<bold>{name} ({period})</bold> 철회에 동의하지 않으시겠습니까? 이 초과 근무는 그대로 유지됩니다.",
+        "success": "{name} ({period}) 철회에 동의하지 않는다고 답변했습니다"
       },
       "create": "휴가 신청",
       "withdraw": {
@@ -606,12 +616,24 @@
   },
   "requiresBalance": "잔여량 필요",
   "returnsAt": "복직일",
+  "revocationHint": "직원이 동의해야만 철회됩니다. 동의하지 않거나 답변하지 않으면 승인된 초과 근무가 그대로 유지됩니다.",
+  "revocationNote": "철회 사유: {reason}",
+  "revocationReason": "철회 사유",
+  "revocationStatus": {
+    "options": {
+      "approved": "직원이 철회에 동의함",
+      "pending": "직원의 철회 동의 대기",
+      "rejected": "직원이 철회에 동의하지 않음"
+    }
+  },
+  "revokeOvertime": "초과 근무 철회 제안",
   "reviewReason": "검토 사유",
   "reviews": {
     "label": "신청 승인",
     "approved": "{employee}의 {name} 신청을 승인했습니다",
     "cancellationApproved": "{employee}의 {name} 취소 신청을 승인했습니다",
     "cancellationRejected": "{employee}의 {name} 취소 신청을 반려했습니다",
+    "revocationRequested": "{employee}에게 초과 근무 철회를 제안했습니다. 동의를 기다립니다",
     "rejected": "{employee}의 {name} 신청을 반려했습니다",
     "extraWorkApproved": "{employee}의 근무표 밖 시간을 승인했습니다",
     "extraWorkRejected": "{employee}의 근무표 밖 시간을 거절했습니다"

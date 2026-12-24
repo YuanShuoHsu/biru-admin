@@ -51,6 +51,7 @@
   },
   "approve": "核准",
   "approveCancellation": "核准取消",
+  "approveRevocation": "同意撤銷",
   "assignParentalChild": "確認子女歸戶",
   "balances": {
     "actions": {
@@ -576,6 +577,7 @@
   },
   "reject": "駁回",
   "rejectCancellation": "駁回取消",
+  "rejectRevocation": "不同意撤銷",
   "repeatWeeks": "每週重複次數",
   "reportedAt": "已報備時間",
   "remainingMinutes": "剩餘額度",
@@ -588,6 +590,14 @@
       "cancelOvertime": {
         "confirm": "確定要申請取消 <bold>{name}（{period}）</bold> 嗎？主管同意前此加班仍然有效。",
         "success": "已送出 {name}（{period}）的取消申請，待主管審核"
+      },
+      "approveRevocation": {
+        "confirm": "確定同意撤銷 <bold>{name}（{period}）</bold> 嗎？同意後這筆加班就會取消。",
+        "success": "已同意撤銷 {name}（{period}）"
+      },
+      "rejectRevocation": {
+        "confirm": "確定不同意撤銷 <bold>{name}（{period}）</bold> 嗎？這筆加班會維持不變。",
+        "success": "已回覆不同意撤銷 {name}（{period}）"
       },
       "create": "申請請假",
       "withdraw": {
@@ -606,12 +616,24 @@
   },
   "requiresBalance": "需要休假額度",
   "returnsAt": "復職日期",
+  "revocationHint": "員工同意後才會撤銷；不同意或沒有回覆，就照原本的加班進行。",
+  "revocationNote": "撤銷原因：{reason}",
+  "revocationReason": "撤銷原因",
+  "revocationStatus": {
+    "options": {
+      "approved": "員工同意撤銷",
+      "pending": "撤銷待員工同意",
+      "rejected": "員工不同意撤銷"
+    }
+  },
+  "revokeOvertime": "提出撤銷加班",
   "reviewReason": "審核說明",
   "reviews": {
     "label": "申請審核",
     "approved": "已核准 {employee} 的{name}申請",
     "cancellationApproved": "已核准 {employee} 的{name}取消申請",
     "cancellationRejected": "已駁回 {employee} 的{name}取消申請",
+    "revocationRequested": "已向 {employee} 提出撤銷加班，等員工同意",
     "rejected": "已駁回 {employee} 的{name}申請",
     "extraWorkApproved": "已核准 {employee} 的排班外時數",
     "extraWorkRejected": "已不核准 {employee} 的排班外時數"
