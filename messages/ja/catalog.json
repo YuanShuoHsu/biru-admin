@@ -115,6 +115,7 @@
       "label": "セクション"
     },
     "discontinued": {
+      "combos": "この品目は次のセットの選択肢です。販売終了にするとお客様は選べなくなります：{names}。選択肢が足りているか確認してください。",
       "helperText": "オンにすると全店舗で一斉に取り下げます",
       "label": "販売終了",
       "options": {
@@ -122,6 +123,18 @@
         "true": "販売終了"
       },
       "status": "販売状況"
+    },
+    "drinkFacts": {
+      "caffeineMaxMg": "{cupSize} カフェイン最大値(mg)",
+      "caloriesMaxKcal": "{cupSize} カロリー最大値(kcal)",
+      "helperText": "カップサイズごとに入力します。甘さ最大・氷なし・トッピング込みで最も高い1杯の値を、小数は切り上げて入力してください。カフェインを含まない場合は 0。注文ページに表示されます",
+      "label": "ドリンク表示:1杯あたりの最大値",
+      "missingOptions": {
+        "false": "入力済み",
+        "true": "未完了"
+      },
+      "status": "ドリンク表示",
+      "sugarMaxG": "{cupSize} 糖類最大値(g)"
     },
     "excludedModifierIds": {
       "helperText": "紐づけたグループのオプションだけを表示します。選んだオプションは、この品目の注文時に選べなくなります",
@@ -132,6 +145,12 @@
       "helperText": "辛さを調整できない辛い商品のみ選択します。選択すると辛さのオプションがあるグループを紐づけられません",
       "label": "固定の辛さ",
       "placeholder": "固定しない"
+    },
+    "ingredientOrigins": {
+      "coffee": "コーヒーの原産地",
+      "helperText": "原料の原産国を入力します。2か国以上ある場合は含有量の多い順に並べ、矢印で調整できます",
+      "placeholder": "国を追加",
+      "tea": "茶葉の原産地"
     },
     "label": "品目",
     "modifierGroupIds": {
@@ -340,6 +359,7 @@
     "scope": {
       "brand": "ブランド",
       "exclusive": "店舗限定",
+      "exclusiveTo": "店舗限定：{store}",
       "label": "種類"
     },
     "staffBenefit": {

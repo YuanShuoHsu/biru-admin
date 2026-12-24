@@ -144,6 +144,8 @@ const FIELD_LABEL_KEYS = {
   alt: "field.alt",
   brand: "field.brand",
   nutrition: "field.nutrition",
+  drinkFacts: "field.drinkFacts",
+  ingredientOrigins: "field.ingredientOrigins",
   suitableForDiet: "field.suitableForDiet",
   servingTemperatures: "field.servingTemperatures",
   servingTemperature: "field.servingTemperatures",

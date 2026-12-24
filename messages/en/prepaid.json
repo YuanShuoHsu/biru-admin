@@ -27,6 +27,7 @@
     "giftQuantity": "Free vouchers",
     "isActive": {
       "active": "On sale",
+      "discontinued": "Item discontinued",
       "hint": "When off, no one can buy it. Vouchers already sold can still be used.",
       "inactive": "Not on sale",
       "label": "On sale"

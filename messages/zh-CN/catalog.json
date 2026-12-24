@@ -115,6 +115,7 @@
       "label": "分类"
     },
     "discontinued": {
+      "combos": "这个品项是以下套餐的选项，停止供应后顾客选不到：{names}。请确认这些套餐的选项还够选。",
       "helperText": "开启后所有门店一起下架",
       "label": "停止供应",
       "options": {
@@ -122,6 +123,18 @@
         "true": "停止供应"
       },
       "status": "供应状态"
+    },
+    "drinkFacts": {
+      "caffeineMaxMg": "{cupSize} 咖啡因最高值（毫克）",
+      "caloriesMaxKcal": "{cupSize} 热量最高值（千卡）",
+      "helperText": "每个杯型各填一组：全糖、去冰、含加料时最高的那一杯，有小数就进位；不含咖啡因填 0。数值会显示在点餐页",
+      "label": "饮品标示：整杯最高值",
+      "missingOptions": {
+        "false": "已填",
+        "true": "未填完"
+      },
+      "status": "饮品标示",
+      "sugarMaxG": "{cupSize} 糖量最高值（克）"
     },
     "excludedModifierIds": {
       "helperText": "只列出已关联的选项组里的选项；选了之后，顾客点这个品项时不能选",
@@ -132,6 +145,12 @@
       "helperText": "辣度不能调整的辣味商品才选；选了就不能关联有辣度选项的群组",
       "label": "固定辣度",
       "placeholder": "不固定"
+    },
+    "ingredientOrigins": {
+      "coffee": "咖啡原产地",
+      "helperText": "填原料的产地国；有两个以上时，依含量由高到低排列，可用箭头调整",
+      "placeholder": "加入国家",
+      "tea": "茶叶原产地"
     },
     "label": "品项",
     "modifierGroupIds": {
@@ -340,6 +359,7 @@
     "scope": {
       "brand": "品牌",
       "exclusive": "门店独家",
+      "exclusiveTo": "门店独家：{store}",
       "label": "类型"
     },
     "staffBenefit": {
