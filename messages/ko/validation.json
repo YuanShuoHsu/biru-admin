@@ -563,5 +563,12 @@
   },
   "inventoryNote": {
     "maxLength": "비고는 500자를 초과할 수 없습니다."
+  },
+  "manualPrintCopies": {
+    "required": "매수는 필수입니다."
+  },
+  "manualPrintText": {
+    "maxLength": "메모 내용은 {max}자를 넘을 수 없습니다.",
+    "required": "메모 내용은 필수입니다."
   }
 }

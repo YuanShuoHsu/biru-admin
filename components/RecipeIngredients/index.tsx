@@ -7,6 +7,7 @@ import useSWR from "swr";
 
 import DataGrid from "@/components/DataGrid";
 import { renderEmptyableCell } from "@/components/EmptyCell";
+import ManualPrintButton from "@/components/ManualPrintButton";
 import RecipeIngredientDialog from "@/components/RecipeIngredientDialog";
 import RecipePdfButton from "@/components/RecipePdfButton";
 import { DragHandle, Sortable } from "@/components/Sortable";
@@ -658,6 +659,10 @@ const RecipeIngredients = ({
               <RecipePdfButton path={`/api/recipes/${recipeId}/pdf`}>
                 {tInventory("recipes.actions.exportRecipePdf.title")}
               </RecipePdfButton>
+              <ManualPrintButton
+                organizationSlug={organizationSlug}
+                recipeId={recipeId}
+              />
             </>
           )}
           {isReorderMode && (

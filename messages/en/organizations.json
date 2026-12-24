@@ -310,6 +310,17 @@
     "label": "Location"
   },
   "logo": "Logo",
+  "manualPrint": {
+    "copies": {
+      "label": "Copies"
+    },
+    "description": "Prints a plain-text note on the invoice printer",
+    "text": {
+      "label": "Note",
+      "placeholder": "e.g. Thaw 2 packs of shrimp tomorrow morning"
+    },
+    "title": "Print note"
+  },
   "members": {
     "actions": {
       "batchRemoveMember": {

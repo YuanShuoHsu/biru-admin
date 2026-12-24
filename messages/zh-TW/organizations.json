@@ -310,6 +310,17 @@
     "label": "位置"
   },
   "logo": "標誌",
+  "manualPrint": {
+    "copies": {
+      "label": "份數"
+    },
+    "description": "用發票印表機印出純文字便條",
+    "text": {
+      "label": "便條內容",
+      "placeholder": "例如：明天早上先解凍鮮蝦 2 包"
+    },
+    "title": "列印便條"
+  },
   "members": {
     "actions": {
       "batchRemoveMember": {

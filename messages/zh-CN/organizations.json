@@ -310,6 +310,17 @@
     "label": "位置"
   },
   "logo": "标志",
+  "manualPrint": {
+    "copies": {
+      "label": "份数"
+    },
+    "description": "用发票打印机打印纯文本便条",
+    "text": {
+      "label": "便条内容",
+      "placeholder": "例如：明天早上先解冻鲜虾 2 包"
+    },
+    "title": "打印便条"
+  },
   "members": {
     "actions": {
       "batchRemoveMember": {

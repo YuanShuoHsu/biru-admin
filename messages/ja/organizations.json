@@ -310,6 +310,17 @@
     "label": "所在地"
   },
   "logo": "ロゴ",
+  "manualPrint": {
+    "copies": {
+      "label": "部数"
+    },
+    "description": "インボイスプリンターでテキストのメモを印刷します",
+    "text": {
+      "label": "メモの内容",
+      "placeholder": "例：明日の朝、エビを 2 袋解凍する"
+    },
+    "title": "メモを印刷"
+  },
   "members": {
     "actions": {
       "batchRemoveMember": {
