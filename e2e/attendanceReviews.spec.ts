@@ -182,6 +182,7 @@ test("an employee asks to cancel approved overtime and a manager approves it", a
   );
   await confirmDialog(staffPage, "Request overtime cancellation");
   await expect(staffPage.getByText("Cancellation pending")).toBeVisible();
+  await staffPage.context().close();
 
   await openReviews(page, store.slug);
   const dialog = await openFromRow(
