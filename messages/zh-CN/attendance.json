@@ -534,6 +534,7 @@
       "calendarLeavePay": "产假期间工资",
       "healthInsurance": "员工健保",
       "holidayPay": "假日出勤加给",
+      "dayOffSickPay": "假日病假加给",
       "laborInsurance": "员工劳就保",
       "leaveDeduction": "请假扣款",
       "otherDeduction": "其他核定扣款",
@@ -576,6 +577,7 @@
   "rejectCancellation": "驳回撤假",
   "repeatWeeks": "每周重复次数",
   "reportedAt": "已报备时间",
+  "remainingMinutes": "剩余额度",
   "requests": {
     "actions": {
       "cancelLeave": {

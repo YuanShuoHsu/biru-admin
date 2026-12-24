@@ -1,7 +1,10 @@
 import { useTranslations } from "next-intl";
 import * as z from "zod";
 
+import { DRINK_FACT_FIELDS, DRINK_ORIGIN_FIELDS } from "@/constants/catalog";
+
 import {
+  cupSizeValues,
   servingTemperatureLevelValues,
   servingTemperatureValues,
   spiceLevelValues,
@@ -51,6 +54,14 @@ export const useCatalogItemFormSchema = () => {
       recommendedSweetnessLevel: z.enum(sweetnessLevelValues).nullable(),
       recommendedSpiceLevel: z.enum(spiceLevelValues).nullable(),
       fixedSpiceLevel: z.enum(spiceLevelValues).nullable(),
+      drinkFacts: z.record(
+        z.enum(cupSizeValues),
+        z.record(z.enum(DRINK_FACT_FIELDS), z.string()),
+      ),
+      ingredientOrigins: z.record(
+        z.enum(DRINK_ORIGIN_FIELDS),
+        z.array(z.string()),
+      ),
       suggestedPrice: z.string().trim(),
       priceSpecification: z
         .object({

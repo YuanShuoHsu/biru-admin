@@ -1,7 +1,6 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
-import { useMemo } from "react";
+import { useTranslations } from "next-intl";
 import {
   useFormState,
   useWatch,
@@ -13,7 +12,7 @@ import type { IngredientFormInput, IngredientFormOutput } from "./definitions";
 
 import CheckboxesGroup from "@/components/CheckboxesGroup";
 
-import { countries } from "@/constants/countries";
+import { useCountryOptions } from "@/hooks/useCountryOptions";
 
 import {
   Autocomplete,
@@ -51,10 +50,10 @@ const IngredientLabelFields = ({
   disabled,
   setValue,
 }: IngredientLabelFieldsProps) => {
-  const locale = useLocale();
-
   const tCommon = useTranslations("common");
   const tInventory = useTranslations("inventory");
+
+  const { countryCodes, countryLabel } = useCountryOptions();
 
   const { errors, isSubmitted } = useFormState({ control });
 
@@ -71,29 +70,6 @@ const IngredientLabelFields = ({
   const origins = { beefOrigins, porkOrigins };
   const vegetarianFlags = VEGETARIAN_FLAGS.filter(
     (_, index) => vegetarianValues[index],
-  );
-
-  const regionNames = useMemo(
-    () => new Intl.DisplayNames([locale], { type: "region" }),
-    [locale],
-  );
-
-  const countryLabel = (code: string) =>
-    `${regionNames.of(code) ?? code} (${code})`;
-
-  const countryCodes = useMemo(
-    () =>
-      countries
-        .map(({ code }) => code)
-        // XK（科索沃）不是 ISO 3166-1 代碼，API 會拒收
-        .filter((code) => code !== "XK")
-        .sort((a, b) =>
-          (regionNames.of(a) ?? a).localeCompare(
-            regionNames.of(b) ?? b,
-            locale,
-          ),
-        ),
-    [locale, regionNames],
   );
 
   return (

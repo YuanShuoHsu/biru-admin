@@ -123,6 +123,18 @@
       },
       "status": "供應狀態"
     },
+    "drinkFacts": {
+      "caffeineMaxMg": "{cupSize} 咖啡因最高值（毫克）",
+      "caloriesMaxKcal": "{cupSize} 熱量最高值（大卡）",
+      "helperText": "每個杯型各填一組：全糖、去冰、含加料時最高的那一杯，有小數就進位；不含咖啡因填 0。數值會顯示在點餐頁",
+      "label": "飲品標示：整杯最高值",
+      "missingOptions": {
+        "false": "已填",
+        "true": "未填完"
+      },
+      "status": "飲品標示",
+      "sugarMaxG": "{cupSize} 糖量最高值（公克）"
+    },
     "excludedModifierIds": {
       "helperText": "只列出已連結群組裡的選項；選了之後，顧客點這個品項時不能選",
       "label": "不提供的選項",
@@ -132,6 +144,12 @@
       "helperText": "辣度不能調整的辣味商品才選；選了就不能連結有辣度選項的群組",
       "label": "固定辣度",
       "placeholder": "不固定"
+    },
+    "ingredientOrigins": {
+      "coffee": "咖啡原產地",
+      "helperText": "填原料的產地國；有兩個以上時，依含量由高到低排列，可用箭頭調整",
+      "placeholder": "加入國家",
+      "tea": "茶葉原產地"
     },
     "label": "品項",
     "modifierGroupIds": {

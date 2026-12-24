@@ -42,6 +42,17 @@ storeTest(
     await expect(page.getByText("Equipment added")).toBeVisible();
     const row = rowOf(page, "Grinder");
 
+    await storeTest.step("search", async () => {
+      const search = (quickFilterValue: string) =>
+        page.goto(
+          `/en/equipment?${new URLSearchParams({ organization: slug, quickFilterValue })}`,
+        );
+      await search("oven");
+      await expect(page.getByText("No rows.")).toBeVisible();
+      await search("grind");
+      await expect(row).toBeVisible();
+    });
+
     await storeTest.step("maintenance task", async () => {
       const dialog = await openFromRow(
         page,

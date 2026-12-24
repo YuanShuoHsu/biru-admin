@@ -51,6 +51,25 @@ const ToolbarStack = styled(Stack)(({ theme }) => ({
   gap: theme.spacing(2),
 }));
 
+const STATUS_COLORS = {
+  active: "success",
+  discontinued: "warning",
+  inactive: "default",
+} as const;
+
+type PlanStatus = keyof typeof STATUS_COLORS;
+
+const PLAN_STATUSES: PlanStatus[] = ["active", "inactive", "discontinued"];
+
+const getPlanStatus = ({
+  isActive,
+  isCatalogItemDiscontinued,
+}: PrepaidPlan): PlanStatus => {
+  if (!isActive) return "inactive";
+
+  return isCatalogItemDiscontinued ? "discontinued" : "active";
+};
+
 interface PrepaidPlansProps {
   plans: PrepaidPlanListResponse;
 }
@@ -196,17 +215,26 @@ const PrepaidPlans = ({ plans }: PrepaidPlansProps) => {
       {
         field: "isActive",
         headerName: tPrepaid("plans.isActive.label"),
-        renderCell: ({ value }: GridRenderCellParams<PrepaidPlan>) => (
-          <Chip
-            color={value ? "success" : "default"}
-            label={tPrepaid(
-              value ? "plans.isActive.active" : "plans.isActive.inactive",
-            )}
-            size="small"
-            variant="outlined"
-          />
-        ),
-        type: "boolean",
+        renderCell: ({
+          formattedValue,
+          value,
+        }: GridRenderCellParams<PrepaidPlan, PlanStatus>) =>
+          value && (
+            <Chip
+              color={STATUS_COLORS[value]}
+              label={formattedValue}
+              size="small"
+              variant="outlined"
+            />
+          ),
+        type: "singleSelect",
+        valueFormatter: (value: PlanStatus) =>
+          tPrepaid(`plans.isActive.${value}`),
+        valueGetter: (_value, row: PrepaidPlan) => getPlanStatus(row),
+        valueOptions: PLAN_STATUSES.map((value) => ({
+          label: tPrepaid(`plans.isActive.${value}`),
+          value,
+        })),
       },
       {
         field: "createdAt",
