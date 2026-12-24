@@ -493,6 +493,22 @@ const attendanceHolidaySubstitutesPath = (
   return `${attendancePath(organizationSlug, "org", "holiday-substitutes")}?${params.toString()}`;
 };
 
+export const isUpcomingOvertime = ({
+  kind,
+  startsAt,
+  status,
+}: Pick<AttendanceRequest, "kind" | "startsAt" | "status">) =>
+  kind === "overtime" &&
+  status === "approved" &&
+  dayjs(startsAt).isAfter(dayjs());
+
+export const isRevocationPending = (
+  request: Pick<
+    AttendanceRequest,
+    "kind" | "revocationStatus" | "startsAt" | "status"
+  >,
+) => isUpcomingOvertime(request) && request.revocationStatus === "pending";
+
 export const getAttendanceHolidaySubstitutes = cache(
   async (
     organizationSlug: string,

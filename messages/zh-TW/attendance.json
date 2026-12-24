@@ -23,8 +23,8 @@
     "allDay": "整天",
     "exceptionsEmpty": "沒有單日例外",
     "exceptionsHelperText": "例外會取代當天的每週時段，結束時間 00:00 代表當天結束。同一天有多個可上班時段時，請分別新增。",
-    "hint": "填寫每週可以上班的時段，供主管排班時參考。",
-    "storeHint": "由員工自行填寫，主管無法代為修改。",
+    "hint": "填寫每週可以上班的時段。自動排班只會排在這些時段內，沒填就不會排你的班。",
+    "storeHint": "由員工自行填寫，主管無法代為修改。沒填的員工，自動排班不會排。",
     "unavailable": "整天不可上班",
     "updated": "已更新可上班時段",
     "weeklyEmpty": "尚未填寫",
@@ -51,6 +51,7 @@
   },
   "approve": "核准",
   "approveCancellation": "核准取消",
+  "approveRevocation": "同意撤銷",
   "assignParentalChild": "確認子女歸戶",
   "balances": {
     "actions": {
@@ -586,6 +587,7 @@
   },
   "reject": "駁回",
   "rejectCancellation": "駁回取消",
+  "rejectRevocation": "不同意撤銷",
   "repeatWeeks": "每週重複次數",
   "reportedAt": "已報備時間",
   "remainingMinutes": "剩餘額度",
@@ -598,6 +600,14 @@
       "cancelOvertime": {
         "confirm": "確定要申請取消 <bold>{name}（{period}）</bold> 嗎？主管同意前此加班仍然有效。",
         "success": "已送出 {name}（{period}）的取消申請，待主管審核"
+      },
+      "approveRevocation": {
+        "confirm": "確定同意撤銷 <bold>{name}（{period}）</bold> 嗎？同意後這筆加班就會取消。",
+        "success": "已同意撤銷 {name}（{period}）"
+      },
+      "rejectRevocation": {
+        "confirm": "確定不同意撤銷 <bold>{name}（{period}）</bold> 嗎？這筆加班會維持不變。",
+        "success": "已回覆不同意撤銷 {name}（{period}）"
       },
       "create": "申請請假",
       "withdraw": {
@@ -616,12 +626,24 @@
   },
   "requiresBalance": "需要休假額度",
   "returnsAt": "復職日期",
+  "revocationHint": "員工同意後才會撤銷；不同意或沒有回覆，就照原本的加班進行。",
+  "revocationNote": "撤銷原因：{reason}",
+  "revocationReason": "撤銷原因",
+  "revocationStatus": {
+    "options": {
+      "approved": "員工同意撤銷",
+      "pending": "撤銷待員工同意",
+      "rejected": "員工不同意撤銷"
+    }
+  },
+  "revokeOvertime": "提出撤銷加班",
   "reviewReason": "審核說明",
   "reviews": {
     "label": "申請審核",
     "approved": "已核准 {employee} 的{name}申請",
     "cancellationApproved": "已核准 {employee} 的{name}取消申請",
     "cancellationRejected": "已駁回 {employee} 的{name}取消申請",
+    "revocationRequested": "已向 {employee} 提出撤銷加班，等員工同意",
     "rejected": "已駁回 {employee} 的{name}申請",
     "extraWorkApproved": "已核准 {employee} 的排班外時數",
     "extraWorkRejected": "已不核准 {employee} 的排班外時數"
@@ -709,7 +731,7 @@
   "sourceNote": "投保、扣繳與調整依據",
   "staffing": {
     "label": "人力需求",
-    "hint": "單量依近 8 週同星期、同小時的訂單預測，再依近 8 週忙碌時的實際出餐速度換算人數；營業時間內每個有成員的團隊至少 1 人，各團隊人數不超過現有成員數。供排班時參考，不會自動排班。「已排人數」依班表扣掉休息與已核准的請假，包含沒有指定團隊的班，所以可能是小數，也可能多於各團隊的加總；少於所需人數 1 人以上時標示缺少的人數。各團隊欄位顯示「已排／所需」。",
+    "hint": "單量依近 8 週同星期、同小時的訂單預測，再依近 8 週忙碌時的實際出餐速度換算人數；營業時間內每個有成員的團隊至少 1 人，各團隊人數不超過現有成員數。供排班時參考，自動排班也依這裡的人數補班。「已排人數」依班表扣掉休息與已核准的請假，包含沒有指定團隊的班，所以可能是小數，也可能多於各團隊的加總；少於所需人數 1 人以上時標示缺少的人數。各團隊欄位顯示「已排／所需」。",
     "hour": "時段",
     "forecastOrders": "預測單量",
     "insufficientData": "資料不足",
@@ -1183,8 +1205,21 @@
     "deleted": "已刪除 {name} 的草稿",
     "publish": "發布草稿",
     "publishCount": "發布草稿（{count}）",
-    "publishHint": "將發布本週 {count} 個草稿，發布後員工就看得到這些班次。",
-    "published": "已發布 {count} 個班次"
+    "publishHint": "將發布本週 {count} 個草稿，發布後員工就看得到這些班次，也會收到通知。",
+    "published": "已發布 {count} 個班次",
+    "shortStaffed": "缺人",
+    "shortStaffedDeleted": "已刪除缺人時段",
+    "shortStaffedKept": "還有 {count} 個時段缺人，這次不會發布。"
+  },
+  "autoSchedule": {
+    "label": "自動排班",
+    "hint": "依人力需求和員工填的可上班時段，補上 {range} 不夠的班。只排工作日，每人每天 8 小時、每週 40 小時以內。排好的都是草稿，可以調整後再發布。",
+    "confirm": "建立草稿",
+    "created": "將建立 {count} 個草稿",
+    "shortStaffed": "以下 {count} 個時段沒有人能排，會標成「缺人」",
+    "empty": "這一週的人力已經足夠，沒有要排的班。",
+    "withoutAvailability": "沒有填可上班時段，所以不會排：{names}",
+    "result": "已建立 {created} 個草稿，缺人 {shortStaffed} 個時段"
   },
   "team": "團隊",
   "noTeam": "不指定",
