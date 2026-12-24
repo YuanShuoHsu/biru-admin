@@ -1,5 +1,12 @@
 import { cupSizeValues } from "@/types/api";
-import type { CupSize, DrinkFacts, IngredientOrigins } from "@/types/catalog";
+import type {
+  CatalogItem,
+  CupSize,
+  DrinkFacts,
+  IngredientOrigins,
+} from "@/types/catalog";
+
+import { uploadImage } from "@/utils/images";
 
 type DrinkFactsForm = Record<
   CupSize,
@@ -53,3 +60,30 @@ export const toIngredientOrigins = ({
   coffee.length || tea.length
     ? { ...(coffee.length && { coffee }), ...(tea.length && { tea }) }
     : null;
+
+export const toCatalogImages = (
+  owner?: Pick<CatalogItem, "imageUrl" | "media">,
+) =>
+  owner?.imageUrl
+    ? [owner.imageUrl, ...owner.media.map(({ imageUrl }) => imageUrl)]
+    : [];
+
+export const uploadCatalogImages = async (
+  kind: "catalogItem" | "catalogModifier",
+  images: string[],
+  savedImages: string[],
+) => {
+  const [image = null, ...media] = await Promise.all(
+    images.map((src, index) =>
+      uploadImage(`/api/images/${index ? "catalogMedia" : kind}`, src),
+    ),
+  );
+  const [savedImage = null, ...savedMedia] = savedImages;
+
+  return {
+    ...(image !== savedImage && { image }),
+    ...(JSON.stringify(media) !== JSON.stringify(savedMedia) && {
+      media: media.map((image) => ({ image })),
+    }),
+  };
+};
