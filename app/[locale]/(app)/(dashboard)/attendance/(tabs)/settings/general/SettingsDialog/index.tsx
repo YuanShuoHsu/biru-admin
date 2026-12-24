@@ -48,7 +48,7 @@ import type {
 } from "@/types/attendance";
 
 import { attendancePath } from "@/utils/attendance";
-import { fetcher } from "@/utils/fetcher";
+import { type FetchError, fetcher } from "@/utils/fetcher";
 import { getErrorMessage } from "@/utils/errors";
 
 dayjs.extend(utc);
@@ -199,6 +199,7 @@ const SettingsDialog = ({
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          expectedUpdatedAt: settings?.updatedAt ?? null,
           allowedIps: values.allowedIps.map(({ value }) => value.trim()),
           graceMinutes: values.graceMinutes,
           laborInsuranceUnitCode: values.laborInsuranceUnitCode || null,
@@ -231,7 +232,12 @@ const SettingsDialog = ({
         variant: "error",
       });
 
-      setDialog({ confirmLoading: false });
+      // 設定已被改過，對話框內是開啟時的舊內容，重送只會再被拒絕
+      if ((error as FetchError).info?.code === "attendanceSettingsModified") {
+        closeDialog();
+
+        router.refresh();
+      } else setDialog({ confirmLoading: false });
     }
   };
 
