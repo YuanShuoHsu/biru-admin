@@ -629,8 +629,9 @@ const Organizations = ({
       {
         field: "createdAt",
         headerName: tOrganizations("createdAt"),
-        valueFormatter: (value: Date) =>
-          format.dateTime(new Date(value), "short"),
+        type: "dateTime",
+        valueFormatter: (value: Date) => format.dateTime(value, "short"),
+        valueGetter: (value: string) => new Date(value),
       },
     ],
     [

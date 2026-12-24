@@ -207,16 +207,19 @@ const OrganizationsSlugTablets = ({
       {
         field: "lastSeenAt",
         headerName: tTablets("lastSeenAt.label"),
-        valueFormatter: (value: Tablet["lastSeenAt"]) =>
+        type: "dateTime",
+        valueFormatter: (value: Date | null) =>
           value
-            ? format.dateTime(new Date(value), "short")
+            ? format.dateTime(value, "short")
             : tTablets("lastSeenAt.never"),
+        valueGetter: (value: Tablet["lastSeenAt"]) => value && new Date(value),
       },
       {
         field: "createdAt",
         headerName: tTablets("createdAt"),
-        valueFormatter: (value: Tablet["createdAt"]) =>
-          format.dateTime(new Date(value), "short"),
+        type: "dateTime",
+        valueFormatter: (value: Date) => format.dateTime(value, "short"),
+        valueGetter: (value: string) => new Date(value),
       },
     ],
     [closed, format, handleRevoke, tTablets],
