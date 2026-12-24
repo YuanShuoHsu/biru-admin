@@ -234,6 +234,7 @@
     "followBrandPrice": "ブランドに従う",
     "label": "掲載管理",
     "listed": {
+      "discontinued": "掲載中（ブランドで販売終了）",
       "label": "掲載状況",
       "options": {
         "false": "未掲載",
