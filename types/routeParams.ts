@@ -14,6 +14,7 @@ interface RouteParam {
   modifierId: string;
   orderId: string;
   prepaidPlanId: string;
+  promotionId: string;
   recipeId: string;
   sectionId: string;
   slug: string;

@@ -1,0 +1,87 @@
+{
+  "actions": {
+    "create": {
+      "success": "Created promotion \"{name}\"",
+      "title": "Create promotion"
+    },
+    "delete": {
+      "confirm": "Delete promotion <bold>{name}</bold>? You can restore it from Recently deleted within 30 days. Existing orders are not affected.",
+      "success": "Deleted promotion \"{name}\"",
+      "title": "Delete promotion"
+    },
+    "label": "Actions",
+    "update": {
+      "success": "Updated promotion \"{name}\"",
+      "title": "Edit promotion"
+    }
+  },
+  "audience": {
+    "everyone": "Everyone",
+    "label": "Audience",
+    "members": "Members only"
+  },
+  "availableHours": {
+    "anytime": "Any time",
+    "hint": "Repeats every week and goes by the time the order is placed, including for scheduled pickups. Leave blank for any time.",
+    "label": "Hours"
+  },
+  "catalogItemIds": {
+    "hint": "For a set, only the set itself is discounted. Surcharges for its options stay the same",
+    "label": "Items"
+  },
+  "catalogSectionIds": {
+    "hint": "Includes subcategories",
+    "label": "Categories"
+  },
+  "description": "Discounts that apply by themselves, with nothing to claim. Each item gets only the best one, and customers can still use a coupon.",
+  "discount": "Discount",
+  "discountType": {
+    "fixed": "Amount off",
+    "label": "Discount type",
+    "percentage": "Percentage off"
+  },
+  "discountValue": {
+    "hint": {
+      "fixed": "Amount off each item, in whole TWD",
+      "percentage": "The percentage to take off. Enter 10 for 10% off. The amount off is rounded to the nearest dollar."
+    },
+    "label": "Discount value",
+    "required": "Enter a discount greater than 0",
+    "tooHigh": "The discount cannot exceed 100%"
+  },
+  "isActive": {
+    "active": "Active",
+    "hint": "Prices return to normal as soon as you turn this off",
+    "inactive": "Inactive",
+    "label": "Active"
+  },
+  "isMemberOnly": {
+    "hint": "Applies only to signed-in members",
+    "label": "Members only"
+  },
+  "label": "Promotions",
+  "name": {
+    "hint": "Recorded on the order",
+    "label": "Promotion name",
+    "placeholder": "e.g. 10% off afternoon tea"
+  },
+  "organizations": {
+    "all": "All stores",
+    "exclusive": "This store only",
+    "hint": "Categories and items exclusive to one store appear only when you select just that store",
+    "label": "Stores",
+    "shared": "Several stores"
+  },
+  "readOnlyDescription": "Promotions that apply to this store. The brand admin manages them.",
+  "targets": {
+    "notInCatalog": "{name} (not in the brand catalog)",
+    "required": "Select at least one category or item"
+  },
+  "updatedAt": "Updated",
+  "validFrom": {
+    "label": "Starts"
+  },
+  "validThrough": {
+    "label": "Ends"
+  }
+}

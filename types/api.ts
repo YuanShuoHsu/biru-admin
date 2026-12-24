@@ -576,6 +576,65 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/attendance/shift-drafts": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 指定期間尚未發布的班表草稿 */
+    get: operations["AttendanceShiftDraftsController_drafts"];
+    put?: never;
+    /**
+     * 批次建立班表草稿
+     * @description 員工看不到草稿；工時、假別等排班規則在發布時才檢查
+     */
+    post: operations["AttendanceShiftDraftsController_createDrafts"];
+    /** 批次刪除班表草稿 */
+    delete: operations["AttendanceShiftDraftsController_deleteDrafts"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/attendance/shift-drafts/publish": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * 發布班表草稿
+     * @description 依排班規則檢查後建立正式班次並移除草稿；任一筆不通過則整批不發布。dryRun 只檢查。
+     */
+    post: operations["AttendanceShiftDraftsController_publishDrafts"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/attendance/shift-drafts/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** 修改班表草稿 */
+    patch: operations["AttendanceShiftDraftsController_updateDraft"];
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/attendance/me/availability": {
     parameters: {
       query?: never;
@@ -6912,6 +6971,60 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/promotions": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 查詢自動促銷列表 */
+    get: operations["AdminPromotionsController_findAll"];
+    put?: never;
+    /** 建立自動促銷 */
+    post: operations["AdminPromotionsController_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/promotions/{promotionId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 查詢自動促銷 */
+    get: operations["AdminPromotionsController_findOne"];
+    put?: never;
+    post?: never;
+    /** 刪除自動促銷；已成立的訂單不受影響 */
+    delete: operations["AdminPromotionsController_remove"];
+    options?: never;
+    head?: never;
+    /** 更新自動促銷；已成立的訂單不受影響 */
+    patch: operations["AdminPromotionsController_update"];
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/promotions": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 查詢本店適用的自動促銷列表 */
+    get: operations["OrganizationPromotionsController_findAll"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/push/subscriptions": {
     parameters: {
       query?: never;
@@ -8729,6 +8842,7 @@ export interface components {
       | "restDayDesignationConflict"
       | "scheduledDailyHoursExceeded"
       | "settingsRequired"
+      | "shiftDraftsModified"
       | "shiftHasCorrection"
       | "shiftHasRecords"
       | "shiftRequired"
@@ -9487,6 +9601,43 @@ export interface components {
       id: string;
       /** Format: date-time */
       occurredAt: string;
+    };
+    AttendanceShiftDraftResponseDto: {
+      id: string;
+      employeeId: string;
+      employeeName: string;
+      employeeEmail: string;
+      teamId: string | null;
+      teamName: string | null;
+      /** Format: date-time */
+      startsAt: string;
+      /** Format: date-time */
+      endsAt: string;
+      /** @description 員工設有固定例假日與休息日時不需指定 */
+      dayKind: components["schemas"]["AttendanceScheduledDayKind"] | null;
+      /** Format: date-time */
+      createdAt: string;
+    };
+    CreateAttendanceShiftDraftsDto: {
+      shifts: components["schemas"]["CreateAttendanceShiftDto"][];
+    };
+    PublishAttendanceShiftDraftsDto: {
+      ids: string[];
+      /** @description 只檢查能否發布，不寫入 */
+      dryRun?: boolean;
+    };
+    UpdateAttendanceShiftDraftDto: {
+      startsAt: string;
+      endsAt: string;
+      /**
+       * Format: uuid
+       * @description 改排給其他員工，省略則沿用原員工
+       */
+      employeeId?: string;
+      /** @description 員工設有固定例假日與休息日時由星期推得；未設定者移到其他日期或改排其他員工時必填，同員工同日省略則沿用原日別 */
+      dayKind?: components["schemas"]["AttendanceScheduledDayKind"];
+      /** @description 省略則沿用原團隊，null 則清除 */
+      teamId?: string | null;
     };
     AttendanceWeeklyAvailabilityDto: {
       /** @description 0 為週日 */
@@ -10261,6 +10412,7 @@ export interface components {
       | "tablet"
       | "catalogItemComboGroup"
       | "prepaidPlan"
+      | "promotion"
       | "employee"
       | "attendanceSetting"
       | "healthCheck"
@@ -10272,6 +10424,7 @@ export interface components {
       | "holidaySubstitute"
       | "attendanceRequest"
       | "shift"
+      | "shiftDraft"
       | "attendanceAvailability"
       | "shiftType"
       | "parentalChild"
@@ -12438,6 +12591,7 @@ export interface components {
       | "kitchen_station"
       | "operating_cost"
       | "prepaid_plan"
+      | "promotion"
       | "store_photo"
       | "supplier"
       | "ingredient"
@@ -13775,6 +13929,15 @@ export interface components {
       createdAt: string;
       /** Format: date-time */
       updatedAt: string;
+    };
+    OrderItemPromotionSnapshotDto: {
+      promotionId: string;
+      /** @description 下單時的促銷名稱 */
+      promotionName: string;
+      /** @description 折到的品項；可能是這行的某個加購 */
+      menuItemId: string;
+      /** @description 每份比沒有這個促銷時少收的金額，已從 unitPrice 扣掉 */
+      discount: string;
     };
     OrderInvoicePrintDto: {
       /**
@@ -15710,6 +15873,10 @@ export interface components {
       unitPrice: string;
       /** @description 用預購券抵掉的品項單價，不含在 unitPrice 裡；沒有用券時為 null */
       prepaidUnitPrice?: string | null;
+      /** @description 自動套用的促銷；沒有套用時為 null */
+      promotions?:
+        | components["schemas"]["OrderItemPromotionSnapshotDto"][]
+        | null;
       priceCurrency?: string | null;
       orderQuantity: number;
       /** @description 選擇的溫度細項；品項不分冷熱時為 null */
@@ -16004,6 +16171,10 @@ export interface components {
       unitPrice: string;
       /** @description 用預購券抵掉的品項單價，不含在 unitPrice 裡；沒有用券時為 null */
       prepaidUnitPrice?: string | null;
+      /** @description 自動套用的促銷；沒有套用時為 null */
+      promotions?:
+        | components["schemas"]["OrderItemPromotionSnapshotDto"][]
+        | null;
       priceCurrency?: string | null;
       orderQuantity: number;
       /** @description 選擇的溫度細項；品項不分冷熱時為 null */
@@ -16971,6 +17142,21 @@ export interface components {
       /** @description 限購；只有設了每日限量才可設，且不得大於每日限量。null 代表不限購；需 menu:update 才能改 */
       eligibleQuantity?: components["schemas"]["EligibleQuantityDto"] | null;
     };
+    OrderMenuPromotionResponseDto: {
+      id: string;
+      /** @description 依請求語系的促銷名稱 */
+      name: string;
+      /** @description 套用後每份的價格，不含客製與加購；一定低於 offer.price，但可能高於 priceSpecification 的價格 */
+      price: string;
+      /** @description 只有登入的會員才套用 */
+      isMemberOnly: boolean;
+      /** @description 每週重複的時段，以下單時間判斷；null = 不限時段 */
+      availableHours: string | null;
+      /** Format: date-time */
+      validFrom: string | null;
+      /** Format: date-time */
+      validThrough: string | null;
+    };
     ModifierResponseDto: {
       id: string;
       menuId: string;
@@ -17048,6 +17234,8 @@ export interface components {
       priceSpecification?:
         | components["schemas"]["PriceSpecificationDto"]
         | null;
+      /** @description 啟用中的自動促銷，含還沒開始、不在時段內與只限會員的；下單只套符合條件的最低價。作為套餐選項時不套用 */
+      promotions: components["schemas"]["OrderMenuPromotionResponseDto"][];
       /** Format: date-time */
       createdAt: string;
       /** Format: date-time */
@@ -17405,6 +17593,10 @@ export interface components {
       unitPrice: string | null;
       /** @description unitPrice × quantity，扣掉預購券抵的金額；unitPrice 為 null 時為 null */
       amount: string | null;
+      /** @description 已算進 unitPrice 的自動促銷，用預購券的份數不套用；沒有套用時為空陣列，unitPrice 為 null 時為 null */
+      promotions:
+        | components["schemas"]["OrderItemPromotionSnapshotDto"][]
+        | null;
       /** @description unitPrice 為 null 的原因；能計價時為 null */
       unavailable: components["schemas"]["OrderItemUnavailableDto"] | null;
       /** @description 用預購券抵掉的金額；amount 已扣除。unitPrice 為 null 時為 null */
@@ -17442,6 +17634,10 @@ export interface components {
       unitPrice: string | null;
       /** @description unitPrice × quantity，扣掉預購券抵的金額；unitPrice 為 null 時為 null */
       amount: string | null;
+      /** @description 已算進 unitPrice 的自動促銷，用預購券的份數不套用；沒有套用時為空陣列，unitPrice 為 null 時為 null */
+      promotions:
+        | components["schemas"]["OrderItemPromotionSnapshotDto"][]
+        | null;
       /** @description unitPrice 為 null 的原因；能計價時為 null */
       unavailable: components["schemas"]["OrderItemUnavailableDto"] | null;
       id: string;
@@ -18799,6 +18995,97 @@ export interface components {
       reasonCode: components["schemas"]["StaffRefundReasonCode"];
       /** @description 退款說明，會作為發票作廢／折讓原因送至綠界；原因分類為 other 時必填 */
       reason?: string;
+    };
+    CreatePromotionDto: {
+      /**
+       * @description 客人看得到的名稱
+       * @example {
+       *       "zh-TW": "下午茶 9 折",
+       *       "en": "10% off afternoon tea"
+       *     }
+       */
+      name: components["schemas"]["LocalizedTextDto"];
+      discountType: components["schemas"]["CouponDiscountType"];
+      /** @description fixed: 每份折抵金額，整數新臺幣；percentage: 折扣百分比（0 < value ≤ 100，10 = 9 折） */
+      discountValue: number;
+      /** @description 只有登入的會員才套用；未帶為所有人 */
+      isMemberOnly?: boolean;
+      /** @description 適用門市；null 或空陣列 = 全部門市 */
+      applicableOrganizationIds?: string[] | null;
+      /** @description 適用的目錄品項 id；和 catalogSectionIds 至少要有一個。單店獨家的品項只能用在只適用該門市的促銷 */
+      catalogItemIds?: string[];
+      /** @description 適用的目錄分類 id，含下層分類；單店獨家的分類只能用在只適用該門市的促銷 */
+      catalogSectionIds?: string[];
+      /** @description 每週重複的時段，以下單時間判斷，格式同門市營業時間（如 "Mo-Fr 14:00-17:00"）；null = 不限時段 */
+      availableHours?: string | null;
+      /** Format: date-time */
+      validFrom?: string | null;
+      /** Format: date-time */
+      validThrough?: string | null;
+      /** @description 未帶為啟用 */
+      isActive?: boolean;
+    };
+    PromotionTargetDto: {
+      id: string;
+      /** @description 目錄上已刪除時為 null */
+      name: components["schemas"]["LocalizedTextDto"] | null;
+    };
+    PromotionResponseDto: {
+      id: string;
+      name: components["schemas"]["LocalizedTextDto"];
+      discountType: components["schemas"]["CouponDiscountType"];
+      discountValue: string;
+      /** @description 只有登入的會員才套用 */
+      isMemberOnly: boolean;
+      /** @description null = 全部門市 */
+      applicableOrganizationIds: string[] | null;
+      catalogItems: components["schemas"]["PromotionTargetDto"][];
+      /** @description 含下層分類 */
+      catalogSections: components["schemas"]["PromotionTargetDto"][];
+      /** @description 每週重複的時段；null = 不限時段 */
+      availableHours: string | null;
+      /** Format: date-time */
+      validFrom: string | null;
+      /** Format: date-time */
+      validThrough: string | null;
+      isActive: boolean;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      updatedAt: string;
+    };
+    PromotionListResponseDto: {
+      data: components["schemas"]["PromotionResponseDto"][];
+      total: number;
+    };
+    UpdatePromotionDto: {
+      /**
+       * @description 客人看得到的名稱
+       * @example {
+       *       "zh-TW": "下午茶 9 折",
+       *       "en": "10% off afternoon tea"
+       *     }
+       */
+      name?: components["schemas"]["LocalizedTextDto"];
+      discountType?: components["schemas"]["CouponDiscountType"];
+      /** @description fixed: 每份折抵金額，整數新臺幣；percentage: 折扣百分比（0 < value ≤ 100，10 = 9 折） */
+      discountValue?: number;
+      /** @description 只有登入的會員才套用；未帶為所有人 */
+      isMemberOnly?: boolean;
+      /** @description 適用門市；null 或空陣列 = 全部門市 */
+      applicableOrganizationIds?: string[] | null;
+      /** @description 適用的目錄品項 id；和 catalogSectionIds 至少要有一個。單店獨家的品項只能用在只適用該門市的促銷 */
+      catalogItemIds?: string[];
+      /** @description 適用的目錄分類 id，含下層分類；單店獨家的分類只能用在只適用該門市的促銷 */
+      catalogSectionIds?: string[];
+      /** @description 每週重複的時段，以下單時間判斷，格式同門市營業時間（如 "Mo-Fr 14:00-17:00"）；null = 不限時段 */
+      availableHours?: string | null;
+      /** Format: date-time */
+      validFrom?: string | null;
+      /** Format: date-time */
+      validThrough?: string | null;
+      /** @description 未帶為啟用 */
+      isActive?: boolean;
     };
     /** @enum {string} */
     PushSubscriptionApp: "storefront" | "admin";
@@ -22286,6 +22573,164 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["AttendancePunchResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AttendanceShiftDraftsController_drafts: {
+    parameters: {
+      query: {
+        from: string;
+        to: string;
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AttendanceShiftDraftResponseDto"][];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AttendanceShiftDraftsController_createDrafts: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateAttendanceShiftDraftsDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AttendanceIdResponseDto"][];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AttendanceShiftDraftsController_deleteDrafts: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["IdsDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AttendanceShiftDraftsController_publishDrafts: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PublishAttendanceShiftDraftsDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AttendanceShiftRecordResponseDto"][];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AttendanceShiftDraftsController_updateDraft: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateAttendanceShiftDraftDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AttendanceIdResponseDto"];
         };
       };
       /** @description Internal server error */
@@ -36985,6 +37430,176 @@ export interface operations {
       };
     };
   };
+  AdminPromotionsController_findAll: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PromotionListResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminPromotionsController_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreatePromotionDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PromotionResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminPromotionsController_findOne: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        promotionId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PromotionResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminPromotionsController_remove: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        promotionId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminPromotionsController_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        promotionId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdatePromotionDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PromotionResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  OrganizationPromotionsController_findAll: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PromotionListResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   PushController_subscribe: {
     parameters: {
       query?: never;
@@ -40948,6 +41563,7 @@ export const attendanceErrorCodeValues: ReadonlyArray<
   "restDayDesignationConflict",
   "scheduledDailyHoursExceeded",
   "settingsRequired",
+  "shiftDraftsModified",
   "shiftHasCorrection",
   "shiftHasRecords",
   "shiftRequired",
@@ -41400,6 +42016,7 @@ export const auditResourceValues: ReadonlyArray<
   "tablet",
   "catalogItemComboGroup",
   "prepaidPlan",
+  "promotion",
   "employee",
   "attendanceSetting",
   "healthCheck",
@@ -41411,6 +42028,7 @@ export const auditResourceValues: ReadonlyArray<
   "holidaySubstitute",
   "attendanceRequest",
   "shift",
+  "shiftDraft",
   "attendanceAvailability",
   "shiftType",
   "parentalChild",
@@ -41871,6 +42489,7 @@ export const deletedRecordTableValues: ReadonlyArray<
   "kitchen_station",
   "operating_cost",
   "prepaid_plan",
+  "promotion",
   "store_photo",
   "supplier",
   "ingredient",

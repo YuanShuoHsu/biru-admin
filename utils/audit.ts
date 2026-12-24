@@ -105,6 +105,8 @@ export const getAuditLogHref = (
       return `/banners/${resourceId}/audit-logs`;
     case "prepaidPlan":
       return `/prepaid/plans/${resourceId}/audit-logs`;
+    case "promotion":
+      return `/promotions/${resourceId}/audit-logs`;
     case "catalogSection":
       return `/catalog/sections/${resourceId}/audit-logs`;
     case "catalogItem":
@@ -152,6 +154,7 @@ export const getAuditLogHref = (
     case "equipmentMaintenanceTask":
     case "equipmentMaintenanceLog":
     case "attendanceAvailability":
+    case "shiftDraft":
     case "attendanceSetting":
     case "healthCheck":
     case "hygieneTraining":

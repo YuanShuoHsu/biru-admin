@@ -68,7 +68,9 @@ const SpecialHoursDialog = ({
   const tCommon = useTranslations("common");
   const tOrganizations = useTranslations("organizations");
 
-  const specialHoursFormSchema = useSpecialHoursFormSchema();
+  const specialHoursFormSchema = useSpecialHoursFormSchema(
+    specialHours?.validFrom,
+  );
 
   const {
     control,
@@ -167,7 +169,7 @@ const SpecialHoursDialog = ({
             value?.isValid() ? value.format("YYYY-MM-DD") : "",
             { shouldDirty: true, shouldValidate: isSubmitted },
           );
-          if (isSubmitted) void trigger("openingHours");
+          if (isSubmitted) void trigger(["openingHours", "validThrough"]);
         }}
         slotProps={{
           textField: {
@@ -181,7 +183,7 @@ const SpecialHoursDialog = ({
         value={toStoreDate(validFrom)}
       />
       <DatePicker
-        disablePast
+        disablePast={!validFrom || validFrom !== specialHours?.validFrom}
         label={tOrganizations("specialHours.validThrough.label")}
         minDate={toStoreDate(validFrom) ?? undefined}
         onChange={(value) => {

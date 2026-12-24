@@ -1162,6 +1162,20 @@
       }
     }
   },
+  "shiftDrafts": {
+    "label": "草稿",
+    "saveAsDraft": "先存成草稿，員工還看不到",
+    "conflict": "發布前要先調整：{reason}",
+    "edit": "編輯草稿",
+    "delete": "刪除草稿",
+    "created": "已新增 {name} 的 {count} 個草稿",
+    "updated": "已更新 {name} 的草稿",
+    "deleted": "已刪除 {name} 的草稿",
+    "publish": "發布草稿",
+    "publishCount": "發布草稿（{count}）",
+    "publishHint": "將發布本週 {count} 個草稿，發布後員工就看得到這些班次。",
+    "published": "已發布 {count} 個班次"
+  },
   "team": "團隊",
   "noTeam": "不指定",
   "approveSelected": "核准所選（{count}）",
