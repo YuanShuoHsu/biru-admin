@@ -87,11 +87,6 @@
   "description": {
     "maxLength": "説明は160文字以内で入力してください。"
   },
-  "dineInTableCount": {
-    "invalid": "店内テーブル数の形式が正しくありません。",
-    "max": "店内テーブル数は {max} 以下にしてください。",
-    "required": "店内テーブル数は必須です。"
-  },
   "donateCode": {
     "required": "寄付コードは必須です。"
   },
@@ -324,6 +319,18 @@
   },
   "supplierName": {
     "required": "仕入先名は必須です。"
+  },
+  "tableNumber": {
+    "invalid": "テーブル番号は 1 から {max} で入力してください。",
+    "range": "一度に追加できるのは {max} 卓までです。最後の番号は最初の番号以上にしてください。"
+  },
+  "tableNumbers": {
+    "combination": "2 卓から {max} 卓を選択してください。",
+    "move": "1 卓から {max} 卓を選択してください。"
+  },
+  "tablePartySize": {
+    "invalid": "人数は 1 から {max} で入力してください。",
+    "range": "最大人数は最少人数以上にしてください。"
   },
   "tabletCode": {
     "maxLength": "ペアリングコードは 32 文字以内で入力してください。",

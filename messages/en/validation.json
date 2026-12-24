@@ -87,11 +87,6 @@
   "description": {
     "maxLength": "Description must not exceed 160 characters."
   },
-  "dineInTableCount": {
-    "invalid": "Dine-in tables is not valid.",
-    "max": "Dine-in tables cannot exceed {max}.",
-    "required": "Dine-in tables is required."
-  },
   "donateCode": {
     "required": "Donation code is required."
   },
@@ -324,6 +319,18 @@
   },
   "supplierName": {
     "required": "Supplier name is required."
+  },
+  "tableNumber": {
+    "invalid": "Enter a table number from 1 to {max}.",
+    "range": "Add up to {max} tables at a time. The last number can't be smaller than the first."
+  },
+  "tableNumbers": {
+    "combination": "Select 2 to {max} tables.",
+    "move": "Select 1 to {max} tables."
+  },
+  "tablePartySize": {
+    "invalid": "Enter a party size from 1 to {max}.",
+    "range": "The max party size can't be smaller than the min."
   },
   "tabletCode": {
     "maxLength": "Pairing code must be 32 characters or fewer.",

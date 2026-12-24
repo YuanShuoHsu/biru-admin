@@ -8,9 +8,20 @@ export type Member = typeof authClient.$Infer.Member;
 export type Organization = typeof authClient.$Infer.Organization;
 export type Team = typeof authClient.$Infer.Team;
 
+export type CreateDiningTableCombinationDto =
+  components["schemas"]["CreateDiningTableCombinationDto"];
+export type CreateDiningTablesDto =
+  components["schemas"]["CreateDiningTablesDto"];
 export type CreateSpecialHoursDto =
   components["schemas"]["CreateSpecialHoursDto"];
 export type CreateTabletDto = components["schemas"]["CreateTabletDto"];
+export type DiningTable = components["schemas"]["DiningTableDto"];
+export type DiningTableCombination =
+  components["schemas"]["DiningTableCombinationDto"];
+export type DiningTableHasReservationsResponse =
+  components["schemas"]["DiningTableHasReservationsResponseDto"];
+export type DiningTablesResponse =
+  components["schemas"]["DiningTablesResponseDto"];
 export type EcpayMerchantKind = components["schemas"]["EcpayMerchantKind"];
 export type EcpayMerchants = components["schemas"]["EcpayMerchantsResponseDto"];
 export type InvoicePrinterSetting =
@@ -38,12 +49,16 @@ export type SpecialHoursAffected =
   components["schemas"]["SpecialHoursAffectedDto"];
 export type SpecialHoursAffectedOrder =
   components["schemas"]["SpecialHoursAffectedOrderDto"];
+export type SpecialHoursAffectedReservation =
+  components["schemas"]["SpecialHoursAffectedReservationDto"];
 export type SpecialHoursProcessResponse =
   components["schemas"]["SpecialHoursProcessResponseDto"];
 export type SpecialHoursProcessStatus =
   components["schemas"]["SpecialHoursProcessStatus"];
 export type Tablet = components["schemas"]["TabletResponseDto"];
 export type TaxRegistration = components["schemas"]["TaxRegistrationDto"];
+export type UpdateDiningTablesDto =
+  components["schemas"]["UpdateDiningTablesDto"];
 export type UpdateEcpayMerchantDto =
   components["schemas"]["UpdateEcpayMerchantDto"];
 export type UpdateOperatingTypeDto =
