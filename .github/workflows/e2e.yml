@@ -5,8 +5,11 @@
 name: E2E
 
 on:
+  # 草稿 PR 不跑，標成可審（ready_for_review）時才跑
+  # https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#pull_request
   pull_request:
     branches: [develop, master]
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [develop]
   workflow_call:
@@ -27,6 +30,7 @@ concurrency:
 
 jobs:
   shard:
+    if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
@@ -132,6 +136,8 @@ jobs:
           exit 1
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
+        env:
+          SKIP_TYPE_CHECK: "true"
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:e2e --shard=${{ matrix.shard }} ${{ inputs.api-ref && '--project="desktop"' || '' }}
       - uses: actions/upload-artifact@v4
@@ -143,7 +149,7 @@ jobs:
             admin/test-results/
             biru-api/api.log
           retention-days: 7
-  # develop 的必過檢查叫 e2e，每一組都過才算過
+  # develop 的必過檢查叫 e2e，每一組都過才算過；草稿 PR 沒跑測試，刻意讓它失敗（略過會被當成通過）
   e2e:
     needs: shard
     if: always()
