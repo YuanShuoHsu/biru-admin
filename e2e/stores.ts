@@ -12,6 +12,18 @@ export interface StoreFixture {
 
 export const newStoreName = () => `e2e-${randomUUID().slice(0, 8)}`;
 
+export const addDiningTables = async (
+  storeAdmin: APIRequestContext,
+  slug: string,
+  tableNumbers: number[],
+) => {
+  const added = await storeAdmin.post(
+    `${API_URL}/api/organizations/${slug}/dining-tables`,
+    { data: { maxPartySize: 4, minPartySize: 1, tableNumbers } },
+  );
+  expect(added.ok(), await added.text()).toBe(true);
+};
+
 // 有交易紀錄的門市不能刪，改成停業
 const removeStore = async (request: APIRequestContext, id: string) => {
   const deleted = await postAuth(request, "organization/delete", {

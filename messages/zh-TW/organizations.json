@@ -80,6 +80,72 @@
     }
   },
   "createdAt": "建立時間",
+  "diningTables": {
+    "actions": {
+      "batchDelete": {
+        "cancel": "取消批次刪除桌位",
+        "submit": "刪除所選桌位（{count}）",
+        "title": "批次刪除桌位"
+      },
+      "batchUpdate": {
+        "cancel": "取消批次編輯桌位",
+        "submit": "編輯所選桌位（{count}）",
+        "title": "批次編輯桌位"
+      },
+      "create": {
+        "success": "已新增 {count} 張桌位",
+        "title": "新增桌位"
+      },
+      "delete": {
+        "confirm": "確定要刪除 <bold>{tables}</bold> 嗎？包含這些桌號的併桌組合會一起刪除，桌面上的 QR code 也不能再點餐。",
+        "success": "已刪除 {tables}",
+        "title": "刪除桌位"
+      },
+      "label": "操作",
+      "update": {
+        "hint": "只影響之後的訂位，已經訂好的不會重新排桌。",
+        "success": "已更新 {tables}",
+        "title": "編輯桌位"
+      }
+    },
+    "blocked": {
+      "hint": "以下訂位還沒結束，請先到「訂位」頁換桌或取消，再刪除桌位。",
+      "title": "桌位還有訂位"
+    },
+    "combinations": {
+      "actions": {
+        "create": {
+          "success": "已新增併桌組合 {tables}",
+          "title": "新增併桌組合"
+        },
+        "delete": {
+          "confirm": "確定要刪除併桌組合 <bold>{tables}</bold> 嗎？已經訂好的訂位不受影響。",
+          "success": "已刪除併桌組合 {tables}",
+          "title": "刪除併桌組合"
+        }
+      },
+      "hint": "沒有合適的單張桌可以排時，訂位才會用這裡的組合併桌。只加實際能靠在一起的桌子。",
+      "label": "可以併桌的組合",
+      "tables": "桌號"
+    },
+    "firstTable": "起始桌號",
+    "hint": "訂位會照這裡的桌號和人數自動排桌，全店最多可坐 {seats} 人。",
+    "label": "桌位",
+    "lastTable": {
+      "helperText": "一次新增連續的桌號；只加一張時填同一個號碼",
+      "label": "結束桌號"
+    },
+    "maxPartySize": {
+      "helperText": "這張桌最多坐幾人，也用來算全店座位數",
+      "label": "最多人數"
+    },
+    "minPartySize": {
+      "helperText": "至少幾人才排這張桌",
+      "label": "最少人數"
+    },
+    "table": "{number} 桌",
+    "tableNumber": "桌號"
+  },
   "ecpayMerchants": {
     "creditCheckCode": {
       "helperText": "在綠界廠商後台「信用卡收單」的「信用卡授權資訊」查得到。沒填的話，退款前查不到這筆刷卡關帳了沒，當天的退款和顧客自行取消可能會被綠界拒絕，要等隔天早上再退。",
@@ -131,25 +197,16 @@
       "label": "櫃台點餐 QR code"
     },
     "dineIn": {
-      "actions": {
-        "updateTableCount": {
-          "success": "成功更新 {name} 的內用桌數",
-          "title": "設定內用桌數"
-        }
-      },
       "label": "桌面點餐 QR code",
+      "manageTables": "管理桌位",
       "tableCount": {
-        "helperText": "桌號為 1 到此數，最多 {max} 桌；調少後，超出範圍的桌號 QR code 會失效",
         "label": "內用桌數",
-        "notSet": "尚未設定內用桌數，設定後才能產生桌號 QR code",
-        "placeholder": "請輸入您的內用桌數",
+        "notSet": "還沒有桌位，新增後才能產生桌號 QR code",
         "value": "{count} 桌"
       },
       "tableNumber": {
         "helperText": "QR code 印出後長期有效，請貼在對應桌號的桌面上",
-        "invalid": "桌號請輸入 1 到 {count}",
-        "label": "桌號",
-        "placeholder": "請輸入桌號"
+        "label": "桌號"
       }
     },
     "diningRules": {
@@ -326,6 +383,17 @@
     "label": "位置"
   },
   "logo": "標誌",
+  "manualPrint": {
+    "copies": {
+      "label": "份數"
+    },
+    "description": "用發票印表機印出純文字便條",
+    "text": {
+      "label": "便條內容",
+      "placeholder": "例如：明天早上先解凍鮮蝦 2 包"
+    },
+    "title": "列印便條"
+  },
   "members": {
     "actions": {
       "batchRemoveMember": {
@@ -539,12 +607,16 @@
         "confirm": "確定要取消並通知以下項目嗎？處理後無法復原。",
         "manualRefund": "{count} 筆需另外退款的訂單不會處理",
         "refund": "取消 {count} 筆已付款訂單，已付金額全額退回，並寄信通知顧客",
+        "reservations": "取消 {count} 筆訂位，並寄信通知顧客",
         "tickets": "取消 {count} 個候位號碼，並寄信通知顧客",
         "title": "取消並通知",
         "unpaid": "取消 {count} 筆未付款訂單，並寄信通知顧客"
       },
       "refundOrders": {
         "label": "可自動取消並退款的訂單（{count} 筆）"
+      },
+      "reservations": {
+        "label": "訂位（{count} 筆）"
       },
       "results": {
         "interrupted": "其餘項目還沒有確認結果，請再按一次「取消並通知」；已處理的不會重複退款。",

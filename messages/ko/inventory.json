@@ -554,6 +554,9 @@
         "title": "PDF 내보내기"
       },
       "label": "작업",
+      "printRecipeRatio": {
+        "title": "배합 메모 인쇄"
+      },
       "updateRecipe": {
         "success": "분량이 업데이트되었습니다",
         "title": "분량 편집"

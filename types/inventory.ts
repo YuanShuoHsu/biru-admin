@@ -62,6 +62,8 @@ export type Recipe = components["schemas"]["RecipeResponseDto"];
 export type RecipeListResponse = components["schemas"]["RecipeListResponseDto"];
 export type MenuItemRecipeDetail =
   components["schemas"]["MenuItemRecipeDetailResponseDto"];
+export type RecipeRatioText =
+  components["schemas"]["RecipeRatioTextResponseDto"];
 export type RecipeIngredient =
   components["schemas"]["RecipeIngredientResponseDto"];
 export type RecipeIngredientListResponse =

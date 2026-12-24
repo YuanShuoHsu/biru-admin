@@ -119,6 +119,8 @@ export const getAuditLogHref = (
       return rootId
         ? `/catalog/modifier-groups/${rootId}/${resourceId}/audit-logs`
         : null;
+    case "reservation":
+      return `/reservations/${resourceId}/audit-logs`;
     case "waitlistTicket":
       return `/waitlist/list/${resourceId}/audit-logs`;
     case "orderReview":

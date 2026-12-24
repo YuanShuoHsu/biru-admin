@@ -22,8 +22,15 @@
       "revert": "退回<statusText>{status}</statusText>"
     }
   },
-  "add": {
-    "label": "新增候位",
+  "board": {
+    "label": "候位看板"
+  },
+  "count": "{count} 組",
+  "disabled": "本店還沒有桌位，新增後才會開放現場候位。請到組織設定的「桌位」分頁新增。",
+  "disabledWithTickets": "現場候位已關閉，不再接受取號；以下號碼牌仍可照常處理。如需恢復取號，請到組織設定的「桌位」分頁新增桌位。",
+  "edit": {
+    "action": "編輯",
+    "label": "編輯候位",
     "lang": {
       "helperText": "候位通知信的語言；email 是已驗證會員時，改用會員帳號的語言",
       "label": "通知語言"
@@ -33,21 +40,6 @@
       "placeholder": "請選擇您的用餐人數",
       "value": "{count} 位"
     },
-    "success": "已新增候位 {ticketNumber}",
-    "unavailable": {
-      "closed": "目前非營業時間，顧客無法自行取號；代客登記不受影響。",
-      "cutoff": "已過打烊前停止取號時間，顧客無法自行取號；代客登記不受影響。"
-    }
-  },
-  "board": {
-    "label": "候位看板"
-  },
-  "count": "{count} 組",
-  "disabled": "本店尚未設定內用桌數，設定後才會開放現場候位。請至組織設定的「現場點餐」分頁設定。",
-  "disabledWithTickets": "現場候位已關閉，不再接受取號；以下號碼牌仍可照常處理。如需恢復取號，請至組織設定的「現場點餐」分頁設定內用桌數。",
-  "edit": {
-    "action": "編輯",
-    "label": "編輯候位",
     "regroup": {
       "called": "這個人數屬於 {prefix} 組。儲存後會取消 {ticketNumber} 的叫號，改發新號碼並排到 {prefix} 組最後；儲存後再改回原本人數，也不會回到原本的順位。",
       "waiting": "這個人數屬於 {prefix} 組。儲存後 {ticketNumber} 會改發新號碼並排到 {prefix} 組最後；儲存後再改回原本人數，也不會回到原本的順位。"
