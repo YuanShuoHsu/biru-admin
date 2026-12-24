@@ -404,16 +404,18 @@ const MenusListings = ({
           <Chip
             color={
               value
-                ? row.catalogSectionHidden
+                ? row.discontinued || row.catalogSectionHidden
                   ? "warning"
                   : "success"
                 : "default"
             }
             label={tMenus(
               value
-                ? row.catalogSectionHidden
-                  ? "listings.listed.sectionHidden"
-                  : "listings.listed.options.true"
+                ? row.discontinued
+                  ? "listings.listed.discontinued"
+                  : row.catalogSectionHidden
+                    ? "listings.listed.sectionHidden"
+                    : "listings.listed.options.true"
                 : "listings.listed.options.false",
             )}
             size="small"

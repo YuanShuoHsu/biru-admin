@@ -234,6 +234,7 @@
     "followBrandPrice": "Follows the brand",
     "label": "Listings",
     "listed": {
+      "discontinued": "Listed, but discontinued by the brand",
       "label": "Listing",
       "options": {
         "false": "Not listed",

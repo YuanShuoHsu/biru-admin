@@ -234,6 +234,7 @@
     "followBrandPrice": "跟隨品牌",
     "label": "上架管理",
     "listed": {
+      "discontinued": "已上架，但品牌已停止供應",
       "label": "上架狀態",
       "options": {
         "false": "未上架",
