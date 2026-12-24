@@ -16,7 +16,11 @@ import { TimePicker } from "@mui/x-date-pickers/TimePicker";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
-import type { AttendanceShiftType } from "@/types/attendance";
+import type {
+  AttendanceShiftType,
+  SaveAttendanceShiftTypeDto,
+  UpdateAttendanceShiftTypeDto,
+} from "@/types/attendance";
 
 import { attendancePath } from "@/utils/attendance";
 import { fetcher } from "@/utils/fetcher";
@@ -43,7 +47,7 @@ const ShiftTypeDialog = ({
 
   const {
     control,
-    formState: { errors, isSubmitted },
+    formState: { dirtyFields, errors, isSubmitted },
     handleSubmit,
     register,
     setValue,
@@ -65,6 +69,21 @@ const ShiftTypeDialog = ({
     try {
       setDialog({ confirmLoading: true });
 
+      // 起訖時間要整組送出，只送其中一端會和別人剛存的另一端混成沒人設定過的時段
+      const changes: UpdateAttendanceShiftTypeDto = {
+        ...(dirtyFields.name && { name: values.name }),
+        ...((dirtyFields.startTime || dirtyFields.endTime) && {
+          endTime: values.endTime,
+          startTime: values.startTime,
+        }),
+      };
+
+      if (shiftType && !Object.keys(changes).length) {
+        closeDialog();
+
+        return;
+      }
+
       await fetcher(
         attendancePath(
           organizationSlug,
@@ -74,7 +93,9 @@ const ShiftTypeDialog = ({
         {
           method: shiftType ? "PATCH" : "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(values),
+          body: JSON.stringify(
+            shiftType ? changes : (values satisfies SaveAttendanceShiftTypeDto),
+          ),
         },
       );
 
@@ -119,6 +140,7 @@ const ShiftTypeDialog = ({
         label={tAttendance("startsAt")}
         onChange={(time) =>
           setValue("startTime", time?.isValid() ? time.format("HH:mm") : "", {
+            shouldDirty: true,
             shouldValidate: isSubmitted,
           })
         }
@@ -138,6 +160,7 @@ const ShiftTypeDialog = ({
         label={tAttendance("endsAt")}
         onChange={(time) =>
           setValue("endTime", time?.isValid() ? time.format("HH:mm") : "", {
+            shouldDirty: true,
             shouldValidate: isSubmitted,
           })
         }
