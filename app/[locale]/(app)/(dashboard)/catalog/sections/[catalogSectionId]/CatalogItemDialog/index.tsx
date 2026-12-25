@@ -16,8 +16,8 @@ import CatalogTargetPicker from "@/components/CatalogTargetPicker";
 import CheckboxesGroup from "@/components/CheckboxesGroup";
 import FormBox from "@/components/FormBox";
 import LocalizedTextFields from "@/components/LocalizedTextFields";
+import MediaUpload from "@/components/MediaUpload";
 import OrderedPickerField from "@/components/OrderedPickerField";
-import UploadAvatars from "@/components/UploadAvatars";
 
 import { DEFAULT_CUP_SIZE } from "@/constants/catalog";
 import { SERVING_TEMPERATURE_OF_LEVEL } from "@/constants/menus";
@@ -27,7 +27,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 
 import { useCatalogItemOptions } from "@/hooks/useCatalogItemOptions";
 import { useCatalogModifierOptions } from "@/hooks/useCatalogModifierOptions";
-import { useUploadAvatarSrc } from "@/hooks/useUploadAvatarSrc";
 
 import { apiClient } from "@/lib/api-client";
 
@@ -64,15 +63,15 @@ import type {
 
 import {
   isUsableBy,
+  toCatalogImages,
   toDrinkFacts,
   toDrinkFactsForm,
   toIngredientOrigins,
+  uploadCatalogImages,
 } from "@/utils/catalog";
 import { getErrorMessage } from "@/utils/errors";
-import { uploadImage } from "@/utils/images";
 import { localize, toLocalizedFormValue } from "@/utils/locale";
 
-const IMAGE_UPLOAD_PATH = "/api/images/catalogItem";
 const MAX_PRICE = 99999999.99;
 
 const StyledGrid = styled(Grid)({
@@ -99,10 +98,7 @@ const CatalogItemDialog = ({
   const tMenus = useTranslations("menus");
   const tOrder = useTranslations("order");
 
-  const uploadKey = item
-    ? `update-catalog-item-image-${item.id}`
-    : "create-catalog-item-image";
-  const imageSrc = useUploadAvatarSrc(uploadKey, item?.imageUrl);
+  const savedImages = toCatalogImages(item);
 
   const ownerOrganizationId = item?.ownerOrganizationId ?? null;
 
@@ -137,6 +133,7 @@ const CatalogItemDialog = ({
       excludedModifierIds: item?.excludedModifierIds ?? [],
       fixedSpiceLevel: item?.fixedSpiceLevel ?? null,
       fixedSweetnessLevel: item?.fixedSweetnessLevel ?? null,
+      images: savedImages,
       ingredientOrigins: {
         coffee: item?.ingredientOrigins?.coffee ?? [],
         tea: item?.ingredientOrigins?.tea ?? [],
@@ -160,6 +157,7 @@ const CatalogItemDialog = ({
   });
 
   const selectedSectionId = useWatch({ control, name: "catalogSectionId" });
+  const images = useWatch({ control, name: "images" });
   const nameValue = useWatch({ control, name: "name" });
   const descriptionValue = useWatch({ control, name: "description" });
   const servingTemperatures = useWatch({
@@ -236,6 +234,7 @@ const CatalogItemDialog = ({
     excludedModifierIds,
     fixedSpiceLevel,
     fixedSweetnessLevel,
+    images,
     ingredientOrigins,
     modifierGroupIds,
     name,
@@ -249,6 +248,12 @@ const CatalogItemDialog = ({
   }: CatalogItemForm) => {
     try {
       setDialog({ confirmLoading: true });
+
+      const catalogImages = await uploadCatalogImages(
+        "catalogItem",
+        images,
+        savedImages,
+      );
 
       const body = {
         addOns: addOns.map(({ catalogItemId, catalogSectionId, price }) => ({
@@ -332,9 +337,7 @@ const CatalogItemDialog = ({
           ...(nextSectionId !== catalogSectionId && {
             catalogSectionId: nextSectionId,
           }),
-          ...(imageSrc !== (item.imageUrl || null) && {
-            image: imageSrc && (await uploadImage(IMAGE_UPLOAD_PATH, imageSrc)),
-          }),
+          ...catalogImages,
         };
 
         if (!Object.keys(changes).length) {
@@ -352,9 +355,7 @@ const CatalogItemDialog = ({
           params: { path: { catalogSectionId } },
           body: {
             ...body,
-            ...(imageSrc && {
-              image: await uploadImage(IMAGE_UPLOAD_PATH, imageSrc),
-            }),
+            ...catalogImages,
           },
         });
       }
@@ -384,12 +385,9 @@ const CatalogItemDialog = ({
 
   return (
     <FormBox id="catalog-item-form" onSubmit={onSubmit}>
-      <UploadAvatars
-        aspectRatio="16/9"
-        fullWidth
-        initialSrc={item?.imageUrl}
-        shape="square"
-        uploadKey={uploadKey}
+      <MediaUpload
+        onChange={(value) => setValue("images", value, { shouldDirty: true })}
+        value={images}
       />
       {item && (
         <TextField
