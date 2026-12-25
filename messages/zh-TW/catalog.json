@@ -189,13 +189,35 @@
   },
   "label": "商品目錄",
   "media": {
-    "add": "新增圖片",
+    "add": "新增圖片、影片或 3D",
+    "cancelConversion": "取消轉換",
+    "converting": "影片轉換進度",
     "cover": "封面",
-    "helperText": "第一張是封面，菜單列表、購物車和訂單都用它。封面之外最多 {max} 張，客人點開品項時可以左右滑著看。",
-    "max": "封面之外最多 {max} 張圖片，多的沒有加入。",
+    "errors": {
+      "animatedGif": "這個瀏覽器不能轉換動態 GIF，請改用電腦上的 Chrome 或 Edge。",
+      "audio": "這個瀏覽器不能轉換影片的聲音，請改用電腦上的 Chrome 或 Edge，或先移除聲音。",
+      "modelInvalid": "這個 3D 檔讀不出來，請確認是完整的 .glb 檔，而且沒有用 Draco 或 KTX2 壓縮。",
+      "modelPreview": "這台裝置不能顯示 3D 模型。",
+      "modelTooLarge": "3D 模型不能超過 {maxModelSize} MB，請先壓縮再上傳。",
+      "proRaw": "ProRAW（.dng）照片不能直接上傳，請在 iPhone 的「照片」複製成 JPEG 或 HEIC 再上傳。",
+      "proRes": "ProRes 影片不能直接上傳，請在 iPhone 的「設定 > 相機 > 格式」關掉 Apple ProRes 再拍。",
+      "sourceTooLarge": "影片原檔不能超過 {maxSourceSize} MB。",
+      "thumbnail": "無法產生預覽圖。請先放一張封面圖片再試，或換一台裝置上傳。",
+      "tooLong": "影片不能超過 {maxSeconds} 秒，請先剪短再上傳。",
+      "undecodable": "這個瀏覽器不能轉換這支影片，請改用電腦上的 Chrome、Edge 或 Safari。",
+      "unsupported": "不支援這個檔案，請用圖片、MP4 或 MOV 影片，或 .glb 模型。",
+      "videoTooLarge": "影片轉換後還是超過 {maxVideoSize} MB，請剪短再上傳。"
+    },
+    "helperText": "第一張是封面，菜單列表、購物車和訂單都用它。封面之外最多 {max} 個，客人點開品項時可以左右滑著看。影片最長 {maxSeconds} 秒，會自動轉成網頁用的格式；3D 模型請用 .glb 檔。",
+    "max": "封面之外最多 {max} 個，多的沒有加入。",
     "move": "拖曳排序",
-    "replace": "更換圖片",
-    "setAsCover": "設為封面"
+    "playVideo": "播放影片",
+    "preview": "預覽",
+    "remove": "移除",
+    "replace": "更換檔案",
+    "replaceImage": "更換預覽圖",
+    "setAsCover": "設為封面",
+    "viewModel": "查看 3D 模型"
   },
   "modifierGroups": {
     "actions": {

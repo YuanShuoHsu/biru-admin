@@ -47,3 +47,10 @@ export type StoreCatalogModifier =
 export type StoreCatalogModifierListResponse =
   components["schemas"]["StoreCatalogModifierListResponseDto"];
 export type StoreListingLabels = components["schemas"]["MenuLabelsDto"];
+
+// 還沒上傳的圖片是 data URL，影片和 3D 模型是 blob URL
+export type CatalogMediaValue = Required<
+  components["schemas"]["CatalogMediaDto"]
+>;
+export type CatalogMediaUpload =
+  components["schemas"]["CatalogMediaUploadResponseDto"];

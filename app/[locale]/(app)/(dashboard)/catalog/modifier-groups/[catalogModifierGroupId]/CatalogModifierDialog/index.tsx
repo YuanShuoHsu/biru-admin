@@ -46,7 +46,7 @@ import {
 import type { CatalogModifier, CupSeal, CupSize } from "@/types/catalog";
 import type { ServingTemperature, SpiceLevel } from "@/types/menus";
 
-import { toCatalogImages, uploadCatalogImages } from "@/utils/catalog";
+import { toCatalogMedia, uploadCatalogMedia } from "@/utils/catalog";
 import { getErrorMessage } from "@/utils/errors";
 import { localize, toLocalizedFormValue } from "@/utils/locale";
 
@@ -71,7 +71,7 @@ const CatalogModifierDialog = ({
   const tMenus = useTranslations("menus");
   const tOrder = useTranslations("order");
 
-  const savedImages = toCatalogImages(modifier);
+  const savedMedia = toCatalogMedia(modifier);
 
   const { groups, isLoading, options } = useCatalogModifierOptions();
 
@@ -101,7 +101,7 @@ const CatalogModifierDialog = ({
       customerProvidedCup: modifier?.customerProvidedCup ?? false,
       displayName: toLocalizedFormValue(modifier?.displayName),
       excludesModifierIds: modifier?.excludesModifierIds ?? [],
-      images: savedImages,
+      media: savedMedia,
       priceAdjustment: modifier?.priceAdjustment ?? "",
       requiresModifierIds: modifier?.requiresModifierIds ?? [],
       servingTemperatures: modifier?.servingTemperatures ?? [],
@@ -110,7 +110,7 @@ const CatalogModifierDialog = ({
     resolver: zodResolver(catalogModifierFormSchema),
   });
 
-  const images = useWatch({ control, name: "images" });
+  const media = useWatch({ control, name: "media" });
   const displayNameValue = useWatch({ control, name: "displayName" });
   const priceAdjustment = useWatch({ control, name: "priceAdjustment" });
   const customerProvidedCup = useWatch({
@@ -146,7 +146,7 @@ const CatalogModifierDialog = ({
     customerProvidedCup,
     displayName,
     excludesModifierIds,
-    images,
+    media,
     priceAdjustment,
     requiresModifierIds,
     servingTemperatures,
@@ -155,10 +155,10 @@ const CatalogModifierDialog = ({
     try {
       setDialog({ confirmLoading: true });
 
-      const catalogImages = await uploadCatalogImages(
+      const catalogMedia = await uploadCatalogMedia(
         "catalogModifier",
-        images,
-        savedImages,
+        media,
+        savedMedia,
       );
 
       const body = {
@@ -196,7 +196,7 @@ const CatalogModifierDialog = ({
             servingTemperatures: body.servingTemperatures,
           }),
           ...(dirtyFields.spiceLevel && { spiceLevel: body.spiceLevel }),
-          ...catalogImages,
+          ...catalogMedia,
         };
 
         if (!Object.keys(changes).length) {
@@ -216,7 +216,7 @@ const CatalogModifierDialog = ({
             params: { path: { catalogModifierGroupId } },
             body: {
               ...body,
-              ...catalogImages,
+              ...catalogMedia,
             },
           },
         );
@@ -267,8 +267,8 @@ const CatalogModifierDialog = ({
   return (
     <FormBox id="catalog-modifier-form" onSubmit={onSubmit}>
       <MediaUpload
-        onChange={(value) => setValue("images", value, { shouldDirty: true })}
-        value={images}
+        onChange={(value) => setValue("media", value, { shouldDirty: true })}
+        value={media}
       />
       <LocalizedTextFields
         fields={(lang) => [
