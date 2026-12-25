@@ -64,11 +64,11 @@ const MediaPreviewDialog = ({
 
   return (
     <Dialog
-      aria-label={tCatalog("media.preview")}
       fullWidth
       maxWidth="md"
       onClose={onClose}
       open={!!media}
+      slotProps={{ paper: { "aria-label": tCatalog("media.preview") } }}
     >
       <CloseButton aria-label={tDialog("close")} onClick={onClose} size="small">
         <Close fontSize="inherit" />
