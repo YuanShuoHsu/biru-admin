@@ -649,6 +649,7 @@
   "revocationNote": "철회 사유: {reason}",
   "revocationReason": "철회 사유",
   "revocationStatus": {
+    "label": "철회 결과",
     "options": {
       "approved": "직원이 철회에 동의함",
       "pending": "직원의 철회 동의 대기",

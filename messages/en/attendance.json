@@ -649,6 +649,7 @@
   "revocationNote": "Reason for revoking: {reason}",
   "revocationReason": "Reason for revoking",
   "revocationStatus": {
+    "label": "Revocation result",
     "options": {
       "approved": "Employee agreed to revoke",
       "pending": "Waiting for employee to agree",

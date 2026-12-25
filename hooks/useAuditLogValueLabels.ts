@@ -33,6 +33,7 @@ import {
   organizationOperatingTypeValues,
   organizationPointTransactionDtoTypeValues,
   organizationTeamMemberResponseDtoRoleValues,
+  overtimeRevocationStatusValues,
   payrollEarningCategoryValues,
   payrollStatementStatusValues,
   payrollViolationValues,
@@ -377,6 +378,12 @@ export const useAuditLogValueLabels = () => {
         sweetnessLevelValues.map((value) => [
           value,
           tOrder(`menuItem.sweetnessLevels.${value}`),
+        ]),
+      ),
+      revocationStatus: Object.fromEntries(
+        overtimeRevocationStatusValues.map((value) => [
+          value,
+          tAttendance(`revocationStatus.options.${value}`),
         ]),
       ),
       role: Object.fromEntries(
