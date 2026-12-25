@@ -16,7 +16,6 @@ import {
   getDefaultReportMonth,
   getInvoicePeriodMonths,
   getInvoicePeriods,
-  getInvoiceStoreColumns,
   getReportPath,
   getReportQuery,
   getReportUrl,
@@ -36,6 +35,7 @@ import {
   toStoreDate,
 } from "./definitions";
 import InvoiceReconciliation from "./InvoiceReconciliation";
+import { getInvoiceStoreColumns } from "./InvoiceReconciliation/definitions";
 import MenuEngineeringChart from "./MenuEngineeringChart";
 
 import DataGrid from "@/components/DataGrid";

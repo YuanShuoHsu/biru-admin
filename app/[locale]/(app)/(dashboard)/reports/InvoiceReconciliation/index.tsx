@@ -3,7 +3,9 @@
 import { useFormatter, useTranslations } from "next-intl";
 import { useMemo } from "react";
 
-import { getInvoiceStoreColumns, toStoreDate } from "../definitions";
+import { toStoreDate } from "../definitions";
+
+import { getInvoiceStoreColumns } from "./definitions";
 
 import DataGrid from "@/components/DataGrid";
 import { renderEmptyableCell } from "@/components/EmptyCell";
