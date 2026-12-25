@@ -1,5 +1,8 @@
 import { type Page, expect } from "@playwright/test";
+import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
+
+import type { CreateCouponDto } from "@/types/coupons";
 
 import { API_URL, getJson } from "./catalogItems";
 import {
@@ -10,6 +13,7 @@ import {
   rowOf,
 } from "./dialogs";
 import { test } from "./sales";
+import { json } from "./staff";
 
 const openReport = (page: Page, slug: string, tab: string) =>
   page.goto(`/en/reports?${new URLSearchParams({ organization: slug, tab })}`);
@@ -206,8 +210,20 @@ test("marks the store's first customer and keeps the milestone record", async ({
 
 test("sets the store's leaderboard and milestone rewards", async ({
   page,
-  salesStore: { slug },
+  salesStore: { id, slug },
+  storeAdmin,
 }) => {
+  const code = `E2E-${randomUUID().slice(0, 8).toUpperCase()}`;
+  await json(
+    await storeAdmin.post(`${API_URL}/api/coupons`, {
+      data: {
+        applicableOrganizationIds: [id],
+        code,
+        discountType: "fixed",
+        discountValue: 30,
+      } satisfies Partial<CreateCouponDto>,
+    }),
+  );
   await openReport(page, slug, "customers");
   await page.getByRole("link", { name: "Reward settings" }).click();
   await expect(page.getByText("No rewards set").first()).toBeVisible();
@@ -229,14 +245,14 @@ test("sets the store's leaderboard and milestone rewards", async ({
     .getByRole("textbox", { name: "Number of Cat Treats" })
     .fill("50");
   await dialog.getByRole("button", { name: "Add milestone" }).click();
-  await dialog
-    .getByRole("textbox", { name: "Number of Cat Treats" })
-    .last()
-    .fill("100");
+  await dialog.getByRole("combobox", { name: "Reward" }).last().click();
+  await page.getByRole("option", { exact: true, name: "Coupon" }).click();
+  await dialog.getByRole("combobox", { name: "Coupon" }).last().click();
+  await page.getByRole("option", { exact: true, name: code }).click();
   await confirmDialog(page, title);
 
   await expect(page.getByText("Top 3: 50 Cat Treats")).toBeVisible();
-  await expect(page.getByText("Customer No. 1: 100 Cat Treats")).toBeVisible();
+  await expect(page.getByText(`Customer No. 1: ${code}`)).toBeVisible();
 });
 
 test("shows the store's sales on the dashboard for the chosen period", async ({
