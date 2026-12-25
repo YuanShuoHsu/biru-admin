@@ -63,11 +63,11 @@ import type {
 
 import {
   isUsableBy,
-  toCatalogImages,
+  toCatalogMedia,
   toDrinkFacts,
   toDrinkFactsForm,
   toIngredientOrigins,
-  uploadCatalogImages,
+  uploadCatalogMedia,
 } from "@/utils/catalog";
 import { getErrorMessage } from "@/utils/errors";
 import { localize, toLocalizedFormValue } from "@/utils/locale";
@@ -98,7 +98,7 @@ const CatalogItemDialog = ({
   const tMenus = useTranslations("menus");
   const tOrder = useTranslations("order");
 
-  const savedImages = toCatalogImages(item);
+  const savedMedia = toCatalogMedia(item);
 
   const ownerOrganizationId = item?.ownerOrganizationId ?? null;
 
@@ -133,7 +133,7 @@ const CatalogItemDialog = ({
       excludedModifierIds: item?.excludedModifierIds ?? [],
       fixedSpiceLevel: item?.fixedSpiceLevel ?? null,
       fixedSweetnessLevel: item?.fixedSweetnessLevel ?? null,
-      images: savedImages,
+      media: savedMedia,
       ingredientOrigins: {
         coffee: item?.ingredientOrigins?.coffee ?? [],
         tea: item?.ingredientOrigins?.tea ?? [],
@@ -157,7 +157,7 @@ const CatalogItemDialog = ({
   });
 
   const selectedSectionId = useWatch({ control, name: "catalogSectionId" });
-  const images = useWatch({ control, name: "images" });
+  const media = useWatch({ control, name: "media" });
   const nameValue = useWatch({ control, name: "name" });
   const descriptionValue = useWatch({ control, name: "description" });
   const servingTemperatures = useWatch({
@@ -234,7 +234,7 @@ const CatalogItemDialog = ({
     excludedModifierIds,
     fixedSpiceLevel,
     fixedSweetnessLevel,
-    images,
+    media,
     ingredientOrigins,
     modifierGroupIds,
     name,
@@ -249,10 +249,10 @@ const CatalogItemDialog = ({
     try {
       setDialog({ confirmLoading: true });
 
-      const catalogImages = await uploadCatalogImages(
+      const catalogMedia = await uploadCatalogMedia(
         "catalogItem",
-        images,
-        savedImages,
+        media,
+        savedMedia,
       );
 
       const body = {
@@ -337,7 +337,7 @@ const CatalogItemDialog = ({
           ...(nextSectionId !== catalogSectionId && {
             catalogSectionId: nextSectionId,
           }),
-          ...catalogImages,
+          ...catalogMedia,
         };
 
         if (!Object.keys(changes).length) {
@@ -355,7 +355,7 @@ const CatalogItemDialog = ({
           params: { path: { catalogSectionId } },
           body: {
             ...body,
-            ...catalogImages,
+            ...catalogMedia,
           },
         });
       }
@@ -386,8 +386,8 @@ const CatalogItemDialog = ({
   return (
     <FormBox id="catalog-item-form" onSubmit={onSubmit}>
       <MediaUpload
-        onChange={(value) => setValue("images", value, { shouldDirty: true })}
-        value={images}
+        onChange={(value) => setValue("media", value, { shouldDirty: true })}
+        value={media}
       />
       {item && (
         <TextField

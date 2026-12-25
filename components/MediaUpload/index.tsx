@@ -3,9 +3,25 @@
 
 import { useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
-import type { ChangeEvent, DragEvent } from "react";
+import {
+  type ChangeEvent,
+  type DragEvent,
+  type ReactNode,
+  useState,
+} from "react";
 
-import { MAX_CATALOG_MEDIA } from "@/constants/catalog";
+import MediaPreviewDialog from "@/components/MediaPreviewDialog";
+
+import {
+  CATALOG_MEDIA_ACCEPT,
+  MAX_CATALOG_MEDIA,
+  MAX_MODEL_BYTES,
+  MAX_VIDEO_BYTES,
+  MAX_VIDEO_SECONDS,
+  MAX_VIDEO_SOURCE_BYTES,
+  MEGABYTE,
+  PREVIEW_IMAGE_ACCEPT,
+} from "@/constants/catalog";
 
 import { arrayMove } from "@dnd-kit/helpers";
 import { DragDropProvider, type DragEndEvent } from "@dnd-kit/react";
@@ -16,7 +32,10 @@ import {
   Close,
   DragIndicator,
   Edit,
+  PhotoCamera,
+  PlayCircle,
   StarBorder,
+  ViewInAr,
 } from "@mui/icons-material";
 import {
   Avatar,
@@ -25,6 +44,7 @@ import {
   FormControl,
   FormHelperText,
   IconButton,
+  LinearProgress,
   Stack,
   Tooltip,
 } from "@mui/material";
@@ -32,7 +52,14 @@ import { styled } from "@mui/material/styles";
 
 import { useUploadAvatarStore } from "@/providers/upload-avatar-store-provider";
 
-import { compressImage } from "@/utils/compressImage";
+import type { CatalogMediaValue } from "@/types/catalog";
+
+import { withCover } from "@/utils/catalog";
+import { MediaError } from "@/utils/media/mediaError";
+import {
+  processMediaFile,
+  processPreviewImage,
+} from "@/utils/media/processMediaFile";
 
 const StyledFormControl = styled(FormControl)(({ theme }) => ({
   gap: theme.spacing(1),
@@ -96,6 +123,25 @@ const DragHandleButton = styled(IconButton)(({ theme }) => ({
   "&:hover": { backgroundColor: theme.vars.palette.background.paper },
 }));
 
+const PreviewButton = styled(IconButton)(({ theme }) => ({
+  position: "absolute",
+  top: "50%",
+  left: "50%",
+  transform: "translate(-50%, -50%)",
+  backgroundColor: theme.vars.palette.background.paper,
+  boxShadow: theme.shadows[2],
+
+  "&:hover": { backgroundColor: theme.vars.palette.background.paper },
+}));
+
+const ProgressStack = styled(Stack)(({ theme }) => ({
+  flexDirection: "row",
+  alignItems: "center",
+  gap: theme.spacing(1),
+}));
+
+const StyledLinearProgress = styled(LinearProgress)({ flexGrow: 1 });
+
 const VisuallyHiddenInput = styled("input")({
   border: 0,
   clip: "rect(0 0 0 0)",
@@ -108,36 +154,94 @@ const VisuallyHiddenInput = styled("input")({
   width: "1px",
 });
 
+const mediaKeyOf = ({ image, url }: CatalogMediaValue) => url ?? image;
+
+const FileIconButton = ({
+  accept,
+  children,
+  label,
+  onSelect,
+}: {
+  accept: string;
+  children: ReactNode;
+  label: string;
+  onSelect: (file: File) => void;
+}) => {
+  const processing = useUploadAvatarStore((state) => state.processing);
+
+  return (
+    <Tooltip title={label}>
+      <span>
+        <IconButton
+          component="label"
+          disabled={processing}
+          role={undefined}
+          size="small"
+          tabIndex={-1}
+        >
+          {children}
+          <VisuallyHiddenInput
+            accept={accept}
+            aria-label={label}
+            disabled={processing}
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              event.target.value = "";
+              if (file) onSelect(file);
+            }}
+            type="file"
+          />
+        </IconButton>
+      </span>
+    </Tooltip>
+  );
+};
+
 interface MediaItemProps {
   alt: string;
+  media: CatalogMediaValue;
+  onPreview: () => void;
   onRemove: () => void;
   onReplace: (file: File) => void;
+  onReplaceImage: (file: File) => void;
   onSetAsCover?: () => void;
-  src: string;
 }
 
 const MediaItem = ({
   alt,
+  media: { image, type },
+  onPreview,
   onRemove,
   onReplace,
+  onReplaceImage,
   onSetAsCover,
-  src,
 }: MediaItemProps) => {
   const processing = useUploadAvatarStore((state) => state.processing);
 
   const tCatalog = useTranslations("catalog");
-  const tCommon = useTranslations("common");
+
+  const isImage = type === "image";
 
   return (
     <>
       <MediaImage
         alt={alt}
         slotProps={{ img: { draggable: false } }}
-        src={src}
+        src={image}
         variant="square"
       />
+      {!isImage && (
+        <PreviewButton
+          aria-label={tCatalog(
+            type === "video" ? "media.playVideo" : "media.viewModel",
+          )}
+          onClick={onPreview}
+        >
+          {type === "video" ? <PlayCircle /> : <ViewInAr />}
+        </PreviewButton>
+      )}
       <MediaActions>
-        {onSetAsCover && (
+        {onSetAsCover && isImage && (
           <Tooltip title={tCatalog("media.setAsCover")}>
             <span>
               <IconButton
@@ -151,34 +255,26 @@ const MediaItem = ({
             </span>
           </Tooltip>
         )}
-        <Tooltip title={tCatalog("media.replace")}>
+        {!isImage && (
+          <FileIconButton
+            accept={PREVIEW_IMAGE_ACCEPT}
+            label={tCatalog("media.replaceImage")}
+            onSelect={onReplaceImage}
+          >
+            <PhotoCamera fontSize="inherit" />
+          </FileIconButton>
+        )}
+        <FileIconButton
+          accept={CATALOG_MEDIA_ACCEPT}
+          label={tCatalog("media.replace")}
+          onSelect={onReplace}
+        >
+          <Edit fontSize="inherit" />
+        </FileIconButton>
+        <Tooltip title={tCatalog("media.remove")}>
           <span>
             <IconButton
-              component="label"
-              disabled={processing}
-              role={undefined}
-              size="small"
-              tabIndex={-1}
-            >
-              <Edit fontSize="inherit" />
-              <VisuallyHiddenInput
-                accept="image/*"
-                aria-label={tCatalog("media.replace")}
-                disabled={processing}
-                onChange={(event) => {
-                  const file = event.target.files?.[0];
-                  event.target.value = "";
-                  if (file) onReplace(file);
-                }}
-                type="file"
-              />
-            </IconButton>
-          </span>
-        </Tooltip>
-        <Tooltip title={tCommon("image.remove")}>
-          <span>
-            <IconButton
-              aria-label={tCommon("image.remove")}
+              aria-label={tCatalog("media.remove")}
               color="error"
               disabled={processing}
               onClick={onRemove}
@@ -203,7 +299,7 @@ const SortableMediaItem = ({
 
   const { handleRef, isDragging, ref } = useSortable({
     disabled: processing,
-    id: props.src,
+    id: mediaKeyOf(props.media),
     index,
   });
 
@@ -223,11 +319,17 @@ const SortableMediaItem = ({
 };
 
 interface MediaUploadProps {
-  onChange: (images: string[]) => void;
-  value: string[];
+  onChange: (media: CatalogMediaValue[]) => void;
+  value: CatalogMediaValue[];
 }
 
 const MediaUpload = ({ onChange, value }: MediaUploadProps) => {
+  const [conversion, setConversion] = useState<{
+    controller: AbortController;
+    progress: number;
+  } | null>(null);
+  const [previewed, setPreviewed] = useState<CatalogMediaValue | null>(null);
+
   const { processing, setProcessing } = useUploadAvatarStore((state) => state);
 
   const tCatalog = useTranslations("catalog");
@@ -236,20 +338,46 @@ const MediaUpload = ({ onChange, value }: MediaUploadProps) => {
   const [cover, ...media] = value;
   const altOf = (index: number) => `${tCommon("image.label")} ${index + 1}`;
 
-  const compressFiles = async (files: File[]) => {
+  const showError = (error: unknown) =>
+    enqueueSnackbar(
+      error instanceof MediaError
+        ? tCatalog(`media.errors.${error.code}`, {
+            maxModelSize: MAX_MODEL_BYTES / MEGABYTE,
+            maxSeconds: MAX_VIDEO_SECONDS,
+            maxSourceSize: MAX_VIDEO_SOURCE_BYTES / MEGABYTE,
+            maxVideoSize: MAX_VIDEO_BYTES / MEGABYTE,
+          })
+        : tCommon("imageProcessingFailed"),
+      { variant: "error" },
+    );
+
+  const processFiles = async (files: File[]) => {
+    const controller = new AbortController();
+    const { signal } = controller;
     setProcessing(true);
 
-    const images: string[] = [];
-    for (const file of files)
+    const processed: CatalogMediaValue[] = [];
+    for (const file of files) {
+      if (signal.aborted) break;
+
       try {
-        images.push(await compressImage(file, { highQuality: true }));
-      } catch {
-        enqueueSnackbar(tCommon("imageProcessingFailed"), { variant: "error" });
+        processed.push(
+          await processMediaFile(file, {
+            fallbackImage: cover?.image,
+            onProgress: (progress) => setConversion({ controller, progress }),
+            signal,
+          }),
+        );
+      } catch (error) {
+        if (!signal.aborted) showError(error);
+      } finally {
+        setConversion(null);
       }
+    }
 
     setProcessing(false);
 
-    return images;
+    return processed;
   };
 
   const handleAdd = async (files: File[]) => {
@@ -260,12 +388,37 @@ const MediaUpload = ({ onChange, value }: MediaUploadProps) => {
       });
     if (!accepted.length) return;
 
-    onChange([...new Set([...value, ...(await compressFiles(accepted))])]);
+    const added = new Map(
+      [...value, ...(await processFiles(accepted))].map((item) => [
+        mediaKeyOf(item),
+        item,
+      ]),
+    );
+    onChange(withCover([...added.values()]).slice(0, MAX_CATALOG_MEDIA + 1));
   };
 
   const handleReplace = async (index: number, file: File) => {
-    const [image] = await compressFiles([file]);
-    if (image && !value.includes(image)) onChange(value.with(index, image));
+    const [replaced] = await processFiles([file]);
+    if (
+      replaced &&
+      !value.some((item) => mediaKeyOf(item) === mediaKeyOf(replaced))
+    )
+      onChange(
+        withCover(value.with(index, replaced)).slice(0, MAX_CATALOG_MEDIA + 1),
+      );
+  };
+
+  const handleReplaceImage = async (index: number, file: File) => {
+    setProcessing(true);
+
+    try {
+      const image = await processPreviewImage(file);
+      onChange(value.with(index, { ...value[index], image }));
+    } catch (error) {
+      showError(error);
+    } finally {
+      setProcessing(false);
+    }
   };
 
   const handleDragEnd = ({ operation }: DragEndEvent) => {
@@ -277,11 +430,13 @@ const MediaUpload = ({ onChange, value }: MediaUploadProps) => {
     onChange(arrayMove(value, source.initialIndex + 1, source.index + 1));
   };
 
-  const itemProps = (src: string, index: number) => ({
+  const itemProps = (item: CatalogMediaValue, index: number) => ({
     alt: altOf(index),
-    onRemove: () => onChange(value.filter((image) => image !== src)),
+    media: item,
+    onPreview: () => setPreviewed(item),
+    onRemove: () => onChange(withCover(value.toSpliced(index, 1))),
     onReplace: (file: File) => void handleReplace(index, file),
-    src,
+    onReplaceImage: (file: File) => void handleReplaceImage(index, file),
   });
 
   return (
@@ -302,11 +457,11 @@ const MediaUpload = ({ onChange, value }: MediaUploadProps) => {
       {media.length > 0 && (
         <DragDropProvider onDragEnd={handleDragEnd}>
           <MediaList>
-            {media.map((src, index) => (
+            {media.map((item, index) => (
               <SortableMediaItem
-                {...itemProps(src, index + 1)}
+                {...itemProps(item, index + 1)}
                 index={index}
-                key={src}
+                key={mediaKeyOf(item)}
                 onSetAsCover={() => onChange(arrayMove(value, index + 1, 0))}
               />
             ))}
@@ -326,7 +481,7 @@ const MediaUpload = ({ onChange, value }: MediaUploadProps) => {
       >
         {tCatalog("media.add")}
         <VisuallyHiddenInput
-          accept="image/*"
+          accept={CATALOG_MEDIA_ACCEPT}
           disabled={processing || value.length > MAX_CATALOG_MEDIA}
           multiple
           onChange={(event: ChangeEvent<HTMLInputElement>) => {
@@ -337,9 +492,29 @@ const MediaUpload = ({ onChange, value }: MediaUploadProps) => {
           type="file"
         />
       </Button>
+      {conversion && (
+        <ProgressStack>
+          <StyledLinearProgress
+            aria-label={tCatalog("media.converting")}
+            value={conversion.progress * 100}
+            variant="determinate"
+          />
+          <Button onClick={() => conversion.controller.abort()} size="small">
+            {tCatalog("media.cancelConversion")}
+          </Button>
+        </ProgressStack>
+      )}
       <FormHelperText>
-        {tCatalog("media.helperText", { max: MAX_CATALOG_MEDIA })}
+        {tCatalog("media.helperText", {
+          max: MAX_CATALOG_MEDIA,
+          maxSeconds: MAX_VIDEO_SECONDS,
+        })}
       </FormHelperText>
+      <MediaPreviewDialog
+        label={tCatalog("media.preview")}
+        media={previewed}
+        onClose={() => setPreviewed(null)}
+      />
     </StyledFormControl>
   );
 };

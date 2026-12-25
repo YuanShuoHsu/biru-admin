@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+
 import { type Locator, type Page, expect } from "@playwright/test";
 
 import type { CatalogItem, CatalogModifier } from "@/types/catalog";
@@ -5,6 +7,8 @@ import type { CatalogItem, CatalogModifier } from "@/types/catalog";
 import { storageStateOf } from "./auth";
 import { API_URL, getJson, test } from "./catalogItems";
 import { confirmDialog, openFromRow, rowOf } from "./dialogs";
+
+const ADD_MEDIA = "Add images, videos or 3D";
 
 const { S3_PUBLIC_URL } = process.env;
 
@@ -60,7 +64,7 @@ test("adds several images to an item, then changes the cover and the order", asy
   const row = rowOf(page, catalog.name);
 
   const added = await openFromRow(page, row, "Edit item");
-  await added.getByLabel("Add images").setInputFiles(flags("ad", "ae", "af"));
+  await added.getByLabel(ADD_MEDIA).setInputFiles(flags("ad", "ae", "af"));
   await expect(added.getByRole("img")).toHaveCount(3);
   await expect(added.getByText("Cover", { exact: true })).toBeVisible();
   await confirmDialog(page, "Edit item");
@@ -83,7 +87,10 @@ test("adds several images to an item, then changes the cover and the order", asy
   expect(await savedImages()).toEqual([third, second, first]);
 
   const removed = await openFromRow(page, row, "Edit item");
-  await removed.getByRole("button", { name: "Remove image" }).first().click();
+  await removed
+    .getByRole("button", { name: "Remove", exact: true })
+    .first()
+    .click();
   await expectImages(removed, [second, first]);
   await confirmDialog(page, "Edit item");
   expect(await savedImages()).toEqual([second, first]);
@@ -109,7 +116,7 @@ test("adds images to a modifier up to the limit and clears them", async ({
 
   const added = await openFromRow(page, row, "Edit modifier");
   await added
-    .getByLabel("Add images")
+    .getByLabel(ADD_MEDIA)
     .setInputFiles(
       flags(
         ...["ad", "ae", "af", "ag", "ai", "al"],
@@ -117,19 +124,81 @@ test("adds images to a modifier up to the limit and clears them", async ({
       ),
     );
   await expect(
-    page.getByText("Only 10 images are allowed besides the cover."),
+    page.getByText("Only 10 are allowed besides the cover."),
   ).toBeVisible();
   await expect(added.getByRole("img")).toHaveCount(11);
-  await expect(added.getByLabel("Add images")).toBeDisabled();
+  await expect(added.getByLabel(ADD_MEDIA)).toBeDisabled();
   await confirmDialog(page, "Edit modifier");
   expect(new Set(await savedImages()).size).toBe(11);
 
   const cleared = await openFromRow(page, row, "Edit modifier");
   await expect(cleared.getByRole("img")).toHaveCount(11);
   for (let count = 10; count >= 0; count--) {
-    await cleared.getByRole("button", { name: "Remove image" }).last().click();
+    await cleared
+      .getByRole("button", { name: "Remove", exact: true })
+      .last()
+      .click();
     await expect(cleared.getByRole("img")).toHaveCount(count);
   }
   await confirmDialog(page, "Edit modifier");
   expect(await savedImages()).toEqual([null]);
+});
+
+test("adds a 3D model with a generated preview and uploads it", async ({
+  catalog,
+  page,
+  platformAdmin,
+}) => {
+  test.skip(!S3_PUBLIC_URL, "needs the storage biru-api uploads to");
+  test.slow();
+
+  await page.goto(`/en/catalog/sections/${catalog.sectionId}`);
+  const row = rowOf(page, catalog.name);
+  const added = await openFromRow(page, row, "Edit item");
+  const input = added.getByLabel(ADD_MEDIA);
+
+  await input.setInputFiles([
+    { buffer: Buffer.from("text"), mimeType: "text/plain", name: "note.txt" },
+    { buffer: Buffer.from("raw"), mimeType: "", name: "IMG_0001.DNG" },
+    { buffer: Buffer.from("text"), mimeType: "", name: "broken.glb" },
+  ]);
+  for (const message of [
+    "This file isn't supported.",
+    "ProRAW (.dng) photos can't be uploaded.",
+    "This 3D file can't be read.",
+  ])
+    await expect(page.getByText(message)).toBeVisible();
+  await expect(added.getByRole("img")).toHaveCount(0);
+
+  // 只有 3D 模型時，用它的預覽圖當封面
+  await input.setInputFiles("e2e/fixtures/cube.glb");
+  await expect(added.getByRole("img")).toHaveCount(2);
+  await expect(
+    added.getByRole("button", { name: "View 3D model" }),
+  ).toHaveCount(1);
+  await confirmDialog(page, "Edit item");
+
+  const { media } = await getJson<CatalogItem>(
+    platformAdmin,
+    `${API_URL}/api/catalog/items/${catalog.itemId}`,
+  );
+  expect(media).toHaveLength(1);
+  const [{ imageUrl, type, url }] = media;
+  expect(type).toBe("model");
+  expect(imageUrl).toContain(`${S3_PUBLIC_URL}/catalogMedia/`);
+  expect(url).toContain("/biru-models/");
+  const uploaded = await fetch(url!);
+  expect(uploaded.headers.get("content-type")).toBe("model/gltf-binary");
+  expect(
+    Buffer.from(await uploaded.arrayBuffer()).equals(
+      await readFile("e2e/fixtures/cube.glb"),
+    ),
+  ).toBe(true);
+
+  const edited = await openFromRow(page, row, "Edit item");
+  await edited.getByRole("button", { name: "View 3D model" }).click();
+  const preview = page.getByRole("dialog", { name: "Preview" });
+  await expect(preview.locator("canvas")).toBeVisible();
+  await expect(preview.getByRole("progressbar")).toHaveCount(0);
+  await expect(preview.getByRole("alert")).toHaveCount(0);
 });

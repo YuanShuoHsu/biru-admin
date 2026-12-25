@@ -14,3 +14,13 @@ port = 24322
 public = true
 file_size_limit = "1MB"
 allowed_mime_types = ["image/png", "image/jpeg", "image/webp"]
+
+[storage.buckets.biru-videos]
+public = true
+file_size_limit = "20MB"
+allowed_mime_types = ["video/mp4"]
+
+[storage.buckets.biru-models]
+public = true
+file_size_limit = "10MB"
+allowed_mime_types = ["model/gltf-binary"]
