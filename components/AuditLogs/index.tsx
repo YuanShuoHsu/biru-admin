@@ -397,6 +397,7 @@ const ATTENDANCE_FIELD_LABEL_KEYS = {
   "leaveType.enabled": "enabled",
   "payslip.reason": "reviewReason",
   revocationReason: "revocationReason",
+  revocationStatus: "revocationStatus.label",
   "shift.reason": "cancelReason",
   year: "year",
   month: "month",

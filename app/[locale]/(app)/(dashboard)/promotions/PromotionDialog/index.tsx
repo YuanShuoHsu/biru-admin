@@ -113,6 +113,7 @@ const PromotionDialog = ({
     formState: { dirtyFields, errors, isSubmitted },
     handleSubmit,
     setValue,
+    trigger,
   } = useForm<PromotionForm>({
     defaultValues: {
       applicableOrganizationIds: promotion?.applicableOrganizationIds ?? [],
@@ -445,12 +446,15 @@ const PromotionDialog = ({
           key={field}
           loading={catalogLoading}
           multiple
-          onChange={(_event, selected) =>
+          onChange={(_event, selected) => {
             setFieldValue(
               field,
               selected.map(({ id }) => id),
-            )
-          }
+            );
+            // 選了分類或品項其中一個，兩邊的「至少選一項」要一起消失
+            if (isSubmitted)
+              void trigger(["catalogSectionIds", "catalogItemIds"]);
+          }}
           options={options}
           renderInput={(params) => (
             <TextField

@@ -34,7 +34,7 @@ export const getCouponsPath = (organizationSlug?: string) =>
 export const fetchAllCoupons = async (path: string) => {
   const fetchPage = (page: number) =>
     fetcher<CouponListResponse>(
-      `${path}?page=${page}&pageSize=${MAX_PAGE_SIZE}`,
+      `${path}?limit=${MAX_PAGE_SIZE}&offset=${(page - 1) * MAX_PAGE_SIZE}`,
     );
   const { data, total } = await fetchPage(1);
   const rest = await Promise.all(

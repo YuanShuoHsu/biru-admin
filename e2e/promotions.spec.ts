@@ -74,6 +74,9 @@ test.describe("as a platform admin", () => {
         .getByRole("combobox", { name: "Categories" })
         .fill(catalog.name);
       await page.getByRole("option", { name: catalog.name }).click();
+      await expect(
+        dialog.getByText("Select at least one category or item"),
+      ).toHaveCount(0);
       await confirmDialog(page, "Create promotion");
 
       await expect(rowOf(page, name)).toBeVisible();
