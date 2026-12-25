@@ -52,6 +52,7 @@
   "approve": "승인",
   "approveCancellation": "취소 승인",
   "approveRevocation": "철회에 동의",
+  "approveSwap": "교환에 동의",
   "assignParentalChild": "자녀 연결",
   "balances": {
     "actions": {
@@ -86,6 +87,7 @@
   "cancelLeave": "휴가 취소 신청",
   "cancelOvertime": "초과 근무 취소 신청",
   "cancelReason": "취소 사유",
+  "cancelRelease": "양도 취소",
   "cancelShift": "근무 취소",
   "cancelShiftIrreversible": "<bold>{name}</bold>의 근무는 현재 근무 편성 규칙을 충족하지 않아 취소하면 복원할 수 없습니다: {reason}",
   "caseReference": {
@@ -253,7 +255,8 @@
     "weeklyRestRequired": "매주(월~일) 법정 휴일 1일과 휴식일 1일이 필요합니다. 정상 근무일은 최대 5일, 근무 배정일은 최대 6일입니다.",
     "weeklyScheduleRequiresReview": "주간 예정 근무가 40시간을 초과합니다. 일정을 확인하세요.",
     "withholdingTableOutdated": "올해 급여소득 원천징수 세액표와 퇴직소득 공제액이 아직 업데이트되지 않았습니다.",
-    "workPermitRequired": "이 직원의 법적 신분은 유효한 취업 허가가 필요하지만 근무 또는 출근일이 허가 기간 밖입니다."
+    "workPermitRequired": "이 직원의 법적 신분은 유효한 취업 허가가 필요하지만 근무 또는 출근일이 허가 기간 밖입니다.",
+    "swapCounterpartPending": "상대방이 먼저 동의해야 합니다"
   },
   "eventAction": {
     "options": {
@@ -300,7 +303,10 @@
     "options": {
       "correction": "기록 정정",
       "leave": "휴가",
-      "overtime": "초과 근무"
+      "overtime": "초과 근무",
+      "swap": "근무 교환",
+      "release": "근무 양도",
+      "claim": "빈 근무 신청"
     }
   },
   "label": "인사",
@@ -442,7 +448,17 @@
       "locationTimeout": "위치 확인 시간이 초과되었습니다. 신호가 좋은 곳에서 다시 시도하세요.",
       "retry": "다시 시도"
     },
-    "terminated": "퇴사했지만 지난 근무는 계속 볼 수 있습니다. 누락된 출퇴근 기록은 여기에서 정정을 신청하세요. 관리자가 승인해야 마지막 급여명세서를 정산할 수 있습니다."
+    "terminated": "퇴사했지만 지난 근무는 계속 볼 수 있습니다. 누락된 출퇴근 기록은 여기에서 정정을 신청하세요. 관리자가 승인해야 마지막 급여명세서를 정산할 수 있습니다.",
+    "staffMeals": {
+      "agree": "전자 서명에 동의",
+      "agreed": "직원 식사 명단 전자 서명에 동의했습니다",
+      "agreedAt": "{date}에 직원 식사 명단 전자 서명에 동의했습니다. 무료분을 사용하여 본인 계정으로 제출한 주문이 서명이 됩니다.",
+      "hint": "무료분을 사용하려면 동의가 필요합니다. 무료분을 사용하여 본인 계정으로 제출한 주문이 직원 식사 명단의 전자 서명이 됩니다. 언제든지 철회할 수 있습니다.",
+      "title": "직원 식사",
+      "today": "오늘의 무료분: 식사 {meals}개, 음료 {drinks}잔. 출근 기록 후 본인 계정으로 주문하면 자동으로 적용됩니다.",
+      "withdraw": "동의 철회",
+      "withdrawn": "동의를 철회했습니다. 이후 직원 식사는 15% 할인가로 계산됩니다"
+    }
   },
   "month": "급여 월",
   "monthlyProration": {
@@ -578,6 +594,7 @@
   "reject": "반려",
   "rejectCancellation": "취소 반려",
   "rejectRevocation": "철회에 동의하지 않음",
+  "rejectSwap": "교환에 동의하지 않음",
   "repeatWeeks": "주간 반복 횟수",
   "reportedAt": "신고 일시",
   "remainingMinutes": "잔여 시간",
@@ -609,6 +626,18 @@
       },
       "return": {
         "success": "{name} ({period}) 조기 복직을 신청했습니다"
+      },
+      "approveSwap": {
+        "confirm": "<bold>{name}</bold>님과 교환하는 데 동의하시겠습니까? 관리자가 승인하면 귀하는 <bold>{period}</bold>에, {name}님은 귀하의 {ownPeriod} 근무를 맡습니다.",
+        "success": "{name}님과의 교환에 동의했습니다. 관리자 승인을 기다립니다"
+      },
+      "rejectSwap": {
+        "confirm": "<bold>{name}</bold>님과 교환하는 데 동의하지 않으시겠습니까? 귀하의 <bold>{ownPeriod}</bold> 근무는 그대로 유지됩니다.",
+        "success": "{name}님과의 교환에 동의하지 않는다고 답변했습니다"
+      },
+      "cancelRelease": {
+        "confirm": "<bold>{period}</bold> 근무 양도를 취소하시겠습니까? 동료가 더 이상 신청할 수 없으며 예정대로 귀하가 근무합니다.",
+        "success": "{period} 근무 양도를 취소했습니다"
       }
     },
     "label": "신청 내역",
@@ -757,7 +786,40 @@
       "cancelled": "취소됨",
       "pending": "승인 대기",
       "rejected": "반려됨",
-      "withdrawn": "철회됨"
+      "withdrawn": "철회됨",
+      "counterpartPending": "동료 동의 대기"
+    }
+  },
+  "swap": {
+    "hint": "동료가 동의하고 관리자가 승인해야 교환됩니다. 그 전까지는 원래 근무를 해야 합니다.",
+    "candidate": "교환할 근무",
+    "noCandidates": "전후 14일 이내에 교환할 수 있는 근무가 없습니다.",
+    "counterpart": "교환 상대",
+    "exchange": "{name}님의 {period}",
+    "ownExchange": "{name}님이 귀하의 {period}와 교환",
+    "declined": "상대방이 동의하지 않았습니다"
+  },
+  "release": {
+    "hint": "관리자가 승인하면 같은 팀 동료가 이 근무를 신청할 수 있습니다. 맡을 사람이 정해지기 전까지는 귀하가 담당합니다."
+  },
+  "openShifts": {
+    "label": "빈 근무",
+    "hint": "귀하의 팀이 신청할 수 있는 근무입니다. 관리자가 승인하면 귀하의 근무표에 추가됩니다.",
+    "claimed": "신청됨, 승인 대기",
+    "claim": "신청",
+    "claimConfirm": "<bold>{period}</bold> 근무를 신청하시겠습니까? 관리자가 승인하면 귀하가 근무합니다.",
+    "claimSuccess": "{period} 근무를 신청했습니다. 관리자 승인을 기다립니다",
+    "claims": "신청 {count}명",
+    "releasedBy": "{name}님이 양도한 근무입니다. 맡을 사람이 정해지기 전까지는 {name}님이 근무합니다.",
+    "unassigned": "근무표를 게시할 때 인원이 부족했던 시간대입니다.",
+    "close": "빈 근무 닫기",
+    "closeHint": "닫으면 직원이 더 이상 신청할 수 없으며 대기 중인 신청도 종료됩니다.",
+    "closeSuccess": "{period} 빈 근무를 닫았습니다",
+    "unavailable": "다른 사람이 맡았거나 더 이상 열려 있지 않습니다",
+    "status": {
+      "open": "신청 대기",
+      "filled": "인계 완료",
+      "closed": "마감됨"
     }
   },
   "studentVacations": {
@@ -1199,7 +1261,8 @@
     "published": "근무 {count}건을 게시했습니다",
     "shortStaffed": "인원 부족",
     "shortStaffedDeleted": "인원 부족 시간대를 삭제했습니다",
-    "shortStaffedKept": "인원이 부족한 시간대가 {count}개 남아 있으며 이번에는 게시되지 않습니다."
+    "publishedOpen": "빈 근무 {count}건을 열었습니다",
+    "openShortStaffed": "인원 부족 시간대 {count}개를 직원이 신청할 수 있게 열기"
   },
   "autoSchedule": {
     "label": "자동 근무 편성",

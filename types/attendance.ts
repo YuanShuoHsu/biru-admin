@@ -67,6 +67,11 @@ export type AttendanceShift =
   components["schemas"]["AttendanceShiftResponseDto"];
 export type AttendanceShiftDraft =
   components["schemas"]["AttendanceShiftDraftResponseDto"];
+export type AttendanceSwapCandidate =
+  components["schemas"]["SwapCandidateResponseDto"];
+export type AttendanceClaimableShift =
+  components["schemas"]["ClaimableShiftResponseDto"];
+export type AttendanceOpenShift = components["schemas"]["OpenShiftResponseDto"];
 export type AttendanceShiftType =
   components["schemas"]["AttendanceShiftTypeResponseDto"];
 export type SaveAttendanceShiftTypeDto =
@@ -229,3 +234,6 @@ export type PayrollStatementFilterField =
   (typeof payrollStatementFilterFieldValues)[number];
 export type PayrollStatementSortField =
   (typeof payrollStatementSortFieldValues)[number];
+
+export type SetMealSignature = components["schemas"]["SetMealSignatureDto"];
+export type StaffBenefits = components["schemas"]["StaffBenefitsResponseDto"];

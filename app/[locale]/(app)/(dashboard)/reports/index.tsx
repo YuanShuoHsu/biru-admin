@@ -26,15 +26,16 @@ import {
   MAX_RANGE_DAYS,
   MONTH_FORMAT,
   PERSONNEL_MONEY_FIELDS,
-  RESET_GRID_QUERY,
   type ReportTab,
   type ReportView,
+  RESET_GRID_QUERY,
   SALES_GROUP_COLUMN_TYPES,
   SALES_ITEM_FIELDS,
   SALES_MONEY_FIELDS,
   toStoreDate,
 } from "./definitions";
 import InvoiceReconciliation from "./InvoiceReconciliation";
+import { getInvoiceStoreColumns } from "./InvoiceReconciliation/definitions";
 import MenuEngineeringChart from "./MenuEngineeringChart";
 
 import DataGrid from "@/components/DataGrid";
@@ -203,7 +204,13 @@ const INVENTORY_FIELDS = [
   "variance",
 ] as const;
 
-const INVOICE_SUMMARY = ["issued", "voided", "allowances", "net"] as const;
+const INVOICE_SUMMARY = [
+  "issued",
+  "deemedSales",
+  "voided",
+  "allowances",
+  "net",
+] as const;
 
 const PERSONNEL_MONEY_LABELS = {
   employerInsuranceCents: "employerInsurance",
@@ -715,8 +722,10 @@ const ReportTable = ({
     ],
   );
 
+  const invoiceStores = invoices?.stores;
   const invoiceColumns = useMemo<GridColDef[]>(
     () => [
+      ...getInvoiceStoreColumns(tReports("invoices.store"), invoiceStores),
       {
         field: "kind",
         headerName: tReports("invoices.anomaly.kind"),
@@ -730,12 +739,12 @@ const ReportTable = ({
         field: "confirmationNumber",
         headerName: tReports("invoices.anomaly.confirmationNumber"),
         renderCell: ({
-          row: { confirmationNumber, orderNumber },
+          row: { confirmationNumber, orderNumber, organizationSlug },
         }: GridRenderCellParams<InvoiceAnomaly>) => (
           <OrderLink
             confirmationNumber={confirmationNumber}
             orderNumber={orderNumber}
-            organizationSlug={organization.slug}
+            organizationSlug={organizationSlug}
           />
         ),
         valueGetter: (
@@ -772,7 +781,7 @@ const ReportTable = ({
         renderCell: renderEmptyableCell,
       },
     ],
-    [currency, format, formatMoney, organization.slug, tOrders, tReports],
+    [currency, format, formatMoney, invoiceStores, tOrders, tReports],
   );
 
   const customerColumns = useMemo<GridColDef[]>(
@@ -869,6 +878,13 @@ const ReportTable = ({
       <>
         {invoices && (
           <SummaryStack>
+            {invoices.stores.length > 1 && (
+              <Typography variant="body2">
+                {tReports("invoices.stores", {
+                  stores: format.list(invoices.stores.map(({ name }) => name)),
+                })}
+              </Typography>
+            )}
             {INVOICE_SUMMARY.map((field) => {
               const totals = invoices[field];
 
@@ -921,8 +937,8 @@ const ReportTable = ({
               apiRef: reconciliationApiRef,
               loading: loading || isValidatingInvoices,
             }}
-            organizationSlug={organization.slug}
             reconciliation={invoices.reconciliation}
+            stores={invoices.stores}
           />
         )}
       </>

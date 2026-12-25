@@ -60,6 +60,7 @@
     "required": "折扣值為必填"
   },
   "distribution": "取得方式",
+  "freeDrink": "任一飲品（只抵本體價格）",
   "isActive": {
     "active": "啟用中",
     "helperText": "停用後即無法以任何方式使用",
@@ -85,12 +86,14 @@
     "birthday": "生日券",
     "hint": {
       "birthday": "會員生日當月自動獲得一張，只能在生日當月使用",
+      "memberTier": "會員升到幼貓、成貓、貓星人時各自動獲得一張，90 天內有效；由系統建立，不能修改",
       "none": "不自動發放",
       "ownCup": "會員用預購券時自備杯，訂單折不掉的 5 元改發一張；由系統建立，不能修改",
       "signup": "新會員自動獲得一張",
       "spend": "單筆訂單達門檻自動獲得一張；訂單退款後未達門檻時，未使用的券會收回"
     },
     "label": "自動發放",
+    "memberTier": "會員升級禮",
     "none": "無",
     "ownCup": "自備杯折抵",
     "signup": "註冊禮",
@@ -168,6 +171,7 @@
     "birthday": "生日禮",
     "claimed": "會員領取",
     "granted": "後台發放",
+    "memberTier": "會員升級禮",
     "ownCup": "自備杯折抵",
     "redeemed": "貓罐頭兌換",
     "signup": "註冊禮",

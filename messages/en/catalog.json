@@ -188,6 +188,37 @@
     }
   },
   "label": "Catalog",
+  "media": {
+    "add": "Add images, videos or 3D",
+    "cancelConversion": "Cancel conversion",
+    "converting": "Video conversion progress",
+    "cover": "Cover",
+    "errors": {
+      "animatedGif": "This browser can't convert animated GIFs. Use Chrome or Edge on a computer.",
+      "audio": "This browser can't convert the video's sound. Use Chrome or Edge on a computer, or remove the sound first.",
+      "modelInvalid": "This 3D file can't be read. Make sure it is a complete .glb file without Draco or KTX2 compression.",
+      "modelPreview": "This device can't show 3D models.",
+      "modelTooLarge": "3D models can't exceed {maxModelSize} MB. Compress the file and try again.",
+      "proRaw": "ProRAW (.dng) photos can't be uploaded. Duplicate the photo as JPEG or HEIC in Photos on your iPhone, then upload it.",
+      "proRes": "ProRes videos can't be uploaded. Turn off Apple ProRes in Settings > Camera > Formats on your iPhone and record again.",
+      "sourceTooLarge": "The original video can't exceed {maxSourceSize} MB.",
+      "thumbnail": "The preview image can't be created. Add a cover image first and try again, or use another device.",
+      "tooLong": "Videos can't exceed {maxSeconds} seconds. Trim the video and try again.",
+      "undecodable": "This browser can't convert this video. Use Chrome, Edge or Safari on a computer.",
+      "unsupported": "This file isn't supported. Use an image, an MP4 or MOV video, or a .glb model.",
+      "videoTooLarge": "The converted video still exceeds {maxVideoSize} MB. Trim the video and try again."
+    },
+    "helperText": "The first image is the cover, used in menu lists, the cart and orders. Add up to {max} more for guests to swipe through when they open the item. Videos can be up to {maxSeconds} seconds and are converted for the web automatically. 3D models must be .glb files.",
+    "max": "Only {max} are allowed besides the cover. The rest were not added.",
+    "move": "Drag to reorder",
+    "playVideo": "Play video",
+    "preview": "Preview",
+    "remove": "Remove",
+    "replace": "Replace file",
+    "replaceImage": "Replace preview image",
+    "setAsCover": "Set as cover",
+    "viewModel": "View 3D model"
+  },
   "modifierGroups": {
     "actions": {
       "createGroup": {

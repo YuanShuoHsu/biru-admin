@@ -2,6 +2,7 @@ import { useTranslations } from "next-intl";
 import * as z from "zod";
 
 import {
+  catalogMediaDtoTypeValues,
   cupSealValues,
   cupSizeValues,
   servingTemperatureValues,
@@ -14,6 +15,13 @@ export const useCatalogModifierFormSchema = () => {
   const tValidation = useTranslations("validation");
 
   return z.object({
+    media: z.array(
+      z.object({
+        type: z.enum(catalogMediaDtoTypeValues),
+        image: z.string(),
+        url: z.string().nullable(),
+      }),
+    ),
     displayName: z
       .record(z.string(), z.string().trim())
       .superRefine(

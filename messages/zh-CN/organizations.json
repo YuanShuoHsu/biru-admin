@@ -147,6 +147,14 @@
     "tableNumber": "桌号"
   },
   "ecpayMerchants": {
+    "creditCheckCode": {
+      "helperText": "在绿界厂商后台“信用卡收单”的“信用卡授权信息”中可以查到。不填的话，退款前查不到这笔刷卡是否已关账，当天的退款和顾客自行取消可能会被绿界拒绝，要等第二天早上再退。",
+      "invalid": "商家检查码为 1–10 个数字",
+      "keepHelperText": "已设置。特店编号不变时，留空会沿用。",
+      "label": "商家检查码",
+      "optionalLabel": "商家检查码（选填）",
+      "set": "已设置"
+    },
     "hash": {
       "description": "HashKey 与 HashIV 只能写入，保存后不会再显示；更新特店时需重新输入。",
       "invalid": "须为 16 个英文字母或数字"
@@ -167,13 +175,21 @@
     "notSet": "未设置",
     "payment": {
       "label": "支付",
+      "merchantIdHelperText": "同一个特店编号给多家门店用时，密钥会一起更新。",
       "remove": {
-        "confirm": "确定要移除这家门店的支付特店吗？",
+        "confirm": "确定要移除这家门店的支付特店吗？之前用这个特店收的款仍可在这里退，密钥会加密保留供退款使用。",
         "success": "已移除支付特店",
         "title": "移除支付特店"
       },
       "success": "已更新支付特店",
       "update": "设置支付特店"
+    },
+    "paymentResolution": {
+      "brand": "使用品牌的特店收款",
+      "franchiseMissingCredentials": "不能线上付款：加盟门店要先设置自己的支付特店",
+      "label": "线上付款",
+      "store": "使用这家门店的特店收款",
+      "unclassified": "不能线上付款：还没设置经营类型"
     }
   },
   "inStore": {

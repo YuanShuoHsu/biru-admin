@@ -248,7 +248,8 @@
     "username": "Printer ID",
     "voidedAt": "Voided at",
     "weeklyMinutes": "Weekly hours",
-    "weeklyMinutesHistory": "Weekly hours history"
+    "weeklyMinutesHistory": "Weekly hours history",
+    "mealSignatureAgreedAt": "Agreed to sign the staff meal roster electronically at"
   },
   "invitationStatus": {
     "accepted": "Accepted",
@@ -348,6 +349,7 @@
     "reservation": "Reservation",
     "shift": "Shift",
     "shiftDraft": "Shift draft",
+    "openShift": "Open shift",
     "shiftType": "Shift type",
     "storePhoto": "Store photo",
     "supplier": "Supplier",

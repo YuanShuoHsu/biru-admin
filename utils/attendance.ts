@@ -21,6 +21,7 @@ import type {
   AttendanceAnnualLeaveNoticeSortField,
   AttendanceAvailability,
   AttendanceCalendarDayKinds,
+  AttendanceClaimableShift,
   AttendanceContext,
   AttendanceEmployeeAvailability,
   AttendanceEmployeeSummary,
@@ -40,6 +41,7 @@ import type {
   AttendanceLeaveTypeSortField,
   AttendanceLegalStatusObligation,
   AttendanceMember,
+  AttendanceOpenShift,
   AttendanceParentalChild,
   AttendanceParentalChildFilterField,
   AttendanceParentalChildSortField,
@@ -420,6 +422,29 @@ export const getAttendanceCalendarShifts = cache(
     ),
 );
 
+export const attendanceOpenShiftsPath = (
+  organizationSlug: string,
+  from: string,
+  to: string,
+) =>
+  `${attendancePath(organizationSlug, "org", "open-shifts")}?${new URLSearchParams({ from, to })}`;
+
+export const getAttendanceOpenShifts = cache(
+  (organizationSlug: string, from: string, to: string, init?: RequestInit) =>
+    fetcher<AttendanceOpenShift[]>(
+      attendanceOpenShiftsPath(organizationSlug, from, to),
+      init,
+    ),
+);
+
+export const getClaimableShifts = cache(
+  (organizationSlug: string, init?: RequestInit) =>
+    fetcher<AttendanceClaimableShift[]>(
+      attendancePath(organizationSlug, "me", "open-shifts"),
+      init,
+    ),
+);
+
 export const getAttendanceShiftDrafts = cache(
   (organizationSlug: string, from: string, to: string, init?: RequestInit) =>
     fetcher<AttendanceShiftDraft[]>(
@@ -508,6 +533,19 @@ export const isRevocationPending = (
     "kind" | "revocationStatus" | "startsAt" | "status"
   >,
 ) => isUpcomingOvertime(request) && request.revocationStatus === "pending";
+
+export const isUpcomingRelease = ({
+  kind,
+  openShiftStatus,
+  status,
+}: Pick<AttendanceRequest, "kind" | "openShiftStatus" | "status">) =>
+  kind === "release" && status === "approved" && openShiftStatus === "open";
+
+export const isSwapInvitation = ({
+  isCounterpart,
+  status,
+}: Pick<AttendanceRequest, "isCounterpart" | "status">) =>
+  isCounterpart && status === "counterpartPending";
 
 export const getAttendanceHolidaySubstitutes = cache(
   async (
@@ -743,6 +781,49 @@ export const formatScheduledShift = (
   format: Formatter,
   { endsAt, startsAt }: Pick<AttendanceShift, "endsAt" | "startsAt">,
 ) => format.dateTimeRange(new Date(startsAt), new Date(endsAt), "shift");
+
+export const formatCounterpartShift = (
+  format: Formatter,
+  {
+    counterpartEndsAt,
+    counterpartStartsAt,
+  }: Pick<AttendanceRequest, "counterpartEndsAt" | "counterpartStartsAt">,
+) =>
+  counterpartStartsAt && counterpartEndsAt
+    ? formatScheduledShift(format, {
+        endsAt: counterpartEndsAt,
+        startsAt: counterpartStartsAt,
+      })
+    : "";
+
+export const formatShiftSwap = (
+  tAttendance: ReturnType<typeof useTranslations<"attendance">>,
+  format: Formatter,
+  request: AttendanceRequest,
+) =>
+  request.kind === "swap"
+    ? tAttendance(
+        request.isCounterpart ? "swap.ownExchange" : "swap.exchange",
+        {
+          name: request.isCounterpart
+            ? request.employeeName
+            : (request.counterpartEmployeeName ?? ""),
+          period: formatCounterpartShift(format, request),
+        },
+      )
+    : null;
+
+// 不是主管駁回時沒有審核意見，換成看得懂的原因
+export const getReviewReason = (
+  tAttendance: ReturnType<typeof useTranslations<"attendance">>,
+  { kind, reviewReason, status }: AttendanceRequest,
+) => {
+  if (reviewReason || status !== "rejected") return reviewReason;
+  if (kind === "swap") return tAttendance("swap.declined");
+  if (kind === "claim") return tAttendance("openShifts.unavailable");
+
+  return reviewReason;
+};
 
 export const formatClockedShift = (
   format: Formatter,

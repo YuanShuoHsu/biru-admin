@@ -147,6 +147,14 @@
     "tableNumber": "桌號"
   },
   "ecpayMerchants": {
+    "creditCheckCode": {
+      "helperText": "在綠界廠商後台「信用卡收單」的「信用卡授權資訊」查得到。沒填的話，退款前查不到這筆刷卡關帳了沒，當天的退款和顧客自行取消可能會被綠界拒絕，要等隔天早上再退。",
+      "invalid": "商家檢查碼為 1–10 個數字",
+      "keepHelperText": "已設定。特店編號不變時，留空會沿用。",
+      "label": "商家檢查碼",
+      "optionalLabel": "商家檢查碼（選填）",
+      "set": "已設定"
+    },
     "hash": {
       "description": "HashKey 與 HashIV 只能寫入，儲存後不會再顯示；更新特店時要重新輸入。",
       "invalid": "須為 16 個英文字母或數字"
@@ -167,13 +175,21 @@
     "notSet": "未設定",
     "payment": {
       "label": "金流",
+      "merchantIdHelperText": "同一個特店編號給多間門市用時，金鑰會一起更新。",
       "remove": {
-        "confirm": "確定要移除這間門市的金流特店嗎？",
+        "confirm": "確定要移除這間門市的金流特店嗎？之前用這個特店收的款仍可在這裡退，金鑰會加密保留供退款使用。",
         "success": "已移除金流特店",
         "title": "移除金流特店"
       },
       "success": "已更新金流特店",
       "update": "設定金流特店"
+    },
+    "paymentResolution": {
+      "brand": "用品牌的特店收款",
+      "franchiseMissingCredentials": "不能線上付款：加盟門市要先設定自己的金流特店",
+      "label": "線上付款",
+      "store": "用這間門市的特店收款",
+      "unclassified": "不能線上付款：還沒設定經營型態"
     }
   },
   "inStore": {

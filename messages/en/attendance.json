@@ -52,6 +52,7 @@
   "approve": "Approve",
   "approveCancellation": "Approve cancellation",
   "approveRevocation": "Agree to revoke",
+  "approveSwap": "Agree to swap",
   "assignParentalChild": "Assign child",
   "balances": {
     "actions": {
@@ -86,6 +87,7 @@
   "cancelLeave": "Request leave cancellation",
   "cancelOvertime": "Request overtime cancellation",
   "cancelReason": "Cancellation reason",
+  "cancelRelease": "Keep this shift",
   "cancelShift": "Cancel shift",
   "cancelShiftIrreversible": "<bold>{name}</bold>'s shift no longer passes scheduling rules, so it cannot be restored once cancelled: {reason}",
   "caseReference": {
@@ -253,7 +255,8 @@
     "weeklyRestRequired": "Each week (Monday to Sunday) needs 1 regular day off and 1 rest day: at most 5 workdays and 6 scheduled days.",
     "weeklyScheduleRequiresReview": "Scheduled workdays exceed 40 hours in a week; review the schedule.",
     "withholdingTableOutdated": "This year's salary withholding table and retirement income exemption amounts have not been updated yet.",
-    "workPermitRequired": "This employee's legal status requires a valid work permit, and a shift or workday falls outside the permit period."
+    "workPermitRequired": "This employee's legal status requires a valid work permit, and a shift or workday falls outside the permit period.",
+    "swapCounterpartPending": "Your coworker has to agree first"
   },
   "eventAction": {
     "options": {
@@ -300,7 +303,10 @@
     "options": {
       "correction": "Correction",
       "leave": "Leave",
-      "overtime": "Overtime"
+      "overtime": "Overtime",
+      "swap": "Shift swap",
+      "release": "Give up shift",
+      "claim": "Claim shift"
     }
   },
   "label": "HR",
@@ -442,7 +448,17 @@
       "locationTimeout": "Locating timed out. Move to a spot with better signal and try again.",
       "retry": "Retry"
     },
-    "terminated": "You no longer work here, but you can still see your past shifts. If you missed a punch, request a correction here so your last payslip can be settled once a manager approves it."
+    "terminated": "You no longer work here, but you can still see your past shifts. If you missed a punch, request a correction here so your last payslip can be settled once a manager approves it.",
+    "staffMeals": {
+      "agree": "Agree to sign electronically",
+      "agreed": "You agreed to sign the staff meal roster electronically",
+      "agreedAt": "You agreed on {date} to sign the staff meal roster electronically. Each order you place from your own account with a free serving is your signature.",
+      "hint": "Agree first to use your free servings: each order you place from your own account with a free serving is your electronic signature on the staff meal roster. You can withdraw at any time.",
+      "title": "Staff meals",
+      "today": "Free today: {meals, plural, one {# meal} other {# meals}} and {drinks, plural, one {# drink} other {# drinks}}. After you clock in, they are deducted when you order in the storefront from your own account.",
+      "withdraw": "Withdraw agreement",
+      "withdrawn": "Withdrawn. Staff meals are now charged at the 15% staff discount"
+    }
   },
   "month": "Payroll month",
   "monthlyProration": {
@@ -578,6 +594,7 @@
   "reject": "Reject",
   "rejectCancellation": "Reject cancellation",
   "rejectRevocation": "Decline to revoke",
+  "rejectSwap": "Decline to swap",
   "repeatWeeks": "Weekly occurrences",
   "reportedAt": "Reported at",
   "remainingMinutes": "Remaining",
@@ -609,6 +626,18 @@
       },
       "return": {
         "success": "Submitted an early return request for {name} ({period})"
+      },
+      "approveSwap": {
+        "confirm": "Agree to swap with <bold>{name}</bold>? Once a manager approves, you will work <bold>{period}</bold> and {name} will work your {ownPeriod} shift.",
+        "success": "Agreed to swap with {name}. Waiting for manager approval"
+      },
+      "rejectSwap": {
+        "confirm": "Decline to swap with <bold>{name}</bold>? You will still work <bold>{ownPeriod}</bold>.",
+        "success": "Declined to swap with {name}"
+      },
+      "cancelRelease": {
+        "confirm": "Keep your <bold>{period}</bold> shift? Coworkers won't be able to claim it and you will work it as scheduled.",
+        "success": "You are keeping your {period} shift"
       }
     },
     "label": "Request history",
@@ -757,7 +786,40 @@
       "cancelled": "Cancelled",
       "pending": "Pending",
       "rejected": "Rejected",
-      "withdrawn": "Withdrawn"
+      "withdrawn": "Withdrawn",
+      "counterpartPending": "Waiting for coworker"
+    }
+  },
+  "swap": {
+    "hint": "The swap takes effect after your coworker agrees and a manager approves. Until then, you still work your original shift.",
+    "candidate": "Shift to swap with",
+    "noCandidates": "There are no shifts to swap with within 14 days.",
+    "counterpart": "Swap with",
+    "exchange": "{name}'s {period}",
+    "ownExchange": "{name} takes your {period}",
+    "declined": "Coworker declined"
+  },
+  "release": {
+    "hint": "Once a manager approves, coworkers on the same team can claim this shift. It stays yours until someone takes it."
+  },
+  "openShifts": {
+    "label": "Open shifts",
+    "hint": "These are the shifts your team can claim. A shift is added to your schedule after a manager approves your claim.",
+    "claimed": "Claimed, waiting for approval",
+    "claim": "Claim",
+    "claimConfirm": "Claim the <bold>{period}</bold> shift? You will work it once a manager approves.",
+    "claimSuccess": "Claimed the {period} shift. Waiting for manager approval",
+    "claims": "{count, plural, =0 {No claims} one {# claim} other {# claims}}",
+    "releasedBy": "Given up by {name}, who still works it until someone takes it.",
+    "unassigned": "This time slot was short-staffed when the schedule was published.",
+    "close": "Close open shift",
+    "closeHint": "Employees can no longer claim it after you close it, and pending claims will end.",
+    "closeSuccess": "Closed the {period} open shift",
+    "unavailable": "Taken by someone else or no longer open",
+    "status": {
+      "open": "Waiting for a claim",
+      "filled": "Taken over",
+      "closed": "No longer open"
     }
   },
   "studentVacations": {
@@ -1199,7 +1261,8 @@
     "published": "{count, plural, one {Published # shift} other {Published # shifts}}",
     "shortStaffed": "Short-staffed",
     "shortStaffedDeleted": "Deleted the short-staffed slot",
-    "shortStaffedKept": "{count, plural, one {# time slot is still short-staffed and won't be published.} other {# time slots are still short-staffed and won't be published.}}"
+    "publishedOpen": "{count, plural, one {Opened # shift for claiming} other {Opened # shifts for claiming}}",
+    "openShortStaffed": "{count, plural, one {Let employees claim # short-staffed time slot} other {Let employees claim # short-staffed time slots}}"
   },
   "autoSchedule": {
     "label": "Auto-schedule",

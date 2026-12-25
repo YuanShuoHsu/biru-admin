@@ -139,7 +139,7 @@
       "notIssued": "No invoice issued",
       "refundInvoiceFailed": "Refund invoice not processed"
     },
-    "note": "Net is issued less voided and allowances. Tax on invoices to non-business buyers is backed out of the period total, so the net tax can differ by 1 from the three taxes subtracted. The CSV lists every invoice (including voided ones) and allowance issued in the period.",
+    "note": "Net is issued less voided and allowances. Tax on invoices to non-business buyers is backed out of the period total, so the net tax can differ by 1 from the three taxes subtracted. The CSV lists every invoice (including voided ones) and allowance issued in the period. Staff meals (deemed sales) are the free staff servings, invoiced to the store itself at the menu price and already included in Issued; their deduction copies cannot be used to claim input tax.",
     "period": "Invoice period",
     "reconciliation": {
       "biru": "Biru",
@@ -162,8 +162,11 @@
       "title": "Check against ECPay",
       "unmatched": "{count, plural, one {ECPay has # invoice with no matching order. It is} other {ECPay has # invoices with no matching order. They are}} left out of the ECPay count and amount above. Stores share the invoice merchant account, so every store sees {count, plural, one {it} other {them}}."
     },
+    "store": "Store",
+    "stores": "Combined for stores with the same business ID number: {stores}",
     "summary": {
       "allowances": "Allowances",
+      "deemedSales": "Of which staff meals (deemed sales)",
       "issued": "Issued",
       "net": "Net",
       "voided": "Voided"
