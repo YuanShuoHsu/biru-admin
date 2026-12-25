@@ -18,7 +18,6 @@ import {
   FormControl,
   FormHelperText,
   FormLabel,
-  Grid,
   TextField,
 } from "@mui/material";
 import { styled } from "@mui/material/styles";
@@ -59,35 +58,32 @@ const DrinkLabelFields = ({
         <FormHelperText>
           {tCatalog("items.drinkFacts.helperText")}
         </FormHelperText>
-        {cupSizes.map((cupSize) => (
-          <Grid container key={cupSize} spacing={2}>
-            {DRINK_FACT_FIELDS.map((field) => (
-              <Grid key={field} size={{ xs: 12, sm: 4 }}>
-                <NumericFormat
-                  allowNegative={false}
-                  customInput={TextField}
-                  decimalScale={0}
-                  fullWidth
-                  isAllowed={({ floatValue }) =>
-                    floatValue === undefined || floatValue <= MAX_DRINK_FACT
-                  }
-                  label={tCatalog(`items.drinkFacts.${field}`, {
-                    cupSize: tCatalog(`modifiers.cupSize.options.${cupSize}`),
-                  })}
-                  name={`drinkFacts.${cupSize}.${field}`}
-                  onValueChange={({ value }) =>
-                    setValue(`drinkFacts.${cupSize}.${field}`, value, {
-                      shouldDirty: true,
-                    })
-                  }
-                  thousandSeparator=","
-                  value={drinkFacts[cupSize][field]}
-                  valueIsNumericString
-                />
-              </Grid>
-            ))}
-          </Grid>
-        ))}
+        {cupSizes.flatMap((cupSize) =>
+          DRINK_FACT_FIELDS.map((field) => (
+            <NumericFormat
+              allowNegative={false}
+              customInput={TextField}
+              decimalScale={0}
+              fullWidth
+              isAllowed={({ floatValue }) =>
+                floatValue === undefined || floatValue <= MAX_DRINK_FACT
+              }
+              key={`${cupSize}.${field}`}
+              label={tCatalog(`items.drinkFacts.${field}`, {
+                cupSize: tCatalog(`modifiers.cupSize.options.${cupSize}`),
+              })}
+              name={`drinkFacts.${cupSize}.${field}`}
+              onValueChange={({ value }) =>
+                setValue(`drinkFacts.${cupSize}.${field}`, value, {
+                  shouldDirty: true,
+                })
+              }
+              thousandSeparator=","
+              value={drinkFacts[cupSize][field]}
+              valueIsNumericString
+            />
+          )),
+        )}
       </FactsFormControl>
       {DRINK_ORIGIN_FIELDS.map((ingredient) => {
         const origins = ingredientOrigins[ingredient];

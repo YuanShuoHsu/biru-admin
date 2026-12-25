@@ -2,6 +2,8 @@ import type { CupSize } from "@/types/catalog";
 
 export const DEFAULT_CUP_SIZE: CupSize = "12oz";
 
+export const CATALOG_ITEM_DESCRIPTION_MAX_LENGTH = 500;
+
 export const MAX_CATALOG_MEDIA = 10;
 
 export const MEGABYTE = 1024 * 1024;
