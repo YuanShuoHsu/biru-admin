@@ -12,12 +12,12 @@ import {
   RANK_MAX,
   useCustomerRewardFormSchema,
 } from "./definitions";
-import RewardRow, { type PrizeValues } from "./RewardRow";
+import RewardRow from "./RewardRow";
+
+import type { PrizeValues } from "../../PrizeFields/definitions";
 
 import FormBox from "@/components/FormBox";
 import NumberField from "@/components/NumberField";
-
-import { MAX_PAGE_SIZE } from "@/constants/pagination";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 
@@ -40,13 +40,12 @@ import {
   milestoneRewardInputDtoSerialValues,
   rewardBoardValues,
 } from "@/types/api";
-import type { CouponListResponse } from "@/types/coupons";
 import type {
   CustomerRewardSetting,
   UpdateCustomerRewardSettingDto,
 } from "@/types/reports";
 
-import { getCouponsPath } from "@/utils/coupons";
+import { fetchAllCoupons, getCouponsPath } from "@/utils/coupons";
 import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
 
@@ -74,22 +73,6 @@ const toPrizeValues = ({
 
 const toPrizeInput = ({ couponId, points, type }: PrizeValues) =>
   type === "coupon" ? { couponId, type } : { points: Number(points), type };
-
-const fetchCoupons = async (path: string) => {
-  const fetchPage = (page: number) =>
-    fetcher<CouponListResponse>(
-      `${path}?page=${page}&pageSize=${MAX_PAGE_SIZE}`,
-    );
-  const { data, total } = await fetchPage(1);
-  const rest = await Promise.all(
-    Array.from(
-      { length: Math.max(Math.ceil(total / MAX_PAGE_SIZE) - 1, 0) },
-      (_, index) => fetchPage(index + 2),
-    ),
-  );
-
-  return [data, ...rest.map((page) => page.data)].flat();
-};
 
 interface CustomerRewardDialogProps {
   organizationSlug?: string;
@@ -145,7 +128,7 @@ const CustomerRewardDialog = ({
 
   const { data: coupons = [], isLoading } = useSWR(
     getCouponsPath(organizationSlug),
-    fetchCoupons,
+    fetchAllCoupons,
   );
   const savedCoupons = new Map(
     [...setting.leaderboardRewards, ...setting.milestoneRewards].flatMap(

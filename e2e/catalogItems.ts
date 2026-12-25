@@ -20,7 +20,9 @@ const LANGUAGES = ["zh-TW", "zh-CN", "en", "ja", "ko"];
 export const localized = (text: string) =>
   Object.fromEntries(LANGUAGES.map((language) => [language, text]));
 
-const newPlatformAdmin = (playwright: PlaywrightWorkerArgs["playwright"]) =>
+export const newPlatformAdmin = (
+  playwright: PlaywrightWorkerArgs["playwright"],
+) =>
   playwright.request.newContext({
     extraHTTPHeaders: { origin: "http://localhost:3002" },
     storageState: storageStateOf("PLATFORM_ADMIN"),

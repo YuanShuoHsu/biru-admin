@@ -1,59 +1,20 @@
 import { useTranslations } from "next-intl";
 import * as z from "zod";
 
+import { usePrizeSchema } from "../../PrizeFields/definitions";
+
 import {
-  customerRewardTypeValues,
   milestoneRewardInputDtoSerialValues,
   rewardBoardValues,
 } from "@/types/api";
 
 export const NOTICE_REMAINING_MAX = 100;
-export const POINTS_MAX = 10000;
 export const RANK_MAX = 100;
 
 export const useCustomerRewardFormSchema = () => {
   const tValidation = useTranslations("validation");
 
-  const integer = (min: number, max: number) =>
-    z
-      .number()
-      .nullable()
-      .refine(
-        (value) =>
-          value !== null &&
-          Number.isInteger(value) &&
-          value >= min &&
-          value <= max,
-        { error: tValidation("number.integerRange", { max, min }) },
-      );
-
-  const prize = {
-    couponId: z.string(),
-    points: z.number().nullable(),
-    type: z.enum(customerRewardTypeValues),
-  };
-
-  const checkPrize = (
-    { couponId, points, type }: z.infer<z.ZodObject<typeof prize>>,
-    ctx: z.RefinementCtx,
-  ) => {
-    if (type === "coupon") {
-      if (!couponId)
-        ctx.addIssue({
-          code: "custom",
-          message: tValidation("couponId.required"),
-          path: ["couponId"],
-        });
-    } else if (!integer(1, POINTS_MAX).safeParse(points).success)
-      ctx.addIssue({
-        code: "custom",
-        message: tValidation("number.integerRange", {
-          max: POINTS_MAX,
-          min: 1,
-        }),
-        path: ["points"],
-      });
-  };
+  const { checkPrize, integer, prizeShape } = usePrizeSchema();
 
   const checkUnique =
     <Reward>(field: string, keyOf: (reward: Reward) => string) =>
@@ -74,7 +35,7 @@ export const useCustomerRewardFormSchema = () => {
       .array(
         z
           .object({
-            ...prize,
+            ...prizeShape,
             board: z.enum(rewardBoardValues),
             maxRank: integer(1, RANK_MAX),
           })
@@ -88,7 +49,7 @@ export const useCustomerRewardFormSchema = () => {
       .array(
         z
           .object({
-            ...prize,
+            ...prizeShape,
             serial: z.literal([...milestoneRewardInputDtoSerialValues]),
           })
           .superRefine(checkPrize),
