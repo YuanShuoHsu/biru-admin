@@ -144,6 +144,8 @@
       "title": "和绿界核对",
       "unmatched": "绿界有 {count} 张发票找不到对应的订单，不计入上方绿界的张数与金额。用同一个发票特店的门店都会列出。"
     },
+    "store": "门店",
+    "stores": "汇总同统一编号的门店：{stores}",
     "summary": {
       "allowances": "折让",
       "deemedSales": "其中员工餐视为销售",

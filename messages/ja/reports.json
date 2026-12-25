@@ -144,6 +144,8 @@
       "title": "ECPay との照合",
       "unmatched": "ECPay にインボイスがあるものの、該当する注文が見つからないものが {count} 件あります。上の ECPay の件数と金額には含みません。同じインボイス加盟店を使うすべての店舗に表示されます。"
     },
+    "store": "店舗",
+    "stores": "同じ統一番号の店舗を合算：{stores}",
     "summary": {
       "allowances": "返品値引",
       "deemedSales": "うち、まかない（みなし販売）",

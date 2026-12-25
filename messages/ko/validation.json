@@ -574,6 +574,9 @@
   "inventoryNote": {
     "maxLength": "비고는 500자를 초과할 수 없습니다."
   },
+  "counterpartShift": {
+    "required": "교환할 근무를 선택해 주세요."
+  },
   "manualPrintCopies": {
     "required": "매수는 필수입니다."
   },

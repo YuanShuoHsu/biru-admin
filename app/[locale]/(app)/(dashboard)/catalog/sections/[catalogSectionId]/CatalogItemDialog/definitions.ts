@@ -24,6 +24,7 @@ export const useCatalogItemFormSchema = () => {
   return z
     .object({
       catalogSectionId: z.string(),
+      images: z.array(z.string()),
       name: z
         .record(z.string(), z.string().trim())
         .superRefine(

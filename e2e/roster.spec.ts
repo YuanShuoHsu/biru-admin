@@ -651,12 +651,14 @@ test("auto-schedules a week, marks what no one can cover and publishes the rest"
   await test.step("publish only the assigned draft", async () => {
     const publishing = await openDialog(
       page,
-      "Publish drafts (1)",
+      "Publish drafts (2)",
       "Publish drafts",
     );
-    await expect(
-      publishing.getByText("1 time slot is still short-staffed"),
-    ).toBeVisible();
+    await publishing
+      .getByRole("checkbox", {
+        name: "Let employees claim 1 short-staffed time slot",
+      })
+      .uncheck();
     await publishing.getByRole("button", { name: "Publish drafts" }).click();
     await expect(page.getByText("Published 1 shift")).toBeVisible();
     expect(activeOf(await attendance.shifts())).toEqual([planned]);

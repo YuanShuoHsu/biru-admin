@@ -41,6 +41,7 @@ import type {
 import {
   attendancePath,
   formatScheduledShift,
+  formatShiftSwap,
   getStatutoryLeaveName,
 } from "@/utils/attendance";
 import { fetcher } from "@/utils/fetcher";
@@ -247,6 +248,11 @@ const ReviewDialog = ({
           {date(extraWork ? extraWork.startsAt : request.startsAt)} –{" "}
           {date(extraWork ? extraWork.endsAt : request.endsAt)}
         </Typography>
+        {request?.kind === "swap" && (
+          <Typography>
+            {formatShiftSwap(tAttendance, format, request)}
+          </Typography>
+        )}
         {request && <Typography>{request.reason}</Typography>}
         {request?.parentalMode && (
           <Typography variant="body2">

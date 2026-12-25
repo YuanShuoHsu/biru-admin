@@ -188,6 +188,15 @@
     }
   },
   "label": "Catalog",
+  "media": {
+    "add": "Add images",
+    "cover": "Cover",
+    "helperText": "The first image is the cover, used in menu lists, the cart and orders. Add up to {max} more for guests to swipe through when they open the item.",
+    "max": "Only {max} images are allowed besides the cover. The rest were not added.",
+    "move": "Drag to reorder",
+    "replace": "Replace image",
+    "setAsCover": "Set as cover"
+  },
   "modifierGroups": {
     "actions": {
       "createGroup": {

@@ -574,6 +574,9 @@
   "inventoryNote": {
     "maxLength": "Note cannot exceed 500 characters."
   },
+  "counterpartShift": {
+    "required": "Select a shift to swap with."
+  },
   "manualPrintCopies": {
     "required": "Copies is required."
   },
