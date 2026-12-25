@@ -89,7 +89,7 @@
       "memberTier": "Issued automatically when a member reaches Young Cat, Grown Cat and Cat Alien, valid for 90 days. Created by the system and cannot be edited",
       "none": "No automatic issuance",
       "ownCup": "Issued when a member brings their own cup on a prepaid voucher and the order has nothing left to take NT$5 off. Created by the system and cannot be edited",
-      "signup": "New members automatically receive one",
+      "signup": "New members automatically receive one. If LINE verification is on, it is issued once the member links a LINE account",
       "spend": "Automatically issued when a single order reaches the threshold; taken back if unused when a refund brings the order below the threshold"
     },
     "label": "Auto issue",
