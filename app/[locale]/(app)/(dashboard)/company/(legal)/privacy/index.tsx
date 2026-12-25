@@ -88,6 +88,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "處理點餐、付款、取餐、取消與退款，開立電子發票，以及交易對帳。",
           "會員註冊、登入與身分驗證（含 Email 驗證與雙重驗證），以及帳號安全。",
           "會員權益：累積與兌換點數（貓罐頭）、發放優惠券（含生日當月的生日券），以及評定會員等級。",
+          "新客優惠：會員連結 LINE 帳號時，確認該 LINE 帳號 12 個月內是否已領過新客優惠，避免重複領取。",
           "候位叫號，以及訂單、候位與帳號相關通知（例如貓罐頭到期提醒），以推播或 Email 送出。",
           "線上訂位：保留桌位，寄送成立、異動與提醒通知，以及計算未到次數，決定是否暫停線上訂位。",
           "行銷：會員訂閱 Email 時，寄送會員活動與優惠相關信件（例如會員等級的保級提醒）；您可以隨時在個人檔案設定或信中的連結取消訂閱。",
@@ -106,6 +107,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
         paragraphs: ["依您使用的功能，我們可能蒐集以下資料："],
         bullets: [
           "會員帳號：姓名、Email、密碼（只保存雜湊值）、電話、生日、頭像、自我介紹、偏好語系、是否訂閱 Email、姓名的審核結果，以及啟用雙重驗證時的驗證密鑰與備用碼；以 Google 帳號登入或連結時，另取得 Google 提供的姓名、Email 與頭像，並保存 Google 核發的登入憑證（OAuth token）。",
+          "LINE 驗證：連結 LINE 帳號時，取得 LINE 提供的使用者代碼，並保存 LINE 核發的登入憑證（OAuth token）；不取得您在 LINE 的姓名、Email、頭像與好友名單。領取新客優惠時，另保存由使用者代碼換算、無法還原的代碼。",
           "會員權益：貓罐頭、優惠券、會員等級及其變動紀錄，以及預購券的購買紀錄、序號與使用狀態。",
           "排行榜：您選擇的顯示方式（匿名、遮罩後的姓名或暱稱）、自訂的暱稱及其審核結果、是否使用會員頭像、同意公開的時間，登入後每一局小遊戲的時間與分數，以及每月結算的名次、消費金額、來店天數與小遊戲分數。",
           "顧客序號與里程碑：您是各門市與全品牌的第幾位顧客、取得時間、達到的里程碑，以及得到的獎勵。",
@@ -127,6 +129,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
         ],
         bullets: [
           "會員帳號資料：保存至帳號刪除為止。",
+          "LINE 驗證：LINE 的使用者代碼與登入憑證保存到您解除連結或刪除帳號為止；由使用者代碼換算、無法還原的代碼自領取新客優惠起保存 12 個月，解除連結或刪除帳號後亦同，期滿後刪除。",
           "自行刪除帳號：帳號立即刪除、無法再登入，貓罐頭、優惠券、會員等級與推播訂閱一併刪除。",
           "已刪除的資料：帳號或其他資料刪除後（不論由您或我們刪除），會留存 30 天以便誤刪時復原，期滿後永久刪除。",
           "會員訂單：訂單上的姓名、電話、Email、備註、訂單回饋的留言與門市回覆，保存到帳號刪除為止。您自行刪除帳號時，已結束、且發票不會再開立或作廢的訂單會立即比照下方訪客訂單的方式遮罩；仍在進行中，或發票尚待開立、開立中或仍可作廢的訂單，之後依下方訪客訂單的規則處理。",
@@ -159,6 +162,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "您下單、訂位或候位的門市（含加盟門市）：製作餐點、安排桌位、叫號、處理退款與客服；您達到里程碑時，門市員工會看到您是第幾位顧客。門市負責人可以查看在該門市消費的會員姓名、Email、消費金額、來店天數、顧客序號與里程碑。",
           "綠界科技（ECPay）：線上付款、退款、電子發票，以及預購券的發行、兌換與價金保管；傳送訂單編號、金額、品項與備註，以及開立發票所需的買受人資料、載具、統一編號、愛心碼、Email 與電話。",
           "Google：以 Google 帳號登入或連結時驗證您的身分；審核會員姓名與排行榜暱稱是否含不當用語，只傳送該姓名或暱稱的文字。",
+          "LINE：連結 LINE 帳號時驗證您的身分；不會將您的會員或訂單資料傳送給 LINE。",
           "Supabase：資料庫與圖片儲存。",
           "Render：後端伺服器主機。",
           "Vercel：網站主機。",
@@ -190,6 +194,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
         ],
         bullets: [
           "註冊會員需要姓名、Email 與密碼（或使用 Google 帳號）；不註冊仍可以訪客身分點餐，但無法累積貓罐頭、領取優惠券或使用其他會員功能。",
+          "不連結 LINE 帳號不影響註冊與點餐，但無法領取需要 LINE 驗證的新客優惠。",
           "下單需要姓名，且每張訂單都要選擇發票類型，並提供 Email 或電話至少一項；線上外帶另須提供電話。未提供時無法完成下單。",
           "候位需要姓名與電話；未提供 Email 且未開啟推播時，無法收到叫號通知。",
           "線上訂位需要登入會員，並提供姓名與電話；未提供時無法訂位，仍可在現場候位。",
@@ -265,6 +270,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "处理点餐、付款、取餐、取消与退款，开具电子发票，以及交易对账。",
           "会员注册、登录与身份验证（含邮箱验证与双重验证），以及账号安全。",
           "会员权益：累积与兑换积分（猫罐头）、发放优惠券（含生日当月的生日券），以及评定会员等级。",
+          "新客优惠：会员关联 LINE 账号时，确认该 LINE 账号 12 个月内是否已领过新客优惠，避免重复领取。",
           "排队叫号，以及订单、排队与账号相关通知（例如猫罐头到期提醒），以推送或邮件发送。",
           "在线订位：保留桌位，发送成立、变更与提醒通知，以及计算未到次数，决定是否暂停在线订位。",
           "营销：会员订阅邮件时，发送会员活动与优惠相关邮件（例如会员等级的保级提醒）；您可以随时在个人资料设置或邮件中的链接取消订阅。",
@@ -283,6 +289,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
         paragraphs: ["根据您使用的功能，我们可能收集以下资料："],
         bullets: [
           "会员账号：姓名、邮箱、密码（只保存哈希值）、电话、生日、头像、个人简介、偏好语言、是否订阅邮件、姓名的审核结果，以及启用双重验证时的验证密钥与备用码；使用 Google 账号登录或关联时，另取得 Google 提供的姓名、邮箱与头像，并保存 Google 签发的登录凭证（OAuth token）。",
+          "LINE 验证：关联 LINE 账号时，取得 LINE 提供的用户代码，并保存 LINE 签发的登录凭证（OAuth token）；不取得您在 LINE 的姓名、邮箱、头像与好友列表。领取新客优惠时，另保存由用户代码换算、无法还原的代码。",
           "会员权益：猫罐头、优惠券、会员等级及其变动记录，以及预购券的购买记录、序号与使用状态。",
           "排行榜：您选择的显示方式（匿名、遮罩后的姓名或昵称）、自定义的昵称及其审核结果、是否使用会员头像、同意公开的时间，登录后每一局小游戏的时间与分数，以及每月结算的名次、消费金额、来店天数与小游戏分数。",
           "顾客序号与里程碑：您是各门店与全品牌的第几位顾客、取得时间、达到的里程碑，以及得到的奖励。",
@@ -304,6 +311,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
         ],
         bullets: [
           "会员账号资料：保存至账号删除为止。",
+          "LINE 验证：LINE 的用户代码与登录凭证保存到您取消关联或删除账号为止；由用户代码换算、无法还原的代码自领取新客优惠起保存 12 个月，取消关联或删除账号后亦同，期满后删除。",
           "自行删除账号：账号立即删除、无法再登录，猫罐头、优惠券、会员等级与推送订阅一并删除。",
           "已删除的数据：账号或其他数据删除后（不论由您或我们删除），会留存 30 天以便误删时恢复，期满后永久删除。",
           "会员订单：订单上的姓名、电话、邮箱、备注、订单反馈的留言与门店回复，保存到账号删除为止。您自行删除账号时，已结束、且发票不会再开具或作废的订单会立即按下方访客订单的方式遮蔽；仍在进行中，或发票尚待开具、开具中或仍可作废的订单，之后按下方访客订单的规则处理。",
@@ -336,6 +344,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "您下单、订位或排队的门店（含加盟门店）：制作餐点、安排桌位、叫号、处理退款与客服；您达到里程碑时，门店员工会看到您是第几位顾客。门店负责人可以查看在该门店消费的会员姓名、邮箱、消费金额、来店天数、顾客序号与里程碑。",
           "绿界科技（ECPay）：在线付款、退款、电子发票，以及预购券的发行、兑换与价款保管；传送订单编号、金额、品项与备注，以及开具发票所需的买受人信息、载具、统一编号、爱心码、邮箱与电话。",
           "Google：使用 Google 账号登录或关联时验证您的身份；审核会员姓名与排行榜昵称是否含不当用语，只传送该姓名或昵称的文字。",
+          "LINE：关联 LINE 账号时验证您的身份；不会将您的会员或订单资料发送给 LINE。",
           "Supabase：数据库与图片存储。",
           "Render：后端服务器主机。",
           "Vercel：网站主机。",
@@ -367,6 +376,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
         ],
         bullets: [
           "注册会员需要姓名、邮箱与密码（或使用 Google 账号）；不注册仍可以访客身份点餐，但无法累积猫罐头、领取优惠券或使用其他会员功能。",
+          "不关联 LINE 账号不影响注册与点餐，但无法领取需要 LINE 验证的新客优惠。",
           "下单需要姓名，且每张订单都要选择发票类型，并提供邮箱或电话至少一项；在线外带另须提供电话。未提供时无法完成下单。",
           "排队需要姓名与电话；未提供邮箱且未开启推送时，无法收到叫号通知。",
           "在线订位需要登录会员，并提供姓名与电话；未提供时无法订位，仍可在现场排队。",
@@ -444,6 +454,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "Handling orders, payments, pickup, cancellations, and refunds, issuing e-invoices, and reconciling transactions.",
           "Member sign-up, sign-in, and authentication (including email verification and two-factor authentication), and account security.",
           "Member benefits: earning and redeeming points (Cat Treats), issuing coupons (including a birthday coupon in your birthday month), and assigning member tiers.",
+          "New customer offers: when you link a LINE account, checking whether that LINE account has already claimed a new customer offer in the past 12 months, to prevent repeat claims.",
           "Calling waitlist numbers and sending order, waitlist, and account notifications (such as Cat Treats expiry reminders) by push notification or email.",
           "Online reservations: holding your table, sending confirmations, changes, and reminders, and counting no-shows to decide whether to pause online reservations.",
           "Marketing: if you subscribe to emails as a member, sending you emails about member activities and offers (such as reminders to keep your member tier). You can unsubscribe at any time in your profile settings or from the link in the email.",
@@ -464,6 +475,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
         ],
         bullets: [
           "Member account: name, email, password (stored only as a hash), phone number, birthday, profile picture, bio, preferred language, whether you subscribe to emails, the review result of your name, and, if you turn on two-factor authentication, its secret key and backup codes. If you sign in with or link a Google account, we also receive the name, email, and profile picture Google provides, and store the sign-in tokens (OAuth tokens) Google issues.",
+          "LINE verification: if you link a LINE account, we receive the user ID LINE provides and store the sign-in tokens (OAuth tokens) LINE issues. We don't receive your LINE name, email, profile picture, or friends list. When you claim a new customer offer, we also store an irreversible code derived from that user ID.",
           "Member benefits: Cat Treats, coupons, member tier, and its history, plus your prepaid voucher purchases, voucher numbers, and their status.",
           "Leaderboards: the display you choose (anonymous, masked name, or nickname), the nickname you set and its review result, whether your member avatar is used, when you consented to being shown, the time and score of each mini game you play while signed in, and your rank, spending, visit days, and mini game score from each monthly result.",
           "Customer numbers and milestones: your customer number at each store and across the brand, when you received it, the milestones you reached, and the rewards you received.",
@@ -485,6 +497,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
         ],
         bullets: [
           "Member account data: kept until the account is deleted.",
+          "LINE verification: the LINE user ID and sign-in tokens are kept until you unlink LINE or delete your account. The irreversible code derived from the user ID is kept for 12 months after you claim a new customer offer, even if you unlink LINE or delete your account, and is then deleted.",
           "Deleting your own account: your account is deleted immediately and you can no longer sign in; your Cat Treats, coupons, member tier, and push subscriptions are deleted with it.",
           "Deleted data: after an account or other data is deleted (by you or by us), it is kept for 30 days so mistakes can be undone, then permanently deleted.",
           "Member orders: the name, phone number, email, notes, feedback comments, and store replies on your orders are kept until your account is deleted. When you delete your own account, orders that have ended and whose invoice will no longer be issued or voided are masked immediately, in the same way as guest orders below; orders still in progress, or whose invoice is pending, being issued, or can still be voided, are later handled under the guest order rule below.",
@@ -517,6 +530,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "The store where you order, reserve a table, or join the waitlist (including franchise stores): preparing your order, arranging your table, calling your number, handling refunds, and customer support. When you reach a milestone, the store's staff see your customer number. A store's owner can view the names, emails, spending, visit days, customer numbers, and milestones of members who bought from that store.",
           "ECPay: online payments, refunds, e-invoices, and issuing, redeeming, and holding payment for prepaid vouchers. We send the order number, amount, items, and notes, plus the buyer details, carrier, business ID number, love code, email, and phone number needed to issue the invoice.",
           "Google: verifying your identity when you sign in with or link a Google account, and reviewing member names and leaderboard nicknames for inappropriate language (only the text of the name or nickname is sent).",
+          "LINE: verifying your identity when you link a LINE account. We don't send your member or order information to LINE.",
           "Supabase: database and image storage.",
           "Render: backend server hosting.",
           "Vercel: website hosting.",
@@ -548,6 +562,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
         ],
         bullets: [
           "Signing up requires a name, email, and password (or a Google account). You can still order as a guest, but you can't earn Cat Treats, receive coupons, or use other member features.",
+          "You can sign up and order without linking a LINE account, but you can't claim new customer offers that require LINE verification.",
           "Ordering requires a name, and every order requires choosing an invoice type and providing an email or phone number; online pickup orders also require a phone number. Without these, you can't place the order.",
           "Joining the waitlist requires a name and phone number. Without an email or push notifications, you won't be notified when your number is called.",
           "Online reservations require signing in and providing a name and phone number. Without them you can't reserve a table, but you can still join the waitlist at the store.",
@@ -625,6 +640,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "注文、決済、受け取り、キャンセル、返金の処理、電子インボイスの発行、取引の照合。",
           "会員登録、ログイン、本人確認（メール認証と二要素認証を含む）、アカウントの安全確保。",
           "会員特典：ポイント（ねこ缶）の付与と利用、クーポンの発行（誕生月のバースデークーポンを含む）、会員ランクの判定。",
+          "新規のお客様向け特典：LINE アカウントの連携時に、その LINE アカウントで過去12か月以内に特典を受け取っていないかを確認し、重複した受け取りを防ぐため。",
           "順番待ちの呼び出し、および注文・順番待ち・アカウントに関するお知らせ（ねこ缶の有効期限のお知らせなど）のプッシュ通知またはメールでの送信。",
           "オンライン予約：お席の確保、予約の成立・変更・リマインドのお知らせ、およびオンライン予約の停止を判断するための無断キャンセル回数の計算。",
           "マーケティング：メール配信を登録している会員への、会員向けの活動や特典に関するメール（会員ランク維持のお知らせなど）の送信。プロフィール設定またはメール内のリンクからいつでも配信を停止できます。",
@@ -645,6 +661,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
         ],
         bullets: [
           "会員アカウント：氏名、メールアドレス、パスワード（ハッシュ値のみ保存）、電話番号、生年月日、プロフィール画像、自己紹介、使用言語、メール配信の希望、氏名の審査結果、二要素認証を有効にした場合の認証用シークレットとバックアップコード。Google アカウントでログインまたは連携した場合は、Google から提供される氏名、メールアドレス、プロフィール画像と、Google が発行するログイン用トークン（OAuth トークン）。",
+          "LINE 認証：LINE アカウントを連携した場合は、LINE が提供するユーザー ID と、LINE が発行するログイン用トークン（OAuth トークン）。LINE 上の氏名、メールアドレス、プロフィール画像、友だちリストは取得しません。新規のお客様向け特典を受け取った場合は、ユーザー ID から算出した復元できないコードも保存します。",
           "会員特典：ねこ缶、クーポン、会員ランクとその変更履歴、および前売り券の購入履歴、番号、利用状況。",
           "ランキング：お客様が選んだ表示方法（匿名、一部を伏せた氏名またはニックネーム）、設定したニックネームとその審査結果、会員アバターを使うかどうか、公開に同意した日時、ログイン中に遊んだミニゲームの日時とスコア、および毎月の集計で確定した順位、ご利用金額、来店日数、ミニゲームのスコア。",
           "お客様番号と節目：各店舗とブランド全体で何人目のお客様か、番号を取得した日時、達成した節目、および受け取った特典。",
@@ -666,6 +683,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
         ],
         bullets: [
           "会員アカウントの情報：アカウントが削除されるまで保管します。",
+          "LINE 認証：LINE のユーザー ID とログイン用トークンは、連携を解除するかアカウントを削除するまで保存します。ユーザー ID から算出した復元できないコードは、特典の受け取りから12か月間保存し（連携の解除後やアカウントの削除後も同様）、その後削除します。",
           "ご自身でアカウントを削除した場合：アカウントは直ちに削除されてログインできなくなり、ねこ缶、クーポン、会員ランク、プッシュ通知の購読も削除されます。",
           "削除されたデータ：アカウントやその他のデータは、お客様または当社が削除した後、誤削除に備えて 30 日間保管し、その後完全に削除します。",
           "会員の注文：注文上の氏名、電話番号、メールアドレス、備考、注文へのコメントと店舗からの返信は、アカウントが削除されるまで保管します。ご自身でアカウントを削除した場合、終了済みで、インボイスの発行や取消がもう行われない注文は、下記のゲスト注文と同じ方法で直ちにマスキングします。進行中の注文や、インボイスが発行待ち・発行中・取消可能な注文は、その後、下記のゲスト注文の規定に従って処理します。",
@@ -698,6 +716,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "ご注文、ご予約または順番待ちをされた店舗（加盟店を含む）：商品の調理、お席の手配、呼び出し、返金処理、サポート対応。節目を達成されたときは、店舗のスタッフに何人目のお客様かが表示されます。店舗の責任者は、その店舗で購入した会員の氏名、メールアドレス、ご利用金額、来店日数、お客様番号、節目を確認できます。",
           "ECPay（綠界科技）：オンライン決済、返金、電子インボイス、前売り券の発行・交換・代金の保管。注文番号、金額、商品、備考と、インボイスの発行に必要な購入者情報、キャリア、統一番号、ラブコード、メールアドレス、電話番号を送信します。",
           "Google：Google アカウントでのログインまたは連携時の本人確認、および会員の氏名とランキングのニックネームに不適切な表現が含まれていないかの審査（送信するのは氏名またはニックネームの文字列のみ）。",
+          "LINE：LINE アカウントの連携時の本人確認。会員情報や注文情報を LINE に送信することはありません。",
           "Supabase：データベースと画像の保存。",
           "Render：バックエンドサーバーのホスティング。",
           "Vercel：ウェブサイトのホスティング。",
@@ -729,6 +748,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
         ],
         bullets: [
           "会員登録には氏名、メールアドレス、パスワード（または Google アカウント）が必要です。登録しなくてもゲストとして注文できますが、ねこ缶の獲得、クーポンの受け取り、その他の会員機能はご利用いただけません。",
+          "LINE アカウントを連携しなくても会員登録と注文はできますが、LINE 認証が必要な新規のお客様向け特典は受け取れません。",
           "注文には氏名が必要です。また、すべての注文でインボイスの種類を選び、メールアドレスか電話番号の少なくとも一方を入力する必要があります。オンラインのテイクアウトでは電話番号も必須です。入力がない場合は注文できません。",
           "順番待ちには氏名と電話番号が必要です。メールアドレスがなく、プッシュ通知も有効にしていない場合、呼び出しの通知を受け取れません。",
           "オンライン予約にはログインと氏名、電話番号が必要です。ご提供がない場合は予約できませんが、店頭の順番待ちはご利用いただけます。",
@@ -806,6 +826,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "주문, 결제, 픽업, 취소 및 환불 처리, 전자 영수증 발행, 거래 대조.",
           "회원 가입, 로그인 및 본인 인증(이메일 인증과 2단계 인증 포함), 계정 보안.",
           "회원 혜택: 포인트(고양이 캔) 적립 및 사용, 쿠폰 발급(생일이 있는 달의 생일 쿠폰 포함), 회원 등급 산정.",
+          "신규 고객 혜택: LINE 계정을 연결하면 해당 LINE 계정으로 최근 12개월 안에 신규 고객 혜택을 받았는지 확인하여 중복 수령을 방지.",
           "대기 호출, 그리고 주문·대기·계정 관련 알림(예: 고양이 캔 소멸 안내)을 푸시 알림 또는 이메일로 발송.",
           "온라인 예약: 테이블 확보, 예약 확정·변경·사전 알림 발송, 온라인 예약 중지 여부를 정하기 위한 노쇼 횟수 계산.",
           "마케팅: 이메일 수신에 동의한 회원에게 회원 활동과 혜택 관련 이메일(예: 회원 등급 유지 안내)을 발송. 프로필 설정 또는 이메일의 링크에서 언제든지 수신을 거부할 수 있습니다.",
@@ -824,6 +845,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
         paragraphs: ["이용하시는 기능에 따라 다음 정보를 수집할 수 있습니다."],
         bullets: [
           "회원 계정: 이름, 이메일, 비밀번호(해시값만 저장), 전화번호, 생일, 프로필 사진, 자기소개, 선호 언어, 이메일 수신 여부, 이름 심사 결과, 2단계 인증을 켠 경우 인증용 비밀 키와 백업 코드. Google 계정으로 로그인하거나 연결하면 Google이 제공하는 이름, 이메일, 프로필 사진을 받고, Google이 발급한 로그인 토큰(OAuth 토큰)을 저장합니다.",
+          "LINE 인증: LINE 계정을 연결하면 LINE이 제공하는 사용자 ID를 받고, LINE이 발급한 로그인 토큰(OAuth 토큰)을 저장합니다. LINE의 이름, 이메일, 프로필 사진, 친구 목록은 받지 않습니다. 신규 고객 혜택을 받으면 사용자 ID에서 계산한 복원할 수 없는 코드도 저장합니다.",
           "회원 혜택: 고양이 캔, 쿠폰, 회원 등급과 그 변경 이력, 그리고 선불권의 구매 내역, 번호, 사용 상태.",
           "순위표: 회원이 선택한 표시 방식(익명, 일부를 가린 이름 또는 닉네임), 직접 정한 닉네임과 그 심사 결과, 회원 아바타 사용 여부, 공개에 동의한 시각, 로그인 상태로 플레이한 미니 게임의 시각과 점수, 그리고 매월 집계로 확정된 순위, 이용 금액, 방문 일수, 미니 게임 점수.",
           "고객 번호와 기념 고객: 각 매장과 브랜드 전체에서 몇 번째 고객인지, 번호를 받은 시각, 달성한 기념 번호, 받은 보상.",
@@ -845,6 +867,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
         ],
         bullets: [
           "회원 계정 정보: 계정을 삭제할 때까지 보관합니다.",
+          "LINE 인증: LINE 사용자 ID와 로그인 토큰은 연결을 해제하거나 계정을 삭제할 때까지 보관합니다. 사용자 ID에서 계산한 복원할 수 없는 코드는 신규 고객 혜택을 받은 날부터 12개월 동안 보관하며(연결 해제나 계정 삭제 후에도 동일), 기간이 지나면 삭제합니다.",
           "직접 계정을 삭제한 경우: 계정이 즉시 삭제되어 더 이상 로그인할 수 없으며, 고양이 캔, 쿠폰, 회원 등급, 푸시 구독도 함께 삭제됩니다.",
           "삭제된 데이터: 계정이나 기타 데이터는 고객 또는 당사가 삭제한 후 실수로 삭제된 경우를 대비해 30일간 보관한 후 영구 삭제합니다.",
           "회원 주문: 주문에 남은 이름, 전화번호, 이메일, 메모, 주문 의견 댓글과 매장 답글은 계정을 삭제할 때까지 보관합니다. 직접 계정을 삭제하면 종료되었고 영수증이 더 이상 발행되거나 취소되지 않는 주문은 아래 비회원 주문과 같은 방식으로 즉시 마스킹합니다. 진행 중인 주문이나 영수증이 발행 대기 중, 발행 중 또는 아직 취소할 수 있는 주문은 그 후 아래 비회원 주문 기준에 따라 처리합니다.",
@@ -877,6 +900,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "주문, 예약하거나 대기를 등록한 매장(가맹점 포함): 메뉴 제조, 테이블 배정, 호출, 환불 처리, 고객 지원. 기념 고객이 되면 매장 직원에게 몇 번째 고객인지 표시됩니다. 매장 책임자는 해당 매장에서 구매한 회원의 이름, 이메일, 이용 금액, 방문 일수, 고객 번호와 기념 고객 기록을 볼 수 있습니다.",
           "ECPay(綠界科技): 온라인 결제, 환불, 전자 영수증, 선불권의 발행·교환·대금 보관. 주문 번호, 금액, 품목, 메모와 함께 영수증 발행에 필요한 구매자 정보, 캐리어, 사업자 번호, 러브코드, 이메일, 전화번호를 전송합니다.",
           "Google: Google 계정으로 로그인하거나 연결할 때 본인 확인 및 회원 이름과 순위표 닉네임에 부적절한 표현이 있는지 심사(이름 또는 닉네임 텍스트만 전송).",
+          "LINE: LINE 계정을 연결할 때 본인 확인. 회원 정보나 주문 정보를 LINE에 전송하지 않습니다.",
           "Supabase: 데이터베이스와 이미지 저장.",
           "Render: 백엔드 서버 호스팅.",
           "Vercel: 웹사이트 호스팅.",
@@ -908,6 +932,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
         ],
         bullets: [
           "회원 가입에는 이름, 이메일, 비밀번호(또는 Google 계정)가 필요합니다. 가입하지 않아도 비회원으로 주문할 수 있지만 고양이 캔 적립, 쿠폰 수령 및 기타 회원 기능은 이용할 수 없습니다.",
+          "LINE 계정을 연결하지 않아도 가입과 주문은 가능하지만, LINE 인증이 필요한 신규 고객 혜택은 받을 수 없습니다.",
           "주문에는 이름이 필요하며, 모든 주문에서 영수증 유형을 선택하고 이메일 또는 전화번호 중 하나 이상을 입력해야 합니다. 온라인 포장 주문은 전화번호도 필수입니다. 입력하지 않으면 주문할 수 없습니다.",
           "대기 등록에는 이름과 전화번호가 필요합니다. 이메일이 없고 푸시 알림도 켜지 않으면 호출 알림을 받을 수 없습니다.",
           "온라인 예약에는 로그인과 이름, 전화번호가 필요합니다. 제공하지 않으면 예약할 수 없지만 매장에서 대기 등록은 할 수 있습니다.",

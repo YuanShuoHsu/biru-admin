@@ -1561,6 +1561,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/users/me/link-providers": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 會員可以連結的登入服務 */
+    get: operations["LinkProvidersController_find"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/users/list": {
     parameters: {
       query?: never;
@@ -11391,6 +11408,15 @@ export interface components {
       data: components["schemas"]["AuditLogResponseDto"][];
       total: number;
     };
+    /**
+     * @description line 只用來確認新客資格，不能登入；沒設定 LINE 時不回傳
+     * @enum {string}
+     */
+    LinkProvider: "google" | "line";
+    LinkProvidersResponseDto: {
+      /** @description line 只用來確認新客資格，不能登入；沒設定 LINE 時不回傳 */
+      providers: components["schemas"]["LinkProvider"][];
+    };
     /** @enum {string} */
     UserFilterField:
       | "name"
@@ -12144,6 +12170,8 @@ export interface components {
       userCouponId?: string | null;
       /** Format: date-time */
       expiresAt: string | null;
+      /** @description 新客優惠，會員要先用 LINE 驗證才能使用 */
+      verificationRequired: boolean;
     };
     ClaimableCouponDto: {
       id: string;
@@ -12172,6 +12200,8 @@ export interface components {
       isActive: boolean;
       /** @description 目前登入者是否已領取 */
       claimed: boolean;
+      /** @description 新客優惠，會員要先用 LINE 驗證才能領取 */
+      verificationRequired: boolean;
     };
     /**
      * @description 沒用過的新客優惠現在不能用的原因：firstPurchaseCompleted 已完成首次消費／newCustomerOfferUsed 另一張訂單已使用新客優惠；null = 不受限。訂單取消或全額退款後會恢復
@@ -12226,6 +12256,8 @@ export interface components {
       applicableOrganizationNames?: string[] | null;
       /** @description 限定店家的 slug 清單；null = 全部店家通用 */
       applicableOrganizationSlugs?: string[] | null;
+      /** @description 新客優惠，會員要先用 LINE 驗證才能領取；註冊禮驗證後會自動發放，不用再領取 */
+      verificationRequired: boolean;
     };
     /** @enum {string} */
     CashDeviceFilterField:
@@ -26529,6 +26561,32 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["AuditLogListResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  LinkProvidersController_find: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["LinkProvidersResponseDto"];
         };
       };
       /** @description Internal server error */
@@ -45130,6 +45188,9 @@ export const auditActionValues: ReadonlyArray<
   "request",
   "publish",
 ];
+export const linkProviderValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["LinkProvider"]
+> = ["google", "line"];
 export const userFilterFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["UserFilterField"]
 > = [
