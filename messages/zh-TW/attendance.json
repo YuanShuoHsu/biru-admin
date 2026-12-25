@@ -649,6 +649,7 @@
   "revocationNote": "撤銷原因：{reason}",
   "revocationReason": "撤銷原因",
   "revocationStatus": {
+    "label": "撤銷結果",
     "options": {
       "approved": "員工同意撤銷",
       "pending": "撤銷待員工同意",

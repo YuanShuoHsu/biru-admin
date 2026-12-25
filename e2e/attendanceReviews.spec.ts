@@ -262,6 +262,12 @@ test("a manager proposes revoking approved overtime and it is cancelled once the
   expect(await attendance.requests()).toMatchObject([
     { revocationStatus: "approved", status: "cancelled" },
   ]);
+
+  // 異動紀錄要寫清楚是員工同意撤銷，不是加班被核准
+  await page.goto(
+    `/en/attendance/schedule/reviews/${id}/audit-logs?organization=${store.slug}`,
+  );
+  await expect(page.getByText("Employee agreed to revoke")).toBeVisible();
 });
 
 test("approves several requests at once and finds them in the history", async ({
