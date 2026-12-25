@@ -248,7 +248,8 @@
     "username": "프린터 ID",
     "voidedAt": "무효 처리 시간",
     "weeklyMinutes": "주간 근로시간",
-    "weeklyMinutesHistory": "주간 근로시간 이력"
+    "weeklyMinutesHistory": "주간 근로시간 이력",
+    "mealSignatureAgreedAt": "직원 식사 명단 전자 서명 동의 시각"
   },
   "invitationStatus": {
     "accepted": "수락됨",
