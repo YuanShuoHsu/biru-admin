@@ -574,6 +574,9 @@
   "inventoryNote": {
     "maxLength": "備註不能超過 500 個字元。"
   },
+  "counterpartShift": {
+    "required": "請選擇要換的班。"
+  },
   "manualPrintCopies": {
     "required": "份數為必填。"
   },

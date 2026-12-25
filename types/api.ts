@@ -672,6 +672,151 @@ export interface paths {
     patch: operations["AttendanceShiftDraftsController_updateDraft"];
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/attendance/me/swap-candidates": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * 可以和我這個班交換的同事班次
+     * @description 前後 14 天內、還沒開始，且雙方都在對方那個班的團隊裡。
+     */
+    get: operations["AttendanceShiftChangesController_swapCandidates"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/attendance/me/open-shifts": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 我可以認領的空班 */
+    get: operations["AttendanceShiftChangesController_claimableShifts"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/attendance/open-shifts": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 指定期間開放認領的空班 */
+    get: operations["AttendanceShiftChangesController_openShifts"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/attendance/open-shifts/{id}/close": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * 不再開放認領這個空班
+     * @description 員工讓出的班仍由原本的員工負責；待審的認領一併駁回。
+     */
+    patch: operations["AttendanceShiftChangesController_closeOpenShift"];
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/attendance/open-shifts/{id}/claims": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 申請認領空班，由主管核准 */
+    post: operations["AttendanceShiftChangesController_claimShift"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/attendance/shift-releases": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * 申請讓出自己的班
+     * @description 主管核准後開放同事認領；有人認領並核准前，這個班仍由自己負責。
+     */
+    post: operations["AttendanceShiftChangesController_releaseShift"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/attendance/shift-swaps": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 申請和同事換班，對方同意後由主管核准 */
+    post: operations["AttendanceShiftChangesController_swapShift"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/attendance/shift-swaps/{id}/counterpart": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** 同意或拒絕同事提出的換班 */
+    patch: operations["AttendanceShiftChangesController_reviewSwap"];
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/attendance/me/availability": {
     parameters: {
       query?: never;
@@ -9156,6 +9301,7 @@ export interface components {
       | "correctionSourceChanged"
       | "dailyHoursExceeded"
       | "dayKindRequired"
+      | "dayOffShiftNotAllowed"
       | "emergencyDetailsRequired"
       | "employeeInUse"
       | "employeeNotInTeam"
@@ -9212,6 +9358,7 @@ export interface components {
       | "noShifts"
       | "nonResidentPaymentNotFound"
       | "notFound"
+      | "openShiftClosed"
       | "outsideShiftWindow"
       | "occupationalIndustryInvalid"
       | "overlappingAttendance"
@@ -9253,11 +9400,14 @@ export interface components {
       | "restDayDesignationConflict"
       | "scheduledDailyHoursExceeded"
       | "settingsRequired"
+      | "shiftChangeOutdated"
+      | "shiftChangePending"
       | "shiftDraftsModified"
       | "shiftHasCorrection"
       | "shiftHasRecords"
       | "shiftRequired"
       | "shiftRestTooShort"
+      | "shiftStarted"
       | "shiftTooLong"
       | "shiftTypeNameTaken"
       | "shiftTypeTooLong"
@@ -9265,6 +9415,7 @@ export interface components {
       | "statutoryBalanceAutomatic"
       | "statutoryLeaveTypeLocked"
       | "studentWeeklyHoursExceeded"
+      | "swapCounterpartPending"
       | "taxIdentityRequired"
       | "terminationProtected"
       | "terminationReasonRequired"
@@ -10099,6 +10250,57 @@ export interface components {
       /** @description 省略則沿用原團隊，null 則清除 */
       teamId?: string | null;
     };
+    SwapCandidateResponseDto: {
+      id: string;
+      employeeName: string;
+      teamName: string | null;
+      /** Format: date-time */
+      startsAt: string;
+      /** Format: date-time */
+      endsAt: string;
+    };
+    ClaimableShiftResponseDto: {
+      id: string;
+      teamName: string | null;
+      /** Format: date-time */
+      startsAt: string;
+      /** Format: date-time */
+      endsAt: string;
+      /** @description 自己已送出、等主管審核的認領申請 */
+      claimId?: string | null;
+    };
+    OpenShiftResponseDto: {
+      id: string;
+      teamId: string | null;
+      teamName: string | null;
+      /** @description 讓出這個班的員工；發布時缺人的時段為 null */
+      releasedByName: string | null;
+      /** Format: date-time */
+      startsAt: string;
+      /** Format: date-time */
+      endsAt: string;
+      /** @description 等主管審核的認領人數 */
+      claims: number;
+    };
+    ReleaseAttendanceShiftDto: {
+      /** Format: uuid */
+      shiftId: string;
+      reason: string;
+    };
+    SwapAttendanceShiftDto: {
+      /**
+       * Format: uuid
+       * @description 同事要換給你的班
+       */
+      counterpartShiftId: string;
+      /** Format: uuid */
+      shiftId: string;
+      reason: string;
+    };
+    ReviewShiftSwapDto: {
+      /** @enum {string} */
+      status: "approved" | "rejected";
+    };
     AttendanceWeeklyAvailabilityDto: {
       /** @description 0 為週日 */
       weekday: number;
@@ -10174,7 +10376,13 @@ export interface components {
       | "leaveTypeStatutoryKind"
       | "status";
     /** @enum {string} */
-    AttendanceRequestKind: "correction" | "leave" | "overtime";
+    AttendanceRequestKind:
+      | "correction"
+      | "leave"
+      | "overtime"
+      | "swap"
+      | "release"
+      | "claim";
     /** @enum {string} */
     AttendanceRequestStatus:
       | "pending"
@@ -10182,12 +10390,18 @@ export interface components {
       | "rejected"
       | "withdrawn"
       | "cancellationPending"
-      | "cancelled";
+      | "cancelled"
+      | "counterpartPending";
     /**
      * @description 主管提出撤銷已核准的加班；員工同意前維持原本的加班
      * @enum {string}
      */
     OvertimeRevocationStatus: "pending" | "approved" | "rejected";
+    /**
+     * @description 讓出或認領的空班：open 等人接手、filled 已有人接手、closed 不再開放
+     * @enum {string}
+     */
+    OpenShiftStatus: "open" | "filled" | "closed";
     /** @enum {string} */
     StatutoryLeaveKind:
       | "custom"
@@ -10243,6 +10457,26 @@ export interface components {
         | null;
       revocationReason?: string | null;
       revocationRequestedBy?: string | null;
+      counterpartEmployeeId?: string | null;
+      /** @description 換班的對象 */
+      counterpartEmployeeName?: string | null;
+      /** @description 在「我的申請單」裡，自己是被邀請換班的一方 */
+      isCounterpart: boolean;
+      /** @description 自己能不能審核：不是當事人，或店裡沒有其他人能審 */
+      reviewable: boolean;
+      counterpartShiftId?: string | null;
+      /**
+       * Format: date-time
+       * @description 對方要換過來的班
+       */
+      counterpartStartsAt?: string | null;
+      /** Format: date-time */
+      counterpartEndsAt?: string | null;
+      /** Format: date-time */
+      counterpartAgreedAt?: string | null;
+      openShiftId?: string | null;
+      /** @description 讓出或認領的空班：open 等人接手、filled 已有人接手、closed 不再開放 */
+      openShiftStatus?: components["schemas"]["OpenShiftStatus"] | null;
       leaveTypeId?: string | null;
       leaveTypeName?: string | null;
       leaveTypeStatutoryKind?:
@@ -10291,12 +10525,14 @@ export interface components {
       /** @description 衛生教育訓練時數即將不足或不足的員工 */
       hygieneTrainings: number;
     };
+    /** @enum {string} */
+    AttendanceRecordRequestKind: "correction" | "leave" | "overtime";
     CorrectedEventDto: {
       action: components["schemas"]["AttendanceEventAction"];
       occurredAt: string;
     };
     CreateAttendanceRequestDto: {
-      kind: components["schemas"]["AttendanceRequestKind"];
+      kind: components["schemas"]["AttendanceRecordRequestKind"];
       /** Format: uuid */
       leaveCaseId?: string;
       /** Format: uuid */
@@ -10327,6 +10563,18 @@ export interface components {
         | null;
       revocationReason?: string | null;
       revocationRequestedBy?: string | null;
+      counterpartEmployeeId?: string | null;
+      counterpartShiftId?: string | null;
+      /**
+       * Format: date-time
+       * @description 對方要換過來的班
+       */
+      counterpartStartsAt?: string | null;
+      /** Format: date-time */
+      counterpartEndsAt?: string | null;
+      /** Format: date-time */
+      counterpartAgreedAt?: string | null;
+      openShiftId?: string | null;
       leaveTypeId?: string | null;
       leaveCaseId?: string | null;
       leaveMinutes?: number | null;
@@ -10912,6 +11160,7 @@ export interface components {
       | "attendanceRequest"
       | "shift"
       | "shiftDraft"
+      | "openShift"
       | "attendanceAvailability"
       | "shiftType"
       | "parentalChild"
@@ -21839,6 +22088,8 @@ export interface components {
      */
     InvoiceAnomalyKind: "notIssued" | "refundInvoiceFailed";
     InvoiceAnomalyDto: {
+      /** @description 訂單所屬門市的代稱 */
+      organizationSlug: string;
       orderId: string;
       /** @description 訂單編號 */
       confirmationNumber: string | null;
@@ -21872,6 +22123,8 @@ export interface components {
       /** @description missingInEcpay：Biru 已開立，綠界清單沒有；missingInBiru：綠界有且未註銷，Biru 沒有這個號碼；amountMismatch：金額不同；statusMismatch：只有一邊作廢或註銷。同一張發票可能同時有後兩種 */
       kind: components["schemas"]["InvoiceReconciliationDifferenceKind"];
       invoiceNumber: string;
+      /** @description 訂單所屬門市的代稱；對不到訂單時為 null */
+      organizationSlug: string | null;
       /** @description 對應的訂單；missingInBiru 對不到訂單時為 null，因為發票特店由各門市共用，這筆會列在每間門市 */
       orderId: string | null;
       /** @description 訂單編號 */
@@ -21904,6 +22157,10 @@ export interface components {
       /** @description 依發票號碼排序 */
       differences: components["schemas"]["InvoiceReconciliationDifferenceDto"][];
     };
+    InvoicePeriodReportStoreDto: {
+      name: string;
+      slug: string;
+    };
     InvoicePeriodReportResponseDto: {
       /** @example 2026-11 */
       period: string;
@@ -21917,6 +22174,8 @@ export interface components {
        * @description 期間終點（不含）：台灣時間第三個月 1 日 00:00
        */
       until: string;
+      /** @description 彙總了哪些門市：營業稅以統一編號申報，所以包含和這間門市同統編、且你是店主的門市；沒填統編時只有這間 */
+      stores: components["schemas"]["InvoicePeriodReportStoreDto"][];
       /** @description 期內開立的發票，含之後作廢的；申報的稅額看 net */
       issued: components["schemas"]["InvoicePeriodTotalsDto"];
       /** @description 期內開立的發票中已作廢的 */
@@ -23760,6 +24019,251 @@ export interface operations {
     requestBody: {
       content: {
         "application/json": components["schemas"]["UpdateAttendanceShiftDraftDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AttendanceIdResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AttendanceShiftChangesController_swapCandidates: {
+    parameters: {
+      query: {
+        /** @description 自己要換出去的班 */
+        shiftId: string;
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SwapCandidateResponseDto"][];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AttendanceShiftChangesController_claimableShifts: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ClaimableShiftResponseDto"][];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AttendanceShiftChangesController_openShifts: {
+    parameters: {
+      query: {
+        from: string;
+        to: string;
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OpenShiftResponseDto"][];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AttendanceShiftChangesController_closeOpenShift: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AttendanceIdResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AttendanceShiftChangesController_claimShift: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AttendanceIdResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AttendanceShiftChangesController_releaseShift: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ReleaseAttendanceShiftDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AttendanceIdResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AttendanceShiftChangesController_swapShift: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SwapAttendanceShiftDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AttendanceIdResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AttendanceShiftChangesController_reviewSwap: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ReviewShiftSwapDto"];
       };
     };
     responses: {
@@ -43399,6 +43903,7 @@ export const attendanceErrorCodeValues: ReadonlyArray<
   "correctionSourceChanged",
   "dailyHoursExceeded",
   "dayKindRequired",
+  "dayOffShiftNotAllowed",
   "emergencyDetailsRequired",
   "employeeInUse",
   "employeeNotInTeam",
@@ -43455,6 +43960,7 @@ export const attendanceErrorCodeValues: ReadonlyArray<
   "noShifts",
   "nonResidentPaymentNotFound",
   "notFound",
+  "openShiftClosed",
   "outsideShiftWindow",
   "occupationalIndustryInvalid",
   "overlappingAttendance",
@@ -43496,11 +44002,14 @@ export const attendanceErrorCodeValues: ReadonlyArray<
   "restDayDesignationConflict",
   "scheduledDailyHoursExceeded",
   "settingsRequired",
+  "shiftChangeOutdated",
+  "shiftChangePending",
   "shiftDraftsModified",
   "shiftHasCorrection",
   "shiftHasRecords",
   "shiftRequired",
   "shiftRestTooShort",
+  "shiftStarted",
   "shiftTooLong",
   "shiftTypeNameTaken",
   "shiftTypeTooLong",
@@ -43508,6 +44017,7 @@ export const attendanceErrorCodeValues: ReadonlyArray<
   "statutoryBalanceAutomatic",
   "statutoryLeaveTypeLocked",
   "studentWeeklyHoursExceeded",
+  "swapCounterpartPending",
   "taxIdentityRequired",
   "terminationProtected",
   "terminationReasonRequired",
@@ -43676,6 +44186,9 @@ export const attendanceCopySkipReasonValues: ReadonlyArray<
   "overlappingShift",
   "overlappingLeave",
 ];
+export const reviewShiftSwapDtoStatusValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["ReviewShiftSwapDto"]["status"]
+> = ["approved", "rejected"];
 export const attendanceRequestFilterFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["AttendanceRequestFilterField"]
 > = [
@@ -43708,7 +44221,7 @@ export const attendanceRequestSortFieldValues: ReadonlyArray<
 ];
 export const attendanceRequestKindValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["AttendanceRequestKind"]
-> = ["correction", "leave", "overtime"];
+> = ["correction", "leave", "overtime", "swap", "release", "claim"];
 export const attendanceRequestStatusValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["AttendanceRequestStatus"]
 > = [
@@ -43718,10 +44231,14 @@ export const attendanceRequestStatusValues: ReadonlyArray<
   "withdrawn",
   "cancellationPending",
   "cancelled",
+  "counterpartPending",
 ];
 export const overtimeRevocationStatusValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["OvertimeRevocationStatus"]
 > = ["pending", "approved", "rejected"];
+export const openShiftStatusValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["OpenShiftStatus"]
+> = ["open", "filled", "closed"];
 export const statutoryLeaveKindValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["StatutoryLeaveKind"]
 > = [
@@ -43754,6 +44271,9 @@ export const attendanceEmergencyCauseValues: ReadonlyArray<
 export const attendanceParentalModeValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["AttendanceParentalMode"]
 > = ["daily", "continuous"];
+export const attendanceRecordRequestKindValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["AttendanceRecordRequestKind"]
+> = ["correction", "leave", "overtime"];
 export const reviewAttendanceBatchDtoStatusValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["ReviewAttendanceBatchDto"]["status"]
 > = ["approved", "rejected"];
@@ -43971,6 +44491,7 @@ export const auditResourceValues: ReadonlyArray<
   "attendanceRequest",
   "shift",
   "shiftDraft",
+  "openShift",
   "attendanceAvailability",
   "shiftType",
   "parentalChild",
