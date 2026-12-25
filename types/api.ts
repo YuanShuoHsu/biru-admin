@@ -8992,6 +8992,113 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/referral-settings": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 推薦好友的設定 */
+    get: operations["AdminReferralsController_getSettings"];
+    /** 設定推薦好友；獎勵的改動只影響之後取餐的首單 */
+    put: operations["AdminReferralsController_updateSettings"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/referral-reports": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 全品牌當月的推薦成果與獎勵成本 */
+    get: operations["AdminReferralsController_getReport"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/users/me/referral": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 我的推薦碼、推薦成果，以及能不能輸入推薦碼 */
+    get: operations["MyReferralController_getMine"];
+    put?: never;
+    /**
+     * 輸入推薦碼，拿到首單券
+     * @description 還沒有完成首次消費的會員可以綁定一次，綁定後不能更換
+     */
+    post: operations["MyReferralController_bind"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/referral-reports": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 門市當月的推薦首單與折掉的金額 */
+    get: operations["OrganizationReferralsController_getReport"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/referrals": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 現在輸入推薦碼會拿到的首單券（公開） */
+    get: operations["ReferralsController_findOffer"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/referrals/{code}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 推薦碼是誰的，以及綁定會拿到的首單券（公開） */
+    get: operations["ReferralsController_findPublic"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/customer-reports": {
     parameters: {
       query?: never;
@@ -11358,6 +11465,7 @@ export interface components {
       | "promotion"
       | "reservation"
       | "customerRewardSetting"
+      | "referralSetting"
       | "employee"
       | "attendanceSetting"
       | "healthCheck"
@@ -12033,7 +12141,8 @@ export interface components {
       | "redeemed"
       | "ownCup"
       | "memberTier"
-      | "customerReward";
+      | "customerReward"
+      | "referral";
     /**
      * @description 未使用的券過了自己的到期日，或優惠券已過使用期限時為 expired；以 usedAt 欄位篩選時也用這三個值
      * @enum {string}
@@ -22082,6 +22191,101 @@ export interface components {
       amount?: number;
       /** @description 訊號 id，重送同一個 id 只會執行一次 */
       id?: string;
+    };
+    ReferralSettingCouponDto: {
+      id: string;
+      code: string;
+      /** @description 現在能不能發；優惠券停用、過期、發完或改成公開時為 false */
+      issuable: boolean;
+    };
+    ReferralSettingDto: {
+      id: string;
+      isEnabled: boolean;
+      monthlyRewardLimit: number;
+      /** @description null = 還沒設定過 */
+      referredCoupon: components["schemas"]["ReferralSettingCouponDto"] | null;
+      referrerCoupon: components["schemas"]["ReferralSettingCouponDto"] | null;
+      referrerPoints: number | null;
+    };
+    UpdateReferralSettingDto: {
+      /** @description 關閉後不能再綁定推薦碼；已經綁定的照常發推薦人獎勵 */
+      isEnabled: boolean;
+      /** @description 每位推薦人每月最多得獎幾次（台灣時間） */
+      monthlyRewardLimit: number;
+      /** @description 被推薦人綁定時拿到的首單券：要限首次消費，且不公開、不開放領取、不自動發放 */
+      referredCouponId: string;
+      referrerRewardType: components["schemas"]["CustomerRewardType"];
+      /** @description referrerRewardType 為 points 時必填 */
+      referrerPoints?: number;
+      /** @description referrerRewardType 為 coupon 時必填 */
+      referrerCouponId?: string;
+    };
+    ReferralStoreReportDto: {
+      organizationId: string;
+      organizationName: string;
+      /** @description 用推薦首單券並取餐的首單數 */
+      orders: number;
+      /** @description 這些首單折掉的金額 */
+      discount: string;
+    };
+    ReferralReportDto: {
+      month: string;
+      /** @description 當月綁定的人數 */
+      referred: number;
+      /** @description 當月綁定的人之中，已完成首次消費的人數 */
+      converted: number;
+      /** @description 當月推薦人得獎的次數（不含已收回的） */
+      rewarded: number;
+      /** @description 當月發給推薦人的點數（不含已收回的） */
+      points: number;
+      /** @description 當月發給推薦人的優惠券張數（不含已收回的） */
+      coupons: number;
+      stores: components["schemas"]["ReferralStoreReportDto"][];
+    };
+    ReferrerRewardDto: {
+      points: number | null;
+      coupon: components["schemas"]["CustomerCouponDto"] | null;
+    };
+    MyReferralDto: {
+      /** @description 我的推薦碼 */
+      code: string;
+      /** @description 朋友看到的推薦人姓名 */
+      publicName: string | null;
+      /** @description 朋友綁定時拿到的首單券 */
+      referredCoupon: components["schemas"]["CustomerCouponDto"];
+      /** @description 朋友首單用掉首單券並取餐後，我得到的獎勵 */
+      reward: components["schemas"]["ReferrerRewardDto"];
+      /** @description 每月最多得獎幾次 */
+      monthlyRewardLimit: number;
+      /** @description 用我的推薦碼綁定的人數 */
+      referredCount: number;
+      /** @description 讓我得獎的人數（不含已收回的） */
+      rewardedCount: number;
+      /** @description 這個月得獎的人數 */
+      rewardedThisMonth: number;
+      /** @description 現在能不能輸入別人的推薦碼；不能時前台不顯示推薦碼欄位與綁定提示 */
+      canBind: boolean;
+      /** @description 要先用 LINE 驗證才能綁定 */
+      verificationRequired: boolean;
+    };
+    MyReferralResponseDto: {
+      /** @description null = 推薦功能沒有開啟 */
+      referral: components["schemas"]["MyReferralDto"] | null;
+    };
+    BindReferralDto: {
+      /** @description 推薦碼，不分大小寫 */
+      code: string;
+    };
+    ReferralOfferDto: {
+      /** @description 輸入推薦碼會拿到的首單券；null = 現在不收推薦碼 */
+      coupon: components["schemas"]["CustomerCouponDto"] | null;
+    };
+    PublicReferralDto: {
+      code: string;
+      /** @description 遮罩後的推薦人姓名；姓名未通過審核時為 null，前台以「朋友」稱呼 */
+      referrerName: string | null;
+      /** @description 綁定時會拿到的首單券 */
+      coupon: components["schemas"]["CustomerCouponDto"];
     };
     /** @enum {string} */
     CustomerReportFilterField:
@@ -43485,6 +43689,230 @@ export interface operations {
       };
     };
   };
+  AdminReferralsController_getSettings: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ReferralSettingDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminReferralsController_updateSettings: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateReferralSettingDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ReferralSettingDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminReferralsController_getReport: {
+    parameters: {
+      query: {
+        /** @description YYYY-MM */
+        month: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ReferralReportDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  MyReferralController_getMine: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MyReferralResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  MyReferralController_bind: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["BindReferralDto"];
+      };
+    };
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  OrganizationReferralsController_getReport: {
+    parameters: {
+      query: {
+        /** @description YYYY-MM */
+        month: string;
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ReferralStoreReportDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  ReferralsController_findOffer: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ReferralOfferDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  ReferralsController_findPublic: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        code: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PublicReferralDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   AdminCustomerReportsController_find: {
     parameters: {
       query?: {
@@ -45341,6 +45769,7 @@ export const auditResourceValues: ReadonlyArray<
   "promotion",
   "reservation",
   "customerRewardSetting",
+  "referralSetting",
   "employee",
   "attendanceSetting",
   "healthCheck",
@@ -45573,6 +46002,7 @@ export const userCouponSourceValues: ReadonlyArray<
   "ownCup",
   "memberTier",
   "customerReward",
+  "referral",
 ];
 export const couponRecipientStatusValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["CouponRecipientStatus"]

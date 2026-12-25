@@ -322,6 +322,49 @@
     "total": "人事成本",
     "unpublished": "另有 {count} 位當月在職的員工沒有已發布的薪資單，未計入。"
   },
+  "referrals": {
+    "label": "推薦好友",
+    "report": {
+      "converted": "其中完成首次消費",
+      "coupons": "發出的優惠券",
+      "discount": "折掉的金額",
+      "empty": "這個月沒有推薦首單",
+      "label": "推薦成效",
+      "note": "門市的數字是用掉首單券並取餐的首單，已全額退款的不算；發出的獎勵不含已收回的。",
+      "orders": "推薦首單",
+      "points": "發出的貓罐頭",
+      "referred": "加入的朋友",
+      "rewarded": "推薦人得獎次數",
+      "store": "門市"
+    },
+    "setting": {
+      "isEnabled": {
+        "hint": "關閉後會員看不到推薦好友，也不能再輸入推薦碼；已經加入的朋友完成首單時，推薦人照常得獎。",
+        "label": "開放推薦好友"
+      },
+      "label": "活動設定",
+      "monthlyRewardLimit": {
+        "hint": "依台灣時間每月計算，超過的不補發",
+        "label": "每人每月最多得獎次數",
+        "value": "{count, number} 次"
+      },
+      "referredCoupon": {
+        "hint": "要限首次消費，而且不公開、不開放領取、不自動發放，也不能用貓罐頭兌換",
+        "label": "朋友的首單券"
+      },
+      "referrerReward": "推薦人的獎勵",
+      "status": {
+        "label": "狀態",
+        "off": "沒有開放",
+        "on": "開放中"
+      },
+      "unavailable": "優惠券 {codes} 停用、過期或已經發完：首單券不能發時會員不能輸入推薦碼，獎勵不能發時推薦人要等它能發才拿得到。",
+      "update": {
+        "success": "已更新活動設定",
+        "title": "編輯活動設定"
+      }
+    }
+  },
   "sales": {
     "discount": "折扣",
     "dislikes": "倒讚",

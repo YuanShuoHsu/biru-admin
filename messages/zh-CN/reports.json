@@ -322,6 +322,49 @@
     "total": "人事成本",
     "unpublished": "另有 {count} 位当月在职的员工没有已发布的工资单，未计入。"
   },
+  "referrals": {
+    "label": "推荐好友",
+    "report": {
+      "converted": "其中完成首次消费",
+      "coupons": "发出的优惠券",
+      "discount": "抵扣的金额",
+      "empty": "这个月没有推荐首单",
+      "label": "推荐成效",
+      "note": "门店的数字是用掉首单券并取餐的首单，已全额退款的不算；发出的奖励不含已收回的。",
+      "orders": "推荐首单",
+      "points": "发出的猫罐头",
+      "referred": "加入的朋友",
+      "rewarded": "推荐人得奖次数",
+      "store": "门店"
+    },
+    "setting": {
+      "isEnabled": {
+        "hint": "关闭后会员看不到推荐好友，也不能再输入推荐码；已经加入的朋友完成首单时，推荐人照常得奖。",
+        "label": "开放推荐好友"
+      },
+      "label": "活动设置",
+      "monthlyRewardLimit": {
+        "hint": "按台湾时间每月计算，超过的不补发",
+        "label": "每人每月最多得奖次数",
+        "value": "{count, number} 次"
+      },
+      "referredCoupon": {
+        "hint": "要限首次消费，而且不公开、不开放领取、不自动发放，也不能用猫罐头兑换",
+        "label": "朋友的首单券"
+      },
+      "referrerReward": "推荐人的奖励",
+      "status": {
+        "label": "状态",
+        "off": "没有开放",
+        "on": "开放中"
+      },
+      "unavailable": "优惠券 {codes} 停用、过期或已经发完：首单券不能发时会员不能输入推荐码，奖励不能发时推荐人要等它能发才拿得到。",
+      "update": {
+        "success": "已更新活动设置",
+        "title": "编辑活动设置"
+      }
+    }
+  },
   "sales": {
     "discount": "折扣",
     "dislikes": "踩",
