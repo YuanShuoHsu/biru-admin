@@ -208,7 +208,13 @@ const INVENTORY_FIELDS = [
   "variance",
 ] as const;
 
-const INVOICE_SUMMARY = ["issued", "voided", "allowances", "net"] as const;
+const INVOICE_SUMMARY = [
+  "issued",
+  "deemedSales",
+  "voided",
+  "allowances",
+  "net",
+] as const;
 
 const PERSONNEL_MONEY_LABELS = {
   employerInsuranceCents: "employerInsurance",

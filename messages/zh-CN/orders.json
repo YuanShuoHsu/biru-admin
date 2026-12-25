@@ -122,6 +122,7 @@
       "paymentProblem": "绿界回报付款异常",
       "prepaidNotIssued": "预购券已付款，但绿界还没发券；请到“会员预购券”搜索订单编号查看",
       "refundUnconfirmed": "退刷结果未确认，可退数量被占住",
+      "staffMealInvoiceNotCorrected": "员工餐已退掉或取消，但视为销售的发票没有跟着更正；请到绿界后台作废，过了可作废期间就开折让",
       "unmatchedPayment": "收到付款但无法计入订单，需要退回"
     },
     "unmatchedPayment": {
@@ -205,6 +206,10 @@
       "participant": "点餐人：{nickname}",
       "prepaidUsed": "以预购券抵 {count} 份",
       "promotion": "{name}：每份减 {amount}",
+      "staffBenefit": {
+        "drink": "员工免费饮料，时价 {amount}",
+        "meal": "免费员工餐，时价 {amount}"
+      },
       "title": "订单明细"
     },
     "notifications": {

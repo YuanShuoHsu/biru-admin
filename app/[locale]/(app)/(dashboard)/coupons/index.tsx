@@ -66,7 +66,7 @@ import type {
 import type { FilterOperator, SortDirection } from "@/types/dataGrid";
 import type { Organization, OrganizationResponse } from "@/types/organizations";
 
-import { getCouponsPath } from "@/utils/coupons";
+import { getCouponsPath, isSystemIssued } from "@/utils/coupons";
 import { getDataGridSearchParams } from "@/utils/dataGrid";
 import { getCouponEnumOptions } from "@/utils/enumOptions";
 import { getErrorMessage } from "@/utils/errors";
@@ -421,6 +421,12 @@ const Coupons = ({
     [organization?.id, tCoupons],
   );
 
+  const menuItemLabels = useCallback(
+    ({ freeDrink, menuItemNames }: Coupon) =>
+      freeDrink ? [tCoupons("freeDrink")] : (menuItemNames ?? []),
+    [tCoupons],
+  );
+
   const columns = useMemo<GridColDef[]>(
     () => [
       ...((canManageCoupon || canGrantCoupon || canViewAuditLog) &&
@@ -439,7 +445,7 @@ const Coupons = ({
                       <StyledIconButton
                         onClick={() => handleUpdateCoupon(row)}
                         size="small"
-                        visible={row.issueTrigger !== "ownCup"}
+                        visible={!isSystemIssued(row.issueTrigger)}
                       >
                         <Edit fontSize="small" />
                       </StyledIconButton>
@@ -581,20 +587,21 @@ const Coupons = ({
         field: "menuItemIds",
         filterable: false,
         headerName: tCoupons("menuItemIds.label"),
-        renderCell: ({
-          row: { menuItemNames },
-        }: GridRenderCellParams<Coupon>) =>
-          menuItemNames?.length ? (
+        renderCell: ({ row }: GridRenderCellParams<Coupon>) => {
+          const names = menuItemLabels(row);
+
+          return names.length > 0 ? (
             <ChipsStack direction="row">
-              {menuItemNames.map((name) => (
+              {names.map((name) => (
                 <Chip key={name} label={name} size="small" variant="outlined" />
               ))}
             </ChipsStack>
           ) : (
             <EmptyCell />
-          ),
+          );
+        },
         valueGetter: (_value, row: Coupon) =>
-          row.menuItemNames?.join(tCommon("delimiter")) ?? "",
+          menuItemLabels(row).join(tCommon("delimiter")),
       },
       {
         field: "discountType",
@@ -769,6 +776,7 @@ const Coupons = ({
       hasSelectableRows,
       isCouponSelectable,
       isSelectMode,
+      menuItemLabels,
       numberFilterOperators,
       organizationScopeLabel,
       stringFilterOperators,

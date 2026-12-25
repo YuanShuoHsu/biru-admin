@@ -122,6 +122,7 @@
       "paymentProblem": "綠界回報付款異常",
       "prepaidNotIssued": "預購券已付款，但綠界還沒發券；請到「會員預購券」搜尋訂單編號查看",
       "refundUnconfirmed": "退刷結果未確認，可退數量被佔住",
+      "staffMealInvoiceNotCorrected": "員工餐已退掉或取消，但視為銷售的發票沒有跟著更正；請到綠界後台作廢，過了可作廢期間就開折讓",
       "unmatchedPayment": "收到付款但無法計入訂單，需要退回"
     },
     "unmatchedPayment": {
@@ -205,6 +206,10 @@
       "participant": "點餐人：{nickname}",
       "prepaidUsed": "以預購券抵 {count} 份",
       "promotion": "{name}：每份折 {amount}",
+      "staffBenefit": {
+        "drink": "員工免費飲料，時價 {amount}",
+        "meal": "免費員工餐，時價 {amount}"
+      },
       "title": "訂單明細"
     },
     "notifications": {

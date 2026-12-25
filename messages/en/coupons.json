@@ -60,6 +60,7 @@
     "required": "Discount value is required"
   },
   "distribution": "Distribution",
+  "freeDrink": "Any drink (base price only)",
   "isActive": {
     "active": "Active",
     "helperText": "When disabled, the code cannot be used in any way",
@@ -85,12 +86,14 @@
     "birthday": "Birthday coupon",
     "hint": {
       "birthday": "Members automatically receive one in their birthday month, usable only in that month",
+      "memberTier": "Issued automatically when a member reaches Young Cat, Grown Cat and Cat Alien, valid for 90 days. Created by the system and cannot be edited",
       "none": "No automatic issuance",
       "ownCup": "Issued when a member brings their own cup on a prepaid voucher and the order has nothing left to take NT$5 off. Created by the system and cannot be edited",
       "signup": "New members automatically receive one",
       "spend": "Automatically issued when a single order reaches the threshold; taken back if unused when a refund brings the order below the threshold"
     },
     "label": "Auto issue",
+    "memberTier": "Tier upgrade gift",
     "none": "None",
     "ownCup": "Own-cup discount",
     "signup": "Signup gift",
@@ -169,6 +172,7 @@
     "claimed": "Claimed",
     "customerReward": "Leaderboard or milestone reward",
     "granted": "Granted",
+    "memberTier": "Tier upgrade gift",
     "ownCup": "Own-cup discount",
     "redeemed": "Cat Treat redemption",
     "signup": "Sign-up gift",

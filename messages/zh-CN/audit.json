@@ -253,7 +253,8 @@
     "username": "打印机 ID",
     "voidedAt": "作废时间",
     "weeklyMinutes": "每周工时",
-    "weeklyMinutesHistory": "每周工时记录"
+    "weeklyMinutesHistory": "每周工时记录",
+    "mealSignatureAgreedAt": "同意电子签署就餐名单的时间"
   },
   "invitationStatus": {
     "accepted": "已接受",
