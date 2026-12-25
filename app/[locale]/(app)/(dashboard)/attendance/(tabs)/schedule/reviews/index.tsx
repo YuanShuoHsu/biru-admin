@@ -78,7 +78,6 @@ const ToolbarStack = styled(Stack)(({ theme }) => ({
 interface ReviewsProps {
   canGrantLeaveCase?: boolean;
   canReview?: boolean;
-  canReviewOwn?: boolean;
   canViewAuditLog?: boolean;
   employeeId?: string;
   employees?: AttendanceEmployeeSummary[];
@@ -97,10 +96,15 @@ interface ReviewsProps {
   sortDirection?: SortDirection;
 }
 
+const isReviewable = ({
+  reviewable,
+  status,
+}: Pick<AttendanceRequest, "reviewable" | "status">) =>
+  reviewable && (status === "pending" || status === "cancellationPending");
+
 const Reviews = ({
   canGrantLeaveCase = false,
   canReview = false,
-  canReviewOwn = false,
   canViewAuditLog = false,
   employeeId,
   employees = [],
@@ -285,33 +289,9 @@ const Reviews = ({
     [mutate, organizationSlug, setDialog, tAttendance],
   );
 
-  const isOwn = useCallback(
-    ({
-      counterpartEmployeeId,
-      employeeId: requestEmployeeId,
-    }: Pick<AttendanceRequest, "counterpartEmployeeId" | "employeeId">) =>
-      !canReviewOwn &&
-      !!employeeId &&
-      [counterpartEmployeeId, requestEmployeeId].includes(employeeId),
-    [canReviewOwn, employeeId],
-  );
-
-  const isReviewable = useCallback(
-    (
-      request: Pick<
-        AttendanceRequest,
-        "counterpartEmployeeId" | "employeeId" | "status"
-      >,
-    ) =>
-      (request.status === "pending" ||
-        request.status === "cancellationPending") &&
-      !isOwn(request),
-    [isOwn],
-  );
-
   const selectedRows = useMemo(
     () => getSelectedRows(rows, rowSelectionModel).filter(isReviewable),
-    [isReviewable, rowSelectionModel, rows],
+    [rowSelectionModel, rows],
   );
 
   const handleBatchReview = useCallback(
@@ -386,7 +366,7 @@ const Reviews = ({
                       <>
                         <Tooltip
                           title={
-                            isOwn(row)
+                            !row.reviewable
                               ? tAttendance("errors.cannotReviewSelf")
                               : row.status === "counterpartPending"
                                 ? tAttendance("errors.swapCounterpartPending")
@@ -406,7 +386,7 @@ const Reviews = ({
                         </Tooltip>
                         <Tooltip
                           title={
-                            isOwn(row)
+                            !row.reviewable
                               ? tAttendance("errors.cannotReviewSelf")
                               : reviewTitle(row, "rejected")
                           }
@@ -414,7 +394,7 @@ const Reviews = ({
                           <span>
                             <IconButton
                               color="error"
-                              disabled={isOwn(row)}
+                              disabled={!row.reviewable}
                               onClick={() => handleReview(row, "rejected")}
                               size="small"
                             >
@@ -547,8 +527,6 @@ const Reviews = ({
       format,
       handleReview,
       handleRevoke,
-      isOwn,
-      isReviewable,
       leaveTypeOptions,
       reviewTitle,
       stringFilterOperators,
@@ -585,9 +563,9 @@ const Reviews = ({
         columns={columns}
         filterMode="server"
         filterModel={filterModel}
-        isRowSelectable={({
-          row: { counterpartEmployeeId, employeeId, status },
-        }) => isReviewable({ counterpartEmployeeId, employeeId, status })}
+        isRowSelectable={({ row: { reviewable, status } }) =>
+          isReviewable({ reviewable, status })
+        }
         loading={loading || isValidating}
         onFilterModelChange={handleFilterModelChange}
         onPaginationModelChange={handlePaginationModelChange}

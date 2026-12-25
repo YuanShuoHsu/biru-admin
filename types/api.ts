@@ -10428,6 +10428,8 @@ export interface components {
       counterpartEmployeeName?: string | null;
       /** @description 在「我的申請單」裡，自己是被邀請換班的一方 */
       isCounterpart: boolean;
+      /** @description 自己能不能審核：不是當事人，或店裡沒有其他人能審 */
+      reviewable: boolean;
       counterpartShiftId?: string | null;
       /**
        * Format: date-time

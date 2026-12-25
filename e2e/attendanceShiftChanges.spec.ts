@@ -167,11 +167,11 @@ test("an employee gives up a shift and a coworker claims it", async ({
   });
 
   await test.step("the shift moves to the coworker once approved", async () => {
-    await approve(page, store.slug, "Claim shift");
+    await approve(staffPage, store.slug, "Claim shift");
     expect(await attendance.shifts()).toMatchObject([
       { employeeId: ownerId, id: shift.id },
     ]);
-    await staffPage.reload();
+    await openMine(staffPage, store.slug, "requests");
     await expect(
       staffPage.getByText("Taken over", { exact: true }),
     ).toBeVisible();
