@@ -144,6 +144,8 @@
       "title": "ECPay와 대조",
       "unmatched": "ECPay에 영수증이 있지만 해당 주문을 찾을 수 없는 건이 {count}건 있습니다. 위의 ECPay 건수와 금액에는 포함되지 않습니다. 영수증 상점 계정을 모든 매장이 함께 사용하므로 모든 매장에 표시됩니다."
     },
+    "store": "매장",
+    "stores": "같은 사업자 번호의 매장 합산: {stores}",
     "summary": {
       "allowances": "에누리",
       "deemedSales": "이 중 직원 식사(간주 판매)",
