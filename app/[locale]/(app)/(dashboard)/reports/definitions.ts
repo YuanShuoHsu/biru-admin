@@ -26,6 +26,8 @@ import {
   salesReportFilterFieldValues,
   salesReportGroupByValues,
   salesReportSortFieldValues,
+  staffMealReportFilterFieldValues,
+  staffMealReportSortFieldValues,
 } from "@/types/api";
 import type { FilterOperator } from "@/types/dataGrid";
 import type { CustomerReportScope, SalesReportGroupBy } from "@/types/reports";
@@ -43,6 +45,7 @@ export const REPORT_TABS = [
   "sales",
   "inventory",
   "personnel",
+  "staffMeals",
   "breakEven",
   "invoices",
   "menuEngineering",
@@ -80,6 +83,10 @@ export const REPORT_GRID_FIELDS: Record<
     filterFields: salesReportFilterFieldValues,
     sortFields: salesReportSortFieldValues,
   },
+  staffMeals: {
+    filterFields: staffMealReportFilterFieldValues,
+    sortFields: staffMealReportSortFieldValues,
+  },
 };
 
 export const RESET_GRID_QUERY = {
@@ -98,6 +105,10 @@ export const PERSONNEL_MONEY_FIELDS = [
   "employerPensionCents",
   "totalCents",
 ] as const;
+
+export const STAFF_MEAL_MONEY_FIELDS = ["cost", "nonDeductible"] as const;
+
+export const STAFF_MEAL_SERVING_FIELDS = ["meals", "drinks"] as const;
 
 export const CUSTOMER_REPORT_PERIODS = ["month", "all"] as const;
 
@@ -313,7 +324,7 @@ export const getReportQuery = ({
   until,
 }: ReportView) =>
   new URLSearchParams(
-    tab === "personnel"
+    tab === "personnel" || tab === "staffMeals"
       ? { month }
       : tab === "invoices"
         ? { period }
@@ -336,6 +347,7 @@ const REPORT_PATHS: Record<ReportTab, string> = {
   menuEngineering: "menu-engineering",
   personnel: "personnel",
   sales: "sales",
+  staffMeals: "staff-meals",
 };
 
 export const getReportPath = (

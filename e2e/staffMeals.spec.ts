@@ -1,8 +1,10 @@
 import { type Locator, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
+import { readFile } from "node:fs/promises";
 
 import { postAuth } from "./accounts";
 import { API_URL } from "./catalogItems";
+import { rowOf } from "./dialogs";
 import {
   json,
   newStaffPage,
@@ -182,6 +184,46 @@ test("shows the free staff serving on the order and its deemed sale in the invoi
   await expect(
     page.getByText("Of which staff meals (deemed sales)", { exact: true }),
   ).toBeVisible();
+});
+
+test("reports the month's staff meals and downloads the meal roster", async ({
+  employee,
+  page,
+  staffOrder: { slug },
+}) => {
+  const month = today().slice(0, 7);
+  await page.goto(
+    `/en/reports?${new URLSearchParams({ month, organization: slug, tab: "staffMeals" })}`,
+  );
+
+  // 85 折那杯是員工自己付的，只有免費那杯算伙食
+  await expect(page.getByText("Drinks 1", { exact: true })).toBeVisible();
+  await expect(page.getByText("Meals 0", { exact: true })).toBeVisible();
+  await expect(page.getByText(/^1 serving has no recipe/)).toBeVisible();
+  await expect(page.getByText(/Anything above TWD 3,000 per/)).toBeVisible();
+  await expect(
+    rowOf(page, employee.name).getByRole("gridcell", {
+      exact: true,
+      name: "1",
+    }),
+  ).not.toHaveCount(0);
+
+  const [csv] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "Export CSV" }).click(),
+  ]);
+  expect(csv.suggestedFilename()).toContain(`Staff meals_${month}.csv`);
+  expect(await readFile(await csv.path(), "utf8")).toContain(employee.name);
+
+  const [roster] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "Download meal roster PDF" }).click(),
+  ]);
+  expect(roster.suggestedFilename()).toContain(
+    `Staff meal roster_${month}.pdf`,
+  );
+  const pdf = await readFile(await roster.path());
+  expect(pdf.subarray(0, 5).toString()).toBe("%PDF-");
 });
 
 // 水合完成前的點擊不會有反應，所以重試到畫面出現為止

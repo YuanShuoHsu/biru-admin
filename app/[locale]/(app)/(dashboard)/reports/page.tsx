@@ -34,6 +34,7 @@ import type {
   MenuEngineeringReportResponse,
   PersonnelCostReportResponse,
   SalesReportResponse,
+  StaffMealReportResponse,
 } from "@/types/reports";
 
 import {
@@ -113,6 +114,7 @@ interface ReportsContentProps {
       FetchResult<InvoicePeriodReportResponse | undefined>,
       FetchResult<MenuEngineeringReportResponse | undefined>,
       FetchResult<CustomerReportResponse | undefined>,
+      FetchResult<StaffMealReportResponse | undefined>,
     ]
   >;
   sortBy?: string;
@@ -129,6 +131,7 @@ const ReportsContent = async ({ reports, ...props }: ReportsContentProps) => {
     invoicesResult,
     menuEngineeringResult,
     customersResult,
+    staffMealsResult,
   ] = await reports;
 
   if (
@@ -138,7 +141,8 @@ const ReportsContent = async ({ reports, ...props }: ReportsContentProps) => {
     breakEvenResult.error ||
     invoicesResult.error ||
     menuEngineeringResult.error ||
-    customersResult.error
+    customersResult.error ||
+    staffMealsResult.error
   )
     return <ErrorAlert />;
 
@@ -153,6 +157,7 @@ const ReportsContent = async ({ reports, ...props }: ReportsContentProps) => {
       menuEngineering={menuEngineeringResult.data}
       personnel={personnelResult.data}
       sales={salesResult.data}
+      staffMeals={staffMealsResult.data}
     />
   );
 };
@@ -203,6 +208,7 @@ const ReportsPage = async ({ params, searchParams }: ReportsPageProps) => {
     menuEngineering: canViewBreakEven,
     personnel: canViewPersonnel,
     sales: canViewSales,
+    staffMeals: canViewPersonnel,
   };
 
   const tabs = REPORT_TABS.filter((tab) => tabPermissions[tab]);
@@ -345,6 +351,11 @@ const ReportsPage = async ({ params, searchParams }: ReportsPageProps) => {
     settle(
       view.tab === "customers"
         ? fetcher<CustomerReportResponse>(reportUrl, fetchOptions)
+        : Promise.resolve(undefined),
+    ),
+    settle(
+      view.tab === "staffMeals"
+        ? fetcher<StaffMealReportResponse>(reportUrl, fetchOptions)
         : Promise.resolve(undefined),
     ),
   ]);

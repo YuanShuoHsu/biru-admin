@@ -9128,6 +9128,57 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/reports/staff-meals": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 查詢員工伙食報表：每位員工當月的免費份數、食譜成本，以及超過每人每月上限不可列為費用的金額 */
+    get: operations["ReportsController_findStaffMeals"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/reports/staff-meals/export.csv": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 匯出員工伙食報表 CSV */
+    get: operations["ReportsController_exportStaffMeals"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/reports/staff-meals/pdf": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 下載員工就食名單 PDF（A4）：每位員工一列並留簽名欄，後面附每次點餐的電子簽章時間、品項與成本 */
+    get: operations["ReportsController_findStaffMealRosterPdf"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/reports/break-even": {
     parameters: {
       query?: never;
@@ -22279,6 +22330,59 @@ export interface components {
       totals: components["schemas"]["PersonnelCostReportTotalsDto"];
       /** @description 當月在職但沒有已發布薪資單、未計入的員工數；涵蓋整份報表，不受篩選與分頁影響 */
       unpublishedEmployees: number;
+    };
+    /** @enum {string} */
+    StaffMealReportFilterField:
+      | "employeeName"
+      | "meals"
+      | "drinks"
+      | "cost"
+      | "unpricedServings"
+      | "nonDeductible";
+    /** @enum {string} */
+    StaffMealReportSortField:
+      | "employeeName"
+      | "meals"
+      | "drinks"
+      | "cost"
+      | "unpricedServings"
+      | "nonDeductible";
+    StaffMealReportRowDto: {
+      /** @description 免費員工餐份數，已扣掉退款 */
+      meals: number;
+      /** @description 免費飲料份數，已扣掉退款 */
+      drinks: number;
+      /** @description 以目前食材價格計算的食譜成本，不含員工自己付費的加購與加價 */
+      cost: number;
+      /** @description 沒有食譜或食材未定價，成本未計入的份數 */
+      unpricedServings: number;
+      /** @description 每位員工當月成本超過上限、營所稅申報時不可列為費用的金額 */
+      nonDeductible: number;
+      employeeId: string;
+      employeeName: string;
+    };
+    StaffMealReportTotalsDto: {
+      /** @description 免費員工餐份數，已扣掉退款 */
+      meals: number;
+      /** @description 免費飲料份數，已扣掉退款 */
+      drinks: number;
+      /** @description 以目前食材價格計算的食譜成本，不含員工自己付費的加購與加價 */
+      cost: number;
+      /** @description 沒有食譜或食材未定價，成本未計入的份數 */
+      unpricedServings: number;
+      /** @description 每位員工當月成本超過上限、營所稅申報時不可列為費用的金額 */
+      nonDeductible: number;
+    };
+    StaffMealReportResponseDto: {
+      month: string;
+      /** @description 每人每月伙食費可列為費用的上限 */
+      monthlyLimit: number;
+      /** @description 本頁的列，套用篩選、排序與分頁後 */
+      rows: components["schemas"]["StaffMealReportRowDto"][];
+      /** @description 篩選後、分頁前的列數 */
+      total: number;
+      /** @description 整份報表的合計，不受篩選與分頁影響 */
+      totals: components["schemas"]["StaffMealReportTotalsDto"];
     };
     /** @enum {string} */
     BreakEvenItemFilterField:
@@ -43687,6 +43791,113 @@ export interface operations {
       };
     };
   };
+  ReportsController_findStaffMeals: {
+    parameters: {
+      query: {
+        /** @description 供餐月份 */
+        month: string;
+        filterOperator?: components["schemas"]["FilterOperator"];
+        /** @description 快速搜尋命中的列舉條件,格式為 field:value1,value2 */
+        quickFilterEnums?: string[];
+        sortDirection?: components["schemas"]["SortDirection"];
+        offset?: number;
+        filterValue?: string;
+        quickFilterValue?: string;
+        /** @description 每頁列數；省略時回傳所有列 */
+        limit?: number;
+        filterField?: components["schemas"]["StaffMealReportFilterField"];
+        /** @description 省略時依員工姓名排序 */
+        sortBy?: components["schemas"]["StaffMealReportSortField"];
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["StaffMealReportResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  ReportsController_exportStaffMeals: {
+    parameters: {
+      query: {
+        /** @description 供餐月份 */
+        month: string;
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "text/csv": string;
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  ReportsController_findStaffMealRosterPdf: {
+    parameters: {
+      query: {
+        /** @description 供餐月份 */
+        month: string;
+        /** @description 未帶或不支援時依 x-lang、Accept-Language */
+        lang?: "en" | "ja" | "ko" | "zh-CN" | "zh-TW";
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/pdf": string;
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   ReportsController_findBreakEven: {
     parameters: {
       query: {
@@ -44513,6 +44724,9 @@ export const pathsApiOrganizationsOrganizationSlugWaitlistTicketsTicketIdTransit
 export const pathsApiOrganizationsOrganizationSlugReservationsAdminReservationIdTransitionsStatusPatchParametersPathStatusValues: ReadonlyArray<
   FlattenedDeepRequired<paths>["/api/organizations/{organizationSlug}/reservations/admin/{reservationId}/transitions/{status}"]["patch"]["parameters"]["path"]["status"]
 > = ["cancelled", "booked", "noShow", "seated"];
+export const pathsApiOrganizationsOrganizationSlugReportsStaffMealsPdfGetParametersQueryLangValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/organizations/{organizationSlug}/reports/staff-meals/pdf"]["get"]["parameters"]["query"]["lang"]
+> = ["en", "ja", "ko", "zh-CN", "zh-TW"];
 export const pathsApiStorePhotosActiveGetParametersQueryLangValues: ReadonlyArray<
   FlattenedDeepRequired<paths>["/api/store-photos/active"]["get"]["parameters"]["query"]["lang"]
 > = ["en", "ja", "ko", "zh-CN", "zh-TW"];
@@ -47273,6 +47487,26 @@ export const personnelCostReportSortFieldValues: ReadonlyArray<
   "missingEmployerInsurance",
   "employerPensionCents",
   "totalCents",
+];
+export const staffMealReportFilterFieldValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["StaffMealReportFilterField"]
+> = [
+  "employeeName",
+  "meals",
+  "drinks",
+  "cost",
+  "unpricedServings",
+  "nonDeductible",
+];
+export const staffMealReportSortFieldValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["StaffMealReportSortField"]
+> = [
+  "employeeName",
+  "meals",
+  "drinks",
+  "cost",
+  "unpricedServings",
+  "nonDeductible",
 ];
 export const breakEvenItemFilterFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["BreakEvenItemFilterField"]

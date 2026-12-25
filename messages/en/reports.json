@@ -335,6 +335,19 @@
     "total": "Total"
   },
   "since": "Start date",
+  "staffMeals": {
+    "cost": "Cost",
+    "downloadRoster": "Download meal roster PDF",
+    "drinks": "Drinks",
+    "employeeName": "Employee",
+    "limit": "Costs are recipe costs at today's ingredient prices. Anything above {amount} per person per month isn't deductible for income tax.",
+    "meals": "Meals",
+    "month": "Meal month",
+    "nonDeductible": "Not deductible",
+    "rosterFileName": "Staff meal roster",
+    "unpriced": "{count, plural, one {# serving has} other {# servings have}} no recipe or unpriced ingredients. That cost is not included, so the total may be understated.",
+    "unpricedServings": "Servings without a cost"
+  },
   "tabs": {
     "breakEven": "Break-even",
     "customers": "Customer ranking",
@@ -342,7 +355,8 @@
     "invoices": "Invoices",
     "menuEngineering": "Item profitability",
     "personnel": "Personnel cost",
-    "sales": "Sales"
+    "sales": "Sales",
+    "staffMeals": "Staff meals"
   },
   "until": "End date"
 }

@@ -335,6 +335,19 @@
     "total": "합계"
   },
   "since": "시작일",
+  "staffMeals": {
+    "cost": "원가",
+    "downloadRoster": "식사 명단 PDF 다운로드",
+    "drinks": "음료",
+    "employeeName": "직원",
+    "limit": "원가는 현재 식재료 가격으로 계산한 레시피 원가입니다. 1인당 월 {amount}을 넘는 금액은 법인세 신고 시 비용으로 처리할 수 없습니다.",
+    "meals": "식사",
+    "month": "제공 월",
+    "nonDeductible": "비용 불인정",
+    "rosterFileName": "식사 명단",
+    "unpriced": "{count}개는 레시피가 없거나 식재료 가격이 설정되지 않았습니다. 해당 원가가 포함되지 않아 합계가 실제보다 낮을 수 있습니다.",
+    "unpricedServings": "원가 미반영 수량"
+  },
   "tabs": {
     "breakEven": "손익분기",
     "customers": "고객 순위",
@@ -342,7 +355,8 @@
     "invoices": "영수증",
     "menuEngineering": "품목별 수익성",
     "personnel": "인건비",
-    "sales": "매출"
+    "sales": "매출",
+    "staffMeals": "직원 식사"
   },
   "until": "종료일"
 }

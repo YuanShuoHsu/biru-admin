@@ -46,3 +46,6 @@ export type OperatingCostListResponse =
   components["schemas"]["OperatingCostListResponseDto"];
 export type OperatingCostSortField =
   components["schemas"]["OperatingCostSortField"];
+export type StaffMealReportResponse =
+  components["schemas"]["StaffMealReportResponseDto"];
+export type StaffMealReportRow = components["schemas"]["StaffMealReportRowDto"];

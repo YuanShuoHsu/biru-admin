@@ -335,6 +335,19 @@
     "total": "合計"
   },
   "since": "開始日",
+  "staffMeals": {
+    "cost": "原価",
+    "downloadRoster": "食事名簿 PDF をダウンロード",
+    "drinks": "ドリンク",
+    "employeeName": "従業員",
+    "limit": "原価は現在の食材価格で計算したレシピ原価です。1人あたり月 {amount} を超えた分は、法人税の申告で費用にできません。",
+    "meals": "まかない",
+    "month": "提供月",
+    "nonDeductible": "損金不算入",
+    "rosterFileName": "食事名簿",
+    "unpriced": "{count} 点はレシピがないか食材の価格が未設定です。その原価は含まれていないため、合計は実際より低い可能性があります。",
+    "unpricedServings": "原価未計上の数"
+  },
   "tabs": {
     "breakEven": "損益分岐",
     "customers": "顧客ランキング",
@@ -342,7 +355,8 @@
     "invoices": "インボイス",
     "menuEngineering": "品目別収益",
     "personnel": "人件費",
-    "sales": "売上"
+    "sales": "売上",
+    "staffMeals": "従業員の食事"
   },
   "until": "終了日"
 }
