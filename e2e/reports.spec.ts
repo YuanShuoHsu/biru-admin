@@ -180,6 +180,30 @@ test("ranks customers by spending in the store and across the brand", async ({
   expect(lines.some((line) => line.includes(email))).toBe(true);
 });
 
+test("marks the store's first customer and keeps the milestone record", async ({
+  page,
+  salesStore: { orderNumber, slug },
+  storeAdmin,
+}) => {
+  const {
+    user: { email },
+  } = await getJson<{ user: { email: string } }>(
+    storeAdmin,
+    `${API_URL}/api/auth/get-session`,
+  );
+  await page.goto(`/en/orders/board?organization=${slug}`);
+  await expect(page.getByText("Customer No. 1 at this store")).toBeVisible();
+
+  await openReport(page, slug, "customers");
+  await page.getByRole("link", { name: "Milestone records" }).click();
+  const row = rowOf(page, email).first();
+  await expect(row).toContainText("Valid");
+  await row.getByRole("button", { name: "View order history" }).click();
+  await expect(
+    page.getByRole("dialog", { name: `History of order ${orderNumber}` }),
+  ).toContainText("→");
+});
+
 test("shows the store's sales on the dashboard for the chosen period", async ({
   page,
   salesStore: { slug },

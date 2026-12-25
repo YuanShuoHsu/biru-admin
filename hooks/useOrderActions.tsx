@@ -10,6 +10,8 @@ import {
   STATUS_TEXT_COLORS,
 } from "@/constants/orders";
 
+import { useCustomerMilestones } from "@/hooks/useCustomerMilestones";
+
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
 import { DialogContentText } from "@mui/material";
@@ -200,6 +202,8 @@ export const useOrderActions = (
 
   const tOrders = useTranslations("orders");
 
+  const { notifyMilestones } = useCustomerMilestones();
+
   const handleViewOrder = useCallback(
     (order: AdminOrderResponse) => {
       setDialog({
@@ -237,7 +241,7 @@ export const useOrderActions = (
   const handleStatusAction = useCallback(
     async (order: AdminOrderResponse, toStatus: OrderStatus) => {
       try {
-        await fetcher(
+        const updated = await fetcher<AdminOrderResponse[]>(
           `/api/organizations/${organizationSlug}/orders/transitions/${toStatus}`,
           {
             method: "PATCH",
@@ -254,13 +258,14 @@ export const useOrderActions = (
           }),
           { variant: "success" },
         );
+        notifyMilestones(updated);
       } catch (error) {
         enqueueSnackbar(getErrorMessage(error), { variant: "error" });
       } finally {
         mutate();
       }
     },
-    [mutate, organizationSlug, tOrders],
+    [mutate, notifyMilestones, organizationSlug, tOrders],
   );
 
   const handleConfirmStatusAction = useCallback(
