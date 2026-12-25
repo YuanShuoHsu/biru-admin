@@ -19,7 +19,10 @@ import LocalizedTextFields from "@/components/LocalizedTextFields";
 import MediaUpload from "@/components/MediaUpload";
 import OrderedPickerField from "@/components/OrderedPickerField";
 
-import { DEFAULT_CUP_SIZE } from "@/constants/catalog";
+import {
+  CATALOG_ITEM_DESCRIPTION_MAX_LENGTH,
+  DEFAULT_CUP_SIZE,
+} from "@/constants/catalog";
 import { SERVING_TEMPERATURE_OF_LEVEL } from "@/constants/menus";
 
 import { arrayMove } from "@dnd-kit/helpers";
@@ -462,7 +465,9 @@ const CatalogItemDialog = ({
                 { shouldDirty: true },
               ),
             placeholder: tMenus("items.description.placeholder"),
-            slotProps: { htmlInput: { maxLength: 160 } },
+            slotProps: {
+              htmlInput: { maxLength: CATALOG_ITEM_DESCRIPTION_MAX_LENGTH },
+            },
             value: descriptionValue?.[lang] || "",
           },
         ]}
