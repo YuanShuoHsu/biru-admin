@@ -1,20 +1,24 @@
 "use client";
 
 import { useFormatter, useTranslations } from "next-intl";
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 
-import PointReportToolbar, { usePointReportMonth } from "./PointReportToolbar";
+import PointReportToolbar from "./PointReportToolbar";
 
 import DataGrid from "@/components/DataGrid";
+import { useReportMonth } from "@/components/ReportMonthToolbar";
 
-import { DATA_GRID_PROPS } from "@/constants/dataGrid";
+import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
 
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 
-import { useRouter } from "@/i18n/navigation";
-
-import { styled } from "@mui/material/styles";
-import type { GridColDef, GridRowClassNameParams } from "@mui/x-data-grid";
+import { ListAlt } from "@mui/icons-material";
+import { IconButton, Tooltip } from "@mui/material";
+import {
+  type GridColDef,
+  type GridRenderCellParams,
+  useGridApiRef,
+} from "@mui/x-data-grid";
 
 import type { PointReport, PointReportRow } from "@/types/points";
 
@@ -45,34 +49,48 @@ const AMOUNT_FIELDS = [
   "crossStoreNetAmount",
 ] as const;
 
-const StyledDataGrid = styled(DataGrid)({
-  "& .store-row": {
-    cursor: "pointer",
-  },
-});
-
-const getRowClassName = (params: GridRowClassNameParams) =>
-  `${DATA_GRID_PROPS.getRowClassName(params)}${params.row.organizationId ? " store-row" : ""}`;
-
 interface PointReportsProps {
   report: PointReport;
 }
 
 const PointReports = ({ report }: PointReportsProps) => {
-  const { changeMonth, isPending, month } = usePointReportMonth(report.month);
+  const apiRef = useGridApiRef();
+
+  const { changeMonth, isPending, month } = useReportMonth(report.month);
 
   const format = useFormatter();
 
   const formatMoney = useFormatMoney();
 
-  const router = useRouter();
-
+  const tOrganizations = useTranslations("organizations");
   const tPointReports = useTranslations("pointReports");
 
   const hasAmounts = report.accountingValuePerPoint != null;
 
   const columns = useMemo<GridColDef[]>(
     () => [
+      {
+        disableColumnMenu: true,
+        disableExport: true,
+        field: "actions",
+        filterable: false,
+        headerName: tOrganizations("actions.label"),
+        renderCell: ({
+          row: { month, organizationId },
+        }: GridRenderCellParams<PointReportRow & { month: string }>) =>
+          organizationId && (
+            <Tooltip title={tPointReports("detail.label")}>
+              <IconButton
+                href={`/points/reports/${organizationId}?month=${month}`}
+                size="small"
+              >
+                <ListAlt fontSize="small" />
+              </IconButton>
+            </Tooltip>
+          ),
+        resizable: false,
+        sortable: false,
+      },
       {
         field: "organizationName",
         headerName: tPointReports("organizationName"),
@@ -108,8 +126,17 @@ const PointReports = ({ report }: PointReportsProps) => {
           )
         : []),
     ],
-    [format, formatMoney, hasAmounts, tPointReports],
+    [format, formatMoney, hasAmounts, tOrganizations, tPointReports],
   );
+
+  useEffect(() => {
+    const timeout = setTimeout(
+      () => apiRef.current?.autosizeColumns(autosizeOptions),
+      0,
+    );
+
+    return () => clearTimeout(timeout);
+  }, [apiRef, report.month]);
 
   return (
     <>
@@ -118,18 +145,12 @@ const PointReports = ({ report }: PointReportsProps) => {
         month={month}
         onMonthChange={changeMonth}
       />
-      <StyledDataGrid
+      <DataGrid
         {...DATA_GRID_PROPS}
+        apiRef={apiRef}
         columns={columns}
-        getRowClassName={getRowClassName}
         getRowId={({ organizationId }) => organizationId ?? ""}
         loading={isPending}
-        onRowClick={({ row: { organizationId } }) => {
-          if (organizationId)
-            router.push(
-              `/points/reports/${organizationId}?month=${report.month}`,
-            );
-        }}
         rows={report.rows.map((row) => ({ ...row, month: report.month }))}
         slotProps={{
           ...DATA_GRID_PROPS.slotProps,

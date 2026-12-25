@@ -8,13 +8,22 @@ import {
   attendanceRequestKindValues,
   attendanceRequestStatusValues,
   attendanceTerminationReasonValues,
-  createMenuItemDtoSuitableForDietValues,
+  cashDeviceEventTypeValues,
+  cashDeviceStatusValues,
+  checklistItemTypeValues,
+  checklistTimingValues,
+  couponDiscountTypeValues,
+  couponIssueTriggerValues,
+  couponScopeValues,
+  hygieneTrainingCategoryValues,
   invoiceCarrierTypeValues,
   invoicePaymentStatusValues,
   invoiceStatusValues,
   invoiceTypeValues,
   itemAvailabilityValues,
+  openShiftStatusValues,
   operatingCostCategoryValues,
+  orderMenuItemResponseDtoSuitableForDietValues,
   orderFilterFieldValues,
   orderModeValues,
   orderRefundDtoScopeValues,
@@ -22,18 +31,24 @@ import {
   orderSortFieldValues,
   orderStatusValues,
   organizationOperatingTypeValues,
+  organizationPointTransactionDtoTypeValues,
   organizationTeamMemberResponseDtoRoleValues,
+  overtimeRevocationStatusValues,
   payrollEarningCategoryValues,
   payrollStatementStatusValues,
   payrollViolationValues,
   printerPurposeValues,
+  purchaseOrderSourceValues,
+  purchaseOrderStatusValues,
   refundChannelValues,
   refundInvoiceActionValues,
   refundReasonCodeValues,
   refundStatusValues,
+  rewardBoardValues,
   servingTemperatureLevelValues,
   servingTemperatureValues,
   sortDirectionValues,
+  staffBenefitValues,
   sweetnessLevelValues,
   statutoryLeaveKindValues,
   sweetnessValues,
@@ -42,6 +57,7 @@ import {
   userCouponSourceValues,
   userRoleValues,
   waitlistTicketStatusValues,
+  reservationResponseDtoStatusValues,
 } from "@/types/api";
 
 import {
@@ -58,6 +74,12 @@ const INVITATION_STATUSES = [
   "canceled",
 ] as const;
 
+const RESERVATION_CANCEL_REASONS = [
+  "customer",
+  "staff",
+  "storeClosed",
+] as const;
+
 const DATA_GRID_FILTER_OPERATORS = [
   ...new Set([
     ...STRING_FILTER_OPERATORS,
@@ -70,6 +92,10 @@ export const useAuditLogValueLabels = () => {
   const tAdmins = useTranslations("admins");
   const tAttendance = useTranslations("attendance");
   const tAudit = useTranslations("audit");
+  const tAuth = useTranslations("auth");
+  const tCashDevices = useTranslations("cashDevices");
+  const tCatalog = useTranslations("catalog");
+  const tChecklists = useTranslations("checklists");
   const tCommon = useTranslations("common");
   const tCoupons = useTranslations("coupons");
   const tDataGrid = useTranslations("dataGrid");
@@ -79,6 +105,7 @@ export const useAuditLogValueLabels = () => {
   const tOrders = useTranslations("orders");
   const tOrganizations = useTranslations("organizations");
   const tReports = useTranslations("reports");
+  const tReservations = useTranslations("reservations");
   const tWaitlist = useTranslations("waitlist");
 
   return useMemo<Record<string, Record<string, string>>>(
@@ -107,6 +134,12 @@ export const useAuditLogValueLabels = () => {
           tAttendance(`errors.${value}`),
         ]),
       ),
+      board: Object.fromEntries(
+        rewardBoardValues.map((value) => [
+          value,
+          tReports(`customers.${value}`),
+        ]),
+      ),
       availability: Object.fromEntries(
         itemAvailabilityValues.map((value) => [
           value,
@@ -115,6 +148,18 @@ export const useAuditLogValueLabels = () => {
       ),
       availableModes: Object.fromEntries(
         orderModeValues.map((value) => [value, tOrder(`mode.${value}.label`)]),
+      ),
+      "cashDevice.status": Object.fromEntries(
+        cashDeviceStatusValues.map((value) => [
+          value,
+          tCashDevices(`status.${value}`),
+        ]),
+      ),
+      "cashDevice.type": Object.fromEntries(
+        cashDeviceEventTypeValues.map((value) => [
+          value,
+          tCashDevices(`events.type.${value}`),
+        ]),
       ),
       category: Object.fromEntries(
         payrollEarningCategoryValues.map((value) => [
@@ -127,6 +172,33 @@ export const useAuditLogValueLabels = () => {
           value,
           tOrders(`detail.refunds.channel.${value}`),
         ]),
+      ),
+      "checklistTemplate.timing": Object.fromEntries(
+        checklistTimingValues.map((value) => [
+          value,
+          tChecklists(`templates.timing.${value}`),
+        ]),
+      ),
+      "checklistTemplate.type": Object.fromEntries(
+        checklistItemTypeValues.map((value) => [
+          value,
+          tChecklists(`templates.items.type.${value}`),
+        ]),
+      ),
+      "coupon.discountType": Object.fromEntries(
+        couponDiscountTypeValues.map((value) => [
+          value,
+          tCoupons(`discountType.${value}`),
+        ]),
+      ),
+      "coupon.issueTrigger": Object.fromEntries(
+        couponIssueTriggerValues.map((value) => [
+          value,
+          tCoupons(`issueTrigger.${value}`),
+        ]),
+      ),
+      "coupon.scope": Object.fromEntries(
+        couponScopeValues.map((value) => [value, tCoupons(`scope.${value}`)]),
       ),
       dayKind: Object.fromEntries(
         attendanceDayKindValues.map((value) => [
@@ -206,6 +278,18 @@ export const useAuditLogValueLabels = () => {
       orderStatus: Object.fromEntries(
         orderStatusValues.map((value) => [value, tOrders(`status.${value}`)]),
       ),
+      "hygieneTraining.category": Object.fromEntries(
+        hygieneTrainingCategoryValues.map((value) => [
+          value,
+          tAttendance(`hygieneTrainings.category.options.${value}`),
+        ]),
+      ),
+      "openShift.status": Object.fromEntries(
+        openShiftStatusValues.map((value) => [
+          value,
+          tAttendance(`openShifts.status.${value}`),
+        ]),
+      ),
       "operatingCost.category": Object.fromEntries(
         operatingCostCategoryValues.map((value) => [
           value,
@@ -240,6 +324,24 @@ export const useAuditLogValueLabels = () => {
         orderResponseDtoPaymentMethodValues.map((value) => [
           value,
           tOrder(`checkout.payment.${value}`),
+        ]),
+      ),
+      "pointTransaction.type": Object.fromEntries(
+        organizationPointTransactionDtoTypeValues.map((value) => [
+          value,
+          tAuth(`points.type.${value}`),
+        ]),
+      ),
+      "purchaseOrder.source": Object.fromEntries(
+        purchaseOrderSourceValues.map((value) => [
+          value,
+          tAudit(`purchaseOrderSource.${value}`),
+        ]),
+      ),
+      "purchaseOrder.status": Object.fromEntries(
+        purchaseOrderStatusValues.map((value) => [
+          value,
+          tInventory(`purchaseOrders.status.options.${value}`),
         ]),
       ),
       purpose: Object.fromEntries(
@@ -278,6 +380,12 @@ export const useAuditLogValueLabels = () => {
           tOrder(`menuItem.sweetnessLevels.${value}`),
         ]),
       ),
+      revocationStatus: Object.fromEntries(
+        overtimeRevocationStatusValues.map((value) => [
+          value,
+          tAttendance(`revocationStatus.options.${value}`),
+        ]),
+      ),
       role: Object.fromEntries(
         userRoleValues.map((value) => [value, tAdmins(`role.${value}`)]),
       ),
@@ -285,6 +393,18 @@ export const useAuditLogValueLabels = () => {
         orderRefundDtoScopeValues.map((value) => [
           value,
           tOrders(`detail.refunds.scope.${value}`),
+        ]),
+      ),
+      "reservation.cancelReason": Object.fromEntries(
+        RESERVATION_CANCEL_REASONS.map((value) => [
+          value,
+          tReservations(`cancelReason.${value}`),
+        ]),
+      ),
+      "reservation.status": Object.fromEntries(
+        reservationResponseDtoStatusValues.map((value) => [
+          value,
+          tReservations(`status.${value}`),
         ]),
       ),
       servingTemperatures: Object.fromEntries(
@@ -310,9 +430,15 @@ export const useAuditLogValueLabels = () => {
         ]),
       ),
       suitableForDiet: Object.fromEntries(
-        createMenuItemDtoSuitableForDietValues.map((value) => [
+        orderMenuItemResponseDtoSuitableForDietValues.map((value) => [
           value,
           tOrder(`menuItem.diet.${value}`),
+        ]),
+      ),
+      staffBenefit: Object.fromEntries(
+        staffBenefitValues.map((value) => [
+          value,
+          tCatalog(`sections.staffBenefit.options.${value}`),
         ]),
       ),
       sweetness: Object.fromEntries(
@@ -335,6 +461,10 @@ export const useAuditLogValueLabels = () => {
       tAdmins,
       tAttendance,
       tAudit,
+      tAuth,
+      tCashDevices,
+      tCatalog,
+      tChecklists,
       tCommon,
       tCoupons,
       tDataGrid,
@@ -344,6 +474,7 @@ export const useAuditLogValueLabels = () => {
       tOrders,
       tOrganizations,
       tReports,
+      tReservations,
       tWaitlist,
     ],
   );

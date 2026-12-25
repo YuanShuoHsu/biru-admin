@@ -40,12 +40,23 @@ export type AttendanceEmploymentType =
   components["schemas"]["AttendanceEmploymentType"];
 export type AttendanceWorkPermitStatus =
   components["schemas"]["AttendanceWorkPermitStatus"];
+export type FoodHygieneStatus = components["schemas"]["FoodHygieneStatus"];
+export type AttendanceHealthCheck =
+  components["schemas"]["AttendanceHealthCheckResponseDto"];
+export type AttendanceHygieneTrainings =
+  components["schemas"]["AttendanceHygieneTrainingsResponseDto"];
 export type AttendanceLegalStatus =
   components["schemas"]["AttendanceLegalStatus"];
 export type AttendanceLegalStatusObligation =
   components["schemas"]["AttendanceLegalStatusObligationResponseDto"];
 export type SaveAttendanceEmployee =
   components["schemas"]["SaveAttendanceEmployeeDto"];
+export type AttendanceAvailability =
+  components["schemas"]["AttendanceAvailabilityResponseDto"];
+export type AttendanceEmployeeAvailability =
+  components["schemas"]["AttendanceEmployeeAvailabilityResponseDto"];
+export type SaveAttendanceAvailabilityDto =
+  components["schemas"]["SaveAttendanceAvailabilityDto"];
 export type AttendanceContext =
   components["schemas"]["AttendanceContextResponseDto"];
 export type AttendanceReviewCounts =
@@ -54,11 +65,29 @@ export type AttendanceBatchResult =
   components["schemas"]["AttendanceBatchResponseDto"];
 export type AttendanceShift =
   components["schemas"]["AttendanceShiftResponseDto"];
+export type AttendanceShiftDraft =
+  components["schemas"]["AttendanceShiftDraftResponseDto"];
+export type AttendanceSwapCandidate =
+  components["schemas"]["SwapCandidateResponseDto"];
+export type AttendanceClaimableShift =
+  components["schemas"]["ClaimableShiftResponseDto"];
+export type AttendanceOpenShift = components["schemas"]["OpenShiftResponseDto"];
 export type AttendanceShiftType =
   components["schemas"]["AttendanceShiftTypeResponseDto"];
+export type SaveAttendanceShiftTypeDto =
+  components["schemas"]["SaveAttendanceShiftTypeDto"];
+export type UpdateAttendanceShiftTypeDto =
+  components["schemas"]["UpdateAttendanceShiftTypeDto"];
 export type AttendanceShiftTypePage =
   components["schemas"]["AttendanceShiftTypesResponseDto"];
 export type AttendanceTeam = components["schemas"]["AttendanceTeamResponseDto"];
+export type StaffingDataSource = components["schemas"]["StaffingDataSource"];
+export type AttendanceStaffingHour =
+  components["schemas"]["AttendanceStaffingHourResponseDto"];
+export type AttendanceStaffingDay =
+  components["schemas"]["AttendanceStaffingDayResponseDto"];
+export type AttendanceStaffingForecast =
+  components["schemas"]["AttendanceStaffingForecastResponseDto"];
 export type AttendanceCalendarDayKinds =
   components["schemas"]["AttendanceCalendarDayKindsResponseDto"];
 export type AttendanceShiftPage =
@@ -73,6 +102,10 @@ export type AttendanceRequestPage =
   components["schemas"]["AttendanceRequestsResponseDto"];
 export type AttendanceLeaveType =
   components["schemas"]["AttendanceLeaveTypeResponseDto"];
+export type SaveAttendanceLeaveTypeDto =
+  components["schemas"]["SaveAttendanceLeaveTypeDto"];
+export type UpdateAttendanceLeaveTypeDto =
+  components["schemas"]["UpdateAttendanceLeaveTypeDto"];
 export type AttendanceLeaveTypePage =
   components["schemas"]["AttendanceLeaveTypesResponseDto"];
 export type AttendanceLeaveBalancePage =
@@ -112,6 +145,8 @@ export type AttendanceSettings =
   components["schemas"]["AttendanceSettingsResponseDto"];
 export type OccupationalIndustryRate =
   components["schemas"]["OccupationalIndustryRateResponseDto"];
+export type AttendanceGeneratedDrafts =
+  components["schemas"]["GenerateAttendanceShiftDraftsResponseDto"];
 export type AttendanceCopyWeekResult =
   components["schemas"]["AttendanceCopyWeekResponseDto"];
 export type PayrollStatement =
@@ -199,3 +234,6 @@ export type PayrollStatementFilterField =
   (typeof payrollStatementFilterFieldValues)[number];
 export type PayrollStatementSortField =
   (typeof payrollStatementSortFieldValues)[number];
+
+export type SetMealSignature = components["schemas"]["SetMealSignatureDto"];
+export type StaffBenefits = components["schemas"]["StaffBenefitsResponseDto"];

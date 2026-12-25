@@ -26,7 +26,7 @@ pnpm codegen      # 從 NestJS OpenAPI spec 重新產生 types/api.ts（需要 b
 pnpm test:e2e     # Playwright 端對端測試（見下方）
 ```
 
-`pnpm test:e2e` 會對 :3002 上的本 app 跑 `e2e/`（由 Playwright 的 `webServer` 啟動：本機用 `pnpm dev`，已在執行就沿用；CI 上在 `pnpm build` 後用 `pnpm start`），搭配一個在 :3001 的 biru-api，其資料庫由它的 `scripts/migrate-fresh-db.ts` 建立、`scripts/seed-e2e.ts` 填入資料（biru-api AGENTS.md「Database Schema」）：用你自己的空資料庫，絕不用共用的那個。把同一組 `E2E_{PLATFORM_ADMIN,OWNER,ADMIN,MEMBER,CUSTOMER}_{EMAIL,PASSWORD}` export 給 seed 與 Playwright；`setup` project 會讓每個門市角色各登入一次，並把 session 存到 `playwright/.auth/`。biru-api 執行時要設 `NEXT_ADMIN_URL=http://localhost:3002`，不設 `NODE_ENV=production`（否則它的 cookie 會設到 `.birucoffee.com`），也不設 `TRUSTED_PROXIES`／`CLIENT_IP_HEADER`（所有測試共用一個 client IP，每分鐘 100 次的限制會把整輪測試卡住）。`.github/workflows/e2e.yml` 在每個 PR 上用 PostgreSQL service 與 biru-api 的 `develop` 做完上述所有步驟。
+`pnpm test:e2e` 會對 :3002 上的本 app 跑 `e2e/`（由 Playwright 的 `webServer` 啟動：本機用 `pnpm dev`，已在執行就沿用；CI 上在 `pnpm build` 後用 `pnpm start`），搭配一個在 :3001 的 biru-api，其資料庫由它的 `scripts/migrate-fresh-db.ts` 建立、`scripts/seed-e2e.ts` 填入資料（biru-api AGENTS.md「Database Schema」）：用你自己的空資料庫，絕不用共用的那個。把同一組 `E2E_{PLATFORM_ADMIN,OWNER,ADMIN,MEMBER,CUSTOMER}_{EMAIL,PASSWORD}` export 給 seed 與 Playwright；`setup` project 會讓每個門市角色各登入一次，並把 session 存到 `playwright/.auth/`。biru-api 執行時要設 `NEXT_ADMIN_URL=http://localhost:3002`，不設 `NODE_ENV=production`（否則它的 cookie 會設到 `.birucoffee.com`），也不設 `TRUSTED_PROXIES`／`CLIENT_IP_HEADER`（所有測試共用一個 client IP，每分鐘 100 次的限制會把整輪測試卡住）。圖片上傳的測試只在 Playwright 有 `S3_PUBLIC_URL`（與 biru-api 相同）時執行，絕不指向共用的 bucket。影片轉檔的測試（`e2e/catalogVideo.spec.ts`）用本機裝好的 Chrome（`channel: "chrome"`），因為 Playwright 的 Chromium 沒有 H.264。`.github/workflows/e2e.yml` 在每個可審的 PR 上（草稿不跑，`e2e` 會是紅的，標成可審才跑）用 PostgreSQL service、`supabase start` 起的本機 Storage（`supabase/config.toml`）與 biru-api 的 `develop` 做完上述所有步驟；biru-api 的 PR 也會呼叫它，改用該 PR 的版本，只跑 `desktop`。
 
 開 PR 前依序跑 `pnpm install --frozen-lockfile`、`pnpm format`、`pnpm lint`、`npx tsc --noEmit`、`pnpm build`。`tsc` 前先 `rm -rf .next/types .next/dev` 再 `npx next typegen`：別的分支或 dev server 留下的過期型別會讓 `tsc` 誤報。`pnpm format` 會格式化整個 repo，develop 上格式不符的檔案也會被改到：commit 前用 `git status` 確認，PR 範圍以外的檔案用 `git checkout -- <檔案>` 還原。每個開向 `develop` 或 `master` 的 PR，以及每次 push 到 `develop`，都會在 GitHub Actions 跑 `.github/workflows/ci.yml`（`format:check`、`lint`、`next typegen` + `tsc --noEmit` 與 `build`，不需要 secret）與上面的 `e2e.yml`。
 
@@ -56,7 +56,7 @@ pre-commit hook（Husky + lint-staged）會對 staged 的檔案跑 `pnpm format`
 - 全域維護模式（`NEXT_PUBLIC_MAINTENANCE` 環境變數旗標）
 - 公開頁面：`/auth/*`（登入、雙重驗證、email 驗證、忘記與重設密碼，以及 no-access）與 `/company/*`
 
-瀏覽器的呼叫直接打 `NEXT_PUBLIC_NEST_URL`：`utils/fetcher.ts` 與 `lib/api-client.ts` 會替相對路徑 `/api/...` 加上前綴並送出 `credentials: "include"`，它也是 better-auth client 的 `baseURL`；繞過它們的瀏覽器請求必須做同樣的事。session cookie 能送到 API host 與本 app 的伺服器端請求，只是因為 biru-api 把它設在共用的上層網域（biru-api AGENTS.md「Global Setup」）。`next.config.ts` 只 rewrite API 回傳的相對圖片 URL（`/api/images/*` 與使用者頭像的 `/api/users/:id/image/*`），這些是 `<img>` 與 `next/image` 向本 app 請求的。相對的 better-auth `callbackURL`／`redirectTo` 是相對於 API 解析，不是本 app；驗證與重設密碼信一律開在前台，所以寄這兩種信時不傳 `callbackURL`／`redirectTo`：本 app 的路徑在前台會 404。
+瀏覽器的呼叫直接打 `NEXT_PUBLIC_NEST_URL`：`utils/fetcher.ts` 與 `lib/api-client.ts` 會替相對路徑 `/api/...` 加上前綴並送出 `credentials: "include"`，它也是 better-auth client 的 `baseURL`；繞過它們的瀏覽器請求必須做同樣的事。`lib/service-worker.js` 例外：`next.config.ts` 給它的 CSP 只允許同源，所以它不能呼叫 API；後台推播只在 `NEXT_PUBLIC_VAPID_PUBLIC_KEY`（與 biru-api 相同）有設定時啟用。session cookie 能送到 API host 與本 app 的伺服器端請求，只是因為 biru-api 把它設在共用的上層網域（biru-api AGENTS.md「Global Setup」）。相對的 better-auth `callbackURL`／`redirectTo` 是相對於 API 解析，不是本 app；驗證與重設密碼信一律開在前台，所以寄這兩種信時不傳 `callbackURL`／`redirectTo`：本 app 的路徑在前台會 404。
 
 伺服器端呼叫 better-auth 的 `authClient` 時（`utils/session.ts`、server component）一律用 `clientIpHeaders()`（`utils/clientIp.ts`）帶上訪客 IP。biru-api 的 better-auth 限流只依 IP 計次，不帶的話所有員工的這些呼叫會共用 Next 伺服器的 IP（biru-api AGENTS.md「Global Setup」）。它只在環境變數 `CLIENT_IP_FORWARD_SECRET` 有設定時才送出：與 biru-api 相同的值，只在伺服器端用，絕不加 `NEXT_PUBLIC_`；本機不用設。呼叫 Nest 路由不用帶，登入後的請求依帳號計次。
 
@@ -98,7 +98,7 @@ MUI v9 搭配自訂主題（`theme.ts`），透過 CSS 變數支援淺色／深�
 
 `lib/auth-client.ts` 的 `better-auth` client 搭配 `adminClient` 與 `organizationClient` plugin。登入流程：登入 → 驗證平台管理員或組織成員身分（否則導向 `/auth/no-access`）→ 導向 `DEFAULT_AUTHENTICATED_ROUTE`（`/dashboard`）。
 
-本 app 只有登入本 app 所需的頁面。會員自己的帳號頁（註冊、訂單、優惠券、點數、帳號與安全設定、刪除帳號）只在 biru 前台：帳號選單、drawer 與登入連結會在前台開啟它們（`hooks/useAuth.ts` 的 `useStorefrontHref`／`useStorefrontNavItem`），標籤、圖示與 query 取自 `hooks/useRoutes.ts` 裡保留的 `auth` 項目。不要把它們加回這裡。
+本 app 只有登入本 app 所需的頁面。會員自己的帳號頁（註冊、訂單、優惠券、點數、帳號與安全設定、刪除帳號）只在 biru 前台：帳號選單、drawer 與登入連結會在前台開啟它們（`hooks/useAuth.ts` 的 `useStorefrontHref`／`useStorefrontNavItem`），標籤、圖示與 query 取自 `hooks/useRoutes.ts` 裡保留的 `auth` 與 `game` 項目。不要把它們加回這裡。
 
 建立在 better-auth 上的身分驗證 UI（登入、雙重驗證、email 驗證、重設密碼），流程與版面取自 better-auth 自己的 demo（better-auth repo 的 `demo/nextjs`），demo 沒有的再參考 Better Auth UI：功能放在哪張卡片、有哪些步驟與狀態。用本 repo 的 MUI 元件與慣例實作（React Hook Form + Zod、dialog store、next-intl）；絕不安裝 Better Auth UI，也不複製它的 markup 或翻譯。
 

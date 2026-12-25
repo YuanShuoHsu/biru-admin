@@ -1,5 +1,33 @@
 {
   "createdAt": "Created at",
+  "imports": {
+    "action": {
+      "label": "Result",
+      "options": {
+        "create": "Create",
+        "error": "Error",
+        "update": "Update"
+      }
+    },
+    "chooseFile": "Choose CSV file",
+    "column": "Column",
+    "downloadTemplate": "Download template",
+    "hint": {
+      "ingredients": "Rows are matched by Traditional Chinese name: an existing ingredient is updated and a new one is created. Ingredients missing from the file are not deleted. When updating, optional columns left blank keep their current value. If any row has an error, nothing in the file is saved. Opening stock (inventoryLevel) only applies to new ingredients; leave it blank for existing ones and use a stock count instead, or the row is reported as an error. Label columns take true or false. Allergens (allergens) take codes such as Milk, and origins (porkOrigins, beefOrigins) take two-letter country codes such as US; separate several values with commas or line breaks. Set labelsConfirmed to true for ingredients whose package label you have checked. For house-made ingredients, enter the Traditional Chinese name of the source recipe in recipe and leave the purchasing, shelf life and label columns blank. Entering a different recipe links the ingredient to that recipe instead; check “Previously linked source recipe” in the preview. An existing purchased ingredient that already has purchasing, shelf life or label details can only be changed to house-made on the ingredients page.",
+      "recipes": "Rows are matched by Traditional Chinese name: an existing recipe is updated and a new one is created. Recipes missing from the file are not deleted. When updating, optional columns left blank keep their current value; a filled-in ingredients column replaces the whole list, so ingredients the file leaves out are removed. Check “Removed ingredients” in the preview. A filled-in modifier column links the recipe to that modifier instead; check “Previously linked modifier” in the preview. A recipe with the same name as a menu item is linked to that item and is not listed on this page. If any row has an error, nothing in the file is saved.",
+      "suppliers": "Rows are matched by supplier name: an existing supplier is updated and a new one is created. Suppliers missing from the file are not deleted. When updating, optional columns left blank keep their current value. If any row has an error, nothing in the file is saved."
+    },
+    "message": "Error message",
+    "name": "Name",
+    "removedIngredients": "Removed ingredients",
+    "removedModifierGroups": "Removed modifier groups",
+    "replacedModifier": "Previously linked modifier",
+    "replacedRecipe": "Previously linked source recipe",
+    "row": "Row",
+    "success": "Import complete: {created} created, {updated} updated",
+    "summary": "{created} to create, {updated} to update, {failed, plural, one {# row} other {# rows}} with errors",
+    "title": "Import CSV"
+  },
   "ingredients": {
     "actions": {
       "batchDeleteIngredient": {
@@ -33,7 +61,6 @@
           "label": "Actual yield",
           "placeholder": "Please enter your actual yield"
         },
-        "shortfall": "Not enough stock of: {names}. Please restock or count first",
         "success": "Made a batch of {name}",
         "suggestion": {
           "basis": "Based on: median usage on this weekday over the last 8 weeks {typical}, used today {used}, in stock {stock}, per batch {yield}",
@@ -59,11 +86,11 @@
           "label": "Servings wasted",
           "placeholder": "Please enter the servings wasted"
         },
-        "shortfall": "The amount wasted is more than the stock on record for: {names}. Count the stock first",
         "success": "Recorded waste of {name}",
         "title": "Record product waste"
       },
       "recordWaste": {
+        "autoWasted": "The system recently recorded expired stock as waste: {entries}. If you're throwing away the same lot, don't record it again, or it will be deducted twice.",
         "quantity": {
           "label": "Amount wasted",
           "placeholder": "Please enter the amount wasted"
@@ -96,9 +123,31 @@
         "title": "View stock movements"
       }
     },
+    "allergens": {
+      "label": "Allergens",
+      "helperText": "Check what the package or supplier lists. Menu items combine the allergens of the ingredients they use",
+      "options": {
+        "Crustacean": "Crustaceans",
+        "Mango": "Mango",
+        "Peanut": "Peanuts",
+        "Milk": "Milk (cow or goat)",
+        "Egg": "Eggs",
+        "TreeNut": "Tree nuts",
+        "Sesame": "Sesame",
+        "Gluten": "Cereals containing gluten (incl. oats)",
+        "Soybean": "Soybeans",
+        "Fish": "Fish",
+        "Sulfite": "Sulfites"
+      }
+    },
     "batchSuggestion": {
       "label": "Suggested today",
       "value": "{count, plural, one {# batch} other {# batches}}"
+    },
+    "beefOrigins": {
+      "label": "Beef origin",
+      "helperText": "The slaughter country shown on the package. Select every country listed",
+      "placeholder": "Please select your Beef origin"
     },
     "brand": {
       "label": "Brand",
@@ -112,6 +161,10 @@
       "label": "Content unit",
       "placeholder": "Please select your content unit"
     },
+    "geneticallyModified": {
+      "label": "Genetically modified",
+      "helperText": "Check when the package says genetically modified or contains genetically modified ingredients"
+    },
     "image": {
       "label": "Image"
     },
@@ -124,6 +177,17 @@
       "placeholder": "Please enter your inventory unit"
     },
     "label": "Ingredient",
+    "labels": {
+      "confirmed": {
+        "helperText": "Tick this after checking every field above against the package or supplier label. Tick it for ingredients that contain none of them too, such as water, salt or sugar, and check again when the brand or package changes",
+        "label": "Labels checked"
+      },
+      "derivedFromRecipe": "Origin, GMO, allergen and vegetarian labels for house-made ingredients are derived from the source recipe's materials, so there is nothing to fill in here",
+      "missing": {
+        "hint": "The labels have not been checked. Menu items using it show that their label information is incomplete",
+        "label": "Labels not checked"
+      }
+    },
     "lowStock": "Low stock",
     "lowStockReached": "{names} dropped to or below the low stock threshold",
     "lowStockThreshold": {
@@ -146,6 +210,20 @@
     "outOfStock": "Out of stock",
     "oversoldReached": "{names} ran out of stock, but paid orders still stand. Please check the actual stock.",
     "packageRequired": "Please fill in content and unit first",
+    "pieceUnitText": {
+      "label": "Piece unit",
+      "placeholder": "Please enter your Piece unit, such as eggs or slices"
+    },
+    "pieceWeight": {
+      "helperText": "Only needed for ingredients used whole. For example, a shelled egg weighs about 55 g, and recipes then show \"approx. 3 eggs\" next to the amount. Stock and cost aren't affected",
+      "label": "Approximate weight per piece (g)",
+      "placeholder": "Please enter your Approximate weight per piece"
+    },
+    "porkOrigins": {
+      "label": "Pork origin",
+      "helperText": "The slaughter country shown on the package. Select every country listed",
+      "placeholder": "Please select your Pork origin"
+    },
     "price": {
       "label": "Price",
       "placeholder": "Please enter your price"
@@ -161,6 +239,7 @@
       "label": "Days kept after receiving",
       "placeholder": "Please enter your days kept after receiving"
     },
+    "shortfallRecorded": "Not enough stock on record: {items}. Recorded as negative stock; please log the missing receipts or count the stock",
     "supplierId": {
       "label": "Supplier",
       "placeholder": "Please select your Supplier"
@@ -170,6 +249,7 @@
       "placeholder": "Please enter your Stock change notes"
     },
     "unitCode": {
+      "changeWarning": "After changing the unit, enter the stock and the low stock threshold again. The existing lots are cleared and the recounted stock has no expiry date. Recipe quantities are not converted, so update the recipes that use this ingredient.",
       "label": "Unit",
       "placeholder": "Please select your unit"
     },
@@ -177,13 +257,23 @@
       "label": "Unit cost"
     },
     "unlimitedStock": {
-      "helperText": "When checked, stock is not deducted and shortages never mark items as sold out. Cost still counts.",
+      "helperText": "When checked, stock is not deducted and no low-stock notifications are sent. Cost still counts.",
       "label": "Unlimited stock",
-      "recountHint": "Stock was not deducted while unlimited. Please recount."
+      "recountHint": "Stock was not deducted while unlimited. Please recount. The existing lots are cleared and the recounted stock has no expiry date."
     },
     "url": {
       "label": "Product link",
       "placeholder": "Please enter your Product link"
+    },
+    "vegetarian": {
+      "label": "Vegetarian labels",
+      "helperText": "Used to tell whether a menu item is vegan, lacto-ovo, lacto, ovo or plant-based with five pungent spices",
+      "options": {
+        "containsMeat": "Contains meat or seafood",
+        "containsEgg": "Contains egg",
+        "containsMilk": "Contains milk",
+        "containsFivePungent": "Contains the five pungent spices (scallion, garlic, chives, shallot, asafoetida)"
+      }
     }
   },
   "label": "Inventory",
@@ -325,6 +415,7 @@
       "add": "Add ingredient",
       "label": "Purchase order details",
       "noIngredients": "This supplier has no ingredients yet. Assign ingredients to the supplier first.",
+      "packageMissing": "No package size. Set the ingredient's content and unit before ordering",
       "packageQuantity": {
         "label": "Per package"
       },
@@ -337,7 +428,8 @@
       "remove": "Remove ingredient",
       "unitPrice": {
         "label": "Price per package"
-      }
+      },
+      "unlimitedStock": "Unlimited stock, no need to order"
     },
     "label": "Purchase orders",
     "note": {
@@ -407,12 +499,13 @@
         "label": "Delivered package price"
       },
       "purchaseOrder": {
-        "helperText": "The quantities still undelivered on the purchase order are filled in, in stock units. Change them to match what actually arrived."
+        "helperText": "The quantities still undelivered on the purchase order are filled in. Change them to match what actually arrived."
       },
       "receivedAt": {
         "helperText": "If left blank, the time of submission is used"
       },
       "suggestions": "{count, plural, one {Add # low stock ingredient} other {Add # low stock ingredients}}",
+      "undeliveredOrders": "This supplier has purchase orders that haven't fully arrived. If this delivery belongs to one of them, use “Receive delivery” on the purchase order. Otherwise the order stays open and its ingredients won't be added to automatic draft orders:",
       "unit": {
         "label": "Unit",
         "packages": "Packages ({quantity} each)"
@@ -454,7 +547,16 @@
         "success": "Recipe updated",
         "title": "Edit recipe"
       },
+      "exportRecipeBookPdf": {
+        "title": "Export recipe book PDF"
+      },
+      "exportRecipePdf": {
+        "title": "Export PDF"
+      },
       "label": "Actions",
+      "printRecipeRatio": {
+        "title": "Print recipe ratio"
+      },
       "updateRecipe": {
         "success": "Servings updated",
         "title": "Edit servings"
@@ -512,6 +614,7 @@
           "title": "Edit recipe ingredient"
         }
       },
+      "approximatePieces": "approx. {count} {unit}",
       "cost": {
         "label": "Total cost"
       },
@@ -527,6 +630,22 @@
       "unitPrice": {
         "label": "Unit cost"
       }
+    },
+    "instructions": {
+      "actions": {
+        "updateInstructions": {
+          "success": "Instructions updated",
+          "title": "Edit instructions"
+        }
+      },
+      "add": "Add step",
+      "empty": "No instructions yet",
+      "label": "Instructions",
+      "moveDown": "Move down",
+      "moveUp": "Move up",
+      "placeholder": "Please enter your Instructions",
+      "remove": "Remove step",
+      "step": "Step {number}"
     },
     "label": "Recipe",
     "margin": {
@@ -624,16 +743,43 @@
       "placeholder": "Please enter your Website"
     }
   },
+  "takeawayPackaging": {
+    "actions": {
+      "update": {
+        "success": "Takeaway packaging updated",
+        "title": "Edit takeaway packaging"
+      }
+    },
+    "combination": {
+      "label": "Combination"
+    },
+    "cost": {
+      "label": "Cost per cup",
+      "unavailable": "Some packaging has no price yet"
+    },
+    "helperText": "Each takeaway drink sold deducts one packaging recipe, chosen by temperature, cup size and seal, and its cost is counted too. Create the packaging recipes under Recipes first, and add one straw to the sealing film ones. Dine-in drinks, customers' own cups and items without a serving temperature (such as bottled drinks) are not deducted.",
+    "label": "Takeaway packaging",
+    "recipeId": {
+      "placeholder": "Select a packaging recipe",
+      "unset": "Not set, nothing is deducted"
+    }
+  },
   "transactions": {
     "balance": {
       "label": "Stock after"
+    },
+    "createdByEmail": {
+      "label": "Operator email"
+    },
+    "createdByName": {
+      "label": "Operator"
     },
     "label": "Stock movement",
     "note": {
       "label": "Notes",
       "placeholder": "Please enter your Notes"
     },
-    "orderNumber": {
+    "confirmationNumber": {
       "label": "Order number"
     },
     "quantity": {

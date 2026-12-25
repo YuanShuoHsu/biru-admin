@@ -1,5 +1,33 @@
 {
   "createdAt": "创建时间",
+  "imports": {
+    "action": {
+      "label": "结果",
+      "options": {
+        "create": "新增",
+        "error": "错误",
+        "update": "更新"
+      }
+    },
+    "chooseFile": "选择 CSV 文件",
+    "column": "字段",
+    "downloadTemplate": "下载模板",
+    "hint": {
+      "ingredients": "按繁体中文名称比对：同名就更新，没有就新增，不会删除文件里没有的食材。更新时，选填字段留空会保持原值。任一行有错误，整个文件都不会写入。期初库存（inventoryLevel）只用于新增的食材；已有食材这一栏请留空，改用盘点调整，否则会列为错误。标示字段填 true 或 false；过敏原（allergens）填代码（例如 Milk），产地（porkOrigins、beefOrigins）填两位国家代码（例如 US），多个值以顿号或换行分隔。核对完包装标示的食材，把 labelsConfirmed 填 true。自制食材在 recipe 填来源食谱的繁体中文名称，采购、保存天数与标示字段请留空；填别的食谱会改绑，请在预览确认“原本绑定的来源食谱”。采购食材已填采购、保存天数或标示资料时，请到食材页改成自制。",
+      "recipes": "按繁体中文名称比对：同名就更新，没有就新增，不会删除文件里没有的食谱。更新时，选填字段留空会保持原值；材料（ingredients）有填时会整份替换，原本有但文件没写的材料会被移除，请在预览确认“移除的材料”。有填定制选项（modifier）时会改绑到该选项，请在预览确认“原本绑定的定制选项”。与菜单品项同名的食谱会自动绑定到该品项，不列在这一页。任一行有错误，整个文件都不会写入。",
+      "suppliers": "按供应商名称比对：同名就更新，没有就新增，不会删除文件里没有的供应商。更新时，选填字段留空会保持原值。任一行有错误，整个文件都不会写入。"
+    },
+    "message": "错误信息",
+    "name": "名称",
+    "removedIngredients": "移除的材料",
+    "removedModifierGroups": "移除的选项组",
+    "replacedModifier": "原本绑定的定制选项",
+    "replacedRecipe": "原本绑定的来源食谱",
+    "row": "行号",
+    "success": "导入完成：新增 {created} 条、更新 {updated} 条",
+    "summary": "新增 {created} 条、更新 {updated} 条、错误 {failed} 行",
+    "title": "导入 CSV"
+  },
   "ingredients": {
     "actions": {
       "batchDeleteIngredient": {
@@ -33,7 +61,6 @@
           "label": "实际产量",
           "placeholder": "请输入您的实际产量"
         },
-        "shortfall": "原料库存不足：{names}。请先进货或盘点",
         "success": "已制作一批 {name}",
         "suggestion": {
           "basis": "依据：近 8 周同星期用量中位数 {typical}，今天已用 {used}，目前库存 {stock}，每批 {yield}",
@@ -59,11 +86,11 @@
           "label": "报废份数",
           "placeholder": "请输入您的报废份数"
         },
-        "shortfall": "报废量超过账上数量：{names}。请先盘点",
         "success": "已登记 {name} 的报废",
         "title": "报废成品"
       },
       "recordWaste": {
+        "autoWasted": "系统最近已把到期的食材自动登记为过期报废：{entries}。如果丢掉的是同一批，请不要再登记，否则会重复扣库存。",
         "quantity": {
           "label": "报废量",
           "placeholder": "请输入您的报废量"
@@ -96,9 +123,31 @@
         "title": "查看库存进出"
       }
     },
+    "allergens": {
+      "label": "过敏原",
+      "helperText": "依包装或供应商标示勾选，菜单品项会依用到的食材合并显示",
+      "options": {
+        "Crustacean": "甲壳类",
+        "Mango": "芒果",
+        "Peanut": "花生",
+        "Milk": "牛奶羊奶",
+        "Egg": "蛋",
+        "TreeNut": "坚果类",
+        "Sesame": "芝麻",
+        "Gluten": "含麸质的谷物（含燕麦）",
+        "Soybean": "大豆",
+        "Fish": "鱼类",
+        "Sulfite": "亚硫酸盐"
+      }
+    },
     "batchSuggestion": {
       "label": "今日建议量",
       "value": "{count, plural, other {# 批}}"
+    },
+    "beefOrigins": {
+      "label": "牛肉产地",
+      "helperText": "依包装标示填写屠宰国，有多个国家时都要选",
+      "placeholder": "请选择您的牛肉产地"
     },
     "brand": {
       "label": "品牌",
@@ -112,6 +161,10 @@
       "label": "内容量单位",
       "placeholder": "请选择您的内容量单位"
     },
+    "geneticallyModified": {
+      "label": "转基因",
+      "helperText": "包装标示「基因改造」或「含基因改造」时勾选"
+    },
     "image": {
       "label": "图片"
     },
@@ -124,6 +177,17 @@
       "placeholder": "请输入您的库存单位"
     },
     "label": "食材",
+    "labels": {
+      "confirmed": {
+        "helperText": "依包装或供应商标示核对完上面各栏再勾选；都不含的食材（例如水、盐、糖）也要勾选，换品牌或包装时请重新核对",
+        "label": "标示已核对"
+      },
+      "derivedFromRecipe": "自制半成品的产地、转基因、过敏原与素食标示由来源食谱的原料推算，不需要在这里填写",
+      "missing": {
+        "hint": "还没核对标示；用到它的菜单品项会显示标示信息不完整",
+        "label": "标示未核对"
+      }
+    },
     "lowStock": "低库存",
     "lowStockReached": "{names} 已降到低库存警示量以下",
     "lowStockThreshold": {
@@ -146,6 +210,20 @@
     "outOfStock": "无库存",
     "oversoldReached": "{names} 库存不足，但已付款的订单仍会成立，请确认实际库存",
     "packageRequired": "请先填写内容量与单位",
+    "pieceUnitText": {
+      "label": "个数单位",
+      "placeholder": "请输入您的个数单位，例如颗、片"
+    },
+    "pieceWeight": {
+      "helperText": "整颗、整片使用的食材才需要填，例如鸡蛋去壳每颗约 55 克，食谱会在用量旁显示“约 3 颗”；不影响库存与成本",
+      "label": "每个约重（克）",
+      "placeholder": "请输入您的每个约重"
+    },
+    "porkOrigins": {
+      "label": "猪肉产地",
+      "helperText": "依包装标示填写屠宰国，有多个国家时都要选",
+      "placeholder": "请选择您的猪肉产地"
+    },
     "price": {
       "label": "价格",
       "placeholder": "请输入您的价格"
@@ -161,6 +239,7 @@
       "label": "进货后保存天数",
       "placeholder": "请输入您的进货后保存天数"
     },
+    "shortfallRecorded": "账上不足：{items}，已记为负数，请补登进货或盘点",
     "supplierId": {
       "label": "供应商",
       "placeholder": "请选择您的供应商"
@@ -170,6 +249,7 @@
       "placeholder": "请输入您的库存异动备注"
     },
     "unitCode": {
+      "changeWarning": "更换计量单位后，请重新填写库存与低库存警示量。原有批次会清除，重新盘点的库存没有到期日。食谱用量不会换算，请修改使用这个食材的食谱。",
       "label": "计量单位",
       "placeholder": "请选择您的计量单位"
     },
@@ -177,13 +257,23 @@
       "label": "单位成本"
     },
     "unlimitedStock": {
-      "helperText": "勾选后不扣库存，也不会因库存不足而售完，成本照算",
+      "helperText": "勾选后不扣库存，也不会通知库存不足，成本照算",
       "label": "不限量",
-      "recountHint": "不限量期间未扣库存，请重新盘点"
+      "recountHint": "不限量期间未扣库存，请重新盘点。原有批次会清除，盘点的库存没有到期日"
     },
     "url": {
       "label": "商品链接",
       "placeholder": "请输入您的商品链接"
+    },
+    "vegetarian": {
+      "label": "素食判定",
+      "helperText": "用来判断菜单品项属于全素、蛋奶素、奶素、蛋素或植物五辛素",
+      "options": {
+        "containsMeat": "含肉类或海鲜",
+        "containsEgg": "含蛋",
+        "containsMilk": "含奶",
+        "containsFivePungent": "含五辛（葱、蒜、韭、荞、兴渠）"
+      }
     }
   },
   "label": "库存",
@@ -325,6 +415,7 @@
       "add": "加入食材",
       "label": "采购单明细",
       "noIngredients": "这家供应商还没有供应的食材，请先在供应商设置食材。",
+      "packageMissing": "未设置包装规格，请先在食材填写内容量与单位才能订货",
       "packageQuantity": {
         "label": "每包量"
       },
@@ -337,7 +428,8 @@
       "remove": "移除食材",
       "unitPrice": {
         "label": "每包单价"
-      }
+      },
+      "unlimitedStock": "不限量的食材不需要订货"
     },
     "label": "采购单",
     "note": {
@@ -407,12 +499,13 @@
         "label": "到货包装价钱"
       },
       "purchaseOrder": {
-        "helperText": "已带入采购单上尚未到货的数量（库存单位），请依实际到货修改"
+        "helperText": "已带入采购单上尚未到货的数量，请依实际到货修改"
       },
       "receivedAt": {
         "helperText": "未填写时为提交当下"
       },
       "suggestions": "带入 {count} 项低库存的食材",
+      "undeliveredOrders": "这家供应商有已下单、还没全部到货的采购单。如果收的是单上的货，请改从采购单按「点收进货」，否则采购单不会结案，单上的食材之后也不会自动列入采购单草稿：",
       "unit": {
         "label": "单位",
         "packages": "包（每包 {quantity}）"
@@ -454,7 +547,16 @@
         "success": "已更新食谱",
         "title": "编辑食谱"
       },
+      "exportRecipeBookPdf": {
+        "title": "导出整本食谱 PDF"
+      },
+      "exportRecipePdf": {
+        "title": "导出 PDF"
+      },
       "label": "操作",
+      "printRecipeRatio": {
+        "title": "打印比例小抄"
+      },
       "updateRecipe": {
         "success": "已更新份量",
         "title": "编辑份量"
@@ -512,6 +614,7 @@
           "title": "编辑材料"
         }
       },
+      "approximatePieces": "约 {count} {unit}",
       "cost": {
         "label": "总成本"
       },
@@ -527,6 +630,22 @@
       "unitPrice": {
         "label": "单位成本"
       }
+    },
+    "instructions": {
+      "actions": {
+        "updateInstructions": {
+          "success": "已更新制作步骤",
+          "title": "编辑制作步骤"
+        }
+      },
+      "add": "新增步骤",
+      "empty": "尚未设置制作步骤",
+      "label": "制作步骤",
+      "moveDown": "下移",
+      "moveUp": "上移",
+      "placeholder": "请输入您的制作步骤",
+      "remove": "移除步骤",
+      "step": "步骤 {number}"
     },
     "label": "食谱",
     "margin": {
@@ -624,16 +743,43 @@
       "placeholder": "请输入您的网站"
     }
   },
+  "takeawayPackaging": {
+    "actions": {
+      "update": {
+        "success": "已更新外带包材",
+        "title": "编辑外带包材"
+      }
+    },
+    "combination": {
+      "label": "组合"
+    },
+    "cost": {
+      "label": "每杯成本",
+      "unavailable": "包材单价未填齐"
+    },
+    "helperText": "每卖出一杯外带饮料，就按冷热、杯型和封口扣一份包材食谱，成本也一起计入。请先在“食谱”新建包材食谱，封膜的食谱记得放一根吸管。堂食、自备杯和没有设置冷热供应的品项（例如瓶装饮料）不扣。",
+    "label": "外带包材",
+    "recipeId": {
+      "placeholder": "请选择包材食谱",
+      "unset": "尚未设置，不扣包材"
+    }
+  },
   "transactions": {
     "balance": {
       "label": "异动后库存"
+    },
+    "createdByEmail": {
+      "label": "操作人邮箱"
+    },
+    "createdByName": {
+      "label": "操作人"
     },
     "label": "库存进出",
     "note": {
       "label": "备注",
       "placeholder": "请输入您的备注"
     },
-    "orderNumber": {
+    "confirmationNumber": {
       "label": "订单编号"
     },
     "quantity": {

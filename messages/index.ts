@@ -25,8 +25,12 @@ import organizations from "./en/organizations.json";
 import payrollRuleSets from "./en/payrollRuleSets.json";
 import pointReports from "./en/pointReports.json";
 import pointSettings from "./en/pointSettings.json";
+import prepaid from "./en/prepaid.json";
+import promotions from "./en/promotions.json";
+import pushNotifications from "./en/pushNotifications.json";
 import quant from "./en/quant.json";
 import reports from "./en/reports.json";
+import reservations from "./en/reservations.json";
 import storeLayout from "./en/storeLayout.json";
 import storePhotos from "./en/storePhotos.json";
 import validation from "./en/validation.json";
@@ -60,8 +64,12 @@ const messages = {
   payrollRuleSets,
   pointReports,
   pointSettings,
+  prepaid,
+  promotions,
+  pushNotifications,
   quant,
   reports,
+  reservations,
   storeLayout,
   storePhotos,
   validation,

@@ -1,5 +1,33 @@
 {
   "createdAt": "建立時間",
+  "imports": {
+    "action": {
+      "label": "結果",
+      "options": {
+        "create": "新增",
+        "error": "錯誤",
+        "update": "更新"
+      }
+    },
+    "chooseFile": "選擇 CSV 檔案",
+    "column": "欄位",
+    "downloadTemplate": "下載範本",
+    "hint": {
+      "ingredients": "以繁體中文名稱比對：同名就更新，沒有就新增，不會刪除檔案裡沒有的食材。更新時，選填欄位留白會維持原值。任一列有錯誤，整個檔案都不會寫入。期初庫存（inventoryLevel）只用於新增的食材；既有食材這一欄請留白，改用盤點調整，否則會列為錯誤。標示欄位填 true 或 false；過敏原（allergens）填代碼（例如 Milk），產地（porkOrigins、beefOrigins）填兩碼國家代碼（例如 US），多個值以頓號或換行分開。核對完包裝標示的食材，把 labelsConfirmed 填 true。自製食材在 recipe 填來源食譜的繁體中文名稱，採購、保存天數與標示欄位請留白；填別的食譜會改綁，請在預覽確認「原本綁定的來源食譜」。採購食材已填採購、保存天數或標示資料時，請到食材頁改成自製。",
+      "recipes": "以繁體中文名稱比對：同名就更新，沒有就新增，不會刪除檔案裡沒有的食譜。更新時，選填欄位留白會維持原值；材料（ingredients）有填時會整份取代，原本有但檔案沒寫的材料會被移除，請在預覽確認「移除的材料」。有填客製化選項（modifier）時會改綁到該選項，請在預覽確認「原本綁定的客製化選項」。與菜單品項同名的食譜會自動綁定到該品項，不列在這一頁。任一列有錯誤，整個檔案都不會寫入。",
+      "suppliers": "以供應商名稱比對：同名就更新，沒有就新增，不會刪除檔案裡沒有的供應商。更新時，選填欄位留白會維持原值。任一列有錯誤，整個檔案都不會寫入。"
+    },
+    "message": "錯誤訊息",
+    "name": "名稱",
+    "removedIngredients": "移除的材料",
+    "removedModifierGroups": "移除的選項群組",
+    "replacedModifier": "原本綁定的客製化選項",
+    "replacedRecipe": "原本綁定的來源食譜",
+    "row": "列號",
+    "success": "匯入完成：新增 {created} 筆、更新 {updated} 筆",
+    "summary": "新增 {created} 筆、更新 {updated} 筆、錯誤 {failed} 列",
+    "title": "匯入 CSV"
+  },
   "ingredients": {
     "actions": {
       "batchDeleteIngredient": {
@@ -33,7 +61,6 @@
           "label": "實際產量",
           "placeholder": "請輸入您的實際產量"
         },
-        "shortfall": "原料庫存不足：{names}。請先進貨或盤點",
         "success": "已製作一批 {name}",
         "suggestion": {
           "basis": "依據：近 8 週同星期用量中位數 {typical}，今天已用 {used}，目前庫存 {stock}，每批 {yield}",
@@ -59,11 +86,11 @@
           "label": "報廢份數",
           "placeholder": "請輸入您的報廢份數"
         },
-        "shortfall": "報廢量超過帳上數量：{names}。請先盤點",
         "success": "已登記 {name} 的報廢",
         "title": "報廢成品"
       },
       "recordWaste": {
+        "autoWasted": "系統最近已把到期的食材自動登記為過期報廢：{entries}。如果丟掉的是同一批，請不要再登記，否則會重複扣庫存。",
         "quantity": {
           "label": "報廢量",
           "placeholder": "請輸入您的報廢量"
@@ -96,9 +123,31 @@
         "title": "查看庫存進出"
       }
     },
+    "allergens": {
+      "label": "過敏原",
+      "helperText": "依包裝或供應商標示勾選，菜單品項會依用到的食材合併顯示",
+      "options": {
+        "Crustacean": "甲殼類",
+        "Mango": "芒果",
+        "Peanut": "花生",
+        "Milk": "牛奶羊奶",
+        "Egg": "蛋",
+        "TreeNut": "堅果類",
+        "Sesame": "芝麻",
+        "Gluten": "含麩質之穀物（含燕麥）",
+        "Soybean": "大豆",
+        "Fish": "魚類",
+        "Sulfite": "亞硫酸鹽"
+      }
+    },
     "batchSuggestion": {
       "label": "今日建議量",
       "value": "{count, plural, other {# 批}}"
+    },
+    "beefOrigins": {
+      "label": "牛肉產地",
+      "helperText": "依包裝標示填寫屠宰國，有多個國家時都要選",
+      "placeholder": "請選擇您的牛肉產地"
     },
     "brand": {
       "label": "品牌",
@@ -112,6 +161,10 @@
       "label": "內容量單位",
       "placeholder": "請選擇您的內容量單位"
     },
+    "geneticallyModified": {
+      "label": "基因改造",
+      "helperText": "包裝標示「基因改造」或「含基因改造」時勾選"
+    },
     "image": {
       "label": "圖片"
     },
@@ -124,6 +177,17 @@
       "placeholder": "請輸入您的庫存單位"
     },
     "label": "食材",
+    "labels": {
+      "confirmed": {
+        "helperText": "依包裝或供應商標示核對完上面各欄再勾選；都不含的食材（例如水、鹽、糖）也要勾選，換品牌或包裝時請重新核對",
+        "label": "標示已核對"
+      },
+      "derivedFromRecipe": "自製半成品的產地、基改、過敏原與素食標示由來源食譜的原料推算，不需要在這裡填寫",
+      "missing": {
+        "hint": "還沒核對標示；用到它的菜單品項會顯示標示資料不完整",
+        "label": "標示未核對"
+      }
+    },
     "lowStock": "低庫存",
     "lowStockReached": "{names} 已降到低庫存警示量以下",
     "lowStockThreshold": {
@@ -146,6 +210,20 @@
     "outOfStock": "無庫存",
     "oversoldReached": "{names} 庫存不足，但已付款的訂單仍會成立，請確認實際庫存",
     "packageRequired": "請先填寫內容量與單位",
+    "pieceUnitText": {
+      "label": "個數單位",
+      "placeholder": "請輸入您的個數單位，例如顆、片"
+    },
+    "pieceWeight": {
+      "helperText": "整顆、整片使用的食材才需要填，例如雞蛋去殼每顆約 55 公克，食譜會在用量旁顯示「約 3 顆」；不影響庫存與成本",
+      "label": "每個約重（公克）",
+      "placeholder": "請輸入您的每個約重"
+    },
+    "porkOrigins": {
+      "label": "豬肉產地",
+      "helperText": "依包裝標示填寫屠宰國，有多個國家時都要選",
+      "placeholder": "請選擇您的豬肉產地"
+    },
     "price": {
       "label": "價格",
       "placeholder": "請輸入您的價格"
@@ -161,6 +239,7 @@
       "label": "進貨後保存天數",
       "placeholder": "請輸入您的進貨後保存天數"
     },
+    "shortfallRecorded": "帳上不足：{items}，已記為負數，請補登進貨或盤點",
     "supplierId": {
       "label": "供應商",
       "placeholder": "請選擇您的供應商"
@@ -170,6 +249,7 @@
       "placeholder": "請輸入您的庫存異動備註"
     },
     "unitCode": {
+      "changeWarning": "更換計量單位後，請重新填寫庫存與低庫存警示量。原有批次會清除，重新盤點的庫存沒有到期日。食譜用量不會換算，請修改使用這個食材的食譜。",
       "label": "計量單位",
       "placeholder": "請選擇您的計量單位"
     },
@@ -177,13 +257,23 @@
       "label": "單位成本"
     },
     "unlimitedStock": {
-      "helperText": "勾選後不扣庫存，也不會因庫存不足而售完，成本照算",
+      "helperText": "勾選後不扣庫存，也不會通知庫存不足，成本照算",
       "label": "不限量",
-      "recountHint": "不限量期間未扣庫存，請重新盤點"
+      "recountHint": "不限量期間未扣庫存，請重新盤點。原有批次會清除，盤點的庫存沒有到期日"
     },
     "url": {
       "label": "商品連結",
       "placeholder": "請輸入您的商品連結"
+    },
+    "vegetarian": {
+      "label": "素食判定",
+      "helperText": "用來判斷菜單品項屬於全素、蛋奶素、奶素、蛋素或植物五辛素",
+      "options": {
+        "containsMeat": "含肉類或海鮮",
+        "containsEgg": "含蛋",
+        "containsMilk": "含奶",
+        "containsFivePungent": "含五辛（蔥、蒜、韭、蕎、興渠）"
+      }
     }
   },
   "label": "庫存",
@@ -325,6 +415,7 @@
       "add": "加入食材",
       "label": "採購單明細",
       "noIngredients": "這家供應商還沒有供應的食材，請先在供應商設定食材。",
+      "packageMissing": "未設定包裝規格，請先在食材填寫內容量與單位才能叫貨",
       "packageQuantity": {
         "label": "每包量"
       },
@@ -337,7 +428,8 @@
       "remove": "移除食材",
       "unitPrice": {
         "label": "每包單價"
-      }
+      },
+      "unlimitedStock": "不限量的食材不需要叫貨"
     },
     "label": "採購單",
     "note": {
@@ -407,12 +499,13 @@
         "label": "到貨包裝價錢"
       },
       "purchaseOrder": {
-        "helperText": "已帶入採購單上尚未到貨的數量（庫存單位），請依實際到貨修改"
+        "helperText": "已帶入採購單上尚未到貨的數量，請依實際到貨修改"
       },
       "receivedAt": {
         "helperText": "未填寫時為送出當下"
       },
       "suggestions": "帶入 {count} 項低庫存的食材",
+      "undeliveredOrders": "這家供應商有已下單、還沒全部到貨的採購單。如果收的是單上的貨，請改從採購單按「點收進貨」，否則採購單不會結案，單上的食材之後也不會自動列入採購單草稿：",
       "unit": {
         "label": "單位",
         "packages": "包（每包 {quantity}）"
@@ -454,7 +547,16 @@
         "success": "已更新食譜",
         "title": "編輯食譜"
       },
+      "exportRecipeBookPdf": {
+        "title": "匯出整本食譜 PDF"
+      },
+      "exportRecipePdf": {
+        "title": "匯出 PDF"
+      },
       "label": "操作",
+      "printRecipeRatio": {
+        "title": "列印比例小抄"
+      },
       "updateRecipe": {
         "success": "已更新份量",
         "title": "編輯份量"
@@ -512,6 +614,7 @@
           "title": "編輯材料"
         }
       },
+      "approximatePieces": "約 {count} {unit}",
       "cost": {
         "label": "總成本"
       },
@@ -527,6 +630,22 @@
       "unitPrice": {
         "label": "單位成本"
       }
+    },
+    "instructions": {
+      "actions": {
+        "updateInstructions": {
+          "success": "已更新製作步驟",
+          "title": "編輯製作步驟"
+        }
+      },
+      "add": "新增步驟",
+      "empty": "尚未設定製作步驟",
+      "label": "製作步驟",
+      "moveDown": "下移",
+      "moveUp": "上移",
+      "placeholder": "請輸入您的製作步驟",
+      "remove": "移除步驟",
+      "step": "步驟 {number}"
     },
     "label": "食譜",
     "margin": {
@@ -624,16 +743,43 @@
       "placeholder": "請輸入您的網站"
     }
   },
+  "takeawayPackaging": {
+    "actions": {
+      "update": {
+        "success": "已更新外帶包材",
+        "title": "編輯外帶包材"
+      }
+    },
+    "combination": {
+      "label": "組合"
+    },
+    "cost": {
+      "label": "每杯成本",
+      "unavailable": "包材單價未填齊"
+    },
+    "helperText": "每賣出一杯外帶飲料，就依冷熱、杯型和封口扣一份包材食譜，成本也一起計入。請先在「食譜」建立包材食譜，封膜的食譜記得放一支吸管。內用、自備杯和沒有設定冷熱供應的品項（例如瓶裝飲料）不扣。",
+    "label": "外帶包材",
+    "recipeId": {
+      "placeholder": "請選擇包材食譜",
+      "unset": "尚未設定，不扣包材"
+    }
+  },
   "transactions": {
     "balance": {
       "label": "異動後庫存"
+    },
+    "createdByEmail": {
+      "label": "操作人信箱"
+    },
+    "createdByName": {
+      "label": "操作人"
     },
     "label": "庫存進出",
     "note": {
       "label": "備註",
       "placeholder": "請輸入您的備註"
     },
-    "orderNumber": {
+    "confirmationNumber": {
       "label": "訂單編號"
     },
     "quantity": {

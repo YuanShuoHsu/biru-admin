@@ -20,7 +20,7 @@
   },
   "availability": {
     "autoSoldOut": "售完（自动）",
-    "autoSoldOutHint": "剩余数量归零或食材不足，系统自动设为售完；补货后会自动恢复供应。",
+    "autoSoldOutHint": "剩余数量归零，系统自动设为售完；补货后会自动恢复供应。",
     "label": "供应状态",
     "options": {
       "Discontinued": "已停售",
@@ -33,6 +33,7 @@
     "helperText": "未勾选的方式在点餐页会显示为不供应",
     "label": "销售方式"
   },
+  "catalogNotice": "品项名称、说明、图片、分类与选项由品牌商品目录统一维护；本店在这里管理上架、供应状态、售价与工作站。",
   "createdAt": "创建时间",
   "description": {
     "label": "描述",
@@ -45,9 +46,6 @@
   "inLanguage": {
     "label": "语言",
     "options": {
-      "en": "英文",
-      "ja": "日文",
-      "ko": "韩文",
       "zh-CN": "简体中文",
       "zh-TW": "繁体中文"
     },
@@ -55,39 +53,22 @@
   },
   "items": {
     "actions": {
-      "batchDeleteItem": {
-        "cancel": {
-          "label": "取消批量删除品项"
-        },
-        "submit": {
-          "confirm": "确定要删除以下 <bold>{count} 条品项</bold>吗？定价设置将一并删除。",
-          "error": "批量删除品项失败",
-          "label": "删除所选品项（{count}）",
-          "success": "已删除 {count} 条品项"
-        },
-        "title": "批量删除品项"
-      },
       "createItem": {
         "success": "成功新增品项 {name}",
         "title": "新增品项"
       },
       "deleteItem": {
         "confirm": "确定要删除 <bold>{name}</bold> 吗？定价设置将一并删除。",
-        "error": "删除品项 {name} 失败",
         "success": "成功删除品项 {name}",
         "title": "删除品项"
       },
       "label": "操作",
-      "manageItem": {
-        "title": "管理品项"
-      },
       "reorderItem": {
         "cancel": {
           "label": "取消品项排序"
         },
         "save": {
           "confirm": "确定要保存<bold>品项</bold>排序吗？",
-          "error": "排序保存失败",
           "label": "保存品项排序",
           "success": "排序已保存"
         },
@@ -97,62 +78,6 @@
         "success": "成功更新品项 {name}",
         "title": "编辑品项"
       }
-    },
-    "addOns": {
-      "actions": {
-        "batchDeleteAddOn": {
-          "cancel": {
-            "label": "取消批量删除加购"
-          },
-          "submit": {
-            "confirm": "确定要删除以下 <bold>{count} 条加购</bold>吗？",
-            "error": "批量删除加购失败",
-            "label": "删除所选加购（{count}）",
-            "success": "已删除 {count} 条加购"
-          },
-          "title": "批量删除加购"
-        },
-        "createAddOn": {
-          "success": "成功新增{name}",
-          "title": "新增加购"
-        },
-        "deleteAddOn": {
-          "confirm": "确定要删除 <bold>{name}</bold> 吗？",
-          "error": "删除{name}失败",
-          "success": "成功删除{name}",
-          "title": "删除加购"
-        },
-        "label": "操作",
-        "reorderAddOn": {
-          "cancel": {
-            "label": "取消加购排序"
-          },
-          "save": {
-            "confirm": "确定要保存<bold>加购</bold>排序吗？",
-            "error": "排序保存失败",
-            "label": "保存加购排序",
-            "success": "排序已保存"
-          },
-          "title": "加购排序"
-        },
-        "updateAddOn": {
-          "success": "成功更新{name}",
-          "title": "编辑加购"
-        }
-      },
-      "addOnMenuItemId": {
-        "label": "加购品项",
-        "placeholder": "请选择您的加购品项"
-      },
-      "addOnMenuSectionId": {
-        "label": "加购分组",
-        "placeholder": "请选择您的加购分组"
-      },
-      "displayName": {
-        "menuItem": "加购分组 {menuSection} 加购品项 {menuItem}",
-        "menuSection": "加购分组 {menuSection}"
-      },
-      "label": "加购"
     },
     "description": {
       "label": "描述",
@@ -167,49 +92,25 @@
       "placeholder": "请输入您的图片网址"
     },
     "label": "品项",
-    "modifierGroups": {
-      "actions": {
-        "attach": {
-          "success": "成功挂载选项组 {name}",
-          "title": "挂载选项组"
-        },
-        "batchDetach": {
-          "cancel": {
-            "label": "取消批量解除选项组挂载"
-          },
-          "submit": {
-            "confirm": "确定要解除所选的 <bold>{count} 条选项组挂载</bold>吗？此操作不会删除组本身。",
-            "error": "批量解除选项组挂载失败",
-            "label": "解除所选选项组挂载（{count}）",
-            "success": "已解除 {count} 条选项组挂载"
-          },
-          "title": "批量解除选项组挂载"
-        },
-        "detach": {
-          "confirm": "确定要解除 <bold>{name}</bold> 的挂载吗？此操作不会删除组本身。",
-          "error": "解除 {name} 挂载失败",
-          "success": "成功解除 {name} 挂载",
-          "title": "解除挂载"
-        },
-        "label": "操作",
-        "reorder": {
-          "cancel": {
-            "label": "取消选项组排序"
-          },
-          "save": {
-            "confirm": "确定要保存<bold>选项组</bold>排序吗？",
-            "error": "排序保存失败",
-            "label": "保存选项组排序",
-            "success": "排序已保存"
-          },
-          "title": "选项组排序"
-        }
+    "labels": {
+      "description": "由这家门店的食谱与食材推算，开店前逐项核对；换食材或改食谱后会随之更新",
+      "dietMismatch": "饮食限制标为「{diet}」，但食谱推算不符",
+      "geneticallyModified": "含转基因",
+      "incomplete": "有食材标示未核对",
+      "label": "菜单标示",
+      "origins": {
+        "beef": "牛肉产地",
+        "pork": "猪肉产地"
       },
-      "group": {
-        "label": "选项组",
-        "placeholder": "请选择您的选项组"
-      },
-      "label": "选项"
+      "underivable": "没有食谱，无法推算",
+      "vegetarianCategory": {
+        "Vegan": "全素或纯素",
+        "Ovo": "蛋素",
+        "Lacto": "奶素",
+        "OvoLacto": "奶蛋素",
+        "FivePungent": "植物五辛素",
+        "None": "非素食"
+      }
     },
     "name": {
       "label": "品项名称",
@@ -319,51 +220,33 @@
     "sectionHelperText": "未指定时沿用上层分类的设置；都未指定时在所有工作站显示"
   },
   "label": "菜单",
-  "modifierGroups": {
+  "listings": {
     "actions": {
-      "batchDeleteGroup": {
-        "cancel": {
-          "label": "取消批量删除选项组"
-        },
-        "submit": {
-          "confirm": "确定要删除以下 <bold>{count} 条选项组</bold>吗？组内的选项将一并删除，已挂载这些组的品项也将不再提供这些选项。",
-          "error": "批量删除选项组失败",
-          "label": "删除所选选项组（{count}）",
-          "success": "已删除 {count} 条选项组"
-        },
-        "title": "批量删除选项组"
-      },
-      "createGroup": {
-        "success": "成功新增选项组 {name}",
-        "title": "新增选项组"
-      },
-      "deleteGroup": {
-        "confirm": "确定要删除 <bold>{name}</bold> 吗？组内的选项将一并删除，已挂载此组的品项也将不再提供这些选项。",
-        "error": "删除选项组 {name} 失败",
-        "success": "成功删除选项组 {name}",
-        "title": "删除选项组"
+      "createListing": {
+        "success": "成功上架 {name}",
+        "title": "上架品项"
       },
       "label": "操作",
-      "reorderGroup": {
-        "cancel": {
-          "label": "取消选项组排序"
-        },
-        "save": {
-          "confirm": "确定要保存<bold>选项组</bold>排序吗？",
-          "error": "排序保存失败",
-          "label": "保存选项组排序",
-          "success": "排序已保存"
-        },
-        "title": "选项组排序"
-      },
-      "updateGroup": {
-        "success": "成功更新选项组 {name}",
-        "title": "编辑选项组"
-      },
-      "viewModifiers": {
-        "title": "查看选项"
+      "updateListing": {
+        "title": "编辑上架设置"
       }
     },
+    "followBrandPrice": "跟随品牌",
+    "label": "上架管理",
+    "listed": {
+      "discontinued": "已上架，但品牌已停止供应",
+      "label": "上架状态",
+      "options": {
+        "false": "未上架",
+        "true": "已上架"
+      },
+      "sectionHidden": "已上架，但分类隐藏中"
+    },
+    "priceHelperText": "{hasSuggestedPrice, select, true {留空时跟随品牌，目前建议售价 {price}} other {留空时跟随品牌，品牌还没设置建议售价}}",
+    "priceSetByBrand": "本店未开放自定义售价，售价与促销价依品牌设置",
+    "promoPriceIgnored": "{price}（高于原价，不会套用）"
+  },
+  "modifierGroups": {
     "displayName": {
       "label": "组名称",
       "placeholder": "请输入您的组名称"
@@ -381,25 +264,12 @@
   },
   "modifiers": {
     "actions": {
-      "batchDeleteModifier": {
-        "cancel": {
-          "label": "取消批量删除选项"
-        },
-        "submit": {
-          "confirm": "确定要删除以下 <bold>{count} 条选项</bold>吗？",
-          "error": "批量删除选项失败",
-          "label": "删除所选选项（{count}）",
-          "success": "已删除 {count} 条选项"
-        },
-        "title": "批量删除选项"
-      },
       "createModifier": {
         "success": "成功新增选项 {name}",
         "title": "新增选项"
       },
       "deleteModifier": {
         "confirm": "确定要删除 <bold>{name}</bold> 吗？",
-        "error": "删除选项 {name} 失败",
         "success": "成功删除选项 {name}",
         "title": "删除选项"
       },
@@ -410,7 +280,6 @@
         },
         "save": {
           "confirm": "确定要保存<bold>选项</bold>排序吗？",
-          "error": "排序保存失败",
           "label": "保存选项排序",
           "success": "排序已保存"
         },
@@ -430,7 +299,9 @@
         "helperText": "按选了此选项的品项与加购份数合计；登录会员按当日累计计算，未登录的客人按每笔订单计算"
       }
     },
+    "label": "选项",
     "priceAdjustment": {
+      "helperText": "{hasBrandPrice, select, true {留空时跟随品牌，目前加价 {price}} other {留空时跟随品牌，目前不加价}}",
       "label": "加价金额",
       "placeholder": "请输入您的加价金额"
     }
@@ -448,31 +319,12 @@
   "reorder": "排序",
   "sections": {
     "actions": {
-      "addSubsection": {
-        "title": "新增子分类"
-      },
-      "backToSections": {
-        "title": "返回分类"
-      },
-      "batchDeleteSection": {
-        "cancel": {
-          "label": "取消批量删除分类"
-        },
-        "submit": {
-          "confirm": "确定要删除以下 <bold>{count} 条分类</bold>吗？子分类与品项将一并删除。",
-          "error": "批量删除分类失败",
-          "label": "删除所选分类（{count}）",
-          "success": "已删除 {count} 条分类"
-        },
-        "title": "批量删除分类"
-      },
       "createSection": {
         "success": "成功新增分类 {name}",
         "title": "新增分类"
       },
       "deleteSection": {
         "confirm": "确定要删除 <bold>{name}</bold> 吗？子分类与品项将一并删除。",
-        "error": "删除分类 {name} 失败",
         "success": "成功删除分类 {name}",
         "title": "删除分类"
       },
@@ -483,7 +335,6 @@
         },
         "save": {
           "confirm": "确定要保存<bold>分类</bold>排序吗？",
-          "error": "排序保存失败",
           "label": "保存分类排序",
           "success": "排序已保存"
         },
@@ -492,15 +343,21 @@
       "updateSection": {
         "success": "成功更新分类 {name}",
         "title": "编辑分类"
-      },
-      "viewItems": {
-        "title": "查看品项"
       }
     },
-    "allItems": "所有品项",
     "description": {
       "label": "描述",
       "placeholder": "请输入您的分类描述"
+    },
+    "hidden": {
+      "helperText": "开启后，这个分类与其下所有品项不会出现在本店的点餐页",
+      "label": "在本店点餐菜单隐藏",
+      "options": {
+        "byParent": "随上层分类隐藏",
+        "false": "显示",
+        "true": "隐藏"
+      },
+      "status": "点餐菜单"
     },
     "label": "分类",
     "name": {

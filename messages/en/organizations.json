@@ -80,7 +80,81 @@
     }
   },
   "createdAt": "Created",
+  "diningTables": {
+    "actions": {
+      "batchDelete": {
+        "cancel": "Cancel batch delete",
+        "submit": "Delete selected tables ({count})",
+        "title": "Batch delete tables"
+      },
+      "batchUpdate": {
+        "cancel": "Cancel batch edit",
+        "submit": "Edit selected tables ({count})",
+        "title": "Batch edit tables"
+      },
+      "create": {
+        "success": "{count, plural, one {# table} other {# tables}} added",
+        "title": "Add tables"
+      },
+      "delete": {
+        "confirm": "Delete <bold>{tables}</bold>? Table combinations that include them are deleted too, and their QR codes can no longer be used to order.",
+        "success": "{tables} deleted",
+        "title": "Delete table"
+      },
+      "label": "Actions",
+      "update": {
+        "hint": "Only affects new reservations. Existing ones keep their tables.",
+        "success": "{tables} updated",
+        "title": "Edit table"
+      }
+    },
+    "blocked": {
+      "hint": "These reservations haven't ended yet. Move or cancel them on the Reservations page, then delete the table.",
+      "title": "Tables have reservations"
+    },
+    "combinations": {
+      "actions": {
+        "create": {
+          "success": "Combination {tables} added",
+          "title": "Add combination"
+        },
+        "delete": {
+          "confirm": "Delete the combination <bold>{tables}</bold>? Existing reservations aren't affected.",
+          "success": "Combination {tables} deleted",
+          "title": "Delete combination"
+        }
+      },
+      "hint": "Reservations use these combinations only when no suitable single table is available. Add only tables that can really be pushed together.",
+      "label": "Table combinations",
+      "tables": "Tables"
+    },
+    "firstTable": "First table number",
+    "hint": "Reservations are seated automatically using these tables. The store seats up to {seats}.",
+    "label": "Tables",
+    "lastTable": {
+      "helperText": "Adds every number in between. Use the same number to add one table",
+      "label": "Last table number"
+    },
+    "maxPartySize": {
+      "helperText": "The most people the table seats, also used for the store's total seats",
+      "label": "Max party size"
+    },
+    "minPartySize": {
+      "helperText": "The fewest people to seat at this table",
+      "label": "Min party size"
+    },
+    "table": "Table {number}",
+    "tableNumber": "Table number"
+  },
   "ecpayMerchants": {
+    "creditCheckCode": {
+      "helperText": "Find it in the ECPay merchant console under 信用卡收單 > 信用卡授權資訊. Without it we can't check whether a charge has been captured, so ECPay may reject same-day refunds and customer cancellations until the next morning.",
+      "invalid": "The credit check code must be 1–10 digits",
+      "keepHelperText": "Already set. If the merchant ID stays the same, leave blank to keep it.",
+      "label": "Credit check code",
+      "optionalLabel": "Credit check code (optional)",
+      "set": "Set"
+    },
     "hash": {
       "description": "HashKey and HashIV are write-only and are never shown after saving; enter them again whenever you update the merchant.",
       "invalid": "Must be 16 letters or digits"
@@ -88,7 +162,7 @@
     "invoice": {
       "label": "E-invoice",
       "remove": {
-        "confirm": "Remove this store's invoice merchant? The business ID number and tax registration dates are kept.",
+        "confirm": "Remove this store's invoice merchant? In production, the store can't issue new invoices without one. Invoices already issued can still be voided or have allowances issued; the keys are kept encrypted for that. The business ID number and tax registration dates are also kept.",
         "success": "Invoice merchant removed",
         "title": "Remove invoice merchant"
       },
@@ -101,13 +175,21 @@
     "notSet": "Not set",
     "payment": {
       "label": "Payments",
+      "merchantIdHelperText": "If several stores share this merchant ID, their keys are updated together.",
       "remove": {
-        "confirm": "Remove this store's payment merchant?",
+        "confirm": "Remove this store's payment merchant? Payments already taken through it can still be refunded here; its keys are kept encrypted for that.",
         "success": "Payment merchant removed",
         "title": "Remove payment merchant"
       },
       "success": "Payment merchant updated",
       "update": "Set payment merchant"
+    },
+    "paymentResolution": {
+      "brand": "Collected through the brand's merchant account",
+      "franchiseMissingCredentials": "Unavailable: franchise stores need their own payment merchant",
+      "label": "Online payments",
+      "store": "Collected through this store's merchant account",
+      "unclassified": "Unavailable: the operating type is not set"
     }
   },
   "inStore": {
@@ -115,25 +197,16 @@
       "label": "Counter ordering QR code"
     },
     "dineIn": {
-      "actions": {
-        "updateTableCount": {
-          "success": "Dine-in tables updated for {name}",
-          "title": "Set dine-in tables"
-        }
-      },
       "label": "Table ordering QR code",
+      "manageTables": "Manage tables",
       "tableCount": {
-        "helperText": "Tables are numbered 1 to this count, up to {max}. Lowering it disables QR codes for the tables beyond it.",
         "label": "Dine-in tables",
-        "notSet": "Set the number of dine-in tables to generate table QR codes.",
-        "placeholder": "Enter the number of dine-in tables",
+        "notSet": "Add tables to generate table QR codes.",
         "value": "{count, plural, one {# table} other {# tables}}"
       },
       "tableNumber": {
         "helperText": "Printed QR codes stay valid indefinitely. Place each one on the table with the matching number.",
-        "invalid": "Enter a table number from 1 to {count}",
-        "label": "Table number",
-        "placeholder": "Enter a table number"
+        "label": "Table number"
       }
     },
     "diningRules": {
@@ -178,22 +251,34 @@
         "placeholder": "e.g. Bar"
       },
       "remove": "Delete station",
-      "removeConfirm": "After deleting \"{name}\", sections and items using this station will no longer have a station and will show on every station. Any legacy order ticket printer using this station will also be deleted, and this can't be undone. Delete it?",
+      "removeConfirm": "After deleting \"{name}\", sections and items using this station will no longer have a station and will show on every station. Delete it?",
       "removeSuccess": "Deleted \"{name}\"",
       "rename": "Rename",
       "renameSuccess": "Renamed the station to \"{name}\""
     },
     "label": "In-store ordering",
+    "print": {
+      "allTables": "Print all table cards",
+      "allTablesConfirm": "The invoice printer will print {count, plural, one {# table card} other {# table cards}} (58×90 mm), one per table, in the language you're using now. Print them?",
+      "blocked": {
+        "notConfigured": "No invoice printer is set up, so this can't be printed",
+        "offline": "The invoice printer is offline, so this can't be printed"
+      },
+      "description": "Prints a 58×90 mm slip on the invoice printer, in the language you're using now",
+      "slip": "Print slip",
+      "success": "Sent to the invoice printer",
+      "waitlist": "Print waitlist card"
+    },
     "qrSecret": {
-      "description": "Only replace QR codes if they have leaked, for example if someone photographed one and posted it online. Replacing them immediately invalidates every printed table, counter, drive-thru, and waitlist QR code, so download and put up new ones. Customers who already scanned will need to scan again.",
+      "description": "Only replace QR codes if they have leaked, for example if someone photographed one and posted it online. Replacing them immediately invalidates every printed table, counter, drive-thru, and waitlist QR code, so print and put up new ones. Customers who already scanned will need to scan again.",
       "label": "Replace QR codes",
       "neverRotated": "Never replaced",
       "restore": "Restore previous codes",
       "restoreConfirm": "QR codes printed before the last replacement will work again, and the current ones will stop working immediately. Restore the previous codes?",
       "restoreSuccess": "Previous QR codes restored",
       "rotate": "Replace QR codes",
-      "rotateConfirm": "Every printed table, counter, drive-thru, and waitlist QR code will stop working immediately. Download and put up the new ones; customers can't order or join the waitlist by scanning until you do. If this was a mistake, you can restore the previous codes. Replace QR codes?",
-      "rotateSuccess": "QR codes replaced. Download and put up the new ones.",
+      "rotateConfirm": "Every printed table, counter, drive-thru, and waitlist QR code will stop working immediately. Print and put up the new ones; customers can't order or join the waitlist by scanning until you do. If this was a mistake, you can restore the previous codes. Replace QR codes?",
+      "rotateSuccess": "QR codes replaced. Print and put up the new ones.",
       "rotatedAt": "Last replaced"
     },
     "waitlist": {
@@ -298,6 +383,17 @@
     "label": "Location"
   },
   "logo": "Logo",
+  "manualPrint": {
+    "copies": {
+      "label": "Copies"
+    },
+    "description": "Prints a plain-text note on the invoice printer",
+    "text": {
+      "label": "Note",
+      "placeholder": "e.g. Thaw 2 packs of shrimp tomorrow morning"
+    },
+    "title": "Print note"
+  },
   "members": {
     "actions": {
       "batchRemoveMember": {
@@ -393,16 +489,40 @@
     "label": "Membership",
     "notJoined": "Not joined"
   },
+  "menuSettings": {
+    "actions": {
+      "updateMenuSettings": {
+        "success": "Updated the menu permissions of {name}",
+        "title": "Edit menu permissions"
+      }
+    },
+    "allowLocalMenuItems": {
+      "helperText": "When allowed, the store can create its own exclusive sections, items and modifiers. When not allowed, it can only list items from the brand catalog, and only platform admins can edit its existing exclusive items.",
+      "label": "Store-exclusive items"
+    },
+    "allowLocalPricing": {
+      "helperText": "When allowed, the store can set its own prices, sale prices and modifier price adjustments. When not allowed, the store can't change prices: items without a store price use the brand's suggested price, with brand sale prices applied automatically. Prices the store has already set are kept.",
+      "label": "Store pricing"
+    },
+    "label": "Menu permissions",
+    "status": {
+      "allowed": "Allowed",
+      "notAllowed": "Not allowed"
+    }
+  },
   "name": {
     "label": "Organization name",
     "placeholder": "Please enter your organization name"
   },
   "operatingType": {
+    "label": "Operating type",
     "options": {
       "direct": "Company-owned",
       "franchise": "Franchise",
       "unclassified": "Unclassified"
-    }
+    },
+    "success": "Operating type updated",
+    "update": "Set operating type"
   },
   "points": {
     "adjust": {
@@ -432,7 +552,7 @@
       "createdAt": "Created at",
       "expiresAt": "Expires at",
       "note": "Reason",
-      "orderNumber": "Order number",
+      "confirmationNumber": "Order number",
       "points": "Cat Treats",
       "remainingPoints": "Remaining Cat Treats",
       "type": "Type",
@@ -468,6 +588,7 @@
       "label": "Actions",
       "remove": {
         "confirm": "Are you sure you want to delete the special hours for <bold>{period}</bold>?",
+        "pastDays": "This period has already started. Deleting it also puts the past days back to regular hours, which may change the number of open days in the break-even report. To reopen early, edit the end date instead.",
         "success": "Special hours deleted",
         "title": "Delete special hours"
       },
@@ -485,15 +606,20 @@
       "process": {
         "confirm": "Cancel and notify the following? This can't be undone.",
         "manualRefund": "{count, plural, one {# order} other {# orders}} to refund separately won't be processed",
-        "refund": "Fully refund {count, plural, one {# paid order} other {# paid orders}} through ECPay and email the customers",
+        "refund": "Cancel {count, plural, one {# paid order} other {# paid orders}}, refund the full amount paid and email the customers",
+        "reservations": "Cancel {count, plural, one {# reservation} other {# reservations}} and email the guests",
         "tickets": "Cancel {count, plural, one {# waitlist ticket} other {# waitlist tickets}} and email the guests",
         "title": "Cancel and notify",
-        "unpaid": "Cancel {count, plural, one {# unpaid order} other {# unpaid orders}}"
+        "unpaid": "Cancel {count, plural, one {# unpaid order} other {# unpaid orders}} and email the customers"
       },
       "refundOrders": {
-        "label": "Orders refundable through ECPay ({count})"
+        "label": "Orders that can be cancelled and refunded automatically ({count})"
+      },
+      "reservations": {
+        "label": "Reservations ({count})"
       },
       "results": {
+        "interrupted": "The remaining items have no confirmed result yet. Press \"Cancel and notify\" again; processed items won't be refunded twice.",
         "retry": "Failed items are unchanged. Press \"Cancel and notify\" again to retry.",
         "status": {
           "cancelled": "Cancelled",
@@ -538,6 +664,67 @@
     "label": "Status",
     "open": "Open",
     "closed": "Closed"
+  },
+  "tablets": {
+    "label": "Tablets",
+    "hint": "Open the tablet mode address below on the in-store tablet, then select “Add tablet” and enter the 8-character code shown on its screen. You can also scan the QR code on the tablet with your phone to fill in the code.",
+    "link": {
+      "title": "Tablet mode address",
+      "description": "To set up a new tablet, or when the icon is missing from its home screen, scan this QR code with the tablet or enter the address in its browser.",
+      "qrCode": "QR code that opens tablet mode",
+      "url": "Address",
+      "steps": {
+        "order": "When you set up a tablet for the first time, finish pairing before you add the page to the home screen. After that, the “平板模式” icon opens it.",
+        "ipad": "iPad: Open the address in Safari, tap Share → “View More” → “Add to Home Screen”, turn on “Open as Web App”, then tap “Add”.",
+        "android": "Android tablet: Open the address in Chrome, then tap “More” to the right of the address bar → “Install and create shortcut” → “Install”.",
+        "restore": "If the icon is deleted, follow the same steps to add it back. If a pairing code appears again, approve the tablet again and revoke its old entry in the list."
+      }
+    },
+    "pairing": {
+      "action": "Approve this tablet",
+      "message": "Tablet code {code} is waiting for approval and will be paired to “{name}”. Make sure this tablet is in that store before approving it.",
+      "selectStore": "Choose the store this tablet is in"
+    },
+    "actions": {
+      "label": "Actions",
+      "create": {
+        "title": "Add tablet",
+        "success": "Approved “{name}”. The tablet will enter tablet mode in a few seconds."
+      },
+      "revoke": {
+        "title": "Revoke tablet",
+        "confirm": "Revoke <bold>{name}</bold>? Its pairing stops working immediately, and it must be paired again to be used.",
+        "success": "Revoked “{name}”"
+      }
+    },
+    "code": {
+      "label": "Pairing code",
+      "placeholder": "e.g. ABCD2345",
+      "helperText": "The 8-character code on the tablet screen, valid for 10 minutes"
+    },
+    "name": {
+      "label": "Name",
+      "placeholder": "e.g. Counter left"
+    },
+    "purpose": {
+      "label": "Purpose",
+      "order": "Ordering",
+      "waitlist": "Waitlist tickets",
+      "helperText": {
+        "order": "Dine-in and takeout orders only; cannot take waitlist tickets",
+        "waitlist": "Waitlist tickets only; cannot place orders"
+      }
+    },
+    "claimed": {
+      "label": "Status",
+      "true": "In use",
+      "false": "Not claimed"
+    },
+    "lastSeenAt": {
+      "label": "Last seen",
+      "never": "Never"
+    },
+    "createdAt": "Added"
   },
   "taxRegistration": {
     "label": "Tax registration",
@@ -594,9 +781,6 @@
     },
     "createdAt": "Created",
     "label": "Teams",
-    "members": {
-      "empty": "No members in this team"
-    },
     "name": {
       "label": "Team name",
       "placeholder": "Please enter your team name"

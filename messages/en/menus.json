@@ -20,7 +20,7 @@
   },
   "availability": {
     "autoSoldOut": "Sold out (auto)",
-    "autoSoldOutHint": "Set to sold out automatically because the remaining quantity reached 0 or an ingredient ran short. It comes back automatically once restocked.",
+    "autoSoldOutHint": "Set to sold out automatically because the remaining quantity reached 0. It comes back automatically once restocked.",
     "label": "Availability",
     "options": {
       "Discontinued": "Discontinued",
@@ -33,6 +33,7 @@
     "helperText": "Unchecked modes are shown as unavailable on the ordering page",
     "label": "Sold in"
   },
+  "catalogNotice": "Item names, descriptions, images, sections and modifiers are managed in the brand catalog. Manage this store's listings, availability, prices and kitchen stations here.",
   "createdAt": "Created",
   "description": {
     "label": "Description",
@@ -45,9 +46,6 @@
   "inLanguage": {
     "label": "Language",
     "options": {
-      "en": "English",
-      "ja": "Japanese",
-      "ko": "Korean",
       "zh-CN": "Simplified Chinese",
       "zh-TW": "Traditional Chinese"
     },
@@ -55,39 +53,22 @@
   },
   "items": {
     "actions": {
-      "batchDeleteItem": {
-        "cancel": {
-          "label": "Cancel Batch Delete Items"
-        },
-        "submit": {
-          "confirm": "Are you sure you want to delete the following <bold>{count, plural, one {# item} other {# items}}</bold>? All pricing settings will also be deleted.",
-          "error": "Failed to batch delete items",
-          "label": "Delete Selected Items ({count})",
-          "success": "Deleted {count, plural, one {# item} other {# items}}"
-        },
-        "title": "Batch Delete Items"
-      },
       "createItem": {
         "success": "Item {name} created",
         "title": "Add item"
       },
       "deleteItem": {
         "confirm": "Are you sure you want to delete <bold>{name}</bold>? All pricing settings will also be deleted.",
-        "error": "Failed to delete item {name}",
         "success": "Item {name} deleted",
         "title": "Delete item"
       },
       "label": "Actions",
-      "manageItem": {
-        "title": "Manage item"
-      },
       "reorderItem": {
         "cancel": {
           "label": "Cancel Items Reorder"
         },
         "save": {
           "confirm": "Are you sure you want to save <bold>items</bold> reorder?",
-          "error": "Failed to save reorder",
           "label": "Save Items Reorder",
           "success": "Reorder saved"
         },
@@ -97,62 +78,6 @@
         "success": "Item {name} updated",
         "title": "Edit item"
       }
-    },
-    "addOns": {
-      "actions": {
-        "batchDeleteAddOn": {
-          "cancel": {
-            "label": "Cancel Batch Delete Add-ons"
-          },
-          "submit": {
-            "confirm": "Are you sure you want to delete the following <bold>{count, plural, one {# add-on} other {# add-ons}}</bold>?",
-            "error": "Failed to batch delete add-ons",
-            "label": "Delete Selected Add-ons ({count})",
-            "success": "Deleted {count, plural, one {# add-on} other {# add-ons}}"
-          },
-          "title": "Batch Delete Add-ons"
-        },
-        "createAddOn": {
-          "success": "{name} added",
-          "title": "Add add-on"
-        },
-        "deleteAddOn": {
-          "confirm": "Are you sure you want to remove <bold>{name}</bold>?",
-          "error": "Failed to remove {name}",
-          "success": "{name} removed",
-          "title": "Remove add-on"
-        },
-        "label": "Actions",
-        "reorderAddOn": {
-          "cancel": {
-            "label": "Cancel Add-ons Reorder"
-          },
-          "save": {
-            "confirm": "Are you sure you want to save <bold>add-ons</bold> reorder?",
-            "error": "Failed to save reorder",
-            "label": "Save Add-ons Reorder",
-            "success": "Reorder saved"
-          },
-          "title": "Reorder Add-ons"
-        },
-        "updateAddOn": {
-          "success": "{name} updated",
-          "title": "Edit add-on"
-        }
-      },
-      "addOnMenuItemId": {
-        "label": "Add-on item",
-        "placeholder": "Please select your add-on item"
-      },
-      "addOnMenuSectionId": {
-        "label": "Add-on section",
-        "placeholder": "Please select your add-on section"
-      },
-      "displayName": {
-        "menuItem": "section {menuSection} item {menuItem}",
-        "menuSection": "section {menuSection}"
-      },
-      "label": "Add-ons"
     },
     "description": {
       "label": "Description",
@@ -167,49 +92,25 @@
       "placeholder": "Please enter your image URL"
     },
     "label": "Items",
-    "modifierGroups": {
-      "actions": {
-        "attach": {
-          "success": "Modifier group {name} attached",
-          "title": "Attach modifier group"
-        },
-        "batchDetach": {
-          "cancel": {
-            "label": "Cancel Batch Detach Modifier Group Attachments"
-          },
-          "submit": {
-            "confirm": "Are you sure you want to detach the <bold>{count, plural, one {# selected modifier group attachment} other {# selected modifier group attachments}}</bold>? This does not delete the groups themselves.",
-            "error": "Failed to batch detach modifier group attachments",
-            "label": "Detach Selected Modifier Group Attachments ({count})",
-            "success": "Detached {count, plural, one {# modifier group attachment} other {# modifier group attachments}}"
-          },
-          "title": "Batch Detach Modifier Group Attachments"
-        },
-        "detach": {
-          "confirm": "Are you sure you want to detach <bold>{name}</bold>? This does not delete the group itself.",
-          "error": "Failed to detach {name}",
-          "success": "{name} detached",
-          "title": "Detach"
-        },
-        "label": "Actions",
-        "reorder": {
-          "cancel": {
-            "label": "Cancel Modifier Groups Reorder"
-          },
-          "save": {
-            "confirm": "Are you sure you want to save <bold>modifier groups</bold> reorder?",
-            "error": "Failed to save reorder",
-            "label": "Save Modifier Groups Reorder",
-            "success": "Reorder saved"
-          },
-          "title": "Reorder Modifier Groups"
-        }
+    "labels": {
+      "description": "Derived from this store's recipes and ingredients. Check each item before opening; they update when ingredients or recipes change.",
+      "dietMismatch": "Marked \"{diet}\" but the recipe doesn't match",
+      "geneticallyModified": "Contains GMO",
+      "incomplete": "Some ingredients have unchecked labels",
+      "label": "Menu labels",
+      "origins": {
+        "beef": "Beef origin",
+        "pork": "Pork origin"
       },
-      "group": {
-        "label": "Modifier group",
-        "placeholder": "Please select your modifier group"
-      },
-      "label": "Modifiers"
+      "underivable": "No recipe, can't derive",
+      "vegetarianCategory": {
+        "Vegan": "Vegan",
+        "Ovo": "Ovo-vegetarian",
+        "Lacto": "Lacto-vegetarian",
+        "OvoLacto": "Lacto-ovo vegetarian",
+        "FivePungent": "Vegetarian with five pungent spices",
+        "None": "Not vegetarian"
+      }
     },
     "name": {
       "label": "Item name",
@@ -319,51 +220,33 @@
     "sectionHelperText": "When not set, the parent section's station is used; with none set, it shows on every station"
   },
   "label": "Menus",
-  "modifierGroups": {
+  "listings": {
     "actions": {
-      "batchDeleteGroup": {
-        "cancel": {
-          "label": "Cancel Batch Delete Modifier Groups"
-        },
-        "submit": {
-          "confirm": "Are you sure you want to delete the following <bold>{count, plural, one {# modifier group} other {# modifier groups}}</bold>? The modifiers in these groups will also be deleted, and menu items that use these groups will no longer offer them.",
-          "error": "Failed to batch delete modifier groups",
-          "label": "Delete Selected Modifier Groups ({count})",
-          "success": "Deleted {count, plural, one {# modifier group} other {# modifier groups}}"
-        },
-        "title": "Batch Delete Modifier Groups"
-      },
-      "createGroup": {
-        "success": "Modifier group {name} created",
-        "title": "Create modifier group"
-      },
-      "deleteGroup": {
-        "confirm": "Are you sure you want to delete <bold>{name}</bold>? The modifiers in this group will also be deleted, and menu items that use this group will no longer offer them.",
-        "error": "Failed to delete modifier group {name}",
-        "success": "Modifier group {name} deleted",
-        "title": "Delete modifier group"
+      "createListing": {
+        "success": "{name} listed",
+        "title": "List item"
       },
       "label": "Actions",
-      "reorderGroup": {
-        "cancel": {
-          "label": "Cancel Modifier Groups Reorder"
-        },
-        "save": {
-          "confirm": "Are you sure you want to save <bold>modifier groups</bold> reorder?",
-          "error": "Failed to save reorder",
-          "label": "Save Modifier Groups Reorder",
-          "success": "Reorder saved"
-        },
-        "title": "Reorder Modifier Groups"
-      },
-      "updateGroup": {
-        "success": "Modifier group {name} updated",
-        "title": "Edit modifier group"
-      },
-      "viewModifiers": {
-        "title": "View modifiers"
+      "updateListing": {
+        "title": "Edit listing"
       }
     },
+    "followBrandPrice": "Follows the brand",
+    "label": "Listings",
+    "listed": {
+      "discontinued": "Listed, but discontinued by the brand",
+      "label": "Listing",
+      "options": {
+        "false": "Not listed",
+        "true": "Listed"
+      },
+      "sectionHidden": "Listed, but section is hidden"
+    },
+    "priceHelperText": "{hasSuggestedPrice, select, true {Leave blank to follow the brand, now {price}} other {Leave blank to follow the brand, which has no suggested price yet}}",
+    "priceSetByBrand": "This store follows the brand's prices and promotions",
+    "promoPriceIgnored": "{price} (above the regular price, not applied)"
+  },
+  "modifierGroups": {
     "displayName": {
       "label": "Group name",
       "placeholder": "Please enter your group name"
@@ -381,25 +264,12 @@
   },
   "modifiers": {
     "actions": {
-      "batchDeleteModifier": {
-        "cancel": {
-          "label": "Cancel Batch Delete Modifiers"
-        },
-        "submit": {
-          "confirm": "Are you sure you want to delete the following <bold>{count, plural, one {# modifier} other {# modifiers}}</bold>?",
-          "error": "Failed to batch delete modifiers",
-          "label": "Delete Selected Modifiers ({count})",
-          "success": "Deleted {count, plural, one {# modifier} other {# modifiers}}"
-        },
-        "title": "Batch Delete Modifiers"
-      },
       "createModifier": {
         "success": "Modifier {name} created",
         "title": "Create modifier"
       },
       "deleteModifier": {
         "confirm": "Are you sure you want to delete <bold>{name}</bold>?",
-        "error": "Failed to delete modifier {name}",
         "success": "Modifier {name} deleted",
         "title": "Delete modifier"
       },
@@ -410,7 +280,6 @@
         },
         "save": {
           "confirm": "Are you sure you want to save <bold>modifiers</bold> reorder?",
-          "error": "Failed to save reorder",
           "label": "Save Modifiers Reorder",
           "success": "Reorder saved"
         },
@@ -430,7 +299,9 @@
         "helperText": "Counts the servings of items and add-ons with this option chosen; signed-in members are counted per day; guests are counted per order"
       }
     },
+    "label": "Modifiers",
     "priceAdjustment": {
+      "helperText": "{hasBrandPrice, select, true {Leave blank to follow the brand, now {price}} other {Leave blank to follow the brand, which adds no charge}}",
       "label": "Price adjustment",
       "placeholder": "Please enter your price adjustment"
     }
@@ -448,31 +319,12 @@
   "reorder": "Order",
   "sections": {
     "actions": {
-      "addSubsection": {
-        "title": "Add subsection"
-      },
-      "backToSections": {
-        "title": "Back to sections"
-      },
-      "batchDeleteSection": {
-        "cancel": {
-          "label": "Cancel Batch Delete Sections"
-        },
-        "submit": {
-          "confirm": "Are you sure you want to delete the following <bold>{count, plural, one {# section} other {# sections}}</bold>? All subsections and items will also be deleted.",
-          "error": "Failed to batch delete sections",
-          "label": "Delete Selected Sections ({count})",
-          "success": "Deleted {count, plural, one {# section} other {# sections}}"
-        },
-        "title": "Batch Delete Sections"
-      },
       "createSection": {
         "success": "Section {name} created",
         "title": "Add section"
       },
       "deleteSection": {
         "confirm": "Are you sure you want to delete <bold>{name}</bold>? All subsections and items will also be deleted.",
-        "error": "Failed to delete section {name}",
         "success": "Section {name} deleted",
         "title": "Delete section"
       },
@@ -483,7 +335,6 @@
         },
         "save": {
           "confirm": "Are you sure you want to save <bold>sections</bold> reorder?",
-          "error": "Failed to save reorder",
           "label": "Save Sections Reorder",
           "success": "Reorder saved"
         },
@@ -492,15 +343,21 @@
       "updateSection": {
         "success": "Section {name} updated",
         "title": "Edit section"
-      },
-      "viewItems": {
-        "title": "View items"
       }
     },
-    "allItems": "All items",
     "description": {
       "label": "Description",
       "placeholder": "Please enter your section description"
+    },
+    "hidden": {
+      "helperText": "When on, this section and everything under it are left out of this store's ordering page",
+      "label": "Hide on this store's order menu",
+      "options": {
+        "byParent": "Hidden with parent section",
+        "false": "Shown",
+        "true": "Hidden"
+      },
+      "status": "Order menu"
     },
     "label": "Sections",
     "name": {

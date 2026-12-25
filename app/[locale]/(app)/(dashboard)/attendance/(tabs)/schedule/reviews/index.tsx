@@ -6,13 +6,14 @@ import useSWR, { mutate as mutateCache } from "swr";
 
 import BatchReviewDialog from "../../../BatchReviewDialog";
 import LeaveCaseDialog from "../../../LeaveCaseDialog";
+import RequestStatusChips from "../../../RequestStatusChips";
 import ReviewDialog from "./ReviewDialog";
+import RevocationDialog from "./RevocationDialog";
 
 import AuditLogButton from "@/components/AuditLogButton";
 import DataGrid from "@/components/DataGrid";
 import EmptyCell, { renderEmptyableCell } from "@/components/EmptyCell";
 
-import { REQUEST_STATUS_COLORS } from "@/constants/attendance";
 import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
 import { DEFAULT_PAGE_SIZE, getPageSizeOptions } from "@/constants/pagination";
 
@@ -24,8 +25,8 @@ import {
   useStringFilterOperators,
 } from "@/hooks/useFilterOperators";
 
-import { Check, Close } from "@mui/icons-material";
-import { Button, Chip, IconButton, Stack, Tooltip } from "@mui/material";
+import { Check, Close, EventBusy } from "@mui/icons-material";
+import { Button, IconButton, Stack, Tooltip } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import type {
   GridColDef,
@@ -47,7 +48,14 @@ import type {
 import type { FilterOperator, SortDirection } from "@/types/dataGrid";
 import type { Organization } from "@/types/organizations";
 
-import { attendancePath, getStatutoryLeaveName } from "@/utils/attendance";
+import {
+  attendancePath,
+  formatShiftSwap,
+  getReviewReason,
+  getStatutoryLeaveName,
+  isRevocationPending,
+  isUpcomingOvertime,
+} from "@/utils/attendance";
 import { getDataGridSearchParams, getSelectedRows } from "@/utils/dataGrid";
 import {
   getAttendanceLeaveTypeNameEnumOptions,
@@ -70,7 +78,6 @@ const ToolbarStack = styled(Stack)(({ theme }) => ({
 interface ReviewsProps {
   canGrantLeaveCase?: boolean;
   canReview?: boolean;
-  canReviewOwn?: boolean;
   canViewAuditLog?: boolean;
   employeeId?: string;
   employees?: AttendanceEmployeeSummary[];
@@ -89,10 +96,15 @@ interface ReviewsProps {
   sortDirection?: SortDirection;
 }
 
+const isReviewable = ({
+  reviewable,
+  status,
+}: Pick<AttendanceRequest, "reviewable" | "status">) =>
+  reviewable && (status === "pending" || status === "cancellationPending");
+
 const Reviews = ({
   canGrantLeaveCase = false,
   canReview = false,
-  canReviewOwn = false,
   canViewAuditLog = false,
   employeeId,
   employees = [],
@@ -259,19 +271,27 @@ const Reviews = ({
     ],
   );
 
-  const isReviewable = useCallback(
-    ({
-      employeeId: requestEmployeeId,
-      status,
-    }: Pick<AttendanceRequest, "employeeId" | "status">) =>
-      (status === "pending" || status === "cancellationPending") &&
-      (canReviewOwn || requestEmployeeId !== employeeId),
-    [canReviewOwn, employeeId],
+  const handleRevoke = useCallback(
+    (request: AttendanceRequest) =>
+      setDialog({
+        confirmText: tAttendance("save"),
+        content: (
+          <RevocationDialog
+            mutate={mutate}
+            organizationSlug={organizationSlug}
+            request={request}
+          />
+        ),
+        formId: "attendance-revocation-form",
+        open: true,
+        title: tAttendance("revokeOvertime"),
+      }),
+    [mutate, organizationSlug, setDialog, tAttendance],
   );
 
   const selectedRows = useMemo(
     () => getSelectedRows(rows, rowSelectionModel).filter(isReviewable),
-    [isReviewable, rowSelectionModel, rows],
+    [rowSelectionModel, rows],
   );
 
   const handleBatchReview = useCallback(
@@ -341,21 +361,22 @@ const Reviews = ({
                   {canViewAuditLog && <AuditLogButton resourceId={row.id} />}
                   {canReview &&
                     (row.status === "pending" ||
-                      row.status === "cancellationPending") && (
+                      row.status === "cancellationPending" ||
+                      row.status === "counterpartPending") && (
                       <>
                         <Tooltip
                           title={
-                            !canReviewOwn && row.employeeId === employeeId
+                            !row.reviewable
                               ? tAttendance("errors.cannotReviewSelf")
-                              : reviewTitle(row, "approved")
+                              : row.status === "counterpartPending"
+                                ? tAttendance("errors.swapCounterpartPending")
+                                : reviewTitle(row, "approved")
                           }
                         >
                           <span>
                             <IconButton
                               color="success"
-                              disabled={
-                                !canReviewOwn && row.employeeId === employeeId
-                              }
+                              disabled={!isReviewable(row)}
                               onClick={() => handleReview(row, "approved")}
                               size="small"
                             >
@@ -365,7 +386,7 @@ const Reviews = ({
                         </Tooltip>
                         <Tooltip
                           title={
-                            !canReviewOwn && row.employeeId === employeeId
+                            !row.reviewable
                               ? tAttendance("errors.cannotReviewSelf")
                               : reviewTitle(row, "rejected")
                           }
@@ -373,9 +394,7 @@ const Reviews = ({
                           <span>
                             <IconButton
                               color="error"
-                              disabled={
-                                !canReviewOwn && row.employeeId === employeeId
-                              }
+                              disabled={!row.reviewable}
                               onClick={() => handleReview(row, "rejected")}
                               size="small"
                             >
@@ -384,6 +403,20 @@ const Reviews = ({
                           </span>
                         </Tooltip>
                       </>
+                    )}
+                  {canReview &&
+                    row.employeeId !== employeeId &&
+                    isUpcomingOvertime(row) &&
+                    !isRevocationPending(row) && (
+                      <Tooltip title={tAttendance("revokeOvertime")}>
+                        <IconButton
+                          color="error"
+                          onClick={() => handleRevoke(row)}
+                          size="small"
+                        >
+                          <EventBusy fontSize="small" />
+                        </IconButton>
+                      </Tooltip>
                     )}
                 </StyledStack>
               ),
@@ -440,15 +473,20 @@ const Reviews = ({
         valueFormatter: (value: string) => date(value),
       },
       {
+        field: "counterpartEmployeeName",
+        filterable: false,
+        headerName: tAttendance("swap.counterpart"),
+        renderCell: renderEmptyableCell,
+        sortable: false,
+        valueGetter: (_value, row: AttendanceRequest) =>
+          formatShiftSwap(tAttendance, format, row),
+      },
+      {
         field: "status",
         filterOperators: enumFilterOperators,
         headerName: tAttendance("status.label"),
         renderCell: ({ row }: GridRenderCellParams<AttendanceRequest>) => (
-          <Chip
-            color={REQUEST_STATUS_COLORS[row.status]}
-            label={tAttendance(`status.options.${row.status}`)}
-            size="small"
-          />
+          <RequestStatusChips request={row} />
         ),
         type: "singleSelect",
         valueOptions: enumOptions.status,
@@ -466,10 +504,18 @@ const Reviews = ({
         headerName: tAttendance("reviewReason"),
         maxWidth: 320,
         renderCell: renderEmptyableCell,
+        valueGetter: (_value, row: AttendanceRequest) =>
+          getReviewReason(tAttendance, row),
+      },
+      {
+        field: "revocationReason",
+        filterOperators: stringFilterOperators,
+        headerName: tAttendance("revocationReason"),
+        maxWidth: 320,
+        renderCell: renderEmptyableCell,
       },
     ],
     [
-      canReviewOwn,
       canReview,
       canViewAuditLog,
       date,
@@ -478,7 +524,9 @@ const Reviews = ({
       enumFilterOperators,
       enumOptions.kind,
       enumOptions.status,
+      format,
       handleReview,
+      handleRevoke,
       leaveTypeOptions,
       reviewTitle,
       stringFilterOperators,
@@ -515,8 +563,8 @@ const Reviews = ({
         columns={columns}
         filterMode="server"
         filterModel={filterModel}
-        isRowSelectable={({ row: { employeeId, status } }) =>
-          isReviewable({ employeeId, status })
+        isRowSelectable={({ row: { reviewable, status } }) =>
+          isReviewable({ reviewable, status })
         }
         loading={loading || isValidating}
         onFilterModelChange={handleFilterModelChange}

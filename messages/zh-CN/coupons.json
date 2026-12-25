@@ -37,9 +37,7 @@
     }
   },
   "applicableOrganizationIds": {
-    "itemHint": "指定商品券仅适用单一店家",
-    "label": "适用店家",
-    "notSelected": "请选择您的适用店家",
+    "itemHint": "单店独家的分类与商品，要只选该店家才会出现",
     "placeholder": "请选择适用店家"
   },
   "code": {
@@ -62,6 +60,7 @@
     "required": "折扣值为必填"
   },
   "distribution": "获取方式",
+  "freeDrink": "任一饮品（只抵本体价格）",
   "isActive": {
     "active": "启用中",
     "helperText": "停用后即无法以任何方式使用",
@@ -87,12 +86,16 @@
     "birthday": "生日券",
     "hint": {
       "birthday": "会员生日当月自动获得一张，只能在生日当月使用",
+      "memberTier": "会员升到幼猫、成猫、猫星人时各自动获得一张，90 天内有效；由系统创建，不能修改",
       "none": "不自动发放",
-      "signup": "新会员自动获得一张",
-      "spend": "单笔订单达门槛自动获得一张"
+      "ownCup": "会员用预购券时自带杯，订单折不掉的 5 元改发一张；由系统创建，不能修改",
+      "signup": "新会员自动获得一张；开启 LINE 验证后，会员关联 LINE 账号才会发放",
+      "spend": "单笔订单达门槛自动获得一张；订单退款后未达门槛时，未使用的券会收回"
     },
     "label": "自动发放",
+    "memberTier": "会员升级礼",
     "none": "无",
+    "ownCup": "自带杯折抵",
     "signup": "注册礼",
     "spend": "满额回馈"
   },
@@ -114,7 +117,12 @@
     "label": "最低消费金额",
     "placeholder": "请输入您的最低消费金额"
   },
-  "notOnOrderMenu": "{name}（不在点餐菜单上）",
+  "newCustomerOnly": {
+    "exclusiveHint": "猫罐头兑换券与满额回馈要消费过才能取得，不能限首次消费",
+    "helperText": "只有还没完成首次消费的会员能使用，每人只能享一次新客优惠；结账时默认选上折扣最多的一张",
+    "label": "限首次消费"
+  },
+  "notInCatalog": "{name}（不在品牌目录）",
   "organizationScope": {
     "all": "全部店家",
     "exclusive": "本店专属",
@@ -133,21 +141,26 @@
     "placeholder": "请输入您的兑换所需猫罐头"
   },
   "recipients": {
+    "expired": "已过期",
+    "expiresAt": "到期时间",
     "grantedBy": "发放者",
     "label": "持券记录",
+    "order": "使用订单",
     "receivedAt": "获取时间",
     "recipient": "持券会员",
     "source": "获取方式",
     "status": "状态",
     "unknownGranter": "账号已删除",
     "unused": "未使用",
-    "used": "已使用"
+    "used": "已使用",
+    "usedAt": "使用时间"
   },
   "requiredMenuSectionIds": {
     "hint": "订单中未被折抵的商品里，至少要有一份属于这些分类（含子分类）才能使用",
     "label": "需同时点购的分类",
     "placeholder": "请选择您需同时点购的分类"
   },
+  "reservedCount": "已发出未使用",
   "scope": {
     "item": "指定商品",
     "itemHint": "适用分类与适用商品至少选择一项",
@@ -157,8 +170,12 @@
   "source": {
     "birthday": "生日礼",
     "claimed": "会员领取",
+    "customerReward": "排行榜或里程碑奖励",
     "granted": "后台发放",
+    "memberTier": "会员升级礼",
+    "ownCup": "自带杯折抵",
     "redeemed": "猫罐头兑换",
+    "referral": "推荐好友",
     "signup": "注册礼",
     "spend": "消费赠礼"
   },

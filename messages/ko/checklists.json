@@ -26,7 +26,8 @@
     "outOfRange": "범위 이탈",
     "progress": "{filled}/{total} 입력됨",
     "range": "허용 범위 {bounds, select, min {{min} {unit} 이상} max {{max} {unit} 이하} other {{min}~{max} {unit}}}",
-    "unchecked": "체크 해제"
+    "unchecked": "체크 해제",
+    "unfilled": "미작성"
   },
   "templates": {
     "actions": {
@@ -63,7 +64,10 @@
       "label": "점검 항목",
       "maxValue": "최대",
       "minValue": "최소",
+      "moveDown": "아래로 이동",
+      "moveUp": "위로 이동",
       "remove": "항목 삭제",
+      "startedHint": "오늘 이미 작성을 시작한 체크리스트는 기존 내용이 유지됩니다. 변경 사항은 다음 영업일부터 적용됩니다",
       "type": {
         "check": "체크",
         "label": "유형",

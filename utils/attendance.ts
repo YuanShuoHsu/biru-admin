@@ -19,8 +19,11 @@ import type {
   AttendanceAnnualLeaveNotice,
   AttendanceAnnualLeaveNoticeFilterField,
   AttendanceAnnualLeaveNoticeSortField,
+  AttendanceAvailability,
   AttendanceCalendarDayKinds,
+  AttendanceClaimableShift,
   AttendanceContext,
+  AttendanceEmployeeAvailability,
   AttendanceEmployeeSummary,
   AttendanceEmployeeFilterField,
   AttendanceEmployeeSortField,
@@ -38,6 +41,7 @@ import type {
   AttendanceLeaveTypeSortField,
   AttendanceLegalStatusObligation,
   AttendanceMember,
+  AttendanceOpenShift,
   AttendanceParentalChild,
   AttendanceParentalChildFilterField,
   AttendanceParentalChildSortField,
@@ -49,11 +53,13 @@ import type {
   AttendanceRequestSortField,
   AttendanceSettings,
   AttendanceShift,
+  AttendanceShiftDraft,
   AttendanceShiftFilterField,
   AttendanceShiftSortField,
   AttendanceShiftType,
   AttendanceShiftTypeFilterField,
   AttendanceShiftTypeSortField,
+  AttendanceStaffingForecast,
   AttendanceTeam,
   OccupationalIndustryRate,
   MyWithholdingCertificate,
@@ -71,6 +77,11 @@ import type {
 
 import { getGridSearchParams, type GridQuery } from "@/utils/dataGrid";
 import { type FetchError, fetcher } from "@/utils/fetcher";
+import {
+  DAYS,
+  parseOpeningHours,
+  serializeOpeningHours,
+} from "@/utils/openingHours";
 import { hasRolePermission } from "@/utils/organizations";
 
 dayjs.extend(utc);
@@ -93,6 +104,15 @@ export type AttendanceCalendarView = (typeof ATTENDANCE_CALENDAR_VIEWS)[number];
 export const DEFAULT_ATTENDANCE_CALENDAR_VIEW: AttendanceCalendarView = "week";
 
 export const ATTENDANCE_AGENDA_DAYS = 12;
+
+// 打年份途中會經過西元 202 年這類年份，當時台北不是整整 +8，直接換算會早 6 分鐘而少一天，所以用畫面上的日期重組
+export const toStoreDate = (
+  value: dayjs.Dayjs | null,
+  format = "YYYY-MM-DD",
+) =>
+  value?.isValid()
+    ? dayjs.tz(value.format(format), STORE_TIMEZONE).toISOString()
+    : "";
 
 export const attendanceCalendarDate = (date?: string) =>
   (date && /^\d{4}-\d{2}-\d{2}$/.test(date)
@@ -178,6 +198,59 @@ export const getAttendanceContext = cache(
       init,
     ),
 );
+
+export const getMyAttendanceAvailability = cache(
+  (organizationSlug: string, init?: RequestInit) =>
+    fetcher<AttendanceAvailability>(
+      attendancePath(organizationSlug, "me", "availability"),
+      init,
+    ),
+);
+
+export const getAttendanceEmployeeAvailability = cache(
+  (organizationSlug: string, init?: RequestInit) =>
+    fetcher<AttendanceEmployeeAvailability[]>(
+      attendancePath(organizationSlug, "org", "availability"),
+      init,
+    ),
+);
+
+export const getAttendanceStaffingForecast = cache(
+  (organizationSlug: string, week: string, init?: RequestInit) =>
+    fetcher<AttendanceStaffingForecast>(
+      `${attendancePath(organizationSlug, "org", "staffing-forecast")}?${new URLSearchParams({ week })}`,
+      init,
+    ),
+);
+
+export const toClockEndTime = (endTime: string) =>
+  endTime === "24:00" ? "00:00" : endTime;
+
+export const toAvailabilityEndTime = (endTime: string) =>
+  endTime === "00:00" ? "24:00" : endTime;
+
+export const toAvailabilityHours = (weekly: AttendanceAvailability["weekly"]) =>
+  serializeOpeningHours(
+    parseOpeningHours(
+      weekly
+        .map(
+          ({ endTime, startTime, weekday }) =>
+            `${DAYS[(weekday + 6) % WEEK_DAYS]} ${startTime}-${toClockEndTime(endTime)}`,
+        )
+        .join("\n"),
+    ),
+  );
+
+export const toWeeklyAvailability = (
+  hours: string,
+): AttendanceAvailability["weekly"] =>
+  parseOpeningHours(hours).flatMap(({ days, endTime, startTime }) =>
+    days.map((day) => ({
+      endTime: toAvailabilityEndTime(endTime),
+      startTime,
+      weekday: (DAYS.indexOf(day) + 1) % WEEK_DAYS,
+    })),
+  );
 
 export const getAttendanceMembers = cache(
   async (
@@ -292,6 +365,13 @@ export const attendanceCalendarPath = (
 ) =>
   `${attendancePath(organizationSlug, "org", `${resource}/calendar`)}?${new URLSearchParams({ from, to })}`;
 
+export const attendanceShiftDraftsPath = (
+  organizationSlug: string,
+  from: string,
+  to: string,
+) =>
+  `${attendancePath(organizationSlug, "org", "shift-drafts")}?${new URLSearchParams({ from, to })}`;
+
 export const getAttendanceShiftTypes = cache(
   async (
     organizationSlug: string,
@@ -338,6 +418,37 @@ export const getAttendanceCalendarShifts = cache(
       "shifts",
       from,
       to,
+      init,
+    ),
+);
+
+export const attendanceOpenShiftsPath = (
+  organizationSlug: string,
+  from: string,
+  to: string,
+) =>
+  `${attendancePath(organizationSlug, "org", "open-shifts")}?${new URLSearchParams({ from, to })}`;
+
+export const getAttendanceOpenShifts = cache(
+  (organizationSlug: string, from: string, to: string, init?: RequestInit) =>
+    fetcher<AttendanceOpenShift[]>(
+      attendanceOpenShiftsPath(organizationSlug, from, to),
+      init,
+    ),
+);
+
+export const getClaimableShifts = cache(
+  (organizationSlug: string, init?: RequestInit) =>
+    fetcher<AttendanceClaimableShift[]>(
+      attendancePath(organizationSlug, "me", "open-shifts"),
+      init,
+    ),
+);
+
+export const getAttendanceShiftDrafts = cache(
+  (organizationSlug: string, from: string, to: string, init?: RequestInit) =>
+    fetcher<AttendanceShiftDraft[]>(
+      attendanceShiftDraftsPath(organizationSlug, from, to),
       init,
     ),
 );
@@ -406,6 +517,35 @@ const attendanceHolidaySubstitutesPath = (
 
   return `${attendancePath(organizationSlug, "org", "holiday-substitutes")}?${params.toString()}`;
 };
+
+export const isUpcomingOvertime = ({
+  kind,
+  startsAt,
+  status,
+}: Pick<AttendanceRequest, "kind" | "startsAt" | "status">) =>
+  kind === "overtime" &&
+  status === "approved" &&
+  dayjs(startsAt).isAfter(dayjs());
+
+export const isRevocationPending = (
+  request: Pick<
+    AttendanceRequest,
+    "kind" | "revocationStatus" | "startsAt" | "status"
+  >,
+) => isUpcomingOvertime(request) && request.revocationStatus === "pending";
+
+export const isUpcomingRelease = ({
+  kind,
+  openShiftStatus,
+  status,
+}: Pick<AttendanceRequest, "kind" | "openShiftStatus" | "status">) =>
+  kind === "release" && status === "approved" && openShiftStatus === "open";
+
+export const isSwapInvitation = ({
+  isCounterpart,
+  status,
+}: Pick<AttendanceRequest, "isCounterpart" | "status">) =>
+  isCounterpart && status === "counterpartPending";
 
 export const getAttendanceHolidaySubstitutes = cache(
   async (
@@ -526,6 +666,15 @@ export const getAttendanceParentalReturns = cache(
   },
 );
 
+export const getMonthlyStatementsQuery = (email: string, month: string) =>
+  new URLSearchParams({
+    filterField: "month",
+    filterOperator: "is",
+    filterValue: month,
+    limit: "100",
+    quickFilterValue: email,
+  }).toString();
+
 export const payrollPath = (
   organizationSlug: string,
   scope: AttendanceScope,
@@ -632,6 +781,49 @@ export const formatScheduledShift = (
   format: Formatter,
   { endsAt, startsAt }: Pick<AttendanceShift, "endsAt" | "startsAt">,
 ) => format.dateTimeRange(new Date(startsAt), new Date(endsAt), "shift");
+
+export const formatCounterpartShift = (
+  format: Formatter,
+  {
+    counterpartEndsAt,
+    counterpartStartsAt,
+  }: Pick<AttendanceRequest, "counterpartEndsAt" | "counterpartStartsAt">,
+) =>
+  counterpartStartsAt && counterpartEndsAt
+    ? formatScheduledShift(format, {
+        endsAt: counterpartEndsAt,
+        startsAt: counterpartStartsAt,
+      })
+    : "";
+
+export const formatShiftSwap = (
+  tAttendance: ReturnType<typeof useTranslations<"attendance">>,
+  format: Formatter,
+  request: AttendanceRequest,
+) =>
+  request.kind === "swap"
+    ? tAttendance(
+        request.isCounterpart ? "swap.ownExchange" : "swap.exchange",
+        {
+          name: request.isCounterpart
+            ? request.employeeName
+            : (request.counterpartEmployeeName ?? ""),
+          period: formatCounterpartShift(format, request),
+        },
+      )
+    : null;
+
+// 不是主管駁回時沒有審核意見，換成看得懂的原因
+export const getReviewReason = (
+  tAttendance: ReturnType<typeof useTranslations<"attendance">>,
+  { kind, reviewReason, status }: AttendanceRequest,
+) => {
+  if (reviewReason || status !== "rejected") return reviewReason;
+  if (kind === "swap") return tAttendance("swap.declined");
+  if (kind === "claim") return tAttendance("openShifts.unavailable");
+
+  return reviewReason;
+};
 
 export const formatClockedShift = (
   format: Formatter,

@@ -6,6 +6,10 @@
 import { redirect, unstable_rethrow } from "next/navigation";
 import { getLocale } from "next-intl/server";
 
+import { networkErrorMessages } from "@/constants/errors";
+
+import type { Locale } from "@/i18n/routing";
+
 import {
   assignTwoFactorSettings,
   isTwoFactorRequired,
@@ -45,6 +49,25 @@ export const redirectIfTwoFactorRequired = async (error: FetchError) => {
   assignTwoFactorSettings();
 };
 
+// 伺服器端與主動取消的請求要維持原本的錯誤
+export const fetchOrNetworkError = async (
+  input: RequestInfo,
+  init?: RequestInit,
+): Promise<Response> => {
+  try {
+    return await fetch(input, init);
+  } catch (error) {
+    const signal =
+      init?.signal ?? (input instanceof Request ? input.signal : null);
+    if (typeof window === "undefined" || signal?.aborted) throw error;
+
+    throw new Error(
+      networkErrorMessages[document.documentElement.lang as Locale],
+      { cause: error },
+    );
+  }
+};
+
 export const fetcher = async <T = unknown>(
   input: RequestInfo,
   init?: RequestInit,
@@ -56,7 +79,7 @@ export const fetcher = async <T = unknown>(
     headers.set("Accept-Language", document.documentElement.lang);
 
   const isBrowser = typeof window !== "undefined";
-  const res = await fetch(url, {
+  const res = await fetchOrNetworkError(url, {
     ...(isBrowser && { credentials: "include" }),
     ...init,
     headers,

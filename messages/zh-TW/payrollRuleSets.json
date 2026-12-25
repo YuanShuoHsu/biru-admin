@@ -11,10 +11,12 @@
   "checkedAt": "最後檢查時間",
   "staleAlert": "計薪規則本月尚未與政府資料核對，本月的計薪草稿會被擋下，請按「{ingest}」。",
   "unconfirmedAlert": "{periods} 的每小時最低工資尚未確認，請依勞動部公告填入。",
+  "outdatedGradesAlert": "{periods} 的部分投保級距仍沿用前一期，取得政府公布的新版後會自動更新。",
   "status": {
     "label": "狀態",
     "confirmed": "已確認",
     "unconfirmed": "待確認最低工資",
+    "outdatedGrades": "級距待更新",
     "stale": "已過期"
   },
   "confirm": {
@@ -34,10 +36,16 @@
     },
     "success": "已確認 {period} 的每小時最低工資"
   },
+  "correct": {
+    "title": "更正最低工資",
+    "currentWages": "目前確認為每小時 {hourly} 元；本期每月最低工資 {monthly} 元。",
+    "success": "已更正 {period} 的每小時最低工資"
+  },
   "ingest": {
     "label": "立即從政府資料更新",
     "result": "寫入：{written}；略過：{skipped}；拒絕：{rejected}；國定假日：{holidays}",
     "none": "無",
-    "unchecked": "未能完整取得官方資料或有版本被拒絕，最新版本未標記為已檢查。"
+    "unchecked": "未能完整取得官方資料或有版本被拒絕，最新版本未標記為已檢查。",
+    "missingHolidays": "這次沒有取得 {years} 年的國定假日，請稍後再更新一次。"
   }
 }

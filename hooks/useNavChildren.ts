@@ -53,7 +53,10 @@ export const useNavChildren = (): Record<string, NavItem[]> => {
                 },
           ),
     "/auth": session ? accountChildren : authChildren,
-    "/catalog": [navItem("/catalog/sections")],
+    "/catalog": [
+      navItem("/catalog/sections"),
+      navItem("/catalog/modifier-groups"),
+    ],
     "/checklists": [
       navItem("/checklists/today"),
       navItem("/checklists/history"),
@@ -64,7 +67,11 @@ export const useNavChildren = (): Record<string, NavItem[]> => {
     "/company": [navItem("/company/terms"), navItem("/company/privacy")],
     "/inventory": [
       ...(hasRolePermission(memberRole, { inventory: ["read"] })
-        ? [navItem("/inventory/ingredients"), navItem("/inventory/recipes")]
+        ? [
+            navItem("/inventory/ingredients"),
+            navItem("/inventory/recipes"),
+            navItem("/inventory/takeaway-packaging"),
+          ]
         : []),
       ...(hasRolePermission(memberRole, { inventoryTransaction: ["read"] })
         ? [navItem("/inventory/receipts")]
@@ -76,9 +83,14 @@ export const useNavChildren = (): Record<string, NavItem[]> => {
           ]
         : []),
     ],
-    "/menus": [navItem("/menus/sections"), navItem("/menus/modifier-groups")],
+    "/menus": [
+      navItem("/menus/listings"),
+      navItem("/menus/sections"),
+      navItem("/menus/modifiers"),
+    ],
     "/orders": [navItem("/orders/board"), navItem("/orders/list")],
     "/points": [navItem("/points/settings"), navItem("/points/reports")],
+    "/prepaid": [navItem("/prepaid/plans"), navItem("/prepaid/reports")],
     "/quant": [
       navItem("/quant/market"),
       navItem("/quant/bots"),

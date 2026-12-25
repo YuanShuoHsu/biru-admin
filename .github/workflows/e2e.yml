@@ -1,24 +1,42 @@
 # https://playwright.dev/docs/ci-intro
 # https://docs.github.com/en/actions/use-cases-and-examples/using-containerized-services/creating-postgresql-service-containers
+# https://docs.github.com/en/actions/how-tos/reuse-automations/reuse-workflows
+# https://playwright.dev/docs/test-sharding
 name: E2E
 
 on:
+  # 草稿 PR 不跑，標成可審（ready_for_review）時才跑
+  # https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#pull_request
   pull_request:
     branches: [develop, master]
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [develop]
+  workflow_call:
+    inputs:
+      ref:
+        type: string
+        required: true
+      api-ref:
+        type: string
+        required: true
 
 permissions:
   contents: read
 
 concurrency:
-  group: e2e-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: e2e-admin-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  e2e:
+  shard:
+    if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ["1/3", "2/3", "3/3"]
     services:
       postgres:
         image: postgres:16
@@ -35,6 +53,7 @@ jobs:
     env:
       DATABASE_URL: postgres://postgres:postgres@localhost:5432/biru_e2e
       BETTER_AUTH_SECRET: e2e-secret-e2e-secret-e2e-secret
+      FIELD_ENCRYPTION_KEYS: v2:ZTJlLXNlY3JldC1lMmUtc2VjcmV0LWUyZS1zZWNyZXQ=
       BETTER_AUTH_URL: http://localhost:3001
       NEXT_URL: http://localhost:3000
       NEXT_ADMIN_URL: http://localhost:3002
@@ -50,6 +69,7 @@ jobs:
       ECPAY_INVOICE_HASH_KEY: e2e
       ECPAY_INVOICE_HASH_IV: e2e
       MAIL_PREVIEW: "true"
+      S3_BUCKET: e2e
       PORT: "3001"
       NEXT_PUBLIC_NEST_URL: http://localhost:3001
       NEXT_PUBLIC_NEXT_URL: http://localhost:3000
@@ -61,11 +81,13 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          repository: YuanShuoHsu/biru-admin
+          ref: ${{ inputs.ref }}
           path: admin
       - uses: actions/checkout@v7
         with:
           repository: YuanShuoHsu/biru-api
-          ref: develop
+          ref: ${{ inputs.api-ref || 'develop' }}
           path: biru-api
       - uses: pnpm/setup@fa36a5ef7dcdefc3a7cb25655c122e00cf6e636e # v3.1.2
         with:
@@ -81,6 +103,23 @@ jobs:
             echo "E2E_${role}_EMAIL=$(echo "$role" | tr 'A-Z_' 'a-z-')@e2e.test" >> "$GITHUB_ENV"
             echo "E2E_${role}_PASSWORD=$password" >> "$GITHUB_ENV"
           done
+      # https://supabase.com/docs/guides/storage/s3/authentication
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        with:
+          version: 3.8.0
+      - name: Start Supabase Storage
+        run: |
+          supabase start -x edge-runtime,gotrue,imgproxy,logflare,mailpit,postgres-meta,postgrest,realtime,studio,supavisor,vector
+          status=$(supabase status -o env)
+          eval "$status"
+          echo "::add-mask::$S3_PROTOCOL_ACCESS_KEY_SECRET"
+          {
+            echo "S3_ENDPOINT=$STORAGE_S3_URL"
+            echo "S3_REGION=$S3_PROTOCOL_REGION"
+            echo "S3_ACCESS_KEY_ID=$S3_PROTOCOL_ACCESS_KEY_ID"
+            echo "S3_SECRET_ACCESS_KEY=$S3_PROTOCOL_ACCESS_KEY_SECRET"
+            echo "S3_PUBLIC_URL=$API_URL/storage/v1/object/public/$S3_BUCKET"
+          } >> "$GITHUB_ENV"
       - name: Start biru-api
         working-directory: biru-api
         run: |
@@ -97,14 +136,25 @@ jobs:
           exit 1
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
+        env:
+          SKIP_TYPE_CHECK: "true"
       - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm test:e2e
+      - run: pnpm test:e2e --shard=${{ matrix.shard }} ${{ inputs.api-ref && '--project="desktop"' || '' }}
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: playwright-report
+          name: playwright-report-admin-${{ strategy.job-index }}
           path: |
             admin/playwright-report/
             admin/test-results/
             biru-api/api.log
           retention-days: 7
+  # develop 的必過檢查叫 e2e，每一組都過才算過；草稿 PR 沒跑測試，刻意讓它失敗（略過會被當成通過）
+  e2e:
+    needs: shard
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - run: test "$RESULT" = success
+        env:
+          RESULT: ${{ needs.shard.result }}

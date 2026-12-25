@@ -8,7 +8,9 @@ import useSWR from "swr";
 import AuditLogButton from "@/components/AuditLogButton";
 import DataGrid from "@/components/DataGrid";
 import { renderEmptyableCell } from "@/components/EmptyCell";
+import ImportCsvDialog from "@/components/ImportCsvDialog";
 import RecipeDialog from "@/components/RecipeDialog";
+import RecipePdfButton from "@/components/RecipePdfButton";
 
 import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
 import {
@@ -27,7 +29,7 @@ import { useFormatMoney } from "@/hooks/useFormatMoney";
 
 import { useRouter } from "@/i18n/navigation";
 
-import { Add, Delete, Edit, Scale } from "@mui/icons-material";
+import { Add, Delete, Edit, Scale, UploadFile } from "@mui/icons-material";
 import {
   Button,
   DialogContentText,
@@ -213,6 +215,23 @@ const Recipes = ({
     });
   }, [mutate, organizationSlug, setDialog, tInventory]);
 
+  const handleImportCsv = useCallback(() => {
+    setDialog({
+      content: (
+        <ImportCsvDialog
+          basePath={`/api/organizations/${organizationSlug}/imports`}
+          hint={tInventory("imports.hint.recipes")}
+          kind="recipes"
+          mutate={mutate}
+        />
+      ),
+      formId: "import-csv-form",
+      maxWidth: "md",
+      open: true,
+      title: tInventory("imports.title"),
+    });
+  }, [mutate, organizationSlug, setDialog, tInventory]);
+
   const handleUpdateRecipe = useCallback(
     (recipe: Recipe) => {
       setDialog({
@@ -379,16 +398,33 @@ const Recipes = ({
 
   return (
     <>
-      {canCreate && (
+      {organization && (
         <ToolbarStack direction="row">
-          <Button
-            onClick={handleCreateRecipe}
-            size="small"
-            startIcon={<Add />}
-            variant="contained"
+          {canCreate && (
+            <Button
+              onClick={handleCreateRecipe}
+              size="small"
+              startIcon={<Add />}
+              variant="contained"
+            >
+              {tInventory("recipes.actions.createRecipe.title")}
+            </Button>
+          )}
+          {canCreate && (
+            <Button
+              onClick={handleImportCsv}
+              size="small"
+              startIcon={<UploadFile />}
+              variant="outlined"
+            >
+              {tInventory("imports.title")}
+            </Button>
+          )}
+          <RecipePdfButton
+            path={`/api/organizations/${organizationSlug}/recipes/pdf`}
           >
-            {tInventory("recipes.actions.createRecipe.title")}
-          </Button>
+            {tInventory("recipes.actions.exportRecipeBookPdf.title")}
+          </RecipePdfButton>
         </ToolbarStack>
       )}
       <DataGrid

@@ -13,7 +13,22 @@
   "availability": {
     "weekly": "Weekly availability",
     "exceptions": "One-day exceptions",
-    "date": "Date"
+    "date": "Date",
+    "label": "Availability",
+    "actions": {
+      "update": "Edit availability",
+      "addException": "Add one-day exception",
+      "removeException": "Remove one-day exception"
+    },
+    "allDay": "All day",
+    "exceptionsEmpty": "No one-day exceptions",
+    "exceptionsHelperText": "An exception replaces the weekly availability for that day. An end time of 00:00 means the end of the day. To add several time slots on the same day, add one exception for each.",
+    "hint": "Enter the times you can work each week. Auto-schedule only uses these times, so you won't be scheduled if you leave this empty.",
+    "storeHint": "Employees enter their own availability; managers cannot change it for them. Auto-schedule skips employees who leave it empty.",
+    "unavailable": "Unavailable all day",
+    "updated": "Updated availability",
+    "weeklyEmpty": "Not entered yet",
+    "weeklyHelperText": "Time slots cannot cross midnight. An end time of 00:00 means the end of the day."
   },
   "annualLeaveNotices": {
     "label": "Annual leave notices",
@@ -36,6 +51,8 @@
   },
   "approve": "Approve",
   "approveCancellation": "Approve cancellation",
+  "approveRevocation": "Agree to revoke",
+  "approveSwap": "Agree to swap",
   "assignParentalChild": "Assign child",
   "balances": {
     "actions": {
@@ -52,12 +69,14 @@
       },
       "create": "Add leave balance",
       "defer": "Record deferral agreement",
+      "edit": "Edit leave balance",
       "revokeDeferral": "Revoke deferral agreement"
     },
     "grantedHours": "Granted hours",
     "grantedMinutes": "Granted minutes",
     "label": "Leave balances",
     "deferralReason": "Agreement details",
+    "overwriteHint": "If this employee already has a balance for this leave type and year, it is replaced, not added to.",
     "saved": "Set {name}'s {leaveType} balance for {year}",
     "deferralRecorded": "Recorded {name}'s deferral agreement",
     "deferralRevoked": "Revoked {name}'s deferral agreement",
@@ -66,7 +85,9 @@
   "birthDate": "Birth date",
   "breaks": "Break minutes",
   "cancelLeave": "Request leave cancellation",
+  "cancelOvertime": "Request overtime cancellation",
   "cancelReason": "Cancellation reason",
+  "cancelRelease": "Keep this shift",
   "cancelShift": "Cancel shift",
   "cancelShiftIrreversible": "<bold>{name}</bold>'s shift no longer passes scheduling rules, so it cannot be restored once cancelled: {reason}",
   "caseReference": {
@@ -199,7 +220,7 @@
     "incompleteAttendance": "Some shifts need completed attendance or approved leave.",
     "inconsistentDayKind": "Shifts on the same day have different day classifications.",
     "insuranceBasisOutdated": "Insurance bases are not in the current grade table. Re-check the labor and health insured amounts.",
-    "insuranceBasisUnderDeclared": "Based on average wages for the latest adjustment period, the insured salary is below the required grade. Set up the payroll terms again.",
+    "insuranceBasisUnderDeclared": "Based on average wages for the three months before declaration, the insured salary is below the required grade. Save the pay and insurance settings again with this payslip's month as the effective month.",
     "insuranceTermsRequired": "The payroll terms have no insurance details. Set up the payroll terms again.",
     "laborInsuranceExemptionInvalid": "An exemption can't be selected when labor insurance is covered.",
     "laborInsuranceRequired": "This business employs 5 or more people, so this employee must be covered by labor insurance. If an exception applies, select an exemption.",
@@ -234,7 +255,8 @@
     "weeklyRestRequired": "Each week (Monday to Sunday) needs 1 regular day off and 1 rest day: at most 5 workdays and 6 scheduled days.",
     "weeklyScheduleRequiresReview": "Scheduled workdays exceed 40 hours in a week; review the schedule.",
     "withholdingTableOutdated": "This year's salary withholding table and retirement income exemption amounts have not been updated yet.",
-    "workPermitRequired": "This employee's legal status requires a valid work permit, and a shift or workday falls outside the permit period."
+    "workPermitRequired": "This employee's legal status requires a valid work permit, and a shift or workday falls outside the permit period.",
+    "swapCounterpartPending": "Your coworker has to agree first"
   },
   "eventAction": {
     "options": {
@@ -246,7 +268,7 @@
   },
   "eventDate": "Event date",
   "events": "Punch timeline",
-  "extensionAgreed": "Agreement to extend marriage leave to 6 months obtained",
+  "extensionAgreed": "Agreement to extend marriage leave to 1 year obtained",
   "graceMinutes": {
     "label": "Grace period (minutes)"
   },
@@ -281,7 +303,10 @@
     "options": {
       "correction": "Correction",
       "leave": "Leave",
-      "overtime": "Overtime"
+      "overtime": "Overtime",
+      "swap": "Shift swap",
+      "release": "Give up shift",
+      "claim": "Claim shift"
     }
   },
   "label": "HR",
@@ -412,6 +437,7 @@
       "viewEvents": "View punch timeline"
     },
     "correctionNotStarted": "This shift has not started yet",
+    "fromToday": "Shifts from today",
     "label": "Attendance",
     "punch": {
       "empty": "No shifts are open for punching right now.",
@@ -421,6 +447,17 @@
       "locationUnavailable": "Unable to determine your location. Turn on location services and try again, or submit a correction request.",
       "locationTimeout": "Locating timed out. Move to a spot with better signal and try again.",
       "retry": "Retry"
+    },
+    "terminated": "You no longer work here, but you can still see your past shifts. If you missed a punch, request a correction here so your last payslip can be settled once a manager approves it.",
+    "staffMeals": {
+      "agree": "Agree to sign electronically",
+      "agreed": "You agreed to sign the staff meal roster electronically",
+      "agreedAt": "You agreed on {date} to sign the staff meal roster electronically. Each order you place from your own account with a free serving is your signature.",
+      "hint": "Agree first to use your free servings: each order you place from your own account with a free serving is your electronic signature on the staff meal roster. You can withdraw at any time.",
+      "title": "Staff meals",
+      "today": "Free today: {meals, plural, one {# meal} other {# meals}} and {drinks, plural, one {# drink} other {# drinks}}. After you clock in, they are deducted when you order in the storefront from your own account.",
+      "withdraw": "Withdraw agreement",
+      "withdrawn": "Withdrawn. Staff meals are now charged at the 15% staff discount"
     }
   },
   "month": "Payroll month",
@@ -433,7 +470,6 @@
   },
   "name": "Name",
   "net": "Net pay",
-  "nextDay": "Next day",
   "no": "No",
   "originalEvents": "Original punches",
   "originalLeavePeriod": "Original leave period",
@@ -495,10 +531,10 @@
     "label": "Payroll",
     "draftReason": "Draft note",
     "drafted": "Drafted {name}'s payslip for {month}",
-    "published": "Published {name}'s payslip for {month}",
-    "reviewed": "Reviewed {name}'s payslip for {month}",
     "termsUpdated": "Updated {name}'s pay and insurance settings",
     "draftedAll": "Drafted {count, plural, one {# payslip} other {# payslips}} for {month}",
+    "notDraft": "This payslip is no longer a draft, so it was not recalculated.",
+    "recalculate": "Recalculate",
     "reviewSelected": "Review selected ({count})",
     "publishSelected": "Publish selected ({count})",
     "reviewedCount": "Reviewed {count, plural, one {# payslip} other {# payslips}}",
@@ -516,6 +552,7 @@
       "calendarLeavePay": "Maternity leave pay",
       "healthInsurance": "Employee health insurance",
       "holidayPay": "Holiday premium",
+      "dayOffSickPay": "Sick leave premium on days off",
       "laborInsurance": "Employee labor / employment insurance",
       "leaveDeduction": "Leave deduction",
       "otherDeduction": "Other verified deductions",
@@ -556,13 +593,28 @@
   },
   "reject": "Reject",
   "rejectCancellation": "Reject cancellation",
+  "rejectRevocation": "Decline to revoke",
+  "rejectSwap": "Decline to swap",
   "repeatWeeks": "Weekly occurrences",
   "reportedAt": "Reported at",
+  "remainingMinutes": "Remaining",
   "requests": {
     "actions": {
       "cancelLeave": {
         "confirm": "Request cancellation of <bold>{name} ({period})</bold>? The leave stays in effect until a manager approves.",
         "success": "Cancellation request for {name} ({period}) submitted for manager approval"
+      },
+      "cancelOvertime": {
+        "confirm": "Request cancellation of <bold>{name} ({period})</bold>? The overtime stays in effect until a manager approves.",
+        "success": "Cancellation request for {name} ({period}) submitted for manager approval"
+      },
+      "approveRevocation": {
+        "confirm": "Agree to revoke <bold>{name} ({period})</bold>? The overtime will be cancelled.",
+        "success": "Agreed to revoke {name} ({period})"
+      },
+      "rejectRevocation": {
+        "confirm": "Decline to revoke <bold>{name} ({period})</bold>? The overtime stays in effect.",
+        "success": "Declined to revoke {name} ({period})"
       },
       "create": "Request leave",
       "withdraw": {
@@ -574,16 +626,44 @@
       },
       "return": {
         "success": "Submitted an early return request for {name} ({period})"
+      },
+      "approveSwap": {
+        "confirm": "Agree to swap with <bold>{name}</bold>? Once a manager approves, you will work <bold>{period}</bold> and {name} will work your {ownPeriod} shift.",
+        "success": "Agreed to swap with {name}. Waiting for manager approval"
+      },
+      "rejectSwap": {
+        "confirm": "Decline to swap with <bold>{name}</bold>? You will still work <bold>{ownPeriod}</bold>.",
+        "success": "Declined to swap with {name}"
+      },
+      "cancelRelease": {
+        "confirm": "Keep your <bold>{period}</bold> shift? Coworkers won't be able to claim it and you will work it as scheduled.",
+        "success": "You are keeping your {period} shift"
       }
     },
-    "label": "Request history"
+    "label": "Request history",
+    "terminated": "You no longer work here, but you can still see your past requests and withdraw pending ones."
   },
   "requiresBalance": "Balance required",
   "returnsAt": "Return date",
+  "revocationHint": "The overtime is only revoked if the employee agrees. If they decline or don't reply, it goes ahead as approved.",
+  "revocationNote": "Reason for revoking: {reason}",
+  "revocationReason": "Reason for revoking",
+  "revocationStatus": {
+    "label": "Revocation result",
+    "options": {
+      "approved": "Employee agreed to revoke",
+      "pending": "Waiting for employee to agree",
+      "rejected": "Employee declined to revoke"
+    }
+  },
+  "revokeOvertime": "Propose revoking overtime",
   "reviewReason": "Review reason",
   "reviews": {
     "label": "Approvals",
     "approved": "Approved {employee}'s {name} request",
+    "cancellationApproved": "Approved the cancellation of {employee}'s {name}",
+    "cancellationRejected": "Rejected the cancellation of {employee}'s {name}",
+    "revocationRequested": "Asked {employee} to agree to revoking the overtime",
     "rejected": "Rejected {employee}'s {name} request",
     "extraWorkApproved": "Approved {employee}'s time outside schedule",
     "extraWorkRejected": "Rejected {employee}'s time outside schedule"
@@ -661,13 +741,34 @@
       "rejectExtraWork": "Reject time outside schedule",
       "edit": "Edit shift",
       "approveSelectedExtraWork": "Approve selected time outside schedule ({count})",
-      "rejectSelectedExtraWork": "Reject selected time outside schedule ({count})"
+      "rejectSelectedExtraWork": "Reject selected time outside schedule ({count})",
+      "cancelSelected": "Cancel selected shifts ({count})"
     },
     "incompleteAttendance": "Incomplete attendance",
     "label": "Attendance records",
     "unreviewedOvertime": "Time outside schedule to review"
   },
   "sourceNote": "Insurance, tax and adjustment evidence",
+  "staffing": {
+    "label": "Staffing needs",
+    "hint": "Orders are forecast from the same weekday and hour over the past 8 weeks, then converted to staff using how fast orders were actually prepared in busy periods over those weeks. Every team with members needs at least 1 person during opening hours, and no team is given more people than it has. Use it as a reference when scheduling; auto-schedule fills shifts to these numbers. Scheduled staff excludes breaks and approved leave, and includes shifts without a team, so it can be a decimal or exceed the team totals; the shortfall is shown when it is at least 1 below the required staff. Team columns show scheduled / required.",
+    "hour": "Time",
+    "forecastOrders": "Forecast orders",
+    "insufficientData": "Not enough data",
+    "requiredStaff": "Staff needed",
+    "scheduledStaff": "Scheduled staff",
+    "shortage": "{scheduled, number} ({shortage, number} short)",
+    "teamShortage": "{scheduled, number} / {required, number} ({shortage, number} short)",
+    "teamStaff": "{scheduled, number} / {required, number}",
+    "forecastSource": "Order data source",
+    "capacitySource": "Prep speed source",
+    "closed": "Closed",
+    "source": {
+      "store": "This store",
+      "brand": "Whole brand",
+      "default": "Default"
+    }
+  },
   "startsAt": "Start time",
   "state": {
     "label": "Attendance status",
@@ -686,13 +787,111 @@
       "cancelled": "Cancelled",
       "pending": "Pending",
       "rejected": "Rejected",
-      "withdrawn": "Withdrawn"
+      "withdrawn": "Withdrawn",
+      "counterpartPending": "Waiting for coworker"
+    }
+  },
+  "swap": {
+    "hint": "The swap takes effect after your coworker agrees and a manager approves. Until then, you still work your original shift.",
+    "candidate": "Shift to swap with",
+    "noCandidates": "There are no shifts to swap with within 14 days.",
+    "counterpart": "Swap with",
+    "exchange": "{name}'s {period}",
+    "ownExchange": "{name} takes your {period}",
+    "declined": "Coworker declined"
+  },
+  "release": {
+    "hint": "Once a manager approves, coworkers on the same team can claim this shift. It stays yours until someone takes it."
+  },
+  "openShifts": {
+    "label": "Open shifts",
+    "hint": "These are the shifts your team can claim. A shift is added to your schedule after a manager approves your claim.",
+    "claimed": "Claimed, waiting for approval",
+    "claim": "Claim",
+    "claimConfirm": "Claim the <bold>{period}</bold> shift? You will work it once a manager approves.",
+    "claimSuccess": "Claimed the {period} shift. Waiting for manager approval",
+    "claims": "{count, plural, =0 {No claims} one {# claim} other {# claims}}",
+    "releasedBy": "Given up by {name}, who still works it until someone takes it.",
+    "unassigned": "This time slot was short-staffed when the schedule was published.",
+    "close": "Close open shift",
+    "closeHint": "Employees can no longer claim it after you close it, and pending claims will end.",
+    "closeSuccess": "Closed the {period} open shift",
+    "unavailable": "Taken by someone else or no longer open",
+    "status": {
+      "open": "Waiting for a claim",
+      "filled": "Taken over",
+      "closed": "No longer open"
     }
   },
   "studentVacations": {
     "from": "Start date",
     "label": "School vacations",
     "to": "End date"
+  },
+  "foodHygiene": {
+    "actions": {
+      "cancelEdit": "Cancel correction",
+      "cancelVoid": "Keep",
+      "confirmVoid": "Confirm void",
+      "update": "Correct",
+      "void": "Void"
+    },
+    "voided": "Voided",
+    "shiftWarning": "These employees have no valid health check on the shift date, or not enough hygiene training hours: {names}. You can still schedule them, but please complete the records soon."
+  },
+  "healthChecks": {
+    "actions": {
+      "create": "Record pass date"
+    },
+    "checkedOn": "Date passed",
+    "created": "Recorded a health check for {name}",
+    "hint": "Record only the date the medical institution passed the employee, never the results. The store keeps the report separately for five years.",
+    "label": "Health checks",
+    "status": {
+      "label": "Health check",
+      "options": {
+        "expiring": "Due soon",
+        "invalid": "Missing or expired",
+        "valid": "Valid"
+      },
+      "until": "Until {date}"
+    },
+    "title": "Health checks for {name}",
+    "updated": "Corrected a health check for {name}",
+    "voided": "Voided a health check for {name}"
+  },
+  "hygieneTrainings": {
+    "actions": {
+      "create": "Record training"
+    },
+    "category": {
+      "label": "Training type",
+      "options": {
+        "annual": "Yearly",
+        "newHire": "New hire"
+      }
+    },
+    "course": "Course",
+    "created": "Recorded hygiene training for {name}",
+    "hint": "New-hire and yearly hours are counted separately: 3 hours for new hires, then 3 hours every year counted from the hire date.",
+    "hours": "Hours",
+    "label": "Hygiene training",
+    "missedYears": "Past years with less than 3 hours",
+    "provider": "Organizer or instructor",
+    "providerHint": "Enter the instructor's name for in-house training. Instructors need a food safety and hygiene background.",
+    "status": {
+      "label": "Hygiene training",
+      "missedYears": "{count, plural, one {# past year} other {# past years}} with incomplete hours",
+      "options": {
+        "expiring": "Year ending, hours incomplete",
+        "invalid": "Not enough hours",
+        "valid": "Met"
+      }
+    },
+    "title": "Hygiene training for {name}",
+    "trainedOn": "Training date",
+    "updated": "Corrected hygiene training for {name}",
+    "voided": "Voided a hygiene training record for {name}"
   },
   "workPermits": {
     "daysLeft": "Permit days left",
@@ -769,7 +968,6 @@
     "label": "Voluntary labor insurance start month (under 5 employees)",
     "none": "Not set (mandatory from 5 employees)"
   },
-  "voluntaryPension": "Voluntary pension ({currency})",
   "voluntaryPercent": "Voluntary rate (%)",
   "weekday": "Weekday",
   "withdraw": "Withdraw",
@@ -956,7 +1154,7 @@
     "period": "Income period",
     "recipient": "Income recipient",
     "print": "Print",
-    "noMine": "No withholding statements for completed years yet.",
+    "noMine": "No withholding statements for completed years yet. If you were paid in one of those years, ask the store to check that the withholding unit details and your own filing details are filled in.",
     "certificateTitle": "{year} withholding and non-withholding tax statement",
     "amountSummary": "Total paid {total}, tax withheld {tax}, net paid {net}",
     "formats": {
@@ -1048,6 +1246,34 @@
         }
       }
     }
+  },
+  "shiftDrafts": {
+    "label": "Draft",
+    "saveAsDraft": "Save as a draft that employees can't see yet",
+    "conflict": "Fix this before publishing: {reason}",
+    "edit": "Edit draft",
+    "delete": "Delete draft",
+    "created": "Added {count, plural, one {# draft} other {# drafts}} for {name}",
+    "updated": "Updated {name}'s draft",
+    "deleted": "Deleted {name}'s draft",
+    "publish": "Publish drafts",
+    "publishCount": "Publish drafts ({count})",
+    "publishHint": "{count, plural, one {# draft} other {# drafts}} this week will be published. Employees will then see {count, plural, one {this shift} other {these shifts}} and get a notification.",
+    "published": "{count, plural, one {Published # shift} other {Published # shifts}}",
+    "shortStaffed": "Short-staffed",
+    "shortStaffedDeleted": "Deleted the short-staffed slot",
+    "publishedOpen": "{count, plural, one {Opened # shift for claiming} other {Opened # shifts for claiming}}",
+    "openShortStaffed": "{count, plural, one {Let employees claim # short-staffed time slot} other {Let employees claim # short-staffed time slots}}"
+  },
+  "autoSchedule": {
+    "label": "Auto-schedule",
+    "hint": "Fills the shifts still needed for {range}, based on staffing needs and the availability employees entered. Workdays only, up to 8 hours a day and 40 hours a week per person. Everything is saved as a draft, so you can adjust it before publishing.",
+    "confirm": "Create drafts",
+    "created": "{count, plural, one {# draft will be created} other {# drafts will be created}}",
+    "shortStaffed": "{count, plural, one {No one is available for # time slot. It will be marked as short-staffed.} other {No one is available for # time slots. They will be marked as short-staffed.}}",
+    "empty": "This week is already fully staffed. There are no shifts to add.",
+    "withoutAvailability": "Not scheduled because they haven't entered availability: {names}",
+    "result": "Created {created, plural, one {# draft} other {# drafts}}, {shortStaffed, plural, one {# short-staffed slot} other {# short-staffed slots}}"
   },
   "team": "Team",
   "noTeam": "None",

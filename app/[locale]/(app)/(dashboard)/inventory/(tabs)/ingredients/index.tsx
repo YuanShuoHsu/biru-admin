@@ -16,6 +16,7 @@ import StockCell from "../../StockCell";
 import AuditLogButton from "@/components/AuditLogButton";
 import DataGrid from "@/components/DataGrid";
 import EmptyCell, { renderEmptyableCell } from "@/components/EmptyCell";
+import ImportCsvDialog from "@/components/ImportCsvDialog";
 import { DragHandle, Sortable } from "@/components/Sortable";
 
 import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
@@ -54,6 +55,7 @@ import {
   Sort,
   SoupKitchen,
   SwapVert,
+  UploadFile,
   Warning,
 } from "@mui/icons-material";
 import {
@@ -170,6 +172,7 @@ interface IngredientsProps {
   filterField?: IngredientFilterField;
   filterOperator?: FilterOperator;
   filterValue?: string;
+  labelsMissing?: boolean;
   lowStock?: boolean;
   page?: number;
   pageSize?: number;
@@ -188,6 +191,7 @@ const Ingredients = ({
   filterField,
   filterOperator,
   filterValue,
+  labelsMissing: initialLabelsMissing = false,
   loading = false,
   lowStock: initialLowStock = false,
   organization: currentOrganization,
@@ -203,6 +207,7 @@ const Ingredients = ({
   const organizationId = currentOrganization?.id ?? "";
   const organizationSlug = currentOrganization?.slug ?? "";
 
+  const [labelsMissing, setLabelsMissing] = useState(initialLabelsMissing);
   const [lowStock, setLowStock] = useState(initialLowStock);
   const [toolbarMode, setToolbarMode] = useState<ToolbarMode>(null);
   const isReorderMode = toolbarMode === "reorder";
@@ -272,6 +277,7 @@ const Ingredients = ({
       paginationModel.page,
       paginationModel.pageSize,
       sortModel,
+      labelsMissing,
       lowStock,
     ],
     async () => {
@@ -282,6 +288,7 @@ const Ingredients = ({
         enumOptions,
       );
 
+      if (labelsMissing) params.set("labelsMissing", "true");
       if (lowStock) params.set("lowStock", "true");
 
       return fetcher<IngredientListResponse>(
@@ -341,8 +348,20 @@ const Ingredients = ({
     updateQuery({ lowStock: next ? "true" : "", page: "1" });
   }, [lowStock, setPaginationModel, updateQuery]);
 
+  const handleToggleLabelsMissing = useCallback(() => {
+    const next = !labelsMissing;
+
+    setLabelsMissing(next);
+    setPaginationModel((previous) => ({ ...previous, page: 0 }));
+
+    updateQuery({ labelsMissing: next ? "true" : "", page: "1" });
+  }, [labelsMissing, setPaginationModel, updateQuery]);
+
   const isReorderDisabled =
-    rowCount < 2 || lowStock || isFilteredOrSorted(filterModel, sortModel);
+    rowCount < 2 ||
+    labelsMissing ||
+    lowStock ||
+    isFilteredOrSorted(filterModel, sortModel);
 
   const handleEnterReorderMode = useCallback(() => {
     setDraftRows(rows);
@@ -438,6 +457,23 @@ const Ingredients = ({
     setDialog,
     tInventory,
   ]);
+
+  const handleImportCsv = useCallback(() => {
+    setDialog({
+      content: (
+        <ImportCsvDialog
+          basePath={`/api/organizations/${organizationSlug}/imports`}
+          hint={tInventory("imports.hint.ingredients")}
+          kind="ingredients"
+          mutate={refreshIngredients}
+        />
+      ),
+      formId: "import-csv-form",
+      maxWidth: "md",
+      open: true,
+      title: tInventory("imports.title"),
+    });
+  }, [organizationSlug, refreshIngredients, setDialog, tInventory]);
 
   const handleUpdateIngredient = useCallback(
     (ingredient: Ingredient) => {
@@ -852,6 +888,16 @@ const Ingredients = ({
                 size="small"
               />
             )}
+            {row.labelsMissing && (
+              <Tooltip title={tInventory("ingredients.labels.missing.hint")}>
+                <Chip
+                  color="warning"
+                  label={tInventory("ingredients.labels.missing.label")}
+                  size="small"
+                  variant="outlined"
+                />
+              </Tooltip>
+            )}
           </NameStack>
         ),
         valueGetter: (_value: unknown, row: Ingredient) =>
@@ -1094,6 +1140,13 @@ const Ingredients = ({
               onClick={handleToggleLowStock}
               variant={lowStock ? "filled" : "outlined"}
             />
+            <Chip
+              color={labelsMissing ? "primary" : "default"}
+              disabled={loading}
+              label={tInventory("ingredients.labels.missing.label")}
+              onClick={handleToggleLabelsMissing}
+              variant={labelsMissing ? "filled" : "outlined"}
+            />
             {canWrite && (
               <>
                 <Button
@@ -1103,6 +1156,14 @@ const Ingredients = ({
                   variant="contained"
                 >
                   {tInventory("ingredients.actions.createIngredient.title")}
+                </Button>
+                <Button
+                  onClick={handleImportCsv}
+                  size="small"
+                  startIcon={<UploadFile />}
+                  variant="outlined"
+                >
+                  {tInventory("imports.title")}
                 </Button>
                 <Button
                   disabled={isReorderDisabled}

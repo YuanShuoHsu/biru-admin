@@ -56,15 +56,19 @@ const OrganizationsSlugMembersPage = async ({
 
   if (!currentUserRole) notFound();
 
-  const canCreateInvitation = hasRolePermission(currentUserRole, {
-    invitation: ["create"],
-  });
+  const canCreateInvitation =
+    !data.closedAt &&
+    hasRolePermission(currentUserRole, {
+      invitation: ["create"],
+    });
   const canDeleteMember = hasRolePermission(currentUserRole, {
     member: ["delete"],
   });
-  const canUpdateMember = hasRolePermission(currentUserRole, {
-    member: ["update"],
-  });
+  const canUpdateMember =
+    !data.closedAt &&
+    hasRolePermission(currentUserRole, {
+      member: ["update"],
+    });
 
   const members = sortByCreatedAtDesc(data.members);
   const isPlatformAdmin = session.user.role === "admin";

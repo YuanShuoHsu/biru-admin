@@ -1,5 +1,6 @@
-import EcpayAttentionButton from "@/components/EcpayAttentionButton";
+import EcpayAttentionToolbar from "@/components/EcpayAttentionToolbar";
 import InvoicePrinterStatusChip from "@/components/InvoicePrinterStatusChip";
+import ManualPrintButton from "@/components/ManualPrintButton";
 import OrganizationSelectToolbar from "@/components/OrganizationSelectToolbar";
 import PrepEstimateChip from "@/components/PrepEstimateChip";
 
@@ -14,9 +15,10 @@ const ToolbarOrdersBoardPage = async ({
 
   return (
     <>
-      <EcpayAttentionButton organizationSlug={organization} />
+      <EcpayAttentionToolbar searchParams={searchParams} />
       <PrepEstimateChip organizationSlug={organization} />
       <InvoicePrinterStatusChip organizationSlug={organization} />
+      <ManualPrintButton organizationSlug={organization} />
       <OrganizationSelectToolbar searchParams={searchParams} />
     </>
   );

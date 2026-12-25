@@ -14,6 +14,8 @@ import { DialogContentText } from "@mui/material";
 import { useAuthStore } from "@/providers/auth-store-provider";
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
+import { unsubscribePush } from "@/utils/pushNotifications";
+
 export const useLogout = () => {
   const session = useSession();
   const { setSession } = useAuthStore((state) => state);
@@ -42,16 +44,19 @@ export const useLogout = () => {
           });
         },
         onSuccess: async () => {
-          const { data } = await authClient.getSession();
-          setSession(data);
+          await unsubscribePush();
 
-          await mutate(deviceSessionsKey);
+          const { data, error } = await authClient.getSession();
+          if (!error) setSession(data);
+          if (error || data) router.refresh();
+
+          await mutate((key) => !!data || key === deviceSessionsKey);
 
           enqueueSnackbar(tAuth("signOut.success", { email }), {
             variant: "success",
           });
 
-          if (!data) router.replace("/auth/sign-in");
+          if (!error && !data) router.replace("/auth/sign-in");
         },
       },
     });

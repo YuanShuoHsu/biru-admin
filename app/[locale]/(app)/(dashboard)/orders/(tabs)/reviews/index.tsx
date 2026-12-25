@@ -9,6 +9,7 @@ import ReplyDialog, { REPLY_FORM_ID } from "./ReplyDialog";
 
 import DataGrid from "@/components/DataGrid";
 import EmptyCell, { renderEmptyableCell } from "@/components/EmptyCell";
+import OrderLink from "@/components/OrderLink";
 
 import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
 import { DEFAULT_PAGE_SIZE, getPageSizeOptions } from "@/constants/pagination";
@@ -289,7 +290,15 @@ const OrderReviews = ({
         field: "confirmationNumber",
         filterable: false,
         headerName: tOrders("confirmationNumber"),
-        renderCell: renderEmptyableCell,
+        renderCell: ({ value }: GridRenderCellParams<StoreOrderReview>) =>
+          value ? (
+            <OrderLink
+              confirmationNumber={value}
+              organizationSlug={organizationSlug}
+            />
+          ) : (
+            <EmptyCell />
+          ),
         sortable: false,
       },
       {
@@ -340,9 +349,7 @@ const OrderReviews = ({
         filterable: false,
         headerName: tOrders("reviews.comment"),
         maxWidth: 320,
-        renderCell: ({
-          row: { comment },
-        }: GridRenderCellParams<StoreOrderReview>) => comment ?? <EmptyCell />,
+        renderCell: renderEmptyableCell,
         sortable: false,
       },
       {
@@ -354,7 +361,8 @@ const OrderReviews = ({
         maxWidth: 320,
         renderCell: ({
           row: { reply },
-        }: GridRenderCellParams<StoreOrderReview>) => reply ?? <EmptyCell />,
+        }: GridRenderCellParams<StoreOrderReview>) =>
+          reply ? <span title={reply}>{reply}</span> : <EmptyCell />,
         sortable: false,
         type: "boolean",
         valueGetter: (_value, { reply }: StoreOrderReview) => reply !== null,
@@ -377,6 +385,7 @@ const OrderReviews = ({
       handleDeleteReply,
       handleReply,
       numberFilterOperators,
+      organizationSlug,
       tOrders,
     ],
   );

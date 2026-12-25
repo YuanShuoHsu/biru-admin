@@ -28,12 +28,12 @@ import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
 
 interface UpdateReviewDialogProps {
-  fetchOrganization: () => Promise<void>;
+  onUpdated: (organization: OrganizationResponse) => void;
   organization: OrganizationResponse;
 }
 
 const UpdateReviewDialog = ({
-  fetchOrganization,
+  onUpdated,
   organization,
 }: UpdateReviewDialogProps) => {
   const { closeDialog, setDialog } = useDialogStore((state) => state);
@@ -55,7 +55,7 @@ const UpdateReviewDialog = ({
     try {
       setDialog({ confirmLoading: true });
 
-      await fetcher<OrganizationResponse>(
+      const updated = await fetcher<OrganizationResponse>(
         `/api/organizations/${organization.slug}/review-settings`,
         {
           body: JSON.stringify({
@@ -73,9 +73,9 @@ const UpdateReviewDialog = ({
         { variant: "success" },
       );
 
-      closeDialog();
+      onUpdated(updated);
 
-      await fetchOrganization();
+      closeDialog();
     } catch (error) {
       enqueueSnackbar(getErrorMessage(error), { variant: "error" });
 

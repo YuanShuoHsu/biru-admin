@@ -52,9 +52,11 @@ const OrganizationsSlugInvitationsPage = async ({
     invitation: ["cancel"],
   });
 
-  const canCreateInvitation = hasRolePermission(currentUserRole, {
-    invitation: ["create"],
-  });
+  const canCreateInvitation =
+    !data.closedAt &&
+    hasRolePermission(currentUserRole, {
+      invitation: ["create"],
+    });
 
   return (
     <OrganizationsSlugInvitations

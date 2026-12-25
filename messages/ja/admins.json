@@ -38,6 +38,7 @@
         "label": "パスワード確認",
         "placeholder": "あなたのパスワードを再入力してください"
       },
+      "emailHint": "初めてパスワードでログインするときに確認メールが届き、確認が完了するとログインできます。",
       "firstName": {
         "label": "名",
         "placeholder": "あなたの名を入力してください"
@@ -65,7 +66,7 @@
       "title": "ユーザーを削除"
     },
     "setRole": {
-      "success": "{email} のロールを更新しました",
+      "success": "{email} の役割を更新しました",
       "title": "役割を変更"
     },
     "setUserPassword": {
@@ -99,6 +100,7 @@
         "label": "自己紹介",
         "placeholder": "あなたの自己紹介を入力してください"
       },
+      "emailChangeHint": "保存後、新しいメールアドレスの確認が必要になります。会員が次にパスワードでログインすると確認メールが届き、確認が完了するまでパスワードではログインできません。",
       "firstName": {
         "label": "名",
         "placeholder": "あなたの名を入力してください"
@@ -126,6 +128,11 @@
         "title": "セッションを一括無効化"
       },
       "label": "操作",
+      "resetTwoFactor": {
+        "confirm": "<bold>{email}</bold> の2段階認証をリセットしますか？先に対面で本人であることを確認してください。認証アプリ、バックアップコード、すべてのパスキーが削除され、すべてのデバイスからログアウトされます。スタッフが管理画面を使うには再設定が必要です。本人にメールでお知らせします。",
+        "success": "{email} の2段階認証をリセットしました",
+        "title": "2段階認証をリセット"
+      },
       "revokeUserSession": {
         "success": "{email} のセッションを 1 件無効化しました",
         "title": "セッションを無効化"
@@ -157,10 +164,18 @@
     "subscribed": "配信中",
     "unsubscribed": "未配信"
   },
+  "emailVerified": {
+    "label": "メール確認",
+    "unverified": "未確認",
+    "verified": "確認済み"
+  },
   "bio": "自己紹介",
   "image": "アバター",
   "label": "ユーザー",
   "name": "名前",
+  "phoneNumber": {
+    "label": "電話番号"
+  },
   "role": {
     "admin": "プラットフォーム管理者",
     "label": "役割",

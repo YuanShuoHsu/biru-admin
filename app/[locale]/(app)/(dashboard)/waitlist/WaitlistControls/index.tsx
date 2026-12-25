@@ -6,45 +6,37 @@ import { enqueueSnackbar } from "notistack";
 import { useCallback, useEffect } from "react";
 import useSWR, { useSWRConfig } from "swr";
 
-import { useOrganization } from "@/hooks/organizations";
+import QrCardPrintButton from "@/components/QrCardPrintButton";
+
+import { useOrganization, useSelectedMemberRole } from "@/hooks/organizations";
 import { useSocketConnection } from "@/hooks/useSocketConnection";
 
-import { emitMenuWithAck, menuSocket } from "@/app/socket";
+import { joinMenuRoom, menuSocket } from "@/app/socket";
 
-import { Add } from "@mui/icons-material";
-import { Button, Stack } from "@mui/material";
+import { Stack } from "@mui/material";
 import { styled } from "@mui/material/styles";
-
-import WaitlistTicketDialog, {
-  WAITLIST_TICKET_FORM_ID,
-} from "../WaitlistTicketDialog";
-
-import { useDialogStore } from "@/providers/dialog-store-provider";
 
 import type { AdminWaitlistResponse } from "@/types/waitlist";
 
 import { getErrorMessage } from "@/utils/errors";
+import { hasRolePermission } from "@/utils/organizations";
 
-const HeaderStack = styled(Stack)(({ theme }) => ({
-  alignItems: "center",
-  flexWrap: "wrap",
-  justifyContent: "space-between",
-  gap: theme.spacing(2),
-}));
+const ActionsStack = styled(Stack)({
+  justifyContent: "flex-end",
+});
 
 const WaitlistControls = () => {
-  const { setDialog } = useDialogStore((state) => state);
-
   const organizationSlug = useSearchParams().get("organization");
   const organization = useOrganization(organizationSlug);
+  const memberRole = useSelectedMemberRole();
 
-  const tWaitlist = useTranslations("waitlist");
+  const tOrganizations = useTranslations("organizations");
 
   const { mutate: mutateGlobal } = useSWRConfig();
 
   const waitlistUrl = `/api/organizations/${organizationSlug}/waitlist`;
 
-  const { data: waitlist, mutate } = useSWR<AdminWaitlistResponse>(
+  const { data: waitlist } = useSWR<AdminWaitlistResponse>(
     organizationSlug ? `${waitlistUrl}/tickets` : null,
   );
 
@@ -65,15 +57,24 @@ const WaitlistControls = () => {
   useEffect(() => {
     if (!isConnected || !organization) return;
 
-    emitMenuWithAck("joinWaitlist", { organizationId: organization.id })
-      .then(refreshWaitlist)
-      .catch((error) =>
-        enqueueSnackbar(getErrorMessage(error), { variant: "error" }),
-      );
+    const stopJoining = joinMenuRoom(
+      "joinWaitlist",
+      { organizationId: organization.id },
+      {
+        onError: (error, retrying) => {
+          if (!retrying)
+            enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+
+          refreshWaitlist();
+        },
+        onJoined: refreshWaitlist,
+      },
+    );
 
     menuSocket.on("waitlistUpdated", refreshWaitlist);
 
     return () => {
+      stopJoining();
       menuSocket.off("waitlistUpdated", refreshWaitlist);
       menuSocket.emit("leaveWaitlist", {
         organizationId: organization.id,
@@ -83,34 +84,16 @@ const WaitlistControls = () => {
 
   if (!organizationSlug || !waitlist?.enabled) return null;
 
-  const handleAddDialog = async () => {
-    const latest = (await mutate()) || waitlist;
-
-    setDialog({
-      content: (
-        <WaitlistTicketDialog
-          maxPartySize={Math.max(
-            ...latest.groups.map(({ maxPartySize }) => maxPartySize),
-          )}
-          mutate={refreshWaitlist}
-          organizationSlug={organizationSlug}
-          unavailable={
-            !latest.open ? "closed" : latest.cutoff ? "cutoff" : null
-          }
-        />
-      ),
-      formId: WAITLIST_TICKET_FORM_ID,
-      open: true,
-      title: tWaitlist("add.label"),
-    });
-  };
+  if (!hasRolePermission(memberRole, { organization: ["update"] })) return null;
 
   return (
-    <HeaderStack direction="row">
-      <Button onClick={handleAddDialog} startIcon={<Add />} variant="contained">
-        {tWaitlist("add.label")}
-      </Button>
-    </HeaderStack>
+    <ActionsStack direction="row">
+      <QrCardPrintButton
+        label={tOrganizations("inStore.print.waitlist")}
+        organizationSlug={organizationSlug}
+        path="waitlist/qr-print"
+      />
+    </ActionsStack>
   );
 };
 

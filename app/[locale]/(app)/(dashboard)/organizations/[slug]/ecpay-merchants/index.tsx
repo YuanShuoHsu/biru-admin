@@ -5,6 +5,9 @@ import { enqueueSnackbar } from "notistack";
 import { useState } from "react";
 
 import UpdateEcpayMerchantDialog from "./UpdateEcpayMerchantDialog";
+import UpdateOperatingTypeDialog, {
+  UPDATE_OPERATING_TYPE_FORM_ID,
+} from "./UpdateOperatingTypeDialog";
 
 import DetailsCard from "@/components/DetailsCard";
 
@@ -14,7 +17,11 @@ import { styled } from "@mui/material/styles";
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
 import { ecpayMerchantKindValues } from "@/types/api";
-import type { EcpayMerchantKind, EcpayMerchants } from "@/types/organizations";
+import type {
+  EcpayMerchantKind,
+  EcpayMerchants,
+  OrganizationOperatingType,
+} from "@/types/organizations";
 
 import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
@@ -25,23 +32,59 @@ const SectionStack = styled(Stack)(({ theme }) => ({
 
 interface OrganizationsSlugEcpayMerchantsProps {
   merchants: EcpayMerchants;
+  operatingType: OrganizationOperatingType;
   organizationId: string;
 }
 
 const OrganizationsSlugEcpayMerchants = ({
   merchants: initialMerchants,
+  operatingType: initialOperatingType,
   organizationId,
 }: OrganizationsSlugEcpayMerchantsProps) => {
   const [merchants, setMerchants] = useState(initialMerchants);
+  const [operatingType, setOperatingType] = useState(initialOperatingType);
 
   const { setDialog } = useDialogStore((state) => state);
 
   const tOrganizations = useTranslations("organizations");
 
+  const handleOperatingTypeUpdated = async (
+    updated: OrganizationOperatingType,
+  ) => {
+    setOperatingType(updated);
+
+    try {
+      setMerchants(
+        await fetcher<EcpayMerchants>(
+          `/api/organizations/${organizationId}/ecpay-merchants`,
+        ),
+      );
+    } catch (error) {
+      enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+    }
+  };
+
+  const handleUpdateOperatingType = () =>
+    setDialog({
+      content: (
+        <UpdateOperatingTypeDialog
+          onUpdated={handleOperatingTypeUpdated}
+          operatingType={operatingType}
+          organizationId={organizationId}
+        />
+      ),
+      formId: UPDATE_OPERATING_TYPE_FORM_ID,
+      open: true,
+      title: tOrganizations("operatingType.update"),
+    });
+
   const handleUpdate = (kind: EcpayMerchantKind) =>
     setDialog({
       content: (
         <UpdateEcpayMerchantDialog
+          creditCheckCodeConfigured={
+            merchants.payment.creditCheckCodeConfigured
+          }
           kind={kind}
           merchantId={merchants[kind].merchantId}
           onUpdated={setMerchants}
@@ -81,42 +124,86 @@ const OrganizationsSlugEcpayMerchants = ({
       title: tOrganizations(`ecpayMerchants.${kind}.remove.title`),
     });
 
-  return ecpayMerchantKindValues.map((kind) => {
-    const { configured, merchantId } = merchants[kind];
+  const { payment, paymentResolution } = merchants;
 
-    return (
-      <SectionStack key={kind}>
+  const paymentItems = [
+    {
+      key: "creditCheckCode",
+      label: tOrganizations("ecpayMerchants.creditCheckCode.label"),
+      value: tOrganizations(
+        payment.creditCheckCodeConfigured
+          ? "ecpayMerchants.creditCheckCode.set"
+          : "ecpayMerchants.notSet",
+      ),
+    },
+    {
+      key: "paymentResolution",
+      label: tOrganizations("ecpayMerchants.paymentResolution.label"),
+      value: tOrganizations(
+        `ecpayMerchants.paymentResolution.${paymentResolution.source ?? paymentResolution.reason ?? "unclassified"}`,
+      ),
+    },
+  ];
+
+  return (
+    <>
+      <SectionStack>
         <Typography variant="subtitle1">
-          {tOrganizations(`ecpayMerchants.${kind}.label`)}
+          {tOrganizations("operatingType.label")}
         </Typography>
         <DetailsCard
           action={{
-            label: tOrganizations(`ecpayMerchants.${kind}.update`),
-            onClick: () => handleUpdate(kind),
+            label: tOrganizations("operatingType.update"),
+            onClick: handleUpdateOperatingType,
           }}
           items={[
             {
-              key: "merchantId",
-              label: tOrganizations("ecpayMerchants.merchantId"),
-              value: merchantId ?? tOrganizations("ecpayMerchants.notSet"),
+              key: "operatingType",
+              label: tOrganizations("operatingType.label"),
+              value: tOrganizations(`operatingType.options.${operatingType}`),
             },
           ]}
-        >
-          {configured && (
-            <Stack direction="row">
-              <Button
-                color="error"
-                onClick={() => handleRemove(kind)}
-                size="small"
-              >
-                {tOrganizations(`ecpayMerchants.${kind}.remove.title`)}
-              </Button>
-            </Stack>
-          )}
-        </DetailsCard>
+        />
       </SectionStack>
-    );
-  });
+      {ecpayMerchantKindValues.map((kind) => {
+        const { configured, merchantId } = merchants[kind];
+
+        return (
+          <SectionStack key={kind}>
+            <Typography variant="subtitle1">
+              {tOrganizations(`ecpayMerchants.${kind}.label`)}
+            </Typography>
+            <DetailsCard
+              action={{
+                label: tOrganizations(`ecpayMerchants.${kind}.update`),
+                onClick: () => handleUpdate(kind),
+              }}
+              items={[
+                {
+                  key: "merchantId",
+                  label: tOrganizations("ecpayMerchants.merchantId"),
+                  value: merchantId ?? tOrganizations("ecpayMerchants.notSet"),
+                },
+                ...(kind === "payment" ? paymentItems : []),
+              ]}
+            >
+              {configured && (
+                <Stack direction="row">
+                  <Button
+                    color="error"
+                    onClick={() => handleRemove(kind)}
+                    size="small"
+                  >
+                    {tOrganizations(`ecpayMerchants.${kind}.remove.title`)}
+                  </Button>
+                </Stack>
+              )}
+            </DetailsCard>
+          </SectionStack>
+        );
+      })}
+    </>
+  );
 };
 
 export default OrganizationsSlugEcpayMerchants;

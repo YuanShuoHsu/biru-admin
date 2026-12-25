@@ -23,8 +23,9 @@ import type { GridColDef, GridRenderCellParams } from "@mui/x-data-grid";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
+import type { StoreCatalogModifier } from "@/types/catalog";
 import type { MenuItemRecipeDetail, Recipe } from "@/types/inventory";
-import type { MenuItem, Modifier } from "@/types/menus";
+import type { MenuItem } from "@/types/menus";
 import type { Organization } from "@/types/organizations";
 
 import { fetcher } from "@/utils/fetcher";
@@ -54,7 +55,7 @@ interface BoundRecipeProps {
   canWrite?: boolean;
   loading?: boolean;
   menuItem?: MenuItem;
-  modifier?: Modifier;
+  modifier?: StoreCatalogModifier;
   organization?: Organization;
   recipe?: Recipe | null;
 }
@@ -88,7 +89,7 @@ const BoundRecipe = ({
   const { data: recipe, mutate: mutateRecipe } = useSWR(
     !loading &&
       (modifier
-        ? `/api/modifiers/${modifier.id}/recipe`
+        ? `/api/organizations/${organizationSlug}/catalog-modifiers/${modifier.id}/recipe`
         : `/api/menu-items/${menuItem?.id}/recipe`),
     (url: string) =>
       fetcher<MenuItemRecipeDetail>(url).then(({ recipe }) => recipe),

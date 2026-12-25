@@ -6,13 +6,13 @@ import { enqueueSnackbar } from "notistack";
 import { useCallback, useMemo } from "react";
 import useSWR from "swr";
 
+import RequestStatusChips from "../../../RequestStatusChips";
 import LeaveDialog from "./LeaveDialog";
 import ReturnDialog from "./ReturnDialog";
 
 import DataGrid from "@/components/DataGrid";
 import EmptyCell, { renderEmptyableCell } from "@/components/EmptyCell";
 
-import { REQUEST_STATUS_COLORS } from "@/constants/attendance";
 import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
 import { DEFAULT_PAGE_SIZE, getPageSizeOptions } from "@/constants/pagination";
 
@@ -23,11 +23,17 @@ import {
   useStringFilterOperators,
 } from "@/hooks/useFilterOperators";
 
-import { Add, AssignmentReturn, Cancel, Undo } from "@mui/icons-material";
+import {
+  Add,
+  AssignmentReturn,
+  Cancel,
+  Check,
+  Close,
+  Undo,
+} from "@mui/icons-material";
 import {
   Alert,
   Button,
-  Chip,
   DialogContentText,
   IconButton,
   Stack,
@@ -50,7 +56,18 @@ import type {
 import type { FilterOperator, SortDirection } from "@/types/dataGrid";
 import type { Organization } from "@/types/organizations";
 
-import { attendancePath, getStatutoryLeaveName } from "@/utils/attendance";
+import {
+  attendancePath,
+  formatCounterpartShift,
+  formatScheduledShift,
+  formatShiftSwap,
+  getReviewReason,
+  getStatutoryLeaveName,
+  isRevocationPending,
+  isSwapInvitation,
+  isUpcomingOvertime,
+  isUpcomingRelease,
+} from "@/utils/attendance";
 import { getDataGridSearchParams } from "@/utils/dataGrid";
 import {
   getAttendanceLeaveTypeNameEnumOptions,
@@ -70,6 +87,28 @@ const StyledIconButton = styled(IconButton, {
 })<{ visible: boolean }>(({ visible }) => ({
   visibility: visible ? "visible" : "hidden",
 }));
+
+const withdrawActionOf = ({
+  kind,
+  status,
+}: Pick<AttendanceRequest, "kind" | "status">) =>
+  status !== "approved"
+    ? "withdraw"
+    : kind === "overtime"
+      ? "cancelOvertime"
+      : kind === "release"
+        ? "cancelRelease"
+        : "cancelLeave";
+
+const isCancellable = (
+  request: Pick<
+    AttendanceRequest,
+    "kind" | "openShiftStatus" | "startsAt" | "status"
+  >,
+) =>
+  (request.kind === "leave" && request.status === "approved") ||
+  isUpcomingOvertime(request) ||
+  isUpcomingRelease(request);
 
 const StyledButton = styled(Button)({
   alignSelf: "flex-start",
@@ -91,6 +130,7 @@ interface RequestsProps {
   rows?: AttendanceRequest[];
   sortBy?: AttendanceRequestSortField;
   sortDirection?: SortDirection;
+  terminated?: boolean;
 }
 
 const Requests = ({
@@ -109,6 +149,7 @@ const Requests = ({
   rows: initialRows = [],
   sortBy,
   sortDirection,
+  terminated = false,
 }: RequestsProps) => {
   const organizationSlug = organization?.slug ?? "";
 
@@ -160,7 +201,9 @@ const Requests = ({
     isValidating,
     mutate,
   } = useSWR(
-    enabled ? [resource, paginationModel, filterModel, sortModel] : null,
+    enabled || terminated
+      ? [resource, paginationModel, filterModel, sortModel]
+      : null,
     () =>
       fetcher<AttendanceRequestPage>(
         `${resource}?${getDataGridSearchParams(paginationModel, filterModel, sortModel, enumOptions)}`,
@@ -223,7 +266,7 @@ const Requests = ({
       startsAt,
       status,
     }: AttendanceRequest) => {
-      const action = status === "approved" ? "cancelLeave" : "withdraw";
+      const action = withdrawActionOf({ kind, status });
 
       const values = {
         name:
@@ -278,6 +321,128 @@ const Requests = ({
     [format, mutate, organizationSlug, setDialog, tAttendance],
   );
 
+  const handleReviewRevocation = useCallback(
+    (
+      { endsAt, id, kind, revocationReason, startsAt }: AttendanceRequest,
+      status: "approved" | "rejected",
+    ) => {
+      const action =
+        status === "approved" ? "approveRevocation" : "rejectRevocation";
+
+      const values = {
+        name: tAttendance(`kind.options.${kind}`),
+        period: format.dateTimeRange(
+          new Date(startsAt),
+          new Date(endsAt),
+          "dateTime",
+        ),
+      };
+
+      setDialog({
+        content: (
+          <>
+            <DialogContentText>
+              {tAttendance.rich(`requests.actions.${action}.confirm`, {
+                ...values,
+                bold: (chunks) => <strong>{chunks}</strong>,
+              })}
+            </DialogContentText>
+            <DialogContentText>
+              {tAttendance("revocationNote", {
+                reason: revocationReason ?? "",
+              })}
+            </DialogContentText>
+          </>
+        ),
+        onConfirm: async () => {
+          try {
+            await fetcher(
+              attendancePath(
+                organizationSlug,
+                "org",
+                `requests/${id}/revocation`,
+              ),
+              {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ status }),
+              },
+            );
+
+            enqueueSnackbar(
+              tAttendance(`requests.actions.${action}.success`, values),
+              { variant: "success" },
+            );
+            mutate();
+          } catch (error) {
+            enqueueSnackbar(getErrorMessage(error), {
+              variant: "error",
+            });
+          }
+        },
+        open: true,
+        title: tAttendance(action),
+      });
+    },
+    [format, mutate, organizationSlug, setDialog, tAttendance],
+  );
+
+  const handleReviewSwap = useCallback(
+    (request: AttendanceRequest, status: "approved" | "rejected") => {
+      const action = status === "approved" ? "approveSwap" : "rejectSwap";
+
+      const values = {
+        name: request.employeeName,
+        ownPeriod: formatCounterpartShift(format, request),
+        period: formatScheduledShift(format, request),
+      };
+
+      setDialog({
+        content: (
+          <>
+            <DialogContentText>
+              {tAttendance.rich(`requests.actions.${action}.confirm`, {
+                ...values,
+                bold: (chunks) => <strong>{chunks}</strong>,
+              })}
+            </DialogContentText>
+            <DialogContentText>{request.reason}</DialogContentText>
+          </>
+        ),
+        onConfirm: async () => {
+          try {
+            await fetcher(
+              attendancePath(
+                organizationSlug,
+                "org",
+                `shift-swaps/${request.id}/counterpart`,
+              ),
+              {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ status }),
+              },
+            );
+
+            enqueueSnackbar(
+              tAttendance(`requests.actions.${action}.success`, values),
+              { variant: "success" },
+            );
+          } catch (error) {
+            enqueueSnackbar(getErrorMessage(error), {
+              variant: "error",
+            });
+          }
+
+          mutate();
+        },
+        open: true,
+        title: tAttendance(action),
+      });
+    },
+    [format, mutate, organizationSlug, setDialog, tAttendance],
+  );
+
   const date = useCallback(
     (value: string) => format.dateTime(new Date(value), "dateTime"),
     [format],
@@ -301,8 +466,51 @@ const Requests = ({
         filterable: false,
         headerName: tAttendance("actions"),
         renderCell: ({ row }: GridRenderCellParams<AttendanceRequest>) =>
-          row.status === "pending" ||
-          (row.kind === "leave" && row.status === "approved") ? (
+          !terminated && isRevocationPending(row) ? (
+            <StyledStack direction="row">
+              <Tooltip title={tAttendance("approveRevocation")}>
+                <IconButton
+                  color="success"
+                  onClick={() => handleReviewRevocation(row, "approved")}
+                  size="small"
+                >
+                  <Check fontSize="small" />
+                </IconButton>
+              </Tooltip>
+              <Tooltip title={tAttendance("rejectRevocation")}>
+                <IconButton
+                  color="error"
+                  onClick={() => handleReviewRevocation(row, "rejected")}
+                  size="small"
+                >
+                  <Close fontSize="small" />
+                </IconButton>
+              </Tooltip>
+            </StyledStack>
+          ) : !terminated && isSwapInvitation(row) ? (
+            <StyledStack direction="row">
+              <Tooltip title={tAttendance("approveSwap")}>
+                <IconButton
+                  color="success"
+                  onClick={() => handleReviewSwap(row, "approved")}
+                  size="small"
+                >
+                  <Check fontSize="small" />
+                </IconButton>
+              </Tooltip>
+              <Tooltip title={tAttendance("rejectSwap")}>
+                <IconButton
+                  color="error"
+                  onClick={() => handleReviewSwap(row, "rejected")}
+                  size="small"
+                >
+                  <Close fontSize="small" />
+                </IconButton>
+              </Tooltip>
+            </StyledStack>
+          ) : row.status === "pending" ||
+            row.status === "counterpartPending" ||
+            (!terminated && isCancellable(row)) ? (
             <StyledStack direction="row">
               <Tooltip
                 title={tAttendance(
@@ -330,9 +538,7 @@ const Requests = ({
                 title={tAttendance(
                   row.returnPending
                     ? "errors.parentalReturnPending"
-                    : row.status === "approved"
-                      ? "cancelLeave"
-                      : "withdraw",
+                    : withdrawActionOf(row),
                 )}
               >
                 <span>
@@ -393,17 +599,22 @@ const Requests = ({
         valueFormatter: (value: string) => date(value),
       },
       {
+        field: "counterpartEmployeeName",
+        filterable: false,
+        headerName: tAttendance("swap.counterpart"),
+        renderCell: renderEmptyableCell,
+        sortable: false,
+        valueGetter: (_value, row: AttendanceRequest) =>
+          formatShiftSwap(tAttendance, format, row),
+      },
+      {
         field: "status",
         filterOperators: enumFilterOperators,
         headerName: tAttendance("status.label"),
         type: "singleSelect",
         valueOptions: enumOptions.status,
         renderCell: ({ row }: GridRenderCellParams<AttendanceRequest>) => (
-          <Chip
-            color={REQUEST_STATUS_COLORS[row.status]}
-            label={tAttendance(`status.options.${row.status}`)}
-            size="small"
-          />
+          <RequestStatusChips request={row} />
         ),
       },
       {
@@ -419,6 +630,15 @@ const Requests = ({
         headerName: tAttendance("reviewReason"),
         maxWidth: 320,
         renderCell: renderEmptyableCell,
+        valueGetter: (_value, row: AttendanceRequest) =>
+          getReviewReason(tAttendance, row),
+      },
+      {
+        field: "revocationReason",
+        filterOperators: stringFilterOperators,
+        headerName: tAttendance("revocationReason"),
+        maxWidth: 320,
+        renderCell: renderEmptyableCell,
       },
     ],
     [
@@ -427,11 +647,15 @@ const Requests = ({
       enumFilterOperators,
       enumOptions.kind,
       enumOptions.status,
+      format,
       handleReturn,
+      handleReviewRevocation,
+      handleReviewSwap,
       handleWithdraw,
       leaveTypeOptions,
       stringFilterOperators,
       tAttendance,
+      terminated,
     ],
   );
 
@@ -439,7 +663,9 @@ const Requests = ({
     <>
       {!loading && !enabled && (
         <Alert severity="info">
-          {tAttendance("errors.employeeNotEnabled")}
+          {tAttendance(
+            terminated ? "requests.terminated" : "errors.employeeNotEnabled",
+          )}
         </Alert>
       )}
       <StyledButton

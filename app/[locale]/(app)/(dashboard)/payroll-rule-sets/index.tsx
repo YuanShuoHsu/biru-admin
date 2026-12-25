@@ -16,7 +16,7 @@ import { DATA_GRID_PROPS } from "@/constants/dataGrid";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 import { useMonthFormat } from "@/hooks/useMonthFormat";
 
-import { CloudSync, TaskAlt } from "@mui/icons-material";
+import { CloudSync, Edit, TaskAlt } from "@mui/icons-material";
 import { Alert, Button, Chip, IconButton, Stack, Tooltip } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import type { GridColDef, GridRenderCellParams } from "@mui/x-data-grid";
@@ -58,8 +58,15 @@ const WAGE_FIELDS = [
 const isUnconfirmed = ({ unconfirmed }: PayrollRuleSet) =>
   unconfirmed.includes("minimumHourlyWageCents");
 
+const findConfirmation = ({ sources }: PayrollRuleSet) =>
+  sources.find(({ confirms }) => confirms === "minimumHourlyWageCents");
+
+const hasOutdatedGrades = ({ outdatedGrades }: PayrollRuleSet) =>
+  outdatedGrades.length > 0;
+
 const STATUS_COLORS = {
   confirmed: "success",
+  outdatedGrades: "warning",
   stale: "warning",
   unconfirmed: "warning",
 } as const;
@@ -69,7 +76,9 @@ const getStatus = (ruleSet: PayrollRuleSet): keyof typeof STATUS_COLORS =>
     ? "stale"
     : isUnconfirmed(ruleSet)
       ? "unconfirmed"
-      : "confirmed";
+      : hasOutdatedGrades(ruleSet)
+        ? "outdatedGrades"
+        : "confirmed";
 
 interface PayrollRuleSetsProps {
   ruleSets: PayrollRuleSet[];
@@ -103,11 +112,23 @@ const PayrollRuleSets = ({ ruleSets }: PayrollRuleSetsProps) => {
   );
 
   const handleConfirm = useCallback(
-    ({ effectiveFrom, rules }: PayrollRuleSet) =>
+    (ruleSet: PayrollRuleSet) => {
+      const { effectiveFrom, rules } = ruleSet;
+      const confirmation = isUnconfirmed(ruleSet)
+        ? undefined
+        : findConfirmation(ruleSet);
+
       setDialog({
         content: (
           <ConfirmRuleSetDialog
-            carriedHourlyWage={formatMoney(
+            confirmation={
+              confirmation && {
+                minimumHourlyWage: fromCents(rules.minimumHourlyWageCents),
+                sourceLabel: confirmation.label,
+                sourceUrl: confirmation.url,
+              }
+            }
+            currentHourlyWage={formatMoney(
               fromCents(rules.minimumHourlyWageCents),
               null,
             )}
@@ -122,8 +143,11 @@ const PayrollRuleSets = ({ ruleSets }: PayrollRuleSetsProps) => {
         ),
         formId: "confirm-rule-set-form",
         open: true,
-        title: tPayrollRuleSets("confirm.title"),
-      }),
+        title: tPayrollRuleSets(
+          confirmation ? "correct.title" : "confirm.title",
+        ),
+      });
+    },
     [formatMoney, formatMonth, mutate, setDialog, tPayrollRuleSets],
   );
 
@@ -131,11 +155,20 @@ const PayrollRuleSets = ({ ruleSets }: PayrollRuleSetsProps) => {
     try {
       setIngesting(true);
 
-      const { checked, holidayYears, rejected, skipped, written } =
-        await fetcher<PayrollRuleIngestResult>(
-          `${PAYROLL_RULE_SETS_PATH}/ingest`,
-          { method: "POST" },
-        );
+      const {
+        checked,
+        holidayYears,
+        missingHolidayYears,
+        rejected,
+        skipped,
+        written,
+      } = await fetcher<PayrollRuleIngestResult>(
+        `${PAYROLL_RULE_SETS_PATH}/ingest`,
+        { method: "POST" },
+      );
+
+      const years = (values: number[]) =>
+        format.list(values.map(String), "enumeration");
 
       const periods = (values: string[]) =>
         values.length
@@ -144,18 +177,26 @@ const PayrollRuleSets = ({ ruleSets }: PayrollRuleSetsProps) => {
 
       const result = tPayrollRuleSets("ingest.result", {
         holidays: holidayYears.length
-          ? format.list(holidayYears.map(String), "enumeration")
+          ? years(holidayYears)
           : tPayrollRuleSets("ingest.none"),
         rejected: periods(rejected),
         skipped: periods(skipped),
         written: periods(written),
       });
 
+      const warnings = [
+        !checked && tPayrollRuleSets("ingest.unchecked"),
+        missingHolidayYears.length > 0 &&
+          tPayrollRuleSets("ingest.missingHolidays", {
+            years: years(missingHolidayYears),
+          }),
+      ].filter(Boolean);
+
       enqueueSnackbar(
-        checked ? result : `${result} ${tPayrollRuleSets("ingest.unchecked")}`,
-        checked
-          ? { variant: "success" }
-          : { persist: true, variant: "warning" },
+        [result, ...warnings].join(" "),
+        warnings.length
+          ? { persist: true, variant: "warning" }
+          : { variant: "success" },
       );
 
       mutate();
@@ -174,16 +215,29 @@ const PayrollRuleSets = ({ ruleSets }: PayrollRuleSetsProps) => {
         field: "actions",
         filterable: false,
         headerName: tPayrollRuleSets("actions"),
-        renderCell: ({ row }: GridRenderCellParams<PayrollRuleSet>) =>
-          isUnconfirmed(row) && (
-            <ActionsStack direction="row">
-              <Tooltip title={tPayrollRuleSets("confirm.title")}>
-                <IconButton onClick={() => handleConfirm(row)} size="small">
-                  <TaskAlt fontSize="small" />
-                </IconButton>
-              </Tooltip>
-            </ActionsStack>
-          ),
+        renderCell: ({ row }: GridRenderCellParams<PayrollRuleSet>) => {
+          const unconfirmed = isUnconfirmed(row);
+
+          return (
+            (unconfirmed || findConfirmation(row)) && (
+              <ActionsStack direction="row">
+                <Tooltip
+                  title={tPayrollRuleSets(
+                    unconfirmed ? "confirm.title" : "correct.title",
+                  )}
+                >
+                  <IconButton onClick={() => handleConfirm(row)} size="small">
+                    {unconfirmed ? (
+                      <TaskAlt fontSize="small" />
+                    ) : (
+                      <Edit fontSize="small" />
+                    )}
+                  </IconButton>
+                </Tooltip>
+              </ActionsStack>
+            )
+          );
+        },
         resizable: false,
         sortable: false,
       },
@@ -220,8 +274,10 @@ const PayrollRuleSets = ({ ruleSets }: PayrollRuleSetsProps) => {
         field: "checkedAt",
         headerName: tPayrollRuleSets("checkedAt"),
         renderCell: renderEmptyableCell,
-        valueFormatter: (value: string | null) =>
-          value ? format.dateTime(new Date(value), "dateTime") : "",
+        type: "dateTime",
+        valueFormatter: (value: Date | null) =>
+          value ? format.dateTime(value, "dateTime") : "",
+        valueGetter: (value: string | null) => value && new Date(value),
       },
       {
         field: "status",
@@ -241,9 +297,17 @@ const PayrollRuleSets = ({ ruleSets }: PayrollRuleSetsProps) => {
     [format, formatMoney, formatMonth, handleConfirm, tPayrollRuleSets],
   );
 
-  const unconfirmedRuleSets = rows
-    .filter(isUnconfirmed)
-    .toSorted((a, b) => a.effectiveFrom.localeCompare(b.effectiveFrom));
+  const rowsByMonth = rows.toSorted((a, b) =>
+    a.effectiveFrom.localeCompare(b.effectiveFrom),
+  );
+  const unconfirmedRuleSets = rowsByMonth.filter(isUnconfirmed);
+  const outdatedRuleSets = rowsByMonth.filter(hasOutdatedGrades);
+
+  const formatPeriods = (ruleSets: PayrollRuleSet[]) =>
+    format.list(
+      ruleSets.map(({ effectiveFrom }) => formatMonth(effectiveFrom)),
+      "enumeration",
+    );
 
   return (
     <>
@@ -280,12 +344,14 @@ const PayrollRuleSets = ({ ruleSets }: PayrollRuleSetsProps) => {
           severity="warning"
         >
           {tPayrollRuleSets("unconfirmedAlert", {
-            periods: format.list(
-              unconfirmedRuleSets.map(({ effectiveFrom }) =>
-                formatMonth(effectiveFrom),
-              ),
-              "enumeration",
-            ),
+            periods: formatPeriods(unconfirmedRuleSets),
+          })}
+        </Alert>
+      )}
+      {outdatedRuleSets.length > 0 && (
+        <Alert severity="warning">
+          {tPayrollRuleSets("outdatedGradesAlert", {
+            periods: formatPeriods(outdatedRuleSets),
           })}
         </Alert>
       )}

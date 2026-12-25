@@ -6,6 +6,7 @@
     },
     "fixedCostSince": "{amount}（{effectiveFrom} 起）",
     "fixedCostTotal": "固定成本合計",
+    "fixedCostWithTax": "{net}，含稅 {gross}",
     "item": {
       "cost": "標準成本",
       "grossMarginRate": "毛利率",
@@ -19,7 +20,7 @@
     "noCostRate": "還沒有可算出成本的銷售或菜單食譜，暫時無法計算變動成本率與損益平衡點。",
     "noFixedCosts": "這個月還沒有任何固定成本或人事成本。請先到「管理固定成本」輸入房租、水電等每月固定成本。",
     "noPaymentFeeRate": "還沒有手續費資料，損益平衡暫未計入金流手續費。",
-    "note": "營業額為含稅金額，銷項稅以 5% 內含拆算；有統一發票的固定成本、開立統一發票的供應商食材與金流手續費，以扣除可扣抵進項稅後的未稅金額計算，估計應納營業稅為銷項減進項，實際以進貨發票申報為準。銷貨成本依食譜與目前進價計算，含加購與客製選項。人事有已發布薪資單用實際金額，沒有的員工依班表試算。營所稅依所得稅法第 5 條，把當月淨利乘 12 估算全年稅額再除以 12，實際以年度結算為準。每日需求營業額依營業時間與特殊營業時間算出的營業日數平均。",
+    "note": "營業額為含稅金額，銷項稅以 5% 內含拆算；有統一發票的固定成本、開立統一發票的供應商食材與金流手續費，以扣除可扣抵進項稅後的未稅金額計算，估計應納營業稅為銷項減進項，實際以進貨發票申報為準。銷貨成本依食譜與目前進價計算，含加購與客製選項。用預購券兌換的份數計入當月銷貨成本，但不列入變動成本率，因為營收在賣出預購券時已計入。人事有已發布薪資單用實際金額，沒有的員工依班表試算。營所稅依所得稅法第 5 條，把當月淨利乘 12 估算全年稅額再除以 12，實際以年度結算為準。每日需求營業額依營業時間與特殊營業時間算出的營業日數平均。",
     "personnel": {
       "estimate": "人事（預估）",
       "none": "人事（尚無資料）",
@@ -54,9 +55,76 @@
     "unknownFeeOrders": "有 {count, number} 筆綠界訂單沒有手續費資料，未計入金流手續費。",
     "unpricedItems": "有 {count, number} 個品項沒有食譜或食譜有未定價的食材，未計入銷貨成本與變動成本率。"
   },
+  "customerMilestones": {
+    "label": "里程碑紀錄",
+    "note": "第 1、10、100、1,000…位顧客。達到後才會出現；得獎的消費全額退款時收回，號碼讓給下一位。",
+    "actions": "操作",
+    "reachedAt": "達到時間",
+    "organizationName": "達到的門市",
+    "state": {
+      "label": "狀態",
+      "held": "有效",
+      "revoked": "{date} 收回"
+    },
+    "orderChanges": {
+      "view": "查看訂單操作紀錄",
+      "title": "{orderNumber} 號訂單的操作紀錄",
+      "empty": "沒有紀錄；操作紀錄只保存 12 個月"
+    },
+    "reward": {
+      "label": "獎勵",
+      "pending": "{reward}（還沒發）",
+      "revoked": "{reward}（已收回）"
+    }
+  },
+  "customerRewards": {
+    "label": "獎勵設定",
+    "hint": "只影響之後的每月結算和里程碑，已經發出的獎勵不會改。",
+    "empty": "沒有設定獎勵",
+    "unavailable": "優惠券 {codes} 停用、過期或已經發完，得獎的會員要等它能發時才拿得到。",
+    "leaderboardRewards": "每月排行榜獎勵",
+    "milestoneRewards": "里程碑獎勵",
+    "addLeaderboard": "新增名次",
+    "addMilestone": "新增里程碑",
+    "tierHint": "同一個排行榜可以設好幾級，每位得獎的會員只領自己名次的那一級。",
+    "remove": "移除這項獎勵",
+    "noCoupons": "沒有可以當獎勵的優惠券，請先到「優惠券」建立",
+    "board": {
+      "label": "排行榜",
+      "spending": "消費金額排行榜",
+      "visits": "來店天數排行榜"
+    },
+    "maxRank": {
+      "label": "前幾名",
+      "value": "前 {maxRank, number} 名"
+    },
+    "serial": {
+      "label": "第幾位顧客",
+      "value": "第 {serial, number} 位顧客"
+    },
+    "type": {
+      "label": "獎勵",
+      "points": "貓罐頭",
+      "coupon": "優惠券"
+    },
+    "points": {
+      "label": "貓罐頭數量",
+      "value": "{points, number} 個貓罐頭"
+    },
+    "noticeRemaining": {
+      "label": "快到里程碑時提醒員工",
+      "value": "{count, plural, =0 {不提醒} other {還差 # 位時提醒}}",
+      "hint": "離下一個里程碑還差幾位時通知，填 0 就不提醒"
+    },
+    "update": {
+      "title": "編輯獎勵設定",
+      "success": "已更新獎勵設定"
+    }
+  },
   "customers": {
     "name": "姓名",
     "email": "電子郵件",
+    "serial": "顧客序號",
     "spending": "消費金額",
     "spendingRank": "消費金額名次",
     "visits": "來店天數",
@@ -72,6 +140,12 @@
       "brand": "全品牌",
       "store": "本門市"
     }
+  },
+  "dateShortcuts": {
+    "lastMonth": "上月",
+    "thisMonth": "本月",
+    "today": "今天",
+    "yesterday": "昨天"
   },
   "export": "匯出 CSV",
   "groupBy": {
@@ -106,7 +180,7 @@
       "error": "錯誤",
       "invoiceStatus": "發票狀態",
       "kind": "問題",
-      "orderNumber": "訂單編號",
+      "confirmationNumber": "訂單編號",
       "total": "總計"
     },
     "count": "{count, plural, other {# 張}}",
@@ -114,10 +188,34 @@
       "notIssued": "未開立發票",
       "refundInvoiceFailed": "退款發票未處理"
     },
-    "note": "淨額為開立減去作廢與折讓。開給非營業人的發票以整期合計拆稅，所以淨額的稅額可能與三者稅額相減差 1 元。CSV 列出期內開立的每張發票（含已作廢）與每張折讓。",
+    "note": "淨額為開立減去作廢與折讓。開給非營業人的發票以整期合計拆稅，所以淨額的稅額可能與三者稅額相減差 1 元。CSV 列出期內開立的每張發票（含已作廢）與每張折讓。「員工餐視為銷售」是員工用免費額度的餐點，以門市自己為買受人照時價開立，已含在開立裡；這些發票的扣抵聯不能申報扣抵。",
     "period": "發票期別",
+    "reconciliation": {
+      "biru": "Biru",
+      "biruAmount": "Biru 金額",
+      "biruStatus": "Biru 狀態",
+      "checkedThrough": "核對到 {date}（{checkedAt} 核對）",
+      "differences": "{count, plural, =0 {和綠界相符} other {# 筆差異}}",
+      "ecpay": "綠界",
+      "ecpayAmount": "綠界金額",
+      "ecpayStatus": "綠界狀態",
+      "kind": {
+        "amountMismatch": "金額不同",
+        "missingInBiru": "綠界有，Biru 沒有",
+        "missingInEcpay": "Biru 有，綠界沒有",
+        "statusMismatch": "作廢狀態不同"
+      },
+      "never": "這一期沒有和綠界核對的紀錄",
+      "noOrder": "找不到對應的訂單",
+      "note": "每天清晨核對本期與前一期，只核對發票，不核對折讓。張數與金額不含已作廢的發票。",
+      "title": "和綠界核對",
+      "unmatched": "綠界有 {count} 張發票找不到對應的訂單，不計入上方綠界的張數與金額。用同一個發票特店的門市都會列出。"
+    },
+    "store": "門市",
+    "stores": "彙總同統一編號的門市：{stores}",
     "summary": {
       "allowances": "折讓",
+      "deemedSales": "其中員工餐視為銷售",
       "issued": "開立",
       "net": "淨額",
       "voided": "作廢"
@@ -148,7 +246,7 @@
       "unitGrossProfit": "每份貢獻毛利"
     },
     "marginThreshold": "每份毛利門檻",
-    "note": "明星：每份毛利與銷量都不低於門檻；主力：銷量高、每份毛利低（考慮調價或降低成本）；潛力：每份毛利高、銷量低（考慮推廣）；待檢討：兩者皆低。每份毛利門檻是可分類品項的毛利合計 ÷ 淨份數合計，也就是依份數加權的平均每份毛利；銷量門檻是可分類品項的平均淨份數 × 70%。營收不含稅，已扣除折扣與退款。成本依食譜以目前的食材進價計算（與損益平衡相同），含加購與客製選項，不是銷售當下的進價。成本未設定或淨份數 ≤ 0 的品項不列入四象限與門檻計算。",
+    "note": "明星：每份毛利與銷量都不低於門檻；主力：銷量高、每份毛利低（考慮調價或降低成本）；潛力：每份毛利高、銷量低（考慮推廣）；待檢討：兩者皆低。每份毛利門檻是可分類品項的毛利合計 ÷ 淨份數合計，也就是依份數加權的平均每份毛利；銷量門檻是可分類品項的平均淨份數 × 70%。營收不含稅，已扣除折扣與退款。成本依食譜以目前的食材進價計算（與損益平衡相同），含加購與客製選項，不是銷售當下的進價。成本未設定或淨份數 ≤ 0 的品項不列入四象限與門檻計算。賣出的預購券與用預購券兌換的份數不列入，因為兌換時沒有收到品項的錢。",
     "popularityThreshold": "銷量門檻（份）",
     "unclassified": {
       "noNetQuantity": "淨份數 ≤ 0，未分類",
@@ -223,6 +321,49 @@
     "noJobTitle": "未設定職位",
     "total": "人事成本",
     "unpublished": "另有 {count} 位當月在職的員工沒有已發布的薪資單，未計入。"
+  },
+  "referrals": {
+    "label": "推薦好友",
+    "report": {
+      "converted": "其中完成首次消費",
+      "coupons": "發出的優惠券",
+      "discount": "折掉的金額",
+      "empty": "這個月沒有推薦首單",
+      "label": "推薦成效",
+      "note": "門市的數字是用掉首單券並取餐的首單，已全額退款的不算；發出的獎勵不含已收回的。",
+      "orders": "推薦首單",
+      "points": "發出的貓罐頭",
+      "referred": "加入的朋友",
+      "rewarded": "推薦人得獎次數",
+      "store": "門市"
+    },
+    "setting": {
+      "isEnabled": {
+        "hint": "關閉後會員看不到推薦好友，也不能再輸入推薦碼；已經加入的朋友完成首單時，推薦人照常得獎。",
+        "label": "開放推薦好友"
+      },
+      "label": "活動設定",
+      "monthlyRewardLimit": {
+        "hint": "依台灣時間每月計算，超過的不補發",
+        "label": "每人每月最多得獎次數",
+        "value": "{count, number} 次"
+      },
+      "referredCoupon": {
+        "hint": "要限首次消費，而且不公開、不開放領取、不自動發放，也不能用貓罐頭兌換",
+        "label": "朋友的首單券"
+      },
+      "referrerReward": "推薦人的獎勵",
+      "status": {
+        "label": "狀態",
+        "off": "沒有開放",
+        "on": "開放中"
+      },
+      "unavailable": "優惠券 {codes} 停用、過期或已經發完：首單券不能發時會員不能輸入推薦碼，獎勵不能發時推薦人要等它能發才拿得到。",
+      "update": {
+        "success": "已更新活動設定",
+        "title": "編輯活動設定"
+      }
+    }
   },
   "sales": {
     "discount": "折扣",

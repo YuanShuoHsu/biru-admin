@@ -12,6 +12,7 @@ import useSWR from "swr";
 import {
   CUSTOMER_REPORT_PERIODS,
   DATE_FORMAT,
+  DATE_SHORTCUTS,
   getDefaultReportMonth,
   getInvoicePeriodMonths,
   getInvoicePeriods,
@@ -19,31 +20,31 @@ import {
   getReportQuery,
   getReportUrl,
   getSalesGroupField,
+  getShortcutRange,
   isItemGroupBy,
   isValidRange,
   MAX_RANGE_DAYS,
   MONTH_FORMAT,
   PERSONNEL_MONEY_FIELDS,
-  RESET_GRID_QUERY,
   type ReportTab,
   type ReportView,
+  RESET_GRID_QUERY,
   SALES_GROUP_COLUMN_TYPES,
   SALES_ITEM_FIELDS,
   SALES_MONEY_FIELDS,
   toStoreDate,
 } from "./definitions";
+import InvoiceReconciliation from "./InvoiceReconciliation";
+import { getInvoiceStoreColumns } from "./InvoiceReconciliation/definitions";
 import MenuEngineeringChart from "./MenuEngineeringChart";
 
 import DataGrid from "@/components/DataGrid";
 import EmptyCell, { renderEmptyableCell } from "@/components/EmptyCell";
 import ErrorAlert from "@/components/ErrorAlert";
+import OrderLink from "@/components/OrderLink";
 
 import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
-import {
-  DEFAULT_PAGE_SIZE,
-  DEFAULT_PAGINATION_QUERY,
-  getPageSizeOptions,
-} from "@/constants/pagination";
+import { DEFAULT_PAGE_SIZE, getPageSizeOptions } from "@/constants/pagination";
 import { STORE_TIMEZONE } from "@/constants/timezone";
 
 import { useCsvDownload } from "@/hooks/useCsvDownload";
@@ -59,11 +60,17 @@ import { useMonthFormat } from "@/hooks/useMonthFormat";
 import { useRoutes } from "@/hooks/useRoutes";
 import { useUpdateQuery } from "@/hooks/useUpdateQuery";
 
-import { Download, Settings } from "@mui/icons-material";
+import {
+  CardGiftcard,
+  Diversity3,
+  Download,
+  EmojiEvents,
+  Settings,
+} from "@mui/icons-material";
 import {
   Alert,
   Button,
-  Link,
+  Chip,
   MenuItem,
   Stack,
   Tab,
@@ -74,6 +81,7 @@ import {
 import { styled } from "@mui/material/styles";
 import {
   type GridColDef,
+  type GridRenderCellParams,
   useGridApiRef,
   type ValueOptions,
 } from "@mui/x-data-grid";
@@ -121,7 +129,6 @@ import {
   getOrderEnumOptions,
 } from "@/utils/enumOptions";
 import { fetcher } from "@/utils/fetcher";
-import { getHref } from "@/utils/href";
 import { localize } from "@/utils/locale";
 
 dayjs.extend(utc);
@@ -203,7 +210,13 @@ const INVENTORY_FIELDS = [
   "variance",
 ] as const;
 
-const INVOICE_SUMMARY = ["issued", "voided", "allowances", "net"] as const;
+const INVOICE_SUMMARY = [
+  "issued",
+  "deemedSales",
+  "voided",
+  "allowances",
+  "net",
+] as const;
 
 const PERSONNEL_MONEY_LABELS = {
   employerInsuranceCents: "employerInsurance",
@@ -289,6 +302,7 @@ const ReportTable = ({
   });
 
   const apiRef = useGridApiRef();
+  const reconciliationApiRef = useGridApiRef();
 
   const dateFilterOperators = useDateFilterOperators();
   const enumFilterOperators = useEnumFilterOperators();
@@ -347,6 +361,7 @@ const ReportTable = ({
     onSuccess: () => {
       setTimeout(() => {
         apiRef.current?.autosizeColumns(autosizeOptions);
+        reconciliationApiRef.current?.autosizeColumns(autosizeOptions);
       }, 0);
     },
   };
@@ -713,8 +728,10 @@ const ReportTable = ({
     ],
   );
 
+  const invoiceStores = invoices?.stores;
   const invoiceColumns = useMemo<GridColDef[]>(
     () => [
+      ...getInvoiceStoreColumns(tReports("invoices.store"), invoiceStores),
       {
         field: "kind",
         headerName: tReports("invoices.anomaly.kind"),
@@ -725,22 +742,21 @@ const ReportTable = ({
         })),
       },
       {
-        field: "orderNumber",
-        headerName: tReports("invoices.anomaly.orderNumber"),
-        renderCell: ({ row }: { row: InvoiceAnomaly }) => (
-          <Link
-            href={getHref("/orders/list", {
-              ...DEFAULT_PAGINATION_QUERY,
-              filterField: "orderNumber",
-              filterOperator: "equals",
-              filterValue: row.orderNumber,
-              organization: organization.slug,
-            })}
-            underline="hover"
-          >
-            {row.orderNumber}
-          </Link>
+        field: "confirmationNumber",
+        headerName: tReports("invoices.anomaly.confirmationNumber"),
+        renderCell: ({
+          row: { confirmationNumber, orderNumber, organizationSlug },
+        }: GridRenderCellParams<InvoiceAnomaly>) => (
+          <OrderLink
+            confirmationNumber={confirmationNumber}
+            orderNumber={orderNumber}
+            organizationSlug={organizationSlug}
+          />
         ),
+        valueGetter: (
+          value: InvoiceAnomaly["confirmationNumber"],
+          { orderNumber }: InvoiceAnomaly,
+        ) => value ?? orderNumber,
       },
       {
         field: "total",
@@ -771,7 +787,7 @@ const ReportTable = ({
         renderCell: renderEmptyableCell,
       },
     ],
-    [currency, format, formatMoney, organization.slug, tOrders, tReports],
+    [currency, format, formatMoney, invoiceStores, tOrders, tReports],
   );
 
   const customerColumns = useMemo<GridColDef[]>(
@@ -781,17 +797,18 @@ const ReportTable = ({
         filterOperators: stringFilterOperators,
         headerName: tReports(`customers.${field}`),
       })),
-      ...(["spending", "spendingRank", "visits", "visitsRank"] as const).map(
-        (field) => ({
-          field,
-          filterOperators: numberFilterOperators,
-          headerName: tReports(`customers.${field}`),
-          type: "number" as const,
-          ...(field === "spending" && {
-            valueFormatter: (value: number) => formatMoney(value, currency),
-          }),
+      ...(
+        ["serial", "spending", "spendingRank", "visits", "visitsRank"] as const
+      ).map((field) => ({
+        field,
+        filterOperators: numberFilterOperators,
+        headerName: tReports(`customers.${field}`),
+        type: "number" as const,
+        ...(field === "serial" && { renderCell: renderEmptyableCell }),
+        ...(field === "spending" && {
+          valueFormatter: (value: number) => formatMoney(value, currency),
         }),
-      ),
+      })),
     ],
     [
       currency,
@@ -867,6 +884,13 @@ const ReportTable = ({
       <>
         {invoices && (
           <SummaryStack>
+            {invoices.stores.length > 1 && (
+              <Typography variant="body2">
+                {tReports("invoices.stores", {
+                  stores: format.list(invoices.stores.map(({ name }) => name)),
+                })}
+              </Typography>
+            )}
             {INVOICE_SUMMARY.map((field) => {
               const totals = invoices[field];
 
@@ -911,6 +935,18 @@ const ReportTable = ({
           loading={loading || isValidatingInvoices}
           rows={invoices?.anomalies ?? []}
         />
+        {invoices && (
+          <InvoiceReconciliation
+            currency={currency}
+            gridProps={{
+              ...REPORT_DATA_GRID_PROPS,
+              apiRef: reconciliationApiRef,
+              loading: loading || isValidatingInvoices,
+            }}
+            reconciliation={invoices.reconciliation}
+            stores={invoices.stores}
+          />
+        )}
       </>
     );
 
@@ -985,18 +1021,27 @@ const ReportTable = ({
                 {formatMoney(breakEven.fixedCostTotal, currency)}
               </Typography>
               {breakEven.fixedCosts.map(
-                ({ amount, category, effectiveFrom }) => (
-                  <Typography key={category} variant="body2">
-                    {tReports(`operatingCosts.category.options.${category}`)}{" "}
-                    {effectiveFrom
-                      ? tReports("breakEven.fixedCostSince", {
-                          amount: formatMoney(amount, currency),
-                          effectiveFrom:
-                            dayjs(effectiveFrom).format(monthFormat),
-                        })
-                      : formatMoney(amount, currency)}
-                  </Typography>
-                ),
+                ({ amount, category, effectiveFrom, inputTax }) => {
+                  const cost = inputTax
+                    ? tReports("breakEven.fixedCostWithTax", {
+                        gross: formatMoney(amount, currency),
+                        net: formatMoney(amount - inputTax, currency),
+                      })
+                    : formatMoney(amount, currency);
+
+                  return (
+                    <Typography key={category} variant="body2">
+                      {tReports(`operatingCosts.category.options.${category}`)}{" "}
+                      {effectiveFrom
+                        ? tReports("breakEven.fixedCostSince", {
+                            amount: cost,
+                            effectiveFrom:
+                              dayjs(effectiveFrom).format(monthFormat),
+                          })
+                        : cost}
+                    </Typography>
+                  );
+                },
               )}
               <Typography variant="body2">
                 {tReports(`breakEven.personnel.${breakEven.personnel.source}`)}{" "}
@@ -1388,7 +1433,7 @@ const Reports = ({
   return (
     <>
       <Tabs
-        aria-label="report tabs"
+        aria-label={tReports("label")}
         onChange={(_, value: ReportTab) =>
           updateView({
             tab: value,
@@ -1523,6 +1568,21 @@ const Reports = ({
               timezone={STORE_TIMEZONE}
               value={toStoreDate(until)}
             />
+            {DATE_SHORTCUTS.map((shortcut) => {
+              const range = getShortcutRange(shortcut);
+              const selected = range.since === since && range.until === until;
+
+              return (
+                <Chip
+                  color={selected ? "primary" : "default"}
+                  disabled={loading}
+                  key={shortcut}
+                  label={tReports(`dateShortcuts.${shortcut}`)}
+                  onClick={() => updateView(range)}
+                  variant={selected ? "filled" : "outlined"}
+                />
+              );
+            })}
           </>
         )}
         {isSales && (
@@ -1556,7 +1616,8 @@ const Reports = ({
               key={targetProfit}
               label={tReports("breakEven.targetProfit")}
               onBlur={({ target }) => {
-                const value = target.value.replaceAll(",", "");
+                const digits = target.value.replaceAll(",", "");
+                const value = /\d/.test(digits) ? String(Number(digits)) : "";
 
                 if (value !== targetProfit) updateView({ targetProfit: value });
               }}
@@ -1577,6 +1638,34 @@ const Reports = ({
                 {tReports("operatingCosts.manage")}
               </Button>
             )}
+          </>
+        )}
+        {isCustomers && (
+          <>
+            <Button
+              disabled={loading}
+              href={navItem("/reports/customer-milestones").to}
+              startIcon={<EmojiEvents />}
+              variant="outlined"
+            >
+              {tReports("customerMilestones.label")}
+            </Button>
+            <Button
+              disabled={loading}
+              href={navItem("/reports/customer-rewards").to}
+              startIcon={<CardGiftcard />}
+              variant="outlined"
+            >
+              {tReports("customerRewards.label")}
+            </Button>
+            <Button
+              disabled={loading}
+              href={navItem("/reports/referrals").to}
+              startIcon={<Diversity3 />}
+              variant="outlined"
+            >
+              {tReports("referrals.label")}
+            </Button>
           </>
         )}
         <Button

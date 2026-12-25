@@ -13,9 +13,11 @@ import Maintenance from "./Maintenance";
 import Menus, { type MenuItemSales } from "./Menus";
 import Orders from "./Orders";
 import Overview from "./Overview";
+import RefreshOnReturn from "./RefreshOnReturn";
 import Waitlist from "./Waitlist";
 import {
   DASHBOARD_RANGES,
+  type DashboardLinkPeriod,
   type DashboardRange,
   MAINTENANCE_DUE_WITHIN_DAYS,
   resolveDashboardRange,
@@ -71,7 +73,9 @@ export const generateMetadata = async ({
 
 interface OverviewContentProps {
   currency: string;
+  elapsedBuckets: number;
   isAdmin: boolean;
+  linkPeriod: DashboardLinkPeriod;
   orderStats: Promise<FetchResult<OrderStatsResponse | null>>;
   organizationStats: Promise<FetchResult<OrganizationStats>>;
   range: DashboardRange;
@@ -80,7 +84,9 @@ interface OverviewContentProps {
 
 const OverviewContent = async ({
   currency,
+  elapsedBuckets,
   isAdmin,
+  linkPeriod,
   orderStats: orderStatsPromise,
   organizationStats: organizationStatsPromise,
   range,
@@ -117,7 +123,9 @@ const OverviewContent = async ({
   return (
     <Overview
       currency={currency}
+      elapsedBuckets={elapsedBuckets}
       isAdmin={isAdmin}
+      linkPeriod={linkPeriod}
       range={range}
       trendStarts={organizationStats.buckets.map(({ start }) => start)}
       stats={{
@@ -150,11 +158,15 @@ const OverviewContent = async ({
 };
 
 interface OrdersContentProps {
+  elapsedBuckets: number;
+  linkPeriod: DashboardLinkPeriod;
   orderStats: Promise<FetchResult<OrderStatsResponse | null>>;
   range: DashboardRange;
 }
 
 const OrdersContent = async ({
+  elapsedBuckets,
+  linkPeriod,
   orderStats: orderStatsPromise,
   range,
 }: OrdersContentProps) => {
@@ -162,10 +174,18 @@ const OrdersContent = async ({
 
   if (orderStatsResult.error) return <ErrorAlert />;
 
-  return <Orders orderStats={orderStatsResult.data} range={range} />;
+  return (
+    <Orders
+      elapsedBuckets={elapsedBuckets}
+      linkPeriod={linkPeriod}
+      orderStats={orderStatsResult.data}
+      range={range}
+    />
+  );
 };
 
 interface MenusContentProps {
+  linkPeriod: DashboardLinkPeriod;
   orderMenu: Promise<FetchResult<OrderMenu | null>>;
   orderStats: Promise<FetchResult<OrderStatsResponse | null>>;
   range: DashboardRange;
@@ -173,6 +193,7 @@ interface MenusContentProps {
 }
 
 const MenusContent = async ({
+  linkPeriod,
   orderMenu: orderMenuPromise,
   orderStats: orderStatsPromise,
   range,
@@ -201,6 +222,7 @@ const MenusContent = async ({
     .sort((a, b) => b.sold - a.sold)
     .slice(0, 10)
     .map(({ menuItemId, menuItemName, sold }) => ({
+      id: menuItemId,
       name: nameByMenuItemId.get(menuItemId) ?? menuItemName,
       quantity: sold,
     }));
@@ -209,13 +231,21 @@ const MenusContent = async ({
     soldItems.map(({ menuItemId, sold }) => [menuItemId, sold]),
   );
 
+  const topItemIds = new Set(topItems.map(({ id }) => id));
+
   const slowItems: MenuItemSales[] = menuItems
-    .map(({ id, name }) => ({ name, quantity: soldByMenuItemId.get(id) || 0 }))
+    .filter(({ id }) => !topItemIds.has(id))
+    .map(({ id, name }) => ({
+      id,
+      name,
+      quantity: soldByMenuItemId.get(id) || 0,
+    }))
     .sort((a, b) => a.quantity - b.quantity)
     .slice(0, 10);
 
   return (
     <Menus
+      linkPeriod={linkPeriod}
       orderStats={orderStatsResult.data}
       range={range}
       slowItems={slowItems}
@@ -226,12 +256,16 @@ const MenusContent = async ({
 
 interface CouponsContentProps {
   currency: string;
+  elapsedBuckets: number;
+  linkPeriod: DashboardLinkPeriod;
   orderStats: Promise<FetchResult<OrderStatsResponse | null>>;
   range: DashboardRange;
 }
 
 const CouponsContent = async ({
   currency,
+  elapsedBuckets,
+  linkPeriod,
   orderStats: orderStatsPromise,
   range,
 }: CouponsContentProps) => {
@@ -242,6 +276,8 @@ const CouponsContent = async ({
   return (
     <Coupons
       currency={currency}
+      elapsedBuckets={elapsedBuckets}
+      linkPeriod={linkPeriod}
       orderStats={orderStatsResult.data}
       range={range}
     />
@@ -249,6 +285,7 @@ const CouponsContent = async ({
 };
 
 interface WaitlistContentProps {
+  linkPeriod: DashboardLinkPeriod;
   range: DashboardRange;
   waitlist: Promise<
     [
@@ -259,6 +296,7 @@ interface WaitlistContentProps {
 }
 
 const WaitlistContent = async ({
+  linkPeriod,
   range,
   waitlist: waitlistPromise,
 }: WaitlistContentProps) => {
@@ -273,7 +311,9 @@ const WaitlistContent = async ({
   if (!waitlistStats || !(waitlistStatus?.enabled || waitlistStats.total))
     return null;
 
-  return <Waitlist range={range} waitlist={waitlistStats} />;
+  return (
+    <Waitlist linkPeriod={linkPeriod} range={range} waitlist={waitlistStats} />
+  );
 };
 
 interface ChecklistsContentProps {
@@ -370,7 +410,9 @@ const DashboardContent = async ({
   const resolvedOrganizationId = selectedOrganization?.id;
   const currency = selectedOrganization?.currency ?? "";
 
-  const { periodStart, periodEnd, statsQuery } = getDashboardPeriod(range);
+  const { elapsedBuckets, periodStart, periodEnd, since, statsQuery, until } =
+    getDashboardPeriod(range);
+  const linkPeriod = { organization: organizationSlug, since, until };
 
   const userStats = settle(
     isAdmin
@@ -426,21 +468,28 @@ const DashboardContent = async ({
         )
       : Promise.resolve([]),
   );
-  const memberRole = resolvedOrganizationId
-    ? getMemberRole(resolvedOrganizationId)
-    : Promise.resolve(null);
-  const breakEven = memberRole.then((role) =>
-    settle(
+  const memberRole = settle(
+    resolvedOrganizationId && !isAdmin
+      ? getMemberRole(resolvedOrganizationId)
+      : Promise.resolve(null),
+  );
+  const breakEven = memberRole.then(({ data: role, error }) => {
+    if (error) return { error };
+
+    return settle(
       organizationSlug &&
+        !selectedOrganization?.closedAt &&
         (isAdmin || hasRolePermission(role, { operatingCost: ["read"] }))
         ? fetcher<BreakEvenReportResponse>(
             `/api/organizations/${organizationSlug}/reports/break-even?month=${storeToday().format(MONTH_FORMAT)}&limit=1`,
             { headers: { ...fetchOptions.headers, "Accept-Language": locale } },
           )
         : Promise.resolve(null),
-    ),
-  );
-  const waitlist = memberRole.then((memberRole) => {
+    );
+  });
+  const waitlist = memberRole.then(({ data: memberRole, error }) => {
+    if (error) return Promise.all([{ error }, { error }]);
+
     const canViewWaitlist =
       !!organizationSlug &&
       (isAdmin || hasRolePermission(memberRole, { waitlist: ["read"] }));
@@ -467,10 +516,13 @@ const DashboardContent = async ({
 
   return (
     <SectionsStack className="group-has-data-pending:opacity-50">
+      <RefreshOnReturn />
       <Suspense fallback={<Overview isAdmin={isAdmin} loading range={range} />}>
         <OverviewContent
           currency={currency}
+          elapsedBuckets={elapsedBuckets}
           isAdmin={isAdmin}
+          linkPeriod={linkPeriod}
           orderStats={orderStats}
           organizationStats={organizationStats}
           range={range}
@@ -478,10 +530,16 @@ const DashboardContent = async ({
         />
       </Suspense>
       <Suspense fallback={<Orders loading range={range} />}>
-        <OrdersContent orderStats={orderStats} range={range} />
+        <OrdersContent
+          elapsedBuckets={elapsedBuckets}
+          linkPeriod={linkPeriod}
+          orderStats={orderStats}
+          range={range}
+        />
       </Suspense>
       <Suspense fallback={<Menus loading range={range} />}>
         <MenusContent
+          linkPeriod={linkPeriod}
           orderMenu={orderMenu}
           orderStats={orderStats}
           range={range}
@@ -491,12 +549,18 @@ const DashboardContent = async ({
       <Suspense fallback={<Coupons loading range={range} />}>
         <CouponsContent
           currency={currency}
+          elapsedBuckets={elapsedBuckets}
+          linkPeriod={linkPeriod}
           orderStats={orderStats}
           range={range}
         />
       </Suspense>
       <Suspense>
-        <WaitlistContent range={range} waitlist={waitlist} />
+        <WaitlistContent
+          linkPeriod={linkPeriod}
+          range={range}
+          waitlist={waitlist}
+        />
       </Suspense>
       <Suspense>
         <BreakEvenContent

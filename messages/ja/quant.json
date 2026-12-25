@@ -132,7 +132,6 @@
       "mode": "モード",
       "name": "名前",
       "pnl": "総利益",
-      "position": "保有",
       "realizedPnl": "確定損益",
       "startedAt": "開始日時",
       "status": "状態",
@@ -825,7 +824,6 @@
       "bound": "Claude API キー ••••{last4}・今月 {cost} USD",
       "description": "AI トレードボットはあなた自身の Claude API キーでモデルを呼び出し、費用はあなたの Anthropic アカウントに請求されます。キーは暗号化して保存され、本人だけが確認できます。",
       "hint": "Anthropic Console で API キーを作成してください。連携前に Anthropic で検証します。",
-      "notBound": "未連携",
       "remove": {
         "confirm": "連携を解除すると、稼働中の AI ボットは次の判断で失敗します。解除しますか？",
         "label": "連携解除",

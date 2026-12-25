@@ -11,7 +11,9 @@
     "format:check": "prettier . --check",
     "prepare": "husky",
     "test:e2e": "playwright test",
-    "codegen": "openapi-typescript http://localhost:3001/api-json --enum-values -o types/api.ts"
+    "codegen": "openapi-typescript http://localhost:3001/api-json --enum-values -o types/api.ts",
+    "docs:menu-csv": "node docs/menu-csv.mjs",
+    "docs:supply-csv": "node docs/supply-csv.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.5.0",
@@ -38,9 +40,11 @@
     "browser-image-compression": "^2.0.2",
     "date-fns": "^4.4.0",
     "dayjs": "^1.11.19",
+    "heic-to": "^1.6.7",
     "js-cookie": "^3.0.8",
     "libphonenumber-js": "^1.12.38",
     "lightweight-charts": "5.2.1",
+    "mediabunny": "^1.66.8",
     "next": "16.4.6",
     "next-intl": "^4.8.3",
     "nipplejs": "^1.0.4",

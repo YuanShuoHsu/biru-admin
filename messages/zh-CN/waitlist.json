@@ -22,8 +22,15 @@
       "revert": "退回<statusText>{status}</statusText>"
     }
   },
-  "add": {
-    "label": "新增排队",
+  "board": {
+    "label": "排队看板"
+  },
+  "count": "{count} 组",
+  "disabled": "本店还没有桌位，新增后才会开放现场排队。请到组织设置的“桌位”标签页新增。",
+  "disabledWithTickets": "现场排队已关闭，不再接受取号；以下号码牌仍可照常处理。如需恢复取号，请到组织设置的“桌位”标签页新增桌位。",
+  "edit": {
+    "action": "编辑",
+    "label": "编辑排队",
     "lang": {
       "helperText": "排队通知邮件的语言；email 是已验证会员时，改用会员账号的语言",
       "label": "通知语言"
@@ -33,26 +40,15 @@
       "placeholder": "请选择您的用餐人数",
       "value": "{count} 位"
     },
-    "success": "已新增排队 {ticketNumber}",
-    "unavailable": {
-      "closed": "当前非营业时间，顾客无法自行取号；代客登记不受影响。",
-      "cutoff": "已过打烊前停止取号时间，顾客无法自行取号；代客登记不受影响。"
-    }
-  },
-  "board": {
-    "label": "排队看板"
-  },
-  "count": "{count} 组",
-  "disabled": "本店尚未开启现场排队，请到组织设置的“现场排队”标签页开启。",
-  "disabledWithTickets": "现场排队已关闭，不再接受取号；以下号码牌仍可照常处理。如需恢复取号，请到组织设置的“现场排队”标签页开启。",
-  "edit": {
-    "action": "编辑",
-    "label": "编辑排队",
+    "regroup": {
+      "called": "这个人数属于 {prefix} 组。保存后会取消 {ticketNumber} 的叫号，改发新号码并排到 {prefix} 组最后；保存后再改回原本人数，也不会回到原本的顺位。",
+      "waiting": "这个人数属于 {prefix} 组。保存后 {ticketNumber} 会改发新号码并排到 {prefix} 组最后；保存后再改回原本人数，也不会回到原本的顺位。"
+    },
     "renumbered": "人数已换组，{from} 改为 {to} 并排到该组最后",
     "success": "已更新 {ticketNumber}",
     "unavailable": "{ticketNumber} 已无法编辑"
   },
-  "empty": "当前没有排队",
+  "empty": "当前没有号码牌",
   "group": "{prefix} 组",
   "label": "现场排队",
   "list": {

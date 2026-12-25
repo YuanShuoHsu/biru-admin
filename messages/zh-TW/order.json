@@ -1,21 +1,8 @@
 {
-  "cart": {
-    "back": "返回菜單",
-    "next": "前往結帳",
-    "quantityExceedsStock": "{label} 剩 {stock} 件",
-    "title": "購物車",
-    "totalQuantity": "共 {quantity} 件",
-    "view": "查看購物車"
-  },
   "checkout": {
-    "back": "返回購物車",
     "coupon": {
-      "available": "可用優惠券",
-      "discount": "折扣",
       "label": "優惠碼",
-      "minSubtotal": "滿 {amount} 可用",
-      "placeholder": "請輸入您的優惠碼",
-      "wallet": "我的優惠券"
+      "placeholder": "請輸入您的優惠碼"
     },
     "customer": {
       "countryCode": {
@@ -66,72 +53,22 @@
       "Credit": "信用卡",
       "iPASS": "iPASS MONEY",
       "Jkopay": "街口支付",
-      "pickupUnavailable": "線上自取不支援現金",
       "TWQR": "行動支付",
       "WeiXin": "微信支付"
     },
-    "paymentMethod": "付款方式",
     "pickupTime": {
       "label": "取餐時間"
-    },
-    "placeOrder": "下單",
-    "title": "顧客資訊",
-    "tradeDesc": "餐點付款"
+    }
   },
   "complete": {
-    "backToMenu": "繼續點餐",
-    "copied": "已複製訂單編號",
-    "error": {
-      "subtitle": "交易未完成，請重新結帳。若持續發生，請洽現場工作人員協助。",
-      "title": "付款失敗"
-    },
-    "pickupLocation": "取餐地點",
-    "pickupNumber": "取餐號碼",
-    "success": {
-      "subtitle": "已收到您的訂單，餐點準備中",
-      "title": "付款成功"
-    },
-    "summary": {
-      "title": "訂單明細"
-    },
-    "transaction": {
-      "amount": "付款金額",
-      "mode": "點餐方式",
-      "paid": "已付款",
-      "paymentDate": "付款時間",
-      "paymentMethod": "付款方式",
-      "status": "交易狀態",
-      "title": "交易資訊",
-      "tradeNo": "綠界交易編號",
-      "unpaid": "待付款"
-    },
     "invoice": {
-      "copied": "已複製發票號碼",
-      "invoiceDate": "開立時間",
       "status": {
-        "issued": "已開立",
-        "issuing": "開立中",
-        "label": "開立狀態",
-        "pending": "待開立",
-        "voided": "已作廢"
-      },
-      "title": "發票資訊"
-    },
-    "notFound": {
-      "subtitle": "連結可能不完整或已失效，請從下單後的頁面查看訂單，或洽現場工作人員協助。",
-      "title": "找不到訂單"
-    },
-    "pending": {
-      "retry": "重新付款",
-      "subtitle": "訂單已建立但尚未收到付款。若您已完成付款，稍候片刻本頁會自動更新；若尚未付款，請洽現場工作人員協助。",
-      "title": "尚未完成付款"
+        "label": "開立狀態"
+      }
     }
   },
   "label": "點餐",
   "menuItem": {
-    "addOn": "加購",
-    "availableHours": "供應時段 {value}",
-    "calories": "熱量 {value} kcal",
     "diet": {
       "DiabeticDiet": "糖尿病飲食",
       "GlutenFreeDiet": "無麩質",
@@ -145,12 +82,6 @@
       "VeganDiet": "純素",
       "VegetarianDiet": "蛋奶素"
     },
-    "outsideAvailableHours": "非供應時間",
-    "preparationTime": "預計準備約 {value} 分鐘",
-    "promoUntil": "優惠至 {date}",
-    "recommended": "推薦",
-    "selectAtLeast": "請至少選擇 {count} 項",
-    "selectUpTo": "最多可選 {count} 項",
     "servingTemperatureLevels": {
       "Hot": "熱",
       "LessIce": "少冰",
@@ -159,7 +90,13 @@
       "RegularIce": "正常冰",
       "Warm": "溫"
     },
-    "stockLeft": "剩餘 {stock}",
+    "spiceLevels": {
+      "ExtraSpicy": "大辣",
+      "LittleSpicy": "小辣",
+      "MediumSpicy": "中辣",
+      "MildSpicy": "微辣",
+      "NotSpicy": "不辣"
+    },
     "sweetnessLevels": {
       "FullSugar": "全糖",
       "HalfSugar": "半糖",
@@ -171,8 +108,7 @@
   },
   "mode": {
     "counter": {
-      "label": "現場外帶",
-      "unavailable": "現場外帶不供應"
+      "label": "現場外帶"
     },
     "dineIn": {
       "label": "內用",
@@ -186,24 +122,17 @@
       "tableNumber": {
         "label": "桌號",
         "value": "桌號 {tableNumber}"
-      },
-      "unavailable": "內用不供應"
+      }
     },
     "driveThru": {
-      "label": "貓速通",
-      "unavailable": "貓速通不供應"
+      "label": "貓速通"
     },
     "pickup": {
-      "label": "線上自取",
-      "unavailable": "線上自取不供應"
+      "label": "線上自取"
     },
     "storeSlug": {
-      "selectTable": "選擇桌號",
       "tableNumber": {
-        "latest": "新品上架",
-        "new": "新品",
         "search": {
-          "noResults": "查無符合的品項",
           "placeholder": "請輸入您的菜單名稱"
         },
         "stepper": {
@@ -216,9 +145,7 @@
           "complete": {
             "label": "完成"
           }
-        },
-        "top": "TOP",
-        "topSold": "人氣商品"
+        }
       }
     }
   },

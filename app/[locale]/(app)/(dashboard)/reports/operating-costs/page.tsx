@@ -180,8 +180,9 @@ const OperatingCostsPage = async ({
           isAdmin || hasRolePermission(memberRole, { auditLog: ["read"] })
         }
         canWrite={
-          isAdmin ||
-          hasRolePermission(memberRole, { operatingCost: ["update"] })
+          !organization.closedAt &&
+          (isAdmin ||
+            hasRolePermission(memberRole, { operatingCost: ["update"] }))
         }
         filterField={filterField}
         filterOperator={filterOperator}

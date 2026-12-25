@@ -1,11 +1,16 @@
 "use client";
 
 import dayjs from "dayjs";
+import timezonePlugin from "dayjs/plugin/timezone";
+import utc from "dayjs/plugin/utc";
 import { useFormatter, useTranslations } from "next-intl";
 import { useCallback, useMemo } from "react";
 import useSWR from "swr";
 
 import PunchCard from "./PunchCard";
+import ReleaseDialog from "./ReleaseDialog";
+import StaffMealsCard from "./StaffMealsCard";
+import SwapDialog from "./SwapDialog";
 import CorrectionDialog from "../../../CorrectionDialog";
 import EventsDialogContent from "../../../EventsDialogContent";
 import OvertimeDialog from "../../../OvertimeDialog";
@@ -17,6 +22,7 @@ import { renderEmptyableCell } from "@/components/EmptyCell";
 import { SHIFT_STATE_COLORS } from "@/constants/attendance";
 import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
 import { DEFAULT_PAGE_SIZE, getPageSizeOptions } from "@/constants/pagination";
+import { STORE_TIMEZONE } from "@/constants/timezone";
 
 import { useDataGridQueryState } from "@/hooks/useDataGridQueryState";
 import {
@@ -25,7 +31,14 @@ import {
   useStringFilterOperators,
 } from "@/hooks/useFilterOperators";
 
-import { EditNote, EventBusy, MoreTime, PunchClock } from "@mui/icons-material";
+import {
+  EditNote,
+  EventBusy,
+  MoreTime,
+  PunchClock,
+  SwapHoriz,
+  VolunteerActivism,
+} from "@mui/icons-material";
 import { Alert, Chip, IconButton, Stack, Tooltip } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import type { GridColDef, GridRenderCellParams } from "@mui/x-data-grid";
@@ -53,6 +66,9 @@ import { getDataGridSearchParams } from "@/utils/dataGrid";
 import { getAttendanceDayKindEnumOptions } from "@/utils/enumOptions";
 import { fetcher } from "@/utils/fetcher";
 
+dayjs.extend(utc);
+dayjs.extend(timezonePlugin);
+
 const ActionsStack = styled(Stack)(({ theme }) => ({
   height: "100%",
   alignItems: "center",
@@ -71,6 +87,15 @@ const ChipsStack = styled(Stack)(({ theme }) => ({
   height: "100%",
 }));
 
+const ToolbarStack = styled(Stack)(({ theme }) => ({
+  alignItems: "center",
+  flexWrap: "wrap",
+  gap: theme.spacing(2),
+}));
+
+const isChangeable = ({ startsAt, state }: AttendanceShift) =>
+  state === "scheduled" && dayjs(startsAt).isAfter(dayjs());
+
 interface MineProps {
   enabled?: boolean;
   filterField?: AttendanceShiftFilterField;
@@ -88,6 +113,7 @@ interface MineProps {
   rows?: AttendanceShift[];
   sortBy?: AttendanceShiftSortField;
   sortDirection?: SortDirection;
+  terminated?: boolean;
 }
 
 const Mine = ({
@@ -107,12 +133,14 @@ const Mine = ({
   rows: initialRows = [],
   sortBy,
   sortDirection,
+  terminated = false,
 }: MineProps) => {
   const organizationSlug = organization?.slug ?? "";
 
   const {
     filterModel,
     handleFilterModelChange,
+    handleFilterSortModelChange,
     handlePaginationModelChange,
     handleSortModelChange,
     paginationModel,
@@ -155,7 +183,9 @@ const Mine = ({
     isValidating,
     mutate,
   } = useSWR(
-    enabled ? [resource, paginationModel, filterModel, sortModel] : null,
+    enabled || terminated
+      ? [resource, paginationModel, filterModel, sortModel]
+      : null,
     () =>
       fetcher<AttendanceShiftPage>(
         `${resource}?${getDataGridSearchParams(paginationModel, filterModel, sortModel, enumOptions)}`,
@@ -170,6 +200,27 @@ const Mine = ({
       },
     },
   );
+
+  const today = dayjs().tz(STORE_TIMEZONE).format("YYYY-MM-DD");
+  const [filterItem] = filterModel.items;
+  const [sortItem] = sortModel;
+  const isFromToday =
+    filterItem?.field === "startsAt" &&
+    filterItem.operator === "onOrAfter" &&
+    filterItem.value === today &&
+    sortItem?.field === "startsAt" &&
+    sortItem.sort === "asc";
+
+  const handleToggleFromToday = () =>
+    handleFilterSortModelChange(
+      {
+        ...filterModel,
+        items: isFromToday
+          ? []
+          : [{ field: "startsAt", operator: "onOrAfter", value: today }],
+      },
+      isFromToday ? [] : [{ field: "startsAt", sort: "asc" }],
+    );
 
   const handleViewEvents = useCallback(
     (shift: AttendanceShift) =>
@@ -238,6 +289,42 @@ const Mine = ({
     [leaveCases, leaveTypes, mutate, organizationSlug, setDialog, tAttendance],
   );
 
+  const handleSwap = useCallback(
+    (shift: AttendanceShift) =>
+      setDialog({
+        confirmText: tAttendance("save"),
+        content: (
+          <SwapDialog
+            mutate={mutate}
+            organizationSlug={organizationSlug}
+            shift={shift}
+          />
+        ),
+        formId: "attendance-swap-form",
+        open: true,
+        title: tAttendance("kind.options.swap"),
+      }),
+    [mutate, organizationSlug, setDialog, tAttendance],
+  );
+
+  const handleRelease = useCallback(
+    (shift: AttendanceShift) =>
+      setDialog({
+        confirmText: tAttendance("save"),
+        content: (
+          <ReleaseDialog
+            mutate={mutate}
+            organizationSlug={organizationSlug}
+            shift={shift}
+          />
+        ),
+        formId: "attendance-release-form",
+        open: true,
+        title: tAttendance("kind.options.release"),
+      }),
+    [mutate, organizationSlug, setDialog, tAttendance],
+  );
+
   const hasCorrectedShift = useMemo(
     () => rows.some(({ originalEvents }) => originalEvents),
     [rows],
@@ -286,12 +373,14 @@ const Mine = ({
                 </IconButton>
               </span>
             </Tooltip>
-            <Tooltip title={tAttendance("kind.options.overtime")}>
-              <IconButton onClick={() => handleOvertime(row)} size="small">
-                <MoreTime fontSize="small" />
-              </IconButton>
-            </Tooltip>
-            {hasScheduledShift && (
+            {!terminated && (
+              <Tooltip title={tAttendance("kind.options.overtime")}>
+                <IconButton onClick={() => handleOvertime(row)} size="small">
+                  <MoreTime fontSize="small" />
+                </IconButton>
+              </Tooltip>
+            )}
+            {!terminated && hasScheduledShift && (
               <Tooltip title={tAttendance("requests.actions.create")}>
                 <StyledIconButton
                   onClick={() => handleLeave(row)}
@@ -299,6 +388,28 @@ const Mine = ({
                   visible={row.state === "scheduled"}
                 >
                   <EventBusy fontSize="small" />
+                </StyledIconButton>
+              </Tooltip>
+            )}
+            {!terminated && hasScheduledShift && (
+              <Tooltip title={tAttendance("kind.options.swap")}>
+                <StyledIconButton
+                  onClick={() => handleSwap(row)}
+                  size="small"
+                  visible={isChangeable(row)}
+                >
+                  <SwapHoriz fontSize="small" />
+                </StyledIconButton>
+              </Tooltip>
+            )}
+            {!terminated && hasScheduledShift && (
+              <Tooltip title={tAttendance("kind.options.release")}>
+                <StyledIconButton
+                  onClick={() => handleRelease(row)}
+                  size="small"
+                  visible={isChangeable(row)}
+                >
+                  <VolunteerActivism fontSize="small" />
                 </StyledIconButton>
               </Tooltip>
             )}
@@ -394,11 +505,14 @@ const Mine = ({
       handleCorrection,
       handleLeave,
       handleOvertime,
+      handleRelease,
+      handleSwap,
       handleViewEvents,
       hasCorrectedShift,
       hasScheduledShift,
       stringFilterOperators,
       tAttendance,
+      terminated,
     ],
   );
 
@@ -413,8 +527,22 @@ const Mine = ({
         />
       ) : (
         <Alert severity="info">
-          {tAttendance("errors.employeeNotEnabled")}
+          {tAttendance(
+            terminated ? "mine.terminated" : "errors.employeeNotEnabled",
+          )}
         </Alert>
+      )}
+      {enabled && <StaffMealsCard organizationSlug={organizationSlug} />}
+      {(loading || enabled) && (
+        <ToolbarStack direction="row">
+          <Chip
+            color={isFromToday ? "primary" : "default"}
+            disabled={loading}
+            label={tAttendance("mine.fromToday")}
+            onClick={handleToggleFromToday}
+            variant={isFromToday ? "filled" : "outlined"}
+          />
+        </ToolbarStack>
       )}
       <DataGrid
         {...DATA_GRID_PROPS}

@@ -1,0 +1,26 @@
+# https://supabase.com/docs/guides/local-development/cli/config
+# 只給 e2e 起本機 Storage，限制與正式環境的 bucket 相同
+project_id = "biru-admin-e2e"
+
+# 預設的 54321、54322 在 Linux 的臨時 port 範圍（32768–60999）內，CI 上偶爾已被佔用
+# https://docs.kernel.org/networking/ip-sysctl.html
+[api]
+port = 24321
+
+[db]
+port = 24322
+
+[storage.buckets.e2e]
+public = true
+file_size_limit = "1MB"
+allowed_mime_types = ["image/png", "image/jpeg", "image/webp"]
+
+[storage.buckets.biru-videos]
+public = true
+file_size_limit = "20MB"
+allowed_mime_types = ["video/mp4"]
+
+[storage.buckets.biru-models]
+public = true
+file_size_limit = "10MB"
+allowed_mime_types = ["model/gltf-binary"]

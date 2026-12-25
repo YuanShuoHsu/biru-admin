@@ -1,0 +1,125 @@
+{
+  "actions": "操作",
+  "label": "預購券",
+  "plans": {
+    "actions": {
+      "create": {
+        "success": "已新增方案「{name}」",
+        "title": "新增方案"
+      },
+      "delete": {
+        "confirm": "確定要刪除方案<bold>{name}</bold>嗎？刪除後無法還原。已經有人買過的方案不能刪除，請改成停用。",
+        "success": "已刪除方案「{name}」",
+        "title": "刪除方案"
+      },
+      "update": {
+        "success": "已更新方案「{name}」",
+        "title": "編輯方案"
+      }
+    },
+    "catalogItem": {
+      "hint": "每張券可以換一份這個品項，也可以選套餐。建立後不能更改。",
+      "label": "可換的品項",
+      "locked": "建立後不能更改，要換品項請新增方案"
+    },
+    "createdAt": "建立時間",
+    "description": "寄杯和餐券的方案。客人在前台買，之後點餐用券抵，全部門市都能用，沒有使用期限。",
+    "giftQuantity": "贈送張數",
+    "isActive": {
+      "active": "販售中",
+      "discontinued": "品項停止供應",
+      "hint": "停用後不能再買，已經買的券還是可以用",
+      "inactive": "已停用",
+      "label": "開放購買"
+    },
+    "label": "預購券方案",
+    "name": {
+      "label": "方案名稱",
+      "placeholder": "例如：拿鐵寄杯，買 5 送 1"
+    },
+    "paidQuantity": "購買張數",
+    "total": "整組售價",
+    "unitPriceHint": "整數新臺幣。退券時照這個金額全額退給客人。",
+    "updatedAt": "更新時間"
+  },
+  "purchases": {
+    "confirmationNumber": "訂單編號",
+    "description": "在這間門市買過或用過券的會員。只有賣出的門市能退券。",
+    "escrowExpiresOn": "價金保管到期日",
+    "giftQuantity": "贈送張數",
+    "issueStatus": {
+      "failed": "發券失敗，會自動重試",
+      "issued": "已發券",
+      "issuing": "發券中",
+      "label": "發券狀態",
+      "refunded": "已改為退款",
+      "refunding": "退款中"
+    },
+    "label": "會員預購券",
+    "organizationName": "賣出門市",
+    "planName": "方案",
+    "purchasedAt": "購買時間",
+    "refund": {
+      "amountWithQuantity": "退款金額（{count} 張）",
+      "confirm": "把<bold>{customer}</bold>的「{name}」沒用的付費券照售價全部退掉，不收手續費。退款後無法還原。",
+      "manualAmount": "其中 {amount} 綠界退不了，要由門市自行退給客人。",
+      "manualRequired": "請由門市自行退 {amount} 給 {customer}，綠界不會退這筆款項。",
+      "pending": "{customer} 的退券還沒收到綠界的結果，請勿重複操作。系統會自動核對，每張券的結果請看「每張券的明細」。",
+      "pendingManual": "{customer} 的退券還沒收到綠界的結果，請勿重複操作。系統會自動核對，每張券的結果請看「每張券的明細」。確認退券後，款項要由門市自行退給客人。",
+      "previewFailed": "無法試算退款金額（{reason}），請關閉後重試。",
+      "reserved": "有 {count} 張正在訂單中使用，這次不會退。",
+      "retryBlocked": "這次退券沒有成功送出。請關閉後重新打開，確認可退金額再試一次。",
+      "success": "已退款 {amount} 給 {customer}",
+      "title": "退券",
+      "unrefunded": "有 {amount} 這次沒有退，請看「每張券的明細」。",
+      "voidedGift": "沒用的 {count} 張贈送券會跟著失效。"
+    },
+    "reservedQuantity": "訂單使用中",
+    "soldQuantity": "付費張數",
+    "tickets": {
+      "empty": "還沒有發出任何券",
+      "redeemedAt": "{time} 在 {organizationName} 使用，訂單",
+      "refundRejected": "綠界拒絕退這張券，系統不會自動重試（{reason}）",
+      "reservedAt": "{organizationName} 的訂單使用中，訂單",
+      "settleError": "綠界處理失敗，會自動重試（{reason}）",
+      "status": {
+        "invalid": "已失效",
+        "redeemed": "已使用",
+        "refunded": "已退款",
+        "refunding": "退款中",
+        "replaced": "已補發新券",
+        "reserved": "訂單使用中",
+        "unused": "可使用"
+      },
+      "ticketNo": "序號 {ticketNo}",
+      "title": "每張券的明細",
+      "type": {
+        "gift": "贈送券",
+        "paid": "付費券",
+        "replacement": "補發券"
+      }
+    },
+    "usableQuantity": "可用張數",
+    "userEmail": "會員電子信箱",
+    "userName": "會員姓名"
+  },
+  "reports": {
+    "crossStoreNetAmount": "跨店淨額",
+    "giftRedeemedQuantity": "本店兌換贈送券張數",
+    "label": "預購券報表",
+    "month": "月份",
+    "organizationName": "賣出門市",
+    "otherStoresRedeemedHereAmount": "他店券在本店兌換金額",
+    "outstandingAmount": "月底預收款",
+    "outstandingQuantity": "月底未用張數",
+    "redeemedAmount": "兌換金額",
+    "redeemedAtOtherStoresAmount": "在他店兌換金額",
+    "redeemedQuantity": "兌換張數",
+    "refundedAmount": "退券金額",
+    "refundedQuantity": "退券張數",
+    "soldAmount": "賣出金額",
+    "soldQuantity": "賣出張數",
+    "total": "月底全品牌還沒用的付費券 {quantity, number} 張，預收款 {amount, number}"
+  },
+  "unitPrice": "每張售價"
+}

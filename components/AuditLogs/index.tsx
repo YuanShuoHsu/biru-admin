@@ -137,18 +137,29 @@ const ACTION_COLORS: Record<AuditAction, "error" | "info" | "success"> = {
 const FIELD_LABEL_KEYS = {
   name: "field.name",
   displayName: "field.displayName",
+  "catalogModifier.displayName": "field.modifierDisplayName",
+  "modifier.displayName": "field.modifierDisplayName",
   description: "field.description",
   image: "field.image",
   alt: "field.alt",
   brand: "field.brand",
   nutrition: "field.nutrition",
+  drinkFacts: "field.drinkFacts",
+  ingredientOrigins: "field.ingredientOrigins",
   suitableForDiet: "field.suitableForDiet",
   servingTemperatures: "field.servingTemperatures",
+  servingTemperature: "field.servingTemperatures",
+  cupSize: "field.cupSize",
+  cupSeal: "field.cupSeal",
+  staffBenefit: "field.staffBenefit",
   sweetness: "field.sweetness",
   fixedSweetnessLevel: "field.fixedSweetnessLevel",
+  fixedSpiceLevel: "field.fixedSpiceLevel",
   recommendedServingTemperatureLevel:
     "field.recommendedServingTemperatureLevel",
   recommendedSweetnessLevel: "field.recommendedSweetnessLevel",
+  recommendedSpiceLevel: "field.recommendedSpiceLevel",
+  spiceLevel: "field.spiceLevel",
   availability: "field.availability",
   availableModes: "field.availableModes",
   isActive: "field.isActive",
@@ -162,6 +173,8 @@ const FIELD_LABEL_KEYS = {
   unitCode: "field.unitCode",
   inventoryLevel: "field.inventoryLevel",
   inventoryLevelUnitText: "field.inventoryLevelUnitText",
+  pieceWeight: "field.pieceWeight",
+  pieceUnitText: "field.pieceUnitText",
   dailyLimit: "field.dailyLimit",
   lowStockThreshold: "field.lowStockThreshold",
   unlimitedStock: "field.unlimitedStock",
@@ -176,7 +189,9 @@ const FIELD_LABEL_KEYS = {
   modifierGroupId: "field.modifierGroup",
   menuId: "field.menu",
   menuSectionId: "field.menuSection",
+  catalogSectionId: "field.menuSection",
   parentSectionId: "field.parentSection",
+  parentCatalogSectionId: "field.parentSection",
   menuItemId: "field.menuItem",
   addOnMenuSectionId: "field.addOnMenuSection",
   addOnMenuItemId: "field.addOnMenuItem",
@@ -185,6 +200,7 @@ const FIELD_LABEL_KEYS = {
   maxDiscountedQuantity: "field.maxDiscountedQuantity",
   requiredMenuSectionIds: "field.requiredMenuSectionIds",
   source: "field.source",
+  "purchaseOrder.source": "field.purchaseOrderSource",
   grantedBy: "field.grantedBy",
   userId: "field.user",
   usedAt: "field.usedAt",
@@ -198,18 +214,27 @@ const FIELD_LABEL_KEYS = {
   paymentDate: "field.paymentDate",
   readyAt: "field.readyAt",
   preparedAt: "field.preparedAt",
+  fireAt: "field.fireAt",
+  firedAt: "field.firedAt",
   subtotal: "field.subtotal",
   total: "field.total",
   amount: "field.amount",
+  "cashDevice.amount": "field.cashAmount",
   scope: "field.scope",
   channel: "field.channel",
   items: "field.items",
   reasonCode: "field.reasonCode",
   reason: "field.reason",
+  "parentalReturn.reason": "field.explanation",
   invoiceAction: "field.invoiceAction",
   invoiceError: "field.invoiceError",
   allowanceNo: "field.allowanceNo",
   amountPerPoint: "field.amountPerPoint",
+  board: "field.board",
+  maxRank: "field.maxRank",
+  milestoneSerial: "field.milestoneSerial",
+  points: "field.points",
+  milestoneNoticeRemaining: "field.milestoneNoticeRemaining",
   pointsValidityYears: "field.pointsValidityYears",
   accountingValuePerPoint: "field.accountingValuePerPoint",
   deliveryLeadTimeMinutes: "field.deliveryLeadTimeMinutes",
@@ -252,6 +277,10 @@ const FIELD_LABEL_KEYS = {
   taxSuspendedFrom: "field.taxSuspendedFrom",
   taxResumedOn: "field.taxResumedOn",
   taxDeregisteredOn: "field.taxDeregisteredOn",
+  "organization.validFrom": "field.specialHoursValidFrom",
+  "organization.validThrough": "field.specialHoursValidThrough",
+  paymentCredentialsUpdatedAt: "field.paymentCredentialsUpdatedAt",
+  invoiceCredentialsUpdatedAt: "field.invoiceCredentialsUpdatedAt",
   prefix: "field.prefix",
   number: "field.number",
   status: "field.status",
@@ -259,10 +288,20 @@ const FIELD_LABEL_KEYS = {
   email: "field.email",
   locale: "field.locale",
   serviceDate: "field.serviceDate",
+  startAt: "field.startAt",
+  endAt: "field.endAt",
+  tableNumbers: "field.tableNumbers",
+  minPartySize: "field.minPartySize",
+  maxPartySize: "field.maxPartySize",
+  keptAt: "field.keptAt",
+  seatedAt: "field.seatedAt",
+  cancelledAt: "field.cancelledAt",
+  cancelReason: "field.cancelReason",
   calledAt: "field.calledAt",
   confirmedAt: "field.confirmedAt",
   endedAt: "field.endedAt",
   enabled: "field.enabled",
+  "checklistTemplate.enabled": "field.isActive",
   paused: "field.paused",
   groups: "field.groups",
   holdMinutes: "field.holdMinutes",
@@ -280,9 +319,14 @@ const FIELD_LABEL_KEYS = {
   impersonatedBy: "field.impersonatedBy",
   passwordReset: "field.passwordReset",
   revokedSessions: "field.revokedSessions",
+  twoFactorReset: "field.twoFactorReset",
+  leaderboardConsentAt: "field.leaderboardConsentAt",
+  nameRejectionNotifiedAt: "field.nameRejectionNotifiedAt",
   member: "field.member",
   closedAt: "field.closedAt",
   operatingType: "field.operatingType",
+  allowLocalMenuItems: "field.allowLocalMenuItems",
+  allowLocalPricing: "field.allowLocalPricing",
   startTime: "field.startTime",
   endTime: "field.endTime",
   breaks: "field.breaks",
@@ -294,6 +338,8 @@ const FIELD_LABEL_KEYS = {
   originalEndsAt: "field.originalEndsAt",
   irreversible: "field.irreversible",
   username: "field.username",
+  copies: "field.copies",
+  text: "field.text",
   purpose: "field.purpose",
   carrierNum: "field.carrierNum",
   carrierType: "field.carrierType",
@@ -308,6 +354,11 @@ const FIELD_LABEL_KEYS = {
   printResetReason: "field.printResetReason",
   printedAt: "field.printedAt",
   rotatedAt: "field.rotatedAt",
+  revokedAt: "field.revokedAt",
+  submittedAt: "field.submittedAt",
+  repliedAt: "field.repliedAt",
+  performedAt: "field.performedAt",
+  purchasedOn: "field.purchasedOn",
   randomNumber: "field.randomNumber",
   relateNumber: "field.relateNumber",
   type: "field.type",
@@ -333,8 +384,21 @@ const ATTENDANCE_FIELD_LABEL_KEYS = {
   paidPercent: "paidPercent",
   requiresBalance: "requiresBalance",
   medicalCertified: "medicalCertified",
+  "hygieneTraining.category": "hygieneTrainings.category.label",
+  checkedOn: "healthChecks.checkedOn",
+  course: "hygieneTrainings.course",
+  provider: "hygieneTrainings.provider",
+  trainedOn: "hygieneTrainings.trainedOn",
   category: "earningCategory.label",
   acknowledgedViolations: "payroll.violations",
+  "attendanceRequest.reason": "reviewReason",
+  "leaveCase.reason": "reason.label",
+  "leaveDeferral.reason": "balances.deferralReason",
+  "leaveType.enabled": "enabled",
+  "payslip.reason": "reviewReason",
+  revocationReason: "revocationReason",
+  revocationStatus: "revocationStatus.label",
+  "shift.reason": "cancelReason",
   year: "year",
   month: "month",
   effectiveFrom: "effectiveFrom",
@@ -380,9 +444,32 @@ const ATTENDANCE_FIELD_LABEL_KEYS = {
   contactEmail: "withholding.unit.fields.contactEmail",
 } as const;
 
+const COUPON_FIELD_LABEL_KEYS = {
+  code: "code.label",
+  scope: "scope.label",
+  applicableOrganizationIds: "organizationScope.label",
+  menuSectionIds: "menuSectionIds.label",
+  menuItemIds: "menuItemIds.label",
+  discountType: "discountType.label",
+  discountValue: "discountValue.label",
+  minSubtotal: "minSubtotal.label",
+  newCustomerOnly: "newCustomerOnly.label",
+  totalLimit: "totalLimit.label",
+  perUserLimit: "perUserLimit.label",
+  usedCount: "usage",
+  pointsCost: "pointsCost.label",
+  issueTrigger: "issueTrigger.label",
+  issueMinSpend: "issueMinSpend.label",
+  isPublic: "isPublic.label",
+  isClaimable: "isClaimable.label",
+  validFrom: "validFrom.label",
+  validThrough: "validUntil.label",
+} as const;
+
 const FIELD_RANK = new Map(
   [
     ...Object.keys(ATTENDANCE_FIELD_LABEL_KEYS),
+    ...Object.keys(COUPON_FIELD_LABEL_KEYS),
     ...Object.keys(FIELD_LABEL_KEYS),
   ].map((field, index) => [field, index]),
 );
@@ -394,6 +481,7 @@ const LOCALIZED_FIELDS = new Set([
   "description",
   "displayName",
   "name",
+  "pieceUnitText",
   "recipeInstructions",
 ]);
 
@@ -413,28 +501,47 @@ const isUrlValue = (value: unknown): value is string =>
 const STOCK_FIELDS = new Set(["inventoryLevel", "lowStockThreshold"]);
 
 const TIMESTAMP_FIELDS = new Set([
+  "askedAt",
   "banExpires",
   "calledAt",
+  "cancelledAt",
   "closedAt",
   "confirmedAt",
+  "coupon.validFrom",
+  "coupon.validThrough",
+  "endAt",
   "endedAt",
   "endsAt",
   "expiresAt",
+  "fireAt",
+  "firedAt",
+  "invoiceCredentialsUpdatedAt",
   "invoiceDate",
+  "keptAt",
+  "leaderboardConsentAt",
+  "nameRejectionNotifiedAt",
+  "paymentCredentialsUpdatedAt",
   "paymentDate",
+  "performedAt",
   "pointsEnabledAt",
   "preparedAt",
   "printedAt",
   "readyAt",
+  "repliedAt",
   "returnsAt",
+  "revokedAt",
   "rotatedAt",
+  "seatedAt",
+  "startAt",
   "startsAt",
+  "submittedAt",
   "usedAt",
   "voidedAt",
 ]);
 
 const DATE_FIELDS = new Set([
   "birthDate",
+  "checkedOn",
   "eventDate",
   "from",
   "hiredAt",
@@ -442,6 +549,8 @@ const DATE_FIELDS = new Set([
   "indigenousHolidays",
   "originalEndsAt",
   "periodStart",
+  "purchasedOn",
+  "serviceDate",
   "taiwanStaySince",
   "taxDeregisteredOn",
   "taxResumedOn",
@@ -449,6 +558,9 @@ const DATE_FIELDS = new Set([
   "terminatedAt",
   "terminationNoticedAt",
   "to",
+  "trainedOn",
+  "validFrom",
+  "validThrough",
   "withholdingUnit.paymentDate",
 ]);
 
@@ -463,10 +575,14 @@ const WEEKDAY_FIELDS = new Set([
 const NUMERIC_FIELDS = new Set([
   "amount",
   "discount",
+  "discountValue",
   "eligibleQuantity",
   "inventoryLevel",
+  "issueMinSpend",
   "lowStockThreshold",
+  "minSubtotal",
   "monthlyAmount",
+  "pieceWeight",
   "price",
   "priceAdjustment",
   "requiredQuantity",
@@ -483,6 +599,11 @@ const isAttendanceField = (
   field: string,
 ): field is keyof typeof ATTENDANCE_FIELD_LABEL_KEYS =>
   field in ATTENDANCE_FIELD_LABEL_KEYS;
+
+const isCouponField = (
+  field: string,
+): field is keyof typeof COUPON_FIELD_LABEL_KEYS =>
+  field in COUPON_FIELD_LABEL_KEYS;
 
 const getTargetLabel = (
   label: AuditLogResponse["resourceLabel"],
@@ -580,6 +701,7 @@ const AuditLogs = ({
   const tAttendance = useTranslations("attendance");
   const tAudit = useTranslations("audit");
   const tCommon = useTranslations("common");
+  const tCoupons = useTranslations("coupons");
   const tInventory = useTranslations("inventory");
 
   const stringFilterOperators = useStringFilterOperators();
@@ -675,7 +797,10 @@ const AuditLogs = ({
         if (DATE_FIELDS.has(`${row.resource}.${field}`))
           return format.dateTime(new Date(value), "date");
 
-        if (TIMESTAMP_FIELDS.has(field))
+        if (
+          TIMESTAMP_FIELDS.has(field) ||
+          TIMESTAMP_FIELDS.has(`${row.resource}.${field}`)
+        )
           return format.dateTime(new Date(value), "short");
 
         if (DATE_FIELDS.has(field))
@@ -753,6 +878,9 @@ const AuditLogs = ({
 
   const getFieldLabel = useCallback(
     (field: string, row: AuditLogResponse) => {
+      if (row.resource === "coupon" && isCouponField(field))
+        return tCoupons(COUPON_FIELD_LABEL_KEYS[field]);
+
       const scopedField = `${row.resource}.${field}`;
 
       return isAttendanceField(scopedField)
@@ -765,7 +893,7 @@ const AuditLogs = ({
               ? tAttendance(ATTENDANCE_FIELD_LABEL_KEYS[field])
               : field;
     },
-    [tAttendance, tAudit],
+    [tAttendance, tAudit, tCoupons],
   );
 
   const columns = useMemo<GridColDef[]>(

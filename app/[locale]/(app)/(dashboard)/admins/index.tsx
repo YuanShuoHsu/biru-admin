@@ -59,6 +59,7 @@ import {
   CheckCircle,
   Delete,
   Devices,
+  ErrorOutlined,
   LockOpen,
   MailOutlined,
   ManageAccounts,
@@ -148,6 +149,12 @@ const ToolbarStack = styled(Stack)(({ theme }) => ({
   alignItems: "center",
   gap: theme.spacing(2),
 }));
+
+// 封鎖原因留空時，better-auth 存成這串英文
+const DEFAULT_BAN_REASON = "No reason";
+
+const isBanned = ({ banExpires, banned }: User) =>
+  !!banned && (!banExpires || new Date(banExpires) > new Date());
 
 const ROLE_COLOR_MAP: Record<UserRole, "error" | "default"> = {
   admin: "error",
@@ -285,7 +292,7 @@ const Admins = ({
   const hasOtherUser = rows.some(({ id }) => id !== currentUserId);
   const hasSessionUser = rows.some(({ hasSession }) => hasSession);
   const hasImpersonableUser = rows.some(
-    (row) => row.id !== currentUserId && row.role !== "admin",
+    (row) => row.id !== currentUserId && row.role !== "admin" && !isBanned(row),
   );
 
   const handleCreateUser = () => {
@@ -411,8 +418,8 @@ const Admins = ({
                 });
               },
               onSuccess: async () => {
-                const { data } = await authClient.getSession();
-                setSession(data);
+                const { data, error } = await authClient.getSession();
+                if (!error) setSession(data);
                 await mutate(() => true);
 
                 enqueueSnackbar(
@@ -430,14 +437,16 @@ const Admins = ({
                 } catch {}
 
                 const canAccessAdmin =
+                  !!error ||
                   data?.user.role === "admin" ||
-                  !!(await authClient.organization.list()).data?.length;
+                  (await authClient.organization.list()).data?.length !== 0;
 
                 router.replace(
                   canAccessAdmin
                     ? DEFAULT_AUTHENTICATED_ROUTE
                     : storefrontSettingsHref!,
                 );
+                if (error) router.refresh();
               },
             },
           );
@@ -580,9 +589,7 @@ const Admins = ({
               filterable: false,
               headerName: tAdmins("actions.label"),
               renderCell: ({ row }: GridRenderCellParams<User>) => {
-                const isBanned =
-                  row.banned &&
-                  (!row.banExpires || new Date(row.banExpires) > new Date());
+                const banned = isBanned(row);
                 const isCurrentUser = row.id === currentUserId;
 
                 return (
@@ -629,17 +636,17 @@ const Admins = ({
                     {hasOtherUser && (
                       <Tooltip
                         title={
-                          isBanned
+                          banned
                             ? tAdmins("actions.unbanUser.title")
                             : tAdmins("actions.banUser.title")
                         }
                       >
                         <StyledIconButton
-                          color={isBanned ? "success" : "warning"}
+                          color={banned ? "success" : "warning"}
                           onClick={(event) => {
                             event.stopPropagation();
 
-                            if (isBanned) {
+                            if (banned) {
                               handleUnbanUser(row);
                             } else {
                               handleBanUser(row);
@@ -648,7 +655,7 @@ const Admins = ({
                           size="small"
                           visible={!isCurrentUser}
                         >
-                          {isBanned ? (
+                          {banned ? (
                             <LockOpen fontSize="small" />
                           ) : (
                             <Block fontSize="small" />
@@ -686,7 +693,9 @@ const Admins = ({
                             handleImpersonateUser(row);
                           }}
                           size="small"
-                          visible={!isCurrentUser && row.role !== "admin"}
+                          visible={
+                            !isCurrentUser && row.role !== "admin" && !banned
+                          }
                         >
                           <SupervisorAccount fontSize="small" />
                         </StyledIconButton>
@@ -749,6 +758,39 @@ const Admins = ({
         headerName: tAdmins("email.label"),
       },
       {
+        field: "emailVerified",
+        filterOperators: enumFilterOperators,
+        headerName: tAdmins("emailVerified.label"),
+        renderCell: ({ row }: GridRenderCellParams<User>) => (
+          <Chip
+            color={row.emailVerified ? "success" : "warning"}
+            icon={
+              row.emailVerified ? (
+                <CheckCircle fontSize="small" />
+              ) : (
+                <ErrorOutlined fontSize="small" />
+              )
+            }
+            label={
+              row.emailVerified
+                ? tAdmins("emailVerified.verified")
+                : tAdmins("emailVerified.unverified")
+            }
+            size="small"
+            variant="outlined"
+          />
+        ),
+        type: "singleSelect",
+        valueGetter: (value: User["emailVerified"]) => String(!!value),
+        valueOptions: enumOptions.emailVerified,
+      },
+      {
+        field: "phoneNumber",
+        filterOperators: textFilterOperators,
+        headerName: tAdmins("phoneNumber.label"),
+        renderCell: renderEmptyableCell,
+      },
+      {
         field: "role",
         filterOperators: enumFilterOperators,
         headerName: tAdmins("role.label"),
@@ -771,16 +813,14 @@ const Admins = ({
         filterOperators: enumFilterOperators,
         headerName: tAdmins("status.label"),
         renderCell: ({ row }: GridRenderCellParams<User>) => {
-          const isBanned =
-            row.banned &&
-            (!row.banExpires || new Date(row.banExpires) > new Date());
+          const banned = isBanned(row);
 
           return (
             <Tooltip
               title={
-                isBanned ? (
+                banned ? (
                   <StatusStack>
-                    {row.banReason && (
+                    {row.banReason && row.banReason !== DEFAULT_BAN_REASON && (
                       <Typography variant="body2">
                         {tAdmins("status.banReason", {
                           value: row.banReason,
@@ -801,16 +841,16 @@ const Admins = ({
               }
             >
               <Chip
-                color={isBanned ? "error" : "success"}
+                color={banned ? "error" : "success"}
                 icon={
-                  isBanned ? (
+                  banned ? (
                     <Block fontSize="small" />
                   ) : (
                     <CheckCircle fontSize="small" />
                   )
                 }
                 label={
-                  isBanned ? tAdmins("status.banned") : tAdmins("status.active")
+                  banned ? tAdmins("status.banned") : tAdmins("status.active")
                 }
                 size="small"
                 variant="outlined"
@@ -819,6 +859,7 @@ const Admins = ({
           );
         },
         type: "singleSelect",
+        valueGetter: (_value, row: User) => String(isBanned(row)),
         valueOptions: enumOptions.banned,
       },
       {
@@ -845,6 +886,7 @@ const Admins = ({
           />
         ),
         type: "singleSelect",
+        valueGetter: (value: User["emailSubscribed"]) => String(!!value),
         valueOptions: enumOptions.emailSubscribed,
       },
       {

@@ -4,7 +4,7 @@ import { useFormatter, useTranslations } from "next-intl";
 
 import AreaGradient from "../AreaGradient";
 import ChartCard from "../ChartCard";
-import type { DashboardRange } from "../definitions";
+import type { DashboardLinkPeriod, DashboardRange } from "../definitions";
 import {
   RevenueValueStack,
   StatValueStack,
@@ -18,7 +18,7 @@ import { useRoutes } from "@/hooks/useRoutes";
 
 import { Chip, Grid, Typography } from "@mui/material";
 
-import { sumOf } from "@/utils/dashboard";
+import { blankUpcoming, getSalesReportHref, sumOf } from "@/utils/dashboard";
 
 interface Trend {
   data: number[];
@@ -27,7 +27,9 @@ interface Trend {
 
 interface OverviewProps {
   currency?: string;
+  elapsedBuckets?: number;
   isAdmin?: boolean;
+  linkPeriod?: DashboardLinkPeriod;
   loading?: boolean;
   range?: DashboardRange;
   stats?: {
@@ -47,7 +49,9 @@ const EMPTY_TREND: Trend = { data: [], percent: 0 };
 
 const Overview = ({
   currency = "",
+  elapsedBuckets = 0,
   isAdmin = false,
+  linkPeriod,
   loading = false,
   range,
   stats,
@@ -61,8 +65,14 @@ const Overview = ({
 
   const navItem = useRoutes();
 
-  const { chartColor, getTrendColors, moneyAxis, periodLabel, tickStep } =
-    useDashboardCharts(range);
+  const {
+    chartColor,
+    getTrendColors,
+    moneyAxis,
+    periodLabel,
+    tickStep,
+    trendGroupBy,
+  } = useDashboardCharts(range);
 
   const trendLabels = useTrendLabels(trendStarts, range);
 
@@ -105,6 +115,12 @@ const Overview = ({
 
   const periodOrderCount = sumOf(stats?.ordersTrend.data ?? []);
 
+  const avgValues = (revenueTrend?.data ?? []).map((value, index) =>
+    stats?.ordersTrend.data[index]
+      ? Math.round(value / stats.ordersTrend.data[index])
+      : null,
+  );
+
   const revenue = revenueTrend && {
     ...getTrendColors(revenueTrend.percent),
     data: revenueTrend.data,
@@ -112,12 +128,8 @@ const Overview = ({
     total: sumOf(revenueTrend.data),
     avgTotal: periodOrderCount
       ? Math.round(sumOf(revenueTrend.data) / periodOrderCount)
-      : 0,
-    avgValues: revenueTrend.data.map((value, index) =>
-      stats?.ordersTrend.data[index]
-        ? Math.round(value / stats.ordersTrend.data[index])
-        : 0,
-    ),
+      : null,
+    avgValues: periodOrderCount ? avgValues : [],
   };
 
   return (
@@ -186,6 +198,8 @@ const Overview = ({
           <Grid size={{ xs: 12, md: 6 }}>
             <ChartCard
               chartHeight={250}
+              href={getSalesReportHref(linkPeriod, trendGroupBy)}
+              linkHeaderOnly
               loading={loading}
               period={periodLabel}
               title={tDashboard("stats.revenue")}
@@ -212,12 +226,12 @@ const Overview = ({
                     area: true,
                     color: revenue.trendColor,
                     curve: "linear",
-                    data: revenue.data,
+                    data: blankUpcoming(revenue.data, elapsedBuckets),
                     id: "revenue",
                     label: tDashboard("stats.revenue"),
-                    showMark: false,
+                    showMark: elapsedBuckets === 1,
                     valueFormatter: (value) =>
-                      formatMoney(value ?? 0, currency),
+                      value === null ? null : formatMoney(value, currency),
                   },
                 ]}
                 gradientId="revenue"
@@ -242,7 +256,9 @@ const Overview = ({
               title={tDashboard("charts.avgOrderValue")}
               value={
                 <Typography component="p" variant="h4">
-                  {formatMoney(revenue.avgTotal, currency)}
+                  {revenue.avgTotal === null
+                    ? "—"
+                    : formatMoney(revenue.avgTotal, currency)}
                 </Typography>
               }
             >
@@ -255,13 +271,16 @@ const Overview = ({
                   {
                     area: true,
                     color: chartColor,
+                    connectNulls: true,
                     curve: "linear",
                     data: revenue.avgValues,
                     id: "avg-order-value",
                     label: tDashboard("charts.avgOrderValue"),
-                    showMark: false,
+                    showMark:
+                      revenue.avgValues.filter((value) => value !== null)
+                        .length === 1,
                     valueFormatter: (value) =>
-                      formatMoney(value ?? 0, currency),
+                      value === null ? null : formatMoney(value, currency),
                   },
                 ]}
                 gradientId="avg-order-value"

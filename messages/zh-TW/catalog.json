@@ -1,6 +1,347 @@
 {
+  "comboGroups": {
+    "actions": {
+      "createGroup": {
+        "success": "成功新增套餐群組 {name}",
+        "title": "新增套餐群組"
+      },
+      "deleteGroup": {
+        "confirm": "確定要刪除 <bold>{name}</bold> 嗎？刪除最後一個群組後，這個品項就不再是套餐。",
+        "success": "成功刪除套餐群組 {name}",
+        "title": "刪除套餐群組"
+      },
+      "label": "操作",
+      "reorderGroup": {
+        "cancel": {
+          "label": "取消套餐群組排序"
+        },
+        "save": {
+          "confirm": "確定要儲存<bold>套餐群組</bold>排序嗎？",
+          "label": "儲存套餐群組排序",
+          "success": "排序已儲存"
+        },
+        "title": "套餐群組排序"
+      },
+      "updateGroup": {
+        "success": "成功更新套餐群組 {name}",
+        "title": "編輯套餐群組"
+      }
+    },
+    "choices": {
+      "helperText": "可指定單一品項或整個分類，不能選其他套餐；點餐時依這個順序顯示",
+      "label": "可選品項",
+      "placeholder": "加入可選品項或分類",
+      "priceAdjustment": {
+        "label": "指定加價",
+        "placeholder": "留空則依套餐價已含的單點價計算"
+      }
+    },
+    "choicesInsufficient": "{names} 的可選品項少於最少選擇數量，這個套餐在點餐頁會顯示售完。請補上可選品項或調低最少選擇數量。",
+    "includedPrice": {
+      "helperText": "選到單點價更高的品項時補差額；填 0 代表照單點價加收，留空代表不補差額",
+      "label": "套餐價已含的單點價",
+      "placeholder": "請輸入套餐價已含的單點價"
+    },
+    "label": "套餐群組",
+    "minSelectionCount": {
+      "helperText": "填 0 代表可不選。一份套餐各群組選的品項加上加購，合計最多 {max} 個"
+    },
+    "minSelectionTotalExceeded": "各群組的最少選擇數量合計 {total} 個，超過一份套餐最多 {max} 個的上限，顧客會無法下單。請調低最少選擇數量。"
+  },
   "createdAt": "建立時間",
+  "imports": {
+    "items": {
+      "hint": "請先匯入分類和選項群組。以繁體中文名稱比對品牌品項：同名就更新，沒有就新增，不會刪除檔案裡沒有的品項，也不會上架到門市。更新時，選填欄位留白會維持原值；選項群組（modifierGroups）一行填一個群組名稱，有填時會整組取代，請在預覽確認「移除的選項群組」。任一列有錯誤，整個檔案都不會寫入。",
+      "title": "匯入品項 CSV"
+    },
+    "modifier-groups": {
+      "hint": "以繁體中文名稱比對品牌選項群組：同名就更新，沒有就新增，不會刪除檔案裡沒有的群組。更新時，選填欄位留白會維持原值。任一列有錯誤，整個檔案都不會寫入。",
+      "title": "匯入選項群組 CSV"
+    },
+    "modifiers": {
+      "hint": "請先匯入選項群組，並在 group 欄填群組的繁體中文名稱。以群組和選項的繁體中文名稱比對：同名就更新，沒有就新增，不會刪除檔案裡沒有的選項。更新時，選填欄位留白會維持原值。任一列有錯誤，整個檔案都不會寫入。",
+      "title": "匯入選項 CSV"
+    },
+    "sections": {
+      "hint": "以繁體中文名稱比對品牌分類：同名就更新，沒有就新增，不會刪除檔案裡沒有的分類。更新時，選填欄位留白會維持原值。任一列有錯誤，整個檔案都不會寫入。",
+      "title": "匯入分類 CSV"
+    }
+  },
+  "items": {
+    "actions": {
+      "createItem": {
+        "success": "成功新增品項 {name}",
+        "title": "新增品項"
+      },
+      "deleteItem": {
+        "combos": "這個品項也會從以下套餐的選項中移除：{names}。刪除後請確認這些套餐的選項還夠選。",
+        "confirm": "確定要刪除 <bold>{name}</bold> 嗎？",
+        "success": "成功刪除品項 {name}",
+        "title": "刪除品項"
+      },
+      "label": "操作",
+      "reorderItem": {
+        "cancel": {
+          "label": "取消品項排序"
+        },
+        "save": {
+          "confirm": "確定要儲存<bold>品項</bold>排序嗎？",
+          "label": "儲存品項排序",
+          "success": "排序已儲存"
+        },
+        "title": "品項排序"
+      },
+      "updateItem": {
+        "success": "成功更新品項 {name}",
+        "title": "編輯品項"
+      },
+      "viewComboGroups": {
+        "title": "查看套餐群組"
+      }
+    },
+    "addOns": {
+      "helperText": "可指定單一品項或整個分類；點餐時依這個順序顯示",
+      "label": "加購",
+      "placeholder": "加入加購品項或分類",
+      "price": {
+        "helperText": "留空則照單買的價格；比單買貴時也以單買的價格計算",
+        "label": "加購價",
+        "placeholder": "例如 30"
+      },
+      "wholeSection": "整個分類"
+    },
+    "catalogSectionId": {
+      "helperText": "換分類後，這個品項會排在新分類的最前面",
+      "label": "分類"
+    },
+    "discontinued": {
+      "combos": "這個品項是以下套餐的選項，停止供應後客人選不到：{names}。請確認這些套餐的選項還夠選。",
+      "helperText": "開啟後所有門市一起下架",
+      "label": "停止供應",
+      "options": {
+        "false": "供應中",
+        "true": "停止供應"
+      },
+      "status": "供應狀態"
+    },
+    "drinkFacts": {
+      "caffeineMaxMg": "{cupSize} 咖啡因最高值（毫克）",
+      "caloriesMaxKcal": "{cupSize} 熱量最高值（大卡）",
+      "helperText": "每個杯型各填一組：全糖、去冰、含加料時最高的那一杯，有小數就進位；不含咖啡因填 0。數值會顯示在點餐頁",
+      "label": "飲品標示：整杯最高值",
+      "missingOptions": {
+        "false": "已填",
+        "true": "未填完"
+      },
+      "status": "飲品標示",
+      "sugarMaxG": "{cupSize} 糖量最高值（公克）"
+    },
+    "excludedModifierIds": {
+      "helperText": "只列出已連結群組裡的選項；選了之後，顧客點這個品項時不能選",
+      "label": "不提供的選項",
+      "placeholder": "請選擇選項"
+    },
+    "fixedSpiceLevel": {
+      "helperText": "辣度不能調整的辣味商品才選；選了就不能連結有辣度選項的群組",
+      "label": "固定辣度",
+      "placeholder": "不固定"
+    },
+    "ingredientOrigins": {
+      "coffee": "咖啡原產地",
+      "helperText": "填原料的產地國；有兩個以上時，依含量由高到低排列，可用箭頭調整",
+      "placeholder": "加入國家",
+      "tea": "茶葉原產地"
+    },
+    "label": "品項",
+    "modifierGroupIds": {
+      "helperText": "點餐時依這個順序顯示，可用箭頭調整",
+      "label": "選項群組",
+      "placeholder": "加入選項群組"
+    },
+    "orderedPicker": {
+      "moveDown": "下移",
+      "moveUp": "上移",
+      "remove": "移除"
+    },
+    "priceSpecification": {
+      "price": {
+        "helperText": "只套用在跟隨品牌售價的門市",
+        "label": "品牌促銷價",
+        "placeholder": "請輸入品牌促銷價"
+      },
+      "validFrom": {
+        "label": "促銷開始"
+      },
+      "validThrough": {
+        "label": "促銷結束"
+      }
+    },
+    "recommendedSpiceLevel": {
+      "helperText": "只在點餐時標示「推薦」，不自動帶入；要是這個商品連結的群組裡可選的辣度",
+      "label": "推薦辣度",
+      "placeholder": "不推薦"
+    },
+    "suggestedPrice": {
+      "helperText": "門市沒有自訂售價時使用",
+      "label": "建議售價",
+      "placeholder": "請輸入建議售價"
+    }
+  },
   "label": "商品目錄",
+  "media": {
+    "add": "新增圖片、影片或 3D",
+    "cancelConversion": "取消轉換",
+    "converting": "影片轉換進度",
+    "cover": "封面",
+    "errors": {
+      "animatedGif": "這個瀏覽器不能轉換動態 GIF，請改用電腦上的 Chrome 或 Edge。",
+      "audio": "這個瀏覽器不能轉換影片的聲音，請改用電腦上的 Chrome 或 Edge，或先移除聲音。",
+      "modelInvalid": "這個 3D 檔讀不出來，請確認是完整的 .glb 檔，而且沒有用 Draco 或 KTX2 壓縮。",
+      "modelPreview": "這台裝置不能顯示 3D 模型。",
+      "modelTooLarge": "3D 模型不能超過 {maxModelSize} MB，請先壓縮再上傳。",
+      "proRaw": "ProRAW（.dng）照片不能直接上傳，請在 iPhone 的「照片」複製成 JPEG 或 HEIC 再上傳。",
+      "proRes": "ProRes 影片不能直接上傳，請在 iPhone 的「設定 > 相機 > 格式」關掉 Apple ProRes 再拍。",
+      "sourceTooLarge": "影片原檔不能超過 {maxSourceSize} MB。",
+      "thumbnail": "無法產生預覽圖。請先放一張封面圖片再試，或換一台裝置上傳。",
+      "tooLong": "影片不能超過 {maxSeconds} 秒，請先剪短再上傳。",
+      "undecodable": "這個瀏覽器不能轉換這支影片，請改用電腦上的 Chrome、Edge 或 Safari。",
+      "unsupported": "不支援這個檔案，請用圖片、MP4 或 MOV 影片，或 .glb 模型。",
+      "videoTooLarge": "影片轉換後還是超過 {maxVideoSize} MB，請剪短再上傳。"
+    },
+    "helperText": "第一張是封面，菜單列表、購物車和訂單都用它。封面之外最多 {max} 個，客人點開品項時可以左右滑著看。影片最長 {maxSeconds} 秒，會自動轉成網頁用的格式；3D 模型請用 .glb 檔。",
+    "max": "封面之外最多 {max} 個，多的沒有加入。",
+    "move": "拖曳排序",
+    "playVideo": "播放影片",
+    "preview": "預覽",
+    "remove": "移除",
+    "replace": "更換檔案",
+    "replaceImage": "更換預覽圖",
+    "setAsCover": "設為封面",
+    "viewModel": "查看 3D 模型"
+  },
+  "modifierGroups": {
+    "actions": {
+      "createGroup": {
+        "success": "成功新增選項群組 {name}",
+        "title": "新增選項群組"
+      },
+      "deleteGroup": {
+        "confirm": "確定要刪除 <bold>{name}</bold> 嗎？群組內的選項也會一起刪除。",
+        "success": "成功刪除選項群組 {name}",
+        "title": "刪除選項群組"
+      },
+      "label": "操作",
+      "reorderGroup": {
+        "cancel": {
+          "label": "取消選項群組排序"
+        },
+        "save": {
+          "confirm": "確定要儲存<bold>品牌選項群組</bold>排序嗎？",
+          "label": "儲存選項群組排序",
+          "success": "排序已儲存"
+        },
+        "title": "選項群組排序"
+      },
+      "updateGroup": {
+        "success": "成功更新選項群組 {name}",
+        "title": "編輯選項群組"
+      },
+      "viewModifiers": {
+        "title": "查看選項"
+      }
+    },
+    "label": "選項群組"
+  },
+  "modifiers": {
+    "actions": {
+      "createModifier": {
+        "success": "成功新增選項 {name}",
+        "title": "新增選項"
+      },
+      "deleteModifier": {
+        "confirm": "確定要刪除 <bold>{name}</bold> 嗎？",
+        "success": "成功刪除選項 {name}",
+        "title": "刪除選項"
+      },
+      "label": "操作",
+      "reorderModifier": {
+        "cancel": {
+          "label": "取消選項排序"
+        },
+        "save": {
+          "confirm": "確定要儲存<bold>選項</bold>排序嗎？",
+          "label": "儲存選項排序",
+          "success": "排序已儲存"
+        },
+        "title": "選項排序"
+      },
+      "updateModifier": {
+        "success": "成功更新選項 {name}",
+        "title": "編輯選項"
+      },
+      "updateServingTemperatures": {
+        "helperText": "會覆寫這個群組全部 {count} 個選項；只在品項選了這些供應溫度時可選，都不勾代表不限",
+        "mixed": "各選項目前的設定不同，所以下方先不勾選；儲存後會全部改成下方的設定",
+        "success": "已更新全部選項的冷熱供應",
+        "title": "設定全部選項的冷熱供應"
+      }
+    },
+    "cupSeal": {
+      "helperText": "選了這個選項時使用的封口",
+      "label": "封口",
+      "options": {
+        "film": "封膜",
+        "lid": "杯蓋"
+      },
+      "placeholder": "不指定"
+    },
+    "cupSize": {
+      "helperText": "選了這個選項時使用的杯型",
+      "label": "杯型",
+      "options": {
+        "12oz": "12 oz",
+        "16oz": "16 oz"
+      },
+      "placeholder": "不指定"
+    },
+    "customerProvidedCup": {
+      "helperText": "每杯扣自備杯折扣（最低為 0）",
+      "label": "客人自備杯"
+    },
+    "excludesModifierIds": {
+      "helperText": "不能和這個選項一起選；雙向生效，對方不必再設定",
+      "label": "不能一起選",
+      "placeholder": "請選擇選項"
+    },
+    "label": "選項",
+    "priceAdjustment": {
+      "helperText": "門市沒有自訂加價時使用",
+      "label": "建議加價",
+      "placeholder": "請輸入建議加價"
+    },
+    "requiresModifierIds": {
+      "helperText": "要先選了其中任一個選項，才能選這個選項",
+      "label": "需先選擇",
+      "placeholder": "請選擇選項"
+    },
+    "servingTemperatures": {
+      "helperText": "只在品項選了這些供應溫度時可選；都不勾代表不限"
+    },
+    "spiceLevel": {
+      "helperText": "用在「辣度」群組，讓系統知道這個選項是幾辣；同一個群組內不能重複",
+      "label": "辣度",
+      "placeholder": "不是辣度選項"
+    }
+  },
+  "promote": {
+    "confirm": {
+      "item": "要把 <bold>{name}</bold> 升級為品牌品項嗎？升級後所有門市都能上架，只有平台管理員能修改，而且不能改回門市獨家。",
+      "modifierGroup": "要把 <bold>{name}</bold> 和群組內的選項升級為品牌選項群組嗎？升級後所有門市的品項都能使用，只有平台管理員能修改，而且不能改回門市獨家。",
+      "section": "要把 <bold>{name}</bold> 升級為品牌分類嗎？分類裡的品項不會一起升級。升級後會排在品牌分類的最前面，只有平台管理員能修改，而且不能改回門市獨家。"
+    },
+    "success": "已將 {name} 升級為品牌項目",
+    "title": "升級為品牌項目"
+  },
   "reorder": "排序",
   "sections": {
     "actions": {
@@ -28,6 +369,9 @@
       "updateSection": {
         "success": "成功更新分類 {name}",
         "title": "編輯分類"
+      },
+      "viewItems": {
+        "title": "查看品項"
       }
     },
     "description": {
@@ -46,7 +390,17 @@
     "scope": {
       "brand": "品牌",
       "exclusive": "門市獨家",
+      "exclusiveTo": "門市獨家：{store}",
       "label": "類型"
+    },
+    "staffBenefit": {
+      "helperText": "這個分類的品項算員工免費餐或免費飲料的額度。最上層分類沒設定時不算任何額度。",
+      "label": "員工福利",
+      "options": {
+        "drink": "員工飲料",
+        "meal": "員工餐"
+      },
+      "placeholder": "沿用上層分類"
     }
   },
   "updatedAt": "更新時間"

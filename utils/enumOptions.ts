@@ -1,5 +1,6 @@
 import type { useTranslations } from "next-intl";
 
+import { BASE_UNIT_CODES } from "@/constants/inventory";
 import { PLATFORM_ORGANIZATION_ID } from "@/constants/organizations";
 
 import {
@@ -14,13 +15,14 @@ import {
   attendanceWorkPermitStatusValues,
   auditActionValues,
   auditResourceValues,
-  baseUnitCodeValues,
   cashDeviceEventTypeValues,
   cashDeviceStatusValues,
   couponDiscountTypeValues,
   couponIssueTriggerValues,
+  couponRecipientStatusValues,
   couponScopeValues,
   deletedRecordTableValues,
+  foodHygieneStatusValues,
   inventoryTransactionReasonValues,
   invoiceStatusValues,
   invoiceTypeValues,
@@ -34,6 +36,7 @@ import {
   organizationPointTransactionDtoTypeValues,
   payrollEarningCategoryValues,
   payrollStatementStatusValues,
+  prepaidIssueStatusValues,
   purchaseOrderStatusValues,
   quantBotExecutorValues,
   quantBotModeValues,
@@ -88,6 +91,10 @@ export const getAdminEnumOptions = (
   emailSubscribed: [
     { label: tAdmins("emailSubscribed.subscribed"), value: "true" },
     { label: tAdmins("emailSubscribed.unsubscribed"), value: "false" },
+  ],
+  emailVerified: [
+    { label: tAdmins("emailVerified.verified"), value: "true" },
+    { label: tAdmins("emailVerified.unverified"), value: "false" },
   ],
   role: userRoleValues.map((value) => ({
     label: tAdmins(`role.${value}`),
@@ -158,10 +165,19 @@ export const getCouponRecipientEnumOptions = (
     label: tCoupons(`source.${value}`),
     value,
   })),
-  usedAt: [
-    { label: tCoupons("recipients.used"), value: "used" },
-    { label: tCoupons("recipients.unused"), value: "unused" },
-  ],
+  usedAt: couponRecipientStatusValues.map((value) => ({
+    label: tCoupons(`recipients.${value}`),
+    value,
+  })),
+});
+
+export const getPrepaidPurchaseEnumOptions = (
+  tPrepaid: ReturnType<typeof useTranslations<"prepaid">>,
+) => ({
+  issueStatus: prepaidIssueStatusValues.map((value) => ({
+    label: tPrepaid(`purchases.issueStatus.${value}`),
+    value,
+  })),
 });
 
 export const getDeletedRecordEnumOptions = (
@@ -174,6 +190,7 @@ export const getDeletedRecordEnumOptions = (
 });
 
 export const getMenuEnumOptions = (
+  tCatalog: ReturnType<typeof useTranslations<"catalog">>,
   tMenus: ReturnType<typeof useTranslations<"menus">>,
   tOrder: ReturnType<typeof useTranslations<"order">>,
 ) => ({
@@ -183,6 +200,17 @@ export const getMenuEnumOptions = (
   })),
   availableModes: orderModeValues.map((value) => ({
     label: tOrder(`mode.${value}.label`),
+    value,
+  })),
+  discontinued: [
+    { label: tCatalog("items.discontinued.options.true"), value: "true" },
+  ],
+  exclusive: [
+    { label: tCatalog("sections.scope.exclusive"), value: "true" },
+    { label: tCatalog("sections.scope.brand"), value: "false" },
+  ],
+  listed: (["true", "false"] as const).map((value) => ({
+    label: tMenus(`listings.listed.options.${value}`),
     value,
   })),
   servingTemperatures: servingTemperatureValues.map((value) => ({
@@ -226,7 +254,7 @@ export const getOrderEnumOptions = (
 export const getIngredientEnumOptions = (
   tInventory: ReturnType<typeof useTranslations<"inventory">>,
 ) => ({
-  unitCode: baseUnitCodeValues.map((value) => ({
+  unitCode: [...new Set(Object.values(BASE_UNIT_CODES))].map((value) => ({
     label: tInventory(`units.${value}`),
     value,
   })),
@@ -302,6 +330,14 @@ export const getAttendanceEmployeeEnumOptions = (
   })),
   workPermitStatus: attendanceWorkPermitStatusValues.map((value) => ({
     label: tAttendance(`workPermits.${value}`),
+    value,
+  })),
+  healthCheckStatus: foodHygieneStatusValues.map((value) => ({
+    label: tAttendance(`healthChecks.status.options.${value}`),
+    value,
+  })),
+  hygieneTrainingStatus: foodHygieneStatusValues.map((value) => ({
+    label: tAttendance(`hygieneTrainings.status.options.${value}`),
     value,
   })),
 });

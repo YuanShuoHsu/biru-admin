@@ -12,6 +12,8 @@ import { redirect } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 
 import { settle } from "@/utils/fetcher";
+import { getHref } from "@/utils/href";
+import { getKitchenStationCookieName } from "@/utils/kitchenStation";
 import { getAdminKitchenOrders } from "@/utils/orders";
 import { getResolvedAdminOrganization } from "@/utils/session";
 
@@ -19,7 +21,6 @@ interface OrdersKitchenPageProps {
   params: Promise<{ locale: Locale }>;
   searchParams: Promise<{
     organization?: string;
-    printerId?: string;
     stationId?: string;
   }>;
 }
@@ -37,7 +38,7 @@ const OrdersKitchenPage = async ({
   params,
   searchParams,
 }: OrdersKitchenPageProps) => {
-  const [cookieStore, { locale }, { organization, printerId, stationId }] =
+  const [cookieStore, { locale }, { organization, stationId }] =
     await Promise.all([cookies(), params, searchParams]);
 
   const fetchOptions = { headers: { cookie: cookieStore.toString() } };
@@ -45,23 +46,21 @@ const OrdersKitchenPage = async ({
   const selectedOrganization = await getResolvedAdminOrganization(organization);
   if (!selectedOrganization) notFound();
 
-  if (organization !== selectedOrganization.slug) {
-    const params = new URLSearchParams({
-      organization: selectedOrganization.slug,
+  const rememberedStationId = cookieStore.get(
+    getKitchenStationCookieName(selectedOrganization.id),
+  )?.value;
+
+  if (
+    organization !== selectedOrganization.slug ||
+    (!stationId && rememberedStationId)
+  )
+    redirect({
+      href: getHref("/orders/kitchen", {
+        organization: selectedOrganization.slug,
+        stationId: rememberedStationId,
+      }),
+      locale,
     });
-
-    redirect({ href: `/orders/kitchen?${params.toString()}`, locale });
-  }
-
-  // 舊網址的 printerId 是工作單印表機，工作站沿用它的 id
-  if (printerId) {
-    const params = new URLSearchParams({
-      organization: selectedOrganization.slug,
-      stationId: stationId ?? printerId,
-    });
-
-    redirect({ href: `/orders/kitchen?${params.toString()}`, locale });
-  }
 
   const { data: orders, error } = await settle(
     getAdminKitchenOrders(selectedOrganization.slug, stationId, fetchOptions),

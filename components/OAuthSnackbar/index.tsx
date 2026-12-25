@@ -53,8 +53,10 @@ const OAuthSnackbar = () => {
       });
     } else if (provider === "google") {
       authClient.getSession().then(({ data: session }) => {
+        if (!session) return;
+
         enqueueSnackbar(
-          tAuth("google.success", { email: session?.user.email || "" }),
+          tAuth("google.success", { email: session.user.email }),
           { variant: "success" },
         );
       });

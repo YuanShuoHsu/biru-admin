@@ -2,24 +2,33 @@
 
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo } from "react";
 import useSWR from "swr";
 
+import PromoteButton from "../../PromoteButton";
 import CatalogSectionDialog from "./CatalogSectionDialog";
 
 import AuditLogButton from "@/components/AuditLogButton";
 import DataGrid from "@/components/DataGrid";
 import { renderEmptyableCell } from "@/components/EmptyCell";
-import { DragHandle, Sortable } from "@/components/Sortable";
+import ImportCsvDialog from "@/components/ImportCsvDialog";
+import { DragHandle } from "@/components/Sortable";
 
-import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
-import { DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE } from "@/constants/pagination";
+import { DragDropProvider } from "@dnd-kit/react";
 
-import { arrayMove } from "@dnd-kit/helpers";
-import { DragDropProvider, type DragEndEvent } from "@dnd-kit/react";
-import { isSortableOperation } from "@dnd-kit/react/sortable";
+import { useCatalogScopeLabel } from "@/hooks/useCatalogScopeLabel";
+import { useReorderDataGrid } from "@/hooks/useReorderDataGrid";
 
-import { Add, Cancel, Delete, Edit, Save, Sort } from "@mui/icons-material";
+import {
+  Add,
+  Cancel,
+  Delete,
+  Edit,
+  ListAlt,
+  Save,
+  Sort,
+  UploadFile,
+} from "@mui/icons-material";
 import {
   Button,
   DialogContentText,
@@ -28,14 +37,7 @@ import {
   Tooltip,
 } from "@mui/material";
 import { styled } from "@mui/material/styles";
-import type {
-  GridColDef,
-  GridFilterModel,
-  GridPaginationModel,
-  GridRenderCellParams,
-  GridSortModel,
-} from "@mui/x-data-grid";
-import { useGridApiRef } from "@mui/x-data-grid";
+import type { GridColDef, GridRenderCellParams } from "@mui/x-data-grid";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
@@ -43,14 +45,13 @@ import type {
   CatalogSection,
   CatalogSectionListResponse,
 } from "@/types/catalog";
-import type { ToolbarMode } from "@/types/dataGrid";
 
-import { isFilteredOrSorted } from "@/utils/dataGrid";
 import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
 import { localize } from "@/utils/locale";
 
 const SECTIONS_URL = "/api/catalog/sections";
+const SECTIONS_PATH = "/catalog/sections";
 
 const ActionsStack = styled(Stack)(({ theme }) => ({
   height: "100%",
@@ -68,19 +69,15 @@ const isBrandSection = ({ ownerOrganizationId }: CatalogSection) =>
   ownerOrganizationId === null;
 
 const CatalogSections = () => {
-  const [toolbarMode, setToolbarMode] = useState<ToolbarMode>(null);
-  const isReorderMode = toolbarMode === "reorder";
-  const [draftRows, setDraftRows] = useState<CatalogSection[] | null>(null);
-  const [filterModel, setFilterModel] = useState<GridFilterModel>({
-    items: [],
-  });
-  const [sortModel, setSortModel] = useState<GridSortModel>([]);
-  const [paginationModel, setPaginationModel] = useState<GridPaginationModel>({
-    page: 0,
-    pageSize: DEFAULT_PAGE_SIZE,
-  });
-
-  const apiRef = useGridApiRef();
+  const {
+    autosizeColumns,
+    draftRows,
+    gridProps,
+    handleDragEnd,
+    isFilteredOrSorted,
+    isReorderMode,
+    setDraftRows,
+  } = useReorderDataGrid<CatalogSection>();
 
   const { setDialog } = useDialogStore((state) => state);
 
@@ -91,16 +88,14 @@ const CatalogSections = () => {
   const tCatalog = useTranslations("catalog");
   const tCommon = useTranslations("common");
 
+  const scopeLabel = useCatalogScopeLabel(autosizeColumns);
+
   const {
     data: { data: fetchedRows } = { data: [] },
     isValidating,
     mutate,
   } = useSWR<CatalogSectionListResponse>(SECTIONS_URL, {
-    onSuccess: () => {
-      setTimeout(() => {
-        apiRef.current?.autosizeColumns(autosizeOptions);
-      }, 0);
-    },
+    onSuccess: autosizeColumns,
   });
 
   const brandRows = useMemo(
@@ -119,14 +114,12 @@ const CatalogSections = () => {
     [fetchedRows, locale],
   );
 
-  const isReorderDisabled =
-    brandRows.length < 2 || isFilteredOrSorted(filterModel, sortModel);
+  const isReorderDisabled = brandRows.length < 2 || isFilteredOrSorted;
 
   const handleEnterReorderMode = useCallback(() => {
     setDraftRows(brandRows);
-    setToolbarMode("reorder");
-    setTimeout(() => apiRef.current?.autosizeColumns(autosizeOptions), 0);
-  }, [apiRef, brandRows]);
+    autosizeColumns();
+  }, [autosizeColumns, brandRows, setDraftRows]);
 
   const handleSaveReorder = useCallback(() => {
     if (!draftRows) return;
@@ -153,9 +146,7 @@ const CatalogSections = () => {
           ];
           mutate({ data, total: data.length });
           setDraftRows(null);
-          setToolbarMode(null);
-
-          setTimeout(() => apiRef.current?.autosizeColumns(autosizeOptions), 0);
+          autosizeColumns();
 
           enqueueSnackbar(
             tCatalog("sections.actions.reorderSection.save.success"),
@@ -168,25 +159,17 @@ const CatalogSections = () => {
       open: true,
       title: tCatalog("sections.actions.reorderSection.save.label"),
     });
-  }, [apiRef, draftRows, fetchedRows, mutate, setDialog, tCatalog]);
+  }, [
+    autosizeColumns,
+    draftRows,
+    fetchedRows,
+    mutate,
+    setDialog,
+    tCatalog,
+    setDraftRows,
+  ]);
 
-  const handleCancelReorder = useCallback(() => {
-    setDraftRows(null);
-    setToolbarMode(null);
-  }, []);
-
-  const handleDragEnd = ({ operation }: DragEndEvent) => {
-    if (!isSortableOperation(operation)) return;
-
-    const { canceled, source } = operation;
-    if (canceled || !source) return;
-
-    const fromIndex = source.initialIndex;
-    const toIndex = source.index;
-    if (fromIndex === toIndex) return;
-
-    setDraftRows(arrayMove(rows, fromIndex, toIndex));
-  };
+  const handleCancelReorder = () => setDraftRows(null);
 
   const handleSectionDialog = useCallback(
     (section?: CatalogSection) =>
@@ -207,6 +190,25 @@ const CatalogSections = () => {
         ),
       }),
     [fetchedRows, mutate, setDialog, tCatalog],
+  );
+
+  const handleImportCsv = useCallback(
+    (kind: "sections" | "items") =>
+      setDialog({
+        content: (
+          <ImportCsvDialog
+            basePath="/api/catalog/imports"
+            hint={tCatalog(`imports.${kind}.hint`)}
+            kind={kind}
+            mutate={mutate}
+          />
+        ),
+        formId: "import-csv-form",
+        maxWidth: "md",
+        open: true,
+        title: tCatalog(`imports.${kind}.title`),
+      }),
+    [mutate, setDialog, tCatalog],
   );
 
   const handleDeleteSection = useCallback(
@@ -265,6 +267,11 @@ const CatalogSections = () => {
             headerName: tCatalog("sections.actions.label"),
             renderCell: ({ row }: GridRenderCellParams<CatalogSection>) => (
               <ActionsStack direction="row">
+                <Tooltip title={tCatalog("sections.actions.viewItems.title")}>
+                  <IconButton href={`${SECTIONS_PATH}/${row.id}`} size="small">
+                    <ListAlt fontSize="small" />
+                  </IconButton>
+                </Tooltip>
                 <Tooltip
                   title={tCatalog("sections.actions.updateSection.title")}
                 >
@@ -275,6 +282,14 @@ const CatalogSections = () => {
                     <Edit fontSize="small" />
                   </IconButton>
                 </Tooltip>
+                {row.ownerOrganizationId !== null && (
+                  <PromoteButton
+                    kind="section"
+                    mutate={mutate}
+                    name={localize(row.name, locale)}
+                    resourceUrl={`${SECTIONS_URL}/${row.id}`}
+                  />
+                )}
                 <AuditLogButton resourceId={row.id} />
                 <Tooltip
                   title={tCatalog("sections.actions.deleteSection.title")}
@@ -309,11 +324,14 @@ const CatalogSections = () => {
         field: "ownerOrganizationId",
         headerName: tCatalog("sections.scope.label"),
         valueGetter: (value: CatalogSection["ownerOrganizationId"]) =>
-          tCatalog(
-            value === null
-              ? "sections.scope.brand"
-              : "sections.scope.exclusive",
-          ),
+          scopeLabel(value),
+      },
+      {
+        field: "staffBenefit",
+        headerName: `${tCatalog("sections.staffBenefit.label")} ${tCommon("optional")}`,
+        renderCell: renderEmptyableCell,
+        valueGetter: (value: CatalogSection["staffBenefit"]) =>
+          value && tCatalog(`sections.staffBenefit.options.${value}`),
       },
       {
         field: "description",
@@ -344,7 +362,9 @@ const CatalogSections = () => {
       handleSectionDialog,
       isReorderMode,
       locale,
+      mutate,
       sectionNames,
+      scopeLabel,
       tCatalog,
       tCommon,
     ],
@@ -384,6 +404,22 @@ const CatalogSections = () => {
               {tCatalog("sections.actions.createSection.title")}
             </Button>
             <Button
+              onClick={() => handleImportCsv("sections")}
+              size="small"
+              startIcon={<UploadFile />}
+              variant="outlined"
+            >
+              {tCatalog("imports.sections.title")}
+            </Button>
+            <Button
+              onClick={() => handleImportCsv("items")}
+              size="small"
+              startIcon={<UploadFile />}
+              variant="outlined"
+            >
+              {tCatalog("imports.items.title")}
+            </Button>
+            <Button
               disabled={isReorderDisabled}
               onClick={handleEnterReorderMode}
               size="small"
@@ -397,35 +433,10 @@ const CatalogSections = () => {
       </ToolbarStack>
       <DragDropProvider onDragEnd={handleDragEnd}>
         <DataGrid
-          {...DATA_GRID_PROPS}
-          apiRef={apiRef}
+          {...gridProps}
           columns={columns}
-          disableColumnFilter={isReorderMode}
-          disableColumnSorting={isReorderMode}
-          filterModel={filterModel}
-          hideFooterPagination={isReorderMode}
           loading={isValidating}
-          onFilterModelChange={setFilterModel}
-          onPaginationModelChange={(model) => {
-            if (!isReorderMode) setPaginationModel(model);
-            apiRef.current?.autosizeColumns(autosizeOptions);
-          }}
-          onSortModelChange={setSortModel}
-          paginationModel={
-            isReorderMode
-              ? { page: 0, pageSize: MAX_PAGE_SIZE }
-              : paginationModel
-          }
           rows={rows}
-          slotProps={{
-            ...DATA_GRID_PROPS.slotProps,
-            toolbar: { disableQuickFilter: isReorderMode },
-          }}
-          slots={{
-            ...DATA_GRID_PROPS.slots,
-            row: isReorderMode ? Sortable : undefined,
-          }}
-          sortModel={sortModel}
         />
       </DragDropProvider>
     </>

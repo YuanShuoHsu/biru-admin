@@ -23,13 +23,17 @@ test("shows the dashboard", async ({ page }) => {
 const PAGES = [
   { path: "/en/orders/board", tab: "Order Board" },
   { path: "/en/orders/list", tab: "Order List" },
+  { path: "/en/menus/listings", tab: "Listings", text: "Latte" },
+  { path: "/en/menus/modifiers", tab: "Modifiers" },
   { path: "/en/menus/sections", tab: "Sections", text: "Coffee" },
   {
     path: "/en/inventory/ingredients",
     tab: "Ingredient",
     text: "Espresso beans",
   },
+  { path: "/en/inventory/takeaway-packaging", tab: "Takeaway packaging" },
   { path: "/en/attendance/schedule/calendar", tab: "Roster" },
+  { path: "/en/attendance/schedule/staffing", tab: "Staffing needs" },
 ];
 
 for (const { path, tab, text } of PAGES) {

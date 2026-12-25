@@ -7,7 +7,8 @@ import useSWR from "swr";
 import AdjustPointsDialog from "../AdjustPointsDialog";
 
 import DataGrid from "@/components/DataGrid";
-import { renderEmptyableCell } from "@/components/EmptyCell";
+import EmptyCell, { renderEmptyableCell } from "@/components/EmptyCell";
+import OrderLink from "@/components/OrderLink";
 
 import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
 import { DEFAULT_PAGE_SIZE, getPageSizeOptions } from "@/constants/pagination";
@@ -47,6 +48,7 @@ const ToolbarStack = styled(Stack)(({ theme }) => ({
 }));
 
 interface PointTransactionsProps {
+  closed: boolean;
   filterField?: PointTransactionFilterField;
   filterOperator?: FilterOperator;
   filterValue?: string;
@@ -62,6 +64,7 @@ interface PointTransactionsProps {
 }
 
 const PointTransactions = ({
+  closed,
   filterField,
   filterOperator,
   filterValue,
@@ -178,12 +181,16 @@ const PointTransactions = ({
         }: GridRenderCellParams<OrganizationPointTransaction>) =>
           userEmail && (
             <Tooltip title={tOrganizations("points.adjust.title")}>
-              <IconButton
-                onClick={() => handleAdjustPoints(userEmail)}
-                size="small"
-              >
-                <Exposure fontSize="small" />
-              </IconButton>
+              <span>
+                <IconButton
+                  aria-label={tOrganizations("points.adjust.title")}
+                  disabled={closed}
+                  onClick={() => handleAdjustPoints(userEmail)}
+                  size="small"
+                >
+                  <Exposure fontSize="small" />
+                </IconButton>
+              </span>
             </Tooltip>
           ),
         resizable: false,
@@ -223,6 +230,7 @@ const PointTransactions = ({
           <Chip
             color={points < 0 ? "error" : "success"}
             label={tAuth("points.points", {
+              count: points,
               points: format.number(points, { signDisplay: "exceptZero" }),
             })}
             size="small"
@@ -239,10 +247,20 @@ const PointTransactions = ({
         valueFormatter: (value: number) => format.number(value),
       },
       {
-        field: "orderNumber",
+        field: "confirmationNumber",
         filterOperators: stringFilterOperators,
-        headerName: tOrganizations("points.transactions.orderNumber"),
-        renderCell: renderEmptyableCell,
+        headerName: tOrganizations("points.transactions.confirmationNumber"),
+        renderCell: ({
+          value,
+        }: GridRenderCellParams<OrganizationPointTransaction>) =>
+          value ? (
+            <OrderLink
+              confirmationNumber={value}
+              organizationSlug={organizationSlug}
+            />
+          ) : (
+            <EmptyCell />
+          ),
       },
       {
         field: "note",
@@ -258,8 +276,11 @@ const PointTransactions = ({
         sortable: false,
         valueGetter: (
           value: string | null,
-          { type }: OrganizationPointTransaction,
-        ) => (type === "adjust" ? (value ?? tCommon("deletedAccount")) : null),
+          { isReward, type }: OrganizationPointTransaction,
+        ) =>
+          type === "adjust" && !isReward
+            ? (value ?? tCommon("deletedAccount"))
+            : null,
       },
       {
         field: "adjustedByEmail",
@@ -277,12 +298,14 @@ const PointTransactions = ({
       },
     ],
     [
+      closed,
       dateFilterOperators,
       enumFilterOperators,
       enumOptions,
       format,
       handleAdjustPoints,
       numberFilterOperators,
+      organizationSlug,
       stringFilterOperators,
       tAuth,
       tCommon,
@@ -294,6 +317,7 @@ const PointTransactions = ({
     <>
       <ToolbarStack direction="row">
         <Button
+          disabled={closed}
           onClick={() => handleAdjustPoints()}
           size="small"
           startIcon={<Add />}

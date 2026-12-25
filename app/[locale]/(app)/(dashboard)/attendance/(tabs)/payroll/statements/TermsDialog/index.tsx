@@ -5,7 +5,7 @@ import timezonePlugin from "dayjs/plugin/timezone";
 import utc from "dayjs/plugin/utc";
 import { useFormatter, useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
-import { type BaseSyntheticEvent } from "react";
+import { type BaseSyntheticEvent, useRef } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
 import {
@@ -54,7 +54,12 @@ import type {
   PayrollTerms,
 } from "@/types/attendance";
 
-import { fromCents, payrollPath, toCents } from "@/utils/attendance";
+import {
+  fromCents,
+  payrollPath,
+  toCents,
+  toStoreDate,
+} from "@/utils/attendance";
 import { fetcher } from "@/utils/fetcher";
 import { getErrorMessage } from "@/utils/errors";
 
@@ -102,8 +107,11 @@ const ExemptionSelect = ({
   </TextField>
 );
 
+type EmployeeValues = Omit<TermsForm, "effectiveFrom" | "employeeId">;
+
 interface TermsDialogProps {
   currency: string;
+  effectiveMonth?: string;
   employeeId?: string;
   employees: Pick<
     AttendanceEmployeeSummary,
@@ -120,6 +128,7 @@ interface TermsDialogProps {
 
 const TermsDialog = ({
   currency,
+  effectiveMonth,
   employeeId = "",
   employees,
   mutate,
@@ -136,10 +145,28 @@ const TermsDialog = ({
 
   const termsFormSchema = useTermsFormSchema();
 
+  const findTerms = (employeeId?: string, effectiveFrom?: string) => {
+    const employeeTerms = terms.filter(
+      (item) => item.employeeId === employeeId,
+    );
+
+    const inEffect =
+      effectiveFrom &&
+      employeeTerms.find(
+        (item) => !dayjs(item.effectiveFrom).isAfter(effectiveFrom),
+      );
+    const earliest = employeeTerms.find(
+      (item) => item.effectiveFrom === employeeTerms.at(-1)?.effectiveFrom,
+    );
+
+    return (inEffect || earliest)?.terms;
+  };
+
   const employeeValues = (
-    employeeId: string,
-  ): Omit<TermsForm, "effectiveFrom" | "employeeId" | "sourceNote"> => {
-    const current = terms.find((item) => item.employeeId === employeeId)?.terms;
+    employeeId?: string,
+    effectiveFrom?: string,
+  ): EmployeeValues => {
+    const current = findTerms(employeeId, effectiveFrom);
 
     return {
       employerPercent: current?.insurance?.employerPercent || 6,
@@ -154,6 +181,12 @@ const TermsDialog = ({
         current?.insurance?.laborInsuranceExemption ?? null,
       monthlyProration: current?.monthlyProration ?? "thirtyDays",
       salaryType: current?.salaryType ?? "monthly",
+      sourceNote:
+        terms.find(
+          (item) =>
+            item.employeeId === employeeId &&
+            dayjs(item.effectiveFrom).isSame(effectiveFrom),
+        )?.terms.sourceNote ?? "",
       taxMethod: current?.insurance?.taxMethod ?? "resident5",
       voluntaryHealthInsurance:
         current?.insurance?.voluntaryHealthInsurance ?? false,
@@ -168,19 +201,25 @@ const TermsDialog = ({
     };
   };
 
+  const defaultEffectiveFrom = (
+    effectiveMonth
+      ? dayjs.tz(`${effectiveMonth}-01`, STORE_TIMEZONE)
+      : dayjs().tz(STORE_TIMEZONE).startOf("month")
+  ).toISOString();
+
   const {
     control,
-    formState: { errors, isSubmitted },
+    formState: { defaultValues, errors, isSubmitted },
+    getValues,
     handleSubmit,
     register,
     reset,
     setValue,
   } = useForm<TermsForm>({
     defaultValues: {
-      effectiveFrom: dayjs().tz(STORE_TIMEZONE).startOf("month").toISOString(),
+      effectiveFrom: defaultEffectiveFrom,
       employeeId,
-      sourceNote: "",
-      ...employeeValues(employeeId),
+      ...employeeValues(employeeId, defaultEffectiveFrom),
     },
     resolver: zodResolver(termsFormSchema),
   });
@@ -194,8 +233,28 @@ const TermsDialog = ({
   const employmentExemptionSelectable =
     employmentInsuranceEligible &&
     values.laborInsuranceExemption !== "oldAgeBenefit";
-  const declared = terms.find((item) => item.employeeId === values.employeeId)
-    ?.terms.insurance;
+  const declared = findTerms(
+    values.employeeId,
+    values.effectiveFrom,
+  )?.insurance;
+
+  const editedNamesRef = useRef(new Set<keyof EmployeeValues>());
+
+  const handleEffectiveFromChange = (effectiveFrom: string) => {
+    if (!effectiveFrom)
+      return setValue("effectiveFrom", "", { shouldValidate: isSubmitted });
+
+    const current = getValues();
+    const loaded = employeeValues(current.employeeId, effectiveFrom);
+
+    // 換月後預設值可能剛好等於輸入值，所以改過的欄位要一直記著，否則再換月會被清掉
+    (Object.keys(loaded) as (keyof EmployeeValues)[])
+      .filter((name) => current[name] !== defaultValues?.[name])
+      .forEach((name) => editedNamesRef.current.add(name));
+
+    reset({ ...current, ...loaded, effectiveFrom });
+    editedNamesRef.current.forEach((name) => setValue(name, current[name]));
+  };
 
   const onSubmitHandler = async (form: TermsForm) => {
     try {
@@ -268,14 +327,15 @@ const TermsDialog = ({
         fullWidth
         helperText={errors.employeeId?.message}
         label={tAttendance("employee")}
-        onChange={(event) =>
+        onChange={(event) => {
+          editedNamesRef.current.clear();
+
           reset({
             effectiveFrom: values.effectiveFrom,
             employeeId: event.target.value,
-            sourceNote: "",
-            ...employeeValues(event.target.value),
-          })
-        }
+            ...employeeValues(event.target.value, values.effectiveFrom),
+          });
+        }}
         required
         select
         value={values.employeeId ?? ""}
@@ -294,11 +354,7 @@ const TermsDialog = ({
         format={monthFormat}
         label={tAttendance("effectiveFrom")}
         onChange={(value) =>
-          setValue(
-            "effectiveFrom",
-            value?.isValid() ? value.startOf("month").toISOString() : "",
-            { shouldValidate: isSubmitted },
-          )
+          handleEffectiveFromChange(toStoreDate(value, "YYYY-MM-01"))
         }
         slotProps={{
           textField: {

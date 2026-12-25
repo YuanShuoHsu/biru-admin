@@ -1,5 +1,6 @@
 import LowStockAlerts from "./LowStockAlerts";
-import { DashboardStack, HeaderStack } from "./styled";
+import PushNotifications from "./PushNotifications";
+import { DashboardStack, HeaderStack, SlotBox } from "./styled";
 
 import { verifyAdminAccess } from "@/utils/session";
 
@@ -21,12 +22,13 @@ const DashboardLayout = async ({
     // https://nextjs.org/docs/app/guides/interactive-apps#step-3-filter-with-pending-feedback
     <DashboardStack className="group">
       <HeaderStack direction="row">
-        {breadcrumb}
+        <SlotBox>{breadcrumb}</SlotBox>
         {toolbar}
       </HeaderStack>
-      {subheader}
+      <SlotBox>{subheader}</SlotBox>
       {children}
       <LowStockAlerts />
+      <PushNotifications />
     </DashboardStack>
   );
 };

@@ -3,7 +3,7 @@
 import { type CountryCode, parsePhoneNumberWithError } from "libphonenumber-js";
 import { useLocale, useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
-import { type BaseSyntheticEvent, useState } from "react";
+import type { BaseSyntheticEvent } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
 import {
@@ -24,34 +24,31 @@ import { useDialogStore } from "@/providers/dialog-store-provider";
 import { staffWaitlistTicketDtoLangValues } from "@/types/api";
 import type {
   StaffWaitlistTicketDto,
+  WaitlistGroup,
   WaitlistTicketListItem,
   WaitlistTicketResponse,
 } from "@/types/waitlist";
 
 import { getPhoneDefaults, getPhoneFormatting } from "@/utils/countries";
 import { getErrorMessage } from "@/utils/errors";
-import { type FetchError, fetcher } from "@/utils/fetcher";
+import { fetcher } from "@/utils/fetcher";
 
 export const WAITLIST_TICKET_FORM_ID = "waitlist-ticket-form";
 
 interface WaitlistTicketDialogProps {
-  maxPartySize: number;
+  groups: WaitlistGroup[];
   mutate: () => void;
   organizationSlug: string;
-  ticket?: WaitlistTicketListItem;
-  unavailable?: "closed" | "cutoff" | null;
+  ticket: WaitlistTicketListItem;
 }
 
 const WaitlistTicketDialog = ({
-  maxPartySize,
+  groups,
   mutate,
   organizationSlug,
   ticket,
-  unavailable,
 }: WaitlistTicketDialogProps) => {
   const { closeDialog, setDialog } = useDialogStore((state) => state);
-
-  const [idempotencyKey] = useState(() => crypto.randomUUID());
 
   const locale = useLocale();
 
@@ -61,7 +58,7 @@ const WaitlistTicketDialog = ({
 
   const waitlistTicketFormSchema = useWaitlistTicketFormSchema();
 
-  const phoneDefaults = getPhoneDefaults(ticket?.phoneNumber, locale);
+  const phoneDefaults = getPhoneDefaults(ticket.phoneNumber, locale);
 
   const {
     control,
@@ -72,10 +69,10 @@ const WaitlistTicketDialog = ({
   } = useForm<WaitlistTicketForm>({
     defaultValues: {
       countryCode: phoneDefaults.countryCode || "",
-      email: ticket?.email || "",
-      lang: ticket?.lang ?? locale,
-      name: ticket?.name || "",
-      partySize: ticket ? String(ticket.partySize) : "",
+      email: ticket.email || "",
+      lang: ticket.lang ?? locale,
+      name: ticket.name || "",
+      partySize: String(ticket.partySize),
       telephone: phoneDefaults.telephone,
     },
     resolver: zodResolver(waitlistTicketFormSchema),
@@ -87,6 +84,15 @@ const WaitlistTicketDialog = ({
   });
 
   const { mask, placeholder } = getPhoneFormatting(countryCode);
+
+  const maxPartySize = Math.max(
+    ...groups.map(({ maxPartySize }) => maxPartySize),
+  );
+  const group = groups.find(
+    ({ maxPartySize, minPartySize }) =>
+      minPartySize <= Number(partySize) && Number(partySize) <= maxPartySize,
+  );
+  const isRegrouped = !!group && group.prefix !== ticket.prefix;
 
   const onSubmitHandler = async ({
     countryCode,
@@ -100,15 +106,11 @@ const WaitlistTicketDialog = ({
       setDialog({ confirmLoading: true });
 
       const saved = await fetcher<WaitlistTicketResponse>(
-        ticket
-          ? `/api/organizations/${organizationSlug}/waitlist/tickets/${ticket.id}`
-          : `/api/organizations/${organizationSlug}/waitlist/tickets/admin`,
+        `/api/organizations/${organizationSlug}/waitlist/tickets/${ticket.id}`,
         {
           body: JSON.stringify({
             email: email || undefined,
-            ...((!ticket || dirtyFields.email || dirtyFields.lang) && {
-              lang,
-            }),
+            ...((dirtyFields.email || dirtyFields.lang) && { lang }),
             name,
             partySize: Number(partySize),
             phoneNumber: parsePhoneNumberWithError(
@@ -116,23 +118,18 @@ const WaitlistTicketDialog = ({
               countryCode as CountryCode,
             ).number,
           } satisfies StaffWaitlistTicketDto),
-          headers: {
-            "Content-Type": "application/json",
-            "Idempotency-Key": idempotencyKey,
-          },
-          method: ticket ? "PATCH" : "POST",
+          headers: { "Content-Type": "application/json" },
+          method: "PATCH",
         },
       );
 
       enqueueSnackbar(
-        !ticket
-          ? tWaitlist("add.success", { ticketNumber: saved.ticketNumber })
-          : saved.ticketNumber === ticket.ticketNumber
-            ? tWaitlist("edit.success", { ticketNumber: saved.ticketNumber })
-            : tWaitlist("edit.renumbered", {
-                from: ticket.ticketNumber,
-                to: saved.ticketNumber,
-              }),
+        saved.ticketNumber === ticket.ticketNumber
+          ? tWaitlist("edit.success", { ticketNumber: saved.ticketNumber })
+          : tWaitlist("edit.renumbered", {
+              from: ticket.ticketNumber,
+              to: saved.ticketNumber,
+            }),
         { variant: "success" },
       );
 
@@ -142,11 +139,7 @@ const WaitlistTicketDialog = ({
     } catch (error) {
       enqueueSnackbar(getErrorMessage(error), { variant: "error" });
 
-      if ((error as FetchError).info?.code === "waitlistIdempotencyConflict") {
-        closeDialog();
-
-        mutate();
-      } else setDialog({ confirmLoading: false });
+      setDialog({ confirmLoading: false });
     }
   };
 
@@ -155,17 +148,12 @@ const WaitlistTicketDialog = ({
 
   return (
     <FormBox id={WAITLIST_TICKET_FORM_ID} onSubmit={onSubmit}>
-      {unavailable && (
-        <Alert severity="info">
-          {tWaitlist(`add.unavailable.${unavailable}`)}
-        </Alert>
-      )}
       <TextField
         {...register("partySize")}
         error={!!errors.partySize}
         fullWidth
         helperText={errors.partySize?.message}
-        label={tWaitlist("add.partySize.label")}
+        label={tWaitlist("edit.partySize.label")}
         required
         select
         slotProps={{
@@ -174,9 +162,9 @@ const WaitlistTicketDialog = ({
             displayEmpty: true,
             renderValue: (selected) =>
               selected ? (
-                tWaitlist("add.partySize.value", { count: Number(selected) })
+                tWaitlist("edit.partySize.value", { count: Number(selected) })
               ) : (
-                <em>{tWaitlist("add.partySize.placeholder")}</em>
+                <em>{tWaitlist("edit.partySize.placeholder")}</em>
               ),
           },
         }}
@@ -185,11 +173,21 @@ const WaitlistTicketDialog = ({
         {Array.from({ length: maxPartySize }, (_, index) => index + 1).map(
           (count) => (
             <MenuItem key={count} value={String(count)}>
-              {tWaitlist("add.partySize.value", { count })}
+              {tWaitlist("edit.partySize.value", { count })}
             </MenuItem>
           ),
         )}
       </TextField>
+      {isRegrouped && (
+        <Alert severity="warning">
+          {tWaitlist(
+            ticket.status === "called"
+              ? "edit.regroup.called"
+              : "edit.regroup.waiting",
+            { prefix: group.prefix, ticketNumber: ticket.ticketNumber },
+          )}
+        </Alert>
+      )}
       <TextField
         error={!!errors.name}
         fullWidth
@@ -249,8 +247,8 @@ const WaitlistTicketDialog = ({
         {...register("lang")}
         error={!!errors.lang}
         fullWidth
-        helperText={errors.lang?.message ?? tWaitlist("add.lang.helperText")}
-        label={tWaitlist("add.lang.label")}
+        helperText={errors.lang?.message ?? tWaitlist("edit.lang.helperText")}
+        label={tWaitlist("edit.lang.label")}
         required
         select
         value={lang}

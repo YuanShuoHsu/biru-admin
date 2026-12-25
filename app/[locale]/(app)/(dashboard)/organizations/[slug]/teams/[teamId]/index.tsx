@@ -10,7 +10,7 @@ import AddTeamMemberDialog from "./AddTeamMemberDialog";
 import DataGrid from "@/components/DataGrid";
 
 import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
-import { ROLE_RANK } from "@/constants/organizations";
+import { ROLE_RANK, roles } from "@/constants/organizations";
 
 import { usePlatformAdminMemberIds } from "@/hooks/organizations";
 import { useRowSelection } from "@/hooks/useRowSelection";
@@ -211,7 +211,7 @@ const OrganizationsSlugTeamsTeamId = ({
         ),
         onConfirm: async () => {
           await authClient.organization.removeTeamMember(
-            { teamId, userId },
+            { organizationId: teamOrganizationId, teamId, userId },
             {
               onError: ({ error: { message } }) => {
                 enqueueSnackbar(message, {
@@ -236,7 +236,15 @@ const OrganizationsSlugTeamsTeamId = ({
         title: tMembers("actions.removeTeamMember.title"),
       });
     },
-    [members, mutate, setDialog, teamId, teamName, tMembers],
+    [
+      members,
+      mutate,
+      setDialog,
+      teamId,
+      teamName,
+      teamOrganizationId,
+      tMembers,
+    ],
   );
 
   const handleEnterTeamMemberBatchRemoveMode = useCallback(() => {
@@ -385,12 +393,18 @@ const OrganizationsSlugTeamsTeamId = ({
           />
         ),
         sortComparator: (a, b) => ROLE_RANK[a] - ROLE_RANK[b],
+        type: "singleSelect",
+        valueOptions: roles.map((value) => ({
+          label: tMembers(`role.${value}`),
+          value,
+        })),
       },
       {
         field: "joinedAt",
         headerName: tMembers("joinedAt"),
-        valueFormatter: (value: Date | string) =>
-          format.dateTime(new Date(value), "short"),
+        type: "dateTime",
+        valueFormatter: (value: Date) => format.dateTime(value, "short"),
+        valueGetter: (value: string) => new Date(value),
       },
     ],
     [
@@ -411,6 +425,7 @@ const OrganizationsSlugTeamsTeamId = ({
           {!isSelectMode && (
             <>
               <Button
+                disabled={!!activeOrganization?.closedAt}
                 onClick={handleAddTeamMember}
                 size="small"
                 startIcon={<PersonAdd />}

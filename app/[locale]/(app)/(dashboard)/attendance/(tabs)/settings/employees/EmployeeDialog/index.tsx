@@ -54,7 +54,12 @@ import type {
   SaveAttendanceEmployee,
 } from "@/types/attendance";
 
-import { attendancePath, WEEK_DAYS, weekdayDate } from "@/utils/attendance";
+import {
+  attendancePath,
+  toStoreDate,
+  WEEK_DAYS,
+  weekdayDate,
+} from "@/utils/attendance";
 import { fetcher } from "@/utils/fetcher";
 import { getErrorMessage } from "@/utils/errors";
 
@@ -239,7 +244,7 @@ const EmployeeDialog = ({
   const tAttendance = useTranslations("attendance");
   const tCommon = useTranslations("common");
 
-  const employeeFormSchema = useEmployeeFormSchema();
+  const employeeFormSchema = useEmployeeFormSchema(legalStatusObligations);
 
   const {
     control,
@@ -526,11 +531,9 @@ const EmployeeDialog = ({
           terminatedAt ? dayjs(terminatedAt).subtract(1, "day") : undefined
         }
         onChange={(date) =>
-          setValue(
-            "hiredAt",
-            date?.isValid() ? date.startOf("day").toISOString() : "",
-            { shouldValidate: isSubmitted },
-          )
+          setValue("hiredAt", toStoreDate(date), {
+            shouldValidate: isSubmitted,
+          })
         }
         slotProps={{
           textField: {
@@ -547,11 +550,9 @@ const EmployeeDialog = ({
         label={`${tAttendance("terminatedAt")} ${tCommon("optional")}`}
         minDate={hiredAt ? dayjs(hiredAt).add(1, "day") : undefined}
         onChange={(date) =>
-          setValue(
-            "terminatedAt",
-            date?.isValid() ? date.startOf("day").toISOString() : "",
-            { shouldValidate: isSubmitted },
-          )
+          setValue("terminatedAt", toStoreDate(date), {
+            shouldValidate: isSubmitted,
+          })
         }
         slotProps={{
           field: { clearable: true },
@@ -596,11 +597,9 @@ const EmployeeDialog = ({
           maxDate={dayjs(terminatedAt)}
           minDate={hiredAt ? dayjs(hiredAt) : undefined}
           onChange={(date) =>
-            setValue(
-              "terminationNoticedAt",
-              date?.isValid() ? date.startOf("day").toISOString() : "",
-              { shouldValidate: isSubmitted },
-            )
+            setValue("terminationNoticedAt", toStoreDate(date), {
+              shouldValidate: isSubmitted,
+            })
           }
           slotProps={{
             field: { clearable: true },

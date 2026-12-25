@@ -5,7 +5,7 @@ import timezonePlugin from "dayjs/plugin/timezone";
 import utc from "dayjs/plugin/utc";
 import { useFormatter, useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
-import { type BaseSyntheticEvent, useState } from "react";
+import { type BaseSyntheticEvent, useMemo, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import useSWR from "swr";
 
@@ -21,14 +21,20 @@ import { STORE_TIMEZONE } from "@/constants/timezone";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 
+import { Delete } from "@mui/icons-material";
 import {
+  Alert,
+  Button,
+  IconButton,
   List,
   ListItem,
   ListItemText,
   ListSubheader,
   MenuItem,
   TextField,
+  Tooltip,
 } from "@mui/material";
+import { styled } from "@mui/material/styles";
 import { DateTimePicker } from "@mui/x-date-pickers/DateTimePicker";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
@@ -48,25 +54,42 @@ import { fetcher } from "@/utils/fetcher";
 dayjs.extend(utc);
 dayjs.extend(timezonePlugin);
 
+const ConfirmAlert = styled(Alert)({
+  flexWrap: "wrap",
+  width: "100%",
+
+  "& .MuiAlert-message": {
+    flex: "1 1 200px",
+  },
+});
+
 interface MaintenanceLogsDialogProps {
+  canDelete: boolean;
+  closed: boolean;
   equipment: Equipment;
   mutate: () => Promise<EquipmentListResponse | undefined>;
   organizationSlug: string;
 }
 
 const MaintenanceLogsDialog = ({
+  canDelete,
+  closed,
   equipment,
   mutate,
   organizationSlug,
 }: MaintenanceLogsDialogProps) => {
-  const { setDialog } = useDialogStore((state) => state);
+  const { closeDialog, confirmLoading, setDialog } = useDialogStore(
+    (state) => state,
+  );
 
+  const [deletingLogId, setDeletingLogId] = useState<string | null>(null);
   const [tasks, setTasks] = useState(equipment.tasks);
 
   const format = useFormatter();
 
   const tEquipment = useTranslations("equipment");
   const tCommon = useTranslations("common");
+  const tDialog = useTranslations("dialog");
 
   const maintenanceLogFormSchema = useMaintenanceLogFormSchema();
   const {
@@ -89,6 +112,10 @@ const MaintenanceLogsDialog = ({
     control,
     name: ["note", "performedAt", "taskId"],
   });
+  const performedAtDate = useMemo(
+    () => (performedAt ? dayjs(performedAt) : null),
+    [performedAt],
+  );
 
   const logsUrl = `/api/organizations/${organizationSlug}/equipment/${equipment.id}/tasks/${taskId}/logs`;
 
@@ -114,23 +141,58 @@ const MaintenanceLogsDialog = ({
         } satisfies CreateEquipmentMaintenanceLogDto),
       });
 
-      enqueueSnackbar(tEquipment("log.actions.create.success"), {
-        variant: "success",
-      });
+      enqueueSnackbar(
+        tEquipment("log.actions.create.success", {
+          name: tasks.find(({ id }) => id === values.taskId)?.name ?? "",
+        }),
+        { variant: "success" },
+      );
 
       reset({ note: "", performedAt: null, taskId: values.taskId });
 
-      mutateLogs();
-
-      const updated = await mutate();
-      const updatedTasks = updated?.data.find(
-        ({ id }) => id === equipment.id,
-      )?.tasks;
-
-      if (updatedTasks) setTasks(updatedTasks);
+      const updatedTasks = await refresh();
+      const nextTask = updatedTasks?.find(
+        ({ id, overdue }) => overdue && id !== values.taskId,
+      );
+      if (nextTask) setValue("taskId", nextTask.id);
+      else if (!updatedTasks || updatedTasks.every(({ overdue }) => !overdue))
+        closeDialog();
     } catch (error) {
       enqueueSnackbar(getErrorMessage(error), { variant: "error" });
     }
+
+    setDialog({ confirmLoading: false });
+  };
+
+  const refresh = async () => {
+    mutateLogs();
+
+    const updated = await mutate();
+    const updatedTasks = updated?.data.find(
+      ({ id }) => id === equipment.id,
+    )?.tasks;
+
+    if (updatedTasks) setTasks(updatedTasks);
+
+    return updatedTasks;
+  };
+
+  const handleDelete = async (id: string) => {
+    try {
+      setDialog({ confirmLoading: true });
+
+      await fetcher(`${logsUrl}/${id}`, { method: "DELETE" });
+
+      enqueueSnackbar(tEquipment("log.actions.delete.success"), {
+        variant: "success",
+      });
+    } catch (error) {
+      enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+    }
+
+    setDeletingLogId(null);
+
+    await refresh();
 
     setDialog({ confirmLoading: false });
   };
@@ -198,6 +260,7 @@ const MaintenanceLogsDialog = ({
         ))}
       </TextField>
       <DateTimePicker
+        disabled={closed}
         disableFuture
         label={`${tEquipment("log.performedAt.label")} ${tCommon("optional")}`}
         onChange={(date) =>
@@ -217,9 +280,10 @@ const MaintenanceLogsDialog = ({
           },
         }}
         timezone={STORE_TIMEZONE}
-        value={performedAt ? dayjs(performedAt) : null}
+        value={performedAtDate}
       />
       <TextField
+        disabled={closed}
         error={!!errors.note}
         fullWidth
         helperText={errors.note?.message}
@@ -246,20 +310,80 @@ const MaintenanceLogsDialog = ({
             </ListSubheader>
           }
         >
-          {logs.map((log) => (
-            <ListItem disableGutters key={log.id}>
-              <ListItemText
-                primary={format.dateTime(new Date(log.performedAt), "dateTime")}
-                secondary={[
-                  log.performedByName ?? tCommon("deletedAccount"),
-                  log.performedByEmail,
-                  log.note,
-                ]
-                  .filter(Boolean)
-                  .join(tCommon("middleDot"))}
-              />
-            </ListItem>
-          ))}
+          {logs.map((log) =>
+            log.id === deletingLogId ? (
+              <ListItem disableGutters key={log.id}>
+                <ConfirmAlert
+                  action={
+                    <>
+                      <Button
+                        color="inherit"
+                        disabled={confirmLoading}
+                        onClick={() => setDeletingLogId(null)}
+                        size="small"
+                      >
+                        {tDialog("cancel")}
+                      </Button>
+                      <Button
+                        color="error"
+                        loading={confirmLoading}
+                        onClick={() => handleDelete(log.id)}
+                        size="small"
+                      >
+                        {tEquipment("log.actions.delete.label")}
+                      </Button>
+                    </>
+                  }
+                  severity="warning"
+                >
+                  {tEquipment.rich("log.actions.delete.confirm", {
+                    bold: (chunks) => <strong>{chunks}</strong>,
+                    date: format.dateTime(
+                      new Date(log.performedAt),
+                      "dateTime",
+                    ),
+                  })}
+                </ConfirmAlert>
+              </ListItem>
+            ) : (
+              <ListItem
+                disableGutters
+                key={log.id}
+                secondaryAction={
+                  canDelete && (
+                    <Tooltip title={tEquipment("log.actions.delete.title")}>
+                      <span>
+                        <IconButton
+                          aria-label={tEquipment("log.actions.delete.title")}
+                          color="error"
+                          disabled={confirmLoading}
+                          edge="end"
+                          onClick={() => setDeletingLogId(log.id)}
+                          size="small"
+                        >
+                          <Delete fontSize="small" />
+                        </IconButton>
+                      </span>
+                    </Tooltip>
+                  )
+                }
+              >
+                <ListItemText
+                  primary={format.dateTime(
+                    new Date(log.performedAt),
+                    "dateTime",
+                  )}
+                  secondary={[
+                    log.performedByName ?? tCommon("deletedAccount"),
+                    log.performedByEmail,
+                    log.note,
+                  ]
+                    .filter(Boolean)
+                    .join(tCommon("middleDot"))}
+                />
+              </ListItem>
+            ),
+          )}
         </List>
       )}
     </FormBox>

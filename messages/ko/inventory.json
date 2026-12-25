@@ -1,5 +1,33 @@
 {
   "createdAt": "생성 일시",
+  "imports": {
+    "action": {
+      "label": "결과",
+      "options": {
+        "create": "추가",
+        "error": "오류",
+        "update": "업데이트"
+      }
+    },
+    "chooseFile": "CSV 파일 선택",
+    "column": "열",
+    "downloadTemplate": "템플릿 다운로드",
+    "hint": {
+      "ingredients": "번체 중국어 이름으로 비교하여 같은 이름이 있으면 업데이트하고 없으면 추가합니다. 파일에 없는 식자재는 삭제되지 않습니다. 업데이트할 때 선택 입력 열을 비워 두면 기존 값이 유지됩니다. 한 행이라도 오류가 있으면 파일 전체가 저장되지 않습니다. 기초 재고(inventoryLevel)는 새로 추가하는 식자재에만 사용됩니다. 기존 식자재는 이 열을 비워 두고 재고 실사로 조정해 주세요. 입력하면 오류로 표시됩니다. 표시 열에는 true 또는 false를 입력하세요. 알레르기 성분(allergens)은 Milk 같은 코드, 원산지(porkOrigins, beefOrigins)는 US 같은 두 글자 국가 코드를 입력하고, 값이 여러 개면 쉼표나 줄바꿈으로 구분하세요. 포장 표시를 확인한 식자재는 labelsConfirmed에 true를 입력하세요. 자체 제작 식자재는 recipe에 원본 레시피의 번체 중국어 이름을 입력하고, 구매·보관 일수·표시 열은 비워 두세요. 다른 레시피를 입력하면 해당 레시피로 다시 연결되므로, 미리보기에서 '기존 연결 레시피'를 확인해 주세요. 구매·보관 일수·표시 정보가 이미 있는 구매 식자재는 식자재 페이지에서 자체 제작으로 변경해 주세요.",
+      "recipes": "번체 중국어 이름으로 비교하여 같은 이름이 있으면 업데이트하고 없으면 추가합니다. 파일에 없는 레시피는 삭제되지 않습니다. 업데이트할 때 선택 입력 열을 비워 두면 기존 값이 유지됩니다. 재료(ingredients)를 입력하면 목록 전체가 교체되어 파일에 없는 재료는 제거되므로, 미리보기에서 '제거되는 재료'를 확인해 주세요. 옵션(modifier)을 입력하면 해당 옵션으로 다시 연결되므로, 미리보기에서 '기존 연결 옵션'을 확인해 주세요. 메뉴 품목과 이름이 같은 레시피는 해당 품목에 자동으로 연결되며 이 페이지에는 표시되지 않습니다. 한 행이라도 오류가 있으면 파일 전체가 저장되지 않습니다.",
+      "suppliers": "공급업체 이름으로 비교하여 같은 이름이 있으면 업데이트하고 없으면 추가합니다. 파일에 없는 공급업체는 삭제되지 않습니다. 업데이트할 때 선택 입력 열을 비워 두면 기존 값이 유지됩니다. 한 행이라도 오류가 있으면 파일 전체가 저장되지 않습니다."
+    },
+    "message": "오류 메시지",
+    "name": "이름",
+    "removedIngredients": "제거되는 재료",
+    "removedModifierGroups": "제거되는 옵션 그룹",
+    "replacedModifier": "기존 연결 옵션",
+    "replacedRecipe": "기존 연결 레시피",
+    "row": "행 번호",
+    "success": "가져오기 완료: 추가 {created}개, 업데이트 {updated}개",
+    "summary": "추가 {created}개, 업데이트 {updated}개, 오류 {failed}행",
+    "title": "CSV 가져오기"
+  },
   "ingredients": {
     "actions": {
       "batchDeleteIngredient": {
@@ -33,7 +61,6 @@
           "label": "실제 생산량",
           "placeholder": "실제 생산량을 입력해 주세요"
         },
-        "shortfall": "재료 재고가 부족합니다: {names}. 먼저 입고하거나 재고 실사를 해 주세요",
         "success": "{name} 1배치를 만들었습니다",
         "suggestion": {
           "basis": "근거: 최근 8주 같은 요일 사용량 중앙값 {typical}, 오늘 사용량 {used}, 현재 재고 {stock}, 배치당 {yield}",
@@ -59,11 +86,11 @@
           "label": "폐기 수량",
           "placeholder": "폐기 수량을 입력해 주세요"
         },
-        "shortfall": "폐기량이 장부상 재고보다 많습니다: {names}. 먼저 재고를 실사하세요",
         "success": "{name} 폐기를 기록했습니다",
         "title": "완제품 폐기 기록"
       },
       "recordWaste": {
+        "autoWasted": "유통기한이 지난 재고를 최근 시스템이 자동으로 폐기 처리했습니다: {entries}. 같은 로트를 버리는 경우 재고가 두 번 차감되므로 다시 기록하지 마세요.",
         "quantity": {
           "label": "폐기량",
           "placeholder": "폐기량을 입력해 주세요"
@@ -96,9 +123,31 @@
         "title": "재고 변동 보기"
       }
     },
+    "allergens": {
+      "label": "알레르기 유발 성분",
+      "helperText": "포장이나 공급업체 표시에 따라 선택하세요. 메뉴에는 사용하는 식자재의 알레르기 성분이 합쳐서 표시됩니다",
+      "options": {
+        "Crustacean": "갑각류",
+        "Mango": "망고",
+        "Peanut": "땅콩",
+        "Milk": "우유·산양유",
+        "Egg": "달걀",
+        "TreeNut": "견과류",
+        "Sesame": "참깨",
+        "Gluten": "글루텐 함유 곡물(귀리 포함)",
+        "Soybean": "대두",
+        "Fish": "어류",
+        "Sulfite": "아황산염"
+      }
+    },
     "batchSuggestion": {
       "label": "오늘 권장 제조량",
       "value": "{count, plural, other {#배치}}"
+    },
+    "beefOrigins": {
+      "label": "소고기 원산지",
+      "helperText": "포장에 표시된 도축 국가를 선택하세요. 여러 국가가 있으면 모두 선택하세요",
+      "placeholder": "소고기 원산지를 선택해 주세요"
     },
     "brand": {
       "label": "브랜드",
@@ -112,6 +161,10 @@
       "label": "내용량 단위",
       "placeholder": "내용량 단위를 선택해 주세요"
     },
+    "geneticallyModified": {
+      "label": "유전자변형",
+      "helperText": "포장에 '유전자변형' 또는 '유전자변형 포함'으로 표시된 경우 선택하세요"
+    },
     "image": {
       "label": "이미지"
     },
@@ -124,6 +177,17 @@
       "placeholder": "재고 단위를 입력해 주세요"
     },
     "label": "식자재",
+    "labels": {
+      "confirmed": {
+        "helperText": "포장이나 공급업체 표시와 위 항목을 모두 대조한 뒤 선택하세요. 물, 소금, 설탕처럼 아무것도 포함하지 않는 식자재도 선택해야 하며, 브랜드나 포장이 바뀌면 다시 확인하세요",
+        "label": "표시 확인 완료"
+      },
+      "derivedFromRecipe": "자체 제조 반제품의 원산지, 유전자변형, 알레르기, 채식 표시는 원본 레시피의 재료로 계산되므로 여기서 입력할 필요가 없습니다",
+      "missing": {
+        "hint": "아직 표시를 확인하지 않았습니다. 이 식자재를 쓰는 메뉴에는 표시 정보가 완전하지 않다고 나옵니다",
+        "label": "표시 미확인"
+      }
+    },
     "lowStock": "재고 부족",
     "lowStockReached": "{names}이(가) 재고 부족 기준 이하로 떨어졌습니다",
     "lowStockThreshold": {
@@ -146,6 +210,20 @@
     "outOfStock": "재고 없음",
     "oversoldReached": "{names} 재고가 부족하지만 결제된 주문은 유지됩니다. 실제 재고를 확인해 주세요.",
     "packageRequired": "먼저 내용량과 단위를 입력해 주세요",
+    "pieceUnitText": {
+      "label": "개수 단위",
+      "placeholder": "개수 단위를 입력해 주세요(예: 개, 장)"
+    },
+    "pieceWeight": {
+      "helperText": "통째로 사용하는 식자재만 입력하세요. 예를 들어 껍데기를 제거한 달걀은 1개에 약 55그램이며, 레시피의 사용량 옆에 '약 3 개'로 표시됩니다. 재고와 원가에는 영향을 주지 않습니다",
+      "label": "개당 대략 무게(그램)",
+      "placeholder": "개당 대략 무게를 입력해 주세요"
+    },
+    "porkOrigins": {
+      "label": "돼지고기 원산지",
+      "helperText": "포장에 표시된 도축 국가를 선택하세요. 여러 국가가 있으면 모두 선택하세요",
+      "placeholder": "돼지고기 원산지를 선택해 주세요"
+    },
     "price": {
       "label": "가격",
       "placeholder": "가격을 입력해 주세요"
@@ -161,6 +239,7 @@
       "label": "입고 후 보관 일수",
       "placeholder": "입고 후 보관 일수를 입력해 주세요"
     },
+    "shortfallRecorded": "장부상 재고가 부족합니다: {items}. 음수로 기록했으니 누락된 입고를 등록하거나 재고 실사를 해 주세요",
     "supplierId": {
       "label": "공급업체",
       "placeholder": "공급업체를 선택해 주세요"
@@ -170,6 +249,7 @@
       "placeholder": "재고 변동 비고를 입력해 주세요"
     },
     "unitCode": {
+      "changeWarning": "계량 단위를 변경한 후에는 재고와 재고 부족 기준을 다시 입력해 주세요. 기존 로트는 삭제되며 다시 실사한 재고에는 유통기한이 없습니다. 레시피 사용량은 환산되지 않으므로 이 식자재를 쓰는 레시피를 수정해 주세요.",
       "label": "계량 단위",
       "placeholder": "계량 단위를 선택해 주세요"
     },
@@ -177,13 +257,23 @@
       "label": "단위 원가"
     },
     "unlimitedStock": {
-      "helperText": "선택하면 재고를 차감하지 않고 재고 부족으로 품절되지도 않습니다. 원가는 계속 계산됩니다.",
+      "helperText": "선택하면 재고를 차감하지 않고 재고 부족 알림도 보내지 않습니다. 원가는 계속 계산됩니다.",
       "label": "재고 무제한",
-      "recountHint": "재고 무제한 기간에는 재고가 차감되지 않았습니다. 다시 실사해 주세요."
+      "recountHint": "재고 무제한 기간에는 재고가 차감되지 않았습니다. 다시 실사해 주세요. 기존 로트는 삭제되며 실사한 재고에는 유통기한이 없습니다."
     },
     "url": {
       "label": "상품 링크",
       "placeholder": "상품 링크를 입력해 주세요"
+    },
+    "vegetarian": {
+      "label": "채식 판정",
+      "helperText": "메뉴가 비건, 락토오보, 락토, 오보, 오신채 포함 식물성 중 어디에 해당하는지 판단하는 데 쓰입니다",
+      "options": {
+        "containsMeat": "육류·해산물 포함",
+        "containsEgg": "달걀 포함",
+        "containsMilk": "우유 포함",
+        "containsFivePungent": "오신채(파·마늘·부추·달래·흥거) 포함"
+      }
     }
   },
   "label": "재고",
@@ -325,6 +415,7 @@
       "add": "식자재 추가",
       "label": "발주 상세",
       "noIngredients": "이 공급업체에는 아직 공급하는 식자재가 없습니다. 먼저 공급업체에 식자재를 설정하세요.",
+      "packageMissing": "포장 규격이 없습니다. 발주하려면 먼저 식자재의 내용량과 단위를 입력해 주세요",
       "packageQuantity": {
         "label": "포장당 용량"
       },
@@ -337,7 +428,8 @@
       "remove": "식자재 삭제",
       "unitPrice": {
         "label": "포장당 단가"
-      }
+      },
+      "unlimitedStock": "재고 무제한 식자재는 발주할 필요가 없습니다"
     },
     "label": "발주서",
     "note": {
@@ -407,12 +499,13 @@
         "label": "입고 포장 가격"
       },
       "purchaseOrder": {
-        "helperText": "발주서에서 아직 입고되지 않은 수량(재고 단위)을 불러왔습니다. 실제 입고에 맞게 수정하세요."
+        "helperText": "발주서에서 아직 입고되지 않은 수량을 불러왔습니다. 실제 입고에 맞게 수정하세요."
       },
       "receivedAt": {
         "helperText": "입력하지 않으면 제출 시각으로 기록합니다"
       },
       "suggestions": "재고 부족 식자재 {count}개 추가",
+      "undeliveredOrders": "이 공급업체에는 아직 모두 입고되지 않은 발주서가 있습니다. 해당 발주서의 입고라면 발주서의 '입고 검수'에서 기록해 주세요. 여기서 기록하면 발주서가 종결되지 않아 해당 식자재가 이후 발주서 초안에 자동으로 추가되지 않습니다:",
       "unit": {
         "label": "단위",
         "packages": "포장 (포장당 {quantity})"
@@ -454,7 +547,16 @@
         "success": "레시피가 업데이트되었습니다",
         "title": "레시피 편집"
       },
+      "exportRecipeBookPdf": {
+        "title": "전체 레시피 PDF 내보내기"
+      },
+      "exportRecipePdf": {
+        "title": "PDF 내보내기"
+      },
       "label": "작업",
+      "printRecipeRatio": {
+        "title": "배합 메모 인쇄"
+      },
       "updateRecipe": {
         "success": "분량이 업데이트되었습니다",
         "title": "분량 편집"
@@ -512,6 +614,7 @@
           "title": "재료 편집"
         }
       },
+      "approximatePieces": "약 {count} {unit}",
       "cost": {
         "label": "총원가"
       },
@@ -528,6 +631,22 @@
         "label": "단위 원가"
       }
     },
+    "instructions": {
+      "actions": {
+        "updateInstructions": {
+          "success": "조리법이 업데이트되었습니다",
+          "title": "조리법 편집"
+        }
+      },
+      "add": "단계 추가",
+      "empty": "조리법이 설정되지 않았습니다",
+      "label": "조리법",
+      "moveDown": "아래로 이동",
+      "moveUp": "위로 이동",
+      "placeholder": "조리법을 입력해 주세요",
+      "remove": "단계 삭제",
+      "step": "{number}단계"
+    },
     "label": "레시피",
     "margin": {
       "label": "마진율"
@@ -542,7 +661,7 @@
       "unit": "인분"
     },
     "recipeYieldQuantity": {
-      "helperText": "자가제조 식재료의 원본 레시피로 사용할 때는 생산량과 생산량 단위를 함께 입력해 주세요",
+      "helperText": "자체 제작 식자재의 원본 레시피로 사용할 때는 생산량과 생산량 단위를 함께 입력해 주세요",
       "label": "생산량",
       "placeholder": "생산량을 입력해 주세요"
     },
@@ -624,16 +743,43 @@
       "placeholder": "웹사이트를 입력해 주세요"
     }
   },
+  "takeawayPackaging": {
+    "actions": {
+      "update": {
+        "success": "포장 자재를 업데이트했습니다",
+        "title": "포장 자재 편집"
+      }
+    },
+    "combination": {
+      "label": "조합"
+    },
+    "cost": {
+      "label": "한 잔당 원가",
+      "unavailable": "단가가 입력되지 않은 자재가 있습니다"
+    },
+    "helperText": "포장 음료가 한 잔 팔릴 때마다 온도, 컵 사이즈, 밀봉 방식에 맞는 포장 자재 레시피 1인분을 재고에서 차감하고 원가에도 반영합니다. 먼저 \"레시피\"에서 포장 자재 레시피를 만들고, 실링 필름 레시피에는 빨대 1개를 넣어 주세요. 매장 식사, 개인 컵, 제공 온도를 설정하지 않은 품목(예: 병음료)은 차감하지 않습니다.",
+    "label": "포장 자재",
+    "recipeId": {
+      "placeholder": "포장 자재 레시피를 선택해 주세요",
+      "unset": "미설정 (재고를 차감하지 않음)"
+    }
+  },
   "transactions": {
     "balance": {
       "label": "변동 후 재고"
+    },
+    "createdByEmail": {
+      "label": "담당자 이메일"
+    },
+    "createdByName": {
+      "label": "담당자"
     },
     "label": "재고 변동",
     "note": {
       "label": "비고",
       "placeholder": "비고를 입력해 주세요"
     },
-    "orderNumber": {
+    "confirmationNumber": {
       "label": "주문 번호"
     },
     "quantity": {

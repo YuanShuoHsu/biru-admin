@@ -109,13 +109,12 @@ const ReviewsContent = async ({ results, ...props }: ReviewsContentProps) => {
 
   const { requests: rows, total: rowCount } = requests;
   const { leaveTypes } = leaveTypePage;
-  const { employee, selfReviewAllowed } = context;
+  const { employee } = context;
   const { employees } = employeePage;
 
   return (
     <Reviews
       {...props}
-      canReviewOwn={selfReviewAllowed.attendanceRequest}
       employeeId={employee?.id}
       employees={employees}
       key={props.organization.slug}

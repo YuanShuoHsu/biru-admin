@@ -14,7 +14,7 @@
     },
     "closeOrganization": {
       "title": "停业",
-      "confirm": "确定要让 <bold>{name}</bold> 停业吗？门店会从前台列表下架，顾客无法点餐与候位，店员只能查看数据。之后可由平台管理员复业。",
+      "confirm": "确定要让 <bold>{name}</bold> 停业吗？门店会从前台列表下架，顾客无法点餐与排队，店员只能查看数据。之后可由平台管理员复业。",
       "success": "{name} 已停业"
     },
     "createOrganization": {
@@ -44,7 +44,7 @@
     },
     "reopenOrganization": {
       "title": "复业",
-      "confirm": "确定要让 <bold>{name}</bold> 复业吗？门店会重新上架，并恢复点餐、候位与后台操作。",
+      "confirm": "确定要让 <bold>{name}</bold> 复业吗？门店会重新上架，并恢复点餐、排队与后台操作。",
       "success": "{name} 已复业"
     },
     "updateOrganization": {
@@ -80,7 +80,81 @@
     }
   },
   "createdAt": "创建时间",
+  "diningTables": {
+    "actions": {
+      "batchDelete": {
+        "cancel": "取消批量删除桌位",
+        "submit": "删除所选桌位（{count}）",
+        "title": "批量删除桌位"
+      },
+      "batchUpdate": {
+        "cancel": "取消批量编辑桌位",
+        "submit": "编辑所选桌位（{count}）",
+        "title": "批量编辑桌位"
+      },
+      "create": {
+        "success": "已新增 {count} 张桌位",
+        "title": "新增桌位"
+      },
+      "delete": {
+        "confirm": "确定要删除 <bold>{tables}</bold> 吗？包含这些桌号的并桌组合会一起删除，桌面上的二维码也不能再点餐。",
+        "success": "已删除 {tables}",
+        "title": "删除桌位"
+      },
+      "label": "操作",
+      "update": {
+        "hint": "只影响之后的订位，已经订好的不会重新排桌。",
+        "success": "已更新 {tables}",
+        "title": "编辑桌位"
+      }
+    },
+    "blocked": {
+      "hint": "以下订位还没结束，请先到“订位”页换桌或取消，再删除桌位。",
+      "title": "桌位还有订位"
+    },
+    "combinations": {
+      "actions": {
+        "create": {
+          "success": "已新增并桌组合 {tables}",
+          "title": "新增并桌组合"
+        },
+        "delete": {
+          "confirm": "确定要删除并桌组合 <bold>{tables}</bold> 吗？已经订好的订位不受影响。",
+          "success": "已删除并桌组合 {tables}",
+          "title": "删除并桌组合"
+        }
+      },
+      "hint": "没有合适的单张桌可以安排时，订位才会用这里的组合并桌。只加实际能靠在一起的桌子。",
+      "label": "可以并桌的组合",
+      "tables": "桌号"
+    },
+    "firstTable": "起始桌号",
+    "hint": "订位会照这里的桌号和人数自动排桌，全店最多可坐 {seats} 人。",
+    "label": "桌位",
+    "lastTable": {
+      "helperText": "一次新增连续的桌号；只加一张时填同一个号码",
+      "label": "结束桌号"
+    },
+    "maxPartySize": {
+      "helperText": "这张桌最多坐几人，也用来算全店座位数",
+      "label": "最多人数"
+    },
+    "minPartySize": {
+      "helperText": "至少几人才排这张桌",
+      "label": "最少人数"
+    },
+    "table": "{number} 桌",
+    "tableNumber": "桌号"
+  },
   "ecpayMerchants": {
+    "creditCheckCode": {
+      "helperText": "在绿界厂商后台“信用卡收单”的“信用卡授权信息”中可以查到。不填的话，退款前查不到这笔刷卡是否已关账，当天的退款和顾客自行取消可能会被绿界拒绝，要等第二天早上再退。",
+      "invalid": "商家检查码为 1–10 个数字",
+      "keepHelperText": "已设置。特店编号不变时，留空会沿用。",
+      "label": "商家检查码",
+      "optionalLabel": "商家检查码（选填）",
+      "set": "已设置"
+    },
     "hash": {
       "description": "HashKey 与 HashIV 只能写入，保存后不会再显示；更新特店时需重新输入。",
       "invalid": "须为 16 个英文字母或数字"
@@ -88,7 +162,7 @@
     "invoice": {
       "label": "电子发票",
       "remove": {
-        "confirm": "确定要移除这家门店的发票特店吗？统一编号与税籍日期会保留。",
+        "confirm": "确定要移除这家门店的发票特店吗？移除后正式环境开不出新的发票，之前开的仍可作废和折让，密钥会加密保留供这些用途。统一编号与税籍日期也会保留。",
         "success": "已移除发票特店",
         "title": "移除发票特店"
       },
@@ -101,13 +175,21 @@
     "notSet": "未设置",
     "payment": {
       "label": "支付",
+      "merchantIdHelperText": "同一个特店编号给多家门店用时，密钥会一起更新。",
       "remove": {
-        "confirm": "确定要移除这家门店的支付特店吗？",
+        "confirm": "确定要移除这家门店的支付特店吗？之前用这个特店收的款仍可在这里退，密钥会加密保留供退款使用。",
         "success": "已移除支付特店",
         "title": "移除支付特店"
       },
       "success": "已更新支付特店",
       "update": "设置支付特店"
+    },
+    "paymentResolution": {
+      "brand": "使用品牌的特店收款",
+      "franchiseMissingCredentials": "不能线上付款：加盟门店要先设置自己的支付特店",
+      "label": "线上付款",
+      "store": "使用这家门店的特店收款",
+      "unclassified": "不能线上付款：还没设置经营类型"
     }
   },
   "inStore": {
@@ -115,25 +197,16 @@
       "label": "柜台点餐二维码"
     },
     "dineIn": {
-      "actions": {
-        "updateTableCount": {
-          "success": "成功更新 {name} 的堂食桌数",
-          "title": "设置堂食桌数"
-        }
-      },
       "label": "桌面点餐二维码",
+      "manageTables": "管理桌位",
       "tableCount": {
-        "helperText": "桌号为 1 到此数，最多 {max} 桌；调少后，超出范围的桌号二维码会失效",
         "label": "堂食桌数",
-        "notSet": "尚未设置堂食桌数，设置后才能生成桌号二维码",
-        "placeholder": "请输入您的堂食桌数",
+        "notSet": "还没有桌位，新增后才能生成桌号二维码",
         "value": "{count} 桌"
       },
       "tableNumber": {
         "helperText": "二维码打印后长期有效，请贴在对应桌号的桌面上",
-        "invalid": "桌号请输入 1 到 {count}",
-        "label": "桌号",
-        "placeholder": "请输入桌号"
+        "label": "桌号"
       }
     },
     "diningRules": {
@@ -178,26 +251,38 @@
         "placeholder": "例如：吧台"
       },
       "remove": "删除工作站",
-      "removeConfirm": "删除“{name}”后，使用此工作站的分类与品项会改为不指定工作站，在所有工作站显示。若有旧的工作单打印机使用此工作站，也会一并删除，且无法恢复。确定要删除吗？",
+      "removeConfirm": "删除“{name}”后，使用此工作站的分类与品项会改为不指定工作站，在所有工作站显示。确定要删除吗？",
       "removeSuccess": "已删除“{name}”",
       "rename": "重新命名",
       "renameSuccess": "已将工作站改名为“{name}”"
     },
     "label": "现场点餐",
+    "print": {
+      "allTables": "打印全部桌卡",
+      "allTablesConfirm": "发票打印机会打印 {count} 张 58×90 mm 桌卡，一桌一张，文字使用后台当前的语言。确定要打印吗？",
+      "blocked": {
+        "notConfigured": "尚未设置发票打印机，无法打印",
+        "offline": "发票打印机离线，无法打印"
+      },
+      "description": "用发票打印机打印 58×90 mm 小单，文字使用后台当前的语言",
+      "slip": "打印小单",
+      "success": "已送到发票打印机",
+      "waitlist": "打印排队卡"
+    },
     "qrSecret": {
-      "description": "仅在二维码外泄（例如被拍下来发到网上）时才需要更换。更换后，所有已打印的桌面、柜台、得来速、候位入口二维码立即失效，需要重新下载换上；已扫码的顾客也要重新扫描。",
+      "description": "仅在二维码外泄（例如被拍下来发到网上）时才需要更换。更换后，所有已打印的桌面、柜台、得来速、排队入口二维码立即失效，需要重新打印换上；已扫码的顾客也要重新扫描。",
       "label": "二维码更换",
       "neverRotated": "尚未更换过",
       "restore": "换回上一组",
       "restoreConfirm": "换回后，上次更换前打印的二维码恢复有效，当前的二维码立即失效。确定要换回吗？",
       "restoreSuccess": "已换回上一组二维码",
       "rotate": "更换二维码",
-      "rotateConfirm": "更换后，所有已打印的桌面、柜台、得来速、候位入口二维码立即失效，需要重新下载换上；换好之前顾客无法扫码点餐或取号。按错可以再换回上一组。确定要更换吗？",
-      "rotateSuccess": "已更换二维码，请重新下载并换上",
+      "rotateConfirm": "更换后，所有已打印的桌面、柜台、得来速、排队入口二维码立即失效，需要重新打印换上；换好之前顾客无法扫码点餐或取号。按错可以再换回上一组。确定要更换吗？",
+      "rotateSuccess": "已更换二维码，请重新打印并换上",
       "rotatedAt": "上次更换"
     },
     "waitlist": {
-      "label": "候位入口二维码"
+      "label": "排队入口二维码"
     },
     "wifi": {
       "description": "打印在堂食点餐桌卡的二维码下方，方便堂食顾客连接。",
@@ -298,6 +383,17 @@
     "label": "位置"
   },
   "logo": "标志",
+  "manualPrint": {
+    "copies": {
+      "label": "份数"
+    },
+    "description": "用发票打印机打印纯文本便条",
+    "text": {
+      "label": "便条内容",
+      "placeholder": "例如：明天早上先解冻鲜虾 2 包"
+    },
+    "title": "打印便条"
+  },
   "members": {
     "actions": {
       "batchRemoveMember": {
@@ -393,16 +489,40 @@
     "label": "加入状态",
     "notJoined": "未加入"
   },
+  "menuSettings": {
+    "actions": {
+      "updateMenuSettings": {
+        "success": "成功更新 {name} 的菜单权限",
+        "title": "编辑菜单权限"
+      }
+    },
+    "allowLocalMenuItems": {
+      "helperText": "开放后，门店可自行新增独家的分类、品项与定制选项。未开放时只能上架品牌商品目录的品项，现有的独家项目只有平台管理员能修改。",
+      "label": "门店独家品项"
+    },
+    "allowLocalPricing": {
+      "helperText": "开放后，门店可自定售价、促销价与定制选项加价。未开放时门店不能改价：没有自定售价的品项使用品牌建议售价，并自动套用品牌促销价；已自定的售价会保留。",
+      "label": "门店自定售价"
+    },
+    "label": "菜单权限",
+    "status": {
+      "allowed": "开放",
+      "notAllowed": "未开放"
+    }
+  },
   "name": {
     "label": "组织名称",
     "placeholder": "请输入您的组织名称"
   },
   "operatingType": {
+    "label": "经营类型",
     "options": {
       "direct": "直营",
       "franchise": "加盟",
       "unclassified": "未分类"
-    }
+    },
+    "success": "已更新经营类型",
+    "update": "设置经营类型"
   },
   "points": {
     "adjust": {
@@ -432,7 +552,7 @@
       "createdAt": "建立时间",
       "expiresAt": "到期日",
       "note": "调整原因",
-      "orderNumber": "订单编号",
+      "confirmationNumber": "订单编号",
       "points": "猫罐头",
       "remainingPoints": "剩余猫罐头",
       "type": "类型",
@@ -468,6 +588,7 @@
       "label": "操作",
       "remove": {
         "confirm": "确定要删除 <bold>{period}</bold> 的特殊营业日吗？",
+        "pastDays": "这段期间已经开始，删除后已过的日期也会改以平常的营业时间计算，可能影响盈亏平衡的营业天数。要提早恢复营业，请改为编辑结束日期。",
         "success": "已删除特殊营业日",
         "title": "删除特殊营业日"
       },
@@ -485,15 +606,20 @@
       "process": {
         "confirm": "确定要取消并通知以下项目吗？处理后无法恢复。",
         "manualRefund": "{count} 笔需另外退款的订单不会处理",
-        "refund": "{count} 笔已付款订单经绿界全额退款，并发信通知顾客",
+        "refund": "取消 {count} 笔已付款订单，已付金额全额退回，并发信通知顾客",
+        "reservations": "取消 {count} 笔订位，并发邮件通知顾客",
         "tickets": "取消 {count} 个排队号码，并发信通知顾客",
         "title": "取消并通知",
-        "unpaid": "取消 {count} 笔未付款订单"
+        "unpaid": "取消 {count} 笔未付款订单，并发信通知顾客"
       },
       "refundOrders": {
-        "label": "可经绿界退款的订单（{count} 笔）"
+        "label": "可自动取消并退款的订单（{count} 笔）"
+      },
+      "reservations": {
+        "label": "订位（{count} 笔）"
       },
       "results": {
+        "interrupted": "其余项目还没有确认结果，请再按一次「取消并通知」；已处理的不会重复退款。",
         "retry": "处理失败的项目维持原状，可再按一次「取消并通知」。",
         "status": {
           "cancelled": "已取消",
@@ -538,6 +664,67 @@
     "label": "状态",
     "open": "营业中",
     "closed": "已停业"
+  },
+  "tablets": {
+    "label": "平板",
+    "hint": "在店内平板打开下方的平板模式网址后，点击“新增平板”输入画面上的 8 位代码；也可以用手机扫描平板上的二维码，会直接带入代码。",
+    "link": {
+      "title": "平板模式网址",
+      "description": "要设置新平板，或平板主屏幕上的图标不见时，用平板扫描这个二维码，或在平板的浏览器输入网址。",
+      "qrCode": "打开平板模式的二维码",
+      "url": "网址",
+      "steps": {
+        "order": "第一次设置时先完成绑定，再把这一页添加到主屏幕，之后点击“平板模式”图标就能打开。",
+        "ipad": "iPad：用 Safari 打开，轻点“共享”→“查看更多”→“添加到主屏幕”，打开“作为网页 App 打开”，再轻点“添加”。",
+        "android": "Android 平板：用 Chrome 打开，点按地址栏右侧的“更多”→“安装并创建快捷方式”→“安装”。",
+        "restore": "图标被删除时，按同样的步骤加回来。如果又出现绑定代码，请重新批准，并撤销列表里旧的那一台。"
+      }
+    },
+    "pairing": {
+      "action": "批准这台平板",
+      "message": "平板代码 {code} 等待批准，将绑定到“{name}”。批准前请确认这台平板放在这家门店。",
+      "selectStore": "请选择平板所在的门店"
+    },
+    "actions": {
+      "label": "操作",
+      "create": {
+        "title": "新增平板",
+        "success": "已批准“{name}”，平板会在几秒内自动进入平板模式"
+      },
+      "revoke": {
+        "title": "撤销平板",
+        "confirm": "确定要撤销 <bold>{name}</bold> 吗？这台平板的绑定会立即失效，要再使用必须重新绑定。",
+        "success": "已撤销“{name}”"
+      }
+    },
+    "code": {
+      "label": "绑定代码",
+      "placeholder": "例如 ABCD2345",
+      "helperText": "平板画面上显示的 8 位代码，10 分钟内有效"
+    },
+    "name": {
+      "label": "名称",
+      "placeholder": "例如：柜台左"
+    },
+    "purpose": {
+      "label": "用途",
+      "order": "点餐",
+      "waitlist": "排队取号",
+      "helperText": {
+        "order": "只能堂食或外带点餐，不能取号",
+        "waitlist": "只能取排队号码，不能点餐"
+      }
+    },
+    "claimed": {
+      "label": "状态",
+      "true": "使用中",
+      "false": "尚未领取"
+    },
+    "lastSeenAt": {
+      "label": "最后上线",
+      "never": "尚未上线"
+    },
+    "createdAt": "新增时间"
   },
   "taxRegistration": {
     "label": "税籍",
@@ -594,9 +781,6 @@
     },
     "createdAt": "创建时间",
     "label": "团队",
-    "members": {
-      "empty": "此团队暂无成员"
-    },
     "name": {
       "label": "团队名称",
       "placeholder": "请输入您的团队名称"

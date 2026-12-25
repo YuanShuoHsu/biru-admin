@@ -22,6 +22,13 @@ export const BASE_UNIT_CODES: Record<UnitCode, BaseUnitCode> = {
   MLT: "MLT",
 };
 
+const SELECTABLE_UNIT_CODES: UnitCode[] = ["GRM", "KGM", "H87"];
+
+export const unitCodeOptionsOf = (current?: UnitCode | null): UnitCode[] =>
+  current && BASE_UNIT_CODES[current] === "MLT"
+    ? [...SELECTABLE_UNIT_CODES, "MLT", "LTR"]
+    : SELECTABLE_UNIT_CODES;
+
 export const PURCHASE_ORDER_STATUS_COLORS: Record<
   PurchaseOrderStatus,
   ChipProps["color"]
@@ -32,6 +39,8 @@ export const PURCHASE_ORDER_STATUS_COLORS: Record<
   received: "success",
   submitted: "info",
 };
+
+export const PIECE_UNIT_TEXT_MAX_LENGTH = 20;
 
 export const SHELF_LIFE_DAYS_MAX = 3650;
 

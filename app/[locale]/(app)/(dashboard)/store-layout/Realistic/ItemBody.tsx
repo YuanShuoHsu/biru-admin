@@ -1,6 +1,7 @@
 "use client";
 
-import { Suspense, useMemo } from "react";
+import { catchError } from "next/error";
+import { Suspense, useEffect, useMemo } from "react";
 import { Material, Mesh } from "three";
 
 import { ghostSurface } from "../ghost";
@@ -164,6 +165,20 @@ const Model = ({ ghost, item, url }: ModelProps) => {
   return <primitive object={model} position-y={-item.height / 2} />;
 };
 
+const ModelFallback = ({ ghost, item, url }: ModelProps) => {
+  // useGLTF 會快取失敗的結果，不清掉的話重新進入頁面也不會再下載
+  useEffect(() => {
+    useGLTF.clear(url);
+  }, [url]);
+
+  return <Block ghost={ghost} item={item} />;
+};
+
+// https://nextjs.org/docs/app/api-reference/functions/catchError
+const ModelErrorBoundary = catchError((props: ModelProps) => (
+  <ModelFallback {...props} />
+));
+
 const ItemBody = ({ ghost, item }: ItemBodyProps) => {
   if (item.label === "table") return null;
 
@@ -171,9 +186,11 @@ const ItemBody = ({ ghost, item }: ItemBodyProps) => {
 
   if (url)
     return (
-      <Suspense fallback={<Block ghost={ghost} item={item} />}>
-        <Model ghost={ghost} item={item} url={url} />
-      </Suspense>
+      <ModelErrorBoundary ghost={ghost} item={item} key={url} url={url}>
+        <Suspense fallback={<Block ghost={ghost} item={item} />}>
+          <Model ghost={ghost} item={item} url={url} />
+        </Suspense>
+      </ModelErrorBoundary>
     );
 
   if (item.label === "plant") return <Plant ghost={ghost} item={item} />;

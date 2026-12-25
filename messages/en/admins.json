@@ -38,6 +38,7 @@
         "label": "Confirm password",
         "placeholder": "Please confirm your password"
       },
+      "emailHint": "The user receives a verification email the first time they sign in with a password, and can sign in once it is verified.",
       "firstName": {
         "label": "First name",
         "placeholder": "Please enter your first name"
@@ -99,6 +100,7 @@
         "label": "Bio",
         "placeholder": "Please enter your bio"
       },
+      "emailChangeHint": "The new email must be verified after you save. The member receives a verification email the next time they sign in with a password, and cannot sign in with a password until it is verified.",
       "firstName": {
         "label": "First name",
         "placeholder": "Please enter your first name"
@@ -126,6 +128,11 @@
         "title": "Batch Revoke Sessions"
       },
       "label": "Actions",
+      "resetTwoFactor": {
+        "confirm": "Reset two-step verification for <bold>{email}</bold>? Confirm their identity in person first. Their authenticator app, backup codes and all passkeys will be removed, and they will be signed out of every device. Staff must set it up again before they can use the admin site. We will email them about this.",
+        "success": "Two-step verification reset for {email}",
+        "title": "Reset two-step verification"
+      },
       "revokeUserSession": {
         "success": "Revoked a session for {email}",
         "title": "Revoke session"
@@ -157,10 +164,18 @@
     "subscribed": "Subscribed",
     "unsubscribed": "Unsubscribed"
   },
+  "emailVerified": {
+    "label": "Email verification",
+    "unverified": "Not verified",
+    "verified": "Verified"
+  },
   "bio": "Bio",
   "image": "Avatar",
   "label": "Users",
   "name": "Name",
+  "phoneNumber": {
+    "label": "Phone"
+  },
   "role": {
     "admin": "Platform Admin",
     "label": "Role",

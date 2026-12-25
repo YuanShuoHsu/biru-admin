@@ -1,21 +1,8 @@
 {
-  "cart": {
-    "back": "メニューに戻る",
-    "next": "レジへ進む",
-    "quantityExceedsStock": "{label} 残り {stock} 個",
-    "title": "カート",
-    "totalQuantity": "合計 {quantity} 点",
-    "view": "カートを見る"
-  },
   "checkout": {
-    "back": "カートに戻る",
     "coupon": {
-      "available": "利用可能なクーポン",
-      "discount": "割引",
       "label": "クーポンコード",
-      "minSubtotal": "{amount} 以上で利用可能",
-      "placeholder": "あなたのクーポンコードを入力してください",
-      "wallet": "マイクーポン"
+      "placeholder": "あなたのクーポンコードを入力してください"
     },
     "customer": {
       "countryCode": {
@@ -66,72 +53,22 @@
       "Credit": "クレジットカード",
       "iPASS": "iPASS MONEY",
       "Jkopay": "街口Pay",
-      "pickupUnavailable": "オンライン受取ではご利用いただけません",
       "TWQR": "モバイル決済",
       "WeiXin": "WeChat Pay"
     },
-    "paymentMethod": "お支払い方法",
     "pickupTime": {
       "label": "受け取り時間"
-    },
-    "placeOrder": "注文する",
-    "title": "お客様情報",
-    "tradeDesc": "お食事代"
+    }
   },
   "complete": {
-    "backToMenu": "続けて注文する",
-    "copied": "注文番号をコピーしました",
-    "error": {
-      "subtitle": "決済が完了しませんでした。もう一度お試しいただくか、スタッフにお声がけください。",
-      "title": "決済に失敗しました"
-    },
-    "pickupLocation": "受け取り場所",
-    "pickupNumber": "受け取り番号",
-    "success": {
-      "subtitle": "ご注文を承りました。お料理を準備しています",
-      "title": "決済が完了しました"
-    },
-    "summary": {
-      "title": "注文明細"
-    },
-    "transaction": {
-      "amount": "お支払い金額",
-      "mode": "注文方法",
-      "paid": "支払い済み",
-      "paymentDate": "お支払い日時",
-      "paymentMethod": "お支払い方法",
-      "status": "取引ステータス",
-      "title": "取引情報",
-      "tradeNo": "ECPay取引番号",
-      "unpaid": "支払い待ち"
-    },
     "invoice": {
-      "copied": "インボイス番号をコピーしました",
-      "invoiceDate": "発行日時",
       "status": {
-        "issued": "発行済み",
-        "issuing": "発行中",
-        "label": "発行ステータス",
-        "pending": "発行待ち",
-        "voided": "無効"
-      },
-      "title": "インボイス情報"
-    },
-    "notFound": {
-      "subtitle": "リンクが不完全か、有効期限が切れている可能性があります。注文後に表示されたページからご確認いただくか、スタッフにお声がけください。",
-      "title": "注文が見つかりません"
-    },
-    "pending": {
-      "retry": "もう一度支払う",
-      "subtitle": "ご注文は作成されましたが、お支払いが確認できていません。すでにお支払い済みの場合はこのページが間もなく更新されます。まだの場合はスタッフにお声がけください。",
-      "title": "お支払いが未完了です"
+        "label": "発行ステータス"
+      }
     }
   },
   "label": "注文",
   "menuItem": {
-    "addOn": "追加",
-    "availableHours": "提供時間 {value}",
-    "calories": "{value} kcal",
     "diet": {
       "DiabeticDiet": "糖尿病食",
       "GlutenFreeDiet": "グルテンフリー",
@@ -145,12 +82,6 @@
       "VeganDiet": "ビーガン",
       "VegetarianDiet": "ベジタリアン"
     },
-    "outsideAvailableHours": "提供時間外",
-    "preparationTime": "提供まで約{value}分",
-    "promoUntil": "{date}まで",
-    "recommended": "おすすめ",
-    "selectAtLeast": "{count}個以上お選びください",
-    "selectUpTo": "最大{count}個まで選択できます",
     "servingTemperatureLevels": {
       "Hot": "ホット",
       "LessIce": "氷少なめ",
@@ -159,7 +90,13 @@
       "RegularIce": "氷普通",
       "Warm": "ぬるめ"
     },
-    "stockLeft": "残り {stock}",
+    "spiceLevels": {
+      "ExtraSpicy": "大辛",
+      "LittleSpicy": "小辛",
+      "MediumSpicy": "中辛",
+      "MildSpicy": "ほんのり辛口",
+      "NotSpicy": "辛さなし"
+    },
     "sweetnessLevels": {
       "FullSugar": "砂糖普通",
       "HalfSugar": "砂糖半分",
@@ -171,8 +108,7 @@
   },
   "mode": {
     "counter": {
-      "label": "店頭お持ち帰り",
-      "unavailable": "店頭お持ち帰りは対象外"
+      "label": "店頭お持ち帰り"
     },
     "dineIn": {
       "label": "店内",
@@ -186,24 +122,17 @@
       "tableNumber": {
         "label": "テーブル",
         "value": "テーブル {tableNumber}"
-      },
-      "unavailable": "店内は対象外"
+      }
     },
     "driveThru": {
-      "label": "ニャンスルー",
-      "unavailable": "ニャンスルーは対象外"
+      "label": "ニャンスルー"
     },
     "pickup": {
-      "label": "オンライン受取",
-      "unavailable": "オンライン受取は対象外"
+      "label": "オンライン受取"
     },
     "storeSlug": {
-      "selectTable": "テーブルを選択",
       "tableNumber": {
-        "latest": "新着商品",
-        "new": "新着",
         "search": {
-          "noResults": "該当する商品が見つかりません",
           "placeholder": "あなたのメニュー名を入力してください"
         },
         "stepper": {
@@ -216,9 +145,7 @@
           "complete": {
             "label": "完了"
           }
-        },
-        "top": "TOP",
-        "topSold": "人気商品"
+        }
       }
     }
   },

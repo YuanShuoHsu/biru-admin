@@ -8,6 +8,8 @@ import useSWR from "swr";
 import { MODE_COLORS } from "@/constants/orderMode";
 import { STATUS_COLORS, STATUS_TEXT_COLORS } from "@/constants/orders";
 
+import { useCustomerMilestones } from "@/hooks/useCustomerMilestones";
+import { useFormatMoney } from "@/hooks/useFormatMoney";
 import {
   canCancelInvoicePrint,
   canIssueInvoice,
@@ -16,6 +18,7 @@ import {
   canResolveInvoicePrint,
   canVoidInvoice,
   useOrderActions,
+  usePrintDetailBlocker,
   usePrintInvoiceBlocker,
 } from "@/hooks/useOrderActions";
 import { useOrderModeLabel } from "@/hooks/useOrderModeLabel";
@@ -23,7 +26,7 @@ import { useSocketConnection } from "@/hooks/useSocketConnection";
 
 import { menuSocket } from "@/app/socket";
 
-import { Person, Schedule } from "@mui/icons-material";
+import { EmojiEvents, Payments, Person, Schedule } from "@mui/icons-material";
 import {
   Button,
   Chip,
@@ -34,6 +37,7 @@ import {
 } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
+import CashReceivedText from "@/app/[locale]/(app)/(dashboard)/orders/CashReceivedText";
 import PrintJobChip from "@/components/PrintJobChip";
 import SelectAllTransferList, {
   type SelectAllTransferListAction,
@@ -43,10 +47,15 @@ import SpecialHoursAffectedAlert from "@/components/SpecialHoursAffectedAlert";
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
 import { orderFlowStatusValues } from "@/types/api";
-import type { AdminOrderBoardColumn, OrderStatus } from "@/types/orders";
+import type {
+  AdminOrderBoardColumn,
+  AdminOrderResponse,
+  OrderStatus,
+} from "@/types/orders";
 import type { Organization } from "@/types/organizations";
 
 import { fetcher } from "@/utils/fetcher";
+import { isCashDue } from "@/utils/orderPayments";
 
 const POLL_INTERVAL_MS = 15_000;
 
@@ -54,7 +63,7 @@ const StyledStack = styled(Stack)(({ theme }) => ({
   flexWrap: "wrap",
   justifyContent: "space-between",
   alignItems: "center",
-  columnGap: theme.spacing(1),
+  gap: theme.spacing(0.5, 1),
 }));
 
 const MetaStack = styled(Stack)(({ theme }) => ({
@@ -101,11 +110,14 @@ const OrdersBoard = ({
   const { setDialog } = useDialogStore((state) => state);
 
   const format = useFormatter();
+  const formatMoney = useFormatMoney();
 
   const tCommon = useTranslations("common");
   const getOrderModeLabel = useOrderModeLabel();
 
   const tOrders = useTranslations("orders");
+
+  const { getMilestoneLabel, notifyMilestones } = useCustomerMilestones();
 
   const { isConnected } = useSocketConnection(menuSocket);
 
@@ -123,15 +135,19 @@ const OrdersBoard = ({
     handleConfirmResetInvoicePrint,
     handleConfirmStatusAction,
     handleConfirmVoidInvoice,
+    handlePrintDetail,
     handleRefund,
     handleResolveInvoicePrint,
     handleUpdateCustomer,
     handleViewOrder,
+    pendingDetailPrintOrderIds,
     pendingInvoicePrintOrderIds,
   } = useOrderActions(organizationSlug, mutate);
 
   const { blockedBy: printInvoiceBlockedBy, tooltip: printInvoiceTooltip } =
     usePrintInvoiceBlocker(organizationSlug);
+
+  const printDetailBlockedReason = usePrintDetailBlocker(organizationSlug);
 
   const columns = useMemo(
     () =>
@@ -177,6 +193,12 @@ const OrdersBoard = ({
               loading: pendingInvoicePrintOrderIds.has(order.id),
               onClick: () => handleConfirmPrintInvoice(order),
             },
+            order.detailPrintable && {
+              disabledReason: printDetailBlockedReason ?? undefined,
+              label: tOrders("actions.printDetail.title"),
+              loading: pendingDetailPrintOrderIds.has(order.id),
+              onClick: () => void handlePrintDetail(order),
+            },
             canResolveInvoicePrint(order) && {
               label: tOrders("actions.resolveInvoicePrint.title"),
               onClick: () => handleResolveInvoicePrint(order),
@@ -221,6 +243,15 @@ const OrdersBoard = ({
                 {order.invoice?.printJob && (
                   <PrintJobChip printJob={order.invoice.printJob} />
                 )}
+                {order.customerMilestones?.map((milestone) => (
+                  <Chip
+                    color="primary"
+                    icon={<EmojiEvents />}
+                    key={milestone.scope}
+                    label={getMilestoneLabel(milestone)}
+                    size="small"
+                  />
+                ))}
               </StyledStack>
             ),
             secondary: (
@@ -233,6 +264,21 @@ const OrdersBoard = ({
                     </DetailsTypography>
                   </MetaItemStack>
                 </MetaStack>
+                {isCashDue(order) && (
+                  <MetaStack direction="row">
+                    <MetaItemStack direction="row">
+                      <Payments fontSize="inherit" />
+                      <Typography variant="caption">
+                        {tOrders("board.cashDue", {
+                          amount: formatMoney(
+                            Number(order.total),
+                            order.items[0]?.priceCurrency,
+                          ),
+                        })}
+                      </Typography>
+                    </MetaItemStack>
+                  </MetaStack>
+                )}
                 {order.pickupTime && (
                   <MetaStack direction="row">
                     <MetaItemStack direction="row">
@@ -274,6 +320,8 @@ const OrdersBoard = ({
       canCreateRefund,
       canVoidInvoices,
       format,
+      formatMoney,
+      getMilestoneLabel,
       getOrderModeLabel,
       handleCancelInvoicePrint,
       handleConfirmIssueInvoice,
@@ -281,11 +329,14 @@ const OrdersBoard = ({
       handleConfirmResetInvoicePrint,
       handleConfirmStatusAction,
       handleConfirmVoidInvoice,
+      handlePrintDetail,
       handleRefund,
       handleResolveInvoicePrint,
       handleUpdateCustomer,
       handleViewOrder,
+      pendingDetailPrintOrderIds,
       pendingInvoicePrintOrderIds,
+      printDetailBlockedReason,
       printInvoiceBlockedBy,
       printInvoiceTooltip,
       tOrders,
@@ -306,7 +357,7 @@ const OrdersBoard = ({
     const orderNumbers = getOrderNumbers(ids);
 
     try {
-      await fetcher(
+      const updated = await fetcher<AdminOrderResponse[]>(
         `/api/organizations/${organizationSlug}/orders/transitions/${toStatus}`,
         {
           method: "PATCH",
@@ -323,6 +374,7 @@ const OrdersBoard = ({
         }),
         { variant: "success" },
       );
+      notifyMilestones(updated);
     } finally {
       mutate();
     }
@@ -343,19 +395,25 @@ const OrdersBoard = ({
     new Promise<boolean>((resolve) => {
       setDialog({
         content: (
-          <DialogContentText>
-            {tOrders.rich("actions.updateStatus.confirm.default", {
-              bold: (chunks) => <strong>{chunks}</strong>,
-              count: ids.length,
-              orderNumbers: getOrderNumbers(ids),
-              status: tOrders(`status.${toStatus}`),
-              statusText: (chunks) => (
-                <StatusText as="strong" status={toStatus}>
-                  {chunks}
-                </StatusText>
-              ),
-            })}
-          </DialogContentText>
+          <>
+            <DialogContentText>
+              {tOrders.rich("actions.updateStatus.confirm.default", {
+                bold: (chunks) => <strong>{chunks}</strong>,
+                count: ids.length,
+                orderNumbers: getOrderNumbers(ids),
+                status: tOrders(`status.${toStatus}`),
+                statusText: (chunks) => (
+                  <StatusText as="strong" status={toStatus}>
+                    {chunks}
+                  </StatusText>
+                ),
+              })}
+            </DialogContentText>
+            <CashReceivedText
+              orders={orders.filter(({ id }) => ids.includes(id))}
+              toStatus={toStatus}
+            />
+          </>
         ),
         onCancel: async () => resolve(false),
         onConfirm: async () => {

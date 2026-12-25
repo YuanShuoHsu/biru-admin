@@ -3,7 +3,7 @@
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
 import { QRCodeCanvas } from "qrcode.react";
-import { useCallback, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import useSWR, { useSWRConfig } from "swr";
 
@@ -12,13 +12,13 @@ import {
   useKitchenStationFormSchema,
 } from "./definitions";
 import RenameKitchenStationDialog from "./RenameKitchenStationDialog";
-import UpdateDineInTableCountDialog from "./UpdateDineInTableCountDialog";
 import UpdateWifiDialog from "./UpdateWifiDialog";
 
 import CopyField from "@/components/CopyField";
 import ErrorAlert from "@/components/ErrorAlert";
 import FormBox from "@/components/FormBox";
 import { StyledCardContent } from "@/components/FormCard";
+import QrCardPrintButton from "@/components/QrCardPrintButton";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 
@@ -32,6 +32,7 @@ import {
   Card,
   Chip,
   DialogContentText,
+  MenuItem,
   Stack,
   TextField,
   Typography,
@@ -48,6 +49,7 @@ import type {
   OrderQrSecretResponse,
 } from "@/types/orders";
 import type {
+  DiningTablesResponse,
   InvoicePrinterSetting,
   OrganizationResponse,
   OrganizationWifi,
@@ -93,9 +95,16 @@ const CardsStack = styled(Stack)(({ theme }) => ({
 interface OrderQrCodeProps {
   fileName: string;
   orderUrl: string;
+  organizationSlug: string;
+  printPath: string;
 }
 
-const OrderQrCode = ({ fileName, orderUrl }: OrderQrCodeProps) => {
+const OrderQrCode = ({
+  fileName,
+  orderUrl,
+  organizationSlug,
+  printPath,
+}: OrderQrCodeProps) => {
   const qrCodeRef = useRef<HTMLCanvasElement>(null);
 
   const tOrganizations = useTranslations("organizations");
@@ -128,58 +137,42 @@ const OrderQrCode = ({ fileName, orderUrl }: OrderQrCodeProps) => {
         >
           {tOrganizations("inStore.download")}
         </Button>
+        <QrCardPrintButton
+          label={tOrganizations("inStore.print.slip")}
+          organizationSlug={organizationSlug}
+          path={printPath}
+        />
       </ActionsStack>
     </>
   );
 };
 
 interface DineInQrCodeCardProps {
-  canUpdateTableCount: boolean;
-  organization: OrganizationResponse;
+  organizationSlug: string;
 }
 
-const DineInQrCodeCard = ({
-  canUpdateTableCount,
-  organization: initialOrganization,
-}: DineInQrCodeCardProps) => {
-  const [organization, setOrganization] = useState(initialOrganization);
-  const [tableNumber, setTableNumber] = useState("");
-
-  const { setDialog } = useDialogStore((state) => state);
+const DineInQrCodeCard = ({ organizationSlug }: DineInQrCodeCardProps) => {
+  const [selectedTableNumber, setSelectedTableNumber] = useState("");
 
   const tCommon = useTranslations("common");
   const tOrganizations = useTranslations("organizations");
 
-  const { dineInTableCount, slug: organizationSlug } = organization;
-
-  const isValidTableNumber =
-    /^[1-9]\d*$/.test(tableNumber) &&
-    Number(tableNumber) <= (dineInTableCount ?? 0);
-  const isInvalidTableNumber = !!tableNumber && !isValidTableNumber;
-
-  const fetchOrganization = useCallback(async () => {
-    const data = await fetcher<OrganizationResponse>(
-      `/api/organizations/${organizationSlug}`,
-    );
-
-    setOrganization(data);
-  }, [organizationSlug]);
-
-  const handleUpdateTableCount = () =>
-    setDialog({
-      content: (
-        <UpdateDineInTableCountDialog
-          fetchOrganization={fetchOrganization}
-          organization={organization}
-        />
-      ),
-      formId: "update-dine-in-table-count-form",
-      open: true,
-      title: tOrganizations("inStore.dineIn.actions.updateTableCount.title"),
-    });
+  const {
+    data: diningTables,
+    error: diningTablesError,
+    mutate: mutateDiningTables,
+  } = useSWR<DiningTablesResponse>(
+    `/api/organizations/${organizationSlug}/dining-tables`,
+  );
+  const tables = diningTables?.tables ?? [];
+  const tableNumber = tables.some(
+    ({ tableNumber }) => String(tableNumber) === selectedTableNumber,
+  )
+    ? selectedTableNumber
+    : "";
 
   const { data, error, mutate } = useSWR<DineInTableTokenResponse>(
-    isValidTableNumber
+    tableNumber
       ? `/api/organizations/${organizationSlug}/dine-in-tables/${tableNumber}/token`
       : null,
   );
@@ -194,50 +187,63 @@ const DineInQrCodeCard = ({
         <BoldTypography color="textSecondary" variant="subtitle2">
           {tOrganizations("inStore.dineIn.label")}
         </BoldTypography>
-        {dineInTableCount ? (
+        {!diningTables && diningTablesError && (
+          <ErrorAlert onRetry={() => mutateDiningTables()} />
+        )}
+        {tables.length > 0 && (
           <Typography variant="body2">
             {tOrganizations("inStore.dineIn.tableCount.label")}
             {tCommon("colon")}
             {tOrganizations("inStore.dineIn.tableCount.value", {
-              count: dineInTableCount,
+              count: tables.length,
             })}
           </Typography>
-        ) : (
+        )}
+        {diningTables && !tables.length && (
           <Alert severity="info">
             {tOrganizations("inStore.dineIn.tableCount.notSet")}
           </Alert>
         )}
-        {canUpdateTableCount && (
-          <ActionsStack direction="row">
-            <Button onClick={handleUpdateTableCount} variant="outlined">
-              {tOrganizations("inStore.dineIn.actions.updateTableCount.title")}
-            </Button>
-          </ActionsStack>
-        )}
-        {!!dineInTableCount && (
+        <ActionsStack direction="row">
+          <Button
+            href={`/organizations/${organizationSlug}/dining-tables`}
+            variant="outlined"
+          >
+            {tOrganizations("inStore.dineIn.manageTables")}
+          </Button>
+          {tables.length > 0 && (
+            <QrCardPrintButton
+              confirmMessage={tOrganizations("inStore.print.allTablesConfirm", {
+                count: tables.length,
+              })}
+              label={tOrganizations("inStore.print.allTables")}
+              organizationSlug={organizationSlug}
+              path="dine-in-tables/print"
+            />
+          )}
+        </ActionsStack>
+        {tables.length > 0 && (
           <TextField
-            error={isInvalidTableNumber}
-            helperText={
-              isInvalidTableNumber
-                ? tOrganizations("inStore.dineIn.tableNumber.invalid", {
-                    count: dineInTableCount,
-                  })
-                : tOrganizations("inStore.dineIn.tableNumber.helperText")
-            }
+            helperText={tOrganizations("inStore.dineIn.tableNumber.helperText")}
             label={tOrganizations("inStore.dineIn.tableNumber.label")}
-            onChange={(event) => setTableNumber(event.target.value)}
-            placeholder={tOrganizations(
-              "inStore.dineIn.tableNumber.placeholder",
-            )}
-            slotProps={{ htmlInput: { inputMode: "numeric" } }}
+            onChange={(event) => setSelectedTableNumber(event.target.value)}
+            select
             value={tableNumber}
-          />
+          >
+            {tables.map(({ id, tableNumber }) => (
+              <MenuItem key={id} value={String(tableNumber)}>
+                {tOrganizations("diningTables.table", { number: tableNumber })}
+              </MenuItem>
+            ))}
+          </TextField>
         )}
         {!data && error && <ErrorAlert onRetry={() => mutate()} />}
         {orderUrl && (
           <OrderQrCode
             fileName={`table-${tableNumber}-${organizationSlug}.png`}
             orderUrl={orderUrl}
+            organizationSlug={organizationSlug}
+            printPath={`dine-in-tables/print?${new URLSearchParams({ tableNumber })}`}
           />
         )}
       </StyledCardContent>
@@ -277,6 +283,8 @@ const OrderModeQrCodeCard = ({
           <OrderQrCode
             fileName={`${mode}-${organizationSlug}.png`}
             orderUrl={orderUrl}
+            organizationSlug={organizationSlug}
+            printPath={`order-modes/${apiMode}/print`}
           />
         )}
       </StyledCardContent>
@@ -310,6 +318,8 @@ const WaitlistQrCodeCard = ({ organizationSlug }: WaitlistQrCodeCardProps) => {
           <OrderQrCode
             fileName={`waitlist-${organizationSlug}.png`}
             orderUrl={waitlistUrl}
+            organizationSlug={organizationSlug}
+            printPath="waitlist/qr-print"
           />
         )}
       </StyledCardContent>
@@ -318,10 +328,11 @@ const WaitlistQrCodeCard = ({ organizationSlug }: WaitlistQrCodeCardProps) => {
 };
 
 interface WifiCardProps {
+  closed: boolean;
   organizationSlug: string;
 }
 
-const WifiCard = ({ organizationSlug }: WifiCardProps) => {
+const WifiCard = ({ closed, organizationSlug }: WifiCardProps) => {
   const { setDialog } = useDialogStore((state) => state);
 
   const tCommon = useTranslations("common");
@@ -378,7 +389,11 @@ const WifiCard = ({ organizationSlug }: WifiCardProps) => {
               </Alert>
             )}
             <ActionsStack direction="row">
-              <Button onClick={() => handleUpdate(data)} variant="outlined">
+              <Button
+                disabled={closed}
+                onClick={() => handleUpdate(data)}
+                variant="outlined"
+              >
                 {tOrganizations("inStore.wifi.update")}
               </Button>
             </ActionsStack>
@@ -453,10 +468,14 @@ const DiningRulesCard = ({ organization }: DiningRulesCardProps) => {
 };
 
 interface OrderQrSecretCardProps {
+  closed: boolean;
   organizationSlug: string;
 }
 
-const OrderQrSecretCard = ({ organizationSlug }: OrderQrSecretCardProps) => {
+const OrderQrSecretCard = ({
+  closed,
+  organizationSlug,
+}: OrderQrSecretCardProps) => {
   const { setDialog } = useDialogStore((state) => state);
 
   const format = useFormatter();
@@ -541,11 +560,20 @@ const OrderQrSecretCard = ({ organizationSlug }: OrderQrSecretCardProps) => {
                 : tOrganizations("inStore.qrSecret.neverRotated")}
             </Typography>
             <ActionsStack direction="row">
-              <Button color="error" onClick={handleRotate} variant="outlined">
+              <Button
+                color="error"
+                disabled={closed}
+                onClick={handleRotate}
+                variant="outlined"
+              >
                 {tOrganizations("inStore.qrSecret.rotate")}
               </Button>
               {data.restorable && (
-                <Button onClick={handleRestore} variant="outlined">
+                <Button
+                  disabled={closed}
+                  onClick={handleRestore}
+                  variant="outlined"
+                >
                   {tOrganizations("inStore.qrSecret.restore")}
                 </Button>
               )}
@@ -558,10 +586,14 @@ const OrderQrSecretCard = ({ organizationSlug }: OrderQrSecretCardProps) => {
 };
 
 interface InvoicePrinterCardProps {
+  closed: boolean;
   organizationSlug: string;
 }
 
-const InvoicePrinterCard = ({ organizationSlug }: InvoicePrinterCardProps) => {
+const InvoicePrinterCard = ({
+  closed,
+  organizationSlug,
+}: InvoicePrinterCardProps) => {
   const { setDialog } = useDialogStore((state) => state);
 
   const format = useFormatter();
@@ -720,10 +752,19 @@ const InvoicePrinterCard = ({ organizationSlug }: InvoicePrinterCardProps) => {
               </Alert>
             )}
             <ActionsStack direction="row">
-              <Button onClick={handleReset} variant="outlined">
+              <Button
+                disabled={closed}
+                onClick={handleReset}
+                variant="outlined"
+              >
                 {tOrganizations("inStore.invoicePrinter.reset")}
               </Button>
-              <Button color="error" onClick={handleRemove} variant="outlined">
+              <Button
+                color="error"
+                disabled={closed}
+                onClick={handleRemove}
+                variant="outlined"
+              >
                 {tOrganizations("inStore.invoicePrinter.remove")}
               </Button>
             </ActionsStack>
@@ -732,6 +773,7 @@ const InvoicePrinterCard = ({ organizationSlug }: InvoicePrinterCardProps) => {
           data && (
             <ActionsStack direction="row">
               <Button
+                disabled={closed}
                 loading={settingUp}
                 onClick={handleSetup}
                 variant="outlined"
@@ -747,12 +789,14 @@ const InvoicePrinterCard = ({ organizationSlug }: InvoicePrinterCardProps) => {
 };
 
 interface KitchenStationItemProps {
+  closed: boolean;
   onChanged: () => Promise<unknown>;
   organizationSlug: string;
   station: KitchenStation;
 }
 
 const KitchenStationItem = ({
+  closed,
   onChanged,
   organizationSlug,
   station: { id, name },
@@ -802,10 +846,15 @@ const KitchenStationItem = ({
   return (
     <KitchenStationStack direction="row">
       <BoldTypography variant="body1">{name}</BoldTypography>
-      <Button onClick={handleRename} variant="outlined">
+      <Button disabled={closed} onClick={handleRename} variant="outlined">
         {tOrganizations("inStore.kitchenStations.rename")}
       </Button>
-      <Button color="error" onClick={handleRemove} variant="outlined">
+      <Button
+        color="error"
+        disabled={closed}
+        onClick={handleRemove}
+        variant="outlined"
+      >
         {tOrganizations("inStore.kitchenStations.remove")}
       </Button>
     </KitchenStationStack>
@@ -813,10 +862,12 @@ const KitchenStationItem = ({
 };
 
 interface KitchenStationsCardProps {
+  closed: boolean;
   organizationSlug: string;
 }
 
 const KitchenStationsCard = ({
+  closed,
   organizationSlug,
 }: KitchenStationsCardProps) => {
   const tOrganizations = useTranslations("organizations");
@@ -875,6 +926,7 @@ const KitchenStationsCard = ({
           (stations.length ? (
             stations.map((station) => (
               <KitchenStationItem
+                closed={closed}
                 key={station.id}
                 onChanged={mutate}
                 organizationSlug={organizationSlug}
@@ -889,6 +941,7 @@ const KitchenStationsCard = ({
         {stations && (
           <AddPrinterForm onSubmit={onSubmit}>
             <TextField
+              disabled={closed}
               error={!!errors.name}
               helperText={errors.name?.message}
               label={tOrganizations("inStore.kitchenStations.name.label")}
@@ -899,7 +952,12 @@ const KitchenStationsCard = ({
               slotProps={{ htmlInput: { maxLength: 50 } }}
               {...register("name")}
             />
-            <Button loading={isSubmitting} type="submit" variant="outlined">
+            <Button
+              disabled={closed}
+              loading={isSubmitting}
+              type="submit"
+              variant="outlined"
+            >
               {tOrganizations("inStore.kitchenStations.add")}
             </Button>
           </AddPrinterForm>
@@ -910,25 +968,22 @@ const KitchenStationsCard = ({
 };
 
 interface OrganizationsSlugInStoreProps {
-  canUpdateTableCount: boolean;
   organization: OrganizationResponse;
   organizationSlug: string;
 }
 
 const OrganizationsSlugInStore = ({
-  canUpdateTableCount,
   organization,
   organizationSlug,
 }: OrganizationsSlugInStoreProps) => {
+  const closed = !!organization.closedAt;
+
   const tOrganizations = useTranslations("organizations");
 
   return (
     <CardsStack>
-      <DineInQrCodeCard
-        canUpdateTableCount={canUpdateTableCount}
-        organization={organization}
-      />
-      <WifiCard organizationSlug={organizationSlug} />
+      <DineInQrCodeCard organizationSlug={organizationSlug} />
+      <WifiCard closed={closed} organizationSlug={organizationSlug} />
       <DiningRulesCard organization={organization} />
       <OrderModeQrCodeCard
         label={tOrganizations("inStore.counter.label")}
@@ -941,9 +996,12 @@ const OrganizationsSlugInStore = ({
         organizationSlug={organizationSlug}
       />
       <WaitlistQrCodeCard organizationSlug={organizationSlug} />
-      <OrderQrSecretCard organizationSlug={organizationSlug} />
-      <InvoicePrinterCard organizationSlug={organizationSlug} />
-      <KitchenStationsCard organizationSlug={organizationSlug} />
+      <OrderQrSecretCard closed={closed} organizationSlug={organizationSlug} />
+      <InvoicePrinterCard closed={closed} organizationSlug={organizationSlug} />
+      <KitchenStationsCard
+        closed={closed}
+        organizationSlug={organizationSlug}
+      />
     </CardsStack>
   );
 };

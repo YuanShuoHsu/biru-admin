@@ -7,7 +7,8 @@ import useSWR from "swr";
 import StockCell from "../../../StockCell";
 
 import DataGrid from "@/components/DataGrid";
-import { renderEmptyableCell } from "@/components/EmptyCell";
+import EmptyCell, { renderEmptyableCell } from "@/components/EmptyCell";
+import OrderLink from "@/components/OrderLink";
 
 import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
 import { DEFAULT_PAGE_SIZE, getPageSizeOptions } from "@/constants/pagination";
@@ -235,10 +236,18 @@ const IngredientTransactions = ({
       },
       ...(canViewPurchasing ? costColumns : []),
       {
-        field: "orderNumber",
+        field: "confirmationNumber",
         filterable: false,
-        headerName: tInventory("transactions.orderNumber.label"),
-        renderCell: renderEmptyableCell,
+        headerName: tInventory("transactions.confirmationNumber.label"),
+        renderCell: ({ value }: GridRenderCellParams<InventoryTransaction>) =>
+          value ? (
+            <OrderLink
+              confirmationNumber={value}
+              organizationSlug={organizationSlug}
+            />
+          ) : (
+            <EmptyCell />
+          ),
         sortable: false,
       },
       {
@@ -247,6 +256,24 @@ const IngredientTransactions = ({
         headerName: tInventory("transactions.note.label"),
         maxWidth: 320,
         renderCell: renderEmptyableCell,
+      },
+      {
+        field: "createdByName",
+        filterable: false,
+        headerName: tInventory("transactions.createdByName.label"),
+        renderCell: renderEmptyableCell,
+        sortable: false,
+        valueGetter: (
+          value: InventoryTransaction["createdByName"],
+          { createdBy }: InventoryTransaction,
+        ) => (createdBy ? (value ?? tCommon("deletedAccount")) : null),
+      },
+      {
+        field: "createdByEmail",
+        filterable: false,
+        headerName: tInventory("transactions.createdByEmail.label"),
+        renderCell: renderEmptyableCell,
+        sortable: false,
       },
       {
         field: "createdAt",

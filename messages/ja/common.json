@@ -21,8 +21,15 @@
     "title": "読み込みに失敗しました"
   },
   "from": "〜",
+  "image": {
+    "label": "画像",
+    "remove": "画像を削除",
+    "restore": "画像を元に戻す",
+    "upload": "画像をアップロード"
+  },
   "imageProcessingFailed": "画像の処理に失敗しました",
   "increase": "増やす",
+  "language": "言語",
   "loading": "読み込み中...",
   "locales": {
     "zh-TW": "繁体中国語",

@@ -64,3 +64,42 @@ export const emitMenuWithAck = <T>(
       .then(resolve, reject)
       .finally(() => pendingEmits.delete(pending));
   });
+
+const JOIN_RETRY_MS = 30_000;
+
+export const joinMenuRoom = <T>(
+  event: string,
+  payload: Record<string, unknown>,
+  {
+    onError,
+    onJoined,
+  }: {
+    onError: (error: unknown, retrying: boolean) => void;
+    onJoined?: (response: T) => void;
+  },
+) => {
+  let left = false;
+  let retrying = false;
+  let retryTimer: ReturnType<typeof setTimeout>;
+
+  const join = () =>
+    emitMenuWithAck<T>(event, payload).then(
+      (response) => {
+        if (!left) onJoined?.(response);
+      },
+      (error) => {
+        if (left) return;
+
+        onError(error, retrying);
+        retrying = true;
+        retryTimer = setTimeout(join, JOIN_RETRY_MS);
+      },
+    );
+
+  void join();
+
+  return () => {
+    left = true;
+    clearTimeout(retryTimer);
+  };
+};

@@ -40,6 +40,8 @@ import {
   Business,
   CalendarMonth,
   CandlestickChart,
+  CardGiftcard,
+  CardMembership,
   Category,
   Checklist,
   CoffeeMaker,
@@ -48,12 +50,14 @@ import {
   Dashboard,
   Description,
   Devices,
+  Diversity3,
   Email,
+  EmojiEvents,
   EventAvailable,
   EventBusy,
   EventNote,
   EventRepeat,
-  Extension,
+  EventSeat,
   FactCheck,
   Fastfood,
   FolderShared,
@@ -69,10 +73,13 @@ import {
   Kitchen,
   LibraryBooks,
   ListAlt,
+  LocalCafe,
+  LocalOffer,
   LocalShipping,
   LocationOn,
   LockReset,
   Login,
+  LunchDining,
   Mail,
   ManageAccounts,
   ManageSearch,
@@ -98,35 +105,45 @@ import {
   Scale,
   Schedule,
   Security,
+  Sell,
   Settings,
   ShoppingCart,
   SmartToy,
   SoupKitchen,
+  SportsEsports,
   Stars,
   Storefront,
   Stroller,
   SwapVert,
   TableBar,
+  TableRestaurant,
+  TabletMac,
   Today,
   Tune,
   ViewCarousel,
   ViewInAr,
   ViewKanban,
+  VolunteerActivism,
   VpnKey,
 } from "@mui/icons-material";
 import type { SvgIconProps } from "@mui/material";
 
 import type { CashDevice } from "@/types/cashDevices";
+import type {
+  CatalogItem,
+  CatalogModifier,
+  CatalogModifierGroup,
+  CatalogSection,
+  StoreCatalogModifierListResponse,
+  StoreCatalogSectionListResponse,
+} from "@/types/catalog";
 import type { Coupon } from "@/types/coupons";
 import type { Ingredient, Supplier } from "@/types/inventory";
-import type {
-  MenuItem,
-  MenuSection,
-  Modifier,
-  ModifierGroup,
-} from "@/types/menus";
+import type { MenuItem } from "@/types/menus";
 import type { NavItem } from "@/types/navItem";
 import type { AdminOrderResponse } from "@/types/orders";
+import type { PrepaidPlan } from "@/types/prepaid";
+import type { Promotion } from "@/types/promotions";
 import type { QuantBot } from "@/types/quant";
 import type { RouteParams } from "@/types/routeParams";
 import type { WaitlistTicketDetailResponse } from "@/types/waitlist";
@@ -135,9 +152,11 @@ import {
   attendanceCalendarDate,
   DEFAULT_ATTENDANCE_CALENDAR_VIEW,
 } from "@/utils/attendance";
+import { toFetchError } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
 import { getHref } from "@/utils/href";
 import { localize } from "@/utils/locale";
+import { getOrganizationLabel } from "@/utils/organizations";
 
 type MessageKey = MessageKeys<Messages, NestedKeyOf<Messages>>;
 
@@ -202,6 +221,18 @@ const routes: Route[] = [
             label: "attendance.mine.label",
             query: ["organization", "page", "pageSize"],
             segment: "shifts",
+          },
+          {
+            icon: VolunteerActivism,
+            label: "attendance.openShifts.label",
+            query: ["organization"],
+            segment: "open-shifts",
+          },
+          {
+            icon: EventAvailable,
+            label: "attendance.availability.label",
+            query: ["organization"],
+            segment: "availability",
           },
           {
             icon: PendingActions,
@@ -279,6 +310,18 @@ const routes: Route[] = [
             label: "attendance.shifts.label",
             query: ["organization", "page", "pageSize"],
             segment: "shifts",
+          },
+          {
+            icon: EventAvailable,
+            label: "attendance.availability.label",
+            query: ["organization"],
+            segment: "availability",
+          },
+          {
+            icon: Groups,
+            label: "attendance.staffing.label",
+            query: ["date", "organization"],
+            segment: "staffing",
           },
           {
             children: [
@@ -527,6 +570,12 @@ const routes: Route[] = [
         query: ["organization", "page", "pageSize"],
         segment: "reviews",
       },
+      {
+        icon: CardMembership,
+        label: "prepaid.purchases.label",
+        query: ["organization", "page", "pageSize"],
+        segment: "prepaid",
+      },
     ],
     icon: Assignment,
     label: "orders.label",
@@ -539,77 +588,43 @@ const routes: Route[] = [
       {
         children: [
           {
-            children: [
-              auditLogsRoute,
-              {
-                children: [auditLogsRoute, recipeRoute],
-                icon: Checklist,
-                segment: "[modifierId]",
-                to: null,
-              },
-            ],
-            icon: Checklist,
-            segment: "[groupId]",
+            children: [auditLogsRoute, recipeRoute],
+            icon: Fastfood,
+            segment: "[menuItemId]",
+            to: null,
           },
         ],
-        icon: Tune,
-        label: "menus.modifierGroups.label",
+        icon: Sell,
+        label: "menus.listings.label",
         query: ["organization", "page", "pageSize"],
-        segment: "modifier-groups",
+        segment: "listings",
       },
       {
         children: [
           {
-            children: [
-              auditLogsRoute,
-              {
-                children: [
-                  {
-                    children: [
-                      {
-                        children: [auditLogsRoute],
-                        icon: Extension,
-                        label: "menus.items.addOns.label",
-                        segment: "[addOnId]",
-                        to: null,
-                      },
-                    ],
-                    icon: Extension,
-                    label: "menus.items.addOns.label",
-                    query: ["organization", "page", "pageSize"],
-                    segment: "add-ons",
-                  },
-                  auditLogsRoute,
-                  recipeRoute,
-                  {
-                    children: [
-                      {
-                        children: [auditLogsRoute],
-                        icon: Tune,
-                        label: "menus.items.modifierGroups.label",
-                        segment: "[linkId]",
-                        to: null,
-                      },
-                    ],
-                    icon: Tune,
-                    label: "menus.items.modifierGroups.label",
-                    query: ["organization", "page", "pageSize"],
-                    segment: "modifier-groups",
-                  },
-                ],
-                icon: Fastfood,
-                segment: "[menuItemId]",
-                to: null,
-              },
-            ],
+            children: [auditLogsRoute, recipeRoute],
+            icon: Checklist,
+            segment: "[modifierId]",
+            to: null,
+          },
+        ],
+        icon: Tune,
+        label: "menus.modifiers.label",
+        query: ["organization"],
+        segment: "modifiers",
+      },
+      {
+        children: [
+          {
+            children: [auditLogsRoute],
             icon: ListAlt,
-            query: ["organization", "page", "pageSize"],
-            segment: "[menuSectionId]",
+            segment: "[sectionId]",
+            to: null,
           },
         ],
         icon: Category,
         label: "menus.sections.label",
-        query: ["organization", "page", "pageSize"],
+        query: ["organization"],
         segment: "sections",
       },
     ],
@@ -668,6 +683,12 @@ const routes: Route[] = [
         label: "inventory.recipes.label",
         query: ["organization", "page", "pageSize"],
         segment: "recipes",
+      },
+      {
+        icon: LocalCafe,
+        label: "inventory.takeawayPackaging.label",
+        query: ["organization"],
+        segment: "takeaway-packaging",
       },
       {
         children: [
@@ -778,6 +799,24 @@ const routes: Route[] = [
         query: ["organization", "page", "pageSize"],
         segment: "operating-costs",
       },
+      {
+        icon: EmojiEvents,
+        label: "reports.customerMilestones.label",
+        query: ["organization"],
+        segment: "customer-milestones",
+      },
+      {
+        icon: CardGiftcard,
+        label: "reports.customerRewards.label",
+        query: ["organization"],
+        segment: "customer-rewards",
+      },
+      {
+        icon: Diversity3,
+        label: "reports.referrals.label",
+        query: ["organization"],
+        segment: "referrals",
+      },
     ],
     icon: Assessment,
     label: "reports.label",
@@ -793,6 +832,11 @@ const routes: Route[] = [
             icon: Payments,
             label: "organizations.ecpayMerchants.label",
             segment: "ecpay-merchants",
+          },
+          {
+            icon: TableRestaurant,
+            label: "organizations.diningTables.label",
+            segment: "dining-tables",
           },
           {
             icon: TableBar,
@@ -815,6 +859,11 @@ const routes: Route[] = [
             segment: "members",
           },
           {
+            icon: Tune,
+            label: "organizations.menuSettings.label",
+            segment: "menu-settings",
+          },
+          {
             icon: Stars,
             label: "organizations.points.label",
             segment: "points",
@@ -828,6 +877,11 @@ const routes: Route[] = [
             icon: EventBusy,
             label: "organizations.specialHours.label",
             segment: "special-hours",
+          },
+          {
+            icon: TabletMac,
+            label: "organizations.tablets.label",
+            segment: "tablets",
           },
           {
             icon: AccountBalance,
@@ -890,15 +944,49 @@ const routes: Route[] = [
       {
         children: [
           {
-            children: [auditLogsRoute],
-            icon: Category,
+            children: [
+              auditLogsRoute,
+              {
+                children: [
+                  auditLogsRoute,
+                  {
+                    icon: LunchDining,
+                    label: "catalog.comboGroups.label",
+                    segment: "combo-groups",
+                  },
+                ],
+                icon: Fastfood,
+                segment: "[catalogItemId]",
+                to: null,
+              },
+            ],
+            icon: ListAlt,
             segment: "[catalogSectionId]",
-            to: null,
           },
         ],
         icon: Category,
         label: "catalog.sections.label",
         segment: "sections",
+      },
+      {
+        children: [
+          {
+            children: [
+              auditLogsRoute,
+              {
+                children: [auditLogsRoute],
+                icon: Checklist,
+                segment: "[catalogModifierId]",
+                to: null,
+              },
+            ],
+            icon: Checklist,
+            segment: "[catalogModifierGroupId]",
+          },
+        ],
+        icon: Tune,
+        label: "catalog.modifierGroups.label",
+        segment: "modifier-groups",
       },
     ],
     icon: LibraryBooks,
@@ -959,6 +1047,47 @@ const routes: Route[] = [
     label: "organizations.points.label",
     segment: "points",
     to: null,
+  },
+  {
+    children: [
+      {
+        children: [
+          {
+            children: [auditLogsRoute],
+            icon: CardMembership,
+            segment: "[prepaidPlanId]",
+            to: null,
+          },
+        ],
+        icon: CardMembership,
+        label: "prepaid.plans.label",
+        segment: "plans",
+      },
+      {
+        icon: Assessment,
+        label: "prepaid.reports.label",
+        query: ["month"],
+        segment: "reports",
+      },
+    ],
+    icon: CardMembership,
+    label: "prepaid.label",
+    segment: "prepaid",
+    to: null,
+  },
+  {
+    children: [
+      {
+        children: [auditLogsRoute],
+        icon: LocalOffer,
+        segment: "[promotionId]",
+        to: null,
+      },
+    ],
+    icon: LocalOffer,
+    label: "promotions.label",
+    query: ["organization"],
+    segment: "promotions",
   },
   {
     icon: Rule,
@@ -1023,10 +1152,29 @@ const routes: Route[] = [
     to: null,
   },
   {
+    children: [
+      {
+        children: [auditLogsRoute],
+        icon: ConfirmationNumber,
+        segment: "[reservationId]",
+        to: null,
+      },
+    ],
+    icon: EventSeat,
+    label: "reservations.label",
+    query: ["organization", "date"],
+    segment: "reservations",
+  },
+  {
     icon: ViewInAr,
     label: "storeLayout.label",
     query: ["organization"],
     segment: "store-layout",
+  },
+  {
+    icon: TabletMac,
+    label: "organizations.tablets.label",
+    segment: "tablets",
   },
   {
     children: [
@@ -1132,6 +1280,11 @@ const routes: Route[] = [
     to: null,
   },
   {
+    icon: SportsEsports,
+    label: "auth.game.label",
+    segment: "game",
+  },
+  {
     children: [
       {
         icon: Gavel,
@@ -1179,17 +1332,23 @@ const findRoute = (path: string) => {
 
 const useDynamicLabels = (): Partial<Record<string, string>> => {
   const locale = useLocale();
+  const tCommon = useTranslations("common");
 
   const {
     botId,
     cashDeviceId,
+    catalogItemId,
+    catalogModifierGroupId,
+    catalogModifierId,
+    catalogSectionId,
     couponId,
-    groupId,
     ingredientId,
     menuItemId,
-    menuSectionId,
     modifierId,
     orderId,
+    prepaidPlanId,
+    promotionId,
+    sectionId,
     slug,
     supplierId,
     teamId,
@@ -1202,11 +1361,12 @@ const useDynamicLabels = (): Partial<Record<string, string>> => {
   const { data: userEmail = "" } = useSWR(
     userId ? `admin-user-${userId}` : null,
     async () => {
-      const { data } = await authClient.admin.getUser({
+      const { data, error } = await authClient.admin.getUser({
         query: { id: userId },
       });
+      if (error) throw toFetchError(error);
 
-      return data?.email;
+      return data.email;
     },
   );
 
@@ -1214,24 +1374,32 @@ const useDynamicLabels = (): Partial<Record<string, string>> => {
   const { data: organizationData } = useSWR(
     slug ? ["organization", slug] : null,
     async () => {
-      const { data } = await authClient.organization.getFullOrganization({
-        query: { organizationSlug: decodedSlug },
-      });
+      const { data, error } = await authClient.organization.getFullOrganization(
+        { query: { organizationSlug: decodedSlug } },
+      );
+      if (error) throw toFetchError(error);
 
       return data;
     },
   );
-  const organizationSlugName = organizationData?.name || "";
+  const organizationSlugName = organizationData
+    ? getOrganizationLabel(tCommon, organizationData)
+    : "";
   const teamName =
     organizationData?.teams.find(({ id }) => id === teamId)?.name || "";
 
-  const { data: menuSectionName = "" } = useSWR(
-    menuSectionId ? `/api/menu-sections/${menuSectionId}` : null,
-    async (url) => {
+  const { data: sectionName = "" } = useSWR(
+    sectionId && organizationQuery
+      ? [`/api/organizations/${organizationQuery}/catalog/sections`, sectionId]
+      : null,
+    async ([url, id]) => {
       try {
-        const { name } = await fetcher<MenuSection>(url);
+        const { data } = await fetcher<StoreCatalogSectionListResponse>(url);
 
-        return localize(name, locale);
+        return localize(
+          data.find((section) => section.id === id)?.name,
+          locale,
+        );
       } catch {
         return "";
       }
@@ -1245,6 +1413,60 @@ const useDynamicLabels = (): Partial<Record<string, string>> => {
         const { name } = await fetcher<MenuItem>(url);
 
         return localize(name, locale);
+      } catch {
+        return "";
+      }
+    },
+  );
+
+  const { data: catalogSectionName = "" } = useSWR(
+    catalogSectionId ? `/api/catalog/sections/${catalogSectionId}` : null,
+    async (url) => {
+      try {
+        const { name } = await fetcher<CatalogSection>(url);
+
+        return localize(name, locale);
+      } catch {
+        return "";
+      }
+    },
+  );
+
+  const { data: catalogItemName = "" } = useSWR(
+    catalogItemId ? `/api/catalog/items/${catalogItemId}` : null,
+    async (url) => {
+      try {
+        const { name } = await fetcher<CatalogItem>(url);
+
+        return localize(name, locale);
+      } catch {
+        return "";
+      }
+    },
+  );
+
+  const { data: catalogModifierGroupName = "" } = useSWR(
+    catalogModifierGroupId
+      ? `/api/catalog/modifier-groups/${catalogModifierGroupId}`
+      : null,
+    async (url) => {
+      try {
+        const { displayName } = await fetcher<CatalogModifierGroup>(url);
+
+        return localize(displayName, locale);
+      } catch {
+        return "";
+      }
+    },
+  );
+
+  const { data: catalogModifierName = "" } = useSWR(
+    catalogModifierId ? `/api/catalog/modifiers/${catalogModifierId}` : null,
+    async (url) => {
+      try {
+        const { displayName } = await fetcher<CatalogModifier>(url);
+
+        return localize(displayName, locale);
       } catch {
         return "";
       }
@@ -1297,6 +1519,32 @@ const useDynamicLabels = (): Partial<Record<string, string>> => {
     },
   );
 
+  const { data: prepaidPlanName = "" } = useSWR(
+    prepaidPlanId ? `/api/prepaid-plans/${prepaidPlanId}` : null,
+    async (url) => {
+      try {
+        const { name } = await fetcher<PrepaidPlan>(url);
+
+        return localize(name, locale);
+      } catch {
+        return "";
+      }
+    },
+  );
+
+  const { data: promotionName = "" } = useSWR(
+    promotionId ? `/api/promotions/${promotionId}` : null,
+    async (url) => {
+      try {
+        const { name } = await fetcher<Promotion>(url);
+
+        return localize(name, locale);
+      } catch {
+        return "";
+      }
+    },
+  );
+
   const { data: orderNumber = "" } = useSWR(
     orderId && organizationQuery
       ? `/api/organizations/${organizationQuery}/orders/${orderId}`
@@ -1343,26 +1591,21 @@ const useDynamicLabels = (): Partial<Record<string, string>> => {
     },
   );
 
-  const { data: modifierGroupName = "" } = useSWR(
-    groupId ? `/api/modifier-groups/${groupId}` : null,
-    async (url) => {
-      try {
-        const { displayName } = await fetcher<ModifierGroup>(url);
-
-        return localize(displayName, locale);
-      } catch {
-        return "";
-      }
-    },
-  );
-
   const { data: modifierName = "" } = useSWR(
-    modifierId ? `/api/modifiers/${modifierId}` : null,
-    async (url) => {
+    modifierId && organizationQuery
+      ? [
+          `/api/organizations/${organizationQuery}/catalog/modifiers`,
+          modifierId,
+        ]
+      : null,
+    async ([url, id]) => {
       try {
-        const { displayName } = await fetcher<Modifier>(url);
+        const { data } = await fetcher<StoreCatalogModifierListResponse>(url);
 
-        return localize(displayName, locale);
+        return localize(
+          data.find((modifier) => modifier.id === id)?.displayName,
+          locale,
+        );
       } catch {
         return "";
       }
@@ -1372,13 +1615,18 @@ const useDynamicLabels = (): Partial<Record<string, string>> => {
   return {
     botId: botName,
     cashDeviceId: cashDeviceName,
+    catalogItemId: catalogItemName,
+    catalogModifierGroupId: catalogModifierGroupName,
+    catalogModifierId: catalogModifierName,
+    catalogSectionId: catalogSectionName,
     couponId: couponCode,
-    groupId: modifierGroupName,
     ingredientId: ingredientName,
     menuItemId: menuItemName,
-    menuSectionId: menuSectionName,
     modifierId: modifierName,
     orderId: orderNumber,
+    prepaidPlanId: prepaidPlanName,
+    promotionId: promotionName,
+    sectionId: sectionName,
     slug: organizationSlugName,
     supplierId: supplierName,
     teamId: teamName,

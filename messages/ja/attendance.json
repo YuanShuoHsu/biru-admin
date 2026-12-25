@@ -13,7 +13,22 @@
   "availability": {
     "weekly": "毎週の勤務可能時間",
     "exceptions": "日別の例外",
-    "date": "日付"
+    "date": "日付",
+    "label": "勤務可能時間",
+    "actions": {
+      "update": "勤務可能時間を編集",
+      "addException": "日別の例外を追加",
+      "removeException": "日別の例外を削除"
+    },
+    "allDay": "終日",
+    "exceptionsEmpty": "日別の例外はありません",
+    "exceptionsHelperText": "例外はその日の毎週の時間帯に代わって適用されます。終了時刻の 00:00 はその日の終わりを表します。同じ日に複数の時間帯がある場合は、それぞれ追加してください。",
+    "hint": "毎週勤務できる時間帯を入力してください。自動シフト作成ではこの時間帯だけが使われ、未入力の場合はシフトに入りません。",
+    "storeHint": "従業員本人が入力します。管理者が代わりに変更することはできません。未入力の従業員は自動シフト作成の対象になりません。",
+    "unavailable": "終日勤務不可",
+    "updated": "勤務可能時間を更新しました",
+    "weeklyEmpty": "未入力",
+    "weeklyHelperText": "日をまたぐ時間帯は設定できません。終了時刻の 00:00 はその日の終わりを表します。"
   },
   "annualLeaveNotices": {
     "label": "年次有給休暇の通知",
@@ -36,6 +51,8 @@
   },
   "approve": "承認",
   "approveCancellation": "取消を承認",
+  "approveRevocation": "取り消しに同意",
+  "approveSwap": "交換に同意",
   "assignParentalChild": "子どもを関連付ける",
   "balances": {
     "actions": {
@@ -52,12 +69,14 @@
       },
       "create": "休暇残数を追加",
       "defer": "繰越協定を記録",
+      "edit": "休暇残数を編集",
       "revokeDeferral": "繰越協定を取り消す"
     },
     "grantedHours": "付与時間（時間）",
     "grantedMinutes": "付与時間（分）",
     "label": "休暇残数",
     "deferralReason": "協定内容",
+    "overwriteHint": "同じ従業員・休暇種類・年度の残数がすでにある場合は、加算ではなく置き換えられます",
     "saved": "{name} の{year}年の{leaveType}残数を設定しました",
     "deferralRecorded": "{name} の繰越協定を記録しました",
     "deferralRevoked": "{name} の繰越協定を取り消しました",
@@ -66,7 +85,9 @@
   "birthDate": "生年月日",
   "breaks": "休憩（分）",
   "cancelLeave": "休暇取消を申請",
+  "cancelOvertime": "残業取消を申請",
   "cancelReason": "取消理由",
+  "cancelRelease": "譲るのをやめる",
   "cancelShift": "シフト取消",
   "cancelShiftIrreversible": "<bold>{name}</bold> のシフトは現在のシフト規則を満たしていないため、取り消すと元に戻せません：{reason}",
   "caseReference": {
@@ -199,7 +220,7 @@
     "incompleteAttendance": "打刻または休暇の処理が未完了です。",
     "inconsistentDayKind": "同日のシフトで日区分が異なります。",
     "insuranceBasisOutdated": "保険の基準額が当期の等級表にありません。労働保険と健康保険の月額を確認してください。",
-    "insuranceBasisUnderDeclared": "直近の調整期間の平均賃金に対し、投保等級が申告すべき等級を下回っています。給与条件を再設定してください。",
+    "insuranceBasisUnderDeclared": "申告前 3 か月の平均賃金に対し、投保等級が申告すべき等級を下回っています。給与・保険設定の「適用開始月」をこの給与明細の月にして、もう一度保存してください。",
     "insuranceTermsRequired": "給与条件に保険情報がありません。給与条件を再設定してください。",
     "laborInsuranceExemptionInvalid": "労工保険に加入している場合は適用除外理由を選択できません。",
     "laborInsuranceRequired": "当店は 5 人以上を雇用しているため、この従業員を労工保険に加入させる必要があります。例外に該当する場合は適用除外理由を選択してください。",
@@ -234,7 +255,8 @@
     "weeklyRestRequired": "各週（月曜〜日曜）に例假 1 日と休息日 1 日が必要です。通常勤務日は最大 5 日、シフト日は最大 6 日です。",
     "weeklyScheduleRequiresReview": "週の所定労働時間が 40 時間を超えています。シフトを確認してください。",
     "withholdingTableOutdated": "今年度の給与所得源泉徴収税額表と退職所得の控除額がまだ更新されていません。",
-    "workPermitRequired": "この従業員の法的身分では有効な就労許可が必要ですが、シフトまたは出勤日が許可期間外です。"
+    "workPermitRequired": "この従業員の法的身分では有効な就労許可が必要ですが、シフトまたは出勤日が許可期間外です。",
+    "swapCounterpartPending": "先に相手の同意が必要です"
   },
   "eventAction": {
     "options": {
@@ -246,7 +268,7 @@
   },
   "eventDate": "事由発生日",
   "events": "打刻明細",
-  "extensionAgreed": "結婚休暇の6か月延長に合意済み",
+  "extensionAgreed": "結婚休暇の1年延長に合意済み",
   "graceMinutes": {
     "label": "猶予時間（分）"
   },
@@ -281,7 +303,10 @@
     "options": {
       "correction": "打刻修正",
       "leave": "休暇",
-      "overtime": "残業"
+      "overtime": "残業",
+      "swap": "シフト交換",
+      "release": "シフトを譲る",
+      "claim": "空きシフトへの応募"
     }
   },
   "label": "人事",
@@ -412,6 +437,7 @@
       "viewEvents": "打刻明細を見る"
     },
     "correctionNotStarted": "シフトがまだ始まっていません",
+    "fromToday": "今日以降のシフト",
     "label": "勤怠",
     "punch": {
       "empty": "現在打刻できるシフトはありません。",
@@ -421,6 +447,17 @@
       "locationUnavailable": "現在地を取得できません。端末の位置情報サービスをオンにして再試行するか、修正申請を行ってください。",
       "locationTimeout": "位置情報の取得がタイムアウトしました。電波の良い場所で再試行してください。",
       "retry": "再試行"
+    },
+    "terminated": "退職済みですが、過去のシフトは引き続き確認できます。打刻漏れがある場合はここで打刻修正を申請してください。管理者の承認後に最後の給与明細を確定できます。",
+    "staffMeals": {
+      "agree": "電子署名に同意",
+      "agreed": "まかない利用者名簿の電子署名に同意しました",
+      "agreedAt": "{date} に、まかない利用者名簿への電子署名に同意しました。無料分を使ってご本人のアカウントから送信した注文が署名になります。",
+      "hint": "無料分を使うには同意が必要です。無料分を使ってご本人のアカウントから送信した注文が、まかない利用者名簿への電子署名になります。いつでも撤回できます。",
+      "title": "まかない",
+      "today": "本日の無料分：まかない {meals} 食、ドリンク {drinks} 杯。出勤打刻後、ご本人のアカウントで注文すると自動で適用されます。",
+      "withdraw": "同意を撤回",
+      "withdrawn": "同意を撤回しました。今後のまかないは 15% オフで計算されます"
     }
   },
   "month": "給与月",
@@ -433,7 +470,6 @@
   },
   "name": "名前",
   "net": "手取り額",
-  "nextDay": "翌日",
   "no": "なし",
   "originalEvents": "元の打刻",
   "originalLeavePeriod": "当初の休業期間",
@@ -495,10 +531,10 @@
     "label": "給与",
     "draftReason": "試算メモ",
     "drafted": "{name} の {month} の給与明細を下書きしました",
-    "published": "{name} の {month} の給与明細を公開しました",
-    "reviewed": "{name} の {month} の給与明細を確認しました",
     "termsUpdated": "{name} の給与・保険設定を更新しました",
     "draftedAll": "{month} の給与明細 {count} 件を下書きしました",
+    "notDraft": "この給与明細はすでに下書きではないため、再試算しませんでした。",
+    "recalculate": "再試算",
     "reviewSelected": "選択した項目を確認（{count}）",
     "publishSelected": "選択した項目を公開（{count}）",
     "reviewedCount": "給与明細 {count} 件を確認しました",
@@ -516,6 +552,7 @@
       "calendarLeavePay": "産休期間賃金",
       "healthInsurance": "従業員健康保険",
       "holidayPay": "休日手当",
+      "dayOffSickPay": "休日の病気休暇手当",
       "laborInsurance": "従業員労働・雇用保険",
       "leaveDeduction": "休暇控除",
       "otherDeduction": "その他確認済み控除",
@@ -556,13 +593,28 @@
   },
   "reject": "却下",
   "rejectCancellation": "取消を却下",
+  "rejectRevocation": "取り消しに同意しない",
+  "rejectSwap": "交換に同意しない",
   "repeatWeeks": "毎週の繰り返し回数",
   "reportedAt": "報告日時",
+  "remainingMinutes": "残り時間",
   "requests": {
     "actions": {
       "cancelLeave": {
         "confirm": "<bold>{name}（{period}）</bold>の取消を申請しますか？管理者が承認するまで休暇は有効です。",
         "success": "{name}（{period}）の休暇取消を申請しました。管理者の承認待ちです"
+      },
+      "cancelOvertime": {
+        "confirm": "<bold>{name}（{period}）</bold>の取消を申請しますか？管理者が承認するまで残業は有効です。",
+        "success": "{name}（{period}）の取消を申請しました。管理者の承認待ちです"
+      },
+      "approveRevocation": {
+        "confirm": "<bold>{name}（{period}）</bold>の取り消しに同意しますか？同意すると、この残業は取り消されます。",
+        "success": "{name}（{period}）の取り消しに同意しました"
+      },
+      "rejectRevocation": {
+        "confirm": "<bold>{name}（{period}）</bold>の取り消しに同意しませんか？この残業はそのまま有効です。",
+        "success": "{name}（{period}）の取り消しに同意しないと回答しました"
       },
       "create": "休暇を申請",
       "withdraw": {
@@ -574,16 +626,44 @@
       },
       "return": {
         "success": "{name}（{period}）の早期復職を申請しました"
+      },
+      "approveSwap": {
+        "confirm": "<bold>{name}</bold> との交換に同意しますか？管理者が承認すると、あなたは <bold>{period}</bold>、{name} はあなたの {ownPeriod} を担当します。",
+        "success": "{name} との交換に同意しました。管理者の承認待ちです"
+      },
+      "rejectSwap": {
+        "confirm": "<bold>{name}</bold> との交換に同意しませんか？あなたの <bold>{ownPeriod}</bold> はそのままです。",
+        "success": "{name} との交換に同意しないと回答しました"
+      },
+      "cancelRelease": {
+        "confirm": "<bold>{period}</bold> を譲るのをやめますか？同僚は応募できなくなり、予定どおりあなたが担当します。",
+        "success": "{period} を譲るのをやめました"
       }
     },
-    "label": "申請履歴"
+    "label": "申請履歴",
+    "terminated": "退職済みですが、過去の申請の確認と、審査待ちの申請の取り下げは引き続き行えます。"
   },
   "requiresBalance": "残数管理あり",
   "returnsAt": "復職日",
+  "revocationHint": "従業員が同意した場合のみ取り消されます。同意しない場合や回答がない場合は、承認済みの残業がそのまま有効です。",
+  "revocationNote": "取り消しの理由：{reason}",
+  "revocationReason": "取り消しの理由",
+  "revocationStatus": {
+    "label": "取り消しの結果",
+    "options": {
+      "approved": "従業員が取り消しに同意",
+      "pending": "取り消しの同意待ち",
+      "rejected": "従業員が取り消しに不同意"
+    }
+  },
+  "revokeOvertime": "残業の取り消しを提案",
   "reviewReason": "審査理由",
   "reviews": {
     "label": "申請承認",
     "approved": "{employee} の{name}申請を承認しました",
+    "cancellationApproved": "{employee} の{name}の取消申請を承認しました",
+    "cancellationRejected": "{employee} の{name}の取消申請を却下しました",
+    "revocationRequested": "{employee} に残業の取り消しを提案しました。同意待ちです",
     "rejected": "{employee} の{name}申請を却下しました",
     "extraWorkApproved": "{employee} のシフト外の時間を承認しました",
     "extraWorkRejected": "{employee} のシフト外の時間を却下しました"
@@ -661,13 +741,34 @@
       "rejectExtraWork": "シフト外の時間を却下",
       "edit": "シフトを編集",
       "approveSelectedExtraWork": "選択したシフト外の時間を承認（{count}）",
-      "rejectSelectedExtraWork": "選択したシフト外の時間を却下（{count}）"
+      "rejectSelectedExtraWork": "選択したシフト外の時間を却下（{count}）",
+      "cancelSelected": "選択したシフトを取消（{count}）"
     },
     "incompleteAttendance": "打刻未完了",
     "label": "勤怠記録",
     "unreviewedOvertime": "未審査のシフト外時間"
   },
   "sourceNote": "保険・税・調整の根拠",
+  "staffing": {
+    "label": "必要人員の見込み",
+    "hint": "過去 8 週間の同じ曜日・同じ時間帯の注文から件数を予測し、同じ期間の忙しい時間の実際の提供ペースをもとに人数へ換算した目安です。営業時間中、メンバーがいるチームは必ず 1 人以上、各チームの人数は現在のメンバー数までです。シフト作成の参考にしてください。自動シフト作成もこの人数をもとに補います。「予定人数」は休憩と承認済みの休暇を除き、チーム未指定のシフトを含む人数のため、小数になることや、各チームの合計を上回ることがあります。必要人数より 1 人以上少ない場合は不足人数を表示します。チームの列は「予定／必要」です。",
+    "hour": "時間帯",
+    "forecastOrders": "予測注文数",
+    "insufficientData": "データ不足",
+    "requiredStaff": "必要人数",
+    "scheduledStaff": "予定人数",
+    "shortage": "{scheduled, number}（{shortage, number} 人不足）",
+    "teamShortage": "{scheduled, number}／{required, number}（{shortage, number} 人不足）",
+    "teamStaff": "{scheduled, number}／{required, number}",
+    "forecastSource": "注文数の出典",
+    "capacitySource": "提供ペースの出典",
+    "closed": "休業",
+    "source": {
+      "store": "この店舗",
+      "brand": "ブランド全体",
+      "default": "既定値"
+    }
+  },
   "startsAt": "開始日時",
   "state": {
     "label": "勤怠状況",
@@ -686,13 +787,111 @@
       "cancelled": "取消済み",
       "pending": "審査待ち",
       "rejected": "却下",
-      "withdrawn": "取り下げ済み"
+      "withdrawn": "取り下げ済み",
+      "counterpartPending": "同僚の同意待ち"
+    }
+  },
+  "swap": {
+    "hint": "同僚が同意し、管理者が承認すると交換されます。それまでは元のシフトを担当してください。",
+    "candidate": "交換するシフト",
+    "noCandidates": "前後 14 日以内に交換できるシフトがありません。",
+    "counterpart": "交換相手",
+    "exchange": "{name} の {period}",
+    "ownExchange": "{name} があなたの {period} と交換",
+    "declined": "相手が同意しませんでした"
+  },
+  "release": {
+    "hint": "管理者が承認すると、同じチームの同僚がこのシフトに応募できます。引き継ぐ人が決まるまでは、あなたが担当します。"
+  },
+  "openShifts": {
+    "label": "空きシフト",
+    "hint": "あなたのチームが応募できるシフトです。管理者が承認すると、あなたのシフトに追加されます。",
+    "claimed": "応募済み（承認待ち）",
+    "claim": "応募",
+    "claimConfirm": "<bold>{period}</bold> のシフトに応募しますか？管理者が承認すると、あなたが担当します。",
+    "claimSuccess": "{period} のシフトに応募しました。管理者の承認待ちです",
+    "claims": "応募 {count} 名",
+    "releasedBy": "{name} が譲ったシフトです。引き継ぐ人が決まるまでは {name} が担当します。",
+    "unassigned": "シフト公開時に人員が不足していた時間帯です。",
+    "close": "募集を終了",
+    "closeHint": "終了すると従業員は応募できなくなり、審査待ちの応募も終了します。",
+    "closeSuccess": "{period} の募集を終了しました",
+    "unavailable": "他の人が引き継いだか、募集が終了しました",
+    "status": {
+      "open": "応募待ち",
+      "filled": "引き継ぎ済み",
+      "closed": "募集終了"
     }
   },
   "studentVacations": {
     "from": "開始日",
     "label": "冬休み・夏休み期間",
     "to": "終了日"
+  },
+  "foodHygiene": {
+    "actions": {
+      "cancelEdit": "訂正をキャンセル",
+      "cancelVoid": "やめる",
+      "confirmVoid": "無効を確定",
+      "update": "訂正",
+      "void": "無効にする"
+    },
+    "voided": "無効",
+    "shiftWarning": "次の従業員は、シフト当日に有効な健康診断がないか、衛生教育の時間が不足しています：{names}。シフトは登録できますが、早めに対応してください。"
+  },
+  "healthChecks": {
+    "actions": {
+      "create": "合格日を登録"
+    },
+    "checkedOn": "健康診断の合格日",
+    "created": "{name} の健康診断を登録しました",
+    "hint": "医療機関で合格した日付だけを登録し、診断結果は記入しないでください。報告書は店舗で別途 5 年間保管してください。",
+    "label": "健康診断",
+    "status": {
+      "label": "健康診断",
+      "options": {
+        "expiring": "まもなく期限切れ",
+        "invalid": "未登録または期限切れ",
+        "valid": "有効"
+      },
+      "until": "{date} まで"
+    },
+    "title": "{name} の健康診断",
+    "updated": "{name} の健康診断を訂正しました",
+    "voided": "{name} の健康診断を 1 件無効にしました"
+  },
+  "hygieneTrainings": {
+    "actions": {
+      "create": "教育を登録"
+    },
+    "category": {
+      "label": "教育の種類",
+      "options": {
+        "annual": "在職中（毎年）",
+        "newHire": "新規採用"
+      }
+    },
+    "course": "講座名",
+    "created": "{name} の衛生教育を登録しました",
+    "hint": "新規採用と在職中の時間は別々に計算します。新規採用時に 3 時間、その後は入社日から数えて毎年 3 時間が必要です。",
+    "hours": "時間数（時間）",
+    "label": "衛生教育",
+    "missedYears": "3 時間に満たなかった過去の年度",
+    "provider": "実施機関または講師",
+    "providerHint": "店内で実施した場合は講師名を入力してください。講師には食品安全衛生に関する学歴または経歴が必要です",
+    "status": {
+      "label": "衛生教育",
+      "missedYears": "過去 {count} 年度で時間不足",
+      "options": {
+        "expiring": "年度末間近・時間不足",
+        "invalid": "時間不足",
+        "valid": "達成"
+      }
+    },
+    "title": "{name} の衛生教育",
+    "trainedOn": "受講日",
+    "updated": "{name} の衛生教育を訂正しました",
+    "voided": "{name} の衛生教育を 1 件無効にしました"
   },
   "workPermits": {
     "daysLeft": "許可残り日数",
@@ -769,7 +968,6 @@
     "label": "5 人未満で労保に任意加入した開始月",
     "none": "未設定（5 人以上で強制加入）"
   },
-  "voluntaryPension": "任意年金拠出（{currency}）",
   "voluntaryPercent": "任意拠出率（%）",
   "weekday": "曜日",
   "withdraw": "取り下げ",
@@ -956,7 +1154,7 @@
     "period": "所得の対象期間",
     "recipient": "所得者",
     "print": "印刷",
-    "noMine": "終了した年度の源泉徴収票はまだありません。",
+    "noMine": "終了した年度の源泉徴収票はまだありません。その年度に給与を受け取っている場合は、申告単位情報とあなたの申告情報が入力されているか店舗に確認してください。",
     "certificateTitle": "{year} 年度 各種所得源泉徴収・免除証明書",
     "amountSummary": "支払総額 {total}、源泉徴収税額 {tax}、支払純額 {net}",
     "formats": {
@@ -1048,6 +1246,34 @@
         }
       }
     }
+  },
+  "shiftDrafts": {
+    "label": "下書き",
+    "saveAsDraft": "下書きとして保存（従業員にはまだ表示されません）",
+    "conflict": "公開前に調整が必要です：{reason}",
+    "edit": "下書きを編集",
+    "delete": "下書きを削除",
+    "created": "{name} の下書きを {count} 件追加しました",
+    "updated": "{name} の下書きを更新しました",
+    "deleted": "{name} の下書きを削除しました",
+    "publish": "下書きを公開",
+    "publishCount": "下書きを公開（{count}）",
+    "publishHint": "今週の下書き {count} 件を公開します。公開すると従業員に表示され、通知も届きます。",
+    "published": "シフトを {count} 件公開しました",
+    "shortStaffed": "人員不足",
+    "shortStaffedDeleted": "人員不足の時間帯を削除しました",
+    "publishedOpen": "空きシフトを {count} 件募集しました",
+    "openShortStaffed": "人員不足の時間帯 {count} 件を従業員が応募できるようにする"
+  },
+  "autoSchedule": {
+    "label": "自動シフト作成",
+    "hint": "必要人数と従業員が入力した勤務可能時間をもとに、{range} の不足分を補います。所定労働日のみ、1 人 1 日 8 時間・週 40 時間以内です。すべて下書きとして作成され、調整してから公開できます。",
+    "confirm": "下書きを作成",
+    "created": "下書きを {count} 件作成します",
+    "shortStaffed": "次の {count} 件の時間帯は担当できる人がいないため、「人員不足」と表示されます",
+    "empty": "この週は必要人数を満たしているため、追加するシフトはありません。",
+    "withoutAvailability": "勤務可能時間が未入力のため対象外：{names}",
+    "result": "下書きを {created} 件作成しました（人員不足 {shortStaffed} 件）"
   },
   "team": "チーム",
   "noTeam": "指定なし",

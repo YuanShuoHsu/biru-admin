@@ -5,7 +5,7 @@ import timezonePlugin from "dayjs/plugin/timezone";
 import utc from "dayjs/plugin/utc";
 import { useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
-import { type BaseSyntheticEvent } from "react";
+import { type BaseSyntheticEvent, useMemo } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
 import { type EquipmentForm, useEquipmentFormSchema } from "./definitions";
@@ -52,7 +52,7 @@ const EquipmentDialog = ({
   const equipmentFormSchema = useEquipmentFormSchema();
   const {
     control,
-    formState: { errors, isSubmitted },
+    formState: { dirtyFields, errors, isSubmitted },
     handleSubmit,
     register,
     setValue,
@@ -68,6 +68,10 @@ const EquipmentDialog = ({
   });
 
   const purchasedOn = useWatch({ control, name: "purchasedOn" });
+  const purchasedOnDate = useMemo(
+    () => (purchasedOn ? dayjs.tz(purchasedOn, STORE_TIMEZONE) : null),
+    [purchasedOn],
+  );
 
   const action = equipment ? "update" : "create";
 
@@ -75,18 +79,31 @@ const EquipmentDialog = ({
     try {
       setDialog({ confirmLoading: true });
 
+      const body = {
+        brand: values.brand || null,
+        model: values.model || null,
+        name: values.name,
+        note: values.note || null,
+        purchasedOn: values.purchasedOn || null,
+      } satisfies CreateEquipmentDto;
+      const changes: UpdateEquipmentDto = Object.fromEntries(
+        Object.entries(body).filter(
+          ([field]) => dirtyFields[field as keyof EquipmentForm],
+        ),
+      );
+
+      if (equipment && !Object.keys(changes).length) {
+        closeDialog();
+
+        return;
+      }
+
       await fetcher<Equipment>(
         `/api/organizations/${organizationSlug}/equipment${equipment ? `/${equipment.id}` : ""}`,
         {
           method: equipment ? "PATCH" : "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            brand: values.brand || null,
-            model: values.model || null,
-            name: values.name,
-            note: values.note || null,
-            purchasedOn: values.purchasedOn || null,
-          } satisfies CreateEquipmentDto & UpdateEquipmentDto),
+          body: JSON.stringify(equipment ? changes : body),
         },
       );
 
@@ -144,7 +161,7 @@ const EquipmentDialog = ({
               : value.isValid()
                 ? value.format("YYYY-MM-DD")
                 : "Invalid Date",
-            { shouldValidate: isSubmitted },
+            { shouldDirty: true, shouldValidate: isSubmitted },
           )
         }
         slotProps={{
@@ -156,7 +173,7 @@ const EquipmentDialog = ({
           },
         }}
         timezone={STORE_TIMEZONE}
-        value={purchasedOn ? dayjs.tz(purchasedOn, STORE_TIMEZONE) : null}
+        value={purchasedOnDate}
       />
       <TextField
         error={!!errors.note}

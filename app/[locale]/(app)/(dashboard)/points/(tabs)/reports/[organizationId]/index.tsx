@@ -1,19 +1,20 @@
 "use client";
 
 import { useFormatter, useTranslations } from "next-intl";
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 
-import PointReportToolbar, { usePointReportMonth } from "../PointReportToolbar";
+import PointReportToolbar from "../PointReportToolbar";
 
 import DataGrid from "@/components/DataGrid";
 import { renderEmptyableCell } from "@/components/EmptyCell";
+import { useReportMonth } from "@/components/ReportMonthToolbar";
 
-import { DATA_GRID_PROPS } from "@/constants/dataGrid";
+import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
 
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 
 import { Typography } from "@mui/material";
-import type { GridColDef } from "@mui/x-data-grid";
+import { type GridColDef, useGridApiRef } from "@mui/x-data-grid";
 
 import type {
   PointReportCounterpart,
@@ -31,7 +32,9 @@ interface PointReportDetailProps {
 }
 
 const PointReportDetail = ({ detail }: PointReportDetailProps) => {
-  const { changeMonth, isPending, month } = usePointReportMonth(detail.month);
+  const apiRef = useGridApiRef();
+
+  const { changeMonth, isPending, month } = useReportMonth(detail.month);
 
   const format = useFormatter();
 
@@ -75,6 +78,15 @@ const PointReportDetail = ({ detail }: PointReportDetailProps) => {
     [format, formatMoney, hasAmounts, tPointReports],
   );
 
+  useEffect(() => {
+    const timeout = setTimeout(
+      () => apiRef.current?.autosizeColumns(autosizeOptions),
+      0,
+    );
+
+    return () => clearTimeout(timeout);
+  }, [apiRef, detail.month]);
+
   return (
     <>
       <Typography variant="h6">{detail.organizationName}</Typography>
@@ -85,6 +97,7 @@ const PointReportDetail = ({ detail }: PointReportDetailProps) => {
       />
       <DataGrid
         {...DATA_GRID_PROPS}
+        apiRef={apiRef}
         columns={columns}
         getRowId={({ organizationId }) => organizationId ?? ""}
         loading={isPending}

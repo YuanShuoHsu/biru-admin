@@ -26,7 +26,8 @@
     "outOfRange": "超出範圍",
     "progress": "已填 {filled}/{total}",
     "range": "合格範圍 {bounds, select, min {{min} {unit} 以上} max {{max} {unit} 以下} other {{min}～{max} {unit}}}",
-    "unchecked": "取消勾選"
+    "unchecked": "取消勾選",
+    "unfilled": "未填"
   },
   "templates": {
     "actions": {
@@ -63,7 +64,10 @@
       "label": "檢查項目",
       "maxValue": "上限",
       "minValue": "下限",
+      "moveDown": "下移",
+      "moveUp": "上移",
       "remove": "移除項目",
+      "startedHint": "今天已開始填寫的檢查表維持原內容，下一個營業日起套用修改",
       "type": {
         "check": "勾選",
         "label": "類型",

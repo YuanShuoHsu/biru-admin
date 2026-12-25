@@ -26,7 +26,7 @@ import {
 } from "@/hooks/useFilterOperators";
 import { useRowSelection } from "@/hooks/useRowSelection";
 
-import { Add, Cancel, EventBusy, EventRepeat } from "@mui/icons-material";
+import { Add, Cancel, Edit, EventBusy, EventRepeat } from "@mui/icons-material";
 import {
   Button,
   DialogContentText,
@@ -229,6 +229,26 @@ const Balances = ({
     [employees, leaveTypes, mutate, organizationSlug, setDialog, tAttendance],
   );
 
+  const handleEditBalance = useCallback(
+    (balance: AttendanceLeaveBalance) =>
+      setDialog({
+        confirmText: tAttendance("save"),
+        content: (
+          <BalanceDialog
+            balance={balance}
+            employees={employees}
+            leaveTypes={leaveTypes}
+            mutate={mutate}
+            organizationSlug={organizationSlug}
+          />
+        ),
+        formId: "attendance-balance-form",
+        open: true,
+        title: tAttendance("balances.actions.edit"),
+      }),
+    [employees, leaveTypes, mutate, organizationSlug, setDialog, tAttendance],
+  );
+
   const handleDefer = useCallback(
     (balance: AttendanceLeaveBalance) =>
       setDialog({
@@ -379,7 +399,7 @@ const Balances = ({
   const columns = useMemo<GridColDef[]>(
     () => [
       ...(canViewAll &&
-      (canDefer || canRevokeDeferral || canViewAuditLog) &&
+      (canDefer || canRevokeDeferral || canViewAuditLog || canWrite) &&
       !isSelectMode
         ? [
             {
@@ -393,7 +413,21 @@ const Balances = ({
               }: GridRenderCellParams<AttendanceLeaveBalance>) => {
                 if (!row.statutory)
                   return (
-                    canViewAuditLog && <AuditLogButton resourceId={row.id} />
+                    <>
+                      {canWrite && row.leaveTypeStatutoryKind === "custom" && (
+                        <Tooltip title={tAttendance("balances.actions.edit")}>
+                          <IconButton
+                            onClick={() => handleEditBalance(row)}
+                            size="small"
+                          >
+                            <Edit fontSize="small" />
+                          </IconButton>
+                        </Tooltip>
+                      )}
+                      {canViewAuditLog && (
+                        <AuditLogButton resourceId={row.id} />
+                      )}
+                    </>
                   );
 
                 if (row.leaveTypeStatutoryKind !== "annual") return null;
@@ -494,17 +528,27 @@ const Balances = ({
         valueFormatter: (value: number) =>
           formatLeaveDuration(tAttendance, value, false),
       },
+      {
+        field: "remainingMinutes",
+        filterOperators: durationFilterOperators,
+        headerName: tAttendance("remainingMinutes"),
+        type: "number",
+        valueFormatter: (value: number) =>
+          formatLeaveDuration(tAttendance, value, false),
+      },
     ],
     [
       canDefer,
       canRevokeDeferral,
       canViewAll,
       canViewAuditLog,
+      canWrite,
       date,
       dateFilterOperators,
       durationFilterOperators,
       enumFilterOperators,
       handleDefer,
+      handleEditBalance,
       handleRevokeDeferral,
       isSelectMode,
       leaveTypeOptions,

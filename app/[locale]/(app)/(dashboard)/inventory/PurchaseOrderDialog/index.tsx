@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
 import { type BaseSyntheticEvent, useState } from "react";
 import { useFieldArray, useForm, useWatch } from "react-hook-form";
@@ -18,6 +18,7 @@ import FormBox from "@/components/FormBox";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 
+import { useFormatMoney } from "@/hooks/useFormatMoney";
 import { useServerSearchOptions } from "@/hooks/useServerSearchOptions";
 
 import { Add, DeleteOutlined } from "@mui/icons-material";
@@ -27,6 +28,7 @@ import {
   CircularProgress,
   FormHelperText,
   IconButton,
+  ListItemText,
   MenuItem,
   Stack,
   TextField,
@@ -40,11 +42,13 @@ import type {
   CreatePurchaseOrderDto,
   PurchaseOrder,
   Supplier,
+  SupplierIngredient,
   UpdatePurchaseOrderDto,
 } from "@/types/inventory";
 
 import { getErrorMessage } from "@/utils/errors";
 import { type FetchError, fetcher } from "@/utils/fetcher";
+import { formatStock } from "@/utils/ingredients";
 import { localize } from "@/utils/locale";
 
 const ItemRowStack = styled(Stack)(({ theme }) => ({
@@ -55,6 +59,10 @@ const ItemRowStack = styled(Stack)(({ theme }) => ({
 const IngredientTextField = styled(TextField)({
   flex: 2,
   minWidth: 0,
+});
+
+const OptionListItemText = styled(ListItemText)({
+  whiteSpace: "normal",
 });
 
 const QuantityTextField = styled(TextField)({
@@ -86,6 +94,8 @@ const PurchaseOrderDialog = ({
 }: PurchaseOrderDialogProps) => {
   const { closeDialog, setDialog } = useDialogStore((state) => state);
 
+  const format = useFormatter();
+  const formatMoney = useFormatMoney();
   const locale = useLocale();
 
   const tCommon = useTranslations("common");
@@ -133,18 +143,69 @@ const PurchaseOrderDialog = ({
 
   const supplier = purchaseOrder ? currentSupplier : selectedSupplier;
 
+  const describeIngredient = ({
+    packageBaseQuantity,
+    packageQuantity,
+    packageUnitCode,
+    price,
+    priceCurrency,
+    unlimitedStock,
+    ...ingredient
+  }: SupplierIngredient) => {
+    if (unlimitedStock)
+      return tInventory("purchaseOrders.items.unlimitedStock");
+
+    if (!packageBaseQuantity || !packageUnitCode)
+      return tInventory("purchaseOrders.items.packageMissing");
+
+    return [
+      [
+        tInventory("purchaseOrders.items.packageQuantity.label"),
+        `${format.number(Number(packageQuantity), { maximumFractionDigits: 3 })} ${tInventory(`units.${packageUnitCode}`)}`,
+      ],
+      ...(price == null
+        ? []
+        : [
+            [
+              tInventory("purchaseOrders.items.unitPrice.label"),
+              formatMoney(Number(price), priceCurrency),
+            ],
+          ]),
+      [
+        tInventory("ingredients.inventoryLevel.label"),
+        formatStock(
+          Number(ingredient.inventoryLevel),
+          { ...ingredient, packageBaseQuantity },
+          { format, tCommon, tInventory },
+        ),
+      ],
+    ]
+      .map((parts) => parts.join(tCommon("colon")))
+      .join(tCommon("middleDot"));
+  };
+
   const ingredientOptions = [
-    ...(supplier?.ingredients ?? []),
+    ...(supplier?.ingredients ?? []).map((ingredient) => ({
+      description: describeIngredient(ingredient),
+      id: ingredient.id,
+      name: ingredient.name,
+      orderable: !ingredient.unlimitedStock && !!ingredient.packageBaseQuantity,
+    })),
     ...(purchaseOrder?.items ?? [])
       .filter(
         ({ ingredientId }) =>
           !supplier?.ingredients.some(({ id }) => id === ingredientId),
       )
       .map(({ ingredientId, ingredientName }) => ({
+        description: undefined,
         id: ingredientId,
         name: ingredientName,
+        orderable: true,
       })),
   ];
+
+  const optionOf = (ingredientId: unknown) =>
+    ingredientOptions.find(({ id }) => id === ingredientId);
 
   const onSubmitHandler = async (values: PurchaseOrderForm) => {
     const path = `/api/organizations/${organizationSlug}/inventory/purchase-orders`;
@@ -271,7 +332,10 @@ const PurchaseOrderDialog = ({
           <IngredientTextField
             disabled={!supplier}
             error={!!errors.items?.[index]?.ingredientId}
-            helperText={errors.items?.[index]?.ingredientId?.message}
+            helperText={
+              errors.items?.[index]?.ingredientId?.message ??
+              optionOf(items[index]?.ingredientId)?.description
+            }
             label={tInventory("ingredients.name.label")}
             onChange={(event) =>
               setValue(`items.${index}.ingredientId`, event.target.value, {
@@ -280,18 +344,29 @@ const PurchaseOrderDialog = ({
             }
             required
             select
+            slotProps={{
+              select: {
+                renderValue: (value) => localize(optionOf(value)?.name, locale),
+              },
+            }}
             value={items[index]?.ingredientId ?? ""}
           >
             {ingredientOptions.map((option) => (
               <MenuItem
-                disabled={items.some(
-                  ({ ingredientId }, itemIndex) =>
-                    itemIndex !== index && ingredientId === option.id,
-                )}
+                disabled={
+                  !option.orderable ||
+                  items.some(
+                    ({ ingredientId }, itemIndex) =>
+                      itemIndex !== index && ingredientId === option.id,
+                  )
+                }
                 key={option.id}
                 value={option.id}
               >
-                {localize(option.name, locale)}
+                <OptionListItemText
+                  primary={localize(option.name, locale)}
+                  secondary={option.description}
+                />
               </MenuItem>
             ))}
           </IngredientTextField>
@@ -335,7 +410,9 @@ const PurchaseOrderDialog = ({
         {tInventory("purchaseOrders.items.add")}
       </Button>
       <TextField
+        error={!!errors.note}
         fullWidth
+        helperText={errors.note?.message}
         label={`${tInventory("purchaseOrders.note.label")} ${tCommon("optional")}`}
         multiline
         {...register("note")}

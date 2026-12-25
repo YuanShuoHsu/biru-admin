@@ -3,6 +3,8 @@
 import { useFormatter, useTranslations } from "next-intl";
 import useSWR from "swr";
 
+import UnmatchedPayment from "./UnmatchedPayment";
+
 import { ErrorOutlined, ReportProblemOutlined } from "@mui/icons-material";
 import {
   Badge,
@@ -29,10 +31,12 @@ const ItemStack = styled(Stack)(({ theme }) => ({
 }));
 
 interface EcpayAttentionButtonProps {
+  canConfirmRefund: boolean;
   organizationSlug: string;
 }
 
 const EcpayAttentionButton = ({
+  canConfirmRefund,
   organizationSlug,
 }: EcpayAttentionButtonProps) => {
   const { setDialog } = useDialogStore((state) => state);
@@ -76,14 +80,23 @@ const EcpayAttentionButton = ({
       content: (
         <ListStack divider={<Divider />}>
           {items.map(
-            ({ confirmationNumber, detail, occurredAt, orderNumber, type }) => (
-              <ItemStack key={`${type}-${confirmationNumber}-${occurredAt}`}>
+            ({
+              confirmationNumber,
+              detail,
+              occurredAt,
+              orderNumber,
+              type,
+              unmatchedPayment,
+            }) => (
+              <ItemStack
+                key={`${type}-${unmatchedPayment?.merchantTradeNo ?? confirmationNumber}-${occurredAt}`}
+              >
                 <Typography variant="subtitle2">
                   {tOrders(`attention.type.${type}`)}
                 </Typography>
                 <Typography color="textSecondary" variant="body2">
                   {tOrders("attention.orderLabel", {
-                    orderNumber: orderNumber || "-",
+                    orderNumber: confirmationNumber || orderNumber || "-",
                   })}
                   {tCommon("delimiter")}
                   {format.dateTime(new Date(occurredAt), "short")}
@@ -92,6 +105,15 @@ const EcpayAttentionButton = ({
                   <Typography color="error" variant="caption">
                     {detail}
                   </Typography>
+                )}
+                {!!unmatchedPayment && (
+                  <UnmatchedPayment
+                    canConfirmRefund={canConfirmRefund}
+                    mutate={mutate}
+                    orderNumber={confirmationNumber || orderNumber}
+                    organizationSlug={organizationSlug}
+                    payment={unmatchedPayment}
+                  />
                 )}
               </ItemStack>
             ),

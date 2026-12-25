@@ -176,8 +176,8 @@ const AccountMenu = () => {
           });
         },
         onSuccess: async () => {
-          const { data } = await authClient.getSession();
-          setSession(data);
+          const { data, error } = await authClient.getSession();
+          if (!error) setSession(data);
 
           router.refresh();
           await mutate(() => true);
@@ -268,6 +268,7 @@ const AccountMenu = () => {
             storefrontNavItem("/auth/orders"),
             storefrontNavItem("/auth/coupons"),
             storefrontNavItem("/auth/points"),
+            storefrontNavItem("/game"),
           ])}
         {session && <Divider />}
         {session && (

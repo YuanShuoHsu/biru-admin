@@ -1,0 +1,125 @@
+{
+  "actions": "작업",
+  "label": "선불권",
+  "plans": {
+    "actions": {
+      "create": {
+        "success": "플랜 「{name}」을(를) 추가했습니다",
+        "title": "플랜 추가"
+      },
+      "delete": {
+        "confirm": "플랜 <bold>{name}</bold>을(를) 삭제하시겠습니까? 삭제하면 복원할 수 없습니다. 이미 판매된 플랜은 삭제할 수 없으니 판매를 중지해 주세요.",
+        "success": "플랜 「{name}」을(를) 삭제했습니다",
+        "title": "플랜 삭제"
+      },
+      "update": {
+        "success": "플랜 「{name}」을(를) 업데이트했습니다",
+        "title": "플랜 편집"
+      }
+    },
+    "catalogItem": {
+      "hint": "1장당 이 상품 1개로 교환할 수 있으며 세트도 선택할 수 있습니다. 만든 뒤에는 변경할 수 없습니다.",
+      "label": "교환 상품",
+      "locked": "만든 뒤에는 변경할 수 없습니다. 다른 상품은 새 플랜으로 추가해 주세요"
+    },
+    "createdAt": "생성일",
+    "description": "고객이 사이트에서 구매해 다음 주문 때 사용하는 선불권입니다. 모든 매장에서 쓸 수 있고 사용 기한이 없습니다.",
+    "giftQuantity": "증정 수량",
+    "isActive": {
+      "active": "판매 중",
+      "discontinued": "상품 판매 중단",
+      "hint": "중지하면 더 이상 구매할 수 없습니다. 이미 판매된 선불권은 계속 사용할 수 있습니다",
+      "inactive": "판매 중지",
+      "label": "판매"
+    },
+    "label": "선불권 플랜",
+    "name": {
+      "label": "플랜 이름",
+      "placeholder": "예: 라떼 선불권, 5장 구매 시 1장 증정"
+    },
+    "paidQuantity": "구매 수량",
+    "total": "플랜 가격",
+    "unitPriceHint": "신 타이완 달러 정수. 환불 시 이 금액을 전액 돌려줍니다.",
+    "updatedAt": "수정일"
+  },
+  "purchases": {
+    "confirmationNumber": "주문 번호",
+    "description": "이 매장에서 선불권을 구매하거나 사용한 회원입니다. 판매한 매장만 환불할 수 있습니다.",
+    "escrowExpiresOn": "대금 보관 기한",
+    "giftQuantity": "증정",
+    "issueStatus": {
+      "failed": "발행 실패(자동 재시도)",
+      "issued": "발행 완료",
+      "issuing": "발행 중",
+      "label": "발행 상태",
+      "refunded": "발행 대신 환불",
+      "refunding": "환불 처리 중"
+    },
+    "label": "회원 선불권",
+    "organizationName": "판매 매장",
+    "planName": "플랜",
+    "purchasedAt": "구매 일시",
+    "refund": {
+      "amountWithQuantity": "환불 금액({count}장)",
+      "confirm": "<bold>{customer}</bold>님의 「{name}」 중 사용하지 않은 유료 선불권을 구매 가격으로 모두 환불합니다. 수수료는 없습니다. 환불하면 되돌릴 수 없습니다.",
+      "manualAmount": "이 중 {amount}은(는) ECPay로 환불할 수 없습니다. 매장에서 고객에게 직접 환불해 주세요.",
+      "manualRequired": "{amount}은(는) 매장에서 {customer}님에게 직접 환불해 주세요. ECPay에서는 환불되지 않습니다.",
+      "pending": "{customer}님의 선불권 환불 결과를 ECPay에서 아직 받지 못했습니다. 다시 환불하지 마세요. 시스템이 자동으로 확인합니다. 선불권별 결과는 ‘선불권 상세’에서 확인해 주세요.",
+      "pendingManual": "{customer}님의 선불권 환불 결과를 ECPay에서 아직 받지 못했습니다. 다시 환불하지 마세요. 시스템이 자동으로 확인합니다. 선불권별 결과는 ‘선불권 상세’에서 확인해 주세요. 확인되면 금액은 매장에서 고객에게 직접 환불해 주세요.",
+      "previewFailed": "환불 금액을 계산하지 못했습니다({reason}). 닫은 뒤 다시 시도해 주세요.",
+      "reserved": "{count}장은 주문에 사용 중이라 이번에 환불되지 않습니다.",
+      "retryBlocked": "이번 환불은 정상적으로 전송되지 않았습니다. 창을 닫고 다시 열어 환불 금액을 확인한 뒤 시도해 주세요.",
+      "success": "{customer}님에게 {amount} 환불했습니다",
+      "title": "선불권 환불",
+      "unrefunded": "{amount}은(는) 이번에 환불되지 않았습니다. ‘선불권 상세’에서 확인해 주세요.",
+      "voidedGift": "사용하지 않은 증정 선불권 {count}장은 무효가 됩니다."
+    },
+    "reservedQuantity": "주문에 사용 중",
+    "soldQuantity": "유료",
+    "tickets": {
+      "empty": "아직 발행된 선불권이 없습니다",
+      "redeemedAt": "{time} {organizationName}에서 사용, 주문",
+      "refundRejected": "ECPay가 이 선불권의 환불을 거부했습니다. 자동으로 다시 시도하지 않습니다({reason})",
+      "reservedAt": "{organizationName} 주문에 사용 중, 주문",
+      "settleError": "ECPay 처리에 실패했습니다. 자동으로 다시 시도합니다({reason})",
+      "status": {
+        "invalid": "무효",
+        "redeemed": "사용 완료",
+        "refunded": "환불 완료",
+        "refunding": "환불 중",
+        "replaced": "재발행됨",
+        "reserved": "주문에 사용 중",
+        "unused": "사용 가능"
+      },
+      "ticketNo": "번호 {ticketNo}",
+      "title": "선불권 상세",
+      "type": {
+        "gift": "증정",
+        "paid": "유료",
+        "replacement": "재발행"
+      }
+    },
+    "usableQuantity": "사용 가능",
+    "userEmail": "회원 이메일",
+    "userName": "회원 이름"
+  },
+  "reports": {
+    "crossStoreNetAmount": "매장 간 순액",
+    "giftRedeemedQuantity": "본 매장에서 사용된 증정 선불권",
+    "label": "선불권 보고서",
+    "month": "월",
+    "organizationName": "판매 매장",
+    "otherStoresRedeemedHereAmount": "타 매장 선불권의 본 매장 사용 금액",
+    "outstandingAmount": "월말 선수금",
+    "outstandingQuantity": "월말 미사용 수량",
+    "redeemedAmount": "사용 금액",
+    "redeemedAtOtherStoresAmount": "타 매장 사용 금액",
+    "redeemedQuantity": "사용 수량",
+    "refundedAmount": "환불 금액",
+    "refundedQuantity": "환불 수량",
+    "soldAmount": "판매 금액",
+    "soldQuantity": "판매 수량",
+    "total": "월말 기준 전체 매장의 미사용 유료 선불권 {quantity, number}장, 선수금 {amount, number}"
+  },
+  "unitPrice": "장당 가격"
+}

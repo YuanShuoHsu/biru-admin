@@ -18,11 +18,15 @@ import {
   attendanceCalendarDate,
   attendanceCalendarPath,
   attendanceCalendarRange,
+  attendanceOpenShiftsPath,
+  attendanceShiftDraftsPath,
   DEFAULT_ATTENDANCE_CALENDAR_VIEW,
   getAttendanceCalendarDayKinds,
   getAttendanceCalendarLeaves,
   getAttendanceCalendarShifts,
   getAttendanceEmployees,
+  getAttendanceOpenShifts,
+  getAttendanceShiftDrafts,
   getAttendanceShiftTypes,
   getAttendanceTeams,
   SCHEDULABLE_EMPLOYEES_QUERY,
@@ -102,6 +106,8 @@ const CalendarPage = async ({ params, searchParams }: CalendarPageProps) => {
 
   const [
     { data: shifts, error: shiftsError },
+    { data: drafts, error: draftsError },
+    { data: openShifts, error: openShiftsError },
     { data: dayKinds, error: dayKindsError },
     { data: leaves, error: leavesError },
     { data: employeePage, error: employeesError },
@@ -111,6 +117,8 @@ const CalendarPage = async ({ params, searchParams }: CalendarPageProps) => {
     settle(
       getAttendanceCalendarShifts(organization.slug, from, to, fetchOptions),
     ),
+    settle(getAttendanceShiftDrafts(organization.slug, from, to, fetchOptions)),
+    settle(getAttendanceOpenShifts(organization.slug, from, to, fetchOptions)),
     settle(
       getAttendanceCalendarDayKinds(organization.slug, from, to, fetchOptions),
     ),
@@ -137,6 +145,8 @@ const CalendarPage = async ({ params, searchParams }: CalendarPageProps) => {
   ]);
   if (
     shiftsError ||
+    draftsError ||
+    openShiftsError ||
     dayKindsError ||
     leavesError ||
     employeesError ||
@@ -155,6 +165,8 @@ const CalendarPage = async ({ params, searchParams }: CalendarPageProps) => {
         fallback: {
           [attendanceCalendarPath(organization.slug, "shifts", from, to)]:
             shifts,
+          [attendanceShiftDraftsPath(organization.slug, from, to)]: drafts,
+          [attendanceOpenShiftsPath(organization.slug, from, to)]: openShifts,
           [attendanceCalendarPath(organization.slug, "day-kinds", from, to)]:
             dayKinds,
           ...(canReadLeaves && {

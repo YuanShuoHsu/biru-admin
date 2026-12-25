@@ -15,6 +15,15 @@
     "max": "最多 {max} 个固定公网 IP。",
     "required": "固定公网 IP 为必填。"
   },
+  "availability": {
+    "dateOutOfRange": "日期必须在今天起一年内。",
+    "dateRequired": "日期为必填。",
+    "overlap": "与同一天的其他时段重叠。",
+    "overnight": "时段不可跨日，请拆成两天填写。",
+    "unavailableConflict": "全天不可上班的日期不能再有其他例外。",
+    "weeklyInvalid": "请修正标示的时段。",
+    "weeklyMax": "每周时段最多 {max} 条（每个星期几各算一条）。"
+  },
   "availableModes": {
     "notSelected": "请选择您的销售方式。"
   },
@@ -33,23 +42,14 @@
   "cancelReason": {
     "required": "取消原因为必填。"
   },
-  "carrierNum": {
-    "certificate": {
-      "invalid": "自然人凭证格式无效。"
-    },
-    "mobile": {
-      "invalid": "手机条码格式无效。",
-      "notFound": "查无此手机条码，请确认后重新输入。"
-    }
-  },
-  "carrierType": {
-    "notSelected": "请选择您的载具类型。"
-  },
   "caseReference": {
     "required": "事件编号为必填。"
   },
   "cause": {
     "notSelected": "请选择您的法定事由。"
+  },
+  "checkedOn": {
+    "required": "请选择检查合格日期。"
   },
   "childLabel": {
     "required": "子女称呼为必填。"
@@ -60,27 +60,31 @@
   "clockOutAt": {
     "afterClockInAt": "下班时间必须晚于上班时间。"
   },
+  "comboChoices": {
+    "max": "最多 {max} 个可选品项。",
+    "required": "请至少添加一个可选品项或分类。"
+  },
   "confirmPassword": {
     "mismatch": "两次输入的密码不一致。",
     "required": "确认密码为必填。"
   },
-  "contact": {
-    "requiredForInvoice": "开立发票需要联络方式，电子邮箱与电话请至少填写一项。"
-  },
   "countryCode": {
-    "invalid": "国家代码无效。",
     "notSelected": "请选择您的国码。",
     "required": "国家码为必填。"
   },
+  "couponId": {
+    "required": "请选择优惠券。"
+  },
+  "customerReward": {
+    "duplicate": "已经设置过了，请改成其他选项。"
+  },
   "customerAddr": {
-    "maxLength": "公司地址不能超过 {max} 个字。",
     "required": "公司地址为必填。"
   },
   "customerIdentifier": {
     "required": "统一编号为必填。"
   },
   "customerName": {
-    "maxLength": "公司名称不能超过 {max} 个字。",
     "required": "公司名称为必填。"
   },
   "dateTime": {
@@ -89,13 +93,7 @@
   "description": {
     "maxLength": "描述不能超过 160 个字符。"
   },
-  "dineInTableCount": {
-    "invalid": "堂食桌数格式无效。",
-    "max": "堂食桌数不可超过 {max} 桌。",
-    "required": "堂食桌数为必填。"
-  },
   "donateCode": {
-    "invalid": "捐赠码格式无效。",
     "required": "捐赠码为必填。"
   },
   "effectiveFrom": {
@@ -144,14 +142,18 @@
   "image": {
     "notSelected": "请选择您的图片。"
   },
+  "importFile": {
+    "empty": "文件里没有可导入的数据。",
+    "hasErrors": "请修正文件中的错误后，再重新选择文件。",
+    "pending": "正在检查文件，请稍候再确认。",
+    "required": "请选择您的 CSV 文件。"
+  },
   "ingredientId": {
     "notSelected": "请选择您的食材。"
   },
   "inventoryLevel": {
-    "required": "不限量改回追踪时，库存为必填。"
-  },
-  "invoiceType": {
-    "notSelected": "请选择您的发票类型。"
+    "required": "不限量改回追踪时，库存为必填。",
+    "requiredOnUnitChange": "更换计量单位时，库存为必填。"
   },
   "jobTitle": {
     "maxLength": "职位不能超过 50 个字符。"
@@ -208,6 +210,7 @@
   },
   "number": {
     "integer": "请输入整数。",
+    "integerRange": "请输入 {min} 到 {max} 的整数。",
     "max": "请输入不大于 {max} 的数值。",
     "maxFractionDigits": "请输入最多 {digits} 位小数的数值。",
     "min": "请输入不小于 {min} 的数值。",
@@ -218,6 +221,7 @@
     "required": "打卡时间为必填。"
   },
   "openingHours": {
+    "outsideRange": "这段期间没有{days}，请改选期间内的星期。",
     "required": "请设置营业时间，或开启全天休息。"
   },
   "operatingCost": {
@@ -247,23 +251,8 @@
     "minLength": "至少 8 个字符长度。",
     "number": "包含至少一个数字。"
   },
-  "payment": {
-    "notSelected": "请选择您的付款方式。"
-  },
   "payrollMonth": {
     "invalid": "薪资月份无效。"
-  },
-  "pickupTime": {
-    "beforeClosing": "请选择打烊 {minutes} 分钟前的取餐时间。",
-    "closed": "请选择营业时间内的取餐时间。",
-    "invalid": "取餐时间无效。",
-    "itemUnavailable": "{name}在所选取餐时间不供应。",
-    "itemsConflict": "购物车中的商品在可预约时间内没有共同的供应时段，请调整购物车内容。",
-    "maxDateTime": "请选择 {days} 天内的取餐时间。",
-    "minDateTime": "请选择 {minutes} 分钟后的取餐时间。",
-    "minutesStep": "请以 {minutes} 分钟为间隔选择取餐时间。",
-    "notSelected": "请选择您的取餐时间。",
-    "storeUnavailable": "本店近期没有可预约的取餐时间，请稍后再试或联系店家。"
   },
   "postalCode": {
     "format": "邮政编码格式无效。"
@@ -298,6 +287,9 @@
   "returnsAt": {
     "required": "复职日期为必填。"
   },
+  "revocationReason": {
+    "required": "撤销原因为必填。"
+  },
   "reviewReason": {
     "required": "审核说明为必填。"
   },
@@ -312,8 +304,12 @@
     "required": "报废份数为必填。"
   },
   "slug": {
+    "format": "网址识别码只能包含文字、数字、连字符（-）与下划线（_）。",
     "letter": "网址识别码必须包含至少一个英文字母。",
     "required": "网址识别码为必填。"
+  },
+  "spiceLevel": {
+    "bothSelected": "推荐辣度与固定辣度只能二选一"
   },
   "startsAt": {
     "required": "开始时间为必填。"
@@ -331,6 +327,26 @@
   "supplierName": {
     "required": "供应商名称为必填。"
   },
+  "tableNumber": {
+    "invalid": "桌号请输入 1 到 {max}。",
+    "range": "一次最多新增 {max} 张，结束桌号不能小于起始桌号。"
+  },
+  "tableNumbers": {
+    "combination": "请选 2 到 {max} 张桌。",
+    "move": "请选 1 到 {max} 张桌。"
+  },
+  "tablePartySize": {
+    "invalid": "人数请输入 1 到 {max}。",
+    "range": "最多人数不能小于最少人数。"
+  },
+  "tabletCode": {
+    "maxLength": "绑定代码不能超过 32 个字符。",
+    "required": "请输入平板上的绑定代码。"
+  },
+  "tabletName": {
+    "maxLength": "平板名称不能超过 50 个字符。",
+    "required": "平板名称为必填。"
+  },
   "taiwanStaySince": {
     "required": "请选择本次入境日。"
   },
@@ -341,6 +357,22 @@
   "terminatedAt": {
     "afterHiredAt": "离职时间必须晚于入职时间。"
   },
+  "trainedOn": {
+    "required": "请选择上课日期。"
+  },
+  "trainingCategory": {
+    "required": "请选择培训类别。"
+  },
+  "trainingCourse": {
+    "required": "课程名称为必填。"
+  },
+  "trainingHours": {
+    "required": "请输入时数。",
+    "step": "时数须以 0.5 小时为单位，最多 24 小时。"
+  },
+  "trainingProvider": {
+    "required": "举办单位或讲师为必填。"
+  },
   "twoFactorCode": {
     "invalid": "请输入 6 位验证码。"
   },
@@ -350,6 +382,9 @@
   "url": {
     "invalid": "网址格式无效。",
     "localePrefix": "站内路径不可包含语言，例如请填 /order 而不是 /zh-CN/order。"
+  },
+  "salePrice": {
+    "abovePrice": "促销价不能高于原价。"
   },
   "validFrom": {
     "order": "截止日期不可早于生效日期。",
@@ -542,5 +577,18 @@
   },
   "wifiPassword": {
     "invalid": "Wi-Fi 密码须为最多 63 个英文字母、数字、空格或符号，或 64 位十六进制密钥；开放网络请留空。"
+  },
+  "inventoryNote": {
+    "maxLength": "备注不能超过 500 个字符。"
+  },
+  "counterpartShift": {
+    "required": "请选择要换的班。"
+  },
+  "manualPrintCopies": {
+    "required": "份数为必填。"
+  },
+  "manualPrintText": {
+    "maxLength": "便条内容不能超过 {max} 个字符。",
+    "required": "便条内容为必填。"
   }
 }

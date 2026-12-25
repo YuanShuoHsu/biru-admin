@@ -60,7 +60,7 @@ const SupplierDialog = ({
   const supplierFormSchema = useSupplierFormSchema();
   const {
     control,
-    formState: { errors, isSubmitted },
+    formState: { dirtyFields, errors, isSubmitted },
     handleSubmit,
     register,
     setValue,
@@ -101,6 +101,37 @@ const SupplierDialog = ({
     try {
       setDialog({ confirmLoading: true });
 
+      const body = {
+        email: values.email || null,
+        ingredientIds: values.ingredientIds,
+        leadDays: values.leadDays ? Number(values.leadDays) : null,
+        name: values.name,
+        note: values.note || null,
+        telephone: values.telephone || null,
+        uniformInvoice: values.uniformInvoice,
+        url: values.url || null,
+      };
+
+      const changes = {
+        ...(dirtyFields.email && { email: body.email }),
+        // 整份清單會取代目前的綁定，沒改過就不送，否則會解除別人剛綁上的食材
+        ...(dirtyFields.ingredientIds && { ingredientIds: body.ingredientIds }),
+        ...(dirtyFields.leadDays && { leadDays: body.leadDays }),
+        ...(dirtyFields.name && { name: body.name }),
+        ...(dirtyFields.note && { note: body.note }),
+        ...(dirtyFields.telephone && { telephone: body.telephone }),
+        ...(dirtyFields.uniformInvoice && {
+          uniformInvoice: body.uniformInvoice,
+        }),
+        ...(dirtyFields.url && { url: body.url }),
+      };
+
+      if (supplier && !Object.keys(changes).length) {
+        closeDialog();
+
+        return;
+      }
+
       await fetcher<Supplier>(
         supplier
           ? `/api/suppliers/${supplier.id}`
@@ -108,16 +139,7 @@ const SupplierDialog = ({
         {
           method: supplier ? "PATCH" : "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            email: values.email || null,
-            ingredientIds: values.ingredientIds,
-            leadDays: values.leadDays ? Number(values.leadDays) : null,
-            name: values.name,
-            note: values.note || null,
-            telephone: values.telephone || null,
-            uniformInvoice: values.uniformInvoice,
-            url: values.url || null,
-          }),
+          body: JSON.stringify(supplier ? changes : body),
         },
       );
 
@@ -189,6 +211,7 @@ const SupplierDialog = ({
         min={0}
         onValueChange={(value) =>
           setValue("leadDays", value != null ? String(value) : "", {
+            shouldDirty: true,
             shouldValidate: isSubmitted,
           })
         }
@@ -200,7 +223,9 @@ const SupplierDialog = ({
           control={
             <Checkbox
               checked={uniformInvoice}
-              onChange={(_, checked) => setValue("uniformInvoice", checked)}
+              onChange={(_, checked) =>
+                setValue("uniformInvoice", checked, { shouldDirty: true })
+              }
             />
           }
           label={tInventory("suppliers.uniformInvoice.label")}
@@ -224,7 +249,7 @@ const SupplierDialog = ({
           setValue(
             "ingredientIds",
             value.map(({ id }) => id),
-            { shouldValidate: isSubmitted },
+            { shouldDirty: true, shouldValidate: isSubmitted },
           );
         }}
         renderInput={(params) => (

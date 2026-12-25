@@ -401,7 +401,9 @@ const Organizations = ({
     [mutate, setDialog, tOrganizations],
   );
 
-  const canUpdateOrganizations = rows.some(({ canUpdate }) => canUpdate);
+  const canUpdateOrganizations = rows.some(
+    ({ canUpdate, closedAt }) => canUpdate && !closedAt,
+  );
   const canDeleteOrganizations = rows.some(({ deletable }) => deletable);
   const hasMembershipColumn =
     gridRows.length > rows.length ||
@@ -495,7 +497,7 @@ const Organizations = ({
                             handleUpdateOrganization(myOrganization);
                           }}
                           size="small"
-                          visible={canUpdateOrganization}
+                          visible={canUpdateOrganization && !row.closedAt}
                         >
                           <Edit fontSize="small" />
                         </StyledIconButton>
@@ -627,8 +629,9 @@ const Organizations = ({
       {
         field: "createdAt",
         headerName: tOrganizations("createdAt"),
-        valueFormatter: (value: Date) =>
-          format.dateTime(new Date(value), "short"),
+        type: "dateTime",
+        valueFormatter: (value: Date) => format.dateTime(value, "short"),
+        valueGetter: (value: string) => new Date(value),
       },
     ],
     [

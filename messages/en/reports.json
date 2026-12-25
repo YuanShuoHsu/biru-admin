@@ -6,6 +6,7 @@
     },
     "fixedCostSince": "{amount} (from {effectiveFrom})",
     "fixedCostTotal": "Total fixed costs",
+    "fixedCostWithTax": "{net}, {gross} incl. tax",
     "item": {
       "cost": "Standard cost",
       "grossMarginRate": "Gross margin",
@@ -19,7 +20,7 @@
     "noCostRate": "There are no sales with a known cost and no menu recipes yet, so the variable cost rate and break-even point can't be calculated.",
     "noFixedCosts": "There are no fixed or personnel costs for this month yet. Enter monthly fixed costs such as rent and utilities under “Manage fixed costs” first.",
     "noPaymentFeeRate": "No payment fee data yet, so the break-even point leaves payment fees out for now.",
-    "note": "Revenue includes tax; the 5% output tax is backed out of it. Fixed costs with a tax invoice, ingredients from suppliers that issue tax invoices and payment fees are costed without their deductible input tax, and the estimated business tax payable is output less input tax; the filing goes by the actual purchase invoices. Cost of goods uses recipes at current ingredient prices, including add-ons and modifiers. Personnel uses published payslips and estimates the rest from the schedule. Income tax follows Article 5 of the Income Tax Act by annualising the month's profit, so it is an estimate until the yearly filing. Daily figures are spread over the open days from the opening hours and special hours.",
+    "note": "Revenue includes tax; the 5% output tax is backed out of it. Fixed costs with a tax invoice, ingredients from suppliers that issue tax invoices and payment fees are costed without their deductible input tax, and the estimated business tax payable is output less input tax; the filing goes by the actual purchase invoices. Cost of goods uses recipes at current ingredient prices, including add-ons and modifiers. Servings redeemed with prepaid vouchers count towards the month's cost of goods but not the variable cost rate, because their revenue was counted when the voucher was sold. Personnel uses published payslips and estimates the rest from the schedule. Income tax follows Article 5 of the Income Tax Act by annualising the month's profit, so it is an estimate until the yearly filing. Daily figures are spread over the open days from the opening hours and special hours.",
     "personnel": {
       "estimate": "Personnel (estimate)",
       "none": "Personnel (no data)",
@@ -54,9 +55,76 @@
     "unknownFeeOrders": "{count, plural, one {# ECPay order has} other {# ECPay orders have}} no fee data and {count, plural, one {is} other {are}} left out of payment fees.",
     "unpricedItems": "{count, plural, one {# item has} other {# items have}} no recipe or an unpriced ingredient and {count, plural, one {is} other {are}} left out of the cost of goods and the variable cost rate."
   },
+  "customerMilestones": {
+    "label": "Milestone records",
+    "note": "Customers No. 1, 10, 100, 1,000 and so on. They appear once reached. If the winning order is fully refunded, the milestone is withdrawn and the number goes to the next customer.",
+    "actions": "Actions",
+    "reachedAt": "Reached at",
+    "organizationName": "Reached at store",
+    "state": {
+      "label": "Status",
+      "held": "Valid",
+      "revoked": "Withdrawn {date}"
+    },
+    "orderChanges": {
+      "view": "View order history",
+      "title": "History of order {orderNumber}",
+      "empty": "No records. Order history is kept for 12 months"
+    },
+    "reward": {
+      "label": "Reward",
+      "pending": "{reward} (not issued yet)",
+      "revoked": "{reward} (withdrawn)"
+    }
+  },
+  "customerRewards": {
+    "label": "Reward settings",
+    "hint": "Changes apply to later monthly results and milestones. Rewards already issued stay as they are.",
+    "empty": "No rewards set",
+    "unavailable": "Coupon {codes} is inactive, expired or used up. Winners will only receive it once it can be issued again.",
+    "leaderboardRewards": "Monthly leaderboard rewards",
+    "milestoneRewards": "Milestone rewards",
+    "addLeaderboard": "Add rank",
+    "addMilestone": "Add milestone",
+    "tierHint": "A leaderboard can have several tiers. Each winner only gets the tier for their rank.",
+    "remove": "Remove this reward",
+    "noCoupons": "No coupon can be used as a reward. Create one under Coupons first",
+    "board": {
+      "label": "Leaderboard",
+      "spending": "Spending leaderboard",
+      "visits": "Visit days leaderboard"
+    },
+    "maxRank": {
+      "label": "Top ranks",
+      "value": "Top {maxRank, number}"
+    },
+    "serial": {
+      "label": "Customer No.",
+      "value": "Customer No. {serial, number}"
+    },
+    "type": {
+      "label": "Reward",
+      "points": "Cat Treats",
+      "coupon": "Coupon"
+    },
+    "points": {
+      "label": "Number of Cat Treats",
+      "value": "{points, plural, one {# Cat Treat} other {# Cat Treats}}"
+    },
+    "noticeRemaining": {
+      "label": "Remind staff before a milestone",
+      "value": "{count, plural, =0 {No reminder} one {When # customer away} other {When # customers away}}",
+      "hint": "How many customers before the next milestone to notify staff. Enter 0 to turn it off"
+    },
+    "update": {
+      "title": "Edit reward settings",
+      "success": "Reward settings updated"
+    }
+  },
   "customers": {
     "name": "Name",
     "email": "Email",
+    "serial": "Customer No.",
     "spending": "Spending",
     "spendingRank": "Spending rank",
     "visits": "Visit days",
@@ -72,6 +140,12 @@
       "brand": "Whole brand",
       "store": "This store"
     }
+  },
+  "dateShortcuts": {
+    "lastMonth": "Last month",
+    "thisMonth": "This month",
+    "today": "Today",
+    "yesterday": "Yesterday"
   },
   "export": "Export CSV",
   "groupBy": {
@@ -106,7 +180,7 @@
       "error": "Error",
       "invoiceStatus": "Invoice status",
       "kind": "Issue",
-      "orderNumber": "Order number",
+      "confirmationNumber": "Order number",
       "total": "Total"
     },
     "count": "{count, plural, one {# document} other {# documents}}",
@@ -114,10 +188,34 @@
       "notIssued": "No invoice issued",
       "refundInvoiceFailed": "Refund invoice not processed"
     },
-    "note": "Net is issued less voided and allowances. Tax on invoices to non-business buyers is backed out of the period total, so the net tax can differ by 1 from the three taxes subtracted. The CSV lists every invoice (including voided ones) and allowance issued in the period.",
+    "note": "Net is issued less voided and allowances. Tax on invoices to non-business buyers is backed out of the period total, so the net tax can differ by 1 from the three taxes subtracted. The CSV lists every invoice (including voided ones) and allowance issued in the period. Staff meals (deemed sales) are the free staff servings, invoiced to the store itself at the menu price and already included in Issued; their deduction copies cannot be used to claim input tax.",
     "period": "Invoice period",
+    "reconciliation": {
+      "biru": "Biru",
+      "biruAmount": "Biru amount",
+      "biruStatus": "Biru status",
+      "checkedThrough": "Checked through {date} (on {checkedAt})",
+      "differences": "{count, plural, =0 {Matches ECPay} one {# difference} other {# differences}}",
+      "ecpay": "ECPay",
+      "ecpayAmount": "ECPay amount",
+      "ecpayStatus": "ECPay status",
+      "kind": {
+        "amountMismatch": "Amounts differ",
+        "missingInBiru": "On ECPay but not in Biru",
+        "missingInEcpay": "In Biru but not on ECPay",
+        "statusMismatch": "Voided on one side only"
+      },
+      "never": "No check against ECPay recorded for this period",
+      "noOrder": "No matching order",
+      "note": "The current and previous periods are checked early every morning. Only invoices are checked, not allowances. Counts and amounts leave out voided invoices.",
+      "title": "Check against ECPay",
+      "unmatched": "{count, plural, one {ECPay has # invoice with no matching order. It is} other {ECPay has # invoices with no matching order. They are}} left out of the ECPay count and amount above. Every store using the same invoice merchant sees {count, plural, one {it} other {them}}."
+    },
+    "store": "Store",
+    "stores": "Combined for stores with the same business ID number: {stores}",
     "summary": {
       "allowances": "Allowances",
+      "deemedSales": "Of which staff meals (deemed sales)",
       "issued": "Issued",
       "net": "Net",
       "voided": "Voided"
@@ -148,7 +246,7 @@
       "unitGrossProfit": "Contribution margin per serving"
     },
     "marginThreshold": "Margin threshold per serving",
-    "note": "Stars meet both thresholds; plowhorses sell well but earn less per serving (consider repricing or cutting cost); puzzles earn well per serving but sell less (consider promoting them); dogs are below both. The margin threshold is the classified items' total gross profit ÷ their total net servings, the serving-weighted average margin per serving; the popularity threshold is their average net servings × 70%. Revenue excludes tax and is net of discounts and refunds. Cost uses recipes at current ingredient prices, the same as break-even, including add-ons and modifiers, not the prices at the time of sale. Items with no cost or with net servings ≤ 0 are left out of the quadrants and thresholds.",
+    "note": "Stars meet both thresholds; plowhorses sell well but earn less per serving (consider repricing or cutting cost); puzzles earn well per serving but sell less (consider promoting them); dogs are below both. The margin threshold is the classified items' total gross profit ÷ their total net servings, the serving-weighted average margin per serving; the popularity threshold is their average net servings × 70%. Revenue excludes tax and is net of discounts and refunds. Cost uses recipes at current ingredient prices, the same as break-even, including add-ons and modifiers, not the prices at the time of sale. Items with no cost or with net servings ≤ 0 are left out of the quadrants and thresholds. Prepaid vouchers sold and servings redeemed with them are left out, because redeeming brings in no money for the item.",
     "popularityThreshold": "Popularity threshold (servings)",
     "unclassified": {
       "noNetQuantity": "Not classified: net servings ≤ 0",
@@ -223,6 +321,49 @@
     "noJobTitle": "No job title",
     "total": "Personnel cost",
     "unpublished": "{count, plural, one {# employee} other {# employees}} active this month without a published payslip {count, plural, one {is} other {are}} not included."
+  },
+  "referrals": {
+    "label": "Referrals",
+    "report": {
+      "converted": "Made a first purchase",
+      "coupons": "Coupons issued",
+      "discount": "Discount given",
+      "empty": "No referred first orders this month",
+      "label": "Results",
+      "note": "Store figures count first orders that used the first-order coupon and were picked up, excluding fully refunded ones. Rewards that were taken back aren't included.",
+      "orders": "Referred first orders",
+      "points": "Cat Treats issued",
+      "referred": "Friends joined",
+      "rewarded": "Rewards earned by referrers",
+      "store": "Store"
+    },
+    "setting": {
+      "isEnabled": {
+        "hint": "When off, members don't see the referral program or enter codes. Referrers still get their reward for friends who already joined.",
+        "label": "Open the referral program"
+      },
+      "label": "Program settings",
+      "monthlyRewardLimit": {
+        "hint": "Counted by calendar month in Taiwan time. Rewards beyond the limit aren't made up later",
+        "label": "Rewards per member per month",
+        "value": "{count, plural, one {# reward} other {# rewards}}"
+      },
+      "referredCoupon": {
+        "hint": "Must be first purchase only, and not public, claimable, auto-issued, or redeemable with Cat Treats",
+        "label": "Friend's first-order coupon"
+      },
+      "referrerReward": "Referrer's reward",
+      "status": {
+        "label": "Status",
+        "off": "Closed",
+        "on": "Open"
+      },
+      "unavailable": "Coupon {codes} is disabled, expired, or used up. Members can't enter codes while the first-order coupon is unavailable, and referrers wait until their reward can be issued.",
+      "update": {
+        "success": "Program settings updated",
+        "title": "Edit program settings"
+      }
+    }
   },
   "sales": {
     "discount": "Discount",

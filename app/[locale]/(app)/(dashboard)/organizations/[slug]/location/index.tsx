@@ -1,7 +1,7 @@
 "use client";
 
 import { useFormatter, useTranslations } from "next-intl";
-import { useCallback, useState } from "react";
+import { useState } from "react";
 import useSWR from "swr";
 
 import UpdateLocationDialog from "./UpdateLocationDialog";
@@ -13,14 +13,12 @@ import LocationDetails, {
   hasLocationDetails,
 } from "@/components/LocationDetails";
 
-import { authClient } from "@/lib/auth-client";
-
 import { Typography } from "@mui/material";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
 import type { BusinessDay } from "@/types/inventory";
-import type { ActiveOrganization } from "@/types/organizations";
+import type { ActiveOrganization, Organization } from "@/types/organizations";
 
 interface OrganizationsSlugLocationProps {
   activeOrganization: ActiveOrganization;
@@ -44,22 +42,17 @@ const OrganizationsSlugLocation = ({
     `/api/organizations/${organization.slug}/business-day`,
   );
 
-  const fetchOrganization = useCallback(async () => {
-    const [{ data }] = await Promise.all([
-      authClient.organization.getFullOrganization({
-        query: { organizationSlug: organization.slug },
-      }),
-      mutateBusinessDay(),
-    ]);
+  const handleLocationUpdated = (updated: Partial<Organization>) => {
+    setOrganization((current) => ({ ...current, ...updated }));
 
-    if (data) setOrganization(data);
-  }, [mutateBusinessDay, organization.slug]);
+    mutateBusinessDay();
+  };
 
   const handleUpdateLocation = () => {
     setDialog({
       content: (
         <UpdateLocationDialog
-          fetchOrganization={fetchOrganization}
+          onUpdated={handleLocationUpdated}
           organization={organization}
         />
       ),

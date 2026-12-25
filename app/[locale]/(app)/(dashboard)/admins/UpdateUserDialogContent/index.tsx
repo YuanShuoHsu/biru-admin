@@ -3,7 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
 import { type BaseSyntheticEvent } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { useSWRConfig } from "swr";
 
 import { type UpdateUserForm, useUpdateUserFormSchema } from "./definitions";
@@ -74,12 +74,12 @@ const UpdateUserDialogContent = ({
 
   const {
     control,
-    formState: { errors },
+    formState: { dirtyFields, errors },
     handleSubmit,
     register,
   } = useForm<UpdateUserForm>({
     defaultValues: {
-      lastName: user.lastName || undefined,
+      lastName: user.lastName || "",
       firstName: user.firstName,
       email: user.email,
       bio: user.bio || "",
@@ -88,22 +88,32 @@ const UpdateUserDialogContent = ({
     resolver: zodResolver(updateUserFormSchema),
   });
 
+  const emailValue = useWatch({ control, name: "email" });
+  const emailChanged = emailValue.trim().toLowerCase() !== user.email;
+
   const onSubmit = (event: BaseSyntheticEvent) =>
     handleSubmit(
       async ({ lastName, firstName, email, bio, emailSubscribed }) => {
+        const changes = {
+          ...((dirtyFields.firstName || dirtyFields.lastName) && {
+            name: formatFullName(user.lang, firstName, lastName),
+            firstName,
+            lastName,
+          }),
+          ...(dirtyFields.email && { email }),
+          ...(dirtyFields.bio && { bio }),
+          ...(dirtyFields.emailSubscribed && { emailSubscribed }),
+          ...(image !== (user.imageUrl || null) && { image }),
+        };
+
+        if (!Object.keys(changes).length) {
+          closeDialog();
+
+          return;
+        }
+
         await authClient.admin.updateUser(
-          {
-            userId: user.id,
-            data: {
-              name: formatFullName(user.lang, firstName, lastName),
-              email,
-              firstName,
-              lastName,
-              bio,
-              emailSubscribed,
-              ...(image !== (user.imageUrl || null) && { image }),
-            },
-          },
+          { userId: user.id, data: changes },
           {
             onError: ({ error: { message } }) => {
               enqueueSnackbar(message, {
@@ -126,8 +136,8 @@ const UpdateUserDialogContent = ({
               mutate(deviceSessionsKey);
 
               if (user.id === session?.user.id) {
-                const { data } = await authClient.getSession();
-                setSession(data);
+                const { data, error } = await authClient.getSession();
+                if (!error) setSession(data);
               }
             },
           },
@@ -163,7 +173,10 @@ const UpdateUserDialogContent = ({
         autoComplete="email"
         error={!!errors.email}
         fullWidth
-        helperText={errors.email?.message}
+        helperText={
+          errors.email?.message ||
+          (emailChanged && tAdmins("actions.updateUser.emailChangeHint"))
+        }
         label={tAdmins("email.label")}
         placeholder={tAdmins("email.placeholder")}
         required

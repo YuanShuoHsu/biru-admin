@@ -4,7 +4,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { useParams } from "next/navigation";
 import { enqueueSnackbar } from "notistack";
 import { useCallback, useMemo, useState } from "react";
-import useSWR from "swr";
+import useSWR, { useSWRConfig } from "swr";
 
 import InviteMemberDialog from "./InviteMemberDialog";
 import UpdateMemberRoleDialog from "./UpdateMemberRoleDialog";
@@ -12,7 +12,7 @@ import UpdateMemberRoleDialog from "./UpdateMemberRoleDialog";
 import DataGrid from "@/components/DataGrid";
 
 import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
-import { countKeys, ROLE_RANK } from "@/constants/organizations";
+import { countKeys, ROLE_RANK, roles } from "@/constants/organizations";
 
 import {
   useDefaultOrganizationSlug,
@@ -68,6 +68,7 @@ import {
   getMemberPermissions,
   sortByCreatedAtDesc,
 } from "@/utils/organizations";
+import { unsubscribePush } from "@/utils/pushNotifications";
 
 const ConfirmStack = styled(Stack)(({ theme }) => ({
   gap: theme.spacing(1),
@@ -151,6 +152,7 @@ const OrganizationsSlugMembers = ({
   isPlatformAdmin,
 }: OrganizationsSlugMembersProps) => {
   const organizationId = activeOrganization.id;
+  const closed = !!activeOrganization.closedAt;
   const initialMembers = activeOrganization.members;
   const initialTeams = activeOrganization.teams;
 
@@ -172,6 +174,7 @@ const OrganizationsSlugMembers = ({
   const { mutate: mutateOrganizations } = useOrganizations();
   const { mutate: mutateDefaultOrganizationSlug } =
     useDefaultOrganizationSlug();
+  const { mutate: mutateAll } = useSWRConfig();
 
   const tMembers = useTranslations("organizations.members");
   const tOrganizations = useTranslations("organizations");
@@ -244,6 +247,7 @@ const OrganizationsSlugMembers = ({
   );
 
   const canConfirmOwners =
+    !closed &&
     (isPlatformAdmin ||
       rows.some(
         ({ joinedAsPlatformAdmin, role, userId }) =>
@@ -478,20 +482,26 @@ const OrganizationsSlugMembers = ({
               );
 
               const { data } = await authClient.organization.list();
-              if (!data?.length) {
+              if (!isPlatformAdmin && data?.length === 0) {
                 enqueueSnackbar(
                   tOrganizations("actions.leaveOrganization.noAccess"),
                   { variant: "error" },
                 );
 
-                if (session) {
+                if (session)
                   await authClient.multiSession.revoke({
                     sessionToken: session.session.token,
                   });
-                }
 
-                setSession(null);
+                await unsubscribePush();
+
+                const { data: nextSession, error } =
+                  await authClient.getSession();
+                if (!error) setSession(nextSession);
+
                 router.replace("/");
+                if (error || nextSession) router.refresh();
+                if (nextSession) await mutateAll(() => true);
 
                 return;
               }
@@ -511,6 +521,8 @@ const OrganizationsSlugMembers = ({
     });
   }, [
     activeOrganization.name,
+    isPlatformAdmin,
+    mutateAll,
     mutateDefaultOrganizationSlug,
     mutateOrganizations,
     organizationId,
@@ -722,6 +734,11 @@ const OrganizationsSlugMembers = ({
           );
         },
         sortComparator: (a, b) => ROLE_RANK[a] - ROLE_RANK[b],
+        type: "singleSelect",
+        valueOptions: roles.map((value) => ({
+          label: tMembers(`role.${value}`),
+          value,
+        })),
       },
       {
         field: "showcase",
@@ -736,13 +753,16 @@ const OrganizationsSlugMembers = ({
           return (
             <Tooltip
               title={
-                !canToggle && !row.showcase && tMembers("showcase.selfOnly")
+                !closed &&
+                !canToggle &&
+                !row.showcase &&
+                tMembers("showcase.selfOnly")
               }
             >
               <span>
                 <Switch
                   checked={row.showcase}
-                  disabled={isSelectMode || !canToggle}
+                  disabled={closed || isSelectMode || !canToggle}
                   onChange={() => handleUpdateShowcase(row)}
                   size="small"
                 />
@@ -754,8 +774,9 @@ const OrganizationsSlugMembers = ({
       {
         field: "createdAt",
         headerName: tMembers("joinedAt"),
-        valueFormatter: (value: Date | string) =>
-          format.dateTime(new Date(value), "short"),
+        type: "dateTime",
+        valueFormatter: (value: Date) => format.dateTime(value, "short"),
+        valueGetter: (value: string) => new Date(value),
       },
     ],
     [
@@ -763,6 +784,7 @@ const OrganizationsSlugMembers = ({
       canLeaveOrganizations,
       canRemoveMembers,
       canUpdateMemberRoles,
+      closed,
       format,
       permissionsOf,
       handleConfirmOwner,

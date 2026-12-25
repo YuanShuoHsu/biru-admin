@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 
 import AreaGradient from "../AreaGradient";
 import ChartCard from "../ChartCard";
-import type { DashboardRange } from "../definitions";
+import type { DashboardLinkPeriod, DashboardRange } from "../definitions";
 import { StyledBarChart } from "../styled";
 import { useDashboardCharts } from "../useDashboardCharts";
 
@@ -16,14 +16,16 @@ import {
 } from "@/types/api";
 import type { OrderStatsResponse } from "@/types/orders";
 
-import { emptyWhenAllZero } from "@/utils/dashboard";
+import { emptyWhenAllZero, getSalesReportHref } from "@/utils/dashboard";
 
 export interface MenuItemSales {
+  id: string;
   name: string;
   quantity: number;
 }
 
 interface MenusProps {
+  linkPeriod?: DashboardLinkPeriod;
   loading?: boolean;
   orderStats?: OrderStatsResponse | null;
   range?: DashboardRange;
@@ -32,6 +34,7 @@ interface MenusProps {
 }
 
 const Menus = ({
+  linkPeriod,
   loading = false,
   orderStats,
   range,
@@ -45,7 +48,23 @@ const Menus = ({
   const { chartColor, countAxis, periodLabel, warningColor } =
     useDashboardCharts(range);
 
+  const reportHref =
+    orderStats?.previous.revenue === undefined
+      ? undefined
+      : getSalesReportHref(linkPeriod, "menuItem");
+
   const modifiers = orderStats?.modifiers ?? [];
+  const modifierLabels = new Map(
+    modifiers.map(({ modifierGroupName, modifierId, modifierName }) => [
+      modifierId,
+      tDashboard("charts.modifierOption", {
+        group: modifierGroupName,
+        option: modifierName,
+      }),
+    ]),
+  );
+  const topItemNames = new Map(topItems.map(({ id, name }) => [id, name]));
+  const slowItemNames = new Map(slowItems.map(({ id, name }) => [id, name]));
 
   const sweetnessLevels = emptyWhenAllZero(
     sweetnessLevelValues.map((level) => ({
@@ -75,6 +94,8 @@ const Menus = ({
         <Grid size={{ xs: 12, md: 6 }}>
           <ChartCard
             chartHeight={300}
+            href={reportHref}
+            linkHeaderOnly
             loading={loading}
             period={periodLabel}
             title={tDashboard("charts.topItems")}
@@ -96,8 +117,9 @@ const Menus = ({
               xAxis={[countAxis]}
               yAxis={[
                 {
-                  data: topItems.map(({ name }) => name),
+                  data: topItems.map(({ id }) => id),
                   scaleType: "band",
+                  valueFormatter: (id: string) => topItemNames.get(id) ?? id,
                   width: "auto",
                 },
               ]}
@@ -130,8 +152,9 @@ const Menus = ({
               xAxis={[countAxis]}
               yAxis={[
                 {
-                  data: slowItems.map(({ name }) => name),
+                  data: slowItems.map(({ id }) => id),
                   scaleType: "band",
+                  valueFormatter: (id: string) => slowItemNames.get(id) ?? id,
                   width: "auto",
                 },
               ]}
@@ -164,13 +187,9 @@ const Menus = ({
               xAxis={[countAxis]}
               yAxis={[
                 {
-                  data: modifiers.map(({ modifierGroupName, modifierName }) =>
-                    tDashboard("charts.modifierOption", {
-                      group: modifierGroupName,
-                      option: modifierName,
-                    }),
-                  ),
+                  data: modifiers.map(({ modifierId }) => modifierId),
                   scaleType: "band",
+                  valueFormatter: (id: string) => modifierLabels.get(id) ?? id,
                   width: "auto",
                 },
               ]}

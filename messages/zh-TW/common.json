@@ -21,8 +21,15 @@
     "title": "載入失敗"
   },
   "from": "起",
+  "image": {
+    "label": "圖片",
+    "remove": "移除圖片",
+    "restore": "還原圖片",
+    "upload": "上傳圖片"
+  },
   "imageProcessingFailed": "圖片處理失敗",
   "increase": "增加",
+  "language": "語言",
   "loading": "載入中...",
   "locales": {
     "zh-TW": "繁體中文",

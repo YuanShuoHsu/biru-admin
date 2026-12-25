@@ -2,7 +2,7 @@
 
 import { useFormatter, useNow, useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import useSWR from "swr";
 
 import { MODE_COLORS } from "@/constants/orderMode";
@@ -10,6 +10,7 @@ import { MODE_COLORS } from "@/constants/orderMode";
 import { useOrderItemChoiceNames } from "@/hooks/useOrderItemName";
 import { useOrderModeLabel } from "@/hooks/useOrderModeLabel";
 import { useSocketConnection } from "@/hooks/useSocketConnection";
+import { useWakeLock } from "@/hooks/useWakeLock";
 
 import { usePathname, useRouter } from "@/i18n/navigation";
 
@@ -40,29 +41,25 @@ import type {
 } from "@/types/orders";
 import type { Organization } from "@/types/organizations";
 
+import {
+  isChimeRunning,
+  playChime,
+  startChime,
+  subscribeChime,
+} from "@/utils/chime";
 import { getErrorMessage } from "@/utils/errors";
 import { getHref } from "@/utils/href";
+import { rememberKitchenStation } from "@/utils/kitchenStation";
 
 const POLL_INTERVAL_MS = 15_000;
 const WARNING_MINUTES = 5;
 const ERROR_MINUTES = 10;
 
-const CHIME_SECONDS = 0.4;
-
-const playChime = (audioContext: AudioContext) => {
-  const oscillator = new OscillatorNode(audioContext, { frequency: 880 });
-  const gain = new GainNode(audioContext);
-  const { currentTime } = audioContext;
-
-  if (audioContext.state === "suspended") void audioContext.resume();
-  const endTime = currentTime + CHIME_SECONDS;
-
-  gain.gain.setValueAtTime(0.3, currentTime);
-  gain.gain.exponentialRampToValueAtTime(0.001, endTime);
-  oscillator.connect(gain).connect(audioContext.destination);
-  oscillator.start();
-  oscillator.stop(endTime);
-};
+const hasOwnCup = ({ addOns, modifiers }: KitchenOrderItem) =>
+  [modifiers, ...(addOns || []).map((addOn) => addOn.modifiers)].some(
+    (options) =>
+      options?.some(({ customerProvidedCup }) => customerProvidedCup),
+  );
 
 type WaitColor = "error" | "warning";
 
@@ -94,6 +91,11 @@ const ItemList = styled(List)({
   overflowY: "auto",
 });
 
+const ItemDetailStack = styled(Stack)(({ theme }) => ({
+  alignItems: "flex-start",
+  gap: theme.spacing(0.5),
+}));
+
 const ItemText = styled(ListItemText, {
   shouldForwardProp: (prop) => prop !== "done",
 })<{ done: boolean }>(({ done }) => ({
@@ -108,7 +110,7 @@ interface OrdersKitchenProps {
 
 const OrdersKitchen = ({
   orders: initialOrders,
-  organization: { slug: organizationSlug },
+  organization: { id: organizationId, slug: organizationSlug },
   stationId: requestedStationId,
 }: OrdersKitchenProps) => {
   const pathname = usePathname();
@@ -124,11 +126,13 @@ const OrdersKitchen = ({
   const getOrderItemChoiceNames = useOrderItemChoiceNames();
 
   const { isConnected } = useSocketConnection(menuSocket);
+  useWakeLock();
 
   const ordersUrl = `/api/organizations/${organizationSlug}/orders`;
 
   const { data: stations } = useSWR<KitchenStation[]>(
     `/api/organizations/${organizationSlug}/kitchen-stations`,
+    { refreshInterval: POLL_INTERVAL_MS },
   );
 
   const stationId =
@@ -146,23 +150,17 @@ const OrdersKitchen = ({
     },
   );
 
-  const [audioContext, setAudioContext] = useState<AudioContext | null>(null);
-  const [audioRunning, setAudioRunning] = useState(false);
-  const [audioStarting, setAudioStarting] = useState(false);
-
   useEffect(() => {
-    if (!audioContext) return;
+    if (stations && requestedStationId)
+      rememberKitchenStation(organizationId, stationId);
+  }, [organizationId, requestedStationId, stationId, stations]);
 
-    const handleStateChange = () =>
-      setAudioRunning(audioContext.state === "running");
-
-    audioContext.addEventListener("statechange", handleStateChange);
-
-    return () => {
-      audioContext.removeEventListener("statechange", handleStateChange);
-      void audioContext.close();
-    };
-  }, [audioContext]);
+  const chimeRunning = useSyncExternalStore(
+    subscribeChime,
+    isChimeRunning,
+    () => false,
+  );
+  const [chimeStarting, setChimeStarting] = useState(false);
 
   const seenOrdersRef = useRef({
     kitchenUrl,
@@ -173,41 +171,37 @@ const OrdersKitchen = ({
     const seen = seenOrdersRef.current;
 
     if (
-      audioContext &&
       seen.kitchenUrl === kitchenUrl &&
       orders.some(({ id }) => !seen.orderIds.has(id))
     )
-      playChime(audioContext);
+      playChime();
 
     seenOrdersRef.current = {
       kitchenUrl,
       orderIds: new Set(orders.map(({ id }) => id)),
     };
-  }, [audioContext, kitchenUrl, orders]);
+  }, [kitchenUrl, orders]);
 
-  // https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API/Best_practices#autoplay_policy
   const handleStart = async () => {
-    const context = audioContext ?? new AudioContext();
-    setAudioContext(context);
-    setAudioStarting(true);
+    setChimeStarting(true);
 
     try {
-      await context.resume();
-      setAudioRunning(context.state === "running");
+      await startChime();
     } catch (error) {
       enqueueSnackbar(getErrorMessage(error), { variant: "error" });
     } finally {
-      setAudioStarting(false);
+      setChimeStarting(false);
     }
   };
 
-  const handleStationChange = (event: React.ChangeEvent<HTMLInputElement>) =>
+  const handleStationChange = ({
+    target: { value },
+  }: React.ChangeEvent<HTMLInputElement>) => {
+    rememberKitchenStation(organizationId, value);
     router.push(
-      getHref(pathname, {
-        organization: organizationSlug,
-        stationId: event.target.value,
-      }),
+      getHref(pathname, { organization: organizationSlug, stationId: value }),
     );
+  };
 
   const getWaitColor = (waitingSince: Date): WaitColor | undefined => {
     const waitedMinutes = (now.getTime() - waitingSince.getTime()) / 60_000;
@@ -222,16 +216,24 @@ const OrdersKitchen = ({
       const remaining = item.orderQuantity - item.refundedQuantity;
       if (remaining <= 0) continue;
 
-      const size = item.modifiers?.find(({ cupSize }) => cupSize);
-      const key = `${item.menuItemId}:${size?.cupSize ?? ""}`;
-      const label = size
-        ? `${item.menuItemName}${tCommon("parenthesisOpen")}${size.modifierName}${tCommon("parenthesisClose")}`
-        : item.menuItemName;
+      for (const { comboGroupId, menuItemId, menuItemName, modifiers } of [
+        { ...item, comboGroupId: undefined },
+        ...(item.addOns ?? []),
+      ]) {
+        const routedMenuItemId = comboGroupId ? menuItemId : item.menuItemId;
+        if (item.otherStationMenuItemIds.includes(routedMenuItemId)) continue;
 
-      allDayCounts.set(key, {
-        label,
-        quantity: (allDayCounts.get(key)?.quantity ?? 0) + remaining,
-      });
+        const size = modifiers?.find(({ cupSize }) => cupSize);
+        const key = `${menuItemId}:${size?.cupSize ?? ""}`;
+        const label = size
+          ? `${menuItemName}${tCommon("parenthesisOpen")}${size.modifierName}${tCommon("parenthesisClose")}`
+          : menuItemName;
+
+        allDayCounts.set(key, {
+          label,
+          quantity: (allDayCounts.get(key)?.quantity ?? 0) + remaining,
+        });
+      }
     }
 
   const renderItem = (item: KitchenOrderItem) => {
@@ -252,9 +254,25 @@ const OrdersKitchen = ({
           done={refunded}
           primary={`${item.menuItemName} ${tCommon("multiply")} ${item.orderQuantity - item.refundedQuantity}`}
           secondary={
-            refunded ? tOrders("kitchen.refunded") : details || undefined
+            refunded ? (
+              tOrders("kitchen.refunded")
+            ) : (
+              <ItemDetailStack>
+                {hasOwnCup(item) && (
+                  <Chip
+                    color="warning"
+                    label={tOrders("kitchen.ownCup")}
+                    size="small"
+                  />
+                )}
+                {details}
+              </ItemDetailStack>
+            )
           }
-          slotProps={{ primary: { variant: "h6" } }}
+          slotProps={{
+            primary: { variant: "h6" },
+            secondary: { component: "div" },
+          }}
         />
       </ListItem>
     );
@@ -283,12 +301,12 @@ const OrdersKitchen = ({
             ))}
           </StyledTextField>
         )}
-        {!audioRunning && (
+        {!chimeRunning && (
           <Alert
             action={
               <Button
                 color="inherit"
-                loading={audioStarting}
+                loading={chimeStarting}
                 onClick={handleStart}
                 size="small"
               >

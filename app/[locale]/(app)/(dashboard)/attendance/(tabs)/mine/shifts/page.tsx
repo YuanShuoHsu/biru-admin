@@ -81,6 +81,7 @@ interface MineContentProps {
   results: Promise<
     | {
         enabled: boolean;
+        terminated: boolean;
         fetched: [
           FetchResult<{ shifts: AttendanceShift[]; total: number }>,
           FetchResult<AttendanceShift[]>,
@@ -101,7 +102,7 @@ const MineContent = async ({
   const results = await resultsPromise;
   if (!results) return <ErrorAlert />;
 
-  const { enabled, fetched } = results;
+  const { enabled, fetched, terminated } = results;
 
   const [
     { data: shifts, error },
@@ -126,6 +127,7 @@ const MineContent = async ({
       punchableShifts={punchableShifts}
       rowCount={rowCount}
       rows={rows}
+      terminated={terminated}
     />
   );
 };
@@ -187,12 +189,14 @@ const MinePage = async ({ params, searchParams }: MinePageProps) => {
     if (!context) return;
 
     const enabled = context.employee?.status === "active";
+    const terminated = context.employee?.status === "terminated";
 
     return {
       enabled,
+      terminated,
       fetched: await Promise.all([
         settle(
-          enabled
+          enabled || terminated
             ? getAttendanceShifts(
                 organization.slug,
                 "me",

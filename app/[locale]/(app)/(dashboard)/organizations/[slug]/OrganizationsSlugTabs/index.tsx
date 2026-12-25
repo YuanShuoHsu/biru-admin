@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useParams } from "next/navigation";
 import { Suspense, use } from "react";
 
@@ -20,7 +21,9 @@ const ContentStack = styled(Stack)(({ theme }) => ({
 }));
 
 interface TabAccess {
+  canManageDiningTables: boolean;
   canManageEcpayMerchants: boolean;
+  canManageTablets: boolean;
   canReadTaxRegistration: boolean;
   canUpdateOrganization: boolean;
 }
@@ -39,6 +42,8 @@ const PermittedRouteTabs = ({
   pendingInvitationCount?: Promise<number>;
   tabAccess?: Promise<TabAccess>;
 }) => {
+  const tOrganizations = useTranslations("organizations");
+
   const { slug } = useParams<{ slug: string }>();
   const pathname = usePathname();
 
@@ -66,6 +71,15 @@ const PermittedRouteTabs = ({
       permission: "canUpdateOrganization",
     },
     {
+      path: `/organizations/${slug}/dining-tables`,
+      permission: "canManageDiningTables",
+    },
+    { path: `/organizations/${slug}/menu-settings` },
+    {
+      path: `/organizations/${slug}/tablets`,
+      permission: "canManageTablets",
+    },
+    {
       path: `/organizations/${slug}/points`,
       permission: "canUpdateOrganization",
     },
@@ -81,7 +95,7 @@ const PermittedRouteTabs = ({
 
   return (
     <RouteTabs
-      ariaLabel="organization tabs"
+      ariaLabel={tOrganizations("label")}
       tabs={tabs.filter(
         ({ path, permission }) =>
           !permission ||

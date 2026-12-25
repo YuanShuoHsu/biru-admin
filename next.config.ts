@@ -11,6 +11,11 @@ const nextConfig: NextConfig = {
     agentUpgrade: "security",
   },
   partialPrefetching: true,
+  // https://nextjs.org/docs/app/api-reference/config/next-config-js/typescript
+  // e2e 的 build 不重做型別檢查，CI 的 check 已經跑過 tsc
+  typescript: {
+    ignoreBuildErrors: process.env.SKIP_TYPE_CHECK === "true",
+  },
   turbopack: {
     rules: {
       "*.css": {
@@ -30,17 +35,14 @@ const nextConfig: NextConfig = {
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
         ],
       },
-    ];
-  },
-  async rewrites() {
-    return [
       {
-        source: "/api/images/:path*",
-        destination: `${process.env.NEXT_PUBLIC_NEST_URL}/api/images/:path*`,
-      },
-      {
-        source: "/api/users/:userId/image/:file",
-        destination: `${process.env.NEXT_PUBLIC_NEST_URL}/api/users/:userId/image/:file`,
+        source: "/_next/static/service-worker/sw.js",
+        headers: [
+          {
+            key: "Content-Security-Policy",
+            value: "default-src 'self'; script-src 'self'",
+          },
+        ],
       },
     ];
   },

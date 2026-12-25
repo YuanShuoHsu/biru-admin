@@ -44,9 +44,15 @@ import type {
   PayrollEarningInput,
   PayrollEarningType,
   PayrollStatement,
+  PayrollStatementPage,
 } from "@/types/attendance";
 
-import { fromCents, payrollPath, toCents } from "@/utils/attendance";
+import {
+  fromCents,
+  getMonthlyStatementsQuery,
+  payrollPath,
+  toCents,
+} from "@/utils/attendance";
 import { fetcher } from "@/utils/fetcher";
 import { getErrorMessage } from "@/utils/errors";
 
@@ -109,9 +115,9 @@ const DraftDialog = ({
     resolver: zodResolver(draftFormSchema),
   });
 
-  const [earnings, employeeId, month] = useWatch({
+  const [earnings, employeeId, month, reason] = useWatch({
     control,
-    name: ["earnings", "employeeId", "month"],
+    name: ["earnings", "employeeId", "month", "reason"],
   });
 
   const { append, fields, remove, replace } = useFieldArray({
@@ -119,13 +125,56 @@ const DraftDialog = ({
     name: "earnings",
   });
 
-  const { reset: resetEarnings, trigger: triggerEarnings } = useSWRMutation(
+  const {
+    isMutating: isLoadingEarnings,
+    reset: resetEarnings,
+    trigger: triggerEarnings,
+  } = useSWRMutation(
     payrollPath(organizationSlug, "org", "earnings"),
     (url: string, { arg }: { arg: { employeeId: string; month: string } }) =>
       fetcher<PayrollEarningInput[]>(`${url}?${new URLSearchParams(arg)}`),
   );
 
+  const { trigger: triggerStatements } = useSWRMutation(
+    payrollPath(organizationSlug, "org", "statements"),
+    (url: string, { arg }: { arg: { email: string; month: string } }) =>
+      fetcher<PayrollStatementPage>(
+        `${url}?${getMonthlyStatementsQuery(arg.email, arg.month)}`,
+      ),
+  );
+
   const loadingEarnings = useRef<Promise<void>>(Promise.resolve());
+  const loadingReason = useRef<Promise<void>>(Promise.resolve());
+  const loadedReason = useRef("");
+
+  const loadReason = (employeeId: string, month: string) => {
+    if (loadedReason.current) setValue("reason", "");
+    loadedReason.current = "";
+
+    const email = employees.find(({ id }) => id === employeeId)?.email;
+    if (!email || !month) {
+      loadingReason.current = Promise.resolve();
+
+      return;
+    }
+
+    loadingReason.current = triggerStatements({ email, month }).then(
+      ({ data }) => {
+        if (
+          getValues("employeeId") !== employeeId ||
+          getValues("month") !== month ||
+          getValues("reason")
+        )
+          return;
+
+        loadedReason.current =
+          data.find((statement) => statement.employeeId === employeeId)
+            ?.reason ?? "";
+        setValue("reason", loadedReason.current);
+      },
+    );
+    loadingReason.current.catch(() => {});
+  };
 
   const loadEarnings = (employeeId: string, month: string) => {
     replace([]);
@@ -137,22 +186,17 @@ const DraftDialog = ({
       return;
     }
 
-    loadingEarnings.current = triggerEarnings({ employeeId, month }).then(
-      (entered) => {
-        if (
-          getValues("employeeId") !== employeeId ||
-          getValues("month") !== month
-        )
-          return;
+    const loading = triggerEarnings({ employeeId, month }).then((entered) => {
+      if (loadingEarnings.current !== loading) return;
 
-        replace(
-          entered.map(({ amountCents, earningTypeId }) => ({
-            amount: fromCents(amountCents),
-            earningTypeId,
-          })),
-        );
-      },
-    );
+      replace(
+        entered.map(({ amountCents, earningTypeId }) => ({
+          amount: fromCents(amountCents),
+          earningTypeId,
+        })),
+      );
+    });
+    loadingEarnings.current = loading;
     // 只為了不讓 rejection 變成 unhandled；失敗仍留在 ref，送出時 await 會拋出
     loadingEarnings.current.catch(() => {});
   };
@@ -161,8 +205,8 @@ const DraftDialog = ({
     try {
       setDialog({ confirmLoading: true });
 
-      // 送出前等既有加給載完，否則草稿會少掉已登錄的項目
-      await loadingEarnings.current;
+      // 送出前等既有加給與說明載完，否則草稿會少掉已登錄的項目、清掉原本的說明
+      await Promise.all([loadingEarnings.current, loadingReason.current]);
 
       if (!(await trigger("earnings"))) {
         setDialog({ confirmLoading: false });
@@ -170,7 +214,11 @@ const DraftDialog = ({
         return;
       }
 
-      const values = { ...parsed, earnings: getValues("earnings") };
+      const values = {
+        ...parsed,
+        earnings: getValues("earnings"),
+        reason: getValues("reason"),
+      };
 
       if (!values.employeeId) {
         const { skipped, succeeded } = await fetcher<AttendanceBatchResult>(
@@ -268,6 +316,7 @@ const DraftDialog = ({
           });
 
           loadEarnings(event.target.value, month);
+          loadReason(event.target.value, month);
         }}
         select
         slotProps={{
@@ -296,6 +345,7 @@ const DraftDialog = ({
           setValue("month", nextMonth, { shouldValidate: isSubmitted });
 
           loadEarnings(employeeId, nextMonth);
+          loadReason(employeeId, nextMonth);
         }}
         slotProps={{
           textField: {
@@ -316,6 +366,7 @@ const DraftDialog = ({
         label={tAttendance("payroll.draftReason")}
         minRows={3}
         multiline
+        value={reason}
         {...register("reason")}
       />
       {earningTypes.length > 0 && !!employeeId && (
@@ -377,6 +428,7 @@ const DraftDialog = ({
             </EarningRowStack>
           ))}
           <StyledButton
+            disabled={isLoadingEarnings}
             onClick={() => append({ amount: 0, earningTypeId: "" })}
             startIcon={<Add />}
             variant="outlined"

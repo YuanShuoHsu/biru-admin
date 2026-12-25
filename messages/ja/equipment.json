@@ -24,8 +24,14 @@
   "log": {
     "actions": {
       "create": {
-        "success": "メンテナンスの完了を記録しました",
+        "success": "「{name}」のメンテナンス完了を記録しました",
         "title": "メンテナンス完了"
+      },
+      "delete": {
+        "confirm": "<bold>{date}</bold> のメンテナンス記録を削除してもよろしいですか？次回のメンテナンス日時は残りの記録から計算し直されます。削除した記録は復元できません。",
+        "label": "削除",
+        "success": "メンテナンス記録を削除しました",
+        "title": "メンテナンス記録を削除"
       }
     },
     "history": "{count, plural, =0 {メンテナンス記録はまだありません} other {メンテナンス記録 {count, number} 件{more, select, true {（最新 {shown, number} 件を表示）} other {}}}}",

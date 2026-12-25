@@ -18,8 +18,9 @@ import type {
   InventoryTransactionSortField,
   MenuItemRecipeDetail,
   PurchaseOrder,
+  PurchaseOrderFilterField,
   PurchaseOrderListResponse,
-  PurchaseOrderStatus,
+  PurchaseOrderSortField,
   Recipe,
   RecipeFilterField,
   RecipeIngredientFilterField,
@@ -30,6 +31,7 @@ import type {
   SupplierFilterField,
   SupplierListResponse,
   SupplierSortField,
+  TakeawayPackaging,
 } from "@/types/inventory";
 
 import { type GridQuery, getGridSearchParams } from "@/utils/dataGrid";
@@ -39,10 +41,14 @@ export const getIngredients = cache(
     organizationSlug: string,
     query: GridQuery<IngredientFilterField, IngredientSortField> = {},
     init?: RequestInit,
-    lowStock = false,
+    {
+      labelsMissing = false,
+      lowStock = false,
+    }: { labelsMissing?: boolean; lowStock?: boolean } = {},
   ) => {
     const params = getGridSearchParams(query);
 
+    if (labelsMissing) params.set("labelsMissing", "true");
     if (lowStock) params.set("lowStock", "true");
 
     const result = await fetcher<IngredientListResponse>(
@@ -130,30 +136,14 @@ export const getInventoryReceipt = cache(
     ),
 );
 
-export const getPurchaseOrdersPath = (
-  organizationSlug: string,
-  {
-    status,
-    ...query
-  }: Pick<GridQuery<never, never>, "page" | "pageSize"> & {
-    status?: PurchaseOrderStatus;
-  },
-) => {
-  const params = getGridSearchParams(query);
-
-  if (status) params.set("status", status);
-
-  return `/api/organizations/${organizationSlug}/inventory/purchase-orders?${params}`;
-};
-
 export const getPurchaseOrders = cache(
   async (
     organizationSlug: string,
-    query: Parameters<typeof getPurchaseOrdersPath>[1] = {},
+    query: GridQuery<PurchaseOrderFilterField, PurchaseOrderSortField> = {},
     init?: RequestInit,
   ) => {
     const result = await fetcher<PurchaseOrderListResponse>(
-      getPurchaseOrdersPath(organizationSlug, query),
+      `/api/organizations/${organizationSlug}/inventory/purchase-orders?${getGridSearchParams(query).toString()}`,
       init,
     );
 
@@ -227,9 +217,13 @@ export const getRecipeByMenuItem = cache(
 );
 
 export const getRecipeByModifier = cache(
-  async (modifierId: string, init?: RequestInit) => {
+  async (
+    organizationSlug: string,
+    catalogModifierId: string,
+    init?: RequestInit,
+  ) => {
     const { recipe } = await fetcher<MenuItemRecipeDetail>(
-      `/api/modifiers/${modifierId}/recipe`,
+      `/api/organizations/${organizationSlug}/catalog-modifiers/${catalogModifierId}/recipe`,
       init,
     );
 
@@ -261,4 +255,12 @@ export const getRecipes = cache(
 
 export const getRecipe = cache(async (recipeId: string, init?: RequestInit) =>
   fetcher<Recipe>(`/api/recipes/${recipeId}`, init),
+);
+
+export const getTakeawayPackaging = cache(
+  async (organizationSlug: string, init?: RequestInit) =>
+    fetcher<TakeawayPackaging[]>(
+      `/api/organizations/${organizationSlug}/takeaway-packaging`,
+      init,
+    ),
 );

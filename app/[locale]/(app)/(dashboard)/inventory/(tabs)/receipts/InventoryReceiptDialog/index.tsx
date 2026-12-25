@@ -1,9 +1,9 @@
 "use client";
 
 import dayjs from "dayjs";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
-import { type BaseSyntheticEvent, useState } from "react";
+import { type BaseSyntheticEvent, useMemo, useState } from "react";
 import { useFieldArray, useForm, useWatch } from "react-hook-form";
 import useSWR from "swr";
 
@@ -30,10 +30,13 @@ import { apiClient } from "@/lib/api-client";
 
 import { Add, PlaylistAdd } from "@mui/icons-material";
 import {
+  Alert,
   Autocomplete,
   Button,
   CircularProgress,
   FormHelperText,
+  Link,
+  Stack,
   TextField,
   Typography,
 } from "@mui/material";
@@ -44,11 +47,13 @@ import { useDialogStore } from "@/providers/dialog-store-provider";
 import type {
   InventoryReceiptSuggestion,
   PurchaseOrder,
+  PurchaseOrderListResponse,
   Supplier,
 } from "@/types/inventory";
 
 import { getErrorMessage } from "@/utils/errors";
 import type { FetchError } from "@/utils/fetcher";
+import { getHref } from "@/utils/href";
 
 export const INVENTORY_RECEIPT_FORM_ID = "inventory-receipt-form";
 
@@ -60,32 +65,51 @@ const EMPTY_ITEM: InventoryReceiptItemFormInput = {
   unit: "quantity",
 };
 
-const toPurchaseOrderItems = ({ items }: PurchaseOrder) =>
+const toPurchaseOrderItems = ({ items, priceCurrency }: PurchaseOrder) =>
   items.flatMap<InventoryReceiptItemFormInput>(
     ({
       ingredientId,
       ingredientName,
+      ingredientPackageQuantity,
+      ingredientPackageUnitCode,
+      ingredientPrice,
+      ingredientSupplierId,
       packageQuantity,
       packageUnitCode,
       quantity,
       receivedQuantity,
       unitCode,
     }) => {
-      const remaining = Number(
+      const packageSize = Number(
         (
-          (Number(quantity) *
-            Number(packageQuantity) *
-            UNIT_FACTORS[packageUnitCode]) /
-            UNIT_FACTORS[unitCode] -
-          Number(receivedQuantity)
-        ).toFixed(3),
+          (Number(packageQuantity) * UNIT_FACTORS[packageUnitCode]) /
+          UNIT_FACTORS[unitCode]
+        ).toFixed(6),
       );
+      const remaining = Number(
+        (Number(quantity) * packageSize - Number(receivedQuantity)).toFixed(3),
+      );
+      const remainingPackages = remaining / packageSize;
+      const inPackages =
+        Number(ingredientPackageQuantity) === Number(packageQuantity) &&
+        ingredientPackageUnitCode === packageUnitCode &&
+        Number.isInteger(remainingPackages);
 
       return remaining > 0
         ? {
             ...EMPTY_ITEM,
-            amount: String(remaining),
-            ingredient: { id: ingredientId, name: ingredientName, unitCode },
+            amount: String(inPackages ? remainingPackages : remaining),
+            unit: inPackages ? "packages" : "quantity",
+            ingredient: {
+              id: ingredientId,
+              name: ingredientName,
+              packageQuantity: ingredientPackageQuantity,
+              packageUnitCode: ingredientPackageUnitCode,
+              price: ingredientPrice,
+              priceCurrency,
+              supplierId: ingredientSupplierId,
+              unitCode,
+            },
           }
         : [];
     },
@@ -107,6 +131,8 @@ const InventoryReceiptDialog = ({
   purchaseOrder,
 }: InventoryReceiptDialogProps) => {
   const { closeDialog, setDialog } = useDialogStore((state) => state);
+
+  const format = useFormatter();
 
   const [idempotencyKey] = useState(() => crypto.randomUUID());
 
@@ -144,6 +170,10 @@ const InventoryReceiptDialog = ({
     control,
     name: ["items", "receivedAt"],
   });
+  const receivedAtDate = useMemo(
+    () => (receivedAt ? dayjs(receivedAt) : null),
+    [receivedAt],
+  );
 
   const [supplier, setSupplier] = useState<Supplier | null>(null);
   const supplierSearch = useServerSearchOptions(
@@ -156,6 +186,10 @@ const InventoryReceiptDialog = ({
   const { data: suggestions = [] } = useSWR<InventoryReceiptSuggestion[]>(
     supplier &&
       `/api/organizations/${organizationSlug}/inventory/receipts/suggestions?supplierId=${supplier.id}`,
+  );
+  const { data: undeliveredOrders } = useSWR<PurchaseOrderListResponse>(
+    supplier &&
+      `/api/organizations/${organizationSlug}/inventory/purchase-orders?supplierId=${supplier.id}&filterField=status&filterOperator=isAnyOf&filterValue=submitted,partiallyReceived&limit=100`,
   );
   const filledItems = items.filter(
     ({ amount, expiresOn, ingredient }) => ingredient || amount || expiresOn,
@@ -281,6 +315,26 @@ const InventoryReceiptDialog = ({
           value={supplier}
         />
       )}
+      {!!undeliveredOrders?.data.length && (
+        <Alert severity="warning">
+          {tInventory("receipts.form.undeliveredOrders")}
+          <Stack>
+            {undeliveredOrders.data.map(
+              ({ createdAt, id, status, submittedAt }) => (
+                <Link
+                  href={getHref(`/inventory/purchase-orders/${id}`, {
+                    organization: organizationSlug,
+                  })}
+                  key={id}
+                  onClick={closeDialog}
+                >
+                  {`${format.dateTime(new Date(submittedAt ?? createdAt), "short")}${tCommon("parenthesisOpen")}${tInventory(`purchaseOrders.status.options.${status}`)}${tCommon("parenthesisClose")}`}
+                </Link>
+              ),
+            )}
+          </Stack>
+        </Alert>
+      )}
       <DateTimePicker
         disableFuture
         label={`${tInventory("receipts.receivedAt.label")} ${tCommon("optional")}`}
@@ -302,7 +356,7 @@ const InventoryReceiptDialog = ({
           },
         }}
         timezone={STORE_TIMEZONE}
-        value={receivedAt ? dayjs(receivedAt) : null}
+        value={receivedAtDate}
       />
       <Typography variant="subtitle2">
         {tInventory("receipts.items.label")}
@@ -355,7 +409,9 @@ const InventoryReceiptDialog = ({
         {tInventory("receipts.form.items.add")}
       </Button>
       <TextField
+        error={!!errors.note}
         fullWidth
+        helperText={errors.note?.message}
         label={`${tInventory("receipts.note.label")} ${tCommon("optional")}`}
         multiline
         {...register("note")}

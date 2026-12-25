@@ -1,6 +1,347 @@
 {
+  "comboGroups": {
+    "actions": {
+      "createGroup": {
+        "success": "セットグループ {name} を追加しました",
+        "title": "セットグループを追加"
+      },
+      "deleteGroup": {
+        "confirm": "<bold>{name}</bold> を削除しますか？最後のグループを削除すると、この品目はセットではなくなります。",
+        "success": "セットグループ {name} を削除しました",
+        "title": "セットグループを削除"
+      },
+      "label": "操作",
+      "reorderGroup": {
+        "cancel": {
+          "label": "セットグループの並び替えをキャンセル"
+        },
+        "save": {
+          "confirm": "<bold>セットグループ</bold>の並び順を保存しますか？",
+          "label": "セットグループの並び順を保存",
+          "success": "並び順を保存しました"
+        },
+        "title": "セットグループを並び替え"
+      },
+      "updateGroup": {
+        "success": "セットグループ {name} を更新しました",
+        "title": "セットグループを編集"
+      }
+    },
+    "choices": {
+      "helperText": "単品またはセクション全体を指定できます。別のセットは指定できません。注文時にこの順番で表示されます",
+      "label": "選択肢",
+      "placeholder": "品目またはセクションを追加",
+      "priceAdjustment": {
+        "label": "固定の追加料金",
+        "placeholder": "空欄の場合はセット価格に含まれる単品価格から計算"
+      }
+    },
+    "choicesInsufficient": "{names} の選択肢が最小選択数より少ないため、このセットは注文ページで売り切れと表示されます。選択肢を追加するか、最小選択数を下げてください。",
+    "includedPrice": {
+      "helperText": "単品価格がこれより高い品目を選ぶと差額を加算します。0 は単品価格をそのまま加算、空欄は差額なしです",
+      "label": "セット価格に含まれる単品価格",
+      "placeholder": "セット価格に含まれる単品価格を入力してください"
+    },
+    "label": "セットグループ",
+    "minSelectionCount": {
+      "helperText": "0 にすると選択は任意です。1 セットで選べる品目は、追加購入を含めて合計 {max} 点までです"
+    },
+    "minSelectionTotalExceeded": "各グループの最小選択数の合計が {total} 点で、1 セットの上限 {max} 点を超えているため、お客様は注文できません。最小選択数を減らしてください。"
+  },
   "createdAt": "作成日時",
+  "imports": {
+    "items": {
+      "hint": "先にセクションとオプショングループをインポートしてください。繁体字中国語の名前でブランドの品目と照合し、同じ名前があれば更新、なければ追加します。ファイルにない品目は削除されず、店舗への掲載も行われません。更新時、任意の列を空欄にすると元の値のままになります。オプショングループ（modifierGroups）は 1 行に 1 つずつグループ名を入力します。入力するとすべて置き換わるため、プレビューで「削除されるオプショングループ」を確認してください。1 行でもエラーがあると、ファイル全体が保存されません。",
+      "title": "品目の CSV をインポート"
+    },
+    "modifier-groups": {
+      "hint": "繁体字中国語の名前でブランドのオプショングループと照合し、同じ名前があれば更新、なければ追加します。ファイルにないグループは削除されません。更新時、任意の列を空欄にすると元の値のままになります。1 行でもエラーがあると、ファイル全体が保存されません。",
+      "title": "オプショングループの CSV をインポート"
+    },
+    "modifiers": {
+      "hint": "先にオプショングループをインポートし、group 列にグループの繁体字中国語の名前を入力してください。グループとオプションの繁体字中国語の名前で照合し、同じ名前があれば更新、なければ追加します。ファイルにないオプションは削除されません。更新時、任意の列を空欄にすると元の値のままになります。1 行でもエラーがあると、ファイル全体が保存されません。",
+      "title": "オプションの CSV をインポート"
+    },
+    "sections": {
+      "hint": "繁体字中国語の名前でブランドのセクションと照合し、同じ名前があれば更新、なければ追加します。ファイルにないセクションは削除されません。更新時、任意の列を空欄にすると元の値のままになります。1 行でもエラーがあると、ファイル全体が保存されません。",
+      "title": "セクションの CSV をインポート"
+    }
+  },
+  "items": {
+    "actions": {
+      "createItem": {
+        "success": "品目 {name} を追加しました",
+        "title": "品目を追加"
+      },
+      "deleteItem": {
+        "combos": "この品目は次のセットの選択肢からも削除されます：{names}。削除後、選択肢が足りているか確認してください。",
+        "confirm": "<bold>{name}</bold> を削除しますか？",
+        "success": "品目 {name} を削除しました",
+        "title": "品目を削除"
+      },
+      "label": "操作",
+      "reorderItem": {
+        "cancel": {
+          "label": "品目の並び替えをキャンセル"
+        },
+        "save": {
+          "confirm": "<bold>品目</bold>の並び順を保存しますか？",
+          "label": "品目の並び順を保存",
+          "success": "並び替えを保存しました"
+        },
+        "title": "品目を並び替え"
+      },
+      "updateItem": {
+        "success": "品目 {name} を更新しました",
+        "title": "品目を編集"
+      },
+      "viewComboGroups": {
+        "title": "セットグループを表示"
+      }
+    },
+    "addOns": {
+      "helperText": "単品またはセクション全体を指定できます。注文時にこの順番で表示されます",
+      "label": "追加購入",
+      "placeholder": "品目またはセクションを追加",
+      "price": {
+        "helperText": "空欄の場合は単品の価格です。単品より高い場合も単品の価格になります",
+        "label": "追加購入の価格",
+        "placeholder": "例：30"
+      },
+      "wholeSection": "セクション全体"
+    },
+    "catalogSectionId": {
+      "helperText": "セクションを変更すると、新しいセクションの先頭に表示されます",
+      "label": "セクション"
+    },
+    "discontinued": {
+      "combos": "この品目は次のセットの選択肢です。販売終了にするとお客様は選べなくなります：{names}。選択肢が足りているか確認してください。",
+      "helperText": "オンにすると全店舗で一斉に取り下げます",
+      "label": "販売終了",
+      "options": {
+        "false": "販売中",
+        "true": "販売終了"
+      },
+      "status": "販売状況"
+    },
+    "drinkFacts": {
+      "caffeineMaxMg": "{cupSize} カフェイン最大値(mg)",
+      "caloriesMaxKcal": "{cupSize} カロリー最大値(kcal)",
+      "helperText": "カップサイズごとに入力します。甘さ最大・氷なし・トッピング込みで最も高い1杯の値を、小数は切り上げて入力してください。カフェインを含まない場合は 0。注文ページに表示されます",
+      "label": "ドリンク表示:1杯あたりの最大値",
+      "missingOptions": {
+        "false": "入力済み",
+        "true": "未完了"
+      },
+      "status": "ドリンク表示",
+      "sugarMaxG": "{cupSize} 糖類最大値(g)"
+    },
+    "excludedModifierIds": {
+      "helperText": "紐づけたグループのオプションだけを表示します。選んだオプションは、この品目の注文時に選べなくなります",
+      "label": "提供しないオプション",
+      "placeholder": "オプションを選択してください"
+    },
+    "fixedSpiceLevel": {
+      "helperText": "辛さを調整できない辛い商品のみ選択します。選択すると辛さのオプションがあるグループを紐づけられません",
+      "label": "固定の辛さ",
+      "placeholder": "固定しない"
+    },
+    "ingredientOrigins": {
+      "coffee": "コーヒーの原産地",
+      "helperText": "原料の原産国を入力します。2か国以上ある場合は含有量の多い順に並べ、矢印で調整できます",
+      "placeholder": "国を追加",
+      "tea": "茶葉の原産地"
+    },
+    "label": "品目",
+    "modifierGroupIds": {
+      "helperText": "注文時にこの順番で表示されます。矢印で並び替えできます",
+      "label": "オプショングループ",
+      "placeholder": "オプショングループを追加"
+    },
+    "orderedPicker": {
+      "moveDown": "下へ移動",
+      "moveUp": "上へ移動",
+      "remove": "削除"
+    },
+    "priceSpecification": {
+      "price": {
+        "helperText": "ブランド価格に従う店舗にのみ適用されます",
+        "label": "ブランドセール価格",
+        "placeholder": "ブランドセール価格を入力してください"
+      },
+      "validFrom": {
+        "label": "セール開始"
+      },
+      "validThrough": {
+        "label": "セール終了"
+      }
+    },
+    "recommendedSpiceLevel": {
+      "helperText": "注文時に「おすすめ」と表示するだけで、自動では選択されません。この商品に紐づくグループで選べる辛さにしてください",
+      "label": "おすすめの辛さ",
+      "placeholder": "おすすめなし"
+    },
+    "suggestedPrice": {
+      "helperText": "店舗が独自の価格を設定していない場合に使用します",
+      "label": "希望小売価格",
+      "placeholder": "希望小売価格を入力してください"
+    }
+  },
   "label": "商品カタログ",
+  "media": {
+    "add": "画像・動画・3D を追加",
+    "cancelConversion": "変換をキャンセル",
+    "converting": "動画の変換状況",
+    "cover": "カバー",
+    "errors": {
+      "animatedGif": "このブラウザではアニメーション GIF を変換できません。パソコンの Chrome または Edge をお使いください。",
+      "audio": "このブラウザでは動画の音声を変換できません。パソコンの Chrome または Edge を使うか、先に音声を削除してください。",
+      "modelInvalid": "この 3D ファイルを読み込めません。Draco や KTX2 で圧縮していない、完全な .glb ファイルか確認してください。",
+      "modelPreview": "この端末では 3D モデルを表示できません。",
+      "modelTooLarge": "3D モデルは {maxModelSize} MB 以下にしてください。圧縮してからアップロードしてください。",
+      "proRaw": "ProRAW（.dng）の写真はアップロードできません。iPhone の「写真」で JPEG または HEIC として複製してからアップロードしてください。",
+      "proRes": "ProRes の動画はアップロードできません。iPhone の「設定 > カメラ > フォーマット」で Apple ProRes をオフにして撮り直してください。",
+      "sourceTooLarge": "動画の元ファイルは {maxSourceSize} MB 以下にしてください。",
+      "thumbnail": "プレビュー画像を作成できません。先にカバー画像を追加してからもう一度試すか、別の端末をお使いください。",
+      "tooLong": "動画は {maxSeconds} 秒以内にしてください。短くしてからアップロードしてください。",
+      "undecodable": "このブラウザではこの動画を変換できません。パソコンの Chrome、Edge、Safari をお使いください。",
+      "unsupported": "このファイルには対応していません。画像、MP4 か MOV の動画、.glb モデルをお使いください。",
+      "videoTooLarge": "変換後の動画が {maxVideoSize} MB を超えています。短くしてからアップロードしてください。"
+    },
+    "helperText": "最初の画像がカバーになり、メニュー一覧、カート、注文に使われます。カバー以外に最大 {max} 件追加でき、お客様が品目を開くとスワイプで見られます。動画は最長 {maxSeconds} 秒で、ウェブ用の形式に自動で変換されます。3D モデルは .glb ファイルを使ってください。",
+    "max": "カバー以外は最大 {max} 件です。超えた分は追加されませんでした。",
+    "move": "ドラッグして並べ替え",
+    "playVideo": "動画を再生",
+    "preview": "プレビュー",
+    "remove": "削除",
+    "replace": "ファイルを変更",
+    "replaceImage": "プレビュー画像を変更",
+    "setAsCover": "カバーに設定",
+    "viewModel": "3D モデルを表示"
+  },
+  "modifierGroups": {
+    "actions": {
+      "createGroup": {
+        "success": "オプショングループ {name} を追加しました",
+        "title": "オプショングループを追加"
+      },
+      "deleteGroup": {
+        "confirm": "<bold>{name}</bold> を削除しますか？グループ内のオプションも削除されます。",
+        "success": "オプショングループ {name} を削除しました",
+        "title": "オプショングループを削除"
+      },
+      "label": "操作",
+      "reorderGroup": {
+        "cancel": {
+          "label": "オプショングループの並び替えをキャンセル"
+        },
+        "save": {
+          "confirm": "<bold>ブランドオプショングループ</bold>の並び順を保存しますか？",
+          "label": "オプショングループの並び順を保存",
+          "success": "並び順を保存しました"
+        },
+        "title": "オプショングループを並び替え"
+      },
+      "updateGroup": {
+        "success": "オプショングループ {name} を更新しました",
+        "title": "オプショングループを編集"
+      },
+      "viewModifiers": {
+        "title": "オプションを表示"
+      }
+    },
+    "label": "オプショングループ"
+  },
+  "modifiers": {
+    "actions": {
+      "createModifier": {
+        "success": "オプション {name} を追加しました",
+        "title": "オプションを追加"
+      },
+      "deleteModifier": {
+        "confirm": "<bold>{name}</bold> を削除しますか？",
+        "success": "オプション {name} を削除しました",
+        "title": "オプションを削除"
+      },
+      "label": "操作",
+      "reorderModifier": {
+        "cancel": {
+          "label": "オプションの並び替えをキャンセル"
+        },
+        "save": {
+          "confirm": "<bold>オプション</bold>の並び順を保存しますか？",
+          "label": "オプションの並び順を保存",
+          "success": "並び順を保存しました"
+        },
+        "title": "オプションを並び替え"
+      },
+      "updateModifier": {
+        "success": "オプション {name} を更新しました",
+        "title": "オプションを編集"
+      },
+      "updateServingTemperatures": {
+        "helperText": "このグループの全 {count} 件のオプションを上書きします。品目でこれらの提供温度が選ばれたときのみ選べます。すべて未選択の場合は制限なし",
+        "mixed": "オプションごとに設定が異なるため、下は未選択になっています。保存するとすべて下の設定になります",
+        "success": "すべてのオプションの提供温度を更新しました",
+        "title": "全オプションの提供温度を設定"
+      }
+    },
+    "cupSeal": {
+      "helperText": "このオプションを選んだときに使う封の種類",
+      "label": "封の種類",
+      "options": {
+        "film": "シール",
+        "lid": "フタ"
+      },
+      "placeholder": "指定なし"
+    },
+    "cupSize": {
+      "helperText": "このオプションを選んだときに使うカップサイズ",
+      "label": "カップサイズ",
+      "options": {
+        "12oz": "12 oz",
+        "16oz": "16 oz"
+      },
+      "placeholder": "指定なし"
+    },
+    "customerProvidedCup": {
+      "helperText": "1 杯ごとにマイカップ割引を差し引きます（最低 0）",
+      "label": "お客様のマイカップ"
+    },
+    "excludesModifierIds": {
+      "helperText": "このオプションと同時に選べません。双方向に適用されるため、相手側で設定する必要はありません",
+      "label": "同時に選べないオプション",
+      "placeholder": "オプションを選択してください"
+    },
+    "label": "オプション",
+    "priceAdjustment": {
+      "helperText": "店舗が独自の追加料金を設定していない場合に使用します",
+      "label": "推奨追加料金",
+      "placeholder": "推奨追加料金を入力してください"
+    },
+    "requiresModifierIds": {
+      "helperText": "これらのいずれかを選んだ後でのみ、このオプションを選べます",
+      "label": "前提となるオプション",
+      "placeholder": "オプションを選択してください"
+    },
+    "servingTemperatures": {
+      "helperText": "品目でこれらの提供温度が選ばれたときのみ選べます。すべて未選択の場合は制限なし"
+    },
+    "spiceLevel": {
+      "helperText": "辛さのグループで、このオプションの辛さをシステムに伝えます。同じグループ内で重複できません",
+      "label": "辛さ",
+      "placeholder": "辛さのオプションではない"
+    }
+  },
+  "promote": {
+    "confirm": {
+      "item": "<bold>{name}</bold> をブランド品目に昇格しますか？すべての店舗で掲載できるようになります。変更できるのはプラットフォーム管理者だけになり、店舗限定には戻せません。",
+      "modifierGroup": "<bold>{name}</bold> とグループ内のオプションをブランドオプショングループに昇格しますか？すべての店舗の品目で使えるようになります。変更できるのはプラットフォーム管理者だけになり、店舗限定には戻せません。",
+      "section": "<bold>{name}</bold> をブランドセクションに昇格しますか？セクション内の品目は一緒に昇格されません。昇格後はブランドセクションの先頭に並び、変更できるのはプラットフォーム管理者だけになり、店舗限定には戻せません。"
+    },
+    "success": "{name} をブランド項目に昇格しました",
+    "title": "ブランド項目に昇格"
+  },
   "reorder": "並び替え",
   "sections": {
     "actions": {
@@ -28,6 +369,9 @@
       "updateSection": {
         "success": "セクション {name} を更新しました",
         "title": "セクションを編集"
+      },
+      "viewItems": {
+        "title": "品目を見る"
       }
     },
     "description": {
@@ -46,7 +390,17 @@
     "scope": {
       "brand": "ブランド",
       "exclusive": "店舗限定",
+      "exclusiveTo": "店舗限定：{store}",
       "label": "種類"
+    },
+    "staffBenefit": {
+      "helperText": "このセクションの商品を、従業員の無料まかないまたは無料ドリンクとして数えます。最上位のセクションで未設定の場合は対象外です。",
+      "label": "従業員特典",
+      "options": {
+        "drink": "従業員ドリンク",
+        "meal": "まかない"
+      },
+      "placeholder": "親セクションと同じ"
     }
   },
   "updatedAt": "更新日時"

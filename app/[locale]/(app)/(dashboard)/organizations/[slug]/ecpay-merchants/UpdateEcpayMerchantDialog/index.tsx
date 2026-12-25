@@ -28,6 +28,7 @@ import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
 
 interface UpdateEcpayMerchantDialogProps {
+  creditCheckCodeConfigured: boolean;
   kind: EcpayMerchantKind;
   merchantId: string | null;
   onUpdated: (merchants: EcpayMerchants) => void;
@@ -35,6 +36,7 @@ interface UpdateEcpayMerchantDialogProps {
 }
 
 const UpdateEcpayMerchantDialog = ({
+  creditCheckCodeConfigured,
   kind,
   merchantId,
   onUpdated,
@@ -51,18 +53,29 @@ const UpdateEcpayMerchantDialog = ({
     handleSubmit,
     register,
   } = useForm<EcpayMerchantForm>({
-    defaultValues: { hashIv: "", hashKey: "", merchantId: merchantId ?? "" },
+    defaultValues: {
+      creditCheckCode: "",
+      hashIv: "",
+      hashKey: "",
+      merchantId: merchantId ?? "",
+    },
     resolver: zodResolver(ecpayMerchantFormSchema),
   });
 
-  const onSubmitHandler = async (values: EcpayMerchantForm) => {
+  const onSubmitHandler = async ({
+    creditCheckCode,
+    ...credentials
+  }: EcpayMerchantForm) => {
     try {
       setDialog({ confirmLoading: true });
 
       const updated = await fetcher<EcpayMerchants>(
         `/api/organizations/${organizationId}/ecpay-merchants/${kind}`,
         {
-          body: JSON.stringify(values satisfies UpdateEcpayMerchantDto),
+          body: JSON.stringify({
+            ...credentials,
+            ...(creditCheckCode && { creditCheckCode }),
+          } satisfies UpdateEcpayMerchantDto),
           headers: { "Content-Type": "application/json" },
           method: "PUT",
         },
@@ -93,7 +106,12 @@ const UpdateEcpayMerchantDialog = ({
       <TextField
         error={!!errors.merchantId}
         fullWidth
-        helperText={errors.merchantId?.message}
+        helperText={
+          errors.merchantId?.message ??
+          (kind === "payment"
+            ? tOrganizations("ecpayMerchants.payment.merchantIdHelperText")
+            : undefined)
+        }
         label={tOrganizations("ecpayMerchants.merchantId")}
         slotProps={{ htmlInput: { maxLength: 10 } }}
         {...register("merchantId")}
@@ -120,6 +138,30 @@ const UpdateEcpayMerchantDialog = ({
         type="password"
         {...register("hashIv")}
       />
+      {kind === "payment" && (
+        <TextField
+          error={!!errors.creditCheckCode}
+          fullWidth
+          helperText={
+            errors.creditCheckCode?.message ??
+            tOrganizations(
+              creditCheckCodeConfigured
+                ? "ecpayMerchants.creditCheckCode.keepHelperText"
+                : "ecpayMerchants.creditCheckCode.helperText",
+            )
+          }
+          label={tOrganizations("ecpayMerchants.creditCheckCode.optionalLabel")}
+          slotProps={{
+            htmlInput: {
+              autoComplete: "new-password",
+              inputMode: "numeric",
+              maxLength: 10,
+            },
+          }}
+          type="password"
+          {...register("creditCheckCode")}
+        />
+      )}
     </FormBox>
   );
 };

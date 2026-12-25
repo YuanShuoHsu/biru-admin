@@ -38,6 +38,7 @@
         "label": "確認密碼",
         "placeholder": "請再次輸入您的密碼"
       },
+      "emailHint": "對方第一次用密碼登入時會收到驗證信，完成驗證後才能登入。",
       "firstName": {
         "label": "名字",
         "placeholder": "請輸入您的名字"
@@ -99,6 +100,7 @@
         "label": "個人簡介",
         "placeholder": "請輸入您的個人簡介"
       },
+      "emailChangeHint": "儲存後，新的電子郵件需要重新驗證。會員下次用密碼登入時會收到驗證信，驗證前無法用密碼登入。",
       "firstName": {
         "label": "名字",
         "placeholder": "請輸入您的名字"
@@ -126,6 +128,11 @@
         "title": "批次撤銷Session"
       },
       "label": "操作",
+      "resetTwoFactor": {
+        "confirm": "確定要重設 <bold>{email}</bold> 的兩步驟驗證嗎？請先當面確認是本人。驗證器應用程式、備用碼與所有通行金鑰都會移除，並登出所有裝置，員工之後要重新設定才能進後台。系統會寄信通知本人。",
+        "success": "已重設 {email} 的兩步驟驗證",
+        "title": "重設兩步驟驗證"
+      },
       "revokeUserSession": {
         "success": "已撤銷 {email} 的一個 session",
         "title": "撤銷 Session"
@@ -157,10 +164,18 @@
     "subscribed": "已訂閱",
     "unsubscribed": "未訂閱"
   },
+  "emailVerified": {
+    "label": "電子郵件驗證",
+    "unverified": "未驗證",
+    "verified": "已驗證"
+  },
   "bio": "個人簡介",
   "image": "頭像",
   "label": "使用者",
   "name": "姓名",
+  "phoneNumber": {
+    "label": "電話"
+  },
   "role": {
     "admin": "平台管理員",
     "label": "角色",

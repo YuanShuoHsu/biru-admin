@@ -1,11 +1,12 @@
 import {
-  baseUnitCodeValues,
   ingredientFilterFieldValues,
   ingredientSortFieldValues,
   inventoryReceiptFilterFieldValues,
   inventoryReceiptSortFieldValues,
   inventoryTransactionFilterFieldValues,
   inventoryTransactionSortFieldValues,
+  purchaseOrderFilterFieldValues,
+  purchaseOrderSortFieldValues,
   recipeFilterFieldValues,
   recipeIngredientFilterFieldValues,
   recipeIngredientSortFieldValues,
@@ -17,6 +18,8 @@ import {
 
 export type BatchSuggestion = components["schemas"]["BatchSuggestionDto"];
 export type BusinessDay = components["schemas"]["BusinessDayResponseDto"];
+export type ImportResult = components["schemas"]["ImportResultDto"];
+export type ImportRowResult = components["schemas"]["ImportRowResultDto"];
 export type Ingredient = components["schemas"]["IngredientResponseDto"];
 export type IngredientLot = components["schemas"]["IngredientLotResponseDto"];
 export type IngredientPriceHistory =
@@ -29,6 +32,8 @@ export type IngredientPriceImpactItem =
   components["schemas"]["IngredientPriceImpactItemDto"];
 export type IngredientListResponse =
   components["schemas"]["IngredientListResponseDto"];
+export type IngredientShortfall =
+  components["schemas"]["IngredientShortfallDto"];
 export type InventoryReceipt =
   components["schemas"]["InventoryReceiptResponseDto"];
 export type InventoryReceiptListResponse =
@@ -57,13 +62,19 @@ export type Recipe = components["schemas"]["RecipeResponseDto"];
 export type RecipeListResponse = components["schemas"]["RecipeListResponseDto"];
 export type MenuItemRecipeDetail =
   components["schemas"]["MenuItemRecipeDetailResponseDto"];
+export type RecipeRatioText =
+  components["schemas"]["RecipeRatioTextResponseDto"];
 export type RecipeIngredient =
   components["schemas"]["RecipeIngredientResponseDto"];
 export type RecipeIngredientListResponse =
   components["schemas"]["RecipeIngredientListResponseDto"];
 export type Supplier = components["schemas"]["SupplierResponseDto"];
+export type SupplierIngredient =
+  components["schemas"]["SupplierIngredientResponseDto"];
 export type SupplierListResponse =
   components["schemas"]["SupplierListResponseDto"];
+export type TakeawayPackaging =
+  components["schemas"]["TakeawayPackagingResponseDto"];
 
 export type CreateIngredientDto = components["schemas"]["CreateIngredientDto"];
 export type CreatePurchaseOrderDto =
@@ -71,8 +82,8 @@ export type CreatePurchaseOrderDto =
 export type UpdatePurchaseOrderDto =
   components["schemas"]["UpdatePurchaseOrderDto"];
 
-export type BaseUnitCode = (typeof baseUnitCodeValues)[number];
 export type UnitCode = components["schemas"]["UnitCode"];
+export type BaseUnitCode = Exclude<UnitCode, "KGM" | "LTR">;
 
 export type IngredientFilterField =
   (typeof ingredientFilterFieldValues)[number];
@@ -85,6 +96,10 @@ export type InventoryTransactionFilterField =
   (typeof inventoryTransactionFilterFieldValues)[number];
 export type InventoryTransactionSortField =
   (typeof inventoryTransactionSortFieldValues)[number];
+export type PurchaseOrderFilterField =
+  (typeof purchaseOrderFilterFieldValues)[number];
+export type PurchaseOrderSortField =
+  (typeof purchaseOrderSortFieldValues)[number];
 export type RecipeFilterField = (typeof recipeFilterFieldValues)[number];
 export type RecipeSortField = (typeof recipeSortFieldValues)[number];
 export type RecipeIngredientFilterField =

@@ -15,6 +15,15 @@
     "max": "最多 {max} 個固定公網 IP。",
     "required": "固定公網 IP 為必填。"
   },
+  "availability": {
+    "dateOutOfRange": "日期必須在今天起一年內。",
+    "dateRequired": "日期為必填。",
+    "overlap": "與同一天的其他時段重疊。",
+    "overnight": "時段不可跨日，請拆成兩天填寫。",
+    "unavailableConflict": "整天不可上班的日期不能再有其他例外。",
+    "weeklyInvalid": "請修正標示的時段。",
+    "weeklyMax": "每週時段最多 {max} 筆（每個星期幾各算一筆）。"
+  },
   "availableModes": {
     "notSelected": "請選擇您的販售方式。"
   },
@@ -22,7 +31,7 @@
     "required": "備用碼為必填。"
   },
   "banReason": {
-    "maxLength": "封禁原因不能超過 160 個字元。"
+    "maxLength": "封鎖原因不能超過 160 個字元。"
   },
   "bio": {
     "maxLength": "個人簡介不能超過 160 個字元。"
@@ -33,23 +42,14 @@
   "cancelReason": {
     "required": "取消原因為必填。"
   },
-  "carrierNum": {
-    "certificate": {
-      "invalid": "自然人憑證格式無效。"
-    },
-    "mobile": {
-      "invalid": "手機條碼格式無效。",
-      "notFound": "查無此手機條碼，請確認後重新輸入。"
-    }
-  },
-  "carrierType": {
-    "notSelected": "請選擇您的載具類型。"
-  },
   "caseReference": {
     "required": "事件編號為必填。"
   },
   "cause": {
     "notSelected": "請選擇您的法定事由。"
+  },
+  "checkedOn": {
+    "required": "請選擇檢查合格日期。"
   },
   "childLabel": {
     "required": "子女稱呼為必填。"
@@ -60,27 +60,31 @@
   "clockOutAt": {
     "afterClockInAt": "下班時間必須晚於上班時間。"
   },
+  "comboChoices": {
+    "max": "最多 {max} 個可選品項。",
+    "required": "請至少加入一個可選品項或分類。"
+  },
   "confirmPassword": {
     "mismatch": "兩次輸入的密碼不一致。",
     "required": "確認密碼為必填。"
   },
-  "contact": {
-    "requiredForInvoice": "開立發票需要聯絡方式，電子信箱與電話請至少填寫一項。"
-  },
   "countryCode": {
-    "invalid": "國家代碼無效。",
     "notSelected": "請選擇您的國碼。",
     "required": "國碼為必填。"
   },
+  "couponId": {
+    "required": "請選擇優惠券。"
+  },
+  "customerReward": {
+    "duplicate": "已經設定過了，請改成其他選項。"
+  },
   "customerAddr": {
-    "maxLength": "公司地址不能超過 {max} 個字。",
     "required": "公司地址為必填。"
   },
   "customerIdentifier": {
     "required": "統一編號為必填。"
   },
   "customerName": {
-    "maxLength": "公司名稱不能超過 {max} 個字。",
     "required": "公司名稱為必填。"
   },
   "dateTime": {
@@ -89,13 +93,7 @@
   "description": {
     "maxLength": "描述不能超過 160 個字元。"
   },
-  "dineInTableCount": {
-    "invalid": "內用桌數格式無效。",
-    "max": "內用桌數不可超過 {max} 桌。",
-    "required": "內用桌數為必填。"
-  },
   "donateCode": {
-    "invalid": "捐贈碼格式無效。",
     "required": "捐贈碼為必填。"
   },
   "effectiveFrom": {
@@ -144,14 +142,18 @@
   "image": {
     "notSelected": "請選擇您的圖片。"
   },
+  "importFile": {
+    "empty": "檔案裡沒有可匯入的資料。",
+    "hasErrors": "請修正檔案中的錯誤後，再重新選擇檔案。",
+    "pending": "正在檢查檔案，請稍候再確認。",
+    "required": "請選擇您的 CSV 檔案。"
+  },
   "ingredientId": {
     "notSelected": "請選擇您的食材。"
   },
   "inventoryLevel": {
-    "required": "不限量改回追蹤時，庫存為必填。"
-  },
-  "invoiceType": {
-    "notSelected": "請選擇您的發票類型。"
+    "required": "不限量改回追蹤時，庫存為必填。",
+    "requiredOnUnitChange": "更換計量單位時，庫存為必填。"
   },
   "jobTitle": {
     "maxLength": "職位不能超過 50 個字元。"
@@ -208,6 +210,7 @@
   },
   "number": {
     "integer": "請輸入整數。",
+    "integerRange": "請輸入 {min} 到 {max} 的整數。",
     "max": "請輸入不大於 {max} 的數值。",
     "maxFractionDigits": "請輸入最多 {digits} 位小數的數值。",
     "min": "請輸入不小於 {min} 的數值。",
@@ -218,6 +221,7 @@
     "required": "打卡時間為必填。"
   },
   "openingHours": {
+    "outsideRange": "這段期間沒有{days}，請改選期間內的星期。",
     "required": "請設定營業時間，或開啟整天公休。"
   },
   "operatingCost": {
@@ -247,23 +251,8 @@
     "minLength": "至少 8 個字元長度。",
     "number": "包含至少一個數字。"
   },
-  "payment": {
-    "notSelected": "請選擇您的付款方式。"
-  },
   "payrollMonth": {
     "invalid": "薪資月份無效。"
-  },
-  "pickupTime": {
-    "beforeClosing": "請選擇打烊 {minutes} 分鐘前的取餐時間。",
-    "closed": "請選擇營業時間內的取餐時間。",
-    "invalid": "取餐時間無效。",
-    "itemUnavailable": "{name}在所選取餐時間不供應。",
-    "itemsConflict": "購物車中的品項在可預約時間內沒有共同的供應時段，請調整購物車內容。",
-    "maxDateTime": "請選擇 {days} 天內的取餐時間。",
-    "minDateTime": "請選擇 {minutes} 分鐘後的取餐時間。",
-    "minutesStep": "請以 {minutes} 分鐘為間隔選擇取餐時間。",
-    "notSelected": "請選擇您的取餐時間。",
-    "storeUnavailable": "本店近期沒有可預約的取餐時間，請稍後再試或聯繫店家。"
   },
   "postalCode": {
     "format": "郵遞區號格式無效。"
@@ -298,6 +287,9 @@
   "returnsAt": {
     "required": "復職日期為必填。"
   },
+  "revocationReason": {
+    "required": "撤銷原因為必填。"
+  },
   "reviewReason": {
     "required": "審核說明為必填。"
   },
@@ -312,8 +304,12 @@
     "required": "報廢份數為必填。"
   },
   "slug": {
+    "format": "網址識別碼只能包含文字、數字、連字號（-）與底線（_）。",
     "letter": "網址識別碼必須包含至少一個英文字母。",
     "required": "網址識別碼為必填。"
+  },
+  "spiceLevel": {
+    "bothSelected": "推薦辣度與固定辣度只能擇一"
   },
   "startsAt": {
     "required": "開始時間為必填。"
@@ -331,6 +327,26 @@
   "supplierName": {
     "required": "供應商名稱為必填。"
   },
+  "tableNumber": {
+    "invalid": "桌號請輸入 1 到 {max}。",
+    "range": "一次最多新增 {max} 張，結束桌號不能小於起始桌號。"
+  },
+  "tableNumbers": {
+    "combination": "請選 2 到 {max} 張桌。",
+    "move": "請選 1 到 {max} 張桌。"
+  },
+  "tablePartySize": {
+    "invalid": "人數請輸入 1 到 {max}。",
+    "range": "最多人數不能小於最少人數。"
+  },
+  "tabletCode": {
+    "maxLength": "綁定代碼不能超過 32 個字元。",
+    "required": "請輸入平板上的綁定代碼。"
+  },
+  "tabletName": {
+    "maxLength": "平板名稱不能超過 50 個字元。",
+    "required": "平板名稱為必填。"
+  },
   "taiwanStaySince": {
     "required": "請選擇本次入境日。"
   },
@@ -341,6 +357,22 @@
   "terminatedAt": {
     "afterHiredAt": "離職時間必須晚於到職時間。"
   },
+  "trainedOn": {
+    "required": "請選擇上課日期。"
+  },
+  "trainingCategory": {
+    "required": "請選擇訓練類別。"
+  },
+  "trainingCourse": {
+    "required": "課程名稱為必填。"
+  },
+  "trainingHours": {
+    "required": "請輸入時數。",
+    "step": "時數須以 0.5 小時為單位，最多 24 小時。"
+  },
+  "trainingProvider": {
+    "required": "辦理單位或講師為必填。"
+  },
   "twoFactorCode": {
     "invalid": "請輸入 6 位數驗證碼。"
   },
@@ -350,6 +382,9 @@
   "url": {
     "invalid": "網址格式無效。",
     "localePrefix": "站內路徑不可包含語系，例如請填 /order 而不是 /zh-TW/order。"
+  },
+  "salePrice": {
+    "abovePrice": "促銷價不能高於原價。"
   },
   "validFrom": {
     "order": "截止日期不可早於生效日期。",
@@ -542,5 +577,18 @@
   },
   "wifiPassword": {
     "invalid": "Wi-Fi 密碼須為最多 63 個英文字母、數字、空格或符號，或 64 位十六進位金鑰；開放網路請留空。"
+  },
+  "inventoryNote": {
+    "maxLength": "備註不能超過 500 個字元。"
+  },
+  "counterpartShift": {
+    "required": "請選擇要換的班。"
+  },
+  "manualPrintCopies": {
+    "required": "份數為必填。"
+  },
+  "manualPrintText": {
+    "maxLength": "便條內容不能超過 {max} 個字元。",
+    "required": "便條內容為必填。"
   }
 }

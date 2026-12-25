@@ -10,7 +10,7 @@ import DataGrid from "@/components/DataGrid";
 import EmptyCell from "@/components/EmptyCell";
 
 import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
-import { countKeys, ROLE_RANK } from "@/constants/organizations";
+import { countKeys, ROLE_RANK, roles } from "@/constants/organizations";
 
 import { useRowSelection } from "@/hooks/useRowSelection";
 
@@ -179,7 +179,7 @@ const OrganizationsSlugInvitations = ({
   );
 
   const handleReinvite = useCallback(
-    ({ email, id: invitationId, role, teamId }: Invitation) => {
+    ({ email, role, teamId }: Invitation) => {
       setDialog({
         content: (
           <DialogContentText>
@@ -190,27 +190,17 @@ const OrganizationsSlugInvitations = ({
           </DialogContentText>
         ),
         onConfirm: async () => {
-          const { error: inviteError } =
-            await authClient.organization.inviteMember({
-              email,
-              organizationId,
-              role,
-              teamId: teamId || undefined,
-            });
-
-          if (inviteError) {
-            enqueueSnackbar(inviteError.message, { variant: "error" });
-
-            return;
-          }
-
-          const { error: cancelError } =
-            await authClient.organization.cancelInvitation({ invitationId });
+          const { error } = await authClient.organization.inviteMember({
+            email,
+            organizationId,
+            role,
+            teamId: teamId || undefined,
+          });
 
           enqueueSnackbar(
-            cancelError?.message ??
+            error?.message ??
               tInvitations("actions.reinvite.success", { email }),
-            { variant: cancelError ? "error" : "success" },
+            { variant: error ? "error" : "success" },
           );
 
           mutate();
@@ -353,6 +343,11 @@ const OrganizationsSlugInvitations = ({
           />
         ),
         sortComparator: (a, b) => ROLE_RANK[a] - ROLE_RANK[b],
+        type: "singleSelect",
+        valueOptions: roles.map((value) => ({
+          label: tMembers(`role.${value}`),
+          value,
+        })),
       },
       {
         field: "teamId",
@@ -391,8 +386,9 @@ const OrganizationsSlugInvitations = ({
             )}
           </ExpiresAtStack>
         ),
-        valueFormatter: (value: Date | string) =>
-          format.dateTime(new Date(value), "short"),
+        type: "dateTime",
+        valueFormatter: (value: Date) => format.dateTime(value, "short"),
+        valueGetter: (value: string) => new Date(value),
       },
     ],
     [

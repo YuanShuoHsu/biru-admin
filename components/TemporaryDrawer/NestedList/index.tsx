@@ -58,6 +58,9 @@ const useNavGroups = (): NavGroup[] => {
                 children: attendanceChildren,
               },
               { ...navItem("/orders"), children: navChildren["/orders"] },
+              ...(hasRolePermission(memberRole, { reservation: ["read"] })
+                ? [navItem("/reservations")]
+                : []),
               { ...navItem("/waitlist"), children: navChildren["/waitlist"] },
               { ...navItem("/menus"), children: navChildren["/menus"] },
               ...(inventoryChildren.length
@@ -93,6 +96,7 @@ const useNavGroups = (): NavGroup[] => {
           {
             items: [
               navItem("/coupons"),
+              navItem("/promotions"),
               navItem("/organizations"),
               ...(isAdmin ||
               hasRolePermission(memberRole, { auditLog: ["read"] })
@@ -115,6 +119,7 @@ const useNavGroups = (): NavGroup[] => {
               navItem("/store-photos"),
               navItem("/admins"),
               { ...navItem("/points"), children: navChildren["/points"] },
+              { ...navItem("/prepaid"), children: navChildren["/prepaid"] },
               navItem("/payroll-rule-sets"),
               navItem("/deleted-records"),
               { ...navItem("/quant"), children: navChildren["/quant"] },

@@ -10,6 +10,14 @@
       "title": "영수증 발행"
     },
     "label": "작업",
+    "printDetail": {
+      "blocked": {
+        "notConfigured": "세금계산서 프린터가 설정되지 않아 내역을 인쇄할 수 없습니다",
+        "offline": "세금계산서 프린터가 오프라인이라 내역을 인쇄할 수 없습니다"
+      },
+      "success": "주문 {orderNumber}의 내역을 세금계산서 프린터로 보냈습니다",
+      "title": "내역 인쇄"
+    },
     "printInvoice": {
       "blocked": {
         "queued": "세금계산서가 프린터를 기다리는 중입니다",
@@ -66,6 +74,7 @@
     "updateStatus": {
       "confirm": {
         "cancel": "주문 <bold>{orderNumbers}</bold>을(를) 취소하시겠습니까? 이 작업은 되돌릴 수 없습니다.",
+        "cashReceived": "먼저 현금 총 <bold>{amount}</bold>을(를) 받았는지 확인해 주세요.",
         "default": "주문 <bold>{orderNumbers}</bold>을(를) <statusText>{status}</statusText>(으)로 변경하시겠습니까?"
       },
       "success": "주문 {orderNumbers}을(를) '{status}'(으)로 변경했습니다",
@@ -80,6 +89,7 @@
     },
     "voidInvoice": {
       "confirm": "세금계산서 <bold>{invoiceNumber}</bold>를 취소하시겠습니까? 취소는 되돌릴 수 없습니다. 아래 공급받는자 정보로 즉시 다시 발행됩니다. 이미 에누리를 발행했거나 신고 기간이 지난 경우에는 취소할 수 없습니다.",
+      "confirmWithoutReissue": "세금계산서 <bold>{invoiceNumber}</bold>를 취소하시겠습니까? 취소는 되돌릴 수 없으며, 이 주문의 세금계산서는 다시 발행되지 않습니다. 받은 대금이 없거나 이미 환불했는지 먼저 확인하고, 인쇄된 세금계산서는 회수해 주세요. 이미 에누리를 발행했거나 신고 기간이 지난 경우에는 취소할 수 없습니다.",
       "customerIdentifier": {
         "helperText": "비워 두면 취소된 세금계산서의 공급받는자 정보를 그대로 사용합니다",
         "label": "사업자번호 정정"
@@ -91,7 +101,8 @@
       },
       "reason": {
         "label": "취소 사유",
-        "placeholder": "예: 사업자번호 오기재"
+        "placeholder": "예: 사업자번호 오기재",
+        "placeholderWithoutReissue": "예: 주문 취소"
       },
       "success": "주문 {orderNumber}의 세금계산서를 취소했습니다",
       "title": "세금계산서 취소"
@@ -103,20 +114,64 @@
     "tooltip": "ECPay 처리 필요 항목",
     "type": {
       "callbackFailed": "ECPay 알림 검증 또는 처리 실패",
+      "invoiceNotVoided": "주문은 취소됐지만 세금계산서가 여전히 유효함. 받은 대금이 없거나 환불했는지 확인한 뒤 주문 목록에서 주문 번호를 검색해 세금계산서 취소 필요",
       "invoiceOverdue": "결제됐지만 세금계산서가 발행되지 않음",
+      "invoicePrintUnknown": "세금계산서 인쇄 결과를 알 수 없음. 주문 목록에서 주문 번호를 검색해 인쇄 여부 확인 필요",
       "invoiceSettlementFailed": "환불은 됐지만 세금계산서가 취소도 에누리도 되지 않음",
       "invoiceStuck": "세금계산서가 발행 중에서 멈춤. ECPay 관리자 페이지 확인 필요",
       "paymentProblem": "ECPay가 결제 이상을 보고함",
-      "refundUnconfirmed": "환불 결과 미확인으로 환불 가능 수량이 묶여 있음"
+      "prepaidNotIssued": "선불권은 결제됐지만 ECPay가 아직 발행하지 않음. ‘회원 선불권’에서 주문 번호를 검색해 확인 필요",
+      "refundUnconfirmed": "환불 결과 미확인으로 환불 가능 수량이 묶여 있음",
+      "staffMealInvoiceNotCorrected": "무료 직원 식사가 환불되거나 취소되었지만 간주 판매 영수증이 정정되지 않았습니다. ECPay 관리 화면에서 취소하고, 취소 기간이 지났다면 에누리를 발행하세요",
+      "unmatchedPayment": "결제는 받았지만 주문에 반영할 수 없어 환불이 필요함"
+    },
+    "unmatchedPayment": {
+      "amount": "환불 금액",
+      "confirm": {
+        "label": "환불 완료",
+        "title": "환불을 완료하셨나요?",
+        "content": "결제 플랫폼에서 {amount}(ECPay 거래 번호 {tradeNo})을 전액 환불했는지 확인해 주세요. 누르면 계정과 시간이 기록되고 고객에게 환불 완료가 안내되며, 되돌릴 수 없습니다.",
+        "success": "주문 {orderNumber}의 결제를 환불 완료로 표시했습니다"
+      },
+      "guide": {
+        "failed": "ECPay가 자동 환불을 거부했습니다. 점장은 ECPay 가맹점 관리자 페이지에서 거래 번호로 전액 환불한 뒤 ‘환불 완료’를 눌러 주세요.",
+        "manual": "점장은 {platform}에서 거래 번호로 전액 환불한 뒤 ‘환불 완료’를 눌러 주세요.",
+        "pending": "자동 환불을 기다리는 중입니다. 조치할 필요가 없습니다."
+      },
+      "merchantTradeNo": "가맹점 거래 번호",
+      "paymentMethod": "결제 수단",
+      "platform": {
+        "iPASS": "iPASS MONEY 가맹점 관리자",
+        "Jkopay": "JKOPAY 가맹점 관리자",
+        "TWQR": "O'Pay 가맹점 관리자 또는 앱",
+        "WeiXin": "O'Pay 가맹점 관리자 또는 앱"
+      },
+      "reason": {
+        "label": "사유",
+        "options": {
+          "amountMismatch": "결제 금액이 주문 금액과 일치하지 않음",
+          "cancelled": "결제 시 주문이 이미 취소되어 복원할 수 없음",
+          "duplicate": "같은 주문이 중복 결제됨"
+        }
+      },
+      "recognized": "환불하면 안 되는 결제",
+      "recognizedValue": "{tradeNo} (주문에 반영됨)",
+      "tradeNo": "ECPay 거래 번호"
     }
   },
   "board": {
+    "cashDue": "받을 현금 {amount}",
     "empty": "현재 주문이 없습니다",
     "title": "주문 보드"
   },
   "confirmationNumber": "주문 번호",
   "createdAt": "생성 일시",
   "customerEmail": "고객 이메일",
+  "customerMilestone": {
+    "brand": "전 매장 {serial, number}번째 고객",
+    "store": "이 매장 {serial, number}번째 고객",
+    "reached": "{orderNumber}번 주문은 {milestones}입니다. 바로 축하해 주세요"
+  },
   "customerName": "고객 이름",
   "customerTelephone": "고객 전화번호",
   "detail": {
@@ -149,6 +204,12 @@
     },
     "items": {
       "participant": "주문자: {nickname}",
+      "prepaidUsed": "선불권으로 {count}개 결제",
+      "promotion": "{name}: 개당 {amount} 할인",
+      "staffBenefit": {
+        "drink": "직원 무료 음료, 시가 {amount}",
+        "meal": "무료 직원 식사, 시가 {amount}"
+      },
       "title": "주문 내역"
     },
     "notifications": {
@@ -159,8 +220,19 @@
       },
       "failed": "서명 검증 실패",
       "handled": "주문 반영됨",
+      "refundOperator": "{name}({email})님이 환불 완료로 표시함",
+      "refundStatus": {
+        "failed": "자동 환불 실패",
+        "manual": "점장 환불 대기",
+        "pending": "환불 대기",
+        "refunded": "환불 완료"
+      },
       "title": "결제 알림 기록",
       "unhandled": "주문 미반영"
+    },
+    "prepaidPurchase": {
+      "label": "선불권 구매",
+      "manage": "선불권 구매(확인 또는 환불)"
     },
     "refunds": {
       "allowanceNo": "에누리 전표 번호",
@@ -176,6 +248,7 @@
         "voided": "세금계산서 취소됨"
       },
       "invoiceError": "세금계산서 오류",
+      "items": "환불 품목",
       "note": "추가 설명",
       "operator": "처리자",
       "operatorEmail": "처리자 이메일",
@@ -187,6 +260,7 @@
         "longWait": "대기 시간 초과",
         "customerMistake": "고객 주문 실수",
         "customerCancelled": "고객 취소",
+        "customerSelfCancelled": "고객 직접 취소",
         "storeClosed": "매장 폐업",
         "other": "기타"
       },
@@ -227,6 +301,7 @@
     "disconnected": "실시간 연결이 끊겨 {seconds}초마다 새로고침합니다…",
     "empty": "조리 중인 주문이 없습니다",
     "orderCount": "주문 {count}건",
+    "ownCup": "개인 컵: 컵을 받은 뒤 제조",
     "refunded": "환불됨",
     "sound": {
       "hint": "「시작」을 누르면 새 주문이 들어올 때 알림음이 울립니다",
@@ -287,6 +362,7 @@
     "neverSeen": "연결된 적 없음",
     "tooltip": "마지막 연결: {lastSeenAt}. 오프라인 동안에는 브라우저에서 인쇄하며, 프린터가 복구되면 대기 중인 세금계산서가 자동으로 인쇄됩니다."
   },
+  "refundedAmount": "환불 금액",
   "reviews": {
     "actions": {
       "deleteReply": {

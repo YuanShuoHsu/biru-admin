@@ -7,14 +7,41 @@ import * as z from "zod";
 import { PLATFORM_TIMEZONE } from "@/constants/timezone";
 
 import {
+  DAYS,
+  formatDays,
   hasIncompleteOpeningHours,
   hasOpeningHoursConflict,
+  parseOpeningHours,
 } from "@/utils/openingHours";
 
 dayjs.extend(utc);
 dayjs.extend(timezonePlugin);
 
-export const useSpecialHoursFormSchema = () => {
+const getMisplacedDays = (
+  openingHours: string,
+  validFrom: string,
+  validThrough: string,
+) => {
+  const from = dayjs(validFrom);
+  const dayCount = dayjs(validThrough).diff(from, "day") + 1;
+  if (!(dayCount > 0 && dayCount < DAYS.length)) return [];
+
+  const daysInRange = Array.from(
+    { length: dayCount },
+    (_, index) => DAYS[(from.add(index, "day").day() + 6) % 7],
+  );
+  const selectedDays = parseOpeningHours(openingHours).flatMap(
+    ({ days }) => days,
+  );
+  if (daysInRange.every((day) => selectedDays.includes(day))) return [];
+
+  return DAYS.filter(
+    (day) => selectedDays.includes(day) && !daysInRange.includes(day),
+  );
+};
+
+export const useSpecialHoursFormSchema = (originalValidFrom?: string) => {
+  const tCommon = useTranslations("common");
   const tValidation = useTranslations("validation");
 
   return z
@@ -41,6 +68,7 @@ export const useSpecialHoursFormSchema = () => {
         });
       else if (
         validThrough &&
+        validFrom !== originalValidFrom &&
         validThrough < dayjs().tz(PLATFORM_TIMEZONE).format("YYYY-MM-DD")
       )
         ctx.addIssue({
@@ -61,7 +89,31 @@ export const useSpecialHoursFormSchema = () => {
         hasIncompleteOpeningHours(openingHours) ||
         hasOpeningHoursConflict(openingHours)
       )
-        ctx.addIssue({ code: "custom", path: ["openingHours"] });
+        ctx.addIssue({
+          code: "custom",
+          message: tValidation("availability.weeklyInvalid"),
+          path: ["openingHours"],
+        });
+      else {
+        const misplacedDays = getMisplacedDays(
+          openingHours,
+          validFrom,
+          validThrough,
+        );
+
+        if (misplacedDays.length > 0)
+          ctx.addIssue({
+            code: "custom",
+            message: tValidation("openingHours.outsideRange", {
+              days: formatDays(misplacedDays, {
+                delimiter: tCommon("delimiter"),
+                formatDay: (day) => tCommon(`location.openingHours.${day}`),
+                rangeSeparator: tCommon("location.openingHours.rangeSeparator"),
+              }),
+            }),
+            path: ["openingHours"],
+          });
+      }
     });
 };
 

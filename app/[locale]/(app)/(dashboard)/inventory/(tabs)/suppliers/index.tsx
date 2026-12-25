@@ -10,6 +10,7 @@ import SupplierDialog from "./SupplierDialog";
 import AuditLogButton from "@/components/AuditLogButton";
 import DataGrid from "@/components/DataGrid";
 import EmptyCell, { renderEmptyableCell } from "@/components/EmptyCell";
+import ImportCsvDialog from "@/components/ImportCsvDialog";
 
 import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
 import { DEFAULT_PAGE_SIZE, getPageSizeOptions } from "@/constants/pagination";
@@ -23,7 +24,7 @@ import {
 } from "@/hooks/useFilterOperators";
 import { useRowSelection } from "@/hooks/useRowSelection";
 
-import { Add, Cancel, Delete, Edit } from "@mui/icons-material";
+import { Add, Cancel, Delete, Edit, UploadFile } from "@mui/icons-material";
 import {
   Button,
   Chip,
@@ -200,6 +201,23 @@ const Suppliers = ({
       formId: "supplier-form",
       open: true,
       title: tInventory("suppliers.actions.createSupplier.title"),
+    });
+  }, [mutate, organizationSlug, setDialog, tInventory]);
+
+  const handleImportCsv = useCallback(() => {
+    setDialog({
+      content: (
+        <ImportCsvDialog
+          basePath={`/api/organizations/${organizationSlug}/imports`}
+          hint={tInventory("imports.hint.suppliers")}
+          kind="suppliers"
+          mutate={mutate}
+        />
+      ),
+      formId: "import-csv-form",
+      maxWidth: "md",
+      open: true,
+      title: tInventory("imports.title"),
     });
   }, [mutate, organizationSlug, setDialog, tInventory]);
 
@@ -454,6 +472,10 @@ const Suppliers = ({
             ))}
           </ChipsStack>
         ),
+        valueFormatter: (value: Supplier["ingredients"]) =>
+          value
+            .map(({ name }) => localize(name, locale))
+            .join(tCommon("delimiter")),
       },
       {
         field: "note",
@@ -507,6 +529,16 @@ const Suppliers = ({
                 variant="contained"
               >
                 {tInventory("suppliers.actions.createSupplier.title")}
+              </Button>
+            )}
+            {canWrite && (
+              <Button
+                onClick={handleImportCsv}
+                size="small"
+                startIcon={<UploadFile />}
+                variant="outlined"
+              >
+                {tInventory("imports.title")}
               </Button>
             )}
             {canWrite && (

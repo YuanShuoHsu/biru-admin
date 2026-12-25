@@ -11,10 +11,12 @@
   "checkedAt": "Last checked",
   "staleAlert": "Payroll rules have not been checked against government data this month, so this month's payroll drafts are blocked. Click \"{ingest}\".",
   "unconfirmedAlert": "The hourly minimum wage for {periods} has not been confirmed yet. Enter the amount announced by the Ministry of Labor.",
+  "outdatedGradesAlert": "Some insurance grades for {periods} are still carried over from the previous period. They update automatically once the new government tables are fetched.",
   "status": {
     "label": "Status",
     "confirmed": "Confirmed",
     "unconfirmed": "Minimum wage to confirm",
+    "outdatedGrades": "Grades to be updated",
     "stale": "Stale"
   },
   "confirm": {
@@ -34,10 +36,16 @@
     },
     "success": "Confirmed the hourly minimum wage for {period}"
   },
+  "correct": {
+    "title": "Correct minimum wage",
+    "currentWages": "Hourly minimum wage confirmed for this period: NT$ {hourly}. Monthly minimum wage: NT$ {monthly}.",
+    "success": "Corrected the hourly minimum wage for {period}"
+  },
   "ingest": {
     "label": "Update from government data now",
     "result": "Written: {written}; skipped: {skipped}; rejected: {rejected}; national holidays: {holidays}",
     "none": "none",
-    "unchecked": "The official data could not be fully fetched or a period was rejected, so the latest period was not marked as checked."
+    "unchecked": "The official data could not be fully fetched or a period was rejected, so the latest period was not marked as checked.",
+    "missingHolidays": "National holidays for {years} could not be fetched this time. Try updating again later."
   }
 }

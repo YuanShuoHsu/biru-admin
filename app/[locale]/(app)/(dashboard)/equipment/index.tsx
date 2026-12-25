@@ -48,7 +48,7 @@ import type {
 } from "@/types/equipment";
 import type { Organization } from "@/types/organizations";
 
-import { getGridSearchParams } from "@/utils/dataGrid";
+import { getDataGridSearchParams } from "@/utils/dataGrid";
 import { hasNoCountedMenuItems } from "@/utils/equipment";
 import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
@@ -79,6 +79,7 @@ interface EquipmentListProps {
   organization?: Organization;
   page?: number;
   pageSize?: number;
+  quickFilterValue?: string;
   rowCount?: number;
   rows?: Equipment[];
 }
@@ -92,13 +93,20 @@ const EquipmentList = ({
   organization,
   page = 1,
   pageSize = DEFAULT_PAGE_SIZE,
+  quickFilterValue,
   rowCount: initialRowCount = 0,
   rows: initialRows = [],
 }: EquipmentListProps) => {
   const organizationSlug = organization?.slug ?? "";
+  const closed = !!organization?.closedAt;
 
-  const { handlePaginationModelChange, paginationModel } =
-    useDataGridQueryState({ page, pageSize });
+  const {
+    filterModel,
+    handleFilterModelChange,
+    handlePaginationModelChange,
+    paginationModel,
+    sortModel,
+  } = useDataGridQueryState({ page, pageSize, quickFilterValue });
 
   const { setDialog } = useDialogStore((state) => state);
 
@@ -119,12 +127,13 @@ const EquipmentList = ({
   } = useSWR(
     !loading && [
       `/api/organizations/${organizationSlug}/equipment`,
+      filterModel.quickFilterValues,
       paginationModel.page,
       paginationModel.pageSize,
     ],
     async () =>
       fetcher<EquipmentListResponse>(
-        `/api/organizations/${organizationSlug}/equipment?${getGridSearchParams({ page: paginationModel.page + 1, pageSize: paginationModel.pageSize })}`,
+        `/api/organizations/${organizationSlug}/equipment?${getDataGridSearchParams(paginationModel, filterModel, sortModel)}`,
       ),
     {
       fallbackData: { data: initialRows, total: initialRowCount },
@@ -200,6 +209,8 @@ const EquipmentList = ({
         confirmText: tEquipment("log.actions.create.title"),
         content: (
           <MaintenanceLogsDialog
+            canDelete={canUpdate && !closed}
+            closed={closed}
             equipment={equipment}
             mutate={mutate}
             organizationSlug={organizationSlug}
@@ -207,10 +218,11 @@ const EquipmentList = ({
         ),
         formId: "equipment-maintenance-log-form",
         open: true,
+        showConfirm: !closed,
         title: tEquipment("log.title", { name: equipment.name }),
       });
     },
-    [mutate, organizationSlug, setDialog, tEquipment],
+    [canUpdate, closed, mutate, organizationSlug, setDialog, tEquipment],
   );
 
   const handleDeleteEquipment = useCallback(
@@ -270,33 +282,45 @@ const EquipmentList = ({
                   )}
                   {canUpdate && (
                     <Tooltip title={tEquipment("task.label")}>
-                      <IconButton
-                        onClick={() => handleEquipmentTasks(row)}
-                        size="small"
-                      >
-                        <Build fontSize="small" />
-                      </IconButton>
+                      <span>
+                        <IconButton
+                          aria-label={tEquipment("task.label")}
+                          disabled={closed}
+                          onClick={() => handleEquipmentTasks(row)}
+                          size="small"
+                        >
+                          <Build fontSize="small" />
+                        </IconButton>
+                      </span>
                     </Tooltip>
                   )}
                   {canUpdate && (
                     <Tooltip title={tEquipment("actions.update.title")}>
-                      <IconButton
-                        onClick={() => handleUpdateEquipment(row)}
-                        size="small"
-                      >
-                        <Edit fontSize="small" />
-                      </IconButton>
+                      <span>
+                        <IconButton
+                          aria-label={tEquipment("actions.update.title")}
+                          disabled={closed}
+                          onClick={() => handleUpdateEquipment(row)}
+                          size="small"
+                        >
+                          <Edit fontSize="small" />
+                        </IconButton>
+                      </span>
                     </Tooltip>
                   )}
                   {canDelete && (
                     <Tooltip title={tEquipment("actions.delete.title")}>
-                      <IconButton
-                        color="error"
-                        onClick={() => handleDeleteEquipment(row)}
-                        size="small"
-                      >
-                        <Delete fontSize="small" />
-                      </IconButton>
+                      <span>
+                        <IconButton
+                          aria-label={tEquipment("actions.delete.title")}
+                          color="error"
+                          disabled={closed}
+                          onClick={() => handleDeleteEquipment(row)}
+                          size="small"
+                        >
+                          <Delete fontSize="small" />
+                        </IconButton>
+                      </span>
                     </Tooltip>
                   )}
                 </ActionsStack>
@@ -349,7 +373,7 @@ const EquipmentList = ({
               )}
               {orphanTask && (
                 <Tooltip title={tEquipment("task.menuItemsDeleted")}>
-                  {canUpdate ? (
+                  {canUpdate && !closed ? (
                     <IconButton
                       color="warning"
                       onClick={() => handleEquipmentTasks(row, orphanTask)}
@@ -392,6 +416,7 @@ const EquipmentList = ({
       canDelete,
       canMaintain,
       canUpdate,
+      closed,
       format,
       handleDeleteEquipment,
       handleEquipmentTasks,
@@ -407,6 +432,7 @@ const EquipmentList = ({
       {canCreate && (
         <ToolbarStack direction="row">
           <Button
+            disabled={closed}
             onClick={handleCreateEquipment}
             size="small"
             startIcon={<Add />}
@@ -422,17 +448,16 @@ const EquipmentList = ({
         columns={columns}
         disableColumnFilter
         disableColumnSorting
+        filterMode="server"
+        filterModel={filterModel}
         loading={loading || isValidating}
+        onFilterModelChange={handleFilterModelChange}
         onPaginationModelChange={handlePaginationModelChange}
         pageSizeOptions={getPageSizeOptions(paginationModel.pageSize)}
         paginationMode="server"
         paginationModel={paginationModel}
         rowCount={rowCount}
         rows={rows}
-        slotProps={{
-          ...DATA_GRID_PROPS.slotProps,
-          toolbar: { disableQuickFilter: true },
-        }}
       />
     </>
   );

@@ -37,9 +37,7 @@
     }
   },
   "applicableOrganizationIds": {
-    "itemHint": "지정 상품 쿠폰은 단일 매장에만 적용됩니다",
-    "label": "적용 매장",
-    "notSelected": "적용 매장을 선택해 주세요",
+    "itemHint": "매장 전용 카테고리와 상품은 해당 매장만 선택했을 때 표시됩니다",
     "placeholder": "적용 매장을 선택해 주세요"
   },
   "code": {
@@ -62,6 +60,7 @@
     "required": "할인 값은 필수입니다"
   },
   "distribution": "획득 방법",
+  "freeDrink": "음료 전 메뉴(기본 가격만)",
   "isActive": {
     "active": "활성",
     "helperText": "비활성화하면 어떤 방식으로도 사용할 수 없습니다",
@@ -87,12 +86,16 @@
     "birthday": "생일 쿠폰",
     "hint": {
       "birthday": "회원 생일 달에 자동으로 1장 발급되며 생일 달에만 사용할 수 있습니다",
+      "memberTier": "회원이 어린 고양이, 어른 고양이, 냥별인 등급에 오를 때마다 한 장씩 자동 발급되며 90일 동안 유효합니다. 시스템이 만들며 수정할 수 없습니다",
       "none": "자동 발급하지 않습니다",
-      "signup": "신규 회원에게 자동으로 1장 발급됩니다",
-      "spend": "1회 주문이 기준 금액에 도달하면 자동 발급됩니다"
+      "ownCup": "회원이 선불권 사용 시 개인 컵을 가져왔지만 주문에서 5대만달러를 할인할 수 없을 때 발급됩니다. 시스템이 만들며 수정할 수 없습니다",
+      "signup": "신규 회원에게 자동으로 1장 발급됩니다. LINE 인증을 켠 경우 회원이 LINE 계정을 연결한 후 발급됩니다",
+      "spend": "1회 주문이 기준 금액에 도달하면 자동 발급됩니다. 환불로 기준 금액보다 낮아지면 사용하지 않은 쿠폰은 회수됩니다"
     },
     "label": "자동 발급",
+    "memberTier": "등급 상승 선물",
     "none": "없음",
+    "ownCup": "개인 컵 할인",
     "signup": "가입 축하 쿠폰",
     "spend": "결제 금액 리워드"
   },
@@ -114,7 +117,12 @@
     "label": "최소 주문 금액",
     "placeholder": "최소 주문 금액을 입력해 주세요"
   },
-  "notOnOrderMenu": "{name} (주문 메뉴에 없음)",
+  "newCustomerOnly": {
+    "exclusiveHint": "고양이 캔 교환 쿠폰과 결제 금액 리워드는 구매 후에 받을 수 있어 첫 구매로 제한할 수 없습니다",
+    "helperText": "첫 구매를 완료하지 않은 회원만 사용할 수 있으며 신규 고객 혜택은 1인 1회만 받을 수 있습니다. 결제 시 할인 금액이 가장 큰 쿠폰이 기본으로 선택됩니다",
+    "label": "첫 구매 전용"
+  },
+  "notInCatalog": "{name} (브랜드 카탈로그에 없음)",
   "organizationScope": {
     "all": "전체 매장",
     "exclusive": "자기 매장 전용",
@@ -133,21 +141,26 @@
     "placeholder": "교환에 필요한 고양이 캔 수를 입력해 주세요"
   },
   "recipients": {
+    "expired": "만료됨",
+    "expiresAt": "만료 시간",
     "grantedBy": "발급자",
     "label": "보유 내역",
+    "order": "사용한 주문",
     "receivedAt": "획득 일시",
     "recipient": "보유 회원",
     "source": "획득 방법",
     "status": "상태",
     "unknownGranter": "계정 삭제됨",
     "unused": "미사용",
-    "used": "사용됨"
+    "used": "사용됨",
+    "usedAt": "사용 시간"
   },
   "requiredMenuSectionIds": {
     "hint": "할인되지 않은 상품 중 최소 하나가 이 카테고리(하위 카테고리 포함)에 속해야 사용할 수 있습니다",
     "label": "함께 주문해야 하는 카테고리",
     "placeholder": "함께 주문해야 하는 카테고리를 선택해 주세요"
   },
+  "reservedCount": "발급 후 미사용",
   "scope": {
     "item": "지정 상품",
     "itemHint": "적용 카테고리 또는 적용 상품을 하나 이상 선택해 주세요",
@@ -157,8 +170,12 @@
   "source": {
     "birthday": "생일 선물",
     "claimed": "회원 수령",
+    "customerReward": "순위 또는 기념 고객 보상",
     "granted": "관리자 발급",
+    "memberTier": "등급 상승 선물",
+    "ownCup": "개인 컵 할인",
     "redeemed": "고양이 캔 교환",
+    "referral": "친구 추천",
     "signup": "가입 선물",
     "spend": "구매 보상"
   },

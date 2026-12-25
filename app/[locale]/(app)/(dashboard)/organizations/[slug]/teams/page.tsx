@@ -48,15 +48,21 @@ const OrganizationsSlugTeamsPage = async ({
     ({ userId }) => userId === session?.user?.id,
   )?.role;
 
-  const canCreateTeam = hasRolePermission(currentUserRole, {
-    team: ["create"],
-  });
-  const canDeleteTeam = hasRolePermission(currentUserRole, {
-    team: ["delete"],
-  });
-  const canUpdateTeam = hasRolePermission(currentUserRole, {
-    team: ["update"],
-  });
+  const canCreateTeam =
+    !data.closedAt &&
+    hasRolePermission(currentUserRole, {
+      team: ["create"],
+    });
+  const canDeleteTeam =
+    !data.closedAt &&
+    hasRolePermission(currentUserRole, {
+      team: ["delete"],
+    });
+  const canUpdateTeam =
+    !data.closedAt &&
+    hasRolePermission(currentUserRole, {
+      team: ["update"],
+    });
 
   return (
     <OrganizationsSlugTeams

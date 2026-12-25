@@ -10,6 +10,14 @@
       "title": "補開發票"
     },
     "label": "操作",
+    "printDetail": {
+      "blocked": {
+        "notConfigured": "尚未設定發票印表機，無法列印明細",
+        "offline": "發票印表機離線，無法列印明細"
+      },
+      "success": "已將訂單 {orderNumber} 的明細送到發票印表機",
+      "title": "列印明細"
+    },
     "printInvoice": {
       "blocked": {
         "queued": "發票正在等待印表機",
@@ -66,6 +74,7 @@
     "updateStatus": {
       "confirm": {
         "cancel": "確定要取消訂單 <bold>{orderNumbers}</bold> 嗎？此操作無法復原。",
+        "cashReceived": "請先確認已收到現金，共 <bold>{amount}</bold>。",
         "default": "確定要將訂單 <bold>{orderNumbers}</bold> 變更為 <statusText>{status}</statusText> 嗎？"
       },
       "success": "已將訂單 {orderNumbers} 更新為「{status}」",
@@ -80,6 +89,7 @@
     },
     "voidInvoice": {
       "confirm": "確定要作廢發票 <bold>{invoiceNumber}</bold> 嗎？作廢無法復原；系統會立即以下方的買受人資訊重新開立一張。已開過折讓或已跨稅期的發票無法作廢。",
+      "confirmWithoutReissue": "確定要作廢發票 <bold>{invoiceNumber}</bold> 嗎？作廢無法復原，而且這張訂單不會再重新開立發票。請先確認款項沒有收下或已經退還，並收回已印出的紙本發票。已開過折讓或已跨稅期的發票無法作廢。",
       "customerIdentifier": {
         "helperText": "留空則沿用原發票的買受人資訊",
         "label": "更正統一編號"
@@ -91,7 +101,8 @@
       },
       "reason": {
         "label": "作廢原因",
-        "placeholder": "例如：統編開錯"
+        "placeholder": "例如：統編開錯",
+        "placeholderWithoutReissue": "例如：訂單取消"
       },
       "success": "訂單 {orderNumber} 的發票已作廢",
       "title": "作廢發票"
@@ -103,20 +114,64 @@
     "tooltip": "綠界待處理項目",
     "type": {
       "callbackFailed": "綠界通知驗簽或處理失敗",
+      "invoiceNotVoided": "訂單已取消但發票仍有效；確認款項沒有收下或已退還後，到訂單列表搜尋訂單編號並作廢發票",
       "invoiceOverdue": "訂單已付款但發票遲未開立",
+      "invoicePrintUnknown": "發票列印結果不明，請到訂單列表搜尋訂單編號，確認有沒有印出來",
       "invoiceSettlementFailed": "退款完成但發票未作廢也未折讓",
       "invoiceStuck": "發票卡在開立中，需至綠界後台確認",
       "paymentProblem": "綠界回報付款異常",
-      "refundUnconfirmed": "退刷結果未確認，可退數量被佔住"
+      "prepaidNotIssued": "預購券已付款，但綠界還沒發券；請到「會員預購券」搜尋訂單編號查看",
+      "refundUnconfirmed": "退刷結果未確認，可退數量被佔住",
+      "staffMealInvoiceNotCorrected": "員工餐已退掉或取消，但視為銷售的發票沒有跟著更正；請到綠界後台作廢，過了可作廢期間就開折讓",
+      "unmatchedPayment": "收到付款但無法計入訂單，需要退回"
+    },
+    "unmatchedPayment": {
+      "amount": "退款金額",
+      "confirm": {
+        "label": "已退款",
+        "title": "確認已經退款？",
+        "content": "請確認已在付款平台全額退回 {amount}（綠界交易編號 {tradeNo}）。按下後會記錄您的帳號與時間，顧客會收到退回完成通知，且無法復原。",
+        "success": "訂單 {orderNumber} 的付款已標記為已退款"
+      },
+      "guide": {
+        "failed": "自動退刷被綠界拒絕。店長請到綠界廠商後台，依交易編號全額退刷，再按「已退款」。",
+        "manual": "店長請到{platform}，依交易編號全額退款，再按「已退款」。",
+        "pending": "等待系統自動退回，不需要處理。"
+      },
+      "merchantTradeNo": "特店交易編號",
+      "paymentMethod": "付款方式",
+      "platform": {
+        "iPASS": "iPASS MONEY 商家後台",
+        "Jkopay": "街口支付商家後台",
+        "TWQR": "歐付寶商家後台或 App",
+        "WeiXin": "歐付寶商家後台或 App"
+      },
+      "reason": {
+        "label": "原因",
+        "options": {
+          "amountMismatch": "付款金額與訂單金額不符",
+          "cancelled": "付款時訂單已取消，且無法恢復",
+          "duplicate": "同一張訂單重複付款"
+        }
+      },
+      "recognized": "不能退的付款",
+      "recognizedValue": "{tradeNo}（訂單已認列）",
+      "tradeNo": "綠界交易編號"
     }
   },
   "board": {
+    "cashDue": "應收現金 {amount}",
     "empty": "目前沒有訂單",
     "title": "訂單看板"
   },
   "confirmationNumber": "訂單編號",
   "createdAt": "成立時間",
   "customerEmail": "顧客電子信箱",
+  "customerMilestone": {
+    "brand": "全品牌第 {serial, number} 位顧客",
+    "store": "本店第 {serial, number} 位顧客",
+    "reached": "{orderNumber} 號訂單的客人是{milestones}，可以當場頒獎"
+  },
   "customerName": "顧客姓名",
   "customerTelephone": "顧客電話",
   "detail": {
@@ -149,6 +204,12 @@
     },
     "items": {
       "participant": "點餐人：{nickname}",
+      "prepaidUsed": "以預購券抵 {count} 份",
+      "promotion": "{name}：每份折 {amount}",
+      "staffBenefit": {
+        "drink": "員工免費飲料，時價 {amount}",
+        "meal": "免費員工餐，時價 {amount}"
+      },
       "title": "訂單明細"
     },
     "notifications": {
@@ -159,8 +220,19 @@
       },
       "failed": "驗簽失敗",
       "handled": "已更新訂單",
+      "refundOperator": "由 {name}（{email}）標記已退款",
+      "refundStatus": {
+        "failed": "自動退刷失敗",
+        "manual": "待店長退款",
+        "pending": "待退回",
+        "refunded": "已退回"
+      },
       "title": "付款通知紀錄",
       "unhandled": "未更新訂單"
+    },
+    "prepaidPurchase": {
+      "label": "購買預購券",
+      "manage": "購買預購券（查看或退券）"
     },
     "refunds": {
       "allowanceNo": "折讓單號",
@@ -176,6 +248,7 @@
         "voided": "發票已作廢"
       },
       "invoiceError": "發票錯誤",
+      "items": "退款品項",
       "note": "說明",
       "operator": "操作人員",
       "operatorEmail": "操作人員信箱",
@@ -187,6 +260,7 @@
         "longWait": "等候過久",
         "customerMistake": "顧客點錯",
         "customerCancelled": "顧客取消",
+        "customerSelfCancelled": "顧客自行取消",
         "storeClosed": "門市停業",
         "other": "其他"
       },
@@ -227,6 +301,7 @@
     "disconnected": "即時連線中斷，改為每 {seconds} 秒重新整理…",
     "empty": "目前沒有製作中的訂單",
     "orderCount": "{count} 張訂單",
+    "ownCup": "自備杯：收到杯子才做",
     "refunded": "已退款",
     "sound": {
       "hint": "點「開始」後，新訂單進來時會播放提示音",
@@ -287,6 +362,7 @@
     "neverSeen": "尚未連線過",
     "tooltip": "最後連線：{lastSeenAt}。離線期間列印發票會改用瀏覽器；印表機恢復後，排隊中的發票會自動印出。"
   },
+  "refundedAmount": "已退金額",
   "reviews": {
     "actions": {
       "deleteReply": {

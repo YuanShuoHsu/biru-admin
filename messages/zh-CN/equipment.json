@@ -24,8 +24,14 @@
   "log": {
     "actions": {
       "create": {
-        "success": "已记录完成保养",
+        "success": "已记录“{name}”完成保养",
         "title": "完成保养"
+      },
+      "delete": {
+        "confirm": "确定要删除 <bold>{date}</bold> 的保养记录吗？下次保养时间会按剩下的记录重新计算，删除后无法还原。",
+        "label": "删除",
+        "success": "已删除保养记录",
+        "title": "删除保养记录"
       }
     },
     "history": "{count, plural, =0 {尚无保养记录} other {保养记录共 {count, number} 条{more, select, true {，显示最近 {shown, number} 条} other {}}}}",

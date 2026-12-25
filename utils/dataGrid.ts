@@ -16,6 +16,7 @@ import { sortDirectionValues } from "@/types/api";
 import type { FilterOperator, SortDirection } from "@/types/dataGrid";
 
 import { toFetchError } from "@/utils/errors";
+import { fetchOrNetworkError } from "@/utils/fetcher";
 
 import type {
   GridFilterItem,
@@ -311,10 +312,13 @@ export const fetchFile = async (
   path: string,
   { fallbackMessage, locale }: { fallbackMessage: string; locale: string },
 ) => {
-  const response = await fetch(`${process.env.NEXT_PUBLIC_NEST_URL}${path}`, {
-    credentials: "include",
-    headers: { "Accept-Language": locale },
-  });
+  const response = await fetchOrNetworkError(
+    `${process.env.NEXT_PUBLIC_NEST_URL}${path}`,
+    {
+      credentials: "include",
+      headers: { "Accept-Language": locale },
+    },
+  );
 
   if (!response.ok) {
     const { message } = response.headers

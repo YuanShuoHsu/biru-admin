@@ -10,6 +10,8 @@ import {
   STATUS_TEXT_COLORS,
 } from "@/constants/orders";
 
+import { useCustomerMilestones } from "@/hooks/useCustomerMilestones";
+
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
 import { DialogContentText } from "@mui/material";
@@ -28,6 +30,7 @@ import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
 import { printDocument } from "@/utils/print";
 
+import CashReceivedText from "@/app/[locale]/(app)/(dashboard)/orders/CashReceivedText";
 import OrderDetailDialog from "@/app/[locale]/(app)/(dashboard)/orders/OrderDetailDialog";
 import RefundOrderDialogContent, {
   REFUND_ORDER_FORM_ID,
@@ -58,8 +61,14 @@ const StatusText = styled("span", {
   };
 });
 
-export const canIssueInvoice = ({ invoice, paymentDate }: AdminOrderResponse) =>
-  !!paymentDate && invoice?.status === "pending";
+export const canIssueInvoice = ({
+  invoice,
+  orderStatus,
+  paymentDate,
+}: AdminOrderResponse) =>
+  !!paymentDate &&
+  orderStatus !== "OrderReturned" &&
+  invoice?.status === "pending";
 
 export const canPrintInvoice = ({ invoice }: AdminOrderResponse) =>
   invoice?.status === "issued" &&
@@ -127,27 +136,34 @@ export const usePrintInvoiceBlocker = (organizationSlug: string) => {
   return { blockedBy, tooltip };
 };
 
+export const usePrintDetailBlocker = (organizationSlug: string) => {
+  const tOrders = useTranslations("orders");
+
+  const status = useInvoicePrinterStatus(organizationSlug);
+  if (!status || status.online) return null;
+
+  return tOrders(
+    `actions.printDetail.blocked.${status.configured ? "offline" : "notConfigured"}`,
+  );
+};
+
 export const canVoidInvoice = ({ invoice }: AdminOrderResponse) =>
   invoice?.status === "issued";
 
-export const useOrderActions = (
-  organizationSlug: string,
-  mutate: () => Promise<unknown>,
-) => {
-  const { setDialog } = useDialogStore((state) => state);
+const usePendingOrders = (onSettled?: () => Promise<unknown>) => {
+  const [pendingOrderIds, setPendingOrderIds] = useState<ReadonlySet<string>>(
+    new Set(),
+  );
 
-  const [pendingInvoicePrintOrderIds, setPendingInvoicePrintOrderIds] =
-    useState<ReadonlySet<string>>(new Set());
+  const pendingOrderIdsRef = useRef(new Set<string>());
 
-  const pendingInvoicePrintOrderIdsRef = useRef(new Set<string>());
-
-  const withPendingInvoicePrint = useCallback(
+  const withPending = useCallback(
     async (order: AdminOrderResponse, request: () => Promise<void>) => {
-      const pendingIds = pendingInvoicePrintOrderIdsRef.current;
+      const pendingIds = pendingOrderIdsRef.current;
       if (pendingIds.has(order.id)) return;
 
       pendingIds.add(order.id);
-      setPendingInvoicePrintOrderIds(new Set(pendingIds));
+      setPendingOrderIds(new Set(pendingIds));
 
       try {
         await request();
@@ -155,17 +171,38 @@ export const useOrderActions = (
         enqueueSnackbar(getErrorMessage(error), { variant: "error" });
       } finally {
         try {
-          await mutate();
+          await onSettled?.();
         } finally {
           pendingIds.delete(order.id);
-          setPendingInvoicePrintOrderIds(new Set(pendingIds));
+          setPendingOrderIds(new Set(pendingIds));
         }
       }
     },
-    [mutate],
+    [onSettled],
   );
 
+  return { pendingOrderIds, withPending };
+};
+
+export const useOrderActions = (
+  organizationSlug: string,
+  mutate: () => Promise<unknown>,
+) => {
+  const { setDialog } = useDialogStore((state) => state);
+
+  const {
+    pendingOrderIds: pendingInvoicePrintOrderIds,
+    withPending: withPendingInvoicePrint,
+  } = usePendingOrders(mutate);
+
+  const {
+    pendingOrderIds: pendingDetailPrintOrderIds,
+    withPending: withPendingDetailPrint,
+  } = usePendingOrders();
+
   const tOrders = useTranslations("orders");
+
+  const { notifyMilestones } = useCustomerMilestones();
 
   const handleViewOrder = useCallback(
     (order: AdminOrderResponse) => {
@@ -204,7 +241,7 @@ export const useOrderActions = (
   const handleStatusAction = useCallback(
     async (order: AdminOrderResponse, toStatus: OrderStatus) => {
       try {
-        await fetcher(
+        const updated = await fetcher<AdminOrderResponse[]>(
           `/api/organizations/${organizationSlug}/orders/transitions/${toStatus}`,
           {
             method: "PATCH",
@@ -221,13 +258,14 @@ export const useOrderActions = (
           }),
           { variant: "success" },
         );
+        notifyMilestones(updated);
       } catch (error) {
         enqueueSnackbar(getErrorMessage(error), { variant: "error" });
       } finally {
         mutate();
       }
     },
-    [mutate, organizationSlug, tOrders],
+    [mutate, notifyMilestones, organizationSlug, tOrders],
   );
 
   const handleConfirmStatusAction = useCallback(
@@ -236,24 +274,27 @@ export const useOrderActions = (
 
       setDialog({
         content: (
-          <DialogContentText>
-            {tOrders.rich(
-              direction === "cancel"
-                ? "actions.updateStatus.confirm.cancel"
-                : "actions.updateStatus.confirm.default",
-              {
-                bold: (chunks) => <strong>{chunks}</strong>,
-                count: 1,
-                orderNumbers: order.orderNumber,
-                status,
-                statusText: (chunks) => (
-                  <StatusText as="strong" status={toStatus}>
-                    {chunks}
-                  </StatusText>
-                ),
-              },
-            )}
-          </DialogContentText>
+          <>
+            <DialogContentText>
+              {tOrders.rich(
+                direction === "cancel"
+                  ? "actions.updateStatus.confirm.cancel"
+                  : "actions.updateStatus.confirm.default",
+                {
+                  bold: (chunks) => <strong>{chunks}</strong>,
+                  count: 1,
+                  orderNumbers: order.orderNumber,
+                  status,
+                  statusText: (chunks) => (
+                    <StatusText as="strong" status={toStatus}>
+                      {chunks}
+                    </StatusText>
+                  ),
+                },
+              )}
+            </DialogContentText>
+            <CashReceivedText orders={[order]} toStatus={toStatus} />
+          </>
         ),
         onConfirm: () => handleStatusAction(order, toStatus),
         open: true,
@@ -356,6 +397,24 @@ export const useOrderActions = (
         });
       }),
     [organizationSlug, tOrders, withPendingInvoicePrint],
+  );
+
+  const handlePrintDetail = useCallback(
+    (order: AdminOrderResponse) =>
+      withPendingDetailPrint(order, async () => {
+        await fetcher(
+          `/api/organizations/${organizationSlug}/orders/${order.id}/detail/print`,
+          { method: "POST" },
+        );
+
+        enqueueSnackbar(
+          tOrders("actions.printDetail.success", {
+            orderNumber: order.orderNumber,
+          }),
+          { variant: "success" },
+        );
+      }),
+    [organizationSlug, tOrders, withPendingDetailPrint],
   );
 
   const handleCancelInvoicePrint = useCallback(
@@ -471,10 +530,12 @@ export const useOrderActions = (
     handleConfirmResetInvoicePrint,
     handleConfirmStatusAction,
     handleConfirmVoidInvoice,
+    handlePrintDetail,
     handleRefund,
     handleResolveInvoicePrint,
     handleUpdateCustomer,
     handleViewOrder,
+    pendingDetailPrintOrderIds,
     pendingInvoicePrintOrderIds,
   };
 };

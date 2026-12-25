@@ -1,5 +1,6 @@
 // https://mui.com/material-ui/react-number-field/#FieldDemo.tsx
 
+import { useTranslations } from "next-intl";
 import { useId } from "react";
 
 import { NumberField as BaseNumberField } from "@base-ui/react/number-field";
@@ -72,6 +73,8 @@ const NumberField = ({
   size = "medium",
   ...other
 }: NumberFieldProps) => {
+  const tCommon = useTranslations("common");
+
   let id = useId();
   if (idProp) id = idProp;
 
@@ -103,12 +106,16 @@ const NumberField = ({
             endAdornment={
               <StyledInputAdornment position="end">
                 <BaseNumberField.Increment
-                  render={<IconButton aria-label="Increase" size={size} />}
+                  render={
+                    <IconButton aria-label={tCommon("increase")} size={size} />
+                  }
                 >
                   <StyledKeyboardArrowUp fontSize={size} />
                 </BaseNumberField.Increment>
                 <BaseNumberField.Decrement
-                  render={<IconButton aria-label="Decrease" size={size} />}
+                  render={
+                    <IconButton aria-label={tCommon("decrease")} size={size} />
+                  }
                 >
                   <StyledKeyboardArrowDown fontSize={size} />
                 </BaseNumberField.Decrement>

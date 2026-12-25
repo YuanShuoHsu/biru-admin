@@ -128,8 +128,8 @@ const HideAppBar = () => {
               });
             },
             onSuccess: async () => {
-              const { data } = await authClient.getSession();
-              setSession(data);
+              const { data, error } = await authClient.getSession();
+              if (!error) setSession(data);
               await mutate(() => true);
 
               enqueueSnackbar(tAdmins("actions.stopImpersonating.success"), {
@@ -148,6 +148,7 @@ const HideAppBar = () => {
                 DEFAULT_AUTHENTICATED_ROUTE;
 
               router.replace(returnTo);
+              if (error) router.refresh();
             },
           },
         });

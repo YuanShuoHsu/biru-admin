@@ -20,7 +20,7 @@
   },
   "availability": {
     "autoSoldOut": "售完（自動）",
-    "autoSoldOutHint": "剩餘數量歸零或食材不足，系統自動設為售完；補貨後會自動恢復供應。",
+    "autoSoldOutHint": "剩餘數量歸零，系統自動設為售完；補貨後會自動恢復供應。",
     "label": "供應狀態",
     "options": {
       "Discontinued": "已停售",
@@ -33,6 +33,7 @@
     "helperText": "未勾選的方式在點餐頁會顯示為不供應",
     "label": "販售方式"
   },
+  "catalogNotice": "品項名稱、說明、圖片、分類與選項由品牌商品目錄統一維護；本店在這裡管理上架、供應狀態、售價與工作站。",
   "createdAt": "建立時間",
   "description": {
     "label": "描述",
@@ -45,9 +46,6 @@
   "inLanguage": {
     "label": "語言",
     "options": {
-      "en": "英文",
-      "ja": "日文",
-      "ko": "韓文",
       "zh-CN": "簡體中文",
       "zh-TW": "繁體中文"
     },
@@ -55,39 +53,22 @@
   },
   "items": {
     "actions": {
-      "batchDeleteItem": {
-        "cancel": {
-          "label": "取消批次刪除品項"
-        },
-        "submit": {
-          "confirm": "確定要刪除以下 <bold>{count} 筆品項</bold>嗎？定價設定將一併刪除。",
-          "error": "批次刪除品項失敗",
-          "label": "刪除所選品項（{count}）",
-          "success": "已刪除 {count} 筆品項"
-        },
-        "title": "批次刪除品項"
-      },
       "createItem": {
         "success": "成功新增品項 {name}",
         "title": "新增品項"
       },
       "deleteItem": {
         "confirm": "確定要刪除 <bold>{name}</bold> 嗎？定價設定將一併刪除。",
-        "error": "刪除品項 {name} 失敗",
         "success": "成功刪除品項 {name}",
         "title": "刪除品項"
       },
       "label": "操作",
-      "manageItem": {
-        "title": "管理品項"
-      },
       "reorderItem": {
         "cancel": {
           "label": "取消品項排序"
         },
         "save": {
           "confirm": "確定要儲存<bold>品項</bold>排序嗎？",
-          "error": "排序儲存失敗",
           "label": "儲存品項排序",
           "success": "排序已儲存"
         },
@@ -97,62 +78,6 @@
         "success": "成功更新品項 {name}",
         "title": "編輯品項"
       }
-    },
-    "addOns": {
-      "actions": {
-        "batchDeleteAddOn": {
-          "cancel": {
-            "label": "取消批次刪除加購"
-          },
-          "submit": {
-            "confirm": "確定要刪除以下 <bold>{count} 筆加購</bold>嗎？",
-            "error": "批次刪除加購失敗",
-            "label": "刪除所選加購（{count}）",
-            "success": "已刪除 {count} 筆加購"
-          },
-          "title": "批次刪除加購"
-        },
-        "createAddOn": {
-          "success": "成功新增{name}",
-          "title": "新增加購"
-        },
-        "deleteAddOn": {
-          "confirm": "確定要刪除 <bold>{name}</bold> 嗎？",
-          "error": "刪除{name}失敗",
-          "success": "成功刪除{name}",
-          "title": "刪除加購"
-        },
-        "label": "操作",
-        "reorderAddOn": {
-          "cancel": {
-            "label": "取消加購排序"
-          },
-          "save": {
-            "confirm": "確定要儲存<bold>加購</bold>排序嗎？",
-            "error": "排序儲存失敗",
-            "label": "儲存加購排序",
-            "success": "排序已儲存"
-          },
-          "title": "加購排序"
-        },
-        "updateAddOn": {
-          "success": "成功更新{name}",
-          "title": "編輯加購"
-        }
-      },
-      "addOnMenuItemId": {
-        "label": "加購品項",
-        "placeholder": "請選擇您的加購品項"
-      },
-      "addOnMenuSectionId": {
-        "label": "加購分組",
-        "placeholder": "請選擇您的加購分組"
-      },
-      "displayName": {
-        "menuItem": "加購分組 {menuSection} 加購品項 {menuItem}",
-        "menuSection": "加購分組 {menuSection}"
-      },
-      "label": "加購"
     },
     "description": {
       "label": "描述",
@@ -167,49 +92,25 @@
       "placeholder": "請輸入您的圖片網址"
     },
     "label": "品項",
-    "modifierGroups": {
-      "actions": {
-        "attach": {
-          "success": "成功掛載選項群組 {name}",
-          "title": "掛載選項群組"
-        },
-        "batchDetach": {
-          "cancel": {
-            "label": "取消批次解除選項群組掛載"
-          },
-          "submit": {
-            "confirm": "確定要解除所選的 <bold>{count} 筆選項群組掛載</bold>嗎？此操作不會刪除群組本身。",
-            "error": "批次解除選項群組掛載失敗",
-            "label": "解除所選選項群組掛載（{count}）",
-            "success": "已解除 {count} 筆選項群組掛載"
-          },
-          "title": "批次解除選項群組掛載"
-        },
-        "detach": {
-          "confirm": "確定要解除 <bold>{name}</bold> 的掛載嗎？此操作不會刪除群組本身。",
-          "error": "解除 {name} 掛載失敗",
-          "success": "成功解除 {name} 掛載",
-          "title": "解除掛載"
-        },
-        "label": "操作",
-        "reorder": {
-          "cancel": {
-            "label": "取消選項群組排序"
-          },
-          "save": {
-            "confirm": "確定要儲存<bold>選項群組</bold>排序嗎？",
-            "error": "排序儲存失敗",
-            "label": "儲存選項群組排序",
-            "success": "排序已儲存"
-          },
-          "title": "選項群組排序"
-        }
+    "labels": {
+      "description": "由這間門市的食譜與食材推算，開店前逐項核對；換食材或改食譜後會跟著更新",
+      "dietMismatch": "飲食限制標為「{diet}」，但食譜推算不符",
+      "geneticallyModified": "含基因改造",
+      "incomplete": "有食材標示未核對",
+      "label": "菜單標示",
+      "origins": {
+        "beef": "牛肉產地",
+        "pork": "豬肉產地"
       },
-      "group": {
-        "label": "選項群組",
-        "placeholder": "請選擇您的選項群組"
-      },
-      "label": "選項"
+      "underivable": "沒有食譜，無法推算",
+      "vegetarianCategory": {
+        "Vegan": "全素或純素",
+        "Ovo": "蛋素",
+        "Lacto": "奶素",
+        "OvoLacto": "奶蛋素",
+        "FivePungent": "植物五辛素",
+        "None": "非素食"
+      }
     },
     "name": {
       "label": "品項名稱",
@@ -319,51 +220,33 @@
     "sectionHelperText": "未指定時沿用上層分類的設定；都未指定時在所有工作站顯示"
   },
   "label": "菜單",
-  "modifierGroups": {
+  "listings": {
     "actions": {
-      "batchDeleteGroup": {
-        "cancel": {
-          "label": "取消批次刪除選項群組"
-        },
-        "submit": {
-          "confirm": "確定要刪除以下 <bold>{count} 筆選項群組</bold>嗎？群組底下的選項將一併刪除，已掛載這些群組的品項也將不再提供這些選項。",
-          "error": "批次刪除選項群組失敗",
-          "label": "刪除所選選項群組（{count}）",
-          "success": "已刪除 {count} 筆選項群組"
-        },
-        "title": "批次刪除選項群組"
-      },
-      "createGroup": {
-        "success": "成功新增選項群組 {name}",
-        "title": "新增選項群組"
-      },
-      "deleteGroup": {
-        "confirm": "確定要刪除 <bold>{name}</bold> 嗎？群組底下的選項將一併刪除，已掛載此群組的品項也將不再提供這些選項。",
-        "error": "刪除選項群組 {name} 失敗",
-        "success": "成功刪除選項群組 {name}",
-        "title": "刪除選項群組"
+      "createListing": {
+        "success": "成功上架 {name}",
+        "title": "上架品項"
       },
       "label": "操作",
-      "reorderGroup": {
-        "cancel": {
-          "label": "取消選項群組排序"
-        },
-        "save": {
-          "confirm": "確定要儲存<bold>選項群組</bold>排序嗎？",
-          "error": "排序儲存失敗",
-          "label": "儲存選項群組排序",
-          "success": "排序已儲存"
-        },
-        "title": "選項群組排序"
-      },
-      "updateGroup": {
-        "success": "成功更新選項群組 {name}",
-        "title": "編輯選項群組"
-      },
-      "viewModifiers": {
-        "title": "查看選項"
+      "updateListing": {
+        "title": "編輯上架設定"
       }
     },
+    "followBrandPrice": "跟隨品牌",
+    "label": "上架管理",
+    "listed": {
+      "discontinued": "已上架，但品牌已停止供應",
+      "label": "上架狀態",
+      "options": {
+        "false": "未上架",
+        "true": "已上架"
+      },
+      "sectionHidden": "已上架，但分類隱藏中"
+    },
+    "priceHelperText": "{hasSuggestedPrice, select, true {留空時跟隨品牌，目前建議售價 {price}} other {留空時跟隨品牌，品牌還沒設定建議售價}}",
+    "priceSetByBrand": "本店未開放自訂售價，售價與促銷價依品牌設定",
+    "promoPriceIgnored": "{price}（高於原價，不會套用）"
+  },
+  "modifierGroups": {
     "displayName": {
       "label": "群組名稱",
       "placeholder": "請輸入您的群組名稱"
@@ -381,25 +264,12 @@
   },
   "modifiers": {
     "actions": {
-      "batchDeleteModifier": {
-        "cancel": {
-          "label": "取消批次刪除選項"
-        },
-        "submit": {
-          "confirm": "確定要刪除以下 <bold>{count} 筆選項</bold>嗎？",
-          "error": "批次刪除選項失敗",
-          "label": "刪除所選選項（{count}）",
-          "success": "已刪除 {count} 筆選項"
-        },
-        "title": "批次刪除選項"
-      },
       "createModifier": {
         "success": "成功新增選項 {name}",
         "title": "新增選項"
       },
       "deleteModifier": {
         "confirm": "確定要刪除 <bold>{name}</bold> 嗎？",
-        "error": "刪除選項 {name} 失敗",
         "success": "成功刪除選項 {name}",
         "title": "刪除選項"
       },
@@ -410,7 +280,6 @@
         },
         "save": {
           "confirm": "確定要儲存<bold>選項</bold>排序嗎？",
-          "error": "排序儲存失敗",
           "label": "儲存選項排序",
           "success": "排序已儲存"
         },
@@ -430,7 +299,9 @@
         "helperText": "以選了此選項的品項與加購份數合計；登入會員以當日累計計算，未登入的客人以每筆訂單計算"
       }
     },
+    "label": "選項",
     "priceAdjustment": {
+      "helperText": "{hasBrandPrice, select, true {留空時跟隨品牌，目前加價 {price}} other {留空時跟隨品牌，目前不加價}}",
       "label": "加價金額",
       "placeholder": "請輸入您的加價金額"
     }
@@ -448,31 +319,12 @@
   "reorder": "排序",
   "sections": {
     "actions": {
-      "addSubsection": {
-        "title": "新增子分類"
-      },
-      "backToSections": {
-        "title": "返回分類"
-      },
-      "batchDeleteSection": {
-        "cancel": {
-          "label": "取消批次刪除分類"
-        },
-        "submit": {
-          "confirm": "確定要刪除以下 <bold>{count} 筆分類</bold>嗎？子分類與品項將一併刪除。",
-          "error": "批次刪除分類失敗",
-          "label": "刪除所選分類（{count}）",
-          "success": "已刪除 {count} 筆分類"
-        },
-        "title": "批次刪除分類"
-      },
       "createSection": {
         "success": "成功新增分類 {name}",
         "title": "新增分類"
       },
       "deleteSection": {
         "confirm": "確定要刪除 <bold>{name}</bold> 嗎？子分類與品項將一併刪除。",
-        "error": "刪除分類 {name} 失敗",
         "success": "成功刪除分類 {name}",
         "title": "刪除分類"
       },
@@ -483,7 +335,6 @@
         },
         "save": {
           "confirm": "確定要儲存<bold>分類</bold>排序嗎？",
-          "error": "排序儲存失敗",
           "label": "儲存分類排序",
           "success": "排序已儲存"
         },
@@ -492,15 +343,21 @@
       "updateSection": {
         "success": "成功更新分類 {name}",
         "title": "編輯分類"
-      },
-      "viewItems": {
-        "title": "查看品項"
       }
     },
-    "allItems": "所有品項",
     "description": {
       "label": "描述",
       "placeholder": "請輸入您的分類描述"
+    },
+    "hidden": {
+      "helperText": "開啟後，這個分類與其下所有品項不會出現在本店的點餐頁",
+      "label": "在本店點餐菜單隱藏",
+      "options": {
+        "byParent": "隨上層分類隱藏",
+        "false": "顯示",
+        "true": "隱藏"
+      },
+      "status": "點餐菜單"
     },
     "label": "分類",
     "name": {

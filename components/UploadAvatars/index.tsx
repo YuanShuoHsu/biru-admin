@@ -1,7 +1,6 @@
 // https://mui.com/material-ui/react-avatar/#UploadAvatars.tsx
 // https://mui.com/material-ui/react-button/#InputFileUpload.tsx
 
-import imageCompression, { type Options } from "browser-image-compression";
 import { useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
 
@@ -19,6 +18,8 @@ import {
 import { styled } from "@mui/material/styles";
 
 import { useUploadAvatarStore } from "@/providers/upload-avatar-store-provider";
+
+import { compressImage } from "@/utils/compressImage";
 
 interface ShapeProps {
   aspectRatio: string;
@@ -38,7 +39,7 @@ const StyledButtonBase = styled(ButtonBase, {
     "& .MuiBadge-root": { width: "100%" },
   }),
 
-  "&:has(:focus-visible)": {
+  "&:has(input:focus-visible)": {
     outline: "2px solid",
     outlineOffset: "2px",
   },
@@ -67,22 +68,6 @@ const VisuallyHiddenInput = styled("input")({
   width: "1px",
 });
 
-const COMPRESSION_OPTIONS: Options = {
-  maxSizeMB: 0.1,
-  maxWidthOrHeight: 512,
-  fileType: "image/webp",
-  initialQuality: 0.8,
-  useWebWorker: true,
-};
-
-const HIGH_QUALITY_COMPRESSION_OPTIONS: Options = {
-  maxSizeMB: 0.4,
-  maxWidthOrHeight: 1920,
-  fileType: "image/webp",
-  initialQuality: 0.8,
-  useWebWorker: true,
-};
-
 interface UploadAvatarsProps {
   aspectRatio?: string;
   disabled?: boolean;
@@ -104,9 +89,8 @@ const UploadAvatars = ({
   shape = "circle",
   uploadKey,
 }: UploadAvatarsProps) => {
-  const { resetAvatarSrc, setAvatarSrc } = useUploadAvatarStore(
-    (state) => state,
-  );
+  const { processing, resetAvatarSrc, setAvatarSrc, setProcessing } =
+    useUploadAvatarStore((state) => state);
 
   const tCommon = useTranslations("common");
 
@@ -120,22 +104,17 @@ const UploadAvatars = ({
     event.target.value = "";
     if (!file) return;
 
+    setProcessing(true);
+
     try {
-      const compressed = await imageCompression(
-        file,
-        highQuality ? HIGH_QUALITY_COMPRESSION_OPTIONS : COMPRESSION_OPTIONS,
-      );
+      const src = await compressImage(file, { highQuality });
 
-      const reader = new FileReader();
-      reader.onload = () => {
-        const src = reader.result as string;
-
-        setAvatarSrc(uploadKey, src);
-        onChange?.(src);
-      };
-      reader.readAsDataURL(compressed);
+      setAvatarSrc(uploadKey, src);
+      onChange?.(src);
     } catch {
       enqueueSnackbar(tCommon("imageProcessingFailed"), { variant: "error" });
+    } finally {
+      setProcessing(false);
     }
   };
 
@@ -153,13 +132,9 @@ const UploadAvatars = ({
     onChange?.(initialSrc ?? null);
   };
 
-  const { Icon, label, onClick } = avatarSrc
-    ? { Icon: Close, label: "remove avatar", onClick: handleRemoveAvatar }
-    : { Icon: CameraAlt, label: "upload avatar", onClick: undefined };
-
   return (
     <StyledButtonBase
-      aria-label="Avatar image"
+      aria-label={tCommon("image.upload")}
       aspectRatio={aspectRatio}
       component="label"
       disabled={disabled}
@@ -173,36 +148,43 @@ const UploadAvatars = ({
         badgeContent={
           canRestore && !disabled ? (
             <IconButton
-              aria-label="restore avatar"
+              aria-label={tCommon("image.restore")}
               component="span"
               onClick={handleRestoreAvatar}
-              role={undefined}
               size="small"
-              tabIndex={-1}
             >
               <RestartAlt fontSize="inherit" />
             </IconButton>
           ) : null
         }
+        slotProps={{ badge: { "aria-hidden": !canRestore } }}
       >
         <BadgeAvatars
           badgeContent={
-            disabled ? null : (
+            disabled ? null : avatarSrc ? (
               <IconButton
-                aria-label={label}
+                aria-label={tCommon("image.remove")}
                 component="span"
-                onClick={onClick}
+                onClick={handleRemoveAvatar}
+                size="small"
+              >
+                <Close fontSize="inherit" />
+              </IconButton>
+            ) : (
+              <IconButton
+                component="span"
                 role={undefined}
                 size="small"
                 tabIndex={-1}
               >
-                <Icon fontSize="inherit" />
+                <CameraAlt fontSize="inherit" />
               </IconButton>
             )
           }
+          slotProps={{ badge: { "aria-hidden": !avatarSrc } }}
         >
           <StyledAvatar
-            alt="Upload new avatar"
+            alt={tCommon("image.label")}
             aspectRatio={aspectRatio}
             fullWidth={fullWidth}
             shape={shape}
@@ -210,7 +192,7 @@ const UploadAvatars = ({
           />
           <VisuallyHiddenInput
             accept="image/*"
-            disabled={disabled}
+            disabled={disabled || processing}
             onChange={handleAvatarChange}
             type="file"
           />

@@ -1,6 +1,347 @@
 {
+  "comboGroups": {
+    "actions": {
+      "createGroup": {
+        "success": "Set meal group {name} created",
+        "title": "Add set meal group"
+      },
+      "deleteGroup": {
+        "confirm": "Are you sure you want to delete <bold>{name}</bold>? Once its last group is deleted, this item is no longer a set meal.",
+        "success": "Set meal group {name} deleted",
+        "title": "Delete set meal group"
+      },
+      "label": "Actions",
+      "reorderGroup": {
+        "cancel": {
+          "label": "Cancel Set Meal Groups Reorder"
+        },
+        "save": {
+          "confirm": "Are you sure you want to save the <bold>set meal groups</bold> reorder?",
+          "label": "Save Set Meal Groups Reorder",
+          "success": "Reorder saved"
+        },
+        "title": "Reorder Set Meal Groups"
+      },
+      "updateGroup": {
+        "success": "Set meal group {name} updated",
+        "title": "Edit set meal group"
+      }
+    },
+    "choices": {
+      "helperText": "Pick a single item or a whole section, but not another set meal; shown in this order when ordering",
+      "label": "Choices",
+      "placeholder": "Add an item or section",
+      "priceAdjustment": {
+        "label": "Fixed surcharge",
+        "placeholder": "Leave blank to use the included item price"
+      }
+    },
+    "choicesInsufficient": "Not enough choices to meet the minimum selections of {names}, so this set meal shows as sold out on the ordering page. Add choices or lower the minimum.",
+    "includedPrice": {
+      "helperText": "Customers pay the difference for items priced above this. Enter 0 to charge each item's full price, or leave blank to charge no difference",
+      "label": "Item price included in the set",
+      "placeholder": "Please enter the included item price"
+    },
+    "label": "Set meal groups",
+    "minSelectionCount": {
+      "helperText": "Enter 0 to make this group optional. A set meal can have at most {max} selected items in total, including add-ons"
+    },
+    "minSelectionTotalExceeded": "The minimum selections across all groups add up to {total}, over the limit of {max} per set meal, so customers cannot order it. Lower the minimum selections."
+  },
   "createdAt": "Created",
+  "imports": {
+    "items": {
+      "hint": "Import sections and modifier groups first. Rows are matched to brand items by Traditional Chinese name: an existing item is updated and a new one is created. Items missing from the file are not deleted, and items are not listed in stores. When updating, optional columns left blank keep their current value; a filled-in modifierGroups column (one group name per line) replaces the whole set, so check “Removed modifier groups” in the preview. If any row has an error, nothing in the file is saved.",
+      "title": "Import items CSV"
+    },
+    "modifier-groups": {
+      "hint": "Rows are matched to brand modifier groups by Traditional Chinese name: an existing group is updated and a new one is created. Groups missing from the file are not deleted. When updating, optional columns left blank keep their current value. If any row has an error, nothing in the file is saved.",
+      "title": "Import modifier groups CSV"
+    },
+    "modifiers": {
+      "hint": "Import modifier groups first, and enter the group’s Traditional Chinese name in the group column. Rows are matched by the Traditional Chinese names of the group and the modifier: an existing modifier is updated and a new one is created. Modifiers missing from the file are not deleted. When updating, optional columns left blank keep their current value. If any row has an error, nothing in the file is saved.",
+      "title": "Import modifiers CSV"
+    },
+    "sections": {
+      "hint": "Rows are matched to brand sections by Traditional Chinese name: an existing section is updated and a new one is created. Sections missing from the file are not deleted. When updating, optional columns left blank keep their current value. If any row has an error, nothing in the file is saved.",
+      "title": "Import sections CSV"
+    }
+  },
+  "items": {
+    "actions": {
+      "createItem": {
+        "success": "Item {name} created",
+        "title": "Add item"
+      },
+      "deleteItem": {
+        "combos": "This item will also be removed from the choices of these set meals: {names}. After deleting it, check that they still have enough choices.",
+        "confirm": "Are you sure you want to delete <bold>{name}</bold>?",
+        "success": "Item {name} deleted",
+        "title": "Delete item"
+      },
+      "label": "Actions",
+      "reorderItem": {
+        "cancel": {
+          "label": "Cancel Items Reorder"
+        },
+        "save": {
+          "confirm": "Are you sure you want to save the <bold>items</bold> reorder?",
+          "label": "Save Items Reorder",
+          "success": "Reorder saved"
+        },
+        "title": "Reorder Items"
+      },
+      "updateItem": {
+        "success": "Item {name} updated",
+        "title": "Edit item"
+      },
+      "viewComboGroups": {
+        "title": "View set meal groups"
+      }
+    },
+    "addOns": {
+      "helperText": "Pick a single item or a whole section; shown in this order when ordering",
+      "label": "Add-ons",
+      "placeholder": "Add an item or section",
+      "price": {
+        "helperText": "Leave blank to charge the item's own price. If this is higher than buying it on its own, the lower price applies",
+        "label": "Add-on price",
+        "placeholder": "e.g. 30"
+      },
+      "wholeSection": "Whole section"
+    },
+    "catalogSectionId": {
+      "helperText": "After moving, the item appears first in the new section",
+      "label": "Section"
+    },
+    "discontinued": {
+      "combos": "This item is a choice in these set meals, and customers can't choose it once it's discontinued: {names}. Check that they still have enough choices.",
+      "helperText": "When on, the item is removed from every store",
+      "label": "Discontinued",
+      "options": {
+        "false": "Available",
+        "true": "Discontinued"
+      },
+      "status": "Availability"
+    },
+    "drinkFacts": {
+      "caffeineMaxMg": "{cupSize}: Max caffeine (mg)",
+      "caloriesMaxKcal": "{cupSize}: Max calories (kcal)",
+      "helperText": "Fill in one set per cup size: the highest possible cup, with full sugar, no ice and add-ons, rounded up. Enter 0 if caffeine-free. Shown on the order page",
+      "label": "Drink labels: highest values per cup",
+      "missingOptions": {
+        "false": "Complete",
+        "true": "Incomplete"
+      },
+      "status": "Drink labels",
+      "sugarMaxG": "{cupSize}: Max sugar (g)"
+    },
+    "excludedModifierIds": {
+      "helperText": "Lists only modifiers in the linked groups; customers ordering this item cannot choose the ones you select",
+      "label": "Modifiers not offered",
+      "placeholder": "Please select modifiers"
+    },
+    "fixedSpiceLevel": {
+      "helperText": "Only for spicy items whose spice level can't be adjusted; such items can't link a group with spice level options",
+      "label": "Fixed spice level",
+      "placeholder": "Not fixed"
+    },
+    "ingredientOrigins": {
+      "coffee": "Coffee origin",
+      "helperText": "Country where the ingredient was grown. With two or more, order them from the largest share to the smallest using the arrows",
+      "placeholder": "Add a country",
+      "tea": "Tea origin"
+    },
+    "label": "Items",
+    "modifierGroupIds": {
+      "helperText": "Shown in this order when ordering; use the arrows to reorder",
+      "label": "Modifier groups",
+      "placeholder": "Add a modifier group"
+    },
+    "orderedPicker": {
+      "moveDown": "Move down",
+      "moveUp": "Move up",
+      "remove": "Remove"
+    },
+    "priceSpecification": {
+      "price": {
+        "helperText": "Applies only to stores that follow the brand price",
+        "label": "Brand sale price",
+        "placeholder": "Please enter the brand sale price"
+      },
+      "validFrom": {
+        "label": "Sale starts"
+      },
+      "validThrough": {
+        "label": "Sale ends"
+      }
+    },
+    "recommendedSpiceLevel": {
+      "helperText": "Only marked as recommended when ordering, not preselected; must be a spice option in this item's linked groups",
+      "label": "Recommended spice level",
+      "placeholder": "No recommendation"
+    },
+    "suggestedPrice": {
+      "helperText": "Used when a store has not set its own price",
+      "label": "Suggested price",
+      "placeholder": "Please enter the suggested price"
+    }
+  },
   "label": "Catalog",
+  "media": {
+    "add": "Add images, videos or 3D",
+    "cancelConversion": "Cancel conversion",
+    "converting": "Video conversion progress",
+    "cover": "Cover",
+    "errors": {
+      "animatedGif": "This browser can't convert animated GIFs. Use Chrome or Edge on a computer.",
+      "audio": "This browser can't convert the video's sound. Use Chrome or Edge on a computer, or remove the sound first.",
+      "modelInvalid": "This 3D file can't be read. Make sure it is a complete .glb file without Draco or KTX2 compression.",
+      "modelPreview": "This device can't show 3D models.",
+      "modelTooLarge": "3D models can't exceed {maxModelSize} MB. Compress the file and try again.",
+      "proRaw": "ProRAW (.dng) photos can't be uploaded. Duplicate the photo as JPEG or HEIC in Photos on your iPhone, then upload it.",
+      "proRes": "ProRes videos can't be uploaded. Turn off Apple ProRes in Settings > Camera > Formats on your iPhone and record again.",
+      "sourceTooLarge": "The original video can't exceed {maxSourceSize} MB.",
+      "thumbnail": "The preview image can't be created. Add a cover image first and try again, or use another device.",
+      "tooLong": "Videos can't exceed {maxSeconds} seconds. Trim the video and try again.",
+      "undecodable": "This browser can't convert this video. Use Chrome, Edge or Safari on a computer.",
+      "unsupported": "This file isn't supported. Use an image, an MP4 or MOV video, or a .glb model.",
+      "videoTooLarge": "The converted video still exceeds {maxVideoSize} MB. Trim the video and try again."
+    },
+    "helperText": "The first image is the cover, used in menu lists, the cart and orders. Add up to {max} more for guests to swipe through when they open the item. Videos can be up to {maxSeconds} seconds and are converted for the web automatically. 3D models must be .glb files.",
+    "max": "Only {max} are allowed besides the cover. The rest were not added.",
+    "move": "Drag to reorder",
+    "playVideo": "Play video",
+    "preview": "Preview",
+    "remove": "Remove",
+    "replace": "Replace file",
+    "replaceImage": "Replace preview image",
+    "setAsCover": "Set as cover",
+    "viewModel": "View 3D model"
+  },
+  "modifierGroups": {
+    "actions": {
+      "createGroup": {
+        "success": "Modifier group {name} created",
+        "title": "Add modifier group"
+      },
+      "deleteGroup": {
+        "confirm": "Are you sure you want to delete <bold>{name}</bold>? The modifiers in this group will also be deleted.",
+        "success": "Modifier group {name} deleted",
+        "title": "Delete modifier group"
+      },
+      "label": "Actions",
+      "reorderGroup": {
+        "cancel": {
+          "label": "Cancel Modifier Groups Reorder"
+        },
+        "save": {
+          "confirm": "Are you sure you want to save the <bold>brand modifier groups</bold> reorder?",
+          "label": "Save Modifier Groups Reorder",
+          "success": "Reorder saved"
+        },
+        "title": "Reorder Modifier Groups"
+      },
+      "updateGroup": {
+        "success": "Modifier group {name} updated",
+        "title": "Edit modifier group"
+      },
+      "viewModifiers": {
+        "title": "View modifiers"
+      }
+    },
+    "label": "Modifier groups"
+  },
+  "modifiers": {
+    "actions": {
+      "createModifier": {
+        "success": "Modifier {name} created",
+        "title": "Add modifier"
+      },
+      "deleteModifier": {
+        "confirm": "Are you sure you want to delete <bold>{name}</bold>?",
+        "success": "Modifier {name} deleted",
+        "title": "Delete modifier"
+      },
+      "label": "Actions",
+      "reorderModifier": {
+        "cancel": {
+          "label": "Cancel Modifiers Reorder"
+        },
+        "save": {
+          "confirm": "Are you sure you want to save the <bold>modifiers</bold> reorder?",
+          "label": "Save Modifiers Reorder",
+          "success": "Reorder saved"
+        },
+        "title": "Reorder Modifiers"
+      },
+      "updateModifier": {
+        "success": "Modifier {name} updated",
+        "title": "Edit modifier"
+      },
+      "updateServingTemperatures": {
+        "helperText": "Overwrites {count, plural, one {the only modifier} other {all # modifiers}} in this group. They are only available when the item is ordered at one of these temperatures; leave all unchecked to allow any",
+        "mixed": "The modifiers currently have different settings, so nothing is checked below. Saving applies the selection below to all of them",
+        "success": "Serving temperatures updated for all modifiers",
+        "title": "Set serving temperatures for all modifiers"
+      }
+    },
+    "cupSeal": {
+      "helperText": "The cup seal used when this modifier is chosen",
+      "label": "Cup seal",
+      "options": {
+        "film": "Sealing film",
+        "lid": "Lid"
+      },
+      "placeholder": "Not specified"
+    },
+    "cupSize": {
+      "helperText": "The cup size used when this modifier is chosen",
+      "label": "Cup size",
+      "options": {
+        "12oz": "12 oz",
+        "16oz": "16 oz"
+      },
+      "placeholder": "Not specified"
+    },
+    "customerProvidedCup": {
+      "helperText": "Each cup gets the own-cup discount (down to 0)",
+      "label": "Customer's own cup"
+    },
+    "excludesModifierIds": {
+      "helperText": "Cannot be chosen together with this modifier; applies both ways, so the other modifiers don't need to set it",
+      "label": "Cannot be combined with",
+      "placeholder": "Please select modifiers"
+    },
+    "label": "Modifiers",
+    "priceAdjustment": {
+      "helperText": "Used when a store has not set its own price adjustment",
+      "label": "Suggested price adjustment",
+      "placeholder": "Please enter the suggested price adjustment"
+    },
+    "requiresModifierIds": {
+      "helperText": "This modifier can only be chosen after any one of these is chosen",
+      "label": "Requires",
+      "placeholder": "Please select modifiers"
+    },
+    "servingTemperatures": {
+      "helperText": "Only available when the item is ordered at one of these temperatures; leave all unchecked to allow any"
+    },
+    "spiceLevel": {
+      "helperText": "Used in a spice level group so the system knows how spicy this option is; can't repeat within a group",
+      "label": "Spice level",
+      "placeholder": "Not a spice level option"
+    }
+  },
+  "promote": {
+    "confirm": {
+      "item": "Promote <bold>{name}</bold> to a brand item? Every store will be able to list it, only platform admins can edit it, and it can't be changed back to store exclusive.",
+      "modifierGroup": "Promote <bold>{name}</bold> and its modifiers to a brand modifier group? Items in every store will be able to use it, only platform admins can edit it, and it can't be changed back to store exclusive.",
+      "section": "Promote <bold>{name}</bold> to a brand section? The items in it are not promoted with it. It moves to the top of the brand sections, only platform admins can edit it, and it can't be changed back to store exclusive."
+    },
+    "success": "{name} promoted to the brand",
+    "title": "Promote to brand"
+  },
   "reorder": "Order",
   "sections": {
     "actions": {
@@ -28,6 +369,9 @@
       "updateSection": {
         "success": "Section {name} updated",
         "title": "Edit section"
+      },
+      "viewItems": {
+        "title": "View items"
       }
     },
     "description": {
@@ -46,7 +390,17 @@
     "scope": {
       "brand": "Brand",
       "exclusive": "Store exclusive",
+      "exclusiveTo": "Store exclusive: {store}",
       "label": "Type"
+    },
+    "staffBenefit": {
+      "helperText": "Items in this section count towards the free staff meal or free staff drink. A top-level section left unset counts towards neither.",
+      "label": "Staff benefit",
+      "options": {
+        "drink": "Staff drink",
+        "meal": "Staff meal"
+      },
+      "placeholder": "Same as the parent section"
     }
   },
   "updatedAt": "Updated"

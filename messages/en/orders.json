@@ -10,6 +10,14 @@
       "title": "Issue invoice"
     },
     "label": "Actions",
+    "printDetail": {
+      "blocked": {
+        "notConfigured": "No invoice printer is set up, so order details can't be printed",
+        "offline": "The invoice printer is offline, so order details can't be printed"
+      },
+      "success": "Sent the details of order {orderNumber} to the invoice printer",
+      "title": "Print order details"
+    },
     "printInvoice": {
       "blocked": {
         "queued": "The invoice is waiting for the printer",
@@ -66,6 +74,7 @@
     "updateStatus": {
       "confirm": {
         "cancel": "Are you sure you want to cancel {count, plural, one {order} other {orders}} <bold>{orderNumbers}</bold>? This action cannot be undone.",
+        "cashReceived": "Make sure you have received the cash first: <bold>{amount}</bold> in total.",
         "default": "Are you sure you want to change {count, plural, one {order} other {orders}} <bold>{orderNumbers}</bold> to <statusText>{status}</statusText>?"
       },
       "success": "{count, plural, one {Order} other {Orders}} {orderNumbers} updated to \"{status}\"",
@@ -80,6 +89,7 @@
     },
     "voidInvoice": {
       "confirm": "Void invoice <bold>{invoiceNumber}</bold>? Voiding cannot be undone. A replacement invoice is issued right away with the buyer details below. Invoices that already have a credit note, or that fall outside the filing period, cannot be voided.",
+      "confirmWithoutReissue": "Void invoice <bold>{invoiceNumber}</bold>? Voiding cannot be undone, and no replacement is issued for this order. First make sure no payment was kept, and take back any printed invoice. Invoices that already have a credit note, or that fall outside the filing period, cannot be voided.",
       "customerIdentifier": {
         "helperText": "Leave blank to keep the buyer details from the voided invoice",
         "label": "Correct the tax ID"
@@ -91,7 +101,8 @@
       },
       "reason": {
         "label": "Reason for voiding",
-        "placeholder": "e.g. Wrong tax ID"
+        "placeholder": "e.g. Wrong tax ID",
+        "placeholderWithoutReissue": "e.g. Order cancelled"
       },
       "success": "The invoice for order {orderNumber} has been voided",
       "title": "Void invoice"
@@ -103,20 +114,64 @@
     "tooltip": "ECPay items needing attention",
     "type": {
       "callbackFailed": "ECPay notification failed verification or processing",
+      "invoiceNotVoided": "Order cancelled but its invoice is still valid — confirm no payment was kept, then search the order number in the order list and void the invoice",
       "invoiceOverdue": "Order is paid but the invoice has not been issued",
+      "invoicePrintUnknown": "Unknown invoice print result — search the order number in the order list and confirm whether it was printed",
       "invoiceSettlementFailed": "Refunded, but the invoice was neither voided nor credited",
       "invoiceStuck": "Invoice stuck while issuing — check the ECPay portal",
       "paymentProblem": "ECPay reported a payment problem",
-      "refundUnconfirmed": "Refund result unconfirmed; the quantity stays reserved"
+      "prepaidNotIssued": "Prepaid vouchers paid for but not issued by ECPay — search the order number under “Member vouchers”",
+      "refundUnconfirmed": "Refund result unconfirmed; the quantity stays reserved",
+      "staffMealInvoiceNotCorrected": "A free staff meal was refunded or cancelled but its deemed-sale invoice was not corrected; void it in the ECPay console, or issue an allowance if it can no longer be voided",
+      "unmatchedPayment": "Payment received but not applied to an order; it needs a refund"
+    },
+    "unmatchedPayment": {
+      "amount": "Refund amount",
+      "confirm": {
+        "label": "Refunded",
+        "title": "Has this been refunded?",
+        "content": "Make sure {amount} (ECPay trade number {tradeNo}) has been refunded in full on the payment platform. Your account and the time will be recorded, the customer will be told the refund is done, and this cannot be undone.",
+        "success": "The payment for order {orderNumber} is marked as refunded"
+      },
+      "guide": {
+        "failed": "ECPay rejected the automatic refund. The store owner should refund it in full in the ECPay merchant dashboard using the trade number, then press “Refunded”.",
+        "manual": "The store owner should refund it in full in {platform} using the trade number, then press “Refunded”.",
+        "pending": "Waiting for the automatic refund. No action is needed."
+      },
+      "merchantTradeNo": "Merchant trade number",
+      "paymentMethod": "Payment method",
+      "platform": {
+        "iPASS": "the iPASS MONEY merchant dashboard",
+        "Jkopay": "the JKOPAY merchant dashboard",
+        "TWQR": "the O'Pay merchant dashboard or app",
+        "WeiXin": "the O'Pay merchant dashboard or app"
+      },
+      "reason": {
+        "label": "Reason",
+        "options": {
+          "amountMismatch": "The amount paid does not match the order total",
+          "cancelled": "The order was already cancelled and could not be restored",
+          "duplicate": "The order was paid twice"
+        }
+      },
+      "recognized": "Do not refund",
+      "recognizedValue": "{tradeNo} (applied to the order)",
+      "tradeNo": "ECPay trade number"
     }
   },
   "board": {
+    "cashDue": "Cash due {amount}",
     "empty": "No orders right now",
     "title": "Order Board"
   },
   "confirmationNumber": "Order number",
   "createdAt": "Created at",
   "customerEmail": "Customer email",
+  "customerMilestone": {
+    "brand": "Customer No. {serial, number} across all stores",
+    "store": "Customer No. {serial, number} at this store",
+    "reached": "Order {orderNumber}: {milestones}. You can celebrate with them now"
+  },
   "customerName": "Customer name",
   "customerTelephone": "Customer phone",
   "detail": {
@@ -149,6 +204,12 @@
     },
     "items": {
       "participant": "Ordered by: {nickname}",
+      "prepaidUsed": "{count, plural, one {# paid with a prepaid voucher} other {# paid with prepaid vouchers}}",
+      "promotion": "{name}: {amount} off each",
+      "staffBenefit": {
+        "drink": "Free staff drink, worth {amount}",
+        "meal": "Free staff meal, worth {amount}"
+      },
       "title": "Order summary"
     },
     "notifications": {
@@ -159,8 +220,19 @@
       },
       "failed": "Signature check failed",
       "handled": "Order updated",
+      "refundOperator": "Marked as refunded by {name} ({email})",
+      "refundStatus": {
+        "failed": "Automatic refund failed",
+        "manual": "Awaiting owner refund",
+        "pending": "Refund pending",
+        "refunded": "Refunded"
+      },
       "title": "Payment notifications",
       "unhandled": "Order not updated"
+    },
+    "prepaidPurchase": {
+      "label": "Prepaid voucher purchase",
+      "manage": "Prepaid voucher purchase (view or refund)"
     },
     "refunds": {
       "allowanceNo": "Credit note number",
@@ -176,6 +248,7 @@
         "voided": "Invoice voided"
       },
       "invoiceError": "Invoice error",
+      "items": "Refunded items",
       "note": "Note",
       "operator": "Operator",
       "operatorEmail": "Operator email",
@@ -187,6 +260,7 @@
         "longWait": "Long wait",
         "customerMistake": "Ordered by mistake",
         "customerCancelled": "Customer cancelled",
+        "customerSelfCancelled": "Customer cancelled online",
         "storeClosed": "Store closed",
         "other": "Other"
       },
@@ -227,6 +301,7 @@
     "disconnected": "Live connection lost. Refreshing every {seconds} seconds…",
     "empty": "No orders in preparation",
     "orderCount": "{count, plural, one {# order} other {# orders}}",
+    "ownCup": "Customer's own cup: make it once you have the cup",
     "refunded": "Refunded",
     "sound": {
       "hint": "Press Start to play a sound when a new order arrives",
@@ -287,6 +362,7 @@
     "neverSeen": "never connected",
     "tooltip": "Last connected: {lastSeenAt}. While offline, invoices are printed from the browser; queued invoices print automatically once the printer is back."
   },
+  "refundedAmount": "Refunded amount",
   "reviews": {
     "actions": {
       "deleteReply": {

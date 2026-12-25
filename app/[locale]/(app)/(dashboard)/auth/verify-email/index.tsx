@@ -33,6 +33,8 @@ import { styled } from "@mui/material/styles";
 import { useAuthStore } from "@/providers/auth-store-provider";
 import { useCountdownStore } from "@/providers/countdown-store-provider";
 
+import { getEmailCountdownKey } from "@/stores/countdown-store";
+
 import { getHref } from "@/utils/href";
 
 const StyledStack = styled(Stack)(({ theme }) => ({
@@ -93,8 +95,8 @@ const AuthVerifyEmail = ({
             });
           },
           onSuccess: async () => {
-            const { data } = await authClient.getSession();
-            setSession(data);
+            const { data, error } = await authClient.getSession();
+            if (!error) setSession(data);
 
             setVerifyState({
               errorMessage: "",
@@ -103,6 +105,7 @@ const AuthVerifyEmail = ({
 
             startCountdown("verify-email-redirect", 3, () => {
               router.replace(redirectTo || "/");
+              if (error) router.refresh();
             });
           },
         },
@@ -112,7 +115,8 @@ const AuthVerifyEmail = ({
     verifyToken();
   }, [locale, redirectTo, router, setSession, startCountdown, token]);
 
-  const countdown = items["verify-email"];
+  const countdownKey = getEmailCountdownKey("verify-email", email);
+  const countdown = items[countdownKey];
   const isCountingDown = countdown > 0;
 
   const verifyEmailFormSchema = useVerifyEmailFormSchema();
@@ -166,7 +170,7 @@ const AuthVerifyEmail = ({
           if (code === "EMAIL_ALREADY_VERIFIED") router.replace(signInHref);
         },
         onSuccess: () => {
-          startCountdown("verify-email");
+          startCountdown(countdownKey);
         },
       },
     );

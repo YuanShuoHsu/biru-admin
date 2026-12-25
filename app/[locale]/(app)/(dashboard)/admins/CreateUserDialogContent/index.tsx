@@ -192,7 +192,9 @@ const CreateUserDialogContent = ({
         autoComplete="email"
         error={!!errors.email}
         fullWidth
-        helperText={errors.email?.message}
+        helperText={
+          errors.email?.message || tAdmins("actions.createUser.emailHint")
+        }
         label={tAdmins("email.label")}
         placeholder={tAdmins("email.placeholder")}
         required

@@ -16,7 +16,19 @@ export type BreakEvenReportResponse =
 export type BreakEvenItemRow = components["schemas"]["BreakEvenItemRowDto"];
 export type InvoicePeriodReportResponse =
   components["schemas"]["InvoicePeriodReportResponseDto"];
+export type InvoicePeriodReportStore =
+  components["schemas"]["InvoicePeriodReportStoreDto"];
 export type InvoiceAnomaly = components["schemas"]["InvoiceAnomalyDto"];
+export type InvoiceReconciliation =
+  components["schemas"]["InvoiceReconciliationDto"];
+export type InvoiceReconciliationDifference =
+  components["schemas"]["InvoiceReconciliationDifferenceDto"];
+export type CustomerMilestoneRecord =
+  components["schemas"]["CustomerMilestoneRecordDto"];
+export type CustomerRewardSetting =
+  components["schemas"]["CustomerRewardSettingDto"];
+export type UpdateCustomerRewardSettingDto =
+  components["schemas"]["UpdateCustomerRewardSettingDto"];
 export type CustomerReportScope = components["schemas"]["LeaderboardScope"];
 export type CustomerReportResponse =
   components["schemas"]["CustomerReportResponseDto"];
@@ -34,3 +46,9 @@ export type OperatingCostListResponse =
   components["schemas"]["OperatingCostListResponseDto"];
 export type OperatingCostSortField =
   components["schemas"]["OperatingCostSortField"];
+export type ReferralReport = components["schemas"]["ReferralReportDto"];
+export type ReferralSetting = components["schemas"]["ReferralSettingDto"];
+export type ReferralStoreReport =
+  components["schemas"]["ReferralStoreReportDto"];
+export type UpdateReferralSettingDto =
+  components["schemas"]["UpdateReferralSettingDto"];

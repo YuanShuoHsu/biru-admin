@@ -31,6 +31,7 @@ import {
   canResolveInvoicePrint,
   canVoidInvoice,
   useOrderActions,
+  usePrintDetailBlocker,
   usePrintInvoiceBlocker,
 } from "@/hooks/useOrderActions";
 
@@ -41,6 +42,7 @@ import {
   CurrencyExchange,
   Edit,
   FactCheck,
+  ListAlt,
   Print,
   Receipt,
   ReceiptLong,
@@ -56,6 +58,7 @@ import { useGridApiRef } from "@mui/x-data-grid";
 
 import type { FilterOperator, SortDirection } from "@/types/dataGrid";
 import type {
+  AdminOrderListItemResponse,
   AdminOrderListResponse,
   AdminOrderResponse,
   OrderFilterField,
@@ -109,7 +112,7 @@ interface OrdersProps {
   pageSize?: number;
   quickFilterValue?: string;
   rowCount?: number;
-  rows?: AdminOrderResponse[];
+  rows?: AdminOrderListItemResponse[];
   sortBy?: OrderSortField;
   sortDirection?: SortDirection;
 }
@@ -218,15 +221,24 @@ const Orders = ({
     handleConfirmResetInvoicePrint,
     handleConfirmStatusAction,
     handleConfirmVoidInvoice,
+    handlePrintDetail,
     handleRefund,
     handleResolveInvoicePrint,
     handleUpdateCustomer,
     handleViewOrder,
+    pendingDetailPrintOrderIds,
     pendingInvoicePrintOrderIds,
   } = useOrderActions(organizationSlug, mutate);
 
   const { blockedBy: printInvoiceBlockedBy, tooltip: printInvoiceTooltip } =
     usePrintInvoiceBlocker(organizationSlug);
+
+  const printDetailBlockedReason = usePrintDetailBlocker(organizationSlug);
+
+  const hasPrintableDetail = useMemo(
+    () => rows.some(({ detailPrintable }) => detailPrintable),
+    [rows],
+  );
 
   const hasPendingInvoice = useMemo(() => rows.some(canIssueInvoice), [rows]);
 
@@ -327,6 +339,30 @@ const Orders = ({
                     visible={canPrintInvoice(row)}
                   >
                     <Print fontSize="small" />
+                  </StyledIconButton>
+                </span>
+              </Tooltip>
+            )}
+            {hasPrintableDetail && (
+              <Tooltip
+                title={
+                  printDetailBlockedReason ??
+                  tOrders("actions.printDetail.title")
+                }
+              >
+                <span>
+                  <StyledIconButton
+                    disabled={!!printDetailBlockedReason}
+                    loading={pendingDetailPrintOrderIds.has(row.id)}
+                    onClick={(event) => {
+                      event.stopPropagation();
+
+                      if (row.detailPrintable) void handlePrintDetail(row);
+                    }}
+                    size="small"
+                    visible={row.detailPrintable}
+                  >
+                    <ListAlt fontSize="small" />
                   </StyledIconButton>
                 </span>
               </Tooltip>
@@ -549,6 +585,20 @@ const Orders = ({
           formatMoney(Number(row.total), row.items[0]?.priceCurrency),
       },
       {
+        field: "refundedAmount",
+        filterable: false,
+        headerName: tOrders("refundedAmount"),
+        renderCell: renderEmptyableCell,
+        sortable: false,
+        valueGetter: (_value: unknown, row: AdminOrderListItemResponse) =>
+          Number(row.refundedAmount) > 0
+            ? formatMoney(
+                Number(row.refundedAmount),
+                row.items[0]?.priceCurrency,
+              )
+            : "",
+      },
+      {
         field: "paymentMethod",
         filterOperators: enumFilterOperators,
         headerName: tOrders("paymentMethod"),
@@ -622,15 +672,19 @@ const Orders = ({
       hasVoidableInvoice,
       handleConfirmStatusAction,
       handleConfirmPrintInvoice,
+      handlePrintDetail,
       handleCancelInvoicePrint,
       handleResolveInvoicePrint,
       hasCancellableInvoicePrint,
+      pendingDetailPrintOrderIds,
       pendingInvoicePrintOrderIds,
+      printDetailBlockedReason,
       printInvoiceBlockedBy,
       printInvoiceTooltip,
       handleUpdateCustomer,
       handleViewOrder,
       hasPendingInvoice,
+      hasPrintableDetail,
       hasPrintableInvoice,
       hasResettableInvoicePrint,
       hasTransitions,

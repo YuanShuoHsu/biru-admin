@@ -45,6 +45,7 @@ export const useCouponFormSchema = (
       menuItemIds: z.array(z.string()),
       menuSectionIds: z.array(z.string()),
       minSubtotal: z.string().trim(),
+      newCustomerOnly: z.boolean(),
       perUserLimit: z
         .string()
         .trim()
@@ -124,17 +125,6 @@ export const useCouponFormSchema = (
           code: "custom",
           message: tValidation("endsAt.afterStartsAt"),
           path: ["validThrough"],
-        });
-      }
-
-      if (
-        data.scope === "item" &&
-        data.applicableOrganizationIds.length !== 1
-      ) {
-        ctx.addIssue({
-          code: "custom",
-          message: tCoupons("applicableOrganizationIds.notSelected"),
-          path: ["applicableOrganizationIds"],
         });
       }
 

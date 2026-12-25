@@ -24,11 +24,12 @@ import { MenuItem, TextField } from "@mui/material";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
-import type { CatalogSection } from "@/types/catalog";
+import { staffBenefitValues } from "@/types/api";
+import type { CatalogSection, StaffBenefit } from "@/types/catalog";
 
 import { getErrorMessage } from "@/utils/errors";
 import { uploadImage } from "@/utils/images";
-import { localize } from "@/utils/locale";
+import { localize, toLocalizedFormValue } from "@/utils/locale";
 
 const IMAGE_UPLOAD_PATH = "/api/images/catalogSection";
 
@@ -63,14 +64,15 @@ const CatalogSectionDialog = ({
   const catalogSectionFormSchema = useCatalogSectionFormSchema();
   const {
     control,
-    formState: { errors },
+    formState: { dirtyFields, errors },
     handleSubmit,
     setValue,
   } = useForm<CatalogSectionForm>({
     defaultValues: {
-      description: section?.description ?? {},
+      description: toLocalizedFormValue(section?.description),
       name: section?.name ?? {},
       parentCatalogSectionId: section?.parentCatalogSectionId ?? null,
+      staffBenefit: section?.staffBenefit ?? null,
     },
     resolver: zodResolver(catalogSectionFormSchema),
   });
@@ -81,27 +83,37 @@ const CatalogSectionDialog = ({
     control,
     name: "parentCatalogSectionId",
   });
+  const staffBenefit = useWatch({ control, name: "staffBenefit" });
 
   const onSubmitHandler = async ({
     description,
     name,
     parentCatalogSectionId,
+    staffBenefit,
   }: CatalogSectionForm) => {
     try {
       setDialog({ confirmLoading: true });
 
       if (section) {
+        const changes = {
+          ...(dirtyFields.description && { description }),
+          ...(dirtyFields.name && { name }),
+          ...(dirtyFields.parentCatalogSectionId && { parentCatalogSectionId }),
+          ...(dirtyFields.staffBenefit && { staffBenefit }),
+          ...(imageSrc !== (section.imageUrl || null) && {
+            image: imageSrc && (await uploadImage(IMAGE_UPLOAD_PATH, imageSrc)),
+          }),
+        };
+
+        if (!Object.keys(changes).length) {
+          closeDialog();
+
+          return;
+        }
+
         await apiClient.PATCH("/api/catalog/sections/{catalogSectionId}", {
           params: { path: { catalogSectionId: section.id } },
-          body: {
-            description,
-            name,
-            parentCatalogSectionId,
-            ...(imageSrc !== (section.imageUrl || null) && {
-              image:
-                imageSrc && (await uploadImage(IMAGE_UPLOAD_PATH, imageSrc)),
-            }),
-          },
+          body: changes,
         });
       } else {
         await apiClient.POST("/api/catalog/sections", {
@@ -109,6 +121,7 @@ const CatalogSectionDialog = ({
             description,
             name,
             parentCatalogSectionId,
+            staffBenefit,
             ...(imageSrc && {
               image: await uploadImage(IMAGE_UPLOAD_PATH, imageSrc),
             }),
@@ -156,7 +169,9 @@ const CatalogSectionDialog = ({
         fullWidth
         label={`${tCatalog("sections.parent.label")} ${tCommon("optional")}`}
         onChange={(event) =>
-          setValue("parentCatalogSectionId", event.target.value || null)
+          setValue("parentCatalogSectionId", event.target.value || null, {
+            shouldDirty: true,
+          })
         }
         select
         slotProps={{
@@ -182,6 +197,41 @@ const CatalogSectionDialog = ({
           </MenuItem>
         ))}
       </TextField>
+      <TextField
+        fullWidth
+        helperText={tCatalog("sections.staffBenefit.helperText")}
+        label={`${tCatalog("sections.staffBenefit.label")} ${tCommon("optional")}`}
+        onChange={(event) =>
+          setValue(
+            "staffBenefit",
+            (event.target.value || null) as StaffBenefit | null,
+            { shouldDirty: true },
+          )
+        }
+        select
+        slotProps={{
+          inputLabel: { shrink: true },
+          select: {
+            displayEmpty: true,
+            renderValue: () =>
+              staffBenefit ? (
+                tCatalog(`sections.staffBenefit.options.${staffBenefit}`)
+              ) : (
+                <em>{tCatalog("sections.staffBenefit.placeholder")}</em>
+              ),
+          },
+        }}
+        value={staffBenefit || ""}
+      >
+        <MenuItem value="">
+          <em>{tCatalog("sections.staffBenefit.placeholder")}</em>
+        </MenuItem>
+        {staffBenefitValues.map((value) => (
+          <MenuItem key={value} value={value}>
+            {tCatalog(`sections.staffBenefit.options.${value}`)}
+          </MenuItem>
+        ))}
+      </TextField>
       <LocalizedTextFields
         fields={(lang) => [
           {
@@ -190,7 +240,11 @@ const CatalogSectionDialog = ({
             helperText: errors.name?.[lang]?.message,
             label: tCatalog("sections.name.label"),
             onChange: (event) =>
-              setValue("name", { ...nameValue, [lang]: event.target.value }),
+              setValue(
+                "name",
+                { ...nameValue, [lang]: event.target.value },
+                { shouldDirty: true },
+              ),
             placeholder: tCatalog("sections.name.placeholder"),
             required: true,
             value: nameValue?.[lang] || "",
@@ -203,10 +257,14 @@ const CatalogSectionDialog = ({
             maxRows: 4,
             multiline: true,
             onChange: (event) =>
-              setValue("description", {
-                ...descriptionValue,
-                [lang]: event.target.value,
-              }),
+              setValue(
+                "description",
+                {
+                  ...descriptionValue,
+                  [lang]: event.target.value,
+                },
+                { shouldDirty: true },
+              ),
             placeholder: tCatalog("sections.description.placeholder"),
             slotProps: { htmlInput: { maxLength: 160 } },
             value: descriptionValue?.[lang] || "",

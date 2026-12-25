@@ -38,6 +38,7 @@
         "label": "确认密码",
         "placeholder": "请再次输入您的密码"
       },
+      "emailHint": "对方第一次用密码登录时会收到验证邮件，完成验证后才能登录。",
       "firstName": {
         "label": "名字",
         "placeholder": "请输入您的名字"
@@ -99,6 +100,7 @@
         "label": "个人简介",
         "placeholder": "请输入您的个人简介"
       },
+      "emailChangeHint": "保存后，新的电子邮件需要重新验证。会员下次用密码登录时会收到验证邮件，验证前无法用密码登录。",
       "firstName": {
         "label": "名字",
         "placeholder": "请输入您的名字"
@@ -126,6 +128,11 @@
         "title": "批量撤销Session"
       },
       "label": "操作",
+      "resetTwoFactor": {
+        "confirm": "确定要重置 <bold>{email}</bold> 的两步验证吗？请先当面确认是本人。身份验证器应用、备用码与所有通行密钥都会移除，并登出所有设备，员工之后要重新设置才能进入后台。系统会发邮件通知本人。",
+        "success": "已重置 {email} 的两步验证",
+        "title": "重置两步验证"
+      },
       "revokeUserSession": {
         "success": "已撤销 {email} 的一个 session",
         "title": "撤销 Session"
@@ -157,10 +164,18 @@
     "subscribed": "已订阅",
     "unsubscribed": "未订阅"
   },
+  "emailVerified": {
+    "label": "电子邮件验证",
+    "unverified": "未验证",
+    "verified": "已验证"
+  },
   "bio": "个人简介",
   "image": "头像",
   "label": "用户",
   "name": "姓名",
+  "phoneNumber": {
+    "label": "电话"
+  },
   "role": {
     "admin": "平台管理员",
     "label": "角色",

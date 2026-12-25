@@ -5,11 +5,16 @@ import { useMemo } from "react";
 import useSWR from "swr";
 
 import DataGrid from "@/components/DataGrid";
-import { renderEmptyableCell } from "@/components/EmptyCell";
+import EmptyCell, { renderEmptyableCell } from "@/components/EmptyCell";
 
 import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
-import { DEFAULT_PAGE_SIZE, getPageSizeOptions } from "@/constants/pagination";
+import {
+  DEFAULT_PAGE_SIZE,
+  DEFAULT_PAGINATION_QUERY,
+  getPageSizeOptions,
+} from "@/constants/pagination";
 
+import { useOrganizations } from "@/hooks/organizations";
 import { useDataGridQueryState } from "@/hooks/useDataGridQueryState";
 import {
   useDateFilterOperators,
@@ -17,7 +22,7 @@ import {
   useStringFilterOperators,
 } from "@/hooks/useFilterOperators";
 
-import { Chip, Stack } from "@mui/material";
+import { Chip, Link, Stack } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import type { GridColDef, GridRenderCellParams } from "@mui/x-data-grid";
 import { useGridApiRef } from "@mui/x-data-grid";
@@ -33,6 +38,7 @@ import type { FilterOperator, SortDirection } from "@/types/dataGrid";
 import { getDataGridSearchParams } from "@/utils/dataGrid";
 import { getCouponRecipientEnumOptions } from "@/utils/enumOptions";
 import { fetcher } from "@/utils/fetcher";
+import { getHref } from "@/utils/href";
 
 const StyledStack = styled(Stack)({
   alignItems: "center",
@@ -85,6 +91,8 @@ const CouponRecipients = ({
     sortBy,
     sortDirection,
   });
+
+  const { data: organizations } = useOrganizations();
 
   const apiRef = useGridApiRef();
 
@@ -191,19 +199,65 @@ const CouponRecipients = ({
         filterOperators: enumFilterOperators,
         headerName: tCoupons("recipients.status"),
         renderCell: ({
-          row: { usedAt },
+          row: { status },
         }: GridRenderCellParams<CouponRecipient>) => (
           <StyledStack direction="row">
             <Chip
-              color={usedAt ? "default" : "success"}
-              label={tCoupons(usedAt ? "recipients.used" : "recipients.unused")}
+              color={status === "unused" ? "success" : "default"}
+              label={tCoupons(`recipients.${status}`)}
               size="small"
               variant="outlined"
             />
           </StyledStack>
         ),
         type: "singleSelect",
+        valueGetter: (_value: unknown, { status }: CouponRecipient) => status,
         valueOptions: enumOptions.usedAt,
+      },
+      {
+        field: "expiresAt",
+        filterable: false,
+        headerName: tCoupons("recipients.expiresAt"),
+        renderCell: renderEmptyableCell,
+        sortable: false,
+        valueGetter: (value: CouponRecipient["expiresAt"]) =>
+          value ? format.dateTime(new Date(value), "short") : "",
+      },
+      {
+        field: "usedTime",
+        filterable: false,
+        headerName: tCoupons("recipients.usedAt"),
+        renderCell: renderEmptyableCell,
+        sortable: false,
+        valueGetter: (_value: unknown, { usedAt }: CouponRecipient) =>
+          usedAt ? format.dateTime(new Date(usedAt), "short") : "",
+      },
+      {
+        field: "confirmationNumber",
+        filterable: false,
+        headerName: tCoupons("recipients.order"),
+        renderCell: ({
+          row: { confirmationNumber, organizationSlug },
+        }: GridRenderCellParams<CouponRecipient>) =>
+          !confirmationNumber ? (
+            <EmptyCell />
+          ) : organizations?.some(({ slug }) => slug === organizationSlug) ? (
+            <Link
+              href={getHref("/orders/list", {
+                ...DEFAULT_PAGINATION_QUERY,
+                filterField: "confirmationNumber",
+                filterOperator: "equals",
+                filterValue: confirmationNumber,
+                organization: organizationSlug,
+              })}
+              underline="hover"
+            >
+              {confirmationNumber}
+            </Link>
+          ) : (
+            confirmationNumber
+          ),
+        sortable: false,
       },
     ],
     [
@@ -211,6 +265,7 @@ const CouponRecipients = ({
       enumFilterOperators,
       enumOptions,
       format,
+      organizations,
       stringFilterOperators,
       tCommon,
       tCoupons,

@@ -43,7 +43,6 @@ import {
 import { styled } from "@mui/material/styles";
 
 import { useAuthStore } from "@/providers/auth-store-provider";
-import { useCountdownStore } from "@/providers/countdown-store-provider";
 
 import { getHref } from "@/utils/href";
 
@@ -56,32 +55,22 @@ const SwitchMethodStack = styled(Stack)(({ theme }) => ({
   gap: theme.spacing(1),
 }));
 
-const CODE_METHODS: TwoFactorMethod[] = [
-  TWO_FACTOR_METHOD.TOTP,
-  TWO_FACTOR_METHOD.OTP,
-];
-
 interface AuthTwoFactorProps {
   methods: string[];
   redirectTo?: string;
 }
 
 const AuthTwoFactor = ({ methods, redirectTo }: AuthTwoFactorProps) => {
-  const availableMethods = [
-    ...CODE_METHODS.filter(
-      (method) => !methods.length || methods.includes(method),
-    ),
+  const availableMethods: TwoFactorMethod[] = [
+    ...(!methods.length || methods.includes(TWO_FACTOR_METHOD.TOTP)
+      ? [TWO_FACTOR_METHOD.TOTP]
+      : []),
     TWO_FACTOR_METHOD.BACKUP_CODE,
   ];
 
   const [method, setMethod] = useState(availableMethods[0]);
-  const [isSendingOtp, setIsSendingOtp] = useState(false);
 
   const { setSession } = useAuthStore((state) => state);
-
-  const { items, startCountdown } = useCountdownStore((state) => state);
-  const countdown = items["two-factor-otp"];
-  const isCountingDown = countdown > 0;
 
   const twoFactorFormSchema = useTwoFactorFormSchema(method);
 
@@ -102,7 +91,6 @@ const AuthTwoFactor = ({ methods, redirectTo }: AuthTwoFactorProps) => {
   const router = useRouter();
 
   const tAuth = useTranslations("auth");
-  const sendOtp = tAuth("twoFactor.otp.actions");
 
   const signInHref = getHref("/auth/sign-in", {
     [query.redirectTo]: redirectTo,
@@ -116,42 +104,45 @@ const AuthTwoFactor = ({ methods, redirectTo }: AuthTwoFactorProps) => {
     setMethod(nextMethod);
   };
 
-  const handleSendOtp = async () => {
-    setIsSendingOtp(true);
+  const showError = ({
+    code,
+    message,
+  }: {
+    code?: string;
+    message?: string;
+  }) => {
+    // 錯太多次時，better-auth 會作廢這次登入
+    const isOutOfAttempts = code === "TOO_MANY_ATTEMPTS_REQUEST_NEW_CODE";
 
-    await authClient.twoFactor.sendOtp(undefined, {
-      onError: ({ error: { message } }) => {
-        enqueueSnackbar(message, { variant: "error" });
-      },
-      onSuccess: () => {
-        enqueueSnackbar(tAuth("twoFactor.otp.sent"), { variant: "success" });
-        startCountdown("two-factor-otp");
-      },
-    });
+    enqueueSnackbar(
+      isOutOfAttempts ? tAuth("twoFactor.tooManyAttempts") : message,
+      { variant: "error" },
+    );
 
-    setIsSendingOtp(false);
+    if (isOutOfAttempts || code === "INVALID_TWO_FACTOR_COOKIE")
+      router.replace(signInHref);
   };
 
   const onSubmit = handleSubmit(async (data: TwoFactorForm) => {
     const { error } =
-      method === TWO_FACTOR_METHOD.OTP
-        ? await authClient.twoFactor.verifyOtp(data)
-        : method === TWO_FACTOR_METHOD.BACKUP_CODE
-          ? await authClient.twoFactor.verifyBackupCode(data)
-          : await authClient.twoFactor.verifyTotp(data);
+      method === TWO_FACTOR_METHOD.BACKUP_CODE
+        ? await authClient.twoFactor.verifyBackupCode(data)
+        : await authClient.twoFactor.verifyTotp(data);
 
     if (error) {
-      enqueueSnackbar(error.message, { variant: "error" });
+      showError(error);
 
       return;
     }
 
-    const { data: session } = await authClient.getSession();
-    setSession(session);
+    const { data: session, error: sessionError } =
+      await authClient.getSession();
+    if (!sessionError) setSession(session);
 
     const canAccessAdmin =
+      !!sessionError ||
       session?.user.role === "admin" ||
-      !!(await authClient.organization.list()).data?.length;
+      (await authClient.organization.list()).data?.length !== 0;
 
     if (!canAccessAdmin) {
       router.replace(
@@ -169,6 +160,7 @@ const AuthTwoFactor = ({ methods, redirectTo }: AuthTwoFactorProps) => {
     );
 
     router.replace(redirectTo || DEFAULT_AUTHENTICATED_ROUTE);
+    if (sessionError) router.refresh();
   });
 
   return (
@@ -184,23 +176,6 @@ const AuthTwoFactor = ({ methods, redirectTo }: AuthTwoFactorProps) => {
         <Typography align="center" color="textSecondary" variant="body2">
           {tAuth(`twoFactor.${method}.description`)}
         </Typography>
-        {method === TWO_FACTOR_METHOD.OTP && (
-          <Button
-            disabled={isCountingDown}
-            fullWidth
-            loading={isSendingOtp}
-            loadingPosition="end"
-            onClick={handleSendOtp}
-            variant="outlined"
-          >
-            {isCountingDown
-              ? tAuth("twoFactor.countdown", {
-                  actions: sendOtp,
-                  seconds: countdown,
-                })
-              : sendOtp}
-          </Button>
-        )}
         <TextField
           autoComplete={isBackupCode ? "off" : "one-time-code"}
           error={!!errors.code}

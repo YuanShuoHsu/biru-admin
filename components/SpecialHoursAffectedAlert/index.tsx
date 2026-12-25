@@ -9,6 +9,7 @@ import {
   AlertTitle,
   Button,
   DialogContentText,
+  Link,
   Typography,
 } from "@mui/material";
 
@@ -18,9 +19,11 @@ import type {
   ProcessSpecialHoursAffectedDto,
   SpecialHoursAffected,
   SpecialHoursAffectedOrder,
+  SpecialHoursAffectedReservation,
   SpecialHoursProcessResponse,
 } from "@/types/organizations";
 
+import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
 
 const REFRESH_INTERVAL_MS = 60_000;
@@ -29,6 +32,7 @@ const PROCESS_LIMIT = 100;
 const getSections = ({
   manualRefundOrders = [],
   refundOrders = [],
+  reservations = [],
   unpaidOrders = [],
   waitlistTickets = [],
 }: SpecialHoursAffected) =>
@@ -37,6 +41,7 @@ const getSections = ({
       ["refundOrders", refundOrders],
       ["manualRefundOrders", manualRefundOrders],
       ["unpaidOrders", unpaidOrders],
+      ["reservations", reservations],
       ["waitlistTickets", waitlistTickets],
     ] as const
   ).filter(([, items]) => items.length);
@@ -48,6 +53,8 @@ export const useSpecialHoursAffectedPreview = (organizationSlug: string) => {
 
   const tCommon = useTranslations("common");
   const tAffected = useTranslations("organizations.specialHours.affected");
+
+  const tReservations = useTranslations("reservations");
 
   const affectedUrl = `/api/organizations/${organizationSlug}/special-hours/affected`;
 
@@ -64,6 +71,15 @@ export const useSpecialHoursAffectedPreview = (organizationSlug: string) => {
       .filter(Boolean)
       .join(tCommon("delimiter"));
 
+  const formatReservation = ({
+    name,
+    startAt,
+  }: SpecialHoursAffectedReservation) =>
+    [
+      format.dateTime(new Date(startAt), "compact"),
+      name ?? tReservations("anonymous"),
+    ].join(tCommon("delimiter"));
+
   const openPreview = (
     affected: SpecialHoursAffected,
     onProcessed?: () => void,
@@ -74,15 +90,22 @@ export const useSpecialHoursAffectedPreview = (organizationSlug: string) => {
     const {
       manualRefundOrders = [],
       refundOrders = [],
+      reservations = [],
       unpaidOrders = [],
       waitlistTickets = [],
     } = affected;
     const orderIds = [...refundOrders, ...unpaidOrders].map(({ id }) => id);
+    const reservationIds = reservations.map(({ id }) => id);
     const ticketIds = waitlistTickets.map(({ id }) => id);
-    const processable = !!orderIds.length || !!ticketIds.length;
+    const processable =
+      !!orderIds.length || !!reservationIds.length || !!ticketIds.length;
     const labels = new Map([
       ...[...refundOrders, ...unpaidOrders].map(
         ({ id, orderNumber }) => [id, orderNumber] as const,
+      ),
+      ...reservations.map(
+        (reservation) =>
+          [reservation.id, formatReservation(reservation)] as const,
       ),
       ...waitlistTickets.map(
         ({ id, ticketNumber }) => [id, ticketNumber] as const,
@@ -91,6 +114,7 @@ export const useSpecialHoursAffectedPreview = (organizationSlug: string) => {
     const counts = {
       refund: refundOrders.length,
       unpaid: unpaidOrders.length,
+      reservations: reservations.length,
       tickets: waitlistTickets.length,
       manualRefund: manualRefundOrders.length,
     };
@@ -99,34 +123,52 @@ export const useSpecialHoursAffectedPreview = (organizationSlug: string) => {
     const process = async () => {
       const results: SpecialHoursProcessResponse = {
         orders: [],
+        reservations: [],
         waitlistTickets: [],
       };
+      let interruption: string | undefined;
 
-      for (
-        let start = 0;
-        start < Math.max(orderIds.length, ticketIds.length);
-        start += PROCESS_LIMIT
-      ) {
-        const response = await fetcher<SpecialHoursProcessResponse>(
-          `${affectedUrl}/process`,
-          {
-            body: JSON.stringify({
-              orderIds: orderIds.slice(start, start + PROCESS_LIMIT),
-              ticketIds: ticketIds.slice(start, start + PROCESS_LIMIT),
-            } satisfies ProcessSpecialHoursAffectedDto),
-            headers: {
-              "Content-Type": "application/json",
-              "Idempotency-Key": idempotencyKey,
+      try {
+        for (
+          let start = 0;
+          start <
+          Math.max(orderIds.length, reservationIds.length, ticketIds.length);
+          start += PROCESS_LIMIT
+        ) {
+          const response = await fetcher<SpecialHoursProcessResponse>(
+            `${affectedUrl}/process`,
+            {
+              body: JSON.stringify({
+                orderIds: orderIds.slice(start, start + PROCESS_LIMIT),
+                reservationIds: reservationIds.slice(
+                  start,
+                  start + PROCESS_LIMIT,
+                ),
+                ticketIds: ticketIds.slice(start, start + PROCESS_LIMIT),
+              } satisfies ProcessSpecialHoursAffectedDto),
+              headers: {
+                "Content-Type": "application/json",
+                "Idempotency-Key": idempotencyKey,
+              },
+              method: "POST",
             },
-            method: "POST",
-          },
-        );
+          );
 
-        results.orders.push(...response.orders);
-        results.waitlistTickets.push(...response.waitlistTickets);
+          results.orders.push(...response.orders);
+          results.reservations.push(...response.reservations);
+          results.waitlistTickets.push(...response.waitlistTickets);
+        }
+      } catch (error) {
+        if (!Object.values(results).some(({ length }) => length)) throw error;
+
+        interruption = getErrorMessage(error);
       }
 
-      const items = [...results.orders, ...results.waitlistTickets];
+      const items = [
+        ...results.orders,
+        ...results.reservations,
+        ...results.waitlistTickets,
+      ];
 
       setDialog({
         onExited: () =>
@@ -141,6 +183,16 @@ export const useSpecialHoursAffectedPreview = (organizationSlug: string) => {
                     {message && `${tCommon("delimiter")}${message}`}
                   </DialogContentText>
                 ))}
+                {interruption && (
+                  <>
+                    <Typography color="error" variant="body2">
+                      {interruption}
+                    </Typography>
+                    <Typography color="error" variant="body2">
+                      {tAffected("results.interrupted")}
+                    </Typography>
+                  </>
+                )}
                 {items.some(({ status }) => status === "failed") && (
                   <Typography color="error" variant="body2">
                     {tAffected("results.retry")}
@@ -172,15 +224,30 @@ export const useSpecialHoursAffectedPreview = (organizationSlug: string) => {
                   {tAffected("manualRefundOrders.hint")}
                 </Typography>
               )}
-              {items.map((item) => (
-                <Typography key={item.id} variant="body2">
-                  {"orderNumber" in item
-                    ? formatOrder(item)
-                    : [item.ticketNumber, item.name]
-                        .filter(Boolean)
-                        .join(tCommon("delimiter"))}
-                </Typography>
-              ))}
+              {items.map((item) => {
+                const isOrder = "orderNumber" in item;
+                const telephone = isOrder
+                  ? item.customer.telephone
+                  : item.phoneNumber;
+
+                return (
+                  <Typography key={item.id} variant="body2">
+                    {isOrder
+                      ? formatOrder(item)
+                      : "startAt" in item
+                        ? formatReservation(item)
+                        : [item.ticketNumber, item.name]
+                            .filter(Boolean)
+                            .join(tCommon("delimiter"))}
+                    {telephone && (
+                      <>
+                        {tCommon("delimiter")}
+                        <Link href={`tel:${telephone}`}>{telephone}</Link>
+                      </>
+                    )}
+                  </Typography>
+                );
+              })}
             </Fragment>
           ))}
           {processable && (

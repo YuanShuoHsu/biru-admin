@@ -4,7 +4,7 @@ import { useFormatter, useTranslations } from "next-intl";
 
 import AreaGradient from "../AreaGradient";
 import ChartCard from "../ChartCard";
-import type { DashboardRange } from "../definitions";
+import type { DashboardLinkPeriod, DashboardRange } from "../definitions";
 import { RevenueValueStack, StyledBarChart, StyledLineChart } from "../styled";
 import {
   AXIS_TICK_NUMBER,
@@ -20,15 +20,29 @@ import {
 } from "@/types/api";
 import type { OrderStatsResponse } from "@/types/orders";
 
-import { emptyWhenAllZero, sumOf, toHourlyRows } from "@/utils/dashboard";
+import {
+  blankUpcoming,
+  emptyWhenAllZero,
+  getSalesReportHref,
+  sumOf,
+  toHourlyRows,
+} from "@/utils/dashboard";
 
 interface OrdersProps {
+  elapsedBuckets?: number;
+  linkPeriod?: DashboardLinkPeriod;
   loading?: boolean;
   orderStats?: OrderStatsResponse | null;
   range?: DashboardRange;
 }
 
-const Orders = ({ loading = false, orderStats, range }: OrdersProps) => {
+const Orders = ({
+  elapsedBuckets = 0,
+  linkPeriod,
+  loading = false,
+  orderStats,
+  range,
+}: OrdersProps) => {
   const format = useFormatter();
 
   const tDashboard = useTranslations("dashboard");
@@ -37,6 +51,9 @@ const Orders = ({ loading = false, orderStats, range }: OrdersProps) => {
 
   const { chartColor, countAxis, periodLabel, tickStep } =
     useDashboardCharts(range);
+
+  const reportPeriod =
+    orderStats?.previous.revenue === undefined ? undefined : linkPeriod;
 
   const orderBuckets = orderStats?.buckets ?? [];
 
@@ -48,7 +65,10 @@ const Orders = ({ loading = false, orderStats, range }: OrdersProps) => {
   const periodOrderCount = sumOf(orderBuckets.map(({ orders }) => orders));
 
   const refundedOrders = {
-    data: orderBuckets.map(({ refundedOrders }) => refundedOrders),
+    data: blankUpcoming(
+      orderBuckets.map(({ refundedOrders }) => refundedOrders),
+      elapsedBuckets,
+    ),
     refundedPeriodOrders: orderStats?.refundedPeriodOrders ?? 0,
     total: orderStats?.refundedOrders ?? 0,
   };
@@ -84,6 +104,12 @@ const Orders = ({ loading = false, orderStats, range }: OrdersProps) => {
   const refundReasonTotal = sumOf(refundReasons.map(({ count }) => count));
 
   const refundedItems = orderStats?.refundedItems ?? [];
+  const refundedItemNames = new Map(
+    refundedItems.map(({ menuItemId, menuItemName }) => [
+      menuItemId,
+      menuItemName,
+    ]),
+  );
 
   return (
     <>
@@ -94,6 +120,8 @@ const Orders = ({ loading = false, orderStats, range }: OrdersProps) => {
         <Grid size={12}>
           <ChartCard
             chartHeight={300}
+            href={getSalesReportHref(reportPeriod, "hour")}
+            linkHeaderOnly
             loading={loading}
             period={periodLabel}
             title={tDashboard("charts.peakHours")}
@@ -133,6 +161,8 @@ const Orders = ({ loading = false, orderStats, range }: OrdersProps) => {
         <Grid size={{ xs: 12, md: 6 }}>
           <ChartCard
             chartHeight={250}
+            href={getSalesReportHref(reportPeriod, "mode")}
+            linkHeaderOnly
             loading={loading}
             period={periodLabel}
             title={tDashboard("charts.orderModes")}
@@ -167,6 +197,8 @@ const Orders = ({ loading = false, orderStats, range }: OrdersProps) => {
         <Grid size={{ xs: 12, md: 6 }}>
           <ChartCard
             chartHeight={250}
+            href={getSalesReportHref(reportPeriod, "paymentMethod")}
+            linkHeaderOnly
             loading={loading}
             period={periodLabel}
             title={tDashboard("charts.paymentMethods")}
@@ -239,7 +271,9 @@ const Orders = ({ loading = false, orderStats, range }: OrdersProps) => {
                   data: refundedOrders.data,
                   id: "refunded-orders",
                   label: tDashboard("charts.refundedOrders"),
-                  showMark: false,
+                  showMark: elapsedBuckets === 1,
+                  valueFormatter: (value) =>
+                    value === null ? null : format.number(value),
                 },
               ]}
               gradientId="refunded-orders"
@@ -335,8 +369,10 @@ const Orders = ({ loading = false, orderStats, range }: OrdersProps) => {
               xAxis={[countAxis]}
               yAxis={[
                 {
-                  data: refundedItems.map(({ menuItemName }) => menuItemName),
+                  data: refundedItems.map(({ menuItemId }) => menuItemId),
                   scaleType: "band",
+                  valueFormatter: (id: string) =>
+                    refundedItemNames.get(id) ?? id,
                   width: "auto",
                 },
               ]}

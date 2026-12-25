@@ -46,9 +46,11 @@ const OrganizationsSlugLocationPage = async ({
     ({ userId }) => userId === session?.user?.id,
   )?.role;
 
-  const canUpdateLocation = hasRolePermission(currentUserRole, {
-    organization: ["update"],
-  });
+  const canUpdateLocation =
+    !data.closedAt &&
+    hasRolePermission(currentUserRole, {
+      organization: ["update"],
+    });
 
   return (
     <OrganizationsSlugLocation

@@ -5,7 +5,7 @@ import timezonePlugin from "dayjs/plugin/timezone";
 import utc from "dayjs/plugin/utc";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
-import { type BaseSyntheticEvent, useRef } from "react";
+import { type BaseSyntheticEvent, useMemo, useRef } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { NumericFormat } from "react-number-format";
 import useSWR, { useSWRConfig } from "swr";
@@ -14,6 +14,8 @@ import {
   type IngredientBatchForm,
   useIngredientBatchFormSchema,
 } from "./definitions";
+
+import { useShortfallWarning } from "../useShortfallWarning";
 
 import FormBox from "@/components/FormBox";
 
@@ -31,15 +33,10 @@ import { useDialogStore } from "@/providers/dialog-store-provider";
 import type { BatchSuggestion, Ingredient } from "@/types/inventory";
 
 import { getErrorMessage } from "@/utils/errors";
-import type { FetchError } from "@/utils/fetcher";
 import { localize } from "@/utils/locale";
 
 dayjs.extend(utc);
 dayjs.extend(timezonePlugin);
-
-type ShortfallError = FetchError & {
-  info?: { ingredients?: Pick<Ingredient, "id" | "name">[] };
-};
 
 interface IngredientBatchDialogProps {
   ingredient: Ingredient;
@@ -60,6 +57,8 @@ const IngredientBatchDialog = ({
   const tCommon = useTranslations("common");
   const tInventory = useTranslations("inventory");
 
+  const warnShortfalls = useShortfallWarning();
+
   const ingredientBatchFormSchema = useIngredientBatchFormSchema();
   const {
     control,
@@ -67,7 +66,6 @@ const IngredientBatchDialog = ({
     getValues,
     handleSubmit,
     register,
-    setError,
     setValue,
   } = useForm<IngredientBatchForm>({
     defaultValues: { expiresOn: "", note: "", quantity: "" },
@@ -75,6 +73,10 @@ const IngredientBatchDialog = ({
   });
 
   const expiresOn = useWatch({ control, name: "expiresOn" });
+  const expiresOnDate = useMemo(
+    () => (expiresOn ? dayjs.tz(expiresOn, PLATFORM_TIMEZONE) : null),
+    [expiresOn],
+  );
   const quantity = useWatch({ control, name: "quantity" });
 
   const { mutate: mutateCache } = useSWRConfig();
@@ -160,7 +162,7 @@ const IngredientBatchDialog = ({
     try {
       setDialog({ confirmLoading: true });
 
-      await apiClient.POST(
+      const { data } = await apiClient.POST(
         "/api/organizations/{organizationSlug}/ingredients/{ingredientId}/batches",
         {
           params: {
@@ -185,18 +187,9 @@ const IngredientBatchDialog = ({
 
       mutate();
       void mutateCache(suggestionsUrl);
+      warnShortfalls(data?.shortfalls ?? []);
     } catch (error) {
-      const shortfalls = (error as ShortfallError).info?.ingredients;
-
-      if (shortfalls?.length)
-        setError("quantity", {
-          message: tInventory("ingredients.actions.makeBatch.shortfall", {
-            names: shortfalls
-              .map(({ name }) => localize(name, locale))
-              .join(tCommon("delimiter")),
-          }),
-        });
-      else enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+      enqueueSnackbar(getErrorMessage(error), { variant: "error" });
 
       setDialog({ confirmLoading: false });
     }
@@ -257,7 +250,7 @@ const IngredientBatchDialog = ({
           },
         }}
         timezone={PLATFORM_TIMEZONE}
-        value={expiresOn ? dayjs.tz(expiresOn, PLATFORM_TIMEZONE) : null}
+        value={expiresOnDate}
       />
       <TextField
         error={!!errors.note}

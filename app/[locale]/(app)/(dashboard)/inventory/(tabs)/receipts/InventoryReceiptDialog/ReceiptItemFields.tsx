@@ -4,6 +4,7 @@ import dayjs from "dayjs";
 import timezonePlugin from "dayjs/plugin/timezone";
 import utc from "dayjs/plugin/utc";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { useMemo } from "react";
 import {
   type Control,
   type FieldErrors,
@@ -96,6 +97,10 @@ const ReceiptItemFields = ({
     control,
     name: `items.${index}`,
   });
+  const expiresOnDate = useMemo(
+    () => (expiresOn ? dayjs.tz(expiresOn, PLATFORM_TIMEZONE) : null),
+    [expiresOn],
+  );
 
   const ingredientSearch = useServerSearchOptions<ReceiptIngredientOption>(
     `/api/organizations/${organizationSlug}/ingredients`,
@@ -123,6 +128,7 @@ const ReceiptItemFields = ({
                 ? "packages"
                 : "quantity",
             );
+            setValue(`items.${index}.amount`, "");
             setValue(`items.${index}.price`, "");
           }}
           renderInput={(params) => (
@@ -177,12 +183,13 @@ const ReceiptItemFields = ({
             disabled={!ingredient}
             fullWidth
             label={tInventory("receipts.form.unit.label")}
-            onChange={(event) =>
+            onChange={(event) => {
               setValue(
                 `items.${index}.unit`,
                 event.target.value as InventoryReceiptItemFormInput["unit"],
-              )
-            }
+              );
+              setValue(`items.${index}.amount`, "");
+            }}
             select
             value={ingredient ? unit : ""}
           >
@@ -252,7 +259,7 @@ const ReceiptItemFields = ({
             },
           }}
           timezone={PLATFORM_TIMEZONE}
-          value={expiresOn ? dayjs.tz(expiresOn, PLATFORM_TIMEZONE) : null}
+          value={expiresOnDate}
         />
       </FieldsStack>
       <StyledIconButton

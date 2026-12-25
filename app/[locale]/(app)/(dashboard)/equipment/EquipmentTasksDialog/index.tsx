@@ -53,7 +53,7 @@ const WarningSpan = styled("span")(({ theme }) => ({
 const toFormValues = (task?: EquipmentMaintenanceTask): EquipmentTaskForm => ({
   intervalDays: task?.intervalDays ?? null,
   intervalServings: task?.intervalServings ?? null,
-  menuItemIds: task?.menuItemIds ?? [],
+  menuItemIds: (task?.menuItemIds ?? []).toSorted(),
   name: task?.name ?? "",
 });
 
@@ -95,7 +95,7 @@ const EquipmentTasksDialog = ({
   const taskFormSchema = useEquipmentTaskFormSchema();
   const {
     control,
-    formState: { errors, isSubmitted },
+    formState: { dirtyFields, errors, isSubmitted },
     handleSubmit,
     register,
     reset,
@@ -158,6 +158,24 @@ const EquipmentTasksDialog = ({
   };
 
   const onSubmitHandler = async (values: EquipmentTaskForm) => {
+    // 份數與計數品項要整組送出，只送其中一欄會和別人剛存的值混在一起
+    const servingsChanged =
+      dirtyFields.intervalServings || dirtyFields.menuItemIds;
+    const changes: UpdateEquipmentMaintenanceTaskDto = {
+      ...(dirtyFields.name && { name: values.name }),
+      ...(dirtyFields.intervalDays && { intervalDays: values.intervalDays }),
+      ...(servingsChanged && {
+        intervalServings: values.intervalServings,
+        menuItemIds: values.menuItemIds,
+      }),
+    };
+
+    if (editingId && !Object.keys(changes).length) {
+      edit();
+
+      return;
+    }
+
     try {
       setDialog({ confirmLoading: true });
 
@@ -167,8 +185,9 @@ const EquipmentTasksDialog = ({
           method: editingId ? "PATCH" : "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(
-            values satisfies CreateEquipmentMaintenanceTaskDto &
-              UpdateEquipmentMaintenanceTaskDto,
+            editingId
+              ? changes
+              : (values satisfies CreateEquipmentMaintenanceTaskDto),
           ),
         },
       );
@@ -303,7 +322,10 @@ const EquipmentTasksDialog = ({
         max={3650}
         min={1}
         onValueChange={(value) =>
-          setValue("intervalDays", value, { shouldValidate: isSubmitted })
+          setValue("intervalDays", value, {
+            shouldDirty: true,
+            shouldValidate: isSubmitted,
+          })
         }
         value={intervalDays}
       />
@@ -316,7 +338,10 @@ const EquipmentTasksDialog = ({
         max={1_000_000}
         min={1}
         onValueChange={(value) =>
-          setValue("intervalServings", value, { shouldValidate: isSubmitted })
+          setValue("intervalServings", value, {
+            shouldDirty: true,
+            shouldValidate: isSubmitted,
+          })
         }
         value={intervalServings}
       />
@@ -329,8 +354,9 @@ const EquipmentTasksDialog = ({
         onChange={(_, value) =>
           setValue(
             "menuItemIds",
-            value.map(({ id }) => id),
-            { shouldValidate: isSubmitted },
+            // 選單依菜單順序回傳，排序後才不會把同一組品項當成有改
+            value.map(({ id }) => id).toSorted(),
+            { shouldDirty: true, shouldValidate: isSubmitted },
           )
         }
         loading={menuLoading}

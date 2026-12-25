@@ -70,6 +70,7 @@ const OrganizationsSlugSpecialHoursPage = async ({
 
   return (
     <OrganizationsSlugSpecialHours
+      closed={!!data.closedAt}
       organizationSlug={organizationSlug}
       rows={rows}
     />

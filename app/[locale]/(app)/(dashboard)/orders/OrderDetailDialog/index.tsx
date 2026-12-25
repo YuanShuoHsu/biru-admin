@@ -15,12 +15,18 @@ import {
   REFUND_STATUS_COLORS,
   STATUS_COLORS,
 } from "@/constants/orders";
+import { DEFAULT_PAGINATION_QUERY } from "@/constants/pagination";
 
 import { useFormatMoney } from "@/hooks/useFormatMoney";
-import { useOrderItemChoiceNames } from "@/hooks/useOrderItemName";
+import {
+  useOrderItemChoiceNames,
+  useOrderItemName,
+} from "@/hooks/useOrderItemName";
 
-import { Button, Chip, Divider, Stack, Typography } from "@mui/material";
+import { Button, Chip, Divider, Link, Stack, Typography } from "@mui/material";
 import { styled } from "@mui/material/styles";
+
+import { useDialogStore } from "@/providers/dialog-store-provider";
 
 import type {
   OrderInvoiceVerification,
@@ -32,6 +38,7 @@ import type {
 
 import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
+import { getHref } from "@/utils/href";
 
 const InfoRowStack = styled(Stack)(({ theme }) => ({
   justifyContent: "space-between",
@@ -139,9 +146,12 @@ const OrderDetailDialog = ({
 }: OrderDetailDialogProps) => {
   const format = useFormatter();
 
+  const { closeDialog } = useDialogStore((state) => state);
+
   const formatMoney = useFormatMoney();
 
   const getOrderItemChoiceNames = useOrderItemChoiceNames();
+  const getOrderItemName = useOrderItemName();
 
   const tCommon = useTranslations("common");
   const tOrder = useTranslations("order");
@@ -198,6 +208,10 @@ const OrderDetailDialog = ({
   const discount = Number(order.discount || 0);
   const totalAmount = Number(order.total);
 
+  const orderItemNames = new Map(
+    order.items.map((item) => [item.id, getOrderItemName(item)]),
+  );
+
   return (
     <DetailStack divider={<Divider />}>
       <Section title={tOrders("detail.customer.title")}>
@@ -235,12 +249,30 @@ const OrderDetailDialog = ({
         <InfoRow
           label={tOrders("mode")}
           value={
-            <Chip
-              color={MODE_COLORS[order.mode]}
-              label={tOrder(`mode.${order.mode}.label`)}
-              size="small"
-              variant="outlined"
-            />
+            order.prepaidPlanId && order.paymentDate ? (
+              <Link
+                href={getHref("/orders/prepaid", {
+                  ...DEFAULT_PAGINATION_QUERY,
+                  filterField: "confirmationNumber",
+                  filterOperator: "equals",
+                  filterValue: order.confirmationNumber,
+                  organization: organizationSlug,
+                })}
+                onClick={closeDialog}
+                underline="hover"
+              >
+                {tOrders("detail.prepaidPurchase.manage")}
+              </Link>
+            ) : order.prepaidPlanId ? (
+              tOrders("detail.prepaidPurchase.label")
+            ) : (
+              <Chip
+                color={MODE_COLORS[order.mode]}
+                label={tOrder(`mode.${order.mode}.label`)}
+                size="small"
+                variant="outlined"
+              />
+            )
           }
         />
         {!!order.tableNumber && (
@@ -303,6 +335,40 @@ const OrderDetailDialog = ({
                   <Typography color="textSecondary" variant="caption">
                     {choiceNames}
                   </Typography>
+                )}
+                {item.prepaidUnitPrice && (
+                  <Typography color="textSecondary" variant="caption">
+                    {tOrders("detail.items.prepaidUsed", {
+                      count: item.orderQuantity,
+                    })}
+                  </Typography>
+                )}
+                {item.staffBenefit && item.staffBenefitUnitPrice && (
+                  <Typography color="textSecondary" variant="caption">
+                    {tOrders(`detail.items.staffBenefit.${item.staffBenefit}`, {
+                      amount: formatMoney(
+                        Number(item.staffBenefitUnitPrice) * item.orderQuantity,
+                        item.priceCurrency,
+                      ),
+                    })}
+                  </Typography>
+                )}
+                {item.promotions?.map(
+                  ({ discount, menuItemId, promotionId, promotionName }) => (
+                    <Typography
+                      color="textSecondary"
+                      key={`${promotionId}-${menuItemId}`}
+                      variant="caption"
+                    >
+                      {tOrders("detail.items.promotion", {
+                        amount: formatMoney(
+                          Number(discount),
+                          item.priceCurrency,
+                        ),
+                        name: promotionName,
+                      })}
+                    </Typography>
+                  ),
                 )}
                 {item.participantNickname && (
                   <Typography color="textSecondary" variant="caption">
@@ -591,6 +657,17 @@ const OrderDetailDialog = ({
                   </ChipStack>
                 }
               />
+              {!!refund.items?.length && (
+                <InfoRow
+                  label={tOrders("detail.refunds.items")}
+                  value={refund.items
+                    .map(
+                      ({ menuItemName, orderItemId, quantity }) =>
+                        `${orderItemNames.get(orderItemId) ?? menuItemName} ${tCommon("multiply")} ${quantity}`,
+                    )
+                    .join(tCommon("delimiter"))}
+                />
+              )}
               {(!!refund.operatorName || refund.operatorDeleted) && (
                 <InfoRow
                   label={tOrders("detail.refunds.operator")}
@@ -670,6 +747,41 @@ const OrderDetailDialog = ({
                   {!!notification.error && (
                     <Typography color="error" variant="caption">
                       {notification.error}
+                    </Typography>
+                  )}
+                  {!!notification.refundStatus && (
+                    <Chip
+                      color={
+                        notification.refundStatus === "refunded"
+                          ? "success"
+                          : "warning"
+                      }
+                      label={tOrders(
+                        `detail.notifications.refundStatus.${notification.refundStatus}`,
+                      )}
+                      size="small"
+                      variant="outlined"
+                    />
+                  )}
+                  {!!notification.refundedAt && (
+                    <Typography color="textSecondary" variant="caption">
+                      {format.dateTime(
+                        new Date(notification.refundedAt),
+                        "short",
+                      )}
+                    </Typography>
+                  )}
+                  {!!notification.refundOperatorEmail && (
+                    <Typography color="textSecondary" variant="caption">
+                      {tOrders("detail.notifications.refundOperator", {
+                        email: notification.refundOperatorEmail,
+                        name: notification.refundOperatorName || "-",
+                      })}
+                    </Typography>
+                  )}
+                  {!!notification.refundError && (
+                    <Typography color="error" variant="caption">
+                      {notification.refundError}
                     </Typography>
                   )}
                 </NotificationStack>

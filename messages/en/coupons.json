@@ -37,9 +37,7 @@
     }
   },
   "applicableOrganizationIds": {
-    "itemHint": "Item-scope coupons apply to a single store only",
-    "label": "Applicable stores",
-    "notSelected": "Please select your applicable store",
+    "itemHint": "Store-exclusive sections and items appear only when just that store is selected",
     "placeholder": "Select applicable stores"
   },
   "code": {
@@ -62,6 +60,7 @@
     "required": "Discount value is required"
   },
   "distribution": "Distribution",
+  "freeDrink": "Any drink (base price only)",
   "isActive": {
     "active": "Active",
     "helperText": "When disabled, the code cannot be used in any way",
@@ -87,12 +86,16 @@
     "birthday": "Birthday coupon",
     "hint": {
       "birthday": "Members automatically receive one in their birthday month, usable only in that month",
+      "memberTier": "Issued automatically when a member reaches Young Cat, Grown Cat and Cat Alien, valid for 90 days. Created by the system and cannot be edited",
       "none": "No automatic issuance",
-      "signup": "New members automatically receive one",
-      "spend": "Automatically issued when a single order reaches the threshold"
+      "ownCup": "Issued when a member brings their own cup on a prepaid voucher and the order has nothing left to take NT$5 off. Created by the system and cannot be edited",
+      "signup": "New members automatically receive one. If LINE verification is on, it is issued once the member links a LINE account",
+      "spend": "Automatically issued when a single order reaches the threshold; taken back if unused when a refund brings the order below the threshold"
     },
     "label": "Auto issue",
+    "memberTier": "Tier upgrade gift",
     "none": "None",
+    "ownCup": "Own-cup discount",
     "signup": "Signup gift",
     "spend": "Spend reward"
   },
@@ -114,7 +117,12 @@
     "label": "Minimum order amount",
     "placeholder": "Please enter your minimum order amount"
   },
-  "notOnOrderMenu": "{name} (not on the ordering menu)",
+  "newCustomerOnly": {
+    "exclusiveHint": "Cat Treat coupons and spend rewards are only earned after a purchase, so they can't be limited to the first one",
+    "helperText": "Only members who haven't completed a first purchase can use it, and each member gets one new customer offer. Checkout preselects the one that saves the most",
+    "label": "First purchase only"
+  },
+  "notInCatalog": "{name} (not in the brand catalog)",
   "organizationScope": {
     "all": "All stores",
     "exclusive": "This store only",
@@ -133,21 +141,26 @@
     "placeholder": "Please enter your Cat Treat cost"
   },
   "recipients": {
+    "expired": "Expired",
+    "expiresAt": "Expires at",
     "grantedBy": "Granted by",
     "label": "Recipients",
+    "order": "Used on order",
     "receivedAt": "Received at",
     "recipient": "Member",
     "source": "Source",
     "status": "Status",
     "unknownGranter": "Account deleted",
     "unused": "Unused",
-    "used": "Used"
+    "used": "Used",
+    "usedAt": "Used at"
   },
   "requiredMenuSectionIds": {
     "hint": "At least one serving not discounted by this coupon must belong to these sections (including subsections)",
     "label": "Required sections in the same order",
     "placeholder": "Please select the required sections"
   },
+  "reservedCount": "Issued, not used",
   "scope": {
     "item": "Specific items",
     "itemHint": "Select at least one applicable section or item",
@@ -157,8 +170,12 @@
   "source": {
     "birthday": "Birthday gift",
     "claimed": "Claimed",
+    "customerReward": "Leaderboard or milestone reward",
     "granted": "Granted",
+    "memberTier": "Tier upgrade gift",
+    "ownCup": "Own-cup discount",
     "redeemed": "Cat Treat redemption",
+    "referral": "Refer a friend",
     "signup": "Sign-up gift",
     "spend": "Spend reward"
   },

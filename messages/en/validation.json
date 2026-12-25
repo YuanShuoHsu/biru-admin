@@ -15,6 +15,15 @@
     "max": "At most {max} public IPs.",
     "required": "Public IPs are required."
   },
+  "availability": {
+    "dateOutOfRange": "The date must be within one year from today.",
+    "dateRequired": "Date is required.",
+    "overlap": "Overlaps with another time slot on the same day.",
+    "overnight": "Time slots cannot cross midnight. Split them across two days.",
+    "unavailableConflict": "A date marked unavailable all day cannot have other exceptions.",
+    "weeklyInvalid": "Fix the highlighted time slots.",
+    "weeklyMax": "You can add up to {max} weekly time slots (each day of the week counts as one)."
+  },
   "availableModes": {
     "notSelected": "Please select your sold in modes."
   },
@@ -33,23 +42,14 @@
   "cancelReason": {
     "required": "Cancellation reason is required."
   },
-  "carrierNum": {
-    "certificate": {
-      "invalid": "Certificate is not valid."
-    },
-    "mobile": {
-      "invalid": "Mobile barcode is not valid.",
-      "notFound": "This mobile barcode was not found. Please check and re-enter it."
-    }
-  },
-  "carrierType": {
-    "notSelected": "Please select your carrier type."
-  },
   "caseReference": {
     "required": "Event reference is required."
   },
   "cause": {
     "notSelected": "Please select your statutory cause."
+  },
+  "checkedOn": {
+    "required": "Please select the date passed."
   },
   "childLabel": {
     "required": "Child label is required."
@@ -60,27 +60,31 @@
   "clockOutAt": {
     "afterClockInAt": "Clock-out must be later than clock-in."
   },
+  "comboChoices": {
+    "max": "At most {max} choices.",
+    "required": "Please add at least one item or section."
+  },
   "confirmPassword": {
     "mismatch": "Passwords do not match.",
     "required": "Confirm password is required."
   },
-  "contact": {
-    "requiredForInvoice": "An invoice needs a contact method — provide either an email or a phone number."
-  },
   "countryCode": {
-    "invalid": "Country code is not valid.",
     "notSelected": "Please select your country code.",
     "required": "Country code is required."
   },
+  "couponId": {
+    "required": "Please select a coupon."
+  },
+  "customerReward": {
+    "duplicate": "This is already set. Please choose another one."
+  },
   "customerAddr": {
-    "maxLength": "Company address must be {max} characters or fewer.",
     "required": "Company address is required."
   },
   "customerIdentifier": {
     "required": "Tax ID is required."
   },
   "customerName": {
-    "maxLength": "Company name must be {max} characters or fewer.",
     "required": "Company name is required."
   },
   "dateTime": {
@@ -89,13 +93,7 @@
   "description": {
     "maxLength": "Description must not exceed 160 characters."
   },
-  "dineInTableCount": {
-    "invalid": "Dine-in tables is not valid.",
-    "max": "Dine-in tables cannot exceed {max}.",
-    "required": "Dine-in tables is required."
-  },
   "donateCode": {
-    "invalid": "Donation code is not valid.",
     "required": "Donation code is required."
   },
   "effectiveFrom": {
@@ -144,14 +142,18 @@
   "image": {
     "notSelected": "Please select your image."
   },
+  "importFile": {
+    "empty": "The file has no data to import.",
+    "hasErrors": "Please fix the errors in the file, then choose it again.",
+    "pending": "The file is still being checked. Please wait before confirming.",
+    "required": "Please select your CSV file."
+  },
   "ingredientId": {
     "notSelected": "Please select your ingredient."
   },
   "inventoryLevel": {
-    "required": "Stock is required when unchecking unlimited stock."
-  },
-  "invoiceType": {
-    "notSelected": "Please select your invoice type."
+    "required": "Stock is required when unchecking unlimited stock.",
+    "requiredOnUnitChange": "Stock is required when changing the unit."
   },
   "jobTitle": {
     "maxLength": "Job title cannot exceed 50 characters."
@@ -208,6 +210,7 @@
   },
   "number": {
     "integer": "Please enter a whole number.",
+    "integerRange": "Please enter a whole number from {min} to {max}.",
     "max": "Please enter a value no greater than {max}.",
     "maxFractionDigits": "Please enter a value with at most {digits} decimal places.",
     "min": "Please enter a value no less than {min}.",
@@ -218,6 +221,7 @@
     "required": "Punch time is required."
   },
   "openingHours": {
+    "outsideRange": "This period doesn't include {days}. Select days within the period.",
     "required": "Set the opening hours, or turn on closed all day."
   },
   "operatingCost": {
@@ -247,23 +251,8 @@
     "minLength": "Be at least 8 characters long.",
     "number": "Contain at least one number."
   },
-  "payment": {
-    "notSelected": "Please select your payment method."
-  },
   "payrollMonth": {
     "invalid": "Payroll month is not valid."
-  },
-  "pickupTime": {
-    "beforeClosing": "Please select a pickup time at least {minutes} minutes before closing.",
-    "closed": "Please select a pickup time within the opening hours.",
-    "invalid": "Pickup time is not valid.",
-    "itemUnavailable": "{name} is not available at the selected pickup time.",
-    "itemsConflict": "The items in your cart have no shared availability within the schedulable window. Please adjust your cart.",
-    "maxDateTime": "Please select a pickup time within {days} days.",
-    "minDateTime": "Please select a pickup time at least {minutes} minutes from now.",
-    "minutesStep": "Please select a pickup time in {minutes}-minute intervals.",
-    "notSelected": "Please select your pickup time.",
-    "storeUnavailable": "This store has no pickup times available within the schedulable window. Please try again later or contact the store."
   },
   "postalCode": {
     "format": "Postal code format is invalid."
@@ -298,6 +287,9 @@
   "returnsAt": {
     "required": "Return date is required."
   },
+  "revocationReason": {
+    "required": "Reason for revoking is required."
+  },
   "reviewReason": {
     "required": "Review reason is required."
   },
@@ -312,8 +304,12 @@
     "required": "Servings wasted is required."
   },
   "slug": {
+    "format": "Slug can only contain letters, numbers, hyphens (-) and underscores (_).",
     "letter": "Slug must contain at least one letter.",
     "required": "Slug is required."
+  },
+  "spiceLevel": {
+    "bothSelected": "Choose either a recommended or a fixed spice level, not both"
   },
   "startsAt": {
     "required": "Start time is required."
@@ -331,6 +327,26 @@
   "supplierName": {
     "required": "Supplier name is required."
   },
+  "tableNumber": {
+    "invalid": "Enter a table number from 1 to {max}.",
+    "range": "Add up to {max} tables at a time. The last number can't be smaller than the first."
+  },
+  "tableNumbers": {
+    "combination": "Select 2 to {max} tables.",
+    "move": "Select 1 to {max} tables."
+  },
+  "tablePartySize": {
+    "invalid": "Enter a party size from 1 to {max}.",
+    "range": "The max party size can't be smaller than the min."
+  },
+  "tabletCode": {
+    "maxLength": "Pairing code must be 32 characters or fewer.",
+    "required": "Enter the pairing code shown on the tablet."
+  },
+  "tabletName": {
+    "maxLength": "Tablet name must be 50 characters or fewer.",
+    "required": "Tablet name is required."
+  },
   "taiwanStaySince": {
     "required": "Select the latest arrival date."
   },
@@ -341,6 +357,22 @@
   "terminatedAt": {
     "afterHiredAt": "Employment end must be after employment start."
   },
+  "trainedOn": {
+    "required": "Please select the training date."
+  },
+  "trainingCategory": {
+    "required": "Please select a training type."
+  },
+  "trainingCourse": {
+    "required": "Course is required."
+  },
+  "trainingHours": {
+    "required": "Please enter the hours.",
+    "step": "Hours must be in steps of 0.5, up to 24."
+  },
+  "trainingProvider": {
+    "required": "Organizer or instructor is required."
+  },
   "twoFactorCode": {
     "invalid": "Enter the 6-digit code."
   },
@@ -350,6 +382,9 @@
   "url": {
     "invalid": "URL format is invalid.",
     "localePrefix": "Leave the language out of site paths: use /order, not /en/order."
+  },
+  "salePrice": {
+    "abovePrice": "The sale price can't be higher than the regular price."
   },
   "validFrom": {
     "order": "The end date can't be before the start date.",
@@ -542,5 +577,18 @@
   },
   "wifiPassword": {
     "invalid": "The Wi-Fi password must be up to 63 English letters, numbers, spaces or symbols, or a 64-digit hex key. Leave it empty for an open network."
+  },
+  "inventoryNote": {
+    "maxLength": "Note cannot exceed 500 characters."
+  },
+  "counterpartShift": {
+    "required": "Select a shift to swap with."
+  },
+  "manualPrintCopies": {
+    "required": "Copies is required."
+  },
+  "manualPrintText": {
+    "maxLength": "Note cannot exceed {max} characters.",
+    "required": "Note is required."
   }
 }

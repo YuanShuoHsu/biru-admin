@@ -41,10 +41,16 @@ const getTabAccess = async (params: OrganizationsSlugLayoutProps["params"]) => {
   const isPlatformAdmin = session?.user?.role === "admin";
 
   return {
+    canManageDiningTables:
+      isPlatformAdmin ||
+      hasRolePermission(currentUserRole, { diningTable: ["read"] }),
     canManageEcpayMerchants: isPlatformAdmin,
     canReadTaxRegistration:
       isPlatformAdmin ||
       hasRolePermission(currentUserRole, { taxRegistration: ["read"] }),
+    canManageTablets:
+      isPlatformAdmin ||
+      hasRolePermission(currentUserRole, { tablet: ["read"] }),
     canUpdateOrganization:
       isPlatformAdmin ||
       hasRolePermission(currentUserRole, { organization: ["update"] }),

@@ -17,6 +17,8 @@ export type OrderStatsResponse = components["schemas"]["OrderStatsResponseDto"];
 export type AdminOrderBoardColumn =
   components["schemas"]["AdminOrderBoardColumnDto"];
 export type AdminOrderResponse = components["schemas"]["AdminOrderResponseDto"];
+export type AdminOrderListItemResponse =
+  components["schemas"]["AdminOrderListItemResponseDto"];
 export type AdminOrderListResponse =
   components["schemas"]["AdminOrderListResponseDto"];
 export type KitchenOrderResponse =
@@ -29,6 +31,7 @@ export type OrderInvoice = components["schemas"]["OrderInvoiceDto"];
 export type OrderInvoicePrint = components["schemas"]["OrderInvoicePrintDto"];
 export type OrderInvoiceVerification =
   components["schemas"]["OrderInvoiceVerificationDto"];
+export type CustomerMilestone = components["schemas"]["CustomerMilestoneDto"];
 export type PrintJob = components["schemas"]["PrintJobDto"];
 export type PrintJobStatus = components["schemas"]["PrintJobStatus"];
 export type ResolvePrintJobDto = components["schemas"]["ResolvePrintJobDto"];

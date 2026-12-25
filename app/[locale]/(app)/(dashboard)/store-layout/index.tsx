@@ -6,6 +6,7 @@ import { enqueueSnackbar } from "notistack";
 import {
   type ComponentRef,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -18,7 +19,7 @@ import { STATUS_COLORS, STATUS_TEXT_COLORS } from "@/constants/orders";
 
 import { useSocketConnection } from "@/hooks/useSocketConnection";
 
-import { emitMenuWithAck, menuSocket } from "@/app/socket";
+import { joinMenuRoom, menuSocket } from "@/app/socket";
 
 import Avatar from "./Avatar";
 import { createAvatarState, layoutSolids } from "./Avatar/movement";
@@ -122,6 +123,7 @@ import type {
   StoreLayoutView,
 } from "@/types/storeLayout";
 
+import { coalesce } from "@/utils/coalesce";
 import { getErrorMessage } from "@/utils/errors";
 
 const POLL_INTERVAL_MS = 15_000;
@@ -598,17 +600,28 @@ const StoreLayout = ({
     if (!hasBoard || !isConnected) return;
 
     const handleUpdate = () => mutate();
+    const coalescedUpdate = coalesce(handleUpdate);
 
-    emitMenuWithAck("joinOrdersBoard", { organizationId })
-      .then(handleUpdate)
-      .catch((error) =>
-        enqueueSnackbar(getErrorMessage(error), { variant: "error" }),
-      );
+    const stopJoining = joinMenuRoom(
+      "joinOrdersBoard",
+      { organizationId },
+      {
+        onError: (error, retrying) => {
+          if (!retrying)
+            enqueueSnackbar(getErrorMessage(error), { variant: "error" });
 
-    menuSocket.on("orderUpdated", handleUpdate);
+          handleUpdate();
+        },
+        onJoined: handleUpdate,
+      },
+    );
+
+    menuSocket.on("orderUpdated", coalescedUpdate.run);
 
     return () => {
-      menuSocket.off("orderUpdated", handleUpdate);
+      stopJoining();
+      menuSocket.off("orderUpdated", coalescedUpdate.run);
+      coalescedUpdate.cancel();
       menuSocket.emit("leaveOrdersBoard", { organizationId });
     };
   }, [hasBoard, isConnected, mutate, organizationId]);
@@ -717,11 +730,15 @@ const StoreLayout = ({
   const [showLabels, setShowLabels] = useState(true);
   const [showDimensions, setShowDimensions] = useState(true);
   const [realistic, setRealistic] = useState(true);
+  const [visit, setVisit] = useState(0);
   const [view, setView] = useState<StoreLayoutView>("iso");
   const [nearbyTable, setNearbyTable] = useState<number | null>(null);
   const [elevatorStop, setElevatorStop] = useState<StoreLayoutFloor | null>(
     null,
   );
+
+  // https://nextjs.org/docs/app/guides/preserving-ui-state#expandable-ui-dropdowns-accordions-panels
+  useLayoutEffect(() => () => setVisit((count) => count + 1), []);
 
   const nearbyStatus = nearbyTable ? tableStatuses.get(nearbyTable) : undefined;
 
@@ -1321,7 +1338,7 @@ const StoreLayout = ({
                       >
                         {label === "entrance" ||
                         label === "driveThruWindow" ? null : realistic ? (
-                          <ItemBody ghost={ghost} item={item} />
+                          <ItemBody ghost={ghost} item={item} key={visit} />
                         ) : (
                           <mesh>
                             <boxGeometry args={[width, height, depth]} />

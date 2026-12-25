@@ -167,7 +167,10 @@ const CashDeviceEventsPage = async ({
         canCollect={hasRolePermission(memberRole, {
           cashDevice: ["collection"],
         })}
-        canRefill={hasRolePermission(memberRole, { cashDevice: ["refill"] })}
+        canRefill={
+          !organization.closedAt &&
+          hasRolePermission(memberRole, { cashDevice: ["refill"] })
+        }
         cashDevice={cashDevice}
         events={events}
         filterField={filterField}

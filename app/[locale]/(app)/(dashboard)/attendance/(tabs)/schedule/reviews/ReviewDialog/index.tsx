@@ -41,6 +41,7 @@ import type {
 import {
   attendancePath,
   formatScheduledShift,
+  formatShiftSwap,
   getStatutoryLeaveName,
 } from "@/utils/attendance";
 import { fetcher } from "@/utils/fetcher";
@@ -98,6 +99,12 @@ const ReviewDialog = ({
 
   const tAttendance = useTranslations("attendance");
 
+  const scheduledShift =
+    extraWork?.shift ??
+    (request?.shiftStartsAt && request.shiftEndsAt
+      ? { endsAt: request.shiftEndsAt, startsAt: request.shiftStartsAt }
+      : undefined);
+
   const leaveType = leaveTypes.find(({ id }) => id === request?.leaveTypeId);
 
   const isMedicalLeave =
@@ -110,7 +117,9 @@ const ReviewDialog = ({
     status === "approved" &&
     (extraWork
       ? extraWork.shift.dayKind
-      : request.kind === "overtime" && request.shiftDayKind) === "regularLeave";
+      : request.kind === "overtime" &&
+        request.status !== "cancellationPending" &&
+        request.shiftDayKind) === "regularLeave";
 
   const reviewFormSchema = useReviewFormSchema({
     emergency: isEmergencyWork,
@@ -196,16 +205,23 @@ const ReviewDialog = ({
                 : "reviews.extraWorkRejected",
               { employee: extraWork.shift.employeeName },
             )
-          : tAttendance(`reviews.${status}`, {
-              employee: request.employeeName,
-              name:
-                request.leaveTypeName && request.leaveTypeStatutoryKind
-                  ? getStatutoryLeaveName(tAttendance, {
-                      name: request.leaveTypeName,
-                      statutoryKind: request.leaveTypeStatutoryKind,
-                    })
-                  : tAttendance(`kind.options.${request.kind}`),
-            }),
+          : tAttendance(
+              request.status === "cancellationPending"
+                ? status === "approved"
+                  ? "reviews.cancellationApproved"
+                  : "reviews.cancellationRejected"
+                : `reviews.${status}`,
+              {
+                employee: request.employeeName,
+                name:
+                  request.leaveTypeName && request.leaveTypeStatutoryKind
+                    ? getStatutoryLeaveName(tAttendance, {
+                        name: request.leaveTypeName,
+                        statutoryKind: request.leaveTypeStatutoryKind,
+                      })
+                    : tAttendance(`kind.options.${request.kind}`),
+              },
+            ),
         { variant: "success" },
       );
 
@@ -232,6 +248,11 @@ const ReviewDialog = ({
           {date(extraWork ? extraWork.startsAt : request.startsAt)} –{" "}
           {date(extraWork ? extraWork.endsAt : request.endsAt)}
         </Typography>
+        {request?.kind === "swap" && (
+          <Typography>
+            {formatShiftSwap(tAttendance, format, request)}
+          </Typography>
+        )}
         {request && <Typography>{request.reason}</Typography>}
         {request?.parentalMode && (
           <Typography variant="body2">
@@ -243,29 +264,30 @@ const ReviewDialog = ({
           </Typography>
         )}
       </StyledStack>
-      {request?.correctedEvents && (
+      {(scheduledShift || request?.correctedEvents) && (
         <DetailStack divider={<Divider />}>
-          {request.shiftStartsAt && request.shiftEndsAt && (
+          {scheduledShift && (
             <StyledStack>
               <StyledTypography color="textSecondary" variant="subtitle2">
                 {tAttendance("scheduledTime")}
               </StyledTypography>
               <Typography variant="body2">
-                {formatScheduledShift(format, {
-                  endsAt: request.shiftEndsAt,
-                  startsAt: request.shiftStartsAt,
-                })}
+                {formatScheduledShift(format, scheduledShift)}
               </Typography>
             </StyledStack>
           )}
-          <EventList
-            events={request.originalEvents ?? []}
-            title={tAttendance("originalEvents")}
-          />
-          <EventList
-            events={request.correctedEvents}
-            title={tAttendance("kind.options.correction")}
-          />
+          {request?.correctedEvents && (
+            <EventList
+              events={request.originalEvents ?? []}
+              title={tAttendance("originalEvents")}
+            />
+          )}
+          {request?.correctedEvents && (
+            <EventList
+              events={request.correctedEvents}
+              title={tAttendance("kind.options.correction")}
+            />
+          )}
         </DetailStack>
       )}
       <TextField

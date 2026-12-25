@@ -24,8 +24,14 @@
   "log": {
     "actions": {
       "create": {
-        "success": "Maintenance recorded",
+        "success": "Maintenance recorded for {name}",
         "title": "Complete Maintenance"
+      },
+      "delete": {
+        "confirm": "Delete the record from <bold>{date}</bold>? The next maintenance will be worked out from the remaining records. This can't be undone.",
+        "label": "Delete",
+        "success": "Maintenance record deleted",
+        "title": "Delete Maintenance Record"
       }
     },
     "history": "{count, plural, =0 {No maintenance records yet} one {# maintenance record} other {# maintenance records{more, select, true {, showing the latest {shown, number}} other {}}}}",

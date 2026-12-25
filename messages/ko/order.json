@@ -1,21 +1,8 @@
 {
-  "cart": {
-    "back": "메뉴로 돌아가기",
-    "next": "결제하기",
-    "quantityExceedsStock": "{label} {stock} 개 남음",
-    "title": "장바구니",
-    "totalQuantity": "총 {quantity} 개",
-    "view": "장바구니 보기"
-  },
   "checkout": {
-    "back": "장바구니로 돌아가기",
     "coupon": {
-      "available": "사용 가능한 쿠폰",
-      "discount": "할인",
       "label": "쿠폰 코드",
-      "minSubtotal": "{amount} 이상 사용 가능",
-      "placeholder": "귀하의 쿠폰 코드를 입력해 주세요",
-      "wallet": "내 쿠폰"
+      "placeholder": "귀하의 쿠폰 코드를 입력해 주세요"
     },
     "customer": {
       "countryCode": {
@@ -66,72 +53,22 @@
       "Credit": "신용카드",
       "iPASS": "iPASS MONEY",
       "Jkopay": "JKO Pay",
-      "pickupUnavailable": "온라인 픽업은 이용할 수 없습니다",
       "TWQR": "모바일 결제",
       "WeiXin": "위챗페이"
     },
-    "paymentMethod": "결제 방법",
     "pickupTime": {
       "label": "픽업 시간"
-    },
-    "placeOrder": "주문하기",
-    "title": "고객 정보",
-    "tradeDesc": "식사 결제"
+    }
   },
   "complete": {
-    "backToMenu": "계속 주문하기",
-    "copied": "주문 번호가 복사되었습니다",
-    "error": {
-      "subtitle": "결제가 완료되지 않았습니다. 다시 시도하시거나 직원에게 문의해 주세요.",
-      "title": "결제 실패"
-    },
-    "pickupLocation": "픽업 장소",
-    "pickupNumber": "픽업 번호",
-    "success": {
-      "subtitle": "주문이 접수되어 준비 중입니다",
-      "title": "결제 완료"
-    },
-    "summary": {
-      "title": "주문 내역"
-    },
-    "transaction": {
-      "amount": "결제 금액",
-      "mode": "주문 방식",
-      "paid": "결제 완료",
-      "paymentDate": "결제 시간",
-      "paymentMethod": "결제 수단",
-      "status": "거래 상태",
-      "title": "거래 정보",
-      "tradeNo": "ECPay 거래 번호",
-      "unpaid": "결제 대기"
-    },
     "invoice": {
-      "copied": "영수증 번호가 복사되었습니다",
-      "invoiceDate": "발행 시간",
       "status": {
-        "issued": "발행 완료",
-        "issuing": "발행 중",
-        "label": "발행 상태",
-        "pending": "발행 대기",
-        "voided": "무효 처리됨"
-      },
-      "title": "영수증 정보"
-    },
-    "notFound": {
-      "subtitle": "링크가 불완전하거나 만료되었을 수 있습니다. 주문 후 표시된 페이지에서 확인하시거나 직원에게 문의해 주세요.",
-      "title": "주문을 찾을 수 없습니다"
-    },
-    "pending": {
-      "retry": "다시 결제하기",
-      "subtitle": "주문은 생성되었지만 결제가 확인되지 않았습니다. 이미 결제하셨다면 잠시 후 이 페이지가 자동으로 갱신됩니다. 아직이라면 직원에게 문의해 주세요.",
-      "title": "결제가 완료되지 않았습니다"
+        "label": "발행 상태"
+      }
     }
   },
   "label": "주문",
   "menuItem": {
-    "addOn": "추가 옵션",
-    "availableHours": "제공 시간 {value}",
-    "calories": "{value} kcal",
     "diet": {
       "DiabeticDiet": "당뇨병식",
       "GlutenFreeDiet": "글루텐프리",
@@ -145,12 +82,6 @@
       "VeganDiet": "비건",
       "VegetarianDiet": "채식"
     },
-    "outsideAvailableHours": "제공 시간 외",
-    "preparationTime": "준비 시간 약 {value}분",
-    "promoUntil": "{date}까지",
-    "recommended": "추천",
-    "selectAtLeast": "최소 {count}개를 선택해 주세요",
-    "selectUpTo": "최대 {count}개까지 선택 가능합니다",
     "servingTemperatureLevels": {
       "Hot": "뜨겁게",
       "LessIce": "얼음 적게",
@@ -159,7 +90,13 @@
       "RegularIce": "얼음 보통",
       "Warm": "따뜻하게"
     },
-    "stockLeft": "남은 수량 {stock}",
+    "spiceLevels": {
+      "ExtraSpicy": "아주 맵게",
+      "LittleSpicy": "약간 맵게",
+      "MediumSpicy": "중간 맵게",
+      "MildSpicy": "순한 맛",
+      "NotSpicy": "안 맵게"
+    },
     "sweetnessLevels": {
       "FullSugar": "설탕 보통",
       "HalfSugar": "설탕 절반",
@@ -171,8 +108,7 @@
   },
   "mode": {
     "counter": {
-      "label": "매장 포장",
-      "unavailable": "매장 포장 미제공"
+      "label": "매장 포장"
     },
     "dineIn": {
       "label": "매장 식사",
@@ -186,24 +122,17 @@
       "tableNumber": {
         "label": "테이블",
         "value": "테이블 {tableNumber}"
-      },
-      "unavailable": "매장 식사 미제공"
+      }
     },
     "driveThru": {
-      "label": "냥스루",
-      "unavailable": "냥스루 미제공"
+      "label": "냥스루"
     },
     "pickup": {
-      "label": "온라인 픽업",
-      "unavailable": "온라인 픽업 미제공"
+      "label": "온라인 픽업"
     },
     "storeSlug": {
-      "selectTable": "테이블 선택",
       "tableNumber": {
-        "latest": "신상품",
-        "new": "신상품",
         "search": {
-          "noResults": "일치하는 메뉴가 없습니다",
           "placeholder": "귀하의 메뉴명을 입력해 주세요"
         },
         "stepper": {
@@ -216,9 +145,7 @@
           "complete": {
             "label": "완료"
           }
-        },
-        "top": "TOP",
-        "topSold": "인기 상품"
+        }
       }
     }
   },

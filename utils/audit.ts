@@ -25,12 +25,18 @@ export const getAuditLogsPath = (organizationSlug?: string) =>
 
 export const ADMIN_SCOPE_AUDIT_RESOURCES: AuditResource[] = [
   "banner",
+  "catalogItem",
+  "catalogModifier",
+  "catalogModifierGroup",
   "catalogSection",
   "storePhoto",
   "userCoupon",
 ];
 
 export const PLATFORM_ADMIN_AUDIT_RESOURCES: AuditResource[] = [
+  "catalogItem",
+  "catalogModifier",
+  "catalogModifierGroup",
   "catalogSection",
 ];
 
@@ -55,31 +61,21 @@ export const getAuditLogHref = (
   ancestorIds: string[] = [],
   action?: AuditAction,
 ): string | null => {
-  const [rootId, parentId] = ancestorIds;
+  const [rootId] = ancestorIds;
 
   switch (resource) {
     case "menu":
       return "/menus/audit-logs";
     case "menuSection":
-      return `/menus/sections/${resourceId}/audit-logs`;
+      return rootId ? `/menus/sections/${rootId}/audit-logs` : null;
     case "menuItem":
-      return rootId
-        ? `/menus/sections/${rootId}/${resourceId}/audit-logs`
-        : null;
+      return `/menus/listings/${resourceId}/audit-logs`;
     case "menuItemAddOn":
-      return rootId && parentId
-        ? `/menus/sections/${rootId}/${parentId}/add-ons/${resourceId}/audit-logs`
-        : null;
     case "menuItemModifierGroup":
-      return rootId && parentId
-        ? `/menus/sections/${rootId}/${parentId}/modifier-groups/${resourceId}/audit-logs`
-        : null;
     case "modifierGroup":
-      return `/menus/modifier-groups/${resourceId}/audit-logs`;
+      return null;
     case "modifier":
-      return rootId
-        ? `/menus/modifier-groups/${rootId}/${resourceId}/audit-logs`
-        : null;
+      return rootId ? `/menus/modifiers/${rootId}/audit-logs` : null;
     case "order":
       return action === "export"
         ? "/orders/list"
@@ -90,20 +86,41 @@ export const getAuditLogHref = (
       return `/inventory/suppliers/${resourceId}/audit-logs`;
     case "ingredient":
       return `/inventory/ingredients/${resourceId}/audit-logs`;
-    case "recipe":
-      return rootId && parentId
-        ? `/menus/sections/${rootId}/${parentId}/ingredients/${resourceId}/audit-logs`
+    case "recipe": {
+      const menuItemId = ancestorIds.at(-1);
+
+      return menuItemId
+        ? `/menus/listings/${menuItemId}/ingredients/${resourceId}/audit-logs`
         : null;
+    }
     case "storePhoto":
       return `/store-photos/${resourceId}/audit-logs`;
     case "operatingCost":
       return `/reports/operating-costs/${resourceId}/audit-logs`;
+    case "coupon":
+      return `/coupons/${resourceId}/audit-logs`;
     case "userCoupon":
       return rootId ? `/coupons/${rootId}/audit-logs` : null;
     case "banner":
       return `/banners/${resourceId}/audit-logs`;
+    case "prepaidPlan":
+      return `/prepaid/plans/${resourceId}/audit-logs`;
+    case "promotion":
+      return `/promotions/${resourceId}/audit-logs`;
     case "catalogSection":
       return `/catalog/sections/${resourceId}/audit-logs`;
+    case "catalogItem":
+      return rootId
+        ? `/catalog/sections/${rootId}/${resourceId}/audit-logs`
+        : null;
+    case "catalogModifierGroup":
+      return `/catalog/modifier-groups/${resourceId}/audit-logs`;
+    case "catalogModifier":
+      return rootId
+        ? `/catalog/modifier-groups/${rootId}/${resourceId}/audit-logs`
+        : null;
+    case "reservation":
+      return `/reservations/${resourceId}/audit-logs`;
     case "waitlistTicket":
       return `/waitlist/list/${resourceId}/audit-logs`;
     case "orderReview":
@@ -124,25 +141,28 @@ export const getAuditLogHref = (
         ? null
         : `${ATTENDANCE_AUDIT_LOG_PATHS[resource]}/${resourceId}/audit-logs`;
     case "cashDevice":
-    case "catalogItem":
-    case "catalogModifierGroup":
-    case "catalogModifier":
     case "catalogItemModifierGroup":
     case "catalogItemAddOn":
+    case "catalogItemComboGroup":
     case "checklistTemplate":
-    case "coupon":
     case "organization":
     case "member":
     case "invitation":
     case "user":
     case "team":
+    case "customerRewardSetting":
+    case "referralSetting":
     case "pointSetting":
     case "pointTransaction":
     case "equipment":
     case "equipmentMaintenanceTask":
     case "equipmentMaintenanceLog":
     case "attendanceAvailability":
+    case "shiftDraft":
+    case "openShift":
     case "attendanceSetting":
+    case "healthCheck":
+    case "hygieneTraining":
     case "leaveDeferral":
     case "parentalChild":
     case "payrollTerm":

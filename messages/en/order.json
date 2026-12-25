@@ -1,21 +1,8 @@
 {
-  "cart": {
-    "back": "Back to menu",
-    "next": "Proceed to checkout",
-    "quantityExceedsStock": "{label} {stock} left",
-    "title": "Shopping cart",
-    "totalQuantity": "{quantity} items",
-    "view": "View cart"
-  },
   "checkout": {
-    "back": "Back to cart",
     "coupon": {
-      "available": "Available coupons",
-      "discount": "Discount",
       "label": "Promo code",
-      "minSubtotal": "Min. spend {amount}",
-      "placeholder": "Please enter your promo code",
-      "wallet": "My coupon"
+      "placeholder": "Please enter your promo code"
     },
     "customer": {
       "countryCode": {
@@ -66,72 +53,22 @@
       "Credit": "Credit Card",
       "iPASS": "iPASS MONEY",
       "Jkopay": "JKO Pay",
-      "pickupUnavailable": "Not available for online pickup",
       "TWQR": "Mobile Payment",
       "WeiXin": "WeChat Pay"
     },
-    "paymentMethod": "Payment method",
     "pickupTime": {
       "label": "Pickup time"
-    },
-    "placeOrder": "Place order",
-    "title": "Customer info",
-    "tradeDesc": "Meal payment"
+    }
   },
   "complete": {
-    "backToMenu": "Order again",
-    "copied": "Order number copied",
-    "error": {
-      "subtitle": "The transaction was not completed. Please try again, or ask our staff for assistance.",
-      "title": "Payment failed"
-    },
-    "pickupLocation": "Pickup location",
-    "pickupNumber": "Pickup number",
-    "success": {
-      "subtitle": "We have received your order and are preparing it",
-      "title": "Payment successful"
-    },
-    "summary": {
-      "title": "Order summary"
-    },
-    "transaction": {
-      "amount": "Amount paid",
-      "mode": "Order mode",
-      "paid": "Paid",
-      "paymentDate": "Paid at",
-      "paymentMethod": "Payment method",
-      "status": "Status",
-      "title": "Transaction details",
-      "tradeNo": "ECPay trade number",
-      "unpaid": "Awaiting payment"
-    },
     "invoice": {
-      "copied": "Invoice number copied",
-      "invoiceDate": "Issued at",
       "status": {
-        "issued": "Issued",
-        "issuing": "Issuing",
-        "label": "Issue status",
-        "pending": "Pending",
-        "voided": "Voided"
-      },
-      "title": "Invoice details"
-    },
-    "notFound": {
-      "subtitle": "This link may be incomplete or expired. Please view your order from the page shown after ordering, or ask our staff for assistance.",
-      "title": "Order not found"
-    },
-    "pending": {
-      "retry": "Pay again",
-      "subtitle": "Your order was created but payment has not been received. If you have already paid, this page will update shortly; if not, please ask our staff for assistance.",
-      "title": "Payment not completed"
+        "label": "Issue status"
+      }
     }
   },
   "label": "Order",
   "menuItem": {
-    "addOn": "Add-ons",
-    "availableHours": "Available {value}",
-    "calories": "{value} kcal",
     "diet": {
       "DiabeticDiet": "Diabetic",
       "GlutenFreeDiet": "Gluten-free",
@@ -145,12 +82,6 @@
       "VeganDiet": "Vegan",
       "VegetarianDiet": "Vegetarian"
     },
-    "outsideAvailableHours": "Outside serving hours",
-    "preparationTime": "Ready in about {value} min",
-    "promoUntil": "Offer ends {date}",
-    "recommended": "Recommended",
-    "selectAtLeast": "Select at least {count}",
-    "selectUpTo": "Select up to {count}",
     "servingTemperatureLevels": {
       "Hot": "Hot",
       "LessIce": "Less ice",
@@ -159,7 +90,13 @@
       "RegularIce": "Regular ice",
       "Warm": "Warm"
     },
-    "stockLeft": "Only {stock} left",
+    "spiceLevels": {
+      "ExtraSpicy": "Extra spicy",
+      "LittleSpicy": "Slightly spicy",
+      "MediumSpicy": "Medium spicy",
+      "MildSpicy": "Mild",
+      "NotSpicy": "Not spicy"
+    },
     "sweetnessLevels": {
       "FullSugar": "Full sugar",
       "HalfSugar": "Half sugar",
@@ -171,8 +108,7 @@
   },
   "mode": {
     "counter": {
-      "label": "In-store takeout",
-      "unavailable": "Unavailable for in-store takeout"
+      "label": "In-store takeout"
     },
     "dineIn": {
       "label": "Dine-in",
@@ -186,24 +122,17 @@
       "tableNumber": {
         "label": "Table",
         "value": "Table {tableNumber}"
-      },
-      "unavailable": "Unavailable for dine-in"
+      }
     },
     "driveThru": {
-      "label": "Meow-thru",
-      "unavailable": "Unavailable for Meow-thru"
+      "label": "Meow-thru"
     },
     "pickup": {
-      "label": "Online pickup",
-      "unavailable": "Unavailable for online pickup"
+      "label": "Online pickup"
     },
     "storeSlug": {
-      "selectTable": "Select a table",
       "tableNumber": {
-        "latest": "New arrivals",
-        "new": "New",
         "search": {
-          "noResults": "No matching items found",
           "placeholder": "Please enter your menu name"
         },
         "stepper": {
@@ -216,9 +145,7 @@
           "complete": {
             "label": "Complete"
           }
-        },
-        "top": "TOP",
-        "topSold": "Best sellers"
+        }
       }
     }
   },

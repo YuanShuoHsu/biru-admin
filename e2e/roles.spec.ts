@@ -164,19 +164,12 @@ const ACTIONS: {
   {
     allowed: "OWNER",
     denied: "MEMBER",
-    entries: (page) => [
-      page.getByRole("button", { name: "Add item" }),
-      page.getByRole("button", { name: "Delete item" }),
-    ],
-    name: "menu items",
+    entries: (page) => [page.getByRole("button", { name: "Edit section" })],
+    name: "menu sections",
     open: async (page) => {
       await page.goto("/en/menus/sections");
-      await page
-        .getByRole("row", { name: /Coffee/ })
-        .getByRole("button", { name: "View items" })
-        .click();
 
-      return page.getByRole("gridcell", { name: "Latte", exact: true });
+      return page.getByRole("gridcell", { name: "Coffee", exact: true });
     },
   },
   {
@@ -187,7 +180,10 @@ const ACTIONS: {
     open: async (page) => {
       await page.goto("/en/organizations/e2e-store/members");
 
-      return page.getByRole("gridcell", { name: "E2E member", exact: true });
+      // 其他測試會加入新成員，把固定的成員擠到下一頁，用角色認
+      return page
+        .getByRole("gridcell", { name: "Member", exact: true })
+        .first();
     },
   },
   {
@@ -198,7 +194,10 @@ const ACTIONS: {
     open: async (page) => {
       await page.goto("/en/cash-devices");
 
-      return page.getByText("No rows.");
+      return page.getByRole("gridcell", {
+        name: "E2E cash device",
+        exact: true,
+      });
     },
   },
   {

@@ -52,6 +52,8 @@ import { styled } from "@mui/material/styles";
 import { useAuthStore } from "@/providers/auth-store-provider";
 import { useCountdownStore } from "@/providers/countdown-store-provider";
 
+import { getEmailCountdownKey } from "@/stores/countdown-store";
+
 import { getHref } from "@/utils/href";
 import {
   handleMouseDownPassword,
@@ -126,12 +128,13 @@ const AuthSignIn = ({ redirectTo, rememberMe }: AuthSignInProps) => {
     };
 
   const completeSignIn = async (email: string) => {
-    const { data: session } = await authClient.getSession();
-    setSession(session);
+    const { data: session, error } = await authClient.getSession();
+    if (!error) setSession(session);
 
     const canAccessAdmin =
+      !!error ||
       session?.user.role === "admin" ||
-      !!(await authClient.organization.list()).data?.length;
+      (await authClient.organization.list()).data?.length !== 0;
 
     if (!canAccessAdmin) {
       router.replace(
@@ -148,6 +151,7 @@ const AuthSignIn = ({ redirectTo, rememberMe }: AuthSignInProps) => {
     });
 
     router.replace(redirectTo || DEFAULT_AUTHENTICATED_ROUTE);
+    if (error) router.refresh();
   };
 
   const passkeyErrorMessage = ({
@@ -198,7 +202,12 @@ const AuthSignIn = ({ redirectTo, rememberMe }: AuthSignInProps) => {
       {
         onError: async ({ error: { code, message } }) => {
           if (code === "EMAIL_NOT_VERIFIED") {
-            if (!items["verify-email"]) {
+            const countdownKey = getEmailCountdownKey(
+              "verify-email",
+              data.email,
+            );
+
+            if (!items[countdownKey]) {
               await authClient.sendVerificationEmail(
                 { email: data.email },
                 {
@@ -206,7 +215,7 @@ const AuthSignIn = ({ redirectTo, rememberMe }: AuthSignInProps) => {
                     enqueueSnackbar(message, { variant: "error" });
                   },
                   onSuccess: () => {
-                    startCountdown("verify-email");
+                    startCountdown(countdownKey);
                   },
                 },
               );

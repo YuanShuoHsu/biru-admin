@@ -7,6 +7,7 @@ import useSWR from "swr";
 
 import { WAITLIST_STATUS_COLORS } from "@/constants/waitlist";
 
+import { useReservationUpdates } from "@/hooks/useReservationUpdates";
 import { useSocketConnection } from "@/hooks/useSocketConnection";
 
 import { menuSocket } from "@/app/socket";
@@ -38,6 +39,7 @@ import WaitlistTicketDialog, {
   WAITLIST_TICKET_FORM_ID,
 } from "../../WaitlistTicketDialog";
 
+import ReservedTables from "@/components/ReservedTables";
 import SelectAllTransferList, {
   type SelectAllTransferListAction,
 } from "@/components/SelectAllTransferList";
@@ -137,9 +139,14 @@ interface AdminWaitlistProps {
 }
 
 const AdminWaitlist = ({
-  organization: { slug: organizationSlug },
+  organization,
   waitlist: initialWaitlist,
 }: AdminWaitlistProps) => {
+  const { closedAt, slug: organizationSlug } = organization;
+  const closed = !!closedAt;
+
+  useReservationUpdates(organization);
+
   const { setDialog } = useDialogStore((state) => state);
 
   const [pendingAction, setPendingAction] = useState<string | null>(null);
@@ -213,9 +220,6 @@ const AdminWaitlist = ({
     });
   };
 
-  const getMaxPartySize = ({ groups }: AdminWaitlistResponse) =>
-    Math.max(...groups.map(({ maxPartySize }) => maxPartySize));
-
   const handleEditDialog = async (ticket: AdminWaitlistTicket) => {
     const latest = (await mutate()) || waitlist;
     const current = latest.tickets.find(({ id }) => id === ticket.id);
@@ -231,7 +235,7 @@ const AdminWaitlist = ({
     setDialog({
       content: (
         <WaitlistTicketDialog
-          maxPartySize={getMaxPartySize(latest)}
+          groups={latest.groups}
           mutate={() => mutate()}
           organizationSlug={organizationSlug}
           ticket={current}
@@ -318,6 +322,7 @@ const AdminWaitlist = ({
     const statusLabel = tWaitlist(`status.${status}`);
 
     return {
+      disabled: () => closed,
       onTransfer: (ids) =>
         confirmBatchTransition(
           ids,
@@ -484,7 +489,7 @@ const AdminWaitlist = ({
         {editable && (
           <Button
             color="inherit"
-            disabled={!!pendingAction}
+            disabled={closed || !!pendingAction}
             onClick={() => handleEditDialog(ticket)}
             size="small"
             variant="outlined"
@@ -499,7 +504,8 @@ const AdminWaitlist = ({
             <Button
               color={color === "default" ? "inherit" : color}
               disabled={
-                !!pendingAction && pendingAction !== `${ticket.id}:${status}`
+                closed ||
+                (!!pendingAction && pendingAction !== `${ticket.id}:${status}`)
               }
               key={status}
               loading={pendingAction === `${ticket.id}:${status}`}
@@ -589,6 +595,7 @@ const AdminWaitlist = ({
         onProcessed={() => mutate()}
         organizationSlug={organizationSlug}
       />
+      <ReservedTables onlyReserved organizationSlug={organizationSlug} />
       <SelectAllTransferList
         columns={columns}
         transferActions={[

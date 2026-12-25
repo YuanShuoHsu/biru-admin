@@ -1,10 +1,12 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import dayjs from "dayjs";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
 import { type BaseSyntheticEvent } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { NumericFormat } from "react-number-format";
+import useSWR from "swr";
 
 import {
   type IngredientWasteFormInput,
@@ -12,26 +14,28 @@ import {
   useIngredientWasteFormSchema,
 } from "./definitions";
 
+import { useShortfallWarning } from "../useShortfallWarning";
+
 import FormBox from "@/components/FormBox";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import { apiClient } from "@/lib/api-client";
 
-import { MenuItem, TextField } from "@mui/material";
+import { Alert, MenuItem, TextField } from "@mui/material";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
 import { wasteReasonValues } from "@/types/api";
-import type { Ingredient } from "@/types/inventory";
+import type {
+  Ingredient,
+  InventoryTransactionListResponse,
+} from "@/types/inventory";
 
 import { getErrorMessage } from "@/utils/errors";
-import type { FetchError } from "@/utils/fetcher";
 import { localize } from "@/utils/locale";
 
-type ShortfallError = FetchError & {
-  info?: { ingredients?: Pick<Ingredient, "id">[] };
-};
+const RECENT_AUTO_WASTE_DAYS = 3;
 
 interface IngredientWasteDialogProps {
   ingredient: Ingredient;
@@ -44,10 +48,13 @@ const IngredientWasteDialog = ({
 }: IngredientWasteDialogProps) => {
   const { closeDialog, setDialog } = useDialogStore((state) => state);
 
+  const format = useFormatter();
   const locale = useLocale();
 
   const tCommon = useTranslations("common");
   const tInventory = useTranslations("inventory");
+
+  const warnShortfalls = useShortfallWarning();
 
   const ingredientWasteFormSchema = useIngredientWasteFormSchema();
   const {
@@ -55,7 +62,6 @@ const IngredientWasteDialog = ({
     formState: { errors, isSubmitted },
     handleSubmit,
     register,
-    setError,
     setValue,
   } = useForm<IngredientWasteFormInput, unknown, IngredientWasteFormOutput>({
     defaultValues: { note: "", quantity: "", wasteReason: "" },
@@ -65,18 +71,30 @@ const IngredientWasteDialog = ({
   const quantity = useWatch({ control, name: "quantity" });
   const wasteReason = useWatch({ control, name: "wasteReason" });
 
+  const { data: expiredWaste } = useSWR<InventoryTransactionListResponse>(
+    wasteReason === "expired" &&
+      `/api/ingredients/${ingredient.id}/inventory-transactions?filterField=wasteReason&filterOperator=is&filterValue=expired&limit=100`,
+  );
+  const autoWastes = expiredWaste?.data.filter(
+    ({ createdAt, createdBy }) =>
+      !createdBy && dayjs().diff(createdAt, "day") < RECENT_AUTO_WASTE_DAYS,
+  );
+
   const onSubmitHandler = async (values: IngredientWasteFormOutput) => {
     try {
       setDialog({ confirmLoading: true });
 
-      await apiClient.POST("/api/ingredients/{ingredientId}/waste", {
-        params: { path: { ingredientId: ingredient.id } },
-        body: {
-          note: values.note || null,
-          quantity: values.quantity,
-          wasteReason: values.wasteReason,
+      const { data } = await apiClient.POST(
+        "/api/ingredients/{ingredientId}/waste",
+        {
+          params: { path: { ingredientId: ingredient.id } },
+          body: {
+            note: values.note || null,
+            quantity: values.quantity,
+            wasteReason: values.wasteReason,
+          },
         },
-      });
+      );
 
       enqueueSnackbar(
         tInventory("ingredients.actions.recordWaste.success", {
@@ -88,10 +106,9 @@ const IngredientWasteDialog = ({
       closeDialog();
 
       mutate();
+      warnShortfalls(data?.shortfalls ?? []);
     } catch (error) {
-      if ((error as ShortfallError).info?.ingredients?.length)
-        setError("quantity", { message: getErrorMessage(error) });
-      else enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+      enqueueSnackbar(getErrorMessage(error), { variant: "error" });
 
       setDialog({ confirmLoading: false });
     }
@@ -160,6 +177,18 @@ const IngredientWasteDialog = ({
           </MenuItem>
         ))}
       </TextField>
+      {!!autoWastes?.length && (
+        <Alert severity="warning">
+          {tInventory("ingredients.actions.recordWaste.autoWasted", {
+            entries: format.list(
+              autoWastes.map(
+                ({ createdAt, quantity }) =>
+                  `${format.number(Math.abs(Number(quantity)), { maximumFractionDigits: 3 })} ${tInventory(`units.${ingredient.unitCode}`)}${tCommon("parenthesisOpen")}${format.dateTime(new Date(createdAt), "short")}${tCommon("parenthesisClose")}`,
+              ),
+            ),
+          })}
+        </Alert>
+      )}
       <TextField
         error={!!errors.note}
         fullWidth

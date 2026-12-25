@@ -10,6 +10,14 @@
       "title": "补开发票"
     },
     "label": "操作",
+    "printDetail": {
+      "blocked": {
+        "notConfigured": "尚未设置发票打印机，无法打印明细",
+        "offline": "发票打印机离线，无法打印明细"
+      },
+      "success": "已将订单 {orderNumber} 的明细送到发票打印机",
+      "title": "打印明细"
+    },
     "printInvoice": {
       "blocked": {
         "queued": "发票正在等待打印机",
@@ -66,6 +74,7 @@
     "updateStatus": {
       "confirm": {
         "cancel": "确定要取消订单 <bold>{orderNumbers}</bold> 吗？此操作无法撤销。",
+        "cashReceived": "请先确认已收到现金，共 <bold>{amount}</bold>。",
         "default": "确定要将订单 <bold>{orderNumbers}</bold> 变更为 <statusText>{status}</statusText> 吗？"
       },
       "success": "已将订单 {orderNumbers} 更新为「{status}」",
@@ -80,6 +89,7 @@
     },
     "voidInvoice": {
       "confirm": "确定要作废发票 <bold>{invoiceNumber}</bold> 吗？作废后无法恢复；系统会立即以下方的买受人信息重新开立一张。已开过折让或已跨税期的发票无法作废。",
+      "confirmWithoutReissue": "确定要作废发票 <bold>{invoiceNumber}</bold> 吗？作废后无法恢复，而且这张订单不会再重新开立发票。请先确认款项没有收下或已经退还，并收回已打印的纸质发票。已开过折让或已跨税期的发票无法作废。",
       "customerIdentifier": {
         "helperText": "留空则沿用原发票的买受人信息",
         "label": "更正统一编号"
@@ -91,7 +101,8 @@
       },
       "reason": {
         "label": "作废原因",
-        "placeholder": "例如：统编开错"
+        "placeholder": "例如：统编开错",
+        "placeholderWithoutReissue": "例如：订单取消"
       },
       "success": "订单 {orderNumber} 的发票已作废",
       "title": "作废发票"
@@ -103,20 +114,64 @@
     "tooltip": "绿界待处理项目",
     "type": {
       "callbackFailed": "绿界通知验签或处理失败",
+      "invoiceNotVoided": "订单已取消但发票仍有效；确认款项没有收下或已退还后，到订单列表搜索订单编号并作废发票",
       "invoiceOverdue": "订单已付款但发票迟未开立",
+      "invoicePrintUnknown": "发票打印结果不明，请到订单列表搜索订单编号，确认有没有打印出来",
       "invoiceSettlementFailed": "退款完成但发票未作废也未折让",
       "invoiceStuck": "发票卡在开立中，需至绿界后台确认",
       "paymentProblem": "绿界回报付款异常",
-      "refundUnconfirmed": "退刷结果未确认，可退数量被占住"
+      "prepaidNotIssued": "预购券已付款，但绿界还没发券；请到“会员预购券”搜索订单编号查看",
+      "refundUnconfirmed": "退刷结果未确认，可退数量被占住",
+      "staffMealInvoiceNotCorrected": "员工餐已退掉或取消，但视为销售的发票没有跟着更正；请到绿界后台作废，过了可作废期间就开折让",
+      "unmatchedPayment": "收到付款但无法计入订单，需要退回"
+    },
+    "unmatchedPayment": {
+      "amount": "退款金额",
+      "confirm": {
+        "label": "已退款",
+        "title": "确认已经退款？",
+        "content": "请确认已在支付平台全额退回 {amount}（绿界交易编号 {tradeNo}）。按下后会记录您的账号与时间，顾客会收到退回完成通知，且无法撤销。",
+        "success": "订单 {orderNumber} 的付款已标记为已退款"
+      },
+      "guide": {
+        "failed": "自动退刷被绿界拒绝。店长请到绿界厂商后台，依交易编号全额退刷，再按“已退款”。",
+        "manual": "店长请到{platform}，依交易编号全额退款，再按“已退款”。",
+        "pending": "等待系统自动退回，不需要处理。"
+      },
+      "merchantTradeNo": "特店交易编号",
+      "paymentMethod": "付款方式",
+      "platform": {
+        "iPASS": "iPASS MONEY 商户后台",
+        "Jkopay": "街口支付商户后台",
+        "TWQR": "欧付宝商户后台或 App",
+        "WeiXin": "欧付宝商户后台或 App"
+      },
+      "reason": {
+        "label": "原因",
+        "options": {
+          "amountMismatch": "付款金额与订单金额不符",
+          "cancelled": "付款时订单已取消，且无法恢复",
+          "duplicate": "同一张订单重复付款"
+        }
+      },
+      "recognized": "不能退的付款",
+      "recognizedValue": "{tradeNo}（订单已认列）",
+      "tradeNo": "绿界交易编号"
     }
   },
   "board": {
+    "cashDue": "应收现金 {amount}",
     "empty": "目前没有订单",
     "title": "订单看板"
   },
   "confirmationNumber": "订单编号",
   "createdAt": "创建时间",
   "customerEmail": "顾客电子邮箱",
+  "customerMilestone": {
+    "brand": "全品牌第 {serial, number} 位顾客",
+    "store": "本店第 {serial, number} 位顾客",
+    "reached": "{orderNumber} 号订单的客人是{milestones}，可以当场颁奖"
+  },
   "customerName": "顾客姓名",
   "customerTelephone": "顾客电话",
   "detail": {
@@ -149,6 +204,12 @@
     },
     "items": {
       "participant": "点餐人：{nickname}",
+      "prepaidUsed": "以预购券抵 {count} 份",
+      "promotion": "{name}：每份减 {amount}",
+      "staffBenefit": {
+        "drink": "员工免费饮料，时价 {amount}",
+        "meal": "免费员工餐，时价 {amount}"
+      },
       "title": "订单明细"
     },
     "notifications": {
@@ -159,8 +220,19 @@
       },
       "failed": "验签失败",
       "handled": "已更新订单",
+      "refundOperator": "由 {name}（{email}）标记已退款",
+      "refundStatus": {
+        "failed": "自动退刷失败",
+        "manual": "待店长退款",
+        "pending": "待退回",
+        "refunded": "已退回"
+      },
       "title": "付款通知记录",
       "unhandled": "未更新订单"
+    },
+    "prepaidPurchase": {
+      "label": "购买预购券",
+      "manage": "购买预购券（查看或退券）"
     },
     "refunds": {
       "allowanceNo": "折让单号",
@@ -176,6 +248,7 @@
         "voided": "发票已作废"
       },
       "invoiceError": "发票错误",
+      "items": "退款品项",
       "note": "说明",
       "operator": "操作人员",
       "operatorEmail": "操作人员邮箱",
@@ -187,6 +260,7 @@
         "longWait": "等候过久",
         "customerMistake": "顾客点错",
         "customerCancelled": "顾客取消",
+        "customerSelfCancelled": "顾客自行取消",
         "storeClosed": "门店停业",
         "other": "其他"
       },
@@ -227,6 +301,7 @@
     "disconnected": "实时连接中断，改为每 {seconds} 秒刷新…",
     "empty": "目前没有制作中的订单",
     "orderCount": "{count} 张订单",
+    "ownCup": "自带杯：收到杯子才做",
     "refunded": "已退款",
     "sound": {
       "hint": "点「开始」后，新订单进来时会播放提示音",
@@ -287,6 +362,7 @@
     "neverSeen": "尚未连接过",
     "tooltip": "最后连接：{lastSeenAt}。离线期间打印发票会改用浏览器；打印机恢复后，排队中的发票会自动打印。"
   },
+  "refundedAmount": "已退金额",
   "reviews": {
     "actions": {
       "deleteReply": {

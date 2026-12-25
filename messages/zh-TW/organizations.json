@@ -80,7 +80,81 @@
     }
   },
   "createdAt": "建立時間",
+  "diningTables": {
+    "actions": {
+      "batchDelete": {
+        "cancel": "取消批次刪除桌位",
+        "submit": "刪除所選桌位（{count}）",
+        "title": "批次刪除桌位"
+      },
+      "batchUpdate": {
+        "cancel": "取消批次編輯桌位",
+        "submit": "編輯所選桌位（{count}）",
+        "title": "批次編輯桌位"
+      },
+      "create": {
+        "success": "已新增 {count} 張桌位",
+        "title": "新增桌位"
+      },
+      "delete": {
+        "confirm": "確定要刪除 <bold>{tables}</bold> 嗎？包含這些桌號的併桌組合會一起刪除，桌面上的 QR code 也不能再點餐。",
+        "success": "已刪除 {tables}",
+        "title": "刪除桌位"
+      },
+      "label": "操作",
+      "update": {
+        "hint": "只影響之後的訂位，已經訂好的不會重新排桌。",
+        "success": "已更新 {tables}",
+        "title": "編輯桌位"
+      }
+    },
+    "blocked": {
+      "hint": "以下訂位還沒結束，請先到「訂位」頁換桌或取消，再刪除桌位。",
+      "title": "桌位還有訂位"
+    },
+    "combinations": {
+      "actions": {
+        "create": {
+          "success": "已新增併桌組合 {tables}",
+          "title": "新增併桌組合"
+        },
+        "delete": {
+          "confirm": "確定要刪除併桌組合 <bold>{tables}</bold> 嗎？已經訂好的訂位不受影響。",
+          "success": "已刪除併桌組合 {tables}",
+          "title": "刪除併桌組合"
+        }
+      },
+      "hint": "沒有合適的單張桌可以排時，訂位才會用這裡的組合併桌。只加實際能靠在一起的桌子。",
+      "label": "可以併桌的組合",
+      "tables": "桌號"
+    },
+    "firstTable": "起始桌號",
+    "hint": "訂位會照這裡的桌號和人數自動排桌，全店最多可坐 {seats} 人。",
+    "label": "桌位",
+    "lastTable": {
+      "helperText": "一次新增連續的桌號；只加一張時填同一個號碼",
+      "label": "結束桌號"
+    },
+    "maxPartySize": {
+      "helperText": "這張桌最多坐幾人，也用來算全店座位數",
+      "label": "最多人數"
+    },
+    "minPartySize": {
+      "helperText": "至少幾人才排這張桌",
+      "label": "最少人數"
+    },
+    "table": "{number} 桌",
+    "tableNumber": "桌號"
+  },
   "ecpayMerchants": {
+    "creditCheckCode": {
+      "helperText": "在綠界廠商後台「信用卡收單」的「信用卡授權資訊」查得到。沒填的話，退款前查不到這筆刷卡關帳了沒，當天的退款和顧客自行取消可能會被綠界拒絕，要等隔天早上再退。",
+      "invalid": "商家檢查碼為 1–10 個數字",
+      "keepHelperText": "已設定。特店編號不變時，留空會沿用。",
+      "label": "商家檢查碼",
+      "optionalLabel": "商家檢查碼（選填）",
+      "set": "已設定"
+    },
     "hash": {
       "description": "HashKey 與 HashIV 只能寫入，儲存後不會再顯示；更新特店時要重新輸入。",
       "invalid": "須為 16 個英文字母或數字"
@@ -88,7 +162,7 @@
     "invoice": {
       "label": "電子發票",
       "remove": {
-        "confirm": "確定要移除這間門市的發票特店嗎？統一編號與稅籍日期會保留。",
+        "confirm": "確定要移除這間門市的發票特店嗎？移除後正式環境開不出新的發票，之前開的仍可作廢和折讓，金鑰會加密保留供這些用途。統一編號與稅籍日期也會保留。",
         "success": "已移除發票特店",
         "title": "移除發票特店"
       },
@@ -101,13 +175,21 @@
     "notSet": "未設定",
     "payment": {
       "label": "金流",
+      "merchantIdHelperText": "同一個特店編號給多間門市用時，金鑰會一起更新。",
       "remove": {
-        "confirm": "確定要移除這間門市的金流特店嗎？",
+        "confirm": "確定要移除這間門市的金流特店嗎？之前用這個特店收的款仍可在這裡退，金鑰會加密保留供退款使用。",
         "success": "已移除金流特店",
         "title": "移除金流特店"
       },
       "success": "已更新金流特店",
       "update": "設定金流特店"
+    },
+    "paymentResolution": {
+      "brand": "用品牌的特店收款",
+      "franchiseMissingCredentials": "不能線上付款：加盟門市要先設定自己的金流特店",
+      "label": "線上付款",
+      "store": "用這間門市的特店收款",
+      "unclassified": "不能線上付款：還沒設定經營型態"
     }
   },
   "inStore": {
@@ -115,25 +197,16 @@
       "label": "櫃台點餐 QR code"
     },
     "dineIn": {
-      "actions": {
-        "updateTableCount": {
-          "success": "成功更新 {name} 的內用桌數",
-          "title": "設定內用桌數"
-        }
-      },
       "label": "桌面點餐 QR code",
+      "manageTables": "管理桌位",
       "tableCount": {
-        "helperText": "桌號為 1 到此數，最多 {max} 桌；調少後，超出範圍的桌號 QR code 會失效",
         "label": "內用桌數",
-        "notSet": "尚未設定內用桌數，設定後才能產生桌號 QR code",
-        "placeholder": "請輸入您的內用桌數",
+        "notSet": "還沒有桌位，新增後才能產生桌號 QR code",
         "value": "{count} 桌"
       },
       "tableNumber": {
         "helperText": "QR code 印出後長期有效，請貼在對應桌號的桌面上",
-        "invalid": "桌號請輸入 1 到 {count}",
-        "label": "桌號",
-        "placeholder": "請輸入桌號"
+        "label": "桌號"
       }
     },
     "diningRules": {
@@ -178,22 +251,34 @@
         "placeholder": "例如：吧台"
       },
       "remove": "刪除工作站",
-      "removeConfirm": "刪除「{name}」後，使用此工作站的分類與品項會改為不指定工作站，在所有工作站顯示。若有舊的工作單印表機使用此工作站，也會一併刪除，且無法還原。確定要刪除嗎？",
+      "removeConfirm": "刪除「{name}」後，使用此工作站的分類與品項會改為不指定工作站，在所有工作站顯示。確定要刪除嗎？",
       "removeSuccess": "已刪除「{name}」",
       "rename": "重新命名",
       "renameSuccess": "已將工作站改名為「{name}」"
     },
     "label": "現場點餐",
+    "print": {
+      "allTables": "列印全部桌卡",
+      "allTablesConfirm": "發票印表機會印出 {count} 張 58×90 mm 桌卡，一桌一張，文字用後台目前的語言。確定要列印嗎？",
+      "blocked": {
+        "notConfigured": "尚未設定發票印表機，無法列印",
+        "offline": "發票印表機離線，無法列印"
+      },
+      "description": "用發票印表機印出 58×90 mm 小單，文字用後台目前的語言",
+      "slip": "列印小單",
+      "success": "已送到發票印表機",
+      "waitlist": "列印候位卡"
+    },
     "qrSecret": {
-      "description": "QR code 外流（例如被拍下來貼到網路上）時才需要更換。更換後，所有已印出的桌面、櫃台、得來速、候位入口 QR code 立即失效，要重新下載換上；已掃碼的顧客也要重新掃描。",
+      "description": "QR code 外流（例如被拍下來貼到網路上）時才需要更換。更換後，所有已印出的桌面、櫃台、得來速、候位入口 QR code 立即失效，要重新列印換上；已掃碼的顧客也要重新掃描。",
       "label": "QR code 更換",
       "neverRotated": "尚未更換過",
       "restore": "換回上一組",
       "restoreConfirm": "換回後，上次更換前印出的 QR code 恢復有效，目前的 QR code 立即失效。確定要換回嗎？",
       "restoreSuccess": "已換回上一組 QR code",
       "rotate": "更換 QR code",
-      "rotateConfirm": "更換後，所有已印出的桌面、櫃台、得來速、候位入口 QR code 立即失效，要重新下載換上；換好之前顧客無法掃碼點餐或取號。按錯可以再換回上一組。確定要更換嗎？",
-      "rotateSuccess": "已更換 QR code，請重新下載並換上",
+      "rotateConfirm": "更換後，所有已印出的桌面、櫃台、得來速、候位入口 QR code 立即失效，要重新列印換上；換好之前顧客無法掃碼點餐或取號。按錯可以再換回上一組。確定要更換嗎？",
+      "rotateSuccess": "已更換 QR code，請重新列印並換上",
       "rotatedAt": "上次更換"
     },
     "waitlist": {
@@ -298,6 +383,17 @@
     "label": "位置"
   },
   "logo": "標誌",
+  "manualPrint": {
+    "copies": {
+      "label": "份數"
+    },
+    "description": "用發票印表機印出純文字便條",
+    "text": {
+      "label": "便條內容",
+      "placeholder": "例如：明天早上先解凍鮮蝦 2 包"
+    },
+    "title": "列印便條"
+  },
   "members": {
     "actions": {
       "batchRemoveMember": {
@@ -393,16 +489,40 @@
     "label": "加入狀態",
     "notJoined": "未加入"
   },
+  "menuSettings": {
+    "actions": {
+      "updateMenuSettings": {
+        "success": "成功更新 {name} 的菜單權限",
+        "title": "編輯菜單權限"
+      }
+    },
+    "allowLocalMenuItems": {
+      "helperText": "開放後，門市可自行新增獨家的分類、品項與客製化選項。未開放時只能上架品牌商品目錄的品項，既有的獨家項目只有平台管理員能修改。",
+      "label": "門市獨家品項"
+    },
+    "allowLocalPricing": {
+      "helperText": "開放後，門市可自訂售價、促銷價與客製化選項加價。未開放時門市不能改價：沒有自訂售價的品項使用品牌建議售價，並自動套用品牌促銷價；已自訂的售價會保留。",
+      "label": "門市自訂售價"
+    },
+    "label": "菜單權限",
+    "status": {
+      "allowed": "開放",
+      "notAllowed": "未開放"
+    }
+  },
   "name": {
     "label": "組織名稱",
     "placeholder": "請輸入您的組織名稱"
   },
   "operatingType": {
+    "label": "經營型態",
     "options": {
       "direct": "直營",
       "franchise": "加盟",
       "unclassified": "未分類"
-    }
+    },
+    "success": "已更新經營型態",
+    "update": "設定經營型態"
   },
   "points": {
     "adjust": {
@@ -432,7 +552,7 @@
       "createdAt": "建立時間",
       "expiresAt": "到期日",
       "note": "調整原因",
-      "orderNumber": "訂單編號",
+      "confirmationNumber": "訂單編號",
       "points": "貓罐頭",
       "remainingPoints": "剩餘貓罐頭",
       "type": "類型",
@@ -468,6 +588,7 @@
       "label": "操作",
       "remove": {
         "confirm": "確定要刪除 <bold>{period}</bold> 的特殊營業日嗎？",
+        "pastDays": "這段期間已經開始，刪除後已過的日期也會改以平常的營業時間計算，可能影響損益平衡的營業日數。要提早恢復營業，請改為編輯結束日期。",
         "success": "已刪除特殊營業日",
         "title": "刪除特殊營業日"
       },
@@ -485,15 +606,20 @@
       "process": {
         "confirm": "確定要取消並通知以下項目嗎？處理後無法復原。",
         "manualRefund": "{count} 筆需另外退款的訂單不會處理",
-        "refund": "{count} 筆已付款訂單經綠界全額退款，並寄信通知顧客",
+        "refund": "取消 {count} 筆已付款訂單，已付金額全額退回，並寄信通知顧客",
+        "reservations": "取消 {count} 筆訂位，並寄信通知顧客",
         "tickets": "取消 {count} 個候位號碼，並寄信通知顧客",
         "title": "取消並通知",
-        "unpaid": "取消 {count} 筆未付款訂單"
+        "unpaid": "取消 {count} 筆未付款訂單，並寄信通知顧客"
       },
       "refundOrders": {
-        "label": "可經綠界退款的訂單（{count} 筆）"
+        "label": "可自動取消並退款的訂單（{count} 筆）"
+      },
+      "reservations": {
+        "label": "訂位（{count} 筆）"
       },
       "results": {
+        "interrupted": "其餘項目還沒有確認結果，請再按一次「取消並通知」；已處理的不會重複退款。",
         "retry": "處理失敗的項目維持原狀，可再按一次「取消並通知」。",
         "status": {
           "cancelled": "已取消",
@@ -538,6 +664,67 @@
     "label": "狀態",
     "open": "營業中",
     "closed": "已停業"
+  },
+  "tablets": {
+    "label": "平板",
+    "hint": "在店內平板打開下方的平板模式網址後，按「新增平板」輸入畫面上的 8 碼；也可以用手機掃描平板上的 QR code，會直接帶入代碼。",
+    "link": {
+      "title": "平板模式網址",
+      "description": "要設定新平板，或平板主畫面上的圖示不見時，用平板掃描這個 QR code，或在平板的瀏覽器輸入網址。",
+      "qrCode": "打開平板模式的 QR code",
+      "url": "網址",
+      "steps": {
+        "order": "第一次設定時先完成綁定，再把這一頁加到主畫面，之後點「平板模式」圖示就能打開。",
+        "ipad": "iPad：用 Safari 打開，點「分享」→「檢視更多內容」→「加入主畫面」，開啟「打開為網頁 App」，再點「加入」。",
+        "android": "Android 平板：用 Chrome 打開，點網址列右側的「更多」→「安裝並建立捷徑」→「安裝」。",
+        "restore": "圖示被刪掉時，照同樣的步驟加回來。如果又出現綁定代碼，請重新核准，並撤銷清單裡舊的那一台。"
+      }
+    },
+    "pairing": {
+      "action": "核准這台平板",
+      "message": "平板代碼 {code} 等待核准，將綁定到「{name}」。核准前請確認這台平板放在這間門市。",
+      "selectStore": "請選擇平板所在的門市"
+    },
+    "actions": {
+      "label": "操作",
+      "create": {
+        "title": "新增平板",
+        "success": "已核准「{name}」，平板會在幾秒內自動進入平板模式"
+      },
+      "revoke": {
+        "title": "撤銷平板",
+        "confirm": "確定要撤銷 <bold>{name}</bold> 嗎？這台平板的綁定會立即失效，要再使用必須重新綁定。",
+        "success": "已撤銷「{name}」"
+      }
+    },
+    "code": {
+      "label": "綁定代碼",
+      "placeholder": "例如 ABCD2345",
+      "helperText": "平板畫面上顯示的 8 碼，10 分鐘內有效"
+    },
+    "name": {
+      "label": "名稱",
+      "placeholder": "例如：櫃台左"
+    },
+    "purpose": {
+      "label": "用途",
+      "order": "點餐",
+      "waitlist": "候位取號",
+      "helperText": {
+        "order": "只能內用或外帶點餐，不能取號",
+        "waitlist": "只能取候位號碼，不能點餐"
+      }
+    },
+    "claimed": {
+      "label": "狀態",
+      "true": "使用中",
+      "false": "尚未領取"
+    },
+    "lastSeenAt": {
+      "label": "最後上線",
+      "never": "尚未上線"
+    },
+    "createdAt": "新增時間"
   },
   "taxRegistration": {
     "label": "稅籍",
@@ -594,9 +781,6 @@
     },
     "createdAt": "建立時間",
     "label": "團隊",
-    "members": {
-      "empty": "此團隊尚無成員"
-    },
     "name": {
       "label": "團隊名稱",
       "placeholder": "請輸入您的團隊名稱"
