@@ -322,6 +322,49 @@
     "total": "Personnel cost",
     "unpublished": "{count, plural, one {# employee} other {# employees}} active this month without a published payslip {count, plural, one {is} other {are}} not included."
   },
+  "referrals": {
+    "label": "Referrals",
+    "report": {
+      "converted": "Made a first purchase",
+      "coupons": "Coupons issued",
+      "discount": "Discount given",
+      "empty": "No referred first orders this month",
+      "label": "Results",
+      "note": "Store figures count first orders that used the first-order coupon and were picked up, excluding fully refunded ones. Rewards that were taken back aren't included.",
+      "orders": "Referred first orders",
+      "points": "Cat Treats issued",
+      "referred": "Friends joined",
+      "rewarded": "Rewards earned by referrers",
+      "store": "Store"
+    },
+    "setting": {
+      "isEnabled": {
+        "hint": "When off, members don't see the referral program or enter codes. Referrers still get their reward for friends who already joined.",
+        "label": "Open the referral program"
+      },
+      "label": "Program settings",
+      "monthlyRewardLimit": {
+        "hint": "Counted by calendar month in Taiwan time. Rewards beyond the limit aren't made up later",
+        "label": "Rewards per member per month",
+        "value": "{count, plural, one {# reward} other {# rewards}}"
+      },
+      "referredCoupon": {
+        "hint": "Must be first purchase only, and not public, claimable, auto-issued, or redeemable with Cat Treats",
+        "label": "Friend's first-order coupon"
+      },
+      "referrerReward": "Referrer's reward",
+      "status": {
+        "label": "Status",
+        "off": "Closed",
+        "on": "Open"
+      },
+      "unavailable": "Coupon {codes} is disabled, expired, or used up. Members can't enter codes while the first-order coupon is unavailable, and referrers wait until their reward can be issued.",
+      "update": {
+        "success": "Program settings updated",
+        "title": "Edit program settings"
+      }
+    }
+  },
   "sales": {
     "discount": "Discount",
     "dislikes": "Dislikes",

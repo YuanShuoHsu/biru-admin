@@ -62,6 +62,7 @@ import { useUpdateQuery } from "@/hooks/useUpdateQuery";
 
 import {
   CardGiftcard,
+  Diversity3,
   Download,
   EmojiEvents,
   Settings,
@@ -1656,6 +1657,14 @@ const Reports = ({
               variant="outlined"
             >
               {tReports("customerRewards.label")}
+            </Button>
+            <Button
+              disabled={loading}
+              href={navItem("/reports/referrals").to}
+              startIcon={<Diversity3 />}
+              variant="outlined"
+            >
+              {tReports("referrals.label")}
             </Button>
           </>
         )}

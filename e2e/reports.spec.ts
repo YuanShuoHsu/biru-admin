@@ -255,6 +255,40 @@ test("sets the store's leaderboard and milestone rewards", async ({
   await expect(page.getByText(`Customer No. 1: ${code}`)).toBeVisible();
 });
 
+test("opens the referral program and shows its results", async ({
+  page,
+  salesStore: { slug },
+  storeAdmin,
+}) => {
+  const code = `E2E-${randomUUID().slice(0, 8).toUpperCase()}`;
+  await json(
+    await storeAdmin.post(`${API_URL}/api/coupons`, {
+      data: {
+        code,
+        discountType: "fixed",
+        discountValue: 20,
+        isPublic: false,
+        newCustomerOnly: true,
+      } satisfies Partial<CreateCouponDto>,
+    }),
+  );
+
+  await openReport(page, slug, "customers");
+  await page.getByRole("link", { name: "Referrals" }).click();
+  const title = "Edit program settings";
+  const dialog = await openDialog(page, title);
+  await chooseOption(page, "Friend's first-order coupon", code);
+  await dialog
+    .getByRole("textbox", { name: "Number of Cat Treats" })
+    .fill("50");
+  await confirmDialog(page, title);
+
+  await expect(page.getByText("Open", { exact: true })).toBeVisible();
+  await expect(page.getByText(code, { exact: true })).toBeVisible();
+  await expect(page.getByText("50 Cat Treats")).toBeVisible();
+  await expect(page.getByText("Friends joined")).toBeVisible();
+});
+
 test("shows the store's sales on the dashboard for the chosen period", async ({
   page,
   salesStore: { slug },
