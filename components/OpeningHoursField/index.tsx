@@ -286,7 +286,7 @@ const OpeningHoursField = ({
         return (
           <StyledStack key={id}>
             <ScheduleGrid container spacing={2}>
-              <Grid size={{ xs: 12, sm: "auto" }}>
+              <Grid size={12}>
                 <StyledToggleButtonGroup
                   disabled={disabled}
                   onChange={(_, newDays: Day[]) =>
@@ -317,7 +317,7 @@ const OpeningHoursField = ({
                   </FormHelperText>
                 )}
               </Grid>
-              <StyledGrid size={{ xs: 12, sm: "grow" }}>
+              <StyledGrid size={12}>
                 <TimePicker
                   ampm={false}
                   disabled={disabled}
