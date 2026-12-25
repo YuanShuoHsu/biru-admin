@@ -48,11 +48,27 @@ const OrganizationsSlugEcpayMerchants = ({
 
   const tOrganizations = useTranslations("organizations");
 
+  const handleOperatingTypeUpdated = async (
+    updated: OrganizationOperatingType,
+  ) => {
+    setOperatingType(updated);
+
+    try {
+      setMerchants(
+        await fetcher<EcpayMerchants>(
+          `/api/organizations/${organizationId}/ecpay-merchants`,
+        ),
+      );
+    } catch (error) {
+      enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+    }
+  };
+
   const handleUpdateOperatingType = () =>
     setDialog({
       content: (
         <UpdateOperatingTypeDialog
-          onUpdated={setOperatingType}
+          onUpdated={handleOperatingTypeUpdated}
           operatingType={operatingType}
           organizationId={organizationId}
         />
@@ -66,6 +82,9 @@ const OrganizationsSlugEcpayMerchants = ({
     setDialog({
       content: (
         <UpdateEcpayMerchantDialog
+          creditCheckCodeConfigured={
+            merchants.payment.creditCheckCodeConfigured
+          }
           kind={kind}
           merchantId={merchants[kind].merchantId}
           onUpdated={setMerchants}
@@ -104,6 +123,27 @@ const OrganizationsSlugEcpayMerchants = ({
       open: true,
       title: tOrganizations(`ecpayMerchants.${kind}.remove.title`),
     });
+
+  const { payment, paymentResolution } = merchants;
+
+  const paymentItems = [
+    {
+      key: "creditCheckCode",
+      label: tOrganizations("ecpayMerchants.creditCheckCode.label"),
+      value: tOrganizations(
+        payment.creditCheckCodeConfigured
+          ? "ecpayMerchants.creditCheckCode.set"
+          : "ecpayMerchants.notSet",
+      ),
+    },
+    {
+      key: "paymentResolution",
+      label: tOrganizations("ecpayMerchants.paymentResolution.label"),
+      value: tOrganizations(
+        `ecpayMerchants.paymentResolution.${paymentResolution.source ?? paymentResolution.reason ?? "unclassified"}`,
+      ),
+    },
+  ];
 
   return (
     <>
@@ -144,6 +184,7 @@ const OrganizationsSlugEcpayMerchants = ({
                   label: tOrganizations("ecpayMerchants.merchantId"),
                   value: merchantId ?? tOrganizations("ecpayMerchants.notSet"),
                 },
+                ...(kind === "payment" ? paymentItems : []),
               ]}
             >
               {configured && (

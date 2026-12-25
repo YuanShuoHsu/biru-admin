@@ -58,9 +58,15 @@ import type { Organization } from "@/types/organizations";
 
 import {
   attendancePath,
+  formatCounterpartShift,
+  formatScheduledShift,
+  formatShiftSwap,
+  getReviewReason,
   getStatutoryLeaveName,
   isRevocationPending,
+  isSwapInvitation,
   isUpcomingOvertime,
+  isUpcomingRelease,
 } from "@/utils/attendance";
 import { getDataGridSearchParams } from "@/utils/dataGrid";
 import {
@@ -90,13 +96,19 @@ const withdrawActionOf = ({
     ? "withdraw"
     : kind === "overtime"
       ? "cancelOvertime"
-      : "cancelLeave";
+      : kind === "release"
+        ? "cancelRelease"
+        : "cancelLeave";
 
 const isCancellable = (
-  request: Pick<AttendanceRequest, "kind" | "startsAt" | "status">,
+  request: Pick<
+    AttendanceRequest,
+    "kind" | "openShiftStatus" | "startsAt" | "status"
+  >,
 ) =>
   (request.kind === "leave" && request.status === "approved") ||
-  isUpcomingOvertime(request);
+  isUpcomingOvertime(request) ||
+  isUpcomingRelease(request);
 
 const StyledButton = styled(Button)({
   alignSelf: "flex-start",
@@ -375,6 +387,62 @@ const Requests = ({
     [format, mutate, organizationSlug, setDialog, tAttendance],
   );
 
+  const handleReviewSwap = useCallback(
+    (request: AttendanceRequest, status: "approved" | "rejected") => {
+      const action = status === "approved" ? "approveSwap" : "rejectSwap";
+
+      const values = {
+        name: request.employeeName,
+        ownPeriod: formatCounterpartShift(format, request),
+        period: formatScheduledShift(format, request),
+      };
+
+      setDialog({
+        content: (
+          <>
+            <DialogContentText>
+              {tAttendance.rich(`requests.actions.${action}.confirm`, {
+                ...values,
+                bold: (chunks) => <strong>{chunks}</strong>,
+              })}
+            </DialogContentText>
+            <DialogContentText>{request.reason}</DialogContentText>
+          </>
+        ),
+        onConfirm: async () => {
+          try {
+            await fetcher(
+              attendancePath(
+                organizationSlug,
+                "org",
+                `shift-swaps/${request.id}/counterpart`,
+              ),
+              {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ status }),
+              },
+            );
+
+            enqueueSnackbar(
+              tAttendance(`requests.actions.${action}.success`, values),
+              { variant: "success" },
+            );
+          } catch (error) {
+            enqueueSnackbar(getErrorMessage(error), {
+              variant: "error",
+            });
+          }
+
+          mutate();
+        },
+        open: true,
+        title: tAttendance(action),
+      });
+    },
+    [format, mutate, organizationSlug, setDialog, tAttendance],
+  );
+
   const date = useCallback(
     (value: string) => format.dateTime(new Date(value), "dateTime"),
     [format],
@@ -419,7 +487,29 @@ const Requests = ({
                 </IconButton>
               </Tooltip>
             </StyledStack>
+          ) : !terminated && isSwapInvitation(row) ? (
+            <StyledStack direction="row">
+              <Tooltip title={tAttendance("approveSwap")}>
+                <IconButton
+                  color="success"
+                  onClick={() => handleReviewSwap(row, "approved")}
+                  size="small"
+                >
+                  <Check fontSize="small" />
+                </IconButton>
+              </Tooltip>
+              <Tooltip title={tAttendance("rejectSwap")}>
+                <IconButton
+                  color="error"
+                  onClick={() => handleReviewSwap(row, "rejected")}
+                  size="small"
+                >
+                  <Close fontSize="small" />
+                </IconButton>
+              </Tooltip>
+            </StyledStack>
           ) : row.status === "pending" ||
+            row.status === "counterpartPending" ||
             (!terminated && isCancellable(row)) ? (
             <StyledStack direction="row">
               <Tooltip
@@ -509,6 +599,15 @@ const Requests = ({
         valueFormatter: (value: string) => date(value),
       },
       {
+        field: "counterpartEmployeeName",
+        filterable: false,
+        headerName: tAttendance("swap.counterpart"),
+        renderCell: renderEmptyableCell,
+        sortable: false,
+        valueGetter: (_value, row: AttendanceRequest) =>
+          formatShiftSwap(tAttendance, format, row),
+      },
+      {
         field: "status",
         filterOperators: enumFilterOperators,
         headerName: tAttendance("status.label"),
@@ -531,6 +630,8 @@ const Requests = ({
         headerName: tAttendance("reviewReason"),
         maxWidth: 320,
         renderCell: renderEmptyableCell,
+        valueGetter: (_value, row: AttendanceRequest) =>
+          getReviewReason(tAttendance, row),
       },
       {
         field: "revocationReason",
@@ -546,8 +647,10 @@ const Requests = ({
       enumFilterOperators,
       enumOptions.kind,
       enumOptions.status,
+      format,
       handleReturn,
       handleReviewRevocation,
+      handleReviewSwap,
       handleWithdraw,
       leaveTypeOptions,
       stringFilterOperators,

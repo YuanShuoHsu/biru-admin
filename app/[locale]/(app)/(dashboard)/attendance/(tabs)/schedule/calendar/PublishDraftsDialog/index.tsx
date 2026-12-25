@@ -2,12 +2,18 @@
 
 import { useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
-import type { SyntheticEvent } from "react";
+import { type SyntheticEvent, useState } from "react";
 import useSWR from "swr";
 
 import FormBox from "@/components/FormBox";
 
-import { Alert, LinearProgress, Typography } from "@mui/material";
+import {
+  Alert,
+  Checkbox,
+  FormControlLabel,
+  LinearProgress,
+  Typography,
+} from "@mui/material";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
@@ -21,21 +27,28 @@ interface PublishDraftsDialogProps {
   drafts: AttendanceShiftDraft[];
   onPublished: () => void;
   organizationSlug: string;
-  shortStaffedCount: number;
 }
 
 const PublishDraftsDialog = ({
   drafts,
   onPublished,
   organizationSlug,
-  shortStaffedCount,
 }: PublishDraftsDialogProps) => {
   const { closeDialog, setDialog } = useDialogStore((state) => state);
 
   const tAttendance = useTranslations("attendance");
+  const tCommon = useTranslations("common");
 
   const path = attendancePath(organizationSlug, "org", "shift-drafts/publish");
-  const ids = drafts.map(({ id }) => id);
+
+  const assigned = drafts.filter(({ employeeId }) => employeeId);
+  const shortStaffedCount = drafts.length - assigned.length;
+
+  const [opensShortStaffed, setOpensShortStaffed] = useState(true);
+
+  const ids = (opensShortStaffed || !assigned.length ? drafts : assigned).map(
+    ({ id }) => id,
+  );
 
   const publish = (dryRun: boolean) =>
     fetcher(path, {
@@ -63,7 +76,18 @@ const PublishDraftsDialog = ({
       await publish(false);
 
       enqueueSnackbar(
-        tAttendance("shiftDrafts.published", { count: drafts.length }),
+        [
+          ...(assigned.length
+            ? [tAttendance("shiftDrafts.published", { count: assigned.length })]
+            : []),
+          ...(ids.length > assigned.length
+            ? [
+                tAttendance("shiftDrafts.publishedOpen", {
+                  count: shortStaffedCount,
+                }),
+              ]
+            : []),
+        ].join(tCommon("middleDot")),
         { variant: "success" },
       );
 
@@ -81,15 +105,24 @@ const PublishDraftsDialog = ({
 
   return (
     <FormBox id="attendance-publish-drafts-form" onSubmit={onSubmit}>
-      <Typography>
-        {tAttendance("shiftDrafts.publishHint", { count: drafts.length })}
-      </Typography>
+      {!!assigned.length && (
+        <Typography>
+          {tAttendance("shiftDrafts.publishHint", { count: assigned.length })}
+        </Typography>
+      )}
       {!!shortStaffedCount && (
-        <Alert severity="warning">
-          {tAttendance("shiftDrafts.shortStaffedKept", {
+        <FormControlLabel
+          control={
+            <Checkbox
+              checked={opensShortStaffed || !assigned.length}
+              disabled={!assigned.length}
+              onChange={(_, checked) => setOpensShortStaffed(checked)}
+            />
+          }
+          label={tAttendance("shiftDrafts.openShortStaffed", {
             count: shortStaffedCount,
           })}
-        </Alert>
+        />
       )}
       {isLoading && <LinearProgress />}
       {error && (

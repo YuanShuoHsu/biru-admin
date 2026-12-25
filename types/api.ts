@@ -672,6 +672,151 @@ export interface paths {
     patch: operations["AttendanceShiftDraftsController_updateDraft"];
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/attendance/me/swap-candidates": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * 可以和我這個班交換的同事班次
+     * @description 前後 14 天內、還沒開始，且雙方都在對方那個班的團隊裡。
+     */
+    get: operations["AttendanceShiftChangesController_swapCandidates"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/attendance/me/open-shifts": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 我可以認領的空班 */
+    get: operations["AttendanceShiftChangesController_claimableShifts"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/attendance/open-shifts": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 指定期間開放認領的空班 */
+    get: operations["AttendanceShiftChangesController_openShifts"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/attendance/open-shifts/{id}/close": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * 不再開放認領這個空班
+     * @description 員工讓出的班仍由原本的員工負責；待審的認領一併駁回。
+     */
+    patch: operations["AttendanceShiftChangesController_closeOpenShift"];
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/attendance/open-shifts/{id}/claims": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 申請認領空班，由主管核准 */
+    post: operations["AttendanceShiftChangesController_claimShift"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/attendance/shift-releases": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * 申請讓出自己的班
+     * @description 主管核准後開放同事認領；有人認領並核准前，這個班仍由自己負責。
+     */
+    post: operations["AttendanceShiftChangesController_releaseShift"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/attendance/shift-swaps": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 申請和同事換班，對方同意後由主管核准 */
+    post: operations["AttendanceShiftChangesController_swapShift"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/attendance/shift-swaps/{id}/counterpart": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** 同意或拒絕同事提出的換班 */
+    patch: operations["AttendanceShiftChangesController_reviewSwap"];
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/attendance/me/availability": {
     parameters: {
       query?: never;
@@ -2421,6 +2566,40 @@ export interface paths {
     put?: never;
     /** 以 CSV 匯入品牌目錄：以繁體中文名稱比對，同名更新、沒有就新增，留白不改；任一列有錯就全部不寫入 */
     post: operations["CatalogImportsController_import"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/catalog/media-uploads": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 取得品牌目錄影片或 3D 模型的上傳網址 */
+    post: operations["CatalogMediaUploadsController_createAdmin"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/catalog/media-uploads": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 取得本店獨家目錄影片或 3D 模型的上傳網址 */
+    post: operations["CatalogMediaUploadsController_createStore"];
     delete?: never;
     options?: never;
     head?: never;
@@ -9263,6 +9442,7 @@ export interface components {
       | "correctionSourceChanged"
       | "dailyHoursExceeded"
       | "dayKindRequired"
+      | "dayOffShiftNotAllowed"
       | "emergencyDetailsRequired"
       | "employeeInUse"
       | "employeeNotInTeam"
@@ -9319,6 +9499,7 @@ export interface components {
       | "noShifts"
       | "nonResidentPaymentNotFound"
       | "notFound"
+      | "openShiftClosed"
       | "outsideShiftWindow"
       | "occupationalIndustryInvalid"
       | "overlappingAttendance"
@@ -9360,11 +9541,14 @@ export interface components {
       | "restDayDesignationConflict"
       | "scheduledDailyHoursExceeded"
       | "settingsRequired"
+      | "shiftChangeOutdated"
+      | "shiftChangePending"
       | "shiftDraftsModified"
       | "shiftHasCorrection"
       | "shiftHasRecords"
       | "shiftRequired"
       | "shiftRestTooShort"
+      | "shiftStarted"
       | "shiftTooLong"
       | "shiftTypeNameTaken"
       | "shiftTypeTooLong"
@@ -9372,6 +9556,7 @@ export interface components {
       | "statutoryBalanceAutomatic"
       | "statutoryLeaveTypeLocked"
       | "studentWeeklyHoursExceeded"
+      | "swapCounterpartPending"
       | "taxIdentityRequired"
       | "terminationProtected"
       | "terminationReasonRequired"
@@ -10206,6 +10391,57 @@ export interface components {
       /** @description 省略則沿用原團隊，null 則清除 */
       teamId?: string | null;
     };
+    SwapCandidateResponseDto: {
+      id: string;
+      employeeName: string;
+      teamName: string | null;
+      /** Format: date-time */
+      startsAt: string;
+      /** Format: date-time */
+      endsAt: string;
+    };
+    ClaimableShiftResponseDto: {
+      id: string;
+      teamName: string | null;
+      /** Format: date-time */
+      startsAt: string;
+      /** Format: date-time */
+      endsAt: string;
+      /** @description 自己已送出、等主管審核的認領申請 */
+      claimId?: string | null;
+    };
+    OpenShiftResponseDto: {
+      id: string;
+      teamId: string | null;
+      teamName: string | null;
+      /** @description 讓出這個班的員工；發布時缺人的時段為 null */
+      releasedByName: string | null;
+      /** Format: date-time */
+      startsAt: string;
+      /** Format: date-time */
+      endsAt: string;
+      /** @description 等主管審核的認領人數 */
+      claims: number;
+    };
+    ReleaseAttendanceShiftDto: {
+      /** Format: uuid */
+      shiftId: string;
+      reason: string;
+    };
+    SwapAttendanceShiftDto: {
+      /**
+       * Format: uuid
+       * @description 同事要換給你的班
+       */
+      counterpartShiftId: string;
+      /** Format: uuid */
+      shiftId: string;
+      reason: string;
+    };
+    ReviewShiftSwapDto: {
+      /** @enum {string} */
+      status: "approved" | "rejected";
+    };
     AttendanceWeeklyAvailabilityDto: {
       /** @description 0 為週日 */
       weekday: number;
@@ -10281,7 +10517,13 @@ export interface components {
       | "leaveTypeStatutoryKind"
       | "status";
     /** @enum {string} */
-    AttendanceRequestKind: "correction" | "leave" | "overtime";
+    AttendanceRequestKind:
+      | "correction"
+      | "leave"
+      | "overtime"
+      | "swap"
+      | "release"
+      | "claim";
     /** @enum {string} */
     AttendanceRequestStatus:
       | "pending"
@@ -10289,12 +10531,18 @@ export interface components {
       | "rejected"
       | "withdrawn"
       | "cancellationPending"
-      | "cancelled";
+      | "cancelled"
+      | "counterpartPending";
     /**
      * @description 主管提出撤銷已核准的加班；員工同意前維持原本的加班
      * @enum {string}
      */
     OvertimeRevocationStatus: "pending" | "approved" | "rejected";
+    /**
+     * @description 讓出或認領的空班：open 等人接手、filled 已有人接手、closed 不再開放
+     * @enum {string}
+     */
+    OpenShiftStatus: "open" | "filled" | "closed";
     /** @enum {string} */
     StatutoryLeaveKind:
       | "custom"
@@ -10350,6 +10598,26 @@ export interface components {
         | null;
       revocationReason?: string | null;
       revocationRequestedBy?: string | null;
+      counterpartEmployeeId?: string | null;
+      /** @description 換班的對象 */
+      counterpartEmployeeName?: string | null;
+      /** @description 在「我的申請單」裡，自己是被邀請換班的一方 */
+      isCounterpart: boolean;
+      /** @description 自己能不能審核：不是當事人，或店裡沒有其他人能審 */
+      reviewable: boolean;
+      counterpartShiftId?: string | null;
+      /**
+       * Format: date-time
+       * @description 對方要換過來的班
+       */
+      counterpartStartsAt?: string | null;
+      /** Format: date-time */
+      counterpartEndsAt?: string | null;
+      /** Format: date-time */
+      counterpartAgreedAt?: string | null;
+      openShiftId?: string | null;
+      /** @description 讓出或認領的空班：open 等人接手、filled 已有人接手、closed 不再開放 */
+      openShiftStatus?: components["schemas"]["OpenShiftStatus"] | null;
       leaveTypeId?: string | null;
       leaveTypeName?: string | null;
       leaveTypeStatutoryKind?:
@@ -10398,12 +10666,14 @@ export interface components {
       /** @description 衛生教育訓練時數即將不足或不足的員工 */
       hygieneTrainings: number;
     };
+    /** @enum {string} */
+    AttendanceRecordRequestKind: "correction" | "leave" | "overtime";
     CorrectedEventDto: {
       action: components["schemas"]["AttendanceEventAction"];
       occurredAt: string;
     };
     CreateAttendanceRequestDto: {
-      kind: components["schemas"]["AttendanceRequestKind"];
+      kind: components["schemas"]["AttendanceRecordRequestKind"];
       /** Format: uuid */
       leaveCaseId?: string;
       /** Format: uuid */
@@ -10434,6 +10704,18 @@ export interface components {
         | null;
       revocationReason?: string | null;
       revocationRequestedBy?: string | null;
+      counterpartEmployeeId?: string | null;
+      counterpartShiftId?: string | null;
+      /**
+       * Format: date-time
+       * @description 對方要換過來的班
+       */
+      counterpartStartsAt?: string | null;
+      /** Format: date-time */
+      counterpartEndsAt?: string | null;
+      /** Format: date-time */
+      counterpartAgreedAt?: string | null;
+      openShiftId?: string | null;
       leaveTypeId?: string | null;
       leaveCaseId?: string | null;
       leaveMinutes?: number | null;
@@ -11020,6 +11302,7 @@ export interface components {
       | "attendanceRequest"
       | "shift"
       | "shiftDraft"
+      | "openShift"
       | "attendanceAvailability"
       | "shiftType"
       | "parentalChild"
@@ -11399,12 +11682,15 @@ export interface components {
         | "catalogSection"
         | "catalogItem"
         | "catalogModifier"
+        | "catalogMedia"
         | "ingredient"
         | "menuSection"
         | "menuItem"
         | "modifier"
         | "user"
-        | "organization";
+        | "organization"
+        | "video"
+        | "model";
       scanned: number;
       count: number;
       keys: string[];
@@ -12163,6 +12449,17 @@ export interface components {
       /** @description 其下品項算哪一種員工免費額度；null 時沿用上層分類，最上層為 null 則不適用 */
       staffBenefit?: components["schemas"]["StaffBenefit"] | null;
     };
+    CatalogMediaDto: {
+      /**
+       * @default image
+       * @enum {string}
+       */
+      type: "image" | "video" | "model";
+      /** @description 以 catalogMedia 上傳後取得的網址；從封面移過來的圖片可以沿用原網址。影片與 3D 模型時是它的預覽圖 */
+      image: string;
+      /** @description 從 media-uploads 取得並上傳完的影片或 3D 模型網址；type 為 image 時不帶 */
+      url?: string | null;
+    };
     /**
      * @description 可供應的飲品溫度；省略代表不適用
      * @enum {string}
@@ -12282,6 +12579,8 @@ export interface components {
       name: components["schemas"]["LocalizedTextDto"];
       description?: components["schemas"]["LocalizedTextDto"] | null;
       image?: string | null;
+      /** @description 封面之後的圖片、影片與 3D 模型，依陣列順序排列；整組取代。有媒體時封面（image）必須有值 */
+      media?: components["schemas"]["CatalogMediaDto"][];
       suitableForDiet?: (
         | "DiabeticDiet"
         | "GlutenFreeDiet"
@@ -12336,6 +12635,15 @@ export interface components {
       /** @description 這個品項的加購目標，依陣列順序排列；整組取代 */
       addOns?: components["schemas"]["CatalogItemAddOnDto"][];
     };
+    CatalogMediaResponseDto: {
+      id: string;
+      /** @enum {string} */
+      type: "image" | "video" | "model";
+      /** @description 圖片；影片與 3D 模型時是它的預覽圖 */
+      imageUrl: string;
+      /** @description 影片或 3D 模型的網址；type 為 image 時為 null */
+      url: string | null;
+    };
     CatalogItemAddOnResponseDto: {
       catalogItemId: string | null;
       catalogSectionId: string | null;
@@ -12349,6 +12657,8 @@ export interface components {
       id: string;
       description?: components["schemas"]["LocalizedTextDto"] | null;
       imageUrl: string | null;
+      /** @description 封面之後的圖片，依排列順序 */
+      media: components["schemas"]["CatalogMediaResponseDto"][];
       suitableForDiet?:
         | (
             | "DiabeticDiet"
@@ -12411,6 +12721,8 @@ export interface components {
       id: string;
       description?: components["schemas"]["LocalizedTextDto"] | null;
       imageUrl: string | null;
+      /** @description 封面之後的圖片，依排列順序 */
+      media: components["schemas"]["CatalogMediaResponseDto"][];
       suitableForDiet?:
         | (
             | "DiabeticDiet"
@@ -12485,6 +12797,8 @@ export interface components {
       name?: components["schemas"]["LocalizedTextDto"];
       description?: components["schemas"]["LocalizedTextDto"] | null;
       image?: string | null;
+      /** @description 封面之後的圖片、影片與 3D 模型，依陣列順序排列；整組取代。有媒體時封面（image）必須有值 */
+      media?: components["schemas"]["CatalogMediaDto"][];
       suitableForDiet?: (
         | "DiabeticDiet"
         | "GlutenFreeDiet"
@@ -12710,6 +13024,8 @@ export interface components {
        */
       displayName: components["schemas"]["LocalizedTextDto"];
       image?: string | null;
+      /** @description 封面之後的圖片、影片與 3D 模型，依陣列順序排列；整組取代。有媒體時封面（image）必須有值 */
+      media?: components["schemas"]["CatalogMediaDto"][];
       /**
        * @description 加價金額；省略代表不影響價格
        * @example 10.00
@@ -12736,6 +13052,8 @@ export interface components {
       id: string;
       displayName: components["schemas"]["LocalizedTextDto"];
       imageUrl: string | null;
+      /** @description 封面之後的圖片，依排列順序 */
+      media: components["schemas"]["CatalogMediaResponseDto"][];
       catalogModifierGroupId: string;
       /**
        * @description 建議加價；null 代表不影響價格
@@ -12776,6 +13094,8 @@ export interface components {
        */
       displayName?: components["schemas"]["LocalizedTextDto"];
       image?: string | null;
+      /** @description 封面之後的圖片、影片與 3D 模型，依陣列順序排列；整組取代。有媒體時封面（image）必須有值 */
+      media?: components["schemas"]["CatalogMediaDto"][];
       /**
        * @description 加價金額；省略代表不影響價格
        * @example 10.00
@@ -12797,6 +13117,22 @@ export interface components {
       requiresModifierIds?: string[];
       /** @description 不能和這個選項一起選的目錄客製選項，雙向生效（對方不必再設定）；整組取代 */
       excludesModifierIds?: string[];
+    };
+    CreateCatalogMediaUploadDto: {
+      /** @enum {string} */
+      type: "video" | "model";
+      /** @description 檔案大小（bytes）；影片 20 MB、3D 模型 10 MB 以內 */
+      size: number;
+    };
+    CatalogMediaUploadResponseDto: {
+      /** @description 以 PUT 直接把檔案上傳到這個網址，10 分鐘內有效 */
+      uploadUrl: string;
+      /** @description PUT 時必須原樣帶上的標頭 */
+      headers: {
+        [key: string]: string;
+      };
+      /** @description 上傳完後寫入 media[].url 的網址 */
+      url: string;
     };
     /** @enum {string} */
     StoreCatalogItemFilterField:
@@ -12969,6 +13305,8 @@ export interface components {
       name: components["schemas"]["LocalizedTextDto"];
       description?: components["schemas"]["LocalizedTextDto"] | null;
       image?: string | null;
+      /** @description 封面之後的圖片、影片與 3D 模型，依陣列順序排列；整組取代。有媒體時封面（image）必須有值 */
+      media?: components["schemas"]["CatalogMediaDto"][];
       suitableForDiet?: (
         | "DiabeticDiet"
         | "GlutenFreeDiet"
@@ -13199,6 +13537,7 @@ export interface components {
       | "catalog_modifier_group"
       | "catalog_modifier"
       | "catalog_item_modifier_group"
+      | "catalog_media"
       | "coupon"
       | "banner"
       | "cash_device"
@@ -14544,6 +14883,11 @@ export interface components {
       /** @description 失敗原因 */
       message?: string;
     };
+    EcpayPaymentMerchantStatusDto: {
+      merchantId: string | null;
+      creditCheckCodeConfigured: boolean;
+      configured: boolean;
+    };
     EcpayMerchantStatusDto: {
       merchantId: string | null;
       configured: boolean;
@@ -14561,13 +14905,15 @@ export interface components {
       reason?: components["schemas"]["PaymentResolutionReason"];
     };
     EcpayMerchantsResponseDto: {
-      payment: components["schemas"]["EcpayMerchantStatusDto"];
+      payment: components["schemas"]["EcpayPaymentMerchantStatusDto"];
       invoice: components["schemas"]["EcpayMerchantStatusDto"];
       paymentResolution: components["schemas"]["PaymentResolutionDto"];
     };
     /** @enum {string} */
     EcpayMerchantKind: "payment" | "invoice";
     UpdateEcpayMerchantDto: {
+      /** @description 金流特店的商家檢查碼，查信用卡關帳狀態用；沒帶就沿用原本的，都沒有就不查、直接送退刷 */
+      creditCheckCode?: string;
       merchantId: string;
       hashKey: string;
       hashIv: string;
@@ -17020,6 +17366,7 @@ export interface components {
         | "cardUnavailableOnTablet"
         | "cashUnavailableForMode"
         | "cashUnavailableForStore"
+        | "onlinePaymentUnavailableForStore"
         | null;
     };
     PrepTimeResponseDto: {
@@ -17989,6 +18336,8 @@ export interface components {
       modifierGroupId: string;
       displayName: string;
       imageUrl: string | null;
+      /** @description 封面之後的圖片，依排列順序 */
+      media: components["schemas"]["CatalogMediaResponseDto"][];
       /** @description 加價金額；null 代表不影響價格 */
       priceAdjustment?: string | null;
       /** @description 選了這個自備杯選項時每杯折的金額，最多折到這杯 0 元；同一杯選了多個自備杯選項也只折一次。不是自備杯選項時為 null */
@@ -18039,6 +18388,8 @@ export interface components {
       id: string;
       name: string;
       imageUrl: string | null;
+      /** @description 封面之後的圖片，依排列順序 */
+      media: components["schemas"]["CatalogMediaResponseDto"][];
       /** @description 可販售的點餐模式 */
       availableModes: components["schemas"]["OrderMode"][];
       /** @description 可供應的飲品溫度；空陣列代表不適用 */
@@ -18094,6 +18445,8 @@ export interface components {
       name: string;
       description?: string | null;
       imageUrl: string | null;
+      /** @description 封面之後的圖片，依排列順序 */
+      media: components["schemas"]["CatalogMediaResponseDto"][];
       suitableForDiet?:
         | (
             | "DiabeticDiet"
@@ -18275,6 +18628,7 @@ export interface components {
       | "cardUnavailableOnTablet"
       | "cashUnavailableForMode"
       | "cashUnavailableForStore"
+      | "onlinePaymentUnavailableForStore"
       | "eligibleQuantityExceeded"
       | "embeddedPaymentAlreadyRequested"
       | "embeddedPaymentUnavailable"
@@ -22045,6 +22399,8 @@ export interface components {
      */
     InvoiceAnomalyKind: "notIssued" | "refundInvoiceFailed";
     InvoiceAnomalyDto: {
+      /** @description 訂單所屬門市的代稱 */
+      organizationSlug: string;
       orderId: string;
       /** @description 訂單編號 */
       confirmationNumber: string | null;
@@ -22078,6 +22434,8 @@ export interface components {
       /** @description missingInEcpay：Biru 已開立，綠界清單沒有；missingInBiru：綠界有且未註銷，Biru 沒有這個號碼；amountMismatch：金額不同；statusMismatch：只有一邊作廢或註銷。同一張發票可能同時有後兩種 */
       kind: components["schemas"]["InvoiceReconciliationDifferenceKind"];
       invoiceNumber: string;
+      /** @description 訂單所屬門市的代稱；對不到訂單時為 null */
+      organizationSlug: string | null;
       /** @description 對應的訂單；missingInBiru 對不到訂單時為 null，因為發票特店由各門市共用，這筆會列在每間門市 */
       orderId: string | null;
       /** @description 訂單編號 */
@@ -22110,6 +22468,10 @@ export interface components {
       /** @description 依發票號碼排序 */
       differences: components["schemas"]["InvoiceReconciliationDifferenceDto"][];
     };
+    InvoicePeriodReportStoreDto: {
+      name: string;
+      slug: string;
+    };
     InvoicePeriodReportResponseDto: {
       /** @example 2026-11 */
       period: string;
@@ -22123,6 +22485,8 @@ export interface components {
        * @description 期間終點（不含）：台灣時間第三個月 1 日 00:00
        */
       until: string;
+      /** @description 彙總了哪些門市：營業稅以統一編號申報，所以包含和這間門市同統編、且你是店主的門市；沒填統編時只有這間 */
+      stores: components["schemas"]["InvoicePeriodReportStoreDto"][];
       /** @description 期內開立的發票，含之後作廢的；申報的稅額看 net */
       issued: components["schemas"]["InvoicePeriodTotalsDto"];
       /** @description 期內開立的發票中已作廢的 */
@@ -23966,6 +24330,251 @@ export interface operations {
     requestBody: {
       content: {
         "application/json": components["schemas"]["UpdateAttendanceShiftDraftDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AttendanceIdResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AttendanceShiftChangesController_swapCandidates: {
+    parameters: {
+      query: {
+        /** @description 自己要換出去的班 */
+        shiftId: string;
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SwapCandidateResponseDto"][];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AttendanceShiftChangesController_claimableShifts: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ClaimableShiftResponseDto"][];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AttendanceShiftChangesController_openShifts: {
+    parameters: {
+      query: {
+        from: string;
+        to: string;
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OpenShiftResponseDto"][];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AttendanceShiftChangesController_closeOpenShift: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AttendanceIdResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AttendanceShiftChangesController_claimShift: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AttendanceIdResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AttendanceShiftChangesController_releaseShift: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ReleaseAttendanceShiftDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AttendanceIdResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AttendanceShiftChangesController_swapShift: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SwapAttendanceShiftDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AttendanceIdResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AttendanceShiftChangesController_reviewSwap: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ReviewShiftSwapDto"];
       };
     };
     responses: {
@@ -26382,6 +26991,7 @@ export interface operations {
           | "catalogSection"
           | "catalogItem"
           | "catalogModifier"
+          | "catalogMedia"
           | "organization";
       };
       cookie?: never;
@@ -28454,6 +29064,68 @@ export interface operations {
       };
     };
   };
+  CatalogMediaUploadsController_createAdmin: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateCatalogMediaUploadDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CatalogMediaUploadResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  CatalogMediaUploadsController_createStore: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateCatalogMediaUploadDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CatalogMediaUploadResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   StoreCatalogController_findAll: {
     parameters: {
       query?: {
@@ -29074,7 +29746,11 @@ export interface operations {
       header?: never;
       path: {
         organizationSlug: string;
-        kind: "catalogSection" | "catalogItem" | "catalogModifier";
+        kind:
+          | "catalogSection"
+          | "catalogItem"
+          | "catalogModifier"
+          | "catalogMedia";
       };
       cookie?: never;
     };
@@ -43694,6 +44370,7 @@ export const pathsApiImagesKindPostParametersPathKindValues: ReadonlyArray<
   "catalogSection",
   "catalogItem",
   "catalogModifier",
+  "catalogMedia",
   "organization",
 ];
 export const pathsApiOrganizationsOrganizationSlugImagesKindPostParametersPathKindValues: ReadonlyArray<
@@ -43713,7 +44390,7 @@ export const pathsApiCatalogImportsKindPostParametersPathKindValues: ReadonlyArr
 > = ["modifiers", "items", "sections", "modifier-groups"];
 export const pathsApiOrganizationsOrganizationSlugCatalogImagesKindPostParametersPathKindValues: ReadonlyArray<
   FlattenedDeepRequired<paths>["/api/organizations/{organizationSlug}/catalog/images/{kind}"]["post"]["parameters"]["path"]["kind"]
-> = ["catalogSection", "catalogItem", "catalogModifier"];
+> = ["catalogSection", "catalogItem", "catalogModifier", "catalogMedia"];
 export const pathsApiOrganizationsOrganizationSlugIngredientsGetParametersQueryLowStockValues: ReadonlyArray<
   FlattenedDeepRequired<paths>["/api/organizations/{organizationSlug}/ingredients"]["get"]["parameters"]["query"]["lowStock"]
 > = ["true"];
@@ -43813,6 +44490,7 @@ export const attendanceErrorCodeValues: ReadonlyArray<
   "correctionSourceChanged",
   "dailyHoursExceeded",
   "dayKindRequired",
+  "dayOffShiftNotAllowed",
   "emergencyDetailsRequired",
   "employeeInUse",
   "employeeNotInTeam",
@@ -43869,6 +44547,7 @@ export const attendanceErrorCodeValues: ReadonlyArray<
   "noShifts",
   "nonResidentPaymentNotFound",
   "notFound",
+  "openShiftClosed",
   "outsideShiftWindow",
   "occupationalIndustryInvalid",
   "overlappingAttendance",
@@ -43910,11 +44589,14 @@ export const attendanceErrorCodeValues: ReadonlyArray<
   "restDayDesignationConflict",
   "scheduledDailyHoursExceeded",
   "settingsRequired",
+  "shiftChangeOutdated",
+  "shiftChangePending",
   "shiftDraftsModified",
   "shiftHasCorrection",
   "shiftHasRecords",
   "shiftRequired",
   "shiftRestTooShort",
+  "shiftStarted",
   "shiftTooLong",
   "shiftTypeNameTaken",
   "shiftTypeTooLong",
@@ -43922,6 +44604,7 @@ export const attendanceErrorCodeValues: ReadonlyArray<
   "statutoryBalanceAutomatic",
   "statutoryLeaveTypeLocked",
   "studentWeeklyHoursExceeded",
+  "swapCounterpartPending",
   "taxIdentityRequired",
   "terminationProtected",
   "terminationReasonRequired",
@@ -44090,6 +44773,9 @@ export const attendanceCopySkipReasonValues: ReadonlyArray<
   "overlappingShift",
   "overlappingLeave",
 ];
+export const reviewShiftSwapDtoStatusValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["ReviewShiftSwapDto"]["status"]
+> = ["approved", "rejected"];
 export const attendanceRequestFilterFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["AttendanceRequestFilterField"]
 > = [
@@ -44122,7 +44808,7 @@ export const attendanceRequestSortFieldValues: ReadonlyArray<
 ];
 export const attendanceRequestKindValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["AttendanceRequestKind"]
-> = ["correction", "leave", "overtime"];
+> = ["correction", "leave", "overtime", "swap", "release", "claim"];
 export const attendanceRequestStatusValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["AttendanceRequestStatus"]
 > = [
@@ -44132,10 +44818,14 @@ export const attendanceRequestStatusValues: ReadonlyArray<
   "withdrawn",
   "cancellationPending",
   "cancelled",
+  "counterpartPending",
 ];
 export const overtimeRevocationStatusValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["OvertimeRevocationStatus"]
 > = ["pending", "approved", "rejected"];
+export const openShiftStatusValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["OpenShiftStatus"]
+> = ["open", "filled", "closed"];
 export const statutoryLeaveKindValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["StatutoryLeaveKind"]
 > = [
@@ -44168,6 +44858,9 @@ export const attendanceEmergencyCauseValues: ReadonlyArray<
 export const attendanceParentalModeValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["AttendanceParentalMode"]
 > = ["daily", "continuous"];
+export const attendanceRecordRequestKindValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["AttendanceRecordRequestKind"]
+> = ["correction", "leave", "overtime"];
 export const reviewAttendanceBatchDtoStatusValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["ReviewAttendanceBatchDto"]["status"]
 > = ["approved", "rejected"];
@@ -44386,6 +45079,7 @@ export const auditResourceValues: ReadonlyArray<
   "attendanceRequest",
   "shift",
   "shiftDraft",
+  "openShift",
   "attendanceAvailability",
   "shiftType",
   "parentalChild",
@@ -44525,12 +45219,15 @@ export const imageOrphanKindDtoKindValues: ReadonlyArray<
   "catalogSection",
   "catalogItem",
   "catalogModifier",
+  "catalogMedia",
   "ingredient",
   "menuSection",
   "menuItem",
   "modifier",
   "user",
   "organization",
+  "video",
+  "model",
 ];
 export const couponDiscountTypeValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["CouponDiscountType"]
@@ -44690,6 +45387,9 @@ export const cashDeviceEventTypeValues: ReadonlyArray<
 export const staffBenefitValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["StaffBenefit"]
 > = ["meal", "drink"];
+export const catalogMediaDtoTypeValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["CatalogMediaDto"]["type"]
+> = ["image", "video", "model"];
 export const servingTemperatureValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["ServingTemperature"]
 > = ["Iced", "Hot"];
@@ -44717,6 +45417,9 @@ export const createCatalogItemDtoSuitableForDietValues: ReadonlyArray<
   "VeganDiet",
   "VegetarianDiet",
 ];
+export const catalogMediaResponseDtoTypeValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["CatalogMediaResponseDto"]["type"]
+> = ["image", "video", "model"];
 export const catalogItemResponseDtoSuitableForDietValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["CatalogItemResponseDto"]["suitableForDiet"]
 > = [
@@ -44890,6 +45593,7 @@ export const deletedRecordTableValues: ReadonlyArray<
   "catalog_modifier_group",
   "catalog_modifier",
   "catalog_item_modifier_group",
+  "catalog_media",
   "coupon",
   "banner",
   "cash_device",
@@ -45595,6 +46299,9 @@ export const inventoryTransactionSortFieldValues: ReadonlyArray<
 export const importRowResultDtoActionValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["ImportRowResultDto"]["action"]
 > = ["create", "update", "error"];
+export const createCatalogMediaUploadDtoTypeValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["CreateCatalogMediaUploadDto"]["type"]
+> = ["video", "model"];
 export const purchaseOrderFilterFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["PurchaseOrderFilterField"]
 > = [
@@ -45815,6 +46522,7 @@ export const paymentAvailabilityResponseDtoUnavailableReasonValues: ReadonlyArra
   "cardUnavailableOnTablet",
   "cashUnavailableForMode",
   "cashUnavailableForStore",
+  "onlinePaymentUnavailableForStore",
 ];
 export const orderReceiptResponseDtoModeValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["OrderReceiptResponseDto"]["mode"]
@@ -45954,6 +46662,7 @@ export const orderErrorCodeValues: ReadonlyArray<
   "cardUnavailableOnTablet",
   "cashUnavailableForMode",
   "cashUnavailableForStore",
+  "onlinePaymentUnavailableForStore",
   "eligibleQuantityExceeded",
   "embeddedPaymentAlreadyRequested",
   "embeddedPaymentUnavailable",

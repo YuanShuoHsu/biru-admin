@@ -8,7 +8,9 @@ import { useCallback, useMemo } from "react";
 import useSWR from "swr";
 
 import PunchCard from "./PunchCard";
+import ReleaseDialog from "./ReleaseDialog";
 import StaffMealsCard from "./StaffMealsCard";
+import SwapDialog from "./SwapDialog";
 import CorrectionDialog from "../../../CorrectionDialog";
 import EventsDialogContent from "../../../EventsDialogContent";
 import OvertimeDialog from "../../../OvertimeDialog";
@@ -29,7 +31,14 @@ import {
   useStringFilterOperators,
 } from "@/hooks/useFilterOperators";
 
-import { EditNote, EventBusy, MoreTime, PunchClock } from "@mui/icons-material";
+import {
+  EditNote,
+  EventBusy,
+  MoreTime,
+  PunchClock,
+  SwapHoriz,
+  VolunteerActivism,
+} from "@mui/icons-material";
 import { Alert, Chip, IconButton, Stack, Tooltip } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import type { GridColDef, GridRenderCellParams } from "@mui/x-data-grid";
@@ -83,6 +92,9 @@ const ToolbarStack = styled(Stack)(({ theme }) => ({
   flexWrap: "wrap",
   gap: theme.spacing(2),
 }));
+
+const isChangeable = ({ startsAt, state }: AttendanceShift) =>
+  state === "scheduled" && dayjs(startsAt).isAfter(dayjs());
 
 interface MineProps {
   enabled?: boolean;
@@ -277,6 +289,42 @@ const Mine = ({
     [leaveCases, leaveTypes, mutate, organizationSlug, setDialog, tAttendance],
   );
 
+  const handleSwap = useCallback(
+    (shift: AttendanceShift) =>
+      setDialog({
+        confirmText: tAttendance("save"),
+        content: (
+          <SwapDialog
+            mutate={mutate}
+            organizationSlug={organizationSlug}
+            shift={shift}
+          />
+        ),
+        formId: "attendance-swap-form",
+        open: true,
+        title: tAttendance("kind.options.swap"),
+      }),
+    [mutate, organizationSlug, setDialog, tAttendance],
+  );
+
+  const handleRelease = useCallback(
+    (shift: AttendanceShift) =>
+      setDialog({
+        confirmText: tAttendance("save"),
+        content: (
+          <ReleaseDialog
+            mutate={mutate}
+            organizationSlug={organizationSlug}
+            shift={shift}
+          />
+        ),
+        formId: "attendance-release-form",
+        open: true,
+        title: tAttendance("kind.options.release"),
+      }),
+    [mutate, organizationSlug, setDialog, tAttendance],
+  );
+
   const hasCorrectedShift = useMemo(
     () => rows.some(({ originalEvents }) => originalEvents),
     [rows],
@@ -340,6 +388,28 @@ const Mine = ({
                   visible={row.state === "scheduled"}
                 >
                   <EventBusy fontSize="small" />
+                </StyledIconButton>
+              </Tooltip>
+            )}
+            {!terminated && hasScheduledShift && (
+              <Tooltip title={tAttendance("kind.options.swap")}>
+                <StyledIconButton
+                  onClick={() => handleSwap(row)}
+                  size="small"
+                  visible={isChangeable(row)}
+                >
+                  <SwapHoriz fontSize="small" />
+                </StyledIconButton>
+              </Tooltip>
+            )}
+            {!terminated && hasScheduledShift && (
+              <Tooltip title={tAttendance("kind.options.release")}>
+                <StyledIconButton
+                  onClick={() => handleRelease(row)}
+                  size="small"
+                  visible={isChangeable(row)}
+                >
+                  <VolunteerActivism fontSize="small" />
                 </StyledIconButton>
               </Tooltip>
             )}
@@ -435,6 +505,8 @@ const Mine = ({
       handleCorrection,
       handleLeave,
       handleOvertime,
+      handleRelease,
+      handleSwap,
       handleViewEvents,
       hasCorrectedShift,
       hasScheduledShift,

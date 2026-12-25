@@ -212,7 +212,17 @@ test("sets the store's leaderboard and milestone rewards", async ({
   await page.getByRole("link", { name: "Reward settings" }).click();
   await expect(page.getByText("No rewards set").first()).toBeVisible();
 
-  const dialog = await openDialog(page, "Edit reward settings");
+  // 平台管理者會同時看到全品牌和這家店的設定，店的排在後面
+  const title = "Edit reward settings(This store)";
+  const dialog = page.getByRole("dialog", { name: title });
+  await expect(async () => {
+    if (!(await dialog.isVisible()))
+      await page
+        .getByRole("button", { name: "Edit reward settings", exact: true })
+        .last()
+        .click({ timeout: 1_000 });
+    await expect(dialog).toBeVisible({ timeout: 1_000 });
+  }).toPass();
   await dialog.getByRole("button", { name: "Add rank" }).click();
   await dialog.getByRole("textbox", { name: "Top ranks" }).fill("3");
   await dialog
@@ -223,7 +233,7 @@ test("sets the store's leaderboard and milestone rewards", async ({
     .getByRole("textbox", { name: "Number of Cat Treats" })
     .last()
     .fill("100");
-  await confirmDialog(page, "Edit reward settings");
+  await confirmDialog(page, title);
 
   await expect(page.getByText("Top 3: 50 Cat Treats")).toBeVisible();
   await expect(page.getByText("Customer No. 1: 100 Cat Treats")).toBeVisible();

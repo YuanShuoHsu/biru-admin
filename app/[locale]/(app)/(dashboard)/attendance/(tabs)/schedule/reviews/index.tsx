@@ -50,6 +50,8 @@ import type { Organization } from "@/types/organizations";
 
 import {
   attendancePath,
+  formatShiftSwap,
+  getReviewReason,
   getStatutoryLeaveName,
   isRevocationPending,
   isUpcomingOvertime,
@@ -76,7 +78,6 @@ const ToolbarStack = styled(Stack)(({ theme }) => ({
 interface ReviewsProps {
   canGrantLeaveCase?: boolean;
   canReview?: boolean;
-  canReviewOwn?: boolean;
   canViewAuditLog?: boolean;
   employeeId?: string;
   employees?: AttendanceEmployeeSummary[];
@@ -95,10 +96,15 @@ interface ReviewsProps {
   sortDirection?: SortDirection;
 }
 
+const isReviewable = ({
+  reviewable,
+  status,
+}: Pick<AttendanceRequest, "reviewable" | "status">) =>
+  reviewable && (status === "pending" || status === "cancellationPending");
+
 const Reviews = ({
   canGrantLeaveCase = false,
   canReview = false,
-  canReviewOwn = false,
   canViewAuditLog = false,
   employeeId,
   employees = [],
@@ -283,19 +289,9 @@ const Reviews = ({
     [mutate, organizationSlug, setDialog, tAttendance],
   );
 
-  const isReviewable = useCallback(
-    ({
-      employeeId: requestEmployeeId,
-      status,
-    }: Pick<AttendanceRequest, "employeeId" | "status">) =>
-      (status === "pending" || status === "cancellationPending") &&
-      (canReviewOwn || requestEmployeeId !== employeeId),
-    [canReviewOwn, employeeId],
-  );
-
   const selectedRows = useMemo(
     () => getSelectedRows(rows, rowSelectionModel).filter(isReviewable),
-    [isReviewable, rowSelectionModel, rows],
+    [rowSelectionModel, rows],
   );
 
   const handleBatchReview = useCallback(
@@ -365,21 +361,22 @@ const Reviews = ({
                   {canViewAuditLog && <AuditLogButton resourceId={row.id} />}
                   {canReview &&
                     (row.status === "pending" ||
-                      row.status === "cancellationPending") && (
+                      row.status === "cancellationPending" ||
+                      row.status === "counterpartPending") && (
                       <>
                         <Tooltip
                           title={
-                            !canReviewOwn && row.employeeId === employeeId
+                            !row.reviewable
                               ? tAttendance("errors.cannotReviewSelf")
-                              : reviewTitle(row, "approved")
+                              : row.status === "counterpartPending"
+                                ? tAttendance("errors.swapCounterpartPending")
+                                : reviewTitle(row, "approved")
                           }
                         >
                           <span>
                             <IconButton
                               color="success"
-                              disabled={
-                                !canReviewOwn && row.employeeId === employeeId
-                              }
+                              disabled={!isReviewable(row)}
                               onClick={() => handleReview(row, "approved")}
                               size="small"
                             >
@@ -389,7 +386,7 @@ const Reviews = ({
                         </Tooltip>
                         <Tooltip
                           title={
-                            !canReviewOwn && row.employeeId === employeeId
+                            !row.reviewable
                               ? tAttendance("errors.cannotReviewSelf")
                               : reviewTitle(row, "rejected")
                           }
@@ -397,9 +394,7 @@ const Reviews = ({
                           <span>
                             <IconButton
                               color="error"
-                              disabled={
-                                !canReviewOwn && row.employeeId === employeeId
-                              }
+                              disabled={!row.reviewable}
                               onClick={() => handleReview(row, "rejected")}
                               size="small"
                             >
@@ -478,6 +473,15 @@ const Reviews = ({
         valueFormatter: (value: string) => date(value),
       },
       {
+        field: "counterpartEmployeeName",
+        filterable: false,
+        headerName: tAttendance("swap.counterpart"),
+        renderCell: renderEmptyableCell,
+        sortable: false,
+        valueGetter: (_value, row: AttendanceRequest) =>
+          formatShiftSwap(tAttendance, format, row),
+      },
+      {
         field: "status",
         filterOperators: enumFilterOperators,
         headerName: tAttendance("status.label"),
@@ -500,6 +504,8 @@ const Reviews = ({
         headerName: tAttendance("reviewReason"),
         maxWidth: 320,
         renderCell: renderEmptyableCell,
+        valueGetter: (_value, row: AttendanceRequest) =>
+          getReviewReason(tAttendance, row),
       },
       {
         field: "revocationReason",
@@ -510,7 +516,6 @@ const Reviews = ({
       },
     ],
     [
-      canReviewOwn,
       canReview,
       canViewAuditLog,
       date,
@@ -519,6 +524,7 @@ const Reviews = ({
       enumFilterOperators,
       enumOptions.kind,
       enumOptions.status,
+      format,
       handleReview,
       handleRevoke,
       leaveTypeOptions,
@@ -557,8 +563,8 @@ const Reviews = ({
         columns={columns}
         filterMode="server"
         filterModel={filterModel}
-        isRowSelectable={({ row: { employeeId, status } }) =>
-          isReviewable({ employeeId, status })
+        isRowSelectable={({ row: { reviewable, status } }) =>
+          isReviewable({ reviewable, status })
         }
         loading={loading || isValidating}
         onFilterModelChange={handleFilterModelChange}

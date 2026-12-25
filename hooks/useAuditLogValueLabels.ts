@@ -21,6 +21,7 @@ import {
   invoiceStatusValues,
   invoiceTypeValues,
   itemAvailabilityValues,
+  openShiftStatusValues,
   operatingCostCategoryValues,
   orderMenuItemResponseDtoSuitableForDietValues,
   orderFilterFieldValues,
@@ -280,6 +281,12 @@ export const useAuditLogValueLabels = () => {
         hygieneTrainingCategoryValues.map((value) => [
           value,
           tAttendance(`hygieneTrainings.category.options.${value}`),
+        ]),
+      ),
+      "openShift.status": Object.fromEntries(
+        openShiftStatusValues.map((value) => [
+          value,
+          tAttendance(`openShifts.status.${value}`),
         ]),
       ),
       "operatingCost.category": Object.fromEntries(

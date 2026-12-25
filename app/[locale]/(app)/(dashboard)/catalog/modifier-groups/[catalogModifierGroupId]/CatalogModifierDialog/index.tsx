@@ -15,7 +15,7 @@ import CatalogModifierPicker from "@/components/CatalogModifierPicker";
 import CheckboxesGroup from "@/components/CheckboxesGroup";
 import FormBox from "@/components/FormBox";
 import LocalizedTextFields from "@/components/LocalizedTextFields";
-import UploadAvatars from "@/components/UploadAvatars";
+import MediaUpload from "@/components/MediaUpload";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 
@@ -23,7 +23,6 @@ import {
   type CatalogModifierOption,
   useCatalogModifierOptions,
 } from "@/hooks/useCatalogModifierOptions";
-import { useUploadAvatarSrc } from "@/hooks/useUploadAvatarSrc";
 
 import { apiClient } from "@/lib/api-client";
 
@@ -47,11 +46,10 @@ import {
 import type { CatalogModifier, CupSeal, CupSize } from "@/types/catalog";
 import type { ServingTemperature, SpiceLevel } from "@/types/menus";
 
+import { toCatalogMedia, uploadCatalogMedia } from "@/utils/catalog";
 import { getErrorMessage } from "@/utils/errors";
-import { uploadImage } from "@/utils/images";
 import { localize, toLocalizedFormValue } from "@/utils/locale";
 
-const IMAGE_UPLOAD_PATH = "/api/images/catalogModifier";
 const MAX_PRICE = 99999999.99;
 
 interface CatalogModifierDialogProps {
@@ -73,10 +71,7 @@ const CatalogModifierDialog = ({
   const tMenus = useTranslations("menus");
   const tOrder = useTranslations("order");
 
-  const uploadKey = modifier
-    ? `update-catalog-modifier-image-${modifier.id}`
-    : "create-catalog-modifier-image";
-  const imageSrc = useUploadAvatarSrc(uploadKey, modifier?.imageUrl);
+  const savedMedia = toCatalogMedia(modifier);
 
   const { groups, isLoading, options } = useCatalogModifierOptions();
 
@@ -106,6 +101,7 @@ const CatalogModifierDialog = ({
       customerProvidedCup: modifier?.customerProvidedCup ?? false,
       displayName: toLocalizedFormValue(modifier?.displayName),
       excludesModifierIds: modifier?.excludesModifierIds ?? [],
+      media: savedMedia,
       priceAdjustment: modifier?.priceAdjustment ?? "",
       requiresModifierIds: modifier?.requiresModifierIds ?? [],
       servingTemperatures: modifier?.servingTemperatures ?? [],
@@ -114,6 +110,7 @@ const CatalogModifierDialog = ({
     resolver: zodResolver(catalogModifierFormSchema),
   });
 
+  const media = useWatch({ control, name: "media" });
   const displayNameValue = useWatch({ control, name: "displayName" });
   const priceAdjustment = useWatch({ control, name: "priceAdjustment" });
   const customerProvidedCup = useWatch({
@@ -149,6 +146,7 @@ const CatalogModifierDialog = ({
     customerProvidedCup,
     displayName,
     excludesModifierIds,
+    media,
     priceAdjustment,
     requiresModifierIds,
     servingTemperatures,
@@ -156,6 +154,12 @@ const CatalogModifierDialog = ({
   }: CatalogModifierForm) => {
     try {
       setDialog({ confirmLoading: true });
+
+      const catalogMedia = await uploadCatalogMedia(
+        "catalogModifier",
+        media,
+        savedMedia,
+      );
 
       const body = {
         cupSeal,
@@ -192,9 +196,7 @@ const CatalogModifierDialog = ({
             servingTemperatures: body.servingTemperatures,
           }),
           ...(dirtyFields.spiceLevel && { spiceLevel: body.spiceLevel }),
-          ...(imageSrc !== (modifier.imageUrl || null) && {
-            image: imageSrc && (await uploadImage(IMAGE_UPLOAD_PATH, imageSrc)),
-          }),
+          ...catalogMedia,
         };
 
         if (!Object.keys(changes).length) {
@@ -214,9 +216,7 @@ const CatalogModifierDialog = ({
             params: { path: { catalogModifierGroupId } },
             body: {
               ...body,
-              ...(imageSrc && {
-                image: await uploadImage(IMAGE_UPLOAD_PATH, imageSrc),
-              }),
+              ...catalogMedia,
             },
           },
         );
@@ -266,12 +266,9 @@ const CatalogModifierDialog = ({
 
   return (
     <FormBox id="catalog-modifier-form" onSubmit={onSubmit}>
-      <UploadAvatars
-        aspectRatio="16/9"
-        fullWidth
-        initialSrc={modifier?.imageUrl}
-        shape="square"
-        uploadKey={uploadKey}
+      <MediaUpload
+        onChange={(value) => setValue("media", value, { shouldDirty: true })}
+        value={media}
       />
       <LocalizedTextFields
         fields={(lang) => [

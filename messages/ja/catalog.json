@@ -188,6 +188,37 @@
     }
   },
   "label": "商品カタログ",
+  "media": {
+    "add": "画像・動画・3D を追加",
+    "cancelConversion": "変換をキャンセル",
+    "converting": "動画の変換状況",
+    "cover": "カバー",
+    "errors": {
+      "animatedGif": "このブラウザではアニメーション GIF を変換できません。パソコンの Chrome または Edge をお使いください。",
+      "audio": "このブラウザでは動画の音声を変換できません。パソコンの Chrome または Edge を使うか、先に音声を削除してください。",
+      "modelInvalid": "この 3D ファイルを読み込めません。Draco や KTX2 で圧縮していない、完全な .glb ファイルか確認してください。",
+      "modelPreview": "この端末では 3D モデルを表示できません。",
+      "modelTooLarge": "3D モデルは {maxModelSize} MB 以下にしてください。圧縮してからアップロードしてください。",
+      "proRaw": "ProRAW（.dng）の写真はアップロードできません。iPhone の「写真」で JPEG または HEIC として複製してからアップロードしてください。",
+      "proRes": "ProRes の動画はアップロードできません。iPhone の「設定 > カメラ > フォーマット」で Apple ProRes をオフにして撮り直してください。",
+      "sourceTooLarge": "動画の元ファイルは {maxSourceSize} MB 以下にしてください。",
+      "thumbnail": "プレビュー画像を作成できません。先にカバー画像を追加してからもう一度試すか、別の端末をお使いください。",
+      "tooLong": "動画は {maxSeconds} 秒以内にしてください。短くしてからアップロードしてください。",
+      "undecodable": "このブラウザではこの動画を変換できません。パソコンの Chrome、Edge、Safari をお使いください。",
+      "unsupported": "このファイルには対応していません。画像、MP4 か MOV の動画、.glb モデルをお使いください。",
+      "videoTooLarge": "変換後の動画が {maxVideoSize} MB を超えています。短くしてからアップロードしてください。"
+    },
+    "helperText": "最初の画像がカバーになり、メニュー一覧、カート、注文に使われます。カバー以外に最大 {max} 件追加でき、お客様が品目を開くとスワイプで見られます。動画は最長 {maxSeconds} 秒で、ウェブ用の形式に自動で変換されます。3D モデルは .glb ファイルを使ってください。",
+    "max": "カバー以外は最大 {max} 件です。超えた分は追加されませんでした。",
+    "move": "ドラッグして並べ替え",
+    "playVideo": "動画を再生",
+    "preview": "プレビュー",
+    "remove": "削除",
+    "replace": "ファイルを変更",
+    "replaceImage": "プレビュー画像を変更",
+    "setAsCover": "カバーに設定",
+    "viewModel": "3D モデルを表示"
+  },
   "modifierGroups": {
     "actions": {
       "createGroup": {
