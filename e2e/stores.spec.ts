@@ -172,6 +172,11 @@ test("sets the operating type and ECPay merchants", async ({ page, store }) => {
     await page.getByRole("option", { name: "Franchise", exact: true }).click();
     await confirmDialog(page, "Set operating type");
     await expect(page.getByText("Franchise", { exact: true })).toBeVisible();
+    await expect(
+      page.getByText(
+        "Unavailable: franchise stores need their own payment merchant",
+      ),
+    ).toBeVisible();
   });
 
   const merchantsUrl = `${ORGANIZATIONS_URL}/${store.id}/ecpay-merchants`;
@@ -192,6 +197,8 @@ test("sets the operating type and ECPay merchants", async ({ page, store }) => {
       ).toBeVisible();
 
       await dialog.getByLabel("HashKey").fill("a1".repeat(8));
+      if (kind === "payment")
+        await dialog.getByLabel("Credit check code").fill("59997889");
       await confirmDialog(page, `Set ${kind} merchant`);
       await expect(page.getByText(merchantId, { exact: true })).toBeVisible();
 
@@ -203,7 +210,12 @@ test("sets the operating type and ECPay merchants", async ({ page, store }) => {
       // 金鑰存進去後不能再讀出來
       expect(body).not.toContain("a1".repeat(8));
       expect(body).not.toContain("b2".repeat(8));
+      expect(body).not.toContain("59997889");
     });
+
+  await expect(
+    page.getByText("Collected through this store's merchant account"),
+  ).toBeVisible();
 
   await test.step("remove the payment merchant", async () => {
     await openDialog(page, "Remove payment merchant");
