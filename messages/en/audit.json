@@ -141,6 +141,7 @@
     "menu": "Menu",
     "menuItem": "Item",
     "menuSection": "Section",
+    "merchantId": "ECPay merchant ID",
     "milestoneNoticeRemaining": "Remind staff before a milestone",
     "milestoneSerial": "Customer No.",
     "minPartySize": "Min party size",

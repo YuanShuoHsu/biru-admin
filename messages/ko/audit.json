@@ -141,6 +141,7 @@
     "menu": "메뉴",
     "menuItem": "항목",
     "menuSection": "섹션",
+    "merchantId": "ECPay 상점 ID",
     "milestoneNoticeRemaining": "기념 번호가 가까워지면 직원에게 알림",
     "milestoneSerial": "몇 번째 고객",
     "minPartySize": "최소 인원",

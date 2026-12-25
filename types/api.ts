@@ -14862,6 +14862,8 @@ export interface components {
       | "inUse"
       | "skipped";
     SyncInvoiceWordSettingResultDto: {
+      /** @description 字軌所屬的綠界發票特店編號 */
+      merchantId: string;
       /** @description 期別，1 為 1-2 月、2 為 3-4 月，依此類推 */
       invoiceTerm: components["schemas"]["InvoiceTerm"];
       /** @description 字軌，兩碼英文 */
@@ -22436,7 +22438,7 @@ export interface components {
       invoiceNumber: string;
       /** @description 訂單所屬門市的代稱；對不到訂單時為 null */
       organizationSlug: string | null;
-      /** @description 對應的訂單；missingInBiru 對不到訂單時為 null，因為發票特店由各門市共用，這筆會列在每間門市 */
+      /** @description 對應的訂單；missingInBiru 對不到訂單時為 null，這筆會列在每間使用同一個發票特店的門市 */
       orderId: string | null;
       /** @description 訂單編號 */
       confirmationNumber: string | null;

@@ -141,6 +141,7 @@
     "menu": "メニュー",
     "menuItem": "品目",
     "menuSection": "セクション",
+    "merchantId": "ECPay 加盟店 ID",
     "milestoneNoticeRemaining": "節目が近づいたらスタッフに通知",
     "milestoneSerial": "何人目のお客様",
     "minPartySize": "最少人数",

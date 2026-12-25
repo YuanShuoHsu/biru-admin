@@ -162,7 +162,7 @@
     "invoice": {
       "label": "E-invoice",
       "remove": {
-        "confirm": "Remove this store's invoice merchant? The business ID number and tax registration dates are kept.",
+        "confirm": "Remove this store's invoice merchant? In production, the store can't issue new invoices without one. Invoices already issued can still be voided or have allowances issued; the keys are kept encrypted for that. The business ID number and tax registration dates are also kept.",
         "success": "Invoice merchant removed",
         "title": "Remove invoice merchant"
       },
