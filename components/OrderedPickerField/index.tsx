@@ -77,7 +77,7 @@ const OrderedPickerField = <T,>({
           if (option) onAdd(option);
         }}
         onInputChange={(_event, value, reason) =>
-          setInputValue(reason === "reset" ? "" : value)
+          setInputValue(reason === "input" ? value : "")
         }
         options={options}
         renderInput={(params) => (

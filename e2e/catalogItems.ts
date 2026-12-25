@@ -17,7 +17,7 @@ const CATALOG_URL = `${API_URL}/api/catalog`;
 
 const LANGUAGES = ["zh-TW", "zh-CN", "en", "ja", "ko"];
 
-const localized = (text: string) =>
+export const localized = (text: string) =>
   Object.fromEntries(LANGUAGES.map((language) => [language, text]));
 
 const newPlatformAdmin = (playwright: PlaywrightWorkerArgs["playwright"]) =>
