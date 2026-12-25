@@ -3,7 +3,7 @@
 import { useFormatter, useTranslations } from "next-intl";
 import { useMemo } from "react";
 
-import { toStoreDate } from "../definitions";
+import { getInvoiceStoreColumns, toStoreDate } from "../definitions";
 
 import DataGrid from "@/components/DataGrid";
 import { renderEmptyableCell } from "@/components/EmptyCell";
@@ -17,6 +17,7 @@ import type { GridColDef, GridRenderCellParams } from "@mui/x-data-grid";
 
 import { invoiceReconciliationDifferenceKindValues } from "@/types/api";
 import type {
+  InvoicePeriodReportStore,
   InvoiceReconciliation as InvoiceReconciliationResult,
   InvoiceReconciliationDifference,
 } from "@/types/reports";
@@ -36,15 +37,15 @@ const SOURCES = ["biru", "ecpay"] as const;
 interface InvoiceReconciliationProps {
   currency: string;
   gridProps: Omit<React.ComponentProps<typeof DataGrid>, "columns" | "rows">;
-  organizationSlug: string;
   reconciliation: InvoiceReconciliationResult | null;
+  stores: InvoicePeriodReportStore[];
 }
 
 const InvoiceReconciliation = ({
   currency,
   gridProps,
-  organizationSlug,
   reconciliation,
+  stores,
 }: InvoiceReconciliationProps) => {
   const format = useFormatter();
 
@@ -55,6 +56,7 @@ const InvoiceReconciliation = ({
 
   const columns = useMemo<GridColDef[]>(
     () => [
+      ...getInvoiceStoreColumns(tReports("invoices.store"), stores),
       {
         field: "kind",
         headerName: tReports("invoices.anomaly.kind"),
@@ -76,10 +78,10 @@ const InvoiceReconciliation = ({
         renderCell: (
           params: GridRenderCellParams<InvoiceReconciliationDifference>,
         ) =>
-          params.row.confirmationNumber ? (
+          params.row.confirmationNumber && params.row.organizationSlug ? (
             <OrderLink
               confirmationNumber={params.row.confirmationNumber}
-              organizationSlug={organizationSlug}
+              organizationSlug={params.row.organizationSlug}
             />
           ) : (
             renderEmptyableCell(params)
@@ -113,7 +115,7 @@ const InvoiceReconciliation = ({
         })),
       })),
     ],
-    [currency, formatMoney, organizationSlug, tOrders, tReports],
+    [currency, formatMoney, stores, tOrders, tReports],
   );
 
   const differences = reconciliation?.differences ?? [];

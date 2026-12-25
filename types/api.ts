@@ -21743,6 +21743,8 @@ export interface components {
      */
     InvoiceAnomalyKind: "notIssued" | "refundInvoiceFailed";
     InvoiceAnomalyDto: {
+      /** @description 訂單所屬門市的代稱 */
+      organizationSlug: string;
       orderId: string;
       /** @description 訂單編號 */
       confirmationNumber: string | null;
@@ -21776,6 +21778,8 @@ export interface components {
       /** @description missingInEcpay：Biru 已開立，綠界清單沒有；missingInBiru：綠界有且未註銷，Biru 沒有這個號碼；amountMismatch：金額不同；statusMismatch：只有一邊作廢或註銷。同一張發票可能同時有後兩種 */
       kind: components["schemas"]["InvoiceReconciliationDifferenceKind"];
       invoiceNumber: string;
+      /** @description 訂單所屬門市的代稱；對不到訂單時為 null */
+      organizationSlug: string | null;
       /** @description 對應的訂單；missingInBiru 對不到訂單時為 null，因為發票特店由各門市共用，這筆會列在每間門市 */
       orderId: string | null;
       /** @description 訂單編號 */
@@ -21808,6 +21812,10 @@ export interface components {
       /** @description 依發票號碼排序 */
       differences: components["schemas"]["InvoiceReconciliationDifferenceDto"][];
     };
+    InvoicePeriodReportStoreDto: {
+      name: string;
+      slug: string;
+    };
     InvoicePeriodReportResponseDto: {
       /** @example 2026-11 */
       period: string;
@@ -21821,6 +21829,8 @@ export interface components {
        * @description 期間終點（不含）：台灣時間第三個月 1 日 00:00
        */
       until: string;
+      /** @description 彙總了哪些門市：營業稅以統一編號申報，所以包含和這間門市同統編、且你是店主的門市；沒填統編時只有這間 */
+      stores: components["schemas"]["InvoicePeriodReportStoreDto"][];
       /** @description 期內開立的發票，含之後作廢的；申報的稅額看 net */
       issued: components["schemas"]["InvoicePeriodTotalsDto"];
       /** @description 期內開立的發票中已作廢的 */

@@ -2,6 +2,8 @@ import dayjs, { type Dayjs } from "dayjs";
 import timezonePlugin from "dayjs/plugin/timezone";
 import utc from "dayjs/plugin/utc";
 
+import { renderEmptyableCell } from "@/components/EmptyCell";
+
 import {
   DATE_FILTER_OPERATORS,
   ENUM_FILTER_OPERATORS,
@@ -10,7 +12,7 @@ import {
 } from "@/constants/dataGrid";
 import { STORE_TIMEZONE } from "@/constants/timezone";
 
-import type { GridColType } from "@mui/x-data-grid";
+import type { GridColDef, GridColType } from "@mui/x-data-grid";
 
 import {
   breakEvenItemFilterFieldValues,
@@ -28,7 +30,11 @@ import {
   salesReportSortFieldValues,
 } from "@/types/api";
 import type { FilterOperator } from "@/types/dataGrid";
-import type { CustomerReportScope, SalesReportGroupBy } from "@/types/reports";
+import type {
+  CustomerReportScope,
+  InvoicePeriodReportStore,
+  SalesReportGroupBy,
+} from "@/types/reports";
 
 dayjs.extend(utc);
 dayjs.extend(timezonePlugin);
@@ -398,3 +404,22 @@ export const getReportUrl = (
       ? getReportQuery(view)
       : `${getReportQuery(view)}&${toReportGridQuery(view.tab, gridParams)}`
   }`;
+
+export const getInvoiceStoreColumns = (
+  headerName: string,
+  stores: InvoicePeriodReportStore[] = [],
+): GridColDef[] =>
+  stores.length > 1
+    ? [
+        {
+          field: "organizationSlug",
+          headerName,
+          renderCell: renderEmptyableCell,
+          type: "singleSelect",
+          valueOptions: stores.map(({ name, slug }) => ({
+            label: name,
+            value: slug,
+          })),
+        },
+      ]
+    : [];
