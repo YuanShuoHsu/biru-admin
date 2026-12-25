@@ -14648,6 +14648,11 @@ export interface components {
       /** @description 失敗原因 */
       message?: string;
     };
+    EcpayPaymentMerchantStatusDto: {
+      merchantId: string | null;
+      creditCheckCodeConfigured: boolean;
+      configured: boolean;
+    };
     EcpayMerchantStatusDto: {
       merchantId: string | null;
       configured: boolean;
@@ -14665,13 +14670,15 @@ export interface components {
       reason?: components["schemas"]["PaymentResolutionReason"];
     };
     EcpayMerchantsResponseDto: {
-      payment: components["schemas"]["EcpayMerchantStatusDto"];
+      payment: components["schemas"]["EcpayPaymentMerchantStatusDto"];
       invoice: components["schemas"]["EcpayMerchantStatusDto"];
       paymentResolution: components["schemas"]["PaymentResolutionDto"];
     };
     /** @enum {string} */
     EcpayMerchantKind: "payment" | "invoice";
     UpdateEcpayMerchantDto: {
+      /** @description 金流特店的商家檢查碼，查信用卡關帳狀態用；沒帶就沿用原本的，都沒有就不查、直接送退刷 */
+      creditCheckCode?: string;
       merchantId: string;
       hashKey: string;
       hashIv: string;
@@ -17118,6 +17125,7 @@ export interface components {
         | "cardUnavailableOnTablet"
         | "cashUnavailableForMode"
         | "cashUnavailableForStore"
+        | "onlinePaymentUnavailableForStore"
         | null;
     };
     PrepTimeResponseDto: {
@@ -18369,6 +18377,7 @@ export interface components {
       | "cardUnavailableOnTablet"
       | "cashUnavailableForMode"
       | "cashUnavailableForStore"
+      | "onlinePaymentUnavailableForStore"
       | "eligibleQuantityExceeded"
       | "embeddedPaymentAlreadyRequested"
       | "embeddedPaymentUnavailable"
@@ -45732,6 +45741,7 @@ export const paymentAvailabilityResponseDtoUnavailableReasonValues: ReadonlyArra
   "cardUnavailableOnTablet",
   "cashUnavailableForMode",
   "cashUnavailableForStore",
+  "onlinePaymentUnavailableForStore",
 ];
 export const orderReceiptResponseDtoModeValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["OrderReceiptResponseDto"]["mode"]
@@ -45871,6 +45881,7 @@ export const orderErrorCodeValues: ReadonlyArray<
   "cardUnavailableOnTablet",
   "cashUnavailableForMode",
   "cashUnavailableForStore",
+  "onlinePaymentUnavailableForStore",
   "eligibleQuantityExceeded",
   "embeddedPaymentAlreadyRequested",
   "embeddedPaymentUnavailable",
