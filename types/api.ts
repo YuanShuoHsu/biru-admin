@@ -21778,7 +21778,7 @@ export interface components {
       /** @description missingInEcpay：Biru 已開立，綠界清單沒有；missingInBiru：綠界有且未註銷，Biru 沒有這個號碼；amountMismatch：金額不同；statusMismatch：只有一邊作廢或註銷。同一張發票可能同時有後兩種 */
       kind: components["schemas"]["InvoiceReconciliationDifferenceKind"];
       invoiceNumber: string;
-      /** @description 對應的訂單；missingInBiru 對不到訂單時為 null，因為發票特店由各門市共用，這筆會列在每間門市 */
+      /** @description 對應的訂單；missingInBiru 對不到訂單時為 null，這筆會列在每間使用同一個發票特店的門市 */
       orderId: string | null;
       /** @description 訂單編號 */
       confirmationNumber: string | null;

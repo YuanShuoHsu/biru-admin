@@ -142,7 +142,7 @@
       "noOrder": "No matching order",
       "note": "The current and previous periods are checked early every morning. Only invoices are checked, not allowances. Counts and amounts leave out voided invoices.",
       "title": "Check against ECPay",
-      "unmatched": "{count, plural, one {ECPay has # invoice with no matching order. It is} other {ECPay has # invoices with no matching order. They are}} left out of the ECPay count and amount above. Stores share the invoice merchant account, so every store sees {count, plural, one {it} other {them}}."
+      "unmatched": "{count, plural, one {ECPay has # invoice with no matching order. It is} other {ECPay has # invoices with no matching order. They are}} left out of the ECPay count and amount above. Every store using the same invoice merchant sees {count, plural, one {it} other {them}}."
     },
     "summary": {
       "allowances": "Allowances",
