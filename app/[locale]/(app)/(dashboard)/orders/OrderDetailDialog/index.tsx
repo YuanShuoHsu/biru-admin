@@ -343,6 +343,16 @@ const OrderDetailDialog = ({
                     })}
                   </Typography>
                 )}
+                {item.staffBenefit && item.staffBenefitUnitPrice && (
+                  <Typography color="textSecondary" variant="caption">
+                    {tOrders(`detail.items.staffBenefit.${item.staffBenefit}`, {
+                      amount: formatMoney(
+                        Number(item.staffBenefitUnitPrice) * item.orderQuantity,
+                        item.priceCurrency,
+                      ),
+                    })}
+                  </Typography>
+                )}
                 {item.promotions?.map(
                   ({ discount, menuItemId, promotionId, promotionName }) => (
                     <Typography
