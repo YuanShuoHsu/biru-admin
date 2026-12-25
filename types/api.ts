@@ -6801,6 +6801,43 @@ export interface paths {
     patch: operations["KitchenStationsController_rename"];
     trace?: never;
   };
+  "/api/users/me/game-runs": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 開始一局小遊戲 */
+    post: operations["MyGameRunsController_start"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/users/me/game-runs/{gameRunId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * 送出這一局的分數
+     * @description 一局只能送一次，開局 1 小時內有效；分數不能超過經過時間
+     */
+    patch: operations["MyGameRunsController_submit"];
+    trace?: never;
+  };
   "/api/leaderboards": {
     parameters: {
       query?: never;
@@ -6808,7 +6845,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** 會員排行榜（消費金額或來店天數，品牌或門市） */
+    /** 會員排行榜（消費金額、來店天數或小遊戲分數，品牌或門市） */
     get: operations["LeaderboardsController_list"];
     put?: never;
     post?: never;
@@ -19512,7 +19549,7 @@ export interface components {
       name: string;
     };
     /** @enum {string} */
-    LeaderboardBoard: "spending" | "visits";
+    RewardBoard: "spending" | "visits";
     LeaderboardRewardDto: {
       id: string;
       type: components["schemas"]["CustomerRewardType"];
@@ -19521,7 +19558,7 @@ export interface components {
       couponCode: string | null;
       /** @description 現在能不能發；優惠券停用、過期或發完時為 false，得獎者要等它能發時才拿得到 */
       issuable: boolean;
-      board: components["schemas"]["LeaderboardBoard"];
+      board: components["schemas"]["RewardBoard"];
       maxRank: number;
     };
     MilestoneRewardDto: {
@@ -19546,7 +19583,7 @@ export interface components {
       points?: number;
       /** @description type 為 coupon 時必填 */
       couponId?: string;
-      board: components["schemas"]["LeaderboardBoard"];
+      board: components["schemas"]["RewardBoard"];
       /** @description 前幾名；同一個榜有多級時，每位得獎者只領名次對應的那一級 */
       maxRank: number;
     };
@@ -19596,12 +19633,20 @@ export interface components {
        */
       serial: number;
     };
+    GameRunDto: {
+      id: string;
+    };
+    SubmitGameRunDto: {
+      score: number;
+    };
+    /** @enum {string} */
+    LeaderboardBoard: "spending" | "visits" | "game";
     /** @enum {string} */
     LeaderboardDisplay: "anonymous" | "name" | "nickname";
     LeaderboardEntryDto: {
       /** @description 同分同名次（1、1、3） */
       rank: number;
-      /** @description spending：淨消費金額；visits：來店天數 */
+      /** @description spending：淨消費金額；visits：來店天數；game：小遊戲最高分 */
       value: number;
       display: components["schemas"]["LeaderboardDisplay"];
       name: string | null;
@@ -38590,6 +38635,62 @@ export interface operations {
       };
     };
   };
+  MyGameRunsController_start: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["GameRunDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  MyGameRunsController_submit: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        gameRunId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SubmitGameRunDto"];
+      };
+    };
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   LeaderboardsController_list: {
     parameters: {
       query: {
@@ -46684,8 +46785,8 @@ export const waitlistTicketSortFieldValues: ReadonlyArray<
 export const waitlistTicketListItemDtoLangValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["WaitlistTicketListItemDto"]["lang"]
 > = ["en", "ja", "ko", "zh-CN", "zh-TW"];
-export const leaderboardBoardValues: ReadonlyArray<
-  FlattenedDeepRequired<components>["schemas"]["LeaderboardBoard"]
+export const rewardBoardValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["RewardBoard"]
 > = ["spending", "visits"];
 export const milestoneRewardInputDtoSerialValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["MilestoneRewardInputDto"]["serial"]
@@ -46693,6 +46794,9 @@ export const milestoneRewardInputDtoSerialValues: ReadonlyArray<
 export const leaderboardScopeValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["LeaderboardScope"]
 > = ["brand", "store"];
+export const leaderboardBoardValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["LeaderboardBoard"]
+> = ["spending", "visits", "game"];
 export const leaderboardDisplayValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["LeaderboardDisplay"]
 > = ["anonymous", "name", "nickname"];

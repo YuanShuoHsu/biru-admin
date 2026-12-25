@@ -21,7 +21,6 @@ import {
   invoiceStatusValues,
   invoiceTypeValues,
   itemAvailabilityValues,
-  leaderboardBoardValues,
   openShiftStatusValues,
   operatingCostCategoryValues,
   orderMenuItemResponseDtoSuitableForDietValues,
@@ -44,6 +43,7 @@ import {
   refundInvoiceActionValues,
   refundReasonCodeValues,
   refundStatusValues,
+  rewardBoardValues,
   servingTemperatureLevelValues,
   servingTemperatureValues,
   sortDirectionValues,
@@ -134,7 +134,7 @@ export const useAuditLogValueLabels = () => {
         ]),
       ),
       board: Object.fromEntries(
-        leaderboardBoardValues.map((value) => [
+        rewardBoardValues.map((value) => [
           value,
           tReports(`customers.${value}`),
         ]),

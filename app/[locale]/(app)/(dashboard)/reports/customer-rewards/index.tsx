@@ -12,7 +12,7 @@ import { Alert, Typography } from "@mui/material";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
-import { leaderboardBoardValues } from "@/types/api";
+import { rewardBoardValues } from "@/types/api";
 import type { CustomerRewardSetting } from "@/types/reports";
 
 type Reward =
@@ -103,7 +103,7 @@ const CustomerRewards = ({
             : undefined
         }
         items={[
-          ...leaderboardBoardValues.map((board) => ({
+          ...rewardBoardValues.map((board) => ({
             key: board,
             label: tReports(`customerRewards.board.${board}`),
             value: renderRewards(

@@ -37,8 +37,8 @@ import { styled } from "@mui/material/styles";
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
 import {
-  leaderboardBoardValues,
   milestoneRewardInputDtoSerialValues,
+  rewardBoardValues,
 } from "@/types/api";
 import type { CouponListResponse } from "@/types/coupons";
 import type {
@@ -267,7 +267,7 @@ const CustomerRewardDialog = ({
                 select
                 value={reward.board}
               >
-                {leaderboardBoardValues.map((value) => (
+                {rewardBoardValues.map((value) => (
                   <MenuItem key={value} value={value}>
                     {tReports(`customers.${value}`)}
                   </MenuItem>
