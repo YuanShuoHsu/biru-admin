@@ -54,6 +54,7 @@ import {
   userCouponSourceValues,
   userRoleValues,
   waitlistTicketStatusValues,
+  reservationResponseDtoStatusValues,
 } from "@/types/api";
 
 import {
@@ -68,6 +69,12 @@ const INVITATION_STATUSES = [
   "accepted",
   "rejected",
   "canceled",
+] as const;
+
+const RESERVATION_CANCEL_REASONS = [
+  "customer",
+  "staff",
+  "storeClosed",
 ] as const;
 
 const DATA_GRID_FILTER_OPERATORS = [
@@ -95,6 +102,7 @@ export const useAuditLogValueLabels = () => {
   const tOrders = useTranslations("orders");
   const tOrganizations = useTranslations("organizations");
   const tReports = useTranslations("reports");
+  const tReservations = useTranslations("reservations");
   const tWaitlist = useTranslations("waitlist");
 
   return useMemo<Record<string, Record<string, string>>>(
@@ -366,6 +374,18 @@ export const useAuditLogValueLabels = () => {
           tOrders(`detail.refunds.scope.${value}`),
         ]),
       ),
+      "reservation.cancelReason": Object.fromEntries(
+        RESERVATION_CANCEL_REASONS.map((value) => [
+          value,
+          tReservations(`cancelReason.${value}`),
+        ]),
+      ),
+      "reservation.status": Object.fromEntries(
+        reservationResponseDtoStatusValues.map((value) => [
+          value,
+          tReservations(`status.${value}`),
+        ]),
+      ),
       servingTemperatures: Object.fromEntries(
         servingTemperatureValues.map((value) => [
           value,
@@ -433,6 +453,7 @@ export const useAuditLogValueLabels = () => {
       tOrders,
       tOrganizations,
       tReports,
+      tReservations,
       tWaitlist,
     ],
   );

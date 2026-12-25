@@ -1,0 +1,102 @@
+{
+  "actions": {
+    "booked": {
+      "confirm": "Move <bold>{name}</bold> ({time}) back to booked? Use this if they were seated by mistake.",
+      "title": "Back to booked"
+    },
+    "cancelled": {
+      "confirm": "Cancel the reservation for <bold>{name}</bold> ({time})? The guest is notified by email, and this can't be undone.",
+      "title": "Cancel reservation"
+    },
+    "label": "Actions",
+    "move": {
+      "hint": {
+        "booked": "The guest is emailed the new table.",
+        "seated": "The guest is already seated, so no email is sent."
+      },
+      "success": "{name} moved to {tables}",
+      "title": "Change table"
+    },
+    "noShow": {
+      "confirm": "Mark <bold>{name}</bold> ({time}) as a no-show? The table is released and it counts toward the guest's no-shows.",
+      "title": "No-show"
+    },
+    "reprint": {
+      "success": "Sent to the invoice printer",
+      "title": "Reprint reserved slip"
+    },
+    "seated": {
+      "confirm": "Seat <bold>{name}</bold> ({time}) at <bold>{tables}</bold>?",
+      "title": "Seat"
+    },
+    "success": "{name} is now {status}"
+  },
+  "anonymous": "Name removed",
+  "cancelReason": {
+    "customer": "Cancelled by guest",
+    "staff": "Cancelled by staff",
+    "storeClosed": "Cancelled for a closure"
+  },
+  "columns": {
+    "name": "Name",
+    "note": "Note",
+    "partySize": "Party size",
+    "phoneNumber": "Phone",
+    "status": "Status",
+    "tables": "Table",
+    "time": "Time"
+  },
+  "date": "Date",
+  "dayOffset": {
+    "next": "Next day",
+    "previous": "Previous day",
+    "today": "Today"
+  },
+  "flags": {
+    "closedBySpecialHours": {
+      "hint": "This time is now closed. Press Cancel and notify at the top of this page",
+      "label": "Closed"
+    },
+    "kept": "Confirmed",
+    "overdue": {
+      "hint": "Held until {time}. Contact the guest or mark a no-show",
+      "label": "Late"
+    },
+    "slip": {
+      "pending": {
+        "hint": "Waiting to print. If the invoice printer is offline, it prints once the printer is back",
+        "label": "Slip not printed"
+      },
+      "unknown": {
+        "hint": "It was sent to the invoice printer, but no result came back. Reprint it if you don't see the slip",
+        "label": "Check the slip"
+      }
+    },
+    "tableInUse": {
+      "hint": "The reservation is about to start, but someone ordered at this table in the last 2 hours. Check whether they have left, then let them know or change the table",
+      "label": "Table in use"
+    }
+  },
+  "label": "Reservations",
+  "partySizeRange": "{min}–{max} guests",
+  "noTables": "No tables are set up, so guests can't reserve. Add them on the Tables tab of the organization.",
+  "partySize": "{count, plural, one {# guest} other {# guests}}",
+  "status": {
+    "booked": "Booked",
+    "cancelled": "Cancelled",
+    "noShow": "No-show",
+    "seated": "Seated"
+  },
+  "summary": "{count, plural, one {# party} other {# parties}}, {guests, plural, one {# guest} other {# guests}}",
+  "tables": {
+    "hint": "Check here before seating walk-ins, so they don't take a table that's about to be used.",
+    "nextStartAt": "Reserved at {time}",
+    "seatedUntil": "Reservation until {time}",
+    "walkIn": {
+      "any": "OK for walk-ins",
+      "group": "One party only",
+      "unavailable": "Don't seat walk-ins"
+    },
+    "label": "Today's tables"
+  }
+}

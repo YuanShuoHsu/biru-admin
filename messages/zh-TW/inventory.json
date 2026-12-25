@@ -554,6 +554,9 @@
         "title": "匯出 PDF"
       },
       "label": "操作",
+      "printRecipeRatio": {
+        "title": "列印比例小抄"
+      },
       "updateRecipe": {
         "success": "已更新份量",
         "title": "編輯份量"

@@ -342,6 +342,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/attendance/me/meal-signature": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** 同意或撤回以電子方式簽署就食名單 */
+    put: operations["AttendanceShiftsController_setMyMealSignature"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/attendance/shifts": {
     parameters: {
       query?: never;
@@ -2797,6 +2814,266 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/reservations/admin": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 後台某個營業日的訂位 */
+    get: operations["AdminReservationsController_findDay"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/reservations/admin/tables": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 每張桌今天的下一筆訂位，與現在能不能安排現場客人 */
+    get: operations["AdminReservationsController_findTables"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/reservations/admin/{reservationId}/tables": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * 換桌
+     * @description 還沒入座的會寄信告訴客人新的桌號
+     */
+    patch: operations["AdminReservationsController_move"];
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/reservations/admin/{reservationId}/transitions/{status}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * 入座／未到／取消
+     * @description 超過遲到保留時間才能標記未到，標記後記點並通知客人；未到可以補入座（事後也可以），誤按入座在結束前可以退回已訂位
+     */
+    patch: operations["AdminReservationsController_transition"];
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/reservations/admin/{reservationId}/slip": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * 補印預約小單
+     * @description 開店後會自動印出，卡紙或沒收到結果時才需要；發票機離線時回 409，恢復連線後會自動補印還沒印出的
+     */
+    post: operations["AdminReservationsController_reprintSlip"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/reservations/dates": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 可以線上訂位的日期與最多人數（公開） */
+    get: operations["ReservationsController_findDates"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/reservations/availability": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 某天各時段是否還有桌可訂（公開） */
+    get: operations["ReservationsController_findAvailability"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/reservations/table": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * 掃內用桌號 QR code 後，這張桌現在與當天稍後的訂位
+     * @description 須持有該門市的內用桌號點餐 QR session；姓名已遮罩
+     */
+    get: operations["ReservationsController_findTableStatus"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/reservations/table/check-in": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * 訂位客人掃桌上的內用 QR code 報到入座
+     * @description 訂位人或同行者都可以；開始前 15 分鐘起可報到，併桌掃其中任一桌
+     */
+    post: operations["ReservationsController_checkIn"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/reservations": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 訂位（須登入），系統自動排桌 */
+    post: operations["ReservationsController_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/reservations/{reservationId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 查詢自己的訂位 */
+    get: operations["ReservationsController_findOne"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * 修改自己的訂位
+     * @description 換時間或人數時重新排桌，排不到就保留原訂位；開始前 2 小時內不能修改
+     */
+    patch: operations["ReservationsController_update"];
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/reservations/{reservationId}/keep": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 回覆會準時到，保留訂位 */
+    post: operations["ReservationsController_keep"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/reservations/{reservationId}/cancel": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * 取消自己的訂位
+     * @description 開始前 60 分鐘內取消記 0.5 次未到
+     */
+    post: operations["ReservationsController_cancel"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/users/me/reservations": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 我還沒結束的訂位，以及是否暫停線上訂位 */
+    get: operations["MyReservationsController_findMine"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/deleted-records": {
     parameters: {
       query?: never;
@@ -3276,6 +3553,50 @@ export interface paths {
     /** 申請填發扣繳憑單（免填發年度改為填發） */
     post: operations["PayrollWithholdingController_requestCertificate"];
     delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/dining-tables": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 門市的內用桌位與可併桌的組合 */
+    get: operations["DiningTablesController_findAll"];
+    put?: never;
+    /** 新增桌位，可一次新增多個人數範圍相同的桌號 */
+    post: operations["DiningTablesController_create"];
+    /**
+     * 刪除桌位
+     * @description 包含這些桌號的併桌組合一起刪除，3D 配置只拿掉桌號、保留家具；還有未結束的訂位時拒絕
+     */
+    delete: operations["DiningTablesController_remove"];
+    options?: never;
+    head?: never;
+    /**
+     * 一次修改多張桌的人數範圍
+     * @description 只影響之後的訂位，已成立的訂位不重新排桌
+     */
+    patch: operations["DiningTablesController_update"];
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/dining-tables/combinations": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 新增可以併桌的組合 */
+    post: operations["DiningTablesController_createCombination"];
+    /** 刪除併桌組合，已成立的訂位不受影響 */
+    delete: operations["DiningTablesController_removeCombinations"];
     options?: never;
     head?: never;
     patch?: never;
@@ -4378,6 +4699,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/recipes/{recipeId}/ratio-text": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 取得食譜比例小抄的文字 */
+    get: operations["RecipesController_ratioText"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/recipes/{recipeId}/recipe-ingredients": {
     parameters: {
       query?: never;
@@ -5221,6 +5559,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/manual-print-jobs": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 列印便條（純文字，送到發票印表機） */
+    post: operations["ManualPrintJobsController_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/equipment": {
     parameters: {
       query?: never;
@@ -5904,26 +6259,6 @@ export interface paths {
     put?: never;
     /** 取號（須先掃描門市現場候位 QR code） */
     post: operations["WaitlistController_createTicket"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/organizations/{organizationSlug}/waitlist/tickets/admin": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * 店員代客登記候位
-     * @description 不受暫停取號與營業時間限制
-     */
-    post: operations["WaitlistController_createTicketByStaff"];
     delete?: never;
     options?: never;
     head?: never;
@@ -6794,7 +7129,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** 依目前的特殊營業日列出受影響的自取訂單與今天的候位號碼；只列出有更新權限的類別 */
+    /** 依目前的特殊營業日列出受影響的自取訂單、訂位與今天的候位號碼；只列出有更新權限的類別 */
     get: operations["SpecialHoursController_findAffected"];
     put?: never;
     post?: never;
@@ -6813,7 +7148,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** 取消並通知預覽中仍受影響的項目：綠界付款的自取訂單全額退款並寄信、未付款的取消、今天的候位號碼取消並寄信；逐筆回傳結果，失敗的維持原狀可再送一次 */
+    /** 取消並通知預覽中仍受影響的項目：綠界付款的自取訂單全額退款並寄信、未付款的取消並寄信、訂位與今天的候位號碼取消並寄信；逐筆回傳結果，失敗的維持原狀可再送一次 */
     post: operations["SpecialHoursController_processAffected"];
     delete?: never;
     options?: never;
@@ -9463,6 +9798,15 @@ export interface components {
       meals: components["schemas"]["StaffBenefitQuotaResponseDto"];
       /** @example 0.85 */
       discountRate: number | null;
+      /**
+       * Format: date-time
+       * @description 同意以電子方式簽署就食名單的時間；沒有同意時為 null
+       */
+      mealSignatureAgreedAt: string | null;
+    };
+    SetMealSignatureDto: {
+      /** @description 是否同意以電子方式簽署就食名單；可隨時撤回 */
+      agreed: boolean;
     };
     AttendanceHolidaySubstituteCandidatesResponseDto: {
       data: components["schemas"]["AttendanceShiftResponseDto"][];
@@ -10521,6 +10865,7 @@ export interface components {
       | "catalogItemComboGroup"
       | "prepaidPlan"
       | "promotion"
+      | "reservation"
       | "employee"
       | "attendanceSetting"
       | "healthCheck"
@@ -10941,10 +11286,15 @@ export interface components {
     /** @enum {string} */
     CouponDiscountType: "fixed" | "percentage";
     /**
-     * @description 自動發放觸發：signup 註冊禮／birthday 生日月／spend 單筆滿額／ownCup 用預購券時自備杯（系統建立，不能自訂）
+     * @description 自動發放觸發：signup 註冊禮／birthday 生日月／spend 單筆滿額／ownCup 用預購券時自備杯、memberTier 會員升級禮（這兩種由系統建立，不能自訂）
      * @enum {string}
      */
-    CouponIssueTrigger: "signup" | "birthday" | "spend" | "ownCup";
+    CouponIssueTrigger:
+      | "signup"
+      | "birthday"
+      | "spend"
+      | "ownCup"
+      | "memberTier";
     /** @enum {string} */
     CouponScope: "order" | "item";
     CreateCouponDto: {
@@ -10995,6 +11345,8 @@ export interface components {
       discountCurrency: string;
       discountType: components["schemas"]["CouponDiscountType"];
       discountValue: string;
+      /** @description 單點的任一飲品免費一份：只抵品項本體的價格，客製加價與加購照收 */
+      freeDrink: boolean;
       isActive: boolean;
       isClaimable: boolean;
       isPublic: boolean;
@@ -11069,6 +11421,8 @@ export interface components {
       discountCurrency: string;
       discountType: components["schemas"]["CouponDiscountType"];
       discountValue: string;
+      /** @description 單點的任一飲品免費一份：只抵品項本體的價格，客製加價與加購照收 */
+      freeDrink: boolean;
       isActive: boolean;
       isClaimable: boolean;
       isPublic: boolean;
@@ -11173,7 +11527,8 @@ export interface components {
       | "birthday"
       | "spend"
       | "redeemed"
-      | "ownCup";
+      | "ownCup"
+      | "memberTier";
     /**
      * @description 未使用的券過了自己的到期日，或優惠券已過使用期限時為 expired；以 usedAt 欄位篩選時也用這三個值
      * @enum {string}
@@ -11220,6 +11575,8 @@ export interface components {
       discountCurrency: string;
       discountType: components["schemas"]["CouponDiscountType"];
       discountValue: string;
+      /** @description 單點的任一飲品免費一份：只抵品項本體的價格，客製加價與加購照收 */
+      freeDrink: boolean;
       minSubtotal?: string | null;
       /** @description 限會員第一次消費使用；每人只能享一次新客優惠 */
       newCustomerOnly: boolean;
@@ -11324,6 +11681,8 @@ export interface components {
       mode: "counter" | "dineIn" | "driveThru" | "pickup";
       /** @description 點餐平板核銷會員條碼取得的授權：以該會員的優惠券驗證。只能在取得它的平板使用，items 與 mode 須與核銷時相同 */
       memberGrantId?: string;
+      /** @description 自取的取餐時間（ISO 8601）；員工免費額度只限當天，不帶時當作今天取餐 */
+      pickupTime?: string;
     };
     SuggestNewCustomerOfferResponseDto: {
       /** @description 折最多的新客優惠代碼；null = 沒有能用在這張訂單的 */
@@ -11335,6 +11694,8 @@ export interface components {
       discountCurrency: string;
       discountType: components["schemas"]["CouponDiscountType"];
       discountValue: string;
+      /** @description 單點的任一飲品免費一份：只抵品項本體的價格，客製加價與加購照收 */
+      freeDrink: boolean;
       minSubtotal?: string | null;
       /** @description 限會員第一次消費使用；每人只能享一次新客優惠 */
       newCustomerOnly: boolean;
@@ -11362,6 +11723,8 @@ export interface components {
       discountCurrency: string;
       discountType: components["schemas"]["CouponDiscountType"];
       discountValue: string;
+      /** @description 單點的任一飲品免費一份：只抵品項本體的價格，客製加價與加購照收 */
+      freeDrink: boolean;
       minSubtotal?: string | null;
       /** @description 限會員第一次消費使用；每人只能享一次新客優惠 */
       newCustomerOnly: boolean;
@@ -11412,6 +11775,8 @@ export interface components {
       discountCurrency: string;
       discountType: components["schemas"]["CouponDiscountType"];
       discountValue: string;
+      /** @description 單點的任一飲品免費一份：只抵品項本體的價格，客製加價與加購照收 */
+      freeDrink: boolean;
       minSubtotal?: string | null;
       /** @description 限會員第一次消費使用；每人只能享一次新客優惠 */
       newCustomerOnly: boolean;
@@ -13576,6 +13941,84 @@ export interface components {
       retirementIncomeCents: string;
       retirementWithholdingCents: string;
     };
+    DiningTableDto: {
+      id: string;
+      tableNumber: number;
+      minPartySize: number;
+      maxPartySize: number;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      updatedAt: string;
+    };
+    DiningTableCombinationDto: {
+      id: string;
+      tableNumbers: number[];
+      /** @description 併桌後最多坐幾人 */
+      maxPartySize: number;
+    };
+    DiningTablesResponseDto: {
+      tables: components["schemas"]["DiningTableDto"][];
+      combinations: components["schemas"]["DiningTableCombinationDto"][];
+    };
+    CreateDiningTablesDto: {
+      /**
+       * @description 至少幾人才排這張桌
+       * @example 1
+       */
+      minPartySize: number;
+      /**
+       * @description 這張桌最多坐幾人，也用來算全店座位數
+       * @example 4
+       */
+      maxPartySize: number;
+      /**
+       * @description 要新增的桌號，不必連續
+       * @example [
+       *       1,
+       *       2,
+       *       3
+       *     ]
+       */
+      tableNumbers: number[];
+    };
+    UpdateDiningTablesDto: {
+      ids: string[];
+      /**
+       * @description 至少幾人才排這張桌
+       * @example 1
+       */
+      minPartySize: number;
+      /**
+       * @description 這張桌最多坐幾人，也用來算全店座位數
+       * @example 4
+       */
+      maxPartySize: number;
+    };
+    DiningTableReservationDto: {
+      id: string;
+      name: string | null;
+      partySize: number;
+      /** Format: date-time */
+      startAt: string;
+      tableNumbers: number[];
+    };
+    DiningTableHasReservationsResponseDto: {
+      code: string;
+      message: string;
+      /** @description code 為 diningTableHasReservations 時才有 */
+      reservations?: components["schemas"]["DiningTableReservationDto"][];
+    };
+    CreateDiningTableCombinationDto: {
+      /**
+       * @description 可以併在一起坐的桌號
+       * @example [
+       *       1,
+       *       2
+       *     ]
+       */
+      tableNumbers: number[];
+    };
     DonateCodeResponseDto: {
       donateNm: string;
       donateCode: string;
@@ -13593,6 +14036,7 @@ export interface components {
      *     - callbackFailed：綠界通知驗簽失敗或處理失敗
      *     - unmatchedPayment：已收款但沒有認列進訂單，需要退回
      *     - prepaidNotIssued：預購券已付款，但綠界拒絕發行，或超過 1 小時還沒發行完成
+     *     - staffMealInvoiceNotCorrected：員工免費餐點已退掉或取消，但視為銷售的發票超過 1 小時還沒作廢或重開
      * @enum {string}
      */
     EcpayAttentionType:
@@ -13605,7 +14049,8 @@ export interface components {
       | "paymentProblem"
       | "callbackFailed"
       | "unmatchedPayment"
-      | "prepaidNotIssued";
+      | "prepaidNotIssued"
+      | "staffMealInvoiceNotCorrected";
     /**
      * @description 退回狀態
      *     - pending：等待自動退回
@@ -13670,6 +14115,7 @@ export interface components {
        *     - callbackFailed：綠界通知驗簽失敗或處理失敗
        *     - unmatchedPayment：已收款但沒有認列進訂單，需要退回
        *     - prepaidNotIssued：預購券已付款，但綠界拒絕發行，或超過 1 小時還沒發行完成
+       *     - staffMealInvoiceNotCorrected：員工免費餐點已退掉或取消，但視為銷售的發票超過 1 小時還沒作廢或重開
        */
       type: components["schemas"]["EcpayAttentionType"];
       orderId: string | null;
@@ -15587,6 +16033,13 @@ export interface components {
        */
       expectedUpdatedAt?: string;
     };
+    RecipeRatioTextResponseDto: {
+      /**
+       * @example 6 吋巴斯克
+       *     奶油乳酪 300g：全蛋 160g（約 3 顆）
+       */
+      text: string;
+    };
     UpdateRecipeDto: {
       /**
        * @example {
@@ -16007,6 +16460,10 @@ export interface components {
       unitPrice: string;
       /** @description 用預購券抵掉的品項單價，不含在 unitPrice 裡；沒有用券時為 null */
       prepaidUnitPrice?: string | null;
+      /** @description 用員工免費額度的品項是員工餐或飲料；沒有用時為 null */
+      staffBenefit?: components["schemas"]["StaffBenefit"] | null;
+      /** @description 用員工免費額度抵掉的每份時價，不含在 unitPrice 裡；沒有用時為 null */
+      staffBenefitUnitPrice?: string | null;
       /** @description 自動套用的促銷；沒有套用時為 null */
       promotions?:
         | components["schemas"]["OrderItemPromotionSnapshotDto"][]
@@ -16137,6 +16594,8 @@ export interface components {
       /** @enum {string} */
       mode: "counter" | "dineIn" | "driveThru" | "pickup";
       items: components["schemas"]["CreateOrderItemDto"][];
+      /** @description 自取的取餐時間（ISO 8601）；員工免費額度只限當天，不帶時當作今天取餐 */
+      pickupTime?: string;
     };
     /** @enum {string} */
     OrderFilterField:
@@ -16305,6 +16764,10 @@ export interface components {
       unitPrice: string;
       /** @description 用預購券抵掉的品項單價，不含在 unitPrice 裡；沒有用券時為 null */
       prepaidUnitPrice?: string | null;
+      /** @description 用員工免費額度的品項是員工餐或飲料；沒有用時為 null */
+      staffBenefit?: components["schemas"]["StaffBenefit"] | null;
+      /** @description 用員工免費額度抵掉的每份時價，不含在 unitPrice 裡；沒有用時為 null */
+      staffBenefitUnitPrice?: string | null;
       /** @description 自動套用的促銷；沒有套用時為 null */
       promotions?:
         | components["schemas"]["OrderItemPromotionSnapshotDto"][]
@@ -16793,6 +17256,8 @@ export interface components {
       discountCurrency: string;
       discountType: components["schemas"]["CouponDiscountType"];
       discountValue: string;
+      /** @description 單點的任一飲品免費一份：只抵品項本體的價格，客製加價與加購照收 */
+      freeDrink: boolean;
       minSubtotal?: string | null;
       /** @description 限會員第一次消費使用；每人只能享一次新客優惠 */
       newCustomerOnly: boolean;
@@ -16926,6 +17391,12 @@ export interface components {
     };
     /** @enum {string} */
     MemberTier: "starter" | "bronze" | "silver" | "gold";
+    MemberTierGiftDto: {
+      tier: components["schemas"]["MemberTier"];
+      /** @description 升到這一級要在 12 個月內賺到的點數 */
+      requiredPoints: number;
+      name: string;
+    };
     MyMemberTierDto: {
       tier: components["schemas"]["MemberTier"];
       /** Format: date-time */
@@ -16934,8 +17405,19 @@ export interface components {
       nextTierName: string | null;
       pointsToNextTier: number | null;
       pointsToRetain: number | null;
+      /** @description 升到這些等級各送一張免費飲品券，同一等級 12 個月內最多送一次 */
+      gifts: components["schemas"]["MemberTierGiftDto"][];
+      /** @description 升級禮從升級日起幾天內有效 */
+      giftValidDays: number;
       name: string;
       qualifyingPoints: number;
+    };
+    CreateManualPrintJobDto: {
+      text: string;
+      copies: number;
+    };
+    ManualPrintJobResponseDto: {
+      id: string;
     };
     EquipmentMaintenanceTaskResponseDto: {
       id: string;
@@ -17720,6 +18202,7 @@ export interface components {
       | "prepaidTicketsInsufficient"
       | "qrCardPdfTooLong"
       | "qrCardPdfUnsupportedCharacter"
+      | "staffBenefitUsed"
       | "statusChanged"
       | "tableNumberOutOfRange";
     OrderItemUnavailableDto: {
@@ -17741,7 +18224,14 @@ export interface components {
       unavailable: components["schemas"]["OrderItemUnavailableDto"] | null;
       /** @description 用預購券抵掉的金額；amount 已扣除。unitPrice 為 null 時為 null */
       prepaidDiscount: string | null;
+      /** @description 用員工免費額度抵掉的金額；amount 已扣除。unitPrice 為 null 時為 null */
+      staffMealDiscount: string | null;
     };
+    /**
+     * @description 有品項可以用員工免費額度，但缺這個條件所以沒有套用：twoFactorRequired 要用兩步驟驗證或通行金鑰重新登入，mealSignatureRequired 要先同意以電子方式簽署就食名單。其他情形為 null
+     * @enum {string}
+     */
+    StaffMealBlocker: "mealSignatureRequired" | "twoFactorRequired";
     OrderQuoteResponseDto: {
       /** @description 順序與請求的 items 相同 */
       items: components["schemas"]["OrderQuoteItemDto"][];
@@ -17751,6 +18241,8 @@ export interface components {
       ownCupCouponQuantity: number;
       /** @description 員工在自己門市有排班當天的 85 折金額；使用優惠碼時不折。不是員工、當天沒有排班或沒有折到時為 null */
       staffDiscount: string | null;
+      /** @description 有品項可以用員工免費額度，但缺這個條件所以沒有套用：twoFactorRequired 要用兩步驟驗證或通行金鑰重新登入，mealSignatureRequired 要先同意以電子方式簽署就食名單。其他情形為 null */
+      staffMealBlockedBy: components["schemas"]["StaffMealBlocker"] | null;
       /** @description 可計價品項的 amount 合計，四捨五入到整數；不含優惠券與點數折抵 */
       subtotal: string;
       /** @description 不用優惠券與點數時的應付金額：subtotal 扣掉 ownCupDiscount 與 staffDiscount */
@@ -17924,6 +18416,7 @@ export interface components {
       | "waitlistPhoneInQueue"
       | "waitlistQrRequired"
       | "waitlistQrSessionNotFound"
+      | "waitlistReservedToday"
       | "waitlistTicketNotFound"
       | "waitlistTicketOffBoard"
       | "waitlistTransitionInvalid";
@@ -18031,22 +18524,6 @@ export interface components {
       status: components["schemas"]["WaitlistTicketStatus"];
       /** @example A012 */
       ticketNumber: string;
-    };
-    StaffWaitlistTicketDto: {
-      /** Format: email */
-      email?: string;
-      name: string;
-      partySize: number;
-      /**
-       * @description E.164
-       * @example +886912345678
-       */
-      phoneNumber: string;
-      /**
-       * @description 顧客收候位通知信的語言（email 屬於已驗證會員時改用其帳號語言）；未帶時，代客登記取請求語系、修改保留原值
-       * @enum {string}
-       */
-      lang?: "en" | "ja" | "ko" | "zh-CN" | "zh-TW";
     };
     WaitlistGroupDto: {
       /** @example 4 */
@@ -18271,11 +18748,256 @@ export interface components {
     SeatWaitlistTicketsResponseDto: {
       tickets: components["schemas"]["WaitlistTicketResponseDto"][];
     };
+    StaffWaitlistTicketDto: {
+      /** Format: email */
+      email?: string;
+      name: string;
+      partySize: number;
+      /**
+       * @description E.164
+       * @example +886912345678
+       */
+      phoneNumber: string;
+      /**
+       * @description 顧客收候位通知信的語言（email 屬於已驗證會員時改用其帳號語言）；未帶時保留原值
+       * @enum {string}
+       */
+      lang?: "en" | "ja" | "ko" | "zh-CN" | "zh-TW";
+    };
     WaitlistSettingsResponseDto: {
       /** @description 打烊前幾分鐘停止顧客自助取號 */
       cutoffMinutes: number;
       enabled: boolean;
       groups: components["schemas"]["WaitlistGroupDto"][];
+    };
+    AdminReservationDto: {
+      id: string;
+      /** @enum {string} */
+      status: "booked" | "seated" | "noShow" | "cancelled";
+      /** @enum {string|null} */
+      cancelReason: "customer" | "staff" | "storeClosed" | null;
+      /** @example 2027-01-15 */
+      serviceDate: string;
+      /** Format: date-time */
+      startAt: string;
+      /**
+       * Format: date-time
+       * @description 桌位保留到幾點；1 人訂位為當天打烊
+       */
+      endAt: string;
+      partySize: number;
+      /** @description 併桌時有多張 */
+      tableNumbers: number[];
+      name: string | null;
+      phoneNumber: string | null;
+      note: string | null;
+      /**
+       * Format: date-time
+       * @description 回覆保留的時間
+       */
+      keptAt: string | null;
+      /** Format: date-time */
+      seatedAt: string | null;
+      /**
+       * Format: date-time
+       * @description 最早可以掃桌上 QR code 入座的時間
+       */
+      checkInOpensAt: string;
+      /**
+       * Format: date-time
+       * @description 遲到保留到幾點
+       */
+      heldUntil: string;
+      availableTransitions: ("booked" | "seated" | "noShow" | "cancelled")[];
+      /** @description 超過遲到保留時間還沒入座 */
+      overdue: boolean;
+      /** @description 特殊營業日讓這個時間不營業，還沒取消並通知客人 */
+      closedBySpecialHours: boolean;
+      /** @description 快到開始時間，桌上還有其他客人；沒有空位可換時，這組客人排第一順位，等最先空出來的桌 */
+      tableInUse: boolean;
+      /**
+       * @description 預約小單：pending 還沒印出（發票機離線時會停在這裡）、printed 已印出、unknown 送出後沒收到結果；還不用印時為 null
+       * @enum {string|null}
+       */
+      slipStatus: "pending" | "printed" | "unknown" | null;
+    };
+    AdminReservationsResponseDto: {
+      /** @example 2027-01-15 */
+      date: string;
+      /** @description 該營業日的訂位，依開始時間排序 */
+      reservations: components["schemas"]["AdminReservationDto"][];
+    };
+    ReservedTableDto: {
+      tableNumber: number;
+      minPartySize: number;
+      maxPartySize: number;
+      /**
+       * Format: date-time
+       * @description 今天下一筆還沒入座的訂位時間
+       */
+      nextStartAt: string | null;
+      /**
+       * Format: date-time
+       * @description 已入座的訂位保留到幾點
+       */
+      seatedUntil: string | null;
+      /**
+       * @description 現在能安排哪些現場客人：any 今天沒有訂位；group 下一筆訂位前還夠團體用餐；unavailable 不要安排
+       * @enum {string}
+       */
+      walkIn: "any" | "group" | "unavailable";
+    };
+    MoveReservationDto: {
+      /** @description 換到的桌號，併桌時有多張 */
+      tableNumbers: number[];
+    };
+    ReservationErrorResponseDto: {
+      /** @enum {string} */
+      code:
+        | "reservationCheckInUnavailable"
+        | "reservationLimitReached"
+        | "reservationNotFound"
+        | "reservationNotModifiable"
+        | "reservationSameDayExists"
+        | "reservationSlotFull"
+        | "reservationSlotUnavailable"
+        | "reservationSuspended"
+        | "reservationTableTaken"
+        | "reservationTableUnknown"
+        | "reservationTransitionInvalid";
+      error: string;
+      message: string;
+      /**
+       * Format: date-time
+       * @description code 為 reservationSuspended 時，恢復線上訂位的時間
+       */
+      suspendedUntil?: string;
+    };
+    ReservationDatesResponseDto: {
+      /**
+       * @description 未來 30 天內有營業的日期；門市不開放訂位時為空陣列
+       * @example [
+       *       "2027-01-15"
+       *     ]
+       */
+      dates: string[];
+      /** @description 線上最多能訂幾人；門市不開放訂位時為 0 */
+      maxPartySize: number;
+    };
+    ReservationSlotDto: {
+      /** @description 這個時段是否還有桌可訂 */
+      available: boolean;
+      /** Format: date-time */
+      startAt: string;
+    };
+    ReservationAvailabilityResponseDto: {
+      /** @description 當天還能訂的時段，已滿的也列出 */
+      slots: components["schemas"]["ReservationSlotDto"][];
+    };
+    TableCheckInDto: {
+      /** @example 王＊＊ */
+      maskedName: string | null;
+      partySize: number;
+      /** Format: date-time */
+      startAt: string;
+    };
+    ReservationTableStatusResponseDto: {
+      /** @description 現在可以在這張桌報到入座的訂位 */
+      checkIn: components["schemas"]["TableCheckInDto"] | null;
+      /**
+       * Format: date-time
+       * @description 這張桌當天稍後的下一個訂位時間，可使用到這個時間為止
+       */
+      nextStartAt: string | null;
+    };
+    CreateReservationDto: {
+      name: string;
+      partySize: number;
+      /**
+       * @description E.164
+       * @example +886912345678
+       */
+      phoneNumber: string;
+      /**
+       * Format: date-time
+       * @description 可訂時段的開始時間
+       */
+      startAt: string;
+      note?: string | null;
+    };
+    ReservationOrganizationDto: {
+      name: string;
+      slug: string;
+    };
+    ReservationResponseDto: {
+      id: string;
+      organization: components["schemas"]["ReservationOrganizationDto"];
+      /** @enum {string} */
+      status: "booked" | "seated" | "noShow" | "cancelled";
+      /** @enum {string|null} */
+      cancelReason: "customer" | "staff" | "storeClosed" | null;
+      /** @example 2027-01-15 */
+      serviceDate: string;
+      /** Format: date-time */
+      startAt: string;
+      /**
+       * Format: date-time
+       * @description 桌位保留到幾點；1 人訂位為當天打烊
+       */
+      endAt: string;
+      partySize: number;
+      /** @description 併桌時有多張 */
+      tableNumbers: number[];
+      name: string | null;
+      phoneNumber: string | null;
+      note: string | null;
+      /**
+       * Format: date-time
+       * @description 回覆保留的時間
+       */
+      keptAt: string | null;
+      /** Format: date-time */
+      seatedAt: string | null;
+      /**
+       * Format: date-time
+       * @description 最早可以掃桌上 QR code 入座的時間
+       */
+      checkInOpensAt: string;
+      /**
+       * Format: date-time
+       * @description 遲到保留到幾點
+       */
+      heldUntil: string;
+      /** @description 過了遲到保留時間就不能自己取消 */
+      canCancel: boolean;
+      /** @description 開始前 2 小時內不能再修改 */
+      canModify: boolean;
+      /** @description 現在取消會記幾次未到；不能取消時為 0 */
+      cancelPenalty: number;
+    };
+    UpdateReservationDto: {
+      name?: string;
+      partySize?: number;
+      /**
+       * @description E.164
+       * @example +886912345678
+       */
+      phoneNumber?: string;
+      /**
+       * Format: date-time
+       * @description 可訂時段的開始時間
+       */
+      startAt?: string;
+      note?: string | null;
+    };
+    MyReservationsResponseDto: {
+      /** @description 還沒結束的訂位，依時間排序 */
+      upcoming: components["schemas"]["ReservationResponseDto"][];
+      /**
+       * Format: date-time
+       * @description 因多次未到而暫停線上訂位到這個時間，沒有暫停為 null
+       */
+      suspendedUntil: string | null;
     };
     BusinessInfoResponseDto: {
       name: string;
@@ -18568,7 +19290,10 @@ export interface components {
       readonly pickupMaxAdvanceDays: number;
       /** @description 打烊前幾分鐘停止自取，全品牌統一，不能由門市設定 */
       readonly pickupCutoffMinutes: number;
-      /** @description 內用桌數，桌號為 1 到此數；null 代表不開放內用 */
+      /**
+       * @deprecated
+       * @description 最大的內用桌號，由桌位資料（dining-tables）推導；null 代表不開放內用
+       */
       dineInTableCount?: number | null;
       /**
        * Format: date-time
@@ -18616,7 +19341,10 @@ export interface components {
       readonly pickupMaxAdvanceDays: number;
       /** @description 打烊前幾分鐘停止自取，全品牌統一，不能由門市設定 */
       readonly pickupCutoffMinutes: number;
-      /** @description 內用桌數，桌號為 1 到此數；null 代表不開放內用 */
+      /**
+       * @deprecated
+       * @description 最大的內用桌號，由桌位資料（dining-tables）推導；null 代表不開放內用
+       */
       dineInTableCount?: number | null;
       /**
        * Format: date-time
@@ -18704,7 +19432,10 @@ export interface components {
       readonly pickupMaxAdvanceDays: number;
       /** @description 打烊前幾分鐘停止自取，全品牌統一，不能由門市設定 */
       readonly pickupCutoffMinutes: number;
-      /** @description 內用桌數，桌號為 1 到此數；null 代表不開放內用 */
+      /**
+       * @deprecated
+       * @description 最大的內用桌號，由桌位資料（dining-tables）推導；null 代表不開放內用
+       */
       dineInTableCount?: number | null;
       /**
        * Format: date-time
@@ -18801,6 +19532,21 @@ export interface components {
       /** @description 候位結束 30 天後清除個資，此時為 null */
       phoneNumber?: string | null;
     };
+    SpecialHoursAffectedReservationDto: {
+      id: string;
+      /** Format: date-time */
+      startAt: string;
+      /**
+       * Format: date-time
+       * @description 桌位保留到幾點；1 人訂位為當天打烊
+       */
+      endAt: string;
+      partySize: number;
+      /** @description 併桌時有多張 */
+      tableNumbers: number[];
+      name: string | null;
+      phoneNumber: string | null;
+    };
     SpecialHoursAffectedDto: {
       /** @description 已付款、可經綠界全額退款（信用卡、Apple Pay）或金額為 0 元的自取訂單；沒有訂單更新權限時省略 */
       refundOrders?: components["schemas"]["SpecialHoursAffectedOrderDto"][];
@@ -18810,15 +19556,19 @@ export interface components {
       unpaidOrders?: components["schemas"]["SpecialHoursAffectedOrderDto"][];
       /** @description 今天特殊公休或已過特殊時段打烊時間時，今天仍在候位或叫號中的號碼；沒有候位更新權限時省略 */
       waitlistTickets?: components["schemas"]["SpecialHoursAffectedTicketDto"][];
+      /** @description 時間落在特殊營業日非營業時段、還沒入座的訂位；沒有訂位更新權限時省略 */
+      reservations?: components["schemas"]["SpecialHoursAffectedReservationDto"][];
     };
     ProcessSpecialHoursAffectedDto: {
       /** @description 預覽時列出的自取訂單 id；需要訂單更新與退款權限 */
       orderIds?: string[];
       /** @description 預覽時列出的候位號碼 id；需要候位更新權限 */
       ticketIds?: string[];
+      /** @description 預覽時列出的訂位 id；需要訂位更新權限 */
+      reservationIds?: string[];
     };
     /**
-     * @description refunded：已全額退款（0 元訂單不經綠界），有 email 時寄信；refundPending：已送出綠界退款但尚未確認，確認後才寄信，不必再送；cancelled：已取消（未付款訂單不寄信，候位號碼有 email 時寄信）；manualRefundRequired：非綠界付款且金額大於 0 元，未處理，須由店員另外退款；skipped：已不受影響或已不在進行中，未處理；failed：處理失敗，維持原狀，可再送一次。重送時依目前狀態回報：已因公休退款的訂單回 refunded／refundPending，已取消且取貨時間仍在公休時段的未付款訂單與已因公休取消的候位號碼回 cancelled
+     * @description refunded：已全額退款（0 元訂單不經綠界），有 email 時寄信；refundPending：已送出綠界退款但尚未確認，確認後才寄信，不必再送；cancelled：已取消（有 email 時寄信）；manualRefundRequired：非綠界付款且金額大於 0 元，未處理，須由店員另外退款；skipped：已不受影響或已不在進行中，未處理；failed：處理失敗，維持原狀，可再送一次。重送時依目前狀態回報：已因公休退款的訂單回 refunded／refundPending，已取消且取貨時間仍在公休時段的未付款訂單、已因公休取消的候位號碼與訂位回 cancelled
      * @enum {string}
      */
     SpecialHoursProcessStatus:
@@ -18830,7 +19580,7 @@ export interface components {
       | "skipped";
     SpecialHoursProcessResultDto: {
       id: string;
-      /** @description refunded：已全額退款（0 元訂單不經綠界），有 email 時寄信；refundPending：已送出綠界退款但尚未確認，確認後才寄信，不必再送；cancelled：已取消（未付款訂單不寄信，候位號碼有 email 時寄信）；manualRefundRequired：非綠界付款且金額大於 0 元，未處理，須由店員另外退款；skipped：已不受影響或已不在進行中，未處理；failed：處理失敗，維持原狀，可再送一次。重送時依目前狀態回報：已因公休退款的訂單回 refunded／refundPending，已取消且取貨時間仍在公休時段的未付款訂單與已因公休取消的候位號碼回 cancelled */
+      /** @description refunded：已全額退款（0 元訂單不經綠界），有 email 時寄信；refundPending：已送出綠界退款但尚未確認，確認後才寄信，不必再送；cancelled：已取消（有 email 時寄信）；manualRefundRequired：非綠界付款且金額大於 0 元，未處理，須由店員另外退款；skipped：已不受影響或已不在進行中，未處理；failed：處理失敗，維持原狀，可再送一次。重送時依目前狀態回報：已因公休退款的訂單回 refunded／refundPending，已取消且取貨時間仍在公休時段的未付款訂單、已因公休取消的候位號碼與訂位回 cancelled */
       status: components["schemas"]["SpecialHoursProcessStatus"];
       /** @description 失敗時的錯誤代碼 */
       code?: string;
@@ -18840,6 +19590,7 @@ export interface components {
     SpecialHoursProcessResponseDto: {
       orders: components["schemas"]["SpecialHoursProcessResultDto"][];
       waitlistTickets: components["schemas"]["SpecialHoursProcessResultDto"][];
+      reservations: components["schemas"]["SpecialHoursProcessResultDto"][];
     };
     CreateSpecialHoursDto: {
       /**
@@ -20936,8 +21687,10 @@ export interface components {
       fixedCostTotal: number;
       /** @description 含稅淨營業額（營收扣除退款） */
       revenue: number;
-      /** @description 銷項稅額：含稅淨營業額 ÷ 1.05 × 5% */
+      /** @description 銷項稅額：含稅淨營業額 ÷ 1.05 × 5%，加上 deemedSaleTax */
       outputTax: number;
+      /** @description 員工免費餐點視為銷售的銷項稅額：沒有向員工收款，由門市負擔，所以從稅前淨利扣除 */
+      deemedSaleTax: number;
       /** @description 可扣抵的進項稅額：有統一發票的固定成本、開立統一發票的供應商食材（依當月銷貨成本）與金流手續費所含的 5% */
       inputTax: number;
       /** @description 估計應納營業稅：銷項稅額 − 進項稅額；負數為留抵稅額。實際依進貨發票申報 */
@@ -21095,6 +21848,8 @@ export interface components {
       issued: components["schemas"]["InvoicePeriodTotalsDto"];
       /** @description 期內開立的發票中已作廢的 */
       voided: components["schemas"]["InvoicePeriodTotalsDto"];
+      /** @description issued 中未作廢、員工免費餐點視為銷售以門市自己為買受人的發票；計入銷售額，但扣抵聯不能申報扣抵 */
+      deemedSales: components["schemas"]["InvoicePeriodTotalsDto"];
       /** @description 期內開立的折讓 */
       allowances: components["schemas"]["InvoicePeriodTotalsDto"];
       /** @description 開立 − 作廢 − 折讓；非營業人發票的稅額以未作廢的總額合計拆稅，所以可能與三者稅額相減差 1 元 */
@@ -21336,7 +22091,13 @@ export interface components {
       purpose: components["schemas"]["TabletPurpose"];
       organizationSlug: string;
       organizationName: string;
+      /**
+       * @deprecated
+       * @description 最大的桌號；桌號不一定連續，改用 tableNumbers
+       */
       dineInTableCount: number | null;
+      /** @description 可以選的內用桌號，由小到大；空陣列代表不開放內用 */
+      tableNumbers: number[];
       /** @description 以 joinTablet 加入平板 socket room 時帶的 accessToken */
       socketToken: string;
     };
@@ -22294,6 +23055,38 @@ export interface operations {
       cookie?: never;
     };
     requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["StaffBenefitsResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AttendanceShiftsController_setMyMealSignature: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SetMealSignatureDto"];
+      };
+    };
     responses: {
       200: {
         headers: {
@@ -28382,6 +29175,551 @@ export interface operations {
       };
     };
   };
+  AdminReservationsController_findDay: {
+    parameters: {
+      query?: {
+        /** @description 營業日（平台時區），預設今天 */
+        date?: string;
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AdminReservationsResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminReservationsController_findTables: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ReservedTableDto"][];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminReservationsController_move: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        reservationId: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["MoveReservationDto"];
+      };
+    };
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ReservationErrorResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminReservationsController_transition: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        reservationId: string;
+        status: "cancelled" | "booked" | "noShow" | "seated";
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ReservationErrorResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminReservationsController_reprintSlip: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        reservationId: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 不是已訂位，或發票機沒設定、離線 */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  ReservationsController_findDates: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ReservationDatesResponseDto"];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ReservationErrorResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  ReservationsController_findAvailability: {
+    parameters: {
+      query: {
+        /** @description 訂位日期（平台時區） */
+        date: string;
+        partySize: number;
+        /** @description 修改訂位時帶自己的訂位，原本占用的桌位視為可訂 */
+        reservationId?: string;
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ReservationAvailabilityResponseDto"];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ReservationErrorResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  ReservationsController_findTableStatus: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ReservationTableStatusResponseDto"];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ReservationErrorResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  ReservationsController_checkIn: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ReservationErrorResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  ReservationsController_create: {
+    parameters: {
+      query?: never;
+      header?: {
+        /** @description 同一次送出重試請帶同一把鍵，重送會回傳既有訂位 */
+        "Idempotency-Key"?: string;
+      };
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateReservationDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ReservationResponseDto"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ReservationErrorResponseDto"];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ReservationErrorResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  ReservationsController_findOne: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+        reservationId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ReservationResponseDto"];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ReservationErrorResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  ReservationsController_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+        reservationId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateReservationDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ReservationResponseDto"];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ReservationErrorResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  ReservationsController_keep: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+        reservationId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ReservationResponseDto"];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ReservationErrorResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  ReservationsController_cancel: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+        reservationId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ReservationResponseDto"];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ReservationErrorResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  MyReservationsController_findMine: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MyReservationsResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   DeletedRecordsController_findAll: {
     parameters: {
       query?: {
@@ -29423,6 +30761,193 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["AttendanceIdResponseDto"];
         };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  DiningTablesController_findAll: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DiningTablesResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  DiningTablesController_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateDiningTablesDto"];
+      };
+    };
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  DiningTablesController_remove: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["IdsDto"];
+      };
+    };
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 還有未結束的訂位，回傳受影響的訂位 */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DiningTableHasReservationsResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  DiningTablesController_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateDiningTablesDto"];
+      };
+    };
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  DiningTablesController_createCombination: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateDiningTableCombinationDto"];
+      };
+    };
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  DiningTablesController_removeCombinations: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["IdsDto"];
+      };
+    };
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Internal server error */
       500: {
@@ -32002,6 +33527,34 @@ export interface operations {
       };
     };
   };
+  RecipesController_ratioText: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        recipeId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RecipeRatioTextResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   RecipesController_findAllIngredients: {
     parameters: {
       query?: {
@@ -33830,6 +35383,38 @@ export interface operations {
       };
     };
   };
+  ManualPrintJobsController_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateManualPrintJobDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ManualPrintJobResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   EquipmentController_findAll: {
     parameters: {
       query?: {
@@ -35344,41 +36929,6 @@ export interface operations {
       };
     };
   };
-  WaitlistController_createTicketByStaff: {
-    parameters: {
-      query?: never;
-      header?: {
-        /** @description 同一次登記重試請帶同一把鍵，重送會回傳既有號碼牌 */
-        "Idempotency-Key"?: string;
-      };
-      path: {
-        organizationSlug: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["StaffWaitlistTicketDto"];
-      };
-    };
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["WaitlistTicketResponseDto"];
-        };
-      };
-      /** @description Internal server error */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
   WaitlistController_listTickets: {
     parameters: {
       query?: {
@@ -35698,7 +37248,7 @@ export interface operations {
       path: {
         organizationSlug: string;
         ticketId: string;
-        status: "cancelled" | "called" | "waiting" | "seated" | "noShow";
+        status: "cancelled" | "called" | "noShow" | "waiting" | "seated";
       };
       cookie?: never;
     };
@@ -41673,7 +43223,10 @@ export const pathsApiOrganizationsOrganizationSlugWaitlistQrPdfGetParametersQuer
 > = ["en", "ja", "ko", "zh-CN", "zh-TW"];
 export const pathsApiOrganizationsOrganizationSlugWaitlistTicketsTicketIdTransitionsStatusPatchParametersPathStatusValues: ReadonlyArray<
   FlattenedDeepRequired<paths>["/api/organizations/{organizationSlug}/waitlist/tickets/{ticketId}/transitions/{status}"]["patch"]["parameters"]["path"]["status"]
-> = ["cancelled", "called", "waiting", "seated", "noShow"];
+> = ["cancelled", "called", "noShow", "waiting", "seated"];
+export const pathsApiOrganizationsOrganizationSlugReservationsAdminReservationIdTransitionsStatusPatchParametersPathStatusValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/organizations/{organizationSlug}/reservations/admin/{reservationId}/transitions/{status}"]["patch"]["parameters"]["path"]["status"]
+> = ["cancelled", "booked", "noShow", "seated"];
 export const pathsApiStorePhotosActiveGetParametersQueryLangValues: ReadonlyArray<
   FlattenedDeepRequired<paths>["/api/store-photos/active"]["get"]["parameters"]["query"]["lang"]
 > = ["en", "ja", "ko", "zh-CN", "zh-TW"];
@@ -42270,6 +43823,7 @@ export const auditResourceValues: ReadonlyArray<
   "catalogItemComboGroup",
   "prepaidPlan",
   "promotion",
+  "reservation",
   "employee",
   "attendanceSetting",
   "healthCheck",
@@ -42434,7 +43988,7 @@ export const couponDiscountTypeValues: ReadonlyArray<
 > = ["fixed", "percentage"];
 export const couponIssueTriggerValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["CouponIssueTrigger"]
-> = ["signup", "birthday", "spend", "ownCup"];
+> = ["signup", "birthday", "spend", "ownCup", "memberTier"];
 export const couponScopeValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["CouponScope"]
 > = ["order", "item"];
@@ -42486,7 +44040,16 @@ export const couponRecipientSortFieldValues: ReadonlyArray<
 > = ["userEmail", "source", "grantedByEmail", "createdAt", "usedAt"];
 export const userCouponSourceValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["UserCouponSource"]
-> = ["granted", "claimed", "signup", "birthday", "spend", "redeemed", "ownCup"];
+> = [
+  "granted",
+  "claimed",
+  "signup",
+  "birthday",
+  "spend",
+  "redeemed",
+  "ownCup",
+  "memberTier",
+];
 export const couponRecipientStatusValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["CouponRecipientStatus"]
 > = ["used", "unused", "expired"];
@@ -42706,6 +44269,45 @@ export const checklistTimingValues: ReadonlyArray<
 export const checklistItemTypeValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["ChecklistItemType"]
 > = ["check", "number"];
+export const staffWaitlistTicketDtoLangValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["StaffWaitlistTicketDto"]["lang"]
+> = ["en", "ja", "ko", "zh-CN", "zh-TW"];
+export const adminReservationDtoStatusValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["AdminReservationDto"]["status"]
+> = ["booked", "seated", "noShow", "cancelled"];
+export const adminReservationDtoCancelReasonValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["AdminReservationDto"]["cancelReason"]
+> = ["customer", "staff", "storeClosed"];
+export const adminReservationDtoAvailableTransitionsValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["AdminReservationDto"]["availableTransitions"]
+> = ["booked", "seated", "noShow", "cancelled"];
+export const adminReservationDtoSlipStatusValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["AdminReservationDto"]["slipStatus"]
+> = ["pending", "printed", "unknown"];
+export const reservedTableDtoWalkInValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["ReservedTableDto"]["walkIn"]
+> = ["any", "group", "unavailable"];
+export const reservationErrorResponseDtoCodeValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["ReservationErrorResponseDto"]["code"]
+> = [
+  "reservationCheckInUnavailable",
+  "reservationLimitReached",
+  "reservationNotFound",
+  "reservationNotModifiable",
+  "reservationSameDayExists",
+  "reservationSlotFull",
+  "reservationSlotUnavailable",
+  "reservationSuspended",
+  "reservationTableTaken",
+  "reservationTableUnknown",
+  "reservationTransitionInvalid",
+];
+export const reservationResponseDtoStatusValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["ReservationResponseDto"]["status"]
+> = ["booked", "seated", "noShow", "cancelled"];
+export const reservationResponseDtoCancelReasonValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["ReservationResponseDto"]["cancelReason"]
+> = ["customer", "staff", "storeClosed"];
 export const deletedRecordFilterFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["DeletedRecordFilterField"]
 > = ["organizationName", "tableName", "deletedAt"];
@@ -43203,6 +44805,7 @@ export const ecpayAttentionTypeValues: ReadonlyArray<
   "callbackFailed",
   "unmatchedPayment",
   "prepaidNotIssued",
+  "staffMealInvoiceNotCorrected",
 ];
 export const ecpayAttemptRefundStatusValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["EcpayAttemptRefundStatus"]
@@ -43876,6 +45479,7 @@ export const waitlistErrorCodeValues: ReadonlyArray<
   "waitlistPhoneInQueue",
   "waitlistQrRequired",
   "waitlistQrSessionNotFound",
+  "waitlistReservedToday",
   "waitlistTicketNotFound",
   "waitlistTicketOffBoard",
   "waitlistTransitionInvalid",
@@ -43883,9 +45487,6 @@ export const waitlistErrorCodeValues: ReadonlyArray<
 export const waitlistTicketStatusValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["WaitlistTicketStatus"]
 > = ["waiting", "called", "seated", "noShow", "cancelled", "expired"];
-export const staffWaitlistTicketDtoLangValues: ReadonlyArray<
-  FlattenedDeepRequired<components>["schemas"]["StaffWaitlistTicketDto"]["lang"]
-> = ["en", "ja", "ko", "zh-CN", "zh-TW"];
 export const waitlistTransitionStatusValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["WaitlistTransitionStatus"]
 > = ["waiting", "called", "seated", "noShow", "cancelled"];
