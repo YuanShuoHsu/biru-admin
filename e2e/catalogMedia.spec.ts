@@ -197,9 +197,13 @@ test("adds a 3D model with a generated preview and uploads it", async ({
   ).toBe(true);
 
   const edited = await openFromRow(page, row, "Edit item");
+  // 減少動態時只畫一次，CI 用軟體一直畫會卡住整頁
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await edited.getByRole("button", { name: "View 3D model" }).click();
   const preview = page.getByRole("dialog", { name: "Preview" });
   await expect(preview.locator("canvas")).toBeVisible();
-  await expect(preview.getByRole("progressbar")).toHaveCount(0);
+  await expect(preview.getByRole("progressbar")).toHaveCount(0, {
+    timeout: 30_000,
+  });
   await expect(preview.getByRole("alert")).toHaveCount(0);
 });
