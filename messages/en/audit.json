@@ -139,6 +139,7 @@
     "menu": "Menu",
     "menuItem": "Item",
     "menuSection": "Section",
+    "merchantId": "ECPay merchant ID",
     "minPartySize": "Min party size",
     "minSelectionCount": "Min selections",
     "minutes": "Duration",

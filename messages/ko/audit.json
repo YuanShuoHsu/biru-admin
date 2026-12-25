@@ -139,6 +139,7 @@
     "menu": "메뉴",
     "menuItem": "항목",
     "menuSection": "섹션",
+    "merchantId": "ECPay 상점 ID",
     "minPartySize": "최소 인원",
     "minSelectionCount": "최소 선택 수",
     "minutes": "시간",

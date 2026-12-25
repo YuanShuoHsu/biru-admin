@@ -14380,6 +14380,8 @@ export interface components {
       | "inUse"
       | "skipped";
     SyncInvoiceWordSettingResultDto: {
+      /** @description 字軌所屬的綠界發票特店編號 */
+      merchantId: string;
       /** @description 期別，1 為 1-2 月、2 為 3-4 月，依此類推 */
       invoiceTerm: components["schemas"]["InvoiceTerm"];
       /** @description 字軌，兩碼英文 */
