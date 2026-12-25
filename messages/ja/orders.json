@@ -122,6 +122,7 @@
       "paymentProblem": "ECPay が支払い異常を報告",
       "prepaidNotIssued": "前売り券は支払い済みだが ECPay が未発行。「会員の前売り券」で注文番号を検索して確認が必要",
       "refundUnconfirmed": "返金結果が未確認で、返金可能数量が確保されたまま",
+      "staffMealInvoiceNotCorrected": "無料まかないが返金または取消されましたが、みなし販売のインボイスが訂正されていません。ECPay の管理画面で無効にし、無効にできる期間を過ぎている場合は返品値引伝票を発行してください",
       "unmatchedPayment": "受け取った支払いを注文に反映できず、返金が必要"
     },
     "unmatchedPayment": {
@@ -200,6 +201,10 @@
       "participant": "注文者：{nickname}",
       "prepaidUsed": "前売り券で{count}点分を充当",
       "promotion": "{name}：1点につき {amount} 引き",
+      "staffBenefit": {
+        "drink": "従業員無料ドリンク（時価 {amount}）",
+        "meal": "無料まかない（時価 {amount}）"
+      },
       "title": "注文明細"
     },
     "notifications": {

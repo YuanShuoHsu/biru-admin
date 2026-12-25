@@ -342,6 +342,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/attendance/me/meal-signature": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** 同意或撤回以電子方式簽署就食名單 */
+    put: operations["AttendanceShiftsController_setMyMealSignature"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/attendance/shifts": {
     parameters: {
       query?: never;
@@ -9932,6 +9949,15 @@ export interface components {
       meals: components["schemas"]["StaffBenefitQuotaResponseDto"];
       /** @example 0.85 */
       discountRate: number | null;
+      /**
+       * Format: date-time
+       * @description 同意以電子方式簽署就食名單的時間；沒有同意時為 null
+       */
+      mealSignatureAgreedAt: string | null;
+    };
+    SetMealSignatureDto: {
+      /** @description 是否同意以電子方式簽署就食名單；可隨時撤回 */
+      agreed: boolean;
     };
     AttendanceHolidaySubstituteCandidatesResponseDto: {
       data: components["schemas"]["AttendanceShiftResponseDto"][];
@@ -11506,10 +11532,15 @@ export interface components {
     /** @enum {string} */
     CouponDiscountType: "fixed" | "percentage";
     /**
-     * @description 自動發放觸發：signup 註冊禮／birthday 生日月／spend 單筆滿額／ownCup 用預購券時自備杯（系統建立，不能自訂）
+     * @description 自動發放觸發：signup 註冊禮／birthday 生日月／spend 單筆滿額／ownCup 用預購券時自備杯、memberTier 會員升級禮（這兩種由系統建立，不能自訂）
      * @enum {string}
      */
-    CouponIssueTrigger: "signup" | "birthday" | "spend" | "ownCup";
+    CouponIssueTrigger:
+      | "signup"
+      | "birthday"
+      | "spend"
+      | "ownCup"
+      | "memberTier";
     /** @enum {string} */
     CouponScope: "order" | "item";
     CreateCouponDto: {
@@ -11560,6 +11591,8 @@ export interface components {
       discountCurrency: string;
       discountType: components["schemas"]["CouponDiscountType"];
       discountValue: string;
+      /** @description 單點的任一飲品免費一份：只抵品項本體的價格，客製加價與加購照收 */
+      freeDrink: boolean;
       isActive: boolean;
       isClaimable: boolean;
       isPublic: boolean;
@@ -11634,6 +11667,8 @@ export interface components {
       discountCurrency: string;
       discountType: components["schemas"]["CouponDiscountType"];
       discountValue: string;
+      /** @description 單點的任一飲品免費一份：只抵品項本體的價格，客製加價與加購照收 */
+      freeDrink: boolean;
       isActive: boolean;
       isClaimable: boolean;
       isPublic: boolean;
@@ -11738,7 +11773,8 @@ export interface components {
       | "birthday"
       | "spend"
       | "redeemed"
-      | "ownCup";
+      | "ownCup"
+      | "memberTier";
     /**
      * @description 未使用的券過了自己的到期日，或優惠券已過使用期限時為 expired；以 usedAt 欄位篩選時也用這三個值
      * @enum {string}
@@ -11785,6 +11821,8 @@ export interface components {
       discountCurrency: string;
       discountType: components["schemas"]["CouponDiscountType"];
       discountValue: string;
+      /** @description 單點的任一飲品免費一份：只抵品項本體的價格，客製加價與加購照收 */
+      freeDrink: boolean;
       minSubtotal?: string | null;
       /** @description 限會員第一次消費使用；每人只能享一次新客優惠 */
       newCustomerOnly: boolean;
@@ -11889,6 +11927,8 @@ export interface components {
       mode: "counter" | "dineIn" | "driveThru" | "pickup";
       /** @description 點餐平板核銷會員條碼取得的授權：以該會員的優惠券驗證。只能在取得它的平板使用，items 與 mode 須與核銷時相同 */
       memberGrantId?: string;
+      /** @description 自取的取餐時間（ISO 8601）；員工免費額度只限當天，不帶時當作今天取餐 */
+      pickupTime?: string;
     };
     SuggestNewCustomerOfferResponseDto: {
       /** @description 折最多的新客優惠代碼；null = 沒有能用在這張訂單的 */
@@ -11900,6 +11940,8 @@ export interface components {
       discountCurrency: string;
       discountType: components["schemas"]["CouponDiscountType"];
       discountValue: string;
+      /** @description 單點的任一飲品免費一份：只抵品項本體的價格，客製加價與加購照收 */
+      freeDrink: boolean;
       minSubtotal?: string | null;
       /** @description 限會員第一次消費使用；每人只能享一次新客優惠 */
       newCustomerOnly: boolean;
@@ -11927,6 +11969,8 @@ export interface components {
       discountCurrency: string;
       discountType: components["schemas"]["CouponDiscountType"];
       discountValue: string;
+      /** @description 單點的任一飲品免費一份：只抵品項本體的價格，客製加價與加購照收 */
+      freeDrink: boolean;
       minSubtotal?: string | null;
       /** @description 限會員第一次消費使用；每人只能享一次新客優惠 */
       newCustomerOnly: boolean;
@@ -11977,6 +12021,8 @@ export interface components {
       discountCurrency: string;
       discountType: components["schemas"]["CouponDiscountType"];
       discountValue: string;
+      /** @description 單點的任一飲品免費一份：只抵品項本體的價格，客製加價與加購照收 */
+      freeDrink: boolean;
       minSubtotal?: string | null;
       /** @description 限會員第一次消費使用；每人只能享一次新客優惠 */
       newCustomerOnly: boolean;
@@ -14211,6 +14257,7 @@ export interface components {
      *     - callbackFailed：綠界通知驗簽失敗或處理失敗
      *     - unmatchedPayment：已收款但沒有認列進訂單，需要退回
      *     - prepaidNotIssued：預購券已付款，但綠界拒絕發行，或超過 1 小時還沒發行完成
+     *     - staffMealInvoiceNotCorrected：員工免費餐點已退掉或取消，但視為銷售的發票超過 1 小時還沒作廢或重開
      * @enum {string}
      */
     EcpayAttentionType:
@@ -14223,7 +14270,8 @@ export interface components {
       | "paymentProblem"
       | "callbackFailed"
       | "unmatchedPayment"
-      | "prepaidNotIssued";
+      | "prepaidNotIssued"
+      | "staffMealInvoiceNotCorrected";
     /**
      * @description 退回狀態
      *     - pending：等待自動退回
@@ -14288,6 +14336,7 @@ export interface components {
        *     - callbackFailed：綠界通知驗簽失敗或處理失敗
        *     - unmatchedPayment：已收款但沒有認列進訂單，需要退回
        *     - prepaidNotIssued：預購券已付款，但綠界拒絕發行，或超過 1 小時還沒發行完成
+       *     - staffMealInvoiceNotCorrected：員工免費餐點已退掉或取消，但視為銷售的發票超過 1 小時還沒作廢或重開
        */
       type: components["schemas"]["EcpayAttentionType"];
       orderId: string | null;
@@ -16632,6 +16681,10 @@ export interface components {
       unitPrice: string;
       /** @description 用預購券抵掉的品項單價，不含在 unitPrice 裡；沒有用券時為 null */
       prepaidUnitPrice?: string | null;
+      /** @description 用員工免費額度的品項是員工餐或飲料；沒有用時為 null */
+      staffBenefit?: components["schemas"]["StaffBenefit"] | null;
+      /** @description 用員工免費額度抵掉的每份時價，不含在 unitPrice 裡；沒有用時為 null */
+      staffBenefitUnitPrice?: string | null;
       /** @description 自動套用的促銷；沒有套用時為 null */
       promotions?:
         | components["schemas"]["OrderItemPromotionSnapshotDto"][]
@@ -16762,6 +16815,8 @@ export interface components {
       /** @enum {string} */
       mode: "counter" | "dineIn" | "driveThru" | "pickup";
       items: components["schemas"]["CreateOrderItemDto"][];
+      /** @description 自取的取餐時間（ISO 8601）；員工免費額度只限當天，不帶時當作今天取餐 */
+      pickupTime?: string;
     };
     /** @enum {string} */
     OrderFilterField:
@@ -16930,6 +16985,10 @@ export interface components {
       unitPrice: string;
       /** @description 用預購券抵掉的品項單價，不含在 unitPrice 裡；沒有用券時為 null */
       prepaidUnitPrice?: string | null;
+      /** @description 用員工免費額度的品項是員工餐或飲料；沒有用時為 null */
+      staffBenefit?: components["schemas"]["StaffBenefit"] | null;
+      /** @description 用員工免費額度抵掉的每份時價，不含在 unitPrice 裡；沒有用時為 null */
+      staffBenefitUnitPrice?: string | null;
       /** @description 自動套用的促銷；沒有套用時為 null */
       promotions?:
         | components["schemas"]["OrderItemPromotionSnapshotDto"][]
@@ -17418,6 +17477,8 @@ export interface components {
       discountCurrency: string;
       discountType: components["schemas"]["CouponDiscountType"];
       discountValue: string;
+      /** @description 單點的任一飲品免費一份：只抵品項本體的價格，客製加價與加購照收 */
+      freeDrink: boolean;
       minSubtotal?: string | null;
       /** @description 限會員第一次消費使用；每人只能享一次新客優惠 */
       newCustomerOnly: boolean;
@@ -17551,6 +17612,12 @@ export interface components {
     };
     /** @enum {string} */
     MemberTier: "starter" | "bronze" | "silver" | "gold";
+    MemberTierGiftDto: {
+      tier: components["schemas"]["MemberTier"];
+      /** @description 升到這一級要在 12 個月內賺到的點數 */
+      requiredPoints: number;
+      name: string;
+    };
     MyMemberTierDto: {
       tier: components["schemas"]["MemberTier"];
       /** Format: date-time */
@@ -17559,6 +17626,10 @@ export interface components {
       nextTierName: string | null;
       pointsToNextTier: number | null;
       pointsToRetain: number | null;
+      /** @description 升到這些等級各送一張免費飲品券，同一等級 12 個月內最多送一次 */
+      gifts: components["schemas"]["MemberTierGiftDto"][];
+      /** @description 升級禮從升級日起幾天內有效 */
+      giftValidDays: number;
       name: string;
       qualifyingPoints: number;
     };
@@ -18346,6 +18417,7 @@ export interface components {
       | "prepaidTicketsInsufficient"
       | "qrCardPdfTooLong"
       | "qrCardPdfUnsupportedCharacter"
+      | "staffBenefitUsed"
       | "statusChanged"
       | "tableNumberOutOfRange";
     OrderItemUnavailableDto: {
@@ -18367,7 +18439,14 @@ export interface components {
       unavailable: components["schemas"]["OrderItemUnavailableDto"] | null;
       /** @description 用預購券抵掉的金額；amount 已扣除。unitPrice 為 null 時為 null */
       prepaidDiscount: string | null;
+      /** @description 用員工免費額度抵掉的金額；amount 已扣除。unitPrice 為 null 時為 null */
+      staffMealDiscount: string | null;
     };
+    /**
+     * @description 有品項可以用員工免費額度，但缺這個條件所以沒有套用：twoFactorRequired 要用兩步驟驗證或通行金鑰重新登入，mealSignatureRequired 要先同意以電子方式簽署就食名單。其他情形為 null
+     * @enum {string}
+     */
+    StaffMealBlocker: "mealSignatureRequired" | "twoFactorRequired";
     OrderQuoteResponseDto: {
       /** @description 順序與請求的 items 相同 */
       items: components["schemas"]["OrderQuoteItemDto"][];
@@ -18377,6 +18456,8 @@ export interface components {
       ownCupCouponQuantity: number;
       /** @description 員工在自己門市有排班當天的 85 折金額；使用優惠碼時不折。不是員工、當天沒有排班或沒有折到時為 null */
       staffDiscount: string | null;
+      /** @description 有品項可以用員工免費額度，但缺這個條件所以沒有套用：twoFactorRequired 要用兩步驟驗證或通行金鑰重新登入，mealSignatureRequired 要先同意以電子方式簽署就食名單。其他情形為 null */
+      staffMealBlockedBy: components["schemas"]["StaffMealBlocker"] | null;
       /** @description 可計價品項的 amount 合計，四捨五入到整數；不含優惠券與點數折抵 */
       subtotal: string;
       /** @description 不用優惠券與點數時的應付金額：subtotal 扣掉 ownCupDiscount 與 staffDiscount */
@@ -21821,8 +21902,10 @@ export interface components {
       fixedCostTotal: number;
       /** @description 含稅淨營業額（營收扣除退款） */
       revenue: number;
-      /** @description 銷項稅額：含稅淨營業額 ÷ 1.05 × 5% */
+      /** @description 銷項稅額：含稅淨營業額 ÷ 1.05 × 5%，加上 deemedSaleTax */
       outputTax: number;
+      /** @description 員工免費餐點視為銷售的銷項稅額：沒有向員工收款，由門市負擔，所以從稅前淨利扣除 */
+      deemedSaleTax: number;
       /** @description 可扣抵的進項稅額：有統一發票的固定成本、開立統一發票的供應商食材（依當月銷貨成本）與金流手續費所含的 5% */
       inputTax: number;
       /** @description 估計應納營業稅：銷項稅額 − 進項稅額；負數為留抵稅額。實際依進貨發票申報 */
@@ -21980,6 +22063,8 @@ export interface components {
       issued: components["schemas"]["InvoicePeriodTotalsDto"];
       /** @description 期內開立的發票中已作廢的 */
       voided: components["schemas"]["InvoicePeriodTotalsDto"];
+      /** @description issued 中未作廢、員工免費餐點視為銷售以門市自己為買受人的發票；計入銷售額，但扣抵聯不能申報扣抵 */
+      deemedSales: components["schemas"]["InvoicePeriodTotalsDto"];
       /** @description 期內開立的折讓 */
       allowances: components["schemas"]["InvoicePeriodTotalsDto"];
       /** @description 開立 − 作廢 − 折讓；非營業人發票的稅額以未作廢的總額合計拆稅，所以可能與三者稅額相減差 1 元 */
@@ -23185,6 +23270,38 @@ export interface operations {
       cookie?: never;
     };
     requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["StaffBenefitsResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AttendanceShiftsController_setMyMealSignature: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SetMealSignatureDto"];
+      };
+    };
     responses: {
       200: {
         headers: {
@@ -44341,7 +44458,7 @@ export const couponDiscountTypeValues: ReadonlyArray<
 > = ["fixed", "percentage"];
 export const couponIssueTriggerValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["CouponIssueTrigger"]
-> = ["signup", "birthday", "spend", "ownCup"];
+> = ["signup", "birthday", "spend", "ownCup", "memberTier"];
 export const couponScopeValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["CouponScope"]
 > = ["order", "item"];
@@ -44393,7 +44510,16 @@ export const couponRecipientSortFieldValues: ReadonlyArray<
 > = ["userEmail", "source", "grantedByEmail", "createdAt", "usedAt"];
 export const userCouponSourceValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["UserCouponSource"]
-> = ["granted", "claimed", "signup", "birthday", "spend", "redeemed", "ownCup"];
+> = [
+  "granted",
+  "claimed",
+  "signup",
+  "birthday",
+  "spend",
+  "redeemed",
+  "ownCup",
+  "memberTier",
+];
 export const couponRecipientStatusValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["CouponRecipientStatus"]
 > = ["used", "unused", "expired"];
@@ -45148,6 +45274,7 @@ export const ecpayAttentionTypeValues: ReadonlyArray<
   "callbackFailed",
   "unmatchedPayment",
   "prepaidNotIssued",
+  "staffMealInvoiceNotCorrected",
 ];
 export const ecpayAttemptRefundStatusValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["EcpayAttemptRefundStatus"]

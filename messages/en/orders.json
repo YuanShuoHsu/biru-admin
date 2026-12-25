@@ -122,6 +122,7 @@
       "paymentProblem": "ECPay reported a payment problem",
       "prepaidNotIssued": "Prepaid vouchers paid for but not issued by ECPay — search the order number under “Member vouchers”",
       "refundUnconfirmed": "Refund result unconfirmed; the quantity stays reserved",
+      "staffMealInvoiceNotCorrected": "A free staff meal was refunded or cancelled but its deemed-sale invoice was not corrected; void it in the ECPay console, or issue an allowance if it can no longer be voided",
       "unmatchedPayment": "Payment received but not applied to an order; it needs a refund"
     },
     "unmatchedPayment": {
@@ -200,6 +201,10 @@
       "participant": "Ordered by: {nickname}",
       "prepaidUsed": "{count, plural, one {# paid with a prepaid voucher} other {# paid with prepaid vouchers}}",
       "promotion": "{name}: {amount} off each",
+      "staffBenefit": {
+        "drink": "Free staff drink, worth {amount}",
+        "meal": "Free staff meal, worth {amount}"
+      },
       "title": "Order summary"
     },
     "notifications": {

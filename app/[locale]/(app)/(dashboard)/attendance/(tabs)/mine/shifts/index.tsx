@@ -9,6 +9,7 @@ import useSWR from "swr";
 
 import PunchCard from "./PunchCard";
 import ReleaseDialog from "./ReleaseDialog";
+import StaffMealsCard from "./StaffMealsCard";
 import SwapDialog from "./SwapDialog";
 import CorrectionDialog from "../../../CorrectionDialog";
 import EventsDialogContent from "../../../EventsDialogContent";
@@ -531,6 +532,7 @@ const Mine = ({
           )}
         </Alert>
       )}
+      {enabled && <StaffMealsCard organizationSlug={organizationSlug} />}
       {(loading || enabled) && (
         <ToolbarStack direction="row">
           <Chip

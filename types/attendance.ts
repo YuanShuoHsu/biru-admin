@@ -234,3 +234,6 @@ export type PayrollStatementFilterField =
   (typeof payrollStatementFilterFieldValues)[number];
 export type PayrollStatementSortField =
   (typeof payrollStatementSortFieldValues)[number];
+
+export type SetMealSignature = components["schemas"]["SetMealSignatureDto"];
+export type StaffBenefits = components["schemas"]["StaffBenefitsResponseDto"];

@@ -248,7 +248,8 @@
     "username": "印表機 ID",
     "voidedAt": "作廢時間",
     "weeklyMinutes": "每週工時",
-    "weeklyMinutesHistory": "每週工時紀錄"
+    "weeklyMinutesHistory": "每週工時紀錄",
+    "mealSignatureAgreedAt": "同意電子簽署就食名單的時間"
   },
   "invitationStatus": {
     "accepted": "已接受",
