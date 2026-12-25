@@ -1,7 +1,11 @@
 import { useTranslations } from "next-intl";
 import * as z from "zod";
 
-import { DRINK_FACT_FIELDS, DRINK_ORIGIN_FIELDS } from "@/constants/catalog";
+import {
+  CATALOG_ITEM_DESCRIPTION_MAX_LENGTH,
+  DRINK_FACT_FIELDS,
+  DRINK_ORIGIN_FIELDS,
+} from "@/constants/catalog";
 
 import {
   catalogMediaDtoTypeValues,
@@ -43,8 +47,10 @@ export const useCatalogItemFormSchema = () => {
           z
             .string()
             .trim()
-            .max(160, {
-              error: tValidation("description.maxLength"),
+            .max(CATALOG_ITEM_DESCRIPTION_MAX_LENGTH, {
+              error: tValidation("localizedText.maxLength", {
+                max: CATALOG_ITEM_DESCRIPTION_MAX_LENGTH,
+              }),
             }),
         )
         .optional()

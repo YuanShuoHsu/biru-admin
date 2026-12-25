@@ -3,7 +3,7 @@ import { type Locator, expect } from "@playwright/test";
 import type { CatalogItem } from "@/types/catalog";
 
 import { storageStateOf } from "./auth";
-import { API_URL, getJson, test } from "./catalogItems";
+import { API_URL, getJson, localized, test } from "./catalogItems";
 import { confirmDialog, openRowDialog, rowOf } from "./dialogs";
 
 const CATALOG_URL = `${API_URL}/api/catalog`;
@@ -38,6 +38,13 @@ test("fills in the drink labels of every cup size", async ({
   );
   expect(response.ok(), await response.text()).toBe(true);
 
+  // 匯入的英文說明會超過 200 字，後台也要能存
+  const describeResponse = await platformAdmin.patch(
+    `${CATALOG_URL}/items/${itemId}`,
+    { data: { description: localized("a".repeat(400)) } },
+  );
+  expect(describeResponse.ok(), await describeResponse.text()).toBe(true);
+
   await page.goto(`/en/catalog/sections/${sectionId}`);
   const row = rowOf(page, name);
   await expect(row).toBeVisible();
@@ -50,6 +57,7 @@ test("fills in the drink labels of every cup size", async ({
   for (const country of ["Brazil", "Colombia"]) {
     await coffeeOrigin.fill(country);
     await page.getByRole("option", { name: country }).click();
+    await expect(coffeeOrigin).toHaveValue("");
   }
   await dialog
     .getByRole("listitem")
