@@ -172,10 +172,11 @@ test("adds a 3D model with a generated preview and uploads it", async ({
 
   // 只有 3D 模型時，用它的預覽圖當封面
   await input.setInputFiles("e2e/fixtures/cube.glb");
-  await expect(added.getByRole("img")).toHaveCount(2);
+  // CI 用軟體畫 3D，預覽圖要等幾秒；處理中的轉圈也是 img，所以先等按鈕
   await expect(
     added.getByRole("button", { name: "View 3D model" }),
-  ).toHaveCount(1);
+  ).toBeVisible({ timeout: 30_000 });
+  await expect(added.getByRole("img")).toHaveCount(2);
   await confirmDialog(page, "Edit item");
 
   const { media } = await getJson<CatalogItem>(

@@ -37,10 +37,11 @@ test("converts phone videos, animated GIFs and HEIC photos before uploading", as
   await input.setInputFiles(
     ["photo.heic", "clip.mov", "animated.gif"].map(fixture),
   );
-  await expect(added.getByRole("img")).toHaveCount(3, { timeout: 60_000 });
   await expect(added.getByRole("button", { name: "Play video" })).toHaveCount(
     2,
+    { timeout: 60_000 },
   );
+  await expect(added.getByRole("img")).toHaveCount(3);
   await confirmDialog(page, "Edit item");
 
   const { imageUrl, media } = await getJson<CatalogItem>(
