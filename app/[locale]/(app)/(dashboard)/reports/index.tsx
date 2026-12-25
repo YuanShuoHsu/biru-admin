@@ -5,6 +5,7 @@ import timezonePlugin from "dayjs/plugin/timezone";
 import utc from "dayjs/plugin/utc";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
+import { enqueueSnackbar } from "notistack";
 import { useMemo, useState } from "react";
 import { NumericFormat } from "react-number-format";
 import useSWR from "swr";
@@ -32,6 +33,8 @@ import {
   SALES_GROUP_COLUMN_TYPES,
   SALES_ITEM_FIELDS,
   SALES_MONEY_FIELDS,
+  STAFF_MEAL_MONEY_FIELDS,
+  STAFF_MEAL_SERVING_FIELDS,
   toStoreDate,
 } from "./definitions";
 import InvoiceReconciliation from "./InvoiceReconciliation";
@@ -65,6 +68,7 @@ import {
   Diversity3,
   Download,
   EmojiEvents,
+  PictureAsPdf,
   Settings,
 } from "@mui/icons-material";
 import {
@@ -115,19 +119,23 @@ import type {
   SalesReportGroupBy,
   SalesReportResponse,
   SalesReportRow,
+  StaffMealReportResponse,
 } from "@/types/reports";
 
 import { fromCents } from "@/utils/attendance";
 import {
+  fetchFile,
   getDataGridSearchParams,
   getExportDateRange,
   getExportFileName,
+  saveFile,
 } from "@/utils/dataGrid";
 import {
   getIngredientEnumOptions,
   getMenuEngineeringEnumOptions,
   getOrderEnumOptions,
 } from "@/utils/enumOptions";
+import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
 import { localize } from "@/utils/locale";
 
@@ -249,6 +257,7 @@ interface ReportGridState {
   sales?: SalesReportResponse;
   sortBy?: string;
   sortDirection?: SortDirection;
+  staffMeals?: StaffMealReportResponse;
 }
 
 interface ReportTableProps extends ReportGridState {
@@ -277,6 +286,7 @@ const ReportTable = ({
   sales: initialSales,
   sortBy,
   sortDirection,
+  staffMeals: initialStaffMeals,
   view,
 }: ReportTableProps) => {
   const currency = organization.currency ?? "";
@@ -441,6 +451,17 @@ const ReportTable = ({
     !loading && tab === "customers" ? reportUrl : null,
     (url: string) => fetcher<CustomerReportResponse>(url),
     { ...swrOptions, fallbackData: initialCustomers },
+  );
+
+  const {
+    data: staffMeals,
+    error: staffMealsError,
+    isValidating: isValidatingStaffMeals,
+    mutate: mutateStaffMeals,
+  } = useSWR(
+    !loading && tab === "staffMeals" ? reportUrl : null,
+    (url: string) => fetcher<StaffMealReportResponse>(url),
+    { ...swrOptions, fallbackData: initialStaffMeals },
   );
 
   const formatRate = (value: number) => format.number(value, PERCENT_FORMAT);
@@ -621,6 +642,42 @@ const ReportTable = ({
       numberFilterOperators,
       stringFilterOperators,
       tAttendance,
+      tReports,
+    ],
+  );
+
+  const staffMealColumns = useMemo<GridColDef[]>(
+    () => [
+      {
+        field: "employeeName",
+        filterOperators: stringFilterOperators,
+        headerName: tReports("staffMeals.employeeName"),
+      },
+      ...STAFF_MEAL_SERVING_FIELDS.map((field) => ({
+        field,
+        filterOperators: numberFilterOperators,
+        headerName: tReports(`staffMeals.${field}`),
+        type: "number" as const,
+      })),
+      ...STAFF_MEAL_MONEY_FIELDS.map((field) => ({
+        field,
+        filterOperators: numberFilterOperators,
+        headerName: tReports(`staffMeals.${field}`),
+        type: "number" as const,
+        valueFormatter: (value: number) => formatMoney(value, currency),
+      })),
+      {
+        field: "unpricedServings",
+        filterOperators: numberFilterOperators,
+        headerName: tReports("staffMeals.unpricedServings"),
+        type: "number",
+      },
+    ],
+    [
+      currency,
+      formatMoney,
+      numberFilterOperators,
+      stringFilterOperators,
       tReports,
     ],
   );
@@ -827,6 +884,7 @@ const ReportTable = ({
     menuEngineering: menuEngineeringError,
     personnel: personnelError,
     sales: salesError,
+    staffMeals: staffMealsError,
   }[tab];
   const isValidating = {
     breakEven: isValidatingBreakEven,
@@ -836,6 +894,7 @@ const ReportTable = ({
     menuEngineering: isValidatingMenuEngineering,
     personnel: isValidatingPersonnel,
     sales: isValidatingSales,
+    staffMeals: isValidatingStaffMeals,
   }[tab];
   const retry = {
     breakEven: mutateBreakEven,
@@ -845,6 +904,7 @@ const ReportTable = ({
     menuEngineering: mutateMenuEngineering,
     personnel: mutatePersonnel,
     sales: mutateSales,
+    staffMeals: mutateStaffMeals,
   }[tab];
 
   if (error) return <ErrorAlert onRetry={() => retry()} />;
@@ -1260,6 +1320,49 @@ const ReportTable = ({
         rows={personnel?.rows ?? []}
       />
     </>
+  ) : tab === "staffMeals" ? (
+    <>
+      {staffMeals && (
+        <>
+          <TotalsStack direction="row">
+            <Typography variant="subtitle2">
+              {tReports("sales.total")}
+            </Typography>
+            {STAFF_MEAL_SERVING_FIELDS.map((field) => (
+              <Typography key={field} variant="body2">
+                {tReports(`staffMeals.${field}`)}{" "}
+                {format.number(staffMeals.totals[field])}
+              </Typography>
+            ))}
+            {STAFF_MEAL_MONEY_FIELDS.map((field) => (
+              <Typography key={field} variant="body2">
+                {tReports(`staffMeals.${field}`)}{" "}
+                {formatMoney(staffMeals.totals[field], currency)}
+              </Typography>
+            ))}
+          </TotalsStack>
+          {staffMeals.totals.unpricedServings > 0 && (
+            <Typography color="textSecondary" variant="body2">
+              {tReports("staffMeals.unpriced", {
+                count: staffMeals.totals.unpricedServings,
+              })}
+            </Typography>
+          )}
+          <Typography color="textSecondary" variant="body2">
+            {tReports("staffMeals.limit", {
+              amount: formatMoney(staffMeals.monthlyLimit, currency),
+            })}
+          </Typography>
+        </>
+      )}
+      <DataGrid
+        {...gridProps}
+        columns={staffMealColumns}
+        getRowId={({ employeeId }) => employeeId}
+        rowCount={staffMeals?.total ?? 0}
+        rows={staffMeals?.rows ?? []}
+      />
+    </>
   ) : (
     <>
       {!!inventory?.wasteByReason.length && (
@@ -1329,6 +1432,7 @@ const Reports = ({
 }: ReportsProps) => {
   const [view, setView] = useState<ReportView>(initialView);
   const [isMonthPicked, setIsMonthPicked] = useState(false);
+  const [loadingPdf, setLoadingPdf] = useState(false);
   const [grid, setGrid] = useState<ReportGridState>({
     ...initialGrid,
     page,
@@ -1351,12 +1455,15 @@ const Reports = ({
 
   const navItem = useRoutes();
 
+  const locale = useLocale();
+
   const monthFormat = useMonthFormat();
 
   const invoicePeriods = getInvoicePeriods();
 
   const searchParams = useSearchParams();
 
+  const tCommon = useTranslations("common");
   const tReports = useTranslations("reports");
 
   const updateQuery = useUpdateQuery();
@@ -1419,13 +1526,42 @@ const Reports = ({
       ),
     );
 
+  const handleDownloadRoster = async () => {
+    try {
+      setLoadingPdf(true);
+
+      const url = URL.createObjectURL(
+        await fetchFile(`${reportPath}/pdf?${query}`, {
+          fallbackMessage: tCommon("error.title"),
+          locale,
+        }),
+      );
+
+      saveFile(
+        url,
+        `${getExportFileName(
+          organization.name,
+          tReports("staffMeals.rosterFileName"),
+          month,
+        )}.pdf`,
+      );
+      URL.revokeObjectURL(url);
+    } catch (error) {
+      enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+    } finally {
+      setLoadingPdf(false);
+    }
+  };
+
   const isSales = tab === "sales";
   const isBreakEven = tab === "breakEven";
   const isInvoices = tab === "invoices";
   const isCustomers = tab === "customers";
   const isBrandCustomers = isCustomers && scope === "brand";
+  const isStaffMeals = tab === "staffMeals";
   const isMonthly =
     tab === "personnel" ||
+    isStaffMeals ||
     isBreakEven ||
     (isCustomers && customerPeriod === "month");
   const startDate = toStoreDate(since);
@@ -1439,6 +1575,7 @@ const Reports = ({
             tab: value,
             ...(!isMonthPicked &&
               (value === "personnel" ||
+                value === "staffMeals" ||
                 value === "breakEven" ||
                 value === "customers") && {
                 month: getDefaultReportMonth(value),
@@ -1455,6 +1592,9 @@ const Reports = ({
         )}
         {canViewPersonnel && (
           <Tab label={tReports("tabs.personnel")} value="personnel" />
+        )}
+        {canViewPersonnel && (
+          <Tab label={tReports("tabs.staffMeals")} value="staffMeals" />
         )}
         {canViewBreakEven && (
           <Tab label={tReports("tabs.breakEven")} value="breakEven" />
@@ -1535,7 +1675,9 @@ const Reports = ({
                 ? "breakEven.month"
                 : isCustomers
                   ? "customers.month"
-                  : "personnel.month",
+                  : isStaffMeals
+                    ? "staffMeals.month"
+                    : "personnel.month",
             )}
             minDate={toStoreDate("2000-01-01")}
             onChange={(value, { validationError }) => {
@@ -1667,6 +1809,17 @@ const Reports = ({
               {tReports("referrals.label")}
             </Button>
           </>
+        )}
+        {isStaffMeals && (
+          <Button
+            disabled={loading}
+            loading={loadingPdf}
+            onClick={handleDownloadRoster}
+            startIcon={<PictureAsPdf />}
+            variant="outlined"
+          >
+            {tReports("staffMeals.downloadRoster")}
+          </Button>
         )}
         <Button
           disabled={loading}

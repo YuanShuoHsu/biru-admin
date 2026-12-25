@@ -52,3 +52,6 @@ export type ReferralStoreReport =
   components["schemas"]["ReferralStoreReportDto"];
 export type UpdateReferralSettingDto =
   components["schemas"]["UpdateReferralSettingDto"];
+export type StaffMealReportResponse =
+  components["schemas"]["StaffMealReportResponseDto"];
+export type StaffMealReportRow = components["schemas"]["StaffMealReportRowDto"];

@@ -378,6 +378,19 @@
     "total": "合計"
   },
   "since": "開始日期",
+  "staffMeals": {
+    "cost": "成本",
+    "downloadRoster": "下載就食名單 PDF",
+    "drinks": "飲料",
+    "employeeName": "員工",
+    "limit": "成本是目前食材價格算出的食譜成本。每人每月超過 {amount} 的部分，營所稅申報時不可列為費用。",
+    "meals": "員工餐",
+    "month": "供餐月份",
+    "nonDeductible": "不可列為費用",
+    "rosterFileName": "就食名單",
+    "unpriced": "有 {count} 份沒有食譜或食材未定價，成本未計入，總額可能偏低。",
+    "unpricedServings": "未計成本份數"
+  },
   "tabs": {
     "breakEven": "損益平衡",
     "customers": "顧客排行",
@@ -385,7 +398,8 @@
     "invoices": "發票",
     "menuEngineering": "品項獲利",
     "personnel": "人事成本",
-    "sales": "銷售"
+    "sales": "銷售",
+    "staffMeals": "員工伙食"
   },
   "until": "結束日期"
 }
