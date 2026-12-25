@@ -70,6 +70,55 @@
       "view": "查看订单操作记录",
       "title": "{orderNumber} 号订单的操作记录",
       "empty": "没有记录；操作记录只保存 12 个月"
+    },
+    "reward": {
+      "label": "奖励",
+      "pending": "{reward}（还没发）",
+      "revoked": "{reward}（已收回）"
+    }
+  },
+  "customerRewards": {
+    "label": "奖励设置",
+    "hint": "只影响之后的每月结算和里程碑，已经发出的奖励不会改。",
+    "empty": "没有设置奖励",
+    "unavailable": "优惠券 {codes} 停用、过期或已经发完，得奖的会员要等它能发时才拿得到。",
+    "leaderboardRewards": "每月排行榜奖励",
+    "milestoneRewards": "里程碑奖励",
+    "addLeaderboard": "新增名次",
+    "addMilestone": "新增里程碑",
+    "tierHint": "同一个排行榜可以设好几级，每位得奖的会员只领自己名次的那一级。",
+    "remove": "移除这项奖励",
+    "noCoupons": "没有可以当奖励的优惠券，请先到“优惠券”创建",
+    "board": {
+      "label": "排行榜",
+      "spending": "消费金额排行榜",
+      "visits": "来店天数排行榜"
+    },
+    "maxRank": {
+      "label": "前几名",
+      "value": "前 {maxRank, number} 名"
+    },
+    "serial": {
+      "label": "第几位顾客",
+      "value": "第 {serial, number} 位顾客"
+    },
+    "type": {
+      "label": "奖励",
+      "points": "猫罐头",
+      "coupon": "优惠券"
+    },
+    "points": {
+      "label": "猫罐头数量",
+      "value": "{points, number} 个猫罐头"
+    },
+    "noticeRemaining": {
+      "label": "快到里程碑时提醒员工",
+      "value": "{count, plural, =0 {不提醒} other {还差 # 位时提醒}}",
+      "hint": "离下一个里程碑还差几位时通知，填 0 就不提醒"
+    },
+    "update": {
+      "title": "编辑奖励设置",
+      "success": "已更新奖励设置"
     }
   },
   "customers": {

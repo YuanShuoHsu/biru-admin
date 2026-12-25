@@ -60,7 +60,12 @@ import { useMonthFormat } from "@/hooks/useMonthFormat";
 import { useRoutes } from "@/hooks/useRoutes";
 import { useUpdateQuery } from "@/hooks/useUpdateQuery";
 
-import { Download, EmojiEvents, Settings } from "@mui/icons-material";
+import {
+  CardGiftcard,
+  Download,
+  EmojiEvents,
+  Settings,
+} from "@mui/icons-material";
 import {
   Alert,
   Button,
@@ -1635,14 +1640,24 @@ const Reports = ({
           </>
         )}
         {isCustomers && (
-          <Button
-            disabled={loading}
-            href={navItem("/reports/customer-milestones").to}
-            startIcon={<EmojiEvents />}
-            variant="outlined"
-          >
-            {tReports("customerMilestones.label")}
-          </Button>
+          <>
+            <Button
+              disabled={loading}
+              href={navItem("/reports/customer-milestones").to}
+              startIcon={<EmojiEvents />}
+              variant="outlined"
+            >
+              {tReports("customerMilestones.label")}
+            </Button>
+            <Button
+              disabled={loading}
+              href={navItem("/reports/customer-rewards").to}
+              startIcon={<CardGiftcard />}
+              variant="outlined"
+            >
+              {tReports("customerRewards.label")}
+            </Button>
+          </>
         )}
         <Button
           disabled={loading}

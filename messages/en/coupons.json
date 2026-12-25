@@ -170,6 +170,7 @@
   "source": {
     "birthday": "Birthday gift",
     "claimed": "Claimed",
+    "customerReward": "Leaderboard or milestone reward",
     "granted": "Granted",
     "memberTier": "Tier upgrade gift",
     "ownCup": "Own-cup discount",

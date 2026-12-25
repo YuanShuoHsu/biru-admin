@@ -170,6 +170,7 @@
   "source": {
     "birthday": "誕生日特典",
     "claimed": "会員が取得",
+    "customerReward": "ランキングまたは節目の特典",
     "granted": "管理画面から配布",
     "memberTier": "ランクアップ特典",
     "ownCup": "マイカップ割引",

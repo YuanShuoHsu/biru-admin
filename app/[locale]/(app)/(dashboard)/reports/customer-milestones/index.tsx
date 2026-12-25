@@ -174,6 +174,26 @@ const CustomerMilestones = ({
               })
             : tReports("customerMilestones.state.held"),
       },
+      {
+        field: "reward",
+        headerName: tReports("customerMilestones.reward.label"),
+        renderCell: renderEmptyableCell,
+        valueGetter: (value: CustomerMilestoneRecord["reward"]) => {
+          if (!value) return null;
+
+          const reward =
+            value.couponCode ??
+            tReports("customerRewards.points.value", {
+              points: value.points ?? 0,
+            });
+          if (value.revokedAt)
+            return tReports("customerMilestones.reward.revoked", { reward });
+
+          return value.issuedAt
+            ? reward
+            : tReports("customerMilestones.reward.pending", { reward });
+        },
+      },
     ],
     [format, handleViewOrderChanges, tOrders, tReports],
   );

@@ -150,6 +150,7 @@ export const getAuditLogHref = (
     case "invitation":
     case "user":
     case "team":
+    case "customerRewardSetting":
     case "pointSetting":
     case "pointTransaction":
     case "equipment":

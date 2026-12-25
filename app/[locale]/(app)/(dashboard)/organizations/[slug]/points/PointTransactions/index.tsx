@@ -276,8 +276,11 @@ const PointTransactions = ({
         sortable: false,
         valueGetter: (
           value: string | null,
-          { type }: OrganizationPointTransaction,
-        ) => (type === "adjust" ? (value ?? tCommon("deletedAccount")) : null),
+          { isReward, type }: OrganizationPointTransaction,
+        ) =>
+          type === "adjust" && !isReward
+            ? (value ?? tCommon("deletedAccount"))
+            : null,
       },
       {
         field: "adjustedByEmail",

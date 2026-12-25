@@ -72,6 +72,12 @@
     "notSelected": "국가 코드를 선택해 주세요.",
     "required": "국가 코드는 필수입니다."
   },
+  "couponId": {
+    "required": "쿠폰을 선택해 주세요."
+  },
+  "customerReward": {
+    "duplicate": "이미 설정되어 있습니다. 다른 항목을 선택해 주세요."
+  },
   "customerAddr": {
     "required": "회사 주소는 필수입니다."
   },
@@ -204,6 +210,7 @@
   },
   "number": {
     "integer": "정수를 입력해 주세요.",
+    "integerRange": "{min}~{max} 사이의 정수를 입력해 주세요.",
     "max": "{max} 이하의 값을 입력해 주세요.",
     "maxFractionDigits": "소수점 이하 {digits}자리 이내의 값을 입력해 주세요.",
     "min": "{min} 이상의 값을 입력해 주세요.",
