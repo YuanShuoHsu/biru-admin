@@ -188,6 +188,15 @@
     }
   },
   "label": "商品目錄",
+  "media": {
+    "add": "新增圖片",
+    "cover": "封面",
+    "helperText": "第一張是封面，菜單列表、購物車和訂單都用它。封面之外最多 {max} 張，客人點開品項時可以左右滑著看。",
+    "max": "封面之外最多 {max} 張圖片，多的沒有加入。",
+    "move": "拖曳排序",
+    "replace": "更換圖片",
+    "setAsCover": "設為封面"
+  },
   "modifierGroups": {
     "actions": {
       "createGroup": {

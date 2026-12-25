@@ -23,6 +23,7 @@ export const ATTENDANCE_NAV_GROUPS: {
   {
     children: [
       { path: "/attendance/mine/shifts" },
+      { path: "/attendance/mine/open-shifts" },
       { path: "/attendance/mine/availability" },
       { path: "/attendance/mine/requests" },
       { path: "/attendance/mine/parental-returns" },
@@ -280,6 +281,7 @@ export const REQUEST_STATUS_COLORS: Record<
   approved: "success",
   cancellationPending: "default",
   cancelled: "default",
+  counterpartPending: "default",
   pending: "default",
   rejected: "error",
   withdrawn: "default",

@@ -14,6 +14,7 @@ export const useCatalogModifierFormSchema = () => {
   const tValidation = useTranslations("validation");
 
   return z.object({
+    images: z.array(z.string()),
     displayName: z
       .record(z.string(), z.string().trim())
       .superRefine(

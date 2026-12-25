@@ -211,6 +211,8 @@
       "title": "和綠界核對",
       "unmatched": "綠界有 {count} 張發票找不到對應的訂單，不計入上方綠界的張數與金額。發票特店由各門市共用，所以每間門市都會列出。"
     },
+    "store": "門市",
+    "stores": "彙總同統一編號的門市：{stores}",
     "summary": {
       "allowances": "折讓",
       "deemedSales": "其中員工餐視為銷售",
