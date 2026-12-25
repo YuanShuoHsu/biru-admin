@@ -4,6 +4,7 @@ import * as z from "zod";
 import { DRINK_FACT_FIELDS, DRINK_ORIGIN_FIELDS } from "@/constants/catalog";
 
 import {
+  catalogMediaDtoTypeValues,
   cupSizeValues,
   servingTemperatureLevelValues,
   servingTemperatureValues,
@@ -24,7 +25,13 @@ export const useCatalogItemFormSchema = () => {
   return z
     .object({
       catalogSectionId: z.string(),
-      images: z.array(z.string()),
+      media: z.array(
+        z.object({
+          type: z.enum(catalogMediaDtoTypeValues),
+          image: z.string(),
+          url: z.string().nullable(),
+        }),
+      ),
       name: z
         .record(z.string(), z.string().trim())
         .superRefine(

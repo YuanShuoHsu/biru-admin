@@ -55,9 +55,76 @@
     "unknownFeeOrders": "{count, plural, one {# ECPay order has} other {# ECPay orders have}} no fee data and {count, plural, one {is} other {are}} left out of payment fees.",
     "unpricedItems": "{count, plural, one {# item has} other {# items have}} no recipe or an unpriced ingredient and {count, plural, one {is} other {are}} left out of the cost of goods and the variable cost rate."
   },
+  "customerMilestones": {
+    "label": "Milestone records",
+    "note": "Customers No. 1, 10, 100, 1,000 and so on. They appear once reached. If the winning order is fully refunded, the milestone is withdrawn and the number goes to the next customer.",
+    "actions": "Actions",
+    "reachedAt": "Reached at",
+    "organizationName": "Reached at store",
+    "state": {
+      "label": "Status",
+      "held": "Valid",
+      "revoked": "Withdrawn {date}"
+    },
+    "orderChanges": {
+      "view": "View order history",
+      "title": "History of order {orderNumber}",
+      "empty": "No records. Order history is kept for 12 months"
+    },
+    "reward": {
+      "label": "Reward",
+      "pending": "{reward} (not issued yet)",
+      "revoked": "{reward} (withdrawn)"
+    }
+  },
+  "customerRewards": {
+    "label": "Reward settings",
+    "hint": "Changes apply to later monthly results and milestones. Rewards already issued stay as they are.",
+    "empty": "No rewards set",
+    "unavailable": "Coupon {codes} is inactive, expired or used up. Winners will only receive it once it can be issued again.",
+    "leaderboardRewards": "Monthly leaderboard rewards",
+    "milestoneRewards": "Milestone rewards",
+    "addLeaderboard": "Add rank",
+    "addMilestone": "Add milestone",
+    "tierHint": "A leaderboard can have several tiers. Each winner only gets the tier for their rank.",
+    "remove": "Remove this reward",
+    "noCoupons": "No coupon can be used as a reward. Create one under Coupons first",
+    "board": {
+      "label": "Leaderboard",
+      "spending": "Spending leaderboard",
+      "visits": "Visit days leaderboard"
+    },
+    "maxRank": {
+      "label": "Top ranks",
+      "value": "Top {maxRank, number}"
+    },
+    "serial": {
+      "label": "Customer No.",
+      "value": "Customer No. {serial, number}"
+    },
+    "type": {
+      "label": "Reward",
+      "points": "Cat Treats",
+      "coupon": "Coupon"
+    },
+    "points": {
+      "label": "Number of Cat Treats",
+      "value": "{points, plural, one {# Cat Treat} other {# Cat Treats}}"
+    },
+    "noticeRemaining": {
+      "label": "Remind staff before a milestone",
+      "value": "{count, plural, =0 {No reminder} one {When # customer away} other {When # customers away}}",
+      "hint": "How many customers before the next milestone to notify staff. Enter 0 to turn it off"
+    },
+    "update": {
+      "title": "Edit reward settings",
+      "success": "Reward settings updated"
+    }
+  },
   "customers": {
     "name": "Name",
     "email": "Email",
+    "serial": "Customer No.",
     "spending": "Spending",
     "spendingRank": "Spending rank",
     "visits": "Visit days",

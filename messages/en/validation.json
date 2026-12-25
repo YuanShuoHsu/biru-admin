@@ -72,6 +72,12 @@
     "notSelected": "Please select your country code.",
     "required": "Country code is required."
   },
+  "couponId": {
+    "required": "Please select a coupon."
+  },
+  "customerReward": {
+    "duplicate": "This is already set. Please choose another one."
+  },
   "customerAddr": {
     "required": "Company address is required."
   },
@@ -204,6 +210,7 @@
   },
   "number": {
     "integer": "Please enter a whole number.",
+    "integerRange": "Please enter a whole number from {min} to {max}.",
     "max": "Please enter a value no greater than {max}.",
     "maxFractionDigits": "Please enter a value with at most {digits} decimal places.",
     "min": "Please enter a value no less than {min}.",

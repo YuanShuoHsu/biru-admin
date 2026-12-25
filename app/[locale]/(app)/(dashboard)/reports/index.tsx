@@ -60,7 +60,12 @@ import { useMonthFormat } from "@/hooks/useMonthFormat";
 import { useRoutes } from "@/hooks/useRoutes";
 import { useUpdateQuery } from "@/hooks/useUpdateQuery";
 
-import { Download, Settings } from "@mui/icons-material";
+import {
+  CardGiftcard,
+  Download,
+  EmojiEvents,
+  Settings,
+} from "@mui/icons-material";
 import {
   Alert,
   Button,
@@ -791,17 +796,18 @@ const ReportTable = ({
         filterOperators: stringFilterOperators,
         headerName: tReports(`customers.${field}`),
       })),
-      ...(["spending", "spendingRank", "visits", "visitsRank"] as const).map(
-        (field) => ({
-          field,
-          filterOperators: numberFilterOperators,
-          headerName: tReports(`customers.${field}`),
-          type: "number" as const,
-          ...(field === "spending" && {
-            valueFormatter: (value: number) => formatMoney(value, currency),
-          }),
+      ...(
+        ["serial", "spending", "spendingRank", "visits", "visitsRank"] as const
+      ).map((field) => ({
+        field,
+        filterOperators: numberFilterOperators,
+        headerName: tReports(`customers.${field}`),
+        type: "number" as const,
+        ...(field === "serial" && { renderCell: renderEmptyableCell }),
+        ...(field === "spending" && {
+          valueFormatter: (value: number) => formatMoney(value, currency),
         }),
-      ),
+      })),
     ],
     [
       currency,
@@ -1631,6 +1637,26 @@ const Reports = ({
                 {tReports("operatingCosts.manage")}
               </Button>
             )}
+          </>
+        )}
+        {isCustomers && (
+          <>
+            <Button
+              disabled={loading}
+              href={navItem("/reports/customer-milestones").to}
+              startIcon={<EmojiEvents />}
+              variant="outlined"
+            >
+              {tReports("customerMilestones.label")}
+            </Button>
+            <Button
+              disabled={loading}
+              href={navItem("/reports/customer-rewards").to}
+              startIcon={<CardGiftcard />}
+              variant="outlined"
+            >
+              {tReports("customerRewards.label")}
+            </Button>
           </>
         )}
         <Button

@@ -55,9 +55,76 @@
     "unknownFeeOrders": "ECPay 주문 {count, number}건에 수수료 데이터가 없어 결제 수수료에서 제외했습니다.",
     "unpricedItems": "{count, number}개 품목은 레시피가 없거나 가격이 없는 재료가 있어 매출원가와 변동비율에서 제외했습니다."
   },
+  "customerMilestones": {
+    "label": "기념 고객 기록",
+    "note": "1, 10, 100, 1,000번째… 고객입니다. 달성한 뒤에 표시됩니다. 해당 주문이 전액 환불되면 취소되고 번호는 다음 고객에게 넘어갑니다.",
+    "actions": "작업",
+    "reachedAt": "달성 시각",
+    "organizationName": "달성한 매장",
+    "state": {
+      "label": "상태",
+      "held": "유효",
+      "revoked": "{date} 취소"
+    },
+    "orderChanges": {
+      "view": "주문 처리 기록 보기",
+      "title": "{orderNumber}번 주문의 처리 기록",
+      "empty": "기록이 없습니다. 처리 기록은 12개월 동안 보관됩니다"
+    },
+    "reward": {
+      "label": "보상",
+      "pending": "{reward} (아직 미지급)",
+      "revoked": "{reward} (회수됨)"
+    }
+  },
+  "customerRewards": {
+    "label": "보상 설정",
+    "hint": "이후의 월간 집계와 기념 고객에만 적용됩니다. 이미 지급한 보상은 바뀌지 않습니다.",
+    "empty": "설정된 보상이 없습니다",
+    "unavailable": "쿠폰 {codes}이(가) 비활성, 만료 또는 소진 상태입니다. 다시 지급할 수 있을 때 당첨 회원에게 지급됩니다.",
+    "leaderboardRewards": "월간 순위 보상",
+    "milestoneRewards": "기념 고객 보상",
+    "addLeaderboard": "순위 추가",
+    "addMilestone": "기념 번호 추가",
+    "tierHint": "한 순위표에 여러 단계를 설정할 수 있습니다. 당첨 회원은 자기 순위에 해당하는 단계만 받습니다.",
+    "remove": "이 보상 삭제",
+    "noCoupons": "보상으로 쓸 수 있는 쿠폰이 없습니다. 먼저 ‘쿠폰’에서 만들어 주세요",
+    "board": {
+      "label": "순위표",
+      "spending": "이용 금액 순위",
+      "visits": "방문 일수 순위"
+    },
+    "maxRank": {
+      "label": "상위 몇 명",
+      "value": "상위 {maxRank, number}명"
+    },
+    "serial": {
+      "label": "몇 번째 고객",
+      "value": "{serial, number}번째 고객"
+    },
+    "type": {
+      "label": "보상",
+      "points": "고양이 캔",
+      "coupon": "쿠폰"
+    },
+    "points": {
+      "label": "고양이 캔 개수",
+      "value": "고양이 캔 {points, number}개"
+    },
+    "noticeRemaining": {
+      "label": "기념 번호가 가까워지면 직원에게 알림",
+      "value": "{count, plural, =0 {알리지 않음} other {#명 남았을 때 알림}}",
+      "hint": "다음 기념 번호까지 몇 명 남았을 때 알릴지 입력합니다. 0이면 알리지 않습니다"
+    },
+    "update": {
+      "title": "보상 설정 편집",
+      "success": "보상 설정을 업데이트했습니다"
+    }
+  },
   "customers": {
     "name": "이름",
     "email": "이메일",
+    "serial": "고객 번호",
     "spending": "이용 금액",
     "spendingRank": "이용 금액 순위",
     "visits": "방문 일수",

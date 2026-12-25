@@ -167,6 +167,11 @@
   "confirmationNumber": "Order number",
   "createdAt": "Created at",
   "customerEmail": "Customer email",
+  "customerMilestone": {
+    "brand": "Customer No. {serial, number} across all stores",
+    "store": "Customer No. {serial, number} at this store",
+    "reached": "Order {orderNumber}: {milestones}. You can celebrate with them now"
+  },
   "customerName": "Customer name",
   "customerTelephone": "Customer phone",
   "detail": {

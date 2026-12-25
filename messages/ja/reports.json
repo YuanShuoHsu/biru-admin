@@ -55,9 +55,76 @@
     "unknownFeeOrders": "ECPay の注文 {count, number} 件に手数料データがなく、決済手数料に含めていません。",
     "unpricedItems": "{count, number} 品目はレシピがないか未設定価格の食材があるため、売上原価と変動費率に含めていません。"
   },
+  "customerMilestones": {
+    "label": "節目のお客様の記録",
+    "note": "1、10、100、1,000人目…のお客様です。達成後に表示されます。対象の注文が全額返金されると取り消され、番号は次のお客様に渡ります。",
+    "actions": "操作",
+    "reachedAt": "達成日時",
+    "organizationName": "達成した店舗",
+    "state": {
+      "label": "状態",
+      "held": "有効",
+      "revoked": "{date} 取り消し"
+    },
+    "orderChanges": {
+      "view": "注文の操作履歴を見る",
+      "title": "注文{orderNumber}の操作履歴",
+      "empty": "記録がありません。操作履歴の保存期間は12か月です"
+    },
+    "reward": {
+      "label": "特典",
+      "pending": "{reward}（未配布）",
+      "revoked": "{reward}（取り消し済み）"
+    }
+  },
+  "customerRewards": {
+    "label": "特典設定",
+    "hint": "今後の月間集計と節目にのみ適用されます。配布済みの特典は変わりません。",
+    "empty": "特典は設定されていません",
+    "unavailable": "クーポン {codes} は無効、期限切れ、または配布上限に達しています。配布できるようになるまで受賞者には届きません。",
+    "leaderboardRewards": "月間ランキング特典",
+    "milestoneRewards": "節目のお客様への特典",
+    "addLeaderboard": "順位を追加",
+    "addMilestone": "節目を追加",
+    "tierHint": "1つのランキングに複数の段階を設定できます。受賞者は自分の順位に応じた特典だけを受け取ります。",
+    "remove": "この特典を削除",
+    "noCoupons": "特典に使えるクーポンがありません。先に「クーポン」で作成してください",
+    "board": {
+      "label": "ランキング",
+      "spending": "ご利用金額ランキング",
+      "visits": "来店日数ランキング"
+    },
+    "maxRank": {
+      "label": "上位何名",
+      "value": "上位{maxRank, number}名"
+    },
+    "serial": {
+      "label": "何人目のお客様",
+      "value": "{serial, number}人目のお客様"
+    },
+    "type": {
+      "label": "特典",
+      "points": "ねこ缶",
+      "coupon": "クーポン"
+    },
+    "points": {
+      "label": "ねこ缶の数",
+      "value": "ねこ缶{points, number}個"
+    },
+    "noticeRemaining": {
+      "label": "節目が近づいたらスタッフに通知",
+      "value": "{count, plural, =0 {通知しない} other {あと#人で通知}}",
+      "hint": "次の節目まであと何人で通知するかを入力します。0にすると通知しません"
+    },
+    "update": {
+      "title": "特典設定を編集",
+      "success": "特典設定を更新しました"
+    }
+  },
   "customers": {
     "name": "氏名",
     "email": "メール",
+    "serial": "お客様番号",
     "spending": "ご利用金額",
     "spendingRank": "ご利用金額の順位",
     "visits": "来店日数",
