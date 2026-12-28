@@ -28,7 +28,8 @@
     "unavailable": "終日勤務不可",
     "updated": "勤務可能時間を更新しました",
     "weeklyEmpty": "未入力",
-    "weeklyHelperText": "日をまたぐ時間帯は設定できません。終了時刻の 00:00 はその日の終わりを表します。"
+    "weeklyHelperText": "日をまたぐ時間帯は設定できません。終了時刻の 00:00 はその日の終わりを表します。",
+    "storeLabel": "従業員の勤務可能時間"
   },
   "annualLeaveNotices": {
     "label": "年次有給休暇の通知",
@@ -47,7 +48,8 @@
       "deferred": "合意により翌年度へ繰越",
       "unrecorded": "精算記録なし",
       "nothingUnused": "未消化なし"
-    }
+    },
+    "storeLabel": "全従業員の年休通知"
   },
   "approve": "承認",
   "approveCancellation": "取消を承認",
@@ -216,7 +218,7 @@
     "healthSupplementExemptionInvalid": "本店で健康保険に加入している場合、補充保険料の免除理由は選択できません。",
     "holidayCalendarMissing": "その年の国定休日データがまだ取得されていません。しばらくしてから再試行してください。",
     "holidayDayKindRequired": "国定休日のシフトは国定休日として登録する必要があります。取り消して再登録してください。",
-    "holidaySubstituteRequired": "退職前に、法定休日または休日と重なった祝日の振替休日が未指定です。シフトの「祝日振替」で指定してください。",
+    "holidaySubstituteRequired": "退職前に、法定休日または休日と重なった祝日の振替休日が未指定です。要対応の「祝日振替」で指定してください。",
     "incompleteAttendance": "打刻または休暇の処理が未完了です。",
     "inconsistentDayKind": "同日のシフトで日区分が異なります。",
     "insuranceBasisOutdated": "保険の基準額が当期の等級表にありません。労働保険と健康保険の月額を確認してください。",
@@ -229,10 +231,10 @@
     "maternalNightWork": "妊娠中または授乳中の従業員は午後 10 時から午前 6 時まで勤務できません。",
     "minimumWageUnconfirmed": "この期間の最低時給は公式発表でまだ確認されていません。",
     "monthlyOvertimeExceeded": "当月の残業上限（通常 46 時間、延長期間は 54 時間）を超えます。",
-    "overtimeAgreementRequired": "時間外労働と休息日出勤には労働組合または労使会議の同意が必要です。先に勤怠設定で同意日を入力してください。",
+    "overtimeAgreementRequired": "時間外労働と休息日出勤には労働組合または労使会議の同意が必要です。先に「打刻・給与支給日・保険」で同意日を入力してください。",
     "negativeNetPay": "控除額が支給額を超えています。",
     "noShifts": "対象月にシフトがありません。",
-    "occupationalAccidentRateRequired": "雇用主の職災保険料を計算するには、勤怠設定で労保局が認定した職災保険の業種を選択してください。",
+    "occupationalAccidentRateRequired": "雇用主の職災保険料を計算するには、「打刻・給与支給日・保険」で労保局が認定した職災保険の業種を選択してください。",
     "openingHoursRequired": "この従業員は当店で健保に加入していないため、毎営業日出勤しているかを営業時間で判断する必要があります。先に組織設定で営業時間を入力してください。",
     "overlappingLeaveAttendance": "休暇と有給勤務時間が重複しています。",
     "parentalChildUnassigned": "子どもの関連付けが必要です",
@@ -241,7 +243,7 @@
     "payrollBlocked": "確認・公開前に問題を解決してください。",
     "payrollPeriodOpen": "給与対象月が終了していません。",
     "payrollRuleSetStale": "給与計算ルールが 1 か月以上公式発表と照合されていません。先にルールを更新してください。",
-    "paydayRequired": "勤怠設定で給与支給日を設定すると、支払日と源泉徴収の年度を判定できます。",
+    "paydayRequired": "「打刻・給与支給日・保険」で給与支給日を設定すると、支払日と源泉徴収の年度を判定できます。",
     "pendingRequests": "未審査の申請があります。",
     "pensionIneligible": "この従業員の法的身分は労工退職金の対象外です。拠出率と月額拠出賃金は 0 にしてください。",
     "pensionRequired": "この従業員は労工退職金の対象です。雇用主拠出率は 6% 以上とし、月額拠出賃金を入力してください。",
@@ -250,7 +252,7 @@
     "studentWeeklyHoursExceeded": "外国人学生は冬休み・夏休み以外、1 週間（月曜〜日曜）の労働時間が 20 時間を超えてはいけません。",
     "taiwanStaySinceRequired": "源泉徴収税率を判断するため、外国籍従業員の今回の入国日を入力してください。",
     "terminationReasonRequired": "退職日がある場合は退職理由を選択してください。",
-    "unreviewedOvertime": "シフト外の打刻時間が未審査です。勤怠記録で承認または却下してから給与を確定してください。",
+    "unreviewedOvertime": "シフト外の打刻時間が未審査です。「打刻記録」で承認または却下してから給与を確定してください。",
     "unsupportedDayKind": "未対応の日区分です。",
     "weeklyRestRequired": "各週（月曜〜日曜）に例假 1 日と休息日 1 日が必要です。通常勤務日は最大 5 日、シフト日は最大 6 日です。",
     "weeklyScheduleRequiresReview": "週の所定労働時間が 40 時間を超えています。シフトを確認してください。",
@@ -280,11 +282,12 @@
   "grantedMinutes": "付与時間",
   "gross": "支給総額",
   "groups": {
-    "leave": "休暇",
-    "mine": "自分",
-    "schedule": "シフト作成",
+    "pending": "要対応",
+    "roster": "シフト",
+    "employees": "従業員",
+    "payroll": "給与",
     "settings": "設定",
-    "payroll": "給与"
+    "mine": "自分"
   },
   "healthBasis": "健康保険月額（{currency}）",
   "healthDependents": "健康保険扶養人数",
@@ -536,7 +539,8 @@
     "approved": "{name} の早期復職申請を承認しました",
     "rejected": "{name} の早期復職申請を却下しました",
     "withdrawn": "{name} の早期復職申請を取り下げました",
-    "withdrawConfirm": "<bold>{name}</bold> の早期復職申請を取り下げますか？"
+    "withdrawConfirm": "<bold>{name}</bold> の早期復職申請を取り下げますか？",
+    "storeLabel": "復職承認"
   },
   "payroll": {
     "label": "給与",
@@ -593,7 +597,8 @@
   "payslips": {
     "label": "給与明細",
     "empty": "給与明細はまだありません。",
-    "view": "明細を見る"
+    "view": "明細を見る",
+    "storeLabel": "毎月の給与支給"
   },
   "pensionBasis": "年金拠出基準（{currency}）",
   "publish": "給与明細を公開",
@@ -706,7 +711,7 @@
     "pendingSubstitute": "{name} · {holiday}の振替日未指定",
     "shiftCancelled": "{name} のシフトを取消しました",
     "undo": "元に戻す",
-    "label": "シフト表",
+    "label": "シフト作成",
     "allDay": "終日",
     "calendarContent": "シフト表",
     "closeSidePanel": "サイドパネルを閉じる",
@@ -749,11 +754,11 @@
   "scheduledTime": "予定時間",
   "settings": {
     "actions": {
-      "update": "勤怠設定を編集"
+      "update": "打刻・給与支給日・保険の設定を編集"
     },
-    "empty": "この組織の勤怠設定はまだ作成されていません。",
-    "label": "勤怠設定",
-    "updated": "勤怠設定を更新しました"
+    "empty": "この組織の打刻・給与支給日・保険の設定はまだ作成されていません。",
+    "label": "打刻・給与支給日・保険",
+    "updated": "打刻・給与支給日・保険の設定を更新しました"
   },
   "shifts": {
     "actions": {
@@ -767,12 +772,12 @@
       "cancelSelected": "選択したシフトを取消（{count}）"
     },
     "incompleteAttendance": "打刻未完了",
-    "label": "勤怠記録",
+    "label": "打刻記録",
     "unreviewedOvertime": "未審査のシフト外時間"
   },
   "sourceNote": "保険・税・調整の根拠",
   "staffing": {
-    "label": "必要人員の見込み",
+    "label": "推奨人数",
     "hint": "過去 8 週間の同じ曜日・同じ時間帯の注文から件数を予測し、同じ期間の忙しい時間の実際の提供ペースをもとに人数へ換算した目安です。営業時間中、メンバーがいるチームは必ず 1 人以上、各チームの人数は現在のメンバー数までです。シフト作成の参考にしてください。自動シフト作成もこの人数をもとに補います。「予定人数」は休憩と承認済みの休暇を除き、チーム未指定のシフトを含む人数のため、小数になることや、各チームの合計を上回ることがあります。必要人数より 1 人以上少ない場合は不足人数を表示します。チームの列は「予定／必要」です。",
     "hour": "時間帯",
     "forecastOrders": "予測注文数",
@@ -1131,37 +1136,37 @@
     }
   },
   "earningTypes": {
-    "label": "給与加算項目",
-    "item": "加算項目",
+    "label": "賞与・手当項目",
+    "item": "賞与・手当項目",
     "actions": {
       "create": {
-        "title": "加算項目を追加",
+        "title": "賞与・手当項目を追加",
         "success": "「{name}」を追加しました"
       },
       "update": {
-        "title": "加算項目を編集",
+        "title": "賞与・手当項目を編集",
         "success": "「{name}」を更新しました"
       },
       "delete": {
-        "title": "加算項目を削除",
+        "title": "賞与・手当項目を削除",
         "confirm": "<bold>{name}</bold> を削除しますか？",
         "success": "「{name}」を削除しました"
       },
       "batchDelete": {
-        "title": "加算項目を一括削除",
+        "title": "賞与・手当項目を一括削除",
         "cancel": {
-          "label": "加算項目の一括削除をキャンセル"
+          "label": "賞与・手当項目の一括削除をキャンセル"
         },
         "submit": {
-          "label": "選択した加算項目を削除（{count}）",
-          "confirm": "以下の <bold>{count} 件の加算項目</bold>を削除しますか？",
-          "success": "加算項目 {count} 件を削除しました"
+          "label": "選択した賞与・手当項目を削除（{count}）",
+          "confirm": "以下の <bold>{count} 件の賞与・手当項目</bold>を削除しますか？",
+          "success": "賞与・手当項目 {count} 件を削除しました"
         }
       }
     }
   },
   "earnings": {
-    "label": "今月の加算項目"
+    "label": "今月の賞与・手当項目"
   },
   "withholding": {
     "label": "源泉徴収票",
@@ -1238,7 +1243,8 @@
     "paymentCertificateTitle": "{date} 支払分 各種所得源泉徴収・免除証明書",
     "request": "交付を申請",
     "requested": "{year} 年度の源泉徴収票の交付を申請しました",
-    "view": "源泉徴収票を見る"
+    "view": "源泉徴収票を見る",
+    "storeLabel": "源泉徴収の申告"
   },
   "shiftTypes": {
     "label": "シフト区分",
@@ -1289,7 +1295,7 @@
   },
   "autoSchedule": {
     "label": "自動シフト作成",
-    "hint": "必要人数と従業員が入力した勤務可能時間をもとに、{range} の不足分を補います。所定労働日のみ、1 人 1 日 8 時間・週 40 時間以内です。すべて下書きとして作成され、調整してから公開できます。",
+    "hint": "推奨人数と従業員が入力した勤務可能時間をもとに、{range} の不足分を補います。所定労働日のみ、1 人 1 日 8 時間・週 40 時間以内です。すべて下書きとして作成され、調整してから公開できます。",
     "confirm": "下書きを作成",
     "created": "下書きを {count} 件作成します",
     "shortStaffed": "次の {count} 件の時間帯は担当できる人がいないため、「人員不足」と表示されます",

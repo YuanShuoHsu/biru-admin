@@ -4,7 +4,6 @@ import utc from "dayjs/plugin/utc";
 import type { useFormatter, useTranslations } from "next-intl";
 import { cache } from "react";
 
-import { ATTENDANCE_NAV_GROUPS } from "@/constants/attendance";
 import { MAX_PAGE_SIZE } from "@/constants/pagination";
 import { PLATFORM_TIMEZONE, STORE_TIMEZONE } from "@/constants/timezone";
 
@@ -82,7 +81,6 @@ import {
   parseOpeningHours,
   serializeOpeningHours,
 } from "@/utils/openingHours";
-import { hasRolePermission } from "@/utils/organizations";
 
 dayjs.extend(utc);
 dayjs.extend(timezonePlugin);
@@ -142,19 +140,6 @@ export const attendanceCalendarRange = (
       return { from: day, to: day.add(ATTENDANCE_AGENDA_DAYS, "day") };
   }
 };
-
-export const attendanceNavGroups = (
-  memberRole: Parameters<typeof hasRolePermission>[0],
-) =>
-  ATTENDANCE_NAV_GROUPS.map(({ children, path }) => ({
-    children: children
-      .filter(
-        ({ permission }) =>
-          !permission || hasRolePermission(memberRole, permission),
-      )
-      .map(({ path }) => path),
-    path,
-  })).filter(({ children }) => children.length);
 
 type AttendanceScope = "org" | "me";
 

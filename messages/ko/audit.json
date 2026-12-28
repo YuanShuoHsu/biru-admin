@@ -301,7 +301,7 @@
   "resource": {
     "attendanceAvailability": "근무 가능 시간",
     "attendanceRequest": "근태 신청",
-    "attendanceSetting": "근태 설정",
+    "attendanceSetting": "출퇴근·급여일·보험 설정",
     "banner": "배너",
     "cashDevice": "현금 기기",
     "catalogItem": "카탈로그 항목",
@@ -315,7 +315,7 @@
     "coupon": "쿠폰",
     "customerRewardSetting": "고객 보상 설정",
     "referralSetting": "친구 추천 설정",
-    "earningType": "급여 가산 항목",
+    "earningType": "보너스·수당 항목",
     "employee": "직원",
     "equipment": "설비",
     "equipmentMaintenanceLog": "설비 정비 기록",

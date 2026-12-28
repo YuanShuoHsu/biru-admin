@@ -10,6 +10,7 @@ import {
 import { useParams, useSearchParams } from "next/navigation";
 import useSWR from "swr";
 
+import { ATTENDANCE_NAV_GROUPS } from "@/constants/attendance";
 import { DEFAULT_PAGINATION_QUERY } from "@/constants/pagination";
 
 import { resolveDashboardRange } from "@/app/[locale]/(app)/(dashboard)/dashboard/definitions";
@@ -35,7 +36,6 @@ import {
   Assignment,
   AssignmentReturn,
   Badge,
-  BeachAccess,
   Block,
   Business,
   CalendarMonth,
@@ -68,6 +68,7 @@ import {
   History,
   HourglassTop,
   HowToReg,
+  Inbox,
   Inventory,
   Inventory2,
   Kitchen,
@@ -152,7 +153,7 @@ import {
 } from "@/utils/attendance";
 import { toFetchError } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
-import { getHref } from "@/utils/href";
+import { getHref, isPathWithin } from "@/utils/href";
 import { localize } from "@/utils/locale";
 import { getOrganizationLabel } from "@/utils/organizations";
 
@@ -173,7 +174,7 @@ type RouteQuery =
 
 interface Route {
   children?: Route[];
-  icon: React.ComponentType<SvgIconProps>;
+  icon?: React.ComponentType<SvgIconProps>;
   label?: MessageKey;
   query?: readonly RouteQuery[];
   segment: string;
@@ -263,7 +264,7 @@ const routes: Route[] = [
           },
           {
             icon: EventAvailable,
-            label: "attendance.availability.label",
+            label: "attendance.availability.storeLabel",
             query: ["organization"],
             segment: "availability",
           },
@@ -319,8 +320,6 @@ const routes: Route[] = [
             segment: "shift-types",
           },
         ],
-        icon: EventAvailable,
-        label: "attendance.groups.schedule",
         segment: "schedule",
         to: null,
       },
@@ -358,7 +357,7 @@ const routes: Route[] = [
           },
           {
             icon: Description,
-            label: "attendance.annualLeaveNotices.label",
+            label: "attendance.annualLeaveNotices.storeLabel",
             query: ["organization", "page", "pageSize"],
             segment: "annual-leave-notices",
           },
@@ -373,7 +372,7 @@ const routes: Route[] = [
               },
             ],
             icon: AssignmentReturn,
-            label: "attendance.parentalReturns.label",
+            label: "attendance.parentalReturns.storeLabel",
             query: ["organization", "page", "pageSize"],
             segment: "parental-returns",
           },
@@ -393,8 +392,6 @@ const routes: Route[] = [
             segment: "leave-types",
           },
         ],
-        icon: BeachAccess,
-        label: "attendance.groups.leave",
         segment: "leave",
         to: null,
       },
@@ -411,7 +408,7 @@ const routes: Route[] = [
               },
             ],
             icon: Payments,
-            label: "attendance.payslips.label",
+            label: "attendance.payslips.storeLabel",
             query: ["organization", "page", "pageSize"],
             segment: "statements",
           },
@@ -426,7 +423,7 @@ const routes: Route[] = [
               },
             ],
             icon: ReceiptLong,
-            label: "attendance.withholding.label",
+            label: "attendance.withholding.storeLabel",
             query: ["organization"],
             segment: "withholding",
           },
@@ -478,6 +475,24 @@ const routes: Route[] = [
         icon: Settings,
         label: "attendance.groups.settings",
         segment: "settings",
+        to: null,
+      },
+      {
+        icon: Inbox,
+        label: "attendance.groups.pending",
+        segment: "pending",
+        to: null,
+      },
+      {
+        icon: CalendarMonth,
+        label: "attendance.groups.roster",
+        segment: "roster",
+        to: null,
+      },
+      {
+        icon: People,
+        label: "attendance.groups.employees",
+        segment: "employees",
         to: null,
       },
     ],
@@ -1638,9 +1653,21 @@ export const useRoutes = () => {
 export const useRouteSegments = () => {
   const navItem = useRoutes();
 
-  const pathnames = usePathname().split("/").filter(Boolean);
+  const pathname = usePathname();
+  const pathnames = pathname.split("/").filter(Boolean);
 
-  return pathnames.map((_, index) =>
-    navItem(`/${pathnames.slice(0, index + 1).join("/")}`),
+  const paths = pathnames.map(
+    (_, index) => `/${pathnames.slice(0, index + 1).join("/")}`,
   );
+
+  const attendanceGroup = ATTENDANCE_NAV_GROUPS.find(({ children }) =>
+    children.some(({ path }) => isPathWithin(pathname, path)),
+  );
+
+  const [root, , ...rest] = paths;
+  const segments = attendanceGroup
+    ? new Set([root, attendanceGroup.path, ...rest])
+    : paths;
+
+  return Array.from(segments, navItem);
 };

@@ -301,7 +301,7 @@
   "resource": {
     "attendanceAvailability": "勤務可能時間",
     "attendanceRequest": "勤怠申請",
-    "attendanceSetting": "勤怠設定",
+    "attendanceSetting": "打刻・給与支給日・保険の設定",
     "banner": "バナー",
     "cashDevice": "現金端末",
     "catalogItem": "カタログ品目",
@@ -315,7 +315,7 @@
     "coupon": "クーポン",
     "customerRewardSetting": "お客様特典設定",
     "referralSetting": "お友だち紹介の設定",
-    "earningType": "給与加算項目",
+    "earningType": "賞与・手当項目",
     "employee": "従業員",
     "equipment": "設備",
     "equipmentMaintenanceLog": "設備メンテナンス記録",

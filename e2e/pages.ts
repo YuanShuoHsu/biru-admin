@@ -26,3 +26,17 @@ export const joinsMenuSocket = (page: Page) => {
       .poll(() => received.some((frame) => /43\/menus,\d+\[true\]/.test(frame)))
       .toBe(true);
 };
+
+export const navLink = (page: Page, name: string) =>
+  page.getByRole("link", { name, exact: true });
+
+export const openDrawer = async (page: Page) => {
+  // hydration 前點開啟按鈕不會有反應，所以重點到選單出現為止
+  await expect(async () => {
+    if (!(await navLink(page, "Dashboard").isVisible()))
+      await page
+        .getByRole("button", { name: "Open menu" })
+        .click({ timeout: 1_000 });
+    await expect(navLink(page, "Dashboard")).toBeVisible({ timeout: 1_000 });
+  }).toPass();
+};

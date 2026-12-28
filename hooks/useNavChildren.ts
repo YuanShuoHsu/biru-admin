@@ -4,6 +4,7 @@ import {
   useActiveMemberRole,
   useDefaultOrganizationSlug,
 } from "@/hooks/organizations";
+import { useAttendanceNavGroups } from "@/hooks/useAttendanceNavGroups";
 import {
   sumReviewCountBadges,
   useAttendanceReviewCounts,
@@ -15,7 +16,6 @@ import { useSession } from "@/hooks/useSession";
 import type { NavItem } from "@/types/navItem";
 
 import { useAccountNavItems } from "@/utils/account";
-import { attendanceNavGroups } from "@/utils/attendance";
 import { hasRolePermission } from "@/utils/organizations";
 
 export const useNavChildren = (): Record<string, NavItem[]> => {
@@ -30,7 +30,10 @@ export const useNavChildren = (): Record<string, NavItem[]> => {
   const { data: defaultOrganizationSlug = "" } = useDefaultOrganizationSlug();
   const reviewCounts = useAttendanceReviewCounts(defaultOrganizationSlug);
 
-  const attendanceGroups = attendanceNavGroups(memberRole);
+  const attendanceGroups = useAttendanceNavGroups(
+    defaultOrganizationSlug,
+    memberRole,
+  );
 
   const attendancePage = (path: string) => ({
     ...navItem(path),
@@ -41,17 +44,20 @@ export const useNavChildren = (): Record<string, NavItem[]> => {
     "/attendance":
       attendanceGroups.length === 1
         ? attendanceGroups[0].children.map(attendancePage)
-        : attendanceGroups.map(({ children, path }) =>
-            children.length === 1
-              ? attendancePage(children[0])
-              : {
-                  ...navItem(path),
-                  badge: sumReviewCountBadges(
-                    children.map((child) => reviewCounts[child]),
-                  ),
-                  children: children.map(attendancePage),
-                },
-          ),
+        : attendanceGroups.map(({ children, path }) => {
+            if (children.length === 1) return attendancePage(children[0]);
+
+            const { icon, label } = navItem(path);
+
+            return {
+              badge: sumReviewCountBadges(
+                children.map((child) => reviewCounts[child]),
+              ),
+              children: children.map(attendancePage),
+              icon,
+              label,
+            };
+          }),
     "/auth": session ? accountChildren : authChildren,
     "/catalog": [
       navItem("/catalog/sections"),

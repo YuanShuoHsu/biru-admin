@@ -152,7 +152,9 @@ test("pays last month: pay settings, blocked draft, review, publish and payslip"
       blockers.getByText("No shifts exist for this month."),
     ).toBeVisible();
     await expect(
-      blockers.getByRole("link", { name: "Attendance settings" }).first(),
+      blockers
+        .getByRole("link", { name: "Clock-in, payday and insurance" })
+        .first(),
     ).toHaveAttribute("href", /\/attendance\/settings\/general/);
     await blockers.getByRole("button", { name: "Close" }).first().click();
     await expect(blockers).toBeHidden();
@@ -271,7 +273,7 @@ test("pays last month: pay settings, blocked draft, review, publish and payslip"
   });
 });
 
-test("adds, renames and deletes a pay item", async ({
+test("adds, renames and deletes a bonus or allowance", async ({
   attendance,
   page,
   store,
@@ -286,7 +288,7 @@ test("adds, renames and deletes a pay item", async ({
     ).map(({ category, name }) => ({ category, name }));
 
   await open(page, "payroll/earning-types", store.slug);
-  const adding = await openDialog(page, "Add pay item");
+  const adding = await openDialog(page, "Add bonus or allowance");
   await adding.getByRole("textbox", { name: "Name" }).fill("Performance");
   await adding.getByRole("combobox", { name: "Category" }).click();
   await page.getByRole("option", { name: /Regular wages/ }).click();
@@ -296,15 +298,15 @@ test("adds, renames and deletes a pay item", async ({
   const editing = await openFromRow(
     page,
     rowOf(page, "Performance"),
-    "Edit pay item",
+    "Edit bonus or allowance",
   );
   await editing.getByRole("textbox", { name: "Name" }).fill("Sales");
   await editing.getByRole("button", { name: "Save" }).click();
   await expect(page.getByText('Updated "Sales"')).toBeVisible();
   expect(await items()).toEqual([{ category: "wage", name: "Sales" }]);
 
-  await openFromRow(page, rowOf(page, "Sales"), "Delete pay item");
-  await confirmDialog(page, "Delete pay item");
+  await openFromRow(page, rowOf(page, "Sales"), "Delete bonus or allowance");
+  await confirmDialog(page, "Delete bonus or allowance");
   await expect(page.getByText('Deleted "Sales"')).toBeVisible();
   expect(await items()).toEqual([]);
 });
@@ -453,7 +455,10 @@ test("saves where staff may punch, the payday and the overtime consent", async (
   test.slow();
 
   await open(page, "settings/general", store.slug);
-  const dialog = await openDialog(page, "Edit attendance settings");
+  const dialog = await openDialog(
+    page,
+    "Edit clock-in, payday and insurance settings",
+  );
   await dialog.getByRole("textbox", { name: "Store latitude" }).fill("25.05");
   await dialog.getByRole("textbox", { name: "Store longitude" }).fill("121.2");
   await dialog.getByRole("textbox", { name: "Radius (meters)" }).fill("150");
@@ -479,7 +484,9 @@ test("saves where staff may punch, the payday and the overtime consent", async (
     `${consent.slice(5, 7)}${consent.slice(8)}${consent.slice(0, 4)}`,
   );
   await dialog.getByRole("button", { name: "Save" }).click();
-  await expect(page.getByText("Updated attendance settings")).toBeVisible();
+  await expect(
+    page.getByText("Updated clock-in, payday and insurance settings"),
+  ).toBeVisible();
 
   const saved = await json<Record<string, unknown>>(
     await storeAdmin.get(`${attendance.url}/settings`),
@@ -503,7 +510,7 @@ test("keeps the settings someone else saved while the dialog was open", async ({
   store,
 }) => {
   await open(page, "settings/general", store.slug);
-  const title = "Edit attendance settings";
+  const title = "Edit clock-in, payday and insurance settings";
   const dialog = await openDialog(page, title);
   const gracePeriod = dialog.getByRole("textbox", {
     name: "Grace period (minutes)",
@@ -523,7 +530,9 @@ test("keeps the settings someone else saved while the dialog was open", async ({
   );
   await gracePeriod.fill("5");
   await dialog.getByRole("button", { name: "Save" }).click();
-  await expect(page.getByText("Updated attendance settings")).toBeVisible();
+  await expect(
+    page.getByText("Updated clock-in, payday and insurance settings"),
+  ).toBeVisible();
 });
 
 test("a store manager cannot open payroll, withholding or attendance settings", async ({

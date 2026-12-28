@@ -32,8 +32,8 @@ const PAGES = [
     text: "Espresso beans",
   },
   { path: "/en/inventory/takeaway-packaging", tab: "Takeaway packaging" },
-  { path: "/en/attendance/schedule/calendar", tab: "Roster" },
-  { path: "/en/attendance/schedule/staffing", tab: "Staffing needs" },
+  { path: "/en/attendance/schedule/calendar", tab: "Scheduling" },
+  { path: "/en/attendance/schedule/staffing", tab: "Suggested staffing" },
 ];
 
 for (const { path, tab, text } of PAGES) {

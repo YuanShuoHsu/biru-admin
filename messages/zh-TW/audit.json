@@ -301,7 +301,7 @@
   "resource": {
     "attendanceAvailability": "可上班時段",
     "attendanceRequest": "出勤申請",
-    "attendanceSetting": "出勤設定",
+    "attendanceSetting": "打卡、發薪和投保設定",
     "banner": "輪播圖",
     "cashDevice": "現金機台",
     "catalogItem": "目錄品項",
@@ -315,7 +315,7 @@
     "coupon": "優惠券",
     "customerRewardSetting": "顧客獎勵設定",
     "referralSetting": "推薦好友設定",
-    "earningType": "薪資加項",
+    "earningType": "獎金和津貼項目",
     "employee": "員工",
     "equipment": "設備",
     "equipmentMaintenanceLog": "設備保養紀錄",

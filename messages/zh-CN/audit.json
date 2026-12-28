@@ -301,7 +301,7 @@
   "resource": {
     "attendanceAvailability": "可上班时段",
     "attendanceRequest": "出勤申请",
-    "attendanceSetting": "出勤设置",
+    "attendanceSetting": "打卡、发薪和投保设置",
     "banner": "轮播图",
     "cashDevice": "现金机台",
     "catalogItem": "目录品项",
@@ -315,7 +315,7 @@
     "coupon": "优惠券",
     "customerRewardSetting": "顾客奖励设置",
     "referralSetting": "推荐好友设置",
-    "earningType": "薪资加项",
+    "earningType": "奖金和津贴项目",
     "employee": "员工",
     "equipment": "设备",
     "equipmentMaintenanceLog": "设备保养记录",

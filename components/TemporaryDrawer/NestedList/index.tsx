@@ -50,13 +50,17 @@ const useNavGroups = (): NavGroup[] => {
       ? [
           {
             items: [
-              {
-                ...navItem("/attendance"),
-                badge: sumReviewCountBadges(
-                  attendanceChildren.map(({ badge }) => badge),
-                ),
-                children: attendanceChildren,
-              },
+              ...(attendanceChildren.length
+                ? [
+                    {
+                      ...navItem("/attendance"),
+                      badge: sumReviewCountBadges(
+                        attendanceChildren.map(({ badge }) => badge),
+                      ),
+                      children: attendanceChildren,
+                    },
+                  ]
+                : []),
               { ...navItem("/orders"), children: navChildren["/orders"] },
               ...(hasRolePermission(memberRole, { reservation: ["read"] })
                 ? [navItem("/reservations")]
