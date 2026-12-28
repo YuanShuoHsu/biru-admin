@@ -19,10 +19,7 @@ import {
 import { type Locale, routing } from "@/i18n/routing";
 
 import { toFetchError } from "@/utils/errors";
-import {
-  assignTwoFactorSettings,
-  isTwoFactorRequired,
-} from "@/utils/storefront";
+import { assignTwoFactor, isTwoFactorRequired } from "@/utils/storefront";
 
 // https://better-auth.com/docs/concepts/rate-limit#handling-rate-limit-errors
 const localizeRateLimit = async (response: Response) => {
@@ -96,12 +93,19 @@ export const authClient = createAuthClient({
         typeof window !== "undefined" &&
         isTwoFactorRequired(toFetchError(error))
       )
-        assignTwoFactorSettings();
+        assignTwoFactor();
     },
   },
   plugins: [
     adminClient(),
     inferAdditionalFields({
+      session: {
+        loginMethod: {
+          type: "string",
+          required: false,
+          input: false,
+        },
+      },
       user: {
         bio: {
           type: "string",

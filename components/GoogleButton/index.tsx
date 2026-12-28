@@ -45,12 +45,10 @@ const GoogleButton = ({ action, redirectTo }: GoogleButtonProps) => {
   const tAuth = useTranslations("auth");
   const label = tAuth(`google.${action}`);
 
-  const url = new URL(
+  const callbackURL = new URL(
     redirectTo || DEFAULT_AUTHENTICATED_ROUTE,
     process.env.NEXT_PUBLIC_ADMIN_URL,
-  );
-  url.searchParams.set(query.oauth, "google");
-  const callbackURL = url.toString();
+  ).toString();
 
   // 登入失敗時還沒有 session，轉去登入後的頁面會被導回登入頁，錯誤參數就被包進 redirectTo 而丟失
   const errorURL = new URL(

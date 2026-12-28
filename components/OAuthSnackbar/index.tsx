@@ -9,8 +9,6 @@ import { query } from "@/constants/query";
 
 import { usePathname, useRouter } from "@/i18n/navigation";
 
-import { authClient } from "@/lib/auth-client";
-
 const oauthErrorCodes = [
   "BANNED_USER",
   "access_denied",
@@ -50,15 +48,6 @@ const OAuthSnackbar = () => {
 
       enqueueSnackbar(tAuth(`oauthErrors.${code ?? "default"}`), {
         variant: "error",
-      });
-    } else if (provider === "google") {
-      authClient.getSession().then(({ data: session }) => {
-        if (!session) return;
-
-        enqueueSnackbar(
-          tAuth("google.success", { email: session.user.email }),
-          { variant: "success" },
-        );
       });
     }
   }, [error, pathname, provider, router, searchParams, tAuth]);
