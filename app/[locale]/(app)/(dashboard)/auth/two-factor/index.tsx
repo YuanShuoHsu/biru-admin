@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
 import { useLayoutEffect, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
+import { useSWRConfig } from "swr";
 
 import {
   TWO_FACTOR_METHOD,
@@ -105,6 +106,8 @@ const AuthTwoFactor = ({
 
   const trustDevice = useWatch({ control, name: "trustDevice" });
 
+  const { mutate } = useSWRConfig();
+
   const router = useRouter();
 
   const tAuth = useTranslations("auth");
@@ -174,6 +177,8 @@ const AuthTwoFactor = ({
     const { data: session, error: sessionError } =
       await authClient.getSession();
     if (!sessionError) setSession(session);
+    // 通過之前，抽屜等共用元件的 API 都被後端拒絕，要重新取得
+    if (signedIn || isChallenged) void mutate(() => true);
 
     const canAccessAdmin =
       !!sessionError ||
@@ -191,10 +196,12 @@ const AuthTwoFactor = ({
     }
 
     enqueueSnackbar(
-      tAuth.rich("signIn.success", {
-        bold: (chunks) => <strong>{chunks}</strong>,
-        email: session?.user.email ?? "",
-      }),
+      <>
+        {tAuth.rich("signIn.success", {
+          bold: (chunks) => <strong>{chunks}</strong>,
+          email: session?.user.email ?? "",
+        })}
+      </>,
       { variant: "success" },
     );
 

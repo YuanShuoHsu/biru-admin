@@ -10,12 +10,14 @@ import {
   useSelectedMemberRole,
   useSelectedOrganizationSlug,
 } from "@/hooks/organizations";
+import { useSession } from "@/hooks/useSession";
 import { useSocketConnection } from "@/hooks/useSocketConnection";
 
 import { joinMenuRoom, menuSocket } from "@/app/socket";
 
 import type { LocalizedText } from "@/types/locale";
 
+import { hasTwoFactorSession } from "@/utils/auth";
 import { getErrorMessage } from "@/utils/errors";
 import { localize } from "@/utils/locale";
 import { hasRolePermission } from "@/utils/organizations";
@@ -26,9 +28,13 @@ const LowStockAlerts = () => {
   const tInventory = useTranslations("inventory");
 
   const organization = useOrganization(useSelectedOrganizationSlug());
-  const canReadInventory = hasRolePermission(useSelectedMemberRole(), {
-    inventory: ["read"],
-  });
+  const role = useSelectedMemberRole();
+  const session = useSession();
+  // 兩步驟驗證頁也有這個元件，通過之前後端不讓加入門市
+  const canReadInventory =
+    !!session &&
+    hasTwoFactorSession(session) &&
+    hasRolePermission(role, { inventory: ["read"] });
 
   const { mutate } = useSWRConfig();
 

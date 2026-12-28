@@ -26,6 +26,9 @@ export const assignTwoFactor = () => {
   const { origin, pathname, search } = window.location;
   const localePrefix = `/${document.documentElement.lang}`;
 
+  // 抽屜等共用元件在登入相關的頁面也會打 API，再導向會讓兩步驟驗證頁一直重新載入
+  if (pathname.startsWith(`${localePrefix}/auth/`)) return;
+
   const url = new URL(`${localePrefix}${TWO_FACTOR_ROUTE}`, origin);
   url.searchParams.set(
     query.redirectTo,

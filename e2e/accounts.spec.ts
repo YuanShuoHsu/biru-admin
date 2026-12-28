@@ -172,6 +172,7 @@ test.describe("as staff", () => {
     });
     expect(verified.ok()).toBe(true);
 
+    const frames = receivedSocketFrames(page);
     // Google 登入的 session 也走同一條路，測試環境沒辦法真的用 Google 登入
     await page.goto("/en/orders/board");
     await expect(page).toHaveURL(
@@ -183,6 +184,10 @@ test.describe("as staff", () => {
     ).toHaveCount(0);
     await submitTotp(page, staff.secret);
     await expect(page).toHaveURL(/\/en\/orders\/board/);
+    await expect
+      .poll(() => frames.some((frame) => /43\/menus,\d+\[true\]/.test(frame)))
+      .toBe(true);
+    expect(frames.filter((frame) => frame.includes('"exception"'))).toEqual([]);
 
     const again = await postAuth(page.request, "sign-in/email", {
       email: staff.email,
