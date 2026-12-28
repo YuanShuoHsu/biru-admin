@@ -14,6 +14,7 @@ import {
   openFromRow,
   rowOf,
 } from "./dialogs";
+import { pendingItemOf } from "./pages";
 import {
   type AttendanceApi,
   type Employee,
@@ -522,15 +523,18 @@ test("an employee on parental leave withdraws, then gets an early return approve
   await test.step("ask again and get approved", async () => {
     await askToReturn();
 
-    await open(page, "leave/parental-returns", store.slug);
-    await expect(
-      page.getByRole("tab", { name: /^Return approvals\s*1$/ }),
-    ).toBeVisible();
-    const dialog = await openFromRow(page, page.getByRole("row"), "Approve");
+    await open(page, "pending", store.slug);
+    const item = pendingItemOf(
+      page,
+      "Early return from parental leave",
+      employee.name,
+    );
+    const dialog = await openFromRow(page, item, "Approve");
     await dialog.getByRole("button", { name: "Approve" }).click();
     await expect(
       page.getByText(`Approved ${employee.name}'s early return request`),
     ).toBeVisible();
+    await expect(item).toHaveCount(0);
 
     // 留停縮短到復職前一天
     expect(await attendance.requests()).toMatchObject([

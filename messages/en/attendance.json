@@ -540,7 +540,7 @@
     "rejected": "Rejected {name}'s early return request",
     "withdrawn": "Withdrew {name}'s early return request",
     "withdrawConfirm": "Withdraw <bold>{name}</bold>'s early return request?",
-    "storeLabel": "Return approvals"
+    "storeLabel": "All return requests"
   },
   "payroll": {
     "label": "Payroll",
@@ -686,7 +686,7 @@
   "revokeOvertime": "Propose revoking overtime",
   "reviewReason": "Review reason",
   "reviews": {
-    "label": "Approvals",
+    "label": "All requests",
     "approved": "Approved {employee}'s {name} request",
     "cancellationApproved": "Approved the cancellation of {employee}'s {name}",
     "cancellationRejected": "Rejected the cancellation of {employee}'s {name}",
@@ -1311,5 +1311,21 @@
   "batch": {
     "succeeded": "Processed {count, plural, one {# item} other {# items}}",
     "skipped": "{count, plural, one {# item was} other {# items were}} not processed"
+  },
+  "pending": {
+    "requests": "Leave, swaps, overtime and corrections",
+    "extraWork": {
+      "label": "Time clocked outside the schedule",
+      "approved": "Count as overtime",
+      "rejected": "Don't count"
+    },
+    "holidaySubstitutes": "Substitute days for national holidays",
+    "parentalReturns": "Early return from parental leave",
+    "documents": "Permits, health checks and training",
+    "workPermit": "Work permit",
+    "daysLeft": "{days, plural, one {# day} other {# days}} left",
+    "register": "Update",
+    "empty": "Nothing needs your attention right now.",
+    "records": "Past records"
   }
 }

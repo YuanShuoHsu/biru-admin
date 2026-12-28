@@ -31,7 +31,7 @@ const openShiftChange = async (page: Page, action: string, title: string) => {
 };
 
 const approve = async (page: Page, slug: string, kind: string) => {
-  await page.goto(`/en/attendance/schedule/reviews?organization=${slug}`);
+  await page.goto(`/en/attendance/pending/requests?organization=${slug}`);
   const dialog = await openFromRow(
     page,
     page.getByRole("row").filter({ hasText: "Pending" }),
@@ -90,7 +90,7 @@ test("two employees swap shifts after the coworker and a manager agree", async (
 
   await test.step("a manager cannot approve it before the coworker agrees", async () => {
     await page.goto(
-      `/en/attendance/schedule/reviews?organization=${store.slug}`,
+      `/en/attendance/pending/requests?organization=${store.slug}`,
     );
     await expect(
       page

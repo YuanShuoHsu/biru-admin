@@ -8,9 +8,6 @@ import useSWR, { mutate as mutateCache } from "swr";
 import TermsDialog from "../../payroll/statements/TermsDialog";
 import TaxIdentityDialog from "../../payroll/withholding/TaxIdentityDialog";
 import ChildrenDialog from "./ChildrenDialog";
-import EmployeeDialog from "./EmployeeDialog";
-import HealthChecksDialog from "./HealthChecksDialog";
-import HygieneTrainingsDialog from "./HygieneTrainingsDialog";
 
 import AuditLogButton from "@/components/AuditLogButton";
 import DataGrid from "@/components/DataGrid";
@@ -21,6 +18,7 @@ import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
 import { DEFAULT_PAGE_SIZE, getPageSizeOptions } from "@/constants/pagination";
 
 import { useDataGridQueryState } from "@/hooks/useDataGridQueryState";
+import { useEmployeeDialogs } from "@/hooks/useEmployeeDialogs";
 import {
   useDateFilterOperators,
   useEnumFilterOperators,
@@ -59,7 +57,6 @@ import { useGridApiRef } from "@mui/x-data-grid";
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
 import type {
-  AttendanceEmployee,
   AttendanceEmployeeFilterField,
   AttendanceEmployeeSortField,
   AttendanceEmploymentType,
@@ -262,45 +259,11 @@ const Employees = ({
     [rows],
   );
 
-  const handleEmployeeDialog = useCallback(
-    async (member: AttendanceMember) => {
-      let employee: AttendanceEmployee | undefined;
-
-      if (member.employee) {
-        try {
-          employee = await fetcher<AttendanceEmployee>(
-            attendancePath(
-              organizationSlug,
-              "org",
-              `employees/${member.employee.id}`,
-            ),
-          );
-        } catch (error) {
-          enqueueSnackbar(getErrorMessage(error), { variant: "error" });
-          return;
-        }
-      }
-
-      setDialog({
-        confirmText: tAttendance("save"),
-        content: (
-          <EmployeeDialog
-            employee={employee}
-            legalStatusObligations={legalStatusObligations}
-            member={member}
-            mutate={mutate}
-            organizationSlug={organizationSlug}
-          />
-        ),
-        formId: "attendance-employee-form",
-        open: true,
-        title: tAttendance(
-          employee ? "employees.actions.update" : "employees.actions.create",
-        ),
-      });
-    },
-    [legalStatusObligations, mutate, organizationSlug, setDialog, tAttendance],
-  );
+  const {
+    handleEmployeeDialog,
+    handleHealthChecksDialog,
+    handleHygieneTrainingsDialog,
+  } = useEmployeeDialogs({ legalStatusObligations, mutate, organizationSlug });
 
   const { data: terms = initialTerms, mutate: mutateTerms } = useSWR<
     PayrollTerms[]
@@ -378,44 +341,6 @@ const Employees = ({
       setDialog,
       tAttendance,
     ],
-  );
-
-  const handleHealthChecksDialog = useCallback(
-    ({ employee, name }: AttendanceMember) =>
-      employee &&
-      setDialog({
-        confirmText: tAttendance("healthChecks.actions.create"),
-        content: (
-          <HealthChecksDialog
-            employee={{ id: employee.id, name }}
-            mutate={mutate}
-            organizationSlug={organizationSlug}
-          />
-        ),
-        formId: "attendance-health-check-form",
-        open: true,
-        title: tAttendance("healthChecks.title", { name }),
-      }),
-    [mutate, organizationSlug, setDialog, tAttendance],
-  );
-
-  const handleHygieneTrainingsDialog = useCallback(
-    ({ employee, name }: AttendanceMember) =>
-      employee &&
-      setDialog({
-        confirmText: tAttendance("hygieneTrainings.actions.create"),
-        content: (
-          <HygieneTrainingsDialog
-            employee={{ id: employee.id, name }}
-            mutate={mutate}
-            organizationSlug={organizationSlug}
-          />
-        ),
-        formId: "attendance-hygiene-training-form",
-        open: true,
-        title: tAttendance("hygieneTrainings.title", { name }),
-      }),
-    [mutate, organizationSlug, setDialog, tAttendance],
   );
 
   const handleDeleteEmployee = useCallback(

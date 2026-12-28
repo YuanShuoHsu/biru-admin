@@ -3,7 +3,7 @@ import { type Locator, type Page, expect } from "@playwright/test";
 import type { AttendanceEmployee, AttendanceMember } from "@/types/attendance";
 
 import { confirmDialog, fillDate, openFromRow } from "./dialogs";
-import { navLink, openDrawer } from "./pages";
+import { navLink, openDrawer, openPending, pendingItemOf } from "./pages";
 import {
   addDays,
   at,
@@ -228,7 +228,7 @@ test("records, corrects and voids health checks and hygiene training", async ({
   });
 });
 
-test("counts work permits that are about to expire", async ({
+test("lists documents that are missing or about to expire", async ({
   attendance,
   employee,
   page,
@@ -241,12 +241,30 @@ test("counts work permits that are about to expire", async ({
     workPermits: [{ from: addDays(today(), -60), to: addDays(today(), 20) }],
   });
 
-  await openEmployees(page, store.slug);
-  await expect(rowOfEmail(page, employee.email)).toBeVisible();
+  await openPending(page, store.slug);
   // 工作許可、健檢、衛生訓練各一件
+  const documents = pendingItemOf(
+    page,
+    "Permits, health checks and training",
+    employee.name,
+  );
+  await expect(documents).toHaveCount(3);
+  const healthCheck = documents.filter({ hasText: "Health checks" });
+  const dialog = await openFromRow(
+    page,
+    healthCheck,
+    "Update",
+    `Health checks for ${employee.name}`,
+  );
+  await fillDate(page, dialog, "Date passed", dateDigits(addDays(today(), -1)));
+  await dialog.getByRole("button", { name: "Record pass date" }).click();
   await expect(
-    page.getByRole("tab", { name: /^Employees\s*3$/ }),
+    page.getByText(`Recorded a health check for ${employee.name}`),
   ).toBeVisible();
+  await dialog.getByRole("button", { name: "Close" }).first().click();
+  await expect(dialog).toBeHidden();
+  await expect(healthCheck).toHaveCount(0);
+  await expect(documents).toHaveCount(2);
   const { data } = await json<{ data: AttendanceMember[] }>(
     await storeAdmin.get(`${attendance.url}/members`),
   );

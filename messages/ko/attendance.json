@@ -540,7 +540,7 @@
     "rejected": "{name}의 조기 복직 신청을 반려했습니다",
     "withdrawn": "{name}의 조기 복직 신청을 철회했습니다",
     "withdrawConfirm": "<bold>{name}</bold>의 조기 복직 신청을 철회할까요?",
-    "storeLabel": "복직 승인"
+    "storeLabel": "모든 복직 신청"
   },
   "payroll": {
     "label": "급여",
@@ -686,7 +686,7 @@
   "revokeOvertime": "초과 근무 철회 제안",
   "reviewReason": "검토 사유",
   "reviews": {
-    "label": "신청 승인",
+    "label": "모든 신청",
     "approved": "{employee}의 {name} 신청을 승인했습니다",
     "cancellationApproved": "{employee}의 {name} 취소 신청을 승인했습니다",
     "cancellationRejected": "{employee}의 {name} 취소 신청을 반려했습니다",
@@ -1311,5 +1311,21 @@
   "batch": {
     "succeeded": "{count}건을 처리했습니다",
     "skipped": "{count}건은 처리되지 않았습니다"
+  },
+  "pending": {
+    "requests": "휴가·근무 교대·연장 근무·출퇴근 정정",
+    "extraWork": {
+      "label": "근무표 밖의 출퇴근 시간",
+      "approved": "연장 근무로 인정",
+      "rejected": "인정 안 함"
+    },
+    "holidaySubstitutes": "공휴일 대체휴일 지정",
+    "parentalReturns": "육아휴직 조기 복직",
+    "documents": "허가증·건강 검진·교육",
+    "workPermit": "취업 허가",
+    "daysLeft": "{days}일 남음",
+    "register": "등록",
+    "empty": "지금 처리할 일이 없습니다.",
+    "records": "처리한 기록"
   }
 }

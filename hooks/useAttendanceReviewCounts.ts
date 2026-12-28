@@ -2,6 +2,8 @@
 
 import useSWR from "swr";
 
+import { ATTENDANCE_PENDING_PATH } from "@/constants/attendance";
+
 import type { AttendanceReviewCounts } from "@/types/attendance";
 import type { NavBadge } from "@/types/navItem";
 
@@ -32,16 +34,10 @@ export const useAttendanceReviewCounts = (
     { refreshInterval: REFRESH_INTERVAL_MS },
   );
 
-  const count = (value?: number): NavBadge =>
-    error && !data ? "error" : (value ?? 0);
-
   return {
-    "/attendance/schedule/shifts": count(data?.extraWork),
-    "/attendance/schedule/holiday-substitutes": count(data?.holidaySubstitutes),
-    "/attendance/schedule/reviews": count(data?.requests),
-    "/attendance/leave/parental-returns": count(data?.parentalReturns),
-    "/attendance/settings/employees": count(
-      data && data.workPermits + data.healthChecks + data.hygieneTrainings,
-    ),
+    [ATTENDANCE_PENDING_PATH]:
+      error && !data
+        ? "error"
+        : Object.values(data ?? {}).reduce((sum, count) => sum + count, 0),
   };
 };

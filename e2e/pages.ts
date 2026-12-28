@@ -40,3 +40,12 @@ export const openDrawer = async (page: Page) => {
     await expect(navLink(page, "Dashboard")).toBeVisible({ timeout: 1_000 });
   }).toPass();
 };
+
+export const openPending = (page: Page, organizationSlug: string) =>
+  page.goto(`/en/attendance/pending?organization=${organizationSlug}`);
+
+export const pendingItemOf = (page: Page, card: string, employeeName: string) =>
+  page
+    .getByRole("list", { name: card, exact: true })
+    .getByRole("listitem")
+    .filter({ hasText: employeeName });

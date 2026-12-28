@@ -540,7 +540,7 @@
     "rejected": "已驳回 {name} 的提前复职申请",
     "withdrawn": "已撤回 {name} 的提前复职申请",
     "withdrawConfirm": "确定要撤回 <bold>{name}</bold> 的提前复职申请吗？",
-    "storeLabel": "复职审核"
+    "storeLabel": "所有复职申请"
   },
   "payroll": {
     "label": "薪资",
@@ -686,7 +686,7 @@
   "revokeOvertime": "提出撤销加班",
   "reviewReason": "审核说明",
   "reviews": {
-    "label": "申请审核",
+    "label": "所有申请",
     "approved": "已批准 {employee} 的{name}申请",
     "cancellationApproved": "已批准 {employee} 的{name}取消申请",
     "cancellationRejected": "已驳回 {employee} 的{name}取消申请",
@@ -1311,5 +1311,21 @@
   "batch": {
     "succeeded": "已处理 {count} 笔",
     "skipped": "{count} 笔未处理"
+  },
+  "pending": {
+    "requests": "请假、换班、加班、补打卡",
+    "extraWork": {
+      "label": "班表以外的打卡时间",
+      "approved": "算加班",
+      "rejected": "不算"
+    },
+    "holidaySubstitutes": "国定假日要补哪一天",
+    "parentalReturns": "育婴留停提前复职",
+    "documents": "证件、健检和训练",
+    "workPermit": "工作许可",
+    "daysLeft": "剩 {days} 天",
+    "register": "登记",
+    "empty": "目前没有要处理的事。",
+    "records": "处理过的记录"
   }
 }

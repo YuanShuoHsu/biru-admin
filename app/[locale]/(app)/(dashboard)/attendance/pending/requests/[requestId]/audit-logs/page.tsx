@@ -7,7 +7,7 @@ export const generateMetadata = generateAuditLogsMetadata;
 
 export default createAuditLogsPage<{ requestId: string }>({
   resolveTarget: ({ requestId }) => ({
-    href: `/attendance/schedule/reviews/${requestId}/audit-logs`,
+    href: `/attendance/pending/requests/${requestId}/audit-logs`,
     resourceId: requestId,
   }),
   resource: "attendanceRequest",

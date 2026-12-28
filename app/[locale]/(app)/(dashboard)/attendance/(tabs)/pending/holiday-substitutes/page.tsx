@@ -149,7 +149,7 @@ const HolidaySubstitutesPage = async ({
 
   if (redirectParams)
     redirect({
-      href: `/attendance/schedule/holiday-substitutes?${redirectParams.toString()}`,
+      href: `/attendance/pending/holiday-substitutes?${redirectParams.toString()}`,
       locale,
     });
 

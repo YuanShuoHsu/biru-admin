@@ -5,9 +5,7 @@ import { useCallback, useMemo, useState } from "react";
 import useSWR, { mutate as mutateCache } from "swr";
 
 import BatchReviewDialog from "../../../BatchReviewDialog";
-import LeaveCaseDialog from "../../../LeaveCaseDialog";
 import RequestStatusChips from "../../../RequestStatusChips";
-import ReviewDialog from "./ReviewDialog";
 import RevocationDialog from "./RevocationDialog";
 
 import AuditLogButton from "@/components/AuditLogButton";
@@ -24,6 +22,7 @@ import {
   useEnumFilterOperators,
   useStringFilterOperators,
 } from "@/hooks/useFilterOperators";
+import { useReviewRequest } from "@/hooks/useReviewRequest";
 
 import { Check, Close, EventBusy } from "@mui/icons-material";
 import { Button, IconButton, Stack, Tooltip } from "@mui/material";
@@ -198,19 +197,13 @@ const Reviews = ({
     },
   );
 
-  const reviewTitle = useCallback(
-    (request: AttendanceRequest, status: "approved" | "rejected") =>
-      tAttendance(
-        request.status === "cancellationPending"
-          ? status === "approved"
-            ? "approveCancellation"
-            : "rejectCancellation"
-          : status === "approved"
-            ? "approve"
-            : "reject",
-      ),
-    [tAttendance],
-  );
+  const { handleReview, reviewTitle } = useReviewRequest({
+    canGrantLeaveCase,
+    employees,
+    leaveTypes,
+    mutate,
+    organizationSlug,
+  });
 
   const requestName = useCallback(
     ({ kind, leaveTypeName, leaveTypeStatutoryKind }: AttendanceRequest) =>
@@ -221,54 +214,6 @@ const Reviews = ({
           })
         : tAttendance(`kind.options.${kind}`),
     [tAttendance],
-  );
-
-  const handleReview = useCallback(
-    (request: AttendanceRequest, status: "approved" | "rejected") => {
-      const grantsLeaveCase =
-        canGrantLeaveCase &&
-        status === "approved" &&
-        request.status === "pending" &&
-        !request.leaveCaseId &&
-        !!leaveTypes.find(({ id }) => id === request.leaveTypeId)?.eventLeave;
-
-      setDialog({
-        confirmText: tAttendance(status === "approved" ? "approve" : "reject"),
-        content: grantsLeaveCase ? (
-          <LeaveCaseDialog
-            employees={employees}
-            leaveTypes={leaveTypes}
-            mutate={mutate}
-            organizationSlug={organizationSlug}
-            parentalChildren={[]}
-            request={request}
-          />
-        ) : (
-          <ReviewDialog
-            leaveTypes={leaveTypes}
-            mutate={mutate}
-            organizationSlug={organizationSlug}
-            request={request}
-            status={status}
-          />
-        ),
-        formId: grantsLeaveCase
-          ? "attendance-leave-case-form"
-          : "attendance-review-form",
-        open: true,
-        title: reviewTitle(request, status),
-      });
-    },
-    [
-      canGrantLeaveCase,
-      employees,
-      leaveTypes,
-      mutate,
-      organizationSlug,
-      reviewTitle,
-      setDialog,
-      tAttendance,
-    ],
   );
 
   const handleRevoke = useCallback(

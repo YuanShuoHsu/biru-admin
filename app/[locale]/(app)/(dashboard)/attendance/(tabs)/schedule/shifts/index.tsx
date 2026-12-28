@@ -9,7 +9,6 @@ import ShiftDialog from "../../../ShiftDialog";
 import BatchReviewDialog from "../../../BatchReviewDialog";
 import CancelShiftsDialog from "../../../CancelShiftsDialog";
 import EventsDialogContent from "../../../EventsDialogContent";
-import ReviewDialog from "../reviews/ReviewDialog";
 
 import AuditLogButton from "@/components/AuditLogButton";
 import DataGrid from "@/components/DataGrid";
@@ -28,6 +27,7 @@ import {
   useEnumFilterOperators,
   useStringFilterOperators,
 } from "@/hooks/useFilterOperators";
+import { useReviewExtraWork } from "@/hooks/useReviewExtraWork";
 import { useUpdateQuery } from "@/hooks/useUpdateQuery";
 
 import { Add, Cancel, Check, Close, PunchClock } from "@mui/icons-material";
@@ -286,28 +286,7 @@ const Shifts = ({
 
   const handleCancelShift = useCancelShift(organizationSlug, mutate);
 
-  const handleReviewExtraWork = useCallback(
-    (shift: AttendanceShift, status: "approved" | "rejected") =>
-      setDialog({
-        confirmText: tAttendance("save"),
-        content: (
-          <ReviewDialog
-            extraWork={{ shift, ...shift.unreviewedOvertime[0] }}
-            mutate={mutate}
-            organizationSlug={organizationSlug}
-            status={status}
-          />
-        ),
-        formId: "attendance-review-form",
-        open: true,
-        title: tAttendance(
-          status === "approved"
-            ? "shifts.actions.approveExtraWork"
-            : "shifts.actions.rejectExtraWork",
-        ),
-      }),
-    [mutate, organizationSlug, setDialog, tAttendance],
-  );
+  const handleReviewExtraWork = useReviewExtraWork(organizationSlug, mutate);
 
   const hasExtraWork = useMemo(
     () => rows.some(({ unreviewedOvertime }) => unreviewedOvertime.length),
