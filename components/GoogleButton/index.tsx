@@ -6,7 +6,10 @@ import { enqueueSnackbar } from "notistack";
 import { useEffect, useState } from "react";
 
 import { query } from "@/constants/query";
-import { DEFAULT_AUTHENTICATED_ROUTE } from "@/constants/route";
+import {
+  DEFAULT_AUTHENTICATED_ROUTE,
+  TWO_FACTOR_ROUTE,
+} from "@/constants/route";
 
 import { usePathname } from "@/i18n/navigation";
 
@@ -15,6 +18,8 @@ import { authClient } from "@/lib/auth-client";
 import { Button } from "@mui/material";
 
 import GoogleIcon from "@/components/GoogleIcon";
+
+import { getHref } from "@/utils/href";
 
 type GoogleAction = "signIn" | "signUp";
 
@@ -46,7 +51,9 @@ const GoogleButton = ({ action, redirectTo }: GoogleButtonProps) => {
   const label = tAuth(`google.${action}`);
 
   const callbackURL = new URL(
-    redirectTo || DEFAULT_AUTHENTICATED_ROUTE,
+    `/${locale}${getHref(TWO_FACTOR_ROUTE, {
+      [query.redirectTo]: redirectTo || DEFAULT_AUTHENTICATED_ROUTE,
+    })}`,
     process.env.NEXT_PUBLIC_ADMIN_URL,
   ).toString();
 

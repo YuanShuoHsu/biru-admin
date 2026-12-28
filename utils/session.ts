@@ -1,5 +1,5 @@
 import { cookies, headers } from "next/headers";
-import { redirect as redirectToStorefront } from "next/navigation";
+import { redirect } from "next/navigation";
 import { getLocale } from "next-intl/server";
 import { cache } from "react";
 import { unstable_serialize } from "swr";
@@ -11,7 +11,7 @@ import {
   TWO_FACTOR_ROUTE,
 } from "@/constants/route";
 
-import { redirect } from "@/i18n/navigation";
+import { getPathname } from "@/i18n/navigation";
 
 import { authClient } from "@/lib/auth-client";
 
@@ -74,9 +74,7 @@ export const getAdminAccess = cache(async () => {
   };
 });
 
-// https://nextjs.org/docs/app/guides/authentication#creating-a-data-access-layer-dal
-// https://nextjs.org/docs/app/guides/authentication#layouts-and-auth-checks
-export const verifyAdminAccess = cache(async () => {
+export const getAdminAccessRedirect = cache(async () => {
   const redirectTo = (await headers()).get(REDIRECT_TO_HEADER);
   if (redirectTo === null) return;
 
@@ -87,8 +85,10 @@ export const verifyAdminAccess = cache(async () => {
   const { canAccessAdmin, session } = data;
   if (canAccessAdmin && session && hasTwoFactorSession(session)) return;
 
+  const locale = await getLocale();
+
   if (canAccessAdmin && session && !session.user.twoFactorEnabled)
-    redirectToStorefront(twoFactorSettingsHref(await getLocale()));
+    return twoFactorSettingsHref(locale);
 
   const pathname = !session
     ? "/auth/sign-in"
@@ -96,10 +96,16 @@ export const verifyAdminAccess = cache(async () => {
       ? TWO_FACTOR_ROUTE
       : NO_ADMIN_ACCESS_ROUTE;
 
-  redirect({
+  return getPathname({
     href: getHref(pathname, { [query.redirectTo]: redirectTo }),
-    locale: await getLocale(),
+    locale,
   });
+});
+
+// https://nextjs.org/docs/app/guides/authentication#creating-a-data-access-layer-dal
+export const verifyAdminAccess = cache(async () => {
+  const href = await getAdminAccessRedirect();
+  if (href) redirect(href);
 });
 
 export const getSession = cache(async () => {
