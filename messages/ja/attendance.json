@@ -434,11 +434,16 @@
   "medicalCertified": "入院・がん外来・妊娠中の安静に関する医療証明を確認済み",
   "mine": {
     "actions": {
+      "menu": "予定を変更したい",
+      "leave": "休暇を申請",
+      "swap": "同僚と交換",
+      "release": "このシフトを譲る",
+      "overtime": "残業を申請",
+      "correction": "打刻を修正",
       "viewEvents": "打刻明細を見る"
     },
-    "correctionNotStarted": "シフトがまだ始まっていません",
     "fromToday": "今日以降のシフト",
-    "label": "勤怠",
+    "label": "マイシフト",
     "punch": {
       "empty": "現在打刻できるシフトはありません。",
       "title": "打刻",
@@ -458,7 +463,13 @@
       "today": "本日の無料分：まかない {meals} 食、ドリンク {drinks} 杯。出勤打刻後、ご本人のアカウントで注文すると自動で適用されます。",
       "withdraw": "同意を撤回",
       "withdrawn": "同意を撤回しました。今後のまかないは 15% オフで計算されます"
-    }
+    },
+    "past": "過去のシフト",
+    "pastEmpty": "過去のシフトはありません。",
+    "upcomingEmpty": "予定されているシフトはありません。",
+    "showMore": "もっと見る",
+    "openShifts": "入れるシフト",
+    "clocked": "実際の打刻 {period}、計上時間 {hours} 時間、休憩 {breakMinutes} 分"
   },
   "month": "給与月",
   "monthlyProration": {

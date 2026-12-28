@@ -56,11 +56,7 @@ test("a correction waits for another manager, who rejects it with a reason", asy
     await staffPage.goto(
       `/en/attendance/mine/shifts?organization=${store.slug}`,
     );
-    const dialog = await openFromRow(
-      staffPage,
-      staffPage.getByRole("row").nth(1),
-      "Correction",
-    );
+    const dialog = await openDialog(staffPage, "Correct punches", "Correction");
     // 打卡時間預設是排定的上下班時間
     await dialog.getByRole("textbox", { name: "Reason" }).fill("Forgot");
     await dialog.getByRole("button", { name: "Save" }).click();

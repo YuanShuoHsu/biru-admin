@@ -11,6 +11,7 @@ import Checklists from "./Checklists";
 import Coupons from "./Coupons";
 import Maintenance from "./Maintenance";
 import Menus, { type MenuItemSales } from "./Menus";
+import MyShifts from "./MyShifts";
 import Orders from "./Orders";
 import Overview from "./Overview";
 import RefreshOnReturn from "./RefreshOnReturn";
@@ -30,11 +31,16 @@ import { redirect } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 
 import {
+  getMyShiftsQuery,
+  isShiftStarted,
+} from "@/app/[locale]/(app)/(dashboard)/attendance/(tabs)/mine/shifts/definitions";
+import {
   MONTH_FORMAT,
   storeToday,
 } from "@/app/[locale]/(app)/(dashboard)/reports/definitions";
 
 import type { UserStatsResponse } from "@/types/admins";
+import type { AttendanceShift } from "@/types/attendance";
 import type { ChecklistRun } from "@/types/checklists";
 import type { EquipmentMaintenanceDue } from "@/types/equipment";
 import type { OrderMenu } from "@/types/menus";
@@ -43,6 +49,11 @@ import type { OrganizationStats } from "@/types/organizations";
 import type { BreakEvenReportResponse } from "@/types/reports";
 import type { WaitlistStats, WaitlistStatusResponse } from "@/types/waitlist";
 
+import {
+  getAttendanceContext,
+  getAttendancePunchableShifts,
+  getAttendanceShifts,
+} from "@/utils/attendance";
 import {
   getChangePercent,
   getDashboardPeriod,
@@ -316,6 +327,61 @@ const WaitlistContent = async ({
   );
 };
 
+const getMyShifts = async (
+  organization: { id: string; slug: string },
+  init: RequestInit,
+) => {
+  if (!(await getMemberRole(organization.id))) return null;
+
+  const { employee } = await getAttendanceContext(organization.slug, init);
+
+  if (employee?.status !== "active") return null;
+
+  const [punchableShifts, { shifts }] = await Promise.all([
+    getAttendancePunchableShifts(organization.slug, init),
+    getAttendanceShifts(
+      organization.slug,
+      "me",
+      getMyShiftsQuery("upcoming"),
+      init,
+    ),
+  ]);
+
+  return {
+    nextShift: shifts.find((shift) => !isShiftStarted(shift)),
+    punchableShifts,
+  };
+};
+
+interface MyShiftsContentProps {
+  myShifts: Promise<
+    FetchResult<{
+      nextShift?: AttendanceShift;
+      punchableShifts: AttendanceShift[];
+    } | null>
+  >;
+  organizationSlug: string;
+}
+
+const MyShiftsContent = async ({
+  myShifts: myShiftsPromise,
+  organizationSlug,
+}: MyShiftsContentProps) => {
+  const myShiftsResult = await myShiftsPromise;
+
+  if (myShiftsResult.error) return <ErrorAlert />;
+
+  if (!myShiftsResult.data) return null;
+
+  return (
+    <MyShifts
+      {...myShiftsResult.data}
+      key={organizationSlug}
+      organizationSlug={organizationSlug}
+    />
+  );
+};
+
 interface ChecklistsContentProps {
   checklistRuns: Promise<FetchResult<ChecklistRun[]>>;
 }
@@ -414,6 +480,11 @@ const DashboardContent = async ({
     getDashboardPeriod(range);
   const linkPeriod = { organization: organizationSlug, since, until };
 
+  const myShifts = settle(
+    selectedOrganization && !selectedOrganization.closedAt
+      ? getMyShifts(selectedOrganization, fetchOptions)
+      : Promise.resolve(null),
+  );
   const userStats = settle(
     isAdmin
       ? fetcher<UserStatsResponse>(
@@ -517,6 +588,12 @@ const DashboardContent = async ({
   return (
     <SectionsStack className="group-has-data-pending:opacity-50">
       <RefreshOnReturn />
+      <Suspense>
+        <MyShiftsContent
+          myShifts={myShifts}
+          organizationSlug={organizationSlug}
+        />
+      </Suspense>
       <Suspense fallback={<Overview isAdmin={isAdmin} loading range={range} />}>
         <OverviewContent
           currency={currency}

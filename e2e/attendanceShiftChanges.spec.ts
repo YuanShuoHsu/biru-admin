@@ -3,14 +3,32 @@ import { type Page, expect } from "@playwright/test";
 import { confirmDialog, openDialog, openFromRow } from "./dialogs";
 import {
   addDays,
+  at,
   newStaffPage,
   rosterSunday,
   saveEmployee,
   test,
+  today,
 } from "./staff";
 
 const openMine = (page: Page, slug: string, tab: string) =>
   page.goto(`/en/attendance/mine/${tab}?organization=${slug}`);
+
+const openShiftChange = async (page: Page, action: string, title: string) => {
+  const item = page.getByRole("menuitem", { name: action, exact: true });
+  await expect(async () => {
+    if (!(await item.isVisible()))
+      await page
+        .getByRole("button", { name: "Need a change", exact: true })
+        .click({ timeout: 1_000 });
+    await expect(item).toBeVisible({ timeout: 1_000 });
+  }).toPass();
+  await item.click();
+  const dialog = page.getByRole("dialog", { name: title });
+  await expect(dialog).toBeVisible();
+
+  return dialog;
+};
 
 const approve = async (page: Page, slug: string, kind: string) => {
   await page.goto(`/en/attendance/schedule/reviews?organization=${slug}`);
@@ -49,9 +67,9 @@ test("two employees swap shifts after the coworker and a manager agree", async (
 
   await test.step("the employee picks a coworker's shift", async () => {
     await openMine(staffPage, store.slug, "shifts");
-    const dialog = await openFromRow(
+    const dialog = await openShiftChange(
       staffPage,
-      staffPage.getByRole("row").nth(1),
+      "Swap with a coworker",
       "Shift swap",
     );
     await dialog.getByRole("combobox", { name: "Shift to swap with" }).click();
@@ -127,9 +145,9 @@ test("an employee gives up a shift and a coworker claims it", async ({
 
   await test.step("the employee asks to give it up", async () => {
     await openMine(staffPage, store.slug, "shifts");
-    const dialog = await openFromRow(
+    const dialog = await openShiftChange(
       staffPage,
-      staffPage.getByRole("row").nth(1),
+      "Give up this shift",
       "Give up shift",
     );
     await dialog.getByRole("textbox", { name: "Reason" }).fill("Family trip");
@@ -149,7 +167,11 @@ test("an employee gives up a shift and a coworker claims it", async ({
   });
 
   await test.step("a coworker claims it", async () => {
+    // 通知信裡的舊網址
     await openMine(page, store.slug, "open-shifts");
+    await expect(page).toHaveURL(
+      `/en/attendance/mine/shifts?organization=${store.slug}`,
+    );
     await openDialog(page, "Claim", "Claim shift");
     await confirmDialog(page, "Claim shift");
     await expect(
@@ -177,4 +199,36 @@ test("an employee gives up a shift and a coworker claims it", async ({
     ).toBeVisible();
     await staffPage.context().close();
   });
+});
+
+test("a former employee can only correct past punches", async ({
+  attendance,
+  browser,
+  employee,
+  store,
+  storeAdmin,
+}) => {
+  await attendance.createShifts([
+    { date: addDays(today(), -1), employeeId: employee.id },
+  ]);
+  await saveEmployee(storeAdmin, attendance, employee.request, {
+    terminatedAt: at(today(), "00:00"),
+    terminationReason: "resignation",
+  });
+
+  const staffPage = await newStaffPage(browser, employee);
+  await openMine(staffPage, store.slug, "shifts");
+  await expect(
+    staffPage
+      .getByRole("list", { name: "Past shifts" })
+      .getByRole("listitem")
+      .getByRole("button"),
+  ).toHaveText(["Correct punches"]);
+  await expect(
+    staffPage.getByRole("button", { name: "Need a change" }),
+  ).toHaveCount(0);
+  await staffPage.goto(`/en/dashboard?organization=${store.slug}`);
+  await expect(staffPage.getByText("Total Orders")).toBeVisible();
+  await expect(staffPage.getByText("Next shift")).toHaveCount(0);
+  await staffPage.context().close();
 });

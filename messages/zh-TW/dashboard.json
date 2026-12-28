@@ -60,5 +60,9 @@
     "overdue": "已逾期",
     "dueAt": "{date} 到期",
     "servings": "已出餐 {servings, number} / {interval, number} 份"
+  },
+  "myShifts": {
+    "empty": "目前沒有排定的班次",
+    "next": "下一個班"
   }
 }

@@ -434,11 +434,16 @@
   "medicalCertified": "已查验住院、癌症门诊或安胎休养的医疗证明",
   "mine": {
     "actions": {
+      "menu": "这天有事",
+      "leave": "请假",
+      "swap": "找同事换班",
+      "release": "让出这个班",
+      "overtime": "申请加班",
+      "correction": "补打卡",
       "viewEvents": "查看打卡明细"
     },
-    "correctionNotStarted": "班次尚未开始，无需补卡",
     "fromToday": "今天起的班次",
-    "label": "出勤",
+    "label": "我的班表",
     "punch": {
       "empty": "目前没有可打卡的班次。",
       "title": "打卡",
@@ -458,7 +463,13 @@
       "today": "今天的免费份数：员工餐 {meals} 份、饮料 {drinks} 杯。打上班卡后，用自己的账号在前台点餐会自动抵扣。",
       "withdraw": "撤回同意",
       "withdrawn": "已撤回同意，之后的员工餐按 85 折计算"
-    }
+    },
+    "past": "过去的班次",
+    "pastEmpty": "没有过去的班次。",
+    "upcomingEmpty": "目前没有排定的班次。",
+    "showMore": "显示更多",
+    "openShifts": "可以接的班",
+    "clocked": "实际打卡 {period}，计入工时 {hours} 小时，休息 {breakMinutes} 分钟"
   },
   "month": "薪资月份",
   "monthlyProration": {
@@ -807,7 +818,7 @@
     "label": "空班",
     "hint": "这里列出你的团队可以认领的班。提交认领后，主管批准才会排进你的班表。",
     "claimed": "已认领，待主管审核",
-    "claim": "认领",
+    "claim": "我要上",
     "claimConfirm": "确定要认领 <bold>{period}</bold> 的班吗？主管批准后就由你上这个班。",
     "claimSuccess": "已认领 {period} 的班，待主管审核",
     "claims": "{count} 人认领",

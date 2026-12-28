@@ -519,9 +519,7 @@ test("staff enter when they can work and the manager sees it", async ({
 
   const dayOff = addDays(today(), 14);
   const staffPage = await newStaffPage(browser, employee);
-  await staffPage.goto(
-    `/en/attendance/mine/availability?organization=${store.slug}`,
-  );
+  await staffPage.goto(`/en/attendance/mine/shifts?organization=${store.slug}`);
   const dialog = await openDialog(staffPage, "Edit availability");
   await dialog.getByRole("button", { name: "Mo", exact: true }).click();
   await dialog.getByRole("button", { name: "We", exact: true }).click();

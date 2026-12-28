@@ -60,5 +60,9 @@
     "overdue": "期限切れ",
     "dueAt": "{date} 期限",
     "servings": "提供数 {servings, number} / {interval, number}"
+  },
+  "myShifts": {
+    "empty": "予定されているシフトはありません",
+    "next": "次のシフト"
   }
 }

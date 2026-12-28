@@ -59,7 +59,7 @@ const PUNCH_ICONS: Record<AttendanceEventAction, ReactNode> = {
 
 interface PunchCardProps {
   loading?: boolean;
-  onPunched: () => void;
+  onPunched?: () => void;
   organizationSlug: string;
   shifts: AttendanceShift[];
 }
@@ -176,7 +176,7 @@ const PunchCard = ({
         { variant: "success" },
       );
       mutate();
-      onPunched();
+      onPunched?.();
     } catch (error) {
       enqueueSnackbar(getErrorMessage(error), {
         variant: "error",
