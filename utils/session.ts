@@ -4,7 +4,11 @@ import { cache } from "react";
 import { unstable_serialize } from "swr";
 
 import { query } from "@/constants/query";
-import { NO_ADMIN_ACCESS_ROUTE, REDIRECT_TO_HEADER } from "@/constants/route";
+import {
+  NO_ADMIN_ACCESS_ROUTE,
+  REDIRECT_TO_HEADER,
+  TWO_FACTOR_ROUTE,
+} from "@/constants/route";
 
 import { redirect } from "@/i18n/navigation";
 
@@ -12,6 +16,7 @@ import { authClient } from "@/lib/auth-client";
 
 import type { Menu } from "@/types/menus";
 
+import { hasTwoFactorSession } from "@/utils/auth";
 import { clientIpHeaders } from "@/utils/clientIp";
 import { toFetchError } from "@/utils/errors";
 import { fetcher, redirectIfTwoFactorRequired, settle } from "@/utils/fetcher";
@@ -75,12 +80,19 @@ export const verifyAdminAccess = cache(async () => {
 
   // 查不到時交給頁面顯示錯誤，不要誤判成沒有權限
   const { data } = await settle(getAdminAccess());
-  if (!data || data.canAccessAdmin) return;
+  if (!data) return;
+
+  const { canAccessAdmin, session } = data;
+  if (canAccessAdmin && session && hasTwoFactorSession(session)) return;
+
+  const pathname = !session
+    ? "/auth/sign-in"
+    : canAccessAdmin
+      ? TWO_FACTOR_ROUTE
+      : NO_ADMIN_ACCESS_ROUTE;
 
   redirect({
-    href: getHref(data.session ? NO_ADMIN_ACCESS_ROUTE : "/auth/sign-in", {
-      [query.redirectTo]: redirectTo,
-    }),
+    href: getHref(pathname, { [query.redirectTo]: redirectTo }),
     locale: await getLocale(),
   });
 });

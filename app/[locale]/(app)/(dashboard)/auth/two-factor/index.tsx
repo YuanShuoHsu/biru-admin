@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
-import { useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
 import {
@@ -58,9 +58,14 @@ const SwitchMethodStack = styled(Stack)(({ theme }) => ({
 interface AuthTwoFactorProps {
   methods: string[];
   redirectTo?: string;
+  signedIn: boolean;
 }
 
-const AuthTwoFactor = ({ methods, redirectTo }: AuthTwoFactorProps) => {
+const AuthTwoFactor = ({
+  methods,
+  redirectTo,
+  signedIn,
+}: AuthTwoFactorProps) => {
   const availableMethods: TwoFactorMethod[] = [
     ...(!methods.length || methods.includes(TWO_FACTOR_METHOD.TOTP)
       ? [TWO_FACTOR_METHOD.TOTP]
@@ -69,6 +74,7 @@ const AuthTwoFactor = ({ methods, redirectTo }: AuthTwoFactorProps) => {
   ];
 
   const [method, setMethod] = useState(availableMethods[0]);
+  const [isChallenged, setIsChallenged] = useState(false);
 
   const { setSession } = useAuthStore((state) => state);
 
@@ -80,11 +86,22 @@ const AuthTwoFactor = ({ methods, redirectTo }: AuthTwoFactorProps) => {
     formState: { errors, isSubmitting },
     handleSubmit,
     register,
+    reset,
     setValue,
   } = useForm<TwoFactorForm>({
     defaultValues: { code: "", trustDevice: false },
     resolver: zodResolver(twoFactorFormSchema),
   });
+
+  // https://nextjs.org/docs/app/guides/preserving-ui-state#forms-inputs-and-state
+  // 換頁後頁面只是藏起來，下次登入時不能還留著上次的驗證碼
+  useLayoutEffect(
+    () => () => {
+      reset();
+      setIsChallenged(false);
+    },
+    [reset],
+  );
 
   const trustDevice = useWatch({ control, name: "trustDevice" });
 
@@ -119,11 +136,30 @@ const AuthTwoFactor = ({ methods, redirectTo }: AuthTwoFactorProps) => {
       { variant: "error" },
     );
 
-    if (isOutOfAttempts || code === "INVALID_TWO_FACTOR_COOKIE")
+    if (
+      isOutOfAttempts ||
+      code === "INVALID_TWO_FACTOR_COOKIE" ||
+      code === "UNAUTHORIZED"
+    )
       router.replace(signInHref);
   };
 
   const onSubmit = handleSubmit(async (data: TwoFactorForm) => {
+    // better-auth 只在密碼登入時要求第二步，用 Google 等方式登入的 session 要自己向後端要求
+    if (signedIn && !isChallenged) {
+      const { error } = await authClient.$fetch("/two-factor/challenge", {
+        method: "POST",
+      });
+
+      if (error) {
+        showError(error);
+
+        return;
+      }
+
+      setIsChallenged(true);
+    }
+
     const { error } =
       method === TWO_FACTOR_METHOD.BACKUP_CODE
         ? await authClient.twoFactor.verifyBackupCode(data)
@@ -155,7 +191,10 @@ const AuthTwoFactor = ({ methods, redirectTo }: AuthTwoFactorProps) => {
     }
 
     enqueueSnackbar(
-      tAuth("signIn.success", { email: session?.user.email ?? "" }),
+      tAuth.rich("signIn.success", {
+        bold: (chunks) => <strong>{chunks}</strong>,
+        email: session?.user.email ?? "",
+      }),
       { variant: "success" },
     );
 
@@ -197,22 +236,24 @@ const AuthTwoFactor = ({ methods, redirectTo }: AuthTwoFactorProps) => {
           }}
           {...register("code")}
         />
-        <FormControlLabel
-          control={
-            <Checkbox
-              checked={trustDevice}
-              onChange={({ target: { checked } }) =>
-                setValue("trustDevice", checked)
-              }
-              size="small"
-            />
-          }
-          label={
-            <Typography variant="body2">
-              {tAuth("twoFactor.trustDevice")}
-            </Typography>
-          }
-        />
+        {!signedIn && (
+          <FormControlLabel
+            control={
+              <Checkbox
+                checked={trustDevice}
+                onChange={({ target: { checked } }) =>
+                  setValue("trustDevice", checked)
+                }
+                size="small"
+              />
+            }
+            label={
+              <Typography variant="body2">
+                {tAuth("twoFactor.trustDevice")}
+              </Typography>
+            }
+          />
+        )}
       </StyledCardContent>
       <StyledCardActions disableSpacing>
         <Button

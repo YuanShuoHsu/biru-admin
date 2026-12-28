@@ -52,9 +52,13 @@ export const useLogout = () => {
 
           await mutate((key) => !!data || key === deviceSessionsKey);
 
-          enqueueSnackbar(tAuth("signOut.success", { email }), {
-            variant: "success",
-          });
+          enqueueSnackbar(
+            tAuth.rich("signOut.success", {
+              bold: (chunks) => <strong>{chunks}</strong>,
+              email,
+            }),
+            { variant: "success" },
+          );
 
           if (!error && !data) router.replace("/auth/sign-in");
         },

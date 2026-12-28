@@ -7,9 +7,8 @@ export const expectNoErrorScreen = async (page: Page) => {
   ).toHaveCount(0);
 };
 
-// 開頁前呼叫；回傳的函式等到即時更新連線加入門市為止
-// https://socket.io/docs/v4/socket-io-protocol/#acknowledgement
-export const joinsMenuSocket = (page: Page) => {
+// 開頁前呼叫
+export const receivedSocketFrames = (page: Page) => {
   const received: string[] = [];
   page.on("websocket", (socket) =>
     socket.on("framereceived", ({ payload }) => {
@@ -20,6 +19,14 @@ export const joinsMenuSocket = (page: Page) => {
     if (response.url().includes("/socket.io/"))
       received.push(await response.text().catch(() => ""));
   });
+
+  return received;
+};
+
+// 開頁前呼叫；回傳的函式等到即時更新連線加入門市為止
+// https://socket.io/docs/v4/socket-io-protocol/#acknowledgement
+export const joinsMenuSocket = (page: Page) => {
+  const received = receivedSocketFrames(page);
 
   return () =>
     expect

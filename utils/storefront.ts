@@ -1,3 +1,6 @@
+import { query } from "@/constants/query";
+import { TWO_FACTOR_ROUTE } from "@/constants/route";
+
 import type { FetchError } from "@/utils/fetcher";
 import { getHref } from "@/utils/href";
 
@@ -19,5 +22,15 @@ export const isTwoFactorRequired = (error: FetchError) =>
 export const twoFactorSettingsHref = (locale: string) =>
   storefrontHref(locale, TWO_FACTOR_SETTINGS_HREF);
 
-export const assignTwoFactorSettings = () =>
-  window.location.assign(twoFactorSettingsHref(document.documentElement.lang));
+export const assignTwoFactor = () => {
+  const { origin, pathname, search } = window.location;
+  const localePrefix = `/${document.documentElement.lang}`;
+
+  const url = new URL(`${localePrefix}${TWO_FACTOR_ROUTE}`, origin);
+  url.searchParams.set(
+    query.redirectTo,
+    pathname.slice(localePrefix.length) + search,
+  );
+
+  window.location.assign(url);
+};

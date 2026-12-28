@@ -81,5 +81,6 @@ export const useSocketConnection = (socket: Socket) => {
     };
   }, [socket]);
 
-  return { isConnected, transport };
+  // 後台的 room 都要登入；登出後以未登入的身分重連時不算連上，否則會被拒絕加入
+  return { isConnected: isConnected && session !== null, transport };
 };

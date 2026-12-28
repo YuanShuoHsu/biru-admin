@@ -15,6 +15,7 @@ import {
 } from "./auth";
 import { API_URL } from "./catalogItems";
 import { confirmDialog } from "./dialogs";
+import { receivedSocketFrames } from "./pages";
 
 const SIGNED_OUT = { cookies: [], origins: [] };
 
@@ -154,7 +155,7 @@ test.describe("as staff", () => {
     await expect(page).toHaveURL(/\/en\/auth\/two-factor/);
   });
 
-  test("refuses a session signed in with the emailed code", async ({
+  test("asks for the second step when signed in without it", async ({
     page,
     playwright,
   }) => {
@@ -171,13 +172,17 @@ test.describe("as staff", () => {
     });
     expect(verified.ok()).toBe(true);
 
-    // 測試環境沒有開前台，只確認有帶去前台的帳號設定
-    await Promise.all([
-      page.waitForRequest(
-        "http://localhost:3000/en/auth/settings?reason=twoFactorRequired",
-      ),
-      page.goto("/en/orders/board").catch(() => undefined),
-    ]);
+    // Google 登入的 session 也走同一條路，測試環境沒辦法真的用 Google 登入
+    await page.goto("/en/orders/board");
+    await expect(page).toHaveURL(
+      "/en/auth/two-factor?redirectTo=%2Forders%2Fboard",
+    );
+    await expect(page.getByLabel("Verification code")).toBeVisible();
+    await expect(
+      page.getByRole("checkbox", { name: "Trust this device" }),
+    ).toHaveCount(0);
+    await submitTotp(page, staff.secret);
+    await expect(page).toHaveURL(/\/en\/orders\/board/);
 
     const again = await postAuth(page.request, "sign-in/email", {
       email: staff.email,
@@ -191,6 +196,9 @@ test.describe("as staff", () => {
     playwright,
   }) => {
     const staff = await registerStaff(playwright);
+    const frames = receivedSocketFrames(page);
+    const connections = () =>
+      frames.filter((frame) => frame.includes("40/menus,{")).length;
     await page.goto("/en/orders/board");
     await expect(page).toHaveURL(/redirectTo=%2Forders%2Fboard/);
     const submit = (password: string) =>
@@ -208,11 +216,28 @@ test.describe("as staff", () => {
     await page.waitForURL(/\/en\/auth\/two-factor/);
     await submitTotp(page, staff.secret);
     await expect(page).toHaveURL(/\/en\/orders\/board/);
+    await expect
+      .poll(() => frames.some((frame) => /43\/menus,\d+\[true\]/.test(frame)))
+      .toBe(true);
 
+    const connectionsBefore = connections();
     await openAccountMenuItem(page, "Sign out");
     await confirmDialog(page, "Sign out");
-    await expect(page.getByText(`Signed out of ${staff.email}`)).toBeVisible();
+    const signedOut = page.getByText(`Signed out of ${staff.email}`);
+    await expect(signedOut).toBeVisible();
+    await expect(signedOut.locator("strong")).toHaveText(staff.email);
     await expect(page).toHaveURL(/\/en\/auth\/sign-in/);
+    await expect(page.getByRole("textbox", { name: "Password" })).toHaveValue(
+      "",
+    );
+
+    // 登出後會用未登入的身分重連，不能再加入門市
+    await expect.poll(connections).toBeGreaterThan(connectionsBefore);
+    expect((await submit(staff.password)).ok()).toBe(true);
+    await page.waitForURL(/\/en\/auth\/two-factor/);
+    await expect(page.getByLabel("Verification code")).toHaveValue("");
+    expect(frames.filter((frame) => frame.includes('"exception"'))).toEqual([]);
+
     await page.goto("/en/dashboard");
     await expect(page).toHaveURL(/\/en\/auth\/sign-in/);
   });
