@@ -651,8 +651,17 @@
         "success": "已收回 {period} 的讓班"
       }
     },
-    "label": "申請紀錄",
-    "terminated": "你已離職，仍可查看過去的申請，並撤回待審核的申請。"
+    "label": "請假與申請",
+    "terminated": "你已離職，仍可查看過去的申請，並撤回待審核的申請。",
+    "needsReply": "等你回覆",
+    "mine": "我的申請",
+    "empty": "還沒有申請。",
+    "balances": "還能請的假",
+    "balancesEmpty": "目前沒有額度。",
+    "remaining": "還有 {duration}",
+    "usage": "已請 {used}，共 {granted}",
+    "cases": "婚假、產假等個別核給的假",
+    "viewNotice": "查看通知"
   },
   "requiresBalance": "需要休假額度",
   "returnsAt": "復職日期",

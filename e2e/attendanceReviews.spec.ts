@@ -171,11 +171,7 @@ test("an employee asks to cancel approved overtime and a manager approves it", a
   await staffPage.goto(
     `/en/attendance/mine/requests?organization=${store.slug}`,
   );
-  await openFromRow(
-    staffPage,
-    staffPage.getByRole("row").nth(1),
-    "Request overtime cancellation",
-  );
+  await openDialog(staffPage, "Request overtime cancellation");
   await confirmDialog(staffPage, "Request overtime cancellation");
   await expect(staffPage.getByText("Cancellation pending")).toBeVisible();
   await staffPage.context().close();
@@ -243,11 +239,10 @@ test("a manager proposes revoking approved overtime and it is cancelled once the
   await staffPage.goto(
     `/en/attendance/mine/requests?organization=${store.slug}`,
   );
-  const reply = await openFromRow(
-    staffPage,
-    staffPage.getByRole("row").nth(1),
-    "Agree to revoke",
-  );
+  await expect(
+    staffPage.getByRole("list", { name: "Waiting for your reply" }),
+  ).toBeVisible();
+  const reply = await openDialog(staffPage, "Agree to revoke");
   await expect(
     reply.getByText("Reason for revoking: Booking cancelled"),
   ).toBeVisible();

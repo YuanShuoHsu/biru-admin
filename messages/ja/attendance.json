@@ -651,8 +651,17 @@
         "success": "{period} を譲るのをやめました"
       }
     },
-    "label": "申請履歴",
-    "terminated": "退職済みですが、過去の申請の確認と、審査待ちの申請の取り下げは引き続き行えます。"
+    "label": "休暇と申請",
+    "terminated": "退職済みですが、過去の申請の確認と、審査待ちの申請の取り下げは引き続き行えます。",
+    "needsReply": "あなたの返信待ち",
+    "mine": "自分の申請",
+    "empty": "申請はまだありません。",
+    "balances": "取得できる休暇",
+    "balancesEmpty": "現在、付与されている休暇はありません。",
+    "remaining": "残り {duration}",
+    "usage": "{granted}のうち {used} 取得済み",
+    "cases": "結婚・出産など個別に付与された休暇",
+    "viewNotice": "通知を見る"
   },
   "requiresBalance": "残数管理あり",
   "returnsAt": "復職日",

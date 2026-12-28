@@ -651,8 +651,17 @@
         "success": "已收回 {period} 的让班"
       }
     },
-    "label": "申请记录",
-    "terminated": "你已离职，仍可查看过去的申请，并撤回待审核的申请。"
+    "label": "请假与申请",
+    "terminated": "你已离职，仍可查看过去的申请，并撤回待审核的申请。",
+    "needsReply": "等你回复",
+    "mine": "我的申请",
+    "empty": "还没有申请。",
+    "balances": "还能请的假",
+    "balancesEmpty": "目前没有额度。",
+    "remaining": "还有 {duration}",
+    "usage": "已请 {used}，共 {granted}",
+    "cases": "婚假、产假等单独核给的假",
+    "viewNotice": "查看通知"
   },
   "requiresBalance": "需要休假额度",
   "returnsAt": "复职日期",

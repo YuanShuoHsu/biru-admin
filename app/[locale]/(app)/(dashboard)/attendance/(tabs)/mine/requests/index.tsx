@@ -1,663 +1,384 @@
 "use client";
 
-import dayjs from "dayjs";
 import { useFormatter, useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
-import { useCallback, useMemo } from "react";
 import useSWR from "swr";
 
-import RequestStatusChips from "../../../RequestStatusChips";
+import BalancesCard from "./BalancesCard";
+import ChildrenCard from "./ChildrenCard";
+import {
+  ALL_ROWS_QUERY,
+  LATEST_OVERTIME_QUERY,
+  SWAP_INVITATIONS_QUERY,
+} from "./definitions";
 import LeaveDialog from "./LeaveDialog";
+import NoticesCard from "./NoticesCard";
+import RequestsCard, { needsReply, type RequestAction } from "./RequestsCard";
 import ReturnDialog from "./ReturnDialog";
+import ReturnsCard from "./ReturnsCard";
 
-import DataGrid from "@/components/DataGrid";
-import EmptyCell, { renderEmptyableCell } from "@/components/EmptyCell";
+import { useAttendancePages } from "@/hooks/useAttendancePages";
 
-import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
-import { DEFAULT_PAGE_SIZE, getPageSizeOptions } from "@/constants/pagination";
-
-import { useDataGridQueryState } from "@/hooks/useDataGridQueryState";
-import {
-  useDateFilterOperators,
-  useEnumFilterOperators,
-  useStringFilterOperators,
-} from "@/hooks/useFilterOperators";
-
-import {
-  Add,
-  AssignmentReturn,
-  Cancel,
-  Check,
-  Close,
-  Undo,
-} from "@mui/icons-material";
-import {
-  Alert,
-  Button,
-  DialogContentText,
-  IconButton,
-  Stack,
-  styled,
-  Tooltip,
-} from "@mui/material";
-import type { GridColDef, GridRenderCellParams } from "@mui/x-data-grid";
-import { useGridApiRef } from "@mui/x-data-grid";
+import { Alert, DialogContentText } from "@mui/material";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
 import type {
+  AttendanceAnnualLeaveNotice,
+  AttendanceLeaveBalance,
+  AttendanceLeaveBalancePage,
   AttendanceLeaveCase,
+  AttendanceLeaveCasePage,
   AttendanceLeaveType,
+  AttendanceParentalChild,
+  AttendanceParentalReturn,
+  AttendanceParentalReturnPage,
   AttendanceRequest,
-  AttendanceRequestFilterField,
   AttendanceRequestPage,
-  AttendanceRequestSortField,
 } from "@/types/attendance";
-import type { FilterOperator, SortDirection } from "@/types/dataGrid";
 import type { Organization } from "@/types/organizations";
 
 import {
   attendancePath,
   formatCounterpartShift,
   formatScheduledShift,
-  formatShiftSwap,
-  getReviewReason,
   getStatutoryLeaveName,
-  isRevocationPending,
-  isSwapInvitation,
-  isUpcomingOvertime,
-  isUpcomingRelease,
 } from "@/utils/attendance";
-import { getDataGridSearchParams } from "@/utils/dataGrid";
-import {
-  getAttendanceLeaveTypeNameEnumOptions,
-  getAttendanceRequestEnumOptions,
-} from "@/utils/enumOptions";
+import { getGridSearchParams } from "@/utils/dataGrid";
 import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
 
-const StyledStack = styled(Stack)(({ theme }) => ({
-  height: "100%",
-  alignItems: "center",
-  gap: theme.spacing(1),
-}));
-
-const StyledIconButton = styled(IconButton, {
-  shouldForwardProp: (prop) => prop !== "visible",
-})<{ visible: boolean }>(({ visible }) => ({
-  visibility: visible ? "visible" : "hidden",
-}));
-
-const withdrawActionOf = ({
-  kind,
-  status,
-}: Pick<AttendanceRequest, "kind" | "status">) =>
-  status !== "approved"
-    ? "withdraw"
-    : kind === "overtime"
-      ? "cancelOvertime"
-      : kind === "release"
-        ? "cancelRelease"
-        : "cancelLeave";
-
-const isCancellable = (
-  request: Pick<
-    AttendanceRequest,
-    "kind" | "openShiftStatus" | "startsAt" | "status"
-  >,
-) =>
-  (request.kind === "leave" && request.status === "approved") ||
-  isUpcomingOvertime(request) ||
-  isUpcomingRelease(request);
-
-const StyledButton = styled(Button)({
-  alignSelf: "flex-start",
-});
-
 interface RequestsProps {
+  balances?: AttendanceLeaveBalance[];
   enabled?: boolean;
-  filterField?: AttendanceRequestFilterField;
-  filterOperator?: FilterOperator;
-  filterValue?: string;
+  isEmployee?: boolean;
   leaveCases?: AttendanceLeaveCase[];
   leaveTypes?: AttendanceLeaveType[];
   loading?: boolean;
+  notices?: AttendanceAnnualLeaveNotice[];
   organization?: Organization;
-  page?: number;
-  pageSize?: number;
-  quickFilterValue?: string;
-  rowCount?: number;
-  rows?: AttendanceRequest[];
-  sortBy?: AttendanceRequestSortField;
-  sortDirection?: SortDirection;
+  overtime?: AttendanceRequest[];
+  parentalChildren?: AttendanceParentalChild[];
+  parentalReturns?: AttendanceParentalReturn[];
+  requests?: AttendanceRequestPage;
+  swapInvitations?: AttendanceRequest[];
   terminated?: boolean;
 }
 
 const Requests = ({
+  balances: initialBalances = [],
   enabled = false,
-  filterField,
-  filterOperator,
-  filterValue,
-  leaveCases = [],
+  isEmployee = false,
+  leaveCases: initialLeaveCases = [],
   leaveTypes = [],
   loading = false,
+  notices = [],
   organization,
-  page = 1,
-  pageSize = DEFAULT_PAGE_SIZE,
-  quickFilterValue,
-  rowCount: initialRowCount = 0,
-  rows: initialRows = [],
-  sortBy,
-  sortDirection,
+  overtime: initialOvertime = [],
+  parentalChildren = [],
+  parentalReturns: initialParentalReturns = [],
+  requests: initialRequests,
+  swapInvitations: initialSwapInvitations = [],
   terminated = false,
 }: RequestsProps) => {
   const organizationSlug = organization?.slug ?? "";
 
-  const {
-    filterModel,
-    handleFilterModelChange,
-    handlePaginationModelChange,
-    handleSortModelChange,
-    paginationModel,
-    sortModel,
-  } = useDataGridQueryState({
-    filterField,
-    filterOperator,
-    filterValue,
-    page,
-    pageSize,
-    quickFilterValue,
-    sortBy,
-    sortDirection,
-  });
-
   const { setDialog } = useDialogStore((state) => state);
-
-  const dateFilterOperators = useDateFilterOperators();
-  const enumFilterOperators = useEnumFilterOperators();
-  const stringFilterOperators = useStringFilterOperators();
 
   const format = useFormatter();
 
-  const apiRef = useGridApiRef();
-
   const tAttendance = useTranslations("attendance");
 
-  const enumOptions = useMemo(
-    () => ({
-      ...getAttendanceRequestEnumOptions(tAttendance),
-      ...getAttendanceLeaveTypeNameEnumOptions(tAttendance),
-    }),
-    [tAttendance],
-  );
-
-  const resource = attendancePath(organizationSlug, "me", "requests");
+  const pathOf = (
+    resource: string,
+    query: Parameters<typeof getGridSearchParams>[0] = ALL_ROWS_QUERY,
+  ) =>
+    `${attendancePath(organizationSlug, "me", resource)}?${getGridSearchParams(query)}`;
 
   const {
-    data: { data: rows, total: rowCount } = {
-      data: initialRows,
-      total: initialRowCount,
-    },
-    isValidating,
-    mutate,
-  } = useSWR(
-    enabled || terminated
-      ? [resource, paginationModel, filterModel, sortModel]
-      : null,
-    () =>
-      fetcher<AttendanceRequestPage>(
-        `${resource}?${getDataGridSearchParams(paginationModel, filterModel, sortModel, enumOptions)}`,
+    mutate: mutateRequests,
+    rows: requests,
+    ...requestPages
+  } = useAttendancePages(
+    enabled || terminated ? organizationSlug : undefined,
+    "requests",
+    {},
+    initialRequests,
+  );
+  const {
+    data: { data: swapInvitations } = { data: initialSwapInvitations },
+    mutate: mutateSwapInvitations,
+  } = useSWR<Pick<AttendanceRequestPage, "data">>(
+    enabled && pathOf("requests", SWAP_INVITATIONS_QUERY),
+    { fallbackData: { data: initialSwapInvitations } },
+  );
+  const {
+    data: { data: overtime } = { data: initialOvertime },
+    mutate: mutateOvertime,
+  } = useSWR<Pick<AttendanceRequestPage, "data">>(
+    enabled && pathOf("requests", LATEST_OVERTIME_QUERY),
+    { fallbackData: { data: initialOvertime } },
+  );
+  const {
+    data: { data: balances } = { data: initialBalances },
+    mutate: mutateBalances,
+  } = useSWR<Pick<AttendanceLeaveBalancePage, "data">>(
+    isEmployee && pathOf("leave-balances"),
+    { fallbackData: { data: initialBalances } },
+  );
+  const {
+    data: { data: leaveCases } = { data: initialLeaveCases },
+    mutate: mutateLeaveCases,
+  } = useSWR<Pick<AttendanceLeaveCasePage, "data">>(
+    isEmployee && pathOf("leave-cases"),
+    { fallbackData: { data: initialLeaveCases } },
+  );
+  const {
+    data: { data: parentalReturns } = { data: initialParentalReturns },
+    mutate: mutateParentalReturns,
+  } = useSWR<Pick<AttendanceParentalReturnPage, "data">>(
+    isEmployee && pathOf("return-requests"),
+    { fallbackData: { data: initialParentalReturns } },
+  );
+
+  const mutateAll = () => {
+    void mutateRequests();
+    void mutateSwapInvitations();
+    void mutateOvertime();
+    void mutateBalances();
+    void mutateLeaveCases();
+    void mutateParentalReturns();
+  };
+
+  const requestsToReply = enabled
+    ? [...swapInvitations, ...overtime].filter(needsReply)
+    : [];
+  const requestIdsToReply = new Set(requestsToReply.map(({ id }) => id));
+
+  const handleCreateLeave = () =>
+    setDialog({
+      confirmText: tAttendance("save"),
+      content: (
+        <LeaveDialog
+          leaveCases={leaveCases}
+          leaveTypes={leaveTypes}
+          mutate={mutateAll}
+          organizationSlug={organizationSlug}
+        />
       ),
+      formId: "attendance-leave-form",
+      open: true,
+      title: tAttendance("requests.actions.create"),
+    });
+
+  const handleReturn = (request: AttendanceRequest) =>
+    setDialog({
+      confirmText: tAttendance("save"),
+      content: (
+        <ReturnDialog
+          mutate={mutateAll}
+          organizationSlug={organizationSlug}
+          request={request}
+        />
+      ),
+      formId: "attendance-return-form",
+      open: true,
+      title: tAttendance("parentalReturn"),
+    });
+
+  const handleWithdraw = (
+    action: "cancelLeave" | "cancelOvertime" | "cancelRelease" | "withdraw",
     {
-      fallbackData: { data: initialRows, total: initialRowCount },
-      keepPreviousData: true,
-      onSuccess: () => {
-        setTimeout(() => {
-          apiRef.current?.autosizeColumns(autosizeOptions);
-        }, 0);
-      },
-    },
-  );
-
-  const handleCreateLeave = useCallback(
-    () =>
-      setDialog({
-        confirmText: tAttendance("save"),
-        content: (
-          <LeaveDialog
-            leaveCases={leaveCases}
-            leaveTypes={leaveTypes}
-            mutate={mutate}
-            organizationSlug={organizationSlug}
-          />
-        ),
-        formId: "attendance-leave-form",
-        open: true,
-        title: tAttendance("requests.actions.create"),
-      }),
-    [leaveCases, leaveTypes, mutate, organizationSlug, setDialog, tAttendance],
-  );
-
-  const handleReturn = useCallback(
-    (request: AttendanceRequest) =>
-      setDialog({
-        confirmText: tAttendance("save"),
-        content: (
-          <ReturnDialog
-            mutate={mutate}
-            organizationSlug={organizationSlug}
-            request={request}
-          />
-        ),
-        formId: "attendance-return-form",
-        open: true,
-        title: tAttendance("parentalReturn"),
-      }),
-    [mutate, organizationSlug, setDialog, tAttendance],
-  );
-
-  const handleWithdraw = useCallback(
-    ({
       endsAt,
       id,
       kind,
       leaveTypeName,
       leaveTypeStatutoryKind,
       startsAt,
-      status,
-    }: AttendanceRequest) => {
-      const action = withdrawActionOf({ kind, status });
+    }: AttendanceRequest,
+  ) => {
+    const values = {
+      name:
+        leaveTypeName && leaveTypeStatutoryKind
+          ? getStatutoryLeaveName(tAttendance, {
+              name: leaveTypeName,
+              statutoryKind: leaveTypeStatutoryKind,
+            })
+          : tAttendance(`kind.options.${kind}`),
+      period: format.dateTimeRange(
+        new Date(startsAt),
+        new Date(endsAt),
+        "dateTime",
+      ),
+    };
 
-      const values = {
-        name:
-          leaveTypeName && leaveTypeStatutoryKind
-            ? getStatutoryLeaveName(tAttendance, {
-                name: leaveTypeName,
-                statutoryKind: leaveTypeStatutoryKind,
-              })
-            : tAttendance(`kind.options.${kind}`),
-        period: format.dateTimeRange(
-          new Date(startsAt),
-          new Date(endsAt),
-          "dateTime",
-        ),
-      };
+    setDialog({
+      content: (
+        <DialogContentText>
+          {tAttendance.rich(`requests.actions.${action}.confirm`, {
+            ...values,
+            bold: (chunks) => <strong>{chunks}</strong>,
+          })}
+        </DialogContentText>
+      ),
+      onConfirm: async () => {
+        try {
+          await fetcher(
+            attendancePath(organizationSlug, "org", `requests/${id}/withdraw`),
+            { method: "PATCH" },
+          );
 
-      setDialog({
-        content: (
+          enqueueSnackbar(
+            tAttendance(`requests.actions.${action}.success`, values),
+            { variant: "success" },
+          );
+          mutateAll();
+        } catch (error) {
+          enqueueSnackbar(getErrorMessage(error), {
+            variant: "error",
+          });
+        }
+      },
+      open: true,
+      title: tAttendance(action),
+    });
+  };
+
+  const handleReviewRevocation = (
+    { endsAt, id, kind, revocationReason, startsAt }: AttendanceRequest,
+    status: "approved" | "rejected",
+  ) => {
+    const action =
+      status === "approved" ? "approveRevocation" : "rejectRevocation";
+
+    const values = {
+      name: tAttendance(`kind.options.${kind}`),
+      period: format.dateTimeRange(
+        new Date(startsAt),
+        new Date(endsAt),
+        "dateTime",
+      ),
+    };
+
+    setDialog({
+      content: (
+        <>
           <DialogContentText>
             {tAttendance.rich(`requests.actions.${action}.confirm`, {
               ...values,
               bold: (chunks) => <strong>{chunks}</strong>,
             })}
           </DialogContentText>
-        ),
-        onConfirm: async () => {
-          try {
-            await fetcher(
-              attendancePath(
-                organizationSlug,
-                "org",
-                `requests/${id}/withdraw`,
-              ),
-              { method: "PATCH" },
-            );
+          <DialogContentText>
+            {tAttendance("revocationNote", {
+              reason: revocationReason ?? "",
+            })}
+          </DialogContentText>
+        </>
+      ),
+      onConfirm: async () => {
+        try {
+          await fetcher(
+            attendancePath(
+              organizationSlug,
+              "org",
+              `requests/${id}/revocation`,
+            ),
+            {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ status }),
+            },
+          );
 
-            enqueueSnackbar(
-              tAttendance(`requests.actions.${action}.success`, values),
-              { variant: "success" },
-            );
-            mutate();
-          } catch (error) {
-            enqueueSnackbar(getErrorMessage(error), {
-              variant: "error",
-            });
-          }
-        },
-        open: true,
-        title: tAttendance(action),
-      });
-    },
-    [format, mutate, organizationSlug, setDialog, tAttendance],
-  );
-
-  const handleReviewRevocation = useCallback(
-    (
-      { endsAt, id, kind, revocationReason, startsAt }: AttendanceRequest,
-      status: "approved" | "rejected",
-    ) => {
-      const action =
-        status === "approved" ? "approveRevocation" : "rejectRevocation";
-
-      const values = {
-        name: tAttendance(`kind.options.${kind}`),
-        period: format.dateTimeRange(
-          new Date(startsAt),
-          new Date(endsAt),
-          "dateTime",
-        ),
-      };
-
-      setDialog({
-        content: (
-          <>
-            <DialogContentText>
-              {tAttendance.rich(`requests.actions.${action}.confirm`, {
-                ...values,
-                bold: (chunks) => <strong>{chunks}</strong>,
-              })}
-            </DialogContentText>
-            <DialogContentText>
-              {tAttendance("revocationNote", {
-                reason: revocationReason ?? "",
-              })}
-            </DialogContentText>
-          </>
-        ),
-        onConfirm: async () => {
-          try {
-            await fetcher(
-              attendancePath(
-                organizationSlug,
-                "org",
-                `requests/${id}/revocation`,
-              ),
-              {
-                method: "PATCH",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ status }),
-              },
-            );
-
-            enqueueSnackbar(
-              tAttendance(`requests.actions.${action}.success`, values),
-              { variant: "success" },
-            );
-            mutate();
-          } catch (error) {
-            enqueueSnackbar(getErrorMessage(error), {
-              variant: "error",
-            });
-          }
-        },
-        open: true,
-        title: tAttendance(action),
-      });
-    },
-    [format, mutate, organizationSlug, setDialog, tAttendance],
-  );
-
-  const handleReviewSwap = useCallback(
-    (request: AttendanceRequest, status: "approved" | "rejected") => {
-      const action = status === "approved" ? "approveSwap" : "rejectSwap";
-
-      const values = {
-        name: request.employeeName,
-        ownPeriod: formatCounterpartShift(format, request),
-        period: formatScheduledShift(format, request),
-      };
-
-      setDialog({
-        content: (
-          <>
-            <DialogContentText>
-              {tAttendance.rich(`requests.actions.${action}.confirm`, {
-                ...values,
-                bold: (chunks) => <strong>{chunks}</strong>,
-              })}
-            </DialogContentText>
-            <DialogContentText>{request.reason}</DialogContentText>
-          </>
-        ),
-        onConfirm: async () => {
-          try {
-            await fetcher(
-              attendancePath(
-                organizationSlug,
-                "org",
-                `shift-swaps/${request.id}/counterpart`,
-              ),
-              {
-                method: "PATCH",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ status }),
-              },
-            );
-
-            enqueueSnackbar(
-              tAttendance(`requests.actions.${action}.success`, values),
-              { variant: "success" },
-            );
-          } catch (error) {
-            enqueueSnackbar(getErrorMessage(error), {
-              variant: "error",
-            });
-          }
-
-          mutate();
-        },
-        open: true,
-        title: tAttendance(action),
-      });
-    },
-    [format, mutate, organizationSlug, setDialog, tAttendance],
-  );
-
-  const date = useCallback(
-    (value: string) => format.dateTime(new Date(value), "dateTime"),
-    [format],
-  );
-
-  const leaveTypeOptions = useMemo(
-    () =>
-      leaveTypes.map((leaveType) => ({
-        label: getStatutoryLeaveName(tAttendance, leaveType),
-        value: leaveType.name,
-      })),
-    [leaveTypes, tAttendance],
-  );
-
-  const columns = useMemo<GridColDef[]>(
-    () => [
-      {
-        disableColumnMenu: true,
-        disableExport: true,
-        field: "actions",
-        filterable: false,
-        headerName: tAttendance("actions"),
-        renderCell: ({ row }: GridRenderCellParams<AttendanceRequest>) =>
-          !terminated && isRevocationPending(row) ? (
-            <StyledStack direction="row">
-              <Tooltip title={tAttendance("approveRevocation")}>
-                <IconButton
-                  color="success"
-                  onClick={() => handleReviewRevocation(row, "approved")}
-                  size="small"
-                >
-                  <Check fontSize="small" />
-                </IconButton>
-              </Tooltip>
-              <Tooltip title={tAttendance("rejectRevocation")}>
-                <IconButton
-                  color="error"
-                  onClick={() => handleReviewRevocation(row, "rejected")}
-                  size="small"
-                >
-                  <Close fontSize="small" />
-                </IconButton>
-              </Tooltip>
-            </StyledStack>
-          ) : !terminated && isSwapInvitation(row) ? (
-            <StyledStack direction="row">
-              <Tooltip title={tAttendance("approveSwap")}>
-                <IconButton
-                  color="success"
-                  onClick={() => handleReviewSwap(row, "approved")}
-                  size="small"
-                >
-                  <Check fontSize="small" />
-                </IconButton>
-              </Tooltip>
-              <Tooltip title={tAttendance("rejectSwap")}>
-                <IconButton
-                  color="error"
-                  onClick={() => handleReviewSwap(row, "rejected")}
-                  size="small"
-                >
-                  <Close fontSize="small" />
-                </IconButton>
-              </Tooltip>
-            </StyledStack>
-          ) : row.status === "pending" ||
-            row.status === "counterpartPending" ||
-            (!terminated && isCancellable(row)) ? (
-            <StyledStack direction="row">
-              <Tooltip
-                title={tAttendance(
-                  row.returnPending
-                    ? "errors.parentalReturnPending"
-                    : "parentalReturn",
-                )}
-              >
-                <span>
-                  <StyledIconButton
-                    disabled={row.returnPending}
-                    onClick={() => handleReturn(row)}
-                    size="small"
-                    visible={
-                      row.status === "approved" &&
-                      !!row.parentalMode &&
-                      dayjs(row.endsAt).isAfter(dayjs())
-                    }
-                  >
-                    <AssignmentReturn fontSize="small" />
-                  </StyledIconButton>
-                </span>
-              </Tooltip>
-              <Tooltip
-                title={tAttendance(
-                  row.returnPending
-                    ? "errors.parentalReturnPending"
-                    : withdrawActionOf(row),
-                )}
-              >
-                <span>
-                  <IconButton
-                    color={row.status === "approved" ? "error" : undefined}
-                    disabled={row.returnPending}
-                    onClick={() => handleWithdraw(row)}
-                    size="small"
-                  >
-                    {row.status === "approved" ? (
-                      <Cancel fontSize="small" />
-                    ) : (
-                      <Undo fontSize="small" />
-                    )}
-                  </IconButton>
-                </span>
-              </Tooltip>
-            </StyledStack>
-          ) : null,
-        resizable: false,
-        sortable: false,
+          enqueueSnackbar(
+            tAttendance(`requests.actions.${action}.success`, values),
+            { variant: "success" },
+          );
+          mutateAll();
+        } catch (error) {
+          enqueueSnackbar(getErrorMessage(error), {
+            variant: "error",
+          });
+        }
       },
-      {
-        field: "kind",
-        filterOperators: enumFilterOperators,
-        headerName: tAttendance("kind.label"),
-        type: "singleSelect",
-        valueOptions: enumOptions.kind,
+      open: true,
+      title: tAttendance(action),
+    });
+  };
+
+  const handleReviewSwap = (
+    request: AttendanceRequest,
+    status: "approved" | "rejected",
+  ) => {
+    const action = status === "approved" ? "approveSwap" : "rejectSwap";
+
+    const values = {
+      name: request.employeeName,
+      ownPeriod: formatCounterpartShift(format, request),
+      period: formatScheduledShift(format, request),
+    };
+
+    setDialog({
+      content: (
+        <>
+          <DialogContentText>
+            {tAttendance.rich(`requests.actions.${action}.confirm`, {
+              ...values,
+              bold: (chunks) => <strong>{chunks}</strong>,
+            })}
+          </DialogContentText>
+          <DialogContentText>{request.reason}</DialogContentText>
+        </>
+      ),
+      onConfirm: async () => {
+        try {
+          await fetcher(
+            attendancePath(
+              organizationSlug,
+              "org",
+              `shift-swaps/${request.id}/counterpart`,
+            ),
+            {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ status }),
+            },
+          );
+
+          enqueueSnackbar(
+            tAttendance(`requests.actions.${action}.success`, values),
+            { variant: "success" },
+          );
+        } catch (error) {
+          enqueueSnackbar(getErrorMessage(error), {
+            variant: "error",
+          });
+        }
+
+        mutateAll();
       },
-      {
-        field: "leaveTypeName",
-        filterOperators: enumFilterOperators,
-        headerName: tAttendance("leaveType.label"),
-        renderCell: ({
-          row: { leaveTypeName, leaveTypeStatutoryKind },
-        }: GridRenderCellParams<AttendanceRequest>) =>
-          leaveTypeName && leaveTypeStatutoryKind ? (
-            getStatutoryLeaveName(tAttendance, {
-              name: leaveTypeName,
-              statutoryKind: leaveTypeStatutoryKind,
-            })
-          ) : (
-            <EmptyCell />
-          ),
-        type: "singleSelect",
-        valueOptions: leaveTypeOptions,
-      },
-      {
-        field: "startsAt",
-        filterOperators: dateFilterOperators,
-        headerName: tAttendance("startsAt"),
-        valueFormatter: (value: string) => date(value),
-      },
-      {
-        field: "endsAt",
-        filterOperators: dateFilterOperators,
-        headerName: tAttendance("endsAt"),
-        valueFormatter: (value: string) => date(value),
-      },
-      {
-        field: "counterpartEmployeeName",
-        filterable: false,
-        headerName: tAttendance("swap.counterpart"),
-        renderCell: renderEmptyableCell,
-        sortable: false,
-        valueGetter: (_value, row: AttendanceRequest) =>
-          formatShiftSwap(tAttendance, format, row),
-      },
-      {
-        field: "status",
-        filterOperators: enumFilterOperators,
-        headerName: tAttendance("status.label"),
-        type: "singleSelect",
-        valueOptions: enumOptions.status,
-        renderCell: ({ row }: GridRenderCellParams<AttendanceRequest>) => (
-          <RequestStatusChips request={row} />
-        ),
-      },
-      {
-        field: "reason",
-        filterOperators: stringFilterOperators,
-        headerName: tAttendance("reason.label"),
-        maxWidth: 320,
-        renderCell: renderEmptyableCell,
-      },
-      {
-        field: "reviewReason",
-        filterOperators: stringFilterOperators,
-        headerName: tAttendance("reviewReason"),
-        maxWidth: 320,
-        renderCell: renderEmptyableCell,
-        valueGetter: (_value, row: AttendanceRequest) =>
-          getReviewReason(tAttendance, row),
-      },
-      {
-        field: "revocationReason",
-        filterOperators: stringFilterOperators,
-        headerName: tAttendance("revocationReason"),
-        maxWidth: 320,
-        renderCell: renderEmptyableCell,
-      },
-    ],
-    [
-      date,
-      dateFilterOperators,
-      enumFilterOperators,
-      enumOptions.kind,
-      enumOptions.status,
-      format,
-      handleReturn,
-      handleReviewRevocation,
-      handleReviewSwap,
-      handleWithdraw,
-      leaveTypeOptions,
-      stringFilterOperators,
-      tAttendance,
-      terminated,
-    ],
-  );
+      open: true,
+      title: tAttendance(action),
+    });
+  };
+
+  const handleAction = (action: RequestAction, request: AttendanceRequest) => {
+    switch (action) {
+      case "approveRevocation":
+        return handleReviewRevocation(request, "approved");
+      case "approveSwap":
+        return handleReviewSwap(request, "approved");
+      case "parentalReturn":
+        return handleReturn(request);
+      case "rejectRevocation":
+        return handleReviewRevocation(request, "rejected");
+      case "rejectSwap":
+        return handleReviewSwap(request, "rejected");
+      default:
+        return handleWithdraw(action, request);
+    }
+  };
 
   return (
     <>
@@ -668,39 +389,49 @@ const Requests = ({
           )}
         </Alert>
       )}
-      <StyledButton
-        disabled={!enabled}
-        onClick={handleCreateLeave}
-        size="small"
-        startIcon={<Add />}
-        variant="contained"
-      >
-        {tAttendance("requests.actions.create")}
-      </StyledButton>
-      <DataGrid
-        {...DATA_GRID_PROPS}
-        apiRef={apiRef}
-        columns={columns}
-        filterMode="server"
-        filterModel={filterModel}
-        loading={loading || isValidating}
-        onFilterModelChange={handleFilterModelChange}
-        onPaginationModelChange={handlePaginationModelChange}
-        onSortModelChange={handleSortModelChange}
-        pageSizeOptions={getPageSizeOptions(paginationModel.pageSize)}
-        paginationMode="server"
-        paginationModel={paginationModel}
-        rowCount={rowCount}
-        rows={rows}
-        sortingMode="server"
-        sortModel={sortModel}
-        slotProps={{
-          ...DATA_GRID_PROPS.slotProps,
-          toolbar: {
-            exportDateField: "startsAt",
-          },
-        }}
-      />
+      {!!requestsToReply.length && (
+        <RequestsCard
+          onAction={handleAction}
+          requests={requestsToReply}
+          title={tAttendance("requests.needsReply")}
+        />
+      )}
+      {(loading || isEmployee) && (
+        <BalancesCard
+          balances={balances}
+          leaveCases={leaveCases}
+          loading={loading}
+          onCreate={enabled ? handleCreateLeave : undefined}
+          parentalChildren={parentalChildren}
+        />
+      )}
+      {(loading || enabled || terminated) && (
+        <RequestsCard
+          {...requestPages}
+          empty={tAttendance("requests.empty")}
+          loading={loading}
+          onAction={handleAction}
+          requests={requests.filter(({ id }) => !requestIdsToReply.has(id))}
+          terminated={terminated}
+          title={tAttendance("requests.mine")}
+        />
+      )}
+      {!!parentalReturns.length && (
+        <ReturnsCard
+          mutate={mutateAll}
+          organizationSlug={organizationSlug}
+          parentalReturns={parentalReturns}
+        />
+      )}
+      {!!notices.length && (
+        <NoticesCard
+          currency={organization?.currency ?? ""}
+          notices={notices}
+        />
+      )}
+      {!!parentalChildren.length && (
+        <ChildrenCard parentalChildren={parentalChildren} />
+      )}
     </>
   );
 };

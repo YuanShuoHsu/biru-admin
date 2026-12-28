@@ -24,11 +24,6 @@ export const ATTENDANCE_NAV_GROUPS: {
     children: [
       { path: "/attendance/mine/shifts" },
       { path: "/attendance/mine/requests" },
-      { path: "/attendance/mine/parental-returns" },
-      { path: "/attendance/mine/leave" },
-      { path: "/attendance/mine/leave-cases" },
-      { path: "/attendance/mine/annual-leave-notices" },
-      { path: "/attendance/mine/children" },
       { path: "/attendance/mine/payslips" },
       { path: "/attendance/mine/withholding" },
     ],

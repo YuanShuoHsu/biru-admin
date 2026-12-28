@@ -24,7 +24,7 @@ import type {
   AttendanceShift,
 } from "@/types/attendance";
 
-import { attendancePath } from "@/utils/attendance";
+import { attendancePath, formatPeriod } from "@/utils/attendance";
 import { fetcher } from "@/utils/fetcher";
 import { getErrorMessage } from "@/utils/errors";
 
@@ -201,9 +201,10 @@ const PunchCard = ({
               <ShiftStack direction={{ sm: "row" }} key={shift.id}>
                 <ShiftTimeStack direction="row">
                   <Typography>
-                    {format.dateTimeRange(
-                      new Date(shift.startsAt),
-                      new Date(shift.endsAt),
+                    {formatPeriod(
+                      format,
+                      shift.startsAt,
+                      shift.endsAt,
                       "compact",
                     )}
                   </Typography>

@@ -113,7 +113,6 @@ import {
   SportsEsports,
   Stars,
   Storefront,
-  Stroller,
   SwapVert,
   TableBar,
   TableRestaurant,
@@ -224,38 +223,8 @@ const routes: Route[] = [
           {
             icon: PendingActions,
             label: "attendance.requests.label",
-            query: ["organization", "page", "pageSize"],
+            query: ["organization"],
             segment: "requests",
-          },
-          {
-            icon: AssignmentReturn,
-            label: "attendance.parentalReturns.label",
-            query: ["organization", "page", "pageSize"],
-            segment: "parental-returns",
-          },
-          {
-            icon: AccountBalanceWallet,
-            label: "attendance.balances.label",
-            query: ["organization", "page", "pageSize"],
-            segment: "leave",
-          },
-          {
-            icon: FolderShared,
-            label: "attendance.leaveCases.label",
-            query: ["organization", "page", "pageSize"],
-            segment: "leave-cases",
-          },
-          {
-            icon: Description,
-            label: "attendance.annualLeaveNotices.label",
-            query: ["organization", "page", "pageSize"],
-            segment: "annual-leave-notices",
-          },
-          {
-            icon: Stroller,
-            label: "attendance.parentalChildren.label",
-            query: ["organization", "page", "pageSize"],
-            segment: "children",
           },
           {
             icon: RequestQuote,

@@ -46,6 +46,23 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  // 通知信和推播裡的舊網址要能打開
+  // https://nextjs.org/docs/app/api-reference/config/next-config-js/redirects
+  async redirects() {
+    return [
+      {
+        source: "/:locale/attendance/mine/:page(availability|open-shifts)",
+        destination: "/:locale/attendance/mine/shifts",
+        permanent: false,
+      },
+      {
+        source:
+          "/:locale/attendance/mine/:page(annual-leave-notices|children|leave|leave-cases|parental-returns)",
+        destination: "/:locale/attendance/mine/requests",
+        permanent: false,
+      },
+    ];
+  },
   // https://nextjs.org/docs/app/api-reference/components/image#remotepatterns
   images: {
     remotePatterns: process.env.S3_PUBLIC_URL

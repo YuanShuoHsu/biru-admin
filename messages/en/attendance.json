@@ -651,8 +651,17 @@
         "success": "You are keeping your {period} shift"
       }
     },
-    "label": "Request history",
-    "terminated": "You no longer work here, but you can still see your past requests and withdraw pending ones."
+    "label": "Leave & requests",
+    "terminated": "You no longer work here, but you can still see your past requests and withdraw pending ones.",
+    "needsReply": "Waiting for your reply",
+    "mine": "My requests",
+    "empty": "No requests yet.",
+    "balances": "Leave you can take",
+    "balancesEmpty": "No allowances right now.",
+    "remaining": "{duration} left",
+    "usage": "{used} used of {granted}",
+    "cases": "Leave granted for an event",
+    "viewNotice": "View notice"
   },
   "requiresBalance": "Balance required",
   "returnsAt": "Return date",

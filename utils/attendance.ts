@@ -777,10 +777,21 @@ export const getPayrollTerms = cache(
 
 type Formatter = ReturnType<typeof useFormatter>;
 
+// Node 和瀏覽器的 ICU 在區間符號旁用的空白不同，先畫在伺服器的文字會和瀏覽器對不上
+export const formatPeriod = (
+  format: Formatter,
+  startsAt: Date | string,
+  endsAt: Date | string,
+  style: "compact" | "date" | "dateTime" | "shift" | "time",
+) =>
+  format
+    .dateTimeRange(new Date(startsAt), new Date(endsAt), style)
+    .replace(/\s/g, " ");
+
 export const formatScheduledShift = (
   format: Formatter,
   { endsAt, startsAt }: Pick<AttendanceShift, "endsAt" | "startsAt">,
-) => format.dateTimeRange(new Date(startsAt), new Date(endsAt), "shift");
+) => formatPeriod(format, startsAt, endsAt, "shift");
 
 export const formatCounterpartShift = (
   format: Formatter,
@@ -845,7 +856,7 @@ export const formatClockedShift = (
 
   return clockOutAt == null
     ? `${format.dateTime(new Date(clockInAt), style)}–`
-    : format.dateTimeRange(new Date(clockInAt), new Date(clockOutAt), style);
+    : formatPeriod(format, clockInAt, clockOutAt, style);
 };
 
 export const getStatutoryLeaveName = (

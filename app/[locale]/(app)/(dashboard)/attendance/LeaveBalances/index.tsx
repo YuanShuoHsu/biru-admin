@@ -73,7 +73,6 @@ const ToolbarStack = styled(Stack)(({ theme }) => ({
 interface BalancesProps {
   canDefer?: boolean;
   canRevokeDeferral?: boolean;
-  canViewAll?: boolean;
   canViewAuditLog?: boolean;
   canWrite?: boolean;
   employees?: AttendanceEmployeeSummary[];
@@ -95,7 +94,6 @@ interface BalancesProps {
 const Balances = ({
   canDefer = false,
   canRevokeDeferral = false,
-  canViewAll = false,
   canViewAuditLog = false,
   canWrite = false,
   employees = [],
@@ -158,11 +156,7 @@ const Balances = ({
     [format],
   );
 
-  const base = attendancePath(
-    organizationSlug,
-    canViewAll ? "org" : "me",
-    "leave-balances",
-  );
+  const base = attendancePath(organizationSlug, "org", "leave-balances");
 
   const { download, downloading } = useCsvDownload();
 
@@ -394,12 +388,9 @@ const Balances = ({
     [leaveTypes, tAttendance],
   );
 
-  const canBatchRevoke = canViewAll && canRevokeDeferral;
-
   const columns = useMemo<GridColDef[]>(
     () => [
-      ...(canViewAll &&
-      (canDefer || canRevokeDeferral || canViewAuditLog || canWrite) &&
+      ...((canDefer || canRevokeDeferral || canViewAuditLog || canWrite) &&
       !isSelectMode
         ? [
             {
@@ -461,22 +452,18 @@ const Balances = ({
             } satisfies GridColDef,
           ]
         : []),
-      ...(canViewAll
-        ? [
-            {
-              field: "employeeName",
-              filterOperators: stringFilterOperators,
-              headerName: tAttendance("employee"),
-              renderCell: renderEmptyableCell,
-            },
-            {
-              field: "employeeEmail",
-              filterOperators: stringFilterOperators,
-              headerName: tAttendance("account"),
-              renderCell: renderEmptyableCell,
-            },
-          ]
-        : []),
+      {
+        field: "employeeName",
+        filterOperators: stringFilterOperators,
+        headerName: tAttendance("employee"),
+        renderCell: renderEmptyableCell,
+      },
+      {
+        field: "employeeEmail",
+        filterOperators: stringFilterOperators,
+        headerName: tAttendance("account"),
+        renderCell: renderEmptyableCell,
+      },
       {
         field: "leaveTypeName",
         filterOperators: enumFilterOperators,
@@ -540,7 +527,6 @@ const Balances = ({
     [
       canDefer,
       canRevokeDeferral,
-      canViewAll,
       canViewAuditLog,
       canWrite,
       date,
@@ -560,7 +546,7 @@ const Balances = ({
 
   return (
     <>
-      {(canWrite || canBatchRevoke) && (
+      {(canWrite || canRevokeDeferral) && (
         <ToolbarStack direction="row">
           {!isSelectMode && (
             <>
@@ -574,7 +560,7 @@ const Balances = ({
                   {tAttendance("balances.actions.create")}
                 </Button>
               )}
-              {canBatchRevoke && (
+              {canRevokeDeferral && (
                 <Button
                   disabled={!hasSelectableRows}
                   onClick={handleEnterDeferralBatchRevokeMode}
@@ -636,14 +622,13 @@ const Balances = ({
           ...DATA_GRID_PROPS.slotProps,
           toolbar: {
             exportingCsv: downloading,
-            onExportCsv:
-              canViewAll && organization
-                ? (fileName) =>
-                    download(
-                      `${base}/export.csv?${getDataGridFilterSortParams(filterModel, sortModel, enumOptions)}`,
-                      fileName,
-                    )
-                : undefined,
+            onExportCsv: organization
+              ? (fileName) =>
+                  download(
+                    `${base}/export.csv?${getDataGridFilterSortParams(filterModel, sortModel, enumOptions)}`,
+                    fileName,
+                  )
+              : undefined,
           },
         }}
         sortingMode="server"

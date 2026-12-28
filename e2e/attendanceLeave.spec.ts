@@ -270,12 +270,32 @@ test("grants a leave balance and carries annual leave over, visible to the emplo
 
   await test.step("the employee sees their own", async () => {
     const staffPage = await newStaffPage(browser, employee);
+    // 通知信裡的舊網址
     await open(staffPage, "mine/leave", store.slug);
+    await expect(staffPage).toHaveURL(
+      `/en/attendance/mine/requests?organization=${store.slug}`,
+    );
+    await staffPage.getByRole("button", { name: "Show more" }).first().click();
     await expect(
-      staffPage.getByRole("gridcell", { name: "Birthday", exact: true }),
+      staffPage
+        .getByRole("list", { name: "Leave you can take" })
+        .getByText("Birthday", { exact: true }),
     ).toBeVisible();
-    await open(staffPage, "mine/annual-leave-notices", store.slug);
-    await expect(staffPage.getByText("Leave year in progress")).toBeVisible();
+    await staffPage
+      .getByRole("listitem")
+      .filter({ hasText: "Leave year in progress" })
+      .getByRole("button", { name: "View notice" })
+      .click();
+    const notice = staffPage.getByRole("dialog", {
+      name: "Annual leave notices",
+    });
+    const [printed] = await Promise.all([
+      staffPage.waitForEvent("popup"),
+      notice.getByRole("button", { name: "Print" }).click(),
+    ]);
+    await expect(
+      printed.getByRole("cell", { name: "Leave year in progress" }),
+    ).toBeVisible();
     await staffPage.context().close();
   });
 
@@ -327,10 +347,10 @@ test("grants, edits and deletes an event leave allowance", async ({
   ]);
 
   const staffPage = await newStaffPage(browser, employee);
-  await open(staffPage, "mine/leave-cases", store.slug);
+  await open(staffPage, "mine/requests", store.slug);
   await expect(
-    staffPage.getByRole("gridcell", { name: "M1", exact: true }),
-  ).toBeVisible();
+    staffPage.getByRole("list", { name: "Leave granted for an event" }),
+  ).toContainText("M1");
   await staffPage.context().close();
 
   const row = page.getByRole("row").filter({ hasText: employee.email });
@@ -417,11 +437,11 @@ test("registers children, corrects one and undoes a deletion", async ({
 
   await test.step("the employee sees them", async () => {
     const staffPage = await newStaffPage(browser, employee);
-    await open(staffPage, "mine/children", store.slug);
+    await open(staffPage, "mine/requests", store.slug);
     for (const name of ["First", "Younger"])
       await expect(
-        staffPage.getByRole("gridcell", { name }).first(),
-      ).toBeVisible();
+        staffPage.getByRole("list", { name: "Children" }),
+      ).toContainText(name);
     await staffPage.context().close();
   });
 });
@@ -466,11 +486,7 @@ test("an employee on parental leave withdraws, then gets an early return approve
   const staffPage = await newStaffPage(browser, employee);
   const askToReturn = async () => {
     await open(staffPage, "mine/requests", store.slug);
-    const dialog = await openFromRow(
-      staffPage,
-      staffPage.getByRole("row"),
-      "Early return",
-    );
+    const dialog = await openDialog(staffPage, "Early return");
     // 預設是明天；明天是 29 到 31 日時，先打進較短的月份會變成不存在的日期而被清空
     await dialog
       .getByRole("group", { name: "Return date" })
@@ -492,10 +508,14 @@ test("an employee on parental leave withdraws, then gets an early return approve
     await askToReturn();
     expect(await returns()).toMatchObject([{ status: "pending" }]);
 
-    await open(staffPage, "mine/parental-returns", store.slug);
-    await openFromRow(staffPage, staffPage.getByRole("row"), "Withdraw");
+    const parentalReturns = staffPage.getByRole("list", {
+      name: "Return requests",
+    });
+    await openDialog(staffPage, "Withdraw");
     await confirmDialog(staffPage, "Withdraw");
-    await expect(staffPage.getByText("Withdrawn")).toBeVisible();
+    await expect(
+      parentalReturns.getByText("Withdrawn", { exact: true }),
+    ).toBeVisible();
     expect(await returns()).toMatchObject([{ status: "withdrawn" }]);
   });
 
@@ -519,8 +539,12 @@ test("an employee on parental leave withdraws, then gets an early return approve
         originalEndsAt: startOfDay(addDays(start, 60)),
       },
     ]);
-    await open(staffPage, "mine/parental-returns", store.slug);
-    await expect(staffPage.getByText("Approved")).toBeVisible();
+    await open(staffPage, "mine/requests", store.slug);
+    await expect(
+      staffPage
+        .getByRole("list", { name: "Return requests" })
+        .getByText("Approved", { exact: true }),
+    ).toBeVisible();
     await staffPage.context().close();
   });
 });
