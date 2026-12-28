@@ -16,9 +16,7 @@ const ImageBox = styled(Box)(({ theme }) => ({
   position: "relative",
   width: theme.spacing(4),
   height: theme.spacing(4),
-  borderRadius: theme.shape.borderRadius,
   flexShrink: 0,
-  overflow: "hidden",
 }));
 
 interface BrandMarkProps {
@@ -35,8 +33,7 @@ const BrandMark = ({ color, href = "/" }: BrandMarkProps) => (
         fill
         loading="eager"
         sizes="32px"
-        src="/images/IMG_4590.jpg"
-        style={{ objectFit: "cover" }}
+        src="/icon-192x192.png"
       />
     </ImageBox>
     <Typography color={color} component="span" noWrap variant="h6">
