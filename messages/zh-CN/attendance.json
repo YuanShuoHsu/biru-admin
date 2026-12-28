@@ -28,7 +28,8 @@
     "unavailable": "全天不可上班",
     "updated": "已更新可上班时段",
     "weeklyEmpty": "尚未填写",
-    "weeklyHelperText": "时段不可跨日，结束时间 00:00 代表当天结束。"
+    "weeklyHelperText": "时段不可跨日，结束时间 00:00 代表当天结束。",
+    "storeLabel": "员工能上班的时间"
   },
   "annualLeaveNotices": {
     "label": "特休年度通知",
@@ -47,7 +48,8 @@
       "deferred": "已协议递延至下一年度",
       "unrecorded": "尚无结算记录",
       "nothingUnused": "无未休"
-    }
+    },
+    "storeLabel": "全店特休通知"
   },
   "approve": "批准",
   "approveCancellation": "批准取消",
@@ -216,7 +218,7 @@
     "healthSupplementExemptionInvalid": "已在本店投保健保时，不可选择补充保费免扣原因。",
     "holidayCalendarMissing": "尚未取得该年度的国定假日资料，请稍后再试。",
     "holidayDayKindRequired": "国定假日当天的班次须标为国定假日，请取消后重新排班。",
-    "holidaySubstituteRequired": "员工离职前仍有国定假日遇到例假或休息日、尚未指定补假日，请到排班的「国定假日补假」指定。",
+    "holidaySubstituteRequired": "员工离职前仍有国定假日遇到例假或休息日、尚未指定补假日，请到待处理的「国定假日补假」指定。",
     "incompleteAttendance": "尚有班次未完成打卡或请假。",
     "inconsistentDayKind": "同一天的班次日期类型不一致。",
     "insuranceBasisOutdated": "投保金额不在当期投保级距表内，请重新确认劳就保与健保投保金额。",
@@ -229,10 +231,10 @@
     "maternalNightWork": "妊娠或哺乳期间不得于晚上 10 点至早上 6 点工作。",
     "minimumWageUnconfirmed": "本期每小时最低工资尚未依官方公告确认。",
     "monthlyOvertimeExceeded": "加班时数将超过当月上限（一般 46 小时，同意延长期间 54 小时）。",
-    "overtimeAgreementRequired": "尚未取得工会或劳资会议同意延长工时，不得安排加班或休息日出勤；请先在出勤设置填写同意日。",
+    "overtimeAgreementRequired": "尚未取得工会或劳资会议同意延长工时，不得安排加班或休息日出勤；请先到「打卡、发薪和投保」填写同意日。",
     "negativeNetPay": "扣款大于应发薪资。",
     "noShifts": "此月份没有班表。",
-    "occupationalAccidentRateRequired": "请先在出勤设置选择劳保局核定的职灾保险行业别，才能计算雇主职灾保费。",
+    "occupationalAccidentRateRequired": "请先到「打卡、发薪和投保」选择劳保局核定的职灾保险行业别，才能计算雇主职灾保费。",
     "openingHoursRequired": "此员工未在本店投保健保，须依营业时间判断是否每个工作日都到班；请先到组织设置填写营业时间。",
     "overlappingLeaveAttendance": "请假与实际计薪时段重叠，请先修正。",
     "parentalChildUnassigned": "尚未确认子女归户",
@@ -241,7 +243,7 @@
     "payrollBlocked": "有待处理项目，不能复核或发布。",
     "payrollPeriodOpen": "薪资月份尚未结束。",
     "payrollRuleSetStale": "计薪规则超过一个月未与官方公告核对，请先更新规则。",
-    "paydayRequired": "请先在出勤设置填写发薪日，系统才能认定给付日与扣缴年度。",
+    "paydayRequired": "请先到「打卡、发薪和投保」填写发薪日，系统才能认定给付日与扣缴年度。",
     "pendingRequests": "尚有未完成审核的申请。",
     "pensionIneligible": "此员工的法定身份不适用劳工退休金，提缴率与月提缴工资须为 0。",
     "pensionRequired": "此员工适用劳工退休金，雇主提缴率不得低于 6%，且须填写月提缴工资。",
@@ -250,7 +252,7 @@
     "studentWeeklyHoursExceeded": "外国学生除寒暑假外，每周（周一至周日）工时不得超过 20 小时。",
     "taiwanStaySinceRequired": "外国籍员工须填写本次入境日，才能判断扣缴税率。",
     "terminationReasonRequired": "有离职日时必须选择离职原因。",
-    "unreviewedOvertime": "有排班外的打卡时数尚未审核，请到出勤记录核准或不核准后再结算。",
+    "unreviewedOvertime": "有排班外的打卡时数尚未审核，请到「打卡记录」核准或不核准后再结算。",
     "unsupportedDayKind": "不支持的日期类型。",
     "weeklyRestRequired": "每周（周一至周日）须有 1 天例假与 1 天休息日：正常工作日最多 5 天，排班日最多 6 天。",
     "weeklyScheduleRequiresReview": "每周排定工作日时数超过 40 小时，请确认班表。",
@@ -280,11 +282,12 @@
   "grantedMinutes": "核给额度",
   "gross": "应发工资",
   "groups": {
-    "leave": "请假",
-    "mine": "我的",
-    "schedule": "排班",
+    "pending": "待处理",
+    "roster": "班表",
+    "employees": "员工",
+    "payroll": "薪资",
     "settings": "设置",
-    "payroll": "薪资"
+    "mine": "我的"
   },
   "healthBasis": "健保月投保金额（{currency}）",
   "healthDependents": "健保依附家属人数",
@@ -536,7 +539,8 @@
     "approved": "已批准 {name} 的提前复职申请",
     "rejected": "已驳回 {name} 的提前复职申请",
     "withdrawn": "已撤回 {name} 的提前复职申请",
-    "withdrawConfirm": "确定要撤回 <bold>{name}</bold> 的提前复职申请吗？"
+    "withdrawConfirm": "确定要撤回 <bold>{name}</bold> 的提前复职申请吗？",
+    "storeLabel": "复职审核"
   },
   "payroll": {
     "label": "薪资",
@@ -593,7 +597,8 @@
   "payslips": {
     "label": "工资单",
     "empty": "还没有工资单。",
-    "view": "查看明细"
+    "view": "查看明细",
+    "storeLabel": "每月发薪"
   },
   "pensionBasis": "劳退月提缴工资（{currency}）",
   "publish": "发布工资单",
@@ -706,7 +711,7 @@
     "pendingSubstitute": "{name} · {holiday}待指定补假日",
     "shiftCancelled": "已取消 {name} 的班次",
     "undo": "撤销",
-    "label": "班表",
+    "label": "排班",
     "allDay": "全天",
     "calendarContent": "排班内容",
     "closeSidePanel": "收起侧栏",
@@ -749,11 +754,11 @@
   "scheduledTime": "排定时段",
   "settings": {
     "actions": {
-      "update": "编辑出勤设置"
+      "update": "编辑打卡、发薪和投保设置"
     },
-    "empty": "此组织尚未建立出勤设置。",
-    "label": "出勤设置",
-    "updated": "已更新出勤设置"
+    "empty": "此组织尚未建立打卡、发薪和投保设置。",
+    "label": "打卡、发薪和投保",
+    "updated": "已更新打卡、发薪和投保设置"
   },
   "shifts": {
     "actions": {
@@ -767,12 +772,12 @@
       "cancelSelected": "取消所选班次（{count}）"
     },
     "incompleteAttendance": "未完成打卡",
-    "label": "出勤记录",
+    "label": "打卡记录",
     "unreviewedOvertime": "待审排班外时数"
   },
   "sourceNote": "投保、扣缴与调整依据",
   "staffing": {
-    "label": "人力需求",
+    "label": "建议人数",
     "hint": "单量依据近 8 周同星期、同小时的订单预测，再依据近 8 周忙碌时的实际出餐速度换算人数；营业时间内每个有成员的团队至少 1 人，各团队人数不超过现有成员数。供排班时参考，自动排班也依据这里的人数补班。“已排人数”依班表扣掉休息与已批准的请假，包含没有指定团队的班，所以可能是小数，也可能多于各团队的合计；少于所需人数 1 人以上时标示缺少的人数。各团队字段显示“已排／所需”。",
     "hour": "时段",
     "forecastOrders": "预测单量",
@@ -1131,37 +1136,37 @@
     }
   },
   "earningTypes": {
-    "label": "薪资加项",
-    "item": "加项名目",
+    "label": "奖金和津贴项目",
+    "item": "奖金和津贴项目",
     "actions": {
       "create": {
-        "title": "新增加项名目",
+        "title": "新增奖金和津贴项目",
         "success": "已新增「{name}」"
       },
       "update": {
-        "title": "编辑加项名目",
+        "title": "编辑奖金和津贴项目",
         "success": "已更新「{name}」"
       },
       "delete": {
-        "title": "删除加项名目",
+        "title": "删除奖金和津贴项目",
         "confirm": "确定要删除 <bold>{name}</bold> 吗？",
         "success": "已删除「{name}」"
       },
       "batchDelete": {
-        "title": "批量删除加项名目",
+        "title": "批量删除奖金和津贴项目",
         "cancel": {
-          "label": "取消批量删除加项名目"
+          "label": "取消批量删除奖金和津贴项目"
         },
         "submit": {
-          "label": "删除所选加项名目（{count}）",
-          "confirm": "确定要删除以下 <bold>{count} 条加项名目</bold>吗？",
-          "success": "已删除 {count} 条加项名目"
+          "label": "删除所选奖金和津贴项目（{count}）",
+          "confirm": "确定要删除以下 <bold>{count} 条奖金和津贴项目</bold>吗？",
+          "success": "已删除 {count} 条奖金和津贴项目"
         }
       }
     }
   },
   "earnings": {
-    "label": "本月加项"
+    "label": "本月奖金和津贴"
   },
   "withholding": {
     "label": "扣缴凭单",
@@ -1238,7 +1243,8 @@
     "paymentCertificateTitle": "{date} 给付之各类所得扣缴暨免扣缴凭单",
     "request": "申请填发",
     "requested": "已申请填发 {year} 年度扣缴凭单",
-    "view": "查看凭单"
+    "view": "查看凭单",
+    "storeLabel": "扣缴申报"
   },
   "shiftTypes": {
     "label": "班别",
@@ -1289,7 +1295,7 @@
   },
   "autoSchedule": {
     "label": "自动排班",
-    "hint": "根据人力需求和员工填写的可上班时段，补上 {range} 不够的班。只排工作日，每人每天 8 小时、每周 40 小时以内。排好的都是草稿，可以调整后再发布。",
+    "hint": "根据建议人数和员工填写的可上班时段，补上 {range} 不够的班。只排工作日，每人每天 8 小时、每周 40 小时以内。排好的都是草稿，可以调整后再发布。",
     "confirm": "创建草稿",
     "created": "将创建 {count} 个草稿",
     "shortStaffed": "以下 {count} 个时段没有人能排，会标成“缺人”",

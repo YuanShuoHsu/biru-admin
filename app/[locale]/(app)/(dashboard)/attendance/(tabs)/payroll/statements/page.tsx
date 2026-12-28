@@ -68,7 +68,7 @@ export const generateMetadata = async ({
     namespace: "attendance",
   });
 
-  return { title: tAttendance("payslips.label") };
+  return { title: tAttendance("payslips.storeLabel") };
 };
 
 interface PayrollContentProps {

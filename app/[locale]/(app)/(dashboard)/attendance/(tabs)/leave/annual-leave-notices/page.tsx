@@ -58,7 +58,7 @@ export const generateMetadata = async ({
     namespace: "attendance",
   });
 
-  return { title: tAttendance("annualLeaveNotices.label") };
+  return { title: tAttendance("annualLeaveNotices.storeLabel") };
 };
 
 interface AnnualLeaveNoticesContentProps {

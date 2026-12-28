@@ -431,7 +431,7 @@
     "maxLength": "名称は 50 文字以内で入力してください。"
   },
   "earningType": {
-    "notSelected": "加算項目を選択してください。"
+    "notSelected": "賞与・手当項目を選択してください。"
   },
   "businessNumber": {
     "checksum": "統一番号のチェックディジットが一致しません。番号をご確認ください。",

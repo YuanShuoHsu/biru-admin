@@ -8,25 +8,24 @@ import {
   useSelectedMemberRole,
   useSelectedOrganizationSlug,
 } from "@/hooks/organizations";
+import { useAttendanceNavGroups } from "@/hooks/useAttendanceNavGroups";
 import { useAttendanceReviewCounts } from "@/hooks/useAttendanceReviewCounts";
 
 import { usePathname } from "@/i18n/navigation";
 
-import { attendanceNavGroups } from "@/utils/attendance";
+import { isPathWithin } from "@/utils/href";
 
 const AttendanceTabs = () => {
   const tAttendance = useTranslations("attendance");
 
   const memberRole = useSelectedMemberRole();
   const pathname = usePathname();
-  const reviewCounts = useAttendanceReviewCounts(useSelectedOrganizationSlug());
+  const organizationSlug = useSelectedOrganizationSlug();
+  const reviewCounts = useAttendanceReviewCounts(organizationSlug);
 
-  const groups = attendanceNavGroups(memberRole);
-
-  const active =
-    groups.find(
-      ({ path }) => pathname === path || pathname.startsWith(`${path}/`),
-    ) ?? groups[0];
+  const active = useAttendanceNavGroups(organizationSlug, memberRole).find(
+    ({ children }) => children.some((path) => isPathWithin(pathname, path)),
+  );
 
   const tabs = memberRole
     ? (active?.children ?? []).map((path) => ({

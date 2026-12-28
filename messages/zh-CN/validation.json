@@ -431,7 +431,7 @@
     "maxLength": "名称不能超过 50 个字符。"
   },
   "earningType": {
-    "notSelected": "请选择加项名目。"
+    "notSelected": "请选择奖金和津贴项目。"
   },
   "businessNumber": {
     "checksum": "统一编号校验码不符，请确认号码是否正确。",

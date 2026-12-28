@@ -45,7 +45,7 @@ export const generateMetadata = async ({
     namespace: "attendance",
   });
 
-  return { title: tAttendance("withholding.label") };
+  return { title: tAttendance("withholding.storeLabel") };
 };
 
 interface WithholdingContentProps {

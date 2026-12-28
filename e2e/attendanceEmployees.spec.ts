@@ -3,11 +3,13 @@ import { type Locator, type Page, expect } from "@playwright/test";
 import type { AttendanceEmployee, AttendanceMember } from "@/types/attendance";
 
 import { confirmDialog, fillDate, openFromRow } from "./dialogs";
+import { navLink, openDrawer } from "./pages";
 import {
   addDays,
   at,
   dateDigits,
   json,
+  newStaffPage,
   saveEmployee,
   test,
   today,
@@ -252,4 +254,29 @@ test("counts work permits that are about to expire", async ({
     workPermitDaysLeft: 20,
     workPermitStatus: "expiring",
   });
+});
+
+test("a manager sees their own pages only once set up as an employee", async ({
+  attendance,
+  browser,
+  colleague,
+  storeAdmin,
+}) => {
+  const managerPage = await newStaffPage(browser, colleague);
+  const openHrMenu = async () => {
+    await managerPage.goto("/en/dashboard");
+    await openDrawer(managerPage);
+    await managerPage.getByRole("button", { name: "HR", exact: true }).click();
+    await expect(navLink(managerPage, "Time clock records")).toBeVisible();
+  };
+  const mine = managerPage.getByRole("button", { name: "Mine", exact: true });
+
+  await openHrMenu();
+  await expect(mine).toHaveCount(0);
+
+  await saveEmployee(storeAdmin, attendance, colleague.request);
+  await openHrMenu();
+  await mine.click();
+  await expect(navLink(managerPage, "My shifts")).toBeVisible();
+  await managerPage.context().close();
 });

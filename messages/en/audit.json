@@ -301,7 +301,7 @@
   "resource": {
     "attendanceAvailability": "Availability",
     "attendanceRequest": "Attendance request",
-    "attendanceSetting": "Attendance settings",
+    "attendanceSetting": "Clock-in, payday and insurance settings",
     "banner": "Banner",
     "cashDevice": "Cash device",
     "catalogItem": "Catalog item",
@@ -315,7 +315,7 @@
     "coupon": "Coupon",
     "customerRewardSetting": "Customer reward settings",
     "referralSetting": "Referral settings",
-    "earningType": "Pay item",
+    "earningType": "Bonus or allowance",
     "employee": "Employee",
     "equipment": "Equipment",
     "equipmentMaintenanceLog": "Equipment maintenance log",

@@ -431,7 +431,7 @@
     "maxLength": "Name must be 50 characters or fewer."
   },
   "earningType": {
-    "notSelected": "Select a pay item."
+    "notSelected": "Select a bonus or allowance."
   },
   "businessNumber": {
     "checksum": "This business ID number fails the check digit. Make sure it is correct.",

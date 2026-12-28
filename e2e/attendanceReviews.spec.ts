@@ -378,9 +378,6 @@ test("finds missing punches and rejects time worked outside the schedule", async
   await page.goto(`/en/attendance/schedule/shifts?organization=${store.slug}`);
   const rows = page.getByRole("row").filter({ hasText: employee.email });
   await expect(rows).toHaveCount(2);
-  await expect(
-    page.getByRole("tab", { name: /^Attendance records\s*1$/ }),
-  ).toBeVisible();
 
   const incomplete = page.getByRole("button", {
     name: "Incomplete attendance",

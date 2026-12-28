@@ -524,7 +524,7 @@ test("an employee on parental leave withdraws, then gets an early return approve
 
     await open(page, "leave/parental-returns", store.slug);
     await expect(
-      page.getByRole("tab", { name: /^Return requests\s*1$/ }),
+      page.getByRole("tab", { name: /^Return approvals\s*1$/ }),
     ).toBeVisible();
     const dialog = await openFromRow(page, page.getByRole("row"), "Approve");
     await dialog.getByRole("button", { name: "Approve" }).click();

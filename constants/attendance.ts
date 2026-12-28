@@ -11,38 +11,21 @@ import type {
 
 import type { hasRolePermission } from "@/utils/organizations";
 
+export const ATTENDANCE_MINE_PATH = "/attendance/mine";
+
 interface AttendanceNavItem {
   path: string;
   permission?: Parameters<typeof hasRolePermission>[1];
 }
 
-export const ATTENDANCE_NAV_GROUPS: {
+interface AttendanceNavGroup {
   children: AttendanceNavItem[];
   path: string;
-}[] = [
+}
+
+export const ATTENDANCE_NAV_GROUPS: AttendanceNavGroup[] = [
   {
     children: [
-      { path: "/attendance/mine/shifts" },
-      { path: "/attendance/mine/requests" },
-      { path: "/attendance/mine/payslips" },
-    ],
-    path: "/attendance/mine",
-  },
-  {
-    children: [
-      {
-        path: "/attendance/schedule/calendar",
-        permission: { shift: ["read"] },
-      },
-      { path: "/attendance/schedule/shifts", permission: { shift: ["read"] } },
-      {
-        path: "/attendance/schedule/availability",
-        permission: { shift: ["read"] },
-      },
-      {
-        path: "/attendance/schedule/staffing",
-        permission: { shift: ["read"] },
-      },
       {
         path: "/attendance/schedule/reviews",
         permission: { attendanceRequest: ["read"] },
@@ -52,33 +35,58 @@ export const ATTENDANCE_NAV_GROUPS: {
         permission: { shift: ["read"] },
       },
       {
-        path: "/attendance/schedule/shift-types",
-        permission: { shiftType: ["create"] },
+        path: "/attendance/leave/parental-returns",
+        permission: { parentalReturn: ["read"] },
       },
     ],
-    path: "/attendance/schedule",
+    path: "/attendance/pending",
   },
   {
     children: [
       {
+        path: "/attendance/schedule/calendar",
+        permission: { shift: ["read"] },
+      },
+      {
+        path: "/attendance/schedule/availability",
+        permission: { shift: ["read"] },
+      },
+      {
+        path: "/attendance/schedule/staffing",
+        permission: { shift: ["read"] },
+      },
+    ],
+    path: "/attendance/roster",
+  },
+  {
+    children: [
+      {
+        path: "/attendance/schedule/shifts",
+        permission: { shift: ["read"] },
+      },
+    ],
+    path: "/attendance/schedule/shifts",
+  },
+  {
+    children: [
+      {
+        path: "/attendance/settings/employees",
+        permission: { employee: ["read"] },
+      },
+      {
         path: "/attendance/leave/balances",
         permission: { leaveBalance: ["read"] },
       },
-      { path: "/attendance/leave/cases", permission: { leaveCase: ["read"] } },
+      {
+        path: "/attendance/leave/cases",
+        permission: { leaveCase: ["read"] },
+      },
       {
         path: "/attendance/leave/annual-leave-notices",
         permission: { leaveBalance: ["read"], payslip: ["read"] },
       },
-      {
-        path: "/attendance/leave/parental-returns",
-        permission: { parentalReturn: ["read"] },
-      },
-      {
-        path: "/attendance/leave/leave-types",
-        permission: { leaveType: ["update"] },
-      },
     ],
-    path: "/attendance/leave",
+    path: "/attendance/employees",
   },
   {
     children: [
@@ -90,10 +98,6 @@ export const ATTENDANCE_NAV_GROUPS: {
         path: "/attendance/payroll/withholding",
         permission: { payrollTerm: ["read"], payslip: ["read"] },
       },
-      {
-        path: "/attendance/payroll/earning-types",
-        permission: { payrollTerm: ["create"] },
-      },
     ],
     path: "/attendance/payroll",
   },
@@ -104,11 +108,27 @@ export const ATTENDANCE_NAV_GROUPS: {
         permission: { attendanceSetting: ["read"] },
       },
       {
-        path: "/attendance/settings/employees",
-        permission: { employee: ["read"] },
+        path: "/attendance/schedule/shift-types",
+        permission: { shiftType: ["create"] },
+      },
+      {
+        path: "/attendance/leave/leave-types",
+        permission: { leaveType: ["update"] },
+      },
+      {
+        path: "/attendance/payroll/earning-types",
+        permission: { payrollTerm: ["create"] },
       },
     ],
     path: "/attendance/settings",
+  },
+  {
+    children: [
+      { path: "/attendance/mine/shifts" },
+      { path: "/attendance/mine/requests" },
+      { path: "/attendance/mine/payslips" },
+    ],
+    path: ATTENDANCE_MINE_PATH,
   },
 ];
 
