@@ -896,67 +896,66 @@ export const fromCents = (value: string | number) => Number(value) / 100;
 
 const negateCents = (value: string) => (-BigInt(value)).toString();
 
-export const getPayrollAmountColumns = (
+interface PayrollField {
+  getValue: (snapshot: PayrollStatement["snapshot"]) => string;
+  label: string;
+  name: string;
+}
+
+export const getPayrollFields = (
   tAttendance: ReturnType<typeof useTranslations<"attendance">>,
-  format: ReturnType<typeof useFormatter>,
+  format: Formatter,
   money: (value: string) => string,
-  renderEmptyableCell: GridColDef["renderCell"],
-): GridColDef<PayrollStatement>[] => {
-  const amountColumn = (
-    field: string,
-    headerName: string,
+): PayrollField[] => {
+  const amountField = (
+    name: string,
+    label: string,
     getAmountCents: (
       snapshot: PayrollStatement["snapshot"],
     ) => string | undefined,
     getNames: (snapshot: PayrollStatement["snapshot"]) => string[] = () => [],
-  ): GridColDef<PayrollStatement> => ({
-    field,
-    filterable: false,
-    headerName,
-    renderCell: renderEmptyableCell,
-    sortable: false,
-    valueFormatter: (value: string | undefined, { snapshot }) => {
-      if (value == null) return "";
+  ): PayrollField => ({
+    getValue: (snapshot) => {
+      const amountCents = getAmountCents(snapshot);
+      if (amountCents == null) return "";
 
       const names = getNames(snapshot);
 
       return names.length
         ? tAttendance("namedAmount", {
-            amount: money(value),
+            amount: money(amountCents),
             names: format.list(names, "enumeration"),
           })
-        : money(value);
+        : money(amountCents);
     },
-    valueGetter: (_value, { snapshot }) => getAmountCents(snapshot),
+    label,
+    name,
   });
 
-  const overtimeHoursColumn: GridColDef<PayrollStatement> = {
-    field: "overtimeHours",
-    filterable: false,
-    headerName: tAttendance("overtimeHours"),
-    renderCell: renderEmptyableCell,
-    sortable: false,
-    type: "number",
-    valueFormatter: (value?: number) =>
-      value == null
+  const overtimeHoursField: PayrollField = {
+    getValue: ({ earnings }) => {
+      const seconds = earnings.find(
+        ({ code }) => code === "overtimePay",
+      )?.seconds;
+
+      return seconds == null
         ? ""
-        : format.number(value / 3600, { maximumFractionDigits: 2 }),
-    valueGetter: (_value, { snapshot }) =>
-      snapshot.earnings.find(({ code }) => code === "overtimePay")?.seconds,
+        : format.number(seconds / 3600, { maximumFractionDigits: 2 });
+    },
+    label: tAttendance("overtimeHours"),
+    name: "overtimeHours",
   };
 
   return [
     {
-      field: "agreedSalary",
-      filterable: false,
-      headerName: tAttendance("agreedSalary"),
-      sortable: false,
-      valueGetter: (_value, { snapshot: { terms } }) =>
+      getValue: ({ terms }) =>
         `${tAttendance(`salaryType.options.${terms.salaryType}`)} ${money(terms.salaryCents)}`,
+      label: tAttendance("agreedSalary"),
+      name: "agreedSalary",
     },
     ...payrollEarningLineCodeValues.flatMap((code) => [
-      ...(code === "overtimePay" ? [overtimeHoursColumn] : []),
-      amountColumn(
+      ...(code === "overtimePay" ? [overtimeHoursField] : []),
+      amountField(
         code,
         tAttendance(`payrollLine.options.${code}`),
         ({ earnings }) => {
@@ -977,9 +976,9 @@ export const getPayrollAmountColumns = (
           ),
       ),
     ]),
-    amountColumn("gross", tAttendance("gross"), ({ grossCents }) => grossCents),
+    amountField("gross", tAttendance("gross"), ({ grossCents }) => grossCents),
     ...payrollDeductionLineCodeValues.map((code) =>
-      amountColumn(
+      amountField(
         code,
         tAttendance(`payrollLine.options.${code}`),
         ({ deductions }) => {
@@ -991,19 +990,17 @@ export const getPayrollAmountColumns = (
         },
       ),
     ),
-    amountColumn(
-      "deductions",
-      tAttendance("deductions"),
-      ({ deductionCents }) => negateCents(deductionCents),
+    amountField("deductions", tAttendance("deductions"), ({ deductionCents }) =>
+      negateCents(deductionCents),
     ),
-    amountColumn("net", tAttendance("net"), ({ netCents }) => netCents),
-    amountColumn(
+    amountField("net", tAttendance("net"), ({ netCents }) => netCents),
+    amountField(
       "employerPension",
       tAttendance("employerPension"),
       ({ employerPensionCents }) => employerPensionCents,
     ),
     ...payrollEmployerCostCodeValues.map((code) =>
-      amountColumn(
+      amountField(
         `employerCost-${code}`,
         tAttendance(`employerCost.options.${code}`),
         ({ employerCosts }) =>
@@ -1012,6 +1009,27 @@ export const getPayrollAmountColumns = (
     ),
   ];
 };
+
+export const getPayrollAmountColumns = (
+  tAttendance: ReturnType<typeof useTranslations<"attendance">>,
+  format: Formatter,
+  money: (value: string) => string,
+  renderEmptyableCell: GridColDef["renderCell"],
+): GridColDef<PayrollStatement>[] =>
+  getPayrollFields(tAttendance, format, money).map(
+    ({ getValue, label, name }) => ({
+      field: name,
+      filterable: false,
+      headerName: label,
+      renderCell: renderEmptyableCell,
+      sortable: false,
+      ...(name === "overtimeHours" && {
+        align: "right" as const,
+        headerAlign: "right" as const,
+      }),
+      valueGetter: (_value, { snapshot }) => getValue(snapshot),
+    }),
+  );
 
 export const toCents = (value: number) => {
   const match = moneyPattern.exec(String(value));

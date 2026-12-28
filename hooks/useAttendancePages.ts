@@ -2,7 +2,6 @@
 
 import useSWRInfinite from "swr/infinite";
 
-import { attendancePath } from "@/utils/attendance";
 import { getGridSearchParams, type GridQuery } from "@/utils/dataGrid";
 
 interface AttendancePage<Row> {
@@ -11,8 +10,7 @@ interface AttendancePage<Row> {
 }
 
 export const useAttendancePages = <Row>(
-  organizationSlug: string | undefined,
-  resource: string,
+  path: string | undefined,
   query: GridQuery<string, string>,
   initialPage: AttendancePage<Row> = { data: [], total: 0 },
 ) => {
@@ -24,8 +22,8 @@ export const useAttendancePages = <Row>(
     size,
   } = useSWRInfinite<AttendancePage<Row>>(
     (index: number) =>
-      organizationSlug
-        ? `${attendancePath(organizationSlug, "me", resource)}?${getGridSearchParams({ ...query, page: index + 1 })}`
+      path
+        ? `${path}?${getGridSearchParams({ ...query, page: index + 1 })}`
         : null,
     { fallbackData: [initialPage] },
   );

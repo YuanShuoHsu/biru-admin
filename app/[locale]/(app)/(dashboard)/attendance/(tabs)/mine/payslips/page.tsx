@@ -13,38 +13,18 @@ import ErrorAlert from "@/components/ErrorAlert";
 import { redirect } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 
-import {
-  filterOperatorValues,
-  payrollStatementFilterFieldValues,
-  payrollStatementSortFieldValues,
-} from "@/types/api";
-import type {
-  PayrollStatementFilterField,
-  PayrollStatementListItem,
-  PayrollStatementSortField,
-} from "@/types/attendance";
-import type { FilterOperator, SortDirection } from "@/types/dataGrid";
 import type { Organization } from "@/types/organizations";
 
-import { getPayrollStatements } from "@/utils/attendance";
-import { resolveGridSearchParams } from "@/utils/dataGrid";
-import { type FetchResult, settle } from "@/utils/fetcher";
+import {
+  getMyWithholdingCertificates,
+  getPayrollStatements,
+} from "@/utils/attendance";
+import { settle } from "@/utils/fetcher";
 import { getAttendanceAccess } from "@/utils/session";
 
 interface PayslipsPageProps {
   params: Promise<{ locale: Locale }>;
-  searchParams: Promise<{
-    filterField?: string;
-    filterOperator?: string;
-    filterValue?: string;
-    organization?: string;
-    page?: string;
-    pageSize?: string;
-    quickFilterEnums?: string | string[];
-    quickFilterValue?: string;
-    sortBy?: string;
-    sortDirection?: string;
-  }>;
+  searchParams: Promise<{ organization?: string }>;
 }
 
 export const generateMetadata = async ({
@@ -60,109 +40,58 @@ export const generateMetadata = async ({
 };
 
 interface PayslipsContentProps {
-  filterField?: PayrollStatementFilterField;
-  filterOperator?: FilterOperator;
-  filterValue?: string;
+  init: RequestInit;
   organization: Organization;
-  page: number;
-  pageSize: number;
-  quickFilterValue?: string;
-  sortBy?: PayrollStatementSortField;
-  sortDirection?: SortDirection;
-  statements: Promise<
-    FetchResult<{ statements: PayrollStatementListItem[]; total: number }>
-  >;
 }
 
 const PayslipsContent = async ({
-  statements: statementsResult,
-  ...props
+  init,
+  organization,
 }: PayslipsContentProps) => {
-  const { data: statements, error } = await statementsResult;
+  const { data, error } = await settle(
+    Promise.all([
+      getPayrollStatements(organization.slug, "me", {}, init),
+      getMyWithholdingCertificates(organization.slug, init),
+    ]),
+  );
   if (error) return <ErrorAlert />;
 
-  const { statements: rows, total: rowCount } = statements;
+  const [{ statements, total }, certificates] = data;
 
   return (
     <Payslips
-      {...props}
-      key={props.organization.slug}
-      rowCount={rowCount}
-      rows={rows}
+      certificates={certificates}
+      key={organization.slug}
+      organization={organization}
+      statements={{ data: statements, total }}
     />
   );
 };
 
 const PayslipsPage = async ({ params, searchParams }: PayslipsPageProps) => {
-  const [cookieStore, { locale }, rawSearchParams] = await Promise.all([
-    cookies(),
-    params,
-    searchParams,
-  ]);
+  const [cookieStore, { locale }, { organization: organizationSlug }] =
+    await Promise.all([cookies(), params, searchParams]);
 
-  const fetchOptions = { headers: { cookie: cookieStore.toString() } };
-
-  const access = await getAttendanceAccess(rawSearchParams.organization);
+  const access = await getAttendanceAccess(organizationSlug);
 
   if (!access) notFound();
 
   const { organization } = access;
 
-  const {
-    filterField,
-    filterOperator,
-    filterValue,
-    page,
-    pageSize,
-    quickFilterValue,
-    redirectParams,
-    sortBy,
-    sortDirection,
-  } = resolveGridSearchParams({
-    searchParams: rawSearchParams,
-    sortFields: payrollStatementSortFieldValues,
-    filterFields: payrollStatementFilterFieldValues,
-    filterOperators: filterOperatorValues,
-    organizationSlug: organization.slug,
-  });
+  if (organizationSlug !== organization.slug) {
+    const params = new URLSearchParams({ organization: organization.slug });
 
-  if (redirectParams)
     redirect({
-      href: `/attendance/mine/payslips?${redirectParams.toString()}`,
+      href: `/attendance/mine/payslips?${params.toString()}`,
       locale,
     });
-
-  const statements = settle(
-    getPayrollStatements(
-      organization.slug,
-      "me",
-      {
-        page,
-        pageSize,
-        filterField,
-        filterOperator,
-        filterValue,
-        quickFilterValue,
-        sortBy,
-        sortDirection,
-      },
-      fetchOptions,
-    ),
-  );
+  }
 
   return (
     <Suspense fallback={<Payslips loading />}>
       <PayslipsContent
-        filterField={filterField}
-        filterOperator={filterOperator}
-        filterValue={filterValue}
+        init={{ headers: { cookie: cookieStore.toString() } }}
         organization={organization}
-        page={page}
-        pageSize={pageSize}
-        quickFilterValue={quickFilterValue}
-        sortBy={sortBy}
-        sortDirection={sortDirection}
-        statements={statements}
       />
     </Suspense>
   );

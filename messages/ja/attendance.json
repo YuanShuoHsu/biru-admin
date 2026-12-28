@@ -591,7 +591,9 @@
   },
   "payrollTerms": "給与・保険設定",
   "payslips": {
-    "label": "給与明細"
+    "label": "給与明細",
+    "empty": "給与明細はまだありません。",
+    "view": "明細を見る"
   },
   "pensionBasis": "年金拠出基準（{currency}）",
   "publish": "給与明細を公開",
@@ -1163,7 +1165,6 @@
   },
   "withholding": {
     "label": "源泉徴収票",
-    "mine": "自分の源泉徴収票",
     "year": "所得年度",
     "download": "申告ファイルをダウンロード",
     "unitRequired": "先に申告単位情報を入力してください",
@@ -1236,7 +1237,8 @@
     "otherCountry": "その他の国",
     "paymentCertificateTitle": "{date} 支払分 各種所得源泉徴収・免除証明書",
     "request": "交付を申請",
-    "requested": "{year} 年度の源泉徴収票の交付を申請しました"
+    "requested": "{year} 年度の源泉徴収票の交付を申請しました",
+    "view": "源泉徴収票を見る"
   },
   "shiftTypes": {
     "label": "シフト区分",

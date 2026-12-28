@@ -182,8 +182,12 @@ test("pays last month: pay settings, blocked draft, review, publish and payslip"
 
   const staffPage = await newStaffPage(browser, employee);
   await test.step("the employee cannot see a draft", async () => {
-    await open(staffPage, "mine/payslips", store.slug);
-    await expect(staffPage.getByText("No rows.")).toBeVisible();
+    // 併頁前的扣繳憑單網址
+    await open(staffPage, "mine/withholding", store.slug);
+    await expect(staffPage).toHaveURL(
+      `/en/attendance/mine/payslips?organization=${store.slug}`,
+    );
+    await expect(staffPage.getByText("No payslips yet.")).toBeVisible();
   });
 
   await test.step("review and publish", async () => {
@@ -217,7 +221,16 @@ test("pays last month: pay settings, blocked draft, review, publish and payslip"
 
     await staffPage.reload();
     await expect(
-      staffPage.getByRole("gridcell").filter({ hasText: "48,000" }).first(),
+      staffPage.getByRole("list", { name: "Payslips" }),
+    ).toContainText("Net pay");
+    const payslip = await openDialog(staffPage, "View payslip", /^Payslips /);
+    await expect(payslip).toContainText("48,000");
+    const [printed] = await Promise.all([
+      staffPage.waitForEvent("popup"),
+      payslip.getByRole("button", { name: "Print" }).click(),
+    ]);
+    await expect(
+      printed.getByRole("cell").filter({ hasText: "48,000" }).first(),
     ).toBeVisible();
     await staffPage.context().close();
   });

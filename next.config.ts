@@ -61,6 +61,11 @@ const nextConfig: NextConfig = {
         destination: "/:locale/attendance/mine/requests",
         permanent: false,
       },
+      {
+        source: "/:locale/attendance/mine/withholding",
+        destination: "/:locale/attendance/mine/payslips",
+        permanent: false,
+      },
     ];
   },
   // https://nextjs.org/docs/app/api-reference/components/image#remotepatterns

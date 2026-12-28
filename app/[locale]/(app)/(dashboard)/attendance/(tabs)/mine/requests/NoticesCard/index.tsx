@@ -3,6 +3,7 @@
 import dayjs from "dayjs";
 import { useFormatter, useTranslations } from "next-intl";
 
+import { useFieldsDialog } from "@/hooks/useFieldsDialog";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 import { useMonthFormat } from "@/hooks/useMonthFormat";
 
@@ -10,7 +11,6 @@ import {
   Button,
   Card,
   CardContent,
-  Grid,
   List,
   ListItem,
   ListItemText,
@@ -18,12 +18,9 @@ import {
 } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
-import { useDialogStore } from "@/providers/dialog-store-provider";
-
 import type { AttendanceAnnualLeaveNotice } from "@/types/attendance";
 
 import { formatLeaveDuration, fromCents } from "@/utils/attendance";
-import { printFields } from "@/utils/print";
 
 const NoticeListItem = styled(ListItem)(({ theme }) => ({
   flexWrap: "wrap",
@@ -36,7 +33,7 @@ interface NoticesCardProps {
 }
 
 const NoticesCard = ({ currency, notices }: NoticesCardProps) => {
-  const { setDialog } = useDialogStore((state) => state);
+  const showFields = useFieldsDialog();
 
   const format = useFormatter();
   const formatMoney = useFormatMoney();
@@ -105,30 +102,6 @@ const NoticesCard = ({ currency, notices }: NoticesCardProps) => {
       ],
     ].map(([label, value]) => [label, value || "—"]);
 
-  const handleView = (notice: AttendanceAnnualLeaveNotice) => {
-    const fields = fieldsOf(notice);
-    const title = tAttendance("annualLeaveNotices.label");
-
-    setDialog({
-      confirmText: tAttendance("withholding.print"),
-      content: (
-        <Grid container spacing={2}>
-          {fields.map(([label, value]) => (
-            <Grid key={label} size={{ xs: 12, sm: 6 }}>
-              <Typography color="textSecondary" variant="body2">
-                {label}
-              </Typography>
-              <Typography>{value}</Typography>
-            </Grid>
-          ))}
-        </Grid>
-      ),
-      onConfirm: async () => printFields(title, fields),
-      open: true,
-      title,
-    });
-  };
-
   return (
     <Card variant="outlined">
       <CardContent>
@@ -151,7 +124,15 @@ const NoticesCard = ({ currency, notices }: NoticesCardProps) => {
                   `annualLeaveNotices.settlements.${notice.settlement}`,
                 )}
               />
-              <Button onClick={() => handleView(notice)} size="small">
+              <Button
+                onClick={() =>
+                  showFields(
+                    tAttendance("annualLeaveNotices.label"),
+                    fieldsOf(notice),
+                  )
+                }
+                size="small"
+              >
                 {tAttendance("requests.viewNotice")}
               </Button>
             </NoticeListItem>

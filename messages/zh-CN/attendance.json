@@ -591,7 +591,9 @@
   },
   "payrollTerms": "薪资与投保设置",
   "payslips": {
-    "label": "工资单"
+    "label": "工资单",
+    "empty": "还没有工资单。",
+    "view": "查看明细"
   },
   "pensionBasis": "劳退月提缴工资（{currency}）",
   "publish": "发布工资单",
@@ -1163,7 +1165,6 @@
   },
   "withholding": {
     "label": "扣缴凭单",
-    "mine": "我的扣缴凭单",
     "year": "所得年度",
     "download": "下载申报文件",
     "unitRequired": "请先填写申报单位资料",
@@ -1236,7 +1237,8 @@
     "otherCountry": "其他国家",
     "paymentCertificateTitle": "{date} 给付之各类所得扣缴暨免扣缴凭单",
     "request": "申请填发",
-    "requested": "已申请填发 {year} 年度扣缴凭单"
+    "requested": "已申请填发 {year} 年度扣缴凭单",
+    "view": "查看凭单"
   },
   "shiftTypes": {
     "label": "班别",

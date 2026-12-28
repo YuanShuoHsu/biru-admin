@@ -591,7 +591,9 @@
   },
   "payrollTerms": "薪資與投保設定",
   "payslips": {
-    "label": "薪資單"
+    "label": "薪資單",
+    "empty": "還沒有薪資單。",
+    "view": "查看明細"
   },
   "pensionBasis": "勞退月提繳工資（{currency}）",
   "publish": "發布薪資單",
@@ -1163,7 +1165,6 @@
   },
   "withholding": {
     "label": "扣繳憑單",
-    "mine": "我的扣繳憑單",
     "year": "所得年度",
     "download": "下載申報檔",
     "unitRequired": "請先填寫申報單位資料",
@@ -1236,7 +1237,8 @@
     "otherCountry": "其他國家",
     "paymentCertificateTitle": "{date} 給付之各類所得扣繳暨免扣繳憑單",
     "request": "申請填發",
-    "requested": "已申請填發 {year} 年度扣繳憑單"
+    "requested": "已申請填發 {year} 年度扣繳憑單",
+    "view": "查看憑單"
   },
   "shiftTypes": {
     "label": "班別",

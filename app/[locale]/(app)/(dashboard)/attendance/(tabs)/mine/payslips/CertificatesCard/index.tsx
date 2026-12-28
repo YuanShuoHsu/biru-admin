@@ -5,61 +5,59 @@ import timezonePlugin from "dayjs/plugin/timezone";
 import utc from "dayjs/plugin/utc";
 import { useFormatter, useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
-import { Fragment } from "react";
 
 import { STORE_TIMEZONE } from "@/constants/timezone";
 
+import { useFieldsDialog } from "@/hooks/useFieldsDialog";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 import { useMonthFormat } from "@/hooks/useMonthFormat";
 
 import { useRouter } from "@/i18n/navigation";
 
-import { Print } from "@mui/icons-material";
 import {
   Button,
   Card,
-  CardActions,
   CardContent,
-  CardHeader,
+  List,
+  ListItem,
+  ListItemText,
   Stack,
   Typography,
 } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
 import type { MyWithholdingCertificate } from "@/types/attendance";
-import type { Organization } from "@/types/organizations";
 
 import { fromCents, payrollPath } from "@/utils/attendance";
 import { fetcher } from "@/utils/fetcher";
 import { getErrorMessage } from "@/utils/errors";
-import { printFields } from "@/utils/print";
 
 dayjs.extend(utc);
 dayjs.extend(timezonePlugin);
 
-const CardsStack = styled(Stack)(({ theme }) => ({
-  gap: theme.spacing(2),
+const CertificateListItem = styled(ListItem)(({ theme }) => ({
+  flexWrap: "wrap",
+  gap: theme.spacing(1),
 }));
 
-const FieldList = styled("dl")(({ theme }) => ({
-  display: "grid",
-  gridTemplateColumns: "max-content 1fr",
-  columnGap: theme.spacing(2),
-  rowGap: theme.spacing(1),
-  margin: 0,
-
-  "& dd": { margin: 0 },
+const ActionsStack = styled(Stack)(({ theme }) => ({
+  flexWrap: "wrap",
+  gap: theme.spacing(1),
 }));
 
-interface MyWithholdingProps {
+interface CertificatesCardProps {
   certificates: MyWithholdingCertificate[];
-  organization: Organization;
+  currency: string;
+  organizationSlug: string;
 }
 
-const MyWithholding = ({
+const CertificatesCard = ({
   certificates,
-  organization: { currency = "", slug: organizationSlug },
-}: MyWithholdingProps) => {
+  currency,
+  organizationSlug,
+}: CertificatesCardProps) => {
+  const showFields = useFieldsDialog();
+
   const tAttendance = useTranslations("attendance");
 
   const format = useFormatter();
@@ -175,53 +173,48 @@ const MyWithholding = ({
     ];
   };
 
-  const handlePrint = (certificate: MyWithholdingCertificate) =>
-    printFields(titleOf(certificate), fieldsOf(certificate));
-
-  if (!certificates.length)
-    return (
-      <Typography color="textSecondary">
-        {tAttendance("withholding.noMine")}
-      </Typography>
-    );
-
   return (
-    <CardsStack>
-      {certificates.map((certificate) => (
-        <Card
-          key={certificate.paymentDate ?? certificate.year}
-          variant="outlined"
-        >
-          <CardHeader title={titleOf(certificate)} />
-          <CardContent>
-            <FieldList>
-              {fieldsOf(certificate).map(([label, value]) => (
-                <Fragment key={label}>
-                  <Typography color="textSecondary" component="dt">
-                    {label}
-                  </Typography>
-                  <Typography component="dd">{value}</Typography>
-                </Fragment>
-              ))}
-            </FieldList>
-          </CardContent>
-          <CardActions>
-            <Button
-              onClick={() => handlePrint(certificate)}
-              startIcon={<Print />}
-            >
-              {tAttendance("withholding.print")}
-            </Button>
-            {!certificate.requested && (
-              <Button onClick={() => handleRequest(certificate)}>
-                {tAttendance("withholding.request")}
-              </Button>
-            )}
-          </CardActions>
-        </Card>
-      ))}
-    </CardsStack>
+    <Card variant="outlined">
+      <CardContent>
+        <Typography variant="h6">{tAttendance("withholding.label")}</Typography>
+        {certificates.length ? (
+          <List aria-label={tAttendance("withholding.label")} disablePadding>
+            {certificates.map((certificate, index) => (
+              <CertificateListItem
+                disableGutters
+                divider={index < certificates.length - 1}
+                key={certificate.paymentDate ?? certificate.year}
+              >
+                <ListItemText primary={titleOf(certificate)} />
+                <ActionsStack direction="row">
+                  {!certificate.requested && (
+                    <Button
+                      onClick={() => handleRequest(certificate)}
+                      size="small"
+                    >
+                      {tAttendance("withholding.request")}
+                    </Button>
+                  )}
+                  <Button
+                    onClick={() =>
+                      showFields(titleOf(certificate), fieldsOf(certificate))
+                    }
+                    size="small"
+                  >
+                    {tAttendance("withholding.view")}
+                  </Button>
+                </ActionsStack>
+              </CertificateListItem>
+            ))}
+          </List>
+        ) : (
+          <Typography color="textSecondary">
+            {tAttendance("withholding.noMine")}
+          </Typography>
+        )}
+      </CardContent>
+    </Card>
   );
 };
 
-export default MyWithholding;
+export default CertificatesCard;

@@ -60,7 +60,7 @@ export const fillDate = async (
 export const openDialog = async (
   page: Page,
   button: string,
-  title = button,
+  title: RegExp | string = button,
 ) => {
   const dialog = page.getByRole("dialog", { name: title });
   await expect(async () => {

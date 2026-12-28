@@ -25,7 +25,6 @@ export const ATTENDANCE_NAV_GROUPS: {
       { path: "/attendance/mine/shifts" },
       { path: "/attendance/mine/requests" },
       { path: "/attendance/mine/payslips" },
-      { path: "/attendance/mine/withholding" },
     ],
     path: "/attendance/mine",
   },
