@@ -174,7 +174,14 @@ test.describe("as staff", () => {
 
     const frames = receivedSocketFrames(page);
     // Google 登入的 session 也走同一條路，測試環境沒辦法真的用 Google 登入
+    // 要整頁重新載入，只在 client 端換頁會停在空白畫面
+    const twoFactorDocument = page.waitForRequest(
+      (request) =>
+        request.isNavigationRequest() &&
+        request.url().includes("/en/auth/two-factor"),
+    );
     await page.goto("/en/orders/board");
+    await twoFactorDocument;
     await expect(page).toHaveURL(
       "/en/auth/two-factor?redirectTo=%2Forders%2Fboard",
     );
