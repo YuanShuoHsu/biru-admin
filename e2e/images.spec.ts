@@ -16,7 +16,7 @@ const { S3_PUBLIC_URL } = process.env;
 
 test.use({ storageState: storageStateOf("PLATFORM_ADMIN") });
 
-const IMAGE_PATH = "public/images/IMG_4590.jpg";
+const IMAGE_PATH = "docs/brand/logo.jpg";
 
 const newAlt = () => `E2E photo ${crypto.randomUUID().slice(0, 8)}`;
 

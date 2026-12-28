@@ -42,6 +42,8 @@ App 圖示參考 [logo.jpg](logo.jpg) 右下的小圖，把單色版的線稿改
 
 前台與後台的 favicon、iOS 主畫面圖示與 PWA 圖示都從這些檔案轉出，換圖時兩個 repo 的以下檔案一起更新：`app/icon.svg`、`app/apple-icon.png`、`app/favicon.ico`、`public/icon-192x192.png`、`public/icon-512x512.png`、`public/icon-maskable-192x192.png`、`public/icon-maskable-512x512.png`。前台用 App 圖示，後台用後台 App 圖示；`apple-icon.png` 與 `icon-maskable-*` 用全出血版，其餘用圓角方形版。
 
+網站頁首與前台頁尾的品牌圖示（兩個 repo 的 `components/BrandMark`）直接用 `public/icon-192x192.png`，換圖時不用另外處理。分享連結時的預覽圖 `app/[locale]/opengraph-image.jpg`（1200×630）是 [logo.svg](logo.svg) 置中放在奶泡白底上，兩個 repo 用同一張。
+
 ### 配色
 
 向量檔使用以下色彩。CMYK 以 FOGRA39（Coated）相對比色換算，正式色號以印刷廠的色彩描述檔為準。
@@ -89,7 +91,7 @@ App 圖示參考 [logo.jpg](logo.jpg) 右下的小圖，把單色版的線稿改
 | 文字標   | [wordmark.svg](wordmark.svg)／[wordmark.pdf](wordmark.pdf)                                                     | 橫向窄長的位置（杯身側邊、提袋側面、網頁頁尾）   |
 | 單色版   | [logo-mono.svg](logo-mono.svg)／[logo-mono.pdf](logo-mono.pdf)                                                 | 餐具、紙杯、印章等只能印一色的品項，淺色底       |
 | 單色黑   | [logo-mono-black.svg](logo-mono-black.svg)／[logo-mono-black.pdf](logo-mono-black.pdf)                         | 只能印黑色的廠商（感熱貼紙、雷射雕刻、黑白影印） |
-| App 圖示 | [app-icon.svg](app-icon.svg)／[app-icon-maskable.svg](app-icon-maskable.svg)／[avatar-720.png](avatar-720.png) | favicon、PWA、社群與 Google 商家的頭像           |
+| App 圖示 | [app-icon.svg](app-icon.svg)／[app-icon-maskable.svg](app-icon-maskable.svg)／[avatar-720.png](avatar-720.png) | favicon、PWA、網站頁首、社群與 Google 商家的頭像 |
 
 不要自行把彩色版轉成單色，一律用單色版的檔案。
 
@@ -150,11 +152,11 @@ Logo 四周至少保留 Logo 寬度的十分之一，不放文字、圖片或裁
 
 ## 社群與線上素材
 
-| 平台                | 素材             | 規格                                                                                                                                    | 狀態                                                                |
-| ------------------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| Google 商家         | 標誌、封面、照片 | [JPG 或 PNG，10KB～5MB，建議 720×720px、最小 250×250px](https://support.google.com/business/answer/6103862)；標誌與封面官方沒有另訂尺寸 | 標誌用 [avatar-720.png](avatar-720.png)；封面與店內照片待開幕前拍攝 |
-| Instagram、Facebook | 大頭貼           | 正方形上傳、顯示為圓形，Logo 置中並留白，四角會被裁掉                                                                                   | 用 [avatar-720.png](avatar-720.png)                                 |
-| Instagram、Facebook | 開幕公告貼文     | 用品牌色與字體，照片優先於插圖                                                                                                          | 待開幕日期確定                                                      |
+| 平台                                        | 素材             | 規格                                                                                                                                    | 狀態                                                                |
+| ------------------------------------------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Google 商家                                 | 標誌、封面、照片 | [JPG 或 PNG，10KB～5MB，建議 720×720px、最小 250×250px](https://support.google.com/business/answer/6103862)；標誌與封面官方沒有另訂尺寸 | 標誌用 [avatar-720.png](avatar-720.png)；封面與店內照片待開幕前拍攝 |
+| Instagram、Facebook、YouTube、LINE 官方帳號 | 大頭貼           | 正方形上傳、顯示為圓形，Logo 置中並留白，四角會被裁掉                                                                                   | 用 [avatar-720.png](avatar-720.png)                                 |
+| Instagram、Facebook                         | 開幕公告貼文     | 用品牌色與字體，照片優先於插圖                                                                                                          | 待開幕日期確定                                                      |
 
 照片要符合實際店況，Google 的規範也要求照片對焦清楚、光線充足、不要過度修圖。
 
