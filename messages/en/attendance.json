@@ -434,11 +434,16 @@
   "medicalCertified": "Medical documentation for hospitalization, cancer outpatient care or pregnancy bed rest verified",
   "mine": {
     "actions": {
+      "menu": "Need a change",
+      "leave": "Request leave",
+      "swap": "Swap with a coworker",
+      "release": "Give up this shift",
+      "overtime": "Request overtime",
+      "correction": "Correct punches",
       "viewEvents": "View punch timeline"
     },
-    "correctionNotStarted": "This shift has not started yet",
     "fromToday": "Shifts from today",
-    "label": "Attendance",
+    "label": "My shifts",
     "punch": {
       "empty": "No shifts are open for punching right now.",
       "title": "Punch",
@@ -458,7 +463,13 @@
       "today": "Free today: {meals, plural, one {# meal} other {# meals}} and {drinks, plural, one {# drink} other {# drinks}}. After you clock in, they are deducted when you order in the storefront from your own account.",
       "withdraw": "Withdraw agreement",
       "withdrawn": "Withdrawn. Staff meals are now charged at the 15% staff discount"
-    }
+    },
+    "past": "Past shifts",
+    "pastEmpty": "No past shifts.",
+    "upcomingEmpty": "No shifts scheduled.",
+    "showMore": "Show more",
+    "openShifts": "Shifts you can pick up",
+    "clocked": "Clocked {period}, {hours} counted hours, {breakMinutes} min break"
   },
   "month": "Payroll month",
   "monthlyProration": {

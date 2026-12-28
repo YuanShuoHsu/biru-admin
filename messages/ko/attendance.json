@@ -434,11 +434,16 @@
   "medicalCertified": "입원, 암 외래 진료 또는 임신 안정에 관한 의료 증빙을 확인함",
   "mine": {
     "actions": {
+      "menu": "일정 변경",
+      "leave": "휴가 신청",
+      "swap": "동료와 교환",
+      "release": "이 근무 양도",
+      "overtime": "초과 근무 신청",
+      "correction": "기록 정정",
       "viewEvents": "기록 내역 보기"
     },
-    "correctionNotStarted": "아직 시작되지 않은 근무입니다",
     "fromToday": "오늘부터의 근무",
-    "label": "근태",
+    "label": "내 근무",
     "punch": {
       "empty": "지금 출퇴근을 기록할 수 있는 근무가 없습니다.",
       "title": "출퇴근 기록",
@@ -458,7 +463,13 @@
       "today": "오늘의 무료분: 식사 {meals}개, 음료 {drinks}잔. 출근 기록 후 본인 계정으로 주문하면 자동으로 적용됩니다.",
       "withdraw": "동의 철회",
       "withdrawn": "동의를 철회했습니다. 이후 직원 식사는 15% 할인가로 계산됩니다"
-    }
+    },
+    "past": "지난 근무",
+    "pastEmpty": "지난 근무가 없습니다.",
+    "upcomingEmpty": "예정된 근무가 없습니다.",
+    "showMore": "더 보기",
+    "openShifts": "맡을 수 있는 근무",
+    "clocked": "실제 기록 {period}, 계산 근무 시간 {hours}시간, 휴게 {breakMinutes}분"
   },
   "month": "급여 월",
   "monthlyProration": {

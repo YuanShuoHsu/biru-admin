@@ -60,5 +60,9 @@
     "overdue": "Overdue",
     "dueAt": "Due {date}",
     "servings": "{servings, number} / {interval, number} servings since last"
+  },
+  "myShifts": {
+    "empty": "No shifts scheduled",
+    "next": "Next shift"
   }
 }

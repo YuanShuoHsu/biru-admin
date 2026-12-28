@@ -123,7 +123,6 @@ import {
   ViewCarousel,
   ViewInAr,
   ViewKanban,
-  VolunteerActivism,
   VpnKey,
 } from "@mui/icons-material";
 import type { SvgIconProps } from "@mui/material";
@@ -219,20 +218,8 @@ const routes: Route[] = [
           {
             icon: HowToReg,
             label: "attendance.mine.label",
-            query: ["organization", "page", "pageSize"],
+            query: ["organization"],
             segment: "shifts",
-          },
-          {
-            icon: VolunteerActivism,
-            label: "attendance.openShifts.label",
-            query: ["organization"],
-            segment: "open-shifts",
-          },
-          {
-            icon: EventAvailable,
-            label: "attendance.availability.label",
-            query: ["organization"],
-            segment: "availability",
           },
           {
             icon: PendingActions,

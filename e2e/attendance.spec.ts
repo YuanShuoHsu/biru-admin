@@ -148,14 +148,15 @@ test("an employee clocks in and out at the store, but not away from it", async (
       },
     }),
   );
-  const row = page.locator(`[role="row"][data-id="${shift.id}"]`);
+  const row = page
+    .getByRole("list", { name: "Shifts from today" })
+    .getByRole("listitem")
+    .last();
 
   await Promise.all([
     // 水合完成後 SWR 才會重新抓班次，在那之前按打卡不會有反應
     page.waitForResponse(`${ATTENDANCE_URL}/me/shifts/punchable`),
-    page.goto(
-      "/en/attendance/mine/shifts?organization=e2e-store&page=1&pageSize=10",
-    ),
+    page.goto("/en/attendance/mine/shifts?organization=e2e-store"),
   ]);
   await expect(row).toContainText("Not clocked in");
 
@@ -193,7 +194,11 @@ test("an employee clocks in and out at the store, but not away from it", async (
     expect(clockedInAt).toBeLessThanOrEqual(Date.now());
   });
 
-  await test.step("clocks out at the store", async () => {
+  await test.step("clocks out from the dashboard", async () => {
+    await Promise.all([
+      page.waitForResponse(`${ATTENDANCE_URL}/me/shifts/punchable`),
+      page.goto("/en/dashboard?organization=e2e-store"),
+    ]);
     const before = Date.now();
     await punch(page, "Clock out", STORE);
 
@@ -201,6 +206,7 @@ test("an employee clocks in and out at the store, but not away from it", async (
     await expect(
       page.getByText("No shifts are open for punching right now."),
     ).toBeVisible();
+    await page.getByRole("link", { name: "Next shift" }).click();
     await expect(row).toContainText("Clocked out");
     await expect(row).toContainText("Left early");
     const recorded = await lastShiftOf(employee);
