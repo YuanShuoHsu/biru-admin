@@ -591,7 +591,9 @@
   },
   "payrollTerms": "Pay and insurance settings",
   "payslips": {
-    "label": "Payslips"
+    "label": "Payslips",
+    "empty": "No payslips yet.",
+    "view": "View payslip"
   },
   "pensionBasis": "Pension contribution basis ({currency})",
   "publish": "Publish payslip",
@@ -1163,7 +1165,6 @@
   },
   "withholding": {
     "label": "Withholding statements",
-    "mine": "My withholding statements",
     "year": "Income year",
     "download": "Download filing file",
     "unitRequired": "Fill in the withholding unit details first",
@@ -1236,7 +1237,8 @@
     "otherCountry": "Other countries",
     "paymentCertificateTitle": "Withholding statement for payment on {date}",
     "request": "Request statement",
-    "requested": "Requested the {year} withholding statement"
+    "requested": "Requested the {year} withholding statement",
+    "view": "View statement"
   },
   "shiftTypes": {
     "label": "Shift types",

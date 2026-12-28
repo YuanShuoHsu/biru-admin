@@ -30,6 +30,8 @@ import type {
   AttendanceShiftPage,
 } from "@/types/attendance";
 
+import { attendancePath } from "@/utils/attendance";
+
 interface MineProps {
   availability?: AttendanceAvailability;
   enabled?: boolean;
@@ -61,13 +63,14 @@ const Mine = ({
 
   const tAttendance = useTranslations("attendance");
 
+  const shiftsPath = attendancePath(organizationSlug, "me", "shifts");
+
   const {
     mutate: mutateUpcoming,
     rows: upcomingShifts,
     ...upcoming
   } = useAttendancePages(
-    enabled ? organizationSlug : undefined,
-    "shifts",
+    enabled ? shiftsPath : undefined,
     getMyShiftsQuery("upcoming"),
     initialUpcoming,
   );
@@ -76,8 +79,7 @@ const Mine = ({
     rows: pastShifts,
     ...past
   } = useAttendancePages(
-    enabled || terminated ? organizationSlug : undefined,
-    "shifts",
+    enabled || terminated ? shiftsPath : undefined,
     getMyShiftsQuery(terminated ? "all" : "past"),
     initialPast,
   );

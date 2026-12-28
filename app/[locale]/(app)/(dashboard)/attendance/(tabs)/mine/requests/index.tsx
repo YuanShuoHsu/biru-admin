@@ -100,8 +100,9 @@ const Requests = ({
     rows: requests,
     ...requestPages
   } = useAttendancePages(
-    enabled || terminated ? organizationSlug : undefined,
-    "requests",
+    enabled || terminated
+      ? attendancePath(organizationSlug, "me", "requests")
+      : undefined,
     {},
     initialRequests,
   );

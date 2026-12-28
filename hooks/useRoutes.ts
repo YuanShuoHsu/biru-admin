@@ -229,14 +229,8 @@ const routes: Route[] = [
           {
             icon: RequestQuote,
             label: "attendance.payslips.label",
-            query: ["organization", "page", "pageSize"],
-            segment: "payslips",
-          },
-          {
-            icon: ReceiptLong,
-            label: "attendance.withholding.label",
             query: ["organization"],
-            segment: "withholding",
+            segment: "payslips",
           },
         ],
         icon: Person,
