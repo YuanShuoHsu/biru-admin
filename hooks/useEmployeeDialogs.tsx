@@ -4,9 +4,13 @@ import { useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
 import { useCallback } from "react";
 
+import TaxIdentityDialog from "@/app/[locale]/(app)/(dashboard)/attendance/(tabs)/payroll/withholding/TaxIdentityDialog";
+import ChildrenDialog from "@/app/[locale]/(app)/(dashboard)/attendance/(tabs)/settings/employees/ChildrenDialog";
 import EmployeeDialog from "@/app/[locale]/(app)/(dashboard)/attendance/(tabs)/settings/employees/EmployeeDialog";
 import HealthChecksDialog from "@/app/[locale]/(app)/(dashboard)/attendance/(tabs)/settings/employees/HealthChecksDialog";
 import HygieneTrainingsDialog from "@/app/[locale]/(app)/(dashboard)/attendance/(tabs)/settings/employees/HygieneTrainingsDialog";
+
+import { DialogContentText } from "@mui/material";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
@@ -21,14 +25,20 @@ import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
 
 interface EmployeeDialogsOptions {
+  canDeleteChildren?: boolean;
+  canUpdateChildren?: boolean;
   legalStatusObligations: AttendanceLegalStatusObligation[];
   mutate: () => void;
+  onDeleted?: () => void;
   organizationSlug: string;
 }
 
 export const useEmployeeDialogs = ({
+  canDeleteChildren = false,
+  canUpdateChildren = false,
   legalStatusObligations,
   mutate,
+  onDeleted,
   organizationSlug,
 }: EmployeeDialogsOptions) => {
   const { setDialog } = useDialogStore((state) => state);
@@ -113,9 +123,103 @@ export const useEmployeeDialogs = ({
     [mutate, organizationSlug, setDialog, tAttendance],
   );
 
+  const handleTaxIdentityDialog = useCallback(
+    ({ employee, name }: AttendanceMember) =>
+      employee &&
+      setDialog({
+        confirmText: tAttendance("save"),
+        content: (
+          <TaxIdentityDialog
+            employeeId={employee.id}
+            foreign={employee.foreignTaxIdentityRequired}
+            mutate={mutate}
+            organizationSlug={organizationSlug}
+          />
+        ),
+        formId: "payroll-tax-identity-form",
+        open: true,
+        title: tAttendance("withholding.identity.title", { name }),
+      }),
+    [mutate, organizationSlug, setDialog, tAttendance],
+  );
+
+  const handleChildrenDialog = useCallback(
+    ({ email, employee, name }: AttendanceMember) =>
+      employee &&
+      setDialog({
+        confirmText: tAttendance("parentalChildren.actions.create"),
+        content: (
+          <ChildrenDialog
+            canDelete={canDeleteChildren}
+            canUpdate={canUpdateChildren}
+            employee={{ email, id: employee.id, name }}
+            mutate={mutate}
+            organizationSlug={organizationSlug}
+          />
+        ),
+        formId: "attendance-child-form",
+        open: true,
+        title: tAttendance("parentalChildren.title", { name }),
+      }),
+    [
+      canDeleteChildren,
+      canUpdateChildren,
+      mutate,
+      organizationSlug,
+      setDialog,
+      tAttendance,
+    ],
+  );
+
+  const handleDeleteEmployee = useCallback(
+    ({ employee, name }: AttendanceMember) =>
+      employee &&
+      setDialog({
+        content: (
+          <DialogContentText>
+            {tAttendance.rich("employees.actions.delete.confirm", {
+              bold: (chunks) => <strong>{chunks}</strong>,
+              name,
+            })}
+          </DialogContentText>
+        ),
+        onConfirm: async () => {
+          try {
+            await fetcher(
+              attendancePath(
+                organizationSlug,
+                "org",
+                `employees/${employee.id}`,
+              ),
+              { method: "DELETE" },
+            );
+
+            enqueueSnackbar(
+              tAttendance("employees.actions.delete.success", { name }),
+              { variant: "success" },
+            );
+
+            onDeleted?.();
+          } catch (error) {
+            enqueueSnackbar(getErrorMessage(error), {
+              variant: "error",
+            });
+
+            mutate();
+          }
+        },
+        open: true,
+        title: tAttendance("employees.actions.delete.title"),
+      }),
+    [mutate, onDeleted, organizationSlug, setDialog, tAttendance],
+  );
+
   return {
+    handleChildrenDialog,
+    handleDeleteEmployee,
     handleEmployeeDialog,
     handleHealthChecksDialog,
     handleHygieneTrainingsDialog,
+    handleTaxIdentityDialog,
   };
 };

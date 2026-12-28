@@ -76,18 +76,32 @@ const StyledButton = styled(Button)({
 
 interface DraftDialogProps {
   currency: string;
+  earnings?: PayrollEarningInput[];
   earningTypes: PayrollEarningType[];
-  employees: AttendanceEmployeeSummary[];
+  employeeId?: string;
+  employees: Pick<AttendanceEmployeeSummary, "email" | "id" | "name">[];
+  month: string;
   mutate: () => void;
   organizationSlug: string;
+  reason?: string;
 }
+
+const toEarningFields = (earnings: PayrollEarningInput[]) =>
+  earnings.map(({ amountCents, earningTypeId }) => ({
+    amount: fromCents(amountCents),
+    earningTypeId,
+  }));
 
 const DraftDialog = ({
   currency,
+  earnings: initialEarnings = [],
   earningTypes,
+  employeeId: initialEmployeeId = "",
   employees,
+  month: initialMonth,
   mutate,
   organizationSlug,
+  reason: initialReason = "",
 }: DraftDialogProps) => {
   const { closeDialog, setDialog } = useDialogStore((state) => state);
 
@@ -107,10 +121,10 @@ const DraftDialog = ({
     trigger,
   } = useForm<DraftForm>({
     defaultValues: {
-      earnings: [],
-      employeeId: "",
-      month: dayjs().tz(STORE_TIMEZONE).subtract(1, "month").format("YYYY-MM"),
-      reason: "",
+      earnings: toEarningFields(initialEarnings),
+      employeeId: initialEmployeeId,
+      month: initialMonth,
+      reason: initialReason,
     },
     resolver: zodResolver(draftFormSchema),
   });
@@ -145,7 +159,7 @@ const DraftDialog = ({
 
   const loadingEarnings = useRef<Promise<void>>(Promise.resolve());
   const loadingReason = useRef<Promise<void>>(Promise.resolve());
-  const loadedReason = useRef("");
+  const loadedReason = useRef(initialReason);
 
   const loadReason = (employeeId: string, month: string) => {
     if (loadedReason.current) setValue("reason", "");
@@ -189,12 +203,7 @@ const DraftDialog = ({
     const loading = triggerEarnings({ employeeId, month }).then((entered) => {
       if (loadingEarnings.current !== loading) return;
 
-      replace(
-        entered.map(({ amountCents, earningTypeId }) => ({
-          amount: fromCents(amountCents),
-          earningTypeId,
-        })),
-      );
+      replace(toEarningFields(entered));
     });
     loadingEarnings.current = loading;
     // 只為了不讓 rejection 變成 unhandled；失敗仍留在 ref，送出時 await 會拋出

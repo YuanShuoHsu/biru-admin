@@ -5,11 +5,6 @@ import { enqueueSnackbar } from "notistack";
 import { useCallback, useMemo, useState } from "react";
 import useSWR, { mutate as mutateCache } from "swr";
 
-import TermsDialog from "../../payroll/statements/TermsDialog";
-import TaxIdentityDialog from "../../payroll/withholding/TaxIdentityDialog";
-import ChildrenDialog from "./ChildrenDialog";
-
-import AuditLogButton from "@/components/AuditLogButton";
 import DataGrid from "@/components/DataGrid";
 import { renderEmptyableCell } from "@/components/EmptyCell";
 
@@ -28,22 +23,14 @@ import { attendanceReviewCountsKey } from "@/hooks/useAttendanceReviewCounts";
 import { useCsvDownload } from "@/hooks/useCsvDownload";
 import { useRowSelection } from "@/hooks/useRowSelection";
 
-import {
-  AssignmentInd,
-  Cancel,
-  Delete,
-  Edit,
-  History,
-  MedicalServices,
-  Payments,
-  School,
-  Stroller,
-} from "@mui/icons-material";
+import { usePathname } from "@/i18n/navigation";
+
+import { Cancel, Delete, History } from "@mui/icons-material";
 import {
   Button,
   Chip,
   DialogContentText,
-  IconButton,
+  Link,
   List,
   ListItem,
   ListItemText,
@@ -66,12 +53,11 @@ import type {
   AttendanceMemberPage,
   AttendanceWorkPermitStatus,
   FoodHygieneStatus,
-  PayrollTerms,
 } from "@/types/attendance";
 import type { FilterOperator, SortDirection } from "@/types/dataGrid";
 import type { Organization } from "@/types/organizations";
 
-import { attendancePath, payrollPath } from "@/utils/attendance";
+import { attendancePath } from "@/utils/attendance";
 import {
   getDataGridFilterSortParams,
   getDataGridSearchParams,
@@ -79,6 +65,7 @@ import {
 import { getAttendanceEmployeeEnumOptions } from "@/utils/enumOptions";
 import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
+import { getHref } from "@/utils/href";
 
 const ConfirmStack = styled(Stack)(({ theme }) => ({
   gap: theme.spacing(1),
@@ -88,12 +75,6 @@ const StyledStack = styled(Stack)({
   height: "100%",
   alignItems: "center",
 });
-
-const StyledIconButton = styled(IconButton, {
-  shouldForwardProp: (prop) => prop !== "visible",
-})<{ visible: boolean }>(({ visible }) => ({
-  visibility: visible ? "visible" : "hidden",
-}));
 
 const StyledHistory = styled(History)(({ theme }) => ({
   marginLeft: theme.spacing(0.5),
@@ -107,15 +88,7 @@ const ToolbarStack = styled(Stack)(({ theme }) => ({
 
 interface EmployeesProps {
   canDelete?: boolean;
-  canDeleteChildren?: boolean;
-  canUpdateChildren?: boolean;
-  canManageChildren?: boolean;
-  canManageTaxIdentity?: boolean;
-  canManageTerms?: boolean;
-  canReviewOwnChildren?: boolean;
-  canViewAuditLog?: boolean;
   canWrite?: boolean;
-  employeeId?: string;
   filterField?: AttendanceEmployeeFilterField;
   filterOperator?: FilterOperator;
   filterValue?: string;
@@ -129,20 +102,11 @@ interface EmployeesProps {
   rows?: AttendanceMember[];
   sortBy?: AttendanceEmployeeSortField;
   sortDirection?: SortDirection;
-  terms?: PayrollTerms[];
 }
 
 const Employees = ({
   canDelete = false,
-  canDeleteChildren = false,
-  canManageChildren = false,
-  canUpdateChildren = false,
-  canManageTaxIdentity = false,
-  canManageTerms = false,
-  canReviewOwnChildren = false,
-  canViewAuditLog = false,
   canWrite = false,
-  employeeId,
   filterField,
   filterOperator,
   filterValue,
@@ -156,9 +120,7 @@ const Employees = ({
   rows: initialRows = [],
   sortBy,
   sortDirection,
-  terms: initialTerms = [],
 }: EmployeesProps) => {
-  const currency = organization?.currency ?? "";
   const organizationSlug = organization?.slug ?? "";
 
   const [isSelectMode, setIsSelectMode] = useState(false);
@@ -179,6 +141,8 @@ const Employees = ({
     sortBy,
     sortDirection,
   });
+
+  const pathname = usePathname();
 
   const { setDialog } = useDialogStore((state) => state);
 
@@ -254,135 +218,16 @@ const Employees = ({
     rows,
   });
 
-  const hasEmployee = useMemo(
-    () => rows.some(({ employee }) => employee),
+  const hasUnconfigured = useMemo(
+    () => rows.some(({ employee }) => !employee),
     [rows],
   );
 
-  const {
-    handleEmployeeDialog,
-    handleHealthChecksDialog,
-    handleHygieneTrainingsDialog,
-  } = useEmployeeDialogs({ legalStatusObligations, mutate, organizationSlug });
-
-  const { data: terms = initialTerms, mutate: mutateTerms } = useSWR<
-    PayrollTerms[]
-  >(
-    canManageTerms ? payrollPath(organizationSlug, "org", "terms") : null,
-    fetcher,
-    { fallbackData: initialTerms },
-  );
-
-  const handleTermsDialog = useCallback(
-    ({ email, employee, name }: AttendanceMember) =>
-      employee &&
-      setDialog({
-        confirmText: tAttendance("save"),
-        content: (
-          <TermsDialog
-            currency={currency}
-            employeeId={employee.id}
-            employees={[{ ...employee, email, name }]}
-            mutate={mutateTerms}
-            organizationSlug={organizationSlug}
-            terms={terms}
-          />
-        ),
-        formId: "payroll-terms-form",
-        open: true,
-        title: tAttendance("payrollTerms"),
-      }),
-    [currency, mutateTerms, organizationSlug, setDialog, tAttendance, terms],
-  );
-
-  const handleTaxIdentityDialog = useCallback(
-    ({ employee, name }: AttendanceMember) =>
-      employee &&
-      setDialog({
-        confirmText: tAttendance("save"),
-        content: (
-          <TaxIdentityDialog
-            employeeId={employee.id}
-            foreign={employee.foreignTaxIdentityRequired}
-            mutate={mutate}
-            organizationSlug={organizationSlug}
-          />
-        ),
-        formId: "payroll-tax-identity-form",
-        open: true,
-        title: tAttendance("withholding.identity.title", { name }),
-      }),
-    [mutate, organizationSlug, setDialog, tAttendance],
-  );
-
-  const handleChildrenDialog = useCallback(
-    ({ email, employee, name }: AttendanceMember) =>
-      employee &&
-      setDialog({
-        confirmText: tAttendance("parentalChildren.actions.create"),
-        content: (
-          <ChildrenDialog
-            canDelete={canDeleteChildren}
-            canUpdate={canUpdateChildren}
-            employee={{ email, id: employee.id, name }}
-            mutate={mutate}
-            organizationSlug={organizationSlug}
-          />
-        ),
-        formId: "attendance-child-form",
-        open: true,
-        title: tAttendance("parentalChildren.title", { name }),
-      }),
-    [
-      canDeleteChildren,
-      canUpdateChildren,
-      mutate,
-      organizationSlug,
-      setDialog,
-      tAttendance,
-    ],
-  );
-
-  const handleDeleteEmployee = useCallback(
-    ({ employee, name }: AttendanceMember) =>
-      employee &&
-      setDialog({
-        content: (
-          <DialogContentText>
-            {tAttendance.rich("employees.actions.delete.confirm", {
-              bold: (chunks) => <strong>{chunks}</strong>,
-              name,
-            })}
-          </DialogContentText>
-        ),
-        onConfirm: async () => {
-          try {
-            await fetcher(
-              attendancePath(
-                organizationSlug,
-                "org",
-                `employees/${employee.id}`,
-              ),
-              { method: "DELETE" },
-            );
-
-            enqueueSnackbar(
-              tAttendance("employees.actions.delete.success", { name }),
-              { variant: "success" },
-            );
-          } catch (error) {
-            enqueueSnackbar(getErrorMessage(error), {
-              variant: "error",
-            });
-          }
-
-          mutate();
-        },
-        open: true,
-        title: tAttendance("employees.actions.delete.title"),
-      }),
-    [mutate, organizationSlug, setDialog, tAttendance],
-  );
+  const { handleEmployeeDialog } = useEmployeeDialogs({
+    legalStatusObligations,
+    mutate,
+    organizationSlug,
+  });
 
   const handleEnterEmployeeBatchDeleteMode = useCallback(() => {
     setIsSelectMode(true);
@@ -465,12 +310,7 @@ const Employees = ({
 
   const columns = useMemo<GridColDef[]>(
     () => [
-      ...((canWrite ||
-        canDelete ||
-        canManageTerms ||
-        canManageTaxIdentity ||
-        canViewAuditLog) &&
-      !isSelectMode
+      ...(canWrite && hasUnconfigured && !isSelectMode
         ? [
             {
               disableColumnMenu: true,
@@ -478,109 +318,15 @@ const Employees = ({
               field: "actions",
               filterable: false,
               headerName: tAttendance("actions"),
-              renderCell: ({ row }: GridRenderCellParams<AttendanceMember>) => (
-                <StyledStack direction="row">
-                  {canWrite && (
-                    <Tooltip
-                      title={tAttendance(
-                        row.employee
-                          ? "employees.actions.update"
-                          : "employees.actions.create",
-                      )}
-                    >
-                      <IconButton
-                        onClick={() => handleEmployeeDialog(row)}
-                        size="small"
-                      >
-                        <Edit fontSize="small" />
-                      </IconButton>
-                    </Tooltip>
-                  )}
-                  {canManageTerms && hasEmployee && (
-                    <Tooltip title={tAttendance("payrollTerms")}>
-                      <StyledIconButton
-                        onClick={() => handleTermsDialog(row)}
-                        size="small"
-                        visible={!!row.employee}
-                      >
-                        <Payments fontSize="small" />
-                      </StyledIconButton>
-                    </Tooltip>
-                  )}
-                  {canManageTaxIdentity && hasEmployee && (
-                    <Tooltip title={tAttendance("withholding.identity.edit")}>
-                      <StyledIconButton
-                        onClick={() => handleTaxIdentityDialog(row)}
-                        size="small"
-                        visible={!!row.employee}
-                      >
-                        <AssignmentInd fontSize="small" />
-                      </StyledIconButton>
-                    </Tooltip>
-                  )}
-                  {canManageChildren && hasEmployee && (
-                    <Tooltip
-                      title={
-                        !canReviewOwnChildren && row.employee?.id === employeeId
-                          ? tAttendance("errors.cannotReviewSelf")
-                          : tAttendance("parentalChildren.label")
-                      }
-                    >
-                      <span>
-                        <StyledIconButton
-                          disabled={
-                            !canReviewOwnChildren &&
-                            row.employee?.id === employeeId
-                          }
-                          onClick={() => handleChildrenDialog(row)}
-                          size="small"
-                          visible={!!row.employee}
-                        >
-                          <Stroller fontSize="small" />
-                        </StyledIconButton>
-                      </span>
-                    </Tooltip>
-                  )}
-                  {canWrite && hasEmployee && (
-                    <Tooltip title={tAttendance("healthChecks.label")}>
-                      <StyledIconButton
-                        onClick={() => handleHealthChecksDialog(row)}
-                        size="small"
-                        visible={!!row.employee}
-                      >
-                        <MedicalServices fontSize="small" />
-                      </StyledIconButton>
-                    </Tooltip>
-                  )}
-                  {canWrite && hasEmployee && (
-                    <Tooltip title={tAttendance("hygieneTrainings.label")}>
-                      <StyledIconButton
-                        onClick={() => handleHygieneTrainingsDialog(row)}
-                        size="small"
-                        visible={!!row.employee}
-                      >
-                        <School fontSize="small" />
-                      </StyledIconButton>
-                    </Tooltip>
-                  )}
-                  {canViewAuditLog && row.employee && (
-                    <AuditLogButton resourceId={row.employee.id} />
-                  )}
-                  {canDelete && isEmployeeSelectable(row) && (
-                    <Tooltip
-                      title={tAttendance("employees.actions.delete.title")}
-                    >
-                      <IconButton
-                        color="error"
-                        onClick={() => handleDeleteEmployee(row)}
-                        size="small"
-                      >
-                        <Delete fontSize="small" />
-                      </IconButton>
-                    </Tooltip>
-                  )}
-                </StyledStack>
-              ),
+              renderCell: ({ row }: GridRenderCellParams<AttendanceMember>) =>
+                !row.employee && (
+                  <Button
+                    onClick={() => handleEmployeeDialog(row)}
+                    size="small"
+                  >
+                    {tAttendance("employees.actions.create")}
+                  </Button>
+                ),
               resizable: false,
               sortable: false,
             },
@@ -590,6 +336,18 @@ const Employees = ({
         field: "name",
         filterOperators: stringFilterOperators,
         headerName: tAttendance("employee"),
+        renderCell: ({ row }: GridRenderCellParams<AttendanceMember>) =>
+          row.employee ? (
+            <Link
+              href={getHref(`${pathname}/${row.employee.id}`, {
+                organization: organizationSlug,
+              })}
+            >
+              {row.name}
+            </Link>
+          ) : (
+            row.name
+          ),
       },
       {
         field: "email",
@@ -783,12 +541,6 @@ const Employees = ({
       },
     ],
     [
-      canDelete,
-      canManageChildren,
-      canManageTaxIdentity,
-      canManageTerms,
-      canReviewOwnChildren,
-      canViewAuditLog,
       canWrite,
       date,
       dateFilterOperators,
@@ -799,17 +551,11 @@ const Employees = ({
       enumOptions.legalStatus,
       enumOptions.status,
       enumOptions.workPermitStatus,
-      employeeId,
-      handleChildrenDialog,
-      handleDeleteEmployee,
       handleEmployeeDialog,
-      handleHealthChecksDialog,
-      handleHygieneTrainingsDialog,
-      handleTaxIdentityDialog,
-      handleTermsDialog,
-      hasEmployee,
-      isEmployeeSelectable,
+      hasUnconfigured,
       isSelectMode,
+      organizationSlug,
+      pathname,
       stringFilterOperators,
       tAttendance,
       tCommon,

@@ -4,7 +4,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
 import useSWR from "swr";
 
-import BalancesCard from "./BalancesCard";
+import BalancesCard from "../../../BalancesCard";
 import ChildrenCard from "./ChildrenCard";
 import {
   ALL_ROWS_QUERY,
@@ -19,7 +19,8 @@ import ReturnsCard from "./ReturnsCard";
 
 import { useAttendancePages } from "@/hooks/useAttendancePages";
 
-import { Alert, DialogContentText } from "@mui/material";
+import { Add } from "@mui/icons-material";
+import { Alert, Button, DialogContentText } from "@mui/material";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
@@ -399,10 +400,20 @@ const Requests = ({
       )}
       {(loading || isEmployee) && (
         <BalancesCard
+          action={
+            enabled && (
+              <Button
+                onClick={handleCreateLeave}
+                startIcon={<Add />}
+                variant="contained"
+              >
+                {tAttendance("requests.actions.create")}
+              </Button>
+            )
+          }
           balances={balances}
           leaveCases={leaveCases}
           loading={loading}
-          onCreate={enabled ? handleCreateLeave : undefined}
           parentalChildren={parentalChildren}
         />
       )}

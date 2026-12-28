@@ -8,12 +8,16 @@ import { enqueueSnackbar } from "notistack";
 import { type BaseSyntheticEvent, useRef } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
+import MoreFields from "../../../../MoreFields";
 import {
   AMOUNT_FIELDS,
+  COMMON_AMOUNT_FIELDS,
   DECLARED_INSURANCE_FIELDS,
-  PENSION_PERCENT_FIELDS,
+  EMPLOYER_PERCENT_FIELD,
   type TermsForm,
+  UNCOMMON_FIELDS,
   useTermsFormSchema,
+  VOLUNTARY_PERCENT_FIELD,
 } from "./definitions";
 
 import FormBox from "@/components/FormBox";
@@ -73,6 +77,10 @@ const StyledFormControlLabel = styled(FormControlLabel)({
 const StyledFormControl = styled(FormControl)<FormControlProps>(
   ({ theme }) => ({
     gap: theme.spacing(2),
+
+    "& > legend": {
+      marginBottom: theme.spacing(2),
+    },
   }),
 );
 
@@ -320,6 +328,59 @@ const TermsDialog = ({
   const onSubmit = (event: BaseSyntheticEvent) =>
     handleSubmit(onSubmitHandler)(event);
 
+  const amountField = (name: (typeof AMOUNT_FIELDS)[number]) => (
+    <NumberSpinner
+      error={!!errors[name]}
+      fullWidth
+      helperText={errors[name]?.message}
+      key={name}
+      label={tAttendance(name, {
+        currency,
+        salaryType: values.salaryType ?? "monthly",
+      })}
+      min={0}
+      onValueChange={(value) =>
+        setValue(name, value ?? 0, { shouldValidate: isSubmitted })
+      }
+      step={0.01}
+      value={values[name] ?? 0}
+    />
+  );
+
+  const percentField = ({
+    max,
+    min,
+    name,
+  }: typeof EMPLOYER_PERCENT_FIELD | typeof VOLUNTARY_PERCENT_FIELD) => (
+    <NumberSpinner
+      error={!!errors[name]}
+      fullWidth
+      helperText={errors[name]?.message}
+      key={name}
+      label={tAttendance(name)}
+      max={max}
+      min={min}
+      onValueChange={(value) =>
+        setValue(name, value ?? min, { shouldValidate: isSubmitted })
+      }
+      value={values[name] ?? min}
+    />
+  );
+
+  // 不是預設值才算填過
+  const isFilled =
+    values.monthlyProration !== "thirtyDays" ||
+    values.employerPercent !== EMPLOYER_PERCENT_FIELD.min ||
+    !!(
+      values.otherDeduction ||
+      values.laborInsuranceExemption ||
+      values.employmentInsuranceExemption ||
+      values.healthInsuranceExemption ||
+      values.healthSupplementExemption ||
+      values.voluntaryHealthInsurance ||
+      values.sourceNote
+    );
+
   return (
     <FormBox id="payroll-terms-form" onSubmit={onSubmit}>
       <TextField
@@ -384,40 +445,7 @@ const TermsDialog = ({
           </MenuItem>
         ))}
       </TextField>
-      <TextField
-        error={!!errors.monthlyProration}
-        fullWidth
-        helperText={errors.monthlyProration?.message}
-        label={tAttendance("monthlyProration.label")}
-        required
-        select
-        value={values.monthlyProration ?? ""}
-        {...register("monthlyProration")}
-      >
-        {payrollMonthlyProrationValues.map((value) => (
-          <MenuItem key={value} value={value}>
-            {tAttendance(`monthlyProration.options.${value}`)}
-          </MenuItem>
-        ))}
-      </TextField>
-      {AMOUNT_FIELDS.map((name) => (
-        <NumberSpinner
-          error={!!errors[name]}
-          fullWidth
-          helperText={errors[name]?.message}
-          key={name}
-          label={tAttendance(name, {
-            currency,
-            salaryType: values.salaryType ?? "monthly",
-          })}
-          min={0}
-          onValueChange={(value) =>
-            setValue(name, value ?? 0, { shouldValidate: isSubmitted })
-          }
-          step={0.01}
-          value={values[name] ?? 0}
-        />
-      ))}
+      {COMMON_AMOUNT_FIELDS.map(amountField)}
       {declared && (
         <StyledFormControl component="fieldset" variant="standard">
           <FormLabel component="legend">
@@ -433,74 +461,6 @@ const TermsDialog = ({
             />
           ))}
         </StyledFormControl>
-      )}
-      <ExemptionSelect
-        label={tAttendance("laborInsuranceExemption.label")}
-        none={tAttendance("laborInsuranceExemption.none")}
-        onChange={(value) =>
-          setValue(
-            "laborInsuranceExemption",
-            payrollLaborInsuranceExemptionValues.find(
-              (option) => option === value,
-            ) ?? null,
-          )
-        }
-        options={payrollLaborInsuranceExemptionValues.map((option) => ({
-          label: tAttendance(`laborInsuranceExemption.options.${option}`),
-          value: option,
-        }))}
-        value={values.laborInsuranceExemption}
-      />
-      {employmentExemptionSelectable && (
-        <ExemptionSelect
-          label={tAttendance("employmentInsuranceExemption.label")}
-          none={tAttendance("employmentInsuranceExemption.none")}
-          onChange={(value) =>
-            setValue(
-              "employmentInsuranceExemption",
-              payrollEmploymentInsuranceExemptionValues.find(
-                (option) => option === value,
-              ) ?? null,
-            )
-          }
-          options={payrollEmploymentInsuranceExemptionValues.map((option) => ({
-            label: tAttendance(
-              `employmentInsuranceExemption.options.${option}`,
-            ),
-            value: option,
-          }))}
-          value={values.employmentInsuranceExemption}
-        />
-      )}
-      <ExemptionSelect
-        label={tAttendance("healthInsuranceExemption.label")}
-        none={tAttendance("healthInsuranceExemption.none")}
-        onChange={(value) =>
-          setValue(
-            "healthInsuranceExemption",
-            payrollHealthInsuranceExemptionValues.find(
-              (option) => option === value,
-            ) ?? null,
-          )
-        }
-        options={payrollHealthInsuranceExemptionValues.map((option) => ({
-          label: tAttendance(`healthInsuranceExemption.options.${option}`),
-          value: option,
-        }))}
-        value={values.healthInsuranceExemption}
-      />
-      {!values.healthInsuranceExemption && (
-        <StyledFormControlLabel
-          control={
-            <Checkbox
-              checked={!!values.voluntaryHealthInsurance}
-              onChange={(_, checked) =>
-                setValue("voluntaryHealthInsurance", checked)
-              }
-            />
-          }
-          label={tAttendance("voluntaryHealthInsurance")}
-        />
       )}
       {!values.healthInsuranceExemption && (
         <NumberSpinner
@@ -518,42 +478,7 @@ const TermsDialog = ({
           value={values.healthDependents ?? 0}
         />
       )}
-      {(!!values.healthInsuranceExemption ||
-        !values.voluntaryHealthInsurance) && (
-        <ExemptionSelect
-          label={tAttendance("healthSupplementExemption.label")}
-          none={tAttendance("healthSupplementExemption.none")}
-          onChange={(value) =>
-            setValue(
-              "healthSupplementExemption",
-              payrollHealthSupplementExemptionValues.find(
-                (option) => option === value,
-              ) ?? null,
-            )
-          }
-          options={payrollHealthSupplementExemptionValues.map((option) => ({
-            label: tAttendance(`healthSupplementExemption.options.${option}`),
-            value: option,
-          }))}
-          value={values.healthSupplementExemption}
-        />
-      )}
-      {pensionApplicable &&
-        PENSION_PERCENT_FIELDS.map(({ max, min, name }) => (
-          <NumberSpinner
-            error={!!errors[name]}
-            fullWidth
-            helperText={errors[name]?.message}
-            key={name}
-            label={tAttendance(name)}
-            max={max}
-            min={min}
-            onValueChange={(value) =>
-              setValue(name, value ?? min, { shouldValidate: isSubmitted })
-            }
-            value={values[name] ?? min}
-          />
-        ))}
+      {pensionApplicable && percentField(VOLUNTARY_PERCENT_FIELD)}
       <TextField
         error={!!errors.taxMethod}
         fullWidth
@@ -586,15 +511,130 @@ const TermsDialog = ({
           value={values.withholdingDependents ?? 0}
         />
       )}
-      <TextField
-        error={!!errors.sourceNote}
-        fullWidth
-        helperText={errors.sourceNote?.message}
-        label={tAttendance("sourceNote")}
-        minRows={3}
-        multiline
-        {...register("sourceNote")}
-      />
+      <MoreFields
+        description={tAttendance("payroll.moreTerms.description")}
+        filled={isFilled}
+        invalid={UNCOMMON_FIELDS.some((name) => errors[name])}
+        title={tAttendance("payroll.moreTerms.label")}
+      >
+        <TextField
+          error={!!errors.monthlyProration}
+          fullWidth
+          helperText={errors.monthlyProration?.message}
+          label={tAttendance("monthlyProration.label")}
+          required
+          select
+          value={values.monthlyProration ?? ""}
+          {...register("monthlyProration")}
+        >
+          {payrollMonthlyProrationValues.map((value) => (
+            <MenuItem key={value} value={value}>
+              {tAttendance(`monthlyProration.options.${value}`)}
+            </MenuItem>
+          ))}
+        </TextField>
+        {amountField("otherDeduction")}
+        <ExemptionSelect
+          label={tAttendance("laborInsuranceExemption.label")}
+          none={tAttendance("laborInsuranceExemption.none")}
+          onChange={(value) =>
+            setValue(
+              "laborInsuranceExemption",
+              payrollLaborInsuranceExemptionValues.find(
+                (option) => option === value,
+              ) ?? null,
+            )
+          }
+          options={payrollLaborInsuranceExemptionValues.map((option) => ({
+            label: tAttendance(`laborInsuranceExemption.options.${option}`),
+            value: option,
+          }))}
+          value={values.laborInsuranceExemption}
+        />
+        {employmentExemptionSelectable && (
+          <ExemptionSelect
+            label={tAttendance("employmentInsuranceExemption.label")}
+            none={tAttendance("employmentInsuranceExemption.none")}
+            onChange={(value) =>
+              setValue(
+                "employmentInsuranceExemption",
+                payrollEmploymentInsuranceExemptionValues.find(
+                  (option) => option === value,
+                ) ?? null,
+              )
+            }
+            options={payrollEmploymentInsuranceExemptionValues.map(
+              (option) => ({
+                label: tAttendance(
+                  `employmentInsuranceExemption.options.${option}`,
+                ),
+                value: option,
+              }),
+            )}
+            value={values.employmentInsuranceExemption}
+          />
+        )}
+        <ExemptionSelect
+          label={tAttendance("healthInsuranceExemption.label")}
+          none={tAttendance("healthInsuranceExemption.none")}
+          onChange={(value) =>
+            setValue(
+              "healthInsuranceExemption",
+              payrollHealthInsuranceExemptionValues.find(
+                (option) => option === value,
+              ) ?? null,
+            )
+          }
+          options={payrollHealthInsuranceExemptionValues.map((option) => ({
+            label: tAttendance(`healthInsuranceExemption.options.${option}`),
+            value: option,
+          }))}
+          value={values.healthInsuranceExemption}
+        />
+        {!values.healthInsuranceExemption && (
+          <StyledFormControlLabel
+            control={
+              <Checkbox
+                checked={!!values.voluntaryHealthInsurance}
+                onChange={(_, checked) =>
+                  setValue("voluntaryHealthInsurance", checked)
+                }
+              />
+            }
+            label={tAttendance("voluntaryHealthInsurance")}
+          />
+        )}
+        {(!!values.healthInsuranceExemption ||
+          !values.voluntaryHealthInsurance) && (
+          <ExemptionSelect
+            label={tAttendance("healthSupplementExemption.label")}
+            none={tAttendance("healthSupplementExemption.none")}
+            onChange={(value) =>
+              setValue(
+                "healthSupplementExemption",
+                payrollHealthSupplementExemptionValues.find(
+                  (option) => option === value,
+                ) ?? null,
+              )
+            }
+            options={payrollHealthSupplementExemptionValues.map((option) => ({
+              label: tAttendance(`healthSupplementExemption.options.${option}`),
+              value: option,
+            }))}
+            value={values.healthSupplementExemption}
+          />
+        )}
+        {pensionApplicable && percentField(EMPLOYER_PERCENT_FIELD)}
+        <TextField
+          error={!!errors.sourceNote}
+          fullWidth
+          helperText={errors.sourceNote?.message}
+          label={tAttendance("sourceNote")}
+          minRows={3}
+          multiline
+          {...register("sourceNote")}
+        />
+      </MoreFields>
     </FormBox>
   );
 };

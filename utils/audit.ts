@@ -50,7 +50,7 @@ const ATTENDANCE_AUDIT_LOG_PATHS = {
   attendanceRequest: "/attendance/pending/requests",
   shift: "/attendance/schedule/shifts",
   shiftType: "/attendance/schedule/shift-types",
-  payslip: "/attendance/payroll/statements",
+  payslip: "/attendance/payroll/statements/records",
   earningType: "/attendance/payroll/earning-types",
   taxIdentity: "/attendance/payroll/withholding",
 } satisfies Partial<Record<AuditResource, string>>;

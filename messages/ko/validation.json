@@ -469,7 +469,7 @@
     "sameAsStartTime": "종료 시간은 시작 시간과 달라야 합니다."
   },
   "violationsAcknowledged": {
-    "required": "위 위반을 확인한 후 검토하세요."
+    "required": "위 위반을 확인한 후 금액을 확인하세요."
   },
   "printed": {
     "notSelected": "실제 인쇄 결과를 선택해 주세요."

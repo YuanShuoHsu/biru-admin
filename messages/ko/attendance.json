@@ -165,7 +165,21 @@
     },
     "label": "직원 관리",
     "created": "{name} 직원을 추가했습니다",
-    "updated": "{name} 직원 정보를 업데이트했습니다"
+    "updated": "{name} 직원 정보를 업데이트했습니다",
+    "special": {
+      "label": "특별한 사정",
+      "description": "임신, 수유, 육아기 근로시간 단축, 원주민 제례 휴일"
+    },
+    "sections": {
+      "basic": "기본 정보",
+      "manageLeave": "휴가 관리",
+      "pay": "급여와 보험",
+      "editPay": "급여·보험 편집",
+      "payEmpty": "급여가 아직 설정되지 않았습니다. 설정해야 급여 명세서를 계산할 수 있습니다.",
+      "health": "건강검진과 교육",
+      "editChildren": "자녀 정보 편집",
+      "childrenEmpty": "등록된 자녀 정보가 없습니다."
+    }
   },
   "employerPension": "고용주 연금",
   "employerCost": {
@@ -240,7 +254,7 @@
     "parentalChildUnassigned": "자녀 연결이 필요합니다",
     "parentalReturnPending": "대기 중인 복직 신청을 먼저 처리하세요.",
     "partTimeLadderRequiresPartTime": "단시간 등급은 주 40시간 미만 근무자에게만 적용됩니다.",
-    "payrollBlocked": "검토 또는 게시 전에 문제를 해결하세요.",
+    "payrollBlocked": "금액 확인이나 게시 전에 처리할 항목이 있습니다",
     "payrollPeriodOpen": "급여 대상 월이 아직 종료되지 않았습니다.",
     "payrollRuleSetStale": "급여 계산 규칙이 한 달 넘게 공식 공고와 대조되지 않았습니다. 먼저 규칙을 업데이트하세요.",
     "paydayRequired": "'출퇴근·급여일·보험'에서 급여일을 설정해야 지급일과 원천징수 연도를 판단할 수 있습니다.",
@@ -544,18 +558,41 @@
   },
   "payroll": {
     "label": "급여",
-    "draftReason": "시산 메모",
-    "drafted": "{name}의 {month} 급여 명세서 초안을 만들었습니다",
+    "draftReason": "계산 메모",
+    "drafted": "{name}의 {month} 급여 명세서를 계산했습니다",
     "termsUpdated": "{name}의 급여 및 보험 설정을 업데이트했습니다",
-    "draftedAll": "{month} 급여 명세서 초안 {count}건을 만들었습니다",
-    "notDraft": "이 급여 명세서는 더 이상 초안이 아니어서 다시 시산하지 않았습니다.",
-    "recalculate": "다시 시산",
-    "reviewSelected": "선택 항목 검토({count})",
+    "draftedAll": "{month} 급여 명세서 {count}건을 계산했습니다",
+    "notDraft": "이미 확인한 급여 명세서라서 다시 계산하지 않았습니다.",
+    "recalculate": "다시 계산",
+    "reviewSelected": "선택 항목 확인({count})",
     "publishSelected": "선택 항목 게시({count})",
-    "reviewedCount": "급여 명세서 {count}건을 검토했습니다",
+    "reviewedCount": "급여 명세서 {count}건을 확인했습니다",
     "publishedCount": "급여 명세서 {count}건을 게시했습니다",
     "violations": "이미 발생한 근로조건 위반",
-    "acknowledgeViolations": "위 위반이 실제로 발생했음을 확인하며, 기록대로 급여를 지급하고 확인 기록을 남깁니다"
+    "acknowledgeViolations": "위 위반이 실제로 발생했음을 확인하며, 기록대로 급여를 지급하고 확인 기록을 남깁니다",
+    "actions": {
+      "draft": "계산",
+      "review": "금액 확인",
+      "publish": "직원에게 게시",
+      "resolve": "문제 해결"
+    },
+    "steps": {
+      "draft": "계산",
+      "review": "금액 확인",
+      "publish": "직원에게 게시"
+    },
+    "draftAll": "전체 계산",
+    "reviewAll": "모두 확인({count})",
+    "publishAll": "모두 게시({count})",
+    "allPublished": "이달의 급여 명세서를 모두 게시했습니다.",
+    "noEmployees": "이달에 재직 중인 직원이 없습니다.",
+    "undrafted": "아직 계산하지 않음",
+    "blockers": "먼저 처리할 항목 {count}건",
+    "records": "모든 급여 명세서",
+    "moreTerms": {
+      "label": "자주 쓰지 않는 설정",
+      "description": "월중 계산 방식, 보험 제외 대상, 사업주 부담률, 메모"
+    }
   },
   "payrollLine": {
     "options": {
@@ -588,9 +625,9 @@
   },
   "payrollStatus": {
     "options": {
-      "draft": "계산 초안",
+      "draft": "확인 대기",
       "published": "게시됨",
-      "reviewed": "검토됨"
+      "reviewed": "게시 대기"
     }
   },
   "payrollTerms": "급여 및 보험 설정",
@@ -601,7 +638,6 @@
     "storeLabel": "월별 급여 지급"
   },
   "pensionBasis": "연금 기여 기준({currency})",
-  "publish": "급여 명세서 게시",
   "radiusMeters": {
     "label": "허용 반경(m)"
   },

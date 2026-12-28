@@ -469,7 +469,7 @@
     "sameAsStartTime": "End time must be different from start time."
   },
   "violationsAcknowledged": {
-    "required": "Acknowledge the violations above before review."
+    "required": "Acknowledge the violations above before confirming."
   },
   "printed": {
     "notSelected": "Please select the actual print result."

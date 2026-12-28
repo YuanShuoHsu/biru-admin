@@ -56,3 +56,15 @@ export const pendingItemOf = (page: Page, card: string, employeeName: string) =>
     .getByRole("list", { name: card, exact: true })
     .getByRole("listitem")
     .filter({ hasText: employeeName });
+
+export const openEmployee = async (
+  page: Page,
+  organizationSlug: string,
+  name: string,
+) => {
+  await page.goto(
+    `/en/attendance/settings/employees?organization=${organizationSlug}`,
+  );
+  await page.getByRole("link", { exact: true, name }).click();
+  await expect(page.getByRole("heading", { exact: true, name })).toBeVisible();
+};

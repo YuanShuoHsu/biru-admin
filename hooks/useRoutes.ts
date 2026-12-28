@@ -355,16 +355,24 @@ const routes: Route[] = [
           {
             children: [
               {
-                children: [auditLogsRoute],
+                children: [
+                  {
+                    children: [auditLogsRoute],
+                    icon: Payments,
+                    label: "audit.resource.payslip",
+                    segment: "[statementId]",
+                    to: null,
+                  },
+                ],
                 icon: Payments,
-                label: "audit.resource.payslip",
-                segment: "[statementId]",
-                to: null,
+                label: "attendance.payroll.records",
+                query: ["organization", "page", "pageSize"],
+                segment: "records",
               },
             ],
             icon: Payments,
             label: "attendance.payslips.storeLabel",
-            query: ["organization", "page", "pageSize"],
+            query: ["organization"],
             segment: "statements",
           },
           {
@@ -417,8 +425,8 @@ const routes: Route[] = [
                 children: [auditLogsRoute],
                 icon: Badge,
                 label: "attendance.employee",
+                query: ["organization"],
                 segment: "[employeeId]",
-                to: null,
               },
             ],
             icon: Badge,

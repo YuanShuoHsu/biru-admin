@@ -469,7 +469,7 @@
     "sameAsStartTime": "结束时间不能与开始时间相同。"
   },
   "violationsAcknowledged": {
-    "required": "请确认上述违规后再复核。"
+    "required": "请先勾选确认上述违规，才能确认金额。"
   },
   "printed": {
     "notSelected": "请选择实际的打印结果。"

@@ -165,7 +165,21 @@
     },
     "label": "Employees",
     "created": "Added employee {name}",
-    "updated": "Updated employee {name}"
+    "updated": "Updated employee {name}",
+    "special": {
+      "label": "Special circumstances",
+      "description": "Pregnancy, nursing, reduced hours for childcare and Indigenous ceremonial days"
+    },
+    "sections": {
+      "basic": "Basic details",
+      "manageLeave": "Manage leave",
+      "pay": "Pay and insurance",
+      "editPay": "Edit pay and insurance",
+      "payEmpty": "Pay isn't set up yet. Set it up before calculating a payslip.",
+      "health": "Health checks and training",
+      "editChildren": "Edit children",
+      "childrenEmpty": "No children on file."
+    }
   },
   "employerPension": "Employer pension",
   "employerCost": {
@@ -240,7 +254,7 @@
     "parentalChildUnassigned": "Child assignment required",
     "parentalReturnPending": "A return request is pending. Resolve it first.",
     "partTimeLadderRequiresPartTime": "The part-time ladder applies only to employees scheduled under 40 hours per week.",
-    "payrollBlocked": "Resolve the listed issues before review or publication.",
+    "payrollBlocked": "Fix the open issues before confirming or publishing",
     "payrollPeriodOpen": "The payroll month has not ended.",
     "payrollRuleSetStale": "Payroll rules have not been checked against official announcements for over a month. Update the rules first.",
     "paydayRequired": "Set the payday under Clock-in, payday and insurance so the payment date and withholding year can be determined.",
@@ -544,18 +558,41 @@
   },
   "payroll": {
     "label": "Payroll",
-    "draftReason": "Draft note",
-    "drafted": "Drafted {name}'s payslip for {month}",
+    "draftReason": "Calculation note",
+    "drafted": "Calculated {name}'s payslip for {month}",
     "termsUpdated": "Updated {name}'s pay and insurance settings",
-    "draftedAll": "Drafted {count, plural, one {# payslip} other {# payslips}} for {month}",
-    "notDraft": "This payslip is no longer a draft, so it was not recalculated.",
+    "draftedAll": "Calculated {count, plural, one {# payslip} other {# payslips}} for {month}",
+    "notDraft": "This payslip is already confirmed, so it was not recalculated.",
     "recalculate": "Recalculate",
-    "reviewSelected": "Review selected ({count})",
+    "reviewSelected": "Confirm selected ({count})",
     "publishSelected": "Publish selected ({count})",
-    "reviewedCount": "Reviewed {count, plural, one {# payslip} other {# payslips}}",
+    "reviewedCount": "Confirmed {count, plural, one {# payslip} other {# payslips}}",
     "publishedCount": "Published {count, plural, one {# payslip} other {# payslips}}",
     "violations": "Labor-standard violations that already occurred",
-    "acknowledgeViolations": "I confirm these violations occurred and will pay wages as recorded, keeping this acknowledgement on file"
+    "acknowledgeViolations": "I confirm these violations occurred and will pay wages as recorded, keeping this acknowledgement on file",
+    "actions": {
+      "draft": "Calculate",
+      "review": "Confirm amount",
+      "publish": "Publish to staff",
+      "resolve": "Fix issues"
+    },
+    "steps": {
+      "draft": "Calculate",
+      "review": "Confirm amounts",
+      "publish": "Publish to staff"
+    },
+    "draftAll": "Calculate all",
+    "reviewAll": "Confirm all ({count})",
+    "publishAll": "Publish all ({count})",
+    "allPublished": "All payslips for this month are published.",
+    "noEmployees": "No one was employed this month.",
+    "undrafted": "Not calculated yet",
+    "blockers": "{count, plural, one {# issue} other {# issues}} to fix first",
+    "records": "All payslips",
+    "moreTerms": {
+      "label": "Less common settings",
+      "description": "Partial months, insurance exemptions, employer pension rate and notes"
+    }
   },
   "payrollLine": {
     "options": {
@@ -588,9 +625,9 @@
   },
   "payrollStatus": {
     "options": {
-      "draft": "Draft calculation",
+      "draft": "To confirm",
       "published": "Published",
-      "reviewed": "Reviewed"
+      "reviewed": "To publish"
     }
   },
   "payrollTerms": "Pay and insurance settings",
@@ -601,7 +638,6 @@
     "storeLabel": "Monthly payroll"
   },
   "pensionBasis": "Pension contribution basis ({currency})",
-  "publish": "Publish payslip",
   "radiusMeters": {
     "label": "Radius (meters)"
   },

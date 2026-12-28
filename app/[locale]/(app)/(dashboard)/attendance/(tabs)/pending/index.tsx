@@ -6,12 +6,12 @@ import utc from "dayjs/plugin/utc";
 import { useFormatter, useTranslations } from "next-intl";
 import useSWR, { mutate as mutateCache } from "swr";
 
+import ActionListCard, { type ActionListItem } from "../../ActionListCard";
 import {
   getPendingItems,
   type PendingItems,
   type PendingScope,
 } from "./definitions";
-import PendingCard, { type PendingItem } from "./PendingCard";
 
 import { ATTENDANCE_PENDING_PATH } from "@/constants/attendance";
 import { STORE_TIMEZONE } from "@/constants/timezone";
@@ -144,7 +144,7 @@ const Pending = ({
   const reviewActions = (
     labelOf: (status: "approved" | "rejected") => string,
     onReview: (status: "approved" | "rejected") => void,
-  ): PendingItem["actions"] => [
+  ): ActionListItem["actions"] => [
     {
       label: labelOf("approved"),
       onClick: () => onReview("approved"),
@@ -158,7 +158,7 @@ const Pending = ({
     label: string,
     status: string,
     onClick: (member: AttendanceMember) => void,
-  ): PendingItem => ({
+  ): ActionListItem => ({
     actions: [
       {
         label: tAttendance("pending.register"),
@@ -170,7 +170,7 @@ const Pending = ({
     title: member.name,
   });
 
-  const cards: { items: PendingItem[]; title: string }[] = [
+  const cards: { items: ActionListItem[]; title: string }[] = [
     {
       items: items.requests.map((request) => ({
         actions: reviewActions(
@@ -289,7 +289,9 @@ const Pending = ({
   return (
     <>
       {pendingCards.length ? (
-        pendingCards.map((card) => <PendingCard {...card} key={card.title} />)
+        pendingCards.map((card) => (
+          <ActionListCard {...card} key={card.title} />
+        ))
       ) : (
         <Alert severity="success">{tAttendance("pending.empty")}</Alert>
       )}

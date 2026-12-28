@@ -2,9 +2,8 @@
 
 import dayjs from "dayjs";
 import { useFormatter, useTranslations } from "next-intl";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 
-import { Add } from "@mui/icons-material";
 import {
   Button,
   Card,
@@ -57,18 +56,18 @@ const ShowMoreButton = styled(Button)({
 const COLLAPSED_BALANCES = 3;
 
 interface BalancesCardProps {
+  action?: ReactNode;
   balances: AttendanceLeaveBalance[];
   leaveCases: AttendanceLeaveCase[];
   loading?: boolean;
-  onCreate?: () => void;
   parentalChildren: AttendanceParentalChild[];
 }
 
 const BalancesCard = ({
+  action,
   balances,
   leaveCases,
   loading = false,
-  onCreate,
   parentalChildren,
 }: BalancesCardProps) => {
   const [isExpanded, setIsExpanded] = useState(false);
@@ -128,15 +127,7 @@ const BalancesCard = ({
             <Typography variant="h6">
               {tAttendance("requests.balances")}
             </Typography>
-            {onCreate && (
-              <Button
-                onClick={onCreate}
-                startIcon={<Add />}
-                variant="contained"
-              >
-                {tAttendance("requests.actions.create")}
-              </Button>
-            )}
+            {action}
           </HeaderStack>
           {loading ? (
             <LinearProgress />
