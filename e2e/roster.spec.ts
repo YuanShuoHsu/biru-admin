@@ -479,7 +479,7 @@ test("sets and revokes the substitute day for a holiday on a day off", async ({
   expect(await substitutes()).toEqual([null]);
 
   await page.goto(
-    `/en/attendance/schedule/holiday-substitutes?organization=${store.slug}&year=${year}`,
+    `/en/attendance/pending/holiday-substitutes?organization=${store.slug}&year=${year}`,
   );
   await test.step("set", async () => {
     const dialog = await openDialog(page, "Set substitute day");

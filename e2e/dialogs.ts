@@ -100,6 +100,7 @@ export const openFromRow = async (
       // Tooltip 包一層 span 時，span 和按鈕是同一個名稱
       await row
         .getByLabel(action, { exact: true })
+        .or(row.getByRole("button", { name: action, exact: true }))
         .filter({ visible: true })
         .first()
         .click({ timeout: 1_000 });

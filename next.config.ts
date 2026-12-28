@@ -66,6 +66,27 @@ const nextConfig: NextConfig = {
         destination: "/:locale/attendance/mine/payslips",
         permanent: false,
       },
+      {
+        source:
+          "/:locale/attendance/:page(schedule/reviews|schedule/holiday-substitutes|leave/parental-returns)",
+        destination: "/:locale/attendance/pending",
+        permanent: false,
+      },
+      {
+        source: "/:locale/attendance/schedule/reviews/:path+",
+        destination: "/:locale/attendance/pending/requests/:path+",
+        permanent: false,
+      },
+      {
+        source: "/:locale/attendance/schedule/holiday-substitutes/:path+",
+        destination: "/:locale/attendance/pending/holiday-substitutes/:path+",
+        permanent: false,
+      },
+      {
+        source: "/:locale/attendance/leave/parental-returns/:path+",
+        destination: "/:locale/attendance/pending/parental-returns/:path+",
+        permanent: false,
+      },
     ];
   },
   // https://nextjs.org/docs/app/api-reference/components/image#remotepatterns

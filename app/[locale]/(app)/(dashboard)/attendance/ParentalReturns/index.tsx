@@ -5,8 +5,6 @@ import { enqueueSnackbar } from "notistack";
 import { useCallback, useMemo } from "react";
 import useSWR, { mutate as mutateCache } from "swr";
 
-import ReturnReviewDialog from "./ReturnReviewDialog";
-
 import AuditLogButton from "@/components/AuditLogButton";
 import DataGrid from "@/components/DataGrid";
 import { renderEmptyableCell } from "@/components/EmptyCell";
@@ -23,6 +21,7 @@ import {
   useEnumFilterOperators,
   useStringFilterOperators,
 } from "@/hooks/useFilterOperators";
+import { useReviewParentalReturn } from "@/hooks/useReviewParentalReturn";
 
 import { Check, Close, Undo } from "@mui/icons-material";
 import {
@@ -176,27 +175,7 @@ const ParentalReturns = ({
     },
   );
 
-  const handleReview = useCallback(
-    (
-      parentalReturn: AttendanceParentalReturn,
-      status: "approved" | "rejected",
-    ) =>
-      setDialog({
-        confirmText: tAttendance(status === "approved" ? "approve" : "reject"),
-        content: (
-          <ReturnReviewDialog
-            mutate={mutate}
-            organizationSlug={organizationSlug}
-            parentalReturn={parentalReturn}
-            status={status}
-          />
-        ),
-        formId: "attendance-return-review-form",
-        open: true,
-        title: tAttendance(status === "approved" ? "approve" : "reject"),
-      }),
-    [mutate, organizationSlug, setDialog, tAttendance],
-  );
+  const handleReview = useReviewParentalReturn(organizationSlug, mutate);
 
   const handleWithdraw = useCallback(
     ({ employeeName, id }: AttendanceParentalReturn) =>

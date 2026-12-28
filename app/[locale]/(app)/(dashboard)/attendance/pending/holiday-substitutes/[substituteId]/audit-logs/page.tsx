@@ -7,7 +7,7 @@ export const generateMetadata = generateAuditLogsMetadata;
 
 export default createAuditLogsPage<{ substituteId: string }>({
   resolveTarget: ({ substituteId }) => ({
-    href: `/attendance/schedule/holiday-substitutes/${substituteId}/audit-logs`,
+    href: `/attendance/pending/holiday-substitutes/${substituteId}/audit-logs`,
     resourceId: substituteId,
   }),
   resource: "holidaySubstitute",

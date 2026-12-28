@@ -8,8 +8,6 @@ import { enqueueSnackbar } from "notistack";
 import { useCallback, useMemo, useState } from "react";
 import useSWR, { mutate as mutateCache } from "swr";
 
-import SubstituteDialog from "./SubstituteDialog";
-
 import AuditLogButton from "@/components/AuditLogButton";
 import DataGrid from "@/components/DataGrid";
 import { renderEmptyableCell } from "@/components/EmptyCell";
@@ -26,6 +24,7 @@ import {
   useDateFilterOperators,
   useStringFilterOperators,
 } from "@/hooks/useFilterOperators";
+import { useHolidaySubstituteDialogs } from "@/hooks/useHolidaySubstituteDialogs";
 import { useRowSelection } from "@/hooks/useRowSelection";
 import { useUpdateQuery } from "@/hooks/useUpdateQuery";
 
@@ -222,70 +221,9 @@ const HolidaySubstitutes = ({
     [setPaginationModel, updateQuery],
   );
 
-  const handleDesignate = useCallback(
-    (row: AttendanceHolidaySubstitute) =>
-      setDialog({
-        confirmText: tAttendance("save"),
-        content: (
-          <SubstituteDialog
-            mutate={mutate}
-            organizationSlug={organizationSlug}
-            row={row}
-          />
-        ),
-        formId: "attendance-holiday-substitute-form",
-        open: true,
-        title: tAttendance("holidaySubstitutes.actions.designate"),
-      }),
-    [mutate, organizationSlug, setDialog, tAttendance],
-  );
-
-  const handleRevoke = useCallback(
-    ({
-      employeeName,
-      holidayName,
-      substituteId,
-    }: AttendanceHolidaySubstitute) =>
-      setDialog({
-        content: (
-          <DialogContentText>
-            {tAttendance.rich("holidaySubstitutes.revokeConfirm", {
-              bold: (chunks) => <strong>{chunks}</strong>,
-              holiday: holidayName,
-              name: employeeName,
-            })}
-          </DialogContentText>
-        ),
-        onConfirm: async () => {
-          try {
-            await fetcher(
-              attendancePath(
-                organizationSlug,
-                "org",
-                `holiday-substitutes/${substituteId}`,
-              ),
-              { method: "DELETE" },
-            );
-
-            enqueueSnackbar(
-              tAttendance("holidaySubstitutes.substituteRevoked", {
-                holiday: holidayName,
-                name: employeeName,
-              }),
-              { variant: "success" },
-            );
-          } catch (error) {
-            enqueueSnackbar(getErrorMessage(error), {
-              variant: "error",
-            });
-          }
-
-          mutate();
-        },
-        open: true,
-        title: tAttendance("holidaySubstitutes.actions.revoke"),
-      }),
-    [mutate, organizationSlug, setDialog, tAttendance],
+  const { handleDesignate, handleRevoke } = useHolidaySubstituteDialogs(
+    organizationSlug,
+    mutate,
   );
 
   const handleEnterHolidaySubstituteBatchRevokeMode = useCallback(() => {

@@ -540,7 +540,7 @@
     "rejected": "{name} の早期復職申請を却下しました",
     "withdrawn": "{name} の早期復職申請を取り下げました",
     "withdrawConfirm": "<bold>{name}</bold> の早期復職申請を取り下げますか？",
-    "storeLabel": "復職承認"
+    "storeLabel": "すべての復職申請"
   },
   "payroll": {
     "label": "給与",
@@ -686,7 +686,7 @@
   "revokeOvertime": "残業の取り消しを提案",
   "reviewReason": "審査理由",
   "reviews": {
-    "label": "申請承認",
+    "label": "すべての申請",
     "approved": "{employee} の{name}申請を承認しました",
     "cancellationApproved": "{employee} の{name}の取消申請を承認しました",
     "cancellationRejected": "{employee} の{name}の取消申請を却下しました",
@@ -1311,5 +1311,21 @@
   "batch": {
     "succeeded": "{count} 件を処理しました",
     "skipped": "{count} 件は処理されませんでした"
+  },
+  "pending": {
+    "requests": "休暇・シフト交代・残業・打刻修正",
+    "extraWork": {
+      "label": "シフト外の打刻時間",
+      "approved": "残業にする",
+      "rejected": "残業にしない"
+    },
+    "holidaySubstitutes": "祝日の振替日",
+    "parentalReturns": "育児休業からの早期復職",
+    "documents": "在留資格・健康診断・研修",
+    "workPermit": "就労許可",
+    "daysLeft": "残り {days} 日",
+    "register": "登録",
+    "empty": "現在、対応が必要なものはありません。",
+    "records": "処理済みの記録"
   }
 }

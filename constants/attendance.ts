@@ -13,6 +13,8 @@ import type { hasRolePermission } from "@/utils/organizations";
 
 export const ATTENDANCE_MINE_PATH = "/attendance/mine";
 
+export const ATTENDANCE_PENDING_PATH = "/attendance/pending";
+
 interface AttendanceNavItem {
   path: string;
   permission?: Parameters<typeof hasRolePermission>[1];
@@ -27,19 +29,11 @@ export const ATTENDANCE_NAV_GROUPS: AttendanceNavGroup[] = [
   {
     children: [
       {
-        path: "/attendance/schedule/reviews",
+        path: ATTENDANCE_PENDING_PATH,
         permission: { attendanceRequest: ["read"] },
       },
-      {
-        path: "/attendance/schedule/holiday-substitutes",
-        permission: { shift: ["read"] },
-      },
-      {
-        path: "/attendance/leave/parental-returns",
-        permission: { parentalReturn: ["read"] },
-      },
     ],
-    path: "/attendance/pending",
+    path: ATTENDANCE_PENDING_PATH,
   },
   {
     children: [
@@ -179,7 +173,7 @@ const UNREVIEWED_OVERTIME: PayrollBlockerPage = {
 
 const PENDING_REQUESTS: PayrollBlockerPage = {
   byEmployee: true,
-  path: "/attendance/schedule/reviews",
+  path: "/attendance/pending/requests",
   query: {
     filterField: "status",
     filterOperator: "isAnyOf",
@@ -214,7 +208,7 @@ export const PAYROLL_BLOCKER_TARGETS: Record<
   holidayDayKindRequired: SHIFTS,
   holidaySubstituteRequired: {
     byEmployee: true,
-    path: "/attendance/schedule/holiday-substitutes",
+    path: "/attendance/pending/holiday-substitutes",
   },
   incompleteAttendance: SHIFTS,
   inconsistentDayKind: SHIFTS,
@@ -236,7 +230,7 @@ export const PAYROLL_BLOCKER_TARGETS: Record<
   overtimeAgreementRequired: GENERAL_SETTINGS,
   parentalReturnPending: {
     byEmployee: true,
-    path: "/attendance/leave/parental-returns",
+    path: "/attendance/pending/parental-returns",
   },
   partTimeLadderRequiresPartTime: "terms",
   paydayRequired: GENERAL_SETTINGS,

@@ -1,0 +1,108 @@
+"use client";
+
+import {
+  Button,
+  type ButtonProps,
+  Card,
+  CardContent,
+  Chip,
+  List,
+  ListItem,
+  Stack,
+  Typography,
+} from "@mui/material";
+import { styled } from "@mui/material/styles";
+
+const ContentStack = styled(Stack)(({ theme }) => ({
+  gap: theme.spacing(1),
+}));
+
+const TitleStack = styled(Stack)(({ theme }) => ({
+  alignItems: "center",
+  gap: theme.spacing(1),
+}));
+
+const PendingListItem = styled(ListItem)(({ theme }) => ({
+  flexWrap: "wrap",
+  gap: theme.spacing(1),
+}));
+
+// 放不下時按鈕換到下一行
+const DetailStack = styled(Stack)(({ theme }) => ({
+  flex: `1 1 ${theme.spacing(25)}`,
+  gap: theme.spacing(0.5),
+}));
+
+const ActionsStack = styled(Stack)(({ theme }) => ({
+  flexWrap: "wrap",
+  gap: theme.spacing(1),
+}));
+
+export interface PendingItem {
+  actions: {
+    label: string;
+    onClick: () => void;
+    variant?: ButtonProps["variant"];
+  }[];
+  details: (string | false | null | undefined)[];
+  id: string;
+  title: string;
+}
+
+interface PendingCardProps {
+  items: PendingItem[];
+  title: string;
+}
+
+const PendingCard = ({ items, title }: PendingCardProps) => (
+  <Card variant="outlined">
+    <CardContent>
+      <ContentStack>
+        <TitleStack direction="row">
+          <Typography component="h2" variant="h6">
+            {title}
+          </Typography>
+          <Chip label={items.length} size="small" />
+        </TitleStack>
+        <List aria-label={title} disablePadding>
+          {items.map(({ actions, details, id, title }, index) => (
+            <PendingListItem
+              disableGutters
+              divider={index < items.length - 1}
+              key={id}
+            >
+              <DetailStack>
+                <Typography>{title}</Typography>
+                {details
+                  .filter((detail): detail is string => !!detail)
+                  .map((detail) => (
+                    <Typography
+                      color="textSecondary"
+                      key={detail}
+                      variant="body2"
+                    >
+                      {detail}
+                    </Typography>
+                  ))}
+              </DetailStack>
+              <ActionsStack direction="row">
+                {actions.map(({ label, onClick, variant = "outlined" }) => (
+                  <Button
+                    key={label}
+                    onClick={onClick}
+                    size="small"
+                    variant={variant}
+                  >
+                    {label}
+                  </Button>
+                ))}
+              </ActionsStack>
+            </PendingListItem>
+          ))}
+        </List>
+      </ContentStack>
+    </CardContent>
+  </Card>
+);
+
+export default PendingCard;

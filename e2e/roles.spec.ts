@@ -75,7 +75,7 @@ const ATTENDANCE_GROUPS: {
 }[] = [
   {
     group: "To do",
-    links: ["Approvals", "Holiday substitutes", "Return approvals"],
+    links: ["To do"],
     ownerOnly: [],
   },
   {

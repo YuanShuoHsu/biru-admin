@@ -278,36 +278,6 @@ const routes: Route[] = [
             children: [
               {
                 children: [auditLogsRoute],
-                icon: FactCheck,
-                label: "audit.resource.attendanceRequest",
-                segment: "[requestId]",
-                to: null,
-              },
-            ],
-            icon: FactCheck,
-            label: "attendance.reviews.label",
-            query: ["organization", "page", "pageSize"],
-            segment: "reviews",
-          },
-          {
-            children: [
-              {
-                children: [auditLogsRoute],
-                icon: EventRepeat,
-                label: "audit.resource.holidaySubstitute",
-                segment: "[substituteId]",
-                to: null,
-              },
-            ],
-            icon: EventRepeat,
-            label: "attendance.holidaySubstitutes.label",
-            query: ["organization", "page", "pageSize"],
-            segment: "holiday-substitutes",
-          },
-          {
-            children: [
-              {
-                children: [auditLogsRoute],
                 icon: Schedule,
                 label: "audit.resource.shiftType",
                 segment: "[shiftTypeId]",
@@ -360,21 +330,6 @@ const routes: Route[] = [
             label: "attendance.annualLeaveNotices.storeLabel",
             query: ["organization", "page", "pageSize"],
             segment: "annual-leave-notices",
-          },
-          {
-            children: [
-              {
-                children: [auditLogsRoute],
-                icon: AssignmentReturn,
-                label: "audit.resource.parentalReturn",
-                segment: "[parentalReturnId]",
-                to: null,
-              },
-            ],
-            icon: AssignmentReturn,
-            label: "attendance.parentalReturns.storeLabel",
-            query: ["organization", "page", "pageSize"],
-            segment: "parental-returns",
           },
           {
             children: [
@@ -478,10 +433,57 @@ const routes: Route[] = [
         to: null,
       },
       {
+        children: [
+          {
+            children: [
+              {
+                children: [auditLogsRoute],
+                icon: FactCheck,
+                label: "audit.resource.attendanceRequest",
+                segment: "[requestId]",
+                to: null,
+              },
+            ],
+            icon: FactCheck,
+            label: "attendance.reviews.label",
+            query: ["organization", "page", "pageSize"],
+            segment: "requests",
+          },
+          {
+            children: [
+              {
+                children: [auditLogsRoute],
+                icon: EventRepeat,
+                label: "audit.resource.holidaySubstitute",
+                segment: "[substituteId]",
+                to: null,
+              },
+            ],
+            icon: EventRepeat,
+            label: "attendance.holidaySubstitutes.label",
+            query: ["organization", "page", "pageSize"],
+            segment: "holiday-substitutes",
+          },
+          {
+            children: [
+              {
+                children: [auditLogsRoute],
+                icon: AssignmentReturn,
+                label: "audit.resource.parentalReturn",
+                segment: "[parentalReturnId]",
+                to: null,
+              },
+            ],
+            icon: AssignmentReturn,
+            label: "attendance.parentalReturns.storeLabel",
+            query: ["organization", "page", "pageSize"],
+            segment: "parental-returns",
+          },
+        ],
         icon: Inbox,
         label: "attendance.groups.pending",
+        query: ["organization"],
         segment: "pending",
-        to: null,
       },
       {
         icon: CalendarMonth,

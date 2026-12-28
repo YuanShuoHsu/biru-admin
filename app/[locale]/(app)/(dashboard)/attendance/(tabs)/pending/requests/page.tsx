@@ -163,7 +163,7 @@ const ReviewsPage = async ({ params, searchParams }: ReviewsPageProps) => {
 
   if (redirectParams)
     redirect({
-      href: `/attendance/schedule/reviews?${redirectParams.toString()}`,
+      href: `/attendance/pending/requests?${redirectParams.toString()}`,
       locale,
     });
 

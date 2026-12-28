@@ -153,7 +153,7 @@ const ParentalReturnsPage = async ({
 
   if (redirectParams)
     redirect({
-      href: `/attendance/leave/parental-returns?${redirectParams.toString()}`,
+      href: `/attendance/pending/parental-returns?${redirectParams.toString()}`,
       locale,
     });
 

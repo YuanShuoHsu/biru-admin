@@ -540,7 +540,7 @@
     "rejected": "已駁回 {name} 的提前復職申請",
     "withdrawn": "已撤回 {name} 的提前復職申請",
     "withdrawConfirm": "確定要撤回 <bold>{name}</bold> 的提前復職申請嗎？",
-    "storeLabel": "復職審核"
+    "storeLabel": "所有復職申請"
   },
   "payroll": {
     "label": "薪資",
@@ -686,7 +686,7 @@
   "revokeOvertime": "提出撤銷加班",
   "reviewReason": "審核說明",
   "reviews": {
-    "label": "申請審核",
+    "label": "所有申請",
     "approved": "已核准 {employee} 的{name}申請",
     "cancellationApproved": "已核准 {employee} 的{name}取消申請",
     "cancellationRejected": "已駁回 {employee} 的{name}取消申請",
@@ -1311,5 +1311,21 @@
   "batch": {
     "succeeded": "已處理 {count} 筆",
     "skipped": "{count} 筆未處理"
+  },
+  "pending": {
+    "requests": "請假、換班、加班、補打卡",
+    "extraWork": {
+      "label": "班表以外的打卡時間",
+      "approved": "算加班",
+      "rejected": "不算"
+    },
+    "holidaySubstitutes": "國定假日要補哪一天",
+    "parentalReturns": "育嬰留停提前復職",
+    "documents": "證件、健檢和訓練",
+    "workPermit": "工作許可",
+    "daysLeft": "剩 {days} 天",
+    "register": "登記",
+    "empty": "目前沒有要處理的事。",
+    "records": "處理過的紀錄"
   }
 }
