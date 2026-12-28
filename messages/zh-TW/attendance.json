@@ -165,7 +165,21 @@
     },
     "label": "員工管理",
     "created": "已新增員工 {name}",
-    "updated": "已更新員工 {name}"
+    "updated": "已更新員工 {name}",
+    "special": {
+      "label": "特殊情況",
+      "description": "懷孕、哺乳、育兒減少工時、歲時祭儀假"
+    },
+    "sections": {
+      "basic": "基本資料",
+      "manageLeave": "管理假期額度",
+      "pay": "薪資與投保",
+      "editPay": "編輯薪資與投保",
+      "payEmpty": "還沒設定薪資，設定後才能試算薪資單。",
+      "health": "健檢與訓練",
+      "editChildren": "編輯子女資料",
+      "childrenEmpty": "沒有登記子女資料。"
+    }
   },
   "employerPension": "雇主提繳",
   "employerCost": {
@@ -198,7 +212,7 @@
   "enabled": "啟用",
   "endsAt": "結束時間",
   "errors": {
-    "averageWageStatementsRequired": "計算資遣費或預告工資需要離職前六個月內已發布的薪資單，請先發布前幾個月的薪資單。",
+    "averageWageStatementsRequired": "計算資遣費或預告工資需要離職前六個月內已發給員工的薪資單，請先把前幾個月的薪資單發給員工。",
     "belowMinimumWage": "薪資設定低於當期基本工資。",
     "birthDateRequired": "請先在員工資料填寫生日，系統才能判斷童工與保險年齡限制。",
     "calendarLeavePayRequired": "產假事件須由 owner 設定核定每日全薪，給薪比例由年資自動計算。",
@@ -240,7 +254,7 @@
     "parentalChildUnassigned": "尚未確認子女歸戶",
     "parentalReturnPending": "已有待審核的復職申請，請先處理。",
     "partTimeLadderRequiresPartTime": "部分工時級距只適用每週工時未滿 40 小時的員工。",
-    "payrollBlocked": "有待處理項目，不能覆核或發布。",
+    "payrollBlocked": "有事情要先處理，才能確認金額或發給員工",
     "payrollPeriodOpen": "薪資月份尚未結束。",
     "payrollRuleSetStale": "計薪規則超過一個月未與官方公告核對，請先更新規則。",
     "paydayRequired": "請先到「打卡、發薪和投保」填寫發薪日，系統才能認定給付日與扣繳年度。",
@@ -545,17 +559,40 @@
   "payroll": {
     "label": "薪資",
     "draftReason": "試算說明",
-    "drafted": "已建立 {name} {month} 的薪資單草稿",
+    "drafted": "已試算 {name} {month} 的薪資單",
     "termsUpdated": "已更新 {name} 的薪資與投保設定",
-    "draftedAll": "已建立 {month} 共 {count} 張薪資單草稿",
-    "notDraft": "這張薪資單已不是草稿，沒有重新試算。",
+    "draftedAll": "已試算 {month} 共 {count} 張薪資單",
+    "notDraft": "這張薪資單已確認過，沒有重新試算。",
     "recalculate": "重新試算",
-    "reviewSelected": "覆核所選（{count}）",
-    "publishSelected": "發布所選（{count}）",
-    "reviewedCount": "已覆核 {count} 張薪資單",
-    "publishedCount": "已發布 {count} 張薪資單",
+    "reviewSelected": "確認所選（{count}）",
+    "publishSelected": "把所選發給員工（{count}）",
+    "reviewedCount": "已確認 {count} 張薪資單",
+    "publishedCount": "已把 {count} 張薪資單發給員工",
     "violations": "已發生的勞動條件違規",
-    "acknowledgeViolations": "我已確認上述違規確實發生，照實發薪並留下確認紀錄"
+    "acknowledgeViolations": "我已確認上述違規確實發生，照實發薪並留下確認紀錄",
+    "actions": {
+      "draft": "試算",
+      "review": "確認金額",
+      "publish": "發給員工",
+      "resolve": "去處理"
+    },
+    "steps": {
+      "draft": "試算",
+      "review": "確認金額",
+      "publish": "發給員工"
+    },
+    "draftAll": "試算全部",
+    "reviewAll": "確認全部（{count}）",
+    "publishAll": "全部發給員工（{count}）",
+    "allPublished": "這個月的薪資單都發給員工了。",
+    "noEmployees": "這個月沒有在職的員工。",
+    "undrafted": "還沒試算",
+    "blockers": "有 {count} 件事要先處理",
+    "records": "所有薪資單",
+    "moreTerms": {
+      "label": "少用的設定",
+      "description": "未足月算法、免投保身分、雇主提繳比例、備註"
+    }
   },
   "payrollLine": {
     "options": {
@@ -588,9 +625,9 @@
   },
   "payrollStatus": {
     "options": {
-      "draft": "試算草稿",
-      "published": "已發布",
-      "reviewed": "已覆核"
+      "draft": "待確認",
+      "published": "已發給員工",
+      "reviewed": "待發給員工"
     }
   },
   "payrollTerms": "薪資與投保設定",
@@ -601,7 +638,6 @@
     "storeLabel": "每月發薪"
   },
   "pensionBasis": "勞退月提繳工資（{currency}）",
-  "publish": "發布薪資單",
   "radiusMeters": {
     "label": "允許半徑（公尺）"
   },
@@ -1089,7 +1125,7 @@
     "salaryCents": "當月支付的應稅薪資總額",
     "insuredCents": "受僱者健保投保金額總額",
     "premiumCents": "應繳補充保費",
-    "unpublished": "{count} 位員工本月薪資單尚未發布，投保金額總額可能不完整。"
+    "unpublished": "{count} 位員工本月的薪資單還沒發給員工，投保金額總額可能不完整。"
   },
   "copyWeek": {
     "weeks": "複製週數",
@@ -1110,7 +1146,7 @@
       "shiftTooLong": "班次過長",
       "scheduledDailyHoursExceeded": "當日工時超過 12 小時",
       "inconsistentDayKind": "當天已有不同日別的班次",
-      "payrollLocked": "薪資已發布",
+      "payrollLocked": "薪資單已發給員工",
       "reservedMakeupRest": "與補假重疊",
       "overlappingShift": "已有班次",
       "overlappingLeave": "已請假",

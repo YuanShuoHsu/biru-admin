@@ -14,7 +14,7 @@ import {
   openFromRow,
   rowOf,
 } from "./dialogs";
-import { pendingItemOf } from "./pages";
+import { openEmployee, pendingItemOf } from "./pages";
 import {
   type AttendanceApi,
   type Employee,
@@ -388,11 +388,10 @@ test("registers children, corrects one and undoes a deletion", async ({
     hiredAt: at(addDays(today(), -800), "00:00"),
   });
 
-  await open(page, "settings/employees", store.slug);
-  const dialog = await openFromRow(
+  await openEmployee(page, store.slug, employee.name);
+  const dialog = await openDialog(
     page,
-    page.getByRole("row").filter({ hasText: employee.email }),
-    "Children",
+    "Edit children",
     `Children of ${employee.name}`,
   );
   const reference = dialog.getByRole("textbox", {

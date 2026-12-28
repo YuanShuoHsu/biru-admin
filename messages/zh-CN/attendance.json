@@ -165,7 +165,21 @@
     },
     "label": "员工管理",
     "created": "已新增员工 {name}",
-    "updated": "已更新员工 {name}"
+    "updated": "已更新员工 {name}",
+    "special": {
+      "label": "特殊情况",
+      "description": "怀孕、哺乳、育儿减少工时、岁时祭仪假"
+    },
+    "sections": {
+      "basic": "基本资料",
+      "manageLeave": "管理假期额度",
+      "pay": "薪资与投保",
+      "editPay": "编辑薪资与投保",
+      "payEmpty": "还没设置薪资，设置后才能试算工资单。",
+      "health": "健检与训练",
+      "editChildren": "编辑子女资料",
+      "childrenEmpty": "没有登记子女资料。"
+    }
   },
   "employerPension": "雇主提缴",
   "employerCost": {
@@ -198,7 +212,7 @@
   "enabled": "启用",
   "endsAt": "结束时间",
   "errors": {
-    "averageWageStatementsRequired": "计算资遣费或预告工资需要离职前六个月内已发布的薪资单，请先发布前几个月的薪资单。",
+    "averageWageStatementsRequired": "计算资遣费或预告工资需要离职前六个月内已发给员工的工资单，请先把前几个月的工资单发给员工。",
     "belowMinimumWage": "薪资设置低于当期最低工资。",
     "birthDateRequired": "请先在员工资料填写生日，系统才能判断童工与保险年龄限制。",
     "calendarLeavePayRequired": "产假事件须由 owner 设置核定每日全薪，给薪比例由工龄自动计算。",
@@ -240,7 +254,7 @@
     "parentalChildUnassigned": "尚未确认子女归户",
     "parentalReturnPending": "已有待审核的复职申请，请先处理。",
     "partTimeLadderRequiresPartTime": "部分工时级距只适用于每周工时未满 40 小时的员工。",
-    "payrollBlocked": "有待处理项目，不能复核或发布。",
+    "payrollBlocked": "有事情要先处理，才能确认金额或发给员工",
     "payrollPeriodOpen": "薪资月份尚未结束。",
     "payrollRuleSetStale": "计薪规则超过一个月未与官方公告核对，请先更新规则。",
     "paydayRequired": "请先到「打卡、发薪和投保」填写发薪日，系统才能认定给付日与扣缴年度。",
@@ -545,17 +559,40 @@
   "payroll": {
     "label": "薪资",
     "draftReason": "试算说明",
-    "drafted": "已建立 {name} {month} 的工资单草稿",
+    "drafted": "已试算 {name} {month} 的工资单",
     "termsUpdated": "已更新 {name} 的薪资与投保设置",
-    "draftedAll": "已建立 {month} 共 {count} 张工资单草稿",
-    "notDraft": "这张工资单已不是草稿，没有重新试算。",
+    "draftedAll": "已试算 {month} 共 {count} 张工资单",
+    "notDraft": "这张工资单已确认过，没有重新试算。",
     "recalculate": "重新试算",
-    "reviewSelected": "复核所选（{count}）",
-    "publishSelected": "发布所选（{count}）",
-    "reviewedCount": "已复核 {count} 张工资单",
-    "publishedCount": "已发布 {count} 张工资单",
+    "reviewSelected": "确认所选（{count}）",
+    "publishSelected": "把所选发给员工（{count}）",
+    "reviewedCount": "已确认 {count} 张工资单",
+    "publishedCount": "已把 {count} 张工资单发给员工",
     "violations": "已发生的劳动条件违规",
-    "acknowledgeViolations": "我已确认上述违规确实发生，照实发薪并留下确认记录"
+    "acknowledgeViolations": "我已确认上述违规确实发生，照实发薪并留下确认记录",
+    "actions": {
+      "draft": "试算",
+      "review": "确认金额",
+      "publish": "发给员工",
+      "resolve": "去处理"
+    },
+    "steps": {
+      "draft": "试算",
+      "review": "确认金额",
+      "publish": "发给员工"
+    },
+    "draftAll": "试算全部",
+    "reviewAll": "确认全部（{count}）",
+    "publishAll": "全部发给员工（{count}）",
+    "allPublished": "这个月的工资单都发给员工了。",
+    "noEmployees": "这个月没有在职的员工。",
+    "undrafted": "还没试算",
+    "blockers": "有 {count} 件事要先处理",
+    "records": "所有工资单",
+    "moreTerms": {
+      "label": "少用的设置",
+      "description": "未足月算法、免投保身份、雇主提缴比例、备注"
+    }
   },
   "payrollLine": {
     "options": {
@@ -588,9 +625,9 @@
   },
   "payrollStatus": {
     "options": {
-      "draft": "试算草稿",
-      "published": "已发布",
-      "reviewed": "已复核"
+      "draft": "待确认",
+      "published": "已发给员工",
+      "reviewed": "待发给员工"
     }
   },
   "payrollTerms": "薪资与投保设置",
@@ -601,7 +638,6 @@
     "storeLabel": "每月发薪"
   },
   "pensionBasis": "劳退月提缴工资（{currency}）",
-  "publish": "发布工资单",
   "radiusMeters": {
     "label": "允许半径（米）"
   },
@@ -1089,7 +1125,7 @@
     "salaryCents": "当月支付的应税薪资总额",
     "insuredCents": "受雇者健保投保金额总额",
     "premiumCents": "应缴补充保费",
-    "unpublished": "{count} 位员工本月薪资单尚未发布，投保金额总额可能不完整。"
+    "unpublished": "{count} 位员工本月的工资单还没发给员工，投保金额总额可能不完整。"
   },
   "copyWeek": {
     "weeks": "复制周数",
@@ -1110,7 +1146,7 @@
       "shiftTooLong": "班次过长",
       "scheduledDailyHoursExceeded": "当日工时超过 12 小时",
       "inconsistentDayKind": "当天已有不同日别的班次",
-      "payrollLocked": "薪资已发布",
+      "payrollLocked": "工资单已发给员工",
       "reservedMakeupRest": "与补假重叠",
       "overlappingShift": "已有班次",
       "overlappingLeave": "已请假",

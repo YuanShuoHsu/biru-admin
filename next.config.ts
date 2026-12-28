@@ -87,6 +87,12 @@ const nextConfig: NextConfig = {
         destination: "/:locale/attendance/pending/parental-returns/:path+",
         permanent: false,
       },
+      {
+        source: "/:locale/attendance/payroll/statements/:id/audit-logs",
+        destination:
+          "/:locale/attendance/payroll/statements/records/:id/audit-logs",
+        permanent: false,
+      },
     ];
   },
   // https://nextjs.org/docs/app/api-reference/components/image#remotepatterns

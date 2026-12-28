@@ -2,8 +2,14 @@ import { type Locator, type Page, expect } from "@playwright/test";
 
 import type { AttendanceEmployee, AttendanceMember } from "@/types/attendance";
 
-import { confirmDialog, fillDate, openFromRow } from "./dialogs";
-import { navLink, openDrawer, openPending, pendingItemOf } from "./pages";
+import { confirmDialog, fillDate, openDialog, openFromRow } from "./dialogs";
+import {
+  navLink,
+  openDrawer,
+  openEmployee,
+  openPending,
+  pendingItemOf,
+} from "./pages";
 import {
   addDays,
   at,
@@ -92,7 +98,8 @@ test("sets a member up as an employee, records the end of employment and removes
   });
 
   await test.step("edit the job title and end of employment", async () => {
-    const dialog = await openFromRow(page, row, "Edit employee");
+    await openEmployee(page, store.slug, colleague.name);
+    const dialog = await openDialog(page, "Edit employee");
     await dialog.getByRole("textbox", { name: "Job title" }).fill("Barista");
     await fillDate(page, dialog, "Employment end", dateDigits(leavesOn));
     await dialog.getByRole("combobox", { name: "Termination reason" }).click();
@@ -113,11 +120,14 @@ test("sets a member up as an employee, records the end of employment and removes
   });
 
   await test.step("remove the unused setup", async () => {
-    await openFromRow(page, row, "Delete employee setup");
+    await openDialog(page, "Delete employee setup");
     await confirmDialog(page, "Delete employee setup");
 
     await expect(
       page.getByText(`Deleted the employee setup for ${colleague.name}`),
+    ).toBeVisible();
+    await expect(
+      row.getByRole("button", { name: "Add employee" }),
     ).toBeVisible();
     expect(await member()).toMatchObject({
       employee: null,
@@ -147,14 +157,12 @@ test("records, corrects and voids health checks and hygiene training", async ({
   const records = async (path: string) =>
     storeAdmin.get(`${attendance.url}/employees/${employee.id}/${path}`);
 
-  await openEmployees(page, store.slug);
-  const row = rowOfEmail(page, employee.email);
+  await openEmployee(page, store.slug, employee.name);
   expect(await statusOf()).toEqual(["invalid", "invalid"]);
 
   await test.step("health check", async () => {
-    const dialog = await openFromRow(
+    const dialog = await openDialog(
       page,
-      row,
       "Health checks",
       `Health checks for ${employee.name}`,
     );
@@ -189,9 +197,8 @@ test("records, corrects and voids health checks and hygiene training", async ({
   });
 
   await test.step("hygiene training", async () => {
-    const dialog = await openFromRow(
+    const dialog = await openDialog(
       page,
-      row,
       "Hygiene training",
       `Hygiene training for ${employee.name}`,
     );

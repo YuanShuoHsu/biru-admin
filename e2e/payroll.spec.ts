@@ -15,6 +15,7 @@ import {
   openFromRow,
   rowOf,
 } from "./dialogs";
+import { openEmployee } from "./pages";
 import {
   type AttendanceApi,
   addDays,
@@ -78,6 +79,34 @@ const workOneDay = async (
   return workday;
 };
 
+const saveTerms = async (
+  storeAdmin: APIRequestContext,
+  payrollUrl: string,
+  employeeId: string,
+  month: string,
+) => {
+  await json(
+    await storeAdmin.put(`${payrollUrl}/terms`, {
+      data: {
+        allowanceCents: "0",
+        effectiveFrom: `${month}-01`,
+        employeeId,
+        insurance: {
+          employerPercent: 6,
+          healthDependents: 0,
+          taxMethod: "resident5",
+          voluntaryHealthInsurance: false,
+          voluntaryPercent: 0,
+          withholdingDependents: 0,
+        },
+        otherDeductionCents: "0",
+        salaryCents: "4800000",
+        salaryType: "monthly",
+      },
+    }),
+  );
+};
+
 const open = (page: Page, path: string, slug: string) =>
   page.goto(`/en/attendance/${path}?organization=${slug}`);
 
@@ -100,6 +129,10 @@ test("pays last month: pay settings, blocked draft, review, publish and payslip"
     listOf<PayrollStatement>(storeAdmin, `${payrollUrl}/statements`);
 
   await open(page, "payroll/statements", store.slug);
+  const item = page
+    .getByRole("list", { name: "Employee" })
+    .getByRole("listitem")
+    .filter({ hasText: employee.name });
 
   await test.step("set the monthly salary", async () => {
     const dialog = await openDialog(page, "Pay and insurance settings");
@@ -134,18 +167,19 @@ test("pays last month: pay settings, blocked draft, review, publish and payslip"
   });
 
   await test.step("a draft says what is still missing", async () => {
-    const dialog = await openDialog(page, "Draft calculation");
     // 預設試算上個月
-    await dialog.getByRole("combobox", { name: "Employee" }).click();
-    await page.getByRole("option").filter({ hasText: employee.email }).click();
-    await dialog.getByRole("button", { name: "Save" }).click();
-
+    const dialog = await openFromRow(page, item, "Calculate");
+    await expect(
+      dialog.getByRole("combobox", { name: "Employee" }),
+    ).toContainText(employee.email);
+    await dialog.getByRole("button", { name: "Calculate" }).click();
     await expect(dialog).toBeHidden();
 
     const blockers = await openFromRow(
       page,
-      page.getByRole("row"),
-      "Resolve the listed issues before review or publication.",
+      item,
+      "Fix issues",
+      "Fix the open issues before confirming or publishing",
     );
     await expect(blockers.getByText(/^Set the payday/)).toBeVisible();
     await expect(
@@ -169,10 +203,8 @@ test("pays last month: pay settings, blocked draft, review, publish and payslip"
   );
 
   await test.step("recalculate once it is fixed", async () => {
-    await page
-      .getByRole("row")
-      .getByLabel("Recalculate", { exact: true })
-      .click();
+    const dialog = await openFromRow(page, item, "Recalculate", "Calculate");
+    await dialog.getByRole("button", { name: "Calculate" }).click();
     await expect.poll(statements).toMatchObject([
       {
         month,
@@ -193,17 +225,20 @@ test("pays last month: pay settings, blocked draft, review, publish and payslip"
   });
 
   await test.step("review and publish", async () => {
-    const reviewing = await openFromRow(page, page.getByRole("row"), "Approve");
-    await reviewing.getByRole("button", { name: "Save" }).click();
-    await expect(page.getByText("Reviewed 1 payslip")).toBeVisible();
+    const reviewing = await openFromRow(page, item, "Confirm amount");
+    await reviewing.getByRole("button", { name: "Confirm amount" }).click();
+    await expect(page.getByText("Confirmed 1 payslip")).toBeVisible();
 
-    const publishing = await openFromRow(
+    const publishing = await openDialog(
       page,
-      page.getByRole("row"),
-      "Publish payslip",
+      "Publish all (1)",
+      "Publish to staff",
     );
-    await publishing.getByRole("button", { name: "Save" }).click();
+    await publishing.getByRole("button", { name: "Publish to staff" }).click();
     await expect(page.getByText("Published 1 payslip")).toBeVisible();
+    await expect(
+      page.getByText("All payslips for this month are published."),
+    ).toBeVisible();
     expect(await statements()).toMatchObject([{ status: "published" }]);
   });
 
@@ -326,26 +361,7 @@ test("fills in the filing details and downloads the yearly withholding file", as
   await saveEmployee(storeAdmin, attendance, employee.request, {
     hiredAt: at(addDays(today(), -100), "00:00"),
   });
-  await json(
-    await storeAdmin.put(`${payrollUrl}/terms`, {
-      data: {
-        allowanceCents: "0",
-        effectiveFrom: `${month}-01`,
-        employeeId: employee.id,
-        insurance: {
-          employerPercent: 6,
-          healthDependents: 0,
-          taxMethod: "resident5",
-          voluntaryHealthInsurance: false,
-          voluntaryPercent: 0,
-          withholdingDependents: 0,
-        },
-        otherDeductionCents: "0",
-        salaryCents: "4800000",
-        salaryType: "monthly",
-      },
-    }),
-  );
+  await saveTerms(storeAdmin, payrollUrl, employee.id, month);
   await workOneDay(
     attendance,
     employee.request,
@@ -544,6 +560,7 @@ test("a store manager cannot open payroll, withholding or attendance settings", 
   const staffPage = await newStaffPage(browser, employee);
   for (const path of [
     "payroll/statements",
+    "payroll/statements/records",
     "payroll/earning-types",
     "payroll/withholding",
     "settings/general",
@@ -562,4 +579,95 @@ test("a store manager cannot open payroll, withholding or attendance settings", 
     `${payrollUrl}/withholding-certificates?year=${today().slice(0, 4)}`,
   ])
     expect((await employee.request.get(url)).status()).toBe(403);
+});
+
+test("reviews and publishes selected payslips from the full list", async ({
+  attendance,
+  employee,
+  page,
+  store,
+  storeAdmin,
+}) => {
+  test.slow();
+
+  const payrollUrl = payrollUrlOf(attendance.url);
+  const month = lastMonth();
+  await saveEmployee(storeAdmin, attendance, employee.request, {
+    hiredAt: at(addDays(today(), -100), "00:00"),
+  });
+  await saveTerms(storeAdmin, payrollUrl, employee.id, month);
+  await workOneDay(
+    attendance,
+    employee.request,
+    employee.id,
+    storeAdmin,
+    month,
+  );
+  await json(
+    await storeAdmin.post(`${payrollUrl}/statements`, {
+      data: { employeeId: employee.id, idempotencyKey: randomUUID(), month },
+    }),
+  );
+
+  await open(page, "payroll/statements/records", store.slug);
+  for (const [button, title, message, status] of [
+    [
+      "Confirm selected (1)",
+      "Confirm amount",
+      "Confirmed 1 payslip",
+      "reviewed",
+    ],
+    [
+      "Publish selected (1)",
+      "Publish to staff",
+      "Published 1 payslip",
+      "published",
+    ],
+  ])
+    await test.step(status, async () => {
+      const row = page.getByRole("row").filter({ hasText: employee.email });
+      await expect(async () => {
+        await row.getByRole("checkbox").check({ timeout: 1_000 });
+        await expect(page.getByRole("button", { name: button })).toBeEnabled({
+          timeout: 1_000,
+        });
+      }).toPass();
+      const dialog = await openDialog(page, button, title);
+      await dialog.getByRole("button", { name: title }).click();
+      await expect(page.getByText(message)).toBeVisible();
+      expect(
+        await listOf<PayrollStatement>(storeAdmin, `${payrollUrl}/statements`),
+      ).toMatchObject([{ status }]);
+    });
+});
+
+test("shows the new salary on the employee page once it is saved", async ({
+  attendance,
+  employee,
+  page,
+  store,
+  storeAdmin,
+}) => {
+  await saveEmployee(storeAdmin, attendance, employee.request, {
+    hiredAt: at(addDays(today(), -100), "00:00"),
+  });
+
+  await openEmployee(page, store.slug, employee.name);
+  const pay = page.getByRole("region", { name: "Pay and insurance" });
+  await expect(pay.getByText("50,000")).toBeHidden();
+
+  const dialog = await openDialog(
+    page,
+    "Edit pay and insurance",
+    "Pay and insurance settings",
+  );
+  await expect(
+    dialog.getByRole("textbox", {
+      name: "Insurance, tax and adjustment evidence",
+    }),
+  ).toBeHidden();
+  await dialog.getByRole("textbox", { name: /^Monthly salary/ }).fill("50000");
+  await dialog.getByRole("button", { name: "Save" }).click();
+
+  await expect(pay.getByText("50,000", { exact: false }).first()).toBeVisible();
 });

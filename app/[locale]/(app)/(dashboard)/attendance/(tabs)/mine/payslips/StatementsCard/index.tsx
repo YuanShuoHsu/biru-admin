@@ -7,9 +7,9 @@ import { useFormatter, useTranslations } from "next-intl";
 
 import { STORE_TIMEZONE } from "@/constants/timezone";
 
-import { useFieldsDialog } from "@/hooks/useFieldsDialog";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 import { useMonthFormat } from "@/hooks/useMonthFormat";
+import { usePayslipDialog } from "@/hooks/usePayslipDialog";
 
 import {
   Button,
@@ -25,7 +25,7 @@ import { styled } from "@mui/material/styles";
 
 import type { PayrollStatementListItem } from "@/types/attendance";
 
-import { fromCents, getPayrollFields } from "@/utils/attendance";
+import { fromCents } from "@/utils/attendance";
 
 dayjs.extend(utc);
 dayjs.extend(timezonePlugin);
@@ -52,7 +52,7 @@ const StatementsCard = ({
   onLoadMore,
   statements,
 }: StatementsCardProps) => {
-  const showFields = useFieldsDialog();
+  const showPayslip = usePayslipDialog(currency);
 
   const format = useFormatter();
   const formatMoney = useFormatMoney();
@@ -71,17 +71,6 @@ const StatementsCard = ({
     paidOn
       ? format.dateTime(dayjs.tz(paidOn, STORE_TIMEZONE).toDate(), "date")
       : "";
-
-  const handleView = (statement: PayrollStatementListItem) =>
-    showFields(
-      `${tAttendance("payslips.label")} ${monthOf(statement)}`,
-      [
-        [tAttendance("paidOn"), paidOnOf(statement)],
-        ...getPayrollFields(tAttendance, format, money).map(
-          ({ getValue, label }) => [label, getValue(statement.snapshot)],
-        ),
-      ].filter(([, value]) => value && value !== money("0")),
-    );
 
   return (
     <Card variant="outlined">
@@ -113,7 +102,7 @@ const StatementsCard = ({
                       </>
                     }
                   />
-                  <Button onClick={() => handleView(statement)} size="small">
+                  <Button onClick={() => showPayslip(statement)} size="small">
                     {tAttendance("payslips.view")}
                   </Button>
                 </StatementListItem>

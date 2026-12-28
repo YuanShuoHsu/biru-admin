@@ -22,7 +22,7 @@ const TitleStack = styled(Stack)(({ theme }) => ({
   gap: theme.spacing(1),
 }));
 
-const PendingListItem = styled(ListItem)(({ theme }) => ({
+const StyledListItem = styled(ListItem)(({ theme }) => ({
   flexWrap: "wrap",
   gap: theme.spacing(1),
 }));
@@ -38,7 +38,7 @@ const ActionsStack = styled(Stack)(({ theme }) => ({
   gap: theme.spacing(1),
 }));
 
-export interface PendingItem {
+export interface ActionListItem {
   actions: {
     label: string;
     onClick: () => void;
@@ -49,12 +49,12 @@ export interface PendingItem {
   title: string;
 }
 
-interface PendingCardProps {
-  items: PendingItem[];
+interface ActionListCardProps {
+  items: ActionListItem[];
   title: string;
 }
 
-const PendingCard = ({ items, title }: PendingCardProps) => (
+const ActionListCard = ({ items, title }: ActionListCardProps) => (
   <Card variant="outlined">
     <CardContent>
       <ContentStack>
@@ -66,7 +66,7 @@ const PendingCard = ({ items, title }: PendingCardProps) => (
         </TitleStack>
         <List aria-label={title} disablePadding>
           {items.map(({ actions, details, id, title }, index) => (
-            <PendingListItem
+            <StyledListItem
               disableGutters
               divider={index < items.length - 1}
               key={id}
@@ -97,7 +97,7 @@ const PendingCard = ({ items, title }: PendingCardProps) => (
                   </Button>
                 ))}
               </ActionsStack>
-            </PendingListItem>
+            </StyledListItem>
           ))}
         </List>
       </ContentStack>
@@ -105,4 +105,4 @@ const PendingCard = ({ items, title }: PendingCardProps) => (
   </Card>
 );
 
-export default PendingCard;
+export default ActionListCard;

@@ -165,7 +165,21 @@
     },
     "label": "従業員管理",
     "created": "従業員 {name} を追加しました",
-    "updated": "従業員 {name} を更新しました"
+    "updated": "従業員 {name} を更新しました",
+    "special": {
+      "label": "特別な事情",
+      "description": "妊娠・授乳・育児のための時短・先住民族の祭儀休暇"
+    },
+    "sections": {
+      "basic": "基本情報",
+      "manageLeave": "休暇残高を管理",
+      "pay": "給与と保険",
+      "editPay": "給与・保険を編集",
+      "payEmpty": "給与がまだ設定されていません。設定すると給与明細を試算できます。",
+      "health": "健康診断と研修",
+      "editChildren": "子どもの情報を編集",
+      "childrenEmpty": "登録された子どもの情報はありません。"
+    }
   },
   "employerPension": "雇用主年金拠出",
   "employerCost": {
@@ -240,7 +254,7 @@
     "parentalChildUnassigned": "子どもの関連付けが必要です",
     "parentalReturnPending": "審査待ちの復職申請を先に処理してください。",
     "partTimeLadderRequiresPartTime": "パートタイム等級は週 40 時間未満の従業員にのみ適用できます。",
-    "payrollBlocked": "確認・公開前に問題を解決してください。",
+    "payrollBlocked": "金額の確認や公開の前に、対応が必要な項目があります",
     "payrollPeriodOpen": "給与対象月が終了していません。",
     "payrollRuleSetStale": "給与計算ルールが 1 か月以上公式発表と照合されていません。先にルールを更新してください。",
     "paydayRequired": "「打刻・給与支給日・保険」で給与支給日を設定すると、支払日と源泉徴収の年度を判定できます。",
@@ -545,17 +559,40 @@
   "payroll": {
     "label": "給与",
     "draftReason": "試算メモ",
-    "drafted": "{name} の {month} の給与明細を下書きしました",
+    "drafted": "{name} の {month} の給与明細を試算しました",
     "termsUpdated": "{name} の給与・保険設定を更新しました",
-    "draftedAll": "{month} の給与明細 {count} 件を下書きしました",
-    "notDraft": "この給与明細はすでに下書きではないため、再試算しませんでした。",
+    "draftedAll": "{month} の給与明細 {count} 件を試算しました",
+    "notDraft": "この給与明細は確認済みのため、再試算しませんでした。",
     "recalculate": "再試算",
     "reviewSelected": "選択した項目を確認（{count}）",
     "publishSelected": "選択した項目を公開（{count}）",
     "reviewedCount": "給与明細 {count} 件を確認しました",
     "publishedCount": "給与明細 {count} 件を公開しました",
     "violations": "既に発生した労働条件違反",
-    "acknowledgeViolations": "上記の違反が実際に発生したことを確認し、記録どおり給与を支払い、確認記録を残します"
+    "acknowledgeViolations": "上記の違反が実際に発生したことを確認し、記録どおり給与を支払い、確認記録を残します",
+    "actions": {
+      "draft": "試算",
+      "review": "金額を確認",
+      "publish": "従業員に公開",
+      "resolve": "問題を解決"
+    },
+    "steps": {
+      "draft": "試算",
+      "review": "金額を確認",
+      "publish": "従業員に公開"
+    },
+    "draftAll": "全員分を試算",
+    "reviewAll": "すべて確認（{count}）",
+    "publishAll": "すべて公開（{count}）",
+    "allPublished": "この月の給与明細はすべて公開済みです。",
+    "noEmployees": "この月に在籍している従業員はいません。",
+    "undrafted": "まだ試算していません",
+    "blockers": "先に対応が必要な項目が {count} 件あります",
+    "records": "すべての給与明細",
+    "moreTerms": {
+      "label": "あまり使わない設定",
+      "description": "月途中の計算方法、保険の適用除外、事業主の拠出率、備考"
+    }
   },
   "payrollLine": {
     "options": {
@@ -588,9 +625,9 @@
   },
   "payrollStatus": {
     "options": {
-      "draft": "計算下書き",
+      "draft": "確認待ち",
       "published": "公開済み",
-      "reviewed": "確認済み"
+      "reviewed": "公開待ち"
     }
   },
   "payrollTerms": "給与・保険設定",
@@ -601,7 +638,6 @@
     "storeLabel": "毎月の給与支給"
   },
   "pensionBasis": "年金拠出基準（{currency}）",
-  "publish": "給与明細を公開",
   "radiusMeters": {
     "label": "許容半径（m）"
   },

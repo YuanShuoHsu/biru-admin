@@ -15,6 +15,7 @@ import {
   useWatch,
 } from "react-hook-form";
 
+import MoreFields from "../../../../MoreFields";
 import { type EmployeeForm, useEmployeeFormSchema } from "./definitions";
 
 import FormBox from "@/components/FormBox";
@@ -82,6 +83,13 @@ const StyledButton = styled(Button)({
 });
 
 const NoSelectIcon = () => null;
+
+const SPECIAL_FIELDS = [
+  "pregnancyPeriods",
+  "nursingPeriods",
+  "childcareReductionPeriods",
+  "indigenousHolidays",
+] as const;
 
 interface PeriodFieldsProps {
   control: Control<EmployeeForm>;
@@ -482,16 +490,6 @@ const EmployeeDialog = ({
       {legalStatus === "foreignStudent" && (
         <PeriodFields name="studentVacations" {...periodFieldsProps} />
       )}
-      <PeriodFields name="pregnancyPeriods" {...periodFieldsProps} />
-      <PeriodFields name="nursingPeriods" {...periodFieldsProps} />
-      {!!employee && (
-        <PeriodFields
-          hint={tAttendance("childcareReductionPeriods.hint")}
-          name="childcareReductionPeriods"
-          {...periodFieldsProps}
-        />
-      )}
-      <IndigenousHolidayFields {...periodFieldsProps} />
       {(["regularLeaveWeekday", "restDayWeekday"] as const).map((name) => (
         <TextField
           error={!!errors[name]}
@@ -615,6 +613,23 @@ const EmployeeDialog = ({
           value={terminationNoticedAt ? dayjs(terminationNoticedAt) : null}
         />
       )}
+      <MoreFields
+        description={tAttendance("employees.special.description")}
+        filled={SPECIAL_FIELDS.some((name) => employee?.[name].length)}
+        invalid={SPECIAL_FIELDS.some((name) => errors[name])}
+        title={tAttendance("employees.special.label")}
+      >
+        <PeriodFields name="pregnancyPeriods" {...periodFieldsProps} />
+        <PeriodFields name="nursingPeriods" {...periodFieldsProps} />
+        {!!employee && (
+          <PeriodFields
+            hint={tAttendance("childcareReductionPeriods.hint")}
+            name="childcareReductionPeriods"
+            {...periodFieldsProps}
+          />
+        )}
+        <IndigenousHolidayFields {...periodFieldsProps} />
+      </MoreFields>
     </FormBox>
   );
 };

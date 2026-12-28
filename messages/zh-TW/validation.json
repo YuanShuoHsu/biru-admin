@@ -469,7 +469,7 @@
     "sameAsStartTime": "結束時間不能與開始時間相同。"
   },
   "violationsAcknowledged": {
-    "required": "請確認上述違規後再覆核。"
+    "required": "請先勾選確認上述違規，才能確認金額。"
   },
   "printed": {
     "notSelected": "請選擇實際的列印結果。"

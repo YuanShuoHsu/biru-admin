@@ -473,7 +473,7 @@ test("exports each personnel list as CSV", async ({
     "leave/cases",
     "pending/parental-returns",
     "leave/annual-leave-notices",
-    "payroll/statements",
+    "payroll/statements/records",
   ])
     await test.step(path, async () => {
       await page.goto(`/en/attendance/${path}?organization=${store.slug}`);
