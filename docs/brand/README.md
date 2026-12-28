@@ -42,7 +42,7 @@ App 圖示參考 [logo.jpg](logo.jpg) 右下的小圖，把單色版的線稿改
 
 前台與後台的 favicon、iOS 主畫面圖示與 PWA 圖示都從這些檔案轉出，換圖時兩個 repo 的以下檔案一起更新：`app/icon.svg`、`app/apple-icon.png`、`app/favicon.ico`、`public/icon-192x192.png`、`public/icon-512x512.png`、`public/icon-maskable-192x192.png`、`public/icon-maskable-512x512.png`。前台用 App 圖示，後台用後台 App 圖示；`apple-icon.png` 與 `icon-maskable-*` 用全出血版，其餘用圓角方形版。
 
-網站頁首與前台頁尾的品牌圖示（兩個 repo 的 `components/BrandMark`）直接用 `public/icon-192x192.png`，換圖時不用另外處理。分享連結時的預覽圖 `app/[locale]/opengraph-image.jpg`（1200×630）是 [logo.svg](logo.svg) 置中放在奶泡白底上，兩個 repo 用同一張。
+網站頁首與前台頁尾的品牌圖示（兩個 repo 的 `components/BrandMark`）直接用 `public/icon-192x192.png`，換圖時不用另外處理。分享連結時的預覽圖 `app/opengraph-image.jpg`（1200×630）是 [logo.svg](logo.svg) 置中放在奶泡白底上，兩個 repo 用同一張。
 
 ### 配色
 
