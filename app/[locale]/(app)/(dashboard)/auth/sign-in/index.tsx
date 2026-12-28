@@ -159,12 +159,12 @@ const AuthSignIn = ({ redirectTo, rememberMe }: AuthSignInProps) => {
     }
 
     enqueueSnackbar(
-      <>
+      <span>
         {tAuth.rich("signIn.success", {
           bold: (chunks) => <strong>{chunks}</strong>,
           email,
         })}
-      </>,
+      </span>,
       { variant: "success" },
     );
 

@@ -53,12 +53,12 @@ export const useLogout = () => {
           await mutate((key) => !!data || key === deviceSessionsKey);
 
           enqueueSnackbar(
-            <>
+            <span>
               {tAuth.rich("signOut.success", {
                 bold: (chunks) => <strong>{chunks}</strong>,
                 email,
               })}
-            </>,
+            </span>,
             { variant: "success" },
           );
 

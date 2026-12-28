@@ -196,12 +196,12 @@ const AuthTwoFactor = ({
     }
 
     enqueueSnackbar(
-      <>
+      <span>
         {tAuth.rich("signIn.success", {
           bold: (chunks) => <strong>{chunks}</strong>,
           email: session?.user.email ?? "",
         })}
-      </>,
+      </span>,
       { variant: "success" },
     );
 

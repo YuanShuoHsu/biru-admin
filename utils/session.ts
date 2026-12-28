@@ -1,4 +1,5 @@
 import { cookies, headers } from "next/headers";
+import { redirect as redirectToStorefront } from "next/navigation";
 import { getLocale } from "next-intl/server";
 import { cache } from "react";
 import { unstable_serialize } from "swr";
@@ -25,6 +26,7 @@ import {
   activeMemberRoleKey,
   resolveDefaultOrganizationSlug,
 } from "@/utils/organizations";
+import { twoFactorSettingsHref } from "@/utils/storefront";
 
 const fetchSession = cache(async () => {
   const cookieStore = await cookies();
@@ -84,6 +86,9 @@ export const verifyAdminAccess = cache(async () => {
 
   const { canAccessAdmin, session } = data;
   if (canAccessAdmin && session && hasTwoFactorSession(session)) return;
+
+  if (canAccessAdmin && session && !session.user.twoFactorEnabled)
+    redirectToStorefront(twoFactorSettingsHref(await getLocale()));
 
   const pathname = !session
     ? "/auth/sign-in"

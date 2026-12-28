@@ -183,12 +183,12 @@ const AccountMenu = () => {
           await mutate(() => true);
 
           enqueueSnackbar(
-            <>
+            <span>
               {tAuth.rich("switchSession.success", {
                 bold: (chunks) => <strong>{chunks}</strong>,
                 email,
               })}
-            </>,
+            </span>,
             { variant: "success" },
           );
         },
