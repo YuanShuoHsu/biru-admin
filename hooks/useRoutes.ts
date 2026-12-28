@@ -1196,7 +1196,7 @@ const routes: Route[] = [
       {
         children: [
           {
-            icon: Stars,
+            icon: History,
             label: "auth.points.transactions.label",
             query: ["page", "pageSize"],
             segment: "transactions",
