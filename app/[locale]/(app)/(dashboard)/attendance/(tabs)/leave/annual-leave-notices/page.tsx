@@ -88,7 +88,6 @@ const AnnualLeaveNoticesContent = async ({
   return (
     <AnnualLeaveNotices
       {...props}
-      canViewAll
       key={props.organization.slug}
       rowCount={rowCount}
       rows={rows}
@@ -176,7 +175,7 @@ const AnnualLeaveNoticesPage = async ({
   );
 
   return (
-    <Suspense fallback={<AnnualLeaveNotices canViewAll loading />}>
+    <Suspense fallback={<AnnualLeaveNotices loading />}>
       <AnnualLeaveNoticesContent
         filterField={filterField}
         filterOperator={filterOperator}

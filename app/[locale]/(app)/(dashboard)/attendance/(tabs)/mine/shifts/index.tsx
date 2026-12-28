@@ -1,12 +1,9 @@
-// https://swr.vercel.app/docs/pagination#useswrinfinite
-
 "use client";
 
 import { useTranslations } from "next-intl";
-import useSWRInfinite from "swr/infinite";
 
 import AvailabilityCard from "./AvailabilityCard";
-import { getMyShiftsQuery, type MyShiftsPeriod } from "./definitions";
+import { getMyShiftsQuery } from "./definitions";
 import OpenShiftsCard from "./OpenShiftsCard";
 import PunchCard from "./PunchCard";
 import ReleaseDialog from "./ReleaseDialog";
@@ -17,6 +14,8 @@ import CorrectionDialog from "../../../CorrectionDialog";
 import EventsDialogContent from "../../../EventsDialogContent";
 import OvertimeDialog from "../../../OvertimeDialog";
 import LeaveDialog from "../requests/LeaveDialog";
+
+import { useAttendancePages } from "@/hooks/useAttendancePages";
 
 import { Alert, Grid } from "@mui/material";
 
@@ -30,41 +29,6 @@ import type {
   AttendanceShift,
   AttendanceShiftPage,
 } from "@/types/attendance";
-
-import { attendancePath } from "@/utils/attendance";
-import { getGridSearchParams } from "@/utils/dataGrid";
-
-const EMPTY_SHIFT_PAGE: AttendanceShiftPage = { data: [], total: 0 };
-
-const useMyShifts = (
-  organizationSlug: string | undefined,
-  period: MyShiftsPeriod,
-  initialPage: AttendanceShiftPage,
-) => {
-  const {
-    data: pages = [initialPage],
-    isValidating,
-    mutate,
-    setSize,
-    size,
-  } = useSWRInfinite<AttendanceShiftPage>(
-    (index: number) =>
-      organizationSlug
-        ? `${attendancePath(organizationSlug, "me", "shifts")}?${getGridSearchParams({ ...getMyShiftsQuery(period), page: index + 1 })}`
-        : null,
-    { fallbackData: [initialPage] },
-  );
-
-  const shifts = pages.flatMap(({ data }) => data);
-
-  return {
-    hasMore: shifts.length < (pages.at(-1)?.total ?? 0),
-    loadingMore: isValidating && pages.length < size,
-    mutate,
-    onLoadMore: () => void setSize(size + 1),
-    shifts,
-  };
-};
 
 interface MineProps {
   availability?: AttendanceAvailability;
@@ -88,23 +52,33 @@ const Mine = ({
   loading = false,
   openShifts,
   organizationSlug = "",
-  past: initialPast = EMPTY_SHIFT_PAGE,
+  past: initialPast,
   punchableShifts = [],
   terminated = false,
-  upcoming: initialUpcoming = EMPTY_SHIFT_PAGE,
+  upcoming: initialUpcoming,
 }: MineProps) => {
   const { setDialog } = useDialogStore((state) => state);
 
   const tAttendance = useTranslations("attendance");
 
-  const { mutate: mutateUpcoming, ...upcoming } = useMyShifts(
+  const {
+    mutate: mutateUpcoming,
+    rows: upcomingShifts,
+    ...upcoming
+  } = useAttendancePages(
     enabled ? organizationSlug : undefined,
-    "upcoming",
+    "shifts",
+    getMyShiftsQuery("upcoming"),
     initialUpcoming,
   );
-  const { mutate: mutatePast, ...past } = useMyShifts(
+  const {
+    mutate: mutatePast,
+    rows: pastShifts,
+    ...past
+  } = useAttendancePages(
     enabled || terminated ? organizationSlug : undefined,
-    terminated ? "all" : "past",
+    "shifts",
+    getMyShiftsQuery(terminated ? "all" : "past"),
     initialPast,
   );
 
@@ -188,6 +162,7 @@ const Mine = ({
             empty={tAttendance("mine.upcomingEmpty")}
             loading={loading}
             onAction={handleAction}
+            shifts={upcomingShifts}
             title={tAttendance("mine.fromToday")}
           />
         </>
@@ -227,6 +202,7 @@ const Mine = ({
           empty={tAttendance("mine.pastEmpty")}
           loading={loading}
           onAction={handleAction}
+          shifts={pastShifts}
           terminated={terminated}
           title={tAttendance("mine.past")}
         />

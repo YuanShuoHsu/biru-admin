@@ -136,7 +136,6 @@ const LeaveCasesContent = async ({
     <LeaveCases
       {...props}
       canReviewOwn={selfReviewAllowed.leaveCase}
-      canViewAll
       employeeId={employee?.id}
       employees={employees}
       key={props.organization.slug}
@@ -266,7 +265,7 @@ const LeaveCasesPage = async ({
   });
 
   return (
-    <Suspense fallback={<LeaveCases canViewAll loading />}>
+    <Suspense fallback={<LeaveCases loading />}>
       <LeaveCasesContent
         canAssignChild={hasRolePermission(memberRole, {
           leaveCase: ["update"],

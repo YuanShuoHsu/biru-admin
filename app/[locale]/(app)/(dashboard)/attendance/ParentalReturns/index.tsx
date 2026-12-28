@@ -71,7 +71,6 @@ const StyledIconButton = styled(IconButton, {
 interface ParentalReturnsProps {
   canReview?: boolean;
   canReviewOwn?: boolean;
-  canViewAll?: boolean;
   canViewAuditLog?: boolean;
   employeeId?: string;
   filterField?: AttendanceParentalReturnFilterField;
@@ -91,7 +90,6 @@ interface ParentalReturnsProps {
 const ParentalReturns = ({
   canReview = false,
   canReviewOwn = false,
-  canViewAll = false,
   canViewAuditLog = false,
   employeeId,
   filterField,
@@ -151,11 +149,7 @@ const ParentalReturns = ({
 
   const { download, downloading } = useCsvDownload();
 
-  const base = attendancePath(
-    organizationSlug,
-    canViewAll ? "org" : "me",
-    "return-requests",
-  );
+  const base = attendancePath(organizationSlug, "org", "return-requests");
 
   const {
     data: { data: rows, total: rowCount } = {
@@ -324,20 +318,16 @@ const ParentalReturns = ({
         resizable: false,
         sortable: false,
       },
-      ...(canViewAll
-        ? [
-            {
-              field: "employeeName",
-              filterOperators: stringFilterOperators,
-              headerName: tAttendance("employee"),
-            },
-            {
-              field: "employeeEmail",
-              filterOperators: stringFilterOperators,
-              headerName: tAttendance("account"),
-            },
-          ]
-        : []),
+      {
+        field: "employeeName",
+        filterOperators: stringFilterOperators,
+        headerName: tAttendance("employee"),
+      },
+      {
+        field: "employeeEmail",
+        filterOperators: stringFilterOperators,
+        headerName: tAttendance("account"),
+      },
       {
         field: "returnsAt",
         filterOperators: dateFilterOperators,
@@ -385,7 +375,6 @@ const ParentalReturns = ({
     ],
     [
       availableActions,
-      canViewAll,
       canViewAuditLog,
       date,
       dateFilterOperators,
@@ -424,14 +413,13 @@ const ParentalReturns = ({
           toolbar: {
             exportDateField: "returnsAt",
             exportingCsv: downloading,
-            onExportCsv:
-              canViewAll && organization
-                ? (fileName) =>
-                    download(
-                      `${base}/export.csv?${getDataGridFilterSortParams(filterModel, sortModel, enumOptions)}`,
-                      fileName,
-                    )
-                : undefined,
+            onExportCsv: organization
+              ? (fileName) =>
+                  download(
+                    `${base}/export.csv?${getDataGridFilterSortParams(filterModel, sortModel, enumOptions)}`,
+                    fileName,
+                  )
+              : undefined,
           },
         }}
       />

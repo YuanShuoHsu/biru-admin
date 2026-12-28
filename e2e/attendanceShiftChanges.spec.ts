@@ -103,11 +103,10 @@ test("two employees swap shifts after the coworker and a manager agree", async (
 
   await test.step("the coworker agrees", async () => {
     await openMine(page, store.slug, "requests");
-    const dialog = await openFromRow(
-      page,
-      page.getByRole("row").nth(1),
-      "Agree to swap",
-    );
+    await expect(
+      page.getByRole("list", { name: "Waiting for your reply" }),
+    ).toBeVisible();
+    const dialog = await openDialog(page, "Agree to swap");
     await expect(dialog.getByText("Doctor visit")).toBeVisible();
     await confirmDialog(page, "Agree to swap");
     await expect(

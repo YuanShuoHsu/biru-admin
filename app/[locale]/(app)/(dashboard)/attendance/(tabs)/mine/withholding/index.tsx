@@ -32,6 +32,7 @@ import type { Organization } from "@/types/organizations";
 import { fromCents, payrollPath } from "@/utils/attendance";
 import { fetcher } from "@/utils/fetcher";
 import { getErrorMessage } from "@/utils/errors";
+import { printFields } from "@/utils/print";
 
 dayjs.extend(utc);
 dayjs.extend(timezonePlugin);
@@ -49,19 +50,6 @@ const FieldList = styled("dl")(({ theme }) => ({
 
   "& dd": { margin: 0 },
 }));
-
-const escapeHtml = (value: string) =>
-  value.replace(
-    /[&<>"']/g,
-    (char) =>
-      ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;",
-      })[char]!,
-  );
 
 interface MyWithholdingProps {
   certificates: MyWithholdingCertificate[];
@@ -187,25 +175,8 @@ const MyWithholding = ({
     ];
   };
 
-  const handlePrint = (certificate: MyWithholdingCertificate) => {
-    const title = titleOf(certificate);
-    const rows = fieldsOf(certificate)
-      .map(
-        ([label, value]) =>
-          `<tr><th>${escapeHtml(label)}</th><td>${escapeHtml(value)}</td></tr>`,
-      )
-      .join("");
-    const printWindow = window.open("", "_blank");
-
-    if (!printWindow) return;
-
-    printWindow.document.write(
-      `<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(title)}</title><style>body{font-family:sans-serif;padding:24px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #999;padding:8px;text-align:left}th{width:30%;background:#f4f4f4}</style></head><body><h1>${escapeHtml(title)}</h1><table>${rows}</table></body></html>`,
-    );
-    printWindow.document.close();
-    printWindow.focus();
-    printWindow.print();
-  };
+  const handlePrint = (certificate: MyWithholdingCertificate) =>
+    printFields(titleOf(certificate), fieldsOf(certificate));
 
   if (!certificates.length)
     return (

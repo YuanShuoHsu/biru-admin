@@ -7,57 +7,35 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import Requests from ".";
+import {
+  ALL_ROWS_QUERY,
+  LATEST_OVERTIME_QUERY,
+  SWAP_INVITATIONS_QUERY,
+} from "./definitions";
 
 import ErrorAlert from "@/components/ErrorAlert";
-
-import { MAX_PAGE_SIZE } from "@/constants/pagination";
 
 import { redirect } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 
-import {
-  attendanceRequestFilterFieldValues,
-  attendanceRequestSortFieldValues,
-  filterOperatorValues,
-} from "@/types/api";
-import type {
-  AttendanceLeaveCase,
-  AttendanceLeaveType,
-  AttendanceRequest,
-  AttendanceRequestFilterField,
-  AttendanceRequestSortField,
-} from "@/types/attendance";
-import type { FilterOperator, SortDirection } from "@/types/dataGrid";
 import type { Organization } from "@/types/organizations";
 
 import {
+  getAttendanceAnnualLeaveNotices,
   getAttendanceContext,
+  getAttendanceLeaveBalances,
   getAttendanceLeaveCases,
   getAttendanceLeaveTypes,
+  getAttendanceParentalChildren,
+  getAttendanceParentalReturns,
   getAttendanceRequests,
 } from "@/utils/attendance";
-import { getQuickFilterEnums, resolveGridSearchParams } from "@/utils/dataGrid";
-import {
-  getAttendanceLeaveTypeNameEnumOptions,
-  getAttendanceRequestEnumOptions,
-} from "@/utils/enumOptions";
-import { type FetchResult, settle } from "@/utils/fetcher";
+import { settle } from "@/utils/fetcher";
 import { getAttendanceAccess } from "@/utils/session";
 
 interface RequestsPageProps {
   params: Promise<{ locale: Locale }>;
-  searchParams: Promise<{
-    filterField?: string;
-    filterOperator?: string;
-    filterValue?: string;
-    organization?: string;
-    page?: string;
-    pageSize?: string;
-    quickFilterEnums?: string | string[];
-    quickFilterValue?: string;
-    sortBy?: string;
-    sortDirection?: string;
-  }>;
+  searchParams: Promise<{ organization?: string }>;
 }
 
 export const generateMetadata = async ({
@@ -72,183 +50,120 @@ export const generateMetadata = async ({
   return { title: tAttendance("requests.label") };
 };
 
+const getMyRequests = async (organizationSlug: string, init: RequestInit) => {
+  const { employee } = await getAttendanceContext(organizationSlug, init);
+
+  if (!employee) return { isEmployee: false };
+
+  const enabled = employee.status === "active";
+  const terminated = employee.status === "terminated";
+
+  const [
+    requests,
+    swapInvitations,
+    overtime,
+    leaveTypes,
+    balances,
+    leaveCases,
+    parentalReturns,
+    notices,
+    parentalChildren,
+  ] = await Promise.all([
+    enabled || terminated
+      ? getAttendanceRequests(organizationSlug, "me", {}, init)
+      : undefined,
+    enabled
+      ? getAttendanceRequests(
+          organizationSlug,
+          "me",
+          SWAP_INVITATIONS_QUERY,
+          init,
+        )
+      : undefined,
+    enabled
+      ? getAttendanceRequests(
+          organizationSlug,
+          "me",
+          LATEST_OVERTIME_QUERY,
+          init,
+        )
+      : undefined,
+    enabled
+      ? getAttendanceLeaveTypes(
+          organizationSlug,
+          { ...ALL_ROWS_QUERY, sortDirection: "asc" },
+          init,
+        )
+      : undefined,
+    getAttendanceLeaveBalances(organizationSlug, "me", ALL_ROWS_QUERY, init),
+    getAttendanceLeaveCases(organizationSlug, "me", ALL_ROWS_QUERY, init),
+    getAttendanceParentalReturns(organizationSlug, "me", ALL_ROWS_QUERY, init),
+    getAttendanceAnnualLeaveNotices(
+      organizationSlug,
+      "me",
+      ALL_ROWS_QUERY,
+      init,
+    ),
+    getAttendanceParentalChildren(organizationSlug, "me", ALL_ROWS_QUERY, init),
+  ]);
+
+  return {
+    balances: balances.balances,
+    enabled,
+    isEmployee: true,
+    leaveCases: leaveCases.leaveCases,
+    leaveTypes: leaveTypes?.leaveTypes,
+    notices: notices.notices,
+    overtime: overtime?.requests,
+    parentalChildren: parentalChildren.parentalChildren,
+    parentalReturns: parentalReturns.parentalReturns,
+    requests: requests && { data: requests.requests, total: requests.total },
+    swapInvitations: swapInvitations?.requests,
+    terminated,
+  };
+};
+
 interface RequestsContentProps {
-  filterField?: AttendanceRequestFilterField;
-  filterOperator?: FilterOperator;
-  filterValue?: string;
+  init: RequestInit;
   organization: Organization;
-  page: number;
-  pageSize: number;
-  quickFilterValue?: string;
-  results: Promise<
-    | {
-        enabled: boolean;
-        terminated: boolean;
-        fetched: [
-          FetchResult<{ requests: AttendanceRequest[]; total: number }>,
-          FetchResult<{ leaveTypes: AttendanceLeaveType[]; total: number }>,
-          FetchResult<{ leaveCases: AttendanceLeaveCase[]; total: number }>,
-        ];
-      }
-    | undefined
-  >;
-  sortBy?: AttendanceRequestSortField;
-  sortDirection?: SortDirection;
 }
 
 const RequestsContent = async ({
-  results: resultsPromise,
-  ...props
+  init,
+  organization,
 }: RequestsContentProps) => {
-  const results = await resultsPromise;
-  if (!results) return <ErrorAlert />;
-
-  const { enabled, fetched, terminated } = results;
-
-  const [
-    { data: requests, error },
-    { data: leaveTypePage, error: leaveTypesError },
-    { data: leaveCasePage, error: leaveCasesError },
-  ] = fetched;
-  if (error || leaveTypesError || leaveCasesError) return <ErrorAlert />;
-
-  const { requests: rows, total: rowCount } = requests;
-  const { leaveTypes } = leaveTypePage;
-  const { leaveCases } = leaveCasePage;
+  const { data, error } = await settle(getMyRequests(organization.slug, init));
+  if (error) return <ErrorAlert />;
 
   return (
-    <Requests
-      {...props}
-      enabled={enabled}
-      key={props.organization.slug}
-      leaveCases={leaveCases}
-      leaveTypes={leaveTypes}
-      rowCount={rowCount}
-      rows={rows}
-      terminated={terminated}
-    />
+    <Requests {...data} key={organization.slug} organization={organization} />
   );
 };
 
 const RequestsPage = async ({ params, searchParams }: RequestsPageProps) => {
-  const [cookieStore, { locale }, rawSearchParams] = await Promise.all([
-    cookies(),
-    params,
-    searchParams,
-  ]);
+  const [cookieStore, { locale }, { organization: organizationSlug }] =
+    await Promise.all([cookies(), params, searchParams]);
 
-  const fetchOptions = { headers: { cookie: cookieStore.toString() } };
-
-  const access = await getAttendanceAccess(rawSearchParams.organization);
+  const access = await getAttendanceAccess(organizationSlug);
 
   if (!access) notFound();
 
   const { organization } = access;
 
-  const {
-    filterField,
-    filterOperator,
-    filterValue,
-    page,
-    pageSize,
-    quickFilterValue,
-    redirectParams,
-    sortBy,
-    sortDirection,
-  } = resolveGridSearchParams({
-    searchParams: rawSearchParams,
-    sortFields: attendanceRequestSortFieldValues,
-    filterFields: attendanceRequestFilterFieldValues,
-    filterOperators: filterOperatorValues,
-    organizationSlug: organization.slug,
-  });
+  if (organizationSlug !== organization.slug) {
+    const params = new URLSearchParams({ organization: organization.slug });
 
-  if (redirectParams)
     redirect({
-      href: `/attendance/mine/requests?${redirectParams.toString()}`,
+      href: `/attendance/mine/requests?${params.toString()}`,
       locale,
     });
-
-  const tAttendance = await getTranslations({
-    locale,
-    namespace: "attendance",
-  });
-
-  const quickFilterEnums = quickFilterValue
-    ? getQuickFilterEnums(quickFilterValue, {
-        ...getAttendanceRequestEnumOptions(tAttendance),
-        ...getAttendanceLeaveTypeNameEnumOptions(tAttendance),
-      })
-    : [];
-
-  const results = settle(
-    getAttendanceContext(organization.slug, fetchOptions),
-  ).then(async ({ data: context }) => {
-    if (!context) return;
-
-    const enabled = context.employee?.status === "active";
-    const terminated = context.employee?.status === "terminated";
-
-    return {
-      enabled,
-      terminated,
-      fetched: await Promise.all([
-        settle(
-          enabled || terminated
-            ? getAttendanceRequests(
-                organization.slug,
-                "me",
-                {
-                  page,
-                  pageSize,
-                  filterField,
-                  filterOperator,
-                  filterValue,
-                  quickFilterEnums,
-                  quickFilterValue,
-                  sortBy,
-                  sortDirection,
-                },
-                fetchOptions,
-              )
-            : Promise.resolve({ requests: [], total: 0 }),
-        ),
-        settle(
-          enabled
-            ? getAttendanceLeaveTypes(
-                organization.slug,
-                { pageSize: MAX_PAGE_SIZE, sortDirection: "asc" },
-                fetchOptions,
-              )
-            : Promise.resolve({ leaveTypes: [], total: 0 }),
-        ),
-        settle(
-          enabled
-            ? getAttendanceLeaveCases(
-                organization.slug,
-                "me",
-                { pageSize: MAX_PAGE_SIZE },
-                fetchOptions,
-              )
-            : Promise.resolve({ leaveCases: [], total: 0 }),
-        ),
-      ]),
-    };
-  });
+  }
 
   return (
     <Suspense fallback={<Requests loading />}>
       <RequestsContent
-        filterField={filterField}
-        filterOperator={filterOperator}
-        filterValue={filterValue}
+        init={{ headers: { cookie: cookieStore.toString() } }}
         organization={organization}
-        page={page}
-        pageSize={pageSize}
-        quickFilterValue={quickFilterValue}
-        results={results}
-        sortBy={sortBy}
-        sortDirection={sortDirection}
       />
     </Suspense>
   );

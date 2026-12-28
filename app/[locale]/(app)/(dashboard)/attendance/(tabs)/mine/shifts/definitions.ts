@@ -15,7 +15,7 @@ import type { GridQuery } from "@/utils/dataGrid";
 dayjs.extend(utc);
 dayjs.extend(timezonePlugin);
 
-export type MyShiftsPeriod = "all" | "past" | "upcoming";
+type MyShiftsPeriod = "all" | "past" | "upcoming";
 
 export const getMyShiftsQuery = (
   period: MyShiftsPeriod,

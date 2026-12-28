@@ -105,7 +105,6 @@ const ParentalReturnsContent = async ({
     <ParentalReturns
       {...props}
       canReviewOwn={selfReviewAllowed.parentalReturn}
-      canViewAll
       employeeId={employee?.id}
       key={props.organization.slug}
       rowCount={rowCount}
@@ -193,7 +192,7 @@ const ParentalReturnsPage = async ({
   ]);
 
   return (
-    <Suspense fallback={<ParentalReturns canViewAll loading />}>
+    <Suspense fallback={<ParentalReturns loading />}>
       <ParentalReturnsContent
         canReview={hasRolePermission(memberRole, {
           parentalReturn: ["update"],
