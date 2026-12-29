@@ -55,6 +55,7 @@
   },
   "maxQuantity": "每项商品最多只能购买 {quantity} 件",
   "middleDot": "・",
+  "more": "更多",
   "multiply": "×",
   "notFound": {
     "description": "找不到您要的页面。",

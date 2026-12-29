@@ -387,9 +387,16 @@
   "leaveRequestHint": {
     "certified": "관리자가 의료 증빙을 확인합니다. 병가(입원 및 임신 안정 휴가 포함)는 연간 합계 30일까지 임금의 절반을 지급하며 초과분은 무급입니다.",
     "menstrual": "생리 휴가는 월 1일이며 임금의 절반을 지급하고, 연간 처음 3일은 병가에 포함되지 않으며 4일째부터 병가 30일에 포함됩니다.",
-    "parental": "관리자가 부여한 한도를 선택하고 전체 날짜로 입력하세요(자정, 종료일 제외).",
+    "parental": "관리자가 부여한 한도를 선택하세요. 이 휴가는 하루 단위로 신청합니다.",
     "sick": "병가(입원 및 임신 안정 휴가 포함)는 연간 합계 30일까지 임금의 절반을 지급하며 초과분은 무급입니다."
   },
+  "leaveSpan": {
+    "allDay": "종일",
+    "partial": "일부 시간",
+    "from": "시작일",
+    "to": "종료일"
+  },
+  "leaveEstimate": "이번 휴가로 {duration} 사용",
   "leaveType": {
     "label": "휴가 유형",
     "placeholder": "귀하의 휴가 유형을 선택해 주세요",
@@ -654,7 +661,7 @@
   "rejectCancellation": "취소 반려",
   "rejectRevocation": "철회에 동의하지 않음",
   "rejectSwap": "교환에 동의하지 않음",
-  "repeatWeeks": "주간 반복 횟수",
+  "repeatWeeks": "몇 주 연속",
   "reportedAt": "신고 일시",
   "remainingMinutes": "잔여 시간",
   "requests": {
@@ -745,6 +752,7 @@
     }
   },
   "save": "저장",
+  "submitRequest": "신청 보내기",
   "schedule": {
     "scheduledHours": "{hours}시간 배정됨",
     "moveShift": "근무 이동",
@@ -788,9 +796,25 @@
     "weekAbbreviation": "주",
     "weekNumber": "{weekNumber}주차",
     "copyWeek": "이번 주 근무 복사",
-    "shiftCreated": "{name}의 근무 {count}건을 추가했습니다",
+    "shiftCreated": "{name}의 {dates} 근무 {count}건을 추가했습니다",
     "shiftRestored": "{name}의 근무를 복원했습니다",
-    "recentTimes": "자주 쓰는 시간대"
+    "recentTimes": "자주 쓰는 시간대",
+    "mode": {
+      "label": "보기 방식",
+      "roster": "주간표",
+      "calendar": "캘린더"
+    },
+    "roster": {
+      "label": "주간 근무표",
+      "vacant": "채워야 할 근무",
+      "drafts": "초안 {count}건",
+      "addFor": "{name}의 {date} 근무 추가",
+      "addOn": "{date} 근무 추가",
+      "empty": "아직 근무가 없습니다",
+      "pendingSubstitute": "{holiday} 대체 휴일 미지정"
+    },
+    "shiftDays": "적용할 요일",
+    "notifyHint": "저장하면 직원에게 알림이 갑니다. 확정되지 않았다면 초안으로 저장하세요."
   },
   "scheduledTime": "예정 시간",
   "settings": {
@@ -1322,7 +1346,7 @@
     "conflict": "게시하기 전에 조정이 필요합니다: {reason}",
     "edit": "초안 수정",
     "delete": "초안 삭제",
-    "created": "{name}의 초안 {count}건을 추가했습니다",
+    "created": "{name}의 {dates} 초안 {count}건을 추가했습니다",
     "updated": "{name}의 초안을 업데이트했습니다",
     "deleted": "{name}의 초안을 삭제했습니다",
     "publish": "초안 게시",

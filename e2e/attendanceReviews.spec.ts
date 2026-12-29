@@ -60,7 +60,7 @@ test("a correction waits for another manager, who rejects it with a reason", asy
     const dialog = await openDialog(staffPage, "Correct punches", "Correction");
     // 打卡時間預設是排定的上下班時間
     await dialog.getByRole("textbox", { name: "Reason" }).fill("Forgot");
-    await dialog.getByRole("button", { name: "Save" }).click();
+    await dialog.getByRole("button", { name: "Submit request" }).click();
     await expect(dialog).toBeHidden();
 
     expect(await attendance.requests()).toMatchObject([

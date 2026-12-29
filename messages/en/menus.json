@@ -229,6 +229,10 @@
       "label": "Actions",
       "updateListing": {
         "title": "Edit listing"
+      },
+      "toggleAvailability": {
+        "label": "Serve {name}",
+        "success": "{name} is now {availability}"
       }
     },
     "followBrandPrice": "Follows the brand",
