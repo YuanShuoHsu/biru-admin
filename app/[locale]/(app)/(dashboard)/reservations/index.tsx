@@ -397,11 +397,13 @@ const Reservations = ({
                 />
               </Tooltip>
             )}
-            {row.closedBySpecialHours && (
-              <Tooltip title={tReservations("flags.closedBySpecialHours.hint")}>
+            {row.closedBy && (
+              <Tooltip
+                title={tReservations(`flags.closedBy.${row.closedBy}.hint`)}
+              >
                 <Chip
                   color="error"
-                  label={tReservations("flags.closedBySpecialHours.label")}
+                  label={tReservations(`flags.closedBy.${row.closedBy}.label`)}
                   size="small"
                   variant="outlined"
                 />
