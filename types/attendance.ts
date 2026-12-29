@@ -100,6 +100,8 @@ export type AttendanceRequest =
   components["schemas"]["AttendanceRequestResponseDto"];
 export type AttendanceRequestPage =
   components["schemas"]["AttendanceRequestsResponseDto"];
+export type AttendanceLeaveEstimate =
+  components["schemas"]["AttendanceLeaveEstimateResponseDto"];
 export type AttendanceLeaveType =
   components["schemas"]["AttendanceLeaveTypeResponseDto"];
 export type SaveAttendanceLeaveTypeDto =

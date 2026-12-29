@@ -95,7 +95,7 @@ const Mine = ({
     switch (action) {
       case "correction":
         return setDialog({
-          confirmText: tAttendance("save"),
+          confirmText: tAttendance("submitRequest"),
           content: <CorrectionDialog {...dialogProps} />,
           formId: "attendance-correction-form",
           open: true,
@@ -103,7 +103,7 @@ const Mine = ({
         });
       case "leave":
         return setDialog({
-          confirmText: tAttendance("save"),
+          confirmText: tAttendance("submitRequest"),
           content: (
             <LeaveDialog
               {...dialogProps}
@@ -117,7 +117,7 @@ const Mine = ({
         });
       case "overtime":
         return setDialog({
-          confirmText: tAttendance("save"),
+          confirmText: tAttendance("submitRequest"),
           content: <OvertimeDialog {...dialogProps} />,
           formId: "attendance-overtime-form",
           open: true,
@@ -125,7 +125,7 @@ const Mine = ({
         });
       case "release":
         return setDialog({
-          confirmText: tAttendance("save"),
+          confirmText: tAttendance("submitRequest"),
           content: <ReleaseDialog {...dialogProps} />,
           formId: "attendance-release-form",
           open: true,
@@ -133,7 +133,7 @@ const Mine = ({
         });
       case "swap":
         return setDialog({
-          confirmText: tAttendance("save"),
+          confirmText: tAttendance("submitRequest"),
           content: <SwapDialog {...dialogProps} />,
           formId: "attendance-swap-form",
           open: true,

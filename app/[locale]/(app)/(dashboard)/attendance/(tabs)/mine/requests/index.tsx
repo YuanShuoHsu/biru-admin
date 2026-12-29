@@ -159,7 +159,7 @@ const Requests = ({
 
   const handleCreateLeave = () =>
     setDialog({
-      confirmText: tAttendance("save"),
+      confirmText: tAttendance("submitRequest"),
       content: (
         <LeaveDialog
           leaveCases={leaveCases}
@@ -175,7 +175,7 @@ const Requests = ({
 
   const handleReturn = (request: AttendanceRequest) =>
     setDialog({
-      confirmText: tAttendance("save"),
+      confirmText: tAttendance("submitRequest"),
       content: (
         <ReturnDialog
           mutate={mutateAll}

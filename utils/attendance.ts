@@ -99,7 +99,15 @@ export const ATTENDANCE_CALENDAR_VIEWS = [
 
 export type AttendanceCalendarView = (typeof ATTENDANCE_CALENDAR_VIEWS)[number];
 
-export const DEFAULT_ATTENDANCE_CALENDAR_VIEW: AttendanceCalendarView = "week";
+export const ATTENDANCE_SCHEDULE_VIEWS = [
+  "roster",
+  ...ATTENDANCE_CALENDAR_VIEWS,
+] as const;
+
+export type AttendanceScheduleView = (typeof ATTENDANCE_SCHEDULE_VIEWS)[number];
+
+export const DEFAULT_ATTENDANCE_SCHEDULE_VIEW: AttendanceScheduleView =
+  "roster";
 
 export const ATTENDANCE_AGENDA_DAYS = 12;
 
@@ -121,7 +129,7 @@ export const attendanceCalendarDate = (date?: string) =>
 const sundayOf = (day: dayjs.Dayjs) => day.subtract(day.day(), "day");
 
 export const attendanceCalendarRange = (
-  view: AttendanceCalendarView,
+  view: AttendanceScheduleView,
   date: string,
 ) => {
   const day = dayjs.tz(date, STORE_TIMEZONE);
@@ -129,6 +137,7 @@ export const attendanceCalendarRange = (
   switch (view) {
     case "day":
       return { from: day, to: day.add(1, "day") };
+    case "roster":
     case "week":
       return { from: sundayOf(day), to: sundayOf(day).add(WEEK_DAYS, "day") };
     case "month":
