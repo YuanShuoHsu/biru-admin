@@ -26,10 +26,7 @@ const openStore = async (storeAdmin: APIRequestContext, id: string) => {
 const book = async (
   customer: APIRequestContext,
   slug: string,
-  {
-    name = "Amy",
-    startAt = `${storeDate(1)}T12:00:00+08:00`,
-  } = {},
+  { name = "Amy", startAt = `${storeDate(1)}T12:00:00+08:00` } = {},
 ) => {
   const booked = await customer.post(
     `${API_URL}/api/organizations/${slug}/reservations`,
