@@ -6,3 +6,4 @@ export type AdminReservationsResponse =
 export type MoveReservationDto = components["schemas"]["MoveReservationDto"];
 export type ReservationStatus = AdminReservation["status"];
 export type ReservedTable = components["schemas"]["ReservedTableDto"];
+export type SeatedReservation = components["schemas"]["SeatedReservationDto"];
