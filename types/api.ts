@@ -2906,6 +2906,129 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/ingredient-lots": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 跨門市查詢食材批次，可用供應商批號搜尋 */
+    get: operations["AdminIngredientTraceController_findLotEntries"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/ingredient-lots": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 查詢進貨、製作與入帳的批次，含已用完的 */
+    get: operations["IngredientTraceController_findLotEntries"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/ingredient-lots/{lotId}/orders": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * 從一批食材查可能用到的訂單
+     * @description 依先到期先用推算，不是確定用到；含經由自製食材用到的，取消或退回的扣量不列入
+     */
+    get: operations["IngredientTraceController_traceLot"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/ingredient-lots/{lotId}/orders/export.csv": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 匯出可能用到這批食材的訂單 CSV，不含顧客個資 */
+    get: operations["IngredientTraceController_exportLotOrders"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/orders/{orderId}/ingredient-lots": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 從一筆訂單查可能用到的食材批次 */
+    get: operations["IngredientTraceController_traceOrder"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/ingredient-incidents": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 查詢問題食材的處理紀錄，新的在前 */
+    get: operations["IngredientTraceController_findIncidents"];
+    put?: never;
+    /** 建立問題食材的處理紀錄 */
+    post: operations["IngredientTraceController_createIncident"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/ingredient-incidents/{incidentId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** 更新處理方式，或結案、重新開啟 */
+    patch: operations["IngredientTraceController_updateIncident"];
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/takeaway-packaging": {
     parameters: {
       query?: never;
@@ -12640,6 +12763,7 @@ export interface components {
       | "announcement"
       | "supplierBill"
       | "emailCampaign"
+      | "ingredientIncident"
       | "employee"
       | "attendanceSetting"
       | "healthCheck"
@@ -16784,6 +16908,83 @@ export interface components {
       | "unitPrice";
     /** @enum {string} */
     UnitCode: "GRM" | "KGM" | "LTR" | "MLT" | "H87";
+    IngredientLotEntryDto: {
+      ingredientId: string;
+      ingredientName: components["schemas"]["LocalizedTextDto"];
+      unitCode: components["schemas"]["UnitCode"];
+      supplierLotNumber: string | null;
+      /** @description 無 purchasing 權限時不回傳 */
+      supplierName?: string | null;
+      /** @description 到期日（YYYY-MM-DD，台灣日期） */
+      expiresOn: string | null;
+      /**
+       * Format: date-time
+       * @description 到貨、製作或入帳時間
+       */
+      receivedAt: string;
+      productionBatchId: string | null;
+      /** @description 入庫異動的 id */
+      id: string;
+      organizationId: string;
+      organizationName: string;
+      organizationSlug: string;
+      /** @description 用來追查與停用的批次；進貨全部補足先前不足的庫存時沒有建批，為 null */
+      lotId: string | null;
+      /** @description 入庫的量（基準單位） */
+      quantity: string;
+      /** @description 可用的剩餘量（基準單位） */
+      remaining: string;
+      /** @description 停用中的量（基準單位） */
+      heldQuantity: string;
+    };
+    IngredientLotEntryListDto: {
+      data: components["schemas"]["IngredientLotEntryDto"][];
+      total: number;
+    };
+    /** @enum {string} */
+    LotTraceScope: "allocated" | "period";
+    TracedLotDto: {
+      ingredientId: string;
+      ingredientName: components["schemas"]["LocalizedTextDto"];
+      unitCode: components["schemas"]["UnitCode"];
+      supplierLotNumber: string | null;
+      /** @description 無 purchasing 權限時不回傳 */
+      supplierName?: string | null;
+      /** @description 到期日（YYYY-MM-DD，台灣日期） */
+      expiresOn: string | null;
+      /**
+       * Format: date-time
+       * @description 到貨、製作或入帳時間
+       */
+      receivedAt: string;
+      productionBatchId: string | null;
+      id: string;
+      /** @description 是否為自製食材：用到這批食材做出來的半成品 */
+      derived: boolean;
+      /** @description 入庫的量（基準單位） */
+      quantity: string;
+      /** @description 可用的剩餘量（基準單位） */
+      remaining: string;
+      heldQuantity: string | null;
+      /** Format: date-time */
+      heldAt: string | null;
+      /**
+       * Format: date-time
+       * @description 入帳時間
+       */
+      createdAt: string;
+    };
+    /**
+     * @description unlimitedStock：設為不計庫存，沒有扣料紀錄；oversold：帳上庫存不足，有一部分對不到批次
+     * @enum {string}
+     */
+    UntrackedReason: "oversold" | "unlimitedStock";
+    UntrackedIngredientDto: {
+      id: string;
+      name: components["schemas"]["LocalizedTextDto"];
+      /** @description unlimitedStock：設為不計庫存，沒有扣料紀錄；oversold：帳上庫存不足，有一部分對不到批次 */
+      reason: components["schemas"]["UntrackedReason"];
+    };
     AnimalOriginsDto: {
       /**
        * @description 含豬肉或其可食部位原料時的原產地，以屠宰地（國）為準；ISO 3166-1 alpha-2
@@ -18862,6 +19063,125 @@ export interface components {
       | "OrderCancelled"
       | "OrderProblem"
       | "OrderReturned";
+    TracedOrderIngredientDto: {
+      ingredientId: string;
+      /** @description 帳上從這批扣的量（基準單位），已扣除退回的量 */
+      quantity: string;
+    };
+    TracedOrderItemDto: {
+      id: string;
+      name: string;
+      orderQuantity: number;
+    };
+    TracedOrderDto: {
+      id: string;
+      orderNumber: string;
+      confirmationNumber: string | null;
+      /** Format: date-time */
+      orderDate: string;
+      orderStatus: components["schemas"]["OrderStatus"];
+      mode: components["schemas"]["OrderMode"];
+      /** @description 帳上從這批扣的食材；只因為期間相同而列出的訂單為空陣列 */
+      allocations: components["schemas"]["TracedOrderIngredientDto"][];
+      /** @description 依現在的食譜可能用到的品項；食譜已改而對不到時列出整筆訂單的品項 */
+      items: components["schemas"]["TracedOrderItemDto"][];
+    };
+    LotTraceResponseDto: {
+      /** @description 同一批的所有批次，以及用它做出來的自製食材批次 */
+      lots: components["schemas"]["TracedLotDto"][];
+      /** @description 沒有扣料紀錄、因此查不到訂單的食材 */
+      untrackedIngredients: components["schemas"]["UntrackedIngredientDto"][];
+      data: components["schemas"]["TracedOrderDto"][];
+      total: number;
+    };
+    OrderLotDto: {
+      ingredientId: string;
+      ingredientName: components["schemas"]["LocalizedTextDto"];
+      unitCode: components["schemas"]["UnitCode"];
+      supplierLotNumber: string | null;
+      /** @description 無 purchasing 權限時不回傳 */
+      supplierName?: string | null;
+      /** @description 到期日（YYYY-MM-DD，台灣日期） */
+      expiresOn: string | null;
+      /**
+       * Format: date-time
+       * @description 到貨、製作或入帳時間
+       */
+      receivedAt: string;
+      productionBatchId: string | null;
+      id: string;
+      /** @description 是否為自製食材：用到這批食材做出來的半成品 */
+      derived: boolean;
+      /** @description 入庫的量（基準單位） */
+      quantity: string;
+      /** @description 可用的剩餘量（基準單位） */
+      remaining: string;
+      heldQuantity: string | null;
+      /** Format: date-time */
+      heldAt: string | null;
+      /**
+       * Format: date-time
+       * @description 入帳時間
+       */
+      createdAt: string;
+      /** @description 這筆訂單用掉的量（基準單位）；自製食材的原料批次為 null */
+      usedQuantity: string | null;
+      /** @description 這批是哪個自製食材批次的原料；直接用在訂單時為 null */
+      usedInLotId: string | null;
+      /** @description 可能用到這批的訂單品項 id */
+      orderItemIds: string[];
+    };
+    OrderLotTraceResponseDto: {
+      lots: components["schemas"]["OrderLotDto"][];
+      untrackedIngredients: components["schemas"]["UntrackedIngredientDto"][];
+    };
+    IngredientIncidentResponseDto: {
+      id: string;
+      lotId: string | null;
+      /** @description 建立當時的食材名稱，食材刪除後仍保留 */
+      ingredientName: components["schemas"]["LocalizedTextDto"] | null;
+      ingredientId: string | null;
+      supplierLotNumber: string | null;
+      orderId: string | null;
+      confirmationNumber: string | null;
+      reason: string;
+      /** Format: date-time */
+      discoveredAt: string;
+      action: string | null;
+      /** Format: date-time */
+      resolvedAt: string | null;
+      resolvedByName: string | null;
+      resolvedByEmail: string | null;
+      createdByName: string | null;
+      createdByEmail: string | null;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      updatedAt: string;
+    };
+    IngredientIncidentListResponseDto: {
+      data: components["schemas"]["IngredientIncidentResponseDto"][];
+      total: number;
+    };
+    CreateIngredientIncidentDto: {
+      /** @description 有問題的批次；和 orderId 至少要有一個 */
+      lotId?: string | null;
+      /** @description 客人反映的訂單；和 lotId 至少要有一個 */
+      orderId?: string | null;
+      /** @description 追查原因，自由填寫 */
+      reason: string;
+      /** Format: date-time */
+      discoveredAt: string;
+    };
+    UpdateIngredientIncidentDto: {
+      reason?: string;
+      /** Format: date-time */
+      discoveredAt?: string;
+      /** @description 處理方式；結案前必填 */
+      action?: string;
+      /** @description true 結案，false 重新開啟 */
+      resolved?: boolean;
+    };
     OrderTransitionDto: {
       /** @description 此轉換僅適用現金訂單，動作實際上是收款或取消收款 */
       cashOnly?: boolean;
@@ -32758,6 +33078,278 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ImageUploadResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminIngredientTraceController_findLotEntries: {
+    parameters: {
+      query?: {
+        filterOperator?: components["schemas"]["FilterOperator"];
+        /** @description 快速搜尋命中的列舉條件,格式為 field:value1,value2 */
+        quickFilterEnums?: string[];
+        sortDirection?: components["schemas"]["SortDirection"];
+        ingredientId?: string;
+        limit?: number;
+        offset?: number;
+        filterValue?: string;
+        quickFilterValue?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["IngredientLotEntryListDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  IngredientTraceController_findLotEntries: {
+    parameters: {
+      query?: {
+        filterOperator?: components["schemas"]["FilterOperator"];
+        /** @description 快速搜尋命中的列舉條件,格式為 field:value1,value2 */
+        quickFilterEnums?: string[];
+        sortDirection?: components["schemas"]["SortDirection"];
+        ingredientId?: string;
+        limit?: number;
+        offset?: number;
+        filterValue?: string;
+        quickFilterValue?: string;
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["IngredientLotEntryListDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  IngredientTraceController_traceLot: {
+    parameters: {
+      query?: {
+        filterOperator?: components["schemas"]["FilterOperator"];
+        /** @description 快速搜尋命中的列舉條件,格式為 field:value1,value2 */
+        quickFilterEnums?: string[];
+        sortDirection?: components["schemas"]["SortDirection"];
+        scope?: components["schemas"]["LotTraceScope"];
+        limit?: number;
+        offset?: number;
+        filterValue?: string;
+        quickFilterValue?: string;
+      };
+      header?: never;
+      path: {
+        lotId: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["LotTraceResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  IngredientTraceController_exportLotOrders: {
+    parameters: {
+      query?: {
+        /** @description allocated：帳上依先到期先用扣到這批的訂單；period：放寬到這批還在店裡時用到同一食材的所有訂單 */
+        scope?: components["schemas"]["LotTraceScope"];
+      };
+      header?: never;
+      path: {
+        lotId: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "text/csv": string;
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  IngredientTraceController_traceOrder: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        orderId: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OrderLotTraceResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  IngredientTraceController_findIncidents: {
+    parameters: {
+      query?: {
+        limit?: number;
+        offset?: number;
+        /** @description 只列出這個批次的處理紀錄 */
+        lotId?: string;
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["IngredientIncidentListResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  IngredientTraceController_createIncident: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateIngredientIncidentDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["IngredientIncidentResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  IngredientTraceController_updateIncident: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        incidentId: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateIngredientIncidentDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["IngredientIncidentResponseDto"];
         };
       };
       /** @description Internal server error */
@@ -51014,6 +51606,7 @@ export const auditResourceValues: ReadonlyArray<
   "announcement",
   "supplierBill",
   "emailCampaign",
+  "ingredientIncident",
   "employee",
   "attendanceSetting",
   "healthCheck",
@@ -52177,6 +52770,12 @@ export const ingredientSortFieldValues: ReadonlyArray<
 export const unitCodeValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["UnitCode"]
 > = ["GRM", "KGM", "LTR", "MLT", "H87"];
+export const lotTraceScopeValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["LotTraceScope"]
+> = ["allocated", "period"];
+export const untrackedReasonValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["UntrackedReason"]
+> = ["oversold", "unlimitedStock"];
 export const allergenValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["Allergen"]
 > = [
