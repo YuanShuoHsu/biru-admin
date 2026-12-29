@@ -1,0 +1,86 @@
+{
+  "actionLabel": {
+    "hint": "例如：看菜單。和按鈕連結一起填",
+    "label": "按鈕文字"
+  },
+  "actionPath": {
+    "hint": "前台的頁面路徑，不含網域和語言",
+    "invalid": "請填 / 開頭的前台路徑，不含網域和語言",
+    "label": "按鈕連結"
+  },
+  "actions": {
+    "create": {
+      "success": "已建立通知信草稿「{name}」",
+      "title": "新增通知信"
+    },
+    "delete": {
+      "confirm": "確定要刪除草稿 <bold>{name}</bold> 嗎？30 天內可在「最近刪除」還原。",
+      "success": "已刪除草稿「{name}」",
+      "title": "刪除草稿"
+    },
+    "label": "操作",
+    "preview": {
+      "title": "預覽"
+    },
+    "send": {
+      "confirm": "<bold>{name}</bold> 會寄給 <bold>{recipients, number} 位</bold>訂閱 Email 的會員，寄出後無法收回。",
+      "estimate": "每天最多寄 {dailyLimit, number} 封，預計 {days, number} 天寄完。",
+      "paused": "每日上限目前是 0，設定調整前不會寄出任何信。",
+      "scheduled": "已排程「{name}」",
+      "scheduleHint": "留空代表立即寄出",
+      "success": "「{name}」即將開始寄送",
+      "title": "寄出通知信",
+      "typeCount": "請輸入收件人數「{count}」以確認"
+    },
+    "stop": {
+      "confirm": "確定要停止寄送 <bold>{name}</bold> 嗎？已寄出的無法收回，還沒寄的不會再寄。",
+      "success": "已停止寄送「{name}」",
+      "title": "停止寄送"
+    },
+    "test": {
+      "success": "測試信已寄到 {email}",
+      "title": "寄測試信給自己"
+    },
+    "unschedule": {
+      "confirm": "確定要取消 <bold>{name}</bold> 的排程嗎？會退回草稿，可以再修改。",
+      "success": "已取消「{name}」的排程",
+      "title": "取消排程"
+    },
+    "update": {
+      "success": "已更新草稿「{name}」",
+      "title": "編輯草稿"
+    }
+  },
+  "body": {
+    "hint": "純文字，每行一段",
+    "label": "內文"
+  },
+  "createdBy": "建立者",
+  "deliveries": {
+    "label": "寄送進度",
+    "progress": "已寄 {sent, number}／{total, number}，失敗 {failed, number}，略過 {skipped, number}"
+  },
+  "description": "寄給訂閱 Email 的會員，目前 {recipients, number} 位。所有通知信合計每天最多寄 {dailyLimit, number} 封。",
+  "endedAt": "結束時間",
+  "label": "會員通知信",
+  "preview": {
+    "fallback": "這個語言沒有內容，會寄繁體中文版。",
+    "testHint": "測試信會寄到 {email}，用目前選的語言。"
+  },
+  "required": "請填寫。每種語言的主旨、內文和按鈕文字要一起填或一起留空",
+  "scheduledAt": "寄送時間",
+  "scheduledInPast": "寄送時間要晚於現在",
+  "status": {
+    "cancelled": "已停止",
+    "completed": "已寄完",
+    "draft": "草稿",
+    "label": "狀態",
+    "scheduled": "已排程",
+    "sending": "寄送中"
+  },
+  "subject": {
+    "hint": "沒填的語言會改寄繁體中文",
+    "label": "主旨"
+  },
+  "updatedAt": "更新時間"
+}

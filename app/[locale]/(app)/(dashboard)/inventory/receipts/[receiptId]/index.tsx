@@ -8,10 +8,11 @@ import DetailsCard from "@/components/DetailsCard";
 import EmptyCell, { renderEmptyableCell } from "@/components/EmptyCell";
 
 import { DATA_GRID_PROPS } from "@/constants/dataGrid";
+import { DEFAULT_PAGINATION_QUERY } from "@/constants/pagination";
 
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 
-import { Link } from "@mui/material";
+import { Chip, Link } from "@mui/material";
 import type { GridColDef } from "@mui/x-data-grid";
 
 import type {
@@ -87,6 +88,43 @@ const InventoryReceiptDetail = ({
                     maximumFractionDigits: 2,
                   }),
           },
+          {
+            key: "supplierBill",
+            label: tInventory("supplierBills.label"),
+            value: receipt.supplierId ? (
+              <Link
+                href={getHref("/inventory/supplier-bills", {
+                  ...DEFAULT_PAGINATION_QUERY,
+                  organization: organizationSlug,
+                })}
+                underline="hover"
+              >
+                {tInventory(
+                  receipt.supplierBillId
+                    ? "receipts.supplierBill.billed"
+                    : "receipts.supplierBill.unbilled",
+                )}
+              </Link>
+            ) : (
+              <EmptyCell />
+            ),
+          },
+          ...(receipt.invoiceMissing
+            ? [
+                {
+                  key: "invoiceMissing",
+                  label: tInventory("receipts.invoiceMissing.label"),
+                  value: (
+                    <Chip
+                      color="warning"
+                      label={tInventory("receipts.invoiceMissing.yes")}
+                      size="small"
+                      variant="outlined"
+                    />
+                  ),
+                },
+              ]
+            : []),
         ]
       : []),
     {
@@ -125,6 +163,11 @@ const InventoryReceiptDetail = ({
         type: "number",
         valueFormatter: (value: string, row: InventoryReceiptTransaction) =>
           `${format.number(Number(value))} ${tInventory(`units.${row.unitCode}`)}`,
+      },
+      {
+        field: "supplierLotNumber",
+        headerName: tInventory("supplierLotNumber.label"),
+        renderCell: renderEmptyableCell,
       },
       ...(canViewPurchasing
         ? [

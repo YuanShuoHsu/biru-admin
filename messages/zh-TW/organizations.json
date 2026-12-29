@@ -257,6 +257,45 @@
       "renameSuccess": "已將工作站改名為「{name}」"
     },
     "label": "現場點餐",
+    "labelPrinter": {
+      "credentialsNotice": "密碼只會顯示這一次，請現在填入標籤機。",
+      "description": "Star mC-Label2 直接連到系統取單，店裡不用放電腦。外帶訂單開始製作時自動印出杯貼，並由標籤機回報是否印完。",
+      "label": "標籤機",
+      "lastSeenAt": "最後連線",
+      "neverSeen": "尚未連線",
+      "offline": "離線",
+      "online": "已連線",
+      "password": "密碼（Password）",
+      "pollInterval": "輪詢間隔：約 {seconds} 秒",
+      "remove": "移除標籤機",
+      "removeConfirm": "移除後不再列印杯貼，排隊中的杯貼會取消。確定要移除嗎？",
+      "removeSuccess": "已移除標籤機",
+      "reset": "重設密碼",
+      "resetConfirm": "重設後舊密碼立即失效，標籤機要填入新密碼才能繼續列印。確定要重設嗎？",
+      "setup": "設定標籤機",
+      "steps": "在瀏覽器開啟標籤機的設定頁（Web Configuration），啟用 CloudPRNT，填入下列網址、帳號與密碼，輪詢時間（Polling time）設為 5 秒，儲存後重新啟動。紙張請選模切標籤（Die cut label），列印寬度設成與標籤寬度相同。",
+      "url": "伺服器網址（Server URL）",
+      "username": "帳號（User Name）"
+    },
+    "orderLabel": {
+      "autoPrint": {
+        "helperText": "關閉後，訂單開始製作時不會自動列印。",
+        "label": "自動列印",
+        "off": "關閉",
+        "on": "開啟"
+      },
+      "description": "外帶訂單（現場外帶、線上自取、得來速）開始製作時，每一杯、每一份各印一張，貼在杯子或餐盒上。內用不印。",
+      "heightMm": "標籤高度（mm）",
+      "label": "外帶杯貼",
+      "previewAlt": "杯貼預覽",
+      "size": {
+        "label": "標籤尺寸",
+        "value": "寬 {width} × 高 {height} mm"
+      },
+      "success": "已更新杯貼設定",
+      "update": "設定杯貼",
+      "widthMm": "標籤寬度（mm）"
+    },
     "print": {
       "allTables": "列印全部桌卡",
       "allTablesConfirm": "發票印表機會印出 {count} 張 58×90 mm 桌卡，一桌一張，文字用後台目前的語言。確定要列印嗎？",
@@ -514,6 +553,24 @@
     "label": "組織名稱",
     "placeholder": "請輸入您的組織名稱"
   },
+  "opening": {
+    "actions": {
+      "updateOpening": {
+        "success": "成功更新 {name} 的開幕設定",
+        "title": "編輯開幕設定"
+      }
+    },
+    "comingSoon": {
+      "hint": "前台會顯示即將開幕，客人還不能點餐、候位和買預購券。菜單和其他設定可以先準備好。",
+      "label": "尚未開幕"
+    },
+    "label": "開幕",
+    "openingDate": {
+      "empty": "未設定",
+      "hint": "到了這天會自動開始營業。還沒決定可以留空，前台會顯示「即將開幕」。",
+      "label": "開幕日"
+    }
+  },
   "operatingType": {
     "label": "經營型態",
     "options": {
@@ -667,7 +724,9 @@
   "status": {
     "label": "狀態",
     "open": "營業中",
-    "closed": "已停業"
+    "closed": "已停業",
+    "comingSoon": "即將開幕",
+    "opensOn": "{date} 開幕"
   },
   "tabGroup": {
     "ordering": "點餐",

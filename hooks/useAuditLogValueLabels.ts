@@ -16,6 +16,7 @@ import {
   couponDiscountTypeValues,
   couponIssueTriggerValues,
   couponScopeValues,
+  emailCampaignStatusValues,
   hygieneTrainingCategoryValues,
   invoiceCarrierTypeValues,
   invoicePaymentStatusValues,
@@ -24,8 +25,8 @@ import {
   itemAvailabilityValues,
   openShiftStatusValues,
   operatingCostCategoryValues,
-  orderMenuItemResponseDtoSuitableForDietValues,
   orderFilterFieldValues,
+  orderMenuItemResponseDtoSuitableForDietValues,
   orderModeValues,
   orderRefundDtoScopeValues,
   orderResponseDtoPaymentMethodValues,
@@ -41,26 +42,28 @@ import {
   payrollStatementStatusValues,
   payrollViolationValues,
   printerPurposeValues,
+  paymentTermsValues,
   purchaseOrderSourceValues,
   purchaseOrderStatusValues,
   refundChannelValues,
   refundInvoiceActionValues,
   refundReasonCodeValues,
   refundStatusValues,
+  reservationResponseDtoStatusValues,
   rewardBoardValues,
   servingTemperatureLevelValues,
   servingTemperatureValues,
   sortDirectionValues,
+  supplierPaymentMethodValues,
   staffBenefitValues,
-  sweetnessLevelValues,
   statutoryLeaveKindValues,
+  sweetnessLevelValues,
   sweetnessValues,
   tabletPurposeValues,
   unitCodeValues,
   userCouponSourceValues,
   userRoleValues,
   waitlistTicketStatusValues,
-  reservationResponseDtoStatusValues,
 } from "@/types/api";
 
 import {
@@ -102,6 +105,7 @@ export const useAuditLogValueLabels = () => {
   const tCommon = useTranslations("common");
   const tCoupons = useTranslations("coupons");
   const tDataGrid = useTranslations("dataGrid");
+  const tEmailCampaigns = useTranslations("emailCampaigns");
   const tInventory = useTranslations("inventory");
   const tMenus = useTranslations("menus");
   const tOrder = useTranslations("order");
@@ -118,6 +122,12 @@ export const useAuditLogValueLabels = () => {
         attendanceRequestStatusValues.map((value) => [
           value,
           tAttendance(`status.options.${value}`),
+        ]),
+      ),
+      "emailCampaign.status": Object.fromEntries(
+        emailCampaignStatusValues.map((value) => [
+          value,
+          tEmailCampaigns(`status.${value}`),
         ]),
       ),
       "parentalReturn.status": Object.fromEntries(
@@ -348,6 +358,18 @@ export const useAuditLogValueLabels = () => {
           tOrder(`checkout.payment.${value}`),
         ]),
       ),
+      paymentTerms: Object.fromEntries(
+        paymentTermsValues.map((value) => [
+          value,
+          tInventory(`suppliers.paymentTerms.options.${value}`),
+        ]),
+      ),
+      "supplierBill.paymentMethod": Object.fromEntries(
+        supplierPaymentMethodValues.map((value) => [
+          value,
+          tInventory(`supplierBills.paymentMethod.options.${value}`),
+        ]),
+      ),
       "pointTransaction.type": Object.fromEntries(
         organizationPointTransactionDtoTypeValues.map((value) => [
           value,
@@ -490,6 +512,7 @@ export const useAuditLogValueLabels = () => {
       tCommon,
       tCoupons,
       tDataGrid,
+      tEmailCampaigns,
       tInventory,
       tMenus,
       tOrder,

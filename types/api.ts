@@ -1567,6 +1567,24 @@ export interface paths {
     patch: operations["AttendanceParentalController_withdrawReturn"];
     trace?: never;
   };
+  "/api/email-subscriptions/unsubscribe": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 轉到前台的取消訂閱確認頁 */
+    get: operations["EmailSubscriptionsController_confirm"];
+    put?: never;
+    /** 免登入取消訂閱行銷信（信箱的一鍵取消也打這裡） */
+    post: operations["EmailSubscriptionsController_unsubscribe"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/mails/test": {
     parameters: {
       query?: never;
@@ -4782,6 +4800,83 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/ingredients/{ingredientId}/menu-items": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 列出用到這個食材的品項與客製選項，含經由自製食材用到的 */
+    get: operations["IngredientsController_findMenuItems"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/ingredients/{ingredientId}/lots/{lotId}/hold": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * 停用一批食材
+     * @description 同一次入庫（含已開封的部分）與相同供應商批號的批次一起停用；停用的量不計入可用庫存，扣料、開封與到期報廢都跳過
+     */
+    post: operations["IngredientsController_holdLot"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/ingredients/{ingredientId}/lots/{lotId}/release": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * 解除停用一批食材
+     * @description 與停用時相同，同一批一起解除
+     */
+    post: operations["IngredientsController_releaseLot"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/ingredients/{ingredientId}/lots/{lotId}/discard": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * 把停用的一批食材登記成報廢
+     * @description 報廢原因為 unsafe；與停用時相同，同一批一起報廢
+     */
+    post: operations["IngredientsController_discardLot"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/ingredients/{ingredientId}/open": {
     parameters: {
       query?: never;
@@ -5128,6 +5223,111 @@ export interface paths {
     head?: never;
     /** 更新食譜材料 */
     patch: operations["RecipesController_updateIngredient"];
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/inventory/supplier-bills": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 查詢供應商帳單，預設未付款的在前、付款期限近的在前 */
+    get: operations["SupplierBillsController_findAll"];
+    put?: never;
+    /** 登記供應商帳單，可包含多張進貨單（月結） */
+    post: operations["SupplierBillsController_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/inventory/supplier-bills/payables": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 查詢各供應商的未付合計、逾期金額與最近付款期限 */
+    get: operations["SupplierBillsController_findPayables"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/inventory/supplier-bills/suggestion": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 依供應商付款條件與所選進貨單，推算付款期限與比對用的合計 */
+    get: operations["SupplierBillsController_suggest"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/inventory/supplier-bills/{supplierBillId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 查詢一張供應商帳單與所屬進貨單 */
+    get: operations["SupplierBillsController_findOne"];
+    /** 更新供應商帳單的全部內容，不影響付款紀錄 */
+    put: operations["SupplierBillsController_update"];
+    post?: never;
+    /** 刪除供應商帳單，所屬進貨單回到未登記帳單 */
+    delete: operations["SupplierBillsController_remove"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/inventory/supplier-bills/{supplierBillId}/pay": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 標記帳單已付款 */
+    post: operations["SupplierBillsController_pay"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/inventory/supplier-bills/{supplierBillId}/unpay": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 取消帳單的已付款標記 */
+    post: operations["SupplierBillsController_unpay"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
     trace?: never;
   };
   "/api/suppliers/{supplierId}": {
@@ -6895,6 +7095,78 @@ export interface paths {
     patch: operations["KitchenStationsController_rename"];
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/service-calls/table": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 掃過桌上 QR code 的客人查詢這張桌的呼叫 */
+    get: operations["ServiceCallsController_findForTable"];
+    put?: never;
+    /**
+     * 從桌邊呼叫店員
+     * @description 桌號取自桌上 QR code 的簽章 cookie；同一桌同一種需求還沒結束時不會新增，只回傳目前狀態
+     */
+    post: operations["ServiceCallsController_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/service-calls": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 門市還沒結束的桌邊呼叫，由舊到新 */
+    get: operations["ServiceCallsController_findActive"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/service-calls/{serviceCallId}/accept": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 接手桌邊呼叫 */
+    post: operations["ServiceCallsController_accept"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/service-calls/{serviceCallId}/complete": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 完成桌邊呼叫 */
+    post: operations["ServiceCallsController_complete"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/users/me/game-runs": {
     parameters: {
       query?: never;
@@ -7192,6 +7464,111 @@ export interface paths {
     patch: operations["OperatingCostsController_update"];
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/label-printer": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 查看標籤機設定 */
+    get: operations["LabelPrinterController_find"];
+    /** 設定標籤機，或重設帳密（舊帳密立即失效） */
+    put: operations["LabelPrinterController_register"];
+    post?: never;
+    /** 移除標籤機，並取消排隊中的杯貼 */
+    delete: operations["LabelPrinterController_remove"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/label-printer/status": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 標籤機是否在線與缺紙等狀況（訂單頁顯示提示用） */
+    get: operations["LabelPrinterController_status"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/order-label-setting": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 門市的外帶杯貼設定 */
+    get: operations["OrderLabelsController_setting"];
+    /** 設定外帶杯貼的尺寸與是否自動列印 */
+    put: operations["OrderLabelsController_updateSetting"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/order-label-setting/preview": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 以指定尺寸預覽範例杯貼 */
+    get: operations["OrderLabelsController_preview"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/orders/{orderId}/labels": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 訂單的杯貼與列印狀態；內用或還沒開始製作的為空 */
+    get: operations["OrderLabelsController_list"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/orders/{orderId}/labels/print": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 補印杯貼；還在排隊或列印中的不會多印 */
+    post: operations["OrderLabelsController_print"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/users/me/organization-stats": {
     parameters: {
       query?: never;
@@ -7361,6 +7738,23 @@ export interface paths {
     head?: never;
     /** 設定門市可否自建獨家品項與自訂售價（品牌商品目錄） */
     patch: operations["OrganizationMenuSettingsController_update"];
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/opening": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** 設定門市尚未開幕與開幕日；開幕日前還有訂位時回 409 */
+    patch: operations["OrganizationOpeningController_update"];
     trace?: never;
   };
   "/api/organizations/{organizationId}/operating-type": {
@@ -8052,6 +8446,110 @@ export interface paths {
     get: operations["PartnerResultsController_getResults"];
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/email-campaigns": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 查詢會員通知信列表 */
+    get: operations["EmailCampaignsController_findAll"];
+    put?: never;
+    /** 建立會員通知信草稿 */
+    post: operations["EmailCampaignsController_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/email-campaigns/audience": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 查詢預計收件人數與寄完需要的天數 */
+    get: operations["EmailCampaignsController_audience"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/email-campaigns/{emailCampaignId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** 更新草稿 */
+    put: operations["EmailCampaignsController_update"];
+    post?: never;
+    /** 刪除草稿 */
+    delete: operations["EmailCampaignsController_remove"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/email-campaigns/{emailCampaignId}/test": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 寄一封測試信給自己 */
+    post: operations["EmailCampaignsController_sendTest"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/email-campaigns/{emailCampaignId}/send": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 立即寄出或排程，寄給所有訂閱會員 */
+    post: operations["EmailCampaignsController_send"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/email-campaigns/{emailCampaignId}/cancel": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 取消排程（退回草稿）或停止寄送 */
+    post: operations["EmailCampaignsController_cancel"];
     delete?: never;
     options?: never;
     head?: never;
@@ -9720,6 +10218,40 @@ export interface paths {
     };
     /** 匯出發票期別明細 CSV：期內開立的每張發票（含已作廢）與每張折讓；稅額只列打統一編號的單據 */
     get: operations["ReportsController_exportInvoices"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/reports/input-invoices": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 查詢進項發票清單：依統一編號彙總在這一期申報的供應商發票，以及還沒登記發票的進貨單 */
+    get: operations["ReportsController_findInputInvoices"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/reports/input-invoices/export.csv": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 匯出進項發票清單 CSV */
+    get: operations["ReportsController_exportInputInvoices"];
     put?: never;
     post?: never;
     delete?: never;
@@ -12196,6 +12728,8 @@ export interface components {
       | "partner"
       | "partnerCommissionPlan"
       | "announcement"
+      | "supplierBill"
+      | "emailCampaign"
       | "employee"
       | "attendanceSetting"
       | "healthCheck"
@@ -14498,6 +15032,7 @@ export interface components {
       | "promotion"
       | "store_photo"
       | "supplier"
+      | "supplier_bill"
       | "ingredient"
       | "recipe"
       | "recipe_ingredient"
@@ -16231,17 +16766,27 @@ export interface components {
       reason?: string;
     };
     /** @enum {string} */
-    PrinterPurpose: "invoice";
+    PrinterPurpose: "invoice" | "label";
+    /**
+     * @description 標籤機最近一次回報的狀況；正常、還沒連過或發票印表機為 null
+     * @enum {string}
+     */
+    PrinterProblem:
+      | "coverOpen"
+      | "other"
+      | "paperJam"
+      | "paperLow"
+      | "paperOut";
     PrinterDto: {
       id: string;
       purpose: components["schemas"]["PrinterPurpose"];
       /** @description 店家自訂的名稱；發票印表機為 null */
       name: string | null;
-      /** @description 是否為預設印表機；發票印表機為 false */
+      /** @description 是否為預設標籤機；發票印表機為 false */
       isDefault: boolean;
-      /** @description 填入印表機 Server Direct Print 的 ID */
+      /** @description 填入印表機的帳號（發票印表機為 Server Direct Print 的 ID，標籤機為 CloudPRNT 的 User Name） */
       username: string;
-      /** @description 填入印表機 Server Direct Print 的 URL */
+      /** @description 填入印表機的伺服器網址（Server Direct Print 或 CloudPRNT 的 Server URL） */
       url: string;
       /**
        * Format: date-time
@@ -16252,6 +16797,8 @@ export interface components {
       pollIntervalMs: number | null;
       /** @description 印表機最近仍有來拉列印工作 */
       online: boolean;
+      /** @description 標籤機最近一次回報的狀況；正常、還沒連過或發票印表機為 null */
+      problem: components["schemas"]["PrinterProblem"] | null;
       /** Format: date-time */
       createdAt: string;
     };
@@ -16276,11 +16823,11 @@ export interface components {
       purpose: components["schemas"]["PrinterPurpose"];
       /** @description 店家自訂的名稱；發票印表機為 null */
       name: string | null;
-      /** @description 是否為預設印表機；發票印表機為 false */
+      /** @description 是否為預設標籤機；發票印表機為 false */
       isDefault: boolean;
-      /** @description 填入印表機 Server Direct Print 的 ID */
+      /** @description 填入印表機的帳號（發票印表機為 Server Direct Print 的 ID，標籤機為 CloudPRNT 的 User Name） */
       username: string;
-      /** @description 填入印表機 Server Direct Print 的 URL */
+      /** @description 填入印表機的伺服器網址（Server Direct Print 或 CloudPRNT 的 Server URL） */
       url: string;
       /**
        * Format: date-time
@@ -16291,6 +16838,8 @@ export interface components {
       pollIntervalMs: number | null;
       /** @description 印表機最近仍有來拉列印工作 */
       online: boolean;
+      /** @description 標籤機最近一次回報的狀況；正常、還沒連過或發票印表機為 null */
+      problem: components["schemas"]["PrinterProblem"] | null;
       /** Format: date-time */
       createdAt: string;
       /** @description 只在建立或重設時回傳一次 */
@@ -16556,9 +17105,17 @@ export interface components {
       | "restore"
       | "batch"
       | "waste"
-      | "receive";
+      | "receive"
+      | "hold"
+      | "release";
     /** @enum {string} */
-    WasteReason: "expired" | "spilled" | "madeWrong" | "damaged" | "other";
+    WasteReason:
+      | "expired"
+      | "spilled"
+      | "madeWrong"
+      | "damaged"
+      | "unsafe"
+      | "other";
     InventoryTransactionResponseDto: {
       id: string;
       ingredientId: string;
@@ -16577,6 +17134,10 @@ export interface components {
       wasteMenuItemId?: string | null;
       wasteServings?: number | null;
       receiptId?: string | null;
+      /** @description 停用或解除停用一批食材造成的異動 */
+      lotHold: boolean;
+      /** @description 點收時依包裝填寫的供應商批號 */
+      supplierLotNumber?: string | null;
       orderId?: string | null;
       /** @description 訂單編號 */
       confirmationNumber?: string | null;
@@ -16621,6 +17182,10 @@ export interface components {
       wasteMenuItemId?: string | null;
       wasteServings?: number | null;
       receiptId?: string | null;
+      /** @description 停用或解除停用一批食材造成的異動 */
+      lotHold: boolean;
+      /** @description 點收時依包裝填寫的供應商批號 */
+      supplierLotNumber?: string | null;
       orderId?: string | null;
       /** @description 訂單編號 */
       confirmationNumber?: string | null;
@@ -16680,6 +17245,11 @@ export interface components {
        * @example 2026-12-31
        */
       expiresOn?: string;
+      /**
+       * @description 供應商批號，依包裝標示填寫；包裝沒有標示時省略
+       * @example L20261229A
+       */
+      supplierLotNumber?: string | null;
     };
     CreateInventoryReceiptDto: {
       /** @description 省略表示不指定供應商 */
@@ -16709,6 +17279,10 @@ export interface components {
       wasteMenuItemId?: string | null;
       wasteServings?: number | null;
       receiptId?: string | null;
+      /** @description 停用或解除停用一批食材造成的異動 */
+      lotHold: boolean;
+      /** @description 點收時依包裝填寫的供應商批號 */
+      supplierLotNumber?: string | null;
       orderId?: string | null;
       /** @description 訂單編號 */
       confirmationNumber?: string | null;
@@ -16741,6 +17315,10 @@ export interface components {
       supplierName?: string | null;
       /** @description 對照的採購單；無 purchasing 權限時不回傳 */
       purchaseOrderId?: string | null;
+      /** @description 所屬的供應商帳單；無 purchasing 權限時不回傳 */
+      supplierBillId?: string | null;
+      /** @description 供應商會開統一發票，但這張進貨單還沒登記發票；無 purchasing 權限時不回傳 */
+      invoiceMissing?: boolean;
       /** Format: date-time */
       receivedAt: string;
       note?: string | null;
@@ -16763,7 +17341,8 @@ export interface components {
       | "itemCount"
       | "totalCost"
       | "receivedAt"
-      | "createdAt";
+      | "createdAt"
+      | "invoiceMissing";
     /** @enum {string} */
     InventoryReceiptSortField:
       | "supplierName"
@@ -16771,7 +17350,8 @@ export interface components {
       | "itemCount"
       | "totalCost"
       | "receivedAt"
-      | "createdAt";
+      | "createdAt"
+      | "invoiceMissing";
     InventoryReceiptSummaryDto: {
       id: string;
       organizationId: string;
@@ -16781,6 +17361,10 @@ export interface components {
       supplierName?: string | null;
       /** @description 對照的採購單；無 purchasing 權限時不回傳 */
       purchaseOrderId?: string | null;
+      /** @description 所屬的供應商帳單；無 purchasing 權限時不回傳 */
+      supplierBillId?: string | null;
+      /** @description 供應商會開統一發票，但這張進貨單還沒登記發票；無 purchasing 權限時不回傳 */
+      invoiceMissing?: boolean;
       /** Format: date-time */
       receivedAt: string;
       note?: string | null;
@@ -16858,7 +17442,9 @@ export interface components {
       | "email"
       | "url"
       | "note"
+      | "taxId"
       | "leadDays"
+      | "paymentTerms"
       | "uniformInvoice"
       | "createdAt"
       | "updatedAt";
@@ -16869,10 +17455,14 @@ export interface components {
       | "email"
       | "url"
       | "note"
+      | "taxId"
       | "leadDays"
+      | "paymentTerms"
       | "uniformInvoice"
       | "createdAt"
       | "updatedAt";
+    /** @enum {string} */
+    PaymentTerms: "onDelivery" | "netDays" | "monthEnd";
     SupplierIngredientResponseDto: {
       id: string;
       name: components["schemas"]["LocalizedTextDto"];
@@ -16901,6 +17491,11 @@ export interface components {
       leadDays?: number | null;
       /** @description 這家開立統一發票給本店 */
       uniformInvoice: boolean;
+      /** @description 統一編號 */
+      taxId: string | null;
+      paymentTerms: components["schemas"]["PaymentTerms"] | null;
+      /** @description 付款天數 */
+      paymentTermDays: number | null;
       url?: string | null;
       note?: string | null;
       /** @description 由這家供應的食材 */
@@ -16930,6 +17525,12 @@ export interface components {
        * @default false
        */
       uniformInvoice: boolean;
+      /** @description 統一編號（8 位數字，須通過檢查碼） */
+      taxId?: string | null;
+      /** @description 付款條件：到貨付款、到貨後固定天數、月結（次月起算 paymentTermDays 天，每 30 天算一個月底）；後兩者須一起填 paymentTermDays */
+      paymentTerms?: components["schemas"]["PaymentTerms"] | null;
+      /** @description 付款天數；與 paymentTerms 一起送出 */
+      paymentTermDays?: number | null;
       /** Format: uri */
       url?: string | null;
       note?: string | null;
@@ -17245,6 +17846,19 @@ export interface components {
       expiresOn: string | null;
       /** @description 每基準單位進價；無 purchasing 權限時不回傳 */
       unitCost?: string | null;
+      /** @description 點收時依包裝填寫的供應商批號 */
+      supplierLotNumber: string | null;
+      /**
+       * Format: date-time
+       * @description 停用時間；未停用為 null
+       */
+      heldAt: string | null;
+      /** @description 停用中的量（基準單位），不計入 remaining 與可用庫存 */
+      heldQuantity: string | null;
+      holdReason: string | null;
+      heldBy: string | null;
+      heldByName: string | null;
+      heldByEmail: string | null;
       receiptId: string | null;
       productionBatchId: string | null;
       /** Format: date-time */
@@ -17254,6 +17868,24 @@ export interface components {
       openedByEmail: string | null;
       /** Format: date-time */
       createdAt: string;
+    };
+    /** @enum {string} */
+    IngredientMenuItemType: "menuItem" | "modifier";
+    IngredientMenuItemDto: {
+      type: components["schemas"]["IngredientMenuItemType"];
+      /** @description 品項 id，或客製選項的目錄 id */
+      id: string;
+      name: components["schemas"]["LocalizedTextDto"];
+      menuId: string;
+      menuName: components["schemas"]["LocalizedTextDto"];
+    };
+    HoldLotDto: {
+      /** @description 停用原因，自由填寫 */
+      reason: string;
+    };
+    ResolveHeldLotDto: {
+      /** @description 處理說明，自由填寫 */
+      note?: string | null;
     };
     OpenedLotResponseDto: {
       id: string;
@@ -17529,6 +18161,257 @@ export interface components {
       /** @description 未帶時排在最後 */
       sortOrder?: number;
     };
+    /** @enum {string} */
+    SupplierBillFilterField:
+      | "supplierName"
+      | "invoiceNumber"
+      | "filingPeriod"
+      | "note"
+      | "untaxedAmount"
+      | "taxAmount"
+      | "totalAmount"
+      | "invoiceDate"
+      | "dueOn"
+      | "paidOn"
+      | "createdAt"
+      | "status"
+      | "paymentMethod"
+      | "invoiceMissing"
+      | "inputTaxDeductible";
+    /** @enum {string} */
+    SupplierBillSortField:
+      | "supplierName"
+      | "invoiceNumber"
+      | "filingPeriod"
+      | "note"
+      | "untaxedAmount"
+      | "taxAmount"
+      | "totalAmount"
+      | "invoiceDate"
+      | "dueOn"
+      | "paidOn"
+      | "createdAt"
+      | "status"
+      | "paymentMethod"
+      | "invoiceMissing"
+      | "inputTaxDeductible";
+    /** @enum {string} */
+    SupplierPaymentMethod:
+      | "bankTransfer"
+      | "cash"
+      | "check"
+      | "creditCard"
+      | "other";
+    /** @enum {string} */
+    SupplierBillStatus: "unpaid" | "overdue" | "paid";
+    SupplierBillSummaryDto: {
+      id: string;
+      organizationId: string;
+      supplierId: string;
+      supplierName: string;
+      invoiceNumber: string | null;
+      /** Format: date */
+      invoiceDate: string | null;
+      /** @description 實際申報的期別（該期第一個月） */
+      filingPeriod: string | null;
+      inputTaxDeductible: boolean;
+      /** @description 供應商會開統一發票，但這張帳單還沒登記發票 */
+      invoiceMissing: boolean;
+      untaxedAmount: string;
+      taxAmount: string;
+      totalAmount: string;
+      priceCurrency: string;
+      /** Format: date */
+      dueOn: string;
+      /** Format: date */
+      paidOn: string | null;
+      paymentMethod: components["schemas"]["SupplierPaymentMethod"] | null;
+      status: components["schemas"]["SupplierBillStatus"];
+      receiptCount: number;
+      /** @description 所屬進貨單依進價推算的合計；沒有進貨單或有未定價的品項時為 null */
+      receiptsTotalCost: string | null;
+      /** @description 含稅金額與進貨單推算的合計相差超過 1 元 */
+      amountDiffers: boolean;
+      note: string | null;
+      createdBy: string | null;
+      createdByName: string | null;
+      createdByEmail: string | null;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      updatedAt: string;
+    };
+    SupplierBillListResponseDto: {
+      data: components["schemas"]["SupplierBillSummaryDto"][];
+      total: number;
+    };
+    SupplierPayableDto: {
+      supplierId: string;
+      supplierName: string;
+      /** @description 未付款帳單的含稅合計 */
+      unpaidAmount: number;
+      unpaidCount: number;
+      /**
+       * Format: date
+       * @description 未付款帳單中最早的付款期限
+       */
+      nextDueOn: string | null;
+      overdueAmount: number;
+      overdueCount: number;
+      /** @description 還沒登記帳單的進貨單張數 */
+      unbilledReceiptCount: number;
+      /** @description 還沒登記帳單的進貨單依進價推算的合計，不含在未付金額內；有未定價的品項時為 null */
+      unbilledCost: number | null;
+    };
+    SupplierPayablesResponseDto: {
+      priceCurrency: string;
+      unpaidAmount: number;
+      overdueAmount: number;
+      /** @description 有未付款帳單或未登記進貨單的供應商，付款期限最近的在前 */
+      suppliers: components["schemas"]["SupplierPayableDto"][];
+    };
+    SupplierBillSuggestionDto: {
+      /** @description 所選進貨單依進價推算的合計，只供比對；沒有進貨單或有未定價的品項時為 null */
+      receiptsTotalCost: string | null;
+      /**
+       * Format: date
+       * @description 依付款條件推算的付款期限；供應商沒設定付款條件時為 null
+       */
+      dueOn: string | null;
+      /** @description 門市已登記統一編號，新帳單預設為可扣抵 */
+      inputTaxDeductible: boolean;
+    };
+    SupplierBillReceiptDto: {
+      id: string;
+      /** Format: date-time */
+      receivedAt: string;
+      totalCost: string | null;
+      note: string | null;
+    };
+    SupplierBillResponseDto: {
+      id: string;
+      organizationId: string;
+      supplierId: string;
+      supplierName: string;
+      invoiceNumber: string | null;
+      /** Format: date */
+      invoiceDate: string | null;
+      /** @description 實際申報的期別（該期第一個月） */
+      filingPeriod: string | null;
+      inputTaxDeductible: boolean;
+      /** @description 供應商會開統一發票，但這張帳單還沒登記發票 */
+      invoiceMissing: boolean;
+      untaxedAmount: string;
+      taxAmount: string;
+      totalAmount: string;
+      priceCurrency: string;
+      /** Format: date */
+      dueOn: string;
+      /** Format: date */
+      paidOn: string | null;
+      paymentMethod: components["schemas"]["SupplierPaymentMethod"] | null;
+      status: components["schemas"]["SupplierBillStatus"];
+      receiptCount: number;
+      /** @description 所屬進貨單依進價推算的合計；沒有進貨單或有未定價的品項時為 null */
+      receiptsTotalCost: string | null;
+      /** @description 含稅金額與進貨單推算的合計相差超過 1 元 */
+      amountDiffers: boolean;
+      note: string | null;
+      createdBy: string | null;
+      createdByName: string | null;
+      createdByEmail: string | null;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      updatedAt: string;
+      receipts: components["schemas"]["SupplierBillReceiptDto"][];
+    };
+    CreateSupplierBillDto: {
+      supplierId: string;
+      /** @description 這張帳單包含的進貨單，須是同一家供應商且還沒屬於其他帳單；沒有對應的進貨單時為空陣列 */
+      receiptIds: string[];
+      /**
+       * @description 統一發票號碼；還沒收到發票時為 null
+       * @example AB12345678
+       */
+      invoiceNumber?: string | null;
+      /**
+       * Format: date
+       * @description 發票日期，與發票號碼一起填
+       */
+      invoiceDate?: string | null;
+      /**
+       * @description 實際申報的期別（該期第一個月，單數月）；省略時為發票日期所在的期別
+       * @example 2026-11
+       */
+      filingPeriod?: string | null;
+      /**
+       * @description 發票載有本店的統一編號，進項稅額可以扣抵；須有發票號碼
+       * @default false
+       */
+      inputTaxDeductible: boolean;
+      /**
+       * @description 稅額，沒有時填 0
+       * @example 500
+       */
+      taxAmount: string;
+      /**
+       * @description 含稅金額；未稅金額由它減去稅額得出
+       * @example 10500
+       */
+      totalAmount: string;
+      /**
+       * Format: date
+       * @description 付款期限；省略時依供應商的付款條件，從最後一次到貨日（沒有進貨單則為發票日期）推算
+       */
+      dueOn?: string | null;
+      note?: string | null;
+    };
+    UpdateSupplierBillDto: {
+      /** @description 這張帳單包含的進貨單，須是同一家供應商且還沒屬於其他帳單；沒有對應的進貨單時為空陣列 */
+      receiptIds: string[];
+      /**
+       * @description 統一發票號碼；還沒收到發票時為 null
+       * @example AB12345678
+       */
+      invoiceNumber?: string | null;
+      /**
+       * Format: date
+       * @description 發票日期，與發票號碼一起填
+       */
+      invoiceDate?: string | null;
+      /**
+       * @description 實際申報的期別（該期第一個月，單數月）；省略時為發票日期所在的期別
+       * @example 2026-11
+       */
+      filingPeriod?: string | null;
+      /**
+       * @description 發票載有本店的統一編號，進項稅額可以扣抵；須有發票號碼
+       * @default false
+       */
+      inputTaxDeductible: boolean;
+      /**
+       * @description 稅額，沒有時填 0
+       * @example 500
+       */
+      taxAmount: string;
+      /**
+       * @description 含稅金額；未稅金額由它減去稅額得出
+       * @example 10500
+       */
+      totalAmount: string;
+      /**
+       * Format: date
+       * @description 付款期限；省略時依供應商的付款條件，從最後一次到貨日（沒有進貨單則為發票日期）推算
+       */
+      dueOn?: string | null;
+      note?: string | null;
+    };
+    PaySupplierBillDto: {
+      /** Format: date */
+      paidOn: string;
+      paymentMethod: components["schemas"]["SupplierPaymentMethod"];
+    };
     UpdateSupplierDto: {
       /** @example 全國食材廣場 */
       name?: string;
@@ -17545,6 +18428,12 @@ export interface components {
        * @default false
        */
       uniformInvoice: boolean;
+      /** @description 統一編號（8 位數字，須通過檢查碼） */
+      taxId?: string | null;
+      /** @description 付款條件：到貨付款、到貨後固定天數、月結（次月起算 paymentTermDays 天，每 30 天算一個月底）；後兩者須一起填 paymentTermDays */
+      paymentTerms?: components["schemas"]["PaymentTerms"] | null;
+      /** @description 付款天數；與 paymentTerms 一起送出 */
+      paymentTermDays?: number | null;
       /** Format: uri */
       url?: string | null;
       note?: string | null;
@@ -19588,6 +20477,8 @@ export interface components {
       | "invalidTable"
       | "invoicePrinterNotConfigured"
       | "invoicePrinterOffline"
+      | "labelPrinterNotConfigured"
+      | "labelPrinterOffline"
       | "memberEligibleQuantityExceeded"
       | "menuChanged"
       | "menuItemInsufficientStock"
@@ -19604,6 +20495,7 @@ export interface components {
       | "orderDetailNotPrintable"
       | "orderExportTooLarge"
       | "orderItemNotFound"
+      | "orderLabelsNotPrintable"
       | "orderNotDelivered"
       | "orderNotFound"
       | "orderQrSecretNeverRotated"
@@ -20522,6 +21414,39 @@ export interface components {
       name: string;
     };
     /** @enum {string} */
+    ServiceCallType: "assistance" | "cleaning";
+    /** @enum {string} */
+    ServiceCallActiveStatus: "pending" | "accepted";
+    TableServiceCallDto: {
+      type: components["schemas"]["ServiceCallType"];
+      status: components["schemas"]["ServiceCallActiveStatus"];
+    };
+    TableServiceCallsResponseDto: {
+      /** @description 掃描的桌上 QR code 所屬的桌號 */
+      tableNumber: number;
+      /** @description 門市現在是否營業，非營業時間不接受呼叫 */
+      isOpen: boolean;
+      /** @description 這張桌還沒結束的呼叫，每種需求最多一筆 */
+      calls: components["schemas"]["TableServiceCallDto"][];
+    };
+    CreateServiceCallDto: {
+      type: components["schemas"]["ServiceCallType"];
+    };
+    ServiceCallResponseDto: {
+      type: components["schemas"]["ServiceCallType"];
+      status: components["schemas"]["ServiceCallActiveStatus"];
+      id: string;
+      tableNumber: number;
+      /** @description 門市配置圖上這張桌所在的樓層，配置圖沒有這張桌時為 null */
+      floor: components["schemas"]["StoreLayoutFloor"] | null;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      acceptedAt: string | null;
+      acceptedByName: string | null;
+      acceptedByEmail: string | null;
+    };
+    /** @enum {string} */
     RewardBoard: "spending" | "visits";
     LeaderboardRewardDto: {
       id: string;
@@ -20856,6 +21781,64 @@ export interface components {
       inputTaxDeductible?: boolean;
       note?: string | null;
     };
+    LabelPrinterSettingDto: {
+      printer: components["schemas"]["PrinterDto"] | null;
+    };
+    LabelPrinterStatusDto: {
+      /** @description 門市已設定標籤機 */
+      configured: boolean;
+      /** @description 標籤機最近仍有來拉列印工作 */
+      online: boolean;
+      /** @description 標籤機最近一次回報的狀況，正常為 null */
+      problem: components["schemas"]["PrinterProblem"] | null;
+      /** Format: date-time */
+      lastSeenAt: string | null;
+    };
+    OrderLabelSettingDto: {
+      /** @description 標籤寬度（mm） */
+      widthMm: number;
+      /** @description 標籤高度（mm） */
+      heightMm: number;
+      /** @description 訂單開始製作時自動列印 */
+      autoPrint: boolean;
+    };
+    OrderLabelPreviewDto: {
+      /** @description 範例杯貼的 PNG（data URL），與實際列印相同 */
+      image: string;
+    };
+    OrderLabelDto: {
+      /** @description 0 為品項本身，n 為第 n 個加購或套餐選項 */
+      part: number;
+      /** @description 同一品項的第幾份 */
+      unit: number;
+      /** @description 整張訂單的第幾張 */
+      index: number;
+      /** @description 整張訂單的總張數 */
+      count: number;
+      /** @description 最近一次列印的狀態，還沒印過為 null */
+      status: components["schemas"]["PrintJobStatus"] | null;
+      name: string;
+      details: string[];
+      orderItemId: string;
+    };
+    OrderLabelsDto: {
+      /** @description 門市已設定標籤機 */
+      configured: boolean;
+      /** @description 有標籤機在線 */
+      online: boolean;
+      labels: components["schemas"]["OrderLabelDto"][];
+    };
+    OrderLabelKeyDto: {
+      /** @description 0 為品項本身，n 為第 n 個加購或套餐選項 */
+      part: number;
+      /** @description 同一品項的第幾份 */
+      unit: number;
+      orderItemId: string;
+    };
+    PrintOrderLabelsDto: {
+      /** @description 要補印的杯貼；不帶則整張訂單 */
+      labels?: components["schemas"]["OrderLabelKeyDto"][];
+    };
     OrganizationStatsBucketDto: {
       /** Format: date-time */
       start: string;
@@ -20901,6 +21884,13 @@ export interface components {
        * @description 停業時間；營業中為 null
        */
       closedAt?: string | null;
+      /** @description 尚未開幕，不接受訂單與候位；到開幕日當天（平台時區）自動變成 false */
+      comingSoon: boolean;
+      /**
+       * @description 開幕日（平台時區）；null 代表未定或不顯示
+       * @example 2027-03-01
+       */
+      openingDate: string | null;
       /** @description 門市可自建獨家品項、分類與客製選項 */
       allowLocalMenuItems: boolean;
       /** @description 門市可自訂售價、促銷價與客製選項加價 */
@@ -20947,6 +21937,13 @@ export interface components {
        * @description 停業時間；營業中為 null
        */
       closedAt?: string | null;
+      /** @description 尚未開幕，不接受訂單與候位；到開幕日當天（平台時區）自動變成 false */
+      comingSoon: boolean;
+      /**
+       * @description 開幕日（平台時區）；null 代表未定或不顯示
+       * @example 2027-03-01
+       */
+      openingDate: string | null;
       /** @description 門市可自建獨家品項、分類與客製選項 */
       allowLocalMenuItems: boolean;
       /** @description 門市可自訂售價、促銷價與客製選項加價 */
@@ -20959,6 +21956,15 @@ export interface components {
       allowLocalMenuItems?: boolean;
       /** @description 門市可自訂售價、促銷價與客製選項加價；關閉時沿用品牌建議售價與品牌促銷 */
       allowLocalPricing?: boolean;
+    };
+    UpdateOrganizationOpeningDto: {
+      /** @description 尚未開幕；false 代表已在營業 */
+      comingSoon: boolean;
+      /**
+       * @description 開幕日（平台時區）；null 代表未定，前台顯示「即將開幕」
+       * @example 2027-03-01
+       */
+      openingDate: string | null;
     };
     /**
      * @description 尚未分類的門市為 unclassified
@@ -21033,6 +22039,13 @@ export interface components {
        * @description 停業時間；營業中為 null
        */
       closedAt?: string | null;
+      /** @description 尚未開幕，不接受訂單與候位；到開幕日當天（平台時區）自動變成 false */
+      comingSoon: boolean;
+      /**
+       * @description 開幕日（平台時區）；null 代表未定或不顯示
+       * @example 2027-03-01
+       */
+      openingDate: string | null;
       /** @description 門市可自建獨家品項、分類與客製選項 */
       allowLocalMenuItems: boolean;
       /** @description 門市可自訂售價、促銷價與客製選項加價 */
@@ -21867,6 +22880,83 @@ export interface components {
       months: components["schemas"]["PartnerResultsMonthDto"][];
       /** @description 每月結算，新的在前 */
       settlements: components["schemas"]["PartnerResultsSettlementDto"][];
+    };
+    /** @enum {string} */
+    EmailCampaignStatus:
+      | "draft"
+      | "scheduled"
+      | "sending"
+      | "completed"
+      | "cancelled";
+    EmailCampaignDeliveriesDto: {
+      /** @description 開始寄送時的收件人數 */
+      total: number;
+      sent: number;
+      /** @description 寄送失敗或結果不明，不會再重寄 */
+      failed: number;
+      /** @description 輪到時已取消訂閱、停權或刪除帳號 */
+      skipped: number;
+    };
+    EmailCampaignResponseDto: {
+      id: string;
+      subject: components["schemas"]["LocalizedTextDto"];
+      body: components["schemas"]["LocalizedTextDto"];
+      actionLabel: components["schemas"]["LocalizedTextDto"] | null;
+      actionPath: string | null;
+      status: components["schemas"]["EmailCampaignStatus"];
+      /**
+       * Format: date-time
+       * @description 開始寄送的時間；草稿為 null
+       */
+      scheduledAt: string | null;
+      /**
+       * Format: date-time
+       * @description 寄完或取消的時間
+       */
+      endedAt: string | null;
+      createdByName: string | null;
+      createdByEmail: string | null;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      updatedAt: string;
+      deliveries: components["schemas"]["EmailCampaignDeliveriesDto"];
+    };
+    EmailCampaignListResponseDto: {
+      data: components["schemas"]["EmailCampaignResponseDto"][];
+      total: number;
+    };
+    EmailCampaignAudienceDto: {
+      /** @description 現在寄出會收到的會員數 */
+      recipients: number;
+      /** @description 所有通知信合計每天最多寄出的封數 */
+      dailyLimit: number;
+      /** @description 預計幾天寄完；每日上限為 0 時為 null */
+      estimatedDays: number | null;
+    };
+    SaveEmailCampaignDto: {
+      /** @description 繁體中文必填；沒填的語言改寄繁體中文 */
+      subject: components["schemas"]["LocalizedTextDto"];
+      /** @description 純文字，每行一段；繁體中文必填 */
+      body: components["schemas"]["LocalizedTextDto"];
+      /** @description 按鈕文字；null 代表沒有按鈕，要和 actionPath 一起填 */
+      actionLabel: components["schemas"]["LocalizedTextDto"] | null;
+      /**
+       * @description 前台的站內路徑，不含語系
+       * @example /order/pickup/biru
+       */
+      actionPath: string | null;
+    };
+    TestEmailCampaignDto: {
+      /** @enum {string} */
+      lang: "en" | "ja" | "ko" | "zh-CN" | "zh-TW";
+    };
+    SendEmailCampaignDto: {
+      /**
+       * Format: date-time
+       * @description 預約寄送的時間；未帶為立即寄出
+       */
+      scheduledAt?: string;
     };
     CreatePromotionDto: {
       /**
@@ -24005,6 +25095,55 @@ export interface components {
       anomalies: components["schemas"]["InvoiceAnomalyDto"][];
       /** @description 和綠界發票清單的核對結果，每天清晨更新本期與前一期；還沒成功核對過為 null。只核對發票，不核對折讓：綠界沒有可依日期列出折讓的 API */
       reconciliation: components["schemas"]["InvoiceReconciliationDto"] | null;
+    };
+    InputInvoiceTotalsDto: {
+      count: number;
+      /** @description 未稅金額 */
+      untaxedAmount: number;
+      taxAmount: number;
+      /** @description 含稅金額 */
+      totalAmount: number;
+    };
+    InputInvoiceDto: {
+      /** @description 供應商帳單 id */
+      id: string;
+      /** @description 帳單所屬門市的代稱 */
+      organizationSlug: string;
+      organizationName: string;
+      invoiceNumber: string;
+      /** Format: date */
+      invoiceDate: string;
+      supplierName: string;
+      /** @description 供應商的統一編號 */
+      supplierTaxId: string | null;
+      untaxedAmount: number;
+      taxAmount: number;
+      totalAmount: number;
+      inputTaxDeductible: boolean;
+    };
+    MissingInputInvoiceDto: {
+      /** @description 進貨單 id */
+      receiptId: string;
+      /** @description 進貨單所屬門市的代稱 */
+      organizationSlug: string;
+      organizationName: string;
+      /** Format: date-time */
+      receivedAt: string;
+      supplierName: string;
+      /** @description 依進價推算的合計；有未定價的品項時為 null */
+      totalCost: number | null;
+    };
+    InputInvoiceReportResponseDto: {
+      period: string;
+      /** @description 納入彙總的門市，與發票期別報表相同 */
+      stores: components["schemas"]["InvoicePeriodReportStoreDto"][];
+      /** @description 在這一期申報的全部進項發票 */
+      totals: components["schemas"]["InputInvoiceTotalsDto"];
+      /** @description 其中載有門市統一編號、可以扣抵的發票 */
+      deductible: components["schemas"]["InputInvoiceTotalsDto"];
+      rows: components["schemas"]["InputInvoiceDto"][];
+      /** @description 期末前到貨、供應商會開統一發票，但至今還沒登記發票的進貨單 */
+      missing: components["schemas"]["MissingInputInvoiceDto"][];
     };
     /** @enum {string} */
     MenuEngineeringFilterField:
@@ -28342,6 +29481,60 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["AttendanceParentalReturnRecordResponseDto"];
         };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  EmailSubscriptionsController_confirm: {
+    parameters: {
+      query: {
+        /** @description 行銷信取消訂閱連結裡的簽章 */
+        token: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  EmailSubscriptionsController_unsubscribe: {
+    parameters: {
+      query: {
+        /** @description 行銷信取消訂閱連結裡的簽章 */
+        token: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Internal server error */
       500: {
@@ -35253,6 +36446,8 @@ export interface operations {
         sortBy?: components["schemas"]["InventoryReceiptSortField"];
         /** @description 需要 purchasing 讀取權限 */
         supplierId?: string;
+        /** @description 只列還沒登記供應商帳單的進貨單；需要 purchasing 讀取權限 */
+        unbilled?: boolean;
         /** @description 到貨時間起（含），須帶時區 */
         since?: string;
         /** @description 到貨時間迄（不含），須帶時區 */
@@ -36005,6 +37200,127 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["IngredientLotResponseDto"][];
         };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  IngredientsController_findMenuItems: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        ingredientId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["IngredientMenuItemDto"][];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  IngredientsController_holdLot: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        ingredientId: string;
+        lotId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["HoldLotDto"];
+      };
+    };
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  IngredientsController_releaseLot: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        ingredientId: string;
+        lotId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ResolveHeldLotDto"];
+      };
+    };
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  IngredientsController_discardLot: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        ingredientId: string;
+        lotId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ResolveHeldLotDto"];
+      };
+    };
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Internal server error */
       500: {
@@ -36870,6 +38186,289 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["RecipeIngredientResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  SupplierBillsController_findAll: {
+    parameters: {
+      query?: {
+        filterOperator?: components["schemas"]["FilterOperator"];
+        /** @description 快速搜尋命中的列舉條件,格式為 field:value1,value2 */
+        quickFilterEnums?: string[];
+        sortDirection?: components["schemas"]["SortDirection"];
+        filterField?: components["schemas"]["SupplierBillFilterField"];
+        /** @description 省略時未付款的在前，再依付款期限由近到遠 */
+        sortBy?: components["schemas"]["SupplierBillSortField"];
+        limit?: number;
+        offset?: number;
+        filterValue?: string;
+        quickFilterValue?: string;
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SupplierBillListResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  SupplierBillsController_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateSupplierBillDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SupplierBillResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  SupplierBillsController_findPayables: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SupplierPayablesResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  SupplierBillsController_suggest: {
+    parameters: {
+      query: {
+        supplierId: string;
+        receiptIds?: string[];
+        invoiceDate?: string;
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SupplierBillSuggestionDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  SupplierBillsController_findOne: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        supplierBillId: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SupplierBillResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  SupplierBillsController_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        supplierBillId: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateSupplierBillDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SupplierBillResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  SupplierBillsController_remove: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        supplierBillId: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  SupplierBillsController_pay: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        supplierBillId: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PaySupplierBillDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SupplierBillResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  SupplierBillsController_unpay: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        supplierBillId: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SupplierBillResponseDto"];
         };
       };
       /** @description Internal server error */
@@ -40597,6 +42196,148 @@ export interface operations {
       };
     };
   };
+  ServiceCallsController_findForTable: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TableServiceCallsResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  ServiceCallsController_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateServiceCallDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TableServiceCallsResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  ServiceCallsController_findActive: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ServiceCallResponseDto"][];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  ServiceCallsController_accept: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        serviceCallId: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  ServiceCallsController_complete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        serviceCallId: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   KitchenStationsController_rename: {
     parameters: {
       query?: never;
@@ -41286,6 +43027,269 @@ export interface operations {
       };
     };
   };
+  LabelPrinterController_find: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["LabelPrinterSettingDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  LabelPrinterController_register: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PrinterCredentialsDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  LabelPrinterController_remove: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  LabelPrinterController_status: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["LabelPrinterStatusDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  OrderLabelsController_setting: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OrderLabelSettingDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  OrderLabelsController_updateSetting: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["OrderLabelSettingDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OrderLabelSettingDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  OrderLabelsController_preview: {
+    parameters: {
+      query: {
+        /** @description 標籤寬度（mm） */
+        widthMm: number;
+        /** @description 標籤高度（mm） */
+        heightMm: number;
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OrderLabelPreviewDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  OrderLabelsController_list: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        orderId: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OrderLabelsDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  OrderLabelsController_print: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        orderId: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PrintOrderLabelsDto"];
+      };
+    };
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   MyOrganizationStatsController_getStats: {
     parameters: {
       query: {
@@ -41592,6 +43596,38 @@ export interface operations {
     requestBody: {
       content: {
         "application/json": components["schemas"]["UpdateOrganizationMenuSettingsDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OrganizationResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  OrganizationOpeningController_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateOrganizationOpeningDto"];
       };
     };
     responses: {
@@ -43151,6 +45187,236 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["PartnerResultsPageDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  EmailCampaignsController_findAll: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EmailCampaignListResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  EmailCampaignsController_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SaveEmailCampaignDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EmailCampaignResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  EmailCampaignsController_audience: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EmailCampaignAudienceDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  EmailCampaignsController_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        emailCampaignId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SaveEmailCampaignDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EmailCampaignResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  EmailCampaignsController_remove: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        emailCampaignId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  EmailCampaignsController_sendTest: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        emailCampaignId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["TestEmailCampaignDto"];
+      };
+    };
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  EmailCampaignsController_send: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        emailCampaignId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SendEmailCampaignDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EmailCampaignResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  EmailCampaignsController_cancel: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        emailCampaignId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EmailCampaignResponseDto"];
         };
       };
       /** @description Internal server error */
@@ -46811,6 +49077,68 @@ export interface operations {
       };
     };
   };
+  ReportsController_findInputInvoices: {
+    parameters: {
+      query: {
+        /** @description 期別的第一個月（台灣時間），必須是單數月 */
+        period: string;
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["InputInvoiceReportResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  ReportsController_exportInputInvoices: {
+    parameters: {
+      query: {
+        /** @description 期別的第一個月（台灣時間），必須是單數月 */
+        period: string;
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "text/csv": string;
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   ReportsController_findMenuEngineering: {
     parameters: {
       query: {
@@ -48865,6 +51193,8 @@ export const auditResourceValues: ReadonlyArray<
   "partner",
   "partnerCommissionPlan",
   "announcement",
+  "supplierBill",
+  "emailCampaign",
   "employee",
   "attendanceSetting",
   "healthCheck",
@@ -49424,6 +51754,7 @@ export const deletedRecordTableValues: ReadonlyArray<
   "promotion",
   "store_photo",
   "supplier",
+  "supplier_bill",
   "ingredient",
   "recipe",
   "recipe_ingredient",
@@ -49991,7 +52322,10 @@ export const staffRefundReasonCodeValues: ReadonlyArray<
 ];
 export const printerPurposeValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["PrinterPurpose"]
-> = ["invoice"];
+> = ["invoice", "label"];
+export const printerProblemValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["PrinterProblem"]
+> = ["coverOpen", "other", "paperJam", "paperLow", "paperOut"];
 export const ingredientFilterFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["IngredientFilterField"]
 > = [
@@ -50044,10 +52378,22 @@ export const baseUnitCodeValues: ReadonlyArray<
 > = ["GRM", "H87"];
 export const inventoryTransactionReasonValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["InventoryTransactionReason"]
-> = ["count", "consume", "restore", "batch", "waste", "receive"];
+> = [
+  "count",
+  "consume",
+  "restore",
+  "batch",
+  "waste",
+  "receive",
+  "hold",
+  "release",
+];
+export const ingredientMenuItemTypeValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["IngredientMenuItemType"]
+> = ["menuItem", "modifier"];
 export const wasteReasonValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["WasteReason"]
-> = ["expired", "spilled", "madeWrong", "damaged", "other"];
+> = ["expired", "spilled", "madeWrong", "damaged", "unsafe", "other"];
 export const inventoryReceiptFilterFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["InventoryReceiptFilterField"]
 > = [
@@ -50057,6 +52403,7 @@ export const inventoryReceiptFilterFieldValues: ReadonlyArray<
   "totalCost",
   "receivedAt",
   "createdAt",
+  "invoiceMissing",
 ];
 export const inventoryReceiptSortFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["InventoryReceiptSortField"]
@@ -50067,6 +52414,7 @@ export const inventoryReceiptSortFieldValues: ReadonlyArray<
   "totalCost",
   "receivedAt",
   "createdAt",
+  "invoiceMissing",
 ];
 export const batchSuggestionReasonValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["BatchSuggestionReason"]
@@ -50082,7 +52430,9 @@ export const supplierFilterFieldValues: ReadonlyArray<
   "email",
   "url",
   "note",
+  "taxId",
   "leadDays",
+  "paymentTerms",
   "uniformInvoice",
   "createdAt",
   "updatedAt",
@@ -50095,11 +52445,60 @@ export const supplierSortFieldValues: ReadonlyArray<
   "email",
   "url",
   "note",
+  "taxId",
   "leadDays",
+  "paymentTerms",
   "uniformInvoice",
   "createdAt",
   "updatedAt",
 ];
+export const supplierBillFilterFieldValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["SupplierBillFilterField"]
+> = [
+  "supplierName",
+  "invoiceNumber",
+  "filingPeriod",
+  "note",
+  "untaxedAmount",
+  "taxAmount",
+  "totalAmount",
+  "invoiceDate",
+  "dueOn",
+  "paidOn",
+  "createdAt",
+  "status",
+  "paymentMethod",
+  "invoiceMissing",
+  "inputTaxDeductible",
+];
+export const supplierBillSortFieldValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["SupplierBillSortField"]
+> = [
+  "supplierName",
+  "invoiceNumber",
+  "filingPeriod",
+  "note",
+  "untaxedAmount",
+  "taxAmount",
+  "totalAmount",
+  "invoiceDate",
+  "dueOn",
+  "paidOn",
+  "createdAt",
+  "status",
+  "paymentMethod",
+  "invoiceMissing",
+  "inputTaxDeductible",
+];
+export const supplierPaymentMethodValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["SupplierPaymentMethod"]
+> = ["bankTransfer", "cash", "check", "creditCard", "other"];
+export const supplierBillStatusValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["SupplierBillStatus"]
+> = ["unpaid", "overdue", "paid"];
+export const paymentTermsValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["PaymentTerms"]
+> = ["onDelivery", "netDays", "monthEnd"];
 export const recipeFilterFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["RecipeFilterField"]
 > = ["name", "recipeYield", "createdAt", "updatedAt"];
@@ -50490,6 +52889,8 @@ export const orderErrorCodeValues: ReadonlyArray<
   "invalidTable",
   "invoicePrinterNotConfigured",
   "invoicePrinterOffline",
+  "labelPrinterNotConfigured",
+  "labelPrinterOffline",
   "memberEligibleQuantityExceeded",
   "menuChanged",
   "menuItemInsufficientStock",
@@ -50506,6 +52907,7 @@ export const orderErrorCodeValues: ReadonlyArray<
   "orderDetailNotPrintable",
   "orderExportTooLarge",
   "orderItemNotFound",
+  "orderLabelsNotPrintable",
   "orderNotDelivered",
   "orderNotFound",
   "orderQrSecretNeverRotated",
@@ -50737,6 +53139,12 @@ export const partnerCommissionTypeValues: ReadonlyArray<
 export const partnerPayeeTypeValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["PartnerPayeeType"]
 > = ["company", "nonResidentIndividual", "residentIndividual"];
+export const emailCampaignStatusValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["EmailCampaignStatus"]
+> = ["draft", "scheduled", "sending", "completed", "cancelled"];
+export const testEmailCampaignDtoLangValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["TestEmailCampaignDto"]["lang"]
+> = ["en", "ja", "ko", "zh-CN", "zh-TW"];
 export const pushSubscriptionAppValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["PushSubscriptionApp"]
 > = ["storefront", "admin"];
@@ -51110,6 +53518,12 @@ export const promotionReportSortFieldValues: ReadonlyArray<
 export const openingHoursDayValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["OpeningHoursDay"]
 > = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
+export const serviceCallTypeValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["ServiceCallType"]
+> = ["assistance", "cleaning"];
+export const serviceCallActiveStatusValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["ServiceCallActiveStatus"]
+> = ["pending", "accepted"];
 export const storeLayoutFloorValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["StoreLayoutFloor"]
 > = ["ground", "upper", "roof"];

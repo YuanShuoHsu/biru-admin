@@ -1,0 +1,86 @@
+{
+  "actionLabel": {
+    "hint": "例如：看菜单。和按钮链接一起填",
+    "label": "按钮文字"
+  },
+  "actionPath": {
+    "hint": "前台的页面路径，不含域名和语言",
+    "invalid": "请填 / 开头的前台路径，不含域名和语言",
+    "label": "按钮链接"
+  },
+  "actions": {
+    "create": {
+      "success": "已创建通知邮件草稿“{name}”",
+      "title": "新增通知邮件"
+    },
+    "delete": {
+      "confirm": "确定要删除草稿 <bold>{name}</bold> 吗？30 天内可在“最近删除”还原。",
+      "success": "已删除草稿“{name}”",
+      "title": "删除草稿"
+    },
+    "label": "操作",
+    "preview": {
+      "title": "预览"
+    },
+    "send": {
+      "confirm": "<bold>{name}</bold> 会发送给 <bold>{recipients, number} 位</bold>订阅 Email 的会员，发出后无法收回。",
+      "estimate": "每天最多发送 {dailyLimit, number} 封，预计 {days, number} 天发完。",
+      "paused": "每日上限目前是 0，调整设置前不会发出任何邮件。",
+      "scheduled": "已安排发送“{name}”",
+      "scheduleHint": "留空代表立即发送",
+      "success": "“{name}”即将开始发送",
+      "title": "发送通知邮件",
+      "typeCount": "请输入收件人数“{count}”以确认"
+    },
+    "stop": {
+      "confirm": "确定要停止发送 <bold>{name}</bold> 吗？已发出的无法收回，还没发的不会再发。",
+      "success": "已停止发送“{name}”",
+      "title": "停止发送"
+    },
+    "test": {
+      "success": "测试邮件已发送到 {email}",
+      "title": "发送测试邮件给自己"
+    },
+    "unschedule": {
+      "confirm": "确定要取消 <bold>{name}</bold> 的发送安排吗？会退回草稿，可以再修改。",
+      "success": "已取消“{name}”的发送安排",
+      "title": "取消发送安排"
+    },
+    "update": {
+      "success": "已更新草稿“{name}”",
+      "title": "编辑草稿"
+    }
+  },
+  "body": {
+    "hint": "纯文字，每行一段",
+    "label": "正文"
+  },
+  "createdBy": "创建者",
+  "deliveries": {
+    "label": "发送进度",
+    "progress": "已发 {sent, number}／{total, number}，失败 {failed, number}，跳过 {skipped, number}"
+  },
+  "description": "发送给订阅 Email 的会员，目前 {recipients, number} 位。所有通知邮件合计每天最多发送 {dailyLimit, number} 封。",
+  "endedAt": "结束时间",
+  "label": "会员通知邮件",
+  "preview": {
+    "fallback": "这个语言没有内容，会发送繁体中文版。",
+    "testHint": "测试邮件会以目前选择的语言发送到 {email}。"
+  },
+  "required": "请填写。每种语言的主题、正文和按钮文字要一起填或一起留空",
+  "scheduledAt": "发送时间",
+  "scheduledInPast": "发送时间要晚于现在",
+  "status": {
+    "cancelled": "已停止",
+    "completed": "已发完",
+    "draft": "草稿",
+    "label": "状态",
+    "scheduled": "已安排",
+    "sending": "发送中"
+  },
+  "subject": {
+    "hint": "没填的语言会改发繁体中文",
+    "label": "主题"
+  },
+  "updatedAt": "更新时间"
+}

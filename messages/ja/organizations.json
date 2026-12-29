@@ -257,6 +257,45 @@
       "renameSuccess": "ステーション名を「{name}」に変更しました"
     },
     "label": "店頭注文",
+    "labelPrinter": {
+      "credentialsNotice": "パスワードは今回しか表示されません。今すぐラベルプリンターに入力してください。",
+      "description": "Star mC-Label2 がシステムから直接ラベルを取得するため、店舗にパソコンは不要です。テイクアウト注文の調理開始時に自動で印刷し、印刷完了をプリンターが報告します。",
+      "label": "ラベルプリンター",
+      "lastSeenAt": "最終接続",
+      "neverSeen": "未接続",
+      "offline": "オフライン",
+      "online": "オンライン",
+      "password": "パスワード（Password）",
+      "pollInterval": "ポーリング間隔：約 {seconds} 秒",
+      "remove": "ラベルプリンターを削除",
+      "removeConfirm": "削除するとラベルは印刷されなくなり、待機中のラベルはキャンセルされます。削除しますか？",
+      "removeSuccess": "ラベルプリンターを削除しました",
+      "reset": "パスワードを再設定",
+      "resetConfirm": "再設定すると旧パスワードはすぐに無効になり、新しいパスワードを入力するまで印刷できません。再設定しますか？",
+      "setup": "ラベルプリンターを設定",
+      "steps": "ブラウザーでラベルプリンターの設定画面（Web Configuration）を開き、CloudPRNT を有効にして、下記の URL・ユーザー名・パスワードを入力し、ポーリング時間（Polling time）を 5 秒に設定します。保存後に再起動してください。用紙はダイカットラベル（Die cut label）を選び、印字幅はラベルの幅と同じにします。",
+      "url": "サーバー URL（Server URL）",
+      "username": "ユーザー名（User Name）"
+    },
+    "orderLabel": {
+      "autoPrint": {
+        "helperText": "オフにすると、調理開始時に自動で印刷されません。",
+        "label": "自動印刷",
+        "off": "オフ",
+        "on": "オン"
+      },
+      "description": "テイクアウト注文（店頭テイクアウト、オンライン受取、ドライブスルー）の調理開始時に、1杯・1点ごとに1枚印刷し、カップや容器に貼ります。店内飲食は印刷しません。",
+      "heightMm": "ラベルの高さ（mm）",
+      "label": "テイクアウト用ラベル",
+      "previewAlt": "ラベルのプレビュー",
+      "size": {
+        "label": "ラベルサイズ",
+        "value": "幅 {width} × 高さ {height} mm"
+      },
+      "success": "ラベル設定を更新しました",
+      "update": "ラベルを設定",
+      "widthMm": "ラベルの幅（mm）"
+    },
     "print": {
       "allTables": "すべての卓上カードを印刷",
       "allTablesConfirm": "インボイスプリンターで 58×90 mm の卓上カードを {count} 枚、1 卓につき 1 枚印刷します。文字は現在の表示言語になります。印刷しますか？",
@@ -514,6 +553,24 @@
     "label": "組織名",
     "placeholder": "あなたの組織名を入力してください"
   },
+  "opening": {
+    "actions": {
+      "updateOpening": {
+        "success": "{name} の開業設定を更新しました",
+        "title": "開業設定を編集"
+      }
+    },
+    "comingSoon": {
+      "hint": "サイトに「近日オープン」と表示され、注文・順番待ち・回数券の購入はまだできません。メニューや設定は先に準備できます。",
+      "label": "開業前"
+    },
+    "label": "開業",
+    "openingDate": {
+      "empty": "未設定",
+      "hint": "この日になると自動で営業を開始します。未定の場合は空欄にすると「近日オープン」と表示されます。",
+      "label": "開業日"
+    }
+  },
   "operatingType": {
     "label": "経営形態",
     "options": {
@@ -667,7 +724,9 @@
   "status": {
     "label": "ステータス",
     "open": "営業中",
-    "closed": "営業終了"
+    "closed": "営業終了",
+    "comingSoon": "近日オープン",
+    "opensOn": "{date} オープン"
   },
   "tabGroup": {
     "ordering": "注文",

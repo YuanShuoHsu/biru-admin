@@ -30,7 +30,11 @@ test("opens the dashboard and order pages without breaking the content security 
 }) => {
   const violations = await collectViolations(page);
 
-  for (const path of ["/en/dashboard", "/en/orders/board", "/en/orders/list"]) {
+  for (const path of [
+    "/en/dashboard?organization=e2e-store",
+    "/en/orders/board?organization=e2e-store",
+    "/en/orders/list?organization=e2e-store",
+  ]) {
     await page.goto(path);
     await expect(page.getByRole("banner").first()).toBeVisible();
   }
@@ -43,7 +47,7 @@ test("catches a script and a request to a site that is not listed", async ({
 }) => {
   const violations = await collectViolations(page);
   await page.route("https://unlisted.example/**", (route) => route.abort());
-  await page.goto("/en/dashboard");
+  await page.goto("/en/dashboard?organization=e2e-store");
 
   await page.evaluate(() => {
     const script = document.createElement("script");
@@ -70,7 +74,7 @@ test("lets the invoice print page draw its barcodes", async ({ page }) => {
       contentType: "text/javascript",
     }),
   );
-  await page.goto("/en/dashboard");
+  await page.goto("/en/dashboard?organization=e2e-store");
 
   const message = await page.evaluate(
     () =>

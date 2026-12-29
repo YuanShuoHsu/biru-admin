@@ -74,6 +74,7 @@ const PermittedRouteTabs = ({
       key: "store",
       tabs: [
         { path: `/organizations/${slug}/location` },
+        { path: `/organizations/${slug}/opening` },
         {
           path: `/organizations/${slug}/special-hours`,
           permission: "canUpdateOrganization",

@@ -28,7 +28,7 @@ export const usePrintJobErrorText = () => {
 };
 
 interface PrintJobChipProps {
-  printJob: PrintJob;
+  printJob: Pick<PrintJob, "errorCode" | "status">;
 }
 
 const PrintJobChip = ({ printJob }: PrintJobChipProps) => {
