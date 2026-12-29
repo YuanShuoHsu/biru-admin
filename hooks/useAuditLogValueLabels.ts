@@ -10,6 +10,7 @@ import {
   attendanceTerminationReasonValues,
   cashDeviceEventTypeValues,
   cashDeviceStatusValues,
+  catalogMediaDtoTypeValues,
   checklistItemTypeValues,
   checklistTimingValues,
   couponDiscountTypeValues,
@@ -282,6 +283,12 @@ export const useAuditLogValueLabels = () => {
       ),
       mode: Object.fromEntries(
         orderModeValues.map((value) => [value, tOrder(`mode.${value}.label`)]),
+      ),
+      mediaType: Object.fromEntries(
+        catalogMediaDtoTypeValues.map((value) => [
+          value,
+          tCatalog(`media.types.${value}`),
+        ]),
       ),
       orderStatus: Object.fromEntries(
         orderStatusValues.map((value) => [value, tOrders(`status.${value}`)]),
