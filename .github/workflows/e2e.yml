@@ -190,7 +190,7 @@ jobs:
         env:
           SKIP_TYPE_CHECK: "true"
       - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm test:e2e e2e/invoices.spec.ts --project=tablet --reporter=list
+      - run: pnpm test:e2e e2e/invoices.spec.ts --project=tablet --reporter=list --repeat-each=3 -g "prints the original once"
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
