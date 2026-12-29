@@ -279,12 +279,29 @@
   "label": "庫存",
   "lots": {
     "actions": {
+      "discard": {
+        "confirm": "確定要報廢停用中的 <bold>{name}</bold> 嗎？同一次進貨與相同供應商批號的停用批次會一起報廢，原因記為「問題食材」。",
+        "success": "已報廢停用的 {name}",
+        "title": "報廢這批"
+      },
+      "hold": {
+        "confirm": "確定要停用這批 <bold>{name}</bold> 嗎？同一次進貨（包括已開封的）與相同供應商批號的批次會一起停用，不再扣用，也不算進可用庫存。請把實物分開放並標示清楚。",
+        "success": "已停用這批 {name}",
+        "title": "停用這批"
+      },
+      "label": "操作",
       "openPackage": {
         "confirm": "確定要開封一個 <bold>{name}</bold> 的包裝嗎？會從最早到期的未開封批次開封，到期日改為依開封後保存天數推算的日期，但不晚於原到期日。",
         "success": "已開封一個 {name} 的包裝",
         "title": "開封一個包裝"
+      },
+      "release": {
+        "confirm": "確定這批 <bold>{name}</bold> 沒有問題，要解除停用嗎？一起停用的同一批會一起恢復使用。",
+        "success": "已解除停用 {name}",
+        "title": "解除停用"
       }
     },
+    "affectedItems": "有批次停用中，下列品項用到這個食材：{items}。系統不會自動停售，其他批次不夠用時，請把它們改成售完。",
     "createdAt": {
       "label": "入庫時間"
     },
@@ -292,6 +309,22 @@
       "expired": "已過期",
       "label": "到期日",
       "today": "今天到期"
+    },
+    "heldAt": {
+      "label": "停用時間"
+    },
+    "heldByEmail": {
+      "label": "停用人 Email"
+    },
+    "heldByName": {
+      "label": "停用人"
+    },
+    "heldQuantity": {
+      "label": "停用量"
+    },
+    "holdReason": {
+      "label": "停用原因",
+      "required": "停用原因為必填。"
     },
     "label": "批次",
     "openedAt": {
@@ -505,6 +538,9 @@
         "helperText": "未填寫時為送出當下"
       },
       "suggestions": "帶入 {count} 項低庫存的食材",
+      "supplierLotNumber": {
+        "helperText": "照包裝上的批號填寫，食材有問題時才能找出是哪一批；包裝沒有標示時留空"
+      },
       "undeliveredOrders": "這家供應商有已下單、還沒全部到貨的採購單。如果收的是單上的貨，請改從採購單按「點收進貨」，否則採購單不會結案，單上的食材之後也不會自動列入採購單草稿：",
       "unit": {
         "label": "單位",
@@ -676,6 +712,9 @@
     }
   },
   "reorder": "排序",
+  "supplierLotNumber": {
+    "label": "供應商批號"
+  },
   "suppliers": {
     "actions": {
       "batchDeleteSupplier": {
@@ -793,7 +832,9 @@
         "restore": "退單回補",
         "batch": "製作批次",
         "waste": "報廢",
-        "receive": "進貨"
+        "receive": "進貨",
+        "hold": "停用批次",
+        "release": "解除停用"
       }
     },
     "unitCost": {
@@ -806,6 +847,7 @@
         "spilled": "打翻",
         "madeWrong": "做錯",
         "damaged": "損壞",
+        "unsafe": "問題食材",
         "other": "其他"
       },
       "placeholder": "請選擇報廢原因"

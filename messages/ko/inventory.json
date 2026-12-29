@@ -279,12 +279,29 @@
   "label": "재고",
   "lots": {
     "actions": {
+      "discard": {
+        "confirm": "사용 중지된 <bold>{name}</bold>을(를) 폐기하시겠습니까? 같은 입고 또는 같은 공급업체 로트 번호의 사용 중지된 로트가 함께 폐기되며, 사유는 '문제 식자재'로 기록됩니다.",
+        "success": "사용 중지된 {name}을(를) 폐기했습니다",
+        "title": "로트 폐기"
+      },
+      "hold": {
+        "confirm": "이 <bold>{name}</bold> 로트를 사용 중지하시겠습니까? 같은 입고(개봉한 포장 포함) 또는 같은 공급업체 로트 번호의 로트가 함께 중지되며, 더 이상 사용되거나 가용 재고에 포함되지 않습니다. 실물은 따로 보관하고 명확히 표시해 주세요.",
+        "success": "{name} 로트를 사용 중지했습니다",
+        "title": "로트 사용 중지"
+      },
+      "label": "작업",
       "openPackage": {
         "confirm": "<bold>{name}</bold> 포장 하나를 개봉하시겠습니까? 유통기한이 가장 이른 미개봉 로트를 개봉하며, 유통기한은 개봉 후 보관 일수로 계산한 날짜로 바뀌지만 원래 유통기한보다 늦어지지 않습니다.",
         "success": "{name} 포장 하나를 개봉했습니다",
         "title": "포장 하나 개봉"
+      },
+      "release": {
+        "confirm": "이 <bold>{name}</bold> 로트에 문제가 없음을 확인하고 사용 중지를 해제하시겠습니까? 함께 중지된 로트도 함께 해제됩니다.",
+        "success": "{name}의 사용 중지를 해제했습니다",
+        "title": "사용 중지 해제"
       }
     },
+    "affectedItems": "사용 중지된 로트가 있습니다. 이 식자재를 사용하는 품목: {items}. 자동으로 판매가 중지되지 않으므로 다른 로트로 부족하면 품절로 변경해 주세요.",
     "createdAt": {
       "label": "입고 일시"
     },
@@ -292,6 +309,22 @@
       "expired": "기한 지남",
       "label": "유통기한",
       "today": "오늘 만료"
+    },
+    "heldAt": {
+      "label": "중지 일시"
+    },
+    "heldByEmail": {
+      "label": "중지한 사람 이메일"
+    },
+    "heldByName": {
+      "label": "중지한 사람"
+    },
+    "heldQuantity": {
+      "label": "중지된 양"
+    },
+    "holdReason": {
+      "label": "중지 사유",
+      "required": "중지 사유는 필수입니다."
     },
     "label": "로트",
     "openedAt": {
@@ -505,6 +538,9 @@
         "helperText": "입력하지 않으면 제출 시각으로 기록합니다"
       },
       "suggestions": "재고 부족 식자재 {count}개 추가",
+      "supplierLotNumber": {
+        "helperText": "문제가 생겼을 때 로트를 찾을 수 있도록 포장에 적힌 번호를 입력하세요. 표시가 없으면 비워 두세요"
+      },
       "undeliveredOrders": "이 공급업체에는 아직 모두 입고되지 않은 발주서가 있습니다. 해당 발주서의 입고라면 발주서의 '입고 검수'에서 기록해 주세요. 여기서 기록하면 발주서가 종결되지 않아 해당 식자재가 이후 발주서 초안에 자동으로 추가되지 않습니다:",
       "unit": {
         "label": "단위",
@@ -676,6 +712,9 @@
     }
   },
   "reorder": "순서",
+  "supplierLotNumber": {
+    "label": "공급업체 로트 번호"
+  },
   "suppliers": {
     "actions": {
       "batchDeleteSupplier": {
@@ -793,7 +832,9 @@
         "restore": "주문 환불",
         "batch": "배치 생산",
         "waste": "폐기",
-        "receive": "입고"
+        "receive": "입고",
+        "hold": "로트 사용 중지",
+        "release": "사용 중지 해제"
       }
     },
     "unitCost": {
@@ -806,6 +847,7 @@
         "spilled": "쏟음",
         "madeWrong": "잘못 만듦",
         "damaged": "파손",
+        "unsafe": "문제 식자재",
         "other": "기타"
       },
       "placeholder": "폐기 사유를 선택해 주세요"

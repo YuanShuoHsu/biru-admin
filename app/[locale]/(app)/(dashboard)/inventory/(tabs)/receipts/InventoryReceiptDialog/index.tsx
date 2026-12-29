@@ -62,6 +62,7 @@ const EMPTY_ITEM: InventoryReceiptItemFormInput = {
   expiresOn: "",
   ingredient: null,
   price: "",
+  supplierLotNumber: "",
   unit: "quantity",
 };
 
@@ -192,7 +193,8 @@ const InventoryReceiptDialog = ({
       `/api/organizations/${organizationSlug}/inventory/purchase-orders?supplierId=${supplier.id}&filterField=status&filterOperator=isAnyOf&filterValue=submitted,partiallyReceived&limit=100`,
   );
   const filledItems = items.filter(
-    ({ amount, expiresOn, ingredient }) => ingredient || amount || expiresOn,
+    ({ amount, expiresOn, ingredient, supplierLotNumber }) =>
+      ingredient || amount || expiresOn || supplierLotNumber,
   );
   const newSuggestions = suggestions
     .filter(({ id }) => !items.some(({ ingredient }) => ingredient?.id === id))
@@ -234,13 +236,21 @@ const InventoryReceiptDialog = ({
           },
           body: {
             items: values.items.map(
-              ({ amount, expiresOn, ingredient, price, unit }) => ({
+              ({
+                amount,
+                expiresOn,
+                ingredient,
+                price,
+                supplierLotNumber,
+                unit,
+              }) => ({
                 ingredientId: ingredient.id,
                 ...(unit === "packages"
                   ? { packages: amount }
                   : { quantity: amount }),
                 ...(expiresOn && { expiresOn }),
                 ...(price && acceptsPrice(ingredient) && { price }),
+                ...(supplierLotNumber && { supplierLotNumber }),
               }),
             ),
             note: values.note || null,
@@ -389,6 +399,7 @@ const InventoryReceiptDialog = ({
           key={id}
           onRemove={() => remove(index)}
           organizationSlug={organizationSlug}
+          register={register}
           setValue={setValue}
           showPrice={acceptsPrice(items[index]?.ingredient ?? null)}
           usedIngredientIds={

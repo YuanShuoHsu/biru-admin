@@ -581,6 +581,9 @@
   "inventoryNote": {
     "maxLength": "비고는 500자를 초과할 수 없습니다."
   },
+  "supplierLotNumber": {
+    "maxLength": "공급업체 로트 번호는 {max}자를 초과할 수 없습니다."
+  },
   "counterpartShift": {
     "required": "교환할 근무를 선택해 주세요."
   },

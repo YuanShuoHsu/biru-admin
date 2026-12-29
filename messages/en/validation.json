@@ -581,6 +581,9 @@
   "inventoryNote": {
     "maxLength": "Note cannot exceed 500 characters."
   },
+  "supplierLotNumber": {
+    "maxLength": "Supplier lot number cannot exceed {max} characters."
+  },
   "counterpartShift": {
     "required": "Select a shift to swap with."
   },

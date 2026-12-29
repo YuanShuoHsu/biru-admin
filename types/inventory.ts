@@ -22,6 +22,7 @@ export type ImportResult = components["schemas"]["ImportResultDto"];
 export type ImportRowResult = components["schemas"]["ImportRowResultDto"];
 export type Ingredient = components["schemas"]["IngredientResponseDto"];
 export type IngredientLot = components["schemas"]["IngredientLotResponseDto"];
+export type IngredientMenuItem = components["schemas"]["IngredientMenuItemDto"];
 export type IngredientPriceHistory =
   components["schemas"]["IngredientPriceHistoryResponseDto"];
 export type IngredientPriceHistoryListResponse =

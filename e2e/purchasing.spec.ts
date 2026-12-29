@@ -94,6 +94,9 @@ test("receives a delivery without an order and updates the price", async ({
   await dialog
     .getByRole("textbox", { name: "Delivered package price" })
     .fill("130");
+  await dialog
+    .getByRole("textbox", { name: "Supplier lot number" })
+    .fill("L-001");
   await confirmDialog(page, "Receive delivery");
   await expect(page.getByText("Delivery received")).toBeVisible();
 
@@ -102,6 +105,11 @@ test("receives a delivery without an order and updates the price", async ({
     price: "130.00",
   });
   await expect(page.getByRole("row")).toHaveCount(2);
+  await page.getByLabel("View details").click();
+  await page.waitForURL(/\/receipts\/[^/?]+/);
+  await expect(
+    page.getByRole("row").filter({ hasText: "Flour" }),
+  ).toContainText("L-001");
 });
 
 test("suggests ingredients that ran low when receiving from a supplier", async ({
