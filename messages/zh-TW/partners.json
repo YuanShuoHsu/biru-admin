@@ -129,6 +129,16 @@
     },
     "partnerCount": "合作對象數"
   },
+  "resultsLink": {
+    "create": "產生連結",
+    "createdAt": "目前的連結產生於 {date}。系統沒有保存連結內容，忘記時請重新產生，原本的連結會立刻失效。",
+    "description": "合作對象不用註冊，用這個連結就能看自己的訂單數、新客數、分潤與結算，看不到營收與顧客資料。拿到連結的人都能打開。",
+    "label": "成效頁連結",
+    "once": "請現在複製，關閉後就看不到了。之前的連結已失效。",
+    "remove": "停用連結",
+    "removed": "已停用成效頁連結",
+    "replace": "重新產生連結"
+  },
   "settlements": {
     "actions": {
       "cancelPayment": {

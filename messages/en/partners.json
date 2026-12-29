@@ -129,6 +129,16 @@
     },
     "partnerCount": "Partners"
   },
+  "resultsLink": {
+    "create": "Create link",
+    "createdAt": "The current link was created on {date}. The link itself is not stored, so replace it if it is lost. The current link then stops working at once.",
+    "description": "Partners can see their orders, new customers, commission and settlements with this link, without an account. Sales and customer details are not shown. Anyone with the link can open it.",
+    "label": "Results link",
+    "once": "Copy it now, because it cannot be shown again. Any earlier link no longer works.",
+    "remove": "Disable link",
+    "removed": "Results link disabled",
+    "replace": "Replace link"
+  },
   "settlements": {
     "actions": {
       "cancelPayment": {

@@ -150,6 +150,21 @@ test("sets up a partner with a commission plan and replaces its code", async ({
     await page.goto(partnerUrl);
   });
 
+  await test.step("create and disable the partner's results link", async () => {
+    await page.getByRole("button", { name: "Results link" }).click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByRole("button", { name: "Create link" }).click();
+    await expect(
+      dialog.getByRole("textbox", { name: "Results link" }),
+    ).toHaveValue(/\/partner-results\?token=.+/);
+    await dialog.getByRole("button", { name: "Disable link" }).click();
+    await expect(
+      dialog.getByRole("button", { name: "Create link" }),
+    ).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+  });
+
   await test.step("replace the code and keep the old one disabled", async () => {
     const dialog = await openCreateDialog(page, "Create partner code");
     await dialog.getByRole("textbox", { name: "Code" }).fill(newCode);

@@ -129,6 +129,16 @@
     },
     "partnerCount": "合作对象数"
   },
+  "resultsLink": {
+    "create": "生成链接",
+    "createdAt": "目前的链接生成于 {date}。系统没有保存链接内容，忘记时请重新生成，原来的链接会立刻失效。",
+    "description": "合作对象不用注册，用这个链接就能看自己的订单数、新客数、分润与结算，看不到营收与顾客资料。拿到链接的人都能打开。",
+    "label": "成效页链接",
+    "once": "请现在复制，关闭后就看不到了。之前的链接已失效。",
+    "remove": "停用链接",
+    "removed": "已停用成效页链接",
+    "replace": "重新生成链接"
+  },
   "settlements": {
     "actions": {
       "cancelPayment": {

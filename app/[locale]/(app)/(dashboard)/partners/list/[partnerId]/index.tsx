@@ -5,6 +5,8 @@ import { enqueueSnackbar } from "notistack";
 import { useCallback, useMemo } from "react";
 import useSWR from "swr";
 
+import ResultsLinkDialog from "./ResultsLinkDialog";
+
 import CouponDialog from "@/app/[locale]/(app)/(dashboard)/coupons/CouponDialog";
 
 import DataGrid from "@/components/DataGrid";
@@ -101,6 +103,7 @@ const PartnerCodes = ({
       id: partnerId,
       name,
       note,
+      resultsTokenCreatedAt,
     } = initialPartner,
     isValidating,
     mutate,
@@ -391,6 +394,26 @@ const PartnerCodes = ({
           variant="contained"
         >
           {tPartners("codes.actions.create.title")}
+        </Button>
+        <Button
+          onClick={() =>
+            setDialog({
+              content: (
+                <ResultsLinkDialog
+                  mutate={mutate}
+                  partner={{ id: partnerId, resultsTokenCreatedAt }}
+                />
+              ),
+              open: true,
+              showConfirm: false,
+              title: tPartners("resultsLink.label"),
+            })
+          }
+          size="small"
+          startIcon={<LinkIcon />}
+          variant="outlined"
+        >
+          {tPartners("resultsLink.label")}
         </Button>
         <Typography color="textSecondary" variant="body2">
           {tPartners("codes.description")}
