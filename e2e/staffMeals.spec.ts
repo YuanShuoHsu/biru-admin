@@ -175,11 +175,11 @@ test("shows the free staff serving on the order and its deemed sale in the invoi
     2,
   );
   await expect(
-    dialog.getByText("Free staff drink, worth TWD 100"),
+    dialog.getByText("Free staff drink, worth NT$100"),
   ).toBeVisible();
-  await expect(dialog.getByText("TWD 0", { exact: true })).toBeVisible();
+  await expect(dialog.getByText("NT$0", { exact: true })).toBeVisible();
   await expect(
-    dialog.getByText("TWD 85", { exact: true }).first(),
+    dialog.getByText("NT$85", { exact: true }).first(),
   ).toBeVisible();
 
   await page.goto(`/en/reports?organization=${slug}&tab=invoices`);
@@ -198,7 +198,7 @@ test("lists staff sales separately in the sales report and its export", async ({
     .locator("..");
   await expect(staffSales).toContainText("Orders 1");
   // 免費那杯不算營收，只有 85 折那杯
-  await expect(staffSales).toContainText("Revenue TWD 85");
+  await expect(staffSales).toContainText("Revenue NT$85");
 
   const [csv] = await Promise.all([
     page.waitForEvent("download"),
@@ -223,7 +223,7 @@ test("reports the month's staff meals and downloads the meal roster", async ({
   await expect(page.getByText("Drinks 1", { exact: true })).toBeVisible();
   await expect(page.getByText("Meals 0", { exact: true })).toBeVisible();
   await expect(page.getByText(/^1 serving has no recipe/)).toBeVisible();
-  await expect(page.getByText(/Anything above TWD 3,000 per/)).toBeVisible();
+  await expect(page.getByText(/Anything above NT\$3,000 per/)).toBeVisible();
   await expect(
     rowOf(page, employee.name).getByRole("gridcell", {
       exact: true,
@@ -278,10 +278,10 @@ test("shows each employee's staff meals on the monthly payroll page", async ({
   );
   await page.reload();
   await expect(item).toContainText(
-    "Staff meals and drinks cost TWD 3,100 (not part of pay)",
+    "Staff meals and drinks cost NT$3,100 (not part of pay)",
   );
   await expect(item).toContainText(
-    "TWD 100 above the monthly meal limit, not deductible",
+    "NT$100 above the monthly meal limit, not deductible",
   );
   await expect(item).not.toContainText("has no recipe");
 });

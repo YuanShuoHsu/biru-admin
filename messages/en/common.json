@@ -65,8 +65,8 @@
   "optional": "(optional)",
   "organization": {
     "closed": "{name} (closed)",
-    "label": "Organization",
-    "placeholder": "Please select your organization"
+    "label": "Store",
+    "placeholder": "Please select your store"
   },
   "pagination": {
     "labelDisplayedRows": "{from}–{to} of {count}",

@@ -2,15 +2,15 @@
   "actions": {
     "batchDeleteOrganization": {
       "cancel": {
-        "label": "取消批次刪除組織"
+        "label": "取消批次刪除門市"
       },
       "submit": {
-        "confirm": "確定要刪除以下 <bold>{count} 個組織</bold>嗎？成員、菜單、庫存等資料會一併刪除，30 天內可由平台管理員還原。",
-        "label": "刪除所選組織（{count}）",
-        "success": "已刪除 {count} 個組織",
-        "typeCount": "請輸入要刪除的組織數量「{count}」以確認"
+        "confirm": "確定要刪除以下 <bold>{count} 個門市</bold>嗎？成員、菜單、庫存等資料會一併刪除，30 天內可由平台管理員還原。",
+        "label": "刪除所選門市（{count}）",
+        "success": "已刪除 {count} 個門市",
+        "typeCount": "請輸入要刪除的門市數量「{count}」以確認"
       },
-      "title": "批次刪除組織"
+      "title": "批次刪除門市"
     },
     "closeOrganization": {
       "title": "停業",
@@ -18,13 +18,13 @@
       "success": "{name} 已停業"
     },
     "createOrganization": {
-      "success": "成功新增組織 {name}",
-      "title": "新增組織"
+      "success": "成功新增門市 {name}",
+      "title": "新增門市"
     },
     "deleteOrganization": {
       "confirm": "確定要刪除 <bold>{name}</bold> 嗎？成員、菜單、庫存等資料會一併刪除，30 天內可由平台管理員還原。",
-      "success": "成功刪除組織 {name}",
-      "title": "刪除組織",
+      "success": "成功刪除門市 {name}",
+      "title": "刪除門市",
       "typeName": "請輸入店名「{name}」以確認"
     },
     "joinAsPlatformAdmin": {
@@ -36,8 +36,8 @@
     "leaveOrganization": {
       "confirm": "確定要離開 <bold>{name}</bold> 嗎？",
       "noAccess": "您的帳號無權限存取後台，請聯繫管理員",
-      "success": "成功離開組織",
-      "title": "離開組織"
+      "success": "成功離開門市",
+      "title": "離開門市"
     },
     "manageOrganization": {
       "title": "管理"
@@ -48,8 +48,8 @@
       "success": "{name} 已復業"
     },
     "updateOrganization": {
-      "success": "成功更新組織 {name}",
-      "title": "編輯組織"
+      "success": "成功更新門市 {name}",
+      "title": "編輯門市"
     }
   },
   "address": {
@@ -375,7 +375,7 @@
     "label": "待處理邀請",
     "role": "角色"
   },
-  "label": "組織",
+  "label": "門市",
   "localBusiness": {
     "hasMap": {
       "helperText": "在 Google 地圖按「分享」→「嵌入地圖」→「複製 HTML」後貼上，或只貼上其中的 src 網址",
@@ -556,8 +556,8 @@
     }
   },
   "name": {
-    "label": "組織名稱",
-    "placeholder": "請輸入您的組織名稱"
+    "label": "門市名稱",
+    "placeholder": "請輸入您的門市名稱"
   },
   "opening": {
     "actions": {

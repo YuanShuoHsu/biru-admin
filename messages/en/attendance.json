@@ -268,7 +268,7 @@
     "negativeNetPay": "Deductions exceed gross pay.",
     "noShifts": "No shifts exist for this month.",
     "occupationalAccidentRateRequired": "Select the occupational accident insurance industry approved by the Bureau of Labor Insurance under Clock-in, payday and insurance to calculate the employer premium.",
-    "openingHoursRequired": "This employee isn't covered by health insurance here, so opening hours are needed to check whether they work every business day. Set the opening hours in organization settings first.",
+    "openingHoursRequired": "This employee isn't covered by health insurance here, so opening hours are needed to check whether they work every business day. Set the opening hours in store settings first.",
     "otherStoreAttendancePending": "This employee also worked at another store that day, and that store still has unfinished clock-ins, unreviewed requests or unreviewed extra hours. Finish those before overtime pay can be calculated.",
     "overlappingLeaveAttendance": "Leave overlaps paid attendance; correct the records first.",
     "parentalChildUnassigned": "Child assignment required",
@@ -840,7 +840,7 @@
   },
   "scheduledTime": "Scheduled",
   "settings": {
-    "empty": "This organization has no clock-in, payday and insurance settings yet.",
+    "empty": "This store has no clock-in, payday and insurance settings yet.",
     "label": "Clock-in, payday and insurance",
     "updated": "Updated clock-in, payday and insurance settings",
     "sections": {

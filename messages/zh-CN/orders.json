@@ -45,7 +45,9 @@
       "retryBlocked": "这次退款没有成功送出。退款不可逆，请先确认上方的可退数量是否已变动，再调整商品数量重试。",
       "selectAtLeastOne": "请至少选择一项要退款的商品数量。",
       "success": "订单 {orderNumber} 已退款 {amount}",
-      "title": "退款"
+      "title": "退款",
+      "cash": "请退还现金 {amount} 给客人，系统只会记录退款并处理发票。",
+      "cashSuccess": "订单 {orderNumber} 已记录退款，请退还现金 {amount}"
     },
     "resetInvoicePrint": {
       "confirm": "确定要将订单 <bold>{orderNumber}</bold> 的发票重设为未打印吗？只有在正本没有真的打印出来时才这样做，重设后再打印会打印出第二张可对奖的正本。",
@@ -167,13 +169,18 @@
       "accepted": "{name} 正在处理",
       "complete": "完成",
       "sound": "点「开始」后，客人呼叫店员时会播放提示音",
-      "start": "开始",
       "type": {
         "assistance": "需要协助",
         "cleaning": "需要清洁"
       }
     },
-    "title": "订单看板"
+    "title": "订单看板",
+    "advance": {
+      "hint": "按下后改为“{status}”",
+      "OrderPaymentDue": "已收款，开始制作",
+      "OrderProcessing": "做好了",
+      "OrderPickupAvailable": "已交给客人"
+    }
   },
   "confirmationNumber": "订单编号",
   "createdAt": "创建时间",

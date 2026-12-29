@@ -225,7 +225,6 @@ const Admins = ({
   const { mutate } = useSWRConfig();
 
   const tAdmins = useTranslations("admins");
-  const tCommon = useTranslations("common");
 
   const textFilterOperators = useStringFilterOperators();
   const enumFilterOperators = useEnumFilterOperators();
@@ -748,7 +747,7 @@ const Admins = ({
       {
         field: "bio",
         filterable: false,
-        headerName: `${tAdmins("bio")} ${tCommon("optional")}`,
+        headerName: tAdmins("bio"),
         renderCell: renderEmptyableCell,
         sortable: false,
       },
@@ -920,7 +919,6 @@ const Admins = ({
       isUserSelectable,
       router,
       tAdmins,
-      tCommon,
       textFilterOperators,
     ],
   );

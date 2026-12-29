@@ -45,7 +45,9 @@
       "retryBlocked": "This refund was not submitted successfully. Refunds cannot be undone — check whether the refundable quantities above have changed, then adjust the quantities to try again.",
       "selectAtLeastOne": "Select a quantity for at least one item to refund.",
       "success": "Refunded {amount} for order {orderNumber}",
-      "title": "Refund"
+      "title": "Refund",
+      "cash": "Hand {amount} in cash back to the customer. The system only records the refund and handles the invoice.",
+      "cashSuccess": "Refund recorded for order {orderNumber}. Hand back {amount} in cash."
     },
     "resetInvoicePrint": {
       "confirm": "Reset the invoice for order <bold>{orderNumber}</bold> to not printed? Do this only if the original never came out of the printer — after resetting, the next print produces a second prize-eligible original.",
@@ -167,13 +169,18 @@
       "accepted": "{name} is on it",
       "complete": "Done",
       "sound": "Press Start to play a sound when a guest calls staff",
-      "start": "Start",
       "type": {
         "assistance": "Needs help",
         "cleaning": "Needs cleaning"
       }
     },
-    "title": "Order Board"
+    "title": "Order Board",
+    "advance": {
+      "hint": "Changes the order to \"{status}\"",
+      "OrderPaymentDue": "Paid, start",
+      "OrderProcessing": "Ready",
+      "OrderPickupAvailable": "Handed over"
+    }
   },
   "confirmationNumber": "Order number",
   "createdAt": "Created at",

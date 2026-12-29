@@ -114,7 +114,7 @@ test.describe("as a platform admin", () => {
         orders.getByRole("row").filter({ hasText: customerName }),
         "View order details",
       );
-      await expect(detail.getByText(`${name}: TWD 20 off each`)).toBeVisible();
+      await expect(detail.getByText(`${name}: NT$20 off each`)).toBeVisible();
       await context.close();
     });
 
@@ -137,7 +137,7 @@ test.describe("as a platform admin", () => {
         `/en/reports?${new URLSearchParams({ organization: "e2e-store", tab: "promotions" })}`,
       );
       // 兩份各折 20 元，還沒付款的那張訂單不算
-      await expect(rowOf(reports, name)).toContainText("TWD 40");
+      await expect(rowOf(reports, name)).toContainText("NT$40");
       await expect(
         reports.getByRole("heading", { name: "Quiet hours" }),
       ).toBeVisible();

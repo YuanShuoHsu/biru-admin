@@ -136,7 +136,6 @@ const CashDevices = ({
   const apiRef = useGridApiRef();
 
   const tCashDevices = useTranslations("cashDevices");
-  const tCommon = useTranslations("common");
 
   const enumOptions = useMemo(
     () => getCashDeviceEnumOptions(tCashDevices),
@@ -304,13 +303,13 @@ const CashDevices = ({
       {
         field: "vendor",
         filterOperators: stringFilterOperators,
-        headerName: `${tCashDevices("vendor.label")} ${tCommon("optional")}`,
+        headerName: tCashDevices("vendor.label"),
         renderCell: renderEmptyableCell,
       },
       {
         field: "model",
         filterOperators: stringFilterOperators,
-        headerName: `${tCashDevices("model.label")} ${tCommon("optional")}`,
+        headerName: tCashDevices("model.label"),
         renderCell: renderEmptyableCell,
       },
       {
@@ -381,7 +380,6 @@ const CashDevices = ({
       handleViewEvents,
       stringFilterOperators,
       tCashDevices,
-      tCommon,
     ],
   );
 

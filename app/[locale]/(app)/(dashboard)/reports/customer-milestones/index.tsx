@@ -87,6 +87,7 @@ const CustomerMilestones = ({
           </DialogContentText>
         ),
         open: true,
+        showConfirm: false,
         title: tReports("customerMilestones.orderChanges.title", {
           orderNumber,
         }),

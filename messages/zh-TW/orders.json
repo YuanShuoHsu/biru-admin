@@ -45,7 +45,9 @@
       "retryBlocked": "這次退款沒有成功送出。退款不可逆，請先確認上方的可退數量是否已變動，再調整品項數量重試。",
       "selectAtLeastOne": "請至少選擇一項要退款的品項數量。",
       "success": "訂單 {orderNumber} 已退款 {amount}",
-      "title": "退款"
+      "title": "退款",
+      "cash": "請退還現金 {amount} 給客人，系統只會記錄退款並處理發票。",
+      "cashSuccess": "訂單 {orderNumber} 已記錄退款，請退還現金 {amount}"
     },
     "resetInvoicePrint": {
       "confirm": "確定要將訂單 <bold>{orderNumber}</bold> 的發票重設為未列印嗎？只有在正本沒有真的印出來時才這樣做，重設後再列印會印出第二張可對獎的正本。",
@@ -167,13 +169,18 @@
       "accepted": "{name} 正在處理",
       "complete": "完成",
       "sound": "點「開始」後，客人呼叫店員時會播放提示音",
-      "start": "開始",
       "type": {
         "assistance": "需要協助",
         "cleaning": "需要清潔"
       }
     },
-    "title": "訂單看板"
+    "title": "訂單看板",
+    "advance": {
+      "hint": "按下後改為「{status}」",
+      "OrderPaymentDue": "已收款，開始製作",
+      "OrderProcessing": "做好了",
+      "OrderPickupAvailable": "已交給客人"
+    }
   },
   "confirmationNumber": "訂單編號",
   "createdAt": "成立時間",

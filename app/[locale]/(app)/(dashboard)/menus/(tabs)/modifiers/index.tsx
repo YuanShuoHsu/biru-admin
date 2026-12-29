@@ -242,7 +242,7 @@ const MenusModifiers = ({
       },
       {
         field: "suggestedPriceAdjustment",
-        headerName: `${tCatalog("modifiers.priceAdjustment.label")} ${tCommon("optional")}`,
+        headerName: tCatalog("modifiers.priceAdjustment.label"),
         renderCell: renderEmptyableCell,
         type: "number",
         valueFormatter: (value: number | null) =>
@@ -279,7 +279,7 @@ const MenusModifiers = ({
       },
       {
         field: "inventoryLevel",
-        headerName: `${tMenus("items.offers.inventoryLevel.value.label")} ${tCommon("optional")}`,
+        headerName: tMenus("items.offers.inventoryLevel.value.label"),
         renderCell: renderEmptyableCell,
         sortable: false,
         valueGetter: (
@@ -299,7 +299,7 @@ const MenusModifiers = ({
       },
       {
         field: "eligibleQuantity",
-        headerName: `${tMenus("items.offers.eligibleQuantity.maxValue.label")} ${tCommon("optional")}`,
+        headerName: tMenus("items.offers.eligibleQuantity.maxValue.label"),
         renderCell: renderEmptyableCell,
         sortable: false,
         valueGetter: (

@@ -154,7 +154,7 @@ const CustomizedDialogs = () => {
             loadingPosition="end"
             onClick={handleClose}
           >
-            {cancelText || tDialog("cancel")}
+            {cancelText || tDialog(showConfirm ? "cancel" : "close")}
           </Button>
         )}
         {showConfirm && (
