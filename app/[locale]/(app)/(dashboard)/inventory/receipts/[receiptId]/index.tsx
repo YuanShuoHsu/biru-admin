@@ -126,6 +126,11 @@ const InventoryReceiptDetail = ({
         valueFormatter: (value: string, row: InventoryReceiptTransaction) =>
           `${format.number(Number(value))} ${tInventory(`units.${row.unitCode}`)}`,
       },
+      {
+        field: "supplierLotNumber",
+        headerName: tInventory("supplierLotNumber.label"),
+        renderCell: renderEmptyableCell,
+      },
       ...(canViewPurchasing
         ? [
             {

@@ -4725,6 +4725,83 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/ingredients/{ingredientId}/menu-items": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 列出用到這個食材的品項與客製選項，含經由自製食材用到的 */
+    get: operations["IngredientsController_findMenuItems"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/ingredients/{ingredientId}/lots/{lotId}/hold": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * 停用一批食材
+     * @description 同一次入庫（含已開封的部分）與相同供應商批號的批次一起停用；停用的量不計入可用庫存，扣料、開封與到期報廢都跳過
+     */
+    post: operations["IngredientsController_holdLot"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/ingredients/{ingredientId}/lots/{lotId}/release": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * 解除停用一批食材
+     * @description 與停用時相同，同一批一起解除
+     */
+    post: operations["IngredientsController_releaseLot"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/ingredients/{ingredientId}/lots/{lotId}/discard": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * 把停用的一批食材登記成報廢
+     * @description 報廢原因為 unsafe；與停用時相同，同一批一起報廢
+     */
+    post: operations["IngredientsController_discardLot"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/ingredients/{ingredientId}/open": {
     parameters: {
       query?: never;
@@ -16446,9 +16523,17 @@ export interface components {
       | "restore"
       | "batch"
       | "waste"
-      | "receive";
+      | "receive"
+      | "hold"
+      | "release";
     /** @enum {string} */
-    WasteReason: "expired" | "spilled" | "madeWrong" | "damaged" | "other";
+    WasteReason:
+      | "expired"
+      | "spilled"
+      | "madeWrong"
+      | "damaged"
+      | "unsafe"
+      | "other";
     InventoryTransactionResponseDto: {
       id: string;
       ingredientId: string;
@@ -16467,6 +16552,10 @@ export interface components {
       wasteMenuItemId?: string | null;
       wasteServings?: number | null;
       receiptId?: string | null;
+      /** @description 停用或解除停用一批食材造成的異動 */
+      lotHold: boolean;
+      /** @description 點收時依包裝填寫的供應商批號 */
+      supplierLotNumber?: string | null;
       orderId?: string | null;
       /** @description 訂單編號 */
       confirmationNumber?: string | null;
@@ -16511,6 +16600,10 @@ export interface components {
       wasteMenuItemId?: string | null;
       wasteServings?: number | null;
       receiptId?: string | null;
+      /** @description 停用或解除停用一批食材造成的異動 */
+      lotHold: boolean;
+      /** @description 點收時依包裝填寫的供應商批號 */
+      supplierLotNumber?: string | null;
       orderId?: string | null;
       /** @description 訂單編號 */
       confirmationNumber?: string | null;
@@ -16570,6 +16663,11 @@ export interface components {
        * @example 2026-12-31
        */
       expiresOn?: string;
+      /**
+       * @description 供應商批號，依包裝標示填寫；包裝沒有標示時省略
+       * @example L20261229A
+       */
+      supplierLotNumber?: string | null;
     };
     CreateInventoryReceiptDto: {
       /** @description 省略表示不指定供應商 */
@@ -16599,6 +16697,10 @@ export interface components {
       wasteMenuItemId?: string | null;
       wasteServings?: number | null;
       receiptId?: string | null;
+      /** @description 停用或解除停用一批食材造成的異動 */
+      lotHold: boolean;
+      /** @description 點收時依包裝填寫的供應商批號 */
+      supplierLotNumber?: string | null;
       orderId?: string | null;
       /** @description 訂單編號 */
       confirmationNumber?: string | null;
@@ -17135,6 +17237,19 @@ export interface components {
       expiresOn: string | null;
       /** @description 每基準單位進價；無 purchasing 權限時不回傳 */
       unitCost?: string | null;
+      /** @description 點收時依包裝填寫的供應商批號 */
+      supplierLotNumber: string | null;
+      /**
+       * Format: date-time
+       * @description 停用時間；未停用為 null
+       */
+      heldAt: string | null;
+      /** @description 停用中的量（基準單位），不計入 remaining 與可用庫存 */
+      heldQuantity: string | null;
+      holdReason: string | null;
+      heldBy: string | null;
+      heldByName: string | null;
+      heldByEmail: string | null;
       receiptId: string | null;
       productionBatchId: string | null;
       /** Format: date-time */
@@ -17144,6 +17259,24 @@ export interface components {
       openedByEmail: string | null;
       /** Format: date-time */
       createdAt: string;
+    };
+    /** @enum {string} */
+    IngredientMenuItemType: "menuItem" | "modifier";
+    IngredientMenuItemDto: {
+      type: components["schemas"]["IngredientMenuItemType"];
+      /** @description 品項 id，或客製選項的目錄 id */
+      id: string;
+      name: components["schemas"]["LocalizedTextDto"];
+      menuId: string;
+      menuName: components["schemas"]["LocalizedTextDto"];
+    };
+    HoldLotDto: {
+      /** @description 停用原因，自由填寫 */
+      reason: string;
+    };
+    ResolveHeldLotDto: {
+      /** @description 處理說明，自由填寫 */
+      note?: string | null;
     };
     OpenedLotResponseDto: {
       id: string;
@@ -35782,6 +35915,127 @@ export interface operations {
       };
     };
   };
+  IngredientsController_findMenuItems: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        ingredientId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["IngredientMenuItemDto"][];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  IngredientsController_holdLot: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        ingredientId: string;
+        lotId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["HoldLotDto"];
+      };
+    };
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  IngredientsController_releaseLot: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        ingredientId: string;
+        lotId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ResolveHeldLotDto"];
+      };
+    };
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  IngredientsController_discardLot: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        ingredientId: string;
+        lotId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ResolveHeldLotDto"];
+      };
+    };
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   IngredientsController_openPackage: {
     parameters: {
       query?: never;
@@ -49791,10 +50045,22 @@ export const baseUnitCodeValues: ReadonlyArray<
 > = ["GRM", "H87"];
 export const inventoryTransactionReasonValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["InventoryTransactionReason"]
-> = ["count", "consume", "restore", "batch", "waste", "receive"];
+> = [
+  "count",
+  "consume",
+  "restore",
+  "batch",
+  "waste",
+  "receive",
+  "hold",
+  "release",
+];
+export const ingredientMenuItemTypeValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["IngredientMenuItemType"]
+> = ["menuItem", "modifier"];
 export const wasteReasonValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["WasteReason"]
-> = ["expired", "spilled", "madeWrong", "damaged", "other"];
+> = ["expired", "spilled", "madeWrong", "damaged", "unsafe", "other"];
 export const inventoryReceiptFilterFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["InventoryReceiptFilterField"]
 > = [

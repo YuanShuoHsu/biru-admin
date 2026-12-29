@@ -279,12 +279,29 @@
   "label": "Inventory",
   "lots": {
     "actions": {
+      "discard": {
+        "confirm": "Are you sure you want to discard the <bold>{name}</bold> on hold? Held lots from the same delivery or with the same supplier lot number are discarded together and recorded as waste with the reason \"Unsafe ingredient\".",
+        "success": "Discarded the {name} on hold",
+        "title": "Discard lot"
+      },
+      "hold": {
+        "confirm": "Are you sure you want to put this lot of <bold>{name}</bold> on hold? Lots from the same delivery (including opened packages) or with the same supplier lot number are held together. They're no longer used or counted as available stock. Set the actual packages aside and label them clearly.",
+        "success": "Put {name} on hold",
+        "title": "Put lot on hold"
+      },
+      "label": "Actions",
       "openPackage": {
         "confirm": "Are you sure you want to open one package of <bold>{name}</bold>? The unopened lot that expires first is opened, and its expiry date becomes the date worked out from the days kept after opening, but no later than its original expiry date.",
         "success": "Opened one package of {name}",
         "title": "Open one package"
+      },
+      "release": {
+        "confirm": "Are you sure this lot of <bold>{name}</bold> is safe to use again? Lots that were held together are released together.",
+        "success": "Released the hold on {name}",
+        "title": "Release hold"
       }
     },
+    "affectedItems": "A lot is on hold. These items use this ingredient: {items}. They aren't taken off sale automatically, so mark them sold out if the other lots won't be enough.",
     "createdAt": {
       "label": "Stocked at"
     },
@@ -292,6 +309,22 @@
       "expired": "Expired",
       "label": "Expiry date",
       "today": "Expires today"
+    },
+    "heldAt": {
+      "label": "Held at"
+    },
+    "heldByEmail": {
+      "label": "Held by email"
+    },
+    "heldByName": {
+      "label": "Held by"
+    },
+    "heldQuantity": {
+      "label": "Quantity on hold"
+    },
+    "holdReason": {
+      "label": "Hold reason",
+      "required": "Hold reason is required."
     },
     "label": "Lots",
     "openedAt": {
@@ -505,6 +538,9 @@
         "helperText": "If left blank, the time of submission is used"
       },
       "suggestions": "{count, plural, one {Add # low stock ingredient} other {Add # low stock ingredients}}",
+      "supplierLotNumber": {
+        "helperText": "Copy it from the package so a problem lot can be traced later. Leave it empty if the package doesn't show one"
+      },
       "undeliveredOrders": "This supplier has purchase orders that haven't fully arrived. If this delivery belongs to one of them, use “Receive delivery” on the purchase order. Otherwise the order stays open and its ingredients won't be added to automatic draft orders:",
       "unit": {
         "label": "Unit",
@@ -676,6 +712,9 @@
     }
   },
   "reorder": "Order",
+  "supplierLotNumber": {
+    "label": "Supplier lot number"
+  },
   "suppliers": {
     "actions": {
       "batchDeleteSupplier": {
@@ -793,7 +832,9 @@
         "restore": "Order refund",
         "batch": "Batch made",
         "waste": "Waste",
-        "receive": "Delivery received"
+        "receive": "Delivery received",
+        "hold": "Lot put on hold",
+        "release": "Hold released"
       }
     },
     "unitCost": {
@@ -806,6 +847,7 @@
         "spilled": "Spilled",
         "madeWrong": "Made wrong",
         "damaged": "Damaged",
+        "unsafe": "Unsafe ingredient",
         "other": "Other"
       },
       "placeholder": "Please select a waste reason"

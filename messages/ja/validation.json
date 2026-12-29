@@ -608,6 +608,9 @@
   "inventoryNote": {
     "maxLength": "備考は 500 文字以内で入力してください。"
   },
+  "supplierLotNumber": {
+    "maxLength": "仕入先ロット番号は {max} 文字以内で入力してください。"
+  },
   "counterpartShift": {
     "required": "交換するシフトを選択してください。"
   },

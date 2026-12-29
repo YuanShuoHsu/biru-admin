@@ -8,6 +8,7 @@ import { useMemo } from "react";
 import {
   type Control,
   type FieldErrors,
+  type UseFormRegister,
   type UseFormSetValue,
   useWatch,
 } from "react-hook-form";
@@ -70,6 +71,7 @@ interface ReceiptItemFieldsProps {
   isSubmitted: boolean;
   onRemove: () => void;
   organizationSlug: string;
+  register: UseFormRegister<InventoryReceiptFormInput>;
   setValue: UseFormSetValue<InventoryReceiptFormInput>;
   showPrice: boolean;
   usedIngredientIds: Set<string>;
@@ -82,6 +84,7 @@ const ReceiptItemFields = ({
   isSubmitted,
   onRemove,
   organizationSlug,
+  register,
   setValue,
   showPrice,
   usedIngredientIds,
@@ -130,6 +133,7 @@ const ReceiptItemFields = ({
             );
             setValue(`items.${index}.amount`, "");
             setValue(`items.${index}.price`, "");
+            setValue(`items.${index}.supplierLotNumber`, "");
           }}
           renderInput={(params) => (
             <TextField
@@ -260,6 +264,16 @@ const ReceiptItemFields = ({
           }}
           timezone={PLATFORM_TIMEZONE}
           value={expiresOnDate}
+        />
+        <TextField
+          error={!!errors?.supplierLotNumber}
+          fullWidth
+          helperText={
+            errors?.supplierLotNumber?.message ||
+            tInventory("receipts.form.supplierLotNumber.helperText")
+          }
+          label={`${tInventory("supplierLotNumber.label")} ${tCommon("optional")}`}
+          {...register(`items.${index}.supplierLotNumber`)}
         />
       </FieldsStack>
       <StyledIconButton
