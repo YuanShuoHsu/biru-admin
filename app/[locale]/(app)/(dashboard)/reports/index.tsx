@@ -220,6 +220,8 @@ const MENU_ENGINEERING_MONEY_FIELDS = [
 const INVENTORY_FIELDS = [
   "opening",
   "received",
+  "transferredIn",
+  "transferredOut",
   "consumed",
   "wasted",
   "adjusted",

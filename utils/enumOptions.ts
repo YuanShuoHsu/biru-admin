@@ -24,6 +24,8 @@ import {
   deletedRecordTableValues,
   foodHygieneStatusValues,
   inventoryTransactionReasonValues,
+  inventoryTransferDirectionValues,
+  inventoryTransferStatusValues,
   invoiceStatusValues,
   invoiceTypeValues,
   itemAvailabilityValues,
@@ -272,6 +274,19 @@ export const getInventoryTransactionEnumOptions = (
   })),
   wasteReason: wasteReasonValues.map((value) => ({
     label: tInventory(`transactions.wasteReason.options.${value}`),
+    value,
+  })),
+});
+
+export const getInventoryTransferEnumOptions = (
+  tInventory: ReturnType<typeof useTranslations<"inventory">>,
+) => ({
+  direction: inventoryTransferDirectionValues.map((value) => ({
+    label: tInventory(`transfers.direction.options.${value}`),
+    value,
+  })),
+  status: inventoryTransferStatusValues.map((value) => ({
+    label: tInventory(`transfers.status.options.${value}`),
     value,
   })),
 });

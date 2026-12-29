@@ -55,9 +55,16 @@ export const createStore = async (
 
 // 每個測試一間自己的門市，瀏覽器以開這間門市的平台管理員登入
 export const test = base.extend<
-  { store: StoreFixture },
+  { otherStore: StoreFixture; store: StoreFixture },
   { storeAdmin: APIRequestContext }
 >({
+  otherStore: async ({ storeAdmin }, provide) => {
+    const store = await createStore(storeAdmin);
+
+    await provide(store);
+
+    await removeStore(storeAdmin, store.id);
+  },
   storageState: async ({ storeAdmin }, provide) => {
     await provide(await storeAdmin.storageState());
   },
