@@ -5,12 +5,13 @@ import { API_URL } from "./catalogItems";
 import { confirmDialog, openDialog, openFromRow, rowOf } from "./dialogs";
 import { addDiningTables, test } from "./stores";
 
-const DAY_MS = 24 * 60 * 60 * 1000;
+const MINUTE_MS = 60 * 1000;
+const DAY_MS = 24 * 60 * MINUTE_MS;
 
-const storeDate = (offset: number) =>
-  new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Taipei" }).format(
-    Date.now() + offset * DAY_MS,
-  );
+const toStoreDate = (date: Date | number) =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Taipei" }).format(date);
+
+const storeDate = (offset: number) => toStoreDate(Date.now() + offset * DAY_MS);
 
 const tablesPath = (slug: string) => `/en/organizations/${slug}/dining-tables`;
 
@@ -25,7 +26,11 @@ const openStore = async (storeAdmin: APIRequestContext, id: string) => {
 const book = async (
   customer: APIRequestContext,
   slug: string,
-  { date = storeDate(1), name = "Amy" } = {},
+  {
+    date = storeDate(1),
+    name = "Amy",
+    startAt = `${date}T12:00:00+08:00`,
+  } = {},
 ) => {
   const booked = await customer.post(
     `${API_URL}/api/organizations/${slug}/reservations`,
@@ -34,7 +39,7 @@ const book = async (
         name,
         partySize: 2,
         phoneNumber: "+886912345678",
-        startAt: `${date}T12:00:00+08:00`,
+        startAt,
       },
     },
   );
@@ -159,6 +164,61 @@ test("lists the day's reservations, changes the table and cancels", async ({
 
   await row.getByRole("link", { name: "Change history" }).click();
   await expect(page.getByText("Cancellation reason")).toBeVisible();
+});
+
+test("releases the table when guests leave early, and takes it back", async ({
+  page,
+  playwright,
+  store: { id, slug },
+  storeAdmin,
+}) => {
+  const startAt = new Date(
+    Math.ceil((Date.now() + 125 * MINUTE_MS) / (30 * MINUTE_MS)) *
+      (30 * MINUTE_MS),
+  );
+  test.skip(
+    toStoreDate(startAt) !== storeDate(0),
+    "今天已經沒有可以線上訂的時段，而明天的訂位還不能入座",
+  );
+
+  await openStore(storeAdmin, id);
+  await addDiningTables(storeAdmin, slug, [1, 2]);
+  const customer = await registerCustomer(playwright);
+  await book(customer.request, slug, { startAt: startAt.toISOString() });
+  await customer.request.dispose();
+  await page.goto(`/en/reservations?organization=${slug}`);
+
+  const row = rowOf(page, "Amy");
+  const depart = page.getByRole("button", { name: "Mark as left" });
+  const walkIns = page.getByText("OK for walk-ins");
+  await openFromRow(page, row, "Seat");
+  await confirmDialog(page, "Seat");
+  await expect(row).toContainText("Seated");
+  await expect(walkIns).toHaveCount(1);
+
+  await openFromRow(page, row, "Mark as left");
+  await confirmDialog(page, "Mark as left");
+  await expect(
+    page.getByText("Amy left and Table 1 is released"),
+  ).toBeVisible();
+  await expect(row).toContainText("Left at");
+  await expect(row.getByRole("button", { name: "Change table" })).toHaveCount(
+    0,
+  );
+  await expect(walkIns).toHaveCount(2);
+
+  await openFromRow(page, row, "Seat");
+  await confirmDialog(page, "Seat");
+  await expect(row).toContainText("Seated");
+  await expect(walkIns).toHaveCount(1);
+
+  await page.goto(`/en/waitlist/board?organization=${slug}`);
+  await depart.click();
+  await confirmDialog(page, "Mark as left");
+  await expect(
+    page.getByText("Amy left and Table 1 is released"),
+  ).toBeVisible();
+  await expect(depart).toHaveCount(0);
 });
 
 test("points out late guests and lets staff mark a no-show", async ({

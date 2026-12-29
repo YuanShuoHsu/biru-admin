@@ -8,6 +8,11 @@
       "confirm": "Cancel the reservation for <bold>{name}</bold> ({time})? The guest is notified by email, and this can't be undone.",
       "title": "Cancel reservation"
     },
+    "departed": {
+      "confirm": "Has <bold>{name}</bold> ({time}) left? <bold>{tables}</bold> is released right away for walk-ins and online reservations. If this was a mistake, choose Seat again.",
+      "success": "{name} left and {tables} is released",
+      "title": "Mark as left"
+    },
     "label": "Actions",
     "move": {
       "hint": {
@@ -54,6 +59,7 @@
     "previous": "Previous day",
     "today": "Today"
   },
+  "departedAt": "Left at {time}",
   "flags": {
     "closedBySpecialHours": {
       "hint": "This time is now closed. Press Cancel and notify at the top of this page",

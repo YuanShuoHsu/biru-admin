@@ -145,7 +145,7 @@ const AdminWaitlist = ({
   const { closedAt, slug: organizationSlug } = organization;
   const closed = !!closedAt;
 
-  useReservationUpdates(organization);
+  const refreshReservations = useReservationUpdates(organization);
 
   const { setDialog } = useDialogStore((state) => state);
 
@@ -595,7 +595,11 @@ const AdminWaitlist = ({
         onProcessed={() => mutate()}
         organizationSlug={organizationSlug}
       />
-      <ReservedTables onlyReserved organizationSlug={organizationSlug} />
+      <ReservedTables
+        onDeparted={refreshReservations}
+        onlyReserved
+        organizationSlug={organizationSlug}
+      />
       <SelectAllTransferList
         columns={columns}
         transferActions={[

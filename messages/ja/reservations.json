@@ -8,6 +8,11 @@
       "confirm": "<bold>{name}</bold>（{time}）の予約をキャンセルしますか？お客様にメールで通知され、元に戻せません。",
       "title": "予約をキャンセル"
     },
+    "departed": {
+      "confirm": "<bold>{name}</bold>（{time}）は退店しましたか？<bold>{tables}</bold> がすぐに空き、当日のお客様の案内やオンライン予約に使えます。間違えた場合は、もう一度「着席」を押すと戻せます。",
+      "success": "{name} が退店し、{tables} が空きました",
+      "title": "退店済みにする"
+    },
     "label": "操作",
     "move": {
       "hint": {
@@ -54,6 +59,7 @@
     "previous": "前日",
     "today": "今日"
   },
+  "departedAt": "{time} 退店",
   "flags": {
     "closedBySpecialHours": {
       "hint": "この時間は臨時休業になりました。このページ上部の「キャンセルして通知」を押してください",
