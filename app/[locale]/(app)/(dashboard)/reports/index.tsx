@@ -71,6 +71,7 @@ import {
   Diversity3,
   Download,
   EmojiEvents,
+  Handshake,
   PictureAsPdf,
   Settings,
 } from "@mui/icons-material";
@@ -1942,6 +1943,14 @@ const Reports = ({
               variant="outlined"
             >
               {tReports("referrals.label")}
+            </Button>
+            <Button
+              disabled={loading}
+              href={navItem("/reports/partners").to}
+              startIcon={<Handshake />}
+              variant="outlined"
+            >
+              {tReports("partners.label")}
             </Button>
           </>
         )}

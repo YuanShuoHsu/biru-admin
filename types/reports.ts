@@ -55,6 +55,8 @@ export type OperatingCostListResponse =
   components["schemas"]["OperatingCostListResponseDto"];
 export type OperatingCostSortField =
   components["schemas"]["OperatingCostSortField"];
+export type PartnerReport = components["schemas"]["PartnerReportDto"];
+export type PartnerStoreReport = components["schemas"]["PartnerStoreReportDto"];
 export type ReferralReport = components["schemas"]["ReferralReportDto"];
 export type ReferralSetting = components["schemas"]["ReferralSettingDto"];
 export type ReferralStoreReport =

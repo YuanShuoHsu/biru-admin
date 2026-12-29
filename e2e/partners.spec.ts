@@ -34,6 +34,7 @@ test("sets up a partner with a commission plan and replaces its code", async ({
   const partnerName = `E2E partner ${id}`;
   const code = `E2E-${id}`;
   const newCode = `${code}-B`;
+  const treatCode = `TREAT${id}`;
   const findPlan = async () => {
     const response = await page.request.get(PLANS_URL);
 
@@ -77,9 +78,17 @@ test("sets up a partner with a commission plan and replaces its code", async ({
     await dialog.getByRole("textbox", { name: "Name" }).fill(partnerName);
     await dialog.getByRole("combobox", { name: "Commission plan" }).click();
     await page.getByRole("option", { name: planName }).click();
+    await dialog.getByRole("combobox", { name: "Payee type" }).click();
+    await page.getByRole("option", { name: "Company" }).click();
+    await expect(
+      dialog.getByRole("switch", {
+        name: "Exempt from NHI supplementary premium",
+      }),
+    ).toHaveCount(0);
     await confirmDialog(page, "Create partner");
 
-    await expect(rowOf(page, partnerName)).toBeVisible();
+    await expect(rowOf(page, partnerName)).toContainText("Company");
+    expect(await findPartner()).toMatchObject({ payeeType: "company" });
     await rowOf(page, partnerName)
       .getByRole("link", { name: "Manage codes" })
       .click();
@@ -112,6 +121,68 @@ test("sets up a partner with a commission plan and replaces its code", async ({
     await expect
       .poll(async () => (await findPartner())?.codes)
       .toMatchObject([{ code, newCustomerOnly: true, totalLimit: 100 }]);
+  });
+
+  await test.step("copy the claim link", async () => {
+    await page.evaluate(() => {
+      navigator.clipboard.writeText = async (text) => {
+        document.body.dataset.copied = text;
+      };
+    });
+    await rowOf(page, code)
+      .getByRole("button", { name: "Copy claim link" })
+      .click();
+
+    await expect(page.locator("body")).toHaveAttribute(
+      "data-copied",
+      new RegExp(`/en/auth/coupons/claim\\?code=${code}$`),
+    );
+  });
+
+  await test.step("open the settlements and the results", async () => {
+    const partnerUrl = page.url();
+    await page.goto("/en/partners/settlements");
+    await expect(page.getByRole("grid")).toBeVisible();
+
+    await page.goto("/en/reports/partners");
+    await expect(
+      page.getByRole("row", { name: new RegExp(`^${partnerName} All stores`) }),
+    ).toBeVisible();
+    await page.goto(partnerUrl);
+  });
+
+  await test.step("create and disable the partner's results link", async () => {
+    await page.getByRole("button", { name: "Results link" }).click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByRole("button", { name: "Create link" }).click();
+    await expect(
+      dialog.getByRole("textbox", { name: "Results link" }),
+    ).toHaveValue(/\/partner-results\?token=.+/);
+    await dialog.getByRole("button", { name: "Disable link" }).click();
+    await expect(
+      dialog.getByRole("button", { name: "Create link" }),
+    ).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+  });
+
+  await test.step("create a one-use treat voucher", async () => {
+    const dialog = await openCreateDialog(page, "Create treat voucher");
+    await expect(
+      dialog.getByRole("switch", { name: "New customers only" }),
+    ).toHaveCount(0);
+    await dialog.getByRole("textbox", { name: "Code" }).fill(treatCode);
+    await dialog.getByRole("textbox", { name: "Discount value" }).fill("300");
+    await confirmDialog(page, "Create treat voucher");
+
+    await expect(rowOf(page, treatCode)).toContainText("Treat voucher");
+    expect(
+      (await findPartner())?.codes.find(({ code }) => code === treatCode),
+    ).toMatchObject({ isTreat: true, totalLimit: 1 });
+
+    await openRowDialog(page, treatCode, "Delete partner code");
+    await confirmDialog(page, "Delete partner code");
+    await expect(rowOf(page, treatCode)).toHaveCount(0);
   });
 
   await test.step("replace the code and keep the old one disabled", async () => {

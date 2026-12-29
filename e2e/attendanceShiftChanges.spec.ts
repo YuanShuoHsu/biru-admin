@@ -75,7 +75,7 @@ test("two employees swap shifts after the coworker and a manager agree", async (
     await dialog.getByRole("combobox", { name: "Shift to swap with" }).click();
     await staffPage.getByRole("option").click();
     await dialog.getByRole("textbox", { name: "Reason" }).fill("Doctor visit");
-    await dialog.getByRole("button", { name: "Save" }).click();
+    await dialog.getByRole("button", { name: "Submit request" }).click();
     await expect(dialog).toBeHidden();
 
     expect(await attendance.requests()).toMatchObject([
@@ -150,7 +150,7 @@ test("an employee gives up a shift and a coworker claims it", async ({
       "Give up shift",
     );
     await dialog.getByRole("textbox", { name: "Reason" }).fill("Family trip");
-    await dialog.getByRole("button", { name: "Save" }).click();
+    await dialog.getByRole("button", { name: "Submit request" }).click();
     await expect(dialog).toBeHidden();
   });
 
