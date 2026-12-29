@@ -155,7 +155,7 @@ import type { WaitlistTicketDetailResponse } from "@/types/waitlist";
 
 import {
   attendanceCalendarDate,
-  DEFAULT_ATTENDANCE_CALENDAR_VIEW,
+  DEFAULT_ATTENDANCE_SCHEDULE_VIEW,
 } from "@/utils/attendance";
 import { EMAIL_CAMPAIGNS_PATH } from "@/utils/emailCampaigns";
 import { toFetchError } from "@/utils/errors";
@@ -799,6 +799,12 @@ const routes: Route[] = [
         query: ["organization"],
         segment: "referrals",
       },
+      {
+        icon: Handshake,
+        label: "reports.partners.label",
+        query: ["organization"],
+        segment: "partners",
+      },
     ],
     icon: Assessment,
     label: "reports.label",
@@ -1035,6 +1041,11 @@ const routes: Route[] = [
         icon: Percent,
         label: "partners.plans.label",
         segment: "plans",
+      },
+      {
+        icon: Payments,
+        label: "partners.settlements.label",
+        segment: "settlements",
       },
     ],
     icon: Handshake,
@@ -1742,7 +1753,7 @@ export const useRoutes = () => {
       searchParams.get("redirectTo") ||
       getHref(pathname, Object.fromEntries(searchParams)),
     symbol: resolveQuantSymbol(searchParams.get("symbol")),
-    view: DEFAULT_ATTENDANCE_CALENDAR_VIEW,
+    view: DEFAULT_ATTENDANCE_SCHEDULE_VIEW,
   };
 
   const buildHref = (href: string, query = findRoute(href)?.query) => {

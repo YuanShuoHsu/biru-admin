@@ -9,7 +9,11 @@ const PartnersTabsLayout = ({ children }: { children: React.ReactNode }) => {
     <>
       <RouteTabs
         ariaLabel={tPartners("label")}
-        tabs={[{ path: "/partners/list" }, { path: "/partners/plans" }]}
+        tabs={[
+          { path: "/partners/list" },
+          { path: "/partners/plans" },
+          { path: "/partners/settlements" },
+        ]}
       />
       {children}
     </>

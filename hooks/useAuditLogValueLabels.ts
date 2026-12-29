@@ -37,6 +37,7 @@ import {
   organizationTeamMemberResponseDtoRoleValues,
   overtimeRevocationStatusValues,
   partnerCommissionTypeValues,
+  partnerPayeeTypeValues,
   payrollEarningCategoryValues,
   payrollStatementStatusValues,
   payrollViolationValues,
@@ -194,6 +195,12 @@ export const useAuditLogValueLabels = () => {
         checklistItemTypeValues.map((value) => [
           value,
           tChecklists(`templates.items.type.${value}`),
+        ]),
+      ),
+      payeeType: Object.fromEntries(
+        partnerPayeeTypeValues.map((value) => [
+          value,
+          tPartners(`list.payeeType.${value}`),
         ]),
       ),
       commissionType: Object.fromEntries(

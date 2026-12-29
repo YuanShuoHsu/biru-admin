@@ -198,6 +198,12 @@ const Partners = ({ partners }: PartnersProps) => {
           format.list(codes.map(({ code }) => code)),
       },
       {
+        field: "payeeType",
+        headerName: tPartners("list.payeeType.label"),
+        valueFormatter: (value: Partner["payeeType"]) =>
+          tPartners(`list.payeeType.${value}`),
+      },
+      {
         field: "contact",
         headerName: tPartners("list.contact.label"),
         renderCell: renderEmptyableCell,

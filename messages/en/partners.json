@@ -6,6 +6,9 @@
         "success": "Partner code {code} created",
         "title": "Create partner code"
       },
+      "createTreat": {
+        "title": "Create treat voucher"
+      },
       "delete": {
         "confirm": "Delete partner code <bold>{code}</bold>? You can restore it from Recently deleted within 30 days.",
         "success": "Partner code {code} deleted",
@@ -26,13 +29,19 @@
         "title": "Edit partner code"
       }
     },
-    "description": "Each member can use a code once and must be signed in. To replace a code, add a new one and disable the old one; its results are kept.",
+    "copyLink": "Copy claim link",
+    "description": "Each member can use a code once and must be signed in. To replace a code, add a new one and disable the old one; its results are kept. Members can also open the claim link to save the offer to their account. Treat vouchers are for partners who visit to film. Each works once, earns no commission, and a deemed-sale invoice is issued for the amount covered.",
     "discount": "Discount",
     "label": "Partner codes",
     "status": {
       "active": "Active",
       "disabled": "Disabled",
       "label": "Status"
+    },
+    "type": {
+      "code": "Partner code",
+      "label": "Type",
+      "treat": "Treat voucher"
     }
   },
   "createdAt": "Created at",
@@ -64,11 +73,22 @@
       "placeholder": "Enter a contact person, phone, email or social account"
     },
     "description": "Orders that use a partner code are credited to that partner for results and commission.",
+    "isHealthSupplementExempt": {
+      "hint": "Only with proof from the partner, such as membership of an occupational union or not being enrolled in NHI",
+      "label": "Exempt from NHI supplementary premium"
+    },
     "label": "Partner list",
     "manageCodes": "Manage codes",
     "note": {
       "label": "Note",
       "placeholder": "Enter the agreement or anything to remember"
+    },
+    "payeeType": {
+      "company": "Company",
+      "hint": "Decides what is withheld on payment. Companies issue their own invoice, so nothing is withheld",
+      "label": "Payee type",
+      "nonResidentIndividual": "Non-resident individual",
+      "residentIndividual": "Resident individual"
     }
   },
   "maxLength": "Must be {max} characters or fewer",
@@ -116,6 +136,49 @@
       "same": "Same as other orders"
     },
     "partnerCount": "Partners"
+  },
+  "resultsLink": {
+    "create": "Create link",
+    "createdAt": "The current link was created on {date}. The link itself is not stored, so replace it if it is lost. The current link then stops working at once.",
+    "description": "Partners can see their orders, new customers, commission and settlements with this link, without an account. Sales and customer details are not shown. Anyone with the link can open it.",
+    "label": "Results link",
+    "once": "Copy it now, because it cannot be shown again. Any earlier link no longer works.",
+    "remove": "Disable link",
+    "removed": "Results link disabled",
+    "replace": "Replace link"
+  },
+  "settlements": {
+    "actions": {
+      "cancelPayment": {
+        "confirm": "Undo the recorded payment to <bold>{name}</bold> for {month}? The deductions will be estimated again.",
+        "success": "Payment to “{name}” undone",
+        "title": "Undo payment"
+      },
+      "pay": {
+        "hint": "This does not transfer any money, so record it after you have paid. Deductions use the rates for the payment month.",
+        "success": "Payment to “{name}” recorded",
+        "title": "Record payment"
+      }
+    },
+    "carriedOver": "Carried over",
+    "clawback": "Refund clawback",
+    "commission": "Commission",
+    "description": "On the 1st of each month, orders paid before the end of last month and picked up are settled. Orders picked up later go into the next settlement, and later refunds are deducted from it, carrying over when it is not enough. Withholding and the NHI premium are estimates until payment is recorded.",
+    "exportItems": "Download order details",
+    "healthSupplement": "NHI premium",
+    "label": "Settlements",
+    "month": "Month",
+    "netPay": "Net payment",
+    "paidOn": {
+      "invalid": "Enter a valid date no later than today",
+      "label": "Paid on",
+      "required": "Select the payment date",
+      "unpaid": "Unpaid"
+    },
+    "partner": "Partner",
+    "payable": "Payable",
+    "withholdingTax": "Withholding tax",
+    "year": "Year"
   },
   "updatedAt": "Updated at"
 }

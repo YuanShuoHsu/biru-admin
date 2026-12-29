@@ -1,9 +1,11 @@
 "use client";
 
-import { useFormatter, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
 import { useCallback, useMemo } from "react";
 import useSWR from "swr";
+
+import ResultsLinkDialog from "./ResultsLinkDialog";
 
 import CouponDialog from "@/app/[locale]/(app)/(dashboard)/coupons/CouponDialog";
 
@@ -20,10 +22,12 @@ import { useFormatMoney } from "@/hooks/useFormatMoney";
 import {
   Add,
   Block,
+  CardGiftcard,
   CheckCircleOutlined,
   Delete,
   Edit,
   History,
+  Link as LinkIcon,
   ManageSearch,
 } from "@mui/icons-material";
 import {
@@ -51,6 +55,7 @@ import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
 import { getHref } from "@/utils/href";
 import { getOrganizationLabel } from "@/utils/organizations";
+import { storefrontHref } from "@/utils/storefront";
 
 const ActionsStack = styled(Stack)(({ theme }) => ({
   height: "100%",
@@ -80,6 +85,8 @@ const PartnerCodes = ({
   const formatCommission = useFormatCommission();
   const formatMoney = useFormatMoney();
 
+  const locale = useLocale();
+
   const apiRef = useGridApiRef();
 
   const tAudit = useTranslations("audit");
@@ -97,6 +104,7 @@ const PartnerCodes = ({
       id: partnerId,
       name,
       note,
+      resultsTokenCreatedAt,
     } = initialPartner,
     isValidating,
     mutate,
@@ -110,11 +118,12 @@ const PartnerCodes = ({
   });
 
   const openDialog = useCallback(
-    (code: PartnerCode | null) => {
+    (code: PartnerCode | null, isTreat = code?.isTreat ?? false) => {
       setDialog({
         content: (
           <CouponDialog
             coupon={code}
+            isTreat={isTreat}
             mutate={mutate}
             organizations={organizations}
             partnerId={partnerId}
@@ -122,10 +131,26 @@ const PartnerCodes = ({
         ),
         formId: "coupon-form",
         open: true,
-        title: tPartners(`codes.actions.${code ? "update" : "create"}.title`),
+        title: tPartners(
+          `codes.actions.${code ? "update" : isTreat ? "createTreat" : "create"}.title`,
+        ),
       });
     },
     [mutate, organizations, partnerId, setDialog, tPartners],
+  );
+
+  const copyLink = useCallback(
+    async (code: string) => {
+      try {
+        await navigator.clipboard.writeText(
+          storefrontHref(locale, getHref("/auth/coupons/claim", { code })),
+        );
+        enqueueSnackbar(tCommon("copied"), { variant: "success" });
+      } catch {
+        enqueueSnackbar(tCommon("copyFailed"), { variant: "error" });
+      }
+    },
+    [locale, tCommon],
   );
 
   const confirmAction = useCallback(
@@ -182,6 +207,13 @@ const PartnerCodes = ({
                   <Edit fontSize="small" />
                 </IconButton>
               </Tooltip>
+              {!row.disabledAt && (
+                <Tooltip title={tPartners("codes.copyLink")}>
+                  <IconButton onClick={() => copyLink(row.code)} size="small">
+                    <LinkIcon fontSize="small" />
+                  </IconButton>
+                </Tooltip>
+              )}
               <Tooltip title={tPartners(`codes.actions.${toggle}.title`)}>
                 <IconButton
                   onClick={() =>
@@ -237,6 +269,12 @@ const PartnerCodes = ({
         sortable: false,
       },
       { field: "code", headerName: tPartners("codes.label") },
+      {
+        field: "isTreat",
+        headerName: tPartners("codes.type.label"),
+        valueGetter: (value: boolean) =>
+          tPartners(`codes.type.${value ? "treat" : "code"}`),
+      },
       {
         field: "disabledAt",
         headerName: tPartners("codes.status.label"),
@@ -313,6 +351,7 @@ const PartnerCodes = ({
     ],
     [
       confirmAction,
+      copyLink,
       format,
       formatMoney,
       openDialog,
@@ -365,6 +404,34 @@ const PartnerCodes = ({
           variant="contained"
         >
           {tPartners("codes.actions.create.title")}
+        </Button>
+        <Button
+          onClick={() => openDialog(null, true)}
+          size="small"
+          startIcon={<CardGiftcard />}
+          variant="outlined"
+        >
+          {tPartners("codes.actions.createTreat.title")}
+        </Button>
+        <Button
+          onClick={() =>
+            setDialog({
+              content: (
+                <ResultsLinkDialog
+                  mutate={mutate}
+                  partner={{ id: partnerId, resultsTokenCreatedAt }}
+                />
+              ),
+              open: true,
+              showConfirm: false,
+              title: tPartners("resultsLink.label"),
+            })
+          }
+          size="small"
+          startIcon={<LinkIcon />}
+          variant="outlined"
+        >
+          {tPartners("resultsLink.label")}
         </Button>
         <Typography color="textSecondary" variant="body2">
           {tPartners("codes.description")}

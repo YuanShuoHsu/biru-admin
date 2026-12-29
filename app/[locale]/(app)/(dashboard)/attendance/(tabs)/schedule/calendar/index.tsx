@@ -13,10 +13,12 @@ import CopyWeekDialog from "./CopyWeekDialog";
 import DayKindDialog from "./DayKindDialog";
 import OpenShiftDetails from "./OpenShiftDetails";
 import PublishDraftsDialog from "./PublishDraftsDialog";
+import Roster from "./Roster";
 
 import BatchSkippedList from "../../../BatchSkippedList";
 import EventsDialogContent from "../../../EventsDialogContent";
 import ShiftDialog, { type ShiftChange } from "../../../ShiftDialog";
+import WeekToolbar from "../../../WeekToolbar";
 
 import ErrorAlert from "@/components/ErrorAlert";
 
@@ -26,7 +28,14 @@ import { attendanceReviewCountsKey } from "@/hooks/useAttendanceReviewCounts";
 import { useCancelShift } from "@/hooks/useCancelShift";
 
 import { Add, AutoAwesome, ContentCopy, Publish } from "@mui/icons-material";
-import { Box, Button, LinearProgress, Stack } from "@mui/material";
+import {
+  Box,
+  Button,
+  LinearProgress,
+  Stack,
+  ToggleButton,
+  ToggleButtonGroup,
+} from "@mui/material";
 import { styled } from "@mui/material/styles";
 import {
   EventCalendar,
@@ -67,6 +76,7 @@ import {
   formatScheduledShift,
   getStatutoryLeaveName,
   type AttendanceCalendarView,
+  type AttendanceScheduleView,
 } from "@/utils/attendance";
 import { fetcher } from "@/utils/fetcher";
 import { getDaySchedules, toTimeDayjs } from "@/utils/openingHours";
@@ -77,6 +87,8 @@ dayjs.extend(utc);
 dayjs.extend(timezonePlugin);
 
 const ToolbarStack = styled(Stack)(({ theme }) => ({
+  alignItems: "center",
+  flexWrap: "wrap",
   gap: theme.spacing(1),
 }));
 
@@ -145,7 +157,7 @@ interface CalendarProps {
   shiftTypes: AttendanceShiftType[];
   teams: AttendanceTeam[];
   date: string;
-  view: AttendanceCalendarView;
+  view: AttendanceScheduleView;
 }
 
 const Calendar = ({
@@ -169,6 +181,8 @@ const Calendar = ({
   const [date, setDate] = useState(initialDate);
 
   const [view, setView] = useState(initialView);
+
+  const isWeek = view === "roster" || view === "week";
 
   // https://nextjs.org/docs/app/getting-started/linking-and-navigating#native-history-api
   useEffect(() => {
@@ -534,12 +548,21 @@ const Calendar = ({
   );
 
   const handleCreate = useCallback(
-    (employeeId?: string, date?: string) =>
+    ({
+      date = dayjs().tz(STORE_TIMEZONE).add(1, "day").format("YYYY-MM-DD"),
+      employeeId,
+      startTime,
+    }: {
+      date?: string;
+      employeeId?: string;
+      startTime?: string;
+    } = {}) =>
       setDialog({
         confirmText: tAttendance("save"),
         content: (
           <ShiftDialog
             date={date}
+            startTime={startTime}
             employeeId={employeeId}
             employees={employees}
             mutate={mutate}
@@ -566,6 +589,14 @@ const Calendar = ({
       teams,
     ],
   );
+
+  const defaultCreateDate = () => {
+    const tomorrow = dayjs().tz(STORE_TIMEZONE).startOf("day").add(1, "day");
+    const inRange =
+      !tomorrow.isBefore(range.from) && tomorrow.isBefore(range.to);
+
+    return (inRange ? tomorrow : range.from).format("YYYY-MM-DD");
+  };
 
   const handleCopied = useCallback(
     ({ created, skipped }: AttendanceCopyWeekResult) => {
@@ -1125,14 +1156,14 @@ const Calendar = ({
       eventDetails.cancel();
 
       if (eventDetails.reason === "creation") {
-        const { displayTimezone, resource } = eventDetails.occurrence;
+        const { allDay, displayTimezone, resource } = eventDetails.occurrence;
+        const start = dayjs(displayTimezone.start.value).tz(STORE_TIMEZONE);
 
-        handleCreate(
-          typeof resource === "string" ? resource : undefined,
-          dayjs(displayTimezone.start.value)
-            .tz(STORE_TIMEZONE)
-            .format("YYYY-MM-DD"),
-        );
+        handleCreate({
+          date: start.format("YYYY-MM-DD"),
+          employeeId: typeof resource === "string" ? resource : undefined,
+          startTime: allDay ? undefined : start.format("HH:mm"),
+        });
         return;
       }
 
@@ -1303,17 +1334,37 @@ const Calendar = ({
 
   return (
     <>
+      <ToolbarStack direction="row">
+        <ToggleButtonGroup
+          aria-label={tAttendance("schedule.mode.label")}
+          exclusive
+          onChange={(_, mode: "calendar" | "roster" | null) => {
+            if (mode) setView(mode === "roster" ? "roster" : "week");
+          }}
+          size="small"
+          value={view === "roster" ? "roster" : "calendar"}
+        >
+          {(["roster", "calendar"] as const).map((mode) => (
+            <ToggleButton key={mode} value={mode}>
+              {tAttendance(`schedule.mode.${mode}`)}
+            </ToggleButton>
+          ))}
+        </ToggleButtonGroup>
+        {view === "roster" && (
+          <WeekToolbar date={date} onDateChange={setDate} />
+        )}
+      </ToolbarStack>
       {canCreate && (
         <ToolbarStack direction="row">
           <Button
-            onClick={() => handleCreate()}
+            onClick={() => handleCreate({ date: defaultCreateDate() })}
             size="small"
             startIcon={<Add />}
             variant="contained"
           >
             {tAttendance("shifts.actions.create")}
           </Button>
-          {view === "week" && range.to.isAfter(dayjs()) && (
+          {isWeek && range.to.isAfter(dayjs()) && (
             <Button
               onClick={handleAutoSchedule}
               size="small"
@@ -1322,7 +1373,7 @@ const Calendar = ({
               {tAttendance("autoSchedule.label")}
             </Button>
           )}
-          {view === "week" && (
+          {isWeek && (
             <Button
               onClick={handleCopyWeek}
               size="small"
@@ -1331,7 +1382,7 @@ const Calendar = ({
               {tAttendance("schedule.copyWeek")}
             </Button>
           )}
-          {view === "week" && !!drafts.length && (
+          {isWeek && !!drafts.length && (
             <Button
               onClick={handlePublishDrafts}
               size="small"
@@ -1368,31 +1419,51 @@ const Calendar = ({
           }
         />
       )}
-      <CalendarBox breakPatterns={breaks.patterns}>
-        <EventCalendar
-          areEventsDraggable={canUpdate}
-          areEventsResizable={canUpdate}
-          defaultPreferences={{ ampm: false, weekStartsOn: 0 }}
-          displayTimezone={STORE_TIMEZONE}
-          eventCreation={canCreate}
-          events={events}
-          localeText={localeText}
-          onEventEditingStart={handleEventEditingStart}
-          onEventsChange={handleEventsChange}
-          onViewChange={setView}
-          onVisibleDateChange={(value) =>
-            setDate(dayjs(value).tz(STORE_TIMEZONE).format("YYYY-MM-DD"))
-          }
-          preferencesMenuConfig={{
-            toggleEmptyDaysInAgenda: false,
-          }}
-          resources={resources}
-          view={view}
-          viewConfig={viewConfig}
-          views={[...ATTENDANCE_CALENDAR_VIEWS]}
-          visibleDate={visibleDate}
+      {view === "roster" ? (
+        <Roster
+          canCreate={canCreate}
+          dayKinds={dayKinds}
+          drafts={drafts}
+          employeeLabel={employeeLabel}
+          employees={employees}
+          from={range.from}
+          holidays={holidays}
+          leaves={leaves}
+          onCreate={(employeeId, date) => handleCreate({ date, employeeId })}
+          onOpenDraft={handleOpenDraft}
+          onOpenOpenShift={handleOpenOpenShift}
+          onOpenShift={handleOpenShift}
+          openShifts={openShifts}
+          pendingSubstitutes={pendingSubstitutes}
+          shifts={shifts}
         />
-      </CalendarBox>
+      ) : (
+        <CalendarBox breakPatterns={breaks.patterns}>
+          <EventCalendar
+            areEventsDraggable={canUpdate}
+            areEventsResizable={canUpdate}
+            defaultPreferences={{ ampm: false, weekStartsOn: 0 }}
+            displayTimezone={STORE_TIMEZONE}
+            eventCreation={canCreate}
+            events={events}
+            localeText={localeText}
+            onEventEditingStart={handleEventEditingStart}
+            onEventsChange={handleEventsChange}
+            onViewChange={(value: AttendanceCalendarView) => setView(value)}
+            onVisibleDateChange={(value) =>
+              setDate(dayjs(value).tz(STORE_TIMEZONE).format("YYYY-MM-DD"))
+            }
+            preferencesMenuConfig={{
+              toggleEmptyDaysInAgenda: false,
+            }}
+            resources={resources}
+            view={view}
+            viewConfig={viewConfig}
+            views={[...ATTENDANCE_CALENDAR_VIEWS]}
+            visibleDate={visibleDate}
+          />
+        </CalendarBox>
+      )}
     </>
   );
 };
