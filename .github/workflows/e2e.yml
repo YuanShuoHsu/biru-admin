@@ -190,7 +190,7 @@ jobs:
         env:
           SKIP_TYPE_CHECK: "true"
       - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm test:e2e --shard=${{ matrix.shard }}
+      - run: pnpm test:e2e --shard=${{ matrix.shard }} ${{ (inputs.api-ref || github.event_name == 'pull_request') && '--project="desktop"' || '' }}
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
