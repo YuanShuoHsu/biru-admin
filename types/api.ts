@@ -20138,11 +20138,6 @@ export interface components {
       /** @description 打烊前幾分鐘停止自取，全品牌統一，不能由門市設定 */
       readonly pickupCutoffMinutes: number;
       /**
-       * @deprecated
-       * @description 最大的內用桌號，由桌位資料（dining-tables）推導；null 代表不開放內用
-       */
-      dineInTableCount?: number | null;
-      /**
        * Format: date-time
        * @description 停業時間；營業中為 null
        */
@@ -20188,11 +20183,6 @@ export interface components {
       readonly pickupMaxAdvanceDays: number;
       /** @description 打烊前幾分鐘停止自取，全品牌統一，不能由門市設定 */
       readonly pickupCutoffMinutes: number;
-      /**
-       * @deprecated
-       * @description 最大的內用桌號，由桌位資料（dining-tables）推導；null 代表不開放內用
-       */
-      dineInTableCount?: number | null;
       /**
        * Format: date-time
        * @description 停業時間；營業中為 null
@@ -20279,11 +20269,6 @@ export interface components {
       readonly pickupMaxAdvanceDays: number;
       /** @description 打烊前幾分鐘停止自取，全品牌統一，不能由門市設定 */
       readonly pickupCutoffMinutes: number;
-      /**
-       * @deprecated
-       * @description 最大的內用桌號，由桌位資料（dining-tables）推導；null 代表不開放內用
-       */
-      dineInTableCount?: number | null;
       /**
        * Format: date-time
        * @description 停業時間；營業中為 null
@@ -23124,11 +23109,6 @@ export interface components {
       purpose: components["schemas"]["TabletPurpose"];
       organizationSlug: string;
       organizationName: string;
-      /**
-       * @deprecated
-       * @description 最大的桌號；桌號不一定連續，改用 tableNumbers
-       */
-      dineInTableCount: number | null;
       /** @description 可以選的內用桌號，由小到大；空陣列代表不開放內用 */
       tableNumbers: number[];
       /** @description 以 joinTablet 加入平板 socket room 時帶的 accessToken */

@@ -5,6 +5,7 @@ import { readFile } from "node:fs/promises";
 import { postAuth } from "./accounts";
 import { API_URL } from "./catalogItems";
 import { rowOf } from "./dialogs";
+import { createIngredient, createRecipe } from "./ingredients";
 import {
   json,
   newStaffPage,
@@ -18,6 +19,7 @@ const HOUR_MS = 60 * 60 * 1000;
 
 interface StaffOrder {
   itemName: string;
+  menuItemId: string;
   orderNumber: string;
   slug: string;
 }
@@ -150,7 +152,7 @@ const test = staffTest.extend<{ staffOrder: StaffOrder }>({
         }),
       );
 
-    await provide({ itemName, orderNumber, slug: store.slug });
+    await provide({ itemName, menuItemId, orderNumber, slug: store.slug });
   },
 });
 
@@ -224,6 +226,43 @@ test("reports the month's staff meals and downloads the meal roster", async ({
   );
   const pdf = await readFile(await roster.path());
   expect(pdf.subarray(0, 5).toString()).toBe("%PDF-");
+});
+
+test("shows each employee's staff meals on the monthly payroll page", async ({
+  employee,
+  page,
+  staffOrder: { menuItemId, slug },
+  storeAdmin,
+}) => {
+  const month = today().slice(0, 7);
+  const item = page
+    .getByRole("list", { name: "Employee" })
+    .getByRole("listitem")
+    .filter({ hasText: employee.name });
+
+  await page.goto(
+    `/en/attendance/payroll/statements?${new URLSearchParams({ month, organization: slug })}`,
+  );
+  await expect(item).toContainText("1 staff meal or drink has no recipe");
+
+  const tea = await createIngredient(storeAdmin, slug, "Tea", {
+    price: "3100",
+  });
+  await createRecipe(
+    storeAdmin,
+    slug,
+    "Staff tea",
+    { [tea.id]: "1000" },
+    { menuItemId },
+  );
+  await page.reload();
+  await expect(item).toContainText(
+    "Staff meals and drinks cost TWD 3,100 (not part of pay)",
+  );
+  await expect(item).toContainText(
+    "TWD 100 above the monthly meal limit, not deductible",
+  );
+  await expect(item).not.toContainText("has no recipe");
 });
 
 // 水合完成前的點擊不會有反應，所以重試到畫面出現為止

@@ -127,7 +127,7 @@ const Payroll = ({
 
   if (loading || !payroll) return <LinearProgress />;
 
-  const { statements, undrafted } = payroll;
+  const { staffMeals, statements, undrafted } = payroll;
 
   const drafts = statements.filter(({ status }) => status === "draft");
   const reviewed = statements.filter(({ status }) => status === "reviewed");
@@ -186,6 +186,25 @@ const Payroll = ({
     ];
   };
 
+  const staffMealDetails = (employeeId: string): ActionListItem["details"] => {
+    const meals = staffMeals.find((row) => row.employeeId === employeeId);
+    if (!meals) return [];
+
+    const { cost, nonDeductible, unpricedServings } = meals;
+
+    return [
+      tAttendance("payroll.staffMeals.cost", {
+        amount: formatMoney(cost, currency),
+      }),
+      nonDeductible > 0 &&
+        tAttendance("payroll.staffMeals.nonDeductible", {
+          amount: formatMoney(nonDeductible, currency),
+        }),
+      unpricedServings > 0 &&
+        tAttendance("payroll.staffMeals.unpriced", { count: unpricedServings }),
+    ];
+  };
+
   const items: ActionListItem[] = [
     ...undrafted.map(({ id, name }) => ({
       actions: canCreate
@@ -196,12 +215,12 @@ const Payroll = ({
             },
           ]
         : [],
-      details: [tAttendance("payroll.undrafted")],
+      details: [tAttendance("payroll.undrafted"), ...staffMealDetails(id)],
       id,
       title: name,
     })),
     ...statements.map((statement) => {
-      const { employeeName, id, snapshot, status } = statement;
+      const { employeeId, employeeName, id, snapshot, status } = statement;
 
       return {
         actions: statementActions(statement),
@@ -212,6 +231,7 @@ const Payroll = ({
                 count: snapshot.blockers.length,
               })
             : tAttendance(`payrollStatus.options.${status}`),
+          ...staffMealDetails(employeeId),
         ],
         id,
         title: employeeName,

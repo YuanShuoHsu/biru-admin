@@ -15,7 +15,9 @@
         "seated": "The guest is already seated, so no email is sent."
       },
       "success": "{name} moved to {tables}",
-      "title": "Change table"
+      "taken": "Reserved at this time",
+      "title": "Change table",
+      "tooSmall": "These tables seat up to {seats}, but this party has {count}."
     },
     "noShow": {
       "confirm": "Mark <bold>{name}</bold> ({time}) as a no-show? The table is released and it counts toward the guest's no-shows.",

@@ -8,7 +8,7 @@ on:
   # 草稿 PR 不跑，標成可審（ready_for_review）時才跑
   # https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#pull_request
   pull_request:
-    branches: [develop, master]
+    branches: [develop]
     types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [develop]
@@ -29,8 +29,25 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  shard:
+  changes:
     if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-24.04
+    outputs:
+      docs-only: ${{ steps.files.outputs.docs-only }}
+    steps:
+      # https://docs.github.com/en/rest/pulls/pulls#list-pull-requests-files
+      - name: Check whether the pull request only changes Markdown
+        id: files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          [ -n "$NUMBER" ] || exit 0
+          files=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$NUMBER/files?per_page=100" --jq '.[] | .filename, (.previous_filename // empty)')
+          grep -qvE '\.md$' <<< "$files" || echo "docs-only=true" >> "$GITHUB_OUTPUT"
+  shard:
+    needs: changes
+    if: ${{ needs.changes.outputs.docs-only != 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
@@ -139,7 +156,7 @@ jobs:
         env:
           SKIP_TYPE_CHECK: "true"
       - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm test:e2e --shard=${{ matrix.shard }} ${{ inputs.api-ref && '--project="desktop"' || '' }}
+      - run: pnpm test:e2e --shard=${{ matrix.shard }} ${{ (inputs.api-ref || github.event_name == 'pull_request') && '--project="desktop"' || '' }}
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
@@ -149,12 +166,13 @@ jobs:
             admin/test-results/
             biru-api/api.log
           retention-days: 7
-  # develop 的必過檢查叫 e2e，每一組都過才算過；草稿 PR 沒跑測試，刻意讓它失敗（略過會被當成通過）
+  # develop 的必過檢查叫 e2e，每一組都過才算過，只改 Markdown 的 PR 不必跑；草稿 PR 沒跑測試，刻意讓它失敗（略過會被當成通過）
   e2e:
-    needs: shard
+    needs: [changes, shard]
     if: always()
     runs-on: ubuntu-24.04
     steps:
-      - run: test "$RESULT" = success
+      - run: test "$RESULT" = success || test "$DOCS_ONLY" = true
         env:
+          DOCS_ONLY: ${{ needs.changes.outputs.docs-only }}
           RESULT: ${{ needs.shard.result }}
