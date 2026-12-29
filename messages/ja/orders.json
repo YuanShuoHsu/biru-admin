@@ -432,5 +432,6 @@
     "OrderReturned": "返金済み"
   },
   "tableNumber": "テーブル",
-  "total": "金額"
+  "total": "金額",
+  "trial": "テスト注文"
 }

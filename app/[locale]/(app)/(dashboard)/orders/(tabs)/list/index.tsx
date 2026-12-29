@@ -551,14 +551,19 @@ const Orders = ({
         filterOperators: enumFilterOperators,
         headerName: tOrders("mode"),
         renderCell: ({
-          row: { mode },
+          row: { isTrial, mode },
         }: GridRenderCellParams<AdminOrderResponse>) => (
-          <Chip
-            color={MODE_COLORS[mode]}
-            label={tOrder(`mode.${mode}.label`)}
-            size="small"
-            variant="outlined"
-          />
+          <StyledStack direction="row">
+            <Chip
+              color={MODE_COLORS[mode]}
+              label={tOrder(`mode.${mode}.label`)}
+              size="small"
+              variant="outlined"
+            />
+            {isTrial && (
+              <Chip color="warning" label={tOrders("trial")} size="small" />
+            )}
+          </StyledStack>
         ),
         type: "singleSelect",
         valueOptions: enumOptions.mode,
