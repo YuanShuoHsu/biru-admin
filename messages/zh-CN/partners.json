@@ -6,6 +6,9 @@
         "success": "已新增合作码 {code}",
         "title": "新增合作码"
       },
+      "createTreat": {
+        "title": "新增招待券"
+      },
       "delete": {
         "confirm": "确定要删除合作码 <bold>{code}</bold> 吗？30 天内可在“最近删除”恢复。",
         "success": "已删除合作码 {code}",
@@ -26,13 +29,19 @@
         "title": "编辑合作码"
       }
     },
-    "description": "每位会员限用一次，要登录才能使用。要换码时新增一组，再停用旧的，旧码的成效会保留。",
+    "copyLink": "复制领券链接",
+    "description": "每位会员限用一次，要登录才能使用。要换码时新增一组，再停用旧的，旧码的成效会保留。会员打开合作链接就能领进账号。招待券给来店拍摄的合作对象，限用一次、不算分润，折抵的金额自动开立视为销售的发票。",
     "discount": "折扣",
     "label": "合作码",
     "status": {
       "active": "使用中",
       "disabled": "已停用",
       "label": "状态"
+    },
+    "type": {
+      "code": "合作码",
+      "label": "种类",
+      "treat": "招待券"
     }
   },
   "createdAt": "创建时间",
@@ -64,11 +73,22 @@
       "placeholder": "请输入联系人、电话、邮箱或社交账号"
     },
     "description": "用了合作码的订单会记到对应的合作对象，用来看成效与计算分润。",
+    "isHealthSupplementExempt": {
+      "hint": "对方提出证明才能免扣，例如参加职业工会，或没有加入健保",
+      "label": "免扣补充保险费"
+    },
     "label": "合作对象列表",
     "manageCodes": "管理合作码",
     "note": {
       "label": "备注",
       "placeholder": "请输入合作内容或注意事项"
+    },
+    "payeeType": {
+      "company": "公司行号",
+      "hint": "决定付款时的扣缴；公司行号由对方开发票，不扣缴",
+      "label": "收款人身份",
+      "nonResidentIndividual": "非境内居住者",
+      "residentIndividual": "境内居住者"
     }
   },
   "maxLength": "不能超过 {max} 个字符",
@@ -116,6 +136,49 @@
       "same": "和其他订单一样"
     },
     "partnerCount": "合作对象数"
+  },
+  "resultsLink": {
+    "create": "生成链接",
+    "createdAt": "目前的链接生成于 {date}。系统没有保存链接内容，忘记时请重新生成，原来的链接会立刻失效。",
+    "description": "合作对象不用注册，用这个链接就能看自己的订单数、新客数、分润与结算，看不到营收与顾客资料。拿到链接的人都能打开。",
+    "label": "成效页链接",
+    "once": "请现在复制，关闭后就看不到了。之前的链接已失效。",
+    "remove": "停用链接",
+    "removed": "已停用成效页链接",
+    "replace": "重新生成链接"
+  },
+  "settlements": {
+    "actions": {
+      "cancelPayment": {
+        "confirm": "确定要取消 <bold>{name}</bold> {month}的付款登记吗？扣缴与补充保险费会重新试算。",
+        "success": "已取消“{name}”的付款登记",
+        "title": "取消登记付款"
+      },
+      "pay": {
+        "hint": "系统不会汇款，请汇款后再登记。扣缴与补充保险费依付款当月的费率计算。",
+        "success": "已登记付款给“{name}”",
+        "title": "登记付款"
+      }
+    },
+    "carriedOver": "前期结转",
+    "clawback": "退款扣回",
+    "commission": "本期分润",
+    "description": "每月 1 日结算上个月底前付款且已取餐的订单。之后才取餐的算进下一期，之后退款的在下一期扣回，不够扣再往后结转。扣缴与补充保险费付款前是试算，登记付款时才定下来。",
+    "exportItems": "下载订单明细",
+    "healthSupplement": "补充保险费",
+    "label": "分润结算",
+    "month": "结算月份",
+    "netPay": "实付金额",
+    "paidOn": {
+      "invalid": "付款日不正确，且不能晚于今天",
+      "label": "付款日",
+      "required": "请选择付款日",
+      "unpaid": "未付款"
+    },
+    "partner": "合作对象",
+    "payable": "应付金额",
+    "withholdingTax": "扣缴税额",
+    "year": "年度"
   },
   "updatedAt": "更新时间"
 }

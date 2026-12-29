@@ -135,12 +135,14 @@ const isUsableIn =
 interface CouponDialogProps {
   coupon: Coupon | null;
   mutate: () => void;
+  isTreat?: boolean;
   organizations: OrganizationResponse[];
   partnerId?: string;
 }
 
 const CouponDialog = ({
   coupon,
+  isTreat = false,
   mutate,
   organizations,
   partnerId,
@@ -390,7 +392,9 @@ const CouponDialog = ({
       await fetcher(coupon ? `${path}/${coupon.id}` : path, {
         method: coupon ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(coupon ? changes : body),
+        body: JSON.stringify(
+          coupon ? changes : isTreat ? { ...body, isTreat } : body,
+        ),
       });
 
       enqueueSnackbar(
@@ -709,53 +713,55 @@ const CouponDialog = ({
         value={minSubtotal}
         valueIsNumericString
       />
-      <StyledGrid container spacing={2}>
-        <Grid size={{ xs: 12, sm: 6 }}>
-          <NumberSpinner
-            clearable
-            error={!!errors.totalLimit}
-            fullWidth
-            helperText={errors.totalLimit?.message}
-            label={`${tCoupons("totalLimit.label")} ${tCommon("optional")}`}
-            max={TOTAL_LIMIT_MAX}
-            min={1}
-            onValueChange={(value) =>
-              setValue("totalLimit", value != null ? String(value) : "", {
-                shouldDirty: true,
-                shouldValidate: isSubmitted,
-              })
-            }
-            placeholder={tCoupons("totalLimit.placeholder")}
-            value={totalLimit !== "" ? Number(totalLimit) : null}
-          />
-        </Grid>
-        {!partnerId && (
+      {!isTreat && (
+        <StyledGrid container spacing={2}>
           <Grid size={{ xs: 12, sm: 6 }}>
             <NumberSpinner
               clearable
-              error={!!errors.perUserLimit}
+              error={!!errors.totalLimit}
               fullWidth
-              helperText={
-                errors.perUserLimit?.message || tCoupons("perUserLimit.hint")
-              }
-              label={`${tCoupons("perUserLimit.label")} ${tCommon("optional")}`}
-              max={PER_USER_LIMIT_MAX}
+              helperText={errors.totalLimit?.message}
+              label={`${tCoupons("totalLimit.label")} ${tCommon("optional")}`}
+              max={TOTAL_LIMIT_MAX}
               min={1}
-              onValueChange={(value) => {
-                setValue("perUserLimit", value != null ? String(value) : "", {
+              onValueChange={(value) =>
+                setValue("totalLimit", value != null ? String(value) : "", {
                   shouldDirty: true,
                   shouldValidate: isSubmitted,
-                });
-                // 每人上限僅會員可用：設定後強制關閉公開
-                if (value != null)
-                  setValue("isPublic", false, { shouldDirty: true });
-              }}
-              placeholder={tCoupons("perUserLimit.placeholder")}
-              value={perUserLimit !== "" ? Number(perUserLimit) : null}
+                })
+              }
+              placeholder={tCoupons("totalLimit.placeholder")}
+              value={totalLimit !== "" ? Number(totalLimit) : null}
             />
           </Grid>
-        )}
-      </StyledGrid>
+          {!partnerId && (
+            <Grid size={{ xs: 12, sm: 6 }}>
+              <NumberSpinner
+                clearable
+                error={!!errors.perUserLimit}
+                fullWidth
+                helperText={
+                  errors.perUserLimit?.message || tCoupons("perUserLimit.hint")
+                }
+                label={`${tCoupons("perUserLimit.label")} ${tCommon("optional")}`}
+                max={PER_USER_LIMIT_MAX}
+                min={1}
+                onValueChange={(value) => {
+                  setValue("perUserLimit", value != null ? String(value) : "", {
+                    shouldDirty: true,
+                    shouldValidate: isSubmitted,
+                  });
+                  // 每人上限僅會員可用：設定後強制關閉公開
+                  if (value != null)
+                    setValue("isPublic", false, { shouldDirty: true });
+                }}
+                placeholder={tCoupons("perUserLimit.placeholder")}
+                value={perUserLimit !== "" ? Number(perUserLimit) : null}
+              />
+            </Grid>
+          )}
+        </StyledGrid>
+      )}
       {!partnerId && (
         <StyledGrid container spacing={2}>
           <Grid size={{ xs: 12, sm: 6 }}>
@@ -973,27 +979,29 @@ const CouponDialog = ({
           </FormControl>
         </>
       )}
-      <FormControl>
-        <StyledFormControlLabel
-          control={
-            <Switch
-              checked={newCustomerOnly && !isIssuedAfterPurchase}
-              disabled={isIssuedAfterPurchase}
-              onChange={(_, checked) =>
-                setValue("newCustomerOnly", checked, { shouldDirty: true })
-              }
-            />
-          }
-          label={tCoupons("newCustomerOnly.label")}
-        />
-        <FormHelperText>
-          {tCoupons(
-            isIssuedAfterPurchase
-              ? "newCustomerOnly.exclusiveHint"
-              : "newCustomerOnly.helperText",
-          )}
-        </FormHelperText>
-      </FormControl>
+      {!isTreat && (
+        <FormControl>
+          <StyledFormControlLabel
+            control={
+              <Switch
+                checked={newCustomerOnly && !isIssuedAfterPurchase}
+                disabled={isIssuedAfterPurchase}
+                onChange={(_, checked) =>
+                  setValue("newCustomerOnly", checked, { shouldDirty: true })
+                }
+              />
+            }
+            label={tCoupons("newCustomerOnly.label")}
+          />
+          <FormHelperText>
+            {tCoupons(
+              isIssuedAfterPurchase
+                ? "newCustomerOnly.exclusiveHint"
+                : "newCustomerOnly.helperText",
+            )}
+          </FormHelperText>
+        </FormControl>
+      )}
     </FormBox>
   );
 };

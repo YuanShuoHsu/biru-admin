@@ -387,9 +387,16 @@
   "leaveRequestHint": {
     "certified": "A manager verifies medical documentation. Sick leave, hospitalization and pregnancy bed rest are paid at half wage for up to 30 days per year combined and are unpaid beyond that.",
     "menstrual": "Menstrual leave is 1 day per month at half wage; the first 3 days each year do not count toward sick leave, and from the 4th day they count toward the 30 days of sick leave.",
-    "parental": "Select the allowance granted by a manager and use whole calendar days (midnight, exclusive end).",
+    "parental": "Select the allowance granted by a manager. This leave is requested in whole days.",
     "sick": "Sick leave, hospitalization and pregnancy bed rest are paid at half wage for up to 30 days per year combined and are unpaid beyond that."
   },
+  "leaveSpan": {
+    "allDay": "Whole day",
+    "partial": "Part of a day",
+    "from": "First day",
+    "to": "Last day"
+  },
+  "leaveEstimate": "This leave will use {duration}",
   "leaveType": {
     "label": "Leave type",
     "placeholder": "Please select your leave type",
@@ -745,6 +752,7 @@
     }
   },
   "save": "Save",
+  "submitRequest": "Submit request",
   "schedule": {
     "scheduledHours": "{hours} h scheduled",
     "moveShift": "Move shift",
@@ -788,9 +796,25 @@
     "weekAbbreviation": "W",
     "weekNumber": "Week {weekNumber}",
     "copyWeek": "Copy this week",
-    "shiftCreated": "Added {count, plural, one {# shift} other {# shifts}} for {name}",
+    "shiftCreated": "Added {count, plural, one {# shift} other {# shifts}} for {name} on {dates}",
     "shiftRestored": "Restored {name}'s shift",
-    "recentTimes": "Common times"
+    "recentTimes": "Common times",
+    "mode": {
+      "label": "View",
+      "roster": "Roster",
+      "calendar": "Calendar"
+    },
+    "roster": {
+      "label": "Weekly roster",
+      "vacant": "To be filled",
+      "drafts": "{count, plural, one {# draft} other {# drafts}}",
+      "addFor": "Add a shift for {name} on {date}",
+      "addOn": "Add a shift on {date}",
+      "empty": "No shifts yet",
+      "pendingSubstitute": "{holiday}: substitute day needed"
+    },
+    "shiftDays": "Days",
+    "notifyHint": "Employees are notified when you save. Save a draft if you are not sure yet."
   },
   "scheduledTime": "Scheduled",
   "settings": {
@@ -1322,7 +1346,7 @@
     "conflict": "Fix this before publishing: {reason}",
     "edit": "Edit draft",
     "delete": "Delete draft",
-    "created": "Added {count, plural, one {# draft} other {# drafts}} for {name}",
+    "created": "Added {count, plural, one {# draft} other {# drafts}} for {name} on {dates}",
     "updated": "Updated {name}'s draft",
     "deleted": "Deleted {name}'s draft",
     "publish": "Publish drafts",

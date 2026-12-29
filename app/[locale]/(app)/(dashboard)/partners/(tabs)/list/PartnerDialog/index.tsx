@@ -17,10 +17,18 @@ import { useFormatCommission } from "@/hooks/useFormatCommission";
 
 import { apiClient } from "@/lib/api-client";
 
-import { MenuItem, TextField } from "@mui/material";
+import {
+  FormControl,
+  FormControlLabel,
+  FormHelperText,
+  MenuItem,
+  Switch,
+  TextField,
+} from "@mui/material";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
+import { partnerPayeeTypeValues } from "@/types/api";
 import type { Partner, PartnerCommissionPlan } from "@/types/partners";
 
 import { getErrorMessage } from "@/utils/errors";
@@ -58,13 +66,18 @@ const PartnerDialog = ({ mutate, partner }: PartnerDialogProps) => {
     defaultValues: {
       commissionPlanId: partner?.commissionPlan.id ?? "",
       contact: partner?.contact ?? "",
+      isHealthSupplementExempt: partner?.isHealthSupplementExempt ?? false,
       name: partner?.name ?? "",
       note: partner?.note ?? "",
+      payeeType: partner?.payeeType ?? "residentIndividual",
     },
     resolver: zodResolver(partnerFormSchema),
   });
 
-  const commissionPlanId = useWatch({ control, name: "commissionPlanId" });
+  const [commissionPlanId, isHealthSupplementExempt, payeeType] = useWatch({
+    control,
+    name: ["commissionPlanId", "isHealthSupplementExempt", "payeeType"],
+  });
 
   const onSubmitHandler = async (values: PartnerForm) => {
     try {
@@ -73,8 +86,10 @@ const PartnerDialog = ({ mutate, partner }: PartnerDialogProps) => {
       const body = {
         commissionPlanId: values.commissionPlanId,
         contact: values.contact || null,
+        isHealthSupplementExempt: values.isHealthSupplementExempt,
         name: values.name,
         note: values.note || null,
+        payeeType: values.payeeType,
       };
 
       if (partner) {
@@ -83,8 +98,12 @@ const PartnerDialog = ({ mutate, partner }: PartnerDialogProps) => {
             commissionPlanId: body.commissionPlanId,
           }),
           ...(dirtyFields.contact && { contact: body.contact }),
+          ...(dirtyFields.isHealthSupplementExempt && {
+            isHealthSupplementExempt: body.isHealthSupplementExempt,
+          }),
           ...(dirtyFields.name && { name: body.name }),
           ...(dirtyFields.note && { note: body.note }),
+          ...(dirtyFields.payeeType && { payeeType: body.payeeType }),
         };
 
         if (!Object.keys(changes).length) {
@@ -157,6 +176,46 @@ const PartnerDialog = ({ mutate, partner }: PartnerDialogProps) => {
           </MenuItem>
         ))}
       </TextField>
+      <TextField
+        fullWidth
+        helperText={tPartners("list.payeeType.hint")}
+        label={tPartners("list.payeeType.label")}
+        onChange={(event) =>
+          setValue(
+            "payeeType",
+            event.target.value as PartnerForm["payeeType"],
+            { shouldDirty: true },
+          )
+        }
+        select
+        value={payeeType}
+      >
+        {partnerPayeeTypeValues.map((value) => (
+          <MenuItem key={value} value={value}>
+            {tPartners(`list.payeeType.${value}`)}
+          </MenuItem>
+        ))}
+      </TextField>
+      {payeeType !== "company" && (
+        <FormControl fullWidth>
+          <FormControlLabel
+            control={
+              <Switch
+                checked={isHealthSupplementExempt}
+                onChange={(_event, checked) =>
+                  setValue("isHealthSupplementExempt", checked, {
+                    shouldDirty: true,
+                  })
+                }
+              />
+            }
+            label={tPartners("list.isHealthSupplementExempt.label")}
+          />
+          <FormHelperText>
+            {tPartners("list.isHealthSupplementExempt.hint")}
+          </FormHelperText>
+        </FormControl>
+      )}
       <TextField
         error={!!errors.contact}
         fullWidth
