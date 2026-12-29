@@ -99,6 +99,10 @@ const LeaveDialog = ({
 
   const tomorrow = dayjs().tz(STORE_TIMEZONE).add(1, "day").startOf("day");
 
+  // 直接保存欄位給的日期：年份打到一半時轉成 ISO 再轉回來會差一天
+  const [firstDay, setFirstDay] = useState<Dayjs | null>(tomorrow);
+  const [lastDay, setLastDay] = useState<Dayjs | null>(tomorrow);
+
   const {
     control,
     formState: { errors, isSubmitted },
@@ -240,20 +244,30 @@ const LeaveDialog = ({
     setValue("endsAt", endsAt, { shouldValidate: isSubmitted });
   };
 
+  const handleDaysChange = (first: Dayjs | null, last: Dayjs | null) => {
+    const nextLast =
+      first?.isValid() && last?.isValid() && first.isAfter(last, "day")
+        ? first
+        : last;
+
+    setFirstDay(first);
+    setLastDay(nextLast);
+    setPeriod(
+      first?.isValid() ? first.startOf("day").toISOString() : "",
+      nextLast?.isValid()
+        ? nextLast.startOf("day").add(1, "day").toISOString()
+        : "",
+    );
+  };
+
   const setAllDayPeriod = () => {
     if (!startsAt) return;
 
-    const firstDay = dayjs(startsAt).tz(STORE_TIMEZONE).startOf("day");
-    const lastDay = dayjs(endsAt || startsAt)
-      .subtract(endsAt ? 1 : 0, "millisecond")
-      .tz(STORE_TIMEZONE)
-      .startOf("day");
-
-    setPeriod(
-      firstDay.toISOString(),
-      (lastDay.isBefore(firstDay) ? firstDay : lastDay)
-        .add(1, "day")
-        .toISOString(),
+    handleDaysChange(
+      dayjs(startsAt).tz(STORE_TIMEZONE),
+      dayjs(endsAt || startsAt)
+        .subtract(endsAt ? 1 : 0, "millisecond")
+        .tz(STORE_TIMEZONE),
     );
   };
 
@@ -289,7 +303,12 @@ const LeaveDialog = ({
 
     const duration = dayjs(endsAt).diff(startsAt);
 
-    if (duration > 0 && !date.isBefore(endsAt))
+    // 年份打到一半時開始時間在幾百年前，差距不是請假長度
+    if (
+      duration > 0 &&
+      dayjs(startsAt).year() >= 1000 &&
+      !date.isBefore(endsAt)
+    )
       setValue("endsAt", date.add(duration, "millisecond").toISOString(), {
         shouldValidate: isSubmitted,
       });
@@ -450,9 +469,7 @@ const LeaveDialog = ({
         <>
           <DatePicker
             label={tAttendance("leaveSpan.from")}
-            onChange={(date) =>
-              handleStartsAtChange(date?.startOf("day") ?? null)
-            }
+            onChange={(date) => handleDaysChange(date, lastDay)}
             slotProps={{
               textField: {
                 error: !!errors.startsAt,
@@ -462,20 +479,21 @@ const LeaveDialog = ({
               },
             }}
             timezone={STORE_TIMEZONE}
-            value={startsAt ? dayjs(startsAt) : null}
+            value={firstDay}
           />
           <DatePicker
             label={tAttendance("leaveSpan.to")}
-            minDate={startsAt ? dayjs(startsAt) : undefined}
-            onChange={(date) =>
+            minDate={firstDay ?? undefined}
+            onChange={(date) => {
+              setLastDay(date);
               setValue(
                 "endsAt",
                 date?.isValid()
                   ? date.startOf("day").add(1, "day").toISOString()
                   : "",
                 { shouldValidate: isSubmitted },
-              )
-            }
+              );
+            }}
             slotProps={{
               textField: {
                 error: !!errors.endsAt,
@@ -485,7 +503,7 @@ const LeaveDialog = ({
               },
             }}
             timezone={STORE_TIMEZONE}
-            value={endsAt ? dayjs(endsAt).subtract(1, "day") : null}
+            value={lastDay}
           />
         </>
       ) : (
