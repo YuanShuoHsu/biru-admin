@@ -156,6 +156,7 @@
   "employees": {
     "actions": {
       "create": "Add employee",
+      "setUp": "Set up",
       "update": "Edit employee",
       "delete": {
         "confirm": "Delete the employee setup for <bold>{name}</bold>? This employee has no attendance or payroll records and will return to “Not set up”.",
@@ -171,7 +172,14 @@
           "label": "Delete Selected Employee Setups ({count})",
           "confirm": "Are you sure you want to delete the following <bold>{count, plural, one {# employee setup} other {# employee setups}}</bold>? These employees have no attendance or payroll records and will return to “Not set up”.",
           "success": "Deleted {count, plural, one {# employee setup} other {# employee setups}}"
-        }
+        },
+        "unavailable": "Nothing to delete: employees with attendance or payroll records must be kept"
+      },
+      "add": {
+        "choose": "Choose who to set up",
+        "empty": "Every member of this store is already set up as an employee.",
+        "invite": "Invite",
+        "inviteHint": "Don't see them? Invite them to the store first. They appear here once they accept."
       }
     },
     "label": "Employees",
@@ -830,12 +838,26 @@
   },
   "scheduledTime": "Scheduled",
   "settings": {
-    "actions": {
-      "update": "Edit clock-in, payday and insurance settings"
-    },
     "empty": "This organization has no clock-in, payday and insurance settings yet.",
     "label": "Clock-in, payday and insurance",
-    "updated": "Updated clock-in, payday and insurance settings"
+    "updated": "Updated clock-in, payday and insurance settings",
+    "sections": {
+      "clock": {
+        "label": "Clock-in",
+        "update": "Edit clock-in settings"
+      },
+      "payroll": {
+        "label": "Payday and overtime",
+        "update": "Edit payday and overtime settings"
+      },
+      "insurance": {
+        "label": "Insurance",
+        "update": "Edit insurance settings"
+      }
+    },
+    "missing": "Fill these in before calculating pay: {fields}",
+    "clockFirst": "Fill in the clock-in settings first.",
+    "payrollRequired": "Required before calculating pay"
   },
   "shifts": {
     "actions": {

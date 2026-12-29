@@ -12,6 +12,15 @@ import { storageStateOf } from "./auth";
 const API_URL = process.env.NEXT_PUBLIC_NEST_URL ?? "http://localhost:3001";
 const STORE_URL = `${API_URL}/api/organizations/e2e-store`;
 
+// 門市在台北；sv-SE 的日期格式就是 YYYY-MM-DD
+export const taipeiDate = (days: number) =>
+  new Date(Date.now() + days * 24 * 60 * 60 * 1000).toLocaleDateString(
+    "sv-SE",
+    {
+      timeZone: "Asia/Taipei",
+    },
+  );
+
 const jsonOf = async <T>(response: APIResponse) => {
   expect(response.ok()).toBe(true);
 

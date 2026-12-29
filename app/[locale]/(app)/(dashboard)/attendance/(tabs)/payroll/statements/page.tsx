@@ -25,6 +25,8 @@ import type { Organization } from "@/types/organizations";
 
 import {
   getAttendanceEmployees,
+  getAttendanceSettings,
+  getMissingPayrollSettings,
   getPayrollEarningTypes,
   getPayrollTerms,
 } from "@/utils/attendance";
@@ -53,12 +55,14 @@ interface PayrollContentProps {
   canCreate: boolean;
   canManage: boolean;
   canManageTerms: boolean;
+  canReadSettings: boolean;
   init: RequestInit;
   month: string;
   organization: Organization;
 }
 
 const PayrollContent = async ({
+  canReadSettings,
   init,
   month,
   organization,
@@ -78,11 +82,17 @@ const PayrollContent = async ({
         { pageSize: MAX_PAGE_SIZE, sortDirection: "asc" },
         init,
       ),
+      canReadSettings
+        ? getAttendanceSettings(organization.slug, init).then(
+            getMissingPayrollSettings,
+          )
+        : [],
     ]),
   );
   if (error) return <ErrorAlert />;
 
-  const [payroll, { employees }, terms, { earningTypes }] = data;
+  const [payroll, { employees }, terms, { earningTypes }, missingSettings] =
+    data;
 
   return (
     <Payroll
@@ -90,6 +100,7 @@ const PayrollContent = async ({
       earningTypes={earningTypes}
       employees={employees}
       key={organization.slug}
+      missingSettings={missingSettings}
       month={month}
       organization={organization}
       payroll={payroll}
@@ -132,6 +143,9 @@ const PayrollPage = async ({ params, searchParams }: PayrollPageProps) => {
         canManage={hasRolePermission(memberRole, { payslip: ["update"] })}
         canManageTerms={hasRolePermission(memberRole, {
           payrollTerm: ["create", "update"],
+        })}
+        canReadSettings={hasRolePermission(memberRole, {
+          attendanceSetting: ["read"],
         })}
         init={{ headers: { cookie: cookieStore.toString() } }}
         month={

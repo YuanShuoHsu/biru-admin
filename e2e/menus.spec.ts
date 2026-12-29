@@ -280,6 +280,8 @@ test.describe("as a store member", () => {
     await expect(page.getByText(`${name} is now In stock`)).toBeVisible();
     await expect(serving).toBeChecked();
 
+    // 表格更新中點開關時，Playwright 會把表格往右捲，最左邊的操作欄就不會畫出來
+    await page.goto(listingsPath(name));
     const soldOut = await openRowDialog(page, name, "Edit listing");
     await expect(
       soldOut.getByRole("textbox", { name: "Price (optional)", exact: true }),

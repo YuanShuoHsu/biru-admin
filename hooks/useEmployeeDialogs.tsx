@@ -77,6 +77,7 @@ export const useEmployeeDialogs = ({
         ),
         formId: "attendance-employee-form",
         open: true,
+        showConfirm: true,
         title: tAttendance(
           employee ? "employees.actions.update" : "employees.actions.create",
         ),

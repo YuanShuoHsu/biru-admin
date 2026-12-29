@@ -144,6 +144,7 @@ export const NOTICE_TERMINATION_REASONS = [
 
 interface PayrollBlockerPage {
   byEmployee?: boolean;
+  byMonth?: boolean;
   path: string;
   query?: Record<string, string>;
 }
@@ -219,7 +220,7 @@ export const PAYROLL_BLOCKER_TARGETS: Record<
   minimumWageUnconfirmed: null,
   monthlyOvertimeExceeded: SHIFTS,
   negativeNetPay: "terms",
-  noShifts: { path: "/attendance/schedule/calendar" },
+  noShifts: { byMonth: true, path: "/attendance/schedule/calendar" },
   occupationalAccidentRateRequired: GENERAL_SETTINGS,
   openingHoursRequired: null,
   overlappingLeaveAttendance: SHIFTS,
