@@ -1,0 +1,42 @@
+diff --git a/hooks/features/columnResize/useGridColumnResize.js b/hooks/features/columnResize/useGridColumnResize.js
+index fe0e54d55dd740912371fcb64a0682c28a7e6262..f3315086b967099dfaa2fe8e037ea692f781360d 100644
+--- a/hooks/features/columnResize/useGridColumnResize.js
++++ b/hooks/features/columnResize/useGridColumnResize.js
+@@ -566,7 +566,6 @@ const useGridColumnResize = (apiRef, props) => {
+       columns: userOptions?.columns ?? state.orderedFields
+     });
+     options.columns = options.columns.filter(c => state.columnVisibilityModel[c] !== false);
+-    const columns = options.columns.map(c => apiRef.current.state.columns.lookup[c]);
+     try {
+       if (!props.disableVirtualization && options.disableColumnVirtualization) {
+         apiRef.current.unstable_setColumnVirtualization(false);
+@@ -577,6 +576,8 @@ const useGridColumnResize = (apiRef, props) => {
+           return;
+         }
+       }
++      // Read the columns after the await: they may have been replaced meanwhile, and updateColumns would bring the old ones back.
++      const columns = options.columns.map(c => apiRef.current.state.columns.lookup[c]).filter(Boolean);
+       const widthByField = extractColumnWidths(apiRef, options, columns);
+       const newColumns = columns.map(column => (0, _extends2.default)({}, column, {
+         width: widthByField[column.field],
+diff --git a/hooks/features/columnResize/useGridColumnResize.mjs b/hooks/features/columnResize/useGridColumnResize.mjs
+index d7ce39cfdffe1c993c4eba34c39207029cdd87ff..1b3810dfe1127682c345a9662a5096db7d6e0728 100644
+--- a/hooks/features/columnResize/useGridColumnResize.mjs
++++ b/hooks/features/columnResize/useGridColumnResize.mjs
+@@ -558,7 +558,6 @@ export const useGridColumnResize = (apiRef, props) => {
+       columns: userOptions?.columns ?? state.orderedFields
+     });
+     options.columns = options.columns.filter(c => state.columnVisibilityModel[c] !== false);
+-    const columns = options.columns.map(c => apiRef.current.state.columns.lookup[c]);
+     try {
+       if (!props.disableVirtualization && options.disableColumnVirtualization) {
+         apiRef.current.unstable_setColumnVirtualization(false);
+@@ -569,6 +568,8 @@ export const useGridColumnResize = (apiRef, props) => {
+           return;
+         }
+       }
++      // Read the columns after the await: they may have been replaced meanwhile, and updateColumns would bring the old ones back.
++      const columns = options.columns.map(c => apiRef.current.state.columns.lookup[c]).filter(Boolean);
+       const widthByField = extractColumnWidths(apiRef, options, columns);
+       const newColumns = columns.map(column => _extends({}, column, {
+         width: widthByField[column.field],

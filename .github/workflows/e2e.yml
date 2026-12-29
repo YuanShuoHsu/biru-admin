@@ -86,7 +86,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: ["1/3"]
+        shard: ["1/3", "2/3", "3/3"]
     services:
       postgres:
         image: postgres:16
@@ -190,7 +190,7 @@ jobs:
         env:
           SKIP_TYPE_CHECK: "true"
       - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm test:e2e e2e/invoices.spec.ts --project=tablet --reporter=list --repeat-each=3 -g "prints the original once"
+      - run: pnpm test:e2e --shard=${{ matrix.shard }}
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

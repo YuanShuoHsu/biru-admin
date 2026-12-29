@@ -1,3 +1,6 @@
 # Ignore artifacts:
 build
 coverage
+
+# pnpm 產生的檔案；套件有修補檔時，鍵值會長到 Prettier 讀不了
+pnpm-lock.yaml

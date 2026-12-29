@@ -243,64 +243,6 @@ test("prints the original once in the browser, then copies until it is reset", a
   expect(await printInBrowser(page, () => print.click())).toContain("original");
 
   const copy = "Print invoice copy (original already printed)";
-  // 暫時：找平板補印沒反應的原因，找到後移除
-  page.on("console", (message) => console.log("DIAG console", message.text()));
-  page.on("pageerror", (error) => console.log("DIAG pageerror", error.message));
-  await page.evaluate(() => {
-    for (const type of ["pointerdown", "mousedown", "mouseup", "click"])
-      document.addEventListener(
-        type,
-        ({ target }) =>
-          console.log(type, (target as Element).outerHTML.slice(0, 200)),
-        true,
-      );
-  });
-  page.on("request", (request) => {
-    if (request.url().includes("/orders"))
-      console.log("DIAG request", request.method(), request.url());
-  });
-  page.on("response", (response) => {
-    if (response.url().includes("/orders"))
-      console.log("DIAG response", response.status(), response.url());
-  });
-  const button = row
-    .getByLabel(/^(Print invoice|The invoice)/)
-    .getByRole("button");
-  const state = async (step: string) =>
-    console.log(
-      "DIAG state",
-      step,
-      await button.evaluateAll((elements) =>
-        elements.map((element) => {
-          const { x, y, width, height } = element.getBoundingClientRect();
-          return [
-            element.parentElement?.getAttribute("aria-label"),
-            element.outerHTML.replace(/<svg.*<\/svg>/s, "").slice(0, 400),
-            x,
-            y,
-            width,
-            height,
-            document
-              .elementFromPoint(x + width / 2, y + height / 2)
-              ?.outerHTML.slice(0, 120),
-            document.querySelectorAll("iframe").length,
-            document.querySelectorAll("[role=dialog]").length,
-          ];
-        }),
-      ),
-    );
-  for (let attempt = 0; attempt < 8; attempt += 1) {
-    await state(`before ${attempt}`);
-    await row
-      .getByLabel(copy, { exact: true })
-      .click({ timeout: 1_000 })
-      .catch((error: Error) => console.log("DIAG click", error.message));
-    await state(`after ${attempt}`);
-    await page.waitForTimeout(500);
-    console.log("DIAG dialogs", await page.getByRole("dialog").count());
-    if (await page.getByRole("dialog").count()) break;
-  }
-  await state("end");
   await openFromRow(page, row, copy);
   expect(await printInBrowser(page, () => confirmDialog(page, copy))).toContain(
     "reprint",
