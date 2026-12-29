@@ -124,6 +124,7 @@ const useNavGroups = (): NavGroup[] => {
               navItem("/store-photos"),
               navItem("/handbook"),
               navItem("/admins"),
+              { ...navItem("/partners"), children: navChildren["/partners"] },
               { ...navItem("/points"), children: navChildren["/points"] },
               { ...navItem("/prepaid"), children: navChildren["/prepaid"] },
               navItem("/payroll-rule-sets"),
