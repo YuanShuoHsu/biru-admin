@@ -90,9 +90,9 @@ MUI v9 搭配自訂主題（`theme.ts`），透過 CSS 變數支援淺色／深�
 
 門市配置 3D 頁的設備模型在 Blender 製作：`blender/<label>.blend`，匯出成 `public/models/<label>.glb`，並加進 `app/[locale]/(app)/(dashboard)/store-layout/Realistic/ItemBody.tsx` 的 `MODELS`。
 
-- 單位為公尺，照 `docs/equipment.md` 的實際尺寸；原點在底部中心，正面朝 -Y。
+- 單位為公尺，照 biru-docs 的 `equipment.md` 的實際尺寸；原點在底部中心，正面朝 -Y。
 - 只建機器本身與隨機附帶的配件，不建周邊的杯子、食物或道具。
-- 以官方產品圖為準：在瀏覽器開 `docs/equipment.md` 連結的產品頁，照片缺漏或不清楚時，到原廠官網找同型號的頁面；看遍所有角度的照片，必要時加上實拍照，讓可見零件、按鈕、印刷文字與透明部件都對得上。參考圖不要 commit：repo 是公開的，照片屬於原廠。看不到任何照片時，向開發者要照片，不要憑記憶補細節。
+- 以官方產品圖為準：在瀏覽器開 biru-docs 的 `equipment.md` 連結的產品頁，照片缺漏或不清楚時，到原廠官網找同型號的頁面；看遍所有角度的照片，必要時加上實拍照，讓可見零件、按鈕、印刷文字與透明部件都對得上。參考圖不要 commit：repo 是公開的，照片屬於原廠。看不到任何照片時，向開發者要照片，不要憑記憶補細節。
 - 材質用 Principled BSDF；透明部件用 Alpha Blend。
 - 開 PR 前先渲染預覽圖，存成 `blender/previews/<label>.png` 放進 PR，給開發者確認。新品項的擺放位置透過 biru-api 的 migration 寫進 `store_layout`。
 
@@ -159,7 +159,7 @@ MUI v9 搭配自訂主題（`theme.ts`），透過 CSS 變數支援淺色／深�
 
 ## 實作方式（Implementation Approach）
 
-**預設：直接做，不要問（act, don't ask）。** 不明確之處（包括 issue 或文件裡指稱不明的東西），先用 `rg` 查 biru-api、biru-admin 的 `docs/` 與 biru-api、biru-admin、biru 的程式碼。查過之後，只有答案會改變資料模型、API 契約，或需要不可逆或對外的動作（共用資料庫的 migration、部署、push）時才問（從 issue 開始的工作在 issue 問），並照做不受影響的部分；其他的自己決定並繼續，然後在回覆列出所做的假設，讓開發者事後修正。這一條優先於下方引用準則的「If uncertain, ask」。
+**預設：直接做，不要問（act, don't ask）。** 不明確之處（包括 issue 或文件裡指稱不明的東西），先用 `rg` 查 biru-docs（私人 repo：食譜、成本、設備等店務文件，內容不寫進公開 repo 的檔案、PR、issue 或留言）、biru-api 與 biru-admin 的 `docs/`，以及 biru-api、biru-admin、biru 的程式碼。查過之後，只有答案會改變資料模型、API 契約，或需要不可逆或對外的動作（共用資料庫的 migration、部署、push）時才問（從 issue 開始的工作在 issue 問），並照做不受影響的部分；其他的自己決定並繼續，然後在回覆列出所做的假設，讓開發者事後修正。這一條優先於下方引用準則的「If uncertain, ask」。
 
 依以下順序決定：
 
