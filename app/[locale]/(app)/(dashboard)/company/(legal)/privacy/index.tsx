@@ -39,6 +39,7 @@ const HeadingTypography = styled(Typography)<TypographyProps>({
 });
 
 const BulletList = styled("ul")(({ theme }) => ({
+  listStyle: "disc",
   margin: 0,
   paddingLeft: theme.spacing(2.5),
   ...theme.typography.body2,
