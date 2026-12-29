@@ -12,6 +12,7 @@ import DetailsCard from "@/components/DetailsCard";
 import LocationDetails, {
   hasLocationDetails,
 } from "@/components/LocationDetails";
+import SpecialHoursAffectedAlert from "@/components/SpecialHoursAffectedAlert";
 
 import { Typography } from "@mui/material";
 
@@ -65,36 +66,39 @@ const OrganizationsSlugLocation = ({
   const hasLocation = hasLocationDetails(organization);
 
   return (
-    <DetailsCard
-      action={
-        canUpdateLocation
-          ? {
-              label: tOrganizations("location.actions.updateLocation.title"),
-              onClick: handleUpdateLocation,
-            }
-          : undefined
-      }
-      empty={hasLocation ? undefined : tCommon("location.empty")}
-    >
-      {hasLocation && <LocationDetails organization={organization} />}
-      {businessDay && (
-        <Typography color="textSecondary" variant="body2">
-          {tOrganizations("location.businessDay.value", {
-            basis: tOrganizations(
-              `location.businessDay.basis.${businessDay.basis}`,
-            ),
-            date: format.dateTime(
-              toStoreDate(businessDay.date).toDate(),
-              "date",
-            ),
-            startsAt: format.dateTime(
-              new Date(businessDay.startsAt),
-              "dateTime",
-            ),
-          })}
-        </Typography>
-      )}
-    </DetailsCard>
+    <>
+      <SpecialHoursAffectedAlert organizationSlug={organization.slug} />
+      <DetailsCard
+        action={
+          canUpdateLocation
+            ? {
+                label: tOrganizations("location.actions.updateLocation.title"),
+                onClick: handleUpdateLocation,
+              }
+            : undefined
+        }
+        empty={hasLocation ? undefined : tCommon("location.empty")}
+      >
+        {hasLocation && <LocationDetails organization={organization} />}
+        {businessDay && (
+          <Typography color="textSecondary" variant="body2">
+            {tOrganizations("location.businessDay.value", {
+              basis: tOrganizations(
+                `location.businessDay.basis.${businessDay.basis}`,
+              ),
+              date: format.dateTime(
+                toStoreDate(businessDay.date).toDate(),
+                "date",
+              ),
+              startsAt: format.dateTime(
+                new Date(businessDay.startsAt),
+                "dateTime",
+              ),
+            })}
+          </Typography>
+        )}
+      </DetailsCard>
+    </>
   );
 };
 
