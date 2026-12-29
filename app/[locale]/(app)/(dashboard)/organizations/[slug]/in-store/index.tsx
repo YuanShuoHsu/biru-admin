@@ -12,13 +12,13 @@ import {
   useKitchenStationFormSchema,
 } from "./definitions";
 import OrderLabelPreview from "./OrderLabelPreview";
+import PrinterCard from "./PrinterCard";
 import RenameKitchenStationDialog from "./RenameKitchenStationDialog";
 import UpdateOrderLabelDialog, {
   UPDATE_ORDER_LABEL_FORM_ID,
 } from "./UpdateOrderLabelDialog";
 import UpdateWifiDialog from "./UpdateWifiDialog";
 
-import CopyField from "@/components/CopyField";
 import ErrorAlert from "@/components/ErrorAlert";
 import FormBox from "@/components/FormBox";
 import { StyledCardContent } from "@/components/FormCard";
@@ -27,14 +27,12 @@ import QrCardPrintButton from "@/components/QrCardPrintButton";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import { API_ORDER_MODE, ORDER_MODE } from "@/constants/orderMode";
-import { PRINTER_STATUS_REFRESH_MS } from "@/constants/orders";
 
 import { Download, PictureAsPdf } from "@mui/icons-material";
 import {
   Alert,
   Button,
   Card,
-  Chip,
   DialogContentText,
   MenuItem,
   Stack,
@@ -54,11 +52,9 @@ import type {
 } from "@/types/orders";
 import type {
   DiningTablesResponse,
-  InvoicePrinterSetting,
   OrderLabelSetting,
   OrganizationResponse,
   OrganizationWifi,
-  PrinterCredentials,
 } from "@/types/organizations";
 import type { WaitlistQrTokenResponse } from "@/types/waitlist";
 
@@ -590,209 +586,6 @@ const OrderQrSecretCard = ({
   );
 };
 
-interface InvoicePrinterCardProps {
-  closed: boolean;
-  organizationSlug: string;
-}
-
-const InvoicePrinterCard = ({
-  closed,
-  organizationSlug,
-}: InvoicePrinterCardProps) => {
-  const { setDialog } = useDialogStore((state) => state);
-
-  const format = useFormatter();
-
-  const tCommon = useTranslations("common");
-  const tOrganizations = useTranslations("organizations");
-
-  const printerUrl = `/api/organizations/${organizationSlug}/invoice-printer`;
-
-  const { data, error, mutate } = useSWR<InvoicePrinterSetting>(printerUrl, {
-    refreshInterval: PRINTER_STATUS_REFRESH_MS,
-  });
-
-  const [credentials, setCredentials] = useState<PrinterCredentials | null>(
-    null,
-  );
-
-  const [settingUp, setSettingUp] = useState(false);
-
-  const register = async () => {
-    try {
-      const registered = await fetcher<PrinterCredentials>(printerUrl, {
-        method: "PUT",
-      });
-
-      setCredentials(registered);
-
-      if (registered.queuedCount)
-        enqueueSnackbar(
-          tOrganizations("inStore.invoicePrinter.queued", {
-            count: registered.queuedCount,
-          }),
-          { variant: "info" },
-        );
-    } finally {
-      await mutate();
-    }
-  };
-
-  const handleSetup = async () => {
-    setSettingUp(true);
-
-    try {
-      await register();
-    } catch (error) {
-      enqueueSnackbar(getErrorMessage(error), { variant: "error" });
-    } finally {
-      setSettingUp(false);
-    }
-  };
-
-  const handleReset = () =>
-    setDialog({
-      content: (
-        <DialogContentText>
-          {tOrganizations("inStore.invoicePrinter.resetConfirm")}
-        </DialogContentText>
-      ),
-      onConfirm: register,
-      open: true,
-      title: tOrganizations("inStore.invoicePrinter.reset"),
-    });
-
-  const handleRemove = () =>
-    setDialog({
-      content: (
-        <DialogContentText>
-          {tOrganizations("inStore.invoicePrinter.removeConfirm")}
-        </DialogContentText>
-      ),
-      onConfirm: async () => {
-        try {
-          await fetcher(printerUrl, { method: "DELETE" });
-          setCredentials(null);
-          enqueueSnackbar(
-            tOrganizations("inStore.invoicePrinter.removeSuccess"),
-            {
-              variant: "success",
-            },
-          );
-        } finally {
-          await mutate();
-        }
-      },
-      open: true,
-      title: tOrganizations("inStore.invoicePrinter.remove"),
-    });
-
-  const printer = credentials ?? data?.printer;
-  const status = data?.printer ?? printer;
-
-  return (
-    <Card variant="outlined">
-      <StyledCardContent>
-        <ActionsStack direction="row">
-          <BoldTypography color="textSecondary" variant="subtitle2">
-            {tOrganizations("inStore.invoicePrinter.label")}
-          </BoldTypography>
-          {status && (
-            <Chip
-              color={status.online ? "success" : "error"}
-              label={tOrganizations(
-                status.online
-                  ? "inStore.invoicePrinter.online"
-                  : "inStore.invoicePrinter.offline",
-              )}
-              size="small"
-              variant="outlined"
-            />
-          )}
-        </ActionsStack>
-        <Typography variant="body2">
-          {tOrganizations("inStore.invoicePrinter.description")}
-        </Typography>
-        {!data && error && <ErrorAlert onRetry={() => mutate()} />}
-        {printer ? (
-          <>
-            <Alert severity="info">
-              {tOrganizations("inStore.invoicePrinter.steps")}
-            </Alert>
-            <CardsStack>
-              <CopyField
-                label={tOrganizations("inStore.invoicePrinter.username")}
-                value={printer.username}
-              />
-              {credentials && (
-                <CopyField
-                  label={tOrganizations("inStore.invoicePrinter.password")}
-                  value={credentials.password}
-                />
-              )}
-              <CopyField
-                label={tOrganizations("inStore.invoicePrinter.url")}
-                value={printer.url}
-              />
-            </CardsStack>
-            <Stack>
-              <Typography color="textSecondary" variant="body2">
-                {tOrganizations("inStore.invoicePrinter.lastSeenAt")}
-                {tCommon("colon")}
-                {status?.lastSeenAt
-                  ? format.dateTime(new Date(status.lastSeenAt), "short")
-                  : tOrganizations("inStore.invoicePrinter.neverSeen")}
-              </Typography>
-              {status?.pollIntervalMs != null && (
-                <Typography color="textSecondary" variant="body2">
-                  {tOrganizations("inStore.invoicePrinter.pollInterval", {
-                    seconds: Math.round(status.pollIntervalMs / 1000),
-                  })}
-                </Typography>
-              )}
-            </Stack>
-            {credentials && (
-              <Alert severity="warning">
-                {tOrganizations("inStore.invoicePrinter.credentialsNotice")}
-              </Alert>
-            )}
-            <ActionsStack direction="row">
-              <Button
-                disabled={closed}
-                onClick={handleReset}
-                variant="outlined"
-              >
-                {tOrganizations("inStore.invoicePrinter.reset")}
-              </Button>
-              <Button
-                color="error"
-                disabled={closed}
-                onClick={handleRemove}
-                variant="outlined"
-              >
-                {tOrganizations("inStore.invoicePrinter.remove")}
-              </Button>
-            </ActionsStack>
-          </>
-        ) : (
-          data && (
-            <ActionsStack direction="row">
-              <Button
-                disabled={closed}
-                loading={settingUp}
-                onClick={handleSetup}
-                variant="outlined"
-              >
-                {tOrganizations("inStore.invoicePrinter.setup")}
-              </Button>
-            </ActionsStack>
-          )
-        )}
-      </StyledCardContent>
-    </Card>
-  );
-};
-
 interface OrderLabelCardProps {
   closed: boolean;
   organizationSlug: string;
@@ -831,9 +624,6 @@ const OrderLabelCard = ({ closed, organizationSlug }: OrderLabelCardProps) => {
         <Typography variant="body2">
           {tOrganizations("inStore.orderLabel.description")}
         </Typography>
-        <Alert severity="info">
-          {tOrganizations("inStore.orderLabel.printerNotSupported")}
-        </Alert>
         {!data && error && <ErrorAlert onRetry={() => mutate()} />}
         {data && (
           <>
@@ -1086,7 +876,16 @@ const OrganizationsSlugInStore = ({
       />
       <WaitlistQrCodeCard organizationSlug={organizationSlug} />
       <OrderQrSecretCard closed={closed} organizationSlug={organizationSlug} />
-      <InvoicePrinterCard closed={closed} organizationSlug={organizationSlug} />
+      <PrinterCard
+        closed={closed}
+        kind="invoicePrinter"
+        organizationSlug={organizationSlug}
+      />
+      <PrinterCard
+        closed={closed}
+        kind="labelPrinter"
+        organizationSlug={organizationSlug}
+      />
       <OrderLabelCard closed={closed} organizationSlug={organizationSlug} />
       <KitchenStationsCard
         closed={closed}

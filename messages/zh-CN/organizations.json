@@ -257,6 +257,26 @@
       "renameSuccess": "已将工作站改名为“{name}”"
     },
     "label": "现场点餐",
+    "labelPrinter": {
+      "credentialsNotice": "密码只会显示这一次，请现在填入标签机。",
+      "description": "Star mC-Label2 直接连接到系统取单，店里不用放电脑。外带订单开始制作时自动打印杯贴，并由标签机回报是否打印完成。",
+      "label": "标签机",
+      "lastSeenAt": "最后连接",
+      "neverSeen": "尚未连接",
+      "offline": "离线",
+      "online": "在线",
+      "password": "密码（Password）",
+      "pollInterval": "轮询间隔：约 {seconds} 秒",
+      "remove": "移除标签机",
+      "removeConfirm": "移除后不再打印杯贴，排队中的杯贴会取消。确定要移除吗？",
+      "removeSuccess": "已移除标签机",
+      "reset": "重设密码",
+      "resetConfirm": "重设后旧密码立即失效，标签机要填入新密码才能继续打印。确定要重设吗？",
+      "setup": "设置标签机",
+      "steps": "在浏览器打开标签机的设置页（Web Configuration），启用 CloudPRNT，填入下列网址、账号与密码，轮询时间（Polling time）设为 5 秒，保存后重新启动。纸张请选模切标签（Die cut label），打印宽度设成与标签宽度相同。",
+      "url": "服务器网址（Server URL）",
+      "username": "账号（User Name）"
+    },
     "orderLabel": {
       "autoPrint": {
         "helperText": "关闭后，订单开始制作时不会自动打印。",
@@ -268,7 +288,6 @@
       "heightMm": "标签高度（mm）",
       "label": "外带杯贴",
       "previewAlt": "杯贴预览",
-      "printerNotSupported": "目前还不能连接标签机，这里先设置标签尺寸并确认内容。",
       "size": {
         "label": "标签尺寸",
         "value": "宽 {width} × 高 {height} mm"

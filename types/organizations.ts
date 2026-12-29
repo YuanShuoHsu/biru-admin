@@ -24,8 +24,6 @@ export type DiningTablesResponse =
   components["schemas"]["DiningTablesResponseDto"];
 export type EcpayMerchantKind = components["schemas"]["EcpayMerchantKind"];
 export type EcpayMerchants = components["schemas"]["EcpayMerchantsResponseDto"];
-export type InvoicePrinterSetting =
-  components["schemas"]["InvoicePrinterSettingDto"];
 export type CreateManualPrintJobDto =
   components["schemas"]["CreateManualPrintJobDto"];
 export type InvoicePrinterStatus =
@@ -33,6 +31,8 @@ export type InvoicePrinterStatus =
 export type MyOrganization = components["schemas"]["MyOrganizationListItemDto"];
 export type OperatingTypeResponse =
   components["schemas"]["OperatingTypeResponseDto"];
+export type LabelPrinterStatus = components["schemas"]["LabelPrinterStatusDto"];
+
 export type OrderLabelPreview = components["schemas"]["OrderLabelPreviewDto"];
 export type OrderLabelSetting = components["schemas"]["OrderLabelSettingDto"];
 export type OrganizationOperatingType =
@@ -73,3 +73,7 @@ export type UpdateOrganizationWifiDto =
   components["schemas"]["UpdateOrganizationWifiDto"];
 export type UpdateSpecialHoursDto =
   components["schemas"]["UpdateSpecialHoursDto"];
+
+export type PrinterSetting =
+  | components["schemas"]["InvoicePrinterSettingDto"]
+  | components["schemas"]["LabelPrinterSettingDto"];

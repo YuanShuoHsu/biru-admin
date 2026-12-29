@@ -257,6 +257,26 @@
       "renameSuccess": "ステーション名を「{name}」に変更しました"
     },
     "label": "店頭注文",
+    "labelPrinter": {
+      "credentialsNotice": "パスワードは今回しか表示されません。今すぐラベルプリンターに入力してください。",
+      "description": "Star mC-Label2 がシステムから直接ラベルを取得するため、店舗にパソコンは不要です。テイクアウト注文の調理開始時に自動で印刷し、印刷完了をプリンターが報告します。",
+      "label": "ラベルプリンター",
+      "lastSeenAt": "最終接続",
+      "neverSeen": "未接続",
+      "offline": "オフライン",
+      "online": "オンライン",
+      "password": "パスワード（Password）",
+      "pollInterval": "ポーリング間隔：約 {seconds} 秒",
+      "remove": "ラベルプリンターを削除",
+      "removeConfirm": "削除するとラベルは印刷されなくなり、待機中のラベルはキャンセルされます。削除しますか？",
+      "removeSuccess": "ラベルプリンターを削除しました",
+      "reset": "パスワードを再設定",
+      "resetConfirm": "再設定すると旧パスワードはすぐに無効になり、新しいパスワードを入力するまで印刷できません。再設定しますか？",
+      "setup": "ラベルプリンターを設定",
+      "steps": "ブラウザーでラベルプリンターの設定画面（Web Configuration）を開き、CloudPRNT を有効にして、下記の URL・ユーザー名・パスワードを入力し、ポーリング時間（Polling time）を 5 秒に設定します。保存後に再起動してください。用紙はダイカットラベル（Die cut label）を選び、印字幅はラベルの幅と同じにします。",
+      "url": "サーバー URL（Server URL）",
+      "username": "ユーザー名（User Name）"
+    },
     "orderLabel": {
       "autoPrint": {
         "helperText": "オフにすると、調理開始時に自動で印刷されません。",
@@ -268,7 +288,6 @@
       "heightMm": "ラベルの高さ（mm）",
       "label": "テイクアウト用ラベル",
       "previewAlt": "ラベルのプレビュー",
-      "printerNotSupported": "ラベルプリンターはまだ接続できません。ここではラベルのサイズを設定し、内容を確認できます。",
       "size": {
         "label": "ラベルサイズ",
         "value": "幅 {width} × 高さ {height} mm"

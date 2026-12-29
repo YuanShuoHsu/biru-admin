@@ -7115,6 +7115,42 @@ export interface paths {
     patch: operations["OperatingCostsController_update"];
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/label-printer": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 查看標籤機設定 */
+    get: operations["LabelPrinterController_find"];
+    /** 設定標籤機，或重設帳密（舊帳密立即失效） */
+    put: operations["LabelPrinterController_register"];
+    post?: never;
+    /** 移除標籤機，並取消排隊中的杯貼 */
+    delete: operations["LabelPrinterController_remove"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/label-printer/status": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 標籤機是否在線與缺紙等狀況（訂單頁顯示提示用） */
+    get: operations["LabelPrinterController_status"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/order-label-setting": {
     parameters: {
       query?: never;
@@ -15619,16 +15655,26 @@ export interface components {
     };
     /** @enum {string} */
     PrinterPurpose: "invoice" | "label";
+    /**
+     * @description 標籤機最近一次回報的狀況；正常、還沒連過或發票印表機為 null
+     * @enum {string}
+     */
+    PrinterProblem:
+      | "coverOpen"
+      | "other"
+      | "paperJam"
+      | "paperLow"
+      | "paperOut";
     PrinterDto: {
       id: string;
       purpose: components["schemas"]["PrinterPurpose"];
       /** @description 店家自訂的名稱；發票印表機為 null */
       name: string | null;
-      /** @description 是否為預設印表機；發票印表機為 false */
+      /** @description 是否為預設標籤機；發票印表機為 false */
       isDefault: boolean;
-      /** @description 填入印表機 Server Direct Print 的 ID */
+      /** @description 填入印表機的帳號（發票印表機為 Server Direct Print 的 ID，標籤機為 CloudPRNT 的 User Name） */
       username: string;
-      /** @description 填入印表機 Server Direct Print 的 URL */
+      /** @description 填入印表機的伺服器網址（Server Direct Print 或 CloudPRNT 的 Server URL） */
       url: string;
       /**
        * Format: date-time
@@ -15639,6 +15685,8 @@ export interface components {
       pollIntervalMs: number | null;
       /** @description 印表機最近仍有來拉列印工作 */
       online: boolean;
+      /** @description 標籤機最近一次回報的狀況；正常、還沒連過或發票印表機為 null */
+      problem: components["schemas"]["PrinterProblem"] | null;
       /** Format: date-time */
       createdAt: string;
     };
@@ -15663,11 +15711,11 @@ export interface components {
       purpose: components["schemas"]["PrinterPurpose"];
       /** @description 店家自訂的名稱；發票印表機為 null */
       name: string | null;
-      /** @description 是否為預設印表機；發票印表機為 false */
+      /** @description 是否為預設標籤機；發票印表機為 false */
       isDefault: boolean;
-      /** @description 填入印表機 Server Direct Print 的 ID */
+      /** @description 填入印表機的帳號（發票印表機為 Server Direct Print 的 ID，標籤機為 CloudPRNT 的 User Name） */
       username: string;
-      /** @description 填入印表機 Server Direct Print 的 URL */
+      /** @description 填入印表機的伺服器網址（Server Direct Print 或 CloudPRNT 的 Server URL） */
       url: string;
       /**
        * Format: date-time
@@ -15678,6 +15726,8 @@ export interface components {
       pollIntervalMs: number | null;
       /** @description 印表機最近仍有來拉列印工作 */
       online: boolean;
+      /** @description 標籤機最近一次回報的狀況；正常、還沒連過或發票印表機為 null */
+      problem: components["schemas"]["PrinterProblem"] | null;
       /** Format: date-time */
       createdAt: string;
       /** @description 只在建立或重設時回傳一次 */
@@ -20223,6 +20273,19 @@ export interface components {
       /** @description 這筆成本有開給本店的統一發票，5% 進項稅可扣抵，損益平衡以未稅金額計算；人事不能為 true */
       inputTaxDeductible?: boolean;
       note?: string | null;
+    };
+    LabelPrinterSettingDto: {
+      printer: components["schemas"]["PrinterDto"] | null;
+    };
+    LabelPrinterStatusDto: {
+      /** @description 門市已設定標籤機 */
+      configured: boolean;
+      /** @description 標籤機最近仍有來拉列印工作 */
+      online: boolean;
+      /** @description 標籤機最近一次回報的狀況，正常為 null */
+      problem: components["schemas"]["PrinterProblem"] | null;
+      /** Format: date-time */
+      lastSeenAt: string | null;
     };
     OrderLabelSettingDto: {
       /** @description 標籤寬度（mm） */
@@ -39917,6 +39980,116 @@ export interface operations {
       };
     };
   };
+  LabelPrinterController_find: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["LabelPrinterSettingDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  LabelPrinterController_register: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PrinterCredentialsDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  LabelPrinterController_remove: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  LabelPrinterController_status: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["LabelPrinterStatusDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   OrderLabelsController_setting: {
     parameters: {
       query?: never;
@@ -47410,6 +47583,9 @@ export const staffRefundReasonCodeValues: ReadonlyArray<
 export const printerPurposeValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["PrinterPurpose"]
 > = ["invoice", "label"];
+export const printerProblemValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["PrinterProblem"]
+> = ["coverOpen", "other", "paperJam", "paperLow", "paperOut"];
 export const ingredientFilterFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["IngredientFilterField"]
 > = [

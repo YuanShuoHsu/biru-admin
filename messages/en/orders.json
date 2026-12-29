@@ -212,6 +212,13 @@
       },
       "title": "Order summary"
     },
+    "labels": {
+      "notPrinted": "Not printed yet",
+      "reprint": "Reprint",
+      "reprintAll": "Reprint all",
+      "success": "Sent the labels to the label printer",
+      "title": "Labels"
+    },
     "notifications": {
       "endpoint": {
         "query": "Verified with ECPay",
@@ -316,6 +323,18 @@
     "title": "Kitchen"
   },
   "label": "Orders",
+  "labelPrinter": {
+    "neverSeen": "never connected",
+    "offline": "Label printer offline",
+    "problem": {
+      "coverOpen": "Label printer cover open",
+      "other": "Label printer error",
+      "paperJam": "Label printer paper jam",
+      "paperLow": "Label printer paper low",
+      "paperOut": "Label printer out of paper"
+    },
+    "tooltip": "Last connected: {lastSeenAt}. Once it's back, labels for orders started within 30 minutes print automatically."
+  },
   "list": {
     "label": "Order List"
   },

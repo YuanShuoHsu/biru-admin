@@ -212,6 +212,13 @@
       },
       "title": "주문 내역"
     },
+    "labels": {
+      "notPrinted": "아직 인쇄되지 않음",
+      "reprint": "다시 인쇄",
+      "reprintAll": "모두 다시 인쇄",
+      "success": "라벨을 라벨 프린터로 보냈습니다",
+      "title": "라벨"
+    },
     "notifications": {
       "endpoint": {
         "query": "ECPay 조회",
@@ -316,6 +323,18 @@
     "title": "주방"
   },
   "label": "주문",
+  "labelPrinter": {
+    "neverSeen": "연결된 적 없음",
+    "offline": "라벨 프린터 오프라인",
+    "problem": {
+      "coverOpen": "라벨 프린터 덮개 열림",
+      "other": "라벨 프린터 오류",
+      "paperJam": "라벨 프린터 용지 걸림",
+      "paperLow": "라벨 용지 부족",
+      "paperOut": "라벨 용지 없음"
+    },
+    "tooltip": "마지막 연결: {lastSeenAt}. 복구되면 30분 이내에 조리를 시작한 주문의 라벨이 자동으로 인쇄됩니다."
+  },
   "list": {
     "label": "주문 목록"
   },

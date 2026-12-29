@@ -2,7 +2,7 @@ import { type Locator, type Page, expect } from "@playwright/test";
 
 import { API_URL, getJson } from "./catalogItems";
 import { confirmDialog, openDialog } from "./dialogs";
-import { pollPrinter } from "./printer";
+import { pollLabelPrinter, pollPrinter } from "./printer";
 import { addDiningTables, test } from "./stores";
 
 const openInStore = (page: Page, slug: string) =>
@@ -136,6 +136,44 @@ test("sets up the invoice printer, shows its password once, resets and removes i
   await confirmDialog(page, "Remove printer");
   await expect(
     card.getByRole("button", { name: "Set up printer" }),
+  ).toBeVisible();
+});
+
+test("connects the label printer and shows when its cover is open", async ({
+  page,
+  store,
+}) => {
+  await openInStore(page, store.slug);
+  const card = cardOf(page, "Label printer");
+  const password = card.getByRole("textbox", { name: "Password" });
+
+  await expect(async () => {
+    if (!(await password.isVisible()))
+      await card
+        .getByRole("button", { name: "Set up label printer" })
+        .click({ timeout: 1_000 });
+    await expect(password).toBeVisible({ timeout: 3_000 });
+  }).toPass();
+  await expect(card.getByRole("textbox", { name: "Server URL" })).toHaveValue(
+    /\/api\/printers\/cloudprnt$/,
+  );
+  await expect(card.getByText("Offline", { exact: true })).toBeVisible();
+
+  const credentials = {
+    password: await password.inputValue(),
+    username: await card
+      .getByRole("textbox", { name: "User name" })
+      .inputValue(),
+  };
+  expect(await pollLabelPrinter(credentials, "420%20Cover%20open")).toBeNull();
+  await page.reload();
+  await expect(card.getByText("Online", { exact: true })).toBeVisible();
+  await expect(card.getByText("Label printer cover open")).toBeVisible();
+
+  await openDialog(page, "Remove label printer");
+  await confirmDialog(page, "Remove label printer");
+  await expect(
+    card.getByRole("button", { name: "Set up label printer" }),
   ).toBeVisible();
 });
 
