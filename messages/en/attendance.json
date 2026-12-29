@@ -56,6 +56,17 @@
   "approveRevocation": "Agree to revoke",
   "approveSwap": "Agree to swap",
   "assignParentalChild": "Assign child",
+  "employeeLeaves": {
+    "label": "Staff leave",
+    "annual": "Annual leave left",
+    "annualEndsAt": "Annual leave until",
+    "personal": "Personal leave left",
+    "sick": "Sick leave left",
+    "others": "Other leave",
+    "balance": "{name} {duration}",
+    "case": "{name} {duration} (until {date})",
+    "details": "Details"
+  },
   "balances": {
     "actions": {
       "batchRevokeDeferral": {
@@ -1389,7 +1400,7 @@
     "documents": "Permits, health checks and training",
     "workPermit": "Work permit",
     "daysLeft": "{days, plural, one {# day} other {# days}} left",
-    "register": "Update",
+    "register": "Update {name}",
     "empty": "Nothing needs your attention right now.",
     "records": "Past records"
   }

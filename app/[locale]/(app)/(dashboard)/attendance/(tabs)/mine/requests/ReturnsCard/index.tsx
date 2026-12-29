@@ -3,12 +3,12 @@
 import { useFormatter, useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
 
+import CollapsibleCard from "../../../../CollapsibleCard";
+
 import { REQUEST_STATUS_COLORS } from "@/constants/attendance";
 
 import {
   Button,
-  Card,
-  CardContent,
   Chip,
   DialogContentText,
   List,
@@ -89,61 +89,62 @@ const ReturnsCard = ({
     });
 
   return (
-    <Card variant="outlined">
-      <CardContent>
-        <Typography variant="h6">
-          {tAttendance("parentalReturns.label")}
-        </Typography>
-        <List aria-label={tAttendance("parentalReturns.label")} disablePadding>
-          {parentalReturns.map((parentalReturn, index) => (
-            <ReturnListItem
-              disableGutters
-              divider={index < parentalReturns.length - 1}
-              key={parentalReturn.id}
-            >
-              <ReturnStack>
-                <Typography>
-                  {tAttendance("returnsAt")}{" "}
-                  {format.dateTime(new Date(parentalReturn.returnsAt), "date")}
+    <CollapsibleCard
+      count={parentalReturns.length}
+      defaultExpanded={parentalReturns.some(
+        ({ status }) => status === "pending",
+      )}
+      title={tAttendance("parentalReturns.label")}
+    >
+      <List aria-label={tAttendance("parentalReturns.label")} disablePadding>
+        {parentalReturns.map((parentalReturn, index) => (
+          <ReturnListItem
+            disableGutters
+            divider={index < parentalReturns.length - 1}
+            key={parentalReturn.id}
+          >
+            <ReturnStack>
+              <Typography>
+                {tAttendance("returnsAt")}{" "}
+                {format.dateTime(new Date(parentalReturn.returnsAt), "date")}
+              </Typography>
+              {[
+                `${tAttendance("originalLeavePeriod")}: ${formatPeriod(
+                  format,
+                  parentalReturn.originalStartsAt,
+                  parentalReturn.originalEndsAt,
+                  "dateTime",
+                )}`,
+                `${tAttendance("reason.label")}: ${parentalReturn.reason}`,
+                ...(parentalReturn.reviewReason
+                  ? [
+                      `${tAttendance("reviewReason")}: ${parentalReturn.reviewReason}`,
+                    ]
+                  : []),
+              ].map((note) => (
+                <Typography color="textSecondary" key={note} variant="body2">
+                  {note}
                 </Typography>
-                {[
-                  `${tAttendance("originalLeavePeriod")}: ${formatPeriod(
-                    format,
-                    parentalReturn.originalStartsAt,
-                    parentalReturn.originalEndsAt,
-                    "dateTime",
-                  )}`,
-                  `${tAttendance("reason.label")}: ${parentalReturn.reason}`,
-                  ...(parentalReturn.reviewReason
-                    ? [
-                        `${tAttendance("reviewReason")}: ${parentalReturn.reviewReason}`,
-                      ]
-                    : []),
-                ].map((note) => (
-                  <Typography color="textSecondary" key={note} variant="body2">
-                    {note}
-                  </Typography>
-                ))}
-                <Chip
-                  color={REQUEST_STATUS_COLORS[parentalReturn.status]}
-                  label={tAttendance(`status.options.${parentalReturn.status}`)}
-                  size="small"
-                />
-              </ReturnStack>
-              {parentalReturn.status === "pending" && (
-                <Button
-                  onClick={() => handleWithdraw(parentalReturn)}
-                  size="small"
-                  variant="outlined"
-                >
-                  {tAttendance("withdraw")}
-                </Button>
-              )}
-            </ReturnListItem>
-          ))}
-        </List>
-      </CardContent>
-    </Card>
+              ))}
+              <Chip
+                color={REQUEST_STATUS_COLORS[parentalReturn.status]}
+                label={tAttendance(`status.options.${parentalReturn.status}`)}
+                size="small"
+              />
+            </ReturnStack>
+            {parentalReturn.status === "pending" && (
+              <Button
+                onClick={() => handleWithdraw(parentalReturn)}
+                size="small"
+                variant="outlined"
+              >
+                {tAttendance("withdraw")}
+              </Button>
+            )}
+          </ReturnListItem>
+        ))}
+      </List>
+    </CollapsibleCard>
   );
 };
 

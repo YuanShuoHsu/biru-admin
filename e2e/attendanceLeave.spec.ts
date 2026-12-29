@@ -14,7 +14,7 @@ import {
   openFromRow,
   rowOf,
 } from "./dialogs";
-import { openEmployee, pendingItemOf } from "./pages";
+import { expandSection, openEmployee, pendingItemOf } from "./pages";
 import {
   type AttendanceApi,
   type Employee,
@@ -242,6 +242,18 @@ test("grants a leave balance and carries annual leave over, visible to the emplo
     expect(await balancesOf("custom")).toMatchObject([{ grantedMinutes: 960 }]);
   });
 
+  await test.step("the summary lists everyone in one row", async () => {
+    await open(page, "leave/employees", store.slug);
+    const row = page.getByRole("row").filter({ hasText: employee.email });
+    await expect(row).toHaveCount(1);
+    await expect(row).toContainText("Birthday 16 hrs");
+    await expect(row.getByRole("link", { name: employee.name })).toBeVisible();
+    await page.getByRole("link", { name: "Leave balances" }).click();
+    await expect(
+      page.getByRole("tab", { name: "Staff leave", exact: true }),
+    ).toHaveAttribute("aria-selected", "true");
+  });
+
   await test.step("carry over and take it back", async () => {
     const dialog = await openFromRow(
       page,
@@ -282,6 +294,7 @@ test("grants a leave balance and carries annual leave over, visible to the emplo
         .getByRole("list", { name: "Leave you can take" })
         .getByText("Birthday", { exact: true }),
     ).toBeVisible();
+    await expandSection(staffPage, "Annual leave notices");
     await staffPage
       .getByRole("listitem")
       .filter({ hasText: "Leave year in progress" })
@@ -438,6 +451,7 @@ test("registers children, corrects one and undoes a deletion", async ({
   await test.step("the employee sees them", async () => {
     const staffPage = await newStaffPage(browser, employee);
     await open(staffPage, "mine/requests", store.slug);
+    await expandSection(staffPage, "Children");
     for (const name of ["First", "Younger"])
       await expect(
         staffPage.getByRole("list", { name: "Children" }),
@@ -534,6 +548,7 @@ test("an employee on parental leave withdraws, then gets an early return approve
       },
     ]);
     await open(staffPage, "mine/requests", store.slug);
+    await expandSection(staffPage, "Return requests");
     await expect(
       staffPage
         .getByRole("list", { name: "Return requests" })

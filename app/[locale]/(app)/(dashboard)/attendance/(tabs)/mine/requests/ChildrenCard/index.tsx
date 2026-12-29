@@ -2,14 +2,9 @@
 
 import { useFormatter, useTranslations } from "next-intl";
 
-import {
-  Card,
-  CardContent,
-  List,
-  ListItem,
-  ListItemText,
-  Typography,
-} from "@mui/material";
+import CollapsibleCard from "../../../../CollapsibleCard";
+
+import { List, ListItem, ListItemText } from "@mui/material";
 
 import type { AttendanceParentalChild } from "@/types/attendance";
 
@@ -23,36 +18,32 @@ const ChildrenCard = ({ parentalChildren }: ChildrenCardProps) => {
   const tAttendance = useTranslations("attendance");
 
   return (
-    <Card variant="outlined">
-      <CardContent>
-        <Typography variant="h6">
-          {tAttendance("parentalChildren.label")}
-        </Typography>
-        <List aria-label={tAttendance("parentalChildren.label")} disablePadding>
-          {parentalChildren.map(
-            ({ birthDate, id, label, reference }, index) => (
-              <ListItem
-                disableGutters
-                divider={index < parentalChildren.length - 1}
-                key={id}
-              >
-                <ListItemText
-                  primary={label}
-                  secondary={
-                    <>
-                      {tAttendance("childBirthDate")}{" "}
-                      {format.dateTime(new Date(birthDate), "date")}
-                      <br />
-                      {tAttendance("childReference")} {reference}
-                    </>
-                  }
-                />
-              </ListItem>
-            ),
-          )}
-        </List>
-      </CardContent>
-    </Card>
+    <CollapsibleCard
+      count={parentalChildren.length}
+      title={tAttendance("parentalChildren.label")}
+    >
+      <List aria-label={tAttendance("parentalChildren.label")} disablePadding>
+        {parentalChildren.map(({ birthDate, id, label, reference }, index) => (
+          <ListItem
+            disableGutters
+            divider={index < parentalChildren.length - 1}
+            key={id}
+          >
+            <ListItemText
+              primary={label}
+              secondary={
+                <>
+                  {tAttendance("childBirthDate")}{" "}
+                  {format.dateTime(new Date(birthDate), "date")}
+                  <br />
+                  {tAttendance("childReference")} {reference}
+                </>
+              }
+            />
+          </ListItem>
+        ))}
+      </List>
+    </CollapsibleCard>
   );
 };
 

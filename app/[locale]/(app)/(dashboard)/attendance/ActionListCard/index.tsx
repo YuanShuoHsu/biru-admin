@@ -1,5 +1,7 @@
 "use client";
 
+import CollapsibleCard from "../CollapsibleCard";
+
 import {
   Button,
   type ButtonProps,
@@ -50,59 +52,73 @@ export interface ActionListItem {
 }
 
 interface ActionListCardProps {
+  collapsible?: boolean;
   items: ActionListItem[];
   title: string;
 }
 
-const ActionListCard = ({ items, title }: ActionListCardProps) => (
-  <Card variant="outlined">
-    <CardContent>
-      <ContentStack>
-        <TitleStack direction="row">
-          <Typography component="h2" variant="h6">
-            {title}
-          </Typography>
-          <Chip label={items.length} size="small" />
-        </TitleStack>
-        <List aria-label={title} disablePadding>
-          {items.map(({ actions, details, id, title }, index) => (
-            <StyledListItem
-              disableGutters
-              divider={index < items.length - 1}
-              key={id}
-            >
-              <DetailStack>
-                <Typography>{title}</Typography>
-                {details
-                  .filter((detail): detail is string => !!detail)
-                  .map((detail) => (
-                    <Typography
-                      color="textSecondary"
-                      key={detail}
-                      variant="body2"
-                    >
-                      {detail}
-                    </Typography>
-                  ))}
-              </DetailStack>
-              <ActionsStack direction="row">
-                {actions.map(({ label, onClick, variant = "outlined" }) => (
-                  <Button
-                    key={label}
-                    onClick={onClick}
-                    size="small"
-                    variant={variant}
-                  >
-                    {label}
-                  </Button>
-                ))}
-              </ActionsStack>
-            </StyledListItem>
-          ))}
-        </List>
-      </ContentStack>
-    </CardContent>
-  </Card>
-);
+const ActionListCard = ({
+  collapsible = false,
+  items,
+  title,
+}: ActionListCardProps) => {
+  const list = (
+    <List aria-label={title} disablePadding>
+      {items.map(({ actions, details, id, title }, index) => (
+        <StyledListItem
+          disableGutters
+          divider={index < items.length - 1}
+          key={id}
+        >
+          <DetailStack>
+            <Typography>{title}</Typography>
+            {details
+              .filter((detail): detail is string => !!detail)
+              .map((detail) => (
+                <Typography color="textSecondary" key={detail} variant="body2">
+                  {detail}
+                </Typography>
+              ))}
+          </DetailStack>
+          <ActionsStack direction="row">
+            {actions.map(({ label, onClick, variant = "outlined" }) => (
+              <Button
+                key={label}
+                onClick={onClick}
+                size="small"
+                variant={variant}
+              >
+                {label}
+              </Button>
+            ))}
+          </ActionsStack>
+        </StyledListItem>
+      ))}
+    </List>
+  );
+
+  if (collapsible)
+    return (
+      <CollapsibleCard count={items.length} title={title}>
+        {list}
+      </CollapsibleCard>
+    );
+
+  return (
+    <Card variant="outlined">
+      <CardContent>
+        <ContentStack>
+          <TitleStack direction="row">
+            <Typography component="h2" variant="h6">
+              {title}
+            </Typography>
+            <Chip label={items.length} size="small" />
+          </TitleStack>
+          {list}
+        </ContentStack>
+      </CardContent>
+    </Card>
+  );
+};
 
 export default ActionListCard;

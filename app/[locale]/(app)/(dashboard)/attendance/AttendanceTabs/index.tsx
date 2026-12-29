@@ -13,7 +13,7 @@ import { useAttendanceReviewCounts } from "@/hooks/useAttendanceReviewCounts";
 
 import { usePathname } from "@/i18n/navigation";
 
-import { isPathWithin } from "@/utils/href";
+import { getAttendanceNavPath } from "@/utils/attendance";
 
 const AttendanceTabs = () => {
   const tAttendance = useTranslations("attendance");
@@ -23,8 +23,10 @@ const AttendanceTabs = () => {
   const organizationSlug = useSelectedOrganizationSlug();
   const reviewCounts = useAttendanceReviewCounts(organizationSlug);
 
+  const activePath = getAttendanceNavPath(pathname);
+
   const active = useAttendanceNavGroups(organizationSlug, memberRole).find(
-    ({ children }) => children.some((path) => isPathWithin(pathname, path)),
+    ({ children }) => children.some((path) => path === activePath),
   );
 
   const tabs = memberRole
@@ -37,6 +39,7 @@ const AttendanceTabs = () => {
   return (
     (memberRole === undefined || tabs.length > 1) && (
       <RouteTabs
+        activePath={activePath}
         ariaLabel={tAttendance("label")}
         key={active?.path}
         tabs={tabs}

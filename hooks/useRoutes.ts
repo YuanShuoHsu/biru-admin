@@ -150,10 +150,11 @@ import type { WaitlistTicketDetailResponse } from "@/types/waitlist";
 import {
   attendanceCalendarDate,
   DEFAULT_ATTENDANCE_SCHEDULE_VIEW,
+  getAttendanceNavPath,
 } from "@/utils/attendance";
 import { toFetchError } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
-import { getHref, isPathWithin } from "@/utils/href";
+import { getHref } from "@/utils/href";
 import { localize } from "@/utils/locale";
 import { getOrganizationLabel } from "@/utils/organizations";
 
@@ -324,6 +325,12 @@ const routes: Route[] = [
             label: "attendance.leaveCases.label",
             query: ["organization", "page", "pageSize"],
             segment: "cases",
+          },
+          {
+            icon: EventNote,
+            label: "attendance.employeeLeaves.label",
+            query: ["organization", "page", "pageSize"],
+            segment: "employees",
           },
           {
             icon: Description,
@@ -1671,7 +1678,7 @@ export const useRouteSegments = () => {
   );
 
   const attendanceGroup = ATTENDANCE_NAV_GROUPS.find(({ children }) =>
-    children.some(({ path }) => isPathWithin(pathname, path)),
+    children.some(({ path }) => path === getAttendanceNavPath(pathname)),
   );
 
   const [root, , ...rest] = paths;

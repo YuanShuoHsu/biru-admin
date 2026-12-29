@@ -1,6 +1,8 @@
 import {
   attendanceEmployeeFilterFieldValues,
   attendanceEmployeeSortFieldValues,
+  attendanceEmployeeLeaveFilterFieldValues,
+  attendanceEmployeeLeaveSortFieldValues,
   attendanceHolidaySubstituteFilterFieldValues,
   attendanceHolidaySubstituteSortFieldValues,
   attendanceAnnualLeaveNoticeFilterFieldValues,
@@ -110,6 +112,10 @@ export type UpdateAttendanceLeaveTypeDto =
   components["schemas"]["UpdateAttendanceLeaveTypeDto"];
 export type AttendanceLeaveTypePage =
   components["schemas"]["AttendanceLeaveTypesResponseDto"];
+export type AttendanceEmployeeLeave =
+  components["schemas"]["AttendanceEmployeeLeaveResponseDto"];
+export type AttendanceEmployeeLeavePage =
+  components["schemas"]["AttendanceEmployeeLeavesResponseDto"];
 export type AttendanceLeaveBalancePage =
   components["schemas"]["AttendanceLeaveBalancesResponseDto"];
 export type AttendanceLeaveCasePage =
@@ -199,6 +205,8 @@ export type AttendanceEmployeeFilterField =
   (typeof attendanceEmployeeFilterFieldValues)[number];
 export type AttendanceLeaveTypeFilterField =
   (typeof attendanceLeaveTypeFilterFieldValues)[number];
+export type AttendanceEmployeeLeaveFilterField =
+  (typeof attendanceEmployeeLeaveFilterFieldValues)[number];
 export type AttendanceLeaveBalanceFilterField =
   (typeof attendanceLeaveBalanceFilterFieldValues)[number];
 export type AttendanceAnnualLeaveNoticeFilterField =
@@ -222,6 +230,8 @@ export type AttendanceEmployeeSortField =
   (typeof attendanceEmployeeSortFieldValues)[number];
 export type AttendanceLeaveTypeSortField =
   (typeof attendanceLeaveTypeSortFieldValues)[number];
+export type AttendanceEmployeeLeaveSortField =
+  (typeof attendanceEmployeeLeaveSortFieldValues)[number];
 export type AttendanceLeaveBalanceSortField =
   (typeof attendanceLeaveBalanceSortFieldValues)[number];
 export type AttendanceAnnualLeaveNoticeSortField =

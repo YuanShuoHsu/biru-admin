@@ -56,6 +56,17 @@
   "approveRevocation": "取り消しに同意",
   "approveSwap": "交換に同意",
   "assignParentalChild": "子どもを関連付ける",
+  "employeeLeaves": {
+    "label": "スタッフの休暇",
+    "annual": "年次休暇の残り",
+    "annualEndsAt": "年次休暇の最終日",
+    "personal": "私用休暇の残り",
+    "sick": "病気休暇の残り",
+    "others": "その他の休暇",
+    "balance": "{name} {duration}",
+    "case": "{name} {duration}（{date}まで）",
+    "details": "詳細"
+  },
   "balances": {
     "actions": {
       "batchRevokeDeferral": {
@@ -1389,7 +1400,7 @@
     "documents": "在留資格・健康診断・研修",
     "workPermit": "就労許可",
     "daysLeft": "残り {days} 日",
-    "register": "登録",
+    "register": "{name}を登録",
     "empty": "現在、対応が必要なものはありません。",
     "records": "処理済みの記録"
   }
