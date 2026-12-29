@@ -4,68 +4,23 @@ import {
   type Page,
   expect,
 } from "@playwright/test";
-import { randomInt } from "node:crypto";
 
-import { postAuth } from "./accounts";
-import { API_URL, getJson } from "./catalogItems";
 import { confirmDialog } from "./dialogs";
+import { openAllDay } from "./storeOrders";
 import { type StoreFixture, addDiningTables, test as base } from "./stores";
-
-interface Ticket {
-  id: string;
-  ticketNumber: string;
-}
+import { registerTicket, ticketsUrl } from "./tickets";
 
 type Status = "called" | "cancelled" | "noShow" | "seated";
 
 const test = base.extend<{ waitlistStore: StoreFixture }>({
   waitlistStore: async ({ store, storeAdmin }, provide) => {
-    const updated = await postAuth(storeAdmin, "organization/update", {
-      data: { openingHours: "Mo-Su 00:00-00:00" },
-      organizationId: store.id,
-    });
-    expect(updated.ok(), await updated.text()).toBe(true);
+    await openAllDay(storeAdmin, store);
     await addDiningTables(storeAdmin, store.slug, [1]);
     await provide(store);
   },
 });
 
-const newPhone = () => `09${String(randomInt(1e8)).padStart(8, "0")}`;
-
-const waitlistUrl = (slug: string) =>
-  `${API_URL}/api/organizations/${slug}/waitlist`;
-
-const ticketsUrl = (slug: string) => `${waitlistUrl(slug)}/tickets`;
-
 const boardPath = (slug: string) => `/en/waitlist/board?organization=${slug}`;
-
-const register = async (
-  storeAdmin: APIRequestContext,
-  slug: string,
-  { name = "Guest", partySize = 2 } = {},
-) => {
-  // 取號須先掃過門市現場的 QR code
-  const { token } = await getJson<{ token: string }>(
-    storeAdmin,
-    `${waitlistUrl(slug)}/qr-token`,
-  );
-  const scanned = await storeAdmin.get(
-    `${waitlistUrl(slug)}/qr?${new URLSearchParams({ token })}`,
-    { maxRedirects: 0 },
-  );
-  expect(scanned.status()).toBe(303);
-
-  const response = await storeAdmin.post(ticketsUrl(slug), {
-    data: {
-      name,
-      partySize,
-      phoneNumber: newPhone().replace(/^0/, "+886"),
-    },
-  });
-  expect(response.ok(), await response.text()).toBe(true);
-
-  return (await response.json()) as Ticket;
-};
 
 const moveTicket = async (
   storeAdmin: APIRequestContext,
@@ -171,7 +126,7 @@ test("edits a party and gives it a new number when it moves to another group", a
   storeAdmin,
   waitlistStore: { slug },
 }) => {
-  await register(storeAdmin, slug);
+  await registerTicket(storeAdmin, slug);
   await page.goto(boardPath(slug));
 
   const rename = await openEdit(page, "A001");
@@ -200,7 +155,7 @@ test("calls a party, calls it again, seats it and takes the seating back", async
   storeAdmin,
   waitlistStore: { slug },
 }) => {
-  await register(storeAdmin, slug);
+  await registerTicket(storeAdmin, slug);
   await page.goto(boardPath(slug));
 
   const called = ticketIn(page, "Called", "A001");
@@ -227,8 +182,8 @@ test("skips and cancels parties, then brings them back", async ({
   storeAdmin,
   waitlistStore: { slug },
 }) => {
-  const first = await register(storeAdmin, slug);
-  await register(storeAdmin, slug);
+  const first = await registerTicket(storeAdmin, slug);
+  await registerTicket(storeAdmin, slug);
   await moveTicket(storeAdmin, slug, first.id, "called");
   await page.goto(boardPath(slug));
 
@@ -253,8 +208,8 @@ test("keeps the party that could not be called when calling several at once", as
   storeAdmin,
   waitlistStore: { slug },
 }) => {
-  await register(storeAdmin, slug);
-  const failing = await register(storeAdmin, slug);
+  await registerTicket(storeAdmin, slug);
+  const failing = await registerTicket(storeAdmin, slug);
   const message = "could not call";
   await page.route(`**/tickets/${failing.id}/transitions/called`, (route) =>
     route.request().method() === "PATCH"
@@ -277,7 +232,7 @@ test("marks a called party that is overdue without a reload", async ({
   storeAdmin,
   waitlistStore: { slug },
 }) => {
-  const { id } = await register(storeAdmin, slug);
+  const { id } = await registerTicket(storeAdmin, slug);
   await moveTicket(storeAdmin, slug, id, "called");
 
   // 逾時要等 10 分鐘，改成由回應標示
@@ -299,7 +254,7 @@ test("marks a called party that is overdue without a reload", async ({
   await expect(called.getByText("Overdue")).toBeHidden();
 
   overdue = true;
-  await register(storeAdmin, slug);
+  await registerTicket(storeAdmin, slug);
   await expect(ticketIn(page, "Waiting", "A002")).toBeVisible();
   await expect(called.getByText("Overdue")).toBeVisible();
 });
@@ -309,8 +264,10 @@ test("finds an earlier party on the list", async ({
   storeAdmin,
   waitlistStore: { slug },
 }) => {
-  const { id } = await register(storeAdmin, slug, { name: "Seated guest" });
-  await register(storeAdmin, slug, { name: "Waiting guest" });
+  const { id } = await registerTicket(storeAdmin, slug, {
+    name: "Seated guest",
+  });
+  await registerTicket(storeAdmin, slug, { name: "Waiting guest" });
   await moveTicket(storeAdmin, slug, id, "seated");
 
   const search = new URLSearchParams({
