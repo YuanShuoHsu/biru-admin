@@ -3,8 +3,10 @@
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { enqueueSnackbar } from "notistack";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo } from "react";
 import useSWR from "swr";
+
+import AvailabilitySwitch from "./AvailabilitySwitch";
 
 import MenuLabelsCell from "@/app/[locale]/(app)/(dashboard)/menus/MenuLabelsCell";
 import UpdateListingDialog from "@/app/[locale]/(app)/(dashboard)/menus/UpdateListingDialog";
@@ -27,18 +29,8 @@ import {
 } from "@/hooks/useFilterOperators";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 
-import { apiClient } from "@/lib/api-client";
-
 import { AddBusiness, Edit, SoupKitchen } from "@mui/icons-material";
-import {
-  Box,
-  Chip,
-  IconButton,
-  Stack,
-  styled,
-  Switch,
-  Tooltip,
-} from "@mui/material";
+import { Box, Chip, IconButton, Stack, styled, Tooltip } from "@mui/material";
 import type { GridColDef, GridRenderCellParams } from "@mui/x-data-grid";
 import { useGridApiRef } from "@mui/x-data-grid";
 
@@ -158,8 +150,6 @@ const MenusListings = ({
   });
 
   const { setDialog } = useDialogStore((state) => state);
-
-  const [pendingOfferId, setPendingOfferId] = useState<string | null>(null);
 
   const booleanFilterOperators = useBooleanFilterOperators();
   const dateFilterOperators = useDateFilterOperators();
@@ -306,38 +296,6 @@ const MenusListings = ({
     [canEditPrice, canWrite, mutate, openingHours, setDialog, tMenus],
   );
 
-  const handleToggleAvailability = useCallback(
-    async ({ listing, name }: StoreCatalogItem) => {
-      if (!listing?.offer) return;
-
-      const availability =
-        listing.offer.availability === "InStock" ? "SoldOut" : "InStock";
-
-      setPendingOfferId(listing.offer.id);
-
-      try {
-        await apiClient.PATCH("/api/offers/{offerId}/availability", {
-          params: { path: { offerId: listing.offer.id } },
-          body: { availability },
-        });
-
-        enqueueSnackbar(
-          tMenus("listings.actions.toggleAvailability.success", {
-            availability: tMenus(`availability.options.${availability}`),
-            name: localize(name, locale),
-          }),
-          { variant: "success" },
-        );
-      } catch (error) {
-        enqueueSnackbar(getErrorMessage(error), { variant: "error" });
-      } finally {
-        await mutate();
-        setPendingOfferId(null);
-      }
-    },
-    [locale, mutate, tMenus],
-  );
-
   const columns = useMemo<GridColDef[]>(
     () => [
       ...(hasActions
@@ -446,20 +404,11 @@ const MenusListings = ({
             <AvailabilityStack direction="row">
               {canUpdateAvailability &&
                 offer.availability !== "Discontinued" && (
-                  <Switch
-                    checked={offer.availability === "InStock"}
-                    color="success"
-                    disabled={pendingOfferId === offer.id}
-                    onChange={() => void handleToggleAvailability(row)}
-                    size="small"
-                    slotProps={{
-                      input: {
-                        "aria-label": tMenus(
-                          "listings.actions.toggleAvailability.label",
-                          { name: localize(row.name, locale) },
-                        ),
-                      },
-                    }}
+                  <AvailabilitySwitch
+                    inStock={offer.availability === "InStock"}
+                    mutate={mutate}
+                    name={localize(row.name, locale)}
+                    offerId={offer.id}
                   />
                 )}
               <Chip
@@ -691,14 +640,13 @@ const MenusListings = ({
       format,
       formatMoney,
       handleCreateListing,
-      handleToggleAvailability,
       handleUpdateListing,
       hasActions,
       locale,
       medianPrepMinutesOf,
       numberFilterOperators,
+      mutate,
       organizationSlug,
-      pendingOfferId,
       stringFilterOperators,
       tCatalog,
       tCommon,
