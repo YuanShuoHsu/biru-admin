@@ -270,6 +270,14 @@ export const getAttendanceMembers = cache(
   },
 );
 
+const PAYROLL_SETTINGS = ["payday", "occupationalIndustryCode"] as const;
+
+export type PayrollSetting = (typeof PAYROLL_SETTINGS)[number];
+
+export const getMissingPayrollSettings = (
+  settings: AttendanceSettings | null,
+): PayrollSetting[] => PAYROLL_SETTINGS.filter((key) => !settings?.[key]);
+
 export const getAttendanceSettings = cache(
   async (organizationSlug: string, init?: RequestInit) => {
     try {

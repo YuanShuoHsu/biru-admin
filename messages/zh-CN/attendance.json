@@ -156,6 +156,7 @@
   "employees": {
     "actions": {
       "create": "新增员工",
+      "setUp": "设置资料",
       "update": "编辑员工",
       "delete": {
         "confirm": "确定要删除 <bold>{name}</bold> 的员工设置吗？此员工没有任何出勤或薪资记录，删除后回到“未设置”。",
@@ -171,7 +172,14 @@
           "label": "删除所选员工设置（{count}）",
           "confirm": "确定要删除以下 <bold>{count} 条员工设置</bold>吗？这些员工没有任何出勤或薪资记录，删除后回到“未设置”。",
           "success": "已删除 {count} 条员工设置"
-        }
+        },
+        "unavailable": "没有可以删除的：已有出勤或薪资记录的员工不能删除设置"
+      },
+      "add": {
+        "choose": "选择要设置的人",
+        "empty": "门店成员都已经设置成员工了。",
+        "invite": "前往邀请",
+        "inviteHint": "名单上没有这个人？先邀请他加入门店，接受邀请后就会出现在这里。"
       }
     },
     "label": "员工管理",
@@ -830,12 +838,26 @@
   },
   "scheduledTime": "排定时段",
   "settings": {
-    "actions": {
-      "update": "编辑打卡、发薪和投保设置"
-    },
     "empty": "此组织尚未建立打卡、发薪和投保设置。",
     "label": "打卡、发薪和投保",
-    "updated": "已更新打卡、发薪和投保设置"
+    "updated": "已更新打卡、发薪和投保设置",
+    "sections": {
+      "clock": {
+        "label": "打卡",
+        "update": "编辑打卡设置"
+      },
+      "payroll": {
+        "label": "发薪和加班",
+        "update": "编辑发薪和加班设置"
+      },
+      "insurance": {
+        "label": "投保",
+        "update": "编辑投保设置"
+      }
+    },
+    "missing": "算工资前还要填写：{fields}",
+    "clockFirst": "先填好打卡设置，才能设置这一段。",
+    "payrollRequired": "算工资前必填"
   },
   "shifts": {
     "actions": {

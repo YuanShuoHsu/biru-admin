@@ -206,6 +206,7 @@ export const usePayrollDialogs = ({
           <BlockerList
             codes={statement.snapshot.blockers}
             employeeName={statement.employeeName}
+            month={statement.month}
             onEditTerms={
               canManageTerms
                 ? () => handleTermsDialog(statement.employeeId, statement.month)
