@@ -1,4 +1,9 @@
-import { type APIRequestContext, type Page, expect } from "@playwright/test";
+import {
+  type APIRequestContext,
+  type Locator,
+  type Page,
+  expect,
+} from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 
@@ -190,6 +195,9 @@ test("pays last month: pay settings, blocked draft, review, publish and payslip"
         .getByRole("link", { name: "Clock-in, payday and insurance" })
         .first(),
     ).toHaveAttribute("href", /\/attendance\/settings\/general/);
+    await expect(
+      blockers.getByRole("link", { name: "Scheduling" }),
+    ).toHaveAttribute("href", new RegExp(`date=${month}-01`));
     await blockers.getByRole("button", { name: "Close" }).first().click();
     await expect(blockers).toBeHidden();
   });
@@ -471,10 +479,18 @@ test("saves where staff may punch, the payday and the overtime consent", async (
   test.slow();
 
   await open(page, "settings/general", store.slug);
-  const dialog = await openDialog(
-    page,
-    "Edit clock-in, payday and insurance settings",
+  const updated = page.getByText(
+    "Updated clock-in, payday and insurance settings",
   );
+  // 沒重新整理前再開視窗，送出的是舊的更新時間，會被當成別人改過
+  const save = async (dialog: Locator, shown: string) => {
+    await dialog.getByRole("button", { name: "Save" }).click();
+    await expect(dialog).toBeHidden();
+    await expect(updated.last()).toBeVisible();
+    await expect(page.getByText(shown)).toBeVisible();
+  };
+
+  let dialog = await openDialog(page, "Edit clock-in settings");
   await dialog.getByRole("textbox", { name: "Store latitude" }).fill("25.05");
   await dialog.getByRole("textbox", { name: "Store longitude" }).fill("121.2");
   await dialog.getByRole("textbox", { name: "Radius (meters)" }).fill("150");
@@ -485,9 +501,15 @@ test("saves where staff may punch, the payday and the overtime consent", async (
   await dialog
     .getByRole("textbox", { name: "Grace period (minutes)" })
     .fill("5");
+  await save(dialog, "203.0.113.7");
+
+  dialog = await openDialog(page, "Edit insurance settings");
   await dialog
     .getByRole("textbox", { name: "Labor insurance unit number" })
     .fill("12345678A");
+  await save(dialog, "12345678A");
+
+  dialog = await openDialog(page, "Edit payday and overtime settings");
   await dialog.getByRole("textbox", { name: "Payday" }).fill("10");
   await dialog
     .getByRole("checkbox", { name: "Payday falls in the following month" })
@@ -499,10 +521,7 @@ test("saves where staff may punch, the payday and the overtime consent", async (
     "Overtime consent date",
     `${consent.slice(5, 7)}${consent.slice(8)}${consent.slice(0, 4)}`,
   );
-  await dialog.getByRole("button", { name: "Save" }).click();
-  await expect(
-    page.getByText("Updated clock-in, payday and insurance settings"),
-  ).toBeVisible();
+  await save(dialog, "Day 10 of the following month");
 
   const saved = await json<Record<string, unknown>>(
     await storeAdmin.get(`${attendance.url}/settings`),
@@ -526,7 +545,7 @@ test("keeps the settings someone else saved while the dialog was open", async ({
   store,
 }) => {
   await open(page, "settings/general", store.slug);
-  const title = "Edit clock-in, payday and insurance settings";
+  const title = "Edit clock-in settings";
   const dialog = await openDialog(page, title);
   const gracePeriod = dialog.getByRole("textbox", {
     name: "Grace period (minutes)",
@@ -541,9 +560,6 @@ test("keeps the settings someone else saved while the dialog was open", async ({
 
   await expect(page.getByText("Day 10 of the same month")).toBeVisible();
   await openDialog(page, title);
-  await expect(dialog.getByRole("textbox", { name: "Payday" })).toHaveValue(
-    "10",
-  );
   await gracePeriod.fill("5");
   await dialog.getByRole("button", { name: "Save" }).click();
   await expect(

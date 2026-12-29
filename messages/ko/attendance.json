@@ -156,6 +156,7 @@
   "employees": {
     "actions": {
       "create": "직원 추가",
+      "setUp": "설정하기",
       "update": "직원 편집",
       "delete": {
         "confirm": "<bold>{name}</bold>의 직원 설정을 삭제할까요? 근태나 급여 기록이 없으며 삭제 후 '미설정'으로 돌아갑니다.",
@@ -171,7 +172,14 @@
           "label": "선택한 직원 설정 삭제 ({count})",
           "confirm": "다음 <bold>{count}개의 직원 설정</bold>을 삭제하시겠습니까? 근태나 급여 기록이 없으며 삭제 후 '미설정'으로 돌아갑니다.",
           "success": "직원 설정 {count}개를 삭제했습니다"
-        }
+        },
+        "unavailable": "삭제할 수 있는 항목이 없습니다: 근태나 급여 기록이 있는 직원 설정은 삭제할 수 없습니다"
+      },
+      "add": {
+        "choose": "설정할 사람을 선택해 주세요",
+        "empty": "매장 구성원이 모두 직원으로 설정되어 있습니다.",
+        "invite": "초대하기",
+        "inviteHint": "목록에 없나요? 먼저 매장에 초대해 주세요. 수락하면 여기에 표시됩니다."
       }
     },
     "label": "직원 관리",
@@ -832,12 +840,26 @@
   },
   "scheduledTime": "예정 시간",
   "settings": {
-    "actions": {
-      "update": "출퇴근·급여일·보험 설정 편집"
-    },
     "empty": "이 조직의 출퇴근·급여일·보험 설정은 아직 작성되지 않았습니다.",
     "label": "출퇴근·급여일·보험",
-    "updated": "출퇴근·급여일·보험 설정을 업데이트했습니다"
+    "updated": "출퇴근·급여일·보험 설정을 업데이트했습니다",
+    "sections": {
+      "clock": {
+        "label": "출퇴근",
+        "update": "출퇴근 설정 편집"
+      },
+      "payroll": {
+        "label": "급여일과 연장 근무",
+        "update": "급여일과 연장 근무 설정 편집"
+      },
+      "insurance": {
+        "label": "보험",
+        "update": "보험 설정 편집"
+      }
+    },
+    "missing": "급여를 계산하기 전에 입력해 주세요: {fields}",
+    "clockFirst": "먼저 출퇴근 설정을 입력해 주세요.",
+    "payrollRequired": "급여 계산 전 필수"
   },
   "shifts": {
     "actions": {

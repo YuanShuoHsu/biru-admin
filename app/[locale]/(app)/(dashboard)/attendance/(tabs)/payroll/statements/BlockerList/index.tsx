@@ -24,12 +24,14 @@ const StyledButton = styled(Button)({
 interface BlockerListProps {
   codes: (PayrollBlocker | PayrollViolation)[];
   employeeName: string;
+  month: string;
   onEditTerms?: () => void;
 }
 
 const BlockerList = ({
   codes,
   employeeName,
+  month,
   onEditTerms,
 }: BlockerListProps) => {
   const { closeDialog } = useDialogStore((state) => state);
@@ -48,6 +50,7 @@ const BlockerList = ({
         const query = new URLSearchParams({
           ...page?.query,
           ...(page?.byEmployee && { quickFilterValue: employeeName }),
+          ...(page?.byMonth && { date: `${month}-01` }),
         }).toString();
 
         return (

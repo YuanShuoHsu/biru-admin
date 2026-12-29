@@ -67,6 +67,7 @@ export const generateMetadata = async ({
 
 interface EmployeesContentProps {
   canDelete: boolean;
+  canInvite: boolean;
   canWrite: boolean;
   filterField?: AttendanceEmployeeFilterField;
   filterOperator?: FilterOperator;
@@ -188,6 +189,7 @@ const EmployeesPage = async ({ params, searchParams }: EmployeesPageProps) => {
     <Suspense fallback={<Employees loading />}>
       <EmployeesContent
         canDelete={hasRolePermission(memberRole, { employee: ["delete"] })}
+        canInvite={hasRolePermission(memberRole, { invitation: ["create"] })}
         canWrite={hasRolePermission(memberRole, {
           employee: ["create", "update"],
         })}
