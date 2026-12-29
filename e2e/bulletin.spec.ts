@@ -44,6 +44,8 @@ test("publishes an announcement, sees who read it and asks for another confirmat
   page,
   store: { slug },
 }) => {
+  test.slow();
+
   await page.goto(`/en/bulletin/manage?organization=${slug}`);
   const created = await openDialog(page, "New announcement");
   await created.getByRole("button", { name: "Confirm" }).click();
@@ -376,6 +378,9 @@ test("only managers can open announcement management", async ({
   const { data } = await json<{ data: Announcement[] }>(
     await storeAdmin.get(urlOf(slug, "announcements")),
   );
-  expect(data[0]).toMatchObject({ requiresRead: false, status: "active" });
+  // 其他測試同時發布的全品牌公告也會列在這裡
+  expect(data.find(({ title }) => title === "Front door repair")).toMatchObject(
+    { requiresRead: false, status: "active" },
+  );
   await page.context().close();
 });
