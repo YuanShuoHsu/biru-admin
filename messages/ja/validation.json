@@ -15,6 +15,21 @@
     "max": "固定公開IPは最大 {max} 件です。",
     "required": "固定公開IPは必須です。"
   },
+  "announcementContent": {
+    "maxLength": "内容は{max, number}文字以内で入力してください。",
+    "required": "内容は必須です。"
+  },
+  "announcementEndsOn": {
+    "order": "終了日は開始日より前にできません。",
+    "required": "確認が不要なお知らせには終了日を入力してください。"
+  },
+  "announcementStartsOn": {
+    "required": "開始日は必須です。"
+  },
+  "announcementTitle": {
+    "maxLength": "タイトルは{max, number}文字以内で入力してください。",
+    "required": "タイトルは必須です。"
+  },
   "availability": {
     "dateOutOfRange": "日付は今日から1年以内でなければなりません。",
     "dateRequired": "日付は必須です。",
@@ -132,6 +147,18 @@
   "googleReviewUrl": {
     "invalid": "https で始まる URL を入力してください。",
     "maxLength": "リンクは {max} 文字以内で入力してください。"
+  },
+  "handbookSectionContent": {
+    "maxLength": "内容は{max, number}文字以内で入力してください。",
+    "required": "内容は必須です。"
+  },
+  "handbookSectionTitle": {
+    "maxLength": "タイトルは{max, number}文字以内で入力してください。",
+    "required": "タイトルは必須です。"
+  },
+  "handoverNoteContent": {
+    "maxLength": "内容は{max, number}文字以内で入力してください。",
+    "required": "内容は必須です。"
   },
   "hasMap": {
     "invalid": "Google マップの「地図を埋め込む」の HTML または URL を貼り付けてください。"

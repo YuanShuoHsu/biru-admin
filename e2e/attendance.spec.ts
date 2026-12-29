@@ -148,6 +148,13 @@ test("an employee clocks in and out at the store, but not away from it", async (
       },
     }),
   );
+  // 別的測試可能正好發布了守則或全門市公告，打卡後會跳出提醒
+  const reminder = page.getByRole("dialog", {
+    name: "You have unread announcements",
+  });
+  await page.addLocatorHandler(reminder, () =>
+    reminder.getByRole("button", { name: "Close" }).last().click(),
+  );
   const row = page
     .getByRole("list", { name: "Shifts from today" })
     .getByRole("listitem")
@@ -203,6 +210,10 @@ test("an employee clocks in and out at the store, but not away from it", async (
     await punch(page, "Clock out", STORE);
 
     await expect(page.getByText("Clock out recorded")).toBeVisible();
+    await page
+      .getByRole("dialog", { name: "Anything to hand over?" })
+      .getByRole("button", { name: "Nothing to add" })
+      .click();
     await expect(
       page.getByText("No shifts are open for punching right now."),
     ).toBeVisible();
