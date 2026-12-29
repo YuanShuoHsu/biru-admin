@@ -183,6 +183,11 @@ const LotEntries = ({
           ]
         : []),
       {
+        field: "transferredFrom",
+        headerName: tInventory("lotTrace.transferredFrom.label"),
+        renderCell: renderEmptyableCell,
+      },
+      {
         field: "expiresOn",
         headerName: tInventory("lots.expiresOn.label"),
         renderCell: renderEmptyableCell,

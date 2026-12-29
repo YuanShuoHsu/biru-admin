@@ -18,6 +18,10 @@ import type {
   InventoryTransactionFilterField,
   InventoryTransactionListResponse,
   InventoryTransactionSortField,
+  InventoryTransfer,
+  InventoryTransferFilterField,
+  InventoryTransferListResponse,
+  InventoryTransferSortField,
   LotTrace,
   LotTraceScope,
   MenuItemRecipeDetail,
@@ -195,6 +199,35 @@ export const getInventoryReceipt = cache(
   async (organizationSlug: string, receiptId: string, init?: RequestInit) =>
     fetcher<InventoryReceipt>(
       `/api/organizations/${organizationSlug}/inventory/receipts/${receiptId}`,
+      init,
+    ),
+);
+
+export const getInventoryTransfers = cache(
+  async (
+    organizationSlug: string,
+    query: GridQuery<
+      InventoryTransferFilterField,
+      InventoryTransferSortField
+    > = {},
+    init?: RequestInit,
+  ) => {
+    const result = await fetcher<InventoryTransferListResponse>(
+      `/api/organizations/${organizationSlug}/inventory/transfers?${getGridSearchParams(query).toString()}`,
+      init,
+    );
+
+    return {
+      transfers: Array.isArray(result.data) ? result.data : [],
+      total: result.total || 0,
+    };
+  },
+);
+
+export const getInventoryTransfer = cache(
+  async (organizationSlug: string, transferId: string, init?: RequestInit) =>
+    fetcher<InventoryTransfer>(
+      `/api/organizations/${organizationSlug}/inventory/transfers/${transferId}`,
       init,
     ),
 );
