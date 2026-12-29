@@ -1,0 +1,151 @@
+{
+  "label": "お知らせと引き継ぎ",
+  "announcements": {
+    "label": "店内のお知らせ",
+    "allRead": "お知らせはすべて読みました。",
+    "brandWide": "全店舗",
+    "clockInTitle": "未読のお知らせがあります",
+    "empty": "現在お知らせはありません。",
+    "markRead": "確認しました",
+    "notConsent": "「確認しました」はお知らせを読んだことだけを示します。賃金や労働時間などの労働条件の変更に同意したことにはなりません。",
+    "readAt": "{time} に確認済み",
+    "unread": "未読"
+  },
+  "handovers": {
+    "label": "引き継ぎ事項",
+    "clockOut": {
+      "save": "引き継ぐ",
+      "skip": "ありません",
+      "title": "引き継ぐことはありますか？"
+    },
+    "content": "内容",
+    "create": {
+      "success": "引き継ぎ事項を追加しました",
+      "title": "引き継ぎを追加"
+    },
+    "createdBy": "{name}（{time}）",
+    "emptyOpen": "未対応の引き継ぎ事項はありません。",
+    "emptyResolved": "対応済みの引き継ぎ事項はまだありません。",
+    "open": "未対応の引き継ぎ",
+    "privacyHint": "お客様の氏名や電話番号などの個人情報は書かず、注文番号を使ってください。",
+    "remove": {
+      "confirm": "この引き継ぎ事項を削除しますか？",
+      "success": "引き継ぎ事項を削除しました",
+      "title": "引き継ぎを削除"
+    },
+    "reopen": "未対応に戻す",
+    "resolve": "対応済みにする",
+    "resolved": "対応済みの引き継ぎ",
+    "resolvedBy": "{name} が対応（{time}）",
+    "retention": "対応から6か月後に自動で削除されます。"
+  },
+  "handbook": {
+    "label": "スタッフ規則",
+    "changeType": {
+      "added": "追加",
+      "removed": "削除",
+      "updated": "変更"
+    },
+    "changes": "前回読んだ後に変わった項目：",
+    "empty": "スタッフ規則はまだ公開されていません。",
+    "needsRead": "スタッフ規則を読んで確認してください。",
+    "noResults": "該当する項目がありません。",
+    "open": "規則を読む",
+    "read": {
+      "at": "第{version}版を {time} に確認しました。",
+      "confirm": "読みました",
+      "notConsent": "「読みました」は規則を読んだことだけを示します。賃金や労働時間などの労働条件の変更に同意したことにはなりません。",
+      "success": "スタッフ規則の確認を記録しました"
+    },
+    "search": "規則を検索",
+    "updated": "スタッフ規則が更新されました",
+    "version": "第{version}版（{time} 公開）"
+  },
+  "manage": {
+    "label": "お知らせの管理",
+    "actions": "操作",
+    "audience": {
+      "allStores": "全店舗",
+      "deletedTeam": "削除されたチーム",
+      "hint": "選択しない場合は店舗全員に送ります。",
+      "label": "対象",
+      "wholeStore": "店舗全員"
+    },
+    "content": "内容",
+    "contentHint": "行頭に「- 」や「1. 」を付けると箇条書きになり、URLはリンクになります。内容は翻訳されず、そのまま表示されます。",
+    "create": {
+      "success": "お知らせを公開しました",
+      "title": "お知らせを追加"
+    },
+    "createdBy": "公開者",
+    "endsOn": "終了日",
+    "endsOnHint": "空欄の場合は表示し続けます。",
+    "notConsent": "既読は読んだことだけを示します。賃金や労働時間などの労働条件の変更への同意として扱うことはできません。",
+    "readCount": "既読人数",
+    "readNotRequired": "確認不要",
+    "remove": {
+      "confirm": "お知らせ「<bold>{title}</bold>」を削除しますか？既読の記録も削除されます。",
+      "confirmBrandWide": "お知らせ「<bold>{title}</bold>」を削除しますか？全店舗で表示されなくなり、既読の記録も削除されます。",
+      "success": "お知らせを削除しました",
+      "title": "お知らせを削除"
+    },
+    "requestReread": "全員に再確認を求める",
+    "requestRereadHint": "重要な変更があるときにオンにします。読んだ人にもう一度表示されます。",
+    "requiresRead": "「確認しました」を求める",
+    "sendToAllStores": "全店舗に送る（今後開く店舗を含む）",
+    "startsOn": "開始日",
+    "status": {
+      "label": "状態",
+      "active": "公開中",
+      "ended": "終了",
+      "scheduled": "公開前"
+    },
+    "title": "タイトル",
+    "update": {
+      "success": "お知らせを更新しました",
+      "title": "お知らせを編集"
+    }
+  },
+  "readers": {
+    "close": "閉じる",
+    "notConsent": "既読は労働条件の変更への同意ではありません。",
+    "read": "既読 {count, number}人",
+    "title": "既読一覧",
+    "unread": "未読 {count, number}人"
+  },
+  "editor": {
+    "label": "規則の編集",
+    "notPublished": "規則はまだ公開されておらず、スタッフには表示されません。下の内容を確認してから公開してください。",
+    "publish": {
+      "changes": "次の変更を公開します：",
+      "first": "初回の公開です。全店舗のスタッフが読んで確認する必要があります。",
+      "label": "公開",
+      "orderOnly": "項目の順番だけが変わりました。",
+      "requiresRead": "全員に再確認を求める",
+      "requiresReadHint": "重要な改訂のときだけオンにします。オフの場合、以前の版を読んだ人には変更された項目だけが表示されます。",
+      "success": "スタッフ規則を公開しました",
+      "title": "規則を公開"
+    },
+    "saved": "下書きを保存しました",
+    "section": {
+      "content": "内容",
+      "contentHint": "行頭に「- 」や「1. 」を付けると箇条書きに、[文字](URL) はリンクになります。",
+      "create": "項目を追加",
+      "moveDown": "下へ移動",
+      "moveUp": "上へ移動",
+      "remove": "項目を削除",
+      "removeConfirm": "項目「<bold>{title}</bold>」を削除しますか？公開するまでスタッフには表示されます。",
+      "title": "タイトル",
+      "update": "項目を編集"
+    },
+    "unpublishedChanges": "下書きに未公開の変更があります。スタッフには第{version}版が表示されています。",
+    "upToDate": "スタッフには第{version}版が表示されており、下書きと同じです。",
+    "versions": {
+      "empty": "まだ公開していません。",
+      "label": "公開履歴",
+      "publishedBy": "{name} が公開（{time}）",
+      "requiresRead": "再確認が必要",
+      "version": "第{version}版"
+    }
+  }
+}

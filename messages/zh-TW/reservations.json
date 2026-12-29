@@ -8,6 +8,11 @@
       "confirm": "確定要取消 <bold>{name}</bold>（{time}）的訂位嗎？會寄信通知客人，取消後無法復原。",
       "title": "取消訂位"
     },
+    "departed": {
+      "confirm": "<bold>{name}</bold>（{time}）離開了嗎？<bold>{tables}</bold>會立刻釋出，可以帶現場客人，也能再接線上訂位。按錯時可以再按「入座」退回。",
+      "success": "{name} 已離席，{tables}已釋出",
+      "title": "已離席"
+    },
     "label": "操作",
     "move": {
       "hint": {
@@ -54,6 +59,7 @@
     "previous": "前一天",
     "today": "今天"
   },
+  "departedAt": "{time} 已離席",
   "flags": {
     "closedBy": {
       "openingHours": {

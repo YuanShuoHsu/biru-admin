@@ -15,6 +15,21 @@
     "max": "最多 {max} 个固定公网 IP。",
     "required": "固定公网 IP 为必填。"
   },
+  "announcementContent": {
+    "maxLength": "内容不能超过 {max, number} 个字符。",
+    "required": "内容为必填。"
+  },
+  "announcementEndsOn": {
+    "order": "结束日期不能早于开始日期。",
+    "required": "不需要确认的公告要填结束日期。"
+  },
+  "announcementStartsOn": {
+    "required": "开始日期为必填。"
+  },
+  "announcementTitle": {
+    "maxLength": "标题不能超过 {max, number} 个字符。",
+    "required": "标题为必填。"
+  },
   "availability": {
     "dateOutOfRange": "日期必须在今天起一年内。",
     "dateRequired": "日期为必填。",
@@ -132,6 +147,18 @@
   "googleReviewUrl": {
     "invalid": "请输入以 https 开头的网址。",
     "maxLength": "链接不能超过 {max} 个字符。"
+  },
+  "handbookSectionContent": {
+    "maxLength": "内容不能超过 {max, number} 个字符。",
+    "required": "内容为必填。"
+  },
+  "handbookSectionTitle": {
+    "maxLength": "标题不能超过 {max, number} 个字符。",
+    "required": "标题为必填。"
+  },
+  "handoverNoteContent": {
+    "maxLength": "内容不能超过 {max, number} 个字符。",
+    "required": "内容为必填。"
   },
   "hasMap": {
     "invalid": "请粘贴 Google 地图「嵌入地图」的 HTML 或网址。"

@@ -84,6 +84,7 @@ const MoveReservationDialog = ({
       .filter(
         (other) =>
           other.id !== id &&
+          !other.departedAt &&
           (other.status === "booked" || other.status === "seated") &&
           new Date(other.startAt) < new Date(endAt) &&
           new Date(other.endAt) > new Date(startAt),
