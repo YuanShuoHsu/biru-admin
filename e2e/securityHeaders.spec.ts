@@ -61,3 +61,31 @@ test("catches a script and a request to a site that is not listed", async ({
       ]),
     );
 });
+
+test("lets the invoice print page draw its barcodes", async ({ page }) => {
+  const violations = await collectViolations(page);
+  await page.route("https://vendor-stage.ecpay.com.tw/Scripts/**", (route) =>
+    route.fulfill({
+      body: 'parent.postMessage("drawn", "*")',
+      contentType: "text/javascript",
+    }),
+  );
+  await page.goto("/en/dashboard");
+
+  const message = await page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        const frame = document.createElement("iframe");
+        frame.sandbox.add("allow-modals", "allow-scripts");
+        frame.srcdoc =
+          '<base href="https://vendor-stage.ecpay.com.tw/" /><script src="/Scripts/Einvoice/qrcode.js"></script>';
+        window.addEventListener("message", ({ data, source }) => {
+          if (source === frame.contentWindow) resolve(data);
+        });
+        document.body.append(frame);
+      }),
+  );
+
+  expect(message).toBe("drawn");
+  expect(violations).toEqual([]);
+});
