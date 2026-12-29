@@ -7,17 +7,9 @@ import { storageStateOf } from "./auth";
 import { STORE_URL, getJson, test } from "./catalogItems";
 import { confirmDialog, fillDate, openFromRow } from "./dialogs";
 import { notifyPayment } from "./ecpay";
-import { createPickupOrder } from "./orders";
-
-const DAY = 24 * 60 * 60 * 1000;
+import { createPickupOrder, taipeiDate } from "./orders";
 
 const newCustomerName = () => `E2E ${randomUUID().slice(0, 8)}`;
-
-// 門市在台北；sv-SE 的日期格式就是 YYYY-MM-DD
-const taipeiDate = (days: number) =>
-  new Date(Date.now() + days * DAY).toLocaleDateString("sv-SE", {
-    timeZone: "Asia/Taipei",
-  });
 
 const statusOf = async (request: APIRequestContext, orderId: string) =>
   (
