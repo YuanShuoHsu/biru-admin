@@ -24,6 +24,9 @@ const InventoryTabs = () => {
     ...(hasRolePermission(memberRole, { inventoryTransaction: ["read"] })
       ? [{ path: "/inventory/receipts" }]
       : []),
+    ...(hasRolePermission(memberRole, { inventory: ["read"] })
+      ? [{ path: "/inventory/lot-trace" }, { path: "/inventory/incidents" }]
+      : []),
     ...(hasRolePermission(memberRole, { purchasing: ["read"] })
       ? [
           { path: "/inventory/purchase-orders" },

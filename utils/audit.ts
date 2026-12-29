@@ -76,6 +76,8 @@ export const getAuditLogHref = (
     case "menuItemModifierGroup":
     case "modifierGroup":
       return null;
+    case "ingredientIncident":
+      return "/inventory/incidents";
     case "modifier":
       return rootId ? `/menus/modifiers/${rootId}/audit-logs` : null;
     case "order":
