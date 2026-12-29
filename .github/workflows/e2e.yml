@@ -92,6 +92,7 @@ jobs:
       NEXT_PUBLIC_NEXT_URL: http://localhost:3000
       NEXT_PUBLIC_ADMIN_URL: http://localhost:3002
       NEXT_PUBLIC_MAINTENANCE: "false"
+      CSP_ENFORCE: "true"
     defaults:
       run:
         working-directory: admin
