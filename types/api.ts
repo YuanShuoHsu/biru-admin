@@ -7684,6 +7684,114 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/partner-commission-plans": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 查詢分潤方案 */
+    get: operations["AdminPartnerCommissionPlansController_findAll"];
+    put?: never;
+    /** 建立分潤方案 */
+    post: operations["AdminPartnerCommissionPlansController_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/partner-commission-plans/{partnerCommissionPlanId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** 刪除分潤方案；有合作對象套用時不能刪除 */
+    delete: operations["AdminPartnerCommissionPlansController_remove"];
+    options?: never;
+    head?: never;
+    /** 更新分潤方案；只影響之後的訂單 */
+    patch: operations["AdminPartnerCommissionPlansController_update"];
+    trace?: never;
+  };
+  "/api/partners": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 查詢合作對象與合作碼 */
+    get: operations["AdminPartnersController_findAll"];
+    put?: never;
+    /** 建立合作對象 */
+    post: operations["AdminPartnersController_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/partners/{partnerId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 查詢單一合作對象 */
+    get: operations["AdminPartnersController_findOne"];
+    put?: never;
+    post?: never;
+    /** 刪除合作對象；還有合作碼時不能刪除 */
+    delete: operations["AdminPartnersController_remove"];
+    options?: never;
+    head?: never;
+    /** 更新合作對象；換方案只影響之後的訂單 */
+    patch: operations["AdminPartnersController_update"];
+    trace?: never;
+  };
+  "/api/partners/{partnerId}/codes": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 新增合作碼；每位會員限用一次 */
+    post: operations["AdminPartnersController_createCode"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/partners/{partnerId}/codes/{couponId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** 刪除合作碼；有人領取或使用過就只能停用 */
+    delete: operations["AdminPartnersController_removeCode"];
+    options?: never;
+    head?: never;
+    /** 更新、停用或重新啟用合作碼 */
+    patch: operations["AdminPartnersController_updateCode"];
+    trace?: never;
+  };
   "/api/promotions": {
     parameters: {
       query?: never;
@@ -11466,6 +11574,8 @@ export interface components {
       | "reservation"
       | "customerRewardSetting"
       | "referralSetting"
+      | "partner"
+      | "partnerCommissionPlan"
       | "employee"
       | "attendanceSetting"
       | "healthCheck"
@@ -11898,7 +12008,7 @@ export interface components {
     /** @enum {string} */
     CouponDiscountType: "fixed" | "percentage";
     /**
-     * @description 自動發放觸發：signup 註冊禮／birthday 生日月／spend 單筆滿額／ownCup 用預購券時自備杯、memberTier 會員升級禮（這兩種由系統建立，不能自訂）
+     * @description 自動發放觸發：signup 註冊禮／birthday 生日月／spend 單筆滿額／ownCup 用預購券時自備杯、memberTier 會員升級禮（這兩種由系統建立，不能自訂）、partner 合作對象的合作碼（在合作對象底下建立）
      * @enum {string}
      */
     CouponIssueTrigger:
@@ -11906,7 +12016,8 @@ export interface components {
       | "birthday"
       | "spend"
       | "ownCup"
-      | "memberTier";
+      | "memberTier"
+      | "partner";
     /** @enum {string} */
     CouponScope: "order" | "item";
     CreateCouponDto: {
@@ -13737,6 +13848,8 @@ export interface components {
       | "equipment_maintenance_task"
       | "kitchen_station"
       | "operating_cost"
+      | "partner"
+      | "partner_commission_plan"
       | "prepaid_plan"
       | "promotion"
       | "store_photo"
@@ -20709,6 +20822,172 @@ export interface components {
       reasonCode: components["schemas"]["StaffRefundReasonCode"];
       /** @description 退款說明，會作為發票作廢／折讓原因送至綠界；原因分類為 other 時必填 */
       reason?: string;
+    };
+    /** @enum {string} */
+    PartnerCommissionType: "fixed" | "percentage";
+    CreatePartnerCommissionPlanDto: {
+      name: string;
+      commissionType: components["schemas"]["PartnerCommissionType"];
+      /** @description fixed: 每單金額，整數新臺幣；percentage: 實收金額的百分比（0 ≤ value ≤ 100）。0 = 只追蹤成效 */
+      commissionValue: number;
+      /** @description 新客訂單的分潤，計算方式相同；null = 和其他訂單一樣 */
+      newCustomerCommissionValue?: number | null;
+    };
+    PartnerCommissionPlanDto: {
+      id: string;
+      name: string;
+      commissionType: components["schemas"]["PartnerCommissionType"];
+      commissionValue: string;
+      /** @description null = 和其他訂單一樣 */
+      newCustomerCommissionValue: string | null;
+      /** @description 套用這個方案的合作對象數；大於 0 時不能刪除 */
+      partnerCount: number;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      updatedAt: string;
+    };
+    UpdatePartnerCommissionPlanDto: {
+      name?: string;
+      commissionType?: components["schemas"]["PartnerCommissionType"];
+      /** @description fixed: 每單金額，整數新臺幣；percentage: 實收金額的百分比（0 ≤ value ≤ 100）。0 = 只追蹤成效 */
+      commissionValue?: number;
+      /** @description 新客訂單的分潤，計算方式相同；null = 和其他訂單一樣 */
+      newCustomerCommissionValue?: number | null;
+    };
+    CreatePartnerDto: {
+      name: string;
+      /** @description 分潤方案；改方案只影響之後的訂單 */
+      commissionPlanId: string;
+      /** @description 聯絡方式 */
+      contact?: string | null;
+      note?: string | null;
+    };
+    PartnerPlanDto: {
+      id: string;
+      name: string;
+      commissionType: components["schemas"]["PartnerCommissionType"];
+      commissionValue: string;
+      /** @description null = 和其他訂單一樣 */
+      newCustomerCommissionValue: string | null;
+    };
+    PartnerCodeDto: {
+      id: string;
+      applicableOrganizationIds?: string[] | null;
+      code: string;
+      discountCurrency: string;
+      discountType: components["schemas"]["CouponDiscountType"];
+      discountValue: string;
+      /** @description 單點的任一飲品免費一份：只抵品項本體的價格，客製加價與加購照收 */
+      freeDrink: boolean;
+      isActive: boolean;
+      isClaimable: boolean;
+      isPublic: boolean;
+      issueMinSpend?: string | null;
+      issueTrigger?: components["schemas"]["CouponIssueTrigger"] | null;
+      maxDiscountedQuantity?: number | null;
+      /** @description 指定的目錄品項 id */
+      menuItemIds?: string[] | null;
+      /** @description 指定品項的名稱清單（依 menuItemIds 順序，管理列表顯示用） */
+      menuItemNames?: string[] | null;
+      /** @description 指定的目錄分類 id */
+      menuSectionIds?: string[] | null;
+      /** @description 指定分類的名稱清單（依 menuSectionIds 順序，管理列表顯示用） */
+      menuSectionNames?: string[] | null;
+      minSubtotal?: string | null;
+      newCustomerOnly: boolean;
+      perUserLimit?: number | null;
+      pointsCost?: number | null;
+      requiredMenuSectionIds?: string[] | null;
+      scope: components["schemas"]["CouponScope"];
+      totalLimit?: number | null;
+      usedCount: number;
+      /** Format: date-time */
+      validFrom?: string | null;
+      /** Format: date-time */
+      validThrough?: string | null;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      updatedAt: string;
+      /**
+       * Format: date-time
+       * @description 停用時間；null = 使用中
+       */
+      disabledAt: string | null;
+    };
+    PartnerDto: {
+      id: string;
+      name: string;
+      contact: string | null;
+      note: string | null;
+      commissionPlan: components["schemas"]["PartnerPlanDto"];
+      /** @description 合作碼，新的在前；id 就是優惠券 id */
+      codes: components["schemas"]["PartnerCodeDto"][];
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      updatedAt: string;
+    };
+    UpdatePartnerDto: {
+      name?: string;
+      /** @description 分潤方案；改方案只影響之後的訂單 */
+      commissionPlanId?: string;
+      /** @description 聯絡方式 */
+      contact?: string | null;
+      note?: string | null;
+    };
+    CreatePartnerCodeDto: {
+      /** @description 適用店家；null = 全部店家通用，發行店永遠視為適用 */
+      applicableOrganizationIds?: string[] | null;
+      code: string;
+      discountType: components["schemas"]["CouponDiscountType"];
+      /** @description fixed: 折抵金額；percentage: 折扣百分比（0 < value ≤ 100） */
+      discountValue: number;
+      /** @description 品項範圍每筆訂單最多折幾份，依單價由高到低取；null = 不限。訂單範圍一律不限 */
+      maxDiscountedQuantity?: number | null;
+      /** @description 指定的目錄品項 id；單店獨家的品項只能用在只適用該店家的券 */
+      menuItemIds?: string[];
+      /** @description 指定的目錄分類 id，含下層分類；單店獨家的分類只能用在只適用該店家的券 */
+      menuSectionIds?: string[];
+      minSubtotal?: number | null;
+      /** @description 限會員第一次消費使用；每人只能享一次新客優惠。點數兌換券與滿額券一律為 false */
+      newCustomerOnly?: boolean;
+      /** @description 品項範圍：訂單裡沒被這張券折到的份中，至少要有一份屬於這些分類（含子分類）才適用；null = 不限 */
+      requiredMenuSectionIds?: string[] | null;
+      scope?: components["schemas"]["CouponScope"];
+      totalLimit?: number | null;
+      /** Format: date-time */
+      validFrom?: string | null;
+      /** Format: date-time */
+      validThrough?: string | null;
+    };
+    UpdatePartnerCodeDto: {
+      /** @description 適用店家；null = 全部店家通用，發行店永遠視為適用 */
+      applicableOrganizationIds?: string[] | null;
+      code?: string;
+      discountType?: components["schemas"]["CouponDiscountType"];
+      /** @description fixed: 折抵金額；percentage: 折扣百分比（0 < value ≤ 100） */
+      discountValue?: number;
+      /** @description 品項範圍每筆訂單最多折幾份，依單價由高到低取；null = 不限。訂單範圍一律不限 */
+      maxDiscountedQuantity?: number | null;
+      /** @description 指定的目錄品項 id；單店獨家的品項只能用在只適用該店家的券 */
+      menuItemIds?: string[];
+      /** @description 指定的目錄分類 id，含下層分類；單店獨家的分類只能用在只適用該店家的券 */
+      menuSectionIds?: string[];
+      minSubtotal?: number | null;
+      /** @description 限會員第一次消費使用；每人只能享一次新客優惠。點數兌換券與滿額券一律為 false */
+      newCustomerOnly?: boolean;
+      /** @description 品項範圍：訂單裡沒被這張券折到的份中，至少要有一份屬於這些分類（含子分類）才適用；null = 不限 */
+      requiredMenuSectionIds?: string[] | null;
+      scope?: components["schemas"]["CouponScope"];
+      totalLimit?: number | null;
+      /** Format: date-time */
+      validFrom?: string | null;
+      /** Format: date-time */
+      validThrough?: string | null;
+      /** @description 停用後不能再輸入或領取；已領進帳號的券到期前仍可用 */
+      isDisabled?: boolean;
     };
     CreatePromotionDto: {
       /**
@@ -40817,6 +41096,354 @@ export interface operations {
       };
     };
   };
+  AdminPartnerCommissionPlansController_findAll: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PartnerCommissionPlanDto"][];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminPartnerCommissionPlansController_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreatePartnerCommissionPlanDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PartnerCommissionPlanDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminPartnerCommissionPlansController_remove: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        partnerCommissionPlanId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminPartnerCommissionPlansController_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        partnerCommissionPlanId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdatePartnerCommissionPlanDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PartnerCommissionPlanDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminPartnersController_findAll: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PartnerDto"][];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminPartnersController_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreatePartnerDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PartnerDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminPartnersController_findOne: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        partnerId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PartnerDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminPartnersController_remove: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        partnerId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminPartnersController_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        partnerId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdatePartnerDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PartnerDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminPartnersController_createCode: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        partnerId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreatePartnerCodeDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PartnerCodeDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminPartnersController_removeCode: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        partnerId: string;
+        couponId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminPartnersController_updateCode: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        partnerId: string;
+        couponId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdatePartnerCodeDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PartnerCodeDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   AdminPromotionsController_findAll: {
     parameters: {
       query?: never;
@@ -45770,6 +46397,8 @@ export const auditResourceValues: ReadonlyArray<
   "reservation",
   "customerRewardSetting",
   "referralSetting",
+  "partner",
+  "partnerCommissionPlan",
   "employee",
   "attendanceSetting",
   "healthCheck",
@@ -45940,7 +46569,7 @@ export const couponDiscountTypeValues: ReadonlyArray<
 > = ["fixed", "percentage"];
 export const couponIssueTriggerValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["CouponIssueTrigger"]
-> = ["signup", "birthday", "spend", "ownCup", "memberTier"];
+> = ["signup", "birthday", "spend", "ownCup", "memberTier", "partner"];
 export const couponScopeValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["CouponScope"]
 > = ["order", "item"];
@@ -46308,6 +46937,8 @@ export const deletedRecordTableValues: ReadonlyArray<
   "equipment_maintenance_task",
   "kitchen_station",
   "operating_cost",
+  "partner",
+  "partner_commission_plan",
   "prepaid_plan",
   "promotion",
   "store_photo",
@@ -47619,6 +48250,9 @@ export const prepaidPurchaseSortFieldValues: ReadonlyArray<
 export const prepaidIssueStatusValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["PrepaidIssueStatus"]
 > = ["issued", "issuing", "failed", "refunding", "refunded"];
+export const partnerCommissionTypeValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["PartnerCommissionType"]
+> = ["fixed", "percentage"];
 export const pushSubscriptionAppValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["PushSubscriptionApp"]
 > = ["storefront", "admin"];

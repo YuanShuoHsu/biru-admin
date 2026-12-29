@@ -1,0 +1,121 @@
+{
+  "actions": "操作",
+  "codes": {
+    "actions": {
+      "create": {
+        "success": "已新增合作碼 {code}",
+        "title": "新增合作碼"
+      },
+      "delete": {
+        "confirm": "確定要刪除合作碼 <bold>{code}</bold> 嗎？30 天內可在「最近刪除」還原。",
+        "success": "已刪除合作碼 {code}",
+        "title": "刪除合作碼"
+      },
+      "disable": {
+        "confirm": "確定要停用合作碼 <bold>{code}</bold> 嗎？停用後不能再輸入或領取；已經領進帳號的券在到期前仍可使用。",
+        "success": "已停用合作碼 {code}",
+        "title": "停用合作碼"
+      },
+      "enable": {
+        "confirm": "確定要重新啟用合作碼 <bold>{code}</bold> 嗎？",
+        "success": "已啟用合作碼 {code}",
+        "title": "啟用合作碼"
+      },
+      "update": {
+        "success": "已更新合作碼 {code}",
+        "title": "編輯合作碼"
+      }
+    },
+    "description": "每位會員限用一次，要登入才能使用。要換碼時新增一組，再停用舊的，舊碼的成效會保留。",
+    "discount": "折扣",
+    "label": "合作碼",
+    "status": {
+      "active": "使用中",
+      "disabled": "已停用",
+      "label": "狀態"
+    }
+  },
+  "createdAt": "建立時間",
+  "label": "合作對象",
+  "list": {
+    "actions": {
+      "create": {
+        "success": "已新增合作對象「{name}」",
+        "title": "新增合作對象"
+      },
+      "delete": {
+        "confirm": "確定要刪除合作對象 <bold>{name}</bold> 嗎？還有合作碼時不能刪除。30 天內可在「最近刪除」還原。",
+        "success": "已刪除合作對象「{name}」",
+        "title": "刪除合作對象"
+      },
+      "update": {
+        "success": "已更新合作對象「{name}」",
+        "title": "編輯合作對象"
+      }
+    },
+    "commissionPlan": {
+      "empty": "還沒有分潤方案，請先到「分潤方案」新增",
+      "hint": "改方案只影響之後的訂單",
+      "label": "分潤方案",
+      "required": "請選擇分潤方案"
+    },
+    "contact": {
+      "label": "聯絡方式",
+      "placeholder": "請輸入聯絡人、電話、信箱或社群帳號"
+    },
+    "description": "用了合作碼的訂單會記到對應的合作對象，用來看成效與計算分潤。",
+    "label": "合作對象列表",
+    "manageCodes": "管理合作碼",
+    "note": {
+      "label": "備註",
+      "placeholder": "請輸入合作內容或注意事項"
+    }
+  },
+  "maxLength": "不能超過 {max} 個字元",
+  "name": {
+    "label": "名稱",
+    "placeholder": "請輸入名稱",
+    "required": "名稱為必填"
+  },
+  "plans": {
+    "actions": {
+      "create": {
+        "success": "已新增分潤方案「{name}」",
+        "title": "新增分潤方案"
+      },
+      "delete": {
+        "confirm": "確定要刪除分潤方案 <bold>{name}</bold> 嗎？30 天內可在「最近刪除」還原。",
+        "success": "已刪除分潤方案「{name}」",
+        "title": "刪除分潤方案"
+      },
+      "update": {
+        "success": "已更新分潤方案「{name}」",
+        "title": "編輯分潤方案"
+      }
+    },
+    "commission": {
+      "fixed": "每單 {amount}",
+      "percentage": "實收 {percent}%"
+    },
+    "commissionType": {
+      "fixed": "每單固定金額",
+      "label": "計算方式",
+      "percentage": "實收金額的百分比"
+    },
+    "commissionValue": {
+      "hint": "實收金額是折扣與退款後的含稅金額；填 0 只追蹤成效，不計分潤",
+      "label": "分潤",
+      "required": "分潤為必填",
+      "tooHigh": "百分比不能超過 100"
+    },
+    "description": "分潤只影響之後的訂單，已經成立的訂單照下單當時的方案計算。",
+    "label": "分潤方案",
+    "newCustomerCommissionValue": {
+      "hint": "新客第一筆訂單的分潤，計算方式相同；留空和其他訂單一樣",
+      "label": "新客分潤",
+      "same": "和其他訂單一樣"
+    },
+    "partnerCount": "合作對象數"
+  },
+  "updatedAt": "更新時間"
+}

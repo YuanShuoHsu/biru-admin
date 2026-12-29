@@ -66,7 +66,7 @@ import type {
 import type { FilterOperator, SortDirection } from "@/types/dataGrid";
 import type { Organization, OrganizationResponse } from "@/types/organizations";
 
-import { getCouponsPath, isSystemIssued } from "@/utils/coupons";
+import { getCouponsPath, isManagedElsewhere } from "@/utils/coupons";
 import { getDataGridSearchParams } from "@/utils/dataGrid";
 import { getCouponEnumOptions } from "@/utils/enumOptions";
 import { getErrorMessage } from "@/utils/errors";
@@ -445,7 +445,7 @@ const Coupons = ({
                       <StyledIconButton
                         onClick={() => handleUpdateCoupon(row)}
                         size="small"
-                        visible={!isSystemIssued(row.issueTrigger)}
+                        visible={!isManagedElsewhere(row.issueTrigger)}
                       >
                         <Edit fontSize="small" />
                       </StyledIconButton>
