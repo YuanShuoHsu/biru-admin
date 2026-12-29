@@ -20034,6 +20034,10 @@ export interface components {
       /** @description 不用優惠券時的應付金額 */
       total: string;
       currency: string;
+      /** @description 點數餘額 */
+      pointsBalance: number;
+      /** @description 能用點數兌換、在這間門市使用的優惠券 */
+      redeemableCoupons: components["schemas"]["PointsCouponDto"][];
       /** Format: date-time */
       expiresAt: string;
     };
@@ -22466,6 +22470,8 @@ export interface components {
       total: number;
       /** @description 整份報表的合計，不受篩選與分頁影響 */
       totals: components["schemas"]["SalesReportTotalsDto"];
+      /** @description 員工銷售：totals 中屬於員工本人點餐的訂單，已包含在 totals 內。金額是員工實付（85 折與加購等），免費份數為 0；orders 含全額免費的訂單 */
+      staffSales: components["schemas"]["SalesReportTotalsDto"];
     };
     /** @enum {string} */
     InventoryReportFilterField:
