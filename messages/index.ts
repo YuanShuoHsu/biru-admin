@@ -4,6 +4,7 @@ import attendance from "./en/attendance.json";
 import audit from "./en/audit.json";
 import auth from "./en/auth.json";
 import banners from "./en/banners.json";
+import bulletin from "./en/bulletin.json";
 import cashDevices from "./en/cashDevices.json";
 import catalog from "./en/catalog.json";
 import checklists from "./en/checklists.json";
@@ -43,6 +44,7 @@ const messages = {
   audit,
   auth,
   banners,
+  bulletin,
   cashDevices,
   catalog,
   checklists,

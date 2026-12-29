@@ -70,6 +70,7 @@ const useNavGroups = (): NavGroup[] => {
               ...(inventoryChildren.length
                 ? [{ ...navItem("/inventory"), children: inventoryChildren }]
                 : []),
+              { ...navItem("/bulletin"), children: navChildren["/bulletin"] },
               {
                 ...navItem("/checklists"),
                 children: navChildren["/checklists"],
@@ -121,6 +122,7 @@ const useNavGroups = (): NavGroup[] => {
               navItem("/banners"),
               { ...navItem("/catalog"), children: navChildren["/catalog"] },
               navItem("/store-photos"),
+              navItem("/handbook"),
               navItem("/admins"),
               { ...navItem("/points"), children: navChildren["/points"] },
               { ...navItem("/prepaid"), children: navChildren["/prepaid"] },

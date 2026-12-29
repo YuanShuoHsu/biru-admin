@@ -9580,6 +9580,251 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/announcements": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 發布給所有門市的公告，包含之後新增的門市 */
+    post: operations["AdminAnnouncementsController_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/announcements/{announcementId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** 刪除發給所有門市的公告與它的已讀紀錄 */
+    delete: operations["AdminAnnouncementsController_remove"];
+    options?: never;
+    head?: never;
+    /** 更新發給所有門市的公告 */
+    patch: operations["AdminAnnouncementsController_update"];
+    trace?: never;
+  };
+  "/api/handbook/draft": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 全品牌員工守則的草稿；還沒存過時為預設守則 */
+    get: operations["AdminHandbookController_findDraft"];
+    /** 儲存草稿，員工要到發布後才看得到 */
+    put: operations["AdminHandbookController_saveDraft"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/handbook/versions": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 發布過的版本，新到舊 */
+    get: operations["AdminHandbookController_findVersions"];
+    put?: never;
+    /** 把草稿發布成新版本 */
+    post: operations["AdminHandbookController_publish"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/announcements/mine": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 本店今天要給自己看的公告與自己的已讀時間 */
+    get: operations["AnnouncementsController_findMine"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/announcements": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 本店公告與發給所有門市的公告，附本店的已讀人數 */
+    get: operations["AnnouncementsController_findAll"];
+    put?: never;
+    /** 發布本店公告 */
+    post: operations["AnnouncementsController_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/announcements/{announcementId}/readers": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 本店員工對公告目前版本的已讀與未讀名單 */
+    get: operations["AnnouncementsController_findReaders"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/announcements/{announcementId}/read": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 自己看過這則公告 */
+    post: operations["AnnouncementsController_markRead"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/announcements/{announcementId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** 刪除本店公告與它的已讀紀錄 */
+    delete: operations["AnnouncementsController_remove"];
+    options?: never;
+    head?: never;
+    /** 更新本店公告 */
+    patch: operations["AnnouncementsController_update"];
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/handbook": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 目前版本的員工守則與自己的確認狀況；還沒發布過時為 null */
+    get: operations["HandbookController_findCurrent"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/handbook/read": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 自己看完目前版本的員工守則 */
+    post: operations["HandbookController_markRead"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/handbook/readers": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 本店員工對員工守則的確認狀況 */
+    get: operations["HandbookController_findReaders"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/handover-notes": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 本店的交接事項，新到舊 */
+    get: operations["HandoverNotesController_findAll"];
+    put?: never;
+    /** 寫一則交接事項 */
+    post: operations["HandoverNotesController_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/handover-notes/{handoverNoteId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** 刪除自己寫的交接事項；店長與店主可刪除別人寫的 */
+    delete: operations["HandoverNotesController_remove"];
+    options?: never;
+    head?: never;
+    /** 標記已處理，或改回未處理 */
+    patch: operations["HandoverNotesController_update"];
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -11466,6 +11711,7 @@ export interface components {
       | "reservation"
       | "customerRewardSetting"
       | "referralSetting"
+      | "announcement"
       | "employee"
       | "attendanceSetting"
       | "healthCheck"
@@ -23096,6 +23342,257 @@ export interface components {
       createdAt: string;
       /** Format: date-time */
       updatedAt: string;
+    };
+    CreateBrandAnnouncementDto: {
+      /**
+       * @description 開始日期（含）
+       * @example 2027-01-15
+       */
+      startsOn: string;
+      /**
+       * @description 結束日期（含）；不需要按已讀的公告必填
+       * @example 2027-01-31
+       */
+      endsOn?: string | null;
+      /** @description 員工是否要按已讀 */
+      requiresRead: boolean;
+      title: string;
+      content: string;
+    };
+    AnnouncementIdDto: {
+      id: string;
+    };
+    UpdateBrandAnnouncementDto: {
+      /**
+       * @description 開始日期（含）
+       * @example 2027-01-15
+       */
+      startsOn?: string;
+      /**
+       * @description 結束日期（含）；不需要按已讀的公告必填
+       * @example 2027-01-31
+       */
+      endsOn?: string | null;
+      /** @description 員工是否要按已讀 */
+      requiresRead?: boolean;
+      title?: string;
+      content?: string;
+      /** @description 要求所有人重新確認：版本加一，先前的已讀不再算數 */
+      requestReread?: boolean;
+    };
+    HandbookSectionDto: {
+      id: string;
+      title: string;
+      content: string;
+    };
+    /** @enum {string} */
+    HandbookChangeType: "added" | "updated" | "removed";
+    HandbookChangeDto: {
+      sectionId: string;
+      title: string;
+      type: components["schemas"]["HandbookChangeType"];
+    };
+    HandbookDraftDto: {
+      sections: components["schemas"]["HandbookSectionDto"][];
+      /**
+       * Format: date-time
+       * @description 還沒存過草稿時為 null，內容取自目前版本或預設守則
+       */
+      updatedAt: string | null;
+      updatedByName: string | null;
+      updatedByEmail: string | null;
+      /** @description 目前版本，還沒發布過時為 null */
+      publishedVersion: number | null;
+      /** @description 草稿與目前版本的差異 */
+      changes: components["schemas"]["HandbookChangeDto"][];
+      /** @description 草稿與目前版本不同（含只調整順序），可以發布 */
+      publishable: boolean;
+    };
+    HandbookSectionInputDto: {
+      /** @description 既有段落的 id；不帶就是新段落 */
+      id?: string;
+      /** @description 純文字、清單（- 或 1.）與連結 */
+      content: string;
+      title: string;
+    };
+    UpdateHandbookDraftDto: {
+      /**
+       * Format: date-time
+       * @description 畫面讀到的草稿 updatedAt，還沒存過時為 null；草稿之後被改過就回 409 handbookDraftModified
+       */
+      expectedUpdatedAt: string | null;
+      /** @description 依陣列順序排列，以這份為準 */
+      sections: components["schemas"]["HandbookSectionInputDto"][];
+    };
+    HandbookVersionDto: {
+      version: number;
+      requiresRead: boolean;
+      /** Format: date-time */
+      publishedAt: string;
+      publishedByName: string;
+      publishedByEmail: string;
+      /** @description 與前一版相比；第一版為空陣列 */
+      changes: components["schemas"]["HandbookChangeDto"][];
+    };
+    PublishHandbookDto: {
+      /**
+       * Format: date-time
+       * @description 畫面讀到的草稿 updatedAt，還沒存過時為 null；草稿之後被改過就回 409 handbookDraftModified
+       */
+      expectedUpdatedAt: string | null;
+      /** @description 要求所有人重新確認；第一次發布一律要確認 */
+      requiresRead: boolean;
+    };
+    MyAnnouncementDto: {
+      id: string;
+      /** @description 平台管理員發給所有門市的公告 */
+      isBrandWide: boolean;
+      title: string;
+      content: string;
+      startsOn: string;
+      endsOn: string | null;
+      requiresRead: boolean;
+      version: number;
+      createdByName: string;
+      createdByEmail: string;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      updatedAt: string;
+      /**
+       * Format: date-time
+       * @description 自己看過目前版本的時間
+       */
+      readAt: string | null;
+    };
+    AnnouncementTeamDto: {
+      id: string;
+      name: string;
+    };
+    /** @enum {string} */
+    AnnouncementStatus: "scheduled" | "active" | "ended";
+    AnnouncementDto: {
+      id: string;
+      /** @description 平台管理員發給所有門市的公告 */
+      isBrandWide: boolean;
+      title: string;
+      content: string;
+      startsOn: string;
+      endsOn: string | null;
+      requiresRead: boolean;
+      version: number;
+      createdByName: string;
+      createdByEmail: string;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      updatedAt: string;
+      /** @description 指定的組別，包含之後被刪除的；空陣列為全店 */
+      teamIds: string[];
+      teams: components["schemas"]["AnnouncementTeamDto"][];
+      status: components["schemas"]["AnnouncementStatus"];
+      /** @description 本店看過目前版本的在職員工數 */
+      readCount: number;
+      /** @description 本店要看這則公告的在職員工數 */
+      audienceCount: number;
+    };
+    AnnouncementListResponseDto: {
+      data: components["schemas"]["AnnouncementDto"][];
+      total: number;
+    };
+    CreateAnnouncementDto: {
+      /** @description 指定組別；空陣列為全店 */
+      teamIds?: string[];
+      /**
+       * @description 開始日期（含）
+       * @example 2027-01-15
+       */
+      startsOn: string;
+      /**
+       * @description 結束日期（含）；不需要按已讀的公告必填
+       * @example 2027-01-31
+       */
+      endsOn?: string | null;
+      /** @description 員工是否要按已讀 */
+      requiresRead: boolean;
+      title: string;
+      content: string;
+    };
+    StaffReaderDto: {
+      name: string;
+      email: string;
+      /** Format: date-time */
+      readAt: string | null;
+    };
+    StaffReadersDto: {
+      /** @description 已看過的人，包含看過之後離職的員工 */
+      read: components["schemas"]["StaffReaderDto"][];
+      /** @description 還沒看的在職員工 */
+      unread: components["schemas"]["StaffReaderDto"][];
+    };
+    MarkReadDto: {
+      /** @description 畫面上看到的版本；與目前版本不同時回 409，請重新載入再確認 */
+      version: number;
+    };
+    UpdateAnnouncementDto: {
+      /** @description 指定組別；空陣列為全店 */
+      teamIds?: string[];
+      /**
+       * @description 開始日期（含）
+       * @example 2027-01-15
+       */
+      startsOn?: string;
+      /**
+       * @description 結束日期（含）；不需要按已讀的公告必填
+       * @example 2027-01-31
+       */
+      endsOn?: string | null;
+      /** @description 員工是否要按已讀 */
+      requiresRead?: boolean;
+      title?: string;
+      content?: string;
+      /** @description 要求所有人重新確認：版本加一，先前的已讀不再算數 */
+      requestReread?: boolean;
+    };
+    HandbookDto: {
+      version: number;
+      sections: components["schemas"]["HandbookSectionDto"][];
+      /** Format: date-time */
+      publishedAt: string;
+      /** @description 自己還要看完並確認 */
+      needsRead: boolean;
+      /** @description 自己上次確認的版本，沒確認過時為 null */
+      readVersion: number | null;
+      /** Format: date-time */
+      readAt: string | null;
+      /** @description 與自己上次確認的版本相比改了哪幾段；沒確認過時為空陣列 */
+      changes: components["schemas"]["HandbookChangeDto"][];
+    };
+    HandoverNoteDto: {
+      id: string;
+      content: string;
+      createdByName: string;
+      createdByEmail: string;
+      /** Format: date-time */
+      createdAt: string;
+      resolvedByName: string | null;
+      resolvedByEmail: string | null;
+      /** Format: date-time */
+      resolvedAt: string | null;
+      /** @description 自己寫的，或有權限刪除別人寫的 */
+      canDelete: boolean;
+    };
+    HandoverNoteListResponseDto: {
+      data: components["schemas"]["HandoverNoteDto"][];
+      total: number;
+    };
+    CreateHandoverNoteDto: {
+      /** @description 交接內容，不要填客人的姓名與電話 */
+      content: string;
+    };
+    UpdateHandoverNoteDto: {
+      /** @description true 標記已處理，false 改回未處理 */
+      resolved: boolean;
     };
   };
   responses: never;
@@ -45015,6 +45512,626 @@ export interface operations {
       };
     };
   };
+  AdminAnnouncementsController_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateBrandAnnouncementDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AnnouncementIdDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminAnnouncementsController_remove: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        announcementId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminAnnouncementsController_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        announcementId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateBrandAnnouncementDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AnnouncementIdDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminHandbookController_findDraft: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HandbookDraftDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminHandbookController_saveDraft: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateHandbookDraftDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HandbookDraftDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminHandbookController_findVersions: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HandbookVersionDto"][];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminHandbookController_publish: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PublishHandbookDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HandbookDraftDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AnnouncementsController_findMine: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MyAnnouncementDto"][];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AnnouncementsController_findAll: {
+    parameters: {
+      query?: {
+        limit?: number;
+        offset?: number;
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AnnouncementListResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AnnouncementsController_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateAnnouncementDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AnnouncementIdDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AnnouncementsController_findReaders: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        announcementId: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["StaffReadersDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AnnouncementsController_markRead: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        announcementId: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["MarkReadDto"];
+      };
+    };
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AnnouncementsController_remove: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        announcementId: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AnnouncementsController_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        announcementId: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateAnnouncementDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AnnouncementIdDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  HandbookController_findCurrent: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HandbookDto"] | null;
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  HandbookController_markRead: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["MarkReadDto"];
+      };
+    };
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  HandbookController_findReaders: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["StaffReadersDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  HandoverNotesController_findAll: {
+    parameters: {
+      query?: {
+        limit?: number;
+        offset?: number;
+        /** @description true 只列已處理的，false 只列還沒處理的 */
+        resolved?: boolean;
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HandoverNoteListResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  HandoverNotesController_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateHandoverNoteDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HandoverNoteDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  HandoverNotesController_remove: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        handoverNoteId: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  HandoverNotesController_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        handoverNoteId: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateHandoverNoteDto"];
+      };
+    };
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
 }
 type FlattenedDeepRequired<T> = {
   [K in keyof T]-?: FlattenedDeepRequired<
@@ -45750,6 +46867,7 @@ export const auditResourceValues: ReadonlyArray<
   "reservation",
   "customerRewardSetting",
   "referralSetting",
+  "announcement",
   "employee",
   "attendanceSetting",
   "healthCheck",
@@ -47991,6 +49109,12 @@ export const storePhotoSortFieldValues: ReadonlyArray<
 export const tabletPairingStatusValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["TabletPairingStatus"]
 > = ["pending", "approved"];
+export const handbookChangeTypeValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["HandbookChangeType"]
+> = ["added", "updated", "removed"];
+export const announcementStatusValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["AnnouncementStatus"]
+> = ["scheduled", "active", "ended"];
 export const tabletPurposeValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["TabletPurpose"]
 > = ["order", "waitlist"];

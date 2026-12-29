@@ -59,6 +59,14 @@ export const useNavChildren = (): Record<string, NavItem[]> => {
             };
           }),
     "/auth": session ? accountChildren : authChildren,
+    "/bulletin": [
+      navItem("/bulletin/announcements"),
+      navItem("/bulletin/handovers"),
+      navItem("/bulletin/handbook"),
+      ...(hasRolePermission(memberRole, { announcement: ["read"] })
+        ? [navItem("/bulletin/manage")]
+        : []),
+    ],
     "/catalog": [
       navItem("/catalog/sections"),
       navItem("/catalog/modifier-groups"),

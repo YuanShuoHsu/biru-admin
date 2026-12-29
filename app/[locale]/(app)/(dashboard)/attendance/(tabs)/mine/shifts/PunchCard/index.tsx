@@ -5,6 +5,11 @@ import { closeSnackbar, enqueueSnackbar } from "notistack";
 import { type ReactNode, useRef, useState } from "react";
 import useSWR from "swr";
 
+import HandoverNoteDialog, {
+  HANDOVER_NOTE_FORM_ID,
+} from "@/app/[locale]/(app)/(dashboard)/bulletin/(tabs)/HandoverNoteDialog";
+import UnreadBulletin from "@/app/[locale]/(app)/(dashboard)/dashboard/UnreadBulletin";
+
 import { SHIFT_STATE_COLORS } from "@/constants/attendance";
 
 import { Login, Logout, Pause, PlayArrow } from "@mui/icons-material";
@@ -19,13 +24,21 @@ import {
 } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
+import { useDialogStore } from "@/providers/dialog-store-provider";
+
 import type {
   AttendanceEventAction,
   AttendanceShift,
 } from "@/types/attendance";
+import type { Handbook, MyAnnouncement } from "@/types/bulletin";
 
 import { attendancePath, formatPeriod } from "@/utils/attendance";
-import { fetcher } from "@/utils/fetcher";
+import {
+  getHandbookUrl,
+  getMyAnnouncementsUrl,
+  isUnread,
+} from "@/utils/bulletin";
+import { fetcher, settle } from "@/utils/fetcher";
 import { getErrorMessage } from "@/utils/errors";
 
 const ContentStack = styled(Stack)(({ theme }) => ({
@@ -75,9 +88,12 @@ const PunchCard = ({
   // 同一班次同一動作重試必須沿用第一次的 key，否則後端會把重送當成第二次打卡
   const punchKeys = useRef(new Map<string, string>());
 
+  const { closeDialog, setDialog } = useDialogStore((state) => state);
+
   const format = useFormatter();
 
   const tAttendance = useTranslations("attendance");
+  const tBulletin = useTranslations("bulletin");
 
   const {
     data: shifts = initialShifts,
@@ -89,6 +105,43 @@ const PunchCard = ({
     fetcher,
     { fallbackData: initialShifts },
   );
+
+  const remindUnread = async () => {
+    const [{ data: announcements = [] }, { data: handbook }] =
+      await Promise.all([
+        settle(
+          fetcher<MyAnnouncement[]>(getMyAnnouncementsUrl(organizationSlug)),
+        ),
+        settle(fetcher<Handbook | null>(getHandbookUrl(organizationSlug))),
+      ]);
+
+    if (!announcements.some(isUnread) && !handbook?.needsRead) return;
+
+    setDialog({
+      cancelText: tBulletin("readers.close"),
+      content: (
+        <UnreadBulletin
+          announcements={announcements}
+          handbookNeedsRead={!!handbook?.needsRead}
+          onNavigate={closeDialog}
+          organizationSlug={organizationSlug}
+        />
+      ),
+      open: true,
+      showConfirm: false,
+      title: tBulletin("announcements.clockInTitle"),
+    });
+  };
+
+  const askHandover = () =>
+    setDialog({
+      cancelText: tBulletin("handovers.clockOut.skip"),
+      confirmText: tBulletin("handovers.clockOut.save"),
+      content: <HandoverNoteDialog organizationSlug={organizationSlug} />,
+      formId: HANDOVER_NOTE_FORM_ID,
+      open: true,
+      title: tBulletin("handovers.clockOut.title"),
+    });
 
   const handlePunch = async (
     shift: AttendanceShift,
@@ -177,6 +230,9 @@ const PunchCard = ({
       );
       mutate();
       onPunched?.();
+
+      if (action === "clockIn") void remindUnread();
+      if (action === "clockOut") askHandover();
     } catch (error) {
       enqueueSnackbar(getErrorMessage(error), {
         variant: "error",

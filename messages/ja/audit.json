@@ -40,6 +40,13 @@
     "alt": "代替テキスト",
     "amount": "返金額",
     "amountPerPoint": "ねこ缶 1 個獲得に必要な金額",
+    "announcementAudience": "対象チーム",
+    "announcementContent": "内容",
+    "announcementEndsOn": "終了日",
+    "announcementRequiresRead": "既読の確認が必要",
+    "announcementStartsOn": "開始日",
+    "announcementTitle": "タイトル",
+    "announcementVersion": "確認を求める版",
     "availability": "提供状況",
     "availableModes": "提供モード",
     "banExpires": "利用停止の期限",
@@ -299,6 +306,7 @@
     "unitPrice": "単価"
   },
   "resource": {
+    "announcement": "お知らせ",
     "attendanceAvailability": "勤務可能時間",
     "attendanceRequest": "勤怠申請",
     "attendanceSetting": "打刻・給与支給日・保険の設定",

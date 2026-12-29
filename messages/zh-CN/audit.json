@@ -40,6 +40,13 @@
     "alt": "替代文本",
     "amount": "退款金额",
     "amountPerPoint": "累积 1 个猫罐头所需消费金额",
+    "announcementAudience": "对象组别",
+    "announcementContent": "内容",
+    "announcementEndsOn": "结束日期",
+    "announcementRequiresRead": "需要确认已读",
+    "announcementStartsOn": "开始日期",
+    "announcementTitle": "标题",
+    "announcementVersion": "要求确认的版本",
     "availability": "供应状态",
     "availableModes": "可售卖模式",
     "banExpires": "封禁到期时间",
@@ -299,6 +306,7 @@
     "unitPrice": "单价"
   },
   "resource": {
+    "announcement": "公告",
     "attendanceAvailability": "可上班时段",
     "attendanceRequest": "出勤申请",
     "attendanceSetting": "打卡、发薪和投保设置",
