@@ -1,0 +1,121 @@
+{
+  "actions": "操作",
+  "codes": {
+    "actions": {
+      "create": {
+        "success": "已新增合作码 {code}",
+        "title": "新增合作码"
+      },
+      "delete": {
+        "confirm": "确定要删除合作码 <bold>{code}</bold> 吗？30 天内可在“最近删除”恢复。",
+        "success": "已删除合作码 {code}",
+        "title": "删除合作码"
+      },
+      "disable": {
+        "confirm": "确定要停用合作码 <bold>{code}</bold> 吗？停用后不能再输入或领取；已经领进账号的券在到期前仍可使用。",
+        "success": "已停用合作码 {code}",
+        "title": "停用合作码"
+      },
+      "enable": {
+        "confirm": "确定要重新启用合作码 <bold>{code}</bold> 吗？",
+        "success": "已启用合作码 {code}",
+        "title": "启用合作码"
+      },
+      "update": {
+        "success": "已更新合作码 {code}",
+        "title": "编辑合作码"
+      }
+    },
+    "description": "每位会员限用一次，要登录才能使用。要换码时新增一组，再停用旧的，旧码的成效会保留。",
+    "discount": "折扣",
+    "label": "合作码",
+    "status": {
+      "active": "使用中",
+      "disabled": "已停用",
+      "label": "状态"
+    }
+  },
+  "createdAt": "创建时间",
+  "label": "合作对象",
+  "list": {
+    "actions": {
+      "create": {
+        "success": "已新增合作对象“{name}”",
+        "title": "新增合作对象"
+      },
+      "delete": {
+        "confirm": "确定要删除合作对象 <bold>{name}</bold> 吗？还有合作码时不能删除。30 天内可在“最近删除”恢复。",
+        "success": "已删除合作对象“{name}”",
+        "title": "删除合作对象"
+      },
+      "update": {
+        "success": "已更新合作对象“{name}”",
+        "title": "编辑合作对象"
+      }
+    },
+    "commissionPlan": {
+      "empty": "还没有分润方案，请先到“分润方案”新增",
+      "hint": "改方案只影响之后的订单",
+      "label": "分润方案",
+      "required": "请选择分润方案"
+    },
+    "contact": {
+      "label": "联系方式",
+      "placeholder": "请输入联系人、电话、邮箱或社交账号"
+    },
+    "description": "用了合作码的订单会记到对应的合作对象，用来看成效与计算分润。",
+    "label": "合作对象列表",
+    "manageCodes": "管理合作码",
+    "note": {
+      "label": "备注",
+      "placeholder": "请输入合作内容或注意事项"
+    }
+  },
+  "maxLength": "不能超过 {max} 个字符",
+  "name": {
+    "label": "名称",
+    "placeholder": "请输入名称",
+    "required": "名称为必填"
+  },
+  "plans": {
+    "actions": {
+      "create": {
+        "success": "已新增分润方案“{name}”",
+        "title": "新增分润方案"
+      },
+      "delete": {
+        "confirm": "确定要删除分润方案 <bold>{name}</bold> 吗？30 天内可在“最近删除”恢复。",
+        "success": "已删除分润方案“{name}”",
+        "title": "删除分润方案"
+      },
+      "update": {
+        "success": "已更新分润方案“{name}”",
+        "title": "编辑分润方案"
+      }
+    },
+    "commission": {
+      "fixed": "每单 {amount}",
+      "percentage": "实收 {percent}%"
+    },
+    "commissionType": {
+      "fixed": "每单固定金额",
+      "label": "计算方式",
+      "percentage": "实收金额的百分比"
+    },
+    "commissionValue": {
+      "hint": "实收金额是折扣与退款后的含税金额；填 0 只追踪成效，不计分润",
+      "label": "分润",
+      "required": "分润为必填",
+      "tooHigh": "百分比不能超过 100"
+    },
+    "description": "分润只影响之后的订单，已经成立的订单照下单当时的方案计算。",
+    "label": "分润方案",
+    "newCustomerCommissionValue": {
+      "hint": "新客第一笔订单的分润，计算方式相同；留空和其他订单一样",
+      "label": "新客分润",
+      "same": "和其他订单一样"
+    },
+    "partnerCount": "合作对象数"
+  },
+  "updatedAt": "更新时间"
+}

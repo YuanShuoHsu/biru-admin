@@ -1,0 +1,155 @@
+import { type Page, expect, test } from "@playwright/test";
+import { randomUUID } from "node:crypto";
+
+import type { Partner, PartnerCommissionPlan } from "@/types/partners";
+
+import { storageStateOf } from "./auth";
+import { confirmDialog, openRowDialog, rowOf } from "./dialogs";
+
+const API_URL = process.env.NEXT_PUBLIC_NEST_URL ?? "http://localhost:3001";
+const PARTNERS_URL = `${API_URL}/api/partners`;
+const PLANS_URL = `${API_URL}/api/partner-commission-plans`;
+
+test.use({ storageState: storageStateOf("PLATFORM_ADMIN") });
+
+const openCreateDialog = async (page: Page, title: string) => {
+  const dialog = page.getByRole("dialog", { name: title });
+  // 水合前按下去不會有反應
+  await expect(async () => {
+    if (!(await dialog.isVisible()))
+      await page.getByRole("button", { name: title }).click({ timeout: 1_000 });
+    await expect(dialog).toBeVisible({ timeout: 1_000 });
+  }).toPass();
+
+  return dialog;
+};
+
+test("sets up a partner with a commission plan and replaces its code", async ({
+  page,
+}) => {
+  test.slow();
+
+  const id = randomUUID().slice(0, 8).toUpperCase();
+  const planName = `E2E plan ${id}`;
+  const partnerName = `E2E partner ${id}`;
+  const code = `E2E-${id}`;
+  const newCode = `${code}-B`;
+  const findPlan = async () => {
+    const response = await page.request.get(PLANS_URL);
+
+    return ((await response.json()) as PartnerCommissionPlan[]).find(
+      ({ name }) => name === planName,
+    );
+  };
+  const findPartner = async () => {
+    const response = await page.request.get(PARTNERS_URL);
+
+    return ((await response.json()) as Partner[]).find(
+      ({ name }) => name === partnerName,
+    );
+  };
+
+  await test.step("create a commission plan", async () => {
+    await page.goto("/en/partners/plans");
+    const dialog = await openCreateDialog(page, "Create commission plan");
+    await dialog.getByRole("textbox", { name: "Name" }).fill(planName);
+    const commission = dialog.getByRole("textbox", { name: /^Commission/ });
+    await commission.fill("150");
+    await dialog.getByRole("button", { name: "Confirm" }).click();
+    await expect(commission).toHaveAttribute("aria-invalid", "true");
+    await commission.fill("10");
+    await dialog
+      .getByRole("textbox", { name: /^New customer commission/ })
+      .fill("15.5");
+    await confirmDialog(page, "Create commission plan");
+
+    await expect(rowOf(page, planName)).toContainText("10% of net sales");
+    await expect.poll(findPlan).toMatchObject({
+      commissionType: "percentage",
+      commissionValue: "10.00",
+      newCustomerCommissionValue: "15.50",
+    });
+  });
+
+  await test.step("create a partner", async () => {
+    await page.goto("/en/partners/list");
+    const dialog = await openCreateDialog(page, "Create partner");
+    await dialog.getByRole("textbox", { name: "Name" }).fill(partnerName);
+    await dialog.getByRole("combobox", { name: "Commission plan" }).click();
+    await page.getByRole("option", { name: planName }).click();
+    await confirmDialog(page, "Create partner");
+
+    await expect(rowOf(page, partnerName)).toBeVisible();
+    await rowOf(page, partnerName)
+      .getByRole("link", { name: "Manage codes" })
+      .click();
+  });
+
+  await test.step("add a code", async () => {
+    const dialog = await openCreateDialog(page, "Create partner code");
+    await expect(
+      dialog.getByRole("textbox", { name: "Per-user usage limit" }),
+    ).toHaveCount(0);
+    await expect(dialog.getByRole("switch", { name: "Public" })).toHaveCount(0);
+    await dialog.getByRole("textbox", { name: "Code" }).fill(code);
+    await dialog.getByRole("textbox", { name: "Discount value" }).fill("30");
+    await dialog.getByRole("switch", { name: "First purchase only" }).check();
+    await confirmDialog(page, "Create partner code");
+
+    await expect(rowOf(page, code)).toBeVisible();
+    expect((await findPartner())?.codes).toMatchObject([
+      { code, disabledAt: null, newCustomerOnly: true, perUserLimit: 1 },
+    ]);
+  });
+
+  await test.step("edit the code", async () => {
+    const dialog = await openRowDialog(page, code, "Edit partner code");
+    await dialog
+      .getByRole("textbox", { name: "Total usage limit" })
+      .fill("100");
+    await confirmDialog(page, "Edit partner code");
+
+    await expect
+      .poll(async () => (await findPartner())?.codes)
+      .toMatchObject([{ code, newCustomerOnly: true, totalLimit: 100 }]);
+  });
+
+  await test.step("replace the code and keep the old one disabled", async () => {
+    const dialog = await openCreateDialog(page, "Create partner code");
+    await dialog.getByRole("textbox", { name: "Code" }).fill(newCode);
+    await dialog.getByRole("textbox", { name: "Discount value" }).fill("30");
+    await confirmDialog(page, "Create partner code");
+    await openRowDialog(page, code, "Disable partner code");
+    await confirmDialog(page, "Disable partner code");
+
+    await expect(rowOf(page, code)).toContainText("Disabled");
+    expect(
+      (await findPartner())?.codes.map(({ code, disabledAt }) => ({
+        code,
+        isDisabled: disabledAt !== null,
+      })),
+    ).toEqual([
+      { code: newCode, isDisabled: false },
+      { code, isDisabled: true },
+    ]);
+  });
+
+  await test.step("delete everything", async () => {
+    for (const name of [code, newCode]) {
+      await openRowDialog(page, name, "Delete partner code");
+      await confirmDialog(page, "Delete partner code");
+      await expect(rowOf(page, name)).toHaveCount(0);
+    }
+
+    await page.goto("/en/partners/list");
+    await openRowDialog(page, partnerName, "Delete partner");
+    await confirmDialog(page, "Delete partner");
+    await expect(rowOf(page, partnerName)).toHaveCount(0);
+
+    await page.goto("/en/partners/plans");
+    await openRowDialog(page, planName, "Delete commission plan");
+    await confirmDialog(page, "Delete commission plan");
+    await expect(rowOf(page, planName)).toHaveCount(0);
+    expect(await findPlan()).toBeUndefined();
+  });
+});

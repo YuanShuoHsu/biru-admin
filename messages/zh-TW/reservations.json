@@ -37,7 +37,7 @@
   "cancelReason": {
     "customer": "客人取消",
     "staff": "店員取消",
-    "storeClosed": "臨時公休取消"
+    "storeClosed": "門市不營業取消"
   },
   "columns": {
     "name": "姓名",
@@ -55,9 +55,15 @@
     "today": "今天"
   },
   "flags": {
-    "closedBySpecialHours": {
-      "hint": "這個時段已設為臨時公休，請在本頁上方按「取消並通知」",
-      "label": "臨時公休"
+    "closedBy": {
+      "openingHours": {
+        "hint": "這個時段不在每週營業時間內，請在本頁上方按「取消並通知」",
+        "label": "非營業時間"
+      },
+      "specialHours": {
+        "hint": "這個時段已設為臨時公休，請在本頁上方按「取消並通知」",
+        "label": "臨時公休"
+      }
     },
     "kept": "已確認會來",
     "overdue": {
