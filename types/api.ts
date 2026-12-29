@@ -2598,7 +2598,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** 取得品牌目錄影片或 3D 模型的上傳網址 */
+    /** 取得品牌目錄、輪播圖與門市照片的影片或 3D 模型上傳網址 */
     post: operations["CatalogMediaUploadsController_createAdmin"];
     delete?: never;
     options?: never;
@@ -11752,8 +11752,13 @@ export interface components {
       total: number;
     };
     PublicBannerResponseDto: {
-      id: string;
+      /** @description 圖片；影片與 3D 模型時是它的預覽圖 */
       imageUrl: string | null;
+      /** @enum {string} */
+      mediaType: "image" | "video" | "model";
+      /** @description 影片或 3D 模型的網址；mediaType 為 image 時為 null */
+      mediaUrl: string | null;
+      id: string;
       /** @description 依 lang 取出的替代文字 */
       alt: string;
       url: string | null;
@@ -11766,8 +11771,15 @@ export interface components {
       "zh-TW"?: string;
     };
     CreateBannerDto: {
-      /** @description 上傳端點回傳的圖片網址 */
+      /** @description 上傳端點回傳的圖片網址；影片與 3D 模型時是它的預覽圖 */
       image: string;
+      /**
+       * @description 要和 mediaUrl 一起帶；新增時未帶為 image
+       * @enum {string}
+       */
+      mediaType?: "image" | "video" | "model";
+      /** @description 從 media-uploads 取得並上傳完的影片或 3D 模型網址；mediaType 為 image 時不帶 */
+      mediaUrl?: string | null;
       /**
        * @example {
        *       "zh-TW": "秋季新品上市",
@@ -11789,8 +11801,13 @@ export interface components {
       sortOrder?: number;
     };
     BannerResponseDto: {
-      id: string;
+      /** @description 圖片；影片與 3D 模型時是它的預覽圖 */
       imageUrl: string | null;
+      /** @enum {string} */
+      mediaType: "image" | "video" | "model";
+      /** @description 影片或 3D 模型的網址；mediaType 為 image 時為 null */
+      mediaUrl: string | null;
+      id: string;
       alt?: components["schemas"]["LocalizedTextDto"] | null;
       url?: string | null;
       isActive: boolean;
@@ -11832,8 +11849,15 @@ export interface components {
       ids: string[];
     };
     UpdateBannerDto: {
-      /** @description 上傳端點回傳的圖片網址 */
+      /** @description 上傳端點回傳的圖片網址；影片與 3D 模型時是它的預覽圖 */
       image?: string;
+      /**
+       * @description 要和 mediaUrl 一起帶；新增時未帶為 image
+       * @enum {string}
+       */
+      mediaType?: "image" | "video" | "model";
+      /** @description 從 media-uploads 取得並上傳完的影片或 3D 模型網址；mediaType 為 image 時不帶 */
+      mediaUrl?: string | null;
       /**
        * @example {
        *       "zh-TW": "秋季新品上市",
@@ -13323,7 +13347,7 @@ export interface components {
       headers: {
         [key: string]: string;
       };
-      /** @description 上傳完後寫入 media[].url 的網址 */
+      /** @description 上傳完後寫入 media[].url 或 mediaUrl 的網址 */
       url: string;
     };
     /** @enum {string} */
@@ -22978,14 +23002,26 @@ export interface components {
       data: components["schemas"]["StoreLayoutDataDto"];
     };
     PublicStorePhotoResponseDto: {
-      id: string;
+      /** @description 圖片；影片與 3D 模型時是它的預覽圖 */
       imageUrl: string | null;
+      /** @enum {string} */
+      mediaType: "image" | "video" | "model";
+      /** @description 影片或 3D 模型的網址；mediaType 為 image 時為 null */
+      mediaUrl: string | null;
+      id: string;
       /** @description 依 lang 取出的替代文字 */
       alt: string;
     };
     CreateStorePhotoDto: {
-      /** @description 上傳端點回傳的圖片網址 */
+      /** @description 上傳端點回傳的圖片網址；影片與 3D 模型時是它的預覽圖 */
       image: string;
+      /**
+       * @description 要和 mediaUrl 一起帶；新增時未帶為 image
+       * @enum {string}
+       */
+      mediaType?: "image" | "video" | "model";
+      /** @description 從 media-uploads 取得並上傳完的影片或 3D 模型網址；mediaType 為 image 時不帶 */
+      mediaUrl?: string | null;
       /**
        * @description 替代文字
        * @example {
@@ -22999,8 +23035,13 @@ export interface components {
       sortOrder?: number;
     };
     StorePhotoResponseDto: {
-      id: string;
+      /** @description 圖片；影片與 3D 模型時是它的預覽圖 */
       imageUrl: string | null;
+      /** @enum {string} */
+      mediaType: "image" | "video" | "model";
+      /** @description 影片或 3D 模型的網址；mediaType 為 image 時為 null */
+      mediaUrl: string | null;
+      id: string;
       alt: components["schemas"]["LocalizedTextDto"];
       isActive: boolean;
       sortOrder: number;
@@ -23021,8 +23062,15 @@ export interface components {
       ids: string[];
     };
     UpdateStorePhotoDto: {
-      /** @description 上傳端點回傳的圖片網址 */
+      /** @description 上傳端點回傳的圖片網址；影片與 3D 模型時是它的預覽圖 */
       image?: string;
+      /**
+       * @description 要和 mediaUrl 一起帶；新增時未帶為 image
+       * @enum {string}
+       */
+      mediaType?: "image" | "video" | "model";
+      /** @description 從 media-uploads 取得並上傳完的影片或 3D 模型網址；mediaType 為 image 時不帶 */
+      mediaUrl?: string | null;
       /**
        * @description 替代文字
        * @example {
@@ -45872,6 +45920,15 @@ export const userSessionFilterFieldValues: ReadonlyArray<
 export const userSessionSortFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["UserSessionSortField"]
 > = ["userAgent", "ipAddress", "createdAt", "expiresAt"];
+export const publicBannerResponseDtoMediaTypeValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["PublicBannerResponseDto"]["mediaType"]
+> = ["image", "video", "model"];
+export const createBannerDtoMediaTypeValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["CreateBannerDto"]["mediaType"]
+> = ["image", "video", "model"];
+export const bannerResponseDtoMediaTypeValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["BannerResponseDto"]["mediaType"]
+> = ["image", "video", "model"];
 export const bannerFilterFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["BannerFilterField"]
 > = [
@@ -45896,6 +45953,9 @@ export const bannerSortFieldValues: ReadonlyArray<
   "createdAt",
   "updatedAt",
 ];
+export const updateBannerDtoMediaTypeValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["UpdateBannerDto"]["mediaType"]
+> = ["image", "video", "model"];
 export const imageOrphanKindDtoKindValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["ImageOrphanKindDto"]["kind"]
 > = [
@@ -47982,12 +48042,24 @@ export const storeLayoutItemKindValues: ReadonlyArray<
   "plant",
   "lawn",
 ];
+export const publicStorePhotoResponseDtoMediaTypeValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["PublicStorePhotoResponseDto"]["mediaType"]
+> = ["image", "video", "model"];
+export const createStorePhotoDtoMediaTypeValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["CreateStorePhotoDto"]["mediaType"]
+> = ["image", "video", "model"];
+export const storePhotoResponseDtoMediaTypeValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["StorePhotoResponseDto"]["mediaType"]
+> = ["image", "video", "model"];
 export const storePhotoFilterFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["StorePhotoFilterField"]
 > = ["alt", "isActive", "createdAt", "updatedAt"];
 export const storePhotoSortFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["StorePhotoSortField"]
 > = ["alt", "isActive", "createdAt", "updatedAt"];
+export const updateStorePhotoDtoMediaTypeValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["UpdateStorePhotoDto"]["mediaType"]
+> = ["image", "video", "model"];
 export const tabletPairingStatusValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["TabletPairingStatus"]
 > = ["pending", "approved"];

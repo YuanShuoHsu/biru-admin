@@ -210,6 +210,7 @@
     },
     "helperText": "The first image is the cover, used in menu lists, the cart and orders. Add up to {max} more for guests to swipe through when they open the item. Videos can be up to {maxSeconds} seconds and are converted for the web automatically. 3D models must be .glb files.",
     "max": "Only {max} are allowed besides the cover. The rest were not added.",
+    "maxSingle": "Only one is allowed. The rest were not added.",
     "move": "Drag to reorder",
     "playVideo": "Play video",
     "preview": "Preview",
@@ -217,6 +218,11 @@
     "replace": "Replace file",
     "replaceImage": "Replace preview image",
     "setAsCover": "Set as cover",
+    "types": {
+      "image": "Image",
+      "model": "3D model",
+      "video": "Video"
+    },
     "viewModel": "View 3D model"
   },
   "modifierGroups": {

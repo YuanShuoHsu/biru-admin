@@ -210,6 +210,7 @@
     },
     "helperText": "第一張是封面，菜單列表、購物車和訂單都用它。封面之外最多 {max} 個，客人點開品項時可以左右滑著看。影片最長 {maxSeconds} 秒，會自動轉成網頁用的格式；3D 模型請用 .glb 檔。",
     "max": "封面之外最多 {max} 個，多的沒有加入。",
+    "maxSingle": "只能放一個，多的沒有加入。",
     "move": "拖曳排序",
     "playVideo": "播放影片",
     "preview": "預覽",
@@ -217,6 +218,11 @@
     "replace": "更換檔案",
     "replaceImage": "更換預覽圖",
     "setAsCover": "設為封面",
+    "types": {
+      "image": "圖片",
+      "model": "3D 模型",
+      "video": "影片"
+    },
     "viewModel": "查看 3D 模型"
   },
   "modifierGroups": {

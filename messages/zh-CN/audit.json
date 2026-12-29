@@ -136,6 +136,8 @@
     "maxPartySize": "最多人数",
     "maxRank": "前几名",
     "maxSelectionCount": "最多选择数量",
+    "mediaType": "媒体类型",
+    "mediaUrl": "视频或 3D 模型网址",
     "member": "成员",
     "memberRole": "组织角色",
     "menu": "菜单",
