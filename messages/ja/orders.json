@@ -329,6 +329,14 @@
     "moreOrders": "この下にあと {count} 件の注文があります",
     "orderCount": "{count} 件の注文",
     "ownCup": "マイカップ：カップを受け取ってから作る",
+    "prepare": {
+      "done": "完了",
+      "label": "できました",
+      "ready": "{orderNumber} 番は受け取り可能になりました",
+      "undo": "元に戻す",
+      "undone": "{orderNumber} 番を元に戻しました",
+      "waiting": "{orderNumber} 番はこのステーションで完了しました。ほかのステーションを待っています"
+    },
     "refunded": "返金済み",
     "sound": {
       "hint": "「開始」を押すと、新しい注文が入ったときに通知音が鳴ります",

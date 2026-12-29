@@ -329,6 +329,14 @@
     "moreOrders": "{count, plural, one {# more order below} other {# more orders below}}",
     "orderCount": "{count, plural, one {# order} other {# orders}}",
     "ownCup": "Customer's own cup: make it once you have the cup",
+    "prepare": {
+      "done": "Done",
+      "label": "Ready",
+      "ready": "Order {orderNumber} is ready for pickup",
+      "undo": "Undo",
+      "undone": "Order {orderNumber} is back on this screen",
+      "waiting": "Order {orderNumber} is done here and waiting for the other stations"
+    },
     "refunded": "Refunded",
     "sound": {
       "hint": "Press Start to play a sound when a new order arrives",

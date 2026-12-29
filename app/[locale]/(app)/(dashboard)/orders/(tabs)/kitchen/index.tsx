@@ -1,7 +1,8 @@
 "use client";
 
 import { useNow, useTranslations } from "next-intl";
-import { useEffect, useRef } from "react";
+import { closeSnackbar, enqueueSnackbar } from "notistack";
+import { useEffect, useRef, useState } from "react";
 import useSWR from "swr";
 
 import { MODE_COLORS } from "@/constants/orderMode";
@@ -24,7 +25,9 @@ import { StyledTextField } from "@/components/OrganizationSelect";
 
 import {
   Alert,
+  Button,
   Card,
+  CardActions,
   CardContent,
   Chip,
   Grid,
@@ -39,11 +42,14 @@ import { styled } from "@mui/material/styles";
 import type {
   KitchenOrderItem,
   KitchenOrderResponse,
+  KitchenPreparationResponse,
   KitchenStation,
 } from "@/types/orders";
 import type { Organization } from "@/types/organizations";
 
 import { playChime } from "@/utils/chime";
+import { getErrorMessage } from "@/utils/errors";
+import { fetcher } from "@/utils/fetcher";
 import { getHref } from "@/utils/href";
 import { rememberKitchenStation } from "@/utils/kitchenStation";
 import {
@@ -53,6 +59,7 @@ import {
 } from "@/utils/orderWait";
 
 const POLL_INTERVAL_MS = 15_000;
+const UNDO_DURATION_MS = 10_000;
 
 const hasOwnCup = ({ addOns, modifiers }: KitchenOrderItem) =>
   [modifiers, ...(addOns || []).map((addOn) => addOn.modifiers)].some(
@@ -67,8 +74,14 @@ const WaitCard = styled(Card, {
     ? theme.vars.palette[waitColor].main
     : theme.vars.palette.divider,
   borderWidth: 3,
+  display: "flex",
+  flexDirection: "column",
   height: "100%",
 }));
+
+const OrderCardContent = styled(CardContent)({
+  flex: 1,
+});
 
 const HeaderStack = styled(Stack)(({ theme }) => ({
   alignItems: "center",
@@ -140,13 +153,12 @@ const OrdersKitchen = ({
 
   const kitchenUrl = getHref(`${ordersUrl}/kitchen`, { stationId });
 
-  const { data: orders = initialOrders } = useSWR<KitchenOrderResponse[]>(
-    kitchenUrl,
-    {
-      fallbackData: initialOrders,
-      refreshInterval: isConnected ? 0 : POLL_INTERVAL_MS,
-    },
-  );
+  const { data: orders = initialOrders, mutate } = useSWR<
+    KitchenOrderResponse[]
+  >(kitchenUrl, {
+    fallbackData: initialOrders,
+    refreshInterval: isConnected ? 0 : POLL_INTERVAL_MS,
+  });
 
   useEffect(() => {
     if (stations && requestedStationId)
@@ -188,11 +200,79 @@ const OrdersKitchen = ({
     );
   };
 
+  const [preparingOrderIds, setPreparingOrderIds] = useState<
+    ReadonlySet<string>
+  >(new Set());
+
+  const handleUndoPrepare = async ({
+    id,
+    orderNumber,
+  }: KitchenOrderResponse) => {
+    try {
+      await fetcher(getHref(`${ordersUrl}/${id}/preparation`, { stationId }), {
+        method: "DELETE",
+      });
+      enqueueSnackbar(tOrders("kitchen.prepare.undone", { orderNumber }));
+    } catch (error) {
+      enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+    } finally {
+      await mutate();
+    }
+  };
+
+  const handlePrepare = async (order: KitchenOrderResponse) => {
+    const { id, orderNumber } = order;
+    setPreparingOrderIds((ids) => new Set(ids).add(id));
+
+    try {
+      const { orderStatus } = await fetcher<KitchenPreparationResponse>(
+        `${ordersUrl}/${id}/preparation`,
+        {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ stationId }),
+        },
+      );
+
+      if (orderStatus === "OrderPickupAvailable")
+        enqueueSnackbar(tOrders("kitchen.prepare.ready", { orderNumber }), {
+          variant: "success",
+        });
+      else
+        enqueueSnackbar(tOrders("kitchen.prepare.waiting", { orderNumber }), {
+          action: (snackbarId) => (
+            <Button
+              color="inherit"
+              onClick={() => {
+                closeSnackbar(snackbarId);
+                void handleUndoPrepare(order);
+              }}
+              size="small"
+            >
+              {tOrders("kitchen.prepare.undo")}
+            </Button>
+          ),
+          autoHideDuration: UNDO_DURATION_MS,
+          variant: "success",
+        });
+    } catch (error) {
+      enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+    } finally {
+      await mutate();
+      setPreparingOrderIds((ids) => {
+        const rest = new Set(ids);
+        rest.delete(id);
+
+        return rest;
+      });
+    }
+  };
+
   const allDayCounts = new Map<string, { label: string; quantity: number }>();
   for (const { items } of orders)
     for (const item of items) {
       const remaining = item.orderQuantity - item.refundedQuantity;
-      if (remaining <= 0) continue;
+      if (remaining <= 0 || item.isPrepared) continue;
 
       for (const { comboGroupId, menuItemId, menuItemName, modifiers } of [
         { ...item, comboGroupId: undefined },
@@ -229,11 +309,11 @@ const OrdersKitchen = ({
     return (
       <ListItem key={item.id}>
         <ItemText
-          done={refunded}
+          done={refunded || item.isPrepared}
           primary={`${item.menuItemName} ${tCommon("multiply")} ${item.orderQuantity - item.refundedQuantity}`}
           secondary={
-            refunded ? (
-              tOrders("kitchen.refunded")
+            refunded || item.isPrepared ? (
+              tOrders(refunded ? "kitchen.refunded" : "kitchen.prepare.done")
             ) : (
               <ItemDetailStack>
                 {hasOwnCup(item) && (
@@ -319,7 +399,7 @@ const OrdersKitchen = ({
           return (
             <Grid key={order.id} size={{ xs: 12, sm: 6, md: 4, xl: 3 }}>
               <WaitCard variant="outlined" waitColor={waitColor}>
-                <CardContent>
+                <OrderCardContent>
                   <HeaderStack direction="row">
                     <Typography variant="h4">{order.orderNumber}</Typography>
                     <Chip
@@ -337,7 +417,18 @@ const OrdersKitchen = ({
                   <ItemList itemIds={order.items.map(({ id }) => id)}>
                     {order.items.map(renderItem)}
                   </ItemList>
-                </CardContent>
+                </OrderCardContent>
+                <CardActions>
+                  <Button
+                    fullWidth
+                    loading={preparingOrderIds.has(order.id)}
+                    onClick={() => handlePrepare(order)}
+                    size="large"
+                    variant="contained"
+                  >
+                    {tOrders("kitchen.prepare.label")}
+                  </Button>
+                </CardActions>
               </WaitCard>
             </Grid>
           );
