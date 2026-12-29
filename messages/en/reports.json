@@ -254,6 +254,16 @@
     },
     "unpricedItems": "{count, plural, one {# item has} other {# items have}} no recipe or a recipe with unpriced ingredients, so the cost isn't set and {count, plural, one {it is} other {they are}} left out of the quadrants and thresholds."
   },
+  "offPeakHours": {
+    "average": "{count, number} orders per hour on average",
+    "insufficient": "There are not enough orders yet, or the store has been open for less than 4 weeks, so quiet hours can’t be determined.",
+    "legend": "Outlined hours are suggested",
+    "none": "No clearly quiet hours.",
+    "note": "Average orders per hour, by the time orders were placed from {since} to {until}. Staff orders and prepaid ticket purchases are excluded. Hours are suggested when orders stay below half the average for at least 2 hours in a row.",
+    "suggested": "Hours to consider for a promotion: {hours}",
+    "table": "Average orders per hour by day of the week",
+    "title": "Quiet hours"
+  },
   "operatingCosts": {
     "actions": {
       "create": {
@@ -321,6 +331,13 @@
     "noJobTitle": "No job title",
     "total": "Personnel cost",
     "unpublished": "{count, plural, one {# employee} other {# employees}} active this month without a published payslip {count, plural, one {is} other {are}} not included."
+  },
+  "promotions": {
+    "discount": "Total discount",
+    "name": "Promotion name",
+    "note": "Total discount is what customers saved through promotions. It excludes coupons, staff discounts and staff meals. Refunded items are deducted on the day of the refund.",
+    "orders": "Orders",
+    "quantity": "Discounted items"
   },
   "referrals": {
     "label": "Referrals",
@@ -398,6 +415,7 @@
     "invoices": "Invoices",
     "menuEngineering": "Item profitability",
     "personnel": "Personnel cost",
+    "promotions": "Promotions",
     "sales": "Sales",
     "staffMeals": "Staff meals"
   },
