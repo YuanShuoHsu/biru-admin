@@ -46,8 +46,9 @@ import {
 import type { CatalogItem, CatalogSection } from "@/types/catalog";
 import type { Coupon, CreateCouponDto, UpdateCouponDto } from "@/types/coupons";
 import type { OrganizationResponse } from "@/types/organizations";
+import type { CreatePartnerCodeDto } from "@/types/partners";
 
-import { isSystemIssued } from "@/utils/coupons";
+import { isManagedElsewhere } from "@/utils/coupons";
 import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
 import { localize } from "@/utils/locale";
@@ -81,6 +82,17 @@ const LINKED_FIELDS: (keyof CouponFormValues)[][] = [
     "pointsCost",
   ],
 ];
+
+// 合作碼的會員限制與發放方式由後端固定，帶了會被拒絕
+const PARTNER_CODE_EXCLUDED_FIELDS = new Set<keyof CreateCouponDto>([
+  "isActive",
+  "isClaimable",
+  "isPublic",
+  "issueMinSpend",
+  "issueTrigger",
+  "perUserLimit",
+  "pointsCost",
+]);
 
 const StyledGrid = styled(Grid)({
   width: "100%",
@@ -123,16 +135,25 @@ const isUsableIn =
 interface CouponDialogProps {
   coupon: Coupon | null;
   mutate: () => void;
+  isTreat?: boolean;
   organizations: OrganizationResponse[];
+  partnerId?: string;
 }
 
-const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
+const CouponDialog = ({
+  coupon,
+  isTreat = false,
+  mutate,
+  organizations,
+  partnerId,
+}: CouponDialogProps) => {
   const { closeDialog, setDialog } = useDialogStore((state) => state);
 
   const locale = useLocale();
 
   const tCommon = useTranslations("common");
   const tCoupons = useTranslations("coupons");
+  const tPartners = useTranslations("partners");
 
   const couponFormSchema = useCouponFormSchema(coupon ?? undefined);
   const {
@@ -302,7 +323,7 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
     try {
       setDialog({ confirmLoading: true });
 
-      const body: CreateCouponDto = {
+      const couponBody: CreateCouponDto = {
         applicableOrganizationIds: values.applicableOrganizationIds.length
           ? values.applicableOrganizationIds
           : null,
@@ -337,6 +358,16 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
         validFrom: values.validFrom || null,
         validThrough: values.validThrough || null,
       };
+      const body = partnerId
+        ? (Object.fromEntries(
+            Object.entries(couponBody).filter(
+              ([field]) =>
+                !PARTNER_CODE_EXCLUDED_FIELDS.has(
+                  field as keyof CreateCouponDto,
+                ),
+            ),
+          ) as CreatePartnerCodeDto)
+        : couponBody;
 
       const isChanged = (field: keyof CouponFormValues) =>
         (
@@ -354,19 +385,29 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
         return;
       }
 
-      await fetcher(coupon ? `/api/coupons/${coupon.id}` : "/api/coupons", {
+      const path = partnerId
+        ? `/api/partners/${partnerId}/codes`
+        : "/api/coupons";
+
+      await fetcher(coupon ? `${path}/${coupon.id}` : path, {
         method: coupon ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(coupon ? changes : body),
+        body: JSON.stringify(
+          coupon ? changes : isTreat ? { ...body, isTreat } : body,
+        ),
       });
 
       enqueueSnackbar(
-        tCoupons(
-          coupon
-            ? "actions.updateCoupon.success"
-            : "actions.createCoupon.success",
-          { code: values.code },
-        ),
+        partnerId
+          ? tPartners(`codes.actions.${coupon ? "update" : "create"}.success`, {
+              code: values.code,
+            })
+          : tCoupons(
+              coupon
+                ? "actions.updateCoupon.success"
+                : "actions.createCoupon.success",
+              { code: values.code },
+            ),
         { variant: "success" },
       );
 
@@ -672,74 +713,80 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
         value={minSubtotal}
         valueIsNumericString
       />
-      <StyledGrid container spacing={2}>
-        <Grid size={{ xs: 12, sm: 6 }}>
-          <NumberSpinner
-            clearable
-            error={!!errors.totalLimit}
-            fullWidth
-            helperText={errors.totalLimit?.message}
-            label={`${tCoupons("totalLimit.label")} ${tCommon("optional")}`}
-            max={TOTAL_LIMIT_MAX}
-            min={1}
-            onValueChange={(value) =>
-              setValue("totalLimit", value != null ? String(value) : "", {
-                shouldDirty: true,
-                shouldValidate: isSubmitted,
-              })
-            }
-            placeholder={tCoupons("totalLimit.placeholder")}
-            value={totalLimit !== "" ? Number(totalLimit) : null}
-          />
-        </Grid>
-        <Grid size={{ xs: 12, sm: 6 }}>
-          <NumberSpinner
-            clearable
-            error={!!errors.perUserLimit}
-            fullWidth
-            helperText={
-              errors.perUserLimit?.message || tCoupons("perUserLimit.hint")
-            }
-            label={`${tCoupons("perUserLimit.label")} ${tCommon("optional")}`}
-            max={PER_USER_LIMIT_MAX}
-            min={1}
-            onValueChange={(value) => {
-              setValue("perUserLimit", value != null ? String(value) : "", {
-                shouldDirty: true,
-                shouldValidate: isSubmitted,
-              });
-              // 每人上限僅會員可用：設定後強制關閉公開
-              if (value != null)
-                setValue("isPublic", false, { shouldDirty: true });
-            }}
-            placeholder={tCoupons("perUserLimit.placeholder")}
-            value={perUserLimit !== "" ? Number(perUserLimit) : null}
-          />
-        </Grid>
-      </StyledGrid>
-      <StyledGrid container spacing={2}>
-        <Grid size={{ xs: 12, sm: 6 }}>
-          <NumberSpinner
-            clearable
-            error={!!errors.pointsCost}
-            fullWidth
-            helperText={
-              errors.pointsCost?.message || tCoupons("pointsCost.hint")
-            }
-            label={`${tCoupons("pointsCost.label")} ${tCommon("optional")}`}
-            max={POINTS_COST_MAX}
-            min={1}
-            onValueChange={(value) =>
-              setValue("pointsCost", value != null ? String(value) : "", {
-                shouldDirty: true,
-                shouldValidate: isSubmitted,
-              })
-            }
-            placeholder={tCoupons("pointsCost.placeholder")}
-            value={pointsCost !== "" ? Number(pointsCost) : null}
-          />
-        </Grid>
-      </StyledGrid>
+      {!isTreat && (
+        <StyledGrid container spacing={2}>
+          <Grid size={{ xs: 12, sm: 6 }}>
+            <NumberSpinner
+              clearable
+              error={!!errors.totalLimit}
+              fullWidth
+              helperText={errors.totalLimit?.message}
+              label={`${tCoupons("totalLimit.label")} ${tCommon("optional")}`}
+              max={TOTAL_LIMIT_MAX}
+              min={1}
+              onValueChange={(value) =>
+                setValue("totalLimit", value != null ? String(value) : "", {
+                  shouldDirty: true,
+                  shouldValidate: isSubmitted,
+                })
+              }
+              placeholder={tCoupons("totalLimit.placeholder")}
+              value={totalLimit !== "" ? Number(totalLimit) : null}
+            />
+          </Grid>
+          {!partnerId && (
+            <Grid size={{ xs: 12, sm: 6 }}>
+              <NumberSpinner
+                clearable
+                error={!!errors.perUserLimit}
+                fullWidth
+                helperText={
+                  errors.perUserLimit?.message || tCoupons("perUserLimit.hint")
+                }
+                label={`${tCoupons("perUserLimit.label")} ${tCommon("optional")}`}
+                max={PER_USER_LIMIT_MAX}
+                min={1}
+                onValueChange={(value) => {
+                  setValue("perUserLimit", value != null ? String(value) : "", {
+                    shouldDirty: true,
+                    shouldValidate: isSubmitted,
+                  });
+                  // 每人上限僅會員可用：設定後強制關閉公開
+                  if (value != null)
+                    setValue("isPublic", false, { shouldDirty: true });
+                }}
+                placeholder={tCoupons("perUserLimit.placeholder")}
+                value={perUserLimit !== "" ? Number(perUserLimit) : null}
+              />
+            </Grid>
+          )}
+        </StyledGrid>
+      )}
+      {!partnerId && (
+        <StyledGrid container spacing={2}>
+          <Grid size={{ xs: 12, sm: 6 }}>
+            <NumberSpinner
+              clearable
+              error={!!errors.pointsCost}
+              fullWidth
+              helperText={
+                errors.pointsCost?.message || tCoupons("pointsCost.hint")
+              }
+              label={`${tCoupons("pointsCost.label")} ${tCommon("optional")}`}
+              max={POINTS_COST_MAX}
+              min={1}
+              onValueChange={(value) =>
+                setValue("pointsCost", value != null ? String(value) : "", {
+                  shouldDirty: true,
+                  shouldValidate: isSubmitted,
+                })
+              }
+              placeholder={tCoupons("pointsCost.placeholder")}
+              value={pointsCost !== "" ? Number(pointsCost) : null}
+            />
+          </Grid>
+        </StyledGrid>
+      )}
       <StyledGrid container spacing={2}>
         <Grid size={{ xs: 12, sm: 6 }}>
           <DateTimePicker
@@ -804,149 +851,157 @@ const CouponDialog = ({ coupon, mutate, organizations }: CouponDialogProps) => {
           />
         </Grid>
       </StyledGrid>
-      <StyledGrid container spacing={2}>
-        <Grid size={{ xs: 12, sm: 6 }}>
-          <TextField
-            disabled={isPointsRedeem}
-            fullWidth
-            helperText={
-              isPointsRedeem
+      {!partnerId && (
+        <>
+          <StyledGrid container spacing={2}>
+            <Grid size={{ xs: 12, sm: 6 }}>
+              <TextField
+                disabled={isPointsRedeem}
+                fullWidth
+                helperText={
+                  isPointsRedeem
+                    ? tCoupons("pointsCost.exclusiveHint")
+                    : tCoupons(`issueTrigger.hint.${issueTrigger}`)
+                }
+                label={tCoupons("issueTrigger.label")}
+                onChange={(e) =>
+                  setValue(
+                    "issueTrigger",
+                    e.target.value as CouponFormValues["issueTrigger"],
+                    { shouldDirty: true, shouldValidate: isSubmitted },
+                  )
+                }
+                select
+                value={isPointsRedeem ? "none" : issueTrigger}
+              >
+                {issueTriggerOptions
+                  .filter((value) => !isManagedElsewhere(value))
+                  .map((value) => (
+                    <MenuItem key={value} value={value}>
+                      {tCoupons(`issueTrigger.${value}`)}
+                    </MenuItem>
+                  ))}
+              </TextField>
+            </Grid>
+            {issueTrigger === "spend" && !isPointsRedeem && (
+              <Grid size={{ xs: 12, sm: 6 }}>
+                <NumericFormat
+                  allowNegative={false}
+                  customInput={TextField}
+                  decimalScale={2}
+                  error={!!errors.issueMinSpend}
+                  fullWidth
+                  helperText={errors.issueMinSpend?.message}
+                  isAllowed={({ floatValue }) =>
+                    floatValue === undefined || floatValue <= 99999999.99
+                  }
+                  label={tCoupons("issueMinSpend.label")}
+                  name="issueMinSpend"
+                  onValueChange={({ value }) =>
+                    setValue("issueMinSpend", value, {
+                      shouldDirty: true,
+                      shouldValidate: isSubmitted,
+                    })
+                  }
+                  placeholder={tCoupons("issueMinSpend.placeholder")}
+                  required
+                  slotProps={{
+                    input: {
+                      endAdornment: (
+                        <InputAdornment position="end">
+                          {currency}
+                        </InputAdornment>
+                      ),
+                    },
+                  }}
+                  thousandSeparator=","
+                  value={issueMinSpend}
+                  valueIsNumericString
+                />
+              </Grid>
+            )}
+          </StyledGrid>
+          <FormControl>
+            <StyledFormControlLabel
+              control={
+                <Switch
+                  checked={isActive}
+                  onChange={(_, checked) =>
+                    setValue("isActive", checked, { shouldDirty: true })
+                  }
+                />
+              }
+              label={tCoupons("isActive.label")}
+            />
+            <FormHelperText>{tCoupons("isActive.helperText")}</FormHelperText>
+          </FormControl>
+          <FormControl>
+            <StyledFormControlLabel
+              control={
+                <Switch
+                  checked={isClaimable && !isPointsRedeem}
+                  disabled={isPointsRedeem}
+                  onChange={(_, checked) =>
+                    setValue("isClaimable", checked, { shouldDirty: true })
+                  }
+                />
+              }
+              label={tCoupons("isClaimable.label")}
+            />
+            <FormHelperText>
+              {isPointsRedeem
                 ? tCoupons("pointsCost.exclusiveHint")
-                : tCoupons(`issueTrigger.hint.${issueTrigger}`)
+                : tCoupons("isClaimable.helperText")}
+            </FormHelperText>
+          </FormControl>
+          <FormControl>
+            <StyledFormControlLabel
+              control={
+                <Switch
+                  checked={isPublic && !isPointsRedeem && !hasPerUserLimit}
+                  disabled={isPointsRedeem || hasPerUserLimit}
+                  onChange={(_, checked) =>
+                    setValue("isPublic", checked, { shouldDirty: true })
+                  }
+                />
+              }
+              label={tCoupons("isPublic.label")}
+            />
+            <FormHelperText>
+              {isPointsRedeem
+                ? tCoupons("pointsCost.exclusiveHint")
+                : hasPerUserLimit
+                  ? tCoupons("isPublic.exclusiveHint")
+                  : issueTrigger === "none" && !isClaimable
+                    ? tCoupons("isPublic.helperText")
+                    : tCoupons("isPublic.walletOnlyHelperText")}
+            </FormHelperText>
+          </FormControl>
+        </>
+      )}
+      {!isTreat && (
+        <FormControl>
+          <StyledFormControlLabel
+            control={
+              <Switch
+                checked={newCustomerOnly && !isIssuedAfterPurchase}
+                disabled={isIssuedAfterPurchase}
+                onChange={(_, checked) =>
+                  setValue("newCustomerOnly", checked, { shouldDirty: true })
+                }
+              />
             }
-            label={tCoupons("issueTrigger.label")}
-            onChange={(e) =>
-              setValue(
-                "issueTrigger",
-                e.target.value as CouponFormValues["issueTrigger"],
-                { shouldDirty: true, shouldValidate: isSubmitted },
-              )
-            }
-            select
-            value={isPointsRedeem ? "none" : issueTrigger}
-          >
-            {issueTriggerOptions
-              .filter((value) => !isSystemIssued(value))
-              .map((value) => (
-                <MenuItem key={value} value={value}>
-                  {tCoupons(`issueTrigger.${value}`)}
-                </MenuItem>
-              ))}
-          </TextField>
-        </Grid>
-        {issueTrigger === "spend" && !isPointsRedeem && (
-          <Grid size={{ xs: 12, sm: 6 }}>
-            <NumericFormat
-              allowNegative={false}
-              customInput={TextField}
-              decimalScale={2}
-              error={!!errors.issueMinSpend}
-              fullWidth
-              helperText={errors.issueMinSpend?.message}
-              isAllowed={({ floatValue }) =>
-                floatValue === undefined || floatValue <= 99999999.99
-              }
-              label={tCoupons("issueMinSpend.label")}
-              name="issueMinSpend"
-              onValueChange={({ value }) =>
-                setValue("issueMinSpend", value, {
-                  shouldDirty: true,
-                  shouldValidate: isSubmitted,
-                })
-              }
-              placeholder={tCoupons("issueMinSpend.placeholder")}
-              required
-              slotProps={{
-                input: {
-                  endAdornment: (
-                    <InputAdornment position="end">{currency}</InputAdornment>
-                  ),
-                },
-              }}
-              thousandSeparator=","
-              value={issueMinSpend}
-              valueIsNumericString
-            />
-          </Grid>
-        )}
-      </StyledGrid>
-      <FormControl>
-        <StyledFormControlLabel
-          control={
-            <Switch
-              checked={isActive}
-              onChange={(_, checked) =>
-                setValue("isActive", checked, { shouldDirty: true })
-              }
-            />
-          }
-          label={tCoupons("isActive.label")}
-        />
-        <FormHelperText>{tCoupons("isActive.helperText")}</FormHelperText>
-      </FormControl>
-      <FormControl>
-        <StyledFormControlLabel
-          control={
-            <Switch
-              checked={isClaimable && !isPointsRedeem}
-              disabled={isPointsRedeem}
-              onChange={(_, checked) =>
-                setValue("isClaimable", checked, { shouldDirty: true })
-              }
-            />
-          }
-          label={tCoupons("isClaimable.label")}
-        />
-        <FormHelperText>
-          {isPointsRedeem
-            ? tCoupons("pointsCost.exclusiveHint")
-            : tCoupons("isClaimable.helperText")}
-        </FormHelperText>
-      </FormControl>
-      <FormControl>
-        <StyledFormControlLabel
-          control={
-            <Switch
-              checked={isPublic && !isPointsRedeem && !hasPerUserLimit}
-              disabled={isPointsRedeem || hasPerUserLimit}
-              onChange={(_, checked) =>
-                setValue("isPublic", checked, { shouldDirty: true })
-              }
-            />
-          }
-          label={tCoupons("isPublic.label")}
-        />
-        <FormHelperText>
-          {isPointsRedeem
-            ? tCoupons("pointsCost.exclusiveHint")
-            : hasPerUserLimit
-              ? tCoupons("isPublic.exclusiveHint")
-              : issueTrigger === "none" && !isClaimable
-                ? tCoupons("isPublic.helperText")
-                : tCoupons("isPublic.walletOnlyHelperText")}
-        </FormHelperText>
-      </FormControl>
-      <FormControl>
-        <StyledFormControlLabel
-          control={
-            <Switch
-              checked={newCustomerOnly && !isIssuedAfterPurchase}
-              disabled={isIssuedAfterPurchase}
-              onChange={(_, checked) =>
-                setValue("newCustomerOnly", checked, { shouldDirty: true })
-              }
-            />
-          }
-          label={tCoupons("newCustomerOnly.label")}
-        />
-        <FormHelperText>
-          {tCoupons(
-            isIssuedAfterPurchase
-              ? "newCustomerOnly.exclusiveHint"
-              : "newCustomerOnly.helperText",
-          )}
-        </FormHelperText>
-      </FormControl>
+            label={tCoupons("newCustomerOnly.label")}
+          />
+          <FormHelperText>
+            {tCoupons(
+              isIssuedAfterPurchase
+                ? "newCustomerOnly.exclusiveHint"
+                : "newCustomerOnly.helperText",
+            )}
+          </FormHelperText>
+        </FormControl>
+      )}
     </FormBox>
   );
 };

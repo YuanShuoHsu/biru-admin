@@ -4,6 +4,83 @@ import { withSentryConfig } from "@sentry/nextjs/config";
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
+const originOf = (url?: string) => (url ? [new URL(url).origin] : []);
+
+const API_ORIGINS = originOf(process.env.NEXT_PUBLIC_NEST_URL);
+const STORAGE_ORIGINS = originOf(process.env.S3_PUBLIC_URL);
+
+// 套件在 web worker 裡從這個網址載入自己，升級套件時要一起改版本
+const IMAGE_COMPRESSION_WORKER_URL =
+  "https://cdn.jsdelivr.net/npm/browser-image-compression@2.0.2/dist/browser-image-compression.js";
+
+// https://nextjs.org/docs/app/guides/content-security-policy#without-nonces
+const CONTENT_SECURITY_POLICY = {
+  "default-src": ["'self'"],
+  "script-src": [
+    "'self'",
+    "'unsafe-inline'",
+    "'wasm-unsafe-eval'",
+    ...(process.env.NODE_ENV === "development" ? ["'unsafe-eval'"] : []),
+    IMAGE_COMPRESSION_WORKER_URL,
+  ],
+  "style-src": ["'self'", "'unsafe-inline'", "https://*.ecpay.com.tw"],
+  "img-src": [
+    "'self'",
+    "blob:",
+    "data:",
+    ...STORAGE_ORIGINS,
+    "https://*.googleusercontent.com",
+    "https://*.ecpay.com.tw",
+  ],
+  "font-src": ["'self'", "https://*.ecpay.com.tw"],
+  "media-src": ["'self'", "blob:", ...STORAGE_ORIGINS],
+  "connect-src": [
+    "'self'",
+    "blob:",
+    "data:",
+    ...API_ORIGINS,
+    ...API_ORIGINS.map((origin) => origin.replace(/^http/, "ws")),
+    ...STORAGE_ORIGINS,
+    // https://supabase.com/docs/guides/storage/s3/authentication
+    // 影片與 3D 模型由瀏覽器直接上傳到 S3 端點，網域與公開網址不同
+    ...STORAGE_ORIGINS.map((origin) =>
+      origin.replace(/\.supabase\.co$/, ".storage.supabase.co"),
+    ),
+    ...originOf(process.env.NEXT_PUBLIC_SENTRY_DSN),
+  ],
+  "frame-src": ["https://www.google.com"],
+  "worker-src": ["'self'", "blob:"],
+  "form-action": ["'self'"],
+};
+
+const ENFORCED_POLICY = {
+  // 列印發票的 srcdoc iframe 會繼承這份政策，它的 <base> 指向綠界
+  "base-uri": ["'self'", "https://*.ecpay.com.tw"],
+  "frame-ancestors": ["'none'"],
+  "object-src": ["'none'"],
+};
+
+const toPolicy = (directives: Record<string, string[]>) =>
+  Object.entries(directives)
+    .map(([name, sources]) => [name, ...sources].join(" "))
+    .join("; ");
+
+const CONTENT_SECURITY_POLICY_HEADERS =
+  process.env.CSP_ENFORCE === "true"
+    ? [
+        {
+          key: "Content-Security-Policy",
+          value: toPolicy({ ...CONTENT_SECURITY_POLICY, ...ENFORCED_POLICY }),
+        },
+      ]
+    : [
+        { key: "Content-Security-Policy", value: toPolicy(ENFORCED_POLICY) },
+        {
+          key: "Content-Security-Policy-Report-Only",
+          value: toPolicy(CONTENT_SECURITY_POLICY),
+        },
+      ];
+
 const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
@@ -33,6 +110,12 @@ const nextConfig: NextConfig = {
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "X-Frame-Options", value: "DENY" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          {
+            key: "Permissions-Policy",
+            value:
+              "camera=(), geolocation=(self), microphone=(), browsing-topics=()",
+          },
+          ...CONTENT_SECURITY_POLICY_HEADERS,
         ],
       },
       {

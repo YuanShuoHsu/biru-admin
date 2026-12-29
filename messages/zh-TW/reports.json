@@ -321,6 +321,25 @@
     },
     "updatedAt": "更新時間"
   },
+  "partners": {
+    "allStores": "全部門市",
+    "claims": "領券會員",
+    "clicks": "連結點擊",
+    "commission": "分潤",
+    "empty": "這個月沒有用合作碼的訂單",
+    "label": "合作成效",
+    "month": "月份",
+    "newCustomers": "新客",
+    "note": "只計入用了合作碼並取餐的訂單，全額退款的不算；營收是折扣與退款後的含稅金額。連結點擊只供參考。招待成本依食譜計算，只算招待券抵掉的部分。",
+    "orders": "訂單",
+    "partner": "合作對象",
+    "refusals": "不符資格的會員",
+    "revenue": "實收營收",
+    "store": "門市",
+    "treatCost": "招待成本",
+    "treats": "招待",
+    "unpricedTreatItems": "{count} 項算不出成本"
+  },
   "personnel": {
     "employerInsurance": "雇主勞健保",
     "employerPension": "雇主勞退提繳",

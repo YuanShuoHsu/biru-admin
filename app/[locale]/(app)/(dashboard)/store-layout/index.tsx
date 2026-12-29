@@ -325,6 +325,27 @@ const subscribeFullscreen = (onChange: () => void) => {
 
 const subscribeNothing = () => () => {};
 
+const SOFTWARE_RENDERERS = /swiftshader|llvmpipe|basic render/i;
+
+let softwareRendered: boolean | undefined;
+
+// 沒有顯示卡時由 CPU 算圖，寫實模式一格要好幾秒，整頁會跟著卡住
+// https://developer.mozilla.org/en-US/docs/Web/API/WEBGL_debug_renderer_info
+const isSoftwareRendered = () => {
+  if (softwareRendered === undefined) {
+    const gl = document.createElement("canvas").getContext("webgl2");
+    const info = gl?.getExtension("WEBGL_debug_renderer_info");
+    const renderer: unknown = gl?.getParameter(
+      info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER,
+    );
+
+    softwareRendered = SOFTWARE_RENDERERS.test(String(renderer));
+    gl?.getExtension("WEBGL_lose_context")?.loseContext();
+  }
+
+  return softwareRendered;
+};
+
 const savesToPhotoLibrary = (file: File) =>
   window.matchMedia(STORE_LAYOUT_TOUCH_QUERY).matches &&
   Boolean(navigator.canShare?.({ files: [file] }));
@@ -697,6 +718,11 @@ const StoreLayout = ({
     () => document.fullscreenEnabled,
     () => false,
   );
+  const softwareRendered = useSyncExternalStore(
+    subscribeNothing,
+    isSoftwareRendered,
+    () => false,
+  );
   const [emulatedFullscreen, setEmulatedFullscreen] = useState(false);
 
   const fullscreen = nativeFullscreen || emulatedFullscreen;
@@ -729,7 +755,7 @@ const StoreLayout = ({
   const [focusFloor, setFocusFloor] = useState(true);
   const [showLabels, setShowLabels] = useState(true);
   const [showDimensions, setShowDimensions] = useState(true);
-  const [realistic, setRealistic] = useState(true);
+  const [realisticChoice, setRealistic] = useState<boolean | null>(null);
   const [visit, setVisit] = useState(0);
   const [view, setView] = useState<StoreLayoutView>("iso");
   const [nearbyTable, setNearbyTable] = useState<number | null>(null);
@@ -739,6 +765,8 @@ const StoreLayout = ({
 
   // https://nextjs.org/docs/app/guides/preserving-ui-state#expandable-ui-dropdowns-accordions-panels
   useLayoutEffect(() => () => setVisit((count) => count + 1), []);
+
+  const realistic = realisticChoice ?? !softwareRendered;
 
   const nearbyStatus = nearbyTable ? tableStatuses.get(nearbyTable) : undefined;
 
@@ -830,7 +858,7 @@ const StoreLayout = ({
 
     if (event.code === "KeyF" && shows("ground")) setFocusFloor((on) => !on);
 
-    if (event.code === "KeyR") setRealistic((on) => !on);
+    if (event.code === "KeyR") setRealistic(!realistic);
 
     if (event.code === "KeyN") setShowLabels((on) => !on);
 
