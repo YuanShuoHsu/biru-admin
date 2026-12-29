@@ -1,10 +1,15 @@
 import { type Page, expect, test } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 
-import type { Partner, PartnerCommissionPlan } from "@/types/partners";
+import type {
+  Partner,
+  PartnerCommissionPlan,
+  PartnerSettlement,
+} from "@/types/partners";
 
 import { storageStateOf } from "./auth";
-import { confirmDialog, openRowDialog, rowOf } from "./dialogs";
+import { confirmDialog, openFromRow, openRowDialog, rowOf } from "./dialogs";
+import { today } from "./staff";
 
 const API_URL = process.env.NEXT_PUBLIC_NEST_URL ?? "http://localhost:3001";
 const PARTNERS_URL = `${API_URL}/api/partners`;
@@ -223,4 +228,57 @@ test("sets up a partner with a commission plan and replaces its code", async ({
     await expect(rowOf(page, planName)).toHaveCount(0);
     expect(await findPlan()).toBeUndefined();
   });
+});
+
+test("records a commission payment and undoes it", async ({ page }) => {
+  const name = `E2E partner ${randomUUID().slice(0, 8)}`;
+  const unpaid: PartnerSettlement = {
+    carriedOver: -100,
+    clawback: -200,
+    commission: 30_300,
+    healthSupplement: 633,
+    id: randomUUID(),
+    month: "2026-11",
+    netPay: 26_367,
+    paidOn: null,
+    partnerId: randomUUID(),
+    partnerName: name,
+    payable: 30_000,
+    payeeType: "residentIndividual",
+    withholdingTax: 3_000,
+  };
+  let settlement = unpaid;
+  // 結算只由月初的排程產生，測試環境沒有資料，改由這裡回應
+  await page.route("**/api/partner-settlements?year=*", (route) =>
+    route.fulfill({ json: [settlement] }),
+  );
+  await page.route(
+    `**/api/partner-settlements/${unpaid.id}/payment`,
+    async (route) => {
+      const { paidOn }: Pick<PartnerSettlement, "paidOn"> =
+        route.request().method() === "PUT"
+          ? route.request().postDataJSON()
+          : { paidOn: null };
+      settlement = { ...unpaid, paidOn };
+      await route.fulfill({ json: settlement });
+    },
+  );
+  await page.goto("/en/partners/settlements?year=2026");
+  const row = rowOf(page, name);
+  await expect(row).toContainText("Unpaid");
+
+  const payment = await openFromRow(page, row, "Record payment");
+  for (const amount of ["30,000", "3,000", "633", "26,367"])
+    await expect(
+      payment.getByText(new RegExp(`TWD\\s${amount}$`)),
+    ).toBeVisible();
+  await confirmDialog(page, "Record payment");
+
+  await expect(row).not.toContainText("Unpaid");
+  expect(settlement.paidOn).toBe(today());
+
+  await openFromRow(page, row, "Undo payment");
+  await confirmDialog(page, "Undo payment");
+  await expect(row).toContainText("Unpaid");
+  expect(settlement.paidOn).toBeNull();
 });
