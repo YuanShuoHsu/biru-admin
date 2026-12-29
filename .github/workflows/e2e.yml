@@ -31,6 +31,9 @@ concurrency:
 jobs:
   changes:
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      statuses: write
     outputs:
       deferred: ${{ steps.files.outputs.deferred }}
       docs-only: ${{ steps.files.outputs.docs-only }}
@@ -58,6 +61,23 @@ jobs:
           [ -z "$API_REF" ] || exit 0
           api=$(gh api --method GET repos/YuanShuoHsu/biru-api/pulls -f state=open -f head="YuanShuoHsu:$HEAD_REF" --jq '.[0].number // empty')
           [ -z "$api" ] || echo "deferred=waiting for biru-api#$api" >> "$GITHUB_OUTPUT"
+      # 沒跑的測試不會回報，GitHub 只看已回報的檢查就在列表打勾，所以另外標成等待
+      # https://docs.github.com/en/rest/commits/statuses#create-a-commit-status
+      - name: Show skipped tests as pending
+        if: github.event_name == 'pull_request' && !inputs.api-ref
+        env:
+          CONTEXT: e2e pending
+          DEFERRED: ${{ steps.files.outputs.deferred }}
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [ -z "$DEFERRED" ]; then
+            reported=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/status" --jq '.statuses[] | select(.context == env.CONTEXT) | .state')
+            [ -n "$reported" ] || exit 0
+          fi
+          state=success
+          [ -z "$DEFERRED" ] || state=pending
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$SHA" --silent -f context="$CONTEXT" -f state="$state" -f description="$DEFERRED"
   shard:
     needs: changes
     if: ${{ needs.changes.outputs.docs-only != 'true' && !needs.changes.outputs.deferred }}
