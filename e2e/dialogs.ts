@@ -49,10 +49,16 @@ export const fillDate = async (
   label: string,
   digits: string,
 ) => {
-  await dialog
+  const month = dialog
     .getByRole("group", { name: label })
-    .getByRole("spinbutton", { name: "Month" })
-    .click();
+    .getByRole("spinbutton", { name: "Month" });
+  await month.click();
+  // 原本的日期是 29 到 31 日時，先打進較短的月份會變成不存在的日期而被清空，所以先清掉
+  await page.keyboard.press("ControlOrMeta+a");
+  await page.keyboard.press("Delete");
+  // 全選時沒有個別欄位可以點，先離開全選
+  await page.keyboard.press("ArrowLeft");
+  await month.click();
   await page.keyboard.type(digits);
 };
 
