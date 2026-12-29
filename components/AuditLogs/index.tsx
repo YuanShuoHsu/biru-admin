@@ -141,6 +141,8 @@ const FIELD_LABEL_KEYS = {
   "modifier.displayName": "field.modifierDisplayName",
   description: "field.description",
   image: "field.image",
+  mediaType: "field.mediaType",
+  mediaUrl: "field.mediaUrl",
   alt: "field.alt",
   brand: "field.brand",
   nutrition: "field.nutrition",

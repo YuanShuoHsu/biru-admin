@@ -3,6 +3,8 @@ import * as z from "zod";
 
 import { routing } from "@/i18n/routing";
 
+import { catalogMediaDtoTypeValues } from "@/types/api";
+
 const BANNER_URL_PATTERN = /^(?:\/(?![/\\])|https:\/\/[^\s\\/])[^\s\\]*$/i;
 const LOCALE_PREFIX_PATTERN = new RegExp(
   `^/(?:${routing.locales.join("|")})(?:[/?#]|$)`,
@@ -28,8 +30,16 @@ export const useBannerFormSchema = () => {
         .refine((value) => !value || !Number.isNaN(Date.parse(value)), {
           error: tValidation("dateTime.invalid"),
         }),
-      image: z.string().min(1, { error: tValidation("image.notSelected") }),
       isActive: z.boolean(),
+      media: z
+        .array(
+          z.object({
+            type: z.enum(catalogMediaDtoTypeValues),
+            image: z.string(),
+            url: z.string().nullable(),
+          }),
+        )
+        .min(1, { error: tValidation("image.notSelected") }),
       startsAt: z
         .string()
         .refine((value) => !value || !Number.isNaN(Date.parse(value)), {
