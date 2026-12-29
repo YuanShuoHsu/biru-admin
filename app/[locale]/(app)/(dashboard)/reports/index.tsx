@@ -40,6 +40,7 @@ import {
 import InvoiceReconciliation from "./InvoiceReconciliation";
 import { getInvoiceStoreColumns } from "./InvoiceReconciliation/definitions";
 import MenuEngineeringChart from "./MenuEngineeringChart";
+import OffPeakHours from "./OffPeakHours";
 
 import DataGrid from "@/components/DataGrid";
 import EmptyCell, { renderEmptyableCell } from "@/components/EmptyCell";
@@ -116,6 +117,7 @@ import type {
   MenuEngineeringRow,
   PersonnelCostReportResponse,
   PersonnelCostReportRow,
+  PromotionReportResponse,
   SalesReportGroupBy,
   SalesReportResponse,
   SalesReportRow,
@@ -226,6 +228,8 @@ const INVOICE_SUMMARY = [
   "net",
 ] as const;
 
+const PROMOTION_COUNT_FIELDS = ["orders", "quantity"] as const;
+
 const PERSONNEL_MONEY_LABELS = {
   employerInsuranceCents: "employerInsurance",
   employerPensionCents: "employerPension",
@@ -253,6 +257,7 @@ interface ReportGridState {
   page: number;
   pageSize: number;
   personnel?: PersonnelCostReportResponse;
+  promotions?: PromotionReportResponse;
   quickFilterValue?: string;
   sales?: SalesReportResponse;
   sortBy?: string;
@@ -282,6 +287,7 @@ const ReportTable = ({
   page,
   pageSize,
   personnel: initialPersonnel,
+  promotions: initialPromotions,
   quickFilterValue,
   sales: initialSales,
   sortBy,
@@ -462,6 +468,17 @@ const ReportTable = ({
     !loading && tab === "staffMeals" ? reportUrl : null,
     (url: string) => fetcher<StaffMealReportResponse>(url),
     { ...swrOptions, fallbackData: initialStaffMeals },
+  );
+
+  const {
+    data: promotions,
+    error: promotionsError,
+    isValidating: isValidatingPromotions,
+    mutate: mutatePromotions,
+  } = useSWR(
+    !loading && tab === "promotions" ? reportUrl : null,
+    (url: string) => fetcher<PromotionReportResponse>(url),
+    { ...swrOptions, fallbackData: initialPromotions },
   );
 
   const formatRate = (value: number) => format.number(value, PERCENT_FORMAT);
@@ -876,6 +893,36 @@ const ReportTable = ({
     ],
   );
 
+  const promotionColumns = useMemo<GridColDef[]>(
+    () => [
+      {
+        field: "name",
+        filterOperators: stringFilterOperators,
+        headerName: tReports("promotions.name"),
+      },
+      ...PROMOTION_COUNT_FIELDS.map((field) => ({
+        field,
+        filterOperators: numberFilterOperators,
+        headerName: tReports(`promotions.${field}`),
+        type: "number" as const,
+      })),
+      {
+        field: "discount",
+        filterOperators: numberFilterOperators,
+        headerName: tReports("promotions.discount"),
+        type: "number",
+        valueFormatter: (value: number) => formatMoney(value, currency),
+      },
+    ],
+    [
+      currency,
+      formatMoney,
+      numberFilterOperators,
+      stringFilterOperators,
+      tReports,
+    ],
+  );
+
   const error = {
     breakEven: breakEvenError,
     customers: customersError,
@@ -883,6 +930,7 @@ const ReportTable = ({
     invoices: invoicesError,
     menuEngineering: menuEngineeringError,
     personnel: personnelError,
+    promotions: promotionsError,
     sales: salesError,
     staffMeals: staffMealsError,
   }[tab];
@@ -893,6 +941,7 @@ const ReportTable = ({
     invoices: isValidatingInvoices,
     menuEngineering: isValidatingMenuEngineering,
     personnel: isValidatingPersonnel,
+    promotions: isValidatingPromotions,
     sales: isValidatingSales,
     staffMeals: isValidatingStaffMeals,
   }[tab];
@@ -903,6 +952,7 @@ const ReportTable = ({
     invoices: mutateInvoices,
     menuEngineering: mutateMenuEngineering,
     personnel: mutatePersonnel,
+    promotions: mutatePromotions,
     sales: mutateSales,
     staffMeals: mutateStaffMeals,
   }[tab];
@@ -937,6 +987,42 @@ const ReportTable = ({
         rowCount={customers?.total ?? 0}
         rows={customers?.rows ?? []}
       />
+    );
+
+  if (tab === "promotions")
+    return (
+      <>
+        {promotions && (
+          <SummaryStack>
+            <TotalsStack direction="row">
+              <Typography variant="subtitle2">
+                {tReports("sales.total")}
+              </Typography>
+              {PROMOTION_COUNT_FIELDS.map((field) => (
+                <Typography key={field} variant="body2">
+                  {tReports(`promotions.${field}`)}{" "}
+                  {format.number(promotions.totals[field])}
+                </Typography>
+              ))}
+              <Typography variant="body2">
+                {tReports("promotions.discount")}{" "}
+                {formatMoney(promotions.totals.discount, currency)}
+              </Typography>
+            </TotalsStack>
+            <Typography color="textSecondary" variant="body2">
+              {tReports("promotions.note")}
+            </Typography>
+          </SummaryStack>
+        )}
+        <DataGrid
+          {...gridProps}
+          columns={promotionColumns}
+          getRowId={({ promotionId }) => promotionId}
+          rowCount={promotions?.total ?? 0}
+          rows={promotions?.rows ?? []}
+        />
+        <OffPeakHours organizationSlug={organization.slug} />
+      </>
     );
 
   if (tab === "invoices")
@@ -1587,6 +1673,9 @@ const Reports = ({
         variant="scrollable"
       >
         {canViewSales && <Tab label={tReports("tabs.sales")} value="sales" />}
+        {canViewSales && (
+          <Tab label={tReports("tabs.promotions")} value="promotions" />
+        )}
         {canViewInventory && (
           <Tab label={tReports("tabs.inventory")} value="inventory" />
         )}
