@@ -9,18 +9,13 @@ import { type StorePhotoForm, useStorePhotoFormSchema } from "./definitions";
 
 import FormBox from "@/components/FormBox";
 import LocalizedTextFields from "@/components/LocalizedTextFields";
-import UploadAvatars from "@/components/UploadAvatars";
+import MediaUpload from "@/components/MediaUpload";
+
+import { MAX_VIDEO_SECONDS } from "@/constants/catalog";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 
-import { useUploadAvatarSrc } from "@/hooks/useUploadAvatarSrc";
-
-import {
-  FormControl,
-  FormControlLabel,
-  FormHelperText,
-  Switch,
-} from "@mui/material";
+import { FormControlLabel, Switch } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
@@ -29,8 +24,8 @@ import type { StorePhoto, UpdateStorePhotoDto } from "@/types/storePhotos";
 
 import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
-import { uploadImage } from "@/utils/images";
 import { toLocalizedFormValue } from "@/utils/locale";
+import { toSingleMedia, uploadSingleMedia } from "@/utils/singleMedia";
 
 const StyledFormControlLabel = styled(FormControlLabel)({
   alignSelf: "flex-start",
@@ -46,11 +41,6 @@ const StorePhotoDialog = ({ mutate, storePhoto }: StorePhotoDialogProps) => {
 
   const tStorePhotos = useTranslations("storePhotos");
 
-  const uploadKey = storePhoto
-    ? `update-store-photo-image-${storePhoto.id}`
-    : "create-store-photo-image";
-  const imageSrc = useUploadAvatarSrc(uploadKey, storePhoto?.imageUrl);
-
   const storePhotoFormSchema = useStorePhotoFormSchema();
   const {
     control,
@@ -60,25 +50,24 @@ const StorePhotoDialog = ({ mutate, storePhoto }: StorePhotoDialogProps) => {
   } = useForm<StorePhotoForm>({
     defaultValues: {
       alt: toLocalizedFormValue(storePhoto?.alt),
-      image: imageSrc ?? "",
       isActive: storePhoto?.isActive ?? true,
+      media: toSingleMedia(storePhoto),
     },
     resolver: zodResolver(storePhotoFormSchema),
   });
 
   const altValue = useWatch({ control, name: "alt" });
   const isActive = useWatch({ control, name: "isActive" });
+  const media = useWatch({ control, name: "media" });
 
-  const onSubmitHandler = async ({ alt, image, isActive }: StorePhotoForm) => {
+  const onSubmitHandler = async ({ alt, isActive, media }: StorePhotoForm) => {
     try {
       setDialog({ confirmLoading: true });
 
       const body = {
         ...((!storePhoto || dirtyFields.alt) && { alt }),
         ...((!storePhoto || dirtyFields.isActive) && { isActive }),
-        ...(image !== storePhoto?.imageUrl && {
-          image: await uploadImage("/api/images/storePhoto", image),
-        }),
+        ...(await uploadSingleMedia("storePhoto", media, storePhoto)),
       } satisfies UpdateStorePhotoDto;
 
       if (!Object.keys(body).length) {
@@ -119,22 +108,18 @@ const StorePhotoDialog = ({ mutate, storePhoto }: StorePhotoDialogProps) => {
 
   return (
     <FormBox id="store-photo-form" noValidate onSubmit={onSubmit}>
-      <FormControl error={!!errors.image}>
-        <UploadAvatars
-          aspectRatio="4/3"
-          fullWidth
-          highQuality
-          initialSrc={storePhoto?.imageUrl}
-          onChange={(src) =>
-            setValue("image", src ?? "", { shouldValidate: isSubmitted })
-          }
-          shape="square"
-          uploadKey={uploadKey}
-        />
-        <FormHelperText>
-          {errors.image?.message ?? tStorePhotos("image.helperText")}
-        </FormHelperText>
-      </FormControl>
+      <MediaUpload
+        aspectRatio="4/3"
+        error={errors.media?.message}
+        helperText={tStorePhotos("image.helperText", {
+          maxSeconds: MAX_VIDEO_SECONDS,
+        })}
+        onChange={(value) =>
+          setValue("media", value, { shouldValidate: isSubmitted })
+        }
+        single
+        value={media}
+      />
       <LocalizedTextFields
         fields={(lang) => [
           {

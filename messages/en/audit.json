@@ -136,6 +136,8 @@
     "maxPartySize": "Max party size",
     "maxRank": "Top ranks",
     "maxSelectionCount": "Max selections",
+    "mediaType": "Media type",
+    "mediaUrl": "Video or 3D model URL",
     "member": "Member",
     "memberRole": "Organization role",
     "menu": "Menu",
