@@ -375,6 +375,7 @@
     "refunded": "환불",
     "refundedQuantity": "환불 수량",
     "revenue": "매출",
+    "staffSales": "직원 판매(합계에 포함)",
     "total": "합계"
   },
   "since": "시작일",
