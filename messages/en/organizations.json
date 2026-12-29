@@ -567,7 +567,7 @@
       }
     },
     "comingSoon": {
-      "hint": "The storefront shows the store as coming soon. Customers cannot order, join the waitlist or buy prepaid tickets yet, while you prepare the menu and settings.",
+      "hint": "The storefront shows the store as coming soon. Customers cannot order, join the waitlist or buy prepaid tickets yet, while you prepare the menu and settings. Staff of this store can place trial orders.",
       "label": "Not open yet"
     },
     "label": "Opening",
@@ -575,6 +575,11 @@
       "empty": "Not set",
       "hint": "The store opens automatically on this day. Leave empty if undecided, and the storefront shows \"Coming soon\".",
       "label": "Opening date"
+    },
+    "trial": {
+      "action": "Open storefront",
+      "description": "Sign in to the storefront with the same account, or use a paired in-store tablet, to go through ordering, payment and printing before the store opens. Payments are really charged, an invoice is issued and stock is deducted, so refund the order when you finish testing. Refunded trial orders do not stay in revenue.",
+      "title": "Trial order"
     }
   },
   "operatingType": {

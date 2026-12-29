@@ -265,6 +265,9 @@ const OrdersBoard = ({
                 size="small"
                 variant="outlined"
               />
+              {order.isTrial && (
+                <Chip color="warning" label={tOrders("trial")} size="small" />
+              )}
               {order.invoice?.printJob && (
                 <PrintJobChip printJob={order.invoice.printJob} />
               )}

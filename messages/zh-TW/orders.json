@@ -432,5 +432,6 @@
     "OrderReturned": "已退款"
   },
   "tableNumber": "桌號",
-  "total": "金額"
+  "total": "金額",
+  "trial": "試點餐"
 }

@@ -432,5 +432,6 @@
     "OrderReturned": "환불 완료"
   },
   "tableNumber": "테이블",
-  "total": "금액"
+  "total": "금액",
+  "trial": "테스트 주문"
 }

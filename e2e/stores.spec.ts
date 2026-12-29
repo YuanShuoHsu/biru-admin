@@ -78,6 +78,9 @@ test("opens a store, renames it and deletes it", async ({
     await confirmDialog(page, "Edit opening settings");
     await expect(page.getByText("Coming soon", { exact: true })).toBeVisible();
     await expect(page.getByText("Not set")).toHaveCount(0);
+    await expect(
+      page.getByRole("link", { name: "Open storefront" }),
+    ).toHaveAttribute("href", new RegExp(`/en/order/pickup/${name}$`));
     expect(
       await getJson<OrganizationResponse>(
         page.request,
