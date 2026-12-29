@@ -68,7 +68,15 @@ const useNavGroups = (): NavGroup[] => {
               { ...navItem("/waitlist"), children: navChildren["/waitlist"] },
               { ...navItem("/menus"), children: navChildren["/menus"] },
               ...(inventoryChildren.length
-                ? [{ ...navItem("/inventory"), children: inventoryChildren }]
+                ? [
+                    {
+                      ...navItem("/inventory"),
+                      badge: sumReviewCountBadges(
+                        inventoryChildren.map(({ badge }) => badge),
+                      ),
+                      children: inventoryChildren,
+                    },
+                  ]
                 : []),
               { ...navItem("/bulletin"), children: navChildren["/bulletin"] },
               {

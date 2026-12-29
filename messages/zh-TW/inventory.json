@@ -343,6 +343,13 @@
         "period": "同期間用到這個食材"
       }
     },
+    "transferredFrom": {
+      "label": "調撥來源"
+    },
+    "transfers": {
+      "notice": "這批有一部分已調撥到下列門市，請通知他們一起處理。這裡只列出您門市的訂單。",
+      "organizationName": "調入門市"
+    },
     "untracked": {
       "oversold": "{names}：帳上庫存曾經不足，有一部分用量對不到批次，下列結果可能不完整。",
       "unlimitedStock": "{names}：設為不計庫存，沒有扣料紀錄，查不到用到的訂單。請依進貨日期和食譜人工確認。"
@@ -419,7 +426,8 @@
         "batch": "製作批次",
         "other": "其他（期初、盤點等）",
         "receipt": "進貨"
-      }
+      },
+      "transfer": "{store} 調撥"
     },
     "unitCost": {
       "label": "進價"
@@ -1060,7 +1068,10 @@
         "waste": "報廢",
         "receive": "進貨",
         "hold": "停用批次",
-        "release": "解除停用"
+        "release": "解除停用",
+        "transferOut": "調撥調出",
+        "transferIn": "調撥調入",
+        "transferReturn": "調撥退回"
       }
     },
     "unitCost": {
@@ -1077,6 +1088,153 @@
         "other": "其他"
       },
       "placeholder": "請選擇報廢原因"
+    }
+  },
+  "transfers": {
+    "actions": {
+      "cancel": {
+        "confirm": "確定要取消這張調撥單嗎？食材會退回您門市原本的批次。",
+        "success": "已取消調撥單",
+        "title": "取消調撥單"
+      },
+      "create": {
+        "success": "已調出，等對方門市點收",
+        "title": "調出食材"
+      },
+      "label": "操作",
+      "receive": {
+        "success": "已點收調撥",
+        "title": "點收調撥"
+      },
+      "viewItems": {
+        "title": "查看明細"
+      }
+    },
+    "cancelledAt": {
+      "label": "取消時間"
+    },
+    "cancelledByEmail": {
+      "label": "取消人 Email"
+    },
+    "cancelledByName": {
+      "label": "取消人"
+    },
+    "cost": {
+      "label": "成本"
+    },
+    "direction": {
+      "label": "方向",
+      "options": {
+        "in": "調入",
+        "out": "調出"
+      }
+    },
+    "form": {
+      "ingredient": {
+        "label": "食材"
+      },
+      "invoiceNotice": "同一家公司的門市之間調撥要賣的食材，不用開統一發票。兩間門市屬於不同公司時（例如加盟店）視為銷售，請另外開發票。",
+      "items": {
+        "add": "新增品項",
+        "duplicate": "同一項食材的同一批請合併成一列。",
+        "remove": "移除品項",
+        "required": "請至少新增一項食材。"
+      },
+      "lot": {
+        "auto": "先到期的先調出",
+        "label": "批次"
+      },
+      "receivedIngredient": {
+        "label": "收進哪項食材",
+        "missing": "您的門市沒有同名的食材。請選擇要收進哪一項，或先到「食材」新增計量單位為「{unit}」的食材。"
+      },
+      "receivedQuantity": {
+        "exceeded": "實收量不能超過調出量。如果多送了，請對方另開一張調撥單。"
+      },
+      "sentItem": "{name}，調出 {quantity}",
+      "shortageReason": {
+        "helperText": {
+          "damaged": "少的量會記為調出門市的報廢。",
+          "notSent": "少的量會退回調出門市的庫存。"
+        },
+        "required": "實收比調出少，請選擇原因。"
+      },
+      "stock": "目前庫存 {quantity}",
+      "toStore": {
+        "empty": "沒有其他門市可以調撥",
+        "label": "調入門市",
+        "required": "請選擇調入門市。"
+      }
+    },
+    "held": {
+      "in": "對方門市已停用這批食材：{items}。請先不要使用，實物分開放並標示；點收後也會是停用狀態。",
+      "out": "這張調撥單有您停用的批次：{items}。已通知對方門市；取消調撥單時，退回的也會是停用狀態。"
+    },
+    "itemCount": {
+      "label": "品項數"
+    },
+    "items": {
+      "label": "調撥明細"
+    },
+    "label": "門市調撥",
+    "lots": {
+      "expiresOn": "{date} 到期",
+      "noExpiry": "沒有到期日",
+      "opened": "已開封",
+      "remaining": "剩 {quantity}",
+      "supplierLotNumber": "批號 {number}"
+    },
+    "note": {
+      "label": "調出備註"
+    },
+    "quantity": {
+      "label": "調出量"
+    },
+    "receivedAt": {
+      "label": "點收時間"
+    },
+    "receivedByEmail": {
+      "label": "點收人 Email"
+    },
+    "receivedByName": {
+      "label": "點收人"
+    },
+    "receivedNote": {
+      "label": "點收備註"
+    },
+    "receivedQuantity": {
+      "label": "實收量"
+    },
+    "sentAt": {
+      "label": "調出時間"
+    },
+    "sentByEmail": {
+      "label": "調出人 Email"
+    },
+    "sentByName": {
+      "label": "調出人"
+    },
+    "shortageReason": {
+      "label": "短少原因",
+      "options": {
+        "damaged": "途中損壞",
+        "notSent": "沒有送到，還在調出門市"
+      }
+    },
+    "status": {
+      "label": "狀態",
+      "options": {
+        "cancelled": "已取消",
+        "inTransit": "待點收",
+        "received": "已點收"
+      }
+    },
+    "storeName": {
+      "label": "對方門市"
+    },
+    "totalCost": {
+      "label": "成本合計",
+      "unavailable": "無法計算"
     }
   },
   "units": {

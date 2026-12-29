@@ -188,6 +188,8 @@
     "opening": "Opening",
     "received": "Received",
     "theoreticalConsumption": "Theoretical consumption",
+    "transferredIn": "Transferred in",
+    "transferredOut": "Transferred out",
     "unit": "Unit",
     "variance": "Variance",
     "wasted": "Waste",

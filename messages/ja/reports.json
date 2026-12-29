@@ -188,6 +188,8 @@
     "opening": "期首在庫",
     "received": "入庫",
     "theoreticalConsumption": "理論消費量",
+    "transferredIn": "移動入庫",
+    "transferredOut": "移動出庫",
     "unit": "単位",
     "variance": "差異",
     "wasted": "廃棄",
