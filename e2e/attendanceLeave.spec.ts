@@ -565,13 +565,14 @@ test("an employee applies for parental leave with the allowance granted for a ch
   await staffPage
     .getByRole("option", { exact: true, name: "Unpaid parental leave" })
     .click();
+  // 結束日期當天也算在內
   for (const [label, date] of [
-    ["Start time", start],
-    ["End time", addDays(start, 60)],
+    ["First day", start],
+    ["Last day", addDays(start, 59)],
   ])
-    await fillDate(staffPage, dialog, label, `${dateDigits(date)}0000`);
+    await fillDate(staffPage, dialog, label, dateDigits(date));
   await dialog.getByRole("textbox", { name: "Reason" }).fill("New baby");
-  await dialog.getByRole("button", { name: "Save" }).click();
+  await dialog.getByRole("button", { name: "Submit request" }).click();
   await expect(
     dialog.getByText("Please select your granted allowance.", { exact: true }),
   ).toBeVisible();
@@ -579,7 +580,7 @@ test("an employee applies for parental leave with the allowance granted for a ch
 
   await dialog.getByRole("combobox", { name: "Granted allowance" }).click();
   await staffPage.getByRole("option", { name: / left$/ }).click();
-  await dialog.getByRole("button", { name: "Save" }).click();
+  await dialog.getByRole("button", { name: "Submit request" }).click();
   await expect(dialog).toBeHidden();
   expect(await attendance.requests()).toMatchObject([
     {
@@ -587,6 +588,49 @@ test("an employee applies for parental leave with the allowance granted for a ch
       leaveCaseId: leaveCase.id,
       reason: "New baby",
       startsAt: startOfDay(start),
+      status: "pending",
+    },
+  ]);
+  await staffPage.context().close();
+});
+
+test("requests a whole day or part of one and sees the hours it uses first", async ({
+  attendance,
+  browser,
+  employee,
+  store,
+}) => {
+  test.slow();
+
+  const monday = addDays(rosterSunday(), 1);
+  await attendance.createShifts([{ date: monday, employeeId: employee.id }]);
+  const staffPage = await newStaffPage(browser, employee);
+  await open(staffPage, "mine/requests", store.slug);
+  const dialog = await openDialog(staffPage, "Request leave");
+  await dialog.getByRole("combobox", { name: "Leave type" }).click();
+  await staffPage
+    .getByRole("option", { exact: true, name: "Personal leave" })
+    .click();
+
+  await fillDate(staffPage, dialog, "Last day", dateDigits(monday));
+  await fillDate(staffPage, dialog, "First day", dateDigits(monday));
+  await expect(dialog.getByText("This leave will use 8 hr")).toBeVisible();
+
+  await dialog.getByRole("button", { name: "Part of a day" }).click();
+  await fillDate(staffPage, dialog, "Start time", `${dateDigits(monday)}0900`);
+  await fillDate(staffPage, dialog, "End time", `${dateDigits(monday)}1100`);
+  await expect(dialog.getByText("This leave will use 2 hr")).toBeVisible();
+
+  await dialog.getByRole("button", { name: "Whole day" }).click();
+  await expect(dialog.getByText("This leave will use 8 hr")).toBeVisible();
+  await dialog.getByRole("textbox", { name: "Reason" }).fill("Family");
+  await dialog.getByRole("button", { name: "Submit request" }).click();
+  await expect(dialog).toBeHidden();
+  expect(await attendance.requests()).toMatchObject([
+    {
+      endsAt: startOfDay(addDays(monday, 1)),
+      reason: "Family",
+      startsAt: startOfDay(monday),
       status: "pending",
     },
   ]);

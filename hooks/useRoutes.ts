@@ -149,7 +149,7 @@ import type { WaitlistTicketDetailResponse } from "@/types/waitlist";
 
 import {
   attendanceCalendarDate,
-  DEFAULT_ATTENDANCE_CALENDAR_VIEW,
+  DEFAULT_ATTENDANCE_SCHEDULE_VIEW,
 } from "@/utils/attendance";
 import { toFetchError } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
@@ -1632,7 +1632,7 @@ export const useRoutes = () => {
       searchParams.get("redirectTo") ||
       getHref(pathname, Object.fromEntries(searchParams)),
     symbol: resolveQuantSymbol(searchParams.get("symbol")),
-    view: DEFAULT_ATTENDANCE_CALENDAR_VIEW,
+    view: DEFAULT_ATTENDANCE_SCHEDULE_VIEW,
   };
 
   const buildHref = (href: string, query = findRoute(href)?.query) => {

@@ -46,7 +46,11 @@ import type {
   AttendanceTeam,
 } from "@/types/attendance";
 
-import { attendancePath } from "@/utils/attendance";
+import {
+  attendanceCalendarRange,
+  attendancePath,
+  WEEK_DAYS,
+} from "@/utils/attendance";
 import { fetcher } from "@/utils/fetcher";
 import { getErrorMessage } from "@/utils/errors";
 import { getSingleDaySchedule } from "@/utils/openingHours";
@@ -78,6 +82,9 @@ const atTimeAfter = (from: Dayjs, time: string) => {
 const storeTime = (value: string) =>
   dayjs(value).tz(STORE_TIMEZONE).format("HH:mm");
 
+const storeDate = (value: string) =>
+  dayjs(value).tz(STORE_TIMEZONE).format("YYYY-MM-DD");
+
 export type ShiftChange = Pick<
   AttendanceShift,
   "employeeId" | "endsAt" | "startsAt"
@@ -103,6 +110,7 @@ interface ShiftDialogProps {
   recentShifts?: AttendanceShift[];
   shift?: AttendanceShift;
   shiftTypes: AttendanceShiftType[];
+  startTime?: string;
   teams: AttendanceTeam[];
 }
 
@@ -120,6 +128,7 @@ const ShiftDialog = ({
   recentShifts = [],
   shift,
   shiftTypes,
+  startTime: initialStartTime,
   teams,
 }: ShiftDialogProps) => {
   const { closeDialog, setDialog } = useDialogStore((state) => state);
@@ -133,7 +142,7 @@ const ShiftDialog = ({
   const editing = shift ?? draft;
 
   const day = initialDate
-    ? dayjs(initialDate).tz(STORE_TIMEZONE)
+    ? dayjs.tz(initialDate, STORE_TIMEZONE)
     : dayjs().tz(STORE_TIMEZONE).add(1, "day");
 
   const schedule = getSingleDaySchedule(openingHours, day);
@@ -170,15 +179,21 @@ const ShiftDialog = ({
   }, [recentShifts, shiftTypes]);
 
   const presetTime = timePresets[0]?.time;
-  const defaultStartsAt = presetTime
-    ? atTimeAfter(day.startOf("day"), presetTime[0])
-    : opensAt;
-  const normalEndsAt = opensAt?.add(NORMAL_DAILY_WORK_HOURS, "hour");
-  const defaultEndsAt = presetTime
-    ? defaultStartsAt && atTimeAfter(defaultStartsAt, presetTime[1])
-    : closesAt && normalEndsAt?.isBefore(closesAt)
-      ? normalEndsAt
-      : closesAt;
+  const defaultStartsAt = initialStartTime
+    ? atTimeAfter(day.startOf("day"), initialStartTime)
+    : presetTime
+      ? atTimeAfter(day.startOf("day"), presetTime[0])
+      : opensAt;
+  const normalEndsAt = (initialStartTime ? defaultStartsAt : opensAt)?.add(
+    NORMAL_DAILY_WORK_HOURS,
+    "hour",
+  );
+  const defaultEndsAt =
+    presetTime && (!initialStartTime || initialStartTime === presetTime[0])
+      ? defaultStartsAt && atTimeAfter(defaultStartsAt, presetTime[1])
+      : closesAt && normalEndsAt?.isBefore(closesAt)
+        ? normalEndsAt
+        : closesAt;
 
   const sharedTeams = (ids: string[]) =>
     teams.filter(({ employeeIds }) =>
@@ -204,6 +219,7 @@ const ShiftDialog = ({
             !editing.dayKind || editing.dayKind === "holiday"
               ? "workday"
               : editing.dayKind,
+          days: [storeDate(editing.startsAt)],
           draft: !!draft,
           employeeIds: editing.employeeId ? [editing.employeeId] : [],
           endsAt: editing.endsAt,
@@ -213,6 +229,7 @@ const ShiftDialog = ({
         }
       : {
           dayKind: "workday",
+          days: [day.format("YYYY-MM-DD")],
           draft: false,
           employeeIds: initialEmployeeId ? [initialEmployeeId] : [],
           endsAt: defaultEndsAt?.toISOString() ?? "",
@@ -227,6 +244,7 @@ const ShiftDialog = ({
 
   const {
     dayKind,
+    days = [],
     draft: savesDraft,
     employeeIds = [],
     endsAt,
@@ -265,18 +283,27 @@ const ShiftDialog = ({
     teamId: teamId || null,
   });
 
+  const dayOffsets = ({
+    days,
+    repeatWeeks,
+    startsAt,
+  }: Pick<ShiftForm, "days" | "repeatWeeks" | "startsAt">) =>
+    Array.from({ length: repeatWeeks }, (_, week) =>
+      days.map(
+        (date) =>
+          dayjs.utc(date).diff(dayjs.utc(storeDate(startsAt)), "day") +
+          week * WEEK_DAYS,
+      ),
+    ).flat();
+
   const buildCreate = (form: ShiftForm) => ({
     shifts: form.employeeIds.flatMap((employeeId) =>
-      Array.from({ length: form.repeatWeeks }, (_, index) =>
+      dayOffsets(form).map((offset) =>
         buildUpdate({
           ...form,
           employeeIds: [employeeId],
-          endsAt: dayjs(form.endsAt)
-            .add(index * 7, "day")
-            .toISOString(),
-          startsAt: dayjs(form.startsAt)
-            .add(index * 7, "day")
-            .toISOString(),
+          endsAt: dayjs(form.endsAt).add(offset, "day").toISOString(),
+          startsAt: dayjs(form.startsAt).add(offset, "day").toISOString(),
         }),
       ),
     ),
@@ -344,6 +371,9 @@ const ShiftDialog = ({
       shouldValidate: isSubmitted,
     });
 
+    if (date?.isValid() && storeDate(date.toISOString()) !== days[0])
+      setValue("days", [storeDate(date.toISOString())]);
+
     if (!date?.isValid() || !startsAt || !endsAt) return;
 
     const duration = dayjs(endsAt).diff(startsAt);
@@ -352,6 +382,26 @@ const ShiftDialog = ({
       setValue("endsAt", date.add(duration, "millisecond").toISOString(), {
         shouldValidate: isSubmitted,
       });
+  };
+
+  // 開始日期跟著最早的一天
+  const handleDayToggle = (date: string) => {
+    const nextDays = (
+      days.includes(date)
+        ? days.filter((item) => item !== date)
+        : [...days, date]
+    ).sort();
+
+    if (!nextDays.length || !startsAt) return;
+
+    const offset = dayjs
+      .utc(nextDays[0])
+      .diff(dayjs.utc(storeDate(startsAt)), "day");
+
+    setValue("days", nextDays);
+    setValue("startsAt", dayjs(startsAt).add(offset, "day").toISOString());
+    if (endsAt)
+      setValue("endsAt", dayjs(endsAt).add(offset, "day").toISOString());
   };
 
   const handleEmployeeIdsChange = (ids: string[]) => {
@@ -387,7 +437,19 @@ const ShiftDialog = ({
     ? dayjs(endsAt)
         .subtract(1, "millisecond")
         .tz(STORE_TIMEZONE)
-        .add(editing ? 0 : (repeatWeeks ?? 1) - 1, "week")
+        .add(
+          startsAt && !editing
+            ? Math.max(
+                0,
+                ...dayOffsets({
+                  days,
+                  repeatWeeks: repeatWeeks ?? 1,
+                  startsAt,
+                }),
+              )
+            : 0,
+          "day",
+        )
         .format("YYYY-MM-DD")
     : "";
 
@@ -413,6 +475,7 @@ const ShiftDialog = ({
 
     try {
       const { body, method, url } = buildRequest(form);
+      const offsets = dayOffsets(form);
 
       await fetcher(url, {
         method,
@@ -428,7 +491,13 @@ const ShiftDialog = ({
           : tAttendance(
               form.draft ? "shiftDrafts.created" : "schedule.shiftCreated",
               {
-                count: form.repeatWeeks * form.employeeIds.length,
+                count: offsets.length * form.employeeIds.length,
+                dates: format.dateTimeRange(
+                  dayjs(form.startsAt).add(offsets[0], "day").toDate(),
+                  dayjs(form.startsAt).add(offsets.at(-1)!, "day").toDate(),
+                  "monthDay",
+                  { timeZone: STORE_TIMEZONE },
+                ),
                 name: employeeNames(form.employeeIds),
               },
             ),
@@ -468,6 +537,7 @@ const ShiftDialog = ({
           select: editing
             ? undefined
             : {
+                MenuProps: { slotProps: { paper: { sx: { maxHeight: 320 } } } },
                 multiple: true,
                 renderValue: (selected) =>
                   employeeNames(
@@ -584,6 +654,42 @@ const ShiftDialog = ({
           ))}
         </TextField>
       )}
+      {!editing && startsAt && (
+        <ChipStack
+          aria-label={tAttendance("schedule.shiftDays")}
+          direction="row"
+          role="group"
+        >
+          <Typography color="textSecondary" variant="body2">
+            {tAttendance("schedule.shiftDays")}
+          </Typography>
+          {Array.from({ length: WEEK_DAYS }, (_, index) => {
+            const day = attendanceCalendarRange(
+              "week",
+              storeDate(startsAt),
+            ).from.add(index, "day");
+            const date = day.format("YYYY-MM-DD");
+            const selected = days.includes(date);
+
+            return (
+              <Chip
+                aria-pressed={selected}
+                color={selected ? "primary" : undefined}
+                key={date}
+                label={format.dateTime(day.toDate(), {
+                  day: "numeric",
+                  month: "numeric",
+                  timeZone: STORE_TIMEZONE,
+                  weekday: "short",
+                })}
+                onClick={() => handleDayToggle(date)}
+                size="small"
+                variant={selected ? "filled" : "outlined"}
+              />
+            );
+          })}
+        </ChipStack>
+      )}
       {!editing && (
         <NumberSpinner
           error={!!errors.repeatWeeks}
@@ -608,6 +714,9 @@ const ShiftDialog = ({
           }
           label={tAttendance("shiftDrafts.saveAsDraft")}
         />
+      )}
+      {!editing && !savesDraft && (
+        <FormHelperText>{tAttendance("schedule.notifyHint")}</FormHelperText>
       )}
       {conflict &&
         conflict.requestKey === requestKey &&

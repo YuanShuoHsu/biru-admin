@@ -927,6 +927,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/attendance/leaves/estimate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * 試算本人請假會扣的時數
+     * @description 依送出請假時的同一套檢查計算，不建立申請；無法申請時回傳與送出時相同的錯誤。
+     */
+    get: operations["AttendanceRequestsController_estimateLeave"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/attendance/requests/review": {
     parameters: {
       query?: never;
@@ -11130,6 +11150,10 @@ export interface components {
       statutoryPaidPercent?: number | null;
       requiresBalance?: boolean | null;
       enabled: boolean;
+    };
+    AttendanceLeaveEstimateResponseDto: {
+      minutes: number;
+      calendarLeave: boolean;
     };
     AttendanceLeaveTypesResponseDto: {
       data: components["schemas"]["AttendanceLeaveTypeResponseDto"][];
@@ -25326,6 +25350,39 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["AttendanceRequestResponseDto"][];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AttendanceRequestsController_estimateLeave: {
+    parameters: {
+      query: {
+        leaveTypeId: string;
+        leaveCaseId?: string;
+        startsAt: string;
+        endsAt: string;
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AttendanceLeaveEstimateResponseDto"];
         };
       };
       /** @description Internal server error */

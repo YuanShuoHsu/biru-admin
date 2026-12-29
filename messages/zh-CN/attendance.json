@@ -387,9 +387,16 @@
   "leaveRequestHint": {
     "certified": "须由主管查验医疗证明。普通伤病假、住院伤病假、安胎休养假每年合计 30 日内工资折半，超过部分无薪。",
     "menstrual": "生理假每月 1 日、工资折半；每年前 3 日不并入病假，第 4 日起并入病假每年 30 日计算。",
-    "parental": "请先选择主管核给的额度，以完整日历日申请（起讫 00:00，结束日不含）。",
+    "parental": "请先选择主管核给的额度，以整天申请。",
     "sick": "普通伤病假、住院伤病假、安胎休养假每年合计 30 日内工资折半，超过部分无薪。"
   },
+  "leaveSpan": {
+    "allDay": "整天",
+    "partial": "部分时间",
+    "from": "开始日期",
+    "to": "结束日期"
+  },
+  "leaveEstimate": "这次请假会扣 {duration}",
   "leaveType": {
     "label": "假别",
     "placeholder": "请选择您的假别",
@@ -654,7 +661,7 @@
   "rejectCancellation": "驳回取消",
   "rejectRevocation": "不同意撤销",
   "rejectSwap": "不同意换班",
-  "repeatWeeks": "每周重复次数",
+  "repeatWeeks": "连续排几周",
   "reportedAt": "已报备时间",
   "remainingMinutes": "剩余额度",
   "requests": {
@@ -745,6 +752,7 @@
     }
   },
   "save": "保存",
+  "submitRequest": "提交申请",
   "schedule": {
     "scheduledHours": "已排 {hours} 小时",
     "moveShift": "移动班次",
@@ -788,9 +796,25 @@
     "weekAbbreviation": "周",
     "weekNumber": "第 {weekNumber} 周",
     "copyWeek": "复制本周排班",
-    "shiftCreated": "已新增 {name} 的 {count} 个班次",
+    "shiftCreated": "已新增 {name} 在 {dates} 的 {count} 个班次",
     "shiftRestored": "已恢复 {name} 的班次",
-    "recentTimes": "常用时段"
+    "recentTimes": "常用时段",
+    "mode": {
+      "label": "查看方式",
+      "roster": "周表",
+      "calendar": "日历"
+    },
+    "roster": {
+      "label": "每周班表",
+      "vacant": "待补的班",
+      "drafts": "{count} 个草稿",
+      "addFor": "新增 {name} {date} 的班次",
+      "addOn": "新增 {date} 的班次",
+      "empty": "还没有排班",
+      "pendingSubstitute": "{holiday}待指定补假日"
+    },
+    "shiftDays": "要排在哪几天",
+    "notifyHint": "保存后会通知员工；还没确定就先存为草稿。"
   },
   "scheduledTime": "排定时段",
   "settings": {
@@ -1322,7 +1346,7 @@
     "conflict": "发布前需要先调整：{reason}",
     "edit": "编辑草稿",
     "delete": "删除草稿",
-    "created": "已新增 {name} 的 {count} 个草稿",
+    "created": "已新增 {name} 在 {dates} 的 {count} 个草稿",
     "updated": "已更新 {name} 的草稿",
     "deleted": "已删除 {name} 的草稿",
     "publish": "发布草稿",
