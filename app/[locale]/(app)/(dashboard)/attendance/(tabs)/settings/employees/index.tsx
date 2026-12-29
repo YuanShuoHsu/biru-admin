@@ -5,8 +5,11 @@ import { enqueueSnackbar } from "notistack";
 import { useCallback, useMemo, useState } from "react";
 import useSWR, { mutate as mutateCache } from "swr";
 
+import AddEmployeeDialog from "./AddEmployeeDialog";
+
 import DataGrid from "@/components/DataGrid";
 import { renderEmptyableCell } from "@/components/EmptyCell";
+import MoreActionsMenu from "@/components/MoreActionsMenu";
 
 import { EMPLOYEE_STATUS_COLORS } from "@/constants/attendance";
 import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
@@ -25,7 +28,7 @@ import { useRowSelection } from "@/hooks/useRowSelection";
 
 import { usePathname } from "@/i18n/navigation";
 
-import { Cancel, Delete, History } from "@mui/icons-material";
+import { Add, Cancel, Delete, History } from "@mui/icons-material";
 import {
   Button,
   Chip,
@@ -88,6 +91,7 @@ const ToolbarStack = styled(Stack)(({ theme }) => ({
 
 interface EmployeesProps {
   canDelete?: boolean;
+  canInvite?: boolean;
   canWrite?: boolean;
   filterField?: AttendanceEmployeeFilterField;
   filterOperator?: FilterOperator;
@@ -106,6 +110,7 @@ interface EmployeesProps {
 
 const Employees = ({
   canDelete = false,
+  canInvite = false,
   canWrite = false,
   filterField,
   filterOperator,
@@ -229,6 +234,23 @@ const Employees = ({
     organizationSlug,
   });
 
+  const handleAddEmployee = useCallback(
+    () =>
+      setDialog({
+        content: (
+          <AddEmployeeDialog
+            canInvite={canInvite}
+            onSelect={handleEmployeeDialog}
+            organizationSlug={organizationSlug}
+          />
+        ),
+        open: true,
+        showConfirm: false,
+        title: tAttendance("employees.actions.create"),
+      }),
+    [canInvite, handleEmployeeDialog, organizationSlug, setDialog, tAttendance],
+  );
+
   const handleEnterEmployeeBatchDeleteMode = useCallback(() => {
     setIsSelectMode(true);
     setTimeout(() => apiRef.current?.autosizeColumns(autosizeOptions), 0);
@@ -324,7 +346,7 @@ const Employees = ({
                     onClick={() => handleEmployeeDialog(row)}
                     size="small"
                   >
-                    {tAttendance("employees.actions.create")}
+                    {tAttendance("employees.actions.setUp")}
                   </Button>
                 ),
               resizable: false,
@@ -564,18 +586,30 @@ const Employees = ({
 
   return (
     <>
-      {canDelete && (
+      {(canWrite || canDelete) && (
         <ToolbarStack direction="row">
-          {!isSelectMode && (
+          {canWrite && !isSelectMode && (
             <Button
-              disabled={!hasSelectableRows}
-              onClick={handleEnterEmployeeBatchDeleteMode}
+              onClick={handleAddEmployee}
               size="small"
-              startIcon={<Delete />}
-              variant="outlined"
+              startIcon={<Add />}
+              variant="contained"
             >
-              {tAttendance("employees.actions.batchDelete.title")}
+              {tAttendance("employees.actions.create")}
             </Button>
+          )}
+          {canDelete && !isSelectMode && (
+            <MoreActionsMenu
+              actions={[
+                {
+                  disabledReason: hasSelectableRows
+                    ? undefined
+                    : tAttendance("employees.actions.batchDelete.unavailable"),
+                  label: tAttendance("employees.actions.batchDelete.title"),
+                  onClick: handleEnterEmployeeBatchDeleteMode,
+                },
+              ]}
+            />
           )}
           {isSelectMode && (
             <>

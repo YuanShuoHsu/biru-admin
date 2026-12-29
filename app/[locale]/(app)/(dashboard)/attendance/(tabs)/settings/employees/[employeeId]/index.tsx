@@ -7,12 +7,12 @@ import { useFormatter, useTranslations } from "next-intl";
 import useSWR, { mutate as mutateCache } from "swr";
 
 import BalancesCard from "../../../../BalancesCard";
+import SectionCard from "../../../../SectionCard";
 import {
   type EmployeeProfile as EmployeeProfileData,
   type EmployeeScope,
   getEmployeeProfile,
 } from "./definitions";
-import SectionCard from "./SectionCard";
 
 import { EMPLOYEE_STATUS_COLORS } from "@/constants/attendance";
 import { DEFAULT_PAGINATION_QUERY } from "@/constants/pagination";

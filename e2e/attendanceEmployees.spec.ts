@@ -65,7 +65,10 @@ test("sets a member up as an employee, records the end of employment and removes
   const row = rowOfEmail(page, colleague.email);
 
   await test.step("someone under 15 is refused", async () => {
-    const dialog = await openFromRow(page, row, "Add employee");
+    const choosing = await openDialog(page, "Add employee");
+    await choosing.getByRole("button", { name: colleague.email }).click();
+    const dialog = page.getByRole("dialog", { name: "Add employee" });
+    await expect(dialog.getByRole("button", { name: "Save" })).toBeVisible();
     await fillDate(
       page,
       dialog,
@@ -127,9 +130,7 @@ test("sets a member up as an employee, records the end of employment and removes
     await expect(
       page.getByText(`Deleted the employee setup for ${colleague.name}`),
     ).toBeVisible();
-    await expect(
-      row.getByRole("button", { name: "Add employee" }),
-    ).toBeVisible();
+    await expect(row.getByRole("button", { name: "Set up" })).toBeVisible();
     expect(await member()).toMatchObject({
       employee: null,
       status: "unconfigured",

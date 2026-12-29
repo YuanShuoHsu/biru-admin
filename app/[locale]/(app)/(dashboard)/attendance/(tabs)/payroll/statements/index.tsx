@@ -9,6 +9,7 @@ import useSWR from "swr";
 import ActionListCard, { type ActionListItem } from "../../../ActionListCard";
 import { getMonthlyPayroll, type MonthlyPayroll } from "./definitions";
 import EmployerSupplementDialog from "./EmployerSupplementDialog";
+import MissingPayrollSettings from "../../../MissingPayrollSettings";
 
 import ReportMonthToolbar, {
   useReportMonth,
@@ -44,7 +45,7 @@ import type {
 } from "@/types/attendance";
 import type { Organization } from "@/types/organizations";
 
-import { fromCents } from "@/utils/attendance";
+import { fromCents, type PayrollSetting } from "@/utils/attendance";
 
 dayjs.extend(utc);
 dayjs.extend(timezonePlugin);
@@ -52,6 +53,7 @@ dayjs.extend(timezonePlugin);
 const PAYROLL_STEPS = ["draft", "review", "publish"] as const;
 
 const RECORDS_PATH = "/attendance/payroll/statements/records";
+const SETTINGS_PATH = "/attendance/settings/general";
 
 const StepsStack = styled(Stack)(({ theme }) => ({
   gap: theme.spacing(2),
@@ -70,6 +72,7 @@ interface PayrollProps {
   earningTypes?: PayrollEarningType[];
   employees?: AttendanceEmployeeSummary[];
   loading?: boolean;
+  missingSettings?: PayrollSetting[];
   month?: string;
   organization?: Organization;
   payroll?: MonthlyPayroll;
@@ -83,6 +86,7 @@ const Payroll = ({
   earningTypes = [],
   employees = [],
   loading = false,
+  missingSettings = [],
   month: initialMonth = "",
   organization,
   payroll: initialPayroll,
@@ -133,13 +137,14 @@ const Payroll = ({
   const reviewed = statements.filter(({ status }) => status === "reviewed");
   const reviewable = drafts.filter(({ snapshot }) => !snapshot.blockers.length);
 
-  const activeStep = !statements.length
-    ? 0
-    : drafts.length
-      ? 1
-      : reviewed.length
-        ? 2
-        : PAYROLL_STEPS.length;
+  const activeStep =
+    undrafted.length || !statements.length
+      ? 0
+      : drafts.length
+        ? 1
+        : reviewed.length
+          ? 2
+          : PAYROLL_STEPS.length;
 
   const paidOn = statements.find(({ paidOn }) => paidOn)?.paidOn;
 
@@ -240,6 +245,7 @@ const Payroll = ({
   ];
 
   const recordsPage = navItem(RECORDS_PATH);
+  const settingsPage = navItem(SETTINGS_PATH);
 
   const buttonVariant = (step: number) =>
     activeStep === step ? "contained" : "outlined";
@@ -257,6 +263,14 @@ const Payroll = ({
         onMonthChange={changeMonth}
       />
       {isPending && <LinearProgress />}
+      <MissingPayrollSettings
+        action={
+          <Button color="inherit" href={settingsPage.to} size="small">
+            {settingsPage.label}
+          </Button>
+        }
+        missing={missingSettings}
+      />
       <Card variant="outlined">
         <CardContent>
           <StepsStack>
@@ -296,7 +310,7 @@ const Payroll = ({
                   })}
                 </Button>
               )}
-              {activeStep === PAYROLL_STEPS.length && !undrafted.length && (
+              {activeStep === PAYROLL_STEPS.length && (
                 <Typography color="textSecondary">
                   {tAttendance("payroll.allPublished")}
                 </Typography>
