@@ -43,14 +43,23 @@ const transfer = async (
   await confirmDialog(page, action);
 };
 
-// hydration 前的點擊不會有反應，所以重點到對話框出現為止
+// hydration 前的點擊不會有反應，所以重點到對話框出現為止；較少用的操作收在「更多」
 const openAction = async (page: Page, customerName: string, action: string) => {
   const dialog = page.getByRole("dialog", { name: action });
+  const card = orderCard(page, customerName);
+  const button = card.getByRole("button", { name: action, exact: true });
+  const item = page.getByRole("menuitem", { name: action, exact: true });
   await expect(async () => {
-    if (!(await dialog.isVisible()))
-      await orderCard(page, customerName)
-        .getByRole("button", { name: action, exact: true })
-        .click({ timeout: 1_000 });
+    if (!(await dialog.isVisible())) {
+      if (await button.isVisible()) await button.click({ timeout: 1_000 });
+      else {
+        if (!(await item.isVisible()))
+          await card
+            .getByRole("button", { name: "More", exact: true })
+            .click({ timeout: 1_000 });
+        await item.click({ timeout: 1_000 });
+      }
+    }
     await expect(dialog).toBeVisible({ timeout: 1_000 });
   }).toPass();
 
@@ -110,8 +119,11 @@ test("collects a cash order and hands it over", async ({
     page.getByText(`Order ${orderNumber} updated to "Processing"`),
   ).toBeVisible();
 
+  await expect(orderCard(page, customerName)).toContainText("Cookie × 2");
   for (const status of ["Ready for pickup", "Delivered"]) {
-    await transfer(page, [customerName], `Set to ${status}`);
+    await orderCard(page, customerName)
+      .getByRole("button", { name: status, exact: true })
+      .click();
     await expect(
       page.getByText(`Order ${orderNumber} updated to "${status}"`),
     ).toBeVisible();

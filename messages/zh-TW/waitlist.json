@@ -1,5 +1,6 @@
 {
   "actions": {
+    "call": "叫號",
     "cancel": "取消",
     "cancelConfirm": "確定要取消 <bold>{ticketNumber}</bold>（{name}）的候位嗎？",
     "cancelTitle": "取消候位",

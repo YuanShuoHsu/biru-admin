@@ -15,6 +15,21 @@
     "max": "最多 {max} 個固定公網 IP。",
     "required": "固定公網 IP 為必填。"
   },
+  "announcementContent": {
+    "maxLength": "內容不能超過 {max, number} 個字元。",
+    "required": "內容為必填。"
+  },
+  "announcementEndsOn": {
+    "order": "結束日期不能早於開始日期。",
+    "required": "不需要確認的公告要填結束日期。"
+  },
+  "announcementStartsOn": {
+    "required": "開始日期為必填。"
+  },
+  "announcementTitle": {
+    "maxLength": "標題不能超過 {max, number} 個字元。",
+    "required": "標題為必填。"
+  },
   "availability": {
     "dateOutOfRange": "日期必須在今天起一年內。",
     "dateRequired": "日期為必填。",
@@ -132,6 +147,18 @@
   "googleReviewUrl": {
     "invalid": "請輸入 https 開頭的網址。",
     "maxLength": "連結不能超過 {max} 個字元。"
+  },
+  "handbookSectionContent": {
+    "maxLength": "內容不能超過 {max, number} 個字元。",
+    "required": "內容為必填。"
+  },
+  "handbookSectionTitle": {
+    "maxLength": "標題不能超過 {max, number} 個字元。",
+    "required": "標題為必填。"
+  },
+  "handoverNoteContent": {
+    "maxLength": "內容不能超過 {max, number} 個字元。",
+    "required": "內容為必填。"
   },
   "hasMap": {
     "invalid": "請貼上 Google 地圖「嵌入地圖」的 HTML 或網址。"

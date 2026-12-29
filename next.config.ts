@@ -13,6 +13,12 @@ const STORAGE_ORIGINS = originOf(process.env.S3_PUBLIC_URL);
 const IMAGE_COMPRESSION_WORKER_URL =
   "https://cdn.jsdelivr.net/npm/browser-image-compression@2.0.2/dist/browser-image-compression.js";
 
+// 發票列印頁的條碼與 QR code 由這裡的程式畫出來
+const INVOICE_PRINT_SCRIPTS = [
+  "https://vendor.ecpay.com.tw/Scripts/",
+  "https://vendor-stage.ecpay.com.tw/Scripts/",
+];
+
 // https://nextjs.org/docs/app/guides/content-security-policy#without-nonces
 const CONTENT_SECURITY_POLICY = {
   "default-src": ["'self'"],
@@ -22,6 +28,7 @@ const CONTENT_SECURITY_POLICY = {
     "'wasm-unsafe-eval'",
     ...(process.env.NODE_ENV === "development" ? ["'unsafe-eval'"] : []),
     IMAGE_COMPRESSION_WORKER_URL,
+    ...INVOICE_PRINT_SCRIPTS,
   ],
   "style-src": ["'self'", "'unsafe-inline'", "https://*.ecpay.com.tw"],
   "img-src": [
