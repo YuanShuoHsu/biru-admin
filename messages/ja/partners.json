@@ -1,0 +1,184 @@
+{
+  "actions": "操作",
+  "codes": {
+    "actions": {
+      "create": {
+        "success": "コラボコード {code} を追加しました",
+        "title": "コラボコードを追加"
+      },
+      "createTreat": {
+        "title": "ご招待券を追加"
+      },
+      "delete": {
+        "confirm": "コラボコード <bold>{code}</bold> を削除しますか？30日以内なら「最近削除した項目」から復元できます。",
+        "success": "コラボコード {code} を削除しました",
+        "title": "コラボコードを削除"
+      },
+      "disable": {
+        "confirm": "コラボコード <bold>{code}</bold> を無効にしますか？以後は入力も受け取りもできません。受け取り済みのクーポンは有効期限まで使えます。",
+        "success": "コラボコード {code} を無効にしました",
+        "title": "コラボコードを無効にする"
+      },
+      "enable": {
+        "confirm": "コラボコード <bold>{code}</bold> を再び有効にしますか？",
+        "success": "コラボコード {code} を有効にしました",
+        "title": "コラボコードを有効にする"
+      },
+      "update": {
+        "success": "コラボコード {code} を更新しました",
+        "title": "コラボコードを編集"
+      }
+    },
+    "copyLink": "受け取り用リンクをコピー",
+    "description": "会員1人につき1回、ログインが必要です。コードを変えるときは新しいコードを追加してから古いコードを無効にします。古いコードの実績は残ります。会員は受け取り用リンクからアカウントに保存することもできます。ご招待券は来店して撮影する提携先向けで、1 回限り使え、分配の対象外です。割引分にはみなし販売のインボイスを自動で発行します。",
+    "discount": "割引",
+    "label": "コラボコード",
+    "status": {
+      "active": "有効",
+      "disabled": "無効",
+      "label": "状態"
+    },
+    "type": {
+      "code": "コラボコード",
+      "label": "種類",
+      "treat": "ご招待券"
+    }
+  },
+  "createdAt": "作成日時",
+  "label": "提携先",
+  "list": {
+    "actions": {
+      "create": {
+        "success": "提携先「{name}」を追加しました",
+        "title": "提携先を追加"
+      },
+      "delete": {
+        "confirm": "提携先 <bold>{name}</bold> を削除しますか？コラボコードが残っている場合は削除できません。30日以内なら「最近削除した項目」から復元できます。",
+        "success": "提携先「{name}」を削除しました",
+        "title": "提携先を削除"
+      },
+      "update": {
+        "success": "提携先「{name}」を更新しました",
+        "title": "提携先を編集"
+      }
+    },
+    "commissionPlan": {
+      "empty": "分配プランがまだありません。先に「分配プラン」で追加してください",
+      "hint": "変更は以後の注文にだけ反映されます",
+      "label": "分配プラン",
+      "required": "分配プランを選択してください"
+    },
+    "contact": {
+      "label": "連絡先",
+      "placeholder": "担当者、電話番号、メール、SNSアカウントなど"
+    },
+    "description": "コラボコードを使った注文は提携先ごとに記録され、実績の確認と分配の計算に使われます。",
+    "isHealthSupplementExempt": {
+      "hint": "職業組合への加入や健康保険に未加入など、証明がある場合のみ",
+      "label": "補充保険料の控除なし"
+    },
+    "label": "提携先一覧",
+    "manageCodes": "コラボコードを管理",
+    "note": {
+      "label": "メモ",
+      "placeholder": "提携内容や注意事項を入力してください"
+    },
+    "payeeType": {
+      "company": "法人・事業者",
+      "hint": "支払時の源泉徴収を決めます。法人・事業者は先方が請求書を発行するため、源泉徴収しません",
+      "label": "受取人の区分",
+      "nonResidentIndividual": "非居住者（個人）",
+      "residentIndividual": "居住者（個人）"
+    }
+  },
+  "maxLength": "{max}文字以内で入力してください",
+  "name": {
+    "label": "名前",
+    "placeholder": "名前を入力してください",
+    "required": "名前は必須です"
+  },
+  "plans": {
+    "actions": {
+      "create": {
+        "success": "分配プラン「{name}」を追加しました",
+        "title": "分配プランを追加"
+      },
+      "delete": {
+        "confirm": "分配プラン <bold>{name}</bold> を削除しますか？30日以内なら「最近削除した項目」から復元できます。",
+        "success": "分配プラン「{name}」を削除しました",
+        "title": "分配プランを削除"
+      },
+      "update": {
+        "success": "分配プラン「{name}」を更新しました",
+        "title": "分配プランを編集"
+      }
+    },
+    "commission": {
+      "fixed": "1注文 {amount}",
+      "percentage": "実収の {percent}%"
+    },
+    "commissionType": {
+      "fixed": "注文ごとの定額",
+      "label": "計算方法",
+      "percentage": "実収金額に対する割合"
+    },
+    "commissionValue": {
+      "hint": "実収金額は割引と返金を引いた税込金額です。0にすると実績だけを記録します",
+      "label": "分配",
+      "required": "分配は必須です",
+      "tooHigh": "割合は100以下にしてください"
+    },
+    "description": "変更は以後の注文にだけ反映されます。成立済みの注文は注文時のプランで計算します。",
+    "label": "分配プラン",
+    "newCustomerCommissionValue": {
+      "hint": "新規客の初回注文の分配です。計算方法は同じで、空欄なら他の注文と同じです",
+      "label": "新規客の分配",
+      "same": "他の注文と同じ"
+    },
+    "partnerCount": "提携先数"
+  },
+  "resultsLink": {
+    "create": "リンクを作成",
+    "createdAt": "現在のリンクは {date} に作成されました。リンクは保存されないため、紛失した場合は作り直してください。現在のリンクはすぐに無効になります。",
+    "description": "提携先は登録なしで、このリンクから注文数、新規のお客様、分配、精算を確認できます。売上とお客様の情報は表示されません。リンクを知っている人は誰でも開けます。",
+    "label": "実績ページのリンク",
+    "once": "閉じると再表示できないため、今コピーしてください。以前のリンクは無効になりました。",
+    "remove": "リンクを無効化",
+    "removed": "実績ページのリンクを無効にしました",
+    "replace": "リンクを作り直す"
+  },
+  "settlements": {
+    "actions": {
+      "cancelPayment": {
+        "confirm": "<bold>{name}</bold> の {month} 分の支払い登録を取り消しますか？控除額は再度試算されます。",
+        "success": "「{name}」の支払い登録を取り消しました",
+        "title": "支払い登録を取り消す"
+      },
+      "pay": {
+        "hint": "送金は行われません。送金後に登録してください。控除額は支払月の料率で計算します。",
+        "success": "「{name}」への支払いを登録しました",
+        "title": "支払いを登録"
+      }
+    },
+    "carriedOver": "前期繰越",
+    "clawback": "返金による控除",
+    "commission": "今期の分配",
+    "description": "毎月 1 日に、前月末までに支払われ受け取り済みの注文を精算します。その後に受け取られた注文は次回に含め、その後の返金は次回から差し引き、不足分は繰り越します。源泉徴収税と補充保険料は支払いを登録するまで試算です。",
+    "exportItems": "注文明細をダウンロード",
+    "healthSupplement": "補充保険料",
+    "label": "分配の精算",
+    "month": "対象月",
+    "netPay": "実支払額",
+    "paidOn": {
+      "invalid": "今日以前の正しい日付を入力してください",
+      "label": "支払日",
+      "required": "支払日を選択してください",
+      "unpaid": "未払い"
+    },
+    "partner": "提携先",
+    "payable": "支払予定額",
+    "withholdingTax": "源泉徴収税額",
+    "year": "年度"
+  },
+  "updatedAt": "更新日時"
+}
