@@ -216,10 +216,10 @@
       }
     },
     "diningRules": {
-      "description": "根据菜单的名称与说明生成 A4 告示，内容请到菜单页编辑。",
+      "description": "把点餐页最上面的用餐须知印成 A4 告示。内容到“菜单”页编辑。",
       "download": "下载 PDF",
-      "fileName": "用餐规定",
-      "label": "用餐规定告示"
+      "fileName": "用餐须知",
+      "label": "用餐须知告示"
     },
     "download": "下载",
     "driveThru": {
@@ -782,10 +782,10 @@
     },
     "purpose": {
       "label": "用途",
-      "order": "点餐",
+      "order": "点餐与排队取号",
       "waitlist": "排队取号",
       "helperText": {
-        "order": "只能堂食或外带点餐，不能取号",
+        "order": "可以堂食、外带点餐，也能取排队号码",
         "waitlist": "只能取排队号码，不能点餐"
       }
     },

@@ -808,6 +808,11 @@ const routes: Route[] = [
     segment: "checklist-templates",
   },
   {
+    icon: Gavel,
+    label: "menus.diningRules.label",
+    segment: "dining-rules",
+  },
+  {
     children: [
       {
         icon: Today,

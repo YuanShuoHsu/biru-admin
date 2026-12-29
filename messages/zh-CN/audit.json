@@ -362,6 +362,7 @@
     "checklistTemplate": "检查表模板",
     "coupon": "优惠券",
     "customerRewardSetting": "顾客奖励设置",
+    "diningRules": "用餐须知（品牌）",
     "partner": "合作对象",
     "partnerCommissionPlan": "分润方案",
     "referralSetting": "推荐好友设置",
@@ -428,7 +429,7 @@
     "desc": "降序"
   },
   "tabletPurpose": {
-    "order": "点餐",
+    "order": "点餐与排队取号",
     "waitlist": "排队取号"
   },
   "target": "对象",

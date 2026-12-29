@@ -6610,6 +6610,27 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/dining-rules": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 品牌的用餐須知，各門市預設使用 */
+    get: operations["DiningRulesController_find"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * 修改品牌的用餐須知
+     * @description 自己寫用餐須知的門市不受影響
+     */
+    patch: operations["DiningRulesController_update"];
+    trace?: never;
+  };
   "/api/organizations/{organizationId}/menus": {
     parameters: {
       query?: never;
@@ -6651,7 +6672,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** 下載 A4 用餐規定告示 PDF（菜單名稱與說明） */
+    /** 下載 A4 用餐須知告示 PDF */
     get: operations["MenusController_diningRulesPdf"];
     put?: never;
     post?: never;
@@ -7200,7 +7221,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** 還能報到的過號號碼牌（門市的候位取號平板） */
+    /** 還能報到的過號號碼牌（門市的平板） */
     get: operations["WaitlistController_listNoShowTickets"];
     put?: never;
     post?: never;
@@ -7310,7 +7331,7 @@ export interface paths {
     put?: never;
     /**
      * 過號的顧客回到店內報到，重新排隊
-     * @description 須在過號後重新掃描門市現場候位 QR code，或由該門市的候位取號平板送出；帶來的號碼牌中最後結束的一張是 30 分鐘內過號、還沒報到過、且沒有其他進行中的號碼牌時，排到同組等候中的第 2 組之後，否則 ticket 為 null
+     * @description 須在過號後重新掃描門市現場候位 QR code，或由該門市的平板送出；帶來的號碼牌中最後結束的一張是 30 分鐘內過號、還沒報到過、且沒有其他進行中的號碼牌時，排到同組等候中的第 2 組之後，否則 ticket 為 null
      */
     post: operations["WaitlistController_rejoin"];
     delete?: never;
@@ -11500,7 +11521,7 @@ export interface components {
      */
     AttendanceWorkPermitStatus: "valid" | "expiring" | "invalid";
     /**
-     * @description 沒有合格紀錄或已超過一年為 invalid，未設定或已離職為 null
+     * @description 沒有合格紀錄，或去年與今年都沒有檢查為 invalid，未設定或已離職為 null
      * @enum {string}
      */
     FoodHygieneStatus: "valid" | "expiring" | "invalid";
@@ -11539,13 +11560,13 @@ export interface components {
         | components["schemas"]["AttendanceWorkPermitStatus"]
         | null;
       workPermitDaysLeft: number | null;
-      /** @description 沒有合格紀錄或已超過一年為 invalid，未設定或已離職為 null */
+      /** @description 沒有合格紀錄，或去年與今年都沒有檢查為 invalid，未設定或已離職為 null */
       healthCheckStatus: components["schemas"]["FoodHygieneStatus"] | null;
-      /** @description 最近一次合格日加一年（YYYY-MM-DD），當天仍有效 */
+      /** @description 最近一次合格日的隔年 12 月 31 日（YYYY-MM-DD），當天仍有效 */
       healthCheckExpiresOn: string | null;
       /** @description 新進訓練未滿 3 小時，或上一年度未滿且目前年度還沒補滿為 invalid，未設定或已離職為 null */
       hygieneTrainingStatus: components["schemas"]["FoodHygieneStatus"] | null;
-      /** @description 到職日起算、已結束且訓練未滿 3 小時的年度，補訓後仍保留 */
+      /** @description 到職隔年起、已結束且訓練未滿 3 小時的曆年，補訓後仍保留 */
       hygieneTrainingMissedYears: components["schemas"]["HygieneTrainingMissedYearDto"][];
       employee?:
         | components["schemas"]["AttendanceMemberEmploymentResponseDto"]
@@ -11580,9 +11601,9 @@ export interface components {
       employmentInsuranceEligible: boolean;
       pensionApplicable: boolean;
       status: components["schemas"]["AttendanceEmployeeStatus"];
-      /** @description 沒有合格紀錄或已超過一年為 invalid，已離職為 null */
+      /** @description 沒有合格紀錄，或去年與今年都沒有檢查為 invalid，已離職為 null */
       healthCheckStatus: components["schemas"]["FoodHygieneStatus"] | null;
-      /** @description 最近一次合格日加一年（YYYY-MM-DD），當天仍有效 */
+      /** @description 最近一次合格日的隔年 12 月 31 日（YYYY-MM-DD），當天仍有效 */
       healthCheckExpiresOn: string | null;
       /** @description 新進訓練未滿 3 小時，或上一年度未滿且目前年度還沒補滿為 invalid，已離職為 null */
       hygieneTrainingStatus: components["schemas"]["FoodHygieneStatus"] | null;
@@ -11773,7 +11794,7 @@ export interface components {
     };
     AttendanceHygieneTrainingsResponseDto: {
       data: components["schemas"]["AttendanceHygieneTrainingResponseDto"][];
-      /** @description 到職日起算、已結束且訓練未滿 3 小時的年度，補訓後仍保留 */
+      /** @description 到職隔年起、已結束且訓練未滿 3 小時的曆年，補訓後仍保留 */
       missedYears: components["schemas"]["HygieneTrainingMissedYearDto"][];
     };
     SaveAttendanceHygieneTrainingDto: {
@@ -13166,6 +13187,7 @@ export interface components {
       | "supplierBill"
       | "emailCampaign"
       | "ingredientIncident"
+      | "diningRules"
       | "employee"
       | "attendanceSetting"
       | "healthCheck"
@@ -20750,12 +20772,35 @@ export interface components {
       performedAt?: string | null;
       note?: string | null;
     };
+    DiningRulesDto: {
+      name: components["schemas"]["LocalizedTextDto"];
+      description: components["schemas"]["LocalizedTextDto"];
+      /** Format: date-time */
+      updatedAt: string;
+    };
+    UpdateDiningRulesDto: {
+      name?: components["schemas"]["LocalizedTextDto"];
+      description?: components["schemas"]["LocalizedTextDto"];
+    };
+    StoreDiningRulesDto: {
+      /** @description 門市沒有自己寫用餐須知，標題與內容都用品牌的 */
+      followsBrand: boolean;
+      /** @description 品牌內容提到 Wi-Fi，但這間門市還沒設定 Wi-Fi，所以那幾句沒有顯示 */
+      hidesWifi: boolean;
+      name: components["schemas"]["LocalizedTextDto"];
+      description: components["schemas"]["LocalizedTextDto"] | null;
+    };
     MenuResponseDto: {
       id: string;
       organizationId: string;
       name: components["schemas"]["LocalizedTextDto"];
+      /** @description 門市自己寫的用餐須知；null 時用品牌的 */
       description?: components["schemas"]["LocalizedTextDto"] | null;
+      /** @description 用品牌的用餐須知時，這間門市另外加在最後的規定 */
+      extraDiningRules?: components["schemas"]["LocalizedTextDto"] | null;
       imageUrl: string | null;
+      /** @description 這間門市現在顯示給客人看的用餐須知 */
+      diningRules: components["schemas"]["StoreDiningRulesDto"];
       /** Format: date-time */
       createdAt: string;
       /** Format: date-time */
@@ -20769,7 +20814,10 @@ export interface components {
        *     }
        */
       name?: components["schemas"]["LocalizedTextDto"];
+      /** @description 門市自己寫的用餐須知；null 時用品牌的 */
       description?: components["schemas"]["LocalizedTextDto"] | null;
+      /** @description 用品牌的用餐須知時，這間門市另外加在最後的規定 */
+      extraDiningRules?: components["schemas"]["LocalizedTextDto"] | null;
       image?: string | null;
     };
     MenuSectionResponseDto: {
@@ -21877,6 +21925,12 @@ export interface components {
     NoShowWaitlistTicketDto: {
       id: string;
       /**
+       * Format: date-time
+       * @description 取號時間
+       */
+      createdAt: string;
+      partySize: number;
+      /**
        * @description 電話末 3 碼
        * @example 678
        */
@@ -21894,6 +21948,12 @@ export interface components {
     };
     CalledWaitlistTicketDto: {
       id: string;
+      /**
+       * Format: date-time
+       * @description 取號時間
+       */
+      createdAt: string;
+      partySize: number;
       /**
        * @description 電話末 3 碼
        * @example 678
@@ -42295,6 +42355,62 @@ export interface operations {
       };
     };
   };
+  DiningRulesController_find: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DiningRulesDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  DiningRulesController_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateDiningRulesDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DiningRulesDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   MenusController_findAllMenus: {
     parameters: {
       query?: never;
@@ -53106,6 +53222,7 @@ export const auditResourceValues: ReadonlyArray<
   "supplierBill",
   "emailCampaign",
   "ingredientIncident",
+  "diningRules",
   "employee",
   "attendanceSetting",
   "healthCheck",

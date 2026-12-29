@@ -362,6 +362,7 @@
     "checklistTemplate": "チェックリストテンプレート",
     "coupon": "クーポン",
     "customerRewardSetting": "お客様特典設定",
+    "diningRules": "ご利用案内（ブランド）",
     "partner": "提携先",
     "partnerCommissionPlan": "分配プラン",
     "referralSetting": "お友だち紹介の設定",
@@ -428,7 +429,7 @@
     "desc": "降順"
   },
   "tabletPurpose": {
-    "order": "注文",
+    "order": "注文と順番待ち発券",
     "waitlist": "順番待ち"
   },
   "target": "対象",

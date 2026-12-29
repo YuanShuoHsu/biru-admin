@@ -362,6 +362,7 @@
     "checklistTemplate": "Checklist template",
     "coupon": "Coupon",
     "customerRewardSetting": "Customer reward settings",
+    "diningRules": "Dining guidelines (brand)",
     "partner": "Partner",
     "partnerCommissionPlan": "Commission plan",
     "referralSetting": "Referral settings",
@@ -428,7 +429,7 @@
     "desc": "Descending"
   },
   "tabletPurpose": {
-    "order": "Ordering",
+    "order": "Ordering and waitlist",
     "waitlist": "Waitlist"
   },
   "target": "Target",

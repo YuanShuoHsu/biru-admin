@@ -32,6 +32,7 @@ const SubheaderMenusListingsContent = async ({
         !organization.closedAt && hasRolePermission(role, { menu: ["update"] })
       }
       menu={menu}
+      organizationName={organization.name}
       organizationSlug={organization.slug}
     />
   );
