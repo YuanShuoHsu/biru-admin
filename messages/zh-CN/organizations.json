@@ -79,6 +79,12 @@
       "placeholder": "请输入您的街道地址"
     }
   },
+  "copySetup": {
+    "hint": "只复制这一次，之后两间店各自修改，不会互相影响。",
+    "label": "从现有门店复制工作站和班别",
+    "none": "不复制",
+    "success": "已复制 {kitchenStations} 个工作站和 {shiftTypes} 个班别"
+  },
   "createdAt": "创建时间",
   "diningTables": {
     "actions": {

@@ -79,6 +79,12 @@
       "placeholder": "귀하의 도로명 주소를 입력해 주세요"
     }
   },
+  "copySetup": {
+    "hint": "한 번만 복사합니다. 이후에는 매장마다 따로 수정하며 서로 영향을 주지 않습니다.",
+    "label": "기존 매장에서 주방 스테이션과 근무 유형 복사",
+    "none": "복사 안 함",
+    "success": "주방 스테이션 {kitchenStations}개와 근무 유형 {shiftTypes}개를 복사했습니다"
+  },
   "createdAt": "생성일",
   "diningTables": {
     "actions": {

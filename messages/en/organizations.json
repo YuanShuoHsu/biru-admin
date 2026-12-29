@@ -79,6 +79,12 @@
       "placeholder": "Please enter your street address"
     }
   },
+  "copySetup": {
+    "hint": "Copied only once. After that, each store changes its own and does not affect the other.",
+    "label": "Copy kitchen stations and shift types from a store",
+    "none": "Do not copy",
+    "success": "Copied {kitchenStations, plural, one {# kitchen station} other {# kitchen stations}} and {shiftTypes, plural, one {# shift type} other {# shift types}}"
+  },
   "createdAt": "Created",
   "diningTables": {
     "actions": {

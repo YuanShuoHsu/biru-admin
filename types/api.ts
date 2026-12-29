@@ -3087,6 +3087,59 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/checklist-templates": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 列出品牌共用的例行檢查表範本與項目 */
+    get: operations["AdminChecklistTemplatesController_findAll"];
+    put?: never;
+    /** 新增品牌共用範本，所有門市立即使用 */
+    post: operations["AdminChecklistTemplatesController_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/checklist-templates/reorder": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** 重新排序品牌共用範本 */
+    patch: operations["AdminChecklistTemplatesController_reorder"];
+    trace?: never;
+  };
+  "/api/checklist-templates/{templateId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** 刪除品牌共用範本，連同各門市在上面加的項目（既有的執行紀錄保留快照） */
+    delete: operations["AdminChecklistTemplatesController_remove"];
+    options?: never;
+    head?: never;
+    /** 更新品牌共用範本；帶 items 時品牌項目以這份為準，門市加的項目不變 */
+    patch: operations["AdminChecklistTemplatesController_update"];
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/checklists/templates": {
     parameters: {
       query?: never;
@@ -3094,7 +3147,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** 列出例行檢查表範本與項目；門市第一次讀取時建立預設範本 */
+    /** 列出門市的例行檢查表範本與項目：先品牌共用的，再門市自己的 */
     get: operations["ChecklistTemplatesController_findAll"];
     put?: never;
     /** 新增例行檢查表範本 */
@@ -3138,6 +3191,23 @@ export interface paths {
     head?: never;
     /** 更新例行檢查表範本；帶 items 時項目以這份為準 */
     patch: operations["ChecklistTemplatesController_update"];
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/checklists/templates/{templateId}/store-setting": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** 調整品牌共用範本在這間門市的用法：是否使用、不適用的項目與另加的項目 */
+    put: operations["ChecklistTemplatesController_updateForStore"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
     trace?: never;
   };
   "/api/organizations/{organizationSlug}/checklists/today": {
@@ -8033,6 +8103,23 @@ export interface paths {
     head?: never;
     /** 設定成員是否顯示在官網的團隊介紹；只有本人能開啟，owner／admin 只能關閉其他成員 */
     patch: operations["OrganizationsController_setMemberShowcase"];
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/setup-copies": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 從另一間門市複製工作站與班別；已有同名的就略過，之後各店自己改 */
+    post: operations["StoreSetupController_copy"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
     trace?: never;
   };
   "/api/organizations/{organizationSlug}/special-hours": {
@@ -15001,12 +15088,18 @@ export interface components {
       minValue: number | null;
       maxValue: number | null;
       sortOrder: number;
+      /** @description 門市在品牌共用範本上另外加的項目 */
+      isStoreItem: boolean;
+      /** @description 品牌項目在這間門市不適用，不列入今天的檢查表 */
+      excluded: boolean;
     };
     ChecklistTemplateDto: {
       id: string;
-      organizationId: string;
+      /** @description 品牌共用範本為 null */
+      organizationId: string | null;
       name: string;
       timing: components["schemas"]["ChecklistTiming"];
+      /** @description 品牌共用範本在門市讀取時，為這間門市是否使用 */
       enabled: boolean;
       sortOrder: number;
       items: components["schemas"]["ChecklistTemplateItemDto"][];
@@ -15014,6 +15107,11 @@ export interface components {
       createdAt: string;
       /** Format: date-time */
       updatedAt: string;
+      /**
+       * Format: date-time
+       * @description 這間門市上次調整品牌共用範本的時間；沒調整過為 null
+       */
+      storeUpdatedAt: string | null;
     };
     ChecklistTemplateItemInputDto: {
       /**
@@ -15045,6 +15143,19 @@ export interface components {
       items: components["schemas"]["ChecklistTemplateItemInputDto"][];
       name: string;
       enabled?: boolean;
+    };
+    UpdateStoreChecklistTemplateDto: {
+      /** @description 這間門市是否使用這份品牌共用範本 */
+      enabled: boolean;
+      /** @description 這間門市不適用的品牌項目，例如沒有油炸機 */
+      excludedItemIds: string[];
+      /** @description 這間門市另外加的項目，排在品牌項目後面；以這份為準：有 id 的更新、沒有 id 的新增、沒列出的刪除 */
+      items: components["schemas"]["ChecklistTemplateItemInputDto"][];
+      /**
+       * Format: date-time
+       * @description 畫面讀到的 storeUpdatedAt；之後被改過就回 409 checklistTemplateModified
+       */
+      expectedStoreUpdatedAt: string | null;
     };
     UpdateChecklistTemplateDto: {
       timing?: components["schemas"]["ChecklistTiming"];
@@ -22522,6 +22633,16 @@ export interface components {
       orders: components["schemas"]["SpecialHoursProcessResultDto"][];
       waitlistTickets: components["schemas"]["SpecialHoursProcessResultDto"][];
       reservations: components["schemas"]["SpecialHoursProcessResultDto"][];
+    };
+    CopyStoreSetupDto: {
+      /** @description 要從哪間門市複製 */
+      sourceOrganizationId: string;
+    };
+    CopyStoreSetupResponseDto: {
+      /** @description 複製了幾個工作站 */
+      kitchenStations: number;
+      /** @description 複製了幾個班別 */
+      shiftTypes: number;
     };
     CreateSpecialHoursDto: {
       /**
@@ -33583,6 +33704,148 @@ export interface operations {
       };
     };
   };
+  AdminChecklistTemplatesController_findAll: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ChecklistTemplateDto"][];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminChecklistTemplatesController_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateChecklistTemplateDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ChecklistTemplateDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminChecklistTemplatesController_reorder: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ReorderDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminChecklistTemplatesController_remove: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        templateId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminChecklistTemplatesController_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        templateId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateChecklistTemplateDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ChecklistTemplateDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   ChecklistTemplatesController_findAll: {
     parameters: {
       query?: never;
@@ -33663,6 +33926,39 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  ChecklistTemplatesController_updateForStore: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        templateId: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateStoreChecklistTemplateDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ChecklistTemplateDto"];
+        };
       };
       /** @description Internal server error */
       500: {
@@ -44558,6 +44854,38 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["MemberShowcaseResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  StoreSetupController_copy: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CopyStoreSetupDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CopyStoreSetupResponseDto"];
         };
       };
       /** @description Internal server error */
