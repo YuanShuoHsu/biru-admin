@@ -35,6 +35,7 @@ import {
   organizationPointTransactionDtoTypeValues,
   organizationTeamMemberResponseDtoRoleValues,
   overtimeRevocationStatusValues,
+  partnerCommissionTypeValues,
   payrollEarningCategoryValues,
   payrollStatementStatusValues,
   payrollViolationValues,
@@ -105,6 +106,7 @@ export const useAuditLogValueLabels = () => {
   const tOrder = useTranslations("order");
   const tOrders = useTranslations("orders");
   const tOrganizations = useTranslations("organizations");
+  const tPartners = useTranslations("partners");
   const tReports = useTranslations("reports");
   const tReservations = useTranslations("reservations");
   const tWaitlist = useTranslations("waitlist");
@@ -184,6 +186,12 @@ export const useAuditLogValueLabels = () => {
         checklistItemTypeValues.map((value) => [
           value,
           tChecklists(`templates.items.type.${value}`),
+        ]),
+      ),
+      commissionType: Object.fromEntries(
+        partnerCommissionTypeValues.map((value) => [
+          value,
+          tPartners(`plans.commissionType.${value}`),
         ]),
       ),
       "coupon.discountType": Object.fromEntries(
@@ -480,6 +488,7 @@ export const useAuditLogValueLabels = () => {
       tOrder,
       tOrders,
       tOrganizations,
+      tPartners,
       tReports,
       tReservations,
       tWaitlist,
