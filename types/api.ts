@@ -7523,7 +7523,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** 依目前的特殊營業日列出受影響的自取訂單、訂位與今天的候位號碼；只列出有更新權限的類別 */
+    /** 依目前的每週營業時間與特殊營業日列出受影響的自取訂單、訂位，以及特殊營業日影響的今天候位號碼；只列出有更新權限的類別 */
     get: operations["SpecialHoursController_findAffected"];
     put?: never;
     post?: never;
@@ -19628,6 +19628,11 @@ export interface components {
       enabled: boolean;
       groups: components["schemas"]["WaitlistGroupDto"][];
     };
+    /**
+     * @description 這個時間不營業的原因（openingHours 每週營業時間、specialHours 特殊營業日），還沒取消並通知客人；有營業時為 null
+     * @enum {string}
+     */
+    StoreClosedBy: "openingHours" | "specialHours";
     AdminReservationDto: {
       id: string;
       /** @enum {string} */
@@ -19669,8 +19674,8 @@ export interface components {
       availableTransitions: ("booked" | "seated" | "noShow" | "cancelled")[];
       /** @description 超過遲到保留時間還沒入座 */
       overdue: boolean;
-      /** @description 特殊營業日讓這個時間不營業，還沒取消並通知客人 */
-      closedBySpecialHours: boolean;
+      /** @description 這個時間不營業的原因（openingHours 每週營業時間、specialHours 特殊營業日），還沒取消並通知客人；有營業時為 null */
+      closedBy: components["schemas"]["StoreClosedBy"] | null;
       /** @description 快到開始時間，桌上還有其他客人；沒有空位可換時，這組客人排第一順位，等最先空出來的桌 */
       tableInUse: boolean;
       /**
@@ -20516,6 +20521,8 @@ export interface components {
       /** Format: date-time */
       pickupTime?: string | null;
       total: string;
+      /** @description 不營業的原因：openingHours 每週營業時間、specialHours 特殊營業日 */
+      closedBy: components["schemas"]["StoreClosedBy"];
     };
     SpecialHoursAffectedTicketDto: {
       /** Format: date-time */
@@ -20547,6 +20554,8 @@ export interface components {
       tableNumbers: number[];
       name: string | null;
       phoneNumber: string | null;
+      /** @description 不營業的原因：openingHours 每週營業時間、specialHours 特殊營業日 */
+      closedBy: components["schemas"]["StoreClosedBy"];
     };
     SpecialHoursAffectedDto: {
       /** @description 已付款、可經綠界全額退款（信用卡、Apple Pay）或金額為 0 元的自取訂單；沒有訂單更新權限時省略 */
@@ -20557,7 +20566,7 @@ export interface components {
       unpaidOrders?: components["schemas"]["SpecialHoursAffectedOrderDto"][];
       /** @description 今天特殊公休或已過特殊時段打烊時間時，今天仍在候位或叫號中的號碼；沒有候位更新權限時省略 */
       waitlistTickets?: components["schemas"]["SpecialHoursAffectedTicketDto"][];
-      /** @description 時間落在特殊營業日非營業時段、還沒入座的訂位；沒有訂位更新權限時省略 */
+      /** @description 時間落在非營業時段（每週營業時間或特殊營業日）、還沒入座的訂位；沒有訂位更新權限時省略 */
       reservations?: components["schemas"]["SpecialHoursAffectedReservationDto"][];
     };
     ProcessSpecialHoursAffectedDto: {
@@ -46730,6 +46739,9 @@ export const checklistItemTypeValues: ReadonlyArray<
 export const staffWaitlistTicketDtoLangValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["StaffWaitlistTicketDto"]["lang"]
 > = ["en", "ja", "ko", "zh-CN", "zh-TW"];
+export const storeClosedByValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["StoreClosedBy"]
+> = ["openingHours", "specialHours"];
 export const adminReservationDtoStatusValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["AdminReservationDto"]["status"]
 > = ["booked", "seated", "noShow", "cancelled"];

@@ -18,7 +18,7 @@ const canDecode = async (file: Blob) => {
 // https://github.com/hoppergee/heic-to
 // Safari 能直接讀 HEIC；其他瀏覽器才下載約 3 MB 的解碼器
 const decodeHeic = async (file: File) => {
-  const { heicTo } = await import("heic-to");
+  const { heicTo } = await import("heic-to/csp");
   const type = "image/jpeg";
 
   return new File(

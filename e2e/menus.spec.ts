@@ -267,6 +267,19 @@ test.describe("as a store member", () => {
     await listItem(platformAdmin, itemId);
     await page.goto(listingsPath(name));
 
+    // 列表上直接切換，不用開編輯視窗
+    const serving = rowOf(page, name).getByRole("switch", {
+      name: `Serve ${name}`,
+    });
+    await expect(async () => {
+      if (await serving.isChecked()) await serving.click({ timeout: 1_000 });
+      await expect(serving).not.toBeChecked({ timeout: 2_000 });
+    }).toPass();
+    await expect(rowOf(page, name)).toContainText("Sold out");
+    await serving.click();
+    await expect(page.getByText(`${name} is now In stock`)).toBeVisible();
+    await expect(serving).toBeChecked();
+
     const soldOut = await openRowDialog(page, name, "Edit listing");
     await expect(
       soldOut.getByRole("textbox", { name: "Price (optional)", exact: true }),

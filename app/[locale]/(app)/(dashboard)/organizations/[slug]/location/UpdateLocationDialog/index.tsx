@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
 import { type BaseSyntheticEvent } from "react";
 import { useForm } from "react-hook-form";
+import { useSWRConfig } from "swr";
 
 import {
   useUpdateLocationFormSchema,
@@ -11,6 +12,7 @@ import {
 } from "./definitions";
 
 import FormBox from "@/components/FormBox";
+import { useSpecialHoursAffectedPreview } from "@/components/SpecialHoursAffectedAlert";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 
@@ -23,7 +25,10 @@ import { useDialogStore } from "@/providers/dialog-store-provider";
 import AddressFields from "@/app/[locale]/(app)/(dashboard)/organizations/AddressFields";
 import LocalBusinessFields from "@/app/[locale]/(app)/(dashboard)/organizations/LocalBusinessFields";
 
-import type { Organization } from "@/types/organizations";
+import type { Organization, SpecialHoursAffected } from "@/types/organizations";
+
+import { getErrorMessage } from "@/utils/errors";
+import { fetcher } from "@/utils/fetcher";
 
 const ADDRESS_FIELDS = [
   "addressCountry",
@@ -49,6 +54,12 @@ const UpdateLocationDialog = ({
 }: UpdateLocationDialogProps) => {
   const { closeDialog, setDialog } = useDialogStore((state) => state);
 
+  const { mutate: mutateKey } = useSWRConfig();
+
+  const { affectedUrl, openPreview } = useSpecialHoursAffectedPreview(
+    organization.slug,
+  );
+
   const tOrganizations = useTranslations("organizations");
 
   const updateLocationFormSchema = useUpdateLocationFormSchema();
@@ -73,6 +84,24 @@ const UpdateLocationDialog = ({
     },
     resolver: zodResolver(updateLocationFormSchema),
   });
+
+  const previewAffected = async () => {
+    try {
+      const affected = await mutateKey<SpecialHoursAffected>(
+        affectedUrl,
+        fetcher<SpecialHoursAffected>(affectedUrl),
+        { revalidate: false },
+      );
+
+      return (
+        !!affected && openPreview(affected, () => void mutateKey(affectedUrl))
+      );
+    } catch (error) {
+      enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+
+      return false;
+    }
+  };
 
   const onSubmitHandler = async ({
     hasMap,
@@ -104,16 +133,17 @@ const UpdateLocationDialog = ({
           setDialog({ confirmLoading: false });
         },
         onRequest: () => setDialog({ confirmLoading: true }),
-        onSuccess: ({ data }) => {
+        onSuccess: async ({ data }) => {
           const message = tOrganizations(
             "location.actions.updateLocation.success",
             { name: organization.name },
           );
           enqueueSnackbar(message, { variant: "success" });
 
-          closeDialog();
-
           onUpdated(data);
+
+          if (!dirtyFields.openingHours || !(await previewAffected()))
+            closeDialog();
         },
       },
     );

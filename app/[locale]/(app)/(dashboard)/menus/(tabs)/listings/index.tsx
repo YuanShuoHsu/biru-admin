@@ -3,7 +3,7 @@
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { enqueueSnackbar } from "notistack";
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
 import useSWR from "swr";
 
 import MenuLabelsCell from "@/app/[locale]/(app)/(dashboard)/menus/MenuLabelsCell";
@@ -27,8 +27,18 @@ import {
 } from "@/hooks/useFilterOperators";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 
+import { apiClient } from "@/lib/api-client";
+
 import { AddBusiness, Edit, SoupKitchen } from "@mui/icons-material";
-import { Box, Chip, IconButton, Stack, styled, Tooltip } from "@mui/material";
+import {
+  Box,
+  Chip,
+  IconButton,
+  Stack,
+  styled,
+  Switch,
+  Tooltip,
+} from "@mui/material";
 import type { GridColDef, GridRenderCellParams } from "@mui/x-data-grid";
 import { useGridApiRef } from "@mui/x-data-grid";
 
@@ -63,6 +73,11 @@ const StyledIconButton = styled(IconButton, {
 })<{ visible: boolean }>(({ visible }) => ({
   visibility: visible ? "visible" : "hidden",
 }));
+
+const AvailabilityStack = styled(Stack)({
+  alignItems: "center",
+  height: "100%",
+});
 
 const ImageStack = styled(Stack)({
   height: "100%",
@@ -143,6 +158,8 @@ const MenusListings = ({
   });
 
   const { setDialog } = useDialogStore((state) => state);
+
+  const [pendingOfferId, setPendingOfferId] = useState<string | null>(null);
 
   const booleanFilterOperators = useBooleanFilterOperators();
   const dateFilterOperators = useDateFilterOperators();
@@ -289,6 +306,38 @@ const MenusListings = ({
     [canEditPrice, canWrite, mutate, openingHours, setDialog, tMenus],
   );
 
+  const handleToggleAvailability = useCallback(
+    async ({ listing, name }: StoreCatalogItem) => {
+      if (!listing?.offer) return;
+
+      const availability =
+        listing.offer.availability === "InStock" ? "SoldOut" : "InStock";
+
+      setPendingOfferId(listing.offer.id);
+
+      try {
+        await apiClient.PATCH("/api/offers/{offerId}/availability", {
+          params: { path: { offerId: listing.offer.id } },
+          body: { availability },
+        });
+
+        enqueueSnackbar(
+          tMenus("listings.actions.toggleAvailability.success", {
+            availability: tMenus(`availability.options.${availability}`),
+            name: localize(name, locale),
+          }),
+          { variant: "success" },
+        );
+      } catch (error) {
+        enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+      } finally {
+        await mutate();
+        setPendingOfferId(null);
+      }
+    },
+    [locale, mutate, tMenus],
+  );
+
   const columns = useMemo<GridColDef[]>(
     () => [
       ...(hasActions
@@ -386,6 +435,52 @@ const MenusListings = ({
           localize(row.name, locale),
       },
       {
+        field: "availability",
+        filterOperators: enumFilterOperators,
+        headerName: tMenus("availability.label"),
+        renderCell: ({ row }: GridRenderCellParams<StoreCatalogItem>) => {
+          const offer = row.listing?.offer;
+          if (!offer?.availability) return <EmptyCell />;
+
+          return (
+            <AvailabilityStack direction="row">
+              {canUpdateAvailability &&
+                offer.availability !== "Discontinued" && (
+                  <Switch
+                    checked={offer.availability === "InStock"}
+                    color="success"
+                    disabled={pendingOfferId === offer.id}
+                    onChange={() => void handleToggleAvailability(row)}
+                    size="small"
+                    slotProps={{
+                      input: {
+                        "aria-label": tMenus(
+                          "listings.actions.toggleAvailability.label",
+                          { name: localize(row.name, locale) },
+                        ),
+                      },
+                    }}
+                  />
+                )}
+              <Chip
+                color={ITEM_AVAILABILITY_COLOR_MAP[offer.availability]}
+                label={
+                  offer.autoSoldOut && offer.availability === "SoldOut"
+                    ? tMenus("availability.autoSoldOut")
+                    : tMenus(`availability.options.${offer.availability}`)
+                }
+                size="small"
+                variant="outlined"
+              />
+            </AvailabilityStack>
+          );
+        },
+        type: "singleSelect",
+        valueGetter: (_value: unknown, { listing }: StoreCatalogItem) =>
+          listing?.offer?.availability,
+        valueOptions: enumOptions.availability,
+      },
+      {
         field: "catalogSectionName",
         filterOperators: stringFilterOperators,
         headerName: tMenus("sections.label"),
@@ -424,33 +519,6 @@ const MenusListings = ({
         ),
         valueGetter: (_value: unknown, { listing }: StoreCatalogItem) =>
           !!listing?.listed,
-      },
-      {
-        field: "availability",
-        filterOperators: enumFilterOperators,
-        headerName: tMenus("availability.label"),
-        renderCell: ({
-          row: { listing },
-        }: GridRenderCellParams<StoreCatalogItem>) =>
-          listing?.offer?.availability ? (
-            <Chip
-              color={ITEM_AVAILABILITY_COLOR_MAP[listing.offer.availability]}
-              label={
-                listing.offer.autoSoldOut &&
-                listing.offer.availability === "SoldOut"
-                  ? tMenus("availability.autoSoldOut")
-                  : tMenus(`availability.options.${listing.offer.availability}`)
-              }
-              size="small"
-              variant="outlined"
-            />
-          ) : (
-            <EmptyCell />
-          ),
-        type: "singleSelect",
-        valueGetter: (_value: unknown, { listing }: StoreCatalogItem) =>
-          listing?.offer?.availability,
-        valueOptions: enumOptions.availability,
       },
       {
         description: tMenus("items.labels.description"),
@@ -613,6 +681,7 @@ const MenusListings = ({
     [
       booleanFilterOperators,
       canCreateListing,
+      canUpdateAvailability,
       canUpdateListing,
       canViewAuditLog,
       canViewRecipe,
@@ -622,12 +691,14 @@ const MenusListings = ({
       format,
       formatMoney,
       handleCreateListing,
+      handleToggleAvailability,
       handleUpdateListing,
       hasActions,
       locale,
       medianPrepMinutesOf,
       numberFilterOperators,
       organizationSlug,
+      pendingOfferId,
       stringFilterOperators,
       tCatalog,
       tCommon,
