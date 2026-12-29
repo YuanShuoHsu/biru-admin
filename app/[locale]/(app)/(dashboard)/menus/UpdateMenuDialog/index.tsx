@@ -1,14 +1,21 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
 import { type BaseSyntheticEvent } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
-import { type UpdateMenuForm, useUpdateMenuFormSchema } from "./definitions";
+import {
+  type DiningRulesSource,
+  diningRulesSourceValues,
+  type UpdateMenuForm,
+  useUpdateMenuFormSchema,
+} from "./definitions";
 
+import DiningRulesFields from "@/components/DiningRulesFields";
 import FormBox from "@/components/FormBox";
 import LocalizedTextFields from "@/components/LocalizedTextFields";
+import StyledFormControlLabel from "@/components/StyledFormControlLabel";
 import UploadAvatars from "@/components/UploadAvatars";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -17,13 +24,22 @@ import { useUploadAvatarSrc } from "@/hooks/useUploadAvatarSrc";
 
 import { apiClient } from "@/lib/api-client";
 
+import {
+  Alert,
+  FormControl,
+  FormHelperText,
+  FormLabel,
+  Radio,
+  RadioGroup,
+} from "@mui/material";
+
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
 import type { Menu } from "@/types/menus";
 
 import { getErrorMessage } from "@/utils/errors";
 import { uploadImage } from "@/utils/images";
-import { localize, toLocalizedFormValue } from "@/utils/locale";
+import { toLocalizedFormValue } from "@/utils/locale";
 
 interface UpdateMenuDialogProps {
   menu: Menu;
@@ -38,41 +54,56 @@ const UpdateMenuDialog = ({
 }: UpdateMenuDialogProps) => {
   const { closeDialog, setDialog } = useDialogStore((state) => state);
 
-  const locale = useLocale();
-
   const tCommon = useTranslations("common");
   const tMenus = useTranslations("menus");
 
   const uploadKey = `update-menu-image-${menu.id}`;
   const imageSrc = useUploadAvatarSrc(uploadKey, menu.imageUrl);
 
+  const { diningRules } = menu;
+
   const updateMenuFormSchema = useUpdateMenuFormSchema();
   const {
     control,
-    formState: { dirtyFields, errors },
+    formState: { dirtyFields, errors, isSubmitted },
     handleSubmit,
     setValue,
   } = useForm<UpdateMenuForm>({
     defaultValues: {
-      description: toLocalizedFormValue(menu.description),
-      image: menu.imageUrl ?? "",
-      name: menu.name ?? {},
+      description: toLocalizedFormValue(diningRules.description),
+      extraDiningRules: toLocalizedFormValue(menu.extraDiningRules),
+      name: toLocalizedFormValue(diningRules.name),
+      source: diningRules.followsBrand ? "brand" : "own",
     },
     resolver: zodResolver(updateMenuFormSchema),
   });
 
-  const nameValue = useWatch({ control, name: "name" });
-  const descriptionValue = useWatch({ control, name: "description" });
+  const [description, extraDiningRules, name, source] = useWatch({
+    control,
+    name: ["description", "extraDiningRules", "name", "source"],
+  });
 
-  const onSubmitHandler = async ({ name, description }: UpdateMenuForm) => {
-    const displayName = localize(name, locale);
-
+  const onSubmitHandler = async ({
+    description,
+    extraDiningRules,
+    name,
+    source,
+  }: UpdateMenuForm) => {
     try {
       setDialog({ confirmLoading: true });
 
       const changes = {
-        ...(dirtyFields.description && { description }),
-        ...(dirtyFields.name && { name }),
+        ...(source === "brand" &&
+          !diningRules.followsBrand && { description: null }),
+        ...(source === "brand" &&
+          dirtyFields.extraDiningRules && { extraDiningRules }),
+        ...(source === "own" &&
+          (dirtyFields.source ||
+            dirtyFields.description ||
+            dirtyFields.name) && {
+            description,
+            name,
+          }),
         ...(imageSrc !== (menu.imageUrl || null) && {
           image:
             imageSrc &&
@@ -94,10 +125,7 @@ const UpdateMenuDialog = ({
         body: changes,
       });
 
-      enqueueSnackbar(
-        tMenus("settings.actions.save.success", { name: displayName }),
-        { variant: "success" },
-      );
+      enqueueSnackbar(tMenus("diningRules.success"), { variant: "success" });
 
       closeDialog();
       mutate();
@@ -113,47 +141,81 @@ const UpdateMenuDialog = ({
 
   return (
     <FormBox id="update-menu-form" onSubmit={onSubmit}>
+      <FormControl>
+        <FormLabel>{tMenus("diningRules.source.label")}</FormLabel>
+        <RadioGroup
+          onChange={(_event, value) =>
+            setValue("source", value as DiningRulesSource, {
+              shouldDirty: true,
+              shouldValidate: isSubmitted,
+            })
+          }
+          value={source}
+        >
+          {diningRulesSourceValues.map((value) => (
+            <StyledFormControlLabel
+              checked={source === value}
+              control={<Radio />}
+              key={value}
+              label={tMenus(`diningRules.source.${value}.label`)}
+              value={value}
+            />
+          ))}
+        </RadioGroup>
+        <FormHelperText>
+          {tMenus(`diningRules.source.${source}.helperText`)}
+        </FormHelperText>
+      </FormControl>
+      {source === "brand" && !diningRules.followsBrand && (
+        <Alert severity="warning">
+          {tMenus("diningRules.source.brand.replaceNote")}
+        </Alert>
+      )}
+      {source === "brand" && (
+        <LocalizedTextFields
+          fields={(lang) => [
+            {
+              error: !!errors.extraDiningRules?.[lang],
+              fullWidth: true,
+              helperText:
+                errors.extraDiningRules?.[lang]?.message ??
+                tMenus("diningRules.extra.helperText"),
+              label: `${tMenus("diningRules.extra.label")}${tCommon("optional")}`,
+              maxRows: 8,
+              minRows: 2,
+              multiline: true,
+              onChange: (event) =>
+                setValue(
+                  "extraDiningRules",
+                  { ...extraDiningRules, [lang]: event.target.value },
+                  { shouldDirty: true, shouldValidate: isSubmitted },
+                ),
+              placeholder: tMenus("diningRules.extra.placeholder"),
+              value: extraDiningRules[lang] ?? "",
+            },
+          ]}
+        />
+      )}
+      {source === "own" && (
+        <DiningRulesFields
+          description={description}
+          errors={errors}
+          name={name}
+          onChange={(field, value) =>
+            setValue(field, value, {
+              shouldDirty: true,
+              shouldValidate: isSubmitted,
+            })
+          }
+        />
+      )}
+      <FormLabel>{tMenus("diningRules.image")}</FormLabel>
       <UploadAvatars
         aspectRatio="16/9"
         fullWidth
         initialSrc={menu.imageUrl ?? undefined}
         shape="square"
         uploadKey={uploadKey}
-      />
-      <LocalizedTextFields
-        fields={(lang) => [
-          {
-            error: !!errors.name?.[lang],
-            fullWidth: true,
-            helperText: errors.name?.[lang]?.message,
-            label: tMenus("name.label"),
-            onChange: (event) =>
-              setValue(
-                "name",
-                { ...nameValue, [lang]: event.target.value },
-                { shouldDirty: true },
-              ),
-            placeholder: tMenus("name.placeholder"),
-            required: true,
-            value: nameValue?.[lang] || "",
-          },
-          {
-            error: !!errors.description?.[lang],
-            fullWidth: true,
-            helperText: errors.description?.[lang]?.message,
-            label: `${tMenus("description.label")} ${tCommon("optional")}`,
-            maxRows: 12,
-            multiline: true,
-            onChange: (event) =>
-              setValue(
-                "description",
-                { ...descriptionValue, [lang]: event.target.value },
-                { shouldDirty: true },
-              ),
-            placeholder: tMenus("description.placeholder"),
-            value: descriptionValue?.[lang] || "",
-          },
-        ]}
       />
     </FormBox>
   );

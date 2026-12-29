@@ -39,6 +39,51 @@
     "label": "Description",
     "placeholder": "Please enter your menu description"
   },
+  "diningRules": {
+    "brand": {
+      "edit": "Edit brand guidelines",
+      "intro": "Write them once for every store. They appear at the top of the ordering page and on the printed in-store notice.",
+      "ownNote": "Stores that wrote their own guidelines won't change.",
+      "reservationNote": "Reservations always hold tables for parties of 2 or more for 2 hours. Changing the dining time here doesn't change that.",
+      "success": "Brand dining guidelines updated",
+      "title": "Edit dining guidelines",
+      "updatedAt": "Last updated",
+      "wifiNote": "Lines about Wi-Fi only appear for stores that have Wi-Fi set up."
+    },
+    "description": {
+      "helperText": "Put # tags on the first line, section titles inside 【】, and leave a blank line between sections.",
+      "label": "Content",
+      "placeholder": "One rule per line"
+    },
+    "extra": {
+      "helperText": "Added after the brand's guidelines under \"At This Store\". No need to repeat what the brand already says.",
+      "label": "Extra rules for this store",
+      "placeholder": "One rule per line, for example: ・Only 5 parking spaces"
+    },
+    "image": "Image (one per store)",
+    "label": "Dining guidelines",
+    "name": {
+      "label": "Title",
+      "placeholder": "For example: Dining Guidelines"
+    },
+    "source": {
+      "brand": {
+        "chip": "Uses the brand's",
+        "helperText": "Updates automatically when the brand changes them.",
+        "label": "The brand's (recommended)",
+        "replaceNote": "When you save, this store's own guidelines are removed and the brand's are shown instead."
+      },
+      "label": "Which guidelines should this store use?",
+      "own": {
+        "chip": "This store's own",
+        "helperText": "Won't change when the brand's guidelines change.",
+        "label": "This store's own"
+      }
+    },
+    "success": "Dining guidelines updated",
+    "title": "Edit dining guidelines",
+    "wifiHidden": "This store has no Wi-Fi set up yet, so the lines about Wi-Fi are hidden from customers."
+  },
   "image": {
     "label": "Cover image URL",
     "placeholder": "Please enter your image URL"
@@ -368,18 +413,6 @@
       "label": "Section name",
       "placeholder": "Please enter your section name"
     }
-  },
-  "settings": {
-    "actions": {
-      "save": {
-        "label": "Save settings",
-        "success": "{name} menu settings saved"
-      },
-      "update": {
-        "title": "Edit menu"
-      }
-    },
-    "label": "Settings"
   },
   "updatedAt": "Updated"
 }

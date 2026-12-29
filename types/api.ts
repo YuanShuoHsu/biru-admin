@@ -6524,6 +6524,27 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/dining-rules": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 品牌的用餐須知，各門市預設使用 */
+    get: operations["DiningRulesController_find"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * 修改品牌的用餐須知
+     * @description 自己寫用餐須知的門市不受影響
+     */
+    patch: operations["DiningRulesController_update"];
+    trace?: never;
+  };
   "/api/organizations/{organizationId}/menus": {
     parameters: {
       query?: never;
@@ -6565,7 +6586,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** 下載 A4 用餐規定告示 PDF（菜單名稱與說明） */
+    /** 下載 A4 用餐須知告示 PDF */
     get: operations["MenusController_diningRulesPdf"];
     put?: never;
     post?: never;
@@ -13080,6 +13101,7 @@ export interface components {
       | "supplierBill"
       | "emailCampaign"
       | "ingredientIncident"
+      | "diningRules"
       | "employee"
       | "attendanceSetting"
       | "healthCheck"
@@ -20439,12 +20461,35 @@ export interface components {
       performedAt?: string | null;
       note?: string | null;
     };
+    DiningRulesDto: {
+      name: components["schemas"]["LocalizedTextDto"];
+      description: components["schemas"]["LocalizedTextDto"];
+      /** Format: date-time */
+      updatedAt: string;
+    };
+    UpdateDiningRulesDto: {
+      name?: components["schemas"]["LocalizedTextDto"];
+      description?: components["schemas"]["LocalizedTextDto"];
+    };
+    StoreDiningRulesDto: {
+      /** @description 門市沒有自己寫用餐須知，標題與內容都用品牌的 */
+      followsBrand: boolean;
+      /** @description 品牌內容提到 Wi-Fi，但這間門市還沒設定 Wi-Fi，所以那幾句沒有顯示 */
+      hidesWifi: boolean;
+      name: components["schemas"]["LocalizedTextDto"];
+      description: components["schemas"]["LocalizedTextDto"] | null;
+    };
     MenuResponseDto: {
       id: string;
       organizationId: string;
       name: components["schemas"]["LocalizedTextDto"];
+      /** @description 門市自己寫的用餐須知；null 時用品牌的 */
       description?: components["schemas"]["LocalizedTextDto"] | null;
+      /** @description 用品牌的用餐須知時，這間門市另外加在最後的規定 */
+      extraDiningRules?: components["schemas"]["LocalizedTextDto"] | null;
       imageUrl: string | null;
+      /** @description 這間門市現在顯示給客人看的用餐須知 */
+      diningRules: components["schemas"]["StoreDiningRulesDto"];
       /** Format: date-time */
       createdAt: string;
       /** Format: date-time */
@@ -20458,7 +20503,10 @@ export interface components {
        *     }
        */
       name?: components["schemas"]["LocalizedTextDto"];
+      /** @description 門市自己寫的用餐須知；null 時用品牌的 */
       description?: components["schemas"]["LocalizedTextDto"] | null;
+      /** @description 用品牌的用餐須知時，這間門市另外加在最後的規定 */
+      extraDiningRules?: components["schemas"]["LocalizedTextDto"] | null;
       image?: string | null;
     };
     MenuSectionResponseDto: {
@@ -41795,6 +41843,62 @@ export interface operations {
       };
     };
   };
+  DiningRulesController_find: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DiningRulesDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  DiningRulesController_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateDiningRulesDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DiningRulesDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   MenusController_findAllMenus: {
     parameters: {
       query?: never;
@@ -52606,6 +52710,7 @@ export const auditResourceValues: ReadonlyArray<
   "supplierBill",
   "emailCampaign",
   "ingredientIncident",
+  "diningRules",
   "employee",
   "attendanceSetting",
   "healthCheck",
