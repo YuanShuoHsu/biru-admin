@@ -278,6 +278,15 @@ test("sets the operating type and ECPay merchants", async ({ page, store }) => {
       payment: { configured: false, merchantId: null },
     });
   });
+
+  await test.step("remove the invoice merchant", async () => {
+    await openDialog(page, "Remove invoice merchant");
+    await confirmDialog(page, "Remove invoice merchant");
+    await expect(page.getByText("2000132", { exact: true })).toHaveCount(0);
+    expect(await getJson(page.request, merchantsUrl)).toMatchObject({
+      invoice: { configured: false, merchantId: null },
+    });
+  });
 });
 
 test("saves the store's tax registration", async ({ page, store }) => {

@@ -116,8 +116,8 @@ jobs:
       ECPAY_BASE_HASH_IV: e2e
       ECPAY_BASE_RETURN_URL: http://localhost:3001/api/ecpay/return
       ECPAY_INVOICE_MERCHANT_ID: e2e
-      ECPAY_INVOICE_HASH_KEY: e2e
-      ECPAY_INVOICE_HASH_IV: e2e
+      ECPAY_INVOICE_HASH_KEY: e2ee2ee2ee2ee2e1
+      ECPAY_INVOICE_HASH_IV: e2ee2ee2ee2ee2e2
       MAIL_PREVIEW: "true"
       S3_BUCKET: e2e
       PORT: "3001"
@@ -178,7 +178,7 @@ jobs:
           pnpm tsx scripts/migrate-fresh-db.ts
           pnpm tsx scripts/seed-e2e.ts
           pnpm run build
-          nohup node dist/main > api.log 2>&1 &
+          nohup node --import ../admin/e2e/ecpayServer.mts dist/main > api.log 2>&1 &
           for _ in $(seq 60); do
             curl -sf http://localhost:3001/api/health && exit 0
             sleep 2
