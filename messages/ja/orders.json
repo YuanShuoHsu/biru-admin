@@ -300,6 +300,8 @@
     "allDay": "未調理",
     "disconnected": "リアルタイム接続が切れました。{seconds} 秒ごとに更新しています…",
     "empty": "調理中の注文はありません",
+    "moreItems": "あと {count} 品あります（下にスクロール）",
+    "moreOrders": "この下にあと {count} 件の注文があります",
     "orderCount": "{count} 件の注文",
     "ownCup": "マイカップ：カップを受け取ってから作る",
     "refunded": "返金済み",

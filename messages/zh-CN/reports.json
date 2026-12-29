@@ -254,6 +254,16 @@
     },
     "unpricedItems": "有 {count, number} 个品项没有配方或配方有未定价的食材，成本未设置，未列入四象限与门槛计算。"
   },
+  "offPeakHours": {
+    "average": "平均每小时 {count, number} 张订单",
+    "insufficient": "订单还不够多，或营业还不到 4 周，暂时无法判断低峰时段。",
+    "legend": "框起来的是建议时段",
+    "none": "没有明显的低峰时段。",
+    "note": "依 {since}–{until} 的下单时间计算每小时平均订单数，不含员工订单和购买预购券。单量不到平均一半、而且连续 2 小时以上才会建议。",
+    "suggested": "可以考虑办促销的时段：{hours}",
+    "table": "各星期每小时的平均订单数",
+    "title": "低峰时段建议"
+  },
   "operatingCosts": {
     "actions": {
       "create": {
@@ -322,6 +332,13 @@
     "total": "人事成本",
     "unpublished": "另有 {count} 位当月在职的员工没有已发给员工的工资单，未计入。"
   },
+  "promotions": {
+    "discount": "折扣总额",
+    "name": "促销名称",
+    "note": "折扣总额是客人因促销少付的金额，不含优惠券、员工折扣和员工餐。退款的份数与折扣在退款当天扣回。",
+    "orders": "使用订单数",
+    "quantity": "折扣份数"
+  },
   "referrals": {
     "label": "推荐好友",
     "report": {
@@ -375,6 +392,7 @@
     "refunded": "退款",
     "refundedQuantity": "退款份数",
     "revenue": "营收",
+    "staffSales": "其中员工销售",
     "total": "合计"
   },
   "since": "开始日期",
@@ -398,6 +416,7 @@
     "invoices": "发票",
     "menuEngineering": "品项获利",
     "personnel": "人事成本",
+    "promotions": "自动促销",
     "sales": "销售",
     "staffMeals": "员工伙食"
   },

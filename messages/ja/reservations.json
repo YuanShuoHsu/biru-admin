@@ -42,7 +42,7 @@
   "cancelReason": {
     "customer": "お客様によるキャンセル",
     "staff": "スタッフによるキャンセル",
-    "storeClosed": "臨時休業によるキャンセル"
+    "storeClosed": "休業によるキャンセル"
   },
   "columns": {
     "name": "お名前",
@@ -61,9 +61,15 @@
   },
   "departedAt": "{time} 退店",
   "flags": {
-    "closedBySpecialHours": {
-      "hint": "この時間は臨時休業になりました。このページ上部の「キャンセルして通知」を押してください",
-      "label": "臨時休業"
+    "closedBy": {
+      "openingHours": {
+        "hint": "この時間は毎週の営業時間外です。このページ上部の「キャンセルして通知」を押してください",
+        "label": "営業時間外"
+      },
+      "specialHours": {
+        "hint": "この時間は臨時休業になりました。このページ上部の「キャンセルして通知」を押してください",
+        "label": "臨時休業"
+      }
     },
     "kept": "来店確認済み",
     "overdue": {

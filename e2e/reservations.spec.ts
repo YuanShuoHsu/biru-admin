@@ -322,3 +322,49 @@ test("reprints a reserved slip that the printer never confirmed", async ({
   await expect(row).not.toContainText("Slip not printed", { timeout: 15_000 });
   await expect(reprint).toBeVisible();
 });
+
+test("lists a reservation that new weekly hours leave closed, then cancels it", async ({
+  page,
+  playwright,
+  store: { id, slug },
+  storeAdmin,
+}) => {
+  await openStore(storeAdmin, id);
+  await addDiningTables(storeAdmin, slug, [1, 2]);
+  const customer = await registerCustomer(playwright);
+  await book(customer.request, slug);
+  await customer.request.dispose();
+
+  await page.goto(`/en/organizations/${slug}/location`);
+  const editing = await openDialog(page, "Edit location");
+  const hours = editing.getByRole("spinbutton", { name: "Hours" });
+  await hours.nth(0).click();
+  await page.keyboard.type("1500");
+  await hours.nth(1).click();
+  await page.keyboard.type("2100");
+  await editing.getByRole("button", { name: "Confirm" }).click();
+
+  const affected = page.getByRole("dialog", {
+    name: "These fall outside opening hours",
+  });
+  await expect(affected.getByText("Reservations (1)")).toBeVisible();
+  await expect(affected.getByText(/Amy.*Weekly opening hours/)).toBeVisible();
+  await affected.press("Escape");
+  await expect(affected).toBeHidden();
+
+  // 只關掉清單不會取消訂位
+  await page.goto(
+    `/en/reservations?${new URLSearchParams({ date: storeDate(1), organization: slug })}`,
+  );
+  const row = rowOf(page, "Amy");
+  await expect(row).toContainText("Booked");
+  await expect(row).toContainText("Outside hours");
+
+  await page.getByRole("button", { name: "Cancel and notify" }).click();
+  await affected.getByRole("button", { name: "Cancel and notify" }).click();
+  const results = page.getByRole("dialog", { name: "Results" });
+  await expect(results.getByText(/Amy.*Cancelled/)).toBeVisible();
+  await results.press("Escape");
+  await expect(row).toContainText("Cancelled for a closure");
+  await expect(row).not.toContainText("Outside hours");
+});

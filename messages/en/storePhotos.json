@@ -44,7 +44,7 @@
   },
   "createdAt": "Created",
   "image": {
-    "helperText": "Shown at 4:3 in the scrolling strip on the storefront About page, whose left and right ends fade out; keep the subject in the middle. The first active photo in the order is also shown on its own in the “Join us” section.",
+    "helperText": "Shown at 4:3 in the scrolling strip on the storefront About page, whose left and right ends fade out; keep the subject in the middle. The first active photo in the order is also shown on its own in the “Join us” section. Images, videos and 3D models (.glb) are all supported; videos can be up to {maxSeconds} seconds and are converted for the web automatically.",
     "label": "Image"
   },
   "isActive": {

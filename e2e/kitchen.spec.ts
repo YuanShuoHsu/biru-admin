@@ -102,3 +102,55 @@ test("shows only the chosen station's orders and remembers the choice", async ({
     expect(deleted.ok(), await deleted.text()).toBe(true);
   }
 });
+
+test("tells how many items and orders are out of sight until they are scrolled to", async ({
+  page,
+}) => {
+  const itemIds = Array.from({ length: 12 }, (_, index) => `item-${index}`);
+  await page.route(`${STORE_URL}/orders/kitchen*`, async (route) => {
+    const response = await route.fetch();
+    const now = new Date().toISOString();
+    await route.fulfill({
+      json: Array.from({ length: 12 }, (_, index) => ({
+        customer: { name: "E2E" },
+        id: `order-${index}`,
+        items: (index ? itemIds.slice(0, 1) : itemIds).map((id) => ({
+          addOns: [],
+          id: `${index}-${id}`,
+          menuItemId: id,
+          menuItemName: `Item ${id}`,
+          modifiers: [],
+          orderQuantity: 1,
+          otherStationMenuItemIds: [],
+          participantNickname: null,
+          refundedQuantity: 0,
+        })),
+        mode: "counter",
+        orderDate: now,
+        orderNumber: `9${String(index).padStart(2, "0")}`,
+        paymentDate: now,
+        pickupTime: null,
+        tableNumber: null,
+      })),
+      response,
+    });
+  });
+  const joined = joinsMenuSocket(page);
+  await page.goto(KITCHEN_PATH);
+  await joined();
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+
+  const moreItems = page.getByText(/^\d+ more items?, scroll down$/);
+  const moreOrders = page.getByText(/^\d+ more orders? below$/);
+  await expect(moreItems).toHaveCount(1);
+  await expect(moreOrders).toBeVisible();
+
+  await orderCard(page, "900")
+    .getByRole("listitem")
+    .last()
+    .scrollIntoViewIfNeeded();
+  await expect(moreItems).toHaveCount(0);
+
+  await orderCard(page, "911").scrollIntoViewIfNeeded();
+  await expect(moreOrders).toHaveCount(0);
+});

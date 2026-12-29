@@ -42,7 +42,7 @@
   "cancelReason": {
     "customer": "고객 취소",
     "staff": "직원 취소",
-    "storeClosed": "임시 휴무로 취소"
+    "storeClosed": "휴무로 취소"
   },
   "columns": {
     "name": "이름",
@@ -61,9 +61,15 @@
   },
   "departedAt": "{time} 퇴석",
   "flags": {
-    "closedBySpecialHours": {
-      "hint": "이 시간은 임시 휴무로 설정되었습니다. 이 페이지 위쪽의 '취소 및 알림'을 누르세요",
-      "label": "임시 휴무"
+    "closedBy": {
+      "openingHours": {
+        "hint": "이 시간은 주간 영업시간이 아닙니다. 이 페이지 위쪽의 '취소 및 알림'을 누르세요",
+        "label": "영업시간 외"
+      },
+      "specialHours": {
+        "hint": "이 시간은 임시 휴무로 설정되었습니다. 이 페이지 위쪽의 '취소 및 알림'을 누르세요",
+        "label": "임시 휴무"
+      }
     },
     "kept": "방문 확인됨",
     "overdue": {

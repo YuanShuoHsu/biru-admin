@@ -1,10 +1,17 @@
 import { expect } from "@playwright/test";
 
+import type { components } from "@/types/api";
 import type { CatalogItem } from "@/types/catalog";
 
 import { storageStateOf } from "./auth";
 import { API_URL, getJson, test } from "./catalogItems";
-import { confirmDialog, openFromRow, rowOf } from "./dialogs";
+import {
+  confirmDialog,
+  fillLocalizedText,
+  openDialog,
+  openFromRow,
+  rowOf,
+} from "./dialogs";
 
 const { S3_PUBLIC_URL } = process.env;
 
@@ -72,4 +79,36 @@ test("converts phone videos, animated GIFs and HEIC photos before uploading", as
       video.evaluate(({ currentTime }: HTMLVideoElement) => currentTime),
     )
     .toBeGreaterThan(0);
+});
+
+test("shows a converted video in a banner", async ({ page, request }) => {
+  test.skip(!S3_PUBLIC_URL, "needs the storage biru-api uploads to");
+  test.slow();
+
+  const alt = `E2E video ${crypto.randomUUID().slice(0, 8)}`;
+  await page.goto("/en/banners");
+  const created = await openDialog(page, "Create banner");
+  await created
+    .getByLabel("Add images, videos or 3D")
+    .setInputFiles(fixture("clip.mov"));
+  await expect(created.getByRole("button", { name: "Play video" })).toBeVisible(
+    { timeout: 60_000 },
+  );
+  await fillLocalizedText(created, "Alt text", alt);
+  await confirmDialog(page, "Create banner");
+
+  const row = rowOf(page, alt);
+  await expect(row).toBeVisible();
+  const banner = (
+    await getJson<components["schemas"]["PublicBannerResponseDto"][]>(
+      request,
+      `${API_URL}/api/banners/active?lang=en`,
+    )
+  ).find((item) => item.alt === alt)!;
+  expect(banner.mediaType).toBe("video");
+  expect(banner.mediaUrl).toContain("/biru-videos/");
+
+  await openFromRow(page, row, "Delete banner");
+  await confirmDialog(page, "Delete banner");
+  await expect(row).toHaveCount(0);
 });

@@ -7,10 +7,14 @@ export type SalesReportRow = components["schemas"]["SalesReportRowDto"];
 export type InventoryReportResponse =
   components["schemas"]["InventoryReportResponseDto"];
 export type InventoryReportRow = components["schemas"]["InventoryReportRowDto"];
+export type OffPeakHoursResponse =
+  components["schemas"]["OffPeakHoursResponseDto"];
 export type PersonnelCostReportResponse =
   components["schemas"]["PersonnelCostReportResponseDto"];
 export type PersonnelCostReportRow =
   components["schemas"]["PersonnelCostReportRowDto"];
+export type PromotionReportResponse =
+  components["schemas"]["PromotionReportResponseDto"];
 export type BreakEvenReportResponse =
   components["schemas"]["BreakEvenReportResponseDto"];
 export type BreakEvenItemRow = components["schemas"]["BreakEvenItemRowDto"];
