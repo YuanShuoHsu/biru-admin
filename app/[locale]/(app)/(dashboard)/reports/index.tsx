@@ -22,6 +22,7 @@ import {
   getReportUrl,
   getSalesGroupField,
   getShortcutRange,
+  isInvoicePeriodTab,
   isItemGroupBy,
   isValidRange,
   MAX_RANGE_DAYS,
@@ -37,6 +38,7 @@ import {
   STAFF_MEAL_SERVING_FIELDS,
   toStoreDate,
 } from "./definitions";
+import InputInvoices from "./InputInvoices";
 import InvoiceReconciliation from "./InvoiceReconciliation";
 import { getInvoiceStoreColumns } from "./InvoiceReconciliation/definitions";
 import MenuEngineeringChart from "./MenuEngineeringChart";
@@ -108,6 +110,7 @@ import type {
   BreakEvenReportResponse,
   CustomerReportResponse,
   CustomerReportScope,
+  InputInvoiceReportResponse,
   InventoryReportResponse,
   InventoryReportRow,
   InvoiceAnomaly,
@@ -247,6 +250,7 @@ interface ReportGridState {
   filterField?: string;
   filterOperator?: FilterOperator;
   filterValue?: string;
+  inputInvoices?: InputInvoiceReportResponse;
   inventory?: InventoryReportResponse;
   invoices?: InvoicePeriodReportResponse;
   menuEngineering?: MenuEngineeringReportResponse;
@@ -274,6 +278,7 @@ const ReportTable = ({
   filterField,
   filterOperator,
   filterValue,
+  inputInvoices: initialInputInvoices,
   inventory: initialInventory,
   invoices: initialInvoices,
   loading,
@@ -462,6 +467,17 @@ const ReportTable = ({
     !loading && tab === "staffMeals" ? reportUrl : null,
     (url: string) => fetcher<StaffMealReportResponse>(url),
     { ...swrOptions, fallbackData: initialStaffMeals },
+  );
+
+  const {
+    data: inputInvoices,
+    error: inputInvoicesError,
+    isValidating: isValidatingInputInvoices,
+    mutate: mutateInputInvoices,
+  } = useSWR(
+    !loading && tab === "inputInvoices" ? reportUrl : null,
+    (url: string) => fetcher<InputInvoiceReportResponse>(url),
+    { ...swrOptions, fallbackData: initialInputInvoices },
   );
 
   const formatRate = (value: number) => format.number(value, PERCENT_FORMAT);
@@ -879,6 +895,7 @@ const ReportTable = ({
   const error = {
     breakEven: breakEvenError,
     customers: customersError,
+    inputInvoices: inputInvoicesError,
     inventory: inventoryError,
     invoices: invoicesError,
     menuEngineering: menuEngineeringError,
@@ -889,6 +906,7 @@ const ReportTable = ({
   const isValidating = {
     breakEven: isValidatingBreakEven,
     customers: isValidatingCustomers,
+    inputInvoices: isValidatingInputInvoices,
     inventory: isValidatingInventory,
     invoices: isValidatingInvoices,
     menuEngineering: isValidatingMenuEngineering,
@@ -899,6 +917,7 @@ const ReportTable = ({
   const retry = {
     breakEven: mutateBreakEven,
     customers: mutateCustomers,
+    inputInvoices: mutateInputInvoices,
     inventory: mutateInventory,
     invoices: mutateInvoices,
     menuEngineering: mutateMenuEngineering,
@@ -936,6 +955,20 @@ const ReportTable = ({
         getRowId={({ userId }) => userId}
         rowCount={customers?.total ?? 0}
         rows={customers?.rows ?? []}
+      />
+    );
+
+  if (tab === "inputInvoices")
+    return (
+      <InputInvoices
+        currency={currency}
+        gridProps={{
+          ...REPORT_DATA_GRID_PROPS,
+          loading: loading || isValidatingInputInvoices,
+        }}
+        missingApiRef={reconciliationApiRef}
+        report={inputInvoices}
+        rowsApiRef={apiRef}
       />
     );
 
@@ -1514,7 +1547,7 @@ const Reports = ({
         tReports(`tabs.${tab}`),
         isCustomers && customerPeriod === "all"
           ? tReports("customers.period.all")
-          : isInvoices
+          : isInvoicePeriod
             ? getExportDateRange(
                 getInvoicePeriodMonths(period).map((date) =>
                   date.format(MONTH_FORMAT),
@@ -1555,7 +1588,7 @@ const Reports = ({
 
   const isSales = tab === "sales";
   const isBreakEven = tab === "breakEven";
-  const isInvoices = tab === "invoices";
+  const isInvoicePeriod = isInvoicePeriodTab(tab);
   const isCustomers = tab === "customers";
   const isBrandCustomers = isCustomers && scope === "brand";
   const isStaffMeals = tab === "staffMeals";
@@ -1601,6 +1634,9 @@ const Reports = ({
         )}
         {canViewBreakEven && (
           <Tab label={tReports("tabs.invoices")} value="invoices" />
+        )}
+        {canViewWastedCost && (
+          <Tab label={tReports("tabs.inputInvoices")} value="inputInvoices" />
         )}
         {canViewBreakEven && (
           <Tab
@@ -1649,7 +1685,7 @@ const Reports = ({
             ))}
           </GroupByTextField>
         )}
-        {isInvoices ? (
+        {isInvoicePeriod ? (
           <GroupByTextField
             disabled={loading}
             label={tReports("invoices.period")}

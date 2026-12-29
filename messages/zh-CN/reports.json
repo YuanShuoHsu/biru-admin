@@ -157,6 +157,27 @@
     "mode": "点餐方式",
     "paymentMethod": "付款方式"
   },
+  "inputInvoices": {
+    "inputTaxDeductible": "可抵扣",
+    "invoiceDate": "发票日期",
+    "invoiceNumber": "发票号码",
+    "missing": {
+      "note": "期末前到货、供应商会开统一发票，但还没在应付货款登记发票号码。",
+      "receivedAt": "到货时间",
+      "title": "{count, plural, =0 {没有还没收到发票的进货单} other {# 张进货单还没收到发票}}",
+      "totalCost": "进货单合计"
+    },
+    "note": "按账单上登记的申报期别列出，只含食材与包材的进货。租金、水电等其他进项发票不在这里，申报时请另外加上。",
+    "summary": {
+      "deductible": "其中可抵扣",
+      "totals": "全部进项发票"
+    },
+    "supplierName": "供应商",
+    "supplierTaxId": "供应商统一编号",
+    "taxAmount": "税额",
+    "totalAmount": "含税金额",
+    "untaxedAmount": "未税金额"
+  },
   "inventory": {
     "actualConsumption": "实际耗用",
     "adjusted": "调整",
@@ -394,6 +415,7 @@
   "tabs": {
     "breakEven": "盈亏平衡",
     "customers": "顾客排行",
+    "inputInvoices": "进项发票",
     "inventory": "库存",
     "invoices": "发票",
     "menuEngineering": "品项获利",

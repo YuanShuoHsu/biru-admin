@@ -321,6 +321,30 @@
     "required": "Select the vacation start and end dates.",
     "order": "The end date can't be before the start date."
   },
+  "supplier": {
+    "paymentTermDays": {
+      "required": "Enter the payment days."
+    }
+  },
+  "supplierBill": {
+    "invoiceDate": {
+      "required": "Enter the invoice date."
+    },
+    "invoiceNumber": {
+      "invalid": "Enter two letters followed by eight digits.",
+      "required": "Enter the invoice number."
+    },
+    "receiptIds": {
+      "max": "A bill can cover at most {max} deliveries."
+    },
+    "taxAmount": {
+      "exceedsTotal": "The tax cannot exceed the total.",
+      "required": "Enter the tax, or 0 if there is none."
+    },
+    "totalAmount": {
+      "required": "Enter a total greater than 0."
+    }
+  },
   "supplierId": {
     "notSelected": "Please select a supplier."
   },

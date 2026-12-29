@@ -157,6 +157,27 @@
     "mode": "注文方法",
     "paymentMethod": "支払方法"
   },
+  "inputInvoices": {
+    "inputTaxDeductible": "控除可",
+    "invoiceDate": "インボイス日付",
+    "invoiceNumber": "インボイス番号",
+    "missing": {
+      "note": "期末までに入荷し、仕入先が統一発票を発行するものの、買掛金にインボイス番号がまだ登録されていないもの。",
+      "receivedAt": "入荷日時",
+      "title": "{count, plural, =0 {インボイス未着の入荷はありません} other {インボイス未着の入荷 # 件}}",
+      "totalCost": "入荷合計"
+    },
+    "note": "各請求書に登録した申告期で一覧にしています。食材と包材の仕入のみが対象です。家賃や光熱費などのインボイスは、申告時に別途追加してください。",
+    "summary": {
+      "deductible": "うち控除可",
+      "totals": "仕入インボイス全体"
+    },
+    "supplierName": "仕入先",
+    "supplierTaxId": "仕入先の統一番号",
+    "taxAmount": "税額",
+    "totalAmount": "税込金額",
+    "untaxedAmount": "税抜金額"
+  },
   "inventory": {
     "actualConsumption": "実消費量",
     "adjusted": "調整",
@@ -394,6 +415,7 @@
   "tabs": {
     "breakEven": "損益分岐",
     "customers": "顧客ランキング",
+    "inputInvoices": "仕入インボイス",
     "inventory": "在庫",
     "invoices": "インボイス",
     "menuEngineering": "品目別収益",

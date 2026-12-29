@@ -157,6 +157,27 @@
     "mode": "주문 방식",
     "paymentMethod": "결제 수단"
   },
+  "inputInvoices": {
+    "inputTaxDeductible": "공제 가능",
+    "invoiceDate": "영수증 날짜",
+    "invoiceNumber": "영수증 번호",
+    "missing": {
+      "note": "기간 말까지 입고되었고 공급업체가 통일 영수증을 발행하지만, 매입 대금에 영수증 번호가 아직 등록되지 않은 입고입니다.",
+      "receivedAt": "입고 시간",
+      "title": "{count, plural, =0 {영수증을 받지 못한 입고가 없습니다} other {영수증을 받지 못한 입고 #건}}",
+      "totalCost": "입고 합계"
+    },
+    "note": "각 청구서에 등록한 신고 기간별로 표시하며, 식자재와 포장재 매입만 포함합니다. 임대료, 공과금 등 다른 매입 영수증은 신고할 때 별도로 추가하세요.",
+    "summary": {
+      "deductible": "그중 공제 가능",
+      "totals": "전체 매입 영수증"
+    },
+    "supplierName": "공급업체",
+    "supplierTaxId": "공급업체 사업자 번호",
+    "taxAmount": "세액",
+    "totalAmount": "세금 포함 금액",
+    "untaxedAmount": "세금 제외 금액"
+  },
   "inventory": {
     "actualConsumption": "실제 소모량",
     "adjusted": "조정",
@@ -394,6 +415,7 @@
   "tabs": {
     "breakEven": "손익분기",
     "customers": "고객 순위",
+    "inputInvoices": "매입 영수증",
     "inventory": "재고",
     "invoices": "영수증",
     "menuEngineering": "품목별 수익성",

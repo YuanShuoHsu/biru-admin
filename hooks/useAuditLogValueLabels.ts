@@ -38,6 +38,7 @@ import {
   payrollStatementStatusValues,
   payrollViolationValues,
   printerPurposeValues,
+  paymentTermsValues,
   purchaseOrderSourceValues,
   purchaseOrderStatusValues,
   refundChannelValues,
@@ -48,6 +49,7 @@ import {
   servingTemperatureLevelValues,
   servingTemperatureValues,
   sortDirectionValues,
+  supplierPaymentMethodValues,
   staffBenefitValues,
   sweetnessLevelValues,
   statutoryLeaveKindValues,
@@ -324,6 +326,18 @@ export const useAuditLogValueLabels = () => {
         orderResponseDtoPaymentMethodValues.map((value) => [
           value,
           tOrder(`checkout.payment.${value}`),
+        ]),
+      ),
+      paymentTerms: Object.fromEntries(
+        paymentTermsValues.map((value) => [
+          value,
+          tInventory(`suppliers.paymentTerms.options.${value}`),
+        ]),
+      ),
+      "supplierBill.paymentMethod": Object.fromEntries(
+        supplierPaymentMethodValues.map((value) => [
+          value,
+          tInventory(`supplierBills.paymentMethod.options.${value}`),
         ]),
       ),
       "pointTransaction.type": Object.fromEntries(

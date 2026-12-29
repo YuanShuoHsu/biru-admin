@@ -11,6 +11,8 @@ import {
   recipeIngredientFilterFieldValues,
   recipeIngredientSortFieldValues,
   recipeSortFieldValues,
+  supplierBillFilterFieldValues,
+  supplierBillSortFieldValues,
   supplierFilterFieldValues,
   supplierSortFieldValues,
   type components,
@@ -69,18 +71,35 @@ export type RecipeIngredient =
 export type RecipeIngredientListResponse =
   components["schemas"]["RecipeIngredientListResponseDto"];
 export type Supplier = components["schemas"]["SupplierResponseDto"];
+export type SupplierBill = components["schemas"]["SupplierBillResponseDto"];
+export type SupplierBillListResponse =
+  components["schemas"]["SupplierBillListResponseDto"];
+export type SupplierBillStatus = components["schemas"]["SupplierBillStatus"];
+export type SupplierBillSuggestion =
+  components["schemas"]["SupplierBillSuggestionDto"];
+export type SupplierBillSummary =
+  components["schemas"]["SupplierBillSummaryDto"];
 export type SupplierIngredient =
   components["schemas"]["SupplierIngredientResponseDto"];
 export type SupplierListResponse =
   components["schemas"]["SupplierListResponseDto"];
+export type SupplierPayable = components["schemas"]["SupplierPayableDto"];
+export type SupplierPayablesResponse =
+  components["schemas"]["SupplierPayablesResponseDto"];
 export type TakeawayPackaging =
   components["schemas"]["TakeawayPackagingResponseDto"];
 
 export type CreateIngredientDto = components["schemas"]["CreateIngredientDto"];
 export type CreatePurchaseOrderDto =
   components["schemas"]["CreatePurchaseOrderDto"];
+export type CreateSupplierBillDto =
+  components["schemas"]["CreateSupplierBillDto"];
+export type PaySupplierBillDto = components["schemas"]["PaySupplierBillDto"];
 export type UpdatePurchaseOrderDto =
   components["schemas"]["UpdatePurchaseOrderDto"];
+
+export type UpdateSupplierBillDto =
+  components["schemas"]["UpdateSupplierBillDto"];
 
 export type UnitCode = components["schemas"]["UnitCode"];
 export type BaseUnitCode = Exclude<UnitCode, "KGM" | "LTR">;
@@ -106,5 +125,9 @@ export type RecipeIngredientFilterField =
   (typeof recipeIngredientFilterFieldValues)[number];
 export type RecipeIngredientSortField =
   (typeof recipeIngredientSortFieldValues)[number];
+export type SupplierBillFilterField =
+  (typeof supplierBillFilterFieldValues)[number];
+export type SupplierBillSortField =
+  (typeof supplierBillSortFieldValues)[number];
 export type SupplierFilterField = (typeof supplierFilterFieldValues)[number];
 export type SupplierSortField = (typeof supplierSortFieldValues)[number];

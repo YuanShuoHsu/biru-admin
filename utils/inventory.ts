@@ -28,8 +28,12 @@ import type {
   RecipeIngredientSortField,
   RecipeListResponse,
   RecipeSortField,
+  SupplierBillFilterField,
+  SupplierBillListResponse,
+  SupplierBillSortField,
   SupplierFilterField,
   SupplierListResponse,
+  SupplierPayablesResponse,
   SupplierSortField,
   TakeawayPackaging,
 } from "@/types/inventory";
@@ -162,6 +166,32 @@ export const getPurchaseOrder = cache(
   ) =>
     fetcher<PurchaseOrder>(
       `/api/organizations/${organizationSlug}/inventory/purchase-orders/${purchaseOrderId}`,
+      init,
+    ),
+);
+
+export const getSupplierBills = cache(
+  async (
+    organizationSlug: string,
+    query: GridQuery<SupplierBillFilterField, SupplierBillSortField> = {},
+    init?: RequestInit,
+  ) => {
+    const result = await fetcher<SupplierBillListResponse>(
+      `/api/organizations/${organizationSlug}/inventory/supplier-bills?${getGridSearchParams(query).toString()}`,
+      init,
+    );
+
+    return {
+      supplierBills: Array.isArray(result.data) ? result.data : [],
+      total: result.total || 0,
+    };
+  },
+);
+
+export const getSupplierPayables = cache(
+  async (organizationSlug: string, init?: RequestInit) =>
+    fetcher<SupplierPayablesResponse>(
+      `/api/organizations/${organizationSlug}/inventory/supplier-bills/payables`,
       init,
     ),
 );

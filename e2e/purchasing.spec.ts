@@ -1,8 +1,11 @@
-import { type Page, expect } from "@playwright/test";
+import { type APIRequestContext, type Page, expect } from "@playwright/test";
+import dayjs from "dayjs";
+import timezonePlugin from "dayjs/plugin/timezone";
+import utc from "dayjs/plugin/utc";
 import { readFile } from "node:fs/promises";
 
 import { API_URL, getJson } from "./catalogItems";
-import { confirmDialog, openDialog, openFromRow } from "./dialogs";
+import { confirmDialog, fillDate, openDialog, openFromRow } from "./dialogs";
 import {
   createIngredient,
   createPurchaseOrder,
@@ -10,6 +13,31 @@ import {
   ingredientNamed,
 } from "./ingredients";
 import { test } from "./stores";
+
+dayjs.extend(utc);
+dayjs.extend(timezonePlugin);
+
+const storeNow = () => dayjs().tz("Asia/Taipei");
+
+const invoicePeriod = () => {
+  const now = storeNow();
+
+  return now.subtract(now.month() % 2, "month").format("YYYY-MM");
+};
+
+const receiveFrom = async (
+  request: APIRequestContext,
+  slug: string,
+  supplierId: string,
+  ingredientId: string,
+  packages: string,
+) => {
+  const received = await request.post(
+    `${API_URL}/api/organizations/${slug}/inventory/receipts`,
+    { data: { items: [{ ingredientId, packages }], supplierId } },
+  );
+  expect(received.ok(), await received.text()).toBe(true);
+};
 
 const openTab = (page: Page, tab: string, slug: string) =>
   page.goto(`/en/inventory/${tab}?organization=${slug}`);
@@ -243,4 +271,88 @@ test("deletes suppliers one at a time and together", async ({
   await expect(page.getByText("Deleted 2 suppliers")).toBeVisible();
   await expect(rowWith("Kept")).toBeVisible();
   await expect(page.getByRole("row")).toHaveCount(2);
+});
+
+test("records a monthly supplier bill, pays it and lists its input invoice", async ({
+  page,
+  store: { slug },
+  storeAdmin,
+}) => {
+  test.slow();
+
+  const milk = await createIngredient(storeAdmin, slug, "Milk");
+  const supplier = await createSupplier(storeAdmin, slug, "Dairy", [milk.id]);
+  for (const packages of ["1", "2"])
+    await receiveFrom(storeAdmin, slug, supplier.id, milk.id, packages);
+
+  await test.step("set the payment terms", async () => {
+    await openTab(page, "suppliers", slug);
+    const dialog = await openFromRow(
+      page,
+      page.getByRole("row").filter({ hasText: "Dairy" }),
+      "Edit supplier",
+    );
+    await dialog
+      .getByRole("checkbox", { name: "Issues uniform invoices to the store" })
+      .check();
+    await dialog
+      .getByRole("textbox", { name: "Business ID number" })
+      .fill("04595257");
+    await dialog.getByRole("combobox", { name: "Payment terms" }).click();
+    await page.getByRole("option", { name: "End of month" }).click();
+    await dialog.getByRole("textbox", { name: "Payment days" }).fill("30");
+    await confirmDialog(page, "Edit supplier");
+    await expect(page.getByText("End of month + 30 days")).toBeVisible();
+  });
+
+  await openTab(page, "supplier-bills", slug);
+  const amounts = (row: string) =>
+    page.getByRole("row").filter({ hasText: row });
+
+  await test.step("record one bill for both deliveries", async () => {
+    const dialog = await openFromRow(page, amounts("Dairy"), "Record bill");
+    await dialog
+      .getByRole("button", { name: "Select all 2 deliveries" })
+      .click();
+    await dialog
+      .getByRole("textbox", { name: "Total including tax" })
+      .fill("315");
+    await dialog.getByRole("textbox", { name: "Tax", exact: true }).fill("15");
+    await expect(dialog.getByRole("alert")).toContainText("TWD 15");
+    await confirmDialog(page, "Record bill");
+    await expect(page.getByText("Bill recorded")).toBeVisible();
+    await expect(amounts("Invoice not received")).toContainText("Unpaid");
+  });
+
+  await test.step("add the invoice when it arrives", async () => {
+    const dialog = await openFromRow(
+      page,
+      amounts("Invoice not received"),
+      "Edit bill",
+    );
+    await dialog
+      .getByRole("textbox", { name: "Invoice number" })
+      .fill("ab-12345678");
+    await dialog.getByRole("button", { name: "Confirm" }).click();
+    await expect(dialog.getByText("Enter the invoice date.")).toBeVisible();
+    await fillDate(page, dialog, "Invoice date", storeNow().format("MMDDYYYY"));
+    await confirmDialog(page, "Edit bill");
+    await expect(amounts("AB12345678")).toBeVisible();
+  });
+
+  await test.step("pay it", async () => {
+    await openFromRow(page, amounts("AB12345678"), "Mark as paid");
+    await confirmDialog(page, "Mark as paid");
+    await expect(amounts("AB12345678")).toContainText("Bank transfer");
+  });
+
+  await test.step("see it in the input invoices of the period", async () => {
+    await page.goto(
+      `/en/reports?organization=${slug}&tab=inputInvoices&period=${invoicePeriod()}`,
+    );
+    await expect(amounts("AB12345678")).toContainText("04595257");
+    await expect(
+      page.getByText("No deliveries are missing an invoice"),
+    ).toBeVisible();
+  });
 });

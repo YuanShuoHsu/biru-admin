@@ -169,6 +169,7 @@ export const getAuditLogHref = (
     case "withholdingUnit":
     case "withholdingCertificate":
     case "purchaseOrder":
+    case "supplierBill":
     case "kitchenStation":
     case "tablet":
       return null;
