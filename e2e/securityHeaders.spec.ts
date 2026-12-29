@@ -4,7 +4,7 @@ import { type Page, expect, test } from "@playwright/test";
 
 import { storageStateOf } from "./auth";
 
-test.use({ storageState: storageStateOf("PLATFORM_ADMIN") });
+test.use({ storageState: storageStateOf("OWNER") });
 
 // 只回報與正式攔截兩種模式都會觸發這個事件
 const collectViolations = async (page: Page) => {
@@ -25,16 +25,12 @@ const collectViolations = async (page: Page) => {
   return violations;
 };
 
-test("opens the sign-in and dashboard pages without breaking the content security policy", async ({
+test("opens the dashboard and order pages without breaking the content security policy", async ({
   page,
 }) => {
   const violations = await collectViolations(page);
 
-  for (const path of [
-    "/en/dashboard",
-    "/en/orders/board",
-    "/en/store-layout",
-  ]) {
+  for (const path of ["/en/dashboard", "/en/orders/board", "/en/orders/list"]) {
     await page.goto(path);
     await expect(page.getByRole("banner").first()).toBeVisible();
   }
