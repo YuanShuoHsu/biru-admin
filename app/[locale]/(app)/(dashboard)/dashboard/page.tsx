@@ -15,6 +15,7 @@ import MyShifts from "./MyShifts";
 import Orders from "./Orders";
 import Overview from "./Overview";
 import RefreshOnReturn from "./RefreshOnReturn";
+import UnreadBulletin from "./UnreadBulletin";
 import Waitlist from "./Waitlist";
 import {
   DASHBOARD_RANGES,
@@ -34,6 +35,7 @@ import {
   getMyShiftsQuery,
   isShiftStarted,
 } from "@/app/[locale]/(app)/(dashboard)/attendance/(tabs)/mine/shifts/definitions";
+import OpenHandoverNotes from "@/app/[locale]/(app)/(dashboard)/bulletin/(tabs)/OpenHandoverNotes";
 import {
   MONTH_FORMAT,
   storeToday,
@@ -41,6 +43,11 @@ import {
 
 import type { UserStatsResponse } from "@/types/admins";
 import type { AttendanceShift } from "@/types/attendance";
+import type {
+  Handbook,
+  HandoverNoteListResponse,
+  MyAnnouncement,
+} from "@/types/bulletin";
 import type { ChecklistRun } from "@/types/checklists";
 import type { EquipmentMaintenanceDue } from "@/types/equipment";
 import type { OrderMenu } from "@/types/menus";
@@ -54,6 +61,11 @@ import {
   getAttendancePunchableShifts,
   getAttendanceShifts,
 } from "@/utils/attendance";
+import {
+  getHandbookUrl,
+  getHandoverNotesPageUrl,
+  getMyAnnouncementsUrl,
+} from "@/utils/bulletin";
 import {
   getChangePercent,
   getDashboardPeriod,
@@ -382,6 +394,60 @@ const MyShiftsContent = async ({
   );
 };
 
+interface UnreadBulletinContentProps {
+  announcements: Promise<FetchResult<MyAnnouncement[]>>;
+  handbook: Promise<FetchResult<Handbook | null>>;
+  organizationSlug: string;
+}
+
+const UnreadBulletinContent = async ({
+  announcements: announcementsPromise,
+  handbook: handbookPromise,
+  organizationSlug,
+}: UnreadBulletinContentProps) => {
+  const [announcementsResult, handbookResult, tBulletin] = await Promise.all([
+    announcementsPromise,
+    handbookPromise,
+    getTranslations("bulletin"),
+  ]);
+
+  if (announcementsResult.error || handbookResult.error) return <ErrorAlert />;
+
+  return (
+    <UnreadBulletin
+      announcements={announcementsResult.data}
+      handbookNeedsRead={!!handbookResult.data?.needsRead}
+      heading={tBulletin("announcements.label")}
+      key={organizationSlug}
+      organizationSlug={organizationSlug}
+    />
+  );
+};
+
+interface HandoverNotesContentProps {
+  handoverNotes: Promise<FetchResult<HandoverNoteListResponse | null>>;
+  organizationSlug: string;
+}
+
+const HandoverNotesContent = async ({
+  handoverNotes: handoverNotesPromise,
+  organizationSlug,
+}: HandoverNotesContentProps) => {
+  const handoverNotesResult = await handoverNotesPromise;
+
+  if (handoverNotesResult.error) return <ErrorAlert />;
+
+  if (!handoverNotesResult.data) return null;
+
+  return (
+    <OpenHandoverNotes
+      key={organizationSlug}
+      notes={handoverNotesResult.data}
+      organizationSlug={organizationSlug}
+    />
+  );
+};
+
 interface ChecklistsContentProps {
   checklistRuns: Promise<FetchResult<ChecklistRun[]>>;
 }
@@ -483,6 +549,33 @@ const DashboardContent = async ({
   const myShifts = settle(
     selectedOrganization && !selectedOrganization.closedAt
       ? getMyShifts(selectedOrganization, fetchOptions)
+      : Promise.resolve(null),
+  );
+  const openOrganizationSlug = selectedOrganization?.closedAt
+    ? ""
+    : organizationSlug;
+  const announcements = settle(
+    openOrganizationSlug
+      ? fetcher<MyAnnouncement[]>(
+          getMyAnnouncementsUrl(openOrganizationSlug),
+          fetchOptions,
+        )
+      : Promise.resolve([]),
+  );
+  const handbook = settle(
+    openOrganizationSlug
+      ? fetcher<Handbook | null>(
+          getHandbookUrl(openOrganizationSlug),
+          fetchOptions,
+        )
+      : Promise.resolve(null),
+  );
+  const handoverNotes = settle(
+    openOrganizationSlug
+      ? fetcher<HandoverNoteListResponse>(
+          getHandoverNotesPageUrl(openOrganizationSlug, false),
+          fetchOptions,
+        )
       : Promise.resolve(null),
   );
   const userStats = settle(
@@ -588,9 +681,24 @@ const DashboardContent = async ({
   return (
     <SectionsStack className="group-has-data-pending:opacity-50">
       <RefreshOnReturn />
+      {openOrganizationSlug && (
+        <Suspense>
+          <UnreadBulletinContent
+            announcements={announcements}
+            handbook={handbook}
+            organizationSlug={openOrganizationSlug}
+          />
+        </Suspense>
+      )}
       <Suspense>
         <MyShiftsContent
           myShifts={myShifts}
+          organizationSlug={organizationSlug}
+        />
+      </Suspense>
+      <Suspense>
+        <HandoverNotesContent
+          handoverNotes={handoverNotes}
           organizationSlug={organizationSlug}
         />
       </Suspense>

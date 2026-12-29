@@ -40,6 +40,13 @@
     "alt": "替代文字",
     "amount": "退款金額",
     "amountPerPoint": "累積 1 個貓罐頭所需消費金額",
+    "announcementAudience": "對象組別",
+    "announcementContent": "內容",
+    "announcementEndsOn": "結束日期",
+    "announcementRequiresRead": "需要確認已讀",
+    "announcementStartsOn": "開始日期",
+    "announcementTitle": "標題",
+    "announcementVersion": "要求確認的版本",
     "availability": "供應狀態",
     "availableModes": "可販售模式",
     "banExpires": "封鎖到期時間",
@@ -315,6 +322,7 @@
     "unitPrice": "單價"
   },
   "resource": {
+    "announcement": "公告",
     "attendanceAvailability": "可上班時段",
     "attendanceRequest": "出勤申請",
     "attendanceSetting": "打卡、發薪和投保設定",
