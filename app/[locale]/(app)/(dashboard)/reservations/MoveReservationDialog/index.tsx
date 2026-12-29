@@ -18,7 +18,7 @@ import { useTablesLabel } from "@/hooks/useTablesLabel";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 
-import { DialogContentText } from "@mui/material";
+import { Alert, DialogContentText } from "@mui/material";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
@@ -38,12 +38,22 @@ interface MoveReservationDialogProps {
   onMoved: () => void;
   organizationSlug: string;
   reservation: AdminReservation;
+  reservations: AdminReservation[];
 }
 
 const MoveReservationDialog = ({
   onMoved,
   organizationSlug,
-  reservation: { id, name, status, tableNumbers: currentTableNumbers },
+  reservation: {
+    endAt,
+    id,
+    name,
+    partySize,
+    startAt,
+    status,
+    tableNumbers: currentTableNumbers,
+  },
+  reservations,
 }: MoveReservationDialogProps) => {
   const { closeDialog, setDialog } = useDialogStore((state) => state);
 
@@ -69,7 +79,44 @@ const MoveReservationDialog = ({
 
   const tableNumbers = useWatch({ control, name: "tableNumbers" });
 
+  const takenTableNumbers = new Set(
+    reservations
+      .filter(
+        (other) =>
+          other.id !== id &&
+          (other.status === "booked" || other.status === "seated") &&
+          new Date(other.startAt) < new Date(endAt) &&
+          new Date(other.endAt) > new Date(startAt),
+      )
+      .flatMap((other) => other.tableNumbers),
+  );
+
+  const seats = tables
+    .filter(({ tableNumber }) => tableNumbers.includes(tableNumber))
+    .reduce((sum, { maxPartySize }) => sum + maxPartySize, 0);
+
+  const getOptionHint = (number: number) => {
+    if (takenTableNumbers.has(number))
+      return tReservations("actions.move.taken");
+
+    const table = tables.find(({ tableNumber }) => tableNumber === number);
+
+    return (
+      table &&
+      tReservations("partySizeRange", {
+        max: table.maxPartySize,
+        min: table.minPartySize,
+      })
+    );
+  };
+
   const onSubmitHandler = async (values: MoveReservationForm) => {
+    if (tablesLabel(values.tableNumbers) === tablesLabel(currentTableNumbers)) {
+      closeDialog();
+
+      return;
+    }
+
     try {
       setDialog({ confirmLoading: true });
 
@@ -94,6 +141,8 @@ const MoveReservationDialog = ({
       enqueueSnackbar(getErrorMessage(error), { variant: "error" });
 
       setDialog({ confirmLoading: false });
+
+      onMoved();
     }
   };
 
@@ -111,6 +160,8 @@ const MoveReservationDialog = ({
       </DialogContentText>
       <TableNumbersField
         error={errors.tableNumbers?.message}
+        getOptionDisabled={(number) => takenTableNumbers.has(number)}
+        getOptionHint={getOptionHint}
         onChange={(value) =>
           setValue(
             "tableNumbers",
@@ -121,6 +172,11 @@ const MoveReservationDialog = ({
         options={tables.map(({ tableNumber }) => tableNumber)}
         value={tableNumbers}
       />
+      {seats > 0 && seats < partySize && (
+        <Alert severity="warning">
+          {tReservations("actions.move.tooSmall", { count: partySize, seats })}
+        </Alert>
+      )}
     </FormBox>
   );
 };
