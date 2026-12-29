@@ -6,6 +6,8 @@ import { Suspense } from "react";
 
 import NestedList from "./NestedList";
 
+import { DRAWER_WIDTH, PERMANENT_DRAWER_BREAKPOINT } from "@/constants/drawer";
+
 import { Box, Drawer } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
@@ -13,8 +15,14 @@ import { useDrawerStore } from "@/providers/drawer-store-provider";
 
 import { useToggleDrawer } from "@/utils/drawer";
 
+const StyledDrawer = styled(Drawer)(({ theme }) => ({
+  [theme.breakpoints.up(PERMANENT_DRAWER_BREAKPOINT)]: {
+    display: "none",
+  },
+}));
+
 const StyledBox = styled(Box)({
-  width: 250,
+  width: DRAWER_WIDTH,
 });
 
 const TemporaryDrawer = () => {
@@ -25,7 +33,7 @@ const TemporaryDrawer = () => {
   const handleClose = toggleDrawer("nav", false);
 
   return (
-    <Drawer
+    <StyledDrawer
       ModalProps={{ keepMounted: true }}
       onClose={handleClose}
       open={open}
@@ -35,7 +43,7 @@ const TemporaryDrawer = () => {
           <NestedList />
         </Suspense>
       </StyledBox>
-    </Drawer>
+    </StyledDrawer>
   );
 };
 

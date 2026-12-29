@@ -11,10 +11,13 @@ import Checklists from "./Checklists";
 import Coupons from "./Coupons";
 import Maintenance from "./Maintenance";
 import Menus, { type MenuItemSales } from "./Menus";
+import MoreCharts from "./MoreCharts";
 import MyShifts from "./MyShifts";
 import Orders from "./Orders";
 import Overview from "./Overview";
+import PendingReviews from "./PendingReviews";
 import RefreshOnReturn from "./RefreshOnReturn";
+import TodayShifts from "./TodayShifts";
 import Waitlist from "./Waitlist";
 import {
   DASHBOARD_RANGES,
@@ -39,8 +42,13 @@ import {
   storeToday,
 } from "@/app/[locale]/(app)/(dashboard)/reports/definitions";
 
+import { Grid, Typography } from "@mui/material";
+
 import type { UserStatsResponse } from "@/types/admins";
-import type { AttendanceShift } from "@/types/attendance";
+import type {
+  AttendanceReviewCounts,
+  AttendanceShift,
+} from "@/types/attendance";
 import type { ChecklistRun } from "@/types/checklists";
 import type { EquipmentMaintenanceDue } from "@/types/equipment";
 import type { OrderMenu } from "@/types/menus";
@@ -50,6 +58,10 @@ import type { BreakEvenReportResponse } from "@/types/reports";
 import type { WaitlistStats, WaitlistStatusResponse } from "@/types/waitlist";
 
 import {
+  attendanceCalendarDate,
+  attendanceCalendarRange,
+  attendancePath,
+  getAttendanceCalendarShifts,
   getAttendanceContext,
   getAttendancePunchableShifts,
   getAttendanceShifts,
@@ -353,6 +365,34 @@ const getMyShifts = async (
   };
 };
 
+const getTodayShifts = async (organizationSlug: string, init: RequestInit) => {
+  const { from, to } = attendanceCalendarRange("day", attendanceCalendarDate());
+
+  const shifts = await getAttendanceCalendarShifts(
+    organizationSlug,
+    from.toISOString(),
+    to.toISOString(),
+    init,
+  );
+
+  return shifts
+    .filter(({ status }) => status !== "cancelled")
+    .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+};
+
+const getAttendanceReviewCount = async (
+  organizationSlug: string,
+  init: RequestInit,
+) =>
+  sumOf(
+    Object.values(
+      await fetcher<AttendanceReviewCounts>(
+        attendancePath(organizationSlug, "org", "review-counts"),
+        init,
+      ),
+    ),
+  );
+
 interface MyShiftsContentProps {
   myShifts: Promise<
     FetchResult<{
@@ -382,36 +422,69 @@ const MyShiftsContent = async ({
   );
 };
 
-interface ChecklistsContentProps {
+interface TodayContentProps {
   checklistRuns: Promise<FetchResult<ChecklistRun[]>>;
-}
-
-const ChecklistsContent = async ({
-  checklistRuns: checklistRunsPromise,
-}: ChecklistsContentProps) => {
-  const checklistRunsResult = await checklistRunsPromise;
-
-  if (checklistRunsResult.error) return <ErrorAlert />;
-
-  if (!checklistRunsResult.data.length) return null;
-
-  return <Checklists runs={checklistRunsResult.data} />;
-};
-
-interface MaintenanceContentProps {
   dueTasks: Promise<FetchResult<EquipmentMaintenanceDue[]>>;
+  label: string;
+  pendingReviews: Promise<FetchResult<number>>;
+  todayShifts: Promise<FetchResult<AttendanceShift[]>>;
 }
 
-const MaintenanceContent = async ({
+const TodayContent = async ({
+  checklistRuns: checklistRunsPromise,
   dueTasks: dueTasksPromise,
-}: MaintenanceContentProps) => {
-  const dueTasksResult = await dueTasksPromise;
+  label,
+  pendingReviews: pendingReviewsPromise,
+  todayShifts: todayShiftsPromise,
+}: TodayContentProps) => {
+  const [
+    checklistRunsResult,
+    dueTasksResult,
+    pendingReviewsResult,
+    todayShiftsResult,
+  ] = await Promise.all([
+    checklistRunsPromise,
+    dueTasksPromise,
+    pendingReviewsPromise,
+    todayShiftsPromise,
+  ]);
 
-  if (dueTasksResult.error) return <ErrorAlert />;
+  const checklistRuns = checklistRunsResult.data ?? [];
+  const dueTasks = dueTasksResult.data ?? [];
+  const pendingReviews = pendingReviewsResult.data ?? 0;
+  const todayShifts = todayShiftsResult.data ?? [];
 
-  if (!dueTasksResult.data.length) return null;
+  const hasError = !!(
+    checklistRunsResult.error ||
+    dueTasksResult.error ||
+    pendingReviewsResult.error ||
+    todayShiftsResult.error
+  );
+  const hasCards = !!(
+    checklistRuns.length ||
+    dueTasks.length ||
+    pendingReviews ||
+    todayShifts.length
+  );
 
-  return <Maintenance dueTasks={dueTasksResult.data} />;
+  if (!hasError && !hasCards) return null;
+
+  return (
+    <>
+      <Typography component="h2" variant="h6">
+        {label}
+      </Typography>
+      {hasError && <ErrorAlert />}
+      {hasCards && (
+        <Grid container spacing={2}>
+          {!!todayShifts.length && <TodayShifts shifts={todayShifts} />}
+          {!!pendingReviews && <PendingReviews count={pendingReviews} />}
+          {!!checklistRuns.length && <Checklists runs={checklistRuns} />}
+          {!!dueTasks.length && <Maintenance dueTasks={dueTasks} />}
+        </Grid>
+      )}
+    </>
+  );
 };
 
 interface BreakEvenContentProps {
@@ -446,6 +519,8 @@ const DashboardContent = async ({
 }: DashboardPageProps) => {
   const [cookieStore, { locale }, { organization = "", range: rangeParam }] =
     await Promise.all([cookies(), params, searchParams]);
+
+  const tDashboard = await getTranslations({ locale, namespace: "dashboard" });
 
   const range = resolveDashboardRange(rangeParam);
 
@@ -484,6 +559,24 @@ const DashboardContent = async ({
     selectedOrganization && !selectedOrganization.closedAt
       ? getMyShifts(selectedOrganization, fetchOptions)
       : Promise.resolve(null),
+  );
+  const attendanceRole =
+    selectedOrganization && !selectedOrganization.closedAt
+      ? getMemberRole(selectedOrganization.id)
+      : Promise.resolve(null);
+  const pendingReviews = settle(
+    attendanceRole.then((role) =>
+      hasRolePermission(role, { attendanceRequest: ["read"] })
+        ? getAttendanceReviewCount(organizationSlug, fetchOptions)
+        : 0,
+    ),
+  );
+  const todayShifts = settle(
+    attendanceRole.then((role) =>
+      hasRolePermission(role, { shift: ["read"] })
+        ? getTodayShifts(organizationSlug, fetchOptions)
+        : [],
+    ),
   );
   const userStats = settle(
     isAdmin
@@ -594,6 +687,15 @@ const DashboardContent = async ({
           organizationSlug={organizationSlug}
         />
       </Suspense>
+      <Suspense>
+        <TodayContent
+          checklistRuns={checklistRuns}
+          dueTasks={maintenanceDueTasks}
+          label={tDashboard("stats.period.today")}
+          pendingReviews={pendingReviews}
+          todayShifts={todayShifts}
+        />
+      </Suspense>
       <Suspense fallback={<Overview isAdmin={isAdmin} loading range={range} />}>
         <OverviewContent
           currency={currency}
@@ -606,39 +708,6 @@ const DashboardContent = async ({
           userStats={userStats}
         />
       </Suspense>
-      <Suspense fallback={<Orders loading range={range} />}>
-        <OrdersContent
-          elapsedBuckets={elapsedBuckets}
-          linkPeriod={linkPeriod}
-          orderStats={orderStats}
-          range={range}
-        />
-      </Suspense>
-      <Suspense fallback={<Menus loading range={range} />}>
-        <MenusContent
-          linkPeriod={linkPeriod}
-          orderMenu={orderMenu}
-          orderStats={orderStats}
-          range={range}
-          sales={sales}
-        />
-      </Suspense>
-      <Suspense fallback={<Coupons loading range={range} />}>
-        <CouponsContent
-          currency={currency}
-          elapsedBuckets={elapsedBuckets}
-          linkPeriod={linkPeriod}
-          orderStats={orderStats}
-          range={range}
-        />
-      </Suspense>
-      <Suspense>
-        <WaitlistContent
-          linkPeriod={linkPeriod}
-          range={range}
-          waitlist={waitlist}
-        />
-      </Suspense>
       <Suspense>
         <BreakEvenContent
           breakEven={breakEven}
@@ -646,12 +715,41 @@ const DashboardContent = async ({
           organizationSlug={organizationSlug}
         />
       </Suspense>
-      <Suspense>
-        <ChecklistsContent checklistRuns={checklistRuns} />
-      </Suspense>
-      <Suspense>
-        <MaintenanceContent dueTasks={maintenanceDueTasks} />
-      </Suspense>
+      <MoreCharts>
+        <Suspense fallback={<Orders loading range={range} />}>
+          <OrdersContent
+            elapsedBuckets={elapsedBuckets}
+            linkPeriod={linkPeriod}
+            orderStats={orderStats}
+            range={range}
+          />
+        </Suspense>
+        <Suspense fallback={<Menus loading range={range} />}>
+          <MenusContent
+            linkPeriod={linkPeriod}
+            orderMenu={orderMenu}
+            orderStats={orderStats}
+            range={range}
+            sales={sales}
+          />
+        </Suspense>
+        <Suspense fallback={<Coupons loading range={range} />}>
+          <CouponsContent
+            currency={currency}
+            elapsedBuckets={elapsedBuckets}
+            linkPeriod={linkPeriod}
+            orderStats={orderStats}
+            range={range}
+          />
+        </Suspense>
+        <Suspense>
+          <WaitlistContent
+            linkPeriod={linkPeriod}
+            range={range}
+            waitlist={waitlist}
+          />
+        </Suspense>
+      </MoreCharts>
     </SectionsStack>
   );
 };
@@ -661,9 +759,6 @@ const DashboardPage = (props: DashboardPageProps) => (
     fallback={
       <SectionsStack>
         <Overview loading />
-        <Orders loading />
-        <Menus loading />
-        <Coupons loading />
       </SectionsStack>
     }
   >

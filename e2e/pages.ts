@@ -35,7 +35,9 @@ export const joinsMenuSocket = (page: Page) => {
 };
 
 export const navLink = (page: Page, name: string) =>
-  page.getByRole("link", { name, exact: true });
+  page
+    .getByRole("navigation", { name: "Main menu" })
+    .getByRole("link", { name, exact: true });
 
 export const openDrawer = async (page: Page) => {
   // hydration 前點開啟按鈕不會有反應，所以重點到選單出現為止

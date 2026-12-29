@@ -18,6 +18,7 @@ import {
   APP_BAR_TOOLBAR_HEIGHT_SM_UP,
   APP_BAR_TOOLBAR_HEIGHT_XS_UP_LANDSCAPE,
 } from "@/constants/appBar";
+import { PERMANENT_DRAWER_BREAKPOINT } from "@/constants/drawer";
 import {
   DEFAULT_AUTHENTICATED_ROUTE,
   IMPERSONATE_RETURN_KEY,
@@ -63,6 +64,10 @@ const StyledAppBar = styled(AppBar, {
   [theme.breakpoints.up("sm")]: {
     top: trigger ? -APP_BAR_TOOLBAR_HEIGHT_SM_UP : 0,
   },
+
+  [theme.breakpoints.up(PERMANENT_DRAWER_BREAKPOINT)]: {
+    zIndex: theme.zIndex.drawer + 1,
+  },
 }));
 
 const StyledToolbar = styled(Toolbar)(({ theme }) => ({
@@ -70,6 +75,12 @@ const StyledToolbar = styled(Toolbar)(({ theme }) => ({
   justifyContent: "space-between",
   alignItems: "center",
   gap: theme.spacing(1),
+}));
+
+const NavigationButton = styled(IconButton)(({ theme }) => ({
+  [theme.breakpoints.up(PERMANENT_DRAWER_BREAKPOINT)]: {
+    display: "none",
+  },
 }));
 
 const StartStack = styled(Stack)(({ theme }) => ({
@@ -163,14 +174,14 @@ const HideAppBar = () => {
       <StyledToolbar>
         <StartStack>
           {showAuthControls && (
-            <IconButton
+            <NavigationButton
               aria-label={tAppBar("openNavigation")}
               color="inherit"
               edge="start"
               onClick={toggleDrawer("nav", true)}
             >
               <Menu />
-            </IconButton>
+            </NavigationButton>
           )}
           <BrandMark href={navItem("/dashboard").to} />
         </StartStack>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import useSWR from "swr";
 
 import { useSession } from "@/hooks/useSession";
@@ -10,8 +10,8 @@ import { usePathname } from "@/i18n/navigation";
 
 import { authClient } from "@/lib/auth-client";
 
-import { AddBoxOutlined, IosShare } from "@mui/icons-material";
-import { Alert, Button, Snackbar } from "@mui/material";
+import { AddBoxOutlined, Close, IosShare } from "@mui/icons-material";
+import { Alert, Button, IconButton, Snackbar } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
 import { toFetchError } from "@/utils/errors";
@@ -45,8 +45,20 @@ const InlineIcon = styled("span")({
   verticalAlign: "text-bottom",
 });
 
+const DISMISSED_STATUS_KEY = "pushNotificationsDismissed";
+
+const readDismissedStatus = () => {
+  try {
+    return sessionStorage.getItem(DISMISSED_STATUS_KEY);
+  } catch {
+    return null;
+  }
+};
+
 const PushNotifications = () => {
   const locale = useLocale();
+
+  const tDialog = useTranslations("dialog");
   const tPushNotifications = useTranslations("pushNotifications");
 
   const pathname = usePathname();
@@ -65,6 +77,8 @@ const PushNotifications = () => {
     getNotificationPermission,
     getServerNotificationPermission,
   );
+
+  const [dismissedStatus, setDismissedStatus] = useState(readDismissedStatus);
 
   const { error, isValidating, mutate } = useSWR(
     userId && permission === "granted"
@@ -85,9 +99,18 @@ const PushNotifications = () => {
   if (
     !userId ||
     permission === "unsupported" ||
+    permission === dismissedStatus ||
     (permission === "granted" && !error)
   )
     return null;
+
+  const handleClose = () => {
+    setDismissedStatus(permission);
+
+    try {
+      sessionStorage.setItem(DISMISSED_STATUS_KEY, permission);
+    } catch {}
+  };
 
   // https://mui.com/material-ui/react-snackbar/#use-with-alerts
   return (
@@ -97,24 +120,35 @@ const PushNotifications = () => {
     >
       <Alert
         action={
-          permission === "default" ? (
-            <StyledButton
+          <>
+            {permission === "default" && (
+              <StyledButton
+                color="inherit"
+                onClick={requestNotificationPermission}
+                size="small"
+              >
+                {tPushNotifications("enable")}
+              </StyledButton>
+            )}
+            {permission === "granted" && (
+              <StyledButton
+                color="inherit"
+                loading={isValidating}
+                onClick={() => mutate()}
+                size="small"
+              >
+                {tPushNotifications("retry")}
+              </StyledButton>
+            )}
+            <IconButton
+              aria-label={tDialog("close")}
               color="inherit"
-              onClick={requestNotificationPermission}
+              onClick={handleClose}
               size="small"
             >
-              {tPushNotifications("enable")}
-            </StyledButton>
-          ) : permission === "granted" ? (
-            <StyledButton
-              color="inherit"
-              loading={isValidating}
-              onClick={() => mutate()}
-              size="small"
-            >
-              {tPushNotifications("retry")}
-            </StyledButton>
-          ) : undefined
+              <Close fontSize="small" />
+            </IconButton>
+          </>
         }
         severity="warning"
         variant="filled"

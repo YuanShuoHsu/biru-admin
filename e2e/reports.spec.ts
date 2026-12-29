@@ -298,6 +298,7 @@ test("shows the store's sales on the dashboard for the chosen period", async ({
   await expect(card("Revenue")).toContainText("TWD 210");
   await expect(card("Average Order Value")).toContainText("TWD 210");
   await expect(card("Total Orders")).toContainText("Last 30 days +1");
+  await expandSection(page, "More charts");
   await expect(card("Top Items")).toContainText("Cookie");
   await expect(card("Break-even revenue")).toContainText("Not available yet");
 

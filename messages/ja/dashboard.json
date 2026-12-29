@@ -64,5 +64,13 @@
   "myShifts": {
     "empty": "予定されているシフトはありません",
     "next": "次のシフト"
-  }
+  },
+  "today": {
+    "pending": "対応待ち",
+    "pendingPeriod": "人事の申請と期限切れ間近の項目",
+    "pendingValue": "{count, number} 件",
+    "shifts": "本日の出勤",
+    "shiftsValue": "{count, number} 人"
+  },
+  "moreCharts": "その他のグラフ"
 }

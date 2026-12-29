@@ -64,5 +64,13 @@
   "myShifts": {
     "empty": "No shifts scheduled",
     "next": "Next shift"
-  }
+  },
+  "today": {
+    "pending": "To do",
+    "pendingPeriod": "HR requests and expiring records",
+    "pendingValue": "{count, number} {count, plural, one {item} other {items}}",
+    "shifts": "Working today",
+    "shiftsValue": "{count, number} {count, plural, one {person} other {people}}"
+  },
+  "moreCharts": "More charts"
 }

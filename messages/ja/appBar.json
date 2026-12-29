@@ -6,6 +6,7 @@
     "platform": "プラットフォーム",
     "store": "店舗"
   },
+  "navigation": "メインメニュー",
   "languageSwitcher": "言語を変更",
   "lightMode": "ライトモード",
   "switchMode": "モード切替",

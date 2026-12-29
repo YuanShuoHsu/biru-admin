@@ -669,6 +669,12 @@
     "open": "Open",
     "closed": "Closed"
   },
+  "tabGroup": {
+    "ordering": "Ordering",
+    "payment": "Payments",
+    "people": "People",
+    "store": "Store"
+  },
   "tablets": {
     "label": "Tablets",
     "hint": "Open the tablet mode address below on the in-store tablet, then select “Add tablet” and enter the 8-character code shown on its screen. You can also scan the QR code on the tablet with your phone to fill in the code.",

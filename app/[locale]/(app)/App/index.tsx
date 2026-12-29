@@ -4,11 +4,21 @@ import { useTranslations } from "next-intl";
 
 import CustomizedDialogs from "@/components/CustomizedDialogs";
 import HideAppBar from "@/components/HideAppBar";
+import PermanentDrawer from "@/components/PermanentDrawer";
 import ScrollTop from "@/components/ScrollTop";
 import TemporaryDrawer from "@/components/TemporaryDrawer";
 
+import { useSession } from "@/hooks/useSession";
+
 import { KeyboardArrowUp } from "@mui/icons-material";
-import { Box, Container, CssBaseline, Fab, Toolbar } from "@mui/material";
+import {
+  Box,
+  Container,
+  CssBaseline,
+  Fab,
+  Stack,
+  Toolbar,
+} from "@mui/material";
 import { styled } from "@mui/material/styles";
 
 const StyledBox = styled(Box)(({ theme }) => ({
@@ -18,8 +28,14 @@ const StyledBox = styled(Box)(({ theme }) => ({
   backgroundColor: theme.vars.palette.background.default,
 }));
 
+const ContentStack = styled(Stack)({
+  flex: 1,
+  flexDirection: "row",
+});
+
 const StyledContainer = styled(Container)({
   flex: 1,
+  minWidth: 0,
   display: "flex",
   flexDirection: "column",
 });
@@ -29,7 +45,12 @@ interface AppProps {
 }
 
 const App = ({ children }: AppProps) => {
+  const session = useSession();
+
   const tAppBar = useTranslations("appBar");
+
+  const showNavigation =
+    process.env.NEXT_PUBLIC_MAINTENANCE !== "true" && !!session;
 
   return (
     <StyledBox>
@@ -37,7 +58,10 @@ const App = ({ children }: AppProps) => {
       <HideAppBar />
       <TemporaryDrawer />
       <Toolbar id="back-to-top-anchor" />
-      <StyledContainer disableGutters>{children}</StyledContainer>
+      <ContentStack>
+        {showNavigation && <PermanentDrawer />}
+        <StyledContainer disableGutters>{children}</StyledContainer>
+      </ContentStack>
       <ScrollTop>
         <Fab aria-label={tAppBar("scrollToTop")} size="small">
           <KeyboardArrowUp />

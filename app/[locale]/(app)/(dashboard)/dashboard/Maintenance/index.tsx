@@ -19,7 +19,6 @@ const Maintenance = ({ dueTasks }: MaintenanceProps) => {
   const format = useFormatter();
 
   const tDashboard = useTranslations("dashboard");
-  const tEquipment = useTranslations("equipment");
   const tCommon = useTranslations("common");
 
   const navItem = useRoutes();
@@ -47,44 +46,37 @@ const Maintenance = ({ dueTasks }: MaintenanceProps) => {
       .join(tCommon("middleDot"));
 
   return (
-    <>
-      <Typography component="h2" variant="h6">
-        {tEquipment("label")}
-      </Typography>
-      <Grid container spacing={2}>
-        <Grid size={{ xs: 12, sm: 6 }}>
-          <ChartCard
-            href={navItem("/equipment").to}
-            period={tDashboard("maintenance.period", {
-              days: MAINTENANCE_DUE_WITHIN_DAYS,
-            })}
-            title={tDashboard("maintenance.due")}
-            value={
-              <Typography component="p" variant="h4">
-                {tDashboard("maintenance.dueValue", { count: dueTasks.length })}
-              </Typography>
-            }
-          >
-            <List dense disablePadding>
-              {dueTasks.map((task) => (
-                <ListItem disableGutters key={task.id}>
-                  <ListItemText
-                    primary={tDashboard("maintenance.task", {
-                      equipment: task.equipmentName,
-                      task: task.name,
-                    })}
-                    secondary={getStatus(task)}
-                    slotProps={{
-                      secondary: task.overdue ? { color: "error" } : undefined,
-                    }}
-                  />
-                </ListItem>
-              ))}
-            </List>
-          </ChartCard>
-        </Grid>
-      </Grid>
-    </>
+    <Grid size={{ xs: 12, sm: 6 }}>
+      <ChartCard
+        href={navItem("/equipment").to}
+        period={tDashboard("maintenance.period", {
+          days: MAINTENANCE_DUE_WITHIN_DAYS,
+        })}
+        title={tDashboard("maintenance.due")}
+        value={
+          <Typography component="p" variant="h4">
+            {tDashboard("maintenance.dueValue", { count: dueTasks.length })}
+          </Typography>
+        }
+      >
+        <List dense disablePadding>
+          {dueTasks.map((task) => (
+            <ListItem disableGutters key={task.id}>
+              <ListItemText
+                primary={tDashboard("maintenance.task", {
+                  equipment: task.equipmentName,
+                  task: task.name,
+                })}
+                secondary={getStatus(task)}
+                slotProps={{
+                  secondary: task.overdue ? { color: "error" } : undefined,
+                }}
+              />
+            </ListItem>
+          ))}
+        </List>
+      </ChartCard>
+    </Grid>
   );
 };
 

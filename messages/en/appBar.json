@@ -6,6 +6,7 @@
     "platform": "Platform",
     "store": "Store"
   },
+  "navigation": "Main menu",
   "languageSwitcher": "Change Language",
   "lightMode": "Light mode",
   "switchMode": "Switch mode",
