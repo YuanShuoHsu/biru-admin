@@ -243,6 +243,62 @@ test("prints the original once in the browser, then copies until it is reset", a
   expect(await printInBrowser(page, () => print.click())).toContain("original");
 
   const copy = "Print invoice copy (original already printed)";
+  // 暫時：找平板補印沒反應的原因，找到後移除
+  page.on("console", (message) => console.log("DIAG console", message.text()));
+  page.on("pageerror", (error) => console.log("DIAG pageerror", error.message));
+  await page.evaluate(() => {
+    for (const type of ["pointerdown", "mousedown", "mouseup", "click"])
+      document.addEventListener(
+        type,
+        ({ target }) =>
+          console.log(type, (target as Element).outerHTML.slice(0, 200)),
+        true,
+      );
+  });
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    await page.waitForTimeout(1_500);
+    console.log(
+      "DIAG row",
+      attempt,
+      await row.getByLabel(copy, { exact: true }).evaluateAll((elements) =>
+        elements.map((element) => {
+          const { x, y, width, height } = element.getBoundingClientRect();
+          return [
+            element.outerHTML.slice(0, 500),
+            x,
+            y,
+            width,
+            height,
+            document
+              .elementFromPoint(x + width / 2, y + height / 2)
+              ?.outerHTML.slice(0, 200),
+          ];
+        }),
+      ),
+    );
+    console.log(
+      "DIAG page",
+      await page.evaluate(() => [
+        document.activeElement?.outerHTML.slice(0, 200),
+        document.querySelectorAll("iframe").length,
+        visualViewport?.scale,
+        innerWidth,
+        innerHeight,
+        document.hasFocus(),
+      ]),
+    );
+    await row
+      .getByLabel(copy, { exact: true })
+      .click({ timeout: 1_000 })
+      .catch((error: Error) => console.log("DIAG click", error.message));
+    await page.waitForTimeout(500);
+    console.log(
+      "DIAG dialogs",
+      await page.getByRole("dialog").count(),
+      await page.getByRole("dialog").allInnerTexts(),
+    );
+    if (await page.getByRole("dialog").count()) break;
+  }
   await openFromRow(page, row, copy);
   expect(await printInBrowser(page, () => confirmDialog(page, copy))).toContain(
     "reprint",
