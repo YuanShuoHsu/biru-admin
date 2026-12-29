@@ -588,6 +588,11 @@
     "noEmployees": "이달에 재직 중인 직원이 없습니다.",
     "undrafted": "아직 계산하지 않음",
     "blockers": "먼저 처리할 항목 {count}건",
+    "staffMeals": {
+      "cost": "직원 식사 및 음료 원가 {amount}(급여에 포함되지 않음)",
+      "nonDeductible": "월 식사 한도 {amount} 초과, 비용 불인정",
+      "unpriced": "직원 식사·음료 {count}개는 레시피가 없거나 식재료 가격이 설정되지 않아 원가에 포함되지 않음"
+    },
     "records": "모든 급여 명세서",
     "moreTerms": {
       "label": "자주 쓰지 않는 설정",

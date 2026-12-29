@@ -588,6 +588,11 @@
     "noEmployees": "这个月没有在职的员工。",
     "undrafted": "还没试算",
     "blockers": "有 {count} 件事要先处理",
+    "staffMeals": {
+      "cost": "员工餐与饮料成本 {amount}（不计入工资）",
+      "nonDeductible": "超过每月伙食费上限 {amount}，不可列为费用",
+      "unpriced": "{count} 份员工餐或饮料没有食谱或食材未定价，成本未计入"
+    },
     "records": "所有工资单",
     "moreTerms": {
       "label": "少用的设置",

@@ -588,6 +588,11 @@
     "noEmployees": "この月に在籍している従業員はいません。",
     "undrafted": "まだ試算していません",
     "blockers": "先に対応が必要な項目が {count} 件あります",
+    "staffMeals": {
+      "cost": "まかないとドリンクの原価 {amount}（給与には含まれません）",
+      "nonDeductible": "月の食事上限を {amount} 超過（損金不算入）",
+      "unpriced": "まかない・ドリンク {count} 点はレシピがないか食材の価格が未設定のため、原価に含まれていません"
+    },
     "records": "すべての給与明細",
     "moreTerms": {
       "label": "あまり使わない設定",
