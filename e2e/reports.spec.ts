@@ -72,6 +72,30 @@ test("reports sales by item and payment method and exports them", async ({
   await expect(page.getByText("Orders 0", { exact: true })).toBeVisible();
 });
 
+test("compares stores side by side and exports them", async ({
+  page,
+  salesStore: { name, slug },
+}) => {
+  await openReport(page, slug, "storeSales");
+  await expect(rowOf(page, name)).toContainText("TWD 210");
+  await expect(page.getByRole("columnheader", { name })).toBeAttached();
+
+  await chooseOption(page, "Group by", "Item");
+  await chooseOption(page, "Compare by", "Quantity");
+  await expect(rowOf(page, "Cookie").first()).toBeVisible();
+
+  const lines = await exportCsv(page);
+  expect(
+    lines.some((line) => line.startsWith(`Cookie,${name},1,2,0,210`)),
+  ).toBe(true);
+  expect(lines.some((line) => line.startsWith(`Total,${name},1,`))).toBe(true);
+
+  await chooseOption(page, "Group by", "Payment method");
+  await expect(page.getByRole("combobox", { name: "Compare by" })).toHaveText(
+    "Net sales",
+  );
+});
+
 test("reports what the stock should have used and what was wasted", async ({
   page,
   salesStore: { slug },
