@@ -588,6 +588,11 @@
     "noEmployees": "No one was employed this month.",
     "undrafted": "Not calculated yet",
     "blockers": "{count, plural, one {# issue} other {# issues}} to fix first",
+    "staffMeals": {
+      "cost": "Staff meals and drinks cost {amount} (not part of pay)",
+      "nonDeductible": "{amount} above the monthly meal limit, not deductible",
+      "unpriced": "{count, plural, one {# staff meal or drink has} other {# staff meals or drinks have}} no recipe or unpriced ingredients, so the cost is not included"
+    },
     "records": "All payslips",
     "moreTerms": {
       "label": "Less common settings",
