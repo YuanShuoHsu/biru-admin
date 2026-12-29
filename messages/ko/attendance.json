@@ -56,6 +56,17 @@
   "approveRevocation": "철회에 동의",
   "approveSwap": "교환에 동의",
   "assignParentalChild": "자녀 연결",
+  "employeeLeaves": {
+    "label": "직원 휴가",
+    "annual": "남은 연차",
+    "annualEndsAt": "연차 마지막 날",
+    "personal": "남은 개인 휴가",
+    "sick": "남은 병가",
+    "others": "기타 휴가",
+    "balance": "{name} {duration}",
+    "case": "{name} {duration} ({date}까지)",
+    "details": "자세히 보기"
+  },
   "balances": {
     "actions": {
       "batchRevokeDeferral": {
@@ -1389,7 +1400,7 @@
     "documents": "허가증·건강 검진·교육",
     "workPermit": "취업 허가",
     "daysLeft": "{days}일 남음",
-    "register": "등록",
+    "register": "{name} 등록",
     "empty": "지금 처리할 일이 없습니다.",
     "records": "처리한 기록"
   }

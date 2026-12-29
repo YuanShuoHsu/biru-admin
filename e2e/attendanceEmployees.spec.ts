@@ -4,6 +4,7 @@ import type { AttendanceEmployee, AttendanceMember } from "@/types/attendance";
 
 import { confirmDialog, fillDate, openDialog, openFromRow } from "./dialogs";
 import {
+  expandSection,
   navLink,
   openDrawer,
   openEmployee,
@@ -249,18 +250,22 @@ test("lists documents that are missing or about to expire", async ({
   });
 
   await openPending(page, store.slug);
-  // 工作許可、健檢、衛生訓練各一件
+  await expandSection(page, "Permits, health checks and training");
+  // 工作許可、健檢、衛生訓練合成一列
   const documents = pendingItemOf(
     page,
     "Permits, health checks and training",
     employee.name,
   );
-  await expect(documents).toHaveCount(3);
-  const healthCheck = documents.filter({ hasText: "Health checks" });
+  await expect(documents).toHaveCount(1);
+  for (const name of ["Work permit", "Health checks", "Hygiene training"])
+    await expect(
+      documents.getByRole("button", { name: `Update ${name}` }),
+    ).toBeVisible();
   const dialog = await openFromRow(
     page,
-    healthCheck,
-    "Update",
+    documents,
+    "Update Health checks",
     `Health checks for ${employee.name}`,
   );
   await fillDate(page, dialog, "Date passed", dateDigits(addDays(today(), -1)));
@@ -270,8 +275,10 @@ test("lists documents that are missing or about to expire", async ({
   ).toBeVisible();
   await dialog.getByRole("button", { name: "Close" }).first().click();
   await expect(dialog).toBeHidden();
-  await expect(healthCheck).toHaveCount(0);
-  await expect(documents).toHaveCount(2);
+  await expect(
+    documents.getByRole("button", { name: "Update Health checks" }),
+  ).toHaveCount(0);
+  await expect(documents.getByRole("button")).toHaveCount(2);
   const { data } = await json<{ data: AttendanceMember[] }>(
     await storeAdmin.get(`${attendance.url}/members`),
   );

@@ -15,9 +15,12 @@ export const ATTENDANCE_MINE_PATH = "/attendance/mine";
 
 export const ATTENDANCE_PENDING_PATH = "/attendance/pending";
 
+export const ATTENDANCE_EMPLOYEE_LEAVES_PATH = "/attendance/leave/employees";
+
 interface AttendanceNavItem {
   path: string;
   permission?: Parameters<typeof hasRolePermission>[1];
+  subpaths?: string[];
 }
 
 interface AttendanceNavGroup {
@@ -68,16 +71,13 @@ export const ATTENDANCE_NAV_GROUPS: AttendanceNavGroup[] = [
         permission: { employee: ["read"] },
       },
       {
-        path: "/attendance/leave/balances",
-        permission: { leaveBalance: ["read"] },
-      },
-      {
-        path: "/attendance/leave/cases",
-        permission: { leaveCase: ["read"] },
-      },
-      {
-        path: "/attendance/leave/annual-leave-notices",
-        permission: { leaveBalance: ["read"], payslip: ["read"] },
+        path: ATTENDANCE_EMPLOYEE_LEAVES_PATH,
+        permission: { leaveBalance: ["read"], leaveCase: ["read"] },
+        subpaths: [
+          "/attendance/leave/balances",
+          "/attendance/leave/cases",
+          "/attendance/leave/annual-leave-notices",
+        ],
       },
     ],
     path: "/attendance/employees",

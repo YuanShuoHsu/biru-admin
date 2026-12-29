@@ -69,7 +69,7 @@ const getMembersDue = async (
   return members;
 };
 
-// 範圍和選單上的待處理數量（review-counts）一致
+// 範圍和後端的待處理數量（review-counts）一致
 export const getPendingItems = async (
   organizationSlug: string,
   {

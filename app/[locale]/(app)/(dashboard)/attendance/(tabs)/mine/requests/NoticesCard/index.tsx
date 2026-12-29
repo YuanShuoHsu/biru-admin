@@ -3,19 +3,13 @@
 import dayjs from "dayjs";
 import { useFormatter, useTranslations } from "next-intl";
 
+import CollapsibleCard from "../../../../CollapsibleCard";
+
 import { useFieldsDialog } from "@/hooks/useFieldsDialog";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 import { useMonthFormat } from "@/hooks/useMonthFormat";
 
-import {
-  Button,
-  Card,
-  CardContent,
-  List,
-  ListItem,
-  ListItemText,
-  Typography,
-} from "@mui/material";
+import { Button, List, ListItem, ListItemText } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
 import type { AttendanceAnnualLeaveNotice } from "@/types/attendance";
@@ -103,43 +97,38 @@ const NoticesCard = ({ currency, notices }: NoticesCardProps) => {
     ].map(([label, value]) => [label, value || "—"]);
 
   return (
-    <Card variant="outlined">
-      <CardContent>
-        <Typography variant="h6">
-          {tAttendance("annualLeaveNotices.label")}
-        </Typography>
-        <List
-          aria-label={tAttendance("annualLeaveNotices.label")}
-          disablePadding
-        >
-          {notices.map((notice, index) => (
-            <NoticeListItem
-              disableGutters
-              divider={index < notices.length - 1}
-              key={notice.id}
+    <CollapsibleCard
+      count={notices.length}
+      title={tAttendance("annualLeaveNotices.label")}
+    >
+      <List aria-label={tAttendance("annualLeaveNotices.label")} disablePadding>
+        {notices.map((notice, index) => (
+          <NoticeListItem
+            disableGutters
+            divider={index < notices.length - 1}
+            key={notice.id}
+          >
+            <ListItemText
+              primary={periodOf(notice)}
+              secondary={tAttendance(
+                `annualLeaveNotices.settlements.${notice.settlement}`,
+              )}
+            />
+            <Button
+              onClick={() =>
+                showFields(
+                  tAttendance("annualLeaveNotices.label"),
+                  fieldsOf(notice),
+                )
+              }
+              size="small"
             >
-              <ListItemText
-                primary={periodOf(notice)}
-                secondary={tAttendance(
-                  `annualLeaveNotices.settlements.${notice.settlement}`,
-                )}
-              />
-              <Button
-                onClick={() =>
-                  showFields(
-                    tAttendance("annualLeaveNotices.label"),
-                    fieldsOf(notice),
-                  )
-                }
-                size="small"
-              >
-                {tAttendance("requests.viewNotice")}
-              </Button>
-            </NoticeListItem>
-          ))}
-        </List>
-      </CardContent>
-    </Card>
+              {tAttendance("requests.viewNotice")}
+            </Button>
+          </NoticeListItem>
+        ))}
+      </List>
+    </CollapsibleCard>
   );
 };
 

@@ -4,6 +4,7 @@ import utc from "dayjs/plugin/utc";
 import type { useFormatter, useTranslations } from "next-intl";
 import { cache } from "react";
 
+import { ATTENDANCE_NAV_GROUPS } from "@/constants/attendance";
 import { MAX_PAGE_SIZE } from "@/constants/pagination";
 import { PLATFORM_TIMEZONE, STORE_TIMEZONE } from "@/constants/timezone";
 
@@ -25,6 +26,9 @@ import type {
   AttendanceEmployeeAvailability,
   AttendanceEmployeeSummary,
   AttendanceEmployeeFilterField,
+  AttendanceEmployeeLeave,
+  AttendanceEmployeeLeaveFilterField,
+  AttendanceEmployeeLeaveSortField,
   AttendanceEmployeeSortField,
   AttendanceHolidaySubstituteFilterField,
   AttendanceHolidaySubstitutePage,
@@ -76,6 +80,7 @@ import type {
 
 import { getGridSearchParams, type GridQuery } from "@/utils/dataGrid";
 import { type FetchError, fetcher } from "@/utils/fetcher";
+import { isPathWithin } from "@/utils/href";
 import {
   DAYS,
   parseOpeningHours,
@@ -580,6 +585,25 @@ export const getAttendanceLeaveTypes = cache(
   },
 );
 
+export const getAttendanceEmployeeLeaves = cache(
+  async (
+    organizationSlug: string,
+    query: GridQuery<
+      AttendanceEmployeeLeaveFilterField,
+      AttendanceEmployeeLeaveSortField
+    > = {},
+    init?: RequestInit,
+  ) => {
+    const { data: employeeLeaves, total } = await getGrid<
+      AttendanceEmployeeLeave,
+      AttendanceEmployeeLeaveFilterField,
+      AttendanceEmployeeLeaveSortField
+    >(attendancePath(organizationSlug, "org", "employee-leaves"), query, init);
+
+    return { employeeLeaves, total };
+  },
+);
+
 export const getAttendanceLeaveBalances = cache(
   async (
     organizationSlug: string,
@@ -1035,3 +1059,9 @@ export const toCents = (value: number) => {
     BigInt((match[2] ?? "").padEnd(2, "0"))
   ).toString();
 };
+
+export const getAttendanceNavPath = (pathname: string) =>
+  ATTENDANCE_NAV_GROUPS.flatMap(({ children }) => children).find(
+    ({ path, subpaths = [] }) =>
+      [path, ...subpaths].some((item) => isPathWithin(pathname, item)),
+  )?.path;

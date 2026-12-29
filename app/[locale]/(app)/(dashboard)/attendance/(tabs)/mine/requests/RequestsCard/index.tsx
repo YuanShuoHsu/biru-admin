@@ -2,6 +2,7 @@
 
 import dayjs from "dayjs";
 import { useFormatter, useTranslations } from "next-intl";
+import type { ReactNode } from "react";
 
 import RequestStatusChips from "../../../../RequestStatusChips";
 
@@ -59,6 +60,14 @@ const ActionsStack = styled(Stack)(({ theme }) => ({
   gap: theme.spacing(1),
 }));
 
+const HeaderStack = styled(Stack)(({ theme }) => ({
+  alignItems: "center",
+  flexWrap: "wrap",
+  gap: theme.spacing(1),
+  justifyContent: "space-between",
+  width: "100%",
+}));
+
 const LoadingProgress = styled(LinearProgress)({
   width: "100%",
 });
@@ -107,6 +116,7 @@ const getActions = (
 };
 
 interface RequestsCardProps {
+  action?: ReactNode;
   empty?: string;
   hasMore?: boolean;
   loading?: boolean;
@@ -119,6 +129,7 @@ interface RequestsCardProps {
 }
 
 const RequestsCard = ({
+  action,
   empty,
   hasMore = false,
   loading = false,
@@ -149,7 +160,10 @@ const RequestsCard = ({
     <Card variant="outlined">
       <CardContent>
         <ContentStack>
-          <Typography variant="h6">{title}</Typography>
+          <HeaderStack direction="row">
+            <Typography variant="h6">{title}</Typography>
+            {action}
+          </HeaderStack>
           {requests.length ? (
             <StyledList aria-label={title} disablePadding>
               {requests.map((request, index) => (

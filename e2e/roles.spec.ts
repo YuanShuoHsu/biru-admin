@@ -85,8 +85,8 @@ const ATTENDANCE_GROUPS: {
   },
   {
     group: "Staff",
-    links: ["Employees", "Leave balances", "Event leave allowances"],
-    ownerOnly: ["All annual leave notices"],
+    links: ["Employees", "Staff leave"],
+    ownerOnly: [],
   },
   {
     group: "Payroll",

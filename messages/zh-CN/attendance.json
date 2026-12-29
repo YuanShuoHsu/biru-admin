@@ -56,6 +56,17 @@
   "approveRevocation": "同意撤销",
   "approveSwap": "同意换班",
   "assignParentalChild": "确认子女归户",
+  "employeeLeaves": {
+    "label": "员工的假",
+    "annual": "特休剩余",
+    "annualEndsAt": "特休最后一天",
+    "personal": "事假剩余",
+    "sick": "病假剩余",
+    "others": "其他假",
+    "balance": "{name} {duration}",
+    "case": "{name} {duration}（到 {date}）",
+    "details": "看明细"
+  },
   "balances": {
     "actions": {
       "batchRevokeDeferral": {
@@ -1389,7 +1400,7 @@
     "documents": "证件、健检和训练",
     "workPermit": "工作许可",
     "daysLeft": "剩 {days} 天",
-    "register": "登记",
+    "register": "登记{name}",
     "empty": "目前没有要处理的事。",
     "records": "处理过的记录"
   }

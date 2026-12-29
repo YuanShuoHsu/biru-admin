@@ -23,17 +23,18 @@ interface RouteTab {
 }
 
 interface RouteTabsProps {
+  activePath?: string;
   ariaLabel: string;
   tabs: RouteTab[];
 }
 
-const RouteTabs = ({ ariaLabel, tabs }: RouteTabsProps) => {
+const RouteTabs = ({ activePath, ariaLabel, tabs }: RouteTabsProps) => {
   const pathname = usePathname();
 
   const navItem = useRoutes();
 
   const value =
-    tabs.find(({ path }) => pathname.startsWith(path))?.path ||
+    tabs.find(({ path }) => (activePath ?? pathname).startsWith(path))?.path ||
     tabs[0]?.path ||
     false;
 

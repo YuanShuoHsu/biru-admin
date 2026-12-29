@@ -7,6 +7,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import useSWR, { mutate as mutateCache } from "swr";
 
 import ActionListCard, { type ActionListItem } from "../../ActionListCard";
+import RecordLinks from "../../RecordLinks";
 import {
   getPendingItems,
   type PendingItems,
@@ -22,22 +23,13 @@ import { useHolidaySubstituteDialogs } from "@/hooks/useHolidaySubstituteDialogs
 import { useReviewExtraWork } from "@/hooks/useReviewExtraWork";
 import { useReviewParentalReturn } from "@/hooks/useReviewParentalReturn";
 import { useReviewRequest } from "@/hooks/useReviewRequest";
-import { useRoutes } from "@/hooks/useRoutes";
 
-import {
-  Alert,
-  Button,
-  LinearProgress,
-  Stack,
-  Typography,
-} from "@mui/material";
-import { styled } from "@mui/material/styles";
+import { Alert, LinearProgress } from "@mui/material";
 
 import type {
   AttendanceEmployeeSummary,
   AttendanceLeaveType,
   AttendanceLegalStatusObligation,
-  AttendanceMember,
   AttendanceRequest,
 } from "@/types/attendance";
 import type { Organization } from "@/types/organizations";
@@ -51,12 +43,6 @@ import {
 
 dayjs.extend(utc);
 dayjs.extend(timezonePlugin);
-
-const RecordsStack = styled(Stack)(({ theme }) => ({
-  alignItems: "center",
-  flexWrap: "wrap",
-  gap: theme.spacing(1),
-}));
 
 interface PendingProps {
   canGrantLeaveCase?: boolean;
@@ -87,8 +73,6 @@ const Pending = ({
 
   const tAttendance = useTranslations("attendance");
   const tCommon = useTranslations("common");
-
-  const navItem = useRoutes();
 
   const { data: items = initialItems, mutate: mutateItems } = useSWR(
     scope && ["attendance-pending", organizationSlug, scope],
@@ -153,24 +137,62 @@ const Pending = ({
     { label: labelOf("rejected"), onClick: () => onReview("rejected") },
   ];
 
-  const documentItem = (
-    member: AttendanceMember,
-    label: string,
-    status: string,
-    onClick: (member: AttendanceMember) => void,
-  ): ActionListItem => ({
-    actions: [
-      {
-        label: tAttendance("pending.register"),
-        onClick: () => onClick(member),
-      },
-    ],
-    details: [`${label}: ${status}`],
-    id: `${label}-${member.userId}`,
-    title: member.name,
-  });
+  const documents = [
+    ...items.workPermits.map((member) => ({
+      label: tAttendance("pending.workPermit"),
+      member,
+      onClick: handleEmployeeDialog,
+      status:
+        member.workPermitDaysLeft === null
+          ? tAttendance("workPermits.invalid")
+          : tAttendance("pending.daysLeft", {
+              days: member.workPermitDaysLeft,
+            }),
+    })),
+    ...items.healthChecks.map((member) => ({
+      label: tAttendance("healthChecks.label"),
+      member,
+      onClick: handleHealthChecksDialog,
+      status:
+        member.healthCheckStatus === "invalid" || !member.healthCheckExpiresOn
+          ? tAttendance("healthChecks.status.options.invalid")
+          : tAttendance("healthChecks.status.until", {
+              date: date(member.healthCheckExpiresOn),
+            }),
+    })),
+    ...items.hygieneTrainings.map((member) => ({
+      label: tAttendance("hygieneTrainings.label"),
+      member,
+      onClick: handleHygieneTrainingsDialog,
+      status: tAttendance(
+        `hygieneTrainings.status.options.${member.hygieneTrainingStatus ?? "invalid"}`,
+      ),
+    })),
+  ];
 
-  const cards: { items: ActionListItem[]; title: string }[] = [
+  // 同一個人的到期項目合成一列
+  const documentItems = Array.from(
+    new Set(documents.map(({ member }) => member.userId)),
+    (userId): ActionListItem => {
+      const own = documents.filter(({ member }) => member.userId === userId);
+
+      return {
+        actions: own.map(({ label, member, onClick }) => ({
+          label: tAttendance("pending.register", { name: label }),
+          onClick: () => void onClick(member),
+        })),
+        details: own.map(({ label, status }) => `${label}: ${status}`),
+        id: userId,
+        title: own[0].member.name,
+      };
+    },
+  );
+
+  const cards: {
+    collapsible?: boolean;
+    items: ActionListItem[];
+    title: string;
+  }[] = [
     {
       items: items.requests.map((request) => ({
         actions: reviewActions(
@@ -243,43 +265,8 @@ const Pending = ({
       title: tAttendance("pending.parentalReturns"),
     },
     {
-      items: [
-        ...items.workPermits.map((member) =>
-          documentItem(
-            member,
-            tAttendance("pending.workPermit"),
-            member.workPermitDaysLeft === null
-              ? tAttendance("workPermits.invalid")
-              : tAttendance("pending.daysLeft", {
-                  days: member.workPermitDaysLeft,
-                }),
-            handleEmployeeDialog,
-          ),
-        ),
-        ...items.healthChecks.map((member) =>
-          documentItem(
-            member,
-            tAttendance("healthChecks.label"),
-            member.healthCheckStatus === "invalid" ||
-              !member.healthCheckExpiresOn
-              ? tAttendance("healthChecks.status.options.invalid")
-              : tAttendance("healthChecks.status.until", {
-                  date: date(member.healthCheckExpiresOn),
-                }),
-            handleHealthChecksDialog,
-          ),
-        ),
-        ...items.hygieneTrainings.map((member) =>
-          documentItem(
-            member,
-            tAttendance("hygieneTrainings.label"),
-            tAttendance(
-              `hygieneTrainings.status.options.${member.hygieneTrainingStatus ?? "invalid"}`,
-            ),
-            handleHygieneTrainingsDialog,
-          ),
-        ),
-      ],
+      collapsible: true,
+      items: documentItems,
       title: tAttendance("pending.documents"),
     },
   ];
@@ -296,20 +283,12 @@ const Pending = ({
         <Alert severity="success">{tAttendance("pending.empty")}</Alert>
       )}
       {!!recordPages.length && (
-        <RecordsStack direction="row">
-          <Typography color="textSecondary" variant="body2">
-            {tAttendance("pending.records")}
-          </Typography>
-          {recordPages.map((page) => {
-            const { label, to } = navItem(`${ATTENDANCE_PENDING_PATH}/${page}`);
-
-            return (
-              <Button href={to} key={page} size="small">
-                {label}
-              </Button>
-            );
-          })}
-        </RecordsStack>
+        <RecordLinks
+          label={tAttendance("pending.records")}
+          paths={recordPages.map(
+            (page) => `${ATTENDANCE_PENDING_PATH}/${page}`,
+          )}
+        />
       )}
     </>
   );

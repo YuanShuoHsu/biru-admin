@@ -1235,6 +1235,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/attendance/employee-leaves": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 在職員工的假別總覽，每人一列 */
+    get: operations["AttendanceLeavesController_employeeLeaves"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/attendance/leave-balances": {
     parameters: {
       query?: never;
@@ -12386,6 +12403,56 @@ export interface components {
     };
     AttendanceAnnualLeaveNoticesResponseDto: {
       data: components["schemas"]["AttendanceAnnualLeaveNoticeResponseDto"][];
+      total: number;
+    };
+    /** @enum {string} */
+    AttendanceEmployeeLeaveFilterField:
+      | "employeeName"
+      | "employeeEmail"
+      | "annualEndsAt"
+      | "annualRemainingMinutes"
+      | "personalRemainingMinutes"
+      | "sickRemainingMinutes";
+    /** @enum {string} */
+    AttendanceEmployeeLeaveSortField:
+      | "employeeName"
+      | "employeeEmail"
+      | "annualEndsAt"
+      | "annualRemainingMinutes"
+      | "personalRemainingMinutes"
+      | "sickRemainingMinutes";
+    AttendanceEmployeeLeaveBalanceDto: {
+      id: string;
+      leaveTypeName: string;
+      leaveTypeStatutoryKind: components["schemas"]["StatutoryLeaveKind"];
+      remainingMinutes: number;
+    };
+    AttendanceEmployeeLeaveCaseDto: {
+      id: string;
+      leaveTypeName: string;
+      leaveTypeStatutoryKind: components["schemas"]["StatutoryLeaveKind"];
+      calendarLeave: boolean;
+      /** Format: date-time */
+      endsAt: string;
+      remainingMinutes: number;
+    };
+    AttendanceEmployeeLeaveResponseDto: {
+      /** @description 員工 id */
+      id: string;
+      employeeName: string;
+      employeeEmail: string;
+      annualRemainingMinutes: number | null;
+      /** Format: date-time */
+      annualEndsAt: string | null;
+      personalRemainingMinutes: number | null;
+      sickRemainingMinutes: number | null;
+      /** @description 今年的自訂假別餘額 */
+      customBalances: components["schemas"]["AttendanceEmployeeLeaveBalanceDto"][];
+      /** @description 還沒過期的事件假額度 */
+      leaveCases: components["schemas"]["AttendanceEmployeeLeaveCaseDto"][];
+    };
+    AttendanceEmployeeLeavesResponseDto: {
+      data: components["schemas"]["AttendanceEmployeeLeaveResponseDto"][];
       total: number;
     };
     SaveAttendanceLeaveBalanceDto: {
@@ -28536,6 +28603,45 @@ export interface operations {
         };
         content: {
           "text/csv": string;
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AttendanceLeavesController_employeeLeaves: {
+    parameters: {
+      query?: {
+        filterOperator?: components["schemas"]["FilterOperator"];
+        /** @description 快速搜尋命中的列舉條件,格式為 field:value1,value2 */
+        quickFilterEnums?: string[];
+        sortDirection?: components["schemas"]["SortDirection"];
+        filterField?: components["schemas"]["AttendanceEmployeeLeaveFilterField"];
+        sortBy?: components["schemas"]["AttendanceEmployeeLeaveSortField"];
+        limit?: number;
+        offset?: number;
+        filterValue?: string;
+        quickFilterValue?: string;
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AttendanceEmployeeLeavesResponseDto"];
         };
       };
       /** @description Internal server error */
@@ -50909,6 +51015,26 @@ export const attendanceAnnualLeaveNoticeSortFieldValues: ReadonlyArray<
 export const attendanceAnnualLeaveSettlementValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["AttendanceAnnualLeaveSettlement"]
 > = ["ongoing", "paid", "deferred", "unrecorded", "nothingUnused"];
+export const attendanceEmployeeLeaveFilterFieldValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["AttendanceEmployeeLeaveFilterField"]
+> = [
+  "employeeName",
+  "employeeEmail",
+  "annualEndsAt",
+  "annualRemainingMinutes",
+  "personalRemainingMinutes",
+  "sickRemainingMinutes",
+];
+export const attendanceEmployeeLeaveSortFieldValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["AttendanceEmployeeLeaveSortField"]
+> = [
+  "employeeName",
+  "employeeEmail",
+  "annualEndsAt",
+  "annualRemainingMinutes",
+  "personalRemainingMinutes",
+  "sickRemainingMinutes",
+];
 export const attendanceHolidaySubstituteFilterFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["AttendanceHolidaySubstituteFilterField"]
 > = [

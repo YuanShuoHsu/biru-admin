@@ -68,3 +68,15 @@ export const openEmployee = async (
   await page.getByRole("link", { exact: true, name }).click();
   await expect(page.getByRole("heading", { exact: true, name })).toBeVisible();
 };
+
+// 收合的區塊；剛開頁時按鈕可能還沒接上事件，沒展開就再按一次
+export const expandSection = async (page: Page, title: string) => {
+  const section = page.getByRole("button", { name: new RegExp(`^${title}`) });
+  await expect(async () => {
+    if ((await section.getAttribute("aria-expanded")) !== "true")
+      await section.click({ timeout: 1_000 });
+    await expect(section).toHaveAttribute("aria-expanded", "true", {
+      timeout: 1_000,
+    });
+  }).toPass();
+};

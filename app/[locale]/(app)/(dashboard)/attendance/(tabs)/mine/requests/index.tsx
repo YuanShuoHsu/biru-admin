@@ -398,8 +398,9 @@ const Requests = ({
           title={tAttendance("requests.needsReply")}
         />
       )}
-      {(loading || isEmployee) && (
-        <BalancesCard
+      {(loading || enabled || terminated) && (
+        <RequestsCard
+          {...requestPages}
           action={
             enabled && (
               <Button
@@ -411,21 +412,20 @@ const Requests = ({
               </Button>
             )
           }
-          balances={balances}
-          leaveCases={leaveCases}
-          loading={loading}
-          parentalChildren={parentalChildren}
-        />
-      )}
-      {(loading || enabled || terminated) && (
-        <RequestsCard
-          {...requestPages}
           empty={tAttendance("requests.empty")}
           loading={loading}
           onAction={handleAction}
           requests={requests.filter(({ id }) => !requestIdsToReply.has(id))}
           terminated={terminated}
           title={tAttendance("requests.mine")}
+        />
+      )}
+      {(loading || isEmployee) && (
+        <BalancesCard
+          balances={balances}
+          leaveCases={leaveCases}
+          loading={loading}
+          parentalChildren={parentalChildren}
         />
       )}
       {!!parentalReturns.length && (

@@ -12,6 +12,14 @@ import { fetcher } from "@/utils/fetcher";
 
 const REFRESH_INTERVAL_MS = 60_000;
 
+// 紅點只算等主管決定的事；證件、健檢和訓練到期只列在待處理頁
+const DECISION_COUNTS = [
+  "requests",
+  "parentalReturns",
+  "extraWork",
+  "holidaySubstitutes",
+] as const satisfies (keyof AttendanceReviewCounts)[];
+
 export const attendanceReviewCountsKey = (organizationSlug: string) =>
   attendancePath(organizationSlug, "org", "review-counts");
 
@@ -38,6 +46,6 @@ export const useAttendanceReviewCounts = (
     [ATTENDANCE_PENDING_PATH]:
       error && !data
         ? "error"
-        : Object.values(data ?? {}).reduce((sum, count) => sum + count, 0),
+        : DECISION_COUNTS.reduce((sum, key) => sum + (data?.[key] ?? 0), 0),
   };
 };
