@@ -127,3 +127,56 @@ test("fills in today's checklist, explains a bad value and finds it in the histo
   expect(text).toContain("Lock the door");
   expect(text).toContain("Called the technician");
 });
+
+test("shares a brand checklist with every store and lets a store adjust it", async ({
+  page,
+  store: { slug },
+}) => {
+  const name = `Brand ${slug}`;
+  await page.goto("/en/checklist-templates");
+  const created = await openDialog(page, "Add checklist");
+  await created.getByRole("textbox", { name: "Name" }).fill(name);
+  await created
+    .getByRole("textbox", { name: "Item" })
+    .first()
+    .fill("Change fryer oil");
+  await created.getByRole("button", { name: "Add item" }).click();
+  await created.getByRole("textbox", { name: "Item" }).last().fill("Lights on");
+  await created.getByRole("button", { name: "Add item" }).click();
+  await created
+    .getByRole("textbox", { name: "Item" })
+    .last()
+    .fill("Till ready");
+  await created.getByRole("button", { name: "Confirm" }).click();
+  await expect(page.getByText("Checklist added")).toBeVisible();
+
+  await openTab(page, "templates", slug);
+  await expect(
+    rowOf(page, name).getByRole("button", { name: "Delete checklist" }),
+  ).toHaveCount(0);
+  const adjusted = await openFromRow(
+    page,
+    rowOf(page, name),
+    "Adjust brand checklist",
+  );
+  await adjusted.getByRole("checkbox", { name: "Change fryer oil" }).uncheck();
+  await adjusted.getByRole("button", { name: "Add item" }).click();
+  await adjusted.getByRole("textbox", { name: "Item" }).fill("Set up terrace");
+  await adjusted.getByRole("button", { name: "Confirm" }).click();
+  await expect(page.getByText("Checklist updated")).toBeVisible();
+
+  await openTab(page, "today", slug);
+  await expect(page.getByText(name)).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: /Set up terrace/ }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: /Change fryer oil/ }),
+  ).toHaveCount(0);
+
+  await page.goto("/en/checklist-templates");
+  await expect(rowOf(page, name)).not.toContainText("Set up terrace");
+  await openFromRow(page, rowOf(page, name), "Delete checklist");
+  await confirmDialog(page, "Delete checklist");
+  await expect(page.getByText("Checklist deleted")).toBeVisible();
+});

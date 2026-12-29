@@ -144,6 +144,27 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/attendance/settings/store-travels": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * 到同一雇主其他門市的交通時間
+     * @description 只列出有本店員工同時任職的門市
+     */
+    get: operations["AttendanceEmployeesController_storeTravels"];
+    /** 儲存到另一間門市的交通時間，兩間門市共用 */
+    put: operations["AttendanceEmployeesController_saveStoreTravel"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/attendance/employees/{employeeId}/health-checks": {
     parameters: {
       query?: never;
@@ -403,6 +424,23 @@ export interface paths {
     };
     /** 指定期間的全店班表 */
     get: operations["AttendanceShiftsController_calendarShifts"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/attendance/shifts/other-stores": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 本店員工在同一雇主其他門市的班次 */
+    get: operations["AttendanceShiftsController_otherStoreShifts"];
     put?: never;
     post?: never;
     delete?: never;
@@ -3087,6 +3125,59 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/checklist-templates": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 列出品牌共用的例行檢查表範本與項目 */
+    get: operations["AdminChecklistTemplatesController_findAll"];
+    put?: never;
+    /** 新增品牌共用範本，所有門市立即使用 */
+    post: operations["AdminChecklistTemplatesController_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/checklist-templates/reorder": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** 重新排序品牌共用範本 */
+    patch: operations["AdminChecklistTemplatesController_reorder"];
+    trace?: never;
+  };
+  "/api/checklist-templates/{templateId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** 刪除品牌共用範本，連同各門市在上面加的項目（既有的執行紀錄保留快照） */
+    delete: operations["AdminChecklistTemplatesController_remove"];
+    options?: never;
+    head?: never;
+    /** 更新品牌共用範本；帶 items 時品牌項目以這份為準，門市加的項目不變 */
+    patch: operations["AdminChecklistTemplatesController_update"];
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/checklists/templates": {
     parameters: {
       query?: never;
@@ -3094,7 +3185,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** 列出例行檢查表範本與項目；門市第一次讀取時建立預設範本 */
+    /** 列出門市的例行檢查表範本與項目：先品牌共用的，再門市自己的 */
     get: operations["ChecklistTemplatesController_findAll"];
     put?: never;
     /** 新增例行檢查表範本 */
@@ -3138,6 +3229,23 @@ export interface paths {
     head?: never;
     /** 更新例行檢查表範本；帶 items 時項目以這份為準 */
     patch: operations["ChecklistTemplatesController_update"];
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/checklists/templates/{templateId}/store-setting": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** 調整品牌共用範本在這間門市的用法：是否使用、不適用的項目與另加的項目 */
+    put: operations["ChecklistTemplatesController_updateForStore"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
     trace?: never;
   };
   "/api/organizations/{organizationSlug}/checklists/today": {
@@ -6021,6 +6129,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/orders/trial-access": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 查詢這個帳號或平板能否在開幕前試點餐（公開）；已開幕為 false */
+    get: operations["OrdersController_findTrialAccess"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/orders/prep-times": {
     parameters: {
       query?: never;
@@ -8136,6 +8261,23 @@ export interface paths {
     head?: never;
     /** 設定成員是否顯示在官網的團隊介紹；只有本人能開啟，owner／admin 只能關閉其他成員 */
     patch: operations["OrganizationsController_setMemberShowcase"];
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/setup-copies": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 從另一間門市複製工作站與班別；已有同名的就略過，之後各店自己改 */
+    post: operations["StoreSetupController_copy"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
     trace?: never;
   };
   "/api/organizations/{organizationSlug}/special-hours": {
@@ -10265,6 +10407,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/reports/store-sales": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 並排比較呼叫者可以看營收的各門市銷售 */
+    get: operations["ReportsController_findStoreSales"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/reports/store-sales/export.csv": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 匯出各門市銷售比較 CSV：每組每間門市一列 */
+    get: operations["ReportsController_exportStoreSales"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/reports/inventory": {
     parameters: {
       query?: never;
@@ -11054,6 +11230,7 @@ export interface components {
       | "employmentInsuranceIneligible"
       | "employmentInsuranceRequired"
       | "employmentWindowConflict"
+      | "employmentWindowRequestConflict"
       | "futureCorrection"
       | "futureRecordDate"
       | "healthCheckExists"
@@ -11103,11 +11280,13 @@ export interface components {
       | "nonResidentPaymentNotFound"
       | "notFound"
       | "openShiftClosed"
+      | "otherStorePayrollLocked"
       | "outsideShiftWindow"
       | "occupationalIndustryInvalid"
       | "overlappingAttendance"
       | "overlappingAvailability"
       | "overlappingLeave"
+      | "overlappingOtherStoreShift"
       | "overlappingOvertimeExtensions"
       | "overlappingShift"
       | "overtimeAgreementRequired"
@@ -11158,6 +11337,9 @@ export interface components {
       | "splitLeaveByYear"
       | "statutoryBalanceAutomatic"
       | "statutoryLeaveTypeLocked"
+      | "storeTravelNotFound"
+      | "storeTravelTimeRequired"
+      | "storeTravelTimeTooShort"
       | "studentWeeklyHoursExceeded"
       | "swapCounterpartPending"
       | "taxIdentityRequired"
@@ -11543,6 +11725,18 @@ export interface components {
       radiusMeters: number;
       graceMinutes: number;
     };
+    AttendanceStoreTravelResponseDto: {
+      organizationId: string;
+      organizationName: string;
+      /** @description 還沒設定時為 null */
+      minutes: number | null;
+    };
+    SaveAttendanceStoreTravelDto: {
+      /** @description 另一間門市 */
+      organizationId: string;
+      /** @description 兩間門市之間必要的交通時間（分鐘），同一天往返兩店時計入工時 */
+      minutes: number;
+    };
     AttendanceHealthCheckResponseDto: {
       id: string;
       employeeId: string;
@@ -11737,6 +11931,17 @@ export interface components {
       /** @description 是否同意以電子方式簽署就食名單；可隨時撤回 */
       agreed: boolean;
     };
+    AttendanceOtherStoreShiftResponseDto: {
+      id: string;
+      /** @description 這位員工在本店的員工編號 */
+      employeeId: string;
+      employeeName: string;
+      organizationName: string;
+      /** Format: date-time */
+      startsAt: string;
+      /** Format: date-time */
+      endsAt: string;
+    };
     AttendanceHolidaySubstituteCandidatesResponseDto: {
       data: components["schemas"]["AttendanceShiftResponseDto"][];
       /** @description 搜尋範圍的結束日（不含），台灣日期 */
@@ -11867,6 +12072,10 @@ export interface components {
       | "payrollLocked"
       | "reservedMakeupRest"
       | "overlappingShift"
+      | "overlappingOtherStoreShift"
+      | "storeTravelTimeRequired"
+      | "storeTravelTimeTooShort"
+      | "otherStorePayrollLocked"
       | "overlappingLeave";
     AttendanceSkippedShiftResponseDto: {
       sourceShiftId: string;
@@ -15104,12 +15313,18 @@ export interface components {
       minValue: number | null;
       maxValue: number | null;
       sortOrder: number;
+      /** @description 門市在品牌共用範本上另外加的項目 */
+      isStoreItem: boolean;
+      /** @description 品牌項目在這間門市不適用，不列入今天的檢查表 */
+      excluded: boolean;
     };
     ChecklistTemplateDto: {
       id: string;
-      organizationId: string;
+      /** @description 品牌共用範本為 null */
+      organizationId: string | null;
       name: string;
       timing: components["schemas"]["ChecklistTiming"];
+      /** @description 品牌共用範本在門市讀取時，為這間門市是否使用 */
       enabled: boolean;
       sortOrder: number;
       items: components["schemas"]["ChecklistTemplateItemDto"][];
@@ -15117,6 +15332,11 @@ export interface components {
       createdAt: string;
       /** Format: date-time */
       updatedAt: string;
+      /**
+       * Format: date-time
+       * @description 這間門市上次調整品牌共用範本的時間；沒調整過為 null
+       */
+      storeUpdatedAt: string | null;
     };
     ChecklistTemplateItemInputDto: {
       /**
@@ -15148,6 +15368,19 @@ export interface components {
       items: components["schemas"]["ChecklistTemplateItemInputDto"][];
       name: string;
       enabled?: boolean;
+    };
+    UpdateStoreChecklistTemplateDto: {
+      /** @description 這間門市是否使用這份品牌共用範本 */
+      enabled: boolean;
+      /** @description 這間門市不適用的品牌項目，例如沒有油炸機 */
+      excludedItemIds: string[];
+      /** @description 這間門市另外加的項目，排在品牌項目後面；以這份為準：有 id 的更新、沒有 id 的新增、沒列出的刪除 */
+      items: components["schemas"]["ChecklistTemplateItemInputDto"][];
+      /**
+       * Format: date-time
+       * @description 畫面讀到的 storeUpdatedAt；之後被改過就回 409 checklistTemplateModified
+       */
+      expectedStoreUpdatedAt: string | null;
     };
     UpdateChecklistTemplateDto: {
       timing?: components["schemas"]["ChecklistTiming"];
@@ -15592,6 +15825,7 @@ export interface components {
       | "noShifts"
       | "occupationalAccidentRateRequired"
       | "openingHoursRequired"
+      | "otherStoreAttendancePending"
       | "overlappingLeaveAttendance"
       | "parentalReturnPending"
       | "partTimeLadderRequiresPartTime"
@@ -15602,6 +15836,7 @@ export interface components {
       | "pensionIneligible"
       | "pensionRequired"
       | "prorationRequired"
+      | "storeTravelTimeRequired"
       | "taiwanStaySinceRequired"
       | "terminationReasonRequired"
       | "unreviewedOvertime"
@@ -16805,6 +17040,8 @@ export interface components {
       id: string;
       sellerId: string;
       userId?: string | null;
+      /** @description 門市開幕前由店員或店內平板試點的訂單；不算會員消費 */
+      isTrial: boolean;
       /** @enum {string} */
       mode: "counter" | "dineIn" | "driveThru" | "pickup";
       orderNumber: string;
@@ -19340,6 +19577,8 @@ export interface components {
     };
     CreateOrderResponseDto: {
       id: string;
+      /** @description 門市開幕前由店員或店內平板試點的訂單；不算會員消費 */
+      isTrial: boolean;
       /** @enum {string} */
       mode: "counter" | "dineIn" | "driveThru" | "pickup";
       orderNumber: string;
@@ -19612,6 +19851,8 @@ export interface components {
       id: string;
       sellerId: string;
       userId?: string | null;
+      /** @description 門市開幕前由店員或店內平板試點的訂單；不算會員消費 */
+      isTrial: boolean;
       /** @enum {string} */
       mode: "counter" | "dineIn" | "driveThru" | "pickup";
       orderNumber: string;
@@ -19760,6 +20001,8 @@ export interface components {
       id: string;
       sellerId: string;
       userId?: string | null;
+      /** @description 門市開幕前由店員或店內平板試點的訂單；不算會員消費 */
+      isTrial: boolean;
       /** @enum {string} */
       mode: "counter" | "dineIn" | "driveThru" | "pickup";
       orderNumber: string;
@@ -19859,6 +20102,9 @@ export interface components {
         | "onlinePaymentUnavailableForStore"
         | null;
     };
+    TrialAccessResponseDto: {
+      allowed: boolean;
+    };
     PrepTimeResponseDto: {
       menuItemId: string;
       name: components["schemas"]["LocalizedTextDto"];
@@ -19871,6 +20117,8 @@ export interface components {
     };
     OrderReceiptResponseDto: {
       id: string;
+      /** @description 門市開幕前由店員或店內平板試點的訂單；不算會員消費 */
+      isTrial: boolean;
       /** @enum {string} */
       mode: "counter" | "dineIn" | "driveThru" | "pickup";
       orderNumber: string;
@@ -19945,6 +20193,8 @@ export interface components {
       id: string;
       sellerId: string;
       userId?: string | null;
+      /** @description 門市開幕前由店員或店內平板試點的訂單；不算會員消費 */
+      isTrial: boolean;
       /** @enum {string} */
       mode: "counter" | "dineIn" | "driveThru" | "pickup";
       orderNumber: string;
@@ -20034,6 +20284,8 @@ export interface components {
     };
     UserOrderResponseDto: {
       id: string;
+      /** @description 門市開幕前由店員或店內平板試點的訂單；不算會員消費 */
+      isTrial: boolean;
       /** @enum {string} */
       mode: "counter" | "dineIn" | "driveThru" | "pickup";
       orderNumber: string;
@@ -22863,6 +23115,16 @@ export interface components {
       waitlistTickets: components["schemas"]["SpecialHoursProcessResultDto"][];
       reservations: components["schemas"]["SpecialHoursProcessResultDto"][];
     };
+    CopyStoreSetupDto: {
+      /** @description 要從哪間門市複製 */
+      sourceOrganizationId: string;
+    };
+    CopyStoreSetupResponseDto: {
+      /** @description 複製了幾個工作站 */
+      kitchenStations: number;
+      /** @description 複製了幾個班別 */
+      shiftTypes: number;
+    };
     CreateSpecialHoursDto: {
       /**
        * @description 開始日期（平台時區）
@@ -25322,6 +25584,86 @@ export interface components {
       /** @description 員工銷售：totals 中屬於員工本人點餐的訂單，已包含在 totals 內。金額是員工實付（85 折與加購等），免費份數為 0；orders 含全額免費的訂單 */
       staffSales: components["schemas"]["SalesReportTotalsDto"];
     };
+    StoreSalesSummaryDto: {
+      /** @description 計入時間落在區間內的計入訂單數 */
+      orders: number;
+      /** @description 上述訂單的總額合計 */
+      revenue: number;
+      /** @description 上述訂單的折扣合計 */
+      discount: number;
+      /** @description 退款時間落在區間內的確認退款金額；日／小時依退款時間歸組，付款方式／點餐方式依原訂單歸組，品項／分類依退款明細歸組 */
+      refunded: number;
+      /** @description revenue 減 refunded */
+      net: number;
+      id: string;
+      name: string;
+      slug: string;
+      /**
+       * Format: date-time
+       * @description 停業時間；停業的門市只有在區間內有銷售或退款時才會列出
+       */
+      closedAt: string | null;
+      /** @description 區間內有計入訂單的天數（店家時區） */
+      salesDays: number;
+      /** @description 平均每筆訂單的營收；沒有訂單時為 null */
+      averageOrderValue: number | null;
+      /** @description 淨額除以有銷售的天數，讓開幕時間或公休天數不同的門市可以互相比較；沒有訂單時為 null */
+      dailyNet: number | null;
+      /** @description 淨額占所有門市合計的比例（0–1）；合計不大於 0 時為 null */
+      netShare: number | null;
+    };
+    StoreSalesAmountsDto: {
+      /** @description 計入時間落在區間內的計入訂單數；menuItem／category 為含該品項或分類的訂單數，同一訂單會計入多列 */
+      orders: number;
+      /** @description 上述訂單的總額合計；menuItem／category 為訂單總額依品項小計分攤到該列的金額 */
+      revenue: number;
+      /** @description 上述訂單的折扣合計；menuItem／category 為整單折扣依品項小計分攤到該列的金額 */
+      discount: number;
+      /** @description 退款時間落在區間內的確認退款金額；日／小時依退款時間歸組，付款方式／點餐方式依原訂單歸組，品項／分類依退款明細歸組 */
+      refunded: number;
+      /** @description revenue 減 refunded */
+      net: number;
+      /** @description 僅 menuItem／category：售出份數，含被加購的次數 */
+      quantity?: number;
+      /** @description 僅 menuItem／category：退款時間落在區間內的退款份數 */
+      refundedQuantity?: number;
+    };
+    StoreSalesCellDto: {
+      /** @description 計入時間落在區間內的計入訂單數；menuItem／category 為含該品項或分類的訂單數，同一訂單會計入多列 */
+      orders: number;
+      /** @description 上述訂單的總額合計；menuItem／category 為訂單總額依品項小計分攤到該列的金額 */
+      revenue: number;
+      /** @description 上述訂單的折扣合計；menuItem／category 為整單折扣依品項小計分攤到該列的金額 */
+      discount: number;
+      /** @description 退款時間落在區間內的確認退款金額；日／小時依退款時間歸組，付款方式／點餐方式依原訂單歸組，品項／分類依退款明細歸組 */
+      refunded: number;
+      /** @description revenue 減 refunded */
+      net: number;
+      /** @description 僅 menuItem／category：售出份數，含被加購的次數 */
+      quantity?: number;
+      /** @description 僅 menuItem／category：退款時間落在區間內的退款份數 */
+      refundedQuantity?: number;
+      organizationId: string;
+    };
+    StoreSalesRowDto: {
+      /** @description 僅 menuItem／category：目前的品項或分類名稱；品項已刪除時為最近一次訂單快照的名稱（以預設語系為 key 存放，快照當時未必是該語系的文字），未分類為各語系的「未分類」 */
+      name?: components["schemas"]["LocalizedTextDto"] | null;
+      /** @description 同銷售報表的 key，但 menuItem 為品牌目錄品項 id（不在目錄的品項為門市的品項 id），各門市的同一品項才會在同一列 */
+      key: string;
+      /** @description 只列這一組有訂單或退款的門市 */
+      stores: components["schemas"]["StoreSalesCellDto"][];
+      /** @description 這一組所有門市的合計 */
+      totals: components["schemas"]["StoreSalesAmountsDto"];
+    };
+    StoreSalesReportResponseDto: {
+      groupBy: components["schemas"]["SalesReportGroupBy"];
+      /** @description 整份報表的合計，不受篩選與分頁影響 */
+      totals: components["schemas"]["SalesReportTotalsDto"];
+      /** @description 呼叫者可以看營收的門市，依淨額由大到小；即將開幕與停業的門市只有在區間內有銷售或退款時才會列出 */
+      stores: components["schemas"]["StoreSalesSummaryDto"][];
+      /** @description 整份報表的列；day／hour 依 key 由小到大，其餘依所有門市的營收合計由大到小 */
+      rows: components["schemas"]["StoreSalesRowDto"][];
+    };
     /** @enum {string} */
     InventoryReportFilterField:
       | "name"
@@ -26803,6 +27145,66 @@ export interface operations {
       };
     };
   };
+  AttendanceEmployeesController_storeTravels: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AttendanceStoreTravelResponseDto"][];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AttendanceEmployeesController_saveStoreTravel: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SaveAttendanceStoreTravelDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AttendanceStoreTravelResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   AttendanceFoodHygieneController_healthChecks: {
     parameters: {
       query?: never;
@@ -27477,6 +27879,37 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["AttendanceShiftResponseDto"][];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AttendanceShiftsController_otherStoreShifts: {
+    parameters: {
+      query: {
+        from: string;
+        to: string;
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AttendanceOtherStoreShiftResponseDto"][];
         };
       };
       /** @description Internal server error */
@@ -33931,6 +34364,148 @@ export interface operations {
       };
     };
   };
+  AdminChecklistTemplatesController_findAll: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ChecklistTemplateDto"][];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminChecklistTemplatesController_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateChecklistTemplateDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ChecklistTemplateDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminChecklistTemplatesController_reorder: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ReorderDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminChecklistTemplatesController_remove: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        templateId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminChecklistTemplatesController_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        templateId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateChecklistTemplateDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ChecklistTemplateDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   ChecklistTemplatesController_findAll: {
     parameters: {
       query?: never;
@@ -34011,6 +34586,39 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  ChecklistTemplatesController_updateForStore: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        templateId: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateStoreChecklistTemplateDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ChecklistTemplateDto"];
+        };
       };
       /** @description Internal server error */
       500: {
@@ -40681,6 +41289,34 @@ export interface operations {
       };
     };
   };
+  OrdersController_findTrialAccess: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TrialAccessResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   OrdersController_findPrepTimes: {
     parameters: {
       query?: never;
@@ -45127,6 +45763,38 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["MemberShowcaseResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  StoreSetupController_copy: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CopyStoreSetupDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CopyStoreSetupResponseDto"];
         };
       };
       /** @description Internal server error */
@@ -49840,6 +50508,74 @@ export interface operations {
       };
     };
   };
+  ReportsController_findStoreSales: {
+    parameters: {
+      query: {
+        /** @description 統計起始時間，須帶時區 */
+        since: string;
+        /** @description 統計結束時間（不含），須帶時區；須晚於 since，區間最多 366 天 */
+        until: string;
+        groupBy: components["schemas"]["SalesReportGroupBy"];
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["StoreSalesReportResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  ReportsController_exportStoreSales: {
+    parameters: {
+      query: {
+        /** @description 統計起始時間，須帶時區 */
+        since: string;
+        /** @description 統計結束時間（不含），須帶時區；須晚於 since，區間最多 366 天 */
+        until: string;
+        groupBy: components["schemas"]["SalesReportGroupBy"];
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "text/csv": string;
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   ReportsController_findInventory: {
     parameters: {
       query: {
@@ -51765,6 +52501,7 @@ export const attendanceErrorCodeValues: ReadonlyArray<
   "employmentInsuranceIneligible",
   "employmentInsuranceRequired",
   "employmentWindowConflict",
+  "employmentWindowRequestConflict",
   "futureCorrection",
   "futureRecordDate",
   "healthCheckExists",
@@ -51814,11 +52551,13 @@ export const attendanceErrorCodeValues: ReadonlyArray<
   "nonResidentPaymentNotFound",
   "notFound",
   "openShiftClosed",
+  "otherStorePayrollLocked",
   "outsideShiftWindow",
   "occupationalIndustryInvalid",
   "overlappingAttendance",
   "overlappingAvailability",
   "overlappingLeave",
+  "overlappingOtherStoreShift",
   "overlappingOvertimeExtensions",
   "overlappingShift",
   "overtimeAgreementRequired",
@@ -51869,6 +52608,9 @@ export const attendanceErrorCodeValues: ReadonlyArray<
   "splitLeaveByYear",
   "statutoryBalanceAutomatic",
   "statutoryLeaveTypeLocked",
+  "storeTravelNotFound",
+  "storeTravelTimeRequired",
+  "storeTravelTimeTooShort",
   "studentWeeklyHoursExceeded",
   "swapCounterpartPending",
   "taxIdentityRequired",
@@ -52037,6 +52779,10 @@ export const attendanceCopySkipReasonValues: ReadonlyArray<
   "payrollLocked",
   "reservedMakeupRest",
   "overlappingShift",
+  "overlappingOtherStoreShift",
+  "storeTravelTimeRequired",
+  "storeTravelTimeTooShort",
+  "otherStorePayrollLocked",
   "overlappingLeave",
 ];
 export const reviewShiftSwapDtoStatusValues: ReadonlyArray<
@@ -53058,6 +53804,7 @@ export const payrollBlockerValues: ReadonlyArray<
   "noShifts",
   "occupationalAccidentRateRequired",
   "openingHoursRequired",
+  "otherStoreAttendancePending",
   "overlappingLeaveAttendance",
   "parentalReturnPending",
   "partTimeLadderRequiresPartTime",
@@ -53068,6 +53815,7 @@ export const payrollBlockerValues: ReadonlyArray<
   "pensionIneligible",
   "pensionRequired",
   "prorationRequired",
+  "storeTravelTimeRequired",
   "taiwanStaySinceRequired",
   "terminationReasonRequired",
   "unreviewedOvertime",

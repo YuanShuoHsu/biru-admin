@@ -11,3 +11,5 @@ export type FillChecklistItemDto =
   components["schemas"]["FillChecklistItemDto"];
 export type UpdateChecklistTemplateDto =
   components["schemas"]["UpdateChecklistTemplateDto"];
+export type UpdateStoreChecklistTemplateDto =
+  components["schemas"]["UpdateStoreChecklistTemplateDto"];

@@ -17,10 +17,19 @@ import { newStoreName, test } from "./stores";
 
 const ORGANIZATIONS_URL = `${API_URL}/api/organizations`;
 
-test("opens a store, renames it and deletes it", async ({ page }) => {
+test("opens a store, renames it and deletes it", async ({
+  page,
+  store: source,
+  storeAdmin,
+}) => {
   test.slow();
 
   const name = newStoreName();
+  const station = await storeAdmin.post(
+    `${ORGANIZATIONS_URL}/${source.slug}/kitchen-stations`,
+    { data: { name: "Bar" } },
+  );
+  expect(station.ok(), await station.text()).toBe(true);
   await page.goto("/en/organizations");
 
   await test.step("open", async () => {
@@ -34,7 +43,14 @@ test("opens a store, renames it and deletes it", async ({ page }) => {
       .fill("桃園市");
     await dialog.getByRole("combobox", { name: "Country" }).fill("(TW)");
     await page.getByRole("option", { name: /\(TW\)/ }).click();
+    await dialog
+      .getByRole("combobox", { name: "Copy kitchen stations" })
+      .click();
+    await page.getByRole("option", { name: source.name }).click();
     await confirmDialog(page, "Add organization");
+    await expect(
+      page.getByText("Copied 1 kitchen station and 0 shift types"),
+    ).toBeVisible();
     await expect(rowOf(page, name).first()).toBeVisible();
 
     expect(
@@ -62,6 +78,9 @@ test("opens a store, renames it and deletes it", async ({ page }) => {
     await confirmDialog(page, "Edit opening settings");
     await expect(page.getByText("Coming soon", { exact: true })).toBeVisible();
     await expect(page.getByText("Not set")).toHaveCount(0);
+    await expect(
+      page.getByRole("link", { name: "Open storefront" }),
+    ).toHaveAttribute("href", new RegExp(`/en/order/pickup/${name}$`));
     expect(
       await getJson<OrganizationResponse>(
         page.request,

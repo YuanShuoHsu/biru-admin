@@ -22,6 +22,7 @@ import {
   getReportUrl,
   getSalesGroupField,
   getShortcutRange,
+  getStoreSalesMetrics,
   isInvoicePeriodTab,
   isItemGroupBy,
   isValidRange,
@@ -31,11 +32,13 @@ import {
   type ReportTab,
   type ReportView,
   RESET_GRID_QUERY,
+  resolveStoreSalesMetric,
   SALES_GROUP_COLUMN_TYPES,
   SALES_ITEM_FIELDS,
   SALES_MONEY_FIELDS,
   STAFF_MEAL_MONEY_FIELDS,
   STAFF_MEAL_SERVING_FIELDS,
+  type StoreSalesMetric,
   toStoreDate,
 } from "./definitions";
 import InputInvoices from "./InputInvoices";
@@ -43,6 +46,7 @@ import InvoiceReconciliation from "./InvoiceReconciliation";
 import { getInvoiceStoreColumns } from "./InvoiceReconciliation/definitions";
 import MenuEngineeringChart from "./MenuEngineeringChart";
 import OffPeakHours from "./OffPeakHours";
+import StoreSales from "./StoreSales";
 
 import DataGrid from "@/components/DataGrid";
 import EmptyCell, { renderEmptyableCell } from "@/components/EmptyCell";
@@ -126,6 +130,7 @@ import type {
   SalesReportResponse,
   SalesReportRow,
   StaffMealReportResponse,
+  StoreSalesReportResponse,
 } from "@/types/reports";
 
 import { fromCents } from "@/utils/attendance";
@@ -270,6 +275,7 @@ interface ReportGridState {
   sortBy?: string;
   sortDirection?: SortDirection;
   staffMeals?: StaffMealReportResponse;
+  storeSales?: StoreSalesReportResponse;
 }
 
 interface ReportTableProps extends ReportGridState {
@@ -301,11 +307,12 @@ const ReportTable = ({
   sortBy,
   sortDirection,
   staffMeals: initialStaffMeals,
+  storeSales: initialStoreSales,
   view,
 }: ReportTableProps) => {
   const currency = organization.currency ?? "";
 
-  const { groupBy, tab } = view;
+  const { groupBy, metric, tab } = view;
 
   const {
     filterModel,
@@ -500,6 +507,17 @@ const ReportTable = ({
     { ...swrOptions, fallbackData: initialPromotions },
   );
 
+  const {
+    data: storeSales,
+    error: storeSalesError,
+    isValidating: isValidatingStoreSales,
+    mutate: mutateStoreSales,
+  } = useSWR(
+    !loading && tab === "storeSales" ? reportUrl : null,
+    (url: string) => fetcher<StoreSalesReportResponse>(url),
+    { ...swrOptions, fallbackData: initialStoreSales },
+  );
+
   const formatRate = (value: number) => format.number(value, PERCENT_FORMAT);
 
   const salesColumns = useMemo<GridColDef[]>(() => {
@@ -528,12 +546,14 @@ const ReportTable = ({
     return [
       {
         field: getSalesGroupField(groupBy),
-        filterOperators: {
-          date: dateFilterOperators,
-          number: numberFilterOperators,
-          singleSelect: enumFilterOperators,
-          string: stringFilterOperators,
-        }[groupType],
+        ...(tab !== "storeSales" && {
+          filterOperators: {
+            date: dateFilterOperators,
+            number: numberFilterOperators,
+            singleSelect: enumFilterOperators,
+            string: stringFilterOperators,
+          }[groupType],
+        }),
         headerName: tReports(`groupBy.${groupBy}`),
         type: groupType,
         valueOptions: salesValueOptions[groupBy],
@@ -584,6 +604,7 @@ const ReportTable = ({
     numberFilterOperators,
     salesValueOptions,
     stringFilterOperators,
+    tab,
     tOrder,
     tReports,
   ]);
@@ -953,6 +974,7 @@ const ReportTable = ({
     promotions: promotionsError,
     sales: salesError,
     staffMeals: staffMealsError,
+    storeSales: storeSalesError,
   }[tab];
   const isValidating = {
     breakEven: isValidatingBreakEven,
@@ -965,8 +987,9 @@ const ReportTable = ({
     promotions: isValidatingPromotions,
     sales: isValidatingSales,
     staffMeals: isValidatingStaffMeals,
+    storeSales: isValidatingStoreSales,
   }[tab];
-  const retry = {
+  const retry: () => unknown = {
     breakEven: mutateBreakEven,
     customers: mutateCustomers,
     inputInvoices: mutateInputInvoices,
@@ -977,6 +1000,7 @@ const ReportTable = ({
     promotions: mutatePromotions,
     sales: mutateSales,
     staffMeals: mutateStaffMeals,
+    storeSales: mutateStoreSales,
   }[tab];
 
   if (error) return <ErrorAlert onRetry={() => retry()} />;
@@ -1022,6 +1046,23 @@ const ReportTable = ({
         missingApiRef={reconciliationApiRef}
         report={inputInvoices}
         rowsApiRef={apiRef}
+      />
+    );
+
+  if (tab === "storeSales")
+    return (
+      <StoreSales
+        currency={currency}
+        gridProps={{
+          ...REPORT_DATA_GRID_PROPS,
+          loading: loading || isValidatingStoreSales,
+        }}
+        groupBy={groupBy}
+        groupColumn={salesColumns[0]}
+        metric={metric}
+        report={storeSales}
+        rowsApiRef={reconciliationApiRef}
+        storesApiRef={apiRef}
       />
     );
 
@@ -1540,6 +1581,7 @@ interface ReportsProps extends Partial<ReportGridState> {
   canViewInventory: boolean;
   canViewPersonnel: boolean;
   canViewSales: boolean;
+  canViewStoreSales: boolean;
   canViewWastedCost: boolean;
   loading?: boolean;
   organization: Organization;
@@ -1554,6 +1596,7 @@ const Reports = ({
   canViewInventory,
   canViewPersonnel,
   canViewSales,
+  canViewStoreSales,
   canViewWastedCost,
   loading = false,
   organization,
@@ -1574,6 +1617,7 @@ const Reports = ({
   const {
     customerPeriod,
     groupBy,
+    metric,
     month,
     period,
     scope,
@@ -1639,9 +1683,11 @@ const Reports = ({
     download(
       `${reportPath}/export.csv?${query}`,
       getExportFileName(
-        isBrandCustomers
-          ? tReports("customers.scope.brand")
-          : organization.name,
+        isStoreSales
+          ? undefined
+          : isBrandCustomers
+            ? tReports("customers.scope.brand")
+            : organization.name,
         tReports("label"),
         tReports(`tabs.${tab}`),
         isCustomers && customerPeriod === "all"
@@ -1686,6 +1732,7 @@ const Reports = ({
   };
 
   const isSales = tab === "sales";
+  const isStoreSales = tab === "storeSales";
   const isBreakEven = tab === "breakEven";
   const isInvoicePeriod = isInvoicePeriodTab(tab);
   const isCustomers = tab === "customers";
@@ -1719,6 +1766,9 @@ const Reports = ({
         variant="scrollable"
       >
         {canViewSales && <Tab label={tReports("tabs.sales")} value="sales" />}
+        {canViewStoreSales && (
+          <Tab label={tReports("tabs.storeSales")} value="storeSales" />
+        )}
         {canViewSales && (
           <Tab label={tReports("tabs.promotions")} value="promotions" />
         )}
@@ -1865,19 +1915,43 @@ const Reports = ({
             })}
           </>
         )}
-        {isSales && (
+        {(isSales || isStoreSales) && (
           <GroupByTextField
             disabled={loading}
             label={tReports("groupBy.label")}
-            onChange={({ target }) =>
-              updateView({ groupBy: target.value as SalesReportGroupBy })
-            }
+            onChange={({ target }) => {
+              const nextGroupBy = target.value as SalesReportGroupBy;
+
+              updateView({
+                groupBy: nextGroupBy,
+                ...(isStoreSales && {
+                  metric: resolveStoreSalesMetric(metric, nextGroupBy),
+                }),
+              });
+            }}
             select
             value={groupBy}
           >
             {salesReportGroupByValues.map((value) => (
               <MenuItem key={value} value={value}>
                 {tReports(`groupBy.${value}`)}
+              </MenuItem>
+            ))}
+          </GroupByTextField>
+        )}
+        {isStoreSales && (
+          <GroupByTextField
+            disabled={loading}
+            label={tReports("storeSales.metric")}
+            onChange={({ target }) =>
+              updateView({ metric: target.value as StoreSalesMetric })
+            }
+            select
+            value={metric}
+          >
+            {getStoreSalesMetrics(groupBy).map((value) => (
+              <MenuItem key={value} value={value}>
+                {tReports(`sales.${value}`)}
               </MenuItem>
             ))}
           </GroupByTextField>

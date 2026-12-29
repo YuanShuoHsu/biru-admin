@@ -281,12 +281,17 @@ const OrderDetailDialog = ({
             ) : order.prepaidPlanId ? (
               tOrders("detail.prepaidPurchase.label")
             ) : (
-              <Chip
-                color={MODE_COLORS[order.mode]}
-                label={tOrder(`mode.${order.mode}.label`)}
-                size="small"
-                variant="outlined"
-              />
+              <ChipStack direction="row">
+                <Chip
+                  color={MODE_COLORS[order.mode]}
+                  label={tOrder(`mode.${order.mode}.label`)}
+                  size="small"
+                  variant="outlined"
+                />
+                {order.isTrial && (
+                  <Chip color="warning" label={tOrders("trial")} size="small" />
+                )}
+              </ChipStack>
             )
           }
         />

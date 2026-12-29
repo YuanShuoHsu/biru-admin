@@ -269,6 +269,7 @@
     "noShifts": "此月份没有班表。",
     "occupationalAccidentRateRequired": "请先到「打卡、发薪和投保」选择劳保局核定的职灾保险行业别，才能计算雇主职灾保费。",
     "openingHoursRequired": "此员工未在本店投保健保，须依营业时间判断是否每个工作日都到班；请先到组织设置填写营业时间。",
+    "otherStoreAttendancePending": "员工当天也在其他门店上班，那边还有班次未完成打卡、请假或申请未审核，或有排班外时数未审核，处理完才能计算加班费。",
     "overlappingLeaveAttendance": "请假与实际计薪时段重叠，请先修正。",
     "parentalChildUnassigned": "尚未确认子女归户",
     "parentalReturnPending": "已有待审核的复职申请，请先处理。",
@@ -282,6 +283,7 @@
     "pensionRequired": "此员工适用劳工退休金，雇主提缴率不得低于 6%，且须填写月提缴工资。",
     "prorationRequired": "请先设置不足月薪资约定。",
     "shiftRestTooShort": "不同日的两个班次之间至少要连续休息 11 小时。",
+    "storeTravelTimeRequired": "员工同一天在两间门店上班，请先到「打卡、发薪和投保」填写门店间的交通时间。",
     "studentWeeklyHoursExceeded": "外国学生除寒暑假外，每周（周一至周日）工时不得超过 20 小时。",
     "taiwanStaySinceRequired": "外国籍员工须填写本次入境日，才能判断扣缴税率。",
     "terminationReasonRequired": "有离职日时必须选择离职原因。",
@@ -875,6 +877,15 @@
     "unreviewedOvertime": "待审排班外时数"
   },
   "sourceNote": "投保、扣缴与调整依据",
+  "storeTravels": {
+    "hint": "同一天在两间门店上班时，往来的交通时间依劳基法施行细则第 19 条算进工时。两间门店共用同一个时间，任一间都能改。",
+    "minutes": "{minutes, number} 分钟",
+    "none": "未设置",
+    "to": "到{store}",
+    "toMinutes": "到{store}（分钟）",
+    "update": "编辑门店间交通时间",
+    "updated": "已更新门店间交通时间"
+  },
   "staffing": {
     "hint": "单量依据近 8 周同星期、同小时的订单预测，再依据近 8 周忙碌时的实际出餐速度换算人数；营业时间内每个有成员的团队至少 1 人，各团队人数不超过现有成员数。供排班时参考，自动排班也依据这里的人数补班。“已排人数”依班表扣掉休息与已批准的请假，包含没有指定团队的班，所以可能是小数，也可能多于各团队的合计；少于所需人数 1 人以上时标示缺少的人数。各团队字段显示“已排／所需”。",
     "hour": "时段",
@@ -1213,6 +1224,10 @@
       "payrollLocked": "工资单已发给员工",
       "reservedMakeupRest": "与补假重叠",
       "overlappingShift": "已有班次",
+      "otherStorePayrollLocked": "当天在其他门店的工资单已发给员工",
+      "overlappingOtherStoreShift": "已有其他门店的班次",
+      "storeTravelTimeRequired": "尚未设置门店间交通时间",
+      "storeTravelTimeTooShort": "来不及往返其他门店",
       "overlappingLeave": "已请假",
       "employeeNotInTeam": "员工不在原团队"
     }

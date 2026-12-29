@@ -55,7 +55,15 @@
       "update": {
         "success": "已更新檢查表",
         "title": "編輯檢查表"
+      },
+      "updateStoreSetting": {
+        "title": "調整品牌檢查表"
       }
+    },
+    "brand": {
+      "hint": "所有門市共用。修改後每間店都會更新，各門市另外加的項目不受影響。",
+      "label": "品牌檢查表",
+      "removeConfirm": "確定要刪除 <bold>{name}</bold> 嗎？所有門市都會停用，各門市在上面加的項目也會一起刪除。已填寫的檢查紀錄會保留。"
     },
     "enabled": "啟用",
     "items": {
@@ -78,6 +86,22 @@
     "label": "檢查表範本",
     "name": "名稱",
     "reorder": "排序",
+    "source": {
+      "brand": "品牌共用",
+      "label": "來源",
+      "store": "本店"
+    },
+    "storeSetting": {
+      "brandItems": {
+        "hint": "由品牌統一維護。取消勾選本店用不到的項目，例如沒有的設備。",
+        "label": "品牌項目"
+      },
+      "enabled": "本店使用這份檢查表",
+      "storeItems": {
+        "hint": "排在品牌項目後面，只有本店看得到。",
+        "label": "本店另加的項目"
+      }
+    },
     "timing": {
       "anytime": "不限",
       "closing": "打烊",

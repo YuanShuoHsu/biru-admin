@@ -6,6 +6,7 @@ export const useCreateOrganizationFormSchema = () => {
 
   return z.object({
     comingSoon: z.boolean(),
+    copyFromOrganizationId: z.string(),
     logo: z.string().trim().optional(),
     name: z
       .string()

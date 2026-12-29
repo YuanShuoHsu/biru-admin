@@ -24,11 +24,22 @@ export const addDiningTables = async (
   expect(added.ok(), await added.text()).toBe(true);
 };
 
-const createStore = async (
-  request: APIRequestContext,
+// 有交易紀錄的門市不能刪，改成停業
+export const removeStore = async (request: APIRequestContext, id: string) => {
+  const deleted = await postAuth(request, "organization/delete", {
+    organizationId: id,
+  });
+  if (deleted.ok()) return;
+
+  const closed = await request.post(`${API_URL}/api/organizations/${id}/close`);
+  expect(closed.ok(), await closed.text()).toBe(true);
+};
+
+export const createStore = async (
+  storeAdmin: APIRequestContext,
 ): Promise<StoreFixture> => {
   const name = newStoreName();
-  const created = await postAuth(request, "organization/create", {
+  const created = await postAuth(storeAdmin, "organization/create", {
     addressCountry: "TW",
     addressLocality: "大園區",
     addressRegion: "桃園市",
@@ -40,17 +51,6 @@ const createStore = async (
   const { id } = (await created.json()) as { id: string };
 
   return { id, name, slug: name };
-};
-
-// 有交易紀錄的門市不能刪，改成停業
-const removeStore = async (request: APIRequestContext, id: string) => {
-  const deleted = await postAuth(request, "organization/delete", {
-    organizationId: id,
-  });
-  if (deleted.ok()) return;
-
-  const closed = await request.post(`${API_URL}/api/organizations/${id}/close`);
-  expect(closed.ok(), await closed.text()).toBe(true);
 };
 
 // 每個測試一間自己的門市，瀏覽器以開這間門市的平台管理員登入

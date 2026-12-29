@@ -269,6 +269,7 @@
     "noShifts": "No shifts exist for this month.",
     "occupationalAccidentRateRequired": "Select the occupational accident insurance industry approved by the Bureau of Labor Insurance under Clock-in, payday and insurance to calculate the employer premium.",
     "openingHoursRequired": "This employee isn't covered by health insurance here, so opening hours are needed to check whether they work every business day. Set the opening hours in organization settings first.",
+    "otherStoreAttendancePending": "This employee also worked at another store that day, and that store still has unfinished clock-ins, unreviewed requests or unreviewed extra hours. Finish those before overtime pay can be calculated.",
     "overlappingLeaveAttendance": "Leave overlaps paid attendance; correct the records first.",
     "parentalChildUnassigned": "Child assignment required",
     "parentalReturnPending": "A return request is pending. Resolve it first.",
@@ -282,6 +283,7 @@
     "pensionRequired": "Labor pension applies to this employee. The employer rate must be at least 6% and a contribution wage is required.",
     "prorationRequired": "Set the partial-month salary agreement first.",
     "shiftRestTooShort": "Shifts on different days need at least 11 consecutive hours of rest between them.",
+    "storeTravelTimeRequired": "This employee works at two stores on the same day. Enter the travel time between stores in \"Clock-in, payday and insurance\" first.",
     "studentWeeklyHoursExceeded": "Outside school vacations, foreign students may work at most 20 hours per week (Monday to Sunday).",
     "taiwanStaySinceRequired": "Enter the latest arrival date for foreign employees so the withholding rate can be determined.",
     "terminationReasonRequired": "Choose a termination reason when a termination date is set.",
@@ -875,6 +877,15 @@
     "unreviewedOvertime": "Time outside schedule to review"
   },
   "sourceNote": "Insurance, tax and adjustment evidence",
+  "storeTravels": {
+    "hint": "When someone works at two stores on the same day, travel between them counts as working time (Enforcement Rules of the Labor Standards Act, Article 19). Both stores share one value, and either can change it.",
+    "minutes": "{minutes, number} min",
+    "none": "Not set",
+    "to": "To {store}",
+    "toMinutes": "To {store} (minutes)",
+    "update": "Edit travel time between stores",
+    "updated": "Travel time between stores updated"
+  },
   "staffing": {
     "hint": "Orders are forecast from the same weekday and hour over the past 8 weeks, then converted to staff using how fast orders were actually prepared in busy periods over those weeks. Every team with members needs at least 1 person during opening hours, and no team is given more people than it has. Use it as a reference when scheduling; auto-schedule fills shifts to these numbers. Scheduled staff excludes breaks and approved leave, and includes shifts without a team, so it can be a decimal or exceed the team totals; the shortfall is shown when it is at least 1 below the required staff. Team columns show scheduled / required.",
     "hour": "Time",
@@ -1213,6 +1224,10 @@
       "payrollLocked": "Payroll published",
       "reservedMakeupRest": "Overlaps make-up rest",
       "overlappingShift": "Already scheduled",
+      "otherStorePayrollLocked": "Payroll published at another store that day",
+      "overlappingOtherStoreShift": "Already scheduled at another store",
+      "storeTravelTimeRequired": "Travel time between stores not set",
+      "storeTravelTimeTooShort": "Not enough time to travel between stores",
       "overlappingLeave": "On leave",
       "employeeNotInTeam": "Employee no longer in the team"
     }
