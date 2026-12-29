@@ -41,7 +41,7 @@ const LAYOUT: StoreLayoutData = {
   items: [
     tableAt("ground", 1),
     tableAt("upper", 2),
-    { ...boxAt("ground", "kettle", 1, 1), kind: "bar" },
+    { ...boxAt("upper", "kettle", 1, 1), kind: "bar" },
   ],
   seats: [boxAt("ground", "seat", 1, 3), boxAt("upper", "seat", 1, 3)],
 };
@@ -84,17 +84,18 @@ test("draws the store in 3D, exports it and marks a table once it orders", async
   );
 
   const joined = joinsMenuSocket(page);
-  const model = page.waitForResponse(/\/models\/kettle\.glb$/);
   await page.goto(path);
-  expect((await model).ok()).toBe(true);
   await joined();
   const ground = page.getByText("1F: 1 table, 1 seat, 0 tables with active");
   const upper = page.getByText("2F: 1 table, 1 seat, 0 tables with active");
   await expect(ground).toBeVisible();
   await expect(upper).toHaveCount(0);
 
+  // 測試的瀏覽器沒有顯示卡，寫實模式會讓整頁卡住，留到最後才開
+  const realistic = page.getByRole("switch", { name: "Realistic" });
+  await expect(realistic).not.toBeChecked();
+
   await test.step("export", async () => {
-    await page.getByRole("switch", { name: "Realistic" }).uncheck();
     const [download] = await Promise.all([
       page.waitForEvent("download"),
       page.getByRole("button", { name: "Export PNG" }).click(),
@@ -166,5 +167,13 @@ test("draws the store in 3D, exports it and marks a table once it orders", async
       }),
     );
     await expect(upper).toBeVisible();
+  });
+
+  await test.step("load the equipment model", async () => {
+    const [model] = await Promise.all([
+      page.waitForResponse(/\/models\/kettle\.glb$/),
+      realistic.click(),
+    ]);
+    expect(model.ok()).toBe(true);
   });
 });
