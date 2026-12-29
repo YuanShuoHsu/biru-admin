@@ -66,6 +66,8 @@
     "operating_cost": "Fixed cost",
     "organization": "Store",
     "payroll_earning_type": "Bonus or allowance",
+    "partner": "Partner",
+    "partner_commission_plan": "Commission plan",
     "prepaid_plan": "Prepaid plan",
     "promotion": "Promotion",
     "recipe": "Recipe",

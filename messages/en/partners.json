@@ -1,0 +1,184 @@
+{
+  "actions": "Actions",
+  "codes": {
+    "actions": {
+      "create": {
+        "success": "Partner code {code} created",
+        "title": "Create partner code"
+      },
+      "createTreat": {
+        "title": "Create treat voucher"
+      },
+      "delete": {
+        "confirm": "Delete partner code <bold>{code}</bold>? You can restore it from Recently deleted within 30 days.",
+        "success": "Partner code {code} deleted",
+        "title": "Delete partner code"
+      },
+      "disable": {
+        "confirm": "Disable partner code <bold>{code}</bold>? It can no longer be entered or claimed. Coupons members already claimed stay usable until they expire.",
+        "success": "Partner code {code} disabled",
+        "title": "Disable partner code"
+      },
+      "enable": {
+        "confirm": "Enable partner code <bold>{code}</bold> again?",
+        "success": "Partner code {code} enabled",
+        "title": "Enable partner code"
+      },
+      "update": {
+        "success": "Partner code {code} updated",
+        "title": "Edit partner code"
+      }
+    },
+    "copyLink": "Copy claim link",
+    "description": "Each member can use a code once and must be signed in. To replace a code, add a new one and disable the old one; its results are kept. Members can also open the claim link to save the offer to their account. Treat vouchers are for partners who visit to film. Each works once, earns no commission, and a deemed-sale invoice is issued for the amount covered.",
+    "discount": "Discount",
+    "label": "Partner codes",
+    "status": {
+      "active": "Active",
+      "disabled": "Disabled",
+      "label": "Status"
+    },
+    "type": {
+      "code": "Partner code",
+      "label": "Type",
+      "treat": "Treat voucher"
+    }
+  },
+  "createdAt": "Created at",
+  "label": "Partners",
+  "list": {
+    "actions": {
+      "create": {
+        "success": "Partner “{name}” created",
+        "title": "Create partner"
+      },
+      "delete": {
+        "confirm": "Delete partner <bold>{name}</bold>? A partner that still has codes can’t be deleted. You can restore it from Recently deleted within 30 days.",
+        "success": "Partner “{name}” deleted",
+        "title": "Delete partner"
+      },
+      "update": {
+        "success": "Partner “{name}” updated",
+        "title": "Edit partner"
+      }
+    },
+    "commissionPlan": {
+      "empty": "No commission plans yet. Create one under Commission plans first.",
+      "hint": "Changing the plan only affects later orders",
+      "label": "Commission plan",
+      "required": "Select a commission plan"
+    },
+    "contact": {
+      "label": "Contact",
+      "placeholder": "Enter a contact person, phone, email or social account"
+    },
+    "description": "Orders that use a partner code are credited to that partner for results and commission.",
+    "isHealthSupplementExempt": {
+      "hint": "Only with proof from the partner, such as membership of an occupational union or not being enrolled in NHI",
+      "label": "Exempt from NHI supplementary premium"
+    },
+    "label": "Partner list",
+    "manageCodes": "Manage codes",
+    "note": {
+      "label": "Note",
+      "placeholder": "Enter the agreement or anything to remember"
+    },
+    "payeeType": {
+      "company": "Company",
+      "hint": "Decides what is withheld on payment. Companies issue their own invoice, so nothing is withheld",
+      "label": "Payee type",
+      "nonResidentIndividual": "Non-resident individual",
+      "residentIndividual": "Resident individual"
+    }
+  },
+  "maxLength": "Must be {max} characters or fewer",
+  "name": {
+    "label": "Name",
+    "placeholder": "Enter a name",
+    "required": "Name is required"
+  },
+  "plans": {
+    "actions": {
+      "create": {
+        "success": "Commission plan “{name}” created",
+        "title": "Create commission plan"
+      },
+      "delete": {
+        "confirm": "Delete commission plan <bold>{name}</bold>? You can restore it from Recently deleted within 30 days.",
+        "success": "Commission plan “{name}” deleted",
+        "title": "Delete commission plan"
+      },
+      "update": {
+        "success": "Commission plan “{name}” updated",
+        "title": "Edit commission plan"
+      }
+    },
+    "commission": {
+      "fixed": "{amount} per order",
+      "percentage": "{percent}% of net sales"
+    },
+    "commissionType": {
+      "fixed": "Fixed amount per order",
+      "label": "Calculation",
+      "percentage": "Percentage of net sales"
+    },
+    "commissionValue": {
+      "hint": "Net sales are tax-included, after discounts and refunds. Enter 0 to track results without commission",
+      "label": "Commission",
+      "required": "Commission is required",
+      "tooHigh": "The percentage can’t exceed 100"
+    },
+    "description": "Changes only affect later orders. Existing orders keep the commission from when they were placed.",
+    "label": "Commission plans",
+    "newCustomerCommissionValue": {
+      "hint": "Commission for a new customer’s first order, using the same calculation. Leave blank to match other orders",
+      "label": "New customer commission",
+      "same": "Same as other orders"
+    },
+    "partnerCount": "Partners"
+  },
+  "resultsLink": {
+    "create": "Create link",
+    "createdAt": "The current link was created on {date}. The link itself is not stored, so replace it if it is lost. The current link then stops working at once.",
+    "description": "Partners can see their orders, new customers, commission and settlements with this link, without an account. Sales and customer details are not shown. Anyone with the link can open it.",
+    "label": "Results link",
+    "once": "Copy it now, because it cannot be shown again. Any earlier link no longer works.",
+    "remove": "Disable link",
+    "removed": "Results link disabled",
+    "replace": "Replace link"
+  },
+  "settlements": {
+    "actions": {
+      "cancelPayment": {
+        "confirm": "Undo the recorded payment to <bold>{name}</bold> for {month}? The deductions will be estimated again.",
+        "success": "Payment to “{name}” undone",
+        "title": "Undo payment"
+      },
+      "pay": {
+        "hint": "This does not transfer any money, so record it after you have paid. Deductions use the rates for the payment month.",
+        "success": "Payment to “{name}” recorded",
+        "title": "Record payment"
+      }
+    },
+    "carriedOver": "Carried over",
+    "clawback": "Refund clawback",
+    "commission": "Commission",
+    "description": "On the 1st of each month, orders paid before the end of last month and picked up are settled. Orders picked up later go into the next settlement, and later refunds are deducted from it, carrying over when it is not enough. Withholding and the NHI premium are estimates until payment is recorded.",
+    "exportItems": "Download order details",
+    "healthSupplement": "NHI premium",
+    "label": "Settlements",
+    "month": "Month",
+    "netPay": "Net payment",
+    "paidOn": {
+      "invalid": "Enter a valid date no later than today",
+      "label": "Paid on",
+      "required": "Select the payment date",
+      "unpaid": "Unpaid"
+    },
+    "partner": "Partner",
+    "payable": "Payable",
+    "withholdingTax": "Withholding tax",
+    "year": "Year"
+  },
+  "updatedAt": "Updated at"
+}

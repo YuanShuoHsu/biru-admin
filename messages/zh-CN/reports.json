@@ -321,6 +321,25 @@
     },
     "updatedAt": "更新时间"
   },
+  "partners": {
+    "allStores": "全部门店",
+    "claims": "领券会员",
+    "clicks": "链接点击",
+    "commission": "分润",
+    "empty": "这个月没有用合作码的订单",
+    "label": "合作成效",
+    "month": "月份",
+    "newCustomers": "新客",
+    "note": "只计入用了合作码并取餐的订单，全额退款的不算；营收是折扣与退款后的含税金额。链接点击只供参考。招待成本依食谱计算，只算招待券抵掉的部分。",
+    "orders": "订单",
+    "partner": "合作对象",
+    "refusals": "不符资格的会员",
+    "revenue": "实收营收",
+    "store": "门店",
+    "treatCost": "招待成本",
+    "treats": "招待",
+    "unpricedTreatItems": "{count} 项算不出成本"
+  },
   "personnel": {
     "employerInsurance": "雇主劳健保",
     "employerPension": "雇主劳退提缴",
