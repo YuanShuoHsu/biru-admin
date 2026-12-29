@@ -132,6 +132,9 @@ const theme = createTheme({
       }),
     },
     MuiDataGrid: {
+      defaultProps: {
+        disableEval: true,
+      },
       styleOverrides: {
         cell: ({ theme }) => ({
           transition: theme.transitions.create("color"),

@@ -55,9 +55,15 @@
     "today": "Today"
   },
   "flags": {
-    "closedBySpecialHours": {
-      "hint": "This time is now closed. Press Cancel and notify at the top of this page",
-      "label": "Closed"
+    "closedBy": {
+      "openingHours": {
+        "hint": "This time is outside the weekly opening hours. Press Cancel and notify at the top of this page",
+        "label": "Outside hours"
+      },
+      "specialHours": {
+        "hint": "This time is now closed. Press Cancel and notify at the top of this page",
+        "label": "Closed"
+      }
     },
     "kept": "Confirmed",
     "overdue": {
