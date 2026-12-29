@@ -15,7 +15,9 @@
         "seated": "客人已經入座，換桌不會另外寄信。"
       },
       "success": "已把 {name} 換到 {tables}",
-      "title": "換桌"
+      "taken": "同時段已有其他訂位",
+      "title": "換桌",
+      "tooSmall": "這些桌最多坐 {seats} 位，這組有 {count} 位。"
     },
     "noShow": {
       "confirm": "確定要將 <bold>{name}</bold>（{time}）標記為未到嗎？桌位會釋出，並計入客人的未到次數。",
