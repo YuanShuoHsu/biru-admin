@@ -90,6 +90,11 @@ const TRANSFER_TRANSITIONS: Partial<
   waiting: ["called"],
 };
 
+const NEXT_STATUSES: Partial<Record<WaitlistTicketStatus, TransferStatus>> = {
+  called: "seated",
+  waiting: "called",
+};
+
 const isEditable = ({ status }: AdminWaitlistTicket) =>
   status === "waiting" || status === "called";
 
@@ -481,11 +486,31 @@ const AdminWaitlist = ({
       (status) => !TRANSFER_TRANSITIONS[ticket.status]?.includes(status),
     );
     const editable = isEditable(ticket);
+    const nextStatus = ticket.availableTransitions.find(
+      (status) => status === NEXT_STATUSES[ticket.status],
+    );
 
-    if (!editable && !statuses.length) return null;
+    if (!editable && !statuses.length && !nextStatus) return null;
 
     return (
       <>
+        {nextStatus && (
+          <Button
+            disabled={
+              closed ||
+              (!!pendingAction &&
+                pendingAction !== `${ticket.id}:${nextStatus}`)
+            }
+            loading={pendingAction === `${ticket.id}:${nextStatus}`}
+            onClick={() => void handleTransition(ticket, nextStatus)}
+            size="small"
+            variant="contained"
+          >
+            {tWaitlist(
+              nextStatus === "called" ? "actions.call" : "actions.seat",
+            )}
+          </Button>
+        )}
         {editable && (
           <Button
             color="inherit"

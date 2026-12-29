@@ -115,6 +115,16 @@ const transfer = async (page: Page, tickets: Locator[], action: string) => {
   await confirmDialog(page, action);
 };
 
+// 卡片上的下一步不再確認，按了就換欄
+const clickUntilMoved = (ticket: Locator, action: string, moved: Locator) =>
+  expect(async () => {
+    if (!(await moved.isVisible()))
+      await ticket
+        .getByRole("button", { exact: true, name: action })
+        .click({ timeout: 1_000 });
+    await expect(moved).toBeVisible({ timeout: 2_000 });
+  }).toPass();
+
 const openAction = async (
   page: Page,
   ticket: Locator,
@@ -193,8 +203,8 @@ test("calls a party, calls it again, seats it and takes the seating back", async
   await register(storeAdmin, slug);
   await page.goto(boardPath(slug));
 
-  await transfer(page, [ticketIn(page, "Waiting", "A001")], "Set to Called");
   const called = ticketIn(page, "Called", "A001");
+  await clickUntilMoved(ticketIn(page, "Waiting", "A001"), "Call", called);
   await expect(called).toContainText(/Held until/);
 
   const recalled = page.waitForResponse(/\/transitions\/called$/);
@@ -202,9 +212,8 @@ test("calls a party, calls it again, seats it and takes the seating back", async
   expect((await recalled).ok()).toBe(true);
   await expect(called).toBeVisible();
 
-  await transfer(page, [called], "Set to Seated");
   const seated = ticketIn(page, "Seated", "A001");
-  await expect(seated).toBeVisible();
+  await clickUntilMoved(called, "Seat", seated);
   await expect(called).toHaveCount(0);
 
   await transfer(page, [seated], "Move back to Called");
