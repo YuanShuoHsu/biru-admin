@@ -701,6 +701,12 @@ const routes: Route[] = [
         segment: "purchase-orders",
       },
       {
+        icon: RequestQuote,
+        label: "inventory.supplierBills.label",
+        query: ["organization", "page", "pageSize"],
+        segment: "supplier-bills",
+      },
+      {
         children: [
           {
             children: [auditLogsRoute],

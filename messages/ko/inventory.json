@@ -15,7 +15,7 @@
     "hint": {
       "ingredients": "번체 중국어 이름으로 비교하여 같은 이름이 있으면 업데이트하고 없으면 추가합니다. 파일에 없는 식자재는 삭제되지 않습니다. 업데이트할 때 선택 입력 열을 비워 두면 기존 값이 유지됩니다. 한 행이라도 오류가 있으면 파일 전체가 저장되지 않습니다. 기초 재고(inventoryLevel)는 새로 추가하는 식자재에만 사용됩니다. 기존 식자재는 이 열을 비워 두고 재고 실사로 조정해 주세요. 입력하면 오류로 표시됩니다. 표시 열에는 true 또는 false를 입력하세요. 알레르기 성분(allergens)은 Milk 같은 코드, 원산지(porkOrigins, beefOrigins)는 US 같은 두 글자 국가 코드를 입력하고, 값이 여러 개면 쉼표나 줄바꿈으로 구분하세요. 포장 표시를 확인한 식자재는 labelsConfirmed에 true를 입력하세요. 자체 제작 식자재는 recipe에 원본 레시피의 번체 중국어 이름을 입력하고, 구매·보관 일수·표시 열은 비워 두세요. 다른 레시피를 입력하면 해당 레시피로 다시 연결되므로, 미리보기에서 '기존 연결 레시피'를 확인해 주세요. 구매·보관 일수·표시 정보가 이미 있는 구매 식자재는 식자재 페이지에서 자체 제작으로 변경해 주세요.",
       "recipes": "번체 중국어 이름으로 비교하여 같은 이름이 있으면 업데이트하고 없으면 추가합니다. 파일에 없는 레시피는 삭제되지 않습니다. 업데이트할 때 선택 입력 열을 비워 두면 기존 값이 유지됩니다. 재료(ingredients)를 입력하면 목록 전체가 교체되어 파일에 없는 재료는 제거되므로, 미리보기에서 '제거되는 재료'를 확인해 주세요. 옵션(modifier)을 입력하면 해당 옵션으로 다시 연결되므로, 미리보기에서 '기존 연결 옵션'을 확인해 주세요. 메뉴 품목과 이름이 같은 레시피는 해당 품목에 자동으로 연결되며 이 페이지에는 표시되지 않습니다. 한 행이라도 오류가 있으면 파일 전체가 저장되지 않습니다.",
-      "suppliers": "공급업체 이름으로 비교하여 같은 이름이 있으면 업데이트하고 없으면 추가합니다. 파일에 없는 공급업체는 삭제되지 않습니다. 업데이트할 때 선택 입력 열을 비워 두면 기존 값이 유지됩니다. 한 행이라도 오류가 있으면 파일 전체가 저장되지 않습니다."
+      "suppliers": "공급업체 이름으로 비교하여 같은 이름이 있으면 업데이트하고 없으면 추가합니다. 파일에 없는 공급업체는 삭제되지 않습니다. 업데이트할 때 선택 입력 열을 비워 두면 기존 값이 유지됩니다. 한 행이라도 오류가 있으면 파일 전체가 저장되지 않습니다. 결제 조건(paymentTerms)에는 onDelivery(입고 시 결제), netDays(입고 후 고정 일수), monthEnd(월 정산) 중 하나를 입력하고, 뒤의 두 가지는 결제 일수(paymentTermDays)도 입력하세요."
     },
     "message": "오류 메시지",
     "name": "이름",
@@ -547,6 +547,10 @@
         "packages": "포장 (포장당 {quantity})"
       }
     },
+    "invoiceMissing": {
+      "label": "영수증",
+      "yes": "영수증 미수령"
+    },
     "itemCount": {
       "label": "품목 수"
     },
@@ -559,6 +563,10 @@
     },
     "receivedAt": {
       "label": "입고 시간"
+    },
+    "supplierBill": {
+      "billed": "등록됨, 매입 대금 보기",
+      "unbilled": "미등록, 매입 대금으로 이동"
     },
     "supplierName": {
       "label": "공급업체"
@@ -712,6 +720,119 @@
     }
   },
   "reorder": "순서",
+  "supplierBills": {
+    "actions": {
+      "create": {
+        "success": "청구서를 등록했습니다",
+        "title": "청구서 등록"
+      },
+      "delete": {
+        "confirm": "<bold>{name}</bold>의 이 청구서를 삭제하시겠습니까? 포함된 입고는 미등록 상태로 돌아갑니다. 30일 이내에는 「최근 삭제됨」에서 복원할 수 있습니다.",
+        "success": "청구서를 삭제했습니다",
+        "title": "청구서 삭제"
+      },
+      "label": "작업",
+      "pay": {
+        "description": "<bold>{name}</bold>에 {amount} 결제. 여기서는 결제를 기록만 하며 송금하지 않습니다.",
+        "success": "결제 완료로 표시했습니다",
+        "title": "결제 완료로 표시"
+      },
+      "unpay": {
+        "confirm": "<bold>{name}</bold>의 이 청구서를 미결제로 되돌리시겠습니까? 결제일과 결제 방법이 지워집니다.",
+        "success": "미결제로 되돌렸습니다",
+        "title": "미결제로 되돌리기"
+      },
+      "update": {
+        "success": "청구서를 수정했습니다",
+        "title": "청구서 수정"
+      }
+    },
+    "createdByName": {
+      "label": "등록자"
+    },
+    "dueOn": {
+      "label": "결제 기한",
+      "required": "결제 기한을 입력하거나 먼저 공급업체의 결제 조건을 설정하세요.",
+      "suggested": "결제 조건상 {date}이며, 비워 두면 이 날짜를 사용합니다"
+    },
+    "filingPeriod": {
+      "helperText": "이 영수증을 실제로 신고하는 기간입니다. 늦게 받은 영수증은 이후 기간으로 바꿀 수 있습니다",
+      "label": "신고 기간"
+    },
+    "inputTaxDeductible": {
+      "column": "공제 가능",
+      "hint": "매장 사업자 번호가 없거나 접대·직원 복리후생에 쓰는 경우 공제할 수 없으므로 체크하지 마세요.",
+      "label": "영수증에 매장 사업자 번호가 있어 매입세액을 공제할 수 있음"
+    },
+    "invoiceDate": {
+      "label": "영수증 날짜"
+    },
+    "invoiceNumber": {
+      "helperText": "아직 받지 못했다면 비워 두고, 받은 후 추가하세요",
+      "label": "영수증 번호"
+    },
+    "label": "매입 대금",
+    "list": "청구서",
+    "note": {
+      "label": "메모"
+    },
+    "paidOn": {
+      "label": "결제일"
+    },
+    "payables": {
+      "nextDueOn": "가장 가까운 결제 기한",
+      "overdueAmount": "연체 금액",
+      "unbilledCost": "미등록 입고 합계",
+      "unbilledReceiptCount": "미등록 입고",
+      "unpaidAmount": "미결제 금액"
+    },
+    "paymentMethod": {
+      "label": "결제 방법",
+      "options": {
+        "bankTransfer": "계좌 이체",
+        "cash": "현금",
+        "check": "수표",
+        "creditCard": "신용카드",
+        "other": "기타"
+      }
+    },
+    "receiptCount": {
+      "label": "입고 건수"
+    },
+    "receipts": {
+      "empty": "미등록 입고가 없습니다",
+      "helperText": "이 청구서에 포함된 입고를 선택하세요. 월 정산은 여러 건을 선택할 수 있습니다",
+      "label": "입고",
+      "selectAll": "입고 {count}건 모두 선택"
+    },
+    "receiptsTotalCost": {
+      "differs": "입고는 등록된 가격으로 {cost}이며, 세금 포함 금액과 {difference} 차이가 납니다. 수량이나 가격을 확인하세요. 그대로 저장할 수도 있습니다.",
+      "hint": "입고는 등록된 가격으로 {cost}입니다(비교용).",
+      "label": "입고 합계"
+    },
+    "status": {
+      "label": "상태",
+      "options": {
+        "overdue": "연체",
+        "paid": "결제 완료",
+        "unpaid": "미결제"
+      }
+    },
+    "supplierName": {
+      "label": "공급업체"
+    },
+    "taxAmount": {
+      "helperText": "영수증의 세액을 입력하고, 없으면 0을 입력하세요",
+      "label": "세액"
+    },
+    "totalAmount": {
+      "helperText": "영수증 또는 청구서의 합계를 입력하세요",
+      "label": "세금 포함 금액"
+    },
+    "untaxedAmount": {
+      "label": "세금 제외 금액"
+    }
+  },
   "supplierLotNumber": {
     "label": "공급업체 로트 번호"
   },
@@ -765,6 +886,31 @@
     "note": {
       "label": "비고",
       "placeholder": "비고를 입력해 주세요"
+    },
+    "paymentTermDays": {
+      "hint": {
+        "monthEnd": "입고한 달의 말일부터 계산하며 30일을 한 달로 봅니다. 0은 당월 말, 30은 다음 달 말, 45는 다음 달 말에서 15일 후",
+        "netDays": "입고일부터 계산하는 일수"
+      },
+      "label": "결제 일수"
+    },
+    "paymentTerms": {
+      "helperText": "청구서의 결제 기한을 계산하는 데 사용합니다",
+      "label": "결제 조건",
+      "none": "설정 안 함",
+      "options": {
+        "monthEnd": "월 정산",
+        "netDays": "입고 후 고정 일수",
+        "onDelivery": "입고 시 결제"
+      },
+      "summary": {
+        "monthEnd": "월 정산 {days}일",
+        "netDays": "입고 후 {days}일",
+        "onDelivery": "입고 시 결제"
+      }
+    },
+    "taxId": {
+      "label": "사업자 번호"
     },
     "telephone": {
       "label": "전화번호",

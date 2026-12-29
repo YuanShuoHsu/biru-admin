@@ -15,7 +15,7 @@
     "hint": {
       "ingredients": "按繁体中文名称比对：同名就更新，没有就新增，不会删除文件里没有的食材。更新时，选填字段留空会保持原值。任一行有错误，整个文件都不会写入。期初库存（inventoryLevel）只用于新增的食材；已有食材这一栏请留空，改用盘点调整，否则会列为错误。标示字段填 true 或 false；过敏原（allergens）填代码（例如 Milk），产地（porkOrigins、beefOrigins）填两位国家代码（例如 US），多个值以顿号或换行分隔。核对完包装标示的食材，把 labelsConfirmed 填 true。自制食材在 recipe 填来源食谱的繁体中文名称，采购、保存天数与标示字段请留空；填别的食谱会改绑，请在预览确认“原本绑定的来源食谱”。采购食材已填采购、保存天数或标示资料时，请到食材页改成自制。",
       "recipes": "按繁体中文名称比对：同名就更新，没有就新增，不会删除文件里没有的食谱。更新时，选填字段留空会保持原值；材料（ingredients）有填时会整份替换，原本有但文件没写的材料会被移除，请在预览确认“移除的材料”。有填定制选项（modifier）时会改绑到该选项，请在预览确认“原本绑定的定制选项”。与菜单品项同名的食谱会自动绑定到该品项，不列在这一页。任一行有错误，整个文件都不会写入。",
-      "suppliers": "按供应商名称比对：同名就更新，没有就新增，不会删除文件里没有的供应商。更新时，选填字段留空会保持原值。任一行有错误，整个文件都不会写入。"
+      "suppliers": "按供应商名称比对：同名就更新，没有就新增，不会删除文件里没有的供应商。更新时，选填字段留空会保持原值。任一行有错误，整个文件都不会写入。付款条件（paymentTerms）填 onDelivery（到货付款）、netDays（到货后固定天数）或 monthEnd（月结），后两者要一起填付款天数（paymentTermDays）。"
     },
     "message": "错误信息",
     "name": "名称",
@@ -547,6 +547,10 @@
         "packages": "包（每包 {quantity}）"
       }
     },
+    "invoiceMissing": {
+      "label": "发票",
+      "yes": "还没收到发票"
+    },
     "itemCount": {
       "label": "品项数"
     },
@@ -559,6 +563,10 @@
     },
     "receivedAt": {
       "label": "到货时间"
+    },
+    "supplierBill": {
+      "billed": "已登记，查看应付货款",
+      "unbilled": "还没登记，前往应付货款"
     },
     "supplierName": {
       "label": "供应商"
@@ -712,6 +720,119 @@
     }
   },
   "reorder": "排序",
+  "supplierBills": {
+    "actions": {
+      "create": {
+        "success": "已登记账单",
+        "title": "登记账单"
+      },
+      "delete": {
+        "confirm": "确定要删除 <bold>{name}</bold> 的这张账单吗？它包含的进货单会变回未登记。30 天内可在「最近删除」还原。",
+        "success": "已删除账单",
+        "title": "删除账单"
+      },
+      "label": "操作",
+      "pay": {
+        "description": "付给 <bold>{name}</bold> {amount}。这里只记录付款，不会自动转账。",
+        "success": "已标记付款",
+        "title": "标记已付款"
+      },
+      "unpay": {
+        "confirm": "确定要把 <bold>{name}</bold> 的这张账单改回未付款吗？付款日与付款方式会清除。",
+        "success": "已改回未付款",
+        "title": "改回未付款"
+      },
+      "update": {
+        "success": "已更新账单",
+        "title": "编辑账单"
+      }
+    },
+    "createdByName": {
+      "label": "登记人"
+    },
+    "dueOn": {
+      "label": "付款期限",
+      "required": "请填写付款期限，或先在供应商设置付款条件。",
+      "suggested": "按付款条件为 {date}，未填写时采用"
+    },
+    "filingPeriod": {
+      "helperText": "这张发票实际申报抵扣的期别，晚收到的发票可改到之后的期别",
+      "label": "申报期别"
+    },
+    "inputTaxDeductible": {
+      "column": "可抵扣",
+      "hint": "发票没有本店统一编号，或用于招待、员工福利时不能抵扣，请勿勾选。",
+      "label": "发票有本店统一编号，进项税额可抵扣"
+    },
+    "invoiceDate": {
+      "label": "发票日期"
+    },
+    "invoiceNumber": {
+      "helperText": "还没收到发票时留空，收到后再回来补",
+      "label": "发票号码"
+    },
+    "label": "应付货款",
+    "list": "账单",
+    "note": {
+      "label": "备注"
+    },
+    "paidOn": {
+      "label": "付款日"
+    },
+    "payables": {
+      "nextDueOn": "最近付款期限",
+      "overdueAmount": "逾期金额",
+      "unbilledCost": "未登记进货合计",
+      "unbilledReceiptCount": "未登记进货单",
+      "unpaidAmount": "未付金额"
+    },
+    "paymentMethod": {
+      "label": "付款方式",
+      "options": {
+        "bankTransfer": "汇款",
+        "cash": "现金",
+        "check": "支票",
+        "creditCard": "信用卡",
+        "other": "其他"
+      }
+    },
+    "receiptCount": {
+      "label": "进货单数"
+    },
+    "receipts": {
+      "empty": "没有还没登记的进货单",
+      "helperText": "选择这张账单包含的进货单，月结可以选多张",
+      "label": "进货单",
+      "selectAll": "选取全部 {count} 张进货单"
+    },
+    "receiptsTotalCost": {
+      "differs": "进货单按进价推算为 {cost}，和含税金额相差 {difference}。请确认数量或价格，仍可保存。",
+      "hint": "进货单按进价推算为 {cost}，只供比对。",
+      "label": "进货单合计"
+    },
+    "status": {
+      "label": "状态",
+      "options": {
+        "overdue": "已逾期",
+        "paid": "已付款",
+        "unpaid": "未付款"
+      }
+    },
+    "supplierName": {
+      "label": "供应商"
+    },
+    "taxAmount": {
+      "helperText": "按发票上的税额填写，没有时填 0",
+      "label": "税额"
+    },
+    "totalAmount": {
+      "helperText": "按发票或请款单上的总计填写",
+      "label": "含税金额"
+    },
+    "untaxedAmount": {
+      "label": "未税金额"
+    }
+  },
   "supplierLotNumber": {
     "label": "供应商批号"
   },
@@ -765,6 +886,31 @@
     "note": {
       "label": "备注",
       "placeholder": "请输入您的备注"
+    },
+    "paymentTermDays": {
+      "hint": {
+        "monthEnd": "从到货当月的月底起算，每 30 天算一个月：0 为当月底，30 为次月底，45 为次月底再加 15 天",
+        "netDays": "从到货日起算的天数"
+      },
+      "label": "付款天数"
+    },
+    "paymentTerms": {
+      "helperText": "用来推算账单的付款期限",
+      "label": "付款条件",
+      "none": "未设置",
+      "options": {
+        "monthEnd": "月结",
+        "netDays": "到货后固定天数",
+        "onDelivery": "到货付款"
+      },
+      "summary": {
+        "monthEnd": "月结 {days} 天",
+        "netDays": "到货后 {days} 天",
+        "onDelivery": "到货付款"
+      }
+    },
+    "taxId": {
+      "label": "统一编号"
     },
     "telephone": {
       "label": "电话",

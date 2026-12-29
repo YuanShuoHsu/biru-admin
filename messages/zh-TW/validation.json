@@ -348,6 +348,30 @@
     "required": "請選擇寒暑假起訖日。",
     "order": "結束日不可早於開始日。"
   },
+  "supplier": {
+    "paymentTermDays": {
+      "required": "請填寫付款天數。"
+    }
+  },
+  "supplierBill": {
+    "invoiceDate": {
+      "required": "請填寫發票日期。"
+    },
+    "invoiceNumber": {
+      "invalid": "請輸入 2 個英文字母加 8 個數字。",
+      "required": "請填寫發票號碼。"
+    },
+    "receiptIds": {
+      "max": "一張帳單最多包含 {max} 張進貨單。"
+    },
+    "taxAmount": {
+      "exceedsTotal": "稅額不能大於含稅金額。",
+      "required": "請填寫稅額，沒有時填 0。"
+    },
+    "totalAmount": {
+      "required": "請填寫大於 0 的含稅金額。"
+    }
+  },
   "supplierId": {
     "notSelected": "請選擇供應商。"
   },

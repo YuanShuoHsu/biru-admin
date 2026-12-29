@@ -348,6 +348,30 @@
     "required": "请选择寒暑假起讫日。",
     "order": "结束日不可早于开始日。"
   },
+  "supplier": {
+    "paymentTermDays": {
+      "required": "请填写付款天数。"
+    }
+  },
+  "supplierBill": {
+    "invoiceDate": {
+      "required": "请填写发票日期。"
+    },
+    "invoiceNumber": {
+      "invalid": "请输入 2 个英文字母加 8 个数字。",
+      "required": "请填写发票号码。"
+    },
+    "receiptIds": {
+      "max": "一张账单最多包含 {max} 张进货单。"
+    },
+    "taxAmount": {
+      "exceedsTotal": "税额不能大于含税金额。",
+      "required": "请填写税额，没有时填 0。"
+    },
+    "totalAmount": {
+      "required": "请填写大于 0 的含税金额。"
+    }
+  },
   "supplierId": {
     "notSelected": "请选择供应商。"
   },

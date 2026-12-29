@@ -191,6 +191,16 @@ const FIELD_LABEL_KEYS = {
   recipeInstructions: "field.recipeInstructions",
   requiredQuantity: "field.requiredQuantity",
   supplierId: "field.supplier",
+  "supplier.taxId": "field.organizationTaxId",
+  paymentTerms: "field.paymentTerms",
+  paymentTermDays: "field.paymentTermDays",
+  filingPeriod: "field.filingPeriod",
+  untaxedAmount: "field.untaxedAmount",
+  taxAmount: "field.taxAmount",
+  totalAmount: "field.totalAmount",
+  dueOn: "field.dueOn",
+  "supplierBill.invoiceDate": "field.supplierInvoiceDate",
+  "supplierBill.inputTaxDeductible": "field.supplierInputTaxDeductible",
   ingredientId: "field.ingredient",
   recipeId: "field.recipe",
   minSelectionCount: "field.minSelectionCount",
@@ -568,6 +578,8 @@ const TIMESTAMP_FIELDS = new Set([
 ]);
 
 const DATE_FIELDS = new Set([
+  "dueOn",
+  "supplierBill.invoiceDate",
   "birthDate",
   "checkedOn",
   "eventDate",
@@ -602,6 +614,9 @@ const WEEKDAY_FIELDS = new Set([
 ]);
 
 const NUMERIC_FIELDS = new Set([
+  "taxAmount",
+  "totalAmount",
+  "untaxedAmount",
   "amount",
   "commissionValue",
   "discount",

@@ -15,7 +15,7 @@
     "hint": {
       "ingredients": "以繁體中文名稱比對：同名就更新，沒有就新增，不會刪除檔案裡沒有的食材。更新時，選填欄位留白會維持原值。任一列有錯誤，整個檔案都不會寫入。期初庫存（inventoryLevel）只用於新增的食材；既有食材這一欄請留白，改用盤點調整，否則會列為錯誤。標示欄位填 true 或 false；過敏原（allergens）填代碼（例如 Milk），產地（porkOrigins、beefOrigins）填兩碼國家代碼（例如 US），多個值以頓號或換行分開。核對完包裝標示的食材，把 labelsConfirmed 填 true。自製食材在 recipe 填來源食譜的繁體中文名稱，採購、保存天數與標示欄位請留白；填別的食譜會改綁，請在預覽確認「原本綁定的來源食譜」。採購食材已填採購、保存天數或標示資料時，請到食材頁改成自製。",
       "recipes": "以繁體中文名稱比對：同名就更新，沒有就新增，不會刪除檔案裡沒有的食譜。更新時，選填欄位留白會維持原值；材料（ingredients）有填時會整份取代，原本有但檔案沒寫的材料會被移除，請在預覽確認「移除的材料」。有填客製化選項（modifier）時會改綁到該選項，請在預覽確認「原本綁定的客製化選項」。與菜單品項同名的食譜會自動綁定到該品項，不列在這一頁。任一列有錯誤，整個檔案都不會寫入。",
-      "suppliers": "以供應商名稱比對：同名就更新，沒有就新增，不會刪除檔案裡沒有的供應商。更新時，選填欄位留白會維持原值。任一列有錯誤，整個檔案都不會寫入。"
+      "suppliers": "以供應商名稱比對：同名就更新，沒有就新增，不會刪除檔案裡沒有的供應商。更新時，選填欄位留白會維持原值。任一列有錯誤，整個檔案都不會寫入。付款條件（paymentTerms）填 onDelivery（到貨付款）、netDays（到貨後固定天數）或 monthEnd（月結），後兩者要一起填付款天數（paymentTermDays）。"
     },
     "message": "錯誤訊息",
     "name": "名稱",
@@ -547,6 +547,10 @@
         "packages": "包（每包 {quantity}）"
       }
     },
+    "invoiceMissing": {
+      "label": "發票",
+      "yes": "還沒收到發票"
+    },
     "itemCount": {
       "label": "品項數"
     },
@@ -559,6 +563,10 @@
     },
     "receivedAt": {
       "label": "到貨時間"
+    },
+    "supplierBill": {
+      "billed": "已登記，查看應付貨款",
+      "unbilled": "還沒登記，前往應付貨款"
     },
     "supplierName": {
       "label": "供應商"
@@ -712,6 +720,119 @@
     }
   },
   "reorder": "排序",
+  "supplierBills": {
+    "actions": {
+      "create": {
+        "success": "已登記帳單",
+        "title": "登記帳單"
+      },
+      "delete": {
+        "confirm": "確定要刪除 <bold>{name}</bold> 的這張帳單嗎？它包含的進貨單會變回未登記。30 天內可在「最近刪除」還原。",
+        "success": "已刪除帳單",
+        "title": "刪除帳單"
+      },
+      "label": "操作",
+      "pay": {
+        "description": "付給 <bold>{name}</bold> {amount}。這裡只記錄付款，不會自動轉帳。",
+        "success": "已標記付款",
+        "title": "標記已付款"
+      },
+      "unpay": {
+        "confirm": "確定要把 <bold>{name}</bold> 的這張帳單改回未付款嗎？付款日與付款方式會清除。",
+        "success": "已改回未付款",
+        "title": "改回未付款"
+      },
+      "update": {
+        "success": "已更新帳單",
+        "title": "編輯帳單"
+      }
+    },
+    "createdByName": {
+      "label": "登記人"
+    },
+    "dueOn": {
+      "label": "付款期限",
+      "required": "請填寫付款期限，或先在供應商設定付款條件。",
+      "suggested": "依付款條件為 {date}，未填寫時採用"
+    },
+    "filingPeriod": {
+      "helperText": "這張發票實際申報扣抵的期別，晚收到的發票可改到之後的期別",
+      "label": "申報期別"
+    },
+    "inputTaxDeductible": {
+      "column": "可扣抵",
+      "hint": "發票沒有本店統一編號，或用於招待、員工福利時不能扣抵，請勿勾選。",
+      "label": "發票有本店統一編號，進項稅額可扣抵"
+    },
+    "invoiceDate": {
+      "label": "發票日期"
+    },
+    "invoiceNumber": {
+      "helperText": "還沒收到發票時留空，收到後再回來補",
+      "label": "發票號碼"
+    },
+    "label": "應付貨款",
+    "list": "帳單",
+    "note": {
+      "label": "備註"
+    },
+    "paidOn": {
+      "label": "付款日"
+    },
+    "payables": {
+      "nextDueOn": "最近付款期限",
+      "overdueAmount": "逾期金額",
+      "unbilledCost": "未登記進貨合計",
+      "unbilledReceiptCount": "未登記進貨單",
+      "unpaidAmount": "未付金額"
+    },
+    "paymentMethod": {
+      "label": "付款方式",
+      "options": {
+        "bankTransfer": "匯款",
+        "cash": "現金",
+        "check": "支票",
+        "creditCard": "信用卡",
+        "other": "其他"
+      }
+    },
+    "receiptCount": {
+      "label": "進貨單數"
+    },
+    "receipts": {
+      "empty": "沒有還沒登記的進貨單",
+      "helperText": "選擇這張帳單包含的進貨單，月結可以選多張",
+      "label": "進貨單",
+      "selectAll": "選取全部 {count} 張進貨單"
+    },
+    "receiptsTotalCost": {
+      "differs": "進貨單依進價推算為 {cost}，和含稅金額相差 {difference}。請確認數量或價錢，仍可儲存。",
+      "hint": "進貨單依進價推算為 {cost}，只供比對。",
+      "label": "進貨單合計"
+    },
+    "status": {
+      "label": "狀態",
+      "options": {
+        "overdue": "已逾期",
+        "paid": "已付款",
+        "unpaid": "未付款"
+      }
+    },
+    "supplierName": {
+      "label": "供應商"
+    },
+    "taxAmount": {
+      "helperText": "照發票上的稅額填寫，沒有時填 0",
+      "label": "稅額"
+    },
+    "totalAmount": {
+      "helperText": "照發票或請款單上的總計填寫",
+      "label": "含稅金額"
+    },
+    "untaxedAmount": {
+      "label": "未稅金額"
+    }
+  },
   "supplierLotNumber": {
     "label": "供應商批號"
   },
@@ -765,6 +886,31 @@
     "note": {
       "label": "備註",
       "placeholder": "請輸入您的備註"
+    },
+    "paymentTermDays": {
+      "hint": {
+        "monthEnd": "從到貨當月的月底起算，每 30 天算一個月：0 為當月底，30 為次月底，45 為次月底再加 15 天",
+        "netDays": "從到貨日起算的天數"
+      },
+      "label": "付款天數"
+    },
+    "paymentTerms": {
+      "helperText": "用來推算帳單的付款期限",
+      "label": "付款條件",
+      "none": "未設定",
+      "options": {
+        "monthEnd": "月結",
+        "netDays": "到貨後固定天數",
+        "onDelivery": "到貨付款"
+      },
+      "summary": {
+        "monthEnd": "月結 {days} 天",
+        "netDays": "到貨後 {days} 天",
+        "onDelivery": "到貨付款"
+      }
+    },
+    "taxId": {
+      "label": "統一編號"
     },
     "telephone": {
       "label": "電話",
