@@ -3225,6 +3225,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/reservations/admin/overdue-days": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 今天以前還有逾時訂位沒處理的營業日 */
+    get: operations["AdminReservationsController_findOverdueDays"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/reservations/admin/tables": {
     parameters: {
       query?: never;
@@ -21480,6 +21497,18 @@ export interface components {
       /** @description 該營業日的訂位，依開始時間排序 */
       reservations: components["schemas"]["AdminReservationDto"][];
     };
+    OverdueReservationDayDto: {
+      /**
+       * @description 營業日
+       * @example 2027-01-15
+       */
+      date: string;
+      /**
+       * @description 逾時後還沒標記入座、未到或取消的訂位筆數
+       * @example 2
+       */
+      count: number;
+    };
     SeatedReservationDto: {
       id: string;
       /** Format: date-time */
@@ -33893,6 +33922,34 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["AdminReservationsResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminReservationsController_findOverdueDays: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OverdueReservationDayDto"][];
         };
       };
       /** @description Internal server error */

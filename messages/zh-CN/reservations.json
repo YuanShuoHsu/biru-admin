@@ -92,6 +92,11 @@
     }
   },
   "label": "订位",
+  "overdueDays": {
+    "day": "{date}（{count} 笔）",
+    "hint": "选日期后，把逾时的订位标记为“入座”或“未到”，才不会漏记客人的未到次数。",
+    "title": "前几天还有 {count} 笔订位没处理"
+  },
   "partySizeRange": "{min}–{max} 位",
   "noTables": "还没设置桌位，客人不能订位。请到组织设置的“桌位”分页新增。",
   "partySize": "{count} 位",
