@@ -487,15 +487,6 @@ test("an employee on parental leave withdraws, then gets an early return approve
   const askToReturn = async () => {
     await open(staffPage, "mine/requests", store.slug);
     const dialog = await openDialog(staffPage, "Early return");
-    // 預設是明天；明天是 29 到 31 日時，先打進較短的月份會變成不存在的日期而被清空
-    await dialog
-      .getByRole("group", { name: "Return date" })
-      .getByRole("spinbutton", { name: "Month" })
-      .click();
-    await staffPage.keyboard.press("ControlOrMeta+a");
-    await staffPage.keyboard.press("Delete");
-    // 全選時沒有個別欄位可以點，先回到第一欄
-    await staffPage.keyboard.press("ArrowLeft");
     await fillDate(staffPage, dialog, "Return date", dateDigits(returnsOn));
     await dialog.getByRole("textbox", { name: "Reason" }).fill("Back to work");
     await dialog.getByRole("button", { name: "Save" }).click();
