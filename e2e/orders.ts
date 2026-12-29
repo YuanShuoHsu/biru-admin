@@ -50,21 +50,22 @@ const menuItemIdOf = async (guest: APIRequestContext, itemName: string) => {
     .find(({ name }) => name === itemName)?.id;
 };
 
-const twoOf = async (guest: APIRequestContext, itemName = "Cookie") => [
-  {
-    addOns: [],
-    menuItemId: await menuItemIdOf(guest, itemName),
-    modifiers: {},
-    quantity: 2,
-  },
-];
+const twoOf = (guest: APIRequestContext, itemNames = ["Cookie"]) =>
+  Promise.all(
+    itemNames.map(async (itemName) => ({
+      addOns: [],
+      menuItemId: await menuItemIdOf(guest, itemName),
+      modifiers: {},
+      quantity: 2,
+    })),
+  );
 
 // 客人掃櫃檯 QR code 後的點餐資格是一次性的 cookie，每張訂單用自己的 context
 const placeOrder = async (
   guest: APIRequestContext,
   modeToken: string,
   customerName: string,
-  { discountCode, itemName }: { discountCode?: string; itemName?: string },
+  { discountCode, itemNames }: { discountCode?: string; itemNames?: string[] },
 ) => {
   const scanned = await guest.get(
     `${STORE_URL}/order-qr?${new URLSearchParams({ mode: "counter", modeToken })}`,
@@ -78,7 +79,7 @@ const placeOrder = async (
         customer: { name: customerName, telephone: "+886912345678" },
         discountCode,
         invoice: { type: "personal" },
-        items: await twoOf(guest, itemName),
+        items: await twoOf(guest, itemNames),
         mode: "counter",
         payment: "Cash",
       },
@@ -115,11 +116,11 @@ export const createCashOrder = async (
   customerName: string,
   {
     discountCode,
-    itemName,
+    itemNames,
     member,
   }: {
     discountCode?: string;
-    itemName?: string;
+    itemNames?: string[];
     member?: APIRequestContext;
   } = {},
 ) => {
@@ -135,7 +136,7 @@ export const createCashOrder = async (
 
     return await placeOrder(guest, token, customerName, {
       discountCode,
-      itemName,
+      itemNames,
     });
   } finally {
     await guest.dispose();

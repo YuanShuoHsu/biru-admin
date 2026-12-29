@@ -49,7 +49,7 @@ test.describe("as a platform admin", () => {
     const name = newName();
     const priceOf = async (customerName: string) => {
       const { id } = await createCashOrder(playwright, customerName, {
-        itemName: catalog.name,
+        itemNames: [catalog.name],
       });
 
       return (
@@ -120,7 +120,7 @@ test.describe("as a platform admin", () => {
 
     await test.step("counts the paid order in the promotion report", async () => {
       const { id } = await createCashOrder(playwright, newName(), {
-        itemName: catalog.name,
+        itemNames: [catalog.name],
       });
       await json(
         await platformAdmin.patch(

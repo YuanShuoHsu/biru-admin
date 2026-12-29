@@ -6197,6 +6197,24 @@ export interface paths {
     patch: operations["OrdersController_updateCustomer"];
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/orders/{orderId}/preparation": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** 工作站按完成；每個工作站都完成時訂單變成可取餐 */
+    put: operations["OrdersController_prepare"];
+    post?: never;
+    /** 復原工作站按的完成；訂單已可取餐時不能復原 */
+    delete: operations["OrdersController_undoPreparation"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/orders/{orderId}/detail/print": {
     parameters: {
       query?: never;
@@ -20016,6 +20034,8 @@ export interface components {
       updatedAt: string;
       /** @description 已退款的數量，等於點餐數量時不必製作 */
       refundedQuantity: number;
+      /** @description 已按完成；指定工作站時只看這一站要做的部分，其他站還沒做完也算完成 */
+      isPrepared: boolean;
       /** @description 指定工作站時，主品項與套餐選項中由其他工作站製作的 menuItemId；沒指定工作站時為空 */
       otherStationMenuItemIds: string[];
     };
@@ -20094,6 +20114,14 @@ export interface components {
       /** @description ecpay：可直接透過綠界退刷；manual：綠界不支援此付款方式的退款 API，系統僅登錄，需店家自行退款 */
       refundChannel: components["schemas"]["RefundChannel"];
       items: components["schemas"]["KitchenOrderItemDto"][];
+    };
+    KitchenPreparationDto: {
+      /** @description 哪個工作站做好了；沒給就是整張訂單 */
+      stationId?: string;
+    };
+    KitchenPreparationResponseDto: {
+      /** @description 每個工作站都完成時為 OrderPickupAvailable */
+      orderStatus: components["schemas"]["OrderStatus"];
     };
     PrepEstimateResponseDto: {
       /** @enum {string} */
@@ -41459,6 +41487,69 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["OrderResponseDto"];
         };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  OrdersController_prepare: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+        orderId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["KitchenPreparationDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["KitchenPreparationResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  OrdersController_undoPreparation: {
+    parameters: {
+      query?: {
+        /** @description 哪個工作站做好了；沒給就是整張訂單 */
+        stationId?: string;
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+        orderId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Internal server error */
       500: {

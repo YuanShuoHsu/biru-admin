@@ -329,6 +329,14 @@
     "moreOrders": "後面還有 {count} 張訂單",
     "orderCount": "{count} 張訂單",
     "ownCup": "自備杯：收到杯子才做",
+    "prepare": {
+      "done": "已完成",
+      "label": "做好了",
+      "ready": "{orderNumber} 號可以取餐了",
+      "undo": "復原",
+      "undone": "{orderNumber} 號已復原",
+      "waiting": "{orderNumber} 號這一站做好了，等其他工作站"
+    },
     "refunded": "已退款",
     "sound": {
       "hint": "點「開始」後，新訂單進來時會播放提示音",
