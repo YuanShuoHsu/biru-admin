@@ -5,7 +5,13 @@ import timezonePlugin from "dayjs/plugin/timezone";
 import utc from "dayjs/plugin/utc";
 import { useFormatter, useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
-import { type BaseSyntheticEvent, useEffect, useMemo, useState } from "react";
+import {
+  type BaseSyntheticEvent,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useForm, useWatch } from "react-hook-form";
 
 import { type ShiftForm, useShiftFormSchema } from "./definitions";
@@ -71,6 +77,10 @@ const ChipStack = styled(Stack)(({ theme }) => ({
 const RECENT_TIMES_LIMIT = 4;
 
 const VALIDATION_DELAY_MS = 400;
+
+const FALLBACK_START_TIME = "09:00";
+
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 const atTimeAfter = (from: Dayjs, time: string) => {
   const [hour, minute] = time.split(":").map(Number);
@@ -146,10 +156,11 @@ const ShiftDialog = ({
     : dayjs().tz(STORE_TIMEZONE).add(1, "day");
 
   const schedule = getSingleDaySchedule(openingHours, day);
-  const opensAt =
-    schedule && atTimeAfter(day.startOf("day"), schedule.startTime);
-  const closesAt =
-    schedule && opensAt && atTimeAfter(opensAt, schedule.endTime);
+  const opensAt = atTimeAfter(
+    day.startOf("day"),
+    schedule?.startTime ?? FALLBACK_START_TIME,
+  );
+  const closesAt = schedule && atTimeAfter(opensAt, schedule.endTime);
 
   const timePresets = useMemo(() => {
     if (shiftTypes.length)
@@ -184,16 +195,16 @@ const ShiftDialog = ({
     : presetTime
       ? atTimeAfter(day.startOf("day"), presetTime[0])
       : opensAt;
-  const normalEndsAt = (initialStartTime ? defaultStartsAt : opensAt)?.add(
+  const normalEndsAt = (initialStartTime ? defaultStartsAt : opensAt).add(
     NORMAL_DAILY_WORK_HOURS,
     "hour",
   );
   const defaultEndsAt =
     presetTime && (!initialStartTime || initialStartTime === presetTime[0])
-      ? defaultStartsAt && atTimeAfter(defaultStartsAt, presetTime[1])
-      : closesAt && normalEndsAt?.isBefore(closesAt)
-        ? normalEndsAt
-        : closesAt;
+      ? atTimeAfter(defaultStartsAt, presetTime[1])
+      : closesAt && closesAt.isBefore(normalEndsAt)
+        ? closesAt
+        : normalEndsAt;
 
   const sharedTeams = (ids: string[]) =>
     teams.filter(({ employeeIds }) =>
@@ -232,9 +243,9 @@ const ShiftDialog = ({
           days: [day.format("YYYY-MM-DD")],
           draft: false,
           employeeIds: initialEmployeeId ? [initialEmployeeId] : [],
-          endsAt: defaultEndsAt?.toISOString() ?? "",
+          endsAt: defaultEndsAt.toISOString(),
           repeatWeeks: 1,
-          startsAt: defaultStartsAt?.toISOString() ?? "",
+          startsAt: defaultStartsAt.toISOString(),
           teamId: soleTeamId(initialEmployeeId ? [initialEmployeeId] : []),
         },
     resolver: zodResolver(shiftFormSchema),
@@ -366,6 +377,9 @@ const ShiftDialog = ({
     };
   }, [requestKey, tAttendance]);
 
+  // 年份打到一半時開始日期會落在幾百年前，那時的差距不能當成班次長度
+  const shiftLength = useRef(0);
+
   const handleStartsAtChange = (date: Dayjs | null) => {
     setValue("startsAt", date?.isValid() ? date.toISOString() : "", {
       shouldValidate: isSubmitted,
@@ -374,14 +388,22 @@ const ShiftDialog = ({
     if (date?.isValid() && storeDate(date.toISOString()) !== days[0])
       setValue("days", [storeDate(date.toISOString())]);
 
-    if (!date?.isValid() || !startsAt || !endsAt) return;
+    if (startsAt && endsAt) {
+      const duration = dayjs(endsAt).diff(startsAt);
+      if (duration > 0 && duration <= DAY_MS) shiftLength.current = duration;
+    }
 
-    const duration = dayjs(endsAt).diff(startsAt);
-
-    if (duration > 0 && !date.isBefore(endsAt))
-      setValue("endsAt", date.add(duration, "millisecond").toISOString(), {
-        shouldValidate: isSubmitted,
-      });
+    if (
+      date?.isValid() &&
+      endsAt &&
+      shiftLength.current &&
+      !date.isBefore(endsAt)
+    )
+      setValue(
+        "endsAt",
+        date.add(shiftLength.current, "millisecond").toISOString(),
+        { shouldValidate: isSubmitted },
+      );
   };
 
   // 開始日期跟著最早的一天
