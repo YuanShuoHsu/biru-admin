@@ -74,6 +74,10 @@ export type AttendanceSwapCandidate =
 export type AttendanceClaimableShift =
   components["schemas"]["ClaimableShiftResponseDto"];
 export type AttendanceOpenShift = components["schemas"]["OpenShiftResponseDto"];
+export type AttendanceOtherStoreShift =
+  components["schemas"]["AttendanceOtherStoreShiftResponseDto"];
+export type AttendanceStoreTravel =
+  components["schemas"]["AttendanceStoreTravelResponseDto"];
 export type AttendanceShiftType =
   components["schemas"]["AttendanceShiftTypeResponseDto"];
 export type SaveAttendanceShiftTypeDto =

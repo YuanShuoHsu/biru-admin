@@ -222,6 +222,7 @@ export const PAYROLL_BLOCKER_TARGETS: Record<
   noShifts: { path: "/attendance/schedule/calendar" },
   occupationalAccidentRateRequired: GENERAL_SETTINGS,
   openingHoursRequired: null,
+  otherStoreAttendancePending: null,
   overlappingLeaveAttendance: SHIFTS,
   overtimeAgreementRequired: GENERAL_SETTINGS,
   parentalReturnPending: {
@@ -237,6 +238,7 @@ export const PAYROLL_BLOCKER_TARGETS: Record<
   pensionRequired: "terms",
   prorationRequired: "terms",
   shiftRestTooShort: SHIFTS,
+  storeTravelTimeRequired: GENERAL_SETTINGS,
   studentWeeklyHoursExceeded: SHIFTS,
   taiwanStaySinceRequired: EMPLOYEES,
   terminationReasonRequired: EMPLOYEES,
@@ -298,3 +300,5 @@ export const SHIFT_STATE_COLORS: Record<
   scheduled: "default",
   working: "success",
 };
+
+export const STORE_TRAVEL_MINUTES_MAX = 240;
