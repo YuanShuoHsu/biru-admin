@@ -789,6 +789,11 @@ const routes: Route[] = [
     segment: "handbook",
   },
   {
+    icon: PlaylistAddCheck,
+    label: "checklists.templates.brand.label",
+    segment: "checklist-templates",
+  },
+  {
     children: [
       {
         icon: Today,

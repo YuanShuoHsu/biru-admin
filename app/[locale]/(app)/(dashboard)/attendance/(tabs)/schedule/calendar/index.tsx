@@ -66,6 +66,7 @@ import type {
   AttendanceRequest,
   AttendanceCopyWeekResult,
   AttendanceOpenShift,
+  AttendanceOtherStoreShift,
   AttendanceShift,
   AttendanceShiftDraft,
   AttendanceShiftType,
@@ -81,6 +82,7 @@ import {
   attendanceCalendarPath,
   attendanceCalendarRange,
   attendanceOpenShiftsPath,
+  attendanceOtherStoreShiftsPath,
   attendancePath,
   attendanceShiftDraftsPath,
   attendanceStaffingForecastPath,
@@ -105,6 +107,7 @@ const ToolbarStack = styled(Stack)(({ theme }) => ({
 
 const DRAFT_CLASS_NAME = "attendance-shift-draft";
 const OPEN_SHIFT_CLASS_NAME = "attendance-open-shift";
+const OTHER_STORE_SHIFT_CLASS_NAME = "attendance-other-store-shift";
 
 const CalendarBox = styled(Box, {
   shouldForwardProp: (prop) => prop !== "breakPatterns",
@@ -120,6 +123,10 @@ const CalendarBox = styled(Box, {
     },
     [`& .${OPEN_SHIFT_CLASS_NAME}`]: {
       outline: `1px dashed ${theme.vars.palette.error.main}`,
+      outlineOffset: -1,
+    },
+    [`& .${OTHER_STORE_SHIFT_CLASS_NAME}`]: {
+      outline: `1px dotted ${theme.vars.palette.text.secondary}`,
       outlineOffset: -1,
     },
     ...Object.fromEntries(
@@ -271,6 +278,17 @@ const Calendar = ({
   } = useSWR(
     attendanceOpenShiftsPath(organizationSlug, from, to),
     (url: string) => fetcher<AttendanceOpenShift[]>(url),
+    { keepPreviousData: true },
+  );
+
+  const {
+    data: otherStoreShifts = [],
+    error: otherStoreShiftsError,
+    isLoading: otherStoreShiftsLoading,
+    mutate: mutateOtherStoreShifts,
+  } = useSWR(
+    attendanceOtherStoreShiftsPath(organizationSlug, from, to),
+    (url: string) => fetcher<AttendanceOtherStoreShift[]>(url),
     { keepPreviousData: true },
   );
 
@@ -490,6 +508,28 @@ const Calendar = ({
           ...(draft.teamName ? [draft.teamName] : []),
         ].join(tCommon("middleDot")),
       })),
+      ...otherStoreShifts.map(
+        ({
+          employeeId,
+          employeeName,
+          endsAt,
+          id,
+          organizationName,
+          startsAt,
+        }) => ({
+          className: OTHER_STORE_SHIFT_CLASS_NAME,
+          color: "grey" as const,
+          end: endsAt,
+          id,
+          readOnly: true,
+          resource: employeeId,
+          start: startsAt,
+          title: [
+            employeeLabel(employeeId, employeeName),
+            organizationName,
+          ].join(tCommon("middleDot")),
+        }),
+      ),
       ...openShifts.map(({ claims, endsAt, id, startsAt, teamName }) => ({
         className: OPEN_SHIFT_CLASS_NAME,
         color: "red" as const,
@@ -513,6 +553,7 @@ const Calendar = ({
       holidays,
       leaves,
       openShifts,
+      otherStoreShifts,
       pendingSubstitutes,
       shifts,
       tAttendance,
@@ -1496,11 +1537,13 @@ const Calendar = ({
         (shiftsLoading ||
           draftsLoading ||
           openShiftsLoading ||
+          otherStoreShiftsLoading ||
           dayKindsLoading ||
           leavesLoading) && <LinearProgress />}
       {(shiftsError ||
         draftsError ||
         openShiftsError ||
+        otherStoreShiftsError ||
         dayKindsError ||
         leavesError) && (
         <ErrorAlert
@@ -1509,6 +1552,7 @@ const Calendar = ({
               mutateDayKinds(),
               mutateDrafts(),
               mutateOpenShifts(),
+              mutateOtherStoreShifts(),
               mutateShifts(),
               mutateLeaves(),
             ])
@@ -1531,6 +1575,7 @@ const Calendar = ({
           onOpenShift={handleOpenShift}
           onOpenStaffing={handleOpenStaffing}
           openShifts={openShifts}
+          otherStoreShifts={otherStoreShifts}
           pendingSubstitutes={pendingSubstitutes}
           shifts={shifts}
           staffing={staffing?.days ?? []}

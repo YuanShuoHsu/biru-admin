@@ -432,5 +432,6 @@
     "OrderReturned": "Refunded"
   },
   "tableNumber": "Table",
-  "total": "Amount"
+  "total": "Amount",
+  "trial": "Trial order"
 }
