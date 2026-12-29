@@ -66,6 +66,8 @@
     "operating_cost": "固定成本",
     "organization": "店家",
     "payroll_earning_type": "獎金和津貼項目",
+    "partner": "合作對象",
+    "partner_commission_plan": "分潤方案",
     "prepaid_plan": "預購券方案",
     "promotion": "自動促銷",
     "recipe": "食譜",

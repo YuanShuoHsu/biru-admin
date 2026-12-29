@@ -159,7 +159,7 @@ test("cancels the orders of a day the store closes", async ({
   await adding.getByRole("button", { name: "Confirm" }).click();
 
   const affected = page.getByRole("dialog", {
-    name: "Special hours affect the following",
+    name: "These fall outside opening hours",
   });
   await expect(affected.getByText("Unpaid orders (1)")).toBeVisible();
   await expect(affected.getByText(customerName)).toBeVisible();

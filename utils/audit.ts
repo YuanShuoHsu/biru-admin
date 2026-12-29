@@ -103,6 +103,10 @@ export const getAuditLogHref = (
       return rootId ? `/coupons/${rootId}/audit-logs` : null;
     case "banner":
       return `/banners/${resourceId}/audit-logs`;
+    case "partner":
+      return `/partners/list/${resourceId}/audit-logs`;
+    case "partnerCommissionPlan":
+      return `/partners/plans/${resourceId}/audit-logs`;
     case "prepaidPlan":
       return `/prepaid/plans/${resourceId}/audit-logs`;
     case "promotion":

@@ -66,6 +66,8 @@
     "operating_cost": "固定費",
     "organization": "店舗",
     "payroll_earning_type": "賞与・手当項目",
+    "partner": "提携先",
+    "partner_commission_plan": "分配プラン",
     "prepaid_plan": "前売り券プラン",
     "promotion": "自動割引",
     "recipe": "レシピ",
