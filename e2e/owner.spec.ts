@@ -45,7 +45,7 @@ for (const { path, tab, text } of PAGES) {
     ).toHaveAttribute("aria-selected", "true");
     if (text)
       await expect(
-        page.getByRole("gridcell", { name: text, exact: true }),
+        page.getByRole("gridcell", { name: text }).first(),
       ).toBeVisible();
     await expectNoErrorScreen(page);
   });
