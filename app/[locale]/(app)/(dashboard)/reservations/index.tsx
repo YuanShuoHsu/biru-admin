@@ -232,13 +232,18 @@ const Reservations = ({
             onMoved={refresh}
             organizationSlug={organizationSlug}
             reservation={reservation}
+            reservations={
+              [
+                ...(apiRef.current?.getRowModels().values() ?? []),
+              ] as AdminReservation[]
+            }
           />
         ),
         formId: MOVE_RESERVATION_FORM_ID,
         open: true,
         title: tReservations("actions.move.title"),
       }),
-    [organizationSlug, refresh, setDialog, tReservations],
+    [apiRef, organizationSlug, refresh, setDialog, tReservations],
   );
 
   const handleReprint = useCallback(

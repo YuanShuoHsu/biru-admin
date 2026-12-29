@@ -48,7 +48,9 @@ const chooseTables = async (page: Page, title: string, tables: string[]) => {
   const field = dialog.getByRole("combobox", { name: "Tables" });
   await field.click();
   for (const table of tables)
-    await page.getByRole("option", { exact: true, name: table }).click();
+    await page
+      .getByRole("option", { name: new RegExp(`^${table}\\b`) })
+      .click();
   await field.press("Escape");
 };
 
@@ -103,10 +105,10 @@ test("lists the day's reservations, changes the table and cancels", async ({
   storeAdmin,
 }) => {
   await openStore(storeAdmin, id);
-  await addDiningTables(storeAdmin, slug, [1, 2, 3]);
+  await addDiningTables(storeAdmin, slug, [1, 2, 3, 4]);
   const customer = await registerCustomer(playwright);
   await page.goto(`/en/reservations?organization=${slug}`);
-  await expect(page.getByText("OK for walk-ins")).toHaveCount(3);
+  await expect(page.getByText("OK for walk-ins")).toHaveCount(4);
 
   await page.getByRole("button", { name: "Next day" }).click();
   await expect(page).toHaveURL(new RegExp(`date=${storeDate(1)}`));
@@ -120,7 +122,31 @@ test("lists the day's reservations, changes the table and cancels", async ({
   await expect(row).toContainText("Booked");
   await expect(row.getByRole("button", { name: "Seat" })).toHaveCount(0);
 
+  const other = await registerCustomer(playwright);
+  await book(other.request, slug, { name: "Bob" });
+  await other.request.dispose();
+  await expect(rowOf(page, "Bob")).toContainText("Table 2");
+
   await openFromRow(page, row, "Change table");
+  await confirmDialog(page, "Change table");
+  await expect(page.getByText(/^Amy moved to/)).toHaveCount(0);
+  await expect(row).toContainText("Table 1");
+
+  await openFromRow(page, row, "Change table");
+  await page
+    .getByRole("dialog", { name: "Change table" })
+    .getByRole("combobox", { name: "Tables" })
+    .click();
+  await expect(
+    page.getByRole("option", { name: /^Table 2\b/ }),
+  ).toHaveAttribute("aria-disabled", "true");
+  await expect(page.getByRole("option", { name: /^Table 2\b/ })).toContainText(
+    "Reserved at this time",
+  );
+  await expect(page.getByRole("option", { name: /^Table 3\b/ })).toContainText(
+    "1–4",
+  );
+  await page.keyboard.press("Escape");
   await chooseTables(page, "Change table", ["Table 1", "Table 3"]);
   await confirmDialog(page, "Change table");
   await expect(page.getByText("Amy moved to Table 3")).toBeVisible();
@@ -129,7 +155,7 @@ test("lists the day's reservations, changes the table and cancels", async ({
   await openFromRow(page, row, "Cancel reservation");
   await confirmDialog(page, "Cancel reservation");
   await expect(row).toContainText("Cancelled by staff");
-  await expect(page.getByText(/0 parties, 0 guests/)).toBeVisible();
+  await expect(page.getByText(/1 party, 2 guests/)).toBeVisible();
 
   await row.getByRole("link", { name: "Change history" }).click();
   await expect(page.getByText("Cancellation reason")).toBeVisible();
