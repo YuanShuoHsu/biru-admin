@@ -166,7 +166,6 @@ const MenusListings = ({
   const locale = useLocale();
 
   const tCatalog = useTranslations("catalog");
-  const tCommon = useTranslations("common");
   const tInventory = useTranslations("inventory");
   const tMenus = useTranslations("menus");
   const tOrder = useTranslations("order");
@@ -497,7 +496,7 @@ const MenusListings = ({
       {
         field: "priceSpecification",
         filterable: false,
-        headerName: `${tMenus("items.offers.priceSpecification.price.label")} ${tCommon("optional")}`,
+        headerName: tMenus("items.offers.priceSpecification.price.label"),
         renderCell: renderEmptyableCell,
         sortable: false,
         valueGetter: (_value: unknown, { listing }: StoreCatalogItem) => {
@@ -516,7 +515,7 @@ const MenusListings = ({
       {
         field: "priceSpecificationValidFrom",
         filterable: false,
-        headerName: `${tMenus("items.offers.priceSpecification.validFrom.label")} ${tCommon("optional")}`,
+        headerName: tMenus("items.offers.priceSpecification.validFrom.label"),
         renderCell: renderEmptyableCell,
         sortable: false,
         valueFormatter: (value?: string | null) =>
@@ -527,7 +526,9 @@ const MenusListings = ({
       {
         field: "priceSpecificationValidThrough",
         filterable: false,
-        headerName: `${tMenus("items.offers.priceSpecification.validThrough.label")} ${tCommon("optional")}`,
+        headerName: tMenus(
+          "items.offers.priceSpecification.validThrough.label",
+        ),
         renderCell: renderEmptyableCell,
         sortable: false,
         valueFormatter: (value?: string | null) =>
@@ -538,7 +539,7 @@ const MenusListings = ({
       {
         field: "inventoryLevel",
         filterable: false,
-        headerName: `${tMenus("items.offers.inventoryLevel.value.label")} ${tCommon("optional")}`,
+        headerName: tMenus("items.offers.inventoryLevel.value.label"),
         renderCell: renderEmptyableCell,
         sortable: false,
         valueGetter: (_value: unknown, { listing }: StoreCatalogItem) =>
@@ -556,7 +557,7 @@ const MenusListings = ({
       {
         field: "eligibleQuantity",
         filterable: false,
-        headerName: `${tMenus("items.offers.eligibleQuantity.maxValue.label")} ${tCommon("optional")}`,
+        headerName: tMenus("items.offers.eligibleQuantity.maxValue.label"),
         renderCell: renderEmptyableCell,
         sortable: false,
         valueGetter: (_value: unknown, { listing }: StoreCatalogItem) =>
@@ -567,7 +568,7 @@ const MenusListings = ({
       {
         field: "deliveryLeadTimeMinutes",
         filterable: false,
-        headerName: `${tMenus("items.offers.deliveryLeadTimeMinutes.label")} ${tCommon("optional")}`,
+        headerName: tMenus("items.offers.deliveryLeadTimeMinutes.label"),
         renderCell: renderEmptyableCell,
         sortable: false,
         valueGetter: (_value: unknown, { listing }: StoreCatalogItem) =>
@@ -598,7 +599,7 @@ const MenusListings = ({
       {
         field: "suggestedPrice",
         filterOperators: numberFilterOperators,
-        headerName: `${tCatalog("items.suggestedPrice.label")} ${tCommon("optional")}`,
+        headerName: tCatalog("items.suggestedPrice.label"),
         renderCell: renderEmptyableCell,
         valueGetter: (value: StoreCatalogItem["suggestedPrice"]) =>
           value == null ? "" : format.number(Number(value)),
@@ -649,7 +650,6 @@ const MenusListings = ({
       organizationSlug,
       stringFilterOperators,
       tCatalog,
-      tCommon,
       tInventory,
       tMenus,
     ],

@@ -129,7 +129,6 @@ const InventoryReceipts = ({
 
   const apiRef = useGridApiRef();
 
-  const tCommon = useTranslations("common");
   const tInventory = useTranslations("inventory");
 
   const {
@@ -225,7 +224,7 @@ const InventoryReceipts = ({
             {
               field: "supplierName",
               filterOperators: stringFilterOperators,
-              headerName: `${tInventory("receipts.supplierName.label")} ${tCommon("optional")}`,
+              headerName: tInventory("receipts.supplierName.label"),
               renderCell: renderEmptyableCell,
             },
           ]
@@ -274,7 +273,7 @@ const InventoryReceipts = ({
       {
         field: "note",
         filterOperators: stringFilterOperators,
-        headerName: `${tInventory("receipts.note.label")} ${tCommon("optional")}`,
+        headerName: tInventory("receipts.note.label"),
         maxWidth: 320,
         renderCell: renderEmptyableCell,
       },
@@ -296,7 +295,6 @@ const InventoryReceipts = ({
       handleViewItems,
       numberFilterOperators,
       stringFilterOperators,
-      tCommon,
       tInventory,
     ],
   );

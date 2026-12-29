@@ -105,13 +105,13 @@ test("collects a cash order and hands it over", async ({
   const { orderNumber } = await createCashOrder(playwright, customerName);
   await page.goto(BOARD_PATH);
   await expect(
-    orderCard(page, customerName).getByText("Cash due TWD 100"),
+    orderCard(page, customerName).getByText("Cash due NT$100"),
   ).toBeVisible();
 
   const dialog = await openTransfer(page, [customerName], "Set to Processing");
   await expect(
     dialog.getByText(
-      "Make sure you have received the cash first: TWD 100 in total.",
+      "Make sure you have received the cash first: NT$100 in total.",
     ),
   ).toBeVisible();
   await confirmDialog(page, "Set to Processing");
@@ -120,9 +120,12 @@ test("collects a cash order and hands it over", async ({
   ).toBeVisible();
 
   await expect(orderCard(page, customerName)).toContainText("Cookie × 2");
-  for (const status of ["Ready for pickup", "Delivered"]) {
+  for (const { action, status } of [
+    { action: "Ready", status: "Ready for pickup" },
+    { action: "Handed over", status: "Delivered" },
+  ]) {
     await orderCard(page, customerName)
-      .getByRole("button", { name: status, exact: true })
+      .getByRole("button", { name: action, exact: true })
       .click();
     await expect(
       page.getByText(`Order ${orderNumber} updated to "${status}"`),
@@ -158,7 +161,7 @@ test("takes back a cash payment that was collected by mistake", async ({
 
   await transfer(page, [customerName], "Back to Payment due");
   await expect(
-    orderCard(page, customerName).getByText("Cash due TWD 100"),
+    orderCard(page, customerName).getByText("Cash due NT$100"),
   ).toBeVisible();
 
   await expectListedAs(page, customerName, "Payment due");
@@ -197,9 +200,11 @@ test("refunds one item first and the rest later", async ({
   await moveOrderTo(playwright, id, "OrderProcessing");
   await page.goto(BOARD_PATH);
 
-  await refund(page, customerName, { amount: "TWD 50", quantity: "1" });
+  await refund(page, customerName, { amount: "NT$50", quantity: "1" });
   await expect(
-    page.getByText(`Refunded TWD 50 for order ${orderNumber}`),
+    page.getByText(
+      `Refund recorded for order ${orderNumber}. Hand back NT$50 in cash.`,
+    ),
   ).toBeVisible();
   const detail = await openAction(page, customerName, "View order details");
   await expect(detail.getByText("Partial refund")).toBeVisible();
@@ -208,11 +213,11 @@ test("refunds one item first and the rest later", async ({
   await page.getByRole("gridcell", { name: customerName }).click();
   await page.keyboard.press("End");
   await expect(
-    page.getByRole("gridcell", { name: "TWD 50", exact: true }),
+    page.getByRole("gridcell", { name: "NT$50", exact: true }),
   ).toBeVisible();
 
   await page.goto(BOARD_PATH);
-  await refund(page, customerName, { amount: "TWD 50", quantity: "1" });
+  await refund(page, customerName, { amount: "NT$50", quantity: "1" });
   await expect(orderCard(page, customerName)).toHaveCount(0);
 
   await expectListedAs(page, customerName, "Refunded");
@@ -269,7 +274,7 @@ test.describe("in the order list", () => {
     const { id, orderNumber } = await createCashOrder(playwright, customerName);
     await moveOrderTo(playwright, id, "OrderProcessing");
     await page.goto(BOARD_PATH);
-    await refund(page, customerName, { amount: "TWD 50", quantity: "1" });
+    await refund(page, customerName, { amount: "NT$50", quantity: "1" });
 
     await openList(page, customerName);
     const dialog = page.getByRole("dialog", { name: "View order details" });
@@ -288,9 +293,40 @@ test.describe("in the order list", () => {
         dialog.getByText(text, { exact: true }).first(),
       ).toBeVisible();
     await expect(dialog.getByText(/^Cookie . 2$/)).toBeVisible();
-    await expect(dialog.getByText("TWD 100", { exact: true })).toHaveCount(2);
+    await expect(dialog.getByText("NT$100", { exact: true })).toHaveCount(2);
     await expect(dialog.getByText(/Out of stock/)).toBeVisible();
-    await expect(dialog.getByText(/TWD 50/).first()).toBeVisible();
+    await expect(dialog.getByText(/NT\$50/).first()).toBeVisible();
+  });
+
+  test("puts the order number first and labels the row actions on a phone", async ({
+    page,
+    playwright,
+  }) => {
+    const customerName = newCustomerName();
+    const { orderNumber } = await createCashOrder(playwright, customerName);
+
+    await page.setViewportSize({ height: 844, width: 390 });
+    await openList(page, customerName);
+    const row = page.getByRole("row").filter({ hasText: customerName });
+    await expect(row.getByRole("gridcell").first()).toHaveText(orderNumber);
+
+    const action = page.getByRole("button", {
+      name: "Edit customer information",
+      exact: true,
+    });
+    await expect(async () => {
+      if (!(await action.isVisible()))
+        await row
+          .getByRole("button", { name: "More", exact: true })
+          .click({ timeout: 1_000 });
+      await expect(action).toBeVisible({ timeout: 1_000 });
+    }).toPass();
+    await action.click();
+
+    await expect(
+      page.getByRole("dialog", { name: "Edit customer information" }),
+    ).toBeVisible();
+    await expect(action).toBeHidden();
   });
 
   test("records who changed an order and exports the filtered orders as CSV", async ({

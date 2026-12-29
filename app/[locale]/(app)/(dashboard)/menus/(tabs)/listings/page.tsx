@@ -39,6 +39,8 @@ import {
   getSession,
 } from "@/utils/session";
 
+const LISTINGS_PAGE_SIZE = 50;
+
 interface MenusListingsPageProps {
   params: Promise<{ locale: Locale }>;
   searchParams: Promise<{
@@ -143,6 +145,7 @@ const MenusListingsPage = async ({
     filterFields: storeCatalogItemFilterFieldValues,
     filterOperators: filterOperatorValues,
     organizationSlug: organization.slug,
+    defaultPageSize: LISTINGS_PAGE_SIZE,
   });
 
   if (redirectParams)

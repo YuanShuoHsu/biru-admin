@@ -1,8 +1,7 @@
 "use client";
 
-import { useFormatter, useNow, useTranslations } from "next-intl";
-import { enqueueSnackbar } from "notistack";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useNow, useTranslations } from "next-intl";
+import { useEffect, useRef } from "react";
 import useSWR from "swr";
 
 import { MODE_COLORS } from "@/constants/orderMode";
@@ -19,11 +18,12 @@ import { menuSocket } from "@/app/socket";
 
 import ItemList from "./ItemList";
 
+import ChimeSnackbar from "@/app/[locale]/(app)/(dashboard)/orders/ChimeSnackbar";
+import OrderWaitChip from "@/app/[locale]/(app)/(dashboard)/orders/OrderWaitChip";
 import { StyledTextField } from "@/components/OrganizationSelect";
 
 import {
   Alert,
-  Button,
   Card,
   CardContent,
   Chip,
@@ -43,27 +43,22 @@ import type {
 } from "@/types/orders";
 import type { Organization } from "@/types/organizations";
 
-import {
-  isChimeRunning,
-  playChime,
-  startChime,
-  subscribeChime,
-} from "@/utils/chime";
-import { getErrorMessage } from "@/utils/errors";
+import { playChime } from "@/utils/chime";
 import { getHref } from "@/utils/href";
 import { rememberKitchenStation } from "@/utils/kitchenStation";
+import {
+  getWaitColor,
+  getWaitingSince,
+  type WaitColor,
+} from "@/utils/orderWait";
 
 const POLL_INTERVAL_MS = 15_000;
-const WARNING_MINUTES = 5;
-const ERROR_MINUTES = 10;
 
 const hasOwnCup = ({ addOns, modifiers }: KitchenOrderItem) =>
   [modifiers, ...(addOns || []).map((addOn) => addOn.modifiers)].some(
     (options) =>
       options?.some(({ customerProvidedCup }) => customerProvidedCup),
   );
-
-type WaitColor = "error" | "warning";
 
 const WaitCard = styled(Card, {
   shouldForwardProp: (prop) => prop !== "waitColor",
@@ -120,7 +115,6 @@ const OrdersKitchen = ({
   const pathname = usePathname();
   const router = useRouter();
 
-  const format = useFormatter();
   const now = useNow({ updateInterval: 30_000 });
 
   const tCommon = useTranslations("common");
@@ -165,19 +159,6 @@ const OrdersKitchen = ({
       "viewport",
     );
 
-  const chimeRunning = useSyncExternalStore(
-    subscribeChime,
-    isChimeRunning,
-    () => false,
-  );
-  const [chimeStarting, setChimeStarting] = useState(false);
-
-  // 從主畫面開啟時瀏覽器允許直接出聲；不允許時會等使用者按「開始」
-  // https://developer.chrome.com/blog/autoplay
-  useEffect(() => {
-    startChime().catch(() => undefined);
-  }, []);
-
   const seenOrdersRef = useRef({
     kitchenUrl,
     orderIds: new Set(initialOrders.map(({ id }) => id)),
@@ -198,18 +179,6 @@ const OrdersKitchen = ({
     };
   }, [kitchenUrl, orders]);
 
-  const handleStart = async () => {
-    setChimeStarting(true);
-
-    try {
-      await startChime();
-    } catch (error) {
-      enqueueSnackbar(getErrorMessage(error), { variant: "error" });
-    } finally {
-      setChimeStarting(false);
-    }
-  };
-
   const handleStationChange = ({
     target: { value },
   }: React.ChangeEvent<HTMLInputElement>) => {
@@ -217,13 +186,6 @@ const OrdersKitchen = ({
     router.push(
       getHref(pathname, { organization: organizationSlug, stationId: value }),
     );
-  };
-
-  const getWaitColor = (waitingSince: Date): WaitColor | undefined => {
-    const waitedMinutes = (now.getTime() - waitingSince.getTime()) / 60_000;
-
-    if (waitedMinutes >= ERROR_MINUTES) return "error";
-    if (waitedMinutes >= WARNING_MINUTES) return "warning";
   };
 
   const allDayCounts = new Map<string, { label: string; quantity: number }>();
@@ -317,24 +279,8 @@ const OrdersKitchen = ({
             ))}
           </StyledTextField>
         )}
-        {!chimeRunning && (
-          <Alert
-            action={
-              <Button
-                color="inherit"
-                loading={chimeStarting}
-                onClick={handleStart}
-                size="small"
-              >
-                {tOrders("kitchen.sound.start")}
-              </Button>
-            }
-            severity="info"
-          >
-            {tOrders("kitchen.sound.hint")}
-          </Alert>
-        )}
       </HeaderStack>
+      <ChimeSnackbar hint={tOrders("kitchen.sound.hint")} />
       {!isConnected && (
         <Alert severity="warning">
           {tOrders("kitchen.disconnected", {
@@ -368,10 +314,7 @@ const OrdersKitchen = ({
       )}
       <Grid container ref={ordersRef} spacing={2}>
         {orders.map((order) => {
-          const waitingSince = new Date(
-            order.pickupTime ?? order.paymentDate ?? order.orderDate,
-          );
-          const waitColor = getWaitColor(waitingSince);
+          const waitColor = getWaitColor(getWaitingSince(order), now);
 
           return (
             <Grid key={order.id} size={{ xs: 12, sm: 6, md: 4, xl: 3 }}>
@@ -384,13 +327,7 @@ const OrdersKitchen = ({
                       label={getOrderModeLabel(order.mode, order.tableNumber)}
                       variant="outlined"
                     />
-                    <Chip
-                      color={waitColor ?? "default"}
-                      label={format.relativeTime(waitingSince, {
-                        now,
-                        unit: "minute",
-                      })}
-                    />
+                    <OrderWaitChip order={order} />
                   </HeaderStack>
                   {order.customer.remark && (
                     <Alert icon={false} severity="info">

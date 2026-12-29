@@ -2,15 +2,15 @@
   "actions": {
     "batchDeleteOrganization": {
       "cancel": {
-        "label": "Cancel Batch Delete Organizations"
+        "label": "Cancel Batch Delete Stores"
       },
       "submit": {
-        "confirm": "Are you sure you want to delete the following <bold>{count, plural, one {# organization} other {# organizations}}</bold>? Their members, menus, inventory, and other data will be deleted too. A platform admin can restore them within 30 days.",
-        "label": "Delete Selected Organizations ({count})",
-        "success": "Deleted {count, plural, one {# organization} other {# organizations}}",
-        "typeCount": "Type \"{count}\" to confirm the number of organizations to delete"
+        "confirm": "Are you sure you want to delete the following <bold>{count, plural, one {# store} other {# stores}}</bold>? Their members, menus, inventory, and other data will be deleted too. A platform admin can restore them within 30 days.",
+        "label": "Delete Selected Stores ({count})",
+        "success": "Deleted {count, plural, one {# store} other {# stores}}",
+        "typeCount": "Type \"{count}\" to confirm the number of stores to delete"
       },
-      "title": "Batch Delete Organizations"
+      "title": "Batch Delete Stores"
     },
     "closeOrganization": {
       "title": "Close store",
@@ -19,12 +19,12 @@
     },
     "createOrganization": {
       "success": "{name} created successfully",
-      "title": "Add organization"
+      "title": "Add store"
     },
     "deleteOrganization": {
       "confirm": "Are you sure you want to delete <bold>{name}</bold>? Its members, menus, inventory, and other data will be deleted too. A platform admin can restore it within 30 days.",
       "success": "{name} deleted successfully",
-      "title": "Delete organization",
+      "title": "Delete store",
       "typeName": "Type \"{name}\" to confirm"
     },
     "joinAsPlatformAdmin": {
@@ -36,8 +36,8 @@
     "leaveOrganization": {
       "confirm": "Are you sure you want to leave <bold>{name}</bold>?",
       "noAccess": "Your account does not have access to the admin panel. Please contact your administrator.",
-      "success": "You have left the organization successfully",
-      "title": "Leave organization"
+      "success": "You have left the store successfully",
+      "title": "Leave store"
     },
     "manageOrganization": {
       "title": "Manage"
@@ -49,7 +49,7 @@
     },
     "updateOrganization": {
       "success": "{name} updated successfully",
-      "title": "Edit organization"
+      "title": "Edit store"
     }
   },
   "address": {
@@ -375,7 +375,7 @@
     "label": "Pending invitations",
     "role": "Role"
   },
-  "label": "Organizations",
+  "label": "Stores",
   "localBusiness": {
     "hasMap": {
       "helperText": "In Google Maps, choose Share → Embed a map → Copy HTML and paste it here, or paste just its src URL",
@@ -556,8 +556,8 @@
     }
   },
   "name": {
-    "label": "Organization name",
-    "placeholder": "Please enter your organization name"
+    "label": "Store name",
+    "placeholder": "Please enter your store name"
   },
   "opening": {
     "actions": {

@@ -292,7 +292,7 @@ test("pays last month: pay settings, blocked draft, review, publish and payslip"
       reportPage.getByText("Headcount 1", { exact: true }),
     ).toBeVisible();
     await expect(
-      reportPage.getByText("Gross pay TWD 48,000", { exact: true }),
+      reportPage.getByText("Gross pay NT$48,000", { exact: true }),
     ).toBeVisible();
     await reportPage.close();
   });

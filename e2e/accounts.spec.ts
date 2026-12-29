@@ -38,7 +38,7 @@ const openAccountMenuItem = async (page: Page, name: RegExp | string) => {
 
 const expectOpensStore = async (page: Page) => {
   await expect(page).toHaveURL(/\/en\/dashboard/);
-  await expect(page.getByRole("combobox", { name: "Organization" })).toHaveText(
+  await expect(page.getByRole("combobox", { name: "Store" })).toHaveText(
     "E2E Store",
   );
 };

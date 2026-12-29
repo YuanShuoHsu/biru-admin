@@ -98,13 +98,13 @@ test("records a wallet payment that the owner refunds in the ECPay portal", asyn
   ).toBeVisible();
   await dialog.getByRole("combobox", { name: "Cookie" }).click();
   await page.getByRole("option", { exact: true, name: "2" }).click();
-  await expect(dialog.getByText("TWD 100", { exact: true })).toBeVisible();
+  await expect(dialog.getByText("NT$100", { exact: true })).toBeVisible();
   await dialog.getByRole("combobox", { name: "Refund reason" }).click();
   await page.getByRole("option", { name: "Customer cancelled" }).click();
   await dialog.getByRole("textbox", { name: "Note" }).fill("Called in");
   await confirmDialog(page, "Refund");
   await expect(
-    page.getByText(`Refunded TWD 100 for order ${order.orderNumber}`),
+    page.getByText(`Refunded NT$100 for order ${order.orderNumber}`),
   ).toBeVisible();
   expect(await statusOf(page.request, order.id)).toBe("OrderReturned");
 

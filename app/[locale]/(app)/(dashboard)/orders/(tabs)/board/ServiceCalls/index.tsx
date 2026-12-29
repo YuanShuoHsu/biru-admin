@@ -2,7 +2,7 @@
 
 import { useFormatter, useNow, useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
 import useSWR from "swr";
 
 import { useSocketConnection } from "@/hooks/useSocketConnection";
@@ -11,14 +11,11 @@ import { menuSocket } from "@/app/socket";
 
 import { Alert, AlertTitle, Button, Typography } from "@mui/material";
 
+import ChimeSnackbar from "@/app/[locale]/(app)/(dashboard)/orders/ChimeSnackbar";
+
 import type { ServiceCallResponse } from "@/types/serviceCalls";
 
-import {
-  isChimeRunning,
-  playChime,
-  startChime,
-  subscribeChime,
-} from "@/utils/chime";
+import { playChime } from "@/utils/chime";
 import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
 
@@ -41,14 +38,6 @@ const ServiceCalls = ({ organizationSlug }: ServiceCallsProps) => {
   const tStoreLayout = useTranslations("storeLayout");
 
   const [pendingCallId, setPendingCallId] = useState<string | null>(null);
-  const [chimeStarting, setChimeStarting] = useState(false);
-
-  const chimeRunning = useSyncExternalStore(
-    subscribeChime,
-    isChimeRunning,
-    () => false,
-  );
-
   const seenCallIdsRef = useRef<Set<string> | null>(null);
 
   const { isConnected } = useSocketConnection(menuSocket);
@@ -58,11 +47,6 @@ const ServiceCalls = ({ organizationSlug }: ServiceCallsProps) => {
   const { data: calls, mutate } = useSWR<ServiceCallResponse[]>(callsUrl, {
     refreshInterval: isConnected ? 0 : POLL_INTERVAL_MS,
   });
-
-  useEffect(() => {
-    // https://developer.chrome.com/blog/autoplay
-    startChime().catch(() => undefined);
-  }, []);
 
   useEffect(() => {
     const handleUpdate = () => void mutate();
@@ -85,18 +69,6 @@ const ServiceCalls = ({ organizationSlug }: ServiceCallsProps) => {
     seenCallIdsRef.current = new Set(calls.map(({ id }) => id));
   }, [calls]);
 
-  const handleStart = async () => {
-    setChimeStarting(true);
-
-    try {
-      await startChime();
-    } catch (error) {
-      enqueueSnackbar(getErrorMessage(error), { variant: "error" });
-    } finally {
-      setChimeStarting(false);
-    }
-  };
-
   const handleRespond = async ({ id, status }: ServiceCallResponse) => {
     setPendingCallId(id);
 
@@ -115,23 +87,7 @@ const ServiceCalls = ({ organizationSlug }: ServiceCallsProps) => {
 
   return (
     <>
-      {!chimeRunning && (
-        <Alert
-          action={
-            <Button
-              color="inherit"
-              loading={chimeStarting}
-              onClick={handleStart}
-              size="small"
-            >
-              {tOrders("board.serviceCalls.start")}
-            </Button>
-          }
-          severity="info"
-        >
-          {tOrders("board.serviceCalls.sound")}
-        </Alert>
-      )}
+      <ChimeSnackbar hint={tOrders("board.serviceCalls.sound")} />
       {calls?.map((call) => {
         const createdAt = new Date(call.createdAt);
         const isPending = call.status === "pending";

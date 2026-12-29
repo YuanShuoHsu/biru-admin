@@ -65,8 +65,8 @@
   "optional": "(선택)",
   "organization": {
     "closed": "{name} (영업 종료)",
-    "label": "조직",
-    "placeholder": "조직을 선택해 주세요"
+    "label": "매장",
+    "placeholder": "매장을 선택해 주세요"
   },
   "pagination": {
     "labelDisplayedRows": "{from}–{to} of {count}",

@@ -11,7 +11,7 @@
     "width": "너비 {value} m"
   },
   "elevatorFloors": "엘리베이터 층",
-  "empty": "이 조직의 매장 배치는 아직 작성되지 않았습니다.",
+  "empty": "이 매장의 매장 배치는 아직 작성되지 않았습니다.",
   "exitFullscreen": "전체 화면 종료",
   "export": "PNG 내보내기",
   "floors": {

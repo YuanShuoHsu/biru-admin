@@ -73,7 +73,7 @@ test("draws the store in 3D, exports it and marks a table once it orders", async
 
   await page.goto(path);
   await expect(
-    page.getByText("This organization has no store layout yet."),
+    page.getByText("This store has no store layout yet."),
   ).toBeVisible();
 
   await addDiningTables(storeAdmin, store.slug, [1, 2]);

@@ -2,15 +2,15 @@
   "actions": {
     "batchDeleteOrganization": {
       "cancel": {
-        "label": "조직 일괄 삭제 취소"
+        "label": "매장 일괄 삭제 취소"
       },
       "submit": {
-        "confirm": "다음 <bold>{count}개의 조직</bold>을 삭제하시겠습니까? 멤버, 메뉴, 재고 등의 데이터도 함께 삭제됩니다. 30일 이내에는 플랫폼 관리자가 복원할 수 있습니다.",
-        "label": "선택한 조직 삭제 ({count})",
-        "success": "조직 {count}개를 삭제했습니다",
-        "typeCount": "확인하려면 삭제할 조직 수 \"{count}\"을(를) 입력하세요"
+        "confirm": "다음 <bold>{count}개의 매장</bold>을 삭제하시겠습니까? 멤버, 메뉴, 재고 등의 데이터도 함께 삭제됩니다. 30일 이내에는 플랫폼 관리자가 복원할 수 있습니다.",
+        "label": "선택한 매장 삭제 ({count})",
+        "success": "매장 {count}개를 삭제했습니다",
+        "typeCount": "확인하려면 삭제할 매장 수 \"{count}\"을(를) 입력하세요"
       },
-      "title": "조직 일괄 삭제"
+      "title": "매장 일괄 삭제"
     },
     "closeOrganization": {
       "title": "영업 종료",
@@ -19,12 +19,12 @@
     },
     "createOrganization": {
       "success": "{name}이(가) 성공적으로 생성되었습니다",
-      "title": "조직 추가"
+      "title": "매장 추가"
     },
     "deleteOrganization": {
       "confirm": "<bold>{name}</bold>을(를) 삭제하시겠습니까? 멤버, 메뉴, 재고 등의 데이터도 함께 삭제됩니다. 30일 이내에는 플랫폼 관리자가 복원할 수 있습니다.",
       "success": "{name}이(가) 성공적으로 삭제되었습니다",
-      "title": "조직 삭제",
+      "title": "매장 삭제",
       "typeName": "확인하려면 매장 이름 \"{name}\"을(를) 입력하세요"
     },
     "joinAsPlatformAdmin": {
@@ -36,8 +36,8 @@
     "leaveOrganization": {
       "confirm": "<bold>{name}</bold>에서 탈퇴하시겠습니까?",
       "noAccess": "이 계정은 관리자 패널에 접근할 권한이 없습니다. 관리자에게 문의하세요.",
-      "success": "조직에서 성공적으로 탈퇴했습니다",
-      "title": "조직 탈퇴"
+      "success": "매장에서 성공적으로 탈퇴했습니다",
+      "title": "매장 탈퇴"
     },
     "manageOrganization": {
       "title": "관리"
@@ -49,7 +49,7 @@
     },
     "updateOrganization": {
       "success": "{name}이(가) 성공적으로 업데이트되었습니다",
-      "title": "조직 편집"
+      "title": "매장 편집"
     }
   },
   "address": {
@@ -375,7 +375,7 @@
     "label": "대기 중인 초대",
     "role": "역할"
   },
-  "label": "조직",
+  "label": "매장",
   "localBusiness": {
     "hasMap": {
       "helperText": "Google 지도에서 「공유」→「지도 퍼가기」→「HTML 복사」를 선택해 붙여 넣거나, 그 안의 src URL만 붙여 넣어 주세요",
@@ -556,8 +556,8 @@
     }
   },
   "name": {
-    "label": "조직명",
-    "placeholder": "귀하의 조직명을 입력해 주세요"
+    "label": "매장명",
+    "placeholder": "귀하의 매장명을 입력해 주세요"
   },
   "opening": {
     "actions": {

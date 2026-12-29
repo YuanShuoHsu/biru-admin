@@ -91,7 +91,7 @@ test("sets up tables and combinations, and keeps a table that has a reservation"
   });
   await expect(blocked).toContainText("Amy");
   await expect(blocked).toContainText("Table 1");
-  await blocked.getByRole("button", { name: "Cancel" }).click();
+  await blocked.getByRole("button", { name: "Close" }).last().click();
 
   await openFromRow(page, rowOf(page, "2").first(), "Delete table");
   await confirmDialog(page, "Delete table");
