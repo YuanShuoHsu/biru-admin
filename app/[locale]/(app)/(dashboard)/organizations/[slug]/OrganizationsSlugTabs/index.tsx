@@ -61,6 +61,7 @@ const PermittedRouteTabs = ({
       path: `/organizations/${slug}/invitations`,
     },
     { path: `/organizations/${slug}/location` },
+    { path: `/organizations/${slug}/opening` },
     { path: `/organizations/${slug}/review` },
     {
       path: `/organizations/${slug}/special-hours`,

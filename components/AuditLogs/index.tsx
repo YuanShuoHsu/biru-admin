@@ -357,6 +357,13 @@ const FIELD_LABEL_KEYS = {
   nameRejectionNotifiedAt: "field.nameRejectionNotifiedAt",
   member: "field.member",
   closedAt: "field.closedAt",
+  comingSoon: "field.comingSoon",
+  openingDate: "field.openingDate",
+  actionLabel: "field.actionLabel",
+  actionPath: "field.actionPath",
+  "emailCampaign.body": "field.mailBody",
+  "emailCampaign.scheduledAt": "field.mailScheduledAt",
+  "emailCampaign.subject": "field.mailSubject",
   operatingType: "field.operatingType",
   allowLocalMenuItems: "field.allowLocalMenuItems",
   allowLocalPricing: "field.allowLocalPricing",
@@ -513,12 +520,15 @@ const FIELD_RANK = new Map(
 const LOCALES = new Set<string>(routing.locales);
 
 const LOCALIZED_FIELDS = new Set([
+  "actionLabel",
+  "body",
   "alt",
   "description",
   "displayName",
   "name",
   "pieceUnitText",
   "recipeInstructions",
+  "subject",
 ]);
 
 const IMAGE_FIELDS = new Set(["image", "logo"]);
@@ -537,6 +547,8 @@ const isUrlValue = (value: unknown): value is string =>
 const STOCK_FIELDS = new Set(["inventoryLevel", "lowStockThreshold"]);
 
 const TIMESTAMP_FIELDS = new Set([
+  "openingDate",
+  "scheduledAt",
   "askedAt",
   "banExpires",
   "calledAt",

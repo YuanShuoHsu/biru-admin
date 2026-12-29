@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
 import { type BaseSyntheticEvent } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 
 import {
   type CreateOrganizationForm,
@@ -19,11 +19,22 @@ import { useUploadAvatarSrc } from "@/hooks/useUploadAvatarSrc";
 
 import { authClient } from "@/lib/auth-client";
 
-import { Chip, Divider, TextField } from "@mui/material";
+import {
+  Chip,
+  Divider,
+  FormControl,
+  FormControlLabel,
+  FormHelperText,
+  Switch,
+  TextField,
+} from "@mui/material";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
+import type { UpdateOrganizationOpeningDto } from "@/types/organizations";
+
 import { getErrorMessage } from "@/utils/errors";
+import { fetcher } from "@/utils/fetcher";
 import { uploadImage } from "@/utils/images";
 
 import {
@@ -48,16 +59,21 @@ const CreateOrganizationDialog = ({
 
   const createOrganizationFormSchema = useCreateOrganizationFormSchema();
   const {
+    control,
     formState: { errors },
     handleSubmit,
     register,
+    setValue,
   } = useForm<CreateOrganizationForm>({
     defaultValues: {
+      comingSoon: true,
       name: "",
       slug: "",
     },
     resolver: zodResolver(createOrganizationFormSchema),
   });
+
+  const comingSoon = useWatch({ control, name: "comingSoon" });
 
   const locationFormSchema = useUpdateLocationFormSchema();
   const {
@@ -83,7 +99,7 @@ const CreateOrganizationDialog = ({
   });
 
   const onSubmitHandler = async (
-    { name, slug }: CreateOrganizationForm,
+    { comingSoon, name, slug }: CreateOrganizationForm,
     {
       addressCountry,
       addressLocality,
@@ -125,7 +141,21 @@ const CreateOrganizationDialog = ({
           setDialog({ confirmLoading: false });
         },
         onRequest: () => setDialog({ confirmLoading: true }),
-        onSuccess: () => {
+        onSuccess: async () => {
+          if (comingSoon)
+            try {
+              await fetcher(`/api/organizations/${slug}/opening`, {
+                body: JSON.stringify({
+                  comingSoon,
+                  openingDate: null,
+                } satisfies UpdateOrganizationOpeningDto),
+                headers: { "Content-Type": "application/json" },
+                method: "PATCH",
+              });
+            } catch (error) {
+              enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+            }
+
           const message = tOrganizations("actions.createOrganization.success", {
             name,
           });
@@ -172,6 +202,20 @@ const CreateOrganizationDialog = ({
         required
         {...register("slug")}
       />
+      <FormControl>
+        <FormControlLabel
+          control={
+            <Switch
+              checked={comingSoon}
+              onChange={(_event, checked) => setValue("comingSoon", checked)}
+            />
+          }
+          label={tOrganizations("opening.comingSoon.label")}
+        />
+        <FormHelperText>
+          {tOrganizations("opening.comingSoon.hint")}
+        </FormHelperText>
+      </FormControl>
       <Divider flexItem>
         <Chip label={tOrganizations("address.label")} size="small" />
       </Divider>

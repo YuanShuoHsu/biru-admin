@@ -553,6 +553,24 @@
     "label": "組織名稱",
     "placeholder": "請輸入您的組織名稱"
   },
+  "opening": {
+    "actions": {
+      "updateOpening": {
+        "success": "成功更新 {name} 的開幕設定",
+        "title": "編輯開幕設定"
+      }
+    },
+    "comingSoon": {
+      "hint": "前台會顯示即將開幕，客人還不能點餐、候位和買預購券。菜單和其他設定可以先準備好。",
+      "label": "尚未開幕"
+    },
+    "label": "開幕",
+    "openingDate": {
+      "empty": "未設定",
+      "hint": "到了這天會自動開始營業。還沒決定可以留空，前台會顯示「即將開幕」。",
+      "label": "開幕日"
+    }
+  },
   "operatingType": {
     "label": "經營型態",
     "options": {
@@ -706,7 +724,9 @@
   "status": {
     "label": "狀態",
     "open": "營業中",
-    "closed": "已停業"
+    "closed": "已停業",
+    "comingSoon": "即將開幕",
+    "opensOn": "{date} 開幕"
   },
   "tablets": {
     "label": "平板",

@@ -45,6 +45,7 @@ import {
   CardGiftcard,
   CardMembership,
   Category,
+  Celebration,
   Checklist,
   CoffeeMaker,
   ConfirmationNumber,
@@ -143,6 +144,7 @@ import type {
   StoreCatalogSectionListResponse,
 } from "@/types/catalog";
 import type { Coupon } from "@/types/coupons";
+import type { EmailCampaignListResponse } from "@/types/emailCampaigns";
 import type { Ingredient, Supplier } from "@/types/inventory";
 import type { MenuItem } from "@/types/menus";
 import type { NavItem } from "@/types/navItem";
@@ -158,6 +160,7 @@ import {
   attendanceCalendarDate,
   DEFAULT_ATTENDANCE_SCHEDULE_VIEW,
 } from "@/utils/attendance";
+import { EMAIL_CAMPAIGNS_PATH } from "@/utils/emailCampaigns";
 import { toFetchError } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
 import { getHref, isPathWithin } from "@/utils/href";
@@ -900,6 +903,11 @@ const routes: Route[] = [
             segment: "points",
           },
           {
+            icon: Celebration,
+            label: "organizations.opening.label",
+            segment: "opening",
+          },
+          {
             icon: RateReview,
             label: "organizations.review.label",
             segment: "review",
@@ -1159,6 +1167,19 @@ const routes: Route[] = [
     segment: "promotions",
   },
   {
+    children: [
+      {
+        children: [auditLogsRoute],
+        icon: Campaign,
+        segment: "[emailCampaignId]",
+        to: null,
+      },
+    ],
+    icon: Campaign,
+    label: "emailCampaigns.label",
+    segment: "email-campaigns",
+  },
+  {
     icon: Rule,
     label: "payrollRuleSets.label",
     segment: "payroll-rule-sets",
@@ -1415,6 +1436,7 @@ const useDynamicLabels = (): Partial<Record<string, string>> => {
     menuItemId,
     modifierId,
     orderId,
+    emailCampaignId,
     partnerCommissionPlanId,
     partnerId,
     prepaidPlanId,
@@ -1645,6 +1667,23 @@ const useDynamicLabels = (): Partial<Record<string, string>> => {
     },
   );
 
+  const { data: emailCampaignSubject = "" } = useSWR(
+    emailCampaignId ? ["email-campaign-subject", emailCampaignId] : null,
+    async ([, id]) => {
+      try {
+        const { data } =
+          await fetcher<EmailCampaignListResponse>(EMAIL_CAMPAIGNS_PATH);
+
+        return localize(
+          data.find((campaign) => campaign.id === id)?.subject,
+          locale,
+        );
+      } catch {
+        return "";
+      }
+    },
+  );
+
   const { data: orderNumber = "" } = useSWR(
     orderId && organizationQuery
       ? `/api/organizations/${organizationQuery}/orders/${orderId}`
@@ -1727,6 +1766,7 @@ const useDynamicLabels = (): Partial<Record<string, string>> => {
     partnerCommissionPlanId: partnerCommissionPlanName,
     partnerId: partnerName,
     prepaidPlanId: prepaidPlanName,
+    emailCampaignId: emailCampaignSubject,
     promotionId: promotionName,
     sectionId: sectionName,
     slug: organizationSlugName,

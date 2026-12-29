@@ -1530,6 +1530,24 @@ export interface paths {
     patch: operations["AttendanceParentalController_withdrawReturn"];
     trace?: never;
   };
+  "/api/email-subscriptions/unsubscribe": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 轉到前台的取消訂閱確認頁 */
+    get: operations["EmailSubscriptionsController_confirm"];
+    put?: never;
+    /** 免登入取消訂閱行銷信（信箱的一鍵取消也打這裡） */
+    post: operations["EmailSubscriptionsController_unsubscribe"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/mails/test": {
     parameters: {
       query?: never;
@@ -7560,6 +7578,23 @@ export interface paths {
     patch: operations["OrganizationMenuSettingsController_update"];
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/opening": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** 設定門市尚未開幕與開幕日；開幕日前還有訂位時回 409 */
+    patch: operations["OrganizationOpeningController_update"];
+    trace?: never;
+  };
   "/api/organizations/{organizationId}/operating-type": {
     parameters: {
       query?: never;
@@ -8249,6 +8284,110 @@ export interface paths {
     get: operations["PartnerResultsController_getResults"];
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/email-campaigns": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 查詢會員通知信列表 */
+    get: operations["EmailCampaignsController_findAll"];
+    put?: never;
+    /** 建立會員通知信草稿 */
+    post: operations["EmailCampaignsController_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/email-campaigns/audience": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 查詢預計收件人數與寄完需要的天數 */
+    get: operations["EmailCampaignsController_audience"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/email-campaigns/{emailCampaignId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** 更新草稿 */
+    put: operations["EmailCampaignsController_update"];
+    post?: never;
+    /** 刪除草稿 */
+    delete: operations["EmailCampaignsController_remove"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/email-campaigns/{emailCampaignId}/test": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 寄一封測試信給自己 */
+    post: operations["EmailCampaignsController_sendTest"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/email-campaigns/{emailCampaignId}/send": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 立即寄出或排程，寄給所有訂閱會員 */
+    post: operations["EmailCampaignsController_send"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/email-campaigns/{emailCampaignId}/cancel": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 取消排程（退回草稿）或停止寄送 */
+    post: operations["EmailCampaignsController_cancel"];
     delete?: never;
     options?: never;
     head?: never;
@@ -12340,6 +12479,7 @@ export interface components {
       | "partner"
       | "partnerCommissionPlan"
       | "announcement"
+      | "emailCampaign"
       | "employee"
       | "attendanceSetting"
       | "healthCheck"
@@ -21192,6 +21332,13 @@ export interface components {
        * @description 停業時間；營業中為 null
        */
       closedAt?: string | null;
+      /** @description 尚未開幕，不接受訂單與候位；到開幕日當天（平台時區）自動變成 false */
+      comingSoon: boolean;
+      /**
+       * @description 開幕日（平台時區）；null 代表未定或不顯示
+       * @example 2027-03-01
+       */
+      openingDate: string | null;
       /** @description 門市可自建獨家品項、分類與客製選項 */
       allowLocalMenuItems: boolean;
       /** @description 門市可自訂售價、促銷價與客製選項加價 */
@@ -21238,6 +21385,13 @@ export interface components {
        * @description 停業時間；營業中為 null
        */
       closedAt?: string | null;
+      /** @description 尚未開幕，不接受訂單與候位；到開幕日當天（平台時區）自動變成 false */
+      comingSoon: boolean;
+      /**
+       * @description 開幕日（平台時區）；null 代表未定或不顯示
+       * @example 2027-03-01
+       */
+      openingDate: string | null;
       /** @description 門市可自建獨家品項、分類與客製選項 */
       allowLocalMenuItems: boolean;
       /** @description 門市可自訂售價、促銷價與客製選項加價 */
@@ -21250,6 +21404,15 @@ export interface components {
       allowLocalMenuItems?: boolean;
       /** @description 門市可自訂售價、促銷價與客製選項加價；關閉時沿用品牌建議售價與品牌促銷 */
       allowLocalPricing?: boolean;
+    };
+    UpdateOrganizationOpeningDto: {
+      /** @description 尚未開幕；false 代表已在營業 */
+      comingSoon: boolean;
+      /**
+       * @description 開幕日（平台時區）；null 代表未定，前台顯示「即將開幕」
+       * @example 2027-03-01
+       */
+      openingDate: string | null;
     };
     /**
      * @description 尚未分類的門市為 unclassified
@@ -21324,6 +21487,13 @@ export interface components {
        * @description 停業時間；營業中為 null
        */
       closedAt?: string | null;
+      /** @description 尚未開幕，不接受訂單與候位；到開幕日當天（平台時區）自動變成 false */
+      comingSoon: boolean;
+      /**
+       * @description 開幕日（平台時區）；null 代表未定或不顯示
+       * @example 2027-03-01
+       */
+      openingDate: string | null;
       /** @description 門市可自建獨家品項、分類與客製選項 */
       allowLocalMenuItems: boolean;
       /** @description 門市可自訂售價、促銷價與客製選項加價 */
@@ -22158,6 +22328,83 @@ export interface components {
       months: components["schemas"]["PartnerResultsMonthDto"][];
       /** @description 每月結算，新的在前 */
       settlements: components["schemas"]["PartnerResultsSettlementDto"][];
+    };
+    /** @enum {string} */
+    EmailCampaignStatus:
+      | "draft"
+      | "scheduled"
+      | "sending"
+      | "completed"
+      | "cancelled";
+    EmailCampaignDeliveriesDto: {
+      /** @description 開始寄送時的收件人數 */
+      total: number;
+      sent: number;
+      /** @description 寄送失敗或結果不明，不會再重寄 */
+      failed: number;
+      /** @description 輪到時已取消訂閱、停權或刪除帳號 */
+      skipped: number;
+    };
+    EmailCampaignResponseDto: {
+      id: string;
+      subject: components["schemas"]["LocalizedTextDto"];
+      body: components["schemas"]["LocalizedTextDto"];
+      actionLabel: components["schemas"]["LocalizedTextDto"] | null;
+      actionPath: string | null;
+      status: components["schemas"]["EmailCampaignStatus"];
+      /**
+       * Format: date-time
+       * @description 開始寄送的時間；草稿為 null
+       */
+      scheduledAt: string | null;
+      /**
+       * Format: date-time
+       * @description 寄完或取消的時間
+       */
+      endedAt: string | null;
+      createdByName: string | null;
+      createdByEmail: string | null;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      updatedAt: string;
+      deliveries: components["schemas"]["EmailCampaignDeliveriesDto"];
+    };
+    EmailCampaignListResponseDto: {
+      data: components["schemas"]["EmailCampaignResponseDto"][];
+      total: number;
+    };
+    EmailCampaignAudienceDto: {
+      /** @description 現在寄出會收到的會員數 */
+      recipients: number;
+      /** @description 所有通知信合計每天最多寄出的封數 */
+      dailyLimit: number;
+      /** @description 預計幾天寄完；每日上限為 0 時為 null */
+      estimatedDays: number | null;
+    };
+    SaveEmailCampaignDto: {
+      /** @description 繁體中文必填；沒填的語言改寄繁體中文 */
+      subject: components["schemas"]["LocalizedTextDto"];
+      /** @description 純文字，每行一段；繁體中文必填 */
+      body: components["schemas"]["LocalizedTextDto"];
+      /** @description 按鈕文字；null 代表沒有按鈕，要和 actionPath 一起填 */
+      actionLabel: components["schemas"]["LocalizedTextDto"] | null;
+      /**
+       * @description 前台的站內路徑，不含語系
+       * @example /order/pickup/biru
+       */
+      actionPath: string | null;
+    };
+    TestEmailCampaignDto: {
+      /** @enum {string} */
+      lang: "en" | "ja" | "ko" | "zh-CN" | "zh-TW";
+    };
+    SendEmailCampaignDto: {
+      /**
+       * Format: date-time
+       * @description 預約寄送的時間；未帶為立即寄出
+       */
+      scheduledAt?: string;
     };
     CreatePromotionDto: {
       /**
@@ -28562,6 +28809,60 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["AttendanceParentalReturnRecordResponseDto"];
         };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  EmailSubscriptionsController_confirm: {
+    parameters: {
+      query: {
+        /** @description 行銷信取消訂閱連結裡的簽章 */
+        token: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  EmailSubscriptionsController_unsubscribe: {
+    parameters: {
+      query: {
+        /** @description 行銷信取消訂閱連結裡的簽章 */
+        token: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Internal server error */
       500: {
@@ -42323,6 +42624,38 @@ export interface operations {
       };
     };
   };
+  OrganizationOpeningController_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateOrganizationOpeningDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OrganizationResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   OrganizationOperatingTypeController_get: {
     parameters: {
       query?: never;
@@ -43862,6 +44195,236 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["PartnerResultsPageDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  EmailCampaignsController_findAll: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EmailCampaignListResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  EmailCampaignsController_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SaveEmailCampaignDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EmailCampaignResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  EmailCampaignsController_audience: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EmailCampaignAudienceDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  EmailCampaignsController_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        emailCampaignId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SaveEmailCampaignDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EmailCampaignResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  EmailCampaignsController_remove: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        emailCampaignId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  EmailCampaignsController_sendTest: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        emailCampaignId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["TestEmailCampaignDto"];
+      };
+    };
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  EmailCampaignsController_send: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        emailCampaignId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SendEmailCampaignDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EmailCampaignResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  EmailCampaignsController_cancel: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        emailCampaignId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EmailCampaignResponseDto"];
         };
       };
       /** @description Internal server error */
@@ -49556,6 +50119,7 @@ export const auditResourceValues: ReadonlyArray<
   "partner",
   "partnerCommissionPlan",
   "announcement",
+  "emailCampaign",
   "employee",
   "attendanceSetting",
   "healthCheck",
@@ -51446,6 +52010,12 @@ export const partnerCommissionTypeValues: ReadonlyArray<
 export const partnerPayeeTypeValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["PartnerPayeeType"]
 > = ["company", "nonResidentIndividual", "residentIndividual"];
+export const emailCampaignStatusValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["EmailCampaignStatus"]
+> = ["draft", "scheduled", "sending", "completed", "cancelled"];
+export const testEmailCampaignDtoLangValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["TestEmailCampaignDto"]["lang"]
+> = ["en", "ja", "ko", "zh-CN", "zh-TW"];
 export const pushSubscriptionAppValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["PushSubscriptionApp"]
 > = ["storefront", "admin"];

@@ -16,6 +16,8 @@ import DeleteOrganizationConfirm, {
 } from "./DeleteOrganizationConfirm";
 import UpdateOrganizationDialog from "./UpdateOrganizationDialog";
 
+import { toStoreDate } from "@/app/[locale]/(app)/(dashboard)/reports/definitions";
+
 import DataGrid from "@/components/DataGrid";
 
 import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
@@ -559,17 +561,31 @@ const Organizations = ({
         field: "closedAt",
         headerName: tOrganizations("status.label"),
         renderCell: ({
-          row: { closedAt },
+          row: { closedAt, comingSoon },
           value,
-        }: GridRenderCellParams<MyOrganization>) => (
+        }: GridRenderCellParams<OrganizationRow>) => (
           <Chip
-            color={closedAt ? "default" : "success"}
+            color={closedAt ? "default" : comingSoon ? "info" : "success"}
             label={value}
             size="small"
           />
         ),
-        valueGetter: (value: MyOrganization["closedAt"]) =>
-          tOrganizations(value ? "status.closed" : "status.open"),
+        valueGetter: (
+          value: OrganizationRow["closedAt"],
+          { comingSoon, openingDate }: OrganizationRow,
+        ) => {
+          if (value) return tOrganizations("status.closed");
+          if (!comingSoon) return tOrganizations("status.open");
+
+          return openingDate
+            ? tOrganizations("status.opensOn", {
+                date: format.dateTime(
+                  toStoreDate(openingDate).toDate(),
+                  "date",
+                ),
+              })
+            : tOrganizations("status.comingSoon");
+        },
       },
       ...(hasMembershipColumn
         ? [

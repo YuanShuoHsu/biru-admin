@@ -553,6 +553,24 @@
     "label": "組織名",
     "placeholder": "あなたの組織名を入力してください"
   },
+  "opening": {
+    "actions": {
+      "updateOpening": {
+        "success": "{name} の開業設定を更新しました",
+        "title": "開業設定を編集"
+      }
+    },
+    "comingSoon": {
+      "hint": "サイトに「近日オープン」と表示され、注文・順番待ち・回数券の購入はまだできません。メニューや設定は先に準備できます。",
+      "label": "開業前"
+    },
+    "label": "開業",
+    "openingDate": {
+      "empty": "未設定",
+      "hint": "この日になると自動で営業を開始します。未定の場合は空欄にすると「近日オープン」と表示されます。",
+      "label": "開業日"
+    }
+  },
   "operatingType": {
     "label": "経営形態",
     "options": {
@@ -706,7 +724,9 @@
   "status": {
     "label": "ステータス",
     "open": "営業中",
-    "closed": "営業終了"
+    "closed": "営業終了",
+    "comingSoon": "近日オープン",
+    "opensOn": "{date} オープン"
   },
   "tablets": {
     "label": "タブレット",
