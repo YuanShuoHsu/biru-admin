@@ -578,6 +578,9 @@
   "wifiPassword": {
     "invalid": "The Wi-Fi password must be up to 63 English letters, numbers, spaces or symbols, or a 64-digit hex key. Leave it empty for an open network."
   },
+  "orderLabelSize": {
+    "invalid": "Enter a whole number from {min} to {max}."
+  },
   "inventoryNote": {
     "maxLength": "Note cannot exceed 500 characters."
   },

@@ -257,6 +257,26 @@
       "renameSuccess": "Renamed the station to \"{name}\""
     },
     "label": "In-store ordering",
+    "orderLabel": {
+      "autoPrint": {
+        "helperText": "When off, labels aren't printed when preparation starts.",
+        "label": "Print automatically",
+        "off": "Off",
+        "on": "On"
+      },
+      "description": "When preparation of a takeout order (counter, pickup, or drive-thru) starts, one label is printed for each cup or portion to stick on it. Dine-in orders aren't labeled.",
+      "heightMm": "Label height (mm)",
+      "label": "Takeout labels",
+      "previewAlt": "Label preview",
+      "printerNotSupported": "Label printers can't be connected yet. For now, set the label size and check the content here.",
+      "size": {
+        "label": "Label size",
+        "value": "{width} × {height} mm (W × H)"
+      },
+      "success": "Label settings updated",
+      "update": "Set up labels",
+      "widthMm": "Label width (mm)"
+    },
     "print": {
       "allTables": "Print all table cards",
       "allTablesConfirm": "The invoice printer will print {count, plural, one {# table card} other {# table cards}} (58×90 mm), one per table, in the language you're using now. Print them?",

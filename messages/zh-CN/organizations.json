@@ -257,6 +257,26 @@
       "renameSuccess": "已将工作站改名为“{name}”"
     },
     "label": "现场点餐",
+    "orderLabel": {
+      "autoPrint": {
+        "helperText": "关闭后，订单开始制作时不会自动打印。",
+        "label": "自动打印",
+        "off": "关闭",
+        "on": "开启"
+      },
+      "description": "外带订单（现场外带、线上自取、得来速）开始制作时，每一杯、每一份各打印一张，贴在杯子或餐盒上。堂食不打印。",
+      "heightMm": "标签高度（mm）",
+      "label": "外带杯贴",
+      "previewAlt": "杯贴预览",
+      "printerNotSupported": "目前还不能连接标签机，这里先设置标签尺寸并确认内容。",
+      "size": {
+        "label": "标签尺寸",
+        "value": "宽 {width} × 高 {height} mm"
+      },
+      "success": "已更新杯贴设置",
+      "update": "设置杯贴",
+      "widthMm": "标签宽度（mm）"
+    },
     "print": {
       "allTables": "打印全部桌卡",
       "allTablesConfirm": "发票打印机会打印 {count} 张 58×90 mm 桌卡，一桌一张，文字使用后台当前的语言。确定要打印吗？",

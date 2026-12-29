@@ -128,6 +128,9 @@
     "isActive": "有効",
     "items": "返金商品",
     "keptAt": "お客様の来店確認日時",
+    "labelAutoPrint": "ラベルの自動印刷",
+    "labelHeightMm": "ラベルの高さ（mm）",
+    "labelWidthMm": "ラベルの幅（mm）",
     "leaderboardConsentAt": "ランキングでの公開に同意した日時",
     "locale": "言語",
     "logo": "ロゴ",
@@ -289,6 +292,7 @@
   "platform": "プラットフォーム",
   "printerPurpose": {
     "invoice": "インボイス",
+    "label": "ラベル",
     "orderTicket": "オーダー伝票"
   },
   "purchaseOrderSource": {

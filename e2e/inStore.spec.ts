@@ -1,4 +1,4 @@
-import { type Page, expect } from "@playwright/test";
+import { type Locator, type Page, expect } from "@playwright/test";
 
 import { API_URL, getJson } from "./catalogItems";
 import { confirmDialog, openDialog } from "./dialogs";
@@ -215,4 +215,41 @@ test("sets the Wi-Fi printed on the table cards and clears it", async ({
 
   await save("", "");
   await expect(card).toContainText("Not set");
+});
+
+test("sets the takeout label size with a live preview and turns printing off", async ({
+  page,
+  store: { slug },
+  storeAdmin,
+}) => {
+  const widthOf = (image: Locator) =>
+    image.evaluate((element: HTMLImageElement) => element.naturalWidth);
+
+  await openInStore(page, slug);
+  const card = cardOf(page, "Takeout labels");
+  await expect(card).toContainText("Label size: 40 × 30 mm (W × H)");
+  await expect.poll(() => widthOf(card.getByRole("img"))).toBe(320);
+
+  const dialog = await openDialog(page, "Set up labels");
+  const width = dialog.getByRole("textbox", { name: "Label width (mm)" });
+  await width.fill("50");
+  await expect.poll(() => widthOf(dialog.getByRole("img"))).toBe(400);
+
+  await width.fill("60");
+  await dialog.getByRole("switch", { name: "Print automatically" }).click();
+  await dialog.getByRole("button", { name: "Confirm" }).click();
+  await expect(
+    dialog.getByText("Enter a whole number from 30 to 54."),
+  ).toBeVisible();
+
+  await width.fill("50");
+  await confirmDialog(page, "Set up labels");
+  await expect(card).toContainText("Label size: 50 × 30 mm (W × H)");
+  await expect(card).toContainText("Print automatically: Off");
+  expect(
+    await getJson(
+      storeAdmin,
+      `${API_URL}/api/organizations/${slug}/order-label-setting`,
+    ),
+  ).toEqual({ autoPrint: false, heightMm: 30, widthMm: 50 });
 });

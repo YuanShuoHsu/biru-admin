@@ -257,6 +257,26 @@
       "renameSuccess": "已將工作站改名為「{name}」"
     },
     "label": "現場點餐",
+    "orderLabel": {
+      "autoPrint": {
+        "helperText": "關閉後，訂單開始製作時不會自動列印。",
+        "label": "自動列印",
+        "off": "關閉",
+        "on": "開啟"
+      },
+      "description": "外帶訂單（現場外帶、線上自取、得來速）開始製作時，每一杯、每一份各印一張，貼在杯子或餐盒上。內用不印。",
+      "heightMm": "標籤高度（mm）",
+      "label": "外帶杯貼",
+      "previewAlt": "杯貼預覽",
+      "printerNotSupported": "目前還不能連接標籤機，這裡先設定標籤尺寸並確認內容。",
+      "size": {
+        "label": "標籤尺寸",
+        "value": "寬 {width} × 高 {height} mm"
+      },
+      "success": "已更新杯貼設定",
+      "update": "設定杯貼",
+      "widthMm": "標籤寬度（mm）"
+    },
     "print": {
       "allTables": "列印全部桌卡",
       "allTablesConfirm": "發票印表機會印出 {count} 張 58×90 mm 桌卡，一桌一張，文字用後台目前的語言。確定要列印嗎？",

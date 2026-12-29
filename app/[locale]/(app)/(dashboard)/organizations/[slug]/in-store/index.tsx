@@ -11,7 +11,11 @@ import {
   type KitchenStationForm,
   useKitchenStationFormSchema,
 } from "./definitions";
+import OrderLabelPreview from "./OrderLabelPreview";
 import RenameKitchenStationDialog from "./RenameKitchenStationDialog";
+import UpdateOrderLabelDialog, {
+  UPDATE_ORDER_LABEL_FORM_ID,
+} from "./UpdateOrderLabelDialog";
 import UpdateWifiDialog from "./UpdateWifiDialog";
 
 import CopyField from "@/components/CopyField";
@@ -51,6 +55,7 @@ import type {
 import type {
   DiningTablesResponse,
   InvoicePrinterSetting,
+  OrderLabelSetting,
   OrganizationResponse,
   OrganizationWifi,
   PrinterCredentials,
@@ -788,6 +793,90 @@ const InvoicePrinterCard = ({
   );
 };
 
+interface OrderLabelCardProps {
+  closed: boolean;
+  organizationSlug: string;
+}
+
+const OrderLabelCard = ({ closed, organizationSlug }: OrderLabelCardProps) => {
+  const { setDialog } = useDialogStore((state) => state);
+
+  const tCommon = useTranslations("common");
+  const tOrganizations = useTranslations("organizations");
+
+  const settingUrl = `/api/organizations/${organizationSlug}/order-label-setting`;
+
+  const { data, error, mutate } = useSWR<OrderLabelSetting>(settingUrl);
+
+  const handleUpdate = (setting: OrderLabelSetting) =>
+    setDialog({
+      content: (
+        <UpdateOrderLabelDialog
+          onUpdated={(updated) => mutate(updated, { revalidate: false })}
+          setting={setting}
+          settingUrl={settingUrl}
+        />
+      ),
+      formId: UPDATE_ORDER_LABEL_FORM_ID,
+      open: true,
+      title: tOrganizations("inStore.orderLabel.update"),
+    });
+
+  return (
+    <Card variant="outlined">
+      <StyledCardContent>
+        <BoldTypography color="textSecondary" variant="subtitle2">
+          {tOrganizations("inStore.orderLabel.label")}
+        </BoldTypography>
+        <Typography variant="body2">
+          {tOrganizations("inStore.orderLabel.description")}
+        </Typography>
+        <Alert severity="info">
+          {tOrganizations("inStore.orderLabel.printerNotSupported")}
+        </Alert>
+        {!data && error && <ErrorAlert onRetry={() => mutate()} />}
+        {data && (
+          <>
+            <Stack>
+              <Typography variant="body2">
+                {tOrganizations("inStore.orderLabel.size.label")}
+                {tCommon("colon")}
+                {tOrganizations("inStore.orderLabel.size.value", {
+                  height: data.heightMm,
+                  width: data.widthMm,
+                })}
+              </Typography>
+              <Typography variant="body2">
+                {tOrganizations("inStore.orderLabel.autoPrint.label")}
+                {tCommon("colon")}
+                {tOrganizations(
+                  data.autoPrint
+                    ? "inStore.orderLabel.autoPrint.on"
+                    : "inStore.orderLabel.autoPrint.off",
+                )}
+              </Typography>
+            </Stack>
+            <OrderLabelPreview
+              heightMm={data.heightMm}
+              settingUrl={settingUrl}
+              widthMm={data.widthMm}
+            />
+            <ActionsStack direction="row">
+              <Button
+                disabled={closed}
+                onClick={() => handleUpdate(data)}
+                variant="outlined"
+              >
+                {tOrganizations("inStore.orderLabel.update")}
+              </Button>
+            </ActionsStack>
+          </>
+        )}
+      </StyledCardContent>
+    </Card>
+  );
+};
+
 interface KitchenStationItemProps {
   closed: boolean;
   onChanged: () => Promise<unknown>;
@@ -998,6 +1087,7 @@ const OrganizationsSlugInStore = ({
       <WaitlistQrCodeCard organizationSlug={organizationSlug} />
       <OrderQrSecretCard closed={closed} organizationSlug={organizationSlug} />
       <InvoicePrinterCard closed={closed} organizationSlug={organizationSlug} />
+      <OrderLabelCard closed={closed} organizationSlug={organizationSlug} />
       <KitchenStationsCard
         closed={closed}
         organizationSlug={organizationSlug}

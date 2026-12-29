@@ -33,6 +33,8 @@ export type InvoicePrinterStatus =
 export type MyOrganization = components["schemas"]["MyOrganizationListItemDto"];
 export type OperatingTypeResponse =
   components["schemas"]["OperatingTypeResponseDto"];
+export type OrderLabelPreview = components["schemas"]["OrderLabelPreviewDto"];
+export type OrderLabelSetting = components["schemas"]["OrderLabelSettingDto"];
 export type OrganizationOperatingType =
   components["schemas"]["OrganizationOperatingType"];
 export type OrganizationResponse =

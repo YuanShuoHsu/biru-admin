@@ -128,6 +128,9 @@
     "isActive": "启用",
     "items": "退款品项",
     "keptAt": "客人确认会来的时间",
+    "labelAutoPrint": "杯贴自动打印",
+    "labelHeightMm": "杯贴高度（mm）",
+    "labelWidthMm": "杯贴宽度（mm）",
     "leaderboardConsentAt": "同意公开排行榜身份的时间",
     "locale": "语言",
     "logo": "商标",
@@ -289,6 +292,7 @@
   "platform": "平台",
   "printerPurpose": {
     "invoice": "发票",
+    "label": "杯贴",
     "orderTicket": "工作单"
   },
   "purchaseOrderSource": {

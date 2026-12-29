@@ -257,6 +257,26 @@
       "renameSuccess": "스테이션 이름을 '{name}'(으)로 변경했습니다"
     },
     "label": "매장 주문",
+    "orderLabel": {
+      "autoPrint": {
+        "helperText": "끄면 제조가 시작될 때 자동으로 인쇄되지 않습니다.",
+        "label": "자동 인쇄",
+        "off": "꺼짐",
+        "on": "켜짐"
+      },
+      "description": "포장 주문(매장 포장, 온라인 픽업, 드라이브스루)의 제조가 시작되면 한 잔, 한 개마다 한 장씩 인쇄해 컵이나 용기에 붙입니다. 매장 식사는 인쇄하지 않습니다.",
+      "heightMm": "라벨 높이(mm)",
+      "label": "포장용 라벨",
+      "previewAlt": "라벨 미리보기",
+      "printerNotSupported": "아직 라벨 프린터를 연결할 수 없습니다. 여기서는 라벨 크기를 설정하고 내용을 확인할 수 있습니다.",
+      "size": {
+        "label": "라벨 크기",
+        "value": "너비 {width} × 높이 {height} mm"
+      },
+      "success": "라벨 설정을 업데이트했습니다",
+      "update": "라벨 설정",
+      "widthMm": "라벨 너비(mm)"
+    },
     "print": {
       "allTables": "모든 테이블 카드 인쇄",
       "allTablesConfirm": "세금계산서 프린터로 58×90 mm 테이블 카드 {count}장을 테이블마다 한 장씩 인쇄합니다. 문구는 현재 표시 언어로 인쇄됩니다. 인쇄할까요?",

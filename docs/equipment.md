@@ -175,17 +175,17 @@
 
 ## 貼標機候選
 
-> **尚未決定。** 條件是印表機能自己連到雲端取單（不需要店內電腦）且協定有公開文件、台灣買得到、台灣業界常用、能用台灣常見貼紙；目前沒有一台四項都確認，逐項查齊後再定。
+> **尚未決定。** 條件是印表機能自己連到我們的系統取單（店裡不放電腦）、台灣買得到、能用台灣常見貼紙。mC-Label2 可以直連，但台灣查不到售價與現貨；DH220 台灣買得到，但要加一個小型轉接裝置。採購前再查一次：mC-Label2 台灣有貨就選它，沒有就選 DH220 加轉接裝置。
 
-| 品牌  | 型號                                                                      | 雲端取單的公開文件                                                                          | 台灣買得到   | 台灣業界常用                      | 台灣常見貼紙             |
-| ----- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ------------ | --------------------------------- | ------------------------ |
-| TSC   | [DH220](https://emea.tscprinters.com/node/28952)（乙太網路版，非 DH220E） | [CloudConnect](https://apac.tscprinters.com/en/tsc-cloudconnect) 私有雲沒有公開文件         | 可以         | 同家族 TDP-225 是飲料店常見杯貼機 | 可以                     |
-| Epson | [TM-L100](https://www3.epson.com.hk/en/products/tm-l100-501)              | 有（Server Direct Print，與發票機相同）                                                     | 查不到       | 否                                | 不行（只能用免底紙標籤） |
-| Star  | [mC-Label3](https://www.star-m.jp/prjump/000176.html)                     | 有（[CloudPRNT](https://star-m.jp/products/s_print/sdk/StarCloudPRNT/manual/en/test.html)） | 查不到販售頁 | Star 是台灣 POS 主流品牌          | 可以                     |
+| 品牌 | 型號                                                                                                                                 | 連線方式                                                                                                                                                             | 單價（TWD）                                                                                     | 台灣購買與維修                                                                      | 標籤寬                                                                               | 解析度  | 裁切與剝離                            |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | ------- | ------------------------------------- |
+| Star | [mC-Label2](https://www.sankotriple.com.tw/Triple/mCLabel2.htm)（2025 年 9 月[開賣](https://star-m.jp/eng/news/5956/)）              | 直連（[CloudPRNT](https://star-m.jp/products/s_print/sdk/StarCloudPRNT/manual/en/protocol-reference/common-spec-reference/content-mediatypes/index.html)，可收 PNG） | 查不到；美國 [US$449.91 起](https://www.touchwindow.com/c/StarmCLabel2.html)                    | 大睿有產品頁與[維修窗口](http://www.sankotriple.com.tw/TRMA.htm)，查不到現貨與 BSMI | [底紙 24.5–59.5mm](https://www.starasia.com.hk/Download/Manual/mc-label2_spc_en.pdf) | 300 dpi | 台灣列的 LBL 版只能手撕，標準版有裁刀 |
+| TSC  | [DH220](https://cdn.hstatic.net/files/200000985110/file/th_dh_series_en_web_20240102_2.pdf)（內建有線網路；DH220E 只有 USB，不能買） | 要加轉接裝置（例如 [Raspberry Pi Zero 2 W 套件](https://piepie.com.tw/product/raspberry-pi-zero-2-w-complete-kit)，1,815 未稅）                                      | [6,699](https://feebee.com.tw/s/tsc%20tdp-225/)～[7,999](https://biggo.com.tw/s/TSC%20TDP-225/) | 賣場買得到；原廠規格寫主機保固 2 年、有 BSMI                                        | 15–60mm                                                                              | 203 dpi | 可選配剝離模組或裁刀，價格未查到      |
 
-- TSC：要問私有雲協定文件或 UniPRT SDK 能否取得（TSC 台灣 +886 2 2218 6789、apac_sales@tscprinters.com）
-- Epson：要問台灣愛普生能否專案供應，以及測試耗材（Iconex 9023-2576、UPM Raflatac RL50／RL52）台灣能否取得
-- Star：要問台灣代理或 POS 經銷商能否供應、價格與保固
+- 飲料店常見的 TDP-225 [已在 2025 年底停產](https://apac.tscprinters.com/en/discontinued-products)，後繼機是 DH220。
+- 不採用：Epson TM-L100 只能用免底紙標籤，台灣查無賣家；Star mC-Label3 是較寬的 3 吋機（約 2023 年），台灣查不到販售頁。
+- 貼紙：兩台都是感熱列印，不需要碳帶。[40×30mm、每卷 1,200 張](https://www.winsmaker.com/products/%E7%86%B1%E6%84%9F%E8%B2%BC%E7%B4%99-40-30mm-40m-1200%E5%BC%B5-100%E5%8D%B7-1%E5%90%8B%E8%8A%AF-%E5%8F%B0%E7%81%A3%E8%A3%BD)（紙芯 26mm、捲徑 90mm，100 卷 7,500）兩台都裝得下。冰杯結露與熱杯的黏性待實貼確認。
+- 待確認：mC-Label2 的台灣售價、現貨、保固期限與 BSMI；DH220 缺紙、開蓋狀態能否由轉接裝置讀回。
 
 ## 其他
 

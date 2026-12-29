@@ -7115,6 +7115,75 @@ export interface paths {
     patch: operations["OperatingCostsController_update"];
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/order-label-setting": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 門市的外帶杯貼設定 */
+    get: operations["OrderLabelsController_setting"];
+    /** 設定外帶杯貼的尺寸與是否自動列印 */
+    put: operations["OrderLabelsController_updateSetting"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/order-label-setting/preview": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 以指定尺寸預覽範例杯貼 */
+    get: operations["OrderLabelsController_preview"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/orders/{orderId}/labels": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 訂單的杯貼與列印狀態；內用或還沒開始製作的為空 */
+    get: operations["OrderLabelsController_list"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/orders/{orderId}/labels/print": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 補印杯貼；還在排隊或列印中的不會多印 */
+    post: operations["OrderLabelsController_print"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/users/me/organization-stats": {
     parameters: {
       query?: never;
@@ -15549,7 +15618,7 @@ export interface components {
       reason?: string;
     };
     /** @enum {string} */
-    PrinterPurpose: "invoice";
+    PrinterPurpose: "invoice" | "label";
     PrinterDto: {
       id: string;
       purpose: components["schemas"]["PrinterPurpose"];
@@ -18906,6 +18975,8 @@ export interface components {
       | "invalidTable"
       | "invoicePrinterNotConfigured"
       | "invoicePrinterOffline"
+      | "labelPrinterNotConfigured"
+      | "labelPrinterOffline"
       | "memberEligibleQuantityExceeded"
       | "menuChanged"
       | "menuItemInsufficientStock"
@@ -18922,6 +18993,7 @@ export interface components {
       | "orderDetailNotPrintable"
       | "orderExportTooLarge"
       | "orderItemNotFound"
+      | "orderLabelsNotPrintable"
       | "orderNotDelivered"
       | "orderNotFound"
       | "orderQrSecretNeverRotated"
@@ -20151,6 +20223,51 @@ export interface components {
       /** @description 這筆成本有開給本店的統一發票，5% 進項稅可扣抵，損益平衡以未稅金額計算；人事不能為 true */
       inputTaxDeductible?: boolean;
       note?: string | null;
+    };
+    OrderLabelSettingDto: {
+      /** @description 標籤寬度（mm） */
+      widthMm: number;
+      /** @description 標籤高度（mm） */
+      heightMm: number;
+      /** @description 訂單開始製作時自動列印 */
+      autoPrint: boolean;
+    };
+    OrderLabelPreviewDto: {
+      /** @description 範例杯貼的 PNG（data URL），與實際列印相同 */
+      image: string;
+    };
+    OrderLabelDto: {
+      /** @description 0 為品項本身，n 為第 n 個加購或套餐選項 */
+      part: number;
+      /** @description 同一品項的第幾份 */
+      unit: number;
+      /** @description 整張訂單的第幾張 */
+      index: number;
+      /** @description 整張訂單的總張數 */
+      count: number;
+      /** @description 最近一次列印的狀態，還沒印過為 null */
+      status: components["schemas"]["PrintJobStatus"] | null;
+      name: string;
+      details: string[];
+      orderItemId: string;
+    };
+    OrderLabelsDto: {
+      /** @description 門市已設定標籤機 */
+      configured: boolean;
+      /** @description 有標籤機在線 */
+      online: boolean;
+      labels: components["schemas"]["OrderLabelDto"][];
+    };
+    OrderLabelKeyDto: {
+      /** @description 0 為品項本身，n 為第 n 個加購或套餐選項 */
+      part: number;
+      /** @description 同一品項的第幾份 */
+      unit: number;
+      orderItemId: string;
+    };
+    PrintOrderLabelsDto: {
+      /** @description 要補印的杯貼；不帶則整張訂單 */
+      labels?: components["schemas"]["OrderLabelKeyDto"][];
     };
     OrganizationStatsBucketDto: {
       /** Format: date-time */
@@ -39800,6 +39917,159 @@ export interface operations {
       };
     };
   };
+  OrderLabelsController_setting: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OrderLabelSettingDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  OrderLabelsController_updateSetting: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["OrderLabelSettingDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OrderLabelSettingDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  OrderLabelsController_preview: {
+    parameters: {
+      query: {
+        /** @description 標籤寬度（mm） */
+        widthMm: number;
+        /** @description 標籤高度（mm） */
+        heightMm: number;
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OrderLabelPreviewDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  OrderLabelsController_list: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        orderId: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OrderLabelsDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  OrderLabelsController_print: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        orderId: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PrintOrderLabelsDto"];
+      };
+    };
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   MyOrganizationStatsController_getStats: {
     parameters: {
       query: {
@@ -47139,7 +47409,7 @@ export const staffRefundReasonCodeValues: ReadonlyArray<
 ];
 export const printerPurposeValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["PrinterPurpose"]
-> = ["invoice"];
+> = ["invoice", "label"];
 export const ingredientFilterFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["IngredientFilterField"]
 > = [
@@ -47638,6 +47908,8 @@ export const orderErrorCodeValues: ReadonlyArray<
   "invalidTable",
   "invoicePrinterNotConfigured",
   "invoicePrinterOffline",
+  "labelPrinterNotConfigured",
+  "labelPrinterOffline",
   "memberEligibleQuantityExceeded",
   "menuChanged",
   "menuItemInsufficientStock",
@@ -47654,6 +47926,7 @@ export const orderErrorCodeValues: ReadonlyArray<
   "orderDetailNotPrintable",
   "orderExportTooLarge",
   "orderItemNotFound",
+  "orderLabelsNotPrintable",
   "orderNotDelivered",
   "orderNotFound",
   "orderQrSecretNeverRotated",
