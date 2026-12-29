@@ -23,7 +23,14 @@ export type BusinessDay = components["schemas"]["BusinessDayResponseDto"];
 export type ImportResult = components["schemas"]["ImportResultDto"];
 export type ImportRowResult = components["schemas"]["ImportRowResultDto"];
 export type Ingredient = components["schemas"]["IngredientResponseDto"];
+export type IngredientIncident =
+  components["schemas"]["IngredientIncidentResponseDto"];
+export type IngredientIncidentListResponse =
+  components["schemas"]["IngredientIncidentListResponseDto"];
 export type IngredientLot = components["schemas"]["IngredientLotResponseDto"];
+export type IngredientLotEntry = components["schemas"]["IngredientLotEntryDto"];
+export type IngredientLotEntryListResponse =
+  components["schemas"]["IngredientLotEntryListDto"];
 export type IngredientMenuItem = components["schemas"]["IngredientMenuItemDto"];
 export type IngredientPriceHistory =
   components["schemas"]["IngredientPriceHistoryResponseDto"];
@@ -51,6 +58,10 @@ export type InventoryTransaction =
   components["schemas"]["InventoryTransactionResponseDto"];
 export type InventoryTransactionListResponse =
   components["schemas"]["InventoryTransactionListResponseDto"];
+export type LotTrace = components["schemas"]["LotTraceResponseDto"];
+export type LotTraceScope = components["schemas"]["LotTraceScope"];
+export type OrderLot = components["schemas"]["OrderLotDto"];
+export type OrderLotTrace = components["schemas"]["OrderLotTraceResponseDto"];
 export type PurchaseOrder = components["schemas"]["PurchaseOrderResponseDto"];
 export type PurchaseOrderItem =
   components["schemas"]["PurchaseOrderItemResponseDto"];
@@ -89,6 +100,10 @@ export type SupplierPayablesResponse =
   components["schemas"]["SupplierPayablesResponseDto"];
 export type TakeawayPackaging =
   components["schemas"]["TakeawayPackagingResponseDto"];
+export type TracedLot = components["schemas"]["TracedLotDto"];
+export type TracedOrder = components["schemas"]["TracedOrderDto"];
+export type UntrackedIngredient =
+  components["schemas"]["UntrackedIngredientDto"];
 
 export type CreateIngredientDto = components["schemas"]["CreateIngredientDto"];
 export type CreatePurchaseOrderDto =
