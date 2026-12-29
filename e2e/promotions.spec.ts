@@ -19,6 +19,7 @@ import {
   rowOf,
 } from "./dialogs";
 import { createCashOrder } from "./orders";
+import { json } from "./staff";
 
 const PROMOTIONS_URL = `${API_URL}/api/promotions`;
 
@@ -114,6 +115,32 @@ test.describe("as a platform admin", () => {
         "View order details",
       );
       await expect(detail.getByText(`${name}: TWD 20 off each`)).toBeVisible();
+      await context.close();
+    });
+
+    await test.step("counts the paid order in the promotion report", async () => {
+      const { id } = await createCashOrder(playwright, newName(), {
+        itemName: catalog.name,
+      });
+      await json(
+        await platformAdmin.patch(
+          `${STORE_URL}/orders/transitions/OrderProcessing`,
+          { data: { orderIds: [id] } },
+        ),
+      );
+
+      const context = await browser.newContext({
+        storageState: storageStateOf("OWNER"),
+      });
+      const reports = await context.newPage();
+      await reports.goto(
+        `/en/reports?${new URLSearchParams({ organization: "e2e-store", tab: "promotions" })}`,
+      );
+      // 兩份各折 20 元，還沒付款的那張訂單不算
+      await expect(rowOf(reports, name)).toContainText("TWD 40");
+      await expect(
+        reports.getByRole("heading", { name: "Quiet hours" }),
+      ).toBeVisible();
       await context.close();
     });
 

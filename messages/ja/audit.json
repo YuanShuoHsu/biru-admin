@@ -143,6 +143,8 @@
     "maxPartySize": "最大人数",
     "maxRank": "上位何名",
     "maxSelectionCount": "最大選択数",
+    "mediaType": "メディアの種類",
+    "mediaUrl": "動画または 3D モデルの URL",
     "member": "メンバー",
     "memberRole": "組織での役割",
     "menu": "メニュー",

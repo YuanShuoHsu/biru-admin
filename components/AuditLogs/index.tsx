@@ -148,6 +148,8 @@ const FIELD_LABEL_KEYS = {
   "announcement.version": "field.announcementVersion",
   description: "field.description",
   image: "field.image",
+  mediaType: "field.mediaType",
+  mediaUrl: "field.mediaUrl",
   alt: "field.alt",
   brand: "field.brand",
   nutrition: "field.nutrition",

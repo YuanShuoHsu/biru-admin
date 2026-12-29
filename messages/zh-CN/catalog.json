@@ -210,6 +210,7 @@
     },
     "helperText": "第一张是封面，菜单列表、购物车和订单都用它。封面之外最多 {max} 个，顾客点开品项时可以左右滑动查看。视频最长 {maxSeconds} 秒，会自动转成网页用的格式；3D 模型请用 .glb 文件。",
     "max": "封面之外最多 {max} 个，多出的没有加入。",
+    "maxSingle": "只能放一个，多出的没有加入。",
     "move": "拖动排序",
     "playVideo": "播放视频",
     "preview": "预览",
@@ -217,6 +218,11 @@
     "replace": "更换文件",
     "replaceImage": "更换预览图",
     "setAsCover": "设为封面",
+    "types": {
+      "image": "图片",
+      "model": "3D 模型",
+      "video": "视频"
+    },
     "viewModel": "查看 3D 模型"
   },
   "modifierGroups": {

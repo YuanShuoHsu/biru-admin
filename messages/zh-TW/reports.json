@@ -254,6 +254,16 @@
     },
     "unpricedItems": "有 {count, number} 個品項沒有食譜或食譜有未定價的食材，成本未設定，未列入四象限與門檻計算。"
   },
+  "offPeakHours": {
+    "average": "平均每小時 {count, number} 張訂單",
+    "insufficient": "訂單還不夠多，或營業還不到 4 週，暫時無法判斷離峰時段。",
+    "legend": "框起來的是建議時段",
+    "none": "沒有明顯的離峰時段。",
+    "note": "依 {since}–{until} 的下單時間計算每小時平均訂單數，不含員工訂單和購買預購券。單量不到平均一半、而且連續 2 小時以上才會建議。",
+    "suggested": "可以考慮辦促銷的時段：{hours}",
+    "table": "各星期每小時的平均訂單數",
+    "title": "離峰時段建議"
+  },
   "operatingCosts": {
     "actions": {
       "create": {
@@ -322,6 +332,13 @@
     "total": "人事成本",
     "unpublished": "另有 {count} 位當月在職的員工沒有已發給員工的薪資單，未計入。"
   },
+  "promotions": {
+    "discount": "折扣總額",
+    "name": "促銷名稱",
+    "note": "折扣總額是客人因促銷少付的金額，不含優惠券、員工折扣和員工餐。退款的份數與折扣在退款當天扣回。",
+    "orders": "使用訂單數",
+    "quantity": "折扣份數"
+  },
   "referrals": {
     "label": "推薦好友",
     "report": {
@@ -375,6 +392,7 @@
     "refunded": "退款",
     "refundedQuantity": "退款份數",
     "revenue": "營收",
+    "staffSales": "其中員工銷售",
     "total": "合計"
   },
   "since": "開始日期",
@@ -398,6 +416,7 @@
     "invoices": "發票",
     "menuEngineering": "品項獲利",
     "personnel": "人事成本",
+    "promotions": "自動促銷",
     "sales": "銷售",
     "staffMeals": "員工伙食"
   },

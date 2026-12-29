@@ -143,6 +143,8 @@
     "maxPartySize": "最多人數",
     "maxRank": "前幾名",
     "maxSelectionCount": "最多選擇數量",
+    "mediaType": "媒體類型",
+    "mediaUrl": "影片或 3D 模型網址",
     "member": "成員",
     "memberRole": "組織角色",
     "menu": "菜單",

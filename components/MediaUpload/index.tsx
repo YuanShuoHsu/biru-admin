@@ -87,10 +87,12 @@ const SortableFrame = styled("li", {
   opacity: isDragging ? 0.5 : 1,
 }));
 
-const MediaImage = styled(Avatar)(({ theme }) => ({
+const MediaImage = styled(Avatar, {
+  shouldForwardProp: (prop) => prop !== "aspectRatio",
+})<{ aspectRatio: string }>(({ aspectRatio, theme }) => ({
   width: "100%",
   height: "auto",
-  aspectRatio: "16/9",
+  aspectRatio,
   borderRadius: theme.shape.borderRadius,
 }));
 
@@ -199,6 +201,7 @@ const FileIconButton = ({
 
 interface MediaItemProps {
   alt: string;
+  aspectRatio?: string;
   media: CatalogMediaValue;
   onPreview: () => void;
   onRemove: () => void;
@@ -209,6 +212,7 @@ interface MediaItemProps {
 
 const MediaItem = ({
   alt,
+  aspectRatio = "16/9",
   media: { image, type },
   onPreview,
   onRemove,
@@ -226,6 +230,7 @@ const MediaItem = ({
     <>
       <MediaImage
         alt={alt}
+        aspectRatio={aspectRatio}
         slotProps={{ img: { draggable: false } }}
         src={image}
         variant="square"
@@ -319,11 +324,22 @@ const SortableMediaItem = ({
 };
 
 interface MediaUploadProps {
+  aspectRatio?: string;
+  error?: string;
+  helperText?: string;
   onChange: (media: CatalogMediaValue[]) => void;
+  single?: boolean;
   value: CatalogMediaValue[];
 }
 
-const MediaUpload = ({ onChange, value }: MediaUploadProps) => {
+const MediaUpload = ({
+  aspectRatio,
+  error,
+  helperText,
+  onChange,
+  single = false,
+  value,
+}: MediaUploadProps) => {
   const [conversion, setConversion] = useState<{
     controller: AbortController;
     progress: number;
@@ -336,6 +352,9 @@ const MediaUpload = ({ onChange, value }: MediaUploadProps) => {
   const tCommon = useTranslations("common");
 
   const [cover, ...media] = value;
+  const maxItems = single ? 1 : MAX_CATALOG_MEDIA + 1;
+  const arrange = (items: CatalogMediaValue[]) =>
+    (single ? items : withCover(items)).slice(0, maxItems);
   const altOf = (index: number) => `${tCommon("image.label")} ${index + 1}`;
 
   const showError = (error: unknown) =>
@@ -381,11 +400,14 @@ const MediaUpload = ({ onChange, value }: MediaUploadProps) => {
   };
 
   const handleAdd = async (files: File[]) => {
-    const accepted = files.slice(0, MAX_CATALOG_MEDIA + 1 - value.length);
+    const accepted = files.slice(0, maxItems - value.length);
     if (accepted.length < files.length)
-      enqueueSnackbar(tCatalog("media.max", { max: MAX_CATALOG_MEDIA }), {
-        variant: "warning",
-      });
+      enqueueSnackbar(
+        single
+          ? tCatalog("media.maxSingle")
+          : tCatalog("media.max", { max: MAX_CATALOG_MEDIA }),
+        { variant: "warning" },
+      );
     if (!accepted.length) return;
 
     const added = new Map(
@@ -394,7 +416,7 @@ const MediaUpload = ({ onChange, value }: MediaUploadProps) => {
         item,
       ]),
     );
-    onChange(withCover([...added.values()]).slice(0, MAX_CATALOG_MEDIA + 1));
+    onChange(arrange([...added.values()]));
   };
 
   const handleReplace = async (index: number, file: File) => {
@@ -403,9 +425,7 @@ const MediaUpload = ({ onChange, value }: MediaUploadProps) => {
       replaced &&
       !value.some((item) => mediaKeyOf(item) === mediaKeyOf(replaced))
     )
-      onChange(
-        withCover(value.with(index, replaced)).slice(0, MAX_CATALOG_MEDIA + 1),
-      );
+      onChange(arrange(value.with(index, replaced)));
   };
 
   const handleReplaceImage = async (index: number, file: File) => {
@@ -432,15 +452,17 @@ const MediaUpload = ({ onChange, value }: MediaUploadProps) => {
 
   const itemProps = (item: CatalogMediaValue, index: number) => ({
     alt: altOf(index),
+    aspectRatio,
     media: item,
     onPreview: () => setPreviewed(item),
-    onRemove: () => onChange(withCover(value.toSpliced(index, 1))),
+    onRemove: () => onChange(arrange(value.toSpliced(index, 1))),
     onReplace: (file: File) => void handleReplace(index, file),
     onReplaceImage: (file: File) => void handleReplaceImage(index, file),
   });
 
   return (
     <StyledFormControl
+      error={!!error}
       fullWidth
       onDragOver={(event: DragEvent) => event.preventDefault()}
       onDrop={(event: DragEvent) => {
@@ -451,7 +473,9 @@ const MediaUpload = ({ onChange, value }: MediaUploadProps) => {
       {cover && (
         <MediaFrame>
           <MediaItem {...itemProps(cover, 0)} />
-          <CoverChip label={tCatalog("media.cover")} size="small" />
+          {!single && (
+            <CoverChip label={tCatalog("media.cover")} size="small" />
+          )}
         </MediaFrame>
       )}
       {media.length > 0 && (
@@ -470,7 +494,7 @@ const MediaUpload = ({ onChange, value }: MediaUploadProps) => {
       )}
       <Button
         component="label"
-        disabled={value.length > MAX_CATALOG_MEDIA}
+        disabled={value.length >= maxItems}
         fullWidth
         loading={processing}
         loadingPosition="start"
@@ -482,8 +506,8 @@ const MediaUpload = ({ onChange, value }: MediaUploadProps) => {
         {tCatalog("media.add")}
         <VisuallyHiddenInput
           accept={CATALOG_MEDIA_ACCEPT}
-          disabled={processing || value.length > MAX_CATALOG_MEDIA}
-          multiple
+          disabled={processing || value.length >= maxItems}
+          multiple={!single}
           onChange={(event: ChangeEvent<HTMLInputElement>) => {
             const files = [...(event.target.files ?? [])];
             event.target.value = "";
@@ -505,10 +529,12 @@ const MediaUpload = ({ onChange, value }: MediaUploadProps) => {
         </ProgressStack>
       )}
       <FormHelperText>
-        {tCatalog("media.helperText", {
-          max: MAX_CATALOG_MEDIA,
-          maxSeconds: MAX_VIDEO_SECONDS,
-        })}
+        {error ??
+          helperText ??
+          tCatalog("media.helperText", {
+            max: MAX_CATALOG_MEDIA,
+            maxSeconds: MAX_VIDEO_SECONDS,
+          })}
       </FormHelperText>
       <MediaPreviewDialog
         label={tCatalog("media.preview")}
