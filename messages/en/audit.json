@@ -40,6 +40,13 @@
     "alt": "Alt text",
     "amount": "Refund amount",
     "amountPerPoint": "Spend per Cat Treat",
+    "announcementAudience": "Teams",
+    "announcementContent": "Content",
+    "announcementEndsOn": "End date",
+    "announcementRequiresRead": "Confirmation required",
+    "announcementStartsOn": "Start date",
+    "announcementTitle": "Title",
+    "announcementVersion": "Confirmation version",
     "availability": "Availability",
     "availableModes": "Available modes",
     "banExpires": "Ban expires",
@@ -315,6 +322,7 @@
     "unitPrice": "Unit price"
   },
   "resource": {
+    "announcement": "Announcement",
     "attendanceAvailability": "Availability",
     "attendanceRequest": "Attendance request",
     "attendanceSetting": "Clock-in, payday and insurance settings",

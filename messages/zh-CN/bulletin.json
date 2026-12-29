@@ -1,0 +1,151 @@
+{
+  "label": "公告与交接",
+  "announcements": {
+    "label": "店内公告",
+    "allRead": "公告都看完了。",
+    "brandWide": "所有门店",
+    "clockInTitle": "有公告还没看",
+    "empty": "目前没有公告。",
+    "markRead": "我知道了",
+    "notConsent": "按“我知道了”只代表看过公告，不代表同意变更薪资、工时等劳动条件。",
+    "readAt": "{time} 已看过",
+    "unread": "未读"
+  },
+  "handovers": {
+    "label": "交接事项",
+    "clockOut": {
+      "save": "留下交接",
+      "skip": "没有",
+      "title": "有事要交接吗？"
+    },
+    "content": "内容",
+    "create": {
+      "success": "已新增交接事项",
+      "title": "新增交接"
+    },
+    "createdBy": "{name} 于 {time} 留下",
+    "emptyOpen": "没有待处理的交接事项。",
+    "emptyResolved": "还没有处理过的交接事项。",
+    "open": "待处理的交接",
+    "privacyHint": "不要写客人的姓名、电话等个人资料，用订单编号代替。",
+    "remove": {
+      "confirm": "确定要删除这则交接事项吗？",
+      "success": "已删除交接事项",
+      "title": "删除交接"
+    },
+    "reopen": "改回待处理",
+    "resolve": "已处理",
+    "resolved": "已处理的交接",
+    "resolvedBy": "{name} 于 {time} 处理",
+    "retention": "处理满 6 个月后会自动删除。"
+  },
+  "handbook": {
+    "label": "员工守则",
+    "changeType": {
+      "added": "新增",
+      "removed": "删除",
+      "updated": "修改"
+    },
+    "changes": "你上次看过之后改了这些段落：",
+    "empty": "员工守则还没发布。",
+    "needsRead": "员工守则需要你看完并确认。",
+    "noResults": "找不到符合的段落。",
+    "open": "阅读守则",
+    "read": {
+      "at": "你在 {time} 看过第 {version} 版。",
+      "confirm": "我看完了",
+      "notConsent": "按“我看完了”只代表看过守则，不代表同意变更薪资、工时等劳动条件。",
+      "success": "已记录你看过员工守则"
+    },
+    "search": "搜索守则",
+    "updated": "员工守则有更新",
+    "version": "第 {version} 版，{time} 发布"
+  },
+  "manage": {
+    "label": "公告管理",
+    "actions": "操作",
+    "audience": {
+      "allStores": "所有门店",
+      "deletedTeam": "已删除的组别",
+      "hint": "都不选就是发给全店。",
+      "label": "对象",
+      "wholeStore": "全店"
+    },
+    "content": "内容",
+    "contentHint": "用“- ”或“1. ”开头可以列点，网址会变成链接。员工看到的是原文，不会翻译。",
+    "create": {
+      "success": "已发布公告",
+      "title": "新增公告"
+    },
+    "createdBy": "发布人",
+    "endsOn": "结束日期",
+    "endsOnHint": "不填就一直显示。",
+    "notConsent": "已读只代表看过，不能当成员工同意变更薪资、工时等劳动条件。",
+    "readCount": "已读人数",
+    "readNotRequired": "不需确认",
+    "remove": {
+      "confirm": "确定要删除公告“<bold>{title}</bold>”吗？已读记录也会一起删除。",
+      "confirmBrandWide": "确定要删除公告“<bold>{title}</bold>”吗？所有门店都会看不到，已读记录也会一起删除。",
+      "success": "已删除公告",
+      "title": "删除公告"
+    },
+    "requestReread": "请大家重新确认",
+    "requestRereadHint": "内容有重要更改时开启，看过的人会再次收到提醒。",
+    "requiresRead": "需要按“我知道了”",
+    "sendToAllStores": "发给所有门店（含之后新开的店）",
+    "startsOn": "开始日期",
+    "status": {
+      "label": "状态",
+      "active": "公告中",
+      "ended": "已结束",
+      "scheduled": "尚未开始"
+    },
+    "title": "标题",
+    "update": {
+      "success": "已更新公告",
+      "title": "编辑公告"
+    }
+  },
+  "readers": {
+    "close": "关闭",
+    "notConsent": "已读只代表看过，不能当成同意变更劳动条件。",
+    "read": "已读 {count, number} 人",
+    "title": "已读名单",
+    "unread": "未读 {count, number} 人"
+  },
+  "editor": {
+    "label": "守则编辑",
+    "notPublished": "守则还没发布，员工看不到。确认下面的内容后按“发布”。",
+    "publish": {
+      "changes": "这次会发布以下更改：",
+      "first": "第一次发布，所有门店的员工都要看完并确认。",
+      "label": "发布",
+      "orderOnly": "这次只更改段落顺序。",
+      "requiresRead": "请所有人重新确认",
+      "requiresReadHint": "重要修订才需要。没开启时，看过旧版的人只会看到更改的段落。",
+      "success": "已发布员工守则",
+      "title": "发布守则"
+    },
+    "saved": "已保存草稿",
+    "section": {
+      "content": "内容",
+      "contentHint": "用“- ”或“1. ”开头可以列点，[文字](网址) 会变成链接。",
+      "create": "新增段落",
+      "moveDown": "下移",
+      "moveUp": "上移",
+      "remove": "删除段落",
+      "removeConfirm": "确定要删除段落“<bold>{title}</bold>”吗？发布后员工才会看不到。",
+      "title": "标题",
+      "update": "编辑段落"
+    },
+    "unpublishedChanges": "草稿有更改还没发布，员工看到的是第 {version} 版。",
+    "upToDate": "员工看到的是第 {version} 版，和草稿相同。",
+    "versions": {
+      "empty": "还没有发布过。",
+      "label": "发布记录",
+      "publishedBy": "{name} 于 {time} 发布",
+      "requiresRead": "需要重新确认",
+      "version": "第 {version} 版"
+    }
+  }
+}

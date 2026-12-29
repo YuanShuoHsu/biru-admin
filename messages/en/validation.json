@@ -15,6 +15,21 @@
     "max": "At most {max} public IPs.",
     "required": "Public IPs are required."
   },
+  "announcementContent": {
+    "maxLength": "Content cannot exceed {max, number} characters.",
+    "required": "Content is required."
+  },
+  "announcementEndsOn": {
+    "order": "End date cannot be before the start date.",
+    "required": "Set an end date when confirmation is not required."
+  },
+  "announcementStartsOn": {
+    "required": "Start date is required."
+  },
+  "announcementTitle": {
+    "maxLength": "Title cannot exceed {max, number} characters.",
+    "required": "Title is required."
+  },
   "availability": {
     "dateOutOfRange": "The date must be within one year from today.",
     "dateRequired": "Date is required.",
@@ -132,6 +147,18 @@
   "googleReviewUrl": {
     "invalid": "Enter a URL that starts with https.",
     "maxLength": "The link must not exceed {max} characters."
+  },
+  "handbookSectionContent": {
+    "maxLength": "Content cannot exceed {max, number} characters.",
+    "required": "Content is required."
+  },
+  "handbookSectionTitle": {
+    "maxLength": "Title cannot exceed {max, number} characters.",
+    "required": "Title is required."
+  },
+  "handoverNoteContent": {
+    "maxLength": "Note cannot exceed {max, number} characters.",
+    "required": "Note is required."
   },
   "hasMap": {
     "invalid": "Paste the HTML or URL from Google Maps “Embed a map”."

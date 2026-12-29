@@ -8,7 +8,11 @@ import {
   WALK_IN_COLORS,
 } from "@/constants/reservations";
 
+import { useDepartReservation } from "@/hooks/useDepartReservation";
+
+import { Logout } from "@mui/icons-material";
 import {
+  Button,
   Card,
   CardContent,
   CardHeader,
@@ -40,14 +44,18 @@ const TableStack = styled(Stack)(({ theme }) => ({
 }));
 
 interface ReservedTablesProps {
+  onDeparted: () => Promise<unknown>;
   onlyReserved?: boolean;
   organizationSlug: string;
 }
 
 const ReservedTables = ({
+  onDeparted,
   onlyReserved = false,
   organizationSlug,
 }: ReservedTablesProps) => {
+  const depart = useDepartReservation(organizationSlug, onDeparted);
+
   const format = useFormatter();
 
   const tDiningTables = useTranslations("organizations.diningTables");
@@ -82,6 +90,7 @@ const ReservedTables = ({
               maxPartySize,
               minPartySize,
               nextStartAt,
+              seatedReservation,
               seatedUntil,
               tableNumber,
               walkIn,
@@ -118,6 +127,15 @@ const ReservedTables = ({
                         time: formatTime(nextStartAt),
                       })}
                     </Typography>
+                  )}
+                  {seatedReservation && (
+                    <Button
+                      onClick={() => depart(seatedReservation)}
+                      size="small"
+                      startIcon={<Logout />}
+                    >
+                      {tReservations("actions.departed.title")}
+                    </Button>
                   )}
                 </TableStack>
               </li>
