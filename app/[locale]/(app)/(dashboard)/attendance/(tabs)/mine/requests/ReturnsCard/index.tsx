@@ -56,6 +56,8 @@ const ReturnsCard = ({
 
   const handleWithdraw = ({ employeeName, id }: AttendanceParentalReturn) =>
     setDialog({
+      cancelText: tAttendance("keep"),
+      confirmText: tAttendance("withdraw"),
       content: (
         <DialogContentText>
           {tAttendance.rich("parentalReturns.withdrawConfirm", {

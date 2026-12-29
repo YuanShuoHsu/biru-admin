@@ -326,6 +326,7 @@
   },
   "voluntaryHealthInsurance": "加入義務がなくても当店で健保に加入",
   "hiredAt": "入社日",
+  "keep": "取り消さずに戻る",
   "kind": {
     "label": "申請種類",
     "options": {
@@ -853,7 +854,6 @@
   },
   "sourceNote": "保険・税・調整の根拠",
   "staffing": {
-    "label": "推奨人数",
     "hint": "過去 8 週間の同じ曜日・同じ時間帯の注文から件数を予測し、同じ期間の忙しい時間の実際の提供ペースをもとに人数へ換算した目安です。営業時間中、メンバーがいるチームは必ず 1 人以上、各チームの人数は現在のメンバー数までです。シフト作成の参考にしてください。自動シフト作成もこの人数をもとに補います。「予定人数」は休憩と承認済みの休暇を除き、チーム未指定のシフトを含む人数のため、小数になることや、各チームの合計を上回ることがあります。必要人数より 1 人以上少ない場合は不足人数を表示します。チームの列は「予定／必要」です。",
     "hour": "時間帯",
     "forecastOrders": "予測注文数",
@@ -865,12 +865,14 @@
     "teamStaff": "{scheduled, number}／{required, number}",
     "forecastSource": "注文数の出典",
     "capacitySource": "提供ペースの出典",
-    "closed": "休業",
     "source": {
       "store": "この店舗",
       "brand": "ブランド全体",
       "default": "既定値"
-    }
+    },
+    "title": "{date} の推奨人数",
+    "dayShortage": "最大 {count} 人不足",
+    "enough": "人数は足りています"
   },
   "startsAt": "開始日時",
   "state": {
@@ -1367,7 +1369,11 @@
     "shortStaffed": "人員不足",
     "shortStaffedDeleted": "人員不足の時間帯を削除しました",
     "publishedOpen": "空きシフトを {count} 件募集しました",
-    "openShortStaffed": "人員不足の時間帯 {count} 件を従業員が応募できるようにする"
+    "openShortStaffed": "人員不足の時間帯 {count} 件を従業員が応募できるようにする",
+    "clear": "今週の下書きを削除",
+    "keep": "下書きを残す",
+    "clearConfirm": "今週の下書き {count} 件を削除しますか？公開済みのシフトには影響しません。",
+    "cleared": "下書きを {count} 件削除しました"
   },
   "autoSchedule": {
     "label": "自動シフト作成",
@@ -1376,8 +1382,11 @@
     "created": "下書きを {count} 件作成します",
     "shortStaffed": "次の {count} 件の時間帯は担当できる人がいないため、「人員不足」と表示されます",
     "empty": "この週は必要人数を満たしているため、追加するシフトはありません。",
-    "withoutAvailability": "勤務可能時間が未入力のため対象外：{names}",
-    "result": "下書きを {created} 件作成しました（人員不足 {shortStaffed} 件）"
+    "withoutAvailability": "勤務可能時間が未入力の {count} 人はシフトに入りません：{names}",
+    "result": "下書きを {created} 件作成しました（人員不足 {shortStaffed} 件）",
+    "remind": "入力を依頼する",
+    "remindSent": "依頼済み",
+    "reminded": "{count, plural, =0 {通知は送信していません：アカウントが停止中、別の日を入力済み、またはご自身です} other {# 人に勤務可能時間の入力を依頼しました}}"
   },
   "team": "チーム",
   "noTeam": "指定なし",

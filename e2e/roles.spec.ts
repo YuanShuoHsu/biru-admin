@@ -80,7 +80,7 @@ const ATTENDANCE_GROUPS: {
   },
   {
     group: "Roster",
-    links: ["Scheduling", "Staff availability", "Suggested staffing"],
+    links: ["Scheduling", "Staff availability"],
     ownerOnly: [],
   },
   {

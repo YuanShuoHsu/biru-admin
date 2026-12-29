@@ -215,6 +215,8 @@ const Requests = ({
     };
 
     setDialog({
+      cancelText: tAttendance("keep"),
+      confirmText: tAttendance(action),
       content: (
         <DialogContentText>
           {tAttendance.rich(`requests.actions.${action}.confirm`, {

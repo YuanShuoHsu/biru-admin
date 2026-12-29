@@ -33,7 +33,6 @@ const PAGES = [
   },
   { path: "/en/inventory/takeaway-packaging", tab: "Takeaway packaging" },
   { path: "/en/attendance/schedule/calendar", tab: "Scheduling" },
-  { path: "/en/attendance/schedule/staffing", tab: "Suggested staffing" },
 ];
 
 for (const { path, tab, text } of PAGES) {

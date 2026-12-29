@@ -326,6 +326,7 @@
   },
   "voluntaryHealthInsurance": "Enroll in health insurance here even when not required",
   "hiredAt": "Employment starts",
+  "keep": "Don't cancel, go back",
   "kind": {
     "label": "Request type",
     "options": {
@@ -853,7 +854,6 @@
   },
   "sourceNote": "Insurance, tax and adjustment evidence",
   "staffing": {
-    "label": "Suggested staffing",
     "hint": "Orders are forecast from the same weekday and hour over the past 8 weeks, then converted to staff using how fast orders were actually prepared in busy periods over those weeks. Every team with members needs at least 1 person during opening hours, and no team is given more people than it has. Use it as a reference when scheduling; auto-schedule fills shifts to these numbers. Scheduled staff excludes breaks and approved leave, and includes shifts without a team, so it can be a decimal or exceed the team totals; the shortfall is shown when it is at least 1 below the required staff. Team columns show scheduled / required.",
     "hour": "Time",
     "forecastOrders": "Forecast orders",
@@ -865,12 +865,14 @@
     "teamStaff": "{scheduled, number} / {required, number}",
     "forecastSource": "Order data source",
     "capacitySource": "Prep speed source",
-    "closed": "Closed",
     "source": {
       "store": "This store",
       "brand": "Whole brand",
       "default": "Default"
-    }
+    },
+    "title": "Suggested staffing for {date}",
+    "dayShortage": "Up to {count} short",
+    "enough": "Enough staff"
   },
   "startsAt": "Start time",
   "state": {
@@ -1367,7 +1369,11 @@
     "shortStaffed": "Short-staffed",
     "shortStaffedDeleted": "Deleted the short-staffed slot",
     "publishedOpen": "{count, plural, one {Opened # shift for claiming} other {Opened # shifts for claiming}}",
-    "openShortStaffed": "{count, plural, one {Let employees claim # short-staffed time slot} other {Let employees claim # short-staffed time slots}}"
+    "openShortStaffed": "{count, plural, one {Let employees claim # short-staffed time slot} other {Let employees claim # short-staffed time slots}}",
+    "clear": "Clear this week's drafts",
+    "keep": "Keep drafts",
+    "clearConfirm": "{count, plural, one {Delete # draft from this week?} other {Delete # drafts from this week?}} Published shifts stay as they are.",
+    "cleared": "{count, plural, one {Deleted # draft} other {Deleted # drafts}}"
   },
   "autoSchedule": {
     "label": "Auto-schedule",
@@ -1376,8 +1382,11 @@
     "created": "{count, plural, one {# draft will be created} other {# drafts will be created}}",
     "shortStaffed": "{count, plural, one {No one is available for # time slot. It will be marked as short-staffed.} other {No one is available for # time slots. They will be marked as short-staffed.}}",
     "empty": "This week is already fully staffed. There are no shifts to add.",
-    "withoutAvailability": "Not scheduled because they haven't entered availability: {names}",
-    "result": "Created {created, plural, one {# draft} other {# drafts}}, {shortStaffed, plural, one {# short-staffed slot} other {# short-staffed slots}}"
+    "withoutAvailability": "{count, plural, one {# person hasn't} other {# people haven't}} entered availability and won't be scheduled: {names}",
+    "result": "Created {created, plural, one {# draft} other {# drafts}}, {shortStaffed, plural, one {# short-staffed slot} other {# short-staffed slots}}",
+    "remind": "Remind them",
+    "remindSent": "Reminded",
+    "reminded": "{count, plural, =0 {No reminders sent: they are banned, have entered other dates, or it is only you} one {Reminded # employee to add their availability} other {Reminded # employees to add their availability}}"
   },
   "team": "Team",
   "noTeam": "None",

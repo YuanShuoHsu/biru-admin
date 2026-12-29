@@ -172,7 +172,11 @@ test("an employee asks to cancel approved overtime and a manager approves it", a
     `/en/attendance/mine/requests?organization=${store.slug}`,
   );
   await openDialog(staffPage, "Request overtime cancellation");
-  await confirmDialog(staffPage, "Request overtime cancellation");
+  await confirmDialog(
+    staffPage,
+    "Request overtime cancellation",
+    "Request overtime cancellation",
+  );
   await expect(staffPage.getByText("Cancellation pending")).toBeVisible();
   await staffPage.context().close();
 

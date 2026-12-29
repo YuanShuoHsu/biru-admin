@@ -62,7 +62,6 @@ import type {
   AttendanceShiftType,
   AttendanceShiftTypeFilterField,
   AttendanceShiftTypeSortField,
-  AttendanceStaffingForecast,
   AttendanceTeam,
   OccupationalIndustryRate,
   MyWithholdingCertificate,
@@ -214,13 +213,14 @@ export const getAttendanceEmployeeAvailability = cache(
     ),
 );
 
-export const getAttendanceStaffingForecast = cache(
-  (organizationSlug: string, week: string, init?: RequestInit) =>
-    fetcher<AttendanceStaffingForecast>(
-      `${attendancePath(organizationSlug, "org", "staffing-forecast")}?${new URLSearchParams({ week })}`,
-      init,
-    ),
-);
+export const attendanceStaffingForecastPath = (
+  organizationSlug: string,
+  week: string,
+) =>
+  `${attendancePath(organizationSlug, "org", "staffing-forecast")}?${new URLSearchParams({ week })}`;
+
+export const getStaffShortage = (required: number, scheduled: number) =>
+  Math.floor(required - scheduled);
 
 export const toClockEndTime = (endTime: string) =>
   endTime === "24:00" ? "00:00" : endTime;

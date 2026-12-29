@@ -326,6 +326,7 @@
   },
   "voluntaryHealthInsurance": "가입 의무가 없어도 당점에서 건강보험 가입",
   "hiredAt": "입사일",
+  "keep": "취소하지 않고 돌아가기",
   "kind": {
     "label": "신청 유형",
     "options": {
@@ -853,7 +854,6 @@
   },
   "sourceNote": "보험, 세금 및 조정 근거",
   "staffing": {
-    "label": "권장 인원",
     "hint": "최근 8주간 같은 요일, 같은 시간대의 주문으로 건수를 예측하고, 같은 기간 바쁜 시간의 실제 제공 속도로 필요한 인원을 계산한 값입니다. 영업시간에는 구성원이 있는 팀마다 최소 1명이 필요하며, 팀별 인원은 현재 구성원 수를 넘지 않습니다. 근무 편성 시 참고하세요. 자동 근무 편성도 이 인원을 기준으로 근무를 채웁니다. ‘배정 인원’은 휴게 시간과 승인된 휴가를 빼고 팀이 지정되지 않은 근무를 포함한 인원이라 소수이거나 팀별 합계보다 많을 수 있습니다. 필요 인원보다 1명 이상 적으면 부족한 인원을 표시합니다. 팀 열은 ‘배정 / 필요’입니다.",
     "hour": "시간대",
     "forecastOrders": "예상 주문 수",
@@ -865,12 +865,14 @@
     "teamStaff": "{scheduled, number} / {required, number}",
     "forecastSource": "주문 수 출처",
     "capacitySource": "제공 속도 출처",
-    "closed": "휴무",
     "source": {
       "store": "이 매장",
       "brand": "브랜드 전체",
       "default": "기본값"
-    }
+    },
+    "title": "{date} 권장 인원",
+    "dayShortage": "최대 {count}명 부족",
+    "enough": "인원이 충분합니다"
   },
   "startsAt": "시작 시간",
   "state": {
@@ -1367,7 +1369,11 @@
     "shortStaffed": "인원 부족",
     "shortStaffedDeleted": "인원 부족 시간대를 삭제했습니다",
     "publishedOpen": "빈 근무 {count}건을 열었습니다",
-    "openShortStaffed": "인원 부족 시간대 {count}개를 직원이 신청할 수 있게 열기"
+    "openShortStaffed": "인원 부족 시간대 {count}개를 직원이 신청할 수 있게 열기",
+    "clear": "이번 주 초안 삭제",
+    "keep": "초안 유지",
+    "clearConfirm": "이번 주 초안 {count}건을 삭제할까요? 게시된 근무는 그대로 유지됩니다.",
+    "cleared": "초안 {count}건을 삭제했습니다"
   },
   "autoSchedule": {
     "label": "자동 근무 편성",
@@ -1376,8 +1382,11 @@
     "created": "초안 {count}건을 만듭니다",
     "shortStaffed": "다음 {count}개 시간대는 가능한 직원이 없어 '인원 부족'으로 표시됩니다",
     "empty": "이번 주는 인원이 충분하여 추가할 근무가 없습니다.",
-    "withoutAvailability": "근무 가능 시간을 입력하지 않아 편성되지 않음: {names}",
-    "result": "초안 {created}건을 만들었습니다. 인원 부족 시간대 {shortStaffed}개"
+    "withoutAvailability": "{count}명은 근무 가능 시간을 입력하지 않아 편성되지 않습니다: {names}",
+    "result": "초안 {created}건을 만들었습니다. 인원 부족 시간대 {shortStaffed}개",
+    "remind": "입력 요청하기",
+    "remindSent": "요청함",
+    "reminded": "{count, plural, =0 {알림을 보내지 않았습니다: 정지된 계정이거나 다른 날짜를 입력했거나 본인입니다} other {#명에게 근무 가능 시간 입력을 요청했습니다}}"
   },
   "team": "팀",
   "noTeam": "지정 안 함",

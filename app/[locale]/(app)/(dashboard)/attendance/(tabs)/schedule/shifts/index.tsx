@@ -297,6 +297,7 @@ const Shifts = ({
   const handleCancelShifts = useCallback(
     () =>
       setDialog({
+        cancelText: tAttendance("keep"),
         confirmText: tAttendance("cancelShift"),
         content: (
           <CancelShiftsDialog

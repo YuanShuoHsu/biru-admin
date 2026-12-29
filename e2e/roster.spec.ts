@@ -1,6 +1,10 @@
 import { type APIRequestContext, type Page, expect } from "@playwright/test";
 
-import type { AttendanceMember, AttendanceShift } from "@/types/attendance";
+import type {
+  AttendanceMember,
+  AttendanceShift,
+  AttendanceStaffingForecast,
+} from "@/types/attendance";
 
 import { postAuth } from "./accounts";
 import { confirmDialog, fillDate, fillTime, openDialog } from "./dialogs";
@@ -605,7 +609,71 @@ test("staff enter when they can work and the manager sees it", async ({
   ).toContainText(/09:00.*17:00/);
 });
 
-test("staffing needs compare the hourly headcount with the roster", async ({
+test("the roster shows how many people a day is short of", async ({
+  attendance,
+  employee,
+  page,
+  store,
+  storeAdmin,
+}) => {
+  const monday = addDays(rosterSunday(), 1);
+  const tuesday = addDays(monday, 1);
+  await json(
+    await postAuth(storeAdmin, "organization/update", {
+      data: { openingHours: "Mo-Tu 09:00-15:00" },
+      organizationId: store.id,
+    }),
+  );
+  await staffTeam(storeAdmin, attendance.url, store.id, employee.email);
+  await attendance.createShifts([
+    { date: monday, employeeId: employee.id, from: "09:00", to: "13:00" },
+  ]);
+  // 測試門市沒有近幾週的訂單，星期一的預測單量由回應補上，星期二維持資料不足
+  await page.route("**/attendance/staffing-forecast?week=*", async (route) => {
+    const response = await route.fetch();
+    const { days } = (await response.json()) as AttendanceStaffingForecast;
+    await route.fulfill({
+      json: {
+        days: days.map((day) =>
+          day.date === monday
+            ? {
+                ...day,
+                hours: day.hours.map((hour) => ({
+                  ...hour,
+                  forecastOrders: 12,
+                  requiredStaff: 2,
+                })),
+              }
+            : day,
+        ),
+      },
+      response,
+    });
+  });
+
+  await page.goto(
+    `/en/attendance/schedule/calendar?date=${tuesday}&organization=${store.slug}`,
+  );
+  const shortage = page
+    .getByRole("table", { name: "Weekly roster" })
+    .getByRole("button", { name: /short$/ });
+  await expect(shortage).toHaveText("Up to 2 short");
+  await shortage.click();
+
+  const hours = page
+    .getByRole("dialog", { name: /^Suggested staffing for/ })
+    .getByRole("row");
+  // 欄位標題加六個營業小時
+  await expect(hours).toHaveCount(7);
+  await expect(hours.filter({ hasText: "09:00–10:00" })).toContainText(
+    "1 (1 short)",
+  );
+  await expect(hours.filter({ hasText: "14:00–15:00" })).toContainText(
+    "0 (2 short)",
+  );
+});
+
+test("reminds staff without availability and clears the week's drafts", async ({
   attendance,
   employee,
   page,
@@ -615,37 +683,38 @@ test("staffing needs compare the hourly headcount with the roster", async ({
   const monday = addDays(rosterSunday(), 1);
   await json(
     await postAuth(storeAdmin, "organization/update", {
-      data: { openingHours: "Mo 09:00-15:00" },
+      data: { openingHours: "Mo-Tu 09:00-17:00" },
       organizationId: store.id,
     }),
   );
   await staffTeam(storeAdmin, attendance.url, store.id, employee.email);
-  await attendance.createShifts([
-    { date: monday, employeeId: employee.id, from: "09:00", to: "13:00" },
-  ]);
 
   await page.goto(
-    `/en/attendance/schedule/staffing?date=${monday}&organization=${store.slug}`,
+    `/en/attendance/schedule/calendar?date=${monday}&organization=${store.slug}`,
   );
-  // 只有星期一營業
-  const hours = page.getByRole("grid").getByRole("row");
-  await expect(hours).toHaveCount(7);
-  await expect(page.getByText("Closed", { exact: true })).toHaveCount(6);
-  const scheduled = (hour: string, text: string) =>
-    expect(
-      hours
-        .filter({ hasText: hour })
-        .getByRole("gridcell", { name: text, exact: true })
-        .first(),
-    ).toBeVisible();
-  await scheduled("09:00–10:00", "Not enough data");
-  // 需求和已排都是一人
+  const generating = await openDialog(page, "Auto-schedule");
   await expect(
-    hours
-      .filter({ hasText: "09:00–10:00" })
-      .getByRole("gridcell", { name: "1", exact: true }),
-  ).toHaveCount(2);
-  await scheduled("14:00–15:00", "0 (1 short)");
+    generating.getByRole("alert").filter({ hasText: employee.name }),
+  ).toContainText("won't be scheduled");
+  await generating.getByRole("button", { name: "Remind them" }).click();
+  await expect(
+    page.getByText("Reminded 1 employee to add their availability"),
+  ).toBeVisible();
+  await expect(
+    generating.getByRole("button", { name: "Reminded" }),
+  ).toBeDisabled();
+  await generating.getByRole("button", { name: "Create drafts" }).click();
+  await expect(
+    page.getByRole("button", { name: "Publish drafts (2)" }),
+  ).toBeVisible();
+
+  const clear = "Clear this week's drafts";
+  await openDialog(page, clear);
+  await confirmDialog(page, clear, clear);
+  await expect(page.getByText("Deleted 2 drafts")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: /^Publish drafts/ }),
+  ).toHaveCount(0);
 });
 
 test("auto-schedules a week, marks what no one can cover and publishes the rest", async ({

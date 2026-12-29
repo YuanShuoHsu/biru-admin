@@ -48,10 +48,6 @@ export const ATTENDANCE_NAV_GROUPS: AttendanceNavGroup[] = [
         path: "/attendance/schedule/availability",
         permission: { shift: ["read"] },
       },
-      {
-        path: "/attendance/schedule/staffing",
-        permission: { shift: ["read"] },
-      },
     ],
     path: "/attendance/roster",
   },
