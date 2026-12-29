@@ -7720,6 +7720,92 @@ export interface paths {
     patch: operations["AdminPartnerCommissionPlansController_update"];
     trace?: never;
   };
+  "/api/partner-reports": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 查詢各合作對象當月的成效 */
+    get: operations["AdminPartnerReportsController_getReport"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/partner-settlements": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 查詢一年內各月的分潤結算 */
+    get: operations["AdminPartnerSettlementsController_findAll"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/partner-settlements/export.csv": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 匯出一年的分潤結算 CSV */
+    get: operations["AdminPartnerSettlementsController_export"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/partner-settlements/{settlementId}/items.csv": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 匯出單期結算的訂單明細 CSV；扣回為負數 */
+    get: operations["AdminPartnerSettlementsController_exportItems"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/partner-settlements/{settlementId}/payment": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** 登記已付款，並依付款當月的費率定下扣繳稅額與補充保險費 */
+    put: operations["AdminPartnerSettlementsController_pay"];
+    post?: never;
+    /** 取消登記付款 */
+    delete: operations["AdminPartnerSettlementsController_cancelPayment"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/partners": {
     parameters: {
       query?: never;
@@ -7757,6 +7843,24 @@ export interface paths {
     patch: operations["AdminPartnersController_update"];
     trace?: never;
   };
+  "/api/partners/{partnerId}/results-link": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 產生成效頁連結；舊連結立即失效 */
+    post: operations["AdminPartnersController_createResultsLink"];
+    /** 停用成效頁連結 */
+    delete: operations["AdminPartnersController_removeResultsLink"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/partners/{partnerId}/codes": {
     parameters: {
       query?: never;
@@ -7790,6 +7894,91 @@ export interface paths {
     head?: never;
     /** 更新、停用或重新啟用合作碼 */
     patch: operations["AdminPartnersController_updateCode"];
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/partner-reports": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 門市當月各合作對象帶來的訂單、營收與分潤 */
+    get: operations["OrganizationPartnerReportsController_getReport"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/partner-codes/{code}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 合作連結的優惠，以及登入的會員現在能不能領取（公開） */
+    get: operations["PartnerCodesController_findPublic"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/partner-codes/{code}/clicks": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 記錄打開合作連結一次（公開） */
+    post: operations["PartnerCodesController_recordClick"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/partner-codes/{code}/claim": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 把合作碼的優惠領進「我的優惠券」 */
+    post: operations["PartnerCodesController_claim"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/partner-results/{token}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 合作對象用祕密連結看自己的成效；只有彙總數字，沒有顧客資料 */
+    get: operations["PartnerResultsController_getResults"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
     trace?: never;
   };
   "/api/promotions": {
@@ -20928,6 +21117,86 @@ export interface components {
       /** @description 新客訂單的分潤，計算方式相同；null = 和其他訂單一樣 */
       newCustomerCommissionValue?: number | null;
     };
+    PartnerStoreResultsDto: {
+      /** @description 已出餐且未全額退款的合作碼訂單數 */
+      orders: number;
+      /** @description 其中的新客訂單數 */
+      newCustomers: number;
+      /** @description 含稅實收，已扣折扣與退款 */
+      revenue: string;
+      /** @description 分潤，新台幣元 */
+      commission: number;
+      /** @description 用招待券的訂單數，不含在 orders */
+      treats: number;
+      /** @description 招待券抵掉的餐點依食譜計算的成本，新台幣元；不含沒有成本的品項 */
+      treatCost: number;
+      /** @description 沒有食譜或食材未定價，算不出成本的招待品項數 */
+      unpricedTreatItems: number;
+      organizationId: string;
+      organizationName: string;
+    };
+    PartnerReportRowDto: {
+      /** @description 已出餐且未全額退款的合作碼訂單數 */
+      orders: number;
+      /** @description 其中的新客訂單數 */
+      newCustomers: number;
+      /** @description 含稅實收，已扣折扣與退款 */
+      revenue: string;
+      /** @description 分潤，新台幣元 */
+      commission: number;
+      /** @description 用招待券的訂單數，不含在 orders */
+      treats: number;
+      /** @description 招待券抵掉的餐點依食譜計算的成本，新台幣元；不含沒有成本的品項 */
+      treatCost: number;
+      /** @description 沒有食譜或食材未定價，算不出成本的招待品項數 */
+      unpricedTreatItems: number;
+      partnerId: string;
+      partnerName: string;
+      /** @description 合作連結被打開的次數，只供參考 */
+      clicks: number;
+      /** @description 從合作連結領券的會員數 */
+      claims: number;
+      /** @description 不符合資格而用不了合作碼的會員數 */
+      refusals: number;
+      stores: components["schemas"]["PartnerStoreResultsDto"][];
+    };
+    PartnerReportDto: {
+      month: string;
+      partners: components["schemas"]["PartnerReportRowDto"][];
+    };
+    /** @enum {string} */
+    PartnerPayeeType:
+      | "company"
+      | "nonResidentIndividual"
+      | "residentIndividual";
+    PartnerSettlementDto: {
+      id: string;
+      partnerId: string;
+      partnerName: string;
+      /** @description YYYY-MM */
+      month: string;
+      /** @description 這一期新增的分潤，新台幣元 */
+      commission: number;
+      /** @description 已結算的訂單後來退款而扣回，0 或負數 */
+      clawback: number;
+      /** @description 前一期不夠扣而留下來的金額，0 或負數 */
+      carriedOver: number;
+      /** @description 應付金額；不夠扣時為 0，差額留到下一期 */
+      payable: number;
+      payeeType: components["schemas"]["PartnerPayeeType"];
+      /** @description 扣繳稅額；付款前依目前的受款人身分與費率試算，null = 沒有可用的費率 */
+      withholdingTax: number | null;
+      /** @description 二代健保補充保險費；同扣繳稅額，付款前為試算 */
+      healthSupplement: number | null;
+      /** @description 實付金額 */
+      netPay: number | null;
+      /** @description 付款日（YYYY-MM-DD）；null = 還沒付 */
+      paidOn: string | null;
+    };
+    PayPartnerSettlementDto: {
+      /** @description 付款日（YYYY-MM-DD），不能晚於今天 */
+      paidOn: string;
+    };
     CreatePartnerDto: {
       name: string;
       /** @description 分潤方案；改方案只影響之後的訂單 */
@@ -20935,6 +21204,10 @@ export interface components {
       /** @description 聯絡方式 */
       contact?: string | null;
       note?: string | null;
+      /** @description 受款人身分，決定付款時的扣繳；公司行號由對方開發票，不扣繳。預設 residentIndividual */
+      payeeType?: components["schemas"]["PartnerPayeeType"];
+      /** @description 免扣二代健保補充保險費；預設 false */
+      isHealthSupplementExempt?: boolean;
     };
     PartnerPlanDto: {
       id: string;
@@ -20988,12 +21261,21 @@ export interface components {
        * @description 停用時間；null = 使用中
        */
       disabledAt: string | null;
+      /** @description 招待券 */
+      isTreat: boolean;
     };
     PartnerDto: {
       id: string;
       name: string;
       contact: string | null;
       note: string | null;
+      payeeType: components["schemas"]["PartnerPayeeType"];
+      isHealthSupplementExempt: boolean;
+      /**
+       * Format: date-time
+       * @description 成效頁連結的產生時間；null = 沒有連結
+       */
+      resultsTokenCreatedAt: string | null;
       commissionPlan: components["schemas"]["PartnerPlanDto"];
       /** @description 合作碼，新的在前；id 就是優惠券 id */
       codes: components["schemas"]["PartnerCodeDto"][];
@@ -21009,6 +21291,14 @@ export interface components {
       /** @description 聯絡方式 */
       contact?: string | null;
       note?: string | null;
+      /** @description 受款人身分，決定付款時的扣繳；公司行號由對方開發票，不扣繳。預設 residentIndividual */
+      payeeType?: components["schemas"]["PartnerPayeeType"];
+      /** @description 免扣二代健保補充保險費；預設 false */
+      isHealthSupplementExempt?: boolean;
+    };
+    PartnerResultsLinkDto: {
+      /** @description 成效頁連結的祕密值，只在產生時回傳這一次 */
+      token: string;
     };
     CreatePartnerCodeDto: {
       /** @description 適用店家；null = 全部店家通用，發行店永遠視為適用 */
@@ -21034,6 +21324,8 @@ export interface components {
       validFrom?: string | null;
       /** Format: date-time */
       validThrough?: string | null;
+      /** @description 招待券：限用一次、不算分潤，折抵的金額自動開立視為銷售的發票。建立後不能改；預設 false */
+      isTreat?: boolean;
     };
     UpdatePartnerCodeDto: {
       /** @description 適用店家；null = 全部店家通用，發行店永遠視為適用 */
@@ -21061,6 +21353,123 @@ export interface components {
       validThrough?: string | null;
       /** @description 停用後不能再輸入或領取；已領進帳號的券到期前仍可用 */
       isDisabled?: boolean;
+    };
+    PartnerStoreReportRowDto: {
+      /** @description 已出餐且未全額退款的合作碼訂單數 */
+      orders: number;
+      /** @description 其中的新客訂單數 */
+      newCustomers: number;
+      /** @description 含稅實收，已扣折扣與退款 */
+      revenue: string;
+      /** @description 分潤，新台幣元 */
+      commission: number;
+      /** @description 用招待券的訂單數，不含在 orders */
+      treats: number;
+      /** @description 招待券抵掉的餐點依食譜計算的成本，新台幣元；不含沒有成本的品項 */
+      treatCost: number;
+      /** @description 沒有食譜或食材未定價，算不出成本的招待品項數 */
+      unpricedTreatItems: number;
+      partnerId: string;
+      partnerName: string;
+    };
+    PartnerStoreReportDto: {
+      month: string;
+      /** @description 這個月在本店有訂單的合作對象 */
+      partners: components["schemas"]["PartnerStoreReportRowDto"][];
+    };
+    /**
+     * @description 現在不能領取的原因；null = 可以領取。未登入時只檢查期限與總上限
+     * @enum {string}
+     */
+    PartnerCodeRefusal:
+      | "firstPurchaseCompleted"
+      | "newCustomerOfferUsed"
+      | "identityUsed"
+      | "perUserLimitReached"
+      | "alreadyClaimed"
+      | "expired"
+      | "notYetValid"
+      | "usedUp";
+    PublicPartnerCodeDto: {
+      id: string;
+      code: string;
+      discountCurrency: string;
+      discountType: components["schemas"]["CouponDiscountType"];
+      discountValue: string;
+      /** @description 單點的任一飲品免費一份：只抵品項本體的價格，客製加價與加購照收 */
+      freeDrink: boolean;
+      minSubtotal?: string | null;
+      /** @description 限會員第一次消費使用；每人只能享一次新客優惠 */
+      newCustomerOnly: boolean;
+      scope: components["schemas"]["CouponScope"];
+      /** @description 每筆訂單最多折幾份；null = 不限，scope 為 order 時不回傳 */
+      maxDiscountedQuantity?: number | null;
+      /** @description 指定品項的名稱（依請求語言），略過已刪除的；scope 為 order 時不回傳 */
+      menuItemNames?: string[] | null;
+      /** @description 指定分類的名稱（依請求語言），略過已刪除的；scope 為 order 時不回傳 */
+      menuSectionNames?: string[] | null;
+      /** @description 需同時點購的分類名稱（依請求語言，點購其中之一即可），略過已刪除的；null = 沒有這個條件，空陣列 = 有條件但分類都已刪除（券因此無法使用）；scope 為 order 時不回傳 */
+      requiredMenuSectionNames?: string[] | null;
+      /** Format: date-time */
+      validFrom?: string | null;
+      /** Format: date-time */
+      validThrough?: string | null;
+      isActive: boolean;
+      /** @description 限定店家的店名清單；null = 全部店家通用 */
+      applicableOrganizationNames?: string[] | null;
+      /** @description 限定店家的 slug 清單；null = 全部店家通用 */
+      applicableOrganizationSlugs?: string[] | null;
+      /** @description 新客優惠，會員要先用 LINE 驗證才能領取；註冊禮驗證後會自動發放，不用再領取 */
+      verificationRequired: boolean;
+      /** @description 現在不能領取的原因；null = 可以領取。未登入時只檢查期限與總上限 */
+      refusal: components["schemas"]["PartnerCodeRefusal"] | null;
+      /** @description 這是新客優惠，而登入的會員已有其他沒用過的新客優惠；只能擇一使用，領取前要提醒 */
+      holdsNewCustomerOffer: boolean;
+    };
+    PartnerResultsCodeDto: {
+      code: string;
+      isDisabled: boolean;
+    };
+    PartnerResultsMonthDto: {
+      /** @description YYYY-MM */
+      month: string;
+      /** @description 合作連結被打開的次數 */
+      clicks: number;
+      /** @description 用了合作碼且已取餐的訂單數 */
+      orders: number;
+      newCustomers: number;
+      /** @description 分潤，新台幣元 */
+      commission: number;
+    };
+    PartnerResultsSettlementDto: {
+      /** @description YYYY-MM */
+      month: string;
+      /** @description 這一期新增的分潤，新台幣元 */
+      commission: number;
+      /** @description 已結算的訂單後來退款而扣回，0 或負數 */
+      clawback: number;
+      /** @description 前一期不夠扣而留下來的金額，0 或負數 */
+      carriedOver: number;
+      /** @description 應付金額；不夠扣時為 0，差額留到下一期 */
+      payable: number;
+      /** @description 扣繳稅額；付款前依目前的受款人身分與費率試算，null = 沒有可用的費率 */
+      withholdingTax: number | null;
+      /** @description 二代健保補充保險費；同扣繳稅額，付款前為試算 */
+      healthSupplement: number | null;
+      /** @description 實付金額 */
+      netPay: number | null;
+      /** @description 付款日（YYYY-MM-DD）；null = 還沒付 */
+      paidOn: string | null;
+    };
+    PartnerResultsPageDto: {
+      partnerName: string;
+      codes: components["schemas"]["PartnerResultsCodeDto"][];
+      /** @description 還沒結算的分潤，之後退款會減少 */
+      unsettledCommission: number;
+      /** @description 最近 12 個月，新的在前 */
+      months: components["schemas"]["PartnerResultsMonthDto"][];
+      /** @description 每月結算，新的在前 */
+      settlements: components["schemas"]["PartnerResultsSettlementDto"][];
     };
     CreatePromotionDto: {
       /**
@@ -22619,6 +23028,8 @@ export interface components {
       canBind: boolean;
       /** @description 要先用 LINE 驗證才能綁定 */
       verificationRequired: boolean;
+      /** @description 已有沒用過的新客優惠；和首單券只能擇一使用，綁定前要提醒 */
+      holdsNewCustomerOffer: boolean;
     };
     MyReferralResponseDto: {
       /** @description null = 推薦功能沒有開啟 */
@@ -41360,6 +41771,181 @@ export interface operations {
       };
     };
   };
+  AdminPartnerReportsController_getReport: {
+    parameters: {
+      query: {
+        /** @description YYYY-MM */
+        month: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PartnerReportDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminPartnerSettlementsController_findAll: {
+    parameters: {
+      query: {
+        /** @description YYYY，結算月份的年度 */
+        year: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PartnerSettlementDto"][];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminPartnerSettlementsController_export: {
+    parameters: {
+      query: {
+        /** @description YYYY，結算月份的年度 */
+        year: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "text/csv": string;
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminPartnerSettlementsController_exportItems: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        settlementId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "text/csv": string;
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminPartnerSettlementsController_pay: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        settlementId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PayPartnerSettlementDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PartnerSettlementDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminPartnerSettlementsController_cancelPayment: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        settlementId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PartnerSettlementDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   AdminPartnersController_findAll: {
     parameters: {
       query?: never;
@@ -41502,6 +42088,60 @@ export interface operations {
       };
     };
   };
+  AdminPartnersController_createResultsLink: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        partnerId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PartnerResultsLinkDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminPartnersController_removeResultsLink: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        partnerId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   AdminPartnersController_createCode: {
     parameters: {
       query?: never;
@@ -41583,6 +42223,147 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["PartnerCodeDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  OrganizationPartnerReportsController_getReport: {
+    parameters: {
+      query: {
+        /** @description YYYY-MM */
+        month: string;
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PartnerStoreReportDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  PartnerCodesController_findPublic: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        code: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PublicPartnerCodeDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  PartnerCodesController_recordClick: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        code: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  PartnerCodesController_claim: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        code: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["UserCouponResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  PartnerResultsController_getResults: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        token: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PartnerResultsPageDto"];
         };
       };
       /** @description Internal server error */
@@ -48525,6 +49306,9 @@ export const prepaidIssueStatusValues: ReadonlyArray<
 export const partnerCommissionTypeValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["PartnerCommissionType"]
 > = ["fixed", "percentage"];
+export const partnerPayeeTypeValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["PartnerPayeeType"]
+> = ["company", "nonResidentIndividual", "residentIndividual"];
 export const pushSubscriptionAppValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["PushSubscriptionApp"]
 > = ["storefront", "admin"];
