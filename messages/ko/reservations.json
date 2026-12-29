@@ -8,6 +8,11 @@
       "confirm": "<bold>{name}</bold>({time})의 예약을 취소하시겠습니까? 고객에게 이메일로 알리며 되돌릴 수 없습니다.",
       "title": "예약 취소"
     },
+    "departed": {
+      "confirm": "<bold>{name}</bold>({time}) 고객이 나가셨나요? <bold>{tables}</bold>이(가) 바로 비워져 현장 고객 안내와 온라인 예약에 쓸 수 있습니다. 잘못 눌렀다면 '착석'을 다시 누르면 됩니다.",
+      "success": "{name} 고객이 나가 {tables}이(가) 비었습니다",
+      "title": "퇴석 처리"
+    },
     "label": "작업",
     "move": {
       "hint": {
@@ -54,6 +59,7 @@
     "previous": "이전 날",
     "today": "오늘"
   },
+  "departedAt": "{time} 퇴석",
   "flags": {
     "closedBy": {
       "openingHours": {

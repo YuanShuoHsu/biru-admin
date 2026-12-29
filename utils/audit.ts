@@ -144,6 +144,7 @@ export const getAuditLogHref = (
       return action === "export"
         ? null
         : `${ATTENDANCE_AUDIT_LOG_PATHS[resource]}/${resourceId}/audit-logs`;
+    case "announcement":
     case "cashDevice":
     case "catalogItemModifierGroup":
     case "catalogItemAddOn":
