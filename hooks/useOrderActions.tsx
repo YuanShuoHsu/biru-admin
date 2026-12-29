@@ -533,6 +533,7 @@ export const useOrderActions = (
     handlePrintDetail,
     handleRefund,
     handleResolveInvoicePrint,
+    handleStatusAction,
     handleUpdateCustomer,
     handleViewOrder,
     pendingDetailPrintOrderIds,
