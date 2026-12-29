@@ -65,6 +65,8 @@ export type UpdateOperatingTypeDto =
   components["schemas"]["UpdateOperatingTypeDto"];
 export type UpdateOrganizationMenuSettingsDto =
   components["schemas"]["UpdateOrganizationMenuSettingsDto"];
+export type UpdateOrganizationOpeningDto =
+  components["schemas"]["UpdateOrganizationOpeningDto"];
 export type UpdateOrganizationReviewSettingsDto =
   components["schemas"]["UpdateOrganizationReviewSettingsDto"];
 export type UpdateOrganizationWifiDto =

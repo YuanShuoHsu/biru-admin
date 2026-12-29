@@ -514,6 +514,24 @@
     "label": "组织名称",
     "placeholder": "请输入您的组织名称"
   },
+  "opening": {
+    "actions": {
+      "updateOpening": {
+        "success": "成功更新 {name} 的开业设置",
+        "title": "编辑开业设置"
+      }
+    },
+    "comingSoon": {
+      "hint": "前台会显示即将开业，客人还不能点餐、候位和买预购券。菜单和其他设置可以先准备好。",
+      "label": "尚未开业"
+    },
+    "label": "开业",
+    "openingDate": {
+      "empty": "未设置",
+      "hint": "到了这天会自动开始营业。还没决定可以留空，前台会显示“即将开业”。",
+      "label": "开业日"
+    }
+  },
   "operatingType": {
     "label": "经营类型",
     "options": {
@@ -663,7 +681,9 @@
   "status": {
     "label": "状态",
     "open": "营业中",
-    "closed": "已停业"
+    "closed": "已停业",
+    "comingSoon": "即将开业",
+    "opensOn": "{date} 开业"
   },
   "tablets": {
     "label": "平板",

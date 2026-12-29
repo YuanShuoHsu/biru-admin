@@ -514,6 +514,24 @@
     "label": "조직명",
     "placeholder": "귀하의 조직명을 입력해 주세요"
   },
+  "opening": {
+    "actions": {
+      "updateOpening": {
+        "success": "{name}의 오픈 설정을 업데이트했습니다",
+        "title": "오픈 설정 편집"
+      }
+    },
+    "comingSoon": {
+      "hint": "고객 사이트에 오픈 예정으로 표시되며 아직 주문, 대기, 선불권 구매를 할 수 없습니다. 메뉴와 설정은 미리 준비할 수 있습니다.",
+      "label": "아직 오픈 전"
+    },
+    "label": "오픈",
+    "openingDate": {
+      "empty": "미설정",
+      "hint": "이 날짜가 되면 자동으로 영업을 시작합니다. 정해지지 않았다면 비워 두세요. \"오픈 예정\"으로 표시됩니다.",
+      "label": "오픈일"
+    }
+  },
   "operatingType": {
     "label": "운영 형태",
     "options": {
@@ -663,7 +681,9 @@
   "status": {
     "label": "상태",
     "open": "영업 중",
-    "closed": "영업 종료"
+    "closed": "영업 종료",
+    "comingSoon": "오픈 예정",
+    "opensOn": "{date} 오픈"
   },
   "tablets": {
     "label": "태블릿",

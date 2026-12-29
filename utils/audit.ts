@@ -29,6 +29,7 @@ export const ADMIN_SCOPE_AUDIT_RESOURCES: AuditResource[] = [
   "catalogModifier",
   "catalogModifierGroup",
   "catalogSection",
+  "emailCampaign",
   "storePhoto",
   "userCoupon",
 ];
@@ -38,6 +39,7 @@ export const PLATFORM_ADMIN_AUDIT_RESOURCES: AuditResource[] = [
   "catalogModifier",
   "catalogModifierGroup",
   "catalogSection",
+  "emailCampaign",
 ];
 
 const ATTENDANCE_AUDIT_LOG_PATHS = {
@@ -107,6 +109,8 @@ export const getAuditLogHref = (
       return `/prepaid/plans/${resourceId}/audit-logs`;
     case "promotion":
       return `/promotions/${resourceId}/audit-logs`;
+    case "emailCampaign":
+      return `/email-campaigns/${resourceId}/audit-logs`;
     case "catalogSection":
       return `/catalog/sections/${resourceId}/audit-logs`;
     case "catalogItem":

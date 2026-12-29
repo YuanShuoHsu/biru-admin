@@ -1,0 +1,86 @@
+{
+  "actionLabel": {
+    "hint": "例：メニューを見る。ボタンのリンクと一緒に入力してください",
+    "label": "ボタンの文字"
+  },
+  "actionPath": {
+    "hint": "サイト内のページパス（ドメインと言語は不要）",
+    "invalid": "/ で始まるサイト内のパスを、ドメインと言語なしで入力してください",
+    "label": "ボタンのリンク"
+  },
+  "actions": {
+    "create": {
+      "success": "下書き「{name}」を作成しました",
+      "title": "お知らせメールを作成"
+    },
+    "delete": {
+      "confirm": "下書き <bold>{name}</bold> を削除しますか？30 日以内は「最近削除した項目」から復元できます。",
+      "success": "下書き「{name}」を削除しました",
+      "title": "下書きを削除"
+    },
+    "label": "操作",
+    "preview": {
+      "title": "プレビュー"
+    },
+    "send": {
+      "confirm": "<bold>{name}</bold> を、メールを購読中の会員 <bold>{recipients, number} 人</bold>に送信します。送信後は取り消せません。",
+      "estimate": "1 日の上限は {dailyLimit, number} 通で、送信完了まで約 {days, number} 日かかります。",
+      "paused": "1 日の上限が 0 のため、設定を変更するまで送信されません。",
+      "scheduled": "「{name}」の送信を予約しました",
+      "scheduleHint": "空欄の場合はすぐに送信します",
+      "success": "「{name}」の送信をまもなく開始します",
+      "title": "お知らせメールを送信",
+      "typeCount": "確認のため、受信者数「{count}」を入力してください"
+    },
+    "stop": {
+      "confirm": "<bold>{name}</bold> の送信を停止しますか？送信済みのメールは取り消せず、残りは送信されません。",
+      "success": "「{name}」の送信を停止しました",
+      "title": "送信を停止"
+    },
+    "test": {
+      "success": "{email} にテストメールを送信しました",
+      "title": "自分にテスト送信"
+    },
+    "unschedule": {
+      "confirm": "<bold>{name}</bold> の送信予約を取り消しますか？下書きに戻り、編集できます。",
+      "success": "「{name}」の送信予約を取り消しました",
+      "title": "送信予約を取り消す"
+    },
+    "update": {
+      "success": "下書き「{name}」を更新しました",
+      "title": "下書きを編集"
+    }
+  },
+  "body": {
+    "hint": "テキストのみ。1 行が 1 段落になります",
+    "label": "本文"
+  },
+  "createdBy": "作成者",
+  "deliveries": {
+    "label": "送信状況",
+    "progress": "送信済み {sent, number}／{total, number}、失敗 {failed, number}、スキップ {skipped, number}"
+  },
+  "description": "メールを購読中の会員（現在 {recipients, number} 人）に送信します。1 日の上限は全メール合計で {dailyLimit, number} 通です。",
+  "endedAt": "終了日時",
+  "label": "会員向けメール",
+  "preview": {
+    "fallback": "この言語の内容がないため、繁体字中国語版が送信されます。",
+    "testHint": "テストメールは選択中の言語で {email} に送信されます。"
+  },
+  "required": "入力してください。言語ごとに、件名・本文・ボタンの文字はすべて入力するか、すべて空欄にしてください",
+  "scheduledAt": "送信日時",
+  "scheduledInPast": "送信日時は現在より後にしてください",
+  "status": {
+    "cancelled": "停止済み",
+    "completed": "送信完了",
+    "draft": "下書き",
+    "label": "ステータス",
+    "scheduled": "予約済み",
+    "sending": "送信中"
+  },
+  "subject": {
+    "hint": "未入力の言語には繁体字中国語版が送信されます",
+    "label": "件名"
+  },
+  "updatedAt": "更新日時"
+}

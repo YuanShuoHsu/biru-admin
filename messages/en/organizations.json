@@ -514,6 +514,24 @@
     "label": "Organization name",
     "placeholder": "Please enter your organization name"
   },
+  "opening": {
+    "actions": {
+      "updateOpening": {
+        "success": "Updated the opening settings of {name}",
+        "title": "Edit opening settings"
+      }
+    },
+    "comingSoon": {
+      "hint": "The storefront shows the store as coming soon. Customers cannot order, join the waitlist or buy prepaid tickets yet, while you prepare the menu and settings.",
+      "label": "Not open yet"
+    },
+    "label": "Opening",
+    "openingDate": {
+      "empty": "Not set",
+      "hint": "The store opens automatically on this day. Leave empty if undecided, and the storefront shows \"Coming soon\".",
+      "label": "Opening date"
+    }
+  },
   "operatingType": {
     "label": "Operating type",
     "options": {
@@ -663,7 +681,9 @@
   "status": {
     "label": "Status",
     "open": "Open",
-    "closed": "Closed"
+    "closed": "Closed",
+    "comingSoon": "Coming soon",
+    "opensOn": "Opens {date}"
   },
   "tablets": {
     "label": "Tablets",
