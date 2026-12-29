@@ -336,6 +336,7 @@ const FIELD_LABEL_KEYS = {
   enabled: "field.enabled",
   excludedItemIds: "field.excludedItemIds",
   "checklistTemplate.enabled": "field.isActive",
+  "checklistTemplate.label": "field.checklistItem",
   "checklistTemplate.minValue": "field.checklistItemMin",
   "checklistTemplate.maxValue": "field.checklistItemMax",
   paused: "field.paused",

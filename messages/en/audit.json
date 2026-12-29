@@ -101,6 +101,7 @@
     "email": "Email",
     "emailVerified": "Email verified",
     "enabled": "Walk-in waitlist enabled",
+    "checklistItem": "Item",
     "checklistItemMin": "Min",
     "checklistItemMax": "Max",
     "excludedItemIds": "Items not used",

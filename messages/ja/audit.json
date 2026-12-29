@@ -101,6 +101,7 @@
     "email": "メールアドレス",
     "emailVerified": "メール確認済み",
     "enabled": "店頭の順番待ちを有効化",
+    "checklistItem": "項目",
     "checklistItemMin": "下限",
     "checklistItemMax": "上限",
     "excludedItemIds": "使わない項目",

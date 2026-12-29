@@ -101,6 +101,7 @@
     "email": "电子邮件",
     "emailVerified": "电子邮件已验证",
     "enabled": "启用现场排队",
+    "checklistItem": "项目",
     "checklistItemMin": "下限",
     "checklistItemMax": "上限",
     "excludedItemIds": "不适用的项目",

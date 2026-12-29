@@ -101,6 +101,7 @@
     "email": "電子郵件",
     "emailVerified": "電子郵件已驗證",
     "enabled": "啟用現場候位",
+    "checklistItem": "項目",
     "checklistItemMin": "下限",
     "checklistItemMax": "上限",
     "excludedItemIds": "不適用的項目",
