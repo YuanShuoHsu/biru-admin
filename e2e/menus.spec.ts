@@ -22,6 +22,7 @@ import {
   confirmDialog,
   fillDate,
   fillLocalizedText,
+  openDialog,
   openRowDialog,
   rowOf,
 } from "./dialogs";
@@ -38,6 +39,25 @@ const choose = async (
   await dialog.getByRole("combobox", { name: field }).click();
   await page.getByRole("option", { name: option, exact: true }).click();
 };
+
+test.describe("as the platform admin", () => {
+  test.use({ storageState: storageStateOf("PLATFORM_ADMIN") });
+
+  test("edits the brand's dining guidelines for every store", async ({
+    isMobile,
+    page,
+  }) => {
+    test.skip(isMobile, "全品牌共用一份用餐須知，兩個 project 同時改會互蓋");
+
+    const title = `Guidelines ${crypto.randomUUID().slice(0, 8)}`;
+    await page.goto("/en/dining-rules");
+    const dialog = await openDialog(page, "Edit dining guidelines");
+    await fillLocalizedText(dialog, "Title", title);
+    await confirmDialog(page, "Edit dining guidelines");
+
+    await expect(page.getByRole("heading", { name: title })).toBeVisible();
+  });
+});
 
 test.describe("as a store admin", () => {
   test.use({ storageState: storageStateOf("ADMIN") });
@@ -236,23 +256,40 @@ test.describe("as a store admin", () => {
     expect(data.find(({ id }) => id === sectionId)?.settings.hidden).toBe(true);
   });
 
-  test("edits the menu description", async ({ isMobile, page }) => {
+  test("adds the store's own rules after the brand's, then writes its own guidelines", async ({
+    isMobile,
+    page,
+  }) => {
     test.skip(isMobile, "門市只有一份菜單，兩個 project 同時改會互蓋");
 
-    const description = `E2E ${crypto.randomUUID().slice(0, 8)}`;
+    const title = "Edit dining guidelines";
+    const extra = `E2E ${crypto.randomUUID().slice(0, 8)}`;
     await page.goto("/en/menus/listings?organization=e2e-store");
-    const dialog = page.getByRole("dialog", { name: "Edit menu" });
-    await expect(async () => {
-      if (!(await dialog.isVisible()))
-        await page
-          .getByRole("button", { name: "Edit menu" })
-          .click({ timeout: 1_000 });
-      await expect(dialog).toBeVisible({ timeout: 1_000 });
-    }).toPass();
-    await fillLocalizedText(dialog, "Description", description);
-    await confirmDialog(page, "Edit menu");
+    const adding = await openDialog(page, title);
+    await adding
+      .getByRole("radio", { name: "The brand's (recommended)" })
+      .check();
+    await fillLocalizedText(adding, "Extra rules for this store", extra);
+    await confirmDialog(page, title);
 
-    await expect(page.getByText(description, { exact: true })).toBeVisible();
+    await expect(
+      page.getByText(new RegExp(`No smoking indoors[^]*${extra}`)),
+    ).toBeVisible();
+
+    const own = `E2E ${crypto.randomUUID().slice(0, 8)}`;
+    const writing = await openDialog(page, title);
+    await writing.getByRole("radio", { name: "This store's own" }).check();
+    await fillLocalizedText(writing, "Content", own);
+    await confirmDialog(page, title);
+
+    await expect(page.getByText(own, { exact: true })).toBeVisible();
+
+    await openDialog(page, title);
+    await writing
+      .getByRole("radio", { name: "The brand's (recommended)" })
+      .check();
+    await confirmDialog(page, title);
+    await expect(page.getByText("Uses the brand's")).toBeVisible();
   });
 });
 

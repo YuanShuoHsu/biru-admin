@@ -315,25 +315,30 @@ const IngredientLots = ({
         headerName: tInventory("lots.source.label"),
         renderCell: ({
           formattedValue,
-          row: { receiptId },
+          row: { receiptId, transferId },
         }: GridRenderCellParams<IngredientLot>) =>
-          receiptId ? (
+          receiptId || transferId ? (
             <Link
-              href={getHref(`/inventory/receipts/${receiptId}`, {
-                organization: organizationSlug,
-              })}
+              href={getHref(
+                receiptId
+                  ? `/inventory/receipts/${receiptId}`
+                  : `/inventory/transfers/${transferId}`,
+                { organization: organizationSlug },
+              )}
             >
               {formattedValue}
             </Link>
           ) : undefined,
         valueGetter: (_value: unknown, row: IngredientLot) =>
-          tInventory(
-            row.receiptId
-              ? "lots.source.options.receipt"
-              : row.productionBatchId
-                ? "lots.source.options.batch"
-                : "lots.source.options.other",
-          ),
+          row.transferredFrom
+            ? tInventory("lots.source.transfer", { store: row.transferredFrom })
+            : tInventory(
+                row.receiptId
+                  ? "lots.source.options.receipt"
+                  : row.productionBatchId
+                    ? "lots.source.options.batch"
+                    : "lots.source.options.other",
+              ),
       },
       ...(canViewPurchasing
         ? [

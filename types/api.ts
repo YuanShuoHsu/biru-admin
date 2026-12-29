@@ -936,6 +936,27 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/dining-rules": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 品牌的用餐須知，各門市預設使用 */
+    get: operations["DiningRulesController_find"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * 修改品牌的用餐須知
+     * @description 自己寫用餐須知的門市不受影響
+     */
+    patch: operations["DiningRulesController_update"];
+    trace?: never;
+  };
   "/api/donate-codes": {
     parameters: {
       query?: never;
@@ -1810,7 +1831,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** 下載 A4 用餐規定告示 PDF（菜單名稱與說明） */
+    /** 下載 A4 用餐須知告示 PDF */
     get: operations["MenusController_diningRulesPdf"];
     put?: never;
     post?: never;
@@ -5312,6 +5333,92 @@ export interface paths {
     };
     /** 依供應商付款條件與所選進貨單，推算付款期限與比對用的合計 */
     get: operations["SupplierBillsController_suggest"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/inventory/transfers": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 查詢這間門市調出與調入的調撥單 */
+    get: operations["InventoryTransfersController_findAll"];
+    put?: never;
+    /** 調出食材：立即扣這間門市的庫存，等對方點收 */
+    post: operations["InventoryTransfersController_send"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/inventory/transfers/{transferId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 查詢一張調撥單 */
+    get: operations["InventoryTransfersController_findOne"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/inventory/transfers/{transferId}/cancel": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 調出門市取消還沒點收的調撥單，庫存退回原批次 */
+    post: operations["InventoryTransfersController_cancel"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/inventory/transfers/{transferId}/receive": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 點收調入的食材：沿用調出批次的到期日、供應商批號與進價 */
+    post: operations["InventoryTransfersController_receive"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/inventory/transfers/stores": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 列出可以調入的其他門市，含尚未開幕的 */
+    get: operations["InventoryTransfersController_findStores"];
     put?: never;
     post?: never;
     delete?: never;
@@ -11890,9 +11997,9 @@ export interface components {
       email: string;
       employmentInsuranceEligible: boolean;
       employmentType: components["schemas"]["AttendanceEmploymentType"];
-      /** @description 最近一次合格日加一年（YYYY-MM-DD），當天仍有效 */
+      /** @description 最近一次合格日的隔年 12 月 31 日（YYYY-MM-DD），當天仍有效 */
       healthCheckExpiresOn: string | null;
-      /** @description 沒有合格紀錄或已超過一年為 invalid，已離職為 null */
+      /** @description 沒有合格紀錄，或去年與今年都沒有檢查為 invalid，已離職為 null */
       healthCheckStatus: components["schemas"]["FoodHygieneStatus"] | null;
       /** @description 新進訓練未滿 3 小時，或上一年度未滿且目前年度還沒補滿為 invalid，已離職為 null */
       hygieneTrainingStatus: components["schemas"]["FoodHygieneStatus"] | null;
@@ -12160,7 +12267,7 @@ export interface components {
     };
     AttendanceHygieneTrainingsResponseDto: {
       data: components["schemas"]["AttendanceHygieneTrainingResponseDto"][];
-      /** @description 到職日起算、已結束且訓練未滿 3 小時的年度，補訓後仍保留 */
+      /** @description 到職隔年起、已結束且訓練未滿 3 小時的曆年，補訓後仍保留 */
       missedYears: components["schemas"]["HygieneTrainingMissedYearDto"][];
     };
     AttendanceIdResponseDto: {
@@ -12371,11 +12478,11 @@ export interface components {
       employee?:
         | components["schemas"]["AttendanceMemberEmploymentResponseDto"]
         | null;
-      /** @description 最近一次合格日加一年（YYYY-MM-DD），當天仍有效 */
+      /** @description 最近一次合格日的隔年 12 月 31 日（YYYY-MM-DD），當天仍有效 */
       healthCheckExpiresOn: string | null;
-      /** @description 沒有合格紀錄或已超過一年為 invalid，未設定或已離職為 null */
+      /** @description 沒有合格紀錄，或去年與今年都沒有檢查為 invalid，未設定或已離職為 null */
       healthCheckStatus: components["schemas"]["FoodHygieneStatus"] | null;
-      /** @description 到職日起算、已結束且訓練未滿 3 小時的年度，補訓後仍保留 */
+      /** @description 到職隔年起、已結束且訓練未滿 3 小時的曆年，補訓後仍保留 */
       hygieneTrainingMissedYears: components["schemas"]["HygieneTrainingMissedYearDto"][];
       /** @description 新進訓練未滿 3 小時，或上一年度未滿且目前年度還沒補滿為 invalid，未設定或已離職為 null */
       hygieneTrainingStatus: components["schemas"]["FoodHygieneStatus"] | null;
@@ -13106,6 +13213,7 @@ export interface components {
       | "supplierBill"
       | "emailCampaign"
       | "ingredientIncident"
+      | "diningRules"
       | "employee"
       | "attendanceSetting"
       | "healthCheck"
@@ -14783,6 +14891,34 @@ export interface components {
        */
       tableNumbers: number[];
     };
+    CreatedInventoryTransferResponseDto: {
+      /** Format: date-time */
+      cancelledAt: string | null;
+      /** @description 只有調出門市看得到 */
+      cancelledByEmail?: string | null;
+      cancelledByName: string | null;
+      direction: components["schemas"]["InventoryTransferDirection"];
+      id: string;
+      items: components["schemas"]["InventoryTransferItemDto"][];
+      note: string | null;
+      /** Format: date-time */
+      receivedAt: string | null;
+      /** @description 只有調入門市看得到 */
+      receivedByEmail?: string | null;
+      receivedByName: string | null;
+      receivedNote: string | null;
+      /** Format: date-time */
+      sentAt: string;
+      /** @description 只有調出門市看得到 */
+      sentByEmail?: string | null;
+      sentByName: string | null;
+      shortfalls: components["schemas"]["IngredientShortfallDto"][];
+      status: components["schemas"]["InventoryTransferStatus"];
+      /** @description 對方門市 */
+      storeName: string;
+      /** @description 各品項成本合計；有未定價的品項時為 null；無 purchasing 權限時不回傳 */
+      totalCost?: string | null;
+    };
     CreateEmbeddedPaymentEcpayDto: {
       /** @description 建立訂單時取得；訪客訂單必帶 */
       accessToken?: string;
@@ -15086,6 +15222,27 @@ export interface components {
       inventoryLevel: string;
       /** @description 異動原因，自由填寫 */
       note?: string | null;
+    };
+    CreateInventoryTransferDto: {
+      items: components["schemas"]["CreateInventoryTransferItemDto"][];
+      note?: string | null;
+      /** @description 調入的門市 */
+      toOrganizationId: string;
+    };
+    CreateInventoryTransferItemDto: {
+      ingredientId: string;
+      /** @description 調出的批次；省略時依先到期先出扣批次。指定時數量不能超過這批剩下的量 */
+      lotId?: string;
+      /**
+       * @description 調出的包裝數，依食材的包裝規格換算成庫存數量；與 quantity 擇一
+       * @example 2
+       */
+      packages?: string;
+      /**
+       * @description 調出的數量，單位為食材的 unitCode；與 packages 擇一
+       * @example 2000.000
+       */
+      quantity?: string;
     };
     CreateKitchenStationDto: {
       /** @example 吧台 */
@@ -16144,6 +16301,12 @@ export interface components {
       /** @description 印在桌上 QR code 的簽章；不會過期，更換門市 QR secret 後失效 */
       token: string;
     };
+    DiningRulesDto: {
+      description: components["schemas"]["LocalizedTextDto"];
+      name: components["schemas"]["LocalizedTextDto"];
+      /** Format: date-time */
+      updatedAt: string;
+    };
     DiningTableCombinationDto: {
       id: string;
       /** @description 併桌後最多坐幾人 */
@@ -16570,7 +16733,7 @@ export interface components {
       | "<"
       | "<=";
     /**
-     * @description 沒有合格紀錄或已超過一年為 invalid，未設定或已離職為 null
+     * @description 沒有合格紀錄，或去年與今年都沒有檢查為 invalid，未設定或已離職為 null
      * @enum {string}
      */
     FoodHygieneStatus: "valid" | "expiring" | "invalid";
@@ -17079,6 +17242,8 @@ export interface components {
       supplierLotNumber: string | null;
       /** @description 無 purchasing 權限時不回傳 */
       supplierName?: string | null;
+      /** @description 從哪間門市調撥來的；不是調撥來的為 null */
+      transferredFrom: string | null;
       unitCode: components["schemas"]["UnitCode"];
     };
     IngredientLotEntryListDto: {
@@ -17115,6 +17280,10 @@ export interface components {
       remaining: string;
       /** @description 點收時依包裝填寫的供應商批號 */
       supplierLotNumber: string | null;
+      /** @description 收進這批的調撥單；不是調撥來的為 null */
+      transferId: string | null;
+      /** @description 從哪間門市調撥來的；不是調撥來的為 null */
+      transferredFrom: string | null;
       /** @description 每基準單位進價；無 purchasing 權限時不回傳 */
       unitCost?: string | null;
     };
@@ -17448,6 +17617,10 @@ export interface components {
       subtotal?: string | null;
       /** @description 點收時依包裝填寫的供應商批號 */
       supplierLotNumber?: string | null;
+      /** @description 門市間調撥的調撥單；只有食材的庫存進出會回傳 */
+      transferId?: string | null;
+      /** @description 門市間調撥的品項；報廢時表示途中損壞 */
+      transferItemId?: string | null;
       unitCode: components["schemas"]["UnitCode"];
       /** @description 無 purchasing 權限時不回傳 */
       unitCost?: string | null;
@@ -17464,6 +17637,8 @@ export interface components {
       | "unitCode"
       | "opening"
       | "received"
+      | "transferredIn"
+      | "transferredOut"
       | "consumed"
       | "wasted"
       | "wastedCost"
@@ -17481,11 +17656,11 @@ export interface components {
       wasteByReason: components["schemas"]["InventoryWasteReasonDto"][];
     };
     InventoryReportRowDto: {
-      /** @description 實際耗用：期初＋入庫－報廢－期末，即耗用減去調整；報廢另列，不算耗用 */
+      /** @description 實際耗用：期初＋入庫＋調入－調出－報廢－期末，即耗用減去調整；報廢另列，不算耗用 */
       actualConsumption: string;
       /** @description 調整：區間內盤點增減的數量合計，盤盈為正、盤虧為負，可互相抵銷；不含報廢與新增食材時填的期初庫存 */
       adjusted: string;
-      /** @description 期末：until 當下的帳上數量，等於期初＋入庫－耗用－報廢＋調整 */
+      /** @description 期末：until 當下的帳上數量，等於期初＋入庫＋調入－調出－耗用－報廢＋調整 */
       closing: string;
       /** @description 耗用：區間內訂單扣庫存減去取消／全額退款回補的數量 */
       consumed: string;
@@ -17497,6 +17672,10 @@ export interface components {
       received: string;
       /** @description 理論耗用：區間內扣庫存的訂單份數（含加購）減去區間內回補的訂單份數，乘以品項目前的配方用量；部分退款不回補，不扣份數 */
       theoreticalConsumption: string;
+      /** @description 調入：區間內點收其他門市調撥來的數量 */
+      transferredIn: string;
+      /** @description 調出：區間內調撥給其他門市的數量，減去取消與退回的；途中損壞的算報廢 */
+      transferredOut: string;
       /** @description 以下數量皆為此單位 */
       unitCode: components["schemas"]["UnitCode"];
       /** @description 差異：實際耗用減理論耗用，正數表示用得比目前配方多；登記的報廢不算進差異，調整中的盤盈會抵銷差異 */
@@ -17512,6 +17691,8 @@ export interface components {
       | "unitCode"
       | "opening"
       | "received"
+      | "transferredIn"
+      | "transferredOut"
       | "consumed"
       | "wasted"
       | "wastedCost"
@@ -17541,7 +17722,10 @@ export interface components {
       | "waste"
       | "receive"
       | "hold"
-      | "release";
+      | "release"
+      | "transferOut"
+      | "transferIn"
+      | "transferReturn";
     InventoryTransactionResponseDto: {
       /** @description 這筆異動之後的帳上結存 */
       balance: string;
@@ -17574,6 +17758,10 @@ export interface components {
       receiptId?: string | null;
       /** @description 點收時依包裝填寫的供應商批號 */
       supplierLotNumber?: string | null;
+      /** @description 門市間調撥的調撥單；只有食材的庫存進出會回傳 */
+      transferId?: string | null;
+      /** @description 門市間調撥的品項；報廢時表示途中損壞 */
+      transferItemId?: string | null;
       /** @description 無 purchasing 權限時不回傳 */
       unitCost?: string | null;
       /** Format: date-time */
@@ -17624,6 +17812,10 @@ export interface components {
       shortfalls: components["schemas"]["IngredientShortfallDto"][];
       /** @description 點收時依包裝填寫的供應商批號 */
       supplierLotNumber?: string | null;
+      /** @description 門市間調撥的調撥單；只有食材的庫存進出會回傳 */
+      transferId?: string | null;
+      /** @description 門市間調撥的品項；報廢時表示途中損壞 */
+      transferItemId?: string | null;
       /** @description 無 purchasing 權限時不回傳 */
       unitCost?: string | null;
       /** Format: date-time */
@@ -17632,6 +17824,117 @@ export interface components {
       wasteMenuItemId?: string | null;
       wasteReason?: components["schemas"]["WasteReason"] | null;
       wasteServings?: number | null;
+    };
+    /** @enum {string} */
+    InventoryTransferDirection: "in" | "out";
+    /** @enum {string} */
+    InventoryTransferFilterField:
+      | "storeName"
+      | "note"
+      | "sentAt"
+      | "receivedAt"
+      | "direction"
+      | "status"
+      | "itemCount"
+      | "totalCost";
+    InventoryTransferItemDto: {
+      /** @description 依批次進價計算的成本，點收後改為實收量的成本；有未定價的批次時為 null；無 purchasing 權限時不回傳 */
+      cost?: string | null;
+      id: string;
+      /** @description 自己門市的食材：調出單為調出的食材，調入單為收進的食材；還沒點收或食材已刪除時為 null */
+      ingredientId: string | null;
+      /** @description 調出時的食材名稱 */
+      ingredientName: components["schemas"]["LocalizedTextDto"];
+      /** @description 調出時扣到的批次；帳上不夠扣的部分沒有批次 */
+      lots: components["schemas"]["InventoryTransferLotDto"][];
+      /** @description 調出量（基準單位） */
+      quantity: string;
+      /** @description 實收量（基準單位）；還沒點收時為 null */
+      receivedQuantity: string | null;
+      shortageReason: components["schemas"]["TransferShortageReason"] | null;
+      /** @description 調入單還沒點收時建議收進的食材：上次收進的，或同名稱、同單位的；沒有則為 null */
+      suggestedIngredient:
+        | components["schemas"]["SuggestedIngredientDto"]
+        | null;
+      unitCode: components["schemas"]["UnitCode"];
+    };
+    InventoryTransferListResponseDto: {
+      /** @description 等這間門市點收的調撥單數，不受篩選影響 */
+      awaitingReceipt: number;
+      data: components["schemas"]["InventoryTransferSummaryDto"][];
+      total: number;
+    };
+    InventoryTransferLotDto: {
+      /** @description 到期日（YYYY-MM-DD，台灣日期） */
+      expiresOn: string | null;
+      /** @description 調出門市是否已停用這批；點收後會一併停用 */
+      held: boolean;
+      /** Format: date-time */
+      openedAt: string | null;
+      /** @description 從這批調出的量（基準單位） */
+      quantity: string;
+      supplierLotNumber: string | null;
+    };
+    InventoryTransferResponseDto: {
+      /** Format: date-time */
+      cancelledAt: string | null;
+      /** @description 只有調出門市看得到 */
+      cancelledByEmail?: string | null;
+      cancelledByName: string | null;
+      direction: components["schemas"]["InventoryTransferDirection"];
+      id: string;
+      items: components["schemas"]["InventoryTransferItemDto"][];
+      note: string | null;
+      /** Format: date-time */
+      receivedAt: string | null;
+      /** @description 只有調入門市看得到 */
+      receivedByEmail?: string | null;
+      receivedByName: string | null;
+      receivedNote: string | null;
+      /** Format: date-time */
+      sentAt: string;
+      /** @description 只有調出門市看得到 */
+      sentByEmail?: string | null;
+      sentByName: string | null;
+      status: components["schemas"]["InventoryTransferStatus"];
+      /** @description 對方門市 */
+      storeName: string;
+      /** @description 各品項成本合計；有未定價的品項時為 null；無 purchasing 權限時不回傳 */
+      totalCost?: string | null;
+    };
+    /** @enum {string} */
+    InventoryTransferSortField:
+      | "storeName"
+      | "note"
+      | "sentAt"
+      | "receivedAt"
+      | "direction"
+      | "status"
+      | "itemCount"
+      | "totalCost";
+    /** @enum {string} */
+    InventoryTransferStatus: "inTransit" | "received" | "cancelled";
+    InventoryTransferStoreDto: {
+      id: string;
+      name: string;
+    };
+    InventoryTransferSummaryDto: {
+      /** Format: date-time */
+      cancelledAt: string | null;
+      direction: components["schemas"]["InventoryTransferDirection"];
+      id: string;
+      itemCount: number;
+      note: string | null;
+      /** Format: date-time */
+      receivedAt: string | null;
+      receivedNote: string | null;
+      /** Format: date-time */
+      sentAt: string;
+      status: components["schemas"]["InventoryTransferStatus"];
+      /** @description 對方門市 */
+      storeName: string;
+      /** @description 各品項成本合計；有未定價的品項時為 null；無 purchasing 權限時不回傳 */
+      totalCost?: string | null;
     };
     InventoryWasteReasonDto: {
       /** @description 報廢成本：報廢量乘以登記當下的單位成本，小數點後兩位；任一筆報廢缺單位成本時為 null，無 purchasing 權限時不回傳 */
@@ -18048,11 +18351,27 @@ export interface components {
       /** @description 同一批的所有批次，以及用它做出來的自製食材批次 */
       lots: components["schemas"]["TracedLotDto"][];
       total: number;
+      /** @description 這些批次調撥到哪些門市；那邊用在哪些訂單要到該門市查 */
+      transfers: components["schemas"]["LotTransferDto"][];
       /** @description 沒有扣料紀錄、因此查不到訂單的食材 */
       untrackedIngredients: components["schemas"]["UntrackedIngredientDto"][];
     };
     /** @enum {string} */
     LotTraceScope: "allocated" | "period";
+    LotTransferDto: {
+      ingredientName: components["schemas"]["LocalizedTextDto"];
+      itemId: string;
+      organizationId: string;
+      /** @description 調入的門市 */
+      organizationName: string;
+      /** @description 調出的量（基準單位），已扣除退回的量 */
+      quantity: string;
+      /** Format: date-time */
+      sentAt: string;
+      status: components["schemas"]["InventoryTransferStatus"];
+      transferId: string;
+      unitCode: components["schemas"]["UnitCode"];
+    };
     ManualPrintJobResponseDto: {
       id: string;
     };
@@ -18246,7 +18565,12 @@ export interface components {
     MenuResponseDto: {
       /** Format: date-time */
       createdAt: string;
+      /** @description 門市自己寫的用餐須知；null 時用品牌的 */
       description?: components["schemas"]["LocalizedTextDto"] | null;
+      /** @description 這間門市現在顯示給客人看的用餐須知 */
+      diningRules: components["schemas"]["StoreDiningRulesDto"];
+      /** @description 用品牌的用餐須知時，這間門市另外加在最後的規定 */
+      extraDiningRules?: components["schemas"]["LocalizedTextDto"] | null;
       id: string;
       imageUrl: string | null;
       name: components["schemas"]["LocalizedTextDto"];
@@ -19097,6 +19421,8 @@ export interface components {
       supplierLotNumber: string | null;
       /** @description 無 purchasing 權限時不回傳 */
       supplierName?: string | null;
+      /** @description 從哪間門市調撥來的；不是調撥來的為 null */
+      transferredFrom: string | null;
       unitCode: components["schemas"]["UnitCode"];
       /** @description 這批是哪個自製食材批次的原料；直接用在訂單時為 null */
       usedInLotId: string | null;
@@ -22450,6 +22776,24 @@ export interface components {
     QuantTriggerDirection: "above" | "below";
     /** @enum {string} */
     QuantWebhookAction: "buy" | "sell" | "close";
+    ReceiveInventoryTransferDto: {
+      /** @description 調撥單的每個品項都要有 */
+      items: components["schemas"]["ReceiveInventoryTransferItemDto"][];
+      note?: string | null;
+    };
+    ReceiveInventoryTransferItemDto: {
+      /** @description 調撥單品項的 id */
+      id: string;
+      /** @description 收進自己門市的哪項食材；實收為 0 時可省略 */
+      ingredientId?: string;
+      /**
+       * @description 實收量，不能超過調出量
+       * @example 2000.000
+       */
+      receivedQuantity: string;
+      /** @description 實收少於調出時必填。notSent：東西還在調出門市，退回它的庫存；damaged：途中損壞，記為調出門市的報廢 */
+      shortageReason?: components["schemas"]["TransferShortageReason"];
+    };
     /** @enum {string} */
     RecipeFilterField: "name" | "recipeYield" | "createdAt" | "updatedAt";
     /** @enum {string} */
@@ -24198,6 +24542,14 @@ export interface components {
      * @enum {string}
      */
     StoreClosedBy: "openingHours" | "specialHours";
+    StoreDiningRulesDto: {
+      description: components["schemas"]["LocalizedTextDto"] | null;
+      /** @description 門市沒有自己寫用餐須知，標題與內容都用品牌的 */
+      followsBrand: boolean;
+      /** @description 品牌內容提到 Wi-Fi，但這間門市還沒設定 Wi-Fi，所以那幾句沒有顯示 */
+      hidesWifi: boolean;
+      name: components["schemas"]["LocalizedTextDto"];
+    };
     StoreLayoutDataDto: {
       items: components["schemas"]["StoreLayoutItemDto"][];
       seats: components["schemas"]["StoreLayoutSeatDto"][];
@@ -24427,6 +24779,10 @@ export interface components {
        * @description 畫面讀到的 updatedAt；採購單之後被改過（例如每日排程補進品項）就回 409 purchaseOrderModified
        */
       expectedUpdatedAt?: string;
+    };
+    SuggestedIngredientDto: {
+      id: string;
+      name: components["schemas"]["LocalizedTextDto"];
     };
     SuggestNewCustomerOfferDto: {
       items: components["schemas"]["CreateOrderItemDto"][];
@@ -24983,6 +25339,8 @@ export interface components {
       supplierLotNumber: string | null;
       /** @description 無 purchasing 權限時不回傳 */
       supplierName?: string | null;
+      /** @description 從哪間門市調撥來的；不是調撥來的為 null */
+      transferredFrom: string | null;
       unitCode: components["schemas"]["UnitCode"];
     };
     TracedOrderDto: {
@@ -25008,6 +25366,8 @@ export interface components {
       name: string;
       orderQuantity: number;
     };
+    /** @enum {string} */
+    TransferShortageReason: "notSent" | "damaged";
     TrialAccessResponseDto: {
       allowed: boolean;
     };
@@ -25390,6 +25750,10 @@ export interface components {
       milestoneNoticeRemaining: number;
       milestoneRewards: components["schemas"]["MilestoneRewardInputDto"][];
     };
+    UpdateDiningRulesDto: {
+      description?: components["schemas"]["LocalizedTextDto"];
+      name?: components["schemas"]["LocalizedTextDto"];
+    };
     UpdateDiningTablesDto: {
       ids: string[];
       /**
@@ -25590,7 +25954,10 @@ export interface components {
       showcase: boolean;
     };
     UpdateMenuDto: {
+      /** @description 門市自己寫的用餐須知；null 時用品牌的 */
       description?: components["schemas"]["LocalizedTextDto"] | null;
+      /** @description 用品牌的用餐須知時，這間門市另外加在最後的規定 */
+      extraDiningRules?: components["schemas"]["LocalizedTextDto"] | null;
       image?: string | null;
       /**
        * @example {
@@ -29145,6 +29512,62 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  DiningRulesController_find: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DiningRulesDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  DiningRulesController_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateDiningRulesDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DiningRulesDto"];
+        };
       };
       /** @description Internal server error */
       500: {
@@ -39288,6 +39711,199 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["SupplierBillSuggestionDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  InventoryTransfersController_findAll: {
+    parameters: {
+      query?: {
+        filterField?: components["schemas"]["InventoryTransferFilterField"];
+        filterOperator?: components["schemas"]["FilterOperator"];
+        filterValue?: string;
+        limit?: number;
+        offset?: number;
+        /** @description 快速搜尋命中的列舉條件,格式為 field:value1,value2 */
+        quickFilterEnums?: string[];
+        quickFilterValue?: string;
+        sortBy?: components["schemas"]["InventoryTransferSortField"];
+        sortDirection?: components["schemas"]["SortDirection"];
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["InventoryTransferListResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  InventoryTransfersController_send: {
+    parameters: {
+      query?: never;
+      header?: {
+        /** @description 同一張調撥單重試請帶同一把鍵，重送會回傳既有調撥單 */
+        "Idempotency-Key"?: string;
+      };
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateInventoryTransferDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CreatedInventoryTransferResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  InventoryTransfersController_findOne: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+        transferId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["InventoryTransferResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  InventoryTransfersController_cancel: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+        transferId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["InventoryTransferResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  InventoryTransfersController_receive: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+        transferId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ReceiveInventoryTransferDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["InventoryTransferResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  InventoryTransfersController_findStores: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["InventoryTransferStoreDto"][];
         };
       };
       /** @description Internal server error */
@@ -52853,6 +53469,7 @@ export const auditResourceValues: ReadonlyArray<
   "supplierBill",
   "emailCampaign",
   "ingredientIncident",
+  "diningRules",
   "employee",
   "attendanceSetting",
   "healthCheck",
@@ -53416,6 +54033,8 @@ export const inventoryReportFilterFieldValues: ReadonlyArray<
   "unitCode",
   "opening",
   "received",
+  "transferredIn",
+  "transferredOut",
   "consumed",
   "wasted",
   "wastedCost",
@@ -53432,6 +54051,8 @@ export const inventoryReportSortFieldValues: ReadonlyArray<
   "unitCode",
   "opening",
   "received",
+  "transferredIn",
+  "transferredOut",
   "consumed",
   "wasted",
   "wastedCost",
@@ -53455,10 +54076,43 @@ export const inventoryTransactionReasonValues: ReadonlyArray<
   "receive",
   "hold",
   "release",
+  "transferOut",
+  "transferIn",
+  "transferReturn",
 ];
 export const inventoryTransactionSortFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["InventoryTransactionSortField"]
 > = ["note", "quantity", "unitCost", "createdAt", "reason", "wasteReason"];
+export const inventoryTransferDirectionValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["InventoryTransferDirection"]
+> = ["in", "out"];
+export const inventoryTransferFilterFieldValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["InventoryTransferFilterField"]
+> = [
+  "storeName",
+  "note",
+  "sentAt",
+  "receivedAt",
+  "direction",
+  "status",
+  "itemCount",
+  "totalCost",
+];
+export const inventoryTransferSortFieldValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["InventoryTransferSortField"]
+> = [
+  "storeName",
+  "note",
+  "sentAt",
+  "receivedAt",
+  "direction",
+  "status",
+  "itemCount",
+  "totalCost",
+];
+export const inventoryTransferStatusValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["InventoryTransferStatus"]
+> = ["inTransit", "received", "cancelled"];
 export const invoiceAnomalyKindValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["InvoiceAnomalyKind"]
 > = ["notIssued", "refundInvoiceFailed"];
@@ -55060,6 +55714,9 @@ export const tabletPurposeValues: ReadonlyArray<
 export const testEmailCampaignDtoLangValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["TestEmailCampaignDto"]["lang"]
 > = ["en", "ja", "ko", "zh-CN", "zh-TW"];
+export const transferShortageReasonValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["TransferShortageReason"]
+> = ["notSent", "damaged"];
 export const unitCodeValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["UnitCode"]
 > = ["GRM", "KGM", "LTR", "MLT", "H87"];

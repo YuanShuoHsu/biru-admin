@@ -343,6 +343,13 @@
         "period": "Used this ingredient in the same period"
       }
     },
+    "transferredFrom": {
+      "label": "Transferred from"
+    },
+    "transfers": {
+      "notice": "Part of this lot went to the stores below, so tell them too. Only your store's orders are listed here.",
+      "organizationName": "Receiving store"
+    },
     "untracked": {
       "oversold": "{names}: recorded stock ran short, so some usage can't be matched to a lot. The results below may be incomplete.",
       "unlimitedStock": "{names}: stock isn't tracked, so there's no usage record and orders can't be found. Check delivery dates and recipes by hand."
@@ -419,7 +426,8 @@
         "batch": "Made in a batch",
         "other": "Other (opening stock, counts, etc.)",
         "receipt": "Received"
-      }
+      },
+      "transfer": "Transfer from {store}"
     },
     "unitCost": {
       "label": "Purchase cost"
@@ -1060,7 +1068,10 @@
         "waste": "Waste",
         "receive": "Delivery received",
         "hold": "Lot put on hold",
-        "release": "Hold released"
+        "release": "Hold released",
+        "transferOut": "Transfer out",
+        "transferIn": "Transfer in",
+        "transferReturn": "Transfer returned"
       }
     },
     "unitCost": {
@@ -1077,6 +1088,153 @@
         "other": "Other"
       },
       "placeholder": "Please select a waste reason"
+    }
+  },
+  "transfers": {
+    "actions": {
+      "cancel": {
+        "confirm": "Cancel this transfer? The ingredients go back to their original lots in your store.",
+        "success": "Transfer cancelled",
+        "title": "Cancel transfer"
+      },
+      "create": {
+        "success": "Sent. Waiting for the other store to receive it",
+        "title": "Send ingredients"
+      },
+      "label": "Actions",
+      "receive": {
+        "success": "Transfer received",
+        "title": "Receive transfer"
+      },
+      "viewItems": {
+        "title": "View details"
+      }
+    },
+    "cancelledAt": {
+      "label": "Cancelled at"
+    },
+    "cancelledByEmail": {
+      "label": "Cancelled by email"
+    },
+    "cancelledByName": {
+      "label": "Cancelled by"
+    },
+    "cost": {
+      "label": "Cost"
+    },
+    "direction": {
+      "label": "Direction",
+      "options": {
+        "in": "In",
+        "out": "Out"
+      }
+    },
+    "form": {
+      "ingredient": {
+        "label": "Ingredient"
+      },
+      "invoiceNotice": "Moving ingredients for sale between stores of the same company needs no uniform invoice. If the two stores belong to different companies, such as a franchise, it counts as a sale, so issue an invoice separately.",
+      "items": {
+        "add": "Add item",
+        "duplicate": "Combine the same lot of an ingredient into one row.",
+        "remove": "Remove item",
+        "required": "Add at least one ingredient."
+      },
+      "lot": {
+        "auto": "Earliest expiry first",
+        "label": "Lot"
+      },
+      "receivedIngredient": {
+        "label": "Add to ingredient",
+        "missing": "Your store has no ingredient with this name. Choose which one to add it to, or first create an ingredient measured in {unit} under Ingredients."
+      },
+      "receivedQuantity": {
+        "exceeded": "The received quantity can't exceed the quantity sent. If extra arrived, ask the other store to create another transfer."
+      },
+      "sentItem": "{name}, {quantity} sent",
+      "shortageReason": {
+        "helperText": {
+          "damaged": "The missing quantity is recorded as waste in the sending store.",
+          "notSent": "The missing quantity goes back to the sending store's stock."
+        },
+        "required": "Less arrived than was sent. Choose a reason."
+      },
+      "stock": "{quantity} in stock",
+      "toStore": {
+        "empty": "No other store to send to",
+        "label": "Receiving store",
+        "required": "Choose the receiving store."
+      }
+    },
+    "held": {
+      "in": "The sending store has put these on hold: {items}. Don't use them, and keep them apart with a label. They stay on hold after you receive them.",
+      "out": "This transfer includes lots you put on hold: {items}. The other store has been notified. If you cancel, the returned stock stays on hold."
+    },
+    "itemCount": {
+      "label": "Items"
+    },
+    "items": {
+      "label": "Transfer details"
+    },
+    "label": "Transfers",
+    "lots": {
+      "expiresOn": "expires {date}",
+      "noExpiry": "no expiry date",
+      "opened": "opened",
+      "remaining": "{quantity} left",
+      "supplierLotNumber": "lot no. {number}"
+    },
+    "note": {
+      "label": "Sender's note"
+    },
+    "quantity": {
+      "label": "Quantity sent"
+    },
+    "receivedAt": {
+      "label": "Received at"
+    },
+    "receivedByEmail": {
+      "label": "Received by email"
+    },
+    "receivedByName": {
+      "label": "Received by"
+    },
+    "receivedNote": {
+      "label": "Receiver's note"
+    },
+    "receivedQuantity": {
+      "label": "Quantity received"
+    },
+    "sentAt": {
+      "label": "Sent at"
+    },
+    "sentByEmail": {
+      "label": "Sent by email"
+    },
+    "sentByName": {
+      "label": "Sent by"
+    },
+    "shortageReason": {
+      "label": "Shortage reason",
+      "options": {
+        "damaged": "Damaged on the way",
+        "notSent": "Not sent, still at the sending store"
+      }
+    },
+    "status": {
+      "label": "Status",
+      "options": {
+        "cancelled": "Cancelled",
+        "inTransit": "Awaiting receipt",
+        "received": "Received"
+      }
+    },
+    "storeName": {
+      "label": "Other store"
+    },
+    "totalCost": {
+      "label": "Total cost",
+      "unavailable": "Unavailable"
     }
   },
   "units": {

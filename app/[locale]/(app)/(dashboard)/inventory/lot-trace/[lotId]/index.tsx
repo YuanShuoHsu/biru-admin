@@ -8,6 +8,7 @@ import { useMemo, useState } from "react";
 import useSWR from "swr";
 
 import IncidentDialog, { INCIDENT_FORM_ID } from "../../IncidentDialog";
+import TransferStatusChip from "../../TransferStatusChip";
 import UntrackedIngredientsAlert from "../../UntrackedIngredientsAlert";
 
 import DataGrid from "@/components/DataGrid";
@@ -48,6 +49,7 @@ import type {
   IngredientIncidentListResponse,
   LotTrace as LotTraceResponse,
   LotTraceScope,
+  LotTransfer,
   TracedLot,
   TracedOrder,
 } from "@/types/inventory";
@@ -211,6 +213,11 @@ const LotTrace = ({
           ]
         : []),
       {
+        field: "transferredFrom",
+        headerName: tInventory("lotTrace.transferredFrom.label"),
+        renderCell: renderEmptyableCell,
+      },
+      {
         field: "expiresOn",
         headerName: tInventory("lots.expiresOn.label"),
         renderCell: renderEmptyableCell,
@@ -249,6 +256,55 @@ const LotTrace = ({
       },
     ];
   }, [canViewPurchasing, format, locale, organizationSlug, tInventory]);
+
+  const transferColumns = useMemo<GridColDef[]>(
+    () => [
+      {
+        field: "sentAt",
+        headerName: tInventory("transfers.sentAt.label"),
+        valueFormatter: (value: string) =>
+          format.dateTime(new Date(value), "short"),
+      },
+      {
+        field: "organizationName",
+        headerName: tInventory("lotTrace.transfers.organizationName"),
+        renderCell: ({
+          row: { transferId },
+          value,
+        }: GridRenderCellParams<LotTransfer>) => (
+          <Link
+            href={getHref(`/inventory/transfers/${transferId}`, {
+              organization: organizationSlug,
+            })}
+            underline="hover"
+          >
+            {value}
+          </Link>
+        ),
+      },
+      {
+        field: "ingredientName",
+        headerName: tInventory("ingredients.name.label"),
+        valueGetter: (value: LotTransfer["ingredientName"]) =>
+          localize(value, locale),
+      },
+      {
+        field: "quantity",
+        headerName: tInventory("transfers.quantity.label"),
+        type: "number",
+        valueFormatter: (value: string, { unitCode }: LotTransfer) =>
+          `${format.number(Number(value))} ${tInventory(`units.${unitCode}`)}`,
+      },
+      {
+        field: "status",
+        headerName: tInventory("transfers.status.label"),
+        renderCell: ({ row }: GridRenderCellParams<LotTransfer>) => (
+          <TransferStatusChip direction="out" status={row.status} />
+        ),
+      },
+    ],
+    [format, locale, organizationSlug, tInventory],
+  );
 
   const orderColumns = useMemo<GridColDef[]>(() => {
     const ingredients = new Map(lots.map((lot) => [lot.ingredientId, lot]));
@@ -367,6 +423,24 @@ const LotTrace = ({
         rows={lots}
         showToolbar={false}
       />
+      {trace.transfers.length > 0 && (
+        <>
+          <Alert severity="warning">
+            {tInventory("lotTrace.transfers.notice")}
+          </Alert>
+          <DataGrid
+            {...DATA_GRID_PROPS}
+            columns={transferColumns}
+            disableColumnFilter
+            disableColumnMenu
+            disableColumnSorting
+            getRowId={({ itemId }) => itemId}
+            hideFooter
+            rows={trace.transfers}
+            showToolbar={false}
+          />
+        </>
+      )}
       <ToolbarStack direction="row">
         <ToggleButtonGroup
           aria-label={tInventory("lotTrace.scope.label")}

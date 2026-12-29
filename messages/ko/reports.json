@@ -188,6 +188,8 @@
     "opening": "기초 재고",
     "received": "입고",
     "theoreticalConsumption": "이론 소모량",
+    "transferredIn": "이동 입고",
+    "transferredOut": "이동 출고",
     "unit": "단위",
     "variance": "차이",
     "wasted": "폐기",

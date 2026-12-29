@@ -188,6 +188,8 @@
     "opening": "期初",
     "received": "入库",
     "theoreticalConsumption": "理论耗用",
+    "transferredIn": "调入",
+    "transferredOut": "调出",
     "unit": "单位",
     "variance": "差异",
     "wasted": "报废",
