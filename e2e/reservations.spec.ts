@@ -27,9 +27,8 @@ const book = async (
   customer: APIRequestContext,
   slug: string,
   {
-    date = storeDate(1),
     name = "Amy",
-    startAt = `${date}T12:00:00+08:00`,
+    startAt = `${storeDate(1)}T12:00:00+08:00`,
   } = {},
 ) => {
   const booked = await customer.post(
