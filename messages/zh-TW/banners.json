@@ -44,7 +44,7 @@
   "createdAt": "建立時間",
   "endsAt": "下架時間",
   "image": {
-    "helperText": "手機上只會顯示寬度中間的 3/4，文字與 logo 請避開左右兩側邊緣。",
+    "helperText": "手機上只會顯示寬度中間的 3/4，文字與 logo 請避開左右兩側邊緣。可以放圖片、影片或 3D 模型（.glb）；影片最長 {maxSeconds} 秒，會自動轉成網頁用的格式。",
     "label": "圖片"
   },
   "isActive": {

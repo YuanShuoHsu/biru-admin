@@ -254,6 +254,16 @@
     },
     "unpricedItems": "{count, number}개 품목은 레시피가 없거나 가격이 없는 재료가 있어 원가가 설정되지 않았으므로 4분면과 기준 계산에서 제외했습니다."
   },
+  "offPeakHours": {
+    "average": "시간당 평균 {count, number}건",
+    "insufficient": "주문이 아직 적거나 영업한 지 4주가 되지 않아 한산한 시간대를 판단할 수 없습니다.",
+    "legend": "테두리로 표시된 시간대를 추천합니다",
+    "none": "뚜렷하게 한산한 시간대가 없습니다.",
+    "note": "{since}~{until}의 주문 시각을 기준으로 시간당 평균 주문 수를 계산합니다. 직원 주문과 선불권 구매는 제외합니다. 주문 수가 평균의 절반 미만인 상태가 2시간 이상 이어지는 시간대를 추천합니다.",
+    "suggested": "할인을 고려할 만한 시간대: {hours}",
+    "table": "요일별 시간당 평균 주문 수",
+    "title": "한산한 시간대 추천"
+  },
   "operatingCosts": {
     "actions": {
       "create": {
@@ -321,6 +331,13 @@
     "noJobTitle": "직책 미설정",
     "total": "인건비",
     "unpublished": "이번 달 재직 중이지만 발행된 급여 명세서가 없는 직원 {count}명은 포함되지 않았습니다."
+  },
+  "promotions": {
+    "discount": "총 할인 금액",
+    "name": "할인 이름",
+    "note": "총 할인 금액은 자동 할인으로 고객이 덜 낸 금액입니다. 쿠폰, 직원 할인, 직원 식사는 포함하지 않습니다. 환불된 수량과 할인은 환불한 날에 차감합니다.",
+    "orders": "사용 주문 수",
+    "quantity": "할인 수량"
   },
   "referrals": {
     "label": "친구 추천",
@@ -398,6 +415,7 @@
     "invoices": "영수증",
     "menuEngineering": "품목별 수익성",
     "personnel": "인건비",
+    "promotions": "자동 할인",
     "sales": "매출",
     "staffMeals": "직원 식사"
   },
