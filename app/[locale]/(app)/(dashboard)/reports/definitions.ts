@@ -23,6 +23,8 @@ import {
   menuEngineeringSortFieldValues,
   personnelCostReportFilterFieldValues,
   personnelCostReportSortFieldValues,
+  promotionReportFilterFieldValues,
+  promotionReportSortFieldValues,
   salesReportFilterFieldValues,
   salesReportGroupByValues,
   salesReportSortFieldValues,
@@ -43,6 +45,7 @@ export const MONTH_FORMAT = "YYYY-MM";
 
 export const REPORT_TABS = [
   "sales",
+  "promotions",
   "inventory",
   "personnel",
   "staffMeals",
@@ -80,6 +83,10 @@ export const REPORT_GRID_FIELDS: Record<
   personnel: {
     filterFields: personnelCostReportFilterFieldValues,
     sortFields: personnelCostReportSortFieldValues,
+  },
+  promotions: {
+    filterFields: promotionReportFilterFieldValues,
+    sortFields: promotionReportSortFieldValues,
   },
   sales: {
     filterFields: salesReportFilterFieldValues,
@@ -352,6 +359,7 @@ const REPORT_PATHS: Record<ReportTab, string> = {
   invoices: "invoices",
   menuEngineering: "menu-engineering",
   personnel: "personnel",
+  promotions: "promotions",
   sales: "sales",
   staffMeals: "staff-meals",
 };

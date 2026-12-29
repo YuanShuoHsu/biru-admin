@@ -35,6 +35,7 @@ import type {
   InvoicePeriodReportResponse,
   MenuEngineeringReportResponse,
   PersonnelCostReportResponse,
+  PromotionReportResponse,
   SalesReportResponse,
   StaffMealReportResponse,
 } from "@/types/reports";
@@ -118,6 +119,7 @@ interface ReportsContentProps {
       FetchResult<CustomerReportResponse | undefined>,
       FetchResult<StaffMealReportResponse | undefined>,
       FetchResult<InputInvoiceReportResponse | undefined>,
+      FetchResult<PromotionReportResponse | undefined>,
     ]
   >;
   sortBy?: string;
@@ -136,6 +138,7 @@ const ReportsContent = async ({ reports, ...props }: ReportsContentProps) => {
     customersResult,
     staffMealsResult,
     inputInvoicesResult,
+    promotionsResult,
   ] = await reports;
 
   if (
@@ -147,7 +150,8 @@ const ReportsContent = async ({ reports, ...props }: ReportsContentProps) => {
     menuEngineeringResult.error ||
     customersResult.error ||
     staffMealsResult.error ||
-    inputInvoicesResult.error
+    inputInvoicesResult.error ||
+    promotionsResult.error
   )
     return <ErrorAlert />;
 
@@ -162,6 +166,7 @@ const ReportsContent = async ({ reports, ...props }: ReportsContentProps) => {
       key={props.organization.slug}
       menuEngineering={menuEngineeringResult.data}
       personnel={personnelResult.data}
+      promotions={promotionsResult.data}
       sales={salesResult.data}
       staffMeals={staffMealsResult.data}
     />
@@ -214,6 +219,7 @@ const ReportsPage = async ({ params, searchParams }: ReportsPageProps) => {
     invoices: canViewBreakEven,
     menuEngineering: canViewBreakEven,
     personnel: canViewPersonnel,
+    promotions: canViewSales,
     sales: canViewSales,
     staffMeals: canViewPersonnel,
   };
@@ -368,6 +374,11 @@ const ReportsPage = async ({ params, searchParams }: ReportsPageProps) => {
     settle(
       view.tab === "inputInvoices"
         ? fetcher<InputInvoiceReportResponse>(reportUrl, fetchOptions)
+        : Promise.resolve(undefined),
+    ),
+    settle(
+      view.tab === "promotions"
+        ? fetcher<PromotionReportResponse>(reportUrl, fetchOptions)
         : Promise.resolve(undefined),
     ),
   ]);

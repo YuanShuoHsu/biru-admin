@@ -12,22 +12,14 @@ import { type BannerForm, useBannerFormSchema } from "./definitions";
 
 import FormBox from "@/components/FormBox";
 import LocalizedTextFields from "@/components/LocalizedTextFields";
-import UploadAvatars from "@/components/UploadAvatars";
+import MediaUpload from "@/components/MediaUpload";
 
+import { MAX_VIDEO_SECONDS } from "@/constants/catalog";
 import { PLATFORM_TIMEZONE } from "@/constants/timezone";
-
-import { useUploadAvatarSrc } from "@/hooks/useUploadAvatarSrc";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 
-import {
-  FormControl,
-  FormControlLabel,
-  FormHelperText,
-  Grid,
-  Switch,
-  TextField,
-} from "@mui/material";
+import { FormControlLabel, Grid, Switch, TextField } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import { DateTimePicker } from "@mui/x-date-pickers/DateTimePicker";
 
@@ -37,8 +29,8 @@ import type { Banner, UpdateBannerDto } from "@/types/banners";
 
 import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
-import { uploadImage } from "@/utils/images";
 import { toLocalizedFormValue } from "@/utils/locale";
+import { toSingleMedia, uploadSingleMedia } from "@/utils/singleMedia";
 
 dayjs.extend(utc);
 dayjs.extend(timezonePlugin);
@@ -58,11 +50,6 @@ const BannerDialog = ({ banner, mutate }: BannerDialogProps) => {
   const tBanners = useTranslations("banners");
   const tCommon = useTranslations("common");
 
-  const uploadKey = banner
-    ? `update-banner-image-${banner.id}`
-    : "create-banner-image";
-  const imageSrc = useUploadAvatarSrc(uploadKey, banner?.imageUrl);
-
   const bannerFormSchema = useBannerFormSchema();
 
   const {
@@ -75,17 +62,17 @@ const BannerDialog = ({ banner, mutate }: BannerDialogProps) => {
     defaultValues: {
       alt: toLocalizedFormValue(banner?.alt),
       endsAt: banner?.endsAt ?? "",
-      image: imageSrc ?? "",
       isActive: banner?.isActive ?? true,
+      media: toSingleMedia(banner),
       startsAt: banner?.startsAt ?? "",
       url: banner?.url ?? "",
     },
     resolver: zodResolver(bannerFormSchema),
   });
 
-  const [alt, endsAt, isActive, startsAt] = useWatch({
+  const [alt, endsAt, isActive, media, startsAt] = useWatch({
     control,
-    name: ["alt", "endsAt", "isActive", "startsAt"],
+    name: ["alt", "endsAt", "isActive", "media", "startsAt"],
   });
 
   const startsAtDate = useMemo(
@@ -97,8 +84,8 @@ const BannerDialog = ({ banner, mutate }: BannerDialogProps) => {
   const onSubmitHandler = async ({
     alt,
     endsAt,
-    image,
     isActive,
+    media,
     startsAt,
     url,
   }: BannerForm) => {
@@ -113,9 +100,7 @@ const BannerDialog = ({ banner, mutate }: BannerDialogProps) => {
           startsAt: startsAt || null,
         }),
         ...((!banner || dirtyFields.url) && { url: url || null }),
-        ...(image !== banner?.imageUrl && {
-          image: await uploadImage("/api/images/banner", image),
-        }),
+        ...(await uploadSingleMedia("banner", media, banner)),
       } satisfies UpdateBannerDto;
 
       if (!Object.keys(body).length) {
@@ -153,22 +138,18 @@ const BannerDialog = ({ banner, mutate }: BannerDialogProps) => {
 
   return (
     <FormBox id="banner-form" onSubmit={onSubmit}>
-      <FormControl error={!!errors.image}>
-        <UploadAvatars
-          aspectRatio="16/9"
-          fullWidth
-          highQuality
-          initialSrc={banner?.imageUrl}
-          onChange={(src) =>
-            setValue("image", src ?? "", { shouldValidate: isSubmitted })
-          }
-          shape="square"
-          uploadKey={uploadKey}
-        />
-        <FormHelperText>
-          {errors.image?.message ?? tBanners("image.helperText")}
-        </FormHelperText>
-      </FormControl>
+      <MediaUpload
+        aspectRatio="16/9"
+        error={errors.media?.message}
+        helperText={tBanners("image.helperText", {
+          maxSeconds: MAX_VIDEO_SECONDS,
+        })}
+        onChange={(value) =>
+          setValue("media", value, { shouldValidate: isSubmitted })
+        }
+        single
+        value={media}
+      />
       <StyledFormControlLabel
         control={
           <Switch

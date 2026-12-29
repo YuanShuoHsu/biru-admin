@@ -2598,7 +2598,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** 取得品牌目錄影片或 3D 模型的上傳網址 */
+    /** 取得品牌目錄、輪播圖與門市照片的影片或 3D 模型上傳網址 */
     post: operations["CatalogMediaUploadsController_createAdmin"];
     delete?: never;
     options?: never;
@@ -9527,6 +9527,57 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/reports/promotions": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 查詢促銷成效報表：各自動促銷的使用次數與折扣總額 */
+    get: operations["ReportsController_findPromotions"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/reports/promotions/export.csv": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 匯出促銷成效報表 CSV */
+    get: operations["ReportsController_exportPromotions"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/reports/off-peak-hours": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 查詢離峰時段建議：最近 8 週星期×小時的平均單量與可設定促銷的時段 */
+    get: operations["ReportsController_findOffPeakHours"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/reports/customers": {
     parameters: {
       query?: never;
@@ -11892,8 +11943,13 @@ export interface components {
       total: number;
     };
     PublicBannerResponseDto: {
-      id: string;
+      /** @description 圖片；影片與 3D 模型時是它的預覽圖 */
       imageUrl: string | null;
+      /** @enum {string} */
+      mediaType: "image" | "video" | "model";
+      /** @description 影片或 3D 模型的網址；mediaType 為 image 時為 null */
+      mediaUrl: string | null;
+      id: string;
       /** @description 依 lang 取出的替代文字 */
       alt: string;
       url: string | null;
@@ -11906,8 +11962,15 @@ export interface components {
       "zh-TW"?: string;
     };
     CreateBannerDto: {
-      /** @description 上傳端點回傳的圖片網址 */
+      /** @description 上傳端點回傳的圖片網址；影片與 3D 模型時是它的預覽圖 */
       image: string;
+      /**
+       * @description 要和 mediaUrl 一起帶；新增時未帶為 image
+       * @enum {string}
+       */
+      mediaType?: "image" | "video" | "model";
+      /** @description 從 media-uploads 取得並上傳完的影片或 3D 模型網址；mediaType 為 image 時不帶 */
+      mediaUrl?: string | null;
       /**
        * @example {
        *       "zh-TW": "秋季新品上市",
@@ -11929,8 +11992,13 @@ export interface components {
       sortOrder?: number;
     };
     BannerResponseDto: {
-      id: string;
+      /** @description 圖片；影片與 3D 模型時是它的預覽圖 */
       imageUrl: string | null;
+      /** @enum {string} */
+      mediaType: "image" | "video" | "model";
+      /** @description 影片或 3D 模型的網址；mediaType 為 image 時為 null */
+      mediaUrl: string | null;
+      id: string;
       alt?: components["schemas"]["LocalizedTextDto"] | null;
       url?: string | null;
       isActive: boolean;
@@ -11972,8 +12040,15 @@ export interface components {
       ids: string[];
     };
     UpdateBannerDto: {
-      /** @description 上傳端點回傳的圖片網址 */
+      /** @description 上傳端點回傳的圖片網址；影片與 3D 模型時是它的預覽圖 */
       image?: string;
+      /**
+       * @description 要和 mediaUrl 一起帶；新增時未帶為 image
+       * @enum {string}
+       */
+      mediaType?: "image" | "video" | "model";
+      /** @description 從 media-uploads 取得並上傳完的影片或 3D 模型網址；mediaType 為 image 時不帶 */
+      mediaUrl?: string | null;
       /**
        * @example {
        *       "zh-TW": "秋季新品上市",
@@ -13463,7 +13538,7 @@ export interface components {
       headers: {
         [key: string]: string;
       };
-      /** @description 上傳完後寫入 media[].url 的網址 */
+      /** @description 上傳完後寫入 media[].url 或 mediaUrl 的網址 */
       url: string;
     };
     /** @enum {string} */
@@ -20384,6 +20459,10 @@ export interface components {
       /** @description 不用優惠券時的應付金額 */
       total: string;
       currency: string;
+      /** @description 點數餘額 */
+      pointsBalance: number;
+      /** @description 能用點數兌換、在這間門市使用的優惠券 */
+      redeemableCoupons: components["schemas"]["PointsCouponDto"][];
       /** Format: date-time */
       expiresAt: string;
     };
@@ -22816,6 +22895,8 @@ export interface components {
       total: number;
       /** @description 整份報表的合計，不受篩選與分頁影響 */
       totals: components["schemas"]["SalesReportTotalsDto"];
+      /** @description 員工銷售：totals 中屬於員工本人點餐的訂單，已包含在 totals 內。金額是員工實付（85 折與加購等），免費份數為 0；orders 含全額免費的訂單 */
+      staffSales: components["schemas"]["SalesReportTotalsDto"];
     };
     /** @enum {string} */
     InventoryReportFilterField:
@@ -23379,6 +23460,62 @@ export interface components {
       total: number;
     };
     /** @enum {string} */
+    PromotionReportFilterField: "name" | "orders" | "quantity" | "discount";
+    /** @enum {string} */
+    PromotionReportSortField: "name" | "orders" | "quantity" | "discount";
+    PromotionReportRowDto: {
+      /** @description 計入時間落在區間內、有套用促銷的計入訂單數；合計中同一張訂單只算一次 */
+      orders: number;
+      /** @description 套用促銷的份數（含加購），扣除退款時間落在區間內的退款份數 */
+      quantity: number;
+      /** @description 上述份數比沒有促銷時少收的金額；不含優惠券、員工折扣與員工免費的品項 */
+      discount: number;
+      promotionId: string;
+      /** @description 目前的促銷名稱（依請求語系）；已刪除時為最近一次訂單上的名稱 */
+      name: string;
+    };
+    PromotionReportTotalsDto: {
+      /** @description 計入時間落在區間內、有套用促銷的計入訂單數；合計中同一張訂單只算一次 */
+      orders: number;
+      /** @description 套用促銷的份數（含加購），扣除退款時間落在區間內的退款份數 */
+      quantity: number;
+      /** @description 上述份數比沒有促銷時少收的金額；不含優惠券、員工折扣與員工免費的品項 */
+      discount: number;
+    };
+    PromotionReportResponseDto: {
+      /** @description 本頁的列，套用篩選、排序與分頁後；只列區間內用過的促銷 */
+      rows: components["schemas"]["PromotionReportRowDto"][];
+      /** @description 篩選後、分頁前的促銷數 */
+      total: number;
+      /** @description 整份報表的合計，不受篩選與分頁影響 */
+      totals: components["schemas"]["PromotionReportTotalsDto"];
+    };
+    /** @enum {string} */
+    OpeningHoursDay: "Mo" | "Tu" | "We" | "Th" | "Fr" | "Sa" | "Su";
+    HourlyAverageDto: {
+      day: components["schemas"]["OpeningHoursDay"];
+      /** @description 店家時區小時 0–23 */
+      hour: number;
+      /** @description 這個星期幾的這個小時平均每次營業的訂單數 */
+      averageOrders: number;
+      /** @description 是否在 suggestedHours 內 */
+      isOffPeak: boolean;
+    };
+    OffPeakHoursResponseDto: {
+      /** @description 統計的第一天（店家時區 YYYY-MM-DD） */
+      since: string;
+      /** @description 統計的最後一天（店家時區 YYYY-MM-DD，含） */
+      until: string;
+      /** @description 整個小時都在營業、且至少營業過 4 次的星期與小時；訂單依下單時間計，不含員工訂單與購買預購券 */
+      hours: components["schemas"]["HourlyAverageDto"][];
+      /** @description 上述時段平均每小時的訂單數；沒有時段時為 null */
+      averageOrders: number | null;
+      /** @description 訂單是否多到足以判斷離峰 */
+      hasEnoughData: boolean;
+      /** @description 單量不到平均一半、連續至少 2 小時的時段，格式與促銷的 availableHours 相同；資料不足或沒有離峰時為 null */
+      suggestedHours: string | null;
+    };
+    /** @enum {string} */
     StoreLayoutFloor: "ground" | "upper" | "roof";
     /** @enum {string} */
     StoreLayoutItemKind:
@@ -23452,14 +23589,26 @@ export interface components {
       data: components["schemas"]["StoreLayoutDataDto"];
     };
     PublicStorePhotoResponseDto: {
-      id: string;
+      /** @description 圖片；影片與 3D 模型時是它的預覽圖 */
       imageUrl: string | null;
+      /** @enum {string} */
+      mediaType: "image" | "video" | "model";
+      /** @description 影片或 3D 模型的網址；mediaType 為 image 時為 null */
+      mediaUrl: string | null;
+      id: string;
       /** @description 依 lang 取出的替代文字 */
       alt: string;
     };
     CreateStorePhotoDto: {
-      /** @description 上傳端點回傳的圖片網址 */
+      /** @description 上傳端點回傳的圖片網址；影片與 3D 模型時是它的預覽圖 */
       image: string;
+      /**
+       * @description 要和 mediaUrl 一起帶；新增時未帶為 image
+       * @enum {string}
+       */
+      mediaType?: "image" | "video" | "model";
+      /** @description 從 media-uploads 取得並上傳完的影片或 3D 模型網址；mediaType 為 image 時不帶 */
+      mediaUrl?: string | null;
       /**
        * @description 替代文字
        * @example {
@@ -23473,8 +23622,13 @@ export interface components {
       sortOrder?: number;
     };
     StorePhotoResponseDto: {
-      id: string;
+      /** @description 圖片；影片與 3D 模型時是它的預覽圖 */
       imageUrl: string | null;
+      /** @enum {string} */
+      mediaType: "image" | "video" | "model";
+      /** @description 影片或 3D 模型的網址；mediaType 為 image 時為 null */
+      mediaUrl: string | null;
+      id: string;
       alt: components["schemas"]["LocalizedTextDto"];
       isActive: boolean;
       sortOrder: number;
@@ -23495,8 +23649,15 @@ export interface components {
       ids: string[];
     };
     UpdateStorePhotoDto: {
-      /** @description 上傳端點回傳的圖片網址 */
+      /** @description 上傳端點回傳的圖片網址；影片與 3D 模型時是它的預覽圖 */
       image?: string;
+      /**
+       * @description 要和 mediaUrl 一起帶；新增時未帶為 image
+       * @enum {string}
+       */
+      mediaType?: "image" | "video" | "model";
+      /** @description 從 media-uploads 取得並上傳完的影片或 3D 模型網址；mediaType 為 image 時不帶 */
+      mediaUrl?: string | null;
       /**
        * @description 替代文字
        * @example {
@@ -45346,6 +45507,113 @@ export interface operations {
       };
     };
   };
+  ReportsController_findPromotions: {
+    parameters: {
+      query: {
+        /** @description 統計起始時間，須帶時區 */
+        since: string;
+        /** @description 統計結束時間（不含），須帶時區；須晚於 since，區間最多 366 天 */
+        until: string;
+        filterOperator?: components["schemas"]["FilterOperator"];
+        /** @description 快速搜尋命中的列舉條件,格式為 field:value1,value2 */
+        quickFilterEnums?: string[];
+        sortDirection?: components["schemas"]["SortDirection"];
+        offset?: number;
+        filterValue?: string;
+        quickFilterValue?: string;
+        /** @description 每頁列數；省略時回傳所有列 */
+        limit?: number;
+        /** @description name 依請求語系的名稱篩選，其餘依數值比較 */
+        filterField?: components["schemas"]["PromotionReportFilterField"];
+        /** @description 省略時依折扣總額高到低 */
+        sortBy?: components["schemas"]["PromotionReportSortField"];
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PromotionReportResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  ReportsController_exportPromotions: {
+    parameters: {
+      query: {
+        /** @description 統計起始時間，須帶時區 */
+        since: string;
+        /** @description 統計結束時間（不含），須帶時區；須晚於 since，區間最多 366 天 */
+        until: string;
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "text/csv": string;
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  ReportsController_findOffPeakHours: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OffPeakHoursResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   ReportsController_findCustomers: {
     parameters: {
       query?: {
@@ -46694,6 +46962,15 @@ export const userSessionFilterFieldValues: ReadonlyArray<
 export const userSessionSortFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["UserSessionSortField"]
 > = ["userAgent", "ipAddress", "createdAt", "expiresAt"];
+export const publicBannerResponseDtoMediaTypeValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["PublicBannerResponseDto"]["mediaType"]
+> = ["image", "video", "model"];
+export const createBannerDtoMediaTypeValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["CreateBannerDto"]["mediaType"]
+> = ["image", "video", "model"];
+export const bannerResponseDtoMediaTypeValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["BannerResponseDto"]["mediaType"]
+> = ["image", "video", "model"];
 export const bannerFilterFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["BannerFilterField"]
 > = [
@@ -46718,6 +46995,9 @@ export const bannerSortFieldValues: ReadonlyArray<
   "createdAt",
   "updatedAt",
 ];
+export const updateBannerDtoMediaTypeValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["UpdateBannerDto"]["mediaType"]
+> = ["image", "video", "model"];
 export const imageOrphanKindDtoKindValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["ImageOrphanKindDto"]["kind"]
 > = [
@@ -48839,6 +49119,15 @@ export const menuEngineeringSortFieldValues: ReadonlyArray<
 export const menuEngineeringCategoryValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["MenuEngineeringCategory"]
 > = ["star", "plowhorse", "puzzle", "dog"];
+export const promotionReportFilterFieldValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["PromotionReportFilterField"]
+> = ["name", "orders", "quantity", "discount"];
+export const promotionReportSortFieldValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["PromotionReportSortField"]
+> = ["name", "orders", "quantity", "discount"];
+export const openingHoursDayValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["OpeningHoursDay"]
+> = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
 export const storeLayoutFloorValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["StoreLayoutFloor"]
 > = ["ground", "upper", "roof"];
@@ -48858,12 +49147,24 @@ export const storeLayoutItemKindValues: ReadonlyArray<
   "plant",
   "lawn",
 ];
+export const publicStorePhotoResponseDtoMediaTypeValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["PublicStorePhotoResponseDto"]["mediaType"]
+> = ["image", "video", "model"];
+export const createStorePhotoDtoMediaTypeValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["CreateStorePhotoDto"]["mediaType"]
+> = ["image", "video", "model"];
+export const storePhotoResponseDtoMediaTypeValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["StorePhotoResponseDto"]["mediaType"]
+> = ["image", "video", "model"];
 export const storePhotoFilterFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["StorePhotoFilterField"]
 > = ["alt", "isActive", "createdAt", "updatedAt"];
 export const storePhotoSortFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["StorePhotoSortField"]
 > = ["alt", "isActive", "createdAt", "updatedAt"];
+export const updateStorePhotoDtoMediaTypeValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["UpdateStorePhotoDto"]["mediaType"]
+> = ["image", "video", "model"];
 export const tabletPairingStatusValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["TabletPairingStatus"]
 > = ["pending", "approved"];

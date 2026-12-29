@@ -275,6 +275,16 @@
     },
     "unpricedItems": "{count, number} 品目はレシピがないか未設定価格の食材があるため原価が未設定で、4 分類と基準の計算に含めていません。"
   },
+  "offPeakHours": {
+    "average": "1 時間あたり平均 {count, number} 件",
+    "insufficient": "注文がまだ少ないか、営業開始から 4 週間たっていないため、閑散時間帯を判定できません。",
+    "legend": "枠で囲まれた時間帯がおすすめです",
+    "none": "目立った閑散時間帯はありません。",
+    "note": "{since}～{until} の注文時刻をもとに、1 時間ごとの平均注文数を計算しています。従業員の注文と前売り券の購入は含みません。注文数が平均の半分未満の状態が 2 時間以上続く時間帯を提案します。",
+    "suggested": "割引を検討できる時間帯：{hours}",
+    "table": "曜日・時間ごとの平均注文数",
+    "title": "閑散時間帯の提案"
+  },
   "operatingCosts": {
     "actions": {
       "create": {
@@ -343,6 +353,13 @@
     "total": "人件費",
     "unpublished": "当月在籍で公開済み給与明細のない従業員 {count} 名は含まれていません。"
   },
+  "promotions": {
+    "discount": "割引総額",
+    "name": "割引名",
+    "note": "割引総額は、自動割引でお客様の支払いが減った金額です。クーポン、従業員割引、従業員の食事は含みません。返金分の数量と割引は返金日に差し引きます。",
+    "orders": "利用注文数",
+    "quantity": "割引数量"
+  },
   "referrals": {
     "label": "お友だち紹介",
     "report": {
@@ -396,6 +413,7 @@
     "refunded": "返金",
     "refundedQuantity": "返金数量",
     "revenue": "売上",
+    "staffSales": "うち従業員販売",
     "total": "合計"
   },
   "since": "開始日",
@@ -420,6 +438,7 @@
     "invoices": "インボイス",
     "menuEngineering": "品目別収益",
     "personnel": "人件費",
+    "promotions": "自動割引",
     "sales": "売上",
     "staffMeals": "従業員の食事"
   },
