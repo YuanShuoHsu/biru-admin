@@ -24,6 +24,7 @@ const VIEW_QUERY_KEYS = [
   "customerPeriod",
   "date",
   "groupBy",
+  "metric",
   "month",
   "period",
   "range",

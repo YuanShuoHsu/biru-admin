@@ -449,6 +449,16 @@
     "unpriced": "有 {count} 份没有食谱或食材未定价，成本未计入，总额可能偏低。",
     "unpricedServings": "未计成本份数"
   },
+  "storeSales": {
+    "averageOrderValue": "平均客单价",
+    "breakdown": "各店{metric}（按{groupBy}）",
+    "dailyNet": "每日平均净额",
+    "metric": "比较项目",
+    "netShare": "净额占比",
+    "note": "每日平均净额只除以有销售的天数，开业时间或公休天数不同的门店也能互相比较。只列出你可以查看营收的门店。",
+    "overview": "各店总览",
+    "salesDays": "有销售的天数"
+  },
   "tabs": {
     "breakEven": "盈亏平衡",
     "customers": "顾客排行",
@@ -459,7 +469,8 @@
     "personnel": "人事成本",
     "promotions": "自动促销",
     "sales": "销售",
-    "staffMeals": "员工伙食"
+    "staffMeals": "员工伙食",
+    "storeSales": "各店比较"
   },
   "until": "结束日期"
 }

@@ -10162,6 +10162,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/reports/store-sales": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 並排比較呼叫者可以看營收的各門市銷售 */
+    get: operations["ReportsController_findStoreSales"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/reports/store-sales/export.csv": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 匯出各門市銷售比較 CSV：每組每間門市一列 */
+    get: operations["ReportsController_exportStoreSales"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/reports/inventory": {
     parameters: {
       query?: never;
@@ -24981,6 +25015,86 @@ export interface components {
       totals: components["schemas"]["SalesReportTotalsDto"];
       /** @description 員工銷售：totals 中屬於員工本人點餐的訂單，已包含在 totals 內。金額是員工實付（85 折與加購等），免費份數為 0；orders 含全額免費的訂單 */
       staffSales: components["schemas"]["SalesReportTotalsDto"];
+    };
+    StoreSalesSummaryDto: {
+      /** @description 計入時間落在區間內的計入訂單數 */
+      orders: number;
+      /** @description 上述訂單的總額合計 */
+      revenue: number;
+      /** @description 上述訂單的折扣合計 */
+      discount: number;
+      /** @description 退款時間落在區間內的確認退款金額；日／小時依退款時間歸組，付款方式／點餐方式依原訂單歸組，品項／分類依退款明細歸組 */
+      refunded: number;
+      /** @description revenue 減 refunded */
+      net: number;
+      id: string;
+      name: string;
+      slug: string;
+      /**
+       * Format: date-time
+       * @description 停業時間；停業的門市只有在區間內有銷售或退款時才會列出
+       */
+      closedAt: string | null;
+      /** @description 區間內有計入訂單的天數（店家時區） */
+      salesDays: number;
+      /** @description 平均每筆訂單的營收；沒有訂單時為 null */
+      averageOrderValue: number | null;
+      /** @description 淨額除以有銷售的天數，讓開幕時間或公休天數不同的門市可以互相比較；沒有訂單時為 null */
+      dailyNet: number | null;
+      /** @description 淨額占所有門市合計的比例（0–1）；合計不大於 0 時為 null */
+      netShare: number | null;
+    };
+    StoreSalesAmountsDto: {
+      /** @description 計入時間落在區間內的計入訂單數；menuItem／category 為含該品項或分類的訂單數，同一訂單會計入多列 */
+      orders: number;
+      /** @description 上述訂單的總額合計；menuItem／category 為訂單總額依品項小計分攤到該列的金額 */
+      revenue: number;
+      /** @description 上述訂單的折扣合計；menuItem／category 為整單折扣依品項小計分攤到該列的金額 */
+      discount: number;
+      /** @description 退款時間落在區間內的確認退款金額；日／小時依退款時間歸組，付款方式／點餐方式依原訂單歸組，品項／分類依退款明細歸組 */
+      refunded: number;
+      /** @description revenue 減 refunded */
+      net: number;
+      /** @description 僅 menuItem／category：售出份數，含被加購的次數 */
+      quantity?: number;
+      /** @description 僅 menuItem／category：退款時間落在區間內的退款份數 */
+      refundedQuantity?: number;
+    };
+    StoreSalesCellDto: {
+      /** @description 計入時間落在區間內的計入訂單數；menuItem／category 為含該品項或分類的訂單數，同一訂單會計入多列 */
+      orders: number;
+      /** @description 上述訂單的總額合計；menuItem／category 為訂單總額依品項小計分攤到該列的金額 */
+      revenue: number;
+      /** @description 上述訂單的折扣合計；menuItem／category 為整單折扣依品項小計分攤到該列的金額 */
+      discount: number;
+      /** @description 退款時間落在區間內的確認退款金額；日／小時依退款時間歸組，付款方式／點餐方式依原訂單歸組，品項／分類依退款明細歸組 */
+      refunded: number;
+      /** @description revenue 減 refunded */
+      net: number;
+      /** @description 僅 menuItem／category：售出份數，含被加購的次數 */
+      quantity?: number;
+      /** @description 僅 menuItem／category：退款時間落在區間內的退款份數 */
+      refundedQuantity?: number;
+      organizationId: string;
+    };
+    StoreSalesRowDto: {
+      /** @description 僅 menuItem／category：目前的品項或分類名稱；品項已刪除時為最近一次訂單快照的名稱（以預設語系為 key 存放，快照當時未必是該語系的文字），未分類為各語系的「未分類」 */
+      name?: components["schemas"]["LocalizedTextDto"] | null;
+      /** @description 同銷售報表的 key，但 menuItem 為品牌目錄品項 id（不在目錄的品項為門市的品項 id），各門市的同一品項才會在同一列 */
+      key: string;
+      /** @description 只列這一組有訂單或退款的門市 */
+      stores: components["schemas"]["StoreSalesCellDto"][];
+      /** @description 這一組所有門市的合計 */
+      totals: components["schemas"]["StoreSalesAmountsDto"];
+    };
+    StoreSalesReportResponseDto: {
+      groupBy: components["schemas"]["SalesReportGroupBy"];
+      /** @description 整份報表的合計，不受篩選與分頁影響 */
+      totals: components["schemas"]["SalesReportTotalsDto"];
+      /** @description 呼叫者可以看營收的門市，依淨額由大到小；即將開幕與停業的門市只有在區間內有銷售或退款時才會列出 */
+      stores: components["schemas"]["StoreSalesSummaryDto"][];
+      /** @description 整份報表的列；day／hour 依 key 由小到大，其餘依所有門市的營收合計由大到小 */
+      rows: components["schemas"]["StoreSalesRowDto"][];
     };
     /** @enum {string} */
     InventoryReportFilterField:
@@ -49238,6 +49352,74 @@ export interface operations {
     };
   };
   ReportsController_exportSales: {
+    parameters: {
+      query: {
+        /** @description 統計起始時間，須帶時區 */
+        since: string;
+        /** @description 統計結束時間（不含），須帶時區；須晚於 since，區間最多 366 天 */
+        until: string;
+        groupBy: components["schemas"]["SalesReportGroupBy"];
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "text/csv": string;
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  ReportsController_findStoreSales: {
+    parameters: {
+      query: {
+        /** @description 統計起始時間，須帶時區 */
+        since: string;
+        /** @description 統計結束時間（不含），須帶時區；須晚於 since，區間最多 366 天 */
+        until: string;
+        groupBy: components["schemas"]["SalesReportGroupBy"];
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["StoreSalesReportResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  ReportsController_exportStoreSales: {
     parameters: {
       query: {
         /** @description 統計起始時間，須帶時區 */
