@@ -11414,7 +11414,7 @@ export interface components {
      */
     AttendanceWorkPermitStatus: "valid" | "expiring" | "invalid";
     /**
-     * @description 沒有合格紀錄或已超過一年為 invalid，未設定或已離職為 null
+     * @description 沒有合格紀錄，或去年與今年都沒有檢查為 invalid，未設定或已離職為 null
      * @enum {string}
      */
     FoodHygieneStatus: "valid" | "expiring" | "invalid";
@@ -11453,13 +11453,13 @@ export interface components {
         | components["schemas"]["AttendanceWorkPermitStatus"]
         | null;
       workPermitDaysLeft: number | null;
-      /** @description 沒有合格紀錄或已超過一年為 invalid，未設定或已離職為 null */
+      /** @description 沒有合格紀錄，或去年與今年都沒有檢查為 invalid，未設定或已離職為 null */
       healthCheckStatus: components["schemas"]["FoodHygieneStatus"] | null;
-      /** @description 最近一次合格日加一年（YYYY-MM-DD），當天仍有效 */
+      /** @description 最近一次合格日的隔年 12 月 31 日（YYYY-MM-DD），當天仍有效 */
       healthCheckExpiresOn: string | null;
       /** @description 新進訓練未滿 3 小時，或上一年度未滿且目前年度還沒補滿為 invalid，未設定或已離職為 null */
       hygieneTrainingStatus: components["schemas"]["FoodHygieneStatus"] | null;
-      /** @description 到職日起算、已結束且訓練未滿 3 小時的年度，補訓後仍保留 */
+      /** @description 到職隔年起、已結束且訓練未滿 3 小時的曆年，補訓後仍保留 */
       hygieneTrainingMissedYears: components["schemas"]["HygieneTrainingMissedYearDto"][];
       employee?:
         | components["schemas"]["AttendanceMemberEmploymentResponseDto"]
@@ -11494,9 +11494,9 @@ export interface components {
       employmentInsuranceEligible: boolean;
       pensionApplicable: boolean;
       status: components["schemas"]["AttendanceEmployeeStatus"];
-      /** @description 沒有合格紀錄或已超過一年為 invalid，已離職為 null */
+      /** @description 沒有合格紀錄，或去年與今年都沒有檢查為 invalid，已離職為 null */
       healthCheckStatus: components["schemas"]["FoodHygieneStatus"] | null;
-      /** @description 最近一次合格日加一年（YYYY-MM-DD），當天仍有效 */
+      /** @description 最近一次合格日的隔年 12 月 31 日（YYYY-MM-DD），當天仍有效 */
       healthCheckExpiresOn: string | null;
       /** @description 新進訓練未滿 3 小時，或上一年度未滿且目前年度還沒補滿為 invalid，已離職為 null */
       hygieneTrainingStatus: components["schemas"]["FoodHygieneStatus"] | null;
@@ -11687,7 +11687,7 @@ export interface components {
     };
     AttendanceHygieneTrainingsResponseDto: {
       data: components["schemas"]["AttendanceHygieneTrainingResponseDto"][];
-      /** @description 到職日起算、已結束且訓練未滿 3 小時的年度，補訓後仍保留 */
+      /** @description 到職隔年起、已結束且訓練未滿 3 小時的曆年，補訓後仍保留 */
       missedYears: components["schemas"]["HygieneTrainingMissedYearDto"][];
     };
     SaveAttendanceHygieneTrainingDto: {
