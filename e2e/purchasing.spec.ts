@@ -343,6 +343,9 @@ test("records a monthly supplier bill, pays it and lists its input invoice", asy
   await test.step("pay it", async () => {
     await openFromRow(page, amounts("AB12345678"), "Mark as paid");
     await confirmDialog(page, "Mark as paid");
+    await page
+      .getByRole("columnheader", { name: "Paid on" })
+      .scrollIntoViewIfNeeded();
     await expect(amounts("AB12345678")).toContainText("Bank transfer");
   });
 
