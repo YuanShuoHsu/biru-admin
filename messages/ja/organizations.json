@@ -79,6 +79,12 @@
       "placeholder": "あなたの番地を入力してください"
     }
   },
+  "copySetup": {
+    "hint": "コピーは一度だけです。その後は店舗ごとに変更でき、互いに影響しません。",
+    "label": "既存の店舗から調理ステーションとシフト区分をコピー",
+    "none": "コピーしない",
+    "success": "調理ステーション {kitchenStations} 件とシフト区分 {shiftTypes} 件をコピーしました"
+  },
   "createdAt": "作成日",
   "diningTables": {
     "actions": {

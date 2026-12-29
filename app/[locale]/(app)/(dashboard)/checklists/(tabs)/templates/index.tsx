@@ -6,6 +6,7 @@ import { useCallback, useMemo } from "react";
 import useSWR from "swr";
 
 import ChecklistTemplateDialog from "./ChecklistTemplateDialog";
+import StoreSettingDialog from "./StoreSettingDialog";
 
 import DataGrid from "@/components/DataGrid";
 import { DragHandle } from "@/components/Sortable";
@@ -16,6 +17,7 @@ import { useReorderDataGrid } from "@/hooks/useReorderDataGrid";
 
 import { Add, Cancel, Delete, Edit, Save, Sort } from "@mui/icons-material";
 import {
+  Alert,
   Button,
   DialogContentText,
   IconButton,
@@ -45,12 +47,12 @@ const ToolbarStack = styled(Stack)(({ theme }) => ({
 }));
 
 interface ChecklistTemplatesProps {
-  closed: boolean;
-  organizationSlug: string;
+  closed?: boolean;
+  organizationSlug?: string;
 }
 
 const ChecklistTemplates = ({
-  closed,
+  closed = false,
   organizationSlug,
 }: ChecklistTemplatesProps) => {
   const {
@@ -68,7 +70,9 @@ const ChecklistTemplates = ({
   const tCommon = useTranslations("common");
   const tChecklists = useTranslations("checklists.templates");
 
-  const templatesUrl = `/api/organizations/${organizationSlug}/checklists/templates`;
+  const templatesUrl = organizationSlug
+    ? `/api/organizations/${organizationSlug}/checklists/templates`
+    : "/api/checklist-templates";
 
   const {
     data: fetchedRows = [],
@@ -79,16 +83,23 @@ const ChecklistTemplates = ({
   });
 
   const rows = draftRows ?? fetchedRows;
-  const hasReorderChanges = rows.some(
-    ({ id }, index) => id !== fetchedRows[index]?.id,
+
+  const isBrandInStore = useCallback(
+    ({ organizationId }: ChecklistTemplate) =>
+      !!organizationSlug && !organizationId,
+    [organizationSlug],
+  );
+  const ownRows = fetchedRows.filter((row) => !isBrandInStore(row));
+  const hasReorderChanges = !!draftRows?.some(
+    ({ id }, index) => id !== ownRows[index]?.id,
   );
 
-  const isReorderDisabled = closed || rows.length < 2 || isFilteredOrSorted;
+  const isReorderDisabled = closed || ownRows.length < 2 || isFilteredOrSorted;
 
-  const handleEnterReorderMode = useCallback(() => {
-    setDraftRows(rows);
+  const handleEnterReorderMode = () => {
+    setDraftRows(ownRows);
     autosizeColumns();
-  }, [autosizeColumns, rows, setDraftRows]);
+  };
 
   const handleSaveReorder = useCallback(() => {
     setDialog({
@@ -107,7 +118,7 @@ const ChecklistTemplates = ({
             body: JSON.stringify({ ids: rows.map(({ id }) => id) }),
           });
 
-          mutate(rows);
+          mutate([...fetchedRows.filter(isBrandInStore), ...rows]);
           setDraftRows(null);
           autosizeColumns();
 
@@ -123,6 +134,8 @@ const ChecklistTemplates = ({
     });
   }, [
     autosizeColumns,
+    fetchedRows,
+    isBrandInStore,
     mutate,
     rows,
     setDialog,
@@ -139,8 +152,8 @@ const ChecklistTemplates = ({
         content: (
           <ChecklistTemplateDialog
             mutate={mutate}
-            organizationSlug={organizationSlug}
             template={template}
+            templatesUrl={templatesUrl}
           />
         ),
         formId: "checklist-template-form",
@@ -149,7 +162,24 @@ const ChecklistTemplates = ({
           template ? "actions.update.title" : "actions.create.title",
         ),
       }),
-    [mutate, organizationSlug, setDialog, tChecklists],
+    [mutate, setDialog, tChecklists, templatesUrl],
+  );
+
+  const handleStoreSetting = useCallback(
+    (template: ChecklistTemplate) =>
+      setDialog({
+        content: (
+          <StoreSettingDialog
+            mutate={mutate}
+            template={template}
+            templatesUrl={templatesUrl}
+          />
+        ),
+        formId: "checklist-store-setting-form",
+        open: true,
+        title: tChecklists("actions.updateStoreSetting.title"),
+      }),
+    [mutate, setDialog, tChecklists, templatesUrl],
   );
 
   const handleRemove = useCallback(
@@ -157,10 +187,15 @@ const ChecklistTemplates = ({
       setDialog({
         content: (
           <DialogContentText>
-            {tChecklists.rich("actions.remove.confirm", {
-              bold: (chunks) => <strong>{chunks}</strong>,
-              name,
-            })}
+            {tChecklists.rich(
+              organizationSlug
+                ? "actions.remove.confirm"
+                : "brand.removeConfirm",
+              {
+                bold: (chunks) => <strong>{chunks}</strong>,
+                name,
+              },
+            )}
           </DialogContentText>
         ),
         onConfirm: async () => {
@@ -177,7 +212,7 @@ const ChecklistTemplates = ({
         open: true,
         title: tChecklists("actions.remove.title"),
       }),
-    [mutate, setDialog, tChecklists, templatesUrl],
+    [mutate, organizationSlug, setDialog, tChecklists, templatesUrl],
   );
 
   const columns = useMemo<GridColDef[]>(
@@ -198,39 +233,69 @@ const ChecklistTemplates = ({
             field: "actions",
             filterable: false,
             headerName: tChecklists("actions.label"),
-            renderCell: ({ row }: GridRenderCellParams<ChecklistTemplate>) => (
-              <ActionsStack direction="row">
-                <Tooltip title={tChecklists("actions.update.title")}>
-                  <span>
-                    <IconButton
-                      aria-label={tChecklists("actions.update.title")}
-                      disabled={closed}
-                      onClick={() => handleTemplateDialog(row)}
-                      size="small"
-                    >
-                      <Edit fontSize="small" />
-                    </IconButton>
-                  </span>
-                </Tooltip>
-                <Tooltip title={tChecklists("actions.remove.title")}>
-                  <span>
-                    <IconButton
-                      aria-label={tChecklists("actions.remove.title")}
-                      color="error"
-                      disabled={closed}
-                      onClick={() => handleRemove(row)}
-                      size="small"
-                    >
-                      <Delete fontSize="small" />
-                    </IconButton>
-                  </span>
-                </Tooltip>
-              </ActionsStack>
-            ),
+            renderCell: ({ row }: GridRenderCellParams<ChecklistTemplate>) =>
+              isBrandInStore(row) ? (
+                <ActionsStack direction="row">
+                  <Tooltip
+                    title={tChecklists("actions.updateStoreSetting.title")}
+                  >
+                    <span>
+                      <IconButton
+                        aria-label={tChecklists(
+                          "actions.updateStoreSetting.title",
+                        )}
+                        disabled={closed}
+                        onClick={() => handleStoreSetting(row)}
+                        size="small"
+                      >
+                        <Edit fontSize="small" />
+                      </IconButton>
+                    </span>
+                  </Tooltip>
+                </ActionsStack>
+              ) : (
+                <ActionsStack direction="row">
+                  <Tooltip title={tChecklists("actions.update.title")}>
+                    <span>
+                      <IconButton
+                        aria-label={tChecklists("actions.update.title")}
+                        disabled={closed}
+                        onClick={() => handleTemplateDialog(row)}
+                        size="small"
+                      >
+                        <Edit fontSize="small" />
+                      </IconButton>
+                    </span>
+                  </Tooltip>
+                  <Tooltip title={tChecklists("actions.remove.title")}>
+                    <span>
+                      <IconButton
+                        aria-label={tChecklists("actions.remove.title")}
+                        color="error"
+                        disabled={closed}
+                        onClick={() => handleRemove(row)}
+                        size="small"
+                      >
+                        <Delete fontSize="small" />
+                      </IconButton>
+                    </span>
+                  </Tooltip>
+                </ActionsStack>
+              ),
             resizable: false,
             sortable: false,
           },
       { field: "name", headerName: tChecklists("name") },
+      ...(organizationSlug
+        ? [
+            {
+              field: "organizationId",
+              headerName: tChecklists("source.label"),
+              valueGetter: (value: ChecklistTemplate["organizationId"]) =>
+                tChecklists(value ? "source.store" : "source.brand"),
+            },
+          ]
+        : []),
       {
         field: "timing",
         headerName: tChecklists("timing.label"),
@@ -242,14 +307,20 @@ const ChecklistTemplates = ({
         field: "items",
         headerName: tChecklists("items.label"),
         valueGetter: (value: ChecklistTemplate["items"]) =>
-          value.map(({ label }) => label).join(tCommon("delimiter")),
+          value
+            .filter(({ excluded }) => !excluded)
+            .map(({ label }) => label)
+            .join(tCommon("delimiter")),
       },
     ],
     [
       closed,
       handleRemove,
+      handleStoreSetting,
       handleTemplateDialog,
+      isBrandInStore,
       isReorderMode,
+      organizationSlug,
       tChecklists,
       tCommon,
     ],
@@ -257,6 +328,9 @@ const ChecklistTemplates = ({
 
   return (
     <>
+      {!organizationSlug && (
+        <Alert severity="info">{tChecklists("brand.hint")}</Alert>
+      )}
       <ToolbarStack direction="row">
         {isReorderMode ? (
           <>

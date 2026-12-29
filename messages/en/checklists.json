@@ -55,7 +55,15 @@
       "update": {
         "success": "Checklist updated",
         "title": "Edit checklist"
+      },
+      "updateStoreSetting": {
+        "title": "Adjust brand checklist"
       }
+    },
+    "brand": {
+      "hint": "Shared by all stores. Changes reach every store, and items added by stores are not affected.",
+      "label": "Brand checklists",
+      "removeConfirm": "Delete <bold>{name}</bold>? Every store stops using it, and the items stores added to it are deleted too. Checklist records that have been filled in are kept."
     },
     "enabled": "Enabled",
     "items": {
@@ -78,6 +86,22 @@
     "label": "Templates",
     "name": "Name",
     "reorder": "Order",
+    "source": {
+      "brand": "Brand",
+      "label": "Source",
+      "store": "This store"
+    },
+    "storeSetting": {
+      "brandItems": {
+        "hint": "Maintained by the brand. Clear the items this store does not need, such as equipment it does not have.",
+        "label": "Brand items"
+      },
+      "enabled": "Use this checklist in this store",
+      "storeItems": {
+        "hint": "Listed after the brand items and only shown in this store.",
+        "label": "Items added by this store"
+      }
+    },
     "timing": {
       "anytime": "Anytime",
       "closing": "Closing",

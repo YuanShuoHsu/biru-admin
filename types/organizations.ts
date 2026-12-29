@@ -8,6 +8,9 @@ export type Member = typeof authClient.$Infer.Member;
 export type Organization = typeof authClient.$Infer.Organization;
 export type Team = typeof authClient.$Infer.Team;
 
+export type CopyStoreSetupDto = components["schemas"]["CopyStoreSetupDto"];
+export type CopyStoreSetupResponse =
+  components["schemas"]["CopyStoreSetupResponseDto"];
 export type CreateDiningTableCombinationDto =
   components["schemas"]["CreateDiningTableCombinationDto"];
 export type CreateDiningTablesDto =

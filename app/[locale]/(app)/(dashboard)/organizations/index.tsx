@@ -199,7 +199,12 @@ const Organizations = ({
 
   const handleCreateOrganization = () => {
     setDialog({
-      content: <CreateOrganizationDialog mutate={mutate} />,
+      content: (
+        <CreateOrganizationDialog
+          mutate={mutate}
+          organizations={organizations.filter(({ closedAt }) => !closedAt)}
+        />
+      ),
       formId: "create-organization-form",
       open: true,
       title: tOrganizations("actions.createOrganization.title"),
