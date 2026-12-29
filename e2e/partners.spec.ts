@@ -77,9 +77,17 @@ test("sets up a partner with a commission plan and replaces its code", async ({
     await dialog.getByRole("textbox", { name: "Name" }).fill(partnerName);
     await dialog.getByRole("combobox", { name: "Commission plan" }).click();
     await page.getByRole("option", { name: planName }).click();
+    await dialog.getByRole("combobox", { name: "Payee type" }).click();
+    await page.getByRole("option", { name: "Company" }).click();
+    await expect(
+      dialog.getByRole("switch", {
+        name: "Exempt from NHI supplementary premium",
+      }),
+    ).toHaveCount(0);
     await confirmDialog(page, "Create partner");
 
-    await expect(rowOf(page, partnerName)).toBeVisible();
+    await expect(rowOf(page, partnerName)).toContainText("Company");
+    expect(await findPartner()).toMatchObject({ payeeType: "company" });
     await rowOf(page, partnerName)
       .getByRole("link", { name: "Manage codes" })
       .click();
@@ -128,6 +136,18 @@ test("sets up a partner with a commission plan and replaces its code", async ({
       "data-copied",
       new RegExp(`/en/auth/coupons/claim\\?code=${code}$`),
     );
+  });
+
+  await test.step("open the settlements and the results", async () => {
+    const partnerUrl = page.url();
+    await page.goto("/en/partners/settlements");
+    await expect(page.getByRole("grid")).toBeVisible();
+
+    await page.goto("/en/reports/partners");
+    await expect(
+      page.getByRole("row", { name: new RegExp(`^${partnerName} All stores`) }),
+    ).toBeVisible();
+    await page.goto(partnerUrl);
   });
 
   await test.step("replace the code and keep the old one disabled", async () => {

@@ -65,11 +65,22 @@
       "placeholder": "Enter a contact person, phone, email or social account"
     },
     "description": "Orders that use a partner code are credited to that partner for results and commission.",
+    "isHealthSupplementExempt": {
+      "hint": "Only with proof from the partner, such as membership of an occupational union or not being enrolled in NHI",
+      "label": "Exempt from NHI supplementary premium"
+    },
     "label": "Partner list",
     "manageCodes": "Manage codes",
     "note": {
       "label": "Note",
       "placeholder": "Enter the agreement or anything to remember"
+    },
+    "payeeType": {
+      "company": "Company",
+      "hint": "Decides what is withheld on payment. Companies issue their own invoice, so nothing is withheld",
+      "label": "Payee type",
+      "nonResidentIndividual": "Non-resident individual",
+      "residentIndividual": "Resident individual"
     }
   },
   "maxLength": "Must be {max} characters or fewer",
@@ -117,6 +128,39 @@
       "same": "Same as other orders"
     },
     "partnerCount": "Partners"
+  },
+  "settlements": {
+    "actions": {
+      "cancelPayment": {
+        "confirm": "Undo the recorded payment to <bold>{name}</bold> for {month}? The deductions will be estimated again.",
+        "success": "Payment to “{name}” undone",
+        "title": "Undo payment"
+      },
+      "pay": {
+        "hint": "This does not transfer any money, so record it after you have paid. Deductions use the rates for the payment month.",
+        "success": "Payment to “{name}” recorded",
+        "title": "Record payment"
+      }
+    },
+    "carriedOver": "Carried over",
+    "clawback": "Refund clawback",
+    "commission": "Commission",
+    "description": "On the 1st of each month, orders paid before the end of last month and picked up are settled. Orders picked up later go into the next settlement, and later refunds are deducted from it, carrying over when it is not enough. Withholding and the NHI premium are estimates until payment is recorded.",
+    "exportItems": "Download order details",
+    "healthSupplement": "NHI premium",
+    "label": "Settlements",
+    "month": "Month",
+    "netPay": "Net payment",
+    "paidOn": {
+      "invalid": "Enter a valid date no later than today",
+      "label": "Paid on",
+      "required": "Select the payment date",
+      "unpaid": "Unpaid"
+    },
+    "partner": "Partner",
+    "payable": "Payable",
+    "withholdingTax": "Withholding tax",
+    "year": "Year"
   },
   "updatedAt": "Updated at"
 }

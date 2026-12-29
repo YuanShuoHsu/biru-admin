@@ -65,11 +65,22 @@
       "placeholder": "担当者、電話番号、メール、SNSアカウントなど"
     },
     "description": "コラボコードを使った注文は提携先ごとに記録され、実績の確認と分配の計算に使われます。",
+    "isHealthSupplementExempt": {
+      "hint": "職業組合への加入や健康保険に未加入など、証明がある場合のみ",
+      "label": "補充保険料の控除なし"
+    },
     "label": "提携先一覧",
     "manageCodes": "コラボコードを管理",
     "note": {
       "label": "メモ",
       "placeholder": "提携内容や注意事項を入力してください"
+    },
+    "payeeType": {
+      "company": "法人・事業者",
+      "hint": "支払時の源泉徴収を決めます。法人・事業者は先方が請求書を発行するため、源泉徴収しません",
+      "label": "受取人の区分",
+      "nonResidentIndividual": "非居住者（個人）",
+      "residentIndividual": "居住者（個人）"
     }
   },
   "maxLength": "{max}文字以内で入力してください",
@@ -117,6 +128,39 @@
       "same": "他の注文と同じ"
     },
     "partnerCount": "提携先数"
+  },
+  "settlements": {
+    "actions": {
+      "cancelPayment": {
+        "confirm": "<bold>{name}</bold> の {month} 分の支払い登録を取り消しますか？控除額は再度試算されます。",
+        "success": "「{name}」の支払い登録を取り消しました",
+        "title": "支払い登録を取り消す"
+      },
+      "pay": {
+        "hint": "送金は行われません。送金後に登録してください。控除額は支払月の料率で計算します。",
+        "success": "「{name}」への支払いを登録しました",
+        "title": "支払いを登録"
+      }
+    },
+    "carriedOver": "前期繰越",
+    "clawback": "返金による控除",
+    "commission": "今期の分配",
+    "description": "毎月 1 日に、前月末までに支払われ受け取り済みの注文を精算します。その後に受け取られた注文は次回に含め、その後の返金は次回から差し引き、不足分は繰り越します。源泉徴収税と補充保険料は支払いを登録するまで試算です。",
+    "exportItems": "注文明細をダウンロード",
+    "healthSupplement": "補充保険料",
+    "label": "分配の精算",
+    "month": "対象月",
+    "netPay": "実支払額",
+    "paidOn": {
+      "invalid": "今日以前の正しい日付を入力してください",
+      "label": "支払日",
+      "required": "支払日を選択してください",
+      "unpaid": "未払い"
+    },
+    "partner": "提携先",
+    "payable": "支払予定額",
+    "withholdingTax": "源泉徴収税額",
+    "year": "年度"
   },
   "updatedAt": "更新日時"
 }
