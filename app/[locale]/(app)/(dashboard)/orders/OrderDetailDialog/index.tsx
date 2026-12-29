@@ -6,6 +6,7 @@ import { useState } from "react";
 import useSWR from "swr";
 
 import OrderLabels from "./OrderLabels";
+import OrderLots from "./OrderLots";
 
 import ErrorAlert from "@/components/ErrorAlert";
 import PrintJobChip from "@/components/PrintJobChip";
@@ -158,6 +159,7 @@ const OrderDetailDialog = ({
   const getOrderItemName = useOrderItemName();
 
   const tCommon = useTranslations("common");
+  const tInventory = useTranslations("inventory");
   const tOrder = useTranslations("order");
   const tOrders = useTranslations("orders");
 
@@ -816,6 +818,15 @@ const OrderDetailDialog = ({
               }
             />
           ))}
+        </Section>
+      )}
+      {!order.prepaidPlanId && (
+        <Section title={tInventory("orderLots.title")}>
+          <OrderLots
+            itemNames={orderItemNames}
+            orderId={order.id}
+            organizationSlug={organizationSlug}
+          />
         </Section>
       )}
     </DetailStack>

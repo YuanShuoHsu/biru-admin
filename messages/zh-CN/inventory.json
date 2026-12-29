@@ -28,6 +28,47 @@
     "summary": "新增 {created} 条、更新 {updated} 条、错误 {failed} 行",
     "title": "导入 CSV"
   },
+  "incidents": {
+    "action": {
+      "helperText": "例如退回供应商、报废或联系客人；结案前必填",
+      "label": "处理方式",
+      "required": "请填写处理方式。"
+    },
+    "actions": {
+      "create": {
+        "success": "已新建处理记录",
+        "title": "新建处理记录"
+      },
+      "update": {
+        "success": "已更新处理记录",
+        "title": "更新处理记录"
+      }
+    },
+    "createdByEmail": "创建人 Email",
+    "createdByName": "创建人",
+    "discoveredAt": {
+      "label": "发现时间",
+      "maxDateTime": "发现时间不能晚于现在。",
+      "required": "请填写发现时间。"
+    },
+    "existing": "这批已有 {count} 条处理记录，<link>查看处理记录</link>。",
+    "label": "处理记录",
+    "maxLength": "不能超过 {max} 个字符。",
+    "reason": {
+      "label": "追查原因"
+    },
+    "resolved": "结案",
+    "resolvedAt": "结案时间",
+    "resolvedByEmail": "结案人 Email",
+    "resolvedByName": "结案人",
+    "status": {
+      "label": "状态",
+      "options": {
+        "open": "处理中",
+        "resolved": "已结案"
+      }
+    }
+  },
   "ingredients": {
     "actions": {
       "batchDeleteIngredient": {
@@ -277,6 +318,36 @@
     }
   },
   "label": "库存",
+  "lotTrace": {
+    "actions": {
+      "viewOrders": {
+        "title": "查可能用到的订单"
+      }
+    },
+    "allStores": "所有门店",
+    "derived": "自制",
+    "label": "批次追查",
+    "notice": "以下是“可能”用到这批的订单：系统按先到期先用推算，店员实际拿的可能是另一包。已取消或退回的用量不列入。需要更保守时，改看“同期间”的订单。",
+    "orders": {
+      "allocations": "账上用量",
+      "items": "可能用到的品项",
+      "label": "可能用到的订单"
+    },
+    "organizationName": {
+      "label": "门店"
+    },
+    "scope": {
+      "label": "查询范围",
+      "options": {
+        "allocated": "账上扣到这批",
+        "period": "同期间用到这个食材"
+      }
+    },
+    "untracked": {
+      "oversold": "{names}：账上库存曾经不足，有一部分用量对不到批次，以下结果可能不完整。",
+      "unlimitedStock": "{names}：设为不计库存，没有扣料记录，查不到用到的订单。请按进货日期和食谱人工确认。"
+    }
+  },
   "lots": {
     "actions": {
       "discard": {
@@ -353,6 +424,15 @@
     "unitCost": {
       "label": "进价"
     }
+  },
+  "orderLots": {
+    "check": "查询可能用到的批次",
+    "empty": "没有这笔订单的扣料记录。",
+    "expiresOn": "到期日 {date}",
+    "items": "品项：{items}",
+    "notice": "按先到期先用推算，是“可能”用到的批次，不是确定。",
+    "title": "食材批次",
+    "usedInLot": "用来制作 {name}"
   },
   "priceHistory": {
     "actions": {

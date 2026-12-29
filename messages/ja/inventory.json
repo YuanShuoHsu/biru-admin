@@ -28,6 +28,47 @@
     "summary": "追加 {created} 件、更新 {updated} 件、エラー {failed} 行",
     "title": "CSV をインポート"
   },
+  "incidents": {
+    "action": {
+      "helperText": "例：仕入先へ返品、廃棄、お客様へ連絡。完了する前に必須です",
+      "label": "対応内容",
+      "required": "対応内容は必須です。"
+    },
+    "actions": {
+      "create": {
+        "success": "対応記録を作成しました",
+        "title": "対応記録を作成"
+      },
+      "update": {
+        "success": "対応記録を更新しました",
+        "title": "対応記録を更新"
+      }
+    },
+    "createdByEmail": "作成者のメール",
+    "createdByName": "作成者",
+    "discoveredAt": {
+      "label": "発見日時",
+      "maxDateTime": "発見日時は現在以前にしてください。",
+      "required": "発見日時は必須です。"
+    },
+    "existing": "このロットには対応記録が {count} 件あります。<link>対応記録を見る</link>",
+    "label": "対応記録",
+    "maxLength": "{max} 文字以内で入力してください。",
+    "reason": {
+      "label": "調査理由"
+    },
+    "resolved": "完了にする",
+    "resolvedAt": "完了日時",
+    "resolvedByEmail": "完了した人のメール",
+    "resolvedByName": "完了した人",
+    "status": {
+      "label": "状況",
+      "options": {
+        "open": "対応中",
+        "resolved": "完了"
+      }
+    }
+  },
   "ingredients": {
     "actions": {
       "batchDeleteIngredient": {
@@ -277,6 +318,36 @@
     }
   },
   "label": "在庫",
+  "lotTrace": {
+    "actions": {
+      "viewOrders": {
+        "title": "使用した可能性のある注文を調べる"
+      }
+    },
+    "allStores": "すべての店舗",
+    "derived": "自家製",
+    "label": "ロット追跡",
+    "notice": "このロットを使用した「可能性のある」注文です。期限の早いロットから使う前提の推定で、実際には別のパッケージを使った場合もあります。キャンセルや戻し入れ分は含みません。より広く確認するには「同じ期間」の注文に切り替えてください。",
+    "orders": {
+      "allocations": "帳簿上の使用量",
+      "items": "使用した可能性のある商品",
+      "label": "使用した可能性のある注文"
+    },
+    "organizationName": {
+      "label": "店舗"
+    },
+    "scope": {
+      "label": "検索範囲",
+      "options": {
+        "allocated": "帳簿上このロットを使用",
+        "period": "同じ期間にこの食材を使用"
+      }
+    },
+    "untracked": {
+      "oversold": "{names}：帳簿上の在庫が不足していたため、一部の使用量はロットを特定できません。以下の結果は不完全な可能性があります。",
+      "unlimitedStock": "{names}：在庫管理の対象外で使用記録がないため、注文を特定できません。入荷日とレシピをもとに手作業で確認してください。"
+    }
+  },
   "lots": {
     "actions": {
       "discard": {
@@ -353,6 +424,15 @@
     "unitCost": {
       "label": "仕入単価"
     }
+  },
+  "orderLots": {
+    "check": "使用した可能性のあるロットを調べる",
+    "empty": "この注文の食材使用記録はありません。",
+    "expiresOn": "消費期限 {date}",
+    "items": "商品：{items}",
+    "notice": "期限の早いロットから使う前提の推定です。確実に使用したとは限りません。",
+    "title": "食材ロット",
+    "usedInLot": "{name} の製造に使用"
   },
   "priceHistory": {
     "actions": {

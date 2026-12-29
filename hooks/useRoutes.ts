@@ -106,6 +106,7 @@ import {
   PunchClock,
   RateReview,
   ReceiptLong,
+  ReportProblem,
   RequestQuote,
   RestoreFromTrash,
   Rule,
@@ -695,6 +696,26 @@ const routes: Route[] = [
         label: "inventory.receipts.label",
         query: ["organization", "page", "pageSize"],
         segment: "receipts",
+      },
+      {
+        children: [
+          {
+            icon: ManageSearch,
+            label: "inventory.lotTrace.orders.label",
+            query: ["organization", "page", "pageSize"],
+            segment: "[lotId]",
+          },
+        ],
+        icon: ManageSearch,
+        label: "inventory.lotTrace.label",
+        query: ["organization", "page", "pageSize"],
+        segment: "lot-trace",
+      },
+      {
+        icon: ReportProblem,
+        label: "inventory.incidents.label",
+        query: ["organization", "page", "pageSize"],
+        segment: "incidents",
       },
       {
         children: [
