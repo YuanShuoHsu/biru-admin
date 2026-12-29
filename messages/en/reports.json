@@ -321,6 +321,25 @@
     },
     "updatedAt": "Updated at"
   },
+  "partners": {
+    "allStores": "All stores",
+    "claims": "Members who claimed",
+    "clicks": "Link clicks",
+    "commission": "Commission",
+    "empty": "No orders used a partner code this month",
+    "label": "Partner results",
+    "month": "Month",
+    "newCustomers": "New customers",
+    "note": "Only picked-up orders that used a partner code count, excluding full refunds. Sales include tax, after discounts and refunds. Link clicks are for reference only. Treat cost comes from recipes and covers only the part paid by treat vouchers.",
+    "orders": "Orders",
+    "partner": "Partner",
+    "refusals": "Members refused",
+    "revenue": "Net sales",
+    "store": "Store",
+    "treatCost": "Treat cost",
+    "treats": "Treats",
+    "unpricedTreatItems": "{count, plural, one {# item has} other {# items have}} no cost"
+  },
   "personnel": {
     "employerInsurance": "Employer insurance",
     "employerPension": "Employer pension",
