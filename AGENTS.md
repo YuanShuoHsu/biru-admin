@@ -106,9 +106,9 @@ MUI v9 搭配自訂主題（`theme.ts`），透過 CSS 變數支援淺色／深�
 
 ### API 型別（API Types (Codegen)）
 
-`types/api.ts` 由 `openapi-typescript` 從 `http://localhost:3001/api-json`（biru-api NestJS 伺服器）自動產生。後端 schema 改動後執行 `pnpm codegen` 重新產生。絕不手動編輯 `types/api.ts`。`pnpm codegen` 會用執行中的 API 整份重寫 `types/api.ts`，所以執行中的 biru-api 分支沒有的型別也會被刪掉，例如還沒 merge 進該分支的後端 PR 的型別。commit 前只留你的後端改動產生的 hunk，其餘還原。
+`types/api.ts` 由 `openapi-typescript` 從 `http://localhost:3001/api-json`（biru-api NestJS 伺服器）自動產生。絕不手動編輯。biru-api merge 進 `develop` 後，它的 `.github/workflows/sync-api-types.yml` 會自動開 `sync-api-types` PR 同步 `types/api.ts`，檢查全過就自動合併，所以只同步型別時不用自己開 PR。前端程式也要改時（用到新欄位、補標籤），才在自己的 PR 帶上型別，分支名稱與 biru-api 的 PR 相同，自動同步會等它合併；`pnpm codegen` 會用執行中的 API 整份重寫檔案，commit 前只留你的後端改動產生的 hunk，其餘還原。
 
-`types/api.ts` 裡新增的 `AuditResource` 或 `DeletedRecordTable` 值，需要在 `getAuditLogHref`（`utils/audit.ts`；該資源沒有異動紀錄頁時回 `null`；沒加的話 `tsc` 會失敗）加一個 case，並在 `audit.json`（`resource.*`）與 `deletedRecords.json`（`table.*`）加標籤；`utils/enumOptions.ts` 會把其 `*Values` 陣列對應成標籤的任何 enum，新增值時也要加標籤（例如 `inventory.json` 的 `transactions.reason.options.*`）。在同一個 PR 把它們加進全部五個語系：`tsc` 只抓得到缺少的 `en` 標籤（`messages/index.ts` 以 `en` 推導訊息型別），其他語系要到執行時才會出錯。
+`types/api.ts` 裡新增的 `AuditResource` 或 `DeletedRecordTable` 值，需要在 `getAuditLogHref`（`utils/audit.ts`；該資源沒有異動紀錄頁時回 `null`；沒加的話 `tsc` 會失敗）加一個 case，並在 `audit.json`（`resource.*`）與 `deletedRecords.json`（`table.*`）加標籤；`utils/enumOptions.ts` 會把其 `*Values` 陣列對應成標籤的任何 enum，新增值時也要加標籤（例如 `inventory.json` 的 `transactions.reason.options.*`）。在同一個 PR（沒有配套 PR 時就是 `sync-api-types`，它會因 `tsc` 失敗而停住）把它們加進全部五個語系：`tsc` 只抓得到缺少的 `en` 標籤（`messages/index.ts` 以 `en` 推導訊息型別），其他語系要到執行時才會出錯。
 
 ### 路徑別名（Path Alias）
 
@@ -118,12 +118,12 @@ MUI v9 搭配自訂主題（`theme.ts`），透過 CSS 變數支援淺色／深�
 
 鏡像 repo（前台）：`/Users/yuanshuohsu/Desktop/biru`。完成任何檔案改動後，一定要同步到 biru 才算完成。
 
-只有兩個 repo 都用到的檔案才鏡像：只有一邊用到的檔案不在另一邊建立，也不取另一邊已有的路徑（否則會被當成鏡像檔同步）；改到的檔案在鏡像沒有對應副本時不用同步，除非這次任務讓鏡像也要用到它。
+只有兩個 repo 都用到的檔案才鏡像：`types/api.ts` 由 biru-api 自動同步，不用鏡像；只有一邊用到的檔案不在另一邊建立，也不取另一邊已有的路徑（否則會被當成鏡像檔同步）；改到的檔案在鏡像沒有對應副本時不用同步，除非這次任務讓鏡像也要用到它。
 
 每個改到的檔案，讀兩邊的版本後決定：
 
 1. **Superset 檔案**（本 repo 有額外內容，只把改到的 hunk 移植到 biru，絕不覆寫整個檔案）：
-   `messages/*/common.json`、`types/api.ts`
+   `messages/*/common.json`
 
 2. **其他所有鏡像檔案** — 只移植這次任務改到的 hunk。共用檔案以 biru 為準：絕不用本 repo 的版本 `cp` 蓋過 biru，即使它看起來比較新或比較符合慣例。
 
