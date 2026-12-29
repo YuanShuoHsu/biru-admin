@@ -38,6 +38,7 @@ import {
 import { styled } from "@mui/material/styles";
 
 import CashReceivedText from "@/app/[locale]/(app)/(dashboard)/orders/CashReceivedText";
+import ServiceCalls from "@/app/[locale]/(app)/(dashboard)/orders/(tabs)/board/ServiceCalls";
 import PrintJobChip from "@/components/PrintJobChip";
 import SelectAllTransferList, {
   type SelectAllTransferListAction,
@@ -464,6 +465,7 @@ const OrdersBoard = ({
 
   return (
     <>
+      <ServiceCalls organizationSlug={organizationSlug} />
       <SpecialHoursAffectedAlert
         onProcessed={() => mutate()}
         organizationSlug={organizationSlug}

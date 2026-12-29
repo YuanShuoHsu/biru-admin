@@ -162,6 +162,17 @@
   "board": {
     "cashDue": "받을 현금 {amount}",
     "empty": "현재 주문이 없습니다",
+    "serviceCalls": {
+      "accept": "제가 갈게요",
+      "accepted": "{name} 님이 처리 중",
+      "complete": "완료",
+      "sound": "「시작」을 누르면 손님이 직원을 호출할 때 알림음이 울립니다",
+      "start": "시작",
+      "type": {
+        "assistance": "도움 필요",
+        "cleaning": "청소 필요"
+      }
+    },
     "title": "주문 보드"
   },
   "confirmationNumber": "주문 번호",

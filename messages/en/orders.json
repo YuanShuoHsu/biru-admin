@@ -162,6 +162,17 @@
   "board": {
     "cashDue": "Cash due {amount}",
     "empty": "No orders right now",
+    "serviceCalls": {
+      "accept": "I'll go",
+      "accepted": "{name} is on it",
+      "complete": "Done",
+      "sound": "Press Start to play a sound when a guest calls staff",
+      "start": "Start",
+      "type": {
+        "assistance": "Needs help",
+        "cleaning": "Needs cleaning"
+      }
+    },
     "title": "Order Board"
   },
   "confirmationNumber": "Order number",

@@ -6818,6 +6818,78 @@ export interface paths {
     patch: operations["KitchenStationsController_rename"];
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/service-calls/table": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 掃過桌上 QR code 的客人查詢這張桌的呼叫 */
+    get: operations["ServiceCallsController_findForTable"];
+    put?: never;
+    /**
+     * 從桌邊呼叫店員
+     * @description 桌號取自桌上 QR code 的簽章 cookie；同一桌同一種需求還沒結束時不會新增，只回傳目前狀態
+     */
+    post: operations["ServiceCallsController_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/service-calls": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 門市還沒結束的桌邊呼叫，由舊到新 */
+    get: operations["ServiceCallsController_findActive"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/service-calls/{serviceCallId}/accept": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 接手桌邊呼叫 */
+    post: operations["ServiceCallsController_accept"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/service-calls/{serviceCallId}/complete": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 完成桌邊呼叫 */
+    post: operations["ServiceCallsController_complete"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/users/me/game-runs": {
     parameters: {
       query?: never;
@@ -19741,6 +19813,39 @@ export interface components {
     UpdateKitchenStationDto: {
       /** @example 吧台 */
       name: string;
+    };
+    /** @enum {string} */
+    ServiceCallType: "assistance" | "cleaning";
+    /** @enum {string} */
+    ServiceCallActiveStatus: "pending" | "accepted";
+    TableServiceCallDto: {
+      type: components["schemas"]["ServiceCallType"];
+      status: components["schemas"]["ServiceCallActiveStatus"];
+    };
+    TableServiceCallsResponseDto: {
+      /** @description 掃描的桌上 QR code 所屬的桌號 */
+      tableNumber: number;
+      /** @description 門市現在是否營業，非營業時間不接受呼叫 */
+      isOpen: boolean;
+      /** @description 這張桌還沒結束的呼叫，每種需求最多一筆 */
+      calls: components["schemas"]["TableServiceCallDto"][];
+    };
+    CreateServiceCallDto: {
+      type: components["schemas"]["ServiceCallType"];
+    };
+    ServiceCallResponseDto: {
+      type: components["schemas"]["ServiceCallType"];
+      status: components["schemas"]["ServiceCallActiveStatus"];
+      id: string;
+      tableNumber: number;
+      /** @description 門市配置圖上這張桌所在的樓層，配置圖沒有這張桌時為 null */
+      floor: components["schemas"]["StoreLayoutFloor"] | null;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      acceptedAt: string | null;
+      acceptedByName: string | null;
+      acceptedByEmail: string | null;
     };
     /** @enum {string} */
     RewardBoard: "spending" | "visits";
@@ -38950,6 +39055,148 @@ export interface operations {
       };
     };
   };
+  ServiceCallsController_findForTable: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TableServiceCallsResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  ServiceCallsController_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateServiceCallDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TableServiceCallsResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  ServiceCallsController_findActive: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ServiceCallResponseDto"][];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  ServiceCallsController_accept: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        serviceCallId: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  ServiceCallsController_complete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        serviceCallId: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   KitchenStationsController_rename: {
     parameters: {
       query?: never;
@@ -47963,6 +48210,12 @@ export const menuEngineeringSortFieldValues: ReadonlyArray<
 export const menuEngineeringCategoryValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["MenuEngineeringCategory"]
 > = ["star", "plowhorse", "puzzle", "dog"];
+export const serviceCallTypeValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["ServiceCallType"]
+> = ["assistance", "cleaning"];
+export const serviceCallActiveStatusValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["ServiceCallActiveStatus"]
+> = ["pending", "accepted"];
 export const storeLayoutFloorValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["StoreLayoutFloor"]
 > = ["ground", "upper", "roof"];

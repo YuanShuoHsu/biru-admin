@@ -162,6 +162,17 @@
   "board": {
     "cashDue": "現金 {amount} 未収",
     "empty": "現在ご注文はありません",
+    "serviceCalls": {
+      "accept": "対応する",
+      "accepted": "{name} が対応中",
+      "complete": "完了",
+      "sound": "「開始」を押すと、お客様がスタッフを呼んだときに通知音が鳴ります",
+      "start": "開始",
+      "type": {
+        "assistance": "お手伝いが必要",
+        "cleaning": "清掃が必要"
+      }
+    },
     "title": "注文ボード"
   },
   "confirmationNumber": "注文番号",
