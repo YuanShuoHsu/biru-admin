@@ -489,7 +489,7 @@ test("an employee on parental leave withdraws, then gets an early return approve
     const dialog = await openDialog(staffPage, "Early return");
     await fillDate(staffPage, dialog, "Return date", dateDigits(returnsOn));
     await dialog.getByRole("textbox", { name: "Reason" }).fill("Back to work");
-    await dialog.getByRole("button", { name: "Save" }).click();
+    await dialog.getByRole("button", { name: "Submit request" }).click();
     await expect(dialog).toBeHidden();
   };
   const returns = () =>
