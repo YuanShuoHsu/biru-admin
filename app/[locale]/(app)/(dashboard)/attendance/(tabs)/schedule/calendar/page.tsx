@@ -19,6 +19,7 @@ import {
   attendanceCalendarPath,
   attendanceCalendarRange,
   attendanceOpenShiftsPath,
+  attendanceOtherStoreShiftsPath,
   attendanceShiftDraftsPath,
   DEFAULT_ATTENDANCE_SCHEDULE_VIEW,
   getAttendanceCalendarDayKinds,
@@ -26,6 +27,7 @@ import {
   getAttendanceCalendarShifts,
   getAttendanceEmployees,
   getAttendanceOpenShifts,
+  getAttendanceOtherStoreShifts,
   getAttendanceShiftDrafts,
   getAttendanceShiftTypes,
   getAttendanceTeams,
@@ -108,6 +110,7 @@ const CalendarPage = async ({ params, searchParams }: CalendarPageProps) => {
     { data: shifts, error: shiftsError },
     { data: drafts, error: draftsError },
     { data: openShifts, error: openShiftsError },
+    { data: otherStoreShifts, error: otherStoreShiftsError },
     { data: dayKinds, error: dayKindsError },
     { data: leaves, error: leavesError },
     { data: employeePage, error: employeesError },
@@ -119,6 +122,9 @@ const CalendarPage = async ({ params, searchParams }: CalendarPageProps) => {
     ),
     settle(getAttendanceShiftDrafts(organization.slug, from, to, fetchOptions)),
     settle(getAttendanceOpenShifts(organization.slug, from, to, fetchOptions)),
+    settle(
+      getAttendanceOtherStoreShifts(organization.slug, from, to, fetchOptions),
+    ),
     settle(
       getAttendanceCalendarDayKinds(organization.slug, from, to, fetchOptions),
     ),
@@ -147,6 +153,7 @@ const CalendarPage = async ({ params, searchParams }: CalendarPageProps) => {
     shiftsError ||
     draftsError ||
     openShiftsError ||
+    otherStoreShiftsError ||
     dayKindsError ||
     leavesError ||
     employeesError ||
@@ -167,6 +174,8 @@ const CalendarPage = async ({ params, searchParams }: CalendarPageProps) => {
             shifts,
           [attendanceShiftDraftsPath(organization.slug, from, to)]: drafts,
           [attendanceOpenShiftsPath(organization.slug, from, to)]: openShifts,
+          [attendanceOtherStoreShiftsPath(organization.slug, from, to)]:
+            otherStoreShifts,
           [attendanceCalendarPath(organization.slug, "day-kinds", from, to)]:
             dayKinds,
           ...(canReadLeaves && {

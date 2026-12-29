@@ -25,7 +25,7 @@ export const addDiningTables = async (
 };
 
 // 有交易紀錄的門市不能刪，改成停業
-const removeStore = async (request: APIRequestContext, id: string) => {
+export const removeStore = async (request: APIRequestContext, id: string) => {
   const deleted = await postAuth(request, "organization/delete", {
     organizationId: id,
   });
@@ -33,6 +33,24 @@ const removeStore = async (request: APIRequestContext, id: string) => {
 
   const closed = await request.post(`${API_URL}/api/organizations/${id}/close`);
   expect(closed.ok(), await closed.text()).toBe(true);
+};
+
+export const createStore = async (
+  storeAdmin: APIRequestContext,
+): Promise<StoreFixture> => {
+  const name = newStoreName();
+  const created = await postAuth(storeAdmin, "organization/create", {
+    addressCountry: "TW",
+    addressLocality: "大園區",
+    addressRegion: "桃園市",
+    name,
+    slug: name,
+    streetAddress: "測試路 1 號",
+  });
+  expect(created.ok(), await created.text()).toBe(true);
+  const { id } = (await created.json()) as { id: string };
+
+  return { id, name, slug: name };
 };
 
 // 每個測試一間自己的門市，瀏覽器以開這間門市的平台管理員登入
@@ -44,21 +62,11 @@ export const test = base.extend<
     await provide(await storeAdmin.storageState());
   },
   store: async ({ storeAdmin }, provide) => {
-    const name = newStoreName();
-    const created = await postAuth(storeAdmin, "organization/create", {
-      addressCountry: "TW",
-      addressLocality: "大園區",
-      addressRegion: "桃園市",
-      name,
-      slug: name,
-      streetAddress: "測試路 1 號",
-    });
-    expect(created.ok(), await created.text()).toBe(true);
-    const { id } = (await created.json()) as { id: string };
+    const store = await createStore(storeAdmin);
 
-    await provide({ id, name, slug: name });
+    await provide(store);
 
-    await removeStore(storeAdmin, id);
+    await removeStore(storeAdmin, store.id);
   },
   // 註冊和登入有限流，同一個 worker 共用一位
   storeAdmin: [

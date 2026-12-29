@@ -261,6 +261,7 @@
     "noShifts": "対象月にシフトがありません。",
     "occupationalAccidentRateRequired": "雇用主の職災保険料を計算するには、「打刻・給与支給日・保険」で労保局が認定した職災保険の業種を選択してください。",
     "openingHoursRequired": "この従業員は当店で健保に加入していないため、毎営業日出勤しているかを営業時間で判断する必要があります。先に組織設定で営業時間を入力してください。",
+    "otherStoreAttendancePending": "この従業員は同じ日に他店舗でも勤務しており、その店舗に打刻未完了のシフト、未審査の申請、または未審査のシフト外時間があります。処理後に残業代を計算できます。",
     "overlappingLeaveAttendance": "休暇と有給勤務時間が重複しています。",
     "parentalChildUnassigned": "子どもの関連付けが必要です",
     "parentalReturnPending": "審査待ちの復職申請を先に処理してください。",
@@ -274,6 +275,7 @@
     "pensionRequired": "この従業員は労工退職金の対象です。雇用主拠出率は 6% 以上とし、月額拠出賃金を入力してください。",
     "prorationRequired": "月途中の給与計算方法を設定してください。",
     "shiftRestTooShort": "別の日のシフトの間には連続 11 時間以上の休息が必要です。",
+    "storeTravelTimeRequired": "この従業員は同じ日に 2 店舗で勤務しています。先に「打刻・給与支給日・保険」で店舗間の移動時間を入力してください。",
     "studentWeeklyHoursExceeded": "外国人学生は冬休み・夏休み以外、1 週間（月曜〜日曜）の労働時間が 20 時間を超えてはいけません。",
     "taiwanStaySinceRequired": "源泉徴収税率を判断するため、外国籍従業員の今回の入国日を入力してください。",
     "terminationReasonRequired": "退職日がある場合は退職理由を選択してください。",
@@ -853,6 +855,15 @@
     "unreviewedOvertime": "未審査のシフト外時間"
   },
   "sourceNote": "保険・税・調整の根拠",
+  "storeTravels": {
+    "hint": "同じ日に 2 店舗で勤務する場合、店舗間の移動時間は労働基準法施行細則第 19 条により労働時間に含まれます。両店舗で同じ値を共有し、どちらからでも変更できます。",
+    "minutes": "{minutes, number}分",
+    "none": "未設定",
+    "to": "{store}まで",
+    "toMinutes": "{store}まで（分）",
+    "update": "店舗間の移動時間を編集",
+    "updated": "店舗間の移動時間を更新しました"
+  },
   "staffing": {
     "hint": "過去 8 週間の同じ曜日・同じ時間帯の注文から件数を予測し、同じ期間の忙しい時間の実際の提供ペースをもとに人数へ換算した目安です。営業時間中、メンバーがいるチームは必ず 1 人以上、各チームの人数は現在のメンバー数までです。シフト作成の参考にしてください。自動シフト作成もこの人数をもとに補います。「予定人数」は休憩と承認済みの休暇を除き、チーム未指定のシフトを含む人数のため、小数になることや、各チームの合計を上回ることがあります。必要人数より 1 人以上少ない場合は不足人数を表示します。チームの列は「予定／必要」です。",
     "hour": "時間帯",
@@ -1191,6 +1202,10 @@
       "payrollLocked": "給与公開済み",
       "reservedMakeupRest": "代休と重複",
       "overlappingShift": "既存シフトと重複",
+      "otherStorePayrollLocked": "当日の他店舗の給与が公開済み",
+      "overlappingOtherStoreShift": "他店舗のシフトと重複",
+      "storeTravelTimeRequired": "店舗間の移動時間が未設定",
+      "storeTravelTimeTooShort": "店舗間の移動時間が不足",
       "overlappingLeave": "休暇と重複",
       "employeeNotInTeam": "従業員が元のチームに所属していない"
     }

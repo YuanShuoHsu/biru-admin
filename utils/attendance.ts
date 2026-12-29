@@ -45,6 +45,7 @@ import type {
   AttendanceLegalStatusObligation,
   AttendanceMember,
   AttendanceOpenShift,
+  AttendanceOtherStoreShift,
   AttendanceParentalChild,
   AttendanceParentalChildFilterField,
   AttendanceParentalChildSortField,
@@ -62,6 +63,7 @@ import type {
   AttendanceShiftType,
   AttendanceShiftTypeFilterField,
   AttendanceShiftTypeSortField,
+  AttendanceStoreTravel,
   AttendanceTeam,
   OccupationalIndustryRate,
   MyWithholdingCertificate,
@@ -284,6 +286,14 @@ export const getAttendanceSettings = cache(
   },
 );
 
+export const getAttendanceStoreTravels = cache(
+  (organizationSlug: string, init?: RequestInit) =>
+    fetcher<AttendanceStoreTravel[]>(
+      attendancePath(organizationSlug, "org", "settings/store-travels"),
+      init,
+    ),
+);
+
 export const getAttendanceLegalStatusObligations = cache(
   (organizationSlug: string, init?: RequestInit) =>
     fetcher<AttendanceLegalStatusObligation[]>(
@@ -417,6 +427,21 @@ export const getAttendanceCalendarShifts = cache(
       "shifts",
       from,
       to,
+      init,
+    ),
+);
+
+export const attendanceOtherStoreShiftsPath = (
+  organizationSlug: string,
+  from: string,
+  to: string,
+) =>
+  `${attendancePath(organizationSlug, "org", "shifts/other-stores")}?${new URLSearchParams({ from, to })}`;
+
+export const getAttendanceOtherStoreShifts = cache(
+  (organizationSlug: string, from: string, to: string, init?: RequestInit) =>
+    fetcher<AttendanceOtherStoreShift[]>(
+      attendanceOtherStoreShiftsPath(organizationSlug, from, to),
       init,
     ),
 );
