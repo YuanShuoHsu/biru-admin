@@ -1,10 +1,12 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "fluid": true,
   "git": {
     "deploymentEnabled": {
       "**": false,
       "develop": true,
       "master": true
     }
-  }
+  },
+  "regions": ["sin1"]
 }
