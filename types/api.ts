@@ -21126,6 +21126,12 @@ export interface components {
       revenue: string;
       /** @description 分潤，新台幣元 */
       commission: number;
+      /** @description 用招待券的訂單數，不含在 orders */
+      treats: number;
+      /** @description 招待券抵掉的餐點依食譜計算的成本，新台幣元；不含沒有成本的品項 */
+      treatCost: number;
+      /** @description 沒有食譜或食材未定價，算不出成本的招待品項數 */
+      unpricedTreatItems: number;
       organizationId: string;
       organizationName: string;
     };
@@ -21138,6 +21144,12 @@ export interface components {
       revenue: string;
       /** @description 分潤，新台幣元 */
       commission: number;
+      /** @description 用招待券的訂單數，不含在 orders */
+      treats: number;
+      /** @description 招待券抵掉的餐點依食譜計算的成本，新台幣元；不含沒有成本的品項 */
+      treatCost: number;
+      /** @description 沒有食譜或食材未定價，算不出成本的招待品項數 */
+      unpricedTreatItems: number;
       partnerId: string;
       partnerName: string;
       /** @description 合作連結被打開的次數，只供參考 */
@@ -21249,6 +21261,8 @@ export interface components {
        * @description 停用時間；null = 使用中
        */
       disabledAt: string | null;
+      /** @description 招待券 */
+      isTreat: boolean;
     };
     PartnerDto: {
       id: string;
@@ -21310,6 +21324,8 @@ export interface components {
       validFrom?: string | null;
       /** Format: date-time */
       validThrough?: string | null;
+      /** @description 招待券：限用一次、不算分潤，折抵的金額自動開立視為銷售的發票。建立後不能改；預設 false */
+      isTreat?: boolean;
     };
     UpdatePartnerCodeDto: {
       /** @description 適用店家；null = 全部店家通用，發行店永遠視為適用 */
@@ -21347,6 +21363,12 @@ export interface components {
       revenue: string;
       /** @description 分潤，新台幣元 */
       commission: number;
+      /** @description 用招待券的訂單數，不含在 orders */
+      treats: number;
+      /** @description 招待券抵掉的餐點依食譜計算的成本，新台幣元；不含沒有成本的品項 */
+      treatCost: number;
+      /** @description 沒有食譜或食材未定價，算不出成本的招待品項數 */
+      unpricedTreatItems: number;
       partnerId: string;
       partnerName: string;
     };

@@ -20,6 +20,7 @@ import {
   TableContainer,
   TableHead,
   TableRow,
+  Typography,
 } from "@mui/material";
 
 import type {
@@ -34,11 +35,13 @@ const RESULT_FIELDS = [
   "newCustomers",
   "revenue",
   "commission",
+  "treats",
+  "treatCost",
 ] as const;
 
 type Results = Pick<
   PartnerStoreReport["partners"][number],
-  (typeof RESULT_FIELDS)[number]
+  (typeof RESULT_FIELDS)[number] | "unpricedTreatItems"
 >;
 
 interface PartnerReportProps {
@@ -65,12 +68,26 @@ const PartnerReport = ({ organizationSlug }: PartnerReportProps) => {
     newCustomers,
     orders,
     revenue,
+    treatCost,
+    treats,
+    unpricedTreatItems,
   }: Results) => (
     <>
       <TableCell align="right">{format.number(orders)}</TableCell>
       <TableCell align="right">{format.number(newCustomers)}</TableCell>
       <TableCell align="right">{formatMoney(Number(revenue), "TWD")}</TableCell>
       <TableCell align="right">{formatMoney(commission, "TWD")}</TableCell>
+      <TableCell align="right">{format.number(treats)}</TableCell>
+      <TableCell align="right">
+        {formatMoney(treatCost, "TWD")}
+        {!!unpricedTreatItems && (
+          <Typography color="warning" component="div" variant="caption">
+            {tReports("partners.unpricedTreatItems", {
+              count: unpricedTreatItems,
+            })}
+          </Typography>
+        )}
+      </TableCell>
     </>
   );
 

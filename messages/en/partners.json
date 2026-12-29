@@ -6,6 +6,9 @@
         "success": "Partner code {code} created",
         "title": "Create partner code"
       },
+      "createTreat": {
+        "title": "Create treat voucher"
+      },
       "delete": {
         "confirm": "Delete partner code <bold>{code}</bold>? You can restore it from Recently deleted within 30 days.",
         "success": "Partner code {code} deleted",
@@ -27,13 +30,18 @@
       }
     },
     "copyLink": "Copy claim link",
-    "description": "Each member can use a code once and must be signed in. To replace a code, add a new one and disable the old one; its results are kept. Members can also open the claim link to save the offer to their account.",
+    "description": "Each member can use a code once and must be signed in. To replace a code, add a new one and disable the old one; its results are kept. Members can also open the claim link to save the offer to their account. Treat vouchers are for partners who visit to film. Each works once, earns no commission, and a deemed-sale invoice is issued for the amount covered.",
     "discount": "Discount",
     "label": "Partner codes",
     "status": {
       "active": "Active",
       "disabled": "Disabled",
       "label": "Status"
+    },
+    "type": {
+      "code": "Partner code",
+      "label": "Type",
+      "treat": "Treat voucher"
     }
   },
   "createdAt": "Created at",

@@ -34,6 +34,7 @@ test("sets up a partner with a commission plan and replaces its code", async ({
   const partnerName = `E2E partner ${id}`;
   const code = `E2E-${id}`;
   const newCode = `${code}-B`;
+  const treatCode = `TREAT${id}`;
   const findPlan = async () => {
     const response = await page.request.get(PLANS_URL);
 
@@ -163,6 +164,25 @@ test("sets up a partner with a commission plan and replaces its code", async ({
     ).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(dialog).toHaveCount(0);
+  });
+
+  await test.step("create a one-use treat voucher", async () => {
+    const dialog = await openCreateDialog(page, "Create treat voucher");
+    await expect(
+      dialog.getByRole("switch", { name: "New customers only" }),
+    ).toHaveCount(0);
+    await dialog.getByRole("textbox", { name: "Code" }).fill(treatCode);
+    await dialog.getByRole("textbox", { name: "Discount value" }).fill("300");
+    await confirmDialog(page, "Create treat voucher");
+
+    await expect(rowOf(page, treatCode)).toContainText("Treat voucher");
+    expect(
+      (await findPartner())?.codes.find(({ code }) => code === treatCode),
+    ).toMatchObject({ isTreat: true, totalLimit: 1 });
+
+    await openRowDialog(page, treatCode, "Delete partner code");
+    await confirmDialog(page, "Delete partner code");
+    await expect(rowOf(page, treatCode)).toHaveCount(0);
   });
 
   await test.step("replace the code and keep the old one disabled", async () => {

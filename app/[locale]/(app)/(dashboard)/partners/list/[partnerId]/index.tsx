@@ -22,6 +22,7 @@ import { useFormatMoney } from "@/hooks/useFormatMoney";
 import {
   Add,
   Block,
+  CardGiftcard,
   CheckCircleOutlined,
   Delete,
   Edit,
@@ -117,11 +118,12 @@ const PartnerCodes = ({
   });
 
   const openDialog = useCallback(
-    (code: PartnerCode | null) => {
+    (code: PartnerCode | null, isTreat = code?.isTreat ?? false) => {
       setDialog({
         content: (
           <CouponDialog
             coupon={code}
+            isTreat={isTreat}
             mutate={mutate}
             organizations={organizations}
             partnerId={partnerId}
@@ -129,7 +131,9 @@ const PartnerCodes = ({
         ),
         formId: "coupon-form",
         open: true,
-        title: tPartners(`codes.actions.${code ? "update" : "create"}.title`),
+        title: tPartners(
+          `codes.actions.${code ? "update" : isTreat ? "createTreat" : "create"}.title`,
+        ),
       });
     },
     [mutate, organizations, partnerId, setDialog, tPartners],
@@ -266,6 +270,12 @@ const PartnerCodes = ({
       },
       { field: "code", headerName: tPartners("codes.label") },
       {
+        field: "isTreat",
+        headerName: tPartners("codes.type.label"),
+        valueGetter: (value: boolean) =>
+          tPartners(`codes.type.${value ? "treat" : "code"}`),
+      },
+      {
         field: "disabledAt",
         headerName: tPartners("codes.status.label"),
         renderCell: ({
@@ -394,6 +404,14 @@ const PartnerCodes = ({
           variant="contained"
         >
           {tPartners("codes.actions.create.title")}
+        </Button>
+        <Button
+          onClick={() => openDialog(null, true)}
+          size="small"
+          startIcon={<CardGiftcard />}
+          variant="outlined"
+        >
+          {tPartners("codes.actions.createTreat.title")}
         </Button>
         <Button
           onClick={() =>

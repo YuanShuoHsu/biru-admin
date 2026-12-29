@@ -243,6 +243,7 @@ const FIELD_LABEL_KEYS = {
   healthSupplement: "field.healthSupplement",
   paidOn: "field.paidOn",
   "partner.month": "field.settlementMonth",
+  isTreat: "field.isTreat",
   resultsTokenCreatedAt: "field.resultsTokenCreatedAt",
   maxRank: "field.maxRank",
   milestoneSerial: "field.milestoneSerial",
