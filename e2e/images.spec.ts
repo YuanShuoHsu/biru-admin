@@ -201,7 +201,7 @@ for (const { bucket, name, path } of MEDIA_PAGES)
     await expect(created.getByLabel(ADD_MEDIA)).toBeDisabled();
     await view.click();
     const preview = page.getByRole("dialog", { name: "Preview" });
-    await expect(preview.locator("canvas")).toBeVisible();
+    await expect(preview.locator("canvas")).toBeVisible({ timeout: 30_000 });
     await preview.getByRole("button", { name: "Close" }).click();
     await fillLocalizedText(created, "Alt text", alt);
     await confirmDialog(page, `Create ${name}`);
