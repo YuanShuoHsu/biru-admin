@@ -1,5 +1,6 @@
 {
   "actions": {
+    "call": "呼び出す",
     "cancel": "キャンセル",
     "cancelConfirm": "<bold>{ticketNumber}</bold>（{name}）の順番待ちをキャンセルしますか？",
     "cancelTitle": "順番待ちをキャンセル",

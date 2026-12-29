@@ -229,6 +229,10 @@
       "label": "操作",
       "updateListing": {
         "title": "掲載設定を編集"
+      },
+      "toggleAvailability": {
+        "label": "{name} を提供する",
+        "success": "{name} を「{availability}」に変更しました"
       }
     },
     "followBrandPrice": "ブランドに従う",

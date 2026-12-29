@@ -2,7 +2,7 @@
 
 import { useFormatter, useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import useSWR from "swr";
 
 import { MODE_COLORS } from "@/constants/orderMode";
@@ -21,6 +21,7 @@ import {
   usePrintDetailBlocker,
   usePrintInvoiceBlocker,
 } from "@/hooks/useOrderActions";
+import { useOrderItemName } from "@/hooks/useOrderItemName";
 import { useOrderModeLabel } from "@/hooks/useOrderModeLabel";
 import { useSocketConnection } from "@/hooks/useSocketConnection";
 
@@ -38,6 +39,7 @@ import {
 import { styled } from "@mui/material/styles";
 
 import CashReceivedText from "@/app/[locale]/(app)/(dashboard)/orders/CashReceivedText";
+import MoreActionsMenu, { type MoreAction } from "@/components/MoreActionsMenu";
 import PrintJobChip from "@/components/PrintJobChip";
 import SelectAllTransferList, {
   type SelectAllTransferListAction,
@@ -109,10 +111,13 @@ const OrdersBoard = ({
 }: OrdersBoardProps) => {
   const { setDialog } = useDialogStore((state) => state);
 
+  const [advancingOrderId, setAdvancingOrderId] = useState<string | null>(null);
+
   const format = useFormatter();
   const formatMoney = useFormatMoney();
 
   const tCommon = useTranslations("common");
+  const getOrderItemName = useOrderItemName();
   const getOrderModeLabel = useOrderModeLabel();
 
   const tOrders = useTranslations("orders");
@@ -138,6 +143,7 @@ const OrdersBoard = ({
     handlePrintDetail,
     handleRefund,
     handleResolveInvoicePrint,
+    handleStatusAction,
     handleUpdateCustomer,
     handleViewOrder,
     pendingDetailPrintOrderIds,
@@ -149,154 +155,188 @@ const OrdersBoard = ({
 
   const printDetailBlockedReason = usePrintDetailBlocker(organizationSlug);
 
-  const columns = useMemo(
-    () =>
-      orderFlowStatusValues.map((status) => ({
-        color: STATUS_COLORS[status],
-        emptyLabel: tOrders("board.empty"),
-        items: (
-          boardColumns.find(({ orderStatus }) => orderStatus === status)
-            ?.orders || []
-        ).map((order) => {
-          const modeLabel = getOrderModeLabel(order.mode, order.tableNumber);
-          const cancelTransition = order.availableTransitions.find(
-            ({ direction }) => direction === "cancel",
-          );
-          const actions: {
-            color?: "error";
-            disabledReason?: string;
-            label: string;
-            loading?: boolean;
-            onClick: () => void;
-          }[] = [
-            {
-              label: tOrders("actions.viewOrder.title"),
-              onClick: () => handleViewOrder(order),
-            },
-            {
-              label: tOrders("actions.updateCustomer.title"),
-              onClick: () => handleUpdateCustomer(order),
-            },
-            canIssueInvoice(order) && {
-              label: tOrders("actions.issueInvoice.title"),
-              onClick: () => handleConfirmIssueInvoice(order),
-            },
-            canPrintInvoice(order) && {
-              disabledReason: printInvoiceBlockedBy(order)
-                ? printInvoiceTooltip(order)
-                : undefined,
-              label: tOrders(
-                order.invoice?.printedAt
-                  ? "actions.printInvoice.reprintLabel"
-                  : "actions.printInvoice.title",
-              ),
-              loading: pendingInvoicePrintOrderIds.has(order.id),
-              onClick: () => handleConfirmPrintInvoice(order),
-            },
-            order.detailPrintable && {
-              disabledReason: printDetailBlockedReason ?? undefined,
-              label: tOrders("actions.printDetail.title"),
-              loading: pendingDetailPrintOrderIds.has(order.id),
-              onClick: () => void handlePrintDetail(order),
-            },
-            canResolveInvoicePrint(order) && {
-              label: tOrders("actions.resolveInvoicePrint.title"),
-              onClick: () => handleResolveInvoicePrint(order),
-            },
-            canCancelInvoicePrint(order) && {
-              label: tOrders("actions.cancelInvoicePrint.title"),
-              loading: pendingInvoicePrintOrderIds.has(order.id),
-              onClick: () => void handleCancelInvoicePrint(order),
-            },
-            canResetInvoicePrint(order) && {
-              label: tOrders("actions.resetInvoicePrint.title"),
-              onClick: () => handleConfirmResetInvoicePrint(order),
-            },
-            canVoidInvoices &&
-              canVoidInvoice(order) && {
-                label: tOrders("actions.voidInvoice.title"),
-                onClick: () => handleConfirmVoidInvoice(order),
-              },
-            canCreateRefund &&
-              order.refundable && {
-                label: tOrders("actions.refund.title"),
-                onClick: () => handleRefund(order),
-              },
-            cancelTransition && {
-              color: "error" as const,
-              label: tOrders("actions.updateStatus.title.cancel"),
-              onClick: () => handleConfirmStatusAction(order, cancelTransition),
-            },
-          ].filter((action) => !!action);
+  const columns = useMemo(() => {
+    const printInvoiceAction = (order: AdminOrderResponse): MoreAction => ({
+      disabledReason: printInvoiceBlockedBy(order)
+        ? printInvoiceTooltip(order)
+        : undefined,
+      label: tOrders(
+        order.invoice?.printedAt
+          ? "actions.printInvoice.reprintLabel"
+          : "actions.printInvoice.title",
+      ),
+      loading: pendingInvoicePrintOrderIds.has(order.id),
+      onClick: () => handleConfirmPrintInvoice(order),
+    });
 
-          return {
-            ...order,
-            primary: (
-              <StyledStack direction="row">
-                <Typography variant="body1">{order.orderNumber}</Typography>
+    // 收款要先確認收到現金，其他步驟直接換，按錯可以退回
+    const handleAdvance = async (
+      order: AdminOrderResponse,
+      transition: AdminOrderResponse["availableTransitions"][number],
+    ) => {
+      if (order.orderStatus === "OrderPaymentDue")
+        return handleConfirmStatusAction(order, transition);
+
+      setAdvancingOrderId(order.id);
+      await handleStatusAction(order, transition.toStatus);
+      setAdvancingOrderId(null);
+    };
+
+    return orderFlowStatusValues.map((status) => ({
+      color: STATUS_COLORS[status],
+      emptyLabel: tOrders("board.empty"),
+      items: (
+        boardColumns.find(({ orderStatus }) => orderStatus === status)
+          ?.orders || []
+      ).map((order) => {
+        const modeLabel = getOrderModeLabel(order.mode, order.tableNumber);
+        const cancelTransition = order.availableTransitions.find(
+          ({ direction }) => direction === "cancel",
+        );
+        const advanceTransition = order.availableTransitions.find(
+          ({ direction }) => direction === "advance",
+        );
+        const actions: MoreAction[] = [
+          {
+            label: tOrders("actions.viewOrder.title"),
+            onClick: () => handleViewOrder(order),
+          },
+          canIssueInvoice(order) && {
+            label: tOrders("actions.issueInvoice.title"),
+            onClick: () => handleConfirmIssueInvoice(order),
+          },
+          canPrintInvoice(order) &&
+            !order.invoice?.printedAt &&
+            printInvoiceAction(order),
+          canResolveInvoicePrint(order) && {
+            label: tOrders("actions.resolveInvoicePrint.title"),
+            onClick: () => handleResolveInvoicePrint(order),
+          },
+        ].filter((action) => !!action);
+        const moreActions: MoreAction[] = [
+          {
+            label: tOrders("actions.updateCustomer.title"),
+            onClick: () => handleUpdateCustomer(order),
+          },
+          canPrintInvoice(order) &&
+            !!order.invoice?.printedAt &&
+            printInvoiceAction(order),
+          order.detailPrintable && {
+            disabledReason: printDetailBlockedReason ?? undefined,
+            label: tOrders("actions.printDetail.title"),
+            loading: pendingDetailPrintOrderIds.has(order.id),
+            onClick: () => void handlePrintDetail(order),
+          },
+          canCancelInvoicePrint(order) && {
+            label: tOrders("actions.cancelInvoicePrint.title"),
+            loading: pendingInvoicePrintOrderIds.has(order.id),
+            onClick: () => void handleCancelInvoicePrint(order),
+          },
+          canResetInvoicePrint(order) && {
+            label: tOrders("actions.resetInvoicePrint.title"),
+            onClick: () => handleConfirmResetInvoicePrint(order),
+          },
+          canVoidInvoices &&
+            canVoidInvoice(order) && {
+              label: tOrders("actions.voidInvoice.title"),
+              onClick: () => handleConfirmVoidInvoice(order),
+            },
+          canCreateRefund &&
+            order.refundable && {
+              label: tOrders("actions.refund.title"),
+              onClick: () => handleRefund(order),
+            },
+          cancelTransition && {
+            color: "error" as const,
+            label: tOrders("actions.updateStatus.title.cancel"),
+            onClick: () => handleConfirmStatusAction(order, cancelTransition),
+          },
+        ].filter((action) => !!action);
+
+        return {
+          ...order,
+          primary: (
+            <StyledStack direction="row">
+              <Typography variant="body1">{order.orderNumber}</Typography>
+              <Chip
+                color={MODE_COLORS[order.mode]}
+                label={modeLabel}
+                size="small"
+                variant="outlined"
+              />
+              {order.invoice?.printJob && (
+                <PrintJobChip printJob={order.invoice.printJob} />
+              )}
+              {order.customerMilestones?.map((milestone) => (
                 <Chip
-                  color={MODE_COLORS[order.mode]}
-                  label={modeLabel}
+                  color="primary"
+                  icon={<EmojiEvents />}
+                  key={milestone.scope}
+                  label={getMilestoneLabel(milestone)}
                   size="small"
-                  variant="outlined"
                 />
-                {order.invoice?.printJob && (
-                  <PrintJobChip printJob={order.invoice.printJob} />
-                )}
-                {order.customerMilestones?.map((milestone) => (
-                  <Chip
-                    color="primary"
-                    icon={<EmojiEvents />}
-                    key={milestone.scope}
-                    label={getMilestoneLabel(milestone)}
-                    size="small"
-                  />
-                ))}
-              </StyledStack>
-            ),
-            secondary: (
-              <Stack>
+              ))}
+            </StyledStack>
+          ),
+          secondary: (
+            <Stack>
+              {order.items.map((item) => (
+                <DetailsTypography key={item.id} variant="body2">
+                  {`${getOrderItemName(item)} ${tCommon("multiply")} ${item.orderQuantity}`}
+                </DetailsTypography>
+              ))}
+              <MetaStack direction="row">
+                <MetaItemStack direction="row">
+                  <Person fontSize="inherit" />
+                  <DetailsTypography variant="caption">
+                    {order.customer.name}
+                  </DetailsTypography>
+                </MetaItemStack>
+              </MetaStack>
+              {isCashDue(order) && (
                 <MetaStack direction="row">
                   <MetaItemStack direction="row">
-                    <Person fontSize="inherit" />
-                    <DetailsTypography variant="caption">
-                      {order.customer.name}
-                    </DetailsTypography>
+                    <Payments fontSize="inherit" />
+                    <Typography variant="caption">
+                      {tOrders("board.cashDue", {
+                        amount: formatMoney(
+                          Number(order.total),
+                          order.items[0]?.priceCurrency,
+                        ),
+                      })}
+                    </Typography>
                   </MetaItemStack>
                 </MetaStack>
-                {isCashDue(order) && (
-                  <MetaStack direction="row">
-                    <MetaItemStack direction="row">
-                      <Payments fontSize="inherit" />
-                      <Typography variant="caption">
-                        {tOrders("board.cashDue", {
-                          amount: formatMoney(
-                            Number(order.total),
-                            order.items[0]?.priceCurrency,
-                          ),
-                        })}
-                      </Typography>
-                    </MetaItemStack>
-                  </MetaStack>
-                )}
-                {order.pickupTime && (
-                  <MetaStack direction="row">
-                    <MetaItemStack direction="row">
-                      <Schedule fontSize="inherit" />
-                      <Typography variant="caption">
-                        {format.dateTime(new Date(order.pickupTime), "compact")}
-                      </Typography>
-                    </MetaItemStack>
-                  </MetaStack>
-                )}
-              </Stack>
-            ),
-            actions: actions.map(
-              ({ color, disabledReason, label, loading, onClick }) => (
+              )}
+              {order.pickupTime && (
+                <MetaStack direction="row">
+                  <MetaItemStack direction="row">
+                    <Schedule fontSize="inherit" />
+                    <Typography variant="caption">
+                      {format.dateTime(new Date(order.pickupTime), "compact")}
+                    </Typography>
+                  </MetaItemStack>
+                </MetaStack>
+              )}
+            </Stack>
+          ),
+          actions: (
+            <>
+              {advanceTransition && (
+                <Button
+                  loading={advancingOrderId === order.id}
+                  onClick={() => void handleAdvance(order, advanceTransition)}
+                  size="small"
+                  variant="contained"
+                >
+                  {tOrders(`status.${advanceTransition.toStatus}`)}
+                </Button>
+              )}
+              {actions.map(({ disabledReason, label, loading, onClick }) => (
                 <Tooltip key={label} title={disabledReason ?? ""}>
                   <span>
                     <Button
-                      color={color || "inherit"}
+                      color="inherit"
                       disabled={!!disabledReason}
                       loading={loading}
                       onClick={onClick}
@@ -307,41 +347,46 @@ const OrdersBoard = ({
                     </Button>
                   </span>
                 </Tooltip>
-              ),
-            ),
-          };
-        }),
-        size: { xs: 12, md: 7 },
-        title: tOrders(`status.${status}`),
-        turnAfter: status === "OrderProcessing",
-      })),
-    [
-      boardColumns,
-      canCreateRefund,
-      canVoidInvoices,
-      format,
-      formatMoney,
-      getMilestoneLabel,
-      getOrderModeLabel,
-      handleCancelInvoicePrint,
-      handleConfirmIssueInvoice,
-      handleConfirmPrintInvoice,
-      handleConfirmResetInvoicePrint,
-      handleConfirmStatusAction,
-      handleConfirmVoidInvoice,
-      handlePrintDetail,
-      handleRefund,
-      handleResolveInvoicePrint,
-      handleUpdateCustomer,
-      handleViewOrder,
-      pendingDetailPrintOrderIds,
-      pendingInvoicePrintOrderIds,
-      printDetailBlockedReason,
-      printInvoiceBlockedBy,
-      printInvoiceTooltip,
-      tOrders,
-    ],
-  );
+              ))}
+              <MoreActionsMenu actions={moreActions} />
+            </>
+          ),
+        };
+      }),
+      size: { xs: 12, md: 7 },
+      title: tOrders(`status.${status}`),
+      turnAfter: status === "OrderProcessing",
+    }));
+  }, [
+    advancingOrderId,
+    boardColumns,
+    canCreateRefund,
+    canVoidInvoices,
+    format,
+    formatMoney,
+    getMilestoneLabel,
+    getOrderItemName,
+    getOrderModeLabel,
+    handleCancelInvoicePrint,
+    handleConfirmIssueInvoice,
+    handleConfirmPrintInvoice,
+    handleConfirmResetInvoicePrint,
+    handleConfirmStatusAction,
+    handleConfirmVoidInvoice,
+    handlePrintDetail,
+    handleRefund,
+    handleResolveInvoicePrint,
+    handleStatusAction,
+    handleUpdateCustomer,
+    handleViewOrder,
+    pendingDetailPrintOrderIds,
+    pendingInvoicePrintOrderIds,
+    printDetailBlockedReason,
+    printInvoiceBlockedBy,
+    printInvoiceTooltip,
+    tCommon,
+    tOrders,
+  ]);
 
   const orders = useMemo(
     () => boardColumns.flatMap(({ orders }) => orders),

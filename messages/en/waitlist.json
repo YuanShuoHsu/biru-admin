@@ -1,5 +1,6 @@
 {
   "actions": {
+    "call": "Call",
     "cancel": "Cancel",
     "cancelConfirm": "Cancel <bold>{ticketNumber}</bold> ({name}) on the waitlist?",
     "cancelTitle": "Cancel waitlist entry",
