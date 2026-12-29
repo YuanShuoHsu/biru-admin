@@ -7,6 +7,7 @@ import useSWR from "swr";
 
 import { MODE_COLORS } from "@/constants/orderMode";
 
+import { useCountBelow } from "@/hooks/useCountBelow";
 import { useOrderItemChoiceNames } from "@/hooks/useOrderItemName";
 import { useOrderModeLabel } from "@/hooks/useOrderModeLabel";
 import { useSocketConnection } from "@/hooks/useSocketConnection";
@@ -15,6 +16,8 @@ import { useWakeLock } from "@/hooks/useWakeLock";
 import { usePathname, useRouter } from "@/i18n/navigation";
 
 import { menuSocket } from "@/app/socket";
+
+import ItemList from "./ItemList";
 
 import { StyledTextField } from "@/components/OrganizationSelect";
 
@@ -25,7 +28,6 @@ import {
   CardContent,
   Chip,
   Grid,
-  List,
   ListItem,
   ListItemText,
   MenuItem,
@@ -86,10 +88,12 @@ const AllDayStack = styled(Stack)(({ theme }) => ({
   gap: theme.spacing(1),
 }));
 
-const ItemList = styled(List)({
-  maxHeight: "50vh",
-  overflowY: "auto",
-});
+const MoreOrdersChip = styled(Chip)(({ theme }) => ({
+  alignSelf: "center",
+  bottom: theme.spacing(2),
+  boxShadow: theme.vars.shadows[4],
+  position: "sticky",
+}));
 
 const ItemDetailStack = styled(Stack)(({ theme }) => ({
   alignItems: "flex-start",
@@ -155,12 +159,24 @@ const OrdersKitchen = ({
       rememberKitchenStation(organizationId, stationId);
   }, [organizationId, requestedStationId, stationId, stations]);
 
+  const { count: ordersBelow, listRef: ordersRef } =
+    useCountBelow<HTMLDivElement>(
+      orders.map(({ id }) => id).join(),
+      "viewport",
+    );
+
   const chimeRunning = useSyncExternalStore(
     subscribeChime,
     isChimeRunning,
     () => false,
   );
   const [chimeStarting, setChimeStarting] = useState(false);
+
+  // 從主畫面開啟時瀏覽器允許直接出聲；不允許時會等使用者按「開始」
+  // https://developer.chrome.com/blog/autoplay
+  useEffect(() => {
+    startChime().catch(() => undefined);
+  }, []);
 
   const seenOrdersRef = useRef({
     kitchenUrl,
@@ -350,7 +366,7 @@ const OrdersKitchen = ({
           {tOrders("kitchen.empty")}
         </Typography>
       )}
-      <Grid container spacing={2}>
+      <Grid container ref={ordersRef} spacing={2}>
         {orders.map((order) => {
           const waitingSince = new Date(
             order.pickupTime ?? order.paymentDate ?? order.orderDate,
@@ -381,13 +397,21 @@ const OrdersKitchen = ({
                       {order.customer.remark}
                     </Alert>
                   )}
-                  <ItemList>{order.items.map(renderItem)}</ItemList>
+                  <ItemList itemIds={order.items.map(({ id }) => id)}>
+                    {order.items.map(renderItem)}
+                  </ItemList>
                 </CardContent>
               </WaitCard>
             </Grid>
           );
         })}
       </Grid>
+      {!!ordersBelow && (
+        <MoreOrdersChip
+          color="warning"
+          label={tOrders("kitchen.moreOrders", { count: ordersBelow })}
+        />
+      )}
     </Stack>
   );
 };

@@ -64,6 +64,7 @@ import {
   Gavel,
   Group,
   Groups,
+  Handshake,
   HelpOutlined,
   History,
   HourglassTop,
@@ -90,6 +91,7 @@ import {
   Payments,
   PendingActions,
   People,
+  Percent,
   Person,
   PersonAdd,
   PhotoLibrary,
@@ -141,6 +143,7 @@ import type { Ingredient, Supplier } from "@/types/inventory";
 import type { MenuItem } from "@/types/menus";
 import type { NavItem } from "@/types/navItem";
 import type { AdminOrderResponse } from "@/types/orders";
+import type { Partner, PartnerCommissionPlan } from "@/types/partners";
 import type { PrepaidPlan } from "@/types/prepaid";
 import type { Promotion } from "@/types/promotions";
 import type { QuantBot } from "@/types/quant";
@@ -149,7 +152,7 @@ import type { WaitlistTicketDetailResponse } from "@/types/waitlist";
 
 import {
   attendanceCalendarDate,
-  DEFAULT_ATTENDANCE_CALENDAR_VIEW,
+  DEFAULT_ATTENDANCE_SCHEDULE_VIEW,
 } from "@/utils/attendance";
 import { toFetchError } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
@@ -792,6 +795,12 @@ const routes: Route[] = [
         query: ["organization"],
         segment: "referrals",
       },
+      {
+        icon: Handshake,
+        label: "reports.partners.label",
+        query: ["organization"],
+        segment: "partners",
+      },
     ],
     icon: Assessment,
     label: "reports.label",
@@ -996,6 +1005,44 @@ const routes: Route[] = [
     label: "admins.label",
     query: ["page", "pageSize"],
     segment: "admins",
+  },
+  {
+    children: [
+      {
+        children: [
+          {
+            children: [auditLogsRoute],
+            icon: Handshake,
+            segment: "[partnerId]",
+          },
+        ],
+        icon: Handshake,
+        label: "partners.list.label",
+        segment: "list",
+      },
+      {
+        children: [
+          {
+            children: [auditLogsRoute],
+            icon: Percent,
+            segment: "[partnerCommissionPlanId]",
+            to: null,
+          },
+        ],
+        icon: Percent,
+        label: "partners.plans.label",
+        segment: "plans",
+      },
+      {
+        icon: Payments,
+        label: "partners.settlements.label",
+        segment: "settlements",
+      },
+    ],
+    icon: Handshake,
+    label: "partners.label",
+    segment: "partners",
+    to: null,
   },
   {
     children: [
@@ -1321,6 +1368,8 @@ const useDynamicLabels = (): Partial<Record<string, string>> => {
     menuItemId,
     modifierId,
     orderId,
+    partnerCommissionPlanId,
+    partnerId,
     prepaidPlanId,
     promotionId,
     sectionId,
@@ -1494,6 +1543,35 @@ const useDynamicLabels = (): Partial<Record<string, string>> => {
     },
   );
 
+  const { data: partnerName = "" } = useSWR(
+    // 合作碼頁以 /api/partners/:partnerId 為 key 存整個合作對象，這裡只存名稱，不能共用 key
+    partnerId ? ["/api/partners", partnerId] : null,
+    async ([url, id]) => {
+      try {
+        const { name } = await fetcher<Partner>(`${url}/${id}`);
+
+        return name;
+      } catch {
+        return "";
+      }
+    },
+  );
+
+  const { data: partnerCommissionPlanName = "" } = useSWR(
+    partnerCommissionPlanId
+      ? ["/api/partner-commission-plans", partnerCommissionPlanId]
+      : null,
+    async ([url, id]) => {
+      try {
+        const plans = await fetcher<PartnerCommissionPlan[]>(url);
+
+        return plans.find((plan) => plan.id === id)?.name ?? "";
+      } catch {
+        return "";
+      }
+    },
+  );
+
   const { data: prepaidPlanName = "" } = useSWR(
     prepaidPlanId ? `/api/prepaid-plans/${prepaidPlanId}` : null,
     async (url) => {
@@ -1599,6 +1677,8 @@ const useDynamicLabels = (): Partial<Record<string, string>> => {
     menuItemId: menuItemName,
     modifierId: modifierName,
     orderId: orderNumber,
+    partnerCommissionPlanId: partnerCommissionPlanName,
+    partnerId: partnerName,
     prepaidPlanId: prepaidPlanName,
     promotionId: promotionName,
     sectionId: sectionName,
@@ -1632,7 +1712,7 @@ export const useRoutes = () => {
       searchParams.get("redirectTo") ||
       getHref(pathname, Object.fromEntries(searchParams)),
     symbol: resolveQuantSymbol(searchParams.get("symbol")),
-    view: DEFAULT_ATTENDANCE_CALENDAR_VIEW,
+    view: DEFAULT_ATTENDANCE_SCHEDULE_VIEW,
   };
 
   const buildHref = (href: string, query = findRoute(href)?.query) => {

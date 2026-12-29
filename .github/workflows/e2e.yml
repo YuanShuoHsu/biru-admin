@@ -5,7 +5,7 @@
 name: E2E
 
 on:
-  # 草稿 PR 不跑，標成可審（ready_for_review）時才跑
+  # 草稿 PR 不跑，標成可審（ready_for_review）時才跑；biru-api 有同名分支的 PR 開著時也不跑，它合併後再重跑
   # https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#pull_request
   pull_request:
     branches: [develop]
@@ -30,24 +30,37 @@ concurrency:
 
 jobs:
   changes:
-    if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-24.04
     outputs:
+      deferred: ${{ steps.files.outputs.deferred }}
       docs-only: ${{ steps.files.outputs.docs-only }}
     steps:
-      # https://docs.github.com/en/rest/pulls/pulls#list-pull-requests-files
-      - name: Check whether the pull request only changes Markdown
+      # https://docs.github.com/en/rest/pulls/pulls
+      - name: Check whether the tests have to run now
         id: files
         env:
+          API_REF: ${{ inputs.api-ref }}
           GH_TOKEN: ${{ github.token }}
+          HEAD_REF: ${{ github.head_ref }}
           NUMBER: ${{ github.event.pull_request.number }}
         run: |
           [ -n "$NUMBER" ] || exit 0
           files=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$NUMBER/files?per_page=100" --jq '.[] | .filename, (.previous_filename // empty)')
-          grep -qvE '\.md$' <<< "$files" || echo "docs-only=true" >> "$GITHUB_OUTPUT"
+          if ! grep -qvE '\.md$' <<< "$files"; then
+            echo "docs-only=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          draft=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$NUMBER" --jq .draft)
+          if [ "$draft" = true ]; then
+            echo "deferred=draft" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          [ -z "$API_REF" ] || exit 0
+          api=$(gh api --method GET repos/YuanShuoHsu/biru-api/pulls -f state=open -f head="YuanShuoHsu:$HEAD_REF" --jq '.[0].number // empty')
+          [ -z "$api" ] || echo "deferred=waiting for biru-api#$api" >> "$GITHUB_OUTPUT"
   shard:
     needs: changes
-    if: ${{ needs.changes.outputs.docs-only != 'true' }}
+    if: ${{ needs.changes.outputs.docs-only != 'true' && !needs.changes.outputs.deferred }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
@@ -92,6 +105,7 @@ jobs:
       NEXT_PUBLIC_NEXT_URL: http://localhost:3000
       NEXT_PUBLIC_ADMIN_URL: http://localhost:3002
       NEXT_PUBLIC_MAINTENANCE: "false"
+      CSP_ENFORCE: "true"
     defaults:
       run:
         working-directory: admin
@@ -166,13 +180,15 @@ jobs:
             admin/test-results/
             biru-api/api.log
           retention-days: 7
-  # develop 的必過檢查叫 e2e，每一組都過才算過，只改 Markdown 的 PR 不必跑；草稿 PR 沒跑測試，刻意讓它失敗（略過會被當成通過）
+  # develop 的必過檢查叫 e2e，每一組都過才算過，只改 Markdown 的 PR 不必跑；測試延後時改用別的名稱回報，必過檢查就會停在等待而不能合併
   e2e:
+    name: ${{ needs.changes.outputs.deferred && format('e2e not run ({0})', needs.changes.outputs.deferred) || 'e2e' }}
     needs: [changes, shard]
     if: always()
     runs-on: ubuntu-24.04
     steps:
-      - run: test "$RESULT" = success || test "$DOCS_ONLY" = true
+      - run: test -n "$DEFERRED" || test "$RESULT" = success || test "$DOCS_ONLY" = true
         env:
+          DEFERRED: ${{ needs.changes.outputs.deferred }}
           DOCS_ONLY: ${{ needs.changes.outputs.docs-only }}
           RESULT: ${{ needs.shard.result }}

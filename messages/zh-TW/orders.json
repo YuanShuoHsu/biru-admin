@@ -122,7 +122,7 @@
       "paymentProblem": "綠界回報付款異常",
       "prepaidNotIssued": "預購券已付款，但綠界還沒發券；請到「會員預購券」搜尋訂單編號查看",
       "refundUnconfirmed": "退刷結果未確認，可退數量被佔住",
-      "staffMealInvoiceNotCorrected": "員工餐已退掉或取消，但視為銷售的發票沒有跟著更正；請到綠界後台作廢，過了可作廢期間就開折讓",
+      "staffMealInvoiceNotCorrected": "員工餐或合作對象的招待已退掉或取消，但視為銷售的發票沒有跟著更正；請到綠界後台作廢，過了可作廢期間就開折讓",
       "unmatchedPayment": "收到付款但無法計入訂單，需要退回"
     },
     "unmatchedPayment": {
@@ -311,6 +311,8 @@
     "allDay": "待製作",
     "disconnected": "即時連線中斷，改為每 {seconds} 秒重新整理…",
     "empty": "目前沒有製作中的訂單",
+    "moreItems": "還有 {count} 項，請往下捲",
+    "moreOrders": "後面還有 {count} 張訂單",
     "orderCount": "{count} 張訂單",
     "ownCup": "自備杯：收到杯子才做",
     "refunded": "已退款",

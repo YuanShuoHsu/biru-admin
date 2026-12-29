@@ -14,13 +14,13 @@ import type { Locale } from "@/i18n/routing";
 import { MAX_PAGE_SIZE } from "@/constants/pagination";
 
 import {
-  ATTENDANCE_CALENDAR_VIEWS,
+  ATTENDANCE_SCHEDULE_VIEWS,
   attendanceCalendarDate,
   attendanceCalendarPath,
   attendanceCalendarRange,
   attendanceOpenShiftsPath,
   attendanceShiftDraftsPath,
-  DEFAULT_ATTENDANCE_CALENDAR_VIEW,
+  DEFAULT_ATTENDANCE_SCHEDULE_VIEW,
   getAttendanceCalendarDayKinds,
   getAttendanceCalendarLeaves,
   getAttendanceCalendarShifts,
@@ -72,8 +72,8 @@ const CalendarPage = async ({ params, searchParams }: CalendarPageProps) => {
   const date = attendanceCalendarDate(dateParam);
 
   const view =
-    ATTENDANCE_CALENDAR_VIEWS.find((value) => value === viewParam) ??
-    DEFAULT_ATTENDANCE_CALENDAR_VIEW;
+    ATTENDANCE_SCHEDULE_VIEWS.find((value) => value === viewParam) ??
+    DEFAULT_ATTENDANCE_SCHEDULE_VIEW;
 
   if (
     organizationSlug !== organization.slug ||

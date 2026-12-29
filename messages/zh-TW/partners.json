@@ -1,0 +1,184 @@
+{
+  "actions": "操作",
+  "codes": {
+    "actions": {
+      "create": {
+        "success": "已新增合作碼 {code}",
+        "title": "新增合作碼"
+      },
+      "createTreat": {
+        "title": "新增招待券"
+      },
+      "delete": {
+        "confirm": "確定要刪除合作碼 <bold>{code}</bold> 嗎？30 天內可在「最近刪除」還原。",
+        "success": "已刪除合作碼 {code}",
+        "title": "刪除合作碼"
+      },
+      "disable": {
+        "confirm": "確定要停用合作碼 <bold>{code}</bold> 嗎？停用後不能再輸入或領取；已經領進帳號的券在到期前仍可使用。",
+        "success": "已停用合作碼 {code}",
+        "title": "停用合作碼"
+      },
+      "enable": {
+        "confirm": "確定要重新啟用合作碼 <bold>{code}</bold> 嗎？",
+        "success": "已啟用合作碼 {code}",
+        "title": "啟用合作碼"
+      },
+      "update": {
+        "success": "已更新合作碼 {code}",
+        "title": "編輯合作碼"
+      }
+    },
+    "copyLink": "複製領券連結",
+    "description": "每位會員限用一次，要登入才能使用。要換碼時新增一組，再停用舊的，舊碼的成效會保留。會員打開合作連結就能領進帳號。招待券給來店拍攝的合作對象，限用一次、不算分潤，折抵的金額自動開立視為銷售的發票。",
+    "discount": "折扣",
+    "label": "合作碼",
+    "status": {
+      "active": "使用中",
+      "disabled": "已停用",
+      "label": "狀態"
+    },
+    "type": {
+      "code": "合作碼",
+      "label": "種類",
+      "treat": "招待券"
+    }
+  },
+  "createdAt": "建立時間",
+  "label": "合作對象",
+  "list": {
+    "actions": {
+      "create": {
+        "success": "已新增合作對象「{name}」",
+        "title": "新增合作對象"
+      },
+      "delete": {
+        "confirm": "確定要刪除合作對象 <bold>{name}</bold> 嗎？還有合作碼時不能刪除。30 天內可在「最近刪除」還原。",
+        "success": "已刪除合作對象「{name}」",
+        "title": "刪除合作對象"
+      },
+      "update": {
+        "success": "已更新合作對象「{name}」",
+        "title": "編輯合作對象"
+      }
+    },
+    "commissionPlan": {
+      "empty": "還沒有分潤方案，請先到「分潤方案」新增",
+      "hint": "改方案只影響之後的訂單",
+      "label": "分潤方案",
+      "required": "請選擇分潤方案"
+    },
+    "contact": {
+      "label": "聯絡方式",
+      "placeholder": "請輸入聯絡人、電話、信箱或社群帳號"
+    },
+    "description": "用了合作碼的訂單會記到對應的合作對象，用來看成效與計算分潤。",
+    "isHealthSupplementExempt": {
+      "hint": "對方提出證明才能免扣，例如參加職業工會，或沒有加入健保",
+      "label": "免扣補充保險費"
+    },
+    "label": "合作對象列表",
+    "manageCodes": "管理合作碼",
+    "note": {
+      "label": "備註",
+      "placeholder": "請輸入合作內容或注意事項"
+    },
+    "payeeType": {
+      "company": "公司行號",
+      "hint": "決定付款時的扣繳；公司行號由對方開發票，不扣繳",
+      "label": "受款人身分",
+      "nonResidentIndividual": "非境內居住者",
+      "residentIndividual": "境內居住者"
+    }
+  },
+  "maxLength": "不能超過 {max} 個字元",
+  "name": {
+    "label": "名稱",
+    "placeholder": "請輸入名稱",
+    "required": "名稱為必填"
+  },
+  "plans": {
+    "actions": {
+      "create": {
+        "success": "已新增分潤方案「{name}」",
+        "title": "新增分潤方案"
+      },
+      "delete": {
+        "confirm": "確定要刪除分潤方案 <bold>{name}</bold> 嗎？30 天內可在「最近刪除」還原。",
+        "success": "已刪除分潤方案「{name}」",
+        "title": "刪除分潤方案"
+      },
+      "update": {
+        "success": "已更新分潤方案「{name}」",
+        "title": "編輯分潤方案"
+      }
+    },
+    "commission": {
+      "fixed": "每單 {amount}",
+      "percentage": "實收 {percent}%"
+    },
+    "commissionType": {
+      "fixed": "每單固定金額",
+      "label": "計算方式",
+      "percentage": "實收金額的百分比"
+    },
+    "commissionValue": {
+      "hint": "實收金額是折扣與退款後的含稅金額；填 0 只追蹤成效，不計分潤",
+      "label": "分潤",
+      "required": "分潤為必填",
+      "tooHigh": "百分比不能超過 100"
+    },
+    "description": "分潤只影響之後的訂單，已經成立的訂單照下單當時的方案計算。",
+    "label": "分潤方案",
+    "newCustomerCommissionValue": {
+      "hint": "新客第一筆訂單的分潤，計算方式相同；留空和其他訂單一樣",
+      "label": "新客分潤",
+      "same": "和其他訂單一樣"
+    },
+    "partnerCount": "合作對象數"
+  },
+  "resultsLink": {
+    "create": "產生連結",
+    "createdAt": "目前的連結產生於 {date}。系統沒有保存連結內容，忘記時請重新產生，原本的連結會立刻失效。",
+    "description": "合作對象不用註冊，用這個連結就能看自己的訂單數、新客數、分潤與結算，看不到營收與顧客資料。拿到連結的人都能打開。",
+    "label": "成效頁連結",
+    "once": "請現在複製，關閉後就看不到了。之前的連結已失效。",
+    "remove": "停用連結",
+    "removed": "已停用成效頁連結",
+    "replace": "重新產生連結"
+  },
+  "settlements": {
+    "actions": {
+      "cancelPayment": {
+        "confirm": "確定要取消 <bold>{name}</bold> {month}的付款登記嗎？扣繳與補充保險費會重新試算。",
+        "success": "已取消「{name}」的付款登記",
+        "title": "取消登記付款"
+      },
+      "pay": {
+        "hint": "系統不會匯款，請匯款後再登記。扣繳與補充保險費依付款當月的費率計算。",
+        "success": "已登記付款給「{name}」",
+        "title": "登記付款"
+      }
+    },
+    "carriedOver": "前期結轉",
+    "clawback": "退款扣回",
+    "commission": "本期分潤",
+    "description": "每月 1 日結算上個月底前付款且已取餐的訂單。之後才取餐的算進下一期，之後退款的在下一期扣回，不夠扣再往後結轉。扣繳與補充保險費付款前是試算，登記付款時才定下來。",
+    "exportItems": "下載訂單明細",
+    "healthSupplement": "補充保險費",
+    "label": "分潤結算",
+    "month": "結算月份",
+    "netPay": "實付金額",
+    "paidOn": {
+      "invalid": "付款日不正確，且不能晚於今天",
+      "label": "付款日",
+      "required": "請選擇付款日",
+      "unpaid": "未付款"
+    },
+    "partner": "合作對象",
+    "payable": "應付金額",
+    "withholdingTax": "扣繳稅額",
+    "year": "年度"
+  },
+  "updatedAt": "更新時間"
+}

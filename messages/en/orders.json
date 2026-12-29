@@ -122,7 +122,7 @@
       "paymentProblem": "ECPay reported a payment problem",
       "prepaidNotIssued": "Prepaid vouchers paid for but not issued by ECPay — search the order number under “Member vouchers”",
       "refundUnconfirmed": "Refund result unconfirmed; the quantity stays reserved",
-      "staffMealInvoiceNotCorrected": "A free staff meal was refunded or cancelled but its deemed-sale invoice was not corrected; void it in the ECPay console, or issue an allowance if it can no longer be voided",
+      "staffMealInvoiceNotCorrected": "A free staff meal or partner treat was refunded or cancelled but its deemed-sale invoice was not corrected; void it in the ECPay console, or issue an allowance if it can no longer be voided",
       "unmatchedPayment": "Payment received but not applied to an order; it needs a refund"
     },
     "unmatchedPayment": {
@@ -311,6 +311,8 @@
     "allDay": "To make",
     "disconnected": "Live connection lost. Refreshing every {seconds} seconds…",
     "empty": "No orders in preparation",
+    "moreItems": "{count, plural, one {# more item} other {# more items}}, scroll down",
+    "moreOrders": "{count, plural, one {# more order below} other {# more orders below}}",
     "orderCount": "{count, plural, one {# order} other {# orders}}",
     "ownCup": "Customer's own cup: make it once you have the cup",
     "refunded": "Refunded",

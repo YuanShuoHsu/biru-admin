@@ -5,7 +5,7 @@ import timezonePlugin from "dayjs/plugin/timezone";
 import utc from "dayjs/plugin/utc";
 import { useFormatter, useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
-import { type BaseSyntheticEvent, useMemo } from "react";
+import { type BaseSyntheticEvent, useMemo, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import useSWR from "swr";
 
@@ -18,7 +18,16 @@ import { STORE_TIMEZONE } from "@/constants/timezone";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 
-import { Alert, ListSubheader, MenuItem, TextField } from "@mui/material";
+import {
+  Alert,
+  ListSubheader,
+  MenuItem,
+  TextField,
+  ToggleButton,
+  ToggleButtonGroup,
+  Typography,
+} from "@mui/material";
+import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import { DateTimePicker } from "@mui/x-date-pickers/DateTimePicker";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
@@ -27,6 +36,7 @@ import { statutoryLeaveKindValues } from "@/types/api";
 import type {
   AttendanceLeaveBalancePage,
   AttendanceLeaveCase,
+  AttendanceLeaveEstimate,
   AttendanceLeaveType,
   AttendanceShift,
 } from "@/types/attendance";
@@ -43,6 +53,10 @@ dayjs.extend(utc);
 dayjs.extend(timezonePlugin);
 
 const LEAVE_TYPE_GROUPS = ["general", "event", "custom"] as const;
+
+const LEAVE_SPANS = ["allDay", "partial"] as const;
+
+type LeaveSpan = (typeof LEAVE_SPANS)[number];
 
 const LEAVE_REQUEST_HINTS: Partial<
   Record<
@@ -81,7 +95,13 @@ const LeaveDialog = ({
 
   const leaveFormSchema = useLeaveFormSchema(leaveTypes);
 
+  const [span, setSpan] = useState<LeaveSpan>(shift ? "partial" : "allDay");
+
   const tomorrow = dayjs().tz(STORE_TIMEZONE).add(1, "day").startOf("day");
+
+  // 直接保存欄位給的日期：年份打到一半時轉成 ISO 再轉回來會差一天
+  const [firstDay, setFirstDay] = useState<Dayjs | null>(tomorrow);
+  const [lastDay, setLastDay] = useState<Dayjs | null>(tomorrow);
 
   const {
     control,
@@ -135,9 +155,37 @@ const LeaveDialog = ({
 
   const leaveType = leaveTypes.find(({ id }) => id === leaveTypeId);
 
+  const isAllDay = span === "allDay" || !!leaveType?.calendarLeave;
+
   const isParentalLeave = leaveType?.statutoryKind === "parental";
 
   const leaveHint = leaveType && LEAVE_REQUEST_HINTS[leaveType.statutoryKind];
+
+  const estimateReady =
+    !!leaveTypeId &&
+    !!startsAt &&
+    !!endsAt &&
+    new Date(endsAt) > new Date(startsAt) &&
+    (!isParentalLeave || !!leaveCaseId);
+
+  const { data: estimate, error: estimateError } = useSWR(
+    estimateReady
+      ? `${attendancePath(organizationSlug, "org", "leaves/estimate")}?${new URLSearchParams(
+          {
+            endsAt,
+            leaveTypeId,
+            startsAt,
+            ...(leaveCaseId ? { leaveCaseId } : {}),
+          },
+        )}`
+      : null,
+    (url: string) => fetcher<AttendanceLeaveEstimate>(url),
+    {
+      onError: () => undefined,
+      revalidateOnFocus: false,
+      shouldRetryOnError: false,
+    },
+  );
 
   const selectableLeaveCases = leaveCases.filter(
     (item) => item.leaveTypeId === leaveTypeId,
@@ -191,6 +239,61 @@ const LeaveDialog = ({
       .filter(Boolean)
       .join(tCommon("middleDot"));
 
+  const setPeriod = (startsAt: string, endsAt: string) => {
+    setValue("startsAt", startsAt, { shouldValidate: isSubmitted });
+    setValue("endsAt", endsAt, { shouldValidate: isSubmitted });
+  };
+
+  const handleDaysChange = (first: Dayjs | null, last: Dayjs | null) => {
+    const nextLast =
+      first?.isValid() && last?.isValid() && first.isAfter(last, "day")
+        ? first
+        : last;
+
+    setFirstDay(first);
+    setLastDay(nextLast);
+    setPeriod(
+      first?.isValid() ? first.startOf("day").toISOString() : "",
+      nextLast?.isValid()
+        ? nextLast.startOf("day").add(1, "day").toISOString()
+        : "",
+    );
+  };
+
+  const setAllDayPeriod = () => {
+    if (!startsAt) return;
+
+    handleDaysChange(
+      dayjs(startsAt).tz(STORE_TIMEZONE),
+      dayjs(endsAt || startsAt)
+        .subtract(endsAt ? 1 : 0, "millisecond")
+        .tz(STORE_TIMEZONE),
+    );
+  };
+
+  const handleSpanChange = (value: LeaveSpan | null) => {
+    if (!value) return;
+
+    setSpan(value);
+
+    if (value === "allDay") setAllDayPeriod();
+    else if (shift) setPeriod(shift.startsAt, shift.endsAt);
+    else setValue("endsAt", "");
+  };
+
+  const handleLeaveTypeChange = (value: string) => {
+    setValue("leaveTypeId", value, { shouldValidate: isSubmitted });
+    setValue("leaveCaseId", "");
+
+    if (
+      span === "partial" &&
+      leaveTypes.find(({ id }) => id === value)?.calendarLeave
+    ) {
+      setSpan("allDay");
+      setAllDayPeriod();
+    }
+  };
+
   const handleStartsAtChange = (date: Dayjs | null) => {
     setValue("startsAt", date?.isValid() ? date.toISOString() : "", {
       shouldValidate: isSubmitted,
@@ -200,7 +303,12 @@ const LeaveDialog = ({
 
     const duration = dayjs(endsAt).diff(startsAt);
 
-    if (duration > 0 && !date.isBefore(endsAt))
+    // 年份打到一半時開始時間在幾百年前，差距不是請假長度
+    if (
+      duration > 0 &&
+      dayjs(startsAt).year() >= 1000 &&
+      !date.isBefore(endsAt)
+    )
       setValue("endsAt", date.add(duration, "millisecond").toISOString(), {
         shouldValidate: isSubmitted,
       });
@@ -256,13 +364,7 @@ const LeaveDialog = ({
         fullWidth
         helperText={errors.leaveTypeId?.message ?? balanceHint}
         label={tAttendance("leaveType.label")}
-        onChange={(event) => {
-          setValue("leaveTypeId", event.target.value, {
-            shouldValidate: isSubmitted,
-          });
-
-          setValue("leaveCaseId", "");
-        }}
+        onChange={(event) => handleLeaveTypeChange(event.target.value)}
         required
         select
         slotProps={{
@@ -348,39 +450,113 @@ const LeaveDialog = ({
           ))}
         </TextField>
       )}
-      <DateTimePicker
-        label={tAttendance("startsAt")}
-        onChange={handleStartsAtChange}
-        slotProps={{
-          textField: {
-            error: !!errors.startsAt,
-            fullWidth: true,
-            helperText: errors.startsAt?.message,
-            required: true,
-          },
-        }}
-        timezone={STORE_TIMEZONE}
-        value={startsAt ? dayjs(startsAt) : null}
-      />
-      <DateTimePicker
-        label={tAttendance("endsAt")}
-        minDateTime={startsAt ? dayjs(startsAt) : undefined}
-        onChange={(date) =>
-          setValue("endsAt", date?.isValid() ? date.toISOString() : "", {
-            shouldValidate: isSubmitted,
-          })
-        }
-        slotProps={{
-          textField: {
-            error: !!errors.endsAt,
-            fullWidth: true,
-            helperText: errors.endsAt?.message,
-            required: true,
-          },
-        }}
-        timezone={STORE_TIMEZONE}
-        value={endsAt ? dayjs(endsAt) : null}
-      />
+      {!leaveType?.calendarLeave && (
+        <ToggleButtonGroup
+          exclusive
+          fullWidth
+          onChange={(_, value: LeaveSpan | null) => handleSpanChange(value)}
+          size="small"
+          value={span}
+        >
+          {LEAVE_SPANS.map((value) => (
+            <ToggleButton key={value} value={value}>
+              {tAttendance(`leaveSpan.${value}`)}
+            </ToggleButton>
+          ))}
+        </ToggleButtonGroup>
+      )}
+      {isAllDay ? (
+        <>
+          <DatePicker
+            label={tAttendance("leaveSpan.from")}
+            onChange={(date) => handleDaysChange(date, lastDay)}
+            slotProps={{
+              textField: {
+                error: !!errors.startsAt,
+                fullWidth: true,
+                helperText: errors.startsAt?.message,
+                required: true,
+              },
+            }}
+            timezone={STORE_TIMEZONE}
+            value={firstDay}
+          />
+          <DatePicker
+            label={tAttendance("leaveSpan.to")}
+            minDate={firstDay ?? undefined}
+            onChange={(date) => {
+              setLastDay(date);
+              setValue(
+                "endsAt",
+                date?.isValid()
+                  ? date.startOf("day").add(1, "day").toISOString()
+                  : "",
+                { shouldValidate: isSubmitted },
+              );
+            }}
+            slotProps={{
+              textField: {
+                error: !!errors.endsAt,
+                fullWidth: true,
+                helperText: errors.endsAt?.message,
+                required: true,
+              },
+            }}
+            timezone={STORE_TIMEZONE}
+            value={lastDay}
+          />
+        </>
+      ) : (
+        <>
+          <DateTimePicker
+            label={tAttendance("startsAt")}
+            onChange={handleStartsAtChange}
+            slotProps={{
+              textField: {
+                error: !!errors.startsAt,
+                fullWidth: true,
+                helperText: errors.startsAt?.message,
+                required: true,
+              },
+            }}
+            timezone={STORE_TIMEZONE}
+            value={startsAt ? dayjs(startsAt) : null}
+          />
+          <DateTimePicker
+            label={tAttendance("endsAt")}
+            minDateTime={startsAt ? dayjs(startsAt) : undefined}
+            onChange={(date) =>
+              setValue("endsAt", date?.isValid() ? date.toISOString() : "", {
+                shouldValidate: isSubmitted,
+              })
+            }
+            slotProps={{
+              textField: {
+                error: !!errors.endsAt,
+                fullWidth: true,
+                helperText: errors.endsAt?.message,
+                required: true,
+              },
+            }}
+            timezone={STORE_TIMEZONE}
+            value={endsAt ? dayjs(endsAt) : null}
+          />
+        </>
+      )}
+      {estimate && (
+        <Typography>
+          {tAttendance("leaveEstimate", {
+            duration: formatLeaveDuration(
+              tAttendance,
+              estimate.minutes,
+              estimate.calendarLeave,
+            ),
+          })}
+        </Typography>
+      )}
+      {estimateError && (
+        <Alert severity="warning">{getErrorMessage(estimateError)}</Alert>
+      )}
       <TextField
         error={!!errors.reason}
         fullWidth

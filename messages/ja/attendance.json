@@ -387,9 +387,16 @@
   "leaveRequestHint": {
     "certified": "管理者が医療証明を確認します。傷病休暇（入院・妊娠中の安静休暇を含む）は年間合計30日まで賃金の半額が支給され、超過分は無給です。",
     "menstrual": "生理休暇は月1日まで賃金の半額が支給され、年間最初の3日は傷病休暇に算入されず、4日目からは傷病休暇の30日に算入されます。",
-    "parental": "管理者が付与した休暇枠を選び、暦日単位で指定してください（午前0時、終了日を含まない）。",
+    "parental": "管理者が付与した休暇枠を選んでください。この休暇は1日単位で申請します。",
     "sick": "傷病休暇（入院・妊娠中の安静休暇を含む）は年間合計30日まで賃金の半額が支給され、超過分は無給です。"
   },
+  "leaveSpan": {
+    "allDay": "終日",
+    "partial": "時間指定",
+    "from": "開始日",
+    "to": "終了日"
+  },
+  "leaveEstimate": "この休暇で {duration} を使います",
   "leaveType": {
     "label": "休暇種類",
     "placeholder": "あなたの休暇種類を選択してください",
@@ -654,7 +661,7 @@
   "rejectCancellation": "取消を却下",
   "rejectRevocation": "取り消しに同意しない",
   "rejectSwap": "交換に同意しない",
-  "repeatWeeks": "毎週の繰り返し回数",
+  "repeatWeeks": "何週間続けるか",
   "reportedAt": "報告日時",
   "remainingMinutes": "残り時間",
   "requests": {
@@ -745,6 +752,7 @@
     }
   },
   "save": "保存",
+  "submitRequest": "申請を送信",
   "schedule": {
     "scheduledHours": "{hours} 時間シフト済み",
     "moveShift": "シフトを移動",
@@ -788,9 +796,25 @@
     "weekAbbreviation": "週",
     "weekNumber": "第 {weekNumber} 週",
     "copyWeek": "今週のシフトをコピー",
-    "shiftCreated": "{name} のシフトを {count} 件追加しました",
+    "shiftCreated": "{name} のシフトを {dates} に {count} 件追加しました",
     "shiftRestored": "{name} のシフトを元に戻しました",
-    "recentTimes": "よく使う時間帯"
+    "recentTimes": "よく使う時間帯",
+    "mode": {
+      "label": "表示方法",
+      "roster": "週間表",
+      "calendar": "カレンダー"
+    },
+    "roster": {
+      "label": "週間シフト表",
+      "vacant": "未充足のシフト",
+      "drafts": "下書き {count} 件",
+      "addFor": "{name} の {date} のシフトを追加",
+      "addOn": "{date} のシフトを追加",
+      "empty": "シフトはまだありません",
+      "pendingSubstitute": "{holiday}の振替休日が未指定"
+    },
+    "shiftDays": "対象の日",
+    "notifyHint": "保存すると従業員に通知されます。未確定なら下書きとして保存してください。"
   },
   "scheduledTime": "予定時間",
   "settings": {
@@ -1322,7 +1346,7 @@
     "conflict": "公開前に調整が必要です：{reason}",
     "edit": "下書きを編集",
     "delete": "下書きを削除",
-    "created": "{name} の下書きを {count} 件追加しました",
+    "created": "{name} の下書きを {dates} に {count} 件追加しました",
     "updated": "{name} の下書きを更新しました",
     "deleted": "{name} の下書きを削除しました",
     "publish": "下書きを公開",

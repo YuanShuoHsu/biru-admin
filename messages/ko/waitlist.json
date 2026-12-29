@@ -1,5 +1,6 @@
 {
   "actions": {
+    "call": "호출",
     "cancel": "취소",
     "cancelConfirm": "<bold>{ticketNumber}</bold>({name}) 대기를 취소하시겠습니까?",
     "cancelTitle": "대기 취소",

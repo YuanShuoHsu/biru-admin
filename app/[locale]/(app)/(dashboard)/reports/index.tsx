@@ -69,6 +69,7 @@ import {
   Diversity3,
   Download,
   EmojiEvents,
+  Handshake,
   PictureAsPdf,
   Settings,
 } from "@mui/icons-material";
@@ -1330,20 +1331,30 @@ const ReportTable = ({
 
   return tab === "sales" ? (
     <>
-      {sales && (
-        <TotalsStack direction="row">
-          <Typography variant="subtitle2">{tReports("sales.total")}</Typography>
-          <Typography variant="body2">
-            {tReports("sales.orders")} {format.number(sales.totals.orders)}
-          </Typography>
-          {SALES_MONEY_FIELDS.map((field) => (
-            <Typography key={field} variant="body2">
-              {tReports(`sales.${field}`)}{" "}
-              {formatMoney(sales.totals[field], currency)}
-            </Typography>
+      {sales &&
+        (["totals", "staffSales"] as const)
+          .filter(
+            (key) =>
+              key === "totals" || sales[key].orders || sales[key].refunded,
+          )
+          .map((key) => (
+            <TotalsStack direction="row" key={key}>
+              <Typography variant="subtitle2">
+                {tReports(
+                  key === "totals" ? "sales.total" : "sales.staffSales",
+                )}
+              </Typography>
+              <Typography variant="body2">
+                {tReports("sales.orders")} {format.number(sales[key].orders)}
+              </Typography>
+              {SALES_MONEY_FIELDS.map((field) => (
+                <Typography key={field} variant="body2">
+                  {tReports(`sales.${field}`)}{" "}
+                  {formatMoney(sales[key][field], currency)}
+                </Typography>
+              ))}
+            </TotalsStack>
           ))}
-        </TotalsStack>
-      )}
       <DataGrid
         {...gridProps}
         columns={salesColumns}
@@ -1896,6 +1907,14 @@ const Reports = ({
               variant="outlined"
             >
               {tReports("referrals.label")}
+            </Button>
+            <Button
+              disabled={loading}
+              href={navItem("/reports/partners").to}
+              startIcon={<Handshake />}
+              variant="outlined"
+            >
+              {tReports("partners.label")}
             </Button>
           </>
         )}

@@ -215,6 +215,56 @@ test("rosters two people weekly from a shift type and warns about missing hygien
   );
 });
 
+test("adds one person's shift on several days from the weekly roster", async ({
+  attendance,
+  employee,
+  page,
+  store,
+}) => {
+  const monday = addDays(rosterSunday(), 1);
+  const dates = [monday, addDays(monday, 2), addDays(monday, 3)];
+  const dayName = (date: string) => {
+    const [, month, day] = date.split("-").map(Number);
+
+    return new RegExp(`(^|\\D)${month}/${day}(\\D|$)`);
+  };
+
+  await page.goto(
+    `/en/attendance/schedule/calendar?date=${monday}&organization=${store.slug}`,
+  );
+  const roster = page.getByRole("table", { name: "Weekly roster" });
+  const row = roster.getByRole("row").filter({
+    has: page.getByRole("rowheader").filter({ hasText: employee.name }),
+  });
+  const dialog = page.getByRole("dialog", { name: "Add shift" });
+  await expect(async () => {
+    if (!(await dialog.isVisible()))
+      await row
+        .getByRole("button", { name: dayName(monday) })
+        .click({ timeout: 1_000 });
+    await expect(dialog).toBeVisible({ timeout: 1_000 });
+  }).toPass();
+  // 人和日期帶入點的那一格
+  await expect(
+    dialog.getByRole("combobox", { name: "Employee" }),
+  ).toContainText(employee.name);
+  const days = dialog.getByRole("group", { name: "Days" });
+  await expect(
+    days.getByRole("button", { name: dayName(monday) }),
+  ).toHaveAttribute("aria-pressed", "true");
+  for (const date of dates.slice(1))
+    await days.getByRole("button", { name: dayName(date) }).click();
+  await fillTime(page, dialog, "Start time", "0900");
+  await fillTime(page, dialog, "End time", "1800");
+  await dialog.getByRole("button", { name: "Save" }).click();
+
+  await expect(page.getByText(/^Added 3 shifts for/)).toBeVisible();
+  await expect(row.getByRole("button", { name: "09:00–18:00" })).toHaveCount(3);
+  expect(activeOf(await attendance.shifts())).toEqual(
+    dates.map((date) => shiftOn(employee.id, date)),
+  );
+});
+
 test("edits a shift from the roster, undoes it, then cancels and restores it", async ({
   attendance,
   employee,
