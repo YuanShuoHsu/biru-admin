@@ -348,6 +348,30 @@
     "required": "冬休み・夏休みの開始日と終了日を選択してください。",
     "order": "終了日は開始日より前にできません。"
   },
+  "supplier": {
+    "paymentTermDays": {
+      "required": "支払日数を入力してください。"
+    }
+  },
+  "supplierBill": {
+    "invoiceDate": {
+      "required": "インボイス日付を入力してください。"
+    },
+    "invoiceNumber": {
+      "invalid": "英字 2 文字と数字 8 桁を入力してください。",
+      "required": "インボイス番号を入力してください。"
+    },
+    "receiptIds": {
+      "max": "1 件の請求書に含められる入荷は最大 {max} 件です。"
+    },
+    "taxAmount": {
+      "exceedsTotal": "税額は税込金額を超えられません。",
+      "required": "税額を入力してください。ない場合は 0 を入力します。"
+    },
+    "totalAmount": {
+      "required": "0 より大きい税込金額を入力してください。"
+    }
+  },
   "supplierId": {
     "notSelected": "仕入先を選択してください。"
   },
@@ -605,8 +629,14 @@
   "wifiPassword": {
     "invalid": "Wi-Fi パスワードは半角英数字・スペース・記号で 63 文字以内、または 64 桁の 16 進数キーにしてください。オープンネットワークの場合は空欄にしてください。"
   },
+  "orderLabelSize": {
+    "invalid": "{min}～{max} の整数を入力してください。"
+  },
   "inventoryNote": {
     "maxLength": "備考は 500 文字以内で入力してください。"
+  },
+  "supplierLotNumber": {
+    "maxLength": "仕入先ロット番号は {max} 文字以内で入力してください。"
   },
   "counterpartShift": {
     "required": "交換するシフトを選択してください。"

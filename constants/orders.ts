@@ -3,6 +3,7 @@ import type { ChipProps } from "@mui/material/Chip";
 import type {
   InvoiceStatus,
   OrderStatus,
+  PrinterProblem,
   PrintJobStatus,
   RefundInvoiceAction,
   RefundStatus,
@@ -17,6 +18,17 @@ export const INVOICE_STATUS_COLORS: Record<InvoiceStatus, ChipProps["color"]> =
   };
 
 export const PRINTER_STATUS_REFRESH_MS = 15_000;
+
+export const PRINTER_PROBLEM_COLORS: Record<
+  PrinterProblem,
+  ChipProps["color"]
+> = {
+  coverOpen: "error",
+  other: "error",
+  paperJam: "error",
+  paperLow: "warning",
+  paperOut: "error",
+};
 
 export const PRINT_JOB_STATUS_COLORS: Record<
   PrintJobStatus,

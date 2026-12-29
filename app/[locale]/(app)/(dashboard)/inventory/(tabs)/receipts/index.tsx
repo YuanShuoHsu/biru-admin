@@ -9,13 +9,14 @@ import InventoryReceiptDialog, {
 } from "./InventoryReceiptDialog";
 
 import DataGrid from "@/components/DataGrid";
-import { renderEmptyableCell } from "@/components/EmptyCell";
+import EmptyCell, { renderEmptyableCell } from "@/components/EmptyCell";
 
 import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
 import { DEFAULT_PAGE_SIZE, getPageSizeOptions } from "@/constants/pagination";
 
 import { useDataGridQueryState } from "@/hooks/useDataGridQueryState";
 import {
+  useBooleanFilterOperators,
   useDateFilterOperators,
   useNumberFilterOperators,
   useStringFilterOperators,
@@ -25,7 +26,7 @@ import { useFormatMoney } from "@/hooks/useFormatMoney";
 import { useRouter } from "@/i18n/navigation";
 
 import { Add, ListAlt } from "@mui/icons-material";
-import { Button, IconButton, Stack, Tooltip } from "@mui/material";
+import { Button, Chip, IconButton, Stack, Tooltip } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import type { GridColDef, GridRenderCellParams } from "@mui/x-data-grid";
 import { useGridApiRef } from "@mui/x-data-grid";
@@ -115,6 +116,7 @@ const InventoryReceipts = ({
 
   const { setDialog } = useDialogStore((state) => state);
 
+  const booleanFilterOperators = useBooleanFilterOperators();
   const dateFilterOperators = useDateFilterOperators();
   const numberFilterOperators = useNumberFilterOperators();
   const stringFilterOperators = useStringFilterOperators();
@@ -248,6 +250,25 @@ const InventoryReceipts = ({
                       maximumFractionDigits: 2,
                     }),
             },
+            {
+              field: "invoiceMissing",
+              filterOperators: booleanFilterOperators,
+              headerName: tInventory("receipts.invoiceMissing.label"),
+              renderCell: ({
+                value,
+              }: GridRenderCellParams<InventoryReceiptSummary>) =>
+                value ? (
+                  <Chip
+                    color="warning"
+                    label={tInventory("receipts.invoiceMissing.yes")}
+                    size="small"
+                    variant="outlined"
+                  />
+                ) : (
+                  <EmptyCell />
+                ),
+              type: "boolean" as const,
+            },
           ]
         : []),
       {
@@ -266,6 +287,7 @@ const InventoryReceipts = ({
       },
     ],
     [
+      booleanFilterOperators,
       canViewPurchasing,
       currency,
       dateFilterOperators,

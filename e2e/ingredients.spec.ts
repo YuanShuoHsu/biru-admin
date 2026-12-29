@@ -348,3 +348,47 @@ test("opens a package, which then expires sooner", async ({
     { expiresOn: unopenedUntil, remaining: "1000.000" },
   ]);
 });
+
+test("holds a lot, then releases it and discards it as unsafe", async ({
+  page,
+  store: { slug },
+  storeAdmin,
+}) => {
+  const cream = await createIngredient(storeAdmin, slug, "Cream", {
+    inventoryLevel: "0",
+  });
+  await receive(storeAdmin, slug, cream.id, "2", "2099-12-31");
+  await receive(storeAdmin, slug, cream.id, "1", "2099-11-30");
+  await page.goto(
+    `/en/inventory/ingredients/${cream.id}/lots?organization=${slug}`,
+  );
+  const lot = rowWith(page, "12/31/2099");
+  const levelIs = async (inventoryLevel: string) =>
+    expect(await ingredientNamed(storeAdmin, slug, "Cream")).toMatchObject({
+      inventoryLevel,
+    });
+
+  await lot.getByLabel("Put lot on hold").click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("button", { name: "Confirm" }).click();
+  await expect(dialog.getByText("Hold reason is required.")).toBeVisible();
+  await dialog.getByRole("textbox", { name: "Hold reason" }).fill("Recalled");
+  await confirmDialog(page, "Put lot on hold");
+  await expect(page.getByText("Put Cream on hold")).toBeVisible();
+  await expect(lot.getByLabel("Release hold")).toBeVisible();
+  await levelIs("1000.000");
+
+  await lot.getByLabel("Release hold").click();
+  await confirmDialog(page, "Release hold");
+  await expect(page.getByText("Released the hold on Cream")).toBeVisible();
+  await levelIs("3000.000");
+
+  await lot.getByLabel("Put lot on hold").click();
+  await dialog.getByRole("textbox", { name: "Hold reason" }).fill("Recalled");
+  await confirmDialog(page, "Put lot on hold");
+  await lot.getByLabel("Discard lot").click();
+  await confirmDialog(page, "Discard lot");
+  await expect(page.getByText("Discarded the Cream on hold")).toBeVisible();
+  await expect(lot).toHaveCount(0);
+  await levelIs("1000.000");
+});

@@ -5,12 +5,19 @@ import { enqueueSnackbar } from "notistack";
 import { type BaseSyntheticEvent, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
-import { useSupplierFormSchema, type SupplierForm } from "./definitions";
+import {
+  hasPaymentTermDays,
+  type SupplierForm,
+  useSupplierFormSchema,
+} from "./definitions";
 
 import FormBox from "@/components/FormBox";
 import NumberSpinner from "@/components/NumberSpinner";
 
-import { SUPPLIER_LEAD_DAYS_MAX } from "@/constants/inventory";
+import {
+  SUPPLIER_LEAD_DAYS_MAX,
+  SUPPLIER_PAYMENT_TERM_DAYS_MAX,
+} from "@/constants/inventory";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 
@@ -23,11 +30,13 @@ import {
   FormControl,
   FormControlLabel,
   FormHelperText,
+  MenuItem,
   TextField,
 } from "@mui/material";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
+import { paymentTermsValues } from "@/types/api";
 import type { Ingredient, Supplier } from "@/types/inventory";
 
 import { getErrorMessage } from "@/utils/errors";
@@ -71,6 +80,9 @@ const SupplierDialog = ({
       leadDays: String(supplier?.leadDays ?? ""),
       name: supplier?.name || "",
       note: supplier?.note || "",
+      paymentTermDays: String(supplier?.paymentTermDays ?? ""),
+      paymentTerms: supplier?.paymentTerms ?? "",
+      taxId: supplier?.taxId ?? "",
       telephone: supplier?.telephone || "",
       uniformInvoice: supplier?.uniformInvoice ?? false,
       url: supplier?.url || "",
@@ -79,6 +91,8 @@ const SupplierDialog = ({
   });
 
   const leadDays = useWatch({ control, name: "leadDays" });
+  const paymentTermDays = useWatch({ control, name: "paymentTermDays" });
+  const paymentTerms = useWatch({ control, name: "paymentTerms" });
   const uniformInvoice = useWatch({ control, name: "uniformInvoice" });
 
   const [selectedIngredients, setSelectedIngredients] = useState<
@@ -107,6 +121,11 @@ const SupplierDialog = ({
         leadDays: values.leadDays ? Number(values.leadDays) : null,
         name: values.name,
         note: values.note || null,
+        paymentTermDays: hasPaymentTermDays(values.paymentTerms)
+          ? Number(values.paymentTermDays)
+          : null,
+        paymentTerms: values.paymentTerms || null,
+        taxId: values.taxId || null,
         telephone: values.telephone || null,
         uniformInvoice: values.uniformInvoice,
         url: values.url || null,
@@ -119,6 +138,11 @@ const SupplierDialog = ({
         ...(dirtyFields.leadDays && { leadDays: body.leadDays }),
         ...(dirtyFields.name && { name: body.name }),
         ...(dirtyFields.note && { note: body.note }),
+        ...((dirtyFields.paymentTermDays || dirtyFields.paymentTerms) && {
+          paymentTermDays: body.paymentTermDays,
+          paymentTerms: body.paymentTerms,
+        }),
+        ...(dirtyFields.taxId && { taxId: body.taxId }),
         ...(dirtyFields.telephone && { telephone: body.telephone }),
         ...(dirtyFields.uniformInvoice && {
           uniformInvoice: body.uniformInvoice,
@@ -234,6 +258,58 @@ const SupplierDialog = ({
           {tInventory("suppliers.uniformInvoice.hint")}
         </FormHelperText>
       </FormControl>
+      <TextField
+        error={!!errors.taxId}
+        fullWidth
+        helperText={errors.taxId?.message}
+        label={`${tInventory("suppliers.taxId.label")} ${tCommon("optional")}`}
+        slotProps={{ htmlInput: { inputMode: "numeric", maxLength: 8 } }}
+        {...register("taxId")}
+      />
+      <TextField
+        fullWidth
+        helperText={tInventory("suppliers.paymentTerms.helperText")}
+        label={`${tInventory("suppliers.paymentTerms.label")} ${tCommon("optional")}`}
+        onChange={(event) =>
+          setValue(
+            "paymentTerms",
+            event.target.value as SupplierForm["paymentTerms"],
+            { shouldDirty: true, shouldValidate: isSubmitted },
+          )
+        }
+        select
+        value={paymentTerms}
+      >
+        <MenuItem value="">
+          {tInventory("suppliers.paymentTerms.none")}
+        </MenuItem>
+        {paymentTermsValues.map((value) => (
+          <MenuItem key={value} value={value}>
+            {tInventory(`suppliers.paymentTerms.options.${value}`)}
+          </MenuItem>
+        ))}
+      </TextField>
+      {hasPaymentTermDays(paymentTerms) && (
+        <NumberSpinner
+          error={!!errors.paymentTermDays}
+          fullWidth
+          helperText={
+            errors.paymentTermDays?.message ||
+            tInventory(`suppliers.paymentTermDays.hint.${paymentTerms}`)
+          }
+          label={tInventory("suppliers.paymentTermDays.label")}
+          max={SUPPLIER_PAYMENT_TERM_DAYS_MAX}
+          min={0}
+          onValueChange={(value) =>
+            setValue("paymentTermDays", value != null ? String(value) : "", {
+              shouldDirty: true,
+              shouldValidate: isSubmitted,
+            })
+          }
+          required
+          value={paymentTermDays ? Number(paymentTermDays) : null}
+        />
+      )}
       <Autocomplete
         {...ingredientSearch}
         disableCloseOnSelect

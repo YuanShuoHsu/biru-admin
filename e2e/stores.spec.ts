@@ -12,6 +12,7 @@ import {
   openRowDialog,
   rowOf,
 } from "./dialogs";
+import { addDays, dateDigits, today } from "./staff";
 import { newStoreName, test } from "./stores";
 
 const ORGANIZATIONS_URL = `${API_URL}/api/organizations`;
@@ -45,9 +46,41 @@ test("opens a store, renames it and deletes it", async ({ page }) => {
       addressCountry: "TW",
       addressLocality: "大園區",
       addressRegion: "桃園市",
+      comingSoon: true,
       name,
+      openingDate: null,
       streetAddress: "1 Rd",
     });
+    await expect(rowOf(page, name).first()).toContainText("Coming soon");
+  });
+
+  await test.step("announce the opening date, then open", async () => {
+    await page.goto(`/en/organizations/${name}/opening`);
+    const openingDate = addDays(today(), 30);
+    const dialog = await openDialog(page, "Edit opening settings");
+    await fillDate(page, dialog, "Opening date", dateDigits(openingDate));
+    await confirmDialog(page, "Edit opening settings");
+    await expect(page.getByText("Coming soon", { exact: true })).toBeVisible();
+    await expect(page.getByText("Not set")).toHaveCount(0);
+    expect(
+      await getJson<OrganizationResponse>(
+        page.request,
+        `${ORGANIZATIONS_URL}/${name}`,
+      ),
+    ).toMatchObject({ comingSoon: true, openingDate });
+
+    const reopened = await openDialog(page, "Edit opening settings");
+    await reopened.getByRole("switch", { name: "Not open yet" }).click();
+    await confirmDialog(page, "Edit opening settings");
+    await expect(page.getByText("Open", { exact: true })).toBeVisible();
+    expect(
+      await getJson<OrganizationResponse>(
+        page.request,
+        `${ORGANIZATIONS_URL}/${name}`,
+      ),
+    ).toMatchObject({ comingSoon: false, openingDate: null });
+
+    await page.goto("/en/organizations");
   });
 
   const renamed = `${name} new`;

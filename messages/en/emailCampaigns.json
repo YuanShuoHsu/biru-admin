@@ -1,0 +1,86 @@
+{
+  "actionLabel": {
+    "hint": "For example: View menu. Fill in together with the button link",
+    "label": "Button text"
+  },
+  "actionPath": {
+    "hint": "Storefront page path, without the domain or language",
+    "invalid": "Enter a storefront path starting with /, without the domain or language",
+    "label": "Button link"
+  },
+  "actions": {
+    "create": {
+      "success": "Draft \"{name}\" created",
+      "title": "New campaign"
+    },
+    "delete": {
+      "confirm": "Delete the draft <bold>{name}</bold>? You can restore it from Recently deleted within 30 days.",
+      "success": "Draft \"{name}\" deleted",
+      "title": "Delete draft"
+    },
+    "label": "Actions",
+    "preview": {
+      "title": "Preview"
+    },
+    "send": {
+      "confirm": "<bold>{name}</bold> will go to <bold>{recipients, plural, one {# member} other {# members}}</bold> subscribed to email. Sent emails cannot be recalled.",
+      "estimate": "Up to {dailyLimit, number} emails a day, so this takes about {days, plural, one {# day} other {# days}}.",
+      "paused": "The daily limit is 0, so nothing is sent until it is raised.",
+      "scheduled": "\"{name}\" scheduled",
+      "scheduleHint": "Leave empty to send now",
+      "success": "\"{name}\" will start sending shortly",
+      "title": "Send campaign",
+      "typeCount": "Type the number of recipients ({count}) to confirm"
+    },
+    "stop": {
+      "confirm": "Stop sending <bold>{name}</bold>? Sent emails cannot be recalled and the rest will not be sent.",
+      "success": "Stopped sending \"{name}\"",
+      "title": "Stop sending"
+    },
+    "test": {
+      "success": "Test email sent to {email}",
+      "title": "Send me a test"
+    },
+    "unschedule": {
+      "confirm": "Cancel the schedule for <bold>{name}</bold>? It goes back to a draft you can edit.",
+      "success": "Schedule for \"{name}\" canceled",
+      "title": "Cancel schedule"
+    },
+    "update": {
+      "success": "Draft \"{name}\" updated",
+      "title": "Edit draft"
+    }
+  },
+  "body": {
+    "hint": "Plain text, one paragraph per line",
+    "label": "Body"
+  },
+  "createdBy": "Created by",
+  "deliveries": {
+    "label": "Progress",
+    "progress": "{sent, number} of {total, number} sent, {failed, number} failed, {skipped, number} skipped"
+  },
+  "description": "Goes to members subscribed to email, {recipients, number} right now. All campaigns share a limit of {dailyLimit, number} emails a day.",
+  "endedAt": "Ended at",
+  "label": "Member emails",
+  "preview": {
+    "fallback": "No content in this language, so the Traditional Chinese version is sent.",
+    "testHint": "The test goes to {email} in the selected language."
+  },
+  "required": "Required. In each language, fill in the subject, body and button text together or leave them all empty",
+  "scheduledAt": "Send at",
+  "scheduledInPast": "The send time must be in the future",
+  "status": {
+    "cancelled": "Stopped",
+    "completed": "Sent",
+    "draft": "Draft",
+    "label": "Status",
+    "scheduled": "Scheduled",
+    "sending": "Sending"
+  },
+  "subject": {
+    "hint": "Languages left empty get the Traditional Chinese version",
+    "label": "Subject"
+  },
+  "updatedAt": "Updated at"
+}

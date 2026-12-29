@@ -11,6 +11,7 @@ import {
   getReportUrl,
   getSalesFields,
   getSalesFilterOperators,
+  isInvoicePeriodTab,
   isItemGroupBy,
   REPORT_GRID_FIELDS,
   REPORT_TABS,
@@ -29,6 +30,7 @@ import type { Organization } from "@/types/organizations";
 import type {
   BreakEvenReportResponse,
   CustomerReportResponse,
+  InputInvoiceReportResponse,
   InventoryReportResponse,
   InvoicePeriodReportResponse,
   MenuEngineeringReportResponse,
@@ -116,6 +118,7 @@ interface ReportsContentProps {
       FetchResult<MenuEngineeringReportResponse | undefined>,
       FetchResult<CustomerReportResponse | undefined>,
       FetchResult<StaffMealReportResponse | undefined>,
+      FetchResult<InputInvoiceReportResponse | undefined>,
       FetchResult<PromotionReportResponse | undefined>,
     ]
   >;
@@ -134,6 +137,7 @@ const ReportsContent = async ({ reports, ...props }: ReportsContentProps) => {
     menuEngineeringResult,
     customersResult,
     staffMealsResult,
+    inputInvoicesResult,
     promotionsResult,
   ] = await reports;
 
@@ -146,6 +150,7 @@ const ReportsContent = async ({ reports, ...props }: ReportsContentProps) => {
     menuEngineeringResult.error ||
     customersResult.error ||
     staffMealsResult.error ||
+    inputInvoicesResult.error ||
     promotionsResult.error
   )
     return <ErrorAlert />;
@@ -155,6 +160,7 @@ const ReportsContent = async ({ reports, ...props }: ReportsContentProps) => {
       {...props}
       breakEven={breakEvenResult.data}
       customers={customersResult.data}
+      inputInvoices={inputInvoicesResult.data}
       inventory={inventoryResult.data}
       invoices={invoicesResult.data}
       key={props.organization.slug}
@@ -208,6 +214,7 @@ const ReportsPage = async ({ params, searchParams }: ReportsPageProps) => {
   const tabPermissions = {
     breakEven: canViewBreakEven,
     customers: canViewCustomers,
+    inputInvoices: canViewWastedCost,
     inventory: canViewInventory,
     invoices: canViewBreakEven,
     menuEngineering: canViewBreakEven,
@@ -254,7 +261,7 @@ const ReportsPage = async ({ params, searchParams }: ReportsPageProps) => {
     until: view.until,
     groupBy: view.groupBy,
     month: view.month,
-    ...(view.tab === "invoices" && { period: view.period }),
+    ...(isInvoicePeriodTab(view.tab) && { period: view.period }),
     ...(view.tab === "customers" && {
       customerPeriod: view.customerPeriod,
       ...(isAdmin && { scope: view.scope }),
@@ -362,6 +369,11 @@ const ReportsPage = async ({ params, searchParams }: ReportsPageProps) => {
     settle(
       view.tab === "staffMeals"
         ? fetcher<StaffMealReportResponse>(reportUrl, fetchOptions)
+        : Promise.resolve(undefined),
+    ),
+    settle(
+      view.tab === "inputInvoices"
+        ? fetcher<InputInvoiceReportResponse>(reportUrl, fetchOptions)
         : Promise.resolve(undefined),
     ),
     settle(

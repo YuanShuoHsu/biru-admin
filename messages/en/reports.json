@@ -157,6 +157,27 @@
     "mode": "Order mode",
     "paymentMethod": "Payment method"
   },
+  "inputInvoices": {
+    "inputTaxDeductible": "Deductible",
+    "invoiceDate": "Invoice date",
+    "invoiceNumber": "Invoice number",
+    "missing": {
+      "note": "Delivered by the end of the period from suppliers that issue uniform invoices, with no invoice number recorded in supplier bills yet.",
+      "receivedAt": "Received at",
+      "title": "{count, plural, =0 {No deliveries are missing an invoice} one {# delivery is missing an invoice} other {# deliveries are missing an invoice}}",
+      "totalCost": "Delivery total"
+    },
+    "note": "Listed by the filing period recorded on each bill, covering ingredient and packaging purchases only. Add other input invoices such as rent and utilities separately when filing.",
+    "summary": {
+      "deductible": "Of which deductible",
+      "totals": "All input invoices"
+    },
+    "supplierName": "Supplier",
+    "supplierTaxId": "Supplier business ID",
+    "taxAmount": "Tax",
+    "totalAmount": "Total including tax",
+    "untaxedAmount": "Amount before tax"
+  },
   "inventory": {
     "actualConsumption": "Actual consumption",
     "adjusted": "Adjusted",
@@ -431,6 +452,7 @@
   "tabs": {
     "breakEven": "Break-even",
     "customers": "Customer ranking",
+    "inputInvoices": "Input invoices",
     "inventory": "Inventory",
     "invoices": "Invoices",
     "menuEngineering": "Item profitability",
