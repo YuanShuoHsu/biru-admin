@@ -188,6 +188,27 @@ test("shows the free staff serving on the order and its deemed sale in the invoi
   ).toBeVisible();
 });
 
+test("lists staff sales separately in the sales report and its export", async ({
+  page,
+  staffOrder: { slug },
+}) => {
+  await page.goto(`/en/reports?organization=${slug}&tab=sales`);
+  const staffSales = page
+    .getByText("Of which staff sales", { exact: true })
+    .locator("..");
+  await expect(staffSales).toContainText("Orders 1");
+  // 免費那杯不算營收，只有 85 折那杯
+  await expect(staffSales).toContainText("Revenue TWD 85");
+
+  const [csv] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "Export CSV" }).click(),
+  ]);
+  expect(await readFile(await csv.path(), "utf8")).toContain(
+    "Of which staff sales,1,85,15,0,85",
+  );
+});
+
 test("reports the month's staff meals and downloads the meal roster", async ({
   employee,
   page,
