@@ -257,6 +257,45 @@
       "renameSuccess": "스테이션 이름을 '{name}'(으)로 변경했습니다"
     },
     "label": "매장 주문",
+    "labelPrinter": {
+      "credentialsNotice": "비밀번호는 이번에만 표시됩니다. 지금 라벨 프린터에 입력하세요.",
+      "description": "Star mC-Label2가 시스템에서 직접 라벨을 가져오므로 매장에 컴퓨터가 필요 없습니다. 포장 주문의 조리가 시작되면 자동으로 인쇄하고, 인쇄 완료 여부를 프린터가 보고합니다.",
+      "label": "라벨 프린터",
+      "lastSeenAt": "마지막 연결",
+      "neverSeen": "아직 연결되지 않음",
+      "offline": "오프라인",
+      "online": "온라인",
+      "password": "비밀번호(Password)",
+      "pollInterval": "폴링 간격: 약 {seconds}초",
+      "remove": "라벨 프린터 제거",
+      "removeConfirm": "제거하면 더 이상 라벨이 인쇄되지 않으며 대기 중인 라벨은 취소됩니다. 제거하시겠습니까?",
+      "removeSuccess": "라벨 프린터를 제거했습니다",
+      "reset": "비밀번호 재설정",
+      "resetConfirm": "재설정하면 기존 비밀번호는 즉시 무효가 되며, 새 비밀번호를 입력할 때까지 라벨 프린터가 인쇄할 수 없습니다. 재설정하시겠습니까?",
+      "setup": "라벨 프린터 설정",
+      "steps": "브라우저에서 라벨 프린터 설정 페이지(Web Configuration)를 열어 CloudPRNT를 활성화하고 아래 URL, 사용자 이름, 비밀번호를 입력한 뒤 폴링 시간(Polling time)을 5초로 설정하세요. 저장 후 다시 시작하세요. 용지는 다이컷 라벨(Die cut label)을 선택하고, 인쇄 폭은 라벨 폭과 같게 설정하세요.",
+      "url": "서버 URL(Server URL)",
+      "username": "사용자 이름(User Name)"
+    },
+    "orderLabel": {
+      "autoPrint": {
+        "helperText": "끄면 제조가 시작될 때 자동으로 인쇄되지 않습니다.",
+        "label": "자동 인쇄",
+        "off": "꺼짐",
+        "on": "켜짐"
+      },
+      "description": "포장 주문(매장 포장, 온라인 픽업, 드라이브스루)의 제조가 시작되면 한 잔, 한 개마다 한 장씩 인쇄해 컵이나 용기에 붙입니다. 매장 식사는 인쇄하지 않습니다.",
+      "heightMm": "라벨 높이(mm)",
+      "label": "포장용 라벨",
+      "previewAlt": "라벨 미리보기",
+      "size": {
+        "label": "라벨 크기",
+        "value": "너비 {width} × 높이 {height} mm"
+      },
+      "success": "라벨 설정을 업데이트했습니다",
+      "update": "라벨 설정",
+      "widthMm": "라벨 너비(mm)"
+    },
     "print": {
       "allTables": "모든 테이블 카드 인쇄",
       "allTablesConfirm": "세금계산서 프린터로 58×90 mm 테이블 카드 {count}장을 테이블마다 한 장씩 인쇄합니다. 문구는 현재 표시 언어로 인쇄됩니다. 인쇄할까요?",
@@ -514,6 +553,24 @@
     "label": "조직명",
     "placeholder": "귀하의 조직명을 입력해 주세요"
   },
+  "opening": {
+    "actions": {
+      "updateOpening": {
+        "success": "{name}의 오픈 설정을 업데이트했습니다",
+        "title": "오픈 설정 편집"
+      }
+    },
+    "comingSoon": {
+      "hint": "고객 사이트에 오픈 예정으로 표시되며 아직 주문, 대기, 선불권 구매를 할 수 없습니다. 메뉴와 설정은 미리 준비할 수 있습니다.",
+      "label": "아직 오픈 전"
+    },
+    "label": "오픈",
+    "openingDate": {
+      "empty": "미설정",
+      "hint": "이 날짜가 되면 자동으로 영업을 시작합니다. 정해지지 않았다면 비워 두세요. \"오픈 예정\"으로 표시됩니다.",
+      "label": "오픈일"
+    }
+  },
   "operatingType": {
     "label": "운영 형태",
     "options": {
@@ -667,7 +724,9 @@
   "status": {
     "label": "상태",
     "open": "영업 중",
-    "closed": "영업 종료"
+    "closed": "영업 종료",
+    "comingSoon": "오픈 예정",
+    "opensOn": "{date} 오픈"
   },
   "tablets": {
     "label": "태블릿",

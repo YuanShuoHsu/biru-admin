@@ -348,6 +348,30 @@
     "required": "Select the vacation start and end dates.",
     "order": "The end date can't be before the start date."
   },
+  "supplier": {
+    "paymentTermDays": {
+      "required": "Enter the payment days."
+    }
+  },
+  "supplierBill": {
+    "invoiceDate": {
+      "required": "Enter the invoice date."
+    },
+    "invoiceNumber": {
+      "invalid": "Enter two letters followed by eight digits.",
+      "required": "Enter the invoice number."
+    },
+    "receiptIds": {
+      "max": "A bill can cover at most {max} deliveries."
+    },
+    "taxAmount": {
+      "exceedsTotal": "The tax cannot exceed the total.",
+      "required": "Enter the tax, or 0 if there is none."
+    },
+    "totalAmount": {
+      "required": "Enter a total greater than 0."
+    }
+  },
   "supplierId": {
     "notSelected": "Please select a supplier."
   },
@@ -605,8 +629,14 @@
   "wifiPassword": {
     "invalid": "The Wi-Fi password must be up to 63 English letters, numbers, spaces or symbols, or a 64-digit hex key. Leave it empty for an open network."
   },
+  "orderLabelSize": {
+    "invalid": "Enter a whole number from {min} to {max}."
+  },
   "inventoryNote": {
     "maxLength": "Note cannot exceed 500 characters."
+  },
+  "supplierLotNumber": {
+    "maxLength": "Supplier lot number cannot exceed {max} characters."
   },
   "counterpartShift": {
     "required": "Select a shift to swap with."

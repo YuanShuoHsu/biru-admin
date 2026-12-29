@@ -157,6 +157,27 @@
     "mode": "點餐方式",
     "paymentMethod": "付款方式"
   },
+  "inputInvoices": {
+    "inputTaxDeductible": "可扣抵",
+    "invoiceDate": "發票日期",
+    "invoiceNumber": "發票號碼",
+    "missing": {
+      "note": "期末前到貨、供應商會開統一發票，但還沒在應付貨款登記發票號碼。",
+      "receivedAt": "到貨時間",
+      "title": "{count, plural, =0 {沒有還沒收到發票的進貨單} other {# 張進貨單還沒收到發票}}",
+      "totalCost": "進貨單合計"
+    },
+    "note": "依帳單上登記的申報期別列出，只含食材與包材的進貨。租金、水電等其他進項發票不在這裡，申報時請另外加上。",
+    "summary": {
+      "deductible": "其中可扣抵",
+      "totals": "全部進項發票"
+    },
+    "supplierName": "供應商",
+    "supplierTaxId": "供應商統一編號",
+    "taxAmount": "稅額",
+    "totalAmount": "含稅金額",
+    "untaxedAmount": "未稅金額"
+  },
   "inventory": {
     "actualConsumption": "實際耗用",
     "adjusted": "調整",
@@ -431,6 +452,7 @@
   "tabs": {
     "breakEven": "損益平衡",
     "customers": "顧客排行",
+    "inputInvoices": "進項發票",
     "inventory": "庫存",
     "invoices": "發票",
     "menuEngineering": "品項獲利",

@@ -348,6 +348,30 @@
     "required": "请选择寒暑假起讫日。",
     "order": "结束日不可早于开始日。"
   },
+  "supplier": {
+    "paymentTermDays": {
+      "required": "请填写付款天数。"
+    }
+  },
+  "supplierBill": {
+    "invoiceDate": {
+      "required": "请填写发票日期。"
+    },
+    "invoiceNumber": {
+      "invalid": "请输入 2 个英文字母加 8 个数字。",
+      "required": "请填写发票号码。"
+    },
+    "receiptIds": {
+      "max": "一张账单最多包含 {max} 张进货单。"
+    },
+    "taxAmount": {
+      "exceedsTotal": "税额不能大于含税金额。",
+      "required": "请填写税额，没有时填 0。"
+    },
+    "totalAmount": {
+      "required": "请填写大于 0 的含税金额。"
+    }
+  },
   "supplierId": {
     "notSelected": "请选择供应商。"
   },
@@ -605,8 +629,14 @@
   "wifiPassword": {
     "invalid": "Wi-Fi 密码须为最多 63 个英文字母、数字、空格或符号，或 64 位十六进制密钥；开放网络请留空。"
   },
+  "orderLabelSize": {
+    "invalid": "请输入 {min}～{max} 的整数。"
+  },
   "inventoryNote": {
     "maxLength": "备注不能超过 500 个字符。"
+  },
+  "supplierLotNumber": {
+    "maxLength": "供应商批号不能超过 {max} 个字符。"
   },
   "counterpartShift": {
     "required": "请选择要换的班。"

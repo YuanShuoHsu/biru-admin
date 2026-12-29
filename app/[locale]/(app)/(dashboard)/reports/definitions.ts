@@ -51,6 +51,7 @@ export const REPORT_TABS = [
   "staffMeals",
   "breakEven",
   "invoices",
+  "inputInvoices",
   "menuEngineering",
   "customers",
 ] as const;
@@ -73,6 +74,7 @@ export const REPORT_GRID_FIELDS: Record<
     filterFields: inventoryReportFilterFieldValues,
     sortFields: inventoryReportSortFieldValues,
   },
+  inputInvoices: { filterFields: [], sortFields: [] },
   invoices: { filterFields: [], sortFields: [] },
   menuEngineering: {
     filterFields: menuEngineeringFilterFieldValues,
@@ -175,7 +177,7 @@ export const resolveReportMonth = (month: string | undefined) =>
 
 const INVOICE_PERIOD_COUNT = 30;
 
-const toInvoicePeriod = (date: Dayjs) =>
+export const toInvoicePeriod = (date: Dayjs) =>
   date.subtract(date.month() % 2, "month").format(MONTH_FORMAT);
 
 export const getInvoicePeriods = () => {
@@ -191,6 +193,9 @@ export const getInvoicePeriodMonths = (period: string) => {
 
   return [start, start.add(1, "month")] as const;
 };
+
+export const isInvoicePeriodTab = (tab: ReportTab) =>
+  tab === "invoices" || tab === "inputInvoices";
 
 const isTargetProfit = (value: string | undefined): value is string =>
   !!value && /^\d{1,10}(\.\d{1,2})?$/.test(value);
@@ -333,7 +338,7 @@ export const getReportQuery = ({
   new URLSearchParams(
     tab === "personnel" || tab === "staffMeals"
       ? { month }
-      : tab === "invoices"
+      : isInvoicePeriodTab(tab)
         ? { period }
         : tab === "breakEven"
           ? { month, ...(targetProfit && { targetProfit }) }
@@ -349,6 +354,7 @@ export const getReportQuery = ({
 const REPORT_PATHS: Record<ReportTab, string> = {
   breakEven: "break-even",
   customers: "customers",
+  inputInvoices: "input-invoices",
   inventory: "inventory",
   invoices: "invoices",
   menuEngineering: "menu-engineering",
@@ -414,7 +420,7 @@ export const getReportUrl = (
   gridParams: URLSearchParams,
 ) =>
   `${getReportPath(organizationSlug, view)}?${
-    view.tab === "invoices"
+    isInvoicePeriodTab(view.tab)
       ? getReportQuery(view)
       : `${getReportQuery(view)}&${toReportGridQuery(view.tab, gridParams)}`
   }`;

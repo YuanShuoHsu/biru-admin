@@ -191,6 +191,16 @@ const FIELD_LABEL_KEYS = {
   recipeInstructions: "field.recipeInstructions",
   requiredQuantity: "field.requiredQuantity",
   supplierId: "field.supplier",
+  "supplier.taxId": "field.organizationTaxId",
+  paymentTerms: "field.paymentTerms",
+  paymentTermDays: "field.paymentTermDays",
+  filingPeriod: "field.filingPeriod",
+  untaxedAmount: "field.untaxedAmount",
+  taxAmount: "field.taxAmount",
+  totalAmount: "field.totalAmount",
+  dueOn: "field.dueOn",
+  "supplierBill.invoiceDate": "field.supplierInvoiceDate",
+  "supplierBill.inputTaxDeductible": "field.supplierInputTaxDeductible",
   ingredientId: "field.ingredient",
   recipeId: "field.recipe",
   minSelectionCount: "field.minSelectionCount",
@@ -347,9 +357,19 @@ const FIELD_LABEL_KEYS = {
   nameRejectionNotifiedAt: "field.nameRejectionNotifiedAt",
   member: "field.member",
   closedAt: "field.closedAt",
+  comingSoon: "field.comingSoon",
+  openingDate: "field.openingDate",
+  actionLabel: "field.actionLabel",
+  actionPath: "field.actionPath",
+  "emailCampaign.body": "field.mailBody",
+  "emailCampaign.scheduledAt": "field.mailScheduledAt",
+  "emailCampaign.subject": "field.mailSubject",
   operatingType: "field.operatingType",
   allowLocalMenuItems: "field.allowLocalMenuItems",
   allowLocalPricing: "field.allowLocalPricing",
+  widthMm: "field.labelWidthMm",
+  heightMm: "field.labelHeightMm",
+  autoPrint: "field.labelAutoPrint",
   startTime: "field.startTime",
   endTime: "field.endTime",
   breaks: "field.breaks",
@@ -500,12 +520,15 @@ const FIELD_RANK = new Map(
 const LOCALES = new Set<string>(routing.locales);
 
 const LOCALIZED_FIELDS = new Set([
+  "actionLabel",
+  "body",
   "alt",
   "description",
   "displayName",
   "name",
   "pieceUnitText",
   "recipeInstructions",
+  "subject",
 ]);
 
 const IMAGE_FIELDS = new Set(["image", "logo"]);
@@ -524,6 +547,8 @@ const isUrlValue = (value: unknown): value is string =>
 const STOCK_FIELDS = new Set(["inventoryLevel", "lowStockThreshold"]);
 
 const TIMESTAMP_FIELDS = new Set([
+  "openingDate",
+  "scheduledAt",
   "askedAt",
   "banExpires",
   "calledAt",
@@ -565,6 +590,8 @@ const TIMESTAMP_FIELDS = new Set([
 ]);
 
 const DATE_FIELDS = new Set([
+  "dueOn",
+  "supplierBill.invoiceDate",
   "birthDate",
   "checkedOn",
   "eventDate",
@@ -599,6 +626,9 @@ const WEEKDAY_FIELDS = new Set([
 ]);
 
 const NUMERIC_FIELDS = new Set([
+  "taxAmount",
+  "totalAmount",
+  "untaxedAmount",
   "amount",
   "commissionValue",
   "discount",

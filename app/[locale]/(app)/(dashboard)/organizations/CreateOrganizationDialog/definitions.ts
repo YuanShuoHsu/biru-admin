@@ -5,6 +5,7 @@ export const useCreateOrganizationFormSchema = () => {
   const tValidation = useTranslations("validation");
 
   return z.object({
+    comingSoon: z.boolean(),
     logo: z.string().trim().optional(),
     name: z
       .string()
