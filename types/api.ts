@@ -5168,6 +5168,111 @@ export interface paths {
     patch: operations["RecipesController_updateIngredient"];
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/inventory/supplier-bills": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 查詢供應商帳單，預設未付款的在前、付款期限近的在前 */
+    get: operations["SupplierBillsController_findAll"];
+    put?: never;
+    /** 登記供應商帳單，可包含多張進貨單（月結） */
+    post: operations["SupplierBillsController_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/inventory/supplier-bills/payables": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 查詢各供應商的未付合計、逾期金額與最近付款期限 */
+    get: operations["SupplierBillsController_findPayables"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/inventory/supplier-bills/suggestion": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 依供應商付款條件與所選進貨單，推算付款期限與比對用的合計 */
+    get: operations["SupplierBillsController_suggest"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/inventory/supplier-bills/{supplierBillId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 查詢一張供應商帳單與所屬進貨單 */
+    get: operations["SupplierBillsController_findOne"];
+    /** 更新供應商帳單的全部內容，不影響付款紀錄 */
+    put: operations["SupplierBillsController_update"];
+    post?: never;
+    /** 刪除供應商帳單，所屬進貨單回到未登記帳單 */
+    delete: operations["SupplierBillsController_remove"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/inventory/supplier-bills/{supplierBillId}/pay": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 標記帳單已付款 */
+    post: operations["SupplierBillsController_pay"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/inventory/supplier-bills/{supplierBillId}/unpay": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 取消帳單的已付款標記 */
+    post: operations["SupplierBillsController_unpay"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/suppliers/{supplierId}": {
     parameters: {
       query?: never;
@@ -10064,6 +10169,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/reports/input-invoices": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 查詢進項發票清單：依統一編號彙總在這一期申報的供應商發票，以及還沒登記發票的進貨單 */
+    get: operations["ReportsController_findInputInvoices"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/reports/input-invoices/export.csv": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 匯出進項發票清單 CSV */
+    get: operations["ReportsController_exportInputInvoices"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/reports/menu-engineering": {
     parameters: {
       query?: never;
@@ -12479,6 +12618,7 @@ export interface components {
       | "partner"
       | "partnerCommissionPlan"
       | "announcement"
+      | "supplierBill"
       | "emailCampaign"
       | "employee"
       | "attendanceSetting"
@@ -14782,6 +14922,7 @@ export interface components {
       | "promotion"
       | "store_photo"
       | "supplier"
+      | "supplier_bill"
       | "ingredient"
       | "recipe"
       | "recipe_ingredient"
@@ -17064,6 +17205,10 @@ export interface components {
       supplierName?: string | null;
       /** @description 對照的採購單；無 purchasing 權限時不回傳 */
       purchaseOrderId?: string | null;
+      /** @description 所屬的供應商帳單；無 purchasing 權限時不回傳 */
+      supplierBillId?: string | null;
+      /** @description 供應商會開統一發票，但這張進貨單還沒登記發票；無 purchasing 權限時不回傳 */
+      invoiceMissing?: boolean;
       /** Format: date-time */
       receivedAt: string;
       note?: string | null;
@@ -17086,7 +17231,8 @@ export interface components {
       | "itemCount"
       | "totalCost"
       | "receivedAt"
-      | "createdAt";
+      | "createdAt"
+      | "invoiceMissing";
     /** @enum {string} */
     InventoryReceiptSortField:
       | "supplierName"
@@ -17094,7 +17240,8 @@ export interface components {
       | "itemCount"
       | "totalCost"
       | "receivedAt"
-      | "createdAt";
+      | "createdAt"
+      | "invoiceMissing";
     InventoryReceiptSummaryDto: {
       id: string;
       organizationId: string;
@@ -17104,6 +17251,10 @@ export interface components {
       supplierName?: string | null;
       /** @description 對照的採購單；無 purchasing 權限時不回傳 */
       purchaseOrderId?: string | null;
+      /** @description 所屬的供應商帳單；無 purchasing 權限時不回傳 */
+      supplierBillId?: string | null;
+      /** @description 供應商會開統一發票，但這張進貨單還沒登記發票；無 purchasing 權限時不回傳 */
+      invoiceMissing?: boolean;
       /** Format: date-time */
       receivedAt: string;
       note?: string | null;
@@ -17181,7 +17332,9 @@ export interface components {
       | "email"
       | "url"
       | "note"
+      | "taxId"
       | "leadDays"
+      | "paymentTerms"
       | "uniformInvoice"
       | "createdAt"
       | "updatedAt";
@@ -17192,10 +17345,14 @@ export interface components {
       | "email"
       | "url"
       | "note"
+      | "taxId"
       | "leadDays"
+      | "paymentTerms"
       | "uniformInvoice"
       | "createdAt"
       | "updatedAt";
+    /** @enum {string} */
+    PaymentTerms: "onDelivery" | "netDays" | "monthEnd";
     SupplierIngredientResponseDto: {
       id: string;
       name: components["schemas"]["LocalizedTextDto"];
@@ -17224,6 +17381,11 @@ export interface components {
       leadDays?: number | null;
       /** @description 這家開立統一發票給本店 */
       uniformInvoice: boolean;
+      /** @description 統一編號 */
+      taxId: string | null;
+      paymentTerms: components["schemas"]["PaymentTerms"] | null;
+      /** @description 付款天數 */
+      paymentTermDays: number | null;
       url?: string | null;
       note?: string | null;
       /** @description 由這家供應的食材 */
@@ -17253,6 +17415,12 @@ export interface components {
        * @default false
        */
       uniformInvoice: boolean;
+      /** @description 統一編號（8 位數字，須通過檢查碼） */
+      taxId?: string | null;
+      /** @description 付款條件：到貨付款、到貨後固定天數、月結（次月起算 paymentTermDays 天，每 30 天算一個月底）；後兩者須一起填 paymentTermDays */
+      paymentTerms?: components["schemas"]["PaymentTerms"] | null;
+      /** @description 付款天數；與 paymentTerms 一起送出 */
+      paymentTermDays?: number | null;
       /** Format: uri */
       url?: string | null;
       note?: string | null;
@@ -17883,6 +18051,257 @@ export interface components {
       /** @description 未帶時排在最後 */
       sortOrder?: number;
     };
+    /** @enum {string} */
+    SupplierBillFilterField:
+      | "supplierName"
+      | "invoiceNumber"
+      | "filingPeriod"
+      | "note"
+      | "untaxedAmount"
+      | "taxAmount"
+      | "totalAmount"
+      | "invoiceDate"
+      | "dueOn"
+      | "paidOn"
+      | "createdAt"
+      | "status"
+      | "paymentMethod"
+      | "invoiceMissing"
+      | "inputTaxDeductible";
+    /** @enum {string} */
+    SupplierBillSortField:
+      | "supplierName"
+      | "invoiceNumber"
+      | "filingPeriod"
+      | "note"
+      | "untaxedAmount"
+      | "taxAmount"
+      | "totalAmount"
+      | "invoiceDate"
+      | "dueOn"
+      | "paidOn"
+      | "createdAt"
+      | "status"
+      | "paymentMethod"
+      | "invoiceMissing"
+      | "inputTaxDeductible";
+    /** @enum {string} */
+    SupplierPaymentMethod:
+      | "bankTransfer"
+      | "cash"
+      | "check"
+      | "creditCard"
+      | "other";
+    /** @enum {string} */
+    SupplierBillStatus: "unpaid" | "overdue" | "paid";
+    SupplierBillSummaryDto: {
+      id: string;
+      organizationId: string;
+      supplierId: string;
+      supplierName: string;
+      invoiceNumber: string | null;
+      /** Format: date */
+      invoiceDate: string | null;
+      /** @description 實際申報的期別（該期第一個月） */
+      filingPeriod: string | null;
+      inputTaxDeductible: boolean;
+      /** @description 供應商會開統一發票，但這張帳單還沒登記發票 */
+      invoiceMissing: boolean;
+      untaxedAmount: string;
+      taxAmount: string;
+      totalAmount: string;
+      priceCurrency: string;
+      /** Format: date */
+      dueOn: string;
+      /** Format: date */
+      paidOn: string | null;
+      paymentMethod: components["schemas"]["SupplierPaymentMethod"] | null;
+      status: components["schemas"]["SupplierBillStatus"];
+      receiptCount: number;
+      /** @description 所屬進貨單依進價推算的合計；沒有進貨單或有未定價的品項時為 null */
+      receiptsTotalCost: string | null;
+      /** @description 含稅金額與進貨單推算的合計相差超過 1 元 */
+      amountDiffers: boolean;
+      note: string | null;
+      createdBy: string | null;
+      createdByName: string | null;
+      createdByEmail: string | null;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      updatedAt: string;
+    };
+    SupplierBillListResponseDto: {
+      data: components["schemas"]["SupplierBillSummaryDto"][];
+      total: number;
+    };
+    SupplierPayableDto: {
+      supplierId: string;
+      supplierName: string;
+      /** @description 未付款帳單的含稅合計 */
+      unpaidAmount: number;
+      unpaidCount: number;
+      /**
+       * Format: date
+       * @description 未付款帳單中最早的付款期限
+       */
+      nextDueOn: string | null;
+      overdueAmount: number;
+      overdueCount: number;
+      /** @description 還沒登記帳單的進貨單張數 */
+      unbilledReceiptCount: number;
+      /** @description 還沒登記帳單的進貨單依進價推算的合計，不含在未付金額內；有未定價的品項時為 null */
+      unbilledCost: number | null;
+    };
+    SupplierPayablesResponseDto: {
+      priceCurrency: string;
+      unpaidAmount: number;
+      overdueAmount: number;
+      /** @description 有未付款帳單或未登記進貨單的供應商，付款期限最近的在前 */
+      suppliers: components["schemas"]["SupplierPayableDto"][];
+    };
+    SupplierBillSuggestionDto: {
+      /** @description 所選進貨單依進價推算的合計，只供比對；沒有進貨單或有未定價的品項時為 null */
+      receiptsTotalCost: string | null;
+      /**
+       * Format: date
+       * @description 依付款條件推算的付款期限；供應商沒設定付款條件時為 null
+       */
+      dueOn: string | null;
+      /** @description 門市已登記統一編號，新帳單預設為可扣抵 */
+      inputTaxDeductible: boolean;
+    };
+    SupplierBillReceiptDto: {
+      id: string;
+      /** Format: date-time */
+      receivedAt: string;
+      totalCost: string | null;
+      note: string | null;
+    };
+    SupplierBillResponseDto: {
+      id: string;
+      organizationId: string;
+      supplierId: string;
+      supplierName: string;
+      invoiceNumber: string | null;
+      /** Format: date */
+      invoiceDate: string | null;
+      /** @description 實際申報的期別（該期第一個月） */
+      filingPeriod: string | null;
+      inputTaxDeductible: boolean;
+      /** @description 供應商會開統一發票，但這張帳單還沒登記發票 */
+      invoiceMissing: boolean;
+      untaxedAmount: string;
+      taxAmount: string;
+      totalAmount: string;
+      priceCurrency: string;
+      /** Format: date */
+      dueOn: string;
+      /** Format: date */
+      paidOn: string | null;
+      paymentMethod: components["schemas"]["SupplierPaymentMethod"] | null;
+      status: components["schemas"]["SupplierBillStatus"];
+      receiptCount: number;
+      /** @description 所屬進貨單依進價推算的合計；沒有進貨單或有未定價的品項時為 null */
+      receiptsTotalCost: string | null;
+      /** @description 含稅金額與進貨單推算的合計相差超過 1 元 */
+      amountDiffers: boolean;
+      note: string | null;
+      createdBy: string | null;
+      createdByName: string | null;
+      createdByEmail: string | null;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      updatedAt: string;
+      receipts: components["schemas"]["SupplierBillReceiptDto"][];
+    };
+    CreateSupplierBillDto: {
+      supplierId: string;
+      /** @description 這張帳單包含的進貨單，須是同一家供應商且還沒屬於其他帳單；沒有對應的進貨單時為空陣列 */
+      receiptIds: string[];
+      /**
+       * @description 統一發票號碼；還沒收到發票時為 null
+       * @example AB12345678
+       */
+      invoiceNumber?: string | null;
+      /**
+       * Format: date
+       * @description 發票日期，與發票號碼一起填
+       */
+      invoiceDate?: string | null;
+      /**
+       * @description 實際申報的期別（該期第一個月，單數月）；省略時為發票日期所在的期別
+       * @example 2026-11
+       */
+      filingPeriod?: string | null;
+      /**
+       * @description 發票載有本店的統一編號，進項稅額可以扣抵；須有發票號碼
+       * @default false
+       */
+      inputTaxDeductible: boolean;
+      /**
+       * @description 稅額，沒有時填 0
+       * @example 500
+       */
+      taxAmount: string;
+      /**
+       * @description 含稅金額；未稅金額由它減去稅額得出
+       * @example 10500
+       */
+      totalAmount: string;
+      /**
+       * Format: date
+       * @description 付款期限；省略時依供應商的付款條件，從最後一次到貨日（沒有進貨單則為發票日期）推算
+       */
+      dueOn?: string | null;
+      note?: string | null;
+    };
+    UpdateSupplierBillDto: {
+      /** @description 這張帳單包含的進貨單，須是同一家供應商且還沒屬於其他帳單；沒有對應的進貨單時為空陣列 */
+      receiptIds: string[];
+      /**
+       * @description 統一發票號碼；還沒收到發票時為 null
+       * @example AB12345678
+       */
+      invoiceNumber?: string | null;
+      /**
+       * Format: date
+       * @description 發票日期，與發票號碼一起填
+       */
+      invoiceDate?: string | null;
+      /**
+       * @description 實際申報的期別（該期第一個月，單數月）；省略時為發票日期所在的期別
+       * @example 2026-11
+       */
+      filingPeriod?: string | null;
+      /**
+       * @description 發票載有本店的統一編號，進項稅額可以扣抵；須有發票號碼
+       * @default false
+       */
+      inputTaxDeductible: boolean;
+      /**
+       * @description 稅額，沒有時填 0
+       * @example 500
+       */
+      taxAmount: string;
+      /**
+       * @description 含稅金額；未稅金額由它減去稅額得出
+       * @example 10500
+       */
+      totalAmount: string;
+      /**
+       * Format: date
+       * @description 付款期限；省略時依供應商的付款條件，從最後一次到貨日（沒有進貨單則為發票日期）推算
+       */
+      dueOn?: string | null;
+      note?: string | null;
+    };
+    PaySupplierBillDto: {
+      /** Format: date */
+      paidOn: string;
+      paymentMethod: components["schemas"]["SupplierPaymentMethod"];
+    };
     UpdateSupplierDto: {
       /** @example 全國食材廣場 */
       name?: string;
@@ -17899,6 +18318,12 @@ export interface components {
        * @default false
        */
       uniformInvoice: boolean;
+      /** @description 統一編號（8 位數字，須通過檢查碼） */
+      taxId?: string | null;
+      /** @description 付款條件：到貨付款、到貨後固定天數、月結（次月起算 paymentTermDays 天，每 30 天算一個月底）；後兩者須一起填 paymentTermDays */
+      paymentTerms?: components["schemas"]["PaymentTerms"] | null;
+      /** @description 付款天數；與 paymentTerms 一起送出 */
+      paymentTermDays?: number | null;
       /** Format: uri */
       url?: string | null;
       note?: string | null;
@@ -24543,6 +24968,55 @@ export interface components {
       anomalies: components["schemas"]["InvoiceAnomalyDto"][];
       /** @description 和綠界發票清單的核對結果，每天清晨更新本期與前一期；還沒成功核對過為 null。只核對發票，不核對折讓：綠界沒有可依日期列出折讓的 API */
       reconciliation: components["schemas"]["InvoiceReconciliationDto"] | null;
+    };
+    InputInvoiceTotalsDto: {
+      count: number;
+      /** @description 未稅金額 */
+      untaxedAmount: number;
+      taxAmount: number;
+      /** @description 含稅金額 */
+      totalAmount: number;
+    };
+    InputInvoiceDto: {
+      /** @description 供應商帳單 id */
+      id: string;
+      /** @description 帳單所屬門市的代稱 */
+      organizationSlug: string;
+      organizationName: string;
+      invoiceNumber: string;
+      /** Format: date */
+      invoiceDate: string;
+      supplierName: string;
+      /** @description 供應商的統一編號 */
+      supplierTaxId: string | null;
+      untaxedAmount: number;
+      taxAmount: number;
+      totalAmount: number;
+      inputTaxDeductible: boolean;
+    };
+    MissingInputInvoiceDto: {
+      /** @description 進貨單 id */
+      receiptId: string;
+      /** @description 進貨單所屬門市的代稱 */
+      organizationSlug: string;
+      organizationName: string;
+      /** Format: date-time */
+      receivedAt: string;
+      supplierName: string;
+      /** @description 依進價推算的合計；有未定價的品項時為 null */
+      totalCost: number | null;
+    };
+    InputInvoiceReportResponseDto: {
+      period: string;
+      /** @description 納入彙總的門市，與發票期別報表相同 */
+      stores: components["schemas"]["InvoicePeriodReportStoreDto"][];
+      /** @description 在這一期申報的全部進項發票 */
+      totals: components["schemas"]["InputInvoiceTotalsDto"];
+      /** @description 其中載有門市統一編號、可以扣抵的發票 */
+      deductible: components["schemas"]["InputInvoiceTotalsDto"];
+      rows: components["schemas"]["InputInvoiceDto"][];
+      /** @description 期末前到貨、供應商會開統一發票，但至今還沒登記發票的進貨單 */
+      missing: components["schemas"]["MissingInputInvoiceDto"][];
     };
     /** @enum {string} */
     MenuEngineeringFilterField:
@@ -35739,6 +36213,8 @@ export interface operations {
         sortBy?: components["schemas"]["InventoryReceiptSortField"];
         /** @description 需要 purchasing 讀取權限 */
         supplierId?: string;
+        /** @description 只列還沒登記供應商帳單的進貨單；需要 purchasing 讀取權限 */
+        unbilled?: boolean;
         /** @description 到貨時間起（含），須帶時區 */
         since?: string;
         /** @description 到貨時間迄（不含），須帶時區 */
@@ -37477,6 +37953,289 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["RecipeIngredientResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  SupplierBillsController_findAll: {
+    parameters: {
+      query?: {
+        filterOperator?: components["schemas"]["FilterOperator"];
+        /** @description 快速搜尋命中的列舉條件,格式為 field:value1,value2 */
+        quickFilterEnums?: string[];
+        sortDirection?: components["schemas"]["SortDirection"];
+        filterField?: components["schemas"]["SupplierBillFilterField"];
+        /** @description 省略時未付款的在前，再依付款期限由近到遠 */
+        sortBy?: components["schemas"]["SupplierBillSortField"];
+        limit?: number;
+        offset?: number;
+        filterValue?: string;
+        quickFilterValue?: string;
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SupplierBillListResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  SupplierBillsController_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateSupplierBillDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SupplierBillResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  SupplierBillsController_findPayables: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SupplierPayablesResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  SupplierBillsController_suggest: {
+    parameters: {
+      query: {
+        supplierId: string;
+        receiptIds?: string[];
+        invoiceDate?: string;
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SupplierBillSuggestionDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  SupplierBillsController_findOne: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        supplierBillId: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SupplierBillResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  SupplierBillsController_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        supplierBillId: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateSupplierBillDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SupplierBillResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  SupplierBillsController_remove: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        supplierBillId: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  SupplierBillsController_pay: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        supplierBillId: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PaySupplierBillDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SupplierBillResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  SupplierBillsController_unpay: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        supplierBillId: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SupplierBillResponseDto"];
         };
       };
       /** @description Internal server error */
@@ -48085,6 +48844,68 @@ export interface operations {
       };
     };
   };
+  ReportsController_findInputInvoices: {
+    parameters: {
+      query: {
+        /** @description 期別的第一個月（台灣時間），必須是單數月 */
+        period: string;
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["InputInvoiceReportResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  ReportsController_exportInputInvoices: {
+    parameters: {
+      query: {
+        /** @description 期別的第一個月（台灣時間），必須是單數月 */
+        period: string;
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "text/csv": string;
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   ReportsController_findMenuEngineering: {
     parameters: {
       query: {
@@ -50119,6 +50940,7 @@ export const auditResourceValues: ReadonlyArray<
   "partner",
   "partnerCommissionPlan",
   "announcement",
+  "supplierBill",
   "emailCampaign",
   "employee",
   "attendanceSetting",
@@ -50679,6 +51501,7 @@ export const deletedRecordTableValues: ReadonlyArray<
   "promotion",
   "store_photo",
   "supplier",
+  "supplier_bill",
   "ingredient",
   "recipe",
   "recipe_ingredient",
@@ -51327,6 +52150,7 @@ export const inventoryReceiptFilterFieldValues: ReadonlyArray<
   "totalCost",
   "receivedAt",
   "createdAt",
+  "invoiceMissing",
 ];
 export const inventoryReceiptSortFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["InventoryReceiptSortField"]
@@ -51337,6 +52161,7 @@ export const inventoryReceiptSortFieldValues: ReadonlyArray<
   "totalCost",
   "receivedAt",
   "createdAt",
+  "invoiceMissing",
 ];
 export const batchSuggestionReasonValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["BatchSuggestionReason"]
@@ -51352,7 +52177,9 @@ export const supplierFilterFieldValues: ReadonlyArray<
   "email",
   "url",
   "note",
+  "taxId",
   "leadDays",
+  "paymentTerms",
   "uniformInvoice",
   "createdAt",
   "updatedAt",
@@ -51365,11 +52192,60 @@ export const supplierSortFieldValues: ReadonlyArray<
   "email",
   "url",
   "note",
+  "taxId",
   "leadDays",
+  "paymentTerms",
   "uniformInvoice",
   "createdAt",
   "updatedAt",
 ];
+export const supplierBillFilterFieldValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["SupplierBillFilterField"]
+> = [
+  "supplierName",
+  "invoiceNumber",
+  "filingPeriod",
+  "note",
+  "untaxedAmount",
+  "taxAmount",
+  "totalAmount",
+  "invoiceDate",
+  "dueOn",
+  "paidOn",
+  "createdAt",
+  "status",
+  "paymentMethod",
+  "invoiceMissing",
+  "inputTaxDeductible",
+];
+export const supplierBillSortFieldValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["SupplierBillSortField"]
+> = [
+  "supplierName",
+  "invoiceNumber",
+  "filingPeriod",
+  "note",
+  "untaxedAmount",
+  "taxAmount",
+  "totalAmount",
+  "invoiceDate",
+  "dueOn",
+  "paidOn",
+  "createdAt",
+  "status",
+  "paymentMethod",
+  "invoiceMissing",
+  "inputTaxDeductible",
+];
+export const supplierPaymentMethodValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["SupplierPaymentMethod"]
+> = ["bankTransfer", "cash", "check", "creditCard", "other"];
+export const supplierBillStatusValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["SupplierBillStatus"]
+> = ["unpaid", "overdue", "paid"];
+export const paymentTermsValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["PaymentTerms"]
+> = ["onDelivery", "netDays", "monthEnd"];
 export const recipeFilterFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["RecipeFilterField"]
 > = ["name", "recipeYield", "createdAt", "updatedAt"];
