@@ -162,6 +162,17 @@
   "board": {
     "cashDue": "應收現金 {amount}",
     "empty": "目前沒有訂單",
+    "serviceCalls": {
+      "accept": "我來處理",
+      "accepted": "{name} 正在處理",
+      "complete": "完成",
+      "sound": "點「開始」後，客人呼叫店員時會播放提示音",
+      "start": "開始",
+      "type": {
+        "assistance": "需要協助",
+        "cleaning": "需要清潔"
+      }
+    },
     "title": "訂單看板"
   },
   "confirmationNumber": "訂單編號",

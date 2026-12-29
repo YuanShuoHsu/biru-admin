@@ -162,6 +162,17 @@
   "board": {
     "cashDue": "应收现金 {amount}",
     "empty": "目前没有订单",
+    "serviceCalls": {
+      "accept": "我来处理",
+      "accepted": "{name} 正在处理",
+      "complete": "完成",
+      "sound": "点「开始」后，客人呼叫店员时会播放提示音",
+      "start": "开始",
+      "type": {
+        "assistance": "需要协助",
+        "cleaning": "需要清洁"
+      }
+    },
     "title": "订单看板"
   },
   "confirmationNumber": "订单编号",
