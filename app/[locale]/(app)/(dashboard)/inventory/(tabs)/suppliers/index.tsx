@@ -19,6 +19,7 @@ import { useDataGridQueryState } from "@/hooks/useDataGridQueryState";
 import {
   useBooleanFilterOperators,
   useDateFilterOperators,
+  useEnumFilterOperators,
   useNumberFilterOperators,
   useStringFilterOperators,
 } from "@/hooks/useFilterOperators";
@@ -53,6 +54,7 @@ import type {
 import type { Organization } from "@/types/organizations";
 
 import { getDataGridSearchParams } from "@/utils/dataGrid";
+import { getSupplierEnumOptions } from "@/utils/enumOptions";
 import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
 import { localize } from "@/utils/locale";
@@ -137,6 +139,7 @@ const Suppliers = ({
 
   const booleanFilterOperators = useBooleanFilterOperators();
   const dateFilterOperators = useDateFilterOperators();
+  const enumFilterOperators = useEnumFilterOperators();
   const numberFilterOperators = useNumberFilterOperators();
   const stringFilterOperators = useStringFilterOperators();
 
@@ -148,6 +151,11 @@ const Suppliers = ({
 
   const tCommon = useTranslations("common");
   const tInventory = useTranslations("inventory");
+
+  const enumOptions = useMemo(
+    () => getSupplierEnumOptions(tInventory),
+    [tInventory],
+  );
 
   const {
     data: { data: rows, total: rowCount } = {
@@ -169,7 +177,7 @@ const Suppliers = ({
     ],
     async () =>
       fetcher<SupplierListResponse>(
-        `/api/organizations/${organizationSlug}/suppliers?${getDataGridSearchParams(paginationModel, filterModel, sortModel)}`,
+        `/api/organizations/${organizationSlug}/suppliers?${getDataGridSearchParams(paginationModel, filterModel, sortModel, enumOptions)}`,
       ),
     {
       fallbackData: { data: initialRows, total: initialRowCount },
@@ -454,6 +462,29 @@ const Suppliers = ({
         type: "boolean",
       },
       {
+        field: "taxId",
+        filterOperators: stringFilterOperators,
+        headerName: `${tInventory("suppliers.taxId.label")} ${tCommon("optional")}`,
+        renderCell: renderEmptyableCell,
+      },
+      {
+        field: "paymentTerms",
+        filterOperators: enumFilterOperators,
+        headerName: `${tInventory("suppliers.paymentTerms.label")} ${tCommon("optional")}`,
+        renderCell: ({
+          row: { paymentTermDays, paymentTerms },
+        }: GridRenderCellParams<Supplier>) =>
+          paymentTerms ? (
+            tInventory(`suppliers.paymentTerms.summary.${paymentTerms}`, {
+              days: paymentTermDays ?? 0,
+            })
+          ) : (
+            <EmptyCell />
+          ),
+        type: "singleSelect",
+        valueOptions: enumOptions.paymentTerms,
+      },
+      {
         field: "ingredients",
         filterable: false,
         headerName: `${tInventory("suppliers.ingredients.label")} ${tCommon("optional")}`,
@@ -504,6 +535,8 @@ const Suppliers = ({
       canViewAuditLog,
       canWrite,
       dateFilterOperators,
+      enumFilterOperators,
+      enumOptions,
       format,
       handleDeleteSupplier,
       handleUpdateSupplier,

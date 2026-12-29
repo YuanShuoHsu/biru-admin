@@ -5,6 +5,8 @@ import { enqueueSnackbar } from "notistack";
 import { useState } from "react";
 import useSWR from "swr";
 
+import OrderLabels from "./OrderLabels";
+
 import ErrorAlert from "@/components/ErrorAlert";
 import PrintJobChip from "@/components/PrintJobChip";
 
@@ -13,6 +15,7 @@ import {
   INVOICE_STATUS_COLORS,
   REFUND_INVOICE_ACTION_COLORS,
   REFUND_STATUS_COLORS,
+  PRINTER_STATUS_REFRESH_MS,
   STATUS_COLORS,
 } from "@/constants/orders";
 import { DEFAULT_PAGINATION_QUERY } from "@/constants/pagination";
@@ -30,6 +33,7 @@ import { useDialogStore } from "@/providers/dialog-store-provider";
 
 import type {
   OrderInvoiceVerification,
+  OrderLabels as OrderLabelsResponse,
   OrderPaymentNotification,
   OrderRefund,
   OrderResponse,
@@ -183,6 +187,15 @@ const OrderDetailDialog = ({
     `/api/organizations/${organizationSlug}/orders/${order.id}/payment-notifications`,
     fetcher,
   );
+
+  const labelsUrl = `/api/organizations/${organizationSlug}/orders/${order.id}/labels`;
+  const {
+    data: orderLabels,
+    error: orderLabelsError,
+    mutate: mutateOrderLabels,
+  } = useSWR<OrderLabelsResponse>(labelsUrl, {
+    refreshInterval: PRINTER_STATUS_REFRESH_MS,
+  });
 
   const [verification, setVerification] =
     useState<OrderInvoiceVerification | null>(null);
@@ -410,6 +423,21 @@ const OrderDetailDialog = ({
           </BoldTypography>
         </TotalStack>
       </Section>
+      {(orderLabelsError ||
+        (orderLabels?.configured && !!orderLabels.labels.length)) && (
+        <Section title={tOrders("detail.labels.title")}>
+          {!orderLabels && orderLabelsError && (
+            <ErrorAlert onRetry={() => mutateOrderLabels()} />
+          )}
+          {orderLabels && (
+            <OrderLabels
+              labelsUrl={labelsUrl}
+              mutate={mutateOrderLabels}
+              orderLabels={orderLabels}
+            />
+          )}
+        </Section>
+      )}
       {order.invoice && (
         <Section title={tOrders("detail.invoice.title")}>
           <InfoRow

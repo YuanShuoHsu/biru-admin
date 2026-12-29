@@ -26,7 +26,8 @@ import type {
 } from "@/types/inventory";
 import type { Organization } from "@/types/organizations";
 
-import { resolveGridSearchParams } from "@/utils/dataGrid";
+import { getQuickFilterEnums, resolveGridSearchParams } from "@/utils/dataGrid";
+import { getSupplierEnumOptions } from "@/utils/enumOptions";
 import { type FetchResult, settle } from "@/utils/fetcher";
 import { getSuppliers } from "@/utils/inventory";
 import { hasRolePermission } from "@/utils/organizations";
@@ -41,6 +42,7 @@ interface SuppliersPageProps {
     organization?: string;
     page?: string;
     pageSize?: string;
+    quickFilterEnums?: string | string[];
     quickFilterValue?: string;
     sortBy?: string;
     sortDirection?: string;
@@ -147,6 +149,15 @@ const SuppliersPage = async ({ params, searchParams }: SuppliersPageProps) => {
 
   if (!canViewPurchasing) notFound();
 
+  const quickFilterEnums = quickFilterValue
+    ? getQuickFilterEnums(
+        quickFilterValue,
+        getSupplierEnumOptions(
+          await getTranslations({ locale, namespace: "inventory" }),
+        ),
+      )
+    : [];
+
   const suppliers = settle(
     getSuppliers(
       organization.slug,
@@ -156,6 +167,7 @@ const SuppliersPage = async ({ params, searchParams }: SuppliersPageProps) => {
         filterField,
         filterOperator,
         filterValue,
+        quickFilterEnums,
         quickFilterValue,
         sortBy,
         sortDirection,
