@@ -216,10 +216,10 @@
       }
     },
     "diningRules": {
-      "description": "An A4 notice generated from the menu's name and description. Edit the content on the Menus page.",
+      "description": "Prints the dining guidelines shown at the top of the ordering page as an A4 notice. Edit them on the Menus page.",
       "download": "Download PDF",
-      "fileName": "dining-rules",
-      "label": "Dining rules notice"
+      "fileName": "dining-guidelines",
+      "label": "Dining guidelines notice"
     },
     "download": "Download",
     "driveThru": {

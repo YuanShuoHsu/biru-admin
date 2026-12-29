@@ -9,20 +9,25 @@ import UpdateMenuDialog from "../UpdateMenuDialog";
 
 import { DEFAULT_PAGINATION_QUERY } from "@/constants/pagination";
 
+import { useSession } from "@/hooks/useSession";
+
 import { useRouter } from "@/i18n/navigation";
 
 import {
   Edit,
+  Gavel,
   History,
   PictureAsPdf,
   RestaurantMenu,
 } from "@mui/icons-material";
 import {
+  Alert,
   Button,
   Card,
   CardActions,
   CardContent,
   CardMedia,
+  Chip,
   Skeleton,
   Stack,
   Typography,
@@ -90,6 +95,10 @@ const WrapTypography = styled(Typography)({
   whiteSpace: "pre-line",
 });
 
+const SourceChip = styled(Chip)({
+  alignSelf: "flex-start",
+});
+
 const StyledCardActions = styled(CardActions)(({ theme }) => ({
   padding: theme.spacing(2),
   flexWrap: "wrap",
@@ -108,6 +117,7 @@ interface MenuCardProps {
   canWrite?: boolean;
   loading?: boolean;
   menu?: Menu;
+  organizationName?: string;
   organizationSlug?: string;
 }
 
@@ -116,6 +126,7 @@ const MenuCard = ({
   canWrite = false,
   loading = false,
   menu,
+  organizationName = "",
   organizationSlug = "",
 }: MenuCardProps) => {
   const [loadingPdf, setLoadingPdf] = useState(false);
@@ -127,9 +138,14 @@ const MenuCard = ({
 
   const searchParams = useSearchParams();
 
+  const isPlatformAdmin = useSession()?.user.role === "admin";
+
+  const diningRules = menu?.diningRules;
+
   const tAudit = useTranslations("audit");
   const tCommon = useTranslations("common");
   const tMenus = useTranslations("menus");
+  const tOrganizations = useTranslations("organizations");
 
   const handleEditMenu = () => {
     if (!menu) return;
@@ -144,7 +160,7 @@ const MenuCard = ({
       ),
       formId: "update-menu-form",
       open: true,
-      title: tMenus("settings.actions.update.title"),
+      title: tMenus("diningRules.title"),
     });
   };
 
@@ -161,7 +177,7 @@ const MenuCard = ({
         ),
       );
       const fileName = getExportFileName(
-        localize(menu.name, locale),
+        organizationName,
         tMenus("printMenu.label"),
       );
 
@@ -196,12 +212,44 @@ const MenuCard = ({
       <InfoStack>
         <StyledCardContent>
           <NameTypography variant="subtitle1">
-            {loading ? <Skeleton width={160} /> : localize(menu?.name, locale)}
+            {loading ? (
+              <Skeleton width={160} />
+            ) : (
+              localize(diningRules?.name, locale)
+            )}
           </NameTypography>
-          {localize(menu?.description, locale) && (
+          {diningRules && (
+            <SourceChip
+              color={diningRules.followsBrand ? "default" : "primary"}
+              label={tMenus(
+                `diningRules.source.${diningRules.followsBrand ? "brand" : "own"}.chip`,
+              )}
+              size="small"
+              variant="outlined"
+            />
+          )}
+          {localize(diningRules?.description, locale) && (
             <WrapTypography color="textSecondary" variant="body2">
-              {localize(menu?.description, locale)}
+              {localize(diningRules?.description, locale)}
             </WrapTypography>
+          )}
+          {diningRules?.hidesWifi && (
+            <Alert
+              action={
+                canWrite && (
+                  <Button
+                    color="inherit"
+                    href={`/organizations/${organizationSlug}/in-store`}
+                    size="small"
+                  >
+                    {tOrganizations("inStore.wifi.update")}
+                  </Button>
+                )
+              }
+              severity="info"
+            >
+              {tMenus("diningRules.wifiHidden")}
+            </Alert>
           )}
         </StyledCardContent>
         <StyledCardActions disableSpacing>
@@ -212,7 +260,17 @@ const MenuCard = ({
               startIcon={<Edit fontSize="small" />}
               variant="outlined"
             >
-              {tMenus("settings.actions.update.title")}
+              {tMenus("diningRules.title")}
+            </Button>
+          )}
+          {isPlatformAdmin && diningRules?.followsBrand && (
+            <Button
+              href="/dining-rules"
+              size="small"
+              startIcon={<Gavel fontSize="small" />}
+              variant="outlined"
+            >
+              {tMenus("diningRules.brand.edit")}
             </Button>
           )}
           {canViewAuditLog && (

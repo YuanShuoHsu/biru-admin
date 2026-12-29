@@ -39,6 +39,51 @@
     "label": "描述",
     "placeholder": "請輸入您的菜單描述"
   },
+  "diningRules": {
+    "brand": {
+      "edit": "編輯品牌的用餐須知",
+      "intro": "寫一份給所有門市用。會顯示在前台點餐頁最上面，也印在店內的用餐須知告示。",
+      "ownNote": "自己寫用餐須知的門市不會跟著改。",
+      "reservationNote": "訂位系統固定讓 2 人以上的桌子保留 2 小時。這裡改了用餐時間，訂位不會跟著變。",
+      "success": "已更新品牌的用餐須知",
+      "title": "編輯用餐須知",
+      "updatedAt": "上次修改",
+      "wifiNote": "提到 Wi-Fi 的那幾句，只有設定好 Wi-Fi 的門市才會顯示。"
+    },
+    "description": {
+      "helperText": "第一行可以放 # 標籤；【】裡是分類標題；空一行會分段。",
+      "label": "內容",
+      "placeholder": "一條規定一行"
+    },
+    "extra": {
+      "helperText": "會接在品牌的內容後面，標題是「本店規定」。品牌已經寫的不用再寫。",
+      "label": "這間門市另外加的規定",
+      "placeholder": "一條規定一行，例如：・停車場只有 5 個車位"
+    },
+    "image": "圖片（每間門市各放一張）",
+    "label": "用餐須知",
+    "name": {
+      "label": "標題",
+      "placeholder": "例如：用餐須知"
+    },
+    "source": {
+      "brand": {
+        "chip": "用品牌的",
+        "helperText": "品牌改了，這裡會自動更新。",
+        "label": "用品牌的（建議）",
+        "replaceNote": "存檔後，這間門市自己寫的內容會清掉，改顯示品牌的。"
+      },
+      "label": "這間門市要用哪一份？",
+      "own": {
+        "chip": "這間門市自己寫",
+        "helperText": "品牌之後改了，這裡不會跟著改。",
+        "label": "這間門市自己寫"
+      }
+    },
+    "success": "已更新用餐須知",
+    "title": "編輯用餐須知",
+    "wifiHidden": "這間門市還沒設定 Wi-Fi，提到 Wi-Fi 的那幾句先不給客人看。"
+  },
   "image": {
     "label": "封面圖片網址",
     "placeholder": "請輸入您的圖片網址"
@@ -368,18 +413,6 @@
       "label": "分類名稱",
       "placeholder": "請輸入您的分類名稱"
     }
-  },
-  "settings": {
-    "actions": {
-      "save": {
-        "label": "儲存設定",
-        "success": "成功儲存 {name} 菜單設定"
-      },
-      "update": {
-        "title": "編輯菜單"
-      }
-    },
-    "label": "菜單設定"
   },
   "updatedAt": "更新時間"
 }
