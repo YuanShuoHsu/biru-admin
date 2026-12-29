@@ -269,6 +269,35 @@ test("points out late guests and lets staff mark a no-show", async ({
   await expect(row).not.toContainText("Late");
 });
 
+test("points to earlier days that still have late reservations", async ({
+  page,
+  store: { slug },
+}) => {
+  const yesterday = storeDate(-1);
+  // 不能建立過去的訂位，改成由回應標示
+  let days = [
+    { count: 1, date: storeDate(-3) },
+    { count: 2, date: yesterday },
+  ];
+  await page.route("**/reservations/admin/overdue-days", (route) =>
+    route.fulfill({ json: days }),
+  );
+  await page.goto(`/en/reservations?organization=${slug}`);
+
+  const alert = page
+    .getByRole("alert")
+    .filter({ hasText: "3 reservations from earlier days" });
+  const day = alert.getByRole("button", { name: /\(2\)$/ });
+  await day.click();
+  await expect(page).toHaveURL(new RegExp(`date=${yesterday}`));
+  await expect(day).toBeDisabled();
+
+  days = [];
+  await page.reload();
+  await expect(page.getByText(/0 parties, 0 guests/)).toBeVisible();
+  await expect(alert).toHaveCount(0);
+});
+
 test("reprints a reserved slip that the printer never confirmed", async ({
   page,
   playwright,

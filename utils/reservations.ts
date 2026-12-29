@@ -3,3 +3,6 @@ export const getReservationsUrl = (organizationSlug: string) =>
 
 export const getReservedTablesUrl = (organizationSlug: string) =>
   `${getReservationsUrl(organizationSlug)}/tables`;
+
+export const getOverdueReservationDaysUrl = (organizationSlug: string) =>
+  `${getReservationsUrl(organizationSlug)}/overdue-days`;
