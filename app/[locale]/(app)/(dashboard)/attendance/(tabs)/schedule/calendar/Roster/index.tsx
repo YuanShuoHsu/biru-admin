@@ -10,6 +10,7 @@ import { STORE_TIMEZONE } from "@/constants/timezone";
 import { Add } from "@mui/icons-material";
 import {
   ButtonBase,
+  Link,
   IconButton,
   Paper,
   Stack,
@@ -31,9 +32,14 @@ import type {
   AttendanceRequest,
   AttendanceShift,
   AttendanceShiftDraft,
+  AttendanceStaffingDay,
 } from "@/types/attendance";
 
-import { getStatutoryLeaveName, WEEK_DAYS } from "@/utils/attendance";
+import {
+  getStaffShortage,
+  getStatutoryLeaveName,
+  WEEK_DAYS,
+} from "@/utils/attendance";
 import { scheduledHours } from "@/utils/scheduledHours";
 
 dayjs.extend(utc);
@@ -134,8 +140,10 @@ interface RosterProps extends AttendanceCalendarDayKinds {
   onOpenDraft: (draft: AttendanceShiftDraft) => void;
   onOpenOpenShift: (openShift: AttendanceOpenShift) => void;
   onOpenShift: (shift: AttendanceShift) => void;
+  onOpenStaffing: (day: AttendanceStaffingDay) => void;
   openShifts: AttendanceOpenShift[];
   shifts: AttendanceShift[];
+  staffing: AttendanceStaffingDay[];
 }
 
 const Roster = ({
@@ -151,9 +159,11 @@ const Roster = ({
   onOpenDraft,
   onOpenOpenShift,
   onOpenShift,
+  onOpenStaffing,
   openShifts,
   pendingSubstitutes,
   shifts,
+  staffing,
 }: RosterProps) => {
   const format = useFormatter();
 
@@ -263,6 +273,37 @@ const Roster = ({
       )
       .join("–");
 
+  const renderStaffing = (date: string) => {
+    const day = staffing.find((item) => item.date === date);
+    // 單量資料不足時只剩每團隊一人的下限，顯示缺人會誤導
+    const hours =
+      date < today
+        ? []
+        : (day?.hours.filter(({ forecastOrders }) => forecastOrders !== null) ??
+          []);
+    if (!day || !hours.length) return;
+
+    const shortage = Math.max(
+      ...hours.map(({ requiredStaff, scheduledStaff }) =>
+        getStaffShortage(requiredStaff, scheduledStaff),
+      ),
+    );
+
+    return (
+      <Link
+        color={shortage > 0 ? "error" : "textSecondary"}
+        component="button"
+        onClick={() => onOpenStaffing(day)}
+        type="button"
+        variant="caption"
+      >
+        {shortage > 0
+          ? tAttendance("staffing.dayShortage", { count: shortage })
+          : tAttendance("staffing.enough")}
+      </Link>
+    );
+  };
+
   const nameOf = (employeeId: string, name: string | null) =>
     employeeLabel(employeeId, name ?? "");
 
@@ -306,10 +347,11 @@ const Roster = ({
                     {label}
                   </Typography>
                   {holidayName && (
-                    <Typography color="error" variant="caption">
+                    <Typography color="error" component="p" variant="caption">
                       {holidayName}
                     </Typography>
                   )}
+                  {renderStaffing(date)}
                 </DayCell>
               ))}
             </TableRow>
@@ -467,6 +509,7 @@ const Roster = ({
                     </IconButton>
                   )}
                 </DayHeaderStack>
+                {renderStaffing(date)}
                 {dayEntries.map((entry) => renderEntry(entry, true))}
                 {!dayEntries.length && (
                   <Typography color="textSecondary" variant="body2">

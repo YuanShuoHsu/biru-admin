@@ -59,7 +59,7 @@ export const useReviewRequest = ({
         !!leaveTypes.find(({ id }) => id === request.leaveTypeId)?.eventLeave;
 
       setDialog({
-        confirmText: tAttendance(status === "approved" ? "approve" : "reject"),
+        confirmText: reviewTitle(request, status),
         content: grantsLeaveCase ? (
           <LeaveCaseDialog
             employees={employees}
@@ -93,7 +93,6 @@ export const useReviewRequest = ({
       organizationSlug,
       reviewTitle,
       setDialog,
-      tAttendance,
     ],
   );
 

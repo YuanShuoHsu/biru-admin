@@ -858,6 +858,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/attendance/availability/remind": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * 提醒員工填可上班時段
+     * @description 只通知在職、還沒填任何每週時段與今天起單日例外的員工，不含自己；回傳實際通知的員工
+     */
+    post: operations["AttendanceAvailabilityController_remindAvailability"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/attendance/me/requests": {
     parameters: {
       query?: never;
@@ -10752,6 +10772,9 @@ export interface components {
       employeeId: string;
       employeeName: string;
       employeeEmail: string;
+    };
+    RemindAttendanceAvailabilityDto: {
+      employeeIds: string[];
     };
     /** @enum {string} */
     AttendanceRequestFilterField:
@@ -25248,6 +25271,38 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["AttendanceEmployeeAvailabilityResponseDto"][];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AttendanceAvailabilityController_remindAvailability: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RemindAttendanceAvailabilityDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AttendanceIdResponseDto"][];
         };
       };
       /** @description Internal server error */

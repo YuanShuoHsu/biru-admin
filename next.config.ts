@@ -73,6 +73,11 @@ const nextConfig: NextConfig = {
         permanent: false,
       },
       {
+        source: "/:locale/attendance/schedule/staffing",
+        destination: "/:locale/attendance/schedule/calendar",
+        permanent: false,
+      },
+      {
         source: "/:locale/attendance/schedule/reviews/:path+",
         destination: "/:locale/attendance/pending/requests/:path+",
         permanent: false,

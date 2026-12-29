@@ -25,9 +25,13 @@ export const rowOf = (page: Page, name: string) =>
     has: page.getByRole("gridcell", { name, exact: true }),
   });
 
-export const confirmDialog = async (page: Page, title: string) => {
+export const confirmDialog = async (
+  page: Page,
+  title: string,
+  confirm = "Confirm",
+) => {
   const dialog = page.getByRole("dialog", { name: title });
-  await dialog.getByRole("button", { name: "Confirm" }).click();
+  await dialog.getByRole("button", { name: confirm }).click();
   await expect(dialog).toBeHidden();
 };
 

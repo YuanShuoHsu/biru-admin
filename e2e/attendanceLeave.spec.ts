@@ -517,7 +517,7 @@ test("an employee on parental leave withdraws, then gets an early return approve
       name: "Return requests",
     });
     await openDialog(staffPage, "Withdraw");
-    await confirmDialog(staffPage, "Withdraw");
+    await confirmDialog(staffPage, "Withdraw", "Withdraw");
     await expect(
       parentalReturns.getByText("Withdrawn", { exact: true }),
     ).toBeVisible();

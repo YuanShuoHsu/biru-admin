@@ -84,6 +84,8 @@ export type AttendanceShiftTypePage =
   components["schemas"]["AttendanceShiftTypesResponseDto"];
 export type AttendanceTeam = components["schemas"]["AttendanceTeamResponseDto"];
 export type StaffingDataSource = components["schemas"]["StaffingDataSource"];
+export type RemindAttendanceAvailability =
+  components["schemas"]["RemindAttendanceAvailabilityDto"];
 export type AttendanceStaffingHour =
   components["schemas"]["AttendanceStaffingHourResponseDto"];
 export type AttendanceStaffingDay =

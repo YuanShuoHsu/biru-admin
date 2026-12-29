@@ -14,6 +14,7 @@ import DayKindDialog from "./DayKindDialog";
 import OpenShiftDetails from "./OpenShiftDetails";
 import PublishDraftsDialog from "./PublishDraftsDialog";
 import Roster from "./Roster";
+import StaffingDialog from "./StaffingDialog";
 
 import BatchSkippedList from "../../../BatchSkippedList";
 import EventsDialogContent from "../../../EventsDialogContent";
@@ -27,10 +28,17 @@ import { STORE_TIMEZONE } from "@/constants/timezone";
 import { attendanceReviewCountsKey } from "@/hooks/useAttendanceReviewCounts";
 import { useCancelShift } from "@/hooks/useCancelShift";
 
-import { Add, AutoAwesome, ContentCopy, Publish } from "@mui/icons-material";
+import {
+  Add,
+  AutoAwesome,
+  ContentCopy,
+  DeleteSweep,
+  Publish,
+} from "@mui/icons-material";
 import {
   Box,
   Button,
+  DialogContentText,
   LinearProgress,
   Stack,
   ToggleButton,
@@ -61,6 +69,8 @@ import type {
   AttendanceShift,
   AttendanceShiftDraft,
   AttendanceShiftType,
+  AttendanceStaffingDay,
+  AttendanceStaffingForecast,
   AttendanceTeam,
 } from "@/types/attendance";
 import type { Organization } from "@/types/organizations";
@@ -73,6 +83,7 @@ import {
   attendanceOpenShiftsPath,
   attendancePath,
   attendanceShiftDraftsPath,
+  attendanceStaffingForecastPath,
   formatScheduledShift,
   getStatutoryLeaveName,
   type AttendanceCalendarView,
@@ -141,7 +152,7 @@ const EMPLOYEE_COLORS: SchedulerEventColor[] = [
   "lime",
 ];
 
-const CANCEL_BATCH_SIZE = 100;
+const BATCH_SIZE = 100;
 
 const breakClassName = (index: number) => `attendance-shift-breaks-${index}`;
 
@@ -263,12 +274,29 @@ const Calendar = ({
     { keepPreviousData: true },
   );
 
+  const { data: staffing, mutate: mutateStaffing } = useSWR(
+    view === "roster"
+      ? attendanceStaffingForecastPath(
+          organizationSlug,
+          range.from.format("YYYY-MM-DD"),
+        )
+      : null,
+    (url: string) => fetcher<AttendanceStaffingForecast>(url),
+  );
+
   const mutate = useCallback(() => {
     mutateDayKinds();
     mutateDrafts();
     mutateOpenShifts();
     mutateShifts();
-  }, [mutateDayKinds, mutateDrafts, mutateOpenShifts, mutateShifts]);
+    mutateStaffing();
+  }, [
+    mutateDayKinds,
+    mutateDrafts,
+    mutateOpenShifts,
+    mutateShifts,
+    mutateStaffing,
+  ]);
 
   const {
     data: leaves = [],
@@ -618,7 +646,7 @@ const Calendar = ({
                 const notCancelled: AttendanceBatchResult["skipped"] = [];
 
                 try {
-                  for (let i = 0; i < ids.length; i += CANCEL_BATCH_SIZE)
+                  for (let i = 0; i < ids.length; i += BATCH_SIZE)
                     notCancelled.push(
                       ...(
                         await fetcher<AttendanceBatchResult>(
@@ -631,7 +659,7 @@ const Calendar = ({
                             method: "PATCH",
                             headers: { "Content-Type": "application/json" },
                             body: JSON.stringify({
-                              ids: ids.slice(i, i + CANCEL_BATCH_SIZE),
+                              ids: ids.slice(i, i + BATCH_SIZE),
                             }),
                           },
                         )
@@ -1149,6 +1177,64 @@ const Calendar = ({
     [drafts, mutate, organizationSlug, setDialog, tAttendance],
   );
 
+  const handleClearDrafts = useCallback(
+    () =>
+      setDialog({
+        cancelText: tAttendance("shiftDrafts.keep"),
+        confirmText: tAttendance("shiftDrafts.clear"),
+        content: (
+          <DialogContentText>
+            {tAttendance("shiftDrafts.clearConfirm", { count: drafts.length })}
+          </DialogContentText>
+        ),
+        onConfirm: async () => {
+          const ids = drafts.map(({ id }) => id);
+
+          try {
+            for (let i = 0; i < ids.length; i += BATCH_SIZE)
+              await fetcher(
+                attendancePath(organizationSlug, "org", "shift-drafts"),
+                {
+                  method: "DELETE",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ ids: ids.slice(i, i + BATCH_SIZE) }),
+                },
+              );
+
+            enqueueSnackbar(
+              tAttendance("shiftDrafts.cleared", { count: ids.length }),
+              { variant: "success" },
+            );
+          } catch (error) {
+            enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+          }
+
+          mutateDrafts();
+        },
+        open: true,
+        title: tAttendance("shiftDrafts.clear"),
+      }),
+    [drafts, mutateDrafts, organizationSlug, setDialog, tAttendance],
+  );
+
+  const handleOpenStaffing = useCallback(
+    ({ date, hours }: AttendanceStaffingDay) =>
+      setDialog({
+        content: <StaffingDialog hours={hours} />,
+        maxWidth: "md",
+        open: true,
+        showConfirm: false,
+        title: tAttendance("staffing.title", {
+          date: format.dateTime(
+            dayjs.tz(date, STORE_TIMEZONE).toDate(),
+            "monthDay",
+            { timeZone: STORE_TIMEZONE, weekday: "short" },
+          ),
+        }),
+      }),
+    [format, setDialog, tAttendance],
+  );
+
   const handleEventEditingStart = useCallback<
     NonNullable<EventCalendarProps<object, object>["onEventEditingStart"]>
   >(
@@ -1394,6 +1480,16 @@ const Calendar = ({
               })}
             </Button>
           )}
+          {isWeek && canUpdate && !!drafts.length && (
+            <Button
+              color="error"
+              onClick={handleClearDrafts}
+              size="small"
+              startIcon={<DeleteSweep />}
+            >
+              {tAttendance("shiftDrafts.clear")}
+            </Button>
+          )}
         </ToolbarStack>
       )}
       {!isServerRange &&
@@ -1433,9 +1529,11 @@ const Calendar = ({
           onOpenDraft={handleOpenDraft}
           onOpenOpenShift={handleOpenOpenShift}
           onOpenShift={handleOpenShift}
+          onOpenStaffing={handleOpenStaffing}
           openShifts={openShifts}
           pendingSubstitutes={pendingSubstitutes}
           shifts={shifts}
+          staffing={staffing?.days ?? []}
         />
       ) : (
         <CalendarBox breakPatterns={breaks.patterns}>
