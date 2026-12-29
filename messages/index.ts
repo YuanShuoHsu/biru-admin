@@ -23,6 +23,7 @@ import metadata from "./en/metadata.json";
 import order from "./en/order.json";
 import orders from "./en/orders.json";
 import organizations from "./en/organizations.json";
+import partners from "./en/partners.json";
 import payrollRuleSets from "./en/payrollRuleSets.json";
 import pointReports from "./en/pointReports.json";
 import pointSettings from "./en/pointSettings.json";
@@ -63,6 +64,7 @@ const messages = {
   order,
   orders,
   organizations,
+  partners,
   payrollRuleSets,
   pointReports,
   pointSettings,

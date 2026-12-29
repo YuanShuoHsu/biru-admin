@@ -616,6 +616,10 @@
       }
     },
     "affected": {
+      "closedBy": {
+        "openingHours": "주간 영업시간",
+        "specialHours": "특별 영업일"
+      },
       "details": "자세히 보기",
       "manualRefundOrders": {
         "hint": "신용카드 또는 Apple Pay 이외의 방법으로 결제된 주문은 자동 처리되지 않습니다. 고객에게 별도로 환불해 주세요.",
@@ -649,7 +653,7 @@
         },
         "title": "처리 결과"
       },
-      "title": "특별 영업일의 영향을 받는 항목이 있습니다",
+      "title": "영업시간이 아닌 시간의 항목이 있습니다",
       "unpaidOrders": {
         "label": "미결제 주문 ({count}건)"
       },

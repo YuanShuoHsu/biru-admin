@@ -616,6 +616,10 @@
       }
     },
     "affected": {
+      "closedBy": {
+        "openingHours": "毎週の営業時間",
+        "specialHours": "特別営業日"
+      },
       "details": "詳細を見る",
       "manualRefundOrders": {
         "hint": "クレジットカード・Apple Pay 以外で支払われた注文は自動処理されません。別途お客様に返金してください。",
@@ -649,7 +653,7 @@
         },
         "title": "処理結果"
       },
-      "title": "特別営業日の影響を受ける項目があります",
+      "title": "営業時間外になった項目があります",
       "unpaidOrders": {
         "label": "未払いの注文（{count} 件）"
       },

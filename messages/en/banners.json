@@ -44,7 +44,7 @@
   "createdAt": "Created",
   "endsAt": "Ends at",
   "image": {
-    "helperText": "Phones show the middle 3/4 of the width; keep text and logos away from the left and right edges.",
+    "helperText": "Phones show the middle 3/4 of the width; keep text and logos away from the left and right edges. Images, videos and 3D models (.glb) are all supported; videos can be up to {maxSeconds} seconds and are converted for the web automatically.",
     "label": "Image"
   },
   "isActive": {

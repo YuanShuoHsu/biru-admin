@@ -616,6 +616,10 @@
       }
     },
     "affected": {
+      "closedBy": {
+        "openingHours": "每周营业时间",
+        "specialHours": "特殊营业日"
+      },
       "details": "查看明细",
       "manualRefundOrders": {
         "hint": "这些订单不是信用卡或 Apple Pay 付款，不会自动处理，请另外退款给顾客。",
@@ -649,7 +653,7 @@
         },
         "title": "处理结果"
       },
-      "title": "特殊营业日影响了以下项目",
+      "title": "以下项目落在非营业时间",
       "unpaidOrders": {
         "label": "未付款的订单（{count} 笔）"
       },

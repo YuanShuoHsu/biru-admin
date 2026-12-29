@@ -91,7 +91,7 @@ export const withCover = (media: CatalogMediaValue[]): CatalogMediaValue[] => {
     : [{ type: "image", image: first.image, url: null }, ...media];
 };
 
-const uploadMediaFile = async (type: "model" | "video", url: string) => {
+export const uploadMediaFile = async (type: "model" | "video", url: string) => {
   if (!url.startsWith("blob:")) return url;
 
   const file = await (await fetch(url)).blob();

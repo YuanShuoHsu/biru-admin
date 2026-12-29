@@ -616,6 +616,10 @@
       }
     },
     "affected": {
+      "closedBy": {
+        "openingHours": "Weekly opening hours",
+        "specialHours": "Special hours"
+      },
       "details": "View details",
       "manualRefundOrders": {
         "hint": "These orders weren't paid by credit card or Apple Pay, so they won't be processed. Refund the customers separately.",
@@ -649,7 +653,7 @@
         },
         "title": "Results"
       },
-      "title": "Special hours affect the following",
+      "title": "These fall outside opening hours",
       "unpaidOrders": {
         "label": "Unpaid orders ({count})"
       },

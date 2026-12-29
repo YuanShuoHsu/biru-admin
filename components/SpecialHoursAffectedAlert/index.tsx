@@ -239,6 +239,8 @@ export const useSpecialHoursAffectedPreview = (organizationSlug: string) => {
                         : [item.ticketNumber, item.name]
                             .filter(Boolean)
                             .join(tCommon("delimiter"))}
+                    {"closedBy" in item &&
+                      `${tCommon("delimiter")}${tAffected(`closedBy.${item.closedBy}`)}`}
                     {telephone && (
                       <>
                         {tCommon("delimiter")}
