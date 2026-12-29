@@ -3099,9 +3099,29 @@ export interface paths {
     head?: never;
     /**
      * 入座／未到／取消
-     * @description 超過遲到保留時間才能標記未到，標記後記點並通知客人；未到可以補入座（事後也可以），誤按入座在結束前可以退回已訂位
+     * @description 超過遲到保留時間才能標記未到，標記後記點並通知客人；未到可以補入座（事後也可以），誤按入座在結束前可以退回已訂位，誤按已離席可以退回入座
      */
     patch: operations["AdminReservationsController_transition"];
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/reservations/admin/{reservationId}/departure": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * 已離席
+     * @description 客人提早離開時釋出桌位，不按就照原本的時間釋出；按錯可以用入座退回，桌子已被訂走時只占用到下一組開始
+     */
+    patch: operations["AdminReservationsController_depart"];
     trace?: never;
   };
   "/api/organizations/{organizationSlug}/reservations/admin/{reservationId}/slip": {
@@ -19884,6 +19904,13 @@ export interface components {
        */
       heldUntil: string;
       availableTransitions: ("booked" | "seated" | "noShow" | "cancelled")[];
+      /** @description 客人已入座，可以標記已離席 */
+      canDepart: boolean;
+      /**
+       * Format: date-time
+       * @description 標記已離席、釋出桌位的時間；此時 status 仍為 seated
+       */
+      departedAt: string | null;
       /** @description 超過遲到保留時間還沒入座 */
       overdue: boolean;
       /** @description 這個時間不營業的原因（openingHours 每週營業時間、specialHours 特殊營業日），還沒取消並通知客人；有營業時為 null */
@@ -19902,6 +19929,14 @@ export interface components {
       /** @description 該營業日的訂位，依開始時間排序 */
       reservations: components["schemas"]["AdminReservationDto"][];
     };
+    SeatedReservationDto: {
+      id: string;
+      /** Format: date-time */
+      startAt: string;
+      /** @description 併桌時有多張 */
+      tableNumbers: number[];
+      name: string | null;
+    };
     ReservedTableDto: {
       tableNumber: number;
       minPartySize: number;
@@ -19916,6 +19951,8 @@ export interface components {
        * @description 已入座的訂位保留到幾點
        */
       seatedUntil: string | null;
+      /** @description 現在用這張桌的訂位，可以標記已離席 */
+      seatedReservation: components["schemas"]["SeatedReservationDto"] | null;
       /**
        * @description 現在能安排哪些現場客人：any 今天沒有訂位；group 下一筆訂位前還夠團體用餐；unavailable 不要安排
        * @enum {string}
@@ -31495,6 +31532,41 @@ export interface operations {
       path: {
         reservationId: string;
         status: "cancelled" | "booked" | "noShow" | "seated";
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ReservationErrorResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminReservationsController_depart: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        reservationId: string;
         organizationSlug: string;
       };
       cookie?: never;
