@@ -983,7 +983,7 @@
     },
     "checkedOn": "Date passed",
     "created": "Recorded a health check for {name}",
-    "hint": "Record only the date the medical institution passed the employee, never the results. The store keeps the report separately for five years.",
+    "hint": "One check each calendar year: after this year's check, the next is due by December 31 next year. Record only the date the medical institution passed the employee, never the results. The store keeps the report separately for five years.",
     "label": "Health checks",
     "status": {
       "label": "Health check",
@@ -1011,7 +1011,7 @@
     },
     "course": "Course",
     "created": "Recorded hygiene training for {name}",
-    "hint": "New-hire and yearly hours are counted separately: 3 hours for new hires, then 3 hours every year counted from the hire date.",
+    "hint": "In the year of hire, only the 3 hours of new-hire training are needed. From the next year on, 3 hours every calendar year.",
     "hours": "Hours",
     "label": "Hygiene training",
     "missedYears": "Past years with less than 3 hours",

@@ -175,9 +175,9 @@ test("records, corrects and voids health checks and hygiene training", async ({
     ).toBeVisible();
     expect((await statusOf())[0]).toBe("valid");
 
-    // 一年前的已經過期
+    // 前年以前的已經過期
     await dialog.getByRole("button", { name: "Correct", exact: true }).click();
-    const expired = addDays(today(), -400);
+    const expired = addDays(today(), -800);
     await fillDate(page, dialog, "Date passed", dateDigits(expired));
     await dialog.getByRole("button", { name: "Save" }).click();
     await expect(
