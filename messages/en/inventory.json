@@ -28,6 +28,47 @@
     "summary": "{created} to create, {updated} to update, {failed, plural, one {# row} other {# rows}} with errors",
     "title": "Import CSV"
   },
+  "incidents": {
+    "action": {
+      "helperText": "For example, returned to the supplier, discarded, or contacted customers. Required before closing.",
+      "label": "Action taken",
+      "required": "Action taken is required."
+    },
+    "actions": {
+      "create": {
+        "success": "Incident record created",
+        "title": "Create incident record"
+      },
+      "update": {
+        "success": "Incident record updated",
+        "title": "Update incident record"
+      }
+    },
+    "createdByEmail": "Created by email",
+    "createdByName": "Created by",
+    "discoveredAt": {
+      "label": "Discovered at",
+      "maxDateTime": "Discovered at can't be in the future.",
+      "required": "Discovered at is required."
+    },
+    "existing": "This lot has {count, plural, one {# incident record} other {# incident records}}. <link>View incident records</link>",
+    "label": "Incident records",
+    "maxLength": "Cannot exceed {max} characters.",
+    "reason": {
+      "label": "Reason for tracing"
+    },
+    "resolved": "Close this record",
+    "resolvedAt": "Closed at",
+    "resolvedByEmail": "Closed by email",
+    "resolvedByName": "Closed by",
+    "status": {
+      "label": "Status",
+      "options": {
+        "open": "In progress",
+        "resolved": "Closed"
+      }
+    }
+  },
   "ingredients": {
     "actions": {
       "batchDeleteIngredient": {
@@ -277,6 +318,36 @@
     }
   },
   "label": "Inventory",
+  "lotTrace": {
+    "actions": {
+      "viewOrders": {
+        "title": "Find orders that may have used it"
+      }
+    },
+    "allStores": "All stores",
+    "derived": "Made in store",
+    "label": "Lot tracing",
+    "notice": "These orders may have used this lot. The system assumes the lot that expires first is used first, but staff may have taken a different package. Canceled or returned usage isn't included. For a wider search, switch to orders from the same period.",
+    "orders": {
+      "allocations": "Recorded usage",
+      "items": "Items that may have used it",
+      "label": "Orders that may have used it"
+    },
+    "organizationName": {
+      "label": "Store"
+    },
+    "scope": {
+      "label": "Search range",
+      "options": {
+        "allocated": "Recorded as using this lot",
+        "period": "Used this ingredient in the same period"
+      }
+    },
+    "untracked": {
+      "oversold": "{names}: recorded stock ran short, so some usage can't be matched to a lot. The results below may be incomplete.",
+      "unlimitedStock": "{names}: stock isn't tracked, so there's no usage record and orders can't be found. Check delivery dates and recipes by hand."
+    }
+  },
   "lots": {
     "actions": {
       "discard": {
@@ -353,6 +424,15 @@
     "unitCost": {
       "label": "Purchase cost"
     }
+  },
+  "orderLots": {
+    "check": "Find lots that may have been used",
+    "empty": "There's no ingredient usage recorded for this order.",
+    "expiresOn": "Expires {date}",
+    "items": "Items: {items}",
+    "notice": "These lots may have been used, assuming the lot that expires first is used first. It isn't certain.",
+    "title": "Ingredient lots",
+    "usedInLot": "Used to make {name}"
   },
   "priceHistory": {
     "actions": {

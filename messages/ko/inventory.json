@@ -28,6 +28,47 @@
     "summary": "추가 {created}개, 업데이트 {updated}개, 오류 {failed}행",
     "title": "CSV 가져오기"
   },
+  "incidents": {
+    "action": {
+      "helperText": "예: 공급업체 반품, 폐기, 고객 연락. 종결 전 필수입니다",
+      "label": "처리 방법",
+      "required": "처리 방법은 필수입니다."
+    },
+    "actions": {
+      "create": {
+        "success": "처리 기록을 만들었습니다",
+        "title": "처리 기록 만들기"
+      },
+      "update": {
+        "success": "처리 기록을 수정했습니다",
+        "title": "처리 기록 수정"
+      }
+    },
+    "createdByEmail": "작성자 이메일",
+    "createdByName": "작성자",
+    "discoveredAt": {
+      "label": "발견 일시",
+      "maxDateTime": "발견 일시는 현재보다 늦을 수 없습니다.",
+      "required": "발견 일시는 필수입니다."
+    },
+    "existing": "이 로트의 처리 기록이 {count}건 있습니다. <link>처리 기록 보기</link>",
+    "label": "처리 기록",
+    "maxLength": "{max}자를 초과할 수 없습니다.",
+    "reason": {
+      "label": "추적 사유"
+    },
+    "resolved": "종결 처리",
+    "resolvedAt": "종결 일시",
+    "resolvedByEmail": "종결한 사람 이메일",
+    "resolvedByName": "종결한 사람",
+    "status": {
+      "label": "상태",
+      "options": {
+        "open": "처리 중",
+        "resolved": "종결"
+      }
+    }
+  },
   "ingredients": {
     "actions": {
       "batchDeleteIngredient": {
@@ -277,6 +318,36 @@
     }
   },
   "label": "재고",
+  "lotTrace": {
+    "actions": {
+      "viewOrders": {
+        "title": "사용했을 수 있는 주문 찾기"
+      }
+    },
+    "allStores": "모든 매장",
+    "derived": "매장 제조",
+    "label": "로트 추적",
+    "notice": "이 로트를 사용했을 \"가능성이 있는\" 주문입니다. 유통기한이 빠른 로트부터 사용한다고 가정한 추정이며, 실제로는 다른 포장을 사용했을 수 있습니다. 취소되거나 되돌린 사용량은 포함되지 않습니다. 더 넓게 확인하려면 \"같은 기간\" 주문으로 바꿔 주세요.",
+    "orders": {
+      "allocations": "장부상 사용량",
+      "items": "사용했을 수 있는 품목",
+      "label": "사용했을 수 있는 주문"
+    },
+    "organizationName": {
+      "label": "매장"
+    },
+    "scope": {
+      "label": "조회 범위",
+      "options": {
+        "allocated": "장부상 이 로트 사용",
+        "period": "같은 기간에 이 식자재 사용"
+      }
+    },
+    "untracked": {
+      "oversold": "{names}: 장부상 재고가 부족했던 적이 있어 일부 사용량의 로트를 확인할 수 없습니다. 아래 결과가 완전하지 않을 수 있습니다.",
+      "unlimitedStock": "{names}: 재고를 관리하지 않아 사용 기록이 없으므로 주문을 찾을 수 없습니다. 입고일과 레시피로 직접 확인해 주세요."
+    }
+  },
   "lots": {
     "actions": {
       "discard": {
@@ -353,6 +424,15 @@
     "unitCost": {
       "label": "매입 단가"
     }
+  },
+  "orderLots": {
+    "check": "사용했을 수 있는 로트 찾기",
+    "empty": "이 주문의 식자재 사용 기록이 없습니다.",
+    "expiresOn": "유통기한 {date}",
+    "items": "품목: {items}",
+    "notice": "유통기한이 빠른 로트부터 사용한다고 가정한 추정이며, 확실하지 않습니다.",
+    "title": "식자재 로트",
+    "usedInLot": "{name} 제조에 사용"
   },
   "priceHistory": {
     "actions": {
