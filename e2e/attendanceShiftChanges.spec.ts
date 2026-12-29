@@ -158,7 +158,9 @@ test("an employee gives up a shift and a coworker claims it", async ({
     await approve(page, store.slug, "Give up shift");
     await openMine(staffPage, store.slug, "requests");
     await expect(
-      staffPage.getByText("Waiting for a claim", { exact: true }),
+      staffPage
+        .getByRole("list", { name: "My requests" })
+        .getByText("Waiting for a claim", { exact: true }),
     ).toBeVisible();
     expect(await attendance.shifts()).toMatchObject([
       { employeeId: employee.id, id: shift.id },
@@ -194,7 +196,9 @@ test("an employee gives up a shift and a coworker claims it", async ({
     ]);
     await openMine(staffPage, store.slug, "requests");
     await expect(
-      staffPage.getByText("Taken over", { exact: true }),
+      staffPage
+        .getByRole("list", { name: "My requests" })
+        .getByText("Taken over", { exact: true }),
     ).toBeVisible();
     await staffPage.context().close();
   });
@@ -227,7 +231,9 @@ test("a former employee can only correct past punches", async ({
     staffPage.getByRole("button", { name: "Need a change" }),
   ).toHaveCount(0);
   await staffPage.goto(`/en/dashboard?organization=${store.slug}`);
-  await expect(staffPage.getByText("Total Orders")).toBeVisible();
+  await expect(
+    staffPage.getByRole("heading", { name: "Total Orders" }),
+  ).toBeVisible();
   await expect(staffPage.getByText("Next shift")).toHaveCount(0);
   await staffPage.context().close();
 });
