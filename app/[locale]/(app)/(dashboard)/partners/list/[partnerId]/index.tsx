@@ -1,6 +1,6 @@
 "use client";
 
-import { useFormatter, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
 import { useCallback, useMemo } from "react";
 import useSWR from "swr";
@@ -24,6 +24,7 @@ import {
   Delete,
   Edit,
   History,
+  Link as LinkIcon,
   ManageSearch,
 } from "@mui/icons-material";
 import {
@@ -51,6 +52,7 @@ import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
 import { getHref } from "@/utils/href";
 import { getOrganizationLabel } from "@/utils/organizations";
+import { storefrontHref } from "@/utils/storefront";
 
 const ActionsStack = styled(Stack)(({ theme }) => ({
   height: "100%",
@@ -79,6 +81,8 @@ const PartnerCodes = ({
 
   const formatCommission = useFormatCommission();
   const formatMoney = useFormatMoney();
+
+  const locale = useLocale();
 
   const apiRef = useGridApiRef();
 
@@ -126,6 +130,20 @@ const PartnerCodes = ({
       });
     },
     [mutate, organizations, partnerId, setDialog, tPartners],
+  );
+
+  const copyLink = useCallback(
+    async (code: string) => {
+      try {
+        await navigator.clipboard.writeText(
+          storefrontHref(locale, getHref("/auth/coupons/claim", { code })),
+        );
+        enqueueSnackbar(tCommon("copied"), { variant: "success" });
+      } catch {
+        enqueueSnackbar(tCommon("copyFailed"), { variant: "error" });
+      }
+    },
+    [locale, tCommon],
   );
 
   const confirmAction = useCallback(
@@ -182,6 +200,13 @@ const PartnerCodes = ({
                   <Edit fontSize="small" />
                 </IconButton>
               </Tooltip>
+              {!row.disabledAt && (
+                <Tooltip title={tPartners("codes.copyLink")}>
+                  <IconButton onClick={() => copyLink(row.code)} size="small">
+                    <LinkIcon fontSize="small" />
+                  </IconButton>
+                </Tooltip>
+              )}
               <Tooltip title={tPartners(`codes.actions.${toggle}.title`)}>
                 <IconButton
                   onClick={() =>
@@ -313,6 +338,7 @@ const PartnerCodes = ({
     ],
     [
       confirmAction,
+      copyLink,
       format,
       formatMoney,
       openDialog,

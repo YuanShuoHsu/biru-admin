@@ -114,6 +114,22 @@ test("sets up a partner with a commission plan and replaces its code", async ({
       .toMatchObject([{ code, newCustomerOnly: true, totalLimit: 100 }]);
   });
 
+  await test.step("copy the claim link", async () => {
+    await page.evaluate(() => {
+      navigator.clipboard.writeText = async (text) => {
+        document.body.dataset.copied = text;
+      };
+    });
+    await rowOf(page, code)
+      .getByRole("button", { name: "Copy claim link" })
+      .click();
+
+    await expect(page.locator("body")).toHaveAttribute(
+      "data-copied",
+      new RegExp(`/en/auth/coupons/claim\\?code=${code}$`),
+    );
+  });
+
   await test.step("replace the code and keep the old one disabled", async () => {
     const dialog = await openCreateDialog(page, "Create partner code");
     await dialog.getByRole("textbox", { name: "Code" }).fill(newCode);

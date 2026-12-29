@@ -7792,6 +7792,57 @@ export interface paths {
     patch: operations["AdminPartnersController_updateCode"];
     trace?: never;
   };
+  "/api/partner-codes/{code}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 合作連結的優惠，以及登入的會員現在能不能領取（公開） */
+    get: operations["PartnerCodesController_findPublic"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/partner-codes/{code}/clicks": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 記錄打開合作連結一次（公開） */
+    post: operations["PartnerCodesController_recordClick"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/partner-codes/{code}/claim": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 把合作碼的優惠領進「我的優惠券」 */
+    post: operations["PartnerCodesController_claim"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/promotions": {
     parameters: {
       query?: never;
@@ -21062,6 +21113,55 @@ export interface components {
       /** @description 停用後不能再輸入或領取；已領進帳號的券到期前仍可用 */
       isDisabled?: boolean;
     };
+    /**
+     * @description 現在不能領取的原因；null = 可以領取。未登入時只檢查期限與總上限
+     * @enum {string}
+     */
+    PartnerCodeRefusal:
+      | "firstPurchaseCompleted"
+      | "newCustomerOfferUsed"
+      | "identityUsed"
+      | "perUserLimitReached"
+      | "alreadyClaimed"
+      | "expired"
+      | "notYetValid"
+      | "usedUp";
+    PublicPartnerCodeDto: {
+      id: string;
+      code: string;
+      discountCurrency: string;
+      discountType: components["schemas"]["CouponDiscountType"];
+      discountValue: string;
+      /** @description 單點的任一飲品免費一份：只抵品項本體的價格，客製加價與加購照收 */
+      freeDrink: boolean;
+      minSubtotal?: string | null;
+      /** @description 限會員第一次消費使用；每人只能享一次新客優惠 */
+      newCustomerOnly: boolean;
+      scope: components["schemas"]["CouponScope"];
+      /** @description 每筆訂單最多折幾份；null = 不限，scope 為 order 時不回傳 */
+      maxDiscountedQuantity?: number | null;
+      /** @description 指定品項的名稱（依請求語言），略過已刪除的；scope 為 order 時不回傳 */
+      menuItemNames?: string[] | null;
+      /** @description 指定分類的名稱（依請求語言），略過已刪除的；scope 為 order 時不回傳 */
+      menuSectionNames?: string[] | null;
+      /** @description 需同時點購的分類名稱（依請求語言，點購其中之一即可），略過已刪除的；null = 沒有這個條件，空陣列 = 有條件但分類都已刪除（券因此無法使用）；scope 為 order 時不回傳 */
+      requiredMenuSectionNames?: string[] | null;
+      /** Format: date-time */
+      validFrom?: string | null;
+      /** Format: date-time */
+      validThrough?: string | null;
+      isActive: boolean;
+      /** @description 限定店家的店名清單；null = 全部店家通用 */
+      applicableOrganizationNames?: string[] | null;
+      /** @description 限定店家的 slug 清單；null = 全部店家通用 */
+      applicableOrganizationSlugs?: string[] | null;
+      /** @description 新客優惠，會員要先用 LINE 驗證才能領取；註冊禮驗證後會自動發放，不用再領取 */
+      verificationRequired: boolean;
+      /** @description 現在不能領取的原因；null = 可以領取。未登入時只檢查期限與總上限 */
+      refusal: components["schemas"]["PartnerCodeRefusal"] | null;
+      /** @description 這是新客優惠，而登入的會員已有其他沒用過的新客優惠；只能擇一使用，領取前要提醒 */
+      holdsNewCustomerOffer: boolean;
+    };
     CreatePromotionDto: {
       /**
        * @description 客人看得到的名稱
@@ -22619,6 +22719,8 @@ export interface components {
       canBind: boolean;
       /** @description 要先用 LINE 驗證才能綁定 */
       verificationRequired: boolean;
+      /** @description 已有沒用過的新客優惠；和首單券只能擇一使用，綁定前要提醒 */
+      holdsNewCustomerOffer: boolean;
     };
     MyReferralResponseDto: {
       /** @description null = 推薦功能沒有開啟 */
@@ -41583,6 +41685,88 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["PartnerCodeDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  PartnerCodesController_findPublic: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        code: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PublicPartnerCodeDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  PartnerCodesController_recordClick: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        code: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  PartnerCodesController_claim: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        code: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["UserCouponResponseDto"];
         };
       };
       /** @description Internal server error */

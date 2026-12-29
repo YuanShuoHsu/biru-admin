@@ -26,7 +26,8 @@
         "title": "Edit partner code"
       }
     },
-    "description": "Each member can use a code once and must be signed in. To replace a code, add a new one and disable the old one; its results are kept.",
+    "copyLink": "Copy claim link",
+    "description": "Each member can use a code once and must be signed in. To replace a code, add a new one and disable the old one; its results are kept. Members can also open the claim link to save the offer to their account.",
     "discount": "Discount",
     "label": "Partner codes",
     "status": {
