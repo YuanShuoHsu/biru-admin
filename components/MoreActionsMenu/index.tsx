@@ -5,15 +5,18 @@
 import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 
+import { Link } from "@/i18n/navigation";
+
 import { MoreVert } from "@mui/icons-material";
 import { Button, Menu, MenuItem, Tooltip } from "@mui/material";
 
 export interface MoreAction {
   color?: "error";
   disabledReason?: string;
+  href?: string;
   label: string;
   loading?: boolean;
-  onClick: () => void;
+  onClick?: () => void;
 }
 
 interface MoreActionsMenuProps {
@@ -51,22 +54,25 @@ const MoreActionsMenu = ({ actions }: MoreActionsMenuProps) => {
         open={open}
         slotProps={{ list: { "aria-labelledby": `${id}-button` } }}
       >
-        {actions.map(({ color, disabledReason, label, loading, onClick }) => (
-          <Tooltip key={label} title={disabledReason ?? ""}>
-            <span>
-              <MenuItem
-                disabled={!!disabledReason || loading}
-                onClick={() => {
-                  handleClose();
-                  onClick();
-                }}
-                sx={color && { color: `${color}.main` }}
-              >
-                {label}
-              </MenuItem>
-            </span>
-          </Tooltip>
-        ))}
+        {actions.map(
+          ({ color, disabledReason, href, label, loading, onClick }) => (
+            <Tooltip key={label} title={disabledReason ?? ""}>
+              <span>
+                <MenuItem
+                  {...(href ? { component: Link, href } : {})}
+                  disabled={!!disabledReason || loading}
+                  onClick={() => {
+                    handleClose();
+                    onClick?.();
+                  }}
+                  sx={color && { color: `${color}.main` }}
+                >
+                  {label}
+                </MenuItem>
+              </span>
+            </Tooltip>
+          ),
+        )}
       </Menu>
     </>
   );

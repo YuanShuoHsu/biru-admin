@@ -12,6 +12,7 @@ import {
   openFromRow,
   rowOf,
 } from "./dialogs";
+import { expandSection } from "./pages";
 import { test } from "./sales";
 import { json } from "./staff";
 

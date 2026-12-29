@@ -13,10 +13,11 @@ import IngredientWasteDialog from "./IngredientWasteDialog";
 import ProductWasteDialog from "./ProductWasteDialog";
 import StockCell from "../../StockCell";
 
-import AuditLogButton from "@/components/AuditLogButton";
+import { useAuditLogAction } from "@/components/AuditLogButton";
 import DataGrid from "@/components/DataGrid";
 import EmptyCell, { renderEmptyableCell } from "@/components/EmptyCell";
 import ImportCsvDialog from "@/components/ImportCsvDialog";
+import RowActions from "@/components/RowActions";
 import { DragHandle, Sortable } from "@/components/Sortable";
 
 import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
@@ -63,7 +64,6 @@ import {
   Button,
   Chip,
   DialogContentText,
-  IconButton,
   Link,
   List,
   ListItem,
@@ -104,18 +104,6 @@ import { localize } from "@/utils/locale";
 
 const ConfirmStack = styled(Stack)(({ theme }) => ({
   gap: theme.spacing(1),
-}));
-
-const ActionsStack = styled(Stack)(({ theme }) => ({
-  height: "100%",
-  alignItems: "center",
-  gap: theme.spacing(1),
-}));
-
-const StyledIconButton = styled(IconButton, {
-  shouldForwardProp: (prop) => prop !== "visible",
-})<{ visible: boolean }>(({ visible }) => ({
-  visibility: visible ? "visible" : "hidden",
 }));
 
 const ImageStack = styled(Stack)({
@@ -243,6 +231,8 @@ const Ingredients = ({
   const formatMoney = useFormatMoney();
 
   const apiRef = useGridApiRef();
+
+  const auditLogAction = useAuditLogAction();
 
   const locale = useLocale();
 
@@ -742,112 +732,65 @@ const Ingredients = ({
               filterable: false,
               headerName: tInventory("ingredients.actions.label"),
               renderCell: ({ row }: GridRenderCellParams<Ingredient>) => (
-                <ActionsStack direction="row">
-                  <Tooltip
-                    title={tInventory(
-                      "ingredients.actions.viewTransactions.title",
-                    )}
-                  >
-                    <IconButton
-                      onClick={() => handleViewTransactions(row)}
-                      size="small"
-                    >
-                      <SwapVert fontSize="small" />
-                    </IconButton>
-                  </Tooltip>
-                  <Tooltip
-                    title={tInventory("ingredients.actions.viewLots.title")}
-                  >
-                    <IconButton
-                      onClick={() => handleViewLots(row)}
-                      size="small"
-                    >
-                      <Inventory2 fontSize="small" />
-                    </IconButton>
-                  </Tooltip>
-                  {canViewPurchasing && (
-                    <Tooltip
-                      title={tInventory(
+                <RowActions
+                  actions={[
+                    {
+                      icon: SwapVert,
+                      label: tInventory(
+                        "ingredients.actions.viewTransactions.title",
+                      ),
+                      onClick: () => handleViewTransactions(row),
+                    },
+                    {
+                      icon: Inventory2,
+                      label: tInventory("ingredients.actions.viewLots.title"),
+                      onClick: () => handleViewLots(row),
+                    },
+                    canViewPurchasing && {
+                      icon: PriceChange,
+                      label: tInventory(
                         "ingredients.actions.viewPriceHistory.title",
-                      )}
-                    >
-                      <IconButton
-                        onClick={() => handleViewPriceHistory(row)}
-                        size="small"
-                      >
-                        <PriceChange fontSize="small" />
-                      </IconButton>
-                    </Tooltip>
-                  )}
-                  {canRecordTransaction && row.recipeId && (
-                    <Tooltip
-                      title={tInventory("ingredients.actions.makeBatch.title")}
-                    >
-                      <IconButton
-                        onClick={() => handleMakeBatch(row)}
-                        size="small"
-                      >
-                        <SoupKitchen fontSize="small" />
-                      </IconButton>
-                    </Tooltip>
-                  )}
-                  {canRecordTransaction && !row.unlimitedStock && (
-                    <Tooltip
-                      title={tInventory(
-                        "ingredients.actions.recordWaste.title",
-                      )}
-                    >
-                      <IconButton
-                        onClick={() => handleRecordWaste(row)}
-                        size="small"
-                      >
-                        <DeleteSweep fontSize="small" />
-                      </IconButton>
-                    </Tooltip>
-                  )}
-                  {(canWrite || canRecordTransaction) && (
-                    <Tooltip
-                      title={tInventory(
+                      ),
+                      onClick: () => handleViewPriceHistory(row),
+                    },
+                    canRecordTransaction &&
+                      !!row.recipeId && {
+                        icon: SoupKitchen,
+                        label: tInventory(
+                          "ingredients.actions.makeBatch.title",
+                        ),
+                        onClick: () => handleMakeBatch(row),
+                      },
+                    canRecordTransaction &&
+                      !row.unlimitedStock && {
+                        icon: DeleteSweep,
+                        label: tInventory(
+                          "ingredients.actions.recordWaste.title",
+                        ),
+                        onClick: () => handleRecordWaste(row),
+                      },
+                    (canWrite || canRecordTransaction) && {
+                      icon: Edit,
+                      label: tInventory(
                         "ingredients.actions.updateIngredient.title",
-                      )}
-                    >
-                      <StyledIconButton
-                        onClick={() => {
-                          if (
-                            canWrite ||
-                            (!row.unlimitedStock &&
-                              (row.packageBaseQuantity || row.recipeId))
-                          )
-                            handleUpdateIngredient(row);
-                        }}
-                        size="small"
-                        visible={
-                          canWrite ||
-                          (!row.unlimitedStock &&
-                            (!!row.packageBaseQuantity || !!row.recipeId))
-                        }
-                      >
-                        <Edit fontSize="small" />
-                      </StyledIconButton>
-                    </Tooltip>
-                  )}
-                  {canViewAuditLog && <AuditLogButton resourceId={row.id} />}
-                  {canWrite && (
-                    <Tooltip
-                      title={tInventory(
+                      ),
+                      onClick: () => handleUpdateIngredient(row),
+                      visible:
+                        canWrite ||
+                        (!row.unlimitedStock &&
+                          (!!row.packageBaseQuantity || !!row.recipeId)),
+                    },
+                    canViewAuditLog && auditLogAction(row.id),
+                    canWrite && {
+                      color: "error",
+                      icon: Delete,
+                      label: tInventory(
                         "ingredients.actions.deleteIngredient.title",
-                      )}
-                    >
-                      <IconButton
-                        color="error"
-                        onClick={() => handleDeleteIngredient(row)}
-                        size="small"
-                      >
-                        <Delete fontSize="small" />
-                      </IconButton>
-                    </Tooltip>
-                  )}
-                </ActionsStack>
+                      ),
+                      onClick: () => handleDeleteIngredient(row),
+                    },
+                  ]}
+                />
               ),
               resizable: false,
               sortable: false,
@@ -1103,6 +1046,7 @@ const Ingredients = ({
       },
     ],
     [
+      auditLogAction,
       canRecordTransaction,
       canViewAuditLog,
       canViewPurchasing,
@@ -1253,6 +1197,13 @@ const Ingredients = ({
           {...DATA_GRID_PROPS}
           {...rowSelectionProps}
           apiRef={apiRef}
+          cardFields={[
+            "name",
+            "inventoryLevel",
+            "lowStockThreshold",
+            "price",
+            "supplierName",
+          ]}
           columns={columns}
           disableColumnFilter={isReorderMode}
           disableColumnSorting={isReorderMode}

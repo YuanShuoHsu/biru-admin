@@ -4,10 +4,11 @@ import { useFormatter, useTranslations } from "next-intl";
 import { useMemo } from "react";
 import useSWR from "swr";
 
-import AuditLogButton from "@/components/AuditLogButton";
+import { useAuditLogAction } from "@/components/AuditLogButton";
 import DataGrid from "@/components/DataGrid";
 import EmptyCell, { renderEmptyableCell } from "@/components/EmptyCell";
 import PrintJobChip from "@/components/PrintJobChip";
+import RowActions, { type RowAction } from "@/components/RowActions";
 
 import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
 import { MODE_COLORS } from "@/constants/orderMode";
@@ -51,7 +52,7 @@ import {
   type SvgIconComponent,
   Undo,
 } from "@mui/icons-material";
-import { Chip, IconButton, Stack, Tooltip } from "@mui/material";
+import { Chip, Stack } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import type { GridColDef, GridRenderCellParams } from "@mui/x-data-grid";
 import { useGridApiRef } from "@mui/x-data-grid";
@@ -78,12 +79,6 @@ const StyledStack = styled(Stack)(({ theme }) => ({
   height: "100%",
   alignItems: "center",
   gap: theme.spacing(0.5),
-}));
-
-const StyledIconButton = styled(IconButton, {
-  shouldForwardProp: (prop) => prop !== "visible",
-})<{ visible: boolean }>(({ visible }) => ({
-  visibility: visible ? "visible" : "hidden",
 }));
 
 const DIRECTION_ICONS: Record<OrderTransition["direction"], SvgIconComponent> =
@@ -158,6 +153,8 @@ const Orders = ({
   const format = useFormatter();
 
   const formatMoney = useFormatMoney();
+
+  const auditLogAction = useAuditLogAction();
 
   const apiRef = useGridApiRef();
 
@@ -283,187 +280,89 @@ const Orders = ({
         filterable: false,
         headerName: tOrders("actions.label"),
         renderCell: ({ row }: GridRenderCellParams<AdminOrderResponse>) => (
-          <StyledStack direction="row">
-            <Tooltip title={tOrders("actions.viewOrder.title")}>
-              <IconButton
-                onClick={(event) => {
-                  event.stopPropagation();
+          <RowActions
+            actions={[
+              {
+                icon: ReceiptLong,
+                label: tOrders("actions.viewOrder.title"),
+                onClick: () => handleViewOrder(row),
+              },
+              {
+                icon: Edit,
+                label: tOrders("actions.updateCustomer.title"),
+                onClick: () => handleUpdateCustomer(row),
+              },
+              canViewAuditLog && auditLogAction(row.id),
+              hasPendingInvoice && {
+                icon: Receipt,
+                label: tOrders("actions.issueInvoice.title"),
+                onClick: () => handleConfirmIssueInvoice(row),
+                visible: canIssueInvoice(row),
+              },
+              hasPrintableInvoice && {
+                disabledReason: printInvoiceBlockedBy(row)
+                  ? printInvoiceTooltip(row)
+                  : undefined,
+                icon: Print,
+                label: printInvoiceTooltip(row),
+                loading: pendingInvoicePrintOrderIds.has(row.id),
+                onClick: () => handleConfirmPrintInvoice(row),
+                visible: canPrintInvoice(row),
+              },
+              hasPrintableDetail && {
+                disabledReason: printDetailBlockedReason ?? undefined,
+                icon: ListAlt,
+                label: tOrders("actions.printDetail.title"),
+                loading: pendingDetailPrintOrderIds.has(row.id),
+                onClick: () => void handlePrintDetail(row),
+                visible: row.detailPrintable,
+              },
+              hasUnresolvedInvoicePrint && {
+                color: "error",
+                icon: FactCheck,
+                label: tOrders("actions.resolveInvoicePrint.title"),
+                onClick: () => handleResolveInvoicePrint(row),
+                visible: canResolveInvoicePrint(row),
+              },
+              hasCancellableInvoicePrint && {
+                icon: CancelScheduleSend,
+                label: tOrders("actions.cancelInvoicePrint.title"),
+                loading: pendingInvoicePrintOrderIds.has(row.id),
+                onClick: () => void handleCancelInvoicePrint(row),
+                visible: canCancelInvoicePrint(row),
+              },
+              hasResettableInvoicePrint && {
+                icon: RestartAlt,
+                label: tOrders("actions.resetInvoicePrint.title"),
+                onClick: () => handleConfirmResetInvoicePrint(row),
+                visible: canResetInvoicePrint(row),
+              },
+              hasVoidableInvoice && {
+                icon: Block,
+                label: tOrders("actions.voidInvoice.title"),
+                onClick: () => handleConfirmVoidInvoice(row),
+                visible: canVoidInvoice(row),
+              },
+              hasRefundable && {
+                icon: CurrencyExchange,
+                label: tOrders("actions.refund.title"),
+                onClick: () => handleRefund(row),
+                visible: row.refundable,
+              },
+              ...(hasTransitions
+                ? TRANSITION_SLOTS.map((directions): RowAction => {
+                    const transition = row.availableTransitions.find(
+                      ({ direction }) => directions.includes(direction),
+                    );
+                    const direction = transition?.direction || directions[0];
 
-                  handleViewOrder(row);
-                }}
-                size="small"
-              >
-                <ReceiptLong fontSize="small" />
-              </IconButton>
-            </Tooltip>
-            <Tooltip title={tOrders("actions.updateCustomer.title")}>
-              <IconButton
-                onClick={(event) => {
-                  event.stopPropagation();
-
-                  handleUpdateCustomer(row);
-                }}
-                size="small"
-              >
-                <Edit fontSize="small" />
-              </IconButton>
-            </Tooltip>
-            {canViewAuditLog && <AuditLogButton resourceId={row.id} />}
-            {hasPendingInvoice && (
-              <Tooltip title={tOrders("actions.issueInvoice.title")}>
-                <StyledIconButton
-                  onClick={(event) => {
-                    event.stopPropagation();
-
-                    if (canIssueInvoice(row)) handleConfirmIssueInvoice(row);
-                  }}
-                  size="small"
-                  visible={canIssueInvoice(row)}
-                >
-                  <Receipt fontSize="small" />
-                </StyledIconButton>
-              </Tooltip>
-            )}
-            {hasPrintableInvoice && (
-              <Tooltip title={printInvoiceTooltip(row)}>
-                <span>
-                  <StyledIconButton
-                    disabled={!!printInvoiceBlockedBy(row)}
-                    loading={pendingInvoicePrintOrderIds.has(row.id)}
-                    onClick={(event) => {
-                      event.stopPropagation();
-
-                      if (canPrintInvoice(row)) handleConfirmPrintInvoice(row);
-                    }}
-                    size="small"
-                    visible={canPrintInvoice(row)}
-                  >
-                    <Print fontSize="small" />
-                  </StyledIconButton>
-                </span>
-              </Tooltip>
-            )}
-            {hasPrintableDetail && (
-              <Tooltip
-                title={
-                  printDetailBlockedReason ??
-                  tOrders("actions.printDetail.title")
-                }
-              >
-                <span>
-                  <StyledIconButton
-                    disabled={!!printDetailBlockedReason}
-                    loading={pendingDetailPrintOrderIds.has(row.id)}
-                    onClick={(event) => {
-                      event.stopPropagation();
-
-                      if (row.detailPrintable) void handlePrintDetail(row);
-                    }}
-                    size="small"
-                    visible={row.detailPrintable}
-                  >
-                    <ListAlt fontSize="small" />
-                  </StyledIconButton>
-                </span>
-              </Tooltip>
-            )}
-            {hasUnresolvedInvoicePrint && (
-              <Tooltip title={tOrders("actions.resolveInvoicePrint.title")}>
-                <StyledIconButton
-                  color="error"
-                  onClick={(event) => {
-                    event.stopPropagation();
-
-                    if (canResolveInvoicePrint(row))
-                      handleResolveInvoicePrint(row);
-                  }}
-                  size="small"
-                  visible={canResolveInvoicePrint(row)}
-                >
-                  <FactCheck fontSize="small" />
-                </StyledIconButton>
-              </Tooltip>
-            )}
-            {hasCancellableInvoicePrint && (
-              <Tooltip title={tOrders("actions.cancelInvoicePrint.title")}>
-                <StyledIconButton
-                  onClick={(event) => {
-                    event.stopPropagation();
-
-                    if (canCancelInvoicePrint(row))
-                      void handleCancelInvoicePrint(row);
-                  }}
-                  loading={pendingInvoicePrintOrderIds.has(row.id)}
-                  size="small"
-                  visible={canCancelInvoicePrint(row)}
-                >
-                  <CancelScheduleSend fontSize="small" />
-                </StyledIconButton>
-              </Tooltip>
-            )}
-            {hasResettableInvoicePrint && (
-              <Tooltip title={tOrders("actions.resetInvoicePrint.title")}>
-                <StyledIconButton
-                  onClick={(event) => {
-                    event.stopPropagation();
-
-                    if (canResetInvoicePrint(row))
-                      handleConfirmResetInvoicePrint(row);
-                  }}
-                  size="small"
-                  visible={canResetInvoicePrint(row)}
-                >
-                  <RestartAlt fontSize="small" />
-                </StyledIconButton>
-              </Tooltip>
-            )}
-            {hasVoidableInvoice && (
-              <Tooltip title={tOrders("actions.voidInvoice.title")}>
-                <StyledIconButton
-                  onClick={(event) => {
-                    event.stopPropagation();
-
-                    if (canVoidInvoice(row)) handleConfirmVoidInvoice(row);
-                  }}
-                  size="small"
-                  visible={canVoidInvoice(row)}
-                >
-                  <Block fontSize="small" />
-                </StyledIconButton>
-              </Tooltip>
-            )}
-            {hasRefundable && (
-              <Tooltip title={tOrders("actions.refund.title")}>
-                <StyledIconButton
-                  onClick={(event) => {
-                    event.stopPropagation();
-
-                    if (row.refundable) handleRefund(row);
-                  }}
-                  size="small"
-                  visible={row.refundable}
-                >
-                  <CurrencyExchange fontSize="small" />
-                </StyledIconButton>
-              </Tooltip>
-            )}
-            {hasTransitions &&
-              TRANSITION_SLOTS.map((directions) => {
-                const transition = row.availableTransitions.find(
-                  ({ direction }) => directions.includes(direction),
-                );
-                const direction = transition?.direction || directions[0];
-                const Icon = DIRECTION_ICONS[direction];
-                const color =
-                  direction === "cancel"
-                    ? "error"
-                    : transition && STATUS_COLORS[transition.toStatus];
-
-                return (
-                  <Tooltip
-                    key={directions[0]}
-                    title={
-                      transition
+                    return {
+                      color:
+                        direction === "cancel"
+                          ? "error"
+                          : transition && STATUS_COLORS[transition.toStatus],
+                      icon: DIRECTION_ICONS[direction],
+                      label: transition
                         ? tOrders.markup(
                             `actions.updateStatus.title.${transition.direction}`,
                             {
@@ -471,26 +370,17 @@ const Orders = ({
                               statusText: (chunks) => chunks,
                             },
                           )
-                        : ""
-                    }
-                  >
-                    <StyledIconButton
-                      color={color}
-                      onClick={(event) => {
-                        event.stopPropagation();
-
+                        : "",
+                      onClick: () => {
                         if (transition)
                           handleConfirmStatusAction(row, transition);
-                      }}
-                      size="small"
-                      visible={!!transition}
-                    >
-                      <Icon fontSize="small" />
-                    </StyledIconButton>
-                  </Tooltip>
-                );
-              })}
-          </StyledStack>
+                      },
+                      visible: !!transition,
+                    };
+                  })
+                : []),
+            ]}
+          />
         ),
         resizable: false,
         sortable: false,
@@ -658,6 +548,7 @@ const Orders = ({
       },
     ],
     [
+      auditLogAction,
       canViewAuditLog,
       dateFilterOperators,
       enumFilterOperators,
@@ -700,6 +591,14 @@ const Orders = ({
     <DataGrid
       {...DATA_GRID_PROPS}
       apiRef={apiRef}
+      cardFields={[
+        "orderNumber",
+        "createdAt",
+        "orderStatus",
+        "customerName",
+        "pickupTime",
+        "total",
+      ]}
       columns={columns}
       filterMode="server"
       filterModel={filterModel}

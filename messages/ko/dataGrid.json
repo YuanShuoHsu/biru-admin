@@ -1,4 +1,8 @@
 {
+  "card": {
+    "showLess": "항목 접기",
+    "showMore": "모든 항목 보기"
+  },
   "overlays": {
     "manageColumns": "열 관리",
     "noColumns": "열이 없습니다.",

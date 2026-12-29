@@ -1,4 +1,8 @@
 {
+  "card": {
+    "showLess": "項目を折りたたむ",
+    "showMore": "すべての項目を表示"
+  },
   "overlays": {
     "manageColumns": "列を管理",
     "noColumns": "列がありません。",
