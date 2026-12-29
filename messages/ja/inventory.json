@@ -15,7 +15,7 @@
     "hint": {
       "ingredients": "繁体字中国語の名前で照合し、同じ名前があれば更新、なければ追加します。ファイルにない食材は削除されません。更新時、任意の列を空欄にすると元の値のままになります。1 行でもエラーがあると、ファイル全体が保存されません。期首在庫（inventoryLevel）は新しく追加する食材にのみ使用します。既存の食材ではこの列を空欄にし、棚卸で調整してください。入力するとエラーになります。表示の列には true または false を入力します。アレルゲン（allergens）は Milk などのコード、産地（porkOrigins、beefOrigins）は US などの 2 文字の国コードを入力し、複数の値は読点か改行で区切ってください。パッケージの表示を確認した食材は、labelsConfirmed に true を入力してください。自家製食材は、recipe に元のレシピの繁体字中国語の名前を入力し、仕入れ・保存日数・表示の列は空欄にしてください。別のレシピを入力するとそのレシピに紐づけ直されるため、プレビューの「元の紐づけ先レシピ」を確認してください。仕入れ・保存日数・表示が登録済みの既存の仕入れ食材は、食材ページで自家製に変更してください。",
       "recipes": "繁体字中国語の名前で照合し、同じ名前があれば更新、なければ追加します。ファイルにないレシピは削除されません。更新時、任意の列を空欄にすると元の値のままになります。材料（ingredients）を入力すると一覧全体が置き換わり、ファイルに書かれていない材料は削除されるため、プレビューの「削除される材料」を確認してください。カスタマイズ（modifier）を入力するとその項目に紐づけ直されるため、プレビューの「元の紐づけ先カスタマイズ」を確認してください。メニュー品目と同じ名前のレシピは自動でその品目に紐づき、このページには表示されません。1 行でもエラーがあると、ファイル全体が保存されません。",
-      "suppliers": "仕入先名で照合し、同じ名前があれば更新、なければ追加します。ファイルにない仕入先は削除されません。更新時、任意の列を空欄にすると元の値のままになります。1 行でもエラーがあると、ファイル全体が保存されません。"
+      "suppliers": "仕入先名で照合し、同じ名前があれば更新、なければ追加します。ファイルにない仕入先は削除されません。更新時、任意の列を空欄にすると元の値のままになります。1 行でもエラーがあると、ファイル全体が保存されません。支払条件（paymentTerms）には onDelivery（入荷時払い）、netDays（入荷後の固定日数）、monthEnd（月締め）のいずれかを入力し、後の 2 つは支払日数（paymentTermDays）も入力してください。"
     },
     "message": "エラー内容",
     "name": "名前",
@@ -279,12 +279,29 @@
   "label": "在庫",
   "lots": {
     "actions": {
+      "discard": {
+        "confirm": "使用停止中の <bold>{name}</bold> を廃棄しますか？同じ入荷、または同じ仕入先ロット番号の使用停止中のロットもまとめて廃棄し、理由は「問題のある食材」として記録します。",
+        "success": "使用停止中の {name} を廃棄しました",
+        "title": "ロットを廃棄"
+      },
+      "hold": {
+        "confirm": "この <bold>{name}</bold> のロットを使用停止にしますか？同じ入荷（開封済みを含む）、または同じ仕入先ロット番号のロットもまとめて停止し、使用も利用可能在庫への計上もしなくなります。現物は分けて保管し、わかるように表示してください。",
+        "success": "{name} のロットを使用停止にしました",
+        "title": "ロットを使用停止"
+      },
+      "label": "操作",
       "openPackage": {
         "confirm": "<bold>{name}</bold> を 1 パッケージ開封しますか？最も早く期限が切れる未開封のロットを開封し、消費期限を開封後の保存日数から算出した日付に変更します。ただし元の消費期限より遅くはなりません。",
         "success": "{name} を 1 パッケージ開封しました",
         "title": "1 パッケージ開封"
+      },
+      "release": {
+        "confirm": "この <bold>{name}</bold> のロットに問題がないことを確認し、使用停止を解除しますか？まとめて停止したロットも一緒に解除されます。",
+        "success": "{name} の使用停止を解除しました",
+        "title": "使用停止を解除"
       }
     },
+    "affectedItems": "使用停止中のロットがあります。この食材を使う商品：{items}。自動では販売停止になりません。ほかのロットで足りない場合は、売り切れに変更してください。",
     "createdAt": {
       "label": "入庫日時"
     },
@@ -292,6 +309,22 @@
       "expired": "期限切れ",
       "label": "消費期限",
       "today": "本日期限"
+    },
+    "heldAt": {
+      "label": "停止日時"
+    },
+    "heldByEmail": {
+      "label": "停止した人のメール"
+    },
+    "heldByName": {
+      "label": "停止した人"
+    },
+    "heldQuantity": {
+      "label": "停止中の量"
+    },
+    "holdReason": {
+      "label": "停止理由",
+      "required": "停止理由は必須です。"
     },
     "label": "ロット",
     "openedAt": {
@@ -505,11 +538,18 @@
         "helperText": "未入力の場合は送信時刻になります"
       },
       "suggestions": "在庫僅少の食材 {count} 件を追加",
+      "supplierLotNumber": {
+        "helperText": "問題が起きたときにロットを特定できるよう、包装の番号を入力してください。表示がない場合は空欄にします"
+      },
       "undeliveredOrders": "この仕入先には、まだすべて入荷していない発注書があります。その分の入荷であれば、発注書の「入荷を検品」から記録してください。ここで記録すると発注書が完了にならず、その食材は今後、発注書の下書きに自動で追加されません：",
       "unit": {
         "label": "単位",
         "packages": "パッケージ（1 パッケージ {quantity}）"
       }
+    },
+    "invoiceMissing": {
+      "label": "インボイス",
+      "yes": "インボイス未着"
     },
     "itemCount": {
       "label": "品目数"
@@ -523,6 +563,10 @@
     },
     "receivedAt": {
       "label": "入荷日時"
+    },
+    "supplierBill": {
+      "billed": "登録済み、買掛金を表示",
+      "unbilled": "未登録、買掛金へ移動"
     },
     "supplierName": {
       "label": "仕入先"
@@ -676,6 +720,122 @@
     }
   },
   "reorder": "並び替え",
+  "supplierBills": {
+    "actions": {
+      "create": {
+        "success": "請求書を登録しました",
+        "title": "請求書を登録"
+      },
+      "delete": {
+        "confirm": "<bold>{name}</bold> のこの請求書を削除しますか？含まれる入荷は未登録に戻ります。30 日以内であれば「最近削除した項目」から復元できます。",
+        "success": "請求書を削除しました",
+        "title": "請求書を削除"
+      },
+      "label": "操作",
+      "pay": {
+        "description": "<bold>{name}</bold> へ {amount} を支払い。ここでは支払いを記録するだけで、送金は行いません。",
+        "success": "支払済みにしました",
+        "title": "支払済みにする"
+      },
+      "unpay": {
+        "confirm": "<bold>{name}</bold> のこの請求書を未払いに戻しますか？支払日と支払方法は消去されます。",
+        "success": "未払いに戻しました",
+        "title": "未払いに戻す"
+      },
+      "update": {
+        "success": "請求書を更新しました",
+        "title": "請求書を編集"
+      }
+    },
+    "createdByName": {
+      "label": "登録者"
+    },
+    "dueOn": {
+      "label": "支払期限",
+      "required": "支払期限を入力するか、先に仕入先の支払条件を設定してください。",
+      "suggested": "支払条件では {date}。未入力の場合はこの日付になります"
+    },
+    "filingPeriod": {
+      "helperText": "このインボイスを実際に申告する期。遅れて届いた場合は後の期に変更できます",
+      "label": "申告期"
+    },
+    "inputTaxDeductible": {
+      "column": "控除可",
+      "hint": "店舗の統一番号がない場合や、接待・従業員福利に使う場合は控除できないため、チェックしないでください。",
+      "label": "インボイスに店舗の統一番号があり、仕入税額を控除できる"
+    },
+    "invoiceDate": {
+      "label": "インボイス日付"
+    },
+    "invoiceNumber": {
+      "helperText": "まだ届いていない場合は空欄にし、届いたら追記してください",
+      "label": "インボイス番号"
+    },
+    "label": "買掛金",
+    "list": "請求書",
+    "note": {
+      "label": "メモ"
+    },
+    "paidOn": {
+      "label": "支払日"
+    },
+    "payables": {
+      "nextDueOn": "直近の支払期限",
+      "overdueAmount": "期限超過額",
+      "unbilledCost": "未登録の入荷合計",
+      "unbilledReceiptCount": "未登録の入荷",
+      "unpaidAmount": "未払額"
+    },
+    "paymentMethod": {
+      "label": "支払方法",
+      "options": {
+        "bankTransfer": "銀行振込",
+        "cash": "現金",
+        "check": "小切手",
+        "creditCard": "クレジットカード",
+        "other": "その他"
+      }
+    },
+    "receiptCount": {
+      "label": "入荷件数"
+    },
+    "receipts": {
+      "empty": "未登録の入荷はありません",
+      "helperText": "この請求書に含まれる入荷を選択します。月締めの場合は複数選択できます",
+      "label": "入荷",
+      "selectAll": "入荷 {count} 件をすべて選択"
+    },
+    "receiptsTotalCost": {
+      "differs": "入荷は登録単価で {cost} となり、税込金額と {difference} の差があります。数量や価格をご確認ください。このまま保存もできます。",
+      "hint": "入荷は登録単価で {cost} です（比較用）。",
+      "label": "入荷合計"
+    },
+    "status": {
+      "label": "状態",
+      "options": {
+        "overdue": "期限超過",
+        "paid": "支払済み",
+        "unpaid": "未払い"
+      }
+    },
+    "supplierName": {
+      "label": "仕入先"
+    },
+    "taxAmount": {
+      "helperText": "インボイスの税額を入力し、ない場合は 0 を入力してください",
+      "label": "税額"
+    },
+    "totalAmount": {
+      "helperText": "インボイスまたは請求書の合計を入力してください",
+      "label": "税込金額"
+    },
+    "untaxedAmount": {
+      "label": "税抜金額"
+    }
+  },
+  "supplierLotNumber": {
+    "label": "仕入先ロット番号"
+  },
   "suppliers": {
     "actions": {
       "batchDeleteSupplier": {
@@ -726,6 +886,31 @@
     "note": {
       "label": "備考",
       "placeholder": "備考を入力してください"
+    },
+    "paymentTermDays": {
+      "hint": {
+        "monthEnd": "入荷月の月末から数え、30 日を 1 か月とします。0 は当月末、30 は翌月末、45 は翌月末の 15 日後",
+        "netDays": "入荷日から数える日数"
+      },
+      "label": "支払日数"
+    },
+    "paymentTerms": {
+      "helperText": "請求書の支払期限の計算に使います",
+      "label": "支払条件",
+      "none": "未設定",
+      "options": {
+        "monthEnd": "月締め",
+        "netDays": "入荷後の固定日数",
+        "onDelivery": "入荷時払い"
+      },
+      "summary": {
+        "monthEnd": "月締め {days} 日",
+        "netDays": "入荷後 {days} 日",
+        "onDelivery": "入荷時払い"
+      }
+    },
+    "taxId": {
+      "label": "統一番号"
     },
     "telephone": {
       "label": "電話番号",
@@ -793,7 +978,9 @@
         "restore": "返品戻し",
         "batch": "仕込み",
         "waste": "廃棄",
-        "receive": "入荷"
+        "receive": "入荷",
+        "hold": "ロットの使用停止",
+        "release": "使用停止の解除"
       }
     },
     "unitCost": {
@@ -806,6 +993,7 @@
         "spilled": "こぼした",
         "madeWrong": "作り間違い",
         "damaged": "破損",
+        "unsafe": "問題のある食材",
         "other": "その他"
       },
       "placeholder": "廃棄理由を選択してください"

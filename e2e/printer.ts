@@ -37,3 +37,36 @@ export const pollPrinter = async ({
 
   return polled.text();
 };
+
+const LABEL_PRINTER_URL = `${API_URL}/api/printers/cloudprnt`;
+
+// 扮演 Star 標籤機輪詢一次，回傳要它來拿的工作
+export const pollLabelPrinter = async (
+  { password, username }: { password: string; username: string },
+  statusCode = "200%20OK",
+) => {
+  const headers = {
+    Authorization: `Basic ${Buffer.from(`${username}:${password}`).toString("base64")}`,
+  };
+  const polled = await fetch(LABEL_PRINTER_URL, {
+    body: JSON.stringify({ printerMAC: "00:11:e5:06:04:ff", statusCode }),
+    headers: { ...headers, "Content-Type": "application/json" },
+    method: "POST",
+  });
+  if (!polled.ok) throw new Error(`label poll failed: ${polled.status}`);
+  const { jobToken } = (await polled.json()) as { jobToken?: string };
+  if (!jobToken) return null;
+
+  return async () => {
+    const image = await fetch(
+      `${LABEL_PRINTER_URL}?${new URLSearchParams({ token: jobToken, type: "image/png" })}`,
+      { headers },
+    );
+    if (!image.ok) throw new Error(`label download failed: ${image.status}`);
+    await image.arrayBuffer();
+    await fetch(
+      `${LABEL_PRINTER_URL}?${new URLSearchParams({ code: "OK", token: jobToken })}`,
+      { headers, method: "DELETE" },
+    );
+  };
+};

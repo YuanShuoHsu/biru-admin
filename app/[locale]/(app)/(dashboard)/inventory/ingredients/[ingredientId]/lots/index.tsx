@@ -8,6 +8,11 @@ import { enqueueSnackbar } from "notistack";
 import { useCallback, useMemo } from "react";
 import useSWR from "swr";
 
+import LotHoldDialog, {
+  LOT_HOLD_FORM_ID,
+  type LotHoldAction,
+} from "./LotHoldDialog";
+
 import StockCell from "../../../StockCell";
 
 import DataGrid from "@/components/DataGrid";
@@ -20,14 +25,32 @@ import { useFormatMoney } from "@/hooks/useFormatMoney";
 
 import { apiClient } from "@/lib/api-client";
 
-import { ContentCut } from "@mui/icons-material";
-import { Button, Chip, DialogContentText, Link, Stack } from "@mui/material";
+import {
+  Block,
+  CheckCircleOutlined,
+  ContentCut,
+  DeleteOutlined,
+} from "@mui/icons-material";
+import {
+  Alert,
+  Button,
+  Chip,
+  DialogContentText,
+  IconButton,
+  Link,
+  Stack,
+  Tooltip,
+} from "@mui/material";
 import { styled } from "@mui/material/styles";
 import type { GridColDef, GridRenderCellParams } from "@mui/x-data-grid";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
-import type { Ingredient, IngredientLot } from "@/types/inventory";
+import type {
+  Ingredient,
+  IngredientLot,
+  IngredientMenuItem,
+} from "@/types/inventory";
 
 import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
@@ -44,6 +67,11 @@ const ToolbarStack = styled(Stack)(({ theme }) => ({
   gap: theme.spacing(2),
 }));
 
+const ActionsStack = styled(Stack)({
+  height: "100%",
+  alignItems: "center",
+});
+
 const ExpiryStack = styled(Stack)(({ theme }) => ({
   height: "100%",
   alignItems: "center",
@@ -51,7 +79,9 @@ const ExpiryStack = styled(Stack)(({ theme }) => ({
 }));
 
 interface IngredientLotsProps {
+  canHoldLot?: boolean;
   canOpenPackage?: boolean;
+  canResolveHold?: boolean;
   canViewPurchasing?: boolean;
   ingredient?: Ingredient;
   loading?: boolean;
@@ -60,7 +90,9 @@ interface IngredientLotsProps {
 }
 
 const IngredientLots = ({
+  canHoldLot = false,
   canOpenPackage = false,
+  canResolveHold = false,
   canViewPurchasing = false,
   ingredient,
   loading = false,
@@ -86,6 +118,12 @@ const IngredientLots = ({
     !loading && ingredient && `/api/ingredients/${ingredient.id}/lots`,
     (url: string) => fetcher<IngredientLot[]>(url),
     { fallbackData: initialLots },
+  );
+
+  const hasHeldLot = rows.some(({ heldAt }) => heldAt);
+
+  const { data: affectedItems = [] } = useSWR<IngredientMenuItem[]>(
+    ingredient && hasHeldLot && `/api/ingredients/${ingredient.id}/menu-items`,
   );
 
   const today = dayjs().tz(PLATFORM_TIMEZONE).format("YYYY-MM-DD");
@@ -125,6 +163,27 @@ const IngredientLots = ({
     });
   }, [ingredient, locale, mutate, setDialog, tInventory]);
 
+  const handleLotHold = useCallback(
+    (action: LotHoldAction, lot: IngredientLot) => {
+      if (!ingredient) return;
+
+      setDialog({
+        content: (
+          <LotHoldDialog
+            action={action}
+            ingredient={ingredient}
+            lot={lot}
+            mutate={mutate}
+          />
+        ),
+        formId: LOT_HOLD_FORM_ID,
+        open: true,
+        title: tInventory(`lots.actions.${action}.title`),
+      });
+    },
+    [ingredient, mutate, setDialog, tInventory],
+  );
+
   const columns = useMemo<GridColDef[]>(
     () => [
       {
@@ -155,6 +214,26 @@ const IngredientLots = ({
           ),
       },
       {
+        field: "supplierLotNumber",
+        headerName: tInventory("supplierLotNumber.label"),
+        renderCell: renderEmptyableCell,
+      },
+      ...(hasHeldLot
+        ? [
+            {
+              field: "heldQuantity",
+              headerName: tInventory("lots.heldQuantity.label"),
+              renderCell: ({ value }: GridRenderCellParams<IngredientLot>) =>
+                value && ingredient ? (
+                  <StockCell ingredient={ingredient} quantity={Number(value)} />
+                ) : (
+                  <EmptyCell />
+                ),
+              type: "number" as const,
+            },
+          ]
+        : []),
+      {
         field: "remaining",
         headerName: tInventory("lots.remaining.label"),
         renderCell: ({ value }: GridRenderCellParams<IngredientLot>) =>
@@ -163,6 +242,49 @@ const IngredientLots = ({
           ),
         type: "number",
       },
+      ...(canHoldLot || canResolveHold
+        ? [
+            {
+              field: "actions",
+              headerName: tInventory("lots.actions.label"),
+              renderCell: ({ row }: GridRenderCellParams<IngredientLot>) => (
+                <ActionsStack direction="row">
+                  {!row.heldAt && canHoldLot && !ingredient?.unlimitedStock && (
+                    <Tooltip title={tInventory("lots.actions.hold.title")}>
+                      <IconButton
+                        onClick={() => handleLotHold("hold", row)}
+                        size="small"
+                      >
+                        <Block fontSize="small" />
+                      </IconButton>
+                    </Tooltip>
+                  )}
+                  {row.heldAt && canResolveHold && (
+                    <>
+                      <Tooltip title={tInventory("lots.actions.release.title")}>
+                        <IconButton
+                          onClick={() => handleLotHold("release", row)}
+                          size="small"
+                        >
+                          <CheckCircleOutlined fontSize="small" />
+                        </IconButton>
+                      </Tooltip>
+                      <Tooltip title={tInventory("lots.actions.discard.title")}>
+                        <IconButton
+                          color="error"
+                          onClick={() => handleLotHold("discard", row)}
+                          size="small"
+                        >
+                          <DeleteOutlined fontSize="small" />
+                        </IconButton>
+                      </Tooltip>
+                    </>
+                  )}
+                </ActionsStack>
+              ),
+            },
+          ]
+        : []),
       {
         field: "quantity",
         headerName: tInventory("lots.quantity.label"),
@@ -235,6 +357,34 @@ const IngredientLots = ({
         headerName: tInventory("lots.openedByEmail.label"),
         renderCell: renderEmptyableCell,
       },
+      ...(hasHeldLot
+        ? [
+            {
+              field: "heldAt",
+              headerName: tInventory("lots.heldAt.label"),
+              renderCell: renderEmptyableCell,
+              valueFormatter: (value: IngredientLot["heldAt"]) =>
+                value ? format.dateTime(new Date(value), "short") : "",
+            },
+            {
+              field: "holdReason",
+              headerName: tInventory("lots.holdReason.label"),
+              renderCell: renderEmptyableCell,
+            },
+            {
+              field: "heldByName",
+              headerName: tInventory("lots.heldByName.label"),
+              renderCell: renderEmptyableCell,
+              valueGetter: (value: string | null, row: IngredientLot) =>
+                row.heldAt ? (value ?? tCommon("deletedAccount")) : null,
+            },
+            {
+              field: "heldByEmail",
+              headerName: tInventory("lots.heldByEmail.label"),
+              renderCell: renderEmptyableCell,
+            },
+          ]
+        : []),
       {
         field: "createdAt",
         headerName: tInventory("lots.createdAt.label"),
@@ -243,9 +393,13 @@ const IngredientLots = ({
       },
     ],
     [
+      canHoldLot,
+      canResolveHold,
       canViewPurchasing,
       format,
       formatMoney,
+      handleLotHold,
+      hasHeldLot,
       ingredient,
       organizationSlug,
       tCommon,
@@ -273,6 +427,17 @@ const IngredientLots = ({
             </Button>
           </ToolbarStack>
         )}
+      {affectedItems.length > 0 && (
+        <Alert severity="warning">
+          {tInventory("lots.affectedItems", {
+            items: format.list([
+              ...new Set(
+                affectedItems.map(({ name }) => localize(name, locale)),
+              ),
+            ]),
+          })}
+        </Alert>
+      )}
       <DataGrid
         {...DATA_GRID_PROPS}
         columns={columns}

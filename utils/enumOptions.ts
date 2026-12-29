@@ -37,7 +37,10 @@ import {
   payrollEarningCategoryValues,
   payrollStatementStatusValues,
   prepaidIssueStatusValues,
+  paymentTermsValues,
   purchaseOrderStatusValues,
+  supplierBillStatusValues,
+  supplierPaymentMethodValues,
   quantBotExecutorValues,
   quantBotModeValues,
   quantBotStatusValues,
@@ -278,6 +281,28 @@ export const getPurchaseOrderEnumOptions = (
 ) => ({
   status: purchaseOrderStatusValues.map((value) => ({
     label: tInventory(`purchaseOrders.status.options.${value}`),
+    value,
+  })),
+});
+
+export const getSupplierBillEnumOptions = (
+  tInventory: ReturnType<typeof useTranslations<"inventory">>,
+) => ({
+  paymentMethod: supplierPaymentMethodValues.map((value) => ({
+    label: tInventory(`supplierBills.paymentMethod.options.${value}`),
+    value,
+  })),
+  status: supplierBillStatusValues.map((value) => ({
+    label: tInventory(`supplierBills.status.options.${value}`),
+    value,
+  })),
+});
+
+export const getSupplierEnumOptions = (
+  tInventory: ReturnType<typeof useTranslations<"inventory">>,
+) => ({
+  paymentTerms: paymentTermsValues.map((value) => ({
+    label: tInventory(`suppliers.paymentTerms.options.${value}`),
     value,
   })),
 });

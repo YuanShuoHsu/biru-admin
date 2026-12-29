@@ -34,7 +34,9 @@ export const generateMetadata = async ({
 };
 
 interface IngredientLotsContentProps {
+  canHoldLot: boolean;
   canOpenPackage: boolean;
+  canResolveHold: boolean;
   canViewPurchasing: boolean;
   ingredient: Ingredient;
   lots: Promise<FetchResult<IngredientLot[]>>;
@@ -77,11 +79,14 @@ const IngredientLotsPage = async ({
 
   const memberRole = await getMemberRole(organization.id);
 
-  const canOpenPackage =
+  const canRecordTransaction =
     !organization.closedAt &&
     hasRolePermission(memberRole, {
       inventoryTransaction: ["create"],
     });
+  const canResolveHold =
+    !organization.closedAt &&
+    hasRolePermission(memberRole, { inventory: ["update"] });
   const canViewPurchasing = hasRolePermission(memberRole, {
     purchasing: ["read"],
   });
@@ -91,7 +96,9 @@ const IngredientLotsPage = async ({
   return (
     <Suspense fallback={<IngredientLots loading />}>
       <IngredientLotsContent
-        canOpenPackage={canOpenPackage}
+        canHoldLot={canRecordTransaction}
+        canOpenPackage={canRecordTransaction}
+        canResolveHold={canResolveHold}
         canViewPurchasing={canViewPurchasing}
         ingredient={ingredient}
         lots={lots}

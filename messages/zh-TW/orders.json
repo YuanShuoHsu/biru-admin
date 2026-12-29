@@ -162,6 +162,17 @@
   "board": {
     "cashDue": "應收現金 {amount}",
     "empty": "目前沒有訂單",
+    "serviceCalls": {
+      "accept": "我來處理",
+      "accepted": "{name} 正在處理",
+      "complete": "完成",
+      "sound": "點「開始」後，客人呼叫店員時會播放提示音",
+      "start": "開始",
+      "type": {
+        "assistance": "需要協助",
+        "cleaning": "需要清潔"
+      }
+    },
     "title": "訂單看板"
   },
   "confirmationNumber": "訂單編號",
@@ -211,6 +222,13 @@
         "meal": "免費員工餐，時價 {amount}"
       },
       "title": "訂單明細"
+    },
+    "labels": {
+      "notPrinted": "尚未列印",
+      "reprint": "補印",
+      "reprintAll": "全部補印",
+      "success": "已將杯貼送到標籤機",
+      "title": "杯貼"
     },
     "notifications": {
       "endpoint": {
@@ -316,6 +334,18 @@
     "title": "廚房出單"
   },
   "label": "訂單",
+  "labelPrinter": {
+    "neverSeen": "尚未連線過",
+    "offline": "標籤機離線",
+    "problem": {
+      "coverOpen": "標籤機上蓋未關",
+      "other": "標籤機異常",
+      "paperJam": "標籤機卡紙",
+      "paperLow": "標籤機紙快用完",
+      "paperOut": "標籤機缺紙"
+    },
+    "tooltip": "最後連線：{lastSeenAt}。恢復後會補印 30 分鐘內開始製作的杯貼。"
+  },
   "list": {
     "label": "訂單列表"
   },

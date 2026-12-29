@@ -16,6 +16,7 @@ interface RouteParam {
   partnerCommissionPlanId: string;
   partnerId: string;
   prepaidPlanId: string;
+  emailCampaignId: string;
   promotionId: string;
   recipeId: string;
   sectionId: string;
