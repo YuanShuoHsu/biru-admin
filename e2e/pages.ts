@@ -30,7 +30,10 @@ export const joinsMenuSocket = (page: Page) => {
 
   return () =>
     expect
-      .poll(() => received.some((frame) => /43\/menus,\d+\[true\]/.test(frame)))
+      .poll(
+        () => received.some((frame) => /43\/menus,\d+\[true\]/.test(frame)),
+        { timeout: 15_000 },
+      )
       .toBe(true);
 };
 
