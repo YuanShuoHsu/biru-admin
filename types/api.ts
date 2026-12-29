@@ -7114,7 +7114,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** 還能報到的過號號碼牌（門市的候位取號平板） */
+    /** 還能報到的過號號碼牌（門市的平板） */
     get: operations["WaitlistController_listNoShowTickets"];
     put?: never;
     post?: never;
@@ -7224,7 +7224,7 @@ export interface paths {
     put?: never;
     /**
      * 過號的顧客回到店內報到，重新排隊
-     * @description 須在過號後重新掃描門市現場候位 QR code，或由該門市的候位取號平板送出；帶來的號碼牌中最後結束的一張是 30 分鐘內過號、還沒報到過、且沒有其他進行中的號碼牌時，排到同組等候中的第 2 組之後，否則 ticket 為 null
+     * @description 須在過號後重新掃描門市現場候位 QR code，或由該門市的平板送出；帶來的號碼牌中最後結束的一張是 30 分鐘內過號、還沒報到過、且沒有其他進行中的號碼牌時，排到同組等候中的第 2 組之後，否則 ticket 為 null
      */
     post: operations["WaitlistController_rejoin"];
     delete?: never;
@@ -21566,6 +21566,12 @@ export interface components {
     NoShowWaitlistTicketDto: {
       id: string;
       /**
+       * Format: date-time
+       * @description 取號時間
+       */
+      createdAt: string;
+      partySize: number;
+      /**
        * @description 電話末 3 碼
        * @example 678
        */
@@ -21583,6 +21589,12 @@ export interface components {
     };
     CalledWaitlistTicketDto: {
       id: string;
+      /**
+       * Format: date-time
+       * @description 取號時間
+       */
+      createdAt: string;
+      partySize: number;
       /**
        * @description 電話末 3 碼
        * @example 678

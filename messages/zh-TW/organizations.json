@@ -782,10 +782,10 @@
     },
     "purpose": {
       "label": "用途",
-      "order": "點餐",
+      "order": "點餐與候位取號",
       "waitlist": "候位取號",
       "helperText": {
-        "order": "只能內用或外帶點餐，不能取號",
+        "order": "可以內用、外帶點餐，也能取候位號碼",
         "waitlist": "只能取候位號碼，不能點餐"
       }
     },
