@@ -1,10 +1,11 @@
 import { useTranslations } from "next-intl";
 
-import { Autocomplete, TextField } from "@mui/material";
+import { Autocomplete, ListItemText, TextField } from "@mui/material";
 
 interface TableNumbersFieldProps {
   error?: string;
   getOptionDisabled?: (tableNumber: number) => boolean;
+  getOptionHint?: (tableNumber: number) => string | undefined;
   onChange: (tableNumbers: number[]) => void;
   options: number[];
   value: number[];
@@ -13,6 +14,7 @@ interface TableNumbersFieldProps {
 const TableNumbersField = ({
   error,
   getOptionDisabled,
+  getOptionHint,
   onChange,
   options,
   value,
@@ -36,6 +38,14 @@ const TableNumbersField = ({
           label={tDiningTables("combinations.tables")}
           required
         />
+      )}
+      renderOption={({ key, ...props }, number) => (
+        <li key={key} {...props}>
+          <ListItemText
+            primary={tDiningTables("table", { number })}
+            secondary={getOptionHint?.(number)}
+          />
+        </li>
       )}
       value={value}
     />
