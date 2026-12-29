@@ -771,10 +771,10 @@
     },
     "purpose": {
       "label": "Purpose",
-      "order": "Ordering",
+      "order": "Ordering and waitlist",
       "waitlist": "Waitlist tickets",
       "helperText": {
-        "order": "Dine-in and takeout orders only; cannot take waitlist tickets",
+        "order": "Dine-in and takeout orders, plus waitlist tickets",
         "waitlist": "Waitlist tickets only; cannot place orders"
       }
     },

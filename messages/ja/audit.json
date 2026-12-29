@@ -424,7 +424,7 @@
     "desc": "降順"
   },
   "tabletPurpose": {
-    "order": "注文",
+    "order": "注文と順番待ち発券",
     "waitlist": "順番待ち"
   },
   "target": "対象",

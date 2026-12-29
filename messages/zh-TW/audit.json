@@ -424,7 +424,7 @@
     "desc": "降序"
   },
   "tabletPurpose": {
-    "order": "點餐",
+    "order": "點餐與候位取號",
     "waitlist": "候位取號"
   },
   "target": "對象",

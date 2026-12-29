@@ -424,7 +424,7 @@
     "desc": "내림차순"
   },
   "tabletPurpose": {
-    "order": "주문",
+    "order": "주문 및 대기 번호 발급",
     "waitlist": "대기 접수"
   },
   "target": "대상",
