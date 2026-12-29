@@ -257,6 +257,45 @@
       "renameSuccess": "Renamed the station to \"{name}\""
     },
     "label": "In-store ordering",
+    "labelPrinter": {
+      "credentialsNotice": "The password is shown only once. Enter it on the label printer now.",
+      "description": "The Star mC-Label2 fetches labels straight from the system, so no computer is needed in the store. Labels print automatically when preparation of a takeout order starts, and the printer reports whether they finished.",
+      "label": "Label printer",
+      "lastSeenAt": "Last connected",
+      "neverSeen": "Not connected yet",
+      "offline": "Offline",
+      "online": "Online",
+      "password": "Password",
+      "pollInterval": "Polling interval: about {seconds} s",
+      "remove": "Remove label printer",
+      "removeConfirm": "Labels will no longer be printed, and labels waiting to print will be cancelled. Remove the label printer?",
+      "removeSuccess": "Removed the label printer",
+      "reset": "Reset label printer password",
+      "resetConfirm": "The old password stops working immediately, and the label printer can't print until you enter the new one. Reset the password?",
+      "setup": "Set up label printer",
+      "steps": "Open the label printer's Web Configuration page in a browser, enable CloudPRNT, enter the URL, user name and password below, and set the polling time to 5 seconds. Save and restart the printer. Choose die cut label as the media, and set the print width to the label width.",
+      "url": "Server URL",
+      "username": "User name"
+    },
+    "orderLabel": {
+      "autoPrint": {
+        "helperText": "When off, labels aren't printed when preparation starts.",
+        "label": "Print automatically",
+        "off": "Off",
+        "on": "On"
+      },
+      "description": "When preparation of a takeout order (counter, pickup, or drive-thru) starts, one label is printed for each cup or portion to stick on it. Dine-in orders aren't labeled.",
+      "heightMm": "Label height (mm)",
+      "label": "Takeout labels",
+      "previewAlt": "Label preview",
+      "size": {
+        "label": "Label size",
+        "value": "{width} × {height} mm (W × H)"
+      },
+      "success": "Label settings updated",
+      "update": "Set up labels",
+      "widthMm": "Label width (mm)"
+    },
     "print": {
       "allTables": "Print all table cards",
       "allTablesConfirm": "The invoice printer will print {count, plural, one {# table card} other {# table cards}} (58×90 mm), one per table, in the language you're using now. Print them?",

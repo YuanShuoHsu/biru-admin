@@ -223,6 +223,13 @@
       },
       "title": "订单明细"
     },
+    "labels": {
+      "notPrinted": "尚未打印",
+      "reprint": "补打",
+      "reprintAll": "全部补打",
+      "success": "已将杯贴发送到标签机",
+      "title": "杯贴"
+    },
     "notifications": {
       "endpoint": {
         "query": "主动向绿界查证",
@@ -327,6 +334,18 @@
     "title": "厨房出单"
   },
   "label": "订单",
+  "labelPrinter": {
+    "neverSeen": "尚未连接过",
+    "offline": "标签机离线",
+    "problem": {
+      "coverOpen": "标签机上盖未关",
+      "other": "标签机异常",
+      "paperJam": "标签机卡纸",
+      "paperLow": "标签机纸快用完",
+      "paperOut": "标签机缺纸"
+    },
+    "tooltip": "最后连接：{lastSeenAt}。恢复后会补打 30 分钟内开始制作的杯贴。"
+  },
   "list": {
     "label": "订单列表"
   },

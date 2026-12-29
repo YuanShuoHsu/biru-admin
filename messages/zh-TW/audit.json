@@ -143,6 +143,9 @@
     "isTreat": "招待券",
     "items": "退款品項",
     "keptAt": "客人確認會來的時間",
+    "labelAutoPrint": "杯貼自動列印",
+    "labelHeightMm": "杯貼高度（mm）",
+    "labelWidthMm": "杯貼寬度（mm）",
     "leaderboardConsentAt": "同意公開排行榜身分的時間",
     "locale": "語言",
     "logo": "商標",
@@ -310,6 +313,7 @@
   "platform": "平台",
   "printerPurpose": {
     "invoice": "發票",
+    "label": "杯貼",
     "orderTicket": "工作單"
   },
   "purchaseOrderSource": {

@@ -223,6 +223,13 @@
       },
       "title": "注文明細"
     },
+    "labels": {
+      "notPrinted": "未印刷",
+      "reprint": "再印刷",
+      "reprintAll": "すべて再印刷",
+      "success": "ラベルをプリンターに送信しました",
+      "title": "ラベル"
+    },
     "notifications": {
       "endpoint": {
         "query": "ECPayへ照会",
@@ -327,6 +334,18 @@
     "title": "キッチン"
   },
   "label": "注文",
+  "labelPrinter": {
+    "neverSeen": "未接続",
+    "offline": "ラベルプリンターがオフライン",
+    "problem": {
+      "coverOpen": "ラベルプリンターのカバーが開いています",
+      "other": "ラベルプリンターのエラー",
+      "paperJam": "ラベルプリンターの紙詰まり",
+      "paperLow": "ラベルの残りわずか",
+      "paperOut": "ラベル切れ"
+    },
+    "tooltip": "最終接続：{lastSeenAt}。復旧すると、30 分以内に調理を開始した注文のラベルが自動で印刷されます。"
+  },
   "list": {
     "label": "注文一覧"
   },

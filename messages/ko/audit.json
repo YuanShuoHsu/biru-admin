@@ -143,6 +143,9 @@
     "isTreat": "초대권",
     "items": "환불 메뉴",
     "keptAt": "고객 방문 확인 시간",
+    "labelAutoPrint": "라벨 자동 인쇄",
+    "labelHeightMm": "라벨 높이(mm)",
+    "labelWidthMm": "라벨 너비(mm)",
     "leaderboardConsentAt": "순위표 공개 동의 일시",
     "locale": "언어",
     "logo": "로고",
@@ -310,6 +313,7 @@
   "platform": "플랫폼",
   "printerPurpose": {
     "invoice": "영수증",
+    "label": "라벨",
     "orderTicket": "주문서"
   },
   "purchaseOrderSource": {

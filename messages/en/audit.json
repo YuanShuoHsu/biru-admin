@@ -143,6 +143,9 @@
     "isTreat": "Treat voucher",
     "items": "Refunded items",
     "keptAt": "Confirmed by guest at",
+    "labelAutoPrint": "Label auto-print",
+    "labelHeightMm": "Label height (mm)",
+    "labelWidthMm": "Label width (mm)",
     "leaderboardConsentAt": "Agreed to show leaderboard identity at",
     "locale": "Language",
     "logo": "Logo",
@@ -310,6 +313,7 @@
   "platform": "Platform",
   "printerPurpose": {
     "invoice": "Invoice",
+    "label": "Takeout labels",
     "orderTicket": "Order ticket"
   },
   "purchaseOrderSource": {
