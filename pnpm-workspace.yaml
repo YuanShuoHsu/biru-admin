@@ -7,5 +7,3 @@ allowBuilds:
   prisma: true
   sharp: true
   unrs-resolver: true
-patchedDependencies:
-  "@mui/x-data-grid": patches/@mui__x-data-grid.patch
