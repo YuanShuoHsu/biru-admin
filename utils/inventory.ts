@@ -5,8 +5,10 @@ import { fetcher } from "./fetcher";
 import type {
   Ingredient,
   IngredientFilterField,
+  IngredientIncidentListResponse,
   IngredientListResponse,
   IngredientLot,
+  IngredientLotEntryListResponse,
   IngredientPriceHistoryListResponse,
   IngredientSortField,
   InventoryReceipt,
@@ -16,6 +18,8 @@ import type {
   InventoryTransactionFilterField,
   InventoryTransactionListResponse,
   InventoryTransactionSortField,
+  LotTrace,
+  LotTraceScope,
   MenuItemRecipeDetail,
   PurchaseOrder,
   PurchaseOrderFilterField,
@@ -76,6 +80,61 @@ export const getIngredient = cache(
 export const getIngredientLots = cache(
   async (ingredientId: string, init?: RequestInit) =>
     fetcher<IngredientLot[]>(`/api/ingredients/${ingredientId}/lots`, init),
+);
+
+export const getIngredientLotEntriesPath = (
+  organizationSlug: string,
+  allStores: boolean,
+) =>
+  allStores
+    ? "/api/ingredient-lots"
+    : `/api/organizations/${organizationSlug}/ingredient-lots`;
+
+export const getIngredientLotEntries = cache(
+  async (
+    organizationSlug: string,
+    allStores: boolean,
+    query: GridQuery<never, never> = {},
+    init?: RequestInit,
+  ) =>
+    fetcher<IngredientLotEntryListResponse>(
+      `${getIngredientLotEntriesPath(organizationSlug, allStores)}?${getGridSearchParams(query)}`,
+      init,
+    ),
+);
+
+export const getLotTracePath = (
+  organizationSlug: string,
+  lotId: string,
+  scope: LotTraceScope,
+  query: GridQuery<never, never>,
+) =>
+  `/api/organizations/${organizationSlug}/ingredient-lots/${lotId}/orders?${getGridSearchParams(query)}&scope=${scope}`;
+
+export const getLotTrace = cache(
+  async (
+    organizationSlug: string,
+    lotId: string,
+    scope: LotTraceScope,
+    query: GridQuery<never, never> = {},
+    init?: RequestInit,
+  ) =>
+    fetcher<LotTrace>(
+      getLotTracePath(organizationSlug, lotId, scope, query),
+      init,
+    ),
+);
+
+export const getIngredientIncidents = cache(
+  async (
+    organizationSlug: string,
+    query: GridQuery<never, never> = {},
+    init?: RequestInit,
+  ) =>
+    fetcher<IngredientIncidentListResponse>(
+      `/api/organizations/${organizationSlug}/ingredient-incidents?${getGridSearchParams(query)}`,
+      init,
+    ),
 );
 
 export const getIngredientPriceHistory = cache(

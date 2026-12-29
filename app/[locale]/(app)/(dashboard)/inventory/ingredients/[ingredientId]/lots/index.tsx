@@ -23,6 +23,8 @@ import { PLATFORM_TIMEZONE } from "@/constants/timezone";
 
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 
+import { useRouter } from "@/i18n/navigation";
+
 import { apiClient } from "@/lib/api-client";
 
 import {
@@ -30,6 +32,7 @@ import {
   CheckCircleOutlined,
   ContentCut,
   DeleteOutlined,
+  ReceiptLong,
 } from "@mui/icons-material";
 import {
   Alert,
@@ -106,6 +109,8 @@ const IngredientLots = ({
   const formatMoney = useFormatMoney();
 
   const locale = useLocale();
+
+  const router = useRouter();
 
   const tCommon = useTranslations("common");
   const tInventory = useTranslations("inventory");
@@ -184,6 +189,16 @@ const IngredientLots = ({
     [ingredient, mutate, setDialog, tInventory],
   );
 
+  const handleViewOrders = useCallback(
+    ({ id }: IngredientLot) =>
+      router.push(
+        getHref(`/inventory/lot-trace/${id}`, {
+          organization: organizationSlug,
+        }),
+      ),
+    [organizationSlug, router],
+  );
+
   const columns = useMemo<GridColDef[]>(
     () => [
       {
@@ -242,49 +257,50 @@ const IngredientLots = ({
           ),
         type: "number",
       },
-      ...(canHoldLot || canResolveHold
-        ? [
-            {
-              field: "actions",
-              headerName: tInventory("lots.actions.label"),
-              renderCell: ({ row }: GridRenderCellParams<IngredientLot>) => (
-                <ActionsStack direction="row">
-                  {!row.heldAt && canHoldLot && !ingredient?.unlimitedStock && (
-                    <Tooltip title={tInventory("lots.actions.hold.title")}>
-                      <IconButton
-                        onClick={() => handleLotHold("hold", row)}
-                        size="small"
-                      >
-                        <Block fontSize="small" />
-                      </IconButton>
-                    </Tooltip>
-                  )}
-                  {row.heldAt && canResolveHold && (
-                    <>
-                      <Tooltip title={tInventory("lots.actions.release.title")}>
-                        <IconButton
-                          onClick={() => handleLotHold("release", row)}
-                          size="small"
-                        >
-                          <CheckCircleOutlined fontSize="small" />
-                        </IconButton>
-                      </Tooltip>
-                      <Tooltip title={tInventory("lots.actions.discard.title")}>
-                        <IconButton
-                          color="error"
-                          onClick={() => handleLotHold("discard", row)}
-                          size="small"
-                        >
-                          <DeleteOutlined fontSize="small" />
-                        </IconButton>
-                      </Tooltip>
-                    </>
-                  )}
-                </ActionsStack>
-              ),
-            },
-          ]
-        : []),
+      {
+        field: "actions",
+        headerName: tInventory("lots.actions.label"),
+        renderCell: ({ row }: GridRenderCellParams<IngredientLot>) => (
+          <ActionsStack direction="row">
+            <Tooltip title={tInventory("lotTrace.actions.viewOrders.title")}>
+              <IconButton onClick={() => handleViewOrders(row)} size="small">
+                <ReceiptLong fontSize="small" />
+              </IconButton>
+            </Tooltip>
+            {!row.heldAt && canHoldLot && !ingredient?.unlimitedStock && (
+              <Tooltip title={tInventory("lots.actions.hold.title")}>
+                <IconButton
+                  onClick={() => handleLotHold("hold", row)}
+                  size="small"
+                >
+                  <Block fontSize="small" />
+                </IconButton>
+              </Tooltip>
+            )}
+            {row.heldAt && canResolveHold && (
+              <>
+                <Tooltip title={tInventory("lots.actions.release.title")}>
+                  <IconButton
+                    onClick={() => handleLotHold("release", row)}
+                    size="small"
+                  >
+                    <CheckCircleOutlined fontSize="small" />
+                  </IconButton>
+                </Tooltip>
+                <Tooltip title={tInventory("lots.actions.discard.title")}>
+                  <IconButton
+                    color="error"
+                    onClick={() => handleLotHold("discard", row)}
+                    size="small"
+                  >
+                    <DeleteOutlined fontSize="small" />
+                  </IconButton>
+                </Tooltip>
+              </>
+            )}
+          </ActionsStack>
+        ),
+      },
       {
         field: "quantity",
         headerName: tInventory("lots.quantity.label"),
@@ -399,6 +415,7 @@ const IngredientLots = ({
       format,
       formatMoney,
       handleLotHold,
+      handleViewOrders,
       hasHeldLot,
       ingredient,
       organizationSlug,
