@@ -27,7 +27,7 @@
 | 單色版        | [logo-mono.svg](logo-mono.svg)／[logo-mono.pdf](logo-mono.pdf)：藍灰一色的主圖線稿                                                       |
 | 單色黑        | [logo-mono-black.svg](logo-mono-black.svg)／[logo-mono-black.pdf](logo-mono-black.pdf)：同單色版，純黑（K100）                           |
 | 反白版        | [logo-mono-reverse.svg](logo-mono-reverse.svg)／[wordmark-reverse.svg](wordmark-reverse.svg)：單色版與文字標改成奶泡白，用在藍灰或深色底 |
-| 封口貼紙      | [sticker.pdf](sticker.pdf)：直徑 40mm 圓形，單色版加文字標，藍灰一色；四周各留 3mm 出血                                                  |
+| 封口貼紙      | [sticker.pdf](sticker.pdf)：直徑 40mm 圓形，單色版加文字標，藍灰一色；四周各留 3mm 出血；給餐盒與紙袋封口用，外帶杯不貼                  |
 | App 圖示      | [app-icon.svg](app-icon.svg)（圓角方形）／[app-icon-maskable.svg](app-icon-maskable.svg)（全出血）：藍灰底、奶泡白線稿                   |
 | 後台 App 圖示 | [app-icon-admin.svg](app-icon-admin.svg)／[app-icon-admin-maskable.svg](app-icon-admin-maskable.svg)：App 圖示右下角加琥珀色齒輪標記     |
 | 社群頭像      | [avatar-720.png](avatar-720.png)：720×720 PNG，取自 maskable 版                                                                          |
@@ -117,7 +117,7 @@ Logo 四周至少保留 Logo 寬度的十分之一，不放文字、圖片或裁
 
 - 可以：米白、白或淺色的素色底。深色底能用彩色主圖，見 [previews/logo-backgrounds.png](previews/logo-backgrounds.png)；文字標在深色底對比只有約 3，深色底要放店名時用反白版。
 - 藍灰底：用反白版。彩色版與藍灰單色版的輪廓、杯身會消失。
-- 牛皮紙與琥珀色底：用單色黑，或貼奶泡白底的[封口貼紙](sticker.pdf)。藍灰印在牛皮紙上對比只有約 1.8（螢幕色估算，牛皮紙取 #C49A6C），看不清楚，見 [previews/cups.png](previews/cups.png)。
+- 牛皮紙與琥珀色底：用單色黑；要印藍灰就選白色紙材。藍灰印在牛皮紙上對比只有約 1.8（螢幕色估算，牛皮紙取 #C49A6C），看不清楚，見 [previews/cups.png](previews/cups.png)。
 - 避免：花紋或照片等雜亂的底。
 
 ### 禁止事項
