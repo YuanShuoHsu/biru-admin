@@ -51,12 +51,6 @@ import {
   waitlistTicketStatusValues,
   wasteReasonValues,
 } from "@/types/api";
-import {
-  quantBotExecutorValues,
-  quantBotModeValues,
-  quantBotStatusValues,
-  quantBotTypeValues,
-} from "@/types/quantApi";
 import type { OrganizationResponse } from "@/types/organizations";
 
 import { getOrganizationLabel } from "@/utils/organizations";
@@ -436,28 +430,6 @@ export const getPayrollStatementEnumOptions = (
 ) => ({
   status: payrollStatementStatusValues.map((value) => ({
     label: tAttendance(`payrollStatus.options.${value}`),
-    value,
-  })),
-});
-
-export const getQuantBotEnumOptions = (
-  tBots: ReturnType<typeof useTranslations<"quant.bots">>,
-) => ({
-  executor: quantBotExecutorValues.map((value) => ({
-    label: tBots(`executors.${value}.label`),
-    value,
-  })),
-  mode: quantBotModeValues.map((value) => ({
-    label: tBots(`modes.${value}`),
-    value,
-  })),
-  // 建立後尚未啟動的機器人由後端回報為 notStarted
-  status: (["notStarted", ...quantBotStatusValues] as const).map((value) => ({
-    label: tBots(`statuses.${value}`),
-    value,
-  })),
-  type: quantBotTypeValues.map((value) => ({
-    label: tBots(`types.${value}`),
     value,
   })),
 });

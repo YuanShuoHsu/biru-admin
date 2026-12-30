@@ -7,7 +7,6 @@ import createNextIntlPlugin from "next-intl/plugin";
 const originOf = (url?: string) => (url ? [new URL(url).origin] : []);
 
 const API_ORIGINS = originOf(process.env.NEXT_PUBLIC_NEST_URL);
-const QUANT_ORIGINS = originOf(process.env.NEXT_PUBLIC_QUANT_URL);
 const STORAGE_ORIGINS = originOf(process.env.S3_PUBLIC_URL);
 
 // 套件在 web worker 裡從這個網址載入自己，升級套件時要一起改版本
@@ -46,10 +45,8 @@ const CONTENT_SECURITY_POLICY = {
     "'self'",
     "blob:",
     "data:",
-    ...[...API_ORIGINS, ...QUANT_ORIGINS].flatMap((origin) => [
-      origin,
-      origin.replace(/^http/, "ws"),
-    ]),
+    ...API_ORIGINS,
+    ...API_ORIGINS.map((origin) => origin.replace(/^http/, "ws")),
     ...STORAGE_ORIGINS,
     // https://supabase.com/docs/guides/storage/s3/authentication
     // 影片與 3D 模型由瀏覽器直接上傳到 S3 端點，網域與公開網址不同

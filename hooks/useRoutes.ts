@@ -14,10 +14,6 @@ import { ATTENDANCE_NAV_GROUPS } from "@/constants/attendance";
 import { DEFAULT_PAGINATION_QUERY } from "@/constants/pagination";
 
 import { resolveDashboardRange } from "@/app/[locale]/(app)/(dashboard)/dashboard/definitions";
-import {
-  resolveQuantInterval,
-  resolveQuantSymbol,
-} from "@/app/[locale]/(app)/(dashboard)/quant/(tabs)/market/definitions";
 
 import { useSelectedOrganizationSlug } from "@/hooks/organizations";
 
@@ -41,7 +37,6 @@ import {
   Business,
   CalendarMonth,
   Campaign,
-  CandlestickChart,
   CardGiftcard,
   CardMembership,
   Category,
@@ -116,7 +111,6 @@ import {
   Sell,
   Settings,
   ShoppingCart,
-  SmartToy,
   SoupKitchen,
   SportsEsports,
   Stars,
@@ -131,7 +125,6 @@ import {
   ViewCarousel,
   ViewInAr,
   ViewKanban,
-  VpnKey,
 } from "@mui/icons-material";
 import type { SvgIconProps } from "@mui/material";
 
@@ -153,7 +146,6 @@ import type { AdminOrderResponse } from "@/types/orders";
 import type { Partner, PartnerCommissionPlan } from "@/types/partners";
 import type { PrepaidPlan } from "@/types/prepaid";
 import type { Promotion } from "@/types/promotions";
-import type { QuantBot } from "@/types/quant";
 import type { RouteParams } from "@/types/routeParams";
 import type { WaitlistTicketDetailResponse } from "@/types/waitlist";
 
@@ -174,14 +166,12 @@ type MessageKey = MessageKeys<Messages, NestedKeyOf<Messages>>;
 type RouteQuery =
   | "back"
   | "date"
-  | "interval"
   | "month"
   | "organization"
   | "page"
   | "pageSize"
   | "range"
   | "redirectTo"
-  | "symbol"
   | "view";
 
 interface Route {
@@ -1239,57 +1229,6 @@ const routes: Route[] = [
   {
     children: [
       {
-        icon: CandlestickChart,
-        label: "quant.market.label",
-        query: ["symbol", "interval"],
-        segment: "market",
-      },
-      {
-        children: [
-          {
-            children: [
-              {
-                icon: EventNote,
-                label: "quant.bots.detail.events",
-                query: ["page", "pageSize"],
-                segment: "events",
-              },
-              {
-                icon: SwapVert,
-                label: "quant.bots.detail.fills",
-                query: ["page", "pageSize"],
-                segment: "fills",
-              },
-              {
-                icon: ReceiptLong,
-                label: "quant.bots.detail.orders",
-                query: ["page", "pageSize"],
-                segment: "orders",
-              },
-            ],
-            icon: SmartToy,
-            segment: "[botId]",
-          },
-        ],
-        icon: SmartToy,
-        label: "quant.bots.label",
-        query: ["page", "pageSize"],
-        segment: "bots",
-      },
-      {
-        icon: VpnKey,
-        label: "quant.settings.label",
-        segment: "settings",
-      },
-    ],
-    icon: CandlestickChart,
-    label: "quant.label",
-    segment: "quant",
-    to: null,
-  },
-  {
-    children: [
-      {
         children: [auditLogsRoute],
         icon: ConfirmationNumber,
         segment: "[reservationId]",
@@ -1471,7 +1410,6 @@ const useDynamicLabels = (): Partial<Record<string, string>> => {
   const tCommon = useTranslations("common");
 
   const {
-    botId,
     cashDeviceId,
     catalogItemId,
     catalogModifierGroupId,
@@ -1638,13 +1576,6 @@ const useDynamicLabels = (): Partial<Record<string, string>> => {
     },
   );
 
-  // 與機器人詳情頁共用同一個 key，快取內容必須是完整的機器人，不能只存名稱
-  const { data: bot } = useSWR<QuantBot>(
-    botId ? `/api/quant/bots/${botId}` : null,
-    fetcher,
-  );
-  const botName = bot?.name ?? "";
-
   const { data: couponCode = "" } = useSWR(
     couponId ? `/api/coupons/${couponId}` : null,
     async (url) => {
@@ -1798,7 +1729,6 @@ const useDynamicLabels = (): Partial<Record<string, string>> => {
   );
 
   return {
-    botId: botName,
     cashDeviceId: cashDeviceName,
     catalogItemId: catalogItemName,
     catalogModifierGroupId: catalogModifierGroupName,
@@ -1835,7 +1765,6 @@ export const useRoutes = () => {
   const values: Record<RouteQuery, string | null> = {
     back: pathname,
     date: attendanceCalendarDate(),
-    interval: resolveQuantInterval(searchParams.get("interval")),
     month: searchParams.get("month"),
     organization: organizationSlug,
     page: DEFAULT_PAGINATION_QUERY.page,
@@ -1844,7 +1773,6 @@ export const useRoutes = () => {
     redirectTo:
       searchParams.get("redirectTo") ||
       getHref(pathname, Object.fromEntries(searchParams)),
-    symbol: resolveQuantSymbol(searchParams.get("symbol")),
     view: DEFAULT_ATTENDANCE_SCHEDULE_VIEW,
   };
 
