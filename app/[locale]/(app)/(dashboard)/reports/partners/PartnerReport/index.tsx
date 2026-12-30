@@ -78,11 +78,15 @@ const PartnerReport = ({ organizationSlug }: PartnerReportProps) => {
     <>
       <TableCell align="right">{format.number(orders)}</TableCell>
       <TableCell align="right">{format.number(newCustomers)}</TableCell>
-      <TableCell align="right">{formatMoney(Number(revenue), "TWD")}</TableCell>
-      <TableCell align="right">{formatMoney(commission, "TWD")}</TableCell>
+      <TableCell align="right">
+        {formatMoney(Number(revenue), data?.currency)}
+      </TableCell>
+      <TableCell align="right">
+        {formatMoney(commission, data?.currency)}
+      </TableCell>
       <TableCell align="right">{format.number(treats)}</TableCell>
       <TableCell align="right">
-        {formatMoney(treatCost, "TWD")}
+        {formatMoney(treatCost, data?.currency)}
         {!!unpricedTreatItems && (
           <Typography color="warning" component="div" variant="caption">
             {tReports("partners.unpricedTreatItems", {

@@ -363,8 +363,7 @@ const PartnerCodes = ({
     ],
   );
 
-  const { commissionType, commissionValue, newCustomerCommissionValue } =
-    commissionPlan;
+  const { commissionValue, newCustomerCommissionValue } = commissionPlan;
 
   return (
     <>
@@ -374,7 +373,7 @@ const PartnerCodes = ({
           {
             key: "commissionPlan",
             label: tPartners("list.commissionPlan.label"),
-            value: `${commissionPlan.name} (${formatCommission(commissionType, commissionValue)})`,
+            value: `${commissionPlan.name} (${formatCommission(commissionPlan, commissionValue)})`,
           },
           {
             key: "newCustomerCommissionValue",
@@ -382,7 +381,7 @@ const PartnerCodes = ({
             value:
               newCustomerCommissionValue === null
                 ? tPartners("plans.newCustomerCommissionValue.same")
-                : formatCommission(commissionType, newCustomerCommissionValue),
+                : formatCommission(commissionPlan, newCustomerCommissionValue),
           },
           {
             key: "contact",

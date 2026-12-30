@@ -6907,7 +6907,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** 為本店顧客（在本店有已付款訂單或點數明細）手動補點或扣點，其他 email 與不存在的一樣回 404；扣點只扣本店發出且未過期的剩餘點數；同一會員在本店當日合計超過 NT$3,000 換算點數只有 owner 能做 */
+    /** 為本店顧客（在本店有已付款訂單或點數明細）手動補點或扣點，其他 email 與不存在的一樣回 404；扣點只扣本店發出且未過期的剩餘點數；同一會員在本店當日合計超過 adjustment-limit 的點數只有 owner 能做 */
     post: operations["OrganizationPointsController_adjust"];
     delete?: never;
     options?: never;
@@ -7433,7 +7433,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** 並排比較呼叫者可以看營收的各門市銷售 */
+    /** 並排比較呼叫者可以看營收、且和本店同幣別的各門市銷售 */
     get: operations["ReportsController_findStoreSales"];
     put?: never;
     post?: never;
@@ -14320,7 +14320,7 @@ export interface components {
       /** @description 適用的目錄分類 id，含下層分類；單店獨家的分類只能用在只適用該門市的促銷 */
       catalogSectionIds?: string[];
       discountType: components["schemas"]["CouponDiscountType"];
-      /** @description fixed: 每份折抵金額，整數新臺幣；percentage: 折扣百分比（0 < value ≤ 100，10 = 9 折） */
+      /** @description fixed: 每份折抵金額，整數，幣別由適用門市決定；percentage: 折扣百分比（0 < value ≤ 100，10 = 9 折） */
       discountValue: number;
       /** @description 未帶為啟用 */
       isActive?: boolean;
@@ -14759,6 +14759,11 @@ export interface components {
       | "visitsRank"
       | "serial";
     CustomerReportResponseDto: {
+      /**
+       * @description 消費金額的幣別；全品牌只計新臺幣門市
+       * @example TWD
+       */
+      currency: string;
       /** @example 2026-12 */
       period: string;
       /** @description 本頁的列，套用篩選、排序與分頁後 */
@@ -16669,6 +16674,8 @@ export interface components {
     LeaderboardDisplay: "anonymous" | "name" | "nickname";
     LeaderboardDto: {
       board: components["schemas"]["LeaderboardBoard"];
+      /** @description spending 的幣別：門市榜為該門市的幣別，品牌榜只計新臺幣門市；其他榜為 null */
+      currency: string | null;
       data: components["schemas"]["LeaderboardEntryDto"][];
       /** @example 2026-12 */
       period: string;
@@ -17166,6 +17173,8 @@ export interface components {
     };
     MyLeaderboardRankDto: {
       board: components["schemas"]["LeaderboardBoard"];
+      /** @description spending 的幣別：門市榜為該門市的幣別，品牌榜只計新臺幣門市；其他榜為 null */
+      currency: string | null;
       /** @description 沒上榜為 null */
       rank: number | null;
       total: number;
@@ -17176,6 +17185,11 @@ export interface components {
       amountPerPoint: number;
       /** @description 等級到期前 30 天內還沒達到保級條件時，約再消費多少元能保級；其他時候為 null */
       amountToRetain: number | null;
+      /**
+       * @description amountPerPoint、amountToRetain 與 renewalDiscount 的幣別
+       * @example TWD
+       */
+      currency: string;
       /** Format: date-time */
       expiresAt: string | null;
       /** @description 第一次升到這些等級各送一張免費飲品券；同一等級的禮 12 個月內最多送一次 */
@@ -18886,6 +18900,11 @@ export interface components {
       commissionValue: string;
       /** Format: date-time */
       createdAt: string;
+      /**
+       * @description fixed 金額的幣別
+       * @example TWD
+       */
+      currency: string;
       id: string;
       name: string;
       /** @description null = 和其他訂單一樣 */
@@ -18925,12 +18944,22 @@ export interface components {
     PartnerPlanDto: {
       commissionType: components["schemas"]["PartnerCommissionType"];
       commissionValue: string;
+      /**
+       * @description fixed 金額的幣別
+       * @example TWD
+       */
+      currency: string;
       id: string;
       name: string;
       /** @description null = 和其他訂單一樣 */
       newCustomerCommissionValue: string | null;
     };
     PartnerReportDto: {
+      /**
+       * @description 所有金額的幣別
+       * @example TWD
+       */
+      currency: string;
       month: string;
       partners: components["schemas"]["PartnerReportRowDto"][];
     };
@@ -18939,7 +18968,7 @@ export interface components {
       claims: number;
       /** @description 合作連結被打開的次數，只供參考 */
       clicks: number;
-      /** @description 分潤，新台幣元 */
+      /** @description 分潤 */
       commission: number;
       /** @description 其中的新客訂單數 */
       newCustomers: number;
@@ -18952,7 +18981,7 @@ export interface components {
       /** @description 含稅實收，已扣折扣與退款 */
       revenue: string;
       stores: components["schemas"]["PartnerStoreResultsDto"][];
-      /** @description 招待券抵掉的餐點依食譜計算的成本，新台幣元；不含沒有成本的品項 */
+      /** @description 招待券抵掉的餐點依食譜計算的成本；不含沒有成本的品項 */
       treatCost: number;
       /** @description 用招待券的訂單數，不含在 orders */
       treats: number;
@@ -18970,7 +18999,7 @@ export interface components {
     PartnerResultsMonthDto: {
       /** @description 合作連結被打開的次數 */
       clicks: number;
-      /** @description 分潤，新台幣元 */
+      /** @description 分潤 */
       commission: number;
       /** @description YYYY-MM */
       month: string;
@@ -18980,6 +19009,11 @@ export interface components {
     };
     PartnerResultsPageDto: {
       codes: components["schemas"]["PartnerResultsCodeDto"][];
+      /**
+       * @description 所有金額的幣別
+       * @example TWD
+       */
+      currency: string;
       /** @description 最近 12 個月，新的在前 */
       months: components["schemas"]["PartnerResultsMonthDto"][];
       partnerName: string;
@@ -18993,7 +19027,7 @@ export interface components {
       carriedOver: number;
       /** @description 已結算的訂單後來退款而扣回，0 或負數 */
       clawback: number;
-      /** @description 這一期新增的分潤，新台幣元 */
+      /** @description 這一期新增的分潤 */
       commission: number;
       /** @description 二代健保補充保險費；同扣繳稅額，付款前為試算 */
       healthSupplement: number | null;
@@ -19013,8 +19047,13 @@ export interface components {
       carriedOver: number;
       /** @description 已結算的訂單後來退款而扣回，0 或負數 */
       clawback: number;
-      /** @description 這一期新增的分潤，新台幣元 */
+      /** @description 這一期新增的分潤 */
       commission: number;
+      /**
+       * @description 所有金額的幣別
+       * @example TWD
+       */
+      currency: string;
       /** @description 二代健保補充保險費；同扣繳稅額，付款前為試算 */
       healthSupplement: number | null;
       id: string;
@@ -19033,12 +19072,17 @@ export interface components {
       withholdingTax: number | null;
     };
     PartnerStoreReportDto: {
+      /**
+       * @description 所有金額的幣別
+       * @example TWD
+       */
+      currency: string;
       month: string;
       /** @description 這個月在本店有訂單的合作對象 */
       partners: components["schemas"]["PartnerStoreReportRowDto"][];
     };
     PartnerStoreReportRowDto: {
-      /** @description 分潤，新台幣元 */
+      /** @description 分潤 */
       commission: number;
       /** @description 其中的新客訂單數 */
       newCustomers: number;
@@ -19048,7 +19092,7 @@ export interface components {
       partnerName: string;
       /** @description 含稅實收，已扣折扣與退款 */
       revenue: string;
-      /** @description 招待券抵掉的餐點依食譜計算的成本，新台幣元；不含沒有成本的品項 */
+      /** @description 招待券抵掉的餐點依食譜計算的成本；不含沒有成本的品項 */
       treatCost: number;
       /** @description 用招待券的訂單數，不含在 orders */
       treats: number;
@@ -19056,7 +19100,7 @@ export interface components {
       unpricedTreatItems: number;
     };
     PartnerStoreResultsDto: {
-      /** @description 分潤，新台幣元 */
+      /** @description 分潤 */
       commission: number;
       /** @description 其中的新客訂單數 */
       newCustomers: number;
@@ -19066,7 +19110,7 @@ export interface components {
       organizationName: string;
       /** @description 含稅實收，已扣折扣與退款 */
       revenue: string;
-      /** @description 招待券抵掉的餐點依食譜計算的成本，新台幣元；不含沒有成本的品項 */
+      /** @description 招待券抵掉的餐點依食譜計算的成本；不含沒有成本的品項 */
       treatCost: number;
       /** @description 用招待券的訂單數，不含在 orders */
       treats: number;
@@ -19598,7 +19642,7 @@ export interface components {
      */
     PersonnelCostSource: "payroll" | "schedule" | "estimate" | "none";
     PointAdjustmentLimitDto: {
-      /** @description 非 owner 在本店對同一會員每個台灣日可補扣的合計點數上限（依每 50 元 1 點的固定比例把 NT$3,000 換算為 60 點，補點與扣點都以絕對值累計）；超過只有 owner 能做；呼叫者是 owner（含平台管理員）時為 null，不受上限限制 */
+      /** @description 非 owner 在本店對同一會員每個台灣日可補扣的合計點數上限（依門市幣別的點數比例換算，新臺幣為 NT$3,000、60 點，補點與扣點都以絕對值累計）；超過只有 owner 能做；呼叫者是 owner（含平台管理員）時為 null，不受上限限制 */
       ownerOnlyAbovePoints: number | null;
     };
     PointReportAmountsDto: {
@@ -19707,6 +19751,11 @@ export interface components {
       accountingValuePerPoint: string | null;
       /** @description 消費多少元換 1 點（全品牌固定） */
       amountPerPoint: number;
+      /**
+       * @description amountPerPoint 的幣別
+       * @example TWD
+       */
+      currency: string;
       id: string;
       /** Format: date-time */
       updatedAt: string;
@@ -19783,6 +19832,11 @@ export interface components {
       catalogItem: components["schemas"]["PrepaidPlanCatalogItemDto"];
       /** Format: date-time */
       createdAt: string;
+      /**
+       * @description unitPrice 的幣別
+       * @example TWD
+       */
+      currency: string;
       giftQuantity: number;
       id: string;
       isActive: boolean;
@@ -19892,6 +19946,11 @@ export interface components {
       soldQuantity: number;
     };
     PrepaidReportResponseDto: {
+      /**
+       * @description 所有金額的幣別
+       * @example TWD
+       */
+      currency: string;
       month: string;
       rows: components["schemas"]["PrepaidReportRowDto"][];
       /** @description 全品牌合計 */
@@ -20100,6 +20159,11 @@ export interface components {
       catalogSections: components["schemas"]["PromotionTargetDto"][];
       /** Format: date-time */
       createdAt: string;
+      /**
+       * @description 定額折抵的幣別
+       * @example TWD
+       */
+      discountCurrency: string;
       discountType: components["schemas"]["CouponDiscountType"];
       discountValue: string;
       id: string;
@@ -20170,6 +20234,11 @@ export interface components {
     PublicPointSettingResponseDto: {
       /** @description 消費多少元換 1 點（全品牌固定） */
       amountPerPoint: number;
+      /**
+       * @description amountPerPoint 的幣別
+       * @example TWD
+       */
+      currency: string;
     };
     PublicReferralDto: {
       code: string;
@@ -20517,6 +20586,11 @@ export interface components {
       referrerPoints: number | null;
     };
     ReferralStoreReportDto: {
+      /**
+       * @description discount 的幣別
+       * @example TWD
+       */
+      currency: string;
       /** @description 這些首單折掉的金額 */
       discount: string;
       /** @description 用推薦首單券並取餐的首單數 */
@@ -23696,7 +23770,7 @@ export interface components {
       /** @description 適用的目錄分類 id，含下層分類；單店獨家的分類只能用在只適用該門市的促銷 */
       catalogSectionIds?: string[];
       discountType?: components["schemas"]["CouponDiscountType"];
-      /** @description fixed: 每份折抵金額，整數新臺幣；percentage: 折扣百分比（0 < value ≤ 100，10 = 9 折） */
+      /** @description fixed: 每份折抵金額，整數，幣別由適用門市決定；percentage: 折扣百分比（0 < value ≤ 100，10 = 9 折） */
       discountValue?: number;
       /** @description 未帶為啟用 */
       isActive?: boolean;

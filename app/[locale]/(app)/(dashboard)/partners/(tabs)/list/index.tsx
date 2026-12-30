@@ -168,12 +168,8 @@ const Partners = ({ partners }: PartnersProps) => {
       {
         field: "commissionPlan",
         headerName: tPartners("list.commissionPlan.label"),
-        valueGetter: ({
-          commissionType,
-          commissionValue,
-          name,
-        }: Partner["commissionPlan"]) =>
-          `${name} (${formatCommission(commissionType, commissionValue)})`,
+        valueGetter: (plan: Partner["commissionPlan"]) =>
+          `${plan.name} (${formatCommission(plan, plan.commissionValue)})`,
       },
       {
         field: "codes",

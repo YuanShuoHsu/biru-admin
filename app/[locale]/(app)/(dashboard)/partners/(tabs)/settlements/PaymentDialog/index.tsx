@@ -113,7 +113,7 @@ const PaymentDialog = ({ mutate, settlement }: PaymentDialogProps) => {
             value:
               settlement[field] === null
                 ? null
-                : formatMoney(settlement[field], "TWD"),
+                : formatMoney(settlement[field], settlement.currency),
           })),
         ]}
       />
