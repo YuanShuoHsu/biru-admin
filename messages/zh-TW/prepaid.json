@@ -121,5 +121,8 @@
     "soldQuantity": "賣出張數",
     "total": "月底全品牌還沒用的付費券 {quantity, number} 張，預收款 {amount, number}"
   },
+  "tickets": {
+    "label": "我的預購券"
+  },
   "unitPrice": "每張售價"
 }

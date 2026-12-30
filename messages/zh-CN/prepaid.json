@@ -121,5 +121,8 @@
     "soldQuantity": "售出张数",
     "total": "月底全品牌还没用的付费券 {quantity, number} 张，预收款 {amount, number}"
   },
+  "tickets": {
+    "label": "我的预购券"
+  },
   "unitPrice": "每张售价"
 }

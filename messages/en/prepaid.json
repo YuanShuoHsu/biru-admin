@@ -121,5 +121,8 @@
     "soldQuantity": "Sold",
     "total": "Unused paid vouchers at month end, all stores: {quantity, number}, worth {amount, number}"
   },
+  "tickets": {
+    "label": "My prepaid vouchers"
+  },
   "unitPrice": "Price per voucher"
 }

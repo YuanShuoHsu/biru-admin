@@ -121,5 +121,8 @@
     "soldQuantity": "판매 수량",
     "total": "월말 기준 전체 매장의 미사용 유료 선불권 {quantity, number}장, 선수금 {amount, number}"
   },
+  "tickets": {
+    "label": "내 선불권"
+  },
   "unitPrice": "장당 가격"
 }

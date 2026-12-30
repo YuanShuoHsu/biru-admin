@@ -101,6 +101,7 @@ import {
   Policy,
   PriceChange,
   PunchClock,
+  QrCode2,
   RateReview,
   ReceiptLong,
   ReportProblem,
@@ -128,6 +129,7 @@ import {
   ViewCarousel,
   ViewInAr,
   ViewKanban,
+  WorkspacePremium,
 } from "@mui/icons-material";
 import type { SvgIconProps } from "@mui/material";
 
@@ -1314,6 +1316,16 @@ const routes: Route[] = [
         segment: "forgot-password",
       },
       {
+        icon: QrCode2,
+        label: "auth.memberBarcode.label",
+        segment: "member-barcode",
+      },
+      {
+        icon: WorkspacePremium,
+        label: "auth.memberTier.label",
+        segment: "member-tier",
+      },
+      {
         icon: Block,
         label: "auth.noAccess.label",
         query: ["redirectTo"],
@@ -1338,6 +1350,16 @@ const routes: Route[] = [
         label: "auth.points.label",
         segment: "points",
         to: "/auth/points/transactions",
+      },
+      {
+        icon: CardGiftcard,
+        label: "prepaid.tickets.label",
+        segment: "prepaid-tickets",
+      },
+      {
+        icon: Diversity3,
+        label: "auth.referral.label",
+        segment: "referral",
       },
       {
         icon: LockReset,

@@ -47,6 +47,30 @@ const expectOpensStore = async (page: Page) => {
 test.describe("as the owner", () => {
   test.use({ storageState: storageStateOf("OWNER") });
 
+  test("lists the storefront member pages in the account menu", async ({
+    page,
+  }) => {
+    await page.goto("/en/dashboard");
+    await expectOpensStore(page);
+
+    const menu = page.getByRole("menu");
+    await expect(async () => {
+      await page
+        .getByRole("banner")
+        .getByRole("button", { name: "Member", exact: true })
+        .click({ timeout: 1_000 });
+      await expect(menu).toBeVisible({ timeout: 1_000 });
+    }).toPass();
+
+    for (const [name, path] of [
+      ["Member barcode", "/en/auth/member-barcode"],
+      ["Member tier", "/en/auth/member-tier"],
+    ])
+      await expect(
+        menu.getByRole("menuitem", { exact: true, name }),
+      ).toHaveAttribute("href", `http://localhost:3000${path}`);
+  });
+
   test("invites a member, who then opens the admin panel", async ({
     browser,
     page,
