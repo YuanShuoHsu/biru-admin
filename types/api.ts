@@ -17251,6 +17251,8 @@ export interface components {
       /** @description 今天起 30 天內（台灣日期）到期的剩餘點數，依到期日分組，由近到遠 */
       expiringSoon: components["schemas"]["ExpiringPointsDto"][];
       redeemableCoupons: components["schemas"]["PointsCouponDto"][];
+      /** @description 兌換到的優惠券幾天內有效 */
+      redeemedCouponValidDays: number;
       transactions: components["schemas"]["PointTransactionDto"][];
       /** @description 明細總筆數 */
       transactionsTotal: number;
@@ -19660,7 +19662,7 @@ export interface components {
       settledPoints: number;
       /** @description 扣點明細上線前已用掉、無法分配到用途的點數（上線前未分配） */
       unallocatedLegacyPoints: number;
-      /** @description 本店的點數兌換出、到月底仍未使用的券的點數 */
+      /** @description 本店的點數兌換出、到月底仍未使用也沒過期的券的點數 */
       unusedRedeemedPoints: number;
       /** @description 本店的點數兌換出的券，本月用在其他門市未取消訂單的點數 */
       usedAtOtherStoresPoints: number;
@@ -22700,6 +22702,8 @@ export interface components {
       pointsBalance: number;
       /** @description 能用點數兌換、在這間門市使用的優惠券 */
       redeemableCoupons: components["schemas"]["PointsCouponDto"][];
+      /** @description 兌換到的優惠券幾天內有效 */
+      redeemedCouponValidDays: number;
       tabletName: string;
       /** @description 不用優惠券時的應付金額 */
       total: string;
@@ -22724,6 +22728,8 @@ export interface components {
       pointsBalance: number;
       /** @description 能用點數兌換、在這間門市使用的優惠券 */
       redeemableCoupons: components["schemas"]["PointsCouponDto"][];
+      /** @description 兌換到的優惠券幾天內有效 */
+      redeemedCouponValidDays: number;
     };
     TabletMemberGrantResponseDto: {
       /** Format: date-time */
