@@ -10,10 +10,7 @@ const DashboardTabs = () => {
   return (
     <RouteTabs
       ariaLabel={tDashboard("label")}
-      tabs={[
-        { label: tDashboard("tabs.today"), path: "/dashboard" },
-        { path: "/dashboard/stats" },
-      ]}
+      tabs={[{ path: "/dashboard/today" }, { path: "/dashboard/stats" }]}
     />
   );
 };

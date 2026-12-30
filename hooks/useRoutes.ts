@@ -122,6 +122,7 @@ import {
   TableBar,
   TableRestaurant,
   TabletMac,
+  TaskAlt,
   Today,
   Tune,
   ViewCarousel,
@@ -217,11 +218,17 @@ const routes: Route[] = [
         query: ["organization", "range"],
         segment: "stats",
       },
+      {
+        icon: TaskAlt,
+        label: "dashboard.tabs.today",
+        query: ["organization"],
+        segment: "today",
+      },
     ],
     icon: Dashboard,
     label: "dashboard.label",
-    query: ["organization"],
     segment: "dashboard",
+    to: null,
   },
   {
     children: [

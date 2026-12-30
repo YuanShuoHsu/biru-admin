@@ -6,14 +6,14 @@ import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
-import Checklists from "./Checklists";
-import CurrentStatus, { type ActiveOrderCounts } from "./CurrentStatus";
-import Maintenance from "./Maintenance";
-import MyShifts from "./MyShifts";
-import TodayShifts from "./TodayShifts";
-import UnreadBulletin from "./UnreadBulletin";
-import { MAINTENANCE_DUE_WITHIN_DAYS } from "./definitions";
-import { SectionsStack } from "./styled";
+import Checklists from "../Checklists";
+import CurrentStatus, { type ActiveOrderCounts } from "../CurrentStatus";
+import Maintenance from "../Maintenance";
+import MyShifts from "../MyShifts";
+import TodayShifts from "../TodayShifts";
+import UnreadBulletin from "../UnreadBulletin";
+import { MAINTENANCE_DUE_WITHIN_DAYS } from "../definitions";
+import { SectionsStack } from "../styled";
 
 import ErrorAlert from "@/components/ErrorAlert";
 
@@ -64,18 +64,18 @@ import {
   getSession,
 } from "@/utils/session";
 
-interface DashboardPageProps {
+interface DashboardTodayPageProps {
   params: Promise<{ locale: Locale }>;
-  searchParams: Promise<{ organization?: string; range?: string }>;
+  searchParams: Promise<{ organization?: string }>;
 }
 
 export const generateMetadata = async ({
   params,
-}: DashboardPageProps): Promise<Metadata> => {
+}: DashboardTodayPageProps): Promise<Metadata> => {
   const { locale } = await params;
   const tDashboard = await getTranslations({ locale, namespace: "dashboard" });
 
-  return { title: tDashboard("label") };
+  return { title: tDashboard("tabs.today") };
 };
 
 interface CurrentStatusContentProps {
@@ -289,19 +289,15 @@ const MaintenanceContent = async ({
   return <Maintenance dueTasks={dueTasksResult.data} />;
 };
 
-const DashboardContent = async ({
+const DashboardTodayContent = async ({
   params,
   searchParams,
-}: DashboardPageProps) => {
-  const [cookieStore, { locale }, { organization = "", range }] =
-    await Promise.all([cookies(), params, searchParams]);
-
-  // 每日摘要信與通知的連結帶期間，要開營運數據
-  if (range)
-    redirect({
-      href: getHref("/dashboard/stats", { organization, range }),
-      locale,
-    });
+}: DashboardTodayPageProps) => {
+  const [cookieStore, { locale }, { organization = "" }] = await Promise.all([
+    cookies(),
+    params,
+    searchParams,
+  ]);
 
   const fetchOptions = {
     headers: {
@@ -319,7 +315,9 @@ const DashboardContent = async ({
 
   if (selectedOrganization && organization !== selectedOrganization.slug)
     redirect({
-      href: getHref("/dashboard", { organization: selectedOrganization.slug }),
+      href: getHref("/dashboard/today", {
+        organization: selectedOrganization.slug,
+      }),
       locale,
     });
 
@@ -452,7 +450,7 @@ const DashboardContent = async ({
   );
 };
 
-const DashboardPage = (props: DashboardPageProps) => (
+const DashboardTodayPage = (props: DashboardTodayPageProps) => (
   <Suspense
     fallback={
       <SectionsStack>
@@ -460,8 +458,8 @@ const DashboardPage = (props: DashboardPageProps) => (
       </SectionsStack>
     }
   >
-    <DashboardContent {...props} />
+    <DashboardTodayContent {...props} />
   </Suspense>
 );
 
-export default DashboardPage;
+export default DashboardTodayPage;

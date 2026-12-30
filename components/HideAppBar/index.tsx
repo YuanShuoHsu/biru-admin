@@ -183,7 +183,7 @@ const HideAppBar = () => {
               <Menu />
             </NavigationButton>
           )}
-          <BrandMark href={navItem("/dashboard").to} />
+          <BrandMark href={navItem(DEFAULT_AUTHENTICATED_ROUTE).to} />
         </StartStack>
         <EndStack direction="row">
           <ThemeSwitcher />

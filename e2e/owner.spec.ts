@@ -1,7 +1,12 @@
 import { expect, test } from "@playwright/test";
 
 import { storageStateOf } from "./auth";
-import { expectNoErrorScreen } from "./pages";
+import {
+  expectNoErrorScreen,
+  navLink,
+  openDrawer,
+  openNavGroup,
+} from "./pages";
 
 test.use({ storageState: storageStateOf("OWNER") });
 
@@ -17,6 +22,21 @@ test("shows the dashboard", async ({ page }) => {
   await expect(
     page.getByRole("heading", { name: "Orders to Handle" }),
   ).toBeVisible();
+  const breadcrumb = page.getByRole("navigation", { name: "breadcrumb" });
+  await expect(breadcrumb.getByRole("listitem")).toHaveText([
+    "Dashboard",
+    "Today's work",
+  ]);
+
+  await openDrawer(page);
+  await openNavGroup(page, "Dashboard", "Business stats");
+  await expect(navLink(page, "Today's work")).toBeVisible();
+  await navLink(page, "Business stats").click();
+  await expect(page).toHaveURL(/\/en\/dashboard\/stats\?/);
+  await expect(breadcrumb.getByRole("listitem")).toHaveText([
+    "Dashboard",
+    "Business stats",
+  ]);
   await expectNoErrorScreen(page);
 });
 

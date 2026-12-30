@@ -81,10 +81,14 @@ test.describe(() => {
     ).toBeVisible();
 
     await page.goto("/en/dashboard");
-    await expect(page).toHaveURL("/en/auth/no-access?redirectTo=%2Fdashboard");
+    await expect(page).toHaveURL(
+      "/en/auth/no-access?redirectTo=%2Fdashboard%2Ftoday",
+    );
 
     await page.goto("/en/company/privacy?back=%2Fdashboard");
     await page.getByRole("link", { name: "Back", exact: true }).click();
-    await expect(page).toHaveURL("/en/auth/no-access?redirectTo=%2Fdashboard");
+    await expect(page).toHaveURL(
+      "/en/auth/no-access?redirectTo=%2Fdashboard%2Ftoday",
+    );
   });
 });

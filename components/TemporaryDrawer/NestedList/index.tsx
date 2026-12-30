@@ -45,7 +45,15 @@ const useNavGroups = (): NavGroup[] => {
   const attendanceChildren = navChildren["/attendance"];
 
   return [
-    ...(canAccessAdmin ? [{ items: [navItem("/dashboard")] }] : []),
+    ...(canAccessAdmin
+      ? [
+          {
+            items: [
+              { ...navItem("/dashboard"), children: navChildren["/dashboard"] },
+            ],
+          },
+        ]
+      : []),
     ...(defaultOrganizationSlug
       ? [
           {
