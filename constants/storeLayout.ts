@@ -323,6 +323,12 @@ const UPPER_WINDOW_COUNTERS = [windowCounter("upper", 0.3, 15.45)];
 
 const ENTRANCE = { height: 2.1, width: 2, x: 6.9 } as const;
 
+export const STORE_LAYOUT_BACK_DOOR = {
+  from: 14.25,
+  height: STORE_LAYOUT_RESTROOM_DOOR_HEIGHT,
+  to: 15.45,
+} as const;
+
 // 臺灣靠右行駛、駕駛座在左，取餐窗口與點餐機必須在車道左側，車道因此沿右外牆由店前往店後行駛
 const DRIVE_THRU_WINDOW = { bottom: 1, from: 3, to: 4.05, top: 1.9 } as const;
 const DRIVE_THRU_ORDER_POINT = 15;
@@ -490,13 +496,16 @@ export const STORE_LAYOUT_FLOOR_HEIGHT = 3.05;
 
 export const STORE_LAYOUT_SLAB_THICKNESS = 0.25;
 
-const STAIR_X = 13.95;
+// 寬度：建築技術規則建築設計施工編第 33 條 https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=D0070115&flno=33
+// 級高與級深：建築物無障礙設施設計規範 304.1 https://gazette.nat.gov.tw/EG_FileManager/eguploadpub/eg025003/ch02/type2/gov10/num1/images/Eg01.pdf
+const STAIR_X = 13.25;
 const STAIR_Z = 6.6;
-const STAIR_WIDTH = 1.7;
-const STAIR_TREAD = 0.27;
-const STAIR_FLIGHT_TREADS = 8;
+const STAIR_WIDTH = 2.4;
+const STAIR_TREAD = 0.26;
+const STAIR_FLIGHT_TREADS = 9;
+const STAIR_FLIGHT_RISERS = STAIR_FLIGHT_TREADS + 1;
 const STAIR_LANDING_DEPTH = 1.2;
-const STAIR_RISER = STORE_LAYOUT_FLOOR_HEIGHT / 17;
+const STAIR_RISER = STORE_LAYOUT_FLOOR_HEIGHT / (STAIR_FLIGHT_RISERS * 2);
 
 const STAIR_FLIGHT_WIDTH = STAIR_WIDTH / 2;
 const STAIR_FLIGHT_RUN = STAIR_FLIGHT_TREADS * STAIR_TREAD;
@@ -529,12 +538,12 @@ const STOREY_STEPS = [
   ...flightTreads(0),
   {
     depth: STAIR_LANDING_DEPTH,
-    top: STAIR_FLIGHT_TREADS * STAIR_RISER,
+    top: STAIR_FLIGHT_RISERS * STAIR_RISER,
     width: STAIR_WIDTH,
     x: STAIR_X,
     z: STAIR_LANDING_Z,
   },
-  ...flightTreads(STAIR_FLIGHT_TREADS),
+  ...flightTreads(STAIR_FLIGHT_RISERS),
 ];
 
 // 上層梯段疊在下層梯段正上方，做成實心會壓掉下層的淨高，走到一半就撞頭
@@ -554,15 +563,15 @@ export const STORE_LAYOUT_STAIR_FLIGHTS = STORE_LAYOUT_STAIR_STOREYS.flatMap(
     {
       base,
       direction: 1,
-      risers: STAIR_FLIGHT_TREADS,
+      risers: STAIR_FLIGHT_RISERS,
       start: STAIR_Z,
       width: STAIR_FLIGHT_WIDTH,
       x: STAIR_X,
     },
     {
-      base: base + STAIR_FLIGHT_TREADS * STAIR_RISER,
+      base: base + STAIR_FLIGHT_RISERS * STAIR_RISER,
       direction: -1,
-      risers: STAIR_FLIGHT_TREADS + 1,
+      risers: STAIR_FLIGHT_RISERS,
       start: STAIR_LANDING_Z,
       width: STAIR_FLIGHT_WIDTH,
       x: STAIR_X + STAIR_FLIGHT_WIDTH,
@@ -802,6 +811,8 @@ const ROOF_DOORS = [
 const ENTRANCE_DOOR_LINE =
   WINDOW_COUNTER_Z + WINDOW_COUNTER_DEPTH + STORE_LAYOUT_DOOR_LEAF / 2;
 const ENTRANCE_LEAF_WIDTH = ENTRANCE.width / 2;
+const BACK_DOOR_LEAF_WIDTH =
+  (STORE_LAYOUT_BACK_DOOR.to - STORE_LAYOUT_BACK_DOOR.from) / 2;
 
 export const STORE_LAYOUT_DOORS = [
   ...STORE_LAYOUT_RESTROOM_FLOORS.flatMap(restroomDoors),
@@ -829,6 +840,20 @@ export const STORE_LAYOUT_DOORS = [
       glass: true,
       height: DRIVE_THRU_WINDOW.top - DRIVE_THRU_WINDOW.bottom,
     },
+  ),
+  swingDoor(
+    "ground",
+    [STORE_LAYOUT_BACK_DOOR.from, 0],
+    [1, 0],
+    [0, -1],
+    BACK_DOOR_LEAF_WIDTH,
+  ),
+  swingDoor(
+    "ground",
+    [STORE_LAYOUT_BACK_DOOR.to, 0],
+    [-1, 0],
+    [0, -1],
+    BACK_DOOR_LEAF_WIDTH,
   ),
   ...ROOF_DOORS,
 ];

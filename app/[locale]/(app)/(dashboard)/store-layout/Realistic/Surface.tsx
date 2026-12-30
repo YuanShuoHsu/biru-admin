@@ -52,9 +52,10 @@ const BY_KIND: Record<Kind, SurfaceSpec> = {
 };
 
 const BY_LABEL: Partial<Record<Label, SurfaceSpec>> = {
+  cashMachine: SURFACES.blackSteel,
   cupShelf: SURFACES.walnut,
   driveThruMenuBoard: SURFACES.screen,
-  driveThruSpeaker: SURFACES.blackSteel,
+  driveThruQrStand: SURFACES.ceramic,
   driveThruWindow: SURFACES.glass,
   entrance: SURFACES.glass,
   entranceMat: SURFACES.coir,

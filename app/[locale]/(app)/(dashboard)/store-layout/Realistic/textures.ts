@@ -119,11 +119,49 @@ const drawWood = (ctx: CanvasRenderingContext2D, random: () => number) => {
   grain(ctx, random, 0, 0, SIZE, SIZE, 90);
 };
 
-let cache: Record<"planks" | "tiles" | "wood", Texture> | null = null;
+const QR_MODULES = 25;
+const QR_QUIET_ZONE = 2;
+const QR_FINDER = 7;
+
+const drawQrCode = (ctx: CanvasRenderingContext2D, random: () => number) => {
+  const cell = SIZE / (QR_MODULES + QR_QUIET_ZONE * 2);
+  const square = (column: number, row: number, size: number, color: string) => {
+    ctx.fillStyle = color;
+    ctx.fillRect(
+      (column + QR_QUIET_ZONE) * cell,
+      (row + QR_QUIET_ZONE) * cell,
+      size * cell,
+      size * cell,
+    );
+  };
+  const far = QR_MODULES - QR_FINDER;
+
+  ctx.fillStyle = "white";
+  ctx.fillRect(0, 0, SIZE, SIZE);
+
+  for (let row = 0; row < QR_MODULES; row += 1)
+    for (let column = 0; column < QR_MODULES; column += 1)
+      if (random() < 0.5) square(column, row, 1, "black");
+
+  for (const [column, row] of [
+    [0, 0],
+    [far, 0],
+    [0, far],
+  ]) {
+    square(column - 1, row - 1, QR_FINDER + 2, "white");
+    square(column, row, QR_FINDER, "black");
+    square(column + 1, row + 1, QR_FINDER - 2, "white");
+    square(column + 2, row + 2, QR_FINDER - 4, "black");
+  }
+};
+
+let cache: Record<"planks" | "qrCode" | "tiles" | "wood", Texture> | null =
+  null;
 
 export const realisticTextures = () => {
   cache ??= {
     planks: paint(drawPlanks, 11, 1.6),
+    qrCode: paint(drawQrCode, 5),
     tiles: paint(drawTiles, 23, 1.2),
     wood: paint(drawWood, 37),
   };
