@@ -265,6 +265,9 @@ test.describe("as a store admin", () => {
     const title = "Edit dining guidelines";
     const extra = `E2E ${crypto.randomUUID().slice(0, 8)}`;
     await page.goto("/en/menus/listings?organization=e2e-store");
+    await page
+      .getByRole("button", { name: /Uses the brand's|This store's own/ })
+      .click();
     const adding = await openDialog(page, title);
     await adding
       .getByRole("radio", { name: "The brand's (recommended)" })

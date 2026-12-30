@@ -3,7 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { enqueueSnackbar } from "notistack";
-import { useState } from "react";
+import { useId, useState } from "react";
 
 import UpdateMenuDialog from "../UpdateMenuDialog";
 
@@ -15,12 +15,16 @@ import { useRouter } from "@/i18n/navigation";
 
 import {
   Edit,
+  ExpandMore,
   Gavel,
   History,
   PictureAsPdf,
   RestaurantMenu,
 } from "@mui/icons-material";
 import {
+  Accordion,
+  AccordionDetails,
+  AccordionSummary,
   Alert,
   Button,
   Card,
@@ -85,18 +89,34 @@ const wrapStyle: CSSObject = {
   overflowWrap: "anywhere",
 };
 
+// 全文很長，先收起來，才不用捲很遠才看到下面的表格
+const RulesAccordion = styled(Accordion)({
+  backgroundColor: "transparent",
+});
+
+const RulesAccordionSummary = styled(AccordionSummary)({
+  padding: 0,
+});
+
+const RulesAccordionDetails = styled(AccordionDetails)({
+  padding: 0,
+});
+
+const NameStack = styled(Stack)({
+  alignItems: "center",
+  flexDirection: "row",
+  flexWrap: "wrap",
+  gap: theme.spacing(1),
+}) as typeof Stack;
+
 const NameTypography = styled(Typography)({
   ...wrapStyle,
   fontWeight: "bold",
-});
+}) as typeof Typography;
 
 const WrapTypography = styled(Typography)({
   ...wrapStyle,
   whiteSpace: "pre-line",
-});
-
-const SourceChip = styled(Chip)({
-  alignSelf: "flex-start",
 });
 
 const StyledCardActions = styled(CardActions)(({ theme }) => ({
@@ -129,6 +149,8 @@ const MenuCard = ({
   organizationName = "",
   organizationSlug = "",
 }: MenuCardProps) => {
+  const id = useId();
+
   const [loadingPdf, setLoadingPdf] = useState(false);
 
   const { setDialog } = useDialogStore((state) => state);
@@ -211,27 +233,39 @@ const MenuCard = ({
       </StyledCardMedia>
       <InfoStack>
         <StyledCardContent>
-          <NameTypography variant="subtitle1">
-            {loading ? (
+          {loading && (
+            <NameTypography variant="subtitle1">
               <Skeleton width={160} />
-            ) : (
-              localize(diningRules?.name, locale)
-            )}
-          </NameTypography>
-          {diningRules && (
-            <SourceChip
-              color={diningRules.followsBrand ? "default" : "primary"}
-              label={tMenus(
-                `diningRules.source.${diningRules.followsBrand ? "brand" : "own"}.chip`,
-              )}
-              size="small"
-              variant="outlined"
-            />
+            </NameTypography>
           )}
-          {localize(diningRules?.description, locale) && (
-            <WrapTypography color="textSecondary" variant="body2">
-              {localize(diningRules?.description, locale)}
-            </WrapTypography>
+          {diningRules && (
+            <RulesAccordion disableGutters elevation={0}>
+              <RulesAccordionSummary
+                aria-controls={`${id}-content`}
+                expandIcon={<ExpandMore />}
+                id={`${id}-header`}
+              >
+                <NameStack component="span">
+                  <NameTypography component="span" variant="subtitle1">
+                    {localize(diningRules.name, locale)}
+                  </NameTypography>
+                  <Chip
+                    color={diningRules.followsBrand ? "default" : "primary"}
+                    component="span"
+                    label={tMenus(
+                      `diningRules.source.${diningRules.followsBrand ? "brand" : "own"}.chip`,
+                    )}
+                    size="small"
+                    variant="outlined"
+                  />
+                </NameStack>
+              </RulesAccordionSummary>
+              <RulesAccordionDetails>
+                <WrapTypography color="textSecondary" variant="body2">
+                  {localize(diningRules.description, locale)}
+                </WrapTypography>
+              </RulesAccordionDetails>
+            </RulesAccordion>
           )}
           {diningRules?.hidesWifi && (
             <Alert
