@@ -1,7 +1,7 @@
 import { type Locator, type Page, expect, test } from "@playwright/test";
 
 import { type Role, storageStateOf } from "./auth";
-import { navLink, openDrawer } from "./pages";
+import { navLink, openDrawer, openNavGroup } from "./pages";
 
 const NAV_ITEMS: { hidden: string[]; role: Role; visible: string[] }[] = [
   {
@@ -58,11 +58,8 @@ for (const [role, canManage] of [
       await page.goto("/en/dashboard");
       await openDrawer(page);
       await expect(navLink(page, "Cash Devices")).toBeVisible();
-      await page
-        .getByRole("button", { name: "Checklists", exact: true })
-        .click();
+      await openNavGroup(page, "Checklists", "Today");
 
-      await expect(navLink(page, "Today")).toBeVisible();
       await expect(navLink(page, "Templates")).toHaveCount(canManage ? 1 : 0);
     });
   });
@@ -114,8 +111,7 @@ for (const role of ["OWNER", "ADMIN"] as const) {
       await page.goto("/en/dashboard");
       await openDrawer(page);
       await expect(navLink(page, "Cash Devices")).toBeVisible();
-      await page.getByRole("button", { name: "HR", exact: true }).click();
-      await expect(navLink(page, "Time clock records")).toBeVisible();
+      await openNavGroup(page, "HR", "Time clock records");
 
       for (const { group, links, ownerOnly } of ATTENDANCE_GROUPS) {
         const visible = role === "OWNER" ? [...links, ...ownerOnly] : links;

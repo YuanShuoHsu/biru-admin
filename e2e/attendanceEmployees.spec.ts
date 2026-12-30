@@ -8,6 +8,7 @@ import {
   navLink,
   openDrawer,
   openEmployee,
+  openNavGroup,
   openPending,
   pendingItemOf,
 } from "./pages";
@@ -299,8 +300,7 @@ test("a manager sees their own pages only once set up as an employee", async ({
   const openHrMenu = async () => {
     await managerPage.goto("/en/dashboard");
     await openDrawer(managerPage);
-    await managerPage.getByRole("button", { name: "HR", exact: true }).click();
-    await expect(navLink(managerPage, "Time clock records")).toBeVisible();
+    await openNavGroup(managerPage, "HR", "Time clock records");
   };
   const mine = managerPage.getByRole("button", { name: "Mine", exact: true });
 
