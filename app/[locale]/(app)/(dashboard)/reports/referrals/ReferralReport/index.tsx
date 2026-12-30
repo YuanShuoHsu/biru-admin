@@ -123,12 +123,18 @@ const ReferralReport = ({ organizationSlug }: ReferralReportProps) => {
               </TableHead>
               <TableBody>
                 {stores.map(
-                  ({ discount, orders, organizationId, organizationName }) => (
+                  ({
+                    currency,
+                    discount,
+                    orders,
+                    organizationId,
+                    organizationName,
+                  }) => (
                     <TableRow key={organizationId}>
                       <TableCell>{organizationName}</TableCell>
                       <TableCell align="right">{orders}</TableCell>
                       <TableCell align="right">
-                        {formatMoney(Number(discount), "TWD")}
+                        {formatMoney(Number(discount), currency)}
                       </TableCell>
                     </TableRow>
                   ),

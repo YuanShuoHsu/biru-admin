@@ -904,6 +904,7 @@ const ReportTable = ({
     [currency, format, formatMoney, invoiceStores, tOrders, tReports],
   );
 
+  const customersCurrency = customers?.currency ?? currency;
   const customerColumns = useMemo<GridColDef[]>(
     () => [
       ...(["name", "email"] as const).map((field) => ({
@@ -920,12 +921,13 @@ const ReportTable = ({
         type: "number" as const,
         ...(field === "serial" && { renderCell: renderEmptyableCell }),
         ...(field === "spending" && {
-          valueFormatter: (value: number) => formatMoney(value, currency),
+          valueFormatter: (value: number) =>
+            formatMoney(value, customersCurrency),
         }),
       })),
     ],
     [
-      currency,
+      customersCurrency,
       formatMoney,
       numberFilterOperators,
       stringFilterOperators,

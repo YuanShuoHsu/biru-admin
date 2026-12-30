@@ -247,8 +247,10 @@ const PartnerSettlements = ({ settlements, year }: PartnerSettlementsProps) => {
         field,
         headerName: tPartners(`settlements.${field}`),
         type: "number" as const,
-        valueFormatter: (value: number | null) =>
-          value === null ? "" : formatMoney(value, "TWD"),
+        valueFormatter: (
+          value: number | null,
+          { currency }: PartnerSettlement,
+        ) => (value === null ? "" : formatMoney(value, currency)),
       })),
       {
         field: "payeeType",

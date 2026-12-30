@@ -14,6 +14,8 @@ import {
 
 import FormBox from "@/components/FormBox";
 
+import { BRAND_CURRENCY } from "@/constants/currency";
+
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import { apiClient } from "@/lib/api-client";
@@ -200,7 +202,9 @@ const PartnerCommissionPlanDialog = ({
             input: {
               endAdornment: (
                 <InputAdornment position="end">
-                  {commissionType === "percentage" ? "%" : "TWD"}
+                  {commissionType === "percentage"
+                    ? "%"
+                    : (plan?.currency ?? BRAND_CURRENCY)}
                 </InputAdornment>
               ),
             },

@@ -26,6 +26,7 @@ import LocalizedTextFields from "@/components/LocalizedTextFields";
 import OpeningHoursField from "@/components/OpeningHoursField";
 import OrganizationSelectOption from "@/components/OrganizationSelectOption";
 
+import { BRAND_CURRENCY } from "@/constants/currency";
 import { PLATFORM_TIMEZONE } from "@/constants/timezone";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -252,6 +253,15 @@ const PromotionDialog = ({
     );
   };
 
+  const currencies = new Set(
+    (applicableOrganizationIds.length
+      ? organizations.filter(({ id }) => applicableOrganizationIds.includes(id))
+      : organizations
+    ).map(({ currency }) => currency),
+  );
+  const currency =
+    currencies.size > 1 ? "" : ([...currencies][0] ?? BRAND_CURRENCY);
+
   const targetFields = [
     {
       field: "catalogSectionIds",
@@ -403,7 +413,7 @@ const PromotionDialog = ({
               input: {
                 endAdornment: (
                   <InputAdornment position="end">
-                    {discountType === "percentage" ? "%" : "TWD"}
+                    {discountType === "percentage" ? "%" : currency}
                   </InputAdornment>
                 ),
               },

@@ -163,21 +163,16 @@ const PartnerCommissionPlans = ({ plans }: PartnerCommissionPlansProps) => {
       {
         field: "commissionValue",
         headerName: tPartners("plans.commissionValue.label"),
-        valueGetter: (
-          _value,
-          { commissionType, commissionValue }: PartnerCommissionPlan,
-        ) => formatCommission(commissionType, commissionValue),
+        valueGetter: (value: string, plan: PartnerCommissionPlan) =>
+          formatCommission(plan, value),
       },
       {
         field: "newCustomerCommissionValue",
         headerName: tPartners("plans.newCustomerCommissionValue.label"),
-        valueGetter: (
-          _value,
-          { commissionType, newCustomerCommissionValue }: PartnerCommissionPlan,
-        ) =>
-          newCustomerCommissionValue === null
+        valueGetter: (value: string | null, plan: PartnerCommissionPlan) =>
+          value === null
             ? tPartners("plans.newCustomerCommissionValue.same")
-            : formatCommission(commissionType, newCustomerCommissionValue),
+            : formatCommission(plan, value),
       },
       {
         field: "partnerCount",

@@ -170,9 +170,9 @@ const PartnerDialog = ({ mutate, partner }: PartnerDialogProps) => {
         select
         value={commissionPlanId}
       >
-        {planOptions.map(({ commissionType, commissionValue, id, name }) => (
-          <MenuItem key={id} value={id}>
-            {`${name} (${formatCommission(commissionType, commissionValue)})`}
+        {planOptions.map((plan) => (
+          <MenuItem key={plan.id} value={plan.id}>
+            {`${plan.name} (${formatCommission(plan, plan.commissionValue)})`}
           </MenuItem>
         ))}
       </TextField>

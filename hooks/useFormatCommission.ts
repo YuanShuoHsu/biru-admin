@@ -3,7 +3,7 @@ import { useCallback } from "react";
 
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 
-import type { PartnerCommissionType } from "@/types/partners";
+import type { PartnerCommissionPlan } from "@/types/partners";
 
 export const useFormatCommission = () => {
   const format = useFormatter();
@@ -13,13 +13,19 @@ export const useFormatCommission = () => {
   const tPartners = useTranslations("partners");
 
   return useCallback(
-    (type: PartnerCommissionType, value: string) =>
-      type === "percentage"
+    (
+      {
+        commissionType,
+        currency,
+      }: Pick<PartnerCommissionPlan, "commissionType" | "currency">,
+      value: string,
+    ) =>
+      commissionType === "percentage"
         ? tPartners("plans.commission.percentage", {
             percent: format.number(Number(value)),
           })
         : tPartners("plans.commission.fixed", {
-            amount: formatMoney(Number(value), "TWD"),
+            amount: formatMoney(Number(value), currency),
           }),
     [format, formatMoney, tPartners],
   );
