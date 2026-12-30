@@ -270,7 +270,7 @@ test("records a commission payment and undoes it", async ({ page }) => {
   const payment = await openFromRow(page, row, "Record payment");
   for (const amount of ["30,000", "3,000", "633", "26,367"])
     await expect(
-      payment.getByText(new RegExp(`TWD\\s${amount}$`)),
+      payment.getByText(new RegExp(`NT\\$${amount}$`)),
     ).toBeVisible();
   await confirmDialog(page, "Record payment");
 

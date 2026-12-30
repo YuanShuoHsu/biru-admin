@@ -4,7 +4,7 @@
     "totalOrders": "總訂單數",
     "totalUsers": "總使用者數",
     "subscribedUsers": "{count} 人訂閱電子報（{percent}）",
-    "totalOrganizations": "總組織數",
+    "totalOrganizations": "總門市數",
     "period": {
       "today": "今日",
       "yesterday": "昨日",
@@ -66,9 +66,11 @@
     "next": "下一個班"
   },
   "today": {
-    "pending": "待處理",
-    "pendingPeriod": "人事申請和到期項目",
-    "pendingValue": "{count, number} 件",
+    "revenue": "今天營業額",
+    "activeOrders": "待處理訂單",
+    "pendingRequests": "待審核申請",
+    "lowStock": "低庫存食材",
+    "current": "目前",
     "shifts": "今天上班",
     "shiftsValue": "{count, number} 人"
   },

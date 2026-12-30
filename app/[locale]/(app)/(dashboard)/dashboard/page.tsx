@@ -15,8 +15,8 @@ import MoreCharts from "./MoreCharts";
 import MyShifts from "./MyShifts";
 import Orders from "./Orders";
 import Overview from "./Overview";
-import PendingReviews from "./PendingReviews";
 import RefreshOnReturn from "./RefreshOnReturn";
+import Today, { type ActiveOrderCounts } from "./Today";
 import TodayShifts from "./TodayShifts";
 import UnreadBulletin from "./UnreadBulletin";
 import Waitlist from "./Waitlist";
@@ -44,13 +44,8 @@ import {
   storeToday,
 } from "@/app/[locale]/(app)/(dashboard)/reports/definitions";
 
-import { Grid, Typography } from "@mui/material";
-
 import type { UserStatsResponse } from "@/types/admins";
-import type {
-  AttendanceReviewCounts,
-  AttendanceShift,
-} from "@/types/attendance";
+import type { AttendanceShift } from "@/types/attendance";
 import type {
   Handbook,
   HandoverNoteListResponse,
@@ -59,7 +54,12 @@ import type {
 import type { ChecklistRun } from "@/types/checklists";
 import type { EquipmentMaintenanceDue } from "@/types/equipment";
 import type { OrderMenu } from "@/types/menus";
-import type { MenuItemSalesResponse, OrderStatsResponse } from "@/types/orders";
+import type {
+  AdminOrderBoardColumn,
+  MenuItemSalesResponse,
+  OrderStatsResponse,
+  OrderStatus,
+} from "@/types/orders";
 import type { OrganizationStats } from "@/types/organizations";
 import type { BreakEvenReportResponse } from "@/types/reports";
 import type { WaitlistStats, WaitlistStatusResponse } from "@/types/waitlist";
@@ -67,10 +67,10 @@ import type { WaitlistStats, WaitlistStatusResponse } from "@/types/waitlist";
 import {
   attendanceCalendarDate,
   attendanceCalendarRange,
-  attendancePath,
   getAttendanceCalendarShifts,
   getAttendanceContext,
   getAttendancePunchableShifts,
+  getAttendanceRequests,
   getAttendanceShifts,
 } from "@/utils/attendance";
 import {
@@ -85,6 +85,8 @@ import {
   sumOf,
 } from "@/utils/dashboard";
 import { type FetchResult, fetcher, settle } from "@/utils/fetcher";
+import { getIngredients } from "@/utils/inventory";
+import { getAdminOrderBoard } from "@/utils/orders";
 import { hasRolePermission } from "@/utils/organizations";
 import {
   getMemberRole,
@@ -104,6 +106,64 @@ export const generateMetadata = async ({
   const tDashboard = await getTranslations({ locale, namespace: "dashboard" });
 
   return { title: tDashboard("label") };
+};
+
+interface TodayContentProps {
+  board: Promise<FetchResult<AdminOrderBoardColumn[]>>;
+  currency: string;
+  lowStock: Promise<FetchResult<{ total: number }>>;
+  organizationSlug: string;
+  pendingRequests: Promise<FetchResult<{ total: number } | null>>;
+  stats: Promise<FetchResult<OrderStatsResponse>>;
+}
+
+const TodayContent = async ({
+  board: boardPromise,
+  currency,
+  lowStock: lowStockPromise,
+  organizationSlug,
+  pendingRequests: pendingRequestsPromise,
+  stats: statsPromise,
+}: TodayContentProps) => {
+  const [boardResult, lowStockResult, pendingRequestsResult, statsResult] =
+    await Promise.all([
+      boardPromise,
+      lowStockPromise,
+      pendingRequestsPromise,
+      statsPromise,
+    ]);
+
+  if (
+    boardResult.error ||
+    lowStockResult.error ||
+    pendingRequestsResult.error ||
+    statsResult.error
+  )
+    return <ErrorAlert />;
+
+  const countOrders = (status: OrderStatus) =>
+    boardResult.data.find(({ orderStatus }) => orderStatus === status)?.orders
+      .length ?? 0;
+
+  const activeOrders: ActiveOrderCounts = {
+    OrderPaymentDue: countOrders("OrderPaymentDue"),
+    OrderPickupAvailable: countOrders("OrderPickupAvailable"),
+    OrderProcessing: countOrders("OrderProcessing"),
+  };
+
+  return (
+    <Today
+      activeOrders={activeOrders}
+      currency={currency}
+      lowStockCount={lowStockResult.data.total}
+      orderCount={sumOf(statsResult.data.buckets.map(({ orders }) => orders))}
+      organizationSlug={organizationSlug}
+      pendingRequestCount={pendingRequestsResult.data?.total}
+      revenue={sumOf(
+        statsResult.data.buckets.map(({ revenue }) => revenue ?? 0),
+      )}
+    />
+  );
 };
 
 interface OverviewContentProps {
@@ -392,18 +452,21 @@ const getTodayShifts = async (organizationSlug: string, init: RequestInit) => {
     .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
 };
 
-const getAttendanceReviewCount = async (
-  organizationSlug: string,
-  init: RequestInit,
-) =>
-  sumOf(
-    Object.values(
-      await fetcher<AttendanceReviewCounts>(
-        attendancePath(organizationSlug, "org", "review-counts"),
-        init,
-      ),
-    ),
-  );
+interface TodayShiftsContentProps {
+  todayShifts: Promise<FetchResult<AttendanceShift[]>>;
+}
+
+const TodayShiftsContent = async ({
+  todayShifts: todayShiftsPromise,
+}: TodayShiftsContentProps) => {
+  const todayShiftsResult = await todayShiftsPromise;
+
+  if (todayShiftsResult.error) return <ErrorAlert />;
+
+  if (!todayShiftsResult.data.length) return null;
+
+  return <TodayShifts shifts={todayShiftsResult.data} />;
+};
 
 interface MyShiftsContentProps {
   myShifts: Promise<
@@ -488,69 +551,36 @@ const HandoverNotesContent = async ({
   );
 };
 
-interface TodayContentProps {
+interface ChecklistsContentProps {
   checklistRuns: Promise<FetchResult<ChecklistRun[]>>;
-  dueTasks: Promise<FetchResult<EquipmentMaintenanceDue[]>>;
-  label: string;
-  pendingReviews: Promise<FetchResult<number>>;
-  todayShifts: Promise<FetchResult<AttendanceShift[]>>;
 }
 
-const TodayContent = async ({
+const ChecklistsContent = async ({
   checklistRuns: checklistRunsPromise,
+}: ChecklistsContentProps) => {
+  const checklistRunsResult = await checklistRunsPromise;
+
+  if (checklistRunsResult.error) return <ErrorAlert />;
+
+  if (!checklistRunsResult.data.length) return null;
+
+  return <Checklists runs={checklistRunsResult.data} />;
+};
+
+interface MaintenanceContentProps {
+  dueTasks: Promise<FetchResult<EquipmentMaintenanceDue[]>>;
+}
+
+const MaintenanceContent = async ({
   dueTasks: dueTasksPromise,
-  label,
-  pendingReviews: pendingReviewsPromise,
-  todayShifts: todayShiftsPromise,
-}: TodayContentProps) => {
-  const [
-    checklistRunsResult,
-    dueTasksResult,
-    pendingReviewsResult,
-    todayShiftsResult,
-  ] = await Promise.all([
-    checklistRunsPromise,
-    dueTasksPromise,
-    pendingReviewsPromise,
-    todayShiftsPromise,
-  ]);
+}: MaintenanceContentProps) => {
+  const dueTasksResult = await dueTasksPromise;
 
-  const checklistRuns = checklistRunsResult.data ?? [];
-  const dueTasks = dueTasksResult.data ?? [];
-  const pendingReviews = pendingReviewsResult.data ?? 0;
-  const todayShifts = todayShiftsResult.data ?? [];
+  if (dueTasksResult.error) return <ErrorAlert />;
 
-  const hasError = !!(
-    checklistRunsResult.error ||
-    dueTasksResult.error ||
-    pendingReviewsResult.error ||
-    todayShiftsResult.error
-  );
-  const hasCards = !!(
-    checklistRuns.length ||
-    dueTasks.length ||
-    pendingReviews ||
-    todayShifts.length
-  );
+  if (!dueTasksResult.data.length) return null;
 
-  if (!hasError && !hasCards) return null;
-
-  return (
-    <>
-      <Typography component="h2" variant="h6">
-        {label}
-      </Typography>
-      {hasError && <ErrorAlert />}
-      {hasCards && (
-        <Grid container spacing={2}>
-          {!!todayShifts.length && <TodayShifts shifts={todayShifts} />}
-          {!!pendingReviews && <PendingReviews count={pendingReviews} />}
-          {!!checklistRuns.length && <Checklists runs={checklistRuns} />}
-          {!!dueTasks.length && <Maintenance dueTasks={dueTasks} />}
-        </Grid>
-      )}
-    </>
-  );
+  return <Maintenance dueTasks={dueTasksResult.data} />;
 };
 
 interface BreakEvenContentProps {
@@ -585,8 +615,6 @@ const DashboardContent = async ({
 }: DashboardPageProps) => {
   const [cookieStore, { locale }, { organization = "", range: rangeParam }] =
     await Promise.all([cookies(), params, searchParams]);
-
-  const tDashboard = await getTranslations({ locale, namespace: "dashboard" });
 
   const range = resolveDashboardRange(rangeParam);
 
@@ -625,24 +653,6 @@ const DashboardContent = async ({
     selectedOrganization && !selectedOrganization.closedAt
       ? getMyShifts(selectedOrganization, fetchOptions)
       : Promise.resolve(null),
-  );
-  const attendanceRole =
-    selectedOrganization && !selectedOrganization.closedAt
-      ? getMemberRole(selectedOrganization.id)
-      : Promise.resolve(null);
-  const pendingReviews = settle(
-    attendanceRole.then((role) =>
-      hasRolePermission(role, { attendanceRequest: ["read"] })
-        ? getAttendanceReviewCount(organizationSlug, fetchOptions)
-        : 0,
-    ),
-  );
-  const todayShifts = settle(
-    attendanceRole.then((role) =>
-      hasRolePermission(role, { shift: ["read"] })
-        ? getTodayShifts(organizationSlug, fetchOptions)
-        : [],
-    ),
   );
   const openOrganizationSlug = selectedOrganization?.closedAt
     ? ""
@@ -726,9 +736,45 @@ const DashboardContent = async ({
       : Promise.resolve([]),
   );
   const memberRole = settle(
-    resolvedOrganizationId && !isAdmin
+    resolvedOrganizationId
       ? getMemberRole(resolvedOrganizationId)
       : Promise.resolve(null),
+  );
+  const { data: role } = await memberRole;
+  const today = openOrganizationSlug &&
+    (isAdmin || hasRolePermission(role, { revenue: ["read"] })) && {
+      board: settle(getAdminOrderBoard(openOrganizationSlug, fetchOptions)),
+      lowStock: settle(
+        getIngredients(openOrganizationSlug, { pageSize: 1 }, fetchOptions, {
+          lowStock: true,
+        }),
+      ),
+      pendingRequests: settle(
+        hasRolePermission(role, { attendanceRequest: ["read"] })
+          ? getAttendanceRequests(
+              openOrganizationSlug,
+              "org",
+              {
+                filterField: "status",
+                filterOperator: "is",
+                filterValue: "pending",
+                pageSize: 1,
+              },
+              fetchOptions,
+            )
+          : Promise.resolve(null),
+      ),
+      stats: settle(
+        fetcher<OrderStatsResponse>(
+          `/api/organizations/${openOrganizationSlug}/order-stats?${getDashboardPeriod("today").statsQuery}`,
+          fetchOptions,
+        ),
+      ),
+    };
+  const todayShifts = settle(
+    openOrganizationSlug && hasRolePermission(role, { shift: ["read"] })
+      ? getTodayShifts(openOrganizationSlug, fetchOptions)
+      : Promise.resolve([]),
   );
   const breakEven = memberRole.then(({ data: role, error }) => {
     if (error) return { error };
@@ -774,6 +820,18 @@ const DashboardContent = async ({
   return (
     <SectionsStack className="group-has-data-pending:opacity-50">
       <RefreshOnReturn />
+      {today && (
+        <Suspense fallback={<Today loading />}>
+          <TodayContent
+            {...today}
+            currency={currency}
+            organizationSlug={openOrganizationSlug}
+          />
+        </Suspense>
+      )}
+      <Suspense>
+        <TodayShiftsContent todayShifts={todayShifts} />
+      </Suspense>
       {openOrganizationSlug && (
         <Suspense>
           <UnreadBulletinContent
@@ -790,19 +848,16 @@ const DashboardContent = async ({
         />
       </Suspense>
       <Suspense>
+        <ChecklistsContent checklistRuns={checklistRuns} />
+      </Suspense>
+      <Suspense>
         <HandoverNotesContent
           handoverNotes={handoverNotes}
           organizationSlug={organizationSlug}
         />
       </Suspense>
       <Suspense>
-        <TodayContent
-          checklistRuns={checklistRuns}
-          dueTasks={maintenanceDueTasks}
-          label={tDashboard("stats.period.today")}
-          pendingReviews={pendingReviews}
-          todayShifts={todayShifts}
-        />
+        <MaintenanceContent dueTasks={maintenanceDueTasks} />
       </Suspense>
       <Suspense fallback={<Overview isAdmin={isAdmin} loading range={range} />}>
         <OverviewContent

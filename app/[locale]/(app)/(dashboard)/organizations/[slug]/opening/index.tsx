@@ -11,7 +11,11 @@ import { toStoreDate } from "@/app/[locale]/(app)/(dashboard)/reports/definition
 
 import DetailsCard from "@/components/DetailsCard";
 
-import { Chip } from "@mui/material";
+import { ORDER_MODE } from "@/constants/orderMode";
+
+import { useStorefrontHref } from "@/hooks/useAuth";
+
+import { Alert, AlertTitle, Button, Chip } from "@mui/material";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
@@ -34,6 +38,8 @@ const OrganizationsSlugOpening = ({
 
   const tOrganizations = useTranslations("organizations");
 
+  const toStorefrontHref = useStorefrontHref();
+
   const handleUpdateOpening = () => {
     setDialog({
       content: (
@@ -48,7 +54,7 @@ const OrganizationsSlugOpening = ({
     });
   };
 
-  const { comingSoon, openingDate } = organization;
+  const { comingSoon, openingDate, slug } = organization;
 
   return (
     <DetailsCard
@@ -82,7 +88,27 @@ const OrganizationsSlugOpening = ({
             : tOrganizations("opening.openingDate.empty"),
         },
       ]}
-    />
+    >
+      {comingSoon && (
+        <Alert
+          action={
+            <Button
+              color="inherit"
+              href={toStorefrontHref(`/order/${ORDER_MODE.Pickup}/${slug}`)}
+              rel="noopener"
+              size="small"
+              target="_blank"
+            >
+              {tOrganizations("opening.trial.action")}
+            </Button>
+          }
+          severity="info"
+        >
+          <AlertTitle>{tOrganizations("opening.trial.title")}</AlertTitle>
+          {tOrganizations("opening.trial.description")}
+        </Alert>
+      )}
+    </DetailsCard>
   );
 };
 

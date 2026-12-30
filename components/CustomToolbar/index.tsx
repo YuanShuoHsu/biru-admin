@@ -6,9 +6,7 @@
 
 import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
-import { type ReactNode, use, useState } from "react";
-
-import { CardFieldsContext } from "@/components/DataGrid/CardCell";
+import { type ReactNode, useState } from "react";
 
 import { useOrganizationName } from "@/hooks/organizations";
 import { useRouteSegments } from "@/hooks/useRoutes";
@@ -129,8 +127,6 @@ const CustomToolbar = ({
 }: CustomToolbarProps) => {
   const apiRef = useGridApiContext();
 
-  const exportFields = use(CardFieldsContext)?.exportFields;
-
   const segments = useRouteSegments();
 
   const organizationName = useOrganizationName(
@@ -169,13 +165,11 @@ const CustomToolbar = ({
   return (
     <Toolbar>
       <StyledBox>{action}</StyledBox>
-      {!exportFields && (
-        <Tooltip title={tToolbar("columns")}>
-          <ColumnsPanelTrigger render={<ToolbarButton />}>
-            <ViewColumn fontSize="small" />
-          </ColumnsPanelTrigger>
-        </Tooltip>
-      )}
+      <Tooltip title={tToolbar("columns")}>
+        <ColumnsPanelTrigger render={<ToolbarButton />}>
+          <ViewColumn fontSize="small" />
+        </ColumnsPanelTrigger>
+      </Tooltip>
       <Tooltip title={tToolbar("filters")}>
         <FilterPanelTrigger
           render={(props, state) => (
@@ -222,7 +216,7 @@ const CustomToolbar = ({
           >
             <ExportPrint
               onClick={() => setExportMenuTrigger(null)}
-              options={{ fields: exportFields, fileName: exportFileName }}
+              options={{ fileName: exportFileName }}
               render={<MenuItem />}
             >
               {tToolbar("export.print")}
@@ -237,7 +231,7 @@ const CustomToolbar = ({
             ) : (
               <ExportCsv
                 onClick={() => setExportMenuTrigger(null)}
-                options={{ fields: exportFields, fileName: exportFileName }}
+                options={{ fileName: exportFileName }}
                 render={<MenuItem />}
               >
                 {tToolbar("export.csv")}

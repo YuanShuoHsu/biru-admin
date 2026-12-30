@@ -1,10 +1,16 @@
 import { expect, test } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 
+import type { OrderRefund } from "@/types/orders";
 import type { PrepaidPlan, PrepaidReport } from "@/types/prepaid";
 
 import { storageStateOf } from "./auth";
-import { confirmDialog, fillLocalizedText, rowOf } from "./dialogs";
+import {
+  confirmDialog,
+  fillLocalizedText,
+  openFromRow,
+  rowOf,
+} from "./dialogs";
 
 const API_URL = process.env.NEXT_PUBLIC_NEST_URL ?? "http://localhost:3001";
 const PLANS_URL = `${API_URL}/api/prepaid-plans`;
@@ -122,7 +128,7 @@ test.describe("as store staff", () => {
     await row.getByRole("button", { name: "Voucher details" }).click();
     const tickets = page.getByRole("dialog", { name: "Voucher details" });
     await expect(tickets.getByText("No. E2E00050")).toBeVisible();
-    await tickets.getByRole("button", { name: "Cancel" }).click();
+    await tickets.getByRole("button", { name: "Close" }).last().click();
     await expect(tickets).toBeHidden();
 
     await row.getByRole("button", { name: "Refund vouchers" }).click();
@@ -135,5 +141,67 @@ test.describe("as store staff", () => {
     ).toHaveAttribute("aria-invalid", "true");
     await refund.getByRole("button", { name: "Cancel" }).click();
     await expect(refund).toBeHidden();
+  });
+
+  test("refunds a member's unused vouchers and says what to pay back in person", async ({
+    page,
+  }) => {
+    const refundOf = (
+      fields: Pick<OrderRefund, "amount" | "channel" | "id">,
+    ): OrderRefund => ({
+      allowanceNo: null,
+      createdAt: new Date().toISOString(),
+      invoiceAction: "voided",
+      invoiceError: null,
+      items: null,
+      operatorDeleted: false,
+      operatorEmail: null,
+      operatorName: null,
+      reason: null,
+      reasonCode: "customerCancelled",
+      scope: "full",
+      status: "settled",
+      ...fields,
+    });
+    // 種子資料只有這一筆預購，其他測試也要用，所以不真的退
+    await page.route(/\/prepaid-refunds$/, (route) =>
+      route.fulfill({
+        json: [
+          refundOf({ amount: "5880.00", channel: "ecpay", id: "ecpay" }),
+          refundOf({ amount: "120.00", channel: "manual", id: "manual" }),
+        ],
+        status: 201,
+      }),
+    );
+    await page.goto(
+      `/en/orders/prepaid?${new URLSearchParams({ quickFilterValue: "E2EPREPAID" })}`,
+    );
+
+    const refund = await openFromRow(
+      page,
+      page.getByRole("row", { name: "Latte prepaid 5 + 1" }),
+      "Refund vouchers",
+    );
+    await expect(refund.getByText("Refund amount (50 vouchers)")).toBeVisible();
+    await refund.getByRole("combobox", { name: "Refund reason" }).click();
+    await page
+      .getByRole("option", { exact: true, name: "Customer cancelled" })
+      .click();
+    await refund.getByRole("textbox", { name: "Note" }).fill("Moving away");
+    const [request] = await Promise.all([
+      page.waitForRequest(
+        (request) =>
+          request.method() === "POST" &&
+          request.url().endsWith("/prepaid-refunds"),
+      ),
+      confirmDialog(page, "Refund vouchers"),
+    ]);
+
+    expect(request.postDataJSON()).toEqual({
+      reason: "Moving away",
+      reasonCode: "customerCancelled",
+    });
+    await expect(page.getByText(/^Refunded 5,880 to /)).toBeVisible();
+    await expect(page.getByText(/^Return 120 to .* yourself/)).toBeVisible();
   });
 });

@@ -1,8 +1,4 @@
 {
-  "card": {
-    "showLess": "Show fewer fields",
-    "showMore": "Show all fields"
-  },
   "overlays": {
     "manageColumns": "Manage columns",
     "noColumns": "No columns.",

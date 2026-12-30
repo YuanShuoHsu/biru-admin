@@ -343,6 +343,13 @@
         "period": "同期间用到这个食材"
       }
     },
+    "transferredFrom": {
+      "label": "调拨来源"
+    },
+    "transfers": {
+      "notice": "这批有一部分已调拨到下列门店，请通知他们一起处理。这里只列出您门店的订单。",
+      "organizationName": "调入门店"
+    },
     "untracked": {
       "oversold": "{names}：账上库存曾经不足，有一部分用量对不到批次，以下结果可能不完整。",
       "unlimitedStock": "{names}：设为不计库存，没有扣料记录，查不到用到的订单。请按进货日期和食谱人工确认。"
@@ -419,7 +426,8 @@
         "batch": "制作批次",
         "other": "其他（期初、盘点等）",
         "receipt": "进货"
-      }
+      },
+      "transfer": "{store} 调拨"
     },
     "unitCost": {
       "label": "进价"
@@ -1060,7 +1068,10 @@
         "waste": "报废",
         "receive": "进货",
         "hold": "停用批次",
-        "release": "解除停用"
+        "release": "解除停用",
+        "transferOut": "调拨调出",
+        "transferIn": "调拨调入",
+        "transferReturn": "调拨退回"
       }
     },
     "unitCost": {
@@ -1077,6 +1088,153 @@
         "other": "其他"
       },
       "placeholder": "请选择报废原因"
+    }
+  },
+  "transfers": {
+    "actions": {
+      "cancel": {
+        "confirm": "确定要取消这张调拨单吗？食材会退回您门店原本的批次。",
+        "success": "已取消调拨单",
+        "title": "取消调拨单"
+      },
+      "create": {
+        "success": "已调出，等对方门店点收",
+        "title": "调出食材"
+      },
+      "label": "操作",
+      "receive": {
+        "success": "已点收调拨",
+        "title": "点收调拨"
+      },
+      "viewItems": {
+        "title": "查看明细"
+      }
+    },
+    "cancelledAt": {
+      "label": "取消时间"
+    },
+    "cancelledByEmail": {
+      "label": "取消人 Email"
+    },
+    "cancelledByName": {
+      "label": "取消人"
+    },
+    "cost": {
+      "label": "成本"
+    },
+    "direction": {
+      "label": "方向",
+      "options": {
+        "in": "调入",
+        "out": "调出"
+      }
+    },
+    "form": {
+      "ingredient": {
+        "label": "食材"
+      },
+      "invoiceNotice": "同一家公司的门店之间调拨要卖的食材，不用开统一发票。两间门店属于不同公司时（例如加盟店）视为销售，请另外开发票。",
+      "items": {
+        "add": "新增品项",
+        "duplicate": "同一项食材的同一批请合并成一行。",
+        "remove": "移除品项",
+        "required": "请至少新增一项食材。"
+      },
+      "lot": {
+        "auto": "先到期的先调出",
+        "label": "批次"
+      },
+      "receivedIngredient": {
+        "label": "收进哪项食材",
+        "missing": "您的门店没有同名的食材。请选择要收进哪一项，或先到「食材」新增计量单位为「{unit}」的食材。"
+      },
+      "receivedQuantity": {
+        "exceeded": "实收量不能超过调出量。如果多送了，请对方另开一张调拨单。"
+      },
+      "sentItem": "{name}，调出 {quantity}",
+      "shortageReason": {
+        "helperText": {
+          "damaged": "少的量会记为调出门店的报废。",
+          "notSent": "少的量会退回调出门店的库存。"
+        },
+        "required": "实收比调出少，请选择原因。"
+      },
+      "stock": "目前库存 {quantity}",
+      "toStore": {
+        "empty": "没有其他门店可以调拨",
+        "label": "调入门店",
+        "required": "请选择调入门店。"
+      }
+    },
+    "held": {
+      "in": "对方门店已停用这批食材：{items}。请先不要使用，实物分开放并标示；点收后也会是停用状态。",
+      "out": "这张调拨单有您停用的批次：{items}。已通知对方门店；取消调拨单时，退回的也会是停用状态。"
+    },
+    "itemCount": {
+      "label": "品项数"
+    },
+    "items": {
+      "label": "调拨明细"
+    },
+    "label": "门店调拨",
+    "lots": {
+      "expiresOn": "{date} 到期",
+      "noExpiry": "没有到期日",
+      "opened": "已开封",
+      "remaining": "剩 {quantity}",
+      "supplierLotNumber": "批号 {number}"
+    },
+    "note": {
+      "label": "调出备注"
+    },
+    "quantity": {
+      "label": "调出量"
+    },
+    "receivedAt": {
+      "label": "点收时间"
+    },
+    "receivedByEmail": {
+      "label": "点收人 Email"
+    },
+    "receivedByName": {
+      "label": "点收人"
+    },
+    "receivedNote": {
+      "label": "点收备注"
+    },
+    "receivedQuantity": {
+      "label": "实收量"
+    },
+    "sentAt": {
+      "label": "调出时间"
+    },
+    "sentByEmail": {
+      "label": "调出人 Email"
+    },
+    "sentByName": {
+      "label": "调出人"
+    },
+    "shortageReason": {
+      "label": "短少原因",
+      "options": {
+        "damaged": "途中损坏",
+        "notSent": "没有送到，还在调出门店"
+      }
+    },
+    "status": {
+      "label": "状态",
+      "options": {
+        "cancelled": "已取消",
+        "inTransit": "待点收",
+        "received": "已点收"
+      }
+    },
+    "storeName": {
+      "label": "对方门店"
+    },
+    "totalCost": {
+      "label": "成本合计",
+      "unavailable": "无法计算"
     }
   },
   "units": {

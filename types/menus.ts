@@ -1,6 +1,7 @@
 import type { components } from "@/types/api";
 
 export type Menu = components["schemas"]["MenuResponseDto"];
+export type DiningRules = components["schemas"]["DiningRulesDto"];
 export type MenuItem = components["schemas"]["MenuItemResponseDto"];
 
 export type OrderMenu = components["schemas"]["OrderMenuResponseDto"];

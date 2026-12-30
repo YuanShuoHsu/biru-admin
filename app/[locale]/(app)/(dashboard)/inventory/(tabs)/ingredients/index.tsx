@@ -13,11 +13,10 @@ import IngredientWasteDialog from "./IngredientWasteDialog";
 import ProductWasteDialog from "./ProductWasteDialog";
 import StockCell from "../../StockCell";
 
-import { useAuditLogAction } from "@/components/AuditLogButton";
+import AuditLogButton from "@/components/AuditLogButton";
 import DataGrid from "@/components/DataGrid";
 import EmptyCell, { renderEmptyableCell } from "@/components/EmptyCell";
 import ImportCsvDialog from "@/components/ImportCsvDialog";
-import RowActions from "@/components/RowActions";
 import { DragHandle, Sortable } from "@/components/Sortable";
 
 import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
@@ -64,6 +63,7 @@ import {
   Button,
   Chip,
   DialogContentText,
+  IconButton,
   Link,
   List,
   ListItem,
@@ -104,6 +104,18 @@ import { localize } from "@/utils/locale";
 
 const ConfirmStack = styled(Stack)(({ theme }) => ({
   gap: theme.spacing(1),
+}));
+
+const ActionsStack = styled(Stack)(({ theme }) => ({
+  height: "100%",
+  alignItems: "center",
+  gap: theme.spacing(1),
+}));
+
+const StyledIconButton = styled(IconButton, {
+  shouldForwardProp: (prop) => prop !== "visible",
+})<{ visible: boolean }>(({ visible }) => ({
+  visibility: visible ? "visible" : "hidden",
 }));
 
 const ImageStack = styled(Stack)({
@@ -231,8 +243,6 @@ const Ingredients = ({
   const formatMoney = useFormatMoney();
 
   const apiRef = useGridApiRef();
-
-  const auditLogAction = useAuditLogAction();
 
   const locale = useLocale();
 
@@ -732,65 +742,112 @@ const Ingredients = ({
               filterable: false,
               headerName: tInventory("ingredients.actions.label"),
               renderCell: ({ row }: GridRenderCellParams<Ingredient>) => (
-                <RowActions
-                  actions={[
-                    {
-                      icon: SwapVert,
-                      label: tInventory(
-                        "ingredients.actions.viewTransactions.title",
-                      ),
-                      onClick: () => handleViewTransactions(row),
-                    },
-                    {
-                      icon: Inventory2,
-                      label: tInventory("ingredients.actions.viewLots.title"),
-                      onClick: () => handleViewLots(row),
-                    },
-                    canViewPurchasing && {
-                      icon: PriceChange,
-                      label: tInventory(
+                <ActionsStack direction="row">
+                  <Tooltip
+                    title={tInventory(
+                      "ingredients.actions.viewTransactions.title",
+                    )}
+                  >
+                    <IconButton
+                      onClick={() => handleViewTransactions(row)}
+                      size="small"
+                    >
+                      <SwapVert fontSize="small" />
+                    </IconButton>
+                  </Tooltip>
+                  <Tooltip
+                    title={tInventory("ingredients.actions.viewLots.title")}
+                  >
+                    <IconButton
+                      onClick={() => handleViewLots(row)}
+                      size="small"
+                    >
+                      <Inventory2 fontSize="small" />
+                    </IconButton>
+                  </Tooltip>
+                  {canViewPurchasing && (
+                    <Tooltip
+                      title={tInventory(
                         "ingredients.actions.viewPriceHistory.title",
-                      ),
-                      onClick: () => handleViewPriceHistory(row),
-                    },
-                    canRecordTransaction &&
-                      !!row.recipeId && {
-                        icon: SoupKitchen,
-                        label: tInventory(
-                          "ingredients.actions.makeBatch.title",
-                        ),
-                        onClick: () => handleMakeBatch(row),
-                      },
-                    canRecordTransaction &&
-                      !row.unlimitedStock && {
-                        icon: DeleteSweep,
-                        label: tInventory(
-                          "ingredients.actions.recordWaste.title",
-                        ),
-                        onClick: () => handleRecordWaste(row),
-                      },
-                    (canWrite || canRecordTransaction) && {
-                      icon: Edit,
-                      label: tInventory(
+                      )}
+                    >
+                      <IconButton
+                        onClick={() => handleViewPriceHistory(row)}
+                        size="small"
+                      >
+                        <PriceChange fontSize="small" />
+                      </IconButton>
+                    </Tooltip>
+                  )}
+                  {canRecordTransaction && row.recipeId && (
+                    <Tooltip
+                      title={tInventory("ingredients.actions.makeBatch.title")}
+                    >
+                      <IconButton
+                        onClick={() => handleMakeBatch(row)}
+                        size="small"
+                      >
+                        <SoupKitchen fontSize="small" />
+                      </IconButton>
+                    </Tooltip>
+                  )}
+                  {canRecordTransaction && !row.unlimitedStock && (
+                    <Tooltip
+                      title={tInventory(
+                        "ingredients.actions.recordWaste.title",
+                      )}
+                    >
+                      <IconButton
+                        onClick={() => handleRecordWaste(row)}
+                        size="small"
+                      >
+                        <DeleteSweep fontSize="small" />
+                      </IconButton>
+                    </Tooltip>
+                  )}
+                  {(canWrite || canRecordTransaction) && (
+                    <Tooltip
+                      title={tInventory(
                         "ingredients.actions.updateIngredient.title",
-                      ),
-                      onClick: () => handleUpdateIngredient(row),
-                      visible:
-                        canWrite ||
-                        (!row.unlimitedStock &&
-                          (!!row.packageBaseQuantity || !!row.recipeId)),
-                    },
-                    canViewAuditLog && auditLogAction(row.id),
-                    canWrite && {
-                      color: "error",
-                      icon: Delete,
-                      label: tInventory(
+                      )}
+                    >
+                      <StyledIconButton
+                        onClick={() => {
+                          if (
+                            canWrite ||
+                            (!row.unlimitedStock &&
+                              (row.packageBaseQuantity || row.recipeId))
+                          )
+                            handleUpdateIngredient(row);
+                        }}
+                        size="small"
+                        visible={
+                          canWrite ||
+                          (!row.unlimitedStock &&
+                            (!!row.packageBaseQuantity || !!row.recipeId))
+                        }
+                      >
+                        <Edit fontSize="small" />
+                      </StyledIconButton>
+                    </Tooltip>
+                  )}
+                  {canViewAuditLog && <AuditLogButton resourceId={row.id} />}
+                  {canWrite && (
+                    <Tooltip
+                      title={tInventory(
                         "ingredients.actions.deleteIngredient.title",
-                      ),
-                      onClick: () => handleDeleteIngredient(row),
-                    },
-                  ]}
-                />
+                      )}
+                    >
+                      <IconButton
+                        color="error"
+                        onClick={() => handleDeleteIngredient(row)}
+                        size="small"
+                      >
+                        <Delete fontSize="small" />
+                      </IconButton>
+                    </Tooltip>
+                  )}
+                </ActionsStack>
               ),
               resizable: false,
               sortable: false,
@@ -800,7 +857,7 @@ const Ingredients = ({
       {
         field: "imageUrl",
         filterable: false,
-        headerName: `${tInventory("ingredients.image.label")} ${tCommon("optional")}`,
+        headerName: tInventory("ingredients.image.label"),
         renderCell: ({ row, value }: GridRenderCellParams<Ingredient>) =>
           value && (
             <ImageStack>
@@ -849,7 +906,7 @@ const Ingredients = ({
       {
         field: "brand",
         filterOperators: stringFilterOperators,
-        headerName: `${tInventory("ingredients.brand.label")} ${tCommon("optional")}`,
+        headerName: tInventory("ingredients.brand.label"),
         renderCell: renderEmptyableCell,
       },
       ...(canViewPurchasing
@@ -901,7 +958,7 @@ const Ingredients = ({
       {
         field: "inventoryLevel",
         filterOperators: numberFilterOperators,
-        headerName: `${tInventory("ingredients.inventoryLevel.label")} ${tCommon("optional")}`,
+        headerName: tInventory("ingredients.inventoryLevel.label"),
         renderCell: ({ row }: GridRenderCellParams<Ingredient>) => {
           const { inventoryLevel, lowStockThreshold, unlimitedStock } = row;
           if (unlimitedStock)
@@ -985,7 +1042,7 @@ const Ingredients = ({
       {
         field: "lowStockThreshold",
         filterOperators: numberFilterOperators,
-        headerName: `${tInventory("ingredients.lowStockThreshold.label")} ${tCommon("optional")}`,
+        headerName: tInventory("ingredients.lowStockThreshold.label"),
         renderCell: ({ row }: GridRenderCellParams<Ingredient>) =>
           row.unlimitedStock || row.lowStockThreshold == null ? (
             <EmptyCell />
@@ -1002,13 +1059,13 @@ const Ingredients = ({
             {
               field: "supplierName",
               filterOperators: stringFilterOperators,
-              headerName: `${tInventory("ingredients.supplierId.label")} ${tCommon("optional")}`,
+              headerName: tInventory("ingredients.supplierId.label"),
               renderCell: renderEmptyableCell,
             },
             {
               field: "url",
               filterable: false,
-              headerName: `${tInventory("ingredients.url.label")} ${tCommon("optional")}`,
+              headerName: tInventory("ingredients.url.label"),
               sortable: false,
               renderCell: ({
                 row: { url },
@@ -1026,7 +1083,7 @@ const Ingredients = ({
       {
         field: "note",
         filterOperators: stringFilterOperators,
-        headerName: `${tInventory("ingredients.note.label")} ${tCommon("optional")}`,
+        headerName: tInventory("ingredients.note.label"),
         maxWidth: 320,
         renderCell: renderEmptyableCell,
       },
@@ -1046,7 +1103,6 @@ const Ingredients = ({
       },
     ],
     [
-      auditLogAction,
       canRecordTransaction,
       canViewAuditLog,
       canViewPurchasing,
@@ -1197,13 +1253,6 @@ const Ingredients = ({
           {...DATA_GRID_PROPS}
           {...rowSelectionProps}
           apiRef={apiRef}
-          cardFields={[
-            "name",
-            "inventoryLevel",
-            "lowStockThreshold",
-            "price",
-            "supplierName",
-          ]}
           columns={columns}
           disableColumnFilter={isReorderMode}
           disableColumnSorting={isReorderMode}

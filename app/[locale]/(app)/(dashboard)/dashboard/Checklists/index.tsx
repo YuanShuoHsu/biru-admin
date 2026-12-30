@@ -17,6 +17,7 @@ interface ChecklistsProps {
 }
 
 const Checklists = ({ runs }: ChecklistsProps) => {
+  const tChecklists = useTranslations("checklists");
   const tDashboard = useTranslations("dashboard");
 
   const navItem = useRoutes();
@@ -26,39 +27,46 @@ const Checklists = ({ runs }: ChecklistsProps) => {
   const incompleteRuns = runs.filter(({ completedAt }) => !completedAt);
 
   return (
-    <Grid size={{ xs: 12, sm: 6 }}>
-      <ChartCard
-        href={navItem("/checklists/today").to}
-        period={tDashboard("stats.period.today")}
-        title={tDashboard("checklists.incomplete")}
-        value={
-          <Typography component="p" variant="h4">
-            {tDashboard("checklists.incompleteValue", {
-              incomplete: incompleteRuns.length,
-              total: runs.length,
-            })}
-          </Typography>
-        }
-      >
-        {!!runs.length && !incompleteRuns.length && (
-          <Typography color="textSecondary" variant="body2">
-            {tDashboard("checklists.allCompleted")}
-          </Typography>
-        )}
-        {!!incompleteRuns.length && (
-          <List dense disablePadding>
-            {incompleteRuns.map((run) => (
-              <ListItem disableGutters key={run.templateId}>
-                <ListItemText
-                  primary={run.name}
-                  secondary={getStatusLabel(run)}
-                />
-              </ListItem>
-            ))}
-          </List>
-        )}
-      </ChartCard>
-    </Grid>
+    <>
+      <Typography component="h2" variant="h6">
+        {tChecklists("label")}
+      </Typography>
+      <Grid container spacing={2}>
+        <Grid size={{ xs: 12, sm: 6 }}>
+          <ChartCard
+            href={navItem("/checklists/today").to}
+            period={tDashboard("stats.period.today")}
+            title={tDashboard("checklists.incomplete")}
+            value={
+              <Typography component="p" variant="h4">
+                {tDashboard("checklists.incompleteValue", {
+                  incomplete: incompleteRuns.length,
+                  total: runs.length,
+                })}
+              </Typography>
+            }
+          >
+            {!!runs.length && !incompleteRuns.length && (
+              <Typography color="textSecondary" variant="body2">
+                {tDashboard("checklists.allCompleted")}
+              </Typography>
+            )}
+            {!!incompleteRuns.length && (
+              <List dense disablePadding>
+                {incompleteRuns.map((run) => (
+                  <ListItem disableGutters key={run.templateId}>
+                    <ListItemText
+                      primary={run.name}
+                      secondary={getStatusLabel(run)}
+                    />
+                  </ListItem>
+                ))}
+              </List>
+            )}
+          </ChartCard>
+        </Grid>
+      </Grid>
+    </>
   );
 };
 

@@ -11,7 +11,7 @@
     "width": "W {value} m"
   },
   "elevatorFloors": "Elevator floors",
-  "empty": "This organization has no store layout yet.",
+  "empty": "This store has no store layout yet.",
   "exitFullscreen": "Exit fullscreen",
   "export": "Export PNG",
   "floors": {

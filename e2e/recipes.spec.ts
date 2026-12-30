@@ -135,7 +135,7 @@ test("sets the packaging deducted with each takeaway cup", async ({
   await page.goto(`/en/inventory/takeaway-packaging?organization=${slug}`);
   const row = rowWith(page, "Hot · 12 oz · Lid");
   await expect(row).toContainText("Plain cup");
-  await expect(row).toContainText("TWD 1");
+  await expect(row).toContainText("NT$1");
 
   const dialog = await openDialog(page, "Edit takeaway packaging");
   await dialog
@@ -145,7 +145,7 @@ test("sets the packaging deducted with each takeaway cup", async ({
   await confirmDialog(page, "Edit takeaway packaging");
   await expect(page.getByText("Takeaway packaging updated")).toBeVisible();
   await expect(row).toContainText("Cup with sleeve");
-  await expect(row).toContainText("TWD 5");
+  await expect(row).toContainText("NT$5");
   expect(await getJson(storeAdmin, packagingUrl)).toContainEqual(
     expect.objectContaining({ ...hotLid, recipeId: sleeve.id }),
   );

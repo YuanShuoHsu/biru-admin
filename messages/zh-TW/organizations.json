@@ -2,15 +2,15 @@
   "actions": {
     "batchDeleteOrganization": {
       "cancel": {
-        "label": "取消批次刪除組織"
+        "label": "取消批次刪除門市"
       },
       "submit": {
-        "confirm": "確定要刪除以下 <bold>{count} 個組織</bold>嗎？成員、菜單、庫存等資料會一併刪除，30 天內可由平台管理員還原。",
-        "label": "刪除所選組織（{count}）",
-        "success": "已刪除 {count} 個組織",
-        "typeCount": "請輸入要刪除的組織數量「{count}」以確認"
+        "confirm": "確定要刪除以下 <bold>{count} 個門市</bold>嗎？成員、菜單、庫存等資料會一併刪除，30 天內可由平台管理員還原。",
+        "label": "刪除所選門市（{count}）",
+        "success": "已刪除 {count} 個門市",
+        "typeCount": "請輸入要刪除的門市數量「{count}」以確認"
       },
-      "title": "批次刪除組織"
+      "title": "批次刪除門市"
     },
     "closeOrganization": {
       "title": "停業",
@@ -18,13 +18,13 @@
       "success": "{name} 已停業"
     },
     "createOrganization": {
-      "success": "成功新增組織 {name}",
-      "title": "新增組織"
+      "success": "成功新增門市 {name}",
+      "title": "新增門市"
     },
     "deleteOrganization": {
       "confirm": "確定要刪除 <bold>{name}</bold> 嗎？成員、菜單、庫存等資料會一併刪除，30 天內可由平台管理員還原。",
-      "success": "成功刪除組織 {name}",
-      "title": "刪除組織",
+      "success": "成功刪除門市 {name}",
+      "title": "刪除門市",
       "typeName": "請輸入店名「{name}」以確認"
     },
     "joinAsPlatformAdmin": {
@@ -36,8 +36,8 @@
     "leaveOrganization": {
       "confirm": "確定要離開 <bold>{name}</bold> 嗎？",
       "noAccess": "您的帳號無權限存取後台，請聯繫管理員",
-      "success": "成功離開組織",
-      "title": "離開組織"
+      "success": "成功離開門市",
+      "title": "離開門市"
     },
     "manageOrganization": {
       "title": "管理"
@@ -48,8 +48,8 @@
       "success": "{name} 已復業"
     },
     "updateOrganization": {
-      "success": "成功更新組織 {name}",
-      "title": "編輯組織"
+      "success": "成功更新門市 {name}",
+      "title": "編輯門市"
     }
   },
   "address": {
@@ -78,6 +78,12 @@
       "label": "街道地址",
       "placeholder": "請輸入您的街道地址"
     }
+  },
+  "copySetup": {
+    "hint": "只複製這一次，之後兩間店各自修改，不會互相影響。",
+    "label": "從現有門市複製工作站和班別",
+    "none": "不複製",
+    "success": "已複製 {kitchenStations} 個工作站和 {shiftTypes} 個班別"
   },
   "createdAt": "建立時間",
   "diningTables": {
@@ -210,10 +216,10 @@
       }
     },
     "diningRules": {
-      "description": "依菜單的名稱與說明產生 A4 告示，內容請到菜單頁編輯。",
+      "description": "把點餐頁最上面的用餐須知印成 A4 告示。內容到「菜單」頁編輯。",
       "download": "下載 PDF",
-      "fileName": "用餐規定",
-      "label": "用餐規定告示"
+      "fileName": "用餐須知",
+      "label": "用餐須知告示"
     },
     "download": "下載",
     "driveThru": {
@@ -369,7 +375,7 @@
     "label": "待處理邀請",
     "role": "角色"
   },
-  "label": "組織",
+  "label": "門市",
   "localBusiness": {
     "hasMap": {
       "helperText": "在 Google 地圖按「分享」→「嵌入地圖」→「複製 HTML」後貼上，或只貼上其中的 src 網址",
@@ -550,8 +556,8 @@
     }
   },
   "name": {
-    "label": "組織名稱",
-    "placeholder": "請輸入您的組織名稱"
+    "label": "門市名稱",
+    "placeholder": "請輸入您的門市名稱"
   },
   "opening": {
     "actions": {
@@ -561,7 +567,7 @@
       }
     },
     "comingSoon": {
-      "hint": "前台會顯示即將開幕，客人還不能點餐、候位和買預購券。菜單和其他設定可以先準備好。",
+      "hint": "前台會顯示即將開幕，客人還不能點餐、候位和買預購券。菜單和其他設定可以先準備好，本店店員可以先試點餐。",
       "label": "尚未開幕"
     },
     "label": "開幕",
@@ -569,6 +575,11 @@
       "empty": "未設定",
       "hint": "到了這天會自動開始營業。還沒決定可以留空，前台會顯示「即將開幕」。",
       "label": "開幕日"
+    },
+    "trial": {
+      "action": "前往前台",
+      "description": "在前台登入同一個帳號，或用已綁定的店內平板，就能在開幕前走完點餐、付款和出單。付款會真的扣款並開立發票，也會扣庫存；測試完請到訂單退款。退款後的試單不會留在營收裡。",
+      "title": "試點餐"
     }
   },
   "operatingType": {
@@ -777,10 +788,10 @@
     },
     "purpose": {
       "label": "用途",
-      "order": "點餐",
+      "order": "點餐與候位取號",
       "waitlist": "候位取號",
       "helperText": {
-        "order": "只能內用或外帶點餐，不能取號",
+        "order": "可以內用、外帶點餐，也能取候位號碼",
         "waitlist": "只能取候位號碼，不能點餐"
       }
     },

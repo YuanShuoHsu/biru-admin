@@ -11,7 +11,7 @@
     "width": "幅 {value} m"
   },
   "elevatorFloors": "エレベーターの行き先階",
-  "empty": "この組織の店内レイアウトはまだ作成されていません。",
+  "empty": "この店舗の店内レイアウトはまだ作成されていません。",
   "exitFullscreen": "全画面を終了",
   "export": "PNG 出力",
   "floors": {

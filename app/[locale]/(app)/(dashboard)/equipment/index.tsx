@@ -115,7 +115,6 @@ const EquipmentList = ({
   const apiRef = useGridApiRef();
 
   const tEquipment = useTranslations("equipment");
-  const tCommon = useTranslations("common");
 
   const {
     data: { data: rows, total: rowCount } = {
@@ -332,17 +331,17 @@ const EquipmentList = ({
       { field: "name", headerName: tEquipment("name.label") },
       {
         field: "brand",
-        headerName: `${tEquipment("brand.label")} ${tCommon("optional")}`,
+        headerName: tEquipment("brand.label"),
         renderCell: renderEmptyableCell,
       },
       {
         field: "model",
-        headerName: `${tEquipment("model.label")} ${tCommon("optional")}`,
+        headerName: tEquipment("model.label"),
         renderCell: renderEmptyableCell,
       },
       {
         field: "purchasedOn",
-        headerName: `${tEquipment("purchasedOn.label")} ${tCommon("optional")}`,
+        headerName: tEquipment("purchasedOn.label"),
         renderCell: renderEmptyableCell,
         valueFormatter: (value: string | null) =>
           value ? format.dateTime(toStoreDate(value).toDate(), "date") : "",
@@ -395,7 +394,7 @@ const EquipmentList = ({
       },
       {
         field: "note",
-        headerName: `${tEquipment("note.label")} ${tCommon("optional")}`,
+        headerName: tEquipment("note.label"),
         maxWidth: 320,
         renderCell: renderEmptyableCell,
       },
@@ -422,7 +421,6 @@ const EquipmentList = ({
       handleEquipmentTasks,
       handleMaintenanceLogs,
       handleUpdateEquipment,
-      tCommon,
       tEquipment,
     ],
   );

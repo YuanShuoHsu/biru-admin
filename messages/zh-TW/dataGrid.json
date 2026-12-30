@@ -1,8 +1,4 @@
 {
-  "card": {
-    "showLess": "收合欄位",
-    "showMore": "顯示全部欄位"
-  },
   "overlays": {
     "manageColumns": "管理欄位",
     "noColumns": "沒有欄位。",

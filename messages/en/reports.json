@@ -188,6 +188,8 @@
     "opening": "Opening",
     "received": "Received",
     "theoreticalConsumption": "Theoretical consumption",
+    "transferredIn": "Transferred in",
+    "transferredOut": "Transferred out",
     "unit": "Unit",
     "variance": "Variance",
     "wasted": "Waste",
@@ -449,6 +451,16 @@
     "unpriced": "{count, plural, one {# serving has} other {# servings have}} no recipe or unpriced ingredients. That cost is not included, so the total may be understated.",
     "unpricedServings": "Servings without a cost"
   },
+  "storeSales": {
+    "averageOrderValue": "Average order value",
+    "breakdown": "{metric} by store ({groupBy})",
+    "dailyNet": "Average daily net sales",
+    "metric": "Compare by",
+    "netShare": "Share of net sales",
+    "note": "Average daily net sales counts only days with sales, so stores with different opening dates or days off can be compared. Only stores whose revenue you can view are listed.",
+    "overview": "Store overview",
+    "salesDays": "Days with sales"
+  },
   "tabs": {
     "breakEven": "Break-even",
     "customers": "Customer ranking",
@@ -459,7 +471,8 @@
     "personnel": "Personnel cost",
     "promotions": "Promotions",
     "sales": "Sales",
-    "staffMeals": "Staff meals"
+    "staffMeals": "Staff meals",
+    "storeSales": "Store comparison"
   },
   "until": "End date"
 }

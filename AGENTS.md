@@ -26,7 +26,7 @@ pnpm codegen      # 從 NestJS OpenAPI spec 重新產生 types/api.ts（需要 b
 pnpm test:e2e     # Playwright 端對端測試（見下方）
 ```
 
-`pnpm test:e2e` 會對 :3002 上的本 app 跑 `e2e/`（由 Playwright 的 `webServer` 啟動：本機用 `pnpm dev`，已在執行就沿用；CI 上在 `pnpm build` 後用 `pnpm start`），搭配一個在 :3001 的 biru-api，其資料庫由它的 `scripts/migrate-fresh-db.ts` 建立、`scripts/seed-e2e.ts` 填入資料（biru-api AGENTS.md「Database Schema」）：用你自己的空資料庫，絕不用共用的那個。把同一組 `E2E_{PLATFORM_ADMIN,OWNER,ADMIN,MEMBER,CUSTOMER}_{EMAIL,PASSWORD}` export 給 seed 與 Playwright；`setup` project 會讓每個門市角色各登入一次，並把 session 存到 `playwright/.auth/`。biru-api 執行時要設 `NEXT_ADMIN_URL=http://localhost:3002`，不設 `NODE_ENV=production`（否則它的 cookie 會設到 `.birucoffee.com`），也不設 `TRUSTED_PROXIES`／`CLIENT_IP_HEADER`（所有測試共用一個 client IP，每分鐘 100 次的限制會把整輪測試卡住）。圖片上傳的測試只在 Playwright 有 `S3_PUBLIC_URL`（與 biru-api 相同）時執行，絕不指向共用的 bucket。影片轉檔的測試（`e2e/catalogVideo.spec.ts`）用本機裝好的 Chrome（`channel: "chrome"`），因為 Playwright 的 Chromium 沒有 H.264。`.github/workflows/e2e.yml` 在每個可審的 PR 上（草稿不跑，標成可審才跑；biru-api 有同名分支的 PR 開著時也不跑，它合併後要重跑這個 workflow；這兩種情況 `e2e` 會停在等待，不能合併；只改 Markdown 的也不跑，`e2e` 直接通過）用 PostgreSQL service、`supabase start` 起的本機 Storage（`supabase/config.toml`）與 biru-api 的 `develop` 做完上述所有步驟，只跑 `desktop`，push 到 `develop` 時才連 `tablet` 一起跑；biru-api 也會呼叫它，改用該版本，只跑 `desktop`。
+`pnpm test:e2e` 會對 :3002 上的本 app 跑 `e2e/`（由 Playwright 的 `webServer` 啟動：本機用 `pnpm dev`，已在執行就沿用；CI 上在 `pnpm build` 後用 `pnpm start`），搭配一個在 :3001 的 biru-api，其資料庫由它的 `scripts/migrate-fresh-db.ts` 建立、`scripts/seed-e2e.ts` 填入資料（biru-api AGENTS.md「Database Schema」）：用你自己的空資料庫，絕不用共用的那個。把同一組 `E2E_{PLATFORM_ADMIN,OWNER,ADMIN,MEMBER,CUSTOMER}_{EMAIL,PASSWORD}` export 給 seed 與 Playwright；`setup` project 會讓每個門市角色各登入一次，並把 session 存到 `playwright/.auth/`。biru-api 執行時要設 `NEXT_ADMIN_URL=http://localhost:3002`，不設 `NODE_ENV=production`（否則它的 cookie 會設到 `.birucoffee.com`），也不設 `TRUSTED_PROXIES`／`CLIENT_IP_HEADER`（所有測試共用一個 client IP，每分鐘 100 次的限制會把整輪測試卡住）。發票的測試不連綠界，由 `e2e/ecpayServer.mts` 扮演：biru-api 用 `node --import <本 repo>/e2e/ecpayServer.mts dist/main` 啟動，`ECPAY_INVOICE_HASH_KEY`、`ECPAY_INVOICE_HASH_IV` 各設 16 個字元；沒有這樣設時 `e2e/invoices.spec.ts` 會失敗。圖片上傳的測試只在 Playwright 有 `S3_PUBLIC_URL`（與 biru-api 相同）時執行，絕不指向共用的 bucket。影片轉檔的測試（`e2e/catalogVideo.spec.ts`）用本機裝好的 Chrome（`channel: "chrome"`），因為 Playwright 的 Chromium 沒有 H.264。`.github/workflows/e2e.yml` 在每個可審的 PR 上（草稿不跑，標成可審才跑；biru-api 有同名分支的 PR 開著時也不跑，它合併後要重跑這個 workflow；這兩種情況 `e2e` 會停在等待，不能合併；只改 Markdown 的也不跑，`e2e` 直接通過）用 PostgreSQL service、`supabase start` 起的本機 Storage（`supabase/config.toml`）與 biru-api 的 `develop` 做完上述所有步驟，只跑 `desktop`，push 到 `develop` 時才連 `tablet` 一起跑；biru-api 也會呼叫它，改用該版本，只跑 `desktop`。
 
 開 PR 前依序跑 `pnpm install --frozen-lockfile`、`pnpm format`、`pnpm lint`、`npx tsc --noEmit`、`pnpm build`。`tsc` 前先 `rm -rf .next/types .next/dev` 再 `npx next typegen`：別的分支或 dev server 留下的過期型別會讓 `tsc` 誤報。`pnpm format` 會格式化整個 repo，develop 上格式不符的檔案也會被改到：commit 前用 `git status` 確認，PR 範圍以外的檔案用 `git checkout -- <檔案>` 還原。每個開向 `develop` 的 PR，以及每次 push 到 `develop`，都會在 GitHub Actions 跑 `.github/workflows/ci.yml`（`format:check`、`lint`、`next typegen` + `tsc --noEmit` 與 `build`，不需要 secret）與上面的 `e2e.yml`；發佈 PR 不另外跑，沿用 `develop` 上同一個 commit 的結果。
 
@@ -90,9 +90,9 @@ MUI v9 搭配自訂主題（`theme.ts`），透過 CSS 變數支援淺色／深�
 
 門市配置 3D 頁的設備模型在 Blender 製作：`blender/<label>.blend`，匯出成 `public/models/<label>.glb`，並加進 `app/[locale]/(app)/(dashboard)/store-layout/Realistic/ItemBody.tsx` 的 `MODELS`。
 
-- 單位為公尺，照 `docs/equipment.md` 的實際尺寸；原點在底部中心，正面朝 -Y。
+- 單位為公尺，照 biru-docs 的 `equipment.md` 的實際尺寸；原點在底部中心，正面朝 -Y。
 - 只建機器本身與隨機附帶的配件，不建周邊的杯子、食物或道具。
-- 以官方產品圖為準：在瀏覽器開 `docs/equipment.md` 連結的產品頁，照片缺漏或不清楚時，到原廠官網找同型號的頁面；看遍所有角度的照片，必要時加上實拍照，讓可見零件、按鈕、印刷文字與透明部件都對得上。參考圖不要 commit：repo 是公開的，照片屬於原廠。看不到任何照片時，向開發者要照片，不要憑記憶補細節。
+- 以官方產品圖為準：在瀏覽器開 biru-docs 的 `equipment.md` 連結的產品頁，照片缺漏或不清楚時，到原廠官網找同型號的頁面；看遍所有角度的照片，必要時加上實拍照，讓可見零件、按鈕、印刷文字與透明部件都對得上。參考圖不要 commit：repo 是公開的，照片屬於原廠。看不到任何照片時，向開發者要照片，不要憑記憶補細節。
 - 材質用 Principled BSDF；透明部件用 Alpha Blend。
 - 開 PR 前先渲染預覽圖，存成 `blender/previews/<label>.png` 放進 PR，給開發者確認。新品項的擺放位置透過 biru-api 的 migration 寫進 `store_layout`。
 
@@ -106,9 +106,9 @@ MUI v9 搭配自訂主題（`theme.ts`），透過 CSS 變數支援淺色／深�
 
 ### API 型別（API Types (Codegen)）
 
-`types/api.ts` 由 `openapi-typescript` 從 `http://localhost:3001/api-json`（biru-api NestJS 伺服器）自動產生。後端 schema 改動後執行 `pnpm codegen` 重新產生。絕不手動編輯 `types/api.ts`。`pnpm codegen` 會用執行中的 API 整份重寫 `types/api.ts`，所以執行中的 biru-api 分支沒有的型別也會被刪掉，例如還沒 merge 進該分支的後端 PR 的型別。commit 前只留你的後端改動產生的 hunk，其餘還原。
+`types/api.ts` 由 `openapi-typescript` 從 `http://localhost:3001/api-json`（biru-api NestJS 伺服器）自動產生。絕不手動編輯。biru-api merge 進 `develop` 後，它的 `.github/workflows/sync-api-types.yml` 會自動開 `sync-api-types` PR 同步 `types/api.ts`，檢查全過就自動合併，所以只同步型別時不用自己開 PR。前端程式也要改時（用到新欄位、補標籤），才在自己的 PR 帶上型別，分支名稱與 biru-api 的 PR 相同，自動同步會等它合併；`pnpm codegen` 會用執行中的 API 整份重寫檔案，commit 前只留你的後端改動產生的 hunk，其餘還原。
 
-`types/api.ts` 裡新增的 `AuditResource` 或 `DeletedRecordTable` 值，需要在 `getAuditLogHref`（`utils/audit.ts`；該資源沒有異動紀錄頁時回 `null`；沒加的話 `tsc` 會失敗）加一個 case，並在 `audit.json`（`resource.*`）與 `deletedRecords.json`（`table.*`）加標籤；`utils/enumOptions.ts` 會把其 `*Values` 陣列對應成標籤的任何 enum，新增值時也要加標籤（例如 `inventory.json` 的 `transactions.reason.options.*`）。在同一個 PR 把它們加進全部五個語系：`tsc` 只抓得到缺少的 `en` 標籤（`messages/index.ts` 以 `en` 推導訊息型別），其他語系要到執行時才會出錯。
+`types/api.ts` 裡新增的 `AuditResource` 或 `DeletedRecordTable` 值，需要在 `getAuditLogHref`（`utils/audit.ts`；該資源沒有異動紀錄頁時回 `null`；沒加的話 `tsc` 會失敗）加一個 case，並在 `audit.json`（`resource.*`）與 `deletedRecords.json`（`table.*`）加標籤；`utils/enumOptions.ts` 會把其 `*Values` 陣列對應成標籤的任何 enum，新增值時也要加標籤（例如 `inventory.json` 的 `transactions.reason.options.*`）。在同一個 PR（沒有配套 PR 時就是 `sync-api-types`，它會因 `tsc` 失敗而停住）把它們加進全部五個語系：`tsc` 只抓得到缺少的 `en` 標籤（`messages/index.ts` 以 `en` 推導訊息型別），其他語系要到執行時才會出錯。
 
 ### 路徑別名（Path Alias）
 
@@ -118,12 +118,12 @@ MUI v9 搭配自訂主題（`theme.ts`），透過 CSS 變數支援淺色／深�
 
 鏡像 repo（前台）：`/Users/yuanshuohsu/Desktop/biru`。完成任何檔案改動後，一定要同步到 biru 才算完成。
 
-只有兩個 repo 都用到的檔案才鏡像：只有一邊用到的檔案不在另一邊建立，也不取另一邊已有的路徑（否則會被當成鏡像檔同步）；改到的檔案在鏡像沒有對應副本時不用同步，除非這次任務讓鏡像也要用到它。
+只有兩個 repo 都用到的檔案才鏡像：`types/api.ts` 由 biru-api 自動同步，不用鏡像；只有一邊用到的檔案不在另一邊建立，也不取另一邊已有的路徑（否則會被當成鏡像檔同步）；改到的檔案在鏡像沒有對應副本時不用同步，除非這次任務讓鏡像也要用到它。
 
 每個改到的檔案，讀兩邊的版本後決定：
 
 1. **Superset 檔案**（本 repo 有額外內容，只把改到的 hunk 移植到 biru，絕不覆寫整個檔案）：
-   `messages/*/common.json`、`types/api.ts`
+   `messages/*/common.json`
 
 2. **其他所有鏡像檔案** — 只移植這次任務改到的 hunk。共用檔案以 biru 為準：絕不用本 repo 的版本 `cp` 蓋過 biru，即使它看起來比較新或比較符合慣例。
 
@@ -159,7 +159,7 @@ MUI v9 搭配自訂主題（`theme.ts`），透過 CSS 變數支援淺色／深�
 
 ## 實作方式（Implementation Approach）
 
-**預設：直接做，不要問（act, don't ask）。** 不明確之處（包括 issue 或文件裡指稱不明的東西），先用 `rg` 查 biru-api、biru-admin 的 `docs/` 與 biru-api、biru-admin、biru 的程式碼。查過之後，只有答案會改變資料模型、API 契約，或需要不可逆或對外的動作（共用資料庫的 migration、部署、push）時才問（從 issue 開始的工作在 issue 問），並照做不受影響的部分；其他的自己決定並繼續，然後在回覆列出所做的假設，讓開發者事後修正。這一條優先於下方引用準則的「If uncertain, ask」。
+**預設：直接做，不要問（act, don't ask）。** 不明確之處（包括 issue 或文件裡指稱不明的東西），先用 `rg` 查 biru-docs（私人 repo：食譜、成本、設備等店務文件，內容不寫進公開 repo 的檔案、PR、issue 或留言）、biru-api 與 biru-admin 的 `docs/`，以及 biru-api、biru-admin、biru 的程式碼。查過之後，只有答案會改變資料模型、API 契約，或需要不可逆或對外的動作（共用資料庫的 migration、部署、push）時才問（從 issue 開始的工作在 issue 問），並照做不受影響的部分；其他的自己決定並繼續，然後在回覆列出所做的假設，讓開發者事後修正。這一條優先於下方引用準則的「If uncertain, ask」。
 
 依以下順序決定：
 

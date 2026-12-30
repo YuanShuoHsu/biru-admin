@@ -4,7 +4,7 @@
     "totalOrders": "Total Orders",
     "totalUsers": "Total Users",
     "subscribedUsers": "{count} subscribed to the newsletter ({percent})",
-    "totalOrganizations": "Total Organizations",
+    "totalOrganizations": "Total Stores",
     "period": {
       "today": "Today",
       "yesterday": "Yesterday",
@@ -66,10 +66,12 @@
     "next": "Next shift"
   },
   "today": {
-    "pending": "To do",
-    "pendingPeriod": "HR requests and expiring records",
-    "pendingValue": "{count, number} {count, plural, one {item} other {items}}",
-    "shifts": "Working today",
+    "revenue": "Today's Revenue",
+    "activeOrders": "Orders to Handle",
+    "pendingRequests": "Requests to Review",
+    "lowStock": "Low-Stock Ingredients",
+    "current": "Right now",
+    "shifts": "Working Today",
     "shiftsValue": "{count, number} {count, plural, one {person} other {people}}"
   },
   "moreCharts": "More charts"

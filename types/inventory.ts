@@ -5,6 +5,8 @@ import {
   inventoryReceiptSortFieldValues,
   inventoryTransactionFilterFieldValues,
   inventoryTransactionSortFieldValues,
+  inventoryTransferFilterFieldValues,
+  inventoryTransferSortFieldValues,
   purchaseOrderFilterFieldValues,
   purchaseOrderSortFieldValues,
   recipeFilterFieldValues,
@@ -58,6 +60,21 @@ export type InventoryTransaction =
   components["schemas"]["InventoryTransactionResponseDto"];
 export type InventoryTransactionListResponse =
   components["schemas"]["InventoryTransactionListResponseDto"];
+export type InventoryTransfer =
+  components["schemas"]["InventoryTransferResponseDto"];
+export type InventoryTransferDirection =
+  components["schemas"]["InventoryTransferDirection"];
+export type InventoryTransferItem =
+  components["schemas"]["InventoryTransferItemDto"];
+export type InventoryTransferListResponse =
+  components["schemas"]["InventoryTransferListResponseDto"];
+export type InventoryTransferStatus =
+  components["schemas"]["InventoryTransferStatus"];
+export type InventoryTransferStore =
+  components["schemas"]["InventoryTransferStoreDto"];
+export type InventoryTransferSummary =
+  components["schemas"]["InventoryTransferSummaryDto"];
+export type LotTransfer = components["schemas"]["LotTransferDto"];
 export type LotTrace = components["schemas"]["LotTraceResponseDto"];
 export type LotTraceScope = components["schemas"]["LotTraceScope"];
 export type OrderLot = components["schemas"]["OrderLotDto"];
@@ -82,6 +99,8 @@ export type RecipeIngredient =
   components["schemas"]["RecipeIngredientResponseDto"];
 export type RecipeIngredientListResponse =
   components["schemas"]["RecipeIngredientListResponseDto"];
+export type SuggestedIngredient =
+  components["schemas"]["SuggestedIngredientDto"];
 export type Supplier = components["schemas"]["SupplierResponseDto"];
 export type SupplierBill = components["schemas"]["SupplierBillResponseDto"];
 export type SupplierBillListResponse =
@@ -131,6 +150,10 @@ export type InventoryTransactionFilterField =
   (typeof inventoryTransactionFilterFieldValues)[number];
 export type InventoryTransactionSortField =
   (typeof inventoryTransactionSortFieldValues)[number];
+export type InventoryTransferFilterField =
+  (typeof inventoryTransferFilterFieldValues)[number];
+export type InventoryTransferSortField =
+  (typeof inventoryTransferSortFieldValues)[number];
 export type PurchaseOrderFilterField =
   (typeof purchaseOrderFilterFieldValues)[number];
 export type PurchaseOrderSortField =

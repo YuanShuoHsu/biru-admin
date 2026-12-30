@@ -51,15 +51,13 @@ test("reports sales by item and payment method and exports them", async ({
 }) => {
   await openReport(page, slug, "sales");
   await expect(page.getByText("Orders 1", { exact: true })).toBeVisible();
+  await expect(page.getByText("Revenue NT$210", { exact: true })).toBeVisible();
   await expect(
-    page.getByText("Revenue TWD 210", { exact: true }),
-  ).toBeVisible();
-  await expect(
-    page.getByText("Net sales TWD 210", { exact: true }),
+    page.getByText("Net sales NT$210", { exact: true }),
   ).toBeVisible();
 
   await chooseOption(page, "Group by", "Item");
-  await expect(rowOf(page, "Cookie")).toContainText("TWD 210");
+  await expect(rowOf(page, "Cookie")).toContainText("NT$210");
   const lines = await exportCsv(page);
   // 標題、品項、合計
   expect(lines).toHaveLength(3);
@@ -67,10 +65,34 @@ test("reports sales by item and payment method and exports them", async ({
   expect(lines[1]).toContain("210");
 
   await chooseOption(page, "Group by", "Payment method");
-  await expect(rowOf(page, "Cash")).toContainText("TWD 210");
+  await expect(rowOf(page, "Cash")).toContainText("NT$210");
 
   await page.getByRole("button", { name: "Yesterday" }).click();
   await expect(page.getByText("Orders 0", { exact: true })).toBeVisible();
+});
+
+test("compares stores side by side and exports them", async ({
+  page,
+  salesStore: { name, slug },
+}) => {
+  await openReport(page, slug, "storeSales");
+  await expect(rowOf(page, name)).toContainText("NT$210");
+  await expect(page.getByRole("columnheader", { name })).toBeAttached();
+
+  await chooseOption(page, "Group by", "Item");
+  await chooseOption(page, "Compare by", "Quantity");
+  await expect(rowOf(page, "Cookie").first()).toBeVisible();
+
+  const lines = await exportCsv(page);
+  expect(
+    lines.some((line) => line.startsWith(`Cookie,${name},1,2,0,210`)),
+  ).toBe(true);
+  expect(lines.some((line) => line.startsWith(`Total,${name},1,`))).toBe(true);
+
+  await chooseOption(page, "Group by", "Payment method");
+  await expect(page.getByRole("combobox", { name: "Compare by" })).toHaveText(
+    "Net sales",
+  );
 });
 
 test("reports what the stock should have used and what was wasted", async ({
@@ -83,7 +105,7 @@ test("reports what the stock should have used and what was wasted", async ({
   await expect(
     rowOf(page, "Flour").getByRole("gridcell", { exact: true, name: "5,000" }),
   ).toBeVisible();
-  await expect(page.getByText(/^Expired 1 time/)).toContainText("TWD 5");
+  await expect(page.getByText(/^Expired 1 time/)).toContainText("NT$5");
   const [, line] = await exportCsv(page);
   for (const amount of ["5000", "200", "50", "4750"])
     expect(line).toContain(amount);
@@ -114,25 +136,25 @@ test("works out the break-even revenue from the fixed costs", async ({
   await edited.getByRole("textbox", { name: "Monthly amount" }).fill("9000");
   await edited.getByRole("button", { name: "Confirm" }).click();
   await expect(page.getByText("Fixed cost updated")).toBeVisible();
-  await expect(row).toContainText("TWD 9,000");
+  await expect(row).toContainText("NT$9,000");
 
   // 未稅營業額 200、成本 20，毛利率 90%：9000 / 0.9 = 10000，加回 5% 稅是 10500
   await openReport(page, slug, "breakEven");
   await expect(
-    page.getByText("Break-even revenue TWD 10,500", { exact: true }),
+    page.getByText("Break-even revenue NT$10,500", { exact: true }),
   ).toBeVisible();
   const target = page.getByRole("textbox", {
     name: "Target after-tax profit (monthly)",
   });
   await target.fill("1000");
   await target.press("Enter");
-  await expect(page.getByText(/^Revenue for target profit TWD/)).toBeVisible();
-  await expect(rowOf(page, "Cookie")).toContainText("TWD 180");
+  await expect(page.getByText(/^Revenue for target profit NT\$/)).toBeVisible();
+  await expect(rowOf(page, "Cookie")).toContainText("NT$180");
 
   await page.goto(`/en/dashboard?organization=${slug}`);
   const breakEven = cardOf(page, "Break-even revenue");
-  await expect(breakEven).toContainText("TWD 10,500");
-  await expect(breakEven).toContainText("TWD 210 reached this month");
+  await expect(breakEven).toContainText("NT$10,500");
+  await expect(breakEven).toContainText("NT$210 reached this month");
 
   await page.goto(`/en/reports/operating-costs?organization=${slug}`);
   await openFromRow(page, row, "Delete fixed cost");
@@ -174,9 +196,9 @@ test("ranks customers by spending in the store and across the brand", async ({
     `${API_URL}/api/auth/get-session`,
   );
   await openReport(page, slug, "customers");
-  await expect(rowOf(page, email)).toContainText("TWD 210");
+  await expect(rowOf(page, email)).toContainText("NT$210");
   await chooseOption(page, "Period", "All time");
-  await expect(rowOf(page, email)).toContainText("TWD 210");
+  await expect(rowOf(page, email)).toContainText("NT$210");
 
   // 其他測試的會員也在全品牌的榜上，用搜尋找
   await chooseOption(page, "Scope", "Whole brand");
@@ -296,14 +318,17 @@ test("shows the store's sales on the dashboard for the chosen period", async ({
 }) => {
   await page.goto(`/en/dashboard?organization=${slug}`);
   const card = (title: string) => cardOf(page, title);
-  await expect(card("Revenue")).toContainText("TWD 210");
-  await expect(card("Average Order Value")).toContainText("TWD 210");
+  await expect(card("Revenue")).toContainText("NT$210");
+  await expect(card("Average Order Value")).toContainText("NT$210");
   await expect(card("Total Orders")).toContainText("Last 30 days +1");
+  await expect(card("Today's Revenue")).toContainText("NT$210");
+  await expect(card("Orders to Handle")).toContainText("Processing");
+  await expect(card("Low-Stock Ingredients")).toBeVisible();
   await expandSection(page, "More charts");
   await expect(card("Top Items")).toContainText("Cookie");
   await expect(card("Break-even revenue")).toContainText("Not available yet");
 
   await page.getByRole("button", { name: "Yesterday" }).click();
-  await expect(card("Revenue")).toContainText("TWD 0");
+  await expect(card("Revenue")).toContainText("NT$0");
   await expect(card("Total Orders")).toContainText("Yesterday +0");
 });

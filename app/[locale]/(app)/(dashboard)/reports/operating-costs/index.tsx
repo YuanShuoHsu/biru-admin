@@ -140,7 +140,6 @@ const OperatingCosts = ({
 
   const apiRef = useGridApiRef();
 
-  const tCommon = useTranslations("common");
   const tReports = useTranslations("reports");
 
   const listPath = `/api/organizations/${organizationSlug}/operating-costs`;
@@ -319,7 +318,7 @@ const OperatingCosts = ({
       {
         field: "note",
         filterOperators: stringFilterOperators,
-        headerName: `${tReports("operatingCosts.note.label")} ${tCommon("optional")}`,
+        headerName: tReports("operatingCosts.note.label"),
         maxWidth: 320,
         renderCell: renderEmptyableCell,
       },
@@ -354,7 +353,6 @@ const OperatingCosts = ({
       numberFilterOperators,
       openDialog,
       stringFilterOperators,
-      tCommon,
       tReports,
     ],
   );

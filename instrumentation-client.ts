@@ -5,6 +5,8 @@ import { config } from "zod";
 
 import { SENTRY_OPTIONS } from "@/constants/sentry";
 
+import "@/lib/normalize-date-time-spaces";
+
 // zod 會試著用 eval 加速，被內容安全政策擋下時每一頁都會回報違規
 config({ jitless: true });
 

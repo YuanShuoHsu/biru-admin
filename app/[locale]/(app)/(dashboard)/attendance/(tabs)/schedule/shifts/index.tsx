@@ -9,10 +9,9 @@ import BatchReviewDialog from "../../../BatchReviewDialog";
 import CancelShiftsDialog from "../../../CancelShiftsDialog";
 import EventsDialogContent from "../../../EventsDialogContent";
 
-import { useAuditLogAction } from "@/components/AuditLogButton";
+import AuditLogButton from "@/components/AuditLogButton";
 import DataGrid from "@/components/DataGrid";
 import { renderEmptyableCell } from "@/components/EmptyCell";
-import RowActions, { type RowAction } from "@/components/RowActions";
 
 import { SHIFT_STATE_COLORS } from "@/constants/attendance";
 import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
@@ -31,7 +30,7 @@ import { useReviewExtraWork } from "@/hooks/useReviewExtraWork";
 import { useUpdateQuery } from "@/hooks/useUpdateQuery";
 
 import { Cancel, Check, Close, PunchClock } from "@mui/icons-material";
-import { Button, Chip, Stack } from "@mui/material";
+import { Button, Chip, IconButton, Stack, Tooltip } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import type {
   GridColDef,
@@ -64,6 +63,18 @@ import {
 } from "@/utils/dataGrid";
 import { getAttendanceDayKindEnumOptions } from "@/utils/enumOptions";
 import { fetcher } from "@/utils/fetcher";
+
+const ActionsStack = styled(Stack)(({ theme }) => ({
+  height: "100%",
+  alignItems: "center",
+  gap: theme.spacing(1),
+}));
+
+const StyledIconButton = styled(IconButton, {
+  shouldForwardProp: (prop) => prop !== "visible",
+})<{ visible: boolean }>(({ visible }) => ({
+  visibility: visible ? "visible" : "hidden",
+}));
 
 const ChipsStack = styled(Stack)(({ theme }) => ({
   alignItems: "center",
@@ -153,8 +164,6 @@ const Shifts = ({
   const format = useFormatter();
 
   const apiRef = useGridApiRef();
-
-  const auditLogAction = useAuditLogAction();
 
   const tAttendance = useTranslations("attendance");
   const tCommon = useTranslations("common");
@@ -359,43 +368,66 @@ const Shifts = ({
         filterable: false,
         headerName: tAttendance("actions"),
         renderCell: ({ row }: GridRenderCellParams<AttendanceShift>) => (
-          <RowActions
-            actions={[
-              hasCorrectedShift && {
-                icon: PunchClock,
-                label: tAttendance("shifts.actions.viewEvents"),
-                onClick: () => handleViewEvents(row),
-                visible: !!row.originalEvents,
-              },
-              ...(canReviewExtraWork && hasExtraWork
-                ? (["approved", "rejected"] as const).map(
-                    (status): RowAction => ({
-                      color: status === "approved" ? "success" : "error",
-                      disabledReason:
-                        !canReviewOwn && row.employeeId === employeeId
-                          ? tAttendance("errors.cannotReviewSelf")
-                          : undefined,
-                      icon: status === "approved" ? Check : Close,
-                      label: tAttendance(
-                        status === "approved"
-                          ? "shifts.actions.approveExtraWork"
-                          : "shifts.actions.rejectExtraWork",
-                      ),
-                      onClick: () => handleReviewExtraWork(row, status),
-                      visible: row.unreviewedOvertime.length > 0,
-                    }),
-                  )
-                : []),
-              canViewAuditLog && auditLogAction(row.id),
-              canCancel && {
-                color: "error",
-                icon: Cancel,
-                label: tAttendance("cancelShift"),
-                onClick: () => handleCancelShift(row),
-                visible: row.state === "scheduled",
-              },
-            ]}
-          />
+          <ActionsStack direction="row">
+            {hasCorrectedShift && (
+              <Tooltip title={tAttendance("shifts.actions.viewEvents")}>
+                <StyledIconButton
+                  onClick={() => handleViewEvents(row)}
+                  size="small"
+                  visible={!!row.originalEvents}
+                >
+                  <PunchClock fontSize="small" />
+                </StyledIconButton>
+              </Tooltip>
+            )}
+            {canReviewExtraWork &&
+              hasExtraWork &&
+              (["approved", "rejected"] as const).map((status) => (
+                <Tooltip
+                  key={status}
+                  title={
+                    row.unreviewedOvertime.length === 0
+                      ? ""
+                      : !canReviewOwn && row.employeeId === employeeId
+                        ? tAttendance("errors.cannotReviewSelf")
+                        : tAttendance(
+                            status === "approved"
+                              ? "shifts.actions.approveExtraWork"
+                              : "shifts.actions.rejectExtraWork",
+                          )
+                  }
+                >
+                  <span>
+                    <StyledIconButton
+                      color={status === "approved" ? "success" : "error"}
+                      disabled={!canReviewOwn && row.employeeId === employeeId}
+                      onClick={() => handleReviewExtraWork(row, status)}
+                      size="small"
+                      visible={row.unreviewedOvertime.length > 0}
+                    >
+                      {status === "approved" ? (
+                        <Check fontSize="small" />
+                      ) : (
+                        <Close fontSize="small" />
+                      )}
+                    </StyledIconButton>
+                  </span>
+                </Tooltip>
+              ))}
+            {canViewAuditLog && <AuditLogButton resourceId={row.id} />}
+            {canCancel && (
+              <Tooltip title={tAttendance("cancelShift")}>
+                <StyledIconButton
+                  color="error"
+                  onClick={() => handleCancelShift(row)}
+                  size="small"
+                  visible={row.state === "scheduled"}
+                >
+                  <Cancel fontSize="small" />
+                </StyledIconButton>
+              </Tooltip>
+            )}
+          </ActionsStack>
         ),
         resizable: false,
         sortable: false,
@@ -488,7 +520,6 @@ const Shifts = ({
       },
     ],
     [
-      auditLogAction,
       canCancel,
       canReviewOwn,
       canViewAuditLog,
@@ -569,13 +600,6 @@ const Shifts = ({
       <DataGrid
         {...DATA_GRID_PROPS}
         apiRef={apiRef}
-        cardFields={[
-          "employeeName",
-          "startsAt",
-          "clockInAt",
-          "state",
-          "workedSeconds",
-        ]}
         checkboxSelection={canCancel || (canReviewExtraWork && hasExtraWork)}
         columns={columns}
         filterMode="server"

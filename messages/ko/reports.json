@@ -188,6 +188,8 @@
     "opening": "기초 재고",
     "received": "입고",
     "theoreticalConsumption": "이론 소모량",
+    "transferredIn": "이동 입고",
+    "transferredOut": "이동 출고",
     "unit": "단위",
     "variance": "차이",
     "wasted": "폐기",
@@ -449,6 +451,16 @@
     "unpriced": "{count}개는 레시피가 없거나 식재료 가격이 설정되지 않았습니다. 해당 원가가 포함되지 않아 합계가 실제보다 낮을 수 있습니다.",
     "unpricedServings": "원가 미반영 수량"
   },
+  "storeSales": {
+    "averageOrderValue": "평균 객단가",
+    "breakdown": "매장별 {metric}({groupBy} 기준)",
+    "dailyNet": "일평균 순매출",
+    "metric": "비교 항목",
+    "netShare": "순매출 비중",
+    "note": "일평균 순매출은 매출이 있는 날만으로 나누므로 개점일이나 휴무일이 다른 매장도 비교할 수 있습니다. 매출을 볼 수 있는 매장만 표시됩니다.",
+    "overview": "매장 개요",
+    "salesDays": "매출이 있는 날"
+  },
   "tabs": {
     "breakEven": "손익분기",
     "customers": "고객 순위",
@@ -459,7 +471,8 @@
     "personnel": "인건비",
     "promotions": "자동 할인",
     "sales": "매출",
-    "staffMeals": "직원 식사"
+    "staffMeals": "직원 식사",
+    "storeSales": "매장 비교"
   },
   "until": "종료일"
 }

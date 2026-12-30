@@ -1,8 +1,4 @@
 {
-  "card": {
-    "showLess": "收起字段",
-    "showMore": "显示全部字段"
-  },
   "overlays": {
     "manageColumns": "管理列",
     "noColumns": "暂无列。",

@@ -61,7 +61,6 @@ const MenusSections = ({
   const locale = useLocale();
 
   const tCatalog = useTranslations("catalog");
-  const tCommon = useTranslations("common");
   const tMenus = useTranslations("menus");
 
   const {
@@ -181,7 +180,7 @@ const MenusSections = ({
         ? [
             {
               field: "kitchenStationId",
-              headerName: `${tMenus("kitchenStation.label")} ${tCommon("optional")}`,
+              headerName: tMenus("kitchenStation.label"),
               renderCell: renderEmptyableCell,
               valueGetter: (
                 _value: unknown,
@@ -204,7 +203,7 @@ const MenusSections = ({
       },
       {
         field: "description",
-        headerName: `${tMenus("sections.description.label")} ${tCommon("optional")}`,
+        headerName: tMenus("sections.description.label"),
         maxWidth: 320,
         renderCell: renderEmptyableCell,
         valueGetter: (_value: unknown, row: StoreCatalogSection) =>
@@ -227,7 +226,6 @@ const MenusSections = ({
       sectionNames,
       stationNames,
       tCatalog,
-      tCommon,
       tMenus,
     ],
   );

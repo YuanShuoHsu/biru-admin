@@ -72,7 +72,7 @@ App 圖示參考 [logo.jpg](logo.jpg) 右下的小圖，把單色版的線稿改
 ### 名稱
 
 招牌用英文的 Logo（Biru Coffee）。
-「碧露咖啡」是招牌飲品的名稱（見 [recipes.md](../recipes.md#碧露咖啡)），點餐與菜單照系統菜單的品名。
+「碧露咖啡」是招牌飲品的名稱（食譜見 biru-docs 的 `recipes.md`），點餐與菜單照系統菜單的品名。
 
 系統目前使用的名稱與標語：
 
@@ -165,4 +165,4 @@ Logo 四周至少保留 Logo 寬度的十分之一，不放文字、圖片或裁
 [menu.html](menu.html) 是 A4 紙本菜單的版型，用瀏覽器開啟後列印或另存 PDF。
 目前的樣子見 [previews/menu.png](previews/menu.png)。
 
-品項、價格與說明以系統菜單為準。正式的紙本菜單改由系統依這個版型直接產生 PDF（YuanShuoHsu/biru-api#569），這個檔案只是版型稿，目前的品項與價格取自 [recipes.md](../recipes.md)。
+品項、價格與說明以系統菜單為準。正式的紙本菜單改由系統依這個版型直接產生 PDF（YuanShuoHsu/biru-api#569），這個檔案只是版型稿，目前的品項與價格取自 biru-docs 的 `recipes.md`。

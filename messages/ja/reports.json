@@ -188,6 +188,8 @@
     "opening": "期首在庫",
     "received": "入庫",
     "theoreticalConsumption": "理論消費量",
+    "transferredIn": "移動入庫",
+    "transferredOut": "移動出庫",
     "unit": "単位",
     "variance": "差異",
     "wasted": "廃棄",
@@ -449,6 +451,16 @@
     "unpriced": "{count} 点はレシピがないか食材の価格が未設定です。その原価は含まれていないため、合計は実際より低い可能性があります。",
     "unpricedServings": "原価未計上の数"
   },
+  "storeSales": {
+    "averageOrderValue": "平均客単価",
+    "breakdown": "店舗別{metric}（{groupBy}別）",
+    "dailyNet": "1日平均純売上",
+    "metric": "比較項目",
+    "netShare": "純売上の割合",
+    "note": "1日平均純売上は売上のあった日数だけで割るため、開店日や休業日数が異なる店舗も比較できます。売上を閲覧できる店舗のみ表示します。",
+    "overview": "店舗の概要",
+    "salesDays": "売上のあった日数"
+  },
   "tabs": {
     "breakEven": "損益分岐",
     "customers": "顧客ランキング",
@@ -459,7 +471,8 @@
     "personnel": "人件費",
     "promotions": "自動割引",
     "sales": "売上",
-    "staffMeals": "従業員の食事"
+    "staffMeals": "従業員の食事",
+    "storeSales": "店舗比較"
   },
   "until": "終了日"
 }

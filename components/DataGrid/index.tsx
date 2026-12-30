@@ -1,19 +1,25 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { createContext, use, useMemo, useState } from "react";
-
-import CardCell, { CARD_FIELD, CardFieldsContext } from "./CardCell";
+import { createContext, use, useMemo } from "react";
 
 import DataGridSkeleton, {
   type DataGridSkeletonProps,
 } from "@/components/DataGridSkeleton";
 
+import RowActionsMenu from "./RowActionsMenu";
+
 import { useMediaQuery } from "@mui/material";
 import type { Theme } from "@mui/material/styles";
-import type { GridColDef } from "@mui/x-data-grid";
+import type {
+  GridColDef,
+  GridColumnVisibilityModel,
+  GridRenderCellParams,
+} from "@mui/x-data-grid";
 
 const SkeletonPropsContext = createContext<DataGridSkeletonProps>({});
+
+const ColumnsContext = createContext<readonly GridColDef[]>([]);
 
 const DataGridLoading = () => (
   <DataGridSkeleton {...use(SkeletonPropsContext)} />
@@ -24,115 +30,74 @@ const LazyDataGrid = dynamic(
   { loading: DataGridLoading, ssr: false },
 );
 
-const DEFAULT_CARD_FIELDS = ["name"];
+// GridCell 在自己的 render 裡呼叫 renderCell，所以能讀 context；包成元件的話，回傳 undefined 時就不會改顯示欄位的值
+const useLatestCell = (params: GridRenderCellParams) =>
+  use(ColumnsContext)
+    .find(({ field }) => field === params.field)
+    ?.renderCell?.(params);
 
-// 欄位少的表格手機放得下
-const MAX_TABLE_COLUMNS = 4;
+const useRowActionsMenuCell = (params: GridRenderCellParams) => (
+  <RowActionsMenu>{useLatestCell(params)}</RowActionsMenu>
+);
 
-const CHECKBOX_COLUMN_WIDTH = 50;
+const ACTIONS_FIELD = "actions";
 
-const getAutoHeight = () => "auto" as const;
+const TITLE_MAX_WIDTH = 260;
 
-interface DataGridProps extends React.ComponentProps<typeof LazyDataGrid> {
-  // 手機卡片先顯示的欄位，第一個是標題；其他欄位接在後面
-  cardFields?: string[];
-}
+// 手機一次只看得到兩三欄，這些欄位認不出是哪一筆，所以不放在最前面
+const NON_TITLE_FIELDS = new Set([
+  ACTIONS_FIELD,
+  "avatar",
+  "closedAt",
+  "imageUrl",
+  "joinedAsPlatformAdmin",
+  "logo",
+  "reorder",
+  "status",
+]);
 
-const getVisibleFields = ({
-  columns,
-  columnVisibilityModel,
-  initialState,
-}: Pick<
-  DataGridProps,
-  "columns" | "columnVisibilityModel" | "initialState"
->) => {
-  const visibilityModel =
-    columnVisibilityModel ?? initialState?.columns?.columnVisibilityModel;
+const toMobileColumns = (
+  columns: readonly GridColDef[],
+  columnVisibilityModel: GridColumnVisibilityModel | undefined,
+) => {
+  const actions = columns.find(({ field }) => field === ACTIONS_FIELD);
+  const title = columns.find(
+    ({ field }) =>
+      !NON_TITLE_FIELDS.has(field) && columnVisibilityModel?.[field] !== false,
+  );
+  if (!actions || !title) return columns;
 
-  return columns
-    .map(({ field }) => field)
-    .filter((field) => visibilityModel?.[field] !== false);
+  return [
+    { ...title, maxWidth: TITLE_MAX_WIDTH },
+    { ...actions, renderCell: useRowActionsMenuCell },
+    ...columns.filter((column) => column !== actions && column !== title),
+  ];
 };
 
-const CardDataGrid = ({
-  cardFields = DEFAULT_CARD_FIELDS,
+const DataGrid = ({
   columns,
-  columnVisibilityModel,
   ...props
-}: DataGridProps) => {
-  const [width, setWidth] = useState(0);
-
-  const visibleFields = getVisibleFields({
-    columns,
-    columnVisibilityModel,
-    initialState: props.initialState,
-  });
-
-  // autosizeColumns 會把 flex 欄位改成內容的寬度，所以固定成整列寬
-  const cardWidth =
-    width - (props.checkboxSelection ? CHECKBOX_COLUMN_WIDTH : 0);
-
-  const cardColumns = useMemo<GridColDef[]>(
-    () => [
-      ...columns,
-      {
-        disableExport: true,
-        field: CARD_FIELD,
-        filterable: false,
-        ...(cardWidth > 0
-          ? { maxWidth: cardWidth, minWidth: cardWidth, width: cardWidth }
-          : { flex: 1 }),
-        renderCell: (params) => <CardCell {...params} />,
-      },
-    ],
-    [cardWidth, columns],
+}: React.ComponentProps<typeof LazyDataGrid>) => {
+  const isMobile = useMediaQuery<Theme>(({ breakpoints }) =>
+    breakpoints.down("sm"),
   );
+
+  // autosizeColumns 量完寬度會把量之前的欄位定義寫回去，這段期間更新的 renderCell 會被蓋掉
+  const gridColumns = useMemo(() => {
+    const latestColumns = columns.map((column) =>
+      column.renderCell ? { ...column, renderCell: useLatestCell } : column,
+    );
+
+    return isMobile
+      ? toMobileColumns(latestColumns, props.columnVisibilityModel)
+      : latestColumns;
+  }, [columns, isMobile, props.columnVisibilityModel]);
 
   return (
-    <CardFieldsContext
-      value={{
-        exportFields: columns
-          .filter(
-            ({ disableExport, field }) =>
-              !disableExport && visibleFields.includes(field),
-          )
-          .map(({ field }) => field),
-        fields: [
-          ...cardFields.filter((field) => visibleFields.includes(field)),
-          ...visibleFields.filter((field) => !cardFields.includes(field)),
-        ],
-      }}
-    >
-      <LazyDataGrid
-        {...props}
-        columnHeaderHeight={0}
-        columns={cardColumns}
-        columnVisibilityModel={{
-          ...Object.fromEntries(columns.map(({ field }) => [field, false])),
-          [CARD_FIELD]: true,
-        }}
-        getRowHeight={getAutoHeight}
-        onResize={(_params, _event, { api }) =>
-          setWidth(api.getRootDimensions().viewportInnerSize.width)
-        }
-      />
-    </CardFieldsContext>
-  );
-};
-
-const DataGrid = ({ cardFields, ...props }: DataGridProps) => {
-  const isPhone = useMediaQuery(
-    (theme: Theme) => theme.breakpoints.down("sm"),
-    { noSsr: true },
-  );
-
-  return (
-    <SkeletonPropsContext value={props}>
-      {isPhone && getVisibleFields(props).length > MAX_TABLE_COLUMNS ? (
-        <CardDataGrid {...props} cardFields={cardFields} />
-      ) : (
-        <LazyDataGrid {...props} />
-      )}
+    <SkeletonPropsContext value={{ ...props, columns }}>
+      <ColumnsContext value={columns}>
+        <LazyDataGrid {...props} columns={gridColumns} />
+      </ColumnsContext>
     </SkeletonPropsContext>
   );
 };

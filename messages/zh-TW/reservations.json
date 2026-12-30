@@ -92,8 +92,13 @@
     }
   },
   "label": "訂位",
+  "overdueDays": {
+    "day": "{date}（{count} 筆）",
+    "hint": "選日期後，把逾時的訂位標記為「入座」或「未到」，才不會漏記客人的未到次數。",
+    "title": "前幾天還有 {count} 筆訂位沒處理"
+  },
   "partySizeRange": "{min}–{max} 位",
-  "noTables": "還沒設定桌位，客人不能訂位。請到組織設定的「桌位」分頁新增。",
+  "noTables": "還沒設定桌位，客人不能訂位。請到門市設定的「桌位」分頁新增。",
   "partySize": "{count} 位",
   "status": {
     "booked": "已訂位",

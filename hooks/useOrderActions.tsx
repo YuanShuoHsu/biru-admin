@@ -214,6 +214,7 @@ export const useOrderActions = (
           />
         ),
         open: true,
+        showConfirm: false,
         title: tOrders("actions.viewOrder.title"),
       });
     },

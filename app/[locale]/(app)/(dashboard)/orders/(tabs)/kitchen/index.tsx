@@ -1,8 +1,8 @@
 "use client";
 
-import { useFormatter, useNow, useTranslations } from "next-intl";
-import { enqueueSnackbar } from "notistack";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useNow, useTranslations } from "next-intl";
+import { closeSnackbar, enqueueSnackbar } from "notistack";
+import { useEffect, useRef, useState } from "react";
 import useSWR from "swr";
 
 import { MODE_COLORS } from "@/constants/orderMode";
@@ -19,12 +19,15 @@ import { menuSocket } from "@/app/socket";
 
 import ItemList from "./ItemList";
 
+import ChimeSnackbar from "@/app/[locale]/(app)/(dashboard)/orders/ChimeSnackbar";
+import OrderWaitChip from "@/app/[locale]/(app)/(dashboard)/orders/OrderWaitChip";
 import { StyledTextField } from "@/components/OrganizationSelect";
 
 import {
   Alert,
   Button,
   Card,
+  CardActions,
   CardContent,
   Chip,
   Grid,
@@ -39,31 +42,30 @@ import { styled } from "@mui/material/styles";
 import type {
   KitchenOrderItem,
   KitchenOrderResponse,
+  KitchenPreparationResponse,
   KitchenStation,
 } from "@/types/orders";
 import type { Organization } from "@/types/organizations";
 
-import {
-  isChimeRunning,
-  playChime,
-  startChime,
-  subscribeChime,
-} from "@/utils/chime";
+import { playChime } from "@/utils/chime";
 import { getErrorMessage } from "@/utils/errors";
+import { fetcher } from "@/utils/fetcher";
 import { getHref } from "@/utils/href";
 import { rememberKitchenStation } from "@/utils/kitchenStation";
+import {
+  getWaitColor,
+  getWaitingSince,
+  type WaitColor,
+} from "@/utils/orderWait";
 
 const POLL_INTERVAL_MS = 15_000;
-const WARNING_MINUTES = 5;
-const ERROR_MINUTES = 10;
+const UNDO_DURATION_MS = 10_000;
 
 const hasOwnCup = ({ addOns, modifiers }: KitchenOrderItem) =>
   [modifiers, ...(addOns || []).map((addOn) => addOn.modifiers)].some(
     (options) =>
       options?.some(({ customerProvidedCup }) => customerProvidedCup),
   );
-
-type WaitColor = "error" | "warning";
 
 const WaitCard = styled(Card, {
   shouldForwardProp: (prop) => prop !== "waitColor",
@@ -72,8 +74,14 @@ const WaitCard = styled(Card, {
     ? theme.vars.palette[waitColor].main
     : theme.vars.palette.divider,
   borderWidth: 3,
+  display: "flex",
+  flexDirection: "column",
   height: "100%",
 }));
+
+const OrderCardContent = styled(CardContent)({
+  flex: 1,
+});
 
 const HeaderStack = styled(Stack)(({ theme }) => ({
   alignItems: "center",
@@ -120,7 +128,6 @@ const OrdersKitchen = ({
   const pathname = usePathname();
   const router = useRouter();
 
-  const format = useFormatter();
   const now = useNow({ updateInterval: 30_000 });
 
   const tCommon = useTranslations("common");
@@ -146,13 +153,12 @@ const OrdersKitchen = ({
 
   const kitchenUrl = getHref(`${ordersUrl}/kitchen`, { stationId });
 
-  const { data: orders = initialOrders } = useSWR<KitchenOrderResponse[]>(
-    kitchenUrl,
-    {
-      fallbackData: initialOrders,
-      refreshInterval: isConnected ? 0 : POLL_INTERVAL_MS,
-    },
-  );
+  const { data: orders = initialOrders, mutate } = useSWR<
+    KitchenOrderResponse[]
+  >(kitchenUrl, {
+    fallbackData: initialOrders,
+    refreshInterval: isConnected ? 0 : POLL_INTERVAL_MS,
+  });
 
   useEffect(() => {
     if (stations && requestedStationId)
@@ -164,19 +170,6 @@ const OrdersKitchen = ({
       orders.map(({ id }) => id).join(),
       "viewport",
     );
-
-  const chimeRunning = useSyncExternalStore(
-    subscribeChime,
-    isChimeRunning,
-    () => false,
-  );
-  const [chimeStarting, setChimeStarting] = useState(false);
-
-  // 從主畫面開啟時瀏覽器允許直接出聲；不允許時會等使用者按「開始」
-  // https://developer.chrome.com/blog/autoplay
-  useEffect(() => {
-    startChime().catch(() => undefined);
-  }, []);
 
   const seenOrdersRef = useRef({
     kitchenUrl,
@@ -198,18 +191,6 @@ const OrdersKitchen = ({
     };
   }, [kitchenUrl, orders]);
 
-  const handleStart = async () => {
-    setChimeStarting(true);
-
-    try {
-      await startChime();
-    } catch (error) {
-      enqueueSnackbar(getErrorMessage(error), { variant: "error" });
-    } finally {
-      setChimeStarting(false);
-    }
-  };
-
   const handleStationChange = ({
     target: { value },
   }: React.ChangeEvent<HTMLInputElement>) => {
@@ -219,18 +200,79 @@ const OrdersKitchen = ({
     );
   };
 
-  const getWaitColor = (waitingSince: Date): WaitColor | undefined => {
-    const waitedMinutes = (now.getTime() - waitingSince.getTime()) / 60_000;
+  const [preparingOrderIds, setPreparingOrderIds] = useState<
+    ReadonlySet<string>
+  >(new Set());
 
-    if (waitedMinutes >= ERROR_MINUTES) return "error";
-    if (waitedMinutes >= WARNING_MINUTES) return "warning";
+  const handleUndoPrepare = async ({
+    id,
+    orderNumber,
+  }: KitchenOrderResponse) => {
+    try {
+      await fetcher(getHref(`${ordersUrl}/${id}/preparation`, { stationId }), {
+        method: "DELETE",
+      });
+      enqueueSnackbar(tOrders("kitchen.prepare.undone", { orderNumber }));
+    } catch (error) {
+      enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+    } finally {
+      await mutate();
+    }
+  };
+
+  const handlePrepare = async (order: KitchenOrderResponse) => {
+    const { id, orderNumber } = order;
+    setPreparingOrderIds((ids) => new Set(ids).add(id));
+
+    try {
+      const { orderStatus } = await fetcher<KitchenPreparationResponse>(
+        `${ordersUrl}/${id}/preparation`,
+        {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ stationId }),
+        },
+      );
+
+      if (orderStatus === "OrderPickupAvailable")
+        enqueueSnackbar(tOrders("kitchen.prepare.ready", { orderNumber }), {
+          variant: "success",
+        });
+      else
+        enqueueSnackbar(tOrders("kitchen.prepare.waiting", { orderNumber }), {
+          action: (snackbarId) => (
+            <Button
+              color="inherit"
+              onClick={() => {
+                closeSnackbar(snackbarId);
+                void handleUndoPrepare(order);
+              }}
+              size="small"
+            >
+              {tOrders("kitchen.prepare.undo")}
+            </Button>
+          ),
+          autoHideDuration: UNDO_DURATION_MS,
+          variant: "success",
+        });
+    } catch (error) {
+      enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+    } finally {
+      await mutate();
+      setPreparingOrderIds((ids) => {
+        const rest = new Set(ids);
+        rest.delete(id);
+
+        return rest;
+      });
+    }
   };
 
   const allDayCounts = new Map<string, { label: string; quantity: number }>();
   for (const { items } of orders)
     for (const item of items) {
       const remaining = item.orderQuantity - item.refundedQuantity;
-      if (remaining <= 0) continue;
+      if (remaining <= 0 || item.isPrepared) continue;
 
       for (const { comboGroupId, menuItemId, menuItemName, modifiers } of [
         { ...item, comboGroupId: undefined },
@@ -267,11 +309,11 @@ const OrdersKitchen = ({
     return (
       <ListItem key={item.id}>
         <ItemText
-          done={refunded}
+          done={refunded || item.isPrepared}
           primary={`${item.menuItemName} ${tCommon("multiply")} ${item.orderQuantity - item.refundedQuantity}`}
           secondary={
-            refunded ? (
-              tOrders("kitchen.refunded")
+            refunded || item.isPrepared ? (
+              tOrders(refunded ? "kitchen.refunded" : "kitchen.prepare.done")
             ) : (
               <ItemDetailStack>
                 {hasOwnCup(item) && (
@@ -317,24 +359,8 @@ const OrdersKitchen = ({
             ))}
           </StyledTextField>
         )}
-        {!chimeRunning && (
-          <Alert
-            action={
-              <Button
-                color="inherit"
-                loading={chimeStarting}
-                onClick={handleStart}
-                size="small"
-              >
-                {tOrders("kitchen.sound.start")}
-              </Button>
-            }
-            severity="info"
-          >
-            {tOrders("kitchen.sound.hint")}
-          </Alert>
-        )}
       </HeaderStack>
+      <ChimeSnackbar hint={tOrders("kitchen.sound.hint")} />
       {!isConnected && (
         <Alert severity="warning">
           {tOrders("kitchen.disconnected", {
@@ -368,15 +394,12 @@ const OrdersKitchen = ({
       )}
       <Grid container ref={ordersRef} spacing={2}>
         {orders.map((order) => {
-          const waitingSince = new Date(
-            order.pickupTime ?? order.paymentDate ?? order.orderDate,
-          );
-          const waitColor = getWaitColor(waitingSince);
+          const waitColor = getWaitColor(getWaitingSince(order), now);
 
           return (
             <Grid key={order.id} size={{ xs: 12, sm: 6, md: 4, xl: 3 }}>
               <WaitCard variant="outlined" waitColor={waitColor}>
-                <CardContent>
+                <OrderCardContent>
                   <HeaderStack direction="row">
                     <Typography variant="h4">{order.orderNumber}</Typography>
                     <Chip
@@ -384,13 +407,7 @@ const OrdersKitchen = ({
                       label={getOrderModeLabel(order.mode, order.tableNumber)}
                       variant="outlined"
                     />
-                    <Chip
-                      color={waitColor ?? "default"}
-                      label={format.relativeTime(waitingSince, {
-                        now,
-                        unit: "minute",
-                      })}
-                    />
+                    <OrderWaitChip order={order} />
                   </HeaderStack>
                   {order.customer.remark && (
                     <Alert icon={false} severity="info">
@@ -400,7 +417,18 @@ const OrdersKitchen = ({
                   <ItemList itemIds={order.items.map(({ id }) => id)}>
                     {order.items.map(renderItem)}
                   </ItemList>
-                </CardContent>
+                </OrderCardContent>
+                <CardActions>
+                  <Button
+                    fullWidth
+                    loading={preparingOrderIds.has(order.id)}
+                    onClick={() => handlePrepare(order)}
+                    size="large"
+                    variant="contained"
+                  >
+                    {tOrders("kitchen.prepare.label")}
+                  </Button>
+                </CardActions>
               </WaitCard>
             </Grid>
           );

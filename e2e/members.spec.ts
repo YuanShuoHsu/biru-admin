@@ -142,10 +142,10 @@ test("a member leaves their only store and is signed out", async ({
   const page = await context.newPage();
 
   await page.goto(`/en/organizations/${store.slug}/members`);
-  await openFromRow(page, rowOf(page, member.email), "Leave organization");
-  await confirmDialog(page, "Leave organization");
+  await openFromRow(page, rowOf(page, member.email), "Leave store");
+  await confirmDialog(page, "Leave store");
   await expect(
-    page.getByText("You have left the organization successfully"),
+    page.getByText("You have left the store successfully"),
   ).toBeVisible();
   await expect(page).toHaveURL(/\/en\/auth\/sign-in/);
   expect((await storeDetail(storeAdmin, store)).members).toHaveLength(1);
