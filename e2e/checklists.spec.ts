@@ -108,7 +108,7 @@ test("fills in today's checklist, explains a bad value and finds it in the histo
     `/en/checklists/history?organization=${slug}&page=1&pageSize=10`,
   );
   const row = page.getByRole("row").filter({ hasText: "Closing duties" });
-  await expect(row).toContainText("Completed", { timeout: 15_000 });
+  await expect(row).toContainText("Completed");
   const viewed = await openFromRow(page, row, "View items", /Closing duties/);
   await expect(viewed.getByText(/Called the technician/)).toBeVisible();
   await page.keyboard.press("Escape");
