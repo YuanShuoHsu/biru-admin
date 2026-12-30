@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 
 import {
+  STORE_LAYOUT_BACK_DOOR,
   STORE_LAYOUT_DRIVE_THRU,
   STORE_LAYOUT_FLOORS,
   STORE_LAYOUT_KITCHEN_FLOOR_DEPTH,
@@ -59,22 +60,6 @@ const shapeWithHoles = (outline: Rect, holes: Rect[] = []) => {
   return new ShapeGeometry(shape);
 };
 
-const WALLS = [
-  { driveThru: false, length: ROOM_WIDTH, position: [0, 0, 0], rotationY: 0 },
-  {
-    driveThru: false,
-    length: ROOM_DEPTH,
-    position: [0, 0, ROOM_DEPTH],
-    rotationY: Math.PI / 2,
-  },
-  {
-    driveThru: true,
-    length: ROOM_DEPTH,
-    position: [ROOM_WIDTH, 0, 0],
-    rotationY: -Math.PI / 2,
-  },
-] as const;
-
 const { window: DRIVE_THRU_WINDOW } = STORE_LAYOUT_DRIVE_THRU;
 
 const DRIVE_THRU_HOLE: Rect = {
@@ -83,6 +68,39 @@ const DRIVE_THRU_HOLE: Rect = {
   right: DRIVE_THRU_WINDOW.to,
   top: DRIVE_THRU_WINDOW.top,
 };
+
+const BACK_DOOR_HOLE: Rect = {
+  bottom: 0,
+  left: STORE_LAYOUT_BACK_DOOR.from,
+  right: STORE_LAYOUT_BACK_DOOR.to,
+  top: STORE_LAYOUT_BACK_DOOR.height,
+};
+
+const WALLS: {
+  groundHoles: Rect[];
+  length: number;
+  position: [number, number, number];
+  rotationY: number;
+}[] = [
+  {
+    groundHoles: [BACK_DOOR_HOLE],
+    length: ROOM_WIDTH,
+    position: [0, 0, 0],
+    rotationY: 0,
+  },
+  {
+    groundHoles: [],
+    length: ROOM_DEPTH,
+    position: [0, 0, ROOM_DEPTH],
+    rotationY: Math.PI / 2,
+  },
+  {
+    groundHoles: [DRIVE_THRU_HOLE],
+    length: ROOM_DEPTH,
+    position: [ROOM_WIDTH, 0, 0],
+    rotationY: -Math.PI / 2,
+  },
+];
 
 const FRONT_WALL = {
   position: [ROOM_WIDTH, 0, ROOM_DEPTH],
@@ -157,8 +175,8 @@ const Shell = ({ floor, ghost }: ShellProps) => {
           top,
         })),
       ),
-      sides: WALLS.map(({ driveThru, length }) =>
-        wall(length, driveThru && floor === "ground" ? [DRIVE_THRU_HOLE] : []),
+      sides: WALLS.map(({ groundHoles, length }) =>
+        wall(length, floor === "ground" ? groundHoles : []),
       ),
       floors:
         floor === "ground"

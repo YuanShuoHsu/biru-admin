@@ -357,7 +357,7 @@ const isTable = (item: StoreLayoutItem): item is StoreLayoutTable =>
 
 const DRIVE_THRU_OUTDOOR_LABELS = new Set<StoreLayoutItem["label"]>([
   "driveThruMenuBoard",
-  "driveThruSpeaker",
+  "driveThruQrStand",
 ]);
 
 const toCentimeters = (value: number) => Math.round(value * 1000) / 10;
