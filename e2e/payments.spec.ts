@@ -5,7 +5,7 @@ import type { components } from "@/types/api";
 
 import { storageStateOf } from "./auth";
 import { STORE_URL, getJson, test } from "./catalogItems";
-import { confirmDialog, fillDate, openFromRow } from "./dialogs";
+import { confirmDialog, fillDate, openDialog, openFromRow } from "./dialogs";
 import { notifyPayment } from "./ecpay";
 import { createPickupOrder, taipeiDate } from "./orders";
 
@@ -75,6 +75,64 @@ test.describe("ECPay payment notices", () => {
         .first(),
     ).toBeVisible();
   });
+});
+
+test("lets only the owner close a payment refunded on the payment platform", async ({
+  browser,
+  page,
+}, testInfo) => {
+  // biru-api 的 scripts/seed-e2e.ts 替每個 project 各留一筆取消後才付款、等店主退款的訂單
+  const name = testInfo.project.name.toUpperCase();
+  const order = `E2E${name}`;
+  const tradeNo = `E2ETRADE${name}`;
+  const openAttention = async (staff: Page) => {
+    await openOrders(staff, order);
+
+    return openDialog(
+      staff,
+      "ECPay items needing attention",
+      "Needs attention",
+    );
+  };
+
+  const manager = await browser.newPage({
+    storageState: storageStateOf("ADMIN"),
+  });
+  const seenByManager = await openAttention(manager);
+  await expect(seenByManager.getByText(tradeNo)).toBeVisible();
+  await expect(
+    seenByManager.getByRole("button", { name: "Refunded" }),
+  ).toHaveCount(0);
+  await manager.close();
+
+  const attention = await openAttention(page);
+  await attention
+    .locator("div")
+    .filter({ has: page.getByText(tradeNo) })
+    .filter({ has: page.getByRole("button", { name: "Refunded" }) })
+    .last()
+    .getByRole("button", { name: "Refunded" })
+    .click();
+  await expect(
+    page
+      .getByRole("dialog", { name: "Has this been refunded?" })
+      .getByText(`NT$100 (ECPay trade number ${tradeNo})`),
+  ).toBeVisible();
+  await confirmDialog(page, "Has this been refunded?", "Refunded");
+  await expect(
+    page.getByText(`The payment for order ${order} is marked as refunded`),
+  ).toBeVisible();
+
+  const items = await getJson<components["schemas"]["EcpayAttentionItemDto"][]>(
+    page.request,
+    `${STORE_URL}/ecpay/attention`,
+  );
+  expect(
+    items.map(({ confirmationNumber }) => confirmationNumber),
+  ).not.toContain(order);
+  const details = await openOrderDetails(page, `E2E unmatched ${name}`);
+  await expect(details.getByText("Refunded", { exact: true })).toBeVisible();
+  await expect(details.getByText(/^Marked as refunded by/)).toBeVisible();
 });
 
 test("records a wallet payment that the owner refunds in the ECPay portal", async ({
