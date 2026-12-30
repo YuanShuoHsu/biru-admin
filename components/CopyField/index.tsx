@@ -17,7 +17,15 @@ const CopyField = ({ label, value }: CopyFieldProps) => {
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(value);
-      enqueueSnackbar(tCommon("copied"), { variant: "success" });
+      enqueueSnackbar(
+        <span>
+          {tCommon.rich("copied", {
+            bold: (chunks) => <strong>{chunks}</strong>,
+            label,
+          })}
+        </span>,
+        { variant: "success" },
+      );
     } catch {
       enqueueSnackbar(tCommon("copyFailed"), { variant: "error" });
     }
