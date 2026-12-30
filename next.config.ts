@@ -140,6 +140,18 @@ const nextConfig: NextConfig = {
   // https://nextjs.org/docs/app/api-reference/config/next-config-js/redirects
   async redirects() {
     return [
+      // 每日摘要信與通知的連結是 /dashboard，帶期間的要開營運數據
+      {
+        source: "/:locale/dashboard",
+        has: [{ type: "query", key: "range" }],
+        destination: "/:locale/dashboard/stats",
+        permanent: false,
+      },
+      {
+        source: "/:locale/dashboard",
+        destination: "/:locale/dashboard/today",
+        permanent: false,
+      },
       {
         source: "/:locale/attendance/mine/:page(availability|open-shifts)",
         destination: "/:locale/attendance/mine/shifts",

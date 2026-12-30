@@ -1,4 +1,4 @@
-export const DEFAULT_AUTHENTICATED_ROUTE = "/dashboard";
+export const DEFAULT_AUTHENTICATED_ROUTE = "/dashboard/today";
 
 export const IMPERSONATE_RETURN_KEY = "impersonate:returnTo";
 

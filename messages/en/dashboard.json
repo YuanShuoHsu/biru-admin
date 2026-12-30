@@ -1,7 +1,7 @@
 {
   "label": "Dashboard",
   "tabs": {
-    "today": "Today",
+    "today": "Today's work",
     "stats": "Business stats"
   },
   "stats": {

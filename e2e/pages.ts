@@ -44,12 +44,13 @@ export const navLink = (page: Page, name: string) =>
 
 export const openDrawer = async (page: Page) => {
   // hydration 前點開啟按鈕不會有反應，所以重點到選單出現為止
+  const navigation = page.getByRole("navigation", { name: "Main menu" });
   await expect(async () => {
-    if (!(await navLink(page, "Dashboard").isVisible()))
+    if (!(await navigation.isVisible()))
       await page
         .getByRole("button", { name: "Open menu" })
         .click({ timeout: 1_000 });
-    await expect(navLink(page, "Dashboard")).toBeVisible({ timeout: 1_000 });
+    await expect(navigation).toBeVisible({ timeout: 1_000 });
   }).toPass();
 };
 

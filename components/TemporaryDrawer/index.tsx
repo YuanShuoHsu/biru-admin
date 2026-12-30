@@ -11,6 +11,7 @@ import BrandMark from "@/components/BrandMark";
 
 import { DRAWER_WIDTH, PERMANENT_DRAWER_BREAKPOINT } from "@/constants/drawer";
 
+import { DEFAULT_AUTHENTICATED_ROUTE } from "@/constants/route";
 import { useRoutes } from "@/hooks/useRoutes";
 
 import { Close } from "@mui/icons-material";
@@ -99,7 +100,7 @@ const TemporaryDrawer = () => {
             >
               <Close />
             </IconButton>
-            <BrandMark href={navItem("/dashboard").to} />
+            <BrandMark href={navItem(DEFAULT_AUTHENTICATED_ROUTE).to} />
           </StyledToolbar>
         </StyledAppBar>
         <ScrollBox>

@@ -87,6 +87,7 @@ export const useNavChildren = (): Record<string, NavItem[]> => {
         : []),
     ],
     "/company": [navItem("/company/terms"), navItem("/company/privacy")],
+    "/dashboard": [navItem("/dashboard/today"), navItem("/dashboard/stats")],
     "/inventory": [
       ...(hasRolePermission(memberRole, { inventory: ["read"] })
         ? [
