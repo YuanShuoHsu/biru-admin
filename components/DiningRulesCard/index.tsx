@@ -43,6 +43,11 @@ const StyledCardContent = styled(CardContent)(({ theme }) => ({
   },
 }));
 
+const StyledCardActions = styled(CardActions)(({ theme }) => ({
+  padding: theme.spacing(2),
+  justifyContent: "flex-end",
+}));
+
 interface DiningRulesCardProps {
   className?: string;
   description: string;
@@ -91,9 +96,14 @@ const DiningRulesCard = ({
         </StyledCardContent>
       )}
       {(details || clamped) && (
-        <CardActions>
-          <Button size="small" startIcon={<Article />} {...readAllProps} />
-        </CardActions>
+        <StyledCardActions disableSpacing>
+          <Button
+            size="small"
+            startIcon={<Article />}
+            variant="outlined"
+            {...readAllProps}
+          />
+        </StyledCardActions>
       )}
     </Card>
   );
