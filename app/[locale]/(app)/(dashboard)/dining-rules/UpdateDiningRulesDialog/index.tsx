@@ -5,11 +5,6 @@ import { enqueueSnackbar } from "notistack";
 import type { BaseSyntheticEvent } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
-import {
-  type UpdateDiningRulesForm,
-  useUpdateDiningRulesFormSchema,
-} from "./definitions";
-
 import DiningRulesFields from "@/components/DiningRulesFields";
 import FormBox from "@/components/FormBox";
 
@@ -23,8 +18,13 @@ import { useDialogStore } from "@/providers/dialog-store-provider";
 
 import type { DiningRules } from "@/types/menus";
 
+import {
+  type DiningRulesFieldsForm,
+  toDiningRulesDescription,
+  toDiningRulesFields,
+  useDiningRulesFieldsSchema,
+} from "@/utils/diningRules";
 import { getErrorMessage } from "@/utils/errors";
-import { toLocalizedFormValue } from "@/utils/locale";
 
 export const UPDATE_DINING_RULES_FORM_ID = "update-dining-rules-form";
 
@@ -41,30 +41,32 @@ const UpdateDiningRulesDialog = ({
 
   const tMenus = useTranslations("menus");
 
-  const updateDiningRulesFormSchema = useUpdateDiningRulesFormSchema();
+  const diningRulesFieldsSchema = useDiningRulesFieldsSchema();
   const {
     control,
     formState: { errors, isSubmitted },
     handleSubmit,
     setValue,
-  } = useForm<UpdateDiningRulesForm>({
-    defaultValues: {
-      description: toLocalizedFormValue(diningRules.description),
-      name: toLocalizedFormValue(diningRules.name),
-    },
-    resolver: zodResolver(updateDiningRulesFormSchema),
+  } = useForm<DiningRulesFieldsForm>({
+    defaultValues: toDiningRulesFields(diningRules),
+    resolver: zodResolver(diningRulesFieldsSchema),
   });
 
-  const [description, name] = useWatch({
+  const [details, highlights, name, tags] = useWatch({
     control,
-    name: ["description", "name"],
+    name: ["details", "highlights", "name", "tags"],
   });
 
-  const onSubmitHandler = async (body: UpdateDiningRulesForm) => {
+  const onSubmitHandler = async ({
+    name,
+    ...fields
+  }: DiningRulesFieldsForm) => {
     try {
       setDialog({ confirmLoading: true });
 
-      await apiClient.PATCH("/api/dining-rules", { body });
+      await apiClient.PATCH("/api/dining-rules", {
+        body: { description: toDiningRulesDescription(fields), name },
+      });
 
       enqueueSnackbar(tMenus("diningRules.brand.success"), {
         variant: "success",
@@ -85,12 +87,11 @@ const UpdateDiningRulesDialog = ({
   return (
     <FormBox id={UPDATE_DINING_RULES_FORM_ID} onSubmit={onSubmit}>
       <DiningRulesFields
-        description={description}
         errors={errors}
-        name={name}
         onChange={(field, value) =>
           setValue(field, value, { shouldValidate: isSubmitted })
         }
+        values={{ details, highlights, name, tags }}
       />
     </FormBox>
   );

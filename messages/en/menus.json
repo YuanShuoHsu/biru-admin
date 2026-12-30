@@ -50,21 +50,29 @@
       "updatedAt": "Last updated",
       "wifiNote": "Lines about Wi-Fi only appear for stores that have Wi-Fi set up."
     },
-    "description": {
-      "helperText": "Put # tags on the first line, section titles inside 【】, and leave a blank line between sections. The first section shows right on the ordering page; the rest is behind \"Read all\", so put the most important rules first.",
-      "label": "Content",
-      "placeholder": "One rule per line"
+    "details": {
+      "helperText": "Rules that don't fit on the card. Guests see them after tapping \"Read all\". Put section names inside 【】 and leave a blank line between sections.",
+      "label": "Full guidelines",
+      "placeholder": "【Dine-in】\n・Please return your tableware to the self-service station"
     },
     "extra": {
-      "helperText": "Added after the brand's guidelines under \"At This Store\". No need to repeat what the brand already says.",
+      "helperText": "Added after the brand's guidelines under \"At This Store\". Guests see it after tapping \"Read all\". No need to repeat what the brand already says.",
       "label": "Extra rules for this store",
       "placeholder": "One rule per line, for example: ・Only 5 parking spaces"
     },
-    "image": "Image (one per store)",
+    "highlights": {
+      "helperText": "Shown right on the ordering page. Keep it to 3 rules or fewer, one per line.",
+      "label": "Key rules",
+      "placeholder": "・One item minimum per person\n・No outside food or drinks"
+    },
     "label": "Dining guidelines",
     "name": {
       "label": "Title",
       "placeholder": "For example: Dining Guidelines"
+    },
+    "preview": {
+      "label": "How guests see it on their phone",
+      "readAll": "Read all"
     },
     "source": {
       "brand": {
@@ -81,6 +89,11 @@
       }
     },
     "success": "Dining guidelines updated",
+    "tags": {
+      "helperText": "Separate tags with spaces. No need to type #.",
+      "label": "Tags",
+      "placeholder": "PetFriendly KidFriendly"
+    },
     "title": "Edit dining guidelines",
     "wifiHidden": "This store has no Wi-Fi set up yet, so the lines about Wi-Fi are hidden from customers."
   },

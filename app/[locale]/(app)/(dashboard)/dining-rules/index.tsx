@@ -6,6 +6,7 @@ import UpdateDiningRulesDialog, {
   UPDATE_DINING_RULES_FORM_ID,
 } from "./UpdateDiningRulesDialog";
 
+import DiningRulesContent from "@/components/DiningRulesCard/DiningRulesContent";
 import DetailsCard from "@/components/DetailsCard";
 
 import { Alert, Typography } from "@mui/material";
@@ -19,11 +20,6 @@ import { localize } from "@/utils/locale";
 
 const NameTypography = styled(Typography)({
   fontWeight: "bold",
-});
-
-const DescriptionTypography = styled(Typography)({
-  overflowWrap: "anywhere",
-  whiteSpace: "pre-line",
 });
 
 interface DiningRulesProps {
@@ -66,9 +62,9 @@ const DiningRules = ({ diningRules }: DiningRulesProps) => {
         <NameTypography variant="h6">
           {localize(diningRules.name, locale)}
         </NameTypography>
-        <DescriptionTypography variant="body1">
-          {localize(diningRules.description, locale)}
-        </DescriptionTypography>
+        <DiningRulesContent
+          description={localize(diningRules.description, locale)}
+        />
         <Typography color="textSecondary" variant="body2">
           {tMenus("diningRules.brand.updatedAt")}
           {tCommon("colon")}
