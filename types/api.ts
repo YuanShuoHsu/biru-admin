@@ -16086,11 +16086,6 @@ export interface components {
     /** @enum {string} */
     CupSize: "12oz" | "16oz";
     CurrentTabletResponseDto: {
-      /**
-       * @deprecated
-       * @description 最大的桌號；桌號不一定連續，改用 tableNumbers
-       */
-      dineInTableCount: number | null;
       id: string;
       name: string;
       organizationName: string;
@@ -18875,11 +18870,6 @@ export interface components {
       currency: string;
       /** @description 目前使用者有刪除權限；有訂單、出勤或薪資紀錄時依法須保存，不可刪除 */
       deletable: boolean;
-      /**
-       * @deprecated
-       * @description 最大的內用桌號，由桌位資料（dining-tables）推導；null 代表不開放內用
-       */
-      dineInTableCount?: number | null;
       extendedAddress?: string | null;
       /** @description 顧客送出訂單回饋後看到的 Google 評論連結；null 代表不顯示 */
       googleReviewUrl: string | null;
@@ -20319,11 +20309,6 @@ export interface components {
        * @example TWD
        */
       currency: string;
-      /**
-       * @deprecated
-       * @description 最大的內用桌號，由桌位資料（dining-tables）推導；null 代表不開放內用
-       */
-      dineInTableCount?: number | null;
       extendedAddress?: string | null;
       /** @description 顧客送出訂單回饋後看到的 Google 評論連結；null 代表不顯示 */
       googleReviewUrl: string | null;
@@ -20414,11 +20399,6 @@ export interface components {
        * @example TWD
        */
       currency: string;
-      /**
-       * @deprecated
-       * @description 最大的內用桌號，由桌位資料（dining-tables）推導；null 代表不開放內用
-       */
-      dineInTableCount?: number | null;
       extendedAddress?: string | null;
       /** @description 顧客送出訂單回饋後看到的 Google 評論連結；null 代表不顯示 */
       googleReviewUrl: string | null;
