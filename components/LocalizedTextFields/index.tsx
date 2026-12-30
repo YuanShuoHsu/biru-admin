@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import type { ReactNode } from "react";
 import { startTransition, useEffect, useState } from "react";
 
 import type { Locale } from "@/i18n/routing";
@@ -24,9 +25,10 @@ const StyledBadge = styled(Badge)(({ theme }) => ({
 
 interface LocalizedTextFieldsProps {
   fields: (lang: Locale) => TextFieldProps[];
+  footer?: (lang: Locale) => ReactNode;
 }
 
-const LocalizedTextFields = ({ fields }: LocalizedTextFieldsProps) => {
+const LocalizedTextFields = ({ fields, footer }: LocalizedTextFieldsProps) => {
   const [activeLocale, setActiveLocale] = useState<Locale>(
     routing.defaultLocale,
   );
@@ -84,6 +86,7 @@ const LocalizedTextFields = ({ fields }: LocalizedTextFieldsProps) => {
       {fields(activeLocale).map((props, index) => (
         <TextField key={index} {...props} />
       ))}
+      {footer?.(activeLocale)}
     </StyledStack>
   );
 };

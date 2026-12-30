@@ -50,21 +50,29 @@
       "updatedAt": "上次修改",
       "wifiNote": "提到 Wi-Fi 的那几句，只有设置好 Wi-Fi 的门店才会显示。"
     },
-    "description": {
-      "helperText": "第一行可以放 # 标签；【】里是分类标题；空一行会分段。",
-      "label": "内容",
-      "placeholder": "一条规定一行"
+    "details": {
+      "helperText": "卡片上放不下的规定写这里，客人点“看全文”才会看到。分类标题用【】，每一类中间空一行。",
+      "label": "完整须知",
+      "placeholder": "【内用规定】\n・用餐后请将餐具放到自助回收区"
     },
     "extra": {
-      "helperText": "会接在品牌的内容后面，标题是“本店规定”。品牌已经写的不用再写。",
+      "helperText": "会接在品牌的内容后面，标题是“本店规定”，客人点“看全文”才会看到。品牌已经写的不用再写。",
       "label": "这间门店另外加的规定",
       "placeholder": "一条规定一行，例如：・停车场只有 5 个车位"
     },
-    "image": "图片（每间门店各放一张）",
+    "highlights": {
+      "helperText": "直接显示在点餐页的卡片上，建议 3 条以内，一条一行。",
+      "label": "重点规矩",
+      "placeholder": "・每人低消一份餐点\n・禁带外食"
+    },
     "label": "用餐须知",
     "name": {
       "label": "标题",
       "placeholder": "例如：用餐须知"
+    },
+    "preview": {
+      "label": "客人在手机上看到的样子",
+      "readAll": "看全文"
     },
     "source": {
       "brand": {
@@ -81,6 +89,11 @@
       }
     },
     "success": "已更新用餐须知",
+    "tags": {
+      "helperText": "用空格分开，不用打 #。",
+      "label": "标签",
+      "placeholder": "宠物友善 亲子友善"
+    },
     "title": "编辑用餐须知",
     "wifiHidden": "这间门店还没设置 Wi-Fi，提到 Wi-Fi 的那几句先不给客人看。"
   },

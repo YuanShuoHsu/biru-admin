@@ -51,10 +51,32 @@ test.describe("as the platform admin", () => {
     const title = `Guidelines ${crypto.randomUUID().slice(0, 8)}`;
     await page.goto("/en/dining-rules");
     const dialog = await openDialog(page, "Edit dining guidelines");
+    const details = dialog.getByRole("textbox", { name: "Full guidelines" });
+    const savedDetails = await details.inputValue();
+    expect(savedDetails).not.toBe("");
+
     await fillLocalizedText(dialog, "Title", title);
+    await fillLocalizedText(dialog, "Tags", "PetFriendly #Outlets");
+    await fillLocalizedText(dialog, "Key rules", "・One item per guest");
+    await expect(
+      dialog.getByText("PetFriendly", { exact: true }),
+    ).toBeVisible();
+    await expect(dialog.getByText("Outlets", { exact: true })).toBeVisible();
     await confirmDialog(page, "Edit dining guidelines");
 
     await expect(page.getByRole("heading", { name: title })).toBeVisible();
+    await expect(page.getByText("・One item per guest")).toBeVisible();
+
+    await openDialog(page, "Edit dining guidelines");
+    await dialog.getByRole("tab", { name: "English" }).click();
+    await expect(dialog.getByRole("textbox", { name: "Tags" })).toHaveValue(
+      "PetFriendly Outlets",
+    );
+    await expect(
+      dialog.getByRole("textbox", { name: "Key rules" }),
+    ).toHaveValue("・One item per guest");
+    await dialog.getByRole("tab", { name: "Traditional Chinese" }).click();
+    await expect(details).toHaveValue(savedDetails);
   });
 });
 
@@ -267,7 +289,7 @@ test.describe("as a store admin", () => {
     const own = `E2E ${crypto.randomUUID().slice(0, 8)}`;
     const writing = await openDialog(page, title);
     await writing.getByRole("radio", { name: "This store's own" }).check();
-    await fillLocalizedText(writing, "Content", own);
+    await fillLocalizedText(writing, "Key rules", own);
     await confirmDialog(page, title);
 
     await expect(page.getByText(own, { exact: true })).toBeVisible();

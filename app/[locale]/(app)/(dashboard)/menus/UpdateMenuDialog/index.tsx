@@ -16,11 +16,8 @@ import DiningRulesFields from "@/components/DiningRulesFields";
 import FormBox from "@/components/FormBox";
 import LocalizedTextFields from "@/components/LocalizedTextFields";
 import StyledFormControlLabel from "@/components/StyledFormControlLabel";
-import UploadAvatars from "@/components/UploadAvatars";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-
-import { useUploadAvatarSrc } from "@/hooks/useUploadAvatarSrc";
 
 import { apiClient } from "@/lib/api-client";
 
@@ -37,28 +34,23 @@ import { useDialogStore } from "@/providers/dialog-store-provider";
 
 import type { Menu } from "@/types/menus";
 
+import {
+  toDiningRulesDescription,
+  toDiningRulesFields,
+} from "@/utils/diningRules";
 import { getErrorMessage } from "@/utils/errors";
-import { uploadImage } from "@/utils/images";
 import { toLocalizedFormValue } from "@/utils/locale";
 
 interface UpdateMenuDialogProps {
   menu: Menu;
   mutate: () => void;
-  organizationSlug: string;
 }
 
-const UpdateMenuDialog = ({
-  menu,
-  mutate,
-  organizationSlug,
-}: UpdateMenuDialogProps) => {
+const UpdateMenuDialog = ({ menu, mutate }: UpdateMenuDialogProps) => {
   const { closeDialog, setDialog } = useDialogStore((state) => state);
 
   const tCommon = useTranslations("common");
   const tMenus = useTranslations("menus");
-
-  const uploadKey = `update-menu-image-${menu.id}`;
-  const imageSrc = useUploadAvatarSrc(uploadKey, menu.imageUrl);
 
   const { diningRules } = menu;
 
@@ -70,23 +62,21 @@ const UpdateMenuDialog = ({
     setValue,
   } = useForm<UpdateMenuForm>({
     defaultValues: {
-      description: toLocalizedFormValue(diningRules.description),
       extraDiningRules: toLocalizedFormValue(menu.extraDiningRules),
-      name: toLocalizedFormValue(diningRules.name),
+      own: toDiningRulesFields(diningRules),
       source: diningRules.followsBrand ? "brand" : "own",
     },
     resolver: zodResolver(updateMenuFormSchema),
   });
 
-  const [description, extraDiningRules, name, source] = useWatch({
+  const [extraDiningRules, own, source] = useWatch({
     control,
-    name: ["description", "extraDiningRules", "name", "source"],
+    name: ["extraDiningRules", "own", "source"],
   });
 
   const onSubmitHandler = async ({
-    description,
     extraDiningRules,
-    name,
+    own: { name, ...fields },
     source,
   }: UpdateMenuForm) => {
     try {
@@ -98,20 +88,10 @@ const UpdateMenuDialog = ({
         ...(source === "brand" &&
           dirtyFields.extraDiningRules && { extraDiningRules }),
         ...(source === "own" &&
-          (dirtyFields.source ||
-            dirtyFields.description ||
-            dirtyFields.name) && {
-            description,
+          (dirtyFields.source || dirtyFields.own) && {
+            description: toDiningRulesDescription(fields),
             name,
           }),
-        ...(imageSrc !== (menu.imageUrl || null) && {
-          image:
-            imageSrc &&
-            (await uploadImage(
-              `/api/organizations/${organizationSlug}/images/menu`,
-              imageSrc,
-            )),
-        }),
       };
 
       if (!Object.keys(changes).length) {
@@ -198,25 +178,16 @@ const UpdateMenuDialog = ({
       )}
       {source === "own" && (
         <DiningRulesFields
-          description={description}
-          errors={errors}
-          name={name}
+          errors={errors.own ?? {}}
           onChange={(field, value) =>
-            setValue(field, value, {
+            setValue(`own.${field}`, value, {
               shouldDirty: true,
               shouldValidate: isSubmitted,
             })
           }
+          values={own}
         />
       )}
-      <FormLabel>{tMenus("diningRules.image")}</FormLabel>
-      <UploadAvatars
-        aspectRatio="16/9"
-        fullWidth
-        initialSrc={menu.imageUrl ?? undefined}
-        shape="square"
-        uploadKey={uploadKey}
-      />
     </FormBox>
   );
 };
