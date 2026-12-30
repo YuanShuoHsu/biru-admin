@@ -40,6 +40,17 @@ test("shows the dashboard", async ({ page }) => {
   await expectNoErrorScreen(page);
 });
 
+test("lists stores with their address and opening status", async ({ page }) => {
+  await page.goto("/en/orders/list?organization=e2e-store");
+  await page.getByRole("combobox", { name: "Store", exact: true }).click();
+
+  await expect(
+    page.getByRole("option", {
+      name: /E2E Store.*重慶南路一段 122 號.*Open now/,
+    }),
+  ).toBeVisible();
+});
+
 const PAGES = [
   { path: "/en/orders/board", tab: "Order Board" },
   { path: "/en/orders/list", tab: "Order List" },

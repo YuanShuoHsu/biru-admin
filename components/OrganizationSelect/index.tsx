@@ -3,7 +3,11 @@
 import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 
+import OrganizationSelectOption from "@/components/OrganizationSelectOption";
+
 import { DEFAULT_PAGINATION_QUERY } from "@/constants/pagination";
+
+import { usePublicOrganizations } from "@/hooks/organizations";
 
 import { usePathname, useRouter } from "@/i18n/navigation";
 
@@ -54,6 +58,8 @@ const OrganizationSelect = ({
   const searchParams = useSearchParams();
 
   const tCommon = useTranslations("common");
+
+  usePublicOrganizations();
 
   const currentOrganization = organizations.find(
     ({ slug }) => slug === organizationSlug,
@@ -109,7 +115,7 @@ const OrganizationSelect = ({
             </MenuItem>,
             ...organizations.map((organization) => (
               <MenuItem key={organization.id} value={organization.slug}>
-                {getOrganizationLabel(tCommon, organization)}
+                <OrganizationSelectOption organization={organization} />
               </MenuItem>
             )),
           ]}

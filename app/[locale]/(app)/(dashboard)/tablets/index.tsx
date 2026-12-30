@@ -2,6 +2,8 @@
 
 import { useTranslations } from "next-intl";
 
+import OrganizationSelectOption from "@/components/OrganizationSelectOption";
+
 import { Link } from "@/i18n/navigation";
 
 import {
@@ -10,7 +12,6 @@ import {
   List,
   ListItem,
   ListItemButton,
-  ListItemText,
 } from "@mui/material";
 
 import type { Organization } from "@/types/organizations";
@@ -29,13 +30,15 @@ const Tablets = ({ code, organizations }: TabletsProps) => {
     <Card>
       <CardHeader title={tTablets("pairing.selectStore")} />
       <List disablePadding>
-        {organizations.map(({ id, name, slug }) => (
-          <ListItem disablePadding key={id}>
+        {organizations.map((organization) => (
+          <ListItem disablePadding key={organization.id}>
             <ListItemButton
               component={Link}
-              href={getHref(`/organizations/${slug}/tablets`, { code })}
+              href={getHref(`/organizations/${organization.slug}/tablets`, {
+                code,
+              })}
             >
-              <ListItemText primary={name} />
+              <OrganizationSelectOption organization={organization} />
             </ListItemButton>
           </ListItem>
         ))}

@@ -11,6 +11,7 @@ import {
 } from "./definitions";
 
 import FormBox from "@/components/FormBox";
+import OrganizationSelectOption from "@/components/OrganizationSelectOption";
 import UploadAvatars from "@/components/UploadAvatars";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -262,14 +263,19 @@ const CreateOrganizationDialog = ({
           select
           slotProps={{
             inputLabel: { shrink: true },
-            select: { displayEmpty: true },
+            select: {
+              displayEmpty: true,
+              renderValue: () =>
+                organizations.find(({ id }) => id === copyFromOrganizationId)
+                  ?.name ?? tOrganizations("copySetup.none"),
+            },
           }}
           value={copyFromOrganizationId}
         >
           <MenuItem value="">{tOrganizations("copySetup.none")}</MenuItem>
-          {organizations.map(({ id, name }) => (
-            <MenuItem key={id} value={id}>
-              {name}
+          {organizations.map((organization) => (
+            <MenuItem key={organization.id} value={organization.id}>
+              <OrganizationSelectOption organization={organization} />
             </MenuItem>
           ))}
         </TextField>

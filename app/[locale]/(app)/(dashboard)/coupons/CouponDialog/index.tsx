@@ -14,6 +14,7 @@ import { type CouponFormValues, useCouponFormSchema } from "../definitions";
 import ErrorAlert from "@/components/ErrorAlert";
 import FormBox from "@/components/FormBox";
 import NumberSpinner from "@/components/NumberSpinner";
+import OrganizationSelectOption from "@/components/OrganizationSelectOption";
 
 import { PLATFORM_TIMEZONE } from "@/constants/timezone";
 
@@ -505,6 +506,19 @@ const CouponDialog = ({
             placeholder={tCoupons("applicableOrganizationIds.placeholder")}
           />
         )}
+        renderOption={({ key, ...props }, { id, name }) => {
+          const organization = organizations.find((store) => store.id === id);
+
+          return (
+            <li key={key} {...props}>
+              {organization ? (
+                <OrganizationSelectOption organization={organization} />
+              ) : (
+                name
+              )}
+            </li>
+          );
+        }}
         value={
           applicableOrganizationIds.length
             ? organizationOptions.filter(({ id }) =>

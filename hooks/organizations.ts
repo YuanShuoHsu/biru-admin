@@ -5,7 +5,11 @@ import useSWR, { type SWRConfiguration } from "swr";
 
 import { authClient } from "@/lib/auth-client";
 
-import type { Member, Organization } from "@/types/organizations";
+import type {
+  Member,
+  Organization,
+  PublicOrganization,
+} from "@/types/organizations";
 
 import { canRestoreDeletedRecords } from "@/utils/deletedRecords";
 import { toFetchError } from "@/utils/errors";
@@ -92,6 +96,9 @@ const fetchOrganizations = async () => {
 
 export const useOrganizations = (config?: SWRConfiguration<Organization[]>) =>
   useSWR(organizationsKey, fetchOrganizations, config);
+
+export const usePublicOrganizations = () =>
+  useSWR<PublicOrganization[]>("/api/organizations");
 
 export const useOrganization = (organizationSlug?: string | null) => {
   const { data: organizations } = useSWR(
