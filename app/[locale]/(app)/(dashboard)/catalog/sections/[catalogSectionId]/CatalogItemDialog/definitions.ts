@@ -21,7 +21,6 @@ import {
   refineRequiredLocalizedText,
   refineOptionalLocalizedText,
 } from "@/utils/locale";
-import { isWithinPrice } from "@/utils/salePrice";
 
 export const useCatalogItemFormSchema = () => {
   const tValidation = useTranslations("validation");
@@ -77,20 +76,6 @@ export const useCatalogItemFormSchema = () => {
         z.array(z.string()),
       ),
       suggestedPrice: z.string().trim(),
-      priceSpecification: z
-        .object({
-          price: z.string().trim(),
-          validFrom: z.string().trim(),
-          validThrough: z.string().trim(),
-        })
-        .refine(
-          ({ price, validFrom, validThrough }) =>
-            !price || !validFrom || !validThrough || validFrom <= validThrough,
-          {
-            message: tValidation("validFrom.order"),
-            path: ["validThrough"],
-          },
-        ),
       discontinued: z.boolean(),
       modifierGroupIds: z.array(z.string()),
       excludedModifierIds: z.array(z.string()),
@@ -102,14 +87,6 @@ export const useCatalogItemFormSchema = () => {
         }),
       ),
     })
-    .refine(
-      ({ priceSpecification, suggestedPrice }) =>
-        isWithinPrice(priceSpecification.price, suggestedPrice),
-      {
-        message: tValidation("salePrice.abovePrice"),
-        path: ["priceSpecification", "price"],
-      },
-    )
     .refine(
       ({ fixedSweetnessLevel, sweetness }) =>
         sweetness !== "Fixed" || !!fixedSweetnessLevel,

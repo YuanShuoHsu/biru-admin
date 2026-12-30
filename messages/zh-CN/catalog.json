@@ -163,19 +163,6 @@
       "moveUp": "上移",
       "remove": "移除"
     },
-    "priceSpecification": {
-      "price": {
-        "helperText": "只适用于跟随品牌售价的门店",
-        "label": "品牌促销价",
-        "placeholder": "请输入品牌促销价"
-      },
-      "validFrom": {
-        "label": "促销开始"
-      },
-      "validThrough": {
-        "label": "促销结束"
-      }
-    },
     "recommendedSpiceLevel": {
       "helperText": "只在点餐时标示「推荐」，不自动带入；必须是这个商品关联的群组中可选的辣度",
       "label": "推荐辣度",

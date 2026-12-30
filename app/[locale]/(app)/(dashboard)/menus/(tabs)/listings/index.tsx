@@ -494,49 +494,6 @@ const MenusListings = ({
             : "",
       },
       {
-        field: "priceSpecification",
-        filterable: false,
-        headerName: tMenus("items.offers.priceSpecification.price.label"),
-        renderCell: renderEmptyableCell,
-        sortable: false,
-        valueGetter: (_value: unknown, { listing }: StoreCatalogItem) => {
-          if (listing?.offer?.priceSpecification?.price == null) return "";
-
-          const price = formatMoney(
-            Number(listing.offer.priceSpecification.price),
-            listing.offer.priceCurrency,
-          );
-
-          return listing.promoPriceIgnored
-            ? tMenus("listings.promoPriceIgnored", { price })
-            : price;
-        },
-      },
-      {
-        field: "priceSpecificationValidFrom",
-        filterable: false,
-        headerName: tMenus("items.offers.priceSpecification.validFrom.label"),
-        renderCell: renderEmptyableCell,
-        sortable: false,
-        valueFormatter: (value?: string | null) =>
-          value ? format.dateTime(new Date(value), "date") : "",
-        valueGetter: (_value: unknown, { listing }: StoreCatalogItem) =>
-          listing?.offer?.priceSpecification?.validFrom,
-      },
-      {
-        field: "priceSpecificationValidThrough",
-        filterable: false,
-        headerName: tMenus(
-          "items.offers.priceSpecification.validThrough.label",
-        ),
-        renderCell: renderEmptyableCell,
-        sortable: false,
-        valueFormatter: (value?: string | null) =>
-          value ? format.dateTime(new Date(value), "date") : "",
-        valueGetter: (_value: unknown, { listing }: StoreCatalogItem) =>
-          listing?.offer?.priceSpecification?.validThrough,
-      },
-      {
         field: "inventoryLevel",
         filterable: false,
         headerName: tMenus("items.offers.inventoryLevel.value.label"),
