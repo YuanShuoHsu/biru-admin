@@ -15,11 +15,19 @@ const CORNER_RADIUS = 0.02;
 const CORNER_SEGMENTS = 2;
 
 const MODELS: Partial<Record<StoreLayoutItem["label"], string>> = {
+  blender: "/models/blender.glb",
+  dishwasher: "/models/dishwasher.glb",
+  espressoMachine: "/models/espressoMachine.glb",
+  freezer: "/models/freezer.glb",
+  fridge: "/models/fridge.glb",
+  fryer: "/models/fryer.glb",
   grinder: "/models/grinder.glb",
   iceMachine: "/models/iceMachine.glb",
   juicer: "/models/juicer.glb",
   kettle: "/models/kettle.glb",
   microwave: "/models/microwave.glb",
+  oven: "/models/oven.glb",
+  speedOven: "/models/speedOven.glb",
   stickBlender: "/models/stickBlender.glb",
   tamper: "/models/tamper.glb",
 };
