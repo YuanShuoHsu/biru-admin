@@ -19,6 +19,7 @@ import {
   useLogoutNavItem,
   useStorefrontNavItem,
 } from "@/hooks/useAuth";
+import { useReferralOffer } from "@/hooks/useReferralOffer";
 
 import { Link, usePathname } from "@/i18n/navigation";
 
@@ -142,6 +143,7 @@ const AccountMenu = () => {
   const open = Boolean(anchorEl);
 
   const session = useSession();
+  const referralOffer = useReferralOffer();
   const { setSession } = useAuthStore((state) => state);
   const { setDialog } = useDialogStore((state) => state);
   const displayName = getDisplayName(session?.user);
@@ -285,9 +287,12 @@ const AccountMenu = () => {
         )}
         {session &&
           renderMenuItems(pathname, [
+            storefrontNavItem("/auth/member-barcode"),
+            storefrontNavItem("/auth/member-tier"),
             storefrontNavItem("/auth/orders"),
             storefrontNavItem("/auth/coupons"),
             storefrontNavItem("/auth/points"),
+            ...(referralOffer ? [storefrontNavItem("/auth/referral")] : []),
             storefrontNavItem("/game"),
           ])}
         {session && <Divider />}

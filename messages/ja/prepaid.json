@@ -121,5 +121,8 @@
     "soldQuantity": "販売枚数",
     "total": "月末時点の全店舗の未使用有料券：{quantity, number}枚、前受金 {amount, number}"
   },
+  "tickets": {
+    "label": "マイ前売り券"
+  },
   "unitPrice": "1枚の価格"
 }
