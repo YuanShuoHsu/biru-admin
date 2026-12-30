@@ -34,10 +34,8 @@ const StyledBox = styled(Box)({
   flexDirection: "column",
 });
 
-const hop = keyframes({
-  "0%, 60%, 100%": { transform: "translateY(0)" },
-  "30%": { transform: "translateY(-8px)" },
-  "80%": { transform: "translateY(-3px)" },
+const peek = keyframes({
+  from: { transform: "translateY(100%)" },
 });
 
 const StyledAppBar = styled(AppBar)({
@@ -51,8 +49,13 @@ const StyledToolbar = styled(Toolbar, {
 
   ...(open && {
     "@media (prefers-reduced-motion: no-preference)": {
+      "& :has(> img)": {
+        overflow: "hidden",
+        borderRadius: "22.5%",
+        backgroundColor: "#607A87",
+      },
       "& img": {
-        animation: `${hop} 600ms ${theme.transitions.easing.easeInOut} ${theme.transitions.duration.enteringScreen}ms`,
+        animation: `${peek} 450ms cubic-bezier(0.34, 1.4, 0.64, 1) ${theme.transitions.duration.enteringScreen}ms backwards`,
       },
     },
   }),
