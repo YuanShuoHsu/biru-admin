@@ -255,6 +255,58 @@ test.describe("as staff", () => {
     await expect(page).toHaveURL(/\/en\/auth\/sign-in/);
   });
 
+  // 測試環境連不到 Google，停在它的登入頁，之後自己回到 biru-api
+  test("explains a Google sign-in left open too long, then still opens the page asked for", async ({
+    page,
+    playwright,
+  }) => {
+    const googleUrl = /^https:\/\/accounts\.google\.com\//;
+    await page.route(googleUrl, (route) =>
+      route.fulfill({ body: "Google", contentType: "text/html" }),
+    );
+    const staff = await registerStaff(playwright);
+    await page.goto("/en/orders/board");
+    await expect(page).toHaveURL(/redirectTo=%2Forders%2Fboard/);
+
+    // 水合完成前的點擊不會有反應；被限流時也重按到離開為止
+    await expect(async () => {
+      if (!googleUrl.test(page.url()))
+        await page
+          .getByRole("button", { name: "Sign in with Google" })
+          .click({ timeout: 1_000 });
+      await expect(page).toHaveURL(googleUrl);
+    }).toPass();
+    const state = new URL(page.url()).searchParams.get("state") ?? "";
+    // 瀏覽器只留 state cookie 5 分鐘，過期就會不見
+    await page.context().clearCookies({ name: /\.state$/ });
+    // 提示幾秒後會自己消失，所以換頁前就開始等
+    await Promise.all([
+      page.getByText("Authorization failed. Please try again later.").waitFor(),
+      page.goto(
+        `${API_URL}/api/auth/callback/google?${new URLSearchParams({ code: "e2e", state })}`,
+      ),
+    ]);
+    await expect(page).toHaveURL(
+      /\/en\/auth\/sign-in\?redirectTo=(\/|%2F)orders(\/|%2F)board$/,
+    );
+
+    const signedIn = await submitUntilNotThrottled(
+      page,
+      "/api/auth/sign-in/email",
+      "Sign in",
+      async () => {
+        await page.getByLabel("Email").fill(staff.email);
+        await page
+          .getByRole("textbox", { name: "Password" })
+          .fill(staff.password);
+      },
+    );
+    expect(signedIn.ok()).toBe(true);
+    await page.waitForURL(/\/en\/auth\/two-factor/);
+    await submitTotp(page, staff.secret);
+    await expect(page).toHaveURL(/\/en\/orders\/board/);
+  });
+
   test("skips the code on a trusted device", async ({ page, playwright }) => {
     const staff = await registerStaff(playwright);
 
