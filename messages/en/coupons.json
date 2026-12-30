@@ -86,7 +86,7 @@
     "birthday": "Birthday coupon",
     "hint": {
       "birthday": "Members automatically receive one in their birthday month, usable only in that month",
-      "memberTier": "Issued automatically when a member reaches Young Cat, Grown Cat and Cat Alien, valid for 90 days. Created by the system and cannot be edited",
+      "memberTier": "Members get a drink coupon the first time they reach each tier. When they later keep or return to a tier, Cat Alien gets a drink coupon and Grown Cat gets a discount coupon. Valid for 90 days. Created by the system and cannot be edited",
       "none": "No automatic issuance",
       "ownCup": "Issued when a member brings their own cup on a prepaid voucher and the order has nothing left to take NT$5 off. Created by the system and cannot be edited",
       "partner": "Created and edited under Partners; members enter the code or claim it from the partner’s link",
@@ -94,7 +94,7 @@
       "spend": "Automatically issued when a single order reaches the threshold; taken back if unused when a refund brings the order below the threshold"
     },
     "label": "Auto issue",
-    "memberTier": "Tier upgrade gift",
+    "memberTier": "Member tier gift",
     "none": "None",
     "ownCup": "Own-cup discount",
     "partner": "Partner code",
@@ -174,7 +174,7 @@
     "claimed": "Claimed",
     "customerReward": "Leaderboard or milestone reward",
     "granted": "Granted",
-    "memberTier": "Tier upgrade gift",
+    "memberTier": "Member tier gift",
     "ownCup": "Own-cup discount",
     "redeemed": "Cat Treat redemption",
     "referral": "Refer a friend",
