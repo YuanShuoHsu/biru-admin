@@ -21,6 +21,7 @@ const ContentStack = styled(Stack)(({ theme }) => ({
 }));
 
 interface TabAccess {
+  canManageDeliveryPlatforms: boolean;
   canManageDiningTables: boolean;
   canManageEcpayMerchants: boolean;
   canManageTablets: boolean;
@@ -101,6 +102,10 @@ const PermittedRouteTabs = ({
         {
           path: `/organizations/${slug}/tablets`,
           permission: "canManageTablets",
+        },
+        {
+          path: `/organizations/${slug}/delivery-platforms`,
+          permission: "canManageDeliveryPlatforms",
         },
       ],
     },

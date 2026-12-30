@@ -287,6 +287,32 @@ test("sets the operating type and ECPay merchants", async ({ page, store }) => {
   });
 });
 
+// 測試環境沒設平台金鑰，等同還沒開通
+test("hides delivery platforms until their keys are set", async ({
+  page,
+  store,
+}) => {
+  await page.goto(`/en/organizations/${store.slug}/tablets`);
+  await expect(
+    page.getByRole("tab", { name: "Tablets", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("tab", { name: "Delivery platforms" }),
+  ).toHaveCount(0);
+
+  await page.goto(`/en/organizations/${store.slug}/delivery-platforms`);
+  await expect(
+    page.getByRole("heading", { name: "Page not found" }),
+  ).toBeVisible();
+
+  expect(
+    await getJson(
+      page.request,
+      `${ORGANIZATIONS_URL}/${store.id}/delivery-platforms`,
+    ),
+  ).toEqual([]);
+});
+
 test("saves the store's tax registration", async ({ page, store }) => {
   await page.goto(`/en/organizations/${store.slug}/tax-registration`);
   const dialog = await openDialog(page, "Edit tax registration");
