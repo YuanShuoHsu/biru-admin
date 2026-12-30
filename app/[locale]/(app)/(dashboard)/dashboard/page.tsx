@@ -9,14 +9,14 @@ import { Suspense } from "react";
 import BreakEven from "./BreakEven";
 import Checklists from "./Checklists";
 import Coupons from "./Coupons";
+import CurrentStatus, { type ActiveOrderCounts } from "./CurrentStatus";
 import Maintenance from "./Maintenance";
 import Menus, { type MenuItemSales } from "./Menus";
-import MoreCharts from "./MoreCharts";
 import MyShifts from "./MyShifts";
 import Orders from "./Orders";
 import Overview from "./Overview";
 import RefreshOnReturn from "./RefreshOnReturn";
-import Today, { type ActiveOrderCounts } from "./Today";
+import RevenueTrend from "./RevenueTrend";
 import TodayShifts from "./TodayShifts";
 import UnreadBulletin from "./UnreadBulletin";
 import Waitlist from "./Waitlist";
@@ -109,37 +109,23 @@ export const generateMetadata = async ({
   return { title: tDashboard("label") };
 };
 
-interface TodayContentProps {
+interface CurrentStatusContentProps {
   board: Promise<FetchResult<AdminOrderBoardColumn[]>>;
-  currency: string;
   lowStock: Promise<FetchResult<{ total: number }>>;
   organizationSlug: string;
   pendingRequests: Promise<FetchResult<number | null>>;
-  stats: Promise<FetchResult<OrderStatsResponse>>;
 }
 
-const TodayContent = async ({
+const CurrentStatusContent = async ({
   board: boardPromise,
-  currency,
   lowStock: lowStockPromise,
   organizationSlug,
   pendingRequests: pendingRequestsPromise,
-  stats: statsPromise,
-}: TodayContentProps) => {
-  const [boardResult, lowStockResult, pendingRequestsResult, statsResult] =
-    await Promise.all([
-      boardPromise,
-      lowStockPromise,
-      pendingRequestsPromise,
-      statsPromise,
-    ]);
+}: CurrentStatusContentProps) => {
+  const [boardResult, lowStockResult, pendingRequestsResult] =
+    await Promise.all([boardPromise, lowStockPromise, pendingRequestsPromise]);
 
-  if (
-    boardResult.error ||
-    lowStockResult.error ||
-    pendingRequestsResult.error ||
-    statsResult.error
-  )
+  if (boardResult.error || lowStockResult.error || pendingRequestsResult.error)
     return <ErrorAlert />;
 
   const countOrders = (status: OrderStatus) =>
@@ -153,23 +139,17 @@ const TodayContent = async ({
   };
 
   return (
-    <Today
+    <CurrentStatus
       activeOrders={activeOrders}
-      currency={currency}
       lowStockCount={lowStockResult.data.total}
-      orderCount={sumOf(statsResult.data.buckets.map(({ orders }) => orders))}
       organizationSlug={organizationSlug}
       pendingRequestCount={pendingRequestsResult.data ?? undefined}
-      revenue={sumOf(
-        statsResult.data.buckets.map(({ revenue }) => revenue ?? 0),
-      )}
     />
   );
 };
 
 interface OverviewContentProps {
   currency: string;
-  elapsedBuckets: number;
   isAdmin: boolean;
   linkPeriod: DashboardLinkPeriod;
   orderStats: Promise<FetchResult<OrderStatsResponse | null>>;
@@ -180,7 +160,6 @@ interface OverviewContentProps {
 
 const OverviewContent = async ({
   currency,
-  elapsedBuckets,
   isAdmin,
   linkPeriod,
   orderStats: orderStatsPromise,
@@ -219,7 +198,6 @@ const OverviewContent = async ({
   return (
     <Overview
       currency={currency}
-      elapsedBuckets={elapsedBuckets}
       isAdmin={isAdmin}
       linkPeriod={linkPeriod}
       range={range}
@@ -249,6 +227,36 @@ const OverviewContent = async ({
           ),
         },
       }}
+    />
+  );
+};
+
+interface RevenueTrendContentProps {
+  currency: string;
+  elapsedBuckets: number;
+  linkPeriod: DashboardLinkPeriod;
+  orderStats: Promise<FetchResult<OrderStatsResponse | null>>;
+  range: DashboardRange;
+}
+
+const RevenueTrendContent = async ({
+  currency,
+  elapsedBuckets,
+  linkPeriod,
+  orderStats: orderStatsPromise,
+  range,
+}: RevenueTrendContentProps) => {
+  const orderStatsResult = await orderStatsPromise;
+
+  if (orderStatsResult.error) return <ErrorAlert />;
+
+  return (
+    <RevenueTrend
+      currency={currency}
+      elapsedBuckets={elapsedBuckets}
+      linkPeriod={linkPeriod}
+      orderStats={orderStatsResult.data}
+      range={range}
     />
   );
 };
@@ -742,7 +750,7 @@ const DashboardContent = async ({
       : Promise.resolve(null),
   );
   const { data: role } = await memberRole;
-  const today = openOrganizationSlug &&
+  const currentStatus = openOrganizationSlug &&
     (isAdmin || hasRolePermission(role, { revenue: ["read"] })) && {
       board: settle(getAdminOrderBoard(openOrganizationSlug, fetchOptions)),
       lowStock: settle(
@@ -756,12 +764,6 @@ const DashboardContent = async ({
               sumDecisionCounts,
             )
           : Promise.resolve(null),
-      ),
-      stats: settle(
-        fetcher<OrderStatsResponse>(
-          `/api/organizations/${openOrganizationSlug}/order-stats?${getDashboardPeriod("today").statsQuery}`,
-          fetchOptions,
-        ),
       ),
     };
   const todayShifts = settle(
@@ -813,11 +815,21 @@ const DashboardContent = async ({
   return (
     <SectionsStack className="group-has-data-pending:opacity-50">
       <RefreshOnReturn />
-      {today && (
-        <Suspense fallback={<Today loading />}>
-          <TodayContent
-            {...today}
-            currency={currency}
+      <Suspense fallback={<Overview isAdmin={isAdmin} loading range={range} />}>
+        <OverviewContent
+          currency={currency}
+          isAdmin={isAdmin}
+          linkPeriod={linkPeriod}
+          orderStats={orderStats}
+          organizationStats={organizationStats}
+          range={range}
+          userStats={userStats}
+        />
+      </Suspense>
+      {currentStatus && (
+        <Suspense fallback={<CurrentStatus loading />}>
+          <CurrentStatusContent
+            {...currentStatus}
             organizationSlug={openOrganizationSlug}
           />
         </Suspense>
@@ -852,16 +864,13 @@ const DashboardContent = async ({
       <Suspense>
         <MaintenanceContent dueTasks={maintenanceDueTasks} />
       </Suspense>
-      <Suspense fallback={<Overview isAdmin={isAdmin} loading range={range} />}>
-        <OverviewContent
+      <Suspense fallback={<RevenueTrend loading range={range} />}>
+        <RevenueTrendContent
           currency={currency}
           elapsedBuckets={elapsedBuckets}
-          isAdmin={isAdmin}
           linkPeriod={linkPeriod}
           orderStats={orderStats}
-          organizationStats={organizationStats}
           range={range}
-          userStats={userStats}
         />
       </Suspense>
       <Suspense>
@@ -871,41 +880,39 @@ const DashboardContent = async ({
           organizationSlug={organizationSlug}
         />
       </Suspense>
-      <MoreCharts>
-        <Suspense fallback={<Orders loading range={range} />}>
-          <OrdersContent
-            elapsedBuckets={elapsedBuckets}
-            linkPeriod={linkPeriod}
-            orderStats={orderStats}
-            range={range}
-          />
-        </Suspense>
-        <Suspense fallback={<Menus loading range={range} />}>
-          <MenusContent
-            linkPeriod={linkPeriod}
-            orderMenu={orderMenu}
-            orderStats={orderStats}
-            range={range}
-            sales={sales}
-          />
-        </Suspense>
-        <Suspense fallback={<Coupons loading range={range} />}>
-          <CouponsContent
-            currency={currency}
-            elapsedBuckets={elapsedBuckets}
-            linkPeriod={linkPeriod}
-            orderStats={orderStats}
-            range={range}
-          />
-        </Suspense>
-        <Suspense>
-          <WaitlistContent
-            linkPeriod={linkPeriod}
-            range={range}
-            waitlist={waitlist}
-          />
-        </Suspense>
-      </MoreCharts>
+      <Suspense fallback={<Orders loading range={range} />}>
+        <OrdersContent
+          elapsedBuckets={elapsedBuckets}
+          linkPeriod={linkPeriod}
+          orderStats={orderStats}
+          range={range}
+        />
+      </Suspense>
+      <Suspense fallback={<Menus loading range={range} />}>
+        <MenusContent
+          linkPeriod={linkPeriod}
+          orderMenu={orderMenu}
+          orderStats={orderStats}
+          range={range}
+          sales={sales}
+        />
+      </Suspense>
+      <Suspense fallback={<Coupons loading range={range} />}>
+        <CouponsContent
+          currency={currency}
+          elapsedBuckets={elapsedBuckets}
+          linkPeriod={linkPeriod}
+          orderStats={orderStats}
+          range={range}
+        />
+      </Suspense>
+      <Suspense>
+        <WaitlistContent
+          linkPeriod={linkPeriod}
+          range={range}
+          waitlist={waitlist}
+        />
+      </Suspense>
     </SectionsStack>
   );
 };
@@ -915,6 +922,10 @@ const DashboardPage = (props: DashboardPageProps) => (
     fallback={
       <SectionsStack>
         <Overview loading />
+        <RevenueTrend loading />
+        <Orders loading />
+        <Menus loading />
+        <Coupons loading />
       </SectionsStack>
     }
   >

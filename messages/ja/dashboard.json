@@ -14,6 +14,7 @@
       "365d": "過去1年間"
     },
     "periodAdded": "{period} +{count, number}",
+    "periodRevenue": "{period}の売上",
     "revenue": "売上",
     "discount": "割引額"
   },
@@ -65,14 +66,15 @@
     "empty": "予定されているシフトはありません",
     "next": "次のシフト"
   },
-  "today": {
-    "revenue": "本日の売上",
+  "revenueTrend": "売上の推移",
+  "currentStatus": {
+    "label": "現在の状況",
     "activeOrders": "対応中の注文",
     "pendingRequests": "承認待ちの申請",
-    "lowStock": "在庫が少ない食材",
-    "current": "現在",
-    "shifts": "本日の出勤",
-    "shiftsValue": "{count, number} 人"
+    "lowStock": "在庫が少ない食材"
   },
-  "moreCharts": "その他のグラフ"
+  "todayShifts": {
+    "label": "本日の出勤",
+    "value": "{count, number} 人"
+  }
 }

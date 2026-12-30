@@ -42,10 +42,12 @@ export const LinkedBodyCardContent = styled(StyledCardContent)({
   paddingTop: 0,
 });
 
-export const StatValueStack = styled(Stack)({
+export const StatValueStack = styled(Stack)(({ theme }) => ({
+  flexWrap: "wrap",
   justifyContent: "space-between",
   alignItems: "center",
-});
+  columnGap: theme.spacing(1),
+}));
 
 export const RevenueValueStack = styled(Stack)(({ theme }) => ({
   justifyContent: "space-between",

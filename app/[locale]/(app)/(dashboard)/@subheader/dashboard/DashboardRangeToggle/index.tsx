@@ -22,6 +22,9 @@ const StyledToggleButtonGroup = styled(ToggleButtonGroup)(({ theme }) => ({
   backgroundColor: theme.vars.palette.background.paper,
 
   [`& .${toggleButtonGroupClasses.grouped}`]: {
+    flex: "1 0 auto",
+    width: "auto",
+    whiteSpace: "nowrap",
     transition: theme.transitions.create([
       "background-color",
       "border-color",
@@ -30,11 +33,8 @@ const StyledToggleButtonGroup = styled(ToggleButtonGroup)(({ theme }) => ({
   },
 
   [theme.breakpoints.up("sm")]: {
+    marginLeft: "auto",
     width: "auto",
-
-    [`& .${toggleButtonGroupClasses.grouped}`]: {
-      width: "auto",
-    },
   },
 }));
 

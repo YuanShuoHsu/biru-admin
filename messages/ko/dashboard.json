@@ -14,6 +14,7 @@
       "365d": "최근 1년"
     },
     "periodAdded": "{period} +{count, number}",
+    "periodRevenue": "{period} 매출",
     "revenue": "매출",
     "discount": "할인 금액"
   },
@@ -65,14 +66,15 @@
     "empty": "예정된 근무가 없습니다",
     "next": "다음 근무"
   },
-  "today": {
-    "revenue": "오늘 매출",
+  "revenueTrend": "매출 추이",
+  "currentStatus": {
+    "label": "현재 상황",
     "activeOrders": "처리할 주문",
     "pendingRequests": "검토할 신청",
-    "lowStock": "재고 부족 식재료",
-    "current": "현재",
-    "shifts": "오늘 근무",
-    "shiftsValue": "{count, number}명"
+    "lowStock": "재고 부족 식재료"
   },
-  "moreCharts": "차트 더 보기"
+  "todayShifts": {
+    "label": "오늘 근무",
+    "value": "{count, number}명"
+  }
 }

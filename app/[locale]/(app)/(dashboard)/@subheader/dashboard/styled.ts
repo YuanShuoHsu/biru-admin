@@ -3,10 +3,7 @@
 import { Stack } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
-export const StyledStack = styled(Stack)(({ theme }) => ({
+export const StyledStack = styled(Stack)({
   alignItems: "center",
-
-  [theme.breakpoints.up("sm")]: {
-    justifyContent: "flex-end",
-  },
-}));
+  overflowX: "auto",
+});
