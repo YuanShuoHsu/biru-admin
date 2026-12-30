@@ -289,7 +289,7 @@ test.describe("as a store admin", () => {
     const own = `E2E ${crypto.randomUUID().slice(0, 8)}`;
     const writing = await openDialog(page, title);
     await writing.getByRole("radio", { name: "This store's own" }).check();
-    await fillLocalizedText(writing, "Content", own);
+    await fillLocalizedText(writing, "Key rules", own);
     await confirmDialog(page, title);
 
     await expect(page.getByText(own, { exact: true })).toBeVisible();
