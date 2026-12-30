@@ -163,19 +163,6 @@
       "moveUp": "위로 이동",
       "remove": "제거"
     },
-    "priceSpecification": {
-      "price": {
-        "helperText": "브랜드 가격을 따르는 매장에만 적용됩니다",
-        "label": "브랜드 할인가",
-        "placeholder": "브랜드 할인가를 입력해 주세요"
-      },
-      "validFrom": {
-        "label": "할인 시작"
-      },
-      "validThrough": {
-        "label": "할인 종료"
-      }
-    },
     "recommendedSpiceLevel": {
       "helperText": "주문할 때 '추천'으로만 표시되고 자동으로 선택되지 않습니다. 이 상품에 연결된 그룹에서 선택할 수 있는 맵기여야 합니다",
       "label": "추천 맵기",

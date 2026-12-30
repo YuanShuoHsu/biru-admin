@@ -546,7 +546,7 @@
       "label": "Store-exclusive items"
     },
     "allowLocalPricing": {
-      "helperText": "When allowed, the store can set its own prices, sale prices and modifier price adjustments. When not allowed, the store can't change prices: items without a store price use the brand's suggested price, with brand sale prices applied automatically. Prices the store has already set are kept.",
+      "helperText": "When allowed, the store can set its own prices and modifier price adjustments. When not allowed, the store can't change prices: items without a store price use the brand's suggested price. Prices the store has already set are kept. Promotions are always set by the brand.",
       "label": "Store pricing"
     },
     "label": "Menu permissions",
