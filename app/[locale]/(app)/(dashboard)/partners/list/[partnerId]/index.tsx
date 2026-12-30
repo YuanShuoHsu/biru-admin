@@ -145,12 +145,12 @@ const PartnerCodes = ({
         await navigator.clipboard.writeText(
           storefrontHref(locale, getHref("/auth/coupons/claim", { code })),
         );
-        enqueueSnackbar(tCommon("copied"), { variant: "success" });
+        enqueueSnackbar(tPartners("codes.copiedLink"), { variant: "success" });
       } catch {
         enqueueSnackbar(tCommon("copyFailed"), { variant: "error" });
       }
     },
-    [locale, tCommon],
+    [locale, tCommon, tPartners],
   );
 
   const confirmAction = useCallback(

@@ -4,7 +4,7 @@
     "previous": "上一張"
   },
   "colon": "：",
-  "copied": "已複製",
+  "copied": "已複製 <bold>{label}</bold>",
   "copy": "複製",
   "copyFailed": "無法複製到剪貼簿",
   "currency": "NT$",

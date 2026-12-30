@@ -4,7 +4,7 @@
     "previous": "前のスライド"
   },
   "colon": "：",
-  "copied": "コピーしました",
+  "copied": "<bold>{label}</bold> をコピーしました",
   "copy": "コピー",
   "copyFailed": "クリップボードにコピーできませんでした",
   "currency": "NT$",

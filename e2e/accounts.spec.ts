@@ -137,7 +137,9 @@ test.describe("as staff", () => {
     );
     expect(requested.ok()).toBe(true);
     await expect(
-      page.getByText("If this email is registered, we'll send a reset link"),
+      page.getByText(
+        `If ${staff.email} is registered, we'll send a reset link`,
+      ),
     ).toBeVisible();
 
     const reset = await postAuth(request, "reset-password", {

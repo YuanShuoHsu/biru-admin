@@ -4,7 +4,7 @@
     "previous": "Previous slide"
   },
   "colon": ": ",
-  "copied": "Copied",
+  "copied": "<bold>{label}</bold> copied",
   "copy": "Copy",
   "copyFailed": "Couldn't copy to the clipboard",
   "currency": "NT$",
