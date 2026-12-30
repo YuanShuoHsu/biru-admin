@@ -361,10 +361,9 @@ test("records a commission payment, exports the settlement and undoes it", async
   });
 
   await test.step("export all settlements and one settlement's orders", async () => {
-    const settlements = await download(
-      page,
-      page.getByRole("button", { name: "Export CSV" }),
-    );
+    const csv = page.getByRole("menuitem", { name: "Download as CSV" });
+    await page.getByRole("button", { exact: true, name: "Export" }).click();
+    const settlements = await download(page, csv);
     expect(
       settlements.find((line) => line.startsWith(`${month},${name},`)),
     ).toContain(`,30000,0,0,30000,3000,633,26367,${today()}`);
