@@ -277,7 +277,7 @@ const CatalogModifiers = ({
       },
       {
         field: "priceAdjustment",
-        headerName: `${tCatalog("modifiers.priceAdjustment.label")} ${tCommon("optional")}`,
+        headerName: tCatalog("modifiers.priceAdjustment.label"),
         renderCell: renderEmptyableCell,
         type: "number",
         valueFormatter: (value: number | null) =>
@@ -287,7 +287,7 @@ const CatalogModifiers = ({
       },
       {
         field: "servingTemperatures",
-        headerName: `${tMenus("items.servingTemperatures.label")} ${tCommon("optional")}`,
+        headerName: tMenus("items.servingTemperatures.label"),
         renderCell: renderEmptyableCell,
         sortable: false,
         valueGetter: (value: CatalogModifier["servingTemperatures"]) =>
@@ -300,14 +300,14 @@ const CatalogModifiers = ({
       },
       {
         field: "cupSize",
-        headerName: `${tCatalog("modifiers.cupSize.label")} ${tCommon("optional")}`,
+        headerName: tCatalog("modifiers.cupSize.label"),
         renderCell: renderEmptyableCell,
         valueGetter: (value: CatalogModifier["cupSize"]) =>
           value && tCatalog(`modifiers.cupSize.options.${value}`),
       },
       {
         field: "cupSeal",
-        headerName: `${tCatalog("modifiers.cupSeal.label")} ${tCommon("optional")}`,
+        headerName: tCatalog("modifiers.cupSeal.label"),
         renderCell: renderEmptyableCell,
         valueGetter: (value: CatalogModifier["cupSeal"]) =>
           value && tCatalog(`modifiers.cupSeal.options.${value}`),

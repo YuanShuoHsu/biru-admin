@@ -65,8 +65,8 @@
   "optional": "（選填）",
   "organization": {
     "closed": "{name}（已停業）",
-    "label": "組織",
-    "placeholder": "請選擇您的組織"
+    "label": "門市",
+    "placeholder": "請選擇您的門市"
   },
   "pagination": {
     "labelDisplayedRows": "{from}–{to} 共 {count}",

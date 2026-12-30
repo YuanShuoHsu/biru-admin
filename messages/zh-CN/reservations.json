@@ -98,7 +98,7 @@
     "title": "前几天还有 {count} 笔订位没处理"
   },
   "partySizeRange": "{min}–{max} 位",
-  "noTables": "还没设置桌位，客人不能订位。请到组织设置的“桌位”分页新增。",
+  "noTables": "还没设置桌位，客人不能订位。请到门店设置的“桌位”分页新增。",
   "partySize": "{count} 位",
   "status": {
     "booked": "已订位",

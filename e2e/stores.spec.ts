@@ -33,8 +33,8 @@ test("opens a store, renames it and deletes it", async ({
   await page.goto("/en/organizations");
 
   await test.step("open", async () => {
-    const dialog = await openDialog(page, "Add organization");
-    await dialog.getByRole("textbox", { name: "Organization name" }).fill(name);
+    const dialog = await openDialog(page, "Add store");
+    await dialog.getByRole("textbox", { name: "Store name" }).fill(name);
     await dialog.getByRole("textbox", { name: "Slug" }).fill(name);
     await dialog.getByRole("textbox", { name: "Street address" }).fill("1 Rd");
     await dialog.getByRole("textbox", { name: "City / Town" }).fill("大園區");
@@ -47,7 +47,7 @@ test("opens a store, renames it and deletes it", async ({
       .getByRole("combobox", { name: "Copy kitchen stations" })
       .click();
     await page.getByRole("option", { name: source.name }).click();
-    await confirmDialog(page, "Add organization");
+    await confirmDialog(page, "Add store");
     await expect(
       page.getByText("Copied 1 kitchen station and 0 shift types"),
     ).toBeVisible();
@@ -104,12 +104,10 @@ test("opens a store, renames it and deletes it", async ({
 
   const renamed = `${name} new`;
   await test.step("rename and change the slug", async () => {
-    const dialog = await openRowDialog(page, name, "Edit organization");
-    await dialog
-      .getByRole("textbox", { name: "Organization name" })
-      .fill(renamed);
+    const dialog = await openRowDialog(page, name, "Edit store");
+    await dialog.getByRole("textbox", { name: "Store name" }).fill(renamed);
     await dialog.getByRole("textbox", { name: "Slug" }).fill(`${name}-new`);
-    await confirmDialog(page, "Edit organization");
+    await confirmDialog(page, "Edit store");
     await expect(rowOf(page, renamed)).toContainText(`${name}-new`);
 
     // 舊網址的客人還找得到這間門市
@@ -125,7 +123,7 @@ test("opens a store, renames it and deletes it", async ({
   });
 
   await test.step("delete", async () => {
-    const dialog = await openRowDialog(page, renamed, "Delete organization");
+    const dialog = await openRowDialog(page, renamed, "Delete store");
     await dialog.getByRole("textbox").fill(name);
     await dialog.getByRole("button", { name: "Confirm" }).click();
     await expect(dialog.getByRole("textbox")).toHaveAttribute(
@@ -133,7 +131,7 @@ test("opens a store, renames it and deletes it", async ({
       "true",
     );
     await dialog.getByRole("textbox").fill(renamed);
-    await confirmDialog(page, "Delete organization");
+    await confirmDialog(page, "Delete store");
 
     await expect(rowOf(page, renamed)).toHaveCount(0);
     expect(

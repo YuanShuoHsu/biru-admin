@@ -78,9 +78,9 @@ test("adds a recipe to a menu item and shows its margin and labels", async ({
   await page.waitForURL(`**/menus/listings/${menuItemId}/ingredients*`);
 
   await addMaterial(page, "Milk", "100");
-  const recipe = page.getByRole("row").filter({ hasText: "TWD" });
-  await expect(recipe).toContainText("TWD 10");
-  await expect(recipe).toContainText("TWD 95");
+  const recipe = page.getByRole("row").filter({ hasText: "NT$" });
+  await expect(recipe).toContainText("NT$10");
+  await expect(recipe).toContainText("NT$95");
   await expect(recipe).toContainText("90.5%");
   await expect(
     page.getByRole("button", { name: "Create recipe ingredient" }),
@@ -89,7 +89,7 @@ test("adds a recipe to a menu item and shows its margin and labels", async ({
   const servings = await openFromRow(page, recipe, "Edit servings");
   await servings.getByRole("textbox", { name: "Servings" }).fill("2");
   await confirmDialog(page, "Edit servings");
-  await expect(recipe).toContainText("TWD 100");
+  await expect(recipe).toContainText("NT$100");
   await expect(recipe).toContainText("95.2%");
 
   await page.goto(listingsPath);
@@ -118,8 +118,8 @@ test("adds a recipe to a modifier", async ({
   await page.waitForURL(`**/menus/modifiers/${modifierId}/ingredients*`);
 
   await addMaterial(page, "Milk", "30");
-  await expect(page.getByRole("row").filter({ hasText: "TWD" })).toContainText(
-    "TWD 3",
+  await expect(page.getByRole("row").filter({ hasText: "NT$" })).toContainText(
+    "NT$3",
   );
   expect(
     await getJson(

@@ -128,7 +128,7 @@ test.describe("as store staff", () => {
     await row.getByRole("button", { name: "Voucher details" }).click();
     const tickets = page.getByRole("dialog", { name: "Voucher details" });
     await expect(tickets.getByText("No. E2E00050")).toBeVisible();
-    await tickets.getByRole("button", { name: "Cancel" }).click();
+    await tickets.getByRole("button", { name: "Close" }).last().click();
     await expect(tickets).toBeHidden();
 
     await row.getByRole("button", { name: "Refund vouchers" }).click();

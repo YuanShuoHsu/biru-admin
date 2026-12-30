@@ -857,7 +857,7 @@ const Ingredients = ({
       {
         field: "imageUrl",
         filterable: false,
-        headerName: `${tInventory("ingredients.image.label")} ${tCommon("optional")}`,
+        headerName: tInventory("ingredients.image.label"),
         renderCell: ({ row, value }: GridRenderCellParams<Ingredient>) =>
           value && (
             <ImageStack>
@@ -906,7 +906,7 @@ const Ingredients = ({
       {
         field: "brand",
         filterOperators: stringFilterOperators,
-        headerName: `${tInventory("ingredients.brand.label")} ${tCommon("optional")}`,
+        headerName: tInventory("ingredients.brand.label"),
         renderCell: renderEmptyableCell,
       },
       ...(canViewPurchasing
@@ -958,7 +958,7 @@ const Ingredients = ({
       {
         field: "inventoryLevel",
         filterOperators: numberFilterOperators,
-        headerName: `${tInventory("ingredients.inventoryLevel.label")} ${tCommon("optional")}`,
+        headerName: tInventory("ingredients.inventoryLevel.label"),
         renderCell: ({ row }: GridRenderCellParams<Ingredient>) => {
           const { inventoryLevel, lowStockThreshold, unlimitedStock } = row;
           if (unlimitedStock)
@@ -1042,7 +1042,7 @@ const Ingredients = ({
       {
         field: "lowStockThreshold",
         filterOperators: numberFilterOperators,
-        headerName: `${tInventory("ingredients.lowStockThreshold.label")} ${tCommon("optional")}`,
+        headerName: tInventory("ingredients.lowStockThreshold.label"),
         renderCell: ({ row }: GridRenderCellParams<Ingredient>) =>
           row.unlimitedStock || row.lowStockThreshold == null ? (
             <EmptyCell />
@@ -1059,13 +1059,13 @@ const Ingredients = ({
             {
               field: "supplierName",
               filterOperators: stringFilterOperators,
-              headerName: `${tInventory("ingredients.supplierId.label")} ${tCommon("optional")}`,
+              headerName: tInventory("ingredients.supplierId.label"),
               renderCell: renderEmptyableCell,
             },
             {
               field: "url",
               filterable: false,
-              headerName: `${tInventory("ingredients.url.label")} ${tCommon("optional")}`,
+              headerName: tInventory("ingredients.url.label"),
               sortable: false,
               renderCell: ({
                 row: { url },
@@ -1083,7 +1083,7 @@ const Ingredients = ({
       {
         field: "note",
         filterOperators: stringFilterOperators,
-        headerName: `${tInventory("ingredients.note.label")} ${tCommon("optional")}`,
+        headerName: tInventory("ingredients.note.label"),
         maxWidth: 320,
         renderCell: renderEmptyableCell,
       },

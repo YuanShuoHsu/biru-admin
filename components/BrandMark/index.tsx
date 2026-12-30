@@ -19,6 +19,12 @@ const ImageBox = styled(Box)(({ theme }) => ({
   flexShrink: 0,
 }));
 
+const NameTypography = styled(Typography)<TypographyProps>(({ theme }) => ({
+  [theme.breakpoints.down("sm")]: {
+    fontSize: theme.typography.body1.fontSize,
+  },
+}));
+
 interface BrandMarkProps {
   color?: TypographyProps["color"];
   href?: string;
@@ -36,9 +42,9 @@ const BrandMark = ({ color, href = "/" }: BrandMarkProps) => (
         src="/icon-192x192.png"
       />
     </ImageBox>
-    <Typography color={color} component="span" noWrap variant="h6">
+    <NameTypography color={color} component="span" noWrap variant="h6">
       Biru Coffee
-    </Typography>
+    </NameTypography>
   </StyledLink>
 );
 

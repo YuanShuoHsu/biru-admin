@@ -11,7 +11,7 @@
     "width": "寬 {value} m"
   },
   "elevatorFloors": "電梯樓層",
-  "empty": "此組織尚未建立店內配置。",
+  "empty": "此門市尚未建立店內配置。",
   "exitFullscreen": "離開全螢幕",
   "export": "匯出 PNG",
   "floors": {

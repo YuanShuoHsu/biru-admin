@@ -9,11 +9,13 @@ export const useFormatMoney = () => {
       value: number,
       currency: string | null | undefined,
       options?: NumberFormatOptions,
-    ) => {
-      const amount = format.number(value, options);
-
-      return currency ? `${currency} ${amount}` : amount;
-    },
+    ) =>
+      format.number(value, {
+        maximumFractionDigits: 3,
+        minimumFractionDigits: 0,
+        ...(currency && { currency, style: "currency" }),
+        ...options,
+      }),
     [format],
   );
 };

@@ -268,7 +268,7 @@
     "negativeNetPay": "扣款大於應發薪資。",
     "noShifts": "此月份沒有班表。",
     "occupationalAccidentRateRequired": "請先到「打卡、發薪和投保」選擇勞保局核定的職災保險行業別，才能計算雇主職災保費。",
-    "openingHoursRequired": "此員工未在本店投保健保，須依營業時間判斷是否每個工作日都到班；請先到組織設定填寫營業時間。",
+    "openingHoursRequired": "此員工未在本店投保健保，須依營業時間判斷是否每個工作日都到班；請先到門市設定填寫營業時間。",
     "otherStoreAttendancePending": "員工當天也在其他門市上班，那邊還有班次未完成打卡、請假或申請未審核，或有排班外時數未審核，處理完才能計算加班費。",
     "overlappingLeaveAttendance": "請假與實際計薪時段重疊，請先修正。",
     "parentalChildUnassigned": "尚未確認子女歸戶",
@@ -840,7 +840,7 @@
   },
   "scheduledTime": "排定時段",
   "settings": {
-    "empty": "此組織尚未建立打卡、發薪和投保設定。",
+    "empty": "此門市尚未建立打卡、發薪和投保設定。",
     "label": "打卡、發薪和投保",
     "updated": "已更新打卡、發薪和投保設定",
     "sections": {

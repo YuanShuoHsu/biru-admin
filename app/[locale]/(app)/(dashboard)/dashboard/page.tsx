@@ -15,6 +15,7 @@ import MyShifts from "./MyShifts";
 import Orders from "./Orders";
 import Overview from "./Overview";
 import RefreshOnReturn from "./RefreshOnReturn";
+import Today, { type ActiveOrderCounts } from "./Today";
 import UnreadBulletin from "./UnreadBulletin";
 import Waitlist from "./Waitlist";
 import {
@@ -51,7 +52,12 @@ import type {
 import type { ChecklistRun } from "@/types/checklists";
 import type { EquipmentMaintenanceDue } from "@/types/equipment";
 import type { OrderMenu } from "@/types/menus";
-import type { MenuItemSalesResponse, OrderStatsResponse } from "@/types/orders";
+import type {
+  AdminOrderBoardColumn,
+  MenuItemSalesResponse,
+  OrderStatsResponse,
+  OrderStatus,
+} from "@/types/orders";
 import type { OrganizationStats } from "@/types/organizations";
 import type { BreakEvenReportResponse } from "@/types/reports";
 import type { WaitlistStats, WaitlistStatusResponse } from "@/types/waitlist";
@@ -59,6 +65,7 @@ import type { WaitlistStats, WaitlistStatusResponse } from "@/types/waitlist";
 import {
   getAttendanceContext,
   getAttendancePunchableShifts,
+  getAttendanceRequests,
   getAttendanceShifts,
 } from "@/utils/attendance";
 import {
@@ -73,6 +80,8 @@ import {
   sumOf,
 } from "@/utils/dashboard";
 import { type FetchResult, fetcher, settle } from "@/utils/fetcher";
+import { getIngredients } from "@/utils/inventory";
+import { getAdminOrderBoard } from "@/utils/orders";
 import { hasRolePermission } from "@/utils/organizations";
 import {
   getMemberRole,
@@ -92,6 +101,64 @@ export const generateMetadata = async ({
   const tDashboard = await getTranslations({ locale, namespace: "dashboard" });
 
   return { title: tDashboard("label") };
+};
+
+interface TodayContentProps {
+  board: Promise<FetchResult<AdminOrderBoardColumn[]>>;
+  currency: string;
+  lowStock: Promise<FetchResult<{ total: number }>>;
+  organizationSlug: string;
+  pendingRequests: Promise<FetchResult<{ total: number } | null>>;
+  stats: Promise<FetchResult<OrderStatsResponse>>;
+}
+
+const TodayContent = async ({
+  board: boardPromise,
+  currency,
+  lowStock: lowStockPromise,
+  organizationSlug,
+  pendingRequests: pendingRequestsPromise,
+  stats: statsPromise,
+}: TodayContentProps) => {
+  const [boardResult, lowStockResult, pendingRequestsResult, statsResult] =
+    await Promise.all([
+      boardPromise,
+      lowStockPromise,
+      pendingRequestsPromise,
+      statsPromise,
+    ]);
+
+  if (
+    boardResult.error ||
+    lowStockResult.error ||
+    pendingRequestsResult.error ||
+    statsResult.error
+  )
+    return <ErrorAlert />;
+
+  const countOrders = (status: OrderStatus) =>
+    boardResult.data.find(({ orderStatus }) => orderStatus === status)?.orders
+      .length ?? 0;
+
+  const activeOrders: ActiveOrderCounts = {
+    OrderPaymentDue: countOrders("OrderPaymentDue"),
+    OrderPickupAvailable: countOrders("OrderPickupAvailable"),
+    OrderProcessing: countOrders("OrderProcessing"),
+  };
+
+  return (
+    <Today
+      activeOrders={activeOrders}
+      currency={currency}
+      lowStockCount={lowStockResult.data.total}
+      orderCount={sumOf(statsResult.data.buckets.map(({ orders }) => orders))}
+      organizationSlug={organizationSlug}
+      pendingRequestCount={pendingRequestsResult.data?.total}
+      revenue={sumOf(
+        statsResult.data.buckets.map(({ revenue }) => revenue ?? 0),
+      )}
+    />
+  );
 };
 
 interface OverviewContentProps {
@@ -633,10 +700,41 @@ const DashboardContent = async ({
       : Promise.resolve([]),
   );
   const memberRole = settle(
-    resolvedOrganizationId && !isAdmin
+    resolvedOrganizationId
       ? getMemberRole(resolvedOrganizationId)
       : Promise.resolve(null),
   );
+  const { data: role } = await memberRole;
+  const today = openOrganizationSlug &&
+    (isAdmin || hasRolePermission(role, { revenue: ["read"] })) && {
+      board: settle(getAdminOrderBoard(openOrganizationSlug, fetchOptions)),
+      lowStock: settle(
+        getIngredients(openOrganizationSlug, { pageSize: 1 }, fetchOptions, {
+          lowStock: true,
+        }),
+      ),
+      pendingRequests: settle(
+        hasRolePermission(role, { attendanceRequest: ["read"] })
+          ? getAttendanceRequests(
+              openOrganizationSlug,
+              "org",
+              {
+                filterField: "status",
+                filterOperator: "is",
+                filterValue: "pending",
+                pageSize: 1,
+              },
+              fetchOptions,
+            )
+          : Promise.resolve(null),
+      ),
+      stats: settle(
+        fetcher<OrderStatsResponse>(
+          `/api/organizations/${openOrganizationSlug}/order-stats?${getDashboardPeriod("today").statsQuery}`,
+          fetchOptions,
+        ),
+      ),
+    };
   const breakEven = memberRole.then(({ data: role, error }) => {
     if (error) return { error };
 
@@ -681,6 +779,15 @@ const DashboardContent = async ({
   return (
     <SectionsStack className="group-has-data-pending:opacity-50">
       <RefreshOnReturn />
+      {today && (
+        <Suspense fallback={<Today loading />}>
+          <TodayContent
+            {...today}
+            currency={currency}
+            organizationSlug={openOrganizationSlug}
+          />
+        </Suspense>
+      )}
       {openOrganizationSlug && (
         <Suspense>
           <UnreadBulletinContent
@@ -697,10 +804,16 @@ const DashboardContent = async ({
         />
       </Suspense>
       <Suspense>
+        <ChecklistsContent checklistRuns={checklistRuns} />
+      </Suspense>
+      <Suspense>
         <HandoverNotesContent
           handoverNotes={handoverNotes}
           organizationSlug={organizationSlug}
         />
+      </Suspense>
+      <Suspense>
+        <MaintenanceContent dueTasks={maintenanceDueTasks} />
       </Suspense>
       <Suspense fallback={<Overview isAdmin={isAdmin} loading range={range} />}>
         <OverviewContent
@@ -753,12 +866,6 @@ const DashboardContent = async ({
           currency={currency}
           organizationSlug={organizationSlug}
         />
-      </Suspense>
-      <Suspense>
-        <ChecklistsContent checklistRuns={checklistRuns} />
-      </Suspense>
-      <Suspense>
-        <MaintenanceContent dueTasks={maintenanceDueTasks} />
       </Suspense>
     </SectionsStack>
   );

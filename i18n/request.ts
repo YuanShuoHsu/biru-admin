@@ -13,6 +13,8 @@ import { routing } from "@/i18n/routing";
 
 import enMessages from "@/messages";
 
+import "@/lib/normalize-date-time-spaces";
+
 export const formats = {
   dateTime: {
     compact: {

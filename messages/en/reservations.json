@@ -98,7 +98,7 @@
     "title": "{count, plural, one {# reservation} other {# reservations}} from earlier days still need an update"
   },
   "partySizeRange": "{min}–{max} guests",
-  "noTables": "No tables are set up, so guests can't reserve. Add them on the Tables tab of the organization.",
+  "noTables": "No tables are set up, so guests can't reserve. Add them on the Tables tab of the store.",
   "partySize": "{count, plural, one {# guest} other {# guests}}",
   "status": {
     "booked": "Booked",

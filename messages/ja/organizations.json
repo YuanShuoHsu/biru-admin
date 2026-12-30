@@ -2,15 +2,15 @@
   "actions": {
     "batchDeleteOrganization": {
       "cancel": {
-        "label": "組織の一括削除をキャンセル"
+        "label": "店舗の一括削除をキャンセル"
       },
       "submit": {
-        "confirm": "以下の <bold>{count} 件の組織</bold>を削除しますか？メンバー、メニュー、在庫などのデータも削除されます。30 日以内であればプラットフォーム管理者が復元できます。",
-        "label": "選択した組織を削除（{count}）",
-        "success": "組織 {count} 件を削除しました",
-        "typeCount": "確認のため削除する組織の数「{count}」を入力してください"
+        "confirm": "以下の <bold>{count} 件の店舗</bold>を削除しますか？メンバー、メニュー、在庫などのデータも削除されます。30 日以内であればプラットフォーム管理者が復元できます。",
+        "label": "選択した店舗を削除（{count}）",
+        "success": "店舗 {count} 件を削除しました",
+        "typeCount": "確認のため削除する店舗の数「{count}」を入力してください"
       },
-      "title": "組織を一括削除"
+      "title": "店舗を一括削除"
     },
     "closeOrganization": {
       "title": "営業終了",
@@ -19,12 +19,12 @@
     },
     "createOrganization": {
       "success": "{name} の作成に成功しました",
-      "title": "組織を追加"
+      "title": "店舗を追加"
     },
     "deleteOrganization": {
       "confirm": "<bold>{name}</bold> を削除してもよろしいですか？メンバー、メニュー、在庫などのデータも削除されます。30 日以内であればプラットフォーム管理者が復元できます。",
       "success": "{name} の削除に成功しました",
-      "title": "組織を削除",
+      "title": "店舗を削除",
       "typeName": "確認のため店舗名「{name}」を入力してください"
     },
     "joinAsPlatformAdmin": {
@@ -36,8 +36,8 @@
     "leaveOrganization": {
       "confirm": "<bold>{name}</bold> を退出しますか？",
       "noAccess": "このアカウントには管理画面へのアクセス権限がありません。管理者にお問い合わせください。",
-      "success": "組織の退出に成功しました",
-      "title": "組織を退出"
+      "success": "店舗の退出に成功しました",
+      "title": "店舗を退出"
     },
     "manageOrganization": {
       "title": "管理"
@@ -49,7 +49,7 @@
     },
     "updateOrganization": {
       "success": "{name} の更新に成功しました",
-      "title": "組織を編集"
+      "title": "店舗を編集"
     }
   },
   "address": {
@@ -375,7 +375,7 @@
     "label": "保留中の招待",
     "role": "役割"
   },
-  "label": "組織",
+  "label": "店舗",
   "localBusiness": {
     "hasMap": {
       "helperText": "Google マップで「共有」→「地図を埋め込む」→「HTML をコピー」を選んで貼り付けるか、その src の URL だけを貼り付けてください",
@@ -556,8 +556,8 @@
     }
   },
   "name": {
-    "label": "組織名",
-    "placeholder": "あなたの組織名を入力してください"
+    "label": "店舗名",
+    "placeholder": "あなたの店舗名を入力してください"
   },
   "opening": {
     "actions": {

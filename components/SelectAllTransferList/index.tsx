@@ -110,6 +110,7 @@ const ActionButton = styled(Button, {
   svg: { transform: "rotate(90deg)" },
 
   [theme.breakpoints.up("md")]: {
+    minWidth: 0,
     svg: {
       transform: {
         backward: "rotate(180deg)",

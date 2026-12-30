@@ -45,7 +45,9 @@
       "retryBlocked": "이번 환불은 정상적으로 전송되지 않았습니다. 환불은 되돌릴 수 없으니 위의 환불 가능 수량이 바뀌었는지 확인한 뒤 수량을 조정해 다시 시도해 주세요.",
       "selectAtLeastOne": "환불할 항목의 수량을 하나 이상 선택해 주세요.",
       "success": "주문 {orderNumber}에 대해 {amount} 환불했습니다",
-      "title": "환불"
+      "title": "환불",
+      "cash": "고객에게 현금 {amount}을(를) 돌려주세요. 시스템은 환불 기록과 영수증 처리만 합니다.",
+      "cashSuccess": "주문 {orderNumber}의 환불을 기록했습니다. 현금 {amount}을(를) 돌려주세요"
     },
     "resetInvoicePrint": {
       "confirm": "주문 <bold>{orderNumber}</bold>의 영수증을 미인쇄로 되돌리시겠습니까? 정본이 실제로 출력되지 않은 경우에만 사용하세요. 되돌린 후 인쇄하면 추첨 대상 정본이 두 번째로 발행됩니다.",
@@ -167,13 +169,18 @@
       "accepted": "{name} 님이 처리 중",
       "complete": "완료",
       "sound": "「시작」을 누르면 손님이 직원을 호출할 때 알림음이 울립니다",
-      "start": "시작",
       "type": {
         "assistance": "도움 필요",
         "cleaning": "청소 필요"
       }
     },
-    "title": "주문 보드"
+    "title": "주문 보드",
+    "advance": {
+      "hint": "누르면 \"{status}\"(으)로 바뀝니다",
+      "OrderPaymentDue": "결제 완료, 제조 시작",
+      "OrderProcessing": "완성",
+      "OrderPickupAvailable": "전달 완료"
+    }
   },
   "confirmationNumber": "주문 번호",
   "createdAt": "생성 일시",
@@ -322,6 +329,14 @@
     "moreOrders": "아래에 주문 {count}건 더 있음",
     "orderCount": "주문 {count}건",
     "ownCup": "개인 컵: 컵을 받은 뒤 제조",
+    "prepare": {
+      "done": "완료",
+      "label": "완성",
+      "ready": "{orderNumber}번 주문을 픽업할 수 있습니다",
+      "undo": "되돌리기",
+      "undone": "{orderNumber}번 주문을 되돌렸습니다",
+      "waiting": "{orderNumber}번 주문은 이 스테이션에서 완료되었습니다. 다른 스테이션을 기다리는 중입니다"
+    },
     "refunded": "환불됨",
     "sound": {
       "hint": "「시작」을 누르면 새 주문이 들어올 때 알림음이 울립니다",

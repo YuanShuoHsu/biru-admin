@@ -45,7 +45,9 @@
       "retryBlocked": "今回の返金は正常に送信されませんでした。返金は取り消せないため、上の返金可能数量が変わっていないか確認してから、数量を調整して再試行してください。",
       "selectAtLeastOne": "返金する商品の数量を1つ以上選択してください。",
       "success": "注文 {orderNumber} に {amount} を返金しました",
-      "title": "返金"
+      "title": "返金",
+      "cash": "お客様に現金 {amount} をお返しください。システムでは返金の記録とインボイスの処理のみ行います。",
+      "cashSuccess": "注文 {orderNumber} の返金を記録しました。現金 {amount} をお返しください"
     },
     "resetInvoicePrint": {
       "confirm": "注文 <bold>{orderNumber}</bold> のインボイスを未印刷に戻してもよろしいですか？正本が実際に出力されなかった場合のみ行ってください。戻した後に印刷すると、当選対象となる正本が 2 枚目として発行されます。",
@@ -167,13 +169,18 @@
       "accepted": "{name} が対応中",
       "complete": "完了",
       "sound": "「開始」を押すと、お客様がスタッフを呼んだときに通知音が鳴ります",
-      "start": "開始",
       "type": {
         "assistance": "お手伝いが必要",
         "cleaning": "清掃が必要"
       }
     },
-    "title": "注文ボード"
+    "title": "注文ボード",
+    "advance": {
+      "hint": "「{status}」に変わります",
+      "OrderPaymentDue": "会計済み・調理開始",
+      "OrderProcessing": "できました",
+      "OrderPickupAvailable": "お渡し済み"
+    }
   },
   "confirmationNumber": "注文番号",
   "createdAt": "作成日時",
@@ -322,6 +329,14 @@
     "moreOrders": "この下にあと {count} 件の注文があります",
     "orderCount": "{count} 件の注文",
     "ownCup": "マイカップ：カップを受け取ってから作る",
+    "prepare": {
+      "done": "完了",
+      "label": "できました",
+      "ready": "{orderNumber} 番は受け取り可能になりました",
+      "undo": "元に戻す",
+      "undone": "{orderNumber} 番を元に戻しました",
+      "waiting": "{orderNumber} 番はこのステーションで完了しました。ほかのステーションを待っています"
+    },
     "refunded": "返金済み",
     "sound": {
       "hint": "「開始」を押すと、新しい注文が入ったときに通知音が鳴ります",
