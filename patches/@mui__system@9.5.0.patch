@@ -1,0 +1,58 @@
+diff --git a/cssVars/createCssVarsProvider.js b/cssVars/createCssVarsProvider.js
+index fa807077e4b65bf13f19e493e8987364eb7174c1..2def8e4b74bcedaf5c4a80e18be873c11ef2b444 100644
+--- a/cssVars/createCssVarsProvider.js
++++ b/cssVars/createCssVarsProvider.js
+@@ -210,20 +210,22 @@ function createCssVarsProvider(options) {
+     // 5.2 Remove the CSS transition when color scheme changes to create instant experience.
+     // credit: https://github.com/pacocoursey/next-themes/blob/b5c2bad50de2d61ad7b52a9c5cdc801a78507d7a/index.tsx#L313
+     React.useEffect(() => {
++      let css;
+       let timer;
+       if (disableTransitionOnChange && hasMounted.current && documentNode) {
+-        const css = documentNode.createElement('style');
++        css = documentNode.createElement('style');
+         css.appendChild(documentNode.createTextNode(DISABLE_CSS_TRANSITION));
+         documentNode.head.appendChild(css);
+ 
+         // Force browser repaint
+         (() => window.getComputedStyle(documentNode.body))();
+         timer = setTimeout(() => {
+-          documentNode.head.removeChild(css);
++          css.remove();
+         }, 1);
+       }
+       return () => {
+         clearTimeout(timer);
++        css?.remove();
+       };
+     }, [colorScheme, disableTransitionOnChange, documentNode]);
+     React.useEffect(() => {
+diff --git a/cssVars/createCssVarsProvider.mjs b/cssVars/createCssVarsProvider.mjs
+index 351da41cae66d869942566dfedf72141a4e0f2e1..186a6ac32adeaa0ca996d148b54fd260eedd13c9 100644
+--- a/cssVars/createCssVarsProvider.mjs
++++ b/cssVars/createCssVarsProvider.mjs
+@@ -202,20 +202,22 @@ export default function createCssVarsProvider(options) {
+     // 5.2 Remove the CSS transition when color scheme changes to create instant experience.
+     // credit: https://github.com/pacocoursey/next-themes/blob/b5c2bad50de2d61ad7b52a9c5cdc801a78507d7a/index.tsx#L313
+     React.useEffect(() => {
++      let css;
+       let timer;
+       if (disableTransitionOnChange && hasMounted.current && documentNode) {
+-        const css = documentNode.createElement('style');
++        css = documentNode.createElement('style');
+         css.appendChild(documentNode.createTextNode(DISABLE_CSS_TRANSITION));
+         documentNode.head.appendChild(css);
+ 
+         // Force browser repaint
+         (() => window.getComputedStyle(documentNode.body))();
+         timer = setTimeout(() => {
+-          documentNode.head.removeChild(css);
++          css.remove();
+         }, 1);
+       }
+       return () => {
+         clearTimeout(timer);
++        css?.remove();
+       };
+     }, [colorScheme, disableTransitionOnChange, documentNode]);
+     React.useEffect(() => {
