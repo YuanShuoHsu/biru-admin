@@ -12,6 +12,7 @@ import {
   openFromRow,
   rowOf,
 } from "./dialogs";
+import { expandSection } from "./pages";
 import { test } from "./sales";
 import { json } from "./staff";
 
@@ -75,18 +76,33 @@ test("compares stores side by side and exports them", async ({
   salesStore: { name, slug },
 }) => {
   await openReport(page, slug, "storeSales");
+  // 其他測試也在開門市，用搜尋避免排到第二頁
+  const search = page
+    .getByPlaceholder("Please enter your search keywords")
+    .first();
+  await expect(async () => {
+    if (!(await search.isVisible()))
+      await page
+        .getByRole("button", { name: "Search", exact: true })
+        .first()
+        .click({ timeout: 1_000 });
+    await search.fill(name, { timeout: 1_000 });
+    await expect(rowOf(page, name)).toBeVisible({ timeout: 1_000 });
+  }).toPass();
   await expect(rowOf(page, name)).toContainText("NT$210");
-  await expect(page.getByRole("columnheader", { name })).toBeAttached();
+  await expect(
+    page.getByRole("columnheader", { name: /^e2e-/ }).first(),
+  ).toBeAttached();
 
   await chooseOption(page, "Group by", "Item");
   await chooseOption(page, "Compare by", "Quantity");
   await expect(rowOf(page, "Cookie").first()).toBeVisible();
 
   const lines = await exportCsv(page);
-  expect(
-    lines.some((line) => line.startsWith(`Cookie,${name},1,2,0,210`)),
-  ).toBe(true);
-  expect(lines.some((line) => line.startsWith(`Total,${name},1,`))).toBe(true);
+  expect(lines).toContainEqual(
+    expect.stringMatching(`^Cookie,${name},1,2,0,210`),
+  );
+  expect(lines).toContainEqual(expect.stringMatching(`^Total,${name},1,`));
 
   await chooseOption(page, "Group by", "Payment method");
   await expect(page.getByRole("combobox", { name: "Compare by" })).toHaveText(
@@ -323,6 +339,7 @@ test("shows the store's sales on the dashboard for the chosen period", async ({
   await expect(card("Today's Revenue")).toContainText("NT$210");
   await expect(card("Orders to Handle")).toContainText("Processing");
   await expect(card("Low-Stock Ingredients")).toBeVisible();
+  await expandSection(page, "More charts");
   await expect(card("Top Items")).toContainText("Cookie");
   await expect(card("Break-even revenue")).toContainText("Not available yet");
 

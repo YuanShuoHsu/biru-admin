@@ -17,7 +17,6 @@ import { SHIFT_STATE_COLORS } from "@/constants/attendance";
 import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
 import { DEFAULT_PAGE_SIZE, getPageSizeOptions } from "@/constants/pagination";
 
-import { attendanceReviewCountsKey } from "@/hooks/useAttendanceReviewCounts";
 import { useCancelShift } from "@/hooks/useCancelShift";
 import { useCsvDownload } from "@/hooks/useCsvDownload";
 import { useDataGridQueryState } from "@/hooks/useDataGridQueryState";
@@ -51,8 +50,9 @@ import type { FilterOperator, SortDirection } from "@/types/dataGrid";
 import type { Organization } from "@/types/organizations";
 
 import {
-  type AttendanceShiftFilter,
   attendancePath,
+  attendanceReviewCountsKey,
+  type AttendanceShiftFilter,
   formatClockedShift,
   formatScheduledShift,
 } from "@/utils/attendance";

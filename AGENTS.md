@@ -88,13 +88,13 @@ MUI v9 搭配自訂主題（`theme.ts`），透過 CSS 變數支援淺色／深�
 
 ### 3D 模型（3D Models）
 
-門市配置 3D 頁的設備模型在 Blender 製作：`blender/<label>.blend`，匯出成 `public/models/<label>.glb`，並加進 `app/[locale]/(app)/(dashboard)/store-layout/Realistic/ItemBody.tsx` 的 `MODELS`。
+門市配置 3D 頁的設備模型在 Blender 製作（步驟與各模型依據的型號見 biru-docs 的 `3d-models.md`）：`blender/<label>.blend`，匯出成 `public/models/<label>.glb`，並加進 `app/[locale]/(app)/(dashboard)/store-layout/Realistic/ItemBody.tsx` 的 `MODELS`。
 
 - 單位為公尺，照 biru-docs 的 `equipment.md` 的實際尺寸；原點在底部中心，正面朝 -Y。
 - 只建機器本身與隨機附帶的配件，不建周邊的杯子、食物或道具。
 - 以官方產品圖為準：在瀏覽器開 biru-docs 的 `equipment.md` 連結的產品頁，照片缺漏或不清楚時，到原廠官網找同型號的頁面；看遍所有角度的照片，必要時加上實拍照，讓可見零件、按鈕、印刷文字與透明部件都對得上。參考圖不要 commit：repo 是公開的，照片屬於原廠。看不到任何照片時，向開發者要照片，不要憑記憶補細節。
 - 材質用 Principled BSDF；透明部件用 Alpha Blend。
-- 開 PR 前先渲染預覽圖，存成 `blender/previews/<label>.png` 放進 PR，給開發者確認。新品項的擺放位置透過 biru-api 的 migration 寫進 `store_layout`。
+- 存好 `.blend` 後跑 `blender --background blender/<label>.blend --python blender/export.py`：匯出 `.glb`，並把預覽圖存成 `blender/previews/<label>.png`，放進 PR 給開發者確認。新品項的擺放位置透過 biru-api 的 migration 寫進 `store_layout`。
 
 ### 身分驗證（Auth）
 

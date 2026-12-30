@@ -140,7 +140,6 @@ const useNavGroups = (): NavGroup[] => {
               { ...navItem("/prepaid"), children: navChildren["/prepaid"] },
               navItem("/payroll-rule-sets"),
               navItem("/deleted-records"),
-              { ...navItem("/quant"), children: navChildren["/quant"] },
             ],
             label: tAppBar("navGroup.platform"),
           },
@@ -159,29 +158,34 @@ const useNavGroups = (): NavGroup[] => {
 const NestedList = () => {
   const navGroups = useNavGroups();
 
+  const tAppBar = useTranslations("appBar");
+
   return (
-    <List
-      aria-labelledby="nested-list-subheader"
-      subheader={
-        <ListSubheader component="div" disableSticky id="nested-list-subheader">
-          <Toolbar />
-        </ListSubheader>
-      }
-    >
-      {navGroups.map(({ items, label }, groupIndex) => (
-        <Fragment key={label || items[0]?.path || groupIndex}>
-          {groupIndex > 0 && <DividerSlot level={0} />}
-          <li>
-            <List disablePadding>
-              {label && <ListSubheader color="primary">{label}</ListSubheader>}
-              {items.map((item, index) => (
-                <SelectedListItem item={item} key={item.path || index} />
-              ))}
-            </List>
-          </li>
-        </Fragment>
-      ))}
-    </List>
+    <nav aria-label={tAppBar("navigation")}>
+      <List
+        subheader={
+          <ListSubheader component="div" disableSticky>
+            <Toolbar />
+          </ListSubheader>
+        }
+      >
+        {navGroups.map(({ items, label }, groupIndex) => (
+          <Fragment key={label || items[0]?.path || groupIndex}>
+            {groupIndex > 0 && <DividerSlot level={0} />}
+            <li>
+              <List disablePadding>
+                {label && (
+                  <ListSubheader color="primary">{label}</ListSubheader>
+                )}
+                {items.map((item, index) => (
+                  <SelectedListItem item={item} key={item.path || index} />
+                ))}
+              </List>
+            </li>
+          </Fragment>
+        ))}
+      </List>
+    </nav>
   );
 };
 

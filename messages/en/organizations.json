@@ -86,6 +86,23 @@
     "success": "Copied {kitchenStations, plural, one {# kitchen station} other {# kitchen stations}} and {shiftTypes, plural, one {# shift type} other {# shift types}}"
   },
   "createdAt": "Created",
+  "deliveryPlatforms": {
+    "externalStoreId": {
+      "helperText": "The ID this platform gives the store. Turn on order taking only after the platform has approved the store.",
+      "invalid": "Must be 1–100 letters, digits, dots, hyphens or underscores",
+      "label": "Store ID on the platform"
+    },
+    "isEnabled": {
+      "label": "Order taking",
+      "off": "Off",
+      "on": "On",
+      "switch": "Take orders from this platform"
+    },
+    "label": "Delivery platforms",
+    "notSet": "Not set",
+    "success": "Updated delivery platform settings",
+    "update": "Edit {platform} settings"
+  },
   "diningTables": {
     "actions": {
       "batchDelete": {
@@ -546,7 +563,7 @@
       "label": "Store-exclusive items"
     },
     "allowLocalPricing": {
-      "helperText": "When allowed, the store can set its own prices, sale prices and modifier price adjustments. When not allowed, the store can't change prices: items without a store price use the brand's suggested price, with brand sale prices applied automatically. Prices the store has already set are kept.",
+      "helperText": "When allowed, the store can set its own prices and modifier price adjustments. When not allowed, the store can't change prices: items without a store price use the brand's suggested price. Prices the store has already set are kept. Promotions are always set by the brand.",
       "label": "Store pricing"
     },
     "label": "Menu permissions",
@@ -738,6 +755,12 @@
     "closed": "Closed",
     "comingSoon": "Coming soon",
     "opensOn": "Opens {date}"
+  },
+  "tabGroup": {
+    "ordering": "Ordering",
+    "payment": "Payments",
+    "people": "People",
+    "store": "Store"
   },
   "tablets": {
     "label": "Tablets",

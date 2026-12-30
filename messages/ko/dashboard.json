@@ -70,6 +70,9 @@
     "activeOrders": "처리할 주문",
     "pendingRequests": "검토할 신청",
     "lowStock": "재고 부족 식재료",
-    "current": "현재"
-  }
+    "current": "현재",
+    "shifts": "오늘 근무",
+    "shiftsValue": "{count, number}명"
+  },
+  "moreCharts": "차트 더 보기"
 }

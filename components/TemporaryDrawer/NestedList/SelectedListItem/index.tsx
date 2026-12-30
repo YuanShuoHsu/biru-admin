@@ -32,15 +32,15 @@ const SelectedListItem = ({
   item: { badge, children, icon, label, onClick, path, slot: Slot, to },
   level = 0,
 }: SelectedListItemProps) => {
-  const [open, setOpen] = useState(false);
-
   const pathname = usePathname();
+  const selected = isSelected({ children, path, to }, pathname);
+
+  const [open, setOpen] = useState(selected);
 
   if (Slot) return <Slot level={level} />;
 
   const isExpandable = Boolean(children?.length);
   const href = to && !isExpandable ? to : undefined;
-  const selected = isSelected({ children, path, to }, pathname);
 
   const handleClick = (event: React.MouseEvent<HTMLDivElement>) => {
     if (isExpandable) {

@@ -1,6 +1,5 @@
 "use client";
 
-import dayjs from "dayjs";
 import { useLocale, useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
 import { type BaseSyntheticEvent } from "react";
@@ -37,14 +36,11 @@ import {
   FormControl,
   FormControlLabel,
   FormHelperText,
-  Grid,
   MenuItem,
   Skeleton,
   Switch,
   TextField,
 } from "@mui/material";
-import { styled } from "@mui/material/styles";
-import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
@@ -76,11 +72,6 @@ import { getErrorMessage } from "@/utils/errors";
 import { localize, toLocalizedFormValue } from "@/utils/locale";
 
 const MAX_PRICE = 99999999.99;
-
-const StyledGrid = styled(Grid)({
-  width: "100%",
-  alignItems: "flex-end",
-});
 
 interface CatalogItemDialogProps {
   catalogSectionId: string;
@@ -143,11 +134,6 @@ const CatalogItemDialog = ({
       },
       modifierGroupIds: item?.modifierGroupIds ?? [],
       name: item?.name ?? {},
-      priceSpecification: {
-        price: item?.priceSpecification?.price ?? "",
-        validFrom: item?.priceSpecification?.validFrom ?? "",
-        validThrough: item?.priceSpecification?.validThrough ?? "",
-      },
       recommendedServingTemperatureLevel:
         item?.recommendedServingTemperatureLevel ?? null,
       recommendedSpiceLevel: item?.recommendedSpiceLevel ?? null,
@@ -186,18 +172,6 @@ const CatalogItemDialog = ({
   });
   const fixedSpiceLevel = useWatch({ control, name: "fixedSpiceLevel" });
   const suggestedPrice = useWatch({ control, name: "suggestedPrice" });
-  const priceSpecificationPrice = useWatch({
-    control,
-    name: "priceSpecification.price",
-  });
-  const priceSpecificationValidFrom = useWatch({
-    control,
-    name: "priceSpecification.validFrom",
-  });
-  const priceSpecificationValidThrough = useWatch({
-    control,
-    name: "priceSpecification.validThrough",
-  });
   const discontinued = useWatch({ control, name: "discontinued" });
   const modifierGroupIds = useWatch({ control, name: "modifierGroupIds" });
   const excludedModifierIds = useWatch({
@@ -241,7 +215,6 @@ const CatalogItemDialog = ({
     ingredientOrigins,
     modifierGroupIds,
     name,
-    priceSpecification,
     recommendedServingTemperatureLevel,
     recommendedSpiceLevel,
     recommendedSweetnessLevel,
@@ -274,17 +247,6 @@ const CatalogItemDialog = ({
         ingredientOrigins: toIngredientOrigins(ingredientOrigins),
         modifierGroupIds,
         name,
-        priceSpecification: priceSpecification.price
-          ? {
-              price: priceSpecification.price,
-              ...(priceSpecification.validFrom && {
-                validFrom: priceSpecification.validFrom,
-              }),
-              ...(priceSpecification.validThrough && {
-                validThrough: priceSpecification.validThrough,
-              }),
-            }
-          : null,
         recommendedServingTemperatureLevel,
         recommendedSpiceLevel,
         recommendedSweetnessLevel:
@@ -313,9 +275,6 @@ const CatalogItemDialog = ({
             modifierGroupIds: body.modifierGroupIds,
           }),
           ...(dirtyFields.name && { name: body.name }),
-          ...(dirtyFields.priceSpecification && {
-            priceSpecification: body.priceSpecification,
-          }),
           ...(dirtyFields.recommendedServingTemperatureLevel && {
             recommendedServingTemperatureLevel:
               body.recommendedServingTemperatureLevel,
@@ -752,95 +711,6 @@ const CatalogItemDialog = ({
         value={suggestedPrice}
         valueIsNumericString
       />
-      <StyledGrid container spacing={2}>
-        <Grid size={{ xs: 12 }}>
-          <NumericFormat
-            allowNegative={false}
-            customInput={TextField}
-            decimalScale={2}
-            error={!!errors.priceSpecification?.price}
-            fullWidth
-            helperText={
-              errors.priceSpecification?.price?.message ||
-              tCatalog("items.priceSpecification.price.helperText")
-            }
-            isAllowed={({ floatValue }) =>
-              floatValue === undefined || floatValue <= MAX_PRICE
-            }
-            label={`${tCatalog("items.priceSpecification.price.label")} ${tCommon("optional")}`}
-            name="priceSpecification.price"
-            onValueChange={({ value }) =>
-              setValue("priceSpecification.price", value, { shouldDirty: true })
-            }
-            placeholder={tCatalog("items.priceSpecification.price.placeholder")}
-            thousandSeparator=","
-            value={priceSpecificationPrice}
-            valueIsNumericString
-          />
-        </Grid>
-        <Grid size={{ xs: 12, sm: 6 }}>
-          <DatePicker
-            disabled={!priceSpecificationPrice}
-            label={`${tCatalog("items.priceSpecification.validFrom.label")} ${tCommon("optional")}`}
-            maxDate={
-              priceSpecificationValidThrough
-                ? dayjs(priceSpecificationValidThrough)
-                : undefined
-            }
-            onChange={(date) =>
-              setValue(
-                "priceSpecification.validFrom",
-                date ? date.format("YYYY-MM-DD") : "",
-                { shouldDirty: true },
-              )
-            }
-            slotProps={{
-              field: { clearable: true },
-              textField: {
-                error: !!errors.priceSpecification?.validFrom,
-                fullWidth: true,
-                helperText: errors.priceSpecification?.validFrom?.message,
-              },
-            }}
-            value={
-              priceSpecificationValidFrom
-                ? dayjs(priceSpecificationValidFrom)
-                : null
-            }
-          />
-        </Grid>
-        <Grid size={{ xs: 12, sm: 6 }}>
-          <DatePicker
-            disabled={!priceSpecificationPrice}
-            label={`${tCatalog("items.priceSpecification.validThrough.label")} ${tCommon("optional")}`}
-            minDate={
-              priceSpecificationValidFrom
-                ? dayjs(priceSpecificationValidFrom)
-                : undefined
-            }
-            onChange={(date) =>
-              setValue(
-                "priceSpecification.validThrough",
-                date ? date.format("YYYY-MM-DD") : "",
-                { shouldDirty: true },
-              )
-            }
-            slotProps={{
-              field: { clearable: true },
-              textField: {
-                error: !!errors.priceSpecification?.validThrough,
-                fullWidth: true,
-                helperText: errors.priceSpecification?.validThrough?.message,
-              },
-            }}
-            value={
-              priceSpecificationValidThrough
-                ? dayjs(priceSpecificationValidThrough)
-                : null
-            }
-          />
-        </Grid>
-      </StyledGrid>
       <OrderedPickerField
         entries={modifierGroupIds.map((id) => {
           const group = modifierGroups.find((option) => option.id === id);

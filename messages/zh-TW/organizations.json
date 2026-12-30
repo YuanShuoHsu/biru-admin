@@ -86,6 +86,23 @@
     "success": "已複製 {kitchenStations} 個工作站和 {shiftTypes} 個班別"
   },
   "createdAt": "建立時間",
+  "deliveryPlatforms": {
+    "externalStoreId": {
+      "helperText": "平台給這間門市的編號。平台核准後再開啟接單。",
+      "invalid": "須為 1–100 個英文字母、數字、句點、連字號或底線",
+      "label": "平台的門市編號"
+    },
+    "isEnabled": {
+      "label": "接單",
+      "off": "已關閉",
+      "on": "已開啟",
+      "switch": "接這個平台的訂單"
+    },
+    "label": "外送平台",
+    "notSet": "未設定",
+    "success": "已更新外送平台設定",
+    "update": "設定 {platform}"
+  },
   "diningTables": {
     "actions": {
       "batchDelete": {
@@ -546,7 +563,7 @@
       "label": "門市獨家品項"
     },
     "allowLocalPricing": {
-      "helperText": "開放後，門市可自訂售價、促銷價與客製化選項加價。未開放時門市不能改價：沒有自訂售價的品項使用品牌建議售價，並自動套用品牌促銷價；已自訂的售價會保留。",
+      "helperText": "開放後，門市可自訂售價與客製化選項加價。未開放時門市不能改價：沒有自訂售價的品項使用品牌建議售價；已自訂的售價會保留。促銷由品牌在「促銷」統一設定。",
       "label": "門市自訂售價"
     },
     "label": "菜單權限",
@@ -738,6 +755,12 @@
     "closed": "已停業",
     "comingSoon": "即將開幕",
     "opensOn": "{date} 開幕"
+  },
+  "tabGroup": {
+    "ordering": "點餐",
+    "payment": "金流",
+    "people": "人員",
+    "store": "門市"
   },
   "tablets": {
     "label": "平板",

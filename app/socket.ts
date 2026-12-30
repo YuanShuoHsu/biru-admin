@@ -15,8 +15,6 @@ const manager = new Manager(url, { withCredentials: true });
 
 export const menuSocket = manager.socket("/menus");
 
-export const quantSocket = manager.socket("/quant");
-
 interface PendingEmit {
   event: string;
   payload: Record<string, unknown>;

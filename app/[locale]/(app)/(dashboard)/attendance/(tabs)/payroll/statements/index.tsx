@@ -19,6 +19,7 @@ import { STORE_TIMEZONE } from "@/constants/timezone";
 
 import { usePayslipDialog } from "@/hooks/usePayslipDialog";
 import { usePayrollDialogs } from "@/hooks/usePayrollDialogs";
+import { useEmployeeLabels } from "@/hooks/useEmployeeLabels";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 import { useRoutes } from "@/hooks/useRoutes";
 
@@ -102,6 +103,7 @@ const Payroll = ({
 
   const tAttendance = useTranslations("attendance");
 
+  const employeeLabels = useEmployeeLabels(employees);
   const navItem = useRoutes();
   const showPayslip = usePayslipDialog(currency);
 
@@ -222,7 +224,7 @@ const Payroll = ({
         : [],
       details: [tAttendance("payroll.undrafted"), ...staffMealDetails(id)],
       id,
-      title: name,
+      title: employeeLabels.get(id) ?? name,
     })),
     ...statements.map((statement) => {
       const { employeeId, employeeName, id, snapshot, status } = statement;
@@ -239,7 +241,7 @@ const Payroll = ({
           ...staffMealDetails(employeeId),
         ],
         id,
-        title: employeeName,
+        title: employeeLabels.get(employeeId) ?? employeeName,
       };
     }),
   ];

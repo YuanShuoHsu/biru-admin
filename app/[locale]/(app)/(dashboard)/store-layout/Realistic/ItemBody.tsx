@@ -15,13 +15,30 @@ const CORNER_RADIUS = 0.02;
 const CORNER_SEGMENTS = 2;
 
 const MODELS: Partial<Record<StoreLayoutItem["label"], string>> = {
+  blender: "/models/blender.glb",
+  cupSealer: "/models/cupSealer.glb",
+  dishwasher: "/models/dishwasher.glb",
+  drinkMixer: "/models/drinkMixer.glb",
+  espressoMachine: "/models/espressoMachine.glb",
+  freezer: "/models/freezer.glb",
+  fridge: "/models/fridge.glb",
+  fructoseDispenser: "/models/fructoseDispenser.glb",
+  fryer: "/models/fryer.glb",
   grinder: "/models/grinder.glb",
   iceMachine: "/models/iceMachine.glb",
   juicer: "/models/juicer.glb",
   kettle: "/models/kettle.glb",
+  matchaMaker: "/models/matchaMaker.glb",
   microwave: "/models/microwave.glb",
+  oven: "/models/oven.glb",
+  portafilterCleaner: "/models/portafilterCleaner.glb",
+  receiptPrinter: "/models/receiptPrinter.glb",
+  speedOven: "/models/speedOven.glb",
   stickBlender: "/models/stickBlender.glb",
   tamper: "/models/tamper.glb",
+  undercounterFreezer: "/models/undercounterFreezer.glb",
+  undercounterFridge: "/models/undercounterFridge.glb",
+  waterFont: "/models/waterFont.glb",
 };
 
 const POT_HEIGHT = 0.35;
@@ -162,7 +179,13 @@ const Model = ({ ghost, item, url }: ModelProps) => {
     return clone;
   }, [ghost, scene]);
 
-  return <primitive object={model} position-y={-item.height / 2} />;
+  return (
+    <primitive
+      object={model}
+      position-y={-item.height / 2}
+      rotation-y={item.facing === "back" ? Math.PI : 0}
+    />
+  );
 };
 
 const ModelFallback = ({ ghost, item, url }: ModelProps) => {

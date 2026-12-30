@@ -17,7 +17,6 @@ import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
 import { DEFAULT_PAGE_SIZE, getPageSizeOptions } from "@/constants/pagination";
 import { STORE_TIMEZONE } from "@/constants/timezone";
 
-import { attendanceReviewCountsKey } from "@/hooks/useAttendanceReviewCounts";
 import { useCsvDownload } from "@/hooks/useCsvDownload";
 import { useDataGridQueryState } from "@/hooks/useDataGridQueryState";
 import {
@@ -53,7 +52,7 @@ import type {
 import type { FilterOperator, SortDirection } from "@/types/dataGrid";
 import type { Organization } from "@/types/organizations";
 
-import { attendancePath } from "@/utils/attendance";
+import { attendancePath, attendanceReviewCountsKey } from "@/utils/attendance";
 import {
   getDataGridFilterSortParams,
   getDataGridSearchParams,

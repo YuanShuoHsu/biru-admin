@@ -86,6 +86,23 @@
     "success": "已复制 {kitchenStations} 个工作站和 {shiftTypes} 个班别"
   },
   "createdAt": "创建时间",
+  "deliveryPlatforms": {
+    "externalStoreId": {
+      "helperText": "平台给这间门店的编号。平台核准后再开启接单。",
+      "invalid": "须为 1–100 个英文字母、数字、句点、连字符或下划线",
+      "label": "平台的门店编号"
+    },
+    "isEnabled": {
+      "label": "接单",
+      "off": "已关闭",
+      "on": "已开启",
+      "switch": "接这个平台的订单"
+    },
+    "label": "外卖平台",
+    "notSet": "未设置",
+    "success": "已更新外卖平台设置",
+    "update": "设置 {platform}"
+  },
   "diningTables": {
     "actions": {
       "batchDelete": {
@@ -546,7 +563,7 @@
       "label": "门店独家品项"
     },
     "allowLocalPricing": {
-      "helperText": "开放后，门店可自定售价、促销价与定制选项加价。未开放时门店不能改价：没有自定售价的品项使用品牌建议售价，并自动套用品牌促销价；已自定的售价会保留。",
+      "helperText": "开放后，门店可自定售价与定制选项加价。未开放时门店不能改价：没有自定售价的品项使用品牌建议售价；已自定的售价会保留。促销由品牌在“促销”统一设置。",
       "label": "门店自定售价"
     },
     "label": "菜单权限",
@@ -738,6 +755,12 @@
     "closed": "已停业",
     "comingSoon": "即将开业",
     "opensOn": "{date} 开业"
+  },
+  "tabGroup": {
+    "ordering": "点餐",
+    "payment": "收款",
+    "people": "人员",
+    "store": "门店"
   },
   "tablets": {
     "label": "平板",

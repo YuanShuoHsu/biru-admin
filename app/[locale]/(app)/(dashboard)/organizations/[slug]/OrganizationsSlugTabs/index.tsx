@@ -21,12 +21,15 @@ const ContentStack = styled(Stack)(({ theme }) => ({
 }));
 
 interface TabAccess {
+  canManageDeliveryPlatforms: boolean;
   canManageDiningTables: boolean;
   canManageEcpayMerchants: boolean;
   canManageTablets: boolean;
   canReadTaxRegistration: boolean;
   canUpdateOrganization: boolean;
 }
+
+type TabGroup = "ordering" | "payment" | "people" | "store";
 
 type OrganizationTab = React.ComponentProps<
   typeof RouteTabs
@@ -53,56 +56,107 @@ const PermittedRouteTabs = ({
 
   const { getCount } = useCountStore((state) => state);
 
-  const tabs: OrganizationTab[] = [
-    { path: `/organizations/${slug}/members` },
-    { path: `/organizations/${slug}/teams` },
+  const pendingInvitations =
+    getCount(countKeys.pendingInvitations) ?? loadedInvitationCount;
+
+  const groups: { key: TabGroup; tabs: OrganizationTab[] }[] = [
     {
-      badge: getCount(countKeys.pendingInvitations) ?? loadedInvitationCount,
-      path: `/organizations/${slug}/invitations`,
-    },
-    { path: `/organizations/${slug}/location` },
-    { path: `/organizations/${slug}/opening` },
-    { path: `/organizations/${slug}/review` },
-    {
-      path: `/organizations/${slug}/special-hours`,
-      permission: "canUpdateOrganization",
-    },
-    {
-      path: `/organizations/${slug}/in-store`,
-      permission: "canUpdateOrganization",
+      key: "people",
+      tabs: [
+        { path: `/organizations/${slug}/members` },
+        { path: `/organizations/${slug}/teams` },
+        {
+          badge: pendingInvitations,
+          path: `/organizations/${slug}/invitations`,
+        },
+      ],
     },
     {
-      path: `/organizations/${slug}/dining-tables`,
-      permission: "canManageDiningTables",
+      key: "store",
+      tabs: [
+        { path: `/organizations/${slug}/location` },
+        { path: `/organizations/${slug}/opening` },
+        {
+          path: `/organizations/${slug}/special-hours`,
+          permission: "canUpdateOrganization",
+        },
+        { path: `/organizations/${slug}/review` },
+        {
+          path: `/organizations/${slug}/points`,
+          permission: "canUpdateOrganization",
+        },
+      ],
     },
-    { path: `/organizations/${slug}/menu-settings` },
     {
-      path: `/organizations/${slug}/tablets`,
-      permission: "canManageTablets",
+      key: "ordering",
+      tabs: [
+        {
+          path: `/organizations/${slug}/in-store`,
+          permission: "canUpdateOrganization",
+        },
+        {
+          path: `/organizations/${slug}/dining-tables`,
+          permission: "canManageDiningTables",
+        },
+        { path: `/organizations/${slug}/menu-settings` },
+        {
+          path: `/organizations/${slug}/tablets`,
+          permission: "canManageTablets",
+        },
+        {
+          path: `/organizations/${slug}/delivery-platforms`,
+          permission: "canManageDeliveryPlatforms",
+        },
+      ],
     },
     {
-      path: `/organizations/${slug}/points`,
-      permission: "canUpdateOrganization",
-    },
-    {
-      path: `/organizations/${slug}/tax-registration`,
-      permission: "canReadTaxRegistration",
-    },
-    {
-      path: `/organizations/${slug}/ecpay-merchants`,
-      permission: "canManageEcpayMerchants",
+      key: "payment",
+      tabs: [
+        {
+          path: `/organizations/${slug}/tax-registration`,
+          permission: "canReadTaxRegistration",
+        },
+        {
+          path: `/organizations/${slug}/ecpay-merchants`,
+          permission: "canManageEcpayMerchants",
+        },
+      ],
     },
   ];
 
-  return (
-    <RouteTabs
-      ariaLabel={tOrganizations("label")}
-      tabs={tabs.filter(
+  const permittedGroups = groups
+    .map(({ key, tabs }) => ({
+      key,
+      tabs: tabs.filter(
         ({ path, permission }) =>
           !permission ||
           (access ? access[permission] : pathname.startsWith(path)),
-      )}
-    />
+      ),
+    }))
+    .filter(({ tabs }) => tabs.length);
+
+  const activeGroup =
+    permittedGroups.find(({ tabs }) =>
+      tabs.some(({ path }) => pathname.startsWith(path)),
+    ) ?? permittedGroups[0];
+
+  return (
+    <div>
+      <RouteTabs
+        activePath={activeGroup.tabs[0].path}
+        ariaLabel={tOrganizations("label")}
+        tabs={permittedGroups.map(({ key, tabs }) => ({
+          badge: key === "people" ? pendingInvitations : undefined,
+          label: tOrganizations(`tabGroup.${key}`),
+          path: tabs[0].path,
+        }))}
+      />
+      <RouteTabs
+        ariaLabel={tOrganizations(`tabGroup.${activeGroup.key}`)}
+        key={activeGroup.key}
+        tabs={activeGroup.tabs}
+      />
+    </div>
   );
 };
 

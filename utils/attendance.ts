@@ -55,6 +55,7 @@ import type {
   AttendanceRequest,
   AttendanceRequestFilterField,
   AttendanceRequestSortField,
+  AttendanceReviewCounts,
   AttendanceSettings,
   AttendanceShift,
   AttendanceShiftDraft,
@@ -190,6 +191,28 @@ export const attendancePath = (
   resource: string,
 ) =>
   `/api/organizations/${organizationSlug}/attendance/${scope === "me" ? "me/" : ""}${resource}`;
+
+export const attendanceReviewCountsKey = (organizationSlug: string) =>
+  attendancePath(organizationSlug, "org", "review-counts");
+
+export const getAttendanceReviewCounts = cache(
+  (organizationSlug: string, init?: RequestInit) =>
+    fetcher<AttendanceReviewCounts>(
+      attendanceReviewCountsKey(organizationSlug),
+      init,
+    ),
+);
+
+// 只算等主管決定的事；證件、健檢和訓練到期只列在待處理頁
+const DECISION_COUNTS = [
+  "requests",
+  "parentalReturns",
+  "extraWork",
+  "holidaySubstitutes",
+] as const satisfies (keyof AttendanceReviewCounts)[];
+
+export const sumDecisionCounts = (counts: AttendanceReviewCounts) =>
+  DECISION_COUNTS.reduce((sum, key) => sum + counts[key], 0);
 
 export const getAttendanceContext = cache(
   (organizationSlug: string, init?: RequestInit) =>

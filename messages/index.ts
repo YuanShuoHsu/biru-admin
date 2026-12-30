@@ -31,7 +31,6 @@ import pointSettings from "./en/pointSettings.json";
 import prepaid from "./en/prepaid.json";
 import promotions from "./en/promotions.json";
 import pushNotifications from "./en/pushNotifications.json";
-import quant from "./en/quant.json";
 import reports from "./en/reports.json";
 import reservations from "./en/reservations.json";
 import storeLayout from "./en/storeLayout.json";
@@ -73,7 +72,6 @@ const messages = {
   prepaid,
   promotions,
   pushNotifications,
-  quant,
   reports,
   reservations,
   storeLayout,

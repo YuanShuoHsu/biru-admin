@@ -128,11 +128,6 @@ export const useNavChildren = (): Record<string, NavItem[]> => {
     ],
     "/points": [navItem("/points/settings"), navItem("/points/reports")],
     "/prepaid": [navItem("/prepaid/plans"), navItem("/prepaid/reports")],
-    "/quant": [
-      navItem("/quant/market"),
-      navItem("/quant/bots"),
-      navItem("/quant/settings"),
-    ],
     "/waitlist": [navItem("/waitlist/board"), navItem("/waitlist/list")],
   };
 };

@@ -86,6 +86,23 @@
     "success": "주방 스테이션 {kitchenStations}개와 근무 유형 {shiftTypes}개를 복사했습니다"
   },
   "createdAt": "생성일",
+  "deliveryPlatforms": {
+    "externalStoreId": {
+      "helperText": "플랫폼이 이 매장에 부여한 번호입니다. 주문 받기는 플랫폼 승인 후에 켜세요.",
+      "invalid": "영문, 숫자, 마침표, 하이픈, 밑줄 1~100자로 입력하세요",
+      "label": "플랫폼의 매장 번호"
+    },
+    "isEnabled": {
+      "label": "주문 받기",
+      "off": "꺼짐",
+      "on": "켜짐",
+      "switch": "이 플랫폼의 주문 받기"
+    },
+    "label": "배달 플랫폼",
+    "notSet": "미설정",
+    "success": "배달 플랫폼 설정을 업데이트했습니다",
+    "update": "{platform} 설정 수정"
+  },
   "diningTables": {
     "actions": {
       "batchDelete": {
@@ -546,7 +563,7 @@
       "label": "매장 전용 상품"
     },
     "allowLocalPricing": {
-      "helperText": "허용하면 매장에서 자체 판매가, 할인가, 옵션 추가 금액을 설정할 수 있습니다. 허용하지 않으면 매장에서 가격을 변경할 수 없으며, 매장 가격이 없는 상품은 브랜드 권장 판매가를 사용하고 브랜드 할인가가 자동으로 적용됩니다. 이미 설정한 매장 가격은 유지됩니다.",
+      "helperText": "허용하면 매장에서 자체 판매가와 옵션 추가 금액을 설정할 수 있습니다. 허용하지 않으면 매장에서 가격을 변경할 수 없으며, 매장 가격이 없는 상품은 브랜드 권장 판매가를 사용합니다. 이미 설정한 매장 가격은 유지됩니다. 프로모션은 항상 브랜드가 설정합니다.",
       "label": "매장 자체 가격"
     },
     "label": "메뉴 권한",
@@ -738,6 +755,12 @@
     "closed": "영업 종료",
     "comingSoon": "오픈 예정",
     "opensOn": "{date} 오픈"
+  },
+  "tabGroup": {
+    "ordering": "주문",
+    "payment": "결제",
+    "people": "직원",
+    "store": "매장"
   },
   "tablets": {
     "label": "태블릿",

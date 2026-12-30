@@ -29,6 +29,7 @@ const openAccountMenuItem = async (page: Page, name: RegExp | string) => {
   await expect(async () => {
     if (!(await item.isVisible()))
       await page
+        .getByRole("banner")
         .getByRole("button", { name: "Member", exact: true })
         .click({ timeout: 1_000 });
     await expect(item).toBeVisible({ timeout: 1_000 });

@@ -1,7 +1,6 @@
 import type { Locale } from "@/i18n/routing";
 
 interface RouteParam {
-  botId: string;
   cashDeviceId: string;
   catalogItemId: string;
   catalogModifierGroupId: string;
