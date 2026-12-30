@@ -20,6 +20,7 @@ import { menuSocket } from "@/app/socket";
 import ItemList from "./ItemList";
 
 import ChimeSnackbar from "@/app/[locale]/(app)/(dashboard)/orders/ChimeSnackbar";
+import DeliveryPlatformChip from "@/app/[locale]/(app)/(dashboard)/orders/DeliveryPlatformChip";
 import OrderWaitChip from "@/app/[locale]/(app)/(dashboard)/orders/OrderWaitChip";
 import { StyledTextField } from "@/components/OrganizationSelect";
 
@@ -407,6 +408,7 @@ const OrdersKitchen = ({
                       label={getOrderModeLabel(order.mode, order.tableNumber)}
                       variant="outlined"
                     />
+                    <DeliveryPlatformChip paymentMethod={order.paymentMethod} />
                     <OrderWaitChip order={order} />
                   </HeaderStack>
                   {order.customer.remark && (

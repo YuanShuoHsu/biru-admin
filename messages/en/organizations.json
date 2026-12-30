@@ -87,6 +87,11 @@
   },
   "createdAt": "Created",
   "deliveryPlatforms": {
+    "commissionRate": {
+      "helperText": "The rate in your contract, including tax. Reports use it to estimate platform costs. Leave it empty if you’re not sure yet.",
+      "invalid": "Must be 0–100 with up to two decimals",
+      "label": "Platform commission"
+    },
     "externalStoreId": {
       "helperText": "The ID this platform gives the store. Turn on order taking only after the platform has approved the store.",
       "invalid": "Must be 1–100 letters, digits, dots, hyphens or underscores",
@@ -99,6 +104,11 @@
       "switch": "Take orders from this platform"
     },
     "label": "Delivery platforms",
+    "menuSync": {
+      "error": "The menu didn’t reach the platform and will be retried automatically: {reason}",
+      "never": "Not synced yet",
+      "syncedAt": "Menu last synced"
+    },
     "notSet": "Not set",
     "success": "Updated delivery platform settings",
     "update": "Edit {platform} settings"

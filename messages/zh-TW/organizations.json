@@ -87,6 +87,11 @@
   },
   "createdAt": "建立時間",
   "deliveryPlatforms": {
+    "commissionRate": {
+      "helperText": "合約上的抽成比例（含稅），報表用它估算平台費用；不確定可以先留空。",
+      "invalid": "須為 0–100，最多兩位小數",
+      "label": "平台抽成"
+    },
     "externalStoreId": {
       "helperText": "平台給這間門市的編號。平台核准後再開啟接單。",
       "invalid": "須為 1–100 個英文字母、數字、句點、連字號或底線",
@@ -99,6 +104,11 @@
       "switch": "接這個平台的訂單"
     },
     "label": "外送平台",
+    "menuSync": {
+      "error": "菜單沒送到平台，會自動重試：{reason}",
+      "never": "還沒同步過",
+      "syncedAt": "上次同步菜單"
+    },
     "notSet": "未設定",
     "success": "已更新外送平台設定",
     "update": "設定 {platform}"

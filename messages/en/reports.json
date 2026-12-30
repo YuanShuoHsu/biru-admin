@@ -43,6 +43,7 @@
       "outputTax": "Output tax",
       "paymentFeeRate": "Payment fee rate",
       "paymentFees": "Payment fees",
+      "platformFees": "of which platform commission (estimate)",
       "preTaxProfit": "Pre-tax profit",
       "remainingDailyBreakEvenRevenue": "Daily revenue needed for the rest of the month",
       "revenue": "Revenue incl. tax",
@@ -52,7 +53,7 @@
     "targetPreTaxProfit": "Keeping this after-tax profit needs {amount} before tax.",
     "targetProfit": "Target after-tax profit (monthly)",
     "unestimatedEmployees": "{count, plural, one {# employee has} other {# employees have}} no published payslip and can't be estimated (for example, no pay terms), so {count, plural, one {is} other {are}} left out.",
-    "unknownFeeOrders": "{count, plural, one {# ECPay order has} other {# ECPay orders have}} no fee data and {count, plural, one {is} other {are}} left out of payment fees.",
+    "unknownFeeOrders": "{count, plural, one {# order has} other {# orders have}} no payment fee or commission data and {count, plural, one {is} other {are}} left out of payment fees.",
     "unpricedItems": "{count, plural, one {# item has} other {# items have}} no recipe or an unpriced ingredient and {count, plural, one {is} other {are}} left out of the cost of goods and the variable cost rate."
   },
   "customerMilestones": {

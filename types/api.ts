@@ -12227,9 +12227,11 @@ export interface components {
       outputTax: number;
       /** @description 手續費率：期間內有手續費資料的訂單的手續費 ÷ 含稅營業額（現金訂單計 0）；沒有資料時為 null，損益平衡不計手續費 */
       paymentFeeRate: number | null;
-      /** @description 當月金流手續費：綠界回報的交易服務金額（手續費＋處理費）合計，現金為 0 */
+      /** @description 當月金流手續費與外送平台抽成：綠界回報的交易服務金額（手續費＋處理費），加上外送平台訂單扣掉退款後的抽成；現金為 0 */
       paymentFees: number;
       personnel: components["schemas"]["BreakEvenPersonnelDto"];
+      /** @description paymentFees 之中外送平台的抽成 */
+      platformFees: number;
       /** @description 稅前淨利：未稅淨營業額 − 銷貨成本 − 未稅手續費 − 固定成本（皆扣除可扣抵進項稅） */
       preTaxProfit: number;
       /**
@@ -12260,7 +12262,7 @@ export interface components {
       targetRevenue: number | null;
       /** @description 篩選後、分頁前的品項數 */
       total: number;
-      /** @description 當月經綠界付款、但沒有手續費資料而未計入手續費的訂單數 */
+      /** @description 當月經綠界或外送平台付款、但沒有手續費（抽成）資料而未計入手續費的訂單數 */
       unknownFeeOrders: number;
       /** @description 當月有銷售但算不出成本、未計入銷貨成本的品項數 */
       unpricedItems: number;
@@ -14907,6 +14909,8 @@ export interface components {
     /** @enum {string} */
     DeliveryPlatform: "UberEats" | "Foodpanda";
     DeliveryPlatformStoreDto: {
+      /** @description 平台抽成占訂單金額的百分比（含稅）；還沒填時為 null */
+      commissionRate: number | null;
       /** @description 還沒綁定時為 null */
       externalStoreId: string | null;
       isEnabled: boolean;
@@ -23276,6 +23280,8 @@ export interface components {
       milestoneRewards: components["schemas"]["MilestoneRewardInputDto"][];
     };
     UpdateDeliveryPlatformStoreDto: {
+      /** @description 平台抽成占訂單金額的百分比（含稅，0 ≤ value ≤ 100）；null 是清掉，沒給就不變 */
+      commissionRate?: number | null;
       /** @description 平台給這間門市的編號 */
       externalStoreId: string;
       /** @description 開啟後才會接這個平台的訂單，並把菜單、售完與營業時間同步過去 */

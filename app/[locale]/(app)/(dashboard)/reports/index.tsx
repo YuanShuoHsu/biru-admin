@@ -1278,6 +1278,12 @@ const ReportTable = ({
                   {formatMoney(breakEven[field], currency)}
                 </Typography>
               ))}
+              {breakEven.platformFees > 0 && (
+                <Typography variant="body2">
+                  {tReports("breakEven.summary.platformFees")}{" "}
+                  {formatMoney(breakEven.platformFees, currency)}
+                </Typography>
+              )}
             </TotalsStack>
             <TotalsStack direction="row">
               {BREAK_EVEN_PROFIT_SUMMARY.map((field) => (
