@@ -18,19 +18,21 @@
 
 ![碧露 Logo](logo.svg)
 
-| 項目          | 內容                                                                                                                                 |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| 原稿          | [logo.jpg](logo.jpg)（1254×1254 JPG）                                                                                                |
-| 向量檔        | [logo.svg](logo.svg)／[logo.pdf](logo.pdf)：貓與杯子加 Biru Coffee 字樣                                                              |
-| 主圖          | [logo-mark.svg](logo-mark.svg)／[logo-mark.pdf](logo-mark.pdf)：貓與杯子                                                             |
-| 文字標        | [wordmark.svg](wordmark.svg)／[wordmark.pdf](wordmark.pdf)：Biru Coffee                                                              |
-| 單色版        | [logo-mono.svg](logo-mono.svg)／[logo-mono.pdf](logo-mono.pdf)：藍灰一色的主圖線稿                                                   |
-| 單色黑        | [logo-mono-black.svg](logo-mono-black.svg)／[logo-mono-black.pdf](logo-mono-black.pdf)：同單色版，純黑（K100）                       |
-| App 圖示      | [app-icon.svg](app-icon.svg)（圓角方形）／[app-icon-maskable.svg](app-icon-maskable.svg)（全出血）：藍灰底、奶泡白線稿               |
-| 後台 App 圖示 | [app-icon-admin.svg](app-icon-admin.svg)／[app-icon-admin-maskable.svg](app-icon-admin-maskable.svg)：App 圖示右下角加琥珀色齒輪標記 |
-| 社群頭像      | [avatar-720.png](avatar-720.png)：720×720 PNG，取自 maskable 版                                                                      |
-| 元素          | 咖啡、啤酒、貓（舉例：貓貓坐在啤酒奶泡上，尾巴是咖啡杯手柄）                                                                         |
-| 風格          | 看起來簡約舒適，有點日系的風格，但還是要有咖啡廳的感覺                                                                               |
+| 項目          | 內容                                                                                                                                     |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| 原稿          | [logo.jpg](logo.jpg)（1254×1254 JPG）                                                                                                    |
+| 向量檔        | [logo.svg](logo.svg)／[logo.pdf](logo.pdf)：貓與杯子加 Biru Coffee 字樣                                                                  |
+| 主圖          | [logo-mark.svg](logo-mark.svg)／[logo-mark.pdf](logo-mark.pdf)：貓與杯子                                                                 |
+| 文字標        | [wordmark.svg](wordmark.svg)／[wordmark.pdf](wordmark.pdf)：Biru Coffee                                                                  |
+| 單色版        | [logo-mono.svg](logo-mono.svg)／[logo-mono.pdf](logo-mono.pdf)：藍灰一色的主圖線稿                                                       |
+| 單色黑        | [logo-mono-black.svg](logo-mono-black.svg)／[logo-mono-black.pdf](logo-mono-black.pdf)：同單色版，純黑（K100）                           |
+| 反白版        | [logo-mono-reverse.svg](logo-mono-reverse.svg)／[wordmark-reverse.svg](wordmark-reverse.svg)：單色版與文字標改成奶泡白，用在藍灰或深色底 |
+| 封口貼紙      | [sticker.pdf](sticker.pdf)：直徑 40mm 圓形，單色版加文字標，藍灰一色；四周各留 3mm 出血                                                  |
+| App 圖示      | [app-icon.svg](app-icon.svg)（圓角方形）／[app-icon-maskable.svg](app-icon-maskable.svg)（全出血）：藍灰底、奶泡白線稿                   |
+| 後台 App 圖示 | [app-icon-admin.svg](app-icon-admin.svg)／[app-icon-admin-maskable.svg](app-icon-admin-maskable.svg)：App 圖示右下角加琥珀色齒輪標記     |
+| 社群頭像      | [avatar-720.png](avatar-720.png)：720×720 PNG，取自 maskable 版                                                                          |
+| 元素          | 咖啡、啤酒、貓（舉例：貓貓坐在啤酒奶泡上，尾巴是咖啡杯手柄）                                                                             |
+| 風格          | 看起來簡約舒適，有點日系的風格，但還是要有咖啡廳的感覺                                                                                   |
 
 向量檔照原稿描製，對照見 [previews/logo-vector.png](previews/logo-vector.png)。SVG 給網頁與系統用；PDF 給印刷用，全為向量、文字已轉外框、色彩為 CMYK，可任意縮放。
 
@@ -91,6 +93,7 @@ App 圖示參考 [logo.jpg](logo.jpg) 右下的小圖，把單色版的線稿改
 | 文字標   | [wordmark.svg](wordmark.svg)／[wordmark.pdf](wordmark.pdf)                                                     | 橫向窄長的位置（杯身側邊、提袋側面、網頁頁尾）   |
 | 單色版   | [logo-mono.svg](logo-mono.svg)／[logo-mono.pdf](logo-mono.pdf)                                                 | 餐具、紙杯、印章等只能印一色的品項，淺色底       |
 | 單色黑   | [logo-mono-black.svg](logo-mono-black.svg)／[logo-mono-black.pdf](logo-mono-black.pdf)                         | 只能印黑色的廠商（感熱貼紙、雷射雕刻、黑白影印） |
+| 反白版   | [logo-mono-reverse.svg](logo-mono-reverse.svg)／[wordmark-reverse.svg](wordmark-reverse.svg)                   | 藍灰或深色底，例如藍灰吧台立面、深色招牌         |
 | App 圖示 | [app-icon.svg](app-icon.svg)／[app-icon-maskable.svg](app-icon-maskable.svg)／[avatar-720.png](avatar-720.png) | favicon、PWA、網站頁首、社群與 Google 商家的頭像 |
 
 不要自行把彩色版轉成單色，一律用單色版的檔案。
@@ -112,8 +115,10 @@ Logo 四周至少保留 Logo 寬度的十分之一，不放文字、圖片或裁
 
 ### 底色
 
-- 可以：米白、白、淺色或深色的素色底。彩色版的貓身與奶泡已填滿奶泡白，深色底也能用，見 [previews/logo-backgrounds.png](previews/logo-backgrounds.png)。
-- 避免：藍灰底（輪廓與杯身會消失）、花紋或照片等雜亂的底。
+- 可以：米白、白或淺色的素色底。深色底能用彩色主圖，見 [previews/logo-backgrounds.png](previews/logo-backgrounds.png)；文字標在深色底對比只有約 3，深色底要放店名時用反白版。
+- 藍灰底：用反白版。彩色版與藍灰單色版的輪廓、杯身會消失。
+- 牛皮紙與琥珀色底：用單色黑，或貼奶泡白底的[封口貼紙](sticker.pdf)。藍灰印在牛皮紙上對比只有約 1.8（螢幕色估算，牛皮紙取 #C49A6C），看不清楚，見 [previews/cups.png](previews/cups.png)。
+- 避免：花紋或照片等雜亂的底。
 
 ### 禁止事項
 
@@ -149,6 +154,20 @@ Logo 四周至少保留 Logo 寬度的十分之一，不放文字、圖片或裁
 | 尺寸     | 實際尺寸、不出血；出血與裁切線尚未提供                                                                                                                                       |
 
 印刷廠若用其他印刷條件（例如 Japan Color），[配色](#配色)的 CMYK 要依該條件重新換算，biru-api 的紙本 PDF 也要一起改。
+
+## 店內標示
+
+固定內容的標示完稿，配色、字體與[印刷規格](#印刷規格)同紙本菜單，五種語言都有。樣子見 [previews/signs.png](previews/signs.png)；放哪裡、什麼時候要換見 biru-docs 的 `signage.md`。
+
+| 標示              | 檔案                                     | 尺寸                                           |
+| ----------------- | ---------------------------------------- | ---------------------------------------------- |
+| 取餐處            | [pickup.pdf](signs/pickup.pdf)           | A4 橫式                                        |
+| 餐具回收          | [tray-return.pdf](signs/tray-return.pdf) | A4 橫式                                        |
+| 二樓座位區        | [upstairs.pdf](signs/upstairs.pdf)       | A4 橫式                                        |
+| 洗手間            | [restroom.pdf](signs/restroom.pdf)       | A4 橫式，三頁：門口、往左、往右                |
+| 禁菸              | [no-smoking.pdf](signs/no-smoking.pdf)   | A5 直式                                        |
+| 自備飲料杯省 5 元 | [own-cup.pdf](signs/own-cup.pdf)         | A4 橫式，要原尺寸印，縮小後字會低於法定 5 公分 |
+| 貓速通            | [meow-thru.pdf](signs/meow-thru.pdf)     | 60×90 cm，兩頁：車道入口、取餐窗口；可等比縮放 |
 
 ## 社群與線上素材
 
