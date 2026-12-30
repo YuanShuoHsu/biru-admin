@@ -24636,6 +24636,8 @@ export interface components {
       depth: number;
       /** @description 離該樓層地面的高度（公尺） */
       elevation: number;
+      /** @description 設備正面朝向：front 朝前場、back 朝後牆；省略時朝前場 */
+      facing?: components["schemas"]["StoreLayoutItemFacing"];
       floor: components["schemas"]["StoreLayoutFloor"];
       /** @description 高（公尺） */
       height: number;
@@ -24654,6 +24656,8 @@ export interface components {
       /** @description 前後位置（公尺） */
       z: number;
     };
+    /** @enum {string} */
+    StoreLayoutItemFacing: "front" | "back";
     /** @enum {string} */
     StoreLayoutItemKind:
       | "wash"
@@ -55758,6 +55762,9 @@ export const storeClosedByValues: ReadonlyArray<
 export const storeLayoutFloorValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["StoreLayoutFloor"]
 > = ["ground", "upper", "roof"];
+export const storeLayoutItemFacingValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["StoreLayoutItemFacing"]
+> = ["front", "back"];
 export const storeLayoutItemKindValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["StoreLayoutItemKind"]
 > = [
