@@ -24620,7 +24620,10 @@ export interface components {
       /** @description 前後位置（公尺） */
       z: number;
     };
-    /** @enum {string} */
+    /**
+     * @description 設備正面朝向：front 朝前場、back 朝後牆；省略時朝前場
+     * @enum {string}
+     */
     StoreLayoutItemFacing: "front" | "back";
     /** @enum {string} */
     StoreLayoutItemKind:
