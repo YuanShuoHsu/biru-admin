@@ -43,6 +43,7 @@
       "outputTax": "매출세액",
       "paymentFeeRate": "결제 수수료율",
       "paymentFees": "결제 수수료",
+      "platformFees": "그중 배달 플랫폼 수수료(추정)",
       "preTaxProfit": "세전 이익",
       "remainingDailyBreakEvenRevenue": "남은 기간 일일 필요 매출",
       "revenue": "세금 포함 매출",
@@ -52,7 +53,7 @@
     "targetPreTaxProfit": "이 세후 이익을 남기려면 세전 {amount}이(가) 필요합니다.",
     "targetProfit": "목표 세후 이익(월)",
     "unestimatedEmployees": "게시된 급여명세서가 없고 추정도 할 수 없는 직원 {count, number}명(급여 설정 없음 등)은 제외했습니다.",
-    "unknownFeeOrders": "ECPay 주문 {count, number}건에 수수료 데이터가 없어 결제 수수료에서 제외했습니다.",
+    "unknownFeeOrders": "주문 {count, number}건에 수수료 데이터가 없어 결제 수수료에서 제외했습니다.",
     "unpricedItems": "{count, number}개 품목은 레시피가 없거나 가격이 없는 재료가 있어 매출원가와 변동비율에서 제외했습니다."
   },
   "customerMilestones": {

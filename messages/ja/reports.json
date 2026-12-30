@@ -43,6 +43,7 @@
       "outputTax": "売上税額",
       "paymentFeeRate": "決済手数料率",
       "paymentFees": "決済手数料",
+      "platformFees": "うちデリバリー手数料（見積もり）",
       "preTaxProfit": "税引前利益",
       "remainingDailyBreakEvenRevenue": "残り期間の 1 日あたり必要売上",
       "revenue": "税込売上",
@@ -52,7 +53,7 @@
     "targetPreTaxProfit": "この税引後利益を残すには、税引前で {amount} が必要です。",
     "targetProfit": "目標税引後利益（月額）",
     "unestimatedEmployees": "公開済みの給与明細がなく試算もできない従業員 {count, number} 人（給与設定がないなど）は含めていません。",
-    "unknownFeeOrders": "ECPay の注文 {count, number} 件に手数料データがなく、決済手数料に含めていません。",
+    "unknownFeeOrders": "注文 {count, number} 件に手数料データがなく、決済手数料に含めていません。",
     "unpricedItems": "{count, number} 品目はレシピがないか未設定価格の食材があるため、売上原価と変動費率に含めていません。"
   },
   "customerMilestones": {

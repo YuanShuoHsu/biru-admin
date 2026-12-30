@@ -193,6 +193,25 @@ jobs:
           SKIP_TYPE_CHECK: "true"
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:e2e --shard=${{ matrix.shard }} ${{ (inputs.api-ref || github.event_name == 'pull_request') && '--project="desktop"' || '' }}
+      # 其他測試在沒有平台金鑰的環境跑，確認外送平台藏著；這裡設好金鑰重開 biru-api，再測打開後的樣子。
+      # 沒有人接 FOODPANDA_API_URL，用來確認菜單送不到時後台看得到原因
+      - name: Test delivery platforms with foodpanda credentials
+        if: strategy.job-index == 0
+        env:
+          FOODPANDA_API_URL: http://localhost:3001/e2e-foodpanda
+          FOODPANDA_CHAIN_CODE: e2e
+          FOODPANDA_PASSWORD: e2e
+          FOODPANDA_USERNAME: e2e
+          FOODPANDA_WEBHOOK_SECRET: e2e-foodpanda-webhook-secret
+        run: |
+          pkill -f dist/main
+          while curl -s http://localhost:3001/api/health > /dev/null; do sleep 1; done
+          (cd ../biru-api && nohup node --import ../admin/e2e/ecpayServer.mts dist/main >> api.log 2>&1 &)
+          for _ in $(seq 60); do
+            curl -sf http://localhost:3001/api/health && break
+            sleep 2
+          done
+          pnpm test:e2e deliveryPlatforms --project=desktop
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

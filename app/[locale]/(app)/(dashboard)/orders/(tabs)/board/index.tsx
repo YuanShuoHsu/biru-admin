@@ -39,6 +39,7 @@ import {
 import { styled } from "@mui/material/styles";
 
 import CashReceivedText from "@/app/[locale]/(app)/(dashboard)/orders/CashReceivedText";
+import DeliveryPlatformChip from "@/app/[locale]/(app)/(dashboard)/orders/DeliveryPlatformChip";
 import OrderWaitChip from "@/app/[locale]/(app)/(dashboard)/orders/OrderWaitChip";
 import ServiceCalls from "@/app/[locale]/(app)/(dashboard)/orders/(tabs)/board/ServiceCalls";
 import MoreActionsMenu, { type MoreAction } from "@/components/MoreActionsMenu";
@@ -265,6 +266,10 @@ const OrdersBoard = ({
                 label={modeLabel}
                 size="small"
                 variant="outlined"
+              />
+              <DeliveryPlatformChip
+                paymentMethod={order.paymentMethod}
+                size="small"
               />
               {(status === "OrderPaymentDue" ||
                 status === "OrderProcessing") && (

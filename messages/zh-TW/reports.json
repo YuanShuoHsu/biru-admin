@@ -43,6 +43,7 @@
       "outputTax": "銷項稅額",
       "paymentFeeRate": "手續費率",
       "paymentFees": "金流手續費",
+      "platformFees": "其中外送平台抽成（估算）",
       "preTaxProfit": "稅前淨利",
       "remainingDailyBreakEvenRevenue": "剩餘每日需求營業額",
       "revenue": "含稅營業額",
@@ -52,7 +53,7 @@
     "targetPreTaxProfit": "要留下這個稅後淨利，稅前需賺 {amount}。",
     "targetProfit": "目標稅後淨利（每月）",
     "unestimatedEmployees": "有 {count, number} 位員工沒有已發給員工的薪資單，也試算不出來（例如缺薪資設定），未計入。",
-    "unknownFeeOrders": "有 {count, number} 筆綠界訂單沒有手續費資料，未計入金流手續費。",
+    "unknownFeeOrders": "有 {count, number} 筆訂單沒有手續費或平台抽成資料，未計入手續費。",
     "unpricedItems": "有 {count, number} 個品項沒有食譜或食譜有未定價的食材，未計入銷貨成本與變動成本率。"
   },
   "customerMilestones": {

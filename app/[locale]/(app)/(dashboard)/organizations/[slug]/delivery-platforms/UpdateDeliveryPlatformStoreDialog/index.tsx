@@ -14,7 +14,12 @@ import FormBox from "@/components/FormBox";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 
-import { FormControlLabel, Switch, TextField } from "@mui/material";
+import {
+  FormControlLabel,
+  InputAdornment,
+  Switch,
+  TextField,
+} from "@mui/material";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
@@ -38,7 +43,12 @@ interface UpdateDeliveryPlatformStoreDialogProps {
 const UpdateDeliveryPlatformStoreDialog = ({
   onUpdated,
   organizationId,
-  store: { externalStoreId, isEnabled: initialIsEnabled, platform },
+  store: {
+    commissionRate: initialCommissionRate,
+    externalStoreId,
+    isEnabled: initialIsEnabled,
+    platform,
+  },
 }: UpdateDeliveryPlatformStoreDialogProps) => {
   const { closeDialog, setDialog } = useDialogStore((state) => state);
 
@@ -54,6 +64,7 @@ const UpdateDeliveryPlatformStoreDialog = ({
     setValue,
   } = useForm<DeliveryPlatformStoreForm>({
     defaultValues: {
+      commissionRate: initialCommissionRate?.toString() ?? "",
       externalStoreId: externalStoreId ?? "",
       isEnabled: initialIsEnabled,
     },
@@ -61,14 +72,20 @@ const UpdateDeliveryPlatformStoreDialog = ({
   });
   const isEnabled = useWatch({ control, name: "isEnabled" });
 
-  const onSubmitHandler = async (form: DeliveryPlatformStoreForm) => {
+  const onSubmitHandler = async ({
+    commissionRate,
+    ...form
+  }: DeliveryPlatformStoreForm) => {
     try {
       setDialog({ confirmLoading: true });
 
       const updated = await fetcher<DeliveryPlatformStore[]>(
         `/api/organizations/${organizationId}/delivery-platforms/${platform}`,
         {
-          body: JSON.stringify(form satisfies UpdateDeliveryPlatformStoreDto),
+          body: JSON.stringify({
+            ...form,
+            commissionRate: commissionRate ? Number(commissionRate) : null,
+          } satisfies UpdateDeliveryPlatformStoreDto),
           headers: { "Content-Type": "application/json" },
           method: "PUT",
         },
@@ -103,6 +120,22 @@ const UpdateDeliveryPlatformStoreDialog = ({
         label={tOrganizations("deliveryPlatforms.externalStoreId.label")}
         slotProps={{ htmlInput: { maxLength: 100 } }}
         {...register("externalStoreId")}
+      />
+      <TextField
+        error={!!errors.commissionRate}
+        fullWidth
+        helperText={
+          errors.commissionRate?.message ??
+          tOrganizations("deliveryPlatforms.commissionRate.helperText")
+        }
+        label={tOrganizations("deliveryPlatforms.commissionRate.label")}
+        slotProps={{
+          htmlInput: { inputMode: "decimal", maxLength: 5 },
+          input: {
+            endAdornment: <InputAdornment position="end">%</InputAdornment>,
+          },
+        }}
+        {...register("commissionRate")}
       />
       <FormControlLabel
         control={

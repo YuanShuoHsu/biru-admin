@@ -87,6 +87,11 @@
   },
   "createdAt": "생성일",
   "deliveryPlatforms": {
+    "commissionRate": {
+      "helperText": "계약서의 수수료율(세금 포함)입니다. 보고서에서 플랫폼 비용을 추정할 때 사용합니다. 아직 모르면 비워 두세요.",
+      "invalid": "0~100, 소수점 둘째 자리까지 입력하세요",
+      "label": "플랫폼 수수료율"
+    },
     "externalStoreId": {
       "helperText": "플랫폼이 이 매장에 부여한 번호입니다. 주문 받기는 플랫폼 승인 후에 켜세요.",
       "invalid": "영문, 숫자, 마침표, 하이픈, 밑줄 1~100자로 입력하세요",
@@ -99,6 +104,11 @@
       "switch": "이 플랫폼의 주문 받기"
     },
     "label": "배달 플랫폼",
+    "menuSync": {
+      "error": "메뉴를 플랫폼으로 보내지 못해 자동으로 다시 시도합니다: {reason}",
+      "never": "아직 동기화하지 않음",
+      "syncedAt": "메뉴 마지막 동기화"
+    },
     "notSet": "미설정",
     "success": "배달 플랫폼 설정을 업데이트했습니다",
     "update": "{platform} 설정 수정"

@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
 
 import UpdateDeliveryPlatformStoreDialog, {
@@ -9,7 +9,7 @@ import UpdateDeliveryPlatformStoreDialog, {
 
 import DetailsCard from "@/components/DetailsCard";
 
-import { Stack, Typography } from "@mui/material";
+import { Alert, Stack, Typography } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
@@ -33,11 +33,19 @@ const OrganizationsSlugDeliveryPlatforms = ({
 
   const { setDialog } = useDialogStore((state) => state);
 
+  const format = useFormatter();
   const tOrder = useTranslations("order");
   const tOrganizations = useTranslations("organizations");
 
   return stores.map((store) => {
-    const { externalStoreId, isEnabled, platform } = store;
+    const {
+      commissionRate,
+      externalStoreId,
+      isEnabled,
+      menuSyncedAt,
+      menuSyncError,
+      platform,
+    } = store;
 
     const platformName = tOrder(`checkout.payment.${platform}`);
     const updateLabel = tOrganizations("deliveryPlatforms.update", {
@@ -77,8 +85,33 @@ const OrganizationsSlugDeliveryPlatforms = ({
                 `deliveryPlatforms.isEnabled.${isEnabled ? "on" : "off"}`,
               ),
             },
+            {
+              key: "commissionRate",
+              label: tOrganizations("deliveryPlatforms.commissionRate.label"),
+              value:
+                commissionRate === null
+                  ? tOrganizations("deliveryPlatforms.notSet")
+                  : format.number(commissionRate / 100, {
+                      maximumFractionDigits: 2,
+                      style: "percent",
+                    }),
+            },
+            {
+              key: "menuSyncedAt",
+              label: tOrganizations("deliveryPlatforms.menuSync.syncedAt"),
+              value: menuSyncedAt
+                ? format.dateTime(new Date(menuSyncedAt), "short")
+                : tOrganizations("deliveryPlatforms.menuSync.never"),
+            },
           ]}
         />
+        {isEnabled && menuSyncError && (
+          <Alert severity="warning">
+            {tOrganizations("deliveryPlatforms.menuSync.error", {
+              reason: menuSyncError,
+            })}
+          </Alert>
+        )}
       </SectionStack>
     );
   });
