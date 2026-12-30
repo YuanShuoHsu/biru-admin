@@ -22,11 +22,14 @@ import {
   TableRow,
   Typography,
 } from "@mui/material";
+import { styled } from "@mui/material/styles";
 
 import type {
   PartnerReport as PartnerReportType,
   PartnerStoreReport,
 } from "@/types/reports";
+
+const HeaderCell = styled(TableCell)({ whiteSpace: "nowrap" });
 
 const REACH_FIELDS = ["clicks", "claims", "refusals"] as const;
 
@@ -108,17 +111,17 @@ const PartnerReport = ({ organizationSlug }: PartnerReportProps) => {
           <Table size="small">
             <TableHead>
               <TableRow>
-                <TableCell>{tReports("partners.partner")}</TableCell>
+                <HeaderCell>{tReports("partners.partner")}</HeaderCell>
                 {!organizationSlug && (
-                  <TableCell>{tReports("partners.store")}</TableCell>
+                  <HeaderCell>{tReports("partners.store")}</HeaderCell>
                 )}
                 {[
                   ...(organizationSlug ? [] : REACH_FIELDS),
                   ...RESULT_FIELDS,
                 ].map((field) => (
-                  <TableCell align="right" key={field}>
+                  <HeaderCell align="right" key={field}>
                     {tReports(`partners.${field}`)}
-                  </TableCell>
+                  </HeaderCell>
                 ))}
               </TableRow>
             </TableHead>
