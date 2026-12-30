@@ -69,7 +69,7 @@ interface PrivacyContent {
 const privacyByLocale: Record<Locale, PrivacyContent> = {
   [LocaleEnum.ZhTW]: {
     title: "Biru Coffee 隱私權政策",
-    lastUpdated: "最近更新：2026/12/25",
+    lastUpdated: "最近更新：2026/12/30",
     intro:
       "我們依個人資料保護法第 8 條第 1 項，告知您我們如何蒐集、處理及利用您的個人資料。本政策適用於 Biru Coffee 的網站、線上點餐、訂位、候位、會員與相關服務。",
     tocTitle: "本頁目錄",
@@ -217,7 +217,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "登入與安全：維持登入狀態、記住登入選擇，以及雙重驗證的信任裝置。",
           "點餐與候位：掃碼點餐、掃碼候位與共享點餐的參與身分。",
           "購物車與偏好：購物車內容、語系、深淺色外觀、驗證碼重寄倒數、是否已關閉安裝 App 的提示，以及本次瀏覽是否已顯示過取餐付款提醒。",
-          "後台：模擬登入後的返回位置，以及量化交易的圖表指標與所選帳戶。",
+          "後台：模擬登入後的返回位置。",
           "門市地點頁嵌入的 Google 地圖由 Google 提供，Google 可能依其隱私權政策設定 Cookie。",
           "您可以透過瀏覽器設定刪除或封鎖 Cookie，但登入、點餐等功能可能因此無法使用。",
         ],
@@ -255,7 +255,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
   },
   [LocaleEnum.ZhCN]: {
     title: "Biru Coffee 隐私政策",
-    lastUpdated: "最近更新：2026/12/25",
+    lastUpdated: "最近更新：2026/12/30",
     intro:
       "我们依台湾个人资料保护法第 8 条第 1 项，告知您我们如何收集、处理及利用您的个人资料。本政策适用于 Biru Coffee 的网站、在线点餐、订位、排队、会员与相关服务。",
     tocTitle: "本页目录",
@@ -403,7 +403,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "登录与安全：维持登录状态、记住登录选择，以及双重验证的信任设备。",
           "点餐与排队：扫码点餐、扫码排队与共享点餐的参与身份。",
           "购物车与偏好：购物车内容、语言、深浅色外观、验证码重发倒计时、是否已关闭安装 App 的提示，以及本次浏览是否已显示过取餐付款提醒。",
-          "后台：模拟登录后的返回位置，以及量化交易的图表指标与所选账户。",
+          "后台：模拟登录后的返回位置。",
           "门店地点页嵌入的 Google 地图由 Google 提供，Google 可能依其隐私政策设置 Cookie。",
           "您可以通过浏览器设置删除或屏蔽 Cookie，但登录、点餐等功能可能因此无法使用。",
         ],
@@ -441,7 +441,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
   },
   [LocaleEnum.En]: {
     title: "Biru Coffee Privacy Policy",
-    lastUpdated: "Last updated: 2026/12/25",
+    lastUpdated: "Last updated: 2026/12/30",
     intro:
       "This notice is provided under Article 8, Paragraph 1 of Taiwan's Personal Data Protection Act and explains how we collect, process, and use your personal data. It applies to Biru Coffee's website, online ordering, reservations, waitlist, membership, and related services.",
     tocTitle: "On this page",
@@ -593,7 +593,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "Sign-in and security: keeping you signed in, remembering your sign-in choice, and trusted devices for two-factor authentication.",
           "Ordering and waitlist: your session when ordering or joining the waitlist by QR code, and your identity in a shared order.",
           "Cart and preferences: cart contents, language, light or dark appearance, the countdown for resending codes, whether you've dismissed the install-app prompt, and whether the pickup payment reminder has already been shown in this visit.",
-          "Admin site: where to return after impersonating a user, and quant trading chart indicators and the selected account.",
+          "Admin site: where to return after impersonating a user.",
           "The Google Maps embedded on store location pages is provided by Google, which may set cookies under its own privacy policy.",
           "You can delete or block cookies in your browser settings, but features such as signing in and ordering may stop working.",
         ],
@@ -631,7 +631,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
   },
   [LocaleEnum.Ja]: {
     title: "Biru Coffee プライバシーポリシー",
-    lastUpdated: "最終更新日：2026/12/25",
+    lastUpdated: "最終更新日：2026/12/30",
     intro:
       "本ポリシーは、台湾の個人資料保護法第 8 条第 1 項に基づき、当社がお客様の個人データをどのように収集、処理、利用するかをお知らせするものです。Biru Coffee のウェブサイト、オンライン注文、予約、順番待ち、会員および関連サービスに適用されます。",
     tocTitle: "目次",
@@ -783,7 +783,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "ログインとセキュリティ：ログイン状態の維持、ログイン時の選択の記憶、二要素認証の信頼済みデバイス。",
           "注文と順番待ち：QR コードによる注文・順番待ちのセッション、シェア注文の参加者情報。",
           "カートと設定：カートの内容、言語、ライト／ダークの外観、確認コード再送までのカウントダウン、アプリのインストール案内を閉じたかどうか、今回の閲覧中に受け取り時の支払い案内を表示済みかどうか。",
-          "管理画面：代理ログイン後の戻り先、量的取引のチャート指標と選択中のアカウント。",
+          "管理画面：代理ログイン後の戻り先。",
           "店舗所在地ページに埋め込まれた Google マップは Google が提供しており、Google が自社のプライバシーポリシーに基づき Cookie を設定する場合があります。",
           "ブラウザの設定で Cookie を削除またはブロックできますが、ログインや注文などの機能が利用できなくなる場合があります。",
         ],
@@ -821,7 +821,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
   },
   [LocaleEnum.Ko]: {
     title: "Biru Coffee 개인정보 처리방침",
-    lastUpdated: "최종 업데이트: 2026/12/25",
+    lastUpdated: "최종 업데이트: 2026/12/30",
     intro:
       "본 방침은 대만 개인정보보호법(個人資料保護法) 제8조 제1항에 따라 당사가 고객의 개인정보를 어떻게 수집, 처리, 이용하는지 안내합니다. Biru Coffee의 웹사이트, 온라인 주문, 예약, 대기, 회원 및 관련 서비스에 적용됩니다.",
     tocTitle: "목차",
@@ -971,7 +971,7 @@ const privacyByLocale: Record<Locale, PrivacyContent> = {
           "로그인과 보안: 로그인 상태 유지, 로그인 선택 기억, 2단계 인증의 신뢰할 수 있는 기기.",
           "주문과 대기: QR 코드 주문·대기 세션, 공유 주문의 참여자 정보.",
           "장바구니와 환경설정: 장바구니 내용, 언어, 라이트/다크 화면, 인증 코드 재전송 카운트다운, 앱 설치 안내를 닫았는지 여부, 이번 방문 중 픽업 결제 안내를 이미 표시했는지 여부.",
-          "관리자 사이트: 대리 로그인 후 돌아갈 위치, 퀀트 트레이딩 차트 지표와 선택한 계정.",
+          "관리자 사이트: 대리 로그인 후 돌아갈 위치.",
           "매장 위치 페이지에 삽입된 Google 지도는 Google이 제공하며, Google이 자체 개인정보 처리방침에 따라 쿠키를 설정할 수 있습니다.",
           "브라우저 설정에서 쿠키를 삭제하거나 차단할 수 있으나, 로그인과 주문 등의 기능을 이용하지 못할 수 있습니다.",
         ],
