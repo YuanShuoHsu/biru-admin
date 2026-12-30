@@ -1,5 +1,6 @@
-import { type Page, expect, test } from "@playwright/test";
+import { type Locator, type Page, expect, test } from "@playwright/test";
 import { randomUUID } from "node:crypto";
+import { readFile } from "node:fs/promises";
 
 import type {
   Partner,
@@ -7,13 +8,16 @@ import type {
   PartnerSettlement,
 } from "@/types/partners";
 
+import { registerCustomer } from "./accounts";
 import { storageStateOf } from "./auth";
 import { confirmDialog, openFromRow, openRowDialog, rowOf } from "./dialogs";
-import { today } from "./staff";
+import { createCashOrder, moveOrderTo } from "./orders";
+import { json, today } from "./staff";
 
 const API_URL = process.env.NEXT_PUBLIC_NEST_URL ?? "http://localhost:3001";
 const PARTNERS_URL = `${API_URL}/api/partners`;
 const PLANS_URL = `${API_URL}/api/partner-commission-plans`;
+const SETTLEMENTS_URL = `${API_URL}/api/partner-settlements`;
 
 test.use({ storageState: storageStateOf("PLATFORM_ADMIN") });
 
@@ -27,6 +31,19 @@ const openCreateDialog = async (page: Page, title: string) => {
   }).toPass();
 
   return dialog;
+};
+
+const download = async (page: Page, button: Locator) => {
+  const [file] = await Promise.all([
+    page.waitForEvent("download"),
+    button.click(),
+  ]);
+
+  // 檔頭有 BOM
+  return (await readFile(await file.path(), "utf8"))
+    .replace(/^\uFEFF/, "")
+    .trim()
+    .split(/\r?\n/);
 };
 
 test("sets up a partner with a commission plan and replaces its code", async ({
@@ -230,40 +247,101 @@ test("sets up a partner with a commission plan and replaces its code", async ({
   });
 });
 
-test("records a commission payment and undoes it", async ({ page }) => {
-  const name = `E2E partner ${randomUUID().slice(0, 8)}`;
-  const unpaid: PartnerSettlement = {
-    carriedOver: -100,
-    clawback: -200,
-    commission: 30_300,
-    healthSupplement: 633,
-    id: randomUUID(),
-    month: "2026-11",
-    netPay: 26_367,
-    paidOn: null,
-    partnerId: randomUUID(),
-    partnerName: name,
-    payable: 30_000,
-    payeeType: "residentIndividual",
-    withholdingTax: 3_000,
+// 每張 Cookie 兩份的現金訂單 100 折 30，實付 70，分潤 10%
+test("reports a partner's orders and commission to the platform and the store", async ({
+  browser,
+  page,
+  playwright,
+}) => {
+  test.slow();
+
+  const id = randomUUID().slice(0, 8).toUpperCase();
+  const name = `E2E partner ${id}`;
+  const code = `E2E-${id}`;
+  const plan = await json<PartnerCommissionPlan>(
+    await page.request.post(PLANS_URL, {
+      data: { commissionType: "percentage", commissionValue: 10, name },
+    }),
+  );
+  const partner = await json<Partner>(
+    await page.request.post(PARTNERS_URL, {
+      data: { commissionPlanId: plan.id, name },
+    }),
+  );
+  await json(
+    await page.request.post(`${PARTNERS_URL}/${partner.id}/codes`, {
+      data: { code, discountType: "fixed", discountValue: 30 },
+    }),
+  );
+  const { request: member } = await registerCustomer(playwright);
+  const { id: orderId } = await createCashOrder(playwright, name, {
+    discountCode: code,
+    member,
+  });
+  await member.dispose();
+  for (const status of ["OrderProcessing", "OrderPickupAvailable"] as const)
+    await moveOrderTo(playwright, orderId, status);
+
+  // 訂單、新客、營收、分潤、招待、招待成本
+  const none = ["0", "0", "NT$0", "NT$0", "0", "NT$0"];
+  const results = ["1", "1", "NT$70", "NT$7", "0", "NT$0"];
+  const cells = page
+    .getByRole("row", { name: new RegExp(`^${name} All stores`) })
+    .getByRole("cell");
+  await page.goto("/en/reports/partners");
+  await expect(cells).toHaveText([name, "All stores", "0", "0", "0", ...none]);
+
+  await moveOrderTo(playwright, orderId, "OrderDelivered");
+  await page.reload();
+  await expect(cells).toHaveText([
+    name,
+    "All stores",
+    "0",
+    "0",
+    "0",
+    ...results,
+  ]);
+
+  const owner = await browser.newContext({
+    storageState: storageStateOf("OWNER"),
+  });
+  const ownerPage = await owner.newPage();
+  await ownerPage.goto("/en/reports/partners");
+  await expect(
+    ownerPage
+      .getByRole("row", { name: new RegExp(`^${name}`) })
+      .getByRole("cell"),
+  ).toHaveText([name, ...results]);
+  await expect(
+    ownerPage.getByRole("columnheader", { name: "Store" }),
+  ).toHaveCount(0);
+  await owner.close();
+});
+
+test("records a commission payment, exports the settlement and undoes it", async ({
+  page,
+}, testInfo) => {
+  // biru-api 的 scripts/seed-e2e.ts 替每個 project 各留一期去年的結算：兩張訂單，分潤共 30,000
+  const project = testInfo.project.name.toUpperCase();
+  const name = `E2E settled ${project}`;
+  const year = Number(today().slice(0, 4)) - 1;
+  const findSettlement = async () => {
+    const settlements = await json<PartnerSettlement[]>(
+      await page.request.get(`${SETTLEMENTS_URL}?year=${year}`),
+    );
+    const settlement = settlements.find(
+      ({ partnerName }) => partnerName === name,
+    );
+    if (!settlement) throw new Error(`Missing the settlement of ${name}`);
+
+    return settlement;
   };
-  let settlement = unpaid;
-  // 結算只由月初的排程產生，測試環境沒有資料，改由這裡回應
-  await page.route("**/api/partner-settlements?year=*", (route) =>
-    route.fulfill({ json: [settlement] }),
-  );
-  await page.route(
-    `**/api/partner-settlements/${unpaid.id}/payment`,
-    async (route) => {
-      const { paidOn }: Pick<PartnerSettlement, "paidOn"> =
-        route.request().method() === "PUT"
-          ? route.request().postDataJSON()
-          : { paidOn: null };
-      settlement = { ...unpaid, paidOn };
-      await route.fulfill({ json: settlement });
-    },
-  );
-  await page.goto("/en/partners/settlements?year=2026");
+  const { id, month, paidOn } = await findSettlement();
+  // 重試時上一次可能停在已付款
+  if (paidOn)
+    await json(await page.request.delete(`${SETTLEMENTS_URL}/${id}/payment`));
+
+  await page.goto(`/en/partners/settlements?year=${year}`);
   const row = rowOf(page, name);
   await expect(row).toContainText("Unpaid");
 
@@ -275,10 +353,37 @@ test("records a commission payment and undoes it", async ({ page }) => {
   await confirmDialog(page, "Record payment");
 
   await expect(row).not.toContainText("Unpaid");
-  expect(settlement.paidOn).toBe(today());
+  expect(await findSettlement()).toMatchObject({
+    healthSupplement: 633,
+    netPay: 26_367,
+    paidOn: today(),
+    withholdingTax: 3_000,
+  });
+
+  await test.step("export all settlements and one settlement's orders", async () => {
+    const settlements = await download(
+      page,
+      page.getByRole("button", { name: "Export CSV" }),
+    );
+    expect(
+      settlements.find((line) => line.startsWith(`${month},${name},`)),
+    ).toContain(`,30000,0,0,30000,3000,633,26367,${today()}`);
+
+    const [, ...orders] = await download(
+      page,
+      row.getByRole("button", { name: "Download order details" }),
+    );
+    expect(orders).toHaveLength(2);
+    for (const [index, commission] of [10_000, 20_000].entries())
+      expect(
+        orders.find((line) =>
+          line.startsWith(`E2EPARTNER${project}${index + 1},E2E Store,`),
+        ),
+      ).toMatch(new RegExp(`,${commission}$`));
+  });
 
   await openFromRow(page, row, "Undo payment");
   await confirmDialog(page, "Undo payment");
   await expect(row).toContainText("Unpaid");
-  expect(settlement.paidOn).toBeNull();
+  expect(await findSettlement()).toMatchObject({ paidOn: null });
 });
