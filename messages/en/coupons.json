@@ -138,7 +138,7 @@
   },
   "pointsCost": {
     "exclusiveHint": "Cat Treat coupons can only be obtained with Cat Treats and cannot be claimed, public, or auto-issued",
-    "hint": "Members can redeem it to My Coupons with Cat Treats on the Cat Treats page",
+    "hint": "Members can redeem it to My Coupons with Cat Treats on the Cat Treats page. Redeemed coupons are valid for 90 days",
     "label": "Cat Treat cost",
     "placeholder": "Please enter your Cat Treat cost"
   },
