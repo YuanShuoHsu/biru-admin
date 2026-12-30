@@ -12,9 +12,8 @@ import {
   hasIncompleteOpeningHours,
   hasOpeningHoursConflict,
 } from "@/utils/openingHours";
-import { isWithinPrice } from "@/utils/salePrice";
 
-export const useListingFormSchema = (suggestedPrice?: string | null) => {
+export const useListingFormSchema = () => {
   const tValidation = useTranslations("validation");
 
   return z
@@ -75,33 +74,8 @@ export const useListingFormSchema = (suggestedPrice?: string | null) => {
             },
           )
           .optional(),
-        priceSpecification: z
-          .object({
-            price: z.string().trim().optional(),
-            validFrom: z.string().trim().optional(),
-            validThrough: z.string().trim().optional(),
-          })
-          .refine(
-            ({ price, validFrom, validThrough }) => {
-              if (!price || !validFrom || !validThrough) return true;
-              return validFrom <= validThrough;
-            },
-            {
-              message: tValidation("validFrom.order"),
-              path: ["validThrough"],
-            },
-          )
-          .optional(),
       }),
     })
-    .refine(
-      ({ offer: { price, priceSpecification } }) =>
-        isWithinPrice(priceSpecification?.price, price || suggestedPrice),
-      {
-        message: tValidation("salePrice.abovePrice"),
-        path: ["offer", "priceSpecification", "price"],
-      },
-    )
     .refine(
       ({ offer: { dailyLimit, eligibleQuantity } }) =>
         !eligibleQuantity?.maxValue || !!dailyLimit,

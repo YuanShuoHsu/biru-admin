@@ -326,34 +326,6 @@ const CatalogSectionItems = ({
           value == null ? null : Number(value),
       },
       {
-        field: "priceSpecification",
-        headerName: tCatalog("items.priceSpecification.price.label"),
-        renderCell: renderEmptyableCell,
-        type: "number",
-        valueFormatter: (value: number | null) =>
-          value == null ? "" : format.number(value),
-        valueGetter: (value: CatalogItem["priceSpecification"]) =>
-          value ? Number(value.price) : null,
-      },
-      {
-        field: "priceSpecificationValidFrom",
-        headerName: tCatalog("items.priceSpecification.validFrom.label"),
-        renderCell: renderEmptyableCell,
-        valueFormatter: (value?: string) =>
-          value ? format.dateTime(new Date(value), "date") : "",
-        valueGetter: (_value: unknown, row: CatalogItem) =>
-          row.priceSpecification?.validFrom,
-      },
-      {
-        field: "priceSpecificationValidThrough",
-        headerName: tCatalog("items.priceSpecification.validThrough.label"),
-        renderCell: renderEmptyableCell,
-        valueFormatter: (value?: string) =>
-          value ? format.dateTime(new Date(value), "date") : "",
-        valueGetter: (_value: unknown, row: CatalogItem) =>
-          row.priceSpecification?.validThrough,
-      },
-      {
         field: "discontinued",
         headerName: tCatalog("items.discontinued.status"),
         type: "singleSelect",
