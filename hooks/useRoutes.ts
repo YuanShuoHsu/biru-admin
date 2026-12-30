@@ -51,6 +51,7 @@ import {
   ConfirmationNumber,
   ContentPaste,
   Dashboard,
+  DeliveryDining,
   Description,
   Devices,
   Diversity3,
@@ -912,6 +913,11 @@ const routes: Route[] = [
             icon: Payments,
             label: "organizations.ecpayMerchants.label",
             segment: "ecpay-merchants",
+          },
+          {
+            icon: DeliveryDining,
+            label: "organizations.deliveryPlatforms.label",
+            segment: "delivery-platforms",
           },
           {
             icon: TableRestaurant,

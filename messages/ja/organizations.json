@@ -86,6 +86,23 @@
     "success": "調理ステーション {kitchenStations} 件とシフト区分 {shiftTypes} 件をコピーしました"
   },
   "createdAt": "作成日",
+  "deliveryPlatforms": {
+    "externalStoreId": {
+      "helperText": "プラットフォームがこの店舗に割り当てた番号です。受注はプラットフォームの承認後にオンにしてください。",
+      "invalid": "1～100 文字の英数字、ピリオド、ハイフン、アンダースコアで入力してください",
+      "label": "プラットフォームの店舗番号"
+    },
+    "isEnabled": {
+      "label": "受注",
+      "off": "オフ",
+      "on": "オン",
+      "switch": "このプラットフォームの注文を受ける"
+    },
+    "label": "デリバリープラットフォーム",
+    "notSet": "未設定",
+    "success": "デリバリープラットフォームの設定を更新しました",
+    "update": "{platform} の設定を編集"
+  },
   "diningTables": {
     "actions": {
       "batchDelete": {

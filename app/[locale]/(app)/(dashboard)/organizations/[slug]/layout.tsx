@@ -1,9 +1,13 @@
+import { cookies } from "next/headers";
+
 import OrganizationsSlugTabs from "./OrganizationsSlugTabs";
 
 import { CountStoreProvider } from "@/providers/count-store-provider";
 
+import type { DeliveryPlatformStore } from "@/types/organizations";
+
 import { isActiveSession } from "@/utils/auth";
-import { settle } from "@/utils/fetcher";
+import { fetcher, settle } from "@/utils/fetcher";
 import { hasRolePermission } from "@/utils/organizations";
 import { getFullOrganization, getSession } from "@/utils/session";
 
@@ -27,6 +31,20 @@ const getPendingInvitationCount = async (
   );
 };
 
+// biru-api 沒設任何外送平台的金鑰時回空陣列，分頁就不顯示
+const hasDeliveryPlatforms = async (organizationId: string) => {
+  const cookieStore = await cookies();
+
+  const { data } = await settle(
+    fetcher<DeliveryPlatformStore[]>(
+      `/api/organizations/${organizationId}/delivery-platforms`,
+      { headers: { cookie: cookieStore.toString() } },
+    ),
+  );
+
+  return !!data?.length;
+};
+
 const getTabAccess = async (params: OrganizationsSlugLayoutProps["params"]) => {
   const { slug } = await params;
 
@@ -41,6 +59,8 @@ const getTabAccess = async (params: OrganizationsSlugLayoutProps["params"]) => {
   const isPlatformAdmin = session?.user?.role === "admin";
 
   return {
+    canManageDeliveryPlatforms:
+      isPlatformAdmin && !!data && (await hasDeliveryPlatforms(data.id)),
     canManageDiningTables:
       isPlatformAdmin ||
       hasRolePermission(currentUserRole, { diningTable: ["read"] }),

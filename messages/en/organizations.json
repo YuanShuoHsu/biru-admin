@@ -86,6 +86,23 @@
     "success": "Copied {kitchenStations, plural, one {# kitchen station} other {# kitchen stations}} and {shiftTypes, plural, one {# shift type} other {# shift types}}"
   },
   "createdAt": "Created",
+  "deliveryPlatforms": {
+    "externalStoreId": {
+      "helperText": "The ID this platform gives the store. Turn on order taking only after the platform has approved the store.",
+      "invalid": "Must be 1–100 letters, digits, dots, hyphens or underscores",
+      "label": "Store ID on the platform"
+    },
+    "isEnabled": {
+      "label": "Order taking",
+      "off": "Off",
+      "on": "On",
+      "switch": "Take orders from this platform"
+    },
+    "label": "Delivery platforms",
+    "notSet": "Not set",
+    "success": "Updated delivery platform settings",
+    "update": "Edit {platform} settings"
+  },
   "diningTables": {
     "actions": {
       "batchDelete": {

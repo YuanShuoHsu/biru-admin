@@ -1824,6 +1824,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationId}/delivery-platforms": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 門市綁定的外送平台；只列出已設定金鑰的平台 */
+    get: operations["DeliveryPlatformStoresController_list"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationId}/delivery-platforms/{platform}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** 設定門市在外送平台的編號與是否接單 */
+    put: operations["DeliveryPlatformStoresController_update"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationId}/dining-rules/pdf": {
     parameters: {
       query?: never;
@@ -11382,7 +11416,9 @@ export interface components {
         | "iPASS"
         | "Jkopay"
         | "TWQR"
-        | "WeiXin";
+        | "WeiXin"
+        | "UberEats"
+        | "Foodpanda";
       paymentMethodId?: string | null;
       /** Format: date-time */
       pickupTime?: string | null;
@@ -11464,7 +11500,9 @@ export interface components {
         | "iPASS"
         | "Jkopay"
         | "TWQR"
-        | "WeiXin";
+        | "WeiXin"
+        | "UberEats"
+        | "Foodpanda";
       paymentMethodId?: string | null;
       /** Format: date-time */
       pickupTime?: string | null;
@@ -15536,7 +15574,9 @@ export interface components {
         | "iPASS"
         | "Jkopay"
         | "TWQR"
-        | "WeiXin";
+        | "WeiXin"
+        | "UberEats"
+        | "Foodpanda";
       paymentMethodId?: string | null;
       /** Format: date-time */
       pickupTime?: string | null;
@@ -16355,6 +16395,14 @@ export interface components {
       /** Format: uri */
       endpoint: string;
     };
+    /** @enum {string} */
+    DeliveryPlatform: "UberEats" | "Foodpanda";
+    DeliveryPlatformStoreDto: {
+      /** @description 還沒綁定時為 null */
+      externalStoreId: string | null;
+      isEnabled: boolean;
+      platform: components["schemas"]["DeliveryPlatform"];
+    };
     DineInTableTokenResponseDto: {
       /** @description 印在桌上 QR code 的簽章；不會過期，更換門市 QR secret 後失效 */
       token: string;
@@ -16529,7 +16577,9 @@ export interface components {
         | "iPASS"
         | "Jkopay"
         | "TWQR"
-        | "WeiXin";
+        | "WeiXin"
+        | "UberEats"
+        | "Foodpanda";
       /** @description 訂單已認列的那筆付款的綠界交易編號，不能退；訂單沒有認列任何付款時為 null */
       recognizedTradeNo: string | null;
       /**
@@ -18270,7 +18320,9 @@ export interface components {
         | "iPASS"
         | "Jkopay"
         | "TWQR"
-        | "WeiXin";
+        | "WeiXin"
+        | "UberEats"
+        | "Foodpanda";
       paymentMethodId?: string | null;
       /** Format: date-time */
       pickupTime?: string | null;
@@ -19982,7 +20034,9 @@ export interface components {
         | "iPASS"
         | "Jkopay"
         | "TWQR"
-        | "WeiXin";
+        | "WeiXin"
+        | "UberEats"
+        | "Foodpanda";
       paymentMethodId?: string | null;
       /** Format: date-time */
       pickupTime?: string | null;
@@ -20097,7 +20151,9 @@ export interface components {
         | "iPASS"
         | "Jkopay"
         | "TWQR"
-        | "WeiXin";
+        | "WeiXin"
+        | "UberEats"
+        | "Foodpanda";
       paymentMethodId?: string | null;
       /** Format: date-time */
       pickupTime?: string | null;
@@ -20195,7 +20251,9 @@ export interface components {
         | "iPASS"
         | "Jkopay"
         | "TWQR"
-        | "WeiXin";
+        | "WeiXin"
+        | "UberEats"
+        | "Foodpanda";
     };
     OrderStatsRefundedItemDto: {
       menuItemId: string;
@@ -24184,7 +24242,9 @@ export interface components {
         | "iPASS"
         | "Jkopay"
         | "TWQR"
-        | "WeiXin";
+        | "WeiXin"
+        | "UberEats"
+        | "Foodpanda";
       /** Format: date-time */
       pickupTime?: string | null;
       total: string;
@@ -25782,6 +25842,12 @@ export interface components {
       milestoneNoticeRemaining: number;
       milestoneRewards: components["schemas"]["MilestoneRewardInputDto"][];
     };
+    UpdateDeliveryPlatformStoreDto: {
+      /** @description 平台給這間門市的編號 */
+      externalStoreId: string;
+      /** @description 開啟後才會接這個平台的訂單 */
+      isEnabled: boolean;
+    };
     UpdateDiningRulesDto: {
       description?: components["schemas"]["LocalizedTextDto"];
       name?: components["schemas"]["LocalizedTextDto"];
@@ -26629,7 +26695,9 @@ export interface components {
         | "iPASS"
         | "Jkopay"
         | "TWQR"
-        | "WeiXin";
+        | "WeiXin"
+        | "UberEats"
+        | "Foodpanda";
       paymentMethodId?: string | null;
       /** Format: date-time */
       pickupTime?: string | null;
@@ -31457,6 +31525,67 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["OrganizationResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  DeliveryPlatformStoresController_list: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DeliveryPlatformStoreDto"][];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  DeliveryPlatformStoresController_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationId: string;
+        platform: components["schemas"]["DeliveryPlatform"];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateDeliveryPlatformStoreDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DeliveryPlatformStoreDto"][];
         };
       };
       /** @description Internal server error */
@@ -52941,7 +53070,17 @@ export const adminOrderListItemResponseDtoOrderStatusValues: ReadonlyArray<
 ];
 export const adminOrderListItemResponseDtoPaymentMethodValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["AdminOrderListItemResponseDto"]["paymentMethod"]
-> = ["ApplePay", "Cash", "Credit", "iPASS", "Jkopay", "TWQR", "WeiXin"];
+> = [
+  "ApplePay",
+  "Cash",
+  "Credit",
+  "iPASS",
+  "Jkopay",
+  "TWQR",
+  "WeiXin",
+  "UberEats",
+  "Foodpanda",
+];
 export const adminOrderResponseDtoModeValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["AdminOrderResponseDto"]["mode"]
 > = ["counter", "dineIn", "driveThru", "pickup"];
@@ -52958,7 +53097,17 @@ export const adminOrderResponseDtoOrderStatusValues: ReadonlyArray<
 ];
 export const adminOrderResponseDtoPaymentMethodValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["AdminOrderResponseDto"]["paymentMethod"]
-> = ["ApplePay", "Cash", "Credit", "iPASS", "Jkopay", "TWQR", "WeiXin"];
+> = [
+  "ApplePay",
+  "Cash",
+  "Credit",
+  "iPASS",
+  "Jkopay",
+  "TWQR",
+  "WeiXin",
+  "UberEats",
+  "Foodpanda",
+];
 export const adminReservationDtoAvailableTransitionsValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["AdminReservationDto"]["availableTransitions"]
 > = ["booked", "seated", "noShow", "cancelled"];
@@ -53892,7 +54041,17 @@ export const createOrderResponseDtoOrderStatusValues: ReadonlyArray<
 ];
 export const createOrderResponseDtoPaymentMethodValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["CreateOrderResponseDto"]["paymentMethod"]
-> = ["ApplePay", "Cash", "Credit", "iPASS", "Jkopay", "TWQR", "WeiXin"];
+> = [
+  "ApplePay",
+  "Cash",
+  "Credit",
+  "iPASS",
+  "Jkopay",
+  "TWQR",
+  "WeiXin",
+  "UberEats",
+  "Foodpanda",
+];
 export const createPushSubscriptionDtoLangValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["CreatePushSubscriptionDto"]["lang"]
 > = ["en", "ja", "ko", "zh-CN", "zh-TW"];
@@ -54004,6 +54163,9 @@ export const deletedRecordTableValues: ReadonlyArray<
   "attendance_holiday_substitute",
   "payroll_earning_type",
 ];
+export const deliveryPlatformValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["DeliveryPlatform"]
+> = ["UberEats", "Foodpanda"];
 export const ecpayAttemptRefundReasonValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["EcpayAttemptRefundReason"]
 > = ["duplicate", "cancelled", "amountMismatch"];
@@ -54036,7 +54198,17 @@ export const ecpayMerchantKindValues: ReadonlyArray<
 > = ["payment", "invoice"];
 export const ecpayUnmatchedPaymentDtoPaymentMethodValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["EcpayUnmatchedPaymentDto"]["paymentMethod"]
-> = ["ApplePay", "Cash", "Credit", "iPASS", "Jkopay", "TWQR", "WeiXin"];
+> = [
+  "ApplePay",
+  "Cash",
+  "Credit",
+  "iPASS",
+  "Jkopay",
+  "TWQR",
+  "WeiXin",
+  "UberEats",
+  "Foodpanda",
+];
 export const emailCampaignStatusValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["EmailCampaignStatus"]
 > = ["draft", "scheduled", "sending", "completed", "cancelled"];
@@ -54289,7 +54461,17 @@ export const kitchenOrderResponseDtoOrderStatusValues: ReadonlyArray<
 ];
 export const kitchenOrderResponseDtoPaymentMethodValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["KitchenOrderResponseDto"]["paymentMethod"]
-> = ["ApplePay", "Cash", "Credit", "iPASS", "Jkopay", "TWQR", "WeiXin"];
+> = [
+  "ApplePay",
+  "Cash",
+  "Credit",
+  "iPASS",
+  "Jkopay",
+  "TWQR",
+  "WeiXin",
+  "UberEats",
+  "Foodpanda",
+];
 export const leaderboardBoardValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["LeaderboardBoard"]
 > = ["spending", "visits", "game"];
@@ -54534,7 +54716,17 @@ export const orderReceiptResponseDtoOrderStatusValues: ReadonlyArray<
 ];
 export const orderReceiptResponseDtoPaymentMethodValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["OrderReceiptResponseDto"]["paymentMethod"]
-> = ["ApplePay", "Cash", "Credit", "iPASS", "Jkopay", "TWQR", "WeiXin"];
+> = [
+  "ApplePay",
+  "Cash",
+  "Credit",
+  "iPASS",
+  "Jkopay",
+  "TWQR",
+  "WeiXin",
+  "UberEats",
+  "Foodpanda",
+];
 export const orderRefundDtoScopeValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["OrderRefundDto"]["scope"]
 > = ["full", "partial"];
@@ -54554,7 +54746,17 @@ export const orderResponseDtoOrderStatusValues: ReadonlyArray<
 ];
 export const orderResponseDtoPaymentMethodValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["OrderResponseDto"]["paymentMethod"]
-> = ["ApplePay", "Cash", "Credit", "iPASS", "Jkopay", "TWQR", "WeiXin"];
+> = [
+  "ApplePay",
+  "Cash",
+  "Credit",
+  "iPASS",
+  "Jkopay",
+  "TWQR",
+  "WeiXin",
+  "UberEats",
+  "Foodpanda",
+];
 export const orderSortFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["OrderSortField"]
 > = [
@@ -54578,7 +54780,17 @@ export const orderStatsModeDtoModeValues: ReadonlyArray<
 > = ["counter", "dineIn", "driveThru", "pickup"];
 export const orderStatsPaymentMethodDtoPaymentMethodValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["OrderStatsPaymentMethodDto"]["paymentMethod"]
-> = ["ApplePay", "Cash", "Credit", "iPASS", "Jkopay", "TWQR", "WeiXin"];
+> = [
+  "ApplePay",
+  "Cash",
+  "Credit",
+  "iPASS",
+  "Jkopay",
+  "TWQR",
+  "WeiXin",
+  "UberEats",
+  "Foodpanda",
+];
 export const orderStatusValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["OrderStatus"]
 > = [
@@ -55575,7 +55787,17 @@ export const specialHoursAffectedOrderDtoOrderStatusValues: ReadonlyArray<
 ];
 export const specialHoursAffectedOrderDtoPaymentMethodValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["SpecialHoursAffectedOrderDto"]["paymentMethod"]
-> = ["ApplePay", "Cash", "Credit", "iPASS", "Jkopay", "TWQR", "WeiXin"];
+> = [
+  "ApplePay",
+  "Cash",
+  "Credit",
+  "iPASS",
+  "Jkopay",
+  "TWQR",
+  "WeiXin",
+  "UberEats",
+  "Foodpanda",
+];
 export const specialHoursProcessStatusValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["SpecialHoursProcessStatus"]
 > = [
@@ -55942,7 +56164,17 @@ export const userOrderResponseDtoOrderStatusValues: ReadonlyArray<
 ];
 export const userOrderResponseDtoPaymentMethodValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["UserOrderResponseDto"]["paymentMethod"]
-> = ["ApplePay", "Cash", "Credit", "iPASS", "Jkopay", "TWQR", "WeiXin"];
+> = [
+  "ApplePay",
+  "Cash",
+  "Credit",
+  "iPASS",
+  "Jkopay",
+  "TWQR",
+  "WeiXin",
+  "UberEats",
+  "Foodpanda",
+];
 export const userRoleValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["UserRole"]
 > = ["admin", "user"];

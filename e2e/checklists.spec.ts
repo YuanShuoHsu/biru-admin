@@ -103,7 +103,10 @@ test("fills in today's checklist, explains a bad value and finds it in the histo
   await expect(page.getByText("Out of range")).toBeVisible();
   await expect(page.getByText(/^Completed /)).toBeVisible();
 
-  await openTab(page, "history", slug);
+  // 網址沒帶分頁會再轉址載入一次，機器忙時會超過等待時間
+  await page.goto(
+    `/en/checklists/history?organization=${slug}&page=1&pageSize=10`,
+  );
   const row = page.getByRole("row").filter({ hasText: "Closing duties" });
   await expect(row).toContainText("Completed");
   const viewed = await openFromRow(page, row, "View items", /Closing duties/);

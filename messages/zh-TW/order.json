@@ -51,9 +51,11 @@
       "ApplePay": "Apple Pay",
       "Cash": "現金",
       "Credit": "信用卡",
+      "Foodpanda": "foodpanda",
       "iPASS": "iPASS MONEY",
       "Jkopay": "街口支付",
       "TWQR": "行動支付",
+      "UberEats": "Uber Eats",
       "WeiXin": "微信支付"
     },
     "pickupTime": {
