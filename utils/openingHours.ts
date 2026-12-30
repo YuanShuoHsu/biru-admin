@@ -1,5 +1,7 @@
 import dayjs, { type Dayjs } from "dayjs";
 
+import type { components } from "@/types/api";
+
 export const DAYS = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"] as const;
 export type Day = (typeof DAYS)[number];
 
@@ -441,6 +443,48 @@ export const getDaySchedules = (value: string, at: Dayjs): Schedule[] => {
   return getSchedules(value).filter(
     (schedule) =>
       schedule.days.includes(day) && !!schedule.startTime && !!schedule.endTime,
+  );
+};
+
+type SpecialHours = components["schemas"]["PublicSpecialHoursDto"];
+
+const ALL_DAY: PartialSchedule = {
+  days: [...DAYS],
+  startTime: "00:00",
+  endTime: "00:00",
+};
+
+const getSchedulesOn = (
+  value: string,
+  specialHours: SpecialHours[],
+  at: Dayjs,
+): PartialSchedule[] => {
+  const date = at.format("YYYY-MM-DD");
+  const special = specialHours.find(
+    ({ validFrom, validThrough }) => validFrom <= date && date <= validThrough,
+  );
+  if (special) return getDaySchedules(special.openingHours ?? "", at);
+
+  return getSchedules(value).length ? getDaySchedules(value, at) : [ALL_DAY];
+};
+
+export const isOpenAt = (
+  value: string,
+  at: Dayjs,
+  specialHours: SpecialHours[],
+): boolean => {
+  const minute = at.hour() * 60 + at.minute();
+
+  return (
+    getSchedulesOn(value, specialHours, at).some(
+      (schedule) =>
+        toMinutes(schedule.startTime) <= minute &&
+        (isOvernight(schedule) || minute < toMinutes(schedule.endTime)),
+    ) ||
+    getSchedulesOn(value, specialHours, at.subtract(1, "day")).some(
+      (schedule) =>
+        hasNextDayTail(schedule) && minute < toMinutes(schedule.endTime),
+    )
   );
 };
 

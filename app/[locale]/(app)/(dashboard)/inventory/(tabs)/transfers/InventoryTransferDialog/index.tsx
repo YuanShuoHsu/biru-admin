@@ -17,6 +17,7 @@ import {
 import TransferItemFields from "./TransferItemFields";
 
 import FormBox from "@/components/FormBox";
+import OrganizationSelectOption from "@/components/OrganizationSelectOption";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 
@@ -177,6 +178,11 @@ const InventoryTransferDialog = ({
               },
             }}
           />
+        )}
+        renderOption={({ key, ...props }, store) => (
+          <li key={key} {...props}>
+            <OrganizationSelectOption organization={store} />
+          </li>
         )}
         value={stores?.find(({ id }) => id === toOrganizationId) ?? null}
       />

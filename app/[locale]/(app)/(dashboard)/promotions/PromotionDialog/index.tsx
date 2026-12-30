@@ -24,6 +24,7 @@ import ErrorAlert from "@/components/ErrorAlert";
 import FormBox from "@/components/FormBox";
 import LocalizedTextFields from "@/components/LocalizedTextFields";
 import OpeningHoursField from "@/components/OpeningHoursField";
+import OrganizationSelectOption from "@/components/OrganizationSelectOption";
 
 import { PLATFORM_TIMEZONE } from "@/constants/timezone";
 
@@ -428,6 +429,19 @@ const PromotionDialog = ({
             label={tPromotions("organizations.label")}
           />
         )}
+        renderOption={({ key, ...props }, { id, name }) => {
+          const organization = organizations.find((store) => store.id === id);
+
+          return (
+            <li key={key} {...props}>
+              {organization ? (
+                <OrganizationSelectOption organization={organization} />
+              ) : (
+                name
+              )}
+            </li>
+          );
+        }}
         value={
           applicableOrganizationIds.length
             ? organizationOptions.filter(({ id }) =>

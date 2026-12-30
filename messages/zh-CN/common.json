@@ -66,7 +66,14 @@
   "organization": {
     "closed": "{name}（已停业）",
     "label": "门店",
-    "placeholder": "请选择您的门店"
+    "placeholder": "请选择您的门店",
+    "status": {
+      "closed": "已停业",
+      "comingSoon": "即将开业",
+      "offHours": "休息中",
+      "open": "营业中",
+      "opensOn": "{date}开业"
+    }
   },
   "pagination": {
     "labelDisplayedRows": "{from}–{to} 共 {count}",
