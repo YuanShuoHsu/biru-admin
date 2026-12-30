@@ -18,7 +18,6 @@ import { EMPLOYEE_STATUS_COLORS } from "@/constants/attendance";
 import { DEFAULT_PAGINATION_QUERY } from "@/constants/pagination";
 import { STORE_TIMEZONE } from "@/constants/timezone";
 
-import { attendanceReviewCountsKey } from "@/hooks/useAttendanceReviewCounts";
 import { useEmployeeDialogs } from "@/hooks/useEmployeeDialogs";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 import { useMonthFormat } from "@/hooks/useMonthFormat";
@@ -36,7 +35,11 @@ import type {
 } from "@/types/attendance";
 import type { Organization } from "@/types/organizations";
 
-import { fromCents, weekdayDate } from "@/utils/attendance";
+import {
+  attendanceReviewCountsKey,
+  fromCents,
+  weekdayDate,
+} from "@/utils/attendance";
 import { getHref } from "@/utils/href";
 
 dayjs.extend(utc);

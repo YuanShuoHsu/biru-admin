@@ -70,8 +70,9 @@ import {
   getAttendanceCalendarShifts,
   getAttendanceContext,
   getAttendancePunchableShifts,
-  getAttendanceRequests,
+  getAttendanceReviewCounts,
   getAttendanceShifts,
+  sumDecisionCounts,
 } from "@/utils/attendance";
 import {
   getHandbookUrl,
@@ -113,7 +114,7 @@ interface TodayContentProps {
   currency: string;
   lowStock: Promise<FetchResult<{ total: number }>>;
   organizationSlug: string;
-  pendingRequests: Promise<FetchResult<{ total: number } | null>>;
+  pendingRequests: Promise<FetchResult<number | null>>;
   stats: Promise<FetchResult<OrderStatsResponse>>;
 }
 
@@ -158,7 +159,7 @@ const TodayContent = async ({
       lowStockCount={lowStockResult.data.total}
       orderCount={sumOf(statsResult.data.buckets.map(({ orders }) => orders))}
       organizationSlug={organizationSlug}
-      pendingRequestCount={pendingRequestsResult.data?.total}
+      pendingRequestCount={pendingRequestsResult.data ?? undefined}
       revenue={sumOf(
         statsResult.data.buckets.map(({ revenue }) => revenue ?? 0),
       )}
@@ -751,16 +752,8 @@ const DashboardContent = async ({
       ),
       pendingRequests: settle(
         hasRolePermission(role, { attendanceRequest: ["read"] })
-          ? getAttendanceRequests(
-              openOrganizationSlug,
-              "org",
-              {
-                filterField: "status",
-                filterOperator: "is",
-                filterValue: "pending",
-                pageSize: 1,
-              },
-              fetchOptions,
+          ? getAttendanceReviewCounts(openOrganizationSlug, fetchOptions).then(
+              sumDecisionCounts,
             )
           : Promise.resolve(null),
       ),

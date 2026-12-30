@@ -25,8 +25,8 @@ import ErrorAlert from "@/components/ErrorAlert";
 
 import { STORE_TIMEZONE } from "@/constants/timezone";
 
-import { attendanceReviewCountsKey } from "@/hooks/useAttendanceReviewCounts";
 import { useCancelShift } from "@/hooks/useCancelShift";
+import { useEmployeeLabels } from "@/hooks/useEmployeeLabels";
 
 import {
   Add,
@@ -81,15 +81,16 @@ import {
   ATTENDANCE_CALENDAR_VIEWS,
   attendanceCalendarPath,
   attendanceCalendarRange,
+  type AttendanceCalendarView,
   attendanceOpenShiftsPath,
   attendanceOtherStoreShiftsPath,
   attendancePath,
+  attendanceReviewCountsKey,
+  type AttendanceScheduleView,
   attendanceShiftDraftsPath,
   attendanceStaffingForecastPath,
   formatScheduledShift,
   getStatutoryLeaveName,
-  type AttendanceCalendarView,
-  type AttendanceScheduleView,
 } from "@/utils/attendance";
 import { fetcher } from "@/utils/fetcher";
 import { getDaySchedules, toTimeDayjs } from "@/utils/openingHours";
@@ -329,22 +330,7 @@ const Calendar = ({
     { keepPreviousData: true },
   );
 
-  const employeeLabels = useMemo(() => {
-    const duplicateNames = new Set(
-      employees
-        .map(({ name }) => name)
-        .filter((name, index, names) => names.indexOf(name) !== index),
-    );
-
-    return new Map(
-      employees.map(({ email, id, name }) => [
-        id,
-        duplicateNames.has(name)
-          ? tAttendance("schedule.employeeWithEmail", { email, name })
-          : name,
-      ]),
-    );
-  }, [employees, tAttendance]);
+  const employeeLabels = useEmployeeLabels(employees);
 
   const employeeLabel = useCallback(
     (employeeId: string, name: string) =>

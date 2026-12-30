@@ -22,6 +22,8 @@ import NumberSpinner from "@/components/NumberSpinner";
 import { NORMAL_DAILY_WORK_HOURS } from "@/constants/attendance";
 import { STORE_TIMEZONE } from "@/constants/timezone";
 
+import { useEmployeeLabels } from "@/hooks/useEmployeeLabels";
+
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import { Delete, EventBusy } from "@mui/icons-material";
@@ -147,6 +149,7 @@ const ShiftDialog = ({
 
   const tAttendance = useTranslations("attendance");
 
+  const employeeLabels = useEmployeeLabels(employees);
   const shiftFormSchema = useShiftFormSchema();
 
   const editing = shift ?? draft;
@@ -449,9 +452,7 @@ const ShiftDialog = ({
 
   const employeeNames = (ids: string[]) =>
     format.list(
-      ids.map(
-        (id) => employees.find((employee) => employee.id === id)?.name ?? "",
-      ),
+      ids.map((id) => employeeLabels.get(id) ?? ""),
       "enumeration",
     );
 

@@ -4,6 +4,8 @@ import { useFormatter, useTranslations } from "next-intl";
 
 import ChartCard from "../ChartCard";
 
+import { ATTENDANCE_PENDING_PATH } from "@/constants/attendance";
+
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 import { useRoutes } from "@/hooks/useRoutes";
 
@@ -81,7 +83,7 @@ const Today = ({
       : [
           {
             caption: tDashboard("today.current"),
-            href: navItem("/attendance/pending/requests").to,
+            href: navItem(ATTENDANCE_PENDING_PATH).to,
             title: tDashboard("today.pendingRequests"),
             value: format.number(pendingRequestCount),
           },
