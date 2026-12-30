@@ -20,7 +20,6 @@ import {
 } from "./catalogItems";
 import {
   confirmDialog,
-  fillDate,
   fillLocalizedText,
   openDialog,
   openRowDialog,
@@ -62,7 +61,7 @@ test.describe("as the platform admin", () => {
 test.describe("as a store admin", () => {
   test.use({ storageState: storageStateOf("ADMIN") });
 
-  test("lists an item with the store's own price, sale and limits", async ({
+  test("lists an item with the store's own price and limits", async ({
     catalog: { name },
     page,
   }) => {
@@ -74,19 +73,6 @@ test.describe("as a store admin", () => {
       .getByRole("textbox", { name: "Price (optional)", exact: true })
       .fill("110");
 
-    await test.step("refuses a sale price above the price", async () => {
-      await dialog.getByRole("textbox", { name: "Sale price" }).fill("120");
-      await dialog.getByRole("button", { name: "Confirm" }).click();
-      await expect(
-        dialog.getByText(
-          "The sale price can't be higher than the regular price.",
-        ),
-      ).toBeVisible();
-    });
-
-    await dialog.getByRole("textbox", { name: "Sale price" }).fill("95");
-    await fillDate(page, dialog, "Sale starts", "01012030");
-    await fillDate(page, dialog, "Sale ends", "01312030");
     await dialog.getByRole("checkbox", { name: "Online pickup" }).uncheck();
     await dialog.getByRole("textbox", { name: "Inventory unit" }).fill("cup");
     await dialog.getByRole("textbox", { name: "Daily limit" }).fill("20");
@@ -109,7 +95,6 @@ test.describe("as a store admin", () => {
       eligibleQuantity: { maxValue: 3 },
       inventoryLevel: { unitText: "cup", value: 20 },
       price: "110.00",
-      priceSpecification: { price: "95" },
     });
   });
 
@@ -373,16 +358,13 @@ test.describe("as a store member", () => {
 test.describe("as a platform admin", () => {
   test.use({ storageState: storageStateOf("PLATFORM_ADMIN") });
 
-  test("sets an item's brand price and brand sale", async ({
+  test("sets an item's brand price", async ({
     catalog: { itemId, name, sectionId },
     page,
   }) => {
     await page.goto(`/en/catalog/sections/${sectionId}`);
     const dialog = await openRowDialog(page, name, "Edit item");
     await dialog.getByRole("textbox", { name: "Suggested price" }).fill("150");
-    await dialog.getByRole("textbox", { name: "Brand sale price" }).fill("125");
-    await fillDate(page, dialog, "Sale starts", "01012030");
-    await fillDate(page, dialog, "Sale ends", "01312030");
     await confirmDialog(page, "Edit item");
 
     const saved = await getJson<CatalogItem>(
@@ -390,11 +372,8 @@ test.describe("as a platform admin", () => {
       `${API_URL}/api/catalog/items/${itemId}`,
     );
     expect(saved).toMatchObject({
-      priceSpecification: { price: "125" },
       suggestedPrice: "150.00",
     });
-    expect(saved.priceSpecification?.validFrom).toBeTruthy();
-    expect(saved.priceSpecification?.validThrough).toBeTruthy();
   });
 
   test("sets a modifier's brand price adjustment", async ({

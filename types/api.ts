@@ -13837,7 +13837,6 @@ export interface components {
       nutrition?: components["schemas"]["NutritionInformationDto"] | null;
       /** @description null 為品牌品項，有值為該門市的獨家品項 */
       ownerOrganizationId: string | null;
-      priceSpecification: components["schemas"]["PriceSpecificationDto"] | null;
       /** @description 推薦的溫度細項；未設定為 null */
       recommendedServingTemperatureLevel?:
         | components["schemas"]["ServingTemperatureLevel"]
@@ -13909,7 +13908,6 @@ export interface components {
       nutrition?: components["schemas"]["NutritionInformationDto"] | null;
       /** @description null 為品牌品項，有值為該門市的獨家品項 */
       ownerOrganizationId: string | null;
-      priceSpecification: components["schemas"]["PriceSpecificationDto"] | null;
       /** @description 推薦的溫度細項；未設定為 null */
       recommendedServingTemperatureLevel?:
         | components["schemas"]["ServingTemperatureLevel"]
@@ -14761,10 +14759,6 @@ export interface components {
        */
       name: components["schemas"]["LocalizedTextDto"];
       nutrition?: components["schemas"]["NutritionInformationDto"];
-      /** @description 品牌促銷價；只套用在跟隨品牌售價的門市 */
-      priceSpecification?:
-        | components["schemas"]["PriceSpecificationDto"]
-        | null;
       /** @description 推薦的溫度細項；須屬於可供應的冷熱，否則存 null */
       recommendedServingTemperatureLevel?:
         | components["schemas"]["ServingTemperatureLevel"]
@@ -15337,13 +15331,10 @@ export interface components {
         | components["schemas"]["QuantitativeValuePatchDto"]
         | null;
       /**
-       * @description 本店售價；null 代表跟隨目錄品項的建議售價與品牌促銷價
+       * @description 本店售價；null 代表跟隨目錄品項的建議售價
        * @example 150.00
        */
       price?: string | null;
-      priceSpecification?:
-        | components["schemas"]["PriceSpecificationDto"]
-        | null;
     };
     CreateManualPrintJobDto: {
       copies: number;
@@ -15896,10 +15887,6 @@ export interface components {
        */
       name: components["schemas"]["LocalizedTextDto"];
       nutrition?: components["schemas"]["NutritionInformationDto"];
-      /** @description 品牌促銷價；只套用在跟隨品牌售價的門市 */
-      priceSpecification?:
-        | components["schemas"]["PriceSpecificationDto"]
-        | null;
       /** @description 推薦的溫度細項；須屬於可供應的冷熱，否則存 null */
       recommendedServingTemperatureLevel?:
         | components["schemas"]["ServingTemperatureLevel"]
@@ -18850,7 +18837,7 @@ export interface components {
       addressRegion: string;
       /** @description 門市可自建獨家品項、分類與客製選項 */
       allowLocalMenuItems: boolean;
-      /** @description 門市可自訂售價、促銷價與客製選項加價 */
+      /** @description 門市可自訂售價與客製選項加價 */
       allowLocalPricing: boolean;
       /** @description 目前使用者可編輯組織資料 */
       canUpdate: boolean;
@@ -19071,9 +19058,6 @@ export interface components {
       price?: string | null;
       /** @description price 的幣別；來自店家設定 */
       priceCurrency: string;
-      priceSpecification?:
-        | components["schemas"]["PriceSpecificationDto"]
-        | null;
       /** Format: date-time */
       updatedAt: string;
     };
@@ -19785,9 +19769,6 @@ export interface components {
       price?: string | null;
       /** @description price 的幣別；來自店家設定 */
       priceCurrency: string;
-      priceSpecification?:
-        | components["schemas"]["PriceSpecificationDto"]
-        | null;
       /** @description 啟用中的自動促銷，含還沒開始、不在時段內與只限會員的；下單只套符合條件的最低價。作為套餐選項時不套用 */
       promotions: components["schemas"]["OrderMenuPromotionResponseDto"][];
       /** Format: date-time */
@@ -19801,7 +19782,7 @@ export interface components {
       isMemberOnly: boolean;
       /** @description 依請求語系的促銷名稱 */
       name: string;
-      /** @description 套用後每份的價格，不含客製與加購；一定低於 offer.price，但可能高於 priceSpecification 的價格 */
+      /** @description 套用後每份的價格，不含客製與加購；一定低於 offer.price */
       price: string;
       /** Format: date-time */
       validFrom: string | null;
@@ -20293,7 +20274,7 @@ export interface components {
       addressRegion: string;
       /** @description 門市可自建獨家品項、分類與客製選項 */
       allowLocalMenuItems: boolean;
-      /** @description 門市可自訂售價、促銷價與客製選項加價 */
+      /** @description 門市可自訂售價與客製選項加價 */
       allowLocalPricing: boolean;
       /**
        * Format: date-time
@@ -20383,7 +20364,7 @@ export interface components {
       addressRegion: string;
       /** @description 門市可自建獨家品項、分類與客製選項 */
       allowLocalMenuItems: boolean;
-      /** @description 門市可自訂售價、促銷價與客製選項加價 */
+      /** @description 門市可自訂售價與客製選項加價 */
       allowLocalPricing: boolean;
       /**
        * Format: date-time
@@ -21663,20 +21644,6 @@ export interface components {
     PreviewOrderRefundDto: {
       /** @description 退款品項與數量；省略代表整單全額退款。金額由後端依原單價計算，不接受自訂金額，否則湊不出合法的發票折讓明細 */
       items?: components["schemas"]["RefundItemInputDto"][];
-    };
-    PriceSpecificationDto: {
-      /** @example 150.00 */
-      price: string;
-      /**
-       * @description 促銷開始日（平台時區，含當天）
-       * @example 2025-06-01
-       */
-      validFrom?: string;
-      /**
-       * @description 促銷結束日（平台時區，含當天）
-       * @example 2025-06-30
-       */
-      validThrough?: string;
     };
     /** @enum {string} */
     PrintCopy: "original" | "reprint";
@@ -24475,8 +24442,6 @@ export interface components {
       listed: boolean;
       menuItemId: string;
       offer: components["schemas"]["OfferResponseDto"] | null;
-      /** @description 本店的促銷價高於原價，前台顯示與下單都不套用；品牌調降建議售價後會發生 */
-      promoPriceIgnored: boolean;
     };
     StoreCatalogItemListResponseDto: {
       data: components["schemas"]["StoreCatalogItemResponseDto"][];
@@ -24500,7 +24465,6 @@ export interface components {
       name: components["schemas"]["LocalizedTextDto"];
       /** @description null 為品牌品項，有值為該門市的獨家品項 */
       ownerOrganizationId: string | null;
-      priceSpecification: components["schemas"]["PriceSpecificationDto"] | null;
       sortOrder: number;
       /** @example 150.00 */
       suggestedPrice: string | null;
@@ -25645,10 +25609,6 @@ export interface components {
        */
       name?: components["schemas"]["LocalizedTextDto"];
       nutrition?: components["schemas"]["NutritionInformationDto"];
-      /** @description 品牌促銷價；只套用在跟隨品牌售價的門市 */
-      priceSpecification?:
-        | components["schemas"]["PriceSpecificationDto"]
-        | null;
       /** @description 推薦的溫度細項；須屬於可供應的冷熱，否則存 null */
       recommendedServingTemperatureLevel?:
         | components["schemas"]["ServingTemperatureLevel"]
@@ -26013,13 +25973,10 @@ export interface components {
     };
     UpdateListingOfferDto: {
       /**
-       * @description 本店售價；null 代表跟隨目錄品項的建議售價與品牌促銷價
+       * @description 本店售價；null 代表跟隨目錄品項的建議售價
        * @example 150.00
        */
       price?: string | null;
-      priceSpecification?:
-        | components["schemas"]["PriceSpecificationDto"]
-        | null;
     };
     UpdateMemberShowcaseDto: {
       /** @description 是否顯示在官網「關於我們」的團隊介紹 */
@@ -26083,9 +26040,6 @@ export interface components {
         | null;
       /** @example 150.00 */
       price?: string;
-      priceSpecification?:
-        | components["schemas"]["PriceSpecificationDto"]
-        | null;
     };
     UpdateOperatingCostDto: {
       /** @description personnel 是人事成本的預估，只用在該月沒有任何已發布薪資單時 */
@@ -26110,7 +26064,7 @@ export interface components {
     UpdateOrganizationMenuSettingsDto: {
       /** @description 門市可自建獨家品項、分類與客製選項 */
       allowLocalMenuItems?: boolean;
-      /** @description 門市可自訂售價、促銷價與客製選項加價；關閉時沿用品牌建議售價與品牌促銷 */
+      /** @description 門市可自訂售價與客製選項加價；關閉時沿用品牌建議售價 */
       allowLocalPricing?: boolean;
     };
     UpdateOrganizationOpeningDto: {

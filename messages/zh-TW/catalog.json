@@ -163,19 +163,6 @@
       "moveUp": "上移",
       "remove": "移除"
     },
-    "priceSpecification": {
-      "price": {
-        "helperText": "只套用在跟隨品牌售價的門市",
-        "label": "品牌促銷價",
-        "placeholder": "請輸入品牌促銷價"
-      },
-      "validFrom": {
-        "label": "促銷開始"
-      },
-      "validThrough": {
-        "label": "促銷結束"
-      }
-    },
     "recommendedSpiceLevel": {
       "helperText": "只在點餐時標示「推薦」，不自動帶入；要是這個商品連結的群組裡可選的辣度",
       "label": "推薦辣度",
