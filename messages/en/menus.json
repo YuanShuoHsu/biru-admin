@@ -51,7 +51,7 @@
       "wifiNote": "Lines about Wi-Fi only appear for stores that have Wi-Fi set up."
     },
     "description": {
-      "helperText": "Put # tags on the first line, section titles inside 【】, and leave a blank line between sections.",
+      "helperText": "Put # tags on the first line, section titles inside 【】, and leave a blank line between sections. The first section shows right on the ordering page; the rest is behind \"Read all\", so put the most important rules first.",
       "label": "Content",
       "placeholder": "One rule per line"
     },
