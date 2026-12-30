@@ -1,9 +1,13 @@
-import { type APIRequestContext, expect, test } from "@playwright/test";
+import {
+  type APIRequestContext,
+  type Locator,
+  expect,
+  test,
+} from "@playwright/test";
 import { randomUUID } from "node:crypto";
 
 import type {
   EmailCampaign,
-  EmailCampaignAudience,
   EmailCampaignListResponse,
 } from "@/types/emailCampaigns";
 
@@ -27,6 +31,18 @@ const findCampaign = async (
 ): Promise<EmailCampaign | undefined> =>
   (await getJson<EmailCampaignListResponse>(request, CAMPAIGNS_URL)).data.find(
     (campaign) => campaign.subject["zh-TW"] === subject,
+  );
+
+const confirmationOf = (dialog: Locator) =>
+  dialog.getByRole("textbox", { name: /^Type the number of recipients/ });
+
+// 其他測試會同時增加訂閱的會員，以對話框顯示的人數為準
+const recipientsOf = async (dialog: Locator) =>
+  Number(
+    await confirmationOf(dialog).evaluate(
+      (input) =>
+        (input as HTMLInputElement).labels?.[0].textContent.match(/\d+/)?.[0],
+    ),
   );
 
 test.describe("as a platform admin", () => {
@@ -81,25 +97,16 @@ test.describe("as a platform admin", () => {
     });
 
     await test.step("schedule", async () => {
-      const { recipients } = await getJson<EmailCampaignAudience>(
-        page.request,
-        `${CAMPAIGNS_URL}/audience`,
-      );
       const dialog = await openRowDialog(page, subject, "Send campaign");
       await fillDate(page, dialog, "Send at", dateDigits(addDays(today(), 7)));
       await fillTime(page, dialog, "Send at", "1000");
-      const confirmation = dialog.getByRole("textbox", {
-        name: /^Type the number of recipients/,
-      });
+      const recipients = await recipientsOf(dialog);
+      const confirmation = confirmationOf(dialog);
       await confirmation.fill(String(recipients + 1));
       await dialog.getByRole("button", { name: "Confirm" }).click();
       await expect(confirmation).toHaveAttribute("aria-invalid", "true");
 
-      const expected = await confirmation.evaluate(
-        (input) =>
-          (input as HTMLInputElement).labels?.[0].textContent.match(/\d+/)?.[0],
-      );
-      await confirmation.fill(expected ?? "");
+      await confirmation.fill(String(recipients));
       await confirmDialog(page, "Send campaign");
       await expect(rowOf(page, subject)).toContainText("Scheduled");
     });
@@ -116,6 +123,53 @@ test.describe("as a platform admin", () => {
       await expect(rowOf(page, subject)).toHaveCount(0);
       expect(await findCampaign(page.request, subject)).toBeUndefined();
     });
+  });
+
+  // e2e.yml 把每日上限設成 1 封，訂閱的會員有 3 位，所以會停在寄到一半
+  test("stops a campaign while it is being sent", async ({
+    page,
+    playwright,
+  }) => {
+    test.slow();
+
+    for (const role of ["OWNER", "ADMIN", "MEMBER"] as const) {
+      const member = await playwright.request.newContext({
+        extraHTTPHeaders: { origin: "http://localhost:3002" },
+        storageState: storageStateOf(role),
+      });
+      const subscribed = await member.post(`${API_URL}/api/auth/update-user`, {
+        data: { emailSubscribed: true },
+      });
+      expect(subscribed.ok(), await subscribed.text()).toBe(true);
+      await member.dispose();
+    }
+
+    const subject = `E2E 停止寄送 ${randomUUID().slice(0, 8)}`;
+    await page.goto("/en/email-campaigns");
+    const draft = await openDialog(page, "New campaign");
+    await draft.getByRole("textbox", { name: "Subject" }).fill(subject);
+    await draft.getByRole("textbox", { name: "Body" }).fill("新門市開幕了");
+    await confirmDialog(page, "New campaign");
+
+    const dialog = await openRowDialog(page, subject, "Send campaign");
+    await confirmationOf(dialog).fill(String(await recipientsOf(dialog)));
+    await confirmDialog(page, "Send campaign");
+    // 每分鐘的排程開始寄之後，畫面自己更新
+    await expect(rowOf(page, subject)).toContainText("Sending", {
+      timeout: 100_000,
+    });
+    await expect(rowOf(page, subject)).toContainText(/[01] of \d+ sent/);
+
+    await openRowDialog(page, subject, "Stop sending");
+    await confirmDialog(page, "Stop sending");
+    await expect(rowOf(page, subject)).toContainText("Stopped");
+    await expect(
+      rowOf(page, subject).getByRole("button", { name: "Stop sending" }),
+    ).toHaveCount(0);
+    const stopped = await findCampaign(page.request, subject);
+    expect(stopped?.status).toBe("cancelled");
+    expect(stopped?.deliveries.total).toBeGreaterThanOrEqual(3);
+    expect(stopped?.deliveries.sent).toBeLessThanOrEqual(1);
   });
 });
 
