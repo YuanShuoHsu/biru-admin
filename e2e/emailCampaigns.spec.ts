@@ -117,6 +117,31 @@ test.describe("as a platform admin", () => {
       expect(await findCampaign(page.request, subject)).toBeUndefined();
     });
   });
+
+  test("stops a campaign while it is being sent", async ({
+    page,
+  }, testInfo) => {
+    // 測試環境不跑排程，寄到一半的信由 biru-api 的 scripts/seed-e2e.ts 建立
+    const subject = `E2E sending ${testInfo.project.name}-${testInfo.retry}`;
+    await page.goto("/en/email-campaigns");
+    const campaign = rowOf(page, subject);
+    await expect(campaign).toContainText("Sending");
+    await expect(campaign).toContainText(/1 of \d+ sent/);
+
+    await openRowDialog(page, subject, "Stop sending");
+    await confirmDialog(page, "Stop sending");
+    await expect(campaign).toContainText("Stopped");
+    await expect(
+      campaign.getByRole("button", { name: "Stop sending" }),
+    ).toHaveCount(0);
+
+    const stopped = await findCampaign(page.request, subject);
+    expect(stopped).toMatchObject({
+      deliveries: { sent: 1 },
+      status: "cancelled",
+    });
+    expect(stopped?.deliveries.total).toBeGreaterThan(1);
+  });
 });
 
 test.describe("as a store owner", () => {
