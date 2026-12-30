@@ -237,6 +237,13 @@ const theme = createTheme({
         }),
       },
     },
+    MuiListSubheader: {
+      styleOverrides: {
+        sticky: {
+          backgroundImage: "var(--Paper-overlay)",
+        },
+      },
+    },
     MuiOutlinedInput: {
       styleOverrides: {
         root: ({ theme }) => ({

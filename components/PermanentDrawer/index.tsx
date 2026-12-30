@@ -8,7 +8,7 @@ import NestedList from "@/components/TemporaryDrawer/NestedList";
 
 import { DRAWER_WIDTH, PERMANENT_DRAWER_BREAKPOINT } from "@/constants/drawer";
 
-import { Drawer } from "@mui/material";
+import { Drawer, Toolbar } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
 const StyledDrawer = styled(Drawer)(({ theme }) => ({
@@ -28,6 +28,7 @@ const StyledDrawer = styled(Drawer)(({ theme }) => ({
 
 const PermanentDrawer = () => (
   <StyledDrawer variant="permanent">
+    <Toolbar />
     <Suspense>
       <NestedList />
     </Suspense>

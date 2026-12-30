@@ -20,7 +20,7 @@ import { useNavChildren } from "@/hooks/useNavChildren";
 import { useRoutes } from "@/hooks/useRoutes";
 import { useSession } from "@/hooks/useSession";
 
-import { List, ListSubheader, Toolbar } from "@mui/material";
+import { List, ListSubheader } from "@mui/material";
 
 import type { NavGroup } from "@/types/navItem";
 
@@ -162,13 +162,7 @@ const NestedList = () => {
 
   return (
     <nav aria-label={tAppBar("navigation")}>
-      <List
-        subheader={
-          <ListSubheader component="div" disableSticky>
-            <Toolbar />
-          </ListSubheader>
-        }
-      >
+      <List>
         {navGroups.map(({ items, label }, groupIndex) => (
           <Fragment key={label || items[0]?.path || groupIndex}>
             {groupIndex > 0 && <DividerSlot level={0} />}
