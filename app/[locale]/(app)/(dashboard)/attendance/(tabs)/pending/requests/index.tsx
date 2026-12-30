@@ -15,7 +15,6 @@ import EmptyCell, { renderEmptyableCell } from "@/components/EmptyCell";
 import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
 import { DEFAULT_PAGE_SIZE, getPageSizeOptions } from "@/constants/pagination";
 
-import { attendanceReviewCountsKey } from "@/hooks/useAttendanceReviewCounts";
 import { useDataGridQueryState } from "@/hooks/useDataGridQueryState";
 import {
   useDateFilterOperators,
@@ -49,6 +48,7 @@ import type { Organization } from "@/types/organizations";
 
 import {
   attendancePath,
+  attendanceReviewCountsKey,
   formatShiftSwap,
   getReviewReason,
   getStatutoryLeaveName,

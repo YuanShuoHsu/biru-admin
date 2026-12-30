@@ -22,7 +22,6 @@ import {
   useEnumFilterOperators,
   useStringFilterOperators,
 } from "@/hooks/useFilterOperators";
-import { attendanceReviewCountsKey } from "@/hooks/useAttendanceReviewCounts";
 import { useCsvDownload } from "@/hooks/useCsvDownload";
 import { useRowSelection } from "@/hooks/useRowSelection";
 
@@ -60,7 +59,7 @@ import type {
 import type { FilterOperator, SortDirection } from "@/types/dataGrid";
 import type { Organization } from "@/types/organizations";
 
-import { attendancePath } from "@/utils/attendance";
+import { attendancePath, attendanceReviewCountsKey } from "@/utils/attendance";
 import {
   getDataGridFilterSortParams,
   getDataGridSearchParams,
