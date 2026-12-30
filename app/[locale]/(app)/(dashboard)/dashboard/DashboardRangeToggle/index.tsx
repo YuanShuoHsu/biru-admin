@@ -4,14 +4,12 @@ import { startTransition, useOptimistic } from "react";
 
 import { useTranslations } from "next-intl";
 
-import {
-  DASHBOARD_RANGES,
-  type DashboardRange,
-} from "@/app/[locale]/(app)/(dashboard)/dashboard/definitions";
+import { DASHBOARD_RANGES, type DashboardRange } from "../definitions";
 
 import { usePathname, useRouter } from "@/i18n/navigation";
 
 import {
+  Stack,
   ToggleButton,
   ToggleButtonGroup,
   styled,
@@ -22,6 +20,9 @@ const StyledToggleButtonGroup = styled(ToggleButtonGroup)(({ theme }) => ({
   backgroundColor: theme.vars.palette.background.paper,
 
   [`& .${toggleButtonGroupClasses.grouped}`]: {
+    flex: "1 0 auto",
+    width: "auto",
+    whiteSpace: "nowrap",
     transition: theme.transitions.create([
       "background-color",
       "border-color",
@@ -31,12 +32,10 @@ const StyledToggleButtonGroup = styled(ToggleButtonGroup)(({ theme }) => ({
 
   [theme.breakpoints.up("sm")]: {
     width: "auto",
-
-    [`& .${toggleButtonGroupClasses.grouped}`]: {
-      width: "auto",
-    },
   },
 }));
+
+const ScrollStack = styled(Stack)({ overflowX: "auto" });
 
 interface DashboardRangeToggleProps {
   organizationSlug: string;
@@ -75,20 +74,22 @@ const DashboardRangeToggle = ({
   };
 
   return (
-    <StyledToggleButtonGroup
-      data-pending={isPending ? "" : undefined}
-      exclusive
-      fullWidth
-      onChange={handleChange}
-      size="small"
-      value={optimisticRange}
-    >
-      {(Object.keys(DASHBOARD_RANGES) as DashboardRange[]).map((value) => (
-        <ToggleButton key={value} value={value}>
-          {tDashboard(`stats.period.${value}`)}
-        </ToggleButton>
-      ))}
-    </StyledToggleButtonGroup>
+    <ScrollStack direction="row">
+      <StyledToggleButtonGroup
+        data-pending={isPending ? "" : undefined}
+        exclusive
+        fullWidth
+        onChange={handleChange}
+        size="small"
+        value={optimisticRange}
+      >
+        {(Object.keys(DASHBOARD_RANGES) as DashboardRange[]).map((value) => (
+          <ToggleButton key={value} value={value}>
+            {tDashboard(`stats.period.${value}`)}
+          </ToggleButton>
+        ))}
+      </StyledToggleButtonGroup>
+    </ScrollStack>
   );
 };
 

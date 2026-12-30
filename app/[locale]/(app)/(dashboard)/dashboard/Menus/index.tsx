@@ -45,7 +45,7 @@ const Menus = ({
   const tMenus = useTranslations("menus");
   const tOrder = useTranslations("order");
 
-  const { chartColor, countAxis, periodLabel, warningColor } =
+  const { chartColor, countXAxis, periodLabel, warningColor } =
     useDashboardCharts(range);
 
   const reportHref =
@@ -114,7 +114,7 @@ const Menus = ({
                 },
               ]}
               gradientId="top-items"
-              xAxis={[countAxis]}
+              xAxis={[countXAxis]}
               yAxis={[
                 {
                   data: topItems.map(({ id }) => id),
@@ -149,7 +149,7 @@ const Menus = ({
                 },
               ]}
               gradientId="slow-items"
-              xAxis={[countAxis]}
+              xAxis={[countXAxis]}
               yAxis={[
                 {
                   data: slowItems.map(({ id }) => id),
@@ -184,7 +184,7 @@ const Menus = ({
                 },
               ]}
               gradientId="top-modifiers"
-              xAxis={[countAxis]}
+              xAxis={[countXAxis]}
               yAxis={[
                 {
                   data: modifiers.map(({ modifierId }) => modifierId),
@@ -219,7 +219,7 @@ const Menus = ({
                 },
               ]}
               gradientId="sweetness-levels"
-              xAxis={[countAxis]}
+              xAxis={[countXAxis]}
               yAxis={[
                 {
                   data: sweetnessLevels.map(({ label }) => label),
@@ -257,7 +257,7 @@ const Menus = ({
                 },
               ]}
               gradientId="serving-temperature-levels"
-              xAxis={[countAxis]}
+              xAxis={[countXAxis]}
               yAxis={[
                 {
                   data: servingTemperatureLevels.map(({ label }) => label),

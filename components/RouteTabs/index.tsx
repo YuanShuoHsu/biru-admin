@@ -34,7 +34,8 @@ const RouteTabs = ({ activePath, ariaLabel, tabs }: RouteTabsProps) => {
   const navItem = useRoutes();
 
   const value =
-    tabs.find(({ path }) => (activePath ?? pathname).startsWith(path))?.path ||
+    tabs.findLast(({ path }) => (activePath ?? pathname).startsWith(path))
+      ?.path ||
     tabs[0]?.path ||
     false;
 

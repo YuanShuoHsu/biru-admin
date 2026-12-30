@@ -15,7 +15,7 @@ test("shows the dashboard", async ({ page }) => {
     "E2E Store",
   );
   await expect(
-    page.getByRole("heading", { name: "Total Orders" }),
+    page.getByRole("heading", { name: "Orders to Handle" }),
   ).toBeVisible();
   await expectNoErrorScreen(page);
 });

@@ -1,5 +1,9 @@
 {
   "label": "Dashboard",
+  "tabs": {
+    "today": "Today",
+    "stats": "Business stats"
+  },
   "stats": {
     "totalOrders": "Total Orders",
     "totalUsers": "Total Users",
@@ -14,6 +18,7 @@
       "365d": "Last 12 months"
     },
     "periodAdded": "{period} +{count, number}",
+    "periodRevenue": "Revenue, {period}",
     "revenue": "Revenue",
     "discount": "Discounts"
   },
@@ -65,14 +70,17 @@
     "empty": "No shifts scheduled",
     "next": "Next shift"
   },
-  "today": {
-    "revenue": "Today's Revenue",
+  "currentStatus": {
+    "label": "Right now",
     "activeOrders": "Orders to Handle",
     "pendingRequests": "Requests to Review",
-    "lowStock": "Low-Stock Ingredients",
-    "current": "Right now",
-    "shifts": "Working Today",
-    "shiftsValue": "{count, number} {count, plural, one {person} other {people}}"
+    "lowStock": "Low-Stock Ingredients"
   },
-  "moreCharts": "More charts"
+  "todayShifts": {
+    "label": "Working Today",
+    "value": "{count, number} {count, plural, one {person} other {people}}"
+  },
+  "today": {
+    "empty": "Nothing to handle right now"
+  }
 }

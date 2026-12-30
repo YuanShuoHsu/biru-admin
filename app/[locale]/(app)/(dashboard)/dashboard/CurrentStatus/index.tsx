@@ -6,7 +6,6 @@ import ChartCard from "../ChartCard";
 
 import { ATTENDANCE_PENDING_PATH } from "@/constants/attendance";
 
-import { useFormatMoney } from "@/hooks/useFormatMoney";
 import { useRoutes } from "@/hooks/useRoutes";
 
 import { Grid, Typography } from "@mui/material";
@@ -24,29 +23,22 @@ export type ActiveOrderCounts = Record<
   number
 >;
 
-interface TodayProps {
+interface CurrentStatusProps {
   activeOrders?: ActiveOrderCounts;
-  currency?: string;
   loading?: boolean;
   lowStockCount?: number;
-  orderCount?: number;
   organizationSlug?: string;
   pendingRequestCount?: number;
-  revenue?: number;
 }
 
-const Today = ({
+const CurrentStatus = ({
   activeOrders,
-  currency = "",
   loading = false,
   lowStockCount = 0,
-  orderCount = 0,
   organizationSlug,
   pendingRequestCount,
-  revenue = 0,
-}: TodayProps) => {
+}: CurrentStatusProps) => {
   const format = useFormatter();
-  const formatMoney = useFormatMoney();
 
   const tCommon = useTranslations("common");
   const tDashboard = useTranslations("dashboard");
@@ -56,21 +48,12 @@ const Today = ({
 
   const cards = [
     {
-      caption: tOrders("kitchen.orderCount", { count: orderCount }),
-      href: getHref("/dashboard", {
-        organization: organizationSlug,
-        range: "today",
-      }),
-      title: tDashboard("today.revenue"),
-      value: formatMoney(revenue, currency),
-    },
-    {
       caption: ACTIVE_ORDER_STATUSES.map(
         (status) =>
           `${tOrders(`status.${status}`)} ${format.number(activeOrders?.[status] ?? 0)}`,
       ).join(tCommon("delimiter")),
       href: navItem("/orders/board").to,
-      title: tDashboard("today.activeOrders"),
+      title: tDashboard("currentStatus.activeOrders"),
       value: format.number(
         ACTIVE_ORDER_STATUSES.reduce(
           (total, status) => total + (activeOrders?.[status] ?? 0),
@@ -82,42 +65,45 @@ const Today = ({
       ? []
       : [
           {
-            caption: tDashboard("today.current"),
             href: navItem(ATTENDANCE_PENDING_PATH).to,
-            title: tDashboard("today.pendingRequests"),
+            title: tDashboard("currentStatus.pendingRequests"),
             value: format.number(pendingRequestCount),
           },
         ]),
     {
-      caption: tDashboard("today.current"),
       href: getHref("/inventory/ingredients", {
         lowStock: "true",
         organization: organizationSlug,
       }),
-      title: tDashboard("today.lowStock"),
+      title: tDashboard("currentStatus.lowStock"),
       value: format.number(lowStockCount),
     },
   ];
 
   return (
-    <Grid container spacing={2}>
-      {cards.map(({ caption, href, title, value }) => (
-        <Grid key={title} size={{ xs: 6, md: "grow" }}>
-          <ChartCard
-            href={href}
-            loading={loading}
-            period={caption}
-            title={title}
-            value={
-              <Typography component="p" variant="h4">
-                {value}
-              </Typography>
-            }
-          />
-        </Grid>
-      ))}
-    </Grid>
+    <>
+      <Typography component="h2" variant="h6">
+        {tDashboard("currentStatus.label")}
+      </Typography>
+      <Grid container spacing={2}>
+        {cards.map(({ caption, href, title, value }, index) => (
+          <Grid key={title} size={{ xs: index ? "grow" : 12, md: "grow" }}>
+            <ChartCard
+              href={href}
+              loading={loading}
+              period={caption}
+              title={title}
+              value={
+                <Typography component="p" variant="h4">
+                  {value}
+                </Typography>
+              }
+            />
+          </Grid>
+        ))}
+      </Grid>
+    </>
   );
 };
 
-export default Today;
+export default CurrentStatus;
