@@ -21,7 +21,7 @@ import {
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
-import { quantGridCloseModelValues } from "@/types/api";
+import { quantGridCloseModelValues } from "@/types/quantApi";
 import type { GridConfig, QuantBot, StopQuantBotDto } from "@/types/quant";
 
 type CloseModel = GridConfig["closeModel"];

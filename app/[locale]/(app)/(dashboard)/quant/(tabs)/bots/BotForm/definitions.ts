@@ -8,7 +8,7 @@ import {
   quantAiModelValues,
   quantFuturesGridStopTypeValues,
   quantGridStopTypeValues,
-} from "@/types/api";
+} from "@/types/quantApi";
 import type {
   AiConfig,
   DcaConfig,

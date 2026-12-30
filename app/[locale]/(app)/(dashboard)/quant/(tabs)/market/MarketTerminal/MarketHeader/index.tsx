@@ -16,7 +16,7 @@ import {
 } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
-import { quantMarketTypeValues } from "@/types/api";
+import { quantMarketTypeValues } from "@/types/quantApi";
 import type {
   QuantMarket,
   QuantMarketType,

@@ -7,7 +7,7 @@ import { useSWRConfig } from "swr";
 
 import { isQuantAccountKey } from "../../useQuantCredentials";
 
-import { quantSocket } from "@/app/socket";
+import { quantSocket } from "@/app/quantSocket";
 
 import type { QuantAccountEvent } from "@/types/quant";
 

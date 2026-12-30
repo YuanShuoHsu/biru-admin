@@ -18,7 +18,7 @@ import {
   Typography,
 } from "@mui/material";
 
-import { quantCandleIntervalValues } from "@/types/api";
+import { quantCandleIntervalValues } from "@/types/quantApi";
 import type {
   BacktestResult,
   QuantBotType,

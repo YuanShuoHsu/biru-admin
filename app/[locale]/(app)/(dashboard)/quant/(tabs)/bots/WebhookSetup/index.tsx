@@ -6,7 +6,7 @@ import { Alert, Stack, Typography } from "@mui/material";
 
 import CopyField from "@/components/CopyField";
 
-const API_URL = process.env.NEXT_PUBLIC_NEST_URL;
+const API_URL = process.env.NEXT_PUBLIC_QUANT_URL;
 
 const webhookUrl = (botId: string) => `${API_URL}/api/quant/webhooks/${botId}`;
 

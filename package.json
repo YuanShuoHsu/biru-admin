@@ -12,7 +12,8 @@
     "format:check": "prettier . --check",
     "prepare": "husky",
     "test:e2e": "playwright test",
-    "codegen": "openapi-typescript http://localhost:3001/api-json --enum-values --alphabetize -o types/api.ts"
+    "codegen": "openapi-typescript http://localhost:3001/api-json --enum-values --alphabetize -o types/api.ts",
+    "codegen:quant": "openapi-typescript http://localhost:3004/api-json --enum-values --alphabetize -o types/quantApi.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.5.0",

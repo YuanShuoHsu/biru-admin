@@ -47,7 +47,7 @@ import {
 } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
-import { quantCandleIntervalValues } from "@/types/api";
+import { quantCandleIntervalValues } from "@/types/quantApi";
 import type { QuantCandle, QuantCandleInterval } from "@/types/quant";
 
 import { fetcher } from "@/utils/fetcher";

@@ -105,7 +105,7 @@
       "request": {
         "title": "Claude Code decisions",
         "pending": "Waiting for local Claude Code; voided if there is no reply by {time}.",
-        "noResponse": "Claude Code did not reply in time, so nothing was done on this candle. Check that biru-api is running and Claude Code is logged in.",
+        "noResponse": "Claude Code did not reply in time, so nothing was done on this candle. Check that the quant service is running and Claude Code is logged in.",
         "empty": "No requests yet. The first one is sent at the next candle close."
       }
     },
@@ -395,7 +395,7 @@
       "webhook": {
         "orderAmount": "Buy amount when the signal has none"
       },
-      "localLiveNote": "This bot runs on your local biru-api: while biru-api is off or your computer sleeps it makes no decisions and does not check stop-loss / take-profit, which only run at the market price once it restarts. Create live bots that need constant protection in production.",
+      "localLiveNote": "This bot runs on your local quant service: while it is off or your computer sleeps it makes no decisions and does not check stop-loss / take-profit, which only run at the market price once it restarts. For live trading that needs constant protection, use a grid bot, which Pionex runs.",
       "futuresAiLiveNote": "Live trading places orders in your Pionex futures account. The pair must have no position or open orders before starting, and starting sets it to isolated margin with the bot's leverage. Don't trade this pair manually on Pionex while the bot runs; it stops if the position no longer matches."
     },
     "futuresGridOperation": {
@@ -869,7 +869,7 @@
       "bound": "Claude Code ••••{last4} · last seen {lastUsed}",
       "local": {
         "label": "Claude Code: deciding locally",
-        "description": "biru-api and Claude Code run on the same computer, so Claude Code bots decide automatically once started. No separate agent is needed."
+        "description": "The quant service and Claude Code run on the same computer, so Claude Code bots decide automatically once started. No separate agent is needed."
       },
       "neverUsed": "never",
       "remove": {

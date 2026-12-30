@@ -19,7 +19,10 @@ import {
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
-import { quantMarginModeValues, quantPositionModeValues } from "@/types/api";
+import {
+  quantMarginModeValues,
+  quantPositionModeValues,
+} from "@/types/quantApi";
 import type {
   QuantMarginMode,
   QuantPositionMode,

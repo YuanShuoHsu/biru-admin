@@ -6,7 +6,7 @@ import { enqueueSnackbar } from "notistack";
 
 import { useSocketConnection } from "@/hooks/useSocketConnection";
 
-import { quantSocket } from "@/app/socket";
+import { quantSocket } from "@/app/quantSocket";
 
 import type {
   QuantCandle,

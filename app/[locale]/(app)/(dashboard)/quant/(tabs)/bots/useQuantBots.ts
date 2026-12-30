@@ -8,7 +8,7 @@ import { useSWRConfig } from "swr";
 
 import { useSocketConnection } from "@/hooks/useSocketConnection";
 
-import { quantSocket } from "@/app/socket";
+import { quantSocket } from "@/app/quantSocket";
 
 import type { QuantBot } from "@/types/quant";
 

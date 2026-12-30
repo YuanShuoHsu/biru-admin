@@ -23,6 +23,7 @@ pnpm lint         # 執行 ESLint
 pnpm format       # 用 Prettier 自動格式化
 pnpm format:check # 檢查格式但不寫入
 pnpm codegen      # 從 NestJS OpenAPI spec 重新產生 types/api.ts（需要 biru-api 在 :3001 執行中）
+pnpm codegen:quant # 從量化程式的 OpenAPI spec 重新產生 types/quantApi.ts（需要 biru-api 的 pnpm start:quant 在 :3004 執行中）
 pnpm test:e2e     # Playwright 端對端測試（見下方）
 ```
 
@@ -70,7 +71,7 @@ pre-commit hook（Husky + lint-staged）會對 staged 的檔案跑 `pnpm format`
 
 - **伺服器端**：用 React `cache()` 去除重複請求（見 `utils/orders.ts`）
 - **Client 端**：透過 `SWRProvider` 使用 SWR，錯誤會自動以 notistack 顯示（403／404 除外）；`onSuccess` 只在實際發出請求的 hook 觸發（同 key 的其他 hook 在 `dedupingInterval` 內會合併到它的請求），所以依賴 `onSuccess` 的 hook 不和其他元件共用 key
-- **Fetcher**（`utils/fetcher.ts`）：兩端的相對 URL 都相對於 `NEXT_PUBLIC_NEST_URL` 解析；瀏覽器請求是跨來源、帶 `credentials: "include"`
+- **Fetcher**（`utils/fetcher.ts`）：兩端的相對 URL 都相對於 `NEXT_PUBLIC_NEST_URL` 解析（`/api/quant/` 開頭的是 `NEXT_PUBLIC_QUANT_URL`，量化是 biru-api repo 裡獨立的程式；沒設定時選單不顯示量化、量化頁回 404，目前只有本機設定）；瀏覽器請求是跨來源、帶 `credentials: "include"`
 
 ### 表單（Forms）
 
@@ -106,7 +107,7 @@ MUI v9 搭配自訂主題（`theme.ts`），透過 CSS 變數支援淺色／深�
 
 ### API 型別（API Types (Codegen)）
 
-`types/api.ts` 由 `openapi-typescript` 從 `http://localhost:3001/api-json`（biru-api NestJS 伺服器）自動產生。絕不手動編輯。biru-api merge 進 `develop` 後，它的 `.github/workflows/sync-api-types.yml` 會自動開 `sync-api-types` PR 同步 `types/api.ts`，檢查全過就自動合併，所以只同步型別時不用自己開 PR。前端程式也要改時（用到新欄位、補標籤），才在自己的 PR 帶上型別，分支名稱與 biru-api 的 PR 相同，自動同步會等它合併；`pnpm codegen` 會用執行中的 API 整份重寫檔案，commit 前只留你的後端改動產生的 hunk，其餘還原。
+`types/api.ts` 由 `openapi-typescript` 從 `http://localhost:3001/api-json`（biru-api NestJS 伺服器）自動產生，`types/quantApi.ts` 由量化程式的 `http://localhost:3004/api-json` 產生。絕不手動編輯。biru-api merge 進 `develop` 後，它的 `.github/workflows/sync-api-types.yml` 會自動開 `sync-api-types` PR 同步這兩個檔，檢查全過就自動合併，所以只同步型別時不用自己開 PR。前端程式也要改時（用到新欄位、補標籤），才在自己的 PR 帶上型別，分支名稱與 biru-api 的 PR 相同，自動同步會等它合併；`pnpm codegen` 會用執行中的 API 整份重寫檔案，commit 前只留你的後端改動產生的 hunk，其餘還原。
 
 `types/api.ts` 裡新增的 `AuditResource` 或 `DeletedRecordTable` 值，需要在 `getAuditLogHref`（`utils/audit.ts`；該資源沒有異動紀錄頁時回 `null`；沒加的話 `tsc` 會失敗）加一個 case，並在 `audit.json`（`resource.*`）與 `deletedRecords.json`（`table.*`）加標籤；`utils/enumOptions.ts` 會把其 `*Values` 陣列對應成標籤的任何 enum，新增值時也要加標籤（例如 `inventory.json` 的 `transactions.reason.options.*`）。在同一個 PR（沒有配套 PR 時就是 `sync-api-types`，它會因 `tsc` 失敗而停住）把它們加進全部五個語系：`tsc` 只抓得到缺少的 `en` 標籤（`messages/index.ts` 以 `en` 推導訊息型別），其他語系要到執行時才會出錯。
 

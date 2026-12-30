@@ -17,7 +17,7 @@ import {
   filterOperatorValues,
   quantBotFilterFieldValues,
   quantBotSortFieldValues,
-} from "@/types/api";
+} from "@/types/quantApi";
 import type { FilterOperator, SortDirection } from "@/types/dataGrid";
 import type {
   QuantBot,

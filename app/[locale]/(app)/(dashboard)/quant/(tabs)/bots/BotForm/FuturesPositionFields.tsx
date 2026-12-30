@@ -6,7 +6,7 @@ import { type BotForm, NumberField, SelectField } from "./fields";
 
 import { Alert, Grid } from "@mui/material";
 
-import { quantFuturesDirectionValues } from "@/types/api";
+import { quantFuturesDirectionValues } from "@/types/quantApi";
 import type { QuantMarket } from "@/types/quant";
 
 interface FuturesPositionFieldsProps {

@@ -105,7 +105,7 @@
       "request": {
         "title": "Claude Code 判斷",
         "pending": "等待本機 Claude Code 判斷，{time} 前沒有回應就作廢。",
-        "noResponse": "Claude Code 沒有在時限內回應，這一根沒有動作。請確認 biru-api 在執行、Claude Code 已登入。",
+        "noResponse": "Claude Code 沒有在時限內回應，這一根沒有動作。請確認量化程式在執行、Claude Code 已登入。",
         "empty": "還沒有判斷請求，下一根 K 線收盤時會送出第一筆。"
       }
     },
@@ -395,7 +395,7 @@
       "webhook": {
         "orderAmount": "訊號未指定金額時的買入金額"
       },
-      "localLiveNote": "這個機器人由本機的 biru-api 執行：關掉 biru-api 或電腦睡眠時不會判斷，也不會檢查停損停利，要等重新開啟後才以當下市價補執行。需要隨時保護的實盤請在正式環境建立。",
+      "localLiveNote": "這個機器人由本機的量化程式執行：關掉量化程式或電腦睡眠時不會判斷，也不會檢查停損停利，要等重新開啟後才以當下市價補執行。需要隨時保護的實盤，請用由 Pionex 執行的網格機器人。",
       "futuresAiLiveNote": "實盤會用你的 Pionex 合約帳戶下單：啟動前這個交易對不能有倉位或掛單，啟動時會把它設成逐倉與機器人的槓桿。執行期間請不要在 Pionex 手動交易這個交易對，倉位對不上時機器人會停止。"
     },
     "futuresGridOperation": {
@@ -869,7 +869,7 @@
       "bound": "Claude Code ••••{last4}・最後連線 {lastUsed}",
       "local": {
         "label": "Claude Code：本機直接判斷",
-        "description": "biru-api 和 Claude Code 在同一台電腦，啟動 Claude Code 機器人就會自動判斷，不需要另外執行代理。"
+        "description": "量化程式和 Claude Code 在同一台電腦，啟動 Claude Code 機器人就會自動判斷，不需要另外執行代理。"
       },
       "neverUsed": "尚未連線",
       "remove": {

@@ -43,10 +43,6 @@ import {
   purchaseOrderStatusValues,
   supplierBillStatusValues,
   supplierPaymentMethodValues,
-  quantBotExecutorValues,
-  quantBotModeValues,
-  quantBotStatusValues,
-  quantBotTypeValues,
   servingTemperatureValues,
   sweetnessValues,
   statutoryLeaveKindValues,
@@ -55,6 +51,12 @@ import {
   waitlistTicketStatusValues,
   wasteReasonValues,
 } from "@/types/api";
+import {
+  quantBotExecutorValues,
+  quantBotModeValues,
+  quantBotStatusValues,
+  quantBotTypeValues,
+} from "@/types/quantApi";
 import type { OrganizationResponse } from "@/types/organizations";
 
 import { getOrganizationLabel } from "@/utils/organizations";

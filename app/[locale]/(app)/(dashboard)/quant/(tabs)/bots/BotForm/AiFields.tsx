@@ -15,7 +15,7 @@ import {
   quantAiModelValues,
   quantAiSourceValues,
   quantCandleIntervalValues,
-} from "@/types/api";
+} from "@/types/quantApi";
 
 const MODEL_LABELS: Record<QuantAiModel, string> = {
   "claude-haiku-5-5": "Claude Haiku 5.5",

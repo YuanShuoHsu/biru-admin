@@ -15,7 +15,7 @@ import {
   quantBotEventSortFieldValues,
   quantBotFillSortFieldValues,
   quantBotOrderSortFieldValues,
-} from "@/types/api";
+} from "@/types/quantApi";
 import type { SortDirection } from "@/types/dataGrid";
 import type {
   QuantBot,

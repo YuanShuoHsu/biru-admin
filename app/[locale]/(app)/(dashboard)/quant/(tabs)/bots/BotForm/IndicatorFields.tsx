@@ -25,7 +25,7 @@ import {
   quantConditionOperatorValues,
   quantCrossDirectionValues,
   quantIndicatorKindValues,
-} from "@/types/api";
+} from "@/types/quantApi";
 import type { QuantIndicatorKind } from "@/types/quant";
 
 const MAX_CONDITIONS = 5;

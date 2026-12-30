@@ -26,7 +26,7 @@ import {
   quantGridStopTypeValues,
   quantGridTypeValues,
   quantTriggerDirectionValues,
-} from "@/types/api";
+} from "@/types/quantApi";
 import type {
   GridAiStrategy,
   GridCheckDto,

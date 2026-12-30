@@ -140,7 +140,9 @@ const useNavGroups = (): NavGroup[] => {
               { ...navItem("/prepaid"), children: navChildren["/prepaid"] },
               navItem("/payroll-rule-sets"),
               navItem("/deleted-records"),
-              { ...navItem("/quant"), children: navChildren["/quant"] },
+              ...(process.env.NEXT_PUBLIC_QUANT_URL
+                ? [{ ...navItem("/quant"), children: navChildren["/quant"] }]
+                : []),
             ],
             label: tAppBar("navGroup.platform"),
           },

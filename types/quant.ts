@@ -15,7 +15,7 @@ import {
   quantPositionModeValues,
   quantPositionSideValues,
   quantTransferAccountValues,
-} from "@/types/api";
+} from "@/types/quantApi";
 
 export type QuantMarket = components["schemas"]["QuantMarketDto"];
 export type QuantCandle = components["schemas"]["QuantCandleDto"];

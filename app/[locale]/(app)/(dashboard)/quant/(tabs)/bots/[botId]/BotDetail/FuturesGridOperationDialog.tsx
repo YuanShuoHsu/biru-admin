@@ -26,7 +26,7 @@ import { useDialogStore } from "@/providers/dialog-store-provider";
 import {
   quantFuturesGridPauseModeValues,
   quantFuturesGridStopTypeValues,
-} from "@/types/api";
+} from "@/types/quantApi";
 import type {
   FuturesGridConfig,
   FuturesGridOperationCheck,

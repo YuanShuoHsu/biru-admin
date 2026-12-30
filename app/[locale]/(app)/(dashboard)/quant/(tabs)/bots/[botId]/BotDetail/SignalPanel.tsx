@@ -25,7 +25,7 @@ import CopyField from "@/components/CopyField";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
-import { quantSignalActionValues } from "@/types/api";
+import { quantSignalActionValues } from "@/types/quantApi";
 import type { QuantBot, SendSignalDto, SignalSetup } from "@/types/quant";
 
 import { getErrorMessage } from "@/utils/errors";

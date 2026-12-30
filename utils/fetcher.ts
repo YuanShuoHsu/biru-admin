@@ -26,13 +26,14 @@ export interface FetchError extends Error {
 }
 
 const BASE_URL = process.env.NEXT_PUBLIC_NEST_URL;
+const QUANT_BASE_URL = process.env.NEXT_PUBLIC_QUANT_URL;
 
 const resolveUrl = (input: RequestInfo) => {
   const url = String(input);
   const isAbsolute = /^https?:\/\//i.test(url);
   if (isAbsolute) return url;
 
-  return `${BASE_URL}${url}`;
+  return `${url.startsWith("/api/quant/") ? QUANT_BASE_URL : BASE_URL}${url}`;
 };
 
 // https://nextjs.org/docs/app/api-reference/functions/redirect

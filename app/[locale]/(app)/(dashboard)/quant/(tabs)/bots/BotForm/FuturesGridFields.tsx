@@ -21,7 +21,7 @@ import {
   Typography,
 } from "@mui/material";
 
-import { quantFuturesGridTrendValues } from "@/types/api";
+import { quantFuturesGridTrendValues } from "@/types/quantApi";
 import type {
   FuturesGridCheckDto,
   FuturesGridCheckResult,

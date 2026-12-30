@@ -16,7 +16,7 @@ import {
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
-import { quantMarginDirectionValues } from "@/types/api";
+import { quantMarginDirectionValues } from "@/types/quantApi";
 import type { AdjustIsolatedMarginDto, QuantPosition } from "@/types/quant";
 
 import { getErrorMessage } from "@/utils/errors";

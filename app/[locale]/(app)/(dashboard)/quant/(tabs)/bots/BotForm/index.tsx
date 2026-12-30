@@ -62,7 +62,7 @@ import { styled } from "@mui/material/styles";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
-import { quantBotTypeValues, quantMarketTypeValues } from "@/types/api";
+import { quantBotTypeValues, quantMarketTypeValues } from "@/types/quantApi";
 import type {
   CreateQuantBotResponse,
   QuantBot,

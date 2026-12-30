@@ -105,7 +105,7 @@
       "request": {
         "title": "Claude Code 판단",
         "pending": "로컬 Claude Code의 판단을 기다리는 중입니다. {time}까지 응답이 없으면 무효가 됩니다.",
-        "noResponse": "Claude Code가 제시간에 응답하지 않아 이번 캔들에서는 아무것도 하지 않았습니다. biru-api가 실행 중이고 Claude Code에 로그인되어 있는지 확인하세요.",
+        "noResponse": "Claude Code가 제시간에 응답하지 않아 이번 캔들에서는 아무것도 하지 않았습니다. 퀀트 프로그램이 실행 중이고 Claude Code에 로그인되어 있는지 확인하세요.",
         "empty": "아직 요청이 없습니다. 다음 캔들 마감 때 첫 요청을 보냅니다."
       }
     },
@@ -395,7 +395,7 @@
       "webhook": {
         "orderAmount": "신호에 금액이 없을 때 매수 금액"
       },
-      "localLiveNote": "이 봇은 로컬 biru-api에서 실행됩니다. biru-api를 끄거나 컴퓨터가 절전 상태이면 판단하지 않고 손절/익절도 확인하지 않으며, 다시 켠 뒤에야 그때의 시장가로 실행됩니다. 항상 보호가 필요한 실거래 봇은 운영 환경에서 만드세요.",
+      "localLiveNote": "이 봇은 로컬 퀀트 프로그램에서 실행됩니다. 퀀트 프로그램을 끄거나 컴퓨터가 절전 상태이면 판단하지 않고 손절/익절도 확인하지 않으며, 다시 켠 뒤에야 그때의 시장가로 실행됩니다. 항상 보호가 필요한 실거래는 Pionex가 실행하는 그리드 봇을 사용하세요.",
       "futuresAiLiveNote": "실전은 내 Pionex 선물 계정에서 주문합니다. 시작 전 이 종목에 포지션이나 미체결 주문이 없어야 하며, 시작 시 격리 마진과 봇의 레버리지로 설정합니다. 실행 중에는 Pionex에서 이 종목을 수동으로 거래하지 마세요. 포지션이 맞지 않으면 봇이 중지됩니다."
     },
     "futuresGridOperation": {
@@ -869,7 +869,7 @@
       "bound": "Claude Code ••••{last4}・마지막 연결 {lastUsed}",
       "local": {
         "label": "Claude Code: 로컬에서 판단",
-        "description": "biru-api와 Claude Code가 같은 컴퓨터에서 실행되므로 Claude Code 봇을 시작하면 자동으로 판단합니다. 에이전트를 따로 실행할 필요가 없습니다."
+        "description": "퀀트 프로그램과 Claude Code가 같은 컴퓨터에서 실행되므로 Claude Code 봇을 시작하면 자동으로 판단합니다. 에이전트를 따로 실행할 필요가 없습니다."
       },
       "neverUsed": "연결 안 됨",
       "remove": {

@@ -3,7 +3,7 @@ import {
   DEFAULT_QUANT_SYMBOL,
 } from "@/constants/quant";
 
-import { quantCandleIntervalValues } from "@/types/api";
+import { quantCandleIntervalValues } from "@/types/quantApi";
 import type { QuantCandleInterval } from "@/types/quant";
 
 const isInterval = (value?: string | null): value is QuantCandleInterval =>
