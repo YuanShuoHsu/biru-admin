@@ -121,7 +121,6 @@ jobs:
       ECPAY_INVOICE_HASH_KEY: e2ee2ee2ee2ee2e1
       ECPAY_INVOICE_HASH_IV: e2ee2ee2ee2ee2e2
       MAIL_PREVIEW: "true"
-      EMAIL_CAMPAIGN_DAILY_LIMIT: "1"
       S3_BUCKET: e2e
       PORT: "3001"
       NEXT_PUBLIC_NEST_URL: http://localhost:3001
