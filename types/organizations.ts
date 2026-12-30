@@ -18,6 +18,9 @@ export type CreateDiningTablesDto =
 export type CreateSpecialHoursDto =
   components["schemas"]["CreateSpecialHoursDto"];
 export type CreateTabletDto = components["schemas"]["CreateTabletDto"];
+export type DeliveryPlatform = components["schemas"]["DeliveryPlatform"];
+export type DeliveryPlatformStore =
+  components["schemas"]["DeliveryPlatformStoreDto"];
 export type DiningTable = components["schemas"]["DiningTableDto"];
 export type DiningTableCombination =
   components["schemas"]["DiningTableCombinationDto"];
@@ -64,6 +67,8 @@ export type Tablet = components["schemas"]["TabletResponseDto"];
 export type TaxRegistration = components["schemas"]["TaxRegistrationDto"];
 export type UpdateDiningTablesDto =
   components["schemas"]["UpdateDiningTablesDto"];
+export type UpdateDeliveryPlatformStoreDto =
+  components["schemas"]["UpdateDeliveryPlatformStoreDto"];
 export type UpdateEcpayMerchantDto =
   components["schemas"]["UpdateEcpayMerchantDto"];
 export type UpdateOperatingTypeDto =

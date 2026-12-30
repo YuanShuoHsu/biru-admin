@@ -86,6 +86,23 @@
     "success": "已複製 {kitchenStations} 個工作站和 {shiftTypes} 個班別"
   },
   "createdAt": "建立時間",
+  "deliveryPlatforms": {
+    "externalStoreId": {
+      "helperText": "平台給這間門市的編號。平台核准後再開啟接單。",
+      "invalid": "須為 1–100 個英文字母、數字、句點、連字號或底線",
+      "label": "平台的門市編號"
+    },
+    "isEnabled": {
+      "label": "接單",
+      "off": "已關閉",
+      "on": "已開啟",
+      "switch": "接這個平台的訂單"
+    },
+    "label": "外送平台",
+    "notSet": "未設定",
+    "success": "已更新外送平台設定",
+    "update": "設定 {platform}"
+  },
   "diningTables": {
     "actions": {
       "batchDelete": {

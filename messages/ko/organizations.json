@@ -86,6 +86,23 @@
     "success": "주방 스테이션 {kitchenStations}개와 근무 유형 {shiftTypes}개를 복사했습니다"
   },
   "createdAt": "생성일",
+  "deliveryPlatforms": {
+    "externalStoreId": {
+      "helperText": "플랫폼이 이 매장에 부여한 번호입니다. 주문 받기는 플랫폼 승인 후에 켜세요.",
+      "invalid": "영문, 숫자, 마침표, 하이픈, 밑줄 1~100자로 입력하세요",
+      "label": "플랫폼의 매장 번호"
+    },
+    "isEnabled": {
+      "label": "주문 받기",
+      "off": "꺼짐",
+      "on": "켜짐",
+      "switch": "이 플랫폼의 주문 받기"
+    },
+    "label": "배달 플랫폼",
+    "notSet": "미설정",
+    "success": "배달 플랫폼 설정을 업데이트했습니다",
+    "update": "{platform} 설정 수정"
+  },
   "diningTables": {
     "actions": {
       "batchDelete": {
