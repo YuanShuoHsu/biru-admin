@@ -105,7 +105,6 @@ const CatalogSectionItems = ({
   const locale = useLocale();
 
   const tCatalog = useTranslations("catalog");
-  const tCommon = useTranslations("common");
   const tMenus = useTranslations("menus");
 
   const autosizeColumns = useCallback(() => {
@@ -318,7 +317,7 @@ const CatalogSectionItems = ({
       },
       {
         field: "suggestedPrice",
-        headerName: `${tCatalog("items.suggestedPrice.label")} ${tCommon("optional")}`,
+        headerName: tCatalog("items.suggestedPrice.label"),
         renderCell: renderEmptyableCell,
         type: "number",
         valueFormatter: (value: number | null) =>
@@ -328,7 +327,7 @@ const CatalogSectionItems = ({
       },
       {
         field: "priceSpecification",
-        headerName: `${tCatalog("items.priceSpecification.price.label")} ${tCommon("optional")}`,
+        headerName: tCatalog("items.priceSpecification.price.label"),
         renderCell: renderEmptyableCell,
         type: "number",
         valueFormatter: (value: number | null) =>
@@ -338,7 +337,7 @@ const CatalogSectionItems = ({
       },
       {
         field: "priceSpecificationValidFrom",
-        headerName: `${tCatalog("items.priceSpecification.validFrom.label")} ${tCommon("optional")}`,
+        headerName: tCatalog("items.priceSpecification.validFrom.label"),
         renderCell: renderEmptyableCell,
         valueFormatter: (value?: string) =>
           value ? format.dateTime(new Date(value), "date") : "",
@@ -347,7 +346,7 @@ const CatalogSectionItems = ({
       },
       {
         field: "priceSpecificationValidThrough",
-        headerName: `${tCatalog("items.priceSpecification.validThrough.label")} ${tCommon("optional")}`,
+        headerName: tCatalog("items.priceSpecification.validThrough.label"),
         renderCell: renderEmptyableCell,
         valueFormatter: (value?: string) =>
           value ? format.dateTime(new Date(value), "date") : "",
@@ -395,7 +394,7 @@ const CatalogSectionItems = ({
       },
       {
         field: "description",
-        headerName: `${tMenus("items.description.label")} ${tCommon("optional")}`,
+        headerName: tMenus("items.description.label"),
         maxWidth: 320,
         renderCell: renderEmptyableCell,
         valueGetter: (_value: unknown, row: CatalogItem) =>
@@ -426,7 +425,6 @@ const CatalogSectionItems = ({
       mutate,
       scopeLabel,
       tCatalog,
-      tCommon,
       tMenus,
     ],
   );

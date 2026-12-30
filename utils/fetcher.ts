@@ -7,14 +7,11 @@ import { redirect, unstable_rethrow } from "next/navigation";
 import { getLocale } from "next-intl/server";
 
 import { networkErrorMessages } from "@/constants/errors";
+import { TWO_FACTOR_ROUTE } from "@/constants/route";
 
 import type { Locale } from "@/i18n/routing";
 
-import {
-  assignTwoFactorSettings,
-  isTwoFactorRequired,
-  twoFactorSettingsHref,
-} from "@/utils/storefront";
+import { assignTwoFactor, isTwoFactorRequired } from "@/utils/storefront";
 
 interface ErrorInfo {
   message: string;
@@ -39,14 +36,14 @@ const resolveUrl = (input: RequestInfo) => {
 };
 
 // https://nextjs.org/docs/app/api-reference/functions/redirect
-// 後台 API 只接受通過兩步驟驗證的 session，兩步驟驗證只能在前台的帳號設定啟用
+// 後台 API 只接受通過兩步驟驗證的 session；兩步驟驗證頁會把還沒啟用的帳號帶去前台的帳號設定
 export const redirectIfTwoFactorRequired = async (error: FetchError) => {
   if (!isTwoFactorRequired(error)) return;
 
   if (typeof window === "undefined")
-    redirect(twoFactorSettingsHref(await getLocale()));
+    redirect(`/${await getLocale()}${TWO_FACTOR_ROUTE}`);
 
-  assignTwoFactorSettings();
+  assignTwoFactor();
 };
 
 // 伺服器端與主動取消的請求要維持原本的錯誤

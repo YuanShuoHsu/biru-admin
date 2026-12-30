@@ -1,0 +1,151 @@
+{
+  "label": "Announcements",
+  "announcements": {
+    "label": "Store announcements",
+    "allRead": "You're all caught up.",
+    "brandWide": "All stores",
+    "clockInTitle": "You have unread announcements",
+    "empty": "There are no announcements right now.",
+    "markRead": "Got it",
+    "notConsent": "“Got it” only means you have read the announcement. It does not mean you agree to any change to your pay, hours or other working conditions.",
+    "readAt": "Read {time}",
+    "unread": "Unread"
+  },
+  "handovers": {
+    "label": "Handover notes",
+    "clockOut": {
+      "save": "Leave a note",
+      "skip": "Nothing to add",
+      "title": "Anything to hand over?"
+    },
+    "content": "Note",
+    "create": {
+      "success": "Handover note added",
+      "title": "Add handover note"
+    },
+    "createdBy": "Left by {name}, {time}",
+    "emptyOpen": "Nothing is waiting to be handled.",
+    "emptyResolved": "Nothing has been handled yet.",
+    "open": "Handover notes to handle",
+    "privacyHint": "Don't include customers' names, phone numbers or other personal data. Use the order number instead.",
+    "remove": {
+      "confirm": "Delete this handover note?",
+      "success": "Handover note deleted",
+      "title": "Delete handover note"
+    },
+    "reopen": "Reopen",
+    "resolve": "Mark as handled",
+    "resolved": "Handled notes",
+    "resolvedBy": "Handled by {name}, {time}",
+    "retention": "Handled notes are deleted automatically after 6 months."
+  },
+  "handbook": {
+    "label": "Staff handbook",
+    "changeType": {
+      "added": "Added",
+      "removed": "Removed",
+      "updated": "Updated"
+    },
+    "changes": "These sections have changed since you last read it:",
+    "empty": "The staff handbook hasn't been published yet.",
+    "needsRead": "Please read and confirm the staff handbook.",
+    "noResults": "No sections match your search.",
+    "open": "Read handbook",
+    "read": {
+      "at": "You read version {version} on {time}.",
+      "confirm": "I've read it",
+      "notConsent": "“I've read it” only means you have read the handbook. It does not mean you agree to any change to your pay, hours or other working conditions.",
+      "success": "Recorded that you read the handbook"
+    },
+    "search": "Search handbook",
+    "updated": "The staff handbook has been updated",
+    "version": "Version {version}, published {time}"
+  },
+  "manage": {
+    "label": "Manage announcements",
+    "actions": "Actions",
+    "audience": {
+      "allStores": "All stores",
+      "deletedTeam": "Deleted team",
+      "hint": "Select none to send it to the whole store.",
+      "label": "Audience",
+      "wholeStore": "Whole store"
+    },
+    "content": "Content",
+    "contentHint": "Start a line with “- ” or “1. ” to make a list. URLs become links. Staff see the text as written; it is not translated.",
+    "create": {
+      "success": "Announcement published",
+      "title": "New announcement"
+    },
+    "createdBy": "Published by",
+    "endsOn": "End date",
+    "endsOnHint": "Leave blank to keep showing it.",
+    "notConsent": "A read receipt only shows that staff have read it. It is not consent to change their pay, hours or other working conditions.",
+    "readCount": "Read by",
+    "readNotRequired": "Not required",
+    "remove": {
+      "confirm": "Delete the announcement “<bold>{title}</bold>”? Its read receipts will be deleted too.",
+      "confirmBrandWide": "Delete the announcement “<bold>{title}</bold>”? It will disappear from every store, and its read receipts will be deleted too.",
+      "success": "Announcement deleted",
+      "title": "Delete announcement"
+    },
+    "requestReread": "Ask everyone to confirm again",
+    "requestRereadHint": "Turn this on for important changes. Staff who already read it will be reminded again.",
+    "requiresRead": "Require staff to confirm",
+    "sendToAllStores": "Send to all stores, including ones opened later",
+    "startsOn": "Start date",
+    "status": {
+      "label": "Status",
+      "active": "Active",
+      "ended": "Ended",
+      "scheduled": "Scheduled"
+    },
+    "title": "Title",
+    "update": {
+      "success": "Announcement updated",
+      "title": "Edit announcement"
+    }
+  },
+  "readers": {
+    "close": "Close",
+    "notConsent": "Reading is not consent to change working conditions.",
+    "read": "Read ({count, number})",
+    "title": "Read receipts",
+    "unread": "Unread ({count, number})"
+  },
+  "editor": {
+    "label": "Edit handbook",
+    "notPublished": "The handbook hasn't been published, so staff can't see it. Check the sections below, then publish.",
+    "publish": {
+      "changes": "These changes will be published:",
+      "first": "This is the first version. Staff at every store must read and confirm it.",
+      "label": "Publish",
+      "orderOnly": "Only the order of the sections has changed.",
+      "requiresRead": "Ask everyone to confirm again",
+      "requiresReadHint": "Only for important revisions. Otherwise, staff who read an earlier version just see which sections changed.",
+      "success": "Handbook published",
+      "title": "Publish handbook"
+    },
+    "saved": "Draft saved",
+    "section": {
+      "content": "Content",
+      "contentHint": "Start a line with “- ” or “1. ” to make a list. [text](URL) becomes a link.",
+      "create": "Add section",
+      "moveDown": "Move down",
+      "moveUp": "Move up",
+      "remove": "Delete section",
+      "removeConfirm": "Delete the section “<bold>{title}</bold>”? Staff will still see it until you publish.",
+      "title": "Title",
+      "update": "Edit section"
+    },
+    "unpublishedChanges": "The draft has unpublished changes. Staff see version {version}.",
+    "upToDate": "Staff see version {version}, which matches the draft.",
+    "versions": {
+      "empty": "Nothing has been published yet.",
+      "label": "Published versions",
+      "publishedBy": "Published by {name}, {time}",
+      "requiresRead": "Confirmation required",
+      "version": "Version {version}"
+    }
+  }
+}

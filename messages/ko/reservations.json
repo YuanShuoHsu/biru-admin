@@ -8,6 +8,11 @@
       "confirm": "<bold>{name}</bold>({time})의 예약을 취소하시겠습니까? 고객에게 이메일로 알리며 되돌릴 수 없습니다.",
       "title": "예약 취소"
     },
+    "departed": {
+      "confirm": "<bold>{name}</bold>({time}) 고객이 나가셨나요? <bold>{tables}</bold>이(가) 바로 비워져 현장 고객 안내와 온라인 예약에 쓸 수 있습니다. 잘못 눌렀다면 '착석'을 다시 누르면 됩니다.",
+      "success": "{name} 고객이 나가 {tables}이(가) 비었습니다",
+      "title": "퇴석 처리"
+    },
     "label": "작업",
     "move": {
       "hint": {
@@ -15,7 +20,9 @@
         "seated": "이미 착석한 고객이므로 이메일은 보내지 않습니다."
       },
       "success": "{name}을(를) {tables}(으)로 옮겼습니다",
-      "title": "테이블 변경"
+      "taken": "같은 시간대에 다른 예약이 있습니다",
+      "title": "테이블 변경",
+      "tooSmall": "선택한 테이블은 최대 {seats}명이지만, 이 예약은 {count}명입니다."
     },
     "noShow": {
       "confirm": "<bold>{name}</bold>({time})을(를) 노쇼로 표시하시겠습니까? 테이블이 풀리고 고객의 노쇼 횟수에 포함됩니다.",
@@ -35,7 +42,7 @@
   "cancelReason": {
     "customer": "고객 취소",
     "staff": "직원 취소",
-    "storeClosed": "임시 휴무로 취소"
+    "storeClosed": "휴무로 취소"
   },
   "columns": {
     "name": "이름",
@@ -52,10 +59,17 @@
     "previous": "이전 날",
     "today": "오늘"
   },
+  "departedAt": "{time} 퇴석",
   "flags": {
-    "closedBySpecialHours": {
-      "hint": "이 시간은 임시 휴무로 설정되었습니다. 이 페이지 위쪽의 '취소 및 알림'을 누르세요",
-      "label": "임시 휴무"
+    "closedBy": {
+      "openingHours": {
+        "hint": "이 시간은 주간 영업시간이 아닙니다. 이 페이지 위쪽의 '취소 및 알림'을 누르세요",
+        "label": "영업시간 외"
+      },
+      "specialHours": {
+        "hint": "이 시간은 임시 휴무로 설정되었습니다. 이 페이지 위쪽의 '취소 및 알림'을 누르세요",
+        "label": "임시 휴무"
+      }
     },
     "kept": "방문 확인됨",
     "overdue": {
@@ -78,8 +92,13 @@
     }
   },
   "label": "예약",
+  "overdueDays": {
+    "day": "{date}({count}건)",
+    "hint": "날짜를 선택한 뒤 시간이 초과된 예약을 '착석' 또는 '노쇼'로 표시해야 노쇼 횟수가 빠지지 않습니다.",
+    "title": "지난 날짜의 예약 {count}건이 아직 처리되지 않았습니다"
+  },
   "partySizeRange": "{min}~{max}명",
-  "noTables": "테이블이 설정되지 않아 고객이 예약할 수 없습니다. 조직 설정의 '테이블' 탭에서 추가하세요.",
+  "noTables": "테이블이 설정되지 않아 고객이 예약할 수 없습니다. 매장 설정의 '테이블' 탭에서 추가하세요.",
   "partySize": "{count}명",
   "status": {
     "booked": "예약됨",

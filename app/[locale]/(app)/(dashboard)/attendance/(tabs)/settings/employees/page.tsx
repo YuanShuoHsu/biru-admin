@@ -19,21 +19,17 @@ import {
   filterOperatorValues,
 } from "@/types/api";
 import type {
-  AttendanceContext,
   AttendanceEmployeeFilterField,
   AttendanceEmployeeSortField,
   AttendanceLegalStatusObligation,
   AttendanceMember,
-  PayrollTerms,
 } from "@/types/attendance";
 import type { FilterOperator, SortDirection } from "@/types/dataGrid";
 import type { Organization } from "@/types/organizations";
 
 import {
-  getAttendanceContext,
   getAttendanceLegalStatusObligations,
   getAttendanceMembers,
-  getPayrollTerms,
 } from "@/utils/attendance";
 import { getQuickFilterEnums, resolveGridSearchParams } from "@/utils/dataGrid";
 import { getAttendanceEmployeeEnumOptions } from "@/utils/enumOptions";
@@ -71,12 +67,7 @@ export const generateMetadata = async ({
 
 interface EmployeesContentProps {
   canDelete: boolean;
-  canDeleteChildren: boolean;
-  canManageChildren: boolean;
-  canManageTaxIdentity: boolean;
-  canManageTerms: boolean;
-  canUpdateChildren: boolean;
-  canViewAuditLog: boolean;
+  canInvite: boolean;
   canWrite: boolean;
   filterField?: AttendanceEmployeeFilterField;
   filterOperator?: FilterOperator;
@@ -89,8 +80,6 @@ interface EmployeesContentProps {
     [
       FetchResult<{ members: AttendanceMember[]; total: number }>,
       FetchResult<AttendanceLegalStatusObligation[]>,
-      FetchResult<PayrollTerms[]>,
-      FetchResult<AttendanceContext | null>,
     ]
   >;
   sortBy?: AttendanceEmployeeSortField;
@@ -104,24 +93,18 @@ const EmployeesContent = async ({
   const [
     { data: members, error },
     { data: legalStatusObligations, error: legalStatusObligationsError },
-    { data: terms, error: termsError },
-    { data: context, error: contextError },
   ] = await results;
-  if (error || legalStatusObligationsError || termsError || contextError)
-    return <ErrorAlert />;
+  if (error || legalStatusObligationsError) return <ErrorAlert />;
 
   const { members: rows, total: rowCount } = members;
 
   return (
     <Employees
       {...props}
-      canReviewOwnChildren={!!context?.selfReviewAllowed.parentalChild}
-      employeeId={context?.employee?.id}
       key={props.organization.slug}
       legalStatusObligations={legalStatusObligations}
       rowCount={rowCount}
       rows={rows}
-      terms={terms}
     />
   );
 };
@@ -179,14 +162,6 @@ const EmployeesPage = async ({ params, searchParams }: EmployeesPageProps) => {
       )
     : [];
 
-  const canManageTerms = hasRolePermission(memberRole, {
-    payrollTerm: ["create", "read", "update"],
-  });
-
-  const canManageChildren = hasRolePermission(memberRole, {
-    parentalChild: ["create", "read"],
-  });
-
   const results = Promise.all([
     settle(
       getAttendanceMembers(
@@ -208,34 +183,13 @@ const EmployeesPage = async ({ params, searchParams }: EmployeesPageProps) => {
     settle(
       getAttendanceLegalStatusObligations(organization.slug, fetchOptions),
     ),
-    settle(
-      canManageTerms
-        ? getPayrollTerms(organization.slug, fetchOptions)
-        : Promise.resolve([]),
-    ),
-    settle(
-      canManageChildren
-        ? getAttendanceContext(organization.slug, fetchOptions)
-        : Promise.resolve(null),
-    ),
   ]);
 
   return (
     <Suspense fallback={<Employees loading />}>
       <EmployeesContent
         canDelete={hasRolePermission(memberRole, { employee: ["delete"] })}
-        canDeleteChildren={hasRolePermission(memberRole, {
-          parentalChild: ["delete"],
-        })}
-        canManageChildren={canManageChildren}
-        canManageTaxIdentity={hasRolePermission(memberRole, {
-          payrollTerm: ["update"],
-        })}
-        canManageTerms={canManageTerms}
-        canUpdateChildren={hasRolePermission(memberRole, {
-          parentalChild: ["update"],
-        })}
-        canViewAuditLog={hasRolePermission(memberRole, { auditLog: ["read"] })}
+        canInvite={hasRolePermission(memberRole, { invitation: ["create"] })}
         canWrite={hasRolePermission(memberRole, {
           employee: ["create", "update"],
         })}

@@ -1,6 +1,7 @@
 import { type Locator, type Page, expect, test } from "@playwright/test";
 
 import { type Role, storageStateOf } from "./auth";
+import { navLink, openDrawer } from "./pages";
 
 const NAV_ITEMS: { hidden: string[]; role: Role; visible: string[] }[] = [
   {
@@ -24,20 +25,6 @@ const NAV_ITEMS: { hidden: string[]; role: Role; visible: string[] }[] = [
     visible: ["Cash Devices", "Reports"],
   },
 ];
-
-const navLink = (page: Page, name: string) =>
-  page.getByRole("link", { name, exact: true });
-
-const openDrawer = async (page: Page) => {
-  // hydration 前點開啟按鈕不會有反應，所以重點到選單出現為止
-  await expect(async () => {
-    if (!(await navLink(page, "Dashboard").isVisible()))
-      await page
-        .getByRole("button", { name: "Open menu" })
-        .click({ timeout: 1_000 });
-    await expect(navLink(page, "Dashboard")).toBeVisible({ timeout: 1_000 });
-  }).toPass();
-};
 
 for (const { hidden, role, visible } of NAV_ITEMS) {
   test.describe(() => {
@@ -87,19 +74,33 @@ const ATTENDANCE_GROUPS: {
   ownerOnly: string[];
 }[] = [
   {
-    group: "Leave",
-    links: ["Leave balances", "Event leave allowances", "Return requests"],
-    ownerOnly: ["Annual leave notices", "Leave policies"],
+    group: "To do",
+    links: ["To do"],
+    ownerOnly: [],
+  },
+  {
+    group: "Roster",
+    links: ["Scheduling", "Staff availability"],
+    ownerOnly: [],
+  },
+  {
+    group: "Staff",
+    links: ["Employees", "Staff leave"],
+    ownerOnly: [],
   },
   {
     group: "Payroll",
     links: [],
-    ownerOnly: ["Payslips", "Withholding statements", "Pay items"],
+    ownerOnly: ["Monthly payroll", "Withholding filing"],
   },
   {
     group: "Settings",
-    links: ["Employees"],
-    ownerOnly: ["Attendance settings"],
+    links: ["Shift types"],
+    ownerOnly: [
+      "Clock-in, payday and insurance",
+      "Leave policies",
+      "Bonuses and allowances",
+    ],
   },
 ];
 
@@ -114,6 +115,7 @@ for (const role of ["OWNER", "ADMIN"] as const) {
       await openDrawer(page);
       await expect(navLink(page, "Cash Devices")).toBeVisible();
       await page.getByRole("button", { name: "HR", exact: true }).click();
+      await expect(navLink(page, "Time clock records")).toBeVisible();
 
       for (const { group, links, ownerOnly } of ATTENDANCE_GROUPS) {
         const visible = role === "OWNER" ? [...links, ...ownerOnly] : links;

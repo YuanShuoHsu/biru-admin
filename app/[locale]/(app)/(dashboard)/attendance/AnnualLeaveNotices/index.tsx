@@ -47,7 +47,6 @@ import { getAttendanceAnnualLeaveNoticeEnumOptions } from "@/utils/enumOptions";
 import { fetcher } from "@/utils/fetcher";
 
 interface AnnualLeaveNoticesProps {
-  canViewAll?: boolean;
   filterField?: AttendanceAnnualLeaveNoticeFilterField;
   filterOperator?: FilterOperator;
   filterValue?: string;
@@ -63,7 +62,6 @@ interface AnnualLeaveNoticesProps {
 }
 
 const AnnualLeaveNotices = ({
-  canViewAll = false,
   filterField,
   filterOperator,
   filterValue,
@@ -123,11 +121,7 @@ const AnnualLeaveNotices = ({
     [format],
   );
 
-  const base = attendancePath(
-    organizationSlug,
-    canViewAll ? "org" : "me",
-    "annual-leave-notices",
-  );
+  const base = attendancePath(organizationSlug, "org", "annual-leave-notices");
 
   const { download, downloading } = useCsvDownload();
 
@@ -159,20 +153,16 @@ const AnnualLeaveNotices = ({
       formatLeaveDuration(tAttendance, minutes, false);
 
     return [
-      ...(canViewAll
-        ? [
-            {
-              field: "employeeName",
-              filterOperators: stringFilterOperators,
-              headerName: tAttendance("employee"),
-            },
-            {
-              field: "employeeEmail",
-              filterOperators: stringFilterOperators,
-              headerName: tAttendance("account"),
-            },
-          ]
-        : []),
+      {
+        field: "employeeName",
+        filterOperators: stringFilterOperators,
+        headerName: tAttendance("employee"),
+      },
+      {
+        field: "employeeEmail",
+        filterOperators: stringFilterOperators,
+        headerName: tAttendance("account"),
+      },
       {
         field: "periodStart",
         filterOperators: dateFilterOperators,
@@ -273,7 +263,6 @@ const AnnualLeaveNotices = ({
       },
     ];
   }, [
-    canViewAll,
     currency,
     date,
     dateFilterOperators,
@@ -307,14 +296,13 @@ const AnnualLeaveNotices = ({
         ...DATA_GRID_PROPS.slotProps,
         toolbar: {
           exportingCsv: downloading,
-          onExportCsv:
-            canViewAll && organization
-              ? (fileName) =>
-                  download(
-                    `${base}/export.csv?${getDataGridFilterSortParams(filterModel, sortModel, enumOptions)}`,
-                    fileName,
-                  )
-              : undefined,
+          onExportCsv: organization
+            ? (fileName) =>
+                download(
+                  `${base}/export.csv?${getDataGridFilterSortParams(filterModel, sortModel, enumOptions)}`,
+                  fileName,
+                )
+            : undefined,
         },
       }}
       sortingMode="server"

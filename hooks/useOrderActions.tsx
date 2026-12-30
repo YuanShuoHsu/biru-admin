@@ -214,6 +214,7 @@ export const useOrderActions = (
           />
         ),
         open: true,
+        showConfirm: false,
         title: tOrders("actions.viewOrder.title"),
       });
     },
@@ -533,6 +534,7 @@ export const useOrderActions = (
     handlePrintDetail,
     handleRefund,
     handleResolveInvoicePrint,
+    handleStatusAction,
     handleUpdateCustomer,
     handleViewOrder,
     pendingDetailPrintOrderIds,

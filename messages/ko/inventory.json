@@ -15,7 +15,7 @@
     "hint": {
       "ingredients": "번체 중국어 이름으로 비교하여 같은 이름이 있으면 업데이트하고 없으면 추가합니다. 파일에 없는 식자재는 삭제되지 않습니다. 업데이트할 때 선택 입력 열을 비워 두면 기존 값이 유지됩니다. 한 행이라도 오류가 있으면 파일 전체가 저장되지 않습니다. 기초 재고(inventoryLevel)는 새로 추가하는 식자재에만 사용됩니다. 기존 식자재는 이 열을 비워 두고 재고 실사로 조정해 주세요. 입력하면 오류로 표시됩니다. 표시 열에는 true 또는 false를 입력하세요. 알레르기 성분(allergens)은 Milk 같은 코드, 원산지(porkOrigins, beefOrigins)는 US 같은 두 글자 국가 코드를 입력하고, 값이 여러 개면 쉼표나 줄바꿈으로 구분하세요. 포장 표시를 확인한 식자재는 labelsConfirmed에 true를 입력하세요. 자체 제작 식자재는 recipe에 원본 레시피의 번체 중국어 이름을 입력하고, 구매·보관 일수·표시 열은 비워 두세요. 다른 레시피를 입력하면 해당 레시피로 다시 연결되므로, 미리보기에서 '기존 연결 레시피'를 확인해 주세요. 구매·보관 일수·표시 정보가 이미 있는 구매 식자재는 식자재 페이지에서 자체 제작으로 변경해 주세요.",
       "recipes": "번체 중국어 이름으로 비교하여 같은 이름이 있으면 업데이트하고 없으면 추가합니다. 파일에 없는 레시피는 삭제되지 않습니다. 업데이트할 때 선택 입력 열을 비워 두면 기존 값이 유지됩니다. 재료(ingredients)를 입력하면 목록 전체가 교체되어 파일에 없는 재료는 제거되므로, 미리보기에서 '제거되는 재료'를 확인해 주세요. 옵션(modifier)을 입력하면 해당 옵션으로 다시 연결되므로, 미리보기에서 '기존 연결 옵션'을 확인해 주세요. 메뉴 품목과 이름이 같은 레시피는 해당 품목에 자동으로 연결되며 이 페이지에는 표시되지 않습니다. 한 행이라도 오류가 있으면 파일 전체가 저장되지 않습니다.",
-      "suppliers": "공급업체 이름으로 비교하여 같은 이름이 있으면 업데이트하고 없으면 추가합니다. 파일에 없는 공급업체는 삭제되지 않습니다. 업데이트할 때 선택 입력 열을 비워 두면 기존 값이 유지됩니다. 한 행이라도 오류가 있으면 파일 전체가 저장되지 않습니다."
+      "suppliers": "공급업체 이름으로 비교하여 같은 이름이 있으면 업데이트하고 없으면 추가합니다. 파일에 없는 공급업체는 삭제되지 않습니다. 업데이트할 때 선택 입력 열을 비워 두면 기존 값이 유지됩니다. 한 행이라도 오류가 있으면 파일 전체가 저장되지 않습니다. 결제 조건(paymentTerms)에는 onDelivery(입고 시 결제), netDays(입고 후 고정 일수), monthEnd(월 정산) 중 하나를 입력하고, 뒤의 두 가지는 결제 일수(paymentTermDays)도 입력하세요."
     },
     "message": "오류 메시지",
     "name": "이름",
@@ -27,6 +27,47 @@
     "success": "가져오기 완료: 추가 {created}개, 업데이트 {updated}개",
     "summary": "추가 {created}개, 업데이트 {updated}개, 오류 {failed}행",
     "title": "CSV 가져오기"
+  },
+  "incidents": {
+    "action": {
+      "helperText": "예: 공급업체 반품, 폐기, 고객 연락. 종결 전 필수입니다",
+      "label": "처리 방법",
+      "required": "처리 방법은 필수입니다."
+    },
+    "actions": {
+      "create": {
+        "success": "처리 기록을 만들었습니다",
+        "title": "처리 기록 만들기"
+      },
+      "update": {
+        "success": "처리 기록을 수정했습니다",
+        "title": "처리 기록 수정"
+      }
+    },
+    "createdByEmail": "작성자 이메일",
+    "createdByName": "작성자",
+    "discoveredAt": {
+      "label": "발견 일시",
+      "maxDateTime": "발견 일시는 현재보다 늦을 수 없습니다.",
+      "required": "발견 일시는 필수입니다."
+    },
+    "existing": "이 로트의 처리 기록이 {count}건 있습니다. <link>처리 기록 보기</link>",
+    "label": "처리 기록",
+    "maxLength": "{max}자를 초과할 수 없습니다.",
+    "reason": {
+      "label": "추적 사유"
+    },
+    "resolved": "종결 처리",
+    "resolvedAt": "종결 일시",
+    "resolvedByEmail": "종결한 사람 이메일",
+    "resolvedByName": "종결한 사람",
+    "status": {
+      "label": "상태",
+      "options": {
+        "open": "처리 중",
+        "resolved": "종결"
+      }
+    }
   },
   "ingredients": {
     "actions": {
@@ -277,14 +318,68 @@
     }
   },
   "label": "재고",
+  "lotTrace": {
+    "actions": {
+      "viewOrders": {
+        "title": "사용했을 수 있는 주문 찾기"
+      }
+    },
+    "allStores": "모든 매장",
+    "derived": "매장 제조",
+    "label": "로트 추적",
+    "notice": "이 로트를 사용했을 \"가능성이 있는\" 주문입니다. 유통기한이 빠른 로트부터 사용한다고 가정한 추정이며, 실제로는 다른 포장을 사용했을 수 있습니다. 취소되거나 되돌린 사용량은 포함되지 않습니다. 더 넓게 확인하려면 \"같은 기간\" 주문으로 바꿔 주세요.",
+    "orders": {
+      "allocations": "장부상 사용량",
+      "items": "사용했을 수 있는 품목",
+      "label": "사용했을 수 있는 주문"
+    },
+    "organizationName": {
+      "label": "매장"
+    },
+    "scope": {
+      "label": "조회 범위",
+      "options": {
+        "allocated": "장부상 이 로트 사용",
+        "period": "같은 기간에 이 식자재 사용"
+      }
+    },
+    "transferredFrom": {
+      "label": "이동 출처"
+    },
+    "transfers": {
+      "notice": "이 로트의 일부가 아래 매장으로 이동했으니 함께 처리하도록 알려 주세요. 여기에는 내 매장의 주문만 표시됩니다.",
+      "organizationName": "받는 매장"
+    },
+    "untracked": {
+      "oversold": "{names}: 장부상 재고가 부족했던 적이 있어 일부 사용량의 로트를 확인할 수 없습니다. 아래 결과가 완전하지 않을 수 있습니다.",
+      "unlimitedStock": "{names}: 재고를 관리하지 않아 사용 기록이 없으므로 주문을 찾을 수 없습니다. 입고일과 레시피로 직접 확인해 주세요."
+    }
+  },
   "lots": {
     "actions": {
+      "discard": {
+        "confirm": "사용 중지된 <bold>{name}</bold>을(를) 폐기하시겠습니까? 같은 입고 또는 같은 공급업체 로트 번호의 사용 중지된 로트가 함께 폐기되며, 사유는 '문제 식자재'로 기록됩니다.",
+        "success": "사용 중지된 {name}을(를) 폐기했습니다",
+        "title": "로트 폐기"
+      },
+      "hold": {
+        "confirm": "이 <bold>{name}</bold> 로트를 사용 중지하시겠습니까? 같은 입고(개봉한 포장 포함) 또는 같은 공급업체 로트 번호의 로트가 함께 중지되며, 더 이상 사용되거나 가용 재고에 포함되지 않습니다. 실물은 따로 보관하고 명확히 표시해 주세요.",
+        "success": "{name} 로트를 사용 중지했습니다",
+        "title": "로트 사용 중지"
+      },
+      "label": "작업",
       "openPackage": {
         "confirm": "<bold>{name}</bold> 포장 하나를 개봉하시겠습니까? 유통기한이 가장 이른 미개봉 로트를 개봉하며, 유통기한은 개봉 후 보관 일수로 계산한 날짜로 바뀌지만 원래 유통기한보다 늦어지지 않습니다.",
         "success": "{name} 포장 하나를 개봉했습니다",
         "title": "포장 하나 개봉"
+      },
+      "release": {
+        "confirm": "이 <bold>{name}</bold> 로트에 문제가 없음을 확인하고 사용 중지를 해제하시겠습니까? 함께 중지된 로트도 함께 해제됩니다.",
+        "success": "{name}의 사용 중지를 해제했습니다",
+        "title": "사용 중지 해제"
       }
     },
+    "affectedItems": "사용 중지된 로트가 있습니다. 이 식자재를 사용하는 품목: {items}. 자동으로 판매가 중지되지 않으므로 다른 로트로 부족하면 품절로 변경해 주세요.",
     "createdAt": {
       "label": "입고 일시"
     },
@@ -292,6 +387,22 @@
       "expired": "기한 지남",
       "label": "유통기한",
       "today": "오늘 만료"
+    },
+    "heldAt": {
+      "label": "중지 일시"
+    },
+    "heldByEmail": {
+      "label": "중지한 사람 이메일"
+    },
+    "heldByName": {
+      "label": "중지한 사람"
+    },
+    "heldQuantity": {
+      "label": "중지된 양"
+    },
+    "holdReason": {
+      "label": "중지 사유",
+      "required": "중지 사유는 필수입니다."
     },
     "label": "로트",
     "openedAt": {
@@ -315,11 +426,21 @@
         "batch": "배치 제작",
         "other": "기타(기초 재고, 실사 등)",
         "receipt": "입고"
-      }
+      },
+      "transfer": "{store}에서 이동"
     },
     "unitCost": {
       "label": "매입 단가"
     }
+  },
+  "orderLots": {
+    "check": "사용했을 수 있는 로트 찾기",
+    "empty": "이 주문의 식자재 사용 기록이 없습니다.",
+    "expiresOn": "유통기한 {date}",
+    "items": "품목: {items}",
+    "notice": "유통기한이 빠른 로트부터 사용한다고 가정한 추정이며, 확실하지 않습니다.",
+    "title": "식자재 로트",
+    "usedInLot": "{name} 제조에 사용"
   },
   "priceHistory": {
     "actions": {
@@ -505,11 +626,18 @@
         "helperText": "입력하지 않으면 제출 시각으로 기록합니다"
       },
       "suggestions": "재고 부족 식자재 {count}개 추가",
+      "supplierLotNumber": {
+        "helperText": "문제가 생겼을 때 로트를 찾을 수 있도록 포장에 적힌 번호를 입력하세요. 표시가 없으면 비워 두세요"
+      },
       "undeliveredOrders": "이 공급업체에는 아직 모두 입고되지 않은 발주서가 있습니다. 해당 발주서의 입고라면 발주서의 '입고 검수'에서 기록해 주세요. 여기서 기록하면 발주서가 종결되지 않아 해당 식자재가 이후 발주서 초안에 자동으로 추가되지 않습니다:",
       "unit": {
         "label": "단위",
         "packages": "포장 (포장당 {quantity})"
       }
+    },
+    "invoiceMissing": {
+      "label": "영수증",
+      "yes": "영수증 미수령"
     },
     "itemCount": {
       "label": "품목 수"
@@ -523,6 +651,10 @@
     },
     "receivedAt": {
       "label": "입고 시간"
+    },
+    "supplierBill": {
+      "billed": "등록됨, 매입 대금 보기",
+      "unbilled": "미등록, 매입 대금으로 이동"
     },
     "supplierName": {
       "label": "공급업체"
@@ -676,6 +808,122 @@
     }
   },
   "reorder": "순서",
+  "supplierBills": {
+    "actions": {
+      "create": {
+        "success": "청구서를 등록했습니다",
+        "title": "청구서 등록"
+      },
+      "delete": {
+        "confirm": "<bold>{name}</bold>의 이 청구서를 삭제하시겠습니까? 포함된 입고는 미등록 상태로 돌아갑니다. 30일 이내에는 「최근 삭제됨」에서 복원할 수 있습니다.",
+        "success": "청구서를 삭제했습니다",
+        "title": "청구서 삭제"
+      },
+      "label": "작업",
+      "pay": {
+        "description": "<bold>{name}</bold>에 {amount} 결제. 여기서는 결제를 기록만 하며 송금하지 않습니다.",
+        "success": "결제 완료로 표시했습니다",
+        "title": "결제 완료로 표시"
+      },
+      "unpay": {
+        "confirm": "<bold>{name}</bold>의 이 청구서를 미결제로 되돌리시겠습니까? 결제일과 결제 방법이 지워집니다.",
+        "success": "미결제로 되돌렸습니다",
+        "title": "미결제로 되돌리기"
+      },
+      "update": {
+        "success": "청구서를 수정했습니다",
+        "title": "청구서 수정"
+      }
+    },
+    "createdByName": {
+      "label": "등록자"
+    },
+    "dueOn": {
+      "label": "결제 기한",
+      "required": "결제 기한을 입력하거나 먼저 공급업체의 결제 조건을 설정하세요.",
+      "suggested": "결제 조건상 {date}이며, 비워 두면 이 날짜를 사용합니다"
+    },
+    "filingPeriod": {
+      "helperText": "이 영수증을 실제로 신고하는 기간입니다. 늦게 받은 영수증은 이후 기간으로 바꿀 수 있습니다",
+      "label": "신고 기간"
+    },
+    "inputTaxDeductible": {
+      "column": "공제 가능",
+      "hint": "매장 사업자 번호가 없거나 접대·직원 복리후생에 쓰는 경우 공제할 수 없으므로 체크하지 마세요.",
+      "label": "영수증에 매장 사업자 번호가 있어 매입세액을 공제할 수 있음"
+    },
+    "invoiceDate": {
+      "label": "영수증 날짜"
+    },
+    "invoiceNumber": {
+      "helperText": "아직 받지 못했다면 비워 두고, 받은 후 추가하세요",
+      "label": "영수증 번호"
+    },
+    "label": "매입 대금",
+    "list": "청구서",
+    "note": {
+      "label": "메모"
+    },
+    "paidOn": {
+      "label": "결제일"
+    },
+    "payables": {
+      "nextDueOn": "가장 가까운 결제 기한",
+      "overdueAmount": "연체 금액",
+      "unbilledCost": "미등록 입고 합계",
+      "unbilledReceiptCount": "미등록 입고",
+      "unpaidAmount": "미결제 금액"
+    },
+    "paymentMethod": {
+      "label": "결제 방법",
+      "options": {
+        "bankTransfer": "계좌 이체",
+        "cash": "현금",
+        "check": "수표",
+        "creditCard": "신용카드",
+        "other": "기타"
+      }
+    },
+    "receiptCount": {
+      "label": "입고 건수"
+    },
+    "receipts": {
+      "empty": "미등록 입고가 없습니다",
+      "helperText": "이 청구서에 포함된 입고를 선택하세요. 월 정산은 여러 건을 선택할 수 있습니다",
+      "label": "입고",
+      "selectAll": "입고 {count}건 모두 선택"
+    },
+    "receiptsTotalCost": {
+      "differs": "입고는 등록된 가격으로 {cost}이며, 세금 포함 금액과 {difference} 차이가 납니다. 수량이나 가격을 확인하세요. 그대로 저장할 수도 있습니다.",
+      "hint": "입고는 등록된 가격으로 {cost}입니다(비교용).",
+      "label": "입고 합계"
+    },
+    "status": {
+      "label": "상태",
+      "options": {
+        "overdue": "연체",
+        "paid": "결제 완료",
+        "unpaid": "미결제"
+      }
+    },
+    "supplierName": {
+      "label": "공급업체"
+    },
+    "taxAmount": {
+      "helperText": "영수증의 세액을 입력하고, 없으면 0을 입력하세요",
+      "label": "세액"
+    },
+    "totalAmount": {
+      "helperText": "영수증 또는 청구서의 합계를 입력하세요",
+      "label": "세금 포함 금액"
+    },
+    "untaxedAmount": {
+      "label": "세금 제외 금액"
+    }
+  },
+  "supplierLotNumber": {
+    "label": "공급업체 로트 번호"
+  },
   "suppliers": {
     "actions": {
       "batchDeleteSupplier": {
@@ -726,6 +974,31 @@
     "note": {
       "label": "비고",
       "placeholder": "비고를 입력해 주세요"
+    },
+    "paymentTermDays": {
+      "hint": {
+        "monthEnd": "입고한 달의 말일부터 계산하며 30일을 한 달로 봅니다. 0은 당월 말, 30은 다음 달 말, 45는 다음 달 말에서 15일 후",
+        "netDays": "입고일부터 계산하는 일수"
+      },
+      "label": "결제 일수"
+    },
+    "paymentTerms": {
+      "helperText": "청구서의 결제 기한을 계산하는 데 사용합니다",
+      "label": "결제 조건",
+      "none": "설정 안 함",
+      "options": {
+        "monthEnd": "월 정산",
+        "netDays": "입고 후 고정 일수",
+        "onDelivery": "입고 시 결제"
+      },
+      "summary": {
+        "monthEnd": "월 정산 {days}일",
+        "netDays": "입고 후 {days}일",
+        "onDelivery": "입고 시 결제"
+      }
+    },
+    "taxId": {
+      "label": "사업자 번호"
     },
     "telephone": {
       "label": "전화번호",
@@ -793,7 +1066,12 @@
         "restore": "주문 환불",
         "batch": "배치 생산",
         "waste": "폐기",
-        "receive": "입고"
+        "receive": "입고",
+        "hold": "로트 사용 중지",
+        "release": "사용 중지 해제",
+        "transferOut": "매장 간 이동 출고",
+        "transferIn": "매장 간 이동 입고",
+        "transferReturn": "매장 간 이동 반환"
       }
     },
     "unitCost": {
@@ -806,9 +1084,157 @@
         "spilled": "쏟음",
         "madeWrong": "잘못 만듦",
         "damaged": "파손",
+        "unsafe": "문제 식자재",
         "other": "기타"
       },
       "placeholder": "폐기 사유를 선택해 주세요"
+    }
+  },
+  "transfers": {
+    "actions": {
+      "cancel": {
+        "confirm": "이 이동 전표를 취소할까요? 식자재는 매장의 원래 로트로 돌아갑니다.",
+        "success": "이동 전표를 취소했습니다",
+        "title": "이동 전표 취소"
+      },
+      "create": {
+        "success": "출고했습니다. 상대 매장의 검수를 기다리는 중입니다",
+        "title": "식자재 출고"
+      },
+      "label": "작업",
+      "receive": {
+        "success": "이동분을 검수했습니다",
+        "title": "이동분 검수"
+      },
+      "viewItems": {
+        "title": "내역 보기"
+      }
+    },
+    "cancelledAt": {
+      "label": "취소 시각"
+    },
+    "cancelledByEmail": {
+      "label": "취소한 사람 이메일"
+    },
+    "cancelledByName": {
+      "label": "취소한 사람"
+    },
+    "cost": {
+      "label": "원가"
+    },
+    "direction": {
+      "label": "구분",
+      "options": {
+        "in": "입고",
+        "out": "출고"
+      }
+    },
+    "form": {
+      "ingredient": {
+        "label": "식자재"
+      },
+      "invoiceNotice": "같은 회사 매장끼리 판매용 식자재를 옮길 때는 통일 영수증을 발행하지 않아도 됩니다. 두 매장이 서로 다른 회사(예: 가맹점)이면 판매로 보므로 영수증을 따로 발행하세요.",
+      "items": {
+        "add": "품목 추가",
+        "duplicate": "같은 식자재의 같은 로트는 한 줄로 합쳐 주세요.",
+        "remove": "품목 삭제",
+        "required": "식자재를 하나 이상 추가하세요."
+      },
+      "lot": {
+        "auto": "유통기한이 빠른 것부터",
+        "label": "로트"
+      },
+      "receivedIngredient": {
+        "label": "입고할 식자재",
+        "missing": "매장에 같은 이름의 식자재가 없습니다. 입고할 식자재를 선택하거나, 먼저 '식자재'에서 단위가 '{unit}'인 식자재를 추가하세요."
+      },
+      "receivedQuantity": {
+        "exceeded": "검수 수량은 출고 수량을 넘을 수 없습니다. 더 많이 왔다면 상대 매장에 이동 전표를 하나 더 만들어 달라고 하세요."
+      },
+      "sentItem": "{name}, 출고 {quantity}",
+      "shortageReason": {
+        "helperText": {
+          "damaged": "부족한 양은 보낸 매장의 폐기로 기록됩니다.",
+          "notSent": "부족한 양은 보낸 매장의 재고로 돌아갑니다."
+        },
+        "required": "검수 수량이 출고 수량보다 적습니다. 사유를 선택하세요."
+      },
+      "stock": "현재 재고 {quantity}",
+      "toStore": {
+        "empty": "이동할 수 있는 다른 매장이 없습니다",
+        "label": "받는 매장",
+        "required": "받는 매장을 선택하세요."
+      }
+    },
+    "held": {
+      "in": "보낸 매장이 이 식자재를 사용 중지했습니다: {items}. 사용하지 말고 따로 보관하며 표시해 두세요. 검수 후에도 사용 중지 상태입니다.",
+      "out": "이 이동 전표에 사용 중지한 로트가 있습니다: {items}. 상대 매장에 알렸습니다. 취소해도 돌아온 재고는 사용 중지 상태입니다."
+    },
+    "itemCount": {
+      "label": "품목 수"
+    },
+    "items": {
+      "label": "이동 내역"
+    },
+    "label": "매장 간 이동",
+    "lots": {
+      "expiresOn": "{date} 만료",
+      "noExpiry": "유통기한 없음",
+      "opened": "개봉됨",
+      "remaining": "{quantity} 남음",
+      "supplierLotNumber": "로트 번호 {number}"
+    },
+    "note": {
+      "label": "출고 메모"
+    },
+    "quantity": {
+      "label": "출고 수량"
+    },
+    "receivedAt": {
+      "label": "검수 시각"
+    },
+    "receivedByEmail": {
+      "label": "검수한 사람 이메일"
+    },
+    "receivedByName": {
+      "label": "검수한 사람"
+    },
+    "receivedNote": {
+      "label": "검수 메모"
+    },
+    "receivedQuantity": {
+      "label": "검수 수량"
+    },
+    "sentAt": {
+      "label": "출고 시각"
+    },
+    "sentByEmail": {
+      "label": "출고한 사람 이메일"
+    },
+    "sentByName": {
+      "label": "출고한 사람"
+    },
+    "shortageReason": {
+      "label": "부족 사유",
+      "options": {
+        "damaged": "운송 중 파손",
+        "notSent": "오지 않음(보낸 매장에 남아 있음)"
+      }
+    },
+    "status": {
+      "label": "상태",
+      "options": {
+        "cancelled": "취소됨",
+        "inTransit": "검수 대기",
+        "received": "검수 완료"
+      }
+    },
+    "storeName": {
+      "label": "상대 매장"
+    },
+    "totalCost": {
+      "label": "원가 합계",
+      "unavailable": "계산할 수 없음"
     }
   },
   "units": {

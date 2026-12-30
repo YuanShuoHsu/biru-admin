@@ -11,7 +11,7 @@ test("shows the dashboard", async ({ page }) => {
   // 兩者競速時 waitForURL 會因被中斷的導覽拋 ERR_ABORTED，改用會重試的 toHaveURL
   await expect(page).toHaveURL(/organization=e2e-store/);
 
-  await expect(page.getByRole("combobox", { name: "Organization" })).toHaveText(
+  await expect(page.getByRole("combobox", { name: "Store" })).toHaveText(
     "E2E Store",
   );
   await expect(
@@ -32,8 +32,7 @@ const PAGES = [
     text: "Espresso beans",
   },
   { path: "/en/inventory/takeaway-packaging", tab: "Takeaway packaging" },
-  { path: "/en/attendance/schedule/calendar", tab: "Roster" },
-  { path: "/en/attendance/schedule/staffing", tab: "Staffing needs" },
+  { path: "/en/attendance/schedule/calendar", tab: "Scheduling" },
 ];
 
 for (const { path, tab, text } of PAGES) {
@@ -44,7 +43,9 @@ for (const { path, tab, text } of PAGES) {
       page.getByRole("tab", { name: tab, exact: true }),
     ).toHaveAttribute("aria-selected", "true");
     if (text)
-      await expect(page.getByRole("gridcell", { name: text })).toBeVisible();
+      await expect(
+        page.getByRole("gridcell", { name: text }).first(),
+      ).toBeVisible();
     await expectNoErrorScreen(page);
   });
 }

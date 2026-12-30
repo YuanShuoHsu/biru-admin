@@ -15,7 +15,7 @@
     "hint": {
       "ingredients": "Rows are matched by Traditional Chinese name: an existing ingredient is updated and a new one is created. Ingredients missing from the file are not deleted. When updating, optional columns left blank keep their current value. If any row has an error, nothing in the file is saved. Opening stock (inventoryLevel) only applies to new ingredients; leave it blank for existing ones and use a stock count instead, or the row is reported as an error. Label columns take true or false. Allergens (allergens) take codes such as Milk, and origins (porkOrigins, beefOrigins) take two-letter country codes such as US; separate several values with commas or line breaks. Set labelsConfirmed to true for ingredients whose package label you have checked. For house-made ingredients, enter the Traditional Chinese name of the source recipe in recipe and leave the purchasing, shelf life and label columns blank. Entering a different recipe links the ingredient to that recipe instead; check “Previously linked source recipe” in the preview. An existing purchased ingredient that already has purchasing, shelf life or label details can only be changed to house-made on the ingredients page.",
       "recipes": "Rows are matched by Traditional Chinese name: an existing recipe is updated and a new one is created. Recipes missing from the file are not deleted. When updating, optional columns left blank keep their current value; a filled-in ingredients column replaces the whole list, so ingredients the file leaves out are removed. Check “Removed ingredients” in the preview. A filled-in modifier column links the recipe to that modifier instead; check “Previously linked modifier” in the preview. A recipe with the same name as a menu item is linked to that item and is not listed on this page. If any row has an error, nothing in the file is saved.",
-      "suppliers": "Rows are matched by supplier name: an existing supplier is updated and a new one is created. Suppliers missing from the file are not deleted. When updating, optional columns left blank keep their current value. If any row has an error, nothing in the file is saved."
+      "suppliers": "Rows are matched by supplier name: an existing supplier is updated and a new one is created. Suppliers missing from the file are not deleted. When updating, optional columns left blank keep their current value. If any row has an error, nothing in the file is saved. For paymentTerms enter onDelivery, netDays or monthEnd; the last two also need paymentTermDays."
     },
     "message": "Error message",
     "name": "Name",
@@ -27,6 +27,47 @@
     "success": "Import complete: {created} created, {updated} updated",
     "summary": "{created} to create, {updated} to update, {failed, plural, one {# row} other {# rows}} with errors",
     "title": "Import CSV"
+  },
+  "incidents": {
+    "action": {
+      "helperText": "For example, returned to the supplier, discarded, or contacted customers. Required before closing.",
+      "label": "Action taken",
+      "required": "Action taken is required."
+    },
+    "actions": {
+      "create": {
+        "success": "Incident record created",
+        "title": "Create incident record"
+      },
+      "update": {
+        "success": "Incident record updated",
+        "title": "Update incident record"
+      }
+    },
+    "createdByEmail": "Created by email",
+    "createdByName": "Created by",
+    "discoveredAt": {
+      "label": "Discovered at",
+      "maxDateTime": "Discovered at can't be in the future.",
+      "required": "Discovered at is required."
+    },
+    "existing": "This lot has {count, plural, one {# incident record} other {# incident records}}. <link>View incident records</link>",
+    "label": "Incident records",
+    "maxLength": "Cannot exceed {max} characters.",
+    "reason": {
+      "label": "Reason for tracing"
+    },
+    "resolved": "Close this record",
+    "resolvedAt": "Closed at",
+    "resolvedByEmail": "Closed by email",
+    "resolvedByName": "Closed by",
+    "status": {
+      "label": "Status",
+      "options": {
+        "open": "In progress",
+        "resolved": "Closed"
+      }
+    }
   },
   "ingredients": {
     "actions": {
@@ -277,14 +318,68 @@
     }
   },
   "label": "Inventory",
+  "lotTrace": {
+    "actions": {
+      "viewOrders": {
+        "title": "Find orders that may have used it"
+      }
+    },
+    "allStores": "All stores",
+    "derived": "Made in store",
+    "label": "Lot tracing",
+    "notice": "These orders may have used this lot. The system assumes the lot that expires first is used first, but staff may have taken a different package. Canceled or returned usage isn't included. For a wider search, switch to orders from the same period.",
+    "orders": {
+      "allocations": "Recorded usage",
+      "items": "Items that may have used it",
+      "label": "Orders that may have used it"
+    },
+    "organizationName": {
+      "label": "Store"
+    },
+    "scope": {
+      "label": "Search range",
+      "options": {
+        "allocated": "Recorded as using this lot",
+        "period": "Used this ingredient in the same period"
+      }
+    },
+    "transferredFrom": {
+      "label": "Transferred from"
+    },
+    "transfers": {
+      "notice": "Part of this lot went to the stores below, so tell them too. Only your store's orders are listed here.",
+      "organizationName": "Receiving store"
+    },
+    "untracked": {
+      "oversold": "{names}: recorded stock ran short, so some usage can't be matched to a lot. The results below may be incomplete.",
+      "unlimitedStock": "{names}: stock isn't tracked, so there's no usage record and orders can't be found. Check delivery dates and recipes by hand."
+    }
+  },
   "lots": {
     "actions": {
+      "discard": {
+        "confirm": "Are you sure you want to discard the <bold>{name}</bold> on hold? Held lots from the same delivery or with the same supplier lot number are discarded together and recorded as waste with the reason \"Unsafe ingredient\".",
+        "success": "Discarded the {name} on hold",
+        "title": "Discard lot"
+      },
+      "hold": {
+        "confirm": "Are you sure you want to put this lot of <bold>{name}</bold> on hold? Lots from the same delivery (including opened packages) or with the same supplier lot number are held together. They're no longer used or counted as available stock. Set the actual packages aside and label them clearly.",
+        "success": "Put {name} on hold",
+        "title": "Put lot on hold"
+      },
+      "label": "Actions",
       "openPackage": {
         "confirm": "Are you sure you want to open one package of <bold>{name}</bold>? The unopened lot that expires first is opened, and its expiry date becomes the date worked out from the days kept after opening, but no later than its original expiry date.",
         "success": "Opened one package of {name}",
         "title": "Open one package"
+      },
+      "release": {
+        "confirm": "Are you sure this lot of <bold>{name}</bold> is safe to use again? Lots that were held together are released together.",
+        "success": "Released the hold on {name}",
+        "title": "Release hold"
       }
     },
+    "affectedItems": "A lot is on hold. These items use this ingredient: {items}. They aren't taken off sale automatically, so mark them sold out if the other lots won't be enough.",
     "createdAt": {
       "label": "Stocked at"
     },
@@ -292,6 +387,22 @@
       "expired": "Expired",
       "label": "Expiry date",
       "today": "Expires today"
+    },
+    "heldAt": {
+      "label": "Held at"
+    },
+    "heldByEmail": {
+      "label": "Held by email"
+    },
+    "heldByName": {
+      "label": "Held by"
+    },
+    "heldQuantity": {
+      "label": "Quantity on hold"
+    },
+    "holdReason": {
+      "label": "Hold reason",
+      "required": "Hold reason is required."
     },
     "label": "Lots",
     "openedAt": {
@@ -315,11 +426,21 @@
         "batch": "Made in a batch",
         "other": "Other (opening stock, counts, etc.)",
         "receipt": "Received"
-      }
+      },
+      "transfer": "Transfer from {store}"
     },
     "unitCost": {
       "label": "Purchase cost"
     }
+  },
+  "orderLots": {
+    "check": "Find lots that may have been used",
+    "empty": "There's no ingredient usage recorded for this order.",
+    "expiresOn": "Expires {date}",
+    "items": "Items: {items}",
+    "notice": "These lots may have been used, assuming the lot that expires first is used first. It isn't certain.",
+    "title": "Ingredient lots",
+    "usedInLot": "Used to make {name}"
   },
   "priceHistory": {
     "actions": {
@@ -505,11 +626,18 @@
         "helperText": "If left blank, the time of submission is used"
       },
       "suggestions": "{count, plural, one {Add # low stock ingredient} other {Add # low stock ingredients}}",
+      "supplierLotNumber": {
+        "helperText": "Copy it from the package so a problem lot can be traced later. Leave it empty if the package doesn't show one"
+      },
       "undeliveredOrders": "This supplier has purchase orders that haven't fully arrived. If this delivery belongs to one of them, use “Receive delivery” on the purchase order. Otherwise the order stays open and its ingredients won't be added to automatic draft orders:",
       "unit": {
         "label": "Unit",
         "packages": "Packages ({quantity} each)"
       }
+    },
+    "invoiceMissing": {
+      "label": "Invoice",
+      "yes": "Invoice not received"
     },
     "itemCount": {
       "label": "Items"
@@ -523,6 +651,10 @@
     },
     "receivedAt": {
       "label": "Received at"
+    },
+    "supplierBill": {
+      "billed": "Billed, view supplier bills",
+      "unbilled": "Not billed yet, go to supplier bills"
     },
     "supplierName": {
       "label": "Supplier"
@@ -676,6 +808,122 @@
     }
   },
   "reorder": "Order",
+  "supplierBills": {
+    "actions": {
+      "create": {
+        "success": "Bill recorded",
+        "title": "Record bill"
+      },
+      "delete": {
+        "confirm": "Are you sure you want to delete this bill from <bold>{name}</bold>? Its deliveries go back to unbilled. You can restore it from Recently deleted within 30 days.",
+        "success": "Bill deleted",
+        "title": "Delete bill"
+      },
+      "label": "Actions",
+      "pay": {
+        "description": "Paid {amount} to <bold>{name}</bold>. This only records the payment; no money is transferred.",
+        "success": "Bill marked as paid",
+        "title": "Mark as paid"
+      },
+      "unpay": {
+        "confirm": "Mark this bill from <bold>{name}</bold> as unpaid? The payment date and method are cleared.",
+        "success": "Bill marked as unpaid",
+        "title": "Mark as unpaid"
+      },
+      "update": {
+        "success": "Bill updated",
+        "title": "Edit bill"
+      }
+    },
+    "createdByName": {
+      "label": "Recorded by"
+    },
+    "dueOn": {
+      "label": "Due date",
+      "required": "Enter a due date, or set payment terms on the supplier first.",
+      "suggested": "{date} by the payment terms; used when left blank"
+    },
+    "filingPeriod": {
+      "helperText": "The period this invoice is actually filed in; move a late invoice to a later period",
+      "label": "Filing period"
+    },
+    "inputTaxDeductible": {
+      "column": "Deductible",
+      "hint": "Leave this off when the invoice does not show the store's business ID or the purchase is for entertainment or staff benefits.",
+      "label": "The invoice shows this store's business ID, so the input tax is deductible"
+    },
+    "invoiceDate": {
+      "label": "Invoice date"
+    },
+    "invoiceNumber": {
+      "helperText": "Leave blank until the invoice arrives, then add it here",
+      "label": "Invoice number"
+    },
+    "label": "Supplier bills",
+    "list": "Bills",
+    "note": {
+      "label": "Note"
+    },
+    "paidOn": {
+      "label": "Paid on"
+    },
+    "payables": {
+      "nextDueOn": "Next due",
+      "overdueAmount": "Overdue",
+      "unbilledCost": "Unbilled deliveries total",
+      "unbilledReceiptCount": "Unbilled deliveries",
+      "unpaidAmount": "Unpaid"
+    },
+    "paymentMethod": {
+      "label": "Payment method",
+      "options": {
+        "bankTransfer": "Bank transfer",
+        "cash": "Cash",
+        "check": "Check",
+        "creditCard": "Credit card",
+        "other": "Other"
+      }
+    },
+    "receiptCount": {
+      "label": "Deliveries"
+    },
+    "receipts": {
+      "empty": "No unbilled deliveries",
+      "helperText": "Select the deliveries this bill covers; a monthly bill can cover several",
+      "label": "Deliveries",
+      "selectAll": "{count, plural, one {Select the delivery} other {Select all # deliveries}}"
+    },
+    "receiptsTotalCost": {
+      "differs": "The deliveries come to {cost} at the recorded prices, {difference} away from the total. Check the quantities or prices; you can still save.",
+      "hint": "The deliveries come to {cost} at the recorded prices, for comparison only.",
+      "label": "Deliveries total"
+    },
+    "status": {
+      "label": "Status",
+      "options": {
+        "overdue": "Overdue",
+        "paid": "Paid",
+        "unpaid": "Unpaid"
+      }
+    },
+    "supplierName": {
+      "label": "Supplier"
+    },
+    "taxAmount": {
+      "helperText": "As printed on the invoice; enter 0 if there is none",
+      "label": "Tax"
+    },
+    "totalAmount": {
+      "helperText": "As printed on the invoice or statement",
+      "label": "Total including tax"
+    },
+    "untaxedAmount": {
+      "label": "Amount before tax"
+    }
+  },
+  "supplierLotNumber": {
+    "label": "Supplier lot number"
+  },
   "suppliers": {
     "actions": {
       "batchDeleteSupplier": {
@@ -726,6 +974,31 @@
     "note": {
       "label": "Notes",
       "placeholder": "Please enter your Notes"
+    },
+    "paymentTermDays": {
+      "hint": {
+        "monthEnd": "Counted from the end of the delivery month, 30 days per month: 0 is that month end, 30 the next month end, 45 is 15 days after that",
+        "netDays": "Days counted from the delivery date"
+      },
+      "label": "Payment days"
+    },
+    "paymentTerms": {
+      "helperText": "Used to work out the due date of a bill",
+      "label": "Payment terms",
+      "none": "Not set",
+      "options": {
+        "monthEnd": "End of month",
+        "netDays": "Days after delivery",
+        "onDelivery": "On delivery"
+      },
+      "summary": {
+        "monthEnd": "End of month + {days} days",
+        "netDays": "{days} days after delivery",
+        "onDelivery": "On delivery"
+      }
+    },
+    "taxId": {
+      "label": "Business ID number"
     },
     "telephone": {
       "label": "Phone",
@@ -793,7 +1066,12 @@
         "restore": "Order refund",
         "batch": "Batch made",
         "waste": "Waste",
-        "receive": "Delivery received"
+        "receive": "Delivery received",
+        "hold": "Lot put on hold",
+        "release": "Hold released",
+        "transferOut": "Transfer out",
+        "transferIn": "Transfer in",
+        "transferReturn": "Transfer returned"
       }
     },
     "unitCost": {
@@ -806,9 +1084,157 @@
         "spilled": "Spilled",
         "madeWrong": "Made wrong",
         "damaged": "Damaged",
+        "unsafe": "Unsafe ingredient",
         "other": "Other"
       },
       "placeholder": "Please select a waste reason"
+    }
+  },
+  "transfers": {
+    "actions": {
+      "cancel": {
+        "confirm": "Cancel this transfer? The ingredients go back to their original lots in your store.",
+        "success": "Transfer cancelled",
+        "title": "Cancel transfer"
+      },
+      "create": {
+        "success": "Sent. Waiting for the other store to receive it",
+        "title": "Send ingredients"
+      },
+      "label": "Actions",
+      "receive": {
+        "success": "Transfer received",
+        "title": "Receive transfer"
+      },
+      "viewItems": {
+        "title": "View details"
+      }
+    },
+    "cancelledAt": {
+      "label": "Cancelled at"
+    },
+    "cancelledByEmail": {
+      "label": "Cancelled by email"
+    },
+    "cancelledByName": {
+      "label": "Cancelled by"
+    },
+    "cost": {
+      "label": "Cost"
+    },
+    "direction": {
+      "label": "Direction",
+      "options": {
+        "in": "In",
+        "out": "Out"
+      }
+    },
+    "form": {
+      "ingredient": {
+        "label": "Ingredient"
+      },
+      "invoiceNotice": "Moving ingredients for sale between stores of the same company needs no uniform invoice. If the two stores belong to different companies, such as a franchise, it counts as a sale, so issue an invoice separately.",
+      "items": {
+        "add": "Add item",
+        "duplicate": "Combine the same lot of an ingredient into one row.",
+        "remove": "Remove item",
+        "required": "Add at least one ingredient."
+      },
+      "lot": {
+        "auto": "Earliest expiry first",
+        "label": "Lot"
+      },
+      "receivedIngredient": {
+        "label": "Add to ingredient",
+        "missing": "Your store has no ingredient with this name. Choose which one to add it to, or first create an ingredient measured in {unit} under Ingredients."
+      },
+      "receivedQuantity": {
+        "exceeded": "The received quantity can't exceed the quantity sent. If extra arrived, ask the other store to create another transfer."
+      },
+      "sentItem": "{name}, {quantity} sent",
+      "shortageReason": {
+        "helperText": {
+          "damaged": "The missing quantity is recorded as waste in the sending store.",
+          "notSent": "The missing quantity goes back to the sending store's stock."
+        },
+        "required": "Less arrived than was sent. Choose a reason."
+      },
+      "stock": "{quantity} in stock",
+      "toStore": {
+        "empty": "No other store to send to",
+        "label": "Receiving store",
+        "required": "Choose the receiving store."
+      }
+    },
+    "held": {
+      "in": "The sending store has put these on hold: {items}. Don't use them, and keep them apart with a label. They stay on hold after you receive them.",
+      "out": "This transfer includes lots you put on hold: {items}. The other store has been notified. If you cancel, the returned stock stays on hold."
+    },
+    "itemCount": {
+      "label": "Items"
+    },
+    "items": {
+      "label": "Transfer details"
+    },
+    "label": "Transfers",
+    "lots": {
+      "expiresOn": "expires {date}",
+      "noExpiry": "no expiry date",
+      "opened": "opened",
+      "remaining": "{quantity} left",
+      "supplierLotNumber": "lot no. {number}"
+    },
+    "note": {
+      "label": "Sender's note"
+    },
+    "quantity": {
+      "label": "Quantity sent"
+    },
+    "receivedAt": {
+      "label": "Received at"
+    },
+    "receivedByEmail": {
+      "label": "Received by email"
+    },
+    "receivedByName": {
+      "label": "Received by"
+    },
+    "receivedNote": {
+      "label": "Receiver's note"
+    },
+    "receivedQuantity": {
+      "label": "Quantity received"
+    },
+    "sentAt": {
+      "label": "Sent at"
+    },
+    "sentByEmail": {
+      "label": "Sent by email"
+    },
+    "sentByName": {
+      "label": "Sent by"
+    },
+    "shortageReason": {
+      "label": "Shortage reason",
+      "options": {
+        "damaged": "Damaged on the way",
+        "notSent": "Not sent, still at the sending store"
+      }
+    },
+    "status": {
+      "label": "Status",
+      "options": {
+        "cancelled": "Cancelled",
+        "inTransit": "Awaiting receipt",
+        "received": "Received"
+      }
+    },
+    "storeName": {
+      "label": "Other store"
+    },
+    "totalCost": {
+      "label": "Total cost",
+      "unavailable": "Unavailable"
     }
   },
   "units": {

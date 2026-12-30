@@ -157,6 +157,27 @@
     "mode": "注文方法",
     "paymentMethod": "支払方法"
   },
+  "inputInvoices": {
+    "inputTaxDeductible": "控除可",
+    "invoiceDate": "インボイス日付",
+    "invoiceNumber": "インボイス番号",
+    "missing": {
+      "note": "期末までに入荷し、仕入先が統一発票を発行するものの、買掛金にインボイス番号がまだ登録されていないもの。",
+      "receivedAt": "入荷日時",
+      "title": "{count, plural, =0 {インボイス未着の入荷はありません} other {インボイス未着の入荷 # 件}}",
+      "totalCost": "入荷合計"
+    },
+    "note": "各請求書に登録した申告期で一覧にしています。食材と包材の仕入のみが対象です。家賃や光熱費などのインボイスは、申告時に別途追加してください。",
+    "summary": {
+      "deductible": "うち控除可",
+      "totals": "仕入インボイス全体"
+    },
+    "supplierName": "仕入先",
+    "supplierTaxId": "仕入先の統一番号",
+    "taxAmount": "税額",
+    "totalAmount": "税込金額",
+    "untaxedAmount": "税抜金額"
+  },
   "inventory": {
     "actualConsumption": "実消費量",
     "adjusted": "調整",
@@ -167,6 +188,8 @@
     "opening": "期首在庫",
     "received": "入庫",
     "theoreticalConsumption": "理論消費量",
+    "transferredIn": "移動入庫",
+    "transferredOut": "移動出庫",
     "unit": "単位",
     "variance": "差異",
     "wasted": "廃棄",
@@ -254,6 +277,16 @@
     },
     "unpricedItems": "{count, number} 品目はレシピがないか未設定価格の食材があるため原価が未設定で、4 分類と基準の計算に含めていません。"
   },
+  "offPeakHours": {
+    "average": "1 時間あたり平均 {count, number} 件",
+    "insufficient": "注文がまだ少ないか、営業開始から 4 週間たっていないため、閑散時間帯を判定できません。",
+    "legend": "枠で囲まれた時間帯がおすすめです",
+    "none": "目立った閑散時間帯はありません。",
+    "note": "{since}～{until} の注文時刻をもとに、1 時間ごとの平均注文数を計算しています。従業員の注文と前売り券の購入は含みません。注文数が平均の半分未満の状態が 2 時間以上続く時間帯を提案します。",
+    "suggested": "割引を検討できる時間帯：{hours}",
+    "table": "曜日・時間ごとの平均注文数",
+    "title": "閑散時間帯の提案"
+  },
   "operatingCosts": {
     "actions": {
       "create": {
@@ -311,6 +344,25 @@
     },
     "updatedAt": "更新日時"
   },
+  "partners": {
+    "allStores": "全店舗",
+    "claims": "クーポン取得会員",
+    "clicks": "リンクのクリック",
+    "commission": "分配",
+    "empty": "この月にコラボコードを使った注文はありません",
+    "label": "提携の実績",
+    "month": "対象月",
+    "newCustomers": "新規のお客様",
+    "note": "コラボコードを使い、受け取り済みの注文のみを集計し、全額返金は除きます。売上は割引と返金を差し引いた税込金額です。リンクのクリックは参考値です。ご招待の原価はレシピから計算し、ご招待券で割引した分だけを含みます。",
+    "orders": "注文",
+    "partner": "提携先",
+    "refusals": "対象外の会員",
+    "revenue": "実収売上",
+    "store": "店舗",
+    "treatCost": "ご招待の原価",
+    "treats": "ご招待",
+    "unpricedTreatItems": "原価不明 {count} 件"
+  },
   "personnel": {
     "employerInsurance": "雇用主負担保険料",
     "employerPension": "雇用主年金拠出",
@@ -321,6 +373,13 @@
     "noJobTitle": "職種未設定",
     "total": "人件費",
     "unpublished": "当月在籍で公開済み給与明細のない従業員 {count} 名は含まれていません。"
+  },
+  "promotions": {
+    "discount": "割引総額",
+    "name": "割引名",
+    "note": "割引総額は、自動割引でお客様の支払いが減った金額です。クーポン、従業員割引、従業員の食事は含みません。返金分の数量と割引は返金日に差し引きます。",
+    "orders": "利用注文数",
+    "quantity": "割引数量"
   },
   "referrals": {
     "label": "お友だち紹介",
@@ -375,17 +434,45 @@
     "refunded": "返金",
     "refundedQuantity": "返金数量",
     "revenue": "売上",
+    "staffSales": "うち従業員販売",
     "total": "合計"
   },
   "since": "開始日",
+  "staffMeals": {
+    "cost": "原価",
+    "downloadRoster": "食事名簿 PDF をダウンロード",
+    "drinks": "ドリンク",
+    "employeeName": "従業員",
+    "limit": "原価は現在の食材価格で計算したレシピ原価です。1人あたり月 {amount} を超えた分は、法人税の申告で費用にできません。",
+    "meals": "まかない",
+    "month": "提供月",
+    "nonDeductible": "損金不算入",
+    "rosterFileName": "食事名簿",
+    "unpriced": "{count} 点はレシピがないか食材の価格が未設定です。その原価は含まれていないため、合計は実際より低い可能性があります。",
+    "unpricedServings": "原価未計上の数"
+  },
+  "storeSales": {
+    "averageOrderValue": "平均客単価",
+    "breakdown": "店舗別{metric}（{groupBy}別）",
+    "dailyNet": "1日平均純売上",
+    "metric": "比較項目",
+    "netShare": "純売上の割合",
+    "note": "1日平均純売上は売上のあった日数だけで割るため、開店日や休業日数が異なる店舗も比較できます。売上を閲覧できる店舗のみ表示します。",
+    "overview": "店舗の概要",
+    "salesDays": "売上のあった日数"
+  },
   "tabs": {
     "breakEven": "損益分岐",
     "customers": "顧客ランキング",
+    "inputInvoices": "仕入インボイス",
     "inventory": "在庫",
     "invoices": "インボイス",
     "menuEngineering": "品目別収益",
     "personnel": "人件費",
-    "sales": "売上"
+    "promotions": "自動割引",
+    "sales": "売上",
+    "staffMeals": "従業員の食事",
+    "storeSales": "店舗比較"
   },
   "until": "終了日"
 }

@@ -4,18 +4,19 @@ import {
   useActiveMemberRole,
   useDefaultOrganizationSlug,
 } from "@/hooks/organizations";
+import { useAttendanceNavGroups } from "@/hooks/useAttendanceNavGroups";
 import {
   sumReviewCountBadges,
   useAttendanceReviewCounts,
 } from "@/hooks/useAttendanceReviewCounts";
 import { useAuthNavItems } from "@/hooks/useAuth";
+import { useAwaitingTransferCount } from "@/hooks/useAwaitingTransferCount";
 import { useRoutes } from "@/hooks/useRoutes";
 import { useSession } from "@/hooks/useSession";
 
 import type { NavItem } from "@/types/navItem";
 
 import { useAccountNavItems } from "@/utils/account";
-import { attendanceNavGroups } from "@/utils/attendance";
 import { hasRolePermission } from "@/utils/organizations";
 
 export const useNavChildren = (): Record<string, NavItem[]> => {
@@ -30,7 +31,17 @@ export const useNavChildren = (): Record<string, NavItem[]> => {
   const { data: defaultOrganizationSlug = "" } = useDefaultOrganizationSlug();
   const reviewCounts = useAttendanceReviewCounts(defaultOrganizationSlug);
 
-  const attendanceGroups = attendanceNavGroups(memberRole);
+  const canReadTransactions = hasRolePermission(memberRole, {
+    inventoryTransaction: ["read"],
+  });
+  const awaitingTransferCount = useAwaitingTransferCount(
+    canReadTransactions ? defaultOrganizationSlug : "",
+  );
+
+  const attendanceGroups = useAttendanceNavGroups(
+    defaultOrganizationSlug,
+    memberRole,
+  );
 
   const attendancePage = (path: string) => ({
     ...navItem(path),
@@ -41,18 +52,29 @@ export const useNavChildren = (): Record<string, NavItem[]> => {
     "/attendance":
       attendanceGroups.length === 1
         ? attendanceGroups[0].children.map(attendancePage)
-        : attendanceGroups.map(({ children, path }) =>
-            children.length === 1
-              ? attendancePage(children[0])
-              : {
-                  ...navItem(path),
-                  badge: sumReviewCountBadges(
-                    children.map((child) => reviewCounts[child]),
-                  ),
-                  children: children.map(attendancePage),
-                },
-          ),
+        : attendanceGroups.map(({ children, path }) => {
+            if (children.length === 1) return attendancePage(children[0]);
+
+            const { icon, label } = navItem(path);
+
+            return {
+              badge: sumReviewCountBadges(
+                children.map((child) => reviewCounts[child]),
+              ),
+              children: children.map(attendancePage),
+              icon,
+              label,
+            };
+          }),
     "/auth": session ? accountChildren : authChildren,
+    "/bulletin": [
+      navItem("/bulletin/announcements"),
+      navItem("/bulletin/handovers"),
+      navItem("/bulletin/handbook"),
+      ...(hasRolePermission(memberRole, { announcement: ["read"] })
+        ? [navItem("/bulletin/manage")]
+        : []),
+    ],
     "/catalog": [
       navItem("/catalog/sections"),
       navItem("/catalog/modifier-groups"),
@@ -73,12 +95,22 @@ export const useNavChildren = (): Record<string, NavItem[]> => {
             navItem("/inventory/takeaway-packaging"),
           ]
         : []),
-      ...(hasRolePermission(memberRole, { inventoryTransaction: ["read"] })
-        ? [navItem("/inventory/receipts")]
+      ...(canReadTransactions
+        ? [
+            navItem("/inventory/receipts"),
+            {
+              ...navItem("/inventory/transfers"),
+              badge: awaitingTransferCount,
+            },
+          ]
+        : []),
+      ...(hasRolePermission(memberRole, { inventory: ["read"] })
+        ? [navItem("/inventory/lot-trace"), navItem("/inventory/incidents")]
         : []),
       ...(hasRolePermission(memberRole, { purchasing: ["read"] })
         ? [
             navItem("/inventory/purchase-orders"),
+            navItem("/inventory/supplier-bills"),
             navItem("/inventory/suppliers"),
           ]
         : []),
@@ -89,6 +121,11 @@ export const useNavChildren = (): Record<string, NavItem[]> => {
       navItem("/menus/modifiers"),
     ],
     "/orders": [navItem("/orders/board"), navItem("/orders/list")],
+    "/partners": [
+      navItem("/partners/list"),
+      navItem("/partners/plans"),
+      navItem("/partners/settlements"),
+    ],
     "/points": [navItem("/points/settings"), navItem("/points/reports")],
     "/prepaid": [navItem("/prepaid/plans"), navItem("/prepaid/reports")],
     "/quant": [

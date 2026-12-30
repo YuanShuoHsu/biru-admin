@@ -55,6 +55,7 @@
   },
   "maxQuantity": "每項商品最多只能購買 {quantity} 件",
   "middleDot": "・",
+  "more": "更多",
   "multiply": "×",
   "notFound": {
     "description": "找不到您要的頁面。",
@@ -64,8 +65,8 @@
   "optional": "（選填）",
   "organization": {
     "closed": "{name}（已停業）",
-    "label": "組織",
-    "placeholder": "請選擇您的組織"
+    "label": "門市",
+    "placeholder": "請選擇您的門市"
   },
   "pagination": {
     "labelDisplayedRows": "{from}–{to} 共 {count}",

@@ -1,5 +1,7 @@
 import { type Page, expect, test } from "@playwright/test";
 
+import type { components } from "@/types/api";
+
 import { storageStateOf } from "./auth";
 import { API_URL, getJson } from "./catalogItems";
 import {
@@ -16,14 +18,18 @@ const { S3_PUBLIC_URL } = process.env;
 
 test.use({ storageState: storageStateOf("PLATFORM_ADMIN") });
 
-const IMAGE_PATH = "public/images/IMG_4590.jpg";
+const ADD_MEDIA = "Add images, videos or 3D";
+const IMAGE_PATH = "docs/brand/logo.jpg";
 
 const newAlt = () => `E2E photo ${crypto.randomUUID().slice(0, 8)}`;
 
 const createWithImage = async (page: Page, title: string, alt: string) => {
   const dialog = await openDialog(page, title);
-  await dialog.locator('input[type="file"]').setInputFiles(IMAGE_PATH);
-  await expect(dialog.getByRole("img")).toHaveAttribute("src", /^data:image/);
+  await dialog.getByLabel(ADD_MEDIA).setInputFiles(IMAGE_PATH);
+  await expect(dialog.getByAltText("Image 1")).toHaveAttribute(
+    "src",
+    /^data:image/,
+  );
   await fillLocalizedText(dialog, "Alt text", alt);
 
   return dialog;
@@ -160,3 +166,67 @@ test("schedules a banner, shows it at once, then deletes it", async ({
   await expect(row).toHaveCount(0);
   expect(await isShown()).toBe(false);
 });
+
+const MEDIA_PAGES = [
+  { bucket: "banner", name: "banner", path: "banners" },
+  { bucket: "storePhoto", name: "store photo", path: "store-photos" },
+];
+
+for (const { bucket, name, path } of MEDIA_PAGES)
+  test(`swaps the image of a ${name} for a 3D model and back`, async ({
+    page,
+    request,
+  }) => {
+    test.skip(!S3_PUBLIC_URL, "needs the storage biru-api uploads to");
+    test.slow();
+
+    const alt = newAlt();
+    const saved = async () =>
+      (
+        await getJson<components["schemas"]["PublicBannerResponseDto"][]>(
+          request,
+          `${API_URL}/api/${path}/active?lang=en`,
+        )
+      ).find((item) => item.alt === alt)!;
+    await page.goto(`/en/${path}`);
+
+    const created = await openDialog(page, `Create ${name}`);
+    await created.getByRole("button", { name: "Confirm" }).click();
+    await expect(
+      created.getByText("Please select your image.", { exact: true }),
+    ).toBeVisible();
+    await created.getByLabel(ADD_MEDIA).setInputFiles("e2e/fixtures/cube.glb");
+    const view = created.getByRole("button", { name: "View 3D model" });
+    await expect(view).toBeVisible({ timeout: 30_000 });
+    await expect(created.getByLabel(ADD_MEDIA)).toBeDisabled();
+    await view.click();
+    const preview = page.getByRole("dialog", { name: "Preview" });
+    await expect(preview.locator("canvas")).toBeVisible({ timeout: 30_000 });
+    await preview.getByRole("button", { name: "Close" }).click();
+    await fillLocalizedText(created, "Alt text", alt);
+    await confirmDialog(page, `Create ${name}`);
+
+    const row = rowOf(page, alt);
+    await expect(row).toBeVisible();
+    const model = await saved();
+    expect(model.mediaType).toBe("model");
+    expect(model.imageUrl).toContain(`${S3_PUBLIC_URL}/${bucket}/`);
+    expect(model.mediaUrl).toContain("/biru-models/");
+    expect((await request.get(model.mediaUrl!)).ok()).toBe(true);
+
+    const edited = await openFromRow(page, row, `Edit ${name}`);
+    const viewSaved = edited.getByRole("button", { name: "View 3D model" });
+    await expect(viewSaved).toBeVisible();
+    await edited
+      .locator('input[aria-label="Replace file"]')
+      .setInputFiles(IMAGE_PATH);
+    await expect(viewSaved).toHaveCount(0);
+    await confirmDialog(page, `Edit ${name}`);
+    await expect
+      .poll(saved)
+      .toMatchObject({ mediaType: "image", mediaUrl: null });
+
+    await openFromRow(page, row, `Delete ${name}`);
+    await confirmDialog(page, `Delete ${name}`);
+    await expect(row).toHaveCount(0);
+  });

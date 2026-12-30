@@ -55,6 +55,7 @@
   },
   "maxQuantity": "各商品は最大 {quantity} 個まで購入できます",
   "middleDot": "・",
+  "more": "その他",
   "multiply": "×",
   "notFound": {
     "description": "お探しのページが見つかりませんでした。",
@@ -64,8 +65,8 @@
   "optional": "（任意）",
   "organization": {
     "closed": "{name}（営業終了）",
-    "label": "組織",
-    "placeholder": "組織を選択してください"
+    "label": "店舗",
+    "placeholder": "店舗を選択してください"
   },
   "pagination": {
     "labelDisplayedRows": "{from}–{to} of {count}",

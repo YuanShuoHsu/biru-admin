@@ -157,6 +157,27 @@
     "mode": "주문 방식",
     "paymentMethod": "결제 수단"
   },
+  "inputInvoices": {
+    "inputTaxDeductible": "공제 가능",
+    "invoiceDate": "영수증 날짜",
+    "invoiceNumber": "영수증 번호",
+    "missing": {
+      "note": "기간 말까지 입고되었고 공급업체가 통일 영수증을 발행하지만, 매입 대금에 영수증 번호가 아직 등록되지 않은 입고입니다.",
+      "receivedAt": "입고 시간",
+      "title": "{count, plural, =0 {영수증을 받지 못한 입고가 없습니다} other {영수증을 받지 못한 입고 #건}}",
+      "totalCost": "입고 합계"
+    },
+    "note": "각 청구서에 등록한 신고 기간별로 표시하며, 식자재와 포장재 매입만 포함합니다. 임대료, 공과금 등 다른 매입 영수증은 신고할 때 별도로 추가하세요.",
+    "summary": {
+      "deductible": "그중 공제 가능",
+      "totals": "전체 매입 영수증"
+    },
+    "supplierName": "공급업체",
+    "supplierTaxId": "공급업체 사업자 번호",
+    "taxAmount": "세액",
+    "totalAmount": "세금 포함 금액",
+    "untaxedAmount": "세금 제외 금액"
+  },
   "inventory": {
     "actualConsumption": "실제 소모량",
     "adjusted": "조정",
@@ -167,6 +188,8 @@
     "opening": "기초 재고",
     "received": "입고",
     "theoreticalConsumption": "이론 소모량",
+    "transferredIn": "이동 입고",
+    "transferredOut": "이동 출고",
     "unit": "단위",
     "variance": "차이",
     "wasted": "폐기",
@@ -254,6 +277,16 @@
     },
     "unpricedItems": "{count, number}개 품목은 레시피가 없거나 가격이 없는 재료가 있어 원가가 설정되지 않았으므로 4분면과 기준 계산에서 제외했습니다."
   },
+  "offPeakHours": {
+    "average": "시간당 평균 {count, number}건",
+    "insufficient": "주문이 아직 적거나 영업한 지 4주가 되지 않아 한산한 시간대를 판단할 수 없습니다.",
+    "legend": "테두리로 표시된 시간대를 추천합니다",
+    "none": "뚜렷하게 한산한 시간대가 없습니다.",
+    "note": "{since}~{until}의 주문 시각을 기준으로 시간당 평균 주문 수를 계산합니다. 직원 주문과 선불권 구매는 제외합니다. 주문 수가 평균의 절반 미만인 상태가 2시간 이상 이어지는 시간대를 추천합니다.",
+    "suggested": "할인을 고려할 만한 시간대: {hours}",
+    "table": "요일별 시간당 평균 주문 수",
+    "title": "한산한 시간대 추천"
+  },
   "operatingCosts": {
     "actions": {
       "create": {
@@ -311,6 +344,25 @@
     },
     "updatedAt": "수정 시간"
   },
+  "partners": {
+    "allStores": "전체 매장",
+    "claims": "쿠폰 받은 회원",
+    "clicks": "링크 클릭",
+    "commission": "수익 배분",
+    "empty": "이번 달에 제휴 코드를 사용한 주문이 없습니다",
+    "label": "제휴 성과",
+    "month": "월",
+    "newCustomers": "신규 고객",
+    "note": "제휴 코드를 사용하고 수령된 주문만 집계하며 전액 환불은 제외합니다. 매출은 할인과 환불을 뺀 세금 포함 금액입니다. 링크 클릭은 참고용입니다. 초대 원가는 레시피로 계산하며 초대권으로 할인된 부분만 포함합니다.",
+    "orders": "주문",
+    "partner": "제휴처",
+    "refusals": "대상이 아닌 회원",
+    "revenue": "실수령 매출",
+    "store": "매장",
+    "treatCost": "초대 원가",
+    "treats": "초대",
+    "unpricedTreatItems": "원가 미상 {count}개"
+  },
   "personnel": {
     "employerInsurance": "고용주 부담 보험료",
     "employerPension": "고용주 연금",
@@ -321,6 +373,13 @@
     "noJobTitle": "직책 미설정",
     "total": "인건비",
     "unpublished": "이번 달 재직 중이지만 발행된 급여 명세서가 없는 직원 {count}명은 포함되지 않았습니다."
+  },
+  "promotions": {
+    "discount": "총 할인 금액",
+    "name": "할인 이름",
+    "note": "총 할인 금액은 자동 할인으로 고객이 덜 낸 금액입니다. 쿠폰, 직원 할인, 직원 식사는 포함하지 않습니다. 환불된 수량과 할인은 환불한 날에 차감합니다.",
+    "orders": "사용 주문 수",
+    "quantity": "할인 수량"
   },
   "referrals": {
     "label": "친구 추천",
@@ -375,17 +434,45 @@
     "refunded": "환불",
     "refundedQuantity": "환불 수량",
     "revenue": "매출",
+    "staffSales": "직원 판매(합계에 포함)",
     "total": "합계"
   },
   "since": "시작일",
+  "staffMeals": {
+    "cost": "원가",
+    "downloadRoster": "식사 명단 PDF 다운로드",
+    "drinks": "음료",
+    "employeeName": "직원",
+    "limit": "원가는 현재 식재료 가격으로 계산한 레시피 원가입니다. 1인당 월 {amount}을 넘는 금액은 법인세 신고 시 비용으로 처리할 수 없습니다.",
+    "meals": "식사",
+    "month": "제공 월",
+    "nonDeductible": "비용 불인정",
+    "rosterFileName": "식사 명단",
+    "unpriced": "{count}개는 레시피가 없거나 식재료 가격이 설정되지 않았습니다. 해당 원가가 포함되지 않아 합계가 실제보다 낮을 수 있습니다.",
+    "unpricedServings": "원가 미반영 수량"
+  },
+  "storeSales": {
+    "averageOrderValue": "평균 객단가",
+    "breakdown": "매장별 {metric}({groupBy} 기준)",
+    "dailyNet": "일평균 순매출",
+    "metric": "비교 항목",
+    "netShare": "순매출 비중",
+    "note": "일평균 순매출은 매출이 있는 날만으로 나누므로 개점일이나 휴무일이 다른 매장도 비교할 수 있습니다. 매출을 볼 수 있는 매장만 표시됩니다.",
+    "overview": "매장 개요",
+    "salesDays": "매출이 있는 날"
+  },
   "tabs": {
     "breakEven": "손익분기",
     "customers": "고객 순위",
+    "inputInvoices": "매입 영수증",
     "inventory": "재고",
     "invoices": "영수증",
     "menuEngineering": "품목별 수익성",
     "personnel": "인건비",
-    "sales": "매출"
+    "promotions": "자동 할인",
+    "sales": "매출",
+    "staffMeals": "직원 식사",
+    "storeSales": "매장 비교"
   },
   "until": "종료일"
 }

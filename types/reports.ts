@@ -7,15 +7,24 @@ export type SalesReportRow = components["schemas"]["SalesReportRowDto"];
 export type InventoryReportResponse =
   components["schemas"]["InventoryReportResponseDto"];
 export type InventoryReportRow = components["schemas"]["InventoryReportRowDto"];
+export type OffPeakHoursResponse =
+  components["schemas"]["OffPeakHoursResponseDto"];
 export type PersonnelCostReportResponse =
   components["schemas"]["PersonnelCostReportResponseDto"];
 export type PersonnelCostReportRow =
   components["schemas"]["PersonnelCostReportRowDto"];
+export type PromotionReportResponse =
+  components["schemas"]["PromotionReportResponseDto"];
 export type BreakEvenReportResponse =
   components["schemas"]["BreakEvenReportResponseDto"];
 export type BreakEvenItemRow = components["schemas"]["BreakEvenItemRowDto"];
 export type InvoicePeriodReportResponse =
   components["schemas"]["InvoicePeriodReportResponseDto"];
+export type InputInvoice = components["schemas"]["InputInvoiceDto"];
+export type InputInvoiceReportResponse =
+  components["schemas"]["InputInvoiceReportResponseDto"];
+export type MissingInputInvoice =
+  components["schemas"]["MissingInputInvoiceDto"];
 export type InvoicePeriodReportStore =
   components["schemas"]["InvoicePeriodReportStoreDto"];
 export type InvoiceAnomaly = components["schemas"]["InvoiceAnomalyDto"];
@@ -46,9 +55,17 @@ export type OperatingCostListResponse =
   components["schemas"]["OperatingCostListResponseDto"];
 export type OperatingCostSortField =
   components["schemas"]["OperatingCostSortField"];
+export type PartnerReport = components["schemas"]["PartnerReportDto"];
+export type PartnerStoreReport = components["schemas"]["PartnerStoreReportDto"];
 export type ReferralReport = components["schemas"]["ReferralReportDto"];
 export type ReferralSetting = components["schemas"]["ReferralSettingDto"];
 export type ReferralStoreReport =
   components["schemas"]["ReferralStoreReportDto"];
 export type UpdateReferralSettingDto =
   components["schemas"]["UpdateReferralSettingDto"];
+export type StaffMealReportResponse =
+  components["schemas"]["StaffMealReportResponseDto"];
+export type StaffMealReportRow = components["schemas"]["StaffMealReportRowDto"];
+export type StoreSalesReportResponse =
+  components["schemas"]["StoreSalesReportResponseDto"];
+export type StoreSalesRow = components["schemas"]["StoreSalesRowDto"];

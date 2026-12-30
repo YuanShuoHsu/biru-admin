@@ -23,9 +23,13 @@ import {
   menuEngineeringSortFieldValues,
   personnelCostReportFilterFieldValues,
   personnelCostReportSortFieldValues,
+  promotionReportFilterFieldValues,
+  promotionReportSortFieldValues,
   salesReportFilterFieldValues,
   salesReportGroupByValues,
   salesReportSortFieldValues,
+  staffMealReportFilterFieldValues,
+  staffMealReportSortFieldValues,
 } from "@/types/api";
 import type { FilterOperator } from "@/types/dataGrid";
 import type { CustomerReportScope, SalesReportGroupBy } from "@/types/reports";
@@ -41,10 +45,14 @@ export const MONTH_FORMAT = "YYYY-MM";
 
 export const REPORT_TABS = [
   "sales",
+  "storeSales",
+  "promotions",
   "inventory",
   "personnel",
+  "staffMeals",
   "breakEven",
   "invoices",
+  "inputInvoices",
   "menuEngineering",
   "customers",
 ] as const;
@@ -67,6 +75,7 @@ export const REPORT_GRID_FIELDS: Record<
     filterFields: inventoryReportFilterFieldValues,
     sortFields: inventoryReportSortFieldValues,
   },
+  inputInvoices: { filterFields: [], sortFields: [] },
   invoices: { filterFields: [], sortFields: [] },
   menuEngineering: {
     filterFields: menuEngineeringFilterFieldValues,
@@ -76,10 +85,19 @@ export const REPORT_GRID_FIELDS: Record<
     filterFields: personnelCostReportFilterFieldValues,
     sortFields: personnelCostReportSortFieldValues,
   },
+  promotions: {
+    filterFields: promotionReportFilterFieldValues,
+    sortFields: promotionReportSortFieldValues,
+  },
   sales: {
     filterFields: salesReportFilterFieldValues,
     sortFields: salesReportSortFieldValues,
   },
+  staffMeals: {
+    filterFields: staffMealReportFilterFieldValues,
+    sortFields: staffMealReportSortFieldValues,
+  },
+  storeSales: { filterFields: [], sortFields: [] },
 };
 
 export const RESET_GRID_QUERY = {
@@ -99,11 +117,16 @@ export const PERSONNEL_MONEY_FIELDS = [
   "totalCents",
 ] as const;
 
+export const STAFF_MEAL_MONEY_FIELDS = ["cost", "nonDeductible"] as const;
+
+export const STAFF_MEAL_SERVING_FIELDS = ["meals", "drinks"] as const;
+
 export const CUSTOMER_REPORT_PERIODS = ["month", "all"] as const;
 
 export interface ReportView {
   customerPeriod: (typeof CUSTOMER_REPORT_PERIODS)[number];
   groupBy: SalesReportGroupBy;
+  metric: StoreSalesMetric;
   month: string;
   period: string;
   scope: CustomerReportScope;
@@ -157,7 +180,7 @@ export const resolveReportMonth = (month: string | undefined) =>
 
 const INVOICE_PERIOD_COUNT = 30;
 
-const toInvoicePeriod = (date: Dayjs) =>
+export const toInvoicePeriod = (date: Dayjs) =>
   date.subtract(date.month() % 2, "month").format(MONTH_FORMAT);
 
 export const getInvoicePeriods = () => {
@@ -173,6 +196,9 @@ export const getInvoicePeriodMonths = (period: string) => {
 
   return [start, start.add(1, "month")] as const;
 };
+
+export const isInvoicePeriodTab = (tab: ReportTab) =>
+  tab === "invoices" || tab === "inputInvoices";
 
 const isTargetProfit = (value: string | undefined): value is string =>
   !!value && /^\d{1,10}(\.\d{1,2})?$/.test(value);
@@ -193,6 +219,22 @@ export const SALES_ITEM_FIELDS = [
   "likes",
   "dislikes",
 ] as const;
+
+const STORE_SALES_METRICS = ["net", "revenue", "orders", "quantity"] as const;
+
+export type StoreSalesMetric = (typeof STORE_SALES_METRICS)[number];
+
+export const getStoreSalesMetrics = (groupBy: SalesReportGroupBy) =>
+  STORE_SALES_METRICS.filter(
+    (metric) => metric !== "quantity" || isItemGroupBy(groupBy),
+  );
+
+export const resolveStoreSalesMetric = (
+  metric: string | undefined,
+  groupBy: SalesReportGroupBy,
+) =>
+  getStoreSalesMetrics(groupBy).find((value) => value === metric) ??
+  STORE_SALES_METRICS[0];
 
 export const SALES_GROUP_COLUMN_TYPES = {
   category: "string",
@@ -259,7 +301,8 @@ export const getDefaultReportMonth = (tab: ReportTab) =>
 export const resolveReportView = (
   {
     customerPeriod,
-    groupBy,
+    groupBy: rawGroupBy,
+    metric,
     month,
     period,
     scope,
@@ -270,6 +313,7 @@ export const resolveReportView = (
   }: {
     customerPeriod?: string;
     groupBy?: string;
+    metric?: string;
     month?: string;
     period?: string;
     scope?: string;
@@ -283,12 +327,14 @@ export const resolveReportView = (
   const today = storeToday();
   const hasRange =
     isStoreDate(since) && isStoreDate(until) && isValidRange(since, until);
+  const groupBy =
+    salesReportGroupByValues.find((value) => value === rawGroupBy) ?? "day";
   const resolvedTab = tabs.find((value) => value === tab) ?? tabs[0];
 
   return {
     customerPeriod: customerPeriod === "all" ? "all" : "month",
-    groupBy:
-      salesReportGroupByValues.find((value) => value === groupBy) ?? "day",
+    groupBy,
+    metric: resolveStoreSalesMetric(metric, groupBy),
     month: isReportMonth(month) ? month : getDefaultReportMonth(resolvedTab),
     period:
       period && getInvoicePeriods().includes(period)
@@ -313,9 +359,9 @@ export const getReportQuery = ({
   until,
 }: ReportView) =>
   new URLSearchParams(
-    tab === "personnel"
+    tab === "personnel" || tab === "staffMeals"
       ? { month }
-      : tab === "invoices"
+      : isInvoicePeriodTab(tab)
         ? { period }
         : tab === "breakEven"
           ? { month, ...(targetProfit && { targetProfit }) }
@@ -324,18 +370,22 @@ export const getReportQuery = ({
             : {
                 since: toStoreDate(since).format(),
                 until: toStoreDate(until).add(1, "day").format(),
-                ...(tab === "sales" && { groupBy }),
+                ...((tab === "sales" || tab === "storeSales") && { groupBy }),
               },
   ).toString();
 
 const REPORT_PATHS: Record<ReportTab, string> = {
   breakEven: "break-even",
   customers: "customers",
+  inputInvoices: "input-invoices",
   inventory: "inventory",
   invoices: "invoices",
   menuEngineering: "menu-engineering",
   personnel: "personnel",
+  promotions: "promotions",
   sales: "sales",
+  staffMeals: "staff-meals",
+  storeSales: "store-sales",
 };
 
 export const getReportPath = (
@@ -394,7 +444,7 @@ export const getReportUrl = (
   gridParams: URLSearchParams,
 ) =>
   `${getReportPath(organizationSlug, view)}?${
-    view.tab === "invoices"
+    isInvoicePeriodTab(view.tab) || view.tab === "storeSales"
       ? getReportQuery(view)
       : `${getReportQuery(view)}&${toReportGridQuery(view.tab, gridParams)}`
   }`;

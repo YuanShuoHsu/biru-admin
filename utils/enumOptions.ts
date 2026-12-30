@@ -24,6 +24,8 @@ import {
   deletedRecordTableValues,
   foodHygieneStatusValues,
   inventoryTransactionReasonValues,
+  inventoryTransferDirectionValues,
+  inventoryTransferStatusValues,
   invoiceStatusValues,
   invoiceTypeValues,
   itemAvailabilityValues,
@@ -37,7 +39,10 @@ import {
   payrollEarningCategoryValues,
   payrollStatementStatusValues,
   prepaidIssueStatusValues,
+  paymentTermsValues,
   purchaseOrderStatusValues,
+  supplierBillStatusValues,
+  supplierPaymentMethodValues,
   quantBotExecutorValues,
   quantBotModeValues,
   quantBotStatusValues,
@@ -273,11 +278,46 @@ export const getInventoryTransactionEnumOptions = (
   })),
 });
 
+export const getInventoryTransferEnumOptions = (
+  tInventory: ReturnType<typeof useTranslations<"inventory">>,
+) => ({
+  direction: inventoryTransferDirectionValues.map((value) => ({
+    label: tInventory(`transfers.direction.options.${value}`),
+    value,
+  })),
+  status: inventoryTransferStatusValues.map((value) => ({
+    label: tInventory(`transfers.status.options.${value}`),
+    value,
+  })),
+});
+
 export const getPurchaseOrderEnumOptions = (
   tInventory: ReturnType<typeof useTranslations<"inventory">>,
 ) => ({
   status: purchaseOrderStatusValues.map((value) => ({
     label: tInventory(`purchaseOrders.status.options.${value}`),
+    value,
+  })),
+});
+
+export const getSupplierBillEnumOptions = (
+  tInventory: ReturnType<typeof useTranslations<"inventory">>,
+) => ({
+  paymentMethod: supplierPaymentMethodValues.map((value) => ({
+    label: tInventory(`supplierBills.paymentMethod.options.${value}`),
+    value,
+  })),
+  status: supplierBillStatusValues.map((value) => ({
+    label: tInventory(`supplierBills.status.options.${value}`),
+    value,
+  })),
+});
+
+export const getSupplierEnumOptions = (
+  tInventory: ReturnType<typeof useTranslations<"inventory">>,
+) => ({
+  paymentTerms: paymentTermsValues.map((value) => ({
+    label: tInventory(`suppliers.paymentTerms.options.${value}`),
     value,
   })),
 });

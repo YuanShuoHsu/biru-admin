@@ -55,6 +55,7 @@
   },
   "maxQuantity": "You can buy up to {quantity} per item",
   "middleDot": " · ",
+  "more": "More",
   "multiply": "×",
   "notFound": {
     "description": "The page you are looking for could not be found.",
@@ -64,8 +65,8 @@
   "optional": "(optional)",
   "organization": {
     "closed": "{name} (closed)",
-    "label": "Organization",
-    "placeholder": "Please select your organization"
+    "label": "Store",
+    "placeholder": "Please select your store"
   },
   "pagination": {
     "labelDisplayedRows": "{from}–{to} of {count}",

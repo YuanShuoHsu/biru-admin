@@ -4,7 +4,7 @@
     "totalOrders": "총 주문 수",
     "totalUsers": "총 사용자 수",
     "subscribedUsers": "뉴스레터 구독 {count}명 ({percent})",
-    "totalOrganizations": "총 조직 수",
+    "totalOrganizations": "총 매장 수",
     "period": {
       "today": "오늘",
       "yesterday": "어제",
@@ -60,5 +60,16 @@
     "overdue": "기한 지남",
     "dueAt": "{date} 기한",
     "servings": "제공 {servings, number} / {interval, number}"
+  },
+  "myShifts": {
+    "empty": "예정된 근무가 없습니다",
+    "next": "다음 근무"
+  },
+  "today": {
+    "revenue": "오늘 매출",
+    "activeOrders": "처리할 주문",
+    "pendingRequests": "검토할 신청",
+    "lowStock": "재고 부족 식재료",
+    "current": "현재"
   }
 }

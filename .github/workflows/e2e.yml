@@ -5,10 +5,10 @@
 name: E2E
 
 on:
-  # 草稿 PR 不跑，標成可審（ready_for_review）時才跑
+  # 草稿 PR 不跑，標成可審（ready_for_review）時才跑；biru-api 有同名分支的 PR 開著時也不跑，它合併後再重跑
   # https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#pull_request
   pull_request:
-    branches: [develop, master]
+    branches: [develop]
     types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [develop]
@@ -29,8 +29,58 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  changes:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      statuses: write
+    outputs:
+      deferred: ${{ steps.files.outputs.deferred }}
+      docs-only: ${{ steps.files.outputs.docs-only }}
+    steps:
+      # https://docs.github.com/en/rest/pulls/pulls
+      - name: Check whether the tests have to run now
+        id: files
+        env:
+          API_REF: ${{ inputs.api-ref }}
+          GH_TOKEN: ${{ github.token }}
+          HEAD_REF: ${{ github.head_ref }}
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          [ -n "$NUMBER" ] || exit 0
+          files=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$NUMBER/files?per_page=100" --jq '.[] | .filename, (.previous_filename // empty)')
+          if ! grep -qvE '\.md$' <<< "$files"; then
+            echo "docs-only=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          draft=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$NUMBER" --jq .draft)
+          if [ "$draft" = true ]; then
+            echo "deferred=draft" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          [ -z "$API_REF" ] || exit 0
+          api=$(gh api --method GET repos/YuanShuoHsu/biru-api/pulls -f state=open -f head="YuanShuoHsu:$HEAD_REF" --jq '.[0].number // empty')
+          [ -z "$api" ] || echo "deferred=waiting for biru-api#$api" >> "$GITHUB_OUTPUT"
+      # 沒跑的測試不會回報，GitHub 只看已回報的檢查就在列表打勾，所以另外標成等待
+      # https://docs.github.com/en/rest/commits/statuses#create-a-commit-status
+      - name: Show skipped tests as pending
+        if: github.event_name == 'pull_request' && !inputs.api-ref
+        env:
+          CONTEXT: e2e pending
+          DEFERRED: ${{ steps.files.outputs.deferred }}
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [ -z "$DEFERRED" ]; then
+            reported=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/status" --jq '.statuses[] | select(.context == env.CONTEXT) | .state')
+            [ -n "$reported" ] || exit 0
+          fi
+          state=success
+          [ -z "$DEFERRED" ] || state=pending
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$SHA" --silent -f context="$CONTEXT" -f state="$state" -f description="$DEFERRED"
   shard:
-    if: ${{ !github.event.pull_request.draft }}
+    needs: changes
+    if: ${{ needs.changes.outputs.docs-only != 'true' && !needs.changes.outputs.deferred }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
@@ -66,8 +116,8 @@ jobs:
       ECPAY_BASE_HASH_IV: e2e
       ECPAY_BASE_RETURN_URL: http://localhost:3001/api/ecpay/return
       ECPAY_INVOICE_MERCHANT_ID: e2e
-      ECPAY_INVOICE_HASH_KEY: e2e
-      ECPAY_INVOICE_HASH_IV: e2e
+      ECPAY_INVOICE_HASH_KEY: e2ee2ee2ee2ee2e1
+      ECPAY_INVOICE_HASH_IV: e2ee2ee2ee2ee2e2
       MAIL_PREVIEW: "true"
       S3_BUCKET: e2e
       PORT: "3001"
@@ -75,6 +125,7 @@ jobs:
       NEXT_PUBLIC_NEXT_URL: http://localhost:3000
       NEXT_PUBLIC_ADMIN_URL: http://localhost:3002
       NEXT_PUBLIC_MAINTENANCE: "false"
+      CSP_ENFORCE: "true"
     defaults:
       run:
         working-directory: admin
@@ -127,7 +178,7 @@ jobs:
           pnpm tsx scripts/migrate-fresh-db.ts
           pnpm tsx scripts/seed-e2e.ts
           pnpm run build
-          nohup node dist/main > api.log 2>&1 &
+          nohup node --import ../admin/e2e/ecpayServer.mts dist/main > api.log 2>&1 &
           for _ in $(seq 60); do
             curl -sf http://localhost:3001/api/health && exit 0
             sleep 2
@@ -139,7 +190,7 @@ jobs:
         env:
           SKIP_TYPE_CHECK: "true"
       - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm test:e2e --shard=${{ matrix.shard }} ${{ inputs.api-ref && '--project="desktop"' || '' }}
+      - run: pnpm test:e2e --shard=${{ matrix.shard }} ${{ (inputs.api-ref || github.event_name == 'pull_request') && '--project="desktop"' || '' }}
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
@@ -149,12 +200,15 @@ jobs:
             admin/test-results/
             biru-api/api.log
           retention-days: 7
-  # develop 的必過檢查叫 e2e，每一組都過才算過；草稿 PR 沒跑測試，刻意讓它失敗（略過會被當成通過）
+  # develop 的必過檢查叫 e2e，每一組都過才算過，只改 Markdown 的 PR 不必跑；測試延後時改用別的名稱回報，必過檢查就會停在等待而不能合併
   e2e:
-    needs: shard
+    name: ${{ needs.changes.outputs.deferred && format('e2e not run ({0})', needs.changes.outputs.deferred) || 'e2e' }}
+    needs: [changes, shard]
     if: always()
     runs-on: ubuntu-24.04
     steps:
-      - run: test "$RESULT" = success
+      - run: test -n "$DEFERRED" || test "$RESULT" = success || test "$DOCS_ONLY" = true
         env:
+          DEFERRED: ${{ needs.changes.outputs.deferred }}
+          DOCS_ONLY: ${{ needs.changes.outputs.docs-only }}
           RESULT: ${{ needs.shard.result }}

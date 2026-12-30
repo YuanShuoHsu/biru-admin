@@ -39,6 +39,51 @@
     "label": "説明",
     "placeholder": "メニューの説明を入力してください"
   },
+  "diningRules": {
+    "brand": {
+      "edit": "ブランドのご利用案内を編集",
+      "intro": "一度書くと全店舗で使われます。注文ページの一番上と、店内に掲示するご利用案内に表示されます。",
+      "ownNote": "独自のご利用案内を書いている店舗には反映されません。",
+      "reservationNote": "予約システムは 2 名様以上の席を 2 時間確保します。ここで利用時間を変えても、予約には反映されません。",
+      "success": "ブランドのご利用案内を更新しました",
+      "title": "ご利用案内を編集",
+      "updatedAt": "最終更新",
+      "wifiNote": "Wi-Fi に関する行は、Wi-Fi を設定した店舗だけに表示されます。"
+    },
+    "description": {
+      "helperText": "1 行目には # タグ、【】の中には見出しを書けます。空行を入れると段落が分かれます。",
+      "label": "内容",
+      "placeholder": "1 行に 1 項目"
+    },
+    "extra": {
+      "helperText": "ブランド共通の内容の後に「当店のルール」として表示されます。ブランド側にある内容は書かなくて大丈夫です。",
+      "label": "この店舗だけの追加ルール",
+      "placeholder": "1 行に 1 項目。例：・駐車場は 5 台までです"
+    },
+    "image": "画像（店舗ごとに 1 枚）",
+    "label": "ご利用案内",
+    "name": {
+      "label": "タイトル",
+      "placeholder": "例：ご利用案内"
+    },
+    "source": {
+      "brand": {
+        "chip": "ブランド共通",
+        "helperText": "ブランド側の変更が自動で反映されます。",
+        "label": "ブランド共通（おすすめ）",
+        "replaceNote": "保存すると、この店舗だけの内容は削除され、ブランド共通の内容が表示されます。"
+      },
+      "label": "この店舗ではどちらを使いますか？",
+      "own": {
+        "chip": "この店舗だけの内容",
+        "helperText": "ブランド側を変更しても、ここには反映されません。",
+        "label": "この店舗だけの内容を書く"
+      }
+    },
+    "success": "ご利用案内を更新しました",
+    "title": "ご利用案内を編集",
+    "wifiHidden": "この店舗は Wi-Fi が未設定のため、Wi-Fi に関する行はお客様に表示されません。"
+  },
   "image": {
     "label": "カバー画像URL",
     "placeholder": "画像URLを入力してください"
@@ -229,6 +274,10 @@
       "label": "操作",
       "updateListing": {
         "title": "掲載設定を編集"
+      },
+      "toggleAvailability": {
+        "label": "{name} を提供する",
+        "success": "{name} を「{availability}」に変更しました"
       }
     },
     "followBrandPrice": "ブランドに従う",
@@ -364,18 +413,6 @@
       "label": "セクション名",
       "placeholder": "セクション名を入力してください"
     }
-  },
-  "settings": {
-    "actions": {
-      "save": {
-        "label": "設定を保存",
-        "success": "{name} のメニュー設定を保存しました"
-      },
-      "update": {
-        "title": "メニューを編集"
-      }
-    },
-    "label": "設定"
   },
   "updatedAt": "更新日時"
 }

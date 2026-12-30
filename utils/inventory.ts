@@ -5,8 +5,10 @@ import { fetcher } from "./fetcher";
 import type {
   Ingredient,
   IngredientFilterField,
+  IngredientIncidentListResponse,
   IngredientListResponse,
   IngredientLot,
+  IngredientLotEntryListResponse,
   IngredientPriceHistoryListResponse,
   IngredientSortField,
   InventoryReceipt,
@@ -16,6 +18,12 @@ import type {
   InventoryTransactionFilterField,
   InventoryTransactionListResponse,
   InventoryTransactionSortField,
+  InventoryTransfer,
+  InventoryTransferFilterField,
+  InventoryTransferListResponse,
+  InventoryTransferSortField,
+  LotTrace,
+  LotTraceScope,
   MenuItemRecipeDetail,
   PurchaseOrder,
   PurchaseOrderFilterField,
@@ -28,8 +36,12 @@ import type {
   RecipeIngredientSortField,
   RecipeListResponse,
   RecipeSortField,
+  SupplierBillFilterField,
+  SupplierBillListResponse,
+  SupplierBillSortField,
   SupplierFilterField,
   SupplierListResponse,
+  SupplierPayablesResponse,
   SupplierSortField,
   TakeawayPackaging,
 } from "@/types/inventory";
@@ -72,6 +84,61 @@ export const getIngredient = cache(
 export const getIngredientLots = cache(
   async (ingredientId: string, init?: RequestInit) =>
     fetcher<IngredientLot[]>(`/api/ingredients/${ingredientId}/lots`, init),
+);
+
+export const getIngredientLotEntriesPath = (
+  organizationSlug: string,
+  allStores: boolean,
+) =>
+  allStores
+    ? "/api/ingredient-lots"
+    : `/api/organizations/${organizationSlug}/ingredient-lots`;
+
+export const getIngredientLotEntries = cache(
+  async (
+    organizationSlug: string,
+    allStores: boolean,
+    query: GridQuery<never, never> = {},
+    init?: RequestInit,
+  ) =>
+    fetcher<IngredientLotEntryListResponse>(
+      `${getIngredientLotEntriesPath(organizationSlug, allStores)}?${getGridSearchParams(query)}`,
+      init,
+    ),
+);
+
+export const getLotTracePath = (
+  organizationSlug: string,
+  lotId: string,
+  scope: LotTraceScope,
+  query: GridQuery<never, never>,
+) =>
+  `/api/organizations/${organizationSlug}/ingredient-lots/${lotId}/orders?${getGridSearchParams(query)}&scope=${scope}`;
+
+export const getLotTrace = cache(
+  async (
+    organizationSlug: string,
+    lotId: string,
+    scope: LotTraceScope,
+    query: GridQuery<never, never> = {},
+    init?: RequestInit,
+  ) =>
+    fetcher<LotTrace>(
+      getLotTracePath(organizationSlug, lotId, scope, query),
+      init,
+    ),
+);
+
+export const getIngredientIncidents = cache(
+  async (
+    organizationSlug: string,
+    query: GridQuery<never, never> = {},
+    init?: RequestInit,
+  ) =>
+    fetcher<IngredientIncidentListResponse>(
+      `/api/organizations/${organizationSlug}/ingredient-incidents?${getGridSearchParams(query)}`,
+      init,
+    ),
 );
 
 export const getIngredientPriceHistory = cache(
@@ -136,6 +203,35 @@ export const getInventoryReceipt = cache(
     ),
 );
 
+export const getInventoryTransfers = cache(
+  async (
+    organizationSlug: string,
+    query: GridQuery<
+      InventoryTransferFilterField,
+      InventoryTransferSortField
+    > = {},
+    init?: RequestInit,
+  ) => {
+    const result = await fetcher<InventoryTransferListResponse>(
+      `/api/organizations/${organizationSlug}/inventory/transfers?${getGridSearchParams(query).toString()}`,
+      init,
+    );
+
+    return {
+      transfers: Array.isArray(result.data) ? result.data : [],
+      total: result.total || 0,
+    };
+  },
+);
+
+export const getInventoryTransfer = cache(
+  async (organizationSlug: string, transferId: string, init?: RequestInit) =>
+    fetcher<InventoryTransfer>(
+      `/api/organizations/${organizationSlug}/inventory/transfers/${transferId}`,
+      init,
+    ),
+);
+
 export const getPurchaseOrders = cache(
   async (
     organizationSlug: string,
@@ -162,6 +258,32 @@ export const getPurchaseOrder = cache(
   ) =>
     fetcher<PurchaseOrder>(
       `/api/organizations/${organizationSlug}/inventory/purchase-orders/${purchaseOrderId}`,
+      init,
+    ),
+);
+
+export const getSupplierBills = cache(
+  async (
+    organizationSlug: string,
+    query: GridQuery<SupplierBillFilterField, SupplierBillSortField> = {},
+    init?: RequestInit,
+  ) => {
+    const result = await fetcher<SupplierBillListResponse>(
+      `/api/organizations/${organizationSlug}/inventory/supplier-bills?${getGridSearchParams(query).toString()}`,
+      init,
+    );
+
+    return {
+      supplierBills: Array.isArray(result.data) ? result.data : [],
+      total: result.total || 0,
+    };
+  },
+);
+
+export const getSupplierPayables = cache(
+  async (organizationSlug: string, init?: RequestInit) =>
+    fetcher<SupplierPayablesResponse>(
+      `/api/organizations/${organizationSlug}/inventory/supplier-bills/payables`,
       init,
     ),
 );

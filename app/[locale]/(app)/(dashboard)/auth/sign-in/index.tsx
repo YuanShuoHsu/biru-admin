@@ -7,7 +7,7 @@
 import Cookies from "js-cookie";
 import { useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
-import { useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 
 import { type SignInForm, useSignInFormSchema } from "./definitions";
@@ -105,6 +105,7 @@ const AuthSignIn = ({ redirectTo, rememberMe }: AuthSignInProps) => {
     formState: { errors, isSubmitting },
     handleSubmit,
     register,
+    resetField,
   } = useForm<SignInForm>({
     defaultValues: {
       email: "",
@@ -113,6 +114,17 @@ const AuthSignIn = ({ redirectTo, rememberMe }: AuthSignInProps) => {
     },
     resolver: zodResolver(signInFormSchema),
   });
+
+  // https://nextjs.org/docs/app/guides/preserving-ui-state#forms-inputs-and-state
+  // 換頁後頁面只是藏起來，登出回來時不能還留著密碼
+  useLayoutEffect(
+    () => () => {
+      resetField("password");
+      setPasskeyLoading(false);
+      setShowPassword(false);
+    },
+    [resetField],
+  );
 
   const router = useRouter();
 
@@ -146,9 +158,15 @@ const AuthSignIn = ({ redirectTo, rememberMe }: AuthSignInProps) => {
       return;
     }
 
-    enqueueSnackbar(tAuth("signIn.success", { email }), {
-      variant: "success",
-    });
+    enqueueSnackbar(
+      <span>
+        {tAuth.rich("signIn.success", {
+          bold: (chunks) => <strong>{chunks}</strong>,
+          email,
+        })}
+      </span>,
+      { variant: "success" },
+    );
 
     router.replace(redirectTo || DEFAULT_AUTHENTICATED_ROUTE);
     if (error) router.refresh();

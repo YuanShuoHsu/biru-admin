@@ -92,7 +92,6 @@ interface LeaveCasesProps {
   canAssignChild?: boolean;
   canDelete?: boolean;
   canUpdate?: boolean;
-  canViewAll?: boolean;
   canViewAuditLog?: boolean;
   canWrite?: boolean;
   canReviewOwn?: boolean;
@@ -118,7 +117,6 @@ const LeaveCases = ({
   canAssignChild = false,
   canDelete = false,
   canUpdate = false,
-  canViewAll = false,
   canViewAuditLog = false,
   canWrite = false,
   canReviewOwn = false,
@@ -184,11 +182,7 @@ const LeaveCases = ({
     [format],
   );
 
-  const base = attendancePath(
-    organizationSlug,
-    canViewAll ? "org" : "me",
-    "leave-cases",
-  );
+  const base = attendancePath(organizationSlug, "org", "leave-cases");
 
   const { download, downloading } = useCsvDownload();
 
@@ -546,20 +540,16 @@ const LeaveCases = ({
             },
           ]
         : []),
-      ...(canViewAll
-        ? [
-            {
-              field: "employeeName",
-              filterOperators: stringFilterOperators,
-              headerName: tAttendance("employee"),
-            },
-            {
-              field: "employeeEmail",
-              filterOperators: stringFilterOperators,
-              headerName: tAttendance("account"),
-            },
-          ]
-        : []),
+      {
+        field: "employeeName",
+        filterOperators: stringFilterOperators,
+        headerName: tAttendance("employee"),
+      },
+      {
+        field: "employeeEmail",
+        filterOperators: stringFilterOperators,
+        headerName: tAttendance("account"),
+      },
       {
         field: "leaveTypeName",
         filterOperators: enumFilterOperators,
@@ -637,7 +627,6 @@ const LeaveCases = ({
     ],
     [
       availableActions,
-      canViewAll,
       canViewAuditLog,
       date,
       dateFilterOperators,
@@ -731,14 +720,13 @@ const LeaveCases = ({
           ...DATA_GRID_PROPS.slotProps,
           toolbar: {
             exportingCsv: downloading,
-            onExportCsv:
-              canViewAll && organization
-                ? (fileName) =>
-                    download(
-                      `${base}/export.csv?${getDataGridFilterSortParams(filterModel, sortModel, enumOptions)}`,
-                      fileName,
-                    )
-                : undefined,
+            onExportCsv: organization
+              ? (fileName) =>
+                  download(
+                    `${base}/export.csv?${getDataGridFilterSortParams(filterModel, sortModel, enumOptions)}`,
+                    fileName,
+                  )
+              : undefined,
           },
         }}
         sortingMode="server"

@@ -1,0 +1,135 @@
+"use client";
+
+import dayjs from "dayjs";
+import { useFormatter, useTranslations } from "next-intl";
+
+import CollapsibleCard from "../../../../CollapsibleCard";
+
+import { useFieldsDialog } from "@/hooks/useFieldsDialog";
+import { useFormatMoney } from "@/hooks/useFormatMoney";
+import { useMonthFormat } from "@/hooks/useMonthFormat";
+
+import { Button, List, ListItem, ListItemText } from "@mui/material";
+import { styled } from "@mui/material/styles";
+
+import type { AttendanceAnnualLeaveNotice } from "@/types/attendance";
+
+import { formatLeaveDuration, fromCents } from "@/utils/attendance";
+
+const NoticeListItem = styled(ListItem)(({ theme }) => ({
+  flexWrap: "wrap",
+  gap: theme.spacing(1),
+}));
+
+interface NoticesCardProps {
+  currency: string;
+  notices: AttendanceAnnualLeaveNotice[];
+}
+
+const NoticesCard = ({ currency, notices }: NoticesCardProps) => {
+  const showFields = useFieldsDialog();
+
+  const format = useFormatter();
+  const formatMoney = useFormatMoney();
+
+  const monthFormat = useMonthFormat();
+
+  const tAttendance = useTranslations("attendance");
+
+  const date = (value: string) => format.dateTime(new Date(value), "date");
+
+  const duration = (minutes: number) =>
+    formatLeaveDuration(tAttendance, minutes, false);
+
+  const periodOf = ({ periodEnd, periodStart }: AttendanceAnnualLeaveNotice) =>
+    `${date(periodStart)} – ${date(periodEnd)}`;
+
+  const fieldsOf = (notice: AttendanceAnnualLeaveNotice) =>
+    [
+      [tAttendance("employee"), notice.employeeName],
+      [tAttendance("annualLeaveNotices.periodStart"), date(notice.periodStart)],
+      [tAttendance("annualLeaveNotices.periodEnd"), date(notice.periodEnd)],
+      [
+        tAttendance("annualLeaveNotices.notifiedAt"),
+        notice.notifiedAt ? date(notice.notifiedAt) : "",
+      ],
+      [tAttendance("grantedMinutes"), duration(notice.grantedMinutes)],
+      [
+        tAttendance("annualLeaveNotices.carriedIn"),
+        notice.carriedInMinutes ? duration(notice.carriedInMinutes) : "",
+      ],
+      [tAttendance("usedMinutes"), duration(notice.usedMinutes)],
+      [
+        tAttendance("annualLeaveNotices.dates"),
+        format.list(
+          notice.leaves.map(({ endsAt, startsAt }) =>
+            format.dateTimeRange(
+              new Date(startsAt),
+              new Date(endsAt),
+              "dateTime",
+            ),
+          ),
+          "enumeration",
+        ),
+      ],
+      [
+        tAttendance("annualLeaveNotices.unused"),
+        duration(notice.unusedMinutes),
+      ],
+      [
+        tAttendance("annualLeaveNotices.settlement"),
+        tAttendance(`annualLeaveNotices.settlements.${notice.settlement}`),
+      ],
+      [
+        tAttendance("annualLeaveNotices.payout"),
+        format.list(
+          notice.payouts.map(({ amountCents, month }) =>
+            tAttendance("annualLeaveNotices.payoutMonth", {
+              amount: formatMoney(fromCents(amountCents), currency, {
+                minimumFractionDigits: 2,
+              }),
+              month: dayjs(month).format(monthFormat),
+            }),
+          ),
+          "enumeration",
+        ),
+      ],
+    ].map(([label, value]) => [label, value || "—"]);
+
+  return (
+    <CollapsibleCard
+      count={notices.length}
+      title={tAttendance("annualLeaveNotices.label")}
+    >
+      <List aria-label={tAttendance("annualLeaveNotices.label")} disablePadding>
+        {notices.map((notice, index) => (
+          <NoticeListItem
+            disableGutters
+            divider={index < notices.length - 1}
+            key={notice.id}
+          >
+            <ListItemText
+              primary={periodOf(notice)}
+              secondary={tAttendance(
+                `annualLeaveNotices.settlements.${notice.settlement}`,
+              )}
+            />
+            <Button
+              onClick={() =>
+                showFields(
+                  tAttendance("annualLeaveNotices.label"),
+                  fieldsOf(notice),
+                )
+              }
+              size="small"
+            >
+              {tAttendance("requests.viewNotice")}
+            </Button>
+          </NoticeListItem>
+        ))}
+      </List>
+    </CollapsibleCard>
+  );
+};
+
+export default NoticesCard;

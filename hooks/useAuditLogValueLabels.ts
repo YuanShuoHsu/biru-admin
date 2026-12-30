@@ -10,11 +10,13 @@ import {
   attendanceTerminationReasonValues,
   cashDeviceEventTypeValues,
   cashDeviceStatusValues,
+  catalogMediaDtoTypeValues,
   checklistItemTypeValues,
   checklistTimingValues,
   couponDiscountTypeValues,
   couponIssueTriggerValues,
   couponScopeValues,
+  emailCampaignStatusValues,
   hygieneTrainingCategoryValues,
   invoiceCarrierTypeValues,
   invoicePaymentStatusValues,
@@ -23,8 +25,8 @@ import {
   itemAvailabilityValues,
   openShiftStatusValues,
   operatingCostCategoryValues,
-  orderMenuItemResponseDtoSuitableForDietValues,
   orderFilterFieldValues,
+  orderMenuItemResponseDtoSuitableForDietValues,
   orderModeValues,
   orderRefundDtoScopeValues,
   orderResponseDtoPaymentMethodValues,
@@ -34,30 +36,34 @@ import {
   organizationPointTransactionDtoTypeValues,
   organizationTeamMemberResponseDtoRoleValues,
   overtimeRevocationStatusValues,
+  partnerCommissionTypeValues,
+  partnerPayeeTypeValues,
   payrollEarningCategoryValues,
   payrollStatementStatusValues,
   payrollViolationValues,
   printerPurposeValues,
+  paymentTermsValues,
   purchaseOrderSourceValues,
   purchaseOrderStatusValues,
   refundChannelValues,
   refundInvoiceActionValues,
   refundReasonCodeValues,
   refundStatusValues,
+  reservationResponseDtoStatusValues,
   rewardBoardValues,
   servingTemperatureLevelValues,
   servingTemperatureValues,
   sortDirectionValues,
+  supplierPaymentMethodValues,
   staffBenefitValues,
-  sweetnessLevelValues,
   statutoryLeaveKindValues,
+  sweetnessLevelValues,
   sweetnessValues,
   tabletPurposeValues,
   unitCodeValues,
   userCouponSourceValues,
   userRoleValues,
   waitlistTicketStatusValues,
-  reservationResponseDtoStatusValues,
 } from "@/types/api";
 
 import {
@@ -99,11 +105,13 @@ export const useAuditLogValueLabels = () => {
   const tCommon = useTranslations("common");
   const tCoupons = useTranslations("coupons");
   const tDataGrid = useTranslations("dataGrid");
+  const tEmailCampaigns = useTranslations("emailCampaigns");
   const tInventory = useTranslations("inventory");
   const tMenus = useTranslations("menus");
   const tOrder = useTranslations("order");
   const tOrders = useTranslations("orders");
   const tOrganizations = useTranslations("organizations");
+  const tPartners = useTranslations("partners");
   const tReports = useTranslations("reports");
   const tReservations = useTranslations("reservations");
   const tWaitlist = useTranslations("waitlist");
@@ -114,6 +122,12 @@ export const useAuditLogValueLabels = () => {
         attendanceRequestStatusValues.map((value) => [
           value,
           tAttendance(`status.options.${value}`),
+        ]),
+      ),
+      "emailCampaign.status": Object.fromEntries(
+        emailCampaignStatusValues.map((value) => [
+          value,
+          tEmailCampaigns(`status.${value}`),
         ]),
       ),
       "parentalReturn.status": Object.fromEntries(
@@ -183,6 +197,18 @@ export const useAuditLogValueLabels = () => {
         checklistItemTypeValues.map((value) => [
           value,
           tChecklists(`templates.items.type.${value}`),
+        ]),
+      ),
+      payeeType: Object.fromEntries(
+        partnerPayeeTypeValues.map((value) => [
+          value,
+          tPartners(`list.payeeType.${value}`),
+        ]),
+      ),
+      commissionType: Object.fromEntries(
+        partnerCommissionTypeValues.map((value) => [
+          value,
+          tPartners(`plans.commissionType.${value}`),
         ]),
       ),
       "coupon.discountType": Object.fromEntries(
@@ -275,6 +301,12 @@ export const useAuditLogValueLabels = () => {
       mode: Object.fromEntries(
         orderModeValues.map((value) => [value, tOrder(`mode.${value}.label`)]),
       ),
+      mediaType: Object.fromEntries(
+        catalogMediaDtoTypeValues.map((value) => [
+          value,
+          tCatalog(`media.types.${value}`),
+        ]),
+      ),
       orderStatus: Object.fromEntries(
         orderStatusValues.map((value) => [value, tOrders(`status.${value}`)]),
       ),
@@ -324,6 +356,18 @@ export const useAuditLogValueLabels = () => {
         orderResponseDtoPaymentMethodValues.map((value) => [
           value,
           tOrder(`checkout.payment.${value}`),
+        ]),
+      ),
+      paymentTerms: Object.fromEntries(
+        paymentTermsValues.map((value) => [
+          value,
+          tInventory(`suppliers.paymentTerms.options.${value}`),
+        ]),
+      ),
+      "supplierBill.paymentMethod": Object.fromEntries(
+        supplierPaymentMethodValues.map((value) => [
+          value,
+          tInventory(`supplierBills.paymentMethod.options.${value}`),
         ]),
       ),
       "pointTransaction.type": Object.fromEntries(
@@ -468,11 +512,13 @@ export const useAuditLogValueLabels = () => {
       tCommon,
       tCoupons,
       tDataGrid,
+      tEmailCampaigns,
       tInventory,
       tMenus,
       tOrder,
       tOrders,
       tOrganizations,
+      tPartners,
       tReports,
       tReservations,
       tWaitlist,

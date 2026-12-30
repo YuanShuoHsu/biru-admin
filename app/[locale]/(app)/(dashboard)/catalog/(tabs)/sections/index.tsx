@@ -86,7 +86,6 @@ const CatalogSections = () => {
   const locale = useLocale();
 
   const tCatalog = useTranslations("catalog");
-  const tCommon = useTranslations("common");
 
   const scopeLabel = useCatalogScopeLabel(autosizeColumns);
 
@@ -328,14 +327,14 @@ const CatalogSections = () => {
       },
       {
         field: "staffBenefit",
-        headerName: `${tCatalog("sections.staffBenefit.label")} ${tCommon("optional")}`,
+        headerName: tCatalog("sections.staffBenefit.label"),
         renderCell: renderEmptyableCell,
         valueGetter: (value: CatalogSection["staffBenefit"]) =>
           value && tCatalog(`sections.staffBenefit.options.${value}`),
       },
       {
         field: "description",
-        headerName: `${tCatalog("sections.description.label")} ${tCommon("optional")}`,
+        headerName: tCatalog("sections.description.label"),
         maxWidth: 320,
         renderCell: renderEmptyableCell,
         valueGetter: (_value: unknown, row: CatalogSection) =>
@@ -366,7 +365,6 @@ const CatalogSections = () => {
       sectionNames,
       scopeLabel,
       tCatalog,
-      tCommon,
     ],
   );
 

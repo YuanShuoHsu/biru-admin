@@ -66,7 +66,7 @@ import type {
 import type { FilterOperator, SortDirection } from "@/types/dataGrid";
 import type { Organization, OrganizationResponse } from "@/types/organizations";
 
-import { getCouponsPath, isSystemIssued } from "@/utils/coupons";
+import { getCouponsPath, isManagedElsewhere } from "@/utils/coupons";
 import { getDataGridSearchParams } from "@/utils/dataGrid";
 import { getCouponEnumOptions } from "@/utils/enumOptions";
 import { getErrorMessage } from "@/utils/errors";
@@ -445,7 +445,7 @@ const Coupons = ({
                       <StyledIconButton
                         onClick={() => handleUpdateCoupon(row)}
                         size="small"
-                        visible={!isSystemIssued(row.issueTrigger)}
+                        visible={!isManagedElsewhere(row.issueTrigger)}
                       >
                         <Edit fontSize="small" />
                       </StyledIconButton>
@@ -625,7 +625,7 @@ const Coupons = ({
       {
         field: "minSubtotal",
         filterOperators: numberFilterOperators,
-        headerName: `${tCoupons("minSubtotal.label")} ${tCommon("optional")}`,
+        headerName: tCoupons("minSubtotal.label"),
         renderCell: renderEmptyableCell,
         valueGetter: (
           _value: unknown,
@@ -651,7 +651,7 @@ const Coupons = ({
       {
         field: "totalLimit",
         filterOperators: numberFilterOperators,
-        headerName: `${tCoupons("totalLimit.label")} ${tCommon("optional")}`,
+        headerName: tCoupons("totalLimit.label"),
         valueGetter: (_value: unknown, { totalLimit }: Coupon) =>
           totalLimit == null
             ? tCoupons("unlimited")
@@ -660,7 +660,7 @@ const Coupons = ({
       {
         field: "perUserLimit",
         filterOperators: numberFilterOperators,
-        headerName: `${tCoupons("perUserLimit.label")} ${tCommon("optional")}`,
+        headerName: tCoupons("perUserLimit.label"),
         valueGetter: (_value: unknown, { perUserLimit }: Coupon) =>
           perUserLimit == null
             ? tCoupons("unlimited")
@@ -669,7 +669,7 @@ const Coupons = ({
       {
         field: "pointsCost",
         filterOperators: numberFilterOperators,
-        headerName: `${tCoupons("pointsCost.label")} ${tCommon("optional")}`,
+        headerName: tCoupons("pointsCost.label"),
         renderCell: renderEmptyableCell,
         valueGetter: (_value: unknown, { pointsCost }: Coupon) =>
           pointsCost == null
@@ -682,7 +682,7 @@ const Coupons = ({
       {
         field: "validFrom",
         filterOperators: dateFilterOperators,
-        headerName: `${tCoupons("validFrom.label")} ${tCommon("optional")}`,
+        headerName: tCoupons("validFrom.label"),
         renderCell: renderEmptyableCell,
         valueFormatter: (value: string | null) =>
           value ? format.dateTime(new Date(value), "short") : "",
@@ -690,7 +690,7 @@ const Coupons = ({
       {
         field: "validThrough",
         filterOperators: dateFilterOperators,
-        headerName: `${tCoupons("validUntil.label")} ${tCommon("optional")}`,
+        headerName: tCoupons("validUntil.label"),
         valueFormatter: (value: string | null) =>
           value
             ? format.dateTime(new Date(value), "short")

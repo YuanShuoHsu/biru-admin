@@ -26,6 +26,9 @@ import type {
   AttendanceEmployeeAvailability,
   AttendanceEmployeeSummary,
   AttendanceEmployeeFilterField,
+  AttendanceEmployeeLeave,
+  AttendanceEmployeeLeaveFilterField,
+  AttendanceEmployeeLeaveSortField,
   AttendanceEmployeeSortField,
   AttendanceHolidaySubstituteFilterField,
   AttendanceHolidaySubstitutePage,
@@ -42,6 +45,7 @@ import type {
   AttendanceLegalStatusObligation,
   AttendanceMember,
   AttendanceOpenShift,
+  AttendanceOtherStoreShift,
   AttendanceParentalChild,
   AttendanceParentalChildFilterField,
   AttendanceParentalChildSortField,
@@ -59,7 +63,7 @@ import type {
   AttendanceShiftType,
   AttendanceShiftTypeFilterField,
   AttendanceShiftTypeSortField,
-  AttendanceStaffingForecast,
+  AttendanceStoreTravel,
   AttendanceTeam,
   OccupationalIndustryRate,
   MyWithholdingCertificate,
@@ -77,12 +81,12 @@ import type {
 
 import { getGridSearchParams, type GridQuery } from "@/utils/dataGrid";
 import { type FetchError, fetcher } from "@/utils/fetcher";
+import { isPathWithin } from "@/utils/href";
 import {
   DAYS,
   parseOpeningHours,
   serializeOpeningHours,
 } from "@/utils/openingHours";
-import { hasRolePermission } from "@/utils/organizations";
 
 dayjs.extend(utc);
 dayjs.extend(timezonePlugin);
@@ -101,7 +105,15 @@ export const ATTENDANCE_CALENDAR_VIEWS = [
 
 export type AttendanceCalendarView = (typeof ATTENDANCE_CALENDAR_VIEWS)[number];
 
-export const DEFAULT_ATTENDANCE_CALENDAR_VIEW: AttendanceCalendarView = "week";
+export const ATTENDANCE_SCHEDULE_VIEWS = [
+  "roster",
+  ...ATTENDANCE_CALENDAR_VIEWS,
+] as const;
+
+export type AttendanceScheduleView = (typeof ATTENDANCE_SCHEDULE_VIEWS)[number];
+
+export const DEFAULT_ATTENDANCE_SCHEDULE_VIEW: AttendanceScheduleView =
+  "roster";
 
 export const ATTENDANCE_AGENDA_DAYS = 12;
 
@@ -123,7 +135,7 @@ export const attendanceCalendarDate = (date?: string) =>
 const sundayOf = (day: dayjs.Dayjs) => day.subtract(day.day(), "day");
 
 export const attendanceCalendarRange = (
-  view: AttendanceCalendarView,
+  view: AttendanceScheduleView,
   date: string,
 ) => {
   const day = dayjs.tz(date, STORE_TIMEZONE);
@@ -131,6 +143,7 @@ export const attendanceCalendarRange = (
   switch (view) {
     case "day":
       return { from: day, to: day.add(1, "day") };
+    case "roster":
     case "week":
       return { from: sundayOf(day), to: sundayOf(day).add(WEEK_DAYS, "day") };
     case "month":
@@ -142,19 +155,6 @@ export const attendanceCalendarRange = (
       return { from: day, to: day.add(ATTENDANCE_AGENDA_DAYS, "day") };
   }
 };
-
-export const attendanceNavGroups = (
-  memberRole: Parameters<typeof hasRolePermission>[0],
-) =>
-  ATTENDANCE_NAV_GROUPS.map(({ children, path }) => ({
-    children: children
-      .filter(
-        ({ permission }) =>
-          !permission || hasRolePermission(memberRole, permission),
-      )
-      .map(({ path }) => path),
-    path,
-  })).filter(({ children }) => children.length);
 
 type AttendanceScope = "org" | "me";
 
@@ -215,13 +215,14 @@ export const getAttendanceEmployeeAvailability = cache(
     ),
 );
 
-export const getAttendanceStaffingForecast = cache(
-  (organizationSlug: string, week: string, init?: RequestInit) =>
-    fetcher<AttendanceStaffingForecast>(
-      `${attendancePath(organizationSlug, "org", "staffing-forecast")}?${new URLSearchParams({ week })}`,
-      init,
-    ),
-);
+export const attendanceStaffingForecastPath = (
+  organizationSlug: string,
+  week: string,
+) =>
+  `${attendancePath(organizationSlug, "org", "staffing-forecast")}?${new URLSearchParams({ week })}`;
+
+export const getStaffShortage = (required: number, scheduled: number) =>
+  Math.floor(required - scheduled);
 
 export const toClockEndTime = (endTime: string) =>
   endTime === "24:00" ? "00:00" : endTime;
@@ -271,6 +272,14 @@ export const getAttendanceMembers = cache(
   },
 );
 
+const PAYROLL_SETTINGS = ["payday", "occupationalIndustryCode"] as const;
+
+export type PayrollSetting = (typeof PAYROLL_SETTINGS)[number];
+
+export const getMissingPayrollSettings = (
+  settings: AttendanceSettings | null,
+): PayrollSetting[] => PAYROLL_SETTINGS.filter((key) => !settings?.[key]);
+
 export const getAttendanceSettings = cache(
   async (organizationSlug: string, init?: RequestInit) => {
     try {
@@ -283,6 +292,14 @@ export const getAttendanceSettings = cache(
       throw error;
     }
   },
+);
+
+export const getAttendanceStoreTravels = cache(
+  (organizationSlug: string, init?: RequestInit) =>
+    fetcher<AttendanceStoreTravel[]>(
+      attendancePath(organizationSlug, "org", "settings/store-travels"),
+      init,
+    ),
 );
 
 export const getAttendanceLegalStatusObligations = cache(
@@ -418,6 +435,21 @@ export const getAttendanceCalendarShifts = cache(
       "shifts",
       from,
       to,
+      init,
+    ),
+);
+
+export const attendanceOtherStoreShiftsPath = (
+  organizationSlug: string,
+  from: string,
+  to: string,
+) =>
+  `${attendancePath(organizationSlug, "org", "shifts/other-stores")}?${new URLSearchParams({ from, to })}`;
+
+export const getAttendanceOtherStoreShifts = cache(
+  (organizationSlug: string, from: string, to: string, init?: RequestInit) =>
+    fetcher<AttendanceOtherStoreShift[]>(
+      attendanceOtherStoreShiftsPath(organizationSlug, from, to),
       init,
     ),
 );
@@ -583,6 +615,25 @@ export const getAttendanceLeaveTypes = cache(
     >(attendancePath(organizationSlug, "org", "leave-types"), query, init);
 
     return { leaveTypes, total };
+  },
+);
+
+export const getAttendanceEmployeeLeaves = cache(
+  async (
+    organizationSlug: string,
+    query: GridQuery<
+      AttendanceEmployeeLeaveFilterField,
+      AttendanceEmployeeLeaveSortField
+    > = {},
+    init?: RequestInit,
+  ) => {
+    const { data: employeeLeaves, total } = await getGrid<
+      AttendanceEmployeeLeave,
+      AttendanceEmployeeLeaveFilterField,
+      AttendanceEmployeeLeaveSortField
+    >(attendancePath(organizationSlug, "org", "employee-leaves"), query, init);
+
+    return { employeeLeaves, total };
   },
 );
 
@@ -777,10 +828,21 @@ export const getPayrollTerms = cache(
 
 type Formatter = ReturnType<typeof useFormatter>;
 
+// Node 和瀏覽器的 ICU 在區間符號旁用的空白不同，先畫在伺服器的文字會和瀏覽器對不上
+export const formatPeriod = (
+  format: Formatter,
+  startsAt: Date | string,
+  endsAt: Date | string,
+  style: "compact" | "date" | "dateTime" | "shift" | "time",
+) =>
+  format
+    .dateTimeRange(new Date(startsAt), new Date(endsAt), style)
+    .replace(/\s/g, " ");
+
 export const formatScheduledShift = (
   format: Formatter,
   { endsAt, startsAt }: Pick<AttendanceShift, "endsAt" | "startsAt">,
-) => format.dateTimeRange(new Date(startsAt), new Date(endsAt), "shift");
+) => formatPeriod(format, startsAt, endsAt, "shift");
 
 export const formatCounterpartShift = (
   format: Formatter,
@@ -845,7 +907,7 @@ export const formatClockedShift = (
 
   return clockOutAt == null
     ? `${format.dateTime(new Date(clockInAt), style)}–`
-    : format.dateTimeRange(new Date(clockInAt), new Date(clockOutAt), style);
+    : formatPeriod(format, clockInAt, clockOutAt, style);
 };
 
 export const getStatutoryLeaveName = (
@@ -885,67 +947,66 @@ export const fromCents = (value: string | number) => Number(value) / 100;
 
 const negateCents = (value: string) => (-BigInt(value)).toString();
 
-export const getPayrollAmountColumns = (
+interface PayrollField {
+  getValue: (snapshot: PayrollStatement["snapshot"]) => string;
+  label: string;
+  name: string;
+}
+
+export const getPayrollFields = (
   tAttendance: ReturnType<typeof useTranslations<"attendance">>,
-  format: ReturnType<typeof useFormatter>,
+  format: Formatter,
   money: (value: string) => string,
-  renderEmptyableCell: GridColDef["renderCell"],
-): GridColDef<PayrollStatement>[] => {
-  const amountColumn = (
-    field: string,
-    headerName: string,
+): PayrollField[] => {
+  const amountField = (
+    name: string,
+    label: string,
     getAmountCents: (
       snapshot: PayrollStatement["snapshot"],
     ) => string | undefined,
     getNames: (snapshot: PayrollStatement["snapshot"]) => string[] = () => [],
-  ): GridColDef<PayrollStatement> => ({
-    field,
-    filterable: false,
-    headerName,
-    renderCell: renderEmptyableCell,
-    sortable: false,
-    valueFormatter: (value: string | undefined, { snapshot }) => {
-      if (value == null) return "";
+  ): PayrollField => ({
+    getValue: (snapshot) => {
+      const amountCents = getAmountCents(snapshot);
+      if (amountCents == null) return "";
 
       const names = getNames(snapshot);
 
       return names.length
         ? tAttendance("namedAmount", {
-            amount: money(value),
+            amount: money(amountCents),
             names: format.list(names, "enumeration"),
           })
-        : money(value);
+        : money(amountCents);
     },
-    valueGetter: (_value, { snapshot }) => getAmountCents(snapshot),
+    label,
+    name,
   });
 
-  const overtimeHoursColumn: GridColDef<PayrollStatement> = {
-    field: "overtimeHours",
-    filterable: false,
-    headerName: tAttendance("overtimeHours"),
-    renderCell: renderEmptyableCell,
-    sortable: false,
-    type: "number",
-    valueFormatter: (value?: number) =>
-      value == null
+  const overtimeHoursField: PayrollField = {
+    getValue: ({ earnings }) => {
+      const seconds = earnings.find(
+        ({ code }) => code === "overtimePay",
+      )?.seconds;
+
+      return seconds == null
         ? ""
-        : format.number(value / 3600, { maximumFractionDigits: 2 }),
-    valueGetter: (_value, { snapshot }) =>
-      snapshot.earnings.find(({ code }) => code === "overtimePay")?.seconds,
+        : format.number(seconds / 3600, { maximumFractionDigits: 2 });
+    },
+    label: tAttendance("overtimeHours"),
+    name: "overtimeHours",
   };
 
   return [
     {
-      field: "agreedSalary",
-      filterable: false,
-      headerName: tAttendance("agreedSalary"),
-      sortable: false,
-      valueGetter: (_value, { snapshot: { terms } }) =>
+      getValue: ({ terms }) =>
         `${tAttendance(`salaryType.options.${terms.salaryType}`)} ${money(terms.salaryCents)}`,
+      label: tAttendance("agreedSalary"),
+      name: "agreedSalary",
     },
     ...payrollEarningLineCodeValues.flatMap((code) => [
-      ...(code === "overtimePay" ? [overtimeHoursColumn] : []),
-      amountColumn(
+      ...(code === "overtimePay" ? [overtimeHoursField] : []),
+      amountField(
         code,
         tAttendance(`payrollLine.options.${code}`),
         ({ earnings }) => {
@@ -966,9 +1027,9 @@ export const getPayrollAmountColumns = (
           ),
       ),
     ]),
-    amountColumn("gross", tAttendance("gross"), ({ grossCents }) => grossCents),
+    amountField("gross", tAttendance("gross"), ({ grossCents }) => grossCents),
     ...payrollDeductionLineCodeValues.map((code) =>
-      amountColumn(
+      amountField(
         code,
         tAttendance(`payrollLine.options.${code}`),
         ({ deductions }) => {
@@ -980,19 +1041,17 @@ export const getPayrollAmountColumns = (
         },
       ),
     ),
-    amountColumn(
-      "deductions",
-      tAttendance("deductions"),
-      ({ deductionCents }) => negateCents(deductionCents),
+    amountField("deductions", tAttendance("deductions"), ({ deductionCents }) =>
+      negateCents(deductionCents),
     ),
-    amountColumn("net", tAttendance("net"), ({ netCents }) => netCents),
-    amountColumn(
+    amountField("net", tAttendance("net"), ({ netCents }) => netCents),
+    amountField(
       "employerPension",
       tAttendance("employerPension"),
       ({ employerPensionCents }) => employerPensionCents,
     ),
     ...payrollEmployerCostCodeValues.map((code) =>
-      amountColumn(
+      amountField(
         `employerCost-${code}`,
         tAttendance(`employerCost.options.${code}`),
         ({ employerCosts }) =>
@@ -1001,6 +1060,27 @@ export const getPayrollAmountColumns = (
     ),
   ];
 };
+
+export const getPayrollAmountColumns = (
+  tAttendance: ReturnType<typeof useTranslations<"attendance">>,
+  format: Formatter,
+  money: (value: string) => string,
+  renderEmptyableCell: GridColDef["renderCell"],
+): GridColDef<PayrollStatement>[] =>
+  getPayrollFields(tAttendance, format, money).map(
+    ({ getValue, label, name }) => ({
+      field: name,
+      filterable: false,
+      headerName: label,
+      renderCell: renderEmptyableCell,
+      sortable: false,
+      ...(name === "overtimeHours" && {
+        align: "right" as const,
+        headerAlign: "right" as const,
+      }),
+      valueGetter: (_value, { snapshot }) => getValue(snapshot),
+    }),
+  );
 
 export const toCents = (value: number) => {
   const match = moneyPattern.exec(String(value));
@@ -1012,3 +1092,9 @@ export const toCents = (value: number) => {
     BigInt((match[2] ?? "").padEnd(2, "0"))
   ).toString();
 };
+
+export const getAttendanceNavPath = (pathname: string) =>
+  ATTENDANCE_NAV_GROUPS.flatMap(({ children }) => children).find(
+    ({ path, subpaths = [] }) =>
+      [path, ...subpaths].some((item) => isPathWithin(pathname, item)),
+  )?.path;

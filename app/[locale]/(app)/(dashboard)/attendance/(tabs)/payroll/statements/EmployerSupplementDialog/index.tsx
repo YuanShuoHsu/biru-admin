@@ -35,11 +35,13 @@ const AMOUNT_FIELDS = ["salaryCents", "insuredCents", "premiumCents"] as const;
 
 interface EmployerSupplementDialogProps {
   currency: string;
+  month: string;
   organizationSlug: string;
 }
 
 const EmployerSupplementDialog = ({
   currency,
+  month: initialMonth,
   organizationSlug,
 }: EmployerSupplementDialogProps) => {
   const tAttendance = useTranslations("attendance");
@@ -48,9 +50,7 @@ const EmployerSupplementDialog = ({
 
   const monthFormat = useMonthFormat();
 
-  const [month, setMonth] = useState(() =>
-    dayjs().tz(STORE_TIMEZONE).subtract(1, "month").format("YYYY-MM"),
-  );
+  const [month, setMonth] = useState(initialMonth);
 
   const { data, error, mutate } = useSWR(
     `${payrollPath(organizationSlug, "org", "employer-health-supplement")}?${new URLSearchParams({ month })}`,

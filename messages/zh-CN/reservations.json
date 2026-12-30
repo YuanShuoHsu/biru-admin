@@ -8,6 +8,11 @@
       "confirm": "确定要取消 <bold>{name}</bold>（{time}）的订位吗？会发邮件通知客人，取消后无法恢复。",
       "title": "取消订位"
     },
+    "departed": {
+      "confirm": "<bold>{name}</bold>（{time}）离开了吗？<bold>{tables}</bold>会立刻释出，可以带现场客人，也能再接线上订位。按错时可以再按“入座”退回。",
+      "success": "{name} 已离席，{tables}已释出",
+      "title": "已离席"
+    },
     "label": "操作",
     "move": {
       "hint": {
@@ -15,7 +20,9 @@
         "seated": "客人已经入座，换桌不会另外发邮件。"
       },
       "success": "已把 {name} 换到 {tables}",
-      "title": "换桌"
+      "taken": "同时段已有其他订位",
+      "title": "换桌",
+      "tooSmall": "这些桌最多坐 {seats} 位，这组有 {count} 位。"
     },
     "noShow": {
       "confirm": "确定要将 <bold>{name}</bold>（{time}）标记为未到吗？桌位会释出，并计入客人的未到次数。",
@@ -35,7 +42,7 @@
   "cancelReason": {
     "customer": "客人取消",
     "staff": "店员取消",
-    "storeClosed": "临时公休取消"
+    "storeClosed": "门店不营业取消"
   },
   "columns": {
     "name": "姓名",
@@ -52,10 +59,17 @@
     "previous": "前一天",
     "today": "今天"
   },
+  "departedAt": "{time} 已离席",
   "flags": {
-    "closedBySpecialHours": {
-      "hint": "这个时段已设为临时公休，请在本页上方点“取消并通知”",
-      "label": "临时公休"
+    "closedBy": {
+      "openingHours": {
+        "hint": "这个时段不在每周营业时间内，请在本页上方点“取消并通知”",
+        "label": "非营业时间"
+      },
+      "specialHours": {
+        "hint": "这个时段已设为临时公休，请在本页上方点“取消并通知”",
+        "label": "临时公休"
+      }
     },
     "kept": "已确认会来",
     "overdue": {
@@ -78,8 +92,13 @@
     }
   },
   "label": "订位",
+  "overdueDays": {
+    "day": "{date}（{count} 笔）",
+    "hint": "选日期后，把逾时的订位标记为“入座”或“未到”，才不会漏记客人的未到次数。",
+    "title": "前几天还有 {count} 笔订位没处理"
+  },
   "partySizeRange": "{min}–{max} 位",
-  "noTables": "还没设置桌位，客人不能订位。请到组织设置的“桌位”分页新增。",
+  "noTables": "还没设置桌位，客人不能订位。请到门店设置的“桌位”分页新增。",
   "partySize": "{count} 位",
   "status": {
     "booked": "已订位",

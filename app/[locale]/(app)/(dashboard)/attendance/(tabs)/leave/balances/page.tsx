@@ -107,7 +107,6 @@ const BalancesContent = async ({ results, ...props }: BalancesContentProps) => {
   return (
     <Balances
       {...props}
-      canViewAll
       employees={employees}
       key={props.organization.slug}
       leaveTypes={leaveTypes.filter(
@@ -222,7 +221,7 @@ const BalancesPage = async ({ params, searchParams }: BalancesPageProps) => {
   ]);
 
   return (
-    <Suspense fallback={<Balances canViewAll loading />}>
+    <Suspense fallback={<Balances loading />}>
       <BalancesContent
         canDefer={canDefer}
         canRevokeDeferral={canRevokeDeferral}

@@ -37,7 +37,7 @@ export const buildOpenGraph = ({
     alt: SITE_NAME,
     height: 630,
     type: "image/jpeg",
-    url: `/${locale}/opengraph-image.jpg`,
+    url: "/opengraph-image.jpg",
     width: 1200,
   },
   locale: getOpenGraphLocale(locale),

@@ -15,7 +15,7 @@
     "hint": {
       "ingredients": "按繁体中文名称比对：同名就更新，没有就新增，不会删除文件里没有的食材。更新时，选填字段留空会保持原值。任一行有错误，整个文件都不会写入。期初库存（inventoryLevel）只用于新增的食材；已有食材这一栏请留空，改用盘点调整，否则会列为错误。标示字段填 true 或 false；过敏原（allergens）填代码（例如 Milk），产地（porkOrigins、beefOrigins）填两位国家代码（例如 US），多个值以顿号或换行分隔。核对完包装标示的食材，把 labelsConfirmed 填 true。自制食材在 recipe 填来源食谱的繁体中文名称，采购、保存天数与标示字段请留空；填别的食谱会改绑，请在预览确认“原本绑定的来源食谱”。采购食材已填采购、保存天数或标示资料时，请到食材页改成自制。",
       "recipes": "按繁体中文名称比对：同名就更新，没有就新增，不会删除文件里没有的食谱。更新时，选填字段留空会保持原值；材料（ingredients）有填时会整份替换，原本有但文件没写的材料会被移除，请在预览确认“移除的材料”。有填定制选项（modifier）时会改绑到该选项，请在预览确认“原本绑定的定制选项”。与菜单品项同名的食谱会自动绑定到该品项，不列在这一页。任一行有错误，整个文件都不会写入。",
-      "suppliers": "按供应商名称比对：同名就更新，没有就新增，不会删除文件里没有的供应商。更新时，选填字段留空会保持原值。任一行有错误，整个文件都不会写入。"
+      "suppliers": "按供应商名称比对：同名就更新，没有就新增，不会删除文件里没有的供应商。更新时，选填字段留空会保持原值。任一行有错误，整个文件都不会写入。付款条件（paymentTerms）填 onDelivery（到货付款）、netDays（到货后固定天数）或 monthEnd（月结），后两者要一起填付款天数（paymentTermDays）。"
     },
     "message": "错误信息",
     "name": "名称",
@@ -27,6 +27,47 @@
     "success": "导入完成：新增 {created} 条、更新 {updated} 条",
     "summary": "新增 {created} 条、更新 {updated} 条、错误 {failed} 行",
     "title": "导入 CSV"
+  },
+  "incidents": {
+    "action": {
+      "helperText": "例如退回供应商、报废或联系客人；结案前必填",
+      "label": "处理方式",
+      "required": "请填写处理方式。"
+    },
+    "actions": {
+      "create": {
+        "success": "已新建处理记录",
+        "title": "新建处理记录"
+      },
+      "update": {
+        "success": "已更新处理记录",
+        "title": "更新处理记录"
+      }
+    },
+    "createdByEmail": "创建人 Email",
+    "createdByName": "创建人",
+    "discoveredAt": {
+      "label": "发现时间",
+      "maxDateTime": "发现时间不能晚于现在。",
+      "required": "请填写发现时间。"
+    },
+    "existing": "这批已有 {count} 条处理记录，<link>查看处理记录</link>。",
+    "label": "处理记录",
+    "maxLength": "不能超过 {max} 个字符。",
+    "reason": {
+      "label": "追查原因"
+    },
+    "resolved": "结案",
+    "resolvedAt": "结案时间",
+    "resolvedByEmail": "结案人 Email",
+    "resolvedByName": "结案人",
+    "status": {
+      "label": "状态",
+      "options": {
+        "open": "处理中",
+        "resolved": "已结案"
+      }
+    }
   },
   "ingredients": {
     "actions": {
@@ -277,14 +318,68 @@
     }
   },
   "label": "库存",
+  "lotTrace": {
+    "actions": {
+      "viewOrders": {
+        "title": "查可能用到的订单"
+      }
+    },
+    "allStores": "所有门店",
+    "derived": "自制",
+    "label": "批次追查",
+    "notice": "以下是“可能”用到这批的订单：系统按先到期先用推算，店员实际拿的可能是另一包。已取消或退回的用量不列入。需要更保守时，改看“同期间”的订单。",
+    "orders": {
+      "allocations": "账上用量",
+      "items": "可能用到的品项",
+      "label": "可能用到的订单"
+    },
+    "organizationName": {
+      "label": "门店"
+    },
+    "scope": {
+      "label": "查询范围",
+      "options": {
+        "allocated": "账上扣到这批",
+        "period": "同期间用到这个食材"
+      }
+    },
+    "transferredFrom": {
+      "label": "调拨来源"
+    },
+    "transfers": {
+      "notice": "这批有一部分已调拨到下列门店，请通知他们一起处理。这里只列出您门店的订单。",
+      "organizationName": "调入门店"
+    },
+    "untracked": {
+      "oversold": "{names}：账上库存曾经不足，有一部分用量对不到批次，以下结果可能不完整。",
+      "unlimitedStock": "{names}：设为不计库存，没有扣料记录，查不到用到的订单。请按进货日期和食谱人工确认。"
+    }
+  },
   "lots": {
     "actions": {
+      "discard": {
+        "confirm": "确定要报废停用中的 <bold>{name}</bold> 吗？同一次进货与相同供应商批号的停用批次会一起报废，原因记为“问题食材”。",
+        "success": "已报废停用的 {name}",
+        "title": "报废这批"
+      },
+      "hold": {
+        "confirm": "确定要停用这批 <bold>{name}</bold> 吗？同一次进货（包括已开封的）与相同供应商批号的批次会一起停用，不再扣用，也不算进可用库存。请把实物分开放并标示清楚。",
+        "success": "已停用这批 {name}",
+        "title": "停用这批"
+      },
+      "label": "操作",
       "openPackage": {
         "confirm": "确定要开封一个 <bold>{name}</bold> 的包装吗？会从最早到期的未开封批次开封，到期日改为按开封后保存天数推算的日期，但不晚于原到期日。",
         "success": "已开封一个 {name} 的包装",
         "title": "开封一个包装"
+      },
+      "release": {
+        "confirm": "确定这批 <bold>{name}</bold> 没有问题，要解除停用吗？一起停用的同一批会一起恢复使用。",
+        "success": "已解除停用 {name}",
+        "title": "解除停用"
       }
     },
+    "affectedItems": "有批次停用中，下列品项用到这个食材：{items}。系统不会自动停售，其他批次不够用时，请把它们改成售罄。",
     "createdAt": {
       "label": "入库时间"
     },
@@ -292,6 +387,22 @@
       "expired": "已过期",
       "label": "到期日",
       "today": "今天到期"
+    },
+    "heldAt": {
+      "label": "停用时间"
+    },
+    "heldByEmail": {
+      "label": "停用人 Email"
+    },
+    "heldByName": {
+      "label": "停用人"
+    },
+    "heldQuantity": {
+      "label": "停用量"
+    },
+    "holdReason": {
+      "label": "停用原因",
+      "required": "停用原因为必填。"
     },
     "label": "批次",
     "openedAt": {
@@ -315,11 +426,21 @@
         "batch": "制作批次",
         "other": "其他（期初、盘点等）",
         "receipt": "进货"
-      }
+      },
+      "transfer": "{store} 调拨"
     },
     "unitCost": {
       "label": "进价"
     }
+  },
+  "orderLots": {
+    "check": "查询可能用到的批次",
+    "empty": "没有这笔订单的扣料记录。",
+    "expiresOn": "到期日 {date}",
+    "items": "品项：{items}",
+    "notice": "按先到期先用推算，是“可能”用到的批次，不是确定。",
+    "title": "食材批次",
+    "usedInLot": "用来制作 {name}"
   },
   "priceHistory": {
     "actions": {
@@ -505,11 +626,18 @@
         "helperText": "未填写时为提交当下"
       },
       "suggestions": "带入 {count} 项低库存的食材",
+      "supplierLotNumber": {
+        "helperText": "按包装上的批号填写，食材有问题时才能找出是哪一批；包装没有标示时留空"
+      },
       "undeliveredOrders": "这家供应商有已下单、还没全部到货的采购单。如果收的是单上的货，请改从采购单按「点收进货」，否则采购单不会结案，单上的食材之后也不会自动列入采购单草稿：",
       "unit": {
         "label": "单位",
         "packages": "包（每包 {quantity}）"
       }
+    },
+    "invoiceMissing": {
+      "label": "发票",
+      "yes": "还没收到发票"
     },
     "itemCount": {
       "label": "品项数"
@@ -523,6 +651,10 @@
     },
     "receivedAt": {
       "label": "到货时间"
+    },
+    "supplierBill": {
+      "billed": "已登记，查看应付货款",
+      "unbilled": "还没登记，前往应付货款"
     },
     "supplierName": {
       "label": "供应商"
@@ -676,6 +808,122 @@
     }
   },
   "reorder": "排序",
+  "supplierBills": {
+    "actions": {
+      "create": {
+        "success": "已登记账单",
+        "title": "登记账单"
+      },
+      "delete": {
+        "confirm": "确定要删除 <bold>{name}</bold> 的这张账单吗？它包含的进货单会变回未登记。30 天内可在「最近删除」还原。",
+        "success": "已删除账单",
+        "title": "删除账单"
+      },
+      "label": "操作",
+      "pay": {
+        "description": "付给 <bold>{name}</bold> {amount}。这里只记录付款，不会自动转账。",
+        "success": "已标记付款",
+        "title": "标记已付款"
+      },
+      "unpay": {
+        "confirm": "确定要把 <bold>{name}</bold> 的这张账单改回未付款吗？付款日与付款方式会清除。",
+        "success": "已改回未付款",
+        "title": "改回未付款"
+      },
+      "update": {
+        "success": "已更新账单",
+        "title": "编辑账单"
+      }
+    },
+    "createdByName": {
+      "label": "登记人"
+    },
+    "dueOn": {
+      "label": "付款期限",
+      "required": "请填写付款期限，或先在供应商设置付款条件。",
+      "suggested": "按付款条件为 {date}，未填写时采用"
+    },
+    "filingPeriod": {
+      "helperText": "这张发票实际申报抵扣的期别，晚收到的发票可改到之后的期别",
+      "label": "申报期别"
+    },
+    "inputTaxDeductible": {
+      "column": "可抵扣",
+      "hint": "发票没有本店统一编号，或用于招待、员工福利时不能抵扣，请勿勾选。",
+      "label": "发票有本店统一编号，进项税额可抵扣"
+    },
+    "invoiceDate": {
+      "label": "发票日期"
+    },
+    "invoiceNumber": {
+      "helperText": "还没收到发票时留空，收到后再回来补",
+      "label": "发票号码"
+    },
+    "label": "应付货款",
+    "list": "账单",
+    "note": {
+      "label": "备注"
+    },
+    "paidOn": {
+      "label": "付款日"
+    },
+    "payables": {
+      "nextDueOn": "最近付款期限",
+      "overdueAmount": "逾期金额",
+      "unbilledCost": "未登记进货合计",
+      "unbilledReceiptCount": "未登记进货单",
+      "unpaidAmount": "未付金额"
+    },
+    "paymentMethod": {
+      "label": "付款方式",
+      "options": {
+        "bankTransfer": "汇款",
+        "cash": "现金",
+        "check": "支票",
+        "creditCard": "信用卡",
+        "other": "其他"
+      }
+    },
+    "receiptCount": {
+      "label": "进货单数"
+    },
+    "receipts": {
+      "empty": "没有还没登记的进货单",
+      "helperText": "选择这张账单包含的进货单，月结可以选多张",
+      "label": "进货单",
+      "selectAll": "选取全部 {count} 张进货单"
+    },
+    "receiptsTotalCost": {
+      "differs": "进货单按进价推算为 {cost}，和含税金额相差 {difference}。请确认数量或价格，仍可保存。",
+      "hint": "进货单按进价推算为 {cost}，只供比对。",
+      "label": "进货单合计"
+    },
+    "status": {
+      "label": "状态",
+      "options": {
+        "overdue": "已逾期",
+        "paid": "已付款",
+        "unpaid": "未付款"
+      }
+    },
+    "supplierName": {
+      "label": "供应商"
+    },
+    "taxAmount": {
+      "helperText": "按发票上的税额填写，没有时填 0",
+      "label": "税额"
+    },
+    "totalAmount": {
+      "helperText": "按发票或请款单上的总计填写",
+      "label": "含税金额"
+    },
+    "untaxedAmount": {
+      "label": "未税金额"
+    }
+  },
+  "supplierLotNumber": {
+    "label": "供应商批号"
+  },
   "suppliers": {
     "actions": {
       "batchDeleteSupplier": {
@@ -726,6 +974,31 @@
     "note": {
       "label": "备注",
       "placeholder": "请输入您的备注"
+    },
+    "paymentTermDays": {
+      "hint": {
+        "monthEnd": "从到货当月的月底起算，每 30 天算一个月：0 为当月底，30 为次月底，45 为次月底再加 15 天",
+        "netDays": "从到货日起算的天数"
+      },
+      "label": "付款天数"
+    },
+    "paymentTerms": {
+      "helperText": "用来推算账单的付款期限",
+      "label": "付款条件",
+      "none": "未设置",
+      "options": {
+        "monthEnd": "月结",
+        "netDays": "到货后固定天数",
+        "onDelivery": "到货付款"
+      },
+      "summary": {
+        "monthEnd": "月结 {days} 天",
+        "netDays": "到货后 {days} 天",
+        "onDelivery": "到货付款"
+      }
+    },
+    "taxId": {
+      "label": "统一编号"
     },
     "telephone": {
       "label": "电话",
@@ -793,7 +1066,12 @@
         "restore": "退单回补",
         "batch": "制作批次",
         "waste": "报废",
-        "receive": "进货"
+        "receive": "进货",
+        "hold": "停用批次",
+        "release": "解除停用",
+        "transferOut": "调拨调出",
+        "transferIn": "调拨调入",
+        "transferReturn": "调拨退回"
       }
     },
     "unitCost": {
@@ -806,9 +1084,157 @@
         "spilled": "打翻",
         "madeWrong": "做错",
         "damaged": "损坏",
+        "unsafe": "问题食材",
         "other": "其他"
       },
       "placeholder": "请选择报废原因"
+    }
+  },
+  "transfers": {
+    "actions": {
+      "cancel": {
+        "confirm": "确定要取消这张调拨单吗？食材会退回您门店原本的批次。",
+        "success": "已取消调拨单",
+        "title": "取消调拨单"
+      },
+      "create": {
+        "success": "已调出，等对方门店点收",
+        "title": "调出食材"
+      },
+      "label": "操作",
+      "receive": {
+        "success": "已点收调拨",
+        "title": "点收调拨"
+      },
+      "viewItems": {
+        "title": "查看明细"
+      }
+    },
+    "cancelledAt": {
+      "label": "取消时间"
+    },
+    "cancelledByEmail": {
+      "label": "取消人 Email"
+    },
+    "cancelledByName": {
+      "label": "取消人"
+    },
+    "cost": {
+      "label": "成本"
+    },
+    "direction": {
+      "label": "方向",
+      "options": {
+        "in": "调入",
+        "out": "调出"
+      }
+    },
+    "form": {
+      "ingredient": {
+        "label": "食材"
+      },
+      "invoiceNotice": "同一家公司的门店之间调拨要卖的食材，不用开统一发票。两间门店属于不同公司时（例如加盟店）视为销售，请另外开发票。",
+      "items": {
+        "add": "新增品项",
+        "duplicate": "同一项食材的同一批请合并成一行。",
+        "remove": "移除品项",
+        "required": "请至少新增一项食材。"
+      },
+      "lot": {
+        "auto": "先到期的先调出",
+        "label": "批次"
+      },
+      "receivedIngredient": {
+        "label": "收进哪项食材",
+        "missing": "您的门店没有同名的食材。请选择要收进哪一项，或先到「食材」新增计量单位为「{unit}」的食材。"
+      },
+      "receivedQuantity": {
+        "exceeded": "实收量不能超过调出量。如果多送了，请对方另开一张调拨单。"
+      },
+      "sentItem": "{name}，调出 {quantity}",
+      "shortageReason": {
+        "helperText": {
+          "damaged": "少的量会记为调出门店的报废。",
+          "notSent": "少的量会退回调出门店的库存。"
+        },
+        "required": "实收比调出少，请选择原因。"
+      },
+      "stock": "目前库存 {quantity}",
+      "toStore": {
+        "empty": "没有其他门店可以调拨",
+        "label": "调入门店",
+        "required": "请选择调入门店。"
+      }
+    },
+    "held": {
+      "in": "对方门店已停用这批食材：{items}。请先不要使用，实物分开放并标示；点收后也会是停用状态。",
+      "out": "这张调拨单有您停用的批次：{items}。已通知对方门店；取消调拨单时，退回的也会是停用状态。"
+    },
+    "itemCount": {
+      "label": "品项数"
+    },
+    "items": {
+      "label": "调拨明细"
+    },
+    "label": "门店调拨",
+    "lots": {
+      "expiresOn": "{date} 到期",
+      "noExpiry": "没有到期日",
+      "opened": "已开封",
+      "remaining": "剩 {quantity}",
+      "supplierLotNumber": "批号 {number}"
+    },
+    "note": {
+      "label": "调出备注"
+    },
+    "quantity": {
+      "label": "调出量"
+    },
+    "receivedAt": {
+      "label": "点收时间"
+    },
+    "receivedByEmail": {
+      "label": "点收人 Email"
+    },
+    "receivedByName": {
+      "label": "点收人"
+    },
+    "receivedNote": {
+      "label": "点收备注"
+    },
+    "receivedQuantity": {
+      "label": "实收量"
+    },
+    "sentAt": {
+      "label": "调出时间"
+    },
+    "sentByEmail": {
+      "label": "调出人 Email"
+    },
+    "sentByName": {
+      "label": "调出人"
+    },
+    "shortageReason": {
+      "label": "短少原因",
+      "options": {
+        "damaged": "途中损坏",
+        "notSent": "没有送到，还在调出门店"
+      }
+    },
+    "status": {
+      "label": "状态",
+      "options": {
+        "cancelled": "已取消",
+        "inTransit": "待点收",
+        "received": "已点收"
+      }
+    },
+    "storeName": {
+      "label": "对方门店"
+    },
+    "totalCost": {
+      "label": "成本合计",
+      "unavailable": "无法计算"
     }
   },
   "units": {

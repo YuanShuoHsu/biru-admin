@@ -1,5 +1,6 @@
 {
   "actions": {
+    "call": "叫号",
     "cancel": "取消",
     "cancelConfirm": "确定要取消 <bold>{ticketNumber}</bold>（{name}）的排队吗？",
     "cancelTitle": "取消排队",
@@ -26,8 +27,8 @@
     "label": "排队看板"
   },
   "count": "{count} 组",
-  "disabled": "本店还没有桌位，新增后才会开放现场排队。请到组织设置的“桌位”标签页新增。",
-  "disabledWithTickets": "现场排队已关闭，不再接受取号；以下号码牌仍可照常处理。如需恢复取号，请到组织设置的“桌位”标签页新增桌位。",
+  "disabled": "本店还没有桌位，新增后才会开放现场排队。请到门店设置的“桌位”标签页新增。",
+  "disabledWithTickets": "现场排队已关闭，不再接受取号；以下号码牌仍可照常处理。如需恢复取号，请到门店设置的“桌位”标签页新增桌位。",
   "edit": {
     "action": "编辑",
     "label": "编辑排队",

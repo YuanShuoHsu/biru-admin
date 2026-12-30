@@ -1,5 +1,6 @@
 {
   "actions": {
+    "call": "Call",
     "cancel": "Cancel",
     "cancelConfirm": "Cancel <bold>{ticketNumber}</bold> ({name}) on the waitlist?",
     "cancelTitle": "Cancel waitlist entry",
@@ -26,8 +27,8 @@
     "label": "Waitlist board"
   },
   "count": "{count, plural, one {# party} other {# parties}}",
-  "disabled": "The walk-in waitlist opens once this store has tables. Add them on the Tables tab in organization settings.",
-  "disabledWithTickets": "The walk-in waitlist is off, so no new tickets can be taken. You can still handle the tickets below as usual. To take tickets again, add tables on the Tables tab in organization settings.",
+  "disabled": "The walk-in waitlist opens once this store has tables. Add them on the Tables tab in store settings.",
+  "disabledWithTickets": "The walk-in waitlist is off, so no new tickets can be taken. You can still handle the tickets below as usual. To take tickets again, add tables on the Tables tab in store settings.",
   "edit": {
     "action": "Edit",
     "label": "Edit waitlist entry",

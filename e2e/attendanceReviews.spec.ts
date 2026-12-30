@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 import type { AttendanceShift } from "@/types/attendance";
 
 import { confirmDialog, openDialog, openFromRow } from "./dialogs";
+import { openPending, pendingItemOf } from "./pages";
 import {
   addDays,
   at,
@@ -15,7 +16,7 @@ import {
 } from "./staff";
 
 const openReviews = (page: Page, slug: string) =>
-  page.goto(`/en/attendance/schedule/reviews?organization=${slug}`);
+  page.goto(`/en/attendance/pending/requests?organization=${slug}`);
 
 // 提示文字在按鈕外層，停用時才看得到原因
 const actionOf = (page: Page, email: string, title: string) =>
@@ -56,14 +57,10 @@ test("a correction waits for another manager, who rejects it with a reason", asy
     await staffPage.goto(
       `/en/attendance/mine/shifts?organization=${store.slug}`,
     );
-    const dialog = await openFromRow(
-      staffPage,
-      staffPage.getByRole("row").nth(1),
-      "Correction",
-    );
+    const dialog = await openDialog(staffPage, "Correct punches", "Correction");
     // 打卡時間預設是排定的上下班時間
     await dialog.getByRole("textbox", { name: "Reason" }).fill("Forgot");
-    await dialog.getByRole("button", { name: "Save" }).click();
+    await dialog.getByRole("button", { name: "Submit request" }).click();
     await expect(dialog).toBeHidden();
 
     expect(await attendance.requests()).toMatchObject([
@@ -90,16 +87,17 @@ test("a correction waits for another manager, who rejects it with a reason", asy
   });
 
   await test.step("the owner sees it waiting and rejects it", async () => {
-    await openReviews(page, store.slug);
-    await expect(
-      page.getByRole("tab", { name: /^Approvals\s*1$/ }),
-    ).toBeVisible();
-
-    const dialog = await openFromRow(
-      page,
-      page.getByRole("row").filter({ hasText: employee.email }),
-      "Reject",
+    // 通知信裡的舊網址會轉過來
+    await page.goto(
+      `/en/attendance/schedule/reviews?organization=${store.slug}`,
     );
+    await expect(page).toHaveURL(/\/attendance\/pending\?/);
+    const item = pendingItemOf(
+      page,
+      "Leave, swaps, overtime and corrections",
+      employee.name,
+    );
+    const dialog = await openFromRow(page, item, "Reject");
     await expect(dialog.getByText("Forgot")).toBeVisible();
     await dialog.getByRole("button", { name: "Reject" }).click();
     // 沒寫原因不能駁回
@@ -111,9 +109,7 @@ test("a correction waits for another manager, who rejects it with a reason", asy
     await expect(
       page.getByText(`Rejected ${employee.name}'s Correction request`),
     ).toBeVisible();
-    await expect(
-      page.getByRole("tab", { name: "Approvals", exact: true }),
-    ).toBeVisible();
+    await expect(item).toHaveCount(0);
     expect(await attendance.requests()).toMatchObject([
       { reviewReason: "No record at the store", status: "rejected" },
     ]);
@@ -130,7 +126,7 @@ test("a correction waits for another manager, who rejects it with a reason", asy
   await test.step("the change history names the reviewer", async () => {
     const [request] = await attendance.requests();
     await page.goto(
-      `/en/attendance/schedule/reviews/${request.id}/audit-logs?organization=${store.slug}`,
+      `/en/attendance/pending/requests/${request.id}/audit-logs?organization=${store.slug}`,
     );
     await expect(
       page.getByRole("gridcell", { name: "Reviewed", exact: true }),
@@ -175,12 +171,12 @@ test("an employee asks to cancel approved overtime and a manager approves it", a
   await staffPage.goto(
     `/en/attendance/mine/requests?organization=${store.slug}`,
   );
-  await openFromRow(
+  await openDialog(staffPage, "Request overtime cancellation");
+  await confirmDialog(
     staffPage,
-    staffPage.getByRole("row").nth(1),
+    "Request overtime cancellation",
     "Request overtime cancellation",
   );
-  await confirmDialog(staffPage, "Request overtime cancellation");
   await expect(staffPage.getByText("Cancellation pending")).toBeVisible();
   await staffPage.context().close();
 
@@ -247,11 +243,10 @@ test("a manager proposes revoking approved overtime and it is cancelled once the
   await staffPage.goto(
     `/en/attendance/mine/requests?organization=${store.slug}`,
   );
-  const reply = await openFromRow(
-    staffPage,
-    staffPage.getByRole("row").nth(1),
-    "Agree to revoke",
-  );
+  await expect(
+    staffPage.getByRole("list", { name: "Waiting for your reply" }),
+  ).toBeVisible();
+  const reply = await openDialog(staffPage, "Agree to revoke");
   await expect(
     reply.getByText("Reason for revoking: Booking cancelled"),
   ).toBeVisible();
@@ -265,7 +260,7 @@ test("a manager proposes revoking approved overtime and it is cancelled once the
 
   // 異動紀錄要寫清楚是員工同意撤銷，不是加班被核准
   await page.goto(
-    `/en/attendance/schedule/reviews/${id}/audit-logs?organization=${store.slug}`,
+    `/en/attendance/pending/requests/${id}/audit-logs?organization=${store.slug}`,
   );
   await expect(page.getByText("Employee agreed to revoke")).toBeVisible();
 });
@@ -384,12 +379,19 @@ test("finds missing punches and rejects time worked outside the schedule", async
     ]),
   );
 
+  await openPending(page, store.slug);
+  await expect(
+    pendingItemOf(
+      page,
+      "Time clocked outside the schedule",
+      employee.name,
+    ).getByRole("button", { name: "Count as overtime" }),
+  ).toBeVisible();
+
   await page.goto(`/en/attendance/schedule/shifts?organization=${store.slug}`);
   const rows = page.getByRole("row").filter({ hasText: employee.email });
   await expect(rows).toHaveCount(2);
-  await expect(
-    page.getByRole("tab", { name: /^Attendance records\s*1$/ }),
-  ).toBeVisible();
+  await expect(page.getByRole("button", { name: "Add shift" })).toBeHidden();
 
   const incomplete = page.getByRole("button", {
     name: "Incomplete attendance",
@@ -470,13 +472,13 @@ test("exports each personnel list as CSV", async ({
 
   for (const path of [
     "schedule/shifts",
-    "schedule/holiday-substitutes",
+    "pending/holiday-substitutes",
     "settings/employees",
     "leave/balances",
     "leave/cases",
-    "leave/parental-returns",
+    "pending/parental-returns",
     "leave/annual-leave-notices",
-    "payroll/statements",
+    "payroll/statements/records",
   ])
     await test.step(path, async () => {
       await page.goto(`/en/attendance/${path}?organization=${store.slug}`);

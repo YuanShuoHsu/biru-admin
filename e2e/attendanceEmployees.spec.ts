@@ -2,12 +2,21 @@ import { type Locator, type Page, expect } from "@playwright/test";
 
 import type { AttendanceEmployee, AttendanceMember } from "@/types/attendance";
 
-import { confirmDialog, fillDate, openFromRow } from "./dialogs";
+import { confirmDialog, fillDate, openDialog, openFromRow } from "./dialogs";
+import {
+  expandSection,
+  navLink,
+  openDrawer,
+  openEmployee,
+  openPending,
+  pendingItemOf,
+} from "./pages";
 import {
   addDays,
   at,
   dateDigits,
   json,
+  newStaffPage,
   saveEmployee,
   test,
   today,
@@ -56,7 +65,10 @@ test("sets a member up as an employee, records the end of employment and removes
   const row = rowOfEmail(page, colleague.email);
 
   await test.step("someone under 15 is refused", async () => {
-    const dialog = await openFromRow(page, row, "Add employee");
+    const choosing = await openDialog(page, "Add employee");
+    await choosing.getByRole("button", { name: colleague.email }).click();
+    const dialog = page.getByRole("dialog", { name: "Add employee" });
+    await expect(dialog.getByRole("button", { name: "Save" })).toBeVisible();
     await fillDate(
       page,
       dialog,
@@ -90,7 +102,8 @@ test("sets a member up as an employee, records the end of employment and removes
   });
 
   await test.step("edit the job title and end of employment", async () => {
-    const dialog = await openFromRow(page, row, "Edit employee");
+    await openEmployee(page, store.slug, colleague.name);
+    const dialog = await openDialog(page, "Edit employee");
     await dialog.getByRole("textbox", { name: "Job title" }).fill("Barista");
     await fillDate(page, dialog, "Employment end", dateDigits(leavesOn));
     await dialog.getByRole("combobox", { name: "Termination reason" }).click();
@@ -111,12 +124,13 @@ test("sets a member up as an employee, records the end of employment and removes
   });
 
   await test.step("remove the unused setup", async () => {
-    await openFromRow(page, row, "Delete employee setup");
+    await openDialog(page, "Delete employee setup");
     await confirmDialog(page, "Delete employee setup");
 
     await expect(
       page.getByText(`Deleted the employee setup for ${colleague.name}`),
     ).toBeVisible();
+    await expect(row.getByRole("button", { name: "Set up" })).toBeVisible();
     expect(await member()).toMatchObject({
       employee: null,
       status: "unconfigured",
@@ -145,14 +159,12 @@ test("records, corrects and voids health checks and hygiene training", async ({
   const records = async (path: string) =>
     storeAdmin.get(`${attendance.url}/employees/${employee.id}/${path}`);
 
-  await openEmployees(page, store.slug);
-  const row = rowOfEmail(page, employee.email);
+  await openEmployee(page, store.slug, employee.name);
   expect(await statusOf()).toEqual(["invalid", "invalid"]);
 
   await test.step("health check", async () => {
-    const dialog = await openFromRow(
+    const dialog = await openDialog(
       page,
-      row,
       "Health checks",
       `Health checks for ${employee.name}`,
     );
@@ -163,9 +175,9 @@ test("records, corrects and voids health checks and hygiene training", async ({
     ).toBeVisible();
     expect((await statusOf())[0]).toBe("valid");
 
-    // 一年前的已經過期
+    // 前年以前的已經過期
     await dialog.getByRole("button", { name: "Correct", exact: true }).click();
-    const expired = addDays(today(), -400);
+    const expired = addDays(today(), -800);
     await fillDate(page, dialog, "Date passed", dateDigits(expired));
     await dialog.getByRole("button", { name: "Save" }).click();
     await expect(
@@ -187,9 +199,8 @@ test("records, corrects and voids health checks and hygiene training", async ({
   });
 
   await test.step("hygiene training", async () => {
-    const dialog = await openFromRow(
+    const dialog = await openDialog(
       page,
-      row,
       "Hygiene training",
       `Hygiene training for ${employee.name}`,
     );
@@ -226,7 +237,7 @@ test("records, corrects and voids health checks and hygiene training", async ({
   });
 });
 
-test("counts work permits that are about to expire", async ({
+test("lists documents that are missing or about to expire", async ({
   attendance,
   employee,
   page,
@@ -239,12 +250,36 @@ test("counts work permits that are about to expire", async ({
     workPermits: [{ from: addDays(today(), -60), to: addDays(today(), 20) }],
   });
 
-  await openEmployees(page, store.slug);
-  await expect(rowOfEmail(page, employee.email)).toBeVisible();
-  // 工作許可、健檢、衛生訓練各一件
+  await openPending(page, store.slug);
+  await expandSection(page, "Permits, health checks and training");
+  // 工作許可、健檢、衛生訓練合成一列
+  const documents = pendingItemOf(
+    page,
+    "Permits, health checks and training",
+    employee.name,
+  );
+  await expect(documents).toHaveCount(1);
+  for (const name of ["Work permit", "Health checks", "Hygiene training"])
+    await expect(
+      documents.getByRole("button", { name: `Update ${name}` }),
+    ).toBeVisible();
+  const dialog = await openFromRow(
+    page,
+    documents,
+    "Update Health checks",
+    `Health checks for ${employee.name}`,
+  );
+  await fillDate(page, dialog, "Date passed", dateDigits(addDays(today(), -1)));
+  await dialog.getByRole("button", { name: "Record pass date" }).click();
   await expect(
-    page.getByRole("tab", { name: /^Employees\s*3$/ }),
+    page.getByText(`Recorded a health check for ${employee.name}`),
   ).toBeVisible();
+  await dialog.getByRole("button", { name: "Close" }).first().click();
+  await expect(dialog).toBeHidden();
+  await expect(
+    documents.getByRole("button", { name: "Update Health checks" }),
+  ).toHaveCount(0);
+  await expect(documents.getByRole("button")).toHaveCount(2);
   const { data } = await json<{ data: AttendanceMember[] }>(
     await storeAdmin.get(`${attendance.url}/members`),
   );
@@ -252,4 +287,29 @@ test("counts work permits that are about to expire", async ({
     workPermitDaysLeft: 20,
     workPermitStatus: "expiring",
   });
+});
+
+test("a manager sees their own pages only once set up as an employee", async ({
+  attendance,
+  browser,
+  colleague,
+  storeAdmin,
+}) => {
+  const managerPage = await newStaffPage(browser, colleague);
+  const openHrMenu = async () => {
+    await managerPage.goto("/en/dashboard");
+    await openDrawer(managerPage);
+    await managerPage.getByRole("button", { name: "HR", exact: true }).click();
+    await expect(navLink(managerPage, "Time clock records")).toBeVisible();
+  };
+  const mine = managerPage.getByRole("button", { name: "Mine", exact: true });
+
+  await openHrMenu();
+  await expect(mine).toHaveCount(0);
+
+  await saveEmployee(storeAdmin, attendance, colleague.request);
+  await openHrMenu();
+  await mine.click();
+  await expect(navLink(managerPage, "My shifts")).toBeVisible();
+  await managerPage.context().close();
 });

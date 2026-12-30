@@ -2,15 +2,15 @@
   "actions": {
     "batchDeleteOrganization": {
       "cancel": {
-        "label": "取消批次刪除組織"
+        "label": "取消批次刪除門市"
       },
       "submit": {
-        "confirm": "確定要刪除以下 <bold>{count} 個組織</bold>嗎？成員、菜單、庫存等資料會一併刪除，30 天內可由平台管理員還原。",
-        "label": "刪除所選組織（{count}）",
-        "success": "已刪除 {count} 個組織",
-        "typeCount": "請輸入要刪除的組織數量「{count}」以確認"
+        "confirm": "確定要刪除以下 <bold>{count} 個門市</bold>嗎？成員、菜單、庫存等資料會一併刪除，30 天內可由平台管理員還原。",
+        "label": "刪除所選門市（{count}）",
+        "success": "已刪除 {count} 個門市",
+        "typeCount": "請輸入要刪除的門市數量「{count}」以確認"
       },
-      "title": "批次刪除組織"
+      "title": "批次刪除門市"
     },
     "closeOrganization": {
       "title": "停業",
@@ -18,13 +18,13 @@
       "success": "{name} 已停業"
     },
     "createOrganization": {
-      "success": "成功新增組織 {name}",
-      "title": "新增組織"
+      "success": "成功新增門市 {name}",
+      "title": "新增門市"
     },
     "deleteOrganization": {
       "confirm": "確定要刪除 <bold>{name}</bold> 嗎？成員、菜單、庫存等資料會一併刪除，30 天內可由平台管理員還原。",
-      "success": "成功刪除組織 {name}",
-      "title": "刪除組織",
+      "success": "成功刪除門市 {name}",
+      "title": "刪除門市",
       "typeName": "請輸入店名「{name}」以確認"
     },
     "joinAsPlatformAdmin": {
@@ -36,8 +36,8 @@
     "leaveOrganization": {
       "confirm": "確定要離開 <bold>{name}</bold> 嗎？",
       "noAccess": "您的帳號無權限存取後台，請聯繫管理員",
-      "success": "成功離開組織",
-      "title": "離開組織"
+      "success": "成功離開門市",
+      "title": "離開門市"
     },
     "manageOrganization": {
       "title": "管理"
@@ -48,8 +48,8 @@
       "success": "{name} 已復業"
     },
     "updateOrganization": {
-      "success": "成功更新組織 {name}",
-      "title": "編輯組織"
+      "success": "成功更新門市 {name}",
+      "title": "編輯門市"
     }
   },
   "address": {
@@ -78,6 +78,12 @@
       "label": "街道地址",
       "placeholder": "請輸入您的街道地址"
     }
+  },
+  "copySetup": {
+    "hint": "只複製這一次，之後兩間店各自修改，不會互相影響。",
+    "label": "從現有門市複製工作站和班別",
+    "none": "不複製",
+    "success": "已複製 {kitchenStations} 個工作站和 {shiftTypes} 個班別"
   },
   "createdAt": "建立時間",
   "diningTables": {
@@ -210,10 +216,10 @@
       }
     },
     "diningRules": {
-      "description": "依菜單的名稱與說明產生 A4 告示，內容請到菜單頁編輯。",
+      "description": "把點餐頁最上面的用餐須知印成 A4 告示。內容到「菜單」頁編輯。",
       "download": "下載 PDF",
-      "fileName": "用餐規定",
-      "label": "用餐規定告示"
+      "fileName": "用餐須知",
+      "label": "用餐須知告示"
     },
     "download": "下載",
     "driveThru": {
@@ -257,6 +263,45 @@
       "renameSuccess": "已將工作站改名為「{name}」"
     },
     "label": "現場點餐",
+    "labelPrinter": {
+      "credentialsNotice": "密碼只會顯示這一次，請現在填入標籤機。",
+      "description": "Star mC-Label2 直接連到系統取單，店裡不用放電腦。外帶訂單開始製作時自動印出杯貼，並由標籤機回報是否印完。",
+      "label": "標籤機",
+      "lastSeenAt": "最後連線",
+      "neverSeen": "尚未連線",
+      "offline": "離線",
+      "online": "已連線",
+      "password": "密碼（Password）",
+      "pollInterval": "輪詢間隔：約 {seconds} 秒",
+      "remove": "移除標籤機",
+      "removeConfirm": "移除後不再列印杯貼，排隊中的杯貼會取消。確定要移除嗎？",
+      "removeSuccess": "已移除標籤機",
+      "reset": "重設密碼",
+      "resetConfirm": "重設後舊密碼立即失效，標籤機要填入新密碼才能繼續列印。確定要重設嗎？",
+      "setup": "設定標籤機",
+      "steps": "在瀏覽器開啟標籤機的設定頁（Web Configuration），啟用 CloudPRNT，填入下列網址、帳號與密碼，輪詢時間（Polling time）設為 5 秒，儲存後重新啟動。紙張請選模切標籤（Die cut label），列印寬度設成與標籤寬度相同。",
+      "url": "伺服器網址（Server URL）",
+      "username": "帳號（User Name）"
+    },
+    "orderLabel": {
+      "autoPrint": {
+        "helperText": "關閉後，訂單開始製作時不會自動列印。",
+        "label": "自動列印",
+        "off": "關閉",
+        "on": "開啟"
+      },
+      "description": "外帶訂單（現場外帶、線上自取、得來速）開始製作時，每一杯、每一份各印一張，貼在杯子或餐盒上。內用不印。",
+      "heightMm": "標籤高度（mm）",
+      "label": "外帶杯貼",
+      "previewAlt": "杯貼預覽",
+      "size": {
+        "label": "標籤尺寸",
+        "value": "寬 {width} × 高 {height} mm"
+      },
+      "success": "已更新杯貼設定",
+      "update": "設定杯貼",
+      "widthMm": "標籤寬度（mm）"
+    },
     "print": {
       "allTables": "列印全部桌卡",
       "allTablesConfirm": "發票印表機會印出 {count} 張 58×90 mm 桌卡，一桌一張，文字用後台目前的語言。確定要列印嗎？",
@@ -330,7 +375,7 @@
     "label": "待處理邀請",
     "role": "角色"
   },
-  "label": "組織",
+  "label": "門市",
   "localBusiness": {
     "hasMap": {
       "helperText": "在 Google 地圖按「分享」→「嵌入地圖」→「複製 HTML」後貼上，或只貼上其中的 src 網址",
@@ -511,8 +556,31 @@
     }
   },
   "name": {
-    "label": "組織名稱",
-    "placeholder": "請輸入您的組織名稱"
+    "label": "門市名稱",
+    "placeholder": "請輸入您的門市名稱"
+  },
+  "opening": {
+    "actions": {
+      "updateOpening": {
+        "success": "成功更新 {name} 的開幕設定",
+        "title": "編輯開幕設定"
+      }
+    },
+    "comingSoon": {
+      "hint": "前台會顯示即將開幕，客人還不能點餐、候位和買預購券。菜單和其他設定可以先準備好，本店店員可以先試點餐。",
+      "label": "尚未開幕"
+    },
+    "label": "開幕",
+    "openingDate": {
+      "empty": "未設定",
+      "hint": "到了這天會自動開始營業。還沒決定可以留空，前台會顯示「即將開幕」。",
+      "label": "開幕日"
+    },
+    "trial": {
+      "action": "前往前台",
+      "description": "在前台登入同一個帳號，或用已綁定的店內平板，就能在開幕前走完點餐、付款和出單。付款會真的扣款並開立發票，也會扣庫存；測試完請到訂單退款。退款後的試單不會留在營收裡。",
+      "title": "試點餐"
+    }
   },
   "operatingType": {
     "label": "經營型態",
@@ -598,6 +666,10 @@
       }
     },
     "affected": {
+      "closedBy": {
+        "openingHours": "每週營業時間",
+        "specialHours": "特殊營業日"
+      },
       "details": "查看明細",
       "manualRefundOrders": {
         "hint": "這些訂單不是信用卡或 Apple Pay 付款，不會自動處理，請另外退款給顧客。",
@@ -631,7 +703,7 @@
         },
         "title": "處理結果"
       },
-      "title": "特殊營業日影響了以下項目",
+      "title": "以下項目落在非營業時間",
       "unpaidOrders": {
         "label": "未付款的訂單（{count} 筆）"
       },
@@ -663,7 +735,9 @@
   "status": {
     "label": "狀態",
     "open": "營業中",
-    "closed": "已停業"
+    "closed": "已停業",
+    "comingSoon": "即將開幕",
+    "opensOn": "{date} 開幕"
   },
   "tablets": {
     "label": "平板",
@@ -708,10 +782,10 @@
     },
     "purpose": {
       "label": "用途",
-      "order": "點餐",
+      "order": "點餐與候位取號",
       "waitlist": "候位取號",
       "helperText": {
-        "order": "只能內用或外帶點餐，不能取號",
+        "order": "可以內用、外帶點餐，也能取候位號碼",
         "waitlist": "只能取候位號碼，不能點餐"
       }
     },

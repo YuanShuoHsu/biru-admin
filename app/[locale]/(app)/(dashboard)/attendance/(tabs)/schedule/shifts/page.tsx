@@ -10,8 +10,6 @@ import Shifts from ".";
 
 import ErrorAlert from "@/components/ErrorAlert";
 
-import { MAX_PAGE_SIZE } from "@/constants/pagination";
-
 import { redirect } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 
@@ -22,12 +20,9 @@ import {
 } from "@/types/api";
 import type {
   AttendanceContext,
-  AttendanceEmployeeSummary,
   AttendanceShift,
   AttendanceShiftFilterField,
   AttendanceShiftSortField,
-  AttendanceShiftType,
-  AttendanceTeam,
 } from "@/types/attendance";
 import type { FilterOperator, SortDirection } from "@/types/dataGrid";
 import type { Organization } from "@/types/organizations";
@@ -35,11 +30,7 @@ import type { Organization } from "@/types/organizations";
 import {
   type AttendanceShiftFilter,
   getAttendanceContext,
-  getAttendanceEmployees,
   getAttendanceShifts,
-  getAttendanceShiftTypes,
-  getAttendanceTeams,
-  SCHEDULABLE_EMPLOYEES_QUERY,
 } from "@/utils/attendance";
 import { getQuickFilterEnums, resolveGridSearchParams } from "@/utils/dataGrid";
 import { getAttendanceDayKindEnumOptions } from "@/utils/enumOptions";
@@ -79,7 +70,6 @@ export const generateMetadata = async ({
 
 interface ShiftsContentProps {
   canCancel: boolean;
-  canCreate: boolean;
   canReviewExtraWork: boolean;
   canViewAuditLog: boolean;
   filterField?: AttendanceShiftFilterField;
@@ -92,9 +82,6 @@ interface ShiftsContentProps {
   results: Promise<
     [
       FetchResult<{ shifts: AttendanceShift[]; total: number }>,
-      FetchResult<{ employees: AttendanceEmployeeSummary[]; total: number }>,
-      FetchResult<{ shiftTypes: AttendanceShiftType[]; total: number }>,
-      FetchResult<AttendanceTeam[]>,
       FetchResult<AttendanceContext>,
     ]
   >;
@@ -104,19 +91,11 @@ interface ShiftsContentProps {
 }
 
 const ShiftsContent = async ({ results, ...props }: ShiftsContentProps) => {
-  const [
-    { data: shifts, error },
-    { data: employeePage, error: employeesError },
-    { data: shiftTypePage, error: shiftTypesError },
-    { data: teams, error: teamsError },
-    { data: context, error: contextError },
-  ] = await results;
-  if (error || employeesError || shiftTypesError || teamsError || contextError)
-    return <ErrorAlert />;
+  const [{ data: shifts, error }, { data: context, error: contextError }] =
+    await results;
+  if (error || contextError) return <ErrorAlert />;
 
   const { shifts: rows, total: rowCount } = shifts;
-  const { employees } = employeePage;
-  const { shiftTypes } = shiftTypePage;
   const { employee, selfReviewAllowed } = context;
 
   return (
@@ -124,12 +103,9 @@ const ShiftsContent = async ({ results, ...props }: ShiftsContentProps) => {
       {...props}
       canReviewOwn={selfReviewAllowed.attendanceRequest}
       employeeId={employee?.id}
-      employees={employees}
       key={props.organization.slug}
       rowCount={rowCount}
       rows={rows}
-      shiftTypes={shiftTypes}
-      teams={teams}
     />
   );
 };
@@ -218,21 +194,6 @@ const ShiftsPage = async ({ params, searchParams }: ShiftsPageProps) => {
         shiftFilter,
       ),
     ),
-    settle(
-      getAttendanceEmployees(
-        organization.slug,
-        SCHEDULABLE_EMPLOYEES_QUERY,
-        fetchOptions,
-      ),
-    ),
-    settle(
-      getAttendanceShiftTypes(
-        organization.slug,
-        { pageSize: MAX_PAGE_SIZE },
-        fetchOptions,
-      ),
-    ),
-    settle(getAttendanceTeams(organization.slug, fetchOptions)),
     settle(getAttendanceContext(organization.slug, fetchOptions)),
   ]);
 
@@ -240,7 +201,6 @@ const ShiftsPage = async ({ params, searchParams }: ShiftsPageProps) => {
     <Suspense fallback={<Shifts loading />}>
       <ShiftsContent
         canCancel={hasRolePermission(memberRole, { shift: ["update"] })}
-        canCreate={hasRolePermission(memberRole, { shift: ["create"] })}
         canReviewExtraWork={canReviewExtraWork}
         canViewAuditLog={hasRolePermission(memberRole, { auditLog: ["read"] })}
         filterField={filterField}

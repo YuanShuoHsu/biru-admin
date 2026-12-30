@@ -2,6 +2,8 @@
 
 import useSWR from "swr";
 
+import { ATTENDANCE_PENDING_PATH } from "@/constants/attendance";
+
 import type { AttendanceReviewCounts } from "@/types/attendance";
 import type { NavBadge } from "@/types/navItem";
 
@@ -9,6 +11,14 @@ import { attendancePath } from "@/utils/attendance";
 import { fetcher } from "@/utils/fetcher";
 
 const REFRESH_INTERVAL_MS = 60_000;
+
+// 紅點只算等主管決定的事；證件、健檢和訓練到期只列在待處理頁
+const DECISION_COUNTS = [
+  "requests",
+  "parentalReturns",
+  "extraWork",
+  "holidaySubstitutes",
+] as const satisfies (keyof AttendanceReviewCounts)[];
 
 export const attendanceReviewCountsKey = (organizationSlug: string) =>
   attendancePath(organizationSlug, "org", "review-counts");
@@ -32,16 +42,10 @@ export const useAttendanceReviewCounts = (
     { refreshInterval: REFRESH_INTERVAL_MS },
   );
 
-  const count = (value?: number): NavBadge =>
-    error && !data ? "error" : (value ?? 0);
-
   return {
-    "/attendance/schedule/shifts": count(data?.extraWork),
-    "/attendance/schedule/holiday-substitutes": count(data?.holidaySubstitutes),
-    "/attendance/schedule/reviews": count(data?.requests),
-    "/attendance/leave/parental-returns": count(data?.parentalReturns),
-    "/attendance/settings/employees": count(
-      data && data.workPermits + data.healthChecks + data.hygieneTrainings,
-    ),
+    [ATTENDANCE_PENDING_PATH]:
+      error && !data
+        ? "error"
+        : DECISION_COUNTS.reduce((sum, key) => sum + (data?.[key] ?? 0), 0),
   };
 };

@@ -20,6 +20,17 @@ export const formatUserAgent = (userAgent?: string | null): string => {
 export const isActiveSession = ({ expiresAt }: { expiresAt: Date | string }) =>
   new Date(expiresAt) > new Date();
 
+const TWO_FACTOR_LOGIN_METHODS = ["twoFactor", "trustedDevice", "passkey"];
+
+// 與 biru-api src/auth/login-method.ts 的 hasTwoFactorSession 一致，不一致會在兩步驟驗證頁和後台之間來回導向
+export const hasTwoFactorSession = ({
+  session: { impersonatedBy, loginMethod },
+  user: { twoFactorEnabled },
+}: Session) =>
+  (!!impersonatedBy || !!twoFactorEnabled) &&
+  !!loginMethod &&
+  TWO_FACTOR_LOGIN_METHODS.includes(loginMethod);
+
 export const formatFullName = (
   locale: Locale,
   firstName: string | null,

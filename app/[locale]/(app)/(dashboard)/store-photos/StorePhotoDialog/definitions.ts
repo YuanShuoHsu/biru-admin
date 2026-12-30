@@ -1,6 +1,8 @@
 import { useTranslations } from "next-intl";
 import * as z from "zod";
 
+import { catalogMediaDtoTypeValues } from "@/types/api";
+
 import { refineRequiredLocalizedText } from "@/utils/locale";
 
 export const useStorePhotoFormSchema = () => {
@@ -20,8 +22,16 @@ export const useStorePhotoFormSchema = () => {
       .superRefine(
         refineRequiredLocalizedText(tValidation("localizedText.required")),
       ),
-    image: z.string().min(1, { error: tValidation("image.notSelected") }),
     isActive: z.boolean(),
+    media: z
+      .array(
+        z.object({
+          type: z.enum(catalogMediaDtoTypeValues),
+          image: z.string(),
+          url: z.string().nullable(),
+        }),
+      )
+      .min(1, { error: tValidation("image.notSelected") }),
   });
 };
 

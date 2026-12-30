@@ -4,7 +4,7 @@
     "totalOrders": "總訂單數",
     "totalUsers": "總使用者數",
     "subscribedUsers": "{count} 人訂閱電子報（{percent}）",
-    "totalOrganizations": "總組織數",
+    "totalOrganizations": "總門市數",
     "period": {
       "today": "今日",
       "yesterday": "昨日",
@@ -60,5 +60,16 @@
     "overdue": "已逾期",
     "dueAt": "{date} 到期",
     "servings": "已出餐 {servings, number} / {interval, number} 份"
+  },
+  "myShifts": {
+    "empty": "目前沒有排定的班次",
+    "next": "下一個班"
+  },
+  "today": {
+    "revenue": "今天營業額",
+    "activeOrders": "待處理訂單",
+    "pendingRequests": "待審核申請",
+    "lowStock": "低庫存食材",
+    "current": "目前"
   }
 }

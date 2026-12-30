@@ -11,9 +11,12 @@ import Checklists from "./Checklists";
 import Coupons from "./Coupons";
 import Maintenance from "./Maintenance";
 import Menus, { type MenuItemSales } from "./Menus";
+import MyShifts from "./MyShifts";
 import Orders from "./Orders";
 import Overview from "./Overview";
 import RefreshOnReturn from "./RefreshOnReturn";
+import Today, { type ActiveOrderCounts } from "./Today";
+import UnreadBulletin from "./UnreadBulletin";
 import Waitlist from "./Waitlist";
 import {
   DASHBOARD_RANGES,
@@ -30,19 +33,46 @@ import { redirect } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 
 import {
+  getMyShiftsQuery,
+  isShiftStarted,
+} from "@/app/[locale]/(app)/(dashboard)/attendance/(tabs)/mine/shifts/definitions";
+import OpenHandoverNotes from "@/app/[locale]/(app)/(dashboard)/bulletin/(tabs)/OpenHandoverNotes";
+import {
   MONTH_FORMAT,
   storeToday,
 } from "@/app/[locale]/(app)/(dashboard)/reports/definitions";
 
 import type { UserStatsResponse } from "@/types/admins";
+import type { AttendanceShift } from "@/types/attendance";
+import type {
+  Handbook,
+  HandoverNoteListResponse,
+  MyAnnouncement,
+} from "@/types/bulletin";
 import type { ChecklistRun } from "@/types/checklists";
 import type { EquipmentMaintenanceDue } from "@/types/equipment";
 import type { OrderMenu } from "@/types/menus";
-import type { MenuItemSalesResponse, OrderStatsResponse } from "@/types/orders";
+import type {
+  AdminOrderBoardColumn,
+  MenuItemSalesResponse,
+  OrderStatsResponse,
+  OrderStatus,
+} from "@/types/orders";
 import type { OrganizationStats } from "@/types/organizations";
 import type { BreakEvenReportResponse } from "@/types/reports";
 import type { WaitlistStats, WaitlistStatusResponse } from "@/types/waitlist";
 
+import {
+  getAttendanceContext,
+  getAttendancePunchableShifts,
+  getAttendanceRequests,
+  getAttendanceShifts,
+} from "@/utils/attendance";
+import {
+  getHandbookUrl,
+  getHandoverNotesPageUrl,
+  getMyAnnouncementsUrl,
+} from "@/utils/bulletin";
 import {
   getChangePercent,
   getDashboardPeriod,
@@ -50,6 +80,8 @@ import {
   sumOf,
 } from "@/utils/dashboard";
 import { type FetchResult, fetcher, settle } from "@/utils/fetcher";
+import { getIngredients } from "@/utils/inventory";
+import { getAdminOrderBoard } from "@/utils/orders";
 import { hasRolePermission } from "@/utils/organizations";
 import {
   getMemberRole,
@@ -69,6 +101,64 @@ export const generateMetadata = async ({
   const tDashboard = await getTranslations({ locale, namespace: "dashboard" });
 
   return { title: tDashboard("label") };
+};
+
+interface TodayContentProps {
+  board: Promise<FetchResult<AdminOrderBoardColumn[]>>;
+  currency: string;
+  lowStock: Promise<FetchResult<{ total: number }>>;
+  organizationSlug: string;
+  pendingRequests: Promise<FetchResult<{ total: number } | null>>;
+  stats: Promise<FetchResult<OrderStatsResponse>>;
+}
+
+const TodayContent = async ({
+  board: boardPromise,
+  currency,
+  lowStock: lowStockPromise,
+  organizationSlug,
+  pendingRequests: pendingRequestsPromise,
+  stats: statsPromise,
+}: TodayContentProps) => {
+  const [boardResult, lowStockResult, pendingRequestsResult, statsResult] =
+    await Promise.all([
+      boardPromise,
+      lowStockPromise,
+      pendingRequestsPromise,
+      statsPromise,
+    ]);
+
+  if (
+    boardResult.error ||
+    lowStockResult.error ||
+    pendingRequestsResult.error ||
+    statsResult.error
+  )
+    return <ErrorAlert />;
+
+  const countOrders = (status: OrderStatus) =>
+    boardResult.data.find(({ orderStatus }) => orderStatus === status)?.orders
+      .length ?? 0;
+
+  const activeOrders: ActiveOrderCounts = {
+    OrderPaymentDue: countOrders("OrderPaymentDue"),
+    OrderPickupAvailable: countOrders("OrderPickupAvailable"),
+    OrderProcessing: countOrders("OrderProcessing"),
+  };
+
+  return (
+    <Today
+      activeOrders={activeOrders}
+      currency={currency}
+      lowStockCount={lowStockResult.data.total}
+      orderCount={sumOf(statsResult.data.buckets.map(({ orders }) => orders))}
+      organizationSlug={organizationSlug}
+      pendingRequestCount={pendingRequestsResult.data?.total}
+      revenue={sumOf(
+        statsResult.data.buckets.map(({ revenue }) => revenue ?? 0),
+      )}
+    />
+  );
 };
 
 interface OverviewContentProps {
@@ -316,6 +406,115 @@ const WaitlistContent = async ({
   );
 };
 
+const getMyShifts = async (
+  organization: { id: string; slug: string },
+  init: RequestInit,
+) => {
+  if (!(await getMemberRole(organization.id))) return null;
+
+  const { employee } = await getAttendanceContext(organization.slug, init);
+
+  if (employee?.status !== "active") return null;
+
+  const [punchableShifts, { shifts }] = await Promise.all([
+    getAttendancePunchableShifts(organization.slug, init),
+    getAttendanceShifts(
+      organization.slug,
+      "me",
+      getMyShiftsQuery("upcoming"),
+      init,
+    ),
+  ]);
+
+  return {
+    nextShift: shifts.find((shift) => !isShiftStarted(shift)),
+    punchableShifts,
+  };
+};
+
+interface MyShiftsContentProps {
+  myShifts: Promise<
+    FetchResult<{
+      nextShift?: AttendanceShift;
+      punchableShifts: AttendanceShift[];
+    } | null>
+  >;
+  organizationSlug: string;
+}
+
+const MyShiftsContent = async ({
+  myShifts: myShiftsPromise,
+  organizationSlug,
+}: MyShiftsContentProps) => {
+  const myShiftsResult = await myShiftsPromise;
+
+  if (myShiftsResult.error) return <ErrorAlert />;
+
+  if (!myShiftsResult.data) return null;
+
+  return (
+    <MyShifts
+      {...myShiftsResult.data}
+      key={organizationSlug}
+      organizationSlug={organizationSlug}
+    />
+  );
+};
+
+interface UnreadBulletinContentProps {
+  announcements: Promise<FetchResult<MyAnnouncement[]>>;
+  handbook: Promise<FetchResult<Handbook | null>>;
+  organizationSlug: string;
+}
+
+const UnreadBulletinContent = async ({
+  announcements: announcementsPromise,
+  handbook: handbookPromise,
+  organizationSlug,
+}: UnreadBulletinContentProps) => {
+  const [announcementsResult, handbookResult, tBulletin] = await Promise.all([
+    announcementsPromise,
+    handbookPromise,
+    getTranslations("bulletin"),
+  ]);
+
+  if (announcementsResult.error || handbookResult.error) return <ErrorAlert />;
+
+  return (
+    <UnreadBulletin
+      announcements={announcementsResult.data}
+      handbookNeedsRead={!!handbookResult.data?.needsRead}
+      heading={tBulletin("announcements.label")}
+      key={organizationSlug}
+      organizationSlug={organizationSlug}
+    />
+  );
+};
+
+interface HandoverNotesContentProps {
+  handoverNotes: Promise<FetchResult<HandoverNoteListResponse | null>>;
+  organizationSlug: string;
+}
+
+const HandoverNotesContent = async ({
+  handoverNotes: handoverNotesPromise,
+  organizationSlug,
+}: HandoverNotesContentProps) => {
+  const handoverNotesResult = await handoverNotesPromise;
+
+  if (handoverNotesResult.error) return <ErrorAlert />;
+
+  if (!handoverNotesResult.data) return null;
+
+  return (
+    <OpenHandoverNotes
+      key={organizationSlug}
+      notes={handoverNotesResult.data}
+      organizationSlug={organizationSlug}
+    />
+  );
+};
+
 interface ChecklistsContentProps {
   checklistRuns: Promise<FetchResult<ChecklistRun[]>>;
 }
@@ -414,6 +613,38 @@ const DashboardContent = async ({
     getDashboardPeriod(range);
   const linkPeriod = { organization: organizationSlug, since, until };
 
+  const myShifts = settle(
+    selectedOrganization && !selectedOrganization.closedAt
+      ? getMyShifts(selectedOrganization, fetchOptions)
+      : Promise.resolve(null),
+  );
+  const openOrganizationSlug = selectedOrganization?.closedAt
+    ? ""
+    : organizationSlug;
+  const announcements = settle(
+    openOrganizationSlug
+      ? fetcher<MyAnnouncement[]>(
+          getMyAnnouncementsUrl(openOrganizationSlug),
+          fetchOptions,
+        )
+      : Promise.resolve([]),
+  );
+  const handbook = settle(
+    openOrganizationSlug
+      ? fetcher<Handbook | null>(
+          getHandbookUrl(openOrganizationSlug),
+          fetchOptions,
+        )
+      : Promise.resolve(null),
+  );
+  const handoverNotes = settle(
+    openOrganizationSlug
+      ? fetcher<HandoverNoteListResponse>(
+          getHandoverNotesPageUrl(openOrganizationSlug, false),
+          fetchOptions,
+        )
+      : Promise.resolve(null),
+  );
   const userStats = settle(
     isAdmin
       ? fetcher<UserStatsResponse>(
@@ -469,10 +700,41 @@ const DashboardContent = async ({
       : Promise.resolve([]),
   );
   const memberRole = settle(
-    resolvedOrganizationId && !isAdmin
+    resolvedOrganizationId
       ? getMemberRole(resolvedOrganizationId)
       : Promise.resolve(null),
   );
+  const { data: role } = await memberRole;
+  const today = openOrganizationSlug &&
+    (isAdmin || hasRolePermission(role, { revenue: ["read"] })) && {
+      board: settle(getAdminOrderBoard(openOrganizationSlug, fetchOptions)),
+      lowStock: settle(
+        getIngredients(openOrganizationSlug, { pageSize: 1 }, fetchOptions, {
+          lowStock: true,
+        }),
+      ),
+      pendingRequests: settle(
+        hasRolePermission(role, { attendanceRequest: ["read"] })
+          ? getAttendanceRequests(
+              openOrganizationSlug,
+              "org",
+              {
+                filterField: "status",
+                filterOperator: "is",
+                filterValue: "pending",
+                pageSize: 1,
+              },
+              fetchOptions,
+            )
+          : Promise.resolve(null),
+      ),
+      stats: settle(
+        fetcher<OrderStatsResponse>(
+          `/api/organizations/${openOrganizationSlug}/order-stats?${getDashboardPeriod("today").statsQuery}`,
+          fetchOptions,
+        ),
+      ),
+    };
   const breakEven = memberRole.then(({ data: role, error }) => {
     if (error) return { error };
 
@@ -517,6 +779,42 @@ const DashboardContent = async ({
   return (
     <SectionsStack className="group-has-data-pending:opacity-50">
       <RefreshOnReturn />
+      {today && (
+        <Suspense fallback={<Today loading />}>
+          <TodayContent
+            {...today}
+            currency={currency}
+            organizationSlug={openOrganizationSlug}
+          />
+        </Suspense>
+      )}
+      {openOrganizationSlug && (
+        <Suspense>
+          <UnreadBulletinContent
+            announcements={announcements}
+            handbook={handbook}
+            organizationSlug={openOrganizationSlug}
+          />
+        </Suspense>
+      )}
+      <Suspense>
+        <MyShiftsContent
+          myShifts={myShifts}
+          organizationSlug={organizationSlug}
+        />
+      </Suspense>
+      <Suspense>
+        <ChecklistsContent checklistRuns={checklistRuns} />
+      </Suspense>
+      <Suspense>
+        <HandoverNotesContent
+          handoverNotes={handoverNotes}
+          organizationSlug={organizationSlug}
+        />
+      </Suspense>
+      <Suspense>
+        <MaintenanceContent dueTasks={maintenanceDueTasks} />
+      </Suspense>
       <Suspense fallback={<Overview isAdmin={isAdmin} loading range={range} />}>
         <OverviewContent
           currency={currency}
@@ -568,12 +866,6 @@ const DashboardContent = async ({
           currency={currency}
           organizationSlug={organizationSlug}
         />
-      </Suspense>
-      <Suspense>
-        <ChecklistsContent checklistRuns={checklistRuns} />
-      </Suspense>
-      <Suspense>
-        <MaintenanceContent dueTasks={maintenanceDueTasks} />
       </Suspense>
     </SectionsStack>
   );

@@ -20,14 +20,14 @@
     "noCostRate": "还没有能算出成本的销售或菜单配方，暂时无法计算变动成本率与盈亏平衡点。",
     "noFixedCosts": "这个月还没有任何固定成本或人事成本。请先到“管理固定成本”输入房租、水电等每月固定成本。",
     "noPaymentFeeRate": "还没有手续费数据，盈亏平衡暂未计入支付手续费。",
-    "note": "营业额为含税金额，销项税按 5% 内含拆算；有统一发票的固定成本、开立统一发票的供应商食材与支付手续费，按扣除可抵扣进项税后的未税金额计算，估计应纳营业税为销项减进项，实际以进货发票申报为准。销货成本依配方与当前进价计算，含加购与定制选项。用预购券兑换的份数计入当月销货成本，但不列入变动成本率，因为营收在卖出预购券时已计入。人事有已发布工资单用实际金额，没有的员工按排班试算。营所税依所得税法第 5 条，把当月净利乘 12 估算全年税额再除以 12，实际以年度结算为准。每日需求营业额按营业时间与特殊营业时间算出的营业日数平均。",
+    "note": "营业额为含税金额，销项税按 5% 内含拆算；有统一发票的固定成本、开立统一发票的供应商食材与支付手续费，按扣除可抵扣进项税后的未税金额计算，估计应纳营业税为销项减进项，实际以进货发票申报为准。销货成本依配方与当前进价计算，含加购与定制选项。用预购券兑换的份数计入当月销货成本，但不列入变动成本率，因为营收在卖出预购券时已计入。人事有已发给员工的工资单用实际金额，没有的员工按排班试算。营所税依所得税法第 5 条，把当月净利乘 12 估算全年税额再除以 12，实际以年度结算为准。每日需求营业额按营业时间与特殊营业时间算出的营业日数平均。",
     "personnel": {
       "estimate": "人事（预估）",
       "none": "人事（暂无数据）",
-      "payroll": "人事（已发布工资单）",
+      "payroll": "人事（已发给员工的工资单）",
       "schedule": "人事（含按排班试算）"
     },
-    "scheduledEmployees": "有 {count, number} 位员工还没有已发布的工资单，按排班与薪资设置试算。",
+    "scheduledEmployees": "有 {count, number} 位员工还没有已发给员工的工资单，按排班与薪资设置试算。",
     "summary": {
       "afterTaxProfit": "税后净利",
       "breakEvenRevenue": "盈亏平衡营业额",
@@ -51,7 +51,7 @@
     },
     "targetPreTaxProfit": "要留下这个税后净利，税前需赚 {amount}。",
     "targetProfit": "目标税后净利（每月）",
-    "unestimatedEmployees": "有 {count, number} 位员工没有已发布的工资单，也试算不出来（例如缺薪资设置），未计入。",
+    "unestimatedEmployees": "有 {count, number} 位员工没有已发给员工的工资单，也试算不出来（例如缺薪资设置），未计入。",
     "unknownFeeOrders": "有 {count, number} 笔绿界订单没有手续费数据，未计入支付手续费。",
     "unpricedItems": "有 {count, number} 个品项没有配方或配方有未定价的食材，未计入销货成本与变动成本率。"
   },
@@ -157,6 +157,27 @@
     "mode": "点餐方式",
     "paymentMethod": "付款方式"
   },
+  "inputInvoices": {
+    "inputTaxDeductible": "可抵扣",
+    "invoiceDate": "发票日期",
+    "invoiceNumber": "发票号码",
+    "missing": {
+      "note": "期末前到货、供应商会开统一发票，但还没在应付货款登记发票号码。",
+      "receivedAt": "到货时间",
+      "title": "{count, plural, =0 {没有还没收到发票的进货单} other {# 张进货单还没收到发票}}",
+      "totalCost": "进货单合计"
+    },
+    "note": "按账单上登记的申报期别列出，只含食材与包材的进货。租金、水电等其他进项发票不在这里，申报时请另外加上。",
+    "summary": {
+      "deductible": "其中可抵扣",
+      "totals": "全部进项发票"
+    },
+    "supplierName": "供应商",
+    "supplierTaxId": "供应商统一编号",
+    "taxAmount": "税额",
+    "totalAmount": "含税金额",
+    "untaxedAmount": "未税金额"
+  },
   "inventory": {
     "actualConsumption": "实际耗用",
     "adjusted": "调整",
@@ -167,6 +188,8 @@
     "opening": "期初",
     "received": "入库",
     "theoreticalConsumption": "理论耗用",
+    "transferredIn": "调入",
+    "transferredOut": "调出",
     "unit": "单位",
     "variance": "差异",
     "wasted": "报废",
@@ -254,6 +277,16 @@
     },
     "unpricedItems": "有 {count, number} 个品项没有配方或配方有未定价的食材，成本未设置，未列入四象限与门槛计算。"
   },
+  "offPeakHours": {
+    "average": "平均每小时 {count, number} 张订单",
+    "insufficient": "订单还不够多，或营业还不到 4 周，暂时无法判断低峰时段。",
+    "legend": "框起来的是建议时段",
+    "none": "没有明显的低峰时段。",
+    "note": "依 {since}–{until} 的下单时间计算每小时平均订单数，不含员工订单和购买预购券。单量不到平均一半、而且连续 2 小时以上才会建议。",
+    "suggested": "可以考虑办促销的时段：{hours}",
+    "table": "各星期每小时的平均订单数",
+    "title": "低峰时段建议"
+  },
   "operatingCosts": {
     "actions": {
       "create": {
@@ -285,7 +318,7 @@
         "telecom": "电信网络",
         "water": "水费"
       },
-      "personnelHint": "仅在当月没有任何已发布工资单、也没有员工能按排班与薪资设置试算时使用；否则以工资单与试算的人事成本计算。"
+      "personnelHint": "仅在当月没有任何已发给员工的工资单、也没有员工能按排班与薪资设置试算时使用；否则以工资单与试算的人事成本计算。"
     },
     "createdAt": "创建时间",
     "description": "每个类别填一次金额与生效月份，之后每月自动沿用；金额变动时再新增一笔新的生效月份。",
@@ -311,6 +344,25 @@
     },
     "updatedAt": "更新时间"
   },
+  "partners": {
+    "allStores": "全部门店",
+    "claims": "领券会员",
+    "clicks": "链接点击",
+    "commission": "分润",
+    "empty": "这个月没有用合作码的订单",
+    "label": "合作成效",
+    "month": "月份",
+    "newCustomers": "新客",
+    "note": "只计入用了合作码并取餐的订单，全额退款的不算；营收是折扣与退款后的含税金额。链接点击只供参考。招待成本依食谱计算，只算招待券抵掉的部分。",
+    "orders": "订单",
+    "partner": "合作对象",
+    "refusals": "不符资格的会员",
+    "revenue": "实收营收",
+    "store": "门店",
+    "treatCost": "招待成本",
+    "treats": "招待",
+    "unpricedTreatItems": "{count} 项算不出成本"
+  },
   "personnel": {
     "employerInsurance": "雇主劳健保",
     "employerPension": "雇主劳退提缴",
@@ -320,7 +372,14 @@
     "month": "薪资月份",
     "noJobTitle": "未设置职位",
     "total": "人事成本",
-    "unpublished": "另有 {count} 位当月在职的员工没有已发布的工资单，未计入。"
+    "unpublished": "另有 {count} 位当月在职的员工没有已发给员工的工资单，未计入。"
+  },
+  "promotions": {
+    "discount": "折扣总额",
+    "name": "促销名称",
+    "note": "折扣总额是客人因促销少付的金额，不含优惠券、员工折扣和员工餐。退款的份数与折扣在退款当天扣回。",
+    "orders": "使用订单数",
+    "quantity": "折扣份数"
   },
   "referrals": {
     "label": "推荐好友",
@@ -375,17 +434,45 @@
     "refunded": "退款",
     "refundedQuantity": "退款份数",
     "revenue": "营收",
+    "staffSales": "其中员工销售",
     "total": "合计"
   },
   "since": "开始日期",
+  "staffMeals": {
+    "cost": "成本",
+    "downloadRoster": "下载就食名单 PDF",
+    "drinks": "饮料",
+    "employeeName": "员工",
+    "limit": "成本是按目前食材价格算出的食谱成本。每人每月超过 {amount} 的部分，营所税申报时不可列为费用。",
+    "meals": "员工餐",
+    "month": "供餐月份",
+    "nonDeductible": "不可列为费用",
+    "rosterFileName": "就食名单",
+    "unpriced": "有 {count} 份没有食谱或食材未定价，成本未计入，总额可能偏低。",
+    "unpricedServings": "未计成本份数"
+  },
+  "storeSales": {
+    "averageOrderValue": "平均客单价",
+    "breakdown": "各店{metric}（按{groupBy}）",
+    "dailyNet": "每日平均净额",
+    "metric": "比较项目",
+    "netShare": "净额占比",
+    "note": "每日平均净额只除以有销售的天数，开业时间或公休天数不同的门店也能互相比较。只列出你可以查看营收的门店。",
+    "overview": "各店总览",
+    "salesDays": "有销售的天数"
+  },
   "tabs": {
     "breakEven": "盈亏平衡",
     "customers": "顾客排行",
+    "inputInvoices": "进项发票",
     "inventory": "库存",
     "invoices": "发票",
     "menuEngineering": "品项获利",
     "personnel": "人事成本",
-    "sales": "销售"
+    "promotions": "自动促销",
+    "sales": "销售",
+    "staffMeals": "员工伙食",
+    "storeSales": "各店比较"
   },
   "until": "结束日期"
 }

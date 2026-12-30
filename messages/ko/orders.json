@@ -45,7 +45,9 @@
       "retryBlocked": "이번 환불은 정상적으로 전송되지 않았습니다. 환불은 되돌릴 수 없으니 위의 환불 가능 수량이 바뀌었는지 확인한 뒤 수량을 조정해 다시 시도해 주세요.",
       "selectAtLeastOne": "환불할 항목의 수량을 하나 이상 선택해 주세요.",
       "success": "주문 {orderNumber}에 대해 {amount} 환불했습니다",
-      "title": "환불"
+      "title": "환불",
+      "cash": "고객에게 현금 {amount}을(를) 돌려주세요. 시스템은 환불 기록과 영수증 처리만 합니다.",
+      "cashSuccess": "주문 {orderNumber}의 환불을 기록했습니다. 현금 {amount}을(를) 돌려주세요"
     },
     "resetInvoicePrint": {
       "confirm": "주문 <bold>{orderNumber}</bold>의 영수증을 미인쇄로 되돌리시겠습니까? 정본이 실제로 출력되지 않은 경우에만 사용하세요. 되돌린 후 인쇄하면 추첨 대상 정본이 두 번째로 발행됩니다.",
@@ -122,7 +124,7 @@
       "paymentProblem": "ECPay가 결제 이상을 보고함",
       "prepaidNotIssued": "선불권은 결제됐지만 ECPay가 아직 발행하지 않음. ‘회원 선불권’에서 주문 번호를 검색해 확인 필요",
       "refundUnconfirmed": "환불 결과 미확인으로 환불 가능 수량이 묶여 있음",
-      "staffMealInvoiceNotCorrected": "무료 직원 식사가 환불되거나 취소되었지만 간주 판매 영수증이 정정되지 않았습니다. ECPay 관리 화면에서 취소하고, 취소 기간이 지났다면 에누리를 발행하세요",
+      "staffMealInvoiceNotCorrected": "무료 직원 식사 또는 제휴처 초대가 환불되거나 취소되었지만 간주 판매 영수증이 정정되지 않았습니다. ECPay 관리 화면에서 취소하고, 취소 기간이 지났다면 에누리를 발행하세요",
       "unmatchedPayment": "결제는 받았지만 주문에 반영할 수 없어 환불이 필요함"
     },
     "unmatchedPayment": {
@@ -162,7 +164,23 @@
   "board": {
     "cashDue": "받을 현금 {amount}",
     "empty": "현재 주문이 없습니다",
-    "title": "주문 보드"
+    "serviceCalls": {
+      "accept": "제가 갈게요",
+      "accepted": "{name} 님이 처리 중",
+      "complete": "완료",
+      "sound": "「시작」을 누르면 손님이 직원을 호출할 때 알림음이 울립니다",
+      "type": {
+        "assistance": "도움 필요",
+        "cleaning": "청소 필요"
+      }
+    },
+    "title": "주문 보드",
+    "advance": {
+      "hint": "누르면 \"{status}\"(으)로 바뀝니다",
+      "OrderPaymentDue": "결제 완료, 제조 시작",
+      "OrderProcessing": "완성",
+      "OrderPickupAvailable": "전달 완료"
+    }
   },
   "confirmationNumber": "주문 번호",
   "createdAt": "생성 일시",
@@ -211,6 +229,13 @@
         "meal": "무료 직원 식사, 시가 {amount}"
       },
       "title": "주문 내역"
+    },
+    "labels": {
+      "notPrinted": "아직 인쇄되지 않음",
+      "reprint": "다시 인쇄",
+      "reprintAll": "모두 다시 인쇄",
+      "success": "라벨을 라벨 프린터로 보냈습니다",
+      "title": "라벨"
     },
     "notifications": {
       "endpoint": {
@@ -300,8 +325,18 @@
     "allDay": "조리 대기",
     "disconnected": "실시간 연결이 끊겨 {seconds}초마다 새로고침합니다…",
     "empty": "조리 중인 주문이 없습니다",
+    "moreItems": "{count}개 더 있음, 아래로 스크롤",
+    "moreOrders": "아래에 주문 {count}건 더 있음",
     "orderCount": "주문 {count}건",
     "ownCup": "개인 컵: 컵을 받은 뒤 제조",
+    "prepare": {
+      "done": "완료",
+      "label": "완성",
+      "ready": "{orderNumber}번 주문을 픽업할 수 있습니다",
+      "undo": "되돌리기",
+      "undone": "{orderNumber}번 주문을 되돌렸습니다",
+      "waiting": "{orderNumber}번 주문은 이 스테이션에서 완료되었습니다. 다른 스테이션을 기다리는 중입니다"
+    },
     "refunded": "환불됨",
     "sound": {
       "hint": "「시작」을 누르면 새 주문이 들어올 때 알림음이 울립니다",
@@ -314,6 +349,18 @@
     "title": "주방"
   },
   "label": "주문",
+  "labelPrinter": {
+    "neverSeen": "연결된 적 없음",
+    "offline": "라벨 프린터 오프라인",
+    "problem": {
+      "coverOpen": "라벨 프린터 덮개 열림",
+      "other": "라벨 프린터 오류",
+      "paperJam": "라벨 프린터 용지 걸림",
+      "paperLow": "라벨 용지 부족",
+      "paperOut": "라벨 용지 없음"
+    },
+    "tooltip": "마지막 연결: {lastSeenAt}. 복구되면 30분 이내에 조리를 시작한 주문의 라벨이 자동으로 인쇄됩니다."
+  },
   "list": {
     "label": "주문 목록"
   },
@@ -400,5 +447,6 @@
     "OrderReturned": "환불 완료"
   },
   "tableNumber": "테이블",
-  "total": "금액"
+  "total": "금액",
+  "trial": "테스트 주문"
 }

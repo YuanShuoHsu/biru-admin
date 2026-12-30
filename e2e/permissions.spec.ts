@@ -9,7 +9,8 @@ const PLATFORM_ADMIN_ONLY_PAGE = "/en/admins";
 const PAYROLL_RULE_SETS_PAGE = "/en/payroll-rule-sets";
 const MANAGER_ATTENDANCE_PAGES = [
   "schedule/shifts",
-  "schedule/reviews",
+  "pending",
+  "pending/requests",
   "settings/employees",
 ];
 

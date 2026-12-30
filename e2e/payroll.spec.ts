@@ -1,4 +1,9 @@
-import { type APIRequestContext, type Page, expect } from "@playwright/test";
+import {
+  type APIRequestContext,
+  type Locator,
+  type Page,
+  expect,
+} from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 
@@ -15,6 +20,7 @@ import {
   openFromRow,
   rowOf,
 } from "./dialogs";
+import { openEmployee } from "./pages";
 import {
   type AttendanceApi,
   addDays,
@@ -78,6 +84,34 @@ const workOneDay = async (
   return workday;
 };
 
+const saveTerms = async (
+  storeAdmin: APIRequestContext,
+  payrollUrl: string,
+  employeeId: string,
+  month: string,
+) => {
+  await json(
+    await storeAdmin.put(`${payrollUrl}/terms`, {
+      data: {
+        allowanceCents: "0",
+        effectiveFrom: `${month}-01`,
+        employeeId,
+        insurance: {
+          employerPercent: 6,
+          healthDependents: 0,
+          taxMethod: "resident5",
+          voluntaryHealthInsurance: false,
+          voluntaryPercent: 0,
+          withholdingDependents: 0,
+        },
+        otherDeductionCents: "0",
+        salaryCents: "4800000",
+        salaryType: "monthly",
+      },
+    }),
+  );
+};
+
 const open = (page: Page, path: string, slug: string) =>
   page.goto(`/en/attendance/${path}?organization=${slug}`);
 
@@ -100,6 +134,10 @@ test("pays last month: pay settings, blocked draft, review, publish and payslip"
     listOf<PayrollStatement>(storeAdmin, `${payrollUrl}/statements`);
 
   await open(page, "payroll/statements", store.slug);
+  const item = page
+    .getByRole("list", { name: "Employee" })
+    .getByRole("listitem")
+    .filter({ hasText: employee.name });
 
   await test.step("set the monthly salary", async () => {
     const dialog = await openDialog(page, "Pay and insurance settings");
@@ -134,26 +172,32 @@ test("pays last month: pay settings, blocked draft, review, publish and payslip"
   });
 
   await test.step("a draft says what is still missing", async () => {
-    const dialog = await openDialog(page, "Draft calculation");
     // 預設試算上個月
-    await dialog.getByRole("combobox", { name: "Employee" }).click();
-    await page.getByRole("option").filter({ hasText: employee.email }).click();
-    await dialog.getByRole("button", { name: "Save" }).click();
-
+    const dialog = await openFromRow(page, item, "Calculate");
+    await expect(
+      dialog.getByRole("combobox", { name: "Employee" }),
+    ).toContainText(employee.email);
+    await dialog.getByRole("button", { name: "Calculate" }).click();
     await expect(dialog).toBeHidden();
 
     const blockers = await openFromRow(
       page,
-      page.getByRole("row"),
-      "Resolve the listed issues before review or publication.",
+      item,
+      "Fix issues",
+      "Fix the open issues before confirming or publishing",
     );
     await expect(blockers.getByText(/^Set the payday/)).toBeVisible();
     await expect(
       blockers.getByText("No shifts exist for this month."),
     ).toBeVisible();
     await expect(
-      blockers.getByRole("link", { name: "Attendance settings" }).first(),
+      blockers
+        .getByRole("link", { name: "Clock-in, payday and insurance" })
+        .first(),
     ).toHaveAttribute("href", /\/attendance\/settings\/general/);
+    await expect(
+      blockers.getByRole("link", { name: "Scheduling" }),
+    ).toHaveAttribute("href", new RegExp(`date=${month}-01`));
     await blockers.getByRole("button", { name: "Close" }).first().click();
     await expect(blockers).toBeHidden();
   });
@@ -167,10 +211,8 @@ test("pays last month: pay settings, blocked draft, review, publish and payslip"
   );
 
   await test.step("recalculate once it is fixed", async () => {
-    await page
-      .getByRole("row")
-      .getByLabel("Recalculate", { exact: true })
-      .click();
+    const dialog = await openFromRow(page, item, "Recalculate", "Calculate");
+    await dialog.getByRole("button", { name: "Calculate" }).click();
     await expect.poll(statements).toMatchObject([
       {
         month,
@@ -182,22 +224,29 @@ test("pays last month: pay settings, blocked draft, review, publish and payslip"
 
   const staffPage = await newStaffPage(browser, employee);
   await test.step("the employee cannot see a draft", async () => {
-    await open(staffPage, "mine/payslips", store.slug);
-    await expect(staffPage.getByText("No rows.")).toBeVisible();
+    // 併頁前的扣繳憑單網址
+    await open(staffPage, "mine/withholding", store.slug);
+    await expect(staffPage).toHaveURL(
+      `/en/attendance/mine/payslips?organization=${store.slug}`,
+    );
+    await expect(staffPage.getByText("No payslips yet.")).toBeVisible();
   });
 
   await test.step("review and publish", async () => {
-    const reviewing = await openFromRow(page, page.getByRole("row"), "Approve");
-    await reviewing.getByRole("button", { name: "Save" }).click();
-    await expect(page.getByText("Reviewed 1 payslip")).toBeVisible();
+    const reviewing = await openFromRow(page, item, "Confirm amount");
+    await reviewing.getByRole("button", { name: "Confirm amount" }).click();
+    await expect(page.getByText("Confirmed 1 payslip")).toBeVisible();
 
-    const publishing = await openFromRow(
+    const publishing = await openDialog(
       page,
-      page.getByRole("row"),
-      "Publish payslip",
+      "Publish all (1)",
+      "Publish to staff",
     );
-    await publishing.getByRole("button", { name: "Save" }).click();
+    await publishing.getByRole("button", { name: "Publish to staff" }).click();
     await expect(page.getByText("Published 1 payslip")).toBeVisible();
+    await expect(
+      page.getByText("All payslips for this month are published."),
+    ).toBeVisible();
     expect(await statements()).toMatchObject([{ status: "published" }]);
   });
 
@@ -217,7 +266,16 @@ test("pays last month: pay settings, blocked draft, review, publish and payslip"
 
     await staffPage.reload();
     await expect(
-      staffPage.getByRole("gridcell").filter({ hasText: "48,000" }).first(),
+      staffPage.getByRole("list", { name: "Payslips" }),
+    ).toContainText("Net pay");
+    const payslip = await openDialog(staffPage, "View payslip", /^Payslips /);
+    await expect(payslip).toContainText("48,000");
+    const [printed] = await Promise.all([
+      staffPage.waitForEvent("popup"),
+      payslip.getByRole("button", { name: "Print" }).click(),
+    ]);
+    await expect(
+      printed.getByRole("cell").filter({ hasText: "48,000" }).first(),
     ).toBeVisible();
     await staffPage.context().close();
   });
@@ -234,7 +292,7 @@ test("pays last month: pay settings, blocked draft, review, publish and payslip"
       reportPage.getByText("Headcount 1", { exact: true }),
     ).toBeVisible();
     await expect(
-      reportPage.getByText("Gross pay TWD 48,000", { exact: true }),
+      reportPage.getByText("Gross pay NT$48,000", { exact: true }),
     ).toBeVisible();
     await reportPage.close();
   });
@@ -258,7 +316,7 @@ test("pays last month: pay settings, blocked draft, review, publish and payslip"
   });
 });
 
-test("adds, renames and deletes a pay item", async ({
+test("adds, renames and deletes a bonus or allowance", async ({
   attendance,
   page,
   store,
@@ -273,7 +331,7 @@ test("adds, renames and deletes a pay item", async ({
     ).map(({ category, name }) => ({ category, name }));
 
   await open(page, "payroll/earning-types", store.slug);
-  const adding = await openDialog(page, "Add pay item");
+  const adding = await openDialog(page, "Add bonus or allowance");
   await adding.getByRole("textbox", { name: "Name" }).fill("Performance");
   await adding.getByRole("combobox", { name: "Category" }).click();
   await page.getByRole("option", { name: /Regular wages/ }).click();
@@ -283,15 +341,15 @@ test("adds, renames and deletes a pay item", async ({
   const editing = await openFromRow(
     page,
     rowOf(page, "Performance"),
-    "Edit pay item",
+    "Edit bonus or allowance",
   );
   await editing.getByRole("textbox", { name: "Name" }).fill("Sales");
   await editing.getByRole("button", { name: "Save" }).click();
   await expect(page.getByText('Updated "Sales"')).toBeVisible();
   expect(await items()).toEqual([{ category: "wage", name: "Sales" }]);
 
-  await openFromRow(page, rowOf(page, "Sales"), "Delete pay item");
-  await confirmDialog(page, "Delete pay item");
+  await openFromRow(page, rowOf(page, "Sales"), "Delete bonus or allowance");
+  await confirmDialog(page, "Delete bonus or allowance");
   await expect(page.getByText('Deleted "Sales"')).toBeVisible();
   expect(await items()).toEqual([]);
 });
@@ -311,26 +369,7 @@ test("fills in the filing details and downloads the yearly withholding file", as
   await saveEmployee(storeAdmin, attendance, employee.request, {
     hiredAt: at(addDays(today(), -100), "00:00"),
   });
-  await json(
-    await storeAdmin.put(`${payrollUrl}/terms`, {
-      data: {
-        allowanceCents: "0",
-        effectiveFrom: `${month}-01`,
-        employeeId: employee.id,
-        insurance: {
-          employerPercent: 6,
-          healthDependents: 0,
-          taxMethod: "resident5",
-          voluntaryHealthInsurance: false,
-          voluntaryPercent: 0,
-          withholdingDependents: 0,
-        },
-        otherDeductionCents: "0",
-        salaryCents: "4800000",
-        salaryType: "monthly",
-      },
-    }),
-  );
+  await saveTerms(storeAdmin, payrollUrl, employee.id, month);
   await workOneDay(
     attendance,
     employee.request,
@@ -440,7 +479,18 @@ test("saves where staff may punch, the payday and the overtime consent", async (
   test.slow();
 
   await open(page, "settings/general", store.slug);
-  const dialog = await openDialog(page, "Edit attendance settings");
+  const updated = page.getByText(
+    "Updated clock-in, payday and insurance settings",
+  );
+  // 沒重新整理前再開視窗，送出的是舊的更新時間，會被當成別人改過
+  const save = async (dialog: Locator, shown: string) => {
+    await dialog.getByRole("button", { name: "Save" }).click();
+    await expect(dialog).toBeHidden();
+    await expect(updated.last()).toBeVisible();
+    await expect(page.getByText(shown)).toBeVisible();
+  };
+
+  let dialog = await openDialog(page, "Edit clock-in settings");
   await dialog.getByRole("textbox", { name: "Store latitude" }).fill("25.05");
   await dialog.getByRole("textbox", { name: "Store longitude" }).fill("121.2");
   await dialog.getByRole("textbox", { name: "Radius (meters)" }).fill("150");
@@ -451,9 +501,15 @@ test("saves where staff may punch, the payday and the overtime consent", async (
   await dialog
     .getByRole("textbox", { name: "Grace period (minutes)" })
     .fill("5");
+  await save(dialog, "203.0.113.7");
+
+  dialog = await openDialog(page, "Edit insurance settings");
   await dialog
     .getByRole("textbox", { name: "Labor insurance unit number" })
     .fill("12345678A");
+  await save(dialog, "12345678A");
+
+  dialog = await openDialog(page, "Edit payday and overtime settings");
   await dialog.getByRole("textbox", { name: "Payday" }).fill("10");
   await dialog
     .getByRole("checkbox", { name: "Payday falls in the following month" })
@@ -465,8 +521,7 @@ test("saves where staff may punch, the payday and the overtime consent", async (
     "Overtime consent date",
     `${consent.slice(5, 7)}${consent.slice(8)}${consent.slice(0, 4)}`,
   );
-  await dialog.getByRole("button", { name: "Save" }).click();
-  await expect(page.getByText("Updated attendance settings")).toBeVisible();
+  await save(dialog, "Day 10 of the following month");
 
   const saved = await json<Record<string, unknown>>(
     await storeAdmin.get(`${attendance.url}/settings`),
@@ -490,7 +545,7 @@ test("keeps the settings someone else saved while the dialog was open", async ({
   store,
 }) => {
   await open(page, "settings/general", store.slug);
-  const title = "Edit attendance settings";
+  const title = "Edit clock-in settings";
   const dialog = await openDialog(page, title);
   const gracePeriod = dialog.getByRole("textbox", {
     name: "Grace period (minutes)",
@@ -505,12 +560,11 @@ test("keeps the settings someone else saved while the dialog was open", async ({
 
   await expect(page.getByText("Day 10 of the same month")).toBeVisible();
   await openDialog(page, title);
-  await expect(dialog.getByRole("textbox", { name: "Payday" })).toHaveValue(
-    "10",
-  );
   await gracePeriod.fill("5");
   await dialog.getByRole("button", { name: "Save" }).click();
-  await expect(page.getByText("Updated attendance settings")).toBeVisible();
+  await expect(
+    page.getByText("Updated clock-in, payday and insurance settings"),
+  ).toBeVisible();
 });
 
 test("a store manager cannot open payroll, withholding or attendance settings", async ({
@@ -522,6 +576,7 @@ test("a store manager cannot open payroll, withholding or attendance settings", 
   const staffPage = await newStaffPage(browser, employee);
   for (const path of [
     "payroll/statements",
+    "payroll/statements/records",
     "payroll/earning-types",
     "payroll/withholding",
     "settings/general",
@@ -540,4 +595,95 @@ test("a store manager cannot open payroll, withholding or attendance settings", 
     `${payrollUrl}/withholding-certificates?year=${today().slice(0, 4)}`,
   ])
     expect((await employee.request.get(url)).status()).toBe(403);
+});
+
+test("reviews and publishes selected payslips from the full list", async ({
+  attendance,
+  employee,
+  page,
+  store,
+  storeAdmin,
+}) => {
+  test.slow();
+
+  const payrollUrl = payrollUrlOf(attendance.url);
+  const month = lastMonth();
+  await saveEmployee(storeAdmin, attendance, employee.request, {
+    hiredAt: at(addDays(today(), -100), "00:00"),
+  });
+  await saveTerms(storeAdmin, payrollUrl, employee.id, month);
+  await workOneDay(
+    attendance,
+    employee.request,
+    employee.id,
+    storeAdmin,
+    month,
+  );
+  await json(
+    await storeAdmin.post(`${payrollUrl}/statements`, {
+      data: { employeeId: employee.id, idempotencyKey: randomUUID(), month },
+    }),
+  );
+
+  await open(page, "payroll/statements/records", store.slug);
+  for (const [button, title, message, status] of [
+    [
+      "Confirm selected (1)",
+      "Confirm amount",
+      "Confirmed 1 payslip",
+      "reviewed",
+    ],
+    [
+      "Publish selected (1)",
+      "Publish to staff",
+      "Published 1 payslip",
+      "published",
+    ],
+  ])
+    await test.step(status, async () => {
+      const row = page.getByRole("row").filter({ hasText: employee.email });
+      await expect(async () => {
+        await row.getByRole("checkbox").check({ timeout: 1_000 });
+        await expect(page.getByRole("button", { name: button })).toBeEnabled({
+          timeout: 1_000,
+        });
+      }).toPass();
+      const dialog = await openDialog(page, button, title);
+      await dialog.getByRole("button", { name: title }).click();
+      await expect(page.getByText(message)).toBeVisible();
+      expect(
+        await listOf<PayrollStatement>(storeAdmin, `${payrollUrl}/statements`),
+      ).toMatchObject([{ status }]);
+    });
+});
+
+test("shows the new salary on the employee page once it is saved", async ({
+  attendance,
+  employee,
+  page,
+  store,
+  storeAdmin,
+}) => {
+  await saveEmployee(storeAdmin, attendance, employee.request, {
+    hiredAt: at(addDays(today(), -100), "00:00"),
+  });
+
+  await openEmployee(page, store.slug, employee.name);
+  const pay = page.getByRole("region", { name: "Pay and insurance" });
+  await expect(pay.getByText("50,000")).toBeHidden();
+
+  const dialog = await openDialog(
+    page,
+    "Edit pay and insurance",
+    "Pay and insurance settings",
+  );
+  await expect(
+    dialog.getByRole("textbox", {
+      name: "Insurance, tax and adjustment evidence",
+    }),
+  ).toBeHidden();
+  await dialog.getByRole("textbox", { name: /^Monthly salary/ }).fill("50000");
+  await dialog.getByRole("button", { name: "Save" }).click();
+
+  await expect(pay.getByText("50,000", { exact: false }).first()).toBeVisible();
 });

@@ -45,7 +45,9 @@
       "retryBlocked": "這次退款沒有成功送出。退款不可逆，請先確認上方的可退數量是否已變動，再調整品項數量重試。",
       "selectAtLeastOne": "請至少選擇一項要退款的品項數量。",
       "success": "訂單 {orderNumber} 已退款 {amount}",
-      "title": "退款"
+      "title": "退款",
+      "cash": "請退還現金 {amount} 給客人，系統只會記錄退款並處理發票。",
+      "cashSuccess": "訂單 {orderNumber} 已記錄退款，請退還現金 {amount}"
     },
     "resetInvoicePrint": {
       "confirm": "確定要將訂單 <bold>{orderNumber}</bold> 的發票重設為未列印嗎？只有在正本沒有真的印出來時才這樣做，重設後再列印會印出第二張可對獎的正本。",
@@ -122,7 +124,7 @@
       "paymentProblem": "綠界回報付款異常",
       "prepaidNotIssued": "預購券已付款，但綠界還沒發券；請到「會員預購券」搜尋訂單編號查看",
       "refundUnconfirmed": "退刷結果未確認，可退數量被佔住",
-      "staffMealInvoiceNotCorrected": "員工餐已退掉或取消，但視為銷售的發票沒有跟著更正；請到綠界後台作廢，過了可作廢期間就開折讓",
+      "staffMealInvoiceNotCorrected": "員工餐或合作對象的招待已退掉或取消，但視為銷售的發票沒有跟著更正；請到綠界後台作廢，過了可作廢期間就開折讓",
       "unmatchedPayment": "收到付款但無法計入訂單，需要退回"
     },
     "unmatchedPayment": {
@@ -162,7 +164,23 @@
   "board": {
     "cashDue": "應收現金 {amount}",
     "empty": "目前沒有訂單",
-    "title": "訂單看板"
+    "serviceCalls": {
+      "accept": "我來處理",
+      "accepted": "{name} 正在處理",
+      "complete": "完成",
+      "sound": "點「開始」後，客人呼叫店員時會播放提示音",
+      "type": {
+        "assistance": "需要協助",
+        "cleaning": "需要清潔"
+      }
+    },
+    "title": "訂單看板",
+    "advance": {
+      "hint": "按下後改為「{status}」",
+      "OrderPaymentDue": "已收款，開始製作",
+      "OrderProcessing": "做好了",
+      "OrderPickupAvailable": "已交給客人"
+    }
   },
   "confirmationNumber": "訂單編號",
   "createdAt": "成立時間",
@@ -211,6 +229,13 @@
         "meal": "免費員工餐，時價 {amount}"
       },
       "title": "訂單明細"
+    },
+    "labels": {
+      "notPrinted": "尚未列印",
+      "reprint": "補印",
+      "reprintAll": "全部補印",
+      "success": "已將杯貼送到標籤機",
+      "title": "杯貼"
     },
     "notifications": {
       "endpoint": {
@@ -300,8 +325,18 @@
     "allDay": "待製作",
     "disconnected": "即時連線中斷，改為每 {seconds} 秒重新整理…",
     "empty": "目前沒有製作中的訂單",
+    "moreItems": "還有 {count} 項，請往下捲",
+    "moreOrders": "後面還有 {count} 張訂單",
     "orderCount": "{count} 張訂單",
     "ownCup": "自備杯：收到杯子才做",
+    "prepare": {
+      "done": "已完成",
+      "label": "做好了",
+      "ready": "{orderNumber} 號可以取餐了",
+      "undo": "復原",
+      "undone": "{orderNumber} 號已復原",
+      "waiting": "{orderNumber} 號這一站做好了，等其他工作站"
+    },
     "refunded": "已退款",
     "sound": {
       "hint": "點「開始」後，新訂單進來時會播放提示音",
@@ -314,6 +349,18 @@
     "title": "廚房出單"
   },
   "label": "訂單",
+  "labelPrinter": {
+    "neverSeen": "尚未連線過",
+    "offline": "標籤機離線",
+    "problem": {
+      "coverOpen": "標籤機上蓋未關",
+      "other": "標籤機異常",
+      "paperJam": "標籤機卡紙",
+      "paperLow": "標籤機紙快用完",
+      "paperOut": "標籤機缺紙"
+    },
+    "tooltip": "最後連線：{lastSeenAt}。恢復後會補印 30 分鐘內開始製作的杯貼。"
+  },
   "list": {
     "label": "訂單列表"
   },
@@ -400,5 +447,6 @@
     "OrderReturned": "已退款"
   },
   "tableNumber": "桌號",
-  "total": "金額"
+  "total": "金額",
+  "trial": "試點餐"
 }

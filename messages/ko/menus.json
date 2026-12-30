@@ -39,6 +39,51 @@
     "label": "설명",
     "placeholder": "메뉴 설명을 입력해 주세요"
   },
+  "diningRules": {
+    "brand": {
+      "edit": "브랜드 이용 안내 편집",
+      "intro": "한 번 작성하면 모든 매장에서 사용합니다. 주문 페이지 맨 위와 매장에 붙이는 이용 안내문에 표시됩니다.",
+      "ownNote": "이용 안내를 직접 작성한 매장은 바뀌지 않습니다.",
+      "reservationNote": "예약 시스템은 2인 이상 테이블을 2시간 동안 확보합니다. 여기에서 이용 시간을 바꿔도 예약에는 반영되지 않습니다.",
+      "success": "브랜드 이용 안내를 수정했습니다",
+      "title": "이용 안내 편집",
+      "updatedAt": "마지막 수정",
+      "wifiNote": "Wi-Fi 관련 내용은 Wi-Fi를 설정한 매장에만 표시됩니다."
+    },
+    "description": {
+      "helperText": "첫 줄에는 # 태그, 【】 안에는 분류 제목을 쓸 수 있습니다. 빈 줄을 넣으면 단락이 나뉩니다.",
+      "label": "내용",
+      "placeholder": "한 줄에 규칙 하나"
+    },
+    "extra": {
+      "helperText": "브랜드 공통 내용 뒤에 ‘이 매장 규칙’으로 표시됩니다. 브랜드에 이미 있는 내용은 쓰지 않아도 됩니다.",
+      "label": "이 매장에만 추가할 규칙",
+      "placeholder": "한 줄에 규칙 하나, 예: ・주차 공간은 5대입니다"
+    },
+    "image": "이미지 (매장마다 1장)",
+    "label": "이용 안내",
+    "name": {
+      "label": "제목",
+      "placeholder": "예: 이용 안내"
+    },
+    "source": {
+      "brand": {
+        "chip": "브랜드 공통",
+        "helperText": "브랜드에서 바꾸면 자동으로 반영됩니다.",
+        "label": "브랜드 공통 (추천)",
+        "replaceNote": "저장하면 이 매장에서 작성한 내용이 삭제되고 브랜드 공통 내용이 표시됩니다."
+      },
+      "label": "이 매장은 어느 것을 사용하나요?",
+      "own": {
+        "chip": "이 매장에서 직접 작성",
+        "helperText": "브랜드에서 바꿔도 여기에는 반영되지 않습니다.",
+        "label": "이 매장에서 직접 작성"
+      }
+    },
+    "success": "이용 안내를 수정했습니다",
+    "title": "이용 안내 편집",
+    "wifiHidden": "이 매장은 아직 Wi-Fi가 설정되지 않아 Wi-Fi 관련 내용이 고객에게 표시되지 않습니다."
+  },
   "image": {
     "label": "커버 이미지 URL",
     "placeholder": "이미지 URL을 입력해 주세요"
@@ -229,6 +274,10 @@
       "label": "작업",
       "updateListing": {
         "title": "판매 설정 편집"
+      },
+      "toggleAvailability": {
+        "label": "{name} 판매",
+        "success": "{name}: {availability}(으)로 변경했습니다"
       }
     },
     "followBrandPrice": "브랜드 가격 적용",
@@ -364,18 +413,6 @@
       "label": "섹션 이름",
       "placeholder": "섹션 이름을 입력해 주세요"
     }
-  },
-  "settings": {
-    "actions": {
-      "save": {
-        "label": "설정 저장",
-        "success": "{name} 메뉴 설정이 저장되었습니다"
-      },
-      "update": {
-        "title": "메뉴 편집"
-      }
-    },
-    "label": "설정"
   },
   "updatedAt": "수정일"
 }

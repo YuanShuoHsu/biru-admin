@@ -11,30 +11,32 @@ import type {
 
 import type { hasRolePermission } from "@/utils/organizations";
 
+export const ATTENDANCE_MINE_PATH = "/attendance/mine";
+
+export const ATTENDANCE_PENDING_PATH = "/attendance/pending";
+
+export const ATTENDANCE_EMPLOYEE_LEAVES_PATH = "/attendance/leave/employees";
+
 interface AttendanceNavItem {
   path: string;
   permission?: Parameters<typeof hasRolePermission>[1];
+  subpaths?: string[];
 }
 
-export const ATTENDANCE_NAV_GROUPS: {
+interface AttendanceNavGroup {
   children: AttendanceNavItem[];
   path: string;
-}[] = [
+}
+
+export const ATTENDANCE_NAV_GROUPS: AttendanceNavGroup[] = [
   {
     children: [
-      { path: "/attendance/mine/shifts" },
-      { path: "/attendance/mine/open-shifts" },
-      { path: "/attendance/mine/availability" },
-      { path: "/attendance/mine/requests" },
-      { path: "/attendance/mine/parental-returns" },
-      { path: "/attendance/mine/leave" },
-      { path: "/attendance/mine/leave-cases" },
-      { path: "/attendance/mine/annual-leave-notices" },
-      { path: "/attendance/mine/children" },
-      { path: "/attendance/mine/payslips" },
-      { path: "/attendance/mine/withholding" },
+      {
+        path: ATTENDANCE_PENDING_PATH,
+        permission: { attendanceRequest: ["read"] },
+      },
     ],
-    path: "/attendance/mine",
+    path: ATTENDANCE_PENDING_PATH,
   },
   {
     children: [
@@ -42,51 +44,39 @@ export const ATTENDANCE_NAV_GROUPS: {
         path: "/attendance/schedule/calendar",
         permission: { shift: ["read"] },
       },
-      { path: "/attendance/schedule/shifts", permission: { shift: ["read"] } },
       {
         path: "/attendance/schedule/availability",
         permission: { shift: ["read"] },
       },
-      {
-        path: "/attendance/schedule/staffing",
-        permission: { shift: ["read"] },
-      },
-      {
-        path: "/attendance/schedule/reviews",
-        permission: { attendanceRequest: ["read"] },
-      },
-      {
-        path: "/attendance/schedule/holiday-substitutes",
-        permission: { shift: ["read"] },
-      },
-      {
-        path: "/attendance/schedule/shift-types",
-        permission: { shiftType: ["create"] },
-      },
     ],
-    path: "/attendance/schedule",
+    path: "/attendance/roster",
   },
   {
     children: [
       {
-        path: "/attendance/leave/balances",
-        permission: { leaveBalance: ["read"] },
-      },
-      { path: "/attendance/leave/cases", permission: { leaveCase: ["read"] } },
-      {
-        path: "/attendance/leave/annual-leave-notices",
-        permission: { leaveBalance: ["read"], payslip: ["read"] },
-      },
-      {
-        path: "/attendance/leave/parental-returns",
-        permission: { parentalReturn: ["read"] },
-      },
-      {
-        path: "/attendance/leave/leave-types",
-        permission: { leaveType: ["update"] },
+        path: "/attendance/schedule/shifts",
+        permission: { shift: ["read"] },
       },
     ],
-    path: "/attendance/leave",
+    path: "/attendance/schedule/shifts",
+  },
+  {
+    children: [
+      {
+        path: "/attendance/settings/employees",
+        permission: { employee: ["read"] },
+      },
+      {
+        path: ATTENDANCE_EMPLOYEE_LEAVES_PATH,
+        permission: { leaveBalance: ["read"], leaveCase: ["read"] },
+        subpaths: [
+          "/attendance/leave/balances",
+          "/attendance/leave/cases",
+          "/attendance/leave/annual-leave-notices",
+        ],
+      },
+    ],
+    path: "/attendance/employees",
   },
   {
     children: [
@@ -98,10 +88,6 @@ export const ATTENDANCE_NAV_GROUPS: {
         path: "/attendance/payroll/withholding",
         permission: { payrollTerm: ["read"], payslip: ["read"] },
       },
-      {
-        path: "/attendance/payroll/earning-types",
-        permission: { payrollTerm: ["create"] },
-      },
     ],
     path: "/attendance/payroll",
   },
@@ -112,11 +98,27 @@ export const ATTENDANCE_NAV_GROUPS: {
         permission: { attendanceSetting: ["read"] },
       },
       {
-        path: "/attendance/settings/employees",
-        permission: { employee: ["read"] },
+        path: "/attendance/schedule/shift-types",
+        permission: { shiftType: ["create"] },
+      },
+      {
+        path: "/attendance/leave/leave-types",
+        permission: { leaveType: ["update"] },
+      },
+      {
+        path: "/attendance/payroll/earning-types",
+        permission: { payrollTerm: ["create"] },
       },
     ],
     path: "/attendance/settings",
+  },
+  {
+    children: [
+      { path: "/attendance/mine/shifts" },
+      { path: "/attendance/mine/requests" },
+      { path: "/attendance/mine/payslips" },
+    ],
+    path: ATTENDANCE_MINE_PATH,
   },
 ];
 
@@ -142,6 +144,7 @@ export const NOTICE_TERMINATION_REASONS = [
 
 interface PayrollBlockerPage {
   byEmployee?: boolean;
+  byMonth?: boolean;
   path: string;
   query?: Record<string, string>;
 }
@@ -167,7 +170,7 @@ const UNREVIEWED_OVERTIME: PayrollBlockerPage = {
 
 const PENDING_REQUESTS: PayrollBlockerPage = {
   byEmployee: true,
-  path: "/attendance/schedule/reviews",
+  path: "/attendance/pending/requests",
   query: {
     filterField: "status",
     filterOperator: "isAnyOf",
@@ -202,7 +205,7 @@ export const PAYROLL_BLOCKER_TARGETS: Record<
   holidayDayKindRequired: SHIFTS,
   holidaySubstituteRequired: {
     byEmployee: true,
-    path: "/attendance/schedule/holiday-substitutes",
+    path: "/attendance/pending/holiday-substitutes",
   },
   incompleteAttendance: SHIFTS,
   inconsistentDayKind: SHIFTS,
@@ -217,14 +220,15 @@ export const PAYROLL_BLOCKER_TARGETS: Record<
   minimumWageUnconfirmed: null,
   monthlyOvertimeExceeded: SHIFTS,
   negativeNetPay: "terms",
-  noShifts: { path: "/attendance/schedule/calendar" },
+  noShifts: { byMonth: true, path: "/attendance/schedule/calendar" },
   occupationalAccidentRateRequired: GENERAL_SETTINGS,
   openingHoursRequired: null,
+  otherStoreAttendancePending: null,
   overlappingLeaveAttendance: SHIFTS,
   overtimeAgreementRequired: GENERAL_SETTINGS,
   parentalReturnPending: {
     byEmployee: true,
-    path: "/attendance/leave/parental-returns",
+    path: "/attendance/pending/parental-returns",
   },
   partTimeLadderRequiresPartTime: "terms",
   paydayRequired: GENERAL_SETTINGS,
@@ -235,6 +239,7 @@ export const PAYROLL_BLOCKER_TARGETS: Record<
   pensionRequired: "terms",
   prorationRequired: "terms",
   shiftRestTooShort: SHIFTS,
+  storeTravelTimeRequired: GENERAL_SETTINGS,
   studentWeeklyHoursExceeded: SHIFTS,
   taiwanStaySinceRequired: EMPLOYEES,
   terminationReasonRequired: EMPLOYEES,
@@ -296,3 +301,5 @@ export const SHIFT_STATE_COLORS: Record<
   scheduled: "default",
   working: "success",
 };
+
+export const STORE_TRAVEL_MINUTES_MAX = 240;

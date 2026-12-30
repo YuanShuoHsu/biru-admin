@@ -1,6 +1,7 @@
 // https://mui.com/material-ui/react-breadcrumbs/#CondensedWithMenu.tsx
 // https://mui.com/material-ui/react-breadcrumbs/#system-IconBreadcrumbs.tsx
 // https://mui.com/material-ui/react-breadcrumbs/#system-RouterBreadcrumbs.tsx
+// https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/length#cap
 
 "use client";
 
@@ -32,12 +33,13 @@ const StyledBreadcrumbs = styled(Breadcrumbs)({
 
 const iconTextStyles = ({ theme }: { theme: Theme }): CSSObject => ({
   display: "flex",
-  alignItems: "flex-start",
+  alignItems: "baseline",
   gap: theme.spacing(0.5),
   overflowWrap: "anywhere",
 
   "& > .MuiSvgIcon-root": {
-    marginTop: "calc((1lh - 1em) / 2)",
+    position: "relative",
+    top: "calc((1em - 1cap) / 2)",
   },
 });
 

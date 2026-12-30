@@ -5,7 +5,7 @@ import timezonePlugin from "dayjs/plugin/timezone";
 import utc from "dayjs/plugin/utc";
 import { useFormatter, useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
-import type { SyntheticEvent } from "react";
+import { type SyntheticEvent, useState } from "react";
 import useSWR from "swr";
 
 import FormBox from "@/components/FormBox";
@@ -14,6 +14,7 @@ import { STORE_TIMEZONE } from "@/constants/timezone";
 
 import {
   Alert,
+  Button,
   LinearProgress,
   List,
   ListItem,
@@ -24,7 +25,10 @@ import { styled } from "@mui/material/styles";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
-import type { AttendanceGeneratedDrafts } from "@/types/attendance";
+import type {
+  AttendanceGeneratedDrafts,
+  RemindAttendanceAvailability,
+} from "@/types/attendance";
 
 import { attendancePath } from "@/utils/attendance";
 import { getErrorMessage } from "@/utils/errors";
@@ -58,6 +62,8 @@ const AutoScheduleDialog = ({
   const tAttendance = useTranslations("attendance");
   const tCommon = useTranslations("common");
 
+  const [reminder, setReminder] = useState<"idle" | "sending" | "sent">("idle");
+
   const path = attendancePath(organizationSlug, "org", "shift-drafts/generate");
 
   const generate = (dryRun: boolean) =>
@@ -90,6 +96,34 @@ const AutoScheduleDialog = ({
 
   const weekStart = dayjs.tz(week, STORE_TIMEZONE);
 
+  const handleRemind = async (employeeIds: string[]) => {
+    setReminder("sending");
+
+    try {
+      const reminded = await fetcher<{ id: string }[]>(
+        attendancePath(organizationSlug, "org", "availability/remind"),
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            employeeIds,
+          } satisfies RemindAttendanceAvailability),
+        },
+      );
+
+      enqueueSnackbar(
+        tAttendance("autoSchedule.reminded", { count: reminded.length }),
+        { variant: reminded.length ? "success" : "info" },
+      );
+
+      setReminder("sent");
+    } catch (error) {
+      enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+
+      setReminder("idle");
+    }
+  };
+
   const onSubmit = async (event: SyntheticEvent) => {
     event.preventDefault();
 
@@ -119,6 +153,42 @@ const AutoScheduleDialog = ({
       </Typography>
       {isLoading && <LinearProgress />}
       {error && <Alert severity="error">{getErrorMessage(error)}</Alert>}
+      {preview && preview.withoutAvailability.length > 0 && (
+        <Alert
+          action={
+            <Button
+              color="inherit"
+              disabled={reminder === "sent"}
+              loading={reminder === "sending"}
+              onClick={() =>
+                handleRemind(
+                  preview.withoutAvailability.map(
+                    ({ employeeId }) => employeeId,
+                  ),
+                )
+              }
+              size="small"
+            >
+              {tAttendance(
+                reminder === "sent"
+                  ? "autoSchedule.remindSent"
+                  : "autoSchedule.remind",
+              )}
+            </Button>
+          }
+          severity="warning"
+        >
+          {tAttendance("autoSchedule.withoutAvailability", {
+            count: preview.withoutAvailability.length,
+            names: format.list(
+              preview.withoutAvailability.map(({ employeeId, employeeName }) =>
+                employeeLabel(employeeId, employeeName),
+              ),
+              "enumeration",
+            ),
+          })}
+        </Alert>
+      )}
       {preview && !preview.created.length && !preview.shortStaffed.length && (
         <Typography>{tAttendance("autoSchedule.empty")}</Typography>
       )}
@@ -169,18 +239,6 @@ const AutoScheduleDialog = ({
             )}
           </DraftList>
         </>
-      )}
-      {preview && preview.withoutAvailability.length > 0 && (
-        <Alert severity="info">
-          {tAttendance("autoSchedule.withoutAvailability", {
-            names: format.list(
-              preview.withoutAvailability.map(({ employeeId, employeeName }) =>
-                employeeLabel(employeeId, employeeName),
-              ),
-              "enumeration",
-            ),
-          })}
-        </Alert>
       )}
     </FormBox>
   );

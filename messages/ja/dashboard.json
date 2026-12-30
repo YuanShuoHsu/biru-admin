@@ -4,7 +4,7 @@
     "totalOrders": "総注文数",
     "totalUsers": "総ユーザー数",
     "subscribedUsers": "メール配信 {count} 人（{percent}）",
-    "totalOrganizations": "総組織数",
+    "totalOrganizations": "総店舗数",
     "period": {
       "today": "今日",
       "yesterday": "昨日",
@@ -60,5 +60,16 @@
     "overdue": "期限切れ",
     "dueAt": "{date} 期限",
     "servings": "提供数 {servings, number} / {interval, number}"
+  },
+  "myShifts": {
+    "empty": "予定されているシフトはありません",
+    "next": "次のシフト"
+  },
+  "today": {
+    "revenue": "本日の売上",
+    "activeOrders": "対応中の注文",
+    "pendingRequests": "承認待ちの申請",
+    "lowStock": "在庫が少ない食材",
+    "current": "現在"
   }
 }

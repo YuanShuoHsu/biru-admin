@@ -15,6 +15,21 @@
     "max": "最多 {max} 個固定公網 IP。",
     "required": "固定公網 IP 為必填。"
   },
+  "announcementContent": {
+    "maxLength": "內容不能超過 {max, number} 個字元。",
+    "required": "內容為必填。"
+  },
+  "announcementEndsOn": {
+    "order": "結束日期不能早於開始日期。",
+    "required": "不需要確認的公告要填結束日期。"
+  },
+  "announcementStartsOn": {
+    "required": "開始日期為必填。"
+  },
+  "announcementTitle": {
+    "maxLength": "標題不能超過 {max, number} 個字元。",
+    "required": "標題為必填。"
+  },
   "availability": {
     "dateOutOfRange": "日期必須在今天起一年內。",
     "dateRequired": "日期為必填。",
@@ -132,6 +147,18 @@
   "googleReviewUrl": {
     "invalid": "請輸入 https 開頭的網址。",
     "maxLength": "連結不能超過 {max} 個字元。"
+  },
+  "handbookSectionContent": {
+    "maxLength": "內容不能超過 {max, number} 個字元。",
+    "required": "內容為必填。"
+  },
+  "handbookSectionTitle": {
+    "maxLength": "標題不能超過 {max, number} 個字元。",
+    "required": "標題為必填。"
+  },
+  "handoverNoteContent": {
+    "maxLength": "內容不能超過 {max, number} 個字元。",
+    "required": "內容為必填。"
   },
   "hasMap": {
     "invalid": "請貼上 Google 地圖「嵌入地圖」的 HTML 或網址。"
@@ -321,6 +348,30 @@
     "required": "請選擇寒暑假起訖日。",
     "order": "結束日不可早於開始日。"
   },
+  "supplier": {
+    "paymentTermDays": {
+      "required": "請填寫付款天數。"
+    }
+  },
+  "supplierBill": {
+    "invoiceDate": {
+      "required": "請填寫發票日期。"
+    },
+    "invoiceNumber": {
+      "invalid": "請輸入 2 個英文字母加 8 個數字。",
+      "required": "請填寫發票號碼。"
+    },
+    "receiptIds": {
+      "max": "一張帳單最多包含 {max} 張進貨單。"
+    },
+    "taxAmount": {
+      "exceedsTotal": "稅額不能大於含稅金額。",
+      "required": "請填寫稅額，沒有時填 0。"
+    },
+    "totalAmount": {
+      "required": "請填寫大於 0 的含稅金額。"
+    }
+  },
   "supplierId": {
     "notSelected": "請選擇供應商。"
   },
@@ -431,7 +482,7 @@
     "maxLength": "名稱不能超過 50 個字元。"
   },
   "earningType": {
-    "notSelected": "請選擇加項名目。"
+    "notSelected": "請選擇獎金和津貼項目。"
   },
   "businessNumber": {
     "checksum": "統一編號檢查碼不符，請確認號碼是否正確。",
@@ -469,7 +520,7 @@
     "sameAsStartTime": "結束時間不能與開始時間相同。"
   },
   "violationsAcknowledged": {
-    "required": "請確認上述違規後再覆核。"
+    "required": "請先勾選確認上述違規，才能確認金額。"
   },
   "printed": {
     "notSelected": "請選擇實際的列印結果。"
@@ -578,8 +629,14 @@
   "wifiPassword": {
     "invalid": "Wi-Fi 密碼須為最多 63 個英文字母、數字、空格或符號，或 64 位十六進位金鑰；開放網路請留空。"
   },
+  "orderLabelSize": {
+    "invalid": "請輸入 {min}～{max} 的整數。"
+  },
   "inventoryNote": {
     "maxLength": "備註不能超過 500 個字元。"
+  },
+  "supplierLotNumber": {
+    "maxLength": "供應商批號不能超過 {max} 個字元。"
   },
   "counterpartShift": {
     "required": "請選擇要換的班。"

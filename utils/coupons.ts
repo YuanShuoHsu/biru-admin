@@ -92,6 +92,8 @@ export const getCouponRecipients = cache(
   },
 );
 
-// 這些券由系統建立，後端不接受自訂或修改
-export const isSystemIssued = (issueTrigger: string | null | undefined) =>
-  issueTrigger === "memberTier" || issueTrigger === "ownCup";
+// 這些券由系統或合作對象管理，後端不接受在優惠券頁自訂或修改
+export const isManagedElsewhere = (issueTrigger: string | null | undefined) =>
+  issueTrigger === "memberTier" ||
+  issueTrigger === "ownCup" ||
+  issueTrigger === "partner";

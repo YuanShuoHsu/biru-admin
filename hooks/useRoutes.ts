@@ -10,6 +10,7 @@ import {
 import { useParams, useSearchParams } from "next/navigation";
 import useSWR from "swr";
 
+import { ATTENDANCE_NAV_GROUPS } from "@/constants/attendance";
 import { DEFAULT_PAGINATION_QUERY } from "@/constants/pagination";
 
 import { resolveDashboardRange } from "@/app/[locale]/(app)/(dashboard)/dashboard/definitions";
@@ -34,15 +35,17 @@ import {
   Assessment,
   Assignment,
   AssignmentReturn,
+  AutoStories,
   Badge,
-  BeachAccess,
   Block,
   Business,
   CalendarMonth,
+  Campaign,
   CandlestickChart,
   CardGiftcard,
   CardMembership,
   Category,
+  Celebration,
   Checklist,
   CoffeeMaker,
   ConfirmationNumber,
@@ -51,6 +54,7 @@ import {
   Description,
   Devices,
   Diversity3,
+  EditNote,
   Email,
   EmojiEvents,
   EventAvailable,
@@ -64,10 +68,12 @@ import {
   Gavel,
   Group,
   Groups,
+  Handshake,
   HelpOutlined,
   History,
   HourglassTop,
   HowToReg,
+  Inbox,
   Inventory,
   Inventory2,
   Kitchen,
@@ -89,6 +95,7 @@ import {
   Payments,
   PendingActions,
   People,
+  Percent,
   Person,
   PersonAdd,
   PhotoLibrary,
@@ -99,6 +106,7 @@ import {
   PunchClock,
   RateReview,
   ReceiptLong,
+  ReportProblem,
   RequestQuote,
   RestoreFromTrash,
   Rule,
@@ -113,7 +121,7 @@ import {
   SportsEsports,
   Stars,
   Storefront,
-  Stroller,
+  SwapHoriz,
   SwapVert,
   TableBar,
   TableRestaurant,
@@ -123,7 +131,6 @@ import {
   ViewCarousel,
   ViewInAr,
   ViewKanban,
-  VolunteerActivism,
   VpnKey,
 } from "@mui/icons-material";
 import type { SvgIconProps } from "@mui/material";
@@ -138,10 +145,12 @@ import type {
   StoreCatalogSectionListResponse,
 } from "@/types/catalog";
 import type { Coupon } from "@/types/coupons";
+import type { EmailCampaignListResponse } from "@/types/emailCampaigns";
 import type { Ingredient, Supplier } from "@/types/inventory";
 import type { MenuItem } from "@/types/menus";
 import type { NavItem } from "@/types/navItem";
 import type { AdminOrderResponse } from "@/types/orders";
+import type { Partner, PartnerCommissionPlan } from "@/types/partners";
 import type { PrepaidPlan } from "@/types/prepaid";
 import type { Promotion } from "@/types/promotions";
 import type { QuantBot } from "@/types/quant";
@@ -150,8 +159,10 @@ import type { WaitlistTicketDetailResponse } from "@/types/waitlist";
 
 import {
   attendanceCalendarDate,
-  DEFAULT_ATTENDANCE_CALENDAR_VIEW,
+  DEFAULT_ATTENDANCE_SCHEDULE_VIEW,
+  getAttendanceNavPath,
 } from "@/utils/attendance";
+import { EMAIL_CAMPAIGNS_PATH } from "@/utils/emailCampaigns";
 import { toFetchError } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
 import { getHref } from "@/utils/href";
@@ -175,7 +186,7 @@ type RouteQuery =
 
 interface Route {
   children?: Route[];
-  icon: React.ComponentType<SvgIconProps>;
+  icon?: React.ComponentType<SvgIconProps>;
   label?: MessageKey;
   query?: readonly RouteQuery[];
   segment: string;
@@ -219,68 +230,20 @@ const routes: Route[] = [
           {
             icon: HowToReg,
             label: "attendance.mine.label",
-            query: ["organization", "page", "pageSize"],
+            query: ["organization"],
             segment: "shifts",
-          },
-          {
-            icon: VolunteerActivism,
-            label: "attendance.openShifts.label",
-            query: ["organization"],
-            segment: "open-shifts",
-          },
-          {
-            icon: EventAvailable,
-            label: "attendance.availability.label",
-            query: ["organization"],
-            segment: "availability",
           },
           {
             icon: PendingActions,
             label: "attendance.requests.label",
-            query: ["organization", "page", "pageSize"],
+            query: ["organization"],
             segment: "requests",
-          },
-          {
-            icon: AssignmentReturn,
-            label: "attendance.parentalReturns.label",
-            query: ["organization", "page", "pageSize"],
-            segment: "parental-returns",
-          },
-          {
-            icon: AccountBalanceWallet,
-            label: "attendance.balances.label",
-            query: ["organization", "page", "pageSize"],
-            segment: "leave",
-          },
-          {
-            icon: FolderShared,
-            label: "attendance.leaveCases.label",
-            query: ["organization", "page", "pageSize"],
-            segment: "leave-cases",
-          },
-          {
-            icon: Description,
-            label: "attendance.annualLeaveNotices.label",
-            query: ["organization", "page", "pageSize"],
-            segment: "annual-leave-notices",
-          },
-          {
-            icon: Stroller,
-            label: "attendance.parentalChildren.label",
-            query: ["organization", "page", "pageSize"],
-            segment: "children",
           },
           {
             icon: RequestQuote,
             label: "attendance.payslips.label",
-            query: ["organization", "page", "pageSize"],
-            segment: "payslips",
-          },
-          {
-            icon: ReceiptLong,
-            label: "attendance.withholding.label",
             query: ["organization"],
-            segment: "withholding",
+            segment: "payslips",
           },
         ],
         icon: Person,
@@ -313,45 +276,9 @@ const routes: Route[] = [
           },
           {
             icon: EventAvailable,
-            label: "attendance.availability.label",
+            label: "attendance.availability.storeLabel",
             query: ["organization"],
             segment: "availability",
-          },
-          {
-            icon: Groups,
-            label: "attendance.staffing.label",
-            query: ["date", "organization"],
-            segment: "staffing",
-          },
-          {
-            children: [
-              {
-                children: [auditLogsRoute],
-                icon: FactCheck,
-                label: "audit.resource.attendanceRequest",
-                segment: "[requestId]",
-                to: null,
-              },
-            ],
-            icon: FactCheck,
-            label: "attendance.reviews.label",
-            query: ["organization", "page", "pageSize"],
-            segment: "reviews",
-          },
-          {
-            children: [
-              {
-                children: [auditLogsRoute],
-                icon: EventRepeat,
-                label: "audit.resource.holidaySubstitute",
-                segment: "[substituteId]",
-                to: null,
-              },
-            ],
-            icon: EventRepeat,
-            label: "attendance.holidaySubstitutes.label",
-            query: ["organization", "page", "pageSize"],
-            segment: "holiday-substitutes",
           },
           {
             children: [
@@ -369,8 +296,6 @@ const routes: Route[] = [
             segment: "shift-types",
           },
         ],
-        icon: EventAvailable,
-        label: "attendance.groups.schedule",
         segment: "schedule",
         to: null,
       },
@@ -407,25 +332,16 @@ const routes: Route[] = [
             segment: "cases",
           },
           {
-            icon: Description,
-            label: "attendance.annualLeaveNotices.label",
+            icon: EventNote,
+            label: "attendance.employeeLeaves.label",
             query: ["organization", "page", "pageSize"],
-            segment: "annual-leave-notices",
+            segment: "employees",
           },
           {
-            children: [
-              {
-                children: [auditLogsRoute],
-                icon: AssignmentReturn,
-                label: "audit.resource.parentalReturn",
-                segment: "[parentalReturnId]",
-                to: null,
-              },
-            ],
-            icon: AssignmentReturn,
-            label: "attendance.parentalReturns.label",
+            icon: Description,
+            label: "attendance.annualLeaveNotices.storeLabel",
             query: ["organization", "page", "pageSize"],
-            segment: "parental-returns",
+            segment: "annual-leave-notices",
           },
           {
             children: [
@@ -443,8 +359,6 @@ const routes: Route[] = [
             segment: "leave-types",
           },
         ],
-        icon: BeachAccess,
-        label: "attendance.groups.leave",
         segment: "leave",
         to: null,
       },
@@ -453,16 +367,24 @@ const routes: Route[] = [
           {
             children: [
               {
-                children: [auditLogsRoute],
+                children: [
+                  {
+                    children: [auditLogsRoute],
+                    icon: Payments,
+                    label: "audit.resource.payslip",
+                    segment: "[statementId]",
+                    to: null,
+                  },
+                ],
                 icon: Payments,
-                label: "audit.resource.payslip",
-                segment: "[statementId]",
-                to: null,
+                label: "attendance.payroll.records",
+                query: ["organization", "page", "pageSize"],
+                segment: "records",
               },
             ],
             icon: Payments,
-            label: "attendance.payslips.label",
-            query: ["organization", "page", "pageSize"],
+            label: "attendance.payslips.storeLabel",
+            query: ["organization"],
             segment: "statements",
           },
           {
@@ -476,7 +398,7 @@ const routes: Route[] = [
               },
             ],
             icon: ReceiptLong,
-            label: "attendance.withholding.label",
+            label: "attendance.withholding.storeLabel",
             query: ["organization"],
             segment: "withholding",
           },
@@ -515,8 +437,8 @@ const routes: Route[] = [
                 children: [auditLogsRoute],
                 icon: Badge,
                 label: "attendance.employee",
+                query: ["organization"],
                 segment: "[employeeId]",
-                to: null,
               },
             ],
             icon: Badge,
@@ -528,6 +450,71 @@ const routes: Route[] = [
         icon: Settings,
         label: "attendance.groups.settings",
         segment: "settings",
+        to: null,
+      },
+      {
+        children: [
+          {
+            children: [
+              {
+                children: [auditLogsRoute],
+                icon: FactCheck,
+                label: "audit.resource.attendanceRequest",
+                segment: "[requestId]",
+                to: null,
+              },
+            ],
+            icon: FactCheck,
+            label: "attendance.reviews.label",
+            query: ["organization", "page", "pageSize"],
+            segment: "requests",
+          },
+          {
+            children: [
+              {
+                children: [auditLogsRoute],
+                icon: EventRepeat,
+                label: "audit.resource.holidaySubstitute",
+                segment: "[substituteId]",
+                to: null,
+              },
+            ],
+            icon: EventRepeat,
+            label: "attendance.holidaySubstitutes.label",
+            query: ["organization", "page", "pageSize"],
+            segment: "holiday-substitutes",
+          },
+          {
+            children: [
+              {
+                children: [auditLogsRoute],
+                icon: AssignmentReturn,
+                label: "audit.resource.parentalReturn",
+                segment: "[parentalReturnId]",
+                to: null,
+              },
+            ],
+            icon: AssignmentReturn,
+            label: "attendance.parentalReturns.storeLabel",
+            query: ["organization", "page", "pageSize"],
+            segment: "parental-returns",
+          },
+        ],
+        icon: Inbox,
+        label: "attendance.groups.pending",
+        query: ["organization"],
+        segment: "pending",
+      },
+      {
+        icon: CalendarMonth,
+        label: "attendance.groups.roster",
+        segment: "roster",
+        to: null,
+      },
+      {
+        icon: People,
+        label: "attendance.groups.employees",
+        segment: "employees",
         to: null,
       },
     ],
@@ -707,6 +694,40 @@ const routes: Route[] = [
       {
         children: [
           {
+            icon: SwapHoriz,
+            label: "inventory.transfers.items.label",
+            query: ["organization"],
+            segment: "[transferId]",
+          },
+        ],
+        icon: SwapHoriz,
+        label: "inventory.transfers.label",
+        query: ["organization", "page", "pageSize"],
+        segment: "transfers",
+      },
+      {
+        children: [
+          {
+            icon: ManageSearch,
+            label: "inventory.lotTrace.orders.label",
+            query: ["organization", "page", "pageSize"],
+            segment: "[lotId]",
+          },
+        ],
+        icon: ManageSearch,
+        label: "inventory.lotTrace.label",
+        query: ["organization", "page", "pageSize"],
+        segment: "lot-trace",
+      },
+      {
+        icon: ReportProblem,
+        label: "inventory.incidents.label",
+        query: ["organization", "page", "pageSize"],
+        segment: "incidents",
+      },
+      {
+        children: [
+          {
             icon: ShoppingCart,
             label: "inventory.purchaseOrders.items.label",
             query: ["organization"],
@@ -717,6 +738,12 @@ const routes: Route[] = [
         label: "inventory.purchaseOrders.label",
         query: ["organization", "page", "pageSize"],
         segment: "purchase-orders",
+      },
+      {
+        icon: RequestQuote,
+        label: "inventory.supplierBills.label",
+        query: ["organization", "page", "pageSize"],
+        segment: "supplier-bills",
       },
       {
         children: [
@@ -737,6 +764,53 @@ const routes: Route[] = [
     label: "inventory.label",
     segment: "inventory",
     to: null,
+  },
+  {
+    children: [
+      {
+        icon: Campaign,
+        label: "bulletin.announcements.label",
+        query: ["organization"],
+        segment: "announcements",
+      },
+      {
+        icon: SwapHoriz,
+        label: "bulletin.handovers.label",
+        query: ["organization"],
+        segment: "handovers",
+      },
+      {
+        icon: AutoStories,
+        label: "bulletin.handbook.label",
+        query: ["organization"],
+        segment: "handbook",
+      },
+      {
+        icon: EditNote,
+        label: "bulletin.manage.label",
+        query: ["organization", "page", "pageSize"],
+        segment: "manage",
+      },
+    ],
+    icon: Campaign,
+    label: "bulletin.label",
+    segment: "bulletin",
+    to: null,
+  },
+  {
+    icon: AutoStories,
+    label: "bulletin.editor.label",
+    segment: "handbook",
+  },
+  {
+    icon: PlaylistAddCheck,
+    label: "checklists.templates.brand.label",
+    segment: "checklist-templates",
+  },
+  {
+    icon: Gavel,
+    label: "menus.diningRules.label",
+    segment: "dining-rules",
   },
   {
     children: [
@@ -817,6 +891,12 @@ const routes: Route[] = [
         query: ["organization"],
         segment: "referrals",
       },
+      {
+        icon: Handshake,
+        label: "reports.partners.label",
+        query: ["organization"],
+        segment: "partners",
+      },
     ],
     icon: Assessment,
     label: "reports.label",
@@ -867,6 +947,11 @@ const routes: Route[] = [
             icon: Stars,
             label: "organizations.points.label",
             segment: "points",
+          },
+          {
+            icon: Celebration,
+            label: "organizations.opening.label",
+            segment: "opening",
           },
           {
             icon: RateReview,
@@ -1025,6 +1110,44 @@ const routes: Route[] = [
   {
     children: [
       {
+        children: [
+          {
+            children: [auditLogsRoute],
+            icon: Handshake,
+            segment: "[partnerId]",
+          },
+        ],
+        icon: Handshake,
+        label: "partners.list.label",
+        segment: "list",
+      },
+      {
+        children: [
+          {
+            children: [auditLogsRoute],
+            icon: Percent,
+            segment: "[partnerCommissionPlanId]",
+            to: null,
+          },
+        ],
+        icon: Percent,
+        label: "partners.plans.label",
+        segment: "plans",
+      },
+      {
+        icon: Payments,
+        label: "partners.settlements.label",
+        segment: "settlements",
+      },
+    ],
+    icon: Handshake,
+    label: "partners.label",
+    segment: "partners",
+    to: null,
+  },
+  {
+    children: [
+      {
         icon: Stars,
         label: "pointSettings.label",
         segment: "settings",
@@ -1088,6 +1211,19 @@ const routes: Route[] = [
     label: "promotions.label",
     query: ["organization"],
     segment: "promotions",
+  },
+  {
+    children: [
+      {
+        children: [auditLogsRoute],
+        icon: Campaign,
+        segment: "[emailCampaignId]",
+        to: null,
+      },
+    ],
+    icon: Campaign,
+    label: "emailCampaigns.label",
+    segment: "email-campaigns",
   },
   {
     icon: Rule,
@@ -1231,7 +1367,7 @@ const routes: Route[] = [
       {
         children: [
           {
-            icon: Stars,
+            icon: History,
             label: "auth.points.transactions.label",
             query: ["page", "pageSize"],
             segment: "transactions",
@@ -1346,6 +1482,9 @@ const useDynamicLabels = (): Partial<Record<string, string>> => {
     menuItemId,
     modifierId,
     orderId,
+    emailCampaignId,
+    partnerCommissionPlanId,
+    partnerId,
     prepaidPlanId,
     promotionId,
     sectionId,
@@ -1519,6 +1658,35 @@ const useDynamicLabels = (): Partial<Record<string, string>> => {
     },
   );
 
+  const { data: partnerName = "" } = useSWR(
+    // 合作碼頁以 /api/partners/:partnerId 為 key 存整個合作對象，這裡只存名稱，不能共用 key
+    partnerId ? ["/api/partners", partnerId] : null,
+    async ([url, id]) => {
+      try {
+        const { name } = await fetcher<Partner>(`${url}/${id}`);
+
+        return name;
+      } catch {
+        return "";
+      }
+    },
+  );
+
+  const { data: partnerCommissionPlanName = "" } = useSWR(
+    partnerCommissionPlanId
+      ? ["/api/partner-commission-plans", partnerCommissionPlanId]
+      : null,
+    async ([url, id]) => {
+      try {
+        const plans = await fetcher<PartnerCommissionPlan[]>(url);
+
+        return plans.find((plan) => plan.id === id)?.name ?? "";
+      } catch {
+        return "";
+      }
+    },
+  );
+
   const { data: prepaidPlanName = "" } = useSWR(
     prepaidPlanId ? `/api/prepaid-plans/${prepaidPlanId}` : null,
     async (url) => {
@@ -1539,6 +1707,23 @@ const useDynamicLabels = (): Partial<Record<string, string>> => {
         const { name } = await fetcher<Promotion>(url);
 
         return localize(name, locale);
+      } catch {
+        return "";
+      }
+    },
+  );
+
+  const { data: emailCampaignSubject = "" } = useSWR(
+    emailCampaignId ? ["email-campaign-subject", emailCampaignId] : null,
+    async ([, id]) => {
+      try {
+        const { data } =
+          await fetcher<EmailCampaignListResponse>(EMAIL_CAMPAIGNS_PATH);
+
+        return localize(
+          data.find((campaign) => campaign.id === id)?.subject,
+          locale,
+        );
       } catch {
         return "";
       }
@@ -1624,7 +1809,10 @@ const useDynamicLabels = (): Partial<Record<string, string>> => {
     menuItemId: menuItemName,
     modifierId: modifierName,
     orderId: orderNumber,
+    partnerCommissionPlanId: partnerCommissionPlanName,
+    partnerId: partnerName,
     prepaidPlanId: prepaidPlanName,
+    emailCampaignId: emailCampaignSubject,
     promotionId: promotionName,
     sectionId: sectionName,
     slug: organizationSlugName,
@@ -1657,7 +1845,7 @@ export const useRoutes = () => {
       searchParams.get("redirectTo") ||
       getHref(pathname, Object.fromEntries(searchParams)),
     symbol: resolveQuantSymbol(searchParams.get("symbol")),
-    view: DEFAULT_ATTENDANCE_CALENDAR_VIEW,
+    view: DEFAULT_ATTENDANCE_SCHEDULE_VIEW,
   };
 
   const buildHref = (href: string, query = findRoute(href)?.query) => {
@@ -1688,9 +1876,21 @@ export const useRoutes = () => {
 export const useRouteSegments = () => {
   const navItem = useRoutes();
 
-  const pathnames = usePathname().split("/").filter(Boolean);
+  const pathname = usePathname();
+  const pathnames = pathname.split("/").filter(Boolean);
 
-  return pathnames.map((_, index) =>
-    navItem(`/${pathnames.slice(0, index + 1).join("/")}`),
+  const paths = pathnames.map(
+    (_, index) => `/${pathnames.slice(0, index + 1).join("/")}`,
   );
+
+  const attendanceGroup = ATTENDANCE_NAV_GROUPS.find(({ children }) =>
+    children.some(({ path }) => path === getAttendanceNavPath(pathname)),
+  );
+
+  const [root, , ...rest] = paths;
+  const segments = attendanceGroup
+    ? new Set([root, attendanceGroup.path, ...rest])
+    : paths;
+
+  return Array.from(segments, navItem);
 };

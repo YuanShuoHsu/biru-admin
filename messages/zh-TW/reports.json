@@ -20,14 +20,14 @@
     "noCostRate": "還沒有可算出成本的銷售或菜單食譜，暫時無法計算變動成本率與損益平衡點。",
     "noFixedCosts": "這個月還沒有任何固定成本或人事成本。請先到「管理固定成本」輸入房租、水電等每月固定成本。",
     "noPaymentFeeRate": "還沒有手續費資料，損益平衡暫未計入金流手續費。",
-    "note": "營業額為含稅金額，銷項稅以 5% 內含拆算；有統一發票的固定成本、開立統一發票的供應商食材與金流手續費，以扣除可扣抵進項稅後的未稅金額計算，估計應納營業稅為銷項減進項，實際以進貨發票申報為準。銷貨成本依食譜與目前進價計算，含加購與客製選項。用預購券兌換的份數計入當月銷貨成本，但不列入變動成本率，因為營收在賣出預購券時已計入。人事有已發布薪資單用實際金額，沒有的員工依班表試算。營所稅依所得稅法第 5 條，把當月淨利乘 12 估算全年稅額再除以 12，實際以年度結算為準。每日需求營業額依營業時間與特殊營業時間算出的營業日數平均。",
+    "note": "營業額為含稅金額，銷項稅以 5% 內含拆算；有統一發票的固定成本、開立統一發票的供應商食材與金流手續費，以扣除可扣抵進項稅後的未稅金額計算，估計應納營業稅為銷項減進項，實際以進貨發票申報為準。銷貨成本依食譜與目前進價計算，含加購與客製選項。用預購券兌換的份數計入當月銷貨成本，但不列入變動成本率，因為營收在賣出預購券時已計入。人事有已發給員工的薪資單用實際金額，沒有的員工依班表試算。營所稅依所得稅法第 5 條，把當月淨利乘 12 估算全年稅額再除以 12，實際以年度結算為準。每日需求營業額依營業時間與特殊營業時間算出的營業日數平均。",
     "personnel": {
       "estimate": "人事（預估）",
       "none": "人事（尚無資料）",
-      "payroll": "人事（已發布薪資單）",
+      "payroll": "人事（已發給員工的薪資單）",
       "schedule": "人事（含依班表試算）"
     },
-    "scheduledEmployees": "有 {count, number} 位員工還沒有已發布的薪資單，依班表與薪資設定試算。",
+    "scheduledEmployees": "有 {count, number} 位員工還沒有已發給員工的薪資單，依班表與薪資設定試算。",
     "summary": {
       "afterTaxProfit": "稅後淨利",
       "breakEvenRevenue": "損益平衡營業額",
@@ -51,7 +51,7 @@
     },
     "targetPreTaxProfit": "要留下這個稅後淨利，稅前需賺 {amount}。",
     "targetProfit": "目標稅後淨利（每月）",
-    "unestimatedEmployees": "有 {count, number} 位員工沒有已發布的薪資單，也試算不出來（例如缺薪資設定），未計入。",
+    "unestimatedEmployees": "有 {count, number} 位員工沒有已發給員工的薪資單，也試算不出來（例如缺薪資設定），未計入。",
     "unknownFeeOrders": "有 {count, number} 筆綠界訂單沒有手續費資料，未計入金流手續費。",
     "unpricedItems": "有 {count, number} 個品項沒有食譜或食譜有未定價的食材，未計入銷貨成本與變動成本率。"
   },
@@ -157,6 +157,27 @@
     "mode": "點餐方式",
     "paymentMethod": "付款方式"
   },
+  "inputInvoices": {
+    "inputTaxDeductible": "可扣抵",
+    "invoiceDate": "發票日期",
+    "invoiceNumber": "發票號碼",
+    "missing": {
+      "note": "期末前到貨、供應商會開統一發票，但還沒在應付貨款登記發票號碼。",
+      "receivedAt": "到貨時間",
+      "title": "{count, plural, =0 {沒有還沒收到發票的進貨單} other {# 張進貨單還沒收到發票}}",
+      "totalCost": "進貨單合計"
+    },
+    "note": "依帳單上登記的申報期別列出，只含食材與包材的進貨。租金、水電等其他進項發票不在這裡，申報時請另外加上。",
+    "summary": {
+      "deductible": "其中可扣抵",
+      "totals": "全部進項發票"
+    },
+    "supplierName": "供應商",
+    "supplierTaxId": "供應商統一編號",
+    "taxAmount": "稅額",
+    "totalAmount": "含稅金額",
+    "untaxedAmount": "未稅金額"
+  },
   "inventory": {
     "actualConsumption": "實際耗用",
     "adjusted": "調整",
@@ -167,6 +188,8 @@
     "opening": "期初",
     "received": "入庫",
     "theoreticalConsumption": "理論耗用",
+    "transferredIn": "調入",
+    "transferredOut": "調出",
     "unit": "單位",
     "variance": "差異",
     "wasted": "報廢",
@@ -254,6 +277,16 @@
     },
     "unpricedItems": "有 {count, number} 個品項沒有食譜或食譜有未定價的食材，成本未設定，未列入四象限與門檻計算。"
   },
+  "offPeakHours": {
+    "average": "平均每小時 {count, number} 張訂單",
+    "insufficient": "訂單還不夠多，或營業還不到 4 週，暫時無法判斷離峰時段。",
+    "legend": "框起來的是建議時段",
+    "none": "沒有明顯的離峰時段。",
+    "note": "依 {since}–{until} 的下單時間計算每小時平均訂單數，不含員工訂單和購買預購券。單量不到平均一半、而且連續 2 小時以上才會建議。",
+    "suggested": "可以考慮辦促銷的時段：{hours}",
+    "table": "各星期每小時的平均訂單數",
+    "title": "離峰時段建議"
+  },
   "operatingCosts": {
     "actions": {
       "create": {
@@ -285,7 +318,7 @@
         "telecom": "電信網路",
         "water": "水費"
       },
-      "personnelHint": "只在當月沒有任何已發布薪資單、也沒有員工能依班表與薪資設定試算時使用；否則以薪資單與試算的人事成本計算。"
+      "personnelHint": "只在當月沒有任何已發給員工的薪資單、也沒有員工能依班表與薪資設定試算時使用；否則以薪資單與試算的人事成本計算。"
     },
     "createdAt": "建立時間",
     "description": "每個類別填一次金額與生效月份，之後每月自動沿用；金額變動時再新增一筆新的生效月份。",
@@ -311,6 +344,25 @@
     },
     "updatedAt": "更新時間"
   },
+  "partners": {
+    "allStores": "全部門市",
+    "claims": "領券會員",
+    "clicks": "連結點擊",
+    "commission": "分潤",
+    "empty": "這個月沒有用合作碼的訂單",
+    "label": "合作成效",
+    "month": "月份",
+    "newCustomers": "新客",
+    "note": "只計入用了合作碼並取餐的訂單，全額退款的不算；營收是折扣與退款後的含稅金額。連結點擊只供參考。招待成本依食譜計算，只算招待券抵掉的部分。",
+    "orders": "訂單",
+    "partner": "合作對象",
+    "refusals": "不符資格的會員",
+    "revenue": "實收營收",
+    "store": "門市",
+    "treatCost": "招待成本",
+    "treats": "招待",
+    "unpricedTreatItems": "{count} 項算不出成本"
+  },
   "personnel": {
     "employerInsurance": "雇主勞健保",
     "employerPension": "雇主勞退提繳",
@@ -320,7 +372,14 @@
     "month": "薪資月份",
     "noJobTitle": "未設定職位",
     "total": "人事成本",
-    "unpublished": "另有 {count} 位當月在職的員工沒有已發布的薪資單，未計入。"
+    "unpublished": "另有 {count} 位當月在職的員工沒有已發給員工的薪資單，未計入。"
+  },
+  "promotions": {
+    "discount": "折扣總額",
+    "name": "促銷名稱",
+    "note": "折扣總額是客人因促銷少付的金額，不含優惠券、員工折扣和員工餐。退款的份數與折扣在退款當天扣回。",
+    "orders": "使用訂單數",
+    "quantity": "折扣份數"
   },
   "referrals": {
     "label": "推薦好友",
@@ -375,17 +434,45 @@
     "refunded": "退款",
     "refundedQuantity": "退款份數",
     "revenue": "營收",
+    "staffSales": "其中員工銷售",
     "total": "合計"
   },
   "since": "開始日期",
+  "staffMeals": {
+    "cost": "成本",
+    "downloadRoster": "下載就食名單 PDF",
+    "drinks": "飲料",
+    "employeeName": "員工",
+    "limit": "成本是目前食材價格算出的食譜成本。每人每月超過 {amount} 的部分，營所稅申報時不可列為費用。",
+    "meals": "員工餐",
+    "month": "供餐月份",
+    "nonDeductible": "不可列為費用",
+    "rosterFileName": "就食名單",
+    "unpriced": "有 {count} 份沒有食譜或食材未定價，成本未計入，總額可能偏低。",
+    "unpricedServings": "未計成本份數"
+  },
+  "storeSales": {
+    "averageOrderValue": "平均客單價",
+    "breakdown": "各店{metric}（依{groupBy}）",
+    "dailyNet": "每日平均淨額",
+    "metric": "比較項目",
+    "netShare": "淨額占比",
+    "note": "每日平均淨額只除以有銷售的天數，開幕時間或公休天數不同的門市也能互相比較。只列你可以看營收的門市。",
+    "overview": "各店總覽",
+    "salesDays": "有銷售的天數"
+  },
   "tabs": {
     "breakEven": "損益平衡",
     "customers": "顧客排行",
+    "inputInvoices": "進項發票",
     "inventory": "庫存",
     "invoices": "發票",
     "menuEngineering": "品項獲利",
     "personnel": "人事成本",
-    "sales": "銷售"
+    "promotions": "自動促銷",
+    "sales": "銷售",
+    "staffMeals": "員工伙食",
+    "storeSales": "各店比較"
   },
   "until": "結束日期"
 }

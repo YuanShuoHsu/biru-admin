@@ -280,7 +280,7 @@ const PurchaseOrders = ({
       {
         field: "note",
         filterOperators: stringFilterOperators,
-        headerName: `${tInventory("purchaseOrders.note.label")} ${tCommon("optional")}`,
+        headerName: tInventory("purchaseOrders.note.label"),
         maxWidth: 320,
         renderCell: renderEmptyableCell,
       },

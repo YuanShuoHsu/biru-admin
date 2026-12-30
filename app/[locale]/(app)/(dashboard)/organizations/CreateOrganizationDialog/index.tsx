@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
 import { type BaseSyntheticEvent } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 
 import {
   type CreateOrganizationForm,
@@ -19,11 +19,28 @@ import { useUploadAvatarSrc } from "@/hooks/useUploadAvatarSrc";
 
 import { authClient } from "@/lib/auth-client";
 
-import { Chip, Divider, TextField } from "@mui/material";
+import {
+  Chip,
+  Divider,
+  FormControl,
+  FormControlLabel,
+  FormHelperText,
+  MenuItem,
+  Switch,
+  TextField,
+} from "@mui/material";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
+import type {
+  CopyStoreSetupDto,
+  CopyStoreSetupResponse,
+  OrganizationResponse,
+  UpdateOrganizationOpeningDto,
+} from "@/types/organizations";
+
 import { getErrorMessage } from "@/utils/errors";
+import { fetcher } from "@/utils/fetcher";
 import { uploadImage } from "@/utils/images";
 
 import {
@@ -36,10 +53,12 @@ const CREATE_ORGANIZATION_AVATAR_KEY = "create-organization-avatar";
 
 interface CreateOrganizationDialogProps {
   mutate: () => void;
+  organizations: OrganizationResponse[];
 }
 
 const CreateOrganizationDialog = ({
   mutate,
+  organizations,
 }: CreateOrganizationDialogProps) => {
   const { closeDialog, setDialog } = useDialogStore((state) => state);
   const logo = useUploadAvatarSrc(CREATE_ORGANIZATION_AVATAR_KEY);
@@ -48,15 +67,24 @@ const CreateOrganizationDialog = ({
 
   const createOrganizationFormSchema = useCreateOrganizationFormSchema();
   const {
+    control,
     formState: { errors },
     handleSubmit,
     register,
+    setValue,
   } = useForm<CreateOrganizationForm>({
     defaultValues: {
+      comingSoon: true,
+      copyFromOrganizationId: "",
       name: "",
       slug: "",
     },
     resolver: zodResolver(createOrganizationFormSchema),
+  });
+
+  const [comingSoon, copyFromOrganizationId] = useWatch({
+    control,
+    name: ["comingSoon", "copyFromOrganizationId"],
   });
 
   const locationFormSchema = useUpdateLocationFormSchema();
@@ -83,7 +111,7 @@ const CreateOrganizationDialog = ({
   });
 
   const onSubmitHandler = async (
-    { name, slug }: CreateOrganizationForm,
+    { comingSoon, copyFromOrganizationId, name, slug }: CreateOrganizationForm,
     {
       addressCountry,
       addressLocality,
@@ -125,7 +153,44 @@ const CreateOrganizationDialog = ({
           setDialog({ confirmLoading: false });
         },
         onRequest: () => setDialog({ confirmLoading: true }),
-        onSuccess: () => {
+        onSuccess: async () => {
+          if (comingSoon)
+            try {
+              await fetcher(`/api/organizations/${slug}/opening`, {
+                body: JSON.stringify({
+                  comingSoon,
+                  openingDate: null,
+                } satisfies UpdateOrganizationOpeningDto),
+                headers: { "Content-Type": "application/json" },
+                method: "PATCH",
+              });
+            } catch (error) {
+              enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+            }
+
+          if (copyFromOrganizationId)
+            try {
+              const copied = await fetcher<CopyStoreSetupResponse>(
+                `/api/organizations/${slug}/setup-copies`,
+                {
+                  body: JSON.stringify({
+                    sourceOrganizationId: copyFromOrganizationId,
+                  } satisfies CopyStoreSetupDto),
+                  headers: { "Content-Type": "application/json" },
+                  method: "POST",
+                },
+              );
+
+              enqueueSnackbar(
+                tOrganizations("copySetup.success", { ...copied }),
+                {
+                  variant: "success",
+                },
+              );
+            } catch (error) {
+              enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+            }
+
           const message = tOrganizations("actions.createOrganization.success", {
             name,
           });
@@ -172,6 +237,43 @@ const CreateOrganizationDialog = ({
         required
         {...register("slug")}
       />
+      <FormControl>
+        <FormControlLabel
+          control={
+            <Switch
+              checked={comingSoon}
+              onChange={(_event, checked) => setValue("comingSoon", checked)}
+            />
+          }
+          label={tOrganizations("opening.comingSoon.label")}
+        />
+        <FormHelperText>
+          {tOrganizations("opening.comingSoon.hint")}
+        </FormHelperText>
+      </FormControl>
+      {organizations.length > 0 && (
+        <TextField
+          fullWidth
+          helperText={tOrganizations("copySetup.hint")}
+          label={tOrganizations("copySetup.label")}
+          onChange={(event) =>
+            setValue("copyFromOrganizationId", event.target.value)
+          }
+          select
+          slotProps={{
+            inputLabel: { shrink: true },
+            select: { displayEmpty: true },
+          }}
+          value={copyFromOrganizationId}
+        >
+          <MenuItem value="">{tOrganizations("copySetup.none")}</MenuItem>
+          {organizations.map(({ id, name }) => (
+            <MenuItem key={id} value={id}>
+              {name}
+            </MenuItem>
+          ))}
+        </TextField>
+      )}
       <Divider flexItem>
         <Chip label={tOrganizations("address.label")} size="small" />
       </Divider>

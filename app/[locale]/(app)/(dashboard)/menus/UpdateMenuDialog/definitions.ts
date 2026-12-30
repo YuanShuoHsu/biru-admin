@@ -2,41 +2,48 @@ import { useTranslations } from "next-intl";
 import * as z from "zod";
 
 import {
-  refineRequiredLocalizedText,
+  DINING_RULES_DESCRIPTION_MAX_LENGTH,
+  DINING_RULES_NAME_MAX_LENGTH,
+  EXTRA_DINING_RULES_MAX_LENGTH,
+  localizedTextSchema,
+} from "@/utils/diningRules";
+import {
   refineOptionalLocalizedText,
+  refineRequiredLocalizedText,
 } from "@/utils/locale";
 
-const MENU_DESCRIPTION_MAX_LENGTH = 2000;
+export const diningRulesSourceValues = ["brand", "own"] as const;
+
+export type DiningRulesSource = (typeof diningRulesSourceValues)[number];
 
 export const useUpdateMenuFormSchema = () => {
   const tValidation = useTranslations("validation");
 
-  return z.object({
-    image: z.string().trim().optional(),
-    name: z
-      .record(z.string(), z.string().trim())
-      .superRefine(
-        refineRequiredLocalizedText(tValidation("localizedText.required")),
+  const text = (max: number) =>
+    localizedTextSchema(max, tValidation("localizedText.maxLength", { max }));
+  const required = refineRequiredLocalizedText(
+    tValidation("localizedText.required"),
+  );
+
+  const description = text(DINING_RULES_DESCRIPTION_MAX_LENGTH);
+  const name = text(DINING_RULES_NAME_MAX_LENGTH);
+
+  return z.discriminatedUnion("source", [
+    z.object({
+      description: z.record(z.string(), z.string()),
+      extraDiningRules: text(EXTRA_DINING_RULES_MAX_LENGTH).superRefine(
+        refineOptionalLocalizedText(tValidation("localizedText.required")),
       ),
-    description: z
-      .record(
-        z.string(),
-        z
-          .string()
-          .trim()
-          .max(MENU_DESCRIPTION_MAX_LENGTH, {
-            error: tValidation("localizedText.maxLength", {
-              max: MENU_DESCRIPTION_MAX_LENGTH,
-            }),
-          }),
-      )
-      .optional()
-      .superRefine(
-        refineOptionalLocalizedText(
-          tValidation("localizedText.completeOrEmpty"),
-        ),
-      ),
-  });
+      name: z.record(z.string(), z.string()),
+      source: z.literal("brand"),
+    }),
+    z.object({
+      description: description.superRefine(required),
+      extraDiningRules: z.record(z.string(), z.string()),
+      name: name.superRefine(required),
+      source: z.literal("own"),
+    }),
+  ]);
 };
 
 export type UpdateMenuForm = z.infer<

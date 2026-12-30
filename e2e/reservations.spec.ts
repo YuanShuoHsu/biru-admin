@@ -5,12 +5,13 @@ import { API_URL } from "./catalogItems";
 import { confirmDialog, openDialog, openFromRow, rowOf } from "./dialogs";
 import { addDiningTables, test } from "./stores";
 
-const DAY_MS = 24 * 60 * 60 * 1000;
+const MINUTE_MS = 60 * 1000;
+const DAY_MS = 24 * 60 * MINUTE_MS;
 
-const storeDate = (offset: number) =>
-  new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Taipei" }).format(
-    Date.now() + offset * DAY_MS,
-  );
+const toStoreDate = (date: Date | number) =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Taipei" }).format(date);
+
+const storeDate = (offset: number) => toStoreDate(Date.now() + offset * DAY_MS);
 
 const tablesPath = (slug: string) => `/en/organizations/${slug}/dining-tables`;
 
@@ -25,7 +26,7 @@ const openStore = async (storeAdmin: APIRequestContext, id: string) => {
 const book = async (
   customer: APIRequestContext,
   slug: string,
-  { date = storeDate(1), name = "Amy" } = {},
+  { name = "Amy", startAt = `${storeDate(1)}T12:00:00+08:00` } = {},
 ) => {
   const booked = await customer.post(
     `${API_URL}/api/organizations/${slug}/reservations`,
@@ -34,7 +35,7 @@ const book = async (
         name,
         partySize: 2,
         phoneNumber: "+886912345678",
-        startAt: `${date}T12:00:00+08:00`,
+        startAt,
       },
     },
   );
@@ -48,7 +49,9 @@ const chooseTables = async (page: Page, title: string, tables: string[]) => {
   const field = dialog.getByRole("combobox", { name: "Tables" });
   await field.click();
   for (const table of tables)
-    await page.getByRole("option", { exact: true, name: table }).click();
+    await page
+      .getByRole("option", { name: new RegExp(`^${table}\\b`) })
+      .click();
   await field.press("Escape");
 };
 
@@ -88,7 +91,7 @@ test("sets up tables and combinations, and keeps a table that has a reservation"
   });
   await expect(blocked).toContainText("Amy");
   await expect(blocked).toContainText("Table 1");
-  await blocked.getByRole("button", { name: "Cancel" }).click();
+  await blocked.getByRole("button", { name: "Close" }).last().click();
 
   await openFromRow(page, rowOf(page, "2").first(), "Delete table");
   await confirmDialog(page, "Delete table");
@@ -103,10 +106,10 @@ test("lists the day's reservations, changes the table and cancels", async ({
   storeAdmin,
 }) => {
   await openStore(storeAdmin, id);
-  await addDiningTables(storeAdmin, slug, [1, 2, 3]);
+  await addDiningTables(storeAdmin, slug, [1, 2, 3, 4]);
   const customer = await registerCustomer(playwright);
   await page.goto(`/en/reservations?organization=${slug}`);
-  await expect(page.getByText("OK for walk-ins")).toHaveCount(3);
+  await expect(page.getByText("OK for walk-ins")).toHaveCount(4);
 
   await page.getByRole("button", { name: "Next day" }).click();
   await expect(page).toHaveURL(new RegExp(`date=${storeDate(1)}`));
@@ -120,7 +123,31 @@ test("lists the day's reservations, changes the table and cancels", async ({
   await expect(row).toContainText("Booked");
   await expect(row.getByRole("button", { name: "Seat" })).toHaveCount(0);
 
+  const other = await registerCustomer(playwright);
+  await book(other.request, slug, { name: "Bob" });
+  await other.request.dispose();
+  await expect(rowOf(page, "Bob")).toContainText("Table 2");
+
   await openFromRow(page, row, "Change table");
+  await confirmDialog(page, "Change table");
+  await expect(page.getByText(/^Amy moved to/)).toHaveCount(0);
+  await expect(row).toContainText("Table 1");
+
+  await openFromRow(page, row, "Change table");
+  await page
+    .getByRole("dialog", { name: "Change table" })
+    .getByRole("combobox", { name: "Tables" })
+    .click();
+  await expect(
+    page.getByRole("option", { name: /^Table 2\b/ }),
+  ).toHaveAttribute("aria-disabled", "true");
+  await expect(page.getByRole("option", { name: /^Table 2\b/ })).toContainText(
+    "Reserved at this time",
+  );
+  await expect(page.getByRole("option", { name: /^Table 3\b/ })).toContainText(
+    "1–4",
+  );
+  await page.keyboard.press("Escape");
   await chooseTables(page, "Change table", ["Table 1", "Table 3"]);
   await confirmDialog(page, "Change table");
   await expect(page.getByText("Amy moved to Table 3")).toBeVisible();
@@ -129,10 +156,65 @@ test("lists the day's reservations, changes the table and cancels", async ({
   await openFromRow(page, row, "Cancel reservation");
   await confirmDialog(page, "Cancel reservation");
   await expect(row).toContainText("Cancelled by staff");
-  await expect(page.getByText(/0 parties, 0 guests/)).toBeVisible();
+  await expect(page.getByText(/1 party, 2 guests/)).toBeVisible();
 
   await row.getByRole("link", { name: "Change history" }).click();
   await expect(page.getByText("Cancellation reason")).toBeVisible();
+});
+
+test("releases the table when guests leave early, and takes it back", async ({
+  page,
+  playwright,
+  store: { id, slug },
+  storeAdmin,
+}) => {
+  const startAt = new Date(
+    Math.ceil((Date.now() + 125 * MINUTE_MS) / (30 * MINUTE_MS)) *
+      (30 * MINUTE_MS),
+  );
+  test.skip(
+    toStoreDate(startAt) !== storeDate(0),
+    "今天已經沒有可以線上訂的時段，而明天的訂位還不能入座",
+  );
+
+  await openStore(storeAdmin, id);
+  await addDiningTables(storeAdmin, slug, [1, 2]);
+  const customer = await registerCustomer(playwright);
+  await book(customer.request, slug, { startAt: startAt.toISOString() });
+  await customer.request.dispose();
+  await page.goto(`/en/reservations?organization=${slug}`);
+
+  const row = rowOf(page, "Amy");
+  const depart = page.getByRole("button", { name: "Mark as left" });
+  const walkIns = page.getByText("OK for walk-ins");
+  await openFromRow(page, row, "Seat");
+  await confirmDialog(page, "Seat");
+  await expect(row).toContainText("Seated");
+  await expect(walkIns).toHaveCount(1);
+
+  await openFromRow(page, row, "Mark as left");
+  await confirmDialog(page, "Mark as left");
+  await expect(
+    page.getByText("Amy left and Table 1 is released"),
+  ).toBeVisible();
+  await expect(row).toContainText("Left at");
+  await expect(row.getByRole("button", { name: "Change table" })).toHaveCount(
+    0,
+  );
+  await expect(walkIns).toHaveCount(2);
+
+  await openFromRow(page, row, "Seat");
+  await confirmDialog(page, "Seat");
+  await expect(row).toContainText("Seated");
+  await expect(walkIns).toHaveCount(1);
+
+  await page.goto(`/en/waitlist/board?organization=${slug}`);
+  await depart.click();
+  await confirmDialog(page, "Mark as left");
+  await expect(
+    page.getByText("Amy left and Table 1 is released"),
+  ).toBeVisible();
+  await expect(depart).toHaveCount(0);
 });
 
 test("points out late guests and lets staff mark a no-show", async ({
@@ -187,6 +269,35 @@ test("points out late guests and lets staff mark a no-show", async ({
   await expect(row).not.toContainText("Late");
 });
 
+test("points to earlier days that still have late reservations", async ({
+  page,
+  store: { slug },
+}) => {
+  const yesterday = storeDate(-1);
+  // 不能建立過去的訂位，改成由回應標示
+  let days = [
+    { count: 1, date: storeDate(-3) },
+    { count: 2, date: yesterday },
+  ];
+  await page.route("**/reservations/admin/overdue-days", (route) =>
+    route.fulfill({ json: days }),
+  );
+  await page.goto(`/en/reservations?organization=${slug}`);
+
+  const alert = page
+    .getByRole("alert")
+    .filter({ hasText: "3 reservations from earlier days" });
+  const day = alert.getByRole("button", { name: /\(2\)$/ });
+  await day.click();
+  await expect(page).toHaveURL(new RegExp(`date=${yesterday}`));
+  await expect(day).toBeDisabled();
+
+  days = [];
+  await page.reload();
+  await expect(page.getByText(/0 parties, 0 guests/)).toBeVisible();
+  await expect(alert).toHaveCount(0);
+});
+
 test("reprints a reserved slip that the printer never confirmed", async ({
   page,
   playwright,
@@ -239,4 +350,50 @@ test("reprints a reserved slip that the printer never confirmed", async ({
   slipStatus = "printed";
   await expect(row).not.toContainText("Slip not printed", { timeout: 15_000 });
   await expect(reprint).toBeVisible();
+});
+
+test("lists a reservation that new weekly hours leave closed, then cancels it", async ({
+  page,
+  playwright,
+  store: { id, slug },
+  storeAdmin,
+}) => {
+  await openStore(storeAdmin, id);
+  await addDiningTables(storeAdmin, slug, [1, 2]);
+  const customer = await registerCustomer(playwright);
+  await book(customer.request, slug);
+  await customer.request.dispose();
+
+  await page.goto(`/en/organizations/${slug}/location`);
+  const editing = await openDialog(page, "Edit location");
+  const hours = editing.getByRole("spinbutton", { name: "Hours" });
+  await hours.nth(0).click();
+  await page.keyboard.type("1500");
+  await hours.nth(1).click();
+  await page.keyboard.type("2100");
+  await editing.getByRole("button", { name: "Confirm" }).click();
+
+  const affected = page.getByRole("dialog", {
+    name: "These fall outside opening hours",
+  });
+  await expect(affected.getByText("Reservations (1)")).toBeVisible();
+  await expect(affected.getByText(/Amy.*Weekly opening hours/)).toBeVisible();
+  await affected.press("Escape");
+  await expect(affected).toBeHidden();
+
+  // 只關掉清單不會取消訂位
+  await page.goto(
+    `/en/reservations?${new URLSearchParams({ date: storeDate(1), organization: slug })}`,
+  );
+  const row = rowOf(page, "Amy");
+  await expect(row).toContainText("Booked");
+  await expect(row).toContainText("Outside hours");
+
+  await page.getByRole("button", { name: "Cancel and notify" }).click();
+  await affected.getByRole("button", { name: "Cancel and notify" }).click();
+  const results = page.getByRole("dialog", { name: "Results" });
+  await expect(results.getByText(/Amy.*Cancelled/)).toBeVisible();
+  await results.press("Escape");
+  await expect(row).toContainText("Cancelled for a closure");
+  await expect(row).not.toContainText("Outside hours");
 });

@@ -10,10 +10,23 @@ import { Collapse, List } from "@mui/material";
 
 import type { NavItem } from "@/types/navItem";
 
+import { isPathWithin } from "@/utils/href";
+
 interface SelectedListItemProps {
   item: NavItem;
   level?: number;
 }
+
+const isSelected = (
+  { children = [], path, to }: NavItem,
+  pathname: string,
+): boolean => {
+  const basePath = (path ?? to)?.split("?")[0];
+
+  return basePath
+    ? isPathWithin(pathname, basePath)
+    : children.some((child) => isSelected(child, pathname));
+};
 
 const SelectedListItem = ({
   item: { badge, children, icon, label, onClick, path, slot: Slot, to },
@@ -25,12 +38,9 @@ const SelectedListItem = ({
 
   if (Slot) return <Slot level={level} />;
 
-  const basePath = (path ?? to)?.split("?")[0];
   const isExpandable = Boolean(children?.length);
   const href = to && !isExpandable ? to : undefined;
-  const selected = basePath
-    ? pathname === basePath || pathname.startsWith(`${basePath}/`)
-    : false;
+  const selected = isSelected({ children, path, to }, pathname);
 
   const handleClick = (event: React.MouseEvent<HTMLDivElement>) => {
     if (isExpandable) {

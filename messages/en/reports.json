@@ -157,6 +157,27 @@
     "mode": "Order mode",
     "paymentMethod": "Payment method"
   },
+  "inputInvoices": {
+    "inputTaxDeductible": "Deductible",
+    "invoiceDate": "Invoice date",
+    "invoiceNumber": "Invoice number",
+    "missing": {
+      "note": "Delivered by the end of the period from suppliers that issue uniform invoices, with no invoice number recorded in supplier bills yet.",
+      "receivedAt": "Received at",
+      "title": "{count, plural, =0 {No deliveries are missing an invoice} one {# delivery is missing an invoice} other {# deliveries are missing an invoice}}",
+      "totalCost": "Delivery total"
+    },
+    "note": "Listed by the filing period recorded on each bill, covering ingredient and packaging purchases only. Add other input invoices such as rent and utilities separately when filing.",
+    "summary": {
+      "deductible": "Of which deductible",
+      "totals": "All input invoices"
+    },
+    "supplierName": "Supplier",
+    "supplierTaxId": "Supplier business ID",
+    "taxAmount": "Tax",
+    "totalAmount": "Total including tax",
+    "untaxedAmount": "Amount before tax"
+  },
   "inventory": {
     "actualConsumption": "Actual consumption",
     "adjusted": "Adjusted",
@@ -167,6 +188,8 @@
     "opening": "Opening",
     "received": "Received",
     "theoreticalConsumption": "Theoretical consumption",
+    "transferredIn": "Transferred in",
+    "transferredOut": "Transferred out",
     "unit": "Unit",
     "variance": "Variance",
     "wasted": "Waste",
@@ -254,6 +277,16 @@
     },
     "unpricedItems": "{count, plural, one {# item has} other {# items have}} no recipe or a recipe with unpriced ingredients, so the cost isn't set and {count, plural, one {it is} other {they are}} left out of the quadrants and thresholds."
   },
+  "offPeakHours": {
+    "average": "{count, number} orders per hour on average",
+    "insufficient": "There are not enough orders yet, or the store has been open for less than 4 weeks, so quiet hours can’t be determined.",
+    "legend": "Outlined hours are suggested",
+    "none": "No clearly quiet hours.",
+    "note": "Average orders per hour, by the time orders were placed from {since} to {until}. Staff orders and prepaid ticket purchases are excluded. Hours are suggested when orders stay below half the average for at least 2 hours in a row.",
+    "suggested": "Hours to consider for a promotion: {hours}",
+    "table": "Average orders per hour by day of the week",
+    "title": "Quiet hours"
+  },
   "operatingCosts": {
     "actions": {
       "create": {
@@ -311,6 +344,25 @@
     },
     "updatedAt": "Updated at"
   },
+  "partners": {
+    "allStores": "All stores",
+    "claims": "Members who claimed",
+    "clicks": "Link clicks",
+    "commission": "Commission",
+    "empty": "No orders used a partner code this month",
+    "label": "Partner results",
+    "month": "Month",
+    "newCustomers": "New customers",
+    "note": "Only picked-up orders that used a partner code count, excluding full refunds. Sales include tax, after discounts and refunds. Link clicks are for reference only. Treat cost comes from recipes and covers only the part paid by treat vouchers.",
+    "orders": "Orders",
+    "partner": "Partner",
+    "refusals": "Members refused",
+    "revenue": "Net sales",
+    "store": "Store",
+    "treatCost": "Treat cost",
+    "treats": "Treats",
+    "unpricedTreatItems": "{count, plural, one {# item has} other {# items have}} no cost"
+  },
   "personnel": {
     "employerInsurance": "Employer insurance",
     "employerPension": "Employer pension",
@@ -321,6 +373,13 @@
     "noJobTitle": "No job title",
     "total": "Personnel cost",
     "unpublished": "{count, plural, one {# employee} other {# employees}} active this month without a published payslip {count, plural, one {is} other {are}} not included."
+  },
+  "promotions": {
+    "discount": "Total discount",
+    "name": "Promotion name",
+    "note": "Total discount is what customers saved through promotions. It excludes coupons, staff discounts and staff meals. Refunded items are deducted on the day of the refund.",
+    "orders": "Orders",
+    "quantity": "Discounted items"
   },
   "referrals": {
     "label": "Referrals",
@@ -375,17 +434,45 @@
     "refunded": "Refunded",
     "refundedQuantity": "Refunded quantity",
     "revenue": "Revenue",
+    "staffSales": "Of which staff sales",
     "total": "Total"
   },
   "since": "Start date",
+  "staffMeals": {
+    "cost": "Cost",
+    "downloadRoster": "Download meal roster PDF",
+    "drinks": "Drinks",
+    "employeeName": "Employee",
+    "limit": "Costs are recipe costs at today's ingredient prices. Anything above {amount} per person per month isn't deductible for income tax.",
+    "meals": "Meals",
+    "month": "Meal month",
+    "nonDeductible": "Not deductible",
+    "rosterFileName": "Staff meal roster",
+    "unpriced": "{count, plural, one {# serving has} other {# servings have}} no recipe or unpriced ingredients. That cost is not included, so the total may be understated.",
+    "unpricedServings": "Servings without a cost"
+  },
+  "storeSales": {
+    "averageOrderValue": "Average order value",
+    "breakdown": "{metric} by store ({groupBy})",
+    "dailyNet": "Average daily net sales",
+    "metric": "Compare by",
+    "netShare": "Share of net sales",
+    "note": "Average daily net sales counts only days with sales, so stores with different opening dates or days off can be compared. Only stores whose revenue you can view are listed.",
+    "overview": "Store overview",
+    "salesDays": "Days with sales"
+  },
   "tabs": {
     "breakEven": "Break-even",
     "customers": "Customer ranking",
+    "inputInvoices": "Input invoices",
     "inventory": "Inventory",
     "invoices": "Invoices",
     "menuEngineering": "Item profitability",
     "personnel": "Personnel cost",
-    "sales": "Sales"
+    "promotions": "Promotions",
+    "sales": "Sales",
+    "staffMeals": "Staff meals",
+    "storeSales": "Store comparison"
   },
   "until": "End date"
 }

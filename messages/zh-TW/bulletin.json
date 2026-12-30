@@ -1,0 +1,151 @@
+{
+  "label": "公告與交接",
+  "announcements": {
+    "label": "店內公告",
+    "allRead": "公告都看完了。",
+    "brandWide": "所有門市",
+    "clockInTitle": "有公告還沒看",
+    "empty": "目前沒有公告。",
+    "markRead": "我知道了",
+    "notConsent": "按「我知道了」只代表看過公告，不代表同意變更薪資、工時等勞動條件。",
+    "readAt": "{time} 已看過",
+    "unread": "未讀"
+  },
+  "handovers": {
+    "label": "交接事項",
+    "clockOut": {
+      "save": "留下交接",
+      "skip": "沒有",
+      "title": "有事要交接嗎？"
+    },
+    "content": "內容",
+    "create": {
+      "success": "已新增交接事項",
+      "title": "新增交接"
+    },
+    "createdBy": "{name} 於 {time} 留下",
+    "emptyOpen": "沒有待處理的交接事項。",
+    "emptyResolved": "還沒有處理過的交接事項。",
+    "open": "待處理的交接",
+    "privacyHint": "不要寫客人的姓名、電話等個人資料，用訂單編號代替。",
+    "remove": {
+      "confirm": "確定要刪除這則交接事項嗎？",
+      "success": "已刪除交接事項",
+      "title": "刪除交接"
+    },
+    "reopen": "改回待處理",
+    "resolve": "已處理",
+    "resolved": "已處理的交接",
+    "resolvedBy": "{name} 於 {time} 處理",
+    "retention": "處理滿 6 個月後會自動刪除。"
+  },
+  "handbook": {
+    "label": "員工守則",
+    "changeType": {
+      "added": "新增",
+      "removed": "刪除",
+      "updated": "修改"
+    },
+    "changes": "你上次看過之後改了這些段落：",
+    "empty": "員工守則還沒發布。",
+    "needsRead": "員工守則需要你看完並確認。",
+    "noResults": "找不到符合的段落。",
+    "open": "閱讀守則",
+    "read": {
+      "at": "你在 {time} 看過第 {version} 版。",
+      "confirm": "我看完了",
+      "notConsent": "按「我看完了」只代表看過守則，不代表同意變更薪資、工時等勞動條件。",
+      "success": "已記錄你看過員工守則"
+    },
+    "search": "搜尋守則",
+    "updated": "員工守則有更新",
+    "version": "第 {version} 版，{time} 發布"
+  },
+  "manage": {
+    "label": "公告管理",
+    "actions": "操作",
+    "audience": {
+      "allStores": "所有門市",
+      "deletedTeam": "已刪除的組別",
+      "hint": "都不選就是發給全店。",
+      "label": "對象",
+      "wholeStore": "全店"
+    },
+    "content": "內容",
+    "contentHint": "用「- 」或「1. 」開頭可以列點，網址會變成連結。員工看到的是原文，不會翻譯。",
+    "create": {
+      "success": "已發布公告",
+      "title": "新增公告"
+    },
+    "createdBy": "發布人",
+    "endsOn": "結束日期",
+    "endsOnHint": "不填就一直顯示。",
+    "notConsent": "已讀只代表看過，不能當成員工同意變更薪資、工時等勞動條件。",
+    "readCount": "已讀人數",
+    "readNotRequired": "不需確認",
+    "remove": {
+      "confirm": "確定要刪除公告「<bold>{title}</bold>」嗎？已讀紀錄也會一起刪除。",
+      "confirmBrandWide": "確定要刪除公告「<bold>{title}</bold>」嗎？所有門市都會看不到，已讀紀錄也會一起刪除。",
+      "success": "已刪除公告",
+      "title": "刪除公告"
+    },
+    "requestReread": "請大家重新確認",
+    "requestRereadHint": "內容有重要更改時開啟，看過的人會再次收到提醒。",
+    "requiresRead": "需要按「我知道了」",
+    "sendToAllStores": "發給所有門市（含之後新開的店）",
+    "startsOn": "開始日期",
+    "status": {
+      "label": "狀態",
+      "active": "公告中",
+      "ended": "已結束",
+      "scheduled": "尚未開始"
+    },
+    "title": "標題",
+    "update": {
+      "success": "已更新公告",
+      "title": "編輯公告"
+    }
+  },
+  "readers": {
+    "close": "關閉",
+    "notConsent": "已讀只代表看過，不能當成同意變更勞動條件。",
+    "read": "已讀 {count, number} 人",
+    "title": "已讀名單",
+    "unread": "未讀 {count, number} 人"
+  },
+  "editor": {
+    "label": "守則編輯",
+    "notPublished": "守則還沒發布，員工看不到。確認下面的內容後按「發布」。",
+    "publish": {
+      "changes": "這次會發布以下更改：",
+      "first": "第一次發布，所有門市的員工都要看完並確認。",
+      "label": "發布",
+      "orderOnly": "這次只更改段落順序。",
+      "requiresRead": "請所有人重新確認",
+      "requiresReadHint": "重要修訂才需要。沒開啟時，看過舊版的人只會看到更改的段落。",
+      "success": "已發布員工守則",
+      "title": "發布守則"
+    },
+    "saved": "已儲存草稿",
+    "section": {
+      "content": "內容",
+      "contentHint": "用「- 」或「1. 」開頭可以列點，[文字](網址) 會變成連結。",
+      "create": "新增段落",
+      "moveDown": "下移",
+      "moveUp": "上移",
+      "remove": "刪除段落",
+      "removeConfirm": "確定要刪除段落「<bold>{title}</bold>」嗎？發布後員工才會看不到。",
+      "title": "標題",
+      "update": "編輯段落"
+    },
+    "unpublishedChanges": "草稿有更改還沒發布，員工看到的是第 {version} 版。",
+    "upToDate": "員工看到的是第 {version} 版，和草稿相同。",
+    "versions": {
+      "empty": "還沒有發布過。",
+      "label": "發布紀錄",
+      "publishedBy": "{name} 於 {time} 發布",
+      "requiresRead": "需要重新確認",
+      "version": "第 {version} 版"
+    }
+  }
+}

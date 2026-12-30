@@ -50,13 +50,17 @@ const useNavGroups = (): NavGroup[] => {
       ? [
           {
             items: [
-              {
-                ...navItem("/attendance"),
-                badge: sumReviewCountBadges(
-                  attendanceChildren.map(({ badge }) => badge),
-                ),
-                children: attendanceChildren,
-              },
+              ...(attendanceChildren.length
+                ? [
+                    {
+                      ...navItem("/attendance"),
+                      badge: sumReviewCountBadges(
+                        attendanceChildren.map(({ badge }) => badge),
+                      ),
+                      children: attendanceChildren,
+                    },
+                  ]
+                : []),
               { ...navItem("/orders"), children: navChildren["/orders"] },
               ...(hasRolePermission(memberRole, { reservation: ["read"] })
                 ? [navItem("/reservations")]
@@ -64,8 +68,17 @@ const useNavGroups = (): NavGroup[] => {
               { ...navItem("/waitlist"), children: navChildren["/waitlist"] },
               { ...navItem("/menus"), children: navChildren["/menus"] },
               ...(inventoryChildren.length
-                ? [{ ...navItem("/inventory"), children: inventoryChildren }]
+                ? [
+                    {
+                      ...navItem("/inventory"),
+                      badge: sumReviewCountBadges(
+                        inventoryChildren.map(({ badge }) => badge),
+                      ),
+                      children: inventoryChildren,
+                    },
+                  ]
                 : []),
+              { ...navItem("/bulletin"), children: navChildren["/bulletin"] },
               {
                 ...navItem("/checklists"),
                 children: navChildren["/checklists"],
@@ -117,7 +130,12 @@ const useNavGroups = (): NavGroup[] => {
               navItem("/banners"),
               { ...navItem("/catalog"), children: navChildren["/catalog"] },
               navItem("/store-photos"),
+              navItem("/handbook"),
+              navItem("/checklist-templates"),
+              navItem("/dining-rules"),
+              navItem("/email-campaigns"),
               navItem("/admins"),
+              { ...navItem("/partners"), children: navChildren["/partners"] },
               { ...navItem("/points"), children: navChildren["/points"] },
               { ...navItem("/prepaid"), children: navChildren["/prepaid"] },
               navItem("/payroll-rule-sets"),

@@ -2,15 +2,15 @@
   "actions": {
     "batchDeleteOrganization": {
       "cancel": {
-        "label": "Cancel Batch Delete Organizations"
+        "label": "Cancel Batch Delete Stores"
       },
       "submit": {
-        "confirm": "Are you sure you want to delete the following <bold>{count, plural, one {# organization} other {# organizations}}</bold>? Their members, menus, inventory, and other data will be deleted too. A platform admin can restore them within 30 days.",
-        "label": "Delete Selected Organizations ({count})",
-        "success": "Deleted {count, plural, one {# organization} other {# organizations}}",
-        "typeCount": "Type \"{count}\" to confirm the number of organizations to delete"
+        "confirm": "Are you sure you want to delete the following <bold>{count, plural, one {# store} other {# stores}}</bold>? Their members, menus, inventory, and other data will be deleted too. A platform admin can restore them within 30 days.",
+        "label": "Delete Selected Stores ({count})",
+        "success": "Deleted {count, plural, one {# store} other {# stores}}",
+        "typeCount": "Type \"{count}\" to confirm the number of stores to delete"
       },
-      "title": "Batch Delete Organizations"
+      "title": "Batch Delete Stores"
     },
     "closeOrganization": {
       "title": "Close store",
@@ -19,12 +19,12 @@
     },
     "createOrganization": {
       "success": "{name} created successfully",
-      "title": "Add organization"
+      "title": "Add store"
     },
     "deleteOrganization": {
       "confirm": "Are you sure you want to delete <bold>{name}</bold>? Its members, menus, inventory, and other data will be deleted too. A platform admin can restore it within 30 days.",
       "success": "{name} deleted successfully",
-      "title": "Delete organization",
+      "title": "Delete store",
       "typeName": "Type \"{name}\" to confirm"
     },
     "joinAsPlatformAdmin": {
@@ -36,8 +36,8 @@
     "leaveOrganization": {
       "confirm": "Are you sure you want to leave <bold>{name}</bold>?",
       "noAccess": "Your account does not have access to the admin panel. Please contact your administrator.",
-      "success": "You have left the organization successfully",
-      "title": "Leave organization"
+      "success": "You have left the store successfully",
+      "title": "Leave store"
     },
     "manageOrganization": {
       "title": "Manage"
@@ -49,7 +49,7 @@
     },
     "updateOrganization": {
       "success": "{name} updated successfully",
-      "title": "Edit organization"
+      "title": "Edit store"
     }
   },
   "address": {
@@ -78,6 +78,12 @@
       "label": "Street address",
       "placeholder": "Please enter your street address"
     }
+  },
+  "copySetup": {
+    "hint": "Copied only once. After that, each store changes its own and does not affect the other.",
+    "label": "Copy kitchen stations and shift types from a store",
+    "none": "Do not copy",
+    "success": "Copied {kitchenStations, plural, one {# kitchen station} other {# kitchen stations}} and {shiftTypes, plural, one {# shift type} other {# shift types}}"
   },
   "createdAt": "Created",
   "diningTables": {
@@ -210,10 +216,10 @@
       }
     },
     "diningRules": {
-      "description": "An A4 notice generated from the menu's name and description. Edit the content on the Menus page.",
+      "description": "Prints the dining guidelines shown at the top of the ordering page as an A4 notice. Edit them on the Menus page.",
       "download": "Download PDF",
-      "fileName": "dining-rules",
-      "label": "Dining rules notice"
+      "fileName": "dining-guidelines",
+      "label": "Dining guidelines notice"
     },
     "download": "Download",
     "driveThru": {
@@ -257,6 +263,45 @@
       "renameSuccess": "Renamed the station to \"{name}\""
     },
     "label": "In-store ordering",
+    "labelPrinter": {
+      "credentialsNotice": "The password is shown only once. Enter it on the label printer now.",
+      "description": "The Star mC-Label2 fetches labels straight from the system, so no computer is needed in the store. Labels print automatically when preparation of a takeout order starts, and the printer reports whether they finished.",
+      "label": "Label printer",
+      "lastSeenAt": "Last connected",
+      "neverSeen": "Not connected yet",
+      "offline": "Offline",
+      "online": "Online",
+      "password": "Password",
+      "pollInterval": "Polling interval: about {seconds} s",
+      "remove": "Remove label printer",
+      "removeConfirm": "Labels will no longer be printed, and labels waiting to print will be cancelled. Remove the label printer?",
+      "removeSuccess": "Removed the label printer",
+      "reset": "Reset label printer password",
+      "resetConfirm": "The old password stops working immediately, and the label printer can't print until you enter the new one. Reset the password?",
+      "setup": "Set up label printer",
+      "steps": "Open the label printer's Web Configuration page in a browser, enable CloudPRNT, enter the URL, user name and password below, and set the polling time to 5 seconds. Save and restart the printer. Choose die cut label as the media, and set the print width to the label width.",
+      "url": "Server URL",
+      "username": "User name"
+    },
+    "orderLabel": {
+      "autoPrint": {
+        "helperText": "When off, labels aren't printed when preparation starts.",
+        "label": "Print automatically",
+        "off": "Off",
+        "on": "On"
+      },
+      "description": "When preparation of a takeout order (counter, pickup, or drive-thru) starts, one label is printed for each cup or portion to stick on it. Dine-in orders aren't labeled.",
+      "heightMm": "Label height (mm)",
+      "label": "Takeout labels",
+      "previewAlt": "Label preview",
+      "size": {
+        "label": "Label size",
+        "value": "{width} × {height} mm (W × H)"
+      },
+      "success": "Label settings updated",
+      "update": "Set up labels",
+      "widthMm": "Label width (mm)"
+    },
     "print": {
       "allTables": "Print all table cards",
       "allTablesConfirm": "The invoice printer will print {count, plural, one {# table card} other {# table cards}} (58×90 mm), one per table, in the language you're using now. Print them?",
@@ -330,7 +375,7 @@
     "label": "Pending invitations",
     "role": "Role"
   },
-  "label": "Organizations",
+  "label": "Stores",
   "localBusiness": {
     "hasMap": {
       "helperText": "In Google Maps, choose Share → Embed a map → Copy HTML and paste it here, or paste just its src URL",
@@ -511,8 +556,31 @@
     }
   },
   "name": {
-    "label": "Organization name",
-    "placeholder": "Please enter your organization name"
+    "label": "Store name",
+    "placeholder": "Please enter your store name"
+  },
+  "opening": {
+    "actions": {
+      "updateOpening": {
+        "success": "Updated the opening settings of {name}",
+        "title": "Edit opening settings"
+      }
+    },
+    "comingSoon": {
+      "hint": "The storefront shows the store as coming soon. Customers cannot order, join the waitlist or buy prepaid tickets yet, while you prepare the menu and settings. Staff of this store can place trial orders.",
+      "label": "Not open yet"
+    },
+    "label": "Opening",
+    "openingDate": {
+      "empty": "Not set",
+      "hint": "The store opens automatically on this day. Leave empty if undecided, and the storefront shows \"Coming soon\".",
+      "label": "Opening date"
+    },
+    "trial": {
+      "action": "Open storefront",
+      "description": "Sign in to the storefront with the same account, or use a paired in-store tablet, to go through ordering, payment and printing before the store opens. Payments are really charged, an invoice is issued and stock is deducted, so refund the order when you finish testing. Refunded trial orders do not stay in revenue.",
+      "title": "Trial order"
+    }
   },
   "operatingType": {
     "label": "Operating type",
@@ -598,6 +666,10 @@
       }
     },
     "affected": {
+      "closedBy": {
+        "openingHours": "Weekly opening hours",
+        "specialHours": "Special hours"
+      },
       "details": "View details",
       "manualRefundOrders": {
         "hint": "These orders weren't paid by credit card or Apple Pay, so they won't be processed. Refund the customers separately.",
@@ -631,7 +703,7 @@
         },
         "title": "Results"
       },
-      "title": "Special hours affect the following",
+      "title": "These fall outside opening hours",
       "unpaidOrders": {
         "label": "Unpaid orders ({count})"
       },
@@ -663,7 +735,9 @@
   "status": {
     "label": "Status",
     "open": "Open",
-    "closed": "Closed"
+    "closed": "Closed",
+    "comingSoon": "Coming soon",
+    "opensOn": "Opens {date}"
   },
   "tablets": {
     "label": "Tablets",
@@ -708,10 +782,10 @@
     },
     "purpose": {
       "label": "Purpose",
-      "order": "Ordering",
+      "order": "Ordering and waitlist",
       "waitlist": "Waitlist tickets",
       "helperText": {
-        "order": "Dine-in and takeout orders only; cannot take waitlist tickets",
+        "order": "Dine-in and takeout orders, plus waitlist tickets",
         "waitlist": "Waitlist tickets only; cannot place orders"
       }
     },

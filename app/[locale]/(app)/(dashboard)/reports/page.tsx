@@ -11,6 +11,7 @@ import {
   getReportUrl,
   getSalesFields,
   getSalesFilterOperators,
+  isInvoicePeriodTab,
   isItemGroupBy,
   REPORT_GRID_FIELDS,
   REPORT_TABS,
@@ -29,11 +30,15 @@ import type { Organization } from "@/types/organizations";
 import type {
   BreakEvenReportResponse,
   CustomerReportResponse,
+  InputInvoiceReportResponse,
   InventoryReportResponse,
   InvoicePeriodReportResponse,
   MenuEngineeringReportResponse,
   PersonnelCostReportResponse,
+  PromotionReportResponse,
   SalesReportResponse,
+  StaffMealReportResponse,
+  StoreSalesReportResponse,
 } from "@/types/reports";
 
 import {
@@ -52,6 +57,7 @@ import {
   getMemberRole,
   getResolvedAdminOrganization,
   getSession,
+  listOrganizations,
 } from "@/utils/session";
 
 interface ReportsPageProps {
@@ -62,6 +68,7 @@ interface ReportsPageProps {
     filterOperator?: string;
     filterValue?: string;
     groupBy?: string;
+    metric?: string;
     month?: string;
     organization?: string;
     page?: string;
@@ -96,6 +103,7 @@ interface ReportsContentProps {
   canViewInventory: boolean;
   canViewPersonnel: boolean;
   canViewSales: boolean;
+  canViewStoreSales: boolean;
   canViewWastedCost: boolean;
   filterField?: string;
   filterOperator?: FilterOperator;
@@ -113,6 +121,10 @@ interface ReportsContentProps {
       FetchResult<InvoicePeriodReportResponse | undefined>,
       FetchResult<MenuEngineeringReportResponse | undefined>,
       FetchResult<CustomerReportResponse | undefined>,
+      FetchResult<StaffMealReportResponse | undefined>,
+      FetchResult<InputInvoiceReportResponse | undefined>,
+      FetchResult<PromotionReportResponse | undefined>,
+      FetchResult<StoreSalesReportResponse | undefined>,
     ]
   >;
   sortBy?: string;
@@ -129,6 +141,10 @@ const ReportsContent = async ({ reports, ...props }: ReportsContentProps) => {
     invoicesResult,
     menuEngineeringResult,
     customersResult,
+    staffMealsResult,
+    inputInvoicesResult,
+    promotionsResult,
+    storeSalesResult,
   ] = await reports;
 
   if (
@@ -138,7 +154,11 @@ const ReportsContent = async ({ reports, ...props }: ReportsContentProps) => {
     breakEvenResult.error ||
     invoicesResult.error ||
     menuEngineeringResult.error ||
-    customersResult.error
+    customersResult.error ||
+    staffMealsResult.error ||
+    inputInvoicesResult.error ||
+    promotionsResult.error ||
+    storeSalesResult.error
   )
     return <ErrorAlert />;
 
@@ -147,12 +167,16 @@ const ReportsContent = async ({ reports, ...props }: ReportsContentProps) => {
       {...props}
       breakEven={breakEvenResult.data}
       customers={customersResult.data}
+      inputInvoices={inputInvoicesResult.data}
       inventory={inventoryResult.data}
       invoices={invoicesResult.data}
       key={props.organization.slug}
       menuEngineering={menuEngineeringResult.data}
       personnel={personnelResult.data}
+      promotions={promotionsResult.data}
       sales={salesResult.data}
+      staffMeals={staffMealsResult.data}
+      storeSales={storeSalesResult.data}
     />
   );
 };
@@ -164,8 +188,9 @@ const ReportsPage = async ({ params, searchParams }: ReportsPageProps) => {
     searchParams,
   ]);
 
-  const [organization, session] = await Promise.all([
+  const [organization, organizations, session] = await Promise.all([
     getResolvedAdminOrganization(rawSearchParams.organization),
+    listOrganizations(),
     getSession(),
   ]);
 
@@ -176,6 +201,9 @@ const ReportsPage = async ({ params, searchParams }: ReportsPageProps) => {
 
   const canViewSales =
     isAdmin || hasRolePermission(memberRole, { revenue: ["read"] });
+  const canViewStoreSales =
+    canViewSales && (isAdmin || organizations.length > 1);
+
   const canViewInventory =
     isAdmin ||
     hasRolePermission(memberRole, { inventoryTransaction: ["read"] });
@@ -198,11 +226,15 @@ const ReportsPage = async ({ params, searchParams }: ReportsPageProps) => {
   const tabPermissions = {
     breakEven: canViewBreakEven,
     customers: canViewCustomers,
+    inputInvoices: canViewWastedCost,
     inventory: canViewInventory,
     invoices: canViewBreakEven,
     menuEngineering: canViewBreakEven,
     personnel: canViewPersonnel,
+    promotions: canViewSales,
     sales: canViewSales,
+    staffMeals: canViewPersonnel,
+    storeSales: canViewStoreSales,
   };
 
   const tabs = REPORT_TABS.filter((tab) => tabPermissions[tab]);
@@ -242,7 +274,8 @@ const ReportsPage = async ({ params, searchParams }: ReportsPageProps) => {
     until: view.until,
     groupBy: view.groupBy,
     month: view.month,
-    ...(view.tab === "invoices" && { period: view.period }),
+    ...(view.tab === "storeSales" && { metric: view.metric }),
+    ...(isInvoicePeriodTab(view.tab) && { period: view.period }),
     ...(view.tab === "customers" && {
       customerPeriod: view.customerPeriod,
       ...(isAdmin && { scope: view.scope }),
@@ -347,6 +380,26 @@ const ReportsPage = async ({ params, searchParams }: ReportsPageProps) => {
         ? fetcher<CustomerReportResponse>(reportUrl, fetchOptions)
         : Promise.resolve(undefined),
     ),
+    settle(
+      view.tab === "staffMeals"
+        ? fetcher<StaffMealReportResponse>(reportUrl, fetchOptions)
+        : Promise.resolve(undefined),
+    ),
+    settle(
+      view.tab === "inputInvoices"
+        ? fetcher<InputInvoiceReportResponse>(reportUrl, fetchOptions)
+        : Promise.resolve(undefined),
+    ),
+    settle(
+      view.tab === "promotions"
+        ? fetcher<PromotionReportResponse>(reportUrl, fetchOptions)
+        : Promise.resolve(undefined),
+    ),
+    settle(
+      view.tab === "storeSales"
+        ? fetcher<StoreSalesReportResponse>(reportUrl, fetchOptions)
+        : Promise.resolve(undefined),
+    ),
   ]);
 
   const reportsProps = {
@@ -357,6 +410,7 @@ const ReportsPage = async ({ params, searchParams }: ReportsPageProps) => {
     canViewInventory,
     canViewPersonnel,
     canViewSales,
+    canViewStoreSales,
     canViewWastedCost,
     filterField,
     filterOperator,

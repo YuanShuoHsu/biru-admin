@@ -45,7 +45,9 @@
       "retryBlocked": "This refund was not submitted successfully. Refunds cannot be undone — check whether the refundable quantities above have changed, then adjust the quantities to try again.",
       "selectAtLeastOne": "Select a quantity for at least one item to refund.",
       "success": "Refunded {amount} for order {orderNumber}",
-      "title": "Refund"
+      "title": "Refund",
+      "cash": "Hand {amount} in cash back to the customer. The system only records the refund and handles the invoice.",
+      "cashSuccess": "Refund recorded for order {orderNumber}. Hand back {amount} in cash."
     },
     "resetInvoicePrint": {
       "confirm": "Reset the invoice for order <bold>{orderNumber}</bold> to not printed? Do this only if the original never came out of the printer — after resetting, the next print produces a second prize-eligible original.",
@@ -122,7 +124,7 @@
       "paymentProblem": "ECPay reported a payment problem",
       "prepaidNotIssued": "Prepaid vouchers paid for but not issued by ECPay — search the order number under “Member vouchers”",
       "refundUnconfirmed": "Refund result unconfirmed; the quantity stays reserved",
-      "staffMealInvoiceNotCorrected": "A free staff meal was refunded or cancelled but its deemed-sale invoice was not corrected; void it in the ECPay console, or issue an allowance if it can no longer be voided",
+      "staffMealInvoiceNotCorrected": "A free staff meal or partner treat was refunded or cancelled but its deemed-sale invoice was not corrected; void it in the ECPay console, or issue an allowance if it can no longer be voided",
       "unmatchedPayment": "Payment received but not applied to an order; it needs a refund"
     },
     "unmatchedPayment": {
@@ -162,7 +164,23 @@
   "board": {
     "cashDue": "Cash due {amount}",
     "empty": "No orders right now",
-    "title": "Order Board"
+    "serviceCalls": {
+      "accept": "I'll go",
+      "accepted": "{name} is on it",
+      "complete": "Done",
+      "sound": "Press Start to play a sound when a guest calls staff",
+      "type": {
+        "assistance": "Needs help",
+        "cleaning": "Needs cleaning"
+      }
+    },
+    "title": "Order Board",
+    "advance": {
+      "hint": "Changes the order to \"{status}\"",
+      "OrderPaymentDue": "Paid, start",
+      "OrderProcessing": "Ready",
+      "OrderPickupAvailable": "Handed over"
+    }
   },
   "confirmationNumber": "Order number",
   "createdAt": "Created at",
@@ -211,6 +229,13 @@
         "meal": "Free staff meal, worth {amount}"
       },
       "title": "Order summary"
+    },
+    "labels": {
+      "notPrinted": "Not printed yet",
+      "reprint": "Reprint",
+      "reprintAll": "Reprint all",
+      "success": "Sent the labels to the label printer",
+      "title": "Labels"
     },
     "notifications": {
       "endpoint": {
@@ -300,8 +325,18 @@
     "allDay": "To make",
     "disconnected": "Live connection lost. Refreshing every {seconds} seconds…",
     "empty": "No orders in preparation",
+    "moreItems": "{count, plural, one {# more item} other {# more items}}, scroll down",
+    "moreOrders": "{count, plural, one {# more order below} other {# more orders below}}",
     "orderCount": "{count, plural, one {# order} other {# orders}}",
     "ownCup": "Customer's own cup: make it once you have the cup",
+    "prepare": {
+      "done": "Done",
+      "label": "Ready",
+      "ready": "Order {orderNumber} is ready for pickup",
+      "undo": "Undo",
+      "undone": "Order {orderNumber} is back on this screen",
+      "waiting": "Order {orderNumber} is done here and waiting for the other stations"
+    },
     "refunded": "Refunded",
     "sound": {
       "hint": "Press Start to play a sound when a new order arrives",
@@ -314,6 +349,18 @@
     "title": "Kitchen"
   },
   "label": "Orders",
+  "labelPrinter": {
+    "neverSeen": "never connected",
+    "offline": "Label printer offline",
+    "problem": {
+      "coverOpen": "Label printer cover open",
+      "other": "Label printer error",
+      "paperJam": "Label printer paper jam",
+      "paperLow": "Label printer paper low",
+      "paperOut": "Label printer out of paper"
+    },
+    "tooltip": "Last connected: {lastSeenAt}. Once it's back, labels for orders started within 30 minutes print automatically."
+  },
   "list": {
     "label": "Order List"
   },
@@ -400,5 +447,6 @@
     "OrderReturned": "Refunded"
   },
   "tableNumber": "Table",
-  "total": "Amount"
+  "total": "Amount",
+  "trial": "Trial order"
 }

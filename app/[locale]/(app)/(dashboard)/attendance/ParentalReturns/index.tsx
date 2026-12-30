@@ -5,8 +5,6 @@ import { enqueueSnackbar } from "notistack";
 import { useCallback, useMemo } from "react";
 import useSWR, { mutate as mutateCache } from "swr";
 
-import ReturnReviewDialog from "./ReturnReviewDialog";
-
 import AuditLogButton from "@/components/AuditLogButton";
 import DataGrid from "@/components/DataGrid";
 import { renderEmptyableCell } from "@/components/EmptyCell";
@@ -23,6 +21,7 @@ import {
   useEnumFilterOperators,
   useStringFilterOperators,
 } from "@/hooks/useFilterOperators";
+import { useReviewParentalReturn } from "@/hooks/useReviewParentalReturn";
 
 import { Check, Close, Undo } from "@mui/icons-material";
 import {
@@ -71,7 +70,6 @@ const StyledIconButton = styled(IconButton, {
 interface ParentalReturnsProps {
   canReview?: boolean;
   canReviewOwn?: boolean;
-  canViewAll?: boolean;
   canViewAuditLog?: boolean;
   employeeId?: string;
   filterField?: AttendanceParentalReturnFilterField;
@@ -91,7 +89,6 @@ interface ParentalReturnsProps {
 const ParentalReturns = ({
   canReview = false,
   canReviewOwn = false,
-  canViewAll = false,
   canViewAuditLog = false,
   employeeId,
   filterField,
@@ -151,11 +148,7 @@ const ParentalReturns = ({
 
   const { download, downloading } = useCsvDownload();
 
-  const base = attendancePath(
-    organizationSlug,
-    canViewAll ? "org" : "me",
-    "return-requests",
-  );
+  const base = attendancePath(organizationSlug, "org", "return-requests");
 
   const {
     data: { data: rows, total: rowCount } = {
@@ -182,27 +175,7 @@ const ParentalReturns = ({
     },
   );
 
-  const handleReview = useCallback(
-    (
-      parentalReturn: AttendanceParentalReturn,
-      status: "approved" | "rejected",
-    ) =>
-      setDialog({
-        confirmText: tAttendance(status === "approved" ? "approve" : "reject"),
-        content: (
-          <ReturnReviewDialog
-            mutate={mutate}
-            organizationSlug={organizationSlug}
-            parentalReturn={parentalReturn}
-            status={status}
-          />
-        ),
-        formId: "attendance-return-review-form",
-        open: true,
-        title: tAttendance(status === "approved" ? "approve" : "reject"),
-      }),
-    [mutate, organizationSlug, setDialog, tAttendance],
-  );
+  const handleReview = useReviewParentalReturn(organizationSlug, mutate);
 
   const handleWithdraw = useCallback(
     ({ employeeName, id }: AttendanceParentalReturn) =>
@@ -324,20 +297,16 @@ const ParentalReturns = ({
         resizable: false,
         sortable: false,
       },
-      ...(canViewAll
-        ? [
-            {
-              field: "employeeName",
-              filterOperators: stringFilterOperators,
-              headerName: tAttendance("employee"),
-            },
-            {
-              field: "employeeEmail",
-              filterOperators: stringFilterOperators,
-              headerName: tAttendance("account"),
-            },
-          ]
-        : []),
+      {
+        field: "employeeName",
+        filterOperators: stringFilterOperators,
+        headerName: tAttendance("employee"),
+      },
+      {
+        field: "employeeEmail",
+        filterOperators: stringFilterOperators,
+        headerName: tAttendance("account"),
+      },
       {
         field: "returnsAt",
         filterOperators: dateFilterOperators,
@@ -385,7 +354,6 @@ const ParentalReturns = ({
     ],
     [
       availableActions,
-      canViewAll,
       canViewAuditLog,
       date,
       dateFilterOperators,
@@ -424,14 +392,13 @@ const ParentalReturns = ({
           toolbar: {
             exportDateField: "returnsAt",
             exportingCsv: downloading,
-            onExportCsv:
-              canViewAll && organization
-                ? (fileName) =>
-                    download(
-                      `${base}/export.csv?${getDataGridFilterSortParams(filterModel, sortModel, enumOptions)}`,
-                      fileName,
-                    )
-                : undefined,
+            onExportCsv: organization
+              ? (fileName) =>
+                  download(
+                    `${base}/export.csv?${getDataGridFilterSortParams(filterModel, sortModel, enumOptions)}`,
+                    fileName,
+                  )
+              : undefined,
           },
         }}
       />

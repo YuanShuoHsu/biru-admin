@@ -55,7 +55,15 @@
       "update": {
         "success": "已更新检查表",
         "title": "编辑检查表"
+      },
+      "updateStoreSetting": {
+        "title": "调整品牌检查表"
       }
+    },
+    "brand": {
+      "hint": "所有门店共用。修改后每间店都会更新，各门店另外加的项目不受影响。",
+      "label": "品牌检查表",
+      "removeConfirm": "确定要删除 <bold>{name}</bold> 吗？所有门店都会停用，各门店在上面加的项目也会一起删除。已填写的检查记录会保留。"
     },
     "enabled": "启用",
     "items": {
@@ -78,6 +86,22 @@
     "label": "检查表模板",
     "name": "名称",
     "reorder": "排序",
+    "source": {
+      "brand": "品牌共用",
+      "label": "来源",
+      "store": "本店"
+    },
+    "storeSetting": {
+      "brandItems": {
+        "hint": "由品牌统一维护。取消勾选本店用不到的项目，例如没有的设备。",
+        "label": "品牌项目"
+      },
+      "enabled": "本店使用这份检查表",
+      "storeItems": {
+        "hint": "排在品牌项目后面，只有本店看得到。",
+        "label": "本店另加的项目"
+      }
+    },
     "timing": {
       "anytime": "不限",
       "closing": "打烊",

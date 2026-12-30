@@ -29,6 +29,7 @@ export const ADMIN_SCOPE_AUDIT_RESOURCES: AuditResource[] = [
   "catalogModifier",
   "catalogModifierGroup",
   "catalogSection",
+  "emailCampaign",
   "storePhoto",
   "userCoupon",
 ];
@@ -38,6 +39,7 @@ export const PLATFORM_ADMIN_AUDIT_RESOURCES: AuditResource[] = [
   "catalogModifier",
   "catalogModifierGroup",
   "catalogSection",
+  "emailCampaign",
 ];
 
 const ATTENDANCE_AUDIT_LOG_PATHS = {
@@ -45,12 +47,12 @@ const ATTENDANCE_AUDIT_LOG_PATHS = {
   leaveCase: "/attendance/leave/cases",
   leaveType: "/attendance/leave/leave-types",
   leaveBalance: "/attendance/leave/balances",
-  parentalReturn: "/attendance/leave/parental-returns",
-  holidaySubstitute: "/attendance/schedule/holiday-substitutes",
-  attendanceRequest: "/attendance/schedule/reviews",
+  parentalReturn: "/attendance/pending/parental-returns",
+  holidaySubstitute: "/attendance/pending/holiday-substitutes",
+  attendanceRequest: "/attendance/pending/requests",
   shift: "/attendance/schedule/shifts",
   shiftType: "/attendance/schedule/shift-types",
-  payslip: "/attendance/payroll/statements",
+  payslip: "/attendance/payroll/statements/records",
   earningType: "/attendance/payroll/earning-types",
   taxIdentity: "/attendance/payroll/withholding",
 } satisfies Partial<Record<AuditResource, string>>;
@@ -74,6 +76,8 @@ export const getAuditLogHref = (
     case "menuItemModifierGroup":
     case "modifierGroup":
       return null;
+    case "ingredientIncident":
+      return "/inventory/incidents";
     case "modifier":
       return rootId ? `/menus/modifiers/${rootId}/audit-logs` : null;
     case "order":
@@ -103,10 +107,16 @@ export const getAuditLogHref = (
       return rootId ? `/coupons/${rootId}/audit-logs` : null;
     case "banner":
       return `/banners/${resourceId}/audit-logs`;
+    case "partner":
+      return `/partners/list/${resourceId}/audit-logs`;
+    case "partnerCommissionPlan":
+      return `/partners/plans/${resourceId}/audit-logs`;
     case "prepaidPlan":
       return `/prepaid/plans/${resourceId}/audit-logs`;
     case "promotion":
       return `/promotions/${resourceId}/audit-logs`;
+    case "emailCampaign":
+      return `/email-campaigns/${resourceId}/audit-logs`;
     case "catalogSection":
       return `/catalog/sections/${resourceId}/audit-logs`;
     case "catalogItem":
@@ -140,6 +150,7 @@ export const getAuditLogHref = (
       return action === "export"
         ? null
         : `${ATTENDANCE_AUDIT_LOG_PATHS[resource]}/${resourceId}/audit-logs`;
+    case "announcement":
     case "cashDevice":
     case "catalogItemModifierGroup":
     case "catalogItemAddOn":
@@ -153,6 +164,7 @@ export const getAuditLogHref = (
     case "customerRewardSetting":
     case "referralSetting":
     case "pointSetting":
+    case "diningRules":
     case "pointTransaction":
     case "equipment":
     case "equipmentMaintenanceTask":
@@ -169,6 +181,7 @@ export const getAuditLogHref = (
     case "withholdingUnit":
     case "withholdingCertificate":
     case "purchaseOrder":
+    case "supplierBill":
     case "kitchenStation":
     case "tablet":
       return null;

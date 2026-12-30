@@ -26,3 +26,6 @@ export const toLocalPath = (value: unknown) => {
     return undefined;
   }
 };
+
+export const isPathWithin = (pathname: string, path: string) =>
+  pathname === path || pathname.startsWith(`${path}/`);

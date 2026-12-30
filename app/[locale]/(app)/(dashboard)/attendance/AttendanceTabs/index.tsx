@@ -8,25 +8,26 @@ import {
   useSelectedMemberRole,
   useSelectedOrganizationSlug,
 } from "@/hooks/organizations";
+import { useAttendanceNavGroups } from "@/hooks/useAttendanceNavGroups";
 import { useAttendanceReviewCounts } from "@/hooks/useAttendanceReviewCounts";
 
 import { usePathname } from "@/i18n/navigation";
 
-import { attendanceNavGroups } from "@/utils/attendance";
+import { getAttendanceNavPath } from "@/utils/attendance";
 
 const AttendanceTabs = () => {
   const tAttendance = useTranslations("attendance");
 
   const memberRole = useSelectedMemberRole();
   const pathname = usePathname();
-  const reviewCounts = useAttendanceReviewCounts(useSelectedOrganizationSlug());
+  const organizationSlug = useSelectedOrganizationSlug();
+  const reviewCounts = useAttendanceReviewCounts(organizationSlug);
 
-  const groups = attendanceNavGroups(memberRole);
+  const activePath = getAttendanceNavPath(pathname);
 
-  const active =
-    groups.find(
-      ({ path }) => pathname === path || pathname.startsWith(`${path}/`),
-    ) ?? groups[0];
+  const active = useAttendanceNavGroups(organizationSlug, memberRole).find(
+    ({ children }) => children.some((path) => path === activePath),
+  );
 
   const tabs = memberRole
     ? (active?.children ?? []).map((path) => ({
@@ -38,6 +39,7 @@ const AttendanceTabs = () => {
   return (
     (memberRole === undefined || tabs.length > 1) && (
       <RouteTabs
+        activePath={activePath}
         ariaLabel={tAttendance("label")}
         key={active?.path}
         tabs={tabs}

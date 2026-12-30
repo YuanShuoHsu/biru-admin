@@ -161,6 +161,7 @@ interface ResolveGridSearchParamsOptions<
   sortFields: readonly SortField[];
   filterFields: readonly FilterField[];
   filterOperators: readonly FilterOperator[];
+  defaultPageSize?: number;
   organizationSlug?: string;
 }
 
@@ -174,6 +175,7 @@ export const resolveGridSearchParams = <
   filterFields,
   filterOperators,
   organizationSlug,
+  defaultPageSize,
 }: ResolveGridSearchParamsOptions<SortField, FilterField, FilterOperator>) => {
   const {
     filterField: rawFilterField,
@@ -189,7 +191,11 @@ export const resolveGridSearchParams = <
     ...restSearchParams
   } = searchParams;
 
-  const { page, pageSize } = resolvePagination(rawPage, rawPageSize);
+  const { page, pageSize } = resolvePagination(
+    rawPage,
+    rawPageSize,
+    defaultPageSize,
+  );
 
   const sortBy = sortFields.find((field) => field === rawSortBy);
   const sortDirection = sortDirectionValues.find(

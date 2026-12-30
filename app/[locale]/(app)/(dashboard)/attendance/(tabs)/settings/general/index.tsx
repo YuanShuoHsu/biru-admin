@@ -6,9 +6,10 @@ import utc from "dayjs/plugin/utc";
 import { useFormatter, useTranslations } from "next-intl";
 import { useCallback } from "react";
 
-import SettingsDialog from "./SettingsDialog";
+import SettingsDialog, { type SettingsSection } from "./SettingsDialog";
 
-import DetailsCard from "@/components/DetailsCard";
+import MissingPayrollSettings from "../../../MissingPayrollSettings";
+import SectionCard from "../../../SectionCard";
 
 import { STORE_TIMEZONE } from "@/constants/timezone";
 
@@ -25,6 +26,8 @@ import type {
 } from "@/types/attendance";
 import type { Organization } from "@/types/organizations";
 
+import { getMissingPayrollSettings } from "@/utils/attendance";
+
 dayjs.extend(utc);
 dayjs.extend(timezonePlugin);
 
@@ -33,20 +36,29 @@ const StyledStack = styled(Stack)(({ theme }) => ({
   gap: theme.spacing(1),
 }));
 
-const SETTING_KEYS = [
-  "latitude",
-  "longitude",
-  "radiusMeters",
-  "allowedIps",
-  "graceMinutes",
-  "laborInsuranceUnitCode",
-  "voluntaryLaborInsuranceFrom",
-  "occupationalIndustryCode",
-  "occupationalExperienceRateMicros",
-  "payday",
-  "overtimeAgreedFrom",
-  "overtimeExtensionPeriods",
-] as const satisfies readonly (keyof AttendanceSettings)[];
+const SETTING_SECTIONS = {
+  clock: [
+    "latitude",
+    "longitude",
+    "radiusMeters",
+    "allowedIps",
+    "graceMinutes",
+  ],
+  payroll: ["payday", "overtimeAgreedFrom", "overtimeExtensionPeriods"],
+  insurance: [
+    "occupationalIndustryCode",
+    "occupationalExperienceRateMicros",
+    "laborInsuranceUnitCode",
+    "voluntaryLaborInsuranceFrom",
+  ],
+} as const satisfies Record<
+  SettingsSection,
+  readonly (keyof AttendanceSettings)[]
+>;
+
+const SECTIONS = ["clock", "payroll", "insurance"] as const;
+
+type SettingKey = (typeof SETTING_SECTIONS)[SettingsSection][number];
 
 interface SettingsProps {
   occupationalIndustryRates: OccupationalIndustryRate[];
@@ -69,19 +81,20 @@ const Settings = ({
   const { setDialog } = useDialogStore((state) => state);
 
   const handleUpdateSettings = useCallback(
-    () =>
+    (section: SettingsSection) =>
       setDialog({
         confirmText: tAttendance("save"),
         content: (
           <SettingsDialog
             occupationalIndustryRates={occupationalIndustryRates}
             organizationSlug={organizationSlug}
+            section={section}
             settings={settings}
           />
         ),
         formId: "attendance-settings-form",
         open: true,
-        title: tAttendance("settings.actions.update"),
+        title: tAttendance(`settings.sections.${section}.update`),
       }),
     [
       occupationalIndustryRates,
@@ -125,7 +138,7 @@ const Settings = ({
       occupationalIndustryCode,
       ...values
     }: AttendanceSettings,
-    key: (typeof SETTING_KEYS)[number],
+    key: SettingKey,
   ) => {
     if (key === "overtimeExtensionPeriods")
       return values.overtimeExtensionPeriods.length
@@ -179,26 +192,43 @@ const Settings = ({
 
     const value = values[key];
 
-    return Array.isArray(value) ? chips(value) : value;
+    return Array.isArray(value)
+      ? chips(value)
+      : format.number(value, {
+          maximumFractionDigits: 6,
+        });
   };
 
-  const items = settings
-    ? SETTING_KEYS.map((key) => ({
-        key,
-        label: tAttendance(`${key}.label`),
-        value: settingValue(settings, key),
-      }))
-    : [];
-
   return (
-    <DetailsCard
-      action={{
-        label: tAttendance("settings.actions.update"),
-        onClick: handleUpdateSettings,
-      }}
-      empty={tAttendance("settings.empty")}
-      items={items}
-    />
+    <>
+      {settings && (
+        <MissingPayrollSettings missing={getMissingPayrollSettings(settings)} />
+      )}
+      {SECTIONS.map((section) => (
+        <SectionCard
+          actions={[
+            {
+              disabled: !settings && section !== "clock",
+              label: tAttendance(`settings.sections.${section}.update`),
+              onClick: () => handleUpdateSettings(section),
+            },
+          ]}
+          empty={tAttendance(
+            section === "clock" ? "settings.empty" : "settings.clockFirst",
+          )}
+          items={
+            settings
+              ? SETTING_SECTIONS[section].map((key) => ({
+                  label: tAttendance(`${key}.label`),
+                  value: settingValue(settings, key),
+                }))
+              : []
+          }
+          key={section}
+          title={tAttendance(`settings.sections.${section}.label`)}
+        />
+      ))}
+    </>
   );
 };
 

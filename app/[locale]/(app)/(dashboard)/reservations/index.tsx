@@ -9,6 +9,7 @@ import useSWR from "swr";
 import MoveReservationDialog, {
   MOVE_RESERVATION_FORM_ID,
 } from "./MoveReservationDialog";
+import OverdueReservationsAlert from "./OverdueReservationsAlert";
 
 import {
   storeToday,
@@ -29,6 +30,7 @@ import {
 } from "@/constants/reservations";
 import { STORE_TIMEZONE } from "@/constants/timezone";
 
+import { useDepartReservation } from "@/hooks/useDepartReservation";
 import { useReservationUpdates } from "@/hooks/useReservationUpdates";
 import { useTablesLabel } from "@/hooks/useTablesLabel";
 import { useUpdateQuery } from "@/hooks/useUpdateQuery";
@@ -38,6 +40,7 @@ import {
   ChevronLeft,
   ChevronRight,
   EventSeat,
+  Logout,
   PersonOff,
   Print,
   SwapHoriz,
@@ -171,6 +174,8 @@ const Reservations = ({
     [format],
   );
 
+  const handleDepart = useDepartReservation(organizationSlug, refresh);
+
   const nameOf = useCallback(
     ({ name }: AdminReservation) => name ?? tReservations("anonymous"),
     [tReservations],
@@ -232,13 +237,18 @@ const Reservations = ({
             onMoved={refresh}
             organizationSlug={organizationSlug}
             reservation={reservation}
+            reservations={
+              [
+                ...(apiRef.current?.getRowModels().values() ?? []),
+              ] as AdminReservation[]
+            }
           />
         ),
         formId: MOVE_RESERVATION_FORM_ID,
         open: true,
         title: tReservations("actions.move.title"),
       }),
-    [organizationSlug, refresh, setDialog, tReservations],
+    [apiRef, organizationSlug, refresh, setDialog, tReservations],
   );
 
   const handleReprint = useCallback(
@@ -268,6 +278,17 @@ const Reservations = ({
         headerName: tReservations("actions.label"),
         renderCell: ({ row }: GridRenderCellParams<AdminReservation>) => (
           <CellStack direction="row">
+            {row.canDepart && (
+              <Tooltip title={tReservations("actions.departed.title")}>
+                <IconButton
+                  color="primary"
+                  onClick={() => handleDepart(row)}
+                  size="small"
+                >
+                  <Logout fontSize="small" />
+                </IconButton>
+              </Tooltip>
+            )}
             {row.availableTransitions.map((status) => {
               const Icon = TRANSITION_ICONS[status];
 
@@ -293,6 +314,7 @@ const Reservations = ({
               );
             })}
             {(row.status === "booked" || row.status === "seated") &&
+              !row.departedAt &&
               new Date(row.endAt) > new Date() && (
                 <Tooltip title={tReservations("actions.move.title")}>
                   <IconButton onClick={() => handleMove(row)} size="small">
@@ -344,7 +366,11 @@ const Reservations = ({
         }: GridRenderCellParams<AdminReservation, string>) => (
           <CellStack direction="row">
             <Chip
-              color={RESERVATION_STATUS_COLORS[row.status]}
+              color={
+                row.departedAt
+                  ? "default"
+                  : RESERVATION_STATUS_COLORS[row.status]
+              }
               label={value}
               size="small"
             />
@@ -392,11 +418,13 @@ const Reservations = ({
                 />
               </Tooltip>
             )}
-            {row.closedBySpecialHours && (
-              <Tooltip title={tReservations("flags.closedBySpecialHours.hint")}>
+            {row.closedBy && (
+              <Tooltip
+                title={tReservations(`flags.closedBy.${row.closedBy}.hint`)}
+              >
                 <Chip
                   color="error"
-                  label={tReservations("flags.closedBySpecialHours.label")}
+                  label={tReservations(`flags.closedBy.${row.closedBy}.label`)}
                   size="small"
                   variant="outlined"
                 />
@@ -406,11 +434,13 @@ const Reservations = ({
         ),
         valueGetter: (
           value: ReservationStatus,
-          { cancelReason }: AdminReservation,
+          { cancelReason, departedAt }: AdminReservation,
         ) =>
           cancelReason
             ? tReservations(`cancelReason.${cancelReason}`)
-            : tReservations(`status.${value}`),
+            : departedAt
+              ? tReservations("departedAt", { time: formatTime(departedAt) })
+              : tReservations(`status.${value}`),
       },
       {
         field: "phoneNumber",
@@ -432,6 +462,7 @@ const Reservations = ({
     [
       canViewAuditLog,
       formatTime,
+      handleDepart,
       handleMove,
       handleReprint,
       handleTransition,
@@ -448,6 +479,11 @@ const Reservations = ({
     <>
       <SpecialHoursAffectedAlert
         onProcessed={refresh}
+        organizationSlug={organizationSlug}
+      />
+      <OverdueReservationsAlert
+        date={date}
+        onDateSelect={(day) => changeDate(toStoreDate(day))}
         organizationSlug={organizationSlug}
       />
       {tables?.length === 0 && (
@@ -507,7 +543,12 @@ const Reservations = ({
           toolbar: { exportDateField: "startAt" },
         }}
       />
-      {date === today && <ReservedTables organizationSlug={organizationSlug} />}
+      {date === today && (
+        <ReservedTables
+          onDeparted={refresh}
+          organizationSlug={organizationSlug}
+        />
+      )}
     </>
   );
 };

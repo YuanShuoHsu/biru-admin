@@ -158,6 +158,7 @@ const RefundOrderDialogContent = ({
   );
 
   const isEcpayRefund = order.refundChannel === "ecpay";
+  const isCashRefund = order.paymentMethod === "Cash";
   const currency = order.items[0]?.priceCurrency;
 
   const onSubmitHandler = async ({
@@ -180,10 +181,15 @@ const RefundOrderDialogContent = ({
       });
 
       enqueueSnackbar(
-        tOrders("actions.refund.success", {
-          amount: formatMoney(Number(created.amount), currency),
-          orderNumber: order.orderNumber,
-        }),
+        tOrders(
+          isCashRefund
+            ? "actions.refund.cashSuccess"
+            : "actions.refund.success",
+          {
+            amount: formatMoney(Number(created.amount), currency),
+            orderNumber: order.orderNumber,
+          },
+        ),
         { variant: "success" },
       );
 
@@ -236,7 +242,14 @@ const RefundOrderDialogContent = ({
           {tOrders("actions.refund.retryBlocked")}
         </Alert>
       )}
-      {!isEcpayRefund && (
+      {isCashRefund && !!preview && (
+        <Alert severity="warning">
+          {tOrders("actions.refund.cash", {
+            amount: formatMoney(preview.amount, currency),
+          })}
+        </Alert>
+      )}
+      {!isEcpayRefund && !isCashRefund && (
         <Alert severity="warning">
           {tOrders("actions.refund.manualChannel")}
         </Alert>

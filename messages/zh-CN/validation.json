@@ -15,6 +15,21 @@
     "max": "最多 {max} 个固定公网 IP。",
     "required": "固定公网 IP 为必填。"
   },
+  "announcementContent": {
+    "maxLength": "内容不能超过 {max, number} 个字符。",
+    "required": "内容为必填。"
+  },
+  "announcementEndsOn": {
+    "order": "结束日期不能早于开始日期。",
+    "required": "不需要确认的公告要填结束日期。"
+  },
+  "announcementStartsOn": {
+    "required": "开始日期为必填。"
+  },
+  "announcementTitle": {
+    "maxLength": "标题不能超过 {max, number} 个字符。",
+    "required": "标题为必填。"
+  },
   "availability": {
     "dateOutOfRange": "日期必须在今天起一年内。",
     "dateRequired": "日期为必填。",
@@ -132,6 +147,18 @@
   "googleReviewUrl": {
     "invalid": "请输入以 https 开头的网址。",
     "maxLength": "链接不能超过 {max} 个字符。"
+  },
+  "handbookSectionContent": {
+    "maxLength": "内容不能超过 {max, number} 个字符。",
+    "required": "内容为必填。"
+  },
+  "handbookSectionTitle": {
+    "maxLength": "标题不能超过 {max, number} 个字符。",
+    "required": "标题为必填。"
+  },
+  "handoverNoteContent": {
+    "maxLength": "内容不能超过 {max, number} 个字符。",
+    "required": "内容为必填。"
   },
   "hasMap": {
     "invalid": "请粘贴 Google 地图「嵌入地图」的 HTML 或网址。"
@@ -321,6 +348,30 @@
     "required": "请选择寒暑假起讫日。",
     "order": "结束日不可早于开始日。"
   },
+  "supplier": {
+    "paymentTermDays": {
+      "required": "请填写付款天数。"
+    }
+  },
+  "supplierBill": {
+    "invoiceDate": {
+      "required": "请填写发票日期。"
+    },
+    "invoiceNumber": {
+      "invalid": "请输入 2 个英文字母加 8 个数字。",
+      "required": "请填写发票号码。"
+    },
+    "receiptIds": {
+      "max": "一张账单最多包含 {max} 张进货单。"
+    },
+    "taxAmount": {
+      "exceedsTotal": "税额不能大于含税金额。",
+      "required": "请填写税额，没有时填 0。"
+    },
+    "totalAmount": {
+      "required": "请填写大于 0 的含税金额。"
+    }
+  },
   "supplierId": {
     "notSelected": "请选择供应商。"
   },
@@ -431,7 +482,7 @@
     "maxLength": "名称不能超过 50 个字符。"
   },
   "earningType": {
-    "notSelected": "请选择加项名目。"
+    "notSelected": "请选择奖金和津贴项目。"
   },
   "businessNumber": {
     "checksum": "统一编号校验码不符，请确认号码是否正确。",
@@ -469,7 +520,7 @@
     "sameAsStartTime": "结束时间不能与开始时间相同。"
   },
   "violationsAcknowledged": {
-    "required": "请确认上述违规后再复核。"
+    "required": "请先勾选确认上述违规，才能确认金额。"
   },
   "printed": {
     "notSelected": "请选择实际的打印结果。"
@@ -578,8 +629,14 @@
   "wifiPassword": {
     "invalid": "Wi-Fi 密码须为最多 63 个英文字母、数字、空格或符号，或 64 位十六进制密钥；开放网络请留空。"
   },
+  "orderLabelSize": {
+    "invalid": "请输入 {min}～{max} 的整数。"
+  },
   "inventoryNote": {
     "maxLength": "备注不能超过 500 个字符。"
+  },
+  "supplierLotNumber": {
+    "maxLength": "供应商批号不能超过 {max} 个字符。"
   },
   "counterpartShift": {
     "required": "请选择要换的班。"

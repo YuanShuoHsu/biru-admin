@@ -45,7 +45,9 @@
       "retryBlocked": "这次退款没有成功送出。退款不可逆，请先确认上方的可退数量是否已变动，再调整商品数量重试。",
       "selectAtLeastOne": "请至少选择一项要退款的商品数量。",
       "success": "订单 {orderNumber} 已退款 {amount}",
-      "title": "退款"
+      "title": "退款",
+      "cash": "请退还现金 {amount} 给客人，系统只会记录退款并处理发票。",
+      "cashSuccess": "订单 {orderNumber} 已记录退款，请退还现金 {amount}"
     },
     "resetInvoicePrint": {
       "confirm": "确定要将订单 <bold>{orderNumber}</bold> 的发票重设为未打印吗？只有在正本没有真的打印出来时才这样做，重设后再打印会打印出第二张可对奖的正本。",
@@ -122,7 +124,7 @@
       "paymentProblem": "绿界回报付款异常",
       "prepaidNotIssued": "预购券已付款，但绿界还没发券；请到“会员预购券”搜索订单编号查看",
       "refundUnconfirmed": "退刷结果未确认，可退数量被占住",
-      "staffMealInvoiceNotCorrected": "员工餐已退掉或取消，但视为销售的发票没有跟着更正；请到绿界后台作废，过了可作废期间就开折让",
+      "staffMealInvoiceNotCorrected": "员工餐或合作对象的招待已退掉或取消，但视为销售的发票没有跟着更正；请到绿界后台作废，过了可作废期间就开折让",
       "unmatchedPayment": "收到付款但无法计入订单，需要退回"
     },
     "unmatchedPayment": {
@@ -162,7 +164,23 @@
   "board": {
     "cashDue": "应收现金 {amount}",
     "empty": "目前没有订单",
-    "title": "订单看板"
+    "serviceCalls": {
+      "accept": "我来处理",
+      "accepted": "{name} 正在处理",
+      "complete": "完成",
+      "sound": "点「开始」后，客人呼叫店员时会播放提示音",
+      "type": {
+        "assistance": "需要协助",
+        "cleaning": "需要清洁"
+      }
+    },
+    "title": "订单看板",
+    "advance": {
+      "hint": "按下后改为“{status}”",
+      "OrderPaymentDue": "已收款，开始制作",
+      "OrderProcessing": "做好了",
+      "OrderPickupAvailable": "已交给客人"
+    }
   },
   "confirmationNumber": "订单编号",
   "createdAt": "创建时间",
@@ -211,6 +229,13 @@
         "meal": "免费员工餐，时价 {amount}"
       },
       "title": "订单明细"
+    },
+    "labels": {
+      "notPrinted": "尚未打印",
+      "reprint": "补打",
+      "reprintAll": "全部补打",
+      "success": "已将杯贴发送到标签机",
+      "title": "杯贴"
     },
     "notifications": {
       "endpoint": {
@@ -300,8 +325,18 @@
     "allDay": "待制作",
     "disconnected": "实时连接中断，改为每 {seconds} 秒刷新…",
     "empty": "目前没有制作中的订单",
+    "moreItems": "还有 {count} 项，请往下滚动",
+    "moreOrders": "后面还有 {count} 张订单",
     "orderCount": "{count} 张订单",
     "ownCup": "自带杯：收到杯子才做",
+    "prepare": {
+      "done": "已完成",
+      "label": "做好了",
+      "ready": "{orderNumber} 号可以取餐了",
+      "undo": "撤销",
+      "undone": "{orderNumber} 号已撤销",
+      "waiting": "{orderNumber} 号这一站做好了，等其他工作站"
+    },
     "refunded": "已退款",
     "sound": {
       "hint": "点「开始」后，新订单进来时会播放提示音",
@@ -314,6 +349,18 @@
     "title": "厨房出单"
   },
   "label": "订单",
+  "labelPrinter": {
+    "neverSeen": "尚未连接过",
+    "offline": "标签机离线",
+    "problem": {
+      "coverOpen": "标签机上盖未关",
+      "other": "标签机异常",
+      "paperJam": "标签机卡纸",
+      "paperLow": "标签机纸快用完",
+      "paperOut": "标签机缺纸"
+    },
+    "tooltip": "最后连接：{lastSeenAt}。恢复后会补打 30 分钟内开始制作的杯贴。"
+  },
   "list": {
     "label": "订单列表"
   },
@@ -400,5 +447,6 @@
     "OrderReturned": "已退款"
   },
   "tableNumber": "桌号",
-  "total": "金额"
+  "total": "金额",
+  "trial": "试点餐"
 }

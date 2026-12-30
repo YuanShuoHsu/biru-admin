@@ -27,8 +27,9 @@ const toBoundedInt = (
 export const resolvePagination = (
   rawPage: string | string[] | undefined,
   rawPageSize: string | string[] | undefined,
+  defaultPageSize = DEFAULT_PAGE_SIZE,
 ) => {
-  const pageSize = toBoundedInt(rawPageSize, DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE);
+  const pageSize = toBoundedInt(rawPageSize, defaultPageSize, MAX_PAGE_SIZE);
   // API 的 offset 上限是 Number.MAX_SAFE_INTEGER，超過會回 400
   const maxPage = Math.floor(Number.MAX_SAFE_INTEGER / pageSize) + 1;
 

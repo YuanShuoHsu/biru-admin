@@ -15,12 +15,28 @@ import { MONEY_FRACTION_DIGITS, MONEY_MAX } from "@/constants/attendance";
 
 import { isMoney } from "@/utils/attendance";
 
-export const AMOUNT_FIELDS = [
+export const COMMON_AMOUNT_FIELDS = [
   "salary",
   "allowance",
   "attendanceBonus",
   "mealAllowance",
+] as const;
+
+export const AMOUNT_FIELDS = [
+  ...COMMON_AMOUNT_FIELDS,
   "otherDeduction",
+] as const;
+
+export const UNCOMMON_FIELDS = [
+  "monthlyProration",
+  "otherDeduction",
+  "laborInsuranceExemption",
+  "employmentInsuranceExemption",
+  "healthInsuranceExemption",
+  "voluntaryHealthInsurance",
+  "healthSupplementExemption",
+  "employerPercent",
+  "sourceNote",
 ] as const;
 
 export const DECLARED_INSURANCE_FIELDS = [
@@ -30,10 +46,17 @@ export const DECLARED_INSURANCE_FIELDS = [
   "pensionBasis",
 ] as const;
 
-export const PENSION_PERCENT_FIELDS = [
-  { max: 6, min: 0, name: "voluntaryPercent" },
-  { max: 100, min: 6, name: "employerPercent" },
-] as const;
+export const VOLUNTARY_PERCENT_FIELD = {
+  max: 6,
+  min: 0,
+  name: "voluntaryPercent",
+} as const;
+
+export const EMPLOYER_PERCENT_FIELD = {
+  max: 100,
+  min: 6,
+  name: "employerPercent",
+} as const;
 
 export const useTermsFormSchema = () => {
   const tValidation = useTranslations("validation");

@@ -5,11 +5,9 @@ import { useFormatter, useTranslations } from "next-intl";
 import { useCallback, useMemo, useState } from "react";
 import useSWR, { mutate as mutateCache } from "swr";
 
-import ShiftDialog from "../../../ShiftDialog";
 import BatchReviewDialog from "../../../BatchReviewDialog";
 import CancelShiftsDialog from "../../../CancelShiftsDialog";
 import EventsDialogContent from "../../../EventsDialogContent";
-import ReviewDialog from "../reviews/ReviewDialog";
 
 import AuditLogButton from "@/components/AuditLogButton";
 import DataGrid from "@/components/DataGrid";
@@ -28,9 +26,10 @@ import {
   useEnumFilterOperators,
   useStringFilterOperators,
 } from "@/hooks/useFilterOperators";
+import { useReviewExtraWork } from "@/hooks/useReviewExtraWork";
 import { useUpdateQuery } from "@/hooks/useUpdateQuery";
 
-import { Add, Cancel, Check, Close, PunchClock } from "@mui/icons-material";
+import { Cancel, Check, Close, PunchClock } from "@mui/icons-material";
 import { Button, Chip, IconButton, Stack, Tooltip } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import type {
@@ -43,13 +42,10 @@ import { useGridApiRef } from "@mui/x-data-grid";
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
 import type {
-  AttendanceEmployeeSummary,
   AttendanceShift,
   AttendanceShiftFilterField,
   AttendanceShiftPage,
   AttendanceShiftSortField,
-  AttendanceShiftType,
-  AttendanceTeam,
 } from "@/types/attendance";
 import type { FilterOperator, SortDirection } from "@/types/dataGrid";
 import type { Organization } from "@/types/organizations";
@@ -94,12 +90,10 @@ const ToolbarStack = styled(Stack)(({ theme }) => ({
 
 interface ShiftsProps {
   canCancel?: boolean;
-  canCreate?: boolean;
   canReviewExtraWork?: boolean;
   canReviewOwn?: boolean;
   canViewAuditLog?: boolean;
   employeeId?: string;
-  employees?: AttendanceEmployeeSummary[];
   filterField?: AttendanceShiftFilterField;
   filterOperator?: FilterOperator;
   filterValue?: string;
@@ -110,21 +104,17 @@ interface ShiftsProps {
   quickFilterValue?: string;
   rowCount?: number;
   rows?: AttendanceShift[];
-  shiftTypes?: AttendanceShiftType[];
   sortBy?: AttendanceShiftSortField;
   sortDirection?: SortDirection;
-  teams?: AttendanceTeam[];
   shiftFilter?: AttendanceShiftFilter;
 }
 
 const Shifts = ({
   canCancel = false,
-  canCreate = false,
   canReviewExtraWork = false,
   canReviewOwn = false,
   canViewAuditLog = false,
   employeeId,
-  employees = [],
   filterField,
   filterOperator,
   filterValue,
@@ -135,13 +125,10 @@ const Shifts = ({
   quickFilterValue,
   rowCount: initialRowCount = 0,
   rows: initialRows = [],
-  shiftTypes = [],
   sortBy,
   sortDirection,
-  teams = [],
   shiftFilter: initialShiftFilter,
 }: ShiftsProps) => {
-  const openingHours = organization?.openingHours ?? "";
   const organizationSlug = organization?.slug ?? "";
 
   const {
@@ -241,38 +228,6 @@ const Shifts = ({
     [setPaginationModel, shiftFilter, updateQuery],
   );
 
-  const handleCreateShift = useCallback(
-    () =>
-      setDialog({
-        confirmText: tAttendance("save"),
-        content: (
-          <ShiftDialog
-            employees={employees}
-            mutate={mutate}
-            openingHours={openingHours}
-            organizationSlug={organizationSlug}
-            recentShifts={rows}
-            shiftTypes={shiftTypes}
-            teams={teams}
-          />
-        ),
-        formId: "attendance-shift-form",
-        open: true,
-        title: tAttendance("shifts.actions.create"),
-      }),
-    [
-      employees,
-      mutate,
-      openingHours,
-      organizationSlug,
-      rows,
-      setDialog,
-      shiftTypes,
-      tAttendance,
-      teams,
-    ],
-  );
-
   const handleViewEvents = useCallback(
     (shift: AttendanceShift) =>
       setDialog({
@@ -286,28 +241,7 @@ const Shifts = ({
 
   const handleCancelShift = useCancelShift(organizationSlug, mutate);
 
-  const handleReviewExtraWork = useCallback(
-    (shift: AttendanceShift, status: "approved" | "rejected") =>
-      setDialog({
-        confirmText: tAttendance("save"),
-        content: (
-          <ReviewDialog
-            extraWork={{ shift, ...shift.unreviewedOvertime[0] }}
-            mutate={mutate}
-            organizationSlug={organizationSlug}
-            status={status}
-          />
-        ),
-        formId: "attendance-review-form",
-        open: true,
-        title: tAttendance(
-          status === "approved"
-            ? "shifts.actions.approveExtraWork"
-            : "shifts.actions.rejectExtraWork",
-        ),
-      }),
-    [mutate, organizationSlug, setDialog, tAttendance],
-  );
+  const handleReviewExtraWork = useReviewExtraWork(organizationSlug, mutate);
 
   const hasExtraWork = useMemo(
     () => rows.some(({ unreviewedOvertime }) => unreviewedOvertime.length),
@@ -363,6 +297,7 @@ const Shifts = ({
   const handleCancelShifts = useCallback(
     () =>
       setDialog({
+        cancelText: tAttendance("keep"),
         confirmText: tAttendance("cancelShift"),
         content: (
           <CancelShiftsDialog
@@ -659,16 +594,6 @@ const Shifts = ({
             {tAttendance("shifts.actions.cancelSelected", {
               count: cancellableRows.length,
             })}
-          </Button>
-        )}
-        {canCreate && (
-          <Button
-            onClick={handleCreateShift}
-            size="small"
-            startIcon={<Add />}
-            variant="contained"
-          >
-            {tAttendance("shifts.actions.create")}
           </Button>
         )}
       </ToolbarStack>

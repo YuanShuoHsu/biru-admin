@@ -78,7 +78,6 @@ const CatalogItemComboGroups = ({
   const locale = useLocale();
 
   const tCatalog = useTranslations("catalog");
-  const tCommon = useTranslations("common");
   const tMenus = useTranslations("menus");
 
   const itemComboGroupsUrl = `/api/catalog/items/${catalogItemId}/combo-groups`;
@@ -282,7 +281,7 @@ const CatalogItemComboGroups = ({
       },
       {
         field: "includedPrice",
-        headerName: `${tCatalog("comboGroups.includedPrice.label")} ${tCommon("optional")}`,
+        headerName: tCatalog("comboGroups.includedPrice.label"),
         renderCell: renderEmptyableCell,
         type: "number",
         valueFormatter: (value: number | null) =>
@@ -318,7 +317,6 @@ const CatalogItemComboGroups = ({
       isReorderMode,
       locale,
       tCatalog,
-      tCommon,
       tMenus,
     ],
   );

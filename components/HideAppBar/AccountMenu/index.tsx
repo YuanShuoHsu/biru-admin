@@ -182,9 +182,15 @@ const AccountMenu = () => {
           router.refresh();
           await mutate(() => true);
 
-          enqueueSnackbar(tAuth("switchSession.success", { email }), {
-            variant: "success",
-          });
+          enqueueSnackbar(
+            <span>
+              {tAuth.rich("switchSession.success", {
+                bold: (chunks) => <strong>{chunks}</strong>,
+                email,
+              })}
+            </span>,
+            { variant: "success" },
+          );
         },
       },
     });

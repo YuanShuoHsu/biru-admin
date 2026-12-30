@@ -6,6 +6,8 @@ import { enqueueSnackbar } from "notistack";
 import { useCallback, useMemo } from "react";
 import useSWR from "swr";
 
+import AvailabilitySwitch from "./AvailabilitySwitch";
+
 import MenuLabelsCell from "@/app/[locale]/(app)/(dashboard)/menus/MenuLabelsCell";
 import UpdateListingDialog from "@/app/[locale]/(app)/(dashboard)/menus/UpdateListingDialog";
 
@@ -63,6 +65,11 @@ const StyledIconButton = styled(IconButton, {
 })<{ visible: boolean }>(({ visible }) => ({
   visibility: visible ? "visible" : "hidden",
 }));
+
+const AvailabilityStack = styled(Stack)({
+  alignItems: "center",
+  height: "100%",
+});
 
 const ImageStack = styled(Stack)({
   height: "100%",
@@ -159,7 +166,6 @@ const MenusListings = ({
   const locale = useLocale();
 
   const tCatalog = useTranslations("catalog");
-  const tCommon = useTranslations("common");
   const tInventory = useTranslations("inventory");
   const tMenus = useTranslations("menus");
   const tOrder = useTranslations("order");
@@ -386,6 +392,43 @@ const MenusListings = ({
           localize(row.name, locale),
       },
       {
+        field: "availability",
+        filterOperators: enumFilterOperators,
+        headerName: tMenus("availability.label"),
+        renderCell: ({ row }: GridRenderCellParams<StoreCatalogItem>) => {
+          const offer = row.listing?.offer;
+          if (!offer?.availability) return <EmptyCell />;
+
+          return (
+            <AvailabilityStack direction="row">
+              {canUpdateAvailability &&
+                offer.availability !== "Discontinued" && (
+                  <AvailabilitySwitch
+                    inStock={offer.availability === "InStock"}
+                    mutate={mutate}
+                    name={localize(row.name, locale)}
+                    offerId={offer.id}
+                  />
+                )}
+              <Chip
+                color={ITEM_AVAILABILITY_COLOR_MAP[offer.availability]}
+                label={
+                  offer.autoSoldOut && offer.availability === "SoldOut"
+                    ? tMenus("availability.autoSoldOut")
+                    : tMenus(`availability.options.${offer.availability}`)
+                }
+                size="small"
+                variant="outlined"
+              />
+            </AvailabilityStack>
+          );
+        },
+        type: "singleSelect",
+        valueGetter: (_value: unknown, { listing }: StoreCatalogItem) =>
+          listing?.offer?.availability,
+        valueOptions: enumOptions.availability,
+      },
+      {
         field: "catalogSectionName",
         filterOperators: stringFilterOperators,
         headerName: tMenus("sections.label"),
@@ -426,33 +469,6 @@ const MenusListings = ({
           !!listing?.listed,
       },
       {
-        field: "availability",
-        filterOperators: enumFilterOperators,
-        headerName: tMenus("availability.label"),
-        renderCell: ({
-          row: { listing },
-        }: GridRenderCellParams<StoreCatalogItem>) =>
-          listing?.offer?.availability ? (
-            <Chip
-              color={ITEM_AVAILABILITY_COLOR_MAP[listing.offer.availability]}
-              label={
-                listing.offer.autoSoldOut &&
-                listing.offer.availability === "SoldOut"
-                  ? tMenus("availability.autoSoldOut")
-                  : tMenus(`availability.options.${listing.offer.availability}`)
-              }
-              size="small"
-              variant="outlined"
-            />
-          ) : (
-            <EmptyCell />
-          ),
-        type: "singleSelect",
-        valueGetter: (_value: unknown, { listing }: StoreCatalogItem) =>
-          listing?.offer?.availability,
-        valueOptions: enumOptions.availability,
-      },
-      {
         description: tMenus("items.labels.description"),
         field: "labels",
         filterable: false,
@@ -480,7 +496,7 @@ const MenusListings = ({
       {
         field: "priceSpecification",
         filterable: false,
-        headerName: `${tMenus("items.offers.priceSpecification.price.label")} ${tCommon("optional")}`,
+        headerName: tMenus("items.offers.priceSpecification.price.label"),
         renderCell: renderEmptyableCell,
         sortable: false,
         valueGetter: (_value: unknown, { listing }: StoreCatalogItem) => {
@@ -499,7 +515,7 @@ const MenusListings = ({
       {
         field: "priceSpecificationValidFrom",
         filterable: false,
-        headerName: `${tMenus("items.offers.priceSpecification.validFrom.label")} ${tCommon("optional")}`,
+        headerName: tMenus("items.offers.priceSpecification.validFrom.label"),
         renderCell: renderEmptyableCell,
         sortable: false,
         valueFormatter: (value?: string | null) =>
@@ -510,7 +526,9 @@ const MenusListings = ({
       {
         field: "priceSpecificationValidThrough",
         filterable: false,
-        headerName: `${tMenus("items.offers.priceSpecification.validThrough.label")} ${tCommon("optional")}`,
+        headerName: tMenus(
+          "items.offers.priceSpecification.validThrough.label",
+        ),
         renderCell: renderEmptyableCell,
         sortable: false,
         valueFormatter: (value?: string | null) =>
@@ -521,7 +539,7 @@ const MenusListings = ({
       {
         field: "inventoryLevel",
         filterable: false,
-        headerName: `${tMenus("items.offers.inventoryLevel.value.label")} ${tCommon("optional")}`,
+        headerName: tMenus("items.offers.inventoryLevel.value.label"),
         renderCell: renderEmptyableCell,
         sortable: false,
         valueGetter: (_value: unknown, { listing }: StoreCatalogItem) =>
@@ -539,7 +557,7 @@ const MenusListings = ({
       {
         field: "eligibleQuantity",
         filterable: false,
-        headerName: `${tMenus("items.offers.eligibleQuantity.maxValue.label")} ${tCommon("optional")}`,
+        headerName: tMenus("items.offers.eligibleQuantity.maxValue.label"),
         renderCell: renderEmptyableCell,
         sortable: false,
         valueGetter: (_value: unknown, { listing }: StoreCatalogItem) =>
@@ -550,7 +568,7 @@ const MenusListings = ({
       {
         field: "deliveryLeadTimeMinutes",
         filterable: false,
-        headerName: `${tMenus("items.offers.deliveryLeadTimeMinutes.label")} ${tCommon("optional")}`,
+        headerName: tMenus("items.offers.deliveryLeadTimeMinutes.label"),
         renderCell: renderEmptyableCell,
         sortable: false,
         valueGetter: (_value: unknown, { listing }: StoreCatalogItem) =>
@@ -581,7 +599,7 @@ const MenusListings = ({
       {
         field: "suggestedPrice",
         filterOperators: numberFilterOperators,
-        headerName: `${tCatalog("items.suggestedPrice.label")} ${tCommon("optional")}`,
+        headerName: tCatalog("items.suggestedPrice.label"),
         renderCell: renderEmptyableCell,
         valueGetter: (value: StoreCatalogItem["suggestedPrice"]) =>
           value == null ? "" : format.number(Number(value)),
@@ -613,6 +631,7 @@ const MenusListings = ({
     [
       booleanFilterOperators,
       canCreateListing,
+      canUpdateAvailability,
       canUpdateListing,
       canViewAuditLog,
       canViewRecipe,
@@ -627,10 +646,10 @@ const MenusListings = ({
       locale,
       medianPrepMinutesOf,
       numberFilterOperators,
+      mutate,
       organizationSlug,
       stringFilterOperators,
       tCatalog,
-      tCommon,
       tInventory,
       tMenus,
     ],

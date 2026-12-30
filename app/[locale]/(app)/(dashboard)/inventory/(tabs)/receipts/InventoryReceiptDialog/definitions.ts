@@ -7,6 +7,7 @@ export const ITEMS_MAX = 200;
 export const PACKAGES_MAX = 999999.999;
 export const PRICE_MAX = 99999999.99;
 export const QUANTITY_MAX = 999999999.999;
+export const SUPPLIER_LOT_NUMBER_MAX_LENGTH = 100;
 
 export type ReceiptIngredientOption = Pick<
   Ingredient,
@@ -48,6 +49,14 @@ export const useInventoryReceiptFormSchema = () => {
               .transform((value) =>
                 value.replace(/\.$/, "").replace(/^\./, "0."),
               ),
+            supplierLotNumber: z
+              .string()
+              .trim()
+              .max(SUPPLIER_LOT_NUMBER_MAX_LENGTH, {
+                error: tValidation("supplierLotNumber.maxLength", {
+                  max: SUPPLIER_LOT_NUMBER_MAX_LENGTH,
+                }),
+              }),
             unit: z.enum(["packages", "quantity"]),
           })
           .superRefine(({ amount, unit }, context) => {

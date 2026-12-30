@@ -14,6 +14,7 @@ import {
   openFromRow,
   rowOf,
 } from "./dialogs";
+import { expandSection, openEmployee, pendingItemOf } from "./pages";
 import {
   type AttendanceApi,
   type Employee,
@@ -241,6 +242,18 @@ test("grants a leave balance and carries annual leave over, visible to the emplo
     expect(await balancesOf("custom")).toMatchObject([{ grantedMinutes: 960 }]);
   });
 
+  await test.step("the summary lists everyone in one row", async () => {
+    await open(page, "leave/employees", store.slug);
+    const row = page.getByRole("row").filter({ hasText: employee.email });
+    await expect(row).toHaveCount(1);
+    await expect(row).toContainText("Birthday 16 hrs");
+    await expect(row.getByRole("link", { name: employee.name })).toBeVisible();
+    await page.getByRole("link", { name: "Leave balances" }).click();
+    await expect(
+      page.getByRole("tab", { name: "Staff leave", exact: true }),
+    ).toHaveAttribute("aria-selected", "true");
+  });
+
   await test.step("carry over and take it back", async () => {
     const dialog = await openFromRow(
       page,
@@ -270,12 +283,33 @@ test("grants a leave balance and carries annual leave over, visible to the emplo
 
   await test.step("the employee sees their own", async () => {
     const staffPage = await newStaffPage(browser, employee);
+    // 通知信裡的舊網址
     await open(staffPage, "mine/leave", store.slug);
+    await expect(staffPage).toHaveURL(
+      `/en/attendance/mine/requests?organization=${store.slug}`,
+    );
+    await staffPage.getByRole("button", { name: "Show more" }).first().click();
     await expect(
-      staffPage.getByRole("gridcell", { name: "Birthday", exact: true }),
+      staffPage
+        .getByRole("list", { name: "Leave you can take" })
+        .getByText("Birthday", { exact: true }),
     ).toBeVisible();
-    await open(staffPage, "mine/annual-leave-notices", store.slug);
-    await expect(staffPage.getByText("Leave year in progress")).toBeVisible();
+    await expandSection(staffPage, "Annual leave notices");
+    await staffPage
+      .getByRole("listitem")
+      .filter({ hasText: "Leave year in progress" })
+      .getByRole("button", { name: "View notice" })
+      .click();
+    const notice = staffPage.getByRole("dialog", {
+      name: "Annual leave notices",
+    });
+    const [printed] = await Promise.all([
+      staffPage.waitForEvent("popup"),
+      notice.getByRole("button", { name: "Print" }).click(),
+    ]);
+    await expect(
+      printed.getByRole("cell", { name: "Leave year in progress" }),
+    ).toBeVisible();
     await staffPage.context().close();
   });
 
@@ -327,10 +361,10 @@ test("grants, edits and deletes an event leave allowance", async ({
   ]);
 
   const staffPage = await newStaffPage(browser, employee);
-  await open(staffPage, "mine/leave-cases", store.slug);
+  await open(staffPage, "mine/requests", store.slug);
   await expect(
-    staffPage.getByRole("gridcell", { name: "M1", exact: true }),
-  ).toBeVisible();
+    staffPage.getByRole("list", { name: "Leave granted for an event" }),
+  ).toContainText("M1");
   await staffPage.context().close();
 
   const row = page.getByRole("row").filter({ hasText: employee.email });
@@ -367,11 +401,10 @@ test("registers children, corrects one and undoes a deletion", async ({
     hiredAt: at(addDays(today(), -800), "00:00"),
   });
 
-  await open(page, "settings/employees", store.slug);
-  const dialog = await openFromRow(
+  await openEmployee(page, store.slug, employee.name);
+  const dialog = await openDialog(
     page,
-    page.getByRole("row").filter({ hasText: employee.email }),
-    "Children",
+    "Edit children",
     `Children of ${employee.name}`,
   );
   const reference = dialog.getByRole("textbox", {
@@ -417,11 +450,12 @@ test("registers children, corrects one and undoes a deletion", async ({
 
   await test.step("the employee sees them", async () => {
     const staffPage = await newStaffPage(browser, employee);
-    await open(staffPage, "mine/children", store.slug);
+    await open(staffPage, "mine/requests", store.slug);
+    await expandSection(staffPage, "Children");
     for (const name of ["First", "Younger"])
       await expect(
-        staffPage.getByRole("gridcell", { name }).first(),
-      ).toBeVisible();
+        staffPage.getByRole("list", { name: "Children" }),
+      ).toContainText(name);
     await staffPage.context().close();
   });
 });
@@ -466,14 +500,10 @@ test("an employee on parental leave withdraws, then gets an early return approve
   const staffPage = await newStaffPage(browser, employee);
   const askToReturn = async () => {
     await open(staffPage, "mine/requests", store.slug);
-    const dialog = await openFromRow(
-      staffPage,
-      staffPage.getByRole("row"),
-      "Early return",
-    );
+    const dialog = await openDialog(staffPage, "Early return");
     await fillDate(staffPage, dialog, "Return date", dateDigits(returnsOn));
     await dialog.getByRole("textbox", { name: "Reason" }).fill("Back to work");
-    await dialog.getByRole("button", { name: "Save" }).click();
+    await dialog.getByRole("button", { name: "Submit request" }).click();
     await expect(dialog).toBeHidden();
   };
   const returns = () =>
@@ -483,25 +513,32 @@ test("an employee on parental leave withdraws, then gets an early return approve
     await askToReturn();
     expect(await returns()).toMatchObject([{ status: "pending" }]);
 
-    await open(staffPage, "mine/parental-returns", store.slug);
-    await openFromRow(staffPage, staffPage.getByRole("row"), "Withdraw");
-    await confirmDialog(staffPage, "Withdraw");
-    await expect(staffPage.getByText("Withdrawn")).toBeVisible();
+    const parentalReturns = staffPage.getByRole("list", {
+      name: "Return requests",
+    });
+    await openDialog(staffPage, "Withdraw");
+    await confirmDialog(staffPage, "Withdraw", "Withdraw");
+    await expect(
+      parentalReturns.getByText("Withdrawn", { exact: true }),
+    ).toBeVisible();
     expect(await returns()).toMatchObject([{ status: "withdrawn" }]);
   });
 
   await test.step("ask again and get approved", async () => {
     await askToReturn();
 
-    await open(page, "leave/parental-returns", store.slug);
-    await expect(
-      page.getByRole("tab", { name: /^Return requests\s*1$/ }),
-    ).toBeVisible();
-    const dialog = await openFromRow(page, page.getByRole("row"), "Approve");
+    await open(page, "pending", store.slug);
+    const item = pendingItemOf(
+      page,
+      "Early return from parental leave",
+      employee.name,
+    );
+    const dialog = await openFromRow(page, item, "Approve");
     await dialog.getByRole("button", { name: "Approve" }).click();
     await expect(
       page.getByText(`Approved ${employee.name}'s early return request`),
     ).toBeVisible();
+    await expect(item).toHaveCount(0);
 
     // 留停縮短到復職前一天
     expect(await attendance.requests()).toMatchObject([
@@ -510,8 +547,13 @@ test("an employee on parental leave withdraws, then gets an early return approve
         originalEndsAt: startOfDay(addDays(start, 60)),
       },
     ]);
-    await open(staffPage, "mine/parental-returns", store.slug);
-    await expect(staffPage.getByText("Approved")).toBeVisible();
+    await open(staffPage, "mine/requests", store.slug);
+    await expandSection(staffPage, "Return requests");
+    await expect(
+      staffPage
+        .getByRole("list", { name: "Return requests" })
+        .getByText("Approved", { exact: true }),
+    ).toBeVisible();
     await staffPage.context().close();
   });
 });
@@ -538,13 +580,14 @@ test("an employee applies for parental leave with the allowance granted for a ch
   await staffPage
     .getByRole("option", { exact: true, name: "Unpaid parental leave" })
     .click();
+  // 結束日期當天也算在內
   for (const [label, date] of [
-    ["Start time", start],
-    ["End time", addDays(start, 60)],
+    ["First day", start],
+    ["Last day", addDays(start, 59)],
   ])
-    await fillDate(staffPage, dialog, label, `${dateDigits(date)}0000`);
+    await fillDate(staffPage, dialog, label, dateDigits(date));
   await dialog.getByRole("textbox", { name: "Reason" }).fill("New baby");
-  await dialog.getByRole("button", { name: "Save" }).click();
+  await dialog.getByRole("button", { name: "Submit request" }).click();
   await expect(
     dialog.getByText("Please select your granted allowance.", { exact: true }),
   ).toBeVisible();
@@ -552,7 +595,7 @@ test("an employee applies for parental leave with the allowance granted for a ch
 
   await dialog.getByRole("combobox", { name: "Granted allowance" }).click();
   await staffPage.getByRole("option", { name: / left$/ }).click();
-  await dialog.getByRole("button", { name: "Save" }).click();
+  await dialog.getByRole("button", { name: "Submit request" }).click();
   await expect(dialog).toBeHidden();
   expect(await attendance.requests()).toMatchObject([
     {
@@ -560,6 +603,49 @@ test("an employee applies for parental leave with the allowance granted for a ch
       leaveCaseId: leaveCase.id,
       reason: "New baby",
       startsAt: startOfDay(start),
+      status: "pending",
+    },
+  ]);
+  await staffPage.context().close();
+});
+
+test("requests a whole day or part of one and sees the hours it uses first", async ({
+  attendance,
+  browser,
+  employee,
+  store,
+}) => {
+  test.slow();
+
+  const monday = addDays(rosterSunday(), 1);
+  await attendance.createShifts([{ date: monday, employeeId: employee.id }]);
+  const staffPage = await newStaffPage(browser, employee);
+  await open(staffPage, "mine/requests", store.slug);
+  const dialog = await openDialog(staffPage, "Request leave");
+  await dialog.getByRole("combobox", { name: "Leave type" }).click();
+  await staffPage
+    .getByRole("option", { exact: true, name: "Personal leave" })
+    .click();
+
+  await fillDate(staffPage, dialog, "Last day", dateDigits(monday));
+  await fillDate(staffPage, dialog, "First day", dateDigits(monday));
+  await expect(dialog.getByText("This leave will use 8 hr")).toBeVisible();
+
+  await dialog.getByRole("button", { name: "Part of a day" }).click();
+  await fillDate(staffPage, dialog, "Start time", `${dateDigits(monday)}0900`);
+  await fillDate(staffPage, dialog, "End time", `${dateDigits(monday)}1100`);
+  await expect(dialog.getByText("This leave will use 2 hr")).toBeVisible();
+
+  await dialog.getByRole("button", { name: "Whole day" }).click();
+  await expect(dialog.getByText("This leave will use 8 hr")).toBeVisible();
+  await dialog.getByRole("textbox", { name: "Reason" }).fill("Family");
+  await dialog.getByRole("button", { name: "Submit request" }).click();
+  await expect(dialog).toBeHidden();
+  expect(await attendance.requests()).toMatchObject([
+    {
+      endsAt: startOfDay(addDays(monday, 1)),
+      reason: "Family",
+      startsAt: startOfDay(monday),
       status: "pending",
     },
   ]);

@@ -100,6 +100,7 @@ export const useCancelShift = (
   const confirmIrreversible = useCallback(
     (shift: AttendanceShift, ruleMessage: string, reason?: string) =>
       setDialog({
+        cancelText: tAttendance("keep"),
         confirmText: tAttendance("cancelShift"),
         content: (
           <DialogContentText>
@@ -162,6 +163,7 @@ export const useCancelShift = (
       }
 
       setDialog({
+        cancelText: tAttendance("keep"),
         confirmText: tAttendance("cancelShift"),
         content: (
           <CancelShiftDialog
