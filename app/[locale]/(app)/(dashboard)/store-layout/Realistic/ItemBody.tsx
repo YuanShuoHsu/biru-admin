@@ -6,6 +6,7 @@ import { Material, Mesh } from "three";
 
 import { ghostSurface } from "../ghost";
 import Surface, { SURFACES, surfaceOf } from "./Surface";
+import { realisticTextures } from "./textures";
 
 import { RoundedBox, useGLTF } from "@react-three/drei";
 
@@ -153,6 +154,72 @@ const Planter = ({ ghost, item }: ItemBodyProps) => {
   );
 };
 
+const BASIN_WIDTH = 0.3;
+const BASIN_DEPTH = 0.36;
+const RIM_LIFT = 0.004;
+const FAUCET_RADIUS = 0.012;
+const FAUCET_HEIGHT = 0.28;
+const FAUCET_REACH = 0.18;
+
+const BarSink = ({ ghost, item }: ItemBodyProps) => {
+  const top = item.height / 2 + RIM_LIFT;
+  const rinserX = item.width / 2 - 0.13;
+  const basinX = -item.width / 2 + BASIN_WIDTH / 2 + 0.03;
+
+  return (
+    <>
+      <Block ghost={ghost} item={item} />
+      <mesh position={[basinX, top, 0]} rotation-x={-Math.PI / 2}>
+        <planeGeometry args={[BASIN_WIDTH, BASIN_DEPTH]} />
+        <Surface ghost={ghost} spec={SURFACES.blackSteel} />
+      </mesh>
+      <mesh position={[rinserX, top + 0.01, 0]}>
+        <cylinderGeometry args={[0.075, 0.075, 0.02, 24]} />
+        <Surface ghost={ghost} spec={SURFACES.blackSteel} />
+      </mesh>
+      <group position={[basinX, top, -BASIN_DEPTH / 2 - 0.05]}>
+        <mesh position-y={FAUCET_HEIGHT / 2}>
+          <cylinderGeometry
+            args={[FAUCET_RADIUS, FAUCET_RADIUS, FAUCET_HEIGHT, 16]}
+          />
+          <Surface ghost={ghost} spec={SURFACES.stainless} />
+        </mesh>
+        <mesh
+          position={[0, FAUCET_HEIGHT, FAUCET_REACH / 2]}
+          rotation-x={Math.PI / 2}
+        >
+          <capsuleGeometry args={[FAUCET_RADIUS, FAUCET_REACH, 8, 16]} />
+          <Surface ghost={ghost} spec={SURFACES.stainless} />
+        </mesh>
+      </group>
+    </>
+  );
+};
+
+const QR_SIZE = 0.3;
+const QR_LIFT = 0.002;
+
+const QrStand = ({ ghost, item }: ItemBodyProps) => (
+  <>
+    <Block ghost={ghost} item={item} />
+    <mesh
+      position={[
+        item.width / 2 + QR_LIFT,
+        item.height / 2 - QR_SIZE / 2 - 0.08,
+        0,
+      ]}
+      rotation-y={Math.PI / 2}
+    >
+      <planeGeometry args={[QR_SIZE, QR_SIZE]} />
+      <meshStandardMaterial
+        map={realisticTextures().qrCode}
+        roughness={0.9}
+        {...ghostSurface(ghost)}
+      />
+    </mesh>
+  </>
+);
+
 interface ModelProps extends ItemBodyProps {
   url: string;
 }
@@ -215,6 +282,11 @@ const ItemBody = ({ ghost, item }: ItemBodyProps) => {
         </Suspense>
       </ModelErrorBoundary>
     );
+
+  if (item.label === "barSink") return <BarSink ghost={ghost} item={item} />;
+
+  if (item.label === "driveThruQrStand")
+    return <QrStand ghost={ghost} item={item} />;
 
   if (item.label === "plant") return <Plant ghost={ghost} item={item} />;
 
