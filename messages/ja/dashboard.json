@@ -1,5 +1,9 @@
 {
   "label": "ダッシュボード",
+  "tabs": {
+    "today": "今日の業務",
+    "stats": "営業データ"
+  },
   "stats": {
     "totalOrders": "総注文数",
     "totalUsers": "総ユーザー数",
@@ -66,7 +70,6 @@
     "empty": "予定されているシフトはありません",
     "next": "次のシフト"
   },
-  "revenueTrend": "売上の推移",
   "currentStatus": {
     "label": "現在の状況",
     "activeOrders": "対応中の注文",
@@ -76,5 +79,8 @@
   "todayShifts": {
     "label": "本日の出勤",
     "value": "{count, number} 人"
+  },
+  "today": {
+    "empty": "現在対応する業務はありません"
   }
 }

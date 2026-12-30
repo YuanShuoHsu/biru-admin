@@ -165,7 +165,7 @@ test("works out the break-even revenue from the fixed costs", async ({
   await expect(page.getByText(/^Revenue for target profit NT\$/)).toBeVisible();
   await expect(rowOf(page, "Cookie")).toContainText("NT$180");
 
-  await page.goto(`/en/dashboard?organization=${slug}`);
+  await page.goto(`/en/dashboard/stats?organization=${slug}`);
   const breakEven = cardOf(page, "Break-even revenue");
   await expect(breakEven).toContainText("NT$10,500");
   await expect(breakEven).toContainText("NT$210 reached this month");
@@ -330,21 +330,27 @@ test("shows the store's sales on the dashboard for the chosen period", async ({
   page,
   salesStore: { slug },
 }) => {
-  await page.goto(`/en/dashboard?organization=${slug}`);
+  await page.goto(`/en/dashboard/stats?organization=${slug}`);
   const card = (title: string) => cardOf(page, title);
   await expect(card("Revenue, Last 30 days")).toContainText("NT$210");
   await expect(card("Revenue, Last 30 days")).toContainText("1 order");
-  await expect(card("Revenue")).toContainText("NT$210");
-  await expect(card("Revenue")).toContainText(/\d{2}\/\d{2}/);
+  await expect(card("Revenue, Last 30 days")).toContainText(/\d{2}\/\d{2}/);
   await expect(card("Average Order Value")).toContainText("NT$210");
   await expect(card("Total Orders")).toContainText("Last 30 days +1");
-  await expect(card("Orders to Handle")).toContainText("Processing");
-  await expect(card("Low-Stock Ingredients")).toBeVisible();
   await expect(card("Top Items")).toContainText("Cookie");
   await expect(card("Break-even revenue")).toContainText("Not available yet");
 
   await page.getByRole("button", { name: "Yesterday" }).click();
   await expect(card("Revenue, Yesterday")).toContainText("NT$0");
-  await expect(card("Revenue")).toContainText("NT$0");
   await expect(card("Total Orders")).toContainText("Yesterday +0");
+
+  await page.getByRole("tab", { name: "Today" }).click();
+  await expect(card("Orders to Handle")).toContainText("Processing");
+  await expect(card("Low-Stock Ingredients")).toBeVisible();
+  await expect(card("Total Orders")).toHaveCount(0);
+
+  // 每日摘要信的連結
+  await page.goto(`/en/dashboard?organization=${slug}&range=yesterday`);
+  await expect(page).toHaveURL(/\/en\/dashboard\/stats\?/);
+  await expect(card("Revenue, Yesterday")).toContainText("NT$0");
 });

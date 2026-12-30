@@ -1,5 +1,9 @@
 {
   "label": "대시보드",
+  "tabs": {
+    "today": "오늘 업무",
+    "stats": "운영 데이터"
+  },
   "stats": {
     "totalOrders": "총 주문 수",
     "totalUsers": "총 사용자 수",
@@ -66,7 +70,6 @@
     "empty": "예정된 근무가 없습니다",
     "next": "다음 근무"
   },
-  "revenueTrend": "매출 추이",
   "currentStatus": {
     "label": "현재 상황",
     "activeOrders": "처리할 주문",
@@ -76,5 +79,8 @@
   "todayShifts": {
     "label": "오늘 근무",
     "value": "{count, number}명"
+  },
+  "today": {
+    "empty": "지금 처리할 업무가 없습니다"
   }
 }

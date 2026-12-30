@@ -1,5 +1,9 @@
 {
   "label": "Dashboard",
+  "tabs": {
+    "today": "Today",
+    "stats": "Business stats"
+  },
   "stats": {
     "totalOrders": "Total Orders",
     "totalUsers": "Total Users",
@@ -66,7 +70,6 @@
     "empty": "No shifts scheduled",
     "next": "Next shift"
   },
-  "revenueTrend": "Revenue trend",
   "currentStatus": {
     "label": "Right now",
     "activeOrders": "Orders to Handle",
@@ -76,5 +79,8 @@
   "todayShifts": {
     "label": "Working Today",
     "value": "{count, number} {count, plural, one {person} other {people}}"
+  },
+  "today": {
+    "empty": "Nothing to handle right now"
   }
 }

@@ -41,6 +41,7 @@ const RevenueTrend = ({
   const formatMoney = useFormatMoney();
 
   const tDashboard = useTranslations("dashboard");
+  const tOrders = useTranslations("orders");
 
   const {
     chartColor,
@@ -78,114 +79,117 @@ const RevenueTrend = ({
     : [];
 
   return (
-    <>
-      <Typography component="h2" variant="h6">
-        {tDashboard("revenueTrend")}
-      </Typography>
-      <Grid container spacing={2}>
-        <Grid size={{ xs: 12, md: 6 }}>
-          <ChartCard
-            chartHeight={250}
-            href={getSalesReportHref(linkPeriod, trendGroupBy)}
-            linkHeaderOnly
-            loading={loading}
-            period={periodLabel}
-            title={tDashboard("stats.revenue")}
-            value={
-              <RevenueValueStack direction="row">
-                <Typography component="p" variant="h4">
-                  {formatMoney(sumOf(revenueTrend.data), currency)}
-                </Typography>
-                <Chip
-                  color={chipColor}
-                  label={`${revenueTrend.percent > 0 ? "+" : ""}${revenueTrend.percent}%`}
-                  size="small"
-                />
-              </RevenueValueStack>
-            }
-          >
-            <StyledLineChart
-              sx={{ minHeight: 250 }}
-              hideLegend
-              grid={{ horizontal: true }}
-              margin={{ left: 0, bottom: 0 }}
-              series={[
-                {
-                  area: true,
-                  color: trendColor,
-                  curve: "linear",
-                  data: blankUpcoming(revenueTrend.data, elapsedBuckets),
-                  id: "revenue",
-                  label: tDashboard("stats.revenue"),
-                  showMark: elapsedBuckets === 1,
-                  valueFormatter: (value) =>
-                    value === null ? null : formatMoney(value, currency),
-                },
-              ]}
-              gradientId="revenue"
-              xAxis={[
-                {
-                  height: "auto",
-                  data: trendLabels,
-                  scaleType: "point",
-                  tickInterval: (_, index) => (index + 1) % tickStep === 0,
-                },
-              ]}
-              yAxis={[moneyAxis]}
-            >
-              <AreaGradient color={trendColor} id="revenue" />
-            </StyledLineChart>
-          </ChartCard>
-        </Grid>
-        <Grid size={{ xs: 12, md: 6 }}>
-          <ChartCard
-            chartHeight={250}
-            loading={loading}
-            period={periodLabel}
-            title={tDashboard("charts.avgOrderValue")}
-            value={
+    <Grid container spacing={2}>
+      <Grid size={{ xs: 12, md: 6 }}>
+        <ChartCard
+          chartHeight={250}
+          href={getSalesReportHref(linkPeriod, trendGroupBy)}
+          linkHeaderOnly
+          loading={loading}
+          period={
+            loading
+              ? undefined
+              : tOrders("kitchen.orderCount", { count: periodOrderCount })
+          }
+          title={
+            periodLabel
+              ? tDashboard("stats.periodRevenue", { period: periodLabel })
+              : tDashboard("stats.revenue")
+          }
+          value={
+            <RevenueValueStack direction="row">
               <Typography component="p" variant="h4">
-                {avgTotal === null ? "—" : formatMoney(avgTotal, currency)}
+                {formatMoney(sumOf(revenueTrend.data), currency)}
               </Typography>
-            }
+              <Chip
+                color={chipColor}
+                label={`${revenueTrend.percent > 0 ? "+" : ""}${revenueTrend.percent}%`}
+                size="small"
+              />
+            </RevenueValueStack>
+          }
+        >
+          <StyledLineChart
+            sx={{ minHeight: 250 }}
+            hideLegend
+            grid={{ horizontal: true }}
+            margin={{ left: 0, bottom: 0 }}
+            series={[
+              {
+                area: true,
+                color: trendColor,
+                curve: "linear",
+                data: blankUpcoming(revenueTrend.data, elapsedBuckets),
+                id: "revenue",
+                label: tDashboard("stats.revenue"),
+                showMark: elapsedBuckets === 1,
+                valueFormatter: (value) =>
+                  value === null ? null : formatMoney(value, currency),
+              },
+            ]}
+            gradientId="revenue"
+            xAxis={[
+              {
+                height: "auto",
+                data: trendLabels,
+                scaleType: "point",
+                tickInterval: (_, index) => (index + 1) % tickStep === 0,
+              },
+            ]}
+            yAxis={[moneyAxis]}
           >
-            <StyledLineChart
-              sx={{ minHeight: 250 }}
-              hideLegend
-              grid={{ horizontal: true }}
-              margin={{ left: 0, bottom: 0 }}
-              series={[
-                {
-                  area: true,
-                  color: chartColor,
-                  connectNulls: true,
-                  curve: "linear",
-                  data: avgValues,
-                  id: "avg-order-value",
-                  label: tDashboard("charts.avgOrderValue"),
-                  showMark:
-                    avgValues.filter((value) => value !== null).length === 1,
-                  valueFormatter: (value) =>
-                    value === null ? null : formatMoney(value, currency),
-                },
-              ]}
-              gradientId="avg-order-value"
-              xAxis={[
-                {
-                  height: "auto",
-                  data: trendLabels,
-                  scaleType: "point",
-                  tickInterval: (_, index) => (index + 1) % tickStep === 0,
-                },
-              ]}
-              yAxis={[moneyAxis]}
-            >
-              <AreaGradient color={chartColor} id="avg-order-value" />
-            </StyledLineChart>
-          </ChartCard>
-        </Grid>
+            <AreaGradient color={trendColor} id="revenue" />
+          </StyledLineChart>
+        </ChartCard>
       </Grid>
-    </>
+      <Grid size={{ xs: 12, md: 6 }}>
+        <ChartCard
+          chartHeight={250}
+          loading={loading}
+          period={periodLabel}
+          title={tDashboard("charts.avgOrderValue")}
+          value={
+            <Typography component="p" variant="h4">
+              {avgTotal === null ? "—" : formatMoney(avgTotal, currency)}
+            </Typography>
+          }
+        >
+          <StyledLineChart
+            sx={{ minHeight: 250 }}
+            hideLegend
+            grid={{ horizontal: true }}
+            margin={{ left: 0, bottom: 0 }}
+            series={[
+              {
+                area: true,
+                color: chartColor,
+                connectNulls: true,
+                curve: "linear",
+                data: avgValues,
+                id: "avg-order-value",
+                label: tDashboard("charts.avgOrderValue"),
+                showMark:
+                  avgValues.filter((value) => value !== null).length === 1,
+                valueFormatter: (value) =>
+                  value === null ? null : formatMoney(value, currency),
+              },
+            ]}
+            gradientId="avg-order-value"
+            xAxis={[
+              {
+                height: "auto",
+                data: trendLabels,
+                scaleType: "point",
+                tickInterval: (_, index) => (index + 1) % tickStep === 0,
+              },
+            ]}
+            yAxis={[moneyAxis]}
+          >
+            <AreaGradient color={chartColor} id="avg-order-value" />
+          </StyledLineChart>
+        </ChartCard>
+      </Grid>
+    </Grid>
   );
 };
 
