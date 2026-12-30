@@ -27,6 +27,8 @@ export const useDashboardCharts = (range?: DashboardRange) => {
   } as const;
 
   const countAxis = { tickMinStep: 1, valueFormatter: formatTick } as const;
+  // https://mui.com/x/react-charts/axis/#auto-sizing-axes
+  const countXAxis = { ...countAxis, height: "auto" } as const;
 
   const getTrendColors = (percent: number) => {
     const chipColor =
@@ -46,6 +48,7 @@ export const useDashboardCharts = (range?: DashboardRange) => {
   return {
     chartColor: theme.vars.palette.primary.main,
     countAxis,
+    countXAxis,
     getTrendColors,
     moneyAxis,
     periodLabel: range && tDashboard(`stats.period.${range}`),

@@ -335,6 +335,7 @@ test("shows the store's sales on the dashboard for the chosen period", async ({
   await expect(card("Revenue, Last 30 days")).toContainText("NT$210");
   await expect(card("Revenue, Last 30 days")).toContainText("1 order");
   await expect(card("Revenue")).toContainText("NT$210");
+  await expect(card("Revenue")).toContainText(/\d{2}\/\d{2}/);
   await expect(card("Average Order Value")).toContainText("NT$210");
   await expect(card("Total Orders")).toContainText("Last 30 days +1");
   await expect(card("Orders to Handle")).toContainText("Processing");

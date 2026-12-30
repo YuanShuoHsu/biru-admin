@@ -125,6 +125,7 @@ const RevenueTrend = ({
               gradientId="revenue"
               xAxis={[
                 {
+                  height: "auto",
                   data: trendLabels,
                   scaleType: "point",
                   tickInterval: (_, index) => (index + 1) % tickStep === 0,
@@ -171,6 +172,7 @@ const RevenueTrend = ({
               gradientId="avg-order-value"
               xAxis={[
                 {
+                  height: "auto",
                   data: trendLabels,
                   scaleType: "point",
                   tickInterval: (_, index) => (index + 1) % tickStep === 0,

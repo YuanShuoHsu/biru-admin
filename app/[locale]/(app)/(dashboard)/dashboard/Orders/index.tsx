@@ -49,7 +49,7 @@ const Orders = ({
   const tOrder = useTranslations("order");
   const tOrders = useTranslations("orders");
 
-  const { chartColor, countAxis, periodLabel, tickStep } =
+  const { chartColor, countAxis, countXAxis, periodLabel, tickStep } =
     useDashboardCharts(range);
 
   const reportPeriod =
@@ -141,6 +141,7 @@ const Orders = ({
               gradientId="peak-hours"
               xAxis={[
                 {
+                  height: "auto",
                   data: peakHours.map(({ label }) => label),
                   scaleType: "band",
                   tickInterval: (_, index) => index % 3 === 0,
@@ -181,7 +182,7 @@ const Orders = ({
                 },
               ]}
               gradientId="order-modes"
-              xAxis={[countAxis]}
+              xAxis={[countXAxis]}
               yAxis={[
                 {
                   data: modes.map(({ label }) => label),
@@ -217,7 +218,7 @@ const Orders = ({
                 },
               ]}
               gradientId="payment-methods"
-              xAxis={[countAxis]}
+              xAxis={[countXAxis]}
               yAxis={[
                 {
                   data: payments.map(({ label }) => label),
@@ -279,6 +280,7 @@ const Orders = ({
               gradientId="refunded-orders"
               xAxis={[
                 {
+                  height: "auto",
                   data: trendLabels,
                   scaleType: "point",
                   tickInterval: (_, index) => (index + 1) % tickStep === 0,
@@ -326,6 +328,7 @@ const Orders = ({
               gradientId="refund-reasons"
               xAxis={[
                 {
+                  height: "auto",
                   domainLimit: (_, max) => ({
                     min: 0,
                     max: Number(max) * 1.2,
@@ -366,7 +369,7 @@ const Orders = ({
                 },
               ]}
               gradientId="refunded-items"
-              xAxis={[countAxis]}
+              xAxis={[countXAxis]}
               yAxis={[
                 {
                   data: refundedItems.map(({ menuItemId }) => menuItemId),
