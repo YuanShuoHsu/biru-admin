@@ -7,17 +7,9 @@ import { storageStateOf } from "./auth";
 import { STORE_URL, getJson, test } from "./catalogItems";
 import { confirmDialog, fillDate, openFromRow } from "./dialogs";
 import { notifyPayment } from "./ecpay";
-import { createPickupOrder } from "./orders";
-
-const DAY = 24 * 60 * 60 * 1000;
+import { createPickupOrder, taipeiDate } from "./orders";
 
 const newCustomerName = () => `E2E ${randomUUID().slice(0, 8)}`;
-
-// 門市在台北；sv-SE 的日期格式就是 YYYY-MM-DD
-const taipeiDate = (days: number) =>
-  new Date(Date.now() + days * DAY).toLocaleDateString("sv-SE", {
-    timeZone: "Asia/Taipei",
-  });
 
 const statusOf = async (request: APIRequestContext, orderId: string) =>
   (
@@ -106,13 +98,13 @@ test("records a wallet payment that the owner refunds in the ECPay portal", asyn
   ).toBeVisible();
   await dialog.getByRole("combobox", { name: "Cookie" }).click();
   await page.getByRole("option", { exact: true, name: "2" }).click();
-  await expect(dialog.getByText("TWD 100", { exact: true })).toBeVisible();
+  await expect(dialog.getByText("NT$100", { exact: true })).toBeVisible();
   await dialog.getByRole("combobox", { name: "Refund reason" }).click();
   await page.getByRole("option", { name: "Customer cancelled" }).click();
   await dialog.getByRole("textbox", { name: "Note" }).fill("Called in");
   await confirmDialog(page, "Refund");
   await expect(
-    page.getByText(`Refunded TWD 100 for order ${order.orderNumber}`),
+    page.getByText(`Refunded NT$100 for order ${order.orderNumber}`),
   ).toBeVisible();
   expect(await statusOf(page.request, order.id)).toBe("OrderReturned");
 

@@ -39,6 +39,7 @@ import {
 import { styled } from "@mui/material/styles";
 
 import CashReceivedText from "@/app/[locale]/(app)/(dashboard)/orders/CashReceivedText";
+import OrderWaitChip from "@/app/[locale]/(app)/(dashboard)/orders/OrderWaitChip";
 import ServiceCalls from "@/app/[locale]/(app)/(dashboard)/orders/(tabs)/board/ServiceCalls";
 import MoreActionsMenu, { type MoreAction } from "@/components/MoreActionsMenu";
 import PrintJobChip from "@/components/PrintJobChip";
@@ -258,13 +259,20 @@ const OrdersBoard = ({
           ...order,
           primary: (
             <StyledStack direction="row">
-              <Typography variant="body1">{order.orderNumber}</Typography>
+              <Typography variant="h5">{order.orderNumber}</Typography>
               <Chip
                 color={MODE_COLORS[order.mode]}
                 label={modeLabel}
                 size="small"
                 variant="outlined"
               />
+              {(status === "OrderPaymentDue" ||
+                status === "OrderProcessing") && (
+                <OrderWaitChip order={order} size="small" />
+              )}
+              {order.isTrial && (
+                <Chip color="warning" label={tOrders("trial")} size="small" />
+              )}
               {order.invoice?.printJob && (
                 <PrintJobChip printJob={order.invoice.printJob} />
               )}
@@ -323,15 +331,22 @@ const OrdersBoard = ({
           ),
           actions: (
             <>
-              {advanceTransition && (
-                <Button
-                  loading={advancingOrderId === order.id}
-                  onClick={() => void handleAdvance(order, advanceTransition)}
-                  size="small"
-                  variant="contained"
+              {advanceTransition && status !== "OrderDelivered" && (
+                <Tooltip
+                  describeChild
+                  title={tOrders("board.advance.hint", {
+                    status: tOrders(`status.${advanceTransition.toStatus}`),
+                  })}
                 >
-                  {tOrders(`status.${advanceTransition.toStatus}`)}
-                </Button>
+                  <Button
+                    loading={advancingOrderId === order.id}
+                    onClick={() => void handleAdvance(order, advanceTransition)}
+                    size="small"
+                    variant="contained"
+                  >
+                    {tOrders(`board.advance.${status}`)}
+                  </Button>
+                </Tooltip>
               )}
               {actions.map(({ disabledReason, label, loading, onClick }) => (
                 <Tooltip key={label} title={disabledReason ?? ""}>
@@ -354,9 +369,9 @@ const OrdersBoard = ({
           ),
         };
       }),
-      size: { xs: 12, md: 7 },
+      size: { xs: 12, md: 13 / 3 },
       title: tOrders(`status.${status}`),
-      turnAfter: status === "OrderProcessing",
+      turnAfter: status === "OrderPickupAvailable",
     }));
   }, [
     advancingOrderId,

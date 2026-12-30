@@ -343,6 +343,13 @@
         "period": "同じ期間にこの食材を使用"
       }
     },
+    "transferredFrom": {
+      "label": "移動元"
+    },
+    "transfers": {
+      "notice": "このロットの一部は次の店舗へ移動済みです。相手にも知らせてください。ここに表示されるのは自店の注文だけです。",
+      "organizationName": "入庫先の店舗"
+    },
     "untracked": {
       "oversold": "{names}：帳簿上の在庫が不足していたため、一部の使用量はロットを特定できません。以下の結果は不完全な可能性があります。",
       "unlimitedStock": "{names}：在庫管理の対象外で使用記録がないため、注文を特定できません。入荷日とレシピをもとに手作業で確認してください。"
@@ -419,7 +426,8 @@
         "batch": "バッチ製造",
         "other": "その他（期首在庫、棚卸など）",
         "receipt": "入荷"
-      }
+      },
+      "transfer": "{store} から移動"
     },
     "unitCost": {
       "label": "仕入単価"
@@ -1060,7 +1068,10 @@
         "waste": "廃棄",
         "receive": "入荷",
         "hold": "ロットの使用停止",
-        "release": "使用停止の解除"
+        "release": "使用停止の解除",
+        "transferOut": "店舗間移動の出庫",
+        "transferIn": "店舗間移動の入庫",
+        "transferReturn": "店舗間移動の戻り"
       }
     },
     "unitCost": {
@@ -1077,6 +1088,153 @@
         "other": "その他"
       },
       "placeholder": "廃棄理由を選択してください"
+    }
+  },
+  "transfers": {
+    "actions": {
+      "cancel": {
+        "confirm": "この移動伝票を取り消しますか？食材はお店の元のロットに戻ります。",
+        "success": "移動伝票を取り消しました",
+        "title": "移動伝票を取り消す"
+      },
+      "create": {
+        "success": "出庫しました。相手店舗の検収を待っています",
+        "title": "食材を出庫する"
+      },
+      "label": "操作",
+      "receive": {
+        "success": "移動分を検収しました",
+        "title": "移動分を検収する"
+      },
+      "viewItems": {
+        "title": "明細を見る"
+      }
+    },
+    "cancelledAt": {
+      "label": "取消日時"
+    },
+    "cancelledByEmail": {
+      "label": "取消者のメール"
+    },
+    "cancelledByName": {
+      "label": "取消者"
+    },
+    "cost": {
+      "label": "原価"
+    },
+    "direction": {
+      "label": "区分",
+      "options": {
+        "in": "入庫",
+        "out": "出庫"
+      }
+    },
+    "form": {
+      "ingredient": {
+        "label": "食材"
+      },
+      "invoiceNotice": "同じ会社の店舗間で販売用の食材を移動する場合、統一発票の発行は不要です。別会社の店舗（加盟店など）への移動は販売とみなされるため、別途発票を発行してください。",
+      "items": {
+        "add": "品目を追加",
+        "duplicate": "同じ食材の同じロットは 1 行にまとめてください。",
+        "remove": "品目を削除",
+        "required": "食材を 1 つ以上追加してください。"
+      },
+      "lot": {
+        "auto": "期限の近いものから",
+        "label": "ロット"
+      },
+      "receivedIngredient": {
+        "label": "入庫先の食材",
+        "missing": "お店に同じ名前の食材がありません。入庫先を選ぶか、先に「食材」で単位が「{unit}」の食材を追加してください。"
+      },
+      "receivedQuantity": {
+        "exceeded": "検収数量は出庫数量を超えられません。多く届いた場合は、相手店舗に別の移動伝票を作成してもらってください。"
+      },
+      "sentItem": "{name}、出庫 {quantity}",
+      "shortageReason": {
+        "helperText": {
+          "damaged": "不足分は出庫元の店舗の廃棄として記録されます。",
+          "notSent": "不足分は出庫元の店舗の在庫に戻ります。"
+        },
+        "required": "検収数量が出庫数量より少ないため、理由を選んでください。"
+      },
+      "stock": "現在の在庫 {quantity}",
+      "toStore": {
+        "empty": "移動できる他の店舗がありません",
+        "label": "入庫先の店舗",
+        "required": "入庫先の店舗を選んでください。"
+      }
+    },
+    "held": {
+      "in": "出庫元の店舗がこの食材を使用停止にしました：{items}。使用せず、分けて保管し表示してください。検収後も使用停止のままです。",
+      "out": "この移動伝票には使用停止にしたロットが含まれています：{items}。相手店舗に通知済みです。取り消した場合も、戻った分は使用停止のままです。"
+    },
+    "itemCount": {
+      "label": "品目数"
+    },
+    "items": {
+      "label": "移動明細"
+    },
+    "label": "店舗間移動",
+    "lots": {
+      "expiresOn": "期限 {date}",
+      "noExpiry": "期限なし",
+      "opened": "開封済み",
+      "remaining": "残り {quantity}",
+      "supplierLotNumber": "ロット番号 {number}"
+    },
+    "note": {
+      "label": "出庫メモ"
+    },
+    "quantity": {
+      "label": "出庫数量"
+    },
+    "receivedAt": {
+      "label": "検収日時"
+    },
+    "receivedByEmail": {
+      "label": "検収者のメール"
+    },
+    "receivedByName": {
+      "label": "検収者"
+    },
+    "receivedNote": {
+      "label": "検収メモ"
+    },
+    "receivedQuantity": {
+      "label": "検収数量"
+    },
+    "sentAt": {
+      "label": "出庫日時"
+    },
+    "sentByEmail": {
+      "label": "出庫者のメール"
+    },
+    "sentByName": {
+      "label": "出庫者"
+    },
+    "shortageReason": {
+      "label": "不足の理由",
+      "options": {
+        "damaged": "輸送中の破損",
+        "notSent": "届いていない（出庫元に残っている）"
+      }
+    },
+    "status": {
+      "label": "状態",
+      "options": {
+        "cancelled": "取消済み",
+        "inTransit": "検収待ち",
+        "received": "検収済み"
+      }
+    },
+    "storeName": {
+      "label": "相手店舗"
+    },
+    "totalCost": {
+      "label": "原価合計",
+      "unavailable": "計算できません"
     }
   },
   "units": {

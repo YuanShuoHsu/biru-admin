@@ -2,15 +2,15 @@
   "actions": {
     "batchDeleteOrganization": {
       "cancel": {
-        "label": "Cancel Batch Delete Organizations"
+        "label": "Cancel Batch Delete Stores"
       },
       "submit": {
-        "confirm": "Are you sure you want to delete the following <bold>{count, plural, one {# organization} other {# organizations}}</bold>? Their members, menus, inventory, and other data will be deleted too. A platform admin can restore them within 30 days.",
-        "label": "Delete Selected Organizations ({count})",
-        "success": "Deleted {count, plural, one {# organization} other {# organizations}}",
-        "typeCount": "Type \"{count}\" to confirm the number of organizations to delete"
+        "confirm": "Are you sure you want to delete the following <bold>{count, plural, one {# store} other {# stores}}</bold>? Their members, menus, inventory, and other data will be deleted too. A platform admin can restore them within 30 days.",
+        "label": "Delete Selected Stores ({count})",
+        "success": "Deleted {count, plural, one {# store} other {# stores}}",
+        "typeCount": "Type \"{count}\" to confirm the number of stores to delete"
       },
-      "title": "Batch Delete Organizations"
+      "title": "Batch Delete Stores"
     },
     "closeOrganization": {
       "title": "Close store",
@@ -19,12 +19,12 @@
     },
     "createOrganization": {
       "success": "{name} created successfully",
-      "title": "Add organization"
+      "title": "Add store"
     },
     "deleteOrganization": {
       "confirm": "Are you sure you want to delete <bold>{name}</bold>? Its members, menus, inventory, and other data will be deleted too. A platform admin can restore it within 30 days.",
       "success": "{name} deleted successfully",
-      "title": "Delete organization",
+      "title": "Delete store",
       "typeName": "Type \"{name}\" to confirm"
     },
     "joinAsPlatformAdmin": {
@@ -36,8 +36,8 @@
     "leaveOrganization": {
       "confirm": "Are you sure you want to leave <bold>{name}</bold>?",
       "noAccess": "Your account does not have access to the admin panel. Please contact your administrator.",
-      "success": "You have left the organization successfully",
-      "title": "Leave organization"
+      "success": "You have left the store successfully",
+      "title": "Leave store"
     },
     "manageOrganization": {
       "title": "Manage"
@@ -49,7 +49,7 @@
     },
     "updateOrganization": {
       "success": "{name} updated successfully",
-      "title": "Edit organization"
+      "title": "Edit store"
     }
   },
   "address": {
@@ -78,6 +78,12 @@
       "label": "Street address",
       "placeholder": "Please enter your street address"
     }
+  },
+  "copySetup": {
+    "hint": "Copied only once. After that, each store changes its own and does not affect the other.",
+    "label": "Copy kitchen stations and shift types from a store",
+    "none": "Do not copy",
+    "success": "Copied {kitchenStations, plural, one {# kitchen station} other {# kitchen stations}} and {shiftTypes, plural, one {# shift type} other {# shift types}}"
   },
   "createdAt": "Created",
   "diningTables": {
@@ -210,10 +216,10 @@
       }
     },
     "diningRules": {
-      "description": "An A4 notice generated from the menu's name and description. Edit the content on the Menus page.",
+      "description": "Prints the dining guidelines shown at the top of the ordering page as an A4 notice. Edit them on the Menus page.",
       "download": "Download PDF",
-      "fileName": "dining-rules",
-      "label": "Dining rules notice"
+      "fileName": "dining-guidelines",
+      "label": "Dining guidelines notice"
     },
     "download": "Download",
     "driveThru": {
@@ -369,7 +375,7 @@
     "label": "Pending invitations",
     "role": "Role"
   },
-  "label": "Organizations",
+  "label": "Stores",
   "localBusiness": {
     "hasMap": {
       "helperText": "In Google Maps, choose Share → Embed a map → Copy HTML and paste it here, or paste just its src URL",
@@ -550,8 +556,8 @@
     }
   },
   "name": {
-    "label": "Organization name",
-    "placeholder": "Please enter your organization name"
+    "label": "Store name",
+    "placeholder": "Please enter your store name"
   },
   "opening": {
     "actions": {
@@ -561,7 +567,7 @@
       }
     },
     "comingSoon": {
-      "hint": "The storefront shows the store as coming soon. Customers cannot order, join the waitlist or buy prepaid tickets yet, while you prepare the menu and settings.",
+      "hint": "The storefront shows the store as coming soon. Customers cannot order, join the waitlist or buy prepaid tickets yet, while you prepare the menu and settings. Staff of this store can place trial orders.",
       "label": "Not open yet"
     },
     "label": "Opening",
@@ -569,6 +575,11 @@
       "empty": "Not set",
       "hint": "The store opens automatically on this day. Leave empty if undecided, and the storefront shows \"Coming soon\".",
       "label": "Opening date"
+    },
+    "trial": {
+      "action": "Open storefront",
+      "description": "Sign in to the storefront with the same account, or use a paired in-store tablet, to go through ordering, payment and printing before the store opens. Payments are really charged, an invoice is issued and stock is deducted, so refund the order when you finish testing. Refunded trial orders do not stay in revenue.",
+      "title": "Trial order"
     }
   },
   "operatingType": {
@@ -771,10 +782,10 @@
     },
     "purpose": {
       "label": "Purpose",
-      "order": "Ordering",
+      "order": "Ordering and waitlist",
       "waitlist": "Waitlist tickets",
       "helperText": {
-        "order": "Dine-in and takeout orders only; cannot take waitlist tickets",
+        "order": "Dine-in and takeout orders, plus waitlist tickets",
         "waitlist": "Waitlist tickets only; cannot place orders"
       }
     },

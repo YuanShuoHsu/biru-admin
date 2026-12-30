@@ -10,6 +10,7 @@ import {
   useAttendanceReviewCounts,
 } from "@/hooks/useAttendanceReviewCounts";
 import { useAuthNavItems } from "@/hooks/useAuth";
+import { useAwaitingTransferCount } from "@/hooks/useAwaitingTransferCount";
 import { useRoutes } from "@/hooks/useRoutes";
 import { useSession } from "@/hooks/useSession";
 
@@ -29,6 +30,13 @@ export const useNavChildren = (): Record<string, NavItem[]> => {
   const authChildren = useAuthNavItems();
   const { data: defaultOrganizationSlug = "" } = useDefaultOrganizationSlug();
   const reviewCounts = useAttendanceReviewCounts(defaultOrganizationSlug);
+
+  const canReadTransactions = hasRolePermission(memberRole, {
+    inventoryTransaction: ["read"],
+  });
+  const awaitingTransferCount = useAwaitingTransferCount(
+    canReadTransactions ? defaultOrganizationSlug : "",
+  );
 
   const attendanceGroups = useAttendanceNavGroups(
     defaultOrganizationSlug,
@@ -87,8 +95,14 @@ export const useNavChildren = (): Record<string, NavItem[]> => {
             navItem("/inventory/takeaway-packaging"),
           ]
         : []),
-      ...(hasRolePermission(memberRole, { inventoryTransaction: ["read"] })
-        ? [navItem("/inventory/receipts")]
+      ...(canReadTransactions
+        ? [
+            navItem("/inventory/receipts"),
+            {
+              ...navItem("/inventory/transfers"),
+              badge: awaitingTransferCount,
+            },
+          ]
         : []),
       ...(hasRolePermission(memberRole, { inventory: ["read"] })
         ? [navItem("/inventory/lot-trace"), navItem("/inventory/incidents")]

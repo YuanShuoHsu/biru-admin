@@ -326,7 +326,7 @@ test("records a monthly supplier bill, pays it and lists its input invoice", asy
       .getByRole("textbox", { name: "Total including tax" })
       .fill("315");
     await dialog.getByRole("textbox", { name: "Tax", exact: true }).fill("15");
-    await expect(dialog.getByRole("alert")).toContainText("TWD 15");
+    await expect(dialog.getByRole("alert")).toContainText("NT$15");
     await confirmDialog(page, "Record bill");
     await expect(page.getByText("Bill recorded")).toBeVisible();
     await expect(amounts("Invoice not received")).toContainText("Unpaid");

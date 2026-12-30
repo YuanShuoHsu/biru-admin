@@ -23,6 +23,8 @@ export type AdminOrderListResponse =
   components["schemas"]["AdminOrderListResponseDto"];
 export type KitchenOrderResponse =
   components["schemas"]["KitchenOrderResponseDto"];
+export type KitchenPreparationResponse =
+  components["schemas"]["KitchenPreparationResponseDto"];
 export type KitchenOrderItem = components["schemas"]["KitchenOrderItemDto"];
 export type PrepEstimate = components["schemas"]["PrepEstimateResponseDto"];
 export type PrepTimeResponse = components["schemas"]["PrepTimeResponseDto"];

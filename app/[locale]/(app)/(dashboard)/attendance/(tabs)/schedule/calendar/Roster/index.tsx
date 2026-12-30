@@ -9,6 +9,7 @@ import { STORE_TIMEZONE } from "@/constants/timezone";
 
 import { Add } from "@mui/icons-material";
 import {
+  Box,
   ButtonBase,
   Link,
   IconButton,
@@ -29,6 +30,7 @@ import type {
   AttendanceCalendarDayKinds,
   AttendanceEmployeeSummary,
   AttendanceOpenShift,
+  AttendanceOtherStoreShift,
   AttendanceRequest,
   AttendanceShift,
   AttendanceShiftDraft,
@@ -105,6 +107,14 @@ const EntryButton = styled(ButtonBase, {
   };
 });
 
+const OtherStoreBox = styled(Box)(({ theme }) => ({
+  border: `1px dotted ${theme.vars.palette.text.secondary}`,
+  borderRadius: theme.shape.borderRadius,
+  display: "flex",
+  flexDirection: "column",
+  padding: theme.spacing(0.5, 1),
+}));
+
 const DayPaper = styled(Paper)(({ theme }) => ({
   padding: theme.spacing(1.5),
 })) as typeof Paper;
@@ -142,6 +152,7 @@ interface RosterProps extends AttendanceCalendarDayKinds {
   onOpenShift: (shift: AttendanceShift) => void;
   onOpenStaffing: (day: AttendanceStaffingDay) => void;
   openShifts: AttendanceOpenShift[];
+  otherStoreShifts: AttendanceOtherStoreShift[];
   shifts: AttendanceShift[];
   staffing: AttendanceStaffingDay[];
 }
@@ -161,6 +172,7 @@ const Roster = ({
   onOpenShift,
   onOpenStaffing,
   openShifts,
+  otherStoreShifts,
   pendingSubstitutes,
   shifts,
   staffing,
@@ -266,7 +278,7 @@ const Roster = ({
       })),
   ];
 
-  const period = ({ endsAt, startsAt }: Entry) =>
+  const period = ({ endsAt, startsAt }: Pick<Entry, "endsAt" | "startsAt">) =>
     [startsAt, endsAt]
       .map((value) =>
         format.dateTime(new Date(value), "time", { timeZone: STORE_TIMEZONE }),
@@ -326,6 +338,25 @@ const Roster = ({
       </EntryButton>
     );
   };
+
+  const renderOtherStoreShift = (
+    shift: AttendanceOtherStoreShift,
+    showsName: boolean,
+  ) => (
+    <OtherStoreBox key={shift.id}>
+      {showsName && (
+        <Typography variant="subtitle2">
+          {nameOf(shift.employeeId, shift.employeeName)}
+        </Typography>
+      )}
+      <Typography color="textSecondary" variant="body2">
+        {period(shift)}
+      </Typography>
+      <Typography color="textSecondary" variant="caption">
+        {shift.organizationName}
+      </Typography>
+    </OtherStoreBox>
+  );
 
   return (
     <>
@@ -450,6 +481,15 @@ const Roster = ({
                           {cellEntries.map((entry) =>
                             renderEntry(entry, false),
                           )}
+                          {otherStoreShifts
+                            .filter(
+                              ({ employeeId, startsAt }) =>
+                                employeeId === id &&
+                                storeDate(startsAt) === date,
+                            )
+                            .map((shift) =>
+                              renderOtherStoreShift(shift, false),
+                            )}
                           {canCreate && !cellEntries.length && (
                             <Tooltip title={addLabel}>
                               <IconButton
@@ -516,6 +556,9 @@ const Roster = ({
                     {tAttendance("schedule.roster.empty")}
                   </Typography>
                 )}
+                {otherStoreShifts
+                  .filter(({ startsAt }) => storeDate(startsAt) === date)
+                  .map((shift) => renderOtherStoreShift(shift, true))}
                 {!!absences.length && (
                   <Typography color="textSecondary" variant="caption">
                     {format.list(

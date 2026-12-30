@@ -70,12 +70,10 @@ test("records a refill and a collection that comes up short", async ({
       await expect(dialog).toBeVisible({ timeout: 1_000 });
     }).toPass();
     await dialog
-      .getByRole("textbox", { name: "TWD 100", exact: true })
+      .getByRole("textbox", { name: "NT$100", exact: true })
       .fill("5");
-    await dialog
-      .getByRole("textbox", { name: "TWD 50", exact: true })
-      .fill("2");
-    await expect(dialog.getByText("Refill amount: TWD 600")).toBeVisible();
+    await dialog.getByRole("textbox", { name: "NT$50", exact: true }).fill("2");
+    await expect(dialog.getByText("Refill amount: NT$600")).toBeVisible();
     await confirmDialog(page, "Refill");
     await expect(
       page.getByRole("row").filter({ hasText: "Refill" }),
@@ -90,12 +88,12 @@ test("records a refill and a collection that comes up short", async ({
       .getByRole("textbox", { name: "Deposited Amount" })
       .fill("1150");
     await expect(
-      dialog.getByText("Deposited minus reported: TWD -50"),
+      dialog.getByText("Deposited minus reported: -NT$50"),
     ).toBeVisible();
     await dialog.getByRole("textbox", { name: "Note" }).fill("E2E short");
     await confirmDialog(page, "Collect Cash");
     await expect(
-      page.getByText("Collection recorded. Deposited minus reported: TWD -50"),
+      page.getByText("Collection recorded. Deposited minus reported: -NT$50"),
     ).toBeVisible();
   });
 

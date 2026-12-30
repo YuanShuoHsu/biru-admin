@@ -83,7 +83,6 @@ const OrganizationsSlugInvitations = ({
 
   const { slug } = useParams<{ slug: string }>();
 
-  const tCommon = useTranslations("common");
   const tInvitations = useTranslations("organizations.invitations");
   const tMembers = useTranslations("organizations.members");
   const tTeams = useTranslations("organizations.teams");
@@ -351,7 +350,7 @@ const OrganizationsSlugInvitations = ({
       },
       {
         field: "teamId",
-        headerName: `${tTeams("label")} ${tCommon("optional")}`,
+        headerName: tTeams("label"),
         renderCell: ({ row: { teamId } }: GridRenderCellParams<Invitation>) =>
           teamId ? (
             <Chip
@@ -398,7 +397,6 @@ const OrganizationsSlugInvitations = ({
       handleCancelInvitation,
       handleReinvite,
       isSelectMode,
-      tCommon,
       teams,
       tInvitations,
       tMembers,

@@ -9,6 +9,7 @@ import useSWR from "swr";
 import MoveReservationDialog, {
   MOVE_RESERVATION_FORM_ID,
 } from "./MoveReservationDialog";
+import OverdueReservationsAlert from "./OverdueReservationsAlert";
 
 import {
   storeToday,
@@ -478,6 +479,11 @@ const Reservations = ({
     <>
       <SpecialHoursAffectedAlert
         onProcessed={refresh}
+        organizationSlug={organizationSlug}
+      />
+      <OverdueReservationsAlert
+        date={date}
+        onDateSelect={(day) => changeDate(toStoreDate(day))}
         organizationSlug={organizationSlug}
       />
       {tables?.length === 0 && (

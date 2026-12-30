@@ -11,7 +11,7 @@
     "width": "宽 {value} m"
   },
   "elevatorFloors": "电梯楼层",
-  "empty": "此组织尚未建立店内配置。",
+  "empty": "此门店尚未建立店内配置。",
   "exitFullscreen": "退出全屏",
   "export": "导出 PNG",
   "floors": {

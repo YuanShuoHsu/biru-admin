@@ -178,13 +178,16 @@ const IngredientTransactions = ({
         headerName: tInventory("transactions.reason.label"),
         renderCell: ({
           formattedValue,
-          row: { receiptId },
+          row: { receiptId, transferId },
         }: GridRenderCellParams<InventoryTransaction>) =>
-          receiptId ? (
+          receiptId || transferId ? (
             <Link
-              href={getHref(`/inventory/receipts/${receiptId}`, {
-                organization: organizationSlug,
-              })}
+              href={getHref(
+                receiptId
+                  ? `/inventory/receipts/${receiptId}`
+                  : `/inventory/transfers/${transferId}`,
+                { organization: organizationSlug },
+              )}
             >
               {formattedValue}
             </Link>

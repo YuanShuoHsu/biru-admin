@@ -17,15 +17,24 @@ import { newStoreName, test } from "./stores";
 
 const ORGANIZATIONS_URL = `${API_URL}/api/organizations`;
 
-test("opens a store, renames it and deletes it", async ({ page }) => {
+test("opens a store, renames it and deletes it", async ({
+  page,
+  store: source,
+  storeAdmin,
+}) => {
   test.slow();
 
   const name = newStoreName();
+  const station = await storeAdmin.post(
+    `${ORGANIZATIONS_URL}/${source.slug}/kitchen-stations`,
+    { data: { name: "Bar" } },
+  );
+  expect(station.ok(), await station.text()).toBe(true);
   await page.goto("/en/organizations");
 
   await test.step("open", async () => {
-    const dialog = await openDialog(page, "Add organization");
-    await dialog.getByRole("textbox", { name: "Organization name" }).fill(name);
+    const dialog = await openDialog(page, "Add store");
+    await dialog.getByRole("textbox", { name: "Store name" }).fill(name);
     await dialog.getByRole("textbox", { name: "Slug" }).fill(name);
     await dialog.getByRole("textbox", { name: "Street address" }).fill("1 Rd");
     await dialog.getByRole("textbox", { name: "City / Town" }).fill("大園區");
@@ -34,7 +43,14 @@ test("opens a store, renames it and deletes it", async ({ page }) => {
       .fill("桃園市");
     await dialog.getByRole("combobox", { name: "Country" }).fill("(TW)");
     await page.getByRole("option", { name: /\(TW\)/ }).click();
-    await confirmDialog(page, "Add organization");
+    await dialog
+      .getByRole("combobox", { name: "Copy kitchen stations" })
+      .click();
+    await page.getByRole("option", { name: source.name }).click();
+    await confirmDialog(page, "Add store");
+    await expect(
+      page.getByText("Copied 1 kitchen station and 0 shift types"),
+    ).toBeVisible();
     await expect(rowOf(page, name).first()).toBeVisible();
 
     expect(
@@ -62,6 +78,9 @@ test("opens a store, renames it and deletes it", async ({ page }) => {
     await confirmDialog(page, "Edit opening settings");
     await expect(page.getByText("Coming soon", { exact: true })).toBeVisible();
     await expect(page.getByText("Not set")).toHaveCount(0);
+    await expect(
+      page.getByRole("link", { name: "Open storefront" }),
+    ).toHaveAttribute("href", new RegExp(`/en/order/pickup/${name}$`));
     expect(
       await getJson<OrganizationResponse>(
         page.request,
@@ -85,12 +104,10 @@ test("opens a store, renames it and deletes it", async ({ page }) => {
 
   const renamed = `${name} new`;
   await test.step("rename and change the slug", async () => {
-    const dialog = await openRowDialog(page, name, "Edit organization");
-    await dialog
-      .getByRole("textbox", { name: "Organization name" })
-      .fill(renamed);
+    const dialog = await openRowDialog(page, name, "Edit store");
+    await dialog.getByRole("textbox", { name: "Store name" }).fill(renamed);
     await dialog.getByRole("textbox", { name: "Slug" }).fill(`${name}-new`);
-    await confirmDialog(page, "Edit organization");
+    await confirmDialog(page, "Edit store");
     await expect(rowOf(page, renamed)).toContainText(`${name}-new`);
 
     // 舊網址的客人還找得到這間門市
@@ -106,7 +123,7 @@ test("opens a store, renames it and deletes it", async ({ page }) => {
   });
 
   await test.step("delete", async () => {
-    const dialog = await openRowDialog(page, renamed, "Delete organization");
+    const dialog = await openRowDialog(page, renamed, "Delete store");
     await dialog.getByRole("textbox").fill(name);
     await dialog.getByRole("button", { name: "Confirm" }).click();
     await expect(dialog.getByRole("textbox")).toHaveAttribute(
@@ -114,7 +131,7 @@ test("opens a store, renames it and deletes it", async ({ page }) => {
       "true",
     );
     await dialog.getByRole("textbox").fill(renamed);
-    await confirmDialog(page, "Delete organization");
+    await confirmDialog(page, "Delete store");
 
     await expect(rowOf(page, renamed)).toHaveCount(0);
     expect(
@@ -257,6 +274,15 @@ test("sets the operating type and ECPay merchants", async ({ page, store }) => {
     expect(await getJson(page.request, merchantsUrl)).toMatchObject({
       invoice: { configured: true, merchantId: "2000132" },
       payment: { configured: false, merchantId: null },
+    });
+  });
+
+  await test.step("remove the invoice merchant", async () => {
+    await openDialog(page, "Remove invoice merchant");
+    await confirmDialog(page, "Remove invoice merchant");
+    await expect(page.getByText("2000132", { exact: true })).toHaveCount(0);
+    expect(await getJson(page.request, merchantsUrl)).toMatchObject({
+      invoice: { configured: false, merchantId: null },
     });
   });
 });

@@ -932,6 +932,7 @@ const StoreLayout = ({
         </Stack>
       ),
       open: true,
+      showConfirm: false,
       title: tOrder("mode.dineIn.tableNumber.value", { tableNumber }),
     });
   };

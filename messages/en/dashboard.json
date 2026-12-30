@@ -4,7 +4,7 @@
     "totalOrders": "Total Orders",
     "totalUsers": "Total Users",
     "subscribedUsers": "{count} subscribed to the newsletter ({percent})",
-    "totalOrganizations": "Total Organizations",
+    "totalOrganizations": "Total Stores",
     "period": {
       "today": "Today",
       "yesterday": "Yesterday",
@@ -64,5 +64,12 @@
   "myShifts": {
     "empty": "No shifts scheduled",
     "next": "Next shift"
+  },
+  "today": {
+    "revenue": "Today's Revenue",
+    "activeOrders": "Orders to Handle",
+    "pendingRequests": "Requests to Review",
+    "lowStock": "Low-Stock Ingredients",
+    "current": "Right now"
   }
 }

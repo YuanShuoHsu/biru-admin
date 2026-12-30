@@ -414,26 +414,26 @@ const Suppliers = ({
       {
         field: "telephone",
         filterOperators: stringFilterOperators,
-        headerName: `${tInventory("suppliers.telephone.label")} ${tCommon("optional")}`,
+        headerName: tInventory("suppliers.telephone.label"),
         renderCell: renderEmptyableCell,
       },
       {
         field: "email",
         filterOperators: stringFilterOperators,
-        headerName: `${tInventory("suppliers.email.label")} ${tCommon("optional")}`,
+        headerName: tInventory("suppliers.email.label"),
         renderCell: renderEmptyableCell,
       },
       {
         field: "leadDays",
         filterOperators: numberFilterOperators,
-        headerName: `${tInventory("suppliers.leadDays.label")} ${tCommon("optional")}`,
+        headerName: tInventory("suppliers.leadDays.label"),
         renderCell: renderEmptyableCell,
         type: "number",
       },
       {
         field: "url",
         filterOperators: stringFilterOperators,
-        headerName: `${tInventory("suppliers.url.label")} ${tCommon("optional")}`,
+        headerName: tInventory("suppliers.url.label"),
         renderCell: ({ row: { url } }: GridRenderCellParams<Supplier>) =>
           url ? (
             <Link href={url} rel="noopener" target="_blank">
@@ -464,13 +464,13 @@ const Suppliers = ({
       {
         field: "taxId",
         filterOperators: stringFilterOperators,
-        headerName: `${tInventory("suppliers.taxId.label")} ${tCommon("optional")}`,
+        headerName: tInventory("suppliers.taxId.label"),
         renderCell: renderEmptyableCell,
       },
       {
         field: "paymentTerms",
         filterOperators: enumFilterOperators,
-        headerName: `${tInventory("suppliers.paymentTerms.label")} ${tCommon("optional")}`,
+        headerName: tInventory("suppliers.paymentTerms.label"),
         renderCell: ({
           row: { paymentTermDays, paymentTerms },
         }: GridRenderCellParams<Supplier>) =>
@@ -487,7 +487,7 @@ const Suppliers = ({
       {
         field: "ingredients",
         filterable: false,
-        headerName: `${tInventory("suppliers.ingredients.label")} ${tCommon("optional")}`,
+        headerName: tInventory("suppliers.ingredients.label"),
         sortable: false,
         renderCell: ({
           row: { ingredients: supplied },
@@ -511,7 +511,7 @@ const Suppliers = ({
       {
         field: "note",
         filterOperators: stringFilterOperators,
-        headerName: `${tInventory("suppliers.note.label")} ${tCommon("optional")}`,
+        headerName: tInventory("suppliers.note.label"),
         maxWidth: 320,
         renderCell: renderEmptyableCell,
       },

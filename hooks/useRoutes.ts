@@ -694,6 +694,20 @@ const routes: Route[] = [
       {
         children: [
           {
+            icon: SwapHoriz,
+            label: "inventory.transfers.items.label",
+            query: ["organization"],
+            segment: "[transferId]",
+          },
+        ],
+        icon: SwapHoriz,
+        label: "inventory.transfers.label",
+        query: ["organization", "page", "pageSize"],
+        segment: "transfers",
+      },
+      {
+        children: [
+          {
             icon: ManageSearch,
             label: "inventory.lotTrace.orders.label",
             query: ["organization", "page", "pageSize"],
@@ -787,6 +801,16 @@ const routes: Route[] = [
     icon: AutoStories,
     label: "bulletin.editor.label",
     segment: "handbook",
+  },
+  {
+    icon: PlaylistAddCheck,
+    label: "checklists.templates.brand.label",
+    segment: "checklist-templates",
+  },
+  {
+    icon: Gavel,
+    label: "menus.diningRules.label",
+    segment: "dining-rules",
   },
   {
     children: [

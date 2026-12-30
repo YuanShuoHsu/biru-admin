@@ -2,15 +2,15 @@
   "actions": {
     "batchDeleteOrganization": {
       "cancel": {
-        "label": "取消批量删除组织"
+        "label": "取消批量删除门店"
       },
       "submit": {
-        "confirm": "确定要删除以下 <bold>{count} 个组织</bold>吗？成员、菜单、库存等数据会一并删除，30 天内可由平台管理员还原。",
-        "label": "删除所选组织（{count}）",
-        "success": "已删除 {count} 个组织",
-        "typeCount": "请输入要删除的组织数量“{count}”以确认"
+        "confirm": "确定要删除以下 <bold>{count} 个门店</bold>吗？成员、菜单、库存等数据会一并删除，30 天内可由平台管理员还原。",
+        "label": "删除所选门店（{count}）",
+        "success": "已删除 {count} 个门店",
+        "typeCount": "请输入要删除的门店数量“{count}”以确认"
       },
-      "title": "批量删除组织"
+      "title": "批量删除门店"
     },
     "closeOrganization": {
       "title": "停业",
@@ -18,13 +18,13 @@
       "success": "{name} 已停业"
     },
     "createOrganization": {
-      "success": "成功新增组织 {name}",
-      "title": "新增组织"
+      "success": "成功新增门店 {name}",
+      "title": "新增门店"
     },
     "deleteOrganization": {
       "confirm": "确定要删除 <bold>{name}</bold> 吗？成员、菜单、库存等数据会一并删除，30 天内可由平台管理员还原。",
-      "success": "成功删除组织 {name}",
-      "title": "删除组织",
+      "success": "成功删除门店 {name}",
+      "title": "删除门店",
       "typeName": "请输入店名“{name}”以确认"
     },
     "joinAsPlatformAdmin": {
@@ -36,8 +36,8 @@
     "leaveOrganization": {
       "confirm": "确定要离开 <bold>{name}</bold> 吗？",
       "noAccess": "您的账号无权访问后台，请联系管理员",
-      "success": "成功离开组织",
-      "title": "离开组织"
+      "success": "成功离开门店",
+      "title": "离开门店"
     },
     "manageOrganization": {
       "title": "管理"
@@ -48,8 +48,8 @@
       "success": "{name} 已复业"
     },
     "updateOrganization": {
-      "success": "成功更新组织 {name}",
-      "title": "编辑组织"
+      "success": "成功更新门店 {name}",
+      "title": "编辑门店"
     }
   },
   "address": {
@@ -78,6 +78,12 @@
       "label": "街道地址",
       "placeholder": "请输入您的街道地址"
     }
+  },
+  "copySetup": {
+    "hint": "只复制这一次，之后两间店各自修改，不会互相影响。",
+    "label": "从现有门店复制工作站和班别",
+    "none": "不复制",
+    "success": "已复制 {kitchenStations} 个工作站和 {shiftTypes} 个班别"
   },
   "createdAt": "创建时间",
   "diningTables": {
@@ -210,10 +216,10 @@
       }
     },
     "diningRules": {
-      "description": "根据菜单的名称与说明生成 A4 告示，内容请到菜单页编辑。",
+      "description": "把点餐页最上面的用餐须知印成 A4 告示。内容到“菜单”页编辑。",
       "download": "下载 PDF",
-      "fileName": "用餐规定",
-      "label": "用餐规定告示"
+      "fileName": "用餐须知",
+      "label": "用餐须知告示"
     },
     "download": "下载",
     "driveThru": {
@@ -369,7 +375,7 @@
     "label": "待处理邀请",
     "role": "角色"
   },
-  "label": "组织",
+  "label": "门店",
   "localBusiness": {
     "hasMap": {
       "helperText": "在 Google 地图点击「分享」→「嵌入地图」→「复制 HTML」后粘贴，或只粘贴其中的 src 网址",
@@ -550,8 +556,8 @@
     }
   },
   "name": {
-    "label": "组织名称",
-    "placeholder": "请输入您的组织名称"
+    "label": "门店名称",
+    "placeholder": "请输入您的门店名称"
   },
   "opening": {
     "actions": {
@@ -561,7 +567,7 @@
       }
     },
     "comingSoon": {
-      "hint": "前台会显示即将开业，客人还不能点餐、候位和买预购券。菜单和其他设置可以先准备好。",
+      "hint": "前台会显示即将开业，客人还不能点餐、候位和买预购券。菜单和其他设置可以先准备好，本店店员可以先试点餐。",
       "label": "尚未开业"
     },
     "label": "开业",
@@ -569,6 +575,11 @@
       "empty": "未设置",
       "hint": "到了这天会自动开始营业。还没决定可以留空，前台会显示“即将开业”。",
       "label": "开业日"
+    },
+    "trial": {
+      "action": "前往前台",
+      "description": "在前台登录同一个账号，或用已绑定的店内平板，就能在开业前走完点餐、付款和出单。付款会真的扣款并开具发票，也会扣库存；测试完请到订单退款。退款后的试单不会留在营收里。",
+      "title": "试点餐"
     }
   },
   "operatingType": {
@@ -771,10 +782,10 @@
     },
     "purpose": {
       "label": "用途",
-      "order": "点餐",
+      "order": "点餐与排队取号",
       "waitlist": "排队取号",
       "helperText": {
-        "order": "只能堂食或外带点餐，不能取号",
+        "order": "可以堂食、外带点餐，也能取排队号码",
         "waitlist": "只能取排队号码，不能点餐"
       }
     },

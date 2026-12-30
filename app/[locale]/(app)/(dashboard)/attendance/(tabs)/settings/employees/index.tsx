@@ -160,7 +160,6 @@ const Employees = ({
   const format = useFormatter();
 
   const tAttendance = useTranslations("attendance");
-  const tCommon = useTranslations("common");
 
   const enumOptions = useMemo(
     () => getAttendanceEmployeeEnumOptions(tAttendance),
@@ -379,7 +378,7 @@ const Employees = ({
       {
         field: "jobTitle",
         filterOperators: stringFilterOperators,
-        headerName: `${tAttendance("jobTitle")} ${tCommon("optional")}`,
+        headerName: tAttendance("jobTitle"),
         renderCell: renderEmptyableCell,
         valueGetter: (_, row: AttendanceMember) => row.employee?.jobTitle,
       },
@@ -395,7 +394,7 @@ const Employees = ({
       {
         field: "terminatedAt",
         filterOperators: dateFilterOperators,
-        headerName: `${tAttendance("terminatedAt")} ${tCommon("optional")}`,
+        headerName: tAttendance("terminatedAt"),
         renderCell: renderEmptyableCell,
         valueGetter: (_, row: AttendanceMember) => row.employee?.terminatedAt,
         valueFormatter: (value: string | null | undefined) =>
@@ -580,7 +579,6 @@ const Employees = ({
       pathname,
       stringFilterOperators,
       tAttendance,
-      tCommon,
     ],
   );
 

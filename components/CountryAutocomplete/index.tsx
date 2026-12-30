@@ -9,11 +9,14 @@
 
 import match from "autosuggest-highlight/match";
 import parse from "autosuggest-highlight/parse";
+import { useFormatter, useLocale } from "next-intl";
 import React, { useRef, useState } from "react";
 
 import FlagImage from "@/components/FlagImage";
 
 import { countries } from "@/constants/countries";
+
+import { LocaleEnum } from "@/enums/Locale";
 
 import {
   Autocomplete,
@@ -102,13 +105,8 @@ const HighlightTypography = styled(Typography, {
   }),
 );
 
-const getCountryLabel = ({ label, code, phone }: CountryType) =>
+const getCountryLabel = ({ code, label, phone }: CountryType) =>
   `${label} (${code}) ${formatPhone(phone)}`;
-
-const filter = createFilterOptions<CountryType>({
-  // matchFrom: "start",
-  stringify: getCountryLabel,
-});
 
 interface CountryAutocompleteProps
   extends Omit<TextFieldProps, "onBlur" | "onChange"> {
@@ -126,10 +124,24 @@ const CountryAutocomplete = ({
   value: valueCode,
   ...textFieldProps
 }: CountryAutocompleteProps) => {
-  const options = [...countries].sort((a, b) =>
-    a.label[0].localeCompare(b.label[0]),
+  const format = useFormatter();
+  const locale = useLocale();
+  const isGrouped = locale === LocaleEnum.En;
+
+  // https://next-intl.dev/docs/usage/display-names
+  const localizedCountries = countries.map((country) => ({
+    ...country,
+    label: format.displayName(country.code, { type: "region" }),
+  }));
+  const options = localizedCountries.toSorted((a, b) =>
+    a.label.localeCompare(b.label, locale),
   );
-  const value = countries.find(({ code }) => code === valueCode) || null;
+  const filter = createFilterOptions<CountryType>({
+    stringify: (option) =>
+      `${getCountryLabel(option)} ${countries.find(({ code }) => code === option.code)?.label}`,
+  });
+  const value =
+    localizedCountries.find(({ code }) => code === valueCode) || null;
 
   const currentInputValue = value ? getCountryLabel(value) : "";
   const [inputValue, setInputValue] = useState(currentInputValue);
@@ -156,8 +168,10 @@ const CountryAutocomplete = ({
       }}
       fullWidth
       getOptionLabel={getCountryLabel}
-      groupBy={({ label }) =>
-        /[0-9]/.test(label[0]) ? "0-9" : label[0].toUpperCase()
+      groupBy={
+        isGrouped
+          ? ({ label }) => label.normalize("NFD")[0].toUpperCase()
+          : undefined
       }
       id="country-autocomplete"
       inputValue={inputValue}
