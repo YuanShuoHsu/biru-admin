@@ -7,3 +7,5 @@ allowBuilds:
   prisma: true
   sharp: true
   unrs-resolver: true
+patchedDependencies:
+  "@mui/system@9.5.0": patches/@mui__system@9.5.0.patch
