@@ -83,7 +83,6 @@ const StyledMenu = styled(Menu)(({ theme }) => ({
 }));
 
 const StyledListSubheader = styled(ListSubheader)(({ theme }) => ({
-  backgroundImage: "var(--Paper-overlay)",
   display: "flex",
   alignItems: "center",
 
@@ -246,7 +245,7 @@ const AccountMenu = () => {
         transformOrigin={{ horizontal: "right", vertical: "top" }}
       >
         {session && (
-          <StyledListSubheader>
+          <StyledListSubheader disableSticky>
             <ListItemIcon>
               <StyledListAvatar
                 alt={displayName}
