@@ -11,11 +11,13 @@ import Checklists from "./Checklists";
 import Coupons from "./Coupons";
 import Maintenance from "./Maintenance";
 import Menus, { type MenuItemSales } from "./Menus";
+import MoreCharts from "./MoreCharts";
 import MyShifts from "./MyShifts";
 import Orders from "./Orders";
 import Overview from "./Overview";
 import RefreshOnReturn from "./RefreshOnReturn";
 import Today, { type ActiveOrderCounts } from "./Today";
+import TodayShifts from "./TodayShifts";
 import UnreadBulletin from "./UnreadBulletin";
 import Waitlist from "./Waitlist";
 import {
@@ -63,6 +65,9 @@ import type { BreakEvenReportResponse } from "@/types/reports";
 import type { WaitlistStats, WaitlistStatusResponse } from "@/types/waitlist";
 
 import {
+  attendanceCalendarDate,
+  attendanceCalendarRange,
+  getAttendanceCalendarShifts,
   getAttendanceContext,
   getAttendancePunchableShifts,
   getAttendanceRequests,
@@ -432,6 +437,37 @@ const getMyShifts = async (
   };
 };
 
+const getTodayShifts = async (organizationSlug: string, init: RequestInit) => {
+  const { from, to } = attendanceCalendarRange("day", attendanceCalendarDate());
+
+  const shifts = await getAttendanceCalendarShifts(
+    organizationSlug,
+    from.toISOString(),
+    to.toISOString(),
+    init,
+  );
+
+  return shifts
+    .filter(({ status }) => status !== "cancelled")
+    .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+};
+
+interface TodayShiftsContentProps {
+  todayShifts: Promise<FetchResult<AttendanceShift[]>>;
+}
+
+const TodayShiftsContent = async ({
+  todayShifts: todayShiftsPromise,
+}: TodayShiftsContentProps) => {
+  const todayShiftsResult = await todayShiftsPromise;
+
+  if (todayShiftsResult.error) return <ErrorAlert />;
+
+  if (!todayShiftsResult.data.length) return null;
+
+  return <TodayShifts shifts={todayShiftsResult.data} />;
+};
+
 interface MyShiftsContentProps {
   myShifts: Promise<
     FetchResult<{
@@ -735,6 +771,11 @@ const DashboardContent = async ({
         ),
       ),
     };
+  const todayShifts = settle(
+    openOrganizationSlug && hasRolePermission(role, { shift: ["read"] })
+      ? getTodayShifts(openOrganizationSlug, fetchOptions)
+      : Promise.resolve([]),
+  );
   const breakEven = memberRole.then(({ data: role, error }) => {
     if (error) return { error };
 
@@ -788,6 +829,9 @@ const DashboardContent = async ({
           />
         </Suspense>
       )}
+      <Suspense>
+        <TodayShiftsContent todayShifts={todayShifts} />
+      </Suspense>
       {openOrganizationSlug && (
         <Suspense>
           <UnreadBulletinContent
@@ -827,39 +871,6 @@ const DashboardContent = async ({
           userStats={userStats}
         />
       </Suspense>
-      <Suspense fallback={<Orders loading range={range} />}>
-        <OrdersContent
-          elapsedBuckets={elapsedBuckets}
-          linkPeriod={linkPeriod}
-          orderStats={orderStats}
-          range={range}
-        />
-      </Suspense>
-      <Suspense fallback={<Menus loading range={range} />}>
-        <MenusContent
-          linkPeriod={linkPeriod}
-          orderMenu={orderMenu}
-          orderStats={orderStats}
-          range={range}
-          sales={sales}
-        />
-      </Suspense>
-      <Suspense fallback={<Coupons loading range={range} />}>
-        <CouponsContent
-          currency={currency}
-          elapsedBuckets={elapsedBuckets}
-          linkPeriod={linkPeriod}
-          orderStats={orderStats}
-          range={range}
-        />
-      </Suspense>
-      <Suspense>
-        <WaitlistContent
-          linkPeriod={linkPeriod}
-          range={range}
-          waitlist={waitlist}
-        />
-      </Suspense>
       <Suspense>
         <BreakEvenContent
           breakEven={breakEven}
@@ -867,6 +878,41 @@ const DashboardContent = async ({
           organizationSlug={organizationSlug}
         />
       </Suspense>
+      <MoreCharts>
+        <Suspense fallback={<Orders loading range={range} />}>
+          <OrdersContent
+            elapsedBuckets={elapsedBuckets}
+            linkPeriod={linkPeriod}
+            orderStats={orderStats}
+            range={range}
+          />
+        </Suspense>
+        <Suspense fallback={<Menus loading range={range} />}>
+          <MenusContent
+            linkPeriod={linkPeriod}
+            orderMenu={orderMenu}
+            orderStats={orderStats}
+            range={range}
+            sales={sales}
+          />
+        </Suspense>
+        <Suspense fallback={<Coupons loading range={range} />}>
+          <CouponsContent
+            currency={currency}
+            elapsedBuckets={elapsedBuckets}
+            linkPeriod={linkPeriod}
+            orderStats={orderStats}
+            range={range}
+          />
+        </Suspense>
+        <Suspense>
+          <WaitlistContent
+            linkPeriod={linkPeriod}
+            range={range}
+            waitlist={waitlist}
+          />
+        </Suspense>
+      </MoreCharts>
     </SectionsStack>
   );
 };
@@ -876,9 +922,6 @@ const DashboardPage = (props: DashboardPageProps) => (
     fallback={
       <SectionsStack>
         <Overview loading />
-        <Orders loading />
-        <Menus loading />
-        <Coupons loading />
       </SectionsStack>
     }
   >

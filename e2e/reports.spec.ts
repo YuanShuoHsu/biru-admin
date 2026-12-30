@@ -12,6 +12,7 @@ import {
   openFromRow,
   rowOf,
 } from "./dialogs";
+import { expandSection } from "./pages";
 import { test } from "./sales";
 import { json } from "./staff";
 
@@ -323,6 +324,7 @@ test("shows the store's sales on the dashboard for the chosen period", async ({
   await expect(card("Today's Revenue")).toContainText("NT$210");
   await expect(card("Orders to Handle")).toContainText("Processing");
   await expect(card("Low-Stock Ingredients")).toBeVisible();
+  await expandSection(page, "More charts");
   await expect(card("Top Items")).toContainText("Cookie");
   await expect(card("Break-even revenue")).toContainText("Not available yet");
 

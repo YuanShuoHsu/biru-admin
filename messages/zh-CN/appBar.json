@@ -6,6 +6,7 @@
     "platform": "平台",
     "store": "门店"
   },
+  "navigation": "主菜单",
   "languageSwitcher": "切换语言",
   "lightMode": "浅色模式",
   "switchMode": "切换模式",

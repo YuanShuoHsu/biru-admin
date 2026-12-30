@@ -70,6 +70,9 @@
     "activeOrders": "対応中の注文",
     "pendingRequests": "承認待ちの申請",
     "lowStock": "在庫が少ない食材",
-    "current": "現在"
-  }
+    "current": "現在",
+    "shifts": "本日の出勤",
+    "shiftsValue": "{count, number} 人"
+  },
+  "moreCharts": "その他のグラフ"
 }

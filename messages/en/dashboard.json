@@ -70,6 +70,9 @@
     "activeOrders": "Orders to Handle",
     "pendingRequests": "Requests to Review",
     "lowStock": "Low-Stock Ingredients",
-    "current": "Right now"
-  }
+    "current": "Right now",
+    "shifts": "Working Today",
+    "shiftsValue": "{count, number} {count, plural, one {person} other {people}}"
+  },
+  "moreCharts": "More charts"
 }

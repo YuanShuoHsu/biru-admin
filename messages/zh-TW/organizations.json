@@ -739,6 +739,12 @@
     "comingSoon": "即將開幕",
     "opensOn": "{date} 開幕"
   },
+  "tabGroup": {
+    "ordering": "點餐",
+    "payment": "金流",
+    "people": "人員",
+    "store": "門市"
+  },
   "tablets": {
     "label": "平板",
     "hint": "在店內平板打開下方的平板模式網址後，按「新增平板」輸入畫面上的 8 碼；也可以用手機掃描平板上的 QR code，會直接帶入代碼。",

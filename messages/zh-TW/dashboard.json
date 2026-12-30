@@ -70,6 +70,9 @@
     "activeOrders": "待處理訂單",
     "pendingRequests": "待審核申請",
     "lowStock": "低庫存食材",
-    "current": "目前"
-  }
+    "current": "目前",
+    "shifts": "今天上班",
+    "shiftsValue": "{count, number} 人"
+  },
+  "moreCharts": "更多圖表"
 }
