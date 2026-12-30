@@ -163,19 +163,6 @@
       "moveUp": "Move up",
       "remove": "Remove"
     },
-    "priceSpecification": {
-      "price": {
-        "helperText": "Applies only to stores that follow the brand price",
-        "label": "Brand sale price",
-        "placeholder": "Please enter the brand sale price"
-      },
-      "validFrom": {
-        "label": "Sale starts"
-      },
-      "validThrough": {
-        "label": "Sale ends"
-      }
-    },
     "recommendedSpiceLevel": {
       "helperText": "Only marked as recommended when ordering, not preselected; must be a spice option in this item's linked groups",
       "label": "Recommended spice level",

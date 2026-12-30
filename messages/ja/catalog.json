@@ -163,19 +163,6 @@
       "moveUp": "上へ移動",
       "remove": "削除"
     },
-    "priceSpecification": {
-      "price": {
-        "helperText": "ブランド価格に従う店舗にのみ適用されます",
-        "label": "ブランドセール価格",
-        "placeholder": "ブランドセール価格を入力してください"
-      },
-      "validFrom": {
-        "label": "セール開始"
-      },
-      "validThrough": {
-        "label": "セール終了"
-      }
-    },
     "recommendedSpiceLevel": {
       "helperText": "注文時に「おすすめ」と表示するだけで、自動では選択されません。この商品に紐づくグループで選べる辛さにしてください",
       "label": "おすすめの辛さ",
