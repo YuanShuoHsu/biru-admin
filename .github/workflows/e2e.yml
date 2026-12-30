@@ -120,6 +120,12 @@ jobs:
       ECPAY_INVOICE_MERCHANT_ID: e2e
       ECPAY_INVOICE_HASH_KEY: e2ee2ee2ee2ee2e1
       ECPAY_INVOICE_HASH_IV: e2ee2ee2ee2ee2e2
+      # 沒有人接這個網址：測試只收 foodpanda 的訂單，也確認菜單送不到時後台看得到原因
+      FOODPANDA_API_URL: http://localhost:3001/e2e-foodpanda
+      FOODPANDA_CHAIN_CODE: e2e
+      FOODPANDA_PASSWORD: e2e
+      FOODPANDA_USERNAME: e2e
+      FOODPANDA_WEBHOOK_SECRET: e2e-foodpanda-webhook-secret
       MAIL_PREVIEW: "true"
       S3_BUCKET: e2e
       PORT: "3001"
