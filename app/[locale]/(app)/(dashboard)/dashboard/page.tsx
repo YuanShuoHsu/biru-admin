@@ -10,6 +10,7 @@ import BreakEven from "./BreakEven";
 import Checklists from "./Checklists";
 import Coupons from "./Coupons";
 import CurrentStatus, { type ActiveOrderCounts } from "./CurrentStatus";
+import DashboardRangeToggle from "./DashboardRangeToggle";
 import Maintenance from "./Maintenance";
 import Menus, { type MenuItemSales } from "./Menus";
 import MyShifts from "./MyShifts";
@@ -815,6 +816,15 @@ const DashboardContent = async ({
   return (
     <SectionsStack className="group-has-data-pending:opacity-50">
       <RefreshOnReturn />
+      {currentStatus && (
+        <Suspense fallback={<CurrentStatus loading />}>
+          <CurrentStatusContent
+            {...currentStatus}
+            organizationSlug={openOrganizationSlug}
+          />
+        </Suspense>
+      )}
+      <DashboardRangeToggle organizationSlug={organizationSlug} range={range} />
       <Suspense fallback={<Overview isAdmin={isAdmin} loading range={range} />}>
         <OverviewContent
           currency={currency}
@@ -826,14 +836,6 @@ const DashboardContent = async ({
           userStats={userStats}
         />
       </Suspense>
-      {currentStatus && (
-        <Suspense fallback={<CurrentStatus loading />}>
-          <CurrentStatusContent
-            {...currentStatus}
-            organizationSlug={openOrganizationSlug}
-          />
-        </Suspense>
-      )}
       <Suspense>
         <TodayShiftsContent todayShifts={todayShifts} />
       </Suspense>
