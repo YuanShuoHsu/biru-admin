@@ -26,7 +26,9 @@ permissions:
 
 concurrency:
   group: e2e-admin-${{ github.ref }}
-  cancel-in-progress: true
+  # develop 只排隊不取消：平板只在 develop 跑，連續合併時才跑得完
+  # https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency
+  cancel-in-progress: ${{ github.ref != 'refs/heads/develop' }}
 
 jobs:
   changes:
