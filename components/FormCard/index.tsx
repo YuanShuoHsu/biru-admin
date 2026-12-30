@@ -47,8 +47,15 @@ export const StyledStackedListItem = styled(ListItem)(({ theme }) => ({
   ...listItemStyles(theme),
 
   [theme.breakpoints.down("sm")]: {
-    flexDirection: "column",
-    alignItems: "stretch",
+    flexWrap: "wrap",
+
+    "& .MuiListItemText-root": {
+      flexBasis: 0,
+    },
+
+    "& .MuiListItemSecondaryAction-root": {
+      width: "100%",
+    },
 
     "& .MuiListItemSecondaryAction-root .MuiButton-root": {
       width: "100%",
@@ -56,16 +63,24 @@ export const StyledStackedListItem = styled(ListItem)(({ theme }) => ({
   },
 }));
 
-export const StyledOutlinedListItem = styled(ListItem)(({ theme }) => ({
-  ...listItemStyles(theme),
+const outlinedStyles = (theme: Theme) => ({
   padding: theme.spacing(1.5),
   border: `1px solid ${theme.vars.palette.divider}`,
   borderRadius: theme.shape.borderRadius,
+});
+
+export const StyledOutlinedListItem = styled(ListItem)(({ theme }) => ({
+  ...listItemStyles(theme),
+  ...outlinedStyles(theme),
 }));
+
+export const StyledOutlinedStackedListItem = styled(StyledStackedListItem)(
+  ({ theme }) => outlinedStyles(theme),
+);
 
 export const StyledListItemText = styled(ListItemText)({
   "& .MuiListItemText-secondary": {
-    wordBreak: "break-all",
+    overflowWrap: "anywhere",
   },
 });
 
