@@ -232,7 +232,7 @@ test("a former employee can only correct past punches", async ({
   ).toHaveCount(0);
   await staffPage.goto(`/en/dashboard?organization=${store.slug}`);
   await expect(
-    staffPage.getByRole("heading", { name: "Total Orders" }),
+    staffPage.getByRole("heading", { name: "Handover notes to handle" }),
   ).toBeVisible();
   await expect(staffPage.getByText("Next shift")).toHaveCount(0);
   await staffPage.context().close();

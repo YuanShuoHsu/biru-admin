@@ -6,30 +6,18 @@ import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
-import BreakEven from "./BreakEven";
 import Checklists from "./Checklists";
-import Coupons from "./Coupons";
+import CurrentStatus, { type ActiveOrderCounts } from "./CurrentStatus";
 import Maintenance from "./Maintenance";
-import Menus, { type MenuItemSales } from "./Menus";
-import MoreCharts from "./MoreCharts";
 import MyShifts from "./MyShifts";
-import Orders from "./Orders";
-import Overview from "./Overview";
-import RefreshOnReturn from "./RefreshOnReturn";
-import Today, { type ActiveOrderCounts } from "./Today";
 import TodayShifts from "./TodayShifts";
 import UnreadBulletin from "./UnreadBulletin";
-import Waitlist from "./Waitlist";
-import {
-  DASHBOARD_RANGES,
-  type DashboardLinkPeriod,
-  type DashboardRange,
-  MAINTENANCE_DUE_WITHIN_DAYS,
-  resolveDashboardRange,
-} from "./definitions";
+import { MAINTENANCE_DUE_WITHIN_DAYS } from "./definitions";
 import { SectionsStack } from "./styled";
 
 import ErrorAlert from "@/components/ErrorAlert";
+
+import { Alert } from "@mui/material";
 
 import { redirect } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
@@ -39,12 +27,7 @@ import {
   isShiftStarted,
 } from "@/app/[locale]/(app)/(dashboard)/attendance/(tabs)/mine/shifts/definitions";
 import OpenHandoverNotes from "@/app/[locale]/(app)/(dashboard)/bulletin/(tabs)/OpenHandoverNotes";
-import {
-  MONTH_FORMAT,
-  storeToday,
-} from "@/app/[locale]/(app)/(dashboard)/reports/definitions";
 
-import type { UserStatsResponse } from "@/types/admins";
 import type { AttendanceShift } from "@/types/attendance";
 import type {
   Handbook,
@@ -53,16 +36,7 @@ import type {
 } from "@/types/bulletin";
 import type { ChecklistRun } from "@/types/checklists";
 import type { EquipmentMaintenanceDue } from "@/types/equipment";
-import type { OrderMenu } from "@/types/menus";
-import type {
-  AdminOrderBoardColumn,
-  MenuItemSalesResponse,
-  OrderStatsResponse,
-  OrderStatus,
-} from "@/types/orders";
-import type { OrganizationStats } from "@/types/organizations";
-import type { BreakEvenReportResponse } from "@/types/reports";
-import type { WaitlistStats, WaitlistStatusResponse } from "@/types/waitlist";
+import type { AdminOrderBoardColumn, OrderStatus } from "@/types/orders";
 
 import {
   attendanceCalendarDate,
@@ -79,14 +53,9 @@ import {
   getHandoverNotesPageUrl,
   getMyAnnouncementsUrl,
 } from "@/utils/bulletin";
-import {
-  getChangePercent,
-  getDashboardPeriod,
-  getMoneyTrend,
-  sumOf,
-} from "@/utils/dashboard";
 import { type FetchResult, fetcher, settle } from "@/utils/fetcher";
 import { getIngredients } from "@/utils/inventory";
+import { getHref } from "@/utils/href";
 import { getAdminOrderBoard } from "@/utils/orders";
 import { hasRolePermission } from "@/utils/organizations";
 import {
@@ -109,37 +78,23 @@ export const generateMetadata = async ({
   return { title: tDashboard("label") };
 };
 
-interface TodayContentProps {
+interface CurrentStatusContentProps {
   board: Promise<FetchResult<AdminOrderBoardColumn[]>>;
-  currency: string;
   lowStock: Promise<FetchResult<{ total: number }>>;
   organizationSlug: string;
   pendingRequests: Promise<FetchResult<number | null>>;
-  stats: Promise<FetchResult<OrderStatsResponse>>;
 }
 
-const TodayContent = async ({
+const CurrentStatusContent = async ({
   board: boardPromise,
-  currency,
   lowStock: lowStockPromise,
   organizationSlug,
   pendingRequests: pendingRequestsPromise,
-  stats: statsPromise,
-}: TodayContentProps) => {
-  const [boardResult, lowStockResult, pendingRequestsResult, statsResult] =
-    await Promise.all([
-      boardPromise,
-      lowStockPromise,
-      pendingRequestsPromise,
-      statsPromise,
-    ]);
+}: CurrentStatusContentProps) => {
+  const [boardResult, lowStockResult, pendingRequestsResult] =
+    await Promise.all([boardPromise, lowStockPromise, pendingRequestsPromise]);
 
-  if (
-    boardResult.error ||
-    lowStockResult.error ||
-    pendingRequestsResult.error ||
-    statsResult.error
-  )
+  if (boardResult.error || lowStockResult.error || pendingRequestsResult.error)
     return <ErrorAlert />;
 
   const countOrders = (status: OrderStatus) =>
@@ -153,262 +108,12 @@ const TodayContent = async ({
   };
 
   return (
-    <Today
+    <CurrentStatus
       activeOrders={activeOrders}
-      currency={currency}
       lowStockCount={lowStockResult.data.total}
-      orderCount={sumOf(statsResult.data.buckets.map(({ orders }) => orders))}
       organizationSlug={organizationSlug}
       pendingRequestCount={pendingRequestsResult.data ?? undefined}
-      revenue={sumOf(
-        statsResult.data.buckets.map(({ revenue }) => revenue ?? 0),
-      )}
     />
-  );
-};
-
-interface OverviewContentProps {
-  currency: string;
-  elapsedBuckets: number;
-  isAdmin: boolean;
-  linkPeriod: DashboardLinkPeriod;
-  orderStats: Promise<FetchResult<OrderStatsResponse | null>>;
-  organizationStats: Promise<FetchResult<OrganizationStats>>;
-  range: DashboardRange;
-  userStats: Promise<FetchResult<UserStatsResponse | null>>;
-}
-
-const OverviewContent = async ({
-  currency,
-  elapsedBuckets,
-  isAdmin,
-  linkPeriod,
-  orderStats: orderStatsPromise,
-  organizationStats: organizationStatsPromise,
-  range,
-  userStats: userStatsPromise,
-}: OverviewContentProps) => {
-  const [userStatsResult, organizationStatsResult, orderStatsResult] =
-    await Promise.all([
-      userStatsPromise,
-      organizationStatsPromise,
-      orderStatsPromise,
-    ]);
-
-  if (
-    userStatsResult.error ||
-    organizationStatsResult.error ||
-    orderStatsResult.error
-  )
-    return <ErrorAlert />;
-
-  const userStats = userStatsResult.data;
-  const organizationStats = organizationStatsResult.data;
-  const orderStats = orderStatsResult.data;
-
-  const orderBuckets = orderStats?.buckets ?? [];
-
-  const ordersTrendData = orderBuckets.length
-    ? orderBuckets.map(({ orders }) => orders)
-    : Array<number>(DASHBOARD_RANGES[range].buckets).fill(0);
-  const usersTrendData = (userStats?.buckets ?? []).map(({ users }) => users);
-  const organizationsTrendData = organizationStats.buckets.map(
-    ({ organizations }) => organizations,
-  );
-
-  return (
-    <Overview
-      currency={currency}
-      elapsedBuckets={elapsedBuckets}
-      isAdmin={isAdmin}
-      linkPeriod={linkPeriod}
-      range={range}
-      trendStarts={organizationStats.buckets.map(({ start }) => start)}
-      stats={{
-        totalUsers: userStats?.total ?? null,
-        subscribedUsers: userStats?.subscribed ?? null,
-        totalOrganizations: organizationStats.total,
-        totalOrders: orderStats?.lifetimeOrders ?? 0,
-        ordersTrend: {
-          data: ordersTrendData,
-          percent: getChangePercent(
-            orderStats?.previous.orders ?? 0,
-            sumOf(ordersTrendData),
-          ),
-        },
-        revenueTrend: getMoneyTrend(orderStats, "revenue"),
-        usersTrend: userStats && {
-          data: usersTrendData,
-          percent: getChangePercent(userStats.previous, sumOf(usersTrendData)),
-        },
-        organizationsTrend: {
-          data: organizationsTrendData,
-          percent: getChangePercent(
-            organizationStats.previous,
-            sumOf(organizationsTrendData),
-          ),
-        },
-      }}
-    />
-  );
-};
-
-interface OrdersContentProps {
-  elapsedBuckets: number;
-  linkPeriod: DashboardLinkPeriod;
-  orderStats: Promise<FetchResult<OrderStatsResponse | null>>;
-  range: DashboardRange;
-}
-
-const OrdersContent = async ({
-  elapsedBuckets,
-  linkPeriod,
-  orderStats: orderStatsPromise,
-  range,
-}: OrdersContentProps) => {
-  const orderStatsResult = await orderStatsPromise;
-
-  if (orderStatsResult.error) return <ErrorAlert />;
-
-  return (
-    <Orders
-      elapsedBuckets={elapsedBuckets}
-      linkPeriod={linkPeriod}
-      orderStats={orderStatsResult.data}
-      range={range}
-    />
-  );
-};
-
-interface MenusContentProps {
-  linkPeriod: DashboardLinkPeriod;
-  orderMenu: Promise<FetchResult<OrderMenu | null>>;
-  orderStats: Promise<FetchResult<OrderStatsResponse | null>>;
-  range: DashboardRange;
-  sales: Promise<FetchResult<MenuItemSalesResponse[]>>;
-}
-
-const MenusContent = async ({
-  linkPeriod,
-  orderMenu: orderMenuPromise,
-  orderStats: orderStatsPromise,
-  range,
-  sales: salesPromise,
-}: MenusContentProps) => {
-  const [orderMenuResult, orderStatsResult, salesResult] = await Promise.all([
-    orderMenuPromise,
-    orderStatsPromise,
-    salesPromise,
-  ]);
-
-  if (orderMenuResult.error || orderStatsResult.error || salesResult.error)
-    return <ErrorAlert />;
-
-  const orderMenu = orderMenuResult.data;
-  const sales = salesResult.data;
-
-  const menuItems = (orderMenu?.sections || []).flatMap(
-    ({ menuItems }) => menuItems,
-  );
-  const nameByMenuItemId = new Map(menuItems.map(({ id, name }) => [id, name]));
-
-  const soldItems = sales.filter(({ sold }) => sold > 0);
-
-  const topItems: MenuItemSales[] = soldItems
-    .sort((a, b) => b.sold - a.sold)
-    .slice(0, 10)
-    .map(({ menuItemId, menuItemName, sold }) => ({
-      id: menuItemId,
-      name: nameByMenuItemId.get(menuItemId) ?? menuItemName,
-      quantity: sold,
-    }));
-
-  const soldByMenuItemId = new Map(
-    soldItems.map(({ menuItemId, sold }) => [menuItemId, sold]),
-  );
-
-  const topItemIds = new Set(topItems.map(({ id }) => id));
-
-  const slowItems: MenuItemSales[] = menuItems
-    .filter(({ id }) => !topItemIds.has(id))
-    .map(({ id, name }) => ({
-      id,
-      name,
-      quantity: soldByMenuItemId.get(id) || 0,
-    }))
-    .sort((a, b) => a.quantity - b.quantity)
-    .slice(0, 10);
-
-  return (
-    <Menus
-      linkPeriod={linkPeriod}
-      orderStats={orderStatsResult.data}
-      range={range}
-      slowItems={slowItems}
-      topItems={topItems}
-    />
-  );
-};
-
-interface CouponsContentProps {
-  currency: string;
-  elapsedBuckets: number;
-  linkPeriod: DashboardLinkPeriod;
-  orderStats: Promise<FetchResult<OrderStatsResponse | null>>;
-  range: DashboardRange;
-}
-
-const CouponsContent = async ({
-  currency,
-  elapsedBuckets,
-  linkPeriod,
-  orderStats: orderStatsPromise,
-  range,
-}: CouponsContentProps) => {
-  const orderStatsResult = await orderStatsPromise;
-
-  if (orderStatsResult.error) return <ErrorAlert />;
-
-  return (
-    <Coupons
-      currency={currency}
-      elapsedBuckets={elapsedBuckets}
-      linkPeriod={linkPeriod}
-      orderStats={orderStatsResult.data}
-      range={range}
-    />
-  );
-};
-
-interface WaitlistContentProps {
-  linkPeriod: DashboardLinkPeriod;
-  range: DashboardRange;
-  waitlist: Promise<
-    [
-      FetchResult<WaitlistStats | null>,
-      FetchResult<WaitlistStatusResponse | null>,
-    ]
-  >;
-}
-
-const WaitlistContent = async ({
-  linkPeriod,
-  range,
-  waitlist: waitlistPromise,
-}: WaitlistContentProps) => {
-  const [waitlistStatsResult, waitlistStatusResult] = await waitlistPromise;
-
-  if (waitlistStatsResult.error || waitlistStatusResult.error)
-    return <ErrorAlert />;
-
-  const waitlistStats = waitlistStatsResult.data;
-  const waitlistStatus = waitlistStatusResult.data;
-
-  if (!waitlistStats || !(waitlistStatus?.enabled || waitlistStats.total))
-    return null;
-
-  return (
-    <Waitlist linkPeriod={linkPeriod} range={range} waitlist={waitlistStats} />
   );
 };
 
@@ -584,40 +289,19 @@ const MaintenanceContent = async ({
   return <Maintenance dueTasks={dueTasksResult.data} />;
 };
 
-interface BreakEvenContentProps {
-  breakEven: Promise<FetchResult<BreakEvenReportResponse | null>>;
-  currency: string;
-  organizationSlug: string;
-}
-
-const BreakEvenContent = async ({
-  breakEven: breakEvenPromise,
-  currency,
-  organizationSlug,
-}: BreakEvenContentProps) => {
-  const breakEvenResult = await breakEvenPromise;
-
-  if (breakEvenResult.error) return <ErrorAlert />;
-
-  if (!breakEvenResult.data) return null;
-
-  return (
-    <BreakEven
-      breakEven={breakEvenResult.data}
-      currency={currency}
-      organizationSlug={organizationSlug}
-    />
-  );
-};
-
 const DashboardContent = async ({
   params,
   searchParams,
 }: DashboardPageProps) => {
-  const [cookieStore, { locale }, { organization = "", range: rangeParam }] =
+  const [cookieStore, { locale }, { organization = "", range }] =
     await Promise.all([cookies(), params, searchParams]);
 
-  const range = resolveDashboardRange(rangeParam);
+  // 每日摘要信與通知的連結帶期間，要開營運數據
+  if (range)
+    redirect({
+      href: getHref("/dashboard/stats", { organization, range }),
+      locale,
+    });
 
   const fetchOptions = {
     headers: {
@@ -633,31 +317,23 @@ const DashboardContent = async ({
 
   if (organization && !selectedOrganization) notFound();
 
-  if (selectedOrganization && organization !== selectedOrganization.slug) {
-    const params = new URLSearchParams({
-      organization: selectedOrganization.slug,
-      range,
+  if (selectedOrganization && organization !== selectedOrganization.slug)
+    redirect({
+      href: getHref("/dashboard", { organization: selectedOrganization.slug }),
+      locale,
     });
-
-    redirect({ href: `/dashboard?${params.toString()}`, locale });
-  }
 
   const organizationSlug = selectedOrganization?.slug ?? "";
   const resolvedOrganizationId = selectedOrganization?.id;
-  const currency = selectedOrganization?.currency ?? "";
-
-  const { elapsedBuckets, periodStart, periodEnd, since, statsQuery, until } =
-    getDashboardPeriod(range);
-  const linkPeriod = { organization: organizationSlug, since, until };
+  const openOrganizationSlug = selectedOrganization?.closedAt
+    ? ""
+    : organizationSlug;
 
   const myShifts = settle(
     selectedOrganization && !selectedOrganization.closedAt
       ? getMyShifts(selectedOrganization, fetchOptions)
       : Promise.resolve(null),
   );
-  const openOrganizationSlug = selectedOrganization?.closedAt
-    ? ""
-    : organizationSlug;
   const announcements = settle(
     openOrganizationSlug
       ? fetcher<MyAnnouncement[]>(
@@ -682,44 +358,6 @@ const DashboardContent = async ({
         )
       : Promise.resolve(null),
   );
-  const userStats = settle(
-    isAdmin
-      ? fetcher<UserStatsResponse>(
-          `/api/users/stats?${statsQuery}`,
-          fetchOptions,
-        )
-      : Promise.resolve(null),
-  );
-  const organizationStats = settle(
-    fetcher<OrganizationStats>(
-      `/api/users/me/organization-stats?${statsQuery}`,
-      fetchOptions,
-    ),
-  );
-  const orderStats = settle(
-    organizationSlug
-      ? fetcher<OrderStatsResponse>(
-          `/api/organizations/${organizationSlug}/order-stats?${statsQuery}`,
-          fetchOptions,
-        )
-      : Promise.resolve(null),
-  );
-  const orderMenu = settle(
-    resolvedOrganizationId
-      ? fetcher<OrderMenu | null>(
-          `/api/organizations/${resolvedOrganizationId}/order-menu?lang=${locale}`,
-          fetchOptions,
-        )
-      : Promise.resolve(null),
-  );
-  const sales = settle(
-    organizationSlug
-      ? fetcher<MenuItemSalesResponse[]>(
-          `/api/organizations/${organizationSlug}/menu-item-sales?since=${periodStart.toISOString()}&until=${periodEnd.toISOString()}`,
-          fetchOptions,
-        )
-      : Promise.resolve([]),
-  );
   const checklistRuns = settle(
     organizationSlug && !selectedOrganization?.closedAt
       ? fetcher<ChecklistRun[]>(
@@ -741,8 +379,11 @@ const DashboardContent = async ({
       ? getMemberRole(resolvedOrganizationId)
       : Promise.resolve(null),
   );
-  const { data: role } = await memberRole;
-  const today = openOrganizationSlug &&
+  const [{ data: role }, tDashboard] = await Promise.all([
+    memberRole,
+    getTranslations("dashboard"),
+  ]);
+  const currentStatus = openOrganizationSlug &&
     (isAdmin || hasRolePermission(role, { revenue: ["read"] })) && {
       board: settle(getAdminOrderBoard(openOrganizationSlug, fetchOptions)),
       lowStock: settle(
@@ -757,73 +398,37 @@ const DashboardContent = async ({
             )
           : Promise.resolve(null),
       ),
-      stats: settle(
-        fetcher<OrderStatsResponse>(
-          `/api/organizations/${openOrganizationSlug}/order-stats?${getDashboardPeriod("today").statsQuery}`,
-          fetchOptions,
-        ),
-      ),
     };
   const todayShifts = settle(
     openOrganizationSlug && hasRolePermission(role, { shift: ["read"] })
       ? getTodayShifts(openOrganizationSlug, fetchOptions)
       : Promise.resolve([]),
   );
-  const breakEven = memberRole.then(({ data: role, error }) => {
-    if (error) return { error };
-
-    return settle(
-      organizationSlug &&
-        !selectedOrganization?.closedAt &&
-        (isAdmin || hasRolePermission(role, { operatingCost: ["read"] }))
-        ? fetcher<BreakEvenReportResponse>(
-            `/api/organizations/${organizationSlug}/reports/break-even?month=${storeToday().format(MONTH_FORMAT)}&limit=1`,
-            { headers: { ...fetchOptions.headers, "Accept-Language": locale } },
-          )
-        : Promise.resolve(null),
-    );
-  });
-  const waitlist = memberRole.then(({ data: memberRole, error }) => {
-    if (error) return Promise.all([{ error }, { error }]);
-
-    const canViewWaitlist =
-      !!organizationSlug &&
-      (isAdmin || hasRolePermission(memberRole, { waitlist: ["read"] }));
-
-    return Promise.all([
-      settle(
-        canViewWaitlist
-          ? fetcher<WaitlistStats>(
-              `/api/organizations/${organizationSlug}/waitlist/stats?since=${periodStart.toISOString()}&until=${periodEnd.toISOString()}`,
-              fetchOptions,
-            )
-          : Promise.resolve(null),
-      ),
-      settle(
-        canViewWaitlist
-          ? fetcher<WaitlistStatusResponse>(
-              `/api/organizations/${organizationSlug}/waitlist`,
-              fetchOptions,
-            )
-          : Promise.resolve(null),
-      ),
-    ]);
-  });
 
   return (
-    <SectionsStack className="group-has-data-pending:opacity-50">
-      <RefreshOnReturn />
-      {today && (
-        <Suspense fallback={<Today loading />}>
-          <TodayContent
-            {...today}
-            currency={currency}
+    <SectionsStack>
+      {!openOrganizationSlug && (
+        <Alert severity="info">{tDashboard("today.empty")}</Alert>
+      )}
+      {currentStatus && (
+        <Suspense fallback={<CurrentStatus loading />}>
+          <CurrentStatusContent
+            {...currentStatus}
             organizationSlug={openOrganizationSlug}
           />
         </Suspense>
       )}
       <Suspense>
-        <TodayShiftsContent todayShifts={todayShifts} />
+        <ChecklistsContent checklistRuns={checklistRuns} />
+      </Suspense>
+      <Suspense>
+        <HandoverNotesContent
+          handoverNotes={handoverNotes}
+          organizationSlug={organizationSlug}
+        />
+      </Suspense>
+      <Suspense>
+        <MaintenanceContent dueTasks={maintenanceDueTasks} />
       </Suspense>
       {openOrganizationSlug && (
         <Suspense>
@@ -841,71 +446,8 @@ const DashboardContent = async ({
         />
       </Suspense>
       <Suspense>
-        <ChecklistsContent checklistRuns={checklistRuns} />
+        <TodayShiftsContent todayShifts={todayShifts} />
       </Suspense>
-      <Suspense>
-        <HandoverNotesContent
-          handoverNotes={handoverNotes}
-          organizationSlug={organizationSlug}
-        />
-      </Suspense>
-      <Suspense>
-        <MaintenanceContent dueTasks={maintenanceDueTasks} />
-      </Suspense>
-      <Suspense fallback={<Overview isAdmin={isAdmin} loading range={range} />}>
-        <OverviewContent
-          currency={currency}
-          elapsedBuckets={elapsedBuckets}
-          isAdmin={isAdmin}
-          linkPeriod={linkPeriod}
-          orderStats={orderStats}
-          organizationStats={organizationStats}
-          range={range}
-          userStats={userStats}
-        />
-      </Suspense>
-      <Suspense>
-        <BreakEvenContent
-          breakEven={breakEven}
-          currency={currency}
-          organizationSlug={organizationSlug}
-        />
-      </Suspense>
-      <MoreCharts>
-        <Suspense fallback={<Orders loading range={range} />}>
-          <OrdersContent
-            elapsedBuckets={elapsedBuckets}
-            linkPeriod={linkPeriod}
-            orderStats={orderStats}
-            range={range}
-          />
-        </Suspense>
-        <Suspense fallback={<Menus loading range={range} />}>
-          <MenusContent
-            linkPeriod={linkPeriod}
-            orderMenu={orderMenu}
-            orderStats={orderStats}
-            range={range}
-            sales={sales}
-          />
-        </Suspense>
-        <Suspense fallback={<Coupons loading range={range} />}>
-          <CouponsContent
-            currency={currency}
-            elapsedBuckets={elapsedBuckets}
-            linkPeriod={linkPeriod}
-            orderStats={orderStats}
-            range={range}
-          />
-        </Suspense>
-        <Suspense>
-          <WaitlistContent
-            linkPeriod={linkPeriod}
-            range={range}
-            waitlist={waitlist}
-          />
-        </Suspense>
-      </MoreCharts>
     </SectionsStack>
   );
 };
@@ -914,7 +456,7 @@ const DashboardPage = (props: DashboardPageProps) => (
   <Suspense
     fallback={
       <SectionsStack>
-        <Overview loading />
+        <CurrentStatus loading />
       </SectionsStack>
     }
   >

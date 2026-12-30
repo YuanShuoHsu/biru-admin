@@ -29,10 +29,10 @@ const TodayShifts = ({ shifts }: TodayShiftsProps) => {
         <ChartCard
           href={navItem("/attendance/schedule/calendar").to}
           period={tDashboard("stats.period.today")}
-          title={tDashboard("today.shifts")}
+          title={tDashboard("todayShifts.label")}
           value={
             <Typography component="p" variant="h4">
-              {tDashboard("today.shiftsValue", {
+              {tDashboard("todayShifts.value", {
                 count: new Set(shifts.map(({ employeeId }) => employeeId)).size,
               })}
             </Typography>

@@ -110,6 +110,7 @@ const Waitlist = ({ linkPeriod, range, waitlist }: WaitlistProps) => {
               gradientId="waitlist-outcomes"
               xAxis={[
                 {
+                  height: "auto",
                   // 長條外側的百分比畫在繪圖區的 clip-path 內，不留空間最長那條的標籤會被裁掉
                   domainLimit: (_, max) => ({
                     min: 0,
@@ -155,6 +156,7 @@ const Waitlist = ({ linkPeriod, range, waitlist }: WaitlistProps) => {
               gradientId="waitlist-hourly"
               xAxis={[
                 {
+                  height: "auto",
                   data: hourly.map(({ label }) => label),
                   scaleType: "band",
                   tickInterval: (_, index) => index % 3 === 0,

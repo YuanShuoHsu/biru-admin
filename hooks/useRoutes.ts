@@ -70,6 +70,7 @@ import {
   HourglassTop,
   HowToReg,
   Inbox,
+  Insights,
   Inventory,
   Inventory2,
   Kitchen,
@@ -209,9 +210,17 @@ const recipeRoute: Route = {
 
 const routes: Route[] = [
   {
+    children: [
+      {
+        icon: Insights,
+        label: "dashboard.tabs.stats",
+        query: ["organization", "range"],
+        segment: "stats",
+      },
+    ],
     icon: Dashboard,
     label: "dashboard.label",
-    query: ["organization", "range"],
+    query: ["organization"],
     segment: "dashboard",
   },
   {

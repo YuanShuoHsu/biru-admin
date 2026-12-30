@@ -45,7 +45,7 @@ const Coupons = ({
 
   const {
     chartColor,
-    countAxis,
+    countXAxis,
     moneyAxis,
     periodLabel,
     tickStep,
@@ -111,6 +111,7 @@ const Coupons = ({
                 gradientId="discount"
                 xAxis={[
                   {
+                    height: "auto",
                     data: trendLabels,
                     scaleType: "point",
                     tickInterval: (_, index) => (index + 1) % tickStep === 0,
@@ -144,7 +145,7 @@ const Coupons = ({
                 },
               ]}
               gradientId="coupon-usage"
-              xAxis={[countAxis]}
+              xAxis={[countXAxis]}
               yAxis={[
                 {
                   data: coupons.map(({ code }) => code),

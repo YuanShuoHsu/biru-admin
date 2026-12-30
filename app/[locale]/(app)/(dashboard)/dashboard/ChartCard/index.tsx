@@ -43,9 +43,11 @@ const ChartCard = ({
             </Typography>
           )
         : value}
-      <Typography color="textSecondary" variant="caption">
-        {period ?? <Skeleton width={60} />}
-      </Typography>
+      {(period || loading) && (
+        <Typography color="textSecondary" variant="caption">
+          {period ?? <Skeleton width={60} />}
+        </Typography>
+      )}
     </>
   );
   const body = loading

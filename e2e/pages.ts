@@ -53,6 +53,17 @@ export const openDrawer = async (page: Page) => {
   }).toPass();
 };
 
+export const openNavGroup = async (page: Page, group: string, link: string) => {
+  // 電腦版選單 hydration 前就看得到，那時點分組不會展開，所以重點到連結出現為止
+  await expect(async () => {
+    if (!(await navLink(page, link).isVisible()))
+      await page
+        .getByRole("button", { name: group, exact: true })
+        .click({ timeout: 1_000 });
+    await expect(navLink(page, link)).toBeVisible({ timeout: 1_000 });
+  }).toPass();
+};
+
 export const openPending = (page: Page, organizationSlug: string) =>
   page.goto(`/en/attendance/pending?organization=${organizationSlug}`);
 
