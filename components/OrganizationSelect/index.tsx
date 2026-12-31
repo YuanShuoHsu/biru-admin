@@ -4,10 +4,10 @@ import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 
 import OrganizationSelectOption from "@/components/OrganizationSelectOption";
+import OrganizationSelectStatusChip from "@/components/OrganizationSelectStatusChip";
+import OrganizationSelectValue from "@/components/OrganizationSelectValue";
 
 import { DEFAULT_PAGINATION_QUERY } from "@/constants/pagination";
-
-import { usePublicOrganizations } from "@/hooks/organizations";
 
 import { usePathname, useRouter } from "@/i18n/navigation";
 
@@ -16,7 +16,6 @@ import type { Organization, OrganizationResponse } from "@/types/organizations";
 import { MenuItem, TextField, styled } from "@mui/material";
 
 import { getHref } from "@/utils/href";
-import { getOrganizationLabel } from "@/utils/organizations";
 
 export const StyledTextField = styled(TextField)(({ theme }) => ({
   [theme.breakpoints.up("sm")]: {
@@ -59,8 +58,6 @@ const OrganizationSelect = ({
 
   const tCommon = useTranslations("common");
 
-  usePublicOrganizations();
-
   const currentOrganization = organizations.find(
     ({ slug }) => slug === organizationSlug,
   );
@@ -84,7 +81,16 @@ const OrganizationSelect = ({
       select={!readOnly}
       size="small"
       slotProps={{
-        input: readOnly ? { readOnly: true } : undefined,
+        input: readOnly
+          ? {
+              endAdornment: currentOrganization && (
+                <OrganizationSelectStatusChip
+                  organization={currentOrganization}
+                />
+              ),
+              readOnly: true,
+            }
+          : undefined,
         inputLabel: { shrink: true },
         select: readOnly
           ? undefined
@@ -92,7 +98,7 @@ const OrganizationSelect = ({
               displayEmpty: true,
               renderValue: () =>
                 currentOrganization ? (
-                  getOrganizationLabel(tCommon, currentOrganization)
+                  <OrganizationSelectValue organization={currentOrganization} />
                 ) : (
                   <em>{tCommon("organization.placeholder")}</em>
                 ),
@@ -100,9 +106,7 @@ const OrganizationSelect = ({
       }}
       value={
         readOnly
-          ? currentOrganization
-            ? getOrganizationLabel(tCommon, currentOrganization)
-            : ""
+          ? currentOrganization?.name || ""
           : currentOrganization?.slug || ""
       }
       onChange={readOnly ? undefined : handleChange}

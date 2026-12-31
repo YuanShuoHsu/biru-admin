@@ -18,6 +18,7 @@ import TransferItemFields from "./TransferItemFields";
 
 import FormBox from "@/components/FormBox";
 import OrganizationSelectOption from "@/components/OrganizationSelectOption";
+import OrganizationSelectStatusChip from "@/components/OrganizationSelectStatusChip";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 
@@ -90,6 +91,7 @@ const InventoryTransferDialog = ({
   const { append, fields, remove } = useFieldArray({ control, name: "items" });
 
   const toOrganizationId = useWatch({ control, name: "toOrganizationId" });
+  const toStore = stores?.find(({ id }) => id === toOrganizationId) ?? null;
 
   const onSubmitHandler = async (values: InventoryTransferFormOutput) => {
     try {
@@ -169,6 +171,9 @@ const InventoryTransferDialog = ({
                 ...params.slotProps.input,
                 endAdornment: (
                   <>
+                    {toStore && (
+                      <OrganizationSelectStatusChip organization={toStore} />
+                    )}
                     {loadingStores && (
                       <CircularProgress color="inherit" size={20} />
                     )}
@@ -184,7 +189,7 @@ const InventoryTransferDialog = ({
             <OrganizationSelectOption organization={store} />
           </li>
         )}
-        value={stores?.find(({ id }) => id === toOrganizationId) ?? null}
+        value={toStore}
       />
       <Typography variant="subtitle2">
         {tInventory("transfers.items.label")}

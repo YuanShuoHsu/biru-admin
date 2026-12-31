@@ -12,6 +12,7 @@ import {
 
 import FormBox from "@/components/FormBox";
 import OrganizationSelectOption from "@/components/OrganizationSelectOption";
+import OrganizationSelectValue from "@/components/OrganizationSelectValue";
 import UploadAvatars from "@/components/UploadAvatars";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -265,9 +266,17 @@ const CreateOrganizationDialog = ({
             inputLabel: { shrink: true },
             select: {
               displayEmpty: true,
-              renderValue: () =>
-                organizations.find(({ id }) => id === copyFromOrganizationId)
-                  ?.name ?? tOrganizations("copySetup.none"),
+              renderValue: () => {
+                const source = organizations.find(
+                  ({ id }) => id === copyFromOrganizationId,
+                );
+
+                return source ? (
+                  <OrganizationSelectValue organization={source} />
+                ) : (
+                  tOrganizations("copySetup.none")
+                );
+              },
             },
           }}
           value={copyFromOrganizationId}

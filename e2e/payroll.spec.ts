@@ -8,6 +8,7 @@ import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 
 import type {
+  AttendanceShift,
   PayrollEarningType,
   PayrollStatement,
   PayrollTerms,
@@ -20,11 +21,12 @@ import {
   openFromRow,
   rowOf,
 } from "./dialogs";
-import { openEmployee } from "./pages";
+import { openEmployee, openPending, pendingItemOf } from "./pages";
 import {
   type AttendanceApi,
   addDays,
   at,
+  dateDigits,
   json,
   newStaffPage,
   saveEmployee,
@@ -41,37 +43,32 @@ const listOf = async <T>(request: APIRequestContext, url: string) =>
 
 const lastMonth = () => addDays(`${today().slice(0, 7)}-01`, -1).slice(0, 7);
 
-// 發薪日和職災費率設好、有一天打完卡的班，薪資單才能覆核
-const workOneDay = async (
+// 避開週五例假、週六休息和一月一日
+const dateIn = (month: string, weekday: number) =>
+  Array.from({ length: 7 }, (_, index) => addDays(`${month}-08`, index)).find(
+    (date) => weekdayOf(date) === weekday,
+  )!;
+
+const approvePunches = async (
   attendance: AttendanceApi,
   employeeRequest: APIRequestContext,
-  employeeId: string,
   storeAdmin: APIRequestContext,
-  month: string,
+  shift: AttendanceShift,
+  date: string,
+  to = "18:00",
 ) => {
-  // 避開週五例假和週六休息
-  const workday = Array.from({ length: 7 }, (_, index) =>
-    addDays(`${month}-08`, index),
-  ).find((date) => weekdayOf(date) === 2)!;
-  await attendance.saveSettings({
-    occupationalExperienceRateMicros: 1100,
-    payday: 5,
-  });
-  const [shift] = await attendance.createShifts([
-    { date: workday, employeeId },
-  ]);
   const { id } = await json<{ id: string }>(
     await employeeRequest.post(`${attendance.url}/requests`, {
       data: {
         correctedEvents: [
-          { action: "clockIn", occurredAt: at(workday, "09:00") },
-          { action: "clockOut", occurredAt: at(workday, "18:00") },
+          { action: "clockIn", occurredAt: at(date, "09:00") },
+          { action: "clockOut", occurredAt: at(date, to) },
         ],
-        endsAt: at(workday, "18:00"),
+        endsAt: at(date, to),
         kind: "correction",
         reason: "E2E",
         shiftId: shift.id,
-        startsAt: at(workday, "09:00"),
+        startsAt: at(date, "09:00"),
       },
     }),
   );
@@ -80,6 +77,27 @@ const workOneDay = async (
       data: { status: "approved" },
     }),
   );
+};
+
+const PAYROLL_SETTINGS = {
+  occupationalExperienceRateMicros: 1100,
+  payday: 5,
+};
+
+// 發薪日和職災費率設好、有一天打完卡的班，薪資單才能覆核
+const workOneDay = async (
+  attendance: AttendanceApi,
+  employeeRequest: APIRequestContext,
+  employeeId: string,
+  storeAdmin: APIRequestContext,
+  month: string,
+) => {
+  const workday = dateIn(month, 2);
+  await attendance.saveSettings(PAYROLL_SETTINGS);
+  const [shift] = await attendance.createShifts([
+    { date: workday, employeeId },
+  ]);
+  await approvePunches(attendance, employeeRequest, storeAdmin, shift, workday);
 
   return workday;
 };
@@ -314,6 +332,330 @@ test("pays last month: pay settings, blocked draft, review, publish and payslip"
       page.getByRole("gridcell").filter({ hasText: "48,000" }).first(),
     ).toBeVisible();
   });
+});
+
+// 月薪 48,000 元，平日每小時 200 元（除以 240 小時）
+test("counts extra hours as overtime and pays them with the month's bonus", async ({
+  attendance,
+  employee,
+  page,
+  store,
+  storeAdmin,
+}) => {
+  test.setTimeout(180_000);
+
+  const payrollUrl = payrollUrlOf(attendance.url);
+  const month = lastMonth();
+  const hired = { hiredAt: at(addDays(today(), -100), "00:00") };
+  await saveEmployee(storeAdmin, attendance, employee.request, hired);
+  // 店主也是員工，但這個月沒有班
+  const ownerId = await saveEmployee(storeAdmin, attendance, storeAdmin, hired);
+  for (const id of [employee.id, ownerId])
+    await saveTerms(storeAdmin, payrollUrl, id, month);
+
+  const [monday, tuesday, wednesday] = [1, 2, 3].map((weekday) =>
+    dateIn(month, weekday),
+  );
+  const shifts = await attendance.createShifts(
+    [monday, tuesday, wednesday].map((date) => ({
+      date,
+      employeeId: employee.id,
+    })),
+  );
+  const shiftOn = (date: string) =>
+    shifts.find(
+      ({ startsAt }) => +new Date(startsAt) === +new Date(at(date, "09:00")),
+    )!;
+  const punch = (date: string, to: string) =>
+    approvePunches(
+      attendance,
+      employee.request,
+      storeAdmin,
+      shiftOn(date),
+      date,
+      to,
+    );
+  const overtime = async () =>
+    (await attendance.requests())
+      .filter(({ kind }) => kind === "overtime")
+      .map(({ shiftId, status }) => ({ shiftId, status }));
+
+  await test.step("count one day's extra hours", async () => {
+    await punch(monday, "20:00");
+    await openPending(page, store.slug);
+    const item = pendingItemOf(
+      page,
+      "Time clocked outside the schedule",
+      employee.name,
+    );
+    const dialog = await openFromRow(
+      page,
+      item,
+      "Count as overtime",
+      "Approve time outside schedule",
+    );
+    await dialog.getByRole("button", { name: "Save" }).click();
+    await expect(
+      page.getByText(`Approved ${employee.name}'s time outside schedule`),
+    ).toBeVisible();
+    await expect(item).toHaveCount(0);
+    expect(await overtime()).toEqual([
+      { shiftId: shiftOn(monday).id, status: "approved" },
+    ]);
+  });
+
+  await test.step("count several days' extra hours at once", async () => {
+    await punch(tuesday, "21:00");
+    await punch(wednesday, "19:00");
+    await page.goto(
+      `/en/attendance/schedule/shifts?organization=${store.slug}`,
+    );
+    const title = "Approve selected time outside schedule (2)";
+    // 三個班全選，已經算過的那天不會再算一次
+    await expect(async () => {
+      await page.getByRole("checkbox", { name: "Select all rows" }).check();
+      await expect(page.getByRole("button", { name: title })).toBeEnabled({
+        timeout: 1_000,
+      });
+    }).toPass();
+    const dialog = await openDialog(page, title);
+    await dialog.getByRole("button", { name: "Save" }).click();
+    await expect(page.getByText("Processed 2 items")).toBeVisible();
+    const reviewed = await overtime();
+    expect(reviewed).toHaveLength(3);
+    expect(reviewed).toEqual(
+      expect.arrayContaining(
+        shifts.map(({ id }) => ({ shiftId: id, status: "approved" })),
+      ),
+    );
+  });
+
+  // 同意加班的日期改到加班之後，覆核時要確認這項違規
+  await attendance.saveSettings({
+    ...PAYROLL_SETTINGS,
+    overtimeAgreedFrom: today(),
+  });
+  const earningTypes = `${payrollUrl}/earning-types`;
+  for (const data of [
+    { category: "wage", name: "Sales" },
+    { category: "bonus", name: "Festival" },
+  ])
+    await json(await storeAdmin.post(earningTypes, { data }));
+
+  const statements = () =>
+    listOf<PayrollStatement>(storeAdmin, `${payrollUrl}/statements`);
+  const item = page
+    .getByRole("list", { name: "Employee" })
+    .getByRole("listitem")
+    .filter({ hasText: employee.name });
+  const calculateAll = async (skipped: string) => {
+    const dialog = await openDialog(page, "Calculate all", "Calculate");
+    await expect(dialog.getByRole("combobox", { name: "Employee" })).toHaveText(
+      "All employees",
+    );
+    await dialog.getByRole("button", { name: "Calculate" }).click();
+    const result = page.getByRole("dialog", { name: skipped });
+    await expect(
+      result
+        .getByRole("listitem")
+        .filter({ hasText: "No shifts exist for this month." }),
+    ).toBeVisible();
+
+    return result;
+  };
+
+  await test.step("calculate everyone and skip whoever had no shifts", async () => {
+    await open(page, "payroll/statements", store.slug);
+    const skipped = await calculateAll("1 item was not processed");
+    await expect(page.getByText(/^Calculated 1 payslip for /)).toBeVisible();
+    await skipped.getByRole("button", { name: "Close" }).first().click();
+    await expect(skipped).toBeHidden();
+
+    // 加班 2、3、1 小時：每天前 2 小時乘 4/3，再來乘 5/3，共 200 × 25/3 元
+    expect(await statements()).toMatchObject([
+      {
+        employeeId: employee.id,
+        month,
+        snapshot: {
+          blockers: [],
+          earnings: expect.arrayContaining([
+            expect.objectContaining({
+              amountCents: "166667",
+              code: "overtimePay",
+              seconds: 6 * 3600,
+            }),
+          ]),
+          grossCents: "4966700",
+          violations: ["overtimeAgreementRequired"],
+        },
+        status: "draft",
+      },
+    ]);
+  });
+
+  await test.step("add the month's bonus", async () => {
+    const dialog = await openFromRow(page, item, "Recalculate", "Calculate");
+    for (const [index, [name, amount]] of [
+      ["Sales (Regular wages)", "4800"],
+      ["Festival (Non-regular bonus)", "1000"],
+    ].entries()) {
+      await dialog.getByRole("button", { exact: true, name: "Add" }).click();
+      await dialog
+        .getByRole("combobox", { name: "Bonus or allowance" })
+        .nth(index)
+        .click();
+      await page.getByRole("option", { name }).click();
+      await dialog
+        .getByRole("textbox", { name: /^Amount/ })
+        .nth(index)
+        .fill(amount);
+    }
+    await dialog.getByRole("button", { name: "Calculate" }).click();
+    await expect(dialog).toBeHidden();
+
+    // 每月都有的業績獎金算進加班時薪（220 元），節日獎金不算
+    expect(await statements()).toMatchObject([
+      { snapshot: { blockers: [], grossCents: "5563400" }, status: "draft" },
+    ]);
+    const payslip = await openFromRow(page, item, "View payslip", /^Payslips /);
+    for (const amount of ["1,833.33", "4,800.00", "1,000.00", "55,634.00"])
+      await expect(payslip.getByText(amount).first()).toBeVisible();
+    await payslip.getByRole("button", { name: "Close" }).first().click();
+    await expect(payslip).toBeHidden();
+  });
+
+  await test.step("acknowledge the violation before confirming", async () => {
+    const reviewing = await openFromRow(page, item, "Confirm amount");
+    await expect(
+      reviewing.getByText(
+        /^Overtime and rest-day work require union or labor–management/,
+      ),
+    ).toBeVisible();
+    const confirm = reviewing.getByRole("button", { name: "Confirm amount" });
+    await confirm.click();
+    await expect(
+      reviewing.getByText(
+        "Acknowledge the violations above before confirming.",
+      ),
+    ).toBeVisible();
+    expect(await statements()).toMatchObject([{ status: "draft" }]);
+
+    await reviewing
+      .getByRole("checkbox", { name: /^I confirm these violations occurred/ })
+      .check();
+    await confirm.click();
+    await expect(page.getByText("Confirmed 1 payslip")).toBeVisible();
+  });
+
+  await test.step("leave the confirmed payslip alone when calculating everyone again", async () => {
+    const skipped = await calculateAll("2 items were not processed");
+    await expect(
+      skipped
+        .getByRole("listitem")
+        .filter({ hasText: "This payslip has been reviewed" }),
+    ).toBeVisible();
+    expect(await statements()).toMatchObject([
+      { snapshot: { grossCents: "5563400" }, status: "reviewed" },
+    ]);
+  });
+});
+
+test("pays double for emergency work on a regular leave day once the cause and make-up rest are recorded", async ({
+  attendance,
+  employee,
+  page,
+  store,
+  storeAdmin,
+}) => {
+  test.slow();
+
+  const payrollUrl = payrollUrlOf(attendance.url);
+  const month = lastMonth();
+  await saveEmployee(storeAdmin, attendance, employee.request, {
+    hiredAt: at(addDays(today(), -100), "00:00"),
+  });
+  await saveTerms(storeAdmin, payrollUrl, employee.id, month);
+  await attendance.saveSettings(PAYROLL_SETTINGS);
+  const friday = dateIn(month, 5);
+  const [shift] = await attendance.createShifts([
+    { date: friday, employeeId: employee.id },
+  ]);
+  expect(shift).toMatchObject({ dayKind: "regularLeave" });
+  await approvePunches(
+    attendance,
+    employee.request,
+    storeAdmin,
+    shift,
+    friday,
+    "20:00",
+  );
+
+  await openPending(page, store.slug);
+  const dialog = await openFromRow(
+    page,
+    pendingItemOf(page, "Time clocked outside the schedule", employee.name),
+    "Count as overtime",
+    "Approve time outside schedule",
+  );
+  const save = dialog.getByRole("button", { name: "Save" });
+  await save.click();
+  for (const message of [
+    "Please select your statutory cause.",
+    "Reported time is required.",
+    "Make-up rest start is required.",
+    "Make-up rest end is required.",
+  ])
+    await expect(dialog.getByText(message)).toBeVisible();
+
+  await dialog.getByRole("combobox", { name: "Statutory cause" }).click();
+  await page.getByRole("option", { name: "Unexpected emergency" }).click();
+  // 隔天早上報備，下週一整天補休
+  const makeup = addDays(friday, 3);
+  for (const [label, digits] of [
+    ["Reported at", `${dateDigits(addDays(friday, 1))}1000AM`],
+    ["Make-up rest starts", `${dateDigits(makeup)}1200AM`],
+    ["Make-up rest ends", `${dateDigits(addDays(makeup, 1))}1200AM`],
+  ])
+    await fillDate(page, dialog, label, digits);
+  await save.click();
+  await expect(
+    page.getByText(`Approved ${employee.name}'s time outside schedule`),
+  ).toBeVisible();
+
+  await open(page, "payroll/statements", store.slug);
+  const drafting = await openFromRow(
+    page,
+    page
+      .getByRole("list", { name: "Employee" })
+      .getByRole("listitem")
+      .filter({ hasText: employee.name }),
+    "Calculate",
+  );
+  await drafting.getByRole("button", { name: "Calculate" }).click();
+  await expect(drafting).toBeHidden();
+
+  // 8 小時內加發一天工資（200 × 8 元），超過的 2 小時乘 2
+  expect(
+    await listOf<PayrollStatement>(storeAdmin, `${payrollUrl}/statements`),
+  ).toMatchObject([
+    {
+      snapshot: {
+        blockers: [],
+        earnings: expect.arrayContaining([
+          expect.objectContaining({
+            amountCents: "160000",
+            code: "holidayPay",
+          }),
+          expect.objectContaining({
+            amountCents: "80000",
+            code: "overtimePay",
+          }),
+        ]),
+        grossCents: "5040000",
+      },
+      status: "draft",
+    },
+  ]);
 });
 
 test("adds, renames and deletes a bonus or allowance", async ({

@@ -2,6 +2,8 @@
 
 // https://mui.com/material-ui/react-app-bar/#system-BackToTop.tsx
 
+import { SCROLL_TRIGGER_THRESHOLD } from "@/constants/scroll";
+
 import { Box, Fade, useScrollTrigger } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
@@ -17,9 +19,12 @@ interface ScrollTopProps {
 }
 
 const ScrollTop = ({ children }: ScrollTopProps) => {
-  const trigger = useScrollTrigger({
+  const isPastThreshold = useScrollTrigger({
     disableHysteresis: true,
-    threshold: 100,
+    threshold: SCROLL_TRIGGER_THRESHOLD,
+  });
+  const isScrollingDown = useScrollTrigger({
+    threshold: SCROLL_TRIGGER_THRESHOLD,
   });
 
   const handleClick = (event: React.MouseEvent<HTMLDivElement>) => {
@@ -35,7 +40,7 @@ const ScrollTop = ({ children }: ScrollTopProps) => {
   };
 
   return (
-    <Fade in={trigger}>
+    <Fade in={isPastThreshold && !isScrollingDown}>
       <StyledBox onClick={handleClick} role="presentation">
         {children}
       </StyledBox>
