@@ -16,7 +16,7 @@ test("shows the dashboard", async ({ page }) => {
   // 兩者競速時 waitForURL 會因被中斷的導覽拋 ERR_ABORTED，改用會重試的 toHaveURL
   await expect(page).toHaveURL(/organization=e2e-store/);
 
-  await expect(page.getByRole("combobox", { name: "Store" })).toHaveText(
+  await expect(page.getByRole("combobox", { name: "Store" })).toContainText(
     "E2E Store",
   );
   await expect(

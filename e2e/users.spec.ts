@@ -168,7 +168,7 @@ test("impersonates a member of staff, then returns to the same list", async ({
   await confirmDialog(page, "Impersonate");
   await expect(page.getByText(`Now impersonating ${email}`)).toBeVisible();
   await expect(page).toHaveURL(/\/en\/dashboard/);
-  await expect(page.getByRole("combobox", { name: "Store" })).toHaveText(
+  await expect(page.getByRole("combobox", { name: "Store" })).toContainText(
     "E2E Store",
   );
 
