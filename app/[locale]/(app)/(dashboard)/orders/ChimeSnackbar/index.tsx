@@ -4,10 +4,21 @@ import { useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
 import { useEffect, useState, useSyncExternalStore } from "react";
 
+import { STANDALONE_MEDIA_QUERY } from "@/constants/displayMode";
+
 import { Alert, Button, Snackbar } from "@mui/material";
+import { styled } from "@mui/material/styles";
 
 import { isChimeRunning, startChime, subscribeChime } from "@/utils/chime";
 import { getErrorMessage } from "@/utils/errors";
+
+const StyledSnackbar = styled(Snackbar)(({ theme }) => ({
+  "&&": {
+    [STANDALONE_MEDIA_QUERY]: {
+      bottom: theme.spacing(10),
+    },
+  },
+}));
 
 interface ChimeSnackbarProps {
   hint: string;
@@ -43,7 +54,7 @@ const ChimeSnackbar = ({ hint }: ChimeSnackbarProps) => {
   };
 
   return (
-    <Snackbar
+    <StyledSnackbar
       anchorOrigin={{ horizontal: "left", vertical: "bottom" }}
       open={!running}
     >
@@ -63,7 +74,7 @@ const ChimeSnackbar = ({ hint }: ChimeSnackbarProps) => {
       >
         {hint}
       </Alert>
-    </Snackbar>
+    </StyledSnackbar>
   );
 };
 

@@ -17,6 +17,7 @@
   "openNavigation": "메뉴 열기",
   "scrollToTop": "맨 위로",
   "back": "이전 페이지로 돌아가기",
+  "forward": "다음 페이지로 이동",
   "breadcrumb": "이동 경로",
   "showMoreBreadcrumbs": "숨겨진 경로 표시"
 }

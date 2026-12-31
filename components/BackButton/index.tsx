@@ -8,6 +8,7 @@ import { KeyboardArrowLeft } from "@mui/icons-material";
 import { Button } from "@mui/material";
 
 import { getHref } from "@/utils/href";
+import { goToPreviousPage } from "@/utils/navigationHistory";
 
 interface BackButtonProps {
   back: string;
@@ -21,9 +22,14 @@ const BackButton = ({ back, redirectTo }: BackButtonProps) => {
     [query.redirectTo]: redirectTo,
   });
 
+  const handleClick = (event: React.MouseEvent) => {
+    if (goToPreviousPage()) event.preventDefault();
+  };
+
   return (
     <Button
       href={backHref}
+      onClick={handleClick}
       size="small"
       startIcon={<KeyboardArrowLeft fontSize="small" />}
       variant="outlined"

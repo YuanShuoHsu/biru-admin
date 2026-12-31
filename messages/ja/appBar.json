@@ -17,6 +17,7 @@
   "openNavigation": "メニューを開く",
   "scrollToTop": "トップへ戻る",
   "back": "前のページに戻る",
+  "forward": "次のページへ進む",
   "breadcrumb": "パンくずリスト",
   "showMoreBreadcrumbs": "非表示のパスを表示"
 }

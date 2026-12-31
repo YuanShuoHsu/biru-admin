@@ -4,6 +4,8 @@ import { useLocale, useTranslations } from "next-intl";
 import { useState, useSyncExternalStore } from "react";
 import useSWR from "swr";
 
+import { STANDALONE_MEDIA_QUERY } from "@/constants/displayMode";
+
 import { useSession } from "@/hooks/useSession";
 
 import { usePathname } from "@/i18n/navigation";
@@ -33,6 +35,10 @@ const StyledSnackbar = styled(Snackbar)(({ theme }) => ({
   [theme.breakpoints.up("sm")]: {
     left: "auto",
     transform: "none",
+  },
+
+  [STANDALONE_MEDIA_QUERY]: {
+    bottom: theme.spacing(10),
   },
 }));
 
