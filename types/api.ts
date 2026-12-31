@@ -19737,7 +19737,7 @@ export interface components {
       netAmount: number | null;
       /** @description usedThereFromHerePoints − usedHereFromTherePoints */
       netPoints: number;
-      /** @description 對方門市；null 為沒有門市的舊點數 */
+      /** @description 對方門市；null 為品牌發放、不屬於門市的點數 */
       organizationId: string | null;
       organizationName: string | null;
       /** @description 對方的點數本月用在本店的點數 */
@@ -19774,10 +19774,10 @@ export interface components {
       expiredPoints: number;
       /** @description 本月人工加點 */
       grantedPoints: number;
-      /** @description 發點門市；null 為沒有門市的舊點數 */
+      /** @description 發點門市；null 為品牌發放、不屬於門市的點數 */
       organizationId: string | null;
       organizationName: string | null;
-      /** @description 其他門市（含舊點數）的點數兌換出的券，本月用在本店的點數 */
+      /** @description 其他門市（含品牌發放）的點數兌換出的券，本月用在本店的點數 */
       otherStoresUsedHerePoints: number;
       /** @description 月底（當月為現在）仍可使用的點數 */
       outstandingPoints: number;

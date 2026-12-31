@@ -298,7 +298,7 @@ const AccountMenu = () => {
               storefrontNavItem("/auth/member-barcode"),
               storefrontNavItem("/auth/member-tier"),
               storefrontNavItem("/auth/orders"),
-              storefrontNavItem("/auth/coupons"),
+              storefrontNavItem("/vouchers"),
               ...(referralOffer ? [storefrontNavItem("/auth/referral")] : []),
               storefrontNavItem("/game"),
             ],

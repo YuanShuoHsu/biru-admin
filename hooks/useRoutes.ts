@@ -1312,11 +1312,6 @@ const routes: Route[] = [
   {
     children: [
       {
-        icon: ConfirmationNumber,
-        label: "auth.vouchers.label",
-        segment: "coupons",
-      },
-      {
         icon: HelpOutlined,
         label: "auth.forgotPassword.label",
         segment: "forgot-password",
@@ -1423,6 +1418,11 @@ const routes: Route[] = [
     label: "company.label",
     segment: "company",
     to: null,
+  },
+  {
+    icon: ConfirmationNumber,
+    label: "auth.vouchers.label",
+    segment: "vouchers",
   },
 ];
 
