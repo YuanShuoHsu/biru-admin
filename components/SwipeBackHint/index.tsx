@@ -129,9 +129,7 @@ const SwipeBackHint = ({ userId }: SwipeBackHintProps) => {
   return (
     <>
       {open && <Spacer data-bottom-hint />}
-      <StyledSnackbar
-        open={open}
-      >
+      <StyledSnackbar open={open}>
         <HintCard
           icon={<SwipeFromEdge />}
           onClose={dismiss}
