@@ -2,6 +2,7 @@
 
 // https://mui.com/material-ui/react-app-bar/#system-BackToTop.tsx
 
+import { HINT_HEIGHT } from "@/constants/hint";
 import { SCROLL_TRIGGER_THRESHOLD } from "@/constants/scroll";
 
 import { Box, Fade, useScrollTrigger } from "@mui/material";
@@ -13,8 +14,12 @@ const StyledBox = styled(Box)(({ theme }) => ({
   right: theme.spacing(2),
   zIndex: theme.zIndex.appBar - 1,
 
+  "body:has([data-bottom-hint]):not(:has([data-bottom-notice])) &": {
+    bottom: `calc(var(${HINT_HEIGHT}) + ${theme.spacing(4)})`,
+  },
+
   "body:has([data-bottom-hint]):has([data-bottom-bar]) &": {
-    bottom: theme.spacing(23),
+    bottom: `calc(var(${HINT_HEIGHT}) + ${theme.spacing(13.5)})`,
   },
 }));
 
