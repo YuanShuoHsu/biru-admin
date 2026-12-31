@@ -33,7 +33,10 @@ test("opens a store, renames it and deletes it", async ({
   await page.goto("/en/organizations");
 
   await test.step("open", async () => {
+    // 地址要在選單打開前載入好，不然選單變高後，後面的門市會掉到畫面外
+    const addresses = page.waitForResponse(ORGANIZATIONS_URL);
     const dialog = await openDialog(page, "Add store");
+    await addresses;
     await dialog.getByRole("textbox", { name: "Store name" }).fill(name);
     await dialog.getByRole("textbox", { name: "Slug" }).fill(name);
     await dialog.getByRole("textbox", { name: "Street address" }).fill("1 Rd");
