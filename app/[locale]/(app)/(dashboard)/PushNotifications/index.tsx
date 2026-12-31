@@ -188,8 +188,7 @@ const UserPushNotifications = ({ userId }: UserPushNotificationsProps) => {
 
 const PushNotifications = () => {
   const pathname = usePathname();
-  const isPublicPage =
-    pathname.startsWith("/auth/") || pathname.startsWith("/company");
+  const isPublicPage = pathname.startsWith("/auth/");
 
   const session = useSession();
 

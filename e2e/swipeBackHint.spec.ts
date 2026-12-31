@@ -25,7 +25,7 @@ const readCookies = (role: "ADMIN") =>
   ).cookies;
 
 const openDashboard = async (page: Page) => {
-  await page.goto("/zh-TW/company/terms");
+  await page.goto("/zh-TW/bulletin/announcements");
   await page.goto("/zh-TW/dashboard/today");
 };
 

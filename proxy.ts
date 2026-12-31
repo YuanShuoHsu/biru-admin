@@ -43,9 +43,7 @@ export const proxy = (request: NextRequest) => {
     return NextResponse.redirect(new URL(`/${locale}`, request.url));
 
   const isRootPage = pathname === `/${locale}`;
-  const isAuthPage = pathname.startsWith(`/${locale}/auth/`);
-  const isCompanyPage = pathname.startsWith(`/${locale}/company`);
-  const isPublicPage = isAuthPage || isCompanyPage;
+  const isPublicPage = pathname.startsWith(`/${locale}/auth/`);
 
   const redirectTo =
     pathname.slice(`/${locale}`.length) + request.nextUrl.search;

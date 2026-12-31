@@ -73,6 +73,20 @@ test.describe("as the owner", () => {
       ).toHaveAttribute("href", `http://localhost:3000${path}`);
   });
 
+  test("opens the terms and privacy policy in the storefront", async ({
+    request,
+  }) => {
+    for (const page of ["privacy", "terms"]) {
+      const response = await request.get(`/en/company/${page}`, {
+        maxRedirects: 0,
+      });
+
+      expect(response.headers().location).toBe(
+        `http://localhost:3000/en/company/${page}`,
+      );
+    }
+  });
+
   test("invites a member, who then opens the admin panel", async ({
     browser,
     page,

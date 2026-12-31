@@ -54,7 +54,7 @@ pre-commit hook（Husky + lint-staged）會對 staged 的檔案跑 `pnpm format`
 - 沒有 cookie 的使用者導向 `/auth/sign-in?redirectTo=...`，有 cookie、位於 `/` 的導向 `DEFAULT_AUTHENTICATED_ROUTE`（見 `constants/route.ts`）
 - 受保護頁面帶上 `REDIRECT_TO_HEADER`，`utils/session.ts` 的 `verifyAdminAccess` 據此驗證 session 與權限：平台管理員（`user.role === "admin"`）或組織成員；否則導向 `/auth/no-access`，不動到 session（它與 biru 前台共用）；有權限但 session 沒通過兩步驟驗證（例如用 Google 登入）的導向 `/auth/two-factor` 要求第二步，還沒啟用的直接帶去前台設定。layout 在 client 端換頁不會重新渲染，所以 `(dashboard)` layout 不用 `redirect`（會停在空白畫面），改用 `LocationReplace` 整頁載入；`getSession`、`listOrganizations`、`getFullOrganization`、`getMemberRole` 也會先呼叫 `verifyAdminAccess`；只在 client 端取資料的新頁面要自己呼叫
 - 全域維護模式（`NEXT_PUBLIC_MAINTENANCE` 環境變數旗標）
-- 公開頁面：`/auth/*`（登入、雙重驗證、email 驗證、忘記與重設密碼，以及 no-access）與 `/company/*`
+- 公開頁面：`/auth/*`（登入、雙重驗證、email 驗證、忘記與重設密碼，以及 no-access）
 
 內容安全政策（`next.config.ts`）的用法同 biru AGENTS.md「Environment Variables」的 `CSP_ENFORCE`；列印發票的 iframe 會繼承這份政策。
 
@@ -100,7 +100,7 @@ MUI v9 搭配自訂主題（`theme.ts`），透過 CSS 變數支援淺色／深�
 
 `lib/auth-client.ts` 的 `better-auth` client 搭配 `adminClient` 與 `organizationClient` plugin。登入流程：登入 → 兩步驟驗證（通行金鑰與信任裝置免）→ 驗證平台管理員或組織成員身分（否則導向 `/auth/no-access`）→ 導向 `DEFAULT_AUTHENTICATED_ROUTE`。
 
-本 app 只有登入本 app 所需的頁面。會員自己的帳號頁（註冊、訂單、優惠券、點數、帳號與安全設定、刪除帳號）只在 biru 前台：帳號選單、drawer 與登入連結會在前台開啟它們（`hooks/useAuth.ts` 的 `useStorefrontHref`／`useStorefrontNavItem`），標籤、圖示與 query 取自 `hooks/useRoutes.ts` 裡保留的 `auth`、`game` 與 `vouchers` 項目。不要把它們加回這裡。
+本 app 只有登入本 app 所需的頁面。會員自己的帳號頁（註冊、訂單、優惠券、點數、帳號與安全設定、刪除帳號）與服務條款、隱私權政策只在 biru 前台：帳號選單、drawer 與登入連結會在前台開啟它們（`hooks/useAuth.ts` 的 `useStorefrontHref`／`useStorefrontNavItem`），標籤、圖示與 query 取自 `hooks/useRoutes.ts` 裡保留的 `auth`、`company`、`game` 與 `vouchers` 項目。不要把它們加回這裡。
 
 建立在 better-auth 上的身分驗證 UI（登入、雙重驗證、email 驗證、重設密碼），流程與版面取自 better-auth 自己的 demo（better-auth repo 的 `demo/nextjs`），demo 沒有的再參考 Better Auth UI：功能放在哪張卡片、有哪些步驟與狀態。用本 repo 的 MUI 元件與慣例實作（React Hook Form + Zod、dialog store、next-intl）；絕不安裝 Better Auth UI，也不複製它的 markup 或翻譯。
 
