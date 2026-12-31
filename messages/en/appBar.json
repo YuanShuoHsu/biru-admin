@@ -16,8 +16,10 @@
   "closeNavigation": "Close menu",
   "openNavigation": "Open menu",
   "scrollToTop": "Back to top",
-  "back": "Go back",
-  "forward": "Go forward",
+  "swipeBack": {
+    "description": "Swipe right from the left edge of the screen",
+    "title": "Swipe to go back"
+  },
   "breadcrumb": "Breadcrumb",
   "showMoreBreadcrumbs": "Show hidden path"
 }

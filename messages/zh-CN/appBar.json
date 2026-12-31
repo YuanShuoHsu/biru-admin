@@ -16,8 +16,10 @@
   "closeNavigation": "关闭菜单",
   "openNavigation": "打开菜单",
   "scrollToTop": "回到顶部",
-  "back": "返回上一页",
-  "forward": "前往下一页",
+  "swipeBack": {
+    "description": "从屏幕左边缘向右滑，回到上一页",
+    "title": "滑一下就能返回"
+  },
   "breadcrumb": "页面路径",
   "showMoreBreadcrumbs": "显示隐藏的路径"
 }

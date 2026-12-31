@@ -12,6 +12,10 @@ const StyledBox = styled(Box)(({ theme }) => ({
   bottom: theme.spacing(12.5),
   right: theme.spacing(2),
   zIndex: theme.zIndex.appBar - 1,
+
+  "body:has([data-bottom-hint]):has([data-bottom-bar]) &": {
+    bottom: theme.spacing(23),
+  },
 }));
 
 interface ScrollTopProps {

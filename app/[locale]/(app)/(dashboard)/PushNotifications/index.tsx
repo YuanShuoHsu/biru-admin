@@ -4,7 +4,8 @@ import { useLocale, useTranslations } from "next-intl";
 import { useState, useSyncExternalStore } from "react";
 import useSWR from "swr";
 
-import { STANDALONE_MEDIA_QUERY } from "@/constants/displayMode";
+import HintCard, { HintInlineIcon } from "@/components/HintCard";
+import { AddToPhone } from "@/components/HintCard/icons";
 
 import { useSession } from "@/hooks/useSession";
 
@@ -12,7 +13,7 @@ import { usePathname } from "@/i18n/navigation";
 
 import { authClient } from "@/lib/auth-client";
 
-import { AddBoxOutlined, Close, IosShare } from "@mui/icons-material";
+import { Close, IosShare } from "@mui/icons-material";
 import { Alert, Button, IconButton, Snackbar } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
@@ -36,47 +37,35 @@ const StyledSnackbar = styled(Snackbar)(({ theme }) => ({
     left: "auto",
     transform: "none",
   },
-
-  [STANDALONE_MEDIA_QUERY]: {
-    bottom: theme.spacing(10),
-  },
 }));
 
 const StyledButton = styled(Button)({
   whiteSpace: "nowrap",
 });
 
-const InlineIcon = styled("span")({
-  display: "inline-flex",
-  verticalAlign: "text-bottom",
-});
-
 const DISMISSED_STATUS_KEY = "pushNotificationsDismissed";
+const INSTALL_DISMISSED_KEY = "installPromptDismissed";
 
-const readDismissedStatus = () => {
+// 櫃檯多位員工共用一台裝置，關掉的紀錄要分開，否則後面的人看不到
+const readDismissedStatus = (userId: string) => {
   try {
-    return sessionStorage.getItem(DISMISSED_STATUS_KEY);
+    return localStorage.getItem(`${INSTALL_DISMISSED_KEY}:${userId}`)
+      ? "install"
+      : sessionStorage.getItem(`${DISMISSED_STATUS_KEY}:${userId}`);
   } catch {
     return null;
   }
 };
 
-const PushNotifications = () => {
+interface UserPushNotificationsProps {
+  userId: string;
+}
+
+const UserPushNotifications = ({ userId }: UserPushNotificationsProps) => {
   const locale = useLocale();
 
   const tDialog = useTranslations("dialog");
   const tPushNotifications = useTranslations("pushNotifications");
-
-  const pathname = usePathname();
-  const isPublicPage =
-    pathname.startsWith("/auth/") || pathname.startsWith("/company");
-
-  const session = useSession();
-  // 模擬登入時訂閱，會把這台裝置改綁到被模擬的帳號
-  const userId =
-    isPublicPage || session?.session.impersonatedBy
-      ? undefined
-      : session?.user.id;
 
   const permission = useSyncExternalStore(
     subscribeNotificationPermission,
@@ -84,12 +73,12 @@ const PushNotifications = () => {
     getServerNotificationPermission,
   );
 
-  const [dismissedStatus, setDismissedStatus] = useState(readDismissedStatus);
+  const [dismissedStatus, setDismissedStatus] = useState(() =>
+    readDismissedStatus(userId),
+  );
 
   const { error, isValidating, mutate } = useSWR(
-    userId && permission === "granted"
-      ? ["push-subscription", userId, locale]
-      : null,
+    permission === "granted" ? ["push-subscription", userId, locale] : null,
     async () => {
       // 切換帳號或開始模擬登入時，全域 mutate 會用舊的 key 重跑，但 cookie 已經是另一個帳號
       const { data, error } = await authClient.getSession();
@@ -103,7 +92,6 @@ const PushNotifications = () => {
   );
 
   if (
-    !userId ||
     permission === "unsupported" ||
     permission === dismissedStatus ||
     (permission === "granted" && !error)
@@ -114,13 +102,39 @@ const PushNotifications = () => {
     setDismissedStatus(permission);
 
     try {
-      sessionStorage.setItem(DISMISSED_STATUS_KEY, permission);
+      if (permission === "install")
+        localStorage.setItem(`${INSTALL_DISMISSED_KEY}:${userId}`, "true");
+      else
+        sessionStorage.setItem(`${DISMISSED_STATUS_KEY}:${userId}`, permission);
     } catch {}
   };
+
+  if (permission === "install")
+    return (
+      <StyledSnackbar
+        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+        open
+      >
+        <HintCard
+          icon={<AddToPhone />}
+          onClose={handleClose}
+          title={tPushNotifications("install.title")}
+        >
+          {tPushNotifications.rich("install.description", {
+            share: () => (
+              <HintInlineIcon>
+                <IosShare fontSize="small" />
+              </HintInlineIcon>
+            ),
+          })}
+        </HintCard>
+      </StyledSnackbar>
+    );
 
   // https://mui.com/material-ui/react-snackbar/#use-with-alerts
   return (
     <StyledSnackbar
+      data-bottom-notice
       anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
       open
     >
@@ -159,20 +173,24 @@ const PushNotifications = () => {
         severity="warning"
         variant="filled"
       >
-        {tPushNotifications.rich(`status.${permission}`, {
-          add: () => (
-            <InlineIcon>
-              <AddBoxOutlined fontSize="small" />
-            </InlineIcon>
-          ),
-          share: () => (
-            <InlineIcon>
-              <IosShare fontSize="small" />
-            </InlineIcon>
-          ),
-        })}
+        {tPushNotifications(`status.${permission}`)}
       </Alert>
     </StyledSnackbar>
+  );
+};
+
+const PushNotifications = () => {
+  const pathname = usePathname();
+  const isPublicPage =
+    pathname.startsWith("/auth/") || pathname.startsWith("/company");
+
+  const session = useSession();
+
+  // 模擬登入時訂閱，會把這台裝置改綁到被模擬的帳號
+  if (!session || isPublicPage || session.session.impersonatedBy) return null;
+
+  return (
+    <UserPushNotifications key={session.user.id} userId={session.user.id} />
   );
 };
 
