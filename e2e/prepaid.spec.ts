@@ -132,15 +132,14 @@ test.describe("as a platform admin", () => {
       name: "Store that issues invoices",
     });
     await expect(store).toHaveText("E2E Store");
+    const notOnSale = page.getByRole("option", { name: "Not on sale" });
     await expect(async () => {
-      await store.click({ timeout: 1_000 });
-      await expect(
-        page.getByRole("option", { name: "Not on sale" }),
-      ).toBeVisible({ timeout: 1_000 });
+      if (!(await notOnSale.isVisible())) await store.click({ timeout: 1_000 });
+      await expect(notOnSale).toBeVisible({ timeout: 1_000 });
     }).toPass();
     const [request] = await Promise.all([
       page.waitForRequest((request) => request.method() === "PATCH"),
-      page.getByRole("option", { name: "Not on sale" }).click(),
+      notOnSale.click(),
     ]);
 
     expect(request.postDataJSON()).toEqual({ invoiceOrganizationId: null });
