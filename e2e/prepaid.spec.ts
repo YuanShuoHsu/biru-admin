@@ -192,6 +192,7 @@ test.describe("as a platform admin", () => {
       createdAt: new Date().toISOString(),
       invoiceAction: "voided",
       invoiceError: null,
+      invoiceRetryAt: null,
       items: null,
       operatorDeleted: false,
       operatorEmail: null,

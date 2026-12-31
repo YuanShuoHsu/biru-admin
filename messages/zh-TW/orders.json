@@ -111,6 +111,7 @@
     }
   },
   "attention": {
+    "invoiceSettlementGuide": "到訂單明細的「退款紀錄」按「重新處理發票」。",
     "orderLabel": "訂單 {orderNumber}",
     "title": "待處理項目",
     "tooltip": "綠界待處理項目",
@@ -273,6 +274,7 @@
         "voided": "發票已作廢"
       },
       "invoiceError": "發票錯誤",
+      "invoiceRetryAt": "自動重試時間",
       "items": "退款品項",
       "note": "說明",
       "operator": "操作人員",
@@ -288,6 +290,11 @@
         "customerSelfCancelled": "顧客自行取消",
         "storeClosed": "門市停業",
         "other": "其他"
+      },
+      "retryInvoice": {
+        "failed": "發票還沒處理完成，請看退款紀錄裡的發票錯誤",
+        "label": "重新處理發票",
+        "success": "發票已處理完成"
       },
       "scope": {
         "full": "整單退款",

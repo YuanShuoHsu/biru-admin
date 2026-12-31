@@ -14,6 +14,7 @@ import type {
   PayrollTerms,
 } from "@/types/attendance";
 
+import { postAuth } from "./accounts";
 import {
   confirmDialog,
   fillDate,
@@ -332,6 +333,40 @@ test("pays last month: pay settings, blocked draft, review, publish and payslip"
       page.getByRole("gridcell").filter({ hasText: "48,000" }).first(),
     ).toBeVisible();
   });
+});
+
+test("still lists someone who left last month and is no longer a member until their pay is calculated", async ({
+  attendance,
+  employee,
+  page,
+  store,
+  storeAdmin,
+}) => {
+  const month = lastMonth();
+  await saveEmployee(storeAdmin, attendance, employee.request, {
+    hiredAt: at(addDays(today(), -100), "00:00"),
+    terminatedAt: at(`${month}-15`, "00:00"),
+    terminationReason: "resignation",
+  });
+  await json(
+    await postAuth(storeAdmin, "organization/remove-member", {
+      memberIdOrEmail: employee.email,
+      organizationId: store.id,
+    }),
+  );
+
+  await open(page, "payroll/statements", store.slug);
+  const item = page
+    .getByRole("list", { name: "Employee" })
+    .getByRole("listitem")
+    .filter({ hasText: employee.name });
+  await expect(item).toContainText("Not calculated yet");
+
+  const dialog = await openFromRow(page, item, "Calculate");
+  await dialog.getByRole("button", { name: "Calculate" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(item).toBeVisible();
+  await expect(item).not.toContainText("Not calculated yet");
 });
 
 // 月薪 48,000 元，平日每小時 200 元（除以 240 小時）

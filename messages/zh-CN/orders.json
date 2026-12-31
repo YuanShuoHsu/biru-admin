@@ -111,6 +111,7 @@
     }
   },
   "attention": {
+    "invoiceSettlementGuide": "到订单明细的“退款记录”按“重新处理发票”。",
     "orderLabel": "订单 {orderNumber}",
     "title": "待处理项目",
     "tooltip": "绿界待处理项目",
@@ -273,6 +274,7 @@
         "voided": "发票已作废"
       },
       "invoiceError": "发票错误",
+      "invoiceRetryAt": "自动重试时间",
       "items": "退款品项",
       "note": "说明",
       "operator": "操作人员",
@@ -288,6 +290,11 @@
         "customerSelfCancelled": "顾客自行取消",
         "storeClosed": "门店停业",
         "other": "其他"
+      },
+      "retryInvoice": {
+        "failed": "发票还没处理完成，请看退款记录里的发票错误",
+        "label": "重新处理发票",
+        "success": "发票已处理完成"
       },
       "scope": {
         "full": "整单退款",

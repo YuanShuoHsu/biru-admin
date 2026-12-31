@@ -7,6 +7,7 @@ import useSWR from "swr";
 
 import OrderLabels from "./OrderLabels";
 import OrderLots from "./OrderLots";
+import RetryRefundInvoiceButton from "./RetryRefundInvoiceButton";
 
 import ErrorAlert from "@/components/ErrorAlert";
 import PrintJobChip from "@/components/PrintJobChip";
@@ -741,6 +742,23 @@ const OrderDetailDialog = ({
                 <InfoRow
                   label={tOrders("detail.refunds.invoiceError")}
                   value={refund.invoiceError}
+                />
+              )}
+              {!!refund.invoiceRetryAt && (
+                <InfoRow
+                  label={tOrders("detail.refunds.invoiceRetryAt")}
+                  value={format.dateTime(
+                    new Date(refund.invoiceRetryAt),
+                    "short",
+                  )}
+                />
+              )}
+              {!!refund.invoiceError && !refund.invoiceRetryAt && (
+                <RetryRefundInvoiceButton
+                  mutate={mutateRefunds}
+                  orderId={order.id}
+                  organizationSlug={organizationSlug}
+                  refundId={refund.id}
                 />
               )}
             </EntryStack>

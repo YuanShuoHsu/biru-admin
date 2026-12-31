@@ -106,6 +106,11 @@ const EcpayAttentionButton = ({
                     {detail}
                   </Typography>
                 )}
+                {type === "invoiceSettlementFailed" && (
+                  <Typography color="textSecondary" variant="caption">
+                    {tOrders("attention.invoiceSettlementGuide")}
+                  </Typography>
+                )}
                 {!!unmatchedPayment && (
                   <UnmatchedPayment
                     canConfirmRefund={canConfirmRefund}

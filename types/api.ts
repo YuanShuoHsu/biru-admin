@@ -6243,6 +6243,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/orders/{orderId}/refunds/{refundId}/invoice/retry": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 重新處理退款的發票：綠界已有相同金額的折讓就補記單號，沒有就開立折讓（只限系統已停止自動重試的退款） */
+    post: operations["EcpayOrderRefundController_retryInvoice"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/orders/{orderId}/refunds/preview": {
     parameters: {
       query?: never;
@@ -10859,6 +10876,8 @@ export interface components {
       healthCheckExpiresOn: string | null;
       /** @description 沒有合格紀錄，或去年與今年都沒有檢查為 invalid，已離職為 null */
       healthCheckStatus: components["schemas"]["FoodHygieneStatus"] | null;
+      /** Format: date-time */
+      hiredAt: string;
       /** @description 新進訓練未滿 3 小時，或上一年度未滿且目前年度還沒補滿為 invalid，已離職為 null */
       hygieneTrainingStatus: components["schemas"]["FoodHygieneStatus"] | null;
       id: string;
@@ -10866,6 +10885,8 @@ export interface components {
       pensionApplicable: boolean;
       regularLeaveWeekday?: number | null;
       status: components["schemas"]["AttendanceEmployeeStatus"];
+      /** Format: date-time */
+      terminatedAt?: string | null;
     };
     /** @enum {string} */
     AttendanceEmploymentType: "fullTime" | "partTime";
@@ -18479,6 +18500,11 @@ export interface components {
       invoiceAction: components["schemas"]["RefundInvoiceAction"] | null;
       /** @description 發票處理失敗的原因 */
       invoiceError: string | null;
+      /**
+       * Format: date-time
+       * @description 系統下次自動重新處理發票的時間；null 代表不會再自動處理，有 invoiceError 時要由店員按重試
+       */
+      invoiceRetryAt: string | null;
       /** @description 此次退款的品項與數量 */
       items: components["schemas"]["RefundItemSnapshotDto"][] | null;
       /** @description 經手人帳號已刪除（姓名與 email 因此為 null） */
@@ -39525,6 +39551,43 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["OrderRefundDto"];
         };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  EcpayOrderRefundController_retryInvoice: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        orderId: string;
+        organizationSlug: string;
+        refundId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OrderRefundDto"];
+        };
+      };
+      /** @description 這筆退款的發票已處理完，或系統會自動重試 */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Internal server error */
       500: {

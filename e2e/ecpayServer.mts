@@ -15,7 +15,16 @@ interface Issued {
   RandomNumber: string;
   RelateNumber: string;
   SalesAmount: number;
+  allowances: Allowance[];
   invalid: boolean;
+}
+
+interface Allowance {
+  IA_Allow_No: string;
+  IA_Date: string;
+  IA_Invalid_Status: "0";
+  IA_Invoice_No: string;
+  IA_Total_Tax_Amount: number;
 }
 
 const INVOICE_HOST = "einvoice-stage.ecpay.com.tw";
@@ -74,11 +83,43 @@ const issue = (sent: Issued) => {
     InvoiceDate: taipeiNow(),
     InvoiceNo: `EE${String(randomInt(1e8)).padStart(8, "0")}`,
     RandomNumber: String(randomInt(1e4)).padStart(4, "0"),
+    allowances: [],
     invalid: false,
   };
   invoices.push(invoice);
 
   return { ...invoice, RtnCode: 1, RtnMsg: "開立發票成功" };
+};
+
+const remainingOf = ({ SalesAmount, allowances }: Issued) =>
+  allowances.reduce(
+    (remaining, { IA_Total_Tax_Amount }) => remaining - IA_Total_Tax_Amount,
+    SalesAmount,
+  );
+
+const allow = (invoice: Issued, amount: number) => {
+  if (
+    invoice.invalid ||
+    amount > remainingOf(invoice) ||
+    isRejected("allowance", invoice.CustomerEmail)
+  )
+    return REJECTION;
+
+  const allowance: Allowance = {
+    IA_Allow_No: String(randomInt(1e12)).padStart(16, "0"),
+    IA_Date: taipeiNow(),
+    IA_Invalid_Status: "0",
+    IA_Invoice_No: invoice.InvoiceNo,
+    IA_Total_Tax_Amount: amount,
+  };
+  invoice.allowances.push(allowance);
+
+  return {
+    ...allowance,
+    IA_Remain_Allowance_Amt: remainingOf(invoice),
+    RtnCode: 1,
+    RtnMsg: "成功",
+  };
 };
 
 const describe = (invoice: Issued) => ({
@@ -89,7 +130,7 @@ const describe = (invoice: Issued) => ({
   IIS_Number: invoice.InvoiceNo,
   IIS_Random_Number: invoice.RandomNumber,
   IIS_Relate_Number: invoice.RelateNumber,
-  IIS_Remain_Allowance_Amt: invoice.SalesAmount,
+  IIS_Remain_Allowance_Amt: remainingOf(invoice),
   IIS_Sales_Amount: invoice.SalesAmount,
   IIS_Tax_Amount: 0,
   IIS_Upload_Status: "1",
@@ -102,7 +143,10 @@ const describe = (invoice: Issued) => ({
   }),
 });
 
-const answer = (action: string, sent: Issued & { IsReprintInvoice?: "Y" }) => {
+const answer = (
+  action: string,
+  sent: Issued & { AllowanceAmount?: number; IsReprintInvoice?: "Y" },
+) => {
   if (action === "Issue")
     return sent.CustomerEmail?.endsWith("@invoice.test") ? issue(sent) : null;
 
@@ -113,10 +157,22 @@ const answer = (action: string, sent: Issued & { IsReprintInvoice?: "Y" }) => {
   if (!invoice) return null;
 
   switch (action) {
+    case "Allowance":
+      return allow(invoice, Number(sent.AllowanceAmount));
+    case "GetAllowanceList":
+      return {
+        AllowanceInfo: invoice.allowances,
+        RtnCode: 1,
+        RtnMsg: "查詢成功",
+      };
     case "GetIssue":
       return { ...describe(invoice), RtnCode: 1, RtnMsg: "查詢成功" };
     case "Invalid":
-      if (invoice.invalid || isRejected("void", invoice.CustomerEmail))
+      if (
+        invoice.invalid ||
+        invoice.allowances.length ||
+        isRejected("void", invoice.CustomerEmail)
+      )
         return REJECTION;
       invoice.invalid = true;
 
