@@ -10,7 +10,15 @@ import type {
 import { API_URL } from "./catalogItems";
 import { confirmDialog, openDialog, openFromRow, rowOf } from "./dialogs";
 import { navLink, openDrawer } from "./pages";
-import { addDays, json, newStaffPage, test, today } from "./staff";
+import {
+  addDays,
+  json,
+  newStaffPage,
+  restDaysAwayFromToday,
+  saveEmployee,
+  test,
+  today,
+} from "./staff";
 
 const STORE = { accuracy: 10, latitude: 25.0427, longitude: 121.5119 };
 const HOUR_MS = 60 * 60 * 1000;
@@ -166,12 +174,18 @@ test("keeps handover notes on the dashboard until someone handles them", async (
 test("reminds staff after clocking in and offers a skippable handover after clocking out", async ({
   attendance,
   browser,
-  employee,
+  colleague,
   store: { slug },
   storeAdmin,
 }) => {
   await announce(storeAdmin, slug);
   await attendance.saveSettings({});
+  const employeeId = await saveEmployee(
+    storeAdmin,
+    attendance,
+    colleague.request,
+    restDaysAwayFromToday(),
+  );
   const startsAt = Date.now();
   await json(
     await storeAdmin.post(`${attendance.url}/shifts`, {
@@ -179,7 +193,7 @@ test("reminds staff after clocking in and offers a skippable handover after cloc
         shifts: [
           {
             dayKind: "workday",
-            employeeId: employee.id,
+            employeeId,
             endsAt: new Date(startsAt + HOUR_MS).toISOString(),
             startsAt: new Date(startsAt).toISOString(),
           },
@@ -188,7 +202,7 @@ test("reminds staff after clocking in and offers a skippable handover after cloc
     }),
   );
 
-  const page = await newStaffPage(browser, employee);
+  const page = await newStaffPage(browser, colleague);
   await page.context().grantPermissions(["geolocation"]);
   await page.goto(`/en/attendance/mine/shifts?organization=${slug}`);
   await page.context().setGeolocation(STORE);
