@@ -62,10 +62,12 @@ export const createSupplier = (
   slug: string,
   name: string,
   ingredientIds: string[] = [],
+  fields: object = {},
 ) =>
   post<{ id: string }>(request, `/organizations/${slug}/suppliers`, {
     ingredientIds,
     name,
+    ...fields,
   });
 
 export const createPurchaseOrder = (
