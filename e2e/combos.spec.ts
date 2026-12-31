@@ -161,7 +161,7 @@ test("builds a set meal and charges an order by the chosen items", async ({
       .fill("100");
     for (const { name } of [drink, latte])
       await pick(page, dialog, "Choices", name);
-    await dialog.getByRole("button", { name: "Confirm" }).click();
+    await confirmDialog(page, "Add set meal group");
     await expect(
       page.getByText(`Set meal group ${drinks} created`),
     ).toBeVisible();
@@ -178,7 +178,7 @@ test("builds a set meal and charges an order by the chosen items", async ({
       page.getByText("There are fewer items to choose from than the minimum"),
     ).toBeVisible();
     await adding.getByRole("textbox", { name: "Min selections" }).fill("0");
-    await adding.getByRole("button", { name: "Confirm" }).click();
+    await confirmDialog(page, "Add set meal group");
     await expect(
       page.getByText(`Set meal group ${snacks} created`),
     ).toBeVisible();
@@ -189,17 +189,18 @@ test("builds a set meal and charges an order by the chosen items", async ({
       "Edit set meal group",
     );
     await editing.getByRole("textbox", { name: "Fixed surcharge" }).fill("40");
-    await editing.getByRole("button", { name: "Confirm" }).click();
+    await confirmDialog(page, "Edit set meal group");
     await expect(
       page.getByText(`Set meal group ${snacks} updated`),
     ).toBeVisible();
   });
 
-  await test.step("drag the snacks above the drinks", async () => {
-    await reorderRows(page, "Set Meal Groups", drinks, snacks);
+  // 新的群組排在最前面
+  await test.step("drag the snacks below the drinks", async () => {
+    await reorderRows(page, "Set Meal Groups", snacks, drinks);
   });
 
-  const [snackGroup, drinkGroup] = await comboGroupsOf(
+  const [drinkGroup, snackGroup] = await comboGroupsOf(
     storeAdmin,
     set.catalogItemId,
   );
@@ -269,7 +270,7 @@ test("charges the add-on price unless the item is cheaper on its own", async ({
   const prices = dialog.getByRole("textbox", { name: "Add-on price" });
   await prices.nth(0).fill("30");
   await prices.nth(1).fill("150");
-  await dialog.getByRole("button", { name: "Confirm" }).click();
+  await confirmDialog(page, "Edit item");
   await expect(page.getByText(`Item ${set.name} updated`)).toBeVisible();
   expect(
     await getJson<CatalogItem>(
@@ -323,7 +324,7 @@ test("names the set meals that lose a choice before discontinuing or deleting it
       `customers can't choose it once it's discontinued: ${name}.`,
     ),
   ).toBeVisible();
-  await editing.getByRole("button", { name: "Confirm" }).click();
+  await confirmDialog(page, "Edit item");
   await expect(row.getByText("Discontinued")).toBeVisible();
 
   const deleting = await openFromRow(page, row, "Delete item");
