@@ -9,10 +9,10 @@ import { createIngredient, createRecipe } from "./ingredients";
 import {
   json,
   newStaffPage,
+  restDaysAwayFromToday,
   saveEmployee,
   test as staffTest,
   today,
-  weekdayOf,
 } from "./staff";
 
 const HOUR_MS = 60 * 60 * 1000;
@@ -26,15 +26,16 @@ interface StaffOrder {
 
 // 排 4 小時班、打了卡又同意電子簽署的員工，點兩杯含稅 100 元的飲料：一杯免費、一杯 85 折
 const test = staffTest.extend<{ staffOrder: StaffOrder }>({
-  // 例假與休息日的班沒有員工優惠，避開今天，不然遇到週五、週六就會失敗
+  // 例假與休息日的班沒有員工優惠
   employee: async ({ attendance, colleague, storeAdmin }, provide) => {
-    const weekday = weekdayOf(today());
     await provide({
       ...colleague,
-      id: await saveEmployee(storeAdmin, attendance, colleague.request, {
-        regularLeaveWeekday: (weekday + 2) % 7,
-        restDayWeekday: (weekday + 3) % 7,
-      }),
+      id: await saveEmployee(
+        storeAdmin,
+        attendance,
+        colleague.request,
+        restDaysAwayFromToday(),
+      ),
     });
   },
   staffOrder: async (
