@@ -157,7 +157,7 @@ test("sets up a partner with a commission plan and replaces its code", async ({
 
     await expect(page.locator("body")).toHaveAttribute(
       "data-copied",
-      new RegExp(`/en/auth/coupons/claim\\?code=${code}$`),
+      new RegExp(`/en/vouchers/claim\\?code=${code}$`),
     );
   });
 

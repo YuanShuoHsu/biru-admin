@@ -39,7 +39,7 @@ const GroupHeader = styled("div")(({ theme }) => ({
   position: "sticky",
   top: theme.spacing(-1),
   padding: theme.spacing(0.5, 1.25),
-  color: theme.palette.primary.main,
+  color: theme.vars.palette.primary.main,
   backgroundColor: lighten(theme.palette.primary.light, 0.85),
   zIndex: 1,
 

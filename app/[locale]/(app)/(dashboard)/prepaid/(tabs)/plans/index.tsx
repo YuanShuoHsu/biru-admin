@@ -6,9 +6,11 @@ import { useCallback, useMemo } from "react";
 import useSWR from "swr";
 
 import PrepaidPlanDialog, { PREPAID_PLAN_FORM_ID } from "./PrepaidPlanDialog";
+import PrepaidSettingField from "./PrepaidSettingField";
 
 import AuditLogButton from "@/components/AuditLogButton";
 import DataGrid from "@/components/DataGrid";
+import { renderEmptyableCell } from "@/components/EmptyCell";
 
 import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
 
@@ -33,7 +35,12 @@ import {
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
-import type { PrepaidPlan, PrepaidPlanListResponse } from "@/types/prepaid";
+import type { OrganizationResponse } from "@/types/organizations";
+import type {
+  PrepaidPlan,
+  PrepaidPlanListResponse,
+  PrepaidSetting,
+} from "@/types/prepaid";
 
 import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
@@ -71,10 +78,12 @@ const getPlanStatus = ({
 };
 
 interface PrepaidPlansProps {
+  organizations: OrganizationResponse[];
   plans: PrepaidPlanListResponse;
+  setting: PrepaidSetting;
 }
 
-const PrepaidPlans = ({ plans }: PrepaidPlansProps) => {
+const PrepaidPlans = ({ organizations, plans, setting }: PrepaidPlansProps) => {
   const { setDialog } = useDialogStore((state) => state);
 
   const format = useFormatter();
@@ -188,6 +197,16 @@ const PrepaidPlans = ({ plans }: PrepaidPlansProps) => {
           localize(name, locale),
       },
       {
+        field: "redemptionStores",
+        headerName: tPrepaid("plans.redemptionStores"),
+        renderCell: renderEmptyableCell,
+        valueGetter: (value: PrepaidPlan["redemptionStores"]) =>
+          format.list(
+            value.map(({ name }) => name),
+            "enumeration",
+          ),
+      },
+      {
         field: "paidQuantity",
         headerName: tPrepaid("plans.paidQuantity"),
         type: "number",
@@ -256,6 +275,7 @@ const PrepaidPlans = ({ plans }: PrepaidPlansProps) => {
 
   return (
     <>
+      <PrepaidSettingField organizations={organizations} setting={setting} />
       <ToolbarStack direction="row">
         <Button
           onClick={() => openDialog(null)}

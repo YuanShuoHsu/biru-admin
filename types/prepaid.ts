@@ -16,8 +16,12 @@ export type PrepaidRefundPreview =
   components["schemas"]["PrepaidRefundPreviewDto"];
 export type PrepaidReport = components["schemas"]["PrepaidReportResponseDto"];
 export type PrepaidReportRow = components["schemas"]["PrepaidReportRowDto"];
+export type PrepaidSetting = components["schemas"]["PrepaidSettingResponseDto"];
 export type PurchasedPrepaidTicket =
   components["schemas"]["PurchasedPrepaidTicketDto"];
+
+export type UpdatePrepaidSettingDto =
+  components["schemas"]["UpdatePrepaidSettingDto"];
 
 export type PrepaidPurchaseFilterField =
   (typeof prepaidPurchaseFilterFieldValues)[number];

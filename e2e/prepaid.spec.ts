@@ -100,9 +100,11 @@ test.describe("as a platform admin", () => {
     const { total } = (await response.json()) as PrepaidReport;
     expect(total.outstandingQuantity).toBeGreaterThan(0);
     await expect(
-      page.getByText(
-        `all stores: ${total.outstandingQuantity.toLocaleString("en")}, worth ${total.outstandingAmount.toLocaleString("en")}`,
-      ),
+      page
+        .getByText(
+          `${total.outstandingQuantity.toLocaleString("en")} vouchers, NT$${total.outstandingAmount.toLocaleString("en")}`,
+        )
+        .last(),
     ).toBeVisible();
 
     // 其他測試也會開店，門市多到要分頁
@@ -112,16 +114,43 @@ test.describe("as a platform admin", () => {
       .fill("E2E Store");
     await expect(rowOf(page, "E2E Store")).toBeVisible();
   });
-});
+  test("chooses the store that issues voucher invoices", async ({ page }) => {
+    // 前台與其他測試都要能買券，所以不真的改設定
+    await page.route(`${API_URL}/api/prepaid-settings`, (route) =>
+      route.request().method() === "PATCH"
+        ? route.fulfill({
+            json: { canSell: false, invoiceOrganizationId: null },
+          })
+        : route.fallback(),
+    );
+    await page.goto("/en/prepaid/plans");
 
-test.describe("as store staff", () => {
-  test.use({ storageState: storageStateOf("MEMBER") });
+    const store = page.getByRole("combobox", {
+      name: "Store that issues invoices",
+    });
+    await expect(store).toHaveText("E2E Store");
+    await expect(async () => {
+      await store.click({ timeout: 1_000 });
+      await expect(
+        page.getByRole("option", { name: "Not on sale" }),
+      ).toBeVisible({ timeout: 1_000 });
+    }).toPass();
+    const [request] = await Promise.all([
+      page.waitForRequest((request) => request.method() === "PATCH"),
+      page.getByRole("option", { name: "Not on sale" }).click(),
+    ]);
+
+    expect(request.postDataJSON()).toEqual({ invoiceOrganizationId: null });
+    await expect(
+      page.getByText("Until then, vouchers are not on sale."),
+    ).toBeVisible();
+  });
 
   test("finds a member's vouchers and previews the refund", async ({
     page,
   }) => {
     await page.goto(
-      `/en/orders/prepaid?${new URLSearchParams({ quickFilterValue: "E2EPREPAID" })}`,
+      `/en/prepaid/purchases?${new URLSearchParams({ quickFilterValue: "E2EPREPAID" })}`,
     );
 
     const row = page.getByRole("row", { name: "Latte prepaid 5 + 1" });
@@ -172,7 +201,7 @@ test.describe("as store staff", () => {
       ...fields,
     });
     // 種子資料只有這一筆預購，其他測試也要用，所以不真的退
-    await page.route(/\/prepaid-refunds$/, (route) =>
+    await page.route(/\/prepaid-purchases\/[^/]+\/refunds$/, (route) =>
       route.fulfill({
         json: [
           refundOf({ amount: "2880.00", channel: "ecpay", id: "ecpay" }),
@@ -182,7 +211,7 @@ test.describe("as store staff", () => {
       }),
     );
     await page.goto(
-      `/en/orders/prepaid?${new URLSearchParams({ quickFilterValue: "E2EPREPAID" })}`,
+      `/en/prepaid/purchases?${new URLSearchParams({ quickFilterValue: "E2EPREPAID" })}`,
     );
 
     const refund = await openFromRow(
@@ -200,8 +229,7 @@ test.describe("as store staff", () => {
     const [request] = await Promise.all([
       page.waitForRequest(
         (request) =>
-          request.method() === "POST" &&
-          request.url().endsWith("/prepaid-refunds"),
+          request.method() === "POST" && request.url().endsWith("/refunds"),
       ),
       confirmDialog(page, "Refund vouchers"),
     ]);
@@ -215,5 +243,20 @@ test.describe("as store staff", () => {
     await expect(
       page.getByText(/^Return NT\$120 to .* yourself/),
     ).toBeVisible();
+  });
+});
+
+test.describe("as store staff", () => {
+  test.use({ storageState: storageStateOf("MEMBER") });
+
+  test("only views the vouchers used at the store", async ({ page }) => {
+    await page.goto("/en/orders/prepaid");
+
+    await expect(
+      page.getByText("Ask a platform admin to refund vouchers."),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Refund vouchers" }),
+    ).toHaveCount(0);
   });
 });

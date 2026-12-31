@@ -113,6 +113,8 @@ export const getAuditLogHref = (
       return `/partners/plans/${resourceId}/audit-logs`;
     case "prepaidPlan":
       return `/prepaid/plans/${resourceId}/audit-logs`;
+    case "prepaidSetting":
+      return null;
     case "promotion":
       return `/promotions/${resourceId}/audit-logs`;
     case "emailCampaign":
