@@ -15,7 +15,7 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import { alpha, styled } from "@mui/material/styles";
+import { styled } from "@mui/material/styles";
 
 const StyledTypography = styled(Typography)({
   fontWeight: "bold",
@@ -23,17 +23,13 @@ const StyledTypography = styled(Typography)({
 
 const StyledAvatar = styled(Avatar, {
   shouldForwardProp: (prop) => prop !== "color",
-})<{ color: "error" | "primary" }>(({ color, theme }) => {
-  const mainColor = theme.palette[color].main;
-
-  return {
-    alignSelf: "center",
-    width: theme.spacing(7),
-    height: theme.spacing(7),
-    backgroundColor: alpha(mainColor, 0.2),
-    color: mainColor,
-  };
-});
+})<{ color: "error" | "primary" }>(({ color, theme }) => ({
+  alignSelf: "center",
+  width: theme.spacing(7),
+  height: theme.spacing(7),
+  backgroundColor: `rgba(${theme.vars.palette[color].mainChannel} / 0.2)`,
+  color: theme.vars.palette[color].main,
+}));
 
 export interface StatusFormCardConfig {
   actions: React.ReactNode;
