@@ -17,6 +17,7 @@ import UploadAvatars from "@/components/UploadAvatars";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 
+import { usePublicOrganizations } from "@/hooks/organizations";
 import { useUploadAvatarSrc } from "@/hooks/useUploadAvatarSrc";
 
 import { authClient } from "@/lib/auth-client";
@@ -64,6 +65,9 @@ const CreateOrganizationDialog = ({
 }: CreateOrganizationDialogProps) => {
   const { closeDialog, setDialog } = useDialogStore((state) => state);
   const logo = useUploadAvatarSrc(CREATE_ORGANIZATION_AVATAR_KEY);
+  // 門市地址先載入：選單打開後才補上地址會變高，MUI 不會重新定位，後面的門市會掉到畫面外
+  // https://mui.com/material-ui/api/popover/#popover-prop-action
+  usePublicOrganizations();
 
   const tOrganizations = useTranslations("organizations");
 
