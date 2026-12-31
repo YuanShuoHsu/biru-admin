@@ -16,6 +16,7 @@
   "closeNavigation": "关闭菜单",
   "openNavigation": "打开菜单",
   "scrollToTop": "回到顶部",
+  "back": "返回上一页",
   "breadcrumb": "页面路径",
   "showMoreBreadcrumbs": "显示隐藏的路径"
 }

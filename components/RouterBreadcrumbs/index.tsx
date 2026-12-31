@@ -8,6 +8,8 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
+import HistoryBackButton from "./HistoryBackButton";
+
 import { useRouteSegments } from "@/hooks/useRoutes";
 
 import { Link } from "@/i18n/navigation";
@@ -21,11 +23,18 @@ import {
   type MenuItemProps,
   Link as MuiLink,
   MenuItem as MuiMenuItem,
+  Stack,
   Typography,
 } from "@mui/material";
 import { type CSSObject, styled, type Theme } from "@mui/material/styles";
 
 import type { NavItem } from "@/types/navItem";
+
+const StyledStack = styled(Stack)(({ theme }) => ({
+  flex: 1,
+  alignItems: "center",
+  gap: theme.spacing(0.5),
+}));
 
 const StyledBreadcrumbs = styled(Breadcrumbs)({
   flex: 1,
@@ -95,7 +104,8 @@ const RouterBreadcrumbs = () => {
   };
 
   return (
-    <>
+    <StyledStack direction="row">
+      <HistoryBackButton segments={segments} />
       {isCollapsed && (
         <Menu
           anchorEl={anchorEl}
@@ -136,7 +146,7 @@ const RouterBreadcrumbs = () => {
             ]
           : segments.map(renderSegment)}
       </StyledBreadcrumbs>
-    </>
+    </StyledStack>
   );
 };
 

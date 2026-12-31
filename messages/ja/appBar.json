@@ -16,6 +16,7 @@
   "closeNavigation": "メニューを閉じる",
   "openNavigation": "メニューを開く",
   "scrollToTop": "トップへ戻る",
+  "back": "前のページに戻る",
   "breadcrumb": "パンくずリスト",
   "showMoreBreadcrumbs": "非表示のパスを表示"
 }
