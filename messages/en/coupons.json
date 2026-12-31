@@ -85,7 +85,7 @@
   "issueTrigger": {
     "birthday": "Birthday coupon",
     "hint": {
-      "birthday": "Members automatically receive one in their birthday month, usable only in that month",
+      "birthday": "Members automatically receive one in their birthday month, usable only in that month. If LINE verification is on, members who haven’t made a purchase receive it once they link a LINE account",
       "memberTier": "Members get a drink coupon the first time they reach each tier. When they later keep or return to a tier, Cat Alien gets a drink coupon and Grown Cat gets a discount coupon. Valid for 90 days. Created by the system and cannot be edited",
       "none": "No automatic issuance",
       "ownCup": "Issued when a member brings their own cup on a prepaid voucher and the order has nothing left to take NT$5 off. Created by the system and cannot be edited",
