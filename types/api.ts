@@ -38845,6 +38845,8 @@ export interface operations {
     parameters: {
       query?: {
         accessToken?: string;
+        /** @description 只取消還沒付款的訂單：已付款或已結束的訂單不動、直接回傳，查不到付款結果時回 503（paymentResultUnknown）、不取消 */
+        unpaidOnly?: boolean;
       };
       header?: never;
       path: {
