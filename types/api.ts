@@ -10051,6 +10051,57 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/users/me/prepaid-purchases/{orderId}/refunds": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 退掉自己還沒用的預購券，款項退回付款的信用卡；款項已撥給店家的（manualAmount）要由品牌處理，不能自行退 */
+    post: operations["MyPrepaidPurchasesController_refund"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/users/me/prepaid-purchases/{orderId}/refunds/preview": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 試算自己這筆購買還能退多少，不會真的退券 */
+    get: operations["MyPrepaidPurchasesController_previewRefund"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/users/me/prepaid-purchases/pause": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 我現在是不是暫停購買預購券 */
+    get: operations["MyPrepaidPurchasesController_findPause"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/users/me/purchased-today": {
     parameters: {
       query?: never;
@@ -14072,6 +14123,10 @@ export interface components {
       /** @description 省略時以跟隨品牌售價、供應中建立 */
       offer?: components["schemas"]["CreateListingOfferDto"];
     };
+    CreateMyPrepaidRefundDto: {
+      /** @description 要退哪幾組；省略時退這筆購買的每一組 */
+      setNumbers?: number[];
+    };
     CreateOperatingCostDto: {
       /** @description personnel 是人事成本的預估，只用在該月沒有任何已發布薪資單時 */
       category: components["schemas"]["OperatingCostCategory"];
@@ -17358,6 +17413,8 @@ export interface components {
       escrowExpiresOn: string | null;
       /** @description 綠界拒絕發行，或付款超過 1 小時還沒發行完成；仍會自動重試，開立發票的門市已收到提醒 */
       isIssueOverdue: boolean;
+      /** @description 現在能不能申請退款：還有沒用的付費或補發的券，或綠界發行不出券、可以退整筆 */
+      isRefundable: boolean;
       /**
        * Format: date-time
        * @description 票券發行完成的時間；null 表示綠界還在發行，通常 5 分鐘內完成
@@ -17370,6 +17427,12 @@ export interface components {
       /** @description 現在有賣這個品項、可以兌換的門市 */
       redemptionStores: components["schemas"]["PrepaidRedemptionStoreDto"][];
       tickets: components["schemas"]["PrepaidTicketResponseDto"][];
+    };
+    MyPrepaidRefundDto: {
+      /** @description 這次退款的金額；綠界沒有回應、還不知道金額時為 null */
+      amount: number | null;
+      /** @description 綠界還沒確認退款結果，系統會自動核對 */
+      isPending: boolean;
     };
     MyReferralDto: {
       /** @description 現在能不能輸入別人的推薦碼；不能時前台不顯示推薦碼欄位與綁定提示 */
@@ -19980,6 +20043,13 @@ export interface components {
     PrepaidPurchaseListResponseDto: {
       data: components["schemas"]["PrepaidPurchaseDto"][];
       total: number;
+    };
+    PrepaidPurchasePauseDto: {
+      /**
+       * Format: date-time
+       * @description 短時間內自行退款太多次而暫停購買的截止時間；沒有暫停時為 null
+       */
+      pausedUntil: string | null;
     };
     /** @enum {string} */
     PrepaidPurchaseSortField:
@@ -47964,6 +48034,95 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["MyPrepaidPurchaseResponseDto"][];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  MyPrepaidPurchasesController_refund: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        orderId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateMyPrepaidRefundDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MyPrepaidRefundDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  MyPrepaidPurchasesController_previewRefund: {
+    parameters: {
+      query?: {
+        /** @description 要退哪幾組；省略時退這筆購買的每一組 */
+        setNumbers?: number[];
+      };
+      header?: never;
+      path: {
+        orderId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PrepaidRefundPreviewDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  MyPrepaidPurchasesController_findPause: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PrepaidPurchasePauseDto"];
         };
       };
       /** @description Internal server error */
