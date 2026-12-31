@@ -1,6 +1,6 @@
 {
   "actions": "操作",
-  "label": "預購券",
+  "label": "寄杯與餐券",
   "plans": {
     "actions": {
       "create": {
@@ -32,7 +32,7 @@
       "inactive": "已停用",
       "label": "開放購買"
     },
-    "label": "預購券方案",
+    "label": "寄杯與餐券方案",
     "name": {
       "label": "方案名稱",
       "placeholder": "例如：拿鐵寄杯，買 5 送 1"
@@ -45,7 +45,7 @@
   },
   "purchases": {
     "confirmationNumber": "訂單編號",
-    "description": "所有會員買過的預購券，退券在這裡處理。",
+    "description": "所有會員買過的寄杯與餐券，退券在這裡處理。",
     "escrowExpiresOn": "價金保管到期日",
     "giftQuantity": "贈送張數",
     "issueStatus": {
@@ -82,7 +82,7 @@
     "set": "第 {number} 組",
     "soldQuantity": "付費張數",
     "storeDescription": "在這間門市用過券的會員。退券請交給平台管理員處理。",
-    "storeLabel": "會員預購券",
+    "storeLabel": "會員寄杯與餐券",
     "tickets": {
       "empty": "還沒有發出任何券",
       "redeemedAt": "{time} 在 {organizationName} 使用，訂單",
@@ -113,7 +113,7 @@
   "reports": {
     "description": "賣出與退券是全品牌的數字。各門市列出客人在那裡用掉的券，付費券照售價計入該門市營收。",
     "giftRedeemedQuantity": "兌換贈送券張數",
-    "label": "預購券報表",
+    "label": "寄杯與餐券報表",
     "month": "月份",
     "organizationName": "兌換門市",
     "redeemedAmount": "兌換金額",
@@ -127,7 +127,7 @@
     }
   },
   "settings": {
-    "cannotSell": "這間門市現在不能收預購券的款項，前台暫停販售。請確認它是用品牌特店收款的直營門市，而且沒有歇業。",
+    "cannotSell": "這間門市現在不能收寄杯與餐券的款項，前台暫停販售。請確認它是用品牌特店收款的直營門市，而且沒有歇業。",
     "invoiceOrganization": {
       "hint": "客人買券時，以這間門市的統一編號開發票。請選公司自己的直營門市。",
       "label": "開立發票的門市",

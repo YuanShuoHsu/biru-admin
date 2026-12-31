@@ -122,7 +122,7 @@
       "invoiceSettlementFailed": "退款完成但发票未作废也未折让",
       "invoiceStuck": "发票卡在开立中，需至绿界后台确认",
       "paymentProblem": "绿界回报付款异常",
-      "prepaidNotIssued": "预购券已付款，但绿界还没发券；系统会自动重试，平台管理员可到“购买记录”搜索订单编号查看",
+      "prepaidNotIssued": "寄杯与餐券已付款，但绿界还没发券；系统会自动重试，平台管理员可到“购买记录”搜索订单编号查看",
       "refundUnconfirmed": "退刷结果未确认，可退数量被占住",
       "staffMealInvoiceNotCorrected": "员工餐或合作对象的招待已退掉或取消，但视为销售的发票没有跟着更正；请到绿界后台作废，过了可作废期间就开折让",
       "unmatchedPayment": "收到付款但无法计入订单，需要退回"
@@ -222,7 +222,7 @@
     },
     "items": {
       "participant": "点餐人：{nickname}",
-      "prepaidUsed": "以预购券抵 {count} 份",
+      "prepaidUsed": "以寄杯与餐券抵 {count} 份",
       "promotion": "{name}：每份减 {amount}",
       "staffBenefit": {
         "drink": "员工免费饮料，时价 {amount}",
@@ -256,8 +256,8 @@
       "unhandled": "未更新订单"
     },
     "prepaidPurchase": {
-      "label": "购买预购券",
-      "manage": "购买预购券（查看或退券）"
+      "label": "购买寄杯与餐券",
+      "manage": "购买寄杯与餐券（查看或退券）"
     },
     "refunds": {
       "allowanceNo": "折让单号",

@@ -1,6 +1,6 @@
 {
   "actions": "操作",
-  "label": "预购券",
+  "label": "寄杯与餐券",
   "plans": {
     "actions": {
       "create": {
@@ -32,7 +32,7 @@
       "inactive": "已停用",
       "label": "开放购买"
     },
-    "label": "预购券方案",
+    "label": "寄杯与餐券方案",
     "name": {
       "label": "方案名称",
       "placeholder": "例如：拿铁寄杯，买 5 送 1"
@@ -45,7 +45,7 @@
   },
   "purchases": {
     "confirmationNumber": "订单编号",
-    "description": "所有会员买过的预购券，退券在这里处理。",
+    "description": "所有会员买过的寄杯与餐券，退券在这里处理。",
     "escrowExpiresOn": "价款保管到期日",
     "giftQuantity": "赠送张数",
     "issueStatus": {
@@ -82,7 +82,7 @@
     "set": "第 {number} 组",
     "soldQuantity": "付费张数",
     "storeDescription": "在这家门店用过券的会员。退券请交给平台管理员处理。",
-    "storeLabel": "会员预购券",
+    "storeLabel": "会员寄杯与餐券",
     "tickets": {
       "empty": "还没有发出任何券",
       "redeemedAt": "{time} 在 {organizationName} 使用，订单",
@@ -113,7 +113,7 @@
   "reports": {
     "description": "售出与退券是全品牌的数字。各门店列出客人在那里用掉的券，付费券按售价计入该门店营收。",
     "giftRedeemedQuantity": "兑换赠送券张数",
-    "label": "预购券报表",
+    "label": "寄杯与餐券报表",
     "month": "月份",
     "organizationName": "兑换门店",
     "redeemedAmount": "兑换金额",
@@ -127,7 +127,7 @@
     }
   },
   "settings": {
-    "cannotSell": "这家门店现在不能收预购券的款项，前台暂停销售。请确认它是用品牌特店收款的直营门店，而且没有歇业。",
+    "cannotSell": "这家门店现在不能收寄杯与餐券的款项，前台暂停销售。请确认它是用品牌特店收款的直营门店，而且没有歇业。",
     "invoiceOrganization": {
       "hint": "客人买券时，以这家门店的统一编号开发票。请选公司自己的直营门店。",
       "label": "开具发票的门店",

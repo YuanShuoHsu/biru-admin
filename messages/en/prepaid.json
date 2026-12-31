@@ -32,7 +32,7 @@
       "inactive": "Not on sale",
       "label": "On sale"
     },
-    "label": "Voucher plans",
+    "label": "Prepaid voucher plans",
     "name": {
       "label": "Plan name",
       "placeholder": "e.g. Latte: buy 5, get 1 free"
@@ -56,7 +56,7 @@
       "refunded": "Refunded instead",
       "refunding": "Refund in progress"
     },
-    "label": "Voucher purchases",
+    "label": "Prepaid voucher purchases",
     "planName": "Plan",
     "purchasedAt": "Purchased",
     "refund": {
@@ -82,7 +82,7 @@
     "set": "Set {number}",
     "soldQuantity": "Paid",
     "storeDescription": "Members who used vouchers at this store. Ask a platform admin to refund vouchers.",
-    "storeLabel": "Member vouchers",
+    "storeLabel": "Member prepaid vouchers",
     "tickets": {
       "empty": "No vouchers issued yet",
       "redeemedAt": "Used {time} at {organizationName}, order",
@@ -113,7 +113,7 @@
   "reports": {
     "description": "Sales and refunds are for the whole brand. Each store shows the vouchers used there; paid vouchers count toward that store’s revenue at the price paid.",
     "giftRedeemedQuantity": "Free vouchers used",
-    "label": "Voucher report",
+    "label": "Prepaid voucher report",
     "month": "Month",
     "organizationName": "Used at",
     "redeemedAmount": "Used amount",
