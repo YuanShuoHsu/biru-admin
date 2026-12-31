@@ -30,6 +30,7 @@ const StyledSnackbar = styled(Snackbar)(({ theme }) => ({
   // fixed 會一直蓋住頁尾的表格分頁；sticky 佔版面，捲到底就不蓋住內容
   position: "sticky",
   zIndex: theme.zIndex.appBar - 1,
+  bottom: theme.spacing(2),
   marginTop: "auto",
   alignSelf: "center",
 
