@@ -44,6 +44,7 @@ const ChimeSnackbar = ({ hint }: ChimeSnackbarProps) => {
 
   return (
     <Snackbar
+      data-bottom-notice
       anchorOrigin={{ horizontal: "left", vertical: "bottom" }}
       open={!running}
     >
