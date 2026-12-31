@@ -33,6 +33,12 @@ const StyledSnackbar = styled(Snackbar)(({ theme }) => ({
   marginTop: "auto",
   alignSelf: "center",
 
+  [theme.breakpoints.down("sm")]: {
+    left: 0,
+    right: 0,
+    alignSelf: "stretch",
+  },
+
   [theme.breakpoints.up("sm")]: {
     left: "auto",
     transform: "none",

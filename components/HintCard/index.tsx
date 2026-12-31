@@ -14,7 +14,7 @@ import {
 import { styled } from "@mui/material/styles";
 
 const StyledPaper = styled(Paper)(({ theme }) => ({
-  padding: theme.spacing(1.5, 1, 1.5, 1.5),
+  padding: theme.spacing(1.5, 1, 1.5, 1.375),
   width: "100%",
   display: "flex",
   alignItems: "center",

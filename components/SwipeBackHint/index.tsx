@@ -6,10 +6,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import HintCard from "@/components/HintCard";
 import { SwipeFromEdge } from "@/components/HintCard/icons";
+import HintSnackbar from "@/components/HintSnackbar";
 
 import { usePathname } from "@/i18n/navigation";
 
-import { Snackbar, type SnackbarProps } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
 import { isIOS, isStandalone } from "@/utils/device";
@@ -35,7 +35,7 @@ const isLoadedByTraversal = () => {
   );
 };
 
-const StyledSnackbar = styled(Snackbar)<SnackbarProps>(({ theme }) => ({
+const StyledSnackbar = styled(HintSnackbar)(({ theme }) => ({
   "&&": {
     // 提示會一直留著，不能蓋住對話框底部的按鈕
     zIndex: theme.zIndex.appBar - 1,
@@ -126,12 +126,10 @@ const SwipeBackHint = ({ userId }: SwipeBackHintProps) => {
 
   const open = isShown && !isExcluded;
 
-  // https://mui.com/material-ui/react-snackbar/#use-with-alerts
   return (
     <>
       {open && <Spacer data-bottom-hint />}
       <StyledSnackbar
-        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
         open={open}
       >
         <HintCard
