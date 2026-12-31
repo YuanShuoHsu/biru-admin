@@ -113,7 +113,11 @@ const StyledListAvatar = styled(StyledAvatar)(({ theme }) => ({
   },
 }));
 
-const renderMenuItems = (pathname: string, items: NavItem[]) =>
+const renderMenuItems = (
+  pathname: string,
+  items: NavItem[],
+  onClose: () => void,
+) =>
   items.map(({ icon: Icon, label, onClick, path, to }, index) => {
     const key = to || index;
     const basePath = (path ?? to)?.split("?")[0];
@@ -124,7 +128,10 @@ const renderMenuItems = (pathname: string, items: NavItem[]) =>
     return (
       <MenuItem
         key={key}
-        onClick={onClick}
+        onClick={() => {
+          onClose();
+          onClick?.();
+        }}
         selected={selected}
         {...(to ? { component: Link, href: to } : {})}
       >
@@ -254,7 +261,6 @@ const AccountMenu = () => {
         anchorOrigin={{ horizontal: "right", vertical: "top" }}
         id="account-menu"
         keepMounted
-        onClick={handleClose}
         onClose={handleClose}
         open={open}
         transformOrigin={{ horizontal: "right", vertical: "top" }}
@@ -286,15 +292,19 @@ const AccountMenu = () => {
           </StyledGroupSubheader>
         )}
         {session &&
-          renderMenuItems(pathname, [
-            storefrontNavItem("/auth/member-barcode"),
-            storefrontNavItem("/auth/member-tier"),
-            storefrontNavItem("/auth/orders"),
-            storefrontNavItem("/auth/coupons"),
-            storefrontNavItem("/auth/points"),
-            ...(referralOffer ? [storefrontNavItem("/auth/referral")] : []),
-            storefrontNavItem("/game"),
-          ])}
+          renderMenuItems(
+            pathname,
+            [
+              storefrontNavItem("/auth/member-barcode"),
+              storefrontNavItem("/auth/member-tier"),
+              storefrontNavItem("/auth/orders"),
+              storefrontNavItem("/auth/coupons"),
+              storefrontNavItem("/auth/points"),
+              ...(referralOffer ? [storefrontNavItem("/auth/referral")] : []),
+              storefrontNavItem("/game"),
+            ],
+            handleClose,
+          )}
         {session && <Divider />}
         {session && (
           <StyledGroupSubheader color="primary">
@@ -302,10 +312,11 @@ const AccountMenu = () => {
           </StyledGroupSubheader>
         )}
         {session &&
-          renderMenuItems(pathname, [
-            storefrontNavItem("/auth/settings"),
-            logoutItem,
-          ])}
+          renderMenuItems(
+            pathname,
+            [storefrontNavItem("/auth/settings"), logoutItem],
+            handleClose,
+          )}
         {session && <Divider />}
         {session && (
           <StyledGroupSubheader color="primary">
@@ -319,7 +330,10 @@ const AccountMenu = () => {
             return (
               <MenuItem
                 key={token}
-                onClick={() => handleSetActiveDialog(token, user.email)}
+                onClick={() => {
+                  handleClose();
+                  handleSetActiveDialog(token, user.email);
+                }}
               >
                 <ListItemIcon>
                   <StyledListAvatar
@@ -338,8 +352,8 @@ const AccountMenu = () => {
               </MenuItem>
             );
           })}
-        {session && renderMenuItems(pathname, [addAccountItem])}
-        {!session && renderMenuItems(pathname, authNavItems)}
+        {session && renderMenuItems(pathname, [addAccountItem], handleClose)}
+        {!session && renderMenuItems(pathname, authNavItems, handleClose)}
       </StyledMenu>
     </>
   );
