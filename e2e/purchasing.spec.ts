@@ -4,14 +4,23 @@ import timezonePlugin from "dayjs/plugin/timezone";
 import utc from "dayjs/plugin/utc";
 import { readFile } from "node:fs/promises";
 
+import type { CreateSupplierBillDto, SupplierBill } from "@/types/inventory";
+
 import { API_URL, getJson } from "./catalogItems";
-import { confirmDialog, fillDate, openDialog, openFromRow } from "./dialogs";
+import {
+  confirmDialog,
+  fillDate,
+  openDialog,
+  openFromRow,
+  rowOf,
+} from "./dialogs";
 import {
   createIngredient,
   createPurchaseOrder,
   createSupplier,
   ingredientNamed,
 } from "./ingredients";
+import { exportCsv, openDeletedRecords } from "./pages";
 import { test } from "./stores";
 
 dayjs.extend(utc);
@@ -37,7 +46,43 @@ const receiveFrom = async (
     { data: { items: [{ ingredientId, packages }], supplierId } },
   );
   expect(received.ok(), await received.text()).toBe(true);
+
+  return ((await received.json()) as { id: string }).id;
 };
+
+const billsUrl = (slug: string) =>
+  `${API_URL}/api/organizations/${slug}/inventory/supplier-bills`;
+
+const createBill = async (
+  request: APIRequestContext,
+  slug: string,
+  bill: Pick<CreateSupplierBillDto, "dueOn" | "supplierId" | "totalAmount"> &
+    Partial<CreateSupplierBillDto>,
+) => {
+  const created = await request.post(billsUrl(slug), {
+    data: { receiptIds: [], taxAmount: "0", ...bill },
+  });
+  expect(created.ok(), await created.text()).toBe(true);
+
+  return (await created.json()) as SupplierBill;
+};
+
+const daysFromNow = (days: number) =>
+  storeNow().add(days, "day").format("YYYY-MM-DD");
+
+const shownDate = (date: string) => dayjs(date).format("MM/DD/YYYY");
+
+// 供應商帳單頁上面是各供應商的欠款，下面是每一張帳單
+const payableOf = (page: Page, supplier: string) =>
+  page
+    .getByRole("grid")
+    .first()
+    .getByRole("row")
+    .filter({ hasText: supplier })
+    .getByRole("gridcell");
+
+const billRow = (page: Page, text: string) =>
+  page.getByRole("grid").last().getByRole("row").filter({ hasText: text });
 
 const openTab = (page: Page, tab: string, slug: string) =>
   page.goto(`/en/inventory/${tab}?organization=${slug}`);
@@ -367,4 +412,194 @@ test("records a monthly supplier bill, pays it and lists its input invoice", asy
       page.getByText("No deliveries are missing an invoice"),
     ).toBeVisible();
   });
+});
+
+test("shows what each supplier is owed and what is overdue", async ({
+  page,
+  store: { slug },
+  storeAdmin,
+}) => {
+  const milk = await createIngredient(storeAdmin, slug, "Milk");
+  const dairy = await createSupplier(storeAdmin, slug, "Dairy", [milk.id]);
+  const bakery = await createSupplier(storeAdmin, slug, "Bakery");
+  await receiveFrom(storeAdmin, slug, dairy.id, milk.id, "2");
+  const [yesterday, soon, later] = [-1, 5, 10].map(daysFromNow);
+  for (const [supplierId, dueOn, totalAmount] of [
+    [dairy.id, yesterday, "315"],
+    [dairy.id, later, "500"],
+    [bakery.id, soon, "1050"],
+  ])
+    await createBill(storeAdmin, slug, { dueOn, supplierId, totalAmount });
+
+  await openTab(page, "supplier-bills", slug);
+  const totalsAre = async (unpaid: string, overdue: string) => {
+    await expect(
+      page.getByText(`Unpaid ${unpaid}`, { exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByText(`Overdue ${overdue}`, { exact: true }),
+    ).toBeVisible();
+  };
+  await totalsAre("NT$1,865", "NT$315");
+  await expect(payableOf(page, "Dairy")).toHaveText([
+    "",
+    "Dairy",
+    "NT$815",
+    shownDate(yesterday),
+    "NT$315",
+    "1",
+    "NT$200",
+  ]);
+  const bakeryCells = [
+    "",
+    "Bakery",
+    "NT$1,050",
+    shownDate(soon),
+    "NT$0",
+    "0",
+    "NT$0",
+  ];
+  await expect(payableOf(page, "Bakery")).toHaveText(bakeryCells);
+
+  await openFromRow(page, billRow(page, "Overdue"), "Mark as paid");
+  await confirmDialog(page, "Mark as paid");
+  await expect(page.getByText("Bill marked as paid")).toBeVisible();
+  await totalsAre("NT$1,550", "NT$0");
+  await expect(payableOf(page, "Dairy")).toHaveText([
+    "",
+    "Dairy",
+    "NT$500",
+    shownDate(later),
+    "NT$0",
+    "1",
+    "NT$200",
+  ]);
+  await expect(payableOf(page, "Bakery")).toHaveText(bakeryCells);
+});
+
+test("marks a bill as unpaid again, deletes it and restores it", async ({
+  page,
+  store: { name, slug },
+  storeAdmin,
+}) => {
+  test.slow();
+
+  const milk = await createIngredient(storeAdmin, slug, "Milk");
+  const { id: supplierId } = await createSupplier(storeAdmin, slug, "Dairy", [
+    milk.id,
+  ]);
+  const receiptIds = [
+    await receiveFrom(storeAdmin, slug, supplierId, milk.id, "1"),
+    await receiveFrom(storeAdmin, slug, supplierId, milk.id, "2"),
+  ];
+  const invoiceNumber = "AB12345678";
+  const dueOn = daysFromNow(-1);
+  const { id } = await createBill(storeAdmin, slug, {
+    dueOn,
+    invoiceDate: dueOn,
+    invoiceNumber,
+    receiptIds,
+    supplierId,
+    totalAmount: "300",
+  });
+  const billUrl = `${billsUrl(slug)}/${id}`;
+  const paid = await storeAdmin.post(`${billUrl}/pay`, {
+    data: { paidOn: daysFromNow(0), paymentMethod: "cash" },
+  });
+  expect(paid.ok(), await paid.text()).toBe(true);
+  const owed = ["", "Dairy", "NT$300", shownDate(dueOn), "NT$300", "0", "NT$0"];
+
+  await openTab(page, "supplier-bills", slug);
+  const bill = billRow(page, invoiceNumber);
+
+  await test.step("mark it as unpaid", async () => {
+    await expect(bill).toContainText("Paid");
+    await expect(payableOf(page, "Dairy")).toHaveCount(0);
+    await openFromRow(page, bill, "Mark as unpaid");
+    await confirmDialog(page, "Mark as unpaid");
+    await expect(page.getByText("Bill marked as unpaid")).toBeVisible();
+    await expect(bill).toContainText("Overdue");
+    await expect(payableOf(page, "Dairy")).toHaveText(owed);
+    expect(await getJson<SupplierBill>(storeAdmin, billUrl)).toMatchObject({
+      paidOn: null,
+      paymentMethod: null,
+      status: "overdue",
+    });
+  });
+
+  await test.step("delete it", async () => {
+    await openFromRow(page, bill, "Delete bill");
+    await confirmDialog(page, "Delete bill");
+    await expect(page.getByText("Bill deleted")).toBeVisible();
+    await expect(bill).toHaveCount(0);
+    await expect(payableOf(page, "Dairy")).toHaveText([
+      "",
+      "Dairy",
+      "NT$0",
+      "—",
+      "NT$0",
+      "2",
+      "NT$300",
+    ]);
+  });
+
+  await test.step("restore it with its deliveries", async () => {
+    await openDeletedRecords(page, name);
+    await openFromRow(page, rowOf(page, invoiceNumber), "Restore");
+    await confirmDialog(page, "Restore");
+    await expect(page.getByText(`${invoiceNumber} restored`)).toBeVisible();
+    await openTab(page, "supplier-bills", slug);
+    await expect(bill).toContainText("Overdue");
+    await expect(payableOf(page, "Dairy")).toHaveText(owed);
+    const { receipts } = await getJson<SupplierBill>(storeAdmin, billUrl);
+    expect(receipts.map((receipt) => receipt.id).sort()).toEqual(
+      receiptIds.sort(),
+    );
+  });
+});
+
+test("exports the input invoices of a period", async ({
+  page,
+  store: { slug },
+  storeAdmin,
+}) => {
+  const { id: supplierId } = await createSupplier(
+    storeAdmin,
+    slug,
+    "Dairy",
+    [],
+    { taxId: "04595257", uniformInvoice: true },
+  );
+  const invoiceDate = daysFromNow(0);
+  for (const [invoiceNumber, taxAmount, totalAmount, inputTaxDeductible] of [
+    ["AB12345678", "15", "315", true],
+    ["CD87654321", "5", "105", false],
+  ] as const)
+    await createBill(storeAdmin, slug, {
+      dueOn: invoiceDate,
+      inputTaxDeductible,
+      invoiceDate,
+      invoiceNumber,
+      supplierId,
+      taxAmount,
+      totalAmount,
+    });
+
+  await page.goto(
+    `/en/reports?organization=${slug}&tab=inputInvoices&period=${invoicePeriod()}`,
+  );
+  for (const invoiceNumber of ["AB12345678", "CD87654321"])
+    await expect(
+      page.getByRole("row").filter({ hasText: invoiceNumber }),
+    ).toContainText("04595257");
+  // 上面是全部發票的稅額，下面是可以扣抵的稅額
+  for (const text of ["Tax NT$20", "Tax NT$15"])
+    await expect(page.getByText(text, { exact: true })).toBeVisible();
+
+  expect(await exportCsv(page)).toEqual([
+    "Invoice date,Invoice number,Supplier,Seller tax ID,Amount (tax excluded),Tax,Amount (tax included),Deductible tax",
+    `${invoiceDate},AB12345678,Dairy,"=""04595257""",300,15,315,15`,
+    `${invoiceDate},CD87654321,Dairy,"=""04595257""",100,5,105,0`,
+    "Input total,,,,400,20,420,15",
+  ]);
 });

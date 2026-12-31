@@ -1,4 +1,5 @@
 import { type Page, expect } from "@playwright/test";
+import { readFile } from "node:fs/promises";
 
 export const expectNoErrorScreen = async (page: Page) => {
   await expect(page.getByText("Failed to load")).toHaveCount(0);
@@ -97,3 +98,21 @@ export const expandSection = async (page: Page, title: string) => {
     });
   }).toPass();
 };
+
+export const exportCsv = async (page: Page) => {
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "Export CSV" }).click(),
+  ]);
+
+  return (await readFile(await download.path(), "utf8")).trim().split(/\r?\n/);
+};
+
+export const openDeletedRecords = (page: Page, storeName: string) =>
+  page.goto(
+    `/en/deleted-records?${new URLSearchParams({
+      filterField: "organizationName",
+      filterOperator: "equals",
+      filterValue: storeName,
+    })}`,
+  );

@@ -1,18 +1,10 @@
-import { type Page, expect } from "@playwright/test";
+import { expect } from "@playwright/test";
 
 import { API_URL, getJson } from "./catalogItems";
 import { confirmDialog, openFromRow, rowOf } from "./dialogs";
 import { createIngredient, ingredientNamed } from "./ingredients";
+import { openDeletedRecords } from "./pages";
 import { test } from "./stores";
-
-const openDeletedRecords = (page: Page, storeName: string) =>
-  page.goto(
-    `/en/deleted-records?${new URLSearchParams({
-      filterField: "organizationName",
-      filterOperator: "equals",
-      filterValue: storeName,
-    })}`,
-  );
 
 test("restores deleted records one by one and in a batch", async ({
   page,

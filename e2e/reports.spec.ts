@@ -1,6 +1,5 @@
 import { type Page, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
-import { readFile } from "node:fs/promises";
 
 import type { CreateCouponDto } from "@/types/coupons";
 
@@ -12,6 +11,7 @@ import {
   openFromRow,
   rowOf,
 } from "./dialogs";
+import { exportCsv } from "./pages";
 import { test } from "./sales";
 import { json } from "./staff";
 
@@ -33,15 +33,6 @@ const chooseOption = async (page: Page, label: string, option: string) => {
     await expect(choice).toBeVisible({ timeout: 1_000 });
   }).toPass();
   await choice.click();
-};
-
-const exportCsv = async (page: Page) => {
-  const [download] = await Promise.all([
-    page.waitForEvent("download"),
-    page.getByRole("button", { name: "Export CSV" }).click(),
-  ]);
-
-  return (await readFile(await download.path(), "utf8")).trim().split(/\r?\n/);
 };
 
 test("reports sales by item and payment method and exports them", async ({
