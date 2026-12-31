@@ -45,6 +45,16 @@ export const addDays = (date: string, days: number) =>
 
 export const weekdayOf = (date: string) => new Date(date).getUTCDay();
 
+// 例假與休息日避開今天；要在今天上班的測試，遇到週五、週六才不會失敗
+export const restDaysAwayFromToday = () => {
+  const weekday = weekdayOf(today());
+
+  return {
+    regularLeaveWeekday: (weekday + 2) % 7,
+    restDayWeekday: (weekday + 3) % 7,
+  };
+};
+
 export const at = (date: string, time: string) => `${date}T${time}:00+08:00`;
 
 // 日期欄位依序是月、日、年
