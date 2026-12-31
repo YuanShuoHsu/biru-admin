@@ -133,9 +133,17 @@ test.describe("as store staff", () => {
 
     await row.getByRole("button", { name: "Refund vouchers" }).click();
     const refund = page.getByRole("dialog", { name: "Refund vouchers" });
-    await expect(refund.getByText("Refund amount (50 vouchers)")).toBeVisible();
-    // 退款會真的呼叫綠界，只確認沒選原因時送不出去
+    const set = refund.getByRole("checkbox", {
+      name: /^Set 1: 25 vouchers, .*3,000/,
+    });
+    await expect(set).toBeVisible();
+    // 退款會真的呼叫綠界，只確認沒選組數與原因時送不出去
     await refund.getByRole("button", { name: "Confirm" }).click();
+    await expect(
+      refund.getByText("Please choose at least one set."),
+    ).toBeVisible();
+    await set.check();
+    await expect(refund.getByText("Refund amount (25 vouchers)")).toBeVisible();
     await expect(
       refund.getByRole("combobox", { name: "Refund reason" }),
     ).toHaveAttribute("aria-invalid", "true");
@@ -167,7 +175,7 @@ test.describe("as store staff", () => {
     await page.route(/\/prepaid-refunds$/, (route) =>
       route.fulfill({
         json: [
-          refundOf({ amount: "5880.00", channel: "ecpay", id: "ecpay" }),
+          refundOf({ amount: "2880.00", channel: "ecpay", id: "ecpay" }),
           refundOf({ amount: "120.00", channel: "manual", id: "manual" }),
         ],
         status: 201,
@@ -182,7 +190,8 @@ test.describe("as store staff", () => {
       page.getByRole("row", { name: "Latte prepaid 5 + 1" }),
       "Refund vouchers",
     );
-    await expect(refund.getByText("Refund amount (50 vouchers)")).toBeVisible();
+    await refund.getByRole("checkbox", { name: /^Set 2:/ }).check();
+    await expect(refund.getByText("Refund amount (25 vouchers)")).toBeVisible();
     await refund.getByRole("combobox", { name: "Refund reason" }).click();
     await page
       .getByRole("option", { exact: true, name: "Customer cancelled" })
@@ -200,8 +209,9 @@ test.describe("as store staff", () => {
     expect(request.postDataJSON()).toEqual({
       reason: "Moving away",
       reasonCode: "customerCancelled",
+      setNumbers: [2],
     });
-    await expect(page.getByText(/^Refunded 5,880 to /)).toBeVisible();
+    await expect(page.getByText(/^Refunded 2,880 to /)).toBeVisible();
     await expect(page.getByText(/^Return 120 to .* yourself/)).toBeVisible();
   });
 });

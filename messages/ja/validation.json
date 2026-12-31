@@ -534,6 +534,9 @@
   "confirmation": {
     "mismatch": "入力内容が「{expected}」と一致しません。"
   },
+  "prepaidSets": {
+    "notSelected": "セットを1つ以上選択してください。"
+  },
   "refundReasonCode": {
     "notSelected": "返金理由を選択してください。"
   },

@@ -106,10 +106,13 @@ const PrepaidTicketsDialog = ({
       </Typography>
     );
 
+  const hasSeveralSets = tickets.some(({ setNumber }) => setNumber > 1);
+
   return (
     <TicketsStack divider={<Divider />}>
       {tickets.map((ticket) => {
-        const { id, redemption, settleError, ticketNo, type } = ticket;
+        const { id, redemption, setNumber, settleError, ticketNo, type } =
+          ticket;
         const status = getTicketStatus(ticket);
 
         return (
@@ -124,6 +127,11 @@ const PrepaidTicketsDialog = ({
               <Typography variant="body2">
                 {tPrepaid(`purchases.tickets.type.${type}`)}
               </Typography>
+              {hasSeveralSets && (
+                <Typography variant="body2">
+                  {tPrepaid("purchases.set", { number: setNumber })}
+                </Typography>
+              )}
               {ticketNo && (
                 <Typography color="textSecondary" variant="body2">
                   {tPrepaid("purchases.tickets.ticketNo", { ticketNo })}
