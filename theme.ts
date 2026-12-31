@@ -239,6 +239,13 @@ const theme = createTheme({
     },
     MuiListSubheader: {
       styleOverrides: {
+        colorPrimary: ({ theme }) => ({
+          fontWeight: theme.typography.fontWeightBold,
+
+          ...theme.applyStyles("dark", {
+            color: theme.vars.palette.secondary.main,
+          }),
+        }),
         sticky: {
           backgroundImage: "var(--Paper-overlay)",
         },
