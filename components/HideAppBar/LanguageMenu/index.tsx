@@ -70,7 +70,9 @@ const LanguageMenu = () => {
   const handleClose = () => setAnchorElLanguage(null);
 
   // 等寫入完成再換頁，新頁面在伺服器端取得的 session 才會是新語系
-  const handleSelect = (locale: Locale) =>
+  const handleSelect = (locale: Locale) => {
+    handleClose();
+
     startTransition(async () => {
       if (
         session &&
@@ -90,6 +92,7 @@ const LanguageMenu = () => {
 
       startTransition(() => router.replace(href, { locale }));
     });
+  };
 
   return (
     <>
@@ -114,7 +117,6 @@ const LanguageMenu = () => {
         }}
         id="language-menu"
         keepMounted
-        onClick={handleClose}
         onClose={handleClose}
         open={open}
         transformOrigin={{
