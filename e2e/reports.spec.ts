@@ -93,8 +93,21 @@ test("compares stores side by side and exports them", async ({
     page.getByRole("columnheader", { name: /^e2e-/ }).first(),
   ).toBeAttached();
 
+  // 網路慢時連續選兩個，第二個不能把第一個蓋掉
+  await page.route(
+    ({ pathname }) => pathname === "/en/reports",
+    async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 2_000));
+      await route.continue();
+    },
+  );
   await chooseOption(page, "Group by", "Item");
   await chooseOption(page, "Compare by", "Quantity");
+  await expect(page).toHaveURL(
+    ({ searchParams }) =>
+      searchParams.get("groupBy") === "menuItem" &&
+      searchParams.get("metric") === "quantity",
+  );
   await expect(rowOf(page, "Cookie").first()).toBeVisible();
 
   const lines = await exportCsv(page);
