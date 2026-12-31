@@ -16,6 +16,10 @@
   "closeNavigation": "메뉴 닫기",
   "openNavigation": "메뉴 열기",
   "scrollToTop": "맨 위로",
+  "swipeBack": {
+    "description": "화면 왼쪽 가장자리에서 오른쪽으로 밀면 이전 페이지로 돌아갑니다",
+    "title": "밀어서 뒤로 가기"
+  },
   "breadcrumb": "이동 경로",
   "showMoreBreadcrumbs": "숨겨진 경로 표시"
 }

@@ -1,11 +1,13 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { Suspense } from "react";
 
 import CustomizedDialogs from "@/components/CustomizedDialogs";
 import HideAppBar from "@/components/HideAppBar";
 import PermanentDrawer from "@/components/PermanentDrawer";
 import ScrollTop from "@/components/ScrollTop";
+import SwipeBackHint from "@/components/SwipeBackHint";
 import TemporaryDrawer from "@/components/TemporaryDrawer";
 
 import { useSession } from "@/hooks/useSession";
@@ -67,6 +69,11 @@ const App = ({ children }: AppProps) => {
           <KeyboardArrowUp />
         </Fab>
       </ScrollTop>
+      <Suspense>
+        {session && !session.session.impersonatedBy && (
+          <SwipeBackHint key={session.user.id} userId={session.user.id} />
+        )}
+      </Suspense>
       <CustomizedDialogs />
     </StyledBox>
   );

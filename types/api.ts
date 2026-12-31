@@ -14435,8 +14435,8 @@ export interface components {
       avatar?: components["schemas"]["SharedCartAvatar"];
       /** @enum {string} */
       mode: "counter" | "dineIn" | "driveThru" | "pickup";
-      /** @description 未帶時：登入且名稱審核通過（nameModerationStatus 為 passed）的會員為會員名字，其他人為「匿名＋動物」 */
-      nickname?: string;
+      /** @description null 為「匿名＋動物」，同一張單內重複時加上編號。未帶時：修改則維持不變；發起或加入時，登入且名稱審核通過（nameModerationStatus 為 passed）的會員為會員名字，其他人同 null */
+      nickname?: string | null;
     };
     CreateSpecialHoursDto: {
       /** @example 颱風停業 */
@@ -16516,8 +16516,8 @@ export interface components {
       code: string;
       /** @enum {string} */
       mode: "counter" | "dineIn" | "driveThru" | "pickup";
-      /** @description 未帶時：登入且名稱審核通過（nameModerationStatus 為 passed）的會員為會員名字，其他人為「匿名＋動物」 */
-      nickname?: string;
+      /** @description null 為「匿名＋動物」，同一張單內重複時加上編號。未帶時：修改則維持不變；發起或加入時，登入且名稱審核通過（nameModerationStatus 為 passed）的會員為會員名字，其他人同 null */
+      nickname?: string | null;
     };
     KitchenOrderItemDto: {
       addOns?: components["schemas"]["OrderItemAddOnSnapshotDto"][] | null;
@@ -21672,6 +21672,8 @@ export interface components {
       unitPrice: string | null;
     };
     SharedCartMeResponseDto: {
+      /** @description 暱稱是自動產生的「匿名＋動物」 */
+      anonymous: boolean;
       avatar: components["schemas"]["SharedCartAvatar"];
       /**
        * Format: date-time
@@ -21707,8 +21709,8 @@ export interface components {
     SharedCartProfileDto: {
       /** @description 未帶時：登入會員為 member，其他人隨機動物；member 只限登入會員 */
       avatar?: components["schemas"]["SharedCartAvatar"];
-      /** @description 未帶時：登入且名稱審核通過（nameModerationStatus 為 passed）的會員為會員名字，其他人為「匿名＋動物」 */
-      nickname?: string;
+      /** @description null 為「匿名＋動物」，同一張單內重複時加上編號。未帶時：修改則維持不變；發起或加入時，登入且名稱審核通過（nameModerationStatus 為 passed）的會員為會員名字，其他人同 null */
+      nickname?: string | null;
     };
     SharedCartRejectedItemDto: {
       /** @description 與送單時會回的錯誤代碼相同 */

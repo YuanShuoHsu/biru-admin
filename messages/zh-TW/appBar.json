@@ -16,6 +16,10 @@
   "closeNavigation": "關閉選單",
   "openNavigation": "開啟選單",
   "scrollToTop": "回到頂端",
+  "swipeBack": {
+    "description": "從螢幕左邊緣往右滑，回到上一頁",
+    "title": "滑一下就能返回"
+  },
   "breadcrumb": "頁面路徑",
   "showMoreBreadcrumbs": "顯示隱藏的路徑"
 }

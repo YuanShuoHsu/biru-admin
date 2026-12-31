@@ -1,5 +1,6 @@
 import type { components } from "@/types/api";
 
+import { isIOS, isStandalone } from "@/utils/device";
 import { fetcher } from "@/utils/fetcher";
 
 type CreatePushSubscriptionDto =
@@ -41,12 +42,7 @@ const canPush = () =>
   "Notification" in window;
 
 // https://nextjs.org/docs/app/guides/progressive-web-apps#2-implementing-web-push-notifications
-// iPadOS 的 Safari 預設送出 Mac 的 user agent，只能靠觸控點數分辨
-const needsInstall = () =>
-  (/iPad|iPhone|iPod/.test(navigator.userAgent) ||
-    (navigator.userAgent.includes("Macintosh") &&
-      navigator.maxTouchPoints > 1)) &&
-  !window.matchMedia("(display-mode: standalone)").matches;
+const needsInstall = () => isIOS() && !isStandalone();
 
 export const getNotificationPermission = () => {
   if (!process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY) return "unsupported";
