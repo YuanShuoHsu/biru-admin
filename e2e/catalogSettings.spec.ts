@@ -4,7 +4,13 @@ import type { CatalogItem, CatalogModifier } from "@/types/catalog";
 
 import { storageStateOf } from "./auth";
 import { API_URL, STORE_URL, test as base, getJson } from "./catalogItems";
-import { confirmDialog, openDialog, openFromRow, rowOf } from "./dialogs";
+import {
+  confirmDialog,
+  openDialog,
+  openFromRow,
+  reorderRows,
+  rowOf,
+} from "./dialogs";
 import { localized } from "./ingredients";
 import { json } from "./staff";
 import { test as storeTest } from "./stores";
@@ -24,27 +30,6 @@ const remove = async (request: APIRequestContext, path: string) =>
 
 const chooseOption = async (page: Page, name: string) =>
   page.getByRole("option", { exact: true, name }).click();
-
-// 拖曳要先移動一小段才會開始
-const dragRow = async (page: Page, from: string, to: string) => {
-  const centerOf = async (name: string) => {
-    const box = await rowOf(page, name)
-      .getByRole("gridcell")
-      .first()
-      .locator("svg")
-      .boundingBox();
-    if (!box) throw new Error(`Missing drag handle of ${name}`);
-
-    return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
-  };
-  const [start, end] = [await centerOf(from), await centerOf(to)];
-
-  await page.mouse.move(start.x, start.y);
-  await page.mouse.down();
-  await page.mouse.move(start.x, start.y + 10, { steps: 5 });
-  await page.mouse.move(end.x, end.y + 5, { steps: 20 });
-  await page.mouse.up();
-};
 
 test("sets how an item is served, its modifiers and add-ons", async ({
   catalog,
@@ -149,19 +134,7 @@ test("drags items into another order", async ({
   const [top, bottom] = (await names()) as string[];
 
   await page.goto(`/en/catalog/sections/${catalog.sectionId}`);
-  await expect(rowOf(page, top)).toBeVisible();
-  const save = page.getByRole("button", { name: "Save Items Reorder" });
-  await expect(async () => {
-    if (!(await save.isVisible()))
-      await page
-        .getByRole("button", { name: "Reorder Items" })
-        .click({ timeout: 1_000 });
-    await expect(save).toBeVisible({ timeout: 1_000 });
-  }).toPass();
-  await dragRow(page, top, bottom);
-  await save.click();
-  await confirmDialog(page, "Save Items Reorder");
-  await expect(page.getByText("Reorder saved")).toBeVisible();
+  await reorderRows(page, "Items", top, bottom);
   expect(await names()).toEqual([bottom, top]);
 
   await remove(platformAdmin, `items/${otherId}`);

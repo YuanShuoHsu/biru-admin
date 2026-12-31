@@ -75,8 +75,11 @@ test("labels a foodpanda order for the staff and counts its commission", async (
       })
       .toBeTruthy();
     await page.reload();
+    // 串流中的頁面會短暫留一份隱藏的內容
     await expect(
-      page.getByText(/^The menu didn’t reach the platform/),
+      page
+        .getByText(/^The menu didn’t reach the platform/)
+        .filter({ visible: true }),
     ).toBeVisible();
   });
 

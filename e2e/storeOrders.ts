@@ -56,7 +56,15 @@ export const placeCounterOrder = async (
   playwright: PlaywrightWorkerArgs["playwright"],
   storeAdmin: APIRequestContext,
   slug: string,
-  { email, menuItemId }: { email: string; menuItemId: string },
+  {
+    addOns = [],
+    email,
+    menuItemId,
+  }: {
+    addOns?: { comboGroupId?: string; menuItemId: string }[];
+    email: string;
+    menuItemId: string;
+  },
 ) => {
   // 掃 QR code 的點餐資格是 cookie，下單的會員用自己的 context
   const customer = await playwright.request.newContext({
@@ -76,7 +84,14 @@ export const placeCounterOrder = async (
       data: {
         customer: { email, name: "Guest", telephone: "+886912345678" },
         invoice: { type: "personal" },
-        items: [{ addOns: [], menuItemId, modifiers: {}, quantity: 2 }],
+        items: [
+          {
+            addOns: addOns.map((addOn) => ({ ...addOn, modifiers: {} })),
+            menuItemId,
+            modifiers: {},
+            quantity: 2,
+          },
+        ],
         mode: "counter",
         payment: "Cash",
       },
