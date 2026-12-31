@@ -53,7 +53,7 @@ const StyledToolbar = styled(Toolbar, {
       "& :has(> img)": {
         overflow: "hidden",
         borderRadius: "22.5%",
-        backgroundColor: "#607A87",
+        backgroundColor: "#FAF7F1",
       },
       "& img": {
         animation: `${peek} 450ms cubic-bezier(0.34, 1.4, 0.64, 1) ${theme.transitions.duration.enteringScreen}ms backwards`,
