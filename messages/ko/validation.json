@@ -534,6 +534,9 @@
   "confirmation": {
     "mismatch": "입력한 내용이 “{expected}”와 일치하지 않습니다."
   },
+  "prepaidSets": {
+    "notSelected": "세트를 하나 이상 선택해 주세요."
+  },
   "refundReasonCode": {
     "notSelected": "환불 사유를 선택해 주세요."
   },

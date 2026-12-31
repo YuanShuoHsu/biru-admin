@@ -6216,7 +6216,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** 退掉這筆購買還沒用的預購券：付費的券依售價全退，沒用的贈送券失效。款項已撥給店家的部分另列一筆 manual，由店家自行退給客人 */
+    /** 退掉這筆購買還沒用的預購券，可以只退其中幾組：付費的券依售價全退，同一組沒用的贈送券失效。款項已撥給店家的部分另列一筆 manual，由店家自行退給客人 */
     post: operations["OrganizationPrepaidRefundsController_refund"];
     delete?: never;
     options?: never;
@@ -14279,11 +14279,13 @@ export interface components {
     CreatePrepaidPurchaseDto: {
       /** @description 電子郵件與電話至少要有一項，綠界的付款欄位需要 */
       customer: components["schemas"]["CreateOrderCustomerDto"];
-      /** @description 顧客確認時看到的贈送張數；與方案目前的不同就拒絕購買 */
+      /** @description 顧客確認時看到的每組贈送張數；與方案目前的不同就拒絕購買 */
       giftQuantity?: number;
       invoice: components["schemas"]["CreateOrderInvoiceDto"];
-      /** @description 顧客確認時看到的付費張數；與方案目前的不同就拒絕購買 */
+      /** @description 顧客確認時看到的每組付費張數；與方案目前的不同就拒絕購買 */
       paidQuantity?: number;
+      /** @description 買幾組，每組依方案給付費與贈送的張數；省略時為 1 組 */
+      setQuantity?: number;
       /** @description 顧客確認時看到的每張售價；與方案目前的不同就拒絕購買 */
       unitPrice?: string;
     };
@@ -14292,6 +14294,8 @@ export interface components {
       reason?: string;
       /** @description 退款原因分類，用於統計出錯比例 */
       reasonCode: components["schemas"]["StaffRefundReasonCode"];
+      /** @description 要退哪幾組；省略時退這筆購買的每一組 */
+      setNumbers?: number[];
     };
     CreateProductWasteDto: {
       /**
@@ -19824,12 +19828,17 @@ export interface components {
       id: string;
       name: components["schemas"]["LocalizedTextDto"];
     };
+    PrepaidPlanItemDto: {
+      id: string;
+      imageUrl: string | null;
+      name: components["schemas"]["LocalizedTextDto"];
+    };
     PrepaidPlanListResponseDto: {
       data: components["schemas"]["PrepaidPlanResponseDto"][];
       total: number;
     };
     PrepaidPlanResponseDto: {
-      catalogItem: components["schemas"]["PrepaidPlanCatalogItemDto"];
+      catalogItem: components["schemas"]["PrepaidPlanItemDto"];
       /** Format: date-time */
       createdAt: string;
       /**
@@ -19842,6 +19851,8 @@ export interface components {
       isActive: boolean;
       /** @description 品牌已停止供應這個商品；開放購買的方案也買不到 */
       isCatalogItemDiscontinued: boolean;
+      /** @description 一次最多能買幾組 */
+      maxSetQuantity: number;
       name: components["schemas"]["LocalizedTextDto"];
       paidQuantity: number;
       unitPrice: string;
@@ -19916,15 +19927,26 @@ export interface components {
        */
       redeemedAt: string | null;
     };
+    PrepaidRefundableSetDto: {
+      /** @description 只退這一組時退給客人的金額 */
+      amount: number;
+      /** @description 這一組現在能退的付費張數，0 表示不能退 */
+      quantity: number;
+      setNumber: number;
+    };
     PrepaidRefundPreviewDto: {
       /** @description 會退給客人的總金額，不收手續費 */
       amount: number;
+      /** @description ISO 4217 幣別，例如 TWD */
+      currency: string;
       /** @description 其中要由店家自行退給客人的金額：價金保管期已過，或是隔天取消訂單補發的券，款項已經撥給店家 */
       manualAmount: number;
       /** @description 會退掉的券數；綠界發行不出券、改為退刷整筆款項時為 0，只看 amount */
       quantity: number;
       /** @description 被還沒取餐的訂單保留、這次退不掉的券數 */
       reservedQuantity: number;
+      /** @description 這筆購買的每一組，不受 setNumbers 影響；還沒發券時為空 */
+      sets: components["schemas"]["PrepaidRefundableSetDto"][];
       /** @description 會跟著失效的贈送券數 */
       voidedGiftQuantity: number;
     };
@@ -19987,6 +20009,8 @@ export interface components {
       isRefunding: boolean;
       /** @description 已被一張還沒取餐的訂單保留；status 為 unused、沒有被保留也不在退券的才能再用 */
       isReserved: boolean;
+      /** @description 第幾組；一次買多組時各組分開退券 */
+      setNumber: number;
       status: components["schemas"]["PrepaidTicketStatus"];
       /** @description 綠界的票券序號，可到綠界查詢價金保管；贈送與補發的券為 null */
       ticketNo: string | null;
@@ -20290,6 +20314,8 @@ export interface components {
       /** @description 已被一張還沒取餐的訂單保留；status 為 unused、沒有被保留也不在退券的才能再用 */
       isReserved: boolean;
       redemption: components["schemas"]["PrepaidRedemptionDto"] | null;
+      /** @description 第幾組；一次買多組時各組分開退券 */
+      setNumber: number;
       /** @description 綠界最近一次核銷、取消核銷或退券失敗的原因。核銷、取消核銷與結果不明的退券會自動重試；退券被拒絕的不會，要再退一次 */
       settleError: string | null;
       status: components["schemas"]["PrepaidTicketStatus"];
@@ -39316,7 +39342,10 @@ export interface operations {
   };
   OrganizationPrepaidRefundsController_preview: {
     parameters: {
-      query?: never;
+      query?: {
+        /** @description 要退哪幾組；省略時退這筆購買的每一組 */
+        setNumbers?: number[];
+      };
       header?: never;
       path: {
         orderId: string;
