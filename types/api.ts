@@ -14149,6 +14149,8 @@ export interface components {
       firedAt?: string | null;
       id: string;
       invoice?: components["schemas"]["OrderInvoiceDto"] | null;
+      /** @description 由共享點餐送出；還沒付款時自行取消，品項會回到共享點餐 */
+      isSharedCart: boolean;
       /** @description 門市開幕前由店員或店內平板試點的訂單；不算會員消費 */
       isTrial: boolean;
       items: components["schemas"]["OrderItemResponseDto"][];
@@ -21712,6 +21714,10 @@ export interface components {
      * @enum {string}
      */
     SharedCartParticipantStatus: "pending" | "active";
+    SharedCartPendingPaymentDto: {
+      /** @description 送出這張訂單的參與者；可能已離開而不在 participants */
+      participantId: string | null;
+    };
     SharedCartProfileDto: {
       /** @description 未帶時：登入會員為 member，其他人隨機動物；member 只限登入會員 */
       avatar?: components["schemas"]["SharedCartAvatar"];
@@ -21736,10 +21742,6 @@ export interface components {
       nickname: string;
       /** Format: date-time */
       requestedAt: string;
-    };
-    SharedCartPendingPaymentDto: {
-      /** @description 送出這張訂單的參與者；可能已離開而不在 participants */
-      participantId: string | null;
     };
     SharedCartResponseDto: {
       /** @description 正在結帳的人與鎖定的失效時間：最後一次延長後 2 分鐘，且不超過開始結帳後 10 分鐘。鎖定期間只有他能修改品項、移除參與者或允許加入，單內任何人都不能離開。沒有人在結帳或待允許時為 null */
