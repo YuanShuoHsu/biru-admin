@@ -62,7 +62,7 @@
     "refund": {
       "amountWithQuantity": "Refund amount ({count, plural, one {# voucher} other {# vouchers}})",
       "confirm": "Refund all unused paid vouchers of {name} for <bold>{customer}</bold> at the price paid, with no fee. This cannot be undone.",
-      "confirmSets": "<bold>{customer}</bold> bought several sets of {name} at once. Choose which sets to refund. Unused paid vouchers in those sets are refunded at the price paid, with no fee, and their unused free vouchers become invalid. Other sets are not affected. This cannot be undone.",
+      "confirmSets": "Choose which sets of {name} to refund for <bold>{customer}</bold>. Unused paid vouchers are refunded at the price paid, with no fee. This cannot be undone.",
       "manualAmount": "ECPay cannot refund {amount} of this. The store must return it to the customer directly.",
       "manualRequired": "Return {amount} to {customer} yourself. ECPay will not refund this amount.",
       "pending": "ECPay has not confirmed the voucher refund for {customer} yet. Do not refund again; the system will check it automatically. See “Voucher details” for each voucher.",
