@@ -153,7 +153,7 @@ const PrepaidRefundDialog = ({
       if (refundedAmount > 0)
         enqueueSnackbar(
           tPrepaid("purchases.refund.success", {
-            amount: formatMoney(refundedAmount, null),
+            amount: formatMoney(refundedAmount, preview.currency),
             customer,
           }),
           { variant: "success" },
@@ -161,7 +161,7 @@ const PrepaidRefundDialog = ({
       if (manualAmount > 0)
         enqueueSnackbar(
           tPrepaid("purchases.refund.manualRequired", {
-            amount: formatMoney(manualAmount, null),
+            amount: formatMoney(manualAmount, preview.currency),
             customer,
           }),
           { persist: true, variant: "warning" },
@@ -179,7 +179,7 @@ const PrepaidRefundDialog = ({
       if (unrefundedAmount > 0)
         enqueueSnackbar(
           tPrepaid("purchases.refund.unrefunded", {
-            amount: formatMoney(unrefundedAmount, null),
+            amount: formatMoney(unrefundedAmount, preview.currency),
           }),
           { persist: true, variant: "warning" },
         );
@@ -260,7 +260,7 @@ const PrepaidRefundDialog = ({
             disabled: !quantity,
             label: quantity
               ? tPrepaid("purchases.refund.setOption", {
-                  amount: formatMoney(amount, null),
+                  amount: formatMoney(amount, preview?.currency),
                   count: quantity,
                   number: setNumber,
                 })
@@ -276,7 +276,7 @@ const PrepaidRefundDialog = ({
       {!!chosen?.manualAmount && (
         <Alert severity="warning">
           {tPrepaid("purchases.refund.manualAmount", {
-            amount: formatMoney(chosen.manualAmount, null),
+            amount: formatMoney(chosen.manualAmount, chosen.currency),
           })}
         </Alert>
       )}
@@ -331,7 +331,7 @@ const PrepaidRefundDialog = ({
             : tOrders("actions.refund.amount")}
         </StyledTypography>
         <StyledTypography color="error" variant="h6">
-          {formatMoney(chosen?.amount ?? 0, null)}
+          {formatMoney(chosen?.amount ?? 0, preview?.currency)}
         </StyledTypography>
       </TotalStack>
     </FormBox>

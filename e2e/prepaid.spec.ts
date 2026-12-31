@@ -134,7 +134,7 @@ test.describe("as store staff", () => {
     await row.getByRole("button", { name: "Refund vouchers" }).click();
     const refund = page.getByRole("dialog", { name: "Refund vouchers" });
     const set = refund.getByRole("checkbox", {
-      name: /^Set 1: 25 vouchers, .*3,000/,
+      name: /^Set 1: 25 vouchers, .*NT\$3,000/,
     });
     await expect(set).toBeVisible();
     // 退款會真的呼叫綠界，只確認沒選組數與原因時送不出去
@@ -211,7 +211,9 @@ test.describe("as store staff", () => {
       reasonCode: "customerCancelled",
       setNumbers: [2],
     });
-    await expect(page.getByText(/^Refunded 2,880 to /)).toBeVisible();
-    await expect(page.getByText(/^Return 120 to .* yourself/)).toBeVisible();
+    await expect(page.getByText(/^Refunded NT\$2,880 to /)).toBeVisible();
+    await expect(
+      page.getByText(/^Return NT\$120 to .* yourself/),
+    ).toBeVisible();
   });
 });

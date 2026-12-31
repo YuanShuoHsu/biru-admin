@@ -19937,6 +19937,8 @@ export interface components {
     PrepaidRefundPreviewDto: {
       /** @description 會退給客人的總金額，不收手續費 */
       amount: number;
+      /** @description ISO 4217 幣別，例如 TWD */
+      currency: string;
       /** @description 其中要由店家自行退給客人的金額：價金保管期已過，或是隔天取消訂單補發的券，款項已經撥給店家 */
       manualAmount: number;
       /** @description 會退掉的券數；綠界發行不出券、改為退刷整筆款項時為 0，只看 amount */
