@@ -11,7 +11,6 @@ import PrepaidTicketsDialog from "./PrepaidTicketsDialog";
 
 import DataGrid from "@/components/DataGrid";
 import { renderEmptyableCell } from "@/components/EmptyCell";
-import OrderLink from "@/components/OrderLink";
 
 import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
 import { DEFAULT_PAGE_SIZE, getPageSizeOptions } from "@/constants/pagination";
@@ -78,7 +77,6 @@ const ISSUE_STATUS_COLORS = {
 } as const satisfies Record<PrepaidPurchase["issueStatus"], ChipProps["color"]>;
 
 interface PrepaidPurchasesProps {
-  canRefund?: boolean;
   filterField?: PrepaidPurchaseFilterField;
   filterOperator?: FilterOperator;
   filterValue?: string;
@@ -94,7 +92,6 @@ interface PrepaidPurchasesProps {
 }
 
 const PrepaidPurchases = ({
-  canRefund = false,
   filterField,
   filterOperator,
   filterValue,
@@ -108,8 +105,9 @@ const PrepaidPurchases = ({
   sortBy,
   sortDirection,
 }: PrepaidPurchasesProps) => {
-  const organizationId = organization?.id;
-  const organizationSlug = organization?.slug ?? "";
+  const purchasesPath = organization
+    ? `/api/organizations/${organization.slug}/prepaid-purchases`
+    : "/api/prepaid-purchases";
 
   const {
     filterModel,
@@ -160,7 +158,7 @@ const PrepaidPurchases = ({
     mutate,
   } = useSWR(
     !loading && [
-      `/api/organizations/${organizationSlug}/prepaid-purchases`,
+      purchasesPath,
       filterModel.items[0]?.field,
       filterModel.items[0]?.operator,
       filterModel.items[0]?.value,
@@ -188,30 +186,27 @@ const PrepaidPurchases = ({
     ({ orderId }: PrepaidPurchase) =>
       setDialog({
         content: (
-          <PrepaidTicketsDialog orderId={orderId} organization={organization} />
+          <PrepaidTicketsDialog
+            organization={organization}
+            ticketsPath={`${purchasesPath}/${orderId}/tickets`}
+          />
         ),
         open: true,
         showConfirm: false,
         title: tPrepaid("purchases.tickets.title"),
       }),
-    [organization, setDialog, tPrepaid],
+    [organization, purchasesPath, setDialog, tPrepaid],
   );
 
   const handleRefund = useCallback(
     (purchase: PrepaidPurchase) =>
       setDialog({
-        content: (
-          <PrepaidRefundDialog
-            mutate={mutate}
-            organizationSlug={organizationSlug}
-            purchase={purchase}
-          />
-        ),
+        content: <PrepaidRefundDialog mutate={mutate} purchase={purchase} />,
         formId: PREPAID_REFUND_FORM_ID,
         open: true,
         title: tPrepaid("purchases.refund.title"),
       }),
-    [mutate, organizationSlug, setDialog, tPrepaid],
+    [mutate, setDialog, tPrepaid],
   );
 
   const columns = useMemo<GridColDef[]>(
@@ -229,7 +224,7 @@ const PrepaidPurchases = ({
                 <ListAlt fontSize="small" />
               </IconButton>
             </Tooltip>
-            {canRefund && (
+            {!organization && (
               <Tooltip title={tPrepaid("purchases.refund.title")}>
                 <StyledIconButton
                   onClick={() => handleRefund(row)}
@@ -328,24 +323,9 @@ const PrepaidPurchases = ({
           format.dateTime(new Date(value), "short"),
       },
       {
-        field: "organizationName",
-        filterable: false,
-        headerName: tPrepaid("purchases.organizationName"),
-        sortable: false,
-      },
-      {
         field: "confirmationNumber",
         filterOperators: stringFilterOperators,
         headerName: tPrepaid("purchases.confirmationNumber"),
-        renderCell: ({ row, value }: GridRenderCellParams<PrepaidPurchase>) =>
-          value && row.organizationId === organizationId ? (
-            <OrderLink
-              confirmationNumber={value}
-              organizationSlug={organizationSlug}
-            />
-          ) : (
-            value
-          ),
       },
       {
         field: "escrowExpiresOn",
@@ -358,7 +338,6 @@ const PrepaidPurchases = ({
       },
     ],
     [
-      canRefund,
       dateFilterOperators,
       enumFilterOperators,
       enumOptions,
@@ -368,8 +347,7 @@ const PrepaidPurchases = ({
       handleViewTickets,
       locale,
       numberFilterOperators,
-      organizationId,
-      organizationSlug,
+      organization,
       stringFilterOperators,
       tPrepaid,
     ],
@@ -378,7 +356,9 @@ const PrepaidPurchases = ({
   return (
     <>
       <Typography color="textSecondary" variant="body2">
-        {tPrepaid("purchases.description")}
+        {tPrepaid(
+          organization ? "purchases.storeDescription" : "purchases.description",
+        )}
       </Typography>
       <DataGrid
         {...DATA_GRID_PROPS}

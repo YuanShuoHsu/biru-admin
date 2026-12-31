@@ -26,6 +26,7 @@ import {
   useOrderItemChoiceNames,
   useOrderItemName,
 } from "@/hooks/useOrderItemName";
+import { useSession } from "@/hooks/useSession";
 
 import { Button, Chip, Divider, Link, Stack, Typography } from "@mui/material";
 import { styled } from "@mui/material/styles";
@@ -158,6 +159,8 @@ const OrderDetailDialog = ({
   const getOrderItemChoiceNames = useOrderItemChoiceNames();
   const getOrderItemName = useOrderItemName();
 
+  const isPlatformAdmin = useSession()?.user.role === "admin";
+
   const tCommon = useTranslations("common");
   const tInventory = useTranslations("inventory");
   const tOrder = useTranslations("order");
@@ -264,14 +267,13 @@ const OrderDetailDialog = ({
         <InfoRow
           label={tOrders("mode")}
           value={
-            order.prepaidPlanId && order.paymentDate ? (
+            order.prepaidPlanId && order.paymentDate && isPlatformAdmin ? (
               <Link
-                href={getHref("/orders/prepaid", {
+                href={getHref("/prepaid/purchases", {
                   ...DEFAULT_PAGINATION_QUERY,
                   filterField: "confirmationNumber",
                   filterOperator: "equals",
                   filterValue: order.confirmationNumber,
-                  organization: organizationSlug,
                 })}
                 onClick={closeDialog}
                 underline="hover"

@@ -21,7 +21,7 @@ const StyledInputAdornment = styled(InputAdornment)(({ theme }) => ({
   maxHeight: "unset",
   alignSelf: "stretch",
   borderLeft: "1px solid",
-  borderColor: theme.palette.divider,
+  borderColor: theme.vars.palette.divider,
   marginLeft: 0,
 
   "& button": {

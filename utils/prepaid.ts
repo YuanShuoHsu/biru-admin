@@ -8,6 +8,7 @@ import type {
   PrepaidPurchaseListResponse,
   PrepaidPurchaseSortField,
   PrepaidReport,
+  PrepaidSetting,
 } from "@/types/prepaid";
 
 import { type GridQuery, getGridSearchParams } from "@/utils/dataGrid";
@@ -18,16 +19,20 @@ export const getPrepaidPlans = cache((init?: RequestInit) =>
 
 export const getPrepaidPurchases = cache(
   (
-    organizationSlug: string,
     query: GridQuery<PrepaidPurchaseFilterField, PrepaidPurchaseSortField> = {},
     init?: RequestInit,
+    organizationSlug?: string,
   ) =>
     fetcher<PrepaidPurchaseListResponse>(
-      `/api/organizations/${organizationSlug}/prepaid-purchases?${getGridSearchParams(query).toString()}`,
+      `/api/${organizationSlug ? `organizations/${organizationSlug}/` : ""}prepaid-purchases?${getGridSearchParams(query).toString()}`,
       init,
     ),
 );
 
 export const getPrepaidReport = cache((month: string, init?: RequestInit) =>
   fetcher<PrepaidReport>(`/api/prepaid-reports?month=${month}`, init),
+);
+
+export const getPrepaidSetting = cache((init?: RequestInit) =>
+  fetcher<PrepaidSetting>("/api/prepaid-settings", init),
 );

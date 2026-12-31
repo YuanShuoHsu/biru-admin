@@ -143,7 +143,7 @@ const PartnerCodes = ({
     async (code: string) => {
       try {
         await navigator.clipboard.writeText(
-          storefrontHref(locale, getHref("/auth/coupons/claim", { code })),
+          storefrontHref(locale, getHref("/vouchers/claim", { code })),
         );
         enqueueSnackbar(tPartners("codes.copiedLink"), { variant: "success" });
       } catch {

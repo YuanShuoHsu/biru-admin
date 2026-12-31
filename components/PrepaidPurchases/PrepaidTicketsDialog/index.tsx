@@ -69,13 +69,13 @@ const STATUS_COLORS: Record<
 };
 
 interface PrepaidTicketsDialogProps {
-  orderId: string;
   organization?: Organization;
+  ticketsPath: string;
 }
 
 const PrepaidTicketsDialog = ({
-  orderId,
   organization,
+  ticketsPath,
 }: PrepaidTicketsDialogProps) => {
   const { closeDialog } = useDialogStore((state) => state);
 
@@ -87,10 +87,7 @@ const PrepaidTicketsDialog = ({
     data: tickets,
     error,
     mutate,
-  } = useSWR<PurchasedPrepaidTicket[]>(
-    `/api/organizations/${organization?.slug}/prepaid-purchases/${orderId}/tickets`,
-    fetcher,
-  );
+  } = useSWR<PurchasedPrepaidTicket[]>(ticketsPath, fetcher);
 
   if (error) return <ErrorAlert onRetry={() => mutate()} />;
   if (!tickets)

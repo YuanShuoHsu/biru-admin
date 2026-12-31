@@ -95,7 +95,7 @@ const PdfFrame = styled("iframe")(({ theme }) => ({
   display: "block",
   width: "100%",
   aspectRatio: "210 / 297",
-  border: `1px solid ${theme.palette.divider}`,
+  border: `1px solid ${theme.vars.palette.divider}`,
 }));
 
 interface MenuCardProps {
