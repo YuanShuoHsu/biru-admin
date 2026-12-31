@@ -104,6 +104,7 @@ const EmailCampaigns = ({
 
   const apiRef = useGridApiRef();
 
+  const tCommon = useTranslations("common");
   const tEmailCampaigns = useTranslations("emailCampaigns");
 
   const {
@@ -151,9 +152,12 @@ const EmailCampaigns = ({
         content: <PreviewEmailCampaignDialog campaign={campaign} />,
         formId: PREVIEW_EMAIL_CAMPAIGN_FORM_ID,
         open: true,
-        title: tEmailCampaigns("actions.preview.title"),
+        title: tCommon("titleWithTarget", {
+          target: localize(campaign.subject, locale),
+          title: tEmailCampaigns("actions.preview.title"),
+        }),
       }),
-    [setDialog, tEmailCampaigns],
+    [locale, setDialog, tCommon, tEmailCampaigns],
   );
 
   const openSendDialog = useCallback(

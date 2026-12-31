@@ -87,6 +87,7 @@
   "slash": "/",
   "soldOut": "품절",
   "subtotal": "소계",
+  "titleWithTarget": "{title}({target})",
   "total": "합계",
   "unavailable": "사용 불가"
 }

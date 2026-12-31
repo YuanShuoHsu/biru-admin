@@ -177,9 +177,12 @@ const ChecklistTemplates = ({
         ),
         formId: "checklist-store-setting-form",
         open: true,
-        title: tChecklists("actions.updateStoreSetting.title"),
+        title: tCommon("titleWithTarget", {
+          target: template.name,
+          title: tChecklists("actions.updateStoreSetting.title"),
+        }),
       }),
-    [mutate, setDialog, tChecklists, templatesUrl],
+    [mutate, setDialog, tChecklists, tCommon, templatesUrl],
   );
 
   const handleRemove = useCallback(

@@ -87,6 +87,7 @@
   "slash": "／",
   "soldOut": "売り切れ",
   "subtotal": "小計",
+  "titleWithTarget": "{title}({target})",
   "total": "合計",
   "unavailable": "取扱なし"
 }

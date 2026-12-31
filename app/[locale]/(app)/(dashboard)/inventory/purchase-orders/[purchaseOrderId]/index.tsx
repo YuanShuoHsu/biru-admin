@@ -105,7 +105,12 @@ const PurchaseOrderDetail = ({
     { fallbackData: initialPurchaseOrder },
   );
 
-  const { priceCurrency, status } = purchaseOrder;
+  const { priceCurrency, status, supplierName } = purchaseOrder;
+
+  const withSupplierName = (title: string) =>
+    supplierName
+      ? tCommon("titleWithTarget", { target: supplierName, title })
+      : title;
 
   const handleTransition = (action: PurchaseOrderTransition) =>
     setDialog({
@@ -139,7 +144,9 @@ const PurchaseOrderDetail = ({
         }
       },
       open: true,
-      title: tInventory(`purchaseOrders.actions.${action}.title`),
+      title: withSupplierName(
+        tInventory(`purchaseOrders.actions.${action}.title`),
+      ),
     });
 
   const handleUpdate = () =>
@@ -154,7 +161,9 @@ const PurchaseOrderDetail = ({
       ),
       formId: "purchase-order-form",
       open: true,
-      title: tInventory("purchaseOrders.actions.update.title"),
+      title: withSupplierName(
+        tInventory("purchaseOrders.actions.update.title"),
+      ),
     });
 
   const handleReceive = () =>
@@ -171,7 +180,9 @@ const PurchaseOrderDetail = ({
       formId: INVENTORY_RECEIPT_FORM_ID,
       maxWidth: "md",
       open: true,
-      title: tInventory("purchaseOrders.actions.receive.title"),
+      title: withSupplierName(
+        tInventory("purchaseOrders.actions.receive.title"),
+      ),
     });
 
   const handleDelete = () =>
@@ -202,7 +213,9 @@ const PurchaseOrderDetail = ({
         }
       },
       open: true,
-      title: tInventory("purchaseOrders.actions.delete.title"),
+      title: withSupplierName(
+        tInventory("purchaseOrders.actions.delete.title"),
+      ),
     });
 
   const handleDownloadPdf = async () => {

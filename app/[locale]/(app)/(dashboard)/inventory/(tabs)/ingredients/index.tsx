@@ -471,9 +471,12 @@ const Ingredients = ({
       formId: "import-csv-form",
       maxWidth: "md",
       open: true,
-      title: tInventory("imports.title"),
+      title: tCommon("titleWithTarget", {
+        target: tInventory("ingredients.label"),
+        title: tInventory("imports.title"),
+      }),
     });
-  }, [organizationSlug, refreshIngredients, setDialog, tInventory]);
+  }, [organizationSlug, refreshIngredients, setDialog, tCommon, tInventory]);
 
   const handleUpdateIngredient = useCallback(
     (ingredient: Ingredient) => {
@@ -518,10 +521,20 @@ const Ingredients = ({
         ),
         formId: "ingredient-batch-form",
         open: true,
-        title: tInventory("ingredients.actions.makeBatch.title"),
+        title: tCommon("titleWithTarget", {
+          target: localize(ingredient.name, locale),
+          title: tInventory("ingredients.actions.makeBatch.title"),
+        }),
       });
     },
-    [organizationSlug, refreshIngredients, setDialog, tInventory],
+    [
+      locale,
+      organizationSlug,
+      refreshIngredients,
+      setDialog,
+      tCommon,
+      tInventory,
+    ],
   );
 
   const handleRecordWaste = useCallback(
@@ -535,10 +548,13 @@ const Ingredients = ({
         ),
         formId: "ingredient-waste-form",
         open: true,
-        title: tInventory("ingredients.actions.recordWaste.title"),
+        title: tCommon("titleWithTarget", {
+          target: localize(ingredient.name, locale),
+          title: tInventory("ingredients.actions.recordWaste.title"),
+        }),
       });
     },
-    [refreshIngredients, setDialog, tInventory],
+    [locale, refreshIngredients, setDialog, tCommon, tInventory],
   );
 
   const handleRecordProductWaste = useCallback(() => {

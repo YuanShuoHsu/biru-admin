@@ -144,6 +144,7 @@ const Balances = ({
 
   const format = useFormatter();
 
+  const tCommon = useTranslations("common");
   const tAttendance = useTranslations("attendance");
 
   const enumOptions = useMemo(
@@ -256,9 +257,12 @@ const Balances = ({
         ),
         formId: "attendance-deferral-form",
         open: true,
-        title: tAttendance("balances.actions.defer"),
+        title: tCommon("titleWithTarget", {
+          target: balance.employeeName,
+          title: tAttendance("balances.actions.defer"),
+        }),
       }),
-    [mutate, organizationSlug, setDialog, tAttendance],
+    [mutate, organizationSlug, setDialog, tAttendance, tCommon],
   );
 
   const handleRevokeDeferral = useCallback(
