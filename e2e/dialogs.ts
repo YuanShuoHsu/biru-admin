@@ -119,3 +119,47 @@ export const openFromRow = async (
 
   return dialog;
 };
+
+// 拖曳要先移動一小段才會開始
+const dragRow = async (page: Page, from: string, to: string) => {
+  const centerOf = async (name: string) => {
+    const box = await rowOf(page, name)
+      .getByRole("gridcell")
+      .first()
+      .locator("svg")
+      .boundingBox();
+    if (!box) throw new Error(`Missing drag handle of ${name}`);
+
+    return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  };
+  const [start, end] = [await centerOf(from), await centerOf(to)];
+
+  await page.mouse.move(start.x, start.y);
+  await page.mouse.down();
+  await page.mouse.move(start.x, start.y + 10, { steps: 5 });
+  await page.mouse.move(end.x, end.y + 5, { steps: 20 });
+  await page.mouse.up();
+};
+
+// 把 from 拖到 to 的位置再儲存；items 是按鈕上的複數名稱，例如 Items
+export const reorderRows = async (
+  page: Page,
+  items: string,
+  from: string,
+  to: string,
+) => {
+  await expect(rowOf(page, from)).toBeVisible();
+  const title = `Save ${items} Reorder`;
+  const save = page.getByRole("button", { name: title });
+  await expect(async () => {
+    if (!(await save.isVisible()))
+      await page
+        .getByRole("button", { name: `Reorder ${items}` })
+        .click({ timeout: 1_000 });
+    await expect(save).toBeVisible({ timeout: 1_000 });
+  }).toPass();
+  await dragRow(page, from, to);
+  await save.click();
+  await confirmDialog(page, title);
+  await expect(page.getByText("Reorder saved")).toBeVisible();
+};

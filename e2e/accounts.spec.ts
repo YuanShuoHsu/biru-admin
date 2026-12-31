@@ -54,11 +54,13 @@ test.describe("as the owner", () => {
     await expectOpensStore(page);
 
     const menu = page.getByRole("menu");
+    // 選單打開後會蓋住頁首的按鈕，已經打開就不能再按
     await expect(async () => {
-      await page
-        .getByRole("banner")
-        .getByRole("button", { name: "Member", exact: true })
-        .click({ timeout: 1_000 });
+      if (!(await menu.isVisible()))
+        await page
+          .getByRole("banner")
+          .getByRole("button", { name: "Member", exact: true })
+          .click({ timeout: 1_000 });
       await expect(menu).toBeVisible({ timeout: 1_000 });
     }).toPass();
 
