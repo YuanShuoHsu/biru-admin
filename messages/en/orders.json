@@ -153,7 +153,7 @@
         "options": {
           "amountMismatch": "The amount paid does not match the order total",
           "cancelled": "The order was already cancelled and could not be restored",
-          "duplicate": "The order was paid twice"
+          "duplicate": "Duplicate payment (items already paid for or ordered again)"
         }
       },
       "recognized": "Do not refund",

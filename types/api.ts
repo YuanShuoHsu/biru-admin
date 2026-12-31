@@ -15000,7 +15000,7 @@ export interface components {
       sugarMaxG: number | null;
     };
     /**
-     * @description duplicate：同一張訂單重複付款；cancelled：付款時訂單已取消；amountMismatch：付款金額與訂單不符
+     * @description duplicate：重複付款（餐點已付款，或已在共享點餐重新下單）；cancelled：付款時訂單已取消；amountMismatch：付款金額與訂單不符
      * @enum {string}
      */
     EcpayAttemptRefundReason: "duplicate" | "cancelled" | "amountMismatch";
@@ -18328,6 +18328,8 @@ export interface components {
       firedAt?: string | null;
       id: string;
       invoice?: components["schemas"]["OrderInvoiceDto"] | null;
+      /** @description 由共享點餐送出；還沒付款時自行取消，品項會回到共享點餐 */
+      isSharedCart: boolean;
       /** @description 門市開幕前由店員或店內平板試點的訂單；不算會員消費 */
       isTrial: boolean;
       items: components["schemas"]["OrderItemResponseDto"][];
@@ -21233,7 +21235,7 @@ export interface components {
     };
     ReturnedPaymentDto: {
       amount: string;
-      /** @description duplicate：同一張訂單重複付款；cancelled：付款時訂單已取消；amountMismatch：付款金額與訂單不符 */
+      /** @description duplicate：重複付款（餐點已付款，或已在共享點餐重新下單）；cancelled：付款時訂單已取消；amountMismatch：付款金額與訂單不符 */
       reason: components["schemas"]["EcpayAttemptRefundReason"];
       /**
        * Format: date-time
@@ -21598,6 +21600,10 @@ export interface components {
         | null;
       /** @description 已加入的參與者；待允許時為空 */
       participants: components["schemas"]["SharedCartParticipantResponseDto"][];
+      /** @description 已送出、還在等線上付款結果的最新一張訂單；它的品項要等確定沒付成功或付款的人取消才會回到 items。沒有這種訂單或待允許時為 null */
+      pendingPayment:
+        | components["schemas"]["SharedCartPendingPaymentDto"]
+        | null;
       /** @description unitPrice、amount 與 subtotal 的幣別；來自店家設定 */
       priceCurrency: string;
       /** @description 帶 carryOver 時沒有加入的品項；其餘品項照常加入（限購以這次帶入的各列合計，先到的列優先）。沒帶 carryOver 時任一品項點不了就整批拒絕，所以永遠是空陣列 */
@@ -21731,6 +21737,10 @@ export interface components {
       /** Format: date-time */
       requestedAt: string;
     };
+    SharedCartPendingPaymentDto: {
+      /** @description 送出這張訂單的參與者；可能已離開而不在 participants */
+      participantId: string | null;
+    };
     SharedCartResponseDto: {
       /** @description 正在結帳的人與鎖定的失效時間：最後一次延長後 2 分鐘，且不超過開始結帳後 10 分鐘。鎖定期間只有他能修改品項、移除參與者或允許加入，單內任何人都不能離開。沒有人在結帳或待允許時為 null */
       checkout: components["schemas"]["SharedCartCheckoutDto"] | null;
@@ -21752,6 +21762,10 @@ export interface components {
         | null;
       /** @description 已加入的參與者；待允許時為空 */
       participants: components["schemas"]["SharedCartParticipantResponseDto"][];
+      /** @description 已送出、還在等線上付款結果的最新一張訂單；它的品項要等確定沒付成功或付款的人取消才會回到 items。沒有這種訂單或待允許時為 null */
+      pendingPayment:
+        | components["schemas"]["SharedCartPendingPaymentDto"]
+        | null;
       /** @description unitPrice、amount 與 subtotal 的幣別；來自店家設定 */
       priceCurrency: string;
       /** @description 等待允許加入的請求；待允許時為空 */
@@ -24224,6 +24238,8 @@ export interface components {
       firedAt?: string | null;
       id: string;
       invoice?: components["schemas"]["OrderInvoiceDto"] | null;
+      /** @description 由共享點餐送出；還沒付款時自行取消，品項會回到共享點餐 */
+      isSharedCart: boolean;
       /** @description 門市開幕前由店員或店內平板試點的訂單；不算會員消費 */
       isTrial: boolean;
       items: components["schemas"]["OrderItemResponseDto"][];
@@ -38829,6 +38845,8 @@ export interface operations {
     parameters: {
       query?: {
         accessToken?: string;
+        /** @description 只取消還沒付款的訂單：已付款或已結束的訂單不動、直接回傳，查不到付款結果時回 503（paymentResultUnknown）、不取消 */
+        unpaidOnly?: boolean;
       };
       header?: never;
       path: {
