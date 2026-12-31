@@ -140,6 +140,11 @@ const nextConfig: NextConfig = {
   // https://nextjs.org/docs/app/api-reference/config/next-config-js/redirects
   async redirects() {
     return [
+      {
+        source: "/:locale/company/:page(privacy|terms)",
+        destination: `${process.env.NEXT_PUBLIC_NEXT_URL}/:locale/company/:page`,
+        permanent: false,
+      },
       // 每日摘要信與通知的連結是 /dashboard，帶期間的要開營運數據
       {
         source: "/:locale/dashboard",

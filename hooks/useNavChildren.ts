@@ -9,7 +9,7 @@ import {
   sumReviewCountBadges,
   useAttendanceReviewCounts,
 } from "@/hooks/useAttendanceReviewCounts";
-import { useAuthNavItems } from "@/hooks/useAuth";
+import { useAuthNavItems, useStorefrontNavItem } from "@/hooks/useAuth";
 import { useAwaitingTransferCount } from "@/hooks/useAwaitingTransferCount";
 import { useRoutes } from "@/hooks/useRoutes";
 import { useSession } from "@/hooks/useSession";
@@ -25,6 +25,7 @@ export const useNavChildren = (): Record<string, NavItem[]> => {
   const memberRole = useActiveMemberRole();
 
   const navItem = useRoutes();
+  const storefrontNavItem = useStorefrontNavItem();
 
   const accountChildren = useAccountNavItems();
   const authChildren = useAuthNavItems();
@@ -86,7 +87,10 @@ export const useNavChildren = (): Record<string, NavItem[]> => {
         ? [navItem("/checklists/templates")]
         : []),
     ],
-    "/company": [navItem("/company/terms"), navItem("/company/privacy")],
+    "/company": [
+      storefrontNavItem("/company/terms"),
+      storefrontNavItem("/company/privacy"),
+    ],
     "/dashboard": [navItem("/dashboard/today"), navItem("/dashboard/stats")],
     "/inventory": [
       ...(hasRolePermission(memberRole, { inventory: ["read"] })
