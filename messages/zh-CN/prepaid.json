@@ -23,7 +23,7 @@
       "locked": "创建后不能更改，要换商品请新增方案"
     },
     "createdAt": "创建时间",
-    "description": "寄杯和餐券的方案。客人在前台购买，之后点餐用券抵，全部门店都能用，没有使用期限。",
+    "description": "寄杯和餐券的方案。客人在前台购买，之后点餐用券抵，没有使用期限。商品有上架的直营门店都能兑换，前台会列出来。",
     "giftQuantity": "赠送张数",
     "isActive": {
       "active": "销售中",
@@ -38,13 +38,14 @@
       "placeholder": "例如：拿铁寄杯，买 5 送 1"
     },
     "paidQuantity": "购买张数",
+    "redemptionStores": "可兑换门店",
     "total": "整组售价",
     "unitPriceHint": "整数新台币。退券时按这个金额全额退给客人。",
     "updatedAt": "更新时间"
   },
   "purchases": {
     "confirmationNumber": "订单编号",
-    "description": "在这家门店买过或用过券的会员。只有售出的门店能退券。",
+    "description": "所有会员买过的预购券，退券在这里处理。",
     "escrowExpiresOn": "价款保管到期日",
     "giftQuantity": "赠送张数",
     "issueStatus": {
@@ -55,18 +56,17 @@
       "refunded": "已改为退款",
       "refunding": "退款中"
     },
-    "label": "会员预购券",
-    "organizationName": "售出门店",
+    "label": "购买记录",
     "planName": "方案",
     "purchasedAt": "购买时间",
     "refund": {
       "amountWithQuantity": "退款金额（{count} 张）",
       "confirm": "把<bold>{customer}</bold>的「{name}」没用的付费券按售价全部退掉，不收手续费。退款后无法还原。",
       "confirmSets": "请选择<bold>{customer}</bold>的「{name}」要退哪几组。没用的付费券按售价退，不收手续费。退款后无法还原。",
-      "manualAmount": "其中 {amount} 绿界退不了，要由门店自行退给客人。",
-      "manualRequired": "请由门店自行退 {amount} 给 {customer}，绿界不会退这笔款项。",
+      "manualAmount": "其中 {amount} 绿界退不了，要自行退给客人。",
+      "manualRequired": "请自行退 {amount} 给 {customer}，绿界不会退这笔款项。",
       "pending": "{customer} 的退券还没收到绿界的结果，请勿重复操作。系统会自动核对，每张券的结果请看“每张券的明细”。",
-      "pendingManual": "{customer} 的退券还没收到绿界的结果，请勿重复操作。系统会自动核对，每张券的结果请看“每张券的明细”。确认退券后，款项要由门店自行退给客人。",
+      "pendingManual": "{customer} 的退券还没收到绿界的结果，请勿重复操作。系统会自动核对，每张券的结果请看“每张券的明细”。确认退券后，款项要自行退给客人。",
       "previewFailed": "无法试算退款金额（{reason}），请关闭后重试。",
       "reserved": "有 {count} 张正在订单中使用，这次不会退。",
       "retryBlocked": "这次退券没有成功送出。请关闭后重新打开，确认可退金额再试一次。",
@@ -81,6 +81,8 @@
     "reservedQuantity": "订单使用中",
     "set": "第 {number} 组",
     "soldQuantity": "付费张数",
+    "storeDescription": "在这家门店用过券的会员。退券请交给平台管理员处理。",
+    "storeLabel": "会员预购券",
     "tickets": {
       "empty": "还没有发出任何券",
       "redeemedAt": "{time} 在 {organizationName} 使用，订单",
@@ -109,25 +111,30 @@
     "userName": "会员姓名"
   },
   "reports": {
-    "crossStoreNetAmount": "跨店净额",
-    "giftRedeemedQuantity": "本店兑换赠送券张数",
+    "description": "售出与退券是全品牌的数字。各门店列出客人在那里用掉的券，付费券按售价计入该门店营收。",
+    "giftRedeemedQuantity": "兑换赠送券张数",
     "label": "预购券报表",
     "month": "月份",
-    "organizationName": "售出门店",
-    "otherStoresRedeemedHereAmount": "他店券在本店兑换金额",
-    "outstandingAmount": "月底预收款",
-    "outstandingQuantity": "月底未用张数",
+    "organizationName": "兑换门店",
     "redeemedAmount": "兑换金额",
-    "redeemedAtOtherStoresAmount": "在他店兑换金额",
     "redeemedQuantity": "兑换张数",
-    "refundedAmount": "退券金额",
-    "refundedQuantity": "退券张数",
-    "soldAmount": "售出金额",
-    "soldQuantity": "售出张数",
-    "total": "月底全品牌还没用的付费券 {quantity, number} 张，预收款 {amount, number}"
+    "total": {
+      "outstanding": "月底还没用（预收款）",
+      "redeemed": "本月兑换",
+      "refunded": "本月退券",
+      "sold": "本月售出",
+      "value": "{count, number} 张，{amount}"
+    }
   },
-  "tickets": {
-    "label": "我的预购券"
+  "settings": {
+    "cannotSell": "这家门店现在不能收预购券的款项，前台暂停销售。请确认它是用品牌特店收款的直营门店，而且没有歇业。",
+    "invoiceOrganization": {
+      "hint": "客人买券时，以这家门店的统一编号开发票。请选公司自己的直营门店。",
+      "label": "开具发票的门店",
+      "none": "不销售"
+    },
+    "notConfigured": "还没选开具发票的门店，前台暂停销售。",
+    "success": "已更新开具发票的门店"
   },
   "unitPrice": "每张售价"
 }

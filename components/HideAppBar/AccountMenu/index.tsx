@@ -299,7 +299,6 @@ const AccountMenu = () => {
               storefrontNavItem("/auth/member-tier"),
               storefrontNavItem("/auth/orders"),
               storefrontNavItem("/auth/coupons"),
-              storefrontNavItem("/auth/points"),
               ...(referralOffer ? [storefrontNavItem("/auth/referral")] : []),
               storefrontNavItem("/game"),
             ],

@@ -9,7 +9,11 @@ const PrepaidTabsLayout = ({ children }: { children: React.ReactNode }) => {
     <>
       <RouteTabs
         ariaLabel={tPrepaid("label")}
-        tabs={[{ path: "/prepaid/plans" }, { path: "/prepaid/reports" }]}
+        tabs={[
+          { path: "/prepaid/plans" },
+          { path: "/prepaid/purchases" },
+          { path: "/prepaid/reports" },
+        ]}
       />
       {children}
     </>

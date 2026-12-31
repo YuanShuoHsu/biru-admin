@@ -23,7 +23,7 @@
       "locked": "Cannot be changed. To use another item, create a new plan."
     },
     "createdAt": "Created",
-    "description": "Customers buy these on the storefront and use the vouchers when they order later. Valid at every store, with no expiry date.",
+    "description": "Customers buy these on the storefront and use the vouchers when they order later. There is no expiry date. Company-owned stores that sell the item accept them, and the storefront lists those stores.",
     "giftQuantity": "Free vouchers",
     "isActive": {
       "active": "On sale",
@@ -38,13 +38,14 @@
       "placeholder": "e.g. Latte: buy 5, get 1 free"
     },
     "paidQuantity": "Paid vouchers",
+    "redemptionStores": "Valid at",
     "total": "Plan price",
     "unitPriceHint": "Whole New Taiwan dollars. Refunds return this amount in full.",
     "updatedAt": "Updated"
   },
   "purchases": {
     "confirmationNumber": "Order number",
-    "description": "Members who bought or used vouchers at this store. Only the store that sold them can refund.",
+    "description": "All vouchers members have bought. Refunds are handled here.",
     "escrowExpiresOn": "Held in custody until",
     "giftQuantity": "Free",
     "issueStatus": {
@@ -55,18 +56,17 @@
       "refunded": "Refunded instead",
       "refunding": "Refund in progress"
     },
-    "label": "Member vouchers",
-    "organizationName": "Sold by",
+    "label": "Voucher purchases",
     "planName": "Plan",
     "purchasedAt": "Purchased",
     "refund": {
       "amountWithQuantity": "Refund amount ({count, plural, one {# voucher} other {# vouchers}})",
       "confirm": "Refund all unused paid vouchers of {name} for <bold>{customer}</bold> at the price paid, with no fee. This cannot be undone.",
       "confirmSets": "Choose which sets of {name} to refund for <bold>{customer}</bold>. Unused paid vouchers are refunded at the price paid, with no fee. This cannot be undone.",
-      "manualAmount": "ECPay cannot refund {amount} of this. The store must return it to the customer directly.",
+      "manualAmount": "ECPay cannot refund {amount} of this. Return it to the customer directly.",
       "manualRequired": "Return {amount} to {customer} yourself. ECPay will not refund this amount.",
       "pending": "ECPay has not confirmed the voucher refund for {customer} yet. Do not refund again; the system will check it automatically. See “Voucher details” for each voucher.",
-      "pendingManual": "ECPay has not confirmed the voucher refund for {customer} yet. Do not refund again; the system will check it automatically. See “Voucher details” for each voucher. Once it is confirmed, the store must return the money to the customer directly.",
+      "pendingManual": "ECPay has not confirmed the voucher refund for {customer} yet. Do not refund again; the system will check it automatically. See “Voucher details” for each voucher. Once it is confirmed, return the money to the customer directly.",
       "previewFailed": "Could not calculate the refund amount ({reason}). Close and try again.",
       "reserved": "{count, plural, one {# voucher is} other {# vouchers are}} in use by an order and will not be refunded.",
       "retryBlocked": "This refund was not submitted successfully. Close this window, open it again and check the amount before you retry.",
@@ -81,6 +81,8 @@
     "reservedQuantity": "In use by an order",
     "set": "Set {number}",
     "soldQuantity": "Paid",
+    "storeDescription": "Members who used vouchers at this store. Ask a platform admin to refund vouchers.",
+    "storeLabel": "Member vouchers",
     "tickets": {
       "empty": "No vouchers issued yet",
       "redeemedAt": "Used {time} at {organizationName}, order",
@@ -109,25 +111,30 @@
     "userName": "Member name"
   },
   "reports": {
-    "crossStoreNetAmount": "Cross-store net",
-    "giftRedeemedQuantity": "Free vouchers used here",
+    "description": "Sales and refunds are for the whole brand. Each store shows the vouchers used there; paid vouchers count toward that store’s revenue at the price paid.",
+    "giftRedeemedQuantity": "Free vouchers used",
     "label": "Voucher report",
     "month": "Month",
-    "organizationName": "Sold by",
-    "otherStoresRedeemedHereAmount": "Other stores’ vouchers used here",
-    "outstandingAmount": "Prepaid balance at month end",
-    "outstandingQuantity": "Unused at month end",
+    "organizationName": "Used at",
     "redeemedAmount": "Used amount",
-    "redeemedAtOtherStoresAmount": "Used at other stores",
     "redeemedQuantity": "Used",
-    "refundedAmount": "Refunded amount",
-    "refundedQuantity": "Refunded",
-    "soldAmount": "Sold amount",
-    "soldQuantity": "Sold",
-    "total": "Unused paid vouchers at month end, all stores: {quantity, number}, worth {amount, number}"
+    "total": {
+      "outstanding": "Unused at month end (prepaid balance)",
+      "redeemed": "Used this month",
+      "refunded": "Refunded this month",
+      "sold": "Sold this month",
+      "value": "{count, plural, one {# voucher} other {# vouchers}}, {amount}"
+    }
   },
-  "tickets": {
-    "label": "My prepaid vouchers"
+  "settings": {
+    "cannotSell": "This store cannot take payment for vouchers right now, so sales are paused. Check that it is an open, company-owned store that uses the brand’s ECPay account.",
+    "invoiceOrganization": {
+      "hint": "Invoices for voucher purchases use this store’s tax ID. Choose a store your company owns.",
+      "label": "Store that issues invoices",
+      "none": "Not on sale"
+    },
+    "notConfigured": "Choose the store that issues invoices. Until then, vouchers are not on sale.",
+    "success": "Invoicing store updated"
   },
   "unitPrice": "Price per voucher"
 }

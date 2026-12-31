@@ -60,13 +60,11 @@ export const PREPAID_REFUND_FORM_ID = "prepaid-refund-form";
 
 interface PrepaidRefundDialogProps {
   mutate: () => void;
-  organizationSlug: string;
   purchase: PrepaidPurchase;
 }
 
 const PrepaidRefundDialog = ({
   mutate,
-  organizationSlug,
   purchase: { orderId, planName, userEmail, userName },
 }: PrepaidRefundDialogProps) => {
   const { closeDialog, confirmLoading, setDialog } = useDialogStore(
@@ -80,7 +78,7 @@ const PrepaidRefundDialog = ({
   const tOrders = useTranslations("orders");
   const tPrepaid = useTranslations("prepaid");
 
-  const refundsPath = `/api/organizations/${organizationSlug}/orders/${orderId}/prepaid-refunds`;
+  const refundsPath = `/api/prepaid-purchases/${orderId}/refunds`;
 
   const [setNumbers, setSetNumbers] = useState<string[]>([]);
 

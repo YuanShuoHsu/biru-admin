@@ -122,7 +122,7 @@
       "invoiceSettlementFailed": "Refunded, but the invoice was neither voided nor credited",
       "invoiceStuck": "Invoice stuck while issuing — check the ECPay portal",
       "paymentProblem": "ECPay reported a payment problem",
-      "prepaidNotIssued": "Prepaid vouchers paid for but not issued by ECPay — search the order number under “Member vouchers”",
+      "prepaidNotIssued": "Prepaid vouchers paid for but not issued by ECPay — we keep retrying; a platform admin can search the order number under “Voucher purchases”",
       "refundUnconfirmed": "Refund result unconfirmed; the quantity stays reserved",
       "staffMealInvoiceNotCorrected": "A free staff meal or partner treat was refunded or cancelled but its deemed-sale invoice was not corrected; void it in the ECPay console, or issue an allowance if it can no longer be voided",
       "unmatchedPayment": "Payment received but not applied to an order; it needs a refund"
