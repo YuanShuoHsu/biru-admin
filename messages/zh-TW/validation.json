@@ -534,6 +534,9 @@
   "confirmation": {
     "mismatch": "輸入的內容與要確認的「{expected}」不符。"
   },
+  "prepaidSets": {
+    "notSelected": "請至少選一組。"
+  },
   "refundReasonCode": {
     "notSelected": "請選擇退款原因。"
   },

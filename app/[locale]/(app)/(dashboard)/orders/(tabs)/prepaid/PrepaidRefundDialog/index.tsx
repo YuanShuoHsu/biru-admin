@@ -12,6 +12,7 @@ import {
   usePrepaidRefundFormSchema,
 } from "./definitions";
 
+import CheckboxesGroup from "@/components/CheckboxesGroup";
 import FormBox from "@/components/FormBox";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -81,21 +82,35 @@ const PrepaidRefundDialog = ({
 
   const refundsPath = `/api/organizations/${organizationSlug}/orders/${orderId}/prepaid-refunds`;
 
+  const [setNumbers, setSetNumbers] = useState<string[]>([]);
+
   const {
     data: preview,
     error: previewError,
     isValidating,
     mutate: mutatePreview,
-  } = useSWR<PrepaidRefundPreview>(`${refundsPath}/preview`, fetcher);
+  } = useSWR<PrepaidRefundPreview>(
+    setNumbers.length
+      ? `${refundsPath}/preview?${new URLSearchParams(
+          setNumbers.map((setNumber) => ["setNumbers", setNumber]),
+        )}`
+      : `${refundsPath}/preview`,
+    fetcher,
+    { keepPreviousData: true },
+  );
+  const sets = preview?.sets ?? [];
+  const hasSeveralSets = sets.length > 1;
+  const chosen = hasSeveralSets && !setNumbers.length ? null : preview;
 
-  const prepaidRefundFormSchema = usePrepaidRefundFormSchema();
+  const prepaidRefundFormSchema = usePrepaidRefundFormSchema(hasSeveralSets);
   const {
     control,
-    formState: { errors },
+    formState: { errors, isSubmitted },
     handleSubmit,
     register,
+    setValue,
   } = useForm<PrepaidRefundFormInput, unknown, PrepaidRefundFormOutput>({
-    defaultValues: { reason: "", reasonCode: "" },
+    defaultValues: { reason: "", reasonCode: "", setNumbers: [] },
     resolver: zodResolver(prepaidRefundFormSchema),
   });
 
@@ -108,6 +123,7 @@ const PrepaidRefundDialog = ({
   const onSubmitHandler = async ({
     reason,
     reasonCode,
+    setNumbers,
   }: PrepaidRefundFormOutput) => {
     if (!preview || previewError || isValidating || failed) return;
 
@@ -118,6 +134,7 @@ const PrepaidRefundDialog = ({
         body: JSON.stringify({
           reasonCode,
           ...(reason && { reason }),
+          ...(setNumbers.length && { setNumbers: setNumbers.map(Number) }),
         } satisfies CreatePrepaidRefundDto),
         headers: { "Content-Type": "application/json" },
         method: "POST",
@@ -136,7 +153,7 @@ const PrepaidRefundDialog = ({
       if (refundedAmount > 0)
         enqueueSnackbar(
           tPrepaid("purchases.refund.success", {
-            amount: formatMoney(refundedAmount, null),
+            amount: formatMoney(refundedAmount, preview.currency),
             customer,
           }),
           { variant: "success" },
@@ -144,7 +161,7 @@ const PrepaidRefundDialog = ({
       if (manualAmount > 0)
         enqueueSnackbar(
           tPrepaid("purchases.refund.manualRequired", {
-            amount: formatMoney(manualAmount, null),
+            amount: formatMoney(manualAmount, preview.currency),
             customer,
           }),
           { persist: true, variant: "warning" },
@@ -162,7 +179,7 @@ const PrepaidRefundDialog = ({
       if (unrefundedAmount > 0)
         enqueueSnackbar(
           tPrepaid("purchases.refund.unrefunded", {
-            amount: formatMoney(unrefundedAmount, null),
+            amount: formatMoney(unrefundedAmount, preview.currency),
           }),
           { persist: true, variant: "warning" },
         );
@@ -205,11 +222,16 @@ const PrepaidRefundDialog = ({
   return (
     <FormBox id={PREPAID_REFUND_FORM_ID} onSubmit={onSubmit}>
       <DialogContentText>
-        {tPrepaid.rich("purchases.refund.confirm", {
-          bold: (chunks) => <strong>{chunks}</strong>,
-          customer,
-          name: localize(planName, locale),
-        })}
+        {tPrepaid.rich(
+          hasSeveralSets
+            ? "purchases.refund.confirmSets"
+            : "purchases.refund.confirm",
+          {
+            bold: (chunks) => <strong>{chunks}</strong>,
+            customer,
+            name: localize(planName, locale),
+          },
+        )}
       </DialogContentText>
       {!!previewError && (
         <Alert severity="error">
@@ -223,24 +245,52 @@ const PrepaidRefundDialog = ({
           {tPrepaid("purchases.refund.retryBlocked")}
         </Alert>
       )}
-      {!!preview?.manualAmount && (
+      {hasSeveralSets && (
+        <CheckboxesGroup
+          disabled={confirmLoading}
+          error={!!errors.setNumbers}
+          helperText={errors.setNumbers?.message}
+          label={tPrepaid("purchases.refund.sets")}
+          onChange={(_, value) => {
+            setSetNumbers(value);
+            setValue("setNumbers", value, { shouldValidate: isSubmitted });
+          }}
+          options={sets.map(({ amount, quantity, setNumber }) => ({
+            children: null,
+            disabled: !quantity,
+            label: quantity
+              ? tPrepaid("purchases.refund.setOption", {
+                  amount: formatMoney(amount, preview?.currency),
+                  count: quantity,
+                  number: setNumber,
+                })
+              : tPrepaid("purchases.refund.setUnavailable", {
+                  number: setNumber,
+                }),
+            value: String(setNumber),
+          }))}
+          required
+          value={setNumbers}
+        />
+      )}
+      {!!chosen?.manualAmount && (
         <Alert severity="warning">
           {tPrepaid("purchases.refund.manualAmount", {
-            amount: formatMoney(preview.manualAmount, null),
+            amount: formatMoney(chosen.manualAmount, chosen.currency),
           })}
         </Alert>
       )}
-      {!!preview?.reservedQuantity && (
+      {!!chosen?.reservedQuantity && (
         <Alert severity="info">
           {tPrepaid("purchases.refund.reserved", {
-            count: preview.reservedQuantity,
+            count: chosen.reservedQuantity,
           })}
         </Alert>
       )}
-      {!!preview?.voidedGiftQuantity && (
+      {!!chosen?.voidedGiftQuantity && (
         <Alert severity="info">
           {tPrepaid("purchases.refund.voidedGift", {
-            count: preview.voidedGiftQuantity,
+            count: chosen.voidedGiftQuantity,
           })}
         </Alert>
       )}
@@ -274,14 +324,14 @@ const PrepaidRefundDialog = ({
       <Divider />
       <TotalStack direction="row">
         <StyledTypography variant="subtitle1">
-          {preview?.quantity
+          {chosen?.quantity
             ? tPrepaid("purchases.refund.amountWithQuantity", {
-                count: preview.quantity,
+                count: chosen.quantity,
               })
             : tOrders("actions.refund.amount")}
         </StyledTypography>
         <StyledTypography color="error" variant="h6">
-          {formatMoney(preview?.amount ?? 0, null)}
+          {formatMoney(chosen?.amount ?? 0, preview?.currency)}
         </StyledTypography>
       </TotalStack>
     </FormBox>

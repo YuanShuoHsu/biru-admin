@@ -62,6 +62,7 @@
     "refund": {
       "amountWithQuantity": "Refund amount ({count, plural, one {# voucher} other {# vouchers}})",
       "confirm": "Refund all unused paid vouchers of {name} for <bold>{customer}</bold> at the price paid, with no fee. This cannot be undone.",
+      "confirmSets": "Choose which sets of {name} to refund for <bold>{customer}</bold>. Unused paid vouchers are refunded at the price paid, with no fee. This cannot be undone.",
       "manualAmount": "ECPay cannot refund {amount} of this. The store must return it to the customer directly.",
       "manualRequired": "Return {amount} to {customer} yourself. ECPay will not refund this amount.",
       "pending": "ECPay has not confirmed the voucher refund for {customer} yet. Do not refund again; the system will check it automatically. See “Voucher details” for each voucher.",
@@ -69,12 +70,16 @@
       "previewFailed": "Could not calculate the refund amount ({reason}). Close and try again.",
       "reserved": "{count, plural, one {# voucher is} other {# vouchers are}} in use by an order and will not be refunded.",
       "retryBlocked": "This refund was not submitted successfully. Close this window, open it again and check the amount before you retry.",
+      "setOption": "Set {number}: {count, plural, one {# voucher} other {# vouchers}}, {amount}",
+      "sets": "Sets to refund",
+      "setUnavailable": "Set {number}: nothing to refund",
       "success": "Refunded {amount} to {customer}",
       "title": "Refund vouchers",
       "unrefunded": "{amount} was not refunded this time. See “Voucher details”.",
       "voidedGift": "{count, plural, one {# unused free voucher} other {# unused free vouchers}} will become invalid."
     },
     "reservedQuantity": "In use by an order",
+    "set": "Set {number}",
     "soldQuantity": "Paid",
     "tickets": {
       "empty": "No vouchers issued yet",

@@ -534,6 +534,9 @@
   "confirmation": {
     "mismatch": "The input does not match “{expected}”."
   },
+  "prepaidSets": {
+    "notSelected": "Please choose at least one set."
+  },
   "refundReasonCode": {
     "notSelected": "Please select a refund reason."
   },

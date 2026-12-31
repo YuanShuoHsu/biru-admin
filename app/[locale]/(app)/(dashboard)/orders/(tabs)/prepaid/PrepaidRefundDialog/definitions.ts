@@ -3,12 +3,17 @@ import * as z from "zod";
 
 import { staffRefundReasonCodeValues } from "@/types/api";
 
-export const usePrepaidRefundFormSchema = () => {
+export const usePrepaidRefundFormSchema = (hasSeveralSets: boolean) => {
   const tValidation = useTranslations("validation");
 
   return z
     .object({
       reason: z.string().trim(),
+      setNumbers: z
+        .array(z.string())
+        .refine((setNumbers) => !hasSeveralSets || setNumbers.length > 0, {
+          error: tValidation("prepaidSets.notSelected"),
+        }),
       reasonCode: z.string().pipe(
         z.enum(staffRefundReasonCodeValues, {
           error: tValidation("refundReasonCode.notSelected"),
