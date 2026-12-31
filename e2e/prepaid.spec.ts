@@ -48,6 +48,9 @@ test.describe("as a platform admin", () => {
       await dialog
         .getByRole("textbox", { name: "Price per voucher" })
         .fill("90");
+      await expect(
+        dialog.getByText("below the item’s suggested price of NT$120"),
+      ).toBeVisible();
       await confirmDialog(page, "Create plan");
 
       await expect(rowOf(page, name)).toBeVisible();

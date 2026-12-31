@@ -40,7 +40,8 @@
     "paidQuantity": "購入枚数",
     "redemptionStores": "利用できる店舗",
     "total": "プラン価格",
-    "unitPriceHint": "新台湾ドルの整数。返金時はこの金額を全額返します。",
+    "unitPriceHint": "新台湾ドルの整数。返金時は未使用の券ごとにこの金額を全額返し、使用済みの券もこの金額で計算します。",
+    "unitPriceWarning": "この商品の希望小売価格 {suggestedPrice} を下回っています。1枚だけ使って残りを返金すると、1つだけを安い価格で買えてしまいます。お得にする場合は、プレゼント枚数を増やしてください。",
     "updatedAt": "更新日時"
   },
   "purchases": {
@@ -61,8 +62,8 @@
     "purchasedAt": "購入日時",
     "refund": {
       "amountWithQuantity": "返金額（{count}枚）",
-      "confirm": "<bold>{customer}</bold>様の「{name}」の未使用の有料券を、購入価格ですべて返金します。手数料はかかりません。返金すると元に戻せません。",
-      "confirmSets": "<bold>{customer}</bold>様の「{name}」のうち、返金するセットを選んでください。未使用の有料券を購入価格で返金し、手数料はかかりません。返金すると元に戻せません。",
+      "confirm": "<bold>{customer}</bold>様の「{name}」の未使用の有料券を、購入価格ですべて返金します。手数料はかかりません。使用済みの券は1枚あたりの購入価格で計算します。返金すると元に戻せません。",
+      "confirmSets": "<bold>{customer}</bold>様の「{name}」のうち、返金するセットを選んでください。未使用の有料券を購入価格で返金し、手数料はかかりません。使用済みの券は1枚あたりの購入価格で計算します。返金すると元に戻せません。",
       "manualAmount": "このうち {amount} はECPayで返金できません。お客様へ直接返金してください。",
       "manualRequired": "{amount} は{customer}様へ直接返金してください。ECPayからは返金されません。",
       "pending": "{customer}様の券の返金結果がECPayからまだ届いていません。もう一度返金しないでください。システムが自動で確認します。各券の結果は「券の明細」で確認できます。",

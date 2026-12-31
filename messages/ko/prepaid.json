@@ -40,7 +40,8 @@
     "paidQuantity": "구매 수량",
     "redemptionStores": "사용 가능 매장",
     "total": "플랜 가격",
-    "unitPriceHint": "신 타이완 달러 정수. 환불 시 이 금액을 전액 돌려줍니다.",
+    "unitPriceHint": "신 타이완 달러 정수. 환불 시 사용하지 않은 선불권마다 이 금액을 전액 돌려주며, 사용한 선불권도 이 금액으로 계산합니다.",
+    "unitPriceWarning": "이 상품의 권장 판매가 {suggestedPrice}보다 낮습니다. 고객이 1장만 쓰고 나머지를 환불하면 한 개를 더 싸게 산 셈이 됩니다. 할인을 주려면 증정 수량을 늘려 주세요.",
     "updatedAt": "수정일"
   },
   "purchases": {
@@ -61,8 +62,8 @@
     "purchasedAt": "구매 일시",
     "refund": {
       "amountWithQuantity": "환불 금액({count}장)",
-      "confirm": "<bold>{customer}</bold>님의 「{name}」 중 사용하지 않은 유료 선불권을 구매 가격으로 모두 환불합니다. 수수료는 없습니다. 환불하면 되돌릴 수 없습니다.",
-      "confirmSets": "<bold>{customer}</bold>님의 「{name}」 중 환불할 세트를 선택해 주세요. 사용하지 않은 유료 선불권을 구매 가격으로 수수료 없이 환불합니다. 환불하면 되돌릴 수 없습니다.",
+      "confirm": "<bold>{customer}</bold>님의 「{name}」 중 사용하지 않은 유료 선불권을 구매 가격으로 모두 환불합니다. 수수료는 없습니다. 사용한 선불권은 장당 구매 가격으로 계산합니다. 환불하면 되돌릴 수 없습니다.",
+      "confirmSets": "<bold>{customer}</bold>님의 「{name}」 중 환불할 세트를 선택해 주세요. 사용하지 않은 유료 선불권을 구매 가격으로 수수료 없이 환불합니다. 사용한 선불권은 장당 구매 가격으로 계산합니다. 환불하면 되돌릴 수 없습니다.",
       "manualAmount": "이 중 {amount}은(는) ECPay로 환불할 수 없습니다. 고객에게 직접 환불해 주세요.",
       "manualRequired": "{amount}은(는) {customer}님에게 직접 환불해 주세요. ECPay에서는 환불되지 않습니다.",
       "pending": "{customer}님의 선불권 환불 결과를 ECPay에서 아직 받지 못했습니다. 다시 환불하지 마세요. 시스템이 자동으로 확인합니다. 선불권별 결과는 ‘선불권 상세’에서 확인해 주세요.",
