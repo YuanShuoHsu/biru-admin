@@ -6,9 +6,8 @@ import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
-import PrepaidPurchases from ".";
-
 import ErrorAlert from "@/components/ErrorAlert";
+import PrepaidPurchases from "@/components/PrepaidPurchases";
 
 import { redirect } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
@@ -29,13 +28,8 @@ import type {
 import { getQuickFilterEnums, resolveGridSearchParams } from "@/utils/dataGrid";
 import { getPrepaidPurchaseEnumOptions } from "@/utils/enumOptions";
 import { type FetchResult, settle } from "@/utils/fetcher";
-import { hasRolePermission } from "@/utils/organizations";
 import { getPrepaidPurchases } from "@/utils/prepaid";
-import {
-  getMemberRole,
-  getResolvedAdminOrganization,
-  getSession,
-} from "@/utils/session";
+import { getResolvedAdminOrganization } from "@/utils/session";
 
 interface PrepaidPurchasesPageProps {
   params: Promise<{ locale: Locale }>;
@@ -59,11 +53,10 @@ export const generateMetadata = async ({
   const { locale } = await params;
   const tPrepaid = await getTranslations({ locale, namespace: "prepaid" });
 
-  return { title: tPrepaid("purchases.label") };
+  return { title: tPrepaid("purchases.storeLabel") };
 };
 
 interface PrepaidPurchasesContentProps {
-  canRefund: boolean;
   filterField?: PrepaidPurchaseFilterField;
   filterOperator?: FilterOperator;
   filterValue?: string;
@@ -138,17 +131,8 @@ const PrepaidPurchasesPage = async ({
       )
     : [];
 
-  const [memberRole, session] = await Promise.all([
-    getMemberRole(selectedOrganization.id),
-    getSession(),
-  ]);
-  const canRefund =
-    session?.user?.role === "admin" ||
-    hasRolePermission(memberRole, { refund: ["create"] });
-
   const purchases = settle(
     getPrepaidPurchases(
-      selectedOrganization.slug,
       {
         page,
         pageSize,
@@ -163,13 +147,13 @@ const PrepaidPurchasesPage = async ({
       {
         headers: { "Accept-Language": locale, cookie: cookieStore.toString() },
       },
+      selectedOrganization.slug,
     ),
   );
 
   return (
     <Suspense fallback={<PrepaidPurchases loading />}>
       <PrepaidPurchasesContent
-        canRefund={canRefund}
         filterField={filterField}
         filterOperator={filterOperator}
         filterValue={filterValue}

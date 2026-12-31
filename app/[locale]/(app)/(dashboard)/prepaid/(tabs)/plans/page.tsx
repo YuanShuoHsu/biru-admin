@@ -10,7 +10,8 @@ import ErrorAlert from "@/components/ErrorAlert";
 import type { Locale } from "@/i18n/routing";
 
 import { settle } from "@/utils/fetcher";
-import { getPrepaidPlans } from "@/utils/prepaid";
+import { getOrganizations } from "@/utils/organizations";
+import { getPrepaidPlans, getPrepaidSetting } from "@/utils/prepaid";
 import { getSession } from "@/utils/session";
 
 interface PrepaidPlansPageProps {
@@ -31,13 +32,28 @@ const PrepaidPlansPage = async () => {
 
   if (session?.user?.role !== "admin") notFound();
 
-  const { data, error } = await settle(
-    getPrepaidPlans({ headers: { cookie: cookieStore.toString() } }),
+  const init = { headers: { cookie: cookieStore.toString() } };
+  const [
+    { data: organizations, error: organizationsError },
+    { data: plans, error },
+    { data: setting, error: settingError },
+  ] = await Promise.all([
+    settle(getOrganizations(init)),
+    settle(getPrepaidPlans(init)),
+    settle(getPrepaidSetting(init)),
+  ]);
+
+  if (error || organizationsError || settingError) return <ErrorAlert />;
+
+  return (
+    <PrepaidPlans
+      organizations={organizations.filter(
+        ({ closedAt, id }) => !closedAt || id === setting.invoiceOrganizationId,
+      )}
+      plans={plans}
+      setting={setting}
+    />
   );
-
-  if (error) return <ErrorAlert />;
-
-  return <PrepaidPlans plans={data} />;
 };
 
 export default PrepaidPlansPage;

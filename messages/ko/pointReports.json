@@ -21,7 +21,7 @@
   "grantedAmount": "수동 적립 금액",
   "grantedPoints": "수동 적립",
   "label": "고양이 캔 정산",
-  "legacy": "기존 고양이 캔(매장 없음)",
+  "legacy": "브랜드(매장 소속 아님)",
   "month": "정산 월",
   "organizationName": "발행 매장",
   "otherStoresUsedHerePoints": "타 매장 고양이 캔 본 매장 사용",

@@ -130,7 +130,7 @@ const StyledList = styled(List, {
 const StyledListSubheader = styled(ListSubheader<"div">)(({ theme }) => ({
   padding: theme.spacing(0.5, 1.25),
   lineHeight: "inherit",
-  color: theme.palette.primary.main,
+  color: theme.vars.palette.primary.main,
   backgroundColor: lighten(theme.palette.primary.light, 0.85),
 
   ...theme.applyStyles("dark", {

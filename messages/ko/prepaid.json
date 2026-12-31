@@ -23,7 +23,7 @@
       "locked": "만든 뒤에는 변경할 수 없습니다. 다른 상품은 새 플랜으로 추가해 주세요"
     },
     "createdAt": "생성일",
-    "description": "고객이 사이트에서 구매해 다음 주문 때 사용하는 선불권입니다. 모든 매장에서 쓸 수 있고 사용 기한이 없습니다.",
+    "description": "고객이 사이트에서 구매해 다음 주문 때 사용하는 선불권입니다. 사용 기한이 없습니다. 해당 메뉴를 판매하는 직영 매장에서 사용할 수 있으며, 매장은 사이트에 표시됩니다.",
     "giftQuantity": "증정 수량",
     "isActive": {
       "active": "판매 중",
@@ -38,13 +38,14 @@
       "placeholder": "예: 라떼 선불권, 5장 구매 시 1장 증정"
     },
     "paidQuantity": "구매 수량",
+    "redemptionStores": "사용 가능 매장",
     "total": "플랜 가격",
     "unitPriceHint": "신 타이완 달러 정수. 환불 시 이 금액을 전액 돌려줍니다.",
     "updatedAt": "수정일"
   },
   "purchases": {
     "confirmationNumber": "주문 번호",
-    "description": "이 매장에서 선불권을 구매하거나 사용한 회원입니다. 판매한 매장만 환불할 수 있습니다.",
+    "description": "회원이 구매한 모든 선불권입니다. 환불은 여기서 처리합니다.",
     "escrowExpiresOn": "대금 보관 기한",
     "giftQuantity": "증정",
     "issueStatus": {
@@ -55,18 +56,17 @@
       "refunded": "발행 대신 환불",
       "refunding": "환불 처리 중"
     },
-    "label": "회원 선불권",
-    "organizationName": "판매 매장",
+    "label": "구매 내역",
     "planName": "플랜",
     "purchasedAt": "구매 일시",
     "refund": {
       "amountWithQuantity": "환불 금액({count}장)",
       "confirm": "<bold>{customer}</bold>님의 「{name}」 중 사용하지 않은 유료 선불권을 구매 가격으로 모두 환불합니다. 수수료는 없습니다. 환불하면 되돌릴 수 없습니다.",
       "confirmSets": "<bold>{customer}</bold>님의 「{name}」 중 환불할 세트를 선택해 주세요. 사용하지 않은 유료 선불권을 구매 가격으로 수수료 없이 환불합니다. 환불하면 되돌릴 수 없습니다.",
-      "manualAmount": "이 중 {amount}은(는) ECPay로 환불할 수 없습니다. 매장에서 고객에게 직접 환불해 주세요.",
-      "manualRequired": "{amount}은(는) 매장에서 {customer}님에게 직접 환불해 주세요. ECPay에서는 환불되지 않습니다.",
+      "manualAmount": "이 중 {amount}은(는) ECPay로 환불할 수 없습니다. 고객에게 직접 환불해 주세요.",
+      "manualRequired": "{amount}은(는) {customer}님에게 직접 환불해 주세요. ECPay에서는 환불되지 않습니다.",
       "pending": "{customer}님의 선불권 환불 결과를 ECPay에서 아직 받지 못했습니다. 다시 환불하지 마세요. 시스템이 자동으로 확인합니다. 선불권별 결과는 ‘선불권 상세’에서 확인해 주세요.",
-      "pendingManual": "{customer}님의 선불권 환불 결과를 ECPay에서 아직 받지 못했습니다. 다시 환불하지 마세요. 시스템이 자동으로 확인합니다. 선불권별 결과는 ‘선불권 상세’에서 확인해 주세요. 확인되면 금액은 매장에서 고객에게 직접 환불해 주세요.",
+      "pendingManual": "{customer}님의 선불권 환불 결과를 ECPay에서 아직 받지 못했습니다. 다시 환불하지 마세요. 시스템이 자동으로 확인합니다. 선불권별 결과는 ‘선불권 상세’에서 확인해 주세요. 확인되면 금액은 고객에게 직접 환불해 주세요.",
       "previewFailed": "환불 금액을 계산하지 못했습니다({reason}). 닫은 뒤 다시 시도해 주세요.",
       "reserved": "{count}장은 주문에 사용 중이라 이번에 환불되지 않습니다.",
       "retryBlocked": "이번 환불은 정상적으로 전송되지 않았습니다. 창을 닫고 다시 열어 환불 금액을 확인한 뒤 시도해 주세요.",
@@ -81,6 +81,8 @@
     "reservedQuantity": "주문에 사용 중",
     "set": "{number}번째 세트",
     "soldQuantity": "유료",
+    "storeDescription": "이 매장에서 선불권을 사용한 회원입니다. 환불은 플랫폼 관리자에게 요청해 주세요.",
+    "storeLabel": "회원 선불권",
     "tickets": {
       "empty": "아직 발행된 선불권이 없습니다",
       "redeemedAt": "{time} {organizationName}에서 사용, 주문",
@@ -109,25 +111,30 @@
     "userName": "회원 이름"
   },
   "reports": {
-    "crossStoreNetAmount": "매장 간 순액",
-    "giftRedeemedQuantity": "본 매장에서 사용된 증정 선불권",
+    "description": "판매와 환불은 브랜드 전체 수치입니다. 매장별로는 그 매장에서 사용된 선불권을 보여 주며, 유료 선불권은 구매 가격으로 해당 매장 매출에 포함됩니다.",
+    "giftRedeemedQuantity": "사용된 증정 선불권",
     "label": "선불권 보고서",
     "month": "월",
-    "organizationName": "판매 매장",
-    "otherStoresRedeemedHereAmount": "타 매장 선불권의 본 매장 사용 금액",
-    "outstandingAmount": "월말 선수금",
-    "outstandingQuantity": "월말 미사용 수량",
+    "organizationName": "사용 매장",
     "redeemedAmount": "사용 금액",
-    "redeemedAtOtherStoresAmount": "타 매장 사용 금액",
     "redeemedQuantity": "사용 수량",
-    "refundedAmount": "환불 금액",
-    "refundedQuantity": "환불 수량",
-    "soldAmount": "판매 금액",
-    "soldQuantity": "판매 수량",
-    "total": "월말 기준 전체 매장의 미사용 유료 선불권 {quantity, number}장, 선수금 {amount, number}"
+    "total": {
+      "outstanding": "월말 미사용(선수금)",
+      "redeemed": "이번 달 사용",
+      "refunded": "이번 달 환불",
+      "sold": "이번 달 판매",
+      "value": "{count, number}장, {amount}"
+    }
   },
-  "tickets": {
-    "label": "내 선불권"
+  "settings": {
+    "cannotSell": "이 매장은 현재 선불권 대금을 받을 수 없어 판매가 중지되었습니다. 브랜드 ECPay 가맹점으로 결제하는 영업 중인 직영 매장인지 확인해 주세요.",
+    "invoiceOrganization": {
+      "hint": "선불권을 구매하면 이 매장의 사업자 번호로 영수증을 발행합니다. 회사 직영 매장을 선택해 주세요.",
+      "label": "영수증 발행 매장",
+      "none": "판매 안 함"
+    },
+    "notConfigured": "영수증을 발행할 매장을 선택하지 않아 판매가 중지되었습니다.",
+    "success": "영수증 발행 매장을 변경했습니다"
   },
   "unitPrice": "장당 가격"
 }

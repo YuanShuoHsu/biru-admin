@@ -20,12 +20,12 @@ import { styled } from "@mui/material/styles";
 
 const StyledFormControl = styled(FormControl)(({ theme }) => ({
   "& .MuiButton-root": {
-    borderColor: theme.palette.divider,
+    borderColor: theme.vars.palette.divider,
     minWidth: 0,
-    backgroundColor: theme.palette.action.hover,
+    backgroundColor: theme.vars.palette.action.hover,
 
     "&:not(.Mui-disabled)": {
-      color: theme.palette.text.primary,
+      color: theme.vars.palette.text.primary,
     },
 
     // BUG(base-ui): 按下時換 icon 觸發 mouseover，會多減/多加一次
@@ -49,7 +49,7 @@ const StyledFormLabel = styled(FormLabel)(({ theme }) => ({
   display: "inline-block",
   cursor: "ew-resize",
   fontSize: "0.875rem",
-  color: theme.palette.text.primary,
+  color: theme.vars.palette.text.primary,
   fontWeight: 500,
   lineHeight: 1.5,
   marginBottom: theme.spacing(0.5),

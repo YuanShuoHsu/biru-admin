@@ -568,7 +568,7 @@ const routes: Route[] = [
       },
       {
         icon: CardMembership,
-        label: "prepaid.purchases.label",
+        label: "prepaid.purchases.storeLabel",
         query: ["organization", "page", "pageSize"],
         segment: "prepaid",
       },
@@ -1201,6 +1201,12 @@ const routes: Route[] = [
         segment: "plans",
       },
       {
+        icon: Assignment,
+        label: "prepaid.purchases.label",
+        query: ["page", "pageSize"],
+        segment: "purchases",
+      },
+      {
         icon: Assessment,
         label: "prepaid.reports.label",
         query: ["month"],
@@ -1306,11 +1312,6 @@ const routes: Route[] = [
   {
     children: [
       {
-        icon: ConfirmationNumber,
-        label: "auth.coupons.label",
-        segment: "coupons",
-      },
-      {
         icon: HelpOutlined,
         label: "auth.forgotPassword.label",
         segment: "forgot-password",
@@ -1350,11 +1351,6 @@ const routes: Route[] = [
         label: "auth.points.label",
         segment: "points",
         to: "/auth/points/transactions",
-      },
-      {
-        icon: CardGiftcard,
-        label: "prepaid.tickets.label",
-        segment: "prepaid-tickets",
       },
       {
         icon: Diversity3,
@@ -1422,6 +1418,11 @@ const routes: Route[] = [
     label: "company.label",
     segment: "company",
     to: null,
+  },
+  {
+    icon: ConfirmationNumber,
+    label: "auth.vouchers.label",
+    segment: "vouchers",
   },
 ];
 
