@@ -23,13 +23,17 @@ import FormBox from "@/components/FormBox";
 import LocalizedTextFields from "@/components/LocalizedTextFields";
 import NumberSpinner from "@/components/NumberSpinner";
 
+import { BRAND_CURRENCY } from "@/constants/currency";
+
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import { useCatalogItemOptions } from "@/hooks/useCatalogItemOptions";
+import { useFormatMoney } from "@/hooks/useFormatMoney";
 
 import { apiClient } from "@/lib/api-client";
 
 import {
+  Alert,
   Autocomplete,
   FormControl,
   FormControlLabel,
@@ -64,6 +68,8 @@ const PrepaidPlanDialog = ({ mutate, plan }: PrepaidPlanDialogProps) => {
   const locale = useLocale();
 
   const tPrepaid = useTranslations("prepaid");
+
+  const formatMoney = useFormatMoney();
 
   const prepaidPlanFormSchema = usePrepaidPlanFormSchema();
   const {
@@ -101,14 +107,13 @@ const PrepaidPlanDialog = ({ mutate, plan }: PrepaidPlanDialogProps) => {
     isLoading: catalogLoading,
     items: catalogItems,
     mutate: mutateCatalog,
-  } = useCatalogItemOptions(!plan);
+  } = useCatalogItemOptions();
 
   const itemOptions = plan
     ? [
         {
           id: plan.catalogItem.id,
           name: localize(plan.catalogItem.name, locale),
-          suggestedPrice: null,
         },
       ]
     : catalogItems
@@ -116,11 +121,11 @@ const PrepaidPlanDialog = ({ mutate, plan }: PrepaidPlanDialogProps) => {
           ({ discontinued, ownerOrganizationId }) =>
             !discontinued && ownerOrganizationId === null,
         )
-        .map(({ id, name, suggestedPrice }) => ({
-          id,
-          name: localize(name, locale),
-          suggestedPrice,
-        }));
+        .map(({ id, name }) => ({ id, name: localize(name, locale) }));
+
+  const suggestedPriceOf = (id: string | undefined) =>
+    Number(catalogItems.find((item) => item.id === id)?.suggestedPrice ?? 0);
+  const suggestedPrice = suggestedPriceOf(catalogItemId);
 
   const setFieldValue = <Name extends keyof PrepaidPlanForm>(
     field: Name,
@@ -192,8 +197,8 @@ const PrepaidPlanDialog = ({ mutate, plan }: PrepaidPlanDialogProps) => {
         loading={catalogLoading}
         onChange={(_event, option) => {
           setFieldValue("catalogItemId", option?.id ?? "");
-          if (option?.suggestedPrice)
-            setFieldValue("unitPrice", Number(option.suggestedPrice));
+          const optionPrice = suggestedPriceOf(option?.id);
+          if (optionPrice) setFieldValue("unitPrice", optionPrice);
         }}
         options={itemOptions}
         renderInput={(params) => (
@@ -277,6 +282,13 @@ const PrepaidPlanDialog = ({ mutate, plan }: PrepaidPlanDialogProps) => {
         thousandSeparator=","
         value={unitPrice ?? ""}
       />
+      {unitPrice !== undefined && unitPrice < suggestedPrice && (
+        <Alert severity="warning">
+          {tPrepaid("plans.unitPriceWarning", {
+            suggestedPrice: formatMoney(suggestedPrice, BRAND_CURRENCY),
+          })}
+        </Alert>
+      )}
       <FormControl>
         <FormControlLabel
           control={

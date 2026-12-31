@@ -40,7 +40,8 @@
     "paidQuantity": "購買張數",
     "redemptionStores": "可兌換門市",
     "total": "整組售價",
-    "unitPriceHint": "整數新臺幣。退券時照這個金額全額退給客人。",
+    "unitPriceHint": "整數新臺幣。退券時照這個金額全額退給客人，用過的券也照這個金額計算。",
+    "unitPriceWarning": "低於這個品項的建議售價 {suggestedPrice}。客人用一張再退券，就等於用便宜的價格買到單份。想給優惠，請改用贈送張數。",
     "updatedAt": "更新時間"
   },
   "purchases": {
@@ -61,8 +62,8 @@
     "purchasedAt": "購買時間",
     "refund": {
       "amountWithQuantity": "退款金額（{count} 張）",
-      "confirm": "把<bold>{customer}</bold>的「{name}」沒用的付費券照售價全部退掉，不收手續費。退款後無法還原。",
-      "confirmSets": "請選<bold>{customer}</bold>的「{name}」要退哪幾組。沒用的付費券照售價退，不收手續費。退款後無法還原。",
+      "confirm": "把<bold>{customer}</bold>的「{name}」沒用的付費券照售價全部退掉，不收手續費；用過的券照每張售價計算。退款後無法還原。",
+      "confirmSets": "請選<bold>{customer}</bold>的「{name}」要退哪幾組。沒用的付費券照售價退，不收手續費；用過的券照每張售價計算。退款後無法還原。",
       "manualAmount": "其中 {amount} 綠界退不了，要自行退給客人。",
       "manualRequired": "請自行退 {amount} 給 {customer}，綠界不會退這筆款項。",
       "pending": "{customer} 的退券還沒收到綠界的結果，請勿重複操作。系統會自動核對，每張券的結果請看「每張券的明細」。",

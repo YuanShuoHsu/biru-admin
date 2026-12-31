@@ -40,7 +40,8 @@
     "paidQuantity": "购买张数",
     "redemptionStores": "可兑换门店",
     "total": "整组售价",
-    "unitPriceHint": "整数新台币。退券时按这个金额全额退给客人。",
+    "unitPriceHint": "整数新台币。退券时按这个金额全额退给客人，用过的券也按这个金额计算。",
+    "unitPriceWarning": "低于这个商品的建议售价 {suggestedPrice}。客人用一张再退券，就等于用便宜的价格买到单份。想给优惠，请改用赠送张数。",
     "updatedAt": "更新时间"
   },
   "purchases": {
@@ -61,8 +62,8 @@
     "purchasedAt": "购买时间",
     "refund": {
       "amountWithQuantity": "退款金额（{count} 张）",
-      "confirm": "把<bold>{customer}</bold>的「{name}」没用的付费券按售价全部退掉，不收手续费。退款后无法还原。",
-      "confirmSets": "请选择<bold>{customer}</bold>的「{name}」要退哪几组。没用的付费券按售价退，不收手续费。退款后无法还原。",
+      "confirm": "把<bold>{customer}</bold>的「{name}」没用的付费券按售价全部退掉，不收手续费；用过的券按每张售价计算。退款后无法还原。",
+      "confirmSets": "请选择<bold>{customer}</bold>的「{name}」要退哪几组。没用的付费券按售价退，不收手续费；用过的券按每张售价计算。退款后无法还原。",
       "manualAmount": "其中 {amount} 绿界退不了，要自行退给客人。",
       "manualRequired": "请自行退 {amount} 给 {customer}，绿界不会退这笔款项。",
       "pending": "{customer} 的退券还没收到绿界的结果，请勿重复操作。系统会自动核对，每张券的结果请看“每张券的明细”。",
