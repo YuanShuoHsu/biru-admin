@@ -18,6 +18,7 @@ import {
   DialogContentText,
   DialogTitle,
   IconButton,
+  Stack,
 } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
@@ -35,17 +36,23 @@ const BootstrapDialog = styled(Dialog)(({ theme }) => ({
   },
 }));
 
+const HeaderStack = styled(Stack)(({ theme }) => ({
+  padding: theme.spacing(1.5, 1, 1.5, 2),
+  flexShrink: 0,
+  flexDirection: "row",
+  alignItems: "flex-start",
+  gap: theme.spacing(1),
+}));
+
 const StyledDialogTitle = styled(DialogTitle)(({ theme }) => ({
-  margin: 0,
-  padding: theme.spacing(2),
+  minWidth: 0,
+  padding: theme.spacing(0.5, 0),
+  flex: 1,
   overflowWrap: "anywhere",
 }));
 
 const StyledIconButton = styled(IconButton)(({ theme }) => ({
-  position: "absolute",
-  right: 8,
-  top: 8,
-  color: theme.palette.grey[500],
+  color: theme.vars.palette.text.secondary,
 }));
 
 const CustomizedDialogs = () => {
@@ -133,12 +140,14 @@ const CustomizedDialogs = () => {
       slotProps={{ transition: { onExited: handleExited } }}
       slots={{ transition: Transition }}
     >
-      <StyledDialogTitle id="customized-dialog-title">
-        {title}
-      </StyledDialogTitle>
-      <StyledIconButton aria-label={tDialog("close")} onClick={handleClose}>
-        <Close />
-      </StyledIconButton>
+      <HeaderStack>
+        <StyledDialogTitle id="customized-dialog-title">
+          {title}
+        </StyledDialogTitle>
+        <StyledIconButton aria-label={tDialog("close")} onClick={handleClose}>
+          <Close />
+        </StyledIconButton>
+      </HeaderStack>
       <DialogContent dividers>
         {contentText && (
           <DialogContentText id="customized-dialog-description">
