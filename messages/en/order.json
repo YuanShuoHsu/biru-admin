@@ -85,10 +85,6 @@
       "VeganDiet": "Vegan",
       "VegetarianDiet": "Vegetarian"
     },
-    "servingTemperatureLabels": {
-      "Hot": "Temperature",
-      "Iced": "Ice"
-    },
     "servingTemperatureLevels": {
       "Hot": "Hot",
       "LessIce": "Less ice",
@@ -103,9 +99,6 @@
       "MediumSpicy": "Medium spicy",
       "MildSpicy": "Mild",
       "NotSpicy": "Not spicy"
-    },
-    "sweetness": {
-      "label": "Sweetness"
     },
     "sweetnessLevels": {
       "FullSugar": "Full sugar",

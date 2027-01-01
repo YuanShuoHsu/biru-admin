@@ -136,7 +136,7 @@ const OrdersKitchen = ({
   const tOrders = useTranslations("orders");
 
   const getOrderModeLabel = useOrderModeLabel();
-  const getOrderItemChoiceLines = useOrderItemChoiceLines({ compact: true });
+  const getOrderItemChoiceLines = useOrderItemChoiceLines();
 
   const { isConnected } = useSocketConnection(menuSocket);
   useWakeLock();

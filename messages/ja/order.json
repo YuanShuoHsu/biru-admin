@@ -85,10 +85,6 @@
       "VeganDiet": "ビーガン",
       "VegetarianDiet": "ベジタリアン"
     },
-    "servingTemperatureLabels": {
-      "Hot": "温度",
-      "Iced": "氷の量"
-    },
     "servingTemperatureLevels": {
       "Hot": "ホット",
       "LessIce": "氷少なめ",
@@ -103,9 +99,6 @@
       "MediumSpicy": "中辛",
       "MildSpicy": "ほんのり辛口",
       "NotSpicy": "辛さなし"
-    },
-    "sweetness": {
-      "label": "甘さ"
     },
     "sweetnessLevels": {
       "FullSugar": "砂糖普通",

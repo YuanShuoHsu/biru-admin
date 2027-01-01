@@ -121,7 +121,7 @@ const OrdersBoard = ({
   const formatMoney = useFormatMoney();
 
   const tCommon = useTranslations("common");
-  const getOrderItemChoiceLines = useOrderItemChoiceLines({ compact: true });
+  const getOrderItemChoiceLines = useOrderItemChoiceLines();
   const getOrderModeLabel = useOrderModeLabel();
 
   const tOrders = useTranslations("orders");

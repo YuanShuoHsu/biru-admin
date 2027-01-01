@@ -85,10 +85,6 @@
       "VeganDiet": "비건",
       "VegetarianDiet": "채식"
     },
-    "servingTemperatureLabels": {
-      "Hot": "온도",
-      "Iced": "얼음 양"
-    },
     "servingTemperatureLevels": {
       "Hot": "뜨겁게",
       "LessIce": "얼음 적게",
@@ -103,9 +99,6 @@
       "MediumSpicy": "중간 맵게",
       "MildSpicy": "순한 맛",
       "NotSpicy": "안 맵게"
-    },
-    "sweetness": {
-      "label": "당도"
     },
     "sweetnessLevels": {
       "FullSugar": "설탕 보통",

@@ -85,10 +85,6 @@
       "VeganDiet": "纯素",
       "VegetarianDiet": "蛋奶素"
     },
-    "servingTemperatureLabels": {
-      "Hot": "温度",
-      "Iced": "冰量"
-    },
     "servingTemperatureLevels": {
       "Hot": "热",
       "LessIce": "少冰",
@@ -103,9 +99,6 @@
       "MediumSpicy": "中辣",
       "MildSpicy": "微辣",
       "NotSpicy": "不辣"
-    },
-    "sweetness": {
-      "label": "甜度"
     },
     "sweetnessLevels": {
       "FullSugar": "全糖",
