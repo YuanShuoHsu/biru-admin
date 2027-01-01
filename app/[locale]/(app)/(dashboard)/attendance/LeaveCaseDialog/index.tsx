@@ -3,7 +3,7 @@
 import dayjs from "dayjs";
 import timezonePlugin from "dayjs/plugin/timezone";
 import utc from "dayjs/plugin/utc";
-import { useTranslations } from "next-intl";
+import { type Messages, useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
 import { type BaseSyntheticEvent } from "react";
 import { useForm, useWatch } from "react-hook-form";
@@ -19,10 +19,13 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import {
   Alert,
   Checkbox,
+  Divider,
   FormControlLabel,
   ListItemText,
   MenuItem,
+  Stack,
   TextField,
+  Typography,
 } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
@@ -40,6 +43,7 @@ import type {
 import {
   attendancePath,
   getStatutoryLeaveName,
+  isChildLeave,
   toStoreDate,
 } from "@/utils/attendance";
 import { fetcher } from "@/utils/fetcher";
@@ -48,17 +52,38 @@ import { getErrorMessage } from "@/utils/errors";
 dayjs.extend(utc);
 dayjs.extend(timezonePlugin);
 
-const LEAVE_CASE_HINTS: Partial<
+const LEAVE_CASE_HINTS = {
+  childcare: ["childcareLimit", "childcarePay", "parentalTenure"],
+  maternity: [
+    "calendarEnd",
+    "calendarPay",
+    "maternitySubsidy",
+    "maternityReturn",
+    "maternityPrenatal",
+  ],
+  miscarriage28: ["calendarEnd", "calendarPay"],
+  miscarriage5: ["calendarEnd", "calendarPay", "miscarriageSubsidy"],
+  miscarriage7: ["calendarEnd", "calendarPay", "miscarriageSubsidy"],
+  parental: ["parentalLimit", "parentalPeriod", "parentalTenure"],
+  paternity: ["paternityLimit", "prenatalSubsidy", "paternityTransition"],
+  prenatal: ["prenatalSubsidy"],
+} satisfies Partial<
   Record<
     AttendanceLeaveType["statutoryKind"],
-    "maternity" | "parental" | "paternity"
+    (keyof Messages["attendance"]["leaveCaseHint"])[]
   >
-> = {
-  maternity: "maternity",
-  miscarriage28: "maternity",
-  parental: "parental",
-  paternity: "paternity",
-};
+>;
+
+const hasLeaveCaseHints = (
+  kind: AttendanceLeaveType["statutoryKind"],
+): kind is keyof typeof LEAVE_CASE_HINTS => kind in LEAVE_CASE_HINTS;
+
+// 育兒假可以請到子女滿 9 歲，結束日由後端依出生日推得
+const CHILDCARE_MAX_AGE = 9;
+
+const HintStack = styled(Stack)(({ theme }) => ({
+  gap: theme.spacing(1),
+}));
 
 const StyledFormControlLabel = styled(FormControlLabel)({
   alignSelf: "flex-start",
@@ -152,17 +177,29 @@ const LeaveCaseDialog = ({
 
   const leaveType = leaveTypes.find(({ id }) => id === leaveTypeId);
 
-  const isParentalLeave = leaveType?.statutoryKind === "parental";
+  const needsChild = isChildLeave(leaveType?.statutoryKind);
+  const isChildcareLeave = leaveType?.statutoryKind === "childcare";
 
   const employeeChildren = parentalChildren.filter(
     (child) => child.employeeId === employeeId,
   );
 
-  const leaveCaseHint = leaveType && LEAVE_CASE_HINTS[leaveType.statutoryKind];
+  const leaveCaseHints =
+    leaveType && hasLeaveCaseHints(leaveType.statutoryKind)
+      ? LEAVE_CASE_HINTS[leaveType.statutoryKind]
+      : [];
   const isMarriageLeave = leaveType?.statutoryKind === "marriage";
   const fixedCalendarDays = leaveType?.fixedCalendarDays ?? null;
-  const shownEndsAt =
-    fixedCalendarDays && startsAt
+  const isEndFixed = !!fixedCalendarDays || isChildcareLeave;
+  const childBirthDate = employeeChildren.find(
+    ({ id }) => id === childId,
+  )?.birthDate;
+  const childcareEndsAt = childBirthDate
+    ? dayjs(childBirthDate).tz(STORE_TIMEZONE).add(CHILDCARE_MAX_AGE, "year")
+    : null;
+  const shownEndsAt = isChildcareLeave
+    ? childcareEndsAt
+    : fixedCalendarDays && startsAt
       ? dayjs(startsAt).tz(STORE_TIMEZONE).add(fixedCalendarDays, "day")
       : endsAt
         ? dayjs(endsAt)
@@ -173,9 +210,9 @@ const LeaveCaseDialog = ({
       setDialog({ confirmLoading: true });
 
       const leaveCaseValues = {
-        ...(!fixedCalendarDays && { endsAt: values.endsAt }),
+        ...(!isEndFixed && { endsAt: values.endsAt }),
         startsAt: values.startsAt,
-        ...(isParentalLeave
+        ...(needsChild
           ? {
               childId: values.childId,
               earlyParentalAgreed: values.earlyParentalAgreed,
@@ -305,12 +342,18 @@ const LeaveCaseDialog = ({
             </MenuItem>
           ))}
       </TextField>
-      {leaveCaseHint && (
+      {leaveCaseHints.length > 0 && (
         <Alert severity="info">
-          {tAttendance(`leaveCaseHint.${leaveCaseHint}`)}
+          <HintStack divider={<Divider />}>
+            {leaveCaseHints.map((hint) => (
+              <Typography key={hint} variant="body2">
+                {tAttendance(`leaveCaseHint.${hint}`)}
+              </Typography>
+            ))}
+          </HintStack>
         </Alert>
       )}
-      {!isParentalLeave && (
+      {!needsChild && (
         <TextField
           error={!!errors.reference}
           fullWidth
@@ -322,7 +365,7 @@ const LeaveCaseDialog = ({
           {...register("reference")}
         />
       )}
-      {isParentalLeave && (
+      {needsChild && (
         <TextField
           error={!!errors.childId}
           fullWidth
@@ -351,7 +394,7 @@ const LeaveCaseDialog = ({
           ))}
         </TextField>
       )}
-      {!isParentalLeave && (
+      {!needsChild && (
         <DatePicker
           label={tAttendance("eventDate")}
           onChange={(value) =>
@@ -373,7 +416,7 @@ const LeaveCaseDialog = ({
       )}
       <DatePicker
         label={tAttendance("startsAt")}
-        maxDate={fixedCalendarDays || !endsAt ? undefined : dayjs(endsAt)}
+        maxDate={isEndFixed || !endsAt ? undefined : dayjs(endsAt)}
         onChange={(value) =>
           setValue("startsAt", toStoreDate(value), {
             shouldValidate: isSubmitted,
@@ -391,7 +434,7 @@ const LeaveCaseDialog = ({
         value={startsAt ? dayjs(startsAt) : null}
       />
       <DatePicker
-        disabled={!!fixedCalendarDays}
+        disabled={isEndFixed}
         label={tAttendance("endsAt")}
         minDate={startsAt ? dayjs(startsAt) : undefined}
         onChange={(value) =>
@@ -404,7 +447,7 @@ const LeaveCaseDialog = ({
             error: !!errors.endsAt,
             fullWidth: true,
             helperText: errors.endsAt?.message,
-            required: !fixedCalendarDays,
+            required: !isEndFixed,
           },
         }}
         timezone={STORE_TIMEZONE}
@@ -421,7 +464,7 @@ const LeaveCaseDialog = ({
           label={tAttendance("extensionAgreed")}
         />
       )}
-      {isParentalLeave && (
+      {needsChild && (
         <StyledFormControlLabel
           control={
             <Checkbox

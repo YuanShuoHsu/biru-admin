@@ -27,6 +27,7 @@ import {
   formatLeaveDuration,
   formatPeriod,
   getStatutoryLeaveName,
+  isChildLeave,
 } from "@/utils/attendance";
 
 const ContentStack = styled(Stack)(({ theme }) => ({
@@ -103,7 +104,7 @@ const BalancesCard = ({
     childId,
     leaveTypeStatutoryKind,
   }: AttendanceLeaveCase) =>
-    leaveTypeStatutoryKind === "parental" &&
+    isChildLeave(leaveTypeStatutoryKind) &&
     `${tAttendance("parentalChild")} ${
       parentalChildren.find(({ id }) => id === childId)?.label ??
       tAttendance("errors.parentalChildUnassigned")

@@ -139,7 +139,7 @@
   },
   "absent": "欠勤",
   "early": "早退",
-  "earlyParentalAgreed": "勤続6か月未満の育児休業について労使の合意を取得済み",
+  "earlyParentalAgreed": "勤続6か月未満の育児休業・育児休暇について労使の合意を取得済み",
   "effectiveEvents": "採用された打刻",
   "effectiveFrom": "適用開始月",
   "emergencyWork": "法定休日の緊急出勤",
@@ -272,7 +272,7 @@
     "otherStoreAttendancePending": "この従業員は同じ日に他店舗でも勤務しており、その店舗に打刻未完了のシフト、未審査の申請、または未審査のシフト外時間があります。処理後に残業代を計算できます。",
     "overlappingLeaveAttendance": "休暇と有給勤務時間が重複しています。",
     "parentalChildUnassigned": "子どもの関連付けが必要です",
-    "parentalReturnPending": "審査待ちの復職申請を先に処理してください。",
+    "parentalReturnPending": "審査待ちの早期復帰申請を先に処理してください。",
     "partTimeLadderRequiresPartTime": "パートタイム等級は週 40 時間未満の従業員にのみ適用できます。",
     "payrollBlocked": "金額の確認や公開の前に、対応が必要な項目があります",
     "payrollPeriodOpen": "給与対象月が終了していません。",
@@ -378,9 +378,20 @@
     "new": "新しい事由（管理者の承認時に休暇枠を付与）"
   },
   "leaveCaseHint": {
-    "maternity": "終了日は法定日数から自動で設定されます。勤続6か月以上は賃金全額、6か月未満は半額で、勤続期間と平均賃金から自動計算されます。",
-    "parental": "育児休業は子ごとに管理し、3歳の誕生日まで、最長2年です。勤続6か月未満の場合は労使合意が必要です。日額賃金の設定は不要です。",
-    "paternity": "配偶者の健診と出産は合計7日です。申請ごとに健診または出産前後の対象期間か確認してください。"
+    "calendarEnd": "終了日は法定日数から自動で設定されます。2027年1月1日時点で従来の日数が終わっていない場合は、保存し直すと新しい日数になります。",
+    "calendarPay": "勤続6か月以上は賃金全額、6か月未満は半額です。勤続期間と平均賃金から自動計算されます。",
+    "childcareLimit": "子1人につき60日、9歳の誕生日までです。3歳までは30日が上限です。育児休業との合計は最長2年です。",
+    "childcarePay": "法律上、賃金の支払い義務はありません。支給する場合は休暇種別で支給率を設定してください。",
+    "maternityPrenatal": "残った妊婦健診休暇は産休の直後に取得できます。産休を早期に終了した場合は取得できません。",
+    "maternityReturn": "8週間が過ぎた後は、10日前までに申請すれば早期に復帰できます。正当な理由なく拒否できません。",
+    "maternitySubsidy": "9週目以降の賃金は、雇用主が労工保険局に補助を申請できます。",
+    "miscarriageSubsidy": "この賃金は、雇用主が労工保険局に補助を申請できます。",
+    "parentalLimit": "子ごとに管理し、9歳の誕生日までです。育児休暇との合計は最長2年です。",
+    "parentalPeriod": "1回30日以上で、6か月未満の取得は4回までです。無給です。",
+    "parentalTenure": "勤続6か月未満の場合は労使合意が必要です。",
+    "paternityLimit": "配偶者の健診と出産は合計14日で、賃金は全額支給です。健診分は妊娠中に、出産分は出産日を含む前後合計60日以内に取得します。",
+    "paternityTransition": "2027年1月1日より前に従来の7日をすべて取得した場合、追加はありません。",
+    "prenatalSubsidy": "5日を超える分の賃金は、雇用主が労工保険局に補助を申請できます。"
   },
   "leaveCases": {
     "actions": {
@@ -408,8 +419,9 @@
   },
   "leaveRequestHint": {
     "certified": "管理者が医療証明を確認します。傷病休暇（入院・妊娠中の安静休暇を含む）は年間合計30日まで賃金の半額が支給され、超過分は無給です。",
+    "childcare": "管理者が付与した休暇枠を選び、1日単位で申請します。シフトのない日は差し引かれません。子1人につき60日、3歳までは30日が上限です。",
     "menstrual": "生理休暇は月1日まで賃金の半額が支給され、年間最初の3日は傷病休暇に算入されず、4日目からは傷病休暇の30日に算入されます。",
-    "parental": "管理者が付与した休暇枠を選んでください。この休暇は1日単位で申請します。",
+    "parental": "管理者が付与した休暇枠を選び、1日単位で申請します。1回30日以上です。30日未満は育児休暇を利用してください。",
     "sick": "傷病休暇（入院・妊娠中の安静休暇を含む）は年間合計30日まで賃金の半額が支給され、超過分は無給です。"
   },
   "leaveSpan": {
@@ -556,6 +568,7 @@
   },
   "paydayNextMonth": "支給日は翌月",
   "paidPercent": "有給割合（%）",
+  "maternityReturnHint": "最も早くて {date} です。早期に終了すると、残りの日数と未取得の妊婦健診休暇は取得できません。",
   "parentalChild": "子ども",
   "parentalChildHint": "証明を確認して固定の識別番号を入力し、個人番号全体は入力しないでください",
   "parentalChildMissing": "この従業員には子どもの情報がありません。先に「従業員管理」で追加してください。",
@@ -575,15 +588,15 @@
   },
   "parentalContinuous": "連続期間で申請",
   "parentalDaily": "日単位で申請",
-  "parentalReturn": "早期復職",
-  "parentalReturnHint": "この日の開始時点で休業が終了します",
+  "parentalReturn": "早期復帰",
+  "parentalReturnHint": "この日から勤務に戻ります",
   "parentalReturns": {
-    "label": "復職申請",
-    "approved": "{name} の早期復職申請を承認しました",
-    "rejected": "{name} の早期復職申請を却下しました",
-    "withdrawn": "{name} の早期復職申請を取り下げました",
-    "withdrawConfirm": "<bold>{name}</bold> の早期復職申請を取り下げますか？",
-    "storeLabel": "すべての復職申請"
+    "label": "復帰申請",
+    "approved": "{name} の早期復帰申請を承認しました",
+    "rejected": "{name} の早期復帰申請を却下しました",
+    "withdrawn": "{name} の早期復帰申請を取り下げました",
+    "withdrawConfirm": "<bold>{name}</bold> の早期復帰申請を取り下げますか？",
+    "storeLabel": "すべての復帰申請"
   },
   "payroll": {
     "label": "給与",
@@ -713,7 +726,7 @@
         "success": "{name}（{period}）を申請しました"
       },
       "return": {
-        "success": "{name}（{period}）の早期復職を申請しました"
+        "success": "{name}（{period}）の早期復帰を申請しました"
       },
       "approveSwap": {
         "confirm": "<bold>{name}</bold> との交換に同意しますか？管理者が承認すると、あなたは <bold>{period}</bold>、{name} はあなたの {ownPeriod} を担当します。",
@@ -741,7 +754,7 @@
     "viewNotice": "通知を見る"
   },
   "requiresBalance": "残数管理あり",
-  "returnsAt": "復職日",
+  "returnsAt": "復帰日",
   "revocationHint": "従業員が同意した場合のみ取り消されます。同意しない場合や回答がない場合は、承認済みの残業がそのまま有効です。",
   "revocationNote": "取り消しの理由：{reason}",
   "revocationReason": "取り消しの理由",
@@ -1044,6 +1057,7 @@
     "label": "休暇規則",
     "names": {
       "annual": "年次有給休暇",
+      "childcare": "育児休暇",
       "familyCare": "家族介護休暇",
       "funeral3": "忌引（曾祖父母・兄弟姉妹・配偶者の祖父母）",
       "funeral6": "忌引（祖父母・子・配偶者の父母）",
@@ -1067,6 +1081,7 @@
     },
     "options": {
       "annual": "年次有給休暇（入社日起算）",
+      "childcare": "育児休暇（子1人につき60日）",
       "custom": "独自休暇",
       "familyCare": "家族介護休暇",
       "funeral3": "忌引（曾祖父母・兄弟姉妹・配偶者の祖父母、3日）",
@@ -1074,11 +1089,11 @@
       "funeral8": "忌引（父母・配偶者、8日）",
       "hospitalSick": "入院傷病休暇（がん外来を含む）",
       "marriage": "結婚休暇",
-      "maternity": "産休（8週間）",
+      "maternity": "産休（14週間）",
       "menstrual": "生理休暇",
       "miscarriage28": "流産休暇（妊娠3か月以上、4週間）",
-      "miscarriage5": "流産休暇（妊娠2か月未満、5日）",
-      "miscarriage7": "流産休暇（妊娠2〜3か月、1週間）",
+      "miscarriage5": "流産休暇（妊娠2か月未満、10日）",
+      "miscarriage7": "流産休暇（妊娠2〜3か月、2週間）",
       "parental": "育児休業（無給）",
       "paternity": "配偶者の健診・出産休暇",
       "personal": "私用休暇",
@@ -1444,7 +1459,7 @@
       "rejected": "残業にしない"
     },
     "holidaySubstitutes": "祝日の振替日",
-    "parentalReturns": "育児休業からの早期復職",
+    "parentalReturns": "休暇からの早期復帰",
     "documents": "在留資格・健康診断・研修",
     "workPermit": "就労許可",
     "daysLeft": "残り {days} 日",

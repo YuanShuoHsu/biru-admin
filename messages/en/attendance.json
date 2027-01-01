@@ -139,7 +139,7 @@
   },
   "absent": "Absent",
   "early": "Left early",
-  "earlyParentalAgreed": "Employer and employee agreed to parental leave before six months of service",
+  "earlyParentalAgreed": "Employer and employee agreed to parental or childcare leave before six months of service",
   "effectiveEvents": "Counted punches",
   "effectiveFrom": "Effective month",
   "emergencyWork": "Emergency regular-leave-day work",
@@ -378,9 +378,20 @@
     "new": "New event, allowance granted on manager approval"
   },
   "leaveCaseHint": {
-    "maternity": "The end date is set from the statutory number of days. Employees with six months of service receive full wages, others half; the system calculates this from seniority and average wages.",
-    "parental": "Parental leave is tracked per child and lasts until the child's third birthday, for at most two years. Service under six months requires employer–employee agreement. No daily wage is required.",
-    "paternity": "Partner prenatal and childbirth leave share 7 days; verify each request falls within the eligible prenatal or childbirth period."
+    "calendarEnd": "The end date is set from the statutory number of days. If the previous number of days had not run out on January 1, 2027, save the allowance again to apply the new one.",
+    "calendarPay": "Employees with six months of service receive full wages, others half. The system calculates this from seniority and average wages.",
+    "childcareLimit": "60 days per child until the ninth birthday, with no more than 30 days before the third birthday. Together with unpaid parental leave, at most two years.",
+    "childcarePay": "The law does not require pay. To pay for it, set the paid percentage in leave policies.",
+    "maternityPrenatal": "Unused prenatal checkup leave can be taken right after maternity leave, but not if maternity leave ended early.",
+    "maternityReturn": "After eight weeks, employees may ask to return early with 10 days' notice. It cannot be refused without good reason.",
+    "maternitySubsidy": "Employers can apply to the Bureau of Labor Insurance for a subsidy for wages from the ninth week.",
+    "miscarriageSubsidy": "Employers can apply to the Bureau of Labor Insurance for a subsidy for these wages.",
+    "parentalLimit": "Tracked per child until the ninth birthday. Together with childcare leave, at most two years.",
+    "parentalPeriod": "At least 30 days each time, with no more than four periods shorter than six months. Unpaid.",
+    "parentalTenure": "Service under six months requires employer–employee agreement.",
+    "paternityLimit": "Partner prenatal and childbirth leave share 14 days at full pay. Take prenatal days during the pregnancy and childbirth days within a 60-day window around the birth.",
+    "paternityTransition": "Employees who used all of the previous 7 days before January 1, 2027 do not get extra days.",
+    "prenatalSubsidy": "Employers can apply to the Bureau of Labor Insurance for a subsidy for wages beyond 5 days."
   },
   "leaveCases": {
     "actions": {
@@ -408,8 +419,9 @@
   },
   "leaveRequestHint": {
     "certified": "A manager verifies medical documentation. Sick leave, hospitalization and pregnancy bed rest are paid at half wage for up to 30 days per year combined and are unpaid beyond that.",
+    "childcare": "Select the allowance granted by a manager and request whole days. Days without a shift are not counted. 60 days per child, with no more than 30 before the third birthday.",
     "menstrual": "Menstrual leave is 1 day per month at half wage; the first 3 days each year do not count toward sick leave, and from the 4th day they count toward the 30 days of sick leave.",
-    "parental": "Select the allowance granted by a manager. This leave is requested in whole days.",
+    "parental": "Select the allowance granted by a manager. Request whole days, at least 30 days each time. For shorter periods, use childcare leave.",
     "sick": "Sick leave, hospitalization and pregnancy bed rest are paid at half wage for up to 30 days per year combined and are unpaid beyond that."
   },
   "leaveSpan": {
@@ -427,7 +439,7 @@
   },
   "leaveTypeGroups": {
     "custom": "Custom",
-    "event": "Marriage, bereavement, childbirth & parental",
+    "event": "Marriage, bereavement, childbirth & childcare",
     "general": "General"
   },
   "leaveTypes": {
@@ -556,6 +568,7 @@
   },
   "paydayNextMonth": "Payday falls in the following month",
   "paidPercent": "Paid percentage (%)",
+  "maternityReturnHint": "{date} at the earliest. Once leave ends early, the remaining days and any unused prenatal checkup leave can no longer be taken.",
   "parentalChild": "Child",
   "parentalChildHint": "Use a stable reference from verified evidence; do not enter full national ID numbers",
   "parentalChildMissing": "This employee has no children on file. Add one in Employees first.",
@@ -1044,6 +1057,7 @@
     "label": "Leave rule",
     "names": {
       "annual": "Annual leave",
+      "childcare": "Childcare leave",
       "familyCare": "Family care leave",
       "funeral3": "Bereavement leave (great-grandparents/siblings/spouse’s grandparents)",
       "funeral6": "Bereavement leave (grandparents/children/parents-in-law)",
@@ -1067,6 +1081,7 @@
     },
     "options": {
       "annual": "Annual leave (anniversary year)",
+      "childcare": "Childcare leave (60 days per child)",
       "custom": "Custom leave",
       "familyCare": "Family care leave",
       "funeral3": "Bereavement (great-grandparents/siblings/spouse’s grandparents, 3 days)",
@@ -1074,11 +1089,11 @@
       "funeral8": "Bereavement (parents/spouse, 8 days)",
       "hospitalSick": "Hospitalized sick leave (including cancer outpatient care)",
       "marriage": "Marriage leave",
-      "maternity": "Maternity (8 weeks)",
+      "maternity": "Maternity (14 weeks)",
       "menstrual": "Menstrual leave",
       "miscarriage28": "Miscarriage (at least 3 months, 4 weeks)",
-      "miscarriage5": "Miscarriage (under 2 months, 5 days)",
-      "miscarriage7": "Miscarriage (2–3 months, 1 week)",
+      "miscarriage5": "Miscarriage (under 2 months, 10 days)",
+      "miscarriage7": "Miscarriage (2–3 months, 2 weeks)",
       "parental": "Unpaid parental leave",
       "paternity": "Partner prenatal and childbirth leave",
       "personal": "Personal leave",
@@ -1444,7 +1459,7 @@
       "rejected": "Don't count"
     },
     "holidaySubstitutes": "Substitute days for national holidays",
-    "parentalReturns": "Early return from parental leave",
+    "parentalReturns": "Early return from leave",
     "documents": "Permits, health checks and training",
     "workPermit": "Work permit",
     "daysLeft": "{days, plural, one {# day} other {# days}} left",

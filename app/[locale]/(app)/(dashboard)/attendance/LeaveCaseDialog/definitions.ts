@@ -3,6 +3,8 @@ import * as z from "zod";
 
 import type { AttendanceLeaveType } from "@/types/attendance";
 
+import { isChildLeave } from "@/utils/attendance";
+
 export const useLeaveCaseFormSchema = (leaveTypes: AttendanceLeaveType[]) => {
   const tValidation = useTranslations("validation");
 
@@ -28,9 +30,12 @@ export const useLeaveCaseFormSchema = (leaveTypes: AttendanceLeaveType[]) => {
     })
     .superRefine((data, ctx) => {
       const leaveType = leaveTypes.find(({ id }) => id === data.leaveTypeId);
-      const isParental = leaveType?.statutoryKind === "parental";
+      const isChild = isChildLeave(leaveType?.statutoryKind);
 
-      if (!leaveType?.fixedCalendarDays) {
+      if (
+        !leaveType?.fixedCalendarDays &&
+        leaveType?.statutoryKind !== "childcare"
+      ) {
         if (!data.endsAt)
           ctx.addIssue({
             code: "custom",
@@ -45,21 +50,21 @@ export const useLeaveCaseFormSchema = (leaveTypes: AttendanceLeaveType[]) => {
           });
       }
 
-      if (!isParental && !data.reference)
+      if (!isChild && !data.reference)
         ctx.addIssue({
           code: "custom",
           message: tValidation("caseReference.required"),
           path: ["reference"],
         });
 
-      if (isParental && !data.childId)
+      if (isChild && !data.childId)
         ctx.addIssue({
           code: "custom",
           message: tValidation("parentalChild.notSelected"),
           path: ["childId"],
         });
 
-      if (!isParental && !data.eventDate)
+      if (!isChild && !data.eventDate)
         ctx.addIssue({
           code: "custom",
           message: tValidation("eventDate.required"),

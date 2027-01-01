@@ -2335,10 +2335,10 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** 全店育嬰子女資料 */
+    /** 全店育兒子女資料 */
     get: operations["AttendanceParentalController_children"];
     put?: never;
-    /** 核定育嬰子女資料 */
+    /** 核定育兒子女資料 */
     post: operations["AttendanceParentalController_createChild"];
     delete?: never;
     options?: never;
@@ -2360,7 +2360,7 @@ export interface paths {
     delete: operations["AttendanceParentalController_deleteChild"];
     options?: never;
     head?: never;
-    /** 更正子女資料，已有育嬰案件時一併重驗期間 */
+    /** 更正子女資料，已有育兒案件時一併重驗期間 */
     patch: operations["AttendanceParentalController_updateChild"];
     trace?: never;
   };
@@ -2714,7 +2714,7 @@ export interface paths {
     delete?: never;
     options?: never;
     head?: never;
-    /** 將既有育嬰案件歸入核定子女 */
+    /** 將既有育兒案件歸入核定子女 */
     patch: operations["AttendanceParentalController_assignChild"];
     trace?: never;
   };
@@ -2871,7 +2871,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** 我的育嬰子女資料 */
+    /** 我的育兒子女資料 */
     get: operations["AttendanceParentalController_myChildren"];
     put?: never;
     post?: never;
@@ -2973,7 +2973,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** 我的提前復職申請 */
+    /** 我的提前恢復上班申請 */
     get: operations["AttendanceParentalController_myReturnRequests"];
     put?: never;
     post?: never;
@@ -3203,7 +3203,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** 申請提前復職 */
+    /** 申請提前恢復上班 */
     post: operations["AttendanceParentalController_createReturn"];
     delete?: never;
     options?: never;
@@ -3293,7 +3293,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** 全店提前復職申請 */
+    /** 全店提前恢復上班申請 */
     get: operations["AttendanceParentalController_returnRequests"];
     put?: never;
     post?: never;
@@ -3316,7 +3316,7 @@ export interface paths {
     delete?: never;
     options?: never;
     head?: never;
-    /** 核准或拒絕提前復職協議 */
+    /** 核准或拒絕提前恢復上班申請 */
     patch: operations["AttendanceParentalController_reviewReturn"];
     trace?: never;
   };
@@ -3333,7 +3333,7 @@ export interface paths {
     delete?: never;
     options?: never;
     head?: never;
-    /** 撤回提前復職申請 */
+    /** 撤回提前恢復上班申請 */
     patch: operations["AttendanceParentalController_withdrawReturn"];
     trace?: never;
   };
@@ -3344,7 +3344,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** 匯出全店提前復職申請 CSV */
+    /** 匯出全店提前恢復上班申請 CSV */
     get: operations["AttendanceParentalController_exportReturnRequests"];
     put?: never;
     post?: never;
@@ -11048,6 +11048,9 @@ export interface components {
       | "implausibleMinimumWage"
       | "inconsistentDayKind"
       | "indigenousHolidayInUse"
+      | "childcareLeaveInterval"
+      | "childcareLeaveLimit"
+      | "childcareLeaveUnderThreeLimit"
       | "childcareReductionInvalid"
       | "indigenousHolidayInvalid"
       | "insufficientLeaveBalance"
@@ -11075,6 +11078,8 @@ export interface components {
       | "leaveTypeInUse"
       | "locationNotAllowed"
       | "maternalNightWork"
+      | "maternityLeaveEnded"
+      | "maternityReturnTooEarly"
       | "medicalCertificateRequired"
       | "medicalLeaveInterval"
       | "memberNotFound"
@@ -11103,6 +11108,7 @@ export interface components {
       | "parentalChildUnassigned"
       | "parentalDailyLimit"
       | "parentalLeaveActive"
+      | "parentalPeriodTooShort"
       | "parentalReturnInvalid"
       | "parentalReturnPending"
       | "parentalReturnStale"
@@ -11699,6 +11705,11 @@ export interface components {
       counterpartStartsAt?: string | null;
       /** Format: date-time */
       createdAt: string;
+      /**
+       * Format: date-time
+       * @description 留停、產假或流產假可以提前恢復上班的最早日期，不能提前時為 null
+       */
+      earliestReturnsAt?: string | null;
       emergency?: components["schemas"]["EmergencyWorkResponseDto"] | null;
       employeeEmail: string;
       employeeId: string;
@@ -13460,15 +13471,15 @@ export interface components {
       earlyParentalAgreed?: boolean;
       /** Format: uuid */
       employeeId: string;
-      /** @description 產假、流產假由開始日加法定天數推得，其他假別必填 */
+      /** @description 產假、流產假由開始日加法定天數推得，育兒假到子女滿 9 歲，其他假別必填 */
       endsAt?: string;
-      /** @description 育嬰留職停薪取子女出生日，其他事件假必填 */
+      /** @description 育兒留職停薪和育兒假取子女出生日，其他事件假必填 */
       eventDate?: string;
       extensionAgreed?: boolean;
       /** Format: uuid */
       leaveTypeId: string;
       reason: string;
-      /** @description 育嬰留職停薪以子女區分，其他事件假必填 */
+      /** @description 育兒留職停薪和育兒假以子女區分，其他事件假必填 */
       reference?: string;
       startsAt: string;
     };
@@ -22286,6 +22297,7 @@ export interface components {
       | "hospitalSick"
       | "pregnancyRest"
       | "parental"
+      | "childcare"
       | "menstrual"
       | "marriage"
       | "funeral8"
@@ -49004,6 +49016,9 @@ export const attendanceErrorCodeValues: ReadonlyArray<
   "implausibleMinimumWage",
   "inconsistentDayKind",
   "indigenousHolidayInUse",
+  "childcareLeaveInterval",
+  "childcareLeaveLimit",
+  "childcareLeaveUnderThreeLimit",
   "childcareReductionInvalid",
   "indigenousHolidayInvalid",
   "insufficientLeaveBalance",
@@ -49031,6 +49046,8 @@ export const attendanceErrorCodeValues: ReadonlyArray<
   "leaveTypeInUse",
   "locationNotAllowed",
   "maternalNightWork",
+  "maternityLeaveEnded",
+  "maternityReturnTooEarly",
   "medicalCertificateRequired",
   "medicalLeaveInterval",
   "memberNotFound",
@@ -49059,6 +49076,7 @@ export const attendanceErrorCodeValues: ReadonlyArray<
   "parentalChildUnassigned",
   "parentalDailyLimit",
   "parentalLeaveActive",
+  "parentalPeriodTooShort",
   "parentalReturnInvalid",
   "parentalReturnPending",
   "parentalReturnStale",
@@ -51383,6 +51401,7 @@ export const statutoryLeaveKindValues: ReadonlyArray<
   "hospitalSick",
   "pregnancyRest",
   "parental",
+  "childcare",
   "menstrual",
   "marriage",
   "funeral8",

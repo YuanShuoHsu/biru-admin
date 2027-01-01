@@ -312,7 +312,7 @@
     "required": "使用量は必須です。"
   },
   "returnsAt": {
-    "required": "復職日は必須です。"
+    "required": "復帰日は必須です。"
   },
   "revocationReason": {
     "required": "取り消しの理由は必須です。"
