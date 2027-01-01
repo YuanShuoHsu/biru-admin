@@ -17789,6 +17789,7 @@ export interface components {
       | "cashUnavailableForMode"
       | "cashUnavailableForStore"
       | "onlinePaymentUnavailableForStore"
+      | "contactRequired"
       | "driveThruUnavailable"
       | "eligibleQuantityExceeded"
       | "embeddedPaymentAlreadyRequested"
@@ -50288,6 +50289,7 @@ export const orderErrorCodeValues: ReadonlyArray<
   "cashUnavailableForMode",
   "cashUnavailableForStore",
   "onlinePaymentUnavailableForStore",
+  "contactRequired",
   "driveThruUnavailable",
   "eligibleQuantityExceeded",
   "embeddedPaymentAlreadyRequested",
