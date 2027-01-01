@@ -45,6 +45,7 @@ import { type FetchError, fetcher, sendRequest } from "@/utils/fetcher";
 import { getRefundedQuantities } from "@/utils/refunds";
 
 import { useFormatMoney } from "@/hooks/useFormatMoney";
+import { useNotifyInvoiceFailure } from "@/hooks/useNotifyInvoiceFailure";
 import { useOrderItemName } from "@/hooks/useOrderItemName";
 
 const ItemsFormControl = styled(FormControl)(({ theme }) => ({
@@ -92,6 +93,7 @@ const RefundOrderDialogContent = ({
   );
 
   const formatMoney = useFormatMoney();
+  const notifyInvoiceFailure = useNotifyInvoiceFailure();
 
   const tCommon = useTranslations("common");
   const tOrders = useTranslations("orders");
@@ -193,15 +195,7 @@ const RefundOrderDialogContent = ({
         { variant: "success" },
       );
 
-      if (created.invoiceAction === "failed")
-        enqueueSnackbar(
-          created.invoiceError
-            ? tOrders("actions.refund.invoiceFailedWithReason", {
-                reason: created.invoiceError,
-              })
-            : tOrders("actions.refund.invoiceFailed"),
-          { persist: true, variant: "warning" },
-        );
+      notifyInvoiceFailure(order.orderNumber, created);
 
       closeDialog();
     } catch (submitError) {

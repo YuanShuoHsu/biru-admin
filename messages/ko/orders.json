@@ -33,9 +33,10 @@
     "refund": {
       "allocatedDiscount": "분배된 할인",
       "amount": "환불 금액",
-      "invoiceFailed": "환불은 완료되었지만 세금계산서 처리에 실패했습니다. ECPay 관리자 페이지에서 처리해 주세요.",
-      "invoiceFailedWithReason": "환불은 완료되었지만 세금계산서 처리에 실패했습니다({reason}). ECPay 관리자 페이지에서 처리해 주세요.",
+      "invoiceFailed": "주문 {orderNumber}의 환불은 기록되었지만 세금계산서 처리에 실패했습니다. 주문 상세의 ‘환불 내역’에서 ‘세금계산서 다시 처리’를 눌러 주세요.",
+      "invoiceFailedWithReason": "주문 {orderNumber}의 환불은 기록되었지만 세금계산서 처리에 실패했습니다({reason}). 주문 상세의 ‘환불 내역’에서 ‘세금계산서 다시 처리’를 눌러 주세요.",
       "invoiceHint": "전액 환불은 먼저 세금계산서 취소를 시도합니다. 취소할 수 없으면(기간 경과, 이미 에누리 발행 등) 에누리 전표를 발행합니다.",
+      "invoiceRetrying": "주문 {orderNumber}의 세금계산서가 아직 처리되지 않았습니다. 시스템이 자동으로 다시 처리하므로 별도로 조작할 필요가 없습니다.",
       "itemsLabel": "환불할 수량을 선택하세요",
       "loadFailed": "환불 내역을 불러오지 못했습니다. 닫은 뒤 다시 시도해 주세요",
       "manualChannel": "이 결제 수단은 ECPay 온라인 환불을 지원하지 않습니다. 이 작업은 시스템 기록과 세금계산서만 반영하므로, 실제 환불은 ECPay 관리자 페이지나 직접 처리해 주세요.",

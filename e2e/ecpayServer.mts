@@ -160,6 +160,8 @@ const answer = (
 
   switch (action) {
     case "Allowance":
+      if (invoice.CustomerEmail.startsWith("offline-allowance-")) return null;
+
       return allow(invoice, Number(sent.AllowanceAmount));
     case "GetAllowanceList":
       return {
