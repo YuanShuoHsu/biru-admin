@@ -71,6 +71,7 @@
   },
   "label": "點餐",
   "menuItem": {
+    "addOn": "加購",
     "diet": {
       "DiabeticDiet": "糖尿病飲食",
       "GlutenFreeDiet": "無麩質",
@@ -83,6 +84,10 @@
       "LowSaltDiet": "低鹽",
       "VeganDiet": "純素",
       "VegetarianDiet": "蛋奶素"
+    },
+    "servingTemperatureLabels": {
+      "Hot": "溫度",
+      "Iced": "冰量"
     },
     "servingTemperatureLevels": {
       "Hot": "熱",
@@ -98,6 +103,9 @@
       "MediumSpicy": "中辣",
       "MildSpicy": "微辣",
       "NotSpicy": "不辣"
+    },
+    "sweetness": {
+      "label": "甜度"
     },
     "sweetnessLevels": {
       "FullSugar": "全糖",

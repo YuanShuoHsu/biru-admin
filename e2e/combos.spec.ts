@@ -128,10 +128,18 @@ const expectOnBoard = async (
   storeAdmin: APIRequestContext,
   slug: string,
   orderId: string,
-  { cashDue, items }: { cashDue: string; items: string },
+  {
+    cashDue,
+    choices,
+    name,
+  }: { cashDue: string; choices: string[]; name: string },
 ) => {
   await page.goto(`/en/orders/board?organization=${slug}`);
-  const card = page.getByRole("listitem").filter({ hasText: items });
+  const card = page.getByRole("listitem").filter({ hasText: name });
+  await expect(card).toContainText(
+    new RegExp(`^${[`${name} × 2`, ...choices].join("\\n+")}$`, "m"),
+    { useInnerText: true },
+  );
   await expect(card).toContainText(`Cash due ${cashDue}`);
   await moveStoreOrder(storeAdmin, slug, orderId, "OrderCancelled");
 };
@@ -234,7 +242,8 @@ test("builds a set meal and charges an order by the chosen items", async ({
     });
     await expectOnBoard(page, storeAdmin, slug, id, {
       cashDue: "NT$520",
-      items: `${set.name}(${snacks}: ${snack.name}, ${drinks}: ${latte.name})`,
+      choices: [`${snacks}: ${snack.name}`, `${drinks}: ${latte.name}`],
+      name: set.name,
     });
   });
 
@@ -295,7 +304,8 @@ test("charges the add-on price unless the item is cheaper on its own", async ({
   });
   await expectOnBoard(page, storeAdmin, slug, id, {
     cashDue: "NT$700",
-    items: `${set.name}(${drink.name}, ${latte.name})`,
+    choices: [`Add-ons: ${drink.name}`, `Add-ons: ${latte.name}`],
+    name: set.name,
   });
 });
 

@@ -71,6 +71,7 @@
   },
   "label": "注文",
   "menuItem": {
+    "addOn": "追加",
     "diet": {
       "DiabeticDiet": "糖尿病食",
       "GlutenFreeDiet": "グルテンフリー",
@@ -83,6 +84,10 @@
       "LowSaltDiet": "低塩",
       "VeganDiet": "ビーガン",
       "VegetarianDiet": "ベジタリアン"
+    },
+    "servingTemperatureLabels": {
+      "Hot": "温度",
+      "Iced": "氷の量"
     },
     "servingTemperatureLevels": {
       "Hot": "ホット",
@@ -98,6 +103,9 @@
       "MediumSpicy": "中辛",
       "MildSpicy": "ほんのり辛口",
       "NotSpicy": "辛さなし"
+    },
+    "sweetness": {
+      "label": "甘さ"
     },
     "sweetnessLevels": {
       "FullSugar": "砂糖普通",

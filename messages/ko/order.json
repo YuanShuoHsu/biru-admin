@@ -71,6 +71,7 @@
   },
   "label": "주문",
   "menuItem": {
+    "addOn": "추가 옵션",
     "diet": {
       "DiabeticDiet": "당뇨병식",
       "GlutenFreeDiet": "글루텐프리",
@@ -83,6 +84,10 @@
       "LowSaltDiet": "저염",
       "VeganDiet": "비건",
       "VegetarianDiet": "채식"
+    },
+    "servingTemperatureLabels": {
+      "Hot": "온도",
+      "Iced": "얼음 양"
     },
     "servingTemperatureLevels": {
       "Hot": "뜨겁게",
@@ -98,6 +103,9 @@
       "MediumSpicy": "중간 맵게",
       "MildSpicy": "순한 맛",
       "NotSpicy": "안 맵게"
+    },
+    "sweetness": {
+      "label": "당도"
     },
     "sweetnessLevels": {
       "FullSugar": "설탕 보통",

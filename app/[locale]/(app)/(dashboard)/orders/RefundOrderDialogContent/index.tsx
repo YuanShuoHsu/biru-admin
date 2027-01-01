@@ -13,6 +13,7 @@ import {
   useRefundOrderFormSchema,
 } from "./definitions";
 
+import ChoiceLines from "@/components/ChoiceLines";
 import FormBox from "@/components/FormBox";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -46,6 +47,7 @@ import { getRefundedQuantities } from "@/utils/refunds";
 
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 import { useNotifyInvoiceFailure } from "@/hooks/useNotifyInvoiceFailure";
+import { useOrderItemChoiceLines } from "@/hooks/useOrderItemChoiceLines";
 import { useOrderItemName } from "@/hooks/useOrderItemName";
 
 const ItemsFormControl = styled(FormControl)(({ theme }) => ({
@@ -98,6 +100,7 @@ const RefundOrderDialogContent = ({
   const tCommon = useTranslations("common");
   const tOrders = useTranslations("orders");
 
+  const getOrderItemChoiceLines = useOrderItemChoiceLines();
   const getOrderItemName = useOrderItemName();
 
   const refundsKey = `/api/organizations/${organizationSlug}/orders/${order.id}/refunds`;
@@ -260,12 +263,20 @@ const RefundOrderDialogContent = ({
 
           return (
             <ItemRowStack direction="row" key={item.id}>
-              <Typography
-                color={itemRemaining ? "textPrimary" : "textDisabled"}
-                variant="body2"
-              >
-                {getOrderItemName(item)} {tCommon("multiply")} {itemRemaining}
-              </Typography>
+              <Stack>
+                <Typography
+                  color={itemRemaining ? "textPrimary" : "textDisabled"}
+                  variant="body2"
+                >
+                  {item.menuItemName} {tCommon("multiply")} {itemRemaining}
+                </Typography>
+                <Typography
+                  color={itemRemaining ? "textSecondary" : "textDisabled"}
+                  variant="caption"
+                >
+                  <ChoiceLines lines={getOrderItemChoiceLines(item)} />
+                </Typography>
+              </Stack>
               <StyledTextField
                 disabled={!itemRemaining || confirmLoading}
                 onChange={({ target }) => {

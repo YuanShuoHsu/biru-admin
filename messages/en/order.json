@@ -71,6 +71,7 @@
   },
   "label": "Order",
   "menuItem": {
+    "addOn": "Add-ons",
     "diet": {
       "DiabeticDiet": "Diabetic",
       "GlutenFreeDiet": "Gluten-free",
@@ -83,6 +84,10 @@
       "LowSaltDiet": "Low-salt",
       "VeganDiet": "Vegan",
       "VegetarianDiet": "Vegetarian"
+    },
+    "servingTemperatureLabels": {
+      "Hot": "Temperature",
+      "Iced": "Ice"
     },
     "servingTemperatureLevels": {
       "Hot": "Hot",
@@ -98,6 +103,9 @@
       "MediumSpicy": "Medium spicy",
       "MildSpicy": "Mild",
       "NotSpicy": "Not spicy"
+    },
+    "sweetness": {
+      "label": "Sweetness"
     },
     "sweetnessLevels": {
       "FullSugar": "Full sugar",
