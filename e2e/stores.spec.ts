@@ -216,6 +216,28 @@ test("lets another platform admin join a store, then confirms them as its owner"
   await expect(row.getByText("Owner", { exact: true })).toBeVisible();
 });
 
+test("offers a platform admin to join when opening a store they have not joined", async ({
+  browser,
+  playwright,
+  store,
+}) => {
+  const other = await registerPlatformAdmin(playwright);
+  const context = await browser.newContext({
+    storageState: await other.storageState(),
+  });
+  const page = await context.newPage();
+
+  await page.goto(`/en/inventory/ingredients?organization=${store.slug}`);
+  await openDialog(page, "Join as platform admin");
+  await confirmDialog(page, "Join as platform admin");
+  await expect(
+    page.getByRole("button", { name: "Create ingredient" }),
+  ).toBeVisible();
+
+  await context.close();
+  await other.dispose();
+});
+
 test("sets the operating type and ECPay merchants", async ({ page, store }) => {
   await page.goto(`/en/organizations/${store.slug}/ecpay-merchants`);
 

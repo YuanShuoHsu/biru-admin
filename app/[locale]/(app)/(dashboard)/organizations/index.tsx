@@ -27,6 +27,7 @@ import {
   useOrganizations,
 } from "@/hooks/organizations";
 import { useRowSelection } from "@/hooks/useRowSelection";
+import { useJoinOrganization } from "@/hooks/useJoinOrganization";
 import { useSession } from "@/hooks/useSession";
 
 import { useRouter } from "@/i18n/navigation";
@@ -373,40 +374,7 @@ const Organizations = ({
     [mutate, setDialog, tOrganizations],
   );
 
-  const handleJoinOrganization = useCallback(
-    ({ id, name }: OrganizationResponse) => {
-      setDialog({
-        content: (
-          <DialogContentText>
-            {tOrganizations.rich("actions.joinAsPlatformAdmin.confirm", {
-              bold: (chunks) => <strong>{chunks}</strong>,
-              name,
-            })}
-          </DialogContentText>
-        ),
-        onConfirm: async () => {
-          try {
-            await fetcher(
-              `/api/organizations/${id}/platform-admin-membership`,
-              { method: "POST" },
-            );
-
-            enqueueSnackbar(
-              tOrganizations("actions.joinAsPlatformAdmin.success", { name }),
-              { variant: "success" },
-            );
-
-            mutate();
-          } catch (error) {
-            enqueueSnackbar(getErrorMessage(error), { variant: "error" });
-          }
-        },
-        open: true,
-        title: tOrganizations("actions.joinAsPlatformAdmin.title"),
-      });
-    },
-    [mutate, setDialog, tOrganizations],
-  );
+  const handleJoinOrganization = useJoinOrganization(mutate);
 
   const canUpdateOrganizations = rows.some(
     ({ canUpdate, closedAt }) => canUpdate && !closedAt,

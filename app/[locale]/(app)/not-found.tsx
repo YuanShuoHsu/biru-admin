@@ -1,8 +1,8 @@
 // https://nextjs.org/docs/app/api-reference/file-conventions/not-found
 // https://next-intl.dev/docs/environments/error-files#not-foundjs
 
-import NotFoundCard from "@/components/NotFoundCard";
+import OrganizationNotFound from "@/components/OrganizationNotFound";
 
-const NotFound = () => <NotFoundCard />;
+const NotFound = () => <OrganizationNotFound />;
 
 export default NotFound;
