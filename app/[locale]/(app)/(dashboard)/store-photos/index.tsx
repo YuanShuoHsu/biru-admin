@@ -9,6 +9,7 @@ import StorePhotoDialog from "./StorePhotoDialog";
 
 import AuditLogButton from "@/components/AuditLogButton";
 import DataGrid from "@/components/DataGrid";
+import MoreActionsMenu from "@/components/MoreActionsMenu";
 import { DragHandle, Sortable } from "@/components/Sortable";
 
 import { autosizeOptions, DATA_GRID_PROPS } from "@/constants/dataGrid";
@@ -26,7 +27,7 @@ import {
 } from "@/hooks/useFilterOperators";
 import { useRowSelection } from "@/hooks/useRowSelection";
 
-import { Add, Cancel, Delete, Edit, Save, Sort } from "@mui/icons-material";
+import { Add, Cancel, Delete, Edit, Save } from "@mui/icons-material";
 import {
   Avatar,
   Button,
@@ -554,24 +555,20 @@ const StorePhotos = ({
             >
               {tStorePhotos("actions.createStorePhoto.title")}
             </Button>
-            <Button
-              disabled={isReorderDisabled}
-              onClick={handleEnterReorderMode}
-              size="small"
-              startIcon={<Sort />}
-              variant="outlined"
-            >
-              {tStorePhotos("actions.reorderStorePhoto.title")}
-            </Button>
-            <Button
-              disabled={!hasSelectableRows}
-              onClick={handleEnterBatchDeleteMode}
-              size="small"
-              startIcon={<Delete />}
-              variant="outlined"
-            >
-              {tStorePhotos("actions.batchDeleteStorePhoto.title")}
-            </Button>
+            <MoreActionsMenu
+              actions={[
+                {
+                  disabled: isReorderDisabled,
+                  label: tStorePhotos("actions.reorderStorePhoto.title"),
+                  onClick: handleEnterReorderMode,
+                },
+                {
+                  disabled: !hasSelectableRows,
+                  label: tStorePhotos("actions.batchDeleteStorePhoto.title"),
+                  onClick: handleEnterBatchDeleteMode,
+                },
+              ]}
+            />
           </>
         )}
         {isReorderMode && (

@@ -10,6 +10,7 @@ import { Button, Menu, MenuItem, Tooltip } from "@mui/material";
 
 export interface MoreAction {
   color?: "error";
+  disabled?: boolean;
   disabledReason?: string;
   label: string;
   loading?: boolean;
@@ -51,22 +52,24 @@ const MoreActionsMenu = ({ actions }: MoreActionsMenuProps) => {
         open={open}
         slotProps={{ list: { "aria-labelledby": `${id}-button` } }}
       >
-        {actions.map(({ color, disabledReason, label, loading, onClick }) => (
-          <Tooltip key={label} title={disabledReason ?? ""}>
-            <span>
-              <MenuItem
-                disabled={!!disabledReason || loading}
-                onClick={() => {
-                  handleClose();
-                  onClick();
-                }}
-                sx={color && { color: `${color}.main` }}
-              >
-                {label}
-              </MenuItem>
-            </span>
-          </Tooltip>
-        ))}
+        {actions.map(
+          ({ color, disabled, disabledReason, label, loading, onClick }) => (
+            <Tooltip key={label} title={disabledReason ?? ""}>
+              <span>
+                <MenuItem
+                  disabled={disabled || !!disabledReason || loading}
+                  onClick={() => {
+                    handleClose();
+                    onClick();
+                  }}
+                  sx={color && { color: `${color}.main` }}
+                >
+                  {label}
+                </MenuItem>
+              </span>
+            </Tooltip>
+          ),
+        )}
       </Menu>
     </>
   );

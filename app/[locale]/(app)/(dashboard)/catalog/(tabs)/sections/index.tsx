@@ -10,6 +10,7 @@ import CatalogSectionDialog from "./CatalogSectionDialog";
 
 import AuditLogButton from "@/components/AuditLogButton";
 import DataGrid from "@/components/DataGrid";
+import MoreActionsMenu from "@/components/MoreActionsMenu";
 import { renderEmptyableCell } from "@/components/EmptyCell";
 import ImportCsvDialog from "@/components/ImportCsvDialog";
 import { DragHandle } from "@/components/Sortable";
@@ -19,16 +20,7 @@ import { DragDropProvider } from "@dnd-kit/react";
 import { useCatalogScopeLabel } from "@/hooks/useCatalogScopeLabel";
 import { useReorderDataGrid } from "@/hooks/useReorderDataGrid";
 
-import {
-  Add,
-  Cancel,
-  Delete,
-  Edit,
-  ListAlt,
-  Save,
-  Sort,
-  UploadFile,
-} from "@mui/icons-material";
+import { Add, Cancel, Delete, Edit, ListAlt, Save } from "@mui/icons-material";
 import {
   Button,
   DialogContentText,
@@ -401,31 +393,23 @@ const CatalogSections = () => {
             >
               {tCatalog("sections.actions.createSection.title")}
             </Button>
-            <Button
-              onClick={() => handleImportCsv("sections")}
-              size="small"
-              startIcon={<UploadFile />}
-              variant="outlined"
-            >
-              {tCatalog("imports.sections.title")}
-            </Button>
-            <Button
-              onClick={() => handleImportCsv("items")}
-              size="small"
-              startIcon={<UploadFile />}
-              variant="outlined"
-            >
-              {tCatalog("imports.items.title")}
-            </Button>
-            <Button
-              disabled={isReorderDisabled}
-              onClick={handleEnterReorderMode}
-              size="small"
-              startIcon={<Sort />}
-              variant="outlined"
-            >
-              {tCatalog("sections.actions.reorderSection.title")}
-            </Button>
+            <MoreActionsMenu
+              actions={[
+                {
+                  label: tCatalog("imports.sections.title"),
+                  onClick: () => handleImportCsv("sections"),
+                },
+                {
+                  label: tCatalog("imports.items.title"),
+                  onClick: () => handleImportCsv("items"),
+                },
+                {
+                  disabled: isReorderDisabled,
+                  label: tCatalog("sections.actions.reorderSection.title"),
+                  onClick: handleEnterReorderMode,
+                },
+              ]}
+            />
           </>
         )}
       </ToolbarStack>
