@@ -633,8 +633,8 @@
   "points": {
     "adjust": {
       "email": {
-        "label": "会员 Email",
-        "placeholder": "请输入在本店消费过的会员 Email"
+        "label": "会员电子邮件",
+        "placeholder": "请输入在本店消费过的会员电子邮件"
       },
       "note": {
         "label": "调整原因",
@@ -653,7 +653,7 @@
     },
     "label": "猫罐头",
     "transactions": {
-      "adjustedByEmail": "调整人邮箱",
+      "adjustedByEmail": "调整人电子邮件",
       "adjustedByName": "调整人",
       "createdAt": "建立时间",
       "expiresAt": "到期日",
@@ -662,7 +662,7 @@
       "points": "猫罐头",
       "remainingPoints": "剩余猫罐头",
       "type": "类型",
-      "userEmail": "Email",
+      "userEmail": "电子邮件",
       "userName": "会员"
     }
   },

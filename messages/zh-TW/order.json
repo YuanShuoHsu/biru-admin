@@ -10,8 +10,8 @@
         "placeholder": "請選擇您的國碼"
       },
       "email": {
-        "label": "電子信箱",
-        "placeholder": "請輸入您的電子信箱"
+        "label": "電子郵件",
+        "placeholder": "請輸入您的電子郵件"
       },
       "name": {
         "label": "姓名",

@@ -155,7 +155,7 @@
   },
   "createdAt": "作成日",
   "email": {
-    "label": "メール",
+    "label": "メールアドレス",
     "placeholder": "あなたのメールアドレスを入力してください"
   },
   "emailSubscribed": {

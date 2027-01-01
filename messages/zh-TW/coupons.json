@@ -23,9 +23,9 @@
     "grantCoupon": {
       "email": {
         "hint": "發放後將出現在該會員的優惠券錢包",
-        "invalid": "會員電子信箱格式無效",
-        "label": "會員電子信箱",
-        "placeholder": "請輸入您的會員電子信箱"
+        "invalid": "會員電子郵件格式無效",
+        "label": "會員電子郵件",
+        "placeholder": "請輸入您的會員電子郵件"
       },
       "success": "已將優惠券 {code} 發放給 {email}",
       "title": "發放優惠券"

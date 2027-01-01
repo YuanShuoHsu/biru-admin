@@ -33,7 +33,7 @@
     "action": "編輯",
     "label": "編輯候位",
     "lang": {
-      "helperText": "候位通知信的語言；email 是已驗證會員時，改用會員帳號的語言",
+      "helperText": "候位通知信的語言；電子郵件是已驗證會員時，改用會員帳號的語言",
       "label": "通知語言"
     },
     "partySize": {

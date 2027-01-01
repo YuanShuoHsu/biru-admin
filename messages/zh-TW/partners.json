@@ -71,7 +71,7 @@
     },
     "contact": {
       "label": "聯絡方式",
-      "placeholder": "請輸入聯絡人、電話、信箱或社群帳號"
+      "placeholder": "請輸入聯絡人、電話、電子郵件或社群帳號"
     },
     "description": "用了合作碼的訂單會記到對應的合作對象，用來看成效與計算分潤。",
     "isHealthSupplementExempt": {

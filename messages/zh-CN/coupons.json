@@ -23,9 +23,9 @@
     "grantCoupon": {
       "email": {
         "hint": "发放后将出现在该会员的优惠券钱包",
-        "invalid": "会员电子邮箱格式无效",
-        "label": "会员电子邮箱",
-        "placeholder": "请输入您的会员电子邮箱"
+        "invalid": "会员电子邮件格式无效",
+        "label": "会员电子邮件",
+        "placeholder": "请输入您的会员电子邮件"
       },
       "success": "已将优惠券 {code} 发放给 {email}",
       "title": "发放优惠券"

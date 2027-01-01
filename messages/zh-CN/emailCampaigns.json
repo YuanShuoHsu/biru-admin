@@ -23,7 +23,7 @@
       "title": "预览"
     },
     "send": {
-      "confirm": "<bold>{name}</bold> 会发送给 <bold>{recipients, number} 位</bold>订阅 Email 的会员，发出后无法收回。",
+      "confirm": "<bold>{name}</bold> 会发送给 <bold>{recipients, number} 位</bold>订阅电子邮件的会员，发出后无法收回。",
       "estimate": "每天最多发送 {dailyLimit, number} 封，预计 {days, number} 天发完。",
       "paused": "每日上限目前是 0，调整设置前不会发出任何邮件。",
       "scheduled": "已安排发送“{name}”",
@@ -60,7 +60,7 @@
     "label": "发送进度",
     "progress": "已发 {sent, number}／{total, number}，失败 {failed, number}，跳过 {skipped, number}"
   },
-  "description": "发送给订阅 Email 的会员，目前 {recipients, number} 位。所有通知邮件合计每天最多发送 {dailyLimit, number} 封。",
+  "description": "发送给订阅电子邮件的会员，目前 {recipients, number} 位。所有通知邮件合计每天最多发送 {dailyLimit, number} 封。",
   "endedAt": "结束时间",
   "label": "会员通知邮件",
   "preview": {

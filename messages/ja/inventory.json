@@ -44,7 +44,7 @@
         "title": "対応記録を更新"
       }
     },
-    "createdByEmail": "作成者のメール",
+    "createdByEmail": "作成者のメールアドレス",
     "createdByName": "作成者",
     "discoveredAt": {
       "label": "発見日時",
@@ -59,7 +59,7 @@
     },
     "resolved": "完了にする",
     "resolvedAt": "完了日時",
-    "resolvedByEmail": "完了した人のメール",
+    "resolvedByEmail": "完了した人のメールアドレス",
     "resolvedByName": "完了した人",
     "status": {
       "label": "状況",
@@ -392,7 +392,7 @@
       "label": "停止日時"
     },
     "heldByEmail": {
-      "label": "停止した人のメール"
+      "label": "停止した人のメールアドレス"
     },
     "heldByName": {
       "label": "停止した人"
@@ -409,7 +409,7 @@
       "label": "開封日時"
     },
     "openedByEmail": {
-      "label": "開封者のメール"
+      "label": "開封者のメールアドレス"
     },
     "openedByName": {
       "label": "開封者"
@@ -523,7 +523,7 @@
       }
     },
     "createdByEmail": {
-      "label": "作成者のメール"
+      "label": "作成者のメールアドレス"
     },
     "createdByName": {
       "auto": "システムが自動作成",
@@ -593,7 +593,7 @@
       }
     },
     "createdByEmail": {
-      "label": "検収者のメール"
+      "label": "検収者のメールアドレス"
     },
     "createdByName": {
       "label": "検収者"
@@ -1114,7 +1114,7 @@
       "label": "取消日時"
     },
     "cancelledByEmail": {
-      "label": "取消者のメール"
+      "label": "取消者のメールアドレス"
     },
     "cancelledByName": {
       "label": "取消者"
@@ -1194,7 +1194,7 @@
       "label": "検収日時"
     },
     "receivedByEmail": {
-      "label": "検収者のメール"
+      "label": "検収者のメールアドレス"
     },
     "receivedByName": {
       "label": "検収者"
@@ -1209,7 +1209,7 @@
       "label": "出庫日時"
     },
     "sentByEmail": {
-      "label": "出庫者のメール"
+      "label": "出庫者のメールアドレス"
     },
     "sentByName": {
       "label": "出庫者"

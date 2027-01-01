@@ -71,7 +71,7 @@
     },
     "contact": {
       "label": "联系方式",
-      "placeholder": "请输入联系人、电话、邮箱或社交账号"
+      "placeholder": "请输入联系人、电话、电子邮件或社交账号"
     },
     "description": "用了合作码的订单会记到对应的合作对象，用来看成效与计算分润。",
     "isHealthSupplementExempt": {

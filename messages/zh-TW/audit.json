@@ -15,7 +15,7 @@
     "withdraw": "撤回"
   },
   "actor": "操作者",
-  "actorEmail": "操作者信箱",
+  "actorEmail": "操作者電子郵件",
   "actorFilter": {
     "apply": "只看此操作者的紀錄",
     "label": "操作者：{actor}"

@@ -185,7 +185,7 @@
   },
   "confirmationNumber": "訂單編號",
   "createdAt": "成立時間",
-  "customerEmail": "顧客電子信箱",
+  "customerEmail": "顧客電子郵件",
   "customerMilestone": {
     "brand": "全品牌第 {serial, number} 位顧客",
     "store": "本店第 {serial, number} 位顧客",
@@ -195,7 +195,7 @@
   "customerTelephone": "顧客電話",
   "detail": {
     "customer": {
-      "email": "電子信箱",
+      "email": "電子郵件",
       "name": "姓名",
       "remark": "備註",
       "telephone": "電話",
@@ -278,7 +278,7 @@
       "items": "退款品項",
       "note": "說明",
       "operator": "操作人員",
-      "operatorEmail": "操作人員信箱",
+      "operatorEmail": "操作人員電子郵件",
       "reason": "原因",
       "reasonCode": {
         "wrongItem": "出餐錯誤",
@@ -314,7 +314,7 @@
     },
     "voidedInvoices": {
       "operator": "作廢人員",
-      "operatorEmail": "作廢人員信箱",
+      "operatorEmail": "作廢人員電子郵件",
       "reason": "作廢原因",
       "title": "作廢發票紀錄",
       "voidedAt": "作廢時間"

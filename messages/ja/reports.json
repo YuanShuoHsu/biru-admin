@@ -124,7 +124,7 @@
   },
   "customers": {
     "name": "氏名",
-    "email": "メール",
+    "email": "メールアドレス",
     "serial": "お客様番号",
     "spending": "ご利用金額",
     "spendingRank": "ご利用金額の順位",

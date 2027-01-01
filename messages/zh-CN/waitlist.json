@@ -33,7 +33,7 @@
     "action": "编辑",
     "label": "编辑排队",
     "lang": {
-      "helperText": "排队通知邮件的语言；email 是已验证会员时，改用会员账号的语言",
+      "helperText": "排队通知邮件的语言；电子邮件是已验证会员时，改用会员账号的语言",
       "label": "通知语言"
     },
     "partySize": {
