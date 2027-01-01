@@ -5,6 +5,8 @@ import type { ChoiceLine } from "@/hooks/useOrderItemChoiceLines";
 
 const LineBox = styled(Box)<BoxProps>({
   display: "block",
+  overflowWrap: "anywhere",
+  wordBreak: "keep-all",
 });
 
 const DetailBox = styled(Box)<BoxProps>(({ theme }) => ({

@@ -9,11 +9,18 @@ export interface ChoiceLine {
   text: string;
 }
 
-export const useOrderItemChoiceLines = () => {
+interface OrderItemChoiceLinesOptions {
+  compact?: boolean;
+}
+
+export const useOrderItemChoiceLines = ({
+  compact = false,
+}: OrderItemChoiceLinesOptions = {}) => {
   const tCommon = useTranslations("common");
   const tOrder = useTranslations("order");
 
   const colon = tCommon("colon");
+  const delimiter = tCommon("delimiter");
 
   const getSelectionParts = ({
     modifiers,
@@ -30,22 +37,39 @@ export const useOrderItemChoiceLines = () => {
         modifierName,
       ]);
 
-    return [
+    const parts = [
       ...(servingTemperatureLevel
         ? [
-            `${tOrder(`menuItem.servingTemperatureLabels.${SERVING_TEMPERATURE_OF_LEVEL[servingTemperatureLevel]}`)}${colon}${tOrder(`menuItem.servingTemperatureLevels.${servingTemperatureLevel}`)}`,
+            {
+              label: tOrder(
+                `menuItem.servingTemperatureLabels.${SERVING_TEMPERATURE_OF_LEVEL[servingTemperatureLevel]}`,
+              ),
+              value: tOrder(
+                `menuItem.servingTemperatureLevels.${servingTemperatureLevel}`,
+              ),
+            },
           ]
         : []),
       ...(sweetnessLevel
         ? [
-            `${tOrder("menuItem.sweetness.label")}${colon}${tOrder(`menuItem.sweetnessLevels.${sweetnessLevel}`)}`,
+            {
+              label: tOrder("menuItem.sweetness.label"),
+              value: tOrder(`menuItem.sweetnessLevels.${sweetnessLevel}`),
+            },
           ]
         : []),
-      ...[...namesByGroup].map(
-        ([groupName, names]) =>
-          `${groupName}${colon}${names.join(tCommon("delimiter"))}`,
-      ),
+      ...[...namesByGroup].map(([label, names]) => ({
+        label,
+        value: names.join(delimiter),
+      })),
     ];
+
+    if (!compact)
+      return parts.map(({ label, value }) => `${label}${colon}${value}`);
+
+    return parts.length
+      ? [parts.map(({ value }) => value).join(delimiter)]
+      : [];
   };
 
   return (item: OrderItemResponse): ChoiceLine[] => [
