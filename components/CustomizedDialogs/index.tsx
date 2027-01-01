@@ -41,6 +41,7 @@ const HeaderStack = styled(Stack)(({ theme }) => ({
   flexShrink: 0,
   flexDirection: "row",
   alignItems: "flex-start",
+  gap: theme.spacing(1),
 }));
 
 const StyledDialogTitle = styled(DialogTitle)(({ theme }) => ({
