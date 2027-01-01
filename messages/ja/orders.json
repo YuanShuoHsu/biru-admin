@@ -111,6 +111,7 @@
     }
   },
   "attention": {
+    "invoiceSettlementGuide": "注文詳細の「返金履歴」で「インボイスを再処理」を押してください。",
     "orderLabel": "注文 {orderNumber}",
     "title": "要対応の項目",
     "tooltip": "ECPay の要対応項目",
@@ -273,6 +274,7 @@
         "voided": "インボイスを無効化"
       },
       "invoiceError": "インボイスエラー",
+      "invoiceRetryAt": "次の自動再試行",
       "items": "返金した品目",
       "note": "補足",
       "operator": "担当者",
@@ -288,6 +290,11 @@
         "customerSelfCancelled": "お客様がご自身でキャンセル",
         "storeClosed": "店舗の閉業",
         "other": "その他"
+      },
+      "retryInvoice": {
+        "failed": "インボイスの処理はまだ完了していません。返金履歴のインボイスエラーを確認してください",
+        "label": "インボイスを再処理",
+        "success": "インボイスの処理が完了しました"
       },
       "scope": {
         "full": "全額返金",

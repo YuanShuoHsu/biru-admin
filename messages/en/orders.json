@@ -111,6 +111,7 @@
     }
   },
   "attention": {
+    "invoiceSettlementGuide": "Open the order details and select Retry invoice under Refunds.",
     "orderLabel": "Order {orderNumber}",
     "title": "Needs attention",
     "tooltip": "ECPay items needing attention",
@@ -273,6 +274,7 @@
         "voided": "Invoice voided"
       },
       "invoiceError": "Invoice error",
+      "invoiceRetryAt": "Next automatic retry",
       "items": "Refunded items",
       "note": "Note",
       "operator": "Operator",
@@ -288,6 +290,11 @@
         "customerSelfCancelled": "Customer cancelled online",
         "storeClosed": "Store closed",
         "other": "Other"
+      },
+      "retryInvoice": {
+        "failed": "The invoice still needs attention. See the invoice error under Refunds.",
+        "label": "Retry invoice",
+        "success": "The invoice has been processed"
       },
       "scope": {
         "full": "Full refund",

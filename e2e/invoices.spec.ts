@@ -21,7 +21,12 @@ import {
 } from "./storeOrders";
 import { type StoreFixture, test as base } from "./stores";
 
-type Scenario = "issued" | "rejected-issue" | "rejected-void" | "unprintable";
+type Scenario =
+  | "issued"
+  | "rejected-allowance"
+  | "rejected-issue"
+  | "rejected-void"
+  | "unprintable";
 
 interface InvoicedOrder extends StoreOrder {
   store: StoreFixture;
@@ -226,6 +231,44 @@ test.describe("when ECPay rejected voiding the invoice at first", () => {
     const details = await openDetails(page, await openOrder(page, order));
     for (const text of ["Voided invoices", "Order refunded", "Invoice voided"])
       await expect(details.getByText(text, { exact: true })).toBeVisible();
+  });
+});
+
+test.describe("when ECPay rejected the credit note at first", () => {
+  test.use({ scenario: "rejected-allowance" });
+
+  test("issues the credit note of a partial refund again from the order details", async ({
+    order,
+    page,
+    storeAdmin,
+  }) => {
+    const orderUrl = `${storeUrlOf(order.store.slug)}/orders/${order.id}`;
+    const {
+      items: [{ id: orderItemId }],
+    } = await getJson<{ items: { id: string }[] }>(storeAdmin, orderUrl);
+    await json(
+      await storeAdmin.post(`${orderUrl}/refunds`, {
+        data: {
+          items: [{ orderItemId, quantity: 1 }],
+          reasonCode: "wrongItem",
+        },
+      }),
+    );
+
+    const details = await openDetails(page, await openOrder(page, order));
+    for (const text of ["Partial refund", "Invoice failed", "E2E rejected"])
+      await expect(details.getByText(text).first()).toBeVisible();
+    const retry = details.getByRole("button", { name: "Retry invoice" });
+    await retry.click();
+    await expect(
+      page.getByText("The invoice has been processed", { exact: true }),
+    ).toBeVisible();
+
+    await expect(
+      details.getByText("Credit note issued", { exact: true }),
+    ).toBeVisible();
+    await expect(details.getByText(/^\d{16}$/)).toBeVisible();
+    await expect(retry).toHaveCount(0);
   });
 });
 
