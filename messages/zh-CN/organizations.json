@@ -593,6 +593,10 @@
     "label": "门店名称",
     "placeholder": "请输入您的门店名称"
   },
+  "notJoined": {
+    "description": "加入后才能打开这间门店的页面。",
+    "title": "您还没加入“{name}”"
+  },
   "opening": {
     "actions": {
       "updateOpening": {

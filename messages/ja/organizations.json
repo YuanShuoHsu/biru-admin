@@ -593,6 +593,10 @@
     "label": "店舗名",
     "placeholder": "あなたの店舗名を入力してください"
   },
+  "notJoined": {
+    "description": "参加すると、この店舗のページを開けます。",
+    "title": "「{name}」にまだ参加していません"
+  },
   "opening": {
     "actions": {
       "updateOpening": {

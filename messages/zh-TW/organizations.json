@@ -593,6 +593,10 @@
     "label": "門市名稱",
     "placeholder": "請輸入您的門市名稱"
   },
+  "notJoined": {
+    "description": "加入後才能開啟這間門市的頁面。",
+    "title": "您還沒加入「{name}」"
+  },
   "opening": {
     "actions": {
       "updateOpening": {

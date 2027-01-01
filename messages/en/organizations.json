@@ -593,6 +593,10 @@
     "label": "Store name",
     "placeholder": "Please enter your store name"
   },
+  "notJoined": {
+    "description": "Join this store to open its pages.",
+    "title": "You haven’t joined {name}"
+  },
   "opening": {
     "actions": {
       "updateOpening": {
