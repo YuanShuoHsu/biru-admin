@@ -447,7 +447,7 @@
   },
   "status": {
     "OrderCancelled": "已取消",
-    "OrderDelivered": "已送达",
+    "OrderDelivered": "已完成",
     "OrderPaymentDue": "待付款",
     "OrderPickupAvailable": "可取餐",
     "OrderProblem": "订单异常",
