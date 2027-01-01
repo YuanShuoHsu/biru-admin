@@ -111,7 +111,7 @@
     }
   },
   "attention": {
-    "invoiceSettlementGuide": "注文詳細の「返金履歴」で「インボイスを再処理」を押してください。",
+    "invoiceSettlementGuide": "システムが自動で再処理します。注文詳細の「返金履歴」に「インボイスを再処理」が表示されたら、押して確認してください。",
     "orderLabel": "注文 {orderNumber}",
     "title": "要対応の項目",
     "tooltip": "ECPay の要対応項目",

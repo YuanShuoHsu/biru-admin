@@ -237,7 +237,7 @@ test.describe("when ECPay rejected voiding the invoice at first", () => {
 test.describe("when ECPay rejected the credit note at first", () => {
   test.use({ scenario: "rejected-allowance" });
 
-  test("issues the credit note of a partial refund again from the order details", async ({
+  test("leaves the credit note of a partial refund to the automatic retry", async ({
     order,
     page,
     storeAdmin,
@@ -256,19 +256,16 @@ test.describe("when ECPay rejected the credit note at first", () => {
     );
 
     const details = await openDetails(page, await openOrder(page, order));
-    for (const text of ["Partial refund", "Invoice failed", "E2E rejected"])
+    for (const text of [
+      "Partial refund",
+      "Invoice failed",
+      "E2E rejected",
+      "Next automatic retry",
+    ])
       await expect(details.getByText(text).first()).toBeVisible();
-    const retry = details.getByRole("button", { name: "Retry invoice" });
-    await retry.click();
     await expect(
-      page.getByText("The invoice has been processed", { exact: true }),
-    ).toBeVisible();
-
-    await expect(
-      details.getByText("Credit note issued", { exact: true }),
-    ).toBeVisible();
-    await expect(details.getByText(/^\d{16}$/)).toBeVisible();
-    await expect(retry).toHaveCount(0);
+      details.getByRole("button", { name: "Retry invoice" }),
+    ).toHaveCount(0);
   });
 });
 

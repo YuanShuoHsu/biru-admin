@@ -111,7 +111,7 @@
     }
   },
   "attention": {
-    "invoiceSettlementGuide": "到訂單明細的「退款紀錄」按「重新處理發票」。",
+    "invoiceSettlementGuide": "系統會自動重新處理。訂單明細的「退款紀錄」出現「重新處理發票」時，請按下確認。",
     "orderLabel": "訂單 {orderNumber}",
     "title": "待處理項目",
     "tooltip": "綠界待處理項目",

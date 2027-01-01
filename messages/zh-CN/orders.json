@@ -111,7 +111,7 @@
     }
   },
   "attention": {
-    "invoiceSettlementGuide": "到订单明细的“退款记录”按“重新处理发票”。",
+    "invoiceSettlementGuide": "系统会自动重新处理。订单明细的“退款记录”出现“重新处理发票”时，请按下确认。",
     "orderLabel": "订单 {orderNumber}",
     "title": "待处理项目",
     "tooltip": "绿界待处理项目",

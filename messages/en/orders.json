@@ -111,7 +111,7 @@
     }
   },
   "attention": {
-    "invoiceSettlementGuide": "Open the order details and select Retry invoice under Refunds.",
+    "invoiceSettlementGuide": "The system retries automatically. If Retry invoice appears under Refunds in the order details, select it to confirm.",
     "orderLabel": "Order {orderNumber}",
     "title": "Needs attention",
     "tooltip": "ECPay items needing attention",
