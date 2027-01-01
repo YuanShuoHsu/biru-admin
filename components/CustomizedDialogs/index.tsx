@@ -38,14 +38,15 @@ const BootstrapDialog = styled(Dialog)(({ theme }) => ({
 const StyledDialogTitle = styled(DialogTitle)(({ theme }) => ({
   margin: 0,
   padding: theme.spacing(2),
+  paddingRight: theme.spacing(7),
   overflowWrap: "anywhere",
 }));
 
 const StyledIconButton = styled(IconButton)(({ theme }) => ({
   position: "absolute",
   right: 8,
-  top: 8,
-  color: theme.palette.grey[500],
+  top: 12,
+  color: theme.vars.palette.text.secondary,
 }));
 
 const CustomizedDialogs = () => {
