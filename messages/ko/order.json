@@ -71,6 +71,7 @@
   },
   "label": "주문",
   "menuItem": {
+    "addOn": "추가 옵션",
     "diet": {
       "DiabeticDiet": "당뇨병식",
       "GlutenFreeDiet": "글루텐프리",

@@ -71,6 +71,7 @@
   },
   "label": "Order",
   "menuItem": {
+    "addOn": "Add-ons",
     "diet": {
       "DiabeticDiet": "Diabetic",
       "GlutenFreeDiet": "Gluten-free",

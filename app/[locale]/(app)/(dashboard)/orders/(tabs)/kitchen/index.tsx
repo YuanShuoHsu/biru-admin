@@ -8,7 +8,7 @@ import useSWR from "swr";
 import { MODE_COLORS } from "@/constants/orderMode";
 
 import { useCountBelow } from "@/hooks/useCountBelow";
-import { useOrderItemChoiceNames } from "@/hooks/useOrderItemName";
+import { useOrderItemChoiceLines } from "@/hooks/useOrderItemChoiceLines";
 import { useOrderModeLabel } from "@/hooks/useOrderModeLabel";
 import { useSocketConnection } from "@/hooks/useSocketConnection";
 import { useWakeLock } from "@/hooks/useWakeLock";
@@ -22,6 +22,7 @@ import ItemList from "./ItemList";
 import ChimeSnackbar from "@/app/[locale]/(app)/(dashboard)/orders/ChimeSnackbar";
 import DeliveryPlatformChip from "@/app/[locale]/(app)/(dashboard)/orders/DeliveryPlatformChip";
 import OrderWaitChip from "@/app/[locale]/(app)/(dashboard)/orders/OrderWaitChip";
+import ChoiceLines from "@/components/ChoiceLines";
 import { StyledTextField } from "@/components/OrganizationSelect";
 
 import {
@@ -135,7 +136,7 @@ const OrdersKitchen = ({
   const tOrders = useTranslations("orders");
 
   const getOrderModeLabel = useOrderModeLabel();
-  const getOrderItemChoiceNames = useOrderItemChoiceNames();
+  const getOrderItemChoiceLines = useOrderItemChoiceLines();
 
   const { isConnected } = useSocketConnection(menuSocket);
   useWakeLock();
@@ -297,15 +298,6 @@ const OrdersKitchen = ({
 
   const renderItem = (item: KitchenOrderItem) => {
     const refunded = item.refundedQuantity >= item.orderQuantity;
-    const details = [
-      getOrderItemChoiceNames(item),
-      item.participantNickname &&
-        tOrders("detail.items.participant", {
-          nickname: item.participantNickname,
-        }),
-    ]
-      .filter(Boolean)
-      .join(tCommon("delimiter"));
 
     return (
       <ListItem key={item.id}>
@@ -324,7 +316,13 @@ const OrdersKitchen = ({
                     size="small"
                   />
                 )}
-                {details}
+                <div>
+                  <ChoiceLines lines={getOrderItemChoiceLines(item)} />
+                  {item.participantNickname &&
+                    tOrders("detail.items.participant", {
+                      nickname: item.participantNickname,
+                    })}
+                </div>
               </ItemDetailStack>
             )
           }

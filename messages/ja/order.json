@@ -71,6 +71,7 @@
   },
   "label": "注文",
   "menuItem": {
+    "addOn": "追加",
     "diet": {
       "DiabeticDiet": "糖尿病食",
       "GlutenFreeDiet": "グルテンフリー",

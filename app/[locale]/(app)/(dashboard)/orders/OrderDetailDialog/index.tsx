@@ -9,6 +9,7 @@ import OrderLabels from "./OrderLabels";
 import OrderLots from "./OrderLots";
 import RetryRefundInvoiceButton from "./RetryRefundInvoiceButton";
 
+import ChoiceLines from "@/components/ChoiceLines";
 import ErrorAlert from "@/components/ErrorAlert";
 import PrintJobChip from "@/components/PrintJobChip";
 
@@ -23,10 +24,8 @@ import {
 import { DEFAULT_PAGINATION_QUERY } from "@/constants/pagination";
 
 import { useFormatMoney } from "@/hooks/useFormatMoney";
-import {
-  useOrderItemChoiceNames,
-  useOrderItemName,
-} from "@/hooks/useOrderItemName";
+import { useOrderItemChoiceLines } from "@/hooks/useOrderItemChoiceLines";
+import { useOrderItemName } from "@/hooks/useOrderItemName";
 import { useSession } from "@/hooks/useSession";
 
 import { Button, Chip, Divider, Link, Stack, Typography } from "@mui/material";
@@ -157,7 +156,7 @@ const OrderDetailDialog = ({
 
   const formatMoney = useFormatMoney();
 
-  const getOrderItemChoiceNames = useOrderItemChoiceNames();
+  const getOrderItemChoiceLines = useOrderItemChoiceLines();
   const getOrderItemName = useOrderItemName();
 
   const isPlatformAdmin = useSession()?.user.role === "admin";
@@ -346,7 +345,7 @@ const OrderDetailDialog = ({
       </Section>
       <Section title={tOrders("detail.items.title")}>
         {order.items.map((item) => {
-          const choiceNames = getOrderItemChoiceNames(item);
+          const choiceLines = getOrderItemChoiceLines(item);
 
           return (
             <EntryRowStack direction="row" key={item.id}>
@@ -354,9 +353,9 @@ const OrderDetailDialog = ({
                 <Typography variant="body2">
                   {item.menuItemName} {tCommon("multiply")} {item.orderQuantity}
                 </Typography>
-                {choiceNames && (
+                {choiceLines.length > 0 && (
                   <Typography color="textSecondary" variant="caption">
-                    {choiceNames}
+                    <ChoiceLines lines={choiceLines} />
                   </Typography>
                 )}
                 {item.prepaidUnitPrice && (

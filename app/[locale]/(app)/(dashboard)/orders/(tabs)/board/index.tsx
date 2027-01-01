@@ -21,7 +21,7 @@ import {
   usePrintDetailBlocker,
   usePrintInvoiceBlocker,
 } from "@/hooks/useOrderActions";
-import { useOrderItemName } from "@/hooks/useOrderItemName";
+import { useOrderItemChoiceLines } from "@/hooks/useOrderItemChoiceLines";
 import { useOrderModeLabel } from "@/hooks/useOrderModeLabel";
 import { useSocketConnection } from "@/hooks/useSocketConnection";
 
@@ -42,6 +42,7 @@ import CashReceivedText from "@/app/[locale]/(app)/(dashboard)/orders/CashReceiv
 import DeliveryPlatformChip from "@/app/[locale]/(app)/(dashboard)/orders/DeliveryPlatformChip";
 import OrderWaitChip from "@/app/[locale]/(app)/(dashboard)/orders/OrderWaitChip";
 import ServiceCalls from "@/app/[locale]/(app)/(dashboard)/orders/(tabs)/board/ServiceCalls";
+import ChoiceLines from "@/components/ChoiceLines";
 import MoreActionsMenu, { type MoreAction } from "@/components/MoreActionsMenu";
 import PrintJobChip from "@/components/PrintJobChip";
 import SelectAllTransferList, {
@@ -120,7 +121,7 @@ const OrdersBoard = ({
   const formatMoney = useFormatMoney();
 
   const tCommon = useTranslations("common");
-  const getOrderItemName = useOrderItemName();
+  const getOrderItemChoiceLines = useOrderItemChoiceLines();
   const getOrderModeLabel = useOrderModeLabel();
 
   const tOrders = useTranslations("orders");
@@ -295,9 +296,15 @@ const OrdersBoard = ({
           secondary: (
             <Stack>
               {order.items.map((item) => (
-                <DetailsTypography key={item.id} variant="body2">
-                  {`${getOrderItemName(item)} ${tCommon("multiply")} ${item.orderQuantity}`}
-                </DetailsTypography>
+                <Stack key={item.id}>
+                  <DetailsTypography variant="body2">
+                    {item.menuItemName} {tCommon("multiply")}{" "}
+                    {item.orderQuantity}
+                  </DetailsTypography>
+                  <DetailsTypography variant="caption">
+                    <ChoiceLines lines={getOrderItemChoiceLines(item)} />
+                  </DetailsTypography>
+                </Stack>
               ))}
               <MetaStack direction="row">
                 <MetaItemStack direction="row">
@@ -386,7 +393,7 @@ const OrdersBoard = ({
     format,
     formatMoney,
     getMilestoneLabel,
-    getOrderItemName,
+    getOrderItemChoiceLines,
     getOrderModeLabel,
     handleCancelInvoicePrint,
     handleConfirmIssueInvoice,
