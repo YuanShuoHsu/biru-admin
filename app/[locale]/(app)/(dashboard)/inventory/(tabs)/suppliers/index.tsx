@@ -9,6 +9,7 @@ import SupplierDialog from "./SupplierDialog";
 
 import AuditLogButton from "@/components/AuditLogButton";
 import DataGrid from "@/components/DataGrid";
+import MoreActionsMenu from "@/components/MoreActionsMenu";
 import EmptyCell, { renderEmptyableCell } from "@/components/EmptyCell";
 import ImportCsvDialog from "@/components/ImportCsvDialog";
 
@@ -25,7 +26,7 @@ import {
 } from "@/hooks/useFilterOperators";
 import { useRowSelection } from "@/hooks/useRowSelection";
 
-import { Add, Cancel, Delete, Edit, UploadFile } from "@mui/icons-material";
+import { Add, Cancel, Delete, Edit } from "@mui/icons-material";
 import {
   Button,
   Chip,
@@ -225,9 +226,12 @@ const Suppliers = ({
       formId: "import-csv-form",
       maxWidth: "md",
       open: true,
-      title: tInventory("imports.title"),
+      title: tCommon("titleWithTarget", {
+        target: tInventory("suppliers.label"),
+        title: tInventory("imports.title"),
+      }),
     });
-  }, [mutate, organizationSlug, setDialog, tInventory]);
+  }, [mutate, organizationSlug, setDialog, tCommon, tInventory]);
 
   const handleUpdateSupplier = useCallback(
     (supplier: Supplier) => {
@@ -555,35 +559,31 @@ const Suppliers = ({
         {!isSelectMode && (
           <>
             {canWrite && (
-              <Button
-                onClick={handleCreateSupplier}
-                size="small"
-                startIcon={<Add />}
-                variant="contained"
-              >
-                {tInventory("suppliers.actions.createSupplier.title")}
-              </Button>
-            )}
-            {canWrite && (
-              <Button
-                onClick={handleImportCsv}
-                size="small"
-                startIcon={<UploadFile />}
-                variant="outlined"
-              >
-                {tInventory("imports.title")}
-              </Button>
-            )}
-            {canWrite && (
-              <Button
-                disabled={!hasSelectableRows}
-                onClick={handleEnterSupplierBatchDeleteMode}
-                size="small"
-                startIcon={<Delete />}
-                variant="outlined"
-              >
-                {tInventory("suppliers.actions.batchDeleteSupplier.title")}
-              </Button>
+              <>
+                <Button
+                  onClick={handleCreateSupplier}
+                  size="small"
+                  startIcon={<Add />}
+                  variant="contained"
+                >
+                  {tInventory("suppliers.actions.createSupplier.title")}
+                </Button>
+                <MoreActionsMenu
+                  actions={[
+                    {
+                      label: tInventory("imports.title"),
+                      onClick: handleImportCsv,
+                    },
+                    {
+                      disabled: !hasSelectableRows,
+                      label: tInventory(
+                        "suppliers.actions.batchDeleteSupplier.title",
+                      ),
+                      onClick: handleEnterSupplierBatchDeleteMode,
+                    },
+                  ]}
+                />
+              </>
             )}
           </>
         )}

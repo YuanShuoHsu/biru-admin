@@ -169,7 +169,6 @@ import { getOrganizationLabel } from "@/utils/organizations";
 type MessageKey = MessageKeys<Messages, NestedKeyOf<Messages>>;
 
 type RouteQuery =
-  | "back"
   | "date"
   | "month"
   | "organization"
@@ -1404,13 +1403,11 @@ const routes: Route[] = [
       {
         icon: Gavel,
         label: "company.legal.terms.label",
-        query: ["back", "redirectTo"],
         segment: "terms",
       },
       {
         icon: Policy,
         label: "company.legal.privacy.label",
-        query: ["back", "redirectTo"],
         segment: "privacy",
       },
     ],
@@ -1808,7 +1805,6 @@ export const useRoutes = () => {
   const organizationSlug = useSelectedOrganizationSlug() || null;
 
   const values: Record<RouteQuery, string | null> = {
-    back: pathname,
     date: attendanceCalendarDate(),
     month: searchParams.get("month"),
     organization: organizationSlug,

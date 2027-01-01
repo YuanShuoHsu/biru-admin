@@ -5,6 +5,7 @@ import type { components } from "@/types/api";
 import { storageStateOf } from "./auth";
 import { API_URL, getJson } from "./catalogItems";
 import {
+  chooseMoreAction,
   confirmDialog,
   fillDate,
   fillLocalizedText,
@@ -104,7 +105,7 @@ test("hides a store photo, then deletes several together", async ({
   ).toBeVisible();
   expect(await shown()).toBe(1);
 
-  await page.getByRole("button", { name: "Batch Delete Store Photos" }).click();
+  await chooseMoreAction(page, "Batch Delete Store Photos");
   for (const alt of alts) await rowOf(page, alt).getByRole("checkbox").check();
   await page
     .getByRole("button", { name: "Delete Selected Store Photos (2)" })

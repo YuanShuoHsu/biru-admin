@@ -10,6 +10,7 @@ import CatalogModifierGroupDialog from "./CatalogModifierGroupDialog";
 
 import AuditLogButton from "@/components/AuditLogButton";
 import DataGrid from "@/components/DataGrid";
+import MoreActionsMenu from "@/components/MoreActionsMenu";
 import ImportCsvDialog from "@/components/ImportCsvDialog";
 import { DragHandle } from "@/components/Sortable";
 
@@ -25,8 +26,6 @@ import {
   Delete,
   Edit,
   Save,
-  Sort,
-  UploadFile,
 } from "@mui/icons-material";
 import {
   Button,
@@ -388,31 +387,23 @@ const CatalogModifierGroups = () => {
             >
               {tCatalog("modifierGroups.actions.createGroup.title")}
             </Button>
-            <Button
-              onClick={() => handleImportCsv("modifier-groups")}
-              size="small"
-              startIcon={<UploadFile />}
-              variant="outlined"
-            >
-              {tCatalog("imports.modifier-groups.title")}
-            </Button>
-            <Button
-              onClick={() => handleImportCsv("modifiers")}
-              size="small"
-              startIcon={<UploadFile />}
-              variant="outlined"
-            >
-              {tCatalog("imports.modifiers.title")}
-            </Button>
-            <Button
-              disabled={isReorderDisabled}
-              onClick={handleEnterReorderMode}
-              size="small"
-              startIcon={<Sort />}
-              variant="outlined"
-            >
-              {tCatalog("modifierGroups.actions.reorderGroup.title")}
-            </Button>
+            <MoreActionsMenu
+              actions={[
+                {
+                  label: tCatalog("imports.modifier-groups.title"),
+                  onClick: () => handleImportCsv("modifier-groups"),
+                },
+                {
+                  label: tCatalog("imports.modifiers.title"),
+                  onClick: () => handleImportCsv("modifiers"),
+                },
+                {
+                  disabled: isReorderDisabled,
+                  label: tCatalog("modifierGroups.actions.reorderGroup.title"),
+                  onClick: handleEnterReorderMode,
+                },
+              ]}
+            />
           </>
         )}
       </ToolbarStack>

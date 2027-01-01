@@ -15,6 +15,7 @@ import StockCell from "../../StockCell";
 
 import AuditLogButton from "@/components/AuditLogButton";
 import DataGrid from "@/components/DataGrid";
+import MoreActionsMenu from "@/components/MoreActionsMenu";
 import EmptyCell, { renderEmptyableCell } from "@/components/EmptyCell";
 import ImportCsvDialog from "@/components/ImportCsvDialog";
 import { DragHandle, Sortable } from "@/components/Sortable";
@@ -52,10 +53,8 @@ import {
   Inventory2,
   PriceChange,
   Save,
-  Sort,
   SoupKitchen,
   SwapVert,
-  UploadFile,
   Warning,
 } from "@mui/icons-material";
 import {
@@ -471,9 +470,12 @@ const Ingredients = ({
       formId: "import-csv-form",
       maxWidth: "md",
       open: true,
-      title: tInventory("imports.title"),
+      title: tCommon("titleWithTarget", {
+        target: tInventory("ingredients.label"),
+        title: tInventory("imports.title"),
+      }),
     });
-  }, [organizationSlug, refreshIngredients, setDialog, tInventory]);
+  }, [organizationSlug, refreshIngredients, setDialog, tCommon, tInventory]);
 
   const handleUpdateIngredient = useCallback(
     (ingredient: Ingredient) => {
@@ -518,10 +520,20 @@ const Ingredients = ({
         ),
         formId: "ingredient-batch-form",
         open: true,
-        title: tInventory("ingredients.actions.makeBatch.title"),
+        title: tCommon("titleWithTarget", {
+          target: localize(ingredient.name, locale),
+          title: tInventory("ingredients.actions.makeBatch.title"),
+        }),
       });
     },
-    [organizationSlug, refreshIngredients, setDialog, tInventory],
+    [
+      locale,
+      organizationSlug,
+      refreshIngredients,
+      setDialog,
+      tCommon,
+      tInventory,
+    ],
   );
 
   const handleRecordWaste = useCallback(
@@ -535,10 +547,13 @@ const Ingredients = ({
         ),
         formId: "ingredient-waste-form",
         open: true,
-        title: tInventory("ingredients.actions.recordWaste.title"),
+        title: tCommon("titleWithTarget", {
+          target: localize(ingredient.name, locale),
+          title: tInventory("ingredients.actions.recordWaste.title"),
+        }),
       });
     },
-    [refreshIngredients, setDialog, tInventory],
+    [locale, refreshIngredients, setDialog, tCommon, tInventory],
   );
 
   const handleRecordProductWaste = useCallback(() => {
@@ -1148,44 +1163,14 @@ const Ingredients = ({
               variant={labelsMissing ? "filled" : "outlined"}
             />
             {canWrite && (
-              <>
-                <Button
-                  onClick={handleCreateIngredient}
-                  size="small"
-                  startIcon={<Add />}
-                  variant="contained"
-                >
-                  {tInventory("ingredients.actions.createIngredient.title")}
-                </Button>
-                <Button
-                  onClick={handleImportCsv}
-                  size="small"
-                  startIcon={<UploadFile />}
-                  variant="outlined"
-                >
-                  {tInventory("imports.title")}
-                </Button>
-                <Button
-                  disabled={isReorderDisabled}
-                  onClick={handleEnterReorderMode}
-                  size="small"
-                  startIcon={<Sort />}
-                  variant="outlined"
-                >
-                  {tInventory("ingredients.actions.reorderIngredient.title")}
-                </Button>
-                <Button
-                  disabled={!hasSelectableRows}
-                  onClick={handleEnterBatchDeleteMode}
-                  size="small"
-                  startIcon={<Delete />}
-                  variant="outlined"
-                >
-                  {tInventory(
-                    "ingredients.actions.batchDeleteIngredient.title",
-                  )}
-                </Button>
-              </>
+              <Button
+                onClick={handleCreateIngredient}
+                size="small"
+                startIcon={<Add />}
+                variant="contained"
+              >
+                {tInventory("ingredients.actions.createIngredient.title")}
+              </Button>
             )}
             {canRecordTransaction && (
               <Button
@@ -1196,6 +1181,30 @@ const Ingredients = ({
               >
                 {tInventory("ingredients.actions.recordProductWaste.title")}
               </Button>
+            )}
+            {canWrite && (
+              <MoreActionsMenu
+                actions={[
+                  {
+                    label: tInventory("imports.title"),
+                    onClick: handleImportCsv,
+                  },
+                  {
+                    disabled: isReorderDisabled,
+                    label: tInventory(
+                      "ingredients.actions.reorderIngredient.title",
+                    ),
+                    onClick: handleEnterReorderMode,
+                  },
+                  {
+                    disabled: !hasSelectableRows,
+                    label: tInventory(
+                      "ingredients.actions.batchDeleteIngredient.title",
+                    ),
+                    onClick: handleEnterBatchDeleteMode,
+                  },
+                ]}
+              />
             )}
           </>
         )}

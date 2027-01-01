@@ -122,6 +122,7 @@ const OrderReviews = ({
 
   const apiRef = useGridApiRef();
 
+  const tCommon = useTranslations("common");
   const tOrders = useTranslations("orders");
 
   const {
@@ -169,13 +170,18 @@ const OrderReviews = ({
         ),
         formId: REPLY_FORM_ID,
         open: true,
-        title: tOrders(
-          review.reply
-            ? "reviews.actions.editReply.title"
-            : "reviews.actions.reply.title",
-        ),
+        title: tCommon("titleWithTarget", {
+          target: tOrders("attention.orderLabel", {
+            orderNumber: review.orderNumber,
+          }),
+          title: tOrders(
+            review.reply
+              ? "reviews.actions.editReply.title"
+              : "reviews.actions.reply.title",
+          ),
+        }),
       }),
-    [mutate, organizationSlug, setDialog, tOrders],
+    [mutate, organizationSlug, setDialog, tCommon, tOrders],
   );
 
   const handleDeleteReply = useCallback(

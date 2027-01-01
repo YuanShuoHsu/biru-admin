@@ -160,15 +160,20 @@ const CashDeviceEvents = ({
       ),
       formId: "cash-device-refill-form",
       open: true,
-      title: tCashDevices("actions.refill.title"),
+      title: tCommon("titleWithTarget", {
+        target: cashDevice?.name ?? "",
+        title: tCashDevices("actions.refill.title"),
+      }),
     });
   }, [
+    cashDevice?.name,
     cashDeviceId,
     currency,
     mutate,
     organizationSlug,
     setDialog,
     tCashDevices,
+    tCommon,
   ]);
 
   const handleCollect = useCallback(() => {
@@ -183,15 +188,20 @@ const CashDeviceEvents = ({
       ),
       formId: "cash-device-collection-form",
       open: true,
-      title: tCashDevices("actions.collection.title"),
+      title: tCommon("titleWithTarget", {
+        target: cashDevice?.name ?? "",
+        title: tCashDevices("actions.collection.title"),
+      }),
     });
   }, [
+    cashDevice?.name,
     cashDeviceId,
     currency,
     mutate,
     organizationSlug,
     setDialog,
     tCashDevices,
+    tCommon,
   ]);
 
   const columns = useMemo<GridColDef[]>(() => {

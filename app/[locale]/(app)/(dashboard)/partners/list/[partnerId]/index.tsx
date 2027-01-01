@@ -423,7 +423,10 @@ const PartnerCodes = ({
               ),
               open: true,
               showConfirm: false,
-              title: tPartners("resultsLink.label"),
+              title: tCommon("titleWithTarget", {
+                target: name,
+                title: tPartners("resultsLink.label"),
+              }),
             })
           }
           size="small"

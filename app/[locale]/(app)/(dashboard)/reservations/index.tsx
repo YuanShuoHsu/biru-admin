@@ -246,9 +246,23 @@ const Reservations = ({
         ),
         formId: MOVE_RESERVATION_FORM_ID,
         open: true,
-        title: tReservations("actions.move.title"),
+        title: tCommon("titleWithTarget", {
+          target: [nameOf(reservation), formatTime(reservation.startAt)].join(
+            tCommon("middleDot"),
+          ),
+          title: tReservations("actions.move.title"),
+        }),
       }),
-    [apiRef, organizationSlug, refresh, setDialog, tReservations],
+    [
+      apiRef,
+      formatTime,
+      nameOf,
+      organizationSlug,
+      refresh,
+      setDialog,
+      tCommon,
+      tReservations,
+    ],
   );
 
   const handleReprint = useCallback(

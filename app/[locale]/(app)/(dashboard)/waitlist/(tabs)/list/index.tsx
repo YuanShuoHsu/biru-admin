@@ -122,6 +122,7 @@ const WaitlistTickets = ({
 
   const apiRef = useGridApiRef();
 
+  const tCommon = useTranslations("common");
   const tWaitlist = useTranslations("waitlist");
 
   const enumOptions = useMemo(
@@ -203,10 +204,13 @@ const WaitlistTickets = ({
         ),
         formId: WAITLIST_TICKET_FORM_ID,
         open: true,
-        title: tWaitlist("edit.label"),
+        title: tCommon("titleWithTarget", {
+          target: current.ticketNumber,
+          title: tWaitlist("edit.label"),
+        }),
       });
     },
-    [mutate, organizationSlug, setDialog, tWaitlist],
+    [mutate, organizationSlug, setDialog, tCommon, tWaitlist],
   );
 
   const hasEditable = useMemo(

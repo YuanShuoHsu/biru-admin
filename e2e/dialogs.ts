@@ -84,6 +84,18 @@ export const openDialog = async (
   return dialog;
 };
 
+export const chooseMoreAction = async (page: Page, name: string) => {
+  const item = page.getByRole("menuitem", { exact: true, name });
+  // 水合前按下去不會有反應
+  await expect(async () => {
+    if (!(await item.isVisible()))
+      await page
+        .getByRole("button", { exact: true, name: "More" })
+        .click({ timeout: 1_000 });
+    await item.click({ timeout: 1_000 });
+  }).toPass();
+};
+
 export const fillTime = async (
   page: Page,
   dialog: Locator,

@@ -142,6 +142,7 @@ const PrepaidPurchases = ({
 
   const apiRef = useGridApiRef();
 
+  const tCommon = useTranslations("common");
   const tPrepaid = useTranslations("prepaid");
 
   const enumOptions = useMemo(
@@ -183,7 +184,7 @@ const PrepaidPurchases = ({
   );
 
   const handleViewTickets = useCallback(
-    ({ orderId }: PrepaidPurchase) =>
+    ({ orderId, planName }: PrepaidPurchase) =>
       setDialog({
         content: (
           <PrepaidTicketsDialog
@@ -193,9 +194,12 @@ const PrepaidPurchases = ({
         ),
         open: true,
         showConfirm: false,
-        title: tPrepaid("purchases.tickets.title"),
+        title: tCommon("titleWithTarget", {
+          target: localize(planName, locale),
+          title: tPrepaid("purchases.tickets.title"),
+        }),
       }),
-    [organization, purchasesPath, setDialog, tPrepaid],
+    [locale, organization, purchasesPath, setDialog, tCommon, tPrepaid],
   );
 
   const handleRefund = useCallback(

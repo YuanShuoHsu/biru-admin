@@ -42,6 +42,15 @@ const NotesStack = styled(Stack)(({ theme }) => ({
   gap: theme.spacing(2),
 }));
 
+const ConfirmStack = styled(Stack)(({ theme }) => ({
+  gap: theme.spacing(1),
+}));
+
+const ConfirmTypography = styled(Typography)({
+  overflowWrap: "anywhere",
+  whiteSpace: "pre-line",
+});
+
 const ContentStack = styled(Stack)(({ theme }) => ({
   gap: theme.spacing(1),
 }));
@@ -110,10 +119,13 @@ const HandoverNoteList = ({
     }
   };
 
-  const handleRemove = ({ id }: HandoverNote) =>
+  const handleRemove = ({ content, id }: HandoverNote) =>
     setDialog({
       content: (
-        <DialogContentText>{tBulletin("remove.confirm")}</DialogContentText>
+        <ConfirmStack>
+          <DialogContentText>{tBulletin("remove.confirm")}</DialogContentText>
+          <ConfirmTypography>{content}</ConfirmTypography>
+        </ConfirmStack>
       ),
       onConfirm: async () => {
         try {

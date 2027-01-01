@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import type { Recipe } from "@/types/inventory";
 
 import { API_URL, getJson } from "./catalogItems";
-import { openDialog } from "./dialogs";
+import { chooseMoreAction, openDialog } from "./dialogs";
 import { ingredientNamed } from "./ingredients";
 import { test } from "./stores";
 
@@ -15,7 +15,11 @@ const nameColumns = ["zh-TW", "en", "ja", "ko", "zh-CN"].map(
 const openImport = async (page: Page, tab: string, slug: string) => {
   await page.goto(`/en/inventory/${tab}?organization=${slug}`);
 
-  return openDialog(page, "Import CSV");
+  if (tab === "recipes") return openDialog(page, "Import CSV");
+
+  await chooseMoreAction(page, "Import CSV");
+
+  return page.getByRole("dialog", { name: "Import CSV" });
 };
 
 const importRows = async (

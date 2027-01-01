@@ -101,7 +101,7 @@ test.describe("as a member", () => {
     await expect(
       page.getByRole("columnheader", { exact: true, name: "Price" }),
     ).toHaveCount(0);
-    for (const name of ["Create ingredient", "Batch Delete Ingredients"])
+    for (const name of ["Create ingredient", "More"])
       await expect(page.getByRole("button", { name })).toHaveCount(0);
     for (const name of ["Suppliers", "Purchase orders"])
       await expect(page.getByRole("tab", { name })).toHaveCount(0);
