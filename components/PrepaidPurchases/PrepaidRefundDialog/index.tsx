@@ -18,6 +18,7 @@ import FormBox from "@/components/FormBox";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import { useFormatMoney } from "@/hooks/useFormatMoney";
+import { useNotifyInvoiceFailure } from "@/hooks/useNotifyInvoiceFailure";
 
 import {
   Alert,
@@ -65,13 +66,14 @@ interface PrepaidRefundDialogProps {
 
 const PrepaidRefundDialog = ({
   mutate,
-  purchase: { orderId, planName, userEmail, userName },
+  purchase: { confirmationNumber, orderId, planName, userEmail, userName },
 }: PrepaidRefundDialogProps) => {
   const { closeDialog, confirmLoading, setDialog } = useDialogStore(
     (state) => state,
   );
 
   const formatMoney = useFormatMoney();
+  const notifyInvoiceFailure = useNotifyInvoiceFailure();
 
   const locale = useLocale();
 
@@ -182,18 +184,14 @@ const PrepaidRefundDialog = ({
           { persist: true, variant: "warning" },
         );
 
-      const failedInvoice = refunds.find(
+      const failedInvoices = refunds.filter(
         ({ invoiceAction }) => invoiceAction === "failed",
       );
+      const failedInvoice =
+        failedInvoices.find(({ invoiceRetryAt }) => !invoiceRetryAt) ??
+        failedInvoices[0];
       if (failedInvoice)
-        enqueueSnackbar(
-          failedInvoice.invoiceError
-            ? tOrders("actions.refund.invoiceFailedWithReason", {
-                reason: failedInvoice.invoiceError,
-              })
-            : tOrders("actions.refund.invoiceFailed"),
-          { persist: true, variant: "warning" },
-        );
+        notifyInvoiceFailure(confirmationNumber ?? "-", failedInvoice);
 
       closeDialog();
     } catch (error) {

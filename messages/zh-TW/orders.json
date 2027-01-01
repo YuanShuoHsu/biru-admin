@@ -33,9 +33,10 @@
     "refund": {
       "allocatedDiscount": "分攤折扣",
       "amount": "退款金額",
-      "invoiceFailed": "款項已退，但發票處理失敗，請至綠界後台手動處理。",
-      "invoiceFailedWithReason": "款項已退，但發票處理失敗（{reason}），請至綠界後台手動處理。",
+      "invoiceFailed": "訂單 {orderNumber} 的退款已記錄，但發票處理失敗。請到訂單明細的「退款紀錄」按「重新處理發票」。",
+      "invoiceFailedWithReason": "訂單 {orderNumber} 的退款已記錄，但發票處理失敗（{reason}）。請到訂單明細的「退款紀錄」按「重新處理發票」。",
       "invoiceHint": "整單退款會先嘗試作廢發票；若無法作廢（已跨期、已開過折讓等），會改開立折讓單。",
+      "invoiceRetrying": "訂單 {orderNumber} 的發票還沒處理完成，系統會自動重新處理，您不用再操作。",
       "itemsLabel": "選擇要退款的品項數量",
       "loadFailed": "無法讀取已退款紀錄，請關閉後重試",
       "manualChannel": "此付款方式綠界不支援線上退款，本操作只會同步系統紀錄與發票，實際款項請至綠界後台或直接退還顧客。",
