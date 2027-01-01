@@ -27,7 +27,7 @@
     "emptyOpen": "沒有待處理的交接事項。",
     "emptyResolved": "還沒有處理過的交接事項。",
     "open": "待處理的交接",
-    "privacyHint": "不要寫客人的姓名、電話等個人資料，用訂單編號代替。",
+    "privacyHint": "不要寫顧客的姓名、電話等個人資料，用訂單編號代替。",
     "remove": {
       "confirm": "確定要刪除這則交接事項嗎？",
       "success": "已刪除交接事項",
@@ -46,16 +46,16 @@
       "removed": "刪除",
       "updated": "修改"
     },
-    "changes": "你上次看過之後改了這些段落：",
+    "changes": "您上次看過之後改了這些段落：",
     "empty": "員工守則還沒發布。",
-    "needsRead": "員工守則需要你看完並確認。",
+    "needsRead": "員工守則需要您看完並確認。",
     "noResults": "找不到符合的段落。",
     "open": "閱讀守則",
     "read": {
-      "at": "你在 {time} 看過第 {version} 版。",
+      "at": "您在 {time} 看過第 {version} 版。",
       "confirm": "我看完了",
       "notConsent": "按「我看完了」只代表看過守則，不代表同意變更薪資、工時等勞動條件。",
-      "success": "已記錄你看過員工守則"
+      "success": "已記錄您看過員工守則"
     },
     "search": "搜尋守則",
     "updated": "員工守則有更新",
