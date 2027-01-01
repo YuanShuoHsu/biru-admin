@@ -452,7 +452,7 @@
       },
       "value": "当前营业日 {date}，自 {startsAt} 开始（换日依据：{basis}）"
     },
-    "label": "位置"
+    "label": "门店位置"
   },
   "logo": "标志",
   "manualPrint": {
@@ -525,7 +525,7 @@
     "avatar": "头像",
     "email": "电子邮件",
     "joinedAt": "加入时间",
-    "label": "成员",
+    "label": "门店成员",
     "name": "姓名",
     "role": {
       "admin": "管理员",

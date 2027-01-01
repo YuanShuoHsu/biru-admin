@@ -359,7 +359,7 @@
         "helperText": "按选了此选项的品项与加购份数合计；登录会员按当日累计计算，未登录的客人按每笔订单计算"
       }
     },
-    "label": "选项",
+    "label": "菜单选项",
     "priceAdjustment": {
       "helperText": "{hasBrandPrice, select, true {留空时跟随品牌，目前加价 {price}} other {留空时跟随品牌，目前不加价}}",
       "label": "加价金额",
@@ -419,7 +419,7 @@
       },
       "status": "点餐菜单"
     },
-    "label": "分类",
+    "label": "菜单分类",
     "name": {
       "label": "分类名称",
       "placeholder": "请输入您的分类名称"

@@ -452,7 +452,7 @@
       },
       "value": "현재 영업일 {date}, {startsAt} 시작 (날짜 전환 기준: {basis})"
     },
-    "label": "위치"
+    "label": "매장 위치"
   },
   "logo": "로고",
   "manualPrint": {
@@ -525,7 +525,7 @@
     "avatar": "아바타",
     "email": "이메일",
     "joinedAt": "가입일",
-    "label": "멤버",
+    "label": "매장 멤버",
     "name": "이름",
     "role": {
       "admin": "관리자",

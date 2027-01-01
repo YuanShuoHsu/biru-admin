@@ -55,8 +55,8 @@ const PAGES = [
   { path: "/en/orders/board", tab: "Order Board" },
   { path: "/en/orders/list", tab: "Order List" },
   { path: "/en/menus/listings", tab: "Listings", text: "Latte" },
-  { path: "/en/menus/modifiers", tab: "Modifiers" },
-  { path: "/en/menus/sections", tab: "Sections", text: "Coffee" },
+  { path: "/en/menus/modifiers", tab: "Menu modifiers" },
+  { path: "/en/menus/sections", tab: "Menu sections", text: "Coffee" },
   {
     path: "/en/inventory/ingredients",
     tab: "Ingredient",

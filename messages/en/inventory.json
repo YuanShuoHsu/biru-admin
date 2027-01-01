@@ -52,7 +52,7 @@
       "required": "Discovered at is required."
     },
     "existing": "This lot has {count, plural, one {# incident record} other {# incident records}}. <link>View incident records</link>",
-    "label": "Incident records",
+    "label": "Ingredient incidents",
     "maxLength": "Cannot exceed {max} characters.",
     "reason": {
       "label": "Reason for tracing"

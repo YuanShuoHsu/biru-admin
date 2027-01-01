@@ -452,7 +452,7 @@
       },
       "value": "Current business day {date}, started at {startsAt} (day boundary: {basis})"
     },
-    "label": "Location"
+    "label": "Store location"
   },
   "logo": "Logo",
   "manualPrint": {
@@ -525,7 +525,7 @@
     "avatar": "Avatar",
     "email": "Email",
     "joinedAt": "Joined",
-    "label": "Members",
+    "label": "Store members",
     "name": "Name",
     "role": {
       "admin": "Admin",

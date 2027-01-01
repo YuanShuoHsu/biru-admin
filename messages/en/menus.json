@@ -359,7 +359,7 @@
         "helperText": "Counts the servings of items and add-ons with this option chosen; signed-in members are counted per day; guests are counted per order"
       }
     },
-    "label": "Modifiers",
+    "label": "Menu modifiers",
     "priceAdjustment": {
       "helperText": "{hasBrandPrice, select, true {Leave blank to follow the brand, now {price}} other {Leave blank to follow the brand, which adds no charge}}",
       "label": "Price adjustment",
@@ -419,7 +419,7 @@
       },
       "status": "Order menu"
     },
-    "label": "Sections",
+    "label": "Menu sections",
     "name": {
       "label": "Section name",
       "placeholder": "Please enter your section name"

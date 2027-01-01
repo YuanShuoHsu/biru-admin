@@ -371,7 +371,7 @@
       "label": "Description",
       "placeholder": "Please enter the section description"
     },
-    "label": "Sections",
+    "label": "Catalog sections",
     "name": {
       "label": "Section name",
       "placeholder": "Please enter the section name"

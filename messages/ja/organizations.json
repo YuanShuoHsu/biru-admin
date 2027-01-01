@@ -452,7 +452,7 @@
       },
       "value": "現在の営業日 {date}、{startsAt} 開始（日付切り替えの基準：{basis}）"
     },
-    "label": "所在地"
+    "label": "店舗の所在地"
   },
   "logo": "ロゴ",
   "manualPrint": {
@@ -525,7 +525,7 @@
     "avatar": "アバター",
     "email": "メール",
     "joinedAt": "参加日",
-    "label": "メンバー",
+    "label": "店舗メンバー",
     "name": "名前",
     "role": {
       "admin": "管理者",

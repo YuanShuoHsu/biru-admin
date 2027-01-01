@@ -58,7 +58,7 @@ for (const [role, canManage] of [
       await page.goto("/en/dashboard");
       await openDrawer(page);
       await expect(navLink(page, "Cash Devices")).toBeVisible();
-      await openNavGroup(page, "Checklists", "Today");
+      await openNavGroup(page, "Checklists", "Today's checklists");
 
       await expect(navLink(page, "Templates")).toHaveCount(canManage ? 1 : 0);
     });

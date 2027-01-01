@@ -8,7 +8,7 @@
       "incomplete": "미완료"
     },
     "from": "시작일",
-    "label": "기록",
+    "label": "점검 기록",
     "outOfRange": {
       "with": "범위 이탈 있음",
       "without": "범위 이탈 없음"
@@ -111,6 +111,6 @@
   },
   "today": {
     "empty": "오늘 작성할 체크리스트가 없습니다",
-    "label": "오늘"
+    "label": "오늘의 체크리스트"
   }
 }
