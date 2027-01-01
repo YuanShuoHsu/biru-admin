@@ -122,11 +122,11 @@
       "invoiceOverdue": "訂單已付款但發票遲未開立",
       "invoicePrintUnknown": "發票列印結果不明，請到訂單列表搜尋訂單編號，確認有沒有印出來",
       "invoiceSettlementFailed": "退款完成但發票未作廢也未折讓",
-      "invoiceStuck": "發票卡在開立中，需至綠界後台確認",
+      "invoiceStuck": "發票送出後還沒收到開立結果，系統每 10 分鐘會自動查證並補開",
       "paymentProblem": "綠界回報付款異常",
       "prepaidNotIssued": "寄杯與餐券已付款，但綠界還沒發券；系統會自動重試，平台管理員可到「購買紀錄」搜尋訂單編號查看",
       "refundUnconfirmed": "退刷結果未確認，可退數量被佔住",
-      "staffMealInvoiceNotCorrected": "員工餐或合作對象的招待已退掉或取消，但視為銷售的發票沒有跟著更正；請到綠界後台作廢，過了可作廢期間就開折讓",
+      "staffMealInvoiceNotCorrected": "員工餐或合作對象的招待已退掉或取消，但視為銷售的發票還沒更正，系統會自動作廢或開折讓",
       "unmatchedPayment": "收到付款但無法計入訂單，需要退回"
     },
     "unmatchedPayment": {

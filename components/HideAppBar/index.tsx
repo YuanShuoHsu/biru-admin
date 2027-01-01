@@ -57,6 +57,11 @@ const StyledAppBar = styled(AppBar, {
   backgroundImage: "none",
   transition: theme.transitions.create("top"),
 
+  // 選單或彈窗開著時，MUI 隱藏捲軸並在 body 右側留白，不補滿會在右上角露出缺口
+  'body[style*="overflow: hidden"] &': {
+    width: "100vw",
+  },
+
   [`${theme.breakpoints.up("xs")} and (orientation: landscape)`]: {
     top: trigger ? -APP_BAR_TOOLBAR_HEIGHT_XS_UP_LANDSCAPE : 0,
   },
@@ -170,7 +175,7 @@ const HideAppBar = () => {
   };
 
   return (
-    <StyledAppBar position="fixed" trigger={trigger}>
+    <StyledAppBar className="mui-fixed" position="sticky" trigger={trigger}>
       <StyledToolbar>
         <StartStack>
           {showAuthControls && (

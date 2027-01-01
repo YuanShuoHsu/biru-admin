@@ -122,11 +122,11 @@
       "invoiceOverdue": "支払い済みだがインボイスが発行されていない",
       "invoicePrintUnknown": "インボイスの印刷結果が不明。注文一覧で注文番号を検索し、印刷されたか確認が必要",
       "invoiceSettlementFailed": "返金済みだがインボイスが無効化も値引もされていない",
-      "invoiceStuck": "インボイスが発行中のまま。ECPay 管理画面で確認が必要",
+      "invoiceStuck": "インボイスの発行結果がまだ届いていません。システムが 10 分ごとに自動で照会し、未発行なら発行します",
       "paymentProblem": "ECPay が支払い異常を報告",
       "prepaidNotIssued": "前売り券は支払い済みだが ECPay が未発行。自動で再試行します。プラットフォーム管理者は「購入履歴」で注文番号を検索して確認できます",
       "refundUnconfirmed": "返金結果が未確認で、返金可能数量が確保されたまま",
-      "staffMealInvoiceNotCorrected": "無料まかないまたは提携先へのご招待が返金または取消されましたが、みなし販売のインボイスが訂正されていません。ECPay の管理画面で無効にし、無効にできる期間を過ぎている場合は返品値引伝票を発行してください",
+      "staffMealInvoiceNotCorrected": "無料まかないまたは提携先へのご招待が返金または取消されましたが、みなし販売のインボイスはまだ訂正されていません。システムが自動で無効化または返品値引を行います",
       "unmatchedPayment": "受け取った支払いを注文に反映できず、返金が必要"
     },
     "unmatchedPayment": {

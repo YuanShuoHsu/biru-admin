@@ -122,11 +122,11 @@
       "invoiceOverdue": "Order is paid but the invoice has not been issued",
       "invoicePrintUnknown": "Unknown invoice print result — search the order number in the order list and confirm whether it was printed",
       "invoiceSettlementFailed": "Refunded, but the invoice was neither voided nor credited",
-      "invoiceStuck": "Invoice stuck while issuing — check the ECPay portal",
+      "invoiceStuck": "No result yet for a submitted invoice. The system checks every 10 minutes and issues it if needed",
       "paymentProblem": "ECPay reported a payment problem",
       "prepaidNotIssued": "Prepaid vouchers paid for but not issued by ECPay — we keep retrying; a platform admin can search the order number under “Prepaid voucher purchases”",
       "refundUnconfirmed": "Refund result unconfirmed; the quantity stays reserved",
-      "staffMealInvoiceNotCorrected": "A free staff meal or partner treat was refunded or cancelled but its deemed-sale invoice was not corrected; void it in the ECPay console, or issue an allowance if it can no longer be voided",
+      "staffMealInvoiceNotCorrected": "A free staff meal or partner treat was refunded or cancelled but its deemed-sale invoice is not corrected yet. The system will void or credit it automatically",
       "unmatchedPayment": "Payment received but not applied to an order; it needs a refund"
     },
     "unmatchedPayment": {
