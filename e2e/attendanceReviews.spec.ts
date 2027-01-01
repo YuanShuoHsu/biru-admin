@@ -10,7 +10,9 @@ import {
   at,
   json,
   newStaffPage,
+  restDaysAwayFromToday,
   rosterSunday,
+  saveEmployee,
   test,
   today,
 } from "./staff";
@@ -348,15 +350,23 @@ test("finds missing punches and rejects time worked outside the schedule", async
 }) => {
   test.slow();
 
-  const yesterday = addDays(today(), -1);
-  const earlier = addDays(today(), -2);
+  // 例假與國定假日沒打卡不算缺勤；種子資料只有元旦是國定假日
+  await saveEmployee(
+    storeAdmin,
+    attendance,
+    employee.request,
+    restDaysAwayFromToday(),
+  );
+  const [absentOn, workedOn] = [-1, -2, -3]
+    .map((days) => addDays(today(), days))
+    .filter((date) => !date.endsWith("-01-01"));
   const [stayedLate, absent] = await attendance.createShifts([
-    { date: earlier, employeeId: employee.id },
-    { date: yesterday, employeeId: employee.id },
+    { date: workedOn, employeeId: employee.id },
+    { date: absentOn, employeeId: employee.id },
   ]);
   const { id } = await json<{ id: string }>(
     await employee.request.post(`${attendance.url}/requests`, {
-      data: correctionOf(stayedLate, earlier, "20:00"),
+      data: correctionOf(stayedLate, workedOn, "20:00"),
     }),
   );
   await json(
@@ -371,8 +381,8 @@ test("finds missing punches and rejects time worked outside the schedule", async
         id: stayedLate.id,
         unreviewedOvertime: [
           {
-            endsAt: new Date(at(earlier, "20:00")).toISOString(),
-            startsAt: new Date(at(earlier, "18:00")).toISOString(),
+            endsAt: new Date(at(workedOn, "20:00")).toISOString(),
+            startsAt: new Date(at(workedOn, "18:00")).toISOString(),
           },
         ],
       }),
