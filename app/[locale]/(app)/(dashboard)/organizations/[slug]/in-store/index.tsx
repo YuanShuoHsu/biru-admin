@@ -751,6 +751,7 @@ const KitchenStationItem = ({
 }: KitchenStationItemProps) => {
   const { setDialog } = useDialogStore((state) => state);
 
+  const tCommon = useTranslations("common");
   const tOrganizations = useTranslations("organizations");
 
   const stationUrl = `/api/organizations/${organizationSlug}/kitchen-stations/${id}`;
@@ -766,7 +767,10 @@ const KitchenStationItem = ({
       ),
       formId: "rename-kitchen-station-form",
       open: true,
-      title: tOrganizations("inStore.kitchenStations.rename"),
+      title: tCommon("titleWithTarget", {
+        target: name,
+        title: tOrganizations("inStore.kitchenStations.rename"),
+      }),
     });
 
   const handleRemove = () =>

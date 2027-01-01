@@ -988,7 +988,10 @@ const Calendar = ({
         content: <EventsDialogContent shift={shift} />,
         open: true,
         showConfirm: false,
-        title: tAttendance("events"),
+        title: tCommon("titleWithTarget", {
+          target: shift.employeeName,
+          title: tAttendance("events"),
+        }),
       });
     },
     [
@@ -1002,6 +1005,7 @@ const Calendar = ({
       shiftTypes,
       shifts,
       tAttendance,
+      tCommon,
       teams,
       updateShift,
     ],
@@ -1407,7 +1411,10 @@ const Calendar = ({
           ),
           formId: "attendance-shift-day-kind-form",
           open: true,
-          title: tAttendance("schedule.moveShift"),
+          title: tCommon("titleWithTarget", {
+            target: shift.employeeName,
+            title: tAttendance("schedule.moveShift"),
+          }),
         });
       }
     },
@@ -1419,6 +1426,7 @@ const Calendar = ({
       setDialog,
       shifts,
       tAttendance,
+      tCommon,
       updateDraft,
       updateShift,
     ],

@@ -40,6 +40,7 @@ const RecipeInstructions = ({
 
   const locale = useLocale();
 
+  const tCommon = useTranslations("common");
   const tInventory = useTranslations("inventory");
 
   const { data: recipe, mutate } = useSWR(
@@ -55,9 +56,12 @@ const RecipeInstructions = ({
       content: <RecipeInstructionsDialog mutate={mutate} recipe={recipe} />,
       formId: "recipe-instructions-form",
       open: true,
-      title: tInventory(
-        "recipes.instructions.actions.updateInstructions.title",
-      ),
+      title: tCommon("titleWithTarget", {
+        target: localize(recipe.name, locale),
+        title: tInventory(
+          "recipes.instructions.actions.updateInstructions.title",
+        ),
+      }),
     });
 
   return (

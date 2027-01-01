@@ -248,7 +248,10 @@ const AdminWaitlist = ({
       ),
       formId: WAITLIST_TICKET_FORM_ID,
       open: true,
-      title: tWaitlist("edit.label"),
+      title: tCommon("titleWithTarget", {
+        target: current.ticketNumber,
+        title: tWaitlist("edit.label"),
+      }),
     });
   };
 

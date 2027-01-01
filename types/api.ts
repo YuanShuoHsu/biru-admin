@@ -17785,7 +17785,8 @@ export interface components {
       | "qrCardPdfUnsupportedCharacter"
       | "staffBenefitUsed"
       | "statusChanged"
-      | "tableNumberOutOfRange";
+      | "tableNumberOutOfRange"
+      | "unpaidLimitedOrder";
     /** @enum {string} */
     OrderFilterField:
       | "orderNumber"
@@ -50160,6 +50161,7 @@ export const orderErrorCodeValues: ReadonlyArray<
   "staffBenefitUsed",
   "statusChanged",
   "tableNumberOutOfRange",
+  "unpaidLimitedOrder",
 ];
 export const orderFilterFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["OrderFilterField"]

@@ -309,9 +309,19 @@ const LeaveCases = ({
         ),
         formId: "attendance-assign-child-form",
         open: true,
-        title: tAttendance("assignParentalChild"),
+        title: tCommon("titleWithTarget", {
+          target: leaveCase.employeeName,
+          title: tAttendance("assignParentalChild"),
+        }),
       }),
-    [mutate, organizationSlug, parentalChildren, setDialog, tAttendance],
+    [
+      mutate,
+      organizationSlug,
+      parentalChildren,
+      setDialog,
+      tAttendance,
+      tCommon,
+    ],
   );
 
   const isParentalLeave = useCallback(

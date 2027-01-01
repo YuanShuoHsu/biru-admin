@@ -308,10 +308,13 @@ const Coupons = ({
         ),
         formId: "grant-coupon-form",
         open: true,
-        title: tCoupons("actions.grantCoupon.title"),
+        title: tCommon("titleWithTarget", {
+          target: coupon.code,
+          title: tCoupons("actions.grantCoupon.title"),
+        }),
       });
     },
-    [mutate, organization?.slug, setDialog, tCoupons],
+    [mutate, organization?.slug, setDialog, tCommon, tCoupons],
   );
 
   const handleDeleteCoupon = useCallback(

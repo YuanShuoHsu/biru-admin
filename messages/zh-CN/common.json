@@ -87,6 +87,7 @@
   "slash": "／",
   "soldOut": "售罄",
   "subtotal": "小计",
+  "titleWithTarget": "{title}（{target}）",
   "total": "总计",
   "unavailable": "无法供应"
 }
