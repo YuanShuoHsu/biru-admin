@@ -71,7 +71,7 @@
     },
     "contact": {
       "label": "Contact",
-      "placeholder": "Enter a contact person, phone, email or social account"
+      "placeholder": "Please enter your contact person, phone, email or social account"
     },
     "description": "Orders that use a partner code are credited to that partner for results and commission.",
     "isHealthSupplementExempt": {
@@ -82,7 +82,7 @@
     "manageCodes": "Manage codes",
     "note": {
       "label": "Note",
-      "placeholder": "Enter the agreement or anything to remember"
+      "placeholder": "Please enter your agreement or notes"
     },
     "payeeType": {
       "company": "Company",
@@ -95,7 +95,7 @@
   "maxLength": "Must be {max} characters or fewer",
   "name": {
     "label": "Name",
-    "placeholder": "Enter a name",
+    "placeholder": "Please enter your partnership name",
     "required": "Name is required"
   },
   "plans": {

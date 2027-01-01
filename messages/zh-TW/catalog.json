@@ -40,7 +40,7 @@
     "includedPrice": {
       "helperText": "選到單點價更高的品項時補差額；填 0 代表照單點價加收，留空代表不補差額",
       "label": "套餐價已含的單點價",
-      "placeholder": "請輸入套餐價已含的單點價"
+      "placeholder": "請輸入您的套餐內含單點價"
     },
     "label": "套餐群組",
     "minSelectionCount": {
@@ -115,7 +115,7 @@
       "label": "分類"
     },
     "discontinued": {
-      "combos": "這個品項是以下套餐的選項，停止供應後客人選不到：{names}。請確認這些套餐的選項還夠選。",
+      "combos": "這個品項是以下套餐的選項，停止供應後顧客選不到：{names}。請確認這些套餐的選項還夠選。",
       "helperText": "開啟後全部門市一起下架",
       "label": "停止供應",
       "options": {
@@ -139,7 +139,7 @@
     "excludedModifierIds": {
       "helperText": "只列出已連結群組裡的選項；選了之後，顧客點這個品項時不能選",
       "label": "不提供的選項",
-      "placeholder": "請選擇選項"
+      "placeholder": "請選擇您的選項"
     },
     "fixedSpiceLevel": {
       "helperText": "辣度不能調整的辣味商品才選；選了就不能連結有辣度選項的群組",
@@ -171,7 +171,7 @@
     "suggestedPrice": {
       "helperText": "門市沒有自訂售價時使用",
       "label": "建議售價",
-      "placeholder": "請輸入建議售價"
+      "placeholder": "請輸入您的建議售價"
     }
   },
   "label": "商品目錄",
@@ -195,7 +195,7 @@
       "unsupported": "不支援這個檔案，請用圖片、MP4 或 MOV 影片，或 .glb 模型。",
       "videoTooLarge": "影片轉換後還是超過 {maxVideoSize} MB，請剪短再上傳。"
     },
-    "helperText": "第一張是封面，菜單列表、購物車和訂單都用它。封面之外最多 {max} 個，客人點開品項時可以左右滑著看。影片最長 {maxSeconds} 秒，會自動轉成網頁用的格式；3D 模型請用 .glb 檔。",
+    "helperText": "第一張是封面，菜單列表、購物車和訂單都用它。封面之外最多 {max} 個，顧客點開品項時可以左右滑著看。影片最長 {maxSeconds} 秒，會自動轉成網頁用的格式；3D 模型請用 .glb 檔。",
     "max": "封面之外最多 {max} 個，多的沒有加入。",
     "maxSingle": "只能放一個，多的沒有加入。",
     "move": "拖曳排序",
@@ -299,23 +299,23 @@
     },
     "customerProvidedCup": {
       "helperText": "每杯扣自備杯折扣（最低為 0）",
-      "label": "客人自備杯"
+      "label": "顧客自備杯"
     },
     "excludesModifierIds": {
       "helperText": "不能和這個選項一起選；雙向生效，對方不必再設定",
       "label": "不能一起選",
-      "placeholder": "請選擇選項"
+      "placeholder": "請選擇您的選項"
     },
     "label": "選項",
     "priceAdjustment": {
       "helperText": "門市沒有自訂加價時使用",
       "label": "建議加價",
-      "placeholder": "請輸入建議加價"
+      "placeholder": "請輸入您的建議加價"
     },
     "requiresModifierIds": {
       "helperText": "要先選了其中任一個選項，才能選這個選項",
       "label": "需先選擇",
-      "placeholder": "請選擇選項"
+      "placeholder": "請選擇您的選項"
     },
     "servingTemperatures": {
       "helperText": "只在品項選了這些供應溫度時可選；都不勾代表不限"
@@ -369,12 +369,12 @@
     },
     "description": {
       "label": "描述",
-      "placeholder": "請輸入分類描述"
+      "placeholder": "請輸入您的分類描述"
     },
     "label": "商品目錄分類",
     "name": {
       "label": "分類名稱",
-      "placeholder": "請輸入分類名稱"
+      "placeholder": "請輸入您的分類名稱"
     },
     "parent": {
       "label": "上層分類",

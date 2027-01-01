@@ -47,7 +47,7 @@
       "selectAtLeastOne": "請至少選擇一項要退款的品項數量。",
       "success": "訂單 {orderNumber} 已退款 {amount}",
       "title": "退款",
-      "cash": "請退還現金 {amount} 給客人，系統只會記錄退款並處理發票。",
+      "cash": "請退還現金 {amount} 給顧客，系統只會記錄退款並處理發票。",
       "cashSuccess": "訂單 {orderNumber} 已記錄退款，請退還現金 {amount}"
     },
     "resetInvoicePrint": {
@@ -138,8 +138,8 @@
         "success": "訂單 {orderNumber} 的付款已標記為已退款"
       },
       "guide": {
-        "failed": "自動退刷被綠界拒絕。店長請到綠界廠商後台，依交易編號全額退刷，再按「已退款」。",
-        "manual": "店長請到{platform}，依交易編號全額退款，再按「已退款」。",
+        "failed": "自動退刷被綠界拒絕。擁有者請到綠界廠商後台，依交易編號全額退刷，再按「已退款」。",
+        "manual": "擁有者請到{platform}，依交易編號全額退款，再按「已退款」。",
         "pending": "等待系統自動退回，不需要處理。"
       },
       "merchantTradeNo": "特店交易編號",
@@ -170,7 +170,7 @@
       "accept": "我來處理",
       "accepted": "{name} 正在處理",
       "complete": "完成",
-      "sound": "點「開始」後，客人呼叫店員時會播放提示音",
+      "sound": "點「開始」後，顧客呼叫店員時會播放提示音",
       "type": {
         "assistance": "需要協助",
         "cleaning": "需要清潔"
@@ -181,7 +181,7 @@
       "hint": "按下後改為「{status}」",
       "OrderPaymentDue": "已收款，開始製作",
       "OrderProcessing": "做好了",
-      "OrderPickupAvailable": "已交給客人"
+      "OrderPickupAvailable": "已交給顧客"
     }
   },
   "confirmationNumber": "訂單編號",
@@ -190,7 +190,7 @@
   "customerMilestone": {
     "brand": "全品牌第 {serial, number} 位顧客",
     "store": "本店第 {serial, number} 位顧客",
-    "reached": "{orderNumber} 號訂單的客人是{milestones}，可以當場頒獎"
+    "reached": "{orderNumber} 號訂單的顧客是{milestones}，可以當場頒獎"
   },
   "customerName": "顧客姓名",
   "customerTelephone": "顧客電話",
@@ -250,7 +250,7 @@
       "refundOperator": "由 {name}（{email}）標記已退款",
       "refundStatus": {
         "failed": "自動退刷失敗",
-        "manual": "待店長退款",
+        "manual": "待擁有者退款",
         "pending": "待退回",
         "refunded": "已退回"
       },
@@ -447,7 +447,7 @@
   },
   "status": {
     "OrderCancelled": "已取消",
-    "OrderDelivered": "已送達",
+    "OrderDelivered": "已完成",
     "OrderPaymentDue": "待付款",
     "OrderPickupAvailable": "可取餐",
     "OrderProblem": "訂單異常",

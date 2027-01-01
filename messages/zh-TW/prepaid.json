@@ -23,7 +23,7 @@
       "locked": "建立後不能更改，要換品項請新增方案"
     },
     "createdAt": "建立時間",
-    "description": "寄杯和餐券的方案。客人在前台買，之後點餐用券抵，沒有使用期限。品項有上架的直營門市都能兌換，前台會列出來。",
+    "description": "寄杯和餐券的方案。顧客在前台買，之後點餐用券抵，沒有使用期限。品項有上架的直營門市都能兌換，前台會列出來。",
     "giftQuantity": "贈送張數",
     "isActive": {
       "active": "販售中",
@@ -40,8 +40,8 @@
     "paidQuantity": "購買張數",
     "redemptionStores": "可兌換門市",
     "total": "整組售價",
-    "unitPriceHint": "整數新臺幣。退券時照這個金額全額退給客人，用過的券也照這個金額計算。",
-    "unitPriceWarning": "低於這個品項的建議售價 {suggestedPrice}。客人用一張再退券，就等於用便宜的價格買到單份。想給優惠，請改用贈送張數。",
+    "unitPriceHint": "整數新臺幣。退券時照這個金額全額退給顧客，用過的券也照這個金額計算。",
+    "unitPriceWarning": "低於這個品項的建議售價 {suggestedPrice}。顧客用一張再退券，就等於用便宜的價格買到單份。想給優惠，請改用贈送張數。",
     "updatedAt": "更新時間"
   },
   "purchases": {
@@ -64,10 +64,10 @@
       "amountWithQuantity": "退款金額（{count} 張）",
       "confirm": "把<bold>{customer}</bold>的「{name}」沒用的付費券照售價全部退掉，不收手續費；用過的券照每張售價計算。退款後無法還原。",
       "confirmSets": "請選<bold>{customer}</bold>的「{name}」要退哪幾組。沒用的付費券照售價退，不收手續費；用過的券照每張售價計算。退款後無法還原。",
-      "manualAmount": "其中 {amount} 綠界退不了，要自行退給客人。",
+      "manualAmount": "其中 {amount} 綠界退不了，要自行退給顧客。",
       "manualRequired": "請自行退 {amount} 給 {customer}，綠界不會退這筆款項。",
       "pending": "{customer} 的退券還沒收到綠界的結果，請勿重複操作。系統會自動核對，每張券的結果請看「每張券的明細」。",
-      "pendingManual": "{customer} 的退券還沒收到綠界的結果，請勿重複操作。系統會自動核對，每張券的結果請看「每張券的明細」。確認退券後，款項要自行退給客人。",
+      "pendingManual": "{customer} 的退券還沒收到綠界的結果，請勿重複操作。系統會自動核對，每張券的結果請看「每張券的明細」。確認退券後，款項要自行退給顧客。",
       "previewFailed": "無法試算退款金額（{reason}），請關閉後重試。",
       "reserved": "有 {count} 張正在訂單中使用，這次不會退。",
       "retryBlocked": "這次退券沒有成功送出。請關閉後重新打開，確認可退金額再試一次。",
@@ -112,7 +112,7 @@
     "userName": "會員姓名"
   },
   "reports": {
-    "description": "賣出與退券是全品牌的數字。各門市列出客人在那裡用掉的券，付費券照售價計入該門市營收。",
+    "description": "賣出與退券是全品牌的數字。各門市列出顧客在那裡用掉的券，付費券照售價計入該門市營收。",
     "giftRedeemedQuantity": "兌換贈送券張數",
     "label": "寄杯與餐券報表",
     "month": "月份",
@@ -130,7 +130,7 @@
   "settings": {
     "cannotSell": "這間門市現在不能收寄杯與餐券的款項，前台暫停販售。請確認它是用品牌特店收款的直營門市，而且沒有歇業。",
     "invoiceOrganization": {
-      "hint": "客人買券時，以這間門市的統一編號開發票。請選公司自己的直營門市。",
+      "hint": "顧客買券時，以這間門市的統一編號開發票。請選公司自己的直營門市。",
       "label": "開立發票的門市",
       "none": "不販售"
     },

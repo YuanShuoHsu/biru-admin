@@ -138,8 +138,8 @@
         "success": "주문 {orderNumber}의 결제를 환불 완료로 표시했습니다"
       },
       "guide": {
-        "failed": "ECPay가 자동 환불을 거부했습니다. 점장은 ECPay 가맹점 관리자 페이지에서 거래 번호로 전액 환불한 뒤 ‘환불 완료’를 눌러 주세요.",
-        "manual": "점장은 {platform}에서 거래 번호로 전액 환불한 뒤 ‘환불 완료’를 눌러 주세요.",
+        "failed": "ECPay가 자동 환불을 거부했습니다. 소유자는 ECPay 가맹점 관리자 페이지에서 거래 번호로 전액 환불한 뒤 ‘환불 완료’를 눌러 주세요.",
+        "manual": "소유자는 {platform}에서 거래 번호로 전액 환불한 뒤 ‘환불 완료’를 눌러 주세요.",
         "pending": "자동 환불을 기다리는 중입니다. 조치할 필요가 없습니다."
       },
       "merchantTradeNo": "가맹점 거래 번호",
@@ -250,7 +250,7 @@
       "refundOperator": "{name}({email})님이 환불 완료로 표시함",
       "refundStatus": {
         "failed": "자동 환불 실패",
-        "manual": "점장 환불 대기",
+        "manual": "소유자 환불 대기",
         "pending": "환불 대기",
         "refunded": "환불 완료"
       },
@@ -447,10 +447,10 @@
   },
   "status": {
     "OrderCancelled": "취소됨",
-    "OrderDelivered": "전달 완료",
+    "OrderDelivered": "완료",
     "OrderPaymentDue": "결제 대기",
     "OrderPickupAvailable": "픽업 가능",
-    "OrderProblem": "주문 오류",
+    "OrderProblem": "주문 문제",
     "OrderProcessing": "준비 중",
     "OrderReturned": "환불 완료"
   },

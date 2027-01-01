@@ -5,19 +5,19 @@
       "title": "退回已订位"
     },
     "cancelled": {
-      "confirm": "确定要取消 <bold>{name}</bold>（{time}）的订位吗？会发邮件通知客人，取消后无法恢复。",
+      "confirm": "确定要取消 <bold>{name}</bold>（{time}）的订位吗？会发邮件通知顾客，取消后无法恢复。",
       "title": "取消订位"
     },
     "departed": {
-      "confirm": "<bold>{name}</bold>（{time}）离开了吗？<bold>{tables}</bold>会立刻释出，可以带现场客人，也能再接线上订位。按错时可以再按“入座”退回。",
+      "confirm": "<bold>{name}</bold>（{time}）离开了吗？<bold>{tables}</bold>会立刻释出，可以带现场顾客，也能再接线上订位。按错时可以再按“入座”退回。",
       "success": "{name} 已离席，{tables}已释出",
       "title": "已离席"
     },
     "label": "操作",
     "move": {
       "hint": {
-        "booked": "换桌后会发邮件通知客人新的桌号。",
-        "seated": "客人已经入座，换桌不会另外发邮件。"
+        "booked": "换桌后会发邮件通知顾客新的桌号。",
+        "seated": "顾客已经入座，换桌不会另外发邮件。"
       },
       "success": "已把 {name} 换到 {tables}",
       "taken": "同时段已有其他订位",
@@ -25,7 +25,7 @@
       "tooSmall": "这些桌最多坐 {seats} 位，这组有 {count} 位。"
     },
     "noShow": {
-      "confirm": "确定要将 <bold>{name}</bold>（{time}）标记为未到吗？桌位会释出，并计入客人的未到次数。",
+      "confirm": "确定要将 <bold>{name}</bold>（{time}）标记为未到吗？桌位会释出，并计入顾客的未到次数。",
       "title": "未到"
     },
     "reprint": {
@@ -40,7 +40,7 @@
   },
   "anonymous": "已清除的姓名",
   "cancelReason": {
-    "customer": "客人取消",
+    "customer": "顾客取消",
     "staff": "店员取消",
     "storeClosed": "门店不营业取消"
   },
@@ -73,7 +73,7 @@
     },
     "kept": "已确认会来",
     "overdue": {
-      "hint": "已超过保留时间 {time}，请联系客人或标记未到",
+      "hint": "已超过保留时间 {time}，请联系顾客或标记未到",
       "label": "已逾时"
     },
     "slip": {
@@ -87,18 +87,18 @@
       }
     },
     "tableInUse": {
-      "hint": "订位快开始了，但这张桌最近 2 小时还有人点餐，请确认客人走了没，需要时提醒客人或换桌",
-      "label": "桌上还有其他客人"
+      "hint": "订位快开始了，但这张桌最近 2 小时还有人点餐，请确认顾客走了没，需要时提醒顾客或换桌",
+      "label": "桌上还有其他顾客"
     }
   },
   "label": "订位",
   "overdueDays": {
     "day": "{date}（{count} 笔）",
-    "hint": "选日期后，把逾时的订位标记为“入座”或“未到”，才不会漏记客人的未到次数。",
+    "hint": "选日期后，把逾时的订位标记为“入座”或“未到”，才不会漏记顾客的未到次数。",
     "title": "前几天还有 {count} 笔订位没处理"
   },
   "partySizeRange": "{min}–{max} 位",
-  "noTables": "还没设置桌位，客人不能订位。请到门店设置的“桌位”分页新增。",
+  "noTables": "还没设置桌位，顾客不能订位。请到门店设置的“桌位”分页新增。",
   "partySize": "{count} 位",
   "status": {
     "booked": "已订位",
@@ -108,13 +108,13 @@
   },
   "summary": "{count} 组，共 {guests} 位",
   "tables": {
-    "hint": "带现场客人入座前先看这里，避开快开始的订位。",
+    "hint": "带现场顾客入座前先看这里，避开快开始的订位。",
     "nextStartAt": "{time} 有订位",
-    "seatedUntil": "订位客人用餐到 {time}",
+    "seatedUntil": "订位顾客用餐到 {time}",
     "walkIn": {
-      "any": "可带现场客人",
+      "any": "可带现场顾客",
       "group": "只够一组吃完再走",
-      "unavailable": "不要带现场客人"
+      "unavailable": "不要带现场顾客"
     },
     "label": "今天桌位"
   }

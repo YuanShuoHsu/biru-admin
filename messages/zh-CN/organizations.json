@@ -498,9 +498,9 @@
         "title": "批量移除团队成员"
       },
       "confirmOwner": {
-        "confirm": "确定要将 <bold>{email}</bold> 转为真正店主吗？角色会改为显示「拥有者」。",
-        "success": "已将 {email} 转为真正店主",
-        "title": "转为真正店主"
+        "confirm": "确定要将 <bold>{email}</bold> 转为正式拥有者吗？角色会改为显示「拥有者」。",
+        "success": "已将 {email} 转为正式拥有者",
+        "title": "转为正式拥有者"
       },
       "inviteMember": {
         "email": {
@@ -605,7 +605,7 @@
       }
     },
     "comingSoon": {
-      "hint": "前台会显示即将开业，客人还不能点餐、候位和买寄杯与餐券。菜单和其他设置可以先准备好，本店店员可以先试点餐。",
+      "hint": "前台会显示即将开业，顾客还不能点餐、候位和买寄杯与餐券。菜单和其他设置可以先准备好，本店店员可以先试点餐。",
       "label": "尚未开业"
     },
     "label": "开业",
@@ -634,7 +634,7 @@
     "adjust": {
       "email": {
         "label": "会员电子邮件",
-        "placeholder": "请输入在本店消费过的会员电子邮件"
+        "placeholder": "请输入您的会员电子邮件（要在本店消费过）"
       },
       "note": {
         "label": "调整原因",
@@ -646,7 +646,7 @@
         "hint": "正数为补发、负数为扣除；扣除只扣本店发出且未过期的猫罐头",
         "invalid": "请输入 -{limit, number} 到 {limit, number} 之间、不为 0 的整数",
         "label": "调整猫罐头数",
-        "placeholder": "请输入调整的猫罐头数"
+        "placeholder": "请输入您的猫罐头调整数量"
       },
       "success": "已调整 {email} 的猫罐头",
       "title": "补发／扣除猫罐头"

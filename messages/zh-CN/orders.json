@@ -47,7 +47,7 @@
       "selectAtLeastOne": "请至少选择一项要退款的商品数量。",
       "success": "订单 {orderNumber} 已退款 {amount}",
       "title": "退款",
-      "cash": "请退还现金 {amount} 给客人，系统只会记录退款并处理发票。",
+      "cash": "请退还现金 {amount} 给顾客，系统只会记录退款并处理发票。",
       "cashSuccess": "订单 {orderNumber} 已记录退款，请退还现金 {amount}"
     },
     "resetInvoicePrint": {
@@ -138,8 +138,8 @@
         "success": "订单 {orderNumber} 的付款已标记为已退款"
       },
       "guide": {
-        "failed": "自动退刷被绿界拒绝。店长请到绿界厂商后台，依交易编号全额退刷，再按“已退款”。",
-        "manual": "店长请到{platform}，依交易编号全额退款，再按“已退款”。",
+        "failed": "自动退刷被绿界拒绝。拥有者请到绿界厂商后台，依交易编号全额退刷，再按“已退款”。",
+        "manual": "拥有者请到{platform}，依交易编号全额退款，再按“已退款”。",
         "pending": "等待系统自动退回，不需要处理。"
       },
       "merchantTradeNo": "特店交易编号",
@@ -170,7 +170,7 @@
       "accept": "我来处理",
       "accepted": "{name} 正在处理",
       "complete": "完成",
-      "sound": "点「开始」后，客人呼叫店员时会播放提示音",
+      "sound": "点「开始」后，顾客呼叫店员时会播放提示音",
       "type": {
         "assistance": "需要协助",
         "cleaning": "需要清洁"
@@ -181,7 +181,7 @@
       "hint": "按下后改为“{status}”",
       "OrderPaymentDue": "已收款，开始制作",
       "OrderProcessing": "做好了",
-      "OrderPickupAvailable": "已交给客人"
+      "OrderPickupAvailable": "已交给顾客"
     }
   },
   "confirmationNumber": "订单编号",
@@ -190,7 +190,7 @@
   "customerMilestone": {
     "brand": "全品牌第 {serial, number} 位顾客",
     "store": "本店第 {serial, number} 位顾客",
-    "reached": "{orderNumber} 号订单的客人是{milestones}，可以当场颁奖"
+    "reached": "{orderNumber} 号订单的顾客是{milestones}，可以当场颁奖"
   },
   "customerName": "顾客姓名",
   "customerTelephone": "顾客电话",
@@ -250,7 +250,7 @@
       "refundOperator": "由 {name}（{email}）标记已退款",
       "refundStatus": {
         "failed": "自动退刷失败",
-        "manual": "待店长退款",
+        "manual": "待拥有者退款",
         "pending": "待退回",
         "refunded": "已退回"
       },
@@ -447,7 +447,7 @@
   },
   "status": {
     "OrderCancelled": "已取消",
-    "OrderDelivered": "已送达",
+    "OrderDelivered": "已完成",
     "OrderPaymentDue": "待付款",
     "OrderPickupAvailable": "可取餐",
     "OrderProblem": "订单异常",

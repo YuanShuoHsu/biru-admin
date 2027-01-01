@@ -38,7 +38,7 @@
     },
     "partySize": {
       "label": "Party size",
-      "placeholder": "Select party size",
+      "placeholder": "Please select your party size",
       "value": "{count, plural, one {# guest} other {# guests}}"
     },
     "regroup": {

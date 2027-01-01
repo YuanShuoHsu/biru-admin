@@ -349,7 +349,7 @@ test("shows the store's sales on the dashboard for the chosen period", async ({
   await expect(card("Total Orders")).toContainText("Yesterday +0");
 
   await page.getByRole("tab", { name: "Today's work" }).click();
-  await expect(card("Orders to Handle")).toContainText("Processing");
+  await expect(card("Orders to Handle")).toContainText("Preparing");
   await expect(card("Low-Stock Ingredients")).toBeVisible();
   await expect(card("Total Orders")).toHaveCount(0);
 
