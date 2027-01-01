@@ -58,6 +58,7 @@ import {
   attendancePath,
   formatLeaveDuration,
   getStatutoryLeaveName,
+  isChildLeave,
 } from "@/utils/attendance";
 import {
   getDataGridFilterSortParams,
@@ -324,10 +325,11 @@ const LeaveCases = ({
     ],
   );
 
-  const isParentalLeave = useCallback(
+  const needsChild = useCallback(
     (leaveTypeId: string) =>
-      leaveTypes.find(({ id }) => id === leaveTypeId)?.statutoryKind ===
-      "parental",
+      isChildLeave(
+        leaveTypes.find(({ id }) => id === leaveTypeId)?.statutoryKind,
+      ),
     [leaveTypes],
   );
 
@@ -337,10 +339,7 @@ const LeaveCases = ({
 
       return {
         assignChild:
-          canAssignChild &&
-          isParentalLeave(row.leaveTypeId) &&
-          !own &&
-          !row.childId,
+          canAssignChild && needsChild(row.leaveTypeId) && !own && !row.childId,
         delete: canDelete && !own && !row.usedMinutes,
         update: canUpdate && !own,
       };
@@ -351,7 +350,7 @@ const LeaveCases = ({
       canReviewOwn,
       canUpdate,
       employeeId,
-      isParentalLeave,
+      needsChild,
     ],
   );
 
@@ -622,7 +621,7 @@ const LeaveCases = ({
         renderCell: renderEmptyableCell,
         sortable: false,
         valueGetter: (value: string | null, row: AttendanceLeaveCase) =>
-          isParentalLeave(row.leaveTypeId)
+          needsChild(row.leaveTypeId)
             ? (parentalChildren.find((child) => child.id === value)?.label ??
               tAttendance("errors.parentalChildUnassigned"))
             : null,
@@ -645,7 +644,7 @@ const LeaveCases = ({
       handleAssignChild,
       handleDeleteLeaveCase,
       handleLeaveCaseDialog,
-      isParentalLeave,
+      needsChild,
       isSelectMode,
       leaveTypeOptions,
       numberFilterOperators,

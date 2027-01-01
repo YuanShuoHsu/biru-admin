@@ -45,6 +45,7 @@ import {
   attendancePath,
   formatLeaveDuration,
   getStatutoryLeaveName,
+  isChildLeave,
 } from "@/utils/attendance";
 import { fetcher } from "@/utils/fetcher";
 import { getErrorMessage } from "@/utils/errors";
@@ -61,15 +62,19 @@ type LeaveSpan = (typeof LEAVE_SPANS)[number];
 const LEAVE_REQUEST_HINTS: Partial<
   Record<
     AttendanceLeaveType["statutoryKind"],
-    "certified" | "menstrual" | "parental" | "sick"
+    "certified" | "childcare" | "menstrual" | "parental" | "sick"
   >
 > = {
+  childcare: "childcare",
   hospitalSick: "certified",
   menstrual: "menstrual",
   parental: "parental",
   pregnancyRest: "certified",
   sick: "sick",
 };
+
+const isWholeDayLeave = (leaveType?: AttendanceLeaveType) =>
+  !!leaveType?.calendarLeave || leaveType?.statutoryKind === "childcare";
 
 interface LeaveDialogProps {
   leaveCases: AttendanceLeaveCase[];
@@ -155,9 +160,10 @@ const LeaveDialog = ({
 
   const leaveType = leaveTypes.find(({ id }) => id === leaveTypeId);
 
-  const isAllDay = span === "allDay" || !!leaveType?.calendarLeave;
+  const wholeDaysOnly = isWholeDayLeave(leaveType);
+  const isAllDay = span === "allDay" || wholeDaysOnly;
 
-  const isParentalLeave = leaveType?.statutoryKind === "parental";
+  const needsLeaveCase = isChildLeave(leaveType?.statutoryKind);
 
   const leaveHint = leaveType && LEAVE_REQUEST_HINTS[leaveType.statutoryKind];
 
@@ -166,7 +172,7 @@ const LeaveDialog = ({
     !!startsAt &&
     !!endsAt &&
     new Date(endsAt) > new Date(startsAt) &&
-    (!isParentalLeave || !!leaveCaseId);
+    (!needsLeaveCase || !!leaveCaseId);
 
   const { data: estimate, error: estimateError } = useSWR(
     estimateReady
@@ -287,7 +293,7 @@ const LeaveDialog = ({
 
     if (
       span === "partial" &&
-      leaveTypes.find(({ id }) => id === value)?.calendarLeave
+      isWholeDayLeave(leaveTypes.find(({ id }) => id === value))
     ) {
       setSpan("allDay");
       setAllDayPeriod();
@@ -400,7 +406,7 @@ const LeaveDialog = ({
           {tAttendance(`leaveRequestHint.${leaveHint}`)}
         </Alert>
       )}
-      {(isParentalLeave || selectableLeaveCases.length > 0) && (
+      {(needsLeaveCase || selectableLeaveCases.length > 0) && (
         <TextField
           error={!!errors.leaveCaseId}
           fullWidth
@@ -411,7 +417,7 @@ const LeaveDialog = ({
               shouldValidate: isSubmitted,
             })
           }
-          required={isParentalLeave}
+          required={needsLeaveCase}
           select
           slotProps={{
             inputLabel: { shrink: true },
@@ -425,7 +431,7 @@ const LeaveDialog = ({
                 ) : (
                   <em>
                     {tAttendance(
-                      isParentalLeave
+                      needsLeaveCase
                         ? "leaveCase.placeholder"
                         : "leaveCase.new",
                     )}
@@ -436,10 +442,10 @@ const LeaveDialog = ({
           }}
           value={leaveCaseId}
         >
-          <MenuItem disabled={isParentalLeave} value="">
+          <MenuItem disabled={needsLeaveCase} value="">
             <em>
               {tAttendance(
-                isParentalLeave ? "leaveCase.placeholder" : "leaveCase.new",
+                needsLeaveCase ? "leaveCase.placeholder" : "leaveCase.new",
               )}
             </em>
           </MenuItem>
@@ -450,7 +456,7 @@ const LeaveDialog = ({
           ))}
         </TextField>
       )}
-      {!leaveType?.calendarLeave && (
+      {!wholeDaysOnly && (
         <ToggleButtonGroup
           exclusive
           fullWidth

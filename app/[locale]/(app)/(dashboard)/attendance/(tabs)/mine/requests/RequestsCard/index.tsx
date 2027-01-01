@@ -90,7 +90,7 @@ const getActions = (
   request: AttendanceRequest,
   terminated: boolean,
 ): RequestAction[] => {
-  const { endsAt, kind, parentalMode, status } = request;
+  const { earliestReturnsAt, endsAt, kind, status } = request;
 
   if (status !== "approved")
     return !terminated && isSwapInvitation(request)
@@ -108,7 +108,7 @@ const getActions = (
   if (kind !== "leave") return [];
 
   return [
-    ...(parentalMode && dayjs(endsAt).isAfter(dayjs())
+    ...(earliestReturnsAt && dayjs(endsAt).isAfter(dayjs())
       ? ["parentalReturn" as const]
       : []),
     "cancelLeave",

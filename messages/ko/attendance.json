@@ -139,7 +139,7 @@
   },
   "absent": "결근",
   "early": "조퇴",
-  "earlyParentalAgreed": "근속 6개월 이전 육아 휴직에 노사가 합의함",
+  "earlyParentalAgreed": "근속 6개월 이전 육아 휴직·육아 휴가에 노사가 합의함",
   "effectiveEvents": "적용 기록",
   "effectiveFrom": "적용 시작 월",
   "emergencyWork": "법정 휴일 긴급 근무",
@@ -272,7 +272,7 @@
     "otherStoreAttendancePending": "이 직원은 같은 날 다른 매장에서도 근무했으며, 그 매장에 완료되지 않은 출퇴근 기록이나 심사 대기 중인 신청 또는 근무 외 시간이 있습니다. 처리한 후 연장근로수당을 계산할 수 있습니다.",
     "overlappingLeaveAttendance": "휴가와 유급 근무 시간이 겹칩니다.",
     "parentalChildUnassigned": "자녀 연결이 필요합니다",
-    "parentalReturnPending": "대기 중인 복직 신청을 먼저 처리하세요.",
+    "parentalReturnPending": "대기 중인 조기 복귀 신청을 먼저 처리하세요.",
     "partTimeLadderRequiresPartTime": "단시간 등급은 주 40시간 미만 근무자에게만 적용됩니다.",
     "payrollBlocked": "금액 확인이나 게시 전에 처리할 항목이 있습니다",
     "payrollPeriodOpen": "급여 대상 월이 아직 종료되지 않았습니다.",
@@ -378,9 +378,20 @@
     "new": "새 사유(관리자 승인 시 한도 부여)"
   },
   "leaveCaseHint": {
-    "maternity": "종료일은 법정 일수로 자동 설정됩니다. 근속 6개월 이상은 임금 전액, 6개월 미만은 절반이며 근속 기간과 평균 임금으로 자동 계산됩니다.",
-    "parental": "육아 휴직은 자녀별로 관리하며 만 3세 생일까지, 최장 2년입니다. 근속 6개월 미만은 노사 합의가 필요합니다. 일급 설정은 필요하지 않습니다.",
-    "paternity": "배우자 검진과 출산 휴가는 합계 7일이며, 신청별로 검진 또는 출산 전후 적용 기간인지 확인하세요."
+    "calendarEnd": "종료일은 법정 일수로 자동 설정됩니다. 2027년 1월 1일에 기존 일수가 끝나지 않은 경우 다시 저장하면 새 일수가 적용됩니다.",
+    "calendarPay": "근속 6개월 이상은 임금 전액, 6개월 미만은 절반입니다. 근속 기간과 평균 임금으로 자동 계산됩니다.",
+    "childcareLimit": "자녀 1명당 60일이며 만 9세 전까지 사용할 수 있습니다. 만 3세 전에는 최대 30일입니다. 육아 휴직과 합쳐 최장 2년입니다.",
+    "childcarePay": "법적으로 임금을 지급할 의무는 없습니다. 지급하려면 휴가 종류에서 지급 비율을 설정하세요.",
+    "maternityPrenatal": "남은 산전 검진 휴가는 출산 휴가 직후에 사용할 수 있습니다. 출산 휴가를 조기에 종료한 경우에는 사용할 수 없습니다.",
+    "maternityReturn": "8주가 지나면 직원은 10일 전에 조기 복귀를 신청할 수 있습니다. 정당한 이유 없이 거부할 수 없습니다.",
+    "maternitySubsidy": "9주차부터의 임금은 고용주가 노동보험국에 보조금을 신청할 수 있습니다.",
+    "miscarriageSubsidy": "이 임금은 고용주가 노동보험국에 보조금을 신청할 수 있습니다.",
+    "parentalLimit": "자녀별로 관리하며 만 9세 전까지 사용할 수 있습니다. 육아 휴가와 합쳐 최장 2년입니다.",
+    "parentalPeriod": "1회 최소 30일이며 6개월 미만은 최대 4회입니다. 무급입니다.",
+    "parentalTenure": "근속 6개월 미만은 노사 합의가 필요합니다.",
+    "paternityLimit": "배우자 검진과 출산 휴가는 합계 14일이며 임금은 전액 지급됩니다. 검진 휴가는 임신 중에, 출산 휴가는 출산일을 포함한 전후 합계 60일 안에 사용합니다.",
+    "paternityTransition": "2027년 1월 1일 이전에 기존 7일을 모두 사용한 경우 추가되지 않습니다.",
+    "prenatalSubsidy": "5일을 초과한 임금은 고용주가 노동보험국에 보조금을 신청할 수 있습니다."
   },
   "leaveCases": {
     "actions": {
@@ -408,8 +419,9 @@
   },
   "leaveRequestHint": {
     "certified": "관리자가 의료 증빙을 확인합니다. 병가(입원 및 임신 안정 휴가 포함)는 연간 합계 30일까지 임금의 절반을 지급하며 초과분은 무급입니다.",
+    "childcare": "관리자가 부여한 한도를 선택하고 하루 단위로 신청하세요. 근무가 없는 날은 차감되지 않습니다. 자녀 1명당 60일, 만 3세 전에는 최대 30일입니다.",
     "menstrual": "생리 휴가는 월 1일이며 임금의 절반을 지급하고, 연간 처음 3일은 병가에 포함되지 않으며 4일째부터 병가 30일에 포함됩니다.",
-    "parental": "관리자가 부여한 한도를 선택하세요. 이 휴가는 하루 단위로 신청합니다.",
+    "parental": "관리자가 부여한 한도를 선택하고 하루 단위로 신청하세요. 1회 최소 30일이며, 더 짧은 기간은 육아 휴가를 이용하세요.",
     "sick": "병가(입원 및 임신 안정 휴가 포함)는 연간 합계 30일까지 임금의 절반을 지급하며 초과분은 무급입니다."
   },
   "leaveSpan": {
@@ -529,7 +541,7 @@
   "net": "실수령액",
   "no": "없음",
   "originalEvents": "원본 기록",
-  "originalLeavePeriod": "원래 휴직 기간",
+  "originalLeavePeriod": "원래 휴가 기간",
   "otherDeduction": "기타 확인된 공제({currency})",
   "overtimeAgreedFrom": {
     "label": "연장 근무 동의일",
@@ -556,6 +568,7 @@
   },
   "paydayNextMonth": "급여일이 다음 달",
   "paidPercent": "유급 비율(%)",
+  "maternityReturnHint": "가장 빠른 날짜는 {date}입니다. 조기에 종료하면 남은 일수와 사용하지 않은 산전 검진 휴가는 사용할 수 없습니다.",
   "parentalChild": "자녀",
   "parentalChildHint": "증빙을 확인한 고정 식별 번호를 입력하고 주민등록번호 전체는 입력하지 마세요",
   "parentalChildMissing": "이 직원은 자녀 정보가 없습니다. 먼저 「직원 관리」에서 추가하세요.",
@@ -575,15 +588,15 @@
   },
   "parentalContinuous": "연속 기간 신청",
   "parentalDaily": "일 단위 신청",
-  "parentalReturn": "조기 복직",
-  "parentalReturnHint": "이 날짜 시작 시 휴직이 종료됩니다",
+  "parentalReturn": "조기 복귀",
+  "parentalReturnHint": "이 날짜부터 다시 근무합니다",
   "parentalReturns": {
-    "label": "복직 신청",
-    "approved": "{name}의 조기 복직 신청을 승인했습니다",
-    "rejected": "{name}의 조기 복직 신청을 반려했습니다",
-    "withdrawn": "{name}의 조기 복직 신청을 철회했습니다",
-    "withdrawConfirm": "<bold>{name}</bold>의 조기 복직 신청을 철회할까요?",
-    "storeLabel": "모든 복직 신청"
+    "label": "복귀 신청",
+    "approved": "{name}의 조기 복귀 신청을 승인했습니다",
+    "rejected": "{name}의 조기 복귀 신청을 반려했습니다",
+    "withdrawn": "{name}의 조기 복귀 신청을 철회했습니다",
+    "withdrawConfirm": "<bold>{name}</bold>의 조기 복귀 신청을 철회할까요?",
+    "storeLabel": "모든 복귀 신청"
   },
   "payroll": {
     "label": "급여",
@@ -713,7 +726,7 @@
         "success": "{name} ({period}) 신청을 제출했습니다"
       },
       "return": {
-        "success": "{name} ({period}) 조기 복직을 신청했습니다"
+        "success": "{name} ({period}) 조기 복귀를 신청했습니다"
       },
       "approveSwap": {
         "confirm": "<bold>{name}</bold>님과 교환하는 데 동의하시겠습니까? 관리자가 승인하면 귀하는 <bold>{period}</bold>에, {name}님은 귀하의 {ownPeriod} 근무를 맡습니다.",
@@ -741,7 +754,7 @@
     "viewNotice": "통지 보기"
   },
   "requiresBalance": "잔여량 필요",
-  "returnsAt": "복직일",
+  "returnsAt": "복귀일",
   "revocationHint": "직원이 동의해야만 철회됩니다. 동의하지 않거나 답변하지 않으면 승인된 초과 근무가 그대로 유지됩니다.",
   "revocationNote": "철회 사유: {reason}",
   "revocationReason": "철회 사유",
@@ -1044,6 +1057,7 @@
     "label": "휴가 규칙",
     "names": {
       "annual": "연차",
+      "childcare": "육아 휴가",
       "familyCare": "가족 돌봄 휴가",
       "funeral3": "경조 휴가(증조부모/형제자매/배우자 조부모)",
       "funeral6": "경조 휴가(조부모/자녀/배우자 부모)",
@@ -1067,6 +1081,7 @@
     },
     "options": {
       "annual": "연차 (입사일 기준)",
+      "childcare": "육아 휴가(자녀 1명당 60일)",
       "custom": "사용자 정의 휴가",
       "familyCare": "가족 돌봄 휴가",
       "funeral3": "경조 휴가(증조부모/형제자매/배우자 조부모, 3일)",
@@ -1074,11 +1089,11 @@
       "funeral8": "경조 휴가(부모/배우자, 8일)",
       "hospitalSick": "입원 병가(암 외래 진료 포함)",
       "marriage": "결혼 휴가",
-      "maternity": "출산 휴가(8주)",
+      "maternity": "출산 휴가(14주)",
       "menstrual": "생리 휴가",
       "miscarriage28": "유산 휴가(임신 3개월 이상, 4주)",
-      "miscarriage5": "유산 휴가(임신 2개월 미만, 5일)",
-      "miscarriage7": "유산 휴가(임신 2–3개월, 1주)",
+      "miscarriage5": "유산 휴가(임신 2개월 미만, 10일)",
+      "miscarriage7": "유산 휴가(임신 2–3개월, 2주)",
       "parental": "육아 휴직(무급)",
       "paternity": "배우자 산전 검진 및 출산 휴가",
       "personal": "개인 휴가",
@@ -1444,7 +1459,7 @@
       "rejected": "인정 안 함"
     },
     "holidaySubstitutes": "공휴일 대체휴일 지정",
-    "parentalReturns": "육아휴직 조기 복직",
+    "parentalReturns": "휴가 중 조기 복귀",
     "documents": "허가증·건강 검진·교육",
     "workPermit": "취업 허가",
     "daysLeft": "{days}일 남음",

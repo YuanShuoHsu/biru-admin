@@ -312,7 +312,7 @@
     "required": "사용량은 필수입니다."
   },
   "returnsAt": {
-    "required": "복직일은 필수입니다."
+    "required": "복귀일은 필수입니다."
   },
   "revocationReason": {
     "required": "철회 사유는 필수입니다."

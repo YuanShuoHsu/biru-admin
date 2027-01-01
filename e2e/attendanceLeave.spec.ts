@@ -44,7 +44,7 @@ const open = (page: Page, path: string, slug: string) =>
 
 const startOfDay = (date: string) => new Date(at(date, "00:00")).toISOString();
 
-// 有一位子女、店主已核給 90 天育嬰留停的員工
+// 有一位子女、店主已核給 90 天育兒留停的員工
 const grantParentalLeave = async (
   storeAdmin: APIRequestContext,
   attendance: AttendanceApi,
@@ -528,11 +528,7 @@ test("an employee on parental leave withdraws, then gets an early return approve
     await askToReturn();
 
     await open(page, "pending", store.slug);
-    const item = pendingItemOf(
-      page,
-      "Early return from parental leave",
-      employee.name,
-    );
+    const item = pendingItemOf(page, "Early return from leave", employee.name);
     const dialog = await openFromRow(page, item, "Approve");
     await dialog.getByRole("button", { name: "Approve" }).click();
     await expect(
@@ -605,6 +601,80 @@ test("an employee applies for parental leave with the allowance granted for a ch
       startsAt: startOfDay(start),
       status: "pending",
     },
+  ]);
+  await staffPage.context().close();
+});
+
+test("an admin grants childcare leave and the employee takes one whole day", async ({
+  attendance,
+  browser,
+  employee,
+  page,
+  store,
+  storeAdmin,
+}) => {
+  test.slow();
+
+  const { url } = attendance;
+  const monday = addDays(rosterSunday(), 1);
+  await saveEmployee(storeAdmin, attendance, employee.request, {
+    hiredAt: at(addDays(today(), -800), "00:00"),
+  });
+  await attendance.createShifts([{ date: monday, employeeId: employee.id }]);
+  await json(
+    await storeAdmin.post(`${url}/children`, {
+      data: {
+        birthDate: at(addDays(today(), -100), "00:00"),
+        employeeId: employee.id,
+        label: "First",
+        reference: "Certificate",
+      },
+    }),
+  );
+
+  await test.step("grant 60 days until the ninth birthday", async () => {
+    await open(page, "leave/cases", store.slug);
+    const dialog = await openDialog(page, "Add event leave allowance");
+    await dialog.getByRole("combobox", { name: "Employee" }).click();
+    await page.getByRole("option", { name: employee.name }).click();
+    await dialog.getByRole("combobox", { name: "Leave type" }).click();
+    await page
+      .getByRole("option", { exact: true, name: "Childcare leave" })
+      .click();
+    await expect(dialog.getByText(/^60 days per child/)).toBeVisible();
+    await dialog.getByRole("combobox", { name: "Child" }).click();
+    await page.getByRole("option", { name: /^First/ }).click();
+    await dialog.getByRole("textbox", { name: "Reason" }).fill("Childcare");
+    await dialog.getByRole("button", { name: "Save" }).click();
+    await expect(dialog).toBeHidden();
+  });
+
+  const staffPage = await newStaffPage(browser, employee);
+  await open(staffPage, "mine/requests", store.slug);
+  const dialog = await openDialog(staffPage, "Request leave");
+  await dialog.getByRole("combobox", { name: "Leave type" }).click();
+  await staffPage
+    .getByRole("option", { exact: true, name: "Childcare leave" })
+    .click();
+  await expect(
+    dialog.getByRole("button", { name: "Part of a day" }),
+  ).toBeHidden();
+  await dialog.getByRole("combobox", { name: "Granted allowance" }).click();
+  await staffPage.getByRole("option", { name: / left$/ }).click();
+  await fillDate(staffPage, dialog, "Last day", dateDigits(monday));
+  await fillDate(staffPage, dialog, "First day", dateDigits(monday));
+  await dialog.getByRole("textbox", { name: "Reason" }).fill("Fever");
+  await dialog.getByRole("button", { name: "Submit request" }).click();
+  await expect(dialog).toBeHidden();
+
+  const [request] = await attendance.requests();
+  await json(
+    await storeAdmin.patch(`${url}/requests/${request.id}/review`, {
+      data: { status: "approved" },
+    }),
+  );
+  expect(await attendance.requests()).toMatchObject([
+    { leaveMinutes: 480, paidPercent: 0, status: "approved" },
   ]);
   await staffPage.context().close();
 });

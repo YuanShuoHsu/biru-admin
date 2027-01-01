@@ -312,7 +312,7 @@
     "required": "用量為必填。"
   },
   "returnsAt": {
-    "required": "復職日期為必填。"
+    "required": "恢復上班日期為必填。"
   },
   "revocationReason": {
     "required": "撤銷原因為必填。"

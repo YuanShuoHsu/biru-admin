@@ -933,6 +933,11 @@ export const formatClockedShift = (
     : formatPeriod(format, clockInAt, clockOutAt, style);
 };
 
+// 育兒留職停薪和育兒假以子女區分，要先由主管核給額度才能請
+export const isChildLeave = (
+  kind: AttendanceLeaveType["statutoryKind"] | null | undefined,
+) => kind === "parental" || kind === "childcare";
+
 export const getStatutoryLeaveName = (
   tAttendance: ReturnType<typeof useTranslations<"attendance">>,
   leaveType: {

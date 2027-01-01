@@ -139,7 +139,7 @@
   },
   "absent": "缺勤",
   "early": "早退",
-  "earlyParentalAgreed": "任職未滿六個月，已取得提前育嬰留停的勞資同意",
+  "earlyParentalAgreed": "任職未滿六個月，勞資雙方已同意提前請育兒留職停薪或育兒假",
   "effectiveEvents": "採計打卡",
   "effectiveFrom": "生效月份",
   "emergencyWork": "例假緊急出勤資料",
@@ -272,7 +272,7 @@
     "otherStoreAttendancePending": "員工當天也在其他門市上班，那邊還有班次未完成打卡、請假或申請未審核，或有排班外時數未審核，處理完才能計算加班費。",
     "overlappingLeaveAttendance": "請假與實際計薪時段重疊，請先修正。",
     "parentalChildUnassigned": "尚未確認子女歸戶",
-    "parentalReturnPending": "已有待審核的復職申請，請先處理。",
+    "parentalReturnPending": "已有待審核的提前恢復上班申請，請先處理。",
     "partTimeLadderRequiresPartTime": "部分工時級距只適用每週工時未滿 40 小時的員工。",
     "payrollBlocked": "有事情要先處理，才能確認金額或發給員工",
     "payrollPeriodOpen": "薪資月份尚未結束。",
@@ -378,9 +378,20 @@
     "new": "新事件，主管核准時核給額度"
   },
   "leaveCaseHint": {
-    "maternity": "結束日依法定天數自動帶出。任職滿 6 個月者工資照給、未滿 6 個月減半，系統依年資與平均工資自動計算。",
-    "parental": "育嬰留停依子女區分，期間至子女滿 3 歲止且最長 2 年；任職未滿 6 個月須先取得勞資同意。不需核定日薪。",
-    "paternity": "陪產檢與陪產假共用 7 日，請確認各次申請落在產檢或分娩前後的適用期間。"
+    "calendarEnd": "結束日依法定天數自動帶出。2027 年 1 月 1 日當天還沒請完原天數的，重新儲存就會改成新天數。",
+    "calendarPay": "任職滿 6 個月者工資照給，未滿 6 個月減半，系統依年資與平均工資自動計算。",
+    "childcareLimit": "每位子女 60 天，滿 3 歲前最多請 30 天，滿 9 歲前可以請；和育兒留職停薪合計最長 2 年。",
+    "childcarePay": "法律沒有規定要給薪。要給的話，請在假別設定給薪比例。",
+    "maternityPrenatal": "沒請完的產檢假可以接在產假後面請；產假提前結束的就不行。",
+    "maternityReturn": "滿 8 週後，員工可以在 10 天前申請提前恢復上班；沒有正當理由不能拒絕。",
+    "maternitySubsidy": "第 9 週起的工資，雇主可以向勞保局申請補助。",
+    "miscarriageSubsidy": "這筆工資雇主可以向勞保局申請補助。",
+    "parentalLimit": "依子女區分，滿 9 歲前可以請；和育兒假合計最長 2 年。",
+    "parentalPeriod": "每次至少 30 天，未滿 6 個月的最多 4 次；不給薪。",
+    "parentalTenure": "任職未滿 6 個月須先取得勞資同意。",
+    "paternityLimit": "陪產檢與陪產假共用 14 日，工資照給。陪產檢在懷孕期間請，陪產假在分娩當日和前後合計 60 日內請。",
+    "paternityTransition": "2027 年 1 月 1 日前已請完原本 7 日的不補。",
+    "prenatalSubsidy": "超過 5 日的工資，雇主可以向勞保局申請補助。"
   },
   "leaveCases": {
     "actions": {
@@ -408,8 +419,9 @@
   },
   "leaveRequestHint": {
     "certified": "須由主管查驗醫療證明。普通傷病假、住院傷病假、安胎休養假每年合計 30 日內工資折半，超過部分無薪。",
+    "childcare": "請先選擇主管核給的額度，以整天申請；沒排班的日子不扣。每位子女 60 天，滿 3 歲前最多 30 天。",
     "menstrual": "生理假每月 1 日、工資折半；每年前 3 日不併入病假，第 4 日起併入病假每年 30 日計算。",
-    "parental": "請先選擇主管核給的額度，以整天申請。",
+    "parental": "請先選擇主管核給的額度，以整天申請，每次至少 30 天。更短的請改請育兒假。",
     "sick": "普通傷病假、住院傷病假、安胎休養假每年合計 30 日內工資折半，超過部分無薪。"
   },
   "leaveSpan": {
@@ -427,7 +439,7 @@
   },
   "leaveTypeGroups": {
     "custom": "自訂",
-    "event": "婚喪、生育及育嬰",
+    "event": "婚喪、生育及育兒",
     "general": "一般假別"
   },
   "leaveTypes": {
@@ -529,7 +541,7 @@
   "net": "實領薪資",
   "no": "否",
   "originalEvents": "原始打卡",
-  "originalLeavePeriod": "原留停期間",
+  "originalLeavePeriod": "原請假期間",
   "otherDeduction": "其他核定扣款（{currency}）",
   "overtimeAgreedFrom": {
     "label": "延長工時同意日",
@@ -556,6 +568,7 @@
   },
   "paydayNextMonth": "發薪日在次月",
   "paidPercent": "給薪比例（%）",
+  "maternityReturnHint": "最早 {date}。提前結束後，剩下的天數不能再請，也不能再接著請產檢假。",
   "parentalChild": "子女",
   "parentalChildHint": "查驗證明後填寫固定識別編號，請勿輸入完整身分證號",
   "parentalChildMissing": "此員工尚無子女資料，請先到「員工管理」新增",
@@ -575,15 +588,15 @@
   },
   "parentalContinuous": "連續期間申請",
   "parentalDaily": "按日申請",
-  "parentalReturn": "提前復職",
-  "parentalReturnHint": "該日起不再留停",
+  "parentalReturn": "提前恢復上班",
+  "parentalReturnHint": "從這天起恢復上班",
   "parentalReturns": {
-    "label": "復職申請",
-    "approved": "已核准 {name} 的提前復職申請",
-    "rejected": "已駁回 {name} 的提前復職申請",
-    "withdrawn": "已撤回 {name} 的提前復職申請",
-    "withdrawConfirm": "確定要撤回 <bold>{name}</bold> 的提前復職申請嗎？",
-    "storeLabel": "所有復職申請"
+    "label": "恢復上班申請",
+    "approved": "已核准 {name} 的提前恢復上班申請",
+    "rejected": "已駁回 {name} 的提前恢復上班申請",
+    "withdrawn": "已撤回 {name} 的提前恢復上班申請",
+    "withdrawConfirm": "確定要撤回 <bold>{name}</bold> 的提前恢復上班申請嗎？",
+    "storeLabel": "所有恢復上班申請"
   },
   "payroll": {
     "label": "薪資",
@@ -713,7 +726,7 @@
         "success": "已送出 {name}（{period}）的申請"
       },
       "return": {
-        "success": "已送出 {name}（{period}）的提前復職申請"
+        "success": "已送出 {name}（{period}）的提前恢復上班申請"
       },
       "approveSwap": {
         "confirm": "確定同意和 <bold>{name}</bold> 換班嗎？主管核准後，您改上 <bold>{period}</bold>，{name} 改上您的 {ownPeriod}。",
@@ -741,7 +754,7 @@
     "viewNotice": "查看通知"
   },
   "requiresBalance": "需要休假額度",
-  "returnsAt": "復職日期",
+  "returnsAt": "恢復上班日期",
   "revocationHint": "員工同意後才會撤銷；不同意或沒有回覆，就照原本的加班進行。",
   "revocationNote": "撤銷原因：{reason}",
   "revocationReason": "撤銷原因",
@@ -1044,6 +1057,7 @@
     "label": "假別規則",
     "names": {
       "annual": "特別休假",
+      "childcare": "育兒假",
       "familyCare": "家庭照顧假",
       "funeral3": "喪假（曾祖父母／兄弟姊妹／配偶祖父母）",
       "funeral6": "喪假（祖父母／子女／配偶父母）",
@@ -1055,7 +1069,7 @@
       "miscarriage28": "流產假（妊娠滿 3 個月）",
       "miscarriage5": "流產假（妊娠未滿 2 個月）",
       "miscarriage7": "流產假（妊娠 2–3 個月）",
-      "parental": "育嬰留職停薪",
+      "parental": "育兒留職停薪",
       "paternity": "陪產檢及陪產假",
       "personal": "事假",
       "pregnancyRest": "安胎休養假",
@@ -1067,6 +1081,7 @@
     },
     "options": {
       "annual": "年資特休（週年制）",
+      "childcare": "育兒假（每位子女 60 日）",
       "custom": "自訂假別",
       "familyCare": "家庭照顧假",
       "funeral3": "喪假（曾祖父母／兄弟姊妹／配偶祖父母，3 日）",
@@ -1074,12 +1089,12 @@
       "funeral8": "喪假（父母／配偶，8 日）",
       "hospitalSick": "住院傷病假（含癌症門診）",
       "marriage": "婚假",
-      "maternity": "產假（8 週）",
+      "maternity": "產假（14 週）",
       "menstrual": "生理假",
       "miscarriage28": "流產假（妊娠滿 3 個月，4 週）",
-      "miscarriage5": "流產假（妊娠未滿 2 個月，5 日）",
-      "miscarriage7": "流產假（妊娠 2–3 個月，1 週）",
-      "parental": "育嬰留職停薪",
+      "miscarriage5": "流產假（妊娠未滿 2 個月，10 日）",
+      "miscarriage7": "流產假（妊娠 2–3 個月，2 週）",
+      "parental": "育兒留職停薪",
       "paternity": "陪產檢及陪產假",
       "personal": "事假",
       "pregnancyRest": "安胎休養假",
@@ -1444,7 +1459,7 @@
       "rejected": "不算"
     },
     "holidaySubstitutes": "國定假日要補哪一天",
-    "parentalReturns": "育嬰留停提前復職",
+    "parentalReturns": "請假中提前恢復上班",
     "documents": "證件、健檢和訓練",
     "workPermit": "工作許可",
     "daysLeft": "剩 {days} 天",

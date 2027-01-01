@@ -16,7 +16,7 @@ import { STORE_TIMEZONE } from "@/constants/timezone";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 
-import { TextField, Typography } from "@mui/material";
+import { Alert, TextField, Typography } from "@mui/material";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
@@ -53,6 +53,12 @@ const ReturnDialog = ({
 
   const returnFormSchema = useReturnFormSchema();
 
+  const earliestReturnsAt =
+    request.leaveTypeStatutoryKind === "parental"
+      ? null
+      : request.earliestReturnsAt;
+  const tomorrow = dayjs().tz(STORE_TIMEZONE).add(1, "day").startOf("day");
+
   const {
     control,
     formState: { errors, isSubmitted },
@@ -62,11 +68,10 @@ const ReturnDialog = ({
   } = useForm<ReturnForm>({
     defaultValues: {
       reason: "",
-      returnsAt: dayjs()
-        .tz(STORE_TIMEZONE)
-        .add(1, "day")
-        .startOf("day")
-        .toISOString(),
+      returnsAt:
+        earliestReturnsAt && dayjs(earliestReturnsAt).isAfter(tomorrow)
+          ? earliestReturnsAt
+          : tomorrow.toISOString(),
     },
     resolver: zodResolver(returnFormSchema),
   });
@@ -136,8 +141,16 @@ const ReturnDialog = ({
       <Typography>
         {date(request.startsAt)} – {date(request.endsAt)}
       </Typography>
+      {earliestReturnsAt && (
+        <Alert severity="info">
+          {tAttendance("maternityReturnHint", {
+            date: format.dateTime(new Date(earliestReturnsAt), "date"),
+          })}
+        </Alert>
+      )}
       <DatePicker
         label={tAttendance("returnsAt")}
+        minDate={earliestReturnsAt ? dayjs(earliestReturnsAt) : undefined}
         onChange={(date) =>
           setValue("returnsAt", toStoreDate(date), {
             shouldValidate: isSubmitted,

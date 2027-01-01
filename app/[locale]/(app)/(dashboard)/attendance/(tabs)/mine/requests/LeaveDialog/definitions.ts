@@ -3,6 +3,8 @@ import * as z from "zod";
 
 import type { AttendanceLeaveType } from "@/types/attendance";
 
+import { isChildLeave } from "@/utils/attendance";
+
 export const useLeaveFormSchema = (leaveTypes: AttendanceLeaveType[]) => {
   const tValidation = useTranslations("validation");
 
@@ -28,7 +30,7 @@ export const useLeaveFormSchema = (leaveTypes: AttendanceLeaveType[]) => {
       (data, ctx) => {
         const leaveType = leaveTypes.find(({ id }) => id === data.leaveTypeId);
 
-        if (leaveType?.statutoryKind === "parental" && !data.leaveCaseId)
+        if (isChildLeave(leaveType?.statutoryKind) && !data.leaveCaseId)
           ctx.addIssue({
             code: "custom",
             message: tValidation("leaveCase.notSelected"),
