@@ -13,6 +13,7 @@ test("hides the header while scrolling down and returns to the top", async ({
   page,
 }) => {
   await page.goto("/en/dashboard/today");
+  await page.waitForURL(/[?&]organization=/);
 
   const header = page.getByRole("banner");
   const backToTop = page.getByRole("button", { name: appBar.scrollToTop });
