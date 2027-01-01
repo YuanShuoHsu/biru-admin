@@ -38,7 +38,7 @@
   },
   "applicableOrganizationIds": {
     "itemHint": "单店独家的分类与商品，要只选该门店才会出现",
-    "placeholder": "请选择适用门店"
+    "placeholder": "请选择您的适用门店"
   },
   "code": {
     "label": "优惠码",

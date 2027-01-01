@@ -125,7 +125,7 @@
         },
         "servings": {
           "label": "Servings wasted",
-          "placeholder": "Please enter the servings wasted"
+          "placeholder": "Please enter your wasted servings"
         },
         "success": "Recorded waste of {name}",
         "title": "Record product waste"
@@ -134,7 +134,7 @@
         "autoWasted": "The system recently recorded expired stock as waste: {entries}. If you're throwing away the same lot, don't record it again, or it will be deducted twice.",
         "quantity": {
           "label": "Amount wasted",
-          "placeholder": "Please enter the amount wasted"
+          "placeholder": "Please enter your wasted amount"
         },
         "success": "Recorded waste of {name}",
         "title": "Record waste"
@@ -1033,7 +1033,7 @@
     "helperText": "Each takeaway drink sold deducts one packaging recipe, chosen by temperature, cup size and seal, and its cost is counted too. Create the packaging recipes under Recipes first, and add one straw to the sealing film ones. Dine-in drinks, customers' own cups and items without a serving temperature (such as bottled drinks) are not deducted.",
     "label": "Takeaway packaging",
     "recipeId": {
-      "placeholder": "Select a packaging recipe",
+      "placeholder": "Please select your packaging recipe",
       "unset": "Not set, nothing is deducted"
     }
   },
@@ -1087,7 +1087,7 @@
         "unsafe": "Unsafe ingredient",
         "other": "Other"
       },
-      "placeholder": "Please select a waste reason"
+      "placeholder": "Please select your waste reason"
     }
   },
   "transfers": {

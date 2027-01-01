@@ -40,7 +40,7 @@
     "includedPrice": {
       "helperText": "選到單點價更高的品項時補差額；填 0 代表照單點價加收，留空代表不補差額",
       "label": "套餐價已含的單點價",
-      "placeholder": "請輸入套餐價已含的單點價"
+      "placeholder": "請輸入您的套餐內含單點價"
     },
     "label": "套餐群組",
     "minSelectionCount": {
@@ -139,7 +139,7 @@
     "excludedModifierIds": {
       "helperText": "只列出已連結群組裡的選項；選了之後，顧客點這個品項時不能選",
       "label": "不提供的選項",
-      "placeholder": "請選擇選項"
+      "placeholder": "請選擇您的選項"
     },
     "fixedSpiceLevel": {
       "helperText": "辣度不能調整的辣味商品才選；選了就不能連結有辣度選項的群組",
@@ -171,7 +171,7 @@
     "suggestedPrice": {
       "helperText": "門市沒有自訂售價時使用",
       "label": "建議售價",
-      "placeholder": "請輸入建議售價"
+      "placeholder": "請輸入您的建議售價"
     }
   },
   "label": "商品目錄",
@@ -304,18 +304,18 @@
     "excludesModifierIds": {
       "helperText": "不能和這個選項一起選；雙向生效，對方不必再設定",
       "label": "不能一起選",
-      "placeholder": "請選擇選項"
+      "placeholder": "請選擇您的選項"
     },
     "label": "選項",
     "priceAdjustment": {
       "helperText": "門市沒有自訂加價時使用",
       "label": "建議加價",
-      "placeholder": "請輸入建議加價"
+      "placeholder": "請輸入您的建議加價"
     },
     "requiresModifierIds": {
       "helperText": "要先選了其中任一個選項，才能選這個選項",
       "label": "需先選擇",
-      "placeholder": "請選擇選項"
+      "placeholder": "請選擇您的選項"
     },
     "servingTemperatures": {
       "helperText": "只在品項選了這些供應溫度時可選；都不勾代表不限"
@@ -369,12 +369,12 @@
     },
     "description": {
       "label": "描述",
-      "placeholder": "請輸入分類描述"
+      "placeholder": "請輸入您的分類描述"
     },
     "label": "商品目錄分類",
     "name": {
       "label": "分類名稱",
-      "placeholder": "請輸入分類名稱"
+      "placeholder": "請輸入您的分類名稱"
     },
     "parent": {
       "label": "上層分類",

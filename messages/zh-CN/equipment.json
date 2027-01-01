@@ -17,7 +17,7 @@
   },
   "brand": {
     "label": "品牌",
-    "placeholder": "请输入设备品牌"
+    "placeholder": "请输入您的设备品牌"
   },
   "createdAt": "创建时间",
   "label": "门店设备",
@@ -48,7 +48,7 @@
   },
   "model": {
     "label": "型号",
-    "placeholder": "请输入设备型号"
+    "placeholder": "请输入您的设备型号"
   },
   "name": {
     "label": "设备名称",
@@ -56,7 +56,7 @@
   },
   "note": {
     "label": "备注",
-    "placeholder": "请输入备注"
+    "placeholder": "请输入您的备注"
   },
   "purchasedOn": {
     "label": "购入日期"

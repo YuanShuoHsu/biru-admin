@@ -17,7 +17,7 @@
   },
   "brand": {
     "label": "品牌",
-    "placeholder": "請輸入設備品牌"
+    "placeholder": "請輸入您的設備品牌"
   },
   "createdAt": "建立時間",
   "label": "門市設備",
@@ -48,7 +48,7 @@
   },
   "model": {
     "label": "型號",
-    "placeholder": "請輸入設備型號"
+    "placeholder": "請輸入您的設備型號"
   },
   "name": {
     "label": "設備名稱",
@@ -56,7 +56,7 @@
   },
   "note": {
     "label": "備註",
-    "placeholder": "請輸入備註"
+    "placeholder": "請輸入您的備註"
   },
   "purchasedOn": {
     "label": "購入日期"
