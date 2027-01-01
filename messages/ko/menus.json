@@ -360,7 +360,7 @@
         "helperText": "이 옵션을 선택한 항목과 추가 옵션의 수량을 합산합니다. 로그인한 회원은 당일 누적, 비로그인 고객은 주문별로 계산합니다"
       }
     },
-    "label": "옵션",
+    "label": "메뉴 옵션",
     "priceAdjustment": {
       "helperText": "{hasBrandPrice, select, true {비워 두면 브랜드를 따릅니다. 현재 추가 금액 {price}} other {비워 두면 브랜드를 따릅니다. 현재 추가 금액이 없습니다}}",
       "label": "추가 금액",
@@ -420,7 +420,7 @@
       },
       "status": "주문 메뉴"
     },
-    "label": "섹션",
+    "label": "메뉴 섹션",
     "name": {
       "label": "섹션 이름",
       "placeholder": "섹션 이름을 입력해 주세요"

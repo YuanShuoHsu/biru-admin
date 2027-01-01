@@ -52,7 +52,7 @@
       "required": "발견 일시는 필수입니다."
     },
     "existing": "이 로트의 처리 기록이 {count}건 있습니다. <link>처리 기록 보기</link>",
-    "label": "처리 기록",
+    "label": "문제 식자재 처리 기록",
     "maxLength": "{max}자를 초과할 수 없습니다.",
     "reason": {
       "label": "추적 사유"

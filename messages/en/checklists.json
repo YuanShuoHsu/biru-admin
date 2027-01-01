@@ -8,7 +8,7 @@
       "incomplete": "Not completed"
     },
     "from": "Start date",
-    "label": "History",
+    "label": "Checklist history",
     "outOfRange": {
       "with": "With items out of range",
       "without": "No items out of range"
@@ -111,6 +111,6 @@
   },
   "today": {
     "empty": "No checklists to fill in today",
-    "label": "Today"
+    "label": "Today's checklists"
   }
 }

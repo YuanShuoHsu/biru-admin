@@ -360,7 +360,7 @@
         "helperText": "以選了此選項的品項與加購份數合計；登入會員以當日累計計算，未登入的客人以每筆訂單計算"
       }
     },
-    "label": "選項",
+    "label": "菜單選項",
     "priceAdjustment": {
       "helperText": "{hasBrandPrice, select, true {留空時跟隨品牌，目前加價 {price}} other {留空時跟隨品牌，目前不加價}}",
       "label": "加價金額",
@@ -420,7 +420,7 @@
       },
       "status": "點餐菜單"
     },
-    "label": "分類",
+    "label": "菜單分類",
     "name": {
       "label": "分類名稱",
       "placeholder": "請輸入您的分類名稱"

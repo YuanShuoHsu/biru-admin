@@ -52,7 +52,7 @@
       "required": "発見日時は必須です。"
     },
     "existing": "このロットには対応記録が {count} 件あります。<link>対応記録を見る</link>",
-    "label": "対応記録",
+    "label": "問題のある食材の対応記録",
     "maxLength": "{max} 文字以内で入力してください。",
     "reason": {
       "label": "調査理由"

@@ -371,7 +371,7 @@
       "label": "描述",
       "placeholder": "请输入分类描述"
     },
-    "label": "分类",
+    "label": "商品目录分类",
     "name": {
       "label": "分类名称",
       "placeholder": "请输入分类名称"

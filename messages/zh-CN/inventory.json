@@ -52,7 +52,7 @@
       "required": "请填写发现时间。"
     },
     "existing": "这批已有 {count} 条处理记录，<link>查看处理记录</link>。",
-    "label": "处理记录",
+    "label": "问题食材处理记录",
     "maxLength": "不能超过 {max} 个字符。",
     "reason": {
       "label": "追查原因"

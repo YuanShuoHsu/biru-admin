@@ -8,7 +8,7 @@
       "incomplete": "未完成"
     },
     "from": "开始日期",
-    "label": "历史",
+    "label": "检查记录",
     "outOfRange": {
       "with": "有超出范围",
       "without": "没有超出范围"
@@ -111,6 +111,6 @@
   },
   "today": {
     "empty": "今天没有需要填写的检查表",
-    "label": "今天"
+    "label": "今日检查表"
   }
 }
