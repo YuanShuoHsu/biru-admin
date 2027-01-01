@@ -782,6 +782,25 @@ test("auto-schedules a week, marks what no one can cover and publishes the rest"
     await expect(shortStaffed).toBeVisible();
   });
 
+  await test.step("say when the short-staffed slot has already passed", async () => {
+    // https://playwright.dev/docs/clock#test-with-predefined-time
+    await page.clock.setSystemTime(
+      new Date(`${addDays(tuesday, 1)}T12:00:00+08:00`),
+    );
+    const publishing = await openDialog(
+      page,
+      "Publish drafts (1)",
+      "Publish drafts",
+    );
+    await expect(
+      publishing.getByText("1 short-staffed time slot has already started"),
+    ).toBeVisible();
+    await expect(publishing.getByRole("checkbox")).toHaveCount(0);
+    await publishing.getByRole("button", { name: "Cancel" }).click();
+    await expect(publishing).toBeHidden();
+    await page.clock.setSystemTime(new Date());
+  });
+
   await test.step("assign the short-staffed slot", async () => {
     const editing = page.getByRole("dialog", { name: "Edit draft" });
     const edit = page.getByRole("button", { name: /^Edit (event|shift)$/ });

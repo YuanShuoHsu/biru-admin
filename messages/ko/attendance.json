@@ -1407,6 +1407,8 @@
     "shortStaffedDeleted": "인원 부족 시간대를 삭제했습니다",
     "publishedOpen": "빈 근무 {count}건을 열었습니다",
     "openShortStaffed": "인원 부족 시간대 {count}개를 직원이 신청할 수 있게 열기",
+    "passedHint": "인원 부족 시간대 {count}개는 이미 시작되었거나 지나서 신청을 받지 않고 초안을 삭제합니다.",
+    "passedRemoved": "지난 인원 부족 시간대 {count}개를 삭제했습니다",
     "clear": "이번 주 초안 삭제",
     "keep": "초안 유지",
     "clearConfirm": "이번 주 초안 {count}건을 삭제할까요? 게시된 근무는 그대로 유지됩니다.",

@@ -1,4 +1,9 @@
-import { type APIRequestContext, type Page, expect } from "@playwright/test";
+import {
+  type APIRequestContext,
+  type Locator,
+  type Page,
+  expect,
+} from "@playwright/test";
 import dayjs from "dayjs";
 import timezonePlugin from "dayjs/plugin/timezone";
 import utc from "dayjs/plugin/utc";
@@ -476,6 +481,53 @@ test("shows what each supplier is owed and what is overdue", async ({
     "NT$200",
   ]);
   await expect(payableOf(page, "Bakery")).toHaveText(bakeryCells);
+});
+
+test("keeps what a colleague saved on a bill while it was open", async ({
+  page,
+  store: { slug },
+  storeAdmin,
+}) => {
+  const milk = await createIngredient(storeAdmin, slug, "Milk");
+  const { id: supplierId } = await createSupplier(storeAdmin, slug, "Dairy", [
+    milk.id,
+  ]);
+  const bill = { dueOn: daysFromNow(7), totalAmount: "300" };
+  const { id } = await createBill(storeAdmin, slug, { ...bill, supplierId });
+  const billUrl = `${billsUrl(slug)}/${id}`;
+
+  await openTab(page, "supplier-bills", slug);
+  const edit = () => openFromRow(page, billRow(page, "Unpaid"), "Edit bill");
+  const total = (dialog: Locator) =>
+    dialog.getByRole("textbox", { name: "Total including tax" });
+
+  const outdated = await edit();
+  await total(outdated).fill("250");
+  const saved = await storeAdmin.put(billUrl, {
+    data: { ...bill, note: "Recounted", receiptIds: [], taxAmount: "0" },
+  });
+  expect(saved.ok(), await saved.text()).toBe(true);
+  await outdated.getByRole("button", { name: "Confirm" }).click();
+  await expect(
+    page.getByText("This bill changed after you opened it"),
+  ).toBeVisible();
+  expect(await getJson<SupplierBill>(storeAdmin, billUrl)).toMatchObject({
+    note: "Recounted",
+    totalAmount: "300.00",
+  });
+
+  await outdated.getByRole("button", { name: "Cancel" }).click();
+  await expect(outdated).toBeHidden();
+  const reopened = await edit();
+  await expect(reopened.getByRole("textbox", { name: "Note" })).toHaveValue(
+    "Recounted",
+  );
+  await total(reopened).fill("250");
+  await confirmDialog(page, "Edit bill");
+  expect(await getJson<SupplierBill>(storeAdmin, billUrl)).toMatchObject({
+    note: "Recounted",
+    totalAmount: "250.00",
+  });
 });
 
 test("marks a bill as unpaid again, deletes it and restores it", async ({

@@ -3480,7 +3480,7 @@ export interface paths {
     put?: never;
     /**
      * 發布班表草稿
-     * @description 依排班規則檢查後建立正式班次、移除草稿並通知有班的員工；任一筆不通過則整批不發布。dryRun 只檢查。
+     * @description 依排班規則檢查後建立正式班次、移除草稿並通知有班的員工；任一筆不通過則整批不發布。缺人的草稿改開成空班，已經開始的時段只移除草稿。dryRun 只檢查。
      */
     post: operations["AttendanceShiftDraftsController_publishDrafts"];
     delete?: never;
@@ -5704,7 +5704,7 @@ export interface paths {
     delete?: never;
     options?: never;
     head?: never;
-    /** 設定門市尚未開幕與開幕日；開幕日前還有訂位時回 409 */
+    /** 設定門市尚未開幕與開幕日；開幕日前還有自取訂單或訂位時回 409 */
     patch: operations["OrganizationOpeningController_update"];
     trace?: never;
   };
@@ -14250,6 +14250,8 @@ export interface components {
       /** @description 從呼叫者所在的共享點餐單送單：品項取自共享點餐單，呼叫者須持有有效的結帳鎖定 */
       sharedCart?: boolean;
       tableNumber?: number;
+      /** @description 上一次沒收到回應、之後改過購物車而換掉的 Idempotency-Key；那張訂單其實已成立就回 409 orderAlreadyPlaced，不再多下一張 */
+      unconfirmedIdempotencyKey?: string;
     };
     CreateOrderInvoiceDto: {
       /** @description 個人發票帶載具時必填：手機條碼為 / 加 7 碼，自然人憑證為 2 碼大寫英文加 14 碼數字 */
@@ -17812,6 +17814,7 @@ export interface components {
       | "notAwaitingPayment"
       | "onlinePaymentNotRequired"
       | "orderAlreadyPaid"
+      | "orderAlreadyPlaced"
       | "orderDetailNotPrintable"
       | "orderExportTooLarge"
       | "orderItemNotFound"
@@ -24244,6 +24247,11 @@ export interface components {
        */
       dueOn?: string | null;
       /**
+       * Format: date-time
+       * @description 畫面讀到的 updatedAt；帳單之後被改過就回 409 supplierBillModified
+       */
+      expectedUpdatedAt?: string;
+      /**
        * @description 實際申報的期別（該期第一個月，單數月）；省略時為發票日期所在的期別
        * @example 2026-11
        */
@@ -28890,7 +28898,10 @@ export interface operations {
   IngredientsController_createWaste: {
     parameters: {
       query?: never;
-      header?: never;
+      header?: {
+        /** @description 同一次報廢重試請帶同一把鍵，重送會回傳第一次的結果 */
+        "Idempotency-Key"?: string;
+      };
       path: {
         ingredientId: string;
       };
@@ -36950,7 +36961,10 @@ export interface operations {
   OrganizationInventoryController_createIngredientBatch: {
     parameters: {
       query?: never;
-      header?: never;
+      header?: {
+        /** @description 同一次製作重試請帶同一把鍵，重送會回傳第一次的結果 */
+        "Idempotency-Key"?: string;
+      };
       path: {
         ingredientId: string;
         organizationSlug: string;
@@ -37943,7 +37957,10 @@ export interface operations {
   OrganizationInventoryController_createProductWaste: {
     parameters: {
       query?: never;
-      header?: never;
+      header?: {
+        /** @description 同一次報廢重試請帶同一把鍵，重送會回傳第一次的結果 */
+        "Idempotency-Key"?: string;
+      };
       path: {
         organizationSlug: string;
       };
@@ -50296,6 +50313,7 @@ export const orderErrorCodeValues: ReadonlyArray<
   "notAwaitingPayment",
   "onlinePaymentNotRequired",
   "orderAlreadyPaid",
+  "orderAlreadyPlaced",
   "orderDetailNotPrintable",
   "orderExportTooLarge",
   "orderItemNotFound",

@@ -349,6 +349,35 @@ test.describe("as a store member", () => {
       inventoryLevel: { value: 5 },
       price: "100.00",
     });
+
+    const emptied = await openRowDialog(page, name, "Edit listing");
+    await emptied
+      .getByRole("textbox", { name: "Inventory quantity" })
+      .fill("0");
+    await confirmDialog(page, "Edit listing");
+    await expect(rowOf(page, name)).toContainText("Sold out");
+
+    const needsQuantity = "None are left. Enter the new remaining quantity";
+    await page.goto(listingsPath(name));
+    await expect(serving).toBeEnabled();
+    await expect(async () => {
+      await serving.click({ timeout: 1_000 });
+      await expect(page.getByText(needsQuantity).first()).toBeVisible({
+        timeout: 2_000,
+      });
+    }).toPass();
+    await expect(serving).not.toBeChecked();
+
+    await page.goto(listingsPath(name));
+    const refilled = await openRowDialog(page, name, "Edit listing");
+    await choose(page, refilled, "Availability", "In stock");
+    await refilled.getByRole("button", { name: "Confirm" }).click();
+    await expect(refilled.getByText(needsQuantity)).toBeVisible();
+    await refilled
+      .getByRole("textbox", { name: "Inventory quantity" })
+      .fill("4");
+    await confirmDialog(page, "Edit listing");
+    await expect(rowOf(page, name)).toContainText("In stock");
   });
 
   test("marks a modifier as sold out and brings it back", async ({

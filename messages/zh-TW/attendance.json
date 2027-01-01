@@ -1407,6 +1407,8 @@
     "shortStaffedDeleted": "已刪除缺人時段",
     "publishedOpen": "已開放 {count} 個空班",
     "openShortStaffed": "把 {count} 個缺人時段開放給員工認領",
+    "passedHint": "{count} 個缺人時段已經開始或過了，不會開放認領，草稿會一起移除。",
+    "passedRemoved": "已移除 {count} 個過了的缺人時段",
     "clear": "清除本週草稿",
     "keep": "保留草稿",
     "clearConfirm": "確定要刪除本週的 {count} 個草稿嗎？已發布的班次不受影響。",

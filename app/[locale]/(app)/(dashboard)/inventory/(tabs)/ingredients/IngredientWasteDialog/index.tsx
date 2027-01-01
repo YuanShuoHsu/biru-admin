@@ -3,7 +3,7 @@
 import dayjs from "dayjs";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
-import { type BaseSyntheticEvent } from "react";
+import { type BaseSyntheticEvent, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { NumericFormat } from "react-number-format";
 import useSWR from "swr";
@@ -33,6 +33,7 @@ import type {
 } from "@/types/inventory";
 
 import { getErrorMessage } from "@/utils/errors";
+import type { FetchError } from "@/utils/fetcher";
 import { localize } from "@/utils/locale";
 
 const RECENT_AUTO_WASTE_DAYS = 3;
@@ -55,6 +56,8 @@ const IngredientWasteDialog = ({
   const tInventory = useTranslations("inventory");
 
   const warnShortfalls = useShortfallWarning();
+
+  const [idempotencyKey] = useState(() => crypto.randomUUID());
 
   const ingredientWasteFormSchema = useIngredientWasteFormSchema();
   const {
@@ -87,7 +90,10 @@ const IngredientWasteDialog = ({
       const { data } = await apiClient.POST(
         "/api/ingredients/{ingredientId}/waste",
         {
-          params: { path: { ingredientId: ingredient.id } },
+          params: {
+            header: { "Idempotency-Key": idempotencyKey },
+            path: { ingredientId: ingredient.id },
+          },
           body: {
             note: values.note || null,
             quantity: values.quantity,
@@ -110,7 +116,13 @@ const IngredientWasteDialog = ({
     } catch (error) {
       enqueueSnackbar(getErrorMessage(error), { variant: "error" });
 
-      setDialog({ confirmLoading: false });
+      if (
+        (error as FetchError).info?.code === "submissionIdempotencyConflict"
+      ) {
+        closeDialog();
+
+        mutate();
+      } else setDialog({ confirmLoading: false });
     }
   };
 
