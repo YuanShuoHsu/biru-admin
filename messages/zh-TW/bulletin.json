@@ -3,7 +3,7 @@
   "announcements": {
     "label": "店內公告",
     "allRead": "公告都看完了。",
-    "brandWide": "所有門市",
+    "brandWide": "全部門市",
     "clockInTitle": "有公告還沒看",
     "empty": "目前沒有公告。",
     "markRead": "我知道了",
@@ -65,7 +65,7 @@
     "label": "公告管理",
     "actions": "操作",
     "audience": {
-      "allStores": "所有門市",
+      "allStores": "全部門市",
       "deletedTeam": "已刪除的組別",
       "hint": "都不選就是發給全店。",
       "label": "對象",
@@ -85,14 +85,14 @@
     "readNotRequired": "不需確認",
     "remove": {
       "confirm": "確定要刪除公告「<bold>{title}</bold>」嗎？已讀紀錄也會一起刪除。",
-      "confirmBrandWide": "確定要刪除公告「<bold>{title}</bold>」嗎？所有門市都會看不到，已讀紀錄也會一起刪除。",
+      "confirmBrandWide": "確定要刪除公告「<bold>{title}</bold>」嗎？全部門市都會看不到，已讀紀錄也會一起刪除。",
       "success": "已刪除公告",
       "title": "刪除公告"
     },
     "requestReread": "請大家重新確認",
     "requestRereadHint": "內容有重要更改時開啟，看過的人會再次收到提醒。",
     "requiresRead": "需要按「我知道了」",
-    "sendToAllStores": "發給所有門市（含之後新開的店）",
+    "sendToAllStores": "發給全部門市（含之後新開的店）",
     "startsOn": "開始日期",
     "status": {
       "label": "狀態",
@@ -118,7 +118,7 @@
     "notPublished": "守則還沒發布，員工看不到。確認下面的內容後按「發布」。",
     "publish": {
       "changes": "這次會發布以下更改：",
-      "first": "第一次發布，所有門市的員工都要看完並確認。",
+      "first": "第一次發布，全部門市的員工都要看完並確認。",
       "label": "發布",
       "orderOnly": "這次只更改段落順序。",
       "requiresRead": "請所有人重新確認",

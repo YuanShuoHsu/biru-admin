@@ -15,7 +15,7 @@
     "deletedAt": "刪除時間",
     "deletedBy": "刪除者",
     "deletedByEmail": "刪除者信箱",
-    "organization": "店家",
+    "organization": "門市",
     "related": "相關資料",
     "resource": "類型",
     "target": "名稱"
@@ -64,7 +64,7 @@
     "modifier_group": "選項群組",
     "offer": "品項價格",
     "operating_cost": "固定成本",
-    "organization": "店家",
+    "organization": "門市",
     "payroll_earning_type": "獎金和津貼項目",
     "partner": "合作對象",
     "partner_commission_plan": "分潤方案",

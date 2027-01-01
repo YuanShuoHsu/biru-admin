@@ -370,7 +370,7 @@
   "late": "遲到",
   "missingClockOut": "未打下班卡",
   "latitude": {
-    "label": "店家緯度"
+    "label": "門市緯度"
   },
   "leaveCase": {
     "label": "核給額度",
@@ -471,9 +471,9 @@
     }
   },
   "locationError": "無法取得定位，請確認定位權限；無法打卡時可提出補卡申請。",
-  "locationHint": "所有打卡都需要允許定位並連接店家指定網路。",
+  "locationHint": "所有打卡都需要允許定位並連接門市指定網路。",
   "longitude": {
-    "label": "店家經度"
+    "label": "門市經度"
   },
   "makeupEndsAt": "補假結束",
   "makeupStartsAt": "補假開始",
@@ -1295,7 +1295,7 @@
     "period": "所得所屬期間",
     "recipient": "所得人",
     "print": "列印",
-    "noMine": "目前沒有已結束年度的扣繳憑單。若該年度有領薪資，請店家確認已填寫申報單位資料，以及你的申報資料。",
+    "noMine": "目前沒有已結束年度的扣繳憑單。若該年度有領薪資，請門市確認已填寫申報單位資料，以及你的申報資料。",
     "certificateTitle": "{year} 年度各類所得扣繳暨免扣繳憑單",
     "amountSummary": "給付總額 {total}、扣繳稅額 {tax}、給付淨額 {net}",
     "formats": {

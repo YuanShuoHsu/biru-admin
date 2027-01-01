@@ -37,8 +37,8 @@
     }
   },
   "applicableOrganizationIds": {
-    "itemHint": "单店独家的分类与商品，要只选该店家才会出现",
-    "placeholder": "请选择适用店家"
+    "itemHint": "单店独家的分类与商品，要只选该门店才会出现",
+    "placeholder": "请选择适用门店"
   },
   "code": {
     "label": "优惠码",
@@ -126,9 +126,9 @@
   },
   "notInCatalog": "{name}（不在品牌目录）",
   "organizationScope": {
-    "all": "全部店家",
+    "all": "全部门店",
     "exclusive": "本店专属",
-    "label": "适用店家",
+    "label": "适用门店",
     "shared": "多店联合"
   },
   "perUserLimit": {

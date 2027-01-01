@@ -37,8 +37,8 @@
     }
   },
   "applicableOrganizationIds": {
-    "itemHint": "單店獨家的分類與品項，要只選該店家才會出現",
-    "placeholder": "請選擇適用店家"
+    "itemHint": "單店獨家的分類與品項，要只選該門市才會出現",
+    "placeholder": "請選擇適用門市"
   },
   "code": {
     "label": "優惠碼",
@@ -126,9 +126,9 @@
   },
   "notInCatalog": "{name}（不在品牌目錄）",
   "organizationScope": {
-    "all": "全部店家",
+    "all": "全部門市",
     "exclusive": "本店專屬",
-    "label": "適用店家",
+    "label": "適用門市",
     "shared": "多店聯合"
   },
   "perUserLimit": {

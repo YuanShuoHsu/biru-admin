@@ -189,7 +189,7 @@
     "invalid": "保險證號須為 8 碼數字加 1 碼大寫英文字母。"
   },
   "latitude": {
-    "required": "店家緯度為必填。"
+    "required": "門市緯度為必填。"
   },
   "leaveCase": {
     "notSelected": "請選擇您的核給額度。"
@@ -206,7 +206,7 @@
     "required": "請填寫多語言文字。"
   },
   "longitude": {
-    "required": "店家經度為必填。"
+    "required": "門市經度為必填。"
   },
   "makeupEndsAt": {
     "afterMakeupStartsAt": "補假結束必須晚於補假開始。",
