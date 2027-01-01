@@ -362,6 +362,7 @@ const FIELD_LABEL_KEYS = {
   member: "field.member",
   closedAt: "field.closedAt",
   comingSoon: "field.comingSoon",
+  driveThruEnabled: "field.driveThruEnabled",
   openingDate: "field.openingDate",
   actionLabel: "field.actionLabel",
   actionPath: "field.actionPath",

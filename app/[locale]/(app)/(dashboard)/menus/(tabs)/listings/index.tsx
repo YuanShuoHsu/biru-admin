@@ -92,6 +92,7 @@ interface MenusListingsProps {
   canViewAuditLog?: boolean;
   canViewRecipe?: boolean;
   canWrite?: boolean;
+  driveThruEnabled?: boolean;
   filterField?: StoreCatalogItemFilterField;
   filterOperator?: FilterOperator;
   filterValue?: string;
@@ -114,6 +115,7 @@ const MenusListings = ({
   canViewAuditLog = false,
   canViewRecipe = false,
   canWrite = false,
+  driveThruEnabled = true,
   filterField,
   filterOperator,
   filterValue,
@@ -256,6 +258,7 @@ const MenusListings = ({
             canEditPrice={canEditPrice}
             canWrite={canWrite}
             catalogItem={catalogItem}
+            driveThruEnabled={driveThruEnabled}
             mutate={mutate}
             openingHours={openingHours}
           />
@@ -264,7 +267,15 @@ const MenusListings = ({
         open: true,
         title: tMenus("listings.actions.createListing.title"),
       }),
-    [canEditPrice, canWrite, mutate, openingHours, setDialog, tMenus],
+    [
+      canEditPrice,
+      canWrite,
+      driveThruEnabled,
+      mutate,
+      openingHours,
+      setDialog,
+      tMenus,
+    ],
   );
 
   const handleUpdateListing = useCallback(
@@ -279,6 +290,7 @@ const MenusListings = ({
               canEditPrice={canEditPrice}
               canWrite={canWrite}
               catalogItem={catalogItem}
+              driveThruEnabled={driveThruEnabled}
               item={item}
               mutate={mutate}
               openingHours={openingHours}
@@ -292,7 +304,15 @@ const MenusListings = ({
         enqueueSnackbar(getErrorMessage(error), { variant: "error" });
       }
     },
-    [canEditPrice, canWrite, mutate, openingHours, setDialog, tMenus],
+    [
+      canEditPrice,
+      canWrite,
+      driveThruEnabled,
+      mutate,
+      openingHours,
+      setDialog,
+      tMenus,
+    ],
   );
 
   const columns = useMemo<GridColDef[]>(

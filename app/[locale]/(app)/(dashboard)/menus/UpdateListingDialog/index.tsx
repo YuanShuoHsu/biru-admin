@@ -44,6 +44,7 @@ import type { ApiOrderMode } from "@/types/orderMode";
 
 import { getErrorMessage } from "@/utils/errors";
 import { localize } from "@/utils/locale";
+import { getStoreOrderModes } from "@/utils/orderModes";
 
 const StyledGrid = styled(Grid)({
   width: "100%",
@@ -54,6 +55,7 @@ interface UpdateListingDialogProps {
   canEditPrice: boolean;
   canWrite: boolean;
   catalogItem?: StoreCatalogItem;
+  driveThruEnabled: boolean;
   item?: MenuItemType;
   mutate: () => void;
   openingHours?: string | null;
@@ -63,6 +65,7 @@ const UpdateListingDialog = ({
   canEditPrice,
   canWrite,
   catalogItem,
+  driveThruEnabled,
   item,
   mutate,
   openingHours,
@@ -83,7 +86,7 @@ const UpdateListingDialog = ({
   const name = localize(catalogItem?.name ?? item?.name, locale);
   const suggestedPrice = catalogItem?.suggestedPrice;
 
-  const listingFormSchema = useListingFormSchema();
+  const listingFormSchema = useListingFormSchema(driveThruEnabled);
   const {
     control,
     formState: { dirtyFields, errors },
@@ -295,7 +298,7 @@ const UpdateListingDialog = ({
             shouldDirty: true,
           })
         }
-        options={orderModeValues.map((value) => ({
+        options={getStoreOrderModes(driveThruEnabled).map((value) => ({
           children: null,
           label: tOrder(`mode.${value}.label`),
           value,

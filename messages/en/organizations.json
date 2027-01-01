@@ -250,7 +250,14 @@
     },
     "download": "Download",
     "driveThru": {
-      "label": "Drive-thru ordering QR code"
+      "disabled": "This store doesn't have a Meow-thru and doesn't accept Meow-thru orders.",
+      "enabled": {
+        "helperText": "When turned off, the Meow-thru QR code stops taking orders immediately, and lines about the Meow-thru in the brand dining guidelines no longer appear for this store. Orders already placed are still prepared.",
+        "label": "This store has a Meow-thru"
+      },
+      "label": "Meow-thru ordering QR code",
+      "success": "Meow-thru settings updated for {name}",
+      "update": "Set up Meow-thru"
     },
     "invoicePrinter": {
       "credentialsNotice": "The password is shown only once. Enter it on the printer now.",
@@ -317,7 +324,7 @@
         "off": "Off",
         "on": "On"
       },
-      "description": "When preparation of a takeout order (counter, pickup, or drive-thru) starts, one label is printed for each cup or portion to stick on it. Dine-in orders aren't labeled.",
+      "description": "When preparation of a takeout order (counter, pickup, or Meow-thru) starts, one label is printed for each cup or portion to stick on it. Dine-in orders aren't labeled.",
       "heightMm": "Label height (mm)",
       "label": "Takeout labels",
       "previewAlt": "Label preview",
@@ -342,14 +349,14 @@
       "waitlist": "Print waitlist card"
     },
     "qrSecret": {
-      "description": "Only replace QR codes if they have leaked, for example if someone photographed one and posted it online. Replacing them immediately invalidates every printed table, counter, drive-thru, and waitlist QR code, so print and put up new ones. Customers who already scanned will need to scan again.",
+      "description": "Only replace QR codes if they have leaked, for example if someone photographed one and posted it online. Replacing them immediately invalidates every printed table, counter, Meow-thru, and waitlist QR code, so print and put up new ones. Customers who already scanned will need to scan again.",
       "label": "Replace QR codes",
       "neverRotated": "Never replaced",
       "restore": "Restore previous codes",
       "restoreConfirm": "QR codes printed before the last replacement will work again, and the current ones will stop working immediately. Restore the previous codes?",
       "restoreSuccess": "Previous QR codes restored",
       "rotate": "Replace QR codes",
-      "rotateConfirm": "Every printed table, counter, drive-thru, and waitlist QR code will stop working immediately. Print and put up the new ones; customers can't order or join the waitlist by scanning until you do. If this was a mistake, you can restore the previous codes. Replace QR codes?",
+      "rotateConfirm": "Every printed table, counter, Meow-thru, and waitlist QR code will stop working immediately. Print and put up the new ones; customers can't order or join the waitlist by scanning until you do. If this was a mistake, you can restore the previous codes. Replace QR codes?",
       "rotateSuccess": "QR codes replaced. Print and put up the new ones.",
       "rotatedAt": "Last replaced"
     },

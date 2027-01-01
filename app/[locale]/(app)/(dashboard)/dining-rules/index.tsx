@@ -51,6 +51,8 @@ const DiningRules = ({ diningRules }: DiningRulesProps) => {
         <br />
         {tMenus("diningRules.brand.wifiNote")}
         <br />
+        {tMenus("diningRules.brand.driveThruNote")}
+        <br />
         {tMenus("diningRules.brand.reservationNote")}
       </Alert>
       <DetailsCard

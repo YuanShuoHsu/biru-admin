@@ -73,6 +73,7 @@ interface MenusListingsContentProps {
   canViewAuditLog: boolean;
   canViewRecipe: boolean;
   canWrite: boolean;
+  driveThruEnabled: boolean;
   filterField?: StoreCatalogItemFilterField;
   filterOperator?: FilterOperator;
   filterValue?: string;
@@ -220,6 +221,7 @@ const MenusListingsPage = async ({
         canViewAuditLog={canViewAuditLog}
         canViewRecipe={canViewRecipe}
         canWrite={canWrite}
+        driveThruEnabled={organizationDetail?.driveThruEnabled ?? true}
         filterField={filterField}
         filterOperator={filterOperator}
         filterValue={filterValue}

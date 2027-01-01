@@ -41,6 +41,7 @@
   },
   "diningRules": {
     "brand": {
+      "driveThruNote": "Lines about the Meow-thru only appear for stores that have it turned on.",
       "edit": "Edit brand guidelines",
       "intro": "Write them once for every store. They appear at the top of the ordering page and on the printed in-store notice.",
       "ownNote": "Stores that wrote their own guidelines won't change.",

@@ -77,6 +77,55 @@ test("makes table and counter QR codes, replaces them and brings the old ones ba
   await guest.dispose();
 });
 
+test("turns the Meow-thru on and off, and only takes orders while it is on", async ({
+  page,
+  playwright,
+  store,
+}) => {
+  await openInStore(page, store.slug);
+  const driveThru = cardOf(page, "Meow-thru ordering QR code");
+  const orderUrl = driveThru.getByText(/^https?:\/\//);
+  const toggle = async () => {
+    const dialog = await openDialog(page, "Set up Meow-thru");
+    await expect(dialog.getByText(store.name, { exact: true })).toBeVisible();
+    await dialog
+      .getByRole("switch", { name: "This store has a Meow-thru" })
+      .click();
+    await confirmDialog(page, "Set up Meow-thru");
+  };
+
+  await expect(
+    driveThru.getByText("This store doesn't have a Meow-thru", {
+      exact: false,
+    }),
+  ).toBeVisible();
+  await expect(orderUrl).toHaveCount(0);
+
+  await toggle();
+  await expect(orderUrl).toBeVisible();
+  const modeToken =
+    new URL((await orderUrl.textContent()) ?? "").searchParams.get(
+      "modeToken",
+    ) ?? "";
+
+  const guest = await playwright.request.newContext();
+  const accepts = async () => {
+    const scanned = await guest.get(
+      `${API_URL}/api/organizations/${store.slug}/order-qr?${new URLSearchParams({ mode: "driveThru", modeToken })}`,
+      { maxRedirects: 0 },
+    );
+
+    return scanned.headers()["set-cookie"] !== undefined;
+  };
+  expect(await accepts()).toBe(true);
+
+  await toggle();
+  await expect(orderUrl).toHaveCount(0);
+  expect(await accepts()).toBe(false);
+
+  await guest.dispose();
+});
+
 test("adds, renames and deletes a kitchen station", async ({ page, store }) => {
   await openInStore(page, store.slug);
   const card = cardOf(page, "Kitchen stations");
