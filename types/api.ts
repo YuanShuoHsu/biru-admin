@@ -10226,6 +10226,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/users/me/vouchers/unseen": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 「我的券」裡還沒看過的券 */
+    get: operations["MyVouchersController_findUnseen"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/users/me/vouchers/viewed": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 記錄已查看「我的券」 */
+    post: operations["MyVouchersController_markViewed"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/users/stats": {
     parameters: {
       query?: never;
@@ -17324,6 +17358,10 @@ export interface components {
       /** @description 換來這張券的預約訂單還能自行取消，要等開始製作後才能用；沒有這種訂單時為 false */
       heldByOrder: boolean;
       id: string;
+      /** @description 還能用，且剩 7 天內到期 */
+      isExpiringSoon: boolean;
+      /** @description 還能用，且是上次查看「我的券」之後才拿到的 */
+      isNew: boolean;
       /** @description 沒用過的新客優惠現在不能用的原因：firstPurchaseCompleted 已完成首次消費／newCustomerOfferUsed 另一張訂單已使用新客優惠；null = 不受限。訂單取消或全額退款後會恢復 */
       newCustomerRefusal: components["schemas"]["NewCustomerRefusal"] | null;
       source: components["schemas"]["UserCouponSource"];
@@ -17453,6 +17491,8 @@ export interface components {
       escrowExpiresOn: string | null;
       /** @description 綠界拒絕發行，或付款超過 1 小時還沒發行完成；仍會自動重試，開立發票的門市已收到提醒 */
       isIssueOverdue: boolean;
+      /** @description 還有能用的券，且是上次查看「我的券」之後才發好的 */
+      isNew: boolean;
       /** @description 現在能不能申請退款：還有沒用的付費或補發的券，或綠界發行不出券、可以退整筆 */
       isRefundable: boolean;
       /**
@@ -23255,6 +23295,12 @@ export interface components {
     };
     /** @enum {string} */
     UnitCode: "GRM" | "KGM" | "LTR" | "MLT" | "H87";
+    UnseenVouchersDto: {
+      /** @description 上次查看「我的券」之後，新拿到或剛進入 7 天內到期的優惠券中，7 天內到期的張數 */
+      expiringSoonCount: number;
+      /** @description 上次查看「我的券」之後新拿到的優惠券張數（不含 7 天內到期的），加上剛發好的寄杯與餐券購買筆數 */
+      newCount: number;
+    };
     UntrackedIngredientDto: {
       id: string;
       name: components["schemas"]["LocalizedTextDto"];
@@ -24578,6 +24624,13 @@ export interface components {
       ownCupDiscount: string;
       subtotal: string;
       total: string;
+    };
+    ViewVouchersDto: {
+      /**
+       * Format: date-time
+       * @description 畫面上的資料是什麼時候讀的；之後才有的券仍算還沒看過
+       */
+      viewedAt: string;
     };
     VoidedInvoiceDto: {
       /** @description 發票 ID */
@@ -48434,6 +48487,60 @@ export interface operations {
     requestBody: {
       content: {
         "application/json": components["schemas"]["ApproveTabletApprovalDto"];
+      };
+    };
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  MyVouchersController_findUnseen: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["UnseenVouchersDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  MyVouchersController_markViewed: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ViewVouchersDto"];
       };
     };
     responses: {
