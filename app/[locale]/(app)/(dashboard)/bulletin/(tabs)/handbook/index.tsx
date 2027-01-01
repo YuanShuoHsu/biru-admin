@@ -68,6 +68,7 @@ const Handbook = ({
 
   const format = useFormatter();
 
+  const tCommon = useTranslations("common");
   const tBulletin = useTranslations("bulletin.handbook");
   const tReaders = useTranslations("bulletin.readers");
 
@@ -113,7 +114,10 @@ const Handbook = ({
       content: <ReadersDialog url={`${handbookUrl}/readers`} />,
       open: true,
       showConfirm: false,
-      title: tReaders("title"),
+      title: tCommon("titleWithTarget", {
+        target: tBulletin("label"),
+        title: tReaders("title"),
+      }),
     });
 
   return (

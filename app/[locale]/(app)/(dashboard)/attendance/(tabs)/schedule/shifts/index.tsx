@@ -234,9 +234,12 @@ const Shifts = ({
         content: <EventsDialogContent shift={shift} />,
         open: true,
         showConfirm: false,
-        title: tAttendance("events"),
+        title: tCommon("titleWithTarget", {
+          target: shift.employeeName,
+          title: tAttendance("events"),
+        }),
       }),
-    [setDialog, tAttendance],
+    [setDialog, tAttendance, tCommon],
   );
 
   const handleCancelShift = useCancelShift(organizationSlug, mutate);

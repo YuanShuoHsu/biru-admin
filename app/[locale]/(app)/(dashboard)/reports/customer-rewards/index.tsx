@@ -52,7 +52,10 @@ const CustomerRewards = ({
       ),
       formId: CUSTOMER_REWARD_FORM_ID,
       open: true,
-      title: `${tReports("customerRewards.update.title")}${tCommon("parenthesisOpen")}${title}${tCommon("parenthesisClose")}`,
+      title: tCommon("titleWithTarget", {
+        target: title,
+        title: tReports("customerRewards.update.title"),
+      }),
     });
 
   const renderRewards = (rewards: Reward[]) =>

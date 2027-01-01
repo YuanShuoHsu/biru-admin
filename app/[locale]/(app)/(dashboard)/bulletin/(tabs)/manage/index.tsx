@@ -175,7 +175,7 @@ const AnnouncementManagement = ({
   );
 
   const handleViewReaders = useCallback(
-    ({ id }: Announcement) =>
+    ({ id, title }: Announcement) =>
       setDialog({
         cancelText: tReaders("close"),
         content: (
@@ -185,9 +185,12 @@ const AnnouncementManagement = ({
         ),
         open: true,
         showConfirm: false,
-        title: tReaders("title"),
+        title: tCommon("titleWithTarget", {
+          target: title,
+          title: tReaders("title"),
+        }),
       }),
-    [organizationSlug, setDialog, tReaders],
+    [organizationSlug, setDialog, tCommon, tReaders],
   );
 
   const columns = useMemo<GridColDef[]>(() => {

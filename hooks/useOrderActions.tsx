@@ -200,6 +200,7 @@ export const useOrderActions = (
     withPending: withPendingDetailPrint,
   } = usePendingOrders();
 
+  const tCommon = useTranslations("common");
   const tOrders = useTranslations("orders");
 
   const { notifyMilestones } = useCustomerMilestones();
@@ -215,10 +216,15 @@ export const useOrderActions = (
         ),
         open: true,
         showConfirm: false,
-        title: tOrders("actions.viewOrder.title"),
+        title: tCommon("titleWithTarget", {
+          target: tOrders("attention.orderLabel", {
+            orderNumber: order.orderNumber,
+          }),
+          title: tOrders("actions.viewOrder.title"),
+        }),
       });
     },
-    [organizationSlug, setDialog, tOrders],
+    [organizationSlug, setDialog, tCommon, tOrders],
   );
 
   const handleUpdateCustomer = useCallback(
@@ -233,10 +239,15 @@ export const useOrderActions = (
         ),
         formId: UPDATE_ORDER_CUSTOMER_FORM_ID,
         open: true,
-        title: tOrders("actions.updateCustomer.title"),
+        title: tCommon("titleWithTarget", {
+          target: tOrders("attention.orderLabel", {
+            orderNumber: order.orderNumber,
+          }),
+          title: tOrders("actions.updateCustomer.title"),
+        }),
       });
     },
-    [mutate, organizationSlug, setDialog, tOrders],
+    [mutate, organizationSlug, setDialog, tCommon, tOrders],
   );
 
   const handleStatusAction = useCallback(
@@ -322,10 +333,15 @@ export const useOrderActions = (
         ),
         formId: REFUND_ORDER_FORM_ID,
         open: true,
-        title: tOrders("actions.refund.title"),
+        title: tCommon("titleWithTarget", {
+          target: tOrders("attention.orderLabel", {
+            orderNumber: order.orderNumber,
+          }),
+          title: tOrders("actions.refund.title"),
+        }),
       });
     },
-    [mutate, organizationSlug, setDialog, tOrders],
+    [mutate, organizationSlug, setDialog, tCommon, tOrders],
   );
 
   const handleIssueInvoice = useCallback(

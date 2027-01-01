@@ -107,7 +107,10 @@ const InventoryTransferDetail = ({
       ),
       formId: RECEIVE_TRANSFER_FORM_ID,
       open: true,
-      title: tInventory("transfers.actions.receive.title"),
+      title: tCommon("titleWithTarget", {
+        target: transfer.storeName,
+        title: tInventory("transfers.actions.receive.title"),
+      }),
     });
 
   const handleCancel = () =>
@@ -135,7 +138,10 @@ const InventoryTransferDetail = ({
         }
       },
       open: true,
-      title: tInventory("transfers.actions.cancel.title"),
+      title: tCommon("titleWithTarget", {
+        target: transfer.storeName,
+        title: tInventory("transfers.actions.cancel.title"),
+      }),
     });
 
   const formatDateTime = (value: string | null) =>

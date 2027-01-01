@@ -270,7 +270,7 @@ test("sets the store's leaderboard and milestone rewards", async ({
   await expect(page.getByText("No rewards set").first()).toBeVisible();
 
   // 平台管理者會同時看到全品牌和這家店的設定，店的排在後面
-  const title = "Edit reward settings(This store)";
+  const title = "Edit reward settings (This store)";
   const dialog = page.getByRole("dialog", { name: title });
   await expect(async () => {
     if (!(await dialog.isVisible()))

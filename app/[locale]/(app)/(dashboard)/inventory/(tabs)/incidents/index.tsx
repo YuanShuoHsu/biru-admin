@@ -105,9 +105,14 @@ const Incidents = ({
         ),
         formId: INCIDENT_FORM_ID,
         open: true,
-        title: tInventory("incidents.actions.update.title"),
+        title: incident.ingredientName
+          ? tCommon("titleWithTarget", {
+              target: localize(incident.ingredientName, locale),
+              title: tInventory("incidents.actions.update.title"),
+            })
+          : tInventory("incidents.actions.update.title"),
       }),
-    [mutate, organizationSlug, setDialog, tInventory],
+    [locale, mutate, organizationSlug, setDialog, tCommon, tInventory],
   );
 
   const columns = useMemo<GridColDef[]>(

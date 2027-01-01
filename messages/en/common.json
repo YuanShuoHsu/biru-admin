@@ -87,6 +87,7 @@
   "slash": "/",
   "soldOut": "Sold out",
   "subtotal": "Subtotal",
+  "titleWithTarget": "{title} ({target})",
   "total": "Total",
   "unavailable": "Unavailable"
 }

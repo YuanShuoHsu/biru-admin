@@ -145,6 +145,7 @@ const Recipes = ({
 
   const apiRef = useGridApiRef();
 
+  const tCommon = useTranslations("common");
   const tInventory = useTranslations("inventory");
 
   const {
@@ -228,9 +229,12 @@ const Recipes = ({
       formId: "import-csv-form",
       maxWidth: "md",
       open: true,
-      title: tInventory("imports.title"),
+      title: tCommon("titleWithTarget", {
+        target: tInventory("recipes.label"),
+        title: tInventory("imports.title"),
+      }),
     });
-  }, [mutate, organizationSlug, setDialog, tInventory]);
+  }, [mutate, organizationSlug, setDialog, tCommon, tInventory]);
 
   const handleUpdateRecipe = useCallback(
     (recipe: Recipe) => {

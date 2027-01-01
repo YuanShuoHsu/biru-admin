@@ -225,9 +225,12 @@ const Suppliers = ({
       formId: "import-csv-form",
       maxWidth: "md",
       open: true,
-      title: tInventory("imports.title"),
+      title: tCommon("titleWithTarget", {
+        target: tInventory("suppliers.label"),
+        title: tInventory("imports.title"),
+      }),
     });
-  }, [mutate, organizationSlug, setDialog, tInventory]);
+  }, [mutate, organizationSlug, setDialog, tCommon, tInventory]);
 
   const handleUpdateSupplier = useCallback(
     (supplier: Supplier) => {
