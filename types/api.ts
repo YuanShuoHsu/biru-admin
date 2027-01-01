@@ -6269,7 +6269,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** 重新處理退款的發票：綠界已有相同金額的折讓就補記單號，沒有就開立折讓（只限系統已停止自動重試的退款） */
+    /** 重新處理退款的發票：綠界已有相同金額的折讓就補記單號，沒有就開立折讓；錯誤訊息列出對不到任何退款的折讓時，先作廢那些再開立（只限系統不會自動重試的退款） */
     post: operations["EcpayOrderRefundController_retryInvoice"];
     delete?: never;
     options?: never;
@@ -18586,7 +18586,7 @@ export interface components {
       invoiceError: string | null;
       /**
        * Format: date-time
-       * @description 系統下次自動重新處理發票的時間；null 代表不會再自動處理，有 invoiceError 時要由店員按重試
+       * @description 系統下次自動重新處理發票的時間；null 代表不會再自動處理，有 invoiceError 時要由店員確認後按重試
        */
       invoiceRetryAt: string | null;
       /** @description 此次退款的品項與數量 */
