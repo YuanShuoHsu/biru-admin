@@ -27,6 +27,15 @@ import type {} from "@mui/x-date-pickers/AdapterDayjs";
 import type {} from "@mui/x-date-pickers/themeAugmentation";
 import type {} from "@mui/x-scheduler/theme-augmentation";
 
+// 暫時解法：iOS Safari 沒有重畫輸入框外框的標籤缺口。做法來自 issue 回報者，不是 MUI 官方。
+// 升級 MUI 後拿掉它，在 Safari 點進、離開有標籤的輸入框都正常，就整段移除。
+// https://github.com/mui/material-ui/issues/46891
+const notchedOutlineSafariFix = {
+  "& > legend": {
+    visibility: "visible",
+  },
+} as const;
+
 const theme = createTheme({
   colorSchemes: {
     dark: {
@@ -253,12 +262,7 @@ const theme = createTheme({
     },
     MuiOutlinedInput: {
       styleOverrides: {
-        // https://github.com/mui/material-ui/issues/46891
-        notchedOutline: {
-          "& > legend": {
-            visibility: "visible",
-          },
-        },
+        notchedOutline: notchedOutlineSafariFix,
         root: ({ theme }) => ({
           backgroundColor: theme.vars.palette.background.paper,
         }),
@@ -266,12 +270,7 @@ const theme = createTheme({
     },
     MuiPickersOutlinedInput: {
       styleOverrides: {
-        // https://github.com/mui/material-ui/issues/46891
-        notchedOutline: {
-          "& > legend": {
-            visibility: "visible",
-          },
-        },
+        notchedOutline: notchedOutlineSafariFix,
         root: ({ theme }) => ({
           backgroundColor: theme.vars.palette.background.paper,
         }),
