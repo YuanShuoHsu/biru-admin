@@ -115,7 +115,7 @@
       "label": "分類"
     },
     "discontinued": {
-      "combos": "這個品項是以下套餐的選項，停止供應後客人選不到：{names}。請確認這些套餐的選項還夠選。",
+      "combos": "這個品項是以下套餐的選項，停止供應後顧客選不到：{names}。請確認這些套餐的選項還夠選。",
       "helperText": "開啟後全部門市一起下架",
       "label": "停止供應",
       "options": {
@@ -195,7 +195,7 @@
       "unsupported": "不支援這個檔案，請用圖片、MP4 或 MOV 影片，或 .glb 模型。",
       "videoTooLarge": "影片轉換後還是超過 {maxVideoSize} MB，請剪短再上傳。"
     },
-    "helperText": "第一張是封面，菜單列表、購物車和訂單都用它。封面之外最多 {max} 個，客人點開品項時可以左右滑著看。影片最長 {maxSeconds} 秒，會自動轉成網頁用的格式；3D 模型請用 .glb 檔。",
+    "helperText": "第一張是封面，菜單列表、購物車和訂單都用它。封面之外最多 {max} 個，顧客點開品項時可以左右滑著看。影片最長 {maxSeconds} 秒，會自動轉成網頁用的格式；3D 模型請用 .glb 檔。",
     "max": "封面之外最多 {max} 個，多的沒有加入。",
     "maxSingle": "只能放一個，多的沒有加入。",
     "move": "拖曳排序",
@@ -299,7 +299,7 @@
     },
     "customerProvidedCup": {
       "helperText": "每杯扣自備杯折扣（最低為 0）",
-      "label": "客人自備杯"
+      "label": "顧客自備杯"
     },
     "excludesModifierIds": {
       "helperText": "不能和這個選項一起選；雙向生效，對方不必再設定",

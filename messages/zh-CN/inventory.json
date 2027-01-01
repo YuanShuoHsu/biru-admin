@@ -30,7 +30,7 @@
   },
   "incidents": {
     "action": {
-      "helperText": "例如退回供应商、报废或联系客人；结案前必填",
+      "helperText": "例如退回供应商、报废或联系顾客；结案前必填",
       "label": "处理方式",
       "required": "请填写处理方式。"
     },

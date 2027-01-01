@@ -14,14 +14,14 @@
     "downloadTemplate": "下載範本",
     "hint": {
       "ingredients": "以繁體中文名稱比對：同名就更新，沒有就新增，不會刪除檔案裡沒有的食材。更新時，選填欄位留白會維持原值。任一列有錯誤，整個檔案都不會寫入。期初庫存（inventoryLevel）只用於新增的食材；既有食材這一欄請留白，改用盤點調整，否則會列為錯誤。標示欄位填 true 或 false；過敏原（allergens）填代碼（例如 Milk），產地（porkOrigins、beefOrigins）填兩碼國家代碼（例如 US），多個值以頓號或換行分開。核對完包裝標示的食材，把 labelsConfirmed 填 true。自製食材在 recipe 填來源食譜的繁體中文名稱，採購、保存天數與標示欄位請留白；填別的食譜會改綁，請在預覽確認「原本綁定的來源食譜」。採購食材已填採購、保存天數或標示資料時，請到食材頁改成自製。",
-      "recipes": "以繁體中文名稱比對：同名就更新，沒有就新增，不會刪除檔案裡沒有的食譜。更新時，選填欄位留白會維持原值；材料（ingredients）有填時會整份取代，原本有但檔案沒寫的材料會被移除，請在預覽確認「移除的材料」。有填客製化選項（modifier）時會改綁到該選項，請在預覽確認「原本綁定的客製化選項」。與菜單品項同名的食譜會自動綁定到該品項，不列在這一頁。任一列有錯誤，整個檔案都不會寫入。",
+      "recipes": "以繁體中文名稱比對：同名就更新，沒有就新增，不會刪除檔案裡沒有的食譜。更新時，選填欄位留白會維持原值；材料（ingredients）有填時會整份取代，原本有但檔案沒寫的材料會被移除，請在預覽確認「移除的材料」。有填客製選項（modifier）時會改綁到該選項，請在預覽確認「原本綁定的客製選項」。與菜單品項同名的食譜會自動綁定到該品項，不列在這一頁。任一列有錯誤，整個檔案都不會寫入。",
       "suppliers": "以供應商名稱比對：同名就更新，沒有就新增，不會刪除檔案裡沒有的供應商。更新時，選填欄位留白會維持原值。任一列有錯誤，整個檔案都不會寫入。付款條件（paymentTerms）填 onDelivery（到貨付款）、netDays（到貨後固定天數）或 monthEnd（月結），後兩者要一起填付款天數（paymentTermDays）。"
     },
     "message": "錯誤訊息",
     "name": "名稱",
     "removedIngredients": "移除的材料",
     "removedModifierGroups": "移除的選項群組",
-    "replacedModifier": "原本綁定的客製化選項",
+    "replacedModifier": "原本綁定的客製選項",
     "replacedRecipe": "原本綁定的來源食譜",
     "row": "列號",
     "success": "匯入完成：新增 {created} 筆、更新 {updated} 筆",
@@ -30,7 +30,7 @@
   },
   "incidents": {
     "action": {
-      "helperText": "例如退回供應商、報廢或聯絡客人；結案前必填",
+      "helperText": "例如退回供應商、報廢或聯絡顧客；結案前必填",
       "label": "處理方式",
       "required": "請填寫處理方式。"
     },
@@ -120,8 +120,8 @@
           "placeholder": "請選擇您的品項"
         },
         "modifierIds": {
-          "label": "客製化選項",
-          "placeholder": "請選擇您的客製化選項"
+          "label": "客製選項",
+          "placeholder": "請選擇您的客製選項"
         },
         "servings": {
           "label": "報廢份數",
@@ -461,7 +461,7 @@
       "changeRate": "變動率：{rate}",
       "costAfter": "變動後成本",
       "costBefore": "變動前成本",
-      "costNote": "成本為未稅配方成本，成本率 = 未稅成本 ÷ 未稅售價；售價為含稅金額，客製化選項的售價為加價。",
+      "costNote": "成本為未稅配方成本，成本率 = 未稅成本 ÷ 未稅售價；售價為含稅金額，客製選項的售價為加價。",
       "costRateAfter": "變動後成本率",
       "costRateBefore": "變動前成本率",
       "menuName": "菜單",
@@ -473,7 +473,7 @@
         "label": "類型",
         "options": {
           "menuItem": "品項",
-          "modifier": "客製化選項"
+          "modifier": "客製選項"
         }
       },
       "unitPriceChange": "單位成本：{before} → {after}",

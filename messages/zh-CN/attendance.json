@@ -23,7 +23,7 @@
     "allDay": "全天",
     "exceptionsEmpty": "没有单日例外",
     "exceptionsHelperText": "例外会取代当天的每周时段，结束时间 00:00 代表当天结束。同一天有多个可上班时段时，请分别新增。",
-    "hint": "填写每周可以上班的时段。自动排班只会排在这些时段内，没填就不会排你的班。",
+    "hint": "填写每周可以上班的时段。自动排班只会排在这些时段内，没填就不会排您的班。",
     "storeHint": "由员工自行填写，主管无法代为修改。没填的员工，自动排班不会排。",
     "unavailable": "全天不可上班",
     "updated": "已更新可上班时段",
@@ -242,7 +242,7 @@
     "consecutiveWorkdaysExceeded": "不得连续工作超过 6 天：排班、请假与法定节假日都算工作日，中间要有一天没排班的例假或休息日。",
     "dailyHoursExceeded": "当日工时将超过 12 小时，请缩短加班时间。",
     "emergencyDetailsRequired": "例假出勤须先批准法定事由、报备及补假资料。",
-    "employeeNotEnabled": "你目前不在职（尚未设置、尚未到职或已离职），请联系主管确认员工资料。",
+    "employeeNotEnabled": "您目前不在职（尚未设置、尚未到职或已离职），请联系主管确认员工资料。",
     "employmentInsuranceExemptionInvalid": "有投保就保，或员工身份不适用就保时，不可选择就保不适用原因。",
     "employmentInsuranceIneligible": "此员工的法定身份不适用就业保险，请改为仅劳保或都不保。",
     "employmentInsuranceRequired": "此员工依法应参加就业保险；若属法定排除对象，请选择就保不适用原因。",
@@ -499,7 +499,7 @@
       "locationTimeout": "定位超时，请移到信号较好的地方再试一次。",
       "retry": "重试"
     },
-    "terminated": "你已离职，仍可查看过去的班次；漏打卡时请在这里补打卡，主管批准后才能结算最后一张薪资单。",
+    "terminated": "您已离职，仍可查看过去的班次；漏打卡时请在这里补打卡，主管批准后才能结算最后一张薪资单。",
     "staffMeals": {
       "agree": "同意电子签署",
       "agreed": "已同意以电子方式签署就餐名单",
@@ -716,21 +716,21 @@
         "success": "已提交 {name}（{period}）的提前复职申请"
       },
       "approveSwap": {
-        "confirm": "确定同意和 <bold>{name}</bold> 换班吗？主管批准后，你改上 <bold>{period}</bold>，{name} 改上你的 {ownPeriod}。",
+        "confirm": "确定同意和 <bold>{name}</bold> 换班吗？主管批准后，您改上 <bold>{period}</bold>，{name} 改上您的 {ownPeriod}。",
         "success": "已同意和 {name} 换班，待主管审核"
       },
       "rejectSwap": {
-        "confirm": "确定不同意和 <bold>{name}</bold> 换班吗？你仍上 <bold>{ownPeriod}</bold>。",
+        "confirm": "确定不同意和 <bold>{name}</bold> 换班吗？您仍上 <bold>{ownPeriod}</bold>。",
         "success": "已回复不同意和 {name} 换班"
       },
       "cancelRelease": {
-        "confirm": "确定要收回让出的 <bold>{period}</bold> 吗？收回后同事就不能认领，这个班照常由你上。",
+        "confirm": "确定要收回让出的 <bold>{period}</bold> 吗？收回后同事就不能认领，这个班照常由您上。",
         "success": "已收回 {period} 的让班"
       }
     },
     "label": "请假与申请",
-    "terminated": "你已离职，仍可查看过去的申请，并撤回待审核的申请。",
-    "needsReply": "等你回复",
+    "terminated": "您已离职，仍可查看过去的申请，并撤回待审核的申请。",
+    "needsReply": "等您回复",
     "mine": "我的申请",
     "empty": "还没有申请。",
     "balances": "还能请的假",
@@ -930,23 +930,23 @@
     }
   },
   "swap": {
-    "hint": "同事同意、主管批准后才会换班；在那之前，你还是要上原本的班。",
+    "hint": "同事同意、主管批准后才会换班；在那之前，您还是要上原本的班。",
     "candidate": "要换的班",
     "noCandidates": "前后 14 天内没有可以交换的班。",
     "counterpart": "换班对象",
     "exchange": "{name} 的 {period}",
-    "ownExchange": "{name} 换你的 {period}",
+    "ownExchange": "{name} 换您的 {period}",
     "declined": "对方不同意换班"
   },
   "release": {
-    "hint": "主管批准后，同团队的同事就能认领这个班。还没有人接手前，这个班仍由你负责。"
+    "hint": "主管批准后，同团队的同事就能认领这个班。还没有人接手前，这个班仍由您负责。"
   },
   "openShifts": {
     "label": "空班",
-    "hint": "这里列出你的团队可以认领的班。提交认领后，主管批准才会排进你的班表。",
+    "hint": "这里列出您的团队可以认领的班。提交认领后，主管批准才会排进您的班表。",
     "claimed": "已认领，待主管审核",
     "claim": "我要上",
-    "claimConfirm": "确定要认领 <bold>{period}</bold> 的班吗？主管批准后就由你上这个班。",
+    "claimConfirm": "确定要认领 <bold>{period}</bold> 的班吗？主管批准后就由您上这个班。",
     "claimSuccess": "已认领 {period} 的班，待主管审核",
     "claims": "{count} 人认领",
     "releasedBy": "由 {name} 让出，有人接手前仍由 {name} 上班。",
@@ -1295,7 +1295,7 @@
     "period": "所得所属期间",
     "recipient": "所得人",
     "print": "打印",
-    "noMine": "目前没有已结束年度的扣缴凭单。若该年度有领薪资，请门店确认已填写申报单位资料，以及你的申报资料。",
+    "noMine": "目前没有已结束年度的扣缴凭单。若该年度有领薪资，请门店确认已填写申报单位资料，以及您的申报资料。",
     "certificateTitle": "{year} 年度各类所得扣缴暨免扣缴凭单",
     "amountSummary": "给付总额 {total}、扣缴税额 {tax}、给付净额 {net}",
     "formats": {
@@ -1423,7 +1423,7 @@
     "result": "已创建 {created} 个草稿，缺人 {shortStaffed} 个时段",
     "remind": "提醒他们填写",
     "remindSent": "已提醒",
-    "reminded": "{count, plural, =0 {没有发出提醒：这些人的账号已停用、填过其他日期，或是你自己} other {已提醒 # 位员工填写可上班时段}}"
+    "reminded": "{count, plural, =0 {没有发出提醒：这些人的账号已停用、填过其他日期，或是您自己} other {已提醒 # 位员工填写可上班时段}}"
   },
   "team": "团队",
   "noTeam": "不指定",
