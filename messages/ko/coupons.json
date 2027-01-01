@@ -126,7 +126,7 @@
   },
   "notInCatalog": "{name} (브랜드 카탈로그에 없음)",
   "organizationScope": {
-    "all": "전체 매장",
+    "all": "모든 매장",
     "exclusive": "자기 매장 전용",
     "label": "적용 매장",
     "shared": "여러 매장 공용"

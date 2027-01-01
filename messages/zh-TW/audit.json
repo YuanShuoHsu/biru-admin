@@ -261,7 +261,7 @@
     "serviceDate": "服務日期",
     "servingTemperatures": "冷熱供應",
     "settlementMonth": "結算月份",
-    "slug": "店家代稱",
+    "slug": "門市識別碼",
     "sortOrder": "排序",
     "source": "取得方式",
     "specialHoursValidFrom": "特殊營業日開始日期",
@@ -333,7 +333,7 @@
     "transFatContent": "反式脂肪",
     "unsaturatedFatContent": "不飽和脂肪"
   },
-  "organization": "店家",
+  "organization": "門市",
   "platform": "平台",
   "printerPurpose": {
     "invoice": "發票",
@@ -400,7 +400,7 @@
     "operatingCost": "固定成本",
     "order": "訂單",
     "orderReview": "訂單回饋",
-    "organization": "店家設定",
+    "organization": "門市設定",
     "parentalChild": "子女資料",
     "parentalReturn": "提前復職申請",
     "payrollTerm": "薪資與投保設定",

@@ -261,7 +261,7 @@
     "serviceDate": "服务日期",
     "servingTemperatures": "冷热供应",
     "settlementMonth": "结算月份",
-    "slug": "店家代称",
+    "slug": "门店标识符",
     "sortOrder": "排序",
     "source": "获取方式",
     "specialHoursValidFrom": "特殊营业日开始日期",
@@ -333,7 +333,7 @@
     "transFatContent": "反式脂肪",
     "unsaturatedFatContent": "不饱和脂肪"
   },
-  "organization": "店家",
+  "organization": "门店",
   "platform": "平台",
   "printerPurpose": {
     "invoice": "发票",
@@ -400,7 +400,7 @@
     "operatingCost": "固定成本",
     "order": "订单",
     "orderReview": "订单反馈",
-    "organization": "店家设置",
+    "organization": "门店设置",
     "parentalChild": "子女资料",
     "parentalReturn": "提前复职申请",
     "payrollTerm": "薪资与投保设置",
