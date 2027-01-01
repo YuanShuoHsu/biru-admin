@@ -27,7 +27,7 @@
     "emptyOpen": "没有待处理的交接事项。",
     "emptyResolved": "还没有处理过的交接事项。",
     "open": "待处理的交接",
-    "privacyHint": "不要写客人的姓名、电话等个人资料，用订单编号代替。",
+    "privacyHint": "不要写顾客的姓名、电话等个人资料，用订单编号代替。",
     "remove": {
       "confirm": "确定要删除这则交接事项吗？",
       "success": "已删除交接事项",
@@ -46,16 +46,16 @@
       "removed": "删除",
       "updated": "修改"
     },
-    "changes": "你上次看过之后改了这些段落：",
+    "changes": "您上次看过之后改了这些段落：",
     "empty": "员工守则还没发布。",
-    "needsRead": "员工守则需要你看完并确认。",
+    "needsRead": "员工守则需要您看完并确认。",
     "noResults": "找不到符合的段落。",
     "open": "阅读守则",
     "read": {
-      "at": "你在 {time} 看过第 {version} 版。",
+      "at": "您在 {time} 看过第 {version} 版。",
       "confirm": "我看完了",
       "notConsent": "按“我看完了”只代表看过守则，不代表同意变更薪资、工时等劳动条件。",
-      "success": "已记录你看过员工守则"
+      "success": "已记录您看过员工守则"
     },
     "search": "搜索守则",
     "updated": "员工守则有更新",

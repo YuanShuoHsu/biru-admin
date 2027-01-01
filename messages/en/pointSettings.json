@@ -3,7 +3,7 @@
     "empty": "Not set",
     "hint": "Used for reconciliation only; does not affect earning or redeeming",
     "label": "Accounting value per Cat Treat",
-    "placeholder": "Please enter the accounting value per Cat Treat",
+    "placeholder": "Please enter your accounting value per Cat Treat",
     "value": "{value, number}"
   },
   "amountPerPoint": {

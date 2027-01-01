@@ -52,12 +52,12 @@
       "wifiNote": "提到 Wi-Fi 的那幾句，只有設定好 Wi-Fi 的門市才會顯示。"
     },
     "details": {
-      "helperText": "卡片上放不下的規定寫這裡，客人點「看全文」才會看到。分類標題用【】，每一類中間空一行。",
+      "helperText": "卡片上放不下的規定寫這裡，顧客點「看全文」才會看到。分類標題用【】，每一類中間空一行。",
       "label": "完整須知",
       "placeholder": "【內用規定】\n・用餐後請將餐具放到自助回收區"
     },
     "extra": {
-      "helperText": "會接在品牌的內容後面，標題是「本店規定」，客人點「看全文」才會看到。品牌已經寫的不用再寫。",
+      "helperText": "會接在品牌的內容後面，標題是「本店規定」，顧客點「看全文」才會看到。品牌已經寫的不用再寫。",
       "label": "這間門市另外加的規定",
       "placeholder": "一條規定一行，例如：・停車場只有 5 個車位"
     },
@@ -72,7 +72,7 @@
       "placeholder": "例如：用餐須知"
     },
     "preview": {
-      "label": "客人在手機上看到的樣子",
+      "label": "顧客在手機上看到的樣子",
       "readAll": "看全文"
     },
     "source": {
@@ -96,7 +96,7 @@
       "placeholder": "寵物友善 親子友善"
     },
     "title": "編輯用餐須知",
-    "wifiHidden": "這間門市還沒設定 Wi-Fi，提到 Wi-Fi 的那幾句先不給客人看。"
+    "wifiHidden": "這間門市還沒設定 Wi-Fi，提到 Wi-Fi 的那幾句先不給顧客看。"
   },
   "image": {
     "label": "封面圖片網址",
@@ -195,7 +195,7 @@
       },
       "eligibleQuantity": {
         "maxValue": {
-          "helperText": "登入會員以當日累計計算，未登入的客人以每筆訂單計算",
+          "helperText": "登入會員以當日累計計算，未登入的顧客以每筆訂單計算",
           "label": "限購",
           "placeholder": "請輸入您的限購份數"
         }
@@ -247,7 +247,7 @@
       "placeholder": "請選擇您的推薦甜度"
     },
     "servingTemperatures": {
-      "helperText": "勾選後客人點餐時需選擇溫度，品項卡片也會顯示冰／熱圖示",
+      "helperText": "勾選後顧客點餐時需選擇溫度，品項卡片也會顯示冰／熱圖示",
       "label": "冷熱供應",
       "options": {
         "Hot": "熱",
@@ -258,7 +258,7 @@
       "label": "飲食限制"
     },
     "sweetness": {
-      "helperText": "固定：點餐時顯示設定的甜度；可調：客人點餐時需選擇甜度",
+      "helperText": "固定：點餐時顯示設定的甜度；可調：顧客點餐時需選擇甜度",
       "label": "甜度",
       "options": {
         "Adjustable": "甜度可調",
@@ -357,10 +357,10 @@
     },
     "eligibleQuantity": {
       "maxValue": {
-        "helperText": "以選了此選項的品項與加購份數合計；登入會員以當日累計計算，未登入的客人以每筆訂單計算"
+        "helperText": "以選了此選項的品項與加購份數合計；登入會員以當日累計計算，未登入的顧客以每筆訂單計算"
       }
     },
-    "label": "菜單選項",
+    "label": "客製選項",
     "priceAdjustment": {
       "helperText": "{hasBrandPrice, select, true {留空時跟隨品牌，目前加價 {price}} other {留空時跟隨品牌，目前不加價}}",
       "label": "加價金額",

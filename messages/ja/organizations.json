@@ -498,9 +498,9 @@
         "title": "チームメンバーを一括削除"
       },
       "confirmOwner": {
-        "confirm": "<bold>{email}</bold> を正式な店舗オーナーにしますか？役割は「オーナー」と表示されます。",
-        "success": "{email} を正式な店舗オーナーにしました",
-        "title": "正式な店舗オーナーにする"
+        "confirm": "<bold>{email}</bold> を正式なオーナーにしますか？役割は「オーナー」と表示されます。",
+        "success": "{email} を正式なオーナーにしました",
+        "title": "正式なオーナーにする"
       },
       "inviteMember": {
         "email": {

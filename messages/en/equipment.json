@@ -17,7 +17,7 @@
   },
   "brand": {
     "label": "Brand",
-    "placeholder": "Enter the equipment brand"
+    "placeholder": "Please enter your equipment brand"
   },
   "createdAt": "Created At",
   "label": "Store Equipment",
@@ -48,7 +48,7 @@
   },
   "model": {
     "label": "Model",
-    "placeholder": "Enter the equipment model"
+    "placeholder": "Please enter your equipment model"
   },
   "name": {
     "label": "Equipment Name",
@@ -56,7 +56,7 @@
   },
   "note": {
     "label": "Note",
-    "placeholder": "Enter a note"
+    "placeholder": "Please enter your note"
   },
   "purchasedOn": {
     "label": "Purchase Date"

@@ -112,7 +112,7 @@
     }
   },
   "attention": {
-    "invoiceSettlementGuide": "注文詳細の「返金履歴」で「インボイスを再処理」を押してください。",
+    "invoiceSettlementGuide": "システムが自動で再処理します。注文詳細の「返金履歴」に「インボイスを再処理」が表示されたら、押して確認してください。",
     "orderLabel": "注文 {orderNumber}",
     "title": "要対応の項目",
     "tooltip": "ECPay の要対応項目",
@@ -138,8 +138,8 @@
         "success": "注文 {orderNumber} の支払いを返金済みにしました"
       },
       "guide": {
-        "failed": "ECPay が自動返金を拒否しました。店長は ECPay 加盟店管理画面で取引番号をもとに全額返金し、「返金済み」を押してください。",
-        "manual": "店長は{platform}で取引番号をもとに全額返金し、「返金済み」を押してください。",
+        "failed": "ECPay が自動返金を拒否しました。オーナーは ECPay 加盟店管理画面で取引番号をもとに全額返金し、「返金済み」を押してください。",
+        "manual": "オーナーは{platform}で取引番号をもとに全額返金し、「返金済み」を押してください。",
         "pending": "自動返金を待っています。対応は不要です。"
       },
       "merchantTradeNo": "加盟店取引番号",
@@ -250,7 +250,7 @@
       "refundOperator": "{name}（{email}）が返金済みにしました",
       "refundStatus": {
         "failed": "自動返金に失敗",
-        "manual": "店長の返金待ち",
+        "manual": "オーナーの返金待ち",
         "pending": "返金待ち",
         "refunded": "返金済み"
       },

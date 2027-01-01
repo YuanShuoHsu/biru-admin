@@ -498,9 +498,9 @@
         "title": "팀 멤버 일괄 제거"
       },
       "confirmOwner": {
-        "confirm": "<bold>{email}</bold> 님을 실제 매장 소유자로 전환하시겠습니까? 역할이 \"소유자\"로 표시됩니다.",
-        "success": "{email} 님을 실제 매장 소유자로 전환했습니다",
-        "title": "실제 매장 소유자로 전환"
+        "confirm": "<bold>{email}</bold> 님을 정식 소유자로 전환하시겠습니까? 역할이 \"소유자\"로 표시됩니다.",
+        "success": "{email} 님을 정식 소유자로 전환했습니다",
+        "title": "정식 소유자로 전환"
       },
       "inviteMember": {
         "email": {
