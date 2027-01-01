@@ -24,7 +24,6 @@ import { useGridApiRef } from "@mui/x-data-grid";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
-import { orderModeValues } from "@/types/api";
 import type {
   StoreCatalogModifier,
   StoreCatalogModifierListResponse,
@@ -32,6 +31,7 @@ import type {
 
 import { getHref } from "@/utils/href";
 import { localize } from "@/utils/locale";
+import { getStoreOrderModes } from "@/utils/orderModes";
 
 const ActionsStack = styled(Stack)(({ theme }) => ({
   height: "100%",
@@ -57,6 +57,7 @@ interface MenusModifiersProps {
   canViewAuditLog?: boolean;
   canViewRecipe?: boolean;
   canWrite?: boolean;
+  driveThruEnabled?: boolean;
   loading?: boolean;
   organizationSlug?: string;
   rows?: StoreCatalogModifier[];
@@ -68,6 +69,7 @@ const MenusModifiers = ({
   canViewAuditLog = false,
   canViewRecipe = false,
   canWrite = false,
+  driveThruEnabled = true,
   loading = false,
   organizationSlug = "",
   rows: initialRows = [],
@@ -111,6 +113,7 @@ const MenusModifiers = ({
           <UpdateModifierDialog
             canEditPrice={canEditPrice}
             canWrite={canWrite}
+            driveThruEnabled={driveThruEnabled}
             modifier={modifier}
             mutate={mutate}
             organizationSlug={organizationSlug}
@@ -121,7 +124,15 @@ const MenusModifiers = ({
         title: tMenus("modifiers.actions.updateModifier.title"),
       });
     },
-    [canEditPrice, canWrite, mutate, organizationSlug, setDialog, tMenus],
+    [
+      canEditPrice,
+      canWrite,
+      driveThruEnabled,
+      mutate,
+      organizationSlug,
+      setDialog,
+      tMenus,
+    ],
   );
 
   const canUpdateModifier = useCallback(
@@ -257,7 +268,7 @@ const MenusModifiers = ({
         headerName: tMenus("availableModes.label"),
         renderCell: ({ row }: GridRenderCellParams<StoreCatalogModifier>) => (
           <ChipsStack direction="row">
-            {orderModeValues
+            {getStoreOrderModes(driveThruEnabled)
               .filter((mode) => row.settings.availableModes.includes(mode))
               .map((mode) => (
                 <Chip
@@ -272,7 +283,7 @@ const MenusModifiers = ({
         ),
         sortable: false,
         valueGetter: (_value: unknown, { settings }: StoreCatalogModifier) =>
-          orderModeValues
+          getStoreOrderModes(driveThruEnabled)
             .filter((mode) => settings.availableModes.includes(mode))
             .map((mode) => tOrder(`mode.${mode}.label`))
             .join(tCommon("delimiter")),
@@ -332,6 +343,7 @@ const MenusModifiers = ({
       canUpdateModifier,
       canViewAuditLog,
       canViewRecipe,
+      driveThruEnabled,
       format,
       formatMoney,
       handleUpdateModifier,

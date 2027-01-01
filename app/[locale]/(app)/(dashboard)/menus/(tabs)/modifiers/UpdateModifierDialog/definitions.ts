@@ -3,14 +3,23 @@ import * as z from "zod";
 
 import { itemAvailabilityValues, orderModeValues } from "@/types/api";
 
-export const useUpdateModifierFormSchema = () => {
+import { getStoreOrderModes } from "@/utils/orderModes";
+
+export const useUpdateModifierFormSchema = (driveThruEnabled: boolean) => {
+  const storeOrderModes = getStoreOrderModes(driveThruEnabled);
+
   const tValidation = useTranslations("validation");
 
   return z
     .object({
       availableModes: z
         .array(z.enum(orderModeValues))
-        .min(1, { error: tValidation("availableModes.notSelected") }),
+        .refine(
+          (modes) => modes.some((mode) => storeOrderModes.includes(mode)),
+          {
+            error: tValidation("availableModes.notSelected"),
+          },
+        ),
       priceAdjustment: z.string().trim(),
       availability: z.enum(itemAvailabilityValues),
       inventoryLevel: z

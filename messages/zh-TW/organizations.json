@@ -250,7 +250,14 @@
     },
     "download": "下載",
     "driveThru": {
-      "label": "得來速點餐 QR code"
+      "disabled": "這間門市沒有貓速通，不接受貓速通訂單。",
+      "enabled": {
+        "helperText": "關閉後，貓速通 QR code 立即不能點餐，品牌用餐須知提到貓速通的那幾行也不會出現在這間門市；已成立的訂單照常製作。",
+        "label": "這間門市有貓速通"
+      },
+      "label": "貓速通點餐 QR code",
+      "success": "已更新「{name}」的貓速通設定",
+      "update": "設定貓速通"
     },
     "invoicePrinter": {
       "credentialsNotice": "密碼只會顯示這一次，請現在填入印表機。",
@@ -317,7 +324,7 @@
         "off": "關閉",
         "on": "開啟"
       },
-      "description": "外帶訂單（現場外帶、線上自取、得來速）開始製作時，每一杯、每一份各印一張，貼在杯子或餐盒上。內用不印。",
+      "description": "外帶訂單（現場外帶、線上自取、貓速通）開始製作時，每一杯、每一份各印一張，貼在杯子或餐盒上。內用不印。",
       "heightMm": "標籤高度（mm）",
       "label": "外帶杯貼",
       "previewAlt": "杯貼預覽",
@@ -342,14 +349,14 @@
       "waitlist": "列印候位卡"
     },
     "qrSecret": {
-      "description": "QR code 外流（例如被拍下來貼到網路上）時才需要更換。更換後，所有已印出的桌面、櫃台、得來速、候位入口 QR code 立即失效，要重新列印換上；已掃碼的顧客也要重新掃描。",
+      "description": "QR code 外流（例如被拍下來貼到網路上）時才需要更換。更換後，所有已印出的桌面、櫃台、貓速通、候位入口 QR code 立即失效，要重新列印換上；已掃碼的顧客也要重新掃描。",
       "label": "QR code 更換",
       "neverRotated": "尚未更換過",
       "restore": "換回上一組",
       "restoreConfirm": "換回後，上次更換前印出的 QR code 恢復有效，目前的 QR code 立即失效。確定要換回嗎？",
       "restoreSuccess": "已換回上一組 QR code",
       "rotate": "更換 QR code",
-      "rotateConfirm": "更換後，所有已印出的桌面、櫃台、得來速、候位入口 QR code 立即失效，要重新列印換上；換好之前顧客無法掃碼點餐或取號。按錯可以再換回上一組。確定要更換嗎？",
+      "rotateConfirm": "更換後，所有已印出的桌面、櫃台、貓速通、候位入口 QR code 立即失效，要重新列印換上；換好之前顧客無法掃碼點餐或取號。按錯可以再換回上一組。確定要更換嗎？",
       "rotateSuccess": "已更換 QR code，請重新列印並換上",
       "rotatedAt": "上次更換"
     },

@@ -14,6 +14,9 @@ import {
 import OrderLabelPreview from "./OrderLabelPreview";
 import PrinterCard from "./PrinterCard";
 import RenameKitchenStationDialog from "./RenameKitchenStationDialog";
+import UpdateDriveThruDialog, {
+  UPDATE_DRIVE_THRU_FORM_ID,
+} from "./UpdateDriveThruDialog";
 import UpdateOrderLabelDialog, {
   UPDATE_ORDER_LABEL_FORM_ID,
 } from "./UpdateOrderLabelDialog";
@@ -252,17 +255,12 @@ const DineInQrCodeCard = ({ organizationSlug }: DineInQrCodeCardProps) => {
   );
 };
 
-interface OrderModeQrCodeCardProps {
-  label: string;
+interface OrderModeQrCodeProps {
   mode: typeof ORDER_MODE.Counter | typeof ORDER_MODE.DriveThru;
   organizationSlug: string;
 }
 
-const OrderModeQrCodeCard = ({
-  label,
-  mode,
-  organizationSlug,
-}: OrderModeQrCodeCardProps) => {
+const OrderModeQrCode = ({ mode, organizationSlug }: OrderModeQrCodeProps) => {
   const apiMode = API_ORDER_MODE[mode];
 
   const { data, error, mutate } = useSWR<OrderModeTokenResponse>(
@@ -274,20 +272,91 @@ const OrderModeQrCodeCard = ({
     `${process.env.NEXT_PUBLIC_NEXT_URL}/order/${mode}/${organizationSlug}?${new URLSearchParams({ modeToken: data.token })}`;
 
   return (
+    <>
+      {!data && error && <ErrorAlert onRetry={() => mutate()} />}
+      {orderUrl && (
+        <OrderQrCode
+          fileName={`${mode}-${organizationSlug}.png`}
+          orderUrl={orderUrl}
+          organizationSlug={organizationSlug}
+          printPath={`order-modes/${apiMode}/print`}
+        />
+      )}
+    </>
+  );
+};
+
+interface CounterCardProps {
+  organizationSlug: string;
+}
+
+const CounterCard = ({ organizationSlug }: CounterCardProps) => {
+  const tOrganizations = useTranslations("organizations");
+
+  return (
     <Card variant="outlined">
       <StyledCardContent>
         <BoldTypography color="textSecondary" variant="subtitle2">
-          {label}
+          {tOrganizations("inStore.counter.label")}
         </BoldTypography>
-        {!data && error && <ErrorAlert onRetry={() => mutate()} />}
-        {orderUrl && (
-          <OrderQrCode
-            fileName={`${mode}-${organizationSlug}.png`}
-            orderUrl={orderUrl}
-            organizationSlug={organizationSlug}
-            printPath={`order-modes/${apiMode}/print`}
+        <OrderModeQrCode
+          mode={ORDER_MODE.Counter}
+          organizationSlug={organizationSlug}
+        />
+      </StyledCardContent>
+    </Card>
+  );
+};
+
+interface DriveThruCardProps {
+  closed: boolean;
+  organization: OrganizationResponse;
+}
+
+const DriveThruCard = ({
+  closed,
+  organization: initialOrganization,
+}: DriveThruCardProps) => {
+  const [organization, setOrganization] = useState(initialOrganization);
+
+  const { setDialog } = useDialogStore((state) => state);
+
+  const tOrganizations = useTranslations("organizations");
+
+  const handleUpdate = () =>
+    setDialog({
+      content: (
+        <UpdateDriveThruDialog
+          onUpdated={setOrganization}
+          organization={organization}
+        />
+      ),
+      formId: UPDATE_DRIVE_THRU_FORM_ID,
+      open: true,
+      title: tOrganizations("inStore.driveThru.update"),
+    });
+
+  return (
+    <Card variant="outlined">
+      <StyledCardContent>
+        <BoldTypography color="textSecondary" variant="subtitle2">
+          {tOrganizations("inStore.driveThru.label")}
+        </BoldTypography>
+        {organization.driveThruEnabled ? (
+          <OrderModeQrCode
+            mode={ORDER_MODE.DriveThru}
+            organizationSlug={organization.slug}
           />
+        ) : (
+          <Alert severity="info">
+            {tOrganizations("inStore.driveThru.disabled")}
+          </Alert>
         )}
+        <ActionsStack direction="row">
+          <Button disabled={closed} onClick={handleUpdate} variant="outlined">
+            {tOrganizations("inStore.driveThru.update")}
+          </Button>
+        </ActionsStack>
       </StyledCardContent>
     </Card>
   );
@@ -857,23 +926,13 @@ const OrganizationsSlugInStore = ({
 }: OrganizationsSlugInStoreProps) => {
   const closed = !!organization.closedAt;
 
-  const tOrganizations = useTranslations("organizations");
-
   return (
     <CardsStack>
       <DineInQrCodeCard organizationSlug={organizationSlug} />
       <WifiCard closed={closed} organizationSlug={organizationSlug} />
       <DiningRulesCard organization={organization} />
-      <OrderModeQrCodeCard
-        label={tOrganizations("inStore.counter.label")}
-        mode={ORDER_MODE.Counter}
-        organizationSlug={organizationSlug}
-      />
-      <OrderModeQrCodeCard
-        label={tOrganizations("inStore.driveThru.label")}
-        mode={ORDER_MODE.DriveThru}
-        organizationSlug={organizationSlug}
-      />
+      <CounterCard organizationSlug={organizationSlug} />
+      <DriveThruCard closed={closed} organization={organization} />
       <WaitlistQrCodeCard organizationSlug={organizationSlug} />
       <OrderQrSecretCard closed={closed} organizationSlug={organizationSlug} />
       <PrinterCard

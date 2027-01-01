@@ -23,16 +23,18 @@ import { DialogContentText, MenuItem, TextField } from "@mui/material";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
-import { itemAvailabilityValues, orderModeValues } from "@/types/api";
+import { itemAvailabilityValues } from "@/types/api";
 import type { StoreCatalogModifier } from "@/types/catalog";
 import type { ApiOrderMode } from "@/types/orderMode";
 
 import { getErrorMessage } from "@/utils/errors";
 import { localize } from "@/utils/locale";
+import { getStoreOrderModes } from "@/utils/orderModes";
 
 interface UpdateModifierDialogProps {
   canEditPrice: boolean;
   canWrite: boolean;
+  driveThruEnabled: boolean;
   modifier: StoreCatalogModifier;
   mutate: () => void;
   organizationSlug: string;
@@ -41,6 +43,7 @@ interface UpdateModifierDialogProps {
 const UpdateModifierDialog = ({
   canEditPrice,
   canWrite,
+  driveThruEnabled,
   modifier,
   mutate,
   organizationSlug,
@@ -58,7 +61,8 @@ const UpdateModifierDialog = ({
   const name = localize(modifier.displayName, locale);
   const brandPriceAdjustment = modifier.priceAdjustment;
 
-  const updateModifierFormSchema = useUpdateModifierFormSchema();
+  const updateModifierFormSchema =
+    useUpdateModifierFormSchema(driveThruEnabled);
   const {
     control,
     formState: { dirtyFields, errors },
@@ -202,7 +206,7 @@ const UpdateModifierDialog = ({
             shouldDirty: true,
           })
         }
-        options={orderModeValues.map((value) => ({
+        options={getStoreOrderModes(driveThruEnabled).map((value) => ({
           children: null,
           label: tOrder(`mode.${value}.label`),
           value,

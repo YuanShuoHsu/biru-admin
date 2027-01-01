@@ -4574,6 +4574,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/drive-thru": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** 設定門市有沒有貓速通 */
+    patch: operations["OrganizationDriveThruController_update"];
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/ecpay/attention": {
     parameters: {
       query?: never;
@@ -5804,7 +5821,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** 產生櫃台／得來速 QR code 的點餐方式簽章 */
+    /** 產生櫃台／貓速通 QR code 的點餐方式簽章 */
     get: operations["OrderModesController_findToken"];
     put?: never;
     post?: never;
@@ -5874,7 +5891,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** 更換店內 QR code 金鑰：已印出的桌號／櫃台／得來速點餐與門市現場候位 QR code 立即失效 */
+    /** 更換店內 QR code 金鑰：已印出的桌號／櫃台／貓速通點餐與門市現場候位 QR code 立即失效 */
     post: operations["OrderQrController_rotateSecret"];
     delete?: never;
     options?: never;
@@ -7822,7 +7839,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** 發起共享點餐單（內用、櫃檯、得來速須先掃店內 QR code） */
+    /** 發起共享點餐單（內用、櫃檯、貓速通須先掃店內 QR code） */
     post: operations["SharedCartsController_create"];
     delete?: never;
     options?: never;
@@ -17367,6 +17384,8 @@ export interface components {
       currency: string;
       /** @description 目前使用者有刪除權限；有訂單、出勤或薪資紀錄時依法須保存，不可刪除 */
       deletable: boolean;
+      /** @description 門市有貓速通；false 時不接受貓速通訂單 */
+      driveThruEnabled: boolean;
       extendedAddress?: string | null;
       /** @description 顧客送出訂單回饋後看到的 Google 評論連結；null 代表不顯示 */
       googleReviewUrl: string | null;
@@ -17707,6 +17726,7 @@ export interface components {
       | "cashUnavailableForMode"
       | "cashUnavailableForStore"
       | "onlinePaymentUnavailableForStore"
+      | "driveThruUnavailable"
       | "eligibleQuantityExceeded"
       | "embeddedPaymentAlreadyRequested"
       | "embeddedPaymentUnavailable"
@@ -18343,7 +18363,7 @@ export interface components {
      */
     OrderMode: "counter" | "dineIn" | "driveThru" | "pickup";
     OrderModeTokenResponseDto: {
-      /** @description 印在櫃台／得來速 QR code 的簽章；不會過期，更換門市 QR secret 後失效 */
+      /** @description 印在櫃台／貓速通 QR code 的簽章；不會過期，更換門市 QR secret 後失效 */
       token: string;
     };
     OrderPaymentNotificationDto: {
@@ -18819,6 +18839,8 @@ export interface components {
        * @example TWD
        */
       currency: string;
+      /** @description 門市有貓速通；false 時不接受貓速通訂單 */
+      driveThruEnabled: boolean;
       extendedAddress?: string | null;
       /** @description 顧客送出訂單回饋後看到的 Google 評論連結；null 代表不顯示 */
       googleReviewUrl: string | null;
@@ -18909,6 +18931,8 @@ export interface components {
        * @example TWD
        */
       currency: string;
+      /** @description 門市有貓速通；false 時不接受貓速通訂單 */
+      driveThruEnabled: boolean;
       extendedAddress?: string | null;
       /** @description 顧客送出訂單回饋後看到的 Google 評論連結；null 代表不顯示 */
       googleReviewUrl: string | null;
@@ -23859,6 +23883,10 @@ export interface components {
     };
     UpdateOperatingTypeDto: {
       operatingType: components["schemas"]["OrganizationOperatingType"];
+    };
+    UpdateOrganizationDriveThruDto: {
+      /** @description 門市有貓速通；false 時不接受貓速通訂單 */
+      driveThruEnabled: boolean;
     };
     UpdateOrganizationMenuSettingsDto: {
       /** @description 門市可自建獨家品項、分類與客製選項 */
@@ -35626,6 +35654,38 @@ export interface operations {
       };
     };
   };
+  OrganizationDriveThruController_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateOrganizationDriveThruDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OrganizationResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   EcpayAttentionController_findAll: {
     parameters: {
       query?: never;
@@ -38713,7 +38773,7 @@ export interface operations {
     parameters: {
       query: {
         mode: components["schemas"]["QrOrderMode"];
-        /** @description 櫃台／得來速 QR code 的點餐方式簽章 */
+        /** @description 櫃台／貓速通 QR code 的點餐方式簽章 */
         modeToken?: string;
         /** @description 內用必填 */
         tableNumber?: number;
@@ -50040,6 +50100,7 @@ export const orderErrorCodeValues: ReadonlyArray<
   "cashUnavailableForMode",
   "cashUnavailableForStore",
   "onlinePaymentUnavailableForStore",
+  "driveThruUnavailable",
   "eligibleQuantityExceeded",
   "embeddedPaymentAlreadyRequested",
   "embeddedPaymentUnavailable",

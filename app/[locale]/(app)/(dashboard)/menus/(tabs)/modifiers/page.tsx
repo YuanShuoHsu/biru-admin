@@ -45,6 +45,7 @@ interface MenusModifiersContentProps {
   canViewAuditLog: boolean;
   canViewRecipe: boolean;
   canWrite: boolean;
+  driveThruEnabled: boolean;
   organizationSlug: string;
   modifiers: Promise<FetchResult<StoreCatalogModifier[]>>;
 }
@@ -117,6 +118,7 @@ const MenusModifiersPage = async ({
         canViewAuditLog={canViewAuditLog}
         canViewRecipe={canViewRecipe}
         canWrite={canWrite}
+        driveThruEnabled={organizationDetail?.driveThruEnabled ?? true}
         organizationSlug={organization.slug}
         modifiers={modifiers}
       />

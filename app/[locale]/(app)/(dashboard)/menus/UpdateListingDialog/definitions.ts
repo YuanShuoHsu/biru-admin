@@ -12,15 +12,23 @@ import {
   hasIncompleteOpeningHours,
   hasOpeningHoursConflict,
 } from "@/utils/openingHours";
+import { getStoreOrderModes } from "@/utils/orderModes";
 
-export const useListingFormSchema = () => {
+export const useListingFormSchema = (driveThruEnabled: boolean) => {
+  const storeOrderModes = getStoreOrderModes(driveThruEnabled);
+
   const tValidation = useTranslations("validation");
 
   return z
     .object({
       availableModes: z
         .array(z.enum(orderModeValues))
-        .min(1, { error: tValidation("availableModes.notSelected") }),
+        .refine(
+          (modes) => modes.some((mode) => storeOrderModes.includes(mode)),
+          {
+            error: tValidation("availableModes.notSelected"),
+          },
+        ),
       kitchenStationId: z.string().nullable(),
       offer: z.object({
         price: z.string().trim(),
