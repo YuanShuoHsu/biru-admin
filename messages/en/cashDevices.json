@@ -54,11 +54,11 @@
   "lastSeenAt": "Last Seen At",
   "model": {
     "label": "Model",
-    "placeholder": "Enter the device model"
+    "placeholder": "Please enter your device model"
   },
   "name": {
     "label": "Device Name",
-    "placeholder": "Enter the device name"
+    "placeholder": "Please enter your device name"
   },
   "status": {
     "active": "Active",
@@ -69,6 +69,6 @@
   "updatedAt": "Updated At",
   "vendor": {
     "label": "Vendor",
-    "placeholder": "Enter the device vendor"
+    "placeholder": "Please enter your device vendor"
   }
 }

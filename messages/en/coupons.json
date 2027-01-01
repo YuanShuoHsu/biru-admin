@@ -38,7 +38,7 @@
   },
   "applicableOrganizationIds": {
     "itemHint": "Store-exclusive sections and items appear only when just that store is selected",
-    "placeholder": "Select applicable stores"
+    "placeholder": "Please select your applicable stores"
   },
   "code": {
     "label": "Code",
@@ -105,7 +105,7 @@
   "maxDiscountedQuantity": {
     "hint": "Maximum servings discounted per order, starting from the highest unit price; leave blank for no limit",
     "label": "Max discounted servings per order",
-    "placeholder": "Please enter the max discounted servings per order"
+    "placeholder": "Please enter your max discounted servings per order"
   },
   "menuItemIds": {
     "label": "Applicable items",
@@ -160,7 +160,7 @@
   "requiredMenuSectionIds": {
     "hint": "At least one serving not discounted by this coupon must belong to these sections (including subsections)",
     "label": "Required sections in the same order",
-    "placeholder": "Please select the required sections"
+    "placeholder": "Please select your required sections"
   },
   "reservedCount": "Issued, not used",
   "scope": {

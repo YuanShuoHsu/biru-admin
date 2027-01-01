@@ -38,7 +38,7 @@
   },
   "applicableOrganizationIds": {
     "itemHint": "單店獨家的分類與品項，要只選該門市才會出現",
-    "placeholder": "請選擇適用門市"
+    "placeholder": "請選擇您的適用門市"
   },
   "code": {
     "label": "優惠碼",

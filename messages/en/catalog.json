@@ -40,7 +40,7 @@
     "includedPrice": {
       "helperText": "Customers pay the difference for items priced above this. Enter 0 to charge each item's full price, or leave blank to charge no difference",
       "label": "Item price included in the set",
-      "placeholder": "Please enter the included item price"
+      "placeholder": "Please enter your included item price"
     },
     "label": "Set meal groups",
     "minSelectionCount": {
@@ -139,7 +139,7 @@
     "excludedModifierIds": {
       "helperText": "Lists only modifiers in the linked groups; customers ordering this item cannot choose the ones you select",
       "label": "Modifiers not offered",
-      "placeholder": "Please select modifiers"
+      "placeholder": "Please select your modifiers"
     },
     "fixedSpiceLevel": {
       "helperText": "Only for spicy items whose spice level can't be adjusted; such items can't link a group with spice level options",
@@ -171,7 +171,7 @@
     "suggestedPrice": {
       "helperText": "Used when a store has not set its own price",
       "label": "Suggested price",
-      "placeholder": "Please enter the suggested price"
+      "placeholder": "Please enter your suggested price"
     }
   },
   "label": "Catalog",
@@ -304,18 +304,18 @@
     "excludesModifierIds": {
       "helperText": "Cannot be chosen together with this modifier; applies both ways, so the other modifiers don't need to set it",
       "label": "Cannot be combined with",
-      "placeholder": "Please select modifiers"
+      "placeholder": "Please select your modifiers"
     },
     "label": "Modifiers",
     "priceAdjustment": {
       "helperText": "Used when a store has not set its own price adjustment",
       "label": "Suggested price adjustment",
-      "placeholder": "Please enter the suggested price adjustment"
+      "placeholder": "Please enter your suggested price adjustment"
     },
     "requiresModifierIds": {
       "helperText": "This modifier can only be chosen after any one of these is chosen",
       "label": "Requires",
-      "placeholder": "Please select modifiers"
+      "placeholder": "Please select your modifiers"
     },
     "servingTemperatures": {
       "helperText": "Only available when the item is ordered at one of these temperatures; leave all unchecked to allow any"
@@ -369,12 +369,12 @@
     },
     "description": {
       "label": "Description",
-      "placeholder": "Please enter the section description"
+      "placeholder": "Please enter your section description"
     },
     "label": "Catalog sections",
     "name": {
       "label": "Section name",
-      "placeholder": "Please enter the section name"
+      "placeholder": "Please enter your section name"
     },
     "parent": {
       "label": "Parent section",

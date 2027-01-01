@@ -634,7 +634,7 @@
     "adjust": {
       "email": {
         "label": "會員電子郵件",
-        "placeholder": "請輸入在本店消費過的會員電子郵件"
+        "placeholder": "請輸入您的會員電子郵件（要在本店消費過）"
       },
       "note": {
         "label": "調整原因",
@@ -646,7 +646,7 @@
         "hint": "正數為補發、負數為扣除；扣除只扣本店發出且未過期的貓罐頭",
         "invalid": "請輸入 -{limit, number} 到 {limit, number} 之間、不為 0 的整數",
         "label": "調整貓罐頭數",
-        "placeholder": "請輸入調整的貓罐頭數"
+        "placeholder": "請輸入您的貓罐頭調整數量"
       },
       "success": "已調整 {email} 的貓罐頭",
       "title": "補發／扣除貓罐頭"

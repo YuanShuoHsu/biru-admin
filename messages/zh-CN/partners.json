@@ -71,7 +71,7 @@
     },
     "contact": {
       "label": "联系方式",
-      "placeholder": "请输入联系人、电话、电子邮件或社交账号"
+      "placeholder": "请输入您的联系人、电话、电子邮件或社交账号"
     },
     "description": "用了合作码的订单会记到对应的合作对象，用来看成效与计算分润。",
     "isHealthSupplementExempt": {
@@ -82,7 +82,7 @@
     "manageCodes": "管理合作码",
     "note": {
       "label": "备注",
-      "placeholder": "请输入合作内容或注意事项"
+      "placeholder": "请输入您的合作内容或注意事项"
     },
     "payeeType": {
       "company": "公司行号",
@@ -95,7 +95,7 @@
   "maxLength": "不能超过 {max} 个字符",
   "name": {
     "label": "名称",
-    "placeholder": "请输入名称",
+    "placeholder": "请输入您的合作名称",
     "required": "名称为必填"
   },
   "plans": {

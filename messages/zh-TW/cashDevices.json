@@ -54,11 +54,11 @@
   "lastSeenAt": "最後連線時間",
   "model": {
     "label": "型號",
-    "placeholder": "請輸入機台型號"
+    "placeholder": "請輸入您的機台型號"
   },
   "name": {
     "label": "機台名稱",
-    "placeholder": "請輸入機台名稱"
+    "placeholder": "請輸入您的機台名稱"
   },
   "status": {
     "active": "啟用",
@@ -69,6 +69,6 @@
   "updatedAt": "更新時間",
   "vendor": {
     "label": "廠商",
-    "placeholder": "請輸入機台廠商"
+    "placeholder": "請輸入您的機台廠商"
   }
 }

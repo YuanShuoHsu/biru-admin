@@ -3,7 +3,7 @@
     "empty": "未設定",
     "hint": "只用於對帳，不影響會員累積與兌換貓罐頭",
     "label": "每個貓罐頭的會計價值",
-    "placeholder": "請輸入每個貓罐頭的會計價值",
+    "placeholder": "請輸入您的貓罐頭會計價值（每個）",
     "value": "{value, number}"
   },
   "amountPerPoint": {

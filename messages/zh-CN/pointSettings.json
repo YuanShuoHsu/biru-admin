@@ -3,7 +3,7 @@
     "empty": "未设置",
     "hint": "仅用于对账，不影响会员累积与兑换猫罐头",
     "label": "每个猫罐头的会计价值",
-    "placeholder": "请输入每个猫罐头的会计价值",
+    "placeholder": "请输入您的猫罐头会计价值（每个）",
     "value": "{value, number}"
   },
   "amountPerPoint": {
