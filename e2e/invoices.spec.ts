@@ -23,6 +23,7 @@ import { type StoreFixture, test as base } from "./stores";
 
 type Scenario =
   | "issued"
+  | "offline-allowance"
   | "rejected-allowance"
   | "rejected-issue"
   | "rejected-void"
@@ -81,6 +82,21 @@ const openOrder = async (page: Page, { store }: InvoicedOrder) => {
   await expect(details).toBeHidden();
 
   return row;
+};
+
+const refundOne = async (page: Page, row: Locator) => {
+  const dialog = await openFromRow(page, row, "Refund", /^Refund/);
+  const choose = async (field: Locator, option: string) => {
+    await field.click();
+    await page.getByRole("option", { name: option, exact: true }).click();
+  };
+  await choose(dialog.getByRole("combobox").first(), "1");
+  await choose(
+    dialog.getByRole("combobox", { name: "Refund reason" }),
+    "Wrong item served",
+  );
+  await dialog.getByRole("button", { name: "Confirm" }).click();
+  await expect(dialog).toBeHidden();
 };
 
 const setUpPrinter = async (
@@ -240,22 +256,16 @@ test.describe("when ECPay rejected the credit note at first", () => {
   test("leaves the credit note of a partial refund to the automatic retry", async ({
     order,
     page,
-    storeAdmin,
   }) => {
-    const orderUrl = `${storeUrlOf(order.store.slug)}/orders/${order.id}`;
-    const {
-      items: [{ id: orderItemId }],
-    } = await getJson<{ items: { id: string }[] }>(storeAdmin, orderUrl);
-    await json(
-      await storeAdmin.post(`${orderUrl}/refunds`, {
-        data: {
-          items: [{ orderItemId, quantity: 1 }],
-          reasonCode: "wrongItem",
-        },
-      }),
-    );
+    const row = await openOrder(page, order);
+    await refundOne(page, row);
+    await expect(
+      page.getByText(
+        `The invoice for order ${order.orderNumber} has not been processed yet. The system will retry automatically, so you don't need to do anything.`,
+      ),
+    ).toBeVisible();
 
-    const details = await openDetails(page, await openOrder(page, order));
+    const details = await openDetails(page, row);
     for (const text of [
       "Partial refund",
       "Invoice failed",
@@ -263,6 +273,31 @@ test.describe("when ECPay rejected the credit note at first", () => {
       "Next automatic retry",
     ])
       await expect(details.getByText(text).first()).toBeVisible();
+    await expect(
+      details.getByRole("button", { name: "Retry invoice" }),
+    ).toHaveCount(0);
+  });
+});
+
+test.describe("when ECPay cannot be reached for the credit note", () => {
+  test.use({ scenario: "offline-allowance" });
+
+  test("says the invoice will be retried without asking staff to act", async ({
+    order,
+    page,
+  }) => {
+    const row = await openOrder(page, order);
+    await refundOne(page, row);
+    await expect(
+      page.getByText(
+        `The invoice for order ${order.orderNumber} has not been processed yet. The system will retry automatically, so you don't need to do anything.`,
+      ),
+    ).toBeVisible();
+
+    const details = await openDetails(page, row);
+    await expect(
+      details.getByText("Next automatic retry", { exact: true }),
+    ).toBeVisible();
     await expect(
       details.getByRole("button", { name: "Retry invoice" }),
     ).toHaveCount(0);

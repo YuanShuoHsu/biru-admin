@@ -33,9 +33,10 @@
     "refund": {
       "allocatedDiscount": "Allocated discount",
       "amount": "Refund amount",
-      "invoiceFailed": "The refund went through, but the invoice could not be processed. Handle it in the ECPay portal.",
-      "invoiceFailedWithReason": "The refund went through, but the invoice could not be processed ({reason}). Handle it in the ECPay portal.",
+      "invoiceFailed": "The refund for order {orderNumber} is recorded, but its invoice could not be processed. Open the order details and select Retry invoice under Refunds.",
+      "invoiceFailedWithReason": "The refund for order {orderNumber} is recorded, but its invoice could not be processed ({reason}). Open the order details and select Retry invoice under Refunds.",
       "invoiceHint": "A full refund first tries to void the invoice; if it cannot be voided (past the filing period, already credited, etc.), a credit note is issued instead.",
+      "invoiceRetrying": "The invoice for order {orderNumber} has not been processed yet. The system will retry automatically, so you don't need to do anything.",
       "itemsLabel": "Select the quantity to refund",
       "loadFailed": "Could not load previous refunds. Close and try again.",
       "manualChannel": "ECPay does not support online refunds for this payment method. This only updates the system record and the invoice — refund the customer via the ECPay portal or in person.",

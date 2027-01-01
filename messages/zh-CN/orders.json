@@ -33,9 +33,10 @@
     "refund": {
       "allocatedDiscount": "分摊折扣",
       "amount": "退款金额",
-      "invoiceFailed": "款项已退，但发票处理失败，请至绿界后台手动处理。",
-      "invoiceFailedWithReason": "款项已退，但发票处理失败（{reason}），请至绿界后台手动处理。",
+      "invoiceFailed": "订单 {orderNumber} 的退款已记录，但发票处理失败。请到订单明细的“退款记录”按“重新处理发票”。",
+      "invoiceFailedWithReason": "订单 {orderNumber} 的退款已记录，但发票处理失败（{reason}）。请到订单明细的“退款记录”按“重新处理发票”。",
       "invoiceHint": "整单退款会先尝试作废发票；若无法作废（已跨期、已开过折让等），会改开立折让单。",
+      "invoiceRetrying": "订单 {orderNumber} 的发票还没处理完成，系统会自动重新处理，您不用再操作。",
       "itemsLabel": "选择要退款的商品数量",
       "loadFailed": "无法读取已退款记录，请关闭后重试",
       "manualChannel": "此付款方式绿界不支持在线退款，本操作只会同步系统记录与发票，实际款项请至绿界后台或直接退还顾客。",
