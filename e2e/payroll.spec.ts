@@ -348,6 +348,7 @@ test("still lists someone who left last month and is no longer a member until th
     terminatedAt: at(`${month}-15`, "00:00"),
     terminationReason: "resignation",
   });
+  await saveTerms(storeAdmin, payrollUrlOf(attendance.url), employee.id, month);
   await json(
     await postAuth(storeAdmin, "organization/remove-member", {
       memberIdOrEmail: employee.email,
