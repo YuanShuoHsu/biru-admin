@@ -1,19 +1,31 @@
+"use client";
+
 // https://mui.com/x/react-data-grid/components/#CustomPaginationGrid.tsx
 
-import { Pagination, type TablePaginationProps } from "@mui/material";
+import {
+  Pagination,
+  TablePaginationActions,
+  type TablePaginationActionsProps,
+  useMediaQuery,
+} from "@mui/material";
+import type { Theme } from "@mui/material/styles";
 import {
   gridPageCountSelector,
   useGridApiContext,
   useGridSelector,
 } from "@mui/x-data-grid";
 
-const CustomPagination = ({
-  className,
-  onPageChange,
-  page,
-}: Pick<TablePaginationProps, "className" | "onPageChange" | "page">) => {
+const CustomPagination = (props: TablePaginationActionsProps) => {
+  const { className, onPageChange, page } = props;
+
   const apiRef = useGridApiContext();
   const pageCount = useGridSelector(apiRef, gridPageCountSelector);
+
+  const isMobile = useMediaQuery<Theme>(({ breakpoints }) =>
+    breakpoints.down("sm"),
+  );
+
+  if (isMobile) return <TablePaginationActions {...props} />;
 
   return (
     <Pagination
