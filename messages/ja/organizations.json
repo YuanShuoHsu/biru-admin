@@ -403,7 +403,7 @@
         "title": "再招待"
       }
     },
-    "email": "メール",
+    "email": "メールアドレス",
     "expired": "期限切れ",
     "expiresAt": "有効期限",
     "label": "保留中の招待",
@@ -504,7 +504,7 @@
       },
       "inviteMember": {
         "email": {
-          "label": "メール",
+          "label": "メールアドレス",
           "placeholder": "あなたのメールアドレスを入力してください"
         },
         "success": {
@@ -530,7 +530,7 @@
       }
     },
     "avatar": "アバター",
-    "email": "メール",
+    "email": "メールアドレス",
     "joinedAt": "参加日",
     "label": "店舗メンバー",
     "name": "名前",
@@ -662,7 +662,7 @@
       "points": "ねこ缶",
       "remainingPoints": "残りのねこ缶",
       "type": "種類",
-      "userEmail": "メール",
+      "userEmail": "メールアドレス",
       "userName": "会員"
     }
   },

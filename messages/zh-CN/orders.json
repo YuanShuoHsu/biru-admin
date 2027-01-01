@@ -185,7 +185,7 @@
   },
   "confirmationNumber": "订单编号",
   "createdAt": "创建时间",
-  "customerEmail": "顾客电子邮箱",
+  "customerEmail": "顾客电子邮件",
   "customerMilestone": {
     "brand": "全品牌第 {serial, number} 位顾客",
     "store": "本店第 {serial, number} 位顾客",
@@ -195,7 +195,7 @@
   "customerTelephone": "顾客电话",
   "detail": {
     "customer": {
-      "email": "电子邮箱",
+      "email": "电子邮件",
       "name": "姓名",
       "remark": "备注",
       "telephone": "电话",
@@ -278,7 +278,7 @@
       "items": "退款品项",
       "note": "说明",
       "operator": "操作人员",
-      "operatorEmail": "操作人员邮箱",
+      "operatorEmail": "操作人员电子邮件",
       "reason": "原因",
       "reasonCode": {
         "wrongItem": "出餐错误",
@@ -314,7 +314,7 @@
     },
     "voidedInvoices": {
       "operator": "作废人员",
-      "operatorEmail": "作废人员邮箱",
+      "operatorEmail": "作废人员电子邮件",
       "reason": "作废原因",
       "title": "作废发票记录",
       "voidedAt": "作废时间"

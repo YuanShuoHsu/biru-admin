@@ -44,7 +44,7 @@
         "title": "更新處理紀錄"
       }
     },
-    "createdByEmail": "建立人 Email",
+    "createdByEmail": "建立人電子郵件",
     "createdByName": "建立人",
     "discoveredAt": {
       "label": "發現時間",
@@ -59,7 +59,7 @@
     },
     "resolved": "結案",
     "resolvedAt": "結案時間",
-    "resolvedByEmail": "結案人 Email",
+    "resolvedByEmail": "結案人電子郵件",
     "resolvedByName": "結案人",
     "status": {
       "label": "狀態",
@@ -392,7 +392,7 @@
       "label": "停用時間"
     },
     "heldByEmail": {
-      "label": "停用人 Email"
+      "label": "停用人電子郵件"
     },
     "heldByName": {
       "label": "停用人"
@@ -409,7 +409,7 @@
       "label": "開封時間"
     },
     "openedByEmail": {
-      "label": "開封者 Email"
+      "label": "開封者電子郵件"
     },
     "openedByName": {
       "label": "開封者"
@@ -452,7 +452,7 @@
       "label": "時間"
     },
     "createdByEmail": {
-      "label": "操作人信箱"
+      "label": "操作人電子郵件"
     },
     "createdByName": {
       "label": "操作人"
@@ -510,7 +510,7 @@
         "title": "點收進貨"
       },
       "submit": {
-        "confirm": "確定要送出這張採購單嗎？供應商有 Email 時會寄出採購單，否則只標記為已下單。",
+        "confirm": "確定要送出這張採購單嗎？供應商有電子郵件時會寄出採購單，否則只標記為已下單。",
         "success": "已下單",
         "title": "送出採購單"
       },
@@ -523,7 +523,7 @@
       }
     },
     "createdByEmail": {
-      "label": "建立者 Email"
+      "label": "建立者電子郵件"
     },
     "createdByName": {
       "auto": "系統自動建立",
@@ -593,7 +593,7 @@
       }
     },
     "createdByEmail": {
-      "label": "點收人 Email"
+      "label": "點收人電子郵件"
     },
     "createdByName": {
       "label": "點收人"
@@ -953,7 +953,7 @@
       }
     },
     "email": {
-      "helperText": "送出採購單時寄到這個信箱；未填時送出只標記為已下單。",
+      "helperText": "送出採購單時寄到這個電子郵件；未填時送出只標記為已下單。",
       "label": "電子郵件",
       "placeholder": "請輸入您的電子郵件"
     },
@@ -1042,7 +1042,7 @@
       "label": "異動後庫存"
     },
     "createdByEmail": {
-      "label": "操作人信箱"
+      "label": "操作人電子郵件"
     },
     "createdByName": {
       "label": "操作人"
@@ -1114,7 +1114,7 @@
       "label": "取消時間"
     },
     "cancelledByEmail": {
-      "label": "取消人 Email"
+      "label": "取消人電子郵件"
     },
     "cancelledByName": {
       "label": "取消人"
@@ -1194,7 +1194,7 @@
       "label": "點收時間"
     },
     "receivedByEmail": {
-      "label": "點收人 Email"
+      "label": "點收人電子郵件"
     },
     "receivedByName": {
       "label": "點收人"
@@ -1209,7 +1209,7 @@
       "label": "調出時間"
     },
     "sentByEmail": {
-      "label": "調出人 Email"
+      "label": "調出人電子郵件"
     },
     "sentByName": {
       "label": "調出人"

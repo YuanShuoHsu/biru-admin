@@ -633,8 +633,8 @@
   "points": {
     "adjust": {
       "email": {
-        "label": "會員 Email",
-        "placeholder": "請輸入在本店消費過的會員 Email"
+        "label": "會員電子郵件",
+        "placeholder": "請輸入在本店消費過的會員電子郵件"
       },
       "note": {
         "label": "調整原因",
@@ -653,7 +653,7 @@
     },
     "label": "貓罐頭",
     "transactions": {
-      "adjustedByEmail": "調整人信箱",
+      "adjustedByEmail": "調整人電子郵件",
       "adjustedByName": "調整人",
       "createdAt": "建立時間",
       "expiresAt": "到期日",
@@ -662,7 +662,7 @@
       "points": "貓罐頭",
       "remainingPoints": "剩餘貓罐頭",
       "type": "類型",
-      "userEmail": "Email",
+      "userEmail": "電子郵件",
       "userName": "會員"
     }
   },

@@ -71,7 +71,7 @@
     },
     "contact": {
       "label": "連絡先",
-      "placeholder": "担当者、電話番号、メール、SNSアカウントなど"
+      "placeholder": "担当者、電話番号、メールアドレス、SNSアカウントなど"
     },
     "description": "コラボコードを使った注文は提携先ごとに記録され、実績の確認と分配の計算に使われます。",
     "isHealthSupplementExempt": {
