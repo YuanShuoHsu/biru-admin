@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
-import { type BaseSyntheticEvent } from "react";
+import { type BaseSyntheticEvent, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import useSWR from "swr";
 
@@ -30,6 +30,7 @@ import { wasteReasonValues } from "@/types/api";
 import type { OrderMenu } from "@/types/menus";
 
 import { getErrorMessage } from "@/utils/errors";
+import type { FetchError } from "@/utils/fetcher";
 
 interface ProductWasteDialogProps {
   mutate: () => void;
@@ -50,6 +51,8 @@ const ProductWasteDialog = ({
   const tInventory = useTranslations("inventory");
 
   const warnShortfalls = useShortfallWarning();
+
+  const [idempotencyKey] = useState(() => crypto.randomUUID());
 
   const productWasteFormSchema = useProductWasteFormSchema();
   const {
@@ -102,7 +105,10 @@ const ProductWasteDialog = ({
       const { data } = await apiClient.POST(
         "/api/organizations/{organizationSlug}/inventory/waste",
         {
-          params: { path: { organizationSlug } },
+          params: {
+            header: { "Idempotency-Key": idempotencyKey },
+            path: { organizationSlug },
+          },
           body: {
             menuItemId: values.menuItemId,
             modifierIds: values.modifierIds,
@@ -127,7 +133,13 @@ const ProductWasteDialog = ({
     } catch (error) {
       enqueueSnackbar(getErrorMessage(error), { variant: "error" });
 
-      setDialog({ confirmLoading: false });
+      if (
+        (error as FetchError).info?.code === "submissionIdempotencyConflict"
+      ) {
+        closeDialog();
+
+        mutate();
+      } else setDialog({ confirmLoading: false });
     }
   };
 

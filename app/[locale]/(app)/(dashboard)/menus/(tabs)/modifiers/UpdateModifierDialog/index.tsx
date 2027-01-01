@@ -28,6 +28,7 @@ import type { StoreCatalogModifier } from "@/types/catalog";
 import type { ApiOrderMode } from "@/types/orderMode";
 
 import { getErrorMessage } from "@/utils/errors";
+import type { FetchError } from "@/utils/fetcher";
 import { localize } from "@/utils/locale";
 import { getStoreOrderModes } from "@/utils/orderModes";
 
@@ -68,6 +69,7 @@ const UpdateModifierDialog = ({
     formState: { dirtyFields, errors },
     handleSubmit,
     register,
+    setError,
     setValue,
   } = useForm<UpdateModifierForm>({
     defaultValues: {
@@ -181,7 +183,11 @@ const UpdateModifierDialog = ({
 
       mutate();
     } catch (error) {
-      enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+      if ((error as FetchError).info?.code === "inStockInventoryRequired")
+        setError("inventoryLevel.value", {
+          message: getErrorMessage(error),
+        });
+      else enqueueSnackbar(getErrorMessage(error), { variant: "error" });
 
       setDialog({ confirmLoading: false });
     }

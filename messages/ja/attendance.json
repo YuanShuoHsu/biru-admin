@@ -1407,6 +1407,8 @@
     "shortStaffedDeleted": "人員不足の時間帯を削除しました",
     "publishedOpen": "空きシフトを {count} 件募集しました",
     "openShortStaffed": "人員不足の時間帯 {count} 件を従業員が応募できるようにする",
+    "passedHint": "人員不足の時間帯 {count} 件はすでに始まったか過ぎているため、募集せずに下書きを削除します。",
+    "passedRemoved": "過ぎた人員不足の時間帯を {count} 件削除しました",
     "clear": "今週の下書きを削除",
     "keep": "下書きを残す",
     "clearConfirm": "今週の下書き {count} 件を削除しますか？公開済みのシフトには影響しません。",

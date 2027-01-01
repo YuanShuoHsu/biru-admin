@@ -43,6 +43,7 @@ import type { MenuItem as MenuItemType } from "@/types/menus";
 import type { ApiOrderMode } from "@/types/orderMode";
 
 import { getErrorMessage } from "@/utils/errors";
+import type { FetchError } from "@/utils/fetcher";
 import { localize } from "@/utils/locale";
 import { getStoreOrderModes } from "@/utils/orderModes";
 
@@ -92,6 +93,7 @@ const UpdateListingDialog = ({
     formState: { dirtyFields, errors },
     handleSubmit,
     register,
+    setError,
     setValue,
   } = useForm<ListingForm>({
     defaultValues: {
@@ -265,7 +267,11 @@ const UpdateListingDialog = ({
 
       mutate();
     } catch (error) {
-      enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+      if ((error as FetchError).info?.code === "inStockInventoryRequired")
+        setError("offer.inventoryLevel.value", {
+          message: getErrorMessage(error),
+        });
+      else enqueueSnackbar(getErrorMessage(error), { variant: "error" });
 
       setDialog({ confirmLoading: false });
     }

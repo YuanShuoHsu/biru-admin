@@ -1407,6 +1407,8 @@
     "shortStaffedDeleted": "Deleted the short-staffed slot",
     "publishedOpen": "{count, plural, one {Opened # shift for claiming} other {Opened # shifts for claiming}}",
     "openShortStaffed": "{count, plural, one {Let employees claim # short-staffed time slot} other {Let employees claim # short-staffed time slots}}",
+    "passedHint": "{count, plural, one {# short-staffed time slot has already started or passed. Its draft will be removed, not opened for claiming.} other {# short-staffed time slots have already started or passed. Their drafts will be removed, not opened for claiming.}}",
+    "passedRemoved": "{count, plural, one {Removed # short-staffed time slot that has passed} other {Removed # short-staffed time slots that have passed}}",
     "clear": "Clear this week's drafts",
     "keep": "Keep drafts",
     "clearConfirm": "{count, plural, one {Delete # draft from this week?} other {Delete # drafts from this week?}} Published shifts stay as they are.",

@@ -256,7 +256,10 @@ const SupplierBillDialog = ({
         {
           body: JSON.stringify(
             supplierBill
-              ? body
+              ? ({
+                  ...body,
+                  expectedUpdatedAt: supplierBill.updatedAt,
+                } satisfies UpdateSupplierBillDto)
               : ({
                   ...body,
                   supplierId: values.supplierId,

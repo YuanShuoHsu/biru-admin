@@ -250,6 +250,63 @@ test("makes a batch of a house-made ingredient and records waste", async ({
     ).toBeVisible();
 });
 
+test("takes stock once when the response is lost and the form is sent again", async ({
+  page,
+  store: { slug },
+  storeAdmin,
+}) => {
+  const milk = await createIngredient(storeAdmin, slug, "Milk");
+  const recipe = await createRecipe(
+    storeAdmin,
+    slug,
+    "Foam recipe",
+    { [milk.id]: "500" },
+    { recipeYieldQuantity: "1000", recipeYieldUnitCode: "GRM" },
+  );
+  await createIngredient(storeAdmin, slug, "Foam", {
+    eligibleQuantity: undefined,
+    eligibleQuantityUnitCode: undefined,
+    inventoryLevel: "0",
+    price: undefined,
+    recipeId: recipe.id,
+  });
+  const statuses: number[] = [];
+  const loseResponse = (path: string) =>
+    page.route(
+      `**/api/${path}`,
+      async (route) => {
+        statuses.push((await route.fetch()).status());
+
+        return route.abort();
+      },
+      { times: 1 },
+    );
+  const submitTwice = async (dialog: Locator, title: string) => {
+    const confirm = dialog.getByRole("button", { name: "Confirm" });
+    const sent = statuses.length;
+    await confirm.click();
+    await expect.poll(() => statuses.length).toBe(sent + 1);
+    await expect(confirm).toBeEnabled();
+    await confirmDialog(page, title);
+  };
+  await openIngredients(page, slug);
+
+  await loseResponse("organizations/*/ingredients/*/batches");
+  const batch = await openFromRow(page, rowWith(page, "Foam"), "Make a batch");
+  await batch.getByRole("textbox", { name: "Actual yield" }).fill("2000");
+  await submitTwice(batch, "Make a batch");
+  await expectStock(storeAdmin, slug, { Foam: 2000, Milk: 4000 });
+
+  await loseResponse("ingredients/*/waste");
+  const waste = await openFromRow(page, rowWith(page, "Foam"), "Record waste");
+  await waste.getByRole("textbox", { name: "Amount wasted" }).fill("300");
+  await choose(page, waste, "Waste reason", "Spilled");
+  await submitTwice(waste, "Record waste");
+  await expect(page.getByText("Recorded waste of Foam")).toBeVisible();
+  await expectStock(storeAdmin, slug, { Foam: 1700, Milk: 4000 });
+  expect(statuses).toEqual([201, 201]);
+});
+
 test("marks the allergens and labels as checked", async ({
   page,
   store: { slug },

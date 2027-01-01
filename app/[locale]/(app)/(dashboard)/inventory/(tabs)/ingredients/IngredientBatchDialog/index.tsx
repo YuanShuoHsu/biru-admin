@@ -5,7 +5,7 @@ import timezonePlugin from "dayjs/plugin/timezone";
 import utc from "dayjs/plugin/utc";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
-import { type BaseSyntheticEvent, useMemo, useRef } from "react";
+import { type BaseSyntheticEvent, useMemo, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { NumericFormat } from "react-number-format";
 import useSWR, { useSWRConfig } from "swr";
@@ -33,6 +33,7 @@ import { useDialogStore } from "@/providers/dialog-store-provider";
 import type { BatchSuggestion, Ingredient } from "@/types/inventory";
 
 import { getErrorMessage } from "@/utils/errors";
+import type { FetchError } from "@/utils/fetcher";
 import { localize } from "@/utils/locale";
 
 dayjs.extend(utc);
@@ -58,6 +59,8 @@ const IngredientBatchDialog = ({
   const tInventory = useTranslations("inventory");
 
   const warnShortfalls = useShortfallWarning();
+
+  const [idempotencyKey] = useState(() => crypto.randomUUID());
 
   const ingredientBatchFormSchema = useIngredientBatchFormSchema();
   const {
@@ -166,6 +169,7 @@ const IngredientBatchDialog = ({
         "/api/organizations/{organizationSlug}/ingredients/{ingredientId}/batches",
         {
           params: {
+            header: { "Idempotency-Key": idempotencyKey },
             path: { ingredientId: ingredient.id, organizationSlug },
           },
           body: {
@@ -191,7 +195,14 @@ const IngredientBatchDialog = ({
     } catch (error) {
       enqueueSnackbar(getErrorMessage(error), { variant: "error" });
 
-      setDialog({ confirmLoading: false });
+      if (
+        (error as FetchError).info?.code === "submissionIdempotencyConflict"
+      ) {
+        closeDialog();
+
+        mutate();
+        void mutateCache(suggestionsUrl);
+      } else setDialog({ confirmLoading: false });
     }
   };
 

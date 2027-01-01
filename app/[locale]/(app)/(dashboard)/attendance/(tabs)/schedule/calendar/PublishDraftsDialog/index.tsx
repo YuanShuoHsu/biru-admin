@@ -42,13 +42,22 @@ const PublishDraftsDialog = ({
   const path = attendancePath(organizationSlug, "org", "shift-drafts/publish");
 
   const assigned = drafts.filter(({ employeeId }) => employeeId);
-  const shortStaffedCount = drafts.length - assigned.length;
+  const shortStaffed = drafts.filter(({ employeeId }) => !employeeId);
+
+  const [openedAt] = useState(() => Date.now());
+  const claimable = shortStaffed.filter(
+    ({ startsAt }) => Date.parse(startsAt) > openedAt,
+  );
+  const passedCount = shortStaffed.length - claimable.length;
 
   const [opensShortStaffed, setOpensShortStaffed] = useState(true);
+  const canSkipShortStaffed = drafts.length > claimable.length;
+  const opensClaimable =
+    !!claimable.length && (opensShortStaffed || !canSkipShortStaffed);
 
-  const ids = (opensShortStaffed || !assigned.length ? drafts : assigned).map(
-    ({ id }) => id,
-  );
+  const ids = drafts
+    .filter((draft) => opensClaimable || !claimable.includes(draft))
+    .map(({ id }) => id);
 
   const publish = (dryRun: boolean) =>
     fetcher(path, {
@@ -80,12 +89,15 @@ const PublishDraftsDialog = ({
           ...(assigned.length
             ? [tAttendance("shiftDrafts.published", { count: assigned.length })]
             : []),
-          ...(ids.length > assigned.length
+          ...(opensClaimable
             ? [
                 tAttendance("shiftDrafts.publishedOpen", {
-                  count: shortStaffedCount,
+                  count: claimable.length,
                 }),
               ]
+            : []),
+          ...(passedCount
+            ? [tAttendance("shiftDrafts.passedRemoved", { count: passedCount })]
             : []),
         ].join(tCommon("middleDot")),
         { variant: "success" },
@@ -110,19 +122,24 @@ const PublishDraftsDialog = ({
           {tAttendance("shiftDrafts.publishHint", { count: assigned.length })}
         </Typography>
       )}
-      {!!shortStaffedCount && (
+      {!!claimable.length && (
         <FormControlLabel
           control={
             <Checkbox
-              checked={opensShortStaffed || !assigned.length}
-              disabled={!assigned.length}
+              checked={opensClaimable}
+              disabled={!canSkipShortStaffed}
               onChange={(_, checked) => setOpensShortStaffed(checked)}
             />
           }
           label={tAttendance("shiftDrafts.openShortStaffed", {
-            count: shortStaffedCount,
+            count: claimable.length,
           })}
         />
+      )}
+      {!!passedCount && (
+        <Typography color="textSecondary" variant="body2">
+          {tAttendance("shiftDrafts.passedHint", { count: passedCount })}
+        </Typography>
       )}
       {isLoading && <LinearProgress />}
       {error && (
