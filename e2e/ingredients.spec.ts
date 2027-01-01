@@ -8,6 +8,7 @@ import {
 import { API_URL, getJson } from "./catalogItems";
 import {
   LANGUAGE_TABS,
+  chooseMoreAction,
   confirmDialog,
   fillLocalizedText,
   openDialog,
@@ -299,7 +300,7 @@ test("deletes ingredients except the ones a recipe still uses", async ({
   await expect(rowWith(page, "Used")).toBeVisible();
   await expect(rowWith(page, "Alone")).toHaveCount(0);
 
-  await page.getByRole("button", { name: "Batch Delete Ingredients" }).click();
+  await chooseMoreAction(page, "Batch Delete Ingredients");
   for (const name of ["First", "Second"])
     await rowWith(page, name).getByRole("checkbox").check();
   await openDialog(page, "Delete Selected Ingredients (2)");

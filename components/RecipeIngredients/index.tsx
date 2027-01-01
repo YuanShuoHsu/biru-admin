@@ -8,6 +8,7 @@ import useSWR from "swr";
 import DataGrid from "@/components/DataGrid";
 import { renderEmptyableCell } from "@/components/EmptyCell";
 import ManualPrintButton from "@/components/ManualPrintButton";
+import MoreActionsMenu from "@/components/MoreActionsMenu";
 import RecipeIngredientDialog from "@/components/RecipeIngredientDialog";
 import RecipePdfButton from "@/components/RecipePdfButton";
 import { DragHandle, Sortable } from "@/components/Sortable";
@@ -28,7 +29,7 @@ import {
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 import { useRowSelection } from "@/hooks/useRowSelection";
 
-import { Add, Cancel, Delete, Edit, Save, Sort } from "@mui/icons-material";
+import { Add, Cancel, Delete, Edit, Save } from "@mui/icons-material";
 import {
   Button,
   DialogContentText,
@@ -630,32 +631,6 @@ const RecipeIngredients = ({
                   )}
                 </Button>
               )}
-              {canWrite && (
-                <Button
-                  disabled={isReorderDisabled}
-                  onClick={handleEnterReorderMode}
-                  size="small"
-                  startIcon={<Sort />}
-                  variant="outlined"
-                >
-                  {tInventory(
-                    "recipes.ingredients.actions.reorderRecipeIngredient.title",
-                  )}
-                </Button>
-              )}
-              {canDelete && (
-                <Button
-                  disabled={!hasSelectableRows}
-                  onClick={handleEnterBatchDeleteMode}
-                  size="small"
-                  startIcon={<Delete />}
-                  variant="outlined"
-                >
-                  {tInventory(
-                    "recipes.ingredients.actions.batchDeleteRecipeIngredient.title",
-                  )}
-                </Button>
-              )}
               <RecipePdfButton path={`/api/recipes/${recipeId}/pdf`}>
                 {tInventory("recipes.actions.exportRecipePdf.title")}
               </RecipePdfButton>
@@ -663,6 +638,34 @@ const RecipeIngredients = ({
                 organizationSlug={organizationSlug}
                 recipeId={recipeId}
               />
+              {(canWrite || canDelete) && (
+                <MoreActionsMenu
+                  actions={[
+                    ...(canWrite
+                      ? [
+                          {
+                            disabled: isReorderDisabled,
+                            label: tInventory(
+                              "recipes.ingredients.actions.reorderRecipeIngredient.title",
+                            ),
+                            onClick: handleEnterReorderMode,
+                          },
+                        ]
+                      : []),
+                    ...(canDelete
+                      ? [
+                          {
+                            disabled: !hasSelectableRows,
+                            label: tInventory(
+                              "recipes.ingredients.actions.batchDeleteRecipeIngredient.title",
+                            ),
+                            onClick: handleEnterBatchDeleteMode,
+                          },
+                        ]
+                      : []),
+                  ]}
+                />
+              )}
             </>
           )}
           {isReorderMode && (

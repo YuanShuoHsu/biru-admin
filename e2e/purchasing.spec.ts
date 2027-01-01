@@ -8,6 +8,7 @@ import type { CreateSupplierBillDto, SupplierBill } from "@/types/inventory";
 
 import { API_URL, getJson } from "./catalogItems";
 import {
+  chooseMoreAction,
   confirmDialog,
   fillDate,
   openDialog,
@@ -311,7 +312,7 @@ test("deletes suppliers one at a time and together", async ({
   await expect(page.getByText("Supplier deleted")).toBeVisible();
   await expect(rowWith("Alone")).toHaveCount(0);
 
-  await page.getByRole("button", { name: "Batch Delete Suppliers" }).click();
+  await chooseMoreAction(page, "Batch Delete Suppliers");
   for (const name of ["First", "Second"])
     await rowWith(name).getByRole("checkbox").check();
   await page

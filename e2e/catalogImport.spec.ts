@@ -11,21 +11,16 @@ import type {
 
 import { storageStateOf } from "./auth";
 import { API_URL, getJson, test } from "./catalogItems";
+import { chooseMoreAction } from "./dialogs";
 
 const CATALOG_URL = `${API_URL}/api/catalog`;
 
 test.use({ storageState: storageStateOf("PLATFORM_ADMIN") });
 
 const openImport = async (page: Page, title: string) => {
-  const dialog = page.getByRole("dialog", { name: title });
-  // 水合前按下去不會有反應
-  await expect(async () => {
-    if (!(await dialog.isVisible()))
-      await page.getByRole("button", { name: title }).click({ timeout: 1_000 });
-    await expect(dialog).toBeVisible({ timeout: 1_000 });
-  }).toPass();
+  await chooseMoreAction(page, title);
 
-  return dialog;
+  return page.getByRole("dialog", { name: title });
 };
 
 const importCsv = async (page: Page, title: string, rows: string[][]) => {

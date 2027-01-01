@@ -9,6 +9,7 @@ import BannerDialog from "./BannerDialog";
 
 import AuditLogButton from "@/components/AuditLogButton";
 import DataGrid from "@/components/DataGrid";
+import MoreActionsMenu from "@/components/MoreActionsMenu";
 import EmptyCell, { renderEmptyableCell } from "@/components/EmptyCell";
 import { DragHandle, Sortable } from "@/components/Sortable";
 
@@ -28,7 +29,7 @@ import {
 } from "@/hooks/useFilterOperators";
 import { useRowSelection } from "@/hooks/useRowSelection";
 
-import { Add, Cancel, Delete, Edit, Save, Sort } from "@mui/icons-material";
+import { Add, Cancel, Delete, Edit, Save } from "@mui/icons-material";
 import {
   Avatar,
   Button,
@@ -597,24 +598,20 @@ const Banners = ({
             >
               {tBanners("actions.createBanner.title")}
             </Button>
-            <Button
-              disabled={isReorderDisabled}
-              onClick={handleEnterReorderMode}
-              size="small"
-              startIcon={<Sort />}
-              variant="outlined"
-            >
-              {tBanners("actions.reorderBanner.title")}
-            </Button>
-            <Button
-              disabled={!hasSelectableRows}
-              onClick={handleEnterBatchDeleteMode}
-              size="small"
-              startIcon={<Delete />}
-              variant="outlined"
-            >
-              {tBanners("actions.batchDeleteBanner.title")}
-            </Button>
+            <MoreActionsMenu
+              actions={[
+                {
+                  disabled: isReorderDisabled,
+                  label: tBanners("actions.reorderBanner.title"),
+                  onClick: handleEnterReorderMode,
+                },
+                {
+                  disabled: !hasSelectableRows,
+                  label: tBanners("actions.batchDeleteBanner.title"),
+                  onClick: handleEnterBatchDeleteMode,
+                },
+              ]}
+            />
           </>
         )}
         {isReorderMode && (
