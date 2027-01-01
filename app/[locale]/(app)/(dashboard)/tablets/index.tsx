@@ -28,7 +28,10 @@ const Tablets = ({ code, organizations }: TabletsProps) => {
 
   return (
     <Card>
-      <CardHeader title={tTablets("pairing.selectStore")} />
+      <CardHeader
+        slotProps={{ title: { component: "h2", variant: "h6" } }}
+        title={tTablets("pairing.selectStore")}
+      />
       <List disablePadding>
         {organizations.map((organization) => (
           <ListItem disablePadding key={organization.id}>

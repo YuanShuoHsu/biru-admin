@@ -158,6 +158,7 @@ const ChecklistToday = ({
           <Card variant="outlined">
             <CardHeader
               action={<ChecklistRunStatusChip run={run} />}
+              slotProps={{ title: { component: "h2", variant: "h6" } }}
               subheader={tChecklists(`templates.timing.${run.timing}`)}
               title={run.name}
             />
