@@ -497,8 +497,7 @@ test("keeps what a colleague saved on a bill while it was open", async ({
   const billUrl = `${billsUrl(slug)}/${id}`;
 
   await openTab(page, "supplier-bills", slug);
-  const edit = () =>
-    openFromRow(page, billRow(page, "Invoice not received"), "Edit bill");
+  const edit = () => openFromRow(page, billRow(page, "Unpaid"), "Edit bill");
   const total = (dialog: Locator) =>
     dialog.getByRole("textbox", { name: "Total including tax" });
 
