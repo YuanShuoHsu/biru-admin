@@ -101,6 +101,8 @@ const allow = (invoice: Issued, amount: number) => {
   if (
     invoice.invalid ||
     amount > remainingOf(invoice) ||
+    // 作廢被拒絕後會改開折讓，折讓也開不成才會留下失敗的發票
+    invoice.CustomerEmail.startsWith("rejected-void-") ||
     isRejected("allowance", invoice.CustomerEmail)
   )
     return REJECTION;
