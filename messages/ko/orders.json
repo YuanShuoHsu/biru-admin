@@ -112,7 +112,7 @@
     }
   },
   "attention": {
-    "invoiceSettlementGuide": "주문 상세의 ‘환불 내역’에서 ‘세금계산서 다시 처리’를 눌러 주세요.",
+    "invoiceSettlementGuide": "시스템이 자동으로 다시 처리합니다. 주문 상세의 ‘환불 내역’에 ‘세금계산서 다시 처리’가 나타나면 눌러서 확인해 주세요.",
     "orderLabel": "주문 {orderNumber}",
     "title": "처리 필요 항목",
     "tooltip": "ECPay 처리 필요 항목",
