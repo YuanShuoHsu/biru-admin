@@ -46,7 +46,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** 查詢全平台異動紀錄（含所有店家與平台層的紀錄） */
+    /** 查詢全平台異動紀錄（含所有門市與平台層的紀錄） */
     get: operations["AdminAuditController_findAll"];
     put?: never;
     post?: never;
@@ -1953,7 +1953,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** 把以平台管理員身分加入的成員轉為真正店主；限真正店主或平台管理員 */
+    /** 把以平台管理員身分加入的成員轉為正式擁有者；限正式擁有者或平台管理員 */
     post: operations["OrganizationPlatformAdminController_confirmOwner"];
     delete?: never;
     options?: never;
@@ -4332,7 +4332,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** 店家頁可領券 */
+    /** 門市頁可領券 */
     get: operations["CouponsController_getClaimable"];
     put?: never;
     post?: never;
@@ -4617,7 +4617,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** 店長在付款平台退完後，把沒有認列的款項標記為已退款（只限待人工退款或自動退刷失敗的款項，只能結案一次） */
+    /** 擁有者在付款平台退完後，把沒有認列的款項標記為已退款（只限待人工退款或自動退刷失敗的款項，只能結案一次） */
     post: operations["EcpayUnmatchedPaymentController_confirmRefunded"];
     delete?: never;
     options?: never;
@@ -4827,7 +4827,7 @@ export interface paths {
     get?: never;
     put?: never;
     post?: never;
-    /** 刪除自己寫的交接事項；店長與店主可刪除別人寫的 */
+    /** 刪除自己寫的交接事項；管理員與擁有者可刪除別人寫的 */
     delete: operations["HandoverNotesController_remove"];
     options?: never;
     head?: never;
@@ -6011,7 +6011,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** 列印給客人的消費明細（送到發票印表機；付款後的訂單才可） */
+    /** 列印給顧客的消費明細（送到發票印表機；付款後的訂單才可） */
     post: operations["OrdersController_printDetail"];
     delete?: never;
     options?: never;
@@ -6269,7 +6269,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** 重新處理退款的發票：綠界已有相同金額的折讓就補記單號，沒有就開立折讓（只限系統已停止自動重試的退款） */
+    /** 重新處理退款的發票：綠界已有相同金額的折讓就補記單號，沒有就開立折讓；錯誤訊息列出對不到任何退款的折讓時，先作廢那些再開立（只限系統不會自動重試的退款） */
     post: operations["EcpayOrderRefundController_retryInvoice"];
     delete?: never;
     options?: never;
@@ -6301,7 +6301,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** 查詢訂單回饋與店家回覆 */
+    /** 查詢訂單回饋與門市回覆 */
     get: operations["OrderReviewsController_findOne"];
     /** 填寫或修改訂單回饋（限下單者，訂單完成後；首次送出 7 天內可改） */
     put: operations["OrderReviewsController_upsert"];
@@ -6355,7 +6355,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** 預估這張單登入會員可得的點數 */
+    /** 預估這張單登入會員可得的貓罐頭 */
     post: operations["OrdersController_estimatePoints"];
     delete?: never;
     options?: never;
@@ -6871,7 +6871,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** 查詢本店發出與收回的會員點數明細 */
+    /** 查詢本店發出與收回的貓罐頭明細 */
     get: operations["OrganizationPointsController_findAll"];
     put?: never;
     post?: never;
@@ -6888,7 +6888,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** 查詢目前使用者在本店對同一會員每日可補點或扣點的合計上限 */
+    /** 查詢目前使用者在本店對同一會員每日可補發或扣除貓罐頭的合計上限 */
     get: operations["OrganizationPointsController_getAdjustmentLimit"];
     put?: never;
     post?: never;
@@ -6907,7 +6907,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** 為本店顧客（在本店有已付款訂單或點數明細）手動補點或扣點，其他 email 與不存在的一樣回 404；扣點只扣本店發出且未過期的剩餘點數；同一會員在本店當日合計超過 adjustment-limit 的點數只有 owner 能做 */
+    /** 為本店顧客（在本店有已付款訂單或貓罐頭明細）手動補發或扣除貓罐頭，其他 email 與不存在的一樣回 404；扣除只扣本店發出且未過期的剩餘貓罐頭；同一會員在本店當日合計超過 adjustment-limit 的貓罐頭只有 owner 能做 */
     post: operations["OrganizationPointsController_adjust"];
     delete?: never;
     options?: never;
@@ -6922,7 +6922,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** 查詢在本店用過的會員預購券 */
+    /** 查詢在本店用過的會員寄杯與餐券 */
     get: operations["OrganizationPrepaidPurchasesController_findAll"];
     put?: never;
     post?: never;
@@ -6939,7 +6939,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** 一筆預購券購買的每張券與兌換紀錄 */
+    /** 一筆寄杯與餐券購買的每張券與兌換紀錄 */
     get: operations["OrganizationPrepaidPurchasesController_findTickets"];
     put?: never;
     post?: never;
@@ -7533,7 +7533,7 @@ export interface paths {
     head?: never;
     /**
      * 已離席
-     * @description 客人提早離開時釋出桌位，不按就照原本的時間釋出；按錯可以用入座退回，桌子已被訂走時只占用到下一組開始
+     * @description 顧客提早離開時釋出桌位，不按就照原本的時間釋出；按錯可以用入座退回，桌子已被訂走時只占用到下一組開始
      */
     patch: operations["AdminReservationsController_depart"];
     trace?: never;
@@ -7573,7 +7573,7 @@ export interface paths {
     head?: never;
     /**
      * 換桌
-     * @description 還沒入座的會寄信告訴客人新的桌號
+     * @description 還沒入座的會寄信告訴顧客新的桌號
      */
     patch: operations["AdminReservationsController_move"];
     trace?: never;
@@ -7593,7 +7593,7 @@ export interface paths {
     head?: never;
     /**
      * 入座／未到／取消
-     * @description 超過遲到保留時間才能標記未到，標記後記點並通知客人，門市那段時間不營業時不能標記；未到可以補入座（事後也可以），誤按入座在結束前可以退回已訂位，誤按已離席可以退回入座
+     * @description 超過遲到保留時間才能標記未到，標記後記點並通知顧客，門市那段時間不營業時不能標記；未到可以補入座（事後也可以），誤按入座在結束前可以退回已訂位，誤按已離席可以退回入座
      */
     patch: operations["AdminReservationsController_transition"];
     trace?: never;
@@ -7622,7 +7622,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** 每張桌今天的下一筆訂位，與現在能不能安排現場客人 */
+    /** 每張桌今天的下一筆訂位，與現在能不能安排現場顧客 */
     get: operations["AdminReservationsController_findTables"];
     put?: never;
     post?: never;
@@ -7696,7 +7696,7 @@ export interface paths {
     get?: never;
     put?: never;
     /**
-     * 訂位客人掃桌上的內用 QR code 報到入座
+     * 訂位顧客掃桌上的內用 QR code 報到入座
      * @description 訂位人或同行者都可以；開始前 15 分鐘起可報到，併桌掃其中任一桌
      */
     post: operations["ReservationsController_checkIn"];
@@ -7751,7 +7751,7 @@ export interface paths {
     /** 回覆訂單回饋；已有回覆時取代 */
     put: operations["OrderReviewRepliesController_reply"];
     post?: never;
-    /** 刪除訂單回饋的店家回覆 */
+    /** 刪除訂單回饋的門市回覆 */
     delete: operations["OrderReviewRepliesController_removeReply"];
     options?: never;
     head?: never;
@@ -7816,7 +7816,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** 掃過桌上 QR code 的客人查詢這張桌的呼叫 */
+    /** 掃過桌上 QR code 的顧客查詢這張桌的呼叫 */
     get: operations["ServiceCallsController_findForTable"];
     put?: never;
     /**
@@ -8188,7 +8188,7 @@ export interface paths {
     };
     /**
      * 查詢外帶包材
-     * @description 列出客人點得到的冷熱、杯型與封口組合，加上已經設定的組合
+     * @description 列出顧客點得到的冷熱、杯型與封口組合，加上已經設定的組合
      */
     get: operations["TakeawayPackagingController_findAll"];
     /** 整組取代外帶包材 */
@@ -8928,7 +8928,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** 各發點門市當月的點數對帳 */
+    /** 各發放門市當月的貓罐頭對帳 */
     get: operations["AdminPointReportsController_getReport"];
     put?: never;
     post?: never;
@@ -8945,7 +8945,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** 一間門市當月與各門市之間的跨店點數使用明細 */
+    /** 一間門市當月與各門市之間的跨店貓罐頭使用明細 */
     get: operations["AdminPointReportsController_getDetail"];
     put?: never;
     post?: never;
@@ -8962,7 +8962,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** 全品牌的點數規則 */
+    /** 全品牌的貓罐頭規則 */
     get: operations["AdminPointSettingsController_get"];
     put?: never;
     post?: never;
@@ -8980,7 +8980,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** 前台顯示集點規則用的全品牌點數設定（公開） */
+    /** 前台顯示貓罐頭規則用的全品牌設定（公開） */
     get: operations["PointSettingsController_getPublic"];
     put?: never;
     post?: never;
@@ -8997,7 +8997,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** 點數可以兌換的優惠券，不看會員的餘額與兌換次數（公開） */
+    /** 貓罐頭可以兌換的優惠券，不看會員的餘額與兌換次數（公開） */
     get: operations["RedeemableCouponsController_findAll"];
     put?: never;
     post?: never;
@@ -9014,10 +9014,10 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** 查詢預購券方案列表 */
+    /** 查詢寄杯與餐券方案列表 */
     get: operations["AdminPrepaidPlansController_findAll"];
     put?: never;
-    /** 建立預購券方案（寄杯、餐券） */
+    /** 建立寄杯與餐券方案 */
     post: operations["AdminPrepaidPlansController_create"];
     delete?: never;
     options?: never;
@@ -9032,15 +9032,15 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** 查詢預購券方案 */
+    /** 查詢寄杯與餐券方案 */
     get: operations["AdminPrepaidPlansController_findOne"];
     put?: never;
     post?: never;
-    /** 刪除沒有人買過的預購券方案 */
+    /** 刪除沒有人買過的寄杯與餐券方案 */
     delete: operations["AdminPrepaidPlansController_remove"];
     options?: never;
     head?: never;
-    /** 更新預購券方案；已售出的券不受影響 */
+    /** 更新寄杯與餐券方案；已售出的券不受影響 */
     patch: operations["AdminPrepaidPlansController_update"];
     trace?: never;
   };
@@ -9053,7 +9053,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** 購買預購券：建立只含預購券、以信用卡付款的訂單（限會員） */
+    /** 購買寄杯與餐券：建立只含寄杯與餐券、以信用卡付款的訂單（限會員） */
     post: operations["PrepaidPlansController_purchase"];
     delete?: never;
     options?: never;
@@ -9068,7 +9068,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** 查詢可購買的預購券方案 */
+    /** 查詢可購買的寄杯與餐券方案 */
     get: operations["PrepaidPlansController_findAll"];
     put?: never;
     post?: never;
@@ -9085,7 +9085,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** 查詢所有會員買過的預購券 */
+    /** 查詢所有會員買過的寄杯與餐券 */
     get: operations["AdminPrepaidPurchasesController_findAll"];
     put?: never;
     post?: never;
@@ -9104,7 +9104,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** 退掉這筆購買還沒用的預購券，可以只退其中幾組：付費的券依售價全退，同一組沒用的贈送券失效。款項已撥給店家的部分另列一筆 manual，由品牌自行退給客人 */
+    /** 退掉這筆購買還沒用的寄杯與餐券，可以只退其中幾組：付費的券依售價全退，同一組沒用的贈送券失效。款項已撥給品牌的部分另列一筆 manual，由品牌自行退給顧客 */
     post: operations["AdminPrepaidRefundsController_refund"];
     delete?: never;
     options?: never;
@@ -9119,7 +9119,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** 試算這筆預購券購買還能退多少，不會真的退券 */
+    /** 試算這筆寄杯與餐券購買還能退多少，不會真的退券 */
     get: operations["AdminPrepaidRefundsController_preview"];
     put?: never;
     post?: never;
@@ -9153,7 +9153,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** 當月預購券的銷售、退券、月底未兌換的面額，與各門市的兌換 */
+    /** 當月寄杯與餐券的銷售、退券、月底未兌換的面額，與各門市的兌換 */
     get: operations["AdminPrepaidReportsController_getReport"];
     put?: never;
     post?: never;
@@ -9170,14 +9170,14 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** 預購券的販售設定 */
+    /** 寄杯與餐券的販售設定 */
     get: operations["AdminPrepaidSettingsController_get"];
     put?: never;
     post?: never;
     delete?: never;
     options?: never;
     head?: never;
-    /** 設定預購券由哪間門市開立發票 */
+    /** 設定寄杯與餐券由哪間門市開立發票 */
     patch: operations["AdminPrepaidSettingsController_update"];
     trace?: never;
   };
@@ -9611,7 +9611,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** 以會員授權查詢該會員可用的優惠券與點數 */
+    /** 以會員授權查詢該會員可用的優惠券與貓罐頭 */
     get: operations["TabletMemberGrantsController_find"];
     put?: never;
     post?: never;
@@ -9630,7 +9630,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** 以會員授權用點數兌換這間門市可用的優惠券 */
+    /** 以會員授權用貓罐頭兌換這間門市可用的優惠券 */
     post: operations["TabletMemberGrantsController_redeemPoints"];
     delete?: never;
     options?: never;
@@ -9973,7 +9973,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** 我的會員等級（最近 12 個月賺到的點數評定） */
+    /** 我的會員等級（最近 12 個月賺到的貓罐頭評定） */
     get: operations["MyMemberTierController_getMine"];
     put?: never;
     post?: never;
@@ -10041,7 +10041,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** 我的點數（全店家合併，含可兌換優惠券與明細） */
+    /** 我的貓罐頭（全部門市合併，含可兌換優惠券與明細） */
     get: operations["MyPointsController_getAllMine"];
     put?: never;
     post?: never;
@@ -10060,7 +10060,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** 以點數兌換優惠券 */
+    /** 以貓罐頭兌換優惠券 */
     post: operations["MyPointsController_redeem"];
     delete?: never;
     options?: never;
@@ -10075,7 +10075,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** 我買的預購券與每張券的狀態 */
+    /** 我買的寄杯與餐券與每張券的狀態 */
     get: operations["MyPrepaidPurchasesController_findMine"];
     put?: never;
     post?: never;
@@ -10094,7 +10094,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** 退掉自己還沒用的預購券，款項退回付款的信用卡；款項已撥給店家的（manualAmount）要由品牌處理，不能自行退 */
+    /** 退掉自己還沒用的寄杯與餐券，款項退回付款的信用卡；款項已撥給品牌的（manualAmount）要由品牌處理，不能自行退 */
     post: operations["MyPrepaidPurchasesController_refund"];
     delete?: never;
     options?: never;
@@ -10126,7 +10126,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** 我現在是不是暫停購買預購券 */
+    /** 我現在是不是暫停購買寄杯與餐券 */
     get: operations["MyPrepaidPurchasesController_findPause"];
     put?: never;
     post?: never;
@@ -10261,7 +10261,7 @@ export interface components {
       email: string;
       /** @description 調整原因 */
       note: string;
-      /** @description 正數為補點、負數為扣點 */
+      /** @description 正數為補發、負數為扣除 */
       points: number;
     };
     AdminOrderBoardColumnDto: {
@@ -10276,7 +10276,7 @@ export interface components {
       customer: components["schemas"]["OrderCustomerDto"];
       /** @description 這張訂單取餐完成時達到的顧客里程碑，可以當場頒獎；沒有就是空陣列或不帶 */
       customerMilestones?: components["schemas"]["CustomerMilestoneDto"][];
-      /** @description 是否可列印消費明細；店家有沒有發票印表機要另外看 invoice-printer/status */
+      /** @description 是否可列印消費明細；門市有沒有發票印表機要另外看 invoice-printer/status */
       detailPrintable: boolean;
       discount?: string | null;
       discountCode?: string | null;
@@ -10310,7 +10310,7 @@ export interface components {
         | "OrderCancelled"
         | "OrderProblem"
         | "OrderReturned";
-      /** @description discount 裡，用預購券的品項自備杯而折的金額；沒有時為 null */
+      /** @description discount 裡，用寄杯與餐券的品項自備杯而折的金額；沒有時為 null */
       ownCupDiscount?: string | null;
       partySize?: number | null;
       /** Format: date-time */
@@ -10331,11 +10331,11 @@ export interface components {
       paymentMethodId?: string | null;
       /** Format: date-time */
       pickupTime?: string | null;
-      /** @description 購買預購券的訂單所買的方案；一般訂單為 null */
+      /** @description 購買寄杯與餐券的訂單所買的方案；一般訂單為 null */
       prepaidPlanId?: string | null;
       /** @description 是否可退款；退款不走 transitions，須呼叫 orders/{orderId}/refunds */
       refundable: boolean;
-      /** @description ecpay：可直接透過綠界退刷；manual：綠界不支援此付款方式的退款 API，系統僅登錄，需店家自行退款 */
+      /** @description ecpay：可直接透過綠界退刷；manual：綠界不支援此付款方式的退款 API，系統僅登錄，需門市自行退款 */
       refundChannel: components["schemas"]["RefundChannel"];
       /** @description 已確認退出的退款總額；不含結果未明的退款 */
       refundedAmount: string;
@@ -10360,7 +10360,7 @@ export interface components {
       customer: components["schemas"]["OrderCustomerDto"];
       /** @description 這張訂單取餐完成時達到的顧客里程碑，可以當場頒獎；沒有就是空陣列或不帶 */
       customerMilestones?: components["schemas"]["CustomerMilestoneDto"][];
-      /** @description 是否可列印消費明細；店家有沒有發票印表機要另外看 invoice-printer/status */
+      /** @description 是否可列印消費明細；門市有沒有發票印表機要另外看 invoice-printer/status */
       detailPrintable: boolean;
       discount?: string | null;
       discountCode?: string | null;
@@ -10394,7 +10394,7 @@ export interface components {
         | "OrderCancelled"
         | "OrderProblem"
         | "OrderReturned";
-      /** @description discount 裡，用預購券的品項自備杯而折的金額；沒有時為 null */
+      /** @description discount 裡，用寄杯與餐券的品項自備杯而折的金額；沒有時為 null */
       ownCupDiscount?: string | null;
       partySize?: number | null;
       /** Format: date-time */
@@ -10415,11 +10415,11 @@ export interface components {
       paymentMethodId?: string | null;
       /** Format: date-time */
       pickupTime?: string | null;
-      /** @description 購買預購券的訂單所買的方案；一般訂單為 null */
+      /** @description 購買寄杯與餐券的訂單所買的方案；一般訂單為 null */
       prepaidPlanId?: string | null;
       /** @description 是否可退款；退款不走 transitions，須呼叫 orders/{orderId}/refunds */
       refundable: boolean;
-      /** @description ecpay：可直接透過綠界退刷；manual：綠界不支援此付款方式的退款 API，系統僅登錄，需店家自行退款 */
+      /** @description ecpay：可直接透過綠界退刷；manual：綠界不支援此付款方式的退款 API，系統僅登錄，需門市自行退款 */
       refundChannel: components["schemas"]["RefundChannel"];
       sellerId: string;
       subtotal: string;
@@ -10434,14 +10434,14 @@ export interface components {
       availableTransitions: ("booked" | "seated" | "noShow" | "cancelled")[];
       /** @enum {string|null} */
       cancelReason: "customer" | "staff" | "storeClosed" | null;
-      /** @description 客人已入座，可以標記已離席 */
+      /** @description 顧客已入座，可以標記已離席 */
       canDepart: boolean;
       /**
        * Format: date-time
        * @description 最早可以掃桌上 QR code 入座的時間
        */
       checkInOpensAt: string;
-      /** @description 這個時間不營業的原因（openingHours 每週營業時間、specialHours 特殊營業日），還沒取消並通知客人；有營業時為 null */
+      /** @description 這個時間不營業的原因（openingHours 每週營業時間、specialHours 特殊營業日），還沒取消並通知顧客；有營業時為 null */
       closedBy: components["schemas"]["StoreClosedBy"] | null;
       /**
        * Format: date-time
@@ -10483,7 +10483,7 @@ export interface components {
       startAt: string;
       /** @enum {string} */
       status: "booked" | "seated" | "noShow" | "cancelled";
-      /** @description 快到開始時間，桌上還有其他客人；沒有空位可換時，這組客人排第一順位，等最先空出來的桌 */
+      /** @description 快到開始時間，桌上還有其他顧客；沒有空位可換時，這組顧客排第一順位，等最先空出來的桌 */
       tableInUse: boolean;
       /** @description 併桌時有多張 */
       tableNumbers: number[];
@@ -12011,12 +12011,12 @@ export interface components {
     };
     AttendanceWeeklyAvailabilityDto: {
       /**
-       * @description 店家時區的 HH:mm，須晚於開始時間（不跨日，24:00 為當天結束）
+       * @description 門市時區的 HH:mm，須晚於開始時間（不跨日，24:00 為當天結束）
        * @example 17:00
        */
       endTime: string;
       /**
-       * @description 店家時區的 HH:mm
+       * @description 門市時區的 HH:mm
        * @example 09:00
        */
       startTime: string;
@@ -12084,7 +12084,7 @@ export interface components {
       /** Format: date-time */
       createdAt: string;
       id: string;
-      /** @description 異動所屬店家；平台層異動（優惠券定義、輪播圖）為 null */
+      /** @description 異動所屬門市；平台層異動（優惠券定義、輪播圖）為 null */
       organizationId?: string | null;
       resource: components["schemas"]["AuditResource"];
       resourceId: string;
@@ -12701,7 +12701,7 @@ export interface components {
       discontinued: boolean;
       /** @description 飲品各杯型的整杯咖啡因、糖量與熱量最高值；空陣列為還沒填 */
       drinkFacts: components["schemas"]["DrinkFactsDto"][];
-      /** @description 是飲品（有供應溫度），且有客人能選的杯型還沒填滿咖啡因、糖量與熱量 */
+      /** @description 是飲品（有供應溫度），且有顧客能選的杯型還沒填滿咖啡因、糖量與熱量 */
       drinkFactsMissing: boolean;
       /** @description 在這個品項停用的目錄客製選項 id */
       excludedModifierIds: string[];
@@ -12888,7 +12888,7 @@ export interface components {
       cupSeal: components["schemas"]["CupSeal"] | null;
       /** @description 這個選項指定的杯型 */
       cupSize: components["schemas"]["CupSize"] | null;
-      /** @description 客人自備杯 */
+      /** @description 顧客自備杯 */
       customerProvidedCup: boolean;
       displayName: components["schemas"]["LocalizedTextDto"];
       /** @description 這個選項設定為不能一起選的目錄客製選項 id（不含對方設定的反向條件） */
@@ -13221,7 +13221,7 @@ export interface components {
       | "applicableOrganizationIds"
       | "distribution";
     /**
-     * @description 自動發放觸發：signup 註冊禮／birthday 生日月／spend 單筆滿額／ownCup 用預購券時自備杯、memberTier 會員等級禮（這兩種由系統建立，不能自訂）、partner 合作對象的合作碼（在合作對象底下建立）
+     * @description 自動發放觸發：signup 註冊禮／birthday 生日月／spend 單筆滿額／ownCup 用寄杯與餐券時自備杯、memberTier 會員等級禮（這兩種由系統建立，不能自訂）、partner 合作對象的合作碼（在合作對象底下建立）
      * @enum {string}
      */
     CouponIssueTrigger:
@@ -13666,7 +13666,7 @@ export interface components {
       cupSeal?: components["schemas"]["CupSeal"] | null;
       /** @description 這個選項指定的杯型；null 代表不指定 */
       cupSize?: components["schemas"]["CupSize"] | null;
-      /** @description 客人自備杯：每杯扣自備杯折扣（最低 0）；省略代表否 */
+      /** @description 顧客自備杯：每杯扣自備杯折扣（最低 0）；省略代表否 */
       customerProvidedCup?: boolean;
       /**
        * @description 選項名稱，如「半糖」「珍珠」
@@ -13735,7 +13735,7 @@ export interface components {
       timing: components["schemas"]["ChecklistTiming"];
     };
     CreateCouponDto: {
-      /** @description 適用店家；null = 全部店家通用，發行店永遠視為適用 */
+      /** @description 適用門市；null = 全部門市通用，發行店永遠視為適用 */
       applicableOrganizationIds?: string[] | null;
       code: string;
       /**
@@ -13747,7 +13747,7 @@ export interface components {
       /** @description fixed: 折抵金額；percentage: 折扣百分比（0 < value ≤ 100） */
       discountValue: number;
       isActive?: boolean;
-      /** @description 會員可於店家頁領取進錢包 */
+      /** @description 會員可於門市頁領取進錢包 */
       isClaimable?: boolean;
       /** @description 結帳頁對所有人（含訪客）顯示 */
       isPublic?: boolean;
@@ -13756,15 +13756,15 @@ export interface components {
       issueTrigger?: components["schemas"]["CouponIssueTrigger"] | null;
       /** @description 品項範圍每筆訂單最多折幾份，依單價由高到低取；null = 不限。訂單範圍一律不限 */
       maxDiscountedQuantity?: number | null;
-      /** @description 指定的目錄品項 id；單店獨家的品項只能用在只適用該店家的券 */
+      /** @description 指定的目錄品項 id；單店獨家的品項只能用在只適用該門市的券 */
       menuItemIds?: string[];
-      /** @description 指定的目錄分類 id，含下層分類；單店獨家的分類只能用在只適用該店家的券 */
+      /** @description 指定的目錄分類 id，含下層分類；單店獨家的分類只能用在只適用該門市的券 */
       menuSectionIds?: string[];
       minSubtotal?: number | null;
-      /** @description 限會員第一次消費使用；每人只能享一次新客優惠。點數兌換券與滿額券一律為 false */
+      /** @description 限會員第一次消費使用；每人只能享一次新客優惠。貓罐頭兌換券與滿額券一律為 false */
       newCustomerOnly?: boolean;
       perUserLimit?: number | null;
-      /** @description 兌換所需點數；null = 不可用點數兌換 */
+      /** @description 兌換所需貓罐頭數量；null = 不可用貓罐頭兌換 */
       pointsCost?: number | null;
       /** @description 品項範圍：訂單裡沒被這張券折到的份中，至少要有一份屬於這些分類（含子分類）才適用；null = 不限 */
       requiredMenuSectionIds?: string[] | null;
@@ -13904,7 +13904,7 @@ export interface components {
       name: string;
     };
     CreateHandoverNoteDto: {
-      /** @description 交接內容，不要填客人的姓名與電話 */
+      /** @description 交接內容，不要填顧客的姓名與電話 */
       content: string;
     };
     CreateIngredientBatchDto: {
@@ -14037,7 +14037,7 @@ export interface components {
       discoveredAt: string;
       /** @description 有問題的批次；和 orderId 至少要有一個 */
       lotId?: string | null;
-      /** @description 客人反映的訂單；和 lotId 至少要有一個 */
+      /** @description 顧客反映的訂單；和 lotId 至少要有一個 */
       orderId?: string | null;
       /** @description 追查原因，自由填寫 */
       reason: string;
@@ -14260,7 +14260,7 @@ export interface components {
       modifiers: {
         [key: string]: string[];
       };
-      /** @description quantity 裡要用預購券（寄杯、餐券）抵的份數，只抵品項本身的售價，客製與加購照收；登入會員才能用 */
+      /** @description quantity 裡要用寄杯與餐券抵的份數，只抵品項本身的售價，客製與加購照收；登入會員才能用 */
       prepaidQuantity?: number;
       quantity: number;
       /** @description 選擇的溫度細項；品項有冷熱供應時必填，否則省略 */
@@ -14293,12 +14293,12 @@ export interface components {
       confirmationNumber?: string | null;
       /** Format: date-time */
       createdAt: string;
-      /** @description 有還沒全部退款的自備杯飲品，客人要把杯子交給店員 */
+      /** @description 有還沒全部退款的自備杯飲品，顧客要把杯子交給店員 */
       customerProvidedCup: boolean;
       discount?: string | null;
       discountCode?: string | null;
       discountCurrency?: string | null;
-      /** @description 這張單可得的點數，與實際入點同一算法；未付款訂單依每 50 元 1 點、已付款訂單依付款時的快照計算，並扣掉退款已收回的點數。訪客訂單、終止狀態（取消／異常／退貨）或點數啟用前付款的訂單為 null；平板訂單只有會員本人登入查詢時才有值 */
+      /** @description 這張單可得的貓罐頭，與實際入點同一算法；未付款訂單依每 50 元 1 個貓罐頭、已付款訂單依付款時的快照計算，並扣掉退款已收回的貓罐頭。訪客訂單、終止狀態（取消／異常／退貨）或貓罐頭啟用前付款的訂單為 null；平板訂單只有會員本人登入查詢時才有值 */
       expectedPoints: number | null;
       /**
        * Format: date-time
@@ -14331,7 +14331,7 @@ export interface components {
         | "OrderCancelled"
         | "OrderProblem"
         | "OrderReturned";
-      /** @description discount 裡，用預購券的品項自備杯而折的金額；沒有時為 null */
+      /** @description discount 裡，用寄杯與餐券的品項自備杯而折的金額；沒有時為 null */
       ownCupDiscount?: string | null;
       partySize?: number | null;
       /** Format: date-time */
@@ -14359,7 +14359,7 @@ export interface components {
       paymentMethodId?: string | null;
       /** Format: date-time */
       pickupTime?: string | null;
-      /** @description 購買預購券的訂單所買的方案；一般訂單為 null */
+      /** @description 購買寄杯與餐券的訂單所買的方案；一般訂單為 null */
       prepaidPlanId?: string | null;
       /** @description 已確認退出的退款總額；不含結果未明的退款與 returnedPayments */
       refundedAmount: string;
@@ -14373,7 +14373,7 @@ export interface components {
       updatedAt: string;
     };
     CreatePartnerCodeDto: {
-      /** @description 適用店家；null = 全部店家通用，發行店永遠視為適用 */
+      /** @description 適用門市；null = 全部門市通用，發行店永遠視為適用 */
       applicableOrganizationIds?: string[] | null;
       code: string;
       discountType: components["schemas"]["CouponDiscountType"];
@@ -14383,12 +14383,12 @@ export interface components {
       isTreat?: boolean;
       /** @description 品項範圍每筆訂單最多折幾份，依單價由高到低取；null = 不限。訂單範圍一律不限 */
       maxDiscountedQuantity?: number | null;
-      /** @description 指定的目錄品項 id；單店獨家的品項只能用在只適用該店家的券 */
+      /** @description 指定的目錄品項 id；單店獨家的品項只能用在只適用該門市的券 */
       menuItemIds?: string[];
-      /** @description 指定的目錄分類 id，含下層分類；單店獨家的分類只能用在只適用該店家的券 */
+      /** @description 指定的目錄分類 id，含下層分類；單店獨家的分類只能用在只適用該門市的券 */
       menuSectionIds?: string[];
       minSubtotal?: number | null;
-      /** @description 限會員第一次消費使用；每人只能享一次新客優惠。點數兌換券與滿額券一律為 false */
+      /** @description 限會員第一次消費使用；每人只能享一次新客優惠。貓罐頭兌換券與滿額券一律為 false */
       newCustomerOnly?: boolean;
       /** @description 品項範圍：訂單裡沒被這張券折到的份中，至少要有一份屬於這些分類（含子分類）才適用；null = 不限 */
       requiredMenuSectionIds?: string[] | null;
@@ -14496,7 +14496,7 @@ export interface components {
       /** @description 只有登入的會員才套用；未帶為所有人 */
       isMemberOnly?: boolean;
       /**
-       * @description 客人看得到的名稱
+       * @description 顧客看得到的名稱
        * @example {
        *       "zh-TW": "下午茶 9 折",
        *       "en": "10% off afternoon tea"
@@ -14950,7 +14950,7 @@ export interface components {
       /** @description 消費金額名次，同分同名次（1、1、3） */
       spendingRank: number;
       userId: string;
-      /** @description 來店天數：有效訂單的台北曆日數，線上買預購券的訂單不算 */
+      /** @description 來店天數：有效訂單的台北曆日數，線上買寄杯與餐券的訂單不算 */
       visits: number;
       /** @description 來店天數名次，同分同名次（1、1、3） */
       visitsRank: number;
@@ -15196,7 +15196,7 @@ export interface components {
        *     - paymentProblem：綠界回報付款異常
        *     - callbackFailed：綠界通知驗簽失敗或處理失敗
        *     - unmatchedPayment：已收款但沒有認列進訂單，需要退回
-       *     - prepaidNotIssued：預購券已付款，但綠界拒絕發行，或超過 1 小時還沒發行完成
+       *     - prepaidNotIssued：寄杯與餐券已付款，但綠界拒絕發行，或超過 1 小時還沒發行完成
        *     - staffMealInvoiceNotCorrected：員工免費餐點或合作對象的招待已退掉或取消，但視為銷售的發票超過 1 小時還沒作廢或重開
        */
       type: components["schemas"]["EcpayAttentionType"];
@@ -15214,7 +15214,7 @@ export interface components {
      *     - paymentProblem：綠界回報付款異常
      *     - callbackFailed：綠界通知驗簽失敗或處理失敗
      *     - unmatchedPayment：已收款但沒有認列進訂單，需要退回
-     *     - prepaidNotIssued：預購券已付款，但綠界拒絕發行，或超過 1 小時還沒發行完成
+     *     - prepaidNotIssued：寄杯與餐券已付款，但綠界拒絕發行，或超過 1 小時還沒發行完成
      *     - staffMealInvoiceNotCorrected：員工免費餐點或合作對象的招待已退掉或取消，但視為銷售的發票超過 1 小時還沒作廢或重開
      * @enum {string}
      */
@@ -15481,7 +15481,7 @@ export interface components {
       mode: "counter" | "dineIn" | "driveThru" | "pickup";
     };
     ExpectedPointsResponseDto: {
-      /** @description 登入會員下這張單可得的點數，與實際入點同一算法，依每 50 元 1 點與優惠折抵後金額計算 */
+      /** @description 登入會員下這張單可得的貓罐頭，與實際入點同一算法，依每 50 元 1 個貓罐頭與優惠折抵後金額計算 */
       expectedPoints: number;
     };
     ExpiringPointsDto: {
@@ -15490,7 +15490,7 @@ export interface components {
        * @description 當天（台灣時間）最早到期的時間
        */
       expiresAt: string;
-      /** @description 當天（台灣時間）到期的剩餘點數，已扣除同日收回的點數，合計不超過餘額 */
+      /** @description 當天（台灣時間）到期的剩餘貓罐頭，已扣除同日收回的貓罐頭，合計不超過餘額 */
       points: number;
     };
     FillChecklistItemDto: {
@@ -15663,7 +15663,7 @@ export interface components {
       /** @description 這個星期幾的這個小時平均每次營業的訂單數 */
       averageOrders: number;
       day: components["schemas"]["OpeningHoursDay"];
-      /** @description 店家時區小時 0–23 */
+      /** @description 門市時區小時 0–23 */
       hour: number;
       /** @description 是否在 suggestedHours 內 */
       isOffPeak: boolean;
@@ -16222,7 +16222,7 @@ export interface components {
       | "actualConsumption"
       | "variance";
     InventoryReportResponseDto: {
-      /** @description 本頁的列，套用篩選、排序與分頁後；涵蓋店家目前所有食材，未指定排序時依食材排序；數量為小數點後三位的字串，與食材庫存相同 */
+      /** @description 本頁的列，套用篩選、排序與分頁後；涵蓋門市目前所有食材，未指定排序時依食材排序；數量為小數點後三位的字串，與食材庫存相同 */
       rows: components["schemas"]["InventoryReportRowDto"][];
       /** @description 篩選後、分頁前的列數 */
       total: number;
@@ -16579,7 +16579,7 @@ export interface components {
        * @description 期間起點（含）：台灣時間首月 1 日 00:00
        */
       since: string;
-      /** @description 彙總了哪些門市：營業稅以統一編號申報，所以包含和這間門市同統編、且你是店主的門市；沒填統編時只有這間 */
+      /** @description 彙總了哪些門市：營業稅以統一編號申報，所以包含和這間門市同統編、且您是擁有者的門市；沒填統編時只有這間 */
       stores: components["schemas"]["InvoicePeriodReportStoreDto"][];
       /**
        * Format: date-time
@@ -16706,7 +16706,7 @@ export interface components {
       participantAvatar?: components["schemas"]["SharedCartAvatar"] | null;
       /** @description 從共享點餐單送單時，點這個品項的參與者送單當下顯示的暱稱 */
       participantNickname?: string | null;
-      /** @description 用預購券抵掉的品項單價，不含在 unitPrice 裡；沒有用券時為 null */
+      /** @description 用寄杯與餐券抵掉的品項單價，不含在 unitPrice 裡；沒有用券時為 null */
       prepaidUnitPrice?: string | null;
       priceCurrency?: string | null;
       /** @description 自動套用的促銷；沒有套用時為 null */
@@ -16723,7 +16723,7 @@ export interface components {
       staffBenefit?: components["schemas"]["StaffBenefit"] | null;
       /** @description 用員工免費額度抵掉的每份時價，不含在 unitPrice 裡；沒有用時為 null */
       staffBenefitUnitPrice?: string | null;
-      /** @description 甜度；可調為客人所選、固定為品項設定，不適用時為 null */
+      /** @description 甜度；可調為顧客所選、固定為品項設定，不適用時為 null */
       sweetnessLevel?: components["schemas"]["SweetnessLevel"] | null;
       unitPrice: string;
       /** Format: date-time */
@@ -16737,7 +16737,7 @@ export interface components {
       customer: components["schemas"]["OrderCustomerDto"];
       /** @description 這張訂單取餐完成時達到的顧客里程碑，可以當場頒獎；沒有就是空陣列或不帶 */
       customerMilestones?: components["schemas"]["CustomerMilestoneDto"][];
-      /** @description 是否可列印消費明細；店家有沒有發票印表機要另外看 invoice-printer/status */
+      /** @description 是否可列印消費明細；門市有沒有發票印表機要另外看 invoice-printer/status */
       detailPrintable: boolean;
       discount?: string | null;
       discountCode?: string | null;
@@ -16771,7 +16771,7 @@ export interface components {
         | "OrderCancelled"
         | "OrderProblem"
         | "OrderReturned";
-      /** @description discount 裡，用預購券的品項自備杯而折的金額；沒有時為 null */
+      /** @description discount 裡，用寄杯與餐券的品項自備杯而折的金額；沒有時為 null */
       ownCupDiscount?: string | null;
       partySize?: number | null;
       /** Format: date-time */
@@ -16792,11 +16792,11 @@ export interface components {
       paymentMethodId?: string | null;
       /** Format: date-time */
       pickupTime?: string | null;
-      /** @description 購買預購券的訂單所買的方案；一般訂單為 null */
+      /** @description 購買寄杯與餐券的訂單所買的方案；一般訂單為 null */
       prepaidPlanId?: string | null;
       /** @description 是否可退款；退款不走 transitions，須呼叫 orders/{orderId}/refunds */
       refundable: boolean;
-      /** @description ecpay：可直接透過綠界退刷；manual：綠界不支援此付款方式的退款 API，系統僅登錄，需店家自行退款 */
+      /** @description ecpay：可直接透過綠界退刷；manual：綠界不支援此付款方式的退款 API，系統僅登錄，需門市自行退款 */
       refundChannel: components["schemas"]["RefundChannel"];
       sellerId: string;
       subtotal: string;
@@ -16996,7 +16996,7 @@ export interface components {
       /** Format: date-time */
       createdAt: string;
       id: string;
-      /** @description 以平台管理員身分加入；轉為真正店主後為 false */
+      /** @description 以平台管理員身分加入；轉為正式擁有者後為 false */
       joinedAsPlatformAdmin: boolean;
       organizationId: string;
       /** @enum {string} */
@@ -17013,7 +17013,7 @@ export interface components {
     /** @enum {string} */
     MemberTier: "starter" | "bronze" | "silver" | "gold";
     /**
-     * @description 等級禮：discount 折價券／freeDrink 免費飲品券
+     * @description 等級禮：discount 優惠券／freeDrink 免費飲品券
      * @enum {string}
      */
     MemberTierGift: "discount" | "freeDrink";
@@ -17021,9 +17021,9 @@ export interface components {
       name: string;
       /** @description 第一次之後，到期續期或降級後升回這一級時送的禮；null = 不送 */
       renewalGift: components["schemas"]["MemberTierGift"] | null;
-      /** @description 升到這一級要在 12 個月內賺到的點數 */
+      /** @description 升到這一級要在 12 個月內賺到的貓罐頭 */
       requiredPoints: number;
-      /** @description 保住這一級要從取得等級的隔天到到期日賺到的點數 */
+      /** @description 保住這一級要從取得等級的隔天到到期日賺到的貓罐頭 */
       retentionPoints: number;
       tier: components["schemas"]["MemberTier"];
     };
@@ -17164,7 +17164,7 @@ export interface components {
       createdAt: string;
       /** @description 門市自己寫的用餐須知；null 時用品牌的 */
       description?: components["schemas"]["LocalizedTextDto"] | null;
-      /** @description 這間門市現在顯示給客人看的用餐須知 */
+      /** @description 這間門市現在顯示給顧客看的用餐須知 */
       diningRules: components["schemas"]["StoreDiningRulesDto"];
       /** @description 用品牌的用餐須知時，這間門市另外加在最後的規定 */
       extraDiningRules?: components["schemas"]["LocalizedTextDto"] | null;
@@ -17246,7 +17246,7 @@ export interface components {
       menuId: string;
       /** @description 加價金額；null 代表不影響價格 */
       priceAdjustment?: string | null;
-      /** @description priceAdjustment 的幣別；來自店家設定 */
+      /** @description priceAdjustment 的幣別；來自門市設定 */
       priceCurrency: string;
       /** Format: date-time */
       updatedAt: string;
@@ -17278,9 +17278,9 @@ export interface components {
       version: number;
     };
     MyClaimableCouponDto: {
-      /** @description 限定店家的店名清單；null = 全部店家通用 */
+      /** @description 限定門市的店名清單；null = 全部門市通用 */
       applicableOrganizationNames?: string[] | null;
-      /** @description 限定店家的 slug 清單；null = 全部店家通用 */
+      /** @description 限定門市的 slug 清單；null = 全部門市通用 */
       applicableOrganizationSlugs?: string[] | null;
       code: string;
       discountCurrency: string;
@@ -17310,11 +17310,11 @@ export interface components {
       verificationRequired: boolean;
     };
     MyCouponResponseDto: {
-      /** @description 限定店家的店名清單；null = 全部店家通用 */
+      /** @description 限定門市的店名清單；null = 全部門市通用 */
       applicableOrganizationNames?: string[] | null;
-      /** @description 限定的店家都已停業，這張券用不了；全部店家通用時為 false */
+      /** @description 限定的門市都已停業，這張券用不了；全部門市通用時為 false */
       applicableOrganizationsClosed: boolean;
-      /** @description 限定店家的 slug 清單；null = 全部店家通用 */
+      /** @description 限定門市的 slug 清單；null = 全部門市通用 */
       applicableOrganizationSlugs?: string[] | null;
       coupon: components["schemas"]["CustomerCouponDto"];
       /** Format: date-time */
@@ -17373,7 +17373,7 @@ export interface components {
       pointsToNextTier: number | null;
       pointsToRetain: number | null;
       qualifyingPoints: number;
-      /** @description 折價券折抵多少元 */
+      /** @description 優惠券折抵多少元 */
       renewalDiscount: number;
       /** @description 起始等級的名稱 */
       starterName: string;
@@ -17399,7 +17399,7 @@ export interface components {
       /** Format: date-time */
       createdAt: string;
       /**
-       * @description 店家目錄定價幣別
+       * @description 門市目錄定價幣別
        * @example TWD
        */
       currency: string;
@@ -17435,9 +17435,9 @@ export interface components {
       telephone?: string | null;
     };
     MyPointsDto: {
-      /** @description 全店家合併餘額 */
+      /** @description 全部門市合併餘額 */
       balance: number;
-      /** @description 今天起 30 天內（台灣日期）到期的剩餘點數，依到期日分組，由近到遠 */
+      /** @description 今天起 30 天內（台灣日期）到期的剩餘貓罐頭，依到期日分組，由近到遠 */
       expiringSoon: components["schemas"]["ExpiringPointsDto"][];
       redeemableCoupons: components["schemas"]["PointsCouponDto"][];
       /** @description 兌換到的優惠券幾天內有效 */
@@ -17616,7 +17616,7 @@ export interface components {
       inventoryLevel?: components["schemas"]["QuantitativeValueDto"] | null;
       menuItemId: string;
       price?: string | null;
-      /** @description price 的幣別；來自店家設定 */
+      /** @description price 的幣別；來自門市設定 */
       priceCurrency: string;
       /** Format: date-time */
       updatedAt: string;
@@ -17626,13 +17626,13 @@ export interface components {
       averageOrders: number | null;
       /** @description 訂單是否多到足以判斷離峰 */
       hasEnoughData: boolean;
-      /** @description 整個小時都在營業、且至少營業過 4 次的星期與小時；訂單依下單時間計，不含員工訂單與購買預購券 */
+      /** @description 整個小時都在營業、且至少營業過 4 次的星期與小時；訂單依下單時間計，不含員工訂單與購買寄杯與餐券 */
       hours: components["schemas"]["HourlyAverageDto"][];
-      /** @description 統計的第一天（店家時區 YYYY-MM-DD） */
+      /** @description 統計的第一天（門市時區 YYYY-MM-DD） */
       since: string;
       /** @description 單量不到平均一半、連續至少 2 小時的時段，格式與促銷的 availableHours 相同；資料不足或沒有離峰時為 null */
       suggestedHours: string | null;
-      /** @description 統計的最後一天（店家時區 YYYY-MM-DD，含） */
+      /** @description 統計的最後一天（門市時區 YYYY-MM-DD，含） */
       until: string;
     };
     OpenedLotResponseDto: {
@@ -17716,7 +17716,7 @@ export interface components {
       operatingType: components["schemas"]["OrganizationOperatingType"];
     };
     OrderBoardItemDto: {
-      /** @description 有還沒全部退款的自備杯飲品，客人要把杯子交給店員 */
+      /** @description 有還沒全部退款的自備杯飲品，顧客要把杯子交給店員 */
       customerProvidedCup: boolean;
       /** @enum {string} */
       mode: "counter" | "dineIn" | "driveThru" | "pickup";
@@ -17901,7 +17901,7 @@ export interface components {
       servingTemperatureLevel?:
         | components["schemas"]["ServingTemperatureLevel"]
         | null;
-      /** @description 甜度；可調為客人所選、固定為品項設定，不適用時為 null */
+      /** @description 甜度；可調為顧客所選、固定為品項設定，不適用時為 null */
       sweetnessLevel?: components["schemas"]["SweetnessLevel"] | null;
       /** @description 加購為品項單價，不含 modifiers；套餐選項（有 comboGroupId）為實際加收的金額，已含 modifiers，自備杯折抵可能使它小於 0 */
       unitPrice: string;
@@ -17911,7 +17911,7 @@ export interface components {
       cupSeal?: components["schemas"]["CupSeal"];
       /** @description 這個選項指定的杯型 */
       cupSize?: components["schemas"]["CupSize"];
-      /** @description 客人自備杯 */
+      /** @description 顧客自備杯 */
       customerProvidedCup?: boolean;
       modifierGroupId: string;
       modifierGroupName: string;
@@ -17946,7 +17946,7 @@ export interface components {
       participantAvatar?: components["schemas"]["SharedCartAvatar"] | null;
       /** @description 從共享點餐單送單時，點這個品項的參與者送單當下顯示的暱稱 */
       participantNickname?: string | null;
-      /** @description 用預購券抵掉的品項單價，不含在 unitPrice 裡；沒有用券時為 null */
+      /** @description 用寄杯與餐券抵掉的品項單價，不含在 unitPrice 裡；沒有用券時為 null */
       prepaidUnitPrice?: string | null;
       priceCurrency?: string | null;
       /** @description 自動套用的促銷；沒有套用時為 null */
@@ -17961,7 +17961,7 @@ export interface components {
       staffBenefit?: components["schemas"]["StaffBenefit"] | null;
       /** @description 用員工免費額度抵掉的每份時價，不含在 unitPrice 裡；沒有用時為 null */
       staffBenefitUnitPrice?: string | null;
-      /** @description 甜度；可調為客人所選、固定為品項設定，不適用時為 null */
+      /** @description 甜度；可調為顧客所選、固定為品項設定，不適用時為 null */
       sweetnessLevel?: components["schemas"]["SweetnessLevel"] | null;
       unitPrice: string;
       /** Format: date-time */
@@ -18192,7 +18192,7 @@ export interface components {
       availableModes: components["schemas"]["OrderMode"][];
       /** @description 各杯型中最高的咖啡因等級 */
       caffeineLevel: components["schemas"]["CaffeineLevel"] | null;
-      /** @description 品牌目錄品項 id，用來對應預購券能換的品項 */
+      /** @description 品牌目錄品項 id，用來對應寄杯與餐券能換的品項 */
       catalogItemId: string;
       /** @description 套餐群組；有值的品項就是套餐。每種點餐模式都有必選群組的可選品項不足時，offers 的 availability 為 SoldOut */
       comboGroups: components["schemas"]["OrderMenuComboGroupResponseDto"][];
@@ -18299,7 +18299,7 @@ export interface components {
       ownCupDiscount: number | null;
       /** @description 加價金額；null 代表不影響價格 */
       priceAdjustment?: string | null;
-      /** @description priceAdjustment 的幣別；來自店家設定 */
+      /** @description priceAdjustment 的幣別；來自門市設定 */
       priceCurrency: string;
       /** @description 設了需要先選的選項，但這個品項上一個都沒有（或都被這個品項停用），所以在這個品項不可選 */
       requiredModifiersMissing: boolean;
@@ -18330,7 +18330,7 @@ export interface components {
       menuItemId?: string | null;
       menuSectionId?: string | null;
       price?: string | null;
-      /** @description price 的幣別；來自店家設定 */
+      /** @description price 的幣別；來自門市設定 */
       priceCurrency: string;
       /** @description 啟用中的自動促銷，含還沒開始、不在時段內與只限會員的；下單只套符合條件的最低價。作為套餐選項時不套用 */
       promotions: components["schemas"]["OrderMenuPromotionResponseDto"][];
@@ -18355,7 +18355,7 @@ export interface components {
     OrderMenuResponseDto: {
       /** Format: date-time */
       createdAt: string;
-      /** @description 店家定價幣別；整份菜單共用一個 */
+      /** @description 門市定價幣別；整份菜單共用一個 */
       currency: string;
       description?: string | null;
       id: string;
@@ -18443,11 +18443,11 @@ export interface components {
       pickupTime?: string;
     };
     OrderQuoteItemDto: {
-      /** @description unitPrice × quantity，扣掉預購券抵的金額；unitPrice 為 null 時為 null */
+      /** @description unitPrice × quantity，扣掉寄杯與餐券抵的金額；unitPrice 為 null 時為 null */
       amount: string | null;
-      /** @description 用預購券抵掉的金額；amount 已扣除。unitPrice 為 null 時為 null */
+      /** @description 用寄杯與餐券抵掉的金額；amount 已扣除。unitPrice 為 null 時為 null */
       prepaidDiscount: string | null;
-      /** @description 已算進 unitPrice 的自動促銷，用預購券的份數不套用；沒有套用時為空陣列，unitPrice 為 null 時為 null */
+      /** @description 已算進 unitPrice 的自動促銷，用寄杯與餐券的份數不套用；沒有套用時為空陣列，unitPrice 為 null 時為 null */
       promotions:
         | components["schemas"]["OrderItemPromotionSnapshotDto"][]
         | null;
@@ -18463,15 +18463,15 @@ export interface components {
       items: components["schemas"]["OrderQuoteItemDto"][];
       /** @description 這張單折不掉、餐點可取時改發 5 元優惠券的自備杯杯數；不考慮優惠券 */
       ownCupCouponQuantity: number;
-      /** @description 用預購券的品項自備杯、要從 subtotal 再折的金額；不含已從 unitPrice 折掉的自備杯折抵，也不考慮優惠券 */
+      /** @description 用寄杯與餐券的品項自備杯、要從 subtotal 再折的金額；不含已從 unitPrice 折掉的自備杯折抵，也不考慮優惠券 */
       ownCupDiscount: string;
       /** @description 員工在自己門市有排班當天的 85 折金額；使用優惠碼時不折。不是員工、當天沒有排班或沒有折到時為 null */
       staffDiscount: string | null;
       /** @description 有品項可以用員工免費額度，但缺這個條件所以沒有套用：twoFactorRequired 要用兩步驟驗證或通行金鑰重新登入，mealSignatureRequired 要先同意以電子方式簽署就食名單。其他情形為 null */
       staffMealBlockedBy: components["schemas"]["StaffMealBlocker"] | null;
-      /** @description 可計價品項的 amount 合計，四捨五入到整數；不含優惠券與點數折抵 */
+      /** @description 可計價品項的 amount 合計，四捨五入到整數；不含優惠券與貓罐頭折抵 */
       subtotal: string;
-      /** @description 不用優惠券與點數時的應付金額：subtotal 扣掉 ownCupDiscount 與 staffDiscount */
+      /** @description 不用優惠券與貓罐頭時的應付金額：subtotal 扣掉 ownCupDiscount 與 staffDiscount */
       total: string;
     };
     OrderReceiptResponseDto: {
@@ -18487,12 +18487,12 @@ export interface components {
       confirmationNumber?: string | null;
       /** Format: date-time */
       createdAt: string;
-      /** @description 有還沒全部退款的自備杯飲品，客人要把杯子交給店員 */
+      /** @description 有還沒全部退款的自備杯飲品，顧客要把杯子交給店員 */
       customerProvidedCup: boolean;
       discount?: string | null;
       discountCode?: string | null;
       discountCurrency?: string | null;
-      /** @description 這張單可得的點數，與實際入點同一算法；未付款訂單依每 50 元 1 點、已付款訂單依付款時的快照計算，並扣掉退款已收回的點數。訪客訂單、終止狀態（取消／異常／退貨）或點數啟用前付款的訂單為 null；平板訂單只有會員本人登入查詢時才有值 */
+      /** @description 這張單可得的貓罐頭，與實際入點同一算法；未付款訂單依每 50 元 1 個貓罐頭、已付款訂單依付款時的快照計算，並扣掉退款已收回的貓罐頭。訪客訂單、終止狀態（取消／異常／退貨）或貓罐頭啟用前付款的訂單為 null；平板訂單只有會員本人登入查詢時才有值 */
       expectedPoints: number | null;
       /**
        * Format: date-time
@@ -18525,7 +18525,7 @@ export interface components {
         | "OrderCancelled"
         | "OrderProblem"
         | "OrderReturned";
-      /** @description discount 裡，用預購券的品項自備杯而折的金額；沒有時為 null */
+      /** @description discount 裡，用寄杯與餐券的品項自備杯而折的金額；沒有時為 null */
       ownCupDiscount?: string | null;
       partySize?: number | null;
       /** Format: date-time */
@@ -18553,7 +18553,7 @@ export interface components {
       paymentMethodId?: string | null;
       /** Format: date-time */
       pickupTime?: string | null;
-      /** @description 購買預購券的訂單所買的方案；一般訂單為 null */
+      /** @description 購買寄杯與餐券的訂單所買的方案；一般訂單為 null */
       prepaidPlanId?: string | null;
       /** @description 已確認退出的退款總額；不含結果未明的退款與 returnedPayments */
       refundedAmount: string;
@@ -18571,7 +18571,7 @@ export interface components {
       allowanceNo: string | null;
       /** @description 退款金額 */
       amount: string;
-      /** @description ecpay：已透過綠界退刷；manual：綠界不支援此付款方式的退款 API，需店家自行退款，系統僅登錄 */
+      /** @description ecpay：已透過綠界退刷；manual：綠界不支援此付款方式的退款 API，需門市自行退款，系統僅登錄 */
       channel: components["schemas"]["RefundChannel"];
       /**
        * Format: date-time
@@ -18586,7 +18586,7 @@ export interface components {
       invoiceError: string | null;
       /**
        * Format: date-time
-       * @description 系統下次自動重新處理發票的時間；null 代表不會再自動處理，有 invoiceError 時要由店員按重試
+       * @description 系統下次自動重新處理發票的時間；null 代表不會再自動處理，有 invoiceError 時要由店員確認後按重試
        */
       invoiceRetryAt: string | null;
       /** @description 此次退款的品項與數量 */
@@ -18606,7 +18606,7 @@ export interface components {
        * @enum {string}
        */
       scope: "full" | "partial";
-      /** @description pending：錢動了沒尚未確認，等待與綠界對帳；refunded：款項已退，後續處理未完成；settling：後續處理進行中；settled：發票、點數、優惠券與訂單狀態都已處理完 */
+      /** @description pending：錢動了沒尚未確認，等待與綠界對帳；refunded：款項已退，後續處理未完成；settling：後續處理進行中；settled：發票、貓罐頭、優惠券與訂單狀態都已處理完 */
       status: components["schemas"]["RefundStatus"];
     };
     OrderRefundPreviewDto: {
@@ -18654,7 +18654,7 @@ export interface components {
         | "OrderCancelled"
         | "OrderProblem"
         | "OrderReturned";
-      /** @description discount 裡，用預購券的品項自備杯而折的金額；沒有時為 null */
+      /** @description discount 裡，用寄杯與餐券的品項自備杯而折的金額；沒有時為 null */
       ownCupDiscount?: string | null;
       partySize?: number | null;
       /** Format: date-time */
@@ -18675,7 +18675,7 @@ export interface components {
       paymentMethodId?: string | null;
       /** Format: date-time */
       pickupTime?: string | null;
-      /** @description 購買預購券的訂單所買的方案；一般訂單為 null */
+      /** @description 購買寄杯與餐券的訂單所買的方案；一般訂單為 null */
       prepaidPlanId?: string | null;
       sellerId: string;
       subtotal: string;
@@ -18704,7 +18704,7 @@ export interface components {
       rating: number;
       /** Format: date-time */
       repliedAt: string | null;
-      /** @description 店家回覆 */
+      /** @description 門市回覆 */
       reply: string | null;
       /** Format: date-time */
       updatedAt: string;
@@ -18788,12 +18788,12 @@ export interface components {
       buckets: components["schemas"]["OrderStatsBucketDto"][];
       /** @description 使用次數前 10 名 */
       coupons: components["schemas"]["OrderStatsCouponDto"][];
-      /** @description 依店家時區各小時（0–23）的訂單數 */
+      /** @description 依門市時區各小時（0–23）的訂單數 */
       hourlyOrders: number[];
       /** @description 開店以來計入的訂單數（含之後退貨的訂單） */
       lifetimeOrders: number;
       modes: components["schemas"]["OrderStatsModeDto"][];
-      /** @description 客製化選項（含加購品項上的選項）售出份數前 10 名 */
+      /** @description 客製選項（含加購品項上的選項）售出份數前 10 名 */
       modifiers: components["schemas"]["OrderStatsModifierDto"][];
       paymentMethods: components["schemas"]["OrderStatsPaymentMethodDto"][];
       previous: components["schemas"]["OrderStatsTotalsDto"];
@@ -18862,7 +18862,7 @@ export interface components {
       /** Format: date-time */
       createdAt: string;
       /**
-       * @description 店家目錄定價幣別
+       * @description 門市目錄定價幣別
        * @example TWD
        */
       currency: string;
@@ -18905,9 +18905,9 @@ export interface components {
      */
     OrganizationOperatingType: "direct" | "franchise" | "unclassified";
     OrganizationPointTransactionDto: {
-      /** @description 補扣點的操作者 email；與 adjustedByName 同時為 null */
+      /** @description 補發或扣除的操作者 email；與 adjustedByName 同時為 null */
       adjustedByEmail: string | null;
-      /** @description 補扣點的操作者姓名；非 adjust 或帳號已刪除時為 null */
+      /** @description 補發或扣除的操作者姓名；非 adjust 或帳號已刪除時為 null */
       adjustedByName: string | null;
       /** @description 訂單編號 */
       confirmationNumber?: string | null;
@@ -18925,7 +18925,7 @@ export interface components {
       orderNumber?: string | null;
       /** @description earn 為正、revoke 為負，adjust 正負皆可 */
       points: number;
-      /** @description 尚未被兌換、收回或扣除的點數 */
+      /** @description 尚未被兌換、收回或扣除的貓罐頭 */
       remainingPoints: number;
       /** @enum {string} */
       type: "earn" | "redeem" | "revoke" | "adjust";
@@ -18954,7 +18954,7 @@ export interface components {
       /** Format: date-time */
       createdAt: string;
       /**
-       * @description 店家目錄定價幣別
+       * @description 門市目錄定價幣別
        * @example TWD
        */
       currency: string;
@@ -19602,7 +19602,7 @@ export interface components {
       idempotencyKey: string;
       month: string;
       organizationId: string;
-      /** @description 依店家發薪日推得的給付日，扣繳與補充保費以此認定 */
+      /** @description 依門市發薪日推得的給付日，扣繳與補充保費以此認定 */
       paidOn?: string | null;
       /** Format: date-time */
       publishedAt?: string | null;
@@ -19623,7 +19623,7 @@ export interface components {
       idempotencyKey: string;
       month: string;
       organizationId: string;
-      /** @description 依店家發薪日推得的給付日，扣繳與補充保費以此認定 */
+      /** @description 依門市發薪日推得的給付日，扣繳與補充保費以此認定 */
       paidOn?: string | null;
       /** Format: date-time */
       publishedAt?: string | null;
@@ -19835,7 +19835,7 @@ export interface components {
      */
     PersonnelCostSource: "payroll" | "schedule" | "estimate" | "none";
     PointAdjustmentLimitDto: {
-      /** @description 非 owner 在本店對同一會員每個台灣日可補扣的合計點數上限（依門市幣別的點數比例換算，新臺幣為 NT$3,000、60 點，補點與扣點都以絕對值累計）；超過只有 owner 能做；呼叫者是 owner（含平台管理員）時為 null，不受上限限制 */
+      /** @description 非 owner 在本店對同一會員每個台灣日可補發或扣除的貓罐頭合計上限（依門市幣別的貓罐頭比例換算，新臺幣為 NT$3,000、60 個，補發與扣除都以絕對值累計）；超過只有 owner 能做；呼叫者是 owner（含平台管理員）時為 null，不受上限限制 */
       ownerOnlyAbovePoints: number | null;
     };
     PointReportAmountsDto: {
@@ -19851,12 +19851,12 @@ export interface components {
       netAmount: number | null;
       /** @description usedThereFromHerePoints − usedHereFromTherePoints */
       netPoints: number;
-      /** @description 對方門市；null 為品牌發放、不屬於門市的點數 */
+      /** @description 對方門市；null 為品牌發放、不屬於門市的貓罐頭 */
       organizationId: string | null;
       organizationName: string | null;
-      /** @description 對方的點數本月用在本店的點數 */
+      /** @description 對方的貓罐頭本月用在本店的數量 */
       usedHereFromTherePoints: number;
-      /** @description 本店的點數本月用在對方門市的點數 */
+      /** @description 本店的貓罐頭本月用在對方門市的數量 */
       usedThereFromHerePoints: number;
     };
     PointReportDetailResponseDto: {
@@ -19872,46 +19872,46 @@ export interface components {
       rows: components["schemas"]["PointReportRowDto"][];
     };
     PointReportRowDto: {
-      /** @description 本月人工扣點 */
+      /** @description 本月人工扣除的貓罐頭 */
       adjustedPoints: number;
       /** @description 以每點會計價值換算的金額；未設定會計價值時為 null */
       amounts: components["schemas"]["PointReportAmountsDto"] | null;
-      /** @description 本月訂單取消收回的點數 */
+      /** @description 本月訂單取消收回的貓罐頭 */
       cancelledPoints: number;
       /** @description usedAtOtherStoresPoints − otherStoresUsedHerePoints */
       crossStoreNetPoints: number;
-      /** @description 點數兌換券本月在本店未取消訂單折抵的金額 */
+      /** @description 貓罐頭兌換券本月在本店未取消訂單折抵的金額 */
       discountAmount: number;
-      /** @description 本月付款訂單的消費點數，依訂單付款時間 */
+      /** @description 本月付款訂單取得的貓罐頭，依訂單付款時間 */
       earnedPoints: number;
-      /** @description 本月到期失效、未使用的點數 */
+      /** @description 本月到期失效、未使用的貓罐頭 */
       expiredPoints: number;
       /** @description 本月人工加點 */
       grantedPoints: number;
-      /** @description 發點門市；null 為品牌發放、不屬於門市的點數 */
+      /** @description 發放門市；null 為品牌發放、不屬於門市的貓罐頭 */
       organizationId: string | null;
       organizationName: string | null;
-      /** @description 其他門市（含品牌發放）的點數兌換出的券，本月用在本店的點數 */
+      /** @description 其他門市（含品牌發放）的貓罐頭兌換出的券，本月用在本店的數量 */
       otherStoresUsedHerePoints: number;
-      /** @description 月底（當月為現在）仍可使用的點數 */
+      /** @description 月底（當月為現在）仍可使用的貓罐頭 */
       outstandingPoints: number;
-      /** @description 本店的點數本月被兌換成兌換券的點數 */
+      /** @description 本店的貓罐頭本月被兌換成兌換券的數量 */
       redeemedPoints: number;
-      /** @description 本月退款收回的點數 */
+      /** @description 本月退款收回的貓罐頭 */
       revokedPoints: number;
-      /** @description 本月用來抵銷欠點的點數 */
+      /** @description 本月用來抵銷欠額的貓罐頭 */
       settledPoints: number;
-      /** @description 扣點明細上線前已用掉、無法分配到用途的點數（上線前未分配） */
+      /** @description 扣除明細上線前已用掉、無法分配到用途的貓罐頭（上線前未分配） */
       unallocatedLegacyPoints: number;
-      /** @description 本店的點數兌換出、到月底仍未使用也沒過期的券的點數 */
+      /** @description 本店的貓罐頭兌換出、到月底仍未使用也沒過期的數量 */
       unusedRedeemedPoints: number;
-      /** @description 本店的點數兌換出的券，本月用在其他門市未取消訂單的點數 */
+      /** @description 本店的貓罐頭兌換出的券，本月用在其他門市未取消訂單的數量 */
       usedAtOtherStoresPoints: number;
-      /** @description 本店的點數兌換出的券，本月用在本店未取消訂單的點數 */
+      /** @description 本店的貓罐頭兌換出的券，本月用在本店未取消訂單的數量 */
       usedAtOwnStorePoints: number;
     };
     PointsCouponDto: {
-      /** @description 限定店家的店名清單；null = 全部店家通用 */
+      /** @description 限定門市的店名清單；null = 全部門市通用 */
       applicableOrganizationNames?: string[] | null;
       code: string;
       discountCurrency: string;
@@ -19930,7 +19930,7 @@ export interface components {
       minSubtotal?: string | null;
       /** @description 限會員第一次消費使用；每人只能享一次新客優惠 */
       newCustomerOnly: boolean;
-      /** @description 兌換所需點數 */
+      /** @description 兌換所需貓罐頭數量 */
       pointsCost: number;
       /** @description 需同時點購的分類名稱（依請求語言，點購其中之一即可），略過已刪除的；null = 沒有這個條件，空陣列 = 有條件但分類都已刪除（券因此無法使用）；scope 為 order 時不回傳 */
       requiredMenuSectionNames?: string[] | null;
@@ -19942,7 +19942,7 @@ export interface components {
     };
     PointSettingResponseDto: {
       accountingValuePerPoint: string | null;
-      /** @description 消費多少元換 1 點（全品牌固定） */
+      /** @description 消費多少元換 1 個貓罐頭（全品牌固定） */
       amountPerPoint: number;
       /**
        * @description amountPerPoint 的幣別
@@ -19967,7 +19967,7 @@ export interface components {
       isReward: boolean;
       /** @description earn 來源訂單的取餐號碼，每天從 1 重編 */
       orderNumber?: string | null;
-      /** @description 交易發生店家；redeem 屬品牌層為 null */
+      /** @description 交易發生門市；redeem 屬品牌層為 null */
       organizationName?: string | null;
       /** @description earn 為正；redeem、revoke 為負；adjust 正負皆可 */
       points: number;
@@ -20052,7 +20052,7 @@ export interface components {
     };
     PrepaidPurchaseDto: {
       confirmationNumber: string | null;
-      /** @description 價金保管到期日；過了這天券仍可使用，退款由品牌自行退給客人 */
+      /** @description 價金保管到期日；過了這天券仍可使用，退款由品牌自行退給顧客 */
       escrowExpiresOn: string | null;
       giftQuantity: number;
       /**
@@ -20128,18 +20128,18 @@ export interface components {
       slug: string;
     };
     PrepaidRefundableSetDto: {
-      /** @description 只退這一組時退給客人的金額 */
+      /** @description 只退這一組時退給顧客的金額 */
       amount: number;
       /** @description 這一組現在能退的付費張數，0 表示不能退 */
       quantity: number;
       setNumber: number;
     };
     PrepaidRefundPreviewDto: {
-      /** @description 會退給客人的總金額，不收手續費 */
+      /** @description 會退給顧客的總金額，不收手續費 */
       amount: number;
       /** @description ISO 4217 幣別，例如 TWD */
       currency: string;
-      /** @description 其中要由店家自行退給客人的金額：價金保管期已過，或是隔天取消訂單補發的券，款項已經撥給店家 */
+      /** @description 其中要由品牌自行退給顧客的金額：價金保管期已過，或是隔天取消訂單補發的券，款項已經撥給品牌 */
       manualAmount: number;
       /** @description 會退掉的券數；綠界發行不出券、改為退刷整筆款項時為 0，只看 amount */
       quantity: number;
@@ -20193,7 +20193,7 @@ export interface components {
     PrepaidSettingResponseDto: {
       /** @description 現在能不能販售：已設定發票門市，該門市是用品牌特店收款的直營門市，而且沒有歇業 */
       canSell: boolean;
-      /** @description 預購券的發票與款項掛在哪間門市名下；null 或 canSell 為 false 時不能販售 */
+      /** @description 寄杯與餐券的發票與款項掛在哪間門市名下；null 或 canSell 為 false 時不能販售 */
       invoiceOrganizationId: string | null;
     };
     PrepaidTicketResponseDto: {
@@ -20251,7 +20251,7 @@ export interface components {
        * @description 印表機最後一次來拉列印工作的時間
        */
       lastSeenAt?: string | null;
-      /** @description 店家自訂的名稱；發票印表機為 null */
+      /** @description 門市自訂的名稱；發票印表機為 null */
       name: string | null;
       /** @description 印表機最近仍有來拉列印工作 */
       online: boolean;
@@ -20280,7 +20280,7 @@ export interface components {
        * @description 印表機最後一次來拉列印工作的時間
        */
       lastSeenAt?: string | null;
-      /** @description 店家自訂的名稱；發票印表機為 null */
+      /** @description 門市自訂的名稱；發票印表機為 null */
       name: string | null;
       /** @description 印表機最近仍有來拉列印工作 */
       online: boolean;
@@ -20413,9 +20413,9 @@ export interface components {
       url: string | null;
     };
     PublicPartnerCodeDto: {
-      /** @description 限定店家的店名清單；null = 全部店家通用 */
+      /** @description 限定門市的店名清單；null = 全部門市通用 */
       applicableOrganizationNames?: string[] | null;
-      /** @description 限定店家的 slug 清單；null = 全部店家通用 */
+      /** @description 限定門市的 slug 清單；null = 全部門市通用 */
       applicableOrganizationSlugs?: string[] | null;
       code: string;
       discountCurrency: string;
@@ -20449,7 +20449,7 @@ export interface components {
       verificationRequired: boolean;
     };
     PublicPointSettingResponseDto: {
-      /** @description 消費多少元換 1 點（全品牌固定） */
+      /** @description 消費多少元換 1 個貓罐頭（全品牌固定） */
       amountPerPoint: number;
       /**
        * @description amountPerPoint 的幣別
@@ -20513,7 +20513,7 @@ export interface components {
       id: string;
       /** @description 正在退券，已經不能再用 */
       isRefunding: boolean;
-      /** @description 核銷隔天才取消，已另外補發一張給客人 */
+      /** @description 核銷隔天才取消，已另外補發一張給顧客 */
       isReplaced: boolean;
       /** @description 已被一張還沒取餐的訂單保留；status 為 unused、沒有被保留也不在退券的才能再用 */
       isReserved: boolean;
@@ -20779,7 +20779,7 @@ export interface components {
     };
     RedeemPointsDto: {
       couponId: string;
-      /** @description 顧客確認時看到的點數；與目前的 pointsCost 不同就拒絕兌換 */
+      /** @description 顧客確認時看到的貓罐頭；與目前的 pointsCost 不同就拒絕兌換 */
       pointsCost?: number;
     };
     ReferralOfferDto: {
@@ -20792,7 +20792,7 @@ export interface components {
       /** @description 當月發給推薦人的優惠券張數（不含已收回的） */
       coupons: number;
       month: string;
-      /** @description 當月發給推薦人的點數（不含已收回的） */
+      /** @description 當月發給推薦人的貓罐頭（不含已收回的） */
       points: number;
       /** @description 當月綁定的人數 */
       referred: number;
@@ -20833,7 +20833,7 @@ export interface components {
       points: number | null;
     };
     /**
-     * @description ecpay：可直接透過綠界退刷；manual：綠界不支援此付款方式的退款 API，系統僅登錄，需店家自行退款
+     * @description ecpay：可直接透過綠界退刷；manual：綠界不支援此付款方式的退款 API，系統僅登錄，需門市自行退款
      * @enum {string}
      */
     RefundChannel: "ecpay" | "manual";
@@ -20875,7 +20875,7 @@ export interface components {
       | "storeClosed"
       | "other";
     /**
-     * @description pending：錢動了沒尚未確認，等待與綠界對帳；refunded：款項已退，後續處理未完成；settling：後續處理進行中；settled：發票、點數、優惠券與訂單狀態都已處理完
+     * @description pending：錢動了沒尚未確認，等待與綠界對帳；refunded：款項已退，後續處理未完成；settling：後續處理進行中；settled：發票、貓罐頭、優惠券與訂單狀態都已處理完
      * @enum {string}
      */
     RefundStatus: "pending" | "refunded" | "settling" | "settled";
@@ -21037,7 +21037,7 @@ export interface components {
       seatedUntil: string | null;
       tableNumber: number;
       /**
-       * @description 現在能安排哪些現場客人：any 今天沒有訂位；group 下一筆訂位前還夠團體用餐；unavailable 不要安排
+       * @description 現在能安排哪些現場顧客：any 今天沒有訂位；group 下一筆訂位前還夠團體用餐；unavailable 不要安排
        * @enum {string}
        */
       walkIn: "any" | "group" | "unavailable";
@@ -21528,7 +21528,7 @@ export interface components {
       discount: number;
       /** @description 僅 menuItem／category：上述訂單中該品項（不含被加購）的訂單品項收到的顧客回饋倒讚數 */
       dislikes?: number;
-      /** @description day：店家時區日期 YYYY-MM-DD；hour：店家時區小時 0–23；paymentMethod／mode：該列舉值；menuItem：品項 id；category：品項目前所屬菜單分類 id，品項已刪除或未分類為 uncategorized */
+      /** @description day：門市時區日期 YYYY-MM-DD；hour：門市時區小時 0–23；paymentMethod／mode：該列舉值；menuItem：品項 id；category：品項目前所屬菜單分類 id，品項已刪除或未分類為 uncategorized */
       key: string;
       /** @description 僅 menuItem／category：上述訂單中該品項（不含被加購）的訂單品項收到的顧客回饋讚數 */
       likes?: number;
@@ -21683,13 +21683,13 @@ export interface components {
     };
     SaveAttendanceShiftTypeDto: {
       /**
-       * @description 店家時區的 HH:mm，早於開始時間表示隔日結束
+       * @description 門市時區的 HH:mm，早於開始時間表示隔日結束
        * @example 17:00
        */
       endTime: string;
       name: string;
       /**
-       * @description 店家時區的 HH:mm
+       * @description 門市時區的 HH:mm
        * @example 09:00
        */
       startTime: string;
@@ -21738,7 +21738,7 @@ export interface components {
     SendTestEmailDto: {
       /**
        * Format: email
-       * @description 收件人 Email
+       * @description 收件人電子郵件
        * @example user@example.com
        */
       email: string;
@@ -21806,7 +21806,7 @@ export interface components {
       pendingPayment:
         | components["schemas"]["SharedCartPendingPaymentDto"]
         | null;
-      /** @description unitPrice、amount 與 subtotal 的幣別；來自店家設定 */
+      /** @description unitPrice、amount 與 subtotal 的幣別；來自門市設定 */
       priceCurrency: string;
       /** @description 帶 carryOver 時沒有加入的品項；其餘品項照常加入（限購以這次帶入的各列合計，先到的列優先）。沒帶 carryOver 時任一品項點不了就整批拒絕，所以永遠是空陣列 */
       rejected: components["schemas"]["SharedCartRejectedItemDto"][];
@@ -21814,7 +21814,7 @@ export interface components {
       requests: components["schemas"]["SharedCartRequestResponseDto"][];
       /** @description 以 joinSharedCart 的 accessToken 送出，訂閱這個裝置已加入與待允許的單的 sharedCartUpdated；2 小時後失效，之後的回應會換發新的 */
       socketToken: string;
-      /** @description 可計價品項的 amount 合計，四捨五入到整數；不含優惠券與點數折抵。待允許或沒有品項時為 0.00 */
+      /** @description 可計價品項的 amount 合計，四捨五入到整數；不含優惠券與貓罐頭折抵。待允許或沒有品項時為 0.00 */
       subtotal: string;
       tableNumber: number | null;
     };
@@ -21854,7 +21854,7 @@ export interface components {
     };
     SharedCartItemResponseDto: {
       addOns: components["schemas"]["CreateOrderItemAddOnDto"][];
-      /** @description unitPrice × quantity，扣掉預購券抵的金額；unitPrice 為 null 時為 null */
+      /** @description unitPrice × quantity，扣掉寄杯與餐券抵的金額；unitPrice 為 null 時為 null */
       amount: string | null;
       id: string;
       menuItemId: string;
@@ -21863,7 +21863,7 @@ export interface components {
         [key: string]: string[];
       };
       participantId: string;
-      /** @description 已算進 unitPrice 的自動促銷，用預購券的份數不套用；沒有套用時為空陣列，unitPrice 為 null 時為 null */
+      /** @description 已算進 unitPrice 的自動促銷，用寄杯與餐券的份數不套用；沒有套用時為空陣列，unitPrice 為 null 時為 null */
       promotions:
         | components["schemas"]["OrderItemPromotionSnapshotDto"][]
         | null;
@@ -21968,13 +21968,13 @@ export interface components {
       pendingPayment:
         | components["schemas"]["SharedCartPendingPaymentDto"]
         | null;
-      /** @description unitPrice、amount 與 subtotal 的幣別；來自店家設定 */
+      /** @description unitPrice、amount 與 subtotal 的幣別；來自門市設定 */
       priceCurrency: string;
       /** @description 等待允許加入的請求；待允許時為空 */
       requests: components["schemas"]["SharedCartRequestResponseDto"][];
       /** @description 以 joinSharedCart 的 accessToken 送出，訂閱這個裝置已加入與待允許的單的 sharedCartUpdated；2 小時後失效，之後的回應會換發新的 */
       socketToken: string;
-      /** @description 可計價品項的 amount 合計，四捨五入到整數；不含優惠券與點數折抵。待允許或沒有品項時為 0.00 */
+      /** @description 可計價品項的 amount 合計，四捨五入到整數；不含優惠券與貓罐頭折抵。待允許或沒有品項時為 0.00 */
       subtotal: string;
       tableNumber: number | null;
     };
@@ -22353,7 +22353,7 @@ export interface components {
        * @example 10.00
        */
       priceAdjustment: string | null;
-      /** @description 加價的幣別；來自店家設定 */
+      /** @description 加價的幣別；來自門市設定 */
       priceCurrency: string;
       /** @description 本店設定；還沒設定過時是預設值 */
       settings: components["schemas"]["StoreCatalogModifierSettingsDto"];
@@ -22409,7 +22409,7 @@ export interface components {
       kitchenStationId: string | null;
     };
     /**
-     * @description 這個時間不營業的原因（openingHours 每週營業時間、specialHours 特殊營業日），還沒取消並通知客人；有營業時為 null
+     * @description 這個時間不營業的原因（openingHours 每週營業時間、specialHours 特殊營業日），還沒取消並通知顧客；有營業時為 null
      * @enum {string}
      */
     StoreClosedBy: "openingHours" | "specialHours";
@@ -22644,7 +22644,7 @@ export interface components {
       refunded: number;
       /** @description 上述訂單的總額合計 */
       revenue: number;
-      /** @description 區間內有計入訂單的天數（店家時區） */
+      /** @description 區間內有計入訂單的天數（門市時區） */
       salesDays: number;
       slug: string;
     };
@@ -22915,7 +22915,7 @@ export interface components {
     SwapAttendanceShiftDto: {
       /**
        * Format: uuid
-       * @description 同事要換給你的班
+       * @description 同事要換給您的班
        */
       counterpartShiftId: string;
       reason: string;
@@ -23020,9 +23020,9 @@ export interface components {
       mode: "counter" | "dineIn" | "driveThru" | "pickup";
       organizationName: string;
       organizationSlug: string;
-      /** @description 點數餘額 */
+      /** @description 貓罐頭餘額 */
       pointsBalance: number;
-      /** @description 能用點數兌換、在這間門市使用的優惠券 */
+      /** @description 能用貓罐頭兌換、在這間門市使用的優惠券 */
       redeemableCoupons: components["schemas"]["PointsCouponDto"][];
       /** @description 兌換到的優惠券幾天內有效 */
       redeemedCouponValidDays: number;
@@ -23046,9 +23046,9 @@ export interface components {
     TabletMemberBenefitsResponseDto: {
       /** @description 這間門市可用的優惠券：公開券與會員錢包裡還沒用的券 */
       coupons: components["schemas"]["AvailableCouponDto"][];
-      /** @description 點數餘額 */
+      /** @description 貓罐頭餘額 */
       pointsBalance: number;
-      /** @description 能用點數兌換、在這間門市使用的優惠券 */
+      /** @description 能用貓罐頭兌換、在這間門市使用的優惠券 */
       redeemableCoupons: components["schemas"]["PointsCouponDto"][];
       /** @description 兌換到的優惠券幾天內有效 */
       redeemedCouponValidDays: number;
@@ -23327,13 +23327,13 @@ export interface components {
     };
     UpdateAttendanceShiftTypeDto: {
       /**
-       * @description 店家時區的 HH:mm，早於開始時間表示隔日結束
+       * @description 門市時區的 HH:mm，早於開始時間表示隔日結束
        * @example 17:00
        */
       endTime?: string;
       name?: string;
       /**
-       * @description 店家時區的 HH:mm
+       * @description 門市時區的 HH:mm
        * @example 09:00
        */
       startTime?: string;
@@ -23489,7 +23489,7 @@ export interface components {
       cupSeal?: components["schemas"]["CupSeal"] | null;
       /** @description 這個選項指定的杯型；null 代表不指定 */
       cupSize?: components["schemas"]["CupSize"] | null;
-      /** @description 客人自備杯：每杯扣自備杯折扣（最低 0）；省略代表否 */
+      /** @description 顧客自備杯：每杯扣自備杯折扣（最低 0）；省略代表否 */
       customerProvidedCup?: boolean;
       /**
        * @description 選項名稱，如「半糖」「珍珠」
@@ -23578,7 +23578,7 @@ export interface components {
       timing?: components["schemas"]["ChecklistTiming"];
     };
     UpdateCouponDto: {
-      /** @description 適用店家；null = 全部店家通用，發行店永遠視為適用 */
+      /** @description 適用門市；null = 全部門市通用，發行店永遠視為適用 */
       applicableOrganizationIds?: string[] | null;
       code?: string;
       /**
@@ -23590,7 +23590,7 @@ export interface components {
       /** @description fixed: 折抵金額；percentage: 折扣百分比（0 < value ≤ 100） */
       discountValue?: number;
       isActive?: boolean;
-      /** @description 會員可於店家頁領取進錢包 */
+      /** @description 會員可於門市頁領取進錢包 */
       isClaimable?: boolean;
       /** @description 結帳頁對所有人（含訪客）顯示 */
       isPublic?: boolean;
@@ -23599,15 +23599,15 @@ export interface components {
       issueTrigger?: components["schemas"]["CouponIssueTrigger"] | null;
       /** @description 品項範圍每筆訂單最多折幾份，依單價由高到低取；null = 不限。訂單範圍一律不限 */
       maxDiscountedQuantity?: number | null;
-      /** @description 指定的目錄品項 id；單店獨家的品項只能用在只適用該店家的券 */
+      /** @description 指定的目錄品項 id；單店獨家的品項只能用在只適用該門市的券 */
       menuItemIds?: string[];
-      /** @description 指定的目錄分類 id，含下層分類；單店獨家的分類只能用在只適用該店家的券 */
+      /** @description 指定的目錄分類 id，含下層分類；單店獨家的分類只能用在只適用該門市的券 */
       menuSectionIds?: string[];
       minSubtotal?: number | null;
-      /** @description 限會員第一次消費使用；每人只能享一次新客優惠。點數兌換券與滿額券一律為 false */
+      /** @description 限會員第一次消費使用；每人只能享一次新客優惠。貓罐頭兌換券與滿額券一律為 false */
       newCustomerOnly?: boolean;
       perUserLimit?: number | null;
-      /** @description 兌換所需點數；null = 不可用點數兌換 */
+      /** @description 兌換所需貓罐頭數量；null = 不可用貓罐頭兌換 */
       pointsCost?: number | null;
       /** @description 品項範圍：訂單裡沒被這張券折到的份中，至少要有一份屬於這些分類（含子分類）才適用；null = 不限 */
       requiredMenuSectionIds?: string[] | null;
@@ -23818,7 +23818,7 @@ export interface components {
       display?: components["schemas"]["LeaderboardDisplay"];
       /** @description nickname 時顯示會員頭像，否則通用頭像 */
       memberAvatar?: boolean;
-      /** @description 變更後要重新審核；不能含店家相關的保留字 */
+      /** @description 變更後要重新審核；不能含門市相關的保留字 */
       nickname?: string;
     };
     UpdateListingOfferDto: {
@@ -23942,7 +23942,7 @@ export interface components {
       ssid: string;
     };
     UpdatePartnerCodeDto: {
-      /** @description 適用店家；null = 全部店家通用，發行店永遠視為適用 */
+      /** @description 適用門市；null = 全部門市通用，發行店永遠視為適用 */
       applicableOrganizationIds?: string[] | null;
       code?: string;
       discountType?: components["schemas"]["CouponDiscountType"];
@@ -23952,12 +23952,12 @@ export interface components {
       isDisabled?: boolean;
       /** @description 品項範圍每筆訂單最多折幾份，依單價由高到低取；null = 不限。訂單範圍一律不限 */
       maxDiscountedQuantity?: number | null;
-      /** @description 指定的目錄品項 id；單店獨家的品項只能用在只適用該店家的券 */
+      /** @description 指定的目錄品項 id；單店獨家的品項只能用在只適用該門市的券 */
       menuItemIds?: string[];
-      /** @description 指定的目錄分類 id，含下層分類；單店獨家的分類只能用在只適用該店家的券 */
+      /** @description 指定的目錄分類 id，含下層分類；單店獨家的分類只能用在只適用該門市的券 */
       menuSectionIds?: string[];
       minSubtotal?: number | null;
-      /** @description 限會員第一次消費使用；每人只能享一次新客優惠。點數兌換券與滿額券一律為 false */
+      /** @description 限會員第一次消費使用；每人只能享一次新客優惠。貓罐頭兌換券與滿額券一律為 false */
       newCustomerOnly?: boolean;
       /** @description 品項範圍：訂單裡沒被這張券折到的份中，至少要有一份屬於這些分類（含子分類）才適用；null = 不限 */
       requiredMenuSectionIds?: string[] | null;
@@ -24029,7 +24029,7 @@ export interface components {
       /** @description 只有登入的會員才套用；未帶為所有人 */
       isMemberOnly?: boolean;
       /**
-       * @description 客人看得到的名稱
+       * @description 顧客看得到的名稱
        * @example {
        *       "zh-TW": "下午茶 9 折",
        *       "en": "10% off afternoon tea"
@@ -24429,12 +24429,12 @@ export interface components {
       confirmationNumber?: string | null;
       /** Format: date-time */
       createdAt: string;
-      /** @description 有還沒全部退款的自備杯飲品，客人要把杯子交給店員 */
+      /** @description 有還沒全部退款的自備杯飲品，顧客要把杯子交給店員 */
       customerProvidedCup: boolean;
       discount?: string | null;
       discountCode?: string | null;
       discountCurrency?: string | null;
-      /** @description 這張單可得的點數，與實際入點同一算法；未付款訂單依每 50 元 1 點、已付款訂單依付款時的快照計算，並扣掉退款已收回的點數。訪客訂單、終止狀態（取消／異常／退貨）或點數啟用前付款的訂單為 null；平板訂單只有會員本人登入查詢時才有值 */
+      /** @description 這張單可得的貓罐頭，與實際入點同一算法；未付款訂單依每 50 元 1 個貓罐頭、已付款訂單依付款時的快照計算，並扣掉退款已收回的貓罐頭。訪客訂單、終止狀態（取消／異常／退貨）或貓罐頭啟用前付款的訂單為 null；平板訂單只有會員本人登入查詢時才有值 */
       expectedPoints: number | null;
       /**
        * Format: date-time
@@ -24467,7 +24467,7 @@ export interface components {
         | "OrderCancelled"
         | "OrderProblem"
         | "OrderReturned";
-      /** @description discount 裡，用預購券的品項自備杯而折的金額；沒有時為 null */
+      /** @description discount 裡，用寄杯與餐券的品項自備杯而折的金額；沒有時為 null */
       ownCupDiscount?: string | null;
       partySize?: number | null;
       /** Format: date-time */
@@ -24495,7 +24495,7 @@ export interface components {
       paymentMethodId?: string | null;
       /** Format: date-time */
       pickupTime?: string | null;
-      /** @description 購買預購券的訂單所買的方案；一般訂單為 null */
+      /** @description 購買寄杯與餐券的訂單所買的方案；一般訂單為 null */
       prepaidPlanId?: string | null;
       /** @description 已確認退出的退款總額；不含結果未明的退款與 returnedPayments */
       refundedAmount: string;
@@ -24574,7 +24574,7 @@ export interface components {
       code: string;
       /** @description 優惠券折抵；不含 ownCupDiscount */
       discount: string;
-      /** @description 用預購券的品項自備杯、套用優惠券後還能從其他應付金額折的 5 元 */
+      /** @description 用寄杯與餐券的品項自備杯、套用優惠券後還能從其他應付金額折的 5 元 */
       ownCupDiscount: string;
       subtotal: string;
       total: string;
@@ -24690,7 +24690,7 @@ export interface components {
       cancelled: number;
       /** @description 到下一個營業日仍未處理而自動作廢（全天營業的門市為逾 24 小時） */
       expired: number;
-      /** @description 依店家時區各小時（0–23）的取號組數 */
+      /** @description 依門市時區各小時（0–23）的取號組數 */
       hourlyTickets: number[];
       /** @description 已入座號碼牌從取號到入座的分鐘數中位數，無入座為 null */
       medianWaitMinutes?: number | null;
