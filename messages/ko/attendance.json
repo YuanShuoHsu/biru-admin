@@ -541,7 +541,7 @@
   "net": "실수령액",
   "no": "없음",
   "originalEvents": "원본 기록",
-  "originalLeavePeriod": "원래 휴직 기간",
+  "originalLeavePeriod": "원래 휴가 기간",
   "otherDeduction": "기타 확인된 공제({currency})",
   "overtimeAgreedFrom": {
     "label": "연장 근무 동의일",

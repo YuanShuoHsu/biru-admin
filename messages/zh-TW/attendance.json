@@ -541,7 +541,7 @@
   "net": "實領薪資",
   "no": "否",
   "originalEvents": "原始打卡",
-  "originalLeavePeriod": "原留停期間",
+  "originalLeavePeriod": "原請假期間",
   "otherDeduction": "其他核定扣款（{currency}）",
   "overtimeAgreedFrom": {
     "label": "延長工時同意日",

@@ -541,7 +541,7 @@
   "net": "手取り額",
   "no": "なし",
   "originalEvents": "元の打刻",
-  "originalLeavePeriod": "当初の休業期間",
+  "originalLeavePeriod": "当初の休暇期間",
   "otherDeduction": "その他確認済み控除（{currency}）",
   "overtimeAgreedFrom": {
     "label": "時間外労働の同意日",
