@@ -13,14 +13,7 @@ import TemporaryDrawer from "@/components/TemporaryDrawer";
 import { useSession } from "@/hooks/useSession";
 
 import { KeyboardArrowUp } from "@mui/icons-material";
-import {
-  Box,
-  Container,
-  CssBaseline,
-  Fab,
-  Stack,
-  Toolbar,
-} from "@mui/material";
+import { Box, Container, CssBaseline, Fab, Stack } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
 const StyledBox = styled(Box)(({ theme }) => ({
@@ -55,11 +48,10 @@ const App = ({ children }: AppProps) => {
     process.env.NEXT_PUBLIC_MAINTENANCE !== "true" && !!session;
 
   return (
-    <StyledBox>
+    <StyledBox id="back-to-top-anchor">
       <CssBaseline />
       <HideAppBar />
       <TemporaryDrawer />
-      <Toolbar id="back-to-top-anchor" />
       <ContentStack>
         {showNavigation && <PermanentDrawer />}
         <StyledContainer disableGutters>{children}</StyledContainer>
