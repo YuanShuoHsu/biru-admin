@@ -108,21 +108,21 @@ test("collects a cash order and hands it over", async ({
     orderCard(page, customerName).getByText("Cash due NT$100"),
   ).toBeVisible();
 
-  const dialog = await openTransfer(page, [customerName], "Set to Processing");
+  const dialog = await openTransfer(page, [customerName], "Set to Preparing");
   await expect(
     dialog.getByText(
       "Make sure you have received the cash first: NT$100 in total.",
     ),
   ).toBeVisible();
-  await confirmDialog(page, "Set to Processing");
+  await confirmDialog(page, "Set to Preparing");
   await expect(
-    page.getByText(`Order ${orderNumber} updated to "Processing"`),
+    page.getByText(`Order ${orderNumber} updated to "Preparing"`),
   ).toBeVisible();
 
   await expect(orderCard(page, customerName)).toContainText("Cookie × 2");
   for (const { action, status } of [
     { action: "Ready", status: "Ready for pickup" },
-    { action: "Handed over", status: "Delivered" },
+    { action: "Handed over", status: "Completed" },
   ]) {
     await orderCard(page, customerName)
       .getByRole("button", { name: action, exact: true })
@@ -132,7 +132,7 @@ test("collects a cash order and hands it over", async ({
     ).toBeVisible();
   }
 
-  await expectListedAs(page, customerName, "Delivered");
+  await expectListedAs(page, customerName, "Completed");
 });
 
 test("takes back an order that was marked ready by mistake", async ({
@@ -145,9 +145,9 @@ test("takes back an order that was marked ready by mistake", async ({
   await moveOrderTo(playwright, id, "OrderPickupAvailable");
   await page.goto(BOARD_PATH);
 
-  await transfer(page, [customerName], "Back to Processing");
+  await transfer(page, [customerName], "Back to Preparing");
 
-  await expectListedAs(page, customerName, "Processing");
+  await expectListedAs(page, customerName, "Preparing");
 });
 
 test("takes back a cash payment that was collected by mistake", async ({
@@ -173,10 +173,10 @@ test("moves several orders at once", async ({ page, playwright }) => {
     await createCashOrder(playwright, customerName);
   await page.goto(BOARD_PATH);
 
-  await transfer(page, customerNames, "Set to Processing");
+  await transfer(page, customerNames, "Set to Preparing");
 
   for (const customerName of customerNames)
-    await expectListedAs(page, customerName, "Processing");
+    await expectListedAs(page, customerName, "Preparing");
 });
 
 test("cancels an unpaid order", async ({ page, playwright }) => {
@@ -208,7 +208,7 @@ test("refunds one item first and the rest later", async ({
   ).toBeVisible();
   const detail = await openAction(page, customerName, "View order details");
   await expect(detail.getByText("Partial refund")).toBeVisible();
-  await expectListedAs(page, customerName, "Processing");
+  await expectListedAs(page, customerName, "Preparing");
   // 畫面外的欄位要捲過去才會出現
   await page.getByRole("gridcell", { name: customerName }).click();
   await page.keyboard.press("End");
@@ -345,7 +345,7 @@ test.describe("in the order list", () => {
       page.getByRole("gridcell", { exact: true, name: "Updated" }).first(),
     ).toBeVisible();
     await expect(
-      page.getByRole("gridcell").filter({ hasText: "Processing" }).first(),
+      page.getByRole("gridcell").filter({ hasText: "Preparing" }).first(),
     ).toBeVisible();
 
     await openList(page, customerName);
@@ -413,7 +413,7 @@ test.describe("in the order list", () => {
       .getByRole("option", { exact: true, name: "Order status" })
       .click();
     await page.getByRole("combobox", { name: "Value" }).click();
-    await page.getByRole("option", { exact: true, name: "Processing" }).click();
+    await page.getByRole("option", { exact: true, name: "Preparing" }).click();
     await expect(listed).toHaveText([second.orderNumber]);
   });
 });
