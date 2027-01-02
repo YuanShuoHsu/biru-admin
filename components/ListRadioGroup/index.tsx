@@ -36,7 +36,7 @@ const StyledFormLabel = styled(FormLabel)(({ theme }) => ({
 }));
 
 const OptionsPaper = styled(Paper)(({ theme }) => ({
-  backgroundColor: `var(--Input-background, ${theme.vars.palette.background.default})`,
+  backgroundColor: theme.vars.palette.background.input,
 }));
 
 const StyledFormControlLabel = styled(FormControlLabel)(({ theme }) => ({

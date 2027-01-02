@@ -19,13 +19,20 @@ import {
 } from "@/constants/appBar";
 
 import type { LinkProps } from "@mui/material/Link";
-import { alpha, createTheme, type Theme } from "@mui/material/styles";
+import { alpha, createTheme } from "@mui/material/styles";
 import type {} from "@mui/material/themeCssVarsAugmentation";
 import type {} from "@mui/x-charts/themeAugmentation";
 import type {} from "@mui/x-data-grid/themeAugmentation";
 import type {} from "@mui/x-date-pickers/AdapterDayjs";
 import type {} from "@mui/x-date-pickers/themeAugmentation";
 import type {} from "@mui/x-scheduler/theme-augmentation";
+
+declare module "@mui/material/styles" {
+  interface TypeBackground {
+    input: string;
+    raised: string;
+  }
+}
 
 // 暫時解法：iOS Safari 沒有重畫輸入框外框的標籤缺口。做法來自 issue 回報者，不是 MUI 官方。
 // 升級 MUI 後拿掉它，在 Safari 點進、離開有標籤的輸入框都正常，就整段移除。
@@ -35,12 +42,6 @@ const notchedOutlineSafariFix = {
     visibility: "visible",
   },
 } as const;
-
-// 輸入的地方用往下一層的底色；暗色的彈窗、側欄比卡片淺，往下一層是卡片
-const raisedInputBackground = ({ theme }: { theme: Theme }) =>
-  theme.applyStyles("dark", {
-    "--Input-background": theme.vars.palette.background.paper,
-  });
 
 const theme = createTheme({
   colorSchemes: {
@@ -66,7 +67,9 @@ const theme = createTheme({
         },
         background: {
           default: "#212121", // grey[900]
-          paper: "#263238", // blueGrey[900]
+          input: "#263238", // blueGrey[900]
+          paper: "#37474f", // blueGrey[800]
+          raised: "#455a64", // blueGrey[700]
         },
         text: {
           primary: "#fafafa", // grey[50]
@@ -96,7 +99,9 @@ const theme = createTheme({
         },
         background: {
           default: "#eceff1", // blueGrey[50]
-          paper: "#fff",
+          input: "#f5f5f5", // grey[100]
+          paper: "#fafafa", // grey[50]
+          raised: "#fff",
         },
         text: {
           primary: "#212121", // grey[900]
@@ -240,16 +245,6 @@ const theme = createTheme({
         }),
       },
     },
-    MuiDialog: {
-      styleOverrides: {
-        paper: raisedInputBackground,
-      },
-    },
-    MuiDrawer: {
-      styleOverrides: {
-        paper: raisedInputBackground,
-      },
-    },
     MuiLink: {
       defaultProps: {
         component: LinkBehavior,
@@ -265,7 +260,7 @@ const theme = createTheme({
     MuiToggleButton: {
       styleOverrides: {
         root: ({ theme }) => {
-          const backgroundColor = `var(--Input-background, ${theme.vars.palette.background.default})`;
+          const backgroundColor = theme.vars.palette.background.input;
 
           return {
             "form &": { backgroundColor },
@@ -286,24 +281,40 @@ const theme = createTheme({
             color: theme.vars.palette.secondary.main,
           }),
         }),
-        sticky: {
-          backgroundImage: "var(--Paper-overlay)",
-        },
       },
     },
     MuiOutlinedInput: {
       styleOverrides: {
         notchedOutline: notchedOutlineSafariFix,
         root: ({ theme }) => ({
-          backgroundColor: `var(--Input-background, ${theme.vars.palette.background.default})`,
+          backgroundColor: theme.vars.palette.background.input,
         }),
+      },
+    },
+    MuiPaper: {
+      styleOverrides: {
+        root: {
+          backgroundImage: "none",
+          variants: [
+            {
+              props: ({ elevation = 1, variant }) =>
+                variant !== "outlined" && elevation > 1,
+              style: ({ theme }) => ({
+                "&:not(.MuiAppBar-root)": {
+                  "--mui-palette-background-paper":
+                    theme.vars.palette.background.raised,
+                },
+              }),
+            },
+          ],
+        },
       },
     },
     MuiPickersOutlinedInput: {
       styleOverrides: {
         notchedOutline: notchedOutlineSafariFix,
         root: ({ theme }) => ({
-          backgroundColor: `var(--Input-background, ${theme.vars.palette.background.default})`,
+          backgroundColor: theme.vars.palette.background.input,
         }),
       },
     },
