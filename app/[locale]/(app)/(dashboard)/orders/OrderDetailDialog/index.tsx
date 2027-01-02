@@ -628,6 +628,15 @@ const OrderDetailDialog = ({
                   )}
                 />
               )}
+              {voidedInvoice.consentedAt && (
+                <InfoRow
+                  label={tOrders("detail.voidedInvoices.consentedAt")}
+                  value={format.dateTime(
+                    new Date(voidedInvoice.consentedAt),
+                    "short",
+                  )}
+                />
+              )}
               {(!!voidedInvoice.operatorName ||
                 voidedInvoice.operatorDeleted) && (
                 <InfoRow

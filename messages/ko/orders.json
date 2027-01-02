@@ -95,6 +95,10 @@
         "allowanceIssued": "세금계산서 <bold>{invoiceNumber}</bold>는 이미 에누리 전표가 발행되어 취소할 수 없으며, 유형과 공급받는자 정보도 변경할 수 없습니다.",
         "pastVoidablePeriod": "세금계산서 <bold>{invoiceNumber}</bold>는 취소 기한(2개월 신고 기간 다음 달 13일)이 지나 취소할 수 없으며, 유형과 공급받는자 정보도 변경할 수 없습니다."
       },
+      "buyerConsented": {
+        "reissue": "고객이 이 세금계산서의 취소와 재발행에 동의했습니다",
+        "void": "고객이 이 세금계산서의 취소에 동의했습니다"
+      },
       "confirm": "세금계산서 <bold>{invoiceNumber}</bold>를 취소하시겠습니까? 취소는 되돌릴 수 없습니다. 아래에서 선택한 유형과 공급받는자 정보로 즉시 다시 발행됩니다.",
       "confirmWithoutReissue": "세금계산서 <bold>{invoiceNumber}</bold>를 취소하시겠습니까? 취소는 되돌릴 수 없으며, 이 주문의 세금계산서는 다시 발행되지 않습니다. 받은 대금이 없거나 이미 환불했는지 먼저 확인하고, 인쇄된 세금계산서는 회수해 주세요.",
       "customerIdentifier": {
@@ -323,6 +327,7 @@
       "title": "거래 정보"
     },
     "voidedInvoices": {
+      "consentedAt": "고객 동의 일시",
       "operator": "취소 처리자",
       "operatorEmail": "취소 처리자 이메일",
       "reason": "취소 사유",

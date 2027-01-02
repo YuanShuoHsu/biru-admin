@@ -95,6 +95,10 @@
         "allowanceIssued": "发票 <bold>{invoiceNumber}</bold> 已开过折让，不能作废，也不能更改发票类型或买受人资料。",
         "pastVoidablePeriod": "发票 <bold>{invoiceNumber}</bold> 已超过作废期限（两个月一期，期满次月 13 日截止），不能作废，也不能更改发票类型或买受人资料。"
       },
+      "buyerConsented": {
+        "reissue": "客人已同意作废并重新开立这张发票",
+        "void": "客人已同意作废这张发票"
+      },
       "confirm": "确定要作废发票 <bold>{invoiceNumber}</bold> 吗？作废无法恢复；系统会立即以下方选择的发票类型与买受人资料重新开立一张。",
       "confirmWithoutReissue": "确定要作废发票 <bold>{invoiceNumber}</bold> 吗？作废后无法恢复，而且这张订单不会再重新开立发票。请先确认款项没有收下或已经退还，并收回已打印的纸质发票。",
       "customerIdentifier": {
@@ -323,6 +327,7 @@
       "title": "交易信息"
     },
     "voidedInvoices": {
+      "consentedAt": "客人同意作废时间",
       "operator": "作废人员",
       "operatorEmail": "作废人员电子邮件",
       "reason": "作废原因",

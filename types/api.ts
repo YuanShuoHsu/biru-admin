@@ -24682,6 +24682,11 @@ export interface components {
       viewedAt: string;
     };
     VoidedInvoiceDto: {
+      /**
+       * Format: date-time
+       * @description 店員確認買受人已同意作廢的時間；由系統作廢或未記錄時為 null
+       */
+      consentedAt: string | null;
       /** @description 發票 ID */
       id: string;
       /**
@@ -24706,6 +24711,11 @@ export interface components {
       voidedAt: string | null;
     };
     VoidInvoiceDto: {
+      /**
+       * @description 買受人已同意作廢（與重新開立）；必須為 true，並記下時間
+       * @enum {boolean}
+       */
+      buyerConsented: true;
       /** @description 重新開立時改用的發票類型與買受人資料；省略則沿用作廢那張的。訂單已取消或已全額退款時不會重新開立，帶了也不使用 */
       invoice?: components["schemas"]["ReissueInvoiceDto"];
       /** @description 作廢原因 */

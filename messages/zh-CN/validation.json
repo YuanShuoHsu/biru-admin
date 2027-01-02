@@ -57,6 +57,9 @@
   "cancelReason": {
     "required": "取消原因为必填。"
   },
+  "buyerConsented": {
+    "required": "请先取得客人同意并勾选。"
+  },
   "carrierNum": {
     "certificate": {
       "invalid": "自然人凭证格式无效。"

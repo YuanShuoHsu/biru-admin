@@ -57,6 +57,9 @@
   "cancelReason": {
     "required": "取消理由は必須です。"
   },
+  "buyerConsented": {
+    "required": "お客様の同意を得てからチェックしてください。"
+  },
   "carrierNum": {
     "certificate": {
       "invalid": "自然人証明書が無効です。"

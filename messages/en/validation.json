@@ -57,6 +57,9 @@
   "cancelReason": {
     "required": "Cancellation reason is required."
   },
+  "buyerConsented": {
+    "required": "Get the customer's agreement and check this box first."
+  },
   "carrierNum": {
     "certificate": {
       "invalid": "Certificate is not valid."

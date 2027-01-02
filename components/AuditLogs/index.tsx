@@ -413,6 +413,7 @@ const FIELD_LABEL_KEYS = {
   randomNumber: "field.randomNumber",
   relateNumber: "field.relateNumber",
   type: "field.type",
+  voidConsentedAt: "field.voidConsentedAt",
   voidedAt: "field.voidedAt",
 } as const;
 
@@ -594,6 +595,7 @@ const TIMESTAMP_FIELDS = new Set([
   "startsAt",
   "submittedAt",
   "usedAt",
+  "voidConsentedAt",
   "voidedAt",
 ]);
 
