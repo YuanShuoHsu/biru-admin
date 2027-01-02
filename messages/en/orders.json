@@ -95,6 +95,10 @@
         "allowanceIssued": "Invoice <bold>{invoiceNumber}</bold> already has a credit note, so it can't be voided and its type and buyer details can't be changed.",
         "pastVoidablePeriod": "Invoice <bold>{invoiceNumber}</bold> is past the voiding deadline (the 13th of the month after each two-month filing period), so it can't be voided and its type and buyer details can't be changed."
       },
+      "buyerConsented": {
+        "reissue": "The customer agreed to void and reissue this invoice",
+        "void": "The customer agreed to void this invoice"
+      },
       "confirm": "Void invoice <bold>{invoiceNumber}</bold>? Voiding cannot be undone. A replacement invoice is issued right away with the invoice type and buyer details you choose below.",
       "confirmWithoutReissue": "Void invoice <bold>{invoiceNumber}</bold>? Voiding cannot be undone, and no replacement is issued for this order. First make sure no payment was kept, and take back any printed invoice.",
       "customerIdentifier": {
@@ -323,6 +327,7 @@
       "title": "Transaction"
     },
     "voidedInvoices": {
+      "consentedAt": "Customer agreed at",
       "operator": "Voided by",
       "operatorEmail": "Voided by (email)",
       "reason": "Reason for voiding",

@@ -95,6 +95,10 @@
         "allowanceIssued": "インボイス <bold>{invoiceNumber}</bold> は返品値引伝票を発行済みのため無効化できず、種類や買受人情報も変更できません。",
         "pastVoidablePeriod": "インボイス <bold>{invoiceNumber}</bold> は無効化の期限（2か月ごとの申告期間の翌月13日）を過ぎたため、無効化できず、種類や買受人情報も変更できません。"
       },
+      "buyerConsented": {
+        "reissue": "お客様がこのインボイスの無効化と再発行に同意しました",
+        "void": "お客様がこのインボイスの無効化に同意しました"
+      },
       "confirm": "インボイス <bold>{invoiceNumber}</bold> を無効化しますか？無効化は取り消せません。下で選択した種類と買受人情報ですぐに再発行されます。",
       "confirmWithoutReissue": "インボイス <bold>{invoiceNumber}</bold> を無効化しますか？無効化は取り消せず、この注文のインボイスは再発行されません。代金を受け取っていないこと、または返金済みであることを確認し、印刷済みのインボイスを回収してください。",
       "customerIdentifier": {
@@ -323,6 +327,7 @@
       "title": "取引情報"
     },
     "voidedInvoices": {
+      "consentedAt": "お客様の同意日時",
       "operator": "無効化した担当者",
       "operatorEmail": "無効化した担当者のメールアドレス",
       "reason": "無効化の理由",

@@ -301,6 +301,7 @@
     "usedAt": "사용 일시",
     "user": "회원",
     "username": "프린터 ID",
+    "voidConsentedAt": "고객 동의 일시",
     "voidedAt": "무효 처리 시간",
     "weeklyMinutes": "주간 근로시간",
     "weeklyMinutesHistory": "주간 근로시간 이력",

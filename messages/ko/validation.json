@@ -57,6 +57,9 @@
   "cancelReason": {
     "required": "취소 사유는 필수입니다."
   },
+  "buyerConsented": {
+    "required": "먼저 고객의 동의를 받고 체크해 주세요."
+  },
   "carrierNum": {
     "certificate": {
       "invalid": "자연인 인증서가 유효하지 않습니다."

@@ -212,7 +212,13 @@ test("voids an invoice, reissues it with a tax ID and verifies it with ECPay", a
     ["Company address", "2 Typed Road"],
   ])
     await expect(field(name)).toHaveValue(value);
-  await voiding.getByRole("button", { name: "Void and reissue" }).click();
+  const reissue = voiding.getByRole("button", { name: "Void and reissue" });
+  await reissue.click();
+  await expect(
+    voiding.getByText("Get the customer's agreement and check this box first."),
+  ).toBeVisible();
+  await voiding.getByRole("checkbox", { name: /The customer agreed/ }).check();
+  await reissue.click();
   await expect(
     page.getByText(
       `The invoice for order ${order.orderNumber} has been voided`,
@@ -225,6 +231,7 @@ test("voids an invoice, reissues it with a tax ID and verifies it with ECPay", a
     "E2E School",
     "2 Typed Road",
     "Voided invoices",
+    "Customer agreed at",
   ])
     await expect(details.getByText(text, { exact: true })).toBeVisible();
   await expect(details.getByText("Wrong tax ID")).toBeVisible();
@@ -250,8 +257,12 @@ test("changes an issued invoice to every other invoice type", async ({
   test.setTimeout(180_000);
 
   const orderUrl = `${storeUrlOf(order.store.slug)}/orders/${order.id}`;
-  const voidAs = async (data: VoidInvoiceDto) =>
-    json(await storeAdmin.post(`${orderUrl}/invoice/void`, { data }));
+  const voidAs = async (data: Omit<VoidInvoiceDto, "buyerConsented">) =>
+    json(
+      await storeAdmin.post(`${orderUrl}/invoice/void`, {
+        data: { ...data, buyerConsented: true },
+      }),
+    );
   const startVoiding = async (type: string) => {
     const voiding = await openFromRow(
       page,
@@ -276,6 +287,9 @@ test("changes an issued invoice to every other invoice type", async ({
     await expect(fields).toHaveCount(values.length);
     for (const [index, value] of values.entries())
       await expect(fields.nth(index)).toHaveValue(value);
+    await voiding
+      .getByRole("checkbox", { name: /The customer agreed/ })
+      .check();
     await voiding.getByRole("button", { name: "Void and reissue" }).click();
     await expect(voiding).toBeHidden();
   };
@@ -439,6 +453,11 @@ test.describe("when ECPay rejected voiding the invoice at first", () => {
     await voiding
       .getByRole("textbox", { name: "Reason for voiding" })
       .fill("Order refunded");
+    await voiding
+      .getByRole("checkbox", {
+        name: "The customer agreed to void this invoice",
+      })
+      .check();
     await confirmDialog(page, "Void invoice");
     await expect(
       page.getByText(

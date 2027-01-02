@@ -14,6 +14,7 @@ import {
   REISSUE_TYPES,
   type VoidInvoiceForm,
   getVoidInvoiceDefaults,
+  isFinalStep,
   toReissueInvoice,
   useVoidInvoiceFormSchema,
 } from "./definitions";
@@ -35,7 +36,11 @@ import {
 import {
   Alert,
   Button,
+  Checkbox,
   CircularProgress,
+  FormControl,
+  FormControlLabel,
+  FormHelperText,
   MenuItem,
   TextField,
 } from "@mui/material";
@@ -93,7 +98,12 @@ const VoidInvoiceDialogContent = ({
     order.orderStatus !== "OrderCancelled" &&
     order.orderStatus !== "OrderReturned";
 
-  const voidInvoiceFormSchema = useVoidInvoiceFormSchema(reissues);
+  const [isReviewing, setIsReviewing] = useState(false);
+
+  const voidInvoiceFormSchema = useVoidInvoiceFormSchema({
+    isReviewing,
+    reissues,
+  });
 
   const {
     clearErrors,
@@ -110,6 +120,7 @@ const VoidInvoiceDialogContent = ({
   });
 
   const [
+    buyerConsented,
     carrierNum,
     carrierType,
     customerAddr,
@@ -120,6 +131,7 @@ const VoidInvoiceDialogContent = ({
   ] = useWatch({
     control,
     name: [
+      "buyerConsented",
       "carrierNum",
       "carrierType",
       "customerAddr",
@@ -131,9 +143,13 @@ const VoidInvoiceDialogContent = ({
   });
   const companyValues = { customerAddr, customerName };
 
-  const [isReviewing, setIsReviewing] = useState(false);
+  const resetConsent = () => {
+    setValue("buyerConsented", false);
+    clearErrors("buyerConsented");
+  };
 
   const review = (nextIsReviewing: boolean) => {
+    resetConsent();
     setIsReviewing(nextIsReviewing);
     setDialog({
       confirmText: nextIsReviewing
@@ -273,6 +289,7 @@ const VoidInvoiceDialogContent = ({
         `/api/organizations/${organizationSlug}/orders/${order.id}/invoice/void`,
         {
           body: JSON.stringify({
+            buyerConsented: true,
             invoice: buyer,
             reason: values.reason,
           } satisfies VoidInvoiceDto),
@@ -309,6 +326,36 @@ const VoidInvoiceDialogContent = ({
         })}
       </Alert>
     );
+
+  const consentField = (
+    <FormControl
+      disabled={confirmLoading}
+      error={!!errors.buyerConsented}
+      required
+    >
+      <FormControlLabel
+        control={
+          <Checkbox
+            checked={buyerConsented}
+            onChange={(_, checked) =>
+              setValue("buyerConsented", checked, {
+                shouldValidate: isSubmitted,
+              })
+            }
+            slotProps={{ input: { ref: register("buyerConsented").ref } }}
+          />
+        }
+        label={tOrders(
+          reissues
+            ? "actions.voidInvoice.buyerConsented.reissue"
+            : "actions.voidInvoice.buyerConsented.void",
+        )}
+      />
+      {errors.buyerConsented && (
+        <FormHelperText>{errors.buyerConsented.message}</FormHelperText>
+      )}
+    </FormControl>
+  );
 
   if (isReviewing) {
     const donee = donateCodes?.find((code) => code.donateCode === donateCode);
@@ -366,6 +413,7 @@ const VoidInvoiceDialogContent = ({
             value={value}
           />
         ))}
+        {consentField}
         <BackButton
           disabled={confirmLoading}
           onClick={() => review(false)}
@@ -413,6 +461,7 @@ const VoidInvoiceDialogContent = ({
           label={tOrders("actions.voidInvoice.reissueType.label")}
           onChange={(_, value) => {
             if (value === "company") fillFromCache(customerIdentifier);
+            resetConsent();
             setValue("reissueType", value as (typeof REISSUE_TYPES)[number], {
               shouldValidate: isSubmitted,
             });
@@ -578,6 +627,7 @@ const VoidInvoiceDialogContent = ({
             ))}
         </>
       )}
+      {isFinalStep(reissueType, { isReviewing, reissues }) && consentField}
     </FormBox>
   );
 };

@@ -28,11 +28,20 @@ const CARRIER_NUM_PATTERN = {
   mobile: /^\/[A-Z0-9+\-.]{7}$/,
 } as const;
 
-export const useVoidInvoiceFormSchema = (reissues: boolean) => {
+export const isFinalStep = (
+  reissueType: VoidInvoiceForm["reissueType"],
+  { isReviewing, reissues }: { isReviewing: boolean; reissues: boolean },
+) => isReviewing || !reissues || reissueType === "same";
+
+export const useVoidInvoiceFormSchema = (step: {
+  isReviewing: boolean;
+  reissues: boolean;
+}) => {
   const tValidation = useTranslations("validation");
 
   return z
     .object({
+      buyerConsented: z.boolean(),
       carrierNum: z.string().trim(),
       carrierType: z.union([z.enum(CARRIER_TYPES), z.literal("")]),
       customerAddr: z.string().trim(),
@@ -46,10 +55,13 @@ export const useVoidInvoiceFormSchema = (reissues: boolean) => {
       reissueType: z.union([z.enum(REISSUE_TYPES), z.literal("")]),
     })
     .superRefine((data, ctx) => {
-      if (!reissues) return;
-
       const addIssue = (path: keyof typeof data, message: string) =>
         ctx.addIssue({ code: "custom", message, path: [path] });
+
+      if (isFinalStep(data.reissueType, step) && !data.buyerConsented)
+        addIssue("buyerConsented", tValidation("buyerConsented.required"));
+
+      if (!step.reissues) return;
 
       switch (data.reissueType) {
         case "":
@@ -105,6 +117,7 @@ export type VoidInvoiceForm = z.infer<
 export const getVoidInvoiceDefaults = (
   invoice: OrderInvoice | null | undefined,
 ): VoidInvoiceForm => ({
+  buyerConsented: false,
   carrierNum: "",
   carrierType: "",
   customerAddr: invoice?.customerAddr ?? "",
