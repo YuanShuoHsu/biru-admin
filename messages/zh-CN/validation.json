@@ -57,6 +57,21 @@
   "cancelReason": {
     "required": "取消原因为必填。"
   },
+  "buyerConsented": {
+    "required": "请先取得客人同意并勾选。"
+  },
+  "carrierNum": {
+    "certificate": {
+      "invalid": "自然人凭证格式无效。"
+    },
+    "mobile": {
+      "invalid": "手机条码格式无效。",
+      "notFound": "查无此手机条码，请确认后重新输入。"
+    }
+  },
+  "carrierType": {
+    "notSelected": "请选择您的发票开立方式。"
+  },
   "caseReference": {
     "required": "事件编号为必填。"
   },
@@ -109,6 +124,7 @@
     "maxLength": "描述不能超过 160 个字符。"
   },
   "donateCode": {
+    "invalid": "捐赠码格式无效。",
     "required": "捐赠码为必填。"
   },
   "effectiveFrom": {
@@ -301,6 +317,9 @@
   },
   "recipeYieldUnitCode": {
     "notSelected": "请选择您的产量单位。"
+  },
+  "reissueType": {
+    "notSelected": "请选择重新开立的发票。"
   },
   "remark": {
     "maxLength": "备注不能超过 160 个字符。"

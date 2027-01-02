@@ -57,6 +57,21 @@
   "cancelReason": {
     "required": "취소 사유는 필수입니다."
   },
+  "buyerConsented": {
+    "required": "먼저 고객의 동의를 받고 체크해 주세요."
+  },
+  "carrierNum": {
+    "certificate": {
+      "invalid": "자연인 인증서가 유효하지 않습니다."
+    },
+    "mobile": {
+      "invalid": "휴대폰 바코드가 유효하지 않습니다.",
+      "notFound": "해당 모바일 바코드를 찾을 수 없습니다. 확인 후 다시 입력해 주세요."
+    }
+  },
+  "carrierType": {
+    "notSelected": "영수증 수령 방법을 선택해 주세요."
+  },
   "caseReference": {
     "required": "사유 번호는 필수입니다."
   },
@@ -109,6 +124,7 @@
     "maxLength": "설명은 160자를 초과할 수 없습니다."
   },
   "donateCode": {
+    "invalid": "기부코드가 유효하지 않습니다.",
     "required": "기부코드는 필수입니다."
   },
   "effectiveFrom": {
@@ -301,6 +317,9 @@
   },
   "recipeYieldUnitCode": {
     "notSelected": "생산량 단위를 선택해 주세요."
+  },
+  "reissueType": {
+    "notSelected": "재발행할 세금계산서를 선택해 주세요."
   },
   "remark": {
     "maxLength": "메모는 160자를 초과할 수 없습니다."

@@ -91,21 +91,34 @@
       "title": "注文詳細を表示"
     },
     "voidInvoice": {
-      "confirm": "インボイス <bold>{invoiceNumber}</bold> を無効化しますか？無効化は取り消せません。下記の買受人情報ですぐに再発行されます。値引伝票を発行済み、または期をまたいだインボイスは無効化できません。",
-      "confirmWithoutReissue": "インボイス <bold>{invoiceNumber}</bold> を無効化しますか？無効化は取り消せず、この注文のインボイスは再発行されません。代金を受け取っていないこと、または返金済みであることを確認し、印刷済みのインボイスを回収してください。値引伝票を発行済み、または期をまたいだインボイスは無効化できません。",
-      "customerIdentifier": {
-        "helperText": "空欄の場合は元のインボイスの買受人情報を引き継ぎます",
-        "label": "統一番号の訂正"
+      "blocked": {
+        "allowanceIssued": "インボイス <bold>{invoiceNumber}</bold> は返品値引伝票を発行済みのため無効化できず、種類や買受人情報も変更できません。",
+        "pastVoidablePeriod": "インボイス <bold>{invoiceNumber}</bold> は無効化の期限（2か月ごとの申告期間の翌月13日）を過ぎたため、無効化できず、種類や買受人情報も変更できません。"
       },
-      "customerName": {
-        "helperText": "空欄の場合は元のインボイスの名義を引き継ぎます",
-        "label": "買受人名義の訂正",
-        "requiresIdentifier": "統一番号と一緒に入力した場合のみ反映されます。個人・寄付のインボイスは常にお客様ご本人の名義を使用します"
+      "buyerConsented": {
+        "reissue": "お客様がこのインボイスの無効化と再発行に同意しました",
+        "void": "お客様がこのインボイスの無効化に同意しました"
+      },
+      "confirm": "インボイス <bold>{invoiceNumber}</bold> を無効化しますか？無効化は取り消せません。下で選択した種類と買受人情報ですぐに再発行されます。",
+      "confirmWithoutReissue": "インボイス <bold>{invoiceNumber}</bold> を無効化しますか？無効化は取り消せず、この注文のインボイスは再発行されません。代金を受け取っていないこと、または返金済みであることを確認し、印刷済みのインボイスを回収してください。",
+      "customerIdentifier": {
+        "notFound": "この統一番号の会社・商業登記が見つかりません（学校、官公庁、支店など）。お客様から伺った会社名と住所を入力してください",
+        "unavailable": "現在、会社登記を照会できません。お客様から伺った会社名と住所を入力してください"
       },
       "reason": {
         "label": "無効化の理由",
         "placeholder": "例：統一番号の誤り",
         "placeholderWithoutReissue": "例：注文キャンセル"
+      },
+      "reissueType": {
+        "donated": "元のインボイスは寄付済みです。発行を間違えた場合のみ変更し、寄付の取り消しには使わないでください。",
+        "label": "再発行するインボイス",
+        "same": "買受人情報は変更しない"
+      },
+      "review": {
+        "back": "戻って修正",
+        "confirm": "無効化して再発行",
+        "description": "以下の内容をお客様と確認し、同意を得てから送信してください。送信するとインボイス <bold>{invoiceNumber}</bold> は無効化され、この内容で再発行されます。取り消しはできません。印刷済みの紙のインボイスは先に回収してください。"
       },
       "success": "注文 {orderNumber} のインボイスを無効化しました",
       "title": "インボイスを無効化"
@@ -314,6 +327,7 @@
       "title": "取引情報"
     },
     "voidedInvoices": {
+      "consentedAt": "お客様の同意日時",
       "operator": "無効化した担当者",
       "operatorEmail": "無効化した担当者のメールアドレス",
       "reason": "無効化の理由",

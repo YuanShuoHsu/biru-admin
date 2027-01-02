@@ -301,6 +301,7 @@
     "usedAt": "使用时间",
     "user": "会员",
     "username": "打印机 ID",
+    "voidConsentedAt": "客人同意作废时间",
     "voidedAt": "作废时间",
     "weeklyMinutes": "每周工时",
     "weeklyMinutesHistory": "每周工时记录",

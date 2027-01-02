@@ -91,21 +91,34 @@
       "title": "查看订单明细"
     },
     "voidInvoice": {
-      "confirm": "确定要作废发票 <bold>{invoiceNumber}</bold> 吗？作废后无法恢复；系统会立即以下方的买受人信息重新开立一张。已开过折让或已跨税期的发票无法作废。",
-      "confirmWithoutReissue": "确定要作废发票 <bold>{invoiceNumber}</bold> 吗？作废后无法恢复，而且这张订单不会再重新开立发票。请先确认款项没有收下或已经退还，并收回已打印的纸质发票。已开过折让或已跨税期的发票无法作废。",
-      "customerIdentifier": {
-        "helperText": "留空则沿用原发票的买受人信息",
-        "label": "更正统一编号"
+      "blocked": {
+        "allowanceIssued": "发票 <bold>{invoiceNumber}</bold> 已开过折让，不能作废，也不能更改发票类型或买受人资料。",
+        "pastVoidablePeriod": "发票 <bold>{invoiceNumber}</bold> 已超过作废期限（两个月一期，期满次月 13 日截止），不能作废，也不能更改发票类型或买受人资料。"
       },
-      "customerName": {
-        "helperText": "留空则沿用原发票的抬头",
-        "label": "更正买受人抬头",
-        "requiresIdentifier": "须同时填写统一编号才会生效；个人或捐赠发票一律使用顾客本人姓名"
+      "buyerConsented": {
+        "reissue": "客人已同意作废并重新开立这张发票",
+        "void": "客人已同意作废这张发票"
+      },
+      "confirm": "确定要作废发票 <bold>{invoiceNumber}</bold> 吗？作废无法恢复；系统会立即以下方选择的发票类型与买受人资料重新开立一张。",
+      "confirmWithoutReissue": "确定要作废发票 <bold>{invoiceNumber}</bold> 吗？作废后无法恢复，而且这张订单不会再重新开立发票。请先确认款项没有收下或已经退还，并收回已打印的纸质发票。",
+      "customerIdentifier": {
+        "notFound": "找不到这个统一编号的公司或商业登记资料（例如学校、机关、分公司），请按客人提供的资料填写公司名称与地址",
+        "unavailable": "目前无法查询公司登记资料，请按客人提供的资料填写公司名称与地址"
       },
       "reason": {
         "label": "作废原因",
         "placeholder": "例如：统编开错",
         "placeholderWithoutReissue": "例如：订单取消"
+      },
+      "reissueType": {
+        "donated": "原发票已捐赠。只有当初开错时才更改，不要用来取消捐赠。",
+        "label": "重新开立的发票",
+        "same": "买受人资料不变"
+      },
+      "review": {
+        "back": "返回修改",
+        "confirm": "作废并重新开立",
+        "description": "请和客人核对以下资料，客人同意后再提交。提交后会作废发票 <bold>{invoiceNumber}</bold>，并用这些资料重新开立，无法恢复。请先收回已打印的纸质发票。"
       },
       "success": "订单 {orderNumber} 的发票已作废",
       "title": "作废发票"
@@ -314,6 +327,7 @@
       "title": "交易信息"
     },
     "voidedInvoices": {
+      "consentedAt": "客人同意作废时间",
       "operator": "作废人员",
       "operatorEmail": "作废人员电子邮件",
       "reason": "作废原因",

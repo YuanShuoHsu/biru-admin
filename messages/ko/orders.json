@@ -91,21 +91,34 @@
       "title": "주문 상세 보기"
     },
     "voidInvoice": {
-      "confirm": "세금계산서 <bold>{invoiceNumber}</bold>를 취소하시겠습니까? 취소는 되돌릴 수 없습니다. 아래 공급받는자 정보로 즉시 다시 발행됩니다. 이미 에누리를 발행했거나 신고 기간이 지난 경우에는 취소할 수 없습니다.",
-      "confirmWithoutReissue": "세금계산서 <bold>{invoiceNumber}</bold>를 취소하시겠습니까? 취소는 되돌릴 수 없으며, 이 주문의 세금계산서는 다시 발행되지 않습니다. 받은 대금이 없거나 이미 환불했는지 먼저 확인하고, 인쇄된 세금계산서는 회수해 주세요. 이미 에누리를 발행했거나 신고 기간이 지난 경우에는 취소할 수 없습니다.",
-      "customerIdentifier": {
-        "helperText": "비워 두면 취소된 세금계산서의 공급받는자 정보를 그대로 사용합니다",
-        "label": "사업자번호 정정"
+      "blocked": {
+        "allowanceIssued": "세금계산서 <bold>{invoiceNumber}</bold>는 이미 에누리 전표가 발행되어 취소할 수 없으며, 유형과 공급받는자 정보도 변경할 수 없습니다.",
+        "pastVoidablePeriod": "세금계산서 <bold>{invoiceNumber}</bold>는 취소 기한(2개월 신고 기간 다음 달 13일)이 지나 취소할 수 없으며, 유형과 공급받는자 정보도 변경할 수 없습니다."
       },
-      "customerName": {
-        "helperText": "비워 두면 취소된 세금계산서의 상호를 그대로 사용합니다",
-        "label": "공급받는자 상호 정정",
-        "requiresIdentifier": "사업자번호와 함께 입력한 경우에만 반영됩니다. 개인 또는 기부 세금계산서는 항상 고객 본인 이름을 사용합니다"
+      "buyerConsented": {
+        "reissue": "고객이 이 세금계산서의 취소와 재발행에 동의했습니다",
+        "void": "고객이 이 세금계산서의 취소에 동의했습니다"
+      },
+      "confirm": "세금계산서 <bold>{invoiceNumber}</bold>를 취소하시겠습니까? 취소는 되돌릴 수 없습니다. 아래에서 선택한 유형과 공급받는자 정보로 즉시 다시 발행됩니다.",
+      "confirmWithoutReissue": "세금계산서 <bold>{invoiceNumber}</bold>를 취소하시겠습니까? 취소는 되돌릴 수 없으며, 이 주문의 세금계산서는 다시 발행되지 않습니다. 받은 대금이 없거나 이미 환불했는지 먼저 확인하고, 인쇄된 세금계산서는 회수해 주세요.",
+      "customerIdentifier": {
+        "notFound": "이 사업자 번호의 회사 또는 상업 등록 정보를 찾을 수 없습니다(학교, 기관, 지점 등). 고객이 알려 준 회사명과 주소를 입력해 주세요",
+        "unavailable": "지금은 회사 등록 정보를 조회할 수 없습니다. 고객이 알려 준 회사명과 주소를 입력해 주세요"
       },
       "reason": {
         "label": "취소 사유",
         "placeholder": "예: 사업자번호 오기재",
         "placeholderWithoutReissue": "예: 주문 취소"
+      },
+      "reissueType": {
+        "donated": "원래 세금계산서는 이미 기부되었습니다. 잘못 발행한 경우에만 변경하고, 기부를 취소하는 데 사용하지 마세요.",
+        "label": "재발행할 세금계산서",
+        "same": "공급받는자 정보 유지"
+      },
+      "review": {
+        "back": "돌아가서 수정",
+        "confirm": "취소하고 재발행",
+        "description": "아래 내용을 고객과 확인하고 동의를 받은 후 제출하세요. 제출하면 세금계산서 <bold>{invoiceNumber}</bold>를 취소하고 이 내용으로 재발행하며, 되돌릴 수 없습니다. 이미 인쇄한 종이 세금계산서는 먼저 회수하세요."
       },
       "success": "주문 {orderNumber}의 세금계산서를 취소했습니다",
       "title": "세금계산서 취소"
@@ -314,6 +327,7 @@
       "title": "거래 정보"
     },
     "voidedInvoices": {
+      "consentedAt": "고객 동의 일시",
       "operator": "취소 처리자",
       "operatorEmail": "취소 처리자 이메일",
       "reason": "취소 사유",

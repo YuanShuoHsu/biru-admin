@@ -106,6 +106,9 @@ const staffTeam = async (
   );
 };
 
+// https://playwright.dev/docs/api/class-page#page-unroute-all
+test.afterEach(({ page }) => page.unrouteAll({ behavior: "ignoreErrors" }));
+
 test("adds, edits and deletes shift types", async ({
   attendance,
   page,

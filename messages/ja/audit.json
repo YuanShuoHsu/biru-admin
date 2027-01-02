@@ -301,6 +301,7 @@
     "usedAt": "使用日時",
     "user": "会員",
     "username": "プリンター ID",
+    "voidConsentedAt": "お客様の同意日時",
     "voidedAt": "無効化日時",
     "weeklyMinutes": "週所定労働時間",
     "weeklyMinutesHistory": "週所定労働時間の履歴",
