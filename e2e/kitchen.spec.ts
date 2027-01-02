@@ -18,6 +18,9 @@ const orderCard = (page: Page, orderNumber: string) =>
     has: page.getByRole("heading", { exact: true, name: orderNumber }),
   });
 
+// https://playwright.dev/docs/api/class-page#page-unroute-all
+test.afterEach(({ page }) => page.unrouteAll({ behavior: "ignoreErrors" }));
+
 test("shows an order from the moment it is paid until it is ready, without a reload", async ({
   page,
   playwright,

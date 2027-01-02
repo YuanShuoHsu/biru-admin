@@ -55,6 +55,9 @@ const chooseTables = async (page: Page, title: string, tables: string[]) => {
   await field.press("Escape");
 };
 
+// https://playwright.dev/docs/api/class-page#page-unroute-all
+test.afterEach(({ page }) => page.unrouteAll({ behavior: "ignoreErrors" }));
+
 test("sets up tables and combinations, and keeps a table that has a reservation", async ({
   page,
   playwright,

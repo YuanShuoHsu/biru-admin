@@ -121,6 +121,9 @@ const choosePartySize = async (page: Page, dialog: Locator, size: string) => {
   await page.getByRole("option", { exact: true, name: size }).click();
 };
 
+// https://playwright.dev/docs/api/class-page#page-unroute-all
+test.afterEach(({ page }) => page.unrouteAll({ behavior: "ignoreErrors" }));
+
 test("edits a party and gives it a new number when it moves to another group", async ({
   page,
   storeAdmin,
