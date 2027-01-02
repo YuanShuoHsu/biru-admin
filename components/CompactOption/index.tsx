@@ -28,8 +28,12 @@ const StyledFormControlLabel = styled(FormControlLabel)(({ theme }) => ({
 
   "&:has(input:checked)": {
     borderColor: theme.vars.palette.primary.main,
-    backgroundColor: `rgba(${theme.vars.palette.primary.mainChannel} / ${theme.vars.palette.action.selectedOpacity})`,
+    backgroundColor: theme.vars.palette.background.selected,
     boxShadow: `inset 0 0 0 1px ${theme.vars.palette.primary.main}`,
+
+    "& .MuiTypography-root": {
+      color: theme.vars.palette.text.primary,
+    },
   },
 
   "&:has(input:focus-visible)": {

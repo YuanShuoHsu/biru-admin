@@ -31,6 +31,7 @@ declare module "@mui/material/styles" {
   interface TypeBackground {
     input: string;
     raised: string;
+    selected: string;
   }
 }
 
@@ -70,6 +71,7 @@ const theme = createTheme({
           input: "#263238", // blueGrey[900]
           paper: "#37474f", // blueGrey[800]
           raised: "#455a64", // blueGrey[700]
+          selected: "#546e7a", // blueGrey[600]
         },
         text: {
           primary: "#fafafa", // grey[50]
@@ -102,6 +104,7 @@ const theme = createTheme({
           input: "#f5f5f5", // grey[100]
           paper: "#fafafa", // grey[50]
           raised: "#fff",
+          selected: "#cfd8dc", // blueGrey[100]
         },
         text: {
           primary: "#212121", // grey[900]
@@ -260,7 +263,7 @@ const theme = createTheme({
     MuiToggleButton: {
       styleOverrides: {
         root: ({ ownerState: { color = "standard" }, theme }) => {
-          const { background, action, primary } = theme.vars.palette;
+          const { background, primary } = theme.vars.palette;
           const backgroundColor = background.input;
           const isStandard = color === "standard";
 
@@ -271,9 +274,7 @@ const theme = createTheme({
               outlineOffset: -2,
 
               ...(isStandard && {
-                "&, &:hover": {
-                  backgroundColor: `rgba(${primary.mainChannel} / ${action.selectedOpacity})`,
-                },
+                "&, &:hover": { backgroundColor: background.selected },
               }),
             },
 
