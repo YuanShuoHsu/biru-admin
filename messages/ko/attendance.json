@@ -231,7 +231,7 @@
   "enabled": "활성화",
   "endsAt": "종료 시간",
   "errors": {
-    "averageWageStatementsRequired": "해고수당이나 예고수당을 계산하려면 퇴직 전 6개월 동안 게시된 급여명세서가 필요합니다. 이전 달 급여명세서를 먼저 게시하세요.",
+    "averageWageStatementsRequired": "해고수당이나 예고수당을 계산하려면 퇴직 전 6개월 동안 게시된 급여명세서가 필요합니다. 이 기간에 병가나 출산휴가 등을 사용했다면 그 일수만큼 더 이전 달의 급여명세서도 필요합니다. 해당 월의 급여명세서를 먼저 게시하세요.",
     "belowMinimumWage": "급여가 현행 최저임금 미만입니다.",
     "birthDateRequired": "연소자 및 보험 연령 제한을 판단하려면 직원 생년월일을 입력하세요.",
     "calendarLeavePayRequired": "출산 휴가 사유는 owner가 확인된 일일 전액 임금을 설정해야 합니다. 지급 비율은 근속 기간으로 자동 계산됩니다.",

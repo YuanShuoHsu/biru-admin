@@ -231,7 +231,7 @@
   "enabled": "启用",
   "endsAt": "结束时间",
   "errors": {
-    "averageWageStatementsRequired": "计算资遣费或预告工资需要离职前六个月内已发给员工的工资单，请先把前几个月的工资单发给员工。",
+    "averageWageStatementsRequired": "计算资遣费或预告工资，需要离职前六个月的工资单；这段期间请过病假、产假等假时，还要再往前补足请假的天数。请先把这些月份的工资单发给员工。",
     "belowMinimumWage": "薪资设置低于当期最低工资。",
     "birthDateRequired": "请先在员工资料填写生日，系统才能判断童工与保险年龄限制。",
     "calendarLeavePayRequired": "产假事件须由 owner 设置核定每日全薪，给薪比例由工龄自动计算。",
