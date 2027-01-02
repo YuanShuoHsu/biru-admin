@@ -1,4 +1,9 @@
-import { type APIRequestContext, expect } from "@playwright/test";
+import {
+  type APIRequestContext,
+  type Locator,
+  expect,
+  mergeTests,
+} from "@playwright/test";
 import { randomUUID } from "node:crypto";
 
 import type { AdminOrderResponse } from "@/types/orders";
@@ -12,14 +17,22 @@ import { storageStateOf } from "./auth";
 import { API_URL, STORE_URL, getJson, listItem, test } from "./catalogItems";
 import {
   confirmDialog,
+  fillDate,
   fillLocalizedText,
   openDialog,
   openFromRow,
   openRowDialog,
   rowOf,
 } from "./dialogs";
-import { createCashOrder } from "./orders";
+import { createCashOrder, taipeiDate } from "./orders";
 import { json } from "./staff";
+import {
+  moveStoreOrder,
+  openAllDay,
+  placeCounterOrder,
+  storeUrlOf,
+} from "./storeOrders";
+import { type StoreFixture, test as storeTest } from "./stores";
 
 const PROMOTIONS_URL = `${API_URL}/api/promotions`;
 
@@ -176,6 +189,135 @@ test.describe("as a platform admin", () => {
     });
   });
 });
+
+mergeTests(test, storeTest)(
+  "limits a promotion to one store, its off-peak hours and its dates",
+  async ({ catalog, page, playwright, store, storeAdmin }) => {
+    test.slow();
+
+    const name = newName();
+    const sell = async ({ slug }: Pick<StoreFixture, "slug">) => {
+      const { id, offer } = await json<{ id: string; offer: { id: string } }>(
+        await storeAdmin.post(`${storeUrlOf(slug)}/menu-items`, {
+          data: { catalogItemId: catalog.itemId, offer: { price: "100" } },
+        }),
+      );
+
+      return { menuItemId: id, offerId: offer.id };
+    };
+    await openAllDay(storeAdmin, store);
+    const { menuItemId, offerId } = await sell(store);
+    const other = await sell({ slug: "e2e-store" });
+    const priceAt = async (slug: string, menuItemId: string) => {
+      const { id } = await placeCounterOrder(playwright, storeAdmin, slug, {
+        email: "guest@e2e.test",
+        menuItemId,
+      });
+      // 還有沒完成的訂單，門市不能停業
+      await moveStoreOrder(storeAdmin, slug, id, "OrderCancelled");
+      const { items } = await getJson<AdminOrderResponse>(
+        storeAdmin,
+        `${storeUrlOf(slug)}/orders/${id}`,
+      );
+
+      return items[0].unitPrice;
+    };
+    const hoursOf = (dialog: Locator) =>
+      dialog.getByRole("group", { name: /^Hours/ });
+    const fillHours = async (dialog: Locator, from: string, to: string) => {
+      const times = hoursOf(dialog).getByRole("spinbutton", { name: "Hours" });
+      for (const [index, time] of [from, to].entries()) {
+        await times.nth(index).click();
+        await page.keyboard.type(time);
+      }
+    };
+    const dateDigits = (date: string) => {
+      const [year, month, day] = date.split("-");
+
+      return `${month}${day}${year}`;
+    };
+    const startsOn = taipeiDate(-1);
+    const endsOn = taipeiDate(7);
+    const offPeakDay = new Date(taipeiDate(2))
+      .toLocaleDateString("en-US", { timeZone: "UTC", weekday: "short" })
+      .slice(0, 2);
+
+    await page.goto("/en/promotions");
+    await test.step("create it for a later weekday", async () => {
+      const dialog = await openDialog(page, "Create promotion");
+      await fillLocalizedText(dialog, "Promotion name", name);
+      await dialog.getByRole("textbox", { name: "Discount value" }).fill("20");
+      for (const [field, option] of [
+        ["Stores", store.name],
+        ["Items", catalog.name],
+      ]) {
+        await dialog.getByRole("combobox", { name: field }).fill(option);
+        await page.getByRole("option", { name: option }).click();
+      }
+      await hoursOf(dialog)
+        .getByRole("button", { exact: true, name: offPeakDay })
+        .click();
+      await fillHours(dialog, "1400", "1700");
+      await fillDate(page, dialog, "Starts", `${dateDigits(startsOn)}0900`);
+      await fillDate(page, dialog, "Ends", `${dateDigits(endsOn)}2130`);
+      await confirmDialog(page, "Create promotion");
+
+      await expect
+        .poll(() => findPromotion(page.request, name))
+        .toMatchObject({
+          applicableOrganizationIds: [store.id],
+          availableHours: `${offPeakDay} 14:00-17:00`,
+          catalogItems: [{ id: catalog.itemId }],
+          validFrom: new Date(`${startsOn}T09:00:00+08:00`).toISOString(),
+          validThrough: new Date(`${endsOn}T21:30:00+08:00`).toISOString(),
+        });
+      expect(await priceAt(store.slug, menuItemId)).toBe("100");
+    });
+
+    await test.step("discounts only that store during the hours", async () => {
+      const dialog = await openRowDialog(page, name, "Edit promotion");
+      const days = hoursOf(dialog).getByRole("button", {
+        name: /^(Mo|Tu|We|Th|Fr|Sa|Su)$/,
+        pressed: false,
+      });
+      while (await days.count()) await days.first().click();
+      await fillHours(dialog, "0000", "0000");
+      await confirmDialog(page, "Edit promotion");
+
+      await expect
+        .poll(() => findPromotion(page.request, name))
+        .toMatchObject({
+          applicableOrganizationIds: [store.id],
+          availableHours: "Mo-Su 00:00-00:00",
+        });
+      expect(await priceAt(store.slug, menuItemId)).toBe("80");
+      expect(await priceAt("e2e-store", other.menuItemId)).toBe("100");
+    });
+
+    await test.step("waits for the start date", async () => {
+      const dialog = await openRowDialog(page, name, "Edit promotion");
+      await fillDate(
+        page,
+        dialog,
+        "Starts",
+        `${dateDigits(taipeiDate(1))}0900`,
+      );
+      await confirmDialog(page, "Edit promotion");
+
+      await expect
+        .poll(async () => (await findPromotion(page.request, name))?.validFrom)
+        .toBe(new Date(`${taipeiDate(1)}T09:00:00+08:00`).toISOString());
+      expect(await priceAt(store.slug, menuItemId)).toBe("100");
+    });
+
+    const promotion = await findPromotion(page.request, name);
+    await storeAdmin.delete(`${PROMOTIONS_URL}/${promotion?.id}`);
+    // 還在販售的品項不能刪，先下架
+    await storeAdmin.patch(`${API_URL}/api/offers/${offerId}/availability`, {
+      data: { availability: "Discontinued" },
+    });
+  },
+);
 
 test.describe("as a store owner", () => {
   test.use({ storageState: storageStateOf("OWNER") });

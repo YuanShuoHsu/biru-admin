@@ -2,7 +2,10 @@ import { type Page, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 
 import type { CreateCouponDto } from "@/types/coupons";
+import type { ReferralReport } from "@/types/reports";
 
+import { registerCustomer } from "./accounts";
+import { storageStateOf } from "./auth";
 import { API_URL, getJson } from "./catalogItems";
 import {
   confirmDialog,
@@ -14,6 +17,12 @@ import {
 import { exportCsv } from "./pages";
 import { test } from "./sales";
 import { json } from "./staff";
+import {
+  listCookie,
+  moveStoreOrder,
+  openAllDay,
+  placeCounterOrder,
+} from "./storeOrders";
 
 const openReport = (page: Page, slug: string, tab: string) =>
   page.goto(`/en/reports?${new URLSearchParams({ organization: slug, tab })}`);
@@ -328,6 +337,118 @@ test("opens the referral program and shows its results", async ({
   await expect(page.getByText(code, { exact: true })).toBeVisible();
   await expect(page.getByText("50 Cat Treats")).toBeVisible();
   await expect(page.getByText("Friends joined")).toBeVisible();
+});
+
+test("counts a referred friend's first order in the month's results", async ({
+  browser,
+  page,
+  playwright,
+  store,
+  storeAdmin,
+}) => {
+  test.slow();
+
+  const referrerPoints = 50;
+  const { id: referredCouponId } = await json<{ id: string }>(
+    await storeAdmin.post(`${API_URL}/api/coupons`, {
+      data: {
+        code: `E2E-${randomUUID().slice(0, 8).toUpperCase()}`,
+        discountType: "fixed",
+        discountValue: 20,
+        isPublic: false,
+        newCustomerOnly: true,
+      } satisfies Partial<CreateCouponDto>,
+    }),
+  );
+  await json(
+    await storeAdmin.put(`${API_URL}/api/referral-settings`, {
+      data: {
+        isEnabled: true,
+        monthlyRewardLimit: 10,
+        referredCouponId,
+        referrerPoints,
+        referrerRewardType: "points",
+      },
+    }),
+  );
+  const month = new Date()
+    .toLocaleDateString("sv", { timeZone: "Asia/Taipei" })
+    .slice(0, 7);
+  const readReport = () =>
+    getJson<ReferralReport>(
+      storeAdmin,
+      `${API_URL}/api/referral-reports?month=${month}`,
+    );
+  const before = await readReport();
+
+  await openAllDay(storeAdmin, store);
+  const { menuItemId } = await listCookie(storeAdmin, store.slug, "100");
+  const { referral } = await getJson<{ referral: { code: string } }>(
+    storeAdmin,
+    `${API_URL}/api/users/me/referral`,
+  );
+  const friend = await registerCustomer(playwright);
+  const bound = await friend.request.post(`${API_URL}/api/users/me/referral`, {
+    data: { code: referral.code },
+  });
+  expect(bound.ok(), await bound.text()).toBe(true);
+  // 另一個測試也會改首單券，用朋友實際拿到的那張
+  const [{ coupon }] = await getJson<{ coupon: { code: string } }[]>(
+    friend.request,
+    `${API_URL}/api/organizations/${store.slug}/coupons/mine`,
+  );
+  const { id } = await placeCounterOrder(playwright, storeAdmin, store.slug, {
+    discountCode: coupon.code,
+    email: friend.email,
+    member: friend.request,
+    menuItemId,
+  });
+  await friend.request.dispose();
+  await moveStoreOrder(
+    storeAdmin,
+    store.slug,
+    id,
+    "OrderProcessing",
+    "OrderPickupAvailable",
+    "OrderDelivered",
+  );
+  await expect
+    .poll(async () => (await readReport()).points - before.points)
+    .toBeGreaterThanOrEqual(referrerPoints);
+  const after = await readReport();
+  for (const field of ["referred", "converted", "rewarded"] as const)
+    expect(after[field] - before[field]).toBeGreaterThanOrEqual(1);
+
+  // 其他測試也會推薦好友，畫面和 API 的數字要在同一輪讀到
+  await expect(async () => {
+    await page.goto(`/en/reports/referrals?organization=${store.slug}`);
+    await expect(
+      page.getByRole("row", { name: `${store.name} 1 NT$20` }),
+    ).toBeVisible();
+    const report = await readReport();
+    for (const [label, value] of [
+      ["Friends joined", report.referred],
+      ["Made a first purchase", report.converted],
+      ["Rewards earned by referrers", report.rewarded],
+      ["Cat Treats issued", report.points],
+      ["Coupons issued", report.coupons],
+    ])
+      await expect(
+        page.getByText(String(label), { exact: true }).locator(".."),
+      ).toHaveText(`${label}${value}`, { timeout: 1_000 });
+  }).toPass();
+
+  // 店主只看得到自己門市的
+  const owner = await browser.newPage({
+    storageState: storageStateOf("OWNER"),
+  });
+  await owner.goto("/en/reports/referrals");
+  await expect(
+    owner.getByRole("row", { name: /^E2E Store \d+ NT\$/ }),
+  ).toBeVisible();
+  await expect(owner.getByText(store.name)).toHaveCount(0);
+  await expect(owner.getByText("Friends joined")).toHaveCount(0);
+  await owner.close();
 });
 
 test("shows the store's sales on the dashboard for the chosen period", async ({

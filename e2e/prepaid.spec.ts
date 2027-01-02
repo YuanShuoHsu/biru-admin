@@ -1,18 +1,20 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 
 import type { OrderRefund } from "@/types/orders";
 import type { PrepaidPlan, PrepaidReport } from "@/types/prepaid";
 
 import { storageStateOf } from "./auth";
+import { API_URL, listItem, localized, test } from "./catalogItems";
 import {
   confirmDialog,
   fillLocalizedText,
   openFromRow,
+  openRowDialog,
   rowOf,
 } from "./dialogs";
+import { json } from "./staff";
 
-const API_URL = process.env.NEXT_PUBLIC_NEST_URL ?? "http://localhost:3001";
 const PLANS_URL = `${API_URL}/api/prepaid-plans`;
 
 test.describe("as a platform admin", () => {
@@ -63,6 +65,23 @@ test.describe("as a platform admin", () => {
       });
     });
 
+    await test.step("change the vouchers and the price", async () => {
+      const dialog = await openRowDialog(page, name, "Edit plan");
+      await dialog.getByRole("textbox", { name: "Paid vouchers" }).fill("10");
+      await dialog.getByRole("textbox", { name: "Free vouchers" }).fill("3");
+      await dialog
+        .getByRole("textbox", { name: "Price per voucher" })
+        .fill("110");
+      await confirmDialog(page, "Edit plan");
+
+      await expect.poll(findPlan).toMatchObject({
+        giftQuantity: 3,
+        isActive: true,
+        paidQuantity: 10,
+        unitPrice: "110.00",
+      });
+    });
+
     await test.step("stop selling", async () => {
       await rowOf(page, name)
         .getByRole("button", { name: "Edit plan" })
@@ -86,6 +105,49 @@ test.describe("as a platform admin", () => {
       await expect(rowOf(page, name)).toBeHidden();
       expect(await findPlan()).toBeUndefined();
     });
+  });
+
+  test("marks the plan of an item the brand discontinued", async ({
+    catalog: { itemId, name },
+    page,
+    platformAdmin,
+  }) => {
+    await listItem(platformAdmin, itemId);
+    const { id } = await json<PrepaidPlan>(
+      await platformAdmin.post(PLANS_URL, {
+        data: {
+          catalogItemId: itemId,
+          giftQuantity: 1,
+          isActive: true,
+          name: localized(name),
+          paidQuantity: 5,
+          unitPrice: 100,
+        },
+      }),
+    );
+    const expectStatus = async (status: string) => {
+      await page.goto("/en/prepaid/plans");
+      await rowOf(page, name)
+        .getByRole("gridcell", { name, exact: true })
+        .first()
+        .click();
+      // 狀態在右邊，窄螢幕要捲過去才會畫出來
+      await page.keyboard.press("End");
+      await expect(
+        page.locator(`[data-id="${id}"] [data-field="isActive"]`),
+      ).toHaveText(status);
+    };
+
+    await expectStatus("On sale");
+
+    await json(
+      await platformAdmin.patch(`${API_URL}/api/catalog/items/${itemId}`, {
+        data: { discontinued: true },
+      }),
+    );
+    await expectStatus("Item discontinued");
+
+    await platformAdmin.delete(`${PLANS_URL}/${id}`);
   });
 
   test("reads the unused vouchers from the monthly report", async ({

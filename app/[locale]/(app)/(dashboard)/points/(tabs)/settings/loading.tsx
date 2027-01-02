@@ -1,1 +1,1 @@
-export { default } from "@/components/DataGridSkeleton";
+export { default } from "@/components/DetailsCardSkeleton";
