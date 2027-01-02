@@ -33,6 +33,7 @@
     "refund": {
       "allocatedDiscount": "분배된 할인",
       "amount": "환불 금액",
+      "buyerConsented": "고객이 이 세금계산서의 취소 또는 에누리 전표 발행에 동의했습니다",
       "invoiceFailed": "주문 {orderNumber}의 환불은 기록되었지만 세금계산서 처리에 실패했습니다. 주문 상세의 ‘환불 내역’에서 ‘세금계산서 다시 처리’를 눌러 주세요.",
       "invoiceFailedWithReason": "주문 {orderNumber}의 환불은 기록되었지만 세금계산서 처리에 실패했습니다({reason}). 주문 상세의 ‘환불 내역’에서 ‘세금계산서 다시 처리’를 눌러 주세요.",
       "invoiceHint": "전액 환불은 먼저 세금계산서 취소를 시도합니다. 취소할 수 없으면(기간 경과, 이미 에누리 발행 등) 에누리 전표를 발행합니다.",
@@ -287,6 +288,7 @@
         "pending": "세금계산서 처리 중",
         "voided": "세금계산서 취소됨"
       },
+      "invoiceConsentedAt": "고객 동의 일시",
       "invoiceError": "세금계산서 오류",
       "invoiceRetryAt": "다음 자동 재시도",
       "items": "환불 품목",

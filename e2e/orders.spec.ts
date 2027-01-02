@@ -94,6 +94,11 @@ const refund = async (
   await expect(dialog.getByText(amount, { exact: true })).toBeVisible();
   await dialog.getByRole("combobox", { name: "Refund reason" }).click();
   await page.getByRole("option", { name: "Out of stock" }).click();
+  await dialog
+    .getByRole("checkbox", {
+      name: "The customer agreed to void this invoice or issue a credit note",
+    })
+    .check();
   await confirmDialog(page, "Refund");
 };
 

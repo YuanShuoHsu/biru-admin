@@ -3,11 +3,22 @@ import * as z from "zod";
 
 import { staffRefundReasonCodeValues } from "@/types/api";
 
-export const usePrepaidRefundFormSchema = (hasSeveralSets: boolean) => {
+export const usePrepaidRefundFormSchema = ({
+  hasSeveralSets,
+  requiresBuyerConsent,
+}: {
+  hasSeveralSets: boolean;
+  requiresBuyerConsent: boolean;
+}) => {
   const tValidation = useTranslations("validation");
 
   return z
     .object({
+      buyerConsented: z
+        .boolean()
+        .refine((buyerConsented) => !requiresBuyerConsent || buyerConsented, {
+          error: tValidation("buyerConsented.required"),
+        }),
       reason: z.string().trim(),
       setNumbers: z
         .array(z.string())

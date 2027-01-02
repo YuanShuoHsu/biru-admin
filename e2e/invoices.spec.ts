@@ -101,6 +101,15 @@ const refundOne = async (page: Page, row: Locator) => {
     "Wrong item served",
   );
   await dialog.getByRole("button", { name: "Confirm" }).click();
+  await expect(
+    dialog.getByText("Get the customer's agreement and check this box first."),
+  ).toBeVisible();
+  await dialog
+    .getByRole("checkbox", {
+      name: "The customer agreed to void this invoice or issue a credit note",
+    })
+    .check();
+  await dialog.getByRole("button", { name: "Confirm" }).click();
   await expect(dialog).toBeHidden();
 };
 
@@ -433,7 +442,7 @@ test.describe("when ECPay rejected voiding the invoice at first", () => {
     await json(
       await storeAdmin.post(
         `${storeUrlOf(order.store.slug)}/orders/${order.id}/refunds`,
-        { data: { reasonCode: "customerCancelled" } },
+        { data: { buyerConsented: true, reasonCode: "customerCancelled" } },
       ),
     );
     const row = await openOrder(page, order);
@@ -489,6 +498,7 @@ test.describe("when ECPay rejected the credit note at first", () => {
     const details = await openDetails(page, row);
     for (const text of [
       "Partial refund",
+      "Customer agreed at",
       "Invoice failed",
       "E2E rejected",
       "Next automatic retry",

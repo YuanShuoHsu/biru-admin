@@ -12,6 +12,7 @@ import {
   usePrepaidRefundFormSchema,
 } from "./definitions";
 
+import BuyerConsentField from "@/components/BuyerConsentField";
 import CheckboxesGroup from "@/components/CheckboxesGroup";
 import FormBox from "@/components/FormBox";
 
@@ -100,9 +101,13 @@ const PrepaidRefundDialog = ({
   );
   const sets = preview?.sets ?? [];
   const hasSeveralSets = sets.length > 1;
+  const requiresBuyerConsent = !!preview?.requiresBuyerConsent;
   const chosen = hasSeveralSets && !setNumbers.length ? null : preview;
 
-  const prepaidRefundFormSchema = usePrepaidRefundFormSchema(hasSeveralSets);
+  const prepaidRefundFormSchema = usePrepaidRefundFormSchema({
+    hasSeveralSets,
+    requiresBuyerConsent,
+  });
   const {
     control,
     formState: { errors, isSubmitted },
@@ -110,11 +115,19 @@ const PrepaidRefundDialog = ({
     register,
     setValue,
   } = useForm<PrepaidRefundFormInput, unknown, PrepaidRefundFormOutput>({
-    defaultValues: { reason: "", reasonCode: "", setNumbers: [] },
+    defaultValues: {
+      buyerConsented: false,
+      reason: "",
+      reasonCode: "",
+      setNumbers: [],
+    },
     resolver: zodResolver(prepaidRefundFormSchema),
   });
 
-  const reasonCode = useWatch({ control, name: "reasonCode" });
+  const [buyerConsented, reasonCode] = useWatch({
+    control,
+    name: ["buyerConsented", "reasonCode"],
+  });
 
   const [failed, setFailed] = useState(false);
 
@@ -132,6 +145,7 @@ const PrepaidRefundDialog = ({
     try {
       const refunds = await fetcher<OrderRefund[]>(refundsPath, {
         body: JSON.stringify({
+          ...(requiresBuyerConsent && { buyerConsented: true }),
           reasonCode,
           ...(reason && { reason }),
           ...(setNumbers.length && { setNumbers: setNumbers.map(Number) }),
@@ -317,6 +331,20 @@ const PrepaidRefundDialog = ({
         slotProps={{ htmlInput: { maxLength: 50 } }}
         {...register("reason")}
       />
+      {requiresBuyerConsent && (
+        <BuyerConsentField
+          checked={buyerConsented}
+          disabled={confirmLoading}
+          errorMessage={errors.buyerConsented?.message}
+          inputRef={register("buyerConsented").ref}
+          label={tOrders("actions.refund.buyerConsented")}
+          onChange={(checked) =>
+            setValue("buyerConsented", checked, {
+              shouldValidate: isSubmitted,
+            })
+          }
+        />
+      )}
       <Divider />
       <TotalStack direction="row">
         <StyledTypography variant="subtitle1">

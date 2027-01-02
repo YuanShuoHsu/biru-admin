@@ -13,6 +13,7 @@ import {
   useRefundOrderFormSchema,
 } from "./definitions";
 
+import BuyerConsentField from "@/components/BuyerConsentField";
 import ChoiceLines from "@/components/ChoiceLines";
 import FormBox from "@/components/FormBox";
 
@@ -128,7 +129,12 @@ const RefundOrderDialogContent = ({
     [order.items, refundedQuantities],
   );
 
-  const refundOrderFormSchema = useRefundOrderFormSchema(remaining);
+  const requiresBuyerConsent = !!order.invoice;
+
+  const refundOrderFormSchema = useRefundOrderFormSchema({
+    remaining,
+    requiresBuyerConsent,
+  });
 
   const {
     control,
@@ -137,13 +143,18 @@ const RefundOrderDialogContent = ({
     register,
     setValue,
   } = useForm<RefundOrderFormInput, unknown, RefundOrderFormOutput>({
-    defaultValues: { quantities: {}, reason: "", reasonCode: "" },
+    defaultValues: {
+      buyerConsented: false,
+      quantities: {},
+      reason: "",
+      reasonCode: "",
+    },
     resolver: zodResolver(refundOrderFormSchema),
   });
 
-  const [quantities, reasonCode] = useWatch({
+  const [buyerConsented, quantities, reasonCode] = useWatch({
     control,
-    name: ["quantities", "reasonCode"],
+    name: ["buyerConsented", "quantities", "reasonCode"],
   });
 
   const [failed, setFailed] = useState(false);
@@ -178,6 +189,7 @@ const RefundOrderDialogContent = ({
       const created = await fetcher<OrderRefund>(refundsKey, {
         body: JSON.stringify({
           ...(preview.isFull ? {} : { items }),
+          ...(requiresBuyerConsent && { buyerConsented: true }),
           reasonCode,
           ...(reason ? { reason } : {}),
         } satisfies CreateOrderRefundDto),
@@ -336,6 +348,20 @@ const RefundOrderDialogContent = ({
         slotProps={{ htmlInput: { maxLength: 50 } }}
         {...register("reason")}
       />
+      {requiresBuyerConsent && (
+        <BuyerConsentField
+          checked={buyerConsented}
+          disabled={confirmLoading}
+          errorMessage={errors.buyerConsented?.message}
+          inputRef={register("buyerConsented").ref}
+          label={tOrders("actions.refund.buyerConsented")}
+          onChange={(checked) =>
+            setValue("buyerConsented", checked, {
+              shouldValidate: isSubmitted,
+            })
+          }
+        />
+      )}
       <Divider />
       {!!preview?.allocatedDiscount && (
         <SummaryRowStack direction="row">

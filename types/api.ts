@@ -14207,6 +14207,8 @@ export interface components {
       offer?: components["schemas"]["CreateListingOfferDto"];
     };
     CreateMyPrepaidRefundDto: {
+      /** @description 買受人已同意作廢發票或開立折讓，會記下時間；訂單有還沒作廢的發票時必須為 true */
+      buyerConsented?: boolean;
       /** @description 要退哪幾組；省略時退這筆購買的每一組 */
       setNumbers?: number[];
     };
@@ -14318,6 +14320,8 @@ export interface components {
       sweetnessLevel?: components["schemas"]["SweetnessLevel"] | null;
     };
     CreateOrderRefundDto: {
+      /** @description 買受人已同意作廢發票或開立折讓，會記下時間；訂單有還沒作廢的發票時必須為 true */
+      buyerConsented?: boolean;
       /** @description 退款品項與數量；省略代表整單全額退款。金額由後端依原單價計算，不接受自訂金額，否則湊不出合法的發票折讓明細 */
       items?: components["schemas"]["RefundItemInputDto"][];
       /** @description 退款說明，會作為發票作廢／折讓原因送至綠界；原因分類為 other 時必填 */
@@ -14502,6 +14506,8 @@ export interface components {
       unitPrice?: string;
     };
     CreatePrepaidRefundDto: {
+      /** @description 買受人已同意作廢發票或開立折讓，會記下時間；訂單有還沒作廢的發票時必須為 true */
+      buyerConsented?: boolean;
       /** @description 退款說明，會作為發票作廢／折讓原因送至綠界；原因分類為 other 時必填 */
       reason?: string;
       /** @description 退款原因分類，用於統計出錯比例 */
@@ -18644,6 +18650,11 @@ export interface components {
       id: string;
       /** @description null：發票尚未處理；none：無發票需處理；voided：發票已作廢；allowance：已開立折讓；failed：錢已退但發票處理失敗 */
       invoiceAction: components["schemas"]["RefundInvoiceAction"] | null;
+      /**
+       * Format: date-time
+       * @description 買受人同意作廢發票或開立折讓的時間：買受人不在場的退款（外送平台取消、在綠界後台退的券）與未記錄時為 null
+       */
+      invoiceConsentedAt: string | null;
       /** @description 發票處理失敗的原因 */
       invoiceError: string | null;
       /**
@@ -20205,6 +20216,8 @@ export interface components {
       manualAmount: number;
       /** @description 會退掉的券數；綠界發行不出券、改為退刷整筆款項時為 0，只看 amount */
       quantity: number;
+      /** @description 這筆購買有發票要作廢或開立折讓，退款前要先取得買受人同意 */
+      requiresBuyerConsent: boolean;
       /** @description 被還沒取餐的訂單保留、這次退不掉的券數 */
       reservedQuantity: number;
       /** @description 這筆購買的每一組，不受 setNumbers 影響；還沒發券時為空 */
@@ -24684,7 +24697,7 @@ export interface components {
     VoidedInvoiceDto: {
       /**
        * Format: date-time
-       * @description 店員確認買受人已同意作廢的時間；由系統作廢或未記錄時為 null
+       * @description 買受人同意作廢的時間；未記錄時為 null
        */
       consentedAt: string | null;
       /** @description 發票 ID */
@@ -39206,6 +39219,8 @@ export interface operations {
     parameters: {
       query?: {
         accessToken?: string;
+        /** @description 顧客已同意由店家作廢發票或開立折讓，已付款的訂單取消時會記下時間 */
+        buyerConsented?: boolean;
         /** @description 只取消還沒付款的訂單：已付款或已結束的訂單不動、直接回傳，查不到付款結果時回 503（paymentResultUnknown）、不取消 */
         unpaidOnly?: boolean;
       };

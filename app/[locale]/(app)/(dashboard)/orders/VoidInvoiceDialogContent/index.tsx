@@ -19,6 +19,7 @@ import {
   useVoidInvoiceFormSchema,
 } from "./definitions";
 
+import BuyerConsentField from "@/components/BuyerConsentField";
 import DonateCodeAutocomplete from "@/components/DonateCodeAutocomplete";
 import FormBox from "@/components/FormBox";
 import ListRadioGroup from "@/components/ListRadioGroup";
@@ -36,11 +37,7 @@ import {
 import {
   Alert,
   Button,
-  Checkbox,
   CircularProgress,
-  FormControl,
-  FormControlLabel,
-  FormHelperText,
   MenuItem,
   TextField,
 } from "@mui/material";
@@ -328,33 +325,20 @@ const VoidInvoiceDialogContent = ({
     );
 
   const consentField = (
-    <FormControl
+    <BuyerConsentField
+      checked={buyerConsented}
       disabled={confirmLoading}
-      error={!!errors.buyerConsented}
-      required
-    >
-      <FormControlLabel
-        control={
-          <Checkbox
-            checked={buyerConsented}
-            onChange={(_, checked) =>
-              setValue("buyerConsented", checked, {
-                shouldValidate: isSubmitted,
-              })
-            }
-            slotProps={{ input: { ref: register("buyerConsented").ref } }}
-          />
-        }
-        label={tOrders(
-          reissues
-            ? "actions.voidInvoice.buyerConsented.reissue"
-            : "actions.voidInvoice.buyerConsented.void",
-        )}
-      />
-      {errors.buyerConsented && (
-        <FormHelperText>{errors.buyerConsented.message}</FormHelperText>
+      errorMessage={errors.buyerConsented?.message}
+      inputRef={register("buyerConsented").ref}
+      label={tOrders(
+        reissues
+          ? "actions.voidInvoice.buyerConsented.reissue"
+          : "actions.voidInvoice.buyerConsented.void",
       )}
-    </FormControl>
+      onChange={(checked) =>
+        setValue("buyerConsented", checked, { shouldValidate: isSubmitted })
+      }
+    />
   );
 
   if (isReviewing) {
