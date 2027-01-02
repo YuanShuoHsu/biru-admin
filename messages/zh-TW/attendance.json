@@ -231,7 +231,7 @@
   "enabled": "啟用",
   "endsAt": "結束時間",
   "errors": {
-    "averageWageStatementsRequired": "計算資遣費或預告工資需要離職前六個月內已發給員工的薪資單，請先把前幾個月的薪資單發給員工。",
+    "averageWageStatementsRequired": "計算資遣費或預告工資，需要離職前六個月的薪資單；這段期間請過病假、產假等假時，還要再往前補足請假的天數。請先把這些月份的薪資單發給員工。",
     "belowMinimumWage": "薪資設定低於當期基本工資。",
     "birthDateRequired": "請先在員工資料填寫生日，系統才能判斷童工與保險年齡限制。",
     "calendarLeavePayRequired": "產假事件須由 owner 設定核定每日全薪，給薪比例由年資自動計算。",

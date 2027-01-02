@@ -231,7 +231,7 @@
   "enabled": "Enabled",
   "endsAt": "End time",
   "errors": {
-    "averageWageStatementsRequired": "Severance or notice pay needs published payslips for the six months before termination. Publish the earlier payslips first.",
+    "averageWageStatementsRequired": "Severance or notice pay needs published payslips for the six months before termination. If sick, maternity or similar leave was taken in that time, the period goes back further to make up those days. Publish the payslips for these months first.",
     "belowMinimumWage": "Pay is below the minimum wage in effect.",
     "birthDateRequired": "Enter the employee's birth date so child labor and insurance age limits can be checked.",
     "calendarLeavePayRequired": "An owner must provide the verified full daily wage for maternity leave. The paid percentage is calculated from seniority.",
