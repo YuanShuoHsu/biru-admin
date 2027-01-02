@@ -14242,8 +14242,6 @@ export interface components {
       /** @description 顧客確認時看到的應付金額；與目前算出的不同就拒絕下單（orderTotalChanged）。同一把 Idempotency-Key 重送時可以不同 */
       expectedTotal?: string;
       invoice: components["schemas"]["CreateOrderInvoiceDto"];
-      /** @description 結帳頁已告知並取得同意：訂單取消或退款時由店家作廢發票或開立折讓；會記下時間，供系統退款時使用 */
-      invoiceConsented?: boolean;
       /** @description 未帶 sharedCart 時必填；帶 sharedCart 時不可帶 */
       items?: components["schemas"]["CreateOrderItemDto"][];
       /** @description 點餐平板核銷會員條碼取得的授權：以該會員的身分下單，只能用一次。只能在取得它的平板使用，items 與 mode 須與核銷時相同 */
@@ -18654,7 +18652,7 @@ export interface components {
       invoiceAction: components["schemas"]["RefundInvoiceAction"] | null;
       /**
        * Format: date-time
-       * @description 買受人同意作廢發票或開立折讓的時間：店員退款與顧客自行退款為當下，系統退款為下單時；未記錄時為 null
+       * @description 買受人同意作廢發票或開立折讓的時間：買受人不在場的退款（外送平台取消、在綠界後台退的券）與未記錄時為 null
        */
       invoiceConsentedAt: string | null;
       /** @description 發票處理失敗的原因 */
