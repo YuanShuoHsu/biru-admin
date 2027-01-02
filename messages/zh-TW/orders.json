@@ -91,21 +91,30 @@
       "title": "檢視訂單明細"
     },
     "voidInvoice": {
-      "confirm": "確定要作廢發票 <bold>{invoiceNumber}</bold> 嗎？作廢無法復原；系統會立即以下方的買受人資訊重新開立一張。已開過折讓或已跨稅期的發票無法作廢。",
-      "confirmWithoutReissue": "確定要作廢發票 <bold>{invoiceNumber}</bold> 嗎？作廢無法復原，而且這張訂單不會再重新開立發票。請先確認款項沒有收下或已經退還，並收回已印出的紙本發票。已開過折讓或已跨稅期的發票無法作廢。",
-      "customerIdentifier": {
-        "helperText": "留空則沿用原發票的買受人資訊",
-        "label": "更正統一編號"
+      "blocked": {
+        "allowanceIssued": "發票 <bold>{invoiceNumber}</bold> 已開過折讓，不能作廢，也不能更改發票類型或買受人資料。",
+        "pastVoidablePeriod": "發票 <bold>{invoiceNumber}</bold> 已超過作廢期限（兩個月一期，期滿次月 13 日截止），不能作廢，也不能更改發票類型或買受人資料。"
       },
-      "customerName": {
-        "helperText": "留空則沿用原發票的抬頭",
-        "label": "更正買受人抬頭",
-        "requiresIdentifier": "須同時填寫統一編號才會生效；個人或捐贈發票一律使用顧客本人姓名"
+      "confirm": "確定要作廢發票 <bold>{invoiceNumber}</bold> 嗎？作廢無法復原；系統會立即以下方選擇的發票類型與買受人資料重新開立一張。",
+      "confirmWithoutReissue": "確定要作廢發票 <bold>{invoiceNumber}</bold> 嗎？作廢無法復原，而且這張訂單不會再重新開立發票。請先確認款項沒有收下或已經退還，並收回已印出的紙本發票。",
+      "customerIdentifier": {
+        "notFound": "找不到這個統一編號的公司或商業登記資料（例如學校、機關、分公司），請照客人提供的資料填寫公司名稱與地址",
+        "unavailable": "目前無法查詢公司登記資料，請照客人提供的資料填寫公司名稱與地址"
       },
       "reason": {
         "label": "作廢原因",
         "placeholder": "例如：統編開錯",
         "placeholderWithoutReissue": "例如：訂單取消"
+      },
+      "reissueType": {
+        "donated": "原發票已捐贈。只有當初開錯時才更改，不要用來取消捐贈。",
+        "label": "重新開立的發票",
+        "same": "買受人資料不變"
+      },
+      "review": {
+        "back": "返回修改",
+        "confirm": "作廢並重新開立",
+        "description": "請和客人核對以下資料，客人同意後再送出。送出後會作廢發票 <bold>{invoiceNumber}</bold>，並用這些資料重新開立，無法復原。請先收回已印出的紙本發票。"
       },
       "success": "訂單 {orderNumber} 的發票已作廢",
       "title": "作廢發票"

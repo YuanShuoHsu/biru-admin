@@ -57,6 +57,18 @@
   "cancelReason": {
     "required": "Cancellation reason is required."
   },
+  "carrierNum": {
+    "certificate": {
+      "invalid": "Certificate is not valid."
+    },
+    "mobile": {
+      "invalid": "Mobile barcode is not valid.",
+      "notFound": "This mobile barcode was not found. Please check and re-enter it."
+    }
+  },
+  "carrierType": {
+    "notSelected": "Please select your invoice method."
+  },
   "caseReference": {
     "required": "Event reference is required."
   },
@@ -109,6 +121,7 @@
     "maxLength": "Description must not exceed 160 characters."
   },
   "donateCode": {
+    "invalid": "Donation code is not valid.",
     "required": "Donation code is required."
   },
   "effectiveFrom": {
@@ -301,6 +314,9 @@
   },
   "recipeYieldUnitCode": {
     "notSelected": "Please select your yield unit."
+  },
+  "reissueType": {
+    "notSelected": "Please select the replacement invoice."
   },
   "remark": {
     "maxLength": "Notes must not exceed 160 characters."

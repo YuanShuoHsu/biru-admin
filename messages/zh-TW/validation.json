@@ -57,6 +57,18 @@
   "cancelReason": {
     "required": "取消原因為必填。"
   },
+  "carrierNum": {
+    "certificate": {
+      "invalid": "自然人憑證格式無效。"
+    },
+    "mobile": {
+      "invalid": "手機條碼格式無效。",
+      "notFound": "查無此手機條碼，請確認後重新輸入。"
+    }
+  },
+  "carrierType": {
+    "notSelected": "請選擇您的發票開立方式。"
+  },
   "caseReference": {
     "required": "事件編號為必填。"
   },
@@ -109,6 +121,7 @@
     "maxLength": "描述不能超過 160 個字元。"
   },
   "donateCode": {
+    "invalid": "捐贈碼格式無效。",
     "required": "捐贈碼為必填。"
   },
   "effectiveFrom": {
@@ -301,6 +314,9 @@
   },
   "recipeYieldUnitCode": {
     "notSelected": "請選擇您的產量單位。"
+  },
+  "reissueType": {
+    "notSelected": "請選擇重新開立的發票。"
   },
   "remark": {
     "maxLength": "備註不能超過 160 個字元。"
