@@ -92,7 +92,6 @@ const StyledListSubheader = styled(ListSubheader)(({ theme }) => ({
   height: theme.spacing(7),
   marginBottom: theme.spacing(1),
   borderBottom: `1px solid ${theme.vars.palette.divider}`,
-  backgroundImage: "var(--Paper-overlay)",
   display: "flex",
   alignItems: "center",
 

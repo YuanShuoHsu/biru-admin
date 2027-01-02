@@ -24,6 +24,7 @@ const StyledFormControlLabel = styled(FormControlLabel)(({ theme }) => ({
   padding: theme.spacing(0.5, 1.5),
   border: `1px solid ${theme.vars.palette.divider}`,
   borderRadius: theme.shape.borderRadius,
+  backgroundColor: theme.vars.palette.background.input,
 
   "&:has(input:checked)": {
     borderColor: theme.vars.palette.primary.main,

@@ -35,6 +35,10 @@ const StyledFormLabel = styled(FormLabel)(({ theme }) => ({
   fontWeight: "bold",
 }));
 
+const OptionsPaper = styled(Paper)(({ theme }) => ({
+  backgroundColor: theme.vars.palette.background.input,
+}));
+
 const StyledFormControlLabel = styled(FormControlLabel)(({ theme }) => ({
   margin: 0,
   padding: theme.spacing(1, 2),
@@ -155,7 +159,7 @@ const ListRadioGroup = ({
           </CompactOptionsStack>
         </RadioGroup>
       ) : (
-        <Paper variant="outlined">
+        <OptionsPaper variant="outlined">
           <RadioGroup {...groupProps}>
             {options.map(
               (
@@ -205,7 +209,7 @@ const ListRadioGroup = ({
               ),
             )}
           </RadioGroup>
-        </Paper>
+        </OptionsPaper>
       )}
     </StyledFormControl>
   );
