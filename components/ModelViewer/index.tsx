@@ -58,13 +58,22 @@ const Model = ({
 };
 
 interface ModelViewerProps {
+  autoRotate?: boolean;
+  children?: ReactNode;
   fallback: ReactNode;
   label: string;
   loading: ReactNode;
   url: string;
 }
 
-const ModelViewer = ({ fallback, label, loading, url }: ModelViewerProps) => {
+const ModelViewer = ({
+  autoRotate,
+  children,
+  fallback,
+  label,
+  loading,
+  url,
+}: ModelViewerProps) => {
   const [contextLost, setContextLost] = useState(false);
   const [ready, setReady] = useState(false);
 
@@ -73,6 +82,7 @@ const ModelViewer = ({ fallback, label, loading, url }: ModelViewerProps) => {
     "(prefers-reduced-motion: reduce)",
     { noSsr: true },
   );
+  const rotating = autoRotate ?? !prefersReducedMotion;
 
   if (contextLost) return fallback;
 
@@ -82,7 +92,7 @@ const ModelViewer = ({ fallback, label, loading, url }: ModelViewerProps) => {
         <Canvas
           aria-label={label}
           fallback={fallback}
-          frameloop={prefersReducedMotion ? "demand" : "always"}
+          frameloop={rotating ? "always" : "demand"}
           onCreated={({ gl, scene }) => {
             lightScene(gl, scene);
             gl.domElement.addEventListener("webglcontextlost", () =>
@@ -93,13 +103,14 @@ const ModelViewer = ({ fallback, label, loading, url }: ModelViewerProps) => {
         >
           <Suspense fallback={null}>
             <Model
-              autoRotate={!prefersReducedMotion}
+              autoRotate={rotating}
               onReady={() => setReady(true)}
               url={url}
             />
           </Suspense>
         </Canvas>
         {!ready && <LoadingBox>{loading}</LoadingBox>}
+        {children}
       </ViewerBox>
     </ErrorBoundary>
   );

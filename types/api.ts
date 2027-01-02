@@ -18505,6 +18505,8 @@ export interface components {
     OrderQuoteItemDto: {
       /** @description unitPrice × quantity，扣掉寄杯與餐券抵的金額；unitPrice 為 null 時為 null */
       amount: string | null;
+      /** @description unitPrice 為 null 時，依請求語系的品項名稱；停售而不在菜單裡的品項也有。能計價或品項已刪除時為 null */
+      menuItemName: string | null;
       /** @description 用寄杯與餐券抵掉的金額；amount 已扣除。unitPrice 為 null 時為 null */
       prepaidDiscount: string | null;
       /** @description 已算進 unitPrice 的自動促銷，用寄杯與餐券的份數不套用；沒有套用時為空陣列，unitPrice 為 null 時為 null */
@@ -21937,6 +21939,8 @@ export interface components {
       amount: string | null;
       id: string;
       menuItemId: string;
+      /** @description unitPrice 為 null 時，依請求語系的品項名稱；停售而不在菜單裡的品項也有。能計價或品項已刪除時為 null */
+      menuItemName: string | null;
       /** @description modifierGroupId → modifierIds[] */
       modifiers: {
         [key: string]: string[];

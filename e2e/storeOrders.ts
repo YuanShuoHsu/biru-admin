@@ -58,17 +58,21 @@ export const placeCounterOrder = async (
   slug: string,
   {
     addOns = [],
+    discountCode,
     email,
+    member = storeAdmin,
     menuItemId,
   }: {
     addOns?: { comboGroupId?: string; menuItemId: string }[];
+    discountCode?: string;
     email: string;
+    member?: APIRequestContext;
     menuItemId: string;
   },
 ) => {
   // 掃 QR code 的點餐資格是 cookie，下單的會員用自己的 context
   const customer = await playwright.request.newContext({
-    storageState: await storeAdmin.storageState(),
+    storageState: await member.storageState(),
   });
   const { token } = await getJson<{ token: string }>(
     storeAdmin,
@@ -83,6 +87,7 @@ export const placeCounterOrder = async (
     await customer.post(`${storeUrlOf(slug)}/orders`, {
       data: {
         customer: { email, name: "Guest", telephone: "+886912345678" },
+        discountCode,
         invoice: { type: "personal" },
         items: [
           {

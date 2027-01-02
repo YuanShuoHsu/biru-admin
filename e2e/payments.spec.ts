@@ -135,6 +135,46 @@ test("lets only the owner close a payment refunded on the payment platform", asy
   await expect(details.getByText(/^Marked as refunded by/)).toBeVisible();
 });
 
+test("lists prepaid vouchers that were paid for but not issued", async ({
+  browser,
+}) => {
+  // biru-api 的 scripts/seed-e2e.ts 留了一筆已付款、綠界拒絕發行的預購
+  const order = "E2ENOTISSUED";
+  const staff = await browser.newPage({
+    storageState: storageStateOf("MEMBER"),
+  });
+  await openOrders(staff, order);
+  const attention = await openDialog(
+    staff,
+    "ECPay items needing attention",
+    "Needs attention",
+  );
+  const item = attention
+    .locator("div")
+    .filter({ hasText: `Order ${order}` })
+    .last();
+  await expect(item).toContainText(
+    "Prepaid vouchers paid for but not issued by ECPay",
+  );
+  await expect(item).toContainText("E2E rejected");
+  await staff.close();
+
+  const platformAdmin = await browser.newPage({
+    storageState: storageStateOf("PLATFORM_ADMIN"),
+  });
+  await platformAdmin.goto(
+    `/en/prepaid/purchases?${new URLSearchParams({ quickFilterValue: order })}`,
+  );
+  const row = platformAdmin.getByRole("row", { name: "Latte prepaid 5 + 1" });
+  await row.getByRole("gridcell").first().click();
+  // 發行狀態在右邊，窄螢幕要捲過去才會畫出來
+  await platformAdmin.keyboard.press("End");
+  await expect(
+    platformAdmin.getByText("Failed, will retry", { exact: true }),
+  ).toBeVisible();
+  await platformAdmin.close();
+});
+
 test("records a wallet payment that the owner refunds in the ECPay portal", async ({
   page,
   request,
