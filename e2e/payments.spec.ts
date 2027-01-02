@@ -160,6 +160,11 @@ test("records a wallet payment that the owner refunds in the ECPay portal", asyn
   await dialog.getByRole("combobox", { name: "Refund reason" }).click();
   await page.getByRole("option", { name: "Customer cancelled" }).click();
   await dialog.getByRole("textbox", { name: "Note" }).fill("Called in");
+  await dialog
+    .getByRole("checkbox", {
+      name: "The customer agreed to void this invoice or issue a credit note",
+    })
+    .check();
   await confirmDialog(page, "Refund");
   await expect(
     page.getByText(`Refunded NT$100 for order ${order.orderNumber}`),

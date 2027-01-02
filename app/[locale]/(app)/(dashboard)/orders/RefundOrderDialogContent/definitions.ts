@@ -11,12 +11,23 @@ export const getSelectedQuantities = (
     ? new Map(Object.entries(quantities))
     : remaining;
 
-export const useRefundOrderFormSchema = (remaining: Map<string, number>) => {
+export const useRefundOrderFormSchema = ({
+  remaining,
+  requiresBuyerConsent,
+}: {
+  remaining: Map<string, number>;
+  requiresBuyerConsent: boolean;
+}) => {
   const tOrders = useTranslations("orders");
   const tValidation = useTranslations("validation");
 
   return z
     .object({
+      buyerConsented: z
+        .boolean()
+        .refine((buyerConsented) => !requiresBuyerConsent || buyerConsented, {
+          error: tValidation("buyerConsented.required"),
+        }),
       quantities: z
         .record(z.string(), z.number())
         .refine(

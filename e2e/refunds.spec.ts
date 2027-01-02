@@ -66,7 +66,7 @@ const test = base.extend<{
     // 還有沒做完的訂單時門市不能停業
     for (const { id } of Object.values(pickups)) {
       await storeAdmin.post(`${storeUrlOf(store.slug)}/orders/${id}/refunds`, {
-        data: { reasonCode: "other", reason: "E2E" },
+        data: { buyerConsented: true, reasonCode: "other", reason: "E2E" },
       });
       await storeAdmin.patch(
         `${storeUrlOf(store.slug)}/orders/transitions/OrderCancelled`,
@@ -176,7 +176,7 @@ test("exports the refunded amount of each order", async ({
   await json(
     await storeAdmin.post(
       `${storeUrlOf(store.slug)}/orders/${Paid.id}/refunds`,
-      { data: { reasonCode: "outOfStock" } },
+      { data: { buyerConsented: true, reasonCode: "outOfStock" } },
     ),
   );
 

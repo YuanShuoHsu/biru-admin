@@ -191,6 +191,7 @@ test.describe("as a platform admin", () => {
       allowanceNo: null,
       createdAt: new Date().toISOString(),
       invoiceAction: "voided",
+      invoiceConsentedAt: null,
       invoiceError: null,
       invoiceRetryAt: null,
       items: null,
@@ -203,6 +204,17 @@ test.describe("as a platform admin", () => {
       status: "settled",
       ...fields,
     });
+    // 種子資料的預購沒有發票
+    await page.route(
+      /\/prepaid-purchases\/[^/]+\/refunds\/preview/,
+      async (route) => {
+        const response = await route.fetch();
+        await route.fulfill({
+          json: { ...(await response.json()), requiresBuyerConsent: true },
+          response,
+        });
+      },
+    );
     // 種子資料只有這一筆預購，其他測試也要用，所以不真的退
     await page.route(/\/prepaid-purchases\/[^/]+\/refunds$/, (route) =>
       route.fulfill({
@@ -229,6 +241,11 @@ test.describe("as a platform admin", () => {
       .getByRole("option", { exact: true, name: "Customer cancelled" })
       .click();
     await refund.getByRole("textbox", { name: "Note" }).fill("Moving away");
+    await refund
+      .getByRole("checkbox", {
+        name: "The customer agreed to void this invoice or issue a credit note",
+      })
+      .check();
     const [request] = await Promise.all([
       page.waitForRequest(
         (request) =>
@@ -238,6 +255,7 @@ test.describe("as a platform admin", () => {
     ]);
 
     expect(request.postDataJSON()).toEqual({
+      buyerConsented: true,
       reason: "Moving away",
       reasonCode: "customerCancelled",
       setNumbers: [2],

@@ -740,6 +740,15 @@ const OrderDetailDialog = ({
                   value={refund.reason}
                 />
               )}
+              {!!refund.invoiceConsentedAt && (
+                <InfoRow
+                  label={tOrders("detail.refunds.invoiceConsentedAt")}
+                  value={format.dateTime(
+                    new Date(refund.invoiceConsentedAt),
+                    "short",
+                  )}
+                />
+              )}
               {!!refund.allowanceNo && (
                 <InfoRow
                   label={tOrders("detail.refunds.allowanceNo")}

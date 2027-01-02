@@ -33,6 +33,7 @@
     "refund": {
       "allocatedDiscount": "按分された割引",
       "amount": "返金額",
+      "buyerConsented": "お客様がこのインボイスの無効化または返品値引伝票の発行に同意しました",
       "invoiceFailed": "注文 {orderNumber} の返金は記録しましたが、インボイスの処理に失敗しました。注文詳細の「返金履歴」で「インボイスを再処理」を押してください。",
       "invoiceFailedWithReason": "注文 {orderNumber} の返金は記録しましたが、インボイスの処理に失敗しました（{reason}）。注文詳細の「返金履歴」で「インボイスを再処理」を押してください。",
       "invoiceHint": "全額返金ではまずインボイスの無効化を試みます。無効化できない場合（期をまたいだ、既に値引済みなど）は返品値引伝票を発行します。",
@@ -287,6 +288,7 @@
         "pending": "インボイスの処理中",
         "voided": "インボイスを無効化"
       },
+      "invoiceConsentedAt": "お客様の同意日時",
       "invoiceError": "インボイスエラー",
       "invoiceRetryAt": "次の自動再試行",
       "items": "返金した品目",

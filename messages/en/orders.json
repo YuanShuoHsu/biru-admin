@@ -33,6 +33,7 @@
     "refund": {
       "allocatedDiscount": "Allocated discount",
       "amount": "Refund amount",
+      "buyerConsented": "The customer agreed to void this invoice or issue a credit note",
       "invoiceFailed": "The refund for order {orderNumber} is recorded, but its invoice could not be processed. Open the order details and select Retry invoice under Refunds.",
       "invoiceFailedWithReason": "The refund for order {orderNumber} is recorded, but its invoice could not be processed ({reason}). Open the order details and select Retry invoice under Refunds.",
       "invoiceHint": "A full refund first tries to void the invoice; if it cannot be voided (past the filing period, already credited, etc.), a credit note is issued instead.",
@@ -287,6 +288,7 @@
         "pending": "Invoice pending",
         "voided": "Invoice voided"
       },
+      "invoiceConsentedAt": "Customer agreed at",
       "invoiceError": "Invoice error",
       "invoiceRetryAt": "Next automatic retry",
       "items": "Refunded items",

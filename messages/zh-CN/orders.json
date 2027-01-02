@@ -33,6 +33,7 @@
     "refund": {
       "allocatedDiscount": "分摊折扣",
       "amount": "退款金额",
+      "buyerConsented": "客人已同意作废这张发票或开立折让单",
       "invoiceFailed": "订单 {orderNumber} 的退款已记录，但发票处理失败。请到订单明细的“退款记录”按“重新处理发票”。",
       "invoiceFailedWithReason": "订单 {orderNumber} 的退款已记录，但发票处理失败（{reason}）。请到订单明细的“退款记录”按“重新处理发票”。",
       "invoiceHint": "整单退款会先尝试作废发票；若无法作废（已跨期、已开过折让等），会改开立折让单。",
@@ -287,6 +288,7 @@
         "pending": "发票处理中",
         "voided": "发票已作废"
       },
+      "invoiceConsentedAt": "客人同意时间",
       "invoiceError": "发票错误",
       "invoiceRetryAt": "自动重试时间",
       "items": "退款品项",
