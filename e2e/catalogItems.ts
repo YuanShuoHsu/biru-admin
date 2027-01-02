@@ -125,11 +125,12 @@ export const test = base.extend<{
 export const listItem = async (
   platformAdmin: APIRequestContext,
   catalogItemId: string,
+  price = "100",
 ) => {
   const { id } = await post<{ id: string }>(
     platformAdmin,
     `${STORE_URL}/menu-items`,
-    { catalogItemId, offer: { price: "100" } },
+    { catalogItemId, offer: { price } },
   );
 
   return id;

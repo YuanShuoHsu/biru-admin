@@ -3,20 +3,23 @@ import {
   type Locator,
   type Page,
   expect,
-  test,
 } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 
-import type { Coupon, CreateCouponDto } from "@/types/coupons";
+import type {
+  Coupon,
+  CouponListResponse,
+  CreateCouponDto,
+} from "@/types/coupons";
 
 import { registerCustomer } from "./accounts";
 import { storageStateOf } from "./auth";
+import { API_URL, STORE_URL, getJson, listItem, test } from "./catalogItems";
 import { confirmDialog, rowOf } from "./dialogs";
-import { createCashOrder } from "./orders";
+import { createCashOrder, moveOrderTo } from "./orders";
+import { createPartnerCode } from "./partners";
 
-const API_URL = process.env.NEXT_PUBLIC_NEST_URL ?? "http://localhost:3001";
 const COUPONS_URL = `${API_URL}/api/coupons`;
-const STORE_URL = `${API_URL}/api/organizations/e2e-store`;
 
 test.use({ storageState: storageStateOf("PLATFORM_ADMIN") });
 
@@ -371,4 +374,63 @@ test.describe("as a store admin", () => {
     expect(await wallet.text()).toContain(own);
     await customer.request.dispose();
   });
+});
+
+test("only shows the coupons the system creates, without editing or granting them", async ({
+  catalog,
+  page,
+  platformAdmin,
+  playwright,
+}) => {
+  test.slow();
+
+  // 消費滿 40 點升級，系統才會建立會員升級禮
+  await listItem(platformAdmin, catalog.itemId, "1000");
+  const customer = await registerCustomer(playwright);
+  const { id: orderId } = await createCashOrder(playwright, "E2E", {
+    itemNames: [catalog.name],
+    member: customer.request,
+  });
+  await customer.request.dispose();
+  await moveOrderTo(playwright, orderId, "OrderProcessing");
+  const couponOf = async (code: string) =>
+    (
+      await getJson<CouponListResponse>(
+        platformAdmin,
+        `${COUPONS_URL}?${new URLSearchParams({ quickFilterValue: code })}`,
+      )
+    ).data.find((coupon) => coupon.code === code);
+
+  for (const [code, issueTrigger] of [
+    ["FREEDRINK", "memberTier"],
+    // biru-api 的 scripts/seed-e2e.ts 建立，平常要兌換預購券才會有
+    ["OWNCUP5", "ownCup"],
+    [await createPartnerCode(platformAdmin), "partner"],
+  ]) {
+    await expect.poll(() => couponOf(code)).toMatchObject({ issueTrigger });
+    const id = (await couponOf(code))?.id;
+
+    await openCoupons(page, code);
+    const row = rowOf(page, code);
+    await expect(row.getByRole("link", { name: "Recipients" })).toBeVisible();
+    for (const action of ["Edit coupon", "Grant coupon"])
+      await expect(row.getByRole("button", { name: action })).toHaveCount(0);
+
+    const edited = await platformAdmin.patch(`${COUPONS_URL}/${id}`, {
+      data: { discountValue: 1 },
+    });
+    expect(edited.status()).toBe(400);
+    const granted = await platformAdmin.post(`${COUPONS_URL}/${id}/grant`, {
+      data: { email: customer.email },
+    });
+    expect(granted.status()).toBe(400);
+  }
+
+  const code = newCode();
+  await createCoupon(platformAdmin, { code });
+  await openCoupons(page, code);
+  for (const action of ["Edit coupon", "Grant coupon"])
+    await expect(
+      rowOf(page, code).getByRole("button", { name: action }),
+    ).toBeVisible();
 });
