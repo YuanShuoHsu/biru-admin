@@ -4,18 +4,29 @@ import {
   expect,
   test,
 } from "@playwright/test";
+import { randomUUID } from "node:crypto";
 
+import type { Coupon } from "@/types/coupons";
 import type {
   OrganizationPointTransactionListResponse,
   PointReport,
+  PointReportDetail,
 } from "@/types/points";
 
 import { registerCustomer } from "./accounts";
 import { storageStateOf } from "./auth";
+import { API_URL, getJson } from "./catalogItems";
 import { confirmDialog, rowOf } from "./dialogs";
 import { createCashOrder, moveOrderTo } from "./orders";
+import { json } from "./staff";
+import {
+  listCookie,
+  moveStoreOrder,
+  openAllDay,
+  placeCounterOrder,
+} from "./storeOrders";
+import { test as storeTest } from "./stores";
 
-const API_URL = process.env.NEXT_PUBLIC_NEST_URL ?? "http://localhost:3001";
 const POINTS_PATH = "/en/organizations/e2e-store/points";
 
 const transactionsOf = async (request: APIRequestContext, email: string) => {
@@ -191,3 +202,100 @@ test.describe("as a platform admin", () => {
     ).toBeVisible();
   });
 });
+
+storeTest(
+  "shows the Cat Treats earned at one store and used at another from both sides",
+  async ({ otherStore, page, playwright, store, storeAdmin }) => {
+    storeTest.slow();
+
+    // 點數先賺的先用，用新的會員才不會扣到其他測試賺的
+    const { email, request: member } = await registerCustomer(playwright);
+    for (const { id, name, slug } of [store, otherStore])
+      await openAllDay(storeAdmin, { id, name, slug });
+    const { menuItemId } = await listCookie(storeAdmin, store.slug, "1000");
+    const other = await listCookie(storeAdmin, otherStore.slug, "100");
+
+    const complete = (slug: string, orderId: string) =>
+      moveStoreOrder(
+        storeAdmin,
+        slug,
+        orderId,
+        "OrderProcessing",
+        "OrderPickupAvailable",
+        "OrderDelivered",
+      );
+
+    // 在第一間賺 40 點，換成 30 點的券，到另一間用掉
+    const pointsCost = 30;
+    const earned = await placeCounterOrder(playwright, storeAdmin, store.slug, {
+      email,
+      member,
+      menuItemId,
+    });
+    await complete(store.slug, earned.id);
+    const coupon = await json<Coupon>(
+      await storeAdmin.post(`${API_URL}/api/coupons`, {
+        data: {
+          code: `E2E-${randomUUID().slice(0, 8).toUpperCase()}`,
+          discountType: "fixed",
+          discountValue: 20,
+          pointsCost,
+        },
+      }),
+    );
+    // 付款後才發點
+    await expect(async () =>
+      json(
+        await member.post(`${API_URL}/api/users/me/points/redeem`, {
+          data: { couponId: coupon.id, pointsCost },
+        }),
+      ),
+    ).toPass();
+    const used = await placeCounterOrder(
+      playwright,
+      storeAdmin,
+      otherStore.slug,
+      {
+        discountCode: coupon.code,
+        email,
+        member,
+        menuItemId: other.menuItemId,
+      },
+    );
+    await member.dispose();
+    await complete(otherStore.slug, used.id);
+
+    // 其他測試會改每點的記帳金額，畫面和 API 要在同一輪讀到
+    for (const [shown, counterpart, there, here] of [
+      [store, otherStore, pointsCost, 0],
+      [otherStore, store, 0, pointsCost],
+    ] as const)
+      await expect(async () => {
+        await page.goto(`/en/points/reports/${shown.id}`);
+        await expect(
+          page.getByRole("heading", { name: shown.name }),
+        ).toBeVisible();
+        const month = new Date()
+          .toLocaleDateString("sv", { timeZone: "Asia/Taipei" })
+          .slice(0, 7);
+        const { rows } = await getJson<PointReportDetail>(
+          storeAdmin,
+          `${API_URL}/api/point-reports/${shown.id}?month=${month}`,
+        );
+        expect(rows).toHaveLength(1);
+
+        const row = rowOf(page, counterpart.name);
+        for (const [field, value] of [
+          ["usedThereFromHerePoints", there],
+          ["usedHereFromTherePoints", here],
+          ["netPoints", there - here],
+          ["netAmount", rows[0].netAmount],
+        ] as const)
+          if (value !== null)
+            await expect(row.locator(`[data-field="${field}"]`)).toHaveText(
+              value.toLocaleString("en"),
+              { timeout: 1_000 },
+            );
+      }).toPass();
+  },
+);
