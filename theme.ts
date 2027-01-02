@@ -114,6 +114,18 @@ const theme = createTheme({
     },
   },
   components: {
+    MuiAutocomplete: {
+      styleOverrides: {
+        listbox: ({ theme }) => ({
+          '& .MuiAutocomplete-option[aria-selected="true"]': {
+            "&, &.Mui-focused, &.Mui-focusVisible": {
+              backgroundColor: theme.vars.palette.background.selected,
+              boxShadow: `inset 4px 0 0 ${theme.vars.palette.primary.main}`,
+            },
+          },
+        }),
+      },
+    },
     MuiButton: {
       styleOverrides: {
         root: ({ ownerState, theme }) => ({
@@ -252,6 +264,30 @@ const theme = createTheme({
       defaultProps: {
         component: LinkBehavior,
       } as LinkProps,
+    },
+    MuiListItemButton: {
+      styleOverrides: {
+        root: ({ theme }) => ({
+          "&.Mui-selected": {
+            "&, &:hover, &.Mui-focusVisible": {
+              backgroundColor: theme.vars.palette.background.selected,
+              boxShadow: `inset 4px 0 0 ${theme.vars.palette.primary.main}`,
+            },
+          },
+        }),
+      },
+    },
+    MuiMenuItem: {
+      styleOverrides: {
+        root: ({ theme }) => ({
+          "&.Mui-selected": {
+            "&, &:hover, &.Mui-focusVisible": {
+              backgroundColor: theme.vars.palette.background.selected,
+              boxShadow: `inset 4px 0 0 ${theme.vars.palette.primary.main}`,
+            },
+          },
+        }),
+      },
     },
     MuiTabs: {
       styleOverrides: {

@@ -91,7 +91,7 @@ const CountryOption = styled(CountryOptionBox, {
   alignItems: "center",
   gap: theme.spacing(2),
   backgroundColor: selected
-    ? theme.vars.palette.action.selected
+    ? theme.vars.palette.background.selected
     : "transparent",
 }));
 

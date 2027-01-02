@@ -27,14 +27,6 @@ export const StyledListItemButton = styled(ListItemButton, {
   paddingLeft: theme.spacing(2 + level * 2),
   gap: theme.spacing(4),
 
-  "&.Mui-selected": {
-    backgroundColor: `rgba(${theme.vars.palette.primary.mainChannel} / calc(${theme.vars.palette.action.selectedOpacity} + ${level * 0.1}))`,
-
-    "&:hover": {
-      backgroundColor: `rgba(${theme.vars.palette.primary.mainChannel} / calc(${theme.vars.palette.action.selectedOpacity} + ${theme.vars.palette.action.hoverOpacity} + ${level * 0.1}))`,
-    },
-  },
-
   "& .MuiAvatar-root": {
     width: theme.spacing(3),
     height: theme.spacing(3),
