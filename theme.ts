@@ -259,10 +259,24 @@ const theme = createTheme({
     },
     MuiToggleButton: {
       styleOverrides: {
-        root: ({ theme }) => {
-          const backgroundColor = theme.vars.palette.background.input;
+        root: ({ ownerState: { color = "standard" }, theme }) => {
+          const { background, action, primary } = theme.vars.palette;
+          const backgroundColor = background.input;
+          const isStandard = color === "standard";
 
           return {
+            "&.Mui-selected": {
+              zIndex: 1,
+              outline: `2px solid ${isStandard ? primary.main : theme.vars.palette[color].main}`,
+              outlineOffset: -2,
+
+              ...(isStandard && {
+                "&, &:hover": {
+                  backgroundColor: `rgba(${primary.mainChannel} / ${action.selectedOpacity})`,
+                },
+              }),
+            },
+
             "form &": { backgroundColor },
 
             "@media (hover: none)": {

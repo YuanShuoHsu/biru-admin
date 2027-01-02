@@ -444,7 +444,6 @@ const LotTrace = ({
       <ToolbarStack direction="row">
         <ToggleButtonGroup
           aria-label={tInventory("lotTrace.scope.label")}
-          color="primary"
           exclusive
           onChange={(_event, value: LotTraceScope | null) =>
             handleScopeChange(value)
