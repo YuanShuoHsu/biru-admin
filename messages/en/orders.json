@@ -91,21 +91,30 @@
       "title": "View order details"
     },
     "voidInvoice": {
-      "confirm": "Void invoice <bold>{invoiceNumber}</bold>? Voiding cannot be undone. A replacement invoice is issued right away with the buyer details below. Invoices that already have a credit note, or that fall outside the filing period, cannot be voided.",
-      "confirmWithoutReissue": "Void invoice <bold>{invoiceNumber}</bold>? Voiding cannot be undone, and no replacement is issued for this order. First make sure no payment was kept, and take back any printed invoice. Invoices that already have a credit note, or that fall outside the filing period, cannot be voided.",
-      "customerIdentifier": {
-        "helperText": "Leave blank to keep the buyer details from the voided invoice",
-        "label": "Correct the tax ID"
+      "blocked": {
+        "allowanceIssued": "Invoice <bold>{invoiceNumber}</bold> already has a credit note, so it can't be voided and its type and buyer details can't be changed.",
+        "pastVoidablePeriod": "Invoice <bold>{invoiceNumber}</bold> is past the voiding deadline (the 13th of the month after each two-month filing period), so it can't be voided and its type and buyer details can't be changed."
       },
-      "customerName": {
-        "helperText": "Leave blank to keep the name from the voided invoice",
-        "label": "Correct the buyer name",
-        "requiresIdentifier": "Only applied together with a tax ID; a personal or donated invoice always uses the customer's own name"
+      "confirm": "Void invoice <bold>{invoiceNumber}</bold>? Voiding cannot be undone. A replacement invoice is issued right away with the invoice type and buyer details you choose below.",
+      "confirmWithoutReissue": "Void invoice <bold>{invoiceNumber}</bold>? Voiding cannot be undone, and no replacement is issued for this order. First make sure no payment was kept, and take back any printed invoice.",
+      "customerIdentifier": {
+        "notFound": "No company or business registration was found for this business ID number (schools, government offices and branches are often missing). Enter the company name and address the customer gives you.",
+        "unavailable": "The company registry can't be reached right now. Enter the company name and address the customer gives you."
       },
       "reason": {
         "label": "Reason for voiding",
         "placeholder": "e.g. Wrong tax ID",
         "placeholderWithoutReissue": "e.g. Order cancelled"
+      },
+      "reissueType": {
+        "donated": "The original invoice was donated. Change it only if it was issued by mistake, not to take back a donation.",
+        "label": "Replacement invoice",
+        "same": "Keep the same buyer details"
+      },
+      "review": {
+        "back": "Back to edit",
+        "confirm": "Void and reissue",
+        "description": "Check these details with the customer and continue once they agree. Invoice <bold>{invoiceNumber}</bold> is then voided and reissued with them. This cannot be undone. Take back any printed invoice first."
       },
       "success": "The invoice for order {orderNumber} has been voided",
       "title": "Void invoice"

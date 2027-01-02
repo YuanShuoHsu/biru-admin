@@ -244,3 +244,28 @@ https.request = ((options: RequestOptions, ...rest: []) =>
         ...rest,
       )
     : request(options, ...rest)) as typeof https.request;
+
+// 作廢重開更正統一編號時，biru-api 會向經濟部商工登記查公司名稱與地址
+// https://data.gcis.nat.gov.tw/resources/swagger/index.html
+const { fetch } = globalThis;
+
+globalThis.fetch = (input, init) => {
+  const url = decodeURIComponent(String(input));
+  if (!url.startsWith("https://data.gcis.nat.gov.tw/"))
+    return fetch(input, init);
+
+  return Promise.resolve(
+    Response.json(
+      url.includes("Business_Accounting_NO eq 22099131")
+        ? [
+            {
+              Company_Location: "1 Registered Road",
+              Company_Name: "E2E Company",
+              Company_Status_Desc: "核准設立",
+              Responsible_Name: "",
+            },
+          ]
+        : [],
+    ),
+  );
+};

@@ -6148,7 +6148,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** 作廢發票並重新開立（統編或抬頭開錯但不需退款時），回傳新的發票；訂單已取消或已全額退款時只作廢，回傳作廢的那張 */
+    /** 作廢發票並重新開立（發票類型或買受人資料開錯但不需退款時），回傳新的發票；訂單已取消或已全額退款時只作廢，回傳作廢的那張 */
     post: operations["EcpayOrderInvoiceController_void"];
     delete?: never;
     options?: never;
@@ -17913,6 +17913,11 @@ export interface components {
       type: components["schemas"]["InvoiceType"];
       /** Format: date-time */
       updatedAt: string;
+      /**
+       * @description 已開立的發票不能作廢的原因；只有後台的訂單會帶
+       * @enum {string|null}
+       */
+      voidBlocker?: "allowanceIssued" | "pastVoidablePeriod" | null;
     };
     OrderInvoicePrintDto: {
       /**
@@ -20936,6 +20941,25 @@ export interface components {
      * @enum {string}
      */
     RefundStatus: "pending" | "refunded" | "settling" | "settled";
+    ReissueInvoiceDto: {
+      /** @description 個人發票帶載具時必填：手機條碼為 / 加 7 碼，自然人憑證為 2 碼大寫英文加 14 碼數字 */
+      carrierNum?: string;
+      /**
+       * @description 僅個人發票使用；未帶則開紙本
+       * @enum {string}
+       */
+      carrierType?: "mobile" | "certificate";
+      /** @description 公司發票必填 */
+      customerAddr?: string;
+      /** @description 公司發票必填，8 碼數字且須通過統一編號檢查碼 */
+      customerIdentifier?: string;
+      /** @description 公司發票必填 */
+      customerName?: string;
+      /** @description 捐贈發票必填，3 至 7 碼數字 */
+      donateCode?: string;
+      /** @enum {string} */
+      type: "personal" | "company" | "donate";
+    };
     RejoinWaitlistDto: {
       /** @description 這支手機持有的號碼牌，或在平板上點選的號碼牌；已登入會員自己取的號碼牌不必帶也會報到 */
       ticketIds: string[];
@@ -24682,10 +24706,8 @@ export interface components {
       voidedAt: string | null;
     };
     VoidInvoiceDto: {
-      /** @description 重新開立時要更正的統一編號（須通過檢查碼）；省略則沿用作廢那張的買受人資訊 */
-      customerIdentifier?: string;
-      /** @description 重新開立時要更正的買受人抬頭 */
-      customerName?: string;
+      /** @description 重新開立時改用的發票類型與買受人資料；省略則沿用作廢那張的。訂單已取消或已全額退款時不會重新開立，帶了也不使用 */
+      invoice?: components["schemas"]["ReissueInvoiceDto"];
       /** @description 作廢原因 */
       reason: string;
     };
@@ -50402,6 +50424,9 @@ export const orderFlowStatusValues: ReadonlyArray<
   "OrderPickupAvailable",
   "OrderDelivered",
 ];
+export const orderInvoiceDtoVoidBlockerValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["OrderInvoiceDto"]["voidBlocker"]
+> = ["allowanceIssued", "pastVoidablePeriod"];
 export const orderMenuItemResponseDtoSuitableForDietValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["OrderMenuItemResponseDto"]["suitableForDiet"]
 > = [
@@ -50941,6 +50966,12 @@ export const refundReasonCodeValues: ReadonlyArray<
 export const refundStatusValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["RefundStatus"]
 > = ["pending", "refunded", "settling", "settled"];
+export const reissueInvoiceDtoCarrierTypeValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["ReissueInvoiceDto"]["carrierType"]
+> = ["mobile", "certificate"];
+export const reissueInvoiceDtoTypeValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["ReissueInvoiceDto"]["type"]
+> = ["personal", "company", "donate"];
 export const reservationErrorResponseDtoCodeValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["ReservationErrorResponseDto"]["code"]
 > = [

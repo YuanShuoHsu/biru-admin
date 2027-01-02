@@ -493,6 +493,7 @@ export const useOrderActions = (
         ),
         formId: VOID_INVOICE_FORM_ID,
         open: true,
+        showConfirm: !order.invoice?.voidBlocker,
         title: tOrders("actions.voidInvoice.title"),
       });
     },

@@ -57,6 +57,18 @@
   "cancelReason": {
     "required": "取消理由は必須です。"
   },
+  "carrierNum": {
+    "certificate": {
+      "invalid": "自然人証明書が無効です。"
+    },
+    "mobile": {
+      "invalid": "スマホバーコードが無効です。",
+      "notFound": "この携帯バーコードは見つかりませんでした。ご確認のうえ再入力してください。"
+    }
+  },
+  "carrierType": {
+    "notSelected": "インボイスの受取方法を選択してください。"
+  },
   "caseReference": {
     "required": "事由番号は必須です。"
   },
@@ -109,6 +121,7 @@
     "maxLength": "説明は160文字以内で入力してください。"
   },
   "donateCode": {
+    "invalid": "寄付コードが無効です。",
     "required": "寄付コードは必須です。"
   },
   "effectiveFrom": {
@@ -301,6 +314,9 @@
   },
   "recipeYieldUnitCode": {
     "notSelected": "出来高の単位を選択してください。"
+  },
+  "reissueType": {
+    "notSelected": "再発行するインボイスを選択してください。"
   },
   "remark": {
     "maxLength": "備考は160文字以内で入力してください。"
